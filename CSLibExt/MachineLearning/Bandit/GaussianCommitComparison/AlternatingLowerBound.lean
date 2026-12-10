@@ -13,7 +13,13 @@ public import MathlibExt.InformationTheory.ScalarGaussianKL
 public import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.Topology.Order.LiminfLimsup
 
-/-! # Regret lower bound for alternating explore-then-commit strategies -/
+/-!
+# Regret lower bound for alternating explore-then-commit strategies
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann,
+[*On Explore-Then-Commit Strategies*](https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf),
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §3, Theorem 4.
+-/
 
 @[expose] public section
 
@@ -181,12 +187,25 @@ private theorem testing_lower {T : ℕ} (x : AlternatingExperiment T) (μ : Fin 
     _ ≤ Δ*z + η*w := add_le_add (mul_le_mul_of_nonneg_right (min_le_left _ _) hz)
       (mul_le_mul_of_nonneg_right (min_le_right _ _) hw)
 
-/-- **Uniform efficiency of an alternating-commit family.** For every vector of means of two
-unit-variance Gaussian arms and every $p>0$, the horizon-indexed policies have expected cumulative
-regret $R_\mu(T)=o(T^p)$ as the natural-number horizon tends to infinity.
+/-- **Uniform efficiency of an alternating-commit family.** Let $X=(X_T)_{T\in\mathbb N}$ assign
+to each horizon $T$ an alternating explore-then-commit experiment with horizon $T$: a two-arm
+policy, an exploration stopping time $\tau$ of the observed arm–reward pairs with values in
+$\mathbb N\cup\{\infty\}$ and even finite values, and a commitment arm $\hat a$ measurable at
+$\tau$, such that for every vector of unit-variance Gaussian means, almost surely, each round
+$j\in\{0,\dots,T-1\}$ (counted from zero) pulls arm $0$ if $j<\tau$ and $j$ is even, arm $1$
+if $j<\tau$ and $j$ is odd, and arm $\hat a$ if $j\ge\tau$. For a vector
+of means $\mu=(\mu_0,\mu_1)\in\mathbb R^2$, let $R_\mu(T)$ be the expected regret of the policy of
+$X_T$ over rounds $0,\dots,T-1$ when arm $i$ has reward law $\mathcal N(\mu_i,1)$:
+$T\max(\mu_0,\mu_1)$ minus the expected sum of the rewards of those rounds. The family is
+uniformly efficient if $R_\mu(T)=o(T^p)$ as $T\to\infty$ through the natural numbers, for every
+$\mu\in\mathbb R^2$, equal means included, and every real $p>0$.
 
-Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-NeurIPS 2016, §2, equation (3). -/
+Source: A. Garivier, T. Lattimore and E. Kaufmann,
+[*On Explore-Then-Commit Strategies*](https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf),
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §2, equation (3) (states it
+for one strategy, with $S=H=\mathbb R^2$, regret $R_\mu^\pi(T)$ as in equation (1) of §1, which
+sums the means of the pulled arms in place of the rewards, and an ETC stopping time that depends
+on the horizon $T$); the dependence on the horizon is the family $X$ here. -/
 def UniformlyEfficient (X : ∀ T, AlternatingExperiment T) : Prop :=
   ∀ (μ : Fin 2 → ℝ) (p : ℝ), 0 < p →
     (fun T ↦ regret (gaussianArms μ) (X T).policy T) =o[atTop] fun T ↦ (T:ℝ)^p
@@ -253,17 +272,29 @@ private theorem oriented_lower (X : ∀ T, AlternatingExperiment T) (hX : Unifor
   have hl : 0 < Real.log (T:ℝ) := Real.log_pos (by exact_mod_cast (show 1 < T by omega))
   exact (ENNReal.ofReal_toReal hyf) ▸ ENNReal.ofReal_le_ofReal ((le_div_iff₀ hl).mpr hT)
 
-/-- **Leading regret floor for alternating explore-then-commit.** Consider a horizon-dependent
-family of two-arm policies. At each horizon the policy alternates arms up to an even stopping time
-of the observed data and then takes a single arm, measurable at that time, for all remaining
-rounds. Assume uniform efficiency: for every unit-variance Gaussian pair of means and every
-$p>0$, expected cumulative regret is $o(T^p)$. For any fixed distinct means $\mu_0,\mu_1$ put
-$\Delta=|\mu_0-\mu_1|$. Then $\liminf_{T\to\infty}R_\mu(T)/\log T\ge4/\Delta$. The lower
-limit is taken in the extended nonnegative reals and may be infinite. The convention at the
-finitely many horizons with zero logarithm does not affect it.
+/-- **Leading regret floor for alternating explore-then-commit.** Let $X=(X_T)_{T\in\mathbb N}$
+assign to each horizon $T$ an alternating explore-then-commit experiment with horizon $T$: a
+two-arm policy, an exploration stopping time $\tau$ of the observed arm–reward pairs whose finite
+values are even, and a commitment arm $\hat a$ measurable at $\tau$, such that for every vector
+of unit-variance Gaussian means, almost surely, each round $j\in\{0,\dots,T-1\}$ (rounds counted
+from zero) pulls arm $0$ if $j<\tau$ and $j$ is even, arm $1$ if $j<\tau$ and $j$ is odd, and
+arm $\hat a$ if $j\ge\tau$. Assume $X$ is uniformly efficient: for every
+$\mu=(\mu_0,\mu_1)\in\mathbb R^2$ and every real $p>0$, the expected regret $R_\mu(T)$ of the
+policy of $X_T$ over rounds $0,\dots,T-1$, when arm $i$ has reward law $\mathcal N(\mu_i,1)$, is
+$o(T^p)$. Then for every $\mu\in\mathbb R^2$ with $\mu_0\ne\mu_1$, writing
+$\Delta=|\mu_0-\mu_1|$,
 
-Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-NeurIPS 2016, Theorem 4. -/
+$$\liminf_{T\to\infty}\frac{R_\mu(T)}{\log T}\ge\frac4\Delta,$$
+
+where $T$ runs through the natural numbers, the lower limit is taken in $[0,\infty]$ (a negative
+ratio would count as $0$) and may be $\infty$, and for $T\in\{0,1\}$ the ratio is $0$ by the
+conventions $\log0=0$ and $x/0=0$.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann,
+[*On Explore-Then-Commit Strategies*](https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf),
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §3, Theorem 4 (states it for
+an ETC strategy uniformly efficient on $H=\mathbb R^2$, with time steps $t=1,\dots,T$ and arms $1$
+and $2$, for every $\mu\in H$); the case $\mu_0=\mu_1$ is not covered here. -/
 theorem le_liminf_regret_alternatingCommit_div_log (X : ∀ T, AlternatingExperiment T)
     (hX : UniformlyEfficient X) (μ : Fin 2 → ℝ) (hgap : μ 0 ≠ μ 1) :
     ENNReal.ofReal (4/|μ 0-μ 1|) ≤ liminf
