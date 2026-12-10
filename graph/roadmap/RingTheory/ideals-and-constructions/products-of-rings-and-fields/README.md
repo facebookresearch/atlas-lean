@@ -17,7 +17,7 @@
 - [Idempotent element for a multiplication](idempotent-element.md)
 - [Multiplication-preserving maps preserve idempotent elements](multiplicative-images-of-idempotents.md)
 - [The complement of an idempotent](complement-of-idempotent.md)
-- [A zero product and a unit sum force idempotence](orthogonal-pair-summing-to-one.md)
+- [Elements with zero product and sum one are idempotent](orthogonal-pair-summing-to-one.md)
 - [A complete family of central idempotents splits a semiring](central-idempotents-split-a-semiring.md)
 
 ## Ideals and spectra of a product
