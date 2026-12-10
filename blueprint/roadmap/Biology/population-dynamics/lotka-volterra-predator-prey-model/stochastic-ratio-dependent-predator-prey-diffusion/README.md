@@ -7,4 +7,7 @@ A ratio-dependent predator-prey reaction-diffusion system perturbed by multiplic
 - [Equilibrium](is-equilibrium.md)
 - [Interior equilibrium](is-interior-equilibrium.md)
 - [Coexistence equilibrium of the ratio-dependent predator-prey model](coexistence-equilibrium-of-the-ratio-dependent-predator-prey-model.md)
-- [Mean-square stability of explicit and nonstandard finite-difference schemes](mean-square-stability-of-stochastic-nonstandard-finite-difference-schemes.md)
+- [Explicit scheme is mean-square consistent](explicit-scheme-is-mean-square-consistent.md)
+- [Nonstandard scheme is mean-square consistent](nonstandard-scheme-is-mean-square-consistent.md)
+- [Explicit scheme is conditionally stable](explicit-scheme-is-conditionally-stable.md)
+- [Mean-square stability of the nonstandard scheme](mean-square-stability-of-the-nonstandard-scheme.md)
