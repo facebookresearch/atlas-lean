@@ -68,8 +68,11 @@ private theorem count_prefix (V : List Bool → Bool) (m d : ℕ) :
 
 /-- **BPP is closed under polynomial-time many-one reductions.** If a polynomial-time map
 reduces a binary language $L$ to a language $K$ decidable in randomized polynomial time with
-error at most $1/3$ on every input, then $L$ has the same error guarantee. Source: B. Barak,
-*Introduction to Theoretical Computer Science*, proof of Theorem 20.6, p. 566. -/
+error at most $1/3$ on every input, then $L$ has the same error guarantee.
+
+Source: B. Barak, [*Introduction to Theoretical Computer
+Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version compiled December 6,
+2023, proof of Theorem 20.6, p. 566. -/
 theorem PolyManyOneRed.mem_bpp {L K : DecisionProblem} (h : PolyManyOneRed L K) (hK : K ∈ BPP) :
     L ∈ BPP := by
   obtain ⟨f, hf, hLK⟩ := h
@@ -94,8 +97,11 @@ theorem PolyManyOneRed.mem_bpp {L K : DecisionProblem} (h : PolyManyOneRed L K) 
 /-- **An NP-hard language in BPP puts NP in BPP.** If a binary language is NP-hard under
 polynomial-time many-one reductions and has a bounded-error randomized polynomial-time
 decider, then every language in NP has such a decider. No membership of the hard language
-in NP is required. Source: B. Barak, *Introduction to Theoretical Computer Science*,
-Theorem 20.6, p. 566. -/
+in NP is required.
+
+Source: B. Barak, [*Introduction to Theoretical Computer
+Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version compiled December 6,
+2023, Theorem 20.6, p. 566. -/
 theorem NPHard.np_subset_bpp {K : DecisionProblem} (hK : NPHard K) (hb : K ∈ BPP) : NP ⊆ BPP :=
   fun L hL => (hK L hL).mem_bpp hb
 
