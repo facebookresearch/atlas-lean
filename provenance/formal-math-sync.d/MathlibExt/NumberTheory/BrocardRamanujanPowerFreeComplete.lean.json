@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/BrocardRamanujanPowerFreeComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b6a5c5a9d75fb733ed6d59d72bc4d9f113e98a338b73c201fe66560a6ef35ed", "rationale": "Prove brocardRamanujan_sevenFree_subset in MathlibExt/NumberTheory/BrocardRamanujanPowerFreeComplete.lean, preserving exact signature, namespace, docstrings, and public imports."}
-  ]
-}

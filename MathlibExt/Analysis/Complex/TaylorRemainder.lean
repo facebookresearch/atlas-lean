@@ -40,8 +40,7 @@ Rubric-guided revision of v1 ComplexVariables target 11 (`taylor_complex` in
 statement dropped the theorem's "Moreover" clause, the Cauchy integral representation of `fₙ`;
 it is now the third conjunct, for the same witness `fₙ`. The archived project definition
 `complexTaylorPoly` is replaced by the inline sum. The source assumes a region; connectedness is
-not needed, so `Ω` is only assumed open. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+not needed, so `Ω` is only assumed open.
 -/
 
 set_option autoImplicit false
