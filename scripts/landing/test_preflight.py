@@ -750,21 +750,21 @@ class CheckCodeTests(unittest.TestCase):
         self.assertTrue(preflight.is_code_change("Makefile", {"000000", "000000"}))  # gone on both sides: by name
 
     def test_what_the_data_guard_catches(self):
-        d = "blueprint/links"
+        d = "graph/links"
         blobs = {"one": '{"run": "x"}\r{"run": "y\u2028z\u0085w"}\r\n{"run": "v"}\n', "list": '{"limit": "normal.cfg"}', "plain": '["a.md"]',
-                 "up": '{"p": "./scripts/../scripts/check.py"}', "package": '{"bin": "blueprint/sync.py"}',
-                 "link": '{"use": "blueprint/policy"}'}
+                 "up": '{"p": "./scripts/../scripts/check.py"}', "package": '{"bin": "graph/sync.py"}',
+                 "link": '{"use": "graph/policy"}'}
         records = {"scripts/card-moves.d/a.jsonl": ["100644", "blob", "one"], "scripts/taxonomy.json": ["100644", "blob", "plain"],
                    f"{d}/sel.jsonl": ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
                    f"{d}/p.jsonl": ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
                    "a.md": ["100644", "blob", "m"], f"{d}/package.json": ["100644", "blob", "package"],
-                   "blueprint/sync.py": ["100644", "blob", "s"], f"{d}/limits.jsonl": ["100644", "blob", "link"],
-                   "blueprint/policy": ["120000", "blob", "p"]}
+                   "graph/sync.py": ["100644", "blob", "s"], f"{d}/limits.jsonl": ["100644", "blob", "link"],
+                   "graph/policy": ["120000", "blob", "p"]}
         read = []
         reader = lambda oid: read.append(oid) or blobs[oid]  # noqa: E731
         self.assertEqual(data_naming_other_files(records, reader),
                          {f"{d}/sel.jsonl": [f"{d}/normal.cfg"],  # beside the file that names it
-                          f"{d}/limits.jsonl": ["blueprint/policy"],  # a link under data is no data
+                          f"{d}/limits.jsonl": ["graph/policy"],  # a link under data is no data
                           f"{d}/p.jsonl": ["scripts/check.py"]})  # however it is spelled; a manifest is code
         self.assertIn("one", read)  # the JSONL file, read as JSONL
         records["scripts/wiki-sync.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
@@ -1851,10 +1851,10 @@ class GitTests(unittest.TestCase):
         .gitattributes stays within MAX_BLOB_BYTES, even when both sides change it."""
         r = self.remote
         lines = [f'{{"n": {i}}}' for i in range(40)]
-        r.write({"blueprint/links/Combinatorics.jsonl": "\n".join(lines) + "\n"})
+        r.write({"graph/links/Combinatorics.jsonl": "\n".join(lines) + "\n"})
         base = r.commit("Merge pull request #384 from x")
-        left = r.pull(385, {"blueprint/links/Combinatorics.jsonl": "\n".join(["{\"left\": 1}"] + lines) + "\n"}, base=base)
-        right = r.pull(386, {"blueprint/links/Combinatorics.jsonl": "\n".join(lines + ["{\"right\": 1}"]) + "\n"}, base=base)
+        left = r.pull(385, {"graph/links/Combinatorics.jsonl": "\n".join(["{\"left\": 1}"] + lines) + "\n"}, base=base)
+        right = r.pull(386, {"graph/links/Combinatorics.jsonl": "\n".join(lines + ["{\"right\": 1}"]) + "\n"}, base=base)
         self.fetch(385, 386)
         sizes = lambda oids: {o: int(git(r.path, "cat-file", "-s", o)) for o in oids}  # noqa: E731  as GitHub reports
         self.git.size_oracle = sizes
@@ -1862,7 +1862,7 @@ class GitTests(unittest.TestCase):
             merged = self.git.merge_tree(left, right)
             self.assertTrue(merged["clean"], merged)  # but git merges it
             with self.assertRaisesRegex(preflight.Failure, "more than"):  # and preflight still does not read it
-                self.git.blobs({self.git.out("rev-parse", f"{left}:blueprint/links/Combinatorics.jsonl")})
+                self.git.blobs({self.git.out("rev-parse", f"{left}:graph/links/Combinatorics.jsonl")})
         fresh = preflight.Git(Path(self.tmp.name) / "fresh" / "repo.git", self.git.url)  # nothing downloaded yet
         fresh.ensure()
         fresh.fetch(["+refs/pull/385/head:refs/preflight/pr/385", "+refs/pull/386/head:refs/preflight/pr/386"])
@@ -1888,8 +1888,8 @@ class GitTests(unittest.TestCase):
                  "scripts/graph_check.py": "open('scripts/taxonomy.json')\n", "scripts/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #289 from x")
         proof = r.pull(290, {"scripts/taxonomy.json": "{\"key\": 1}\n", "MathlibExt/P.lean": "def p := 1\n",
-                             "blueprint/links/P.jsonl": "{}\n",
-                             "blueprint/roadmap/P/README.md": "p\n"}, base=base)
+                             "graph/links/P.jsonl": "{}\n",
+                             "graph/roadmap/P/README.md": "p\n"}, base=base)
         checker = r.pull(291, {"scripts/graph_check.py": "pass\n"}, base=base)
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
@@ -1987,10 +1987,10 @@ class GitTests(unittest.TestCase):
         tested = r.commit("Merge pull request #315 from x")
         head = r.pull(316, {"MathlibExt/H.lean": "def h := 1\n"}, base=tested)
         makefile = r.pull(317, {"Makefile": "check:\n\ttrue\n"}, base=tested)
-        links = r.pull(318, {"blueprint/links/X.jsonl": "{}\n", "scripts/taxonomy.json": "{\"q\": 1}\n"}, base=tested)
+        links = r.pull(318, {"graph/links/X.jsonl": "{}\n", "scripts/taxonomy.json": "{\"q\": 1}\n"}, base=tested)
         git(r.path, "checkout", "-q", "main")
         r.write({"scripts/landing/fixtures/x.json": "{\"y\": 1}\n", "scripts/taxonomy.json": "{\"m\": 1}\n",
-                 "blueprint/links/M.jsonl": "{}\n"})
+                 "graph/links/M.jsonl": "{}\n"})
         git(r.path, "update-index", "--chmod=-x", "tools/lint")
         main = r.commit("Merge pull request #319 from x")  # after CI: a fixture, a lost bit, and data
         self.git.ensure()
