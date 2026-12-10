@@ -4,11 +4,11 @@ For every twin-width bound $d$ and every finite radius $r\ge 0$ there is a width
 
 ## Proof idea
 
-The flipper follows an uncontraction sequence of red degree at most $d$. After the round for a partition, all positions reachable on the runner's *next* move lie in the parts within red distance $r$ of the runner's current part. At the singleton partition there are no red edges. For $r\ge 1$ this traps the runner on an isolated vertex. Radius zero follows by restricting the runner's moves in the radius-one game.
+The flipper follows an uncontraction sequence of red degree at most $d$. After the round for a partition, all positions reachable on the runner's *next* move lie in the parts within red distance $r$ of the runner's current part. At the singleton partition every ball of radius $r$ in the red graph comprises a single vertex of $G$, so the runner is trapped (§7, sketch after Theorem 7.1).
 
 ## Remarks
 
-The converse fails for ordinary graphs. Graphs of maximum degree at most three have bounded expansion, hence bounded flip-width, but the whole class has unbounded twin-width. In the other direction, complete graphs have twin-width zero and are not weakly sparse. Thus bounded expansion and bounded twin-width are incomparable, although bounded flip-width contains both.
+The source's claims beyond the statement above. "Therefore, bounded twin-width implies bounded flip-width, but the converse does not hold: the class of subcubic graphs has bounded expansion, and hence bounded flip-width, but does not have bounded twin-width [BGK+21]." (Toruńczyk, arXiv:2302.00352v3, §7, paragraph after the proof sketch of Theorem 7.1.) "By the results above, classes of bounded flip-width include all classes with bounded expansion as well as classes of bounded twin-width. As those two notions are incomparable, classes of bounded flip-width strictly extend each of them." (§2, paragraph after Theorem 2.7.)
 
 ## Depends on
 

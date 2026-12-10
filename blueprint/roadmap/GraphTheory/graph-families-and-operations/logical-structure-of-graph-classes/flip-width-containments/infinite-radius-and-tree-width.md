@@ -4,7 +4,7 @@ A class $\mathcal C$ of finite simple graphs has bounded tree-width if and only 
 
 ## Proof idea
 
-Bounded tree-width gives both bounded degeneracy and bounded clique-width. The former excludes a fixed biclique; the latter bounds infinite-radius flip-width. In the other direction, the infinite-radius bound first gives bounded clique-width. It is the common excluded biclique that lets the Gurski–Wanke comparison turn this into bounded tree-width. The exclusion cannot be dropped: one flip inside the sole part makes any clique edgeless, whereas arbitrarily large cliques have unbounded tree-width.
+Bounded tree-width gives both bounded degeneracy and bounded clique-width. The former excludes a fixed biclique; the latter bounds infinite-radius flip-width. In the other direction, the infinite-radius bound first gives bounded clique-width. It is the common excluded biclique that lets the Gurski–Wanke comparison turn this into bounded tree-width.
 
 ## Depends on
 
@@ -23,5 +23,5 @@ State the degeneracy bound from a tree-decomposition and the comparison between 
 
 ## Sources
 
-- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, Theorem 2.5(2), Corollary 6.2 and the comparison cited immediately before it; Example 5.8 for cliques.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, Theorem 2.5(2), Corollary 6.2 and the comparison cited immediately before it.
 - F. Gurski and E. Wanke, *The tree-width of clique-width bounded graphs without $K_{n,n}$*, Graph-Theoretic Concepts in Computer Science, 2000, 196–205.

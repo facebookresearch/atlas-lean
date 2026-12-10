@@ -4,7 +4,7 @@ A class $\mathcal C$ of finite simple graphs has bounded expansion if and only i
 
 ## Proof
 
-Suppose $\mathcal C$ has bounded expansion. The forward containment gives bounded flip-width. For weak sparsity, choose an integer $t$ larger than the class bound on $\widetilde\nabla_1$. A subgraph $K_{t,t}$ would itself be a depth-one shallow topological minor with average degree $t$, contradicting that bound.
+Suppose $\mathcal C$ has bounded expansion. The forward containment gives bounded flip-width. Every class with bounded expansion is also weakly sparse, as remarked before Theorem 5.6 of the source (proof of Theorem 6.3).
 
 Conversely, weak sparsity and the bound at radius one give a common degeneracy bound $d$. Fix a depth $s\ge 1$ and take the class width bound $k_{s+1}$ at radius $s+1$. The shallow-density bound gives $\widetilde\nabla_s(G)\le D(s+1,k_{s+1},d)$ for every $G\in\mathcal C$. This is exactly bounded expansion; no bound uniform in $s$ is needed.
 
