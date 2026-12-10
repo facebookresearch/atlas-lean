@@ -98,8 +98,9 @@ theorem convex_bestResponseRegion (A : M → N → ℝ) (i : M) : Convex ℝ (be
   exact ⟨fun _ _ => Finset.sum_add_distrib, fun _ _ => by
     simp only [Pi.smul_apply, Finset.smul_sum]⟩
 
-/-- **Compactness of a pure best response region.** For arbitrary real payoffs, $Y(i)$ is
-compact in the ambient real coordinate space, including when the region is empty.
+/-- **Compactness of a pure best response region.** For a finite payoff matrix with arbitrary
+real entries, $Y(i)$ is compact in the ambient real coordinate space, including when the region
+is empty.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
 lecture notes of 8 September 2016, §6.4, pp. 168–169, which describes each region as a bounded
@@ -112,8 +113,9 @@ theorem isCompact_bestResponseRegion (A : M → N → ℝ) (i : M) :
   unfold dotProduct
   fun_prop
 
-/-- **Boundedness of a pure best response region.** For each pure row $i$, the set $Y(i)$
-of opponent probabilities at which it is optimal is bounded in the ambient coordinate space.
+/-- **Boundedness of a pure best response region.** For a finite payoff matrix and each pure
+row $i$, the set $Y(i)$ of opponent probabilities at which it is optimal is bounded in the
+ambient coordinate space.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
 lecture notes of 8 September 2016, §6.4, pp. 168–169, boundedness of each region. -/
