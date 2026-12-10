@@ -11,6 +11,8 @@ module
 public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.LaurentCartierCongruence
 import MathlibExt.NumberTheory.ConstantTermLinearRepresentationStep
+import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Nat.Count
 import Mathlib.Data.Nat.Log
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -20,14 +22,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Density-one zeros modulo primes and prime powers, and recurrence modulo a prime
+# Density-one zeros and recurrence of constant terms modulo prime powers
 
 If a prime divides the constant term of some power of a Laurent polynomial `P` with integer
 coefficients, the zeros of the constant terms of `P ^ n * Q` modulo that prime have density one
 for every Laurent polynomial `Q` with integer coefficients. The residue sequence has arbitrarily
 long zero runs and is uniformly recurrent only if it is zero. If the constant term of some
-positive power of `P` is nonzero modulo the prime, then the residues of the constant terms of
-`P ^ n * Q` are recurrent: each finite block occurs again at some positive shift.
+positive power of `P` is nonzero modulo `p`, the constant terms of `P ^ n * Q` are recurrent
+modulo `p ^ a` for every positive `a`: each finite block occurs again at a positive shift.
 
 For a prime `p` and natural number `a`, suppose that the `p`-th power of an integer Laurent
 polynomial `Pt` agrees with its exponent dilation by `p` coefficientwise modulo `p ^ a`.
@@ -39,7 +41,7 @@ of `Pt ^ n * Q` modulo `p ^ a` have density one for every integer Laurent polyno
 * Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with Applications
   to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2, Lemma 3 (p. 4),
   Theorem 14 (p. 9), Proposition 15 (p. 10), Definition 18 and Proposition 19 (p. 11),
-  Lemma 24 (p. 13), and Lemmas 30 and 31 (pp. 14–15).
+  Lemma 24 (p. 13), Lemmas 30 and 31 (pp. 14–15), and Proposition 35 (p. 16).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 * Eric S. Rowland and Doron Zeilberger, *A case study in meta-automation: automatic generation
   of congruence automata for combinatorial sequences*, Journal of Difference Equations and
@@ -453,6 +455,148 @@ public theorem isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
   rw [show i + p ^ s * N + t = p ^ s * N + (i + t) by ac_rfl, pow_add, mul_assoc]
   rw [ZMod.intCast_eq_intCast_iff]
   exact hsplit.trans (by simpa only [one_mul] using hc.mul (Int.ModEq.refl _))
+
+-- In a commutative ring, taking a p-th power gains one p-adic digit of a congruence.
+private theorem lift_pow_congr {A : Type*} [CommRing A] {p : ℕ} (hp : p.Prime)
+    {F G : A} (h : (p : A) ∣ F - G) (e : ℕ) :
+    (p : A) ^ (e + 1) ∣ F ^ p ^ e - G ^ p ^ e := by
+  induction e with
+  | zero => simpa using h
+  | succ e ih =>
+    let D := F ^ p ^ e - G ^ p ^ e
+    have hd : (p : A) ^ (e + 1) ∣ D := ih
+    have hhigh : (p : A) ^ (e + 1 + 1) ∣ D ^ p := by
+      obtain ⟨c, hc⟩ := hd
+      rw [hc, mul_pow, ← pow_mul]
+      exact (pow_dvd_pow _ (by nlinarith [hp.two_le] : e + 1 + 1 ≤ (e + 1) * p)).trans
+        (dvd_mul_right ..)
+    have hlow : (p : A) ^ (e + 1 + 1) ∣ p * D := by
+      rw [pow_succ']
+      exact mul_dvd_mul_left _ hd
+    have ht := hp.dvd_add_pow_sub_pow_of_dvd D (G ^ p ^ e) hhigh hlow
+    simpa only [D, sub_add_cancel, pow_succ p e, pow_mul] using ht
+
+-- Read a single coefficient from the prime Cartier identity using the opposite monomial.
+private theorem prime_dilate_coeff {r p : ℕ} (hp : p.Prime)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (i : Fin r → ℤ) :
+    (P ^ p).coeff i ≡ (mapDomain (fun j => p • j) P).coeff i [ZMOD p] := by
+  classical
+  let Q : AddMonoidAlgebra ℤ (Fin r → ℤ) := single (-i) 1
+  have h := constantTerm_pow_mul_modEq_laurentCartier hp P Q 1 0
+  simp only [mul_one, add_zero, pow_one, pow_zero, one_mul] at h
+  have hcart : (mapDomain (fun j => p • j) P * Q).coeff 0 = (P * laurentCartier p Q).coeff 0 := by
+    simp [coeff_mul_apply_left, Finsupp.sum_mapDomain_index, add_mul,
+      coeff_laurentCartier hp.ne_zero]
+  rw [← hcart] at h
+  simpa [Q] using h
+
+-- Coefficientwise divisibility lifts to divisibility in the Laurent polynomial ring.
+private theorem scalar_dvd_of_coeff_dvd {r p : ℕ} (F : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (h : ∀ j, (p : ℤ) ∣ F.coeff j) : (p : AddMonoidAlgebra ℤ (Fin r → ℤ)) ∣ F := by
+  let G : AddMonoidAlgebra ℤ (Fin r → ℤ) := .ofCoeff (F.coeff.mapRange (· / (p : ℤ)) (by simp))
+  refine ⟨G, ?_⟩
+  ext j
+  rw [coeff_natCast_mul]
+  change F.coeff j = (p : ℤ) * (F.coeff j / p)
+  rw [mul_comm, Int.ediv_mul_cancel (h j)]
+
+private theorem power_dilate_congr {r p : ℕ} (hp : p.Prime) (e : ℕ)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (j : Fin r → ℤ) :
+    ((P ^ p ^ e) ^ p).coeff j ≡ (mapDomain (fun i => p • i) (P ^ p ^ e)).coeff j
+      [ZMOD (p : ℤ) ^ (e + 1)] := by
+  let A := AddMonoidAlgebra ℤ (Fin r → ℤ)
+  let dilate := mapDomainRingHom ℤ (nsmulAddMonoidHom (α := Fin r → ℤ) p)
+  have hdiv : (p : A) ∣ P ^ p - dilate P := by
+    apply scalar_dvd_of_coeff_dvd
+    intro i
+    rw [coeff_sub, Finsupp.sub_apply]
+    exact Int.modEq_iff_dvd.mp (prime_dilate_coeff hp P i).symm
+  obtain ⟨C, hc⟩ := lift_pow_congr hp hdiv e
+  have h := congrArg (fun F : A => F.coeff j) hc
+  rw [coeff_sub, Finsupp.sub_apply, ← map_pow, ← pow_mul, Nat.mul_comm p, pow_mul] at h
+  rw [show (p : A) ^ (e + 1) = ((p ^ (e + 1) : ℕ) : A) by simp, coeff_natCast_mul] at h
+  apply Int.ModEq.symm
+  apply Int.modEq_iff_dvd.mpr
+  exact ⟨C.coeff j, by simpa [dilate] using h⟩
+
+private theorem coeff_zero_pow_prime_pow {r p : ℕ} (hp : p.Prime) (e : ℕ)
+    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) : (P ^ p ^ e).coeff 0 ≡ P.coeff 0 [ZMOD p] := by
+  induction e with
+  | zero => simp
+  | succ e ih =>
+    rw [pow_succ, pow_mul]
+    apply (prime_dilate_coeff hp _ 0).trans
+    convert ih using 1
+    change Finsupp.mapDomain (fun j : Fin r → ℤ => p • j) (P ^ p ^ e).coeff 0 = _
+    simpa only [smul_zero] using Finsupp.mapDomain_apply_of_injective
+      (smul_right_injective (Fin r → ℤ) hp.ne_zero) (P ^ p ^ e).coeff 0
+
+-- For a multiplier supported in the box, its constant term sees only the returned coefficients.
+private theorem coeff_zero_mul_of_return {r m q : ℕ}
+    (F R : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hR : laurentDeg R ≤ m)
+    (hF : ∀ i ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
+      F.coeff (-i) ≡ if i = 0 then 1 else 0 [ZMOD q]) :
+    (F * R).coeff 0 ≡ R.coeff 0 [ZMOD q] := by
+  classical
+  conv_rhs => rw [← one_mul R]
+  simp only [coeff_mul_apply_right, Finsupp.sum]
+  rw [← ZMod.intCast_eq_intCast_iff]
+  push_cast
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hjB : j ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m) := by
+    apply Fintype.mem_piFinset.mpr
+    intro i
+    have hi := (laurentDeg_le_iff R m).1 hR j hj i
+    exact Finset.mem_Icc.mpr (by omega)
+  have hj' := (ZMod.intCast_eq_intCast_iff _ _ q).mpr (hF j hjB)
+  by_cases hzero : j = 0
+  · subst j
+    simpa using congrArg (· * (R.coeff 0 : ZMod q)) hj'
+  · simpa [hzero, one_def, coeff_single, Finsupp.single_apply] using
+      congrArg (· * (R.coeff j : ZMod q)) hj'
+
+
+/-- **Recurrence of constant-term sequences modulo a prime power.** Let $p$ be a prime, let
+$a \ge 1$, and let $P$ and $Q$ be Laurent polynomials in $r$ variables with integer coefficients;
+write $\mathrm{ct}[F]$ for the constant term of a Laurent polynomial $F$. If
+$p \nmid \mathrm{ct}[P^{n_0}]$ for some $n_0 > 0$, then the sequence of residues
+$(\mathrm{ct}[P^n Q] \bmod p^a)_{n \ge 0}$ in $\mathbb{Z}/p^a\mathbb{Z}$ is recurrent.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Proposition 35 (`jis-2026-26.4.2-prop-35`). -/
+public theorem isRecurrentSeq_constantTerm_mod_primePow {r p a : ℕ} (hp : p.Prime)
+    (ha : 0 < a) (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
+    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
+    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod (p ^ a)) := by
+  classical
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha.ne'
+  obtain ⟨n₀, hn₀, hct⟩ := hP
+  let T := P ^ p ^ e
+  have hT : ¬ (p : ℤ) ∣ (T ^ n₀).coeff 0 := by
+    have he : T ^ n₀ = (P ^ n₀) ^ p ^ e := by dsimp [T]; rw [← pow_mul, Nat.mul_comm, pow_mul]
+    rw [he]
+    exact fun hd => hct ((coeff_zero_pow_prime_pow hp e (P ^ n₀)).dvd_iff.mp hd)
+  intro i ℓ
+  let R := fun t : ℕ => P ^ (i + t) * Q
+  let m := max (laurentDeg T) ((Finset.range ℓ).sup fun t => laurentDeg (R t))
+  obtain ⟨s, hs⟩ := exists_sigma_pow_V_contains_V_zero_tilde hp T (power_dilate_congr hp e P)
+    m ((le_max_left ..).trans (Nat.le_succ _))
+  obtain ⟨j, -, hj⟩ := hs n₀ hT
+  let N := p ^ s * n₀ + j
+  have hN : 0 < N := (Nat.mul_pos (pow_pos hp.pos s) hn₀).trans_le (Nat.le_add_right _ _)
+  refine ⟨p ^ e * N, Nat.mul_pos (pow_pos hp.pos e) hN, ?_⟩
+  intro t ht
+  have hR : laurentDeg (R t) ≤ m :=
+    (Finset.le_sup (f := fun t => laurentDeg (R t)) (Finset.mem_range.mpr ht)).trans
+      (le_max_right ..)
+  change ((P ^ (i + p ^ e * N + t) * Q).coeff 0 : ZMod (p ^ (e + 1))) =
+    ((R t).coeff 0 : ZMod (p ^ (e + 1)))
+  rw [show i + p ^ e * N + t = (p ^ e * N) + (i + t) by omega,
+    pow_add P (p ^ e * N) (i + t), pow_mul P (p ^ e) N, mul_assoc]
+  rw [ZMod.intCast_eq_intCast_iff]
+  exact_mod_cast coeff_zero_mul_of_return (T ^ N) (R t) hR hj
 
 end
 

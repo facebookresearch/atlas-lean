@@ -8,4 +8,4 @@
 
 ## Injective point-to-hyperplane matchings
 
-- [Spanning point sets have injective point-to-hyperplane matchings](owr1183-question-holds.md)
+- [The injective point-to-hyperplane matching question, as a statement](owr1183-question-holds.md)

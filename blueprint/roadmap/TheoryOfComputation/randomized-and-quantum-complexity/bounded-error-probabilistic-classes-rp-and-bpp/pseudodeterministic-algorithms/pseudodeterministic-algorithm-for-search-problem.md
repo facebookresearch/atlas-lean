@@ -11,7 +11,7 @@ Thus, on each input, independent runs of $A$ return the same solution with high 
 ## Depends on
 
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
-- [Search problems: FNP, FP and TFNP](../../../complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [Search relations](../../../complexity-classes/total-search-problems/search-rel.md)
 
 ## Sources
 

@@ -4,6 +4,7 @@
 - [Vertex-transitive graph](is-vertex-transitive.md)
 - [Spectral sparsification](spectral-sparsification/README.md)
 - [Vertex types and type-preserving group actions](vertex-types-and-type-preserving-group-actions/README.md)
+- [Walks and powers of the adjacency matrix](walks-and-powers-of-the-adjacency-matrix/README.md)
 - [Abelian spoke graphs](abelian-spoke-graphs/README.md)
 - [Conductance and Cheeger's inequality](conductance-and-cheeger-s-inequality/README.md)
 - [Hyper-regular graphs](hyper-regular-graphs/README.md)

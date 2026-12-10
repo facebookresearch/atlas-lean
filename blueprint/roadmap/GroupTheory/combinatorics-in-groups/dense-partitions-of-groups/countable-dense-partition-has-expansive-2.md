@@ -1,4 +1,4 @@
-# Kourovka Problem 15.80 has a negative answer
+# Negation of Kourovka Problem 15.80, as a statement
 
 It is not true that every topological group $G$
 admitting a sequence $(P_i)_{i \in \mathbb{N}}$ of pairwise disjoint dense subsets with union $G$
@@ -13,4 +13,4 @@ countably many dense subsets.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.80 (I. V. Protasov); resolution: S. Corson, letter of 19 May 2025, as recorded in the Kourovka Notebook (21st issue), Problem 15.80, G = ∏_ℕ ℝ with the box topology: not separable, hence without expansive sequences, but partitionable into countably many dense subsets by transfinite induction; the Kourovka Notebook (21st issue) marks 15.80 solved (answer: Not necessarily), https://arxiv.org/abs/1401.0300v49.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.80 (I. V. Protasov); S. Corson, letter of 19 May 2025, as recorded in the Kourovka Notebook (21st issue, arXiv:1401.0300v49), Problem 15.80, G = ∏_ℕ ℝ with the box topology: not separable, hence without expansive sequences, but partitionable into countably many dense subsets by transfinite induction; the Kourovka Notebook (21st issue, arXiv:1401.0300v49) marks 15.80 solved (answer: Not necessarily), https://arxiv.org/abs/1401.0300v49.
