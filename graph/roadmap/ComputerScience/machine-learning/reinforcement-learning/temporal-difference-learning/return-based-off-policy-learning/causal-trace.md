@@ -27,7 +27,7 @@ None.
 
 ## Expansion
 
-A definition. Writing admissibility as $\mu c \le \pi$ avoids dividing by $\mu(b \mid x_s)$, which the source's notation $\pi/\mu$ leaves undefined at zero behaviour probabilities; the proofs use only $\pi(b \mid x_s) - \mu(b \mid x_s)\, c_s(b, h_s) \ge 0$. The source writes the history as $\mathcal{F}_s$ and once describes it as the sequence up to time $s$; its proofs condition on $\mathcal{F}_s$ and then average over $a_s \sim \mu(\cdot \mid x_s)$, which requires the history to stop at $x_s$, the reading used here.
+A definition. Writing admissibility as $\mu c \le \pi$ avoids dividing by $\mu(b \mid x_s)$, which the source's notation $\pi/\mu$ leaves undefined at zero behaviour probabilities; the proofs use only $\pi(b \mid x_s) - \mu(b \mid x_s)\, c_s(b, h_s) \ge 0$. The source writes the history as $\mathcal{F}_s$ and once describes it as the sequence up to time $s$; its proofs condition on $\mathcal{F}_s$ and then average over $a_s \sim \mu(\cdot \mid x_s)$, which requires the history to stop at $x_s$, the reading used here (derived, not stated in the source).
 
 ## Sources
 

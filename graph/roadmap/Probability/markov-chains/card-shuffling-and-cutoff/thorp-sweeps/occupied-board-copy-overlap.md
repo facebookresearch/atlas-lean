@@ -21,7 +21,7 @@ Construct a common Specht API and prove invariance under relabelling. Compare su
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OccupiedOverlap.lean#L260-L262)
+- [Claimed statement: `OccupiedOverlap.lean`, lines 260–262](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OccupiedOverlap.lean#L260-L262)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md)
 - [Accompanying manuscript: Row–column symmetry and contraction of coordinate sweeps](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Row-column-symmetry-and-contraction-of-coordinate-sweeps-September-26-2026/paper.pdf)
 - [Pinned additional source formulation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OccupiedOverlap.lean#L263-L265)
