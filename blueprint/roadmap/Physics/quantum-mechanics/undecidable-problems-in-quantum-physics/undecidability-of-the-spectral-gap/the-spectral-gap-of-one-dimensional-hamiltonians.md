@@ -10,7 +10,7 @@ $$
 
 satisfies:
 
-1. if the universal machine halts on input $n$, then $\{H_N(n)\}_N$ is [gapless](gapped-and-gapless-families-of-hamiltonians.md);
+1. if the universal machine halts on input $n$, then $\{H_N(n)\}_N$ is [gapless](gapped-family-of-lattice-hamiltonians.md);
 2. if it does not halt on input $n$, then $\{H_N(n)\}_N$ is gapped, and moreover $\Delta(H_N(n))\ge1$ for all $N\ge1$.
 
 The interactions can be chosen of the form
@@ -30,7 +30,8 @@ Compared with the two-dimensional result, the roles of halting are swapped: here
 ## Depends on
 
 - [Translation-invariant nearest-neighbor lattice Hamiltonians](translation-invariant-lattice-hamiltonians.md)
-- [Gapped and gapless families of lattice Hamiltonians](gapped-and-gapless-families-of-hamiltonians.md)
+- [Gapped family of lattice Hamiltonians](gapped-family-of-lattice-hamiltonians.md)
+- [Gapless family of lattice Hamiltonians](gapless-family-of-lattice-hamiltonians.md)
 - [Halting of a code on an input](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

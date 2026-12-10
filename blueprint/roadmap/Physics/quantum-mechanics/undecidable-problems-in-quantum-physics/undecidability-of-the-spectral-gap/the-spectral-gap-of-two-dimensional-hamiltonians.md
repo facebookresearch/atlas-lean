@@ -17,7 +17,7 @@ $$
 
 where $\alpha(n)\le\beta$ is an algebraic number computable from $n$, has local interaction strength at most $1$; and
 
-3. if the universal machine halts on input $n$, the family $\{H^{\Lambda(L)}(n)\}_L$ is [gapped](gapped-and-gapless-families-of-hamiltonians.md) with spectral gap at least $1$, and if it does not halt on input $n$, the family is gapless.
+3. if the universal machine halts on input $n$, the family $\{H^{\Lambda(L)}(n)\}_L$ is [gapped](gapped-family-of-lattice-hamiltonians.md) with spectral gap at least $1$, and if it does not halt on input $n$, the family is gapless.
 
 Consequently the *spectral gap problem*, deciding of such a family whether it is gapped or gapless, is undecidable, already for one fixed local dimension $d$ and with the input $n$ entering only through the phases $e^{\pm i\pi\varphi}$, $e^{\pm i\pi2^{-|\varphi|}}$ and the on-site weight $\alpha(n)$.
 
@@ -26,7 +26,8 @@ Since $\beta$ can be arbitrarily small, the interactions are arbitrarily small q
 ## Depends on
 
 - [Translation-invariant nearest-neighbor lattice Hamiltonians](translation-invariant-lattice-hamiltonians.md)
-- [Gapped and gapless families of lattice Hamiltonians](gapped-and-gapless-families-of-hamiltonians.md)
+- [Gapped family of lattice Hamiltonians](gapped-family-of-lattice-hamiltonians.md)
+- [Gapless family of lattice Hamiltonians](gapless-family-of-lattice-hamiltonians.md)
 - [Hypercubic lattice $\mathbb{Z}^d$](../../../../GraphTheory/graph-families-and-operations/hypercubic-lattice-graphs/hypercubic-lattice.md)
 - [Halting of a code on an input](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

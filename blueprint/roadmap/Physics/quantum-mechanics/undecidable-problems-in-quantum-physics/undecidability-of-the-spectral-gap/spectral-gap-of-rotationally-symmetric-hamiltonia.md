@@ -8,7 +8,7 @@ $$
 H^{\Lambda(L)}=\sum_{i\in\Lambda(L)}h^{(i)}+\sum_{(i,j,k,l)\in\Lambda(L)}h^{(i,j,k,l)},
 $$
 
-with the same on-site term $h^{(i)}$ and the same plaquette term $h^{(i,j,k,l)}$ at every site and plaquette. It is *invariant under rotations* if $h^{(i,j,k,l)}=U_{\pi/2}h^{(i,j,k,l)}U_{\pi/2}^\dagger$, where $U_{\pi/2}|x\rangle|y\rangle|w\rangle|z\rangle=|z\rangle|x\rangle|y\rangle|w\rangle$ permutes the four sites cyclically. Gapped and gapless are meant as for [lattice Hamiltonians](gapped-and-gapless-families-of-hamiltonians.md), with $L\to\infty$.
+with the same on-site term $h^{(i)}$ and the same plaquette term $h^{(i,j,k,l)}$ at every site and plaquette. It is *invariant under rotations* if $h^{(i,j,k,l)}=U_{\pi/2}h^{(i,j,k,l)}U_{\pi/2}^\dagger$, where $U_{\pi/2}|x\rangle|y\rangle|w\rangle|z\rangle=|z\rangle|x\rangle|y\rangle|w\rangle$ permutes the four sites cyclically. Gapped and gapless are meant as for [lattice Hamiltonians](gapped-family-of-lattice-hamiltonians.md), with $L\to\infty$.
 
 **Theorem (Castilla-Castellano and Lucia).** For any universal Turing machine one can construct a family $H(n)$, $n\in\mathbb N$, of two-dimensional translation-invariant Hamiltonians with four-body plaquette interactions that are invariant under rotations such that:
 
@@ -21,7 +21,8 @@ The interactions need not be invariant under reflections: the construction is ch
 
 ## Depends on
 
-- [Gapped and gapless families of lattice Hamiltonians](gapped-and-gapless-families-of-hamiltonians.md)
+- [Gapped family of lattice Hamiltonians](gapped-family-of-lattice-hamiltonians.md)
+- [Gapless family of lattice Hamiltonians](gapless-family-of-lattice-hamiltonians.md)
 - [Translation-invariant nearest-neighbor lattice Hamiltonians](translation-invariant-lattice-hamiltonians.md)
 - [Hypercubic lattice $\mathbb{Z}^d$](../../../../GraphTheory/graph-families-and-operations/hypercubic-lattice-graphs/hypercubic-lattice.md)
 - [Halting of a code on an input](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md)
