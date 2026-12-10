@@ -23,9 +23,9 @@ namespace MathlibExt.Combinatorics.PolynomialFreimanRuzsaBinaryWanted
 
 open scoped Pointwise
 
-/-! Source: UnsolvedMath record `OWR-12177-008`, numeric id 30002239.
-Complexity Theory (2013), Oberwolfach Reports,
-DOI 10.4171/owr/2012/54, pp. 3267--3304. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-12177-008`, dataset id 30002239), CC BY 4.0. Source: Complexity Theory (2013), Oberwolfach
+Reports, DOI 10.4171/owr/2012/54, pp. 3267--3304. -/
 
 /-- **Polynomial Freiman–Ruzsa conjecture over $\mathbb{F}_2$.** There are real polynomials $P$
 and $Q$, with $P(K) > 0$ and $Q(K) > 0$ for every real $K \ge 1$, such that for every

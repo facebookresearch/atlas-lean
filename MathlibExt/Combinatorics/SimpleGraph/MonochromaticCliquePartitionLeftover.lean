@@ -26,7 +26,7 @@ bound extends a colouring that fails the Ramsey property at one less than the Ra
 From `WantedExt/Combinatorics/MonochromaticCliquePartitionLeftoverErdosProblem1015Wanted.lean`:
 
 Source: T. F. Bloom, Erdős Problems, Problem #1015, https://www.erdosproblems.com/1015 (status
-SOLVED). UnsolvedMath record UM-30007126 (`EP-1015`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007126 (`EP-1015`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A two-colouring of the edges of `K_n` is a graph `G` on `Fin n` (red edges those of `G`, blue
 edges those of `Gᶜ`), and a monochromatic `K_k` is a `k`-clique of `G` or of `Gᶜ`. As the page

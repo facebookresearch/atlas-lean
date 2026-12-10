@@ -29,7 +29,8 @@ variety `𝔐`?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.21 (A. F.
-Vasil'yev). UnsolvedMath record UM-00700714 (`KOU-11.21`), dataset ulamai/UnsolvedMath v1.8.0.
+Vasil'yev). UnsolvedMath record UM-00700714 (`KOU-11.21`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A class of groups is a predicate on groups in `Type`. A formation is a nonempty, isomorphism-closed
 class of finite groups closed under quotients and subdirect products (`G / M, G / N ∈ 𝔉` implies `G
@@ -497,12 +498,12 @@ private theorem laws_at_one {W : Set (FreeGroup ℕ)} (h : SatisfiesLaws W (Tria
 
 
 /--
-**Kourovka Problem 11.21 has a negative answer.** There are a prime $p$ and a formation
+**Negation of Kourovka Problem 11.21, as a statement.** There are a prime $p$ and a formation
 $\mathfrak F$ all of whose members are $p$-groups such that for every set $W$ of laws, words in the
-free group on countably many generators, some finite $p$-group lies in $\mathfrak F$ and fails a
-law in $W$, or satisfies every law in $W$ and does not lie in $\mathfrak F$. Thus $\mathfrak F$ is
-not of the form $\mathfrak N_p \cap \mathfrak M$ for any variety $\mathfrak M$, where
-$\mathfrak N_p$ is the formation of all finite $p$-groups.
+free group on countably many generators, some finite $p$-group lies in $\mathfrak F$ and fails a law
+in $W$, or satisfies every law in $W$ and does not lie in $\mathfrak F$. Thus $\mathfrak F$ is not
+of the form $\mathfrak N_p \cap \mathfrak M$ for any variety $\mathfrak M$, where $\mathfrak N_p$ is
+the formation of all finite $p$-groups.
 
 The Kourovka Archive answers 11.21 "No, it is not true" (A. N. Krasil'nikov): formations of finite
 $p$-groups correspond bijectively to varieties of pro-$p$ groups, there are continuously many

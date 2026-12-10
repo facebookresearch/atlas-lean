@@ -90,20 +90,8 @@ time $t$. -/
 def AmbientIsotopy.id : AmbientIsotopy where
   H := fun _ => _root_.id
   Hinv := fun _ => _root_.id
-  smooth := by
-    have hfun : Function.uncurry (fun _ => _root_.id) =
-        (Prod.snd : ℝ × R3 → R3) := by
-      funext ⟨t, x⟩
-      rfl
-    rw [hfun]
-    exact contDiff_snd
-  smooth_inv := by
-    have hfun : Function.uncurry (fun _ => _root_.id) =
-        (Prod.snd : ℝ × R3 → R3) := by
-      funext ⟨t, x⟩
-      rfl
-    rw [hfun]
-    exact contDiff_snd
+  smooth := contDiff_snd
+  smooth_inv := contDiff_snd
   inv_left := fun _ _ => rfl
   inv_right := fun _ _ => rfl
   start := rfl
@@ -131,26 +119,8 @@ with forward family $H'_t \circ H_t$ and inverse family $G_t \circ G'_t$. -/
 def AmbientIsotopy.comp (Φ Ψ : AmbientIsotopy) : AmbientIsotopy where
   H := fun t x => Ψ.H t (Φ.H t x)
   Hinv := fun t x => Φ.Hinv t (Ψ.Hinv t x)
-  smooth := by
-    have hpre : ContDiff ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × R3 => (p.1, Φ.H p.1 p.2)) :=
-      contDiff_fst.prodMk Φ.smooth
-    have hfun : Function.uncurry (fun t x => Ψ.H t (Φ.H t x)) =
-        fun p : ℝ × R3 => Ψ.H p.1 (Φ.H p.1 p.2) := by
-      funext ⟨t, x⟩
-      rfl
-    rw [hfun]
-    exact Ψ.smooth.comp hpre
-  smooth_inv := by
-    have hpre : ContDiff ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × R3 => (p.1, Ψ.Hinv p.1 p.2)) :=
-      contDiff_fst.prodMk Ψ.smooth_inv
-    have hfun : Function.uncurry (fun t x => Φ.Hinv t (Ψ.Hinv t x)) =
-        fun p : ℝ × R3 => Φ.Hinv p.1 (Ψ.Hinv p.1 p.2) := by
-      funext ⟨t, x⟩
-      rfl
-    rw [hfun]
-    exact Φ.smooth_inv.comp hpre
+  smooth := Ψ.smooth.comp₂ contDiff_fst Φ.smooth
+  smooth_inv := Φ.smooth_inv.comp₂ contDiff_fst Ψ.smooth_inv
   inv_left := by
     intro t x
     simp [Φ.inv_left, Ψ.inv_left]

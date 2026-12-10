@@ -35,7 +35,7 @@ namespace MathlibExt.GroupTheory.MinimalIntersectionsFittingKourovka20Problem122
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.122 (V. I. Zenkov). UnsolvedMath record
-UM-00701780 (`KOU-20.122`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701780 (`KOU-20.122`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The intersections `A ∩ Bˣ ∩ Cʸ` are taken over all `x, y ∈ G`, with the conjugates written `B.map
 (MulAut.conj x)` (the same family as `x⁻¹ B x`); `min_G` is the join of the members of this family

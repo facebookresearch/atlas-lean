@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FreeGroupResiduallyTwoGeneratorKourovka6Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.18 (V. M.
-Levchuk). UnsolvedMath record UM-00700365 (`KOU-6.18`), dataset ulamai/UnsolvedMath v1.8.0.
+Levchuk). UnsolvedMath record UM-00700365 (`KOU-6.18`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The class is an indexed family `K i`, `i : ι`, of `2`-generator groups; it generates the variety of
 all groups when no non-trivial word of `FreeGroup ℕ` is a law in all of them. Residually in `𝔎` is

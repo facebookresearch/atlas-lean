@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.DivisorParityCorrelationsAIMAnalyticNumberTheo
 /-!
 Source: AimPL: Sarnak's conjecture, Problem 7.2, http://aimpl.org/sarnakconjecture/7/ (remark:
 settled by the preprint arXiv:2304.05344 for suitable sets of primes). UnsolvedMath record
-UM-20000676 (`AIM-ANALYTIC_NUMBER_THEORY-0040`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20000676 (`AIM-ANALYTIC_NUMBER_THEORY-0040`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the second question is stated. The first ('is `∑ π(n) = o(X)`' for every pairwise coprime `A`)
 is omitted: as printed it fails for `A = {p² : p prime}`, and the version with `∑ 1/a = ∞` rests on
