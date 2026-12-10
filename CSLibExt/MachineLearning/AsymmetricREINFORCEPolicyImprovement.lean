@@ -508,10 +508,7 @@ In Lean the policies are `StdSimplex ℝ Y`, the expected reward is `expectedRew
 operator is `limitPolicy`, and the iterates are `iterateLimitPolicy μ r V hV n`; they are defined
 because each has expected reward above `V` (`lt_expectedReward_iterateLimitPolicy`). The maximum
 of `r` is `⨆ y, r y`. In the third part the baseline is `V'`, and the limit expected reward is
-any limit of the expected rewards of the iterates for `V'`; it exists by the second part. The
-first two parts hold without full support (`expectedReward_le_limitPolicy`,
-`exists_tendsto_iterateLimitPolicy`); the third holds only if `μ` charges a maximizer of `r`
-(`not_exists_threshold_of_weights_eq_zero`).
+any limit of the expected rewards of the iterates for `V'`; it exists by the second part.
 
 Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
 REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
