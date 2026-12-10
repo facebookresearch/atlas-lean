@@ -191,10 +191,14 @@ private theorem measurable_density (hL : Measurable L) (β : ℝ) :
     Measurable fun θ ↦ ENNReal.ofReal (L θ ^ β / powerNormalizer π L β) :=
   ((hL.pow_const β).div_const _).ennreal_ofReal
 
-/-- **Integrals against a power posterior.** For a measure `π` on `Θ`, a measurable function
-`L : Θ → ℝ` with `L ≥ 0`, `β : ℝ` and `g : Θ → ℝ`, `∫ g dp_β = ∫ (L^β / Z_β) g dπ`.
+/-- **Integrals against a power posterior.** For a measure $\pi$ on a measurable space $\Theta$,
+a measurable function $L : \Theta \to \mathbb{R}$ with $L \ge 0$, $\beta \in \mathbb{R}$ and
+$g : \Theta \to \mathbb{R}$, let $Z_\beta = \int L^\beta \, d\pi$ and let $p_\beta$ be the power
+posterior, the measure with density $L^\beta / Z_\beta$ with respect to $\pi$ (an integral is $0$
+when its integrand is not integrable, and a quotient by $0$ is $0$). Then
+$\int g \, dp_\beta = \int (L^\beta / Z_\beta) \, g \, d\pi$.
 
-Source: derived here: `p_β` has density `L^β / Z_β ≥ 0` with respect to `π`. -/
+Source: derived here. -/
 theorem integral_powerPosterior (hL : Measurable L) (hL0 : ∀ θ, 0 ≤ L θ) (β : ℝ) (g : Θ → ℝ) :
     ∫ θ, g θ ∂(powerPosterior π L β) = ∫ θ, L θ ^ β / powerNormalizer π L β * g θ ∂π := by
   rw [powerPosterior, integral_withDensity_eq_integral_toReal_smul (measurable_density hL β)
@@ -214,15 +218,18 @@ private theorem integrable_powerPosterior_iff (hL : Measurable L) (hL0 : ∀ θ,
   rw [ENNReal.toReal_ofReal (div_nonneg (Real.rpow_nonneg (hL0 θ) β)
     (powerNormalizer_nonneg hL0 β)), smul_eq_mul]
 
-/-- **Stepping-stone ratios.** For a measure `π` on `Θ`, a measurable function `L : Θ → ℝ` with
-`L ≥ 0`, and `β, γ ≥ 0`, the integral of `L^γ` against the power posterior `p_β` is
-`Z_{β + γ} / Z_β`.
+/-- **Stepping-stone ratios.** For a measure $\pi$ on a measurable space $\Theta$, a measurable
+function $L : \Theta \to \mathbb{R}$ with $L \ge 0$, and $\beta, \gamma \ge 0$, let
+$Z_b = \int L^b \, d\pi$ for $b \in \mathbb{R}$ and let $p_\beta$ be the power posterior, the
+measure with density $L^\beta / Z_\beta$ with respect to $\pi$ (an integral is $0$ when its
+integrand is not integrable, and a quotient by $0$ is $0$). Then the integral of $L^\gamma$
+against $p_\beta$ is $Z_{\beta + \gamma} / Z_\beta$.
 
 Source: W. Xie, P. O. Lewis, Y. Fan, L. Kuo and M.-H. Chen, Syst. Biol. 60 (2011) 150–160
-(Methods, "Steppingstone Sampling": `r_{SS,k} = c_{β_k} / c_{β_{k-1}}`, estimated by importance
-sampling with `p_{β_{k-1}}` as importance density, from Equation (1)), for a likelihood, a proper
-prior density and `γ = β_k - β_{k-1}`; derived here for any measure `π` and `β, γ ≥ 0`:
-`∫ (L^β / Z_β) L^γ dπ = (∫ L^{β+γ} dπ) / Z_β`. -/
+(Methods, "Steppingstone Sampling": $r_{SS,k} = c_{\beta_k} / c_{\beta_{k-1}}$, estimated by
+importance sampling with $p_{\beta_{k-1}}$ as importance density, from Equation (1)), for a
+likelihood, a proper prior density and $\gamma = \beta_k - \beta_{k-1}$; derived here for any
+measure $\pi$ and $\beta, \gamma \ge 0$. -/
 theorem integral_powerPosterior_rpow (hL : Measurable L) (hL0 : ∀ θ, 0 ≤ L θ) {β γ : ℝ}
     (hβ : 0 ≤ β) (hγ : 0 ≤ γ) :
     ∫ θ, L θ ^ γ ∂(powerPosterior π L β) = powerNormalizer π L (β + γ) / powerNormalizer π L β := by
@@ -247,16 +254,17 @@ private theorem schedule_mem {β : ℕ → ℝ} {K : ℕ} (hβ0 : β 0 = 0) (hβ
   intro k hk
   exact ⟨hβ0 ▸ hmono 0 k (Nat.zero_le k) hk, hβK ▸ hmono k K hk le_rfl⟩
 
-/-- **The ratios multiply to the marginal likelihood.** For a probability measure `π` on `Θ`, a
-measurable function `L : Θ → ℝ` with `L ≥ 0`, and a sequence `β` with `β 0 = 0`, `β K = 1` and
-`β k ≤ β (k + 1)` for `k < K`,
+/-- **The ratios multiply to the marginal likelihood.** For a probability measure $\pi$ on a
+measurable space $\Theta$, a measurable function $L : \Theta \to \mathbb{R}$ with $L \ge 0$, and
+reals $\beta_0, \beta_1, \ldots$ with $\beta_0 = 0$, $\beta_K = 1$ and $\beta_k \le \beta_{k+1}$
+for $k < K$, let $Z_b = \int L^b \, d\pi$ for $b \in \mathbb{R}$ (an integral is $0$ when its
+integrand is not integrable, and a quotient by $0$ is $0$). Then
 
-`Z_1 = ∏_{k < K} Z_{β (k + 1)} / Z_{β k}`.
+$$Z_1 = \prod_{k < K} \frac{Z_{\beta_{k+1}}}{Z_{\beta_k}}.$$
 
 Source: W. Xie, P. O. Lewis, Y. Fan, L. Kuo and M.-H. Chen, Syst. Biol. 60 (2011) 150–160
-(Methods, "Steppingstone Sampling", second display, with `c_0 = 1` for a proper prior), for the
-schedule `β_k = k / K`; derived here for any such schedule: if `Z_1 = 0` the last factor is `0`,
-and otherwise every `Z_{β k}` is positive and the product telescopes to `Z_1 / Z_0`. -/
+(Methods, "Steppingstone Sampling", second display, with $c_0 = 1$ for a proper prior), for the
+schedule $\beta_k = k / K$; derived here for any such schedule. -/
 theorem powerNormalizer_one_eq_prod [IsProbabilityMeasure π] (hL : Measurable L)
     (hL0 : ∀ θ, 0 ≤ L θ) {β : ℕ → ℝ} {K : ℕ} (hβ0 : β 0 = 0) (hβK : β K = 1)
     (hβ : ∀ k < K, β k ≤ β (k + 1)) :
@@ -293,18 +301,24 @@ theorem powerNormalizer_one_eq_prod [IsProbabilityMeasure π] (hL : Measurable L
 
 /-! ### Unbiasedness -/
 
-/-- **The stepping-stone estimate is unbiased.** Let `π` be a probability measure on `Θ`, and
-`L : Θ → ℝ` measurable with `L ≥ 0` and `∫ L dπ < ∞`. Let `β` be a sequence with `β 0 = 0`,
-`β K = 1` and `β k ≤ β (k + 1)` for `k < K`, and `n ≠ 0`. Let `X k m : Ω → Θ` be measurable maps on
-a probability space `(Ω, μ)` such that `X k m` has law `p_{β k}` for `k < K` and `m < n`, and the
-blocks `(X k m)_{m < n}`, for `k < K`, are independent. Then the mean of the stepping-stone
-estimate is `Z_1`.
+/-- **The stepping-stone estimate is unbiased.** Let $\pi$ be a probability measure on a
+measurable space $\Theta$, and $L : \Theta \to \mathbb{R}$ measurable with $L \ge 0$ and
+$\int L \, d\pi < \infty$. For $b \in \mathbb{R}$ let $Z_b = \int L^b \, d\pi$ and let $p_b$ be
+the power posterior, the measure with density $L^b / Z_b$ with respect to $\pi$ (a quotient by
+$0$ is $0$). Let $\beta_0, \beta_1, \ldots$ be reals with $\beta_0 = 0$, $\beta_K = 1$ and
+$\beta_k \le \beta_{k+1}$ for $k < K$, and let $n \ne 0$. Let $X_{k,m} : \Omega \to \Theta$ be
+measurable maps on a probability space $(\Omega, \mu)$ such that $X_{k,m}$ has law $p_{\beta_k}$
+for $k < K$ and $m < n$, and the blocks $(X_{k,m})_{m < n}$, for $k < K$, are independent.
+Then the mean of the stepping-stone estimate
+
+$$\prod_{k < K} \frac{1}{n} \sum_{m < n} L(X_{k,m})^{\beta_{k+1} - \beta_k}$$
+
+is $Z_1$.
 
 Source: W. Xie, P. O. Lewis, Y. Fan, L. Kuo and M.-H. Chen, Syst. Biol. 60 (2011) 150–160
-(Methods, "Steppingstone Sampling": "Being a product of independent unbiased estimators, `r̂_SS`
-is itself unbiased"); derived here: each factor is the importance-sampling estimate of `∫ 1 dν`
-for the target `ν` with density `L^{β (k + 1) - β k}` with respect to `p_{β k}`, unbiased by
-`integral_isEstimate`, and the factors are independent. -/
+(Methods, "Steppingstone Sampling": "Being a product of independent unbiased estimators,
+$\hat r_{SS}$ is itself unbiased"), stated there for Markov chain Monte Carlo samples and the
+schedule $\beta_k = k / K$; derived here for the samples and schedules above. -/
 theorem integral_steppingStoneEstimate [IsProbabilityMeasure π] (hL : Measurable L)
     (hL0 : ∀ θ, 0 ≤ L θ) (hLi : Integrable L π) {β : ℕ → ℝ} {K : ℕ} (hβ0 : β 0 = 0)
     (hβK : β K = 1) (hβ : ∀ k < K, β k ≤ β (k + 1)) {Ω : Type*} [MeasurableSpace Ω]
@@ -373,17 +387,18 @@ theorem integral_steppingStoneEstimate [IsProbabilityMeasure π] (hL : Measurabl
 
 /-! ### Path sampling -/
 
-/-- **Path sampling.** Let `π` be a probability measure on `Θ`, and `L : Θ → ℝ` measurable with
-`L ≥ 0`, `∫ L dπ < ∞` and `L > 0` π-almost everywhere. If `β ↦ ∫ |ln L| dp_β` is integrable on
-`[0, 1]`, then `ln Z_1 = ∫_0^1 (∫ ln L dp_β) dβ`.
+/-- **Path sampling.** Let $\pi$ be a probability measure on a measurable space $\Theta$, and
+$L : \Theta \to \mathbb{R}$ measurable with $L \ge 0$, $\int L \, d\pi < \infty$ and $L > 0$
+$\pi$-almost everywhere. For $\beta \in \mathbb{R}$ let $Z_\beta = \int L^\beta \, d\pi$ and let
+$p_\beta$ be the power posterior, the measure with density $L^\beta / Z_\beta$ with respect to
+$\pi$ (an integral is $0$ when its integrand is not integrable, and a quotient by $0$ is $0$). If
+$\beta \mapsto \int |\ln L| \, dp_\beta$ is integrable on $[0, 1]$, then
+$\ln Z_1 = \int_0^1 (\int \ln L \, dp_\beta) \, d\beta$.
 
-Source: derived here: `β ↦ Z_β` is continuous and positive on `[0, 1]`, with derivative
-`∫ L^β ln L dπ` on `(0, 1)` by differentiation under the integral sign, so
-`(ln Z_β)' = ∫ ln L dp_β` there, and the fundamental theorem of calculus gives
-`ln Z_1 - ln Z_0`, with `Z_0 = 1`. W. Xie, P. O. Lewis, Y. Fan, L. Kuo and M.-H. Chen, Syst. Biol.
-60 (2011) 150–160, describe thermodynamic integration, which samples the power posteriors along a
-path from the prior to the posterior (Marginal Likelihood Estimation, "Thermodynamic
-Integration"; Methods, "A Better Path"). -/
+Source: derived here. W. Xie, P. O. Lewis, Y. Fan, L. Kuo and M.-H. Chen, Syst. Biol. 60 (2011)
+150–160, describe thermodynamic integration, which samples the power posteriors along a path
+from the prior to the posterior (Marginal Likelihood Estimation, "Thermodynamic Integration";
+Methods, "A Better Path"). -/
 theorem log_powerNormalizer_one [IsProbabilityMeasure π] (hL : Measurable L)
     (hL0 : ∀ θ, 0 ≤ L θ) (hLi : Integrable L π) (hpos : ∀ᵐ θ ∂π, 0 < L θ)
     (hint : IntervalIntegrable (fun b ↦ ∫ θ, |Real.log (L θ)| ∂(powerPosterior π L b))
@@ -449,33 +464,40 @@ theorem log_powerNormalizer_one [IsProbabilityMeasure π] (hL : Measurable L)
 
 /-! ### The stepping-stone estimator -/
 
-/-- **Stepping-stone estimator of the marginal likelihood.** Let `π` be a probability measure on
-a measurable space `Θ` (a proper prior), `L : Θ → ℝ` measurable with `L ≥ 0` and `∫ L dπ < ∞` (a
-likelihood), and `β` a sequence with `β 0 = 0`, `β K = 1` and `β k ≤ β (k + 1)` for `k < K`. Write
-`Z_b` for `powerNormalizer π L b` and `p_b` for `powerPosterior π L b`. Then:
+/-- **Stepping-stone estimator of the marginal likelihood.** Let $\pi$ be a probability measure on
+a measurable space $\Theta$ (a proper prior), $L : \Theta \to \mathbb{R}$ measurable with
+$L \ge 0$ and $\int L \, d\pi < \infty$ (a likelihood), and $\beta_0, \beta_1, \ldots$ reals with
+$\beta_0 = 0$, $\beta_K = 1$ and $\beta_k \le \beta_{k+1}$ for $k < K$. For $b \in \mathbb{R}$ let
+$Z_b = \int L^b \, d\pi$ (`powerNormalizer π L b`) and let $p_b$ be the power posterior, the
+measure with density $L^b / Z_b$ with respect to $\pi$ (`powerPosterior π L b`); an integral is
+$0$ when its integrand is not integrable, and a quotient by $0$ is $0$. Then:
 
-1. `Z_0 = 1`; for every `k < K`, `Z_{β (k + 1)} / Z_{β k} = ∫ L^{β (k + 1) - β k} dp_{β k}`; and
-   `Z_1 = ∏_{k < K} Z_{β (k + 1)} / Z_{β k}`;
-2. for every probability space `(Ω, μ)`, every `n ≠ 0` and all measurable maps `X k m : Ω → Θ`
-   such that `X k m` has law `p_{β k}` for `k < K` and `m < n`, and the blocks `(X k m)_{m < n}`,
-   for `k < K`, are independent, the stepping-stone estimate has mean `Z_1`;
-3. if `L > 0` π-almost everywhere and `b ↦ ∫ |ln L| dp_b` is integrable on `[0, 1]`, then
-   `ln Z_1 = ∫_0^1 (∫ ln L dp_b) db`.
+1. $Z_0 = 1$; for every $k < K$,
+   $Z_{\beta_{k+1}} / Z_{\beta_k} = \int L^{\beta_{k+1} - \beta_k} \, dp_{\beta_k}$; and
+   $Z_1 = \prod_{k < K} Z_{\beta_{k+1}} / Z_{\beta_k}$;
+2. for every probability space $(\Omega, \mu)$, every $n \ne 0$ and all measurable maps
+   $X_{k,m} : \Omega \to \Theta$ such that $X_{k,m}$ has law $p_{\beta_k}$ for $k < K$ and
+   $m < n$, and the blocks $(X_{k,m})_{m < n}$, for $k < K$, are independent, the
+   stepping-stone estimate
+   $\prod_{k < K} \frac{1}{n} \sum_{m < n} L(X_{k,m})^{\beta_{k+1} - \beta_k}$
+   (`steppingStoneEstimate L β K n X`) has mean $Z_1$;
+3. if $L > 0$ $\pi$-almost everywhere and $b \mapsto \int |\ln L| \, dp_b$ is integrable on
+   $[0, 1]$, then $\ln Z_1 = \int_0^1 (\int \ln L \, dp_b) \, db$.
 
-In item 2, `Ω` lies in the universe of `Θ`.
+In item 2, $\Omega$ lies in the universe of $\Theta$.
 
 Source: W. Xie, P. O. Lewis, Y. Fan, L. Kuo and M.-H. Chen, "Improving marginal likelihood
 estimation for Bayesian phylogenetic model selection", Syst. Biol. 60 (2011) 150–160, Methods,
-"Steppingstone Sampling": `c_0 = 1` for a proper prior, the product of the `K` ratios (second
-display) and their estimates by importance sampling with `p_{β_{k-1}}` as importance density, for
-item 1, and "Being a product of independent unbiased estimators, `r̂_SS` is itself unbiased", for
-item 2, stated there for a likelihood, a proper prior density, Markov chain Monte Carlo samples and
-the schedule `β_k = k / K`. Derived here: items 1 and 2 for any probability measure `π` and any
-such schedule, and item 3, for the thermodynamic integration that the same article describes
-(Marginal Likelihood Estimation, "Thermodynamic Integration"). M. A. Suchard, P. Lemey, G. Baele,
-D. L. Ayres, A. J. Drummond and A. Rambaut, Virus Evol. 4 (2018) vey016, Section 3, list path
-sampling, stepping-stone and generalized stepping-stone sampling among the marginal likelihood
-estimators of BEAST 1.10. -/
+"Steppingstone Sampling": $c_0 = 1$ for a proper prior, the product of the $K$ ratios (second
+display) and their estimates by importance sampling with $p_{\beta_{k-1}}$ as importance density,
+for item 1, and "Being a product of independent unbiased estimators, $\hat r_{SS}$ is itself
+unbiased", for item 2, stated there for a likelihood, a proper prior density, Markov chain Monte
+Carlo samples and the schedule $\beta_k = k / K$. Derived here: items 1 and 2 for any probability
+measure $\pi$ and any such schedule, and item 3, for the thermodynamic integration that the same
+article describes (Marginal Likelihood Estimation, "Thermodynamic Integration"). M. A. Suchard,
+P. Lemey, G. Baele, D. L. Ayres, A. J. Drummond and A. Rambaut, Virus Evol. 4 (2018) vey016,
+Section 3, list path sampling, stepping-stone and generalized stepping-stone sampling among the
+marginal likelihood estimators of BEAST 1.10. -/
 theorem steppingStone_marginalLikelihood [IsProbabilityMeasure π] (hL : Measurable L)
     (hL0 : ∀ θ, 0 ≤ L θ) (hLi : Integrable L π) {β : ℕ → ℝ} {K : ℕ} (hβ0 : β 0 = 0)
     (hβK : β K = 1) (hβ : ∀ k < K, β k ≤ β (k + 1)) :
