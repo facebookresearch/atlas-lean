@@ -16316,6 +16316,7 @@
   "Domains/Biology/StatisticalGenetics/CrossTraitLaplacian": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "Domains/Biology/StatisticalGenetics/DominanceLD": {"to": "Biology/quantitative-genetics", "title": "Dominance linkage disequilibrium"},
   "Domains/Biology/StatisticalGenetics/EffectiveNumbersCoincide": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Data selection for network reverse engineering"},
+  "Domains/Biology/StatisticalGenetics/EffectiveSampleSizeBenchmark": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "Domains/Biology/StatisticalGenetics/Eigenstrat": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "Principal-component correction for stratification"},
   "Domains/Biology/StatisticalGenetics/ExpectedAdditiveFraction": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "Domains/Biology/StatisticalGenetics/FamilialRelativeRiskExplained": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Risch recurrence-risk ratios for multilocus traits"},
