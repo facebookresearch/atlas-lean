@@ -43,7 +43,8 @@ private theorem marginal {T : ℕ} (t : Fin T) (i : Fin 2) :
 
 private theorem one_balanced : IsBalanced (fairRows 1) := by
   intro t x _ i j
-  have hcell : cellFinset (Setoid.ker (past t)) x = univ := by
+  have hcell : cellFinset
+      (Setoid.ker (Fin.take (α := fun _ => Fin 2 → Bool) t.val t.isLt.le)) x = univ := by
     fin_cases t
     ext y
     exact iff_of_true (mem_cellFinset.mpr (Setoid.ker_def.mpr (Subsingleton.elim _ _))) (mem_univ _)
@@ -58,14 +59,16 @@ example (π : Policy (Fin 2) 1) : (fairRows 1).expect (policyRegret π) = 1 / 2 
 example : ¬ IsBalanced (fairRows 2) := by
   intro hb
   let t : Fin 2 := 1
-  let C := cellFinset (Setoid.ker (past t)) (rows true)
-  have hn : past t (rows false) ≠ past t (rows true) := by
+  let hist := Fin.take (α := fun _ => Fin 2 → Bool) t.val t.isLt.le
+  let C := cellFinset (Setoid.ker hist) (rows true)
+  have hn : hist (rows false) ≠ hist (rows true) := by
     intro he
     have := congrFun (congrFun he (0 : Fin 1)) (0 : Fin 2)
-    simp [past, rows] at this
+    unfold hist Fin.take at this
+    simp [rows] at this
   have eval (i : Fin 2) : (∑ y ∈ C, ((fairRows 2) y).toReal * loss y t i) =
       loss (rows true) t i / 2 := by
-    let g := fun y => if past t y = past t (rows true) then loss y t i else 0
+    let g := fun y => if hist y = hist (rows true) then loss y t i else 0
     calc _ = (fairRows 2).expect g := by
           rw [PMF.expect_eq_sum]
           classical
