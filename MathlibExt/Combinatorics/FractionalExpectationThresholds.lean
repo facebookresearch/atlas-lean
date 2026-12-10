@@ -17,9 +17,11 @@ Copyright (c) 2026 David Ledvinka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Ledvinka
 
-The definitions `IsWeaklySmall`, `p_c`, `q_f` and `l` have been moved here from
-`WantedExt.Combinatorics.FractionalExpectationThresholdsWanted`; the choice of constant
-and the reduction from the integral estimate are new. lean-eval ships no NOTICE file.
+The definitions `IsWeaklySmall`, `p_c`, `q_f` and `l` and the statement of `theorem_1_1` have
+been moved here from `WantedExt.Combinatorics.FractionalExpectationThresholdsWanted`; the
+benchmark's single constant is expressed by the existential statement of `theorem_1_1`. The
+choice of constant, the reduction from the integral estimate and the proofs are new. lean-eval
+ships no NOTICE file.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -37,6 +39,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Probability.Distributions.SetBernoulli
+public import MathlibExt.Combinatorics.SetFamily.KahnKalai.Threshold
 
 /-!
 # A constant for fractional expectation-thresholds
@@ -47,7 +50,9 @@ constant, not a particular numerical value. Here `threshold_le_of_integral_bound
 the **integral** estimate of
 B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
 §2.3, pp. 5–6 (https://arxiv.org/abs/2306.12576v1), and derives the fractional estimate with
-coefficient `12 / Real.log 2`. The integral estimate itself is not proved here.
+coefficient `12 / Real.log 2`. The integral estimate is
+`KahnKalai.threshold_le_six_mul_expectationThreshold`, so `p_c_le_K_mul_q_f_mul_log` proves the
+fractional estimate with this coefficient and `theorem_1_1` the existence of a constant.
 -/
 
 @[expose] public section
@@ -220,6 +225,42 @@ theorem threshold_le_of_integral_bound {X : Type*} [Fintype X]
     _ ≤ q_f 𝓕 * (K * Real.log (l 𝓕)) := mul_le_mul_of_nonneg_right hq
       (mul_nonneg (by unfold K; positivity) log_nonneg)
     _ = _ := by ring
+
+/-- **Thresholds versus fractional expectation-thresholds, with the constant $K = 12/\ln 2$.**
+For every finite type $X$ and every increasing family $\mathcal F$ of subsets of $X$ whose
+largest inclusion-minimal member has size $\ell(\mathcal F)\ge 2$,
+$$p_c(\mathcal F) \le K\,q_f(\mathcal F)\ln\ell(\mathcal F), \qquad K = 12/\ln 2,$$
+where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
+logarithm.
+
+Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
+expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1,
+Theorem 1.1, p. 1, for the form of the bound, with an unspecified constant and for every
+increasing family. The constant $12/\ln 2$ and the passage from the integral estimate of
+B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
+[arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §2.3, pp. 5–6 ($L = 6$), to $q_f$ are
+derived here (`threshold_le_of_integral_bound`). -/
+theorem p_c_le_K_mul_q_f_mul_log {X : Type*} [Fintype X] (𝓕 : Set (Set X)) (h𝓕 : IsUpperSet 𝓕)
+    (hl : 2 ≤ l 𝓕) : (p_c 𝓕 : ℝ) ≤ K * q_f 𝓕 * Real.log (l 𝓕) :=
+  threshold_le_of_integral_bound
+    (fun H _ _ _ hr hH => KahnKalai.threshold_le_six_mul_expectationThreshold H hr hH) 𝓕 h𝓕 hl
+
+universe u
+
+/-- **Thresholds versus fractional expectation-thresholds.** There is a real constant $C$ such that,
+for every finite set $X$ and every increasing family $\mathcal F$ of subsets of $X$ whose largest
+inclusion-minimal member has size $\ell(\mathcal F)\ge 2$,
+$$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell(\mathcal F),$$
+where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
+logarithm. One such constant is $K = 12/\ln 2$ (`p_c_le_K_mul_q_f_mul_log`).
+
+Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
+expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1, Theorem 1.1,
+p. 1. The source states the bound for every increasing family; this statement uses the restriction
+$\ell(\mathcal F)\ge 2$. -/
+theorem theorem_1_1 : ∃ C : ℝ, ∀ (X : Type u) [Fintype X] (𝓕 : Set (Set X)),
+    IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕) :=
+  ⟨K, fun _ _ 𝓕 h𝓕 hl => p_c_le_K_mul_q_f_mul_log 𝓕 h𝓕 hl⟩
 
 end FractionalExpectationThresholds
 end MathlibExt.Combinatorics.FractionalExpectationThresholdsWanted
