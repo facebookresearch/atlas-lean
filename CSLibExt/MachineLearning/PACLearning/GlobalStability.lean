@@ -326,24 +326,23 @@ private theorem exists_list_of_card_le {α : Type*} (G : Finset α) {a : α} (ha
     simp only [(G.equivFin ⟨g, hg⟩).isLt, ↓reduceDIte]
     simp
 
-/-- **A finite class has `ρ(H) ≥ 1 / |H|`.** For a countable `X` with measurable singletons and
-a finite class `H` of hypotheses `X → Bool`, `(|H| : ℝ≥0∞)⁻¹ ≤ globalStabilityParameter H`; for the
-empty class both sides are `⊤`.
+/-- **A finite class $H$ has global stability parameter $\rho(H) \ge 1/|H|$.** For a countable
+$X$ with measurable singletons and a finite class $H$ of hypotheses $X \to \{0, 1\}$, the global
+stability parameter $\rho(H)$ (`globalStabilityParameter`) satisfies $\rho(H) \ge 1/|H|$; for
+the empty class both sides are $\infty$.
 
 Source: Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in Learning", 2023
 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS) (2023), pp. 2430–2439,
 doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version read):
-Section 2.1, the remark after Definition 2 (every finite class `H` has `ρ(H) ≥ 1 / |H|`), stated
-there without proof.
+Section 2.1, the remark after Definition 2 (every finite class $H$ has $\rho(H) \ge 1/|H|$),
+stated there without proof.
 
 Source: M. Bun, R. Livni and S. Moran, "An Equivalence Between Private Classification and Online
 Prediction", 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS) (2020),
 pp. 389–402, doi 10.1109/focs46700.2020.00044; numbering of arXiv:2003.00563v3 (the version
-read): Section 1.1.1, after Definition 4 (a learner with outputs in a finite class `H` is
-`(n, 1 / |H|)`-globally stable, by an averaging argument); derived here: by the Occam bound with
-`δ = 1 / |H|`, the consistent learner outputs a hypothesis of error at most `ε` with probability
-at least `1 - 1 / |H|`, and averaging over the at most `|H|` such hypotheses gives one that is
-the output with probability at least `1 / |H|`. -/
+read): Section 1.1.1, after Definition 4 (a learner on $n$ samples with outputs in a finite
+class $H$ is $(n, 1/|H|)$-globally stable, by an averaging argument). The proof is derived
+here. -/
 theorem inv_card_le_globalStabilityParameter [Countable X] [MeasurableSingletonClass X]
     (H : Finset (X → Bool)) :
     (H.card : ℝ≥0∞)⁻¹ ≤ globalStabilityParameter (H : ConceptClass X Bool) := by
@@ -389,17 +388,16 @@ theorem inv_card_le_globalStabilityParameter [Countable X] [MeasurableSingletonC
   rw [Finset.sum_const, nsmul_eq_mul, ← div_eq_mul_inv, ← pi_mem_eq_sum μ A G] at hlt
   exact absurd (lt_of_lt_of_le hlt hG) (lt_irrefl _)
 
-/-- **A finite class has `LR(H) ≤ |H|`.** For a countable `X` with measurable singletons and a
-finite class `H` of hypotheses `X → Bool`, `listReplicabilityNumber H ≤ |H|`; for the empty class
-it is `0`.
+/-- **A finite class $H$ has list replicability number $\mathrm{LR}(H) \le |H|$.** For a
+countable $X$ with measurable singletons and a finite class $H$ of hypotheses $X \to \{0, 1\}$,
+the list replicability number $\mathrm{LR}(H)$ (`listReplicabilityNumber`) satisfies
+$\mathrm{LR}(H) \le |H|$; for the empty class it is $0$.
 
 Source: Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in Learning", 2023
 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS) (2023), pp. 2430–2439,
 doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version read):
-Section 2.3, the remark after Definition 5 (every finite class `H` has `LR(H) ≤ |H|`), stated
-there without proof; derived here: by the Occam bound, the consistent
-learner outputs, with probability at least `1 - δ` for large enough samples, a hypothesis of `H`
-of error at most `ε`, and those hypotheses fill a list of length `|H|`. -/
+Section 2.3, the remark after Definition 5 (every finite class $H$ has $\mathrm{LR}(H) \le |H|$),
+stated there without proof. The proof is derived here. -/
 theorem listReplicabilityNumber_le_card [Countable X] [MeasurableSingletonClass X]
     (H : Finset (X → Bool)) :
     listReplicabilityNumber (H : ConceptClass X Bool) ≤ H.card := by
