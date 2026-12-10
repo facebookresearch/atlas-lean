@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "autoform"
+version = "0.7.0"
+description = "Markdown-blueprint roadmaps with Lean LSP and REPL servers"
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "fastmcp>=3.4.10,<4",
+    "psutil>=5.9",
+    # Lake 4.32 reads TOML 1.0. Tomli 2.4 enables TOML 1.1 syntax, so use the
+    # same pinned 1.0 parser on every supported Python version.
+    "tomli>=2.3.1,<2.4",
+    # The blueprint checks predict what the generated MkDocs site publishes.
+    # Anchor prediction runs the configured renderer itself rather than
+    # approximating it, so these are runtime requirements, not build extras.
+    # Pinned to the Pages workflow's versions, so checks judge the published page.
+    "markdown==3.10.3",
+    "pymdown-extensions==11.0.1",
+    # Evidence is judged on what a browser shows. That needs HTML5 tree
+    # construction, not tokenising: browsers repair malformed markup rather than
+    # reject it, and the repair decides what stays hidden.
+    "html5lib>=1.1,<2",
+    # Reads blueprint/links/, the literature-links annotations that carry articles' facts (#601).
+    "literature-links @ git+https://github.com/mathlib-initiative/literature-links@e7eeafb823eb3bc64a8ab2077cd3569f572d459f",
+]
+
+[project.scripts]
+autoform = "autoform_cli.__main__:main"
+autoform-visualize = "autoform_cli.ui.visualize:main"
+autoform-lean-runtime = "servers.lean_runtime:main"
+
+[project.optional-dependencies]
+# Kept as an empty compatibility extra for existing plugin launch commands.
+repl = []
+browser = [
+    "playwright==1.62.0",
+]
+dev = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-material>=9.5,<10",
+    "mkdocs-literate-nav>=0.6,<1",
+    "pytest>=7.0",
+    # Runs the real-Lean skeleton tests on every CI core.
+    "pytest-xdist>=3.6,<4",
+    "ruff>=0.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["autoform_cli", "servers"]
+
+[tool.hatch.metadata]
+# literature-links is not on PyPI; it installs from the commit its 1.0.2 tag names.
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.per-file-target-version]
+# Generated projects' CI runs this helper with the runner's python3, which can be 3.10.
+"autoform_cli/templates/github/autoform_audit.py" = "py310"
+
+[tool.uv]
+# cryptography (pulled in by fastmcp -> authlib/joserfc and mcp -> pyjwt[crypto]) stopped
+# publishing Intel-macOS wheels at 49.0.0. Without a wheel, uv builds it from source, which
+# needs Rust and OpenSSL headers, so the MCP servers fail to start on x86_64 Macs. 48.x lacks
+# security fixes from 49 and 50; Autoform never imports cryptography (only fastmcp's OAuth and
+# JWT auth providers do). The second constraint keeps every other platform on 49 or later:
+# without it, a fresh or upgraded lock picks one version for all platforms, which can only be 48.x.
+constraint-dependencies = [
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "cryptography>=49; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+]
