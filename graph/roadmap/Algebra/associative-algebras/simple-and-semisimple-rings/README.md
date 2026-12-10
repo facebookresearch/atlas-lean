@@ -11,17 +11,17 @@ an isomorphism. For endomorphisms, it identifies a division ring; one does not h
 work over an algebraically closed field.
 
 - [Simple module over a ring](../../modules/simple-module.md)
-- [Schur’s lemma for the endomorphism ring of a simple module](schur-endomorphisms.md)
+- [Schur’s lemma for the endomorphism ring of a simple module](../../modules/simple-and-semisimple-modules/schur-endomorphisms.md)
 - [The endomorphisms of a finite simple module form a field](../../modules/simple-and-semisimple-modules/is-field-end.md)
 - [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
 
 ## Semisimplicity and matrix rings
 
 - [Simplicity of a ring and its two-sided ideals](simple-ring.md)
-- [Semisimple modules and complements](complements.md)
-- [Decomposition of a semisimple module into simple modules](decomposition.md)
-- [Semisimplicity of the left regular module](semisimple-ring.md)
-- [Every module over a semisimple ring is semisimple](modules-over-a-semisimple-ring.md)
+- [Semisimple modules and complements](../../modules/simple-and-semisimple-modules/complements.md)
+- [Decomposition of a semisimple module into simple modules](../../modules/simple-and-semisimple-modules/decomposition.md)
+- [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
+- [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 
@@ -31,7 +31,7 @@ For a field $k$ and a finite group $G$, Maschke’s theorem gives semisimplicity
 $k[G]$ when $|G|$ is nonzero in $k$. Averaging a projection onto a subrepresentation
 produces a projection that respects the group action.
 
-- [Maschke averaging preserves a retraction](averaging.md)
+- [Maschke averaging preserves a retraction](../../../RepresentationTheory/finite-group-representations/maschke-averaging.md)
 - [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
 - [Wedderburn decomposition of the group algebra](../../../RepresentationTheory/finite-group-representations/wedderburn-decomposition-of-the-group-algebra/README.md)
 
