@@ -182,7 +182,7 @@ jobs:
 
       - name: Check the declarations and dependencies
         run: >-
-          uvx --from "$AUTOFORM"
+          uv run --locked --project "$AUTOFORM"
           autoform check "$GRAPH_DIR" --lean-root .
 
       # The card move ledger's integrity as this checkout combines it, on every

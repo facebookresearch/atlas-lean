@@ -197,8 +197,9 @@ website tests run in Blueprint Pages' "Test the wiki scripts" step, with Autofor
 `python3 -m unittest discover -s scripts/<folder> -p test_<name>.py`.
 
 The scripts that use AutoformBot import its package, `autoform_cli`, from the checkout's `autoform/`, which
-`graph/generate_wiki.py` puts first on `sys.path`; its dependencies come from the environment
-(`pip install -r scripts/requirements-blueprint.txt ./autoform`).
+`graph/generate_wiki.py` puts first on `sys.path`; its dependencies come from its locked environment, as the workflows
+run the scripts (`uv run --locked --project autoform`), with the site's packages beside it
+([Local environment and tests](../docs/infra/website.md#local-environment-and-tests) sets one up).
 
 A module imports its neighbours by name when run as a script or from its folder, and relatively when imported from the
 root as `scripts.<folder>.<name>`. One that uses another folder puts that folder on `sys.path` (as
