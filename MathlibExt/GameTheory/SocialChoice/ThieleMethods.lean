@@ -43,7 +43,7 @@ noncomputable def thieleScore {V C : Type*} [Fintype V] [DecidableEq C]
 /-- **Thiele methods for approval committee elections.** Given finite sets of voters and
 candidates $C$, approval ballots $A_i$, and $1\le k\le |C|$, the winning committees are all
 size-$k$ maximizers of the Thiele score. For nonnegative real marginal weights normalized by
-$w_0=1$, this set is nonempty. Satisfaction is nondecreasing, its increment from $j$ to $j+1$
+$w_0=1$, this set is nonempty, satisfaction is nondecreasing, its increment from $j$ to $j+1$
 is $w_j$, and its increments are nonincreasing if the weights are. The weights
 $(1,1,\ldots)$ give approval voting; $(1,0,0,\ldots)$ maximizes the number of voters with an
 approved representative (Chamberlin–Courant); and $w_j=1/(j+1)$ gives proportional approval
