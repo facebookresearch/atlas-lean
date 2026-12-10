@@ -318,17 +318,17 @@ private theorem pow_of_period_dvd {G : Type*} [Monoid G] {x : G} {t e : ℕ}
     (ht : x ^ t = 1) (h : t ∣ e) : x ^ e = 1 :=
   orderOf_dvd_iff_pow_eq_one.mp ((orderOf_dvd_of_pow_eq_one ht).trans h)
 
+/-- In `ZMod d`, `x ^ e = x` if `x` is coprime to `d` and `e ≡ 1` modulo `d.totient`. -/
+private theorem natCast_pow_eq_self_of_modEq_one {d x e : ℕ} (hx : x.Coprime d)
+    (h : e ≡ 1 [MOD d.totient]) : (x : ZMod d) ^ e = x := by
+  simpa using congrArg Units.val
+    (pow_eq_pow_of_modEq h (ZMod.pow_totient (ZMod.unitOfCoprime x hx)))
+
 private theorem pow_at_twoPart {k x e : ℕ} (hx : Odd x) (h : e ≡ 1 [MOD twoPart k]) :
     (x : ZMod (twoPart k)) ^ e = x := by
-  have heuler := (ZMod.natCast_eq_natCast_iff ..).mpr
-    (Nat.ModEq.pow_totient (hx.coprime_two_right.pow_right (k + 3)))
-  have hd : (twoPart k).totient ∣ twoPart k := by
-    change (2 ^ ((k + 2) + 1)).totient ∣ 2 ^ ((k + 2) + 1)
-    refine ⟨2, ?_⟩
-    rw [Nat.totient_prime_pow_succ Nat.prime_two]
-    simpa only [Nat.reduceSub, mul_one] using pow_succ 2 (k + 2)
-  simpa using pow_eq_pow_of_modEq (h.of_dvd hd) (by simpa using heuler :
-    (x : ZMod (twoPart k)) ^ (twoPart k).totient = 1)
+  refine natCast_pow_eq_self_of_modEq_one (hx.coprime_two_right.pow_right (k + 3)) (h.of_dvd ?hd)
+  rw [twoPart, Nat.totient_prime_pow_succ Nat.prime_two, Nat.add_one_sub_one, mul_one]
+  exact pow_dvd_pow (2 : ℕ) (Nat.le_succ (k + 2))
 
 private theorem odd_of_one_mod {k t : ℕ} (ht : t ≡ 1 [MOD twoPart k]) : Odd t := by
   exact Nat.odd_iff.mpr (ht.of_dvd ((by decide : 2 ∣ 8).trans (eight_dvd k)))
@@ -728,9 +728,7 @@ private theorem shortest_multiple (M B : ℕ) (hM : Odd M) :
     dsimp [a]
     rw [hj, pow_succ', pow_mul, h2q, (hb.pow (n := j)).neg_one_pow]
   have two_pow (d : ℕ) (hd : d.totient ∣ T) (ho : Odd d) : (2 : ZMod d) ^ a = 2 := by
-    have he := (ZMod.natCast_eq_natCast_iff ..).mpr (Nat.ModEq.pow_totient ho.coprime_two_left)
-    simpa using pow_eq_pow_of_modEq (haT.of_dvd hd) (by simpa using he :
-      (2 : ZMod d) ^ d.totient = 1)
+    exact_mod_cast natCast_pow_eq_self_of_modEq_one ho.coprime_two_left (haT.of_dvd hd)
   let n := 2 ^ a + p ^ b + q
   have zeroMod (d : ℕ) (h : (2 : ZMod d) ^ a + (p : ZMod d) ^ b + q = 0) : d ∣ n :=
     (ZMod.natCast_eq_zero_iff ..).mp (by simpa [n] using h)

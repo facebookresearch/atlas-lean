@@ -2014,12 +2014,19 @@ private theorem kd_eq_in_dense_range {n k d : ℕ} {G : Finset (Finset (Fin n))}
   exact (mem_sdiff.mp (hx _ (hsized _ ha) (mem_compl.mpr hxA))).2 ha
 
 /--
-**Mubayi's Erdős–Ko–Rado conjecture for $K(d)$-families holds.** For all natural numbers $n$, $k$
-and $d$ with $3 \le d \le k$ and $n \ge dk/(d - 1)$, every $K(d)$-family $G$ of $k$-subsets of
-$[n] = \{0, 1, \dots, n - 1\}$ satisfies $|G| \le \binom{n-1}{k-1}$, and if
-$|G| = \binom{n-1}{k-1}$ then some element of $[n]$ lies in every member of $G$.
+**Mubayi's Erdős–Ko–Rado conjecture for $K(d)$-families with $3 \le d \le k$, as a statement.** For
+all natural numbers $n$, $k$ and $d$ with $3 \le d \le k$ and $n \ge dk/(d - 1)$, every
+$K(d)$-family $G$ of $k$-subsets of $[n] = \{0, 1, \dots, n - 1\}$ satisfies
+$|G| \le \binom{n-1}{k-1}$, and if $|G| = \binom{n-1}{k-1}$ then some element of $[n]$ lies in every
+member of $G$.
 
 Currier proved the bound for $2 \le d \le k$, with the equality case for $d \ge 3$.
+
+As of 7 December 2026, the Lean statement `kdFamilyErdosKoRado_holds` is proved in this library
+(Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The published proof is G. Currier, On the d-cluster generalization of Erdős–Ko–Rado, J. Combin.
+Theory Ser. A 182 (2021), 105464, doi 10.1016/j.jcta.2021.105464.
 
 Source: D. Mubayi, in Combinatorics, Probability and Computing, Oberwolfach Reports 3
 (2006), no. 48, p. 2922, Conjecture 3, DOI 10.4171/OWR/2006/48; resolution: G. Currier, On the

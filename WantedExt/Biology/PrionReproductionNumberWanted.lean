@@ -70,15 +70,13 @@ noncomputable def reproductionMatrix {n : ℕ} (p : Params n) : Matrix (Fin n) (
   fun i j => if j = i then isolatedReproductionNumber p i
     else p.interaction j i * p.migration j i * isolatedReproductionNumber p i
 
-/-- **Basic reproduction number of the multigroup delayed prion model.** For `n ≥ 2`
-and admissible parameters, `F` is nonnegative and the network reproduction number is
-`R₀(M,V) = ρ(F)`, with isolated numbers `R₀ᵢ = d K_i / (μ_i α_i)`.
-Here `M` is the new-infection matrix at the disease-free equilibrium `x_i = K_i/μ_i`,
-`y_i = 0`, and `V = diag(α_i)`. The existing `R0` uses `M V⁻¹`; the page's matrix is
-`F = V⁻¹ M`, which is similar to `M V⁻¹` by the invertible matrix `V`.
-For two neurons with `κ₁₂ = κ₂₁ = κ`, this gives
-`(R₀₁ + R₀₂ + √((R₀₁ - R₀₂)² + 4κ²α₁α₂R₀₁R₀₂))/2`.
-The definition of `loss` gives `α₁ = α₁→₂` and `α₂ = α₂→₁` in this case.
+/-- **Multigroup prion reproduction number as a spectral radius.** For `n ≥ 2` and admissible
+parameters, `F` is nonnegative and the network reproduction number is `R₀(M,V) = ρ(F)`, with
+isolated numbers `R₀ᵢ = d K_i / (μ_i α_i)`. Here `M` is the new-infection matrix at the disease-free
+equilibrium `x_i = K_i/μ_i`, `y_i = 0`, and `V = diag(α_i)`. The existing `R0` uses `M V⁻¹`; the
+page's matrix is `F = V⁻¹ M`, which is similar to `M V⁻¹` by the invertible matrix `V`. For two
+neurons with `κ₁₂ = κ₂₁ = κ`, this gives `(R₀₁ + R₀₂ + √((R₀₁ - R₀₂)² + 4κ²α₁α₂R₀₁R₀₂))/2`. The
+definition of `loss` gives `α₁ = α₁→₂` and `α₂ = α₂→₁` in this case.
 
 The delays and feedback `β(y) = 1/(1 + (y/y_c)^p)` do not enter these formulas.
 The condition `p > 1` retains the model's stated `β'(0) = 0`; the source's broader
