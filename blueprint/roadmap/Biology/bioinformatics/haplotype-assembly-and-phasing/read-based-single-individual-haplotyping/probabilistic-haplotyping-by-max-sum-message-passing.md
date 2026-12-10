@@ -26,9 +26,9 @@ so the maximum likelihood $(h, r)$ is exactly a minimum error correction (MEC) s
 
 ## Remarks
 
-The running time is linear in the number of sites and exponential only in the coverage.
+**The source's claims beyond the statement above.**
 
-The source's claims beyond the statement above. Kuleshov, Section 4.4.2: "In sum-product message passing, clusters of variables pass to each other information about their local probability distribution; after two rounds of message passing (referred to as ‘forwards’ and ‘backwards’), the clusters become calibrated and can be queried for various probabilities." Section 4.4.3: "One such score is the posterior probability $P(h_j \mid O_{1:m})$. It represents the probability that $h_j$ was determined correctly with respect to $h_1$".
+Kuleshov, Section 4.4.2: "In sum-product message passing, clusters of variables pass to each other information about their local probability distribution; after two rounds of message passing (referred to as ‘forwards’ and ‘backwards’), the clusters become calibrated and can be queried for various probabilities." Section 4.4.3: "One such score is the posterior probability $P(h_j \mid O_{1:m})$. It represents the probability that $h_j$ was determined correctly with respect to $h_1$".
 
 ## Sources
 
