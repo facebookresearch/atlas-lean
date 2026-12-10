@@ -67,7 +67,7 @@ Not stated here: the law and cumulants of $Q$, that the method then matches the 
 - H. Zhang, J. Shen and Z. Wu, "A fast and accurate approximation to the distributions of
   quadratic forms of Gaussian variables", Journal of Computational and Graphical Statistics
   31(1) (2022), 304–311, doi:10.1080/10618600.2021.2000423 (not read); numbering of
-  arXiv:2005.00905v2 (the version read): Section 2.3 and Lemma 2.2 (pp. 6–8).
+  arXiv:2005.00905v2 (the version read): Section 2.3 and Lemma 2.2 (pp. 7–8).
 - H. Liu, Y. Tang and H. H. Zhang, "A new chi-square approximation to the distribution of
   non-negative definite quadratic forms in non-central normal variables", Computational
   Statistics & Data Analysis 53(4) (2009), 853–856 (not read).
@@ -107,7 +107,7 @@ let $S_x = \sum_i \lambda_i^x$ for real $x > 0$, and let $0 < a < b < c$ be real
 $S_b^{c-a} \le S_a^{c-b} S_c^{b-a}$, and equality holds if and only if all nonzero $\lambda_i$
 are equal.
 
-Source: Zhang, Shen and Wu (2022), Lemma 2.2 (p. 7 of arXiv:2005.00905v2), which they credit to
+Source: Zhang, Shen and Wu (2022), Lemma 2.2 (pp. 7–8 of arXiv:2005.00905v2), which they credit to
 Hardy, Littlewood and Pólya (1934), p. 28, Th. 18, and prove from Hölder's inequality; there
 equality is stated to hold if and only if all $\lambda_i$ are equal, which fails when some
 $\lambda_i$ are zero. The equality case for the nonzero $\lambda_i$ is proved here. -/
@@ -265,7 +265,7 @@ there are real $d$ and $\delta$ with $d + 2\delta > 0$, $\delta > 0$,
 $(d + 3\delta)/(d + 2\delta)^{3/2} = u$ and $(d + 4\delta)/(d + 2\delta)^2 = v$ if and only if
 $v < u^2$.
 
-Source: Zhang, Shen and Wu (2022), Section 2.3 (p. 6 of arXiv:2005.00905v2), which credits to
+Source: Zhang, Shen and Wu (2022), Section 2.3 (p. 7 of arXiv:2005.00905v2), which credits to
 Liu, Tang and Zhang (2009) the condition $c_3^2 > c_4 c_2$ as necessary and sufficient for the
 skewness and kurtosis matching to have a solution $(d, \delta)$; this form of the equations, with
 $d + 2\delta > 0$ and $\delta > 0$, and its proof are given here. -/
@@ -335,7 +335,7 @@ Let $\lambda_i \ge 0$ for $i$ in a finite set, not all zero, and let $S_k = \sum
 There are no real $d$ and $\delta$ with $d + 2\delta > 0$, $\delta > 0$,
 $(d + 3\delta)/(d + 2\delta)^{3/2} = S_3/S_2^{3/2}$ and $(d + 4\delta)/(d + 2\delta)^2 = S_4/S_2^2$.
 
-Source: Zhang, Shen and Wu (2022), Section 2.3 (p. 6 of arXiv:2005.00905v2): for centered
+Source: Zhang, Shen and Wu (2022), Section 2.3 (p. 7 of arXiv:2005.00905v2): for centered
 Gaussian variables the condition of Liu, Tang and Zhang becomes
 $(\sum_i \lambda_i^3)^2 > (\sum_i \lambda_i^2)(\sum_i \lambda_i^4)$, which their Lemma 2.2 shows
 is never met. This form of the statement, for all weights not all zero, is proved here. -/
