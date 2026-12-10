@@ -31979,6 +31979,7 @@
   "Domains/Biology/Dynamics/EadieHofstee": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "Domains/Biology/Dynamics/ElementaryFluxPatterns": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "Domains/Biology/Dynamics/ElementaryModes": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
+  "Domains/Biology/Dynamics/EpistasisPropagation": {"to": "Biology/systems-biology/metabolic-networks", "title": "Epistasis in metabolic networks"},
   "Domains/Biology/Dynamics/EqualDiffusionStability": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "Domains/Biology/Dynamics/FunctionalConnectivityPreservingRewiring": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Degree-preserving randomization of signed directed networks", "folder": "degree-preserving-randomization-of-signed-directed-networks"},
   "Domains/Biology/Dynamics/GenerationTime": {"to": "Biology/microbiology", "title": "Microbial growth", "folder": "microbial-growth"},
