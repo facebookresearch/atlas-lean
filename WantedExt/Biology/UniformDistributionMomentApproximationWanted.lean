@@ -41,8 +41,7 @@ binding and unbinding rates `f`, `g`, define the predicate on three real moment 
 on an open time domain `I` by the following conditions at every `t ∈ I`.
 The moments satisfy `M0(t) > 0` and `M0(t) M2(t) > M1(t)^2`. With
 `x0 = M1 / M0` and `Δ = √3 / M0 * √(M0 M2 - M1^2)`, the attachment field is
-`n(x,t) = M0^2 / (2 √3 √(M0 M2 - M1^2))` on `[x0 - Δ, x0 + Δ]` and zero elsewhere,
-and its raw moments of orders zero, one and two are `M0(t)`, `M1(t)` and `M2(t)`.
+`n(x,t) = M0^2 / (2 √3 √(M0 M2 - M1^2))` on `[x0 - Δ, x0 + Δ]` and zero elsewhere.
 Writing `φ̃_k = ∫ x, x^k (f(x) + g(x)) n(x,t)` and `b_k = bindingMoment f k`,
 the trajectories have ordinary derivatives satisfying
 `M0' = b_0 - φ̃_0`, `M1' + v(t) M0 = b_1 - φ̃_1`, and
@@ -63,12 +62,8 @@ def_wanted uniform_distribution_moment_approximation
     (hbinding : ∀ k : ℕ, k ≤ 2 → Integrable (fun x : ℝ => x ^ k * f x)) :
     { approximation : (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop //
       ∀ M0 M1 M2,
-        let n := fun x t => uniformDensity (M0 t) (M1 t) (M2 t) x
         approximation M0 M1 M2 ↔ ∀ t ∈ I,
           0 < M0 t ∧ M1 t ^ 2 < M0 t * M2 t ∧
-          rawMoment n 0 t = M0 t ∧
-          rawMoment n 1 t = M1 t ∧
-          rawMoment n 2 t = M2 t ∧
           HasDerivAt M0
             (bindingMoment f 0 - uniformLoss f g 0 (M0 t) (M1 t) (M2 t)) t ∧
           HasDerivAt M1

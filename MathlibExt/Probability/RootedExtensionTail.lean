@@ -378,11 +378,13 @@ private lemma stirling_prefactor_bound (l : ℝ) (hl : 0 < l) (n : ℕ)
     _ = _ := by rw [hpre]; field_simp
 
 /-- **Refined Poisson-binomial upper tail beyond the switch point.** The large-deviation branch of
-the refined finite-sum bound. For positive mean $l$ and a relative excess $t$ strictly above the
-switch, every integer cutoff at least $(1+t)l$ satisfies the indicated upper bound. This includes
-the rounded-up cutoff and is trivial beyond the number of trials. At and below the switch the
-prefactor is one, so `poissonBinomialTail_le_exp_neg_rate` suffices. An additive total-variation
-error bound does not imply this multiplicative refinement. -/
+the refined finite-sum bound. Let $S$ be the sum of finitely many independent Bernoulli variables
+with success probabilities $p_j\in[0,1]$ and mean $l=\sum_j p_j>0$. Set
+$s(l)=1+(1+\sqrt{1+16\pi l})/(4\pi l)$. For $t>s(l)$, write $I(l,t)=l((1+t)\log(1+t)-t)$. Every
+nonnegative integer $n\ge(1+t)l$ satisfies
+$\Pr(S\ge n)\le \frac{\sqrt{1+t}}{(t-1)\sqrt{2\pi l}}\exp(-I(l,t))$. This includes the rounded-up
+cutoff and is trivial beyond the number of trials. An additive total-variation error bound does
+not imply this multiplicative refinement. -/
 public theorem poissonBinomialTail_le_prefactor_mul_exp_neg_rate {m : ℕ} (p : Fin m → ℝ)
     (hp : ∀ j, p j ∈ Set.Icc (0 : ℝ) 1)
     (hl : 0 < ∑ j, p j) (t : ℝ) (ht : switchPoint (∑ j, p j) < t)
