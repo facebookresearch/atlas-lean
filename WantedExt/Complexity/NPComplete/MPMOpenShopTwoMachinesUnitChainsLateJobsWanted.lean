@@ -24,12 +24,9 @@ sense, citing Timkovsky (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobsDefs
 
 @[expose] public section
 
@@ -60,9 +57,9 @@ with no precedence constraints between the operations of a job. The instance lis
 times are `1`), the chain arcs and `K`. Well-formedness is the MPM machine environment of
 `MultipurposeFlowShopPrecedenceMakespanWanted` with two machines (`StagesWellFormed 2`: at least one
 stage, machine indices below `2`, pairwise different sets) with nonempty sets, and the chain
-condition of `F3UnitChainsLateJobsWanted` (`ChainsWellFormed`: arcs between listed jobs, no repeated
+condition of `F3UnitChainsLateJobsDefs` (`ChainsWellFormed`: arcs between listed jobs, no repeated
 arc, at most one successor and one predecessor per job, no cycle). The schedule predicate is
-`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanWanted` for the chain
+`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanDefs` for the chain
 arcs: unit operations `(j, s)` with start times `σ j s` and machines `a j s ∈ μ_s`, operations of
 one job and operations on one machine at different times, and, for an arc `(i, k)`, every operation
 of `k` starting no earlier than `C_i`; `C_j` is
@@ -80,48 +77,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance `(μ, d, chains, K)`: the stage machine sets `[μ_1, …, μ_r]` (lists of machine
-indices), the due dates `d_i` of the jobs `0, …, n - 1` (`n` is the length of the list), the chain
-arcs `(i, k)` (job `i` immediately precedes job `k`), and the bound `K`. -/
-abbrev MPMOpenShopTwoMachinesUnitChainsLateJobsInstance := List (List ℕ) × List ℕ × List (ℕ × ℕ) × ℕ
+/-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted mpmOpenShopTwoMachinesUnitChainsLateJobs_mem_NP :
+    mpmOpenShopTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness: a two-machine MPM environment with nonempty machine sets, and chain arcs on the
-jobs. -/
-def WellFormed (i : MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) : Prop :=
-  StagesWellFormed 2 i.1 ∧ (∀ M ∈ i.1, M ≠ []) ∧ ChainsWellFormed i.2.1.length i.2.2.1
+/-- **SAT reduces to MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- Some MPM open-shop schedule of the unit-time jobs on the two machines obeying the chain arcs has
-at most `K` late jobs (jobs `i` with `C_i > d_i`). -/
-def MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible
-    (i : MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin i.2.1.length → Fin i.1.length → ℕ, ∃ a : Fin i.2.1.length → Fin i.1.length → Fin 2,
-    IsMPMOpenShopPrecedenceSchedule 2 i.1 i.2.2.1 σ a ∧
-      (Finset.univ.filter fun j : Fin i.2.1.length =>
-        i.2.1.get j < completionTime (fun _ _ => 1) σ j).card ≤ i.2.2.2
-
-open Classical in
-/-- `OMPM2|chains;p_ij=1|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def mpmOpenShopTwoMachinesUnitChainsLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsLateJobsFeasible i)
-  | none => false
-
-/-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i is NP-complete.** Source: Timkovsky (2003), as recorded
-in the Brucker-Knust classification (with the special case `O2|p_ij=1;chains|ΣU_i`); Brucker (2007),
-Chapter 10 (model). -/
-public theorem_wanted mpmOpenShopTwoMachinesUnitChainsLateJobs_npComplete :
-    mpmOpenShopTwoMachinesUnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmOpenShopTwoMachinesUnitChainsLateJobsDec
+For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
+classification (with the special case `O2|p_ij=1;chains|ΣU_i`); Brucker (2007), Chapter 10
+(model). -/
+public theorem_wanted satDec_polyManyOneRed_mpmOpenShopTwoMachinesUnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmOpenShopTwoMachinesUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobs

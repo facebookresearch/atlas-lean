@@ -29,7 +29,7 @@ namespace MathlibExt.Geometry.ConvexFairPartitionOpenGardenProblem720Wanted
 Source: Open Problem Garden, Convex 'Fair' Partitions Of Convex Polygons (node 720; R. Nandakumar
 and N. Ramana Rao),
 http://www.openproblemgarden.org/op/textbf_convex_fair_partitions_of_convex_polygons. UnsolvedMath
-record UM-00003076 (`OPG-720`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00003076 (`OPG-720`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the basic question (Question 1 and the authors' conjecture) is formalized; Questions 2
 (deciding when a fair partition exists and finding one minimizing the total cut length) and 3

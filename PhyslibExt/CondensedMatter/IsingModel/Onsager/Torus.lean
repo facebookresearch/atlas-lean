@@ -72,9 +72,8 @@ def onsTorusGraph (L : ℕ) [Fact (2 < L)] : SimpleGraph (ZMod L × ZMod L) wher
     · exact Or.inr ⟨h1.symm, Or.inr (by rw [h2]; ring)⟩
     · exact Or.inr ⟨h1.symm, Or.inl (by rw [h2]; ring)⟩
   loopless := by
-    have hne1 : (1 : ZMod L) ≠ 0 := by
-      have : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
-      exact one_ne_zero
+    have hL : 2 < L := Fact.out
+    have hne1 : (1 : ZMod L) ≠ 0 := by exact mt (ZMod.one_eq_zero_iff (n := L)).mp (by omega)
     have hnem1 : (-1 : ZMod L) ≠ 0 := neg_ne_zero.mpr hne1
     refine ⟨?_⟩
     rintro v (⟨_, h2 | h2⟩ | ⟨_, h2 | h2⟩)
@@ -99,18 +98,11 @@ lemma onsTorus_card_verts (L : ℕ) [NeZero L] :
 
 lemma onsTorus_degree (L : ℕ) [Fact (2 < L)] (v : ZMod L × ZMod L) :
     (onsTorusGraph L).degree v = 4 := by
-  have h1 : (1 : ZMod L) ≠ 0 := by
-    rw [Ne, ← Nat.cast_one, ZMod.natCast_eq_zero_iff]
-    intro hdvd
-    have := Nat.le_of_dvd (by norm_num) hdvd
-    have := (Fact.out : 2 < L); omega
+  have hL : 2 < L := Fact.out
+  have h1 : (1 : ZMod L) ≠ 0 := by exact mt (ZMod.one_eq_zero_iff (n := L)).mp (by omega)
   have h2 : (2 : ZMod L) ≠ 0 := by
-    have : ((2 : ℕ) : ZMod L) ≠ 0 := by
-      rw [Ne, ZMod.natCast_eq_zero_iff]
-      intro hdvd
-      have := Nat.le_of_dvd (by norm_num) hdvd
-      have := (Fact.out : 2 < L); omega
-    simpa using this
+    apply ZMod.val_pos.mp
+    simpa only [ZMod.val_ofNat_of_lt hL] using (two_pos : 0 < (2 : ℕ))
   set A : ZMod L × ZMod L := (v.1, v.2 - 1) with hA_def
   set B : ZMod L × ZMod L := (v.1, v.2 + 1) with hB_def
   set C : ZMod L × ZMod L := (v.1 - 1, v.2) with hC_def

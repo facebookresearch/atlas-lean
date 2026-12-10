@@ -93,6 +93,19 @@ private theorem psiA_of_zero : psiA (FreeGroup.of (0 : Fin 2)) = inl (FreeGroup.
 private theorem psiA_of_one : psiA (FreeGroup.of (1 : Fin 2)) = inr
     (Multiplicative.ofAdd (1:ℤ)) := by
   unfold psiA; rw [FreeGroup.lift_apply_of]; simp
+/-- Let `ψ : FreeGroup (Fin 2) →* FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ` and
+`x y : FreeGroup (Fin 2)`. If `ψ x = inr (ofAdd 1)` and `ψ y = inl (of 0)`, then for every
+`i : ℕ`, `ψ (x ^ (-(i : ℤ)) * y * x ^ (i : ℤ)) = inl (of (-(i : ℤ)))`. -/
+private theorem psi_conj_eq (ψ : FreeGroup (Fin 2) →* (FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ))
+    {x y : FreeGroup (Fin 2)} (hx : ψ x = inr (Multiplicative.ofAdd (1:ℤ)))
+    (hy : ψ y = inl (FreeGroup.of (0:ℤ))) (i : ℕ) :
+    ψ (x ^ (-(i:ℤ)) * y * x ^ (i:ℤ)) = inl (FreeGroup.of (-(i:ℤ))) := by
+  rw [map_mul, map_mul, map_zpow, map_zpow, hx, hy, ← map_zpow inr, ← map_zpow inr, ofAdd_one_zpow,
+    ofAdd_one_zpow]
+  have hinv : (inr (Multiplicative.ofAdd (i:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) =
+      inr (Multiplicative.ofAdd (-(i:ℤ)))⁻¹ := by
+    rw [← ofAdd_neg, neg_neg]
+  rw [hinv, ← inl_aut, shift_formula, zero_add]
 private theorem comp_eq (G : Type*) [Group G] :
     psiA.comp ((Monoid.Coprod.snd).comp (alpha G)) =
     inl.comp (FreeGroup.map (fun i : ℕ => (-(i : ℤ) : ℤ))) := by
@@ -109,40 +122,7 @@ private theorem comp_eq (G : Type*) [Group G] :
           ((FreeGroup.of (1:Fin 2)) ^ ((i:ℤ))) := by
     simp only [map_mul, map_zpow, Monoid.Coprod.snd_apply_inr, aK, bK]
   rw [hsnd]
-  have hpsi : psiA (((FreeGroup.of (1:Fin 2)) ^ (-(i:ℤ))) * (FreeGroup.of (0:Fin 2)) *
-      ((FreeGroup.of (1:Fin 2)) ^ ((i:ℤ)))) =
-      (inr (Multiplicative.ofAdd (1:ℤ)) ^ (-(i:ℤ))) * inl (FreeGroup.of (0:ℤ)) *
-          (inr (Multiplicative.ofAdd (1:ℤ)) ^ ((i:ℤ))) := by
-    simp only [map_mul, map_zpow, psiA_of_zero, psiA_of_one]
-  rw [hpsi]
-  have h1 : (inr (Multiplicative.ofAdd (1:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) ^ (-(i:ℤ))
-      =
-      inr ((Multiplicative.ofAdd (1:ℤ)) ^ (-(i:ℤ))) := by rw [map_zpow]
-  have h2 : (inr (Multiplicative.ofAdd (1:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) ^ ((i:ℤ))
-      =
-      inr ((Multiplicative.ofAdd (1:ℤ)) ^ ((i:ℤ))) := by rw [map_zpow]
-  rw [h1, h2, ofAdd_one_zpow, ofAdd_one_zpow]
-  have hinv : (inr (Multiplicative.ofAdd (i:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) =
-      (inr (Multiplicative.ofAdd (-(i:ℤ))))⁻¹ := by
-    have h : Multiplicative.ofAdd (-(i:ℤ)) * Multiplicative.ofAdd (i:ℤ) = 1 := by
-      have : (-(i:ℤ)) + (i:ℤ) = 0 := by ring
-      have h2 : Multiplicative.ofAdd ((-(i:ℤ)) + (i:ℤ)) = Multiplicative.ofAdd (-(i:ℤ)) *
-          Multiplicative.ofAdd (i:ℤ) := rfl
-      rw [this] at h2
-      have h3 : (Multiplicative.ofAdd (0:ℤ)) = (1 : Multiplicative ℤ) := rfl
-      rw [h3] at h2
-      exact h2.symm
-    have hS : (inr (Multiplicative.ofAdd (-(i:ℤ))) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) * inr
-        (Multiplicative.ofAdd (i:ℤ)) = 1 := by
-      rw [← map_mul, h, map_one]
-    exact eq_inv_of_mul_eq_one_right hS
-  rw [hinv]
-  rw [← map_inv]
-  rw [← inl_aut]
-  rw [shift_formula]
-  congr 1
-  congr 1
-  ring
+  exact psi_conj_eq psiA psiA_of_one psiA_of_zero i
 
 private theorem negCast_inj : Function.Injective (fun i : ℕ => (-(i : ℤ) : ℤ)) := by
   intro a b h
@@ -150,19 +130,25 @@ private theorem negCast_inj : Function.Injective (fun i : ℕ => (-(i : ℤ) : �
   have h2 : (a : ℤ) = (b : ℤ) := neg_injective h
   exact Nat.cast_injective h2
 
-private theorem alpha_injective (G : Type*) [Group G] : Function.Injective (alpha G) := by
-  have hmap : Function.Injective (FreeGroup.map (fun i : ℕ => (-(i : ℤ) : ℤ))) :=
-    FreeGroup.map_injective negCast_inj
+/-- For a group `G`, a homomorphism `f : FreeGroup ℕ →* K G` is injective as soon as, for some
+homomorphism `ψ : FreeGroup (Fin 2) →* FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ`, the composite
+`ψ ∘ Coprod.snd ∘ f` equals `inl ∘ FreeGroup.map (fun i : ℕ ↦ -(i : ℤ))`. -/
+private theorem injective_of_comp_eq {G : Type*} [Group G] {f : FreeGroup ℕ →* K G}
+    (ψ : FreeGroup (Fin 2) →* (FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ))
+    (h : ψ.comp ((Monoid.Coprod.snd).comp f) =
+      (SemidirectProduct.inl (N := FreeGroup ℤ) (G := Multiplicative ℤ) (φ := shiftHom)).comp
+        (FreeGroup.map (fun i : ℕ => (-(i : ℤ) : ℤ)))) :
+    Function.Injective f := by
   have hRHS : Function.Injective ((SemidirectProduct.inl (N := FreeGroup ℤ) (G := Multiplicative ℤ)
       (φ := shiftHom)).comp (FreeGroup.map (fun i : ℕ => (-(i : ℤ) : ℤ)))) :=
     (SemidirectProduct.inl_injective (N := FreeGroup ℤ) (G := Multiplicative ℤ)
-        (φ := shiftHom)).comp hmap
-  rw [← comp_eq G] at hRHS
-  have hC : Function.Injective ((⇑psiA) ∘ (⇑((Monoid.Coprod.snd).comp (alpha G)))) := hRHS
-  have hSnd : Function.Injective (⇑((Monoid.Coprod.snd).comp (alpha G))) :=
-    Function.Injective.of_comp hC
-  have hSnd2 : Function.Injective ((⇑(Monoid.Coprod.snd)) ∘ (⇑(alpha G))) := hSnd
-  exact Function.Injective.of_comp hSnd2
+        (φ := shiftHom)).comp (FreeGroup.map_injective negCast_inj)
+  rw [← h] at hRHS
+  have hSnd : Function.Injective (⇑((Monoid.Coprod.snd).comp f)) := Function.Injective.of_comp hRHS
+  exact Function.Injective.of_comp hSnd
+
+private theorem alpha_injective (G : Type*) [Group G] : Function.Injective (alpha G) :=
+  injective_of_comp_eq psiA (comp_eq G)
 
 private noncomputable def beta (G : Type*) [Group G] (g : ℕ → G) : FreeGroup ℕ →* K G :=
   FreeGroup.lift (fun i : ℕ => Monoid.Coprod.inl (g i) *
@@ -198,55 +184,11 @@ private theorem comp_eqB (G : Type*) [Group G] (g : ℕ → G) :
     simp only [map_mul, map_zpow, Monoid.Coprod.snd_apply_inl, Monoid.Coprod.snd_apply_inr, aK, bK,
         one_mul]
   rw [hsnd]
-  have hpsi : psiB (((FreeGroup.of (0:Fin 2)) ^ (-(i:ℤ))) * (FreeGroup.of (1:Fin 2)) *
-      ((FreeGroup.of (0:Fin 2)) ^ ((i:ℤ)))) =
-      (inr (Multiplicative.ofAdd (1:ℤ)) ^ (-(i:ℤ))) * inl (FreeGroup.of (0:ℤ)) *
-          (inr (Multiplicative.ofAdd (1:ℤ)) ^ ((i:ℤ))) := by
-    simp only [map_mul, map_zpow, psiB_of_zero, psiB_of_one]
-  rw [hpsi]
-  have h1 : (inr (Multiplicative.ofAdd (1:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) ^ (-(i:ℤ))
-      =
-      inr ((Multiplicative.ofAdd (1:ℤ)) ^ (-(i:ℤ))) := by rw [map_zpow]
-  have h2 : (inr (Multiplicative.ofAdd (1:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) ^ ((i:ℤ))
-      =
-      inr ((Multiplicative.ofAdd (1:ℤ)) ^ ((i:ℤ))) := by rw [map_zpow]
-  rw [h1, h2, ofAdd_one_zpow, ofAdd_one_zpow]
-  have hinv : (inr (Multiplicative.ofAdd (i:ℤ)) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) =
-      (inr (Multiplicative.ofAdd (-(i:ℤ))))⁻¹ := by
-    have h : Multiplicative.ofAdd (-(i:ℤ)) * Multiplicative.ofAdd (i:ℤ) = 1 := by
-      have : (-(i:ℤ)) + (i:ℤ) = 0 := by ring
-      have h2 : Multiplicative.ofAdd ((-(i:ℤ)) + (i:ℤ)) = Multiplicative.ofAdd (-(i:ℤ)) *
-          Multiplicative.ofAdd (i:ℤ) := rfl
-      rw [this] at h2
-      have h3 : (Multiplicative.ofAdd (0:ℤ)) = (1 : Multiplicative ℤ) := rfl
-      rw [h3] at h2
-      exact h2.symm
-    have hS : (inr (Multiplicative.ofAdd (-(i:ℤ))) : FreeGroup ℤ ⋊[shiftHom] Multiplicative ℤ) * inr
-        (Multiplicative.ofAdd (i:ℤ)) = 1 := by
-      rw [← map_mul, h, map_one]
-    exact eq_inv_of_mul_eq_one_right hS
-  rw [hinv]
-  rw [← map_inv]
-  rw [← inl_aut]
-  rw [shift_formula]
-  congr 1
-  congr 1
-  ring
+  exact psi_conj_eq psiB psiB_of_zero psiB_of_one i
 
 private theorem beta_injective (G : Type*) [Group G] (g : ℕ → G) : Function.Injective
-    (beta G g) := by
-  have hmap : Function.Injective (FreeGroup.map (fun i : ℕ => (-(i : ℤ) : ℤ))) :=
-    FreeGroup.map_injective negCast_inj
-  have hRHS : Function.Injective ((SemidirectProduct.inl (N := FreeGroup ℤ) (G := Multiplicative ℤ)
-      (φ := shiftHom)).comp (FreeGroup.map (fun i : ℕ => (-(i : ℤ) : ℤ)))) :=
-    (SemidirectProduct.inl_injective (N := FreeGroup ℤ) (G := Multiplicative ℤ)
-        (φ := shiftHom)).comp hmap
-  rw [← comp_eqB G g] at hRHS
-  have hC : Function.Injective ((⇑psiB) ∘ (⇑((Monoid.Coprod.snd).comp (beta G g)))) := hRHS
-  have hSnd : Function.Injective (⇑((Monoid.Coprod.snd).comp (beta G g))) :=
-    Function.Injective.of_comp hC
-  have hSnd2 : Function.Injective ((⇑(Monoid.Coprod.snd)) ∘ (⇑(beta G g))) := hSnd
-  exact Function.Injective.of_comp hSnd2
+    (beta G g) :=
+  injective_of_comp_eq psiB (comp_eqB G g)
 private theorem enum_surj (G : Type*) [Group G] [Countable G] :
     ∃ g : ℕ → G, g 0 = 1 ∧ Function.Surjective g := by
   have hne : Nonempty G := ⟨1⟩

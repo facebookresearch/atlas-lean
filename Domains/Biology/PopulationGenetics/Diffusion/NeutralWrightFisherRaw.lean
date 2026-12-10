@@ -170,64 +170,53 @@ private theorem map_pair_finiteChainLaw
   rw [Kernel.compProd_apply_eq_compProd_sectR,
     Kernel.sectR_prodMkLeft]
 
+/-- For a strictly increasing tuple of times `τ : Fin m → NNReal`, the joint law
+of the coordinates `ω (τ k)` under the raw path measure is the finite Markov
+chain law started from `x` at time `0` along `τ`. -/
+private theorem map_coords_rawMeasure (x : I) {m : ℕ} (τ : Fin m → NNReal)
+    (hτ : StrictMono τ) :
+    (rawMeasure x).map (fun ω k => ω (τ k)) =
+      finiteChainLaw neutralKernel x 0 τ := by
+  let J : Finset NNReal := Finset.univ.image τ
+  have hJ : J.card = m := by
+    simp [J, Finset.card_image_of_injective _ hτ.injective]
+  let e : Fin m → Fin J.card := Fin.cast hJ.symm
+  have he : StrictMono e := Fin.cast_strictMono hJ.symm
+  have htime : (fun k => J.orderEmbOfFin rfl (e k)) = τ := by
+    have hunique : τ ∘ Fin.cast hJ = J.orderEmbOfFin rfl :=
+      Finset.orderEmbOfFin_unique rfl (fun i => by simp [J])
+        (hτ.comp (Fin.cast_strictMono hJ))
+    funext k
+    rw [← hunique]
+    simp [e]
+  calc
+    (rawMeasure x).map (fun ω k => ω (τ k)) =
+        ((rawMeasure x).map fun ω i => ω (J.orderEmbOfFin rfl i)).map
+          (fun z k => z (e k)) := by
+      rw [Measure.map_map (by fun_prop) (by fun_prop), ← htime]
+      rfl
+    _ = (finiteChainLaw neutralKernel x 0 (J.orderEmbOfFin rfl)).map
+          (fun z k => z (e k)) := by
+      rw [rawMeasure, map_ordered_pathMeasure]
+    _ = finiteChainLaw neutralKernel x 0 τ := by
+      rw [finiteChainLaw_map_strictMono neutralKernel neutralKernel_add x
+        (s := 0) (J.orderEmbOfFin rfl) (fun _ => zero_le)
+        (J.orderEmbOfFin rfl).strictMono e he, htime]
+
 /-- One-time marginals of the canonical raw path measure. -/
 theorem map_eval_rawMeasure (x : I) (t : NNReal) :
     (rawMeasure x).map (fun ω => ω t) = neutralKernel t x := by
-  let J : Finset NNReal := {t}
-  let jt : J := ⟨t, by simp [J]⟩
-  let i0 : Fin J.card := (J.orderIsoOfFin rfl).symm jt
-  let e : Fin 1 → Fin J.card := fun _ => i0
-  have he : StrictMono e := by
-    intro a b hab
-    omega
-  have htime :
-      (fun k : Fin 1 => J.orderEmbOfFin rfl (e k)) =
-        (fun _ : Fin 1 => t) := by
-    funext k
-    change J.orderEmbOfFin rfl i0 = t
-    exact congrArg Subtype.val
-      ((J.orderIsoOfFin rfl).apply_symm_apply jt)
-  have hreindex :=
-    finiteChainLaw_map_strictMono neutralKernel neutralKernel_add x
-      (J.orderEmbOfFin rfl) (fun _ => bot_le)
-      (J.orderEmbOfFin rfl).strictMono e he
-  have hfinite :
-      (finiteLaw neutralKernel x J).map (fun z => z jt) =
-        neutralKernel t x := by
-    unfold finiteLaw
-    rw [Measure.map_map (measurable_pi_apply jt)
-      (orderMeasurableEquiv J).measurable]
-    change (finiteChainLaw neutralKernel x 0
-      (J.orderEmbOfFin rfl)).map (fun z => z i0) = _
-    calc
-      (finiteChainLaw neutralKernel x 0
-          (J.orderEmbOfFin rfl)).map (fun z => z i0) =
-          ((finiteChainLaw neutralKernel x 0
-            (J.orderEmbOfFin rfl)).map
-              (fun z k => z (e k))).map (fun z => z 0) := by
-        rw [Measure.map_map (by fun_prop) (by fun_prop)]
-        rfl
-      _ = (finiteChainLaw neutralKernel x 0
-          (fun k => J.orderEmbOfFin rfl (e k))).map
-            (fun z => z 0) := by
-        simpa using congrArg
-          (fun μ : Measure (Fin 1 → I) => μ.map (fun z => z 0))
-          hreindex
-      _ = (finiteChainLaw neutralKernel x 0
-          (fun _ : Fin 1 => t)).map (fun z => z 0) := by
-        rw [htime]
-      _ = neutralKernel t x := by
-        simpa using map_zero_finiteChainLaw neutralKernel x 0 t
   calc
     (rawMeasure x).map (fun ω => ω t) =
-        ((rawMeasure x).map J.restrict).map (fun z => z jt) := by
-      convert (Measure.map_map (μ := rawMeasure x)
-        (measurable_pi_apply jt)
-        (Finset.measurable_restrict J)).symm using 1
-      congr 1
-    _ = (finiteLaw neutralKernel x J).map (fun z => z jt) := by
-      rw [rawMeasure, map_restrict_pathMeasure]
-    _ = neutralKernel t x := hfinite
+        ((rawMeasure x).map fun ω (_ : Fin 1) => ω t).map (fun z => z 0) := by
+      rw [Measure.map_map (by fun_prop) (by fun_prop)]
+      rfl
+    _ = (finiteChainLaw neutralKernel x 0 (fun _ : Fin 1 => t)).map
+          (fun z => z 0) := by
+      rw [map_coords_rawMeasure x (fun _ : Fin 1 => t)
+        (Subsingleton.strictMono _)]
+    _ = neutralKernel t x := by
+      simpa using map_zero_finiteChainLaw neutralKernel x 0 t
 
 /-- The time-zero coordinate of the canonical path law is the prescribed
 initial state. -/
@@ -240,77 +229,24 @@ transition over the time gap. -/
 theorem map_pair_rawMeasure_of_lt (x : I) {s t : NNReal} (hst : s < t) :
     (rawMeasure x).map (fun ω => (ω s, ω t)) =
       (neutralKernel s x) ⊗ₘ neutralKernel (t - s) := by
-  let J : Finset NNReal := {s, t}
-  let js : J := ⟨s, by simp [J]⟩
-  let jt : J := ⟨t, by simp [J]⟩
-  let is : Fin J.card := (J.orderIsoOfFin rfl).symm js
-  let it : Fin J.card := (J.orderIsoOfFin rfl).symm jt
-  have hisit : is < it := (J.orderIsoOfFin rfl).symm.strictMono hst
-  let e : Fin 2 → Fin J.card := Fin.cases is fun _ : Fin 1 => it
-  have he : StrictMono e := by
+  have hτ : StrictMono (Fin.cases s fun _ : Fin 1 => t) := by
     rw [Fin.strictMono_iff_lt_succ]
     intro i
     have hi : i = 0 := Fin.eq_zero i
     subst i
-    exact hisit
-  have htime :
-      (fun k : Fin 2 => J.orderEmbOfFin rfl (e k)) =
-        Fin.cases s (fun _ : Fin 1 => t) := by
-    funext k
-    refine Fin.cases ?_ (fun i => ?_) k
-    · change J.orderEmbOfFin rfl is = s
-      exact congrArg Subtype.val
-        ((J.orderIsoOfFin rfl).apply_symm_apply js)
-    · have hi : i = 0 := Fin.eq_zero i
-      subst i
-      change J.orderEmbOfFin rfl it = t
-      exact congrArg Subtype.val
-        ((J.orderIsoOfFin rfl).apply_symm_apply jt)
-  have hreindex :=
-    finiteChainLaw_map_strictMono neutralKernel neutralKernel_add x
-      (J.orderEmbOfFin rfl) (fun _ => bot_le)
-      (J.orderEmbOfFin rfl).strictMono e he
-  have hfinite :
-      (finiteLaw neutralKernel x J).map (fun z => (z js, z jt)) =
-        (neutralKernel s x) ⊗ₘ neutralKernel (t - s) := by
-    unfold finiteLaw
-    rw [Measure.map_map (by fun_prop)
-      (orderMeasurableEquiv J).measurable]
-    change (finiteChainLaw neutralKernel x 0
-      (J.orderEmbOfFin rfl)).map (fun z => (z is, z it)) = _
-    calc
-      (finiteChainLaw neutralKernel x 0
-          (J.orderEmbOfFin rfl)).map (fun z => (z is, z it)) =
-          ((finiteChainLaw neutralKernel x 0
-            (J.orderEmbOfFin rfl)).map
-              (fun z k => z (e k))).map
-                (fun z => (z 0, z 1)) := by
-        rw [Measure.map_map (by fun_prop) (by fun_prop)]
-        rfl
-      _ = (finiteChainLaw neutralKernel x 0
-          (fun k => J.orderEmbOfFin rfl (e k))).map
-            (fun z => (z 0, z 1)) := by
-        simpa using congrArg
-          (fun μ : Measure (Fin 2 → I) =>
-            μ.map (fun z => (z 0, z 1))) hreindex
-      _ = (finiteChainLaw neutralKernel x 0
-          (Fin.cases s fun _ : Fin 1 => t)).map
-            (fun z => (z 0, z 1)) := by
-        rw [htime]
-      _ = (neutralKernel s x) ⊗ₘ neutralKernel (t - s) :=
-        map_pair_finiteChainLaw neutralKernel x s t
+    exact hst
   calc
     (rawMeasure x).map (fun ω => (ω s, ω t)) =
-        ((rawMeasure x).map J.restrict).map
-          (fun z => (z js, z jt)) := by
-      convert (Measure.map_map (μ := rawMeasure x)
-        ((measurable_pi_apply js).prodMk (measurable_pi_apply jt))
-        (Finset.measurable_restrict J)).symm using 1
-      congr 1
-    _ = (finiteLaw neutralKernel x J).map
-          (fun z => (z js, z jt)) := by
-      rw [rawMeasure, map_restrict_pathMeasure]
-    _ = (neutralKernel s x) ⊗ₘ neutralKernel (t - s) := hfinite
+        ((rawMeasure x).map fun ω k =>
+          ω ((Fin.cases s fun _ : Fin 1 => t : Fin 2 → NNReal) k)).map
+            (fun z => (z 0, z 1)) := by
+      rw [Measure.map_map (by fun_prop) (by fun_prop)]
+      rfl
+    _ = (finiteChainLaw neutralKernel x 0
+          (Fin.cases s fun _ : Fin 1 => t)).map (fun z => (z 0, z 1)) := by
+      rw [map_coords_rawMeasure x _ hτ]
+    _ = (neutralKernel s x) ⊗ₘ neutralKernel (t - s) :=
+      map_pair_finiteChainLaw neutralKernel x s t
 
 theorem ae_eval_zero_eq (x : I) :
     (fun ω : SamplePath => ω 0) =ᵐ[rawMeasure x] fun _ => x := by

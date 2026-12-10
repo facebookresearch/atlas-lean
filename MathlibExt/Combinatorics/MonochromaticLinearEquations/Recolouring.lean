@@ -29,26 +29,27 @@ Solutions with repeated coordinates contribute a vanishing fraction of all solut
 -/
 
 namespace MetaMathlibExt
-namespace isUncommonOverIntegers_of_two
+namespace MonochromaticLinearEquations
 
 open Finset Filter
 
-private def solutions {k : ℕ} (a : Fin k → ℤ) (n : ℕ) : Finset (Fin k → ℤ) :=
-  (Fintype.piFinset fun _ => Icc (1 : ℤ) n).filter (fun x => ∑ i, a i * x i = 0)
-
-private lemma mem_solutions {k n : ℕ} {a x : Fin k → ℤ} :
-    x ∈ solutions a n ↔ (∀ i, 1 ≤ x i ∧ x i ≤ n) ∧ ∑ i, a i * x i = 0 := by
-  simp [solutions]
-
-private abbrev mono {k r : ℕ} (χ : ℤ → Fin r) (x : Fin k → ℤ) : Prop :=
-  ∀ i j, χ (x i) = χ (x j)
-
 open Classical in
-private noncomputable def repeats {k : ℕ} (s : Finset (Fin k → ℤ)) :=
+/-- **Tuples with repeated entries.** Select the noninjective tuples in a finite family. -/
+public noncomputable def repeats {k : ℕ} (s : Finset (Fin k → ℤ)) : Finset (Fin k → ℤ) :=
   s.filter fun x => ¬ Function.Injective x
 
--- When two entries coincide, dropping one of them and any third entry determines the tuple.
-private lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0) (n : ℕ) :
+/-- **Membership among repeated tuples.** A tuple is in `repeats s` exactly when it belongs to
+`s` and is not injective. -/
+public lemma mem_repeats {k : ℕ} {s : Finset (Fin k → ℤ)} {x : Fin k → ℤ} :
+    x ∈ repeats s ↔ x ∈ s ∧ ¬ Function.Injective x := by
+  classical
+  simp [repeats]
+
+/-- **Upper bound for solutions with repeated entries.** For `k ≥ 3` and nonzero coefficients,
+there are at most `k ^ 2 * n ^ (k - 2)` solutions in `[1, n]` with two equal coordinates.
+Once a coincident pair is fixed, omitting one of its indices and any third index leaves
+coordinates that determine the whole tuple. -/
+public lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0) (n : ℕ) :
     (repeats (solutions a n)).card ≤ k ^ 2 * n ^ (k - 2) := by
   classical
   let s := solutions a n
@@ -110,8 +111,11 @@ private lemma repeats_le {k : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ 
       apply Nat.mul_le_mul_right
       simpa [sq] using (card_filter_le univ (fun p : Fin k × Fin k => p.1 ≠ p.2))
 
--- Perturb the last coordinates of a large multiple of a positive solution independently.
-private lemma many_solutions {d : ℕ} (a b : Fin (d + 1) → ℤ)
+/-- **Polynomial lower bound on integer solutions.** Given a positive solution of a homogeneous
+integer equation with a nonzero first coefficient and `d + 1` variables, with `d > 0`, there is
+a positive integer `C` such that the box `[1, C * m]` has at least `m ^ d` solutions for every
+natural number `m`. -/
+public lemma many_solutions {d : ℕ} (a b : Fin (d + 1) → ℤ)
     (hd : 0 < d) (ha : a 0 ≠ 0) (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0) :
     ∃ C : ℕ, 0 < C ∧ ∀ m : ℕ, m ^ d ≤ (solutions a (C * m)).card := by
   classical
@@ -176,8 +180,10 @@ private lemma many_solutions {d : ℕ} (a b : Fin (d + 1) → ℤ)
     funext i
     exact mul_left_cancel₀ ha (add_left_cancel (congrFun h i.succ))
 
--- On all sufficiently large intervals, collisions occupy an arbitrarily small fraction.
-private lemma sparse_repeats {k : ℕ} (hk : 3 ≤ k) (a b : Fin k → ℤ) (ha : ∀ i, a i ≠ 0)
+/-- **Repeated coordinates are sparse.** If `k ≥ 3`, all coefficients are nonzero and a
+positive solution exists, then for every natural `q`, the solution count in `[1, n]` is at
+least `q` times the repeated-tuple count for all sufficiently large `n`. -/
+public lemma sparse_repeats {k : ℕ} (hk : 3 ≤ k) (a b : Fin k → ℤ) (ha : ∀ i, a i ≠ 0)
     (hb : ∀ i, 0 < b i) (he : ∑ i, a i * b i = 0) (q : ℕ) :
     ∀ᶠ n : ℕ in atTop, q * (repeats (solutions a n)).card ≤ (solutions a n).card := by
   obtain ⟨d, rfl⟩ : ∃ d, k = d + 2 := ⟨k - 2, by omega⟩
@@ -240,8 +246,8 @@ private lemma count_labels {V : Type*} [Fintype V] [DecidableEq V] {k R : ℕ} (
 
 -- Average over independent uniform labels. Label zero introduces the new colour.
 private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
-    ∃ ψ : ℤ → Fin (r + 1), (r + 1) ^ k * ((solutions a n).filter (mono ψ)).card ≤
-      r ^ k * ((solutions a n).filter (mono χ)).card + (solutions a n).card +
+    ∃ ψ : ℤ → Fin (r + 1), (r + 1) ^ k * ((solutions a n).filter (IsMonochromaticTuple ψ)).card ≤
+      r ^ k * ((solutions a n).filter (IsMonochromaticTuple χ)).card + (solutions a n).card +
         (r + 1) ^ k * (repeats (solutions a n)).card := by
   classical
   let V := ↥(Icc (1 : ℤ) n)
@@ -252,12 +258,13 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
     if h : z ∈ Icc (1 : ℤ) n then
       if w ⟨z, h⟩ = 0 then Fin.last r else (χ z).castSucc
     else Fin.last r
-  let bound (x : Fin k → ℤ) := (if mono χ x then r ^ k else 0) + 1 +
+  let bound (x : Fin k → ℤ) := (if IsMonochromaticTuple χ x then r ^ k else 0) + 1 +
     (if Function.Injective x then 0 else R ^ k)
   -- A tuple of distinct points is monochromatic if all labels are zero, or if
   -- the tuple was already monochromatic and all labels are nonzero.
   have point (x) (hx : x ∈ s) :
-      R ^ k * (univ.filter fun w : W => mono (colour w) x).card ≤ Fintype.card W * bound x := by
+      R ^ k * (univ.filter fun w : W => IsMonochromaticTuple (colour w) x).card ≤
+        Fintype.card W * bound x := by
     by_cases hi : Function.Injective x
     · have hx' (i) : x i ∈ Icc (1 : ℤ) n := mem_Icc.mpr ((mem_solutions.mp hx).1 i)
       let y (i : Fin k) : V := ⟨x i, hx' i⟩
@@ -270,8 +277,8 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
       have ho : R ^ k * old.card = Fintype.card W * r ^ k := by
         have hcard : (univ.erase (0 : Fin (r + 1))).card = r := by simp
         simpa only [R, old, hcard] using count_labels y hy (univ.erase (0 : Fin (r + 1)))
-      have cover : (univ.filter fun w : W => mono (colour w) x) ⊆
-          fresh ∪ (if mono χ x then old else ∅) := by
+      have cover : (univ.filter fun w : W => IsMonochromaticTuple (colour w) x) ⊆
+          fresh ∪ (if IsMonochromaticTuple χ x then old else ∅) := by
         intro w hw
         have h := (mem_filter.mp hw).2
         by_cases hz : ∀ i, w (y i) = 0
@@ -284,7 +291,7 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
             have hij := h i j
             rw [hc, hc, ite_eq_left he, ite_eq_right hj] at hij
             exact Fin.castSucc_ne_last _ hij.symm
-          have hm : mono χ x := by
+          have hm : IsMonochromaticTuple χ x := by
             intro i l
             have hil := h i l
             rw [hc, hc, ite_eq_right (hn i), ite_eq_right (hn l)] at hil
@@ -295,23 +302,24 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
       have hle := Nat.mul_le_mul_left (R ^ k) ((card_le_card cover).trans (card_union_le _ _))
       dsimp only [bound]
       rw [ite_eq_left hi]
-      by_cases hm : mono χ x
+      by_cases hm : IsMonochromaticTuple χ x
       · rw [ite_eq_left hm] at hle ⊢
         simpa [mul_add, hf, ho, add_comm] using hle
       · rw [ite_eq_right hm] at hle ⊢
         simpa [hf] using hle
-    · have hle : (univ.filter fun w : W => mono (colour w) x).card ≤ Fintype.card W :=
+    · have hle : (univ.filter fun w : W => IsMonochromaticTuple (colour w) x).card ≤
+          Fintype.card W :=
         card_le_univ _
       calc
         _ ≤ R ^ k * Fintype.card W := Nat.mul_le_mul_left _ hle
         _ ≤ _ := by rw [mul_comm]; apply Nat.mul_le_mul_left; simp [bound, hi]
   have sum_point := sum_le_sum point
-  have swap : ∑ x ∈ s, (univ.filter fun w : W => mono (colour w) x).card =
-      ∑ w : W, (s.filter (mono (colour w))).card := by
+  have swap : ∑ x ∈ s, (univ.filter fun w : W => IsMonochromaticTuple (colour w) x).card =
+      ∑ w : W, (s.filter (IsMonochromaticTuple (colour w))).card := by
     simp_rw [card_filter]
     rw [sum_comm]
   have hsum : ∑ x ∈ s, bound x =
-      r ^ k * (s.filter (mono χ)).card + s.card + R ^ k * (repeats s).card := by
+      r ^ k * (s.filter (IsMonochromaticTuple χ)).card + s.card + R ^ k * (repeats s).card := by
     simp [bound, sum_add_distrib, sum_ite, repeats, mul_comm]
   rw [← mul_sum, swap, ← mul_sum, hsum] at sum_point
   by_contra! h
@@ -319,15 +327,9 @@ private lemma recolour {k r n : ℕ} (a : Fin k → ℤ) (χ : ℤ → Fin r) :
   simp only [sum_const, card_univ, smul_eq_mul, ← mul_sum] at strict
   exact (not_lt_of_ge sum_point) strict
 
-private lemma uncommon_iff {k r : ℕ} (a : Fin k → ℤ) :
-    IsUncommonOverIntegers a r ↔ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ n : ℕ in atTop, ∃ χ : ℤ → Fin r,
-      (r : ℝ) ^ (k - 1) * ((solutions a n).filter (mono χ)).card <
-        (1 - ε) * (solutions a n).card := by
-  simp only [IsUncommonOverIntegers, solutions, filter_filter, mono]
-
 private lemma uncommon_succ {k r : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha : ∀ i, a i ≠ 0)
     (hr : 0 < r) (h : IsUncommonOverIntegers a r) : IsUncommonOverIntegers a (r + 1) := by
-  obtain ⟨ε, hε, hf⟩ := (uncommon_iff a).mp h
+  obtain ⟨ε, hε, hf⟩ := (isUncommonOverIntegers_iff a).mp h
   have hpos : ∃ b : Fin k → ℤ, (∀ i, 0 < b i) ∧ ∑ i, a i * b i = 0 := by
     obtain ⟨n, χ, hn⟩ := hf.exists
     have hne : (solutions a n).Nonempty := by
@@ -341,7 +343,7 @@ private lemma uncommon_succ {k r : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha :
   let δ : ℝ := r * ε / 2
   have hδ : 0 < δ := by dsimp [δ]; positivity
   obtain ⟨q, hq⟩ := exists_nat_ge (R ^ k / δ)
-  apply (uncommon_iff a).mpr
+  apply (isUncommonOverIntegers_iff a).mpr
   refine ⟨δ / R, div_pos hδ hR, ?_⟩
   apply (hf.and_eventually (sparse_repeats hk a b ha hb he q)).mono
   rintro n ⟨⟨χ, hχ⟩, hs⟩
@@ -349,7 +351,7 @@ private lemma uncommon_succ {k r : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha :
   refine ⟨ψ, ?_⟩
   let S : ℝ := (solutions a n).card
   let D : ℝ := (repeats (solutions a n)).card
-  let M (s : ℕ) (c : ℤ → Fin s) : ℝ := ((solutions a n).filter (mono c)).card
+  let M (s : ℕ) (c : ℤ → Fin s) : ℝ := ((solutions a n).filter (IsMonochromaticTuple c)).card
   have hs' : q * D ≤ S := by dsimp [D, S]; exact_mod_cast hs
   have hψ' : R ^ k * M _ ψ ≤ (r : ℝ) ^ k * M _ χ + S + R ^ k * D := by
     dsimp only [R, M, S, D]
@@ -373,9 +375,9 @@ private lemma uncommon_succ {k r : ℕ} (hk : 3 ≤ k) (a : Fin k → ℤ) (ha :
   dsimp only [R, δ] at hψ' hD ⊢
   linarith only [hmain, hψ', hD]
 
-end isUncommonOverIntegers_of_two
+end MonochromaticLinearEquations
 
-open isUncommonOverIntegers_of_two in
+open MonochromaticLinearEquations in
 /-- **Two-colour uncommonness over the integers extends to more colours.** Let
 $k \ge 3$ and let $a_1, \dots, a_k$ be nonzero integers. If the equation
 $a_1x_1 + \cdots + a_kx_k = 0$ is $2$-uncommon over the integers, then it is $r$-uncommon

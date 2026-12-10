@@ -28,11 +28,12 @@ namespace MathlibExt.GroupTheory.AlmostRegularAutomorphismDerivedLengthKourovka1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.96 (E. I.
-Khukhro). UnsolvedMath record UM-00701080 (`KOU-14.96`), dataset ulamai/UnsolvedMath v1.8.0.
+Khukhro). UnsolvedMath record UM-00701080 (`KOU-14.96`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Bounded in terms of" is made explicit by functions `f(p, n, m)` and `g(m)` chosen before `P`, so
-the derived-length bound depends on `m` only. Derived length at most `g(m)` is `derivedSeries H (g
-m) = ⊥`; the fixed points of `φ` are the `x` with `φ x = x`.
+the derived-length bound depends on `m` only. Derived length at most `g(m)` is
+`Subgroup.derivedSeries H (g m) = ⊥`; the fixed points of `φ` are the `x` with `φ x = x`.
 -/
 
 /-- **Bounded-index subgroups of bounded derived length (Kourovka 14.96).** The proposition that
@@ -46,7 +47,7 @@ def boundedIndexSubgroupOfBoundedDerivedLength : Prop :=
   ∃ (f : ℕ → ℕ → ℕ → ℕ) (g : ℕ → ℕ), ∀ p n m : ℕ, p.Prime →
     ∀ (P : Type) [Group P] [Finite P], IsPGroup p P →
       ∀ φ : MulAut P, orderOf φ = p ^ n → Nat.card {x : P // φ x = x} = p ^ m →
-        ∃ H : Subgroup P, H.index ≤ f p n m ∧ derivedSeries H (g m) = ⊥
+        ∃ H : Subgroup P, H.index ≤ f p n m ∧ Subgroup.derivedSeries H (g m) = ⊥
 
 /--
 **Almost regular automorphisms of finite $p$-groups and derived length (Kourovka 14.96).** There

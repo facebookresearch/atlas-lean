@@ -11,19 +11,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.RingTheory.GradedAlgebra.FiniteType
-public import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # Finite degree-one presentations of graded algebras
 
-Let S be a commutative A-algebra with an internal grading by ℕ. A standard graded presentation
-is a family of r elements in its degree-one submodule whose A-algebra adjoin is all of S. The
-generators define a surjective A-algebra map from MvPolynomial (Fin r) A to S, sending each
-variable to its chosen degree-one element.
+Let `S` be a commutative `A`-algebra with an internal grading by `ℕ`. A standard graded
+presentation is a family of `r` elements in its degree-one submodule whose `A`-algebra adjoin
+is all of `S`. The generators define a surjective `A`-algebra map from `MvPolynomial (Fin r) A`
+to `S`, sending each variable to its chosen degree-one element.
 
-Such a presentation makes S a finite-type A-algebra. If the coefficient ring A is Artinian, S
-is Noetherian. The number r records the supplied generating family; the structure does not
-impose minimality.
+Such a presentation makes `S` a finite-type `A`-algebra. If the coefficient ring `A` is
+Noetherian, `S` is Noetherian. The number `r` records the supplied generating family; the
+structure does not impose minimality.
+
 -/
 
 @[expose] public section
@@ -36,18 +36,16 @@ namespace GradedAlgebra
 
 universe u v
 
-/-- For commutative rings A and S with S an A-algebra, an internal grading Sgrade : ℕ → Submodule
-A S and r : ℕ, a standard graded presentation consists of generators g_i : Sgrade 1 for i :
-Fin r satisfying Algebra.adjoin A {g_i | i : Fin r} = ⊤. The generators are viewed in the
-total algebra S in the adjoin equation. -/
+/-- For commutative rings `A` and `S`, with `S` an `A`-algebra and an internal grading
+`Sgrade : ℕ → Submodule A S`, a standard graded presentation consists of `r` degree-one
+elements whose `A`-algebra adjoin is all of `S`. -/
 structure StandardGradedPresentation
     (A : Type u) [CommRing A]
     (S : Type v) [CommRing S] [Algebra A S]
     (Sgrade : ℕ → Submodule A S) [GradedAlgebra Sgrade]
     (r : ℕ) where
-  /-- For a standard presentation of a commutative A-algebra S with internal grading Sgrade and r
-generators, generator is the family Fin r → Sgrade 1. Its underlying elements in S generate S
-as an A-algebra, by the presentation's adjoin_eq_top field. -/
+  /-- The degree-one family `Fin r → Sgrade 1`. Its underlying elements generate `S` as an
+`A`-algebra, by `adjoin_eq_top`. -/
   generator : Fin r → Sgrade 1
   adjoin_eq_top :
     Algebra.adjoin A (Set.range fun i => (generator i : S)) = ⊤
@@ -59,10 +57,7 @@ variable {S : Type v} [CommRing S] [Algebra A S]
 variable {Sgrade : ℕ → Submodule A S} [GradedAlgebra Sgrade]
 variable {r : ℕ}
 
-/-- Let A and S be commutative rings, S an A-algebra, and Sgrade : ℕ → Submodule A S an internal
-graded-algebra decomposition. Let hstd be a standard presentation with r degree-one
-generators. Then Algebra.FiniteType A S holds: the underlying finite family of elements of S
-has A-algebra adjoin equal to S. -/
+/-- A standard presentation by `r` degree-one generators makes `S` a finite-type `A`-algebra. -/
 theorem finiteType
     (hstd : StandardGradedPresentation A S Sgrade r) :
     Algebra.FiniteType A S := by
@@ -72,41 +67,31 @@ theorem finiteType
   refine ⟨s, ?_⟩
   simpa [s] using hstd.adjoin_eq_top
 
-/-- Let A and S be commutative rings, S an A-algebra, and Sgrade : ℕ → Submodule A S an internal
-graded-algebra decomposition. Let hstd be a standard presentation with r degree-one
-generators. If A is Artinian, then S is a Noetherian ring. The presentation gives finite type
-over A, and an Artinian commutative coefficient ring is Noetherian. -/
-theorem isNoetherianRing_of_isArtinianRing
-    [IsArtinianRing A]
+/-- If `A` is Noetherian and `S` is generated as an `A`-algebra by finitely many
+degree-one elements, then `S` is Noetherian. -/
+theorem isNoetherianRing
+    [IsNoetherianRing A]
     (hstd : StandardGradedPresentation A S Sgrade r) :
     IsNoetherianRing S := by
   let _ : Algebra.FiniteType A S := hstd.finiteType
   exact Algebra.FiniteType.isNoetherianRing A S
 
-/-- Let A and S be commutative rings, S an A-algebra, and Sgrade : ℕ → Submodule A S an internal
-graded-algebra decomposition. Let hstd be a standard presentation with r degree-one
-generators. Define the A-algebra homomorphism MvPolynomial (Fin r) A →ₐ[A] S by evaluating X_i
-at the underlying element of hstd.generator i. Coefficients map through algebraMap A S. -/
+/-- The `A`-algebra homomorphism `MvPolynomial (Fin r) A →ₐ[A] S` that sends each variable
+to its chosen degree-one generator and coefficients through `algebraMap A S`. -/
 noncomputable def polynomialAlgHom
     (hstd : StandardGradedPresentation A S Sgrade r) :
     MvPolynomial (Fin r) A →ₐ[A] S :=
   MvPolynomial.aeval (R := A) fun i => (hstd.generator i : S)
 
-/-- Let A and S be commutative rings, S an A-algebra, and Sgrade : ℕ → Submodule A S an internal
-graded-algebra decomposition. Let hstd be a standard presentation with r degree-one
-generators. For every i : Fin r, hstd.polynomialAlgHom (MvPolynomial.X i) = (hstd.generator i
-: S). -/
+/-- The polynomial presentation sends `MvPolynomial.X i` to `hstd.generator i`. -/
 @[simp]
 theorem polynomialAlgHom_X
     (hstd : StandardGradedPresentation A S Sgrade r) (i : Fin r) :
     hstd.polynomialAlgHom (MvPolynomial.X i) = hstd.generator i := by
   simp [polynomialAlgHom]
 
-/-- Let A and S be commutative rings, S an A-algebra, and Sgrade : ℕ → Submodule A S an internal
-graded-algebra decomposition. Let hstd be a standard presentation with r degree-one
-generators. The evaluation map hstd.polynomialAlgHom : MvPolynomial (Fin r) A →ₐ[A] S is
-surjective because its range is the A-algebra generated by the underlying degree-one
-generators. -/
+/-- The polynomial presentation is surjective because the chosen degree-one generators
+generate the whole `A`-algebra. -/
 theorem polynomialAlgHom_surjective
     (hstd : StandardGradedPresentation A S Sgrade r) :
     Function.Surjective hstd.polynomialAlgHom := by

@@ -46,7 +46,7 @@ Distinct lines of equal size each contribute an entry, so three noncollinear poi
 the profile `[2, 2, 2]`, one entry for each side of the triangle.
 
 Source: T. F. Bloom, Erdős Problems, Problem #733, https://www.erdosproblems.com/733 (status
-PROVED). UnsolvedMath record UM-30006999 (`EP-733`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006999 (`EP-733`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

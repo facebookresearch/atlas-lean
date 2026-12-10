@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -107,7 +107,6 @@ private theorem tors_pi {ι : Type} [Fintype ι] (G : ι → Type) [∀ i, AddCo
 private theorem tors_zmod (n : ℕ) [NeZero n] (N : ℕ) : tors (ZMod n) N = Nat.gcd N n := by
   classical
   unfold tors
-
   let φ : ZMod n →+ ZMod n := nsmulAddMonoidHom N
   have hker : Nat.card {x : ZMod n // N • x = 0} = Nat.card φ.ker := by
     refine Nat.card_congr ⟨fun x => ⟨x.1, x.2⟩, fun y => ⟨y.1, y.2⟩, fun _ => rfl, fun _ => rfl⟩
@@ -130,7 +129,6 @@ private theorem tors_zmod (n : ℕ) [NeZero n] (N : ℕ) : tors (ZMod n) N = Nat
   have hq : 0 < n / n.gcd N := Nat.div_pos (Nat.le_of_dvd (NeZero.pos n) (Nat.gcd_dvd_left n N)) hg
   rw [Nat.gcd_comm]
   have := h1
-
   nlinarith [this, hdiv]
 
 private theorem tors_pi_zmod {ι : Type} [Fintype ι] (n : ι → ℕ) [∀ i, NeZero (n i)] (N : ℕ) :
@@ -406,12 +404,12 @@ private def torsionSub (n : ℕ) (D : Type*) [AddCommGroup D] : AddSubgroup D wh
   carrier := {y | n • y = 0}
   add_mem' := by
     intro a b ha hb
-    simp only [Set.mem_setOf_eq] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
     rw [nsmul_add, ha, hb, add_zero]
-  zero_mem' := by simp only [Set.mem_setOf_eq, nsmul_zero]
+  zero_mem' := by simp only [Set.mem_ofPred_eq, nsmul_zero]
   neg_mem' := by
     intro a ha
-    simp only [Set.mem_setOf_eq] at ha ⊢
+    simp only [Set.mem_ofPred_eq] at ha ⊢
     rw [neg_nsmul, ha, neg_zero]
 
 private theorem mem_torsionSub {n : ℕ} {D : Type*} [AddCommGroup D] (y : D) : y ∈ torsionSub n D
@@ -442,7 +440,6 @@ private noncomputable def homZModEquivTorsion (n : ℕ) (D : Type*) [AddCommGrou
 private theorem nonempty_addEquiv_hom_zmod_zmod {d n : ℕ} [NeZero d] (hn : n ∣ d) :
     Nonempty ((ZMod n →+ ZMod d) ≃+ ZMod n) := by
   obtain ⟨g, hinj, hrange⟩ := exists_addMonoidHom_injective_forall_nsmul_eq_zero_iff (M := d) hn
-
   have hTR : torsionSub n (ZMod d) = g.range := by
     ext y
     rw [mem_torsionSub, AddMonoidHom.mem_range, hrange]

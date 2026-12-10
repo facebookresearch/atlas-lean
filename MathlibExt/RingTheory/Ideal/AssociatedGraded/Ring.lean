@@ -25,6 +25,7 @@ action on degree `n` is `(r mod I) • [x]_n = [rx]_n`. These maps give the grad
 structure over `R/I`.
 
 Reference: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapter 10.
+
 -/
 
 @[expose] public section
@@ -122,7 +123,7 @@ theorem associatedGradedDegreeZeroEquiv_mk (I : Ideal R) (r : R) :
   rw [associatedGradedDegreeZeroEquiv]
   rfl
 
-theorem associatedGradedDegreeZeroEquiv_symm_initialForm
+theorem associatedGradedDegreeZeroEquiv_symm_adicSymbol
     (I : Ideal R) (x : (I ^ 0 : Ideal R)) :
     (associatedGradedDegreeZeroEquiv I).symm (adicSymbol I 0 x) =
       Ideal.Quotient.mk I x := by

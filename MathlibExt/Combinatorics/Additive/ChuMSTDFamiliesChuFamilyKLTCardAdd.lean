@@ -32,6 +32,14 @@ private theorem offset_bounds {d l p : ℕ} (hd : 2 ≤ d) :
     constructor <;> nlinarith
   · constructor <;> nlinarith
 
+/-- Uniqueness of the high digit: if `c * x + u = c * y + v` with both low parts `u` and `v`
+in the window `lo ≤ · < lo + c`, then `x = y`. -/
+private theorem eq_of_mul_add_eq {c x y u v lo : ℕ} (hu₁ : lo ≤ u) (hu₂ : u < lo + c)
+    (hv₁ : lo ≤ v) (hv₂ : v < lo + c) (h : c * x + u = c * y + v) : x = y := by
+  have quotient (z w : ℕ) (hw₁ : lo ≤ w) (hw₂ : w < lo + c) : (c * z + w - lo) / c = z := by
+    apply Nat.div_eq_of_lt_le <;> simp only [Nat.add_mul, Nat.one_mul, Nat.mul_comm z c] <;> omega
+  rw [← quotient x u hu₁ hu₂, ← quotient y v hv₁ hv₂, h]
+
 private theorem offset_inj {d l p q : ℕ} (hd : 2 ≤ d)
     (hp : p < 2 * l + 1) (hq : q < 2 * l + 1)
     (he : offset d l p = offset d l q) : p = q := by
@@ -41,15 +49,9 @@ private theorem offset_inj {d l p q : ℕ} (hd : 2 ≤ d)
   have heq := Nat.mod_add_div q 2
   dsimp [offset] at he
   split_ifs at he with h₁ h₂
-  · have hdiv : p / 2 = q / 2 := by
-      by_contra hn
-      rcases lt_or_gt_of_ne hn with h | h
-      · have hmul := Nat.mul_le_mul_left d (show p / 2 + 1 ≤ q / 2 by omega)
-        simp only [Nat.mul_add, Nat.mul_one] at he hmul
-        omega
-      · have hmul := Nat.mul_le_mul_left d (show q / 2 + 1 ≤ p / 2 by omega)
-        simp only [Nat.mul_add, Nat.mul_one] at he hmul
-        omega
+  · have hdiv : p / 2 + 1 = q / 2 + 1 :=
+      eq_of_mul_add_eq (c := d) (lo := 1) (u := 1 + p % 2) (v := 1 + q % 2)
+        (by omega) (by omega) (by omega) (by omega) (by omega)
     have hmod : p % 2 = q % 2 := by rw [hdiv] at he; omega
     omega
   · have h : p / 2 + 1 ≤ l := by omega
@@ -66,15 +68,8 @@ private theorem grid_inj {d l : ℕ} (hd : 2 ≤ d)
       (d * l + 1) * b.1 + offset d l b.2) : a = b := by
   have hA := offset_bounds (l := l) (p := a.2) hd
   have hB := offset_bounds (l := l) (p := b.2) hd
-  have hfirst : a.1 = b.1 := by
-    by_contra hn
-    rcases lt_or_gt_of_ne hn with h | h
-    · have hmul := Nat.mul_le_mul_left (d * l + 1) (show a.1 + 1 ≤ b.1 by omega)
-      simp only [Nat.mul_add, Nat.mul_one] at hmul
-      omega
-    · have hmul := Nat.mul_le_mul_left (d * l + 1) (show b.1 + 1 ≤ a.1 by omega)
-      simp only [Nat.mul_add, Nat.mul_one] at hmul
-      omega
+  have hfirst : a.1 = b.1 :=
+    eq_of_mul_add_eq (lo := 3) (by omega) (by omega) (by omega) (by omega) he
   have hsecond : a.2 = b.2 := offset_inj hd ha hb (by rw [hfirst] at he; omega)
   exact Prod.ext hfirst hsecond
 

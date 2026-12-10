@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -88,11 +88,12 @@ private theorem shift_mem_slitPlane {a : ℝ} (z : ℂ) (hza : a - 1 < z.re) :
 
 /-- **Phragmén–Lindelöf principle in a vertical strip, polynomial form.**
 
-If `f` is differentiable on the strip `a < re z < b` and continuous on its
-closure, has double-exponential interior growth of rate `< π / (b - a)`,
-and satisfies `‖f z‖ ≤ M * (1 + |im z|) ^ α` on both boundary lines, then
-`‖f z‖ ≤ C * M * (1 + |im z|) ^ α` throughout the closed strip, for a
-constant `C > 0` depending only on `a`, `b` and `α`. -/
+For real `a < b` and `α ≥ 0` there is a constant `C > 0`, depending only on
+`a`, `b` and `α`, with the following property. If `M ≥ 0`, `f` is differentiable
+on the strip `a < re z < b` and continuous on its closure, has double-exponential
+interior growth of rate `< π / (b - a)`, and satisfies
+`‖f z‖ ≤ M * (1 + |im z|) ^ α` on both boundary lines, then
+`‖f z‖ ≤ C * M * (1 + |im z|) ^ α` throughout the closed strip. -/
 public theorem exists_norm_le_mul_one_add_abs_im_rpow_of_vertical_strip
     (a b α : ℝ) (hab : a < b) (hα : 0 ≤ α) :
     ∃ C : ℝ, 0 < C ∧

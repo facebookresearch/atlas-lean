@@ -257,6 +257,38 @@ theorem dyadicInterval_ae_eq_closedBall (k m : ℤ) :
   rw [e1, e2]
   exact Ico_ae_eq_Icc
 
+/-- For every `x : ℝ` there are centres `w n` and radii `δ n → 0⁺` such that `x` eventually lies
+in the closed ball `closedBall (w n) (1 * δ n)`, and for every `n` the closed ball
+`closedBall (w n) (δ n)` agrees up to a null set with the level-`n` dyadic interval containing
+`x`. -/
+private lemma exists_closedBall_seq_dyadic (x : ℝ) :
+    ∃ w δ : ℕ → ℝ, Tendsto δ atTop (𝓝[>] 0) ∧
+      (∀ᶠ n in atTop, x ∈ Metric.closedBall (w n) (1 * δ n)) ∧
+      ∀ n : ℕ, dyadicInterval n (dyadicIndex n x) =ᵐ[volume] Metric.closedBall (w n) (δ n) := by
+  set w : ℕ → ℝ := fun n => ((dyadicIndex n x : ℝ) + 1 / 2) / 2 ^ (n : ℤ) with hw
+  set δ : ℕ → ℝ := fun n => ((2 : ℝ) ^ (n : ℤ))⁻¹ / 2 with hδ
+  have hδlim : Tendsto δ atTop (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
+    · have : Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n / 2) atTop (𝓝 (0 / 2)) :=
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).div_const 2
+      rw [zero_div] at this
+      refine this.congr fun n => ?_
+      simp [hδ, zpow_natCast]
+    · simp only [hδ, mem_Ioi]; positivity
+  have hmem : ∀ᶠ n in atTop, x ∈ Metric.closedBall (w n) (1 * δ n) := by
+    refine Eventually.of_forall fun n => ?_
+    have hx' : x ∈ dyadicInterval n (dyadicIndex n x) := mem_dyadicInterval_iff.2 rfl
+    have h2 : (0 : ℝ) < 2 ^ (n : ℤ) := zpow_pos two_pos _
+    rw [dyadicInterval, mem_Ico] at hx'
+    rw [one_mul, Real.closedBall_eq_Icc, mem_Icc]
+    have e1 : w n - δ n = (dyadicIndex n x : ℝ) / 2 ^ (n : ℤ) := by
+      simp only [hw, hδ]; field_simp; ring
+    have e2 : w n + δ n = ((dyadicIndex n x : ℝ) + 1) / 2 ^ (n : ℤ) := by
+      simp only [hw, hδ]; field_simp; ring
+    rw [e1, e2]
+    exact ⟨hx'.1, hx'.2.le⟩
+  exact ⟨w, δ, hδlim, hmem, fun n => dyadicInterval_ae_eq_closedBall n (dyadicIndex n x)⟩
+
 /-- **Dyadic Lebesgue differentiation theorem.** If `‖f‖ₑ` is a.e. measurable and
 `∫ ‖f‖ < ∞`, then for almost every `x` the averages of `‖f‖ₑ` over the dyadic intervals of level
 `n` containing `x` tend to `‖f(x)‖ₑ` as `n → ∞` (the dyadic case, for `‖f‖`, of
@@ -270,33 +302,11 @@ theorem ae_tendsto_dyadicAverage {f : ℝ → E} (hf : AEMeasurable (fun y => �
   have hv := VitaliFamily.ae_tendsto_lintegral_div
     (IsUnifLocDoublingMeasure.vitaliFamily (volume : Measure ℝ) 1) hf hf'
   filter_upwards [hv] with x hx
-  set w : ℕ → ℝ := fun n => ((dyadicIndex n x : ℝ) + 1 / 2) / 2 ^ (n : ℤ) with hw
-  set δ : ℕ → ℝ := fun n => ((2 : ℝ) ^ (n : ℤ))⁻¹ / 2 with hδ
-  have hδlim : Tendsto δ atTop (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
-    · have : Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n / 2) atTop (𝓝 (0 / 2)) :=
-        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).div_const 2
-      rw [zero_div] at this
-      refine this.congr fun n => ?_
-      simp [hδ, zpow_natCast]
-    · simp only [hδ, mem_Ioi]; positivity
-  have hmem : ∀ᶠ n in atTop, x ∈ Metric.closedBall (w n) (1 * δ n) := by
-    refine Eventually.of_forall fun n => ?_
-    have hx' : x ∈ dyadicInterval n (dyadicIndex n x) := mem_dyadicInterval_iff.2 rfl
-    have h2 : (0 : ℝ) < 2 ^ (n : ℤ) := zpow_pos two_pos _
-    rw [dyadicInterval, mem_Ico] at hx'
-    rw [one_mul, Real.closedBall_eq_Icc, mem_Icc]
-    have e1 : w n - δ n = (dyadicIndex n x : ℝ) / 2 ^ (n : ℤ) := by
-      simp only [hw, hδ]; field_simp; ring
-    have e2 : w n + δ n = ((dyadicIndex n x : ℝ) + 1) / 2 ^ (n : ℤ) := by
-      simp only [hw, hδ]; field_simp; ring
-    rw [e1, e2]
-    exact ⟨hx'.1, hx'.2.le⟩
+  obtain ⟨w, δ, hδlim, hmem, hae⟩ := exists_closedBall_seq_dyadic x
   have := hx.comp (IsUnifLocDoublingMeasure.tendsto_closedBall_filterAt volume w δ hδlim hmem)
   refine this.congr fun n => ?_
-  have hae := dyadicInterval_ae_eq_closedBall (n : ℤ) (dyadicIndex n x)
-  simp only [Function.comp_apply, hw, hδ]
-  rw [dyadicAverage, setLAverage_eq, setLIntegral_congr hae, measure_congr hae]
+  rw [Function.comp_apply, dyadicAverage, setLAverage_eq, setLIntegral_congr (hae n),
+    measure_congr (hae n)]
 
 /-- **Dyadic Lebesgue differentiation theorem for locally integrable functions.** For every
 locally integrable `f : ℝ → F` with values in a real Banach space, for almost every `x` the
@@ -310,31 +320,8 @@ theorem ae_tendsto_setAverage_dyadicInterval {F : Type*} [NormedAddCommGroup F]
     ∀ᵐ x, Tendsto (fun n : ℕ => ⨍ y in dyadicInterval n (dyadicIndex n x), f y) atTop
       (𝓝 (f x)) := by
   filter_upwards [IsUnifLocDoublingMeasure.ae_tendsto_average volume hf 1] with x hx
-  set w : ℕ → ℝ := fun n => ((dyadicIndex n x : ℝ) + 1 / 2) / 2 ^ (n : ℤ) with hw
-  set δ : ℕ → ℝ := fun n => ((2 : ℝ) ^ (n : ℤ))⁻¹ / 2 with hδ
-  have hδlim : Tendsto δ atTop (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun n => ?_⟩
-    · have : Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n / 2) atTop (𝓝 (0 / 2)) :=
-        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).div_const 2
-      rw [zero_div] at this
-      refine this.congr fun n => ?_
-      simp [hδ, zpow_natCast]
-    · simp only [hδ, mem_Ioi]; positivity
-  have hmem : ∀ᶠ n in atTop, x ∈ Metric.closedBall (w n) (1 * δ n) := by
-    refine Eventually.of_forall fun n => ?_
-    have hx' : x ∈ dyadicInterval n (dyadicIndex n x) := mem_dyadicInterval_iff.2 rfl
-    have h2 : (0 : ℝ) < 2 ^ (n : ℤ) := zpow_pos two_pos _
-    rw [dyadicInterval, mem_Ico] at hx'
-    rw [one_mul, Real.closedBall_eq_Icc, mem_Icc]
-    have e1 : w n - δ n = (dyadicIndex n x : ℝ) / 2 ^ (n : ℤ) := by
-      simp only [hw, hδ]; field_simp; ring
-    have e2 : w n + δ n = ((dyadicIndex n x : ℝ) + 1) / 2 ^ (n : ℤ) := by
-      simp only [hw, hδ]; field_simp; ring
-    rw [e1, e2]
-    exact ⟨hx'.1, hx'.2.le⟩
-  refine (hx w δ hδlim hmem).congr fun n => ?_
-  simp only [hw, hδ]
-  exact setAverage_congr (dyadicInterval_ae_eq_closedBall _ _).symm
+  obtain ⟨w, δ, hδlim, hmem, hae⟩ := exists_closedBall_seq_dyadic x
+  exact (hx w δ hδlim hmem).congr fun n => setAverage_congr (hae n).symm
 
 /-- **Pointwise domination by the dyadic maximal function.** Under the hypotheses of the dyadic
 Lebesgue differentiation theorem, `‖f(x)‖ₑ ≤ M_d f(x)` for almost every `x`. -/
@@ -624,50 +611,61 @@ theorem volume_mul_le_lintegral_split (f : ℝ → E) {p t : ℝ} (ht : 0 < t) :
         rw [mul_comm (ENNReal.ofReal (t / 2))⁻¹, mul_assoc, hinv]
     _ = _ := (lintegral_mul_const' _ _ ENNReal.ofReal_ne_top).symm
 
+/-- **Layer-cake integral of a power against a threshold.** For `1 < p`, `0 ≤ κ`, a threshold
+`b` and a coefficient `A`, `∫_{t > 0} 1_{ofReal t < b} A κ t^{p - 2} dt = A κ / (p - 1) b^{p - 1}`.
+-/
+private lemma lintegral_indicator_const_mul_rpow (b A : ℝ≥0∞) {κ p : ℝ} (hκ : 0 ≤ κ)
+    (hp : 1 < p) :
+    ∫⁻ t in Ioi (0 : ℝ), {t : ℝ | ENNReal.ofReal t < b}.indicator (fun _ => A) t *
+        ENNReal.ofReal (κ * t ^ (p - 2)) = A * ENNReal.ofReal (κ / (p - 1)) * b ^ (p - 1) := by
+  have hp1 : 0 < p - 1 := by linarith
+  have hcongr : ∀ t ∈ Ioi (0 : ℝ),
+      {t : ℝ | ENNReal.ofReal t < b}.indicator (fun _ => A) t * ENNReal.ofReal (κ * t ^ (p - 2)) =
+        (A * ENNReal.ofReal (κ / (p - 1))) * {t : ℝ | ENNReal.ofReal t < b}.indicator
+          (fun t => ENNReal.ofReal ((p - 1) * t ^ (p - 1 - 1))) t := by
+    intro t ht
+    by_cases h : ENNReal.ofReal t < b
+    · rw [indicator_of_mem (show t ∈ {t : ℝ | ENNReal.ofReal t < b} from h),
+        indicator_of_mem (show t ∈ {t : ℝ | ENNReal.ofReal t < b} from h),
+        mul_assoc A, ← ENNReal.ofReal_mul (by positivity), show p - 1 - 1 = p - 2 by ring]
+      congr 2
+      field_simp
+    · rw [indicator_of_notMem (show t ∉ {t : ℝ | ENNReal.ofReal t < b} from h),
+        indicator_of_notMem (show t ∉ {t : ℝ | ENNReal.ofReal t < b} from h), zero_mul, mul_zero]
+  rw [setLIntegral_congr_fun measurableSet_Ioi hcongr, lintegral_const_mul,
+    ← rpow_eq_lintegral b hp1]
+  exact (ENNReal.measurable_ofReal.comp (measurable_const.mul
+    (measurable_id.pow_const _))).indicator
+    (measurableSet_lt ENNReal.measurable_ofReal measurable_const)
+
 theorem lintegral_indicator_mul_le (a : ℝ≥0∞) {p : ℝ} (hp : 1 < p) :
     ∫⁻ t in Ioi (0 : ℝ), {t : ℝ | ENNReal.ofReal (t / 2) < a}.indicator (fun _ => a) t *
         ENNReal.ofReal (2 * p * t ^ (p - 2)) ≤
       ENNReal.ofReal (2 ^ p * p / (p - 1)) * a ^ p := by
   have hp1 : 0 < p - 1 := by linarith
-  have hcongr : ∀ t ∈ Ioi (0 : ℝ),
-      {t : ℝ | ENNReal.ofReal (t / 2) < a}.indicator (fun _ => a) t *
-        ENNReal.ofReal (2 * p * t ^ (p - 2)) = (a * ENNReal.ofReal (2 * p / (p - 1))) *
-      {t : ℝ | ENNReal.ofReal t < 2 * a}.indicator
-        (fun t => ENNReal.ofReal ((p - 1) * t ^ (p - 1 - 1))) t := by
-    intro t ht
-    have hiff : ENNReal.ofReal (t / 2) < a ↔ ENNReal.ofReal t < 2 * a := by
-      have h2s : ENNReal.ofReal t = 2 * ENNReal.ofReal (t / 2) := by
-        rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
-        congr 1; ring
-      rw [h2s, ENNReal.mul_lt_mul_iff_right two_ne_zero ENNReal.ofNat_ne_top]
-    by_cases h : ENNReal.ofReal (t / 2) < a
-    · rw [indicator_of_mem (show t ∈ {t : ℝ | ENNReal.ofReal (t / 2) < a} from h),
-        indicator_of_mem (show t ∈ {t : ℝ | ENNReal.ofReal t < 2 * a} from hiff.1 h),
-        mul_assoc a, ← ENNReal.ofReal_mul (by positivity), show p - 1 - 1 = p - 2 by ring]
-      congr 2
-      field_simp
-    · rw [indicator_of_notMem (show t ∉ {t : ℝ | ENNReal.ofReal (t / 2) < a} from h),
-        indicator_of_notMem (show t ∉ {t : ℝ | ENNReal.ofReal t < 2 * a} from
-          fun h' => h (hiff.2 h')), zero_mul, mul_zero]
-  rw [setLIntegral_congr_fun measurableSet_Ioi hcongr, lintegral_const_mul]
-  · rw [← rpow_eq_lintegral (2 * a) hp1, ENNReal.mul_rpow_of_nonneg _ _ hp1.le]
-    have hap : a ^ p = a * a ^ (p - 1) := by
-      conv_lhs => rw [show p = 1 + (p - 1) by ring]
-      rw [ENNReal.rpow_add_of_nonneg (x := a) 1 (p - 1) zero_le_one hp1.le, ENNReal.rpow_one]
-    have h2 : (2 : ℝ≥0∞) ^ (p - 1) = ENNReal.ofReal (2 ^ (p - 1)) := by
-      rw [← ENNReal.ofReal_rpow_of_nonneg (by norm_num) hp1.le, ENNReal.ofReal_ofNat]
-    have hc : ENNReal.ofReal (2 * p / (p - 1)) * ENNReal.ofReal (2 ^ (p - 1)) =
-        ENNReal.ofReal (2 ^ p * p / (p - 1)) := by
-      rw [← ENNReal.ofReal_mul (by positivity)]
-      congr 1
-      rw [Real.rpow_sub_one (by norm_num : (2 : ℝ) ≠ 0)]
-      field_simp
-    rw [hap, h2, ← hc]
-    apply le_of_eq
-    ring
-  · exact (ENNReal.measurable_ofReal.comp (measurable_const.mul
-      (measurable_id.pow_const _))).indicator
-      (measurableSet_lt ENNReal.measurable_ofReal measurable_const)
+  have hset : {t : ℝ | ENNReal.ofReal (t / 2) < a} = {t : ℝ | ENNReal.ofReal t < 2 * a} := by
+    ext t
+    have h2s : ENNReal.ofReal t = 2 * ENNReal.ofReal (t / 2) := by
+      rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
+      congr 1; ring
+    rw [mem_ofPred_eq, mem_ofPred_eq, h2s,
+      ENNReal.mul_lt_mul_iff_right two_ne_zero ENNReal.ofNat_ne_top]
+  rw [hset, lintegral_indicator_const_mul_rpow (2 * a) a (by positivity) hp,
+    ENNReal.mul_rpow_of_nonneg _ _ hp1.le]
+  have hap : a ^ p = a * a ^ (p - 1) := by
+    conv_lhs => rw [show p = 1 + (p - 1) by ring]
+    rw [ENNReal.rpow_add_of_nonneg (x := a) 1 (p - 1) zero_le_one hp1.le, ENNReal.rpow_one]
+  have h2 : (2 : ℝ≥0∞) ^ (p - 1) = ENNReal.ofReal (2 ^ (p - 1)) := by
+    rw [← ENNReal.ofReal_rpow_of_nonneg (by norm_num) hp1.le, ENNReal.ofReal_ofNat]
+  have hc : ENNReal.ofReal (2 * p / (p - 1)) * ENNReal.ofReal (2 ^ (p - 1)) =
+      ENNReal.ofReal (2 ^ p * p / (p - 1)) := by
+    rw [← ENNReal.ofReal_mul (by positivity)]
+    congr 1
+    rw [Real.rpow_sub_one (by norm_num : (2 : ℝ) ≠ 0)]
+    field_simp
+  rw [hap, h2, ← hc]
+  apply le_of_eq
+  ring
 
 /-- **`L^p` bound for the dyadic maximal function with constant `2^p p / (p - 1)`.** For `1 < p`
 and `‖f‖ₑ` a.e. measurable, `∫ (M_d f)^p ≤ 2^p p / (p - 1) ∫ ‖f‖^p`. The proof is the
@@ -722,7 +720,6 @@ theorem lintegral_rpow_le_lintegral_mul_dyadicMaximalFunction {f : ℝ → E}
       ENNReal.ofReal (p / (p - 1)) *
         ∫⁻ x, ‖f x‖ₑ * dyadicMaximalFunction f x ^ (p - 1) := by
   have hp0 : 0 < p := by linarith
-  have hp1 : 0 < p - 1 := by linarith
   have hMm := measurable_dyadicMaximalFunction f
   have hstep : ∀ t ∈ Ioi (0 : ℝ),
       volume {x | ENNReal.ofReal t < dyadicMaximalFunction f x} *
@@ -763,31 +760,11 @@ theorem lintegral_rpow_le_lintegral_mul_dyadicMaximalFunction {f : ℝ → E}
         ENNReal.ofReal (p * t ^ (p - 2)) =
       ENNReal.ofReal (p / (p - 1)) * (‖f x‖ₑ * dyadicMaximalFunction f x ^ (p - 1)) := by
     intro x
-    have hcongr : ∀ t ∈ Ioi (0 : ℝ),
-        {x | ENNReal.ofReal t < dyadicMaximalFunction f x}.indicator (fun y => ‖f y‖ₑ) x *
-          ENNReal.ofReal (p * t ^ (p - 2)) =
-        (‖f x‖ₑ * ENNReal.ofReal (p / (p - 1))) *
-          {t : ℝ | ENNReal.ofReal t < dyadicMaximalFunction f x}.indicator
-            (fun t => ENNReal.ofReal ((p - 1) * t ^ (p - 1 - 1))) t := by
-      intro t ht
-      by_cases h : ENNReal.ofReal t < dyadicMaximalFunction f x
-      · rw [indicator_of_mem (show x ∈ {x | ENNReal.ofReal t < dyadicMaximalFunction f x} from h),
-          indicator_of_mem (show t ∈ {t : ℝ | ENNReal.ofReal t < dyadicMaximalFunction f x}
-            from h), mul_assoc, ← ENNReal.ofReal_mul (by positivity),
-          show p - 1 - 1 = p - 2 by ring]
-        congr 2
-        field_simp
-      · rw [indicator_of_notMem
-          (show x ∉ {x | ENNReal.ofReal t < dyadicMaximalFunction f x} from h),
-          indicator_of_notMem
-            (show t ∉ {t : ℝ | ENNReal.ofReal t < dyadicMaximalFunction f x} from h),
-          zero_mul, mul_zero]
-    rw [setLIntegral_congr_fun measurableSet_Ioi hcongr, lintegral_const_mul,
-      ← rpow_eq_lintegral _ hp1]
-    · ring
-    · exact (ENNReal.measurable_ofReal.comp (measurable_const.mul
-        (measurable_id.pow_const _))).indicator
-        (measurableSet_lt ENNReal.measurable_ofReal measurable_const)
+    -- the indicator of `{x | ofReal t < M x}` at `x` is, by definition, that of
+    -- `{t | ofReal t < M x}` at `t`
+    calc _ = ‖f x‖ₑ * ENNReal.ofReal (p / (p - 1)) * dyadicMaximalFunction f x ^ (p - 1) :=
+          lintegral_indicator_const_mul_rpow (dyadicMaximalFunction f x) ‖f x‖ₑ hp0.le hp
+      _ = _ := by ring
   calc ∫⁻ x, dyadicMaximalFunction f x ^ p
       = ∫⁻ t in Ioi (0 : ℝ), volume {x | ENNReal.ofReal t < dyadicMaximalFunction f x} *
           ENNReal.ofReal (p * t ^ (p - 1)) := lintegral_rpow_eq_lintegral_volume_mul hMm hp0

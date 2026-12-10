@@ -6,7 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
+/-
+Author: @toskua
+-/
 module
 
 public import Mathlib.LinearAlgebra.TensorPower.Basic
@@ -14,14 +16,13 @@ public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
-# Inserting a fixed tensor factor
+# Insertion of one fixed tensor factor
 
-Let k be a commutative semiring and B a k-module with an additive commutative monoid structure.
-For i ∈ Fin(n+1) and c ∈ B, insertion defines a k-linear map Iᵢ(c) : B⊗n → B⊗(n+1). It sends
-tprod(a) to tprod(Fin.insertNth i c a), so the existing factors retain their order.
-
-The construction uses the multilinear universal property of tensor products; see N. Bourbaki,
-Algebra I, Chapter III.
+This is the native multilinear universal-property construction, with no new
+tensor carrier. The construction was used privately in the source-owned
+matrix Morita operators; this neutral owner permits the actual conjugation
+and general unit-frame consumers to reuse it. Only semiring/module structure
+is needed.
 -/
 
 @[expose] public section
@@ -33,11 +34,7 @@ universe u v
 variable (k : Type u) [CommSemiring k]
   {B : Type v} [AddCommMonoid B] [Module k B]
 
-/-- Insertion of a fixed vector into a tensor power.
-
-For a commutative semiring k, an additive commutative k-module B, i ∈ Fin(n+1) and c ∈ B,
-this k-linear map B⊗n → B⊗(n+1) inserts c at position i and shifts later factors one
-position to the right. -/
+/-- Insert one fixed factor into the actual tensor power. -/
 noncomputable def insert {n : ℕ} (i : Fin (n + 1)) (c : B) :
     TensorPower k n B →ₗ[k] TensorPower k (n + 1) B :=
   PiTensorProduct.lift
@@ -57,10 +54,6 @@ noncomputable def insert {n : ℕ} (i : Fin (n + 1)) (c : B) :
           (TensorPower k (n + 1) B) from PiTensorProduct.tprod k).map_update_smul
             (Fin.insertNth (α := fun _ : Fin (n + 1) => B) i c a) (i.succAbove j) r x))
 
-/-- The pure-tensor formula for insertion.
-
-For a commutative semiring k, an additive commutative k-module B, i ∈ Fin(n+1), c ∈ B and a
-: Fin n → B, insert(k,i,c)(tprod(a)) = tprod(Fin.insertNth i c a). -/
 @[simp]
 theorem insert_tprod {n : ℕ} (i : Fin (n + 1)) (c : B) (a : Fin n → B) :
     insert k i c (PiTensorProduct.tprod k a) =

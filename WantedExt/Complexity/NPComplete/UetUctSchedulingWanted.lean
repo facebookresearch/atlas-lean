@@ -22,10 +22,9 @@ SCHEDULING (the problem without communication delays).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.UetUctSchedulingDefs
 
 @[expose] public section
 
@@ -58,55 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `m` of processors, the processing times `[p_1, …, p_n]` of the
-tasks (all `1`), the arcs `(j, k)` of the precedence graph (`k` needs data from `j`), and the
-bound `d`. -/
-abbrev UetUctSchedulingInstance := ℕ × List ℕ × List (ℕ × ℕ) × ℕ
+/-- **UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted uetUctScheduling_mem_NP :
+    uetUctSchedulingDec ∈ Cslib.Complexity.NP
 
-/-- The arc relation of the precedence graph: `j → k` when the pair `(j, k)` is listed. -/
-def Arc (i : UetUctSchedulingInstance) (j k : Fin i.2.1.length) : Prop :=
-  ((j : ℕ), (k : ℕ)) ∈ i.2.2.1
+/-- **SAT reduces to UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: `0 < m`, every processing time is `1`, every arc names two
-tasks, and the precedence graph is acyclic (the transitive closure `Relation.TransGen` of the arc
-relation is irreflexive). -/
-def WellFormed (i : UetUctSchedulingInstance) : Prop :=
-  0 < i.1 ∧ (∀ p ∈ i.2.1, p = 1) ∧ (∀ a ∈ i.2.2.1, a.1 < i.2.1.length ∧ a.2 < i.2.1.length) ∧
-    ∀ j, ¬ Relation.TransGen (Arc i) j j
-
-/-- Some schedule, a start time `S j` (task `j` occupies `[S j, S j + 1)`) and a processor
-`P j` for every task, runs at most one task at a time on each processor, respects every arc
-`j → k` (`S j + 1 ≤ S k` on a common processor, `S j + 1 + 1 ≤ S k` on different
-processors), and completes every task by `d`. -/
-def UetUctSchedulingFeasible (i : UetUctSchedulingInstance) : Prop :=
-  ∃ (S : Fin i.2.1.length → ℕ) (P : Fin i.2.1.length → Fin i.1),
-    (∀ j k, j ≠ k → P j = P k → S j ≠ S k) ∧
-    (∀ j k, Arc i j k → P j = P k → S j + 1 ≤ S k) ∧
-    (∀ j k, Arc i j k → P j ≠ P k → S j + 1 + 1 ≤ S k) ∧
-    ∀ j, S j + 1 ≤ i.2.2.2
-
-open Classical in
-/-- UET-UCT SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def uetUctSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UetUctSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ UetUctSchedulingFeasible i)
-  | none => false
-
-/-- **UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS) is NP-complete.** Source: Rayward-Smith
-(1987); Hoogeveen, Lenstra, and Veltman (1994), Theorem 2. -/
-public theorem_wanted uetUctScheduling_npComplete :
-    uetUctSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L uetUctSchedulingDec
+For the underlying NP-hardness result: Rayward-Smith (1987); Hoogeveen, Lenstra, and Veltman
+(1994), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_uetUctScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec uetUctSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.UetUctScheduling

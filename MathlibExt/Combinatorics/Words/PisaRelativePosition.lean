@@ -14,6 +14,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Nat.Count
 
 /-!
 # Relative position of the extended Pisa fixed point
@@ -62,11 +63,6 @@ private theorem apply_length_add {ϱ : Bool → List Bool} {w : ℕ → Bool}
   have h : w _ = (img ϱ w (j + 1)).getD _ false := hfix.2 (j + 1) _ hlen
   rw [h, img_succ, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
 
-private theorem count_congr {p q : ℕ → Prop} [DecidablePred p] [DecidablePred q] {n : ℕ}
-    (h : ∀ i < n, p i ↔ q i) : Nat.count p n = Nat.count q n := by
-  simp only [Nat.count_eq_card_filter_range]
-  exact congrArg Finset.card (Finset.filter_congr fun i hi => h i (Finset.mem_range.1 hi))
-
 /-- The extended Pisa substitution `a ↦ aᵏ b aˡ`, `b ↦ aᵐ`. -/
 private def pisa (k l m : ℕ) : Bool → List Bool := fun x : Bool =>
   if x then List.replicate k true ++ [false] ++ List.replicate l true else List.replicate m true
@@ -99,18 +95,29 @@ private theorem getD_pisa_false {i : ℕ} (hi : i < m) :
   simp only [pisa, Bool.false_eq_true, ite_false]
   exact List.getD_replicate _ hi
 
+/-- A letter at offset `i < |σ(w j)|` of the block `σ(w j)` of the fixed point is `b` if and
+only if `w j = a` and `i = k`. -/
+private theorem eq_false_iff_of_lt_length (hfix : IsSubstitutionImage (pisa k l m) w w) (j : ℕ)
+    {i : ℕ} (hi : i < (pisa k l m (w j)).length) :
+    w ((img (pisa k l m) w j).length + i) = false ↔ w j = true ∧ i = k := by
+  rw [apply_length_add hfix j hi]
+  cases h : w j with
+  | false =>
+    rw [getD_pisa_false (by rwa [h, length_pisa_false] at hi)]
+    simp
+  | true =>
+    rw [getD_pisa_true (by rwa [h, length_pisa_true] at hi)]
+    simp
+
 /-- Every block of the fixed point starts with `a`. -/
 private theorem apply_length_img (hk : 1 ≤ k) (hm : 1 ≤ m)
     (hfix : IsSubstitutionImage (pisa k l m) w w) (j : ℕ) :
     w (img (pisa k l m) w j).length = true := by
-  cases h : w j with
-  | false =>
-    have := apply_length_add hfix j (i := 0) (by rw [h, length_pisa_false]; omega)
-    rwa [Nat.add_zero, h, getD_pisa_false (by omega)] at this
-  | true =>
-    have := apply_length_add hfix j (i := 0) (by rw [h, length_pisa_true]; omega)
-    rw [Nat.add_zero, h, getD_pisa_true (by omega)] at this
-    exact this.trans (decide_eq_true (by omega))
+  have hpos : 0 < (pisa k l m (w j)).length := by
+    cases w j
+    · rwa [length_pisa_false]
+    · simp [length_pisa_true]
+  simpa using mt (eq_false_iff_of_lt_length hfix j hpos).1 (by omega)
 
 private theorem le_length_img (hk : 1 ≤ k) (hm : 1 ≤ m) (j : ℕ) :
     j ≤ (img (pisa k l m) w j).length := by
@@ -161,26 +168,12 @@ private theorem count_false_length_img (hfix : IsSubstitutionImage (pisa k l m) 
   induction j with
   | zero => simp [img_zero]
   | succ j ih =>
-    rw [img_succ, List.length_append, Nat.count_add, ih, Nat.count_succ]
-    cases h : w j with
-    | false =>
-      rw [length_pisa_false, Nat.count_of_forall_not
-        (p := fun i => w ((img (pisa k l m) w j).length + i) = false) fun i hi => ?_]
-      · simp
-      · rw [apply_length_add hfix j (by rw [h, length_pisa_false]; exact hi), h,
-          getD_pisa_false hi]
-        simp
-    | true =>
-      rw [length_pisa_true, count_congr
-        (p := fun i => w ((img (pisa k l m) w j).length + i) = false) (q := fun i => i = k)
-        fun i hi => ?_]
-      · have hone : Nat.count (fun i => i = k) (k + 1 + l) = 1 := by
-          rw [Nat.count_eq_card_filter_range, Finset.filter_eq']
-          simp [show k < k + 1 + l by omega]
-        simp [hone]
-      · rw [apply_length_add hfix j (by rw [h, length_pisa_true]; exact hi), h,
-          getD_pisa_true hi]
-        simp
+    have hone : Nat.count (fun i => i = k) (k + 1 + l) = 1 := by
+      rw [Nat.count_eq_card_filter_range, Finset.filter_eq']
+      simp [show k < k + 1 + l by omega]
+    rw [img_succ, List.length_append, Nat.count_add, ih, Nat.count_succ,
+      Nat.count_congr fun i hi => eq_false_iff_of_lt_length hfix j hi]
+    cases w j <;> simp [length_pisa_true, hone]
 
 /-- The `(n + 1)`-th `b` of the fixed point is the `b` of the block of its `(n + 1)`-th `a`:
 `p_b(n + 1) + n m = n (k + 1 + l) + p_a(n + 1) m + k`. -/
@@ -198,15 +191,12 @@ private theorem letterPosition_false_succ (hk : 1 ≤ k) (hm : 1 ≤ m)
   have hlt : k < (pisa k l m (w j)).length := by
     rw [hwj, length_pisa_true]
     omega
-  have hb : w ((img (pisa k l m) w j).length + k) = false := by
-    rw [apply_length_add hfix j hlt, hwj, getD_pisa_true (by omega)]
-    simp
+  have hb : w ((img (pisa k l m) w j).length + k) = false :=
+    (eq_false_iff_of_lt_length hfix j hlt).2 ⟨hwj, rfl⟩
   have hcount : Nat.count (fun i => w i = false) ((img (pisa k l m) w j).length + k) = n := by
-    rw [Nat.count_add, count_false_length_img hfix, hcj, Nat.count_of_forall_not
-      (p := fun i => w ((img (pisa k l m) w j).length + i) = false) fun i hi => ?_, Nat.add_zero]
-    rw [apply_length_add hfix j (by omega), hwj, getD_pisa_true (by omega)]
-    simp
-    omega
+    rw [Nat.count_add, count_false_length_img hfix, hcj,
+      Nat.count_congr fun i hi => eq_false_iff_of_lt_length hfix j (hi.trans hlt),
+      Nat.count_of_forall_not fun i hi => by omega, Nat.add_zero]
   have hpos : letterPosition w false (n + 1) = (img (pisa k l m) w j).length + k := by
     have := Nat.nth_count (p := fun i => w i = false) hb
     rw [hcount] at this

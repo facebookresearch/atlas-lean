@@ -332,10 +332,13 @@ private theorem fib_succ_split (rho i : ℕ) (hiR : i < rho) :
   rw [hm1, hm2] at h
   exact h.trans (Nat.add_comm _ _)
 
-private theorem cassini_K (p i : ℕ) :
-    ((((Nat.fib (i + 1) : ℕ)) : ZMod p)) ^ 2
-      - ((((Nat.fib (i + 1) : ℕ)) : ZMod p)) * ((((Nat.fib i : ℕ)) : ZMod p))
-      - ((((Nat.fib i : ℕ)) : ZMod p)) ^ 2 = (-1 : ZMod p) ^ i := by
+/-- For every natural number `i`, Cassini's identity
+`F(i+1)^2 - F(i+1) F(i) - F(i)^2 = (-1)^i` holds after casting the Fibonacci
+numbers into any commutative ring `R`. -/
+private theorem cassini_ring (R : Type*) [CommRing R] (i : ℕ) :
+    ((((Nat.fib (i + 1) : ℕ)) : R)) ^ 2
+      - ((((Nat.fib (i + 1) : ℕ)) : R)) * ((((Nat.fib i : ℕ)) : R))
+      - ((((Nat.fib i : ℕ)) : R)) ^ 2 = (-1 : R) ^ i := by
   have hcas := Int.fib_succ_mul_fib_pred_sub_fib_sq (i : ℤ)
   have hsplit : Int.fib ((i : ℤ) + 1) = Int.fib ((i : ℤ) - 1) + Int.fib (i : ℤ) := by
     have h := Int.fib_add_two ((i : ℤ) - 1)
@@ -353,9 +356,15 @@ private theorem cassini_K (p i : ℕ) :
   have hfib0 : Int.fib (i : ℤ) = (Nat.fib i : ℤ) := Int.fib_natCast i
   have hnat : (i : ℤ).natAbs = i := rfl
   rw [hfib1, hfib0, hnat] at hgoal_int
-  have hR := congrArg (Int.cast : ℤ → ZMod p) hgoal_int
+  have hR := congrArg (Int.cast : ℤ → R) hgoal_int
   push_cast at hR
   exact hR
+
+private theorem cassini_K (p i : ℕ) :
+    ((((Nat.fib (i + 1) : ℕ)) : ZMod p)) ^ 2
+      - ((((Nat.fib (i + 1) : ℕ)) : ZMod p)) * ((((Nat.fib i : ℕ)) : ZMod p))
+      - ((((Nat.fib i : ℕ)) : ZMod p)) ^ 2 = (-1 : ZMod p) ^ i :=
+  cassini_ring (ZMod p) i
 
 private theorem cassini_mul_K (p i : ℕ) (hi : 1 ≤ i) :
     ((((Nat.fib (i + 1) : ℕ)) : ZMod p)) * ((((Nat.fib (i - 1) : ℕ)) : ZMod p))
@@ -520,21 +529,27 @@ private theorem q_mem_Q (p rho j : ℕ) (hj0 : 0 < j) (hjR : j < rho)
   rw [Finset.mem_image]
   exact ⟨j - 1, hmem_range, by rw [hEq]⟩
 
+/-- If `p` is prime, `p` divides no `Nat.fib m` with `0 < m < rho`, and
+`N + 1 ≤ rho`, then `i ↦ qFun p (i + 1)` is injective on `Finset.range N`. -/
+private theorem qFun_shift_injOn (p rho N : ℕ) [Fact p.Prime]
+    (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m) (hN : N + 1 ≤ rho) :
+    Set.InjOn (fun i => qFun p (i + 1)) ↑(Finset.range N) := by
+  intro a ha b hb hab
+  rw [Finset.mem_coe, Finset.mem_range] at ha hb
+  by_contra hne
+  have hne' : a + 1 ≠ b + 1 := by omega
+  rcases lt_or_gt_of_ne hne' with hlt | hgt
+  · exact absurd hab
+      (q_injective p rho (a + 1) (b + 1) hmin (Nat.succ_pos a) (by omega)
+        (Nat.succ_pos b) (by omega) hlt)
+  · exact absurd hab.symm
+      (q_injective p rho (b + 1) (a + 1) hmin (Nat.succ_pos b) (by omega)
+        (Nat.succ_pos a) (by omega) hgt)
+
 private theorem Q_card (p rho : ℕ) [Fact p.Prime]
     (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m)
     (hrho1 : 1 ≤ rho) : Finset.card (QSet p rho) = rho - 1 := by
-  have hinj : Set.InjOn (fun i => qFun p (i + 1)) ↑(Finset.range (rho - 1)) := by
-    intro a ha b hb hab
-    rw [Finset.mem_coe, Finset.mem_range] at ha hb
-    by_contra hne
-    have hne' : a + 1 ≠ b + 1 := by omega
-    rcases lt_or_gt_of_ne hne' with hlt | hgt
-    · exact absurd hab
-        (q_injective p rho (a + 1) (b + 1) hmin (Nat.succ_pos a) (by omega)
-          (Nat.succ_pos b) (by omega) hlt)
-    · exact absurd hab.symm
-        (q_injective p rho (b + 1) (a + 1) hmin (Nat.succ_pos b) (by omega)
-          (Nat.succ_pos a) (by omega) hgt)
+  have hinj := qFun_shift_injOn p rho (rho - 1) hmin (by omega)
   rw [QSet, Finset.card_image_of_injOn hinj, Finset.card_range]
 
 private theorem C_card (p rho : ℕ) [Fact p.Prime] [NeZero p]
@@ -833,20 +848,7 @@ private theorem S_eq_sum_Q (p rho : ℕ) [Fact p.Prime]
     (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m)
     (hrho1 : 1 ≤ rho) :
     SDef p rho = ∑ q ∈ QSet p rho, gFun p q := by
-  have hinj : ∀ x ∈ Finset.range (rho - 1), ∀ y ∈ Finset.range (rho - 1),
-      (fun i => qFun p (i + 1)) x = (fun i => qFun p (i + 1)) y → x = y := by
-    intro a ha b hb hab
-    simp only at hab
-    rw [Finset.mem_range] at ha hb
-    by_contra hne
-    have hne' : a + 1 ≠ b + 1 := by omega
-    rcases lt_or_gt_of_ne hne' with hlt | hgt
-    · exact absurd hab
-        (q_injective p rho (a + 1) (b + 1) hmin (Nat.succ_pos a) (by omega)
-          (Nat.succ_pos b) (by omega) hlt)
-    · exact absurd hab.symm
-        (q_injective p rho (b + 1) (a + 1) hmin (Nat.succ_pos b) (by omega)
-          (Nat.succ_pos a) (by omega) hgt)
+  have hinj := qFun_shift_injOn p rho (rho - 1) hmin (by omega)
   rw [QSet, Finset.sum_image hinj]
   unfold SDef
   refine Finset.sum_congr rfl fun i hi => ?_
@@ -951,27 +953,8 @@ private theorem pair_sum_eq (p rho i : ℕ) (hiR : i < rho)
 private theorem cassini_R (p i : ℕ) :
     ((((Nat.fib (i + 1) : ℕ)) : ZMod (p ^ 3))) ^ 2
       - ((((Nat.fib (i + 1) : ℕ)) : ZMod (p ^ 3))) * ((((Nat.fib i : ℕ)) : ZMod (p ^ 3)))
-      - ((((Nat.fib i : ℕ)) : ZMod (p ^ 3))) ^ 2 = (-1 : ZMod (p ^ 3)) ^ i := by
-  have hcas := Int.fib_succ_mul_fib_pred_sub_fib_sq (i : ℤ)
-  have hsplit : Int.fib ((i : ℤ) + 1) = Int.fib ((i : ℤ) - 1) + Int.fib (i : ℤ) := by
-    have h := Int.fib_add_two ((i : ℤ) - 1)
-    have e1 : ((i : ℤ) - 1) + 2 = (i : ℤ) + 1 := by ring
-    have e2 : ((i : ℤ) - 1) + 1 = (i : ℤ) := by ring
-    rw [e1, e2] at h
-    exact h
-  have hgoal_int : Int.fib ((i : ℤ) + 1) ^ 2
-      - Int.fib ((i : ℤ) + 1) * Int.fib (i : ℤ) - Int.fib (i : ℤ) ^ 2
-      = (-1 : ℤ) ^ (i : ℤ).natAbs := by
-    linear_combination hcas + Int.fib ((i : ℤ) + 1) * hsplit
-  have hcast1 : (i : ℤ) + 1 = (((i + 1 : ℕ)) : ℤ) := by push_cast; ring
-  have hfib1 : Int.fib ((i : ℤ) + 1) = (Nat.fib (i + 1) : ℤ) := by
-    rw [hcast1, Int.fib_natCast]
-  have hfib0 : Int.fib (i : ℤ) = (Nat.fib i : ℤ) := Int.fib_natCast i
-  have hnat : (i : ℤ).natAbs = i := rfl
-  rw [hfib1, hfib0, hnat] at hgoal_int
-  have hR := congrArg (Int.cast : ℤ → ZMod (p ^ 3)) hgoal_int
-  push_cast at hR
-  exact hR
+      - ((((Nat.fib i : ℕ)) : ZMod (p ^ 3))) ^ 2 = (-1 : ZMod (p ^ 3)) ^ i :=
+  cassini_ring (ZMod (p ^ 3)) i
 
 private theorem r_sq_eq (p i : ℕ) (hu : IsUnit ((((Nat.fib i : ℕ)) : ZMod (p ^ 3)))) :
     ((2 * ((((Nat.fib (i + 1) : ℕ)) : ZMod (p ^ 3))) - ((((Nat.fib i : ℕ)) : ZMod (p ^ 3))))
@@ -1647,20 +1630,7 @@ private theorem prod_Q_sdiff_eq_c (p rho : ℕ) [Fact p.Prime] [NeZero p]
     ∏ q ∈ QSet p rho \ {0}, q = ((((Nat.fib (rho - 1) : ℕ)) : ZMod p)) := by
   have himage := image_range_eq_Q_sdiff p rho hmin hfib0 hrho1 hrho2
   have htel := telescoping_prod_eq_c p rho hmin hrho2
-  have hinj : ∀ x ∈ Finset.range (rho - 2), ∀ y ∈ Finset.range (rho - 2),
-      (fun i => qFun p (i + 1)) x = (fun i => qFun p (i + 1)) y → x = y := by
-    intro a ha b hb hab
-    simp only at hab
-    rw [Finset.mem_range] at ha hb
-    by_contra hne
-    have hne' : a + 1 ≠ b + 1 := by omega
-    rcases lt_or_gt_of_ne hne' with hlt | hgt
-    · exact absurd hab
-        (q_injective p rho (a + 1) (b + 1) hmin (Nat.succ_pos a) (by omega)
-          (Nat.succ_pos b) (by omega) hlt)
-    · exact absurd hab.symm
-        (q_injective p rho (b + 1) (a + 1) hmin (Nat.succ_pos b) (by omega)
-          (Nat.succ_pos a) (by omega) hgt)
+  have hinj := qFun_shift_injOn p rho (rho - 2) hmin (by omega)
   have hprod : ∏ q ∈ Finset.image (fun i => qFun p (i + 1))
       (Finset.range (rho - 2)), q
       = ∏ i ∈ Finset.range (rho - 2), qFun p (i + 1) :=

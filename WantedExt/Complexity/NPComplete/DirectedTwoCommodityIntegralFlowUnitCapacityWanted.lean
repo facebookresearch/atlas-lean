@@ -21,10 +21,9 @@ doi:10.1137/0205048 (the reference Garey and Johnson give for [ND38]).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowWanted
+public import CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowUnitCapacityDefs
 
 @[expose] public section
 
@@ -51,34 +50,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance of the restriction: the instance is a well-formed
-DIRECTED TWO-COMMODITY INTEGRAL FLOW instance, every arc capacity is `1`, and `R₁ = 1`. -/
-def UnitWellFormed (i : DirectedTwoCommodityIntegralFlowInstance) : Prop :=
-  WellFormed i ∧ (∀ a ∈ i.2.1, a.2.2 = 1) ∧ i.2.2.1.2.2 = 1
+/-- **DIRECTED TWO-COMMODITY INTEGRAL FLOW belongs to NP when every capacity is `1` and `R₁ =
+1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted directedTwoCommodityIntegralFlowUnitCapacity_mem_NP :
+    unitCapacityDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- DIRECTED TWO-COMMODITY INTEGRAL FLOW with unit capacities and `R₁ = 1`, as a decision
-problem over bitstrings. -/
-noncomputable def unitCapacityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DirectedTwoCommodityIntegralFlowInstance) x with
-  | some i => decide (UnitWellFormed i ∧ DirectedTwoCommodityIntegralFlowFeasible i)
-  | none => false
+/-- **SAT reduces to DIRECTED TWO-COMMODITY INTEGRAL FLOW when every capacity is `1` and `R₁ =
+1`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **DIRECTED TWO-COMMODITY INTEGRAL FLOW remains NP-complete when every capacity is `1` and
-`R₁ = 1`.** Source: Garey and Johnson (1979), [ND38], comment; Even, Itai, and Shamir (1976). -/
-public theorem_wanted directedTwoCommodityIntegralFlowUnitCapacity_npComplete :
-    unitCapacityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitCapacityDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND38], comment; Even, Itai, and
+Shamir (1976). -/
+public theorem_wanted satDec_polyManyOneRed_directedTwoCommodityIntegralFlowUnitCapacity :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitCapacityDec
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowUnitCapacity
