@@ -26,12 +26,12 @@ Soundness takes a derivation to validity: each axiom instance designates and mod
 ## Depends on
 
 - [SCI formulas and denotations](sci-denotations.md)
-- [Hilbert calculi, modus ponens and substitution](../recognizing-problems-for-propositional-calculi/propositional-calculi-with-modus-ponens-and.md)
+- [Propositional calculi with modus ponens and substitution](../recognizing-problems-for-propositional-calculi/propositional-calculi-with-modus-ponens-and.md)
 
 ## Proof depends on
 
 - [SCI formulas and denotations](sci-denotations.md)
-- [Hilbert calculi, modus ponens and substitution](../recognizing-problems-for-propositional-calculi/propositional-calculi-with-modus-ponens-and.md)
+- [Propositional calculi with modus ponens and substitution](../recognizing-problems-for-propositional-calculi/propositional-calculi-with-modus-ponens-and.md)
 
 ## Sources
 

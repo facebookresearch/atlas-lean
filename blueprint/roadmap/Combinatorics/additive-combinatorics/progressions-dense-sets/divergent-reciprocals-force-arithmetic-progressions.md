@@ -16,6 +16,6 @@ Prove the finite-interval estimate for each fixed length, then sum the dyadic bl
 
 ## Sources
 
-- [Comparator statement: `OAI.Erdos3.manuscriptReciprocalProgressionTheorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ErdosReciprocal.lean#L31-L33)
+- [Claimed statement: `OAI.Erdos3.manuscriptReciprocalProgressionTheorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ErdosReciprocal.lean#L31-L33)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/159.md)
 - [Finite extremal number on the initial interval](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Progressions/Model.lean#L6-L16), and [the exact summability input to the reciprocal reduction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Progressions/Results/Reciprocal.lean#L43-L90).

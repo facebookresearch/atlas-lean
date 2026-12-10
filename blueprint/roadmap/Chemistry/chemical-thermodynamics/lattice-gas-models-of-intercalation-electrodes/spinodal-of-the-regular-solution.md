@@ -34,4 +34,4 @@ From $g''=-2\Omega+k_BT/(x(1-x))$ and $\Omega>0$: $g''<0\iff k_BT/(x(1-x))<2\Ome
 
 ## Sources
 
-- M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare, Spring 2014, lecture notes, Lecture 11: Reconstitution electrodes, Sec. 1.4 (spinodal decomposition where $\bar g''<0$, Eq. (8)). [Lecture PDF](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec11.pdf); [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/)
+- MIT Student (and M. Z. Bazant), *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare, Spring 2014, lecture notes, Lecture 11: Reconstitution electrodes, Sec. 1.4 (spinodal decomposition where $\bar g''<0$, Eq. (8)). [Lecture PDF](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec11.pdf); [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/)

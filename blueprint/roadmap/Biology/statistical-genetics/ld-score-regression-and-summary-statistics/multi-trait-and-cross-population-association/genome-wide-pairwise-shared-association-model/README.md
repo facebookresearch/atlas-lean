@@ -8,4 +8,5 @@ Empirical-Bayes mixture over approximately independent genomic blocks that estim
 - [Relative Log Likelihood](relative-log-likelihood.md)
 - [Supported Priors](supported-priors.md)
 - [Expected Shared Block Fraction](expected-shared-block-fraction.md)
+- [Pairwise regional Bayes-factor mixture](pairwise-regional-mixture.md)
 - [Pairwise regional Bayes-factor mixture for shared genetic influences](pairwise-regional-bayes-factor-mixture.md)
