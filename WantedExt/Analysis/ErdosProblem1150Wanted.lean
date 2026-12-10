@@ -46,16 +46,17 @@ https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893
 see `conjecture_refuted`. -/
 
 /-- Erdős's conjecture: there is `c > 0` such that, for all large `n`, every polynomial of degree
-`n` with coefficients `±1` has maximum modulus greater than `(1 + c) √n` on the unit circle. -/
+`n` with coefficients `±1` has maximum modulus greater than `(1 + c) √n` on the unit circle.
+It is posed in T. F. Bloom, Erdős Problem 1150, https://www.erdosproblems.com/1150. -/
 def conjecture : Prop :=
   ∃ c > 0, ∀ᶠ n in Filter.atTop,
     ∀ P : ℂ[X], (∀ i ≤ P.natDegree, P.coeff i = -1 ∨ P.coeff i = 1) → P.natDegree = n →
       ⨆ z : Metric.sphere (0 : ℂ) 1, ‖P.eval (z : ℂ)‖ > (1 + c) * Real.sqrt n
 
 /--
-The negation of `conjecture`, as a statement: for every `c > 0` there are infinitely many `n` with a
-polynomial of degree `n`, with coefficients `±1`, whose maximum modulus on the unit circle is at
-most `(1 + c) √n`.
+**Negation of Erdős Problem 1150, as a statement.** This is the negation of `conjecture`: for every
+`c > 0` there are infinitely many `n` with a polynomial of degree `n`, with coefficients `±1`, whose
+maximum modulus on the unit circle is at most `(1 + c) √n`.
 
 Erdős asked whether such a `c` exists (Erdős Problem 1150). The community database for
 erdosproblems.com, at commit `3c68f89625581208d3f2b47d754403d5893ee74b` (5 December 2026), gives the
@@ -77,6 +78,18 @@ https://arxiv.org/abs/2509.04212, claims the opposite: it claims to confirm the 
 polynomials with coefficients `±1`, whose modulus on the unit circle lies between two positive
 constant multiples of `√n`, exist: P. Balister, B. Bollobás, R. Morris, J. Sahasrabudhe and M. Tiba,
 "Flat Littlewood polynomials exist", Ann. of Math. (2) 192 (2020), 977–1004.
+
+Source: Erdős Problems #1150, https://www.erdosproblems.com/1150; the erdosproblems.com community
+database at commit 3c68f89625581208d3f2b47d754403d5893ee74b (5 December 2026),
+https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L21679;
+OpenAI, "Asymptotically minimal maxima of real Littlewood polynomials" (2026, unrefereed),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf;
+OpenAI, "Ultraflat real Littlewood polynomials" (2026, unrefereed),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf;
+E. H. el Abdalaoui, "A generalization of Littlewood's L^α flat theorem, α > 0", arXiv:2509.04212
+(2025, unrefereed), https://arxiv.org/abs/2509.04212; P. Balister, B. Bollobás, R. Morris, J.
+Sahasrabudhe and M. Tiba, "Flat Littlewood polynomials exist", Ann. of Math. (2) 192 (2020),
+977–1004.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 

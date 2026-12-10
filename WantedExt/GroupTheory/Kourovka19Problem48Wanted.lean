@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-19.48`
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-19.48`),
+CC BY 4.0.
 # Closedness of irreducible elementary nets of `R`-modules
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 19.48.

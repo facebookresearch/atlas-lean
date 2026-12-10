@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GobelSequenceComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4db1ebc5c69d5a0e485350a377ea96ded430dc70fcc9ce1ed6eeb16c651301b3", "rationale": "Moved from WantedExt/NumberTheory/GobelSequenceWanted.lean when all remaining theorem_wanted statements (gobelSequence_padic_key_properties, somos_tsum_asymptotic_expansion, gobelSequence_residues_singleton_or_injective) were proved, preserving their names, statements, and docstrings."}
-  ]
-}
