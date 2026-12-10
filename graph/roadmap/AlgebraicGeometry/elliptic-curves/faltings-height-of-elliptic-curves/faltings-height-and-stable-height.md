@@ -39,8 +39,8 @@ the same constant $\frac{g}{2} \log \pi$.
   for good reduction outside finitely many maximal ideals and the localization of the Néron model
 - [Semistable reduction theorem for abelian varieties](../../abelian-varieties/semistable-reduction/semistable-reduction-theorem.md),
   for semistable reduction after a finite extension at each of the finitely many remaining maximal
-  ideals, and for the identity component of a semistable Néron model commuting with finite
-  extensions
+  ideals, whose Expansion lists Conrad's Corollary 4.5 for the identity component of a semistable
+  Néron model commuting with finite extensions
 - [The stable Faltings height is invariant under finite extension](../../abelian-varieties/stable-faltings-height/faltings-height-field-base-change.md),
   for the independence of $h_F(E)$ from the extension
 
