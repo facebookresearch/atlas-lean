@@ -402,13 +402,14 @@ are equal, and `p̄`, `q̄` are optimal up to `ε`:
 `max_j ∑ᵢ p̄(i) M i j ≤ max_j ∑ᵢ p⋆(i) M i j + ε` and
 `min_i ∑ⱼ q⋆(j) M i j - ε ≤ min_i ∑ⱼ q̄(j) M i j`.
 
-Source: Blum and Mansour (*Learning, regret minimization, and equilibria*, in *Algorithmic Game
-Theory*, Cambridge University Press, 2007, Chapter 4, numbering of the authors' copy, the version
-read), Section 4.4, which proves the minimax theorem from the existence of external-regret
-algorithms, with the regret bound of Theorem 4.6; Freund and Schapire (Games and Economic
-Behavior 29, 1999, numbering of the authors' copy, the version read), Section 5, which proves it
-from their multiplicative-weights algorithm with exponential updates; derived here: the bound
-`4 D √(log N / T)` for this self-play. -/
+Source: Blum and Mansour, *Learning, regret minimization, and equilibria*, in *Algorithmic Game
+Theory* (Cambridge University Press, 2007), Chapter 4,
+[Blum's CMU copy](https://www.cs.cmu.edu/~avrim/ML07/avrim/Papers/regret-chapter.pdf):
+Section 4.3, Theorem 4.6, p. 13 (regret), and Section 4.4, pp. 16–17 (minimax from external
+regret). Freund and Schapire, *Games and Economic Behavior* 29 (1999), 79–103,
+[Freund's author copy dated 30 April 1999](https://cseweb.ucsd.edu/~yfreund/papers/games_long.pdf),
+Section 5, prove minimax using exponential weights against a best response. Derived here:
+the stated finite-horizon bound for two players using polynomial weights. -/
 theorem minimax_of_selfPlay (M : I → J → ℝ) {T : ℕ} (hT : 1 ≤ T) (p : ℕ → I → ℝ)
     (q : ℕ → J → ℝ)
     (hp : ∀ t < T, p t = polynomialWeights (min √(Real.log (Fintype.card I) / T) (1 / 2))
