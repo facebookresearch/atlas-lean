@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.LinearCoverTimeExponentiallyUnlikelyAMR99Proble
 
 /-!
 Source: I. Benjamini, Random Planar Metrics, Section 4.1 (cover-time conjecture). UnsolvedMath
-record UM-10000083 (`AMR-099-0083`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-10000083 (`AMR-099-0083`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are simple graphs on `Fin n`. The probability of covering within `m` steps from `v` is the
 sum over vertex sequences `w 0 = v, …, w m` with consecutive entries adjacent and every vertex

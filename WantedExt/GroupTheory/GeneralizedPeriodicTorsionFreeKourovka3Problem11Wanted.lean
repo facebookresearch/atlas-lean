@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.GeneralizedPeriodicTorsionFreeKourovka3Problem1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.11 (Yu. M.
-Gorchakov). UnsolvedMath record UM-00700165 (`KOU-3.11`), dataset ulamai/UnsolvedMath v1.8.0.
+Gorchakov). UnsolvedMath record UM-00700165 (`KOU-3.11`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The group is required to be non-trivial (the trivial group would qualify vacuously) and `n ≥ 1` (the
 empty product is `1`). Torsion-free: non-identity elements have infinite order.

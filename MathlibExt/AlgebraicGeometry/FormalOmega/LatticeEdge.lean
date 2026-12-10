@@ -19,7 +19,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `LT_LatticeTree_FullLattice_eq_of_forall_smul_mem_of_le_of_le`
 `CF_latticeMap_scalarGL_eq_self_of_hasDetIndex`
 `CF_HasDetIndex_even_sub_of_latticeMap_scalarGL`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
