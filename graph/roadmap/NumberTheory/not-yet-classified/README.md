@@ -63,7 +63,6 @@ Topics added since this subject's fields were last revised.
 - [Liouville Gcd Sum](liouville-gcd-sum/README.md)
 - [Local Level One](local-level-one/README.md)
 - [Moebius Coprime Count](moebius-coprime-count/README.md)
-- [Oeis A000108](oeis-a000108/README.md)
 - [Oeis A001818](oeis-a001818/README.md)
 - [Oeis A113250](oeis-a113250/README.md)
 - [Oeis A113252](oeis-a113252/README.md)
