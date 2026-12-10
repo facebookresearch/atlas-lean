@@ -1,0 +1,5 @@
+# The altitude at a vertex
+
+Let $p_0,\ldots,p_n$ be the affinely independent vertices of an $n$-simplex in a real inner product affine space with its norm distance. For $0\le i\le n$, the altitude at $p_i$ consists of the points $x$ in the affine span of all the vertices for which $x-p_i$ is perpendicular to every difference of two vertices other than $p_i$. For $n=0$ this gives just $p_0$.
+
+Source: Mathlib, [Affine.Simplex.altitude](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Altitude.lean#L50 "Affine.Simplex.altitude").
