@@ -111,35 +111,15 @@ public noncomputable def pointAtInfinity : ℙ ℝ Ambient :=
 public noncomputable def U_nonzero : Set (ℙ ℝ Ambient) :=
   {q | ∃ X : Ambient, ∃ _hX : X ≠ 0, Projectivization.mk ℝ X _hX = q ∧ X 4 ≠ 0}
 
--- The antipode of a point of `S^1` lies on `S^1`.
-public theorem neg_mem_sphere1 (x : ↥(sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)) :
-    -(x : EuclideanSpace ℝ (Fin 2)) ∈ sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
-  have h := Metric.mem_sphere.mp x.2
-  refine Metric.mem_sphere.mpr ?_
-  rw [dist_eq_norm] at h ⊢
-  rw [sub_zero] at h
-  rw [sub_zero, norm_neg]
-  exact h
-
 /-- The antipodal map on `S^1`. -/
 public noncomputable def sphereNeg1 (x : ↥(sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)) :
     ↥(sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :=
-  ⟨-(x : EuclideanSpace ℝ (Fin 2)), neg_mem_sphere1 x⟩
-
--- The antipode of a point of `S^3` lies on `S^3`.
-public theorem neg_mem_sphere3 (x : ↥(sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)) :
-    -(x : EuclideanSpace ℝ (Fin 4)) ∈ sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 := by
-  have h := Metric.mem_sphere.mp x.2
-  refine Metric.mem_sphere.mpr ?_
-  rw [dist_eq_norm] at h ⊢
-  rw [sub_zero] at h
-  rw [sub_zero, norm_neg]
-  exact h
+  -x
 
 /-- The antipodal map on `S^3`. -/
 public noncomputable def sphereNeg3 (x : ↥(sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)) :
     ↥(sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
-  ⟨-(x : EuclideanSpace ℝ (Fin 4)), neg_mem_sphere3 x⟩
+  -x
 
 /-- The product `S^1 × S^3`. -/
 public abbrev S1xS3 :=
