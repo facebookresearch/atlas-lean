@@ -33,13 +33,15 @@ private lemma dvd_at {p d : ℕ} [Fact p.Prime] (hd : ¬p ∣ d) (j : ℕ) (a : 
   rw [← cyclotomic.eval_apply]
   exact isRoot_cyclotomic_prime_pow_mul_iff_of_charP
 
-/-- **Primes occurring in cyclotomic values.** Let $p$ be prime and $m=p^j d$, with $p\nmid d$.
-Exactly $\varphi(d)$ residue classes modulo $p$ have $p\mid\Phi_m(a)$ if $d\mid p-1$; otherwise
-there are none. In particular $p$ divides some integer value if and only if $d\mid p-1$.
+/-- **Primes occurring in cyclotomic values.** Let $p$ be a prime, let $j\ge 0$ and $d\ge 1$ be
+integers with $p\nmid d$, and let $m=p^j d$. Write $\Phi_m$ for the $m$th cyclotomic polynomial
+and $\varphi$ for Euler's totient function. Exactly $\varphi(d)$ residue classes $a$ modulo $p$
+satisfy $p\mid\Phi_m(a)$ if $d\mid p-1$; otherwise there are none. In particular $p$ divides
+$\Phi_m(a)$ for some integer $a$ if and only if $d\mid p-1$.
 
 Source: K. Conrad, [*Cyclotomic
 extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf), Theorem 1.1, pp.
-1–2, and §5, identity (7), p. 9. The count is derived here from those identities in characteristic
+1–2, and §5, identity (7), p. 9. The count is derived here from those results in characteristic
 $p$ and the number of generators of a cyclic group. -/
 public theorem card_residues_dvd_cyclotomic {p d : ℕ} [Fact p.Prime] (hd : ¬p ∣ d) (j : ℕ) :
     ((range p).filter (fun a : ℕ ↦ (p : ℤ) ∣ (cyclotomic (p ^ j * d) ℤ).eval (a : ℤ))).card =
