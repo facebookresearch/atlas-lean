@@ -15,7 +15,7 @@ public import Domains.Biology.ComputationalBiology.FlowDecomposition
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Computability.Partrec
 public import Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow
-public import Domains.Biology.ComputationalBiology.KFlowDecompositionKernels
+public import CSLibExt.Computability.Complexity.PolyAdviceKernels
 
 @[expose] public section
 
@@ -42,7 +42,7 @@ NP-complete. This module states, for the decision problems of
 `Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow`.
 
 Polynomial kernels and the class coNP/poly are defined in
-`Domains.Biology.ComputationalBiology.KFlowDecompositionKernels`.
+`CSLibExt.Computability.Complexity.PolyAdviceKernels`.
 
 Source: K. Kloster, P. Kuinke, M. P. O'Brien, F. Reidl, F. Sánchez Villaamil, B. D. Sullivan and
 A. van der Poel, *A practical fpt algorithm for Flow Decomposition and transcript assembly*,
