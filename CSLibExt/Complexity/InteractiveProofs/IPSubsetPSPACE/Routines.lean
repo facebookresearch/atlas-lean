@@ -476,8 +476,8 @@ theorem exec_pushBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a
           Option.getD_some, update_self, hs₁t, rev_flatMap_rev, List.reverse_cons,
           List.reverse_nil, List.nil_append, delimit_eq, List.append_assoc]
         simp
-      · simp [ppl, hr, hr', pushedOn_cons_ne (Ne.symm hr'), pushedOn_nil', flatMap_nil_fun, hs₁,
-          update_of_ne hr']
+      · simp [ppl, hr, hr', pushedOn_cons_ne (Ne.symm hr'), pushedOn_nil', flatMap_nil_fun, hs₁
+]
   have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
     (ps := [(t, none), (t, some true)]) (by simp [hty]) (by omega) (s a).reverse
     (update s₁ t (false :: s₁ t)) (by rw [update_of_ne (Ne.symm hty), hs₁]; simp [hy]) hb₂
@@ -517,7 +517,7 @@ theorem exec_cpBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a �
         simp
       · by_cases hr'' : r = a
         · subst hr''
-          simp [ppl, hr, pushedOn, Ne.symm hat, hs₁, update_of_ne hr', 
+          simp [ppl, hr, pushedOn, Ne.symm hat, hs₁, update_of_ne hr',
             rev_flatMap_rev]
         · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr'), pushedOn_cons_ne (Ne.symm hr''),
             pushedOn_nil', flatMap_nil_fun, hs₁]
@@ -718,7 +718,7 @@ theorem exec_prepEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a
         simp [pushedOn, haw, rev_flatMap_rev]
       · by_cases hr'' : r = a
         · subst hr''
-          simp [ppl, hr, pushedOn, Ne.symm haw, hs₁, update_of_ne hr', 
+          simp [ppl, hr, pushedOn, Ne.symm haw, hs₁, update_of_ne hr',
             rev_flatMap_rev]
         · simp [ppl, hr, hr', hr'', pushedOn, Ne.symm hr', Ne.symm hr'', hs₁]
   have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
@@ -762,8 +762,8 @@ theorem exec_dec3 {n L : ℕ} {s : Regs R} {o m : R} (hom : o ≠ m) {v : List B
       run1 c u = update (update u o (d3Code es)) m (e :: u m) := by
     intro e es u hu
     rw [d3Code_cons] at hu
-    cases e <;> simp [c, run1, popPush, pushes, hu, update_idem, update_of_ne hom,
-      update_of_ne (Ne.symm hom)] <;> regs_eq
+    cases e <;> simp only [run1, popPush, pushes, Option.getD_none, hu, List.tail_cons, update_self,
+        List.head?_cons, update_idem, update_of_ne (Ne.symm hom), update_of_ne hom, c] <;> regs_eq
   have hfold : ∀ es u, u o = d3Code es →
       es.foldl (fun u _ => run1 c u) u = update (update u o []) m (es.reverse ++ u m) := by
     intro es
@@ -877,9 +877,11 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
         [f && decide (some e = (u b).head?)] := by
     intro e es u f hu hf
     cases e <;> rcases hb : u b with _ | ⟨_ | _, bs⟩ <;>
-      simp [run1, eqBody, neR, hu, hb, hf, update_of_ne (Ne.symm hab),
-        update_of_ne (Ne.symm har), 
-        update_of_ne (Ne.symm hbr), update_idem] <;> regs_eq
+      simp only [eqBody, neR, run1, hu, List.head?_cons, List.tail_cons, update_of_ne (Ne.symm hab),
+          hb, List.head?_nil, update_of_ne (Ne.symm har), hf, update_self, update_idem,
+          List.tail_nil, reduceCtorEq, decide_false, Bool.and_false, decide_true, Bool.and_true,
+          eq_update_self_iff, update_of_ne (Ne.symm hbr), Option.some.injEq, Bool.false_eq_true,
+          Bool.true_eq_false] <;> regs_eq
   have hfold : ∀ es u (f : Bool), u a = es → u r = [f] →
       es.foldl (fun u _ => run1 (eqBody (J := J) (P := P) a b r) u) u =
         update (update (update u a []) b ((u b).drop es.length)) r
@@ -896,7 +898,11 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
       rw [List.foldl_cons, hrun e es u f hu hf,
         ih _ _ (by rw [update_of_ne har, update_of_ne hab, update_self])
           (by rw [update_self])]
-      rcases hb : u b with _ | ⟨d, bs⟩ <;> simp [update_of_ne hbr, Bool.and_assoc] <;> regs_eq
+      rcases hb : u b with _ | ⟨d, bs⟩ <;> simp only [List.tail_nil, List.head?_nil, reduceCtorEq,
+          decide_false, Bool.and_false, update_of_ne hbr, update_self, List.drop_nil, List.take_nil,
+          Bool.false_and, List.length_cons, List.tail_cons, List.head?_cons, Option.some.injEq,
+          Bool.and_assoc, List.drop_succ_cons, List.take_succ_cons, List.cons.injEq,
+          Bool.decide_and] <;> regs_eq
   set s₁ := update s r (true :: s r) with hs₁
   have hb₁ : Bd L s₁ := hs.update r (by rw [hr]; simpa using h1L)
   have h1 := exec_push (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s) r true
@@ -951,8 +957,10 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
       exact eq_iff_take_drop (s a) (s b)
     rw [hs₃, hdec]
     rcases hd : (s b).drop (s a).length with _ | ⟨d, ds⟩
-    · simp [run1, hs₂, hd, hs₁]; regs_eq
-    · cases d <;> simp [run1, neR, hs₂, hd, hs₁, update_of_ne hbr] <;> regs_eq
+    · simp only [run1, hs₂, hs₁, hd, Bool.true_and, decide_true, Bool.and_true]; regs_eq
+    · cases d <;> simp only [run1, hs₂, hs₁, hd, Bool.true_and, update_of_ne hbr, update_self,
+        List.head?_cons, neR, List.tail_cons, update_idem, reduceCtorEq, decide_false,
+        Bool.and_false] <;> regs_eq
   have h4 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n) (s := s₃) b (by omega)
     (fun x => by
       rw [e3]
@@ -1065,12 +1073,14 @@ theorem exec_addB {n L : ℕ} {s : Regs R} {a b cy y z : R} (hac : a ≠ cy)
           (cyOf (maj e ((u y).head?.getD false) cin)) := by
     intro e es u cin hu hcin
     cases e <;> cases cin <;> rcases hyy : u y with _ | ⟨_ | _, ys⟩ <;>
-      simp [run1, addBody, stA, stC, xor3, maj, cyOf, hu, hyy, hcin,
-        update_of_ne (Ne.symm hay), 
-        update_of_ne (Ne.symm hac), update_of_ne (Ne.symm haz),
-        update_of_ne hcy, update_of_ne hcz,
-        update_of_ne (Ne.symm hyz),
-        update_idem] <;> regs_eq
+      simp only [addBody, stA, stC, xor3, bne_self_eq_false, maj, Bool.and_self, Bool.or_self,
+          BEq.rfl, cond_eq_ite, Bool.false_eq_true, ↓reduceIte, Bool.bne_true, Bool.not_false,
+          Bool.and_true, beq_false, Bool.not_true, Bool.bne_false, Bool.and_false, Bool.or_true,
+          Bool.or_false, beq_true, run1, hu, List.head?_cons, List.tail_cons,
+          update_of_ne (Ne.symm hay), hyy, List.head?_nil, update_of_ne (Ne.symm hac), hcin, cyOf,
+          update_of_ne (Ne.symm haz), List.tail_nil, Option.getD_none, update_of_ne hcy,
+          update_of_ne (Ne.symm hyz), Option.getD_some, eq_update_self_iff, update_of_ne hcz] <;>
+        regs_eq
   have hfold : ∀ es u (cin : Bool), u a = es → u cy = cyOf cin →
       es.foldl (fun u _ => run1 (addBody (J := J) (P := P) a y z cy) u) u =
         update (update (update (update u a []) y ((u y).drop es.length)) z
@@ -1234,9 +1244,11 @@ theorem exec_geB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (_hag : a ≠ g) (
         update (update (update u y1 es) y2 (u y2).tail) g [geStep f e (u y2).head?] := by
     intro e es u f hu hf
     cases e <;> rcases hb : u y2 with _ | ⟨_ | _, bs⟩ <;>
-      simp [run1, geBody, setG, geStep, hu, hb, hf, update_of_ne hg1, 
-        update_of_ne hg2, 
-        update_of_ne (Ne.symm h12), update_idem] <;> regs_eq
+      simp only [geBody, setG, run1, hu, List.head?_cons, List.tail_cons,
+          update_of_ne (Ne.symm h12), hb, List.head?_nil, List.tail_nil, geStep, BEq.rfl,
+          cond_eq_ite, ↓reduceIte, eq_update_self_iff, update_of_ne hg2, update_of_ne hg1, hf,
+          update_self, update_idem, beq_true, Bool.false_eq_true, beq_false, Bool.not_true] <;>
+        regs_eq
   have hfold : ∀ es u (f : Bool), u y1 = es → u g = [f] →
       es.foldl (fun u _ => run1 (geBody (J := J) (P := P) y1 y2 g) u) u =
         update (update (update u y1 []) y2 ((u y2).drop es.length)) g [geAux f es (u y2)] := by
@@ -1564,8 +1576,8 @@ theorem exec_pushEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a
           update_of_ne hwy]
       · by_cases hr'' : r = y
         · rw [hr'']
-          simp [ppl, Ne.symm hay, pushedOn_cons_self, pushedOn_cons_ne hwy, pushedOn_nil', hy,
-            flatMap_single]
+          simp [ppl, Ne.symm hay, pushedOn_cons_self, pushedOn_cons_ne hwy, pushedOn_nil', hy
+]
         · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr'), pushedOn_cons_ne (Ne.symm hr''),
             pushedOn_nil', flatMap_nil_fun]
   have hlenw : (((s a).flatMap fun c => [true, true, true, c, true, false]).reverse ++
@@ -1644,7 +1656,7 @@ theorem exec_moveBlocks {n L : ℕ} {t t2 e y : R} (ht2 : t ≠ t2) (hte : t ≠
       (by rw [hs₂t, hs₂t2, List.length_append]; omega)
     refine .whlT (by rw [hs']; cases es0 <;> rfl) (.seq hp hpb) (ih.cast ?_)
     rw [hs₂, hs₁e, hs₁t2, hs₁]
-    simp only [update_self, 
+    simp only [update_self,
       List.reverse_cons, List.map_append, List.map_cons, List.map_nil, List.flatten_append,
       List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
     regs_eq
