@@ -1,6 +1,6 @@
 # Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K
 
-Let $X$ be a topological space and $G$ an abelian group (or a module over a commutative ring $R$). Order the compact subsets $K \subseteq X$ by inclusion; this is a directed set, since a finite union of compact sets is compact. For $K \subseteq L$, the inclusion of pairs $(X, X - L) \to (X, X - K)$ induces a homomorphism $H^k(X, X - K; G) \to H^k(X, X - L; G)$ of relative singular cohomology groups. These form a directed system. The *$k$-th cohomology with compact supports* of $X$ is its direct limit $H^k_c(X; G) = \varinjlim_K H^k(X, X - K; G)$.
+Let $X$ be a topological space, $G$ an abelian group and $k \ge 0$. Order the compact subsets $K \subseteq X$ by inclusion. For $K \subseteq L$, the inclusion of pairs $(X, X - L) \to (X, X - K)$ induces a homomorphism $H^k(X, X - K; G) \to H^k(X, X - L; G)$ of relative singular cohomology groups, and these homomorphisms form a directed system. Let $H^k_c(X; G)$ be the degree-$k$ cohomology of the singular cochain complex with compact supports, the direct limit over the same compact subsets of the relative singular cochain complexes of $(X, X - K)$ with coefficients in $G$. Then there is a canonical isomorphism of abelian groups $H^k_c(X; G) \cong \varinjlim_K H^k(X, X - K; G)$.
 
 ## Expansion
 
