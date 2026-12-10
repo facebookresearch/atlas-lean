@@ -29,7 +29,7 @@ observed position; entry into End after the last observation is always silent.
 
 set_option autoImplicit false
 
-namespace Domains.Biology.Bioinformatics.ForwardOnlyExpectedCounts
+namespace Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts
 
 open MathlibExt.Probability.HiddenMarkovForwardCounts
 open MathlibExt.Probability.InhomogeneousPathSums (backwardVec)
@@ -38,9 +38,13 @@ section Counts
 
 variable {S O R : Type*} [CommSemiring R] [Fintype S] (h : StartEndHMM S O R) (x : ℕ → O)
 
-/-- For a finite-state start/end HMM over a commutative semiring and letters `x`, the backward
-weight at `k ≤ L` reads `x (k+1), …, x L` and then enters End without reading a letter.
-At `k ≥ L` it is just the transition weight to End. -/
+/-- For a finite-state start/end HMM with transition weights $T$ and emission weights $E$ in a
+commutative semiring and letters $x_1, x_2, \dots$, the backward weight $b_L(k, n)$ of a state $n$
+at position $k$ for the length $L$ is $T_{n,\mathrm{End}}$ when $k \ge L$, and
+
+$$b_L(k, n) = \sum_{m} T_{n,m}\, E_m(x_{k+1})\, b_L(k+1, m)$$
+
+when $k < L$: it reads $x_{k+1}, \dots, x_L$ and then enters End without reading a letter. -/
 def backwardWeight (L k : ℕ) : S → R :=
   backwardVec (fun t n m => h.trans n m * h.emit m (x (t + 1)))
     (fun n => h.trans n h.stop) (L - k) k
@@ -75,13 +79,24 @@ private theorem accumulate [DecidableEq S] (q : ℕ → S → R) (j : S) (a : �
 
 variable [DecidableEq S]
 
-/-- For a finite state type with decidable equality, a start/end HMM with commutative-semiring
-weights, any observations `x` and states `i,j`, at every prefix length `k` and endpoint `l`
-the transition sweep returns the sum of prefix path weights times the number of `i → j` steps,
-restricted to paths from Start to `l`. At any length `L` its finished count is the sum over
-`k < L` of `f(k,i) T(i,j) E(j,x(k+1)) b(k+1,j)`, plus `f(L,i) T(i,End)` if `j = End`.
-Here `b` includes the silent terminal transition. No positivity or normalization is required.
-Source: Miklós and Meyer (2005), Eq. (1) and Theorem 1. -/
+/-- For a finite state type with decidable equality, a start/end HMM with transition weights $T$
+and emission weights $E$ in a commutative semiring, letters $x_1, x_2, \dots$, states $i, j$ and a
+length $L$, the count column of the transition sweep at every prefix length $k$ and state $l$ is
+the sum of $p_k(z)\, n_{i,j}(z)$ over the state paths $z = (z_0, \dots, z_k)$ with
+$z_0 = \mathrm{Start}$ and $z_k = l$, where $p_k(z)$ is the weight of $z$ and $n_{i,j}(z)$ its
+number of $i \to j$ transitions, and the count of the finished sweep at $L$ is
+
+$$\sum_{k=0}^{L-1} f(X_k, i)\, T_{i,j}\, E_j(x_{k+1})\, b_L(k+1, j)
+  + [j = \mathrm{End}]\, f(X_L, i)\, T_{i,\mathrm{End}},$$
+
+where $f(X_k, i)$ is the forward value (`forwardProb`) and $b_L$ the backward weight
+(`backwardWeight`), which includes the silent last transition into End. No positivity or
+normalization is required.
+
+Source: I. Miklós and I. M. Meyer, BMC Bioinformatics 6 (2005) 231, Eq. (1) and Theorem 1
+(Eqs. (3)–(4)). Their Eq. (1) sums over $k = 1, \dots, L$ with backward values started at End;
+the form here, which also counts the transitions out of Start and writes the last transition
+into End separately, is derived here. -/
 theorem transitionSweep_spec (i j : S) (L : ℕ) :
     (∀ k l, (h.transSweep x i j k).2 l =
       ∑ z : Fin (k + 1) → S, if z 0 = h.start ∧ z (Fin.last k) = l then
@@ -99,13 +114,20 @@ theorem transitionSweep_spec (i j : S) (L : ℕ) :
     rw [h.seqTransPathSum_eq, accumulate h x (h.transPathSum x i j) j _
       (h.transPathSum_zero x i j) (h.transPathSum_succ x i j) L]
 
-/-- For a finite state type and an alphabet both with decidable equality, a start/end HMM
-with commutative-semiring weights, observations `x`, state `i`, letter `y` and length `L`,
-the emission sweep at every prefix length `k` and endpoint `l` sums prefix path weights from
-Start to `l` times the number of readings of `y` in `i`. Its finished count sums `f(t,i)b(t,i)`
-over `1 ≤ t ≤ L` with `x t = y`. The silent terminal transition contributes weight but no
-emission. No positivity or normalization is required. Source: Miklós and Meyer (2005),
-Eq. (2) and Theorem 2. -/
+/-- For a finite state type and an alphabet both with decidable equality, a start/end HMM with
+commutative-semiring weights, letters $x_1, x_2, \dots$, a state $i$, a letter $y$ and a length
+$L$, the count column of the emission sweep at every prefix length $k$ and state $l$ is the sum
+of $p_k(z)\, c_{i,y}(z)$ over the state paths $z = (z_0, \dots, z_k)$ with $z_0 = \mathrm{Start}$
+and $z_k = l$, where $p_k(z)$ is the weight of $z$ and $c_{i,y}(z)$ the number of positions
+$r \in \{1, \dots, k\}$ with $z_r = i$ and $x_r = y$, and the count of the finished sweep at $L$ is
+
+$$\sum_{t=1}^{L} [x_t = y]\, f(X_t, i)\, b_L(t, i),$$
+
+where $f(X_t, i)$ is the forward value (`forwardProb`) and $b_L$ the backward weight
+(`backwardWeight`); the silent last transition into End contributes weight but no emission. No
+positivity or normalization is required.
+
+Source: I. Miklós and I. M. Meyer, BMC Bioinformatics 6 (2005) 231, Eq. (2) and Theorem 2. -/
 theorem emissionSweep_spec [DecidableEq O] (i : S) (y : O) (L : ℕ) :
     (∀ k l, (h.emitSweep x i y k).2 l =
       ∑ z : Fin (k + 1) → S, if z 0 = h.start ∧ z (Fin.last k) = l then
@@ -126,19 +148,26 @@ theorem emissionSweep_spec [DecidableEq O] (i : S) (y : O) (L : ℕ) :
         by_cases hm : m = i <;> simp [hm]) L]
     simp only [ite_mul, zero_mul]
 
-/-- For a finite-state start/end HMM with decidable state equality, commutative-semiring weights
-and observations `x`, if End has zero emission weight for every letter, the finished count of
-`i → End` at any length `L` is exactly `f(L,i) T(i,End)`. Source: Miklós and Meyer, Eq. (4). -/
+/-- For a finite-state start/end HMM with decidable state equality, transition weights $T$ and
+emission weights $E$ in a commutative semiring and letters $x_1, x_2, \dots$, if
+$E_{\mathrm{End}}(a) = 0$ for every letter $a$, then for every state $i$ and length $L$ the count
+of the finished $i \to \mathrm{End}$ transition sweep is $f(X_L, i)\, T_{i,\mathrm{End}}$, where
+$f(X_L, i)$ is the forward value. Derived here from I. Miklós and I. M. Meyer, BMC
+Bioinformatics 6 (2005) 231, Eq. (4), whose term $\sum_n t_{i,\mathrm{End}}(X_L, n)\,
+T_{n,\mathrm{End}}$ vanishes when End emits nothing. -/
 theorem silentEnd_count (silent : ∀ a, h.emit h.stop a = 0) (i : S) (L : ℕ) :
     (h.transFinish i h.stop (h.transSweep x i h.stop L)).2 =
       h.forwardProb x L i * h.trans i h.stop := by
   simp [(transitionSweep_spec h x i h.stop L).2, silent]
 
-/-- For a finite-state start/end HMM with decidable state equality, commutative-semiring weights
-and observations `x`, if Start has zero emission weight for every letter, the finished count of
-`Start → j` on a nonempty sequence of length `L+1` is the first transition weight times the
-first emission weight times the remaining backward weight at `j`. Source: Miklós and Meyer,
-Eqs. (1), (3)–(4). -/
+/-- For a finite-state start/end HMM with decidable state equality, transition weights $T$ and
+emission weights $E$ in a commutative semiring and letters $x_1, x_2, \dots$, if
+$E_{\mathrm{Start}}(a) = 0$ for every letter $a$, then for every state $j$ and every
+$L \in \mathbb{N}$ the count of the finished $\mathrm{Start} \to j$ transition sweep on
+$x_1 \cdots x_{L+1}$ is $T_{\mathrm{Start},j}\, E_j(x_1)\, b_{L+1}(1, j)$, where $b_{L+1}$ is the
+backward weight. Derived here from I. Miklós and I. M. Meyer, BMC Bioinformatics 6 (2005) 231,
+Theorem 1 (Eqs. (3)–(4)); the sum in their Eq. (1), which starts at $k = 1$, has no such
+term. -/
 theorem silentStart_count (silent : ∀ a, h.emit h.start a = 0) (j : S) (L : ℕ) :
     (h.transFinish h.start j (h.transSweep x h.start j (L + 1))).2 =
       h.trans h.start j * h.emit j (x 1) * backwardWeight h x (L + 1) 1 j := by
@@ -154,11 +183,24 @@ section Training
 variable {S O R I : Type*} [Fintype S] [DecidableEq S] [Semifield R] [Fintype I]
   (h : StartEndHMM S O R) (len : I → ℕ) (seq : I → ℕ → O)
 
-/-- For a finite state type with decidable equality, a start/end HMM over a semifield, any
-finite indexed family of observations `seq` with lengths `len` and states `i,j`, the transition
-update divides the sum of the normalized forward–backward masses for `i → j` by that sum over
-all destinations. Each mass includes its silent terminal contribution; division by zero is the
-semifield's totalized division. Source: Miklós and Meyer (2005), Eq. (1). -/
+/-- For a finite state type with decidable equality, a start/end HMM with transition weights $T$
+and emission weights $E$ in a semifield, a finite indexed family of letter sequences $X_u$
+(letters $x_{u,t}$ = `seq u t`, length $L_u$ = `len u`, total weight $P(X_u)$, forward values
+$f_u(k, i)$ and backward weights $b_u = b_{L_u}$) and states $i, j$, the Baum–Welch transition
+update is
+
+$$T^{\mathrm{new}}_{i,j} = \frac{\sum_u m_u(j)/P(X_u)}{\sum_v \sum_u m_u(v)/P(X_u)},$$
+
+where
+
+$$m_u(v) = \sum_{k=0}^{L_u-1} f_u(k, i)\, T_{i,v}\, E_v(x_{u,k+1})\, b_u(k+1, v)
+  + [v = \mathrm{End}]\, f_u(L_u, i)\, T_{i,\mathrm{End}}.$$
+
+Division by zero gives $0$, the semifield's totalized division.
+
+Source: I. Miklós and I. M. Meyer, BMC Bioinformatics 6 (2005) 231, Eq. (1). There the sum runs
+over $k = 1, \dots, L$; the boundary terms here (the transitions out of Start and the last
+transition into End) are derived here from their Theorem 1. -/
 theorem baumWelchTrans_eq_forwardBackward (i j : S) :
     let mass := fun (u : I) (v : S) =>
       (∑ k ∈ Finset.range (len u), h.forwardProb (seq u) k i * h.trans i v *
@@ -170,11 +212,17 @@ theorem baumWelchTrans_eq_forwardBackward (i j : S) :
   simp only [StartEndHMM.transFinish_transSweep] at eqn
   simp only [StartEndHMM.baumWelchTrans, eqn]
 
-/-- For finite state and letter types with decidable equality, a start/end HMM over a semifield,
-any finite indexed family of observations `seq` with lengths `len`, state `i` and letter `y`,
-the emission update divides the sum of the normalized forward–backward masses for `(i,y)`
-by that sum over all letters. Only positions `1,…,len u` contribute; division by zero is
-totalized. Source: Miklós and Meyer (2005), Eq. (2). -/
+/-- For finite state and letter types with decidable equality, a start/end HMM over a semifield, a
+finite indexed family of letter sequences $X_u$ (letters $x_{u,t}$ = `seq u t`, length
+$L_u$ = `len u`, total weight $P(X_u)$, forward values $f_u(t, i)$ and backward weights
+$b_u = b_{L_u}$), a state $i$ and a letter $y$, the Baum–Welch emission update is
+
+$$E^{\mathrm{new}}_i(y) = \frac{\sum_u m_u(y)/P(X_u)}{\sum_a \sum_u m_u(a)/P(X_u)}, \qquad
+  m_u(a) = \sum_{t=1}^{L_u} [x_{u,t} = a]\, f_u(t, i)\, b_u(t, i).$$
+
+Division by zero gives $0$, the semifield's totalized division.
+
+Source: I. Miklós and I. M. Meyer, BMC Bioinformatics 6 (2005) 231, Eq. (2). -/
 theorem baumWelchEmit_eq_forwardBackward [Fintype O] [DecidableEq O] (i : S) (y : O) :
     let mass := fun (u : I) (a : O) => ∑ k ∈ Finset.range (len u),
       if seq u (k + 1) = a then h.forwardProb (seq u) (k + 1) i *
@@ -189,12 +237,12 @@ end Training
 
 /-! ## A materialized sparse sweep -/
 
-/-- A count parameter on a state type `S` and an alphabet `O` selects either an ordered edge
-or a state and the letter read there (Miklós and Meyer, Theorems 1–2). -/
+/-- A count parameter on a state type $S$ and an alphabet $O$ selects either an ordered edge
+$i \to j$ or a state $i$ and a letter $y$ read there (Miklós and Meyer, Theorems 1–2). -/
 inductive CountParameter (S O : Type*) where
-  /-- Count uses of the edge `i → j`. -/
+  /-- Count uses of the edge $i \to j$. -/
   | transition (i j : S)
-  /-- Count readings of `y` in state `i`. -/
+  /-- Count readings of $y$ in state $i$. -/
   | emission (i : S) (y : O)
 
 section Rolling
@@ -206,10 +254,17 @@ variable {M : ℕ} {O R : Type*} [CommSemiring R] [DecidableEq O]
 private def columns (p : Vector (R × R) M) : (Fin M → R) × (Fin M → R) :=
   (fun m => p[m].1, fun m => p[m].2)
 
-/-- For a commutative-semiring model on `Fin M`, an alphabet with decidable equality, incoming
-sets `pred`, a count parameter `q`, one letter `a` and a vector of `(forward,count)` pairs,
-compute the next vector by summing each column over listed predecessors and adding the new
-count for `q` at the destination. Source: Miklós and Meyer, Eqs. (3), (6) and Theorem 2. -/
+/-- For a commutative-semiring start/end model on `Fin M` with transition weights $T$ and emission
+weights $E$, an alphabet with decidable equality, predecessor sets $\mathrm{pred}(m)$, a count
+parameter $q$, a letter $a$ and a vector $p$ of pairs $(p^f_n, p^t_n)$, the next vector has at
+each state $m$ the pair $(f'_m, t'_m)$ with
+
+$$f'_m = \Bigl(\sum_{n \in \mathrm{pred}(m)} p^f_n\, T_{n,m}\Bigr) E_m(a), \qquad
+  t'_m = \Bigl(\sum_{n \in \mathrm{pred}(m)} p^t_n\, T_{n,m}\Bigr) E_m(a) + c_m,$$
+
+where $c_m = [m = j]\, p^f_i\, T_{i,j}\, E_j(a)$ when $q$ counts the edge $i \to j$, and
+$c_m = [m = i \wedge a = y]\, f'_m$ when $q$ counts readings of $y$ in $i$. Source: Miklós and
+Meyer (2005), Eqs. (3), (6) and Theorem 2. -/
 def sparseStep (a : O) (p : Vector (R × R) M) : Vector (R × R) M :=
   Vector.ofFn fun m =>
     let f := (∑ n ∈ pred m, p[n].1 * h.trans n m) * h.emit m a
@@ -219,19 +274,21 @@ def sparseStep (a : O) (p : Vector (R × R) M) : Vector (R × R) M :=
       | .emission i y => if m = i ∧ a = y then f else 0
     (f, t + extra)
 
-/-- For a commutative-semiring model on `Fin M`, letters with decidable equality, incoming
-sets `pred`, parameter `q`, observations `x`, remaining length `r`, offset `k` and an initial
-vector `p`, apply `sparseStep` to `x (k+1), …, x (k+r)` in order; return `p` if `r = 0`.
-Source: Miklós and Meyer (2005), Theorems 1–2. -/
+/-- For a commutative-semiring start/end model on `Fin M`, letters with decidable equality,
+predecessor sets `pred`, a count parameter $q$, letters $x_1, x_2, \dots$, a remaining length $r$,
+an offset $k$ and an initial vector $p$, apply `sparseStep` with the letters
+$x_{k+1}, \dots, x_{k+r}$ in order, starting from $p$; for $r = 0$ the result is $p$. Source:
+Miklós and Meyer (2005), Theorems 1–2. -/
 def scan (x : ℕ → O) : ℕ → ℕ → Vector (R × R) M → Vector (R × R) M
   | 0, _, p => p
   | r + 1, k, p => scan x r (k + 1) (sparseStep h pred q (x (k + 1)) p)
 
 /-- For a commutative-semiring start/end model on `Fin M`, letters with decidable equality,
-predecessor lists `pred`, a transition or emission parameter `q`, observations `x`, and length
-`L`, tabulate the forward and count columns for `x 1, …, x L` by scanning from the start delta
-and zero counts. Each new vector is computed from the preceding vector and the current letter.
-Source: Miklós and Meyer (2005), Theorems 1–2. -/
+predecessor sets `pred`, a transition or emission parameter $q$, letters $x_1, x_2, \dots$ and a
+length $L$, the forward and count columns that `scan` gives after $x_1, \dots, x_L$, starting from
+the vector with forward value $[m = \mathrm{Start}]$ and count $0$ at each state $m$. Each new
+vector is computed from the preceding vector and the current letter. Source: Miklós and Meyer
+(2005), Theorems 1–2. -/
 def rollingCounts (x : ℕ → O) (L : ℕ) : (Fin M → R) × (Fin M → R) :=
   let p := scan h pred q x L 0 (Vector.ofFn fun m => (if m = h.start then 1 else 0, 0))
   (fun m => p[m].1, fun m => p[m].2)
@@ -277,10 +334,11 @@ private theorem scan_eq (x : ℕ → O) (r k : ℕ) (p : Vector (R × R) M)
     rw [columns_step h pred q support, hp]
     cases q <;> rfl
 
-/-- For a commutative-semiring start/end model on `Fin M`, an alphabet with decidable equality,
-predecessor sets containing every nonzero transition into their state, observations `x`, any
-transition or emission parameter `q` and length `L`, the two materialized columns equal the
-corresponding dense forward and count sweep at `L`. Source: Miklós and Meyer, Theorems 1–2. -/
+/-- For a commutative-semiring start/end model on `Fin M` with transition weights $T$, an alphabet
+with decidable equality, predecessor sets with $n \in \mathrm{pred}(m)$ whenever $T_{n,m} \ne 0$,
+letters $x_1, x_2, \dots$, a transition or emission parameter $q$ and a length $L$, the two
+columns of `rollingCounts` equal the dense transition or emission sweep for $q$ at $L$. Source:
+Miklós and Meyer (2005), Theorems 1–2. -/
 theorem rollingCounts_eq (x : ℕ → O) (L : ℕ) :
     rollingCounts h pred q x L = match q with
       | .transition i j => h.transSweep x i j L
@@ -303,8 +361,9 @@ In a `(d+1)`-dimensional grid, one slice indexes the other `d` coordinates. The 
 counts one pass per batch, not the sum of work across workers. Inputs and outputs are excluded.
 -/
 
-/-- One site's visits for predecessor sets `pred` on `Fin M`: one update for each destination
-and two visits (forward and count) for each of its listed predecessors. -/
+/-- One site's visits for predecessor sets $\mathrm{pred}(m)$ on `Fin M`: one update for each
+state $m$, and two visits (forward and count) for each listed predecessor
+$n \in \mathrm{pred}(m)$. -/
 abbrev SiteVisit {M : ℕ} (pred : Fin M → Finset (Fin M)) :=
   Fin M ⊕ ((Σ m : Fin M, {n // n ∈ pred m}) × Bool)
 
@@ -325,16 +384,26 @@ private theorem visits_le {M D : ℕ} (pred : Fin M → Finset (Fin M))
   calc M + (∑ m, (pred m).card) * 2 ≤ M + (M * D) * 2 := by gcongr
     _ = M * (1 + 2 * D) := by ring
 
-/-- For a `(d+1)`-dimensional grid of side `L`, `M` states, predecessor sets of outgoing degree
-at most `D`, `T` transition and `E` emission parameters, and `c > 0` parallel slots,
-`b = ⌈(T+E)/c⌉` is the least number of batches. The two double-column buffers have `4 L^d M c`
-possible scalar addresses; one state column per binary checkpoint level has `(1 + L.log2) L^d M`
-possible addresses (`Nat.log2 0 = 0`). Assuming one grid traversal per batch, index each possible
-visit by its batch, grid site, and either a state update or a predecessor visit in one of two
-columns. This index type has cardinality at most `b L^(d+1) M (1+2D)`. The theorem does not
-prove that a multidimensional HMM sweep realizes this traversal; the algorithmic complexity
-corollary remains open here. Source: Miklós and Meyer (2005), discussion of computational
-complexity. -/
+/-- Let $L, d, T, E \in \mathbb{N}$ and $c > 0$, let $\mathrm{pred}$ be predecessor sets on
+`Fin M` in which every state lies in at most $D$ of the sets (outgoing degree at most $D$), write
+$[n] = \{0, \dots, n - 1\}$, and let $b = \lceil (T + E)/c \rceil$, computed as
+$\lfloor (T + E + c - 1)/c \rfloor$. Then:
+
+* $b \le r$ if and only if $T + E \le r c$, for every $r$, so $b$ is the least number of batches
+  of $c$ parameters that covers $T + E$ parameters;
+* the index type $\{0, 1\}^2 \times [L]^d \times [M] \times [c]$ (two double-column buffers) has
+  $4 L^d M c$ elements;
+* the index type $[\lfloor \log_2 L \rfloor + 1] \times [L]^d \times [M]$ (one state column per
+  binary checkpoint level, with $\lfloor \log_2 0 \rfloor$ read as $0$) has
+  $(\lfloor \log_2 L \rfloor + 1)\, L^d M$ elements;
+* the index type of visits, by batch in $[b]$, site of the $(d+1)$-dimensional grid $[L]^{d+1}$
+  and `SiteVisit`, has at most $b\, L^{d+1} M (1 + 2D)$ elements.
+
+The theorem counts these index types only: it does not prove that a multidimensional HMM sweep
+realizes this traversal, and the algorithmic complexity corollary remains open here. The counts
+are derived here; I. Miklós and I. M. Meyer, BMC Bioinformatics 6 (2005) 231 (Methods and
+results, after Theorem 2, and Discussion) give only asymptotic memory and time requirements, in
+another form, which this theorem does not prove. -/
 theorem rollingSchedule_bounds {M D : ℕ} (pred : Fin M → Finset (Fin M))
     (fanout : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ D)
     (L d T E c : ℕ) (hc : 0 < c) :
@@ -358,4 +427,4 @@ theorem rollingSchedule_bounds {M D : ℕ} (pred : Fin M → Finset (Fin M))
             exact visits_le pred fanout
       _ = _ := by ring
 
-end Domains.Biology.Bioinformatics.ForwardOnlyExpectedCounts
+end Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts
