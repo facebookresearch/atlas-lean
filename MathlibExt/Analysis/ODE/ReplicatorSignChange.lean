@@ -51,9 +51,9 @@ namespace MathlibExt.Analysis.ODE
 
 variable {G : ℝ → ℝ} {x : ℝ → ℝ}
 
-/-- **Solutions of a two-strategy replicator equation stay in `(0, 1)`.** Let `G : ℝ → ℝ` satisfy
-`|G| ≤ 1`. A solution of `x' = x (1 - x) G(x)` on `[0, ∞)` with `x(0) ∈ (0, 1)` has
-`x(t) ∈ (0, 1)` for every `t ≥ 0`.
+/-- **Solutions of a two-strategy replicator equation stay in $(0, 1)$.** Let
+$G : \mathbb{R} \to \mathbb{R}$ satisfy $|G| \le 1$. A solution of $x' = x (1 - x) G(x)$ on
+$[0, \infty)$ with $x(0) \in (0, 1)$ has $x(t) \in (0, 1)$ for every $t \ge 0$.
 
 Source: derived here. -/
 theorem mem_Ioo_of_replicator (hGb : ∀ y, |G y| ≤ 1)
@@ -262,10 +262,10 @@ private theorem tendsto_of_replicator_le (hGb : ∀ y, |G y| ≤ 1) (hGc : Conti
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
-/-- **Two-strategy replicator equation with one sign change.** Let `G : ℝ → ℝ` satisfy `|G| ≤ 1`,
-be continuous on `(0, 1)`, positive on `(0, a)` and negative on `(a, 1)` for some `a ∈ [0, 1]`.
-Every solution of `x' = x (1 - x) G(x)` on `[0, ∞)` with `x(0) ∈ (0, 1)` satisfies
-`|x(t) - a| ≤ |x(0) - a|` for `t ≥ 0` and tends to `a`.
+/-- **Two-strategy replicator equation with one sign change.** Let $G : \mathbb{R} \to \mathbb{R}$
+satisfy $|G| \le 1$, be continuous on $(0, 1)$, positive on $(0, a)$ and negative on $(a, 1)$ for
+some $a \in [0, 1]$. Every solution of $x' = x (1 - x) G(x)$ on $[0, \infty)$ with $x(0) \in (0, 1)$
+satisfies $|x(t) - a| \le |x(0) - a|$ for $t \ge 0$ and tends to $a$.
 
 Source: derived here. -/
 theorem tendsto_of_replicator (hGb : ∀ y, |G y| ≤ 1) (hGc : ContinuousOn G (Ioo 0 1))
@@ -314,10 +314,10 @@ theorem tendsto_of_replicator (hGb : ∀ y, |G y| ≤ 1) (hGc : ContinuousOn G (
       exact this
 
 /-- **Global stability for a two-strategy replicator equation with one sign change.** Let
-`G : ℝ → ℝ` satisfy `|G| ≤ 1`, be continuous on `(0, 1)`, positive on `(0, a)` and negative on
-`(a, 1)` for some `a ∈ [0, 1]`. Then `a` is globally stable on `(0, 1)` for
-`x' = x (1 - x) G(x)`: Lyapunov stable for the solutions on `[0, ∞)` starting in `(0, 1)`, which
-all tend to `a`.
+$G : \mathbb{R} \to \mathbb{R}$ satisfy $|G| \le 1$, be continuous on $(0, 1)$, positive on $(0, a)$
+and negative on $(a, 1)$ for some $a \in [0, 1]$. Then $a$ is globally stable on $(0, 1)$ for
+$x' = x (1 - x) G(x)$: Lyapunov stable for the solutions on $[0, \infty)$ starting in $(0, 1)$,
+which all tend to $a$.
 
 Source: derived here. -/
 theorem isGloballyStable_of_replicator (hGb : ∀ y, |G y| ≤ 1)
