@@ -21,7 +21,8 @@ The set $S$ may depend on $j$; the forbidden graph does not.
 
 ## Sources
 
-- [ATLAS: A dense retained host avoiding one fixed graph](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L8393-L8461)
+- Claimed by OpenAI (unrefereed): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), version updated August 6, 2026, Chapter 10 ("Compactness and degeneracy conjectures for extremal numbers"), and its formal development in openai/ten-proofs at commit 94bc0feb, linked below.
+- Claimed statement: as adapted in this repository, [A dense retained host avoiding one fixed graph](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L8393-L8461).
 - [Choice of fixed parameters for the actual layers](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15789-L15815)
 - [Union bound over sides and layers](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15678-L15699)
 - [Failure bound and its limit](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L17790-L17830)
