@@ -8,15 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Topology.Homotopy.HomotopyGroupTrivial
+public import MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
 public import MathlibExt.Topology.Category.TopCat.ZerothHomotopy
+public import MathlibExt.Topology.Homotopy.HomotopyGroupTrivial
 
 /-!
-# Weak homotopy equivalences of spaces
+# Cubical criteria for weak homotopy equivalences
 
-Use the map of path-component sets in degree zero and the induced homomorphisms of cubical
-homotopy groups based at each point in positive degree. Keeping the component condition separate
-also tests maps out of the empty space, where there is no basepoint.
+The weak homotopy equivalence predicate on maps of spaces is stated using paths and loop
+representatives. It is equivalent to bijectivity on path components together with bijectivity
+of the induced homomorphisms in positive degree. For a nonempty source one can instead test
+the cubical maps in all degrees at every basepoint. An empty source needs a separate test.
 
 ## References
 
@@ -26,55 +28,97 @@ also tests maps out of the empty space, where there is no basepoint.
   equivalences). Page numbers here are those of that edition.
 -/
 
-@[expose] public section
+public section
 
 open Topology HomotopyGroup
 
-namespace ContinuousMap
-
 universe u
-variable {X Y Z : Type u} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+variable {X Y : TopCat.{u}}
 
-/-- **Weak homotopy equivalence.** A continuous map $f:X\to Y$ is a weak homotopy equivalence
-if it induces a bijection of the sets of path components and, for every $x\in X$ and every
-$n\ge1$, the homomorphism $f_*:\pi_n(X,x)\to\pi_n(Y,f(x))$ is an isomorphism.
+namespace MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
+
+/-- **Quotient-set criterion for a weak homotopy equivalence.** A continuous map $f:X\to Y$
+is a weak homotopy equivalence if and only if it induces a bijection on path components and,
+for each $x\in X$ and $n\ge1$, a bijective homomorphism $\pi_n(X,x)\to\pi_n(Y,f(x))$.
+The condition on components applies even when $X$ has no basepoint.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.1, p. 340 (degree zero) and “CW Approximation”, p. 352. -/
-def IsWeakHomotopyEquivalence (f : C(X, Y)) : Prop :=
-  Function.Bijective (TopCat.zerothHomotopyMap (TopCat.ofHom f)) ∧
-    ∀ (x : X) (n : ℕ), Function.Bijective (mapOfEqMonoidHom (N := Fin (n + 1)) f (x := x) rfl)
+online edition, §4.1, pp. 340 and 352 (path components and weak homotopy equivalences). -/
+theorem isWeakHomotopyEquivalence_iff_bijective (f : X ⟶ Y) :
+    IsWeakHomotopyEquivalence f ↔ Function.Bijective (TopCat.zerothHomotopyMap f) ∧
+      ∀ (x : X) (n : ℕ), Function.Bijective (mapOfEqMonoidHom (N := Fin (n + 1)) f.hom
+        (x := x) rfl) := by
+  constructor
+  · rintro ⟨hs, hi, hg⟩
+    constructor
+    · constructor
+      · intro a b he
+        obtain ⟨x, rfl⟩ := ZerothHomotopy.mk_surjective a
+        obtain ⟨z, rfl⟩ := ZerothHomotopy.mk_surjective b
+        have h : ZerothHomotopy.mk (f x) = .mk (f z) := he
+        exact Quotient.sound (hi x z (Quotient.exact h))
+      · intro b
+        obtain ⟨y, rfl⟩ := ZerothHomotopy.mk_surjective b
+        obtain ⟨x, hx⟩ := hs y
+        exact ⟨.mk x, Quotient.sound hx⟩
+    · intro x n
+      obtain ⟨hs', hi'⟩ := hg (n + 1) (Nat.succ_pos _) x
+      constructor
+      · rintro ⟨a⟩ ⟨b⟩ h
+        exact hi' a b h
+      · rintro ⟨b⟩
+        obtain ⟨a, ha⟩ := hs' b
+        exact ⟨loopClass _ x a, ha⟩
+  · rintro ⟨h₀, hn⟩
+    refine ⟨?_, ?_, ?_⟩
+    · intro y
+      obtain ⟨a, ha⟩ := h₀.surjective (.mk y)
+      obtain ⟨x, rfl⟩ := ZerothHomotopy.mk_surjective a
+      exact ⟨x, Quotient.exact (show ZerothHomotopy.mk (f x) = .mk y from ha)⟩
+    · intro x x' h
+      apply Quotient.exact (h₀.injective (a₁ := .mk x) (a₂ := .mk x') _)
+      exact Quotient.sound h
+    · rintro (_ | n) h x
+      · exact (Nat.lt_irrefl _ h).elim
+      constructor
+      · intro a
+        obtain ⟨q, hq⟩ := (hn x n).surjective (loopClass _ (f x) a)
+        obtain ⟨p, rfl⟩ := Quotient.exists_rep q
+        exact ⟨p, hq⟩
+      · intro a b he
+        exact (hn x n).injective (a₁ := loopClass _ x a) (a₂ := loopClass _ x b) he
 
 /-- **Naturality in degree zero.** Via the identification of zero-dimensional cubical classes
-with path components, postcomposition by $f:X\to Y$ agrees with the function taking the
-component of $x$ to the component of $f(x)$.
+with path components, postcomposition by $f:X\to Y$ takes the component of $x$ to the component
+of $f(x)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.1, p. 340 (degree zero) and p. 342 (postcomposition). -/
-theorem pi0EquivZerothHomotopy_mapOfEq (f : C(X, Y)) (x : X) (a : π_ 0 X x) :
-    pi0EquivZerothHomotopy (mapOfEq f rfl a) =
-      TopCat.zerothHomotopyMap (TopCat.ofHom f) (pi0EquivZerothHomotopy a) := by
+theorem pi0EquivZerothHomotopy_mapOfEq (f : X ⟶ Y) (x : X) (a : π_ 0 X x) :
+    pi0EquivZerothHomotopy (mapOfEq f.hom rfl a) =
+      TopCat.zerothHomotopyMap f (pi0EquivZerothHomotopy a) := by
   induction a using Quotient.inductionOn with | h p => rfl
 
-private theorem pi0_bijective_iff (f : C(X, Y)) (x : X) :
-    Function.Bijective (mapOfEq (N := Fin 0) f (x := x) rfl) ↔
-      Function.Bijective (TopCat.zerothHomotopyMap (TopCat.ofHom f)) := by
+private theorem pi0_bijective_iff (f : X ⟶ Y) (x : X) :
+    Function.Bijective (mapOfEq (N := Fin 0) f.hom (x := x) rfl) ↔
+      Function.Bijective (TopCat.zerothHomotopyMap f) := by
   let e : π_ 0 X x ≃ ZerothHomotopy X := pi0EquivZerothHomotopy
   let d : π_ 0 Y (f x) ≃ ZerothHomotopy Y := pi0EquivZerothHomotopy
-  have h : d ∘ mapOfEq f rfl = TopCat.zerothHomotopyMap (TopCat.ofHom f) ∘ e :=
+  have h : d ∘ mapOfEq f.hom rfl = TopCat.zerothHomotopyMap f ∘ e :=
     funext (pi0EquivZerothHomotopy_mapOfEq f x)
   rw [← Function.Bijective.of_comp_iff' d.bijective, h,
     Function.Bijective.of_comp_iff _ e.bijective]
 
 /-- **Testing in all cubical degrees.** For a nonempty source, $f:X\to Y$ is a weak homotopy
-equivalence if and only if for every basepoint $x\in X$ the induced map on based cubical
-homotopy classes is bijective in every degree $n\ge0$, including degree zero.
+equivalence if and only if, at every $x\in X$, it induces a bijection on based cubical homotopy
+classes in each degree $n\ge0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §4.1, pp. 340 and 352. -/
-theorem isWeakHomotopyEquivalence_iff_forall_pi [Nonempty X] (f : C(X, Y)) :
-    f.IsWeakHomotopyEquivalence ↔ ∀ (x : X) (n : ℕ),
-      Function.Bijective (mapOfEq (N := Fin n) f (x := x) rfl) := by
+theorem isWeakHomotopyEquivalence_iff_forall_pi [Nonempty X] (f : X ⟶ Y) :
+    IsWeakHomotopyEquivalence f ↔ ∀ (x : X) (n : ℕ),
+      Function.Bijective (mapOfEq (N := Fin n) f.hom (x := x) rfl) := by
+  rw [isWeakHomotopyEquivalence_iff_bijective]
   constructor
   · rintro ⟨h₀, h⟩ x (_ | n)
     · exact (pi0_bijective_iff f x).mpr h₀
@@ -82,45 +126,17 @@ theorem isWeakHomotopyEquivalence_iff_forall_pi [Nonempty X] (f : C(X, Y)) :
   · intro h
     exact ⟨(pi0_bijective_iff f (Classical.arbitrary X)).mp (h _ 0), fun x n ↦ h x (n + 1)⟩
 
-namespace IsWeakHomotopyEquivalence
-
-private theorem comp_pi (g : C(Y, Z)) (f : C(X, Y)) (x : X) (n : ℕ) :
-    mapOfEq (N := Fin n) (g.comp f) (x := x) rfl =
-      mapOfEq g (x := f x) rfl ∘ mapOfEq f rfl := mapOfEq_comp g f rfl rfl
-
-private theorem comp_zero (g : C(Y, Z)) (f : C(X, Y)) :
-    TopCat.zerothHomotopyMap (TopCat.ofHom (g.comp f)) =
-      TopCat.zerothHomotopyMap (TopCat.ofHom g) ∘ TopCat.zerothHomotopyMap (TopCat.ofHom f) :=
-  funext (TopCat.zerothHomotopyMap_comp_apply _ _)
-
-theorem comp {g : C(Y, Z)} {f : C(X, Y)} (hg : g.IsWeakHomotopyEquivalence)
-    (hf : f.IsWeakHomotopyEquivalence) : (g.comp f).IsWeakHomotopyEquivalence := by
-  refine ⟨comp_zero g f ▸ hg.1.comp hf.1, fun x n ↦ ?_⟩
-  rw [coe_mapOfEqMonoidHom, comp_pi]
-  exact (hg.2 (f x) n).comp (hf.2 x n)
-
-theorem of_postcomp {g : C(Y, Z)} {f : C(X, Y)} (h : (g.comp f).IsWeakHomotopyEquivalence)
-    (hg : g.IsWeakHomotopyEquivalence) : f.IsWeakHomotopyEquivalence := by
-  refine ⟨(Function.Bijective.of_comp_iff' hg.1 _).mp (comp_zero g f ▸ h.1), fun x n ↦ ?_⟩
-  apply (Function.Bijective.of_comp_iff' (hg.2 (f x) n) _).mp
-  simpa only [coe_mapOfEqMonoidHom, ← comp_pi] using h.2 x n
-
-end IsWeakHomotopyEquivalence
-
-/-- **Homeomorphisms are weak homotopy equivalences.** A homeomorphism $X\to Y$ induces a
-bijection on path components and isomorphisms on positive-degree homotopy groups at every
-basepoint.
+/-- **Weak homotopy equivalence out of the empty space.** For an empty space $X$, a map
+$f:X\to Y$ is a weak homotopy equivalence if and only if $Y$ is empty.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.1, p. 342 (homotopy invariance) and p. 352 (weak homotopy equivalences). -/
-theorem _root_.Homeomorph.isWeakHomotopyEquivalence (e : X ≃ₜ Y) :
-    (e : C(X, Y)).IsWeakHomotopyEquivalence := by
-  have inv {A B : Type u} [TopologicalSpace A] [TopologicalSpace B] (e : A ≃ₜ B) :
-      Function.LeftInverse (TopCat.zerothHomotopyMap (TopCat.ofHom (e.symm : C(B, A))))
-        (TopCat.zerothHomotopyMap (TopCat.ofHom (e : C(A, B)))) := by
-    intro a; induction a using ZerothHomotopy.rec with | mk x => ?_
-    exact congrArg ZerothHomotopy.mk (e.symm_apply_apply x)
-  exact ⟨⟨(inv e).injective, (inv e.symm).surjective⟩,
-    fun x n ↦ (e.homotopyGroupMulEquiv (Fin (n + 1)) x).bijective⟩
+online edition, §4.1, pp. 340 and 352, for the path-component criterion used here. -/
+theorem isWeakHomotopyEquivalence_iff_isEmpty [IsEmpty X] (f : X ⟶ Y) :
+    IsWeakHomotopyEquivalence f ↔ IsEmpty Y := by
+  constructor
+  · intro h
+    exact ⟨fun y ↦ by obtain ⟨x, _⟩ := h.1 y; exact isEmptyElim x⟩
+  · intro hy
+    exact ⟨fun y ↦ isEmptyElim y, fun x ↦ isEmptyElim x, fun _ _ x ↦ isEmptyElim x⟩
 
-end ContinuousMap
+end MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
