@@ -10,6 +10,7 @@ The line labelled by $a$ in time-space coordinates is $t\mapsto (t,\Psi_t(a))$.
 
 ## Depends on
 
+- [Burgers flux](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
 - [Space-time point](spacetime-point.md)
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 

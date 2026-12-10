@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
+- [Burgers flux](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
 - [Space-time point](spacetime-point.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
@@ -17,6 +17,7 @@ $$
 
 ## Proof depends on
 
+- [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md): the straight characteristic through each initial position.
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
 - [Negative derivative at a point: $f$ is above $f(x_0)$ just left and below it just right](../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/eventually-lt-of-has-deriv-at-neg.md)
 
