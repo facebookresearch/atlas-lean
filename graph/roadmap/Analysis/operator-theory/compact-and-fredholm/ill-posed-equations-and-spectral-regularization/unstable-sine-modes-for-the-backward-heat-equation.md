@@ -24,7 +24,8 @@ Yet for every fixed $t>0$, $\sup_{x\in\mathbb R}|u_m(x,t)|\to\infty$ as $m\to\in
 
 ## Proof depends on
 
-- [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md)
+- [Second derivative of a Dirichlet sine eigenfunction](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): the identity on the whole real line, with the argument rescaled from $m\pi x$ to $mx$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): its restriction to real arguments gives the time derivative of the exponential factor.
 
 ## Expansion
 

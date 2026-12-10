@@ -6,12 +6,13 @@ $$
 g_m(x)=e^{-x^2}e^{-m}\sin(mx),\qquad m=1,2,\ldots,
 $$
 
-converge to zero in the Schwartz space $\mathcal S(\mathbb R)$. They give a failure of continuous dependence in that space: at a common positive time, the corresponding solutions do not converge to zero in $\mathcal S(\mathbb R)$. Here the topology measures each derivative with each polynomial weight, using the seminorms $h\mapsto\sup_{x\in\mathbb R}|x^a h^{(b)}(x)|$ for nonnegative integers $a,b$.
+converge to zero in the Schwartz space $\mathcal S(\mathbb R)$ and give an example of loss of continuous dependence on the initial data in that space. Convergence in $\mathcal S(\mathbb R)$ means convergence in every seminorm $h\mapsto\sup_{x\in\mathbb R}|x^a h^{(b)}(x)|$, for nonnegative integers $a,b$.
 
 ## Depends on
 
 - [Schwartz-class functions on the line](../../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/schwartz-carrier.md)
 - [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [The Gaussian is a Schwartz function](../../../distributions/schwartz-space/gaussian-mem-schwartz.md): the factor $x\mapsto e^{-x^2}$ on the line.
 - [Instability of sine modes for the backward heat equation](unstable-sine-modes-for-the-backward-heat-equation.md): the unweighted initial data $e^{-m}\sin(mx)$.
 
 ## Proof depends on
@@ -20,7 +21,7 @@ converge to zero in the Schwartz space $\mathcal S(\mathbb R)$. They give a fail
 
 ## Expansion
 
-Attach the estimates for the evolution of the Gaussian-weighted data in the final observation of Hunter, §5.1.3, Example 5.6, p. 132.
+Attach the initial Schwartz-seminorm bounds and the instability estimates for the Gaussian-weighted data in Hunter’s Example 5.6 (§5.1.3, p. 132; seminorms in §5.A, (5.72), p. 166).
 
 ## Sources
 
