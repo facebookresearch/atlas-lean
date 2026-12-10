@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Topology.Connected.LocallyPathConnected
+import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 import MathlibExt.Topology.Covering.Lemmas
 
 /-!
@@ -60,12 +61,6 @@ theorem locallyPathConnectedSpace (hp : IsCoveringMap p) [LocallyPathConnectedSp
   exact ⟨Subtype.val '' s, φ.open_source.isOpenMap_subtype_val.image_mem_nhds hs,
     hpc.image continuous_subtype_val, image_subset_iff.mpr hsub⟩
 
-private lemma mapOfEq_refl (f : C(E, X)) (a : E) :
-    mapOfEq f (x := a) rfl = map f a := by
-  ext γ : 1
-  rw [CategoryTheory.End.ext_iff, mapOfEq_apply, map_apply_asHom]
-  exact Path.Homotopic.Quotient.cast_rfl_rfl _
-
 private lemma range_eq_of_based_homeomorph (hp : Continuous p) (hq : Continuous q)
     {x : X} (e : p ⁻¹' {x}) (f : q ⁻¹' {x}) (H : E ≃ₜ F)
     (hb : H e = f) (hc : q ∘ H = p) :
@@ -78,7 +73,7 @@ private lemma range_eq_of_based_homeomorph (hp : Continuous p) (hq : Continuous 
   change q (H a) = x at ha
   subst x
   change (mapOfEq ⟨q ∘ H, hp⟩ (x := a) rfl).range = (mapOfEq ⟨q, hq⟩ (x := H a) rfl).range
-  simp only [mapOfEq_refl]
+  simp only [FundamentalGroup.mapOfEq_rfl]
   ext γ
   constructor
   · rintro ⟨δ, rfl⟩
@@ -110,7 +105,7 @@ private lemma lift_of_range_le [PathConnectedSpace E] [LocallyPathConnectedSpace
   apply hle
   refine ⟨δ, ?_⟩
   change mapOfEq ⟨p, hp.continuous⟩ (x := a) rfl δ = map ⟨p, hp.continuous⟩ a δ
-  rw [mapOfEq_refl]
+  rw [FundamentalGroup.mapOfEq_rfl]
 
 /-- **Based isomorphism criterion for covering spaces.** Let $p:E\to X$ and $q:F\to X$ be
 covering maps over a locally path-connected space $X$, with $E$ and $F$ path-connected. Choose
