@@ -51,8 +51,10 @@ private theorem map_uniform_affine_surjection {G V : Type*} [AddCommGroup G] [Ad
 
 variable {K : Type*} [Field K] [Fintype K] {m n : ℕ}
 
-/-- **Uniform evaluation of a random affine map.** If the pair $(M,b)$ is uniform over all
-matrices and translations, $Mz+b$ is uniform on the target space for every $z$, including zero.
+/-- **Uniform evaluation of a random affine map.** Let $K$ be a finite field and $m,n$ be
+nonnegative integers. Choose an $n\times m$ matrix $M$ over $K$ and a vector $b\in K^n$
+independently and uniformly. For every fixed $z\in K^m$, including $z=0$, the random vector
+$Mz+b$ is uniform on $K^n$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
