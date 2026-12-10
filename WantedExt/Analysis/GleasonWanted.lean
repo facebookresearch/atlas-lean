@@ -34,39 +34,5 @@ statements are unchanged. Source: A. M. Gleason, Measures on the closed subspace
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.InnerProductSpace.Gleason.Finite
-
-@[expose] public section
-
-namespace MathlibExt.Analysis.GleasonWanted
-namespace Analysis
-
-/- **Gleason's theorem**, separable Hilbert space version (Gleason's original 1957
-formulation). For a separable complex Hilbert space `H` of dimension at least `3`, every
-frame function on the unit sphere of `H` is given by `x ↦ re ⟨x, ρ x⟩` for some positive
-bounded operator `ρ`. (The Lean conclusion does not separately assert trace-class /
-`Tr ρ = 1`; see the file docstring.) -/
-/-- **Gleason's theorem for separable Hilbert spaces.** Let $H$ be a separable complex Hilbert
-space whose dimension over $\mathbb{C}$ is at least $3$, and let $f$ be a frame function on the
-unit sphere of $H$. Then there is a positive continuous linear operator $\rho$ on $H$ such that
-$f(x) = \operatorname{Re} \langle x, \rho x \rangle$ for every unit vector $x$ in $H$.
-
-The statement does not assert that $\rho$ is trace class with trace $1$, nor that $\rho$ is
-unique.
-
-Source: A. M. Gleason, Measures on the closed subspaces of a Hilbert space, J. Math. Mech. 6 (1957),
-885-893. Via leanprover/lean-eval@38361be, problem `gleason_theorem_separable`. -/
-public theorem_wanted gleason_theorem_separable
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-      [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (hdim : 3 ≤ Module.rank ℂ H)
-    (f : SphereFrameFunction H) :
-    ∃ ρ : H →L[ℂ] H,
-      ContinuousLinearMap.IsPositive ρ ∧
-      ∀ x : Metric.sphere (0 : H) 1,
-        f.f x = (inner ℂ (x : H) (ρ (x : H))).re
-
-end Analysis
-
-end MathlibExt.Analysis.GleasonWanted
+public import MathlibExt.Analysis.InnerProductSpace.Gleason.Separable
