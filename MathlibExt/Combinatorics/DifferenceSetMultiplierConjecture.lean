@@ -20,15 +20,16 @@ A subset `D` of a finite abelian group `G` of order `v` is a *`(v, k, λ)` diffe
 The number `n = k - λ` is its *order*. An integer `s` coprime to `v` is a *multiplier* of `D` if
 `s • D = D + g` for some `g : G`.
 
-Hall and Ryser (*Cyclic incidence matrices*, Canad. J. Math. 3 (1951), 495–502) proved that a prime
+Hall and Ryser (*Cyclic incidence matrices*, Canad. J. Math. 3 (1951), 495–502) proved, for cyclic
+difference sets (the abelian form came later), that a prime
 `ℓ` with `ℓ ∣ n`, `ℓ ∤ v` and `ℓ > λ` is a multiplier, and asked whether the size condition
 `ℓ > λ` is needed. The **multiplier conjecture** for abelian difference sets says that it is not:
 every prime `ℓ` with `ℓ ∣ n` and `ℓ ∤ v` is a multiplier (see Gordon and Schmidt, Conjecture 1.2).
 
 Lukas Kölsch, "A new family of abelian difference sets disproving the multiplier conjecture"
 (arXiv:2612.07668v1, 4 December 2026, an unrefereed preprint), builds, for `p` an odd prime,
-`t = (p^r - 1)/(p - 1) = ℓ^b` a prime power and `m ≥ 2` with `p ∤ m`, a difference set in
-`𝔽_p^r × ℤ/((t + 1) M)` whose order is divisible by the prime `ℓ`, with `ℓ` not dividing the group
+`r ≥ 2`, `t = (p^r - 1)/(p - 1) = ℓ^b` a prime power and `m ≥ 2` with `p ∤ m`, a difference set in
+`𝔽_p^r × ℤ/((t + 1) M)`, where `M = 1 + Q + … + Q^(m-1)` and `Q = t²`, whose order is divisible by the prime `ℓ`, with `ℓ` not dividing the group
 order and `ℓ` not a multiplier. The smallest member is `p = 3`, `r = 2`, `t = 4`, `ℓ = 2`, `m = 2`:
 a `(765, 192, 48)` difference set in `(ℤ/3)² × ℤ/85 ≅ ℤ/3 × ℤ/255`, which the preprint reports as
 an open existence case of the Gordon–Schmidt survey and of the La Jolla Difference Sets Repository.
@@ -83,10 +84,11 @@ def IsMultiplier [Fintype G] (s : ℕ) (D : Finset G) : Prop :=
 
 end Statement
 
-/-- **The multiplier conjecture for abelian difference sets** (Hall and Ryser, 1951; Gordon and
-Schmidt, Conjecture 1.2). Let `D` be a nontrivial (`1 < k < v - 1`) `(v, k, λ)` difference set in a
-finite abelian group. Then every prime `ℓ` that divides the order `n = k - λ` and does not divide
-`v` is a multiplier of `D`. -/
+/-- **The multiplier conjecture for abelian difference sets** (M. Hall, Jr. and H. J. Ryser, Cyclic
+incidence matrices, Canad. J. Math. 3 (1951), 495–502; D. M. Gordon and B. Schmidt, A survey of the
+multiplier conjecture, Des. Codes Cryptogr. 78(1) (2016), 221–236, Conjecture 1.2) is the statement
+that for every nontrivial (`1 < k < v - 1`) `(v, k, λ)` difference set `D` in a finite abelian group,
+every prime `ℓ` that divides the order `n = k - λ` and does not divide `v` is a multiplier of `D`. -/
 def MultiplierConjecture : Prop :=
   ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] (D : Finset G) (v k lam : ℕ),
     IsDifferenceSet D v k lam → 1 < k → k + 1 < v →
@@ -250,7 +252,7 @@ theorem not_isMultiplier_two : ¬ IsMultiplier 2 D := by
 
 end Koelsch
 
-/-- **The multiplier conjecture for abelian difference sets is false.** The `(765, 192, 48)`
+/-- **Refutation of the multiplier conjecture for abelian difference sets.** The `(765, 192, 48)`
 difference set `Koelsch.D` of `(ℤ/3)² × ℤ/85` has order `n = 144`, and the prime `2` divides `n`,
 does not divide `765`, and is not a multiplier of `D`. This is the smallest member of the family of
 Kölsch, arXiv:2612.07668v1 (an unrefereed preprint of 4 December 2026); the finite checks
