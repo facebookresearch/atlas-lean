@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Geometry/BanachTarski.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "882f63225da06808911e3f77954b129d784392d2a3ba2b626c924d0f8841aa48", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also adapted to the v4.36.0 toolchain bump. Also: proof refactor — share Banach-Tarski half-congruence and cos-fix proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "337dad6a68a0d6613bd299e77c4e461f9f626d78cfff65bb92f312837fe0765b"}
+  ]
+}
