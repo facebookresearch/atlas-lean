@@ -15,7 +15,6 @@ The quotient on the right belongs to $\mathbb Z_p$. The congruence determines th
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [A nonvanishing derivative excludes a double root](../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/not-sq-dvd-of-derivative-eval-ne-zero.md)
 
 ## Proof depends on
 
@@ -29,4 +28,4 @@ The finite-level calculation uses reduction of the $p$-adic integers modulo succ
 
 ## Sources
 
-- Keith Conrad, [*Hensel’s Lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf), PDF dated March 29, 2026, §2, proof of Theorem 2.1, p. 2, especially formulas (2.2)–(2.4).
+- Keith Conrad, [*Hensel’s Lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf), PDF dated March 29, 2026, §2, proof of Theorem 2.1, equations (2.2)–(2.4), p. 2, for the correction congruence; Remark 2.3, p. 3, for uniqueness modulo the indicated powers of the prime.
