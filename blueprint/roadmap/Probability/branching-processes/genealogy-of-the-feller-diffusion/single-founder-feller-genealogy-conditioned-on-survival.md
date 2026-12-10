@@ -33,7 +33,9 @@ $$\mathbb P(T_2^{(n)}<s\mid T_1=t)=\frac{\beta(s)}{\beta(t)}\,{}_2F_1\Bigl(2,1;n
 
 ## Depends on
 
-- [Poisson-gamma transition law of the Feller diffusion](poisson-gamma-transition-law-of-the-feller-diffusion.md)
+- [Feller diffusion Poisson-gamma transition law](feller-diffusion-poisson-gamma-transition-law.md)
+- [Feller diffusion ancestors and family sizes](feller-diffusion-ancestors-and-family-sizes.md)
+- [Sample-ancestor law given population ancestors](sample-ancestor-law-given-population-ancestors.md)
 - [Single-founder Feller genealogy conditioned on the current population size](single-founder-feller-genealogy-conditioned-on-the-current-population-size.md)
 
 ## Proof idea
