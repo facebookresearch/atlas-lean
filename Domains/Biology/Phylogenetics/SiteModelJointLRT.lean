@@ -8,8 +8,46 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.SiteModelLRT
+
+/-!
+# Site-model likelihood ratio tests with joint maximization
+
+The tests of positive selection among codon sites compare the nearly neutral model M1a with
+M2a, and the beta model M7 with M8 (`Domains.Biology.Phylogenetics.SiteModelLRT`). In practice
+each model is fitted by maximizing its log-likelihood jointly over the parameters of its
+`ω` distribution and the parameters every model shares: the branch lengths of the tree, whose
+topology is fixed, the transition/transversion ratio `κ` and, when they are estimated, the codon
+frequencies (`nuisanceSpace`). The joint fits that give every observed site a positive
+probability form `jointSpace`, the maximized log-likelihood is `jointMaxLogLik` and the
+chi-square test on it is `jointLRTRejects`.
+
+## Main results
+
+* `siteModel_likelihoodRatioTests`: the facts the two tests rest on, with joint maximization:
+  the codon likelihood is a reversible model computed by pruning; the site models are mixtures
+  with 2 and 4 free parameters of the `ω` distribution; M1a is M2a and M7 is M8 with an empty
+  selected class, so each alternative has a positive-likelihood fit and a joint maximum at least
+  that of its null model; every joint log-likelihood is at most `0`; only M2a and M8 have a class
+  with `ω > 1`; both tests have 2 degrees of freedom, with critical values `5.99` at `5%` and
+  `9.21` at `1%`; and M0 with `ω ≤ 1` is a case of M1a.
+
+## Implementation notes
+
+The declarations keep the names they had as wanted statements. The facts for a fixed tree,
+`κ` and codon frequencies are those of `Domains.Biology.Phylogenetics.SiteModelLRT`. The joint
+versions are derived here: a joint fit of M1a or M7 with its nuisance parameters gives a joint
+fit of M2a or M8 with the same nuisance parameters and the same site likelihoods, and every
+joint log-likelihood is at most `0` because each fit has admissible codon model data.
+
+## References
+
+* S. Álvarez-Carretero, P. Kapli and Z. Yang, *Beginner's Guide on the Use of PAML to Detect
+  Positive Selection*, Molecular Biology and Evolution 40(4) (2023) msad041,
+  doi:10.1093/molbev/msad041, section "Detection of Adaptive Molecular Evolution Under Models of
+  Codon Substitution", Table 1, and Protocol, "Site Models With Heterogeneous ω Across Sites",
+  Table 3 and its notes.
+-/
 
 @[expose] public section
 
@@ -57,6 +95,63 @@ def jointLRTRejects {Lf ι A : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq
   ChiSquareLRTRejects (M₁.dim - M₀.dim) a
     (jointMaxLogLik M₀ D estimateFreq X) (jointMaxLogLik M₁ D estimateFreq X)
 
+variable {Lf ι A : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq A]
+
+private theorem logLik_eq_sum (M : SiteModel) (D : CodonModelData Lf ι A) (θ : Fin M.dim → ℝ)
+    {n : ℕ} (X : Fin n → Lf → ι) : M.logLik D θ X = ∑ h, Real.log (M.siteLik D θ (X h)) :=
+  rfl
+
+private theorem extend_m1a_mem {θ : Fin 2 → ℝ} (hθ : θ ∈ m1a.space) :
+    ![θ 0, 1 - θ 0, θ 1, 2] ∈ m2a.space := by
+  obtain ⟨h0, h1, h2, h3⟩ := hθ
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp <;> linarith
+
+private theorem extend_m7_mem {K : ℕ} {θ : Fin 2 → ℝ} (hθ : θ ∈ (m7 K).space) :
+    ![1, θ 0, θ 1, 2] ∈ (m8 K).space := by
+  obtain ⟨hp, hq⟩ := hθ
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp <;> linarith
+
+/-- A joint fit of M1a gives a joint fit of M2a with the same nuisance parameters and the same
+log-likelihood. -/
+private theorem jointSpace_m1a_to_m2a {D : CodonModelData Lf ι A} {estimateFreq : Bool} {n : ℕ}
+    {X : Fin n → Lf → ι} {p : (Fin 2 → ℝ) × CodonModelData Lf ι A}
+    (hp : p ∈ jointSpace m1a D estimateFreq X) :
+    ((![p.1 0, 1 - p.1 0, p.1 1, 2], p.2) : (Fin 4 → ℝ) × CodonModelData Lf ι A) ∈
+        jointSpace m2a D estimateFreq X ∧
+      m2a.logLik p.2 ![p.1 0, 1 - p.1 0, p.1 1, 2] X = m1a.logLik p.2 p.1 X := by
+  obtain ⟨hθ, hnu, hpos⟩ := hp
+  refine ⟨⟨extend_m1a_mem hθ, hnu, fun h => ?_⟩, ?_⟩
+  · rw [siteLik_m2a_extend]
+    exact hpos h
+  · rw [logLik_eq_sum, logLik_eq_sum]
+    simp only [siteLik_m2a_extend]
+
+/-- A joint fit of M7 gives a joint fit of M8 with the same nuisance parameters and the same
+log-likelihood. -/
+private theorem jointSpace_m7_to_m8 {K : ℕ} {D : CodonModelData Lf ι A} {estimateFreq : Bool}
+    {n : ℕ} {X : Fin n → Lf → ι} {p : (Fin 2 → ℝ) × CodonModelData Lf ι A}
+    (hp : p ∈ jointSpace (m7 K) D estimateFreq X) :
+    ((![1, p.1 0, p.1 1, 2], p.2) : (Fin 4 → ℝ) × CodonModelData Lf ι A) ∈
+        jointSpace (m8 K) D estimateFreq X ∧
+      (m8 K).logLik p.2 ![1, p.1 0, p.1 1, 2] X = (m7 K).logLik p.2 p.1 X := by
+  obtain ⟨hθ, hnu, hpos⟩ := hp
+  refine ⟨⟨extend_m7_mem hθ, hnu, fun h => ?_⟩, ?_⟩
+  · rw [siteLik_m8_extend]
+    exact hpos h
+  · rw [logLik_eq_sum, logLik_eq_sum]
+    simp only [siteLik_m8_extend]
+
+/-- The joint log-likelihoods of an admissible site model are at most `0`. -/
+private theorem bddAbove_joint {M : SiteModel} (hM : M.IsAdmissible) (D : CodonModelData Lf ι A)
+    (estimateFreq : Bool) {n : ℕ} (X : Fin n → Lf → ι) :
+    BddAbove ((fun p => M.logLik p.2 p.1 X) '' jointSpace M D estimateFreq X) := by
+  refine ⟨0, ?_⟩
+  rintro _ ⟨p, ⟨hθ, hnu, -⟩, rfl⟩
+  exact SiteModel.logLik_nonpos hM hnu.1 hθ X
+
+-- The statement keeps the hypothesis `hD` of the wanted statement; the proof does not use it, as
+-- every joint fit carries admissible codon model data of its own.
+set_option linter.unusedVariables false in
 /-- **Site-model likelihood ratio tests for positive selection.** The tree topology,
 genetic code and observed alignment are fixed. Each model separately maximizes
 over its ω-distribution parameters, all positive branch lengths and nonnegative κ.
@@ -87,7 +182,7 @@ to Detect Positive Selection*, Molecular Biology and Evolution (2023),
 "Detection of Adaptive Molecular Evolution Under Models of Codon Substitution"
 and Protocol, "Site Models With Heterogeneous ω Across Sites", Table 3 and its
 parameter-count footnote, https://doi.org/10.1093/molbev/msad041. -/
-public theorem_wanted siteModel_likelihoodRatioTests
+theorem siteModel_likelihoodRatioTests
     {Lf ι A : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq A]
     (D : CodonModelData Lf ι A) (hD : D.IsAdmissible)
     (estimateFreq : Bool) (K : ℕ) (hK : 0 < K) {n : ℕ} (X : Fin n → Lf → ι)
@@ -151,6 +246,31 @@ public theorem_wanted siteModel_likelihoodRatioTests
       chiSquareCriticalValue 2 (1 / 100) < 9.215) ∧
     (∀ ω : ℝ, 0 < ω → ω ≤ 1 →
       ∃ θ ∈ m1a.space, ∀ x : Lf → ι,
-        m1a.siteLik D θ x = m0.siteLik D ![ω] x)
+        m1a.siteLik D θ x = m0.siteLik D ![ω] x) := by
+  have hb2 := bddAbove_joint isAdmissible_m2a D estimateFreq X
+  have hb8 := bddAbove_joint (isAdmissible_m8 hK) D estimateFreq X
+  refine ⟨fun ω x => ⟨isDetailedBalance_gyRate D.freq D.nuc D.aa D.κ ω,
+      D.siteLik_eq_sum_prune ω x⟩, fun M θ x => rfl, fun M θ => rfl, fun M => rfl,
+    ⟨rfl, rfl, rfl, rfl⟩,
+    ⟨isAdmissible_m1a, isAdmissible_m2a, isAdmissible_m7 hK, isAdmissible_m8 hK⟩,
+    ⟨⟨![1 / 2, 1 / 2], by norm_num⟩, ⟨![0, 0, 1 / 2, 2], by norm_num⟩, ⟨![1, 1], by norm_num⟩,
+      ⟨![1, 1, 1, 2], by norm_num⟩, hfit1a,
+      hfit1a.elim fun p hp => ⟨_, (jointSpace_m1a_to_m2a hp).1⟩, hfit7,
+      hfit7.elim fun p hp => ⟨_, (jointSpace_m7_to_m8 hp).1⟩⟩,
+    ⟨bddAbove_joint isAdmissible_m1a D estimateFreq X, hb2,
+      bddAbove_joint (isAdmissible_m7 hK) D estimateFreq X, hb8⟩,
+    fun D' θ hθ => ⟨extend_m1a_mem hθ, fun x => siteLik_m2a_extend D' θ x⟩,
+    fun D' θ hθ => ⟨extend_m7_mem hθ, fun x => siteLik_m8_extend K D' θ x⟩,
+    ⟨sSup_image_le_sSup_image_of_nested hfit1a hb2 fun p hp =>
+        ⟨_, (jointSpace_m1a_to_m2a hp).1, (jointSpace_m1a_to_m2a hp).2⟩,
+      sSup_image_le_sSup_image_of_nested hfit7 hb8 fun p hp =>
+        ⟨_, (jointSpace_m7_to_m8 hp).1, (jointSpace_m7_to_m8 hp).2⟩⟩,
+    fun θ hθ => not_hasPositiveSelection_m1a hθ, fun θ hθ => not_hasPositiveSelection_m7 hθ,
+    fun θ hθ => hasPositiveSelection_m2a_iff hθ, fun θ hθ => hasPositiveSelection_m8_iff hθ,
+    fun a ha => ⟨chiSquareCriticalValue_two ha, Iff.rfl, Iff.rfl⟩,
+    chiSquareCriticalValue_two_five_percent, chiSquareCriticalValue_two_one_percent,
+    fun ω h0 h1 => ?_⟩
+  obtain ⟨θ, hθ, h⟩ := exists_m1a_siteLik_eq_m0 (Lf := Lf) (ι := ι) (α := A) h0 h1
+  exact ⟨θ, hθ, fun x => h D x⟩
 
 end WantedExt.Biology.SiteModelLRTWanted
