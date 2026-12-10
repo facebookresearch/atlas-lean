@@ -26383,6 +26383,7 @@
   "WantedExt/Biology/EffectCompartmentHysteresisWanted": {"to": "Biology/pharmacokinetics", "title": "Receptor occupancy and response"},
   "WantedExt/Biology/EffectiveSampleSizeRelevanceNetworkWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Data selection for network reverse engineering"},
   "WantedExt/Biology/EffectiveSampleSizeWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
+  "WantedExt/Biology/EggerRegressionDilutionWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/EigenRotationWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/AgentSEIRMeanFieldWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
