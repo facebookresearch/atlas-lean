@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-20.33`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-20.33`), CC BY 4.0.
 # A relativized Higman embedding theorem
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 20.33 (A. Bauer; submitted by J. Grochow).

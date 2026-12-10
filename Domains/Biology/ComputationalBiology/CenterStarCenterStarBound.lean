@@ -332,11 +332,28 @@ private theorem sum_diag_eq {k : ℕ} (g : Fin k × Fin k → ℝ) :
     subst ha
     rfl
 
+/-- If `g : Fin k × Fin k → ℝ` satisfies `g (b, a) = g (a, b)` for all `a b`, then its sum over
+all pairs is twice its sum over the pairs with `p.1 < p.2` plus its diagonal sum
+`∑ i, g (i, i)`. -/
+private theorem sum_eq_two_mul_sum_lt_add_diag {k : ℕ} (g : Fin k × Fin k → ℝ)
+    (hg : ∀ a b, g (b, a) = g (a, b)) :
+    ∑ p, g p =
+    2 * ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
+      fun p => p.1 < p.2, g p + ∑ i, g (i, i) := by
+  have hswap : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
+      fun p => p.2 < p.1, g p =
+      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
+      fun p => p.1 < p.2, g p := by
+    rw [sum_swap_eq g]
+    apply Finset.sum_congr rfl
+    rintro ⟨a, b⟩ -
+    exact hg a b
+  linarith [sum_partition g, hswap, sum_diag_eq g]
+
 private theorem sum_unordered_add {k : ℕ} (f : Fin k → ℝ) :
     ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
       fun p => p.1 < p.2, (f p.1 + f p.2) =
     ((k : ℝ) - 1) * ∑ i, f i := by
-  have hpart := sum_partition (fun p : Fin k × Fin k => f p.1 + f p.2)
   have h1 : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)), f p.1 =
       (k : ℝ) * ∑ i, f i := by
     rw [← Finset.univ_product_univ, Finset.sum_product]
@@ -353,29 +370,15 @@ private theorem sum_unordered_add {k : ℕ} (f : Fin k → ℝ) :
       (f p.1 + f p.2) = 2 * (k : ℝ) * ∑ i, f i := by
     rw [Finset.sum_add_distrib, h1, h2]
     ring
-  have hswap : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.2 < p.1, (f p.1 + f p.2) =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 < p.2, (f p.1 + f p.2) := by
-    have h := sum_swap_eq (fun p : Fin k × Fin k => f p.1 + f p.2)
-    rw [h]
-    apply Finset.sum_congr rfl
-    rintro ⟨a, b⟩ -
-    exact add_comm _ _
-  have hdiag : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 = p.2, (f p.1 + f p.2) = 2 * ∑ i, f i := by
-    have h := sum_diag_eq (fun p : Fin k × Fin k => f p.1 + f p.2)
-    have h2' : (∑ i : Fin k, (f i + f i)) = 2 * ∑ i, f i := by
-      rw [Finset.sum_add_distrib]
-      ring
-    rw [h]
-    exact h2'
-  have hU : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)),
-      (f p.1 + f p.2) =
+  have hdiag : ∑ i : Fin k, (f i + f i) = 2 * ∑ i, f i := by
+    rw [Finset.sum_add_distrib]
+    ring
+  have hU : 2 * (k : ℝ) * ∑ i, f i =
       2 * (∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
         fun p => p.1 < p.2, (f p.1 + f p.2)) + 2 * ∑ i, f i := by
-    linarith [hpart, hswap, hdiag]
-  rw [hfull] at hU
+    rw [← hfull, ← hdiag]
+    exact sum_eq_two_mul_sum_lt_add_diag (fun p : Fin k × Fin k => f p.1 + f p.2)
+      (fun a b => add_comm (f b) (f a))
   calc (∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
       fun p => p.1 < p.2, (f p.1 + f p.2))
       = (k : ℝ) * (∑ i, f i) - ∑ i, f i := by linarith [hU]
@@ -386,25 +389,13 @@ private theorem sum_all_eq_two_unordered {k : ℕ} (d : Fin k → Fin k → ℝ)
     ∑ i, ∑ j, d i j =
     2 * ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
       fun p => p.1 < p.2, d p.1 p.2 := by
-  have hpart := sum_partition (fun p : Fin k × Fin k => d p.1 p.2)
+  have hsplit := sum_eq_two_mul_sum_lt_add_diag (fun p : Fin k × Fin k => d p.1 p.2)
+    (fun a b => hsymm b a)
   have hfull : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)), d p.1 p.2 =
       ∑ i, ∑ j, d i j := by
     rw [← Finset.univ_product_univ, Finset.sum_product]
-  have hswap : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.2 < p.1, d p.1 p.2 =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 < p.2, d p.1 p.2 := by
-    have h := sum_swap_eq (fun p : Fin k × Fin k => d p.1 p.2)
-    rw [h]
-    apply Finset.sum_congr rfl
-    rintro ⟨a, b⟩ -
-    exact hsymm b a
-  have hdiag : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 = p.2, d p.1 p.2 = 0 := by
-    have h := sum_diag_eq (fun p : Fin k × Fin k => d p.1 p.2)
-    rw [h]
-    simp [hself]
-  linarith [hpart, hfull, hswap, hdiag]
+  simp [hself] at hsplit
+  linarith [hsplit, hfull]
 
 -- The `DecidableEq` instance is part of the pinned statement signature.
 set_option linter.unusedDecidableInType false in

@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.OmegaPowerSeriesIrrationalErdosProblem69Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #69, https://www.erdosproblems.com/69 (status PROVED).
-UnsolvedMath record UM-30006709 (`EP-69`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006709 (`EP-69`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ω(n)` is `n.primeFactors.card`; the series is written over `n + 2` for `n ≥ 0` and converges
 absolutely, so the `tsum` is its value. Compared with the formal-conjectures statement

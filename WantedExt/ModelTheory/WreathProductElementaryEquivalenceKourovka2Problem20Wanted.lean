@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.ModelTheory.GroupLanguage
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -27,7 +27,8 @@ namespace MathlibExt.ModelTheory.WreathProductElementaryEquivalenceKourovka2Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.20 (M. I.
-Kargapolov). UnsolvedMath record UM-00700096 (`KOU-2.20`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700096 (`KOU-2.20`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Elementary equivalence is Mathlib's `ElementarilyEquivalent` for MathlibExt's first-order language
 of groups `groupLanguage`. The wreath product is the restricted (standard) one, the finitely
@@ -37,7 +38,7 @@ standard wreath products). The four groups are nontrivial: with a trivial factor
 degenerates (`1 ≀ C₂ ≅ C₂ ≅ C₂ ≀ 1`, while `1` and `C₂` are not even universally equivalent), and
 the same example would contradict Timoshenko's positive answer for universal equivalence, which
 therefore concerns nontrivial groups. `restrictedWreath` is the shared definition in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
