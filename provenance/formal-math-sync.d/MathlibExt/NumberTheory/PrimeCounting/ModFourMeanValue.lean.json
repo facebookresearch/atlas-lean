@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/ModFourMeanValue.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1311803429e401c65b78c385fde8e8f8814184a7cc954729f0a579568ebee21", "rationale": "Extract the common mean-value proof from the Landau–Ramanujan and three-modulo-four counting theorems and generalize it to multiplicative weights selecting one odd prime class. Also: Give the shared mean-value theorem a public name in MetaMathlibExt and its helpers a matching namespace, and cite Wirsing and Moree in the theorem docstring, as requested in the review of #9702. Also: proof refactor — factor out J(e^k) lower bound and recip bounds from near (quality pass); no statement or docstring changes."}
+  ]
+}
