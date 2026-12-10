@@ -20,14 +20,14 @@ $$P(X_\tau = N) \sim \frac{2 s_N}{\rho^2}, \qquad N \to \infty.$$
 
 The case $Y \equiv$ const gives the Wright–Fisher model ($\rho^2 = 1$, fixation probability $\sim 2 s_N$); $Y \sim \mathrm{Gamma}(\kappa)$ gives a Dirichlet$(\kappa, \dots, \kappa)$ paintbox with $\rho^2 = 1 + 1/\kappa$.
 
-## Depends on
-
-- [Haldane's approximation for the survival probability of a branching mutant](../tendsto-survival-prob-div.md)
-- [Cannings model of a haploid population](../../../coalescent-theory/multiple-merger-coalescents/cannings-models/cannings-model.md)
-
 ## Expansion
 
 The proof follows the beneficial count through three phases. While $X_g \le N^{b+\delta}$ with $b = -\ln s_N / \ln N$ and $b + \delta < \tfrac12$, the mixed-binomial transition is sandwiched between two slightly supercritical Galton–Watson processes (a mixed-Poisson upper bound with random parameter about $(1 + s_N)\sum_{\ell \le k} Y_\ell / N$, and a truncated mixed-binomial lower bound), each with offspring mean $1 + s_N + o(s_N)$ and variance $\rho^2 + o(1)$; their survival probabilities are $2 s_N/\rho^2\,(1+o(1))$, which is Proposition 1 of the source. In the middle phase the drift of order $s_N X_g$ dominates the resampling noise of order $\sqrt{X_g}$ precisely because $s_N \gg N^{-1/2}$, so the frequency rises to a macroscopic level with probability $1 - o(1)$; a symmetric argument for the wildtype then finishes fixation. The lower bound $s_N \ge N^{-1/2+\eta}$ is where the method needs moderately strong selection; the complementary regime $\tfrac12 < b < 1$ is handled by an ancestral-selection-graph duality, and $b = \tfrac12$ remains open.
+
+Statement prerequisites:
+
+- [Haldane's approximation for the survival probability of a branching mutant](../tendsto-survival-prob-div.md)
+- [Cannings model of a haploid population](../../../coalescent-theory/multiple-merger-coalescents/cannings-models/cannings-model.md)
 
 ## Sources
 

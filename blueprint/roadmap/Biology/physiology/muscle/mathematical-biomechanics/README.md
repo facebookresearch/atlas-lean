@@ -18,3 +18,4 @@ numerical observations are not stated as general laws of physiology.
 - [Cardiac mechanics benchmarks](cardiac-mechanics-benchmarks/README.md)
 - [Numerical methods for tissue mechanics](numerical-methods/README.md)
 - [Smooth-muscle mechanochemistry](smooth-muscle-mechanochemistry/README.md)
+- [Strain invariants of a fibre-reinforced solid and their isochoric counterparts](strain-invariants.md)

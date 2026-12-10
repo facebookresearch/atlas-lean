@@ -14,10 +14,6 @@ $$\frac{K_n}{n} \xrightarrow{p} \mathfrak m_{\alpha,\lambda}, \qquad \frac{K_n -
 
 and the $\alpha = 0$ constants are the limits of the $\alpha > 0$ ones as $\alpha \to 0^+$.
 
-## Expansion
-
-For fixed $\theta$, $K_n$ grows like $\theta\log n$ ($\alpha = 0$) or like $n^\alpha$ times a non-degenerate random variable $S_{\alpha,\theta}$ ($\alpha > 0$), with mixed-Gaussian fluctuations of order $n^{\alpha/2}$ about the random centering $n^\alpha S_{\alpha,\theta}$ in the latter case. When the concentration grows linearly with the sample, new blocks keep appearing at a positive rate and $K_n$ becomes linear in $n$ with Gaussian fluctuations. For $\alpha = 0$, $K_n$ is a sum of independent Bernoulli variables with success probabilities $\lambda n/(\lambda n + i - 1)$, whose mean and variance give the stated constants directly. For $\alpha > 0$ the proof represents $K_n$ through a randomized compound of Gamma variables and a negative-binomial-type count, proving a law of large numbers and CLT for the randomizing variable and a Berry–Esseen bound conditionally on it.
-
 ## Sources
 
 - Claudia Contardi, Emanuele Dolera and Stefano Favaro, "Laws of large numbers and central limit theorem for Ewens-Pitman model", Electron. J. Probab. 30 (2025), 1–51, <https://doi.org/10.1214/25-EJP1457>. Numbering follows the arXiv version, arXiv:2412.11493 (2024): Theorem 1.2 and Propositions 2.1–2.3, <https://doi.org/10.48550/arXiv.2412.11493>.

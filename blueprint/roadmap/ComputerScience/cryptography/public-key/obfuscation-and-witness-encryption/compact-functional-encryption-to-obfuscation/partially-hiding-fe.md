@@ -4,5 +4,5 @@ A *secret-key partially hiding functional encryption* (PHFE) scheme for a class 
 
 ## Sources
 
-- Aayush Jain, Huijia Lin, Amit Sahai, "Indistinguishability Obfuscation from Well-Founded Assumptions", STOC (2021), IACR ePrint 2020/1003, arXiv:2008.09317, Appendix A (Definitions A.1-A.3) and Appendix B.
+- Aayush Jain, Huijia Lin, Amit Sahai, "Indistinguishability Obfuscation from Well-Founded Assumptions", STOC (2021), IACR ePrint 2020/1003, arXiv:2008.09317, Appendix A (Definitions A.1-A.3; Definition A.2 requires correctness with probability $1$ and sets no bound on the output) and Appendix B; read as the IACR ePrint version dated November 12, 2020, https://eprint.iacr.org/2020/1003.pdf.
 - Huijia Lin, Stefano Tessaro, "Indistinguishability Obfuscation from Trilinear Maps and Block-Wise Local PRGs", CRYPTO (2017).

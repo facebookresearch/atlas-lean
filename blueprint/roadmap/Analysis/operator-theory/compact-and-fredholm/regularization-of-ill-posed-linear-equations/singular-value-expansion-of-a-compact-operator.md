@@ -12,11 +12,13 @@ The closed span of $(v_n)$ is $(\ker A)^\perp$ and the closed span of $(u_n)$ is
 
 **Proof.** $A^* A$ is compact, self-adjoint and positive. By the spectral theorem for compact self-adjoint operators, the closure of its range is the closed span of its eigenspaces for nonzero eigenvalues, which are positive and can be enumerated in decreasing order with finite multiplicities, accumulating only at $0$; choose an orthonormal eigenbasis $(v_n)$ of that closure, with eigenvalues $s_n^2$. Then $\langle A v_n, A v_m \rangle = \langle A^* A v_n, v_m \rangle = s_n^2 \delta_{nm}$, so $u_n = A v_n / s_n$ are orthonormal and $A^* u_n = s_n v_n$. Since $\ker A = \ker A^* A$ is the orthogonal complement of the closure of the range of $A^* A$, expanding $x$ in $(v_n)$ plus a kernel component gives the series for $A x$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 Its statement uses only the notions recalled above.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md)
 - [Maximum principle as a sequence in infinite dimension](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/exists-ordered-eigenvalue-sequence.md), for the decreasing enumeration of the nonzero eigenvalues of $A^* A$.
