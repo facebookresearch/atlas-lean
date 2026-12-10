@@ -4,16 +4,16 @@ Let $G$ be a finite abelian group and write $|G|=\prod_{i=1}^k p_i^{a_i}$ with d
 
 ## Depends on
 
-- [Abelian group](../../group-basics/abelian-group.md)
-- [Subgroup](../../group-basics/subgroup.md)
-- [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
-- [Number of elements of a type, with ∞ for infinite types](../../../SetTheory/finite-sets/group-order.md)
-- [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
+- [Abelian group](../../../group-basics/abelian-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
+- [Order of an element of a group](../../../orders-and-spectra/element-orders/order-of-an-element.md)
+- [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
+- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 
 ## Proof depends on
 
-- [The integer powers of a group element that equal the identity are the multiples of its order](../../orders-and-spectra/element-order-divides-exponent.md)
-- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
+- [The integer powers of a group element that equal the identity are the multiples of its order](../../../orders-and-spectra/element-order-divides-exponent.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../group-basics/lagrange-theorem.md)
 
 ## Expansion
 
