@@ -6,7 +6,9 @@ $$\mathbb{E}\big[C(s_1, s_2)\big] = \frac12 .$$
 
 Consequently, in a population of $N$ players updating by a pairwise comparison (imitation) process with mutation probability $u$, the average cooperation rate equals $1/2$ when $u = 1$: every player then holds a uniformly random reactive strategy, and the population average is the average of pairwise cooperation rates.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cooperation rate between reactive strategies](cooperation-rate-between-reactive-strategies.md)
 
