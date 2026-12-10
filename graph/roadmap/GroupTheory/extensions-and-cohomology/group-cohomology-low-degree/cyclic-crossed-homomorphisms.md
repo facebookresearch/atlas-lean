@@ -13,6 +13,7 @@ with the empty sum equal to zero. It is principal exactly when $a=s\cdot b-b$ fo
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Abelian group](../../group-basics/abelian-group.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
+- [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 - [First cohomology as crossed homomorphisms modulo principal ones](first-cohomology.md)
 
 ## Sources

@@ -1,6 +1,6 @@
 # Second cohomology classifies extensions with abelian kernel
 
-Fix a group $Q$ and an abelian group $A$ with a specified left $Q$-action by automorphisms. There is a bijection between $H^2(Q,A)$ and the equivalence classes of group extensions of $Q$ by $A$ inducing that action. It sends a class represented by $c$ to the extension $E_c$ with its twisted multiplication on $A\times Q$. In the reverse direction, choose a set-theoretic section $s:Q\to E$ of the extension projection: the corresponding class is represented by the factor set $c_s$ given by
+Fix a group $Q$ and an abelian group $A$ with a specified left $Q$-action by automorphisms. There is a bijection between $H^2(Q,A)$ and the equivalence classes of group extensions of $Q$ by $A$ inducing that action. It sends $[c]$ to the equivalence class $[E_c]$ of the extension with twisted multiplication on $A\times Q$. In the reverse direction, choose a set-theoretic section $s:Q\to E$ of the extension projection: the corresponding class is represented by the factor set $c_s$ given by
 
 $$
 i(c_s(q,r))=s(q)s(r)s(qr)^{-1},

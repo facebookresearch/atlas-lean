@@ -14,6 +14,10 @@ $$
 
 Then $H^2(G,A)$ is isomorphic as an $R$-module to $Z^2(G,A)/B^2(G,A)$.
 
+## Remarks
+
+For an abelian group $A$ with a $G$-action by automorphisms, Milne identifies degree-two cohomology with the quotient of cocycles by coboundaries as abelian groups (*Class Field Theory*, II §1, Proposition 1.17, pp. 64–65).
+
 ## Sources
 
 - J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Chapter II, §1, inhomogeneous differential and Proposition 1.17, pp. 64–65, in degree two (abelian-group coefficients).

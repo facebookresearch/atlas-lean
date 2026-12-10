@@ -1,6 +1,6 @@
 # A group extension splits exactly when its class is zero
 
-Let $1\to A\to E\xrightarrow{p}Q\to1$ be an extension with abelian kernel and use the action of $Q$ induced on $A$. Its class in $H^2(Q,A)$ is zero if and only if $p$ admits a group homomorphism section. The extension representing zero is the semidirect product extension $1\to A\to A\rtimes Q\to Q\to1$ for that action.
+Let $1\to A\to E\xrightarrow{p}Q\to1$ be an extension with abelian kernel and use the action of $Q$ induced on $A$. Its class in $H^2(Q,A)$ is zero if and only if $p$ admits a group homomorphism section. The zero class is represented by the semidirect product extension $1\to A\to A\rtimes Q\to Q\to1$ for that action.
 
 ## Depends on
 
