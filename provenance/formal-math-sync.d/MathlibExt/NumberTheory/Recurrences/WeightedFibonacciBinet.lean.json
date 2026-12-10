@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/WeightedFibonacciBinet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d55fd59e4a2849988e9eec9f1b432ff721ed9cc2f5f0819f164bc707b998dae5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor window-bound induction out of key_convergence (quality pass); no statement or docstring changes.", "upstream_sha256": "3ba53f054fbac07741bff74575cc1994969ad8e83beac125d3f174d2d925e3ee"}
+  ]
+}
