@@ -21,7 +21,7 @@ $$
 
 ## Expansion
 
-Attach integration in the spectral parameter calculus as used for the truncated time integral (Teschl, §4.1, Lemma 4.1, pp. 133–134).
+Attach the bounded invertibility of $H_0-z$ for $\operatorname{Re}z<0$ from the Fourier realization (Teschl, §7.3, Theorem 7.17 and (7.32), p. 198), and integration in the spectral parameter calculus as used for the truncated time integral (§4.1, Lemma 4.1, pp. 133–134).
 
 ## Sources
 
