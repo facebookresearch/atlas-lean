@@ -51,6 +51,11 @@ section
 
 open PowerSeries
 
+/-- Substituting the formal logarithm into `exp ℚ - 1` gives `X`. -/
+private theorem subst_exp_sub_one_log : (exp ℚ - 1).subst (log ℚ) = X := by
+  rw [subst_sub HasSubst.log, subst_exp_log, ← coe_substAlgHom HasSubst.log, map_one]
+  simp
+
 -- The shifted exponential composed with the logarithm is the second-kind generating function.
 private theorem subst_exp_shift_log :
     (mk fun k : ℕ => (1 : ℚ) / (k + 1).factorial).subst (log ℚ) =
@@ -59,21 +64,27 @@ private theorem subst_exp_shift_log :
     simpa [pow_succ, Nat.cast_add] using sub_const_eq_X_mul_shift (log ℚ)
   have hexp : exp ℚ - 1 = X * mk fun k : ℕ => (1 : ℚ) / (k + 1).factorial := by
     simpa [coeff_exp] using sub_const_eq_X_mul_shift (exp ℚ)
-  have hne : log ℚ ≠ 0 := by
-    intro h
-    have hc := congrArg (coeff 1) h
-    norm_num at hc
+  have hne : log ℚ ≠ 0 := order_finite_iff_ne_zero.mp (by simp [order_log])
   apply mul_left_cancel₀ hne
   calc
     log ℚ * (mk fun k : ℕ => (1 : ℚ) / (k + 1).factorial).subst (log ℚ) =
         (exp ℚ - 1).subst (log ℚ) := by
       rw [hexp, subst_mul HasSubst.log, subst_X HasSubst.log]
-    _ = X := by
-      rw [subst_sub HasSubst.log, subst_exp_log, ← coe_substAlgHom HasSubst.log, map_one]
-      simp
+    _ = X := subst_exp_sub_one_log
     _ = log ℚ * bernoulliSecondPowerSeries := by
       rw [hlog, mul_assoc, mul_comm (mk _) bernoulliSecondPowerSeries,
         bernoulliSecondPowerSeries_mul_mk, mul_one]
+
+/-- The `n`-th coefficient of `f.subst (log ℚ)` is the finite sum over `j ∈ range (n + 1)` of
+`coeff j f * coeff n (log ℚ ^ j)`, since `coeff n (log ℚ ^ j)` vanishes for `j > n`. -/
+private theorem coeff_subst_log (f : ℚ⟦X⟧) (n : ℕ) :
+    coeff n (f.subst (log ℚ)) = ∑ j ∈ Finset.range (n + 1), coeff j f * coeff n (log ℚ ^ j) := by
+  simp only [coeff_subst' HasSubst.log, smul_eq_mul]
+  apply finsum_eq_sum_of_support_subset
+  intro j hj
+  by_contra h
+  have hj' : n < j := by simpa using h
+  exact hj (by simp [coeff_log_pow, signedStirlingFirst_eq_zero_of_lt hj'])
 
 /-- **Bernoulli numbers of the second kind via Stirling numbers of the first kind.** Let $B_m^*$
 be the Bernoulli numbers of the second kind and $s(m, j)$ the signed Stirling numbers of the
@@ -86,18 +97,12 @@ public theorem bernoulliSecond_eq_sum (n : ℕ) :
     MetaMathlibExt.bernoulliSecond n =
       ∑ i ∈ Finset.range (n + 1),
         (MetaMathlibExt.signedStirlingFirst n i : ℚ) / (i + 1) := by
-  rw [bernoulliSecond_eq, ← subst_exp_shift_log, coeff_subst' HasSubst.log]
-  simp only [coeff_mk, smul_eq_mul, coeff_log_pow]
-  rw [finsum_eq_sum_of_support_subset _ (s := Finset.range (n + 1)), Finset.mul_sum]
-  · refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Nat.factorial_succ]
-    push_cast
-    field_simp
-  · intro k hk
-    simp only [Finset.mem_coe, Finset.mem_range]
-    by_contra h
-    have hk' : n < k := by omega
-    exact hk (by simp [signedStirlingFirst_eq_zero_of_lt hk'])
+  rw [bernoulliSecond_eq, ← subst_exp_shift_log, coeff_subst_log, Finset.mul_sum]
+  simp only [coeff_mk, coeff_log_pow]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Nat.factorial_succ]
+  push_cast
+  field_simp
 
 
 end
@@ -228,11 +233,6 @@ public theorem sum_signed_stirlingSecond_div (n k : ℕ)
   have hE : E = PowerSeries.X * B := by
     simpa [E, B, PowerSeries.coeff_exp] using
       PowerSeries.sub_const_eq_X_mul_shift (PowerSeries.exp ℚ)
-  have hsubstE : E.subst (PowerSeries.log ℚ) = PowerSeries.X := by
-    dsimp only [E]
-    rw [PowerSeries.subst_sub PowerSeries.HasSubst.log, PowerSeries.subst_exp_log,
-      ← PowerSeries.coe_substAlgHom PowerSeries.HasSubst.log, map_one]
-    simp
   have hcoef (j : ℕ) : PowerSeries.coeff j (E ^ k * B) =
       (Nat.stirlingSecond (j + 1) (k + 1) : ℚ) * (k + 1).factorial / (j + 1).factorial := by
     have hpow : E ^ (k + 1) = PowerSeries.X * (E ^ k * B) := by
@@ -243,24 +243,18 @@ public theorem sum_signed_stirlingSecond_div (n k : ℕ)
     exact coeff_exp_sub_one_pow (j + 1) (k + 1)
   have hsubst : (E ^ k * B).subst (PowerSeries.log ℚ) =
       PowerSeries.X ^ k * bernoulliSecondPowerSeries := by
-    have hB : B.subst (PowerSeries.log ℚ) = bernoulliSecondPowerSeries := subst_exp_shift_log
     rw [PowerSeries.subst_mul PowerSeries.HasSubst.log,
-      PowerSeries.subst_pow PowerSeries.HasSubst.log, hsubstE, hB]
+      PowerSeries.subst_pow PowerSeries.HasSubst.log, subst_exp_sub_one_log, subst_exp_shift_log]
   have hsum : (∑ j ∈ Finset.Icc k n, PowerSeries.coeff j (E ^ k * B) *
       PowerSeries.coeff n ((PowerSeries.log ℚ) ^ j)) =
       PowerSeries.coeff (n - k) bernoulliSecondPowerSeries := by
     rw [← PowerSeries.coeff_X_pow_mul bernoulliSecondPowerSeries k (n - k),
-      Nat.sub_add_cancel hkn', ← hsubst, PowerSeries.coeff_subst' PowerSeries.HasSubst.log]
-    simp only [smul_eq_mul]
-    symm
-    apply finsum_eq_sum_of_support_subset
-    intro j hj
-    simp only [Finset.mem_coe, Finset.mem_Icc]
-    constructor
-    · by_contra! hjk
-      exact hj (by simp [hcoef, Nat.stirlingSecond_eq_zero_of_lt (by omega : j + 1 < k + 1)])
-    · by_contra! hjn
-      exact hj (by simp [coeff_log_pow, signedStirlingFirst_eq_zero_of_lt hjn])
+      Nat.sub_add_cancel hkn', ← hsubst, coeff_subst_log]
+    refine Finset.sum_subset (fun j hj => ?_) fun j hj hjk => ?_
+    · simp only [Finset.mem_Icc, Finset.mem_range] at hj ⊢
+      omega
+    · simp only [Finset.mem_Icc, Finset.mem_range, not_and, not_le] at hj hjk
+      simp [hcoef, Nat.stirlingSecond_eq_zero_of_lt (by omega : j + 1 < k + 1)]
   have hscale : ((n.factorial : ℚ) / (k + 1).factorial) *
       PowerSeries.coeff (n - k) bernoulliSecondPowerSeries =
       (1 / ((n + 1 : ℕ) : ℚ)) * ((n + 1).choose (k + 1) : ℚ) * bernoulliSecond (n - k) := by
