@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import WantedExt.Dynamics.CremerCriticalPointAccessibleAMR52Problem0030Wanted
+public import MathlibExt.Dynamics.QuadraticCremerShared
 
 @[expose] public section
 
@@ -33,7 +33,7 @@ https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath re
 
 `P_α`, its filled Julia set, its Julia set (the boundary of the filled Julia set) and Cremer
 parameters are imported from
-`WantedExt/Dynamics/CremerCriticalPointAccessibleAMR52Problem0030Wanted.lean`. As in the source,
+`MathlibExt/Dynamics/QuadraticCremerShared.lean`. As in the source,
 `P_α` is a Siegel polynomial when `α` is irrational and `P_α` is holomorphically linearizable at
 `0`, i.e. `0` is not a Cremer point. Local connectivity is that of the Julia set as a subspace of
 `ℂ`; 'almost every `α`' is for Lebesgue measure on `ℝ` (`P_α` depends only on `α mod 1`). The
