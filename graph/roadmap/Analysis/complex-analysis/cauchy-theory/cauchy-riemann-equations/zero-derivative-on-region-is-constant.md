@@ -1,14 +1,21 @@
 # A function with zero derivative on a region is constant
 
-Let $G \subseteq \mathbb{C}$ be a region, that is, an open and connected set, and let $f : G \to \mathbb{C}$. If at every $z \in G$ the function $f$ is [differentiable](complex-derivative.md) with $f'(z) = 0$, then $f$ is constant on $G$.
+Let $G \subseteq \mathbb{C}$ be a region, that is, an open and connected set, and let $f : G \to \mathbb{C}$. If at every $z \in G$ the function $f$ is differentiable with $f'(z) = 0$, then $f$ is constant on $G$.
 
 ## Depends on
 
 - [Complex derivative at a point](complex-derivative.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the subspace $G$.
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): a real function with zero derivative on an interval is constant, applied to the real and imaginary parts of $f$ along horizontal and vertical segments, which join any two points of a region.
+- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [Complex differentiability implies the Cauchy–Riemann equations](cauchy-riemann-equations-at-a-point.md)
+
+## Expansion
+
+Attach the finite horizontal-and-vertical segment chain in a plane region from Beck et al., Theorem 1.4.16 (§1.4, p. 15).
 
 ## Related topics
 
