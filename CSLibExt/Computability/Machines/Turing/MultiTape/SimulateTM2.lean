@@ -63,13 +63,18 @@ variable (tm : FinTM2)
 
 /-! ### Tapes -/
 
+/-- **Largest symbol code.** `Bm tm` is the maximum over the stacks $k$ of the length of the
+symbol list of stack $k$, which bounds every symbol code of the machine. -/
 def Bm : ℕ := Finset.univ.sup fun k => (symList tm k).length
 
+/-- **Tapes of the simulation.** One tape for each pair of a stack $k$ and a code
+$j \le$ `Bm tm`. -/
 abbrev Tp := tm.K × Fin (Bm tm + 1)
 
+/-- **Number of tapes.** `nT tm` is the number of pairs in `Tp tm`. -/
 abbrev nT : ℕ := Fintype.card (Tp tm)
 
-def idx : Tp tm ≃ Fin (nT tm) := Fintype.equivFin _
+private def idx : Tp tm ≃ Fin (nT tm) := Fintype.equivFin _
 
 private theorem code_le (k : tm.K) (a : tm.Γ k) :
     MetaMathlibExt.TM2Recursive.code tm k a ≤ Bm tm := by
@@ -83,8 +88,11 @@ open scoped Classical in
 def allStmts : Finset (TM2.Stmt tm.Γ tm.Λ tm.σ) :=
   Finset.univ.biUnion fun l => TM2.stmts₁ (tm.m l)
 
+/-- **Program points.** The statements in `allStmts tm`. -/
 abbrev Q := {q // q ∈ allStmts tm}
 
+/-- **Programs are statements.** For every label $l$, the statement `tm.m l` lies in
+`allStmts tm`. -/
 theorem m_mem (l : tm.Λ) : tm.m l ∈ allStmts tm := by
   classical
   exact Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, TM2.stmts₁_self⟩
@@ -99,16 +107,22 @@ private theorem sub_mem {q q' : TM2.Stmt tm.Γ tm.Λ tm.σ} (h : q ∈ allStmts 
   exact Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, TM2.stmts₁_trans hl h'⟩
 
 open scoped Classical in
-def toQ (q : TM2.Stmt tm.Γ tm.Λ tm.σ) : Q tm :=
+private def toQ (q : TM2.Stmt tm.Γ tm.Λ tm.σ) : Q tm :=
   if h : q ∈ allStmts tm then ⟨q, h⟩ else default
 
 private theorem toQ_val {q : TM2.Stmt tm.Γ tm.Λ tm.σ} (h : q ∈ allStmts tm) :
     toQ tm q = ⟨q, h⟩ := by
   simp [toQ, h]
 
+/-- **Control states of the simulation.** `load` copies the input onto the input stack, `run q v`
+executes the statement $q$ in internal state $v$, and `back q v` completes a peek or a pop of
+$q$ in internal state $v$ after the heads of its stack moved down onto the top symbol. -/
 inductive Ctl (tm : FinTM2)
+  /-- Copying the input. -/
   | load
+  /-- Executing a statement in an internal state. -/
   | run (q : Q tm) (v : tm.σ)
+  /-- Completing a peek or a pop. -/
   | back (q : Q tm) (v : tm.σ)
 
 instance : Finite (Ctl tm) :=
@@ -120,7 +134,7 @@ instance : Finite (Ctl tm) :=
     (by rintro (_ | ⟨q, v⟩ | ⟨q, v⟩) (_ | ⟨q', v'⟩ | ⟨q', v'⟩) h <;> simp_all)
 
 /-- Reads a column of one-hot cells back as a code; a blank column reads as no code. -/
-def readCol (r : Fin (Bm tm + 1) → Option Bool) : Option ℕ :=
+private def readCol (r : Fin (Bm tm + 1) → Option Bool) : Option ℕ :=
   if r 0 = none then none else some (∑ j, if r j = some true then j.val else 0)
 
 private theorem readCol_col {c : ℕ} (hc : c ≤ Bm tm) :
@@ -136,7 +150,7 @@ private theorem readCol_col {c : ℕ} (hc : c ≤ Bm tm) :
 private theorem readCol_none : readCol tm (fun _ => none) = none := by simp [readCol]
 
 /-- A stack of codes on a tape column: cells `0, …, |l| - 1` hold the reversed list. -/
-def stTape (l : List ℕ) (j : Fin (Bm tm + 1)) (z : ℤ) : Option Bool :=
+private def stTape (l : List ℕ) (j : Fin (Bm tm + 1)) (z : ℤ) : Option Bool :=
   if 0 ≤ z then (l.reverse[z.toNat]?).map fun c => decide (j.val = c) else none
 
 private theorem stTape_nil (j : Fin (Bm tm + 1)) : stTape tm [] j = fun _ => none := by
@@ -190,20 +204,20 @@ private theorem stTape_neg (l : List ℕ) (j : Fin (Bm tm + 1)) : stTape tm l j 
 
 variable (ι : Bool → tm.Γ tm.k₀) (out : tm.σ → Bool)
 
-abbrev WOp := Option (Option ℕ) × SignType
+private abbrev WOp := Option (Option ℕ) × SignType
 
-def nop : tm.K → WOp := fun _ => (none, 0)
+private def nop : tm.K → WOp := fun _ => (none, 0)
 
-def act (st : Option (Ctl tm)) (im : SignType) (w : tm.K → WOp) (o : Option Bool) :
+private def act (st : Option (Ctl tm)) (im : SignType) (w : tm.K → WOp) (o : Option Bool) :
     Action (nT tm) Bool (Ctl tm) :=
   ⟨im, fun i => ((w ((idx tm).symm i).1).1.map
       (Option.map fun c => decide (((idx tm).symm i).2.val = c)), (w ((idx tm).symm i).1).2),
     o, st⟩
 
-def rd (r : Fin (nT tm) → Option Bool) (k : tm.K) : Option ℕ :=
+private def rd (r : Fin (nT tm) → Option Bool) (k : tm.K) : Option ℕ :=
   readCol tm fun j => r (idx tm (k, j))
 
-def tr (c : Ctl tm) (a : Option Bool) (r : Fin (nT tm) → Option Bool) :
+private def tr (c : Ctl tm) (a : Option Bool) (r : Fin (nT tm) → Option Bool) :
     Action (nT tm) Bool (Ctl tm) :=
   match c with
   | .load =>
@@ -230,6 +244,9 @@ def tr (c : Ctl tm) (a : Option Bool) (r : Fin (nT tm) → Option Bool) :
         none
     | _ => act tm none 0 (nop tm) none
 
+/-- **The simulating multi-tape machine.** Started in control state `load`, it copies its input
+with the symbol encoding $\iota$ onto the input stack of `tm`, simulates `tm` one statement at a
+time, and when `tm` halts in internal state $v$ it outputs the bit $\mathrm{out}(v)$. -/
 def sim : MultiTapeTM (nT tm) Bool (Ctl tm) := MultiTapeTM.ofTr .load (tr tm ι out)
 
 private theorem sim_step {x : List Bool} (c : Ctl tm) (cfg : Cfg (nT tm) Bool (Ctl tm) x)
@@ -242,12 +259,12 @@ private theorem sim_step {x : List Bool} (c : Ctl tm) (cfg : Cfg (nT tm) Bool (C
 
 variable {x : List Bool}
 
-def view (st : Option (Ctl tm)) (ip : Fin (x.length + 2)) (S : tm.K → List ℕ) (d : tm.K → ℤ)
+private def view (st : Option (Ctl tm)) (ip : Fin (x.length + 2)) (S : tm.K → List ℕ) (d : tm.K → ℤ)
     (o : List Bool) : Cfg (nT tm) Bool (Ctl tm) x :=
   ⟨st, ip, fun i => stTape tm (S ((idx tm).symm i).1) ((idx tm).symm i).2,
     fun i => ((S ((idx tm).symm i).1).length : ℤ) + d ((idx tm).symm i).1, o⟩
 
-def wr (op : Option (Option ℕ)) (tape : ℤ → Option Bool) (z : ℤ) (j : Fin (Bm tm + 1)) :
+private def wr (op : Option (Option ℕ)) (tape : ℤ → Option Bool) (z : ℤ) (j : Fin (Bm tm + 1)) :
     ℤ → Option Bool :=
   match op with
   | none => tape
@@ -292,7 +309,7 @@ private theorem rd_top (st : Option (Ctl tm)) (ip : Fin (x.length + 2)) (S : tm.
 
 /-! ### Runs inside a window -/
 
-def Win (H : ℕ) (c : Cfg (nT tm) Bool (Ctl tm) x) : Prop :=
+private def Win (H : ℕ) (c : Cfg (nT tm) Bool (Ctl tm) x) : Prop :=
   ∀ i, -1 ≤ c.workTapePos i ∧ c.workTapePos i ≤ H
 
 private def RW (H : ℕ) (c d : Cfg (nT tm) Bool (Ctl tm) x) : Prop :=
@@ -775,6 +792,13 @@ private theorem encStk_start (x : List Bool) :
   · subst hk; simp [encStk, start, gc]
   · simp [encStk, start, Function.update_of_ne hk]
 
+/-- **Simulating a stack-bounded multi-stack decider.** Let `tm` be a multi-stack machine, $\iota$
+an encoding of bits as input symbols and $\mathrm{out}$ a readout of internal states. If on every
+input $x$ the machine, started in `start tm ι x`, halts in some internal state $v$ with
+$\mathrm{out}(v) = f(x)$, and every stack of every configuration reached has length at most
+$H(|x|)$, then `sim tm ι out` decides $\{x \mid f(x) = \mathrm{true}\}$, uses space at most
+$\mathrm{nT} \cdot (n + H(n) + \mathrm{pushBound} + 2)$ on inputs of length $n$, and halts within
+some time bound. -/
 theorem sim_decides_of_stackBounded (f : List Bool → Bool) (H : ℕ → ℕ)
     (hrun : ∀ x, ∃ T vT ST, (flip bind tm.step)^[T] (some (start tm ι x)) = some ⟨none, vT, ST⟩ ∧
       out vT = f x)

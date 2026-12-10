@@ -27,9 +27,9 @@ within a polynomial bound on the depth and on every register, and the interprete
 
 ## References
 
-- A. Shamir, IP = PSPACE, Journal of the ACM 39(4), 1992.
+- A. Shamir, "IP = PSPACE", Journal of the ACM 39 (1992), 869-877.
 - S. Arora and B. Barak, Computational Complexity: A Modern Approach, Cambridge University
-  Press, 2009, Section 8.4.
+  Press, 2009, Section 8.3.
 -/
 
 namespace Cslib.Complexity.InteractiveProofs
@@ -99,9 +99,8 @@ all-powerful prover, accepting members with probability at least $2/3$ and non-m
 probability at most $1/3$ against every prover) is decidable by a multi-tape Turing machine in
 polynomial space.
 
-Source: A. Shamir, IP = PSPACE, Journal of the ACM 39(4), 1992; S. Arora and B. Barak,
-Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Theorem 8.19,
-the easy inclusion. -/
+Source: A. Shamir, "IP = PSPACE", Journal of the ACM 39 (1992), 869-877; S. Arora and B. Barak,
+Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Section 8.3. -/
 public theorem ip_subset_pspace : IP ⊆ PSPACE := by
   intro L hL
   obtain ⟨s, r, q, Vmsg, Vdec, ⟨hm⟩, ⟨hd⟩, hspec⟩ := exists_optC_spec_of_mem_IP hL

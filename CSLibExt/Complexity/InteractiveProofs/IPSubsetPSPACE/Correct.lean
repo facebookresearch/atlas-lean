@@ -37,6 +37,8 @@ namespace Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
 
 open Function MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 
+/-- **Encoding of bit lists.** The canonical bitstring encoding of a list of bits $l$ is `encL l`.
+-/
 theorem bitEncode_listBool (l : List Bool) : bitEncode l = encL l := by
   induction l with
   | nil => rfl
@@ -63,12 +65,15 @@ private theorem wr_append (x w : List Bool) (p : List (List Bool)) (e : List Boo
   rw [h]
   simp
 
+/-- **Encoded input of the empty transcript.** `wr x w [] = rev (delimit (encL w)) ++ rev (delimit
+(encL x))`. -/
 theorem wr_nil (x w : List Bool) :
     wr x w [] = (delimit (encL w)).reverse ++ (delimit (encL x)).reverse := by
   simp only [wr]
   change (delimit (bitEncode x) ++ (delimit (bitEncode w) ++ [])).reverse = _
   simp [bitEncode_listBool]
 
+/-- **Length of the bit-list encoding.** $|\mathrm{encL}(l)| = 3|l|$. -/
 @[simp] theorem length_encL (l : List Bool) : (encL l).length = 3 * l.length := by
   induction l with
   | nil => rfl
@@ -79,6 +84,8 @@ private theorem wr_append2 (x w : List Bool) (p : List (List Bool)) (m a : List 
       wr x w p) := by
   rw [show p ++ [m, a] = (p ++ [m]) ++ [a] by simp, wr_append, wr_append]
 
+/-- **Reversing the kept form.** The reverse of `wr x w p` is the bitstring encoding of $(x, w,
+p)$. -/
 theorem reverse_wr (x w : List Bool) (p : List (List Bool)) :
     (wr x w p).reverse = bitEncode ((x, w, p) : List Bool × List Bool × List (List Bool)) := by
   simp [wr]
@@ -229,6 +236,8 @@ private theorem rep_append (ps : List (List Bool × List Bool)) (m a : List Bool
     rep (ps ++ [(m, a)]) = delimit a ++ delimit m ++ rep ps := by
   simp [rep, tr_append]
 
+/-- **Length of an extended verifier input.** $|\mathrm{wr}(x, w, p ++ q)| = |\mathrm{wr}(x, w, p)|
++ \sum_{e \in q} |\mathrm{delimit}(\mathrm{encL}(e))|$. -/
 theorem length_wr_append (x w : List Bool) (p : List (List Bool)) :
     ∀ q : List (List Bool), (wr x w (p ++ q)).length =
       (wr x w p).length + (q.map fun e => (delimit (encL e)).length).sum
@@ -300,7 +309,8 @@ private theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Boo
     funext r
     cases r <;> simp [consP, tr_append, Bool.and_assoc]
 
-private theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List (List Bool × List Bool)}
+private theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List
+    (List Bool × List Bool)}
     (hX : u .X = x.reverse) (hC : u .C = w) (hT : u .T = rep ps) (hOK : u .OK = [])
     (hE : u .E = []) (hWR : u .WR = []) (hT2 : u .T2 = []) (hY1 : u .Y1 = [])
     (hn : n + 20 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u)
@@ -1018,7 +1028,8 @@ private theorem foldl_max_eq (f : List Bool → ℕ) :
   | a :: l, c => by
     rw [List.foldl_cons, foldl_max_eq f l]; simp [Nat.max_assoc]
 
-private theorem optC_succ_eq (cap sv : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
+private theorem optC_succ_eq (cap sv : ℕ) (Vmsg : List Bool × List Bool × List
+    (List Bool) → List Bool)
     (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
     (ps : List (List Bool × List Bool)) (k : ℕ) :
     optC cap sv Vmsg Vdec x ps (k + 1) =
@@ -1111,6 +1122,7 @@ private theorem horner_le (m : ℕ) : ∀ (cs : List ℕ) (v : ℕ),
 private theorem bin_one (w : ℕ) : bin (w + 2) 1 = true :: false :: List.replicate w false := by
   simp [bin, bin_zero]
 
+/-- **The numeral of a power of two.** `bin (w + 1) (2 ^ w) = false^w ++ [true]`. -/
 theorem bin_pow : ∀ w, bin (w + 1) (2 ^ w) = List.replicate w false ++ [true]
   | 0 => rfl
   | w + 1 => by
@@ -1182,7 +1194,8 @@ private theorem exec_main2 {n L sv rnd : ℕ} {u : Regs Reg} (hS : u .S = List.r
   funext r
   cases r <;> simp [bin_one, List.replicate_succ, *]
 
-private theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v) (hV3 : u .V3 = [])
+private theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v)
+    (hV3 : u .V3 = [])
     (hCY : u .CY = []) (hY1 : u .Y1 = []) (hY2 : u .Y2 = []) (hn : n + 20 ≤ B)
     (hL : L + 20 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u) :
     Exec body Ω.Ret B n main3 u (update u .V3 (bin Wd (v + v + v))) := by
@@ -1228,6 +1241,13 @@ private theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.rep
   cases r <;> simp [*]
 
 include hmsg hdec in
+/-- **Effect of the main command.** Let $s$, $q$, $r$ be the values at $|x|$ of the coefficient
+lists `cs`, `cq`, `cr`. If the global bounds `GB` hold with register bound $L$ and width $s + 2$,
+$L + 20 \le B$, $40 + \mathrm{dOpt}(q, s, r) \le B$, and $(\sum c) \cdot (|x| + 1)^{|c|} \le L$ for
+each of the three coefficient lists $c$, and the oracles answer with $V_{\mathrm{msg}}$ and
+$V_{\mathrm{dec}}$, then `mainC cs cq cr` runs from the state holding $\mathrm{rev}(x)$ in `X` to a
+state whose register `RES` starts with the bit $2 \cdot 2^s \le 3 \cdot \mathrm{optC}(q, s,
+V_{\mathrm{msg}}, V_{\mathrm{dec}}, x, [\,], r)$. -/
 theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
     (g : GB Vmsg x (hv cs x.length) (hv cq x.length) (hv cr x.length) (hv cs x.length + 2) L)
     (hL : L + 20 ≤ B)

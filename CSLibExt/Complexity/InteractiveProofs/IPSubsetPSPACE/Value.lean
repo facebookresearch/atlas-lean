@@ -56,6 +56,8 @@ def enumLE : ℕ → List Bool → List (List Bool)
   | 0, σ => [σ]
   | d + 1, σ => σ :: (enumLE d (false :: σ) ++ enumLE d (true :: σ))
 
+/-- **Members of the coin enumeration.** $w \in$ `enumC d σ` exactly when $w = u ++ σ$ for some $u$
+of length $d$. -/
 theorem mem_enumC : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumC d σ ↔ ∃ u, u.length = d ∧ w = u ++ σ
   | 0, σ, w => by simp [enumC]
   | d + 1, σ, w => by
@@ -129,11 +131,13 @@ def consP (w : List Bool) : List (List Bool) → List (List Bool × List Bool) �
   | _, [] => true
   | p, (m, a) :: rest => decide (Vmsg (x, w, p) = m) && consP w (p ++ [m, a]) rest
 
+/-- **Transcripts of an extension.** `tr (ps ++ [(m, a)]) = tr ps ++ [m, a]`. -/
 theorem tr_append (ps : List (List Bool × List Bool)) (m a : List Bool) :
     tr (ps ++ [(m, a)]) = tr ps ++ [m, a] := by
   simp [tr]
 
-private theorem consP_append (w : List Bool) (m a : List Bool) : ∀ (ps : List (List Bool × List Bool))
+private theorem consP_append (w : List Bool) (m a : List Bool) : ∀ (ps : List
+    (List Bool × List Bool))
     (p : List (List Bool)), consP Vmsg x w p (ps ++ [(m, a)]) =
       (consP Vmsg x w p ps && decide (Vmsg (x, w, p ++ tr ps) = m))
   | [], p => by simp [consP, tr]
