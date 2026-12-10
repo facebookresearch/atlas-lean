@@ -82,12 +82,13 @@ private theorem unique_qr_factors {Q P : unitaryGroup (Fin n) 𝕜} {R S : Matri
   have hunit : P⁻¹ * Q = 1 := Subtype.ext hw
   exact ⟨(inv_mul_eq_one.mp hunit).symm, by simpa [hw] using hWR⟩
 
-/-- **Normalized QR factorization.** For a real or complex square matrix with linearly
-independent columns, there is exactly one pair consisting of a unitary matrix $Q$ and an
-upper triangular matrix $R$ with positive real diagonal entries for which $A=QR$.
+/-- **Normalized QR factorization.** Let $A$ be an $n\times n$ matrix over $\mathbb R$ or
+$\mathbb C$ with independent columns, allowing $n=0$. There is a unique pair $(Q,R)$ with
+$A=QR$, where $Q$ is unitary and $R$ is upper triangular with positive real diagonal entries.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., §7D, 7.58, p. 264, for positive matrix
-size (chapter assumptions, p. 227). -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, §7D, 7.58, p. 264
+(https://linear.axler.net/LADR4e.pdf#page=278), for positive matrix size
+(chapter assumptions, p. 227). -/
 theorem existsUnique_unitary_mul_upperTriangular (A : Matrix (Fin n) (Fin n) 𝕜)
     (hA : LinearIndependent 𝕜 A.col) :
     ∃! p : unitaryGroup (Fin n) 𝕜 × Matrix (Fin n) (Fin n) 𝕜,
