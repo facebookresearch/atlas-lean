@@ -28,7 +28,7 @@ $16 \langle f_1, \langle f_2, f_3 \rangle \rangle + t$, where $\langle \cdot, \c
 Cantor pairing. -/
 def code3 (tag f₁ f₂ f₃ : ℕ) : ℕ := 16 * Nat.pair f₁ (Nat.pair f₂ f₃) + tag
 
-theorem code3_inj {t f₁ f₂ f₃ t' g₁ g₂ g₃ : ℕ} (ht : t < 16) (ht' : t' < 16)
+private theorem code3_inj {t f₁ f₂ f₃ t' g₁ g₂ g₃ : ℕ} (ht : t < 16) (ht' : t' < 16)
     (h : code3 t f₁ f₂ f₃ = code3 t' g₁ g₂ g₃) : t = t' ∧ f₁ = g₁ ∧ f₂ = g₂ ∧ f₃ = g₃ := by
   unfold code3 at h
   have h1 : t = t' := by omega
@@ -38,7 +38,7 @@ theorem code3_inj {t f₁ f₂ f₃ t' g₁ g₂ g₃ : ℕ} (ht : t < 16) (ht' 
   rw [Nat.pair_eq_pair] at h3
   exact ⟨h1, rfl, h3⟩
 
-theorem code3_lt {t f₁ f₂ f₃ M : ℕ} (ht : t < 16) (h₁ : f₁ < M) (h₂ : f₂ < M) (h₃ : f₃ < M) :
+private theorem code3_lt {t f₁ f₂ f₃ M : ℕ} (ht : t < 16) (h₁ : f₁ < M) (h₂ : f₂ < M) (h₃ : f₃ < M) :
     code3 t f₁ f₂ f₃ < 16 * (M ^ 2 + 1) ^ 2 := by
   unfold code3
   have hp := Nat.pair_lt_max_add_one_sq f₂ f₃
@@ -61,14 +61,14 @@ def ob : Option Bool → ℕ
   | some false => 1
   | some true => 2
 
-theorem ob_lt (a : Option Bool) : ob a < 3 := by cases a with
+private theorem ob_lt (a : Option Bool) : ob a < 3 := by cases a with
   | none => decide
   | some b => cases b <;> decide
 
-theorem ob_inj {a a' : Option Bool} (h : ob a = ob a') : a = a' := by
+private theorem ob_inj {a a' : Option Bool} (h : ob a = ob a') : a = a' := by
   rcases a with _ | _ | _ <;> rcases a' with _ | _ | _ <;> simp_all [ob]
 
-theorem toNat_inj {b b' : Bool} (h : b.toNat = b'.toNat) : b = b' := by
+private theorem toNat_inj {b b' : Bool} (h : b.toNat = b'.toNat) : b = b' := by
   cases b <;> cases b' <;> simp_all
 
 /-! ### Bits of a windowed configuration -/
@@ -97,12 +97,12 @@ def Bit.code {N m k D : ℕ} : Bit N m k D → ℕ
 /-- **Number of bit positions.** $N + m + 2 + 2kD$. -/
 def bitW (N m k D : ℕ) : ℕ := N + m + 2 + 2 * (k * D)
 
-theorem lt_mul_of_lt {i u k D : ℕ} (hi : i < k) (hu : u < D) : i * D + u < k * D := by
+private theorem lt_mul_of_lt {i u k D : ℕ} (hi : i < k) (hu : u < D) : i * D + u < k * D := by
   have : (i + 1) * D ≤ k * D := Nat.mul_le_mul_right D hi
   rw [Nat.succ_mul] at this
   omega
 
-theorem mul_add_inj {i u i' u' D : ℕ} (hu : u < D) (hu' : u' < D)
+private theorem mul_add_inj {i u i' u' D : ℕ} (hu : u < D) (hu' : u' < D)
     (h : i * D + u = i' * D + u') : i = i' ∧ u = u' := by
   rcases lt_trichotomy i i' with hl | rfl | hl
   · have : (i + 1) * D ≤ i' * D := Nat.mul_le_mul_right D hl
@@ -228,7 +228,7 @@ def Sig.fields {k : ℕ} : Sig k → ℕ × ℕ × ℕ
   | wrAny i => (5, i, 0)
   | out b => (6, b.toNat, 0)
 
-theorem Sig.fields_injective {k : ℕ} : Function.Injective (Sig.fields (k := k)) := by
+private theorem Sig.fields_injective {k : ℕ} : Function.Injective (Sig.fields (k := k)) := by
   intro a a' h
   cases a <;> cases a' <;> simp only [Sig.fields, Prod.mk.injEq] at h <;>
     first
@@ -240,7 +240,7 @@ theorem Sig.fields_injective {k : ℕ} : Function.Injective (Sig.fields (k := k)
        | (rw [Fin.val_inj] at h1; subst h1; rfl)
        | (rw [toNat_inj h1]))
 
-theorem Sig.fields_lt {k : ℕ} (s : Sig k) :
+private theorem Sig.fields_lt {k : ℕ} (s : Sig k) :
     s.fields.1 < k + 8 ∧ s.fields.2.1 < k + 8 ∧ s.fields.2.2 < k + 8 := by
   cases s with
   | inL => simp [Sig.fields]

@@ -26,22 +26,22 @@ namespace Cslib.Complexity.TQBF.Machine.Explicit
 open Cslib.Turing.MultiTapeTM Cslib.Complexity.TQBF.Reach
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding Cslib.Logic.LegacyPL
 
-theorem map_val_finRange (n : ℕ) : (List.finRange n).map Fin.val = List.range n := by
+private theorem map_val_finRange (n : ℕ) : (List.finRange n).map Fin.val = List.range n := by
   apply List.ext_getElem
   · simp
   · intro i h1 h2
     simp
 
-theorem flatMap_finRange {X : Type*} (n : ℕ) (F : ℕ → List X) :
+private theorem flatMap_finRange {X : Type*} (n : ℕ) (F : ℕ → List X) :
     (List.finRange n).flatMap (fun j : Fin n => F j.val) = (List.range n).flatMap F := by
   rw [← map_val_finRange, List.flatMap_map]
 
-theorem map_finRange {X : Type*} (n : ℕ) (F : ℕ → X) :
+private theorem map_finRange {X : Type*} (n : ℕ) (F : ℕ → X) :
     (List.finRange n).map (fun j : Fin n => F j.val) = (List.range n).map F := by
   rw [← map_val_finRange, List.map_map]
   rfl
 
-theorem flatMap_cells {X : Type*} (K D : ℕ) (G : ℕ → ℕ → Bool → List X) :
+private theorem flatMap_cells {X : Type*} (K D : ℕ) (G : ℕ → ℕ → Bool → List X) :
     (List.finRange K).flatMap (fun i : Fin K =>
         (List.finRange D).flatMap (fun u : Fin D => G i u false ++ G i u true)) =
       (List.finRange K).flatMap (fun i : Fin K =>
@@ -50,7 +50,7 @@ theorem flatMap_cells {X : Type*} (K D : ℕ) (G : ℕ → ℕ → Bool → List
   intro i _
   exact flatMap_finRange D (fun u => G i u false ++ G i u true)
 
-theorem flatMap_pairs (t D : ℕ) :
+private theorem flatMap_pairs (t D : ℕ) :
     (List.range D).flatMap (fun u => [t + 2 * u, t + 2 * u + 1]) = List.range' t (2 * D) := by
   induction D with
   | zero => rfl
@@ -59,7 +59,7 @@ theorem flatMap_pairs (t D : ℕ) :
       List.append_nil, show 2 * (D + 1) = 2 * D + 2 by ring, ← List.range'_append_1]
     rfl
 
-theorem flatMap_cellCodes (s K D : ℕ) :
+private theorem flatMap_cellCodes (s K D : ℕ) :
     (List.range K).flatMap (fun i => (List.range D).flatMap
       (fun u => [s + 2 * (i * D + u), s + 2 * (i * D + u) + 1])) =
       List.range' s (2 * (K * D)) := by
@@ -78,13 +78,13 @@ theorem flatMap_cellCodes (s K D : ℕ) :
     congr 1
     ring
 
-theorem range'_zero (n : ℕ) : List.range' 0 n = List.range n := List.range_eq_range'.symm
+private theorem range'_zero (n : ℕ) : List.range' 0 n = List.range n := List.range_eq_range'.symm
 
 variable {k : ℕ} (c : Code k) (b : Bounds)
 
 /-! ### The prefix -/
 
-theorem qPrefix_eq (n : ℕ) :
+private theorem qPrefix_eq (n : ℕ) :
     qPrefix (WN c b n) (b.levels n) (GN c b n) =
       prefixN c b n (List.range (WN c b n)) (List.range (2 * WN c b n)) (List.range (b.levels n))
         (List.range (GN c b n)) := by
@@ -101,7 +101,7 @@ theorem qPrefix_eq (n : ℕ) :
 
 /-! ### The level clauses -/
 
-theorem lvlsMat_eq (n : ℕ) :
+private theorem lvlsMat_eq (n : ℕ) :
     lvlsMat (WN c b n) (b.levels n) 0 = lvlN c b n (List.range (WN c b n)) (List.range (b.levels n)) := by
   simp only [lvlsMat, lvlN, Nat.sub_zero, range'_zero]
   apply List.flatMap_congr
@@ -124,18 +124,18 @@ variable (x : List Bool)
 /-- The parameters of the step circuit on `x`. -/
 local notation "𝒫" => prmOf c b x
 
-theorem P_W : (𝒫).width = WN c b x.length := rfl
+private theorem P_W : (𝒫).width = WN c b x.length := rfl
 
-theorem P_G : (𝒫).codes = GN c b x.length := rfl
+private theorem P_G : (𝒫).codes = GN c b x.length := rfl
 
-theorem P_N : (𝒫).states = c.stateBound := rfl
+private theorem P_N : (𝒫).states = c.stateBound := rfl
 
-theorem P_m : (𝒫).positions = x.length + 2 := rfl
+private theorem P_m : (𝒫).positions = x.length + 2 := rfl
 
-theorem tape_cell_nil (z : ℤ) : Code.Tape.cell (([], []) : Code.Tape) z = none := by
+private theorem tape_cell_nil (z : ℤ) : Code.Tape.cell (([], []) : Code.Tape) z = none := by
   rcases z with z | z <;> rfl
 
-theorem encF_init (j : Fin (𝒫).width) :
+private theorem encF_init (j : Fin (𝒫).width) :
     (𝒫).encF Code.Config.init j =
       (decide ((j : ℕ) = 0) || decide ((j : ℕ) = c.stateBound + 1)) := by
   have hN := P_N c b x
@@ -182,7 +182,7 @@ theorem encF_init (j : Fin (𝒫).width) :
     unfold Prm.encF
     simp [h, h0, h1]
 
-theorem initCNF_eq :
+private theorem initCNF_eq :
     initCNF (𝒫).width ((𝒫).encF Code.Config.init) = initN c (List.range (WN c b x.length)) := by
   unfold initCNF initN
   rw [← map_finRange]
@@ -190,7 +190,7 @@ theorem initCNF_eq :
   intro j _
   rw [encF_init]
 
-theorem acc_eq :
+private theorem acc_eq :
     relabel ((𝒫).width + ·) [[(((Bit.ov : (𝒫).BlockBit).idx : ℕ), true)]] =
       [[(WN c b x.length + (c.stateBound + mN x.length + 1), true)]] := rfl
 
@@ -203,29 +203,29 @@ local notation "ℐ" => b.levels x.length
 local notation "μ" => Sum.elim (xLoc (Prm.width (prmOf c b x)) (b.levels x.length))
   (Prm.aloc (prmOf c b x) (b.levels x.length))
 
-theorem levels_pos : b.levels x.length = (b.levels x.length - 1) + 1 := by
+private theorem levels_pos : b.levels x.length = (b.levels x.length - 1) + 1 := by
   unfold Bounds.levels; omega
 
-theorem xLoc_eq (j : Fin (𝒫).width) : xLoc (𝒫).width ℐ j = xBN c b x.length + j := by
+private theorem xLoc_eq (j : Fin (𝒫).width) : xLoc (𝒫).width ℐ j = xBN c b x.length + j := by
   rw [levels_pos b x]
   rfl
 
-theorem yLoc_eq (j : Fin (𝒫).width) : yLoc (𝒫).width ℐ j = yBN c b x.length + j := by
+private theorem yLoc_eq (j : Fin (𝒫).width) : yLoc (𝒫).width ℐ j = yBN c b x.length + j := by
   rw [levels_pos b x]
   simp only [yLoc, wLoc, yBN, xBN, lvlBase, P_W]
   omega
 
-theorem mu_inl (bt : (𝒫).BlockBit) : μ (Sum.inl bt.idx) = xBN c b x.length + bt.code := by
+private theorem mu_inl (bt : (𝒫).BlockBit) : μ (Sum.inl bt.idx) = xBN c b x.length + bt.code := by
   simp only [Sum.elim_inl, xLoc_eq]
   rfl
 
-theorem mu_inr (a : (𝒫).Nm') : μ (Sum.inr a) = auxN c b x.length + a.code := rfl
+private theorem mu_inr (a : (𝒫).Nm') : μ (Sum.inr a) = auxN c b x.length + a.code := rfl
 
-theorem defClauses_map (y : ℕ) (g : Gate (𝒫).Wire) :
+private theorem defClauses_map (y : ℕ) (g : Gate (𝒫).Wire) :
     defClauses y (g.map μ) = defC y g.1 (g.2.map fun l => (μ l.1, l.2)) := by
   rw [defC_eq]; rfl
 
-theorem symIs_eq (p : ℕ) (a : Option Bool) :
+private theorem symIs_eq (p : ℕ) (a : Option Bool) :
     decide (Code.Config.inputSym x p = a) = symIs x p a := by
   unfold Code.Config.inputSym symIs
   by_cases hp : p = 0
@@ -245,7 +245,7 @@ theorem symIs_eq (p : ℕ) (a : Option Bool) :
       | none => simp; omega
       | some bb => simp [hp]; omega
 
-theorem w_inS (a : Option Bool) :
+private theorem w_inS (a : Option Bool) :
     defClauses ((𝒫).aloc ℐ (.inS a)) (((𝒫).gate (.inS a)).map μ) =
       clInS c b x.length x (List.range (mN x.length)) a := by
   rw [defClauses_map]
@@ -260,11 +260,11 @@ theorem w_inS (a : Option Bool) :
     intro p _
     exact symIs_eq x p a
 
-theorem readLits_map (i : Fin (𝒫).tapes) (w : Option Bool) :
+private theorem readLits_map (i : Fin (𝒫).tapes) (w : Option Bool) :
     ((𝒫).readLits i w).map (fun l => (μ l.1, l.2)) = readN c b x.length i w := by
   cases w <;> rfl
 
-theorem w_sit (t : Fin (𝒫).entries) :
+private theorem w_sit (t : Fin (𝒫).entries) :
     defClauses ((𝒫).aloc ℐ (.sit t)) (((𝒫).gate (.sit t)).map μ) = clSit c b x.length t := by
   rw [defClauses_map]
   unfold clSit
@@ -277,36 +277,36 @@ theorem w_sit (t : Fin (𝒫).entries) :
   · rename_i h1 h2; exact absurd h2 h1
   · rfl
 
-theorem w_sig (s : Sig (𝒫).tapes) :
+private theorem w_sig (s : Sig (𝒫).tapes) :
     defClauses ((𝒫).aloc ℐ (.sig s)) (((𝒫).gate (.sig s)).map μ) = clSig c b x.length s := by
   rw [defClauses_map]
   unfold clSig
   simp only [Prm.gate, List.map_map, Function.comp_def]
   rfl
 
-theorem w_keep (i : Fin (𝒫).tapes) (bb : Bool) :
+private theorem w_keep (i : Fin (𝒫).tapes) (bb : Bool) :
     defClauses ((𝒫).aloc ℐ (.keep i bb)) (((𝒫).gate (.keep i bb)).map μ) =
       clKeep c b x.length i bb := by
   rw [defClauses_map]; rfl
 
-theorem w_hc (i : Fin (𝒫).tapes) (bb : Bool) :
+private theorem w_hc (i : Fin (𝒫).tapes) (bb : Bool) :
     defClauses ((𝒫).aloc ℐ (.hc i bb)) (((𝒫).gate (.hc i bb)).map μ) =
       clHc c b x.length i bb := by
   cases bb <;> (rw [defClauses_map]; rfl)
 
-theorem w_aL (p : Fin (𝒫).positions) :
+private theorem w_aL (p : Fin (𝒫).positions) :
     defClauses ((𝒫).aloc ℐ (.aL p)) (((𝒫).gate (.aL p)).map μ) = clAL c b x.length p := by
   rw [defClauses_map]; rfl
 
-theorem w_aR (p : Fin (𝒫).positions) :
+private theorem w_aR (p : Fin (𝒫).positions) :
     defClauses ((𝒫).aloc ℐ (.aR p)) (((𝒫).gate (.aR p)).map μ) = clAR c b x.length p := by
   rw [defClauses_map]; rfl
 
-theorem w_aS (p : Fin (𝒫).positions) :
+private theorem w_aS (p : Fin (𝒫).positions) :
     defClauses ((𝒫).aloc ℐ (.aS p)) (((𝒫).gate (.aS p)).map μ) = clAS c b x.length p := by
   rw [defClauses_map]; rfl
 
-theorem oldL_map (i : Fin (𝒫).tapes) (v : Fin (𝒫).window) (bb : Bool) :
+private theorem oldL_map (i : Fin (𝒫).tapes) (v : Fin (𝒫).window) (bb : Bool) :
     (μ ((𝒫).oldL i v bb).1, ((𝒫).oldL i v bb).2) = oldN c b x.length i v bb := by
   unfold Prm.oldL oldN
   by_cases h : (v : ℕ) = (𝒫).radius
@@ -319,7 +319,7 @@ theorem oldL_map (i : Fin (𝒫).tapes) (v : Fin (𝒫).window) (bb : Bool) :
     simp only [this, decide_false, Bool.cond_false]
     rfl
 
-theorem w_cL (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
+private theorem w_cL (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
     defClauses ((𝒫).aloc ℐ (.cL i u bb)) (((𝒫).gate (.cL i u bb)).map μ) =
       clCL c b x.length i u bb := by
   rw [defClauses_map]
@@ -334,7 +334,7 @@ theorem w_cL (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
     simp only [List.map_cons, List.map_nil, oldL_map]
     rfl
 
-theorem w_cR (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
+private theorem w_cR (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
     defClauses ((𝒫).aloc ℐ (.cR i u bb)) (((𝒫).gate (.cR i u bb)).map μ) =
       clCR c b x.length i u bb := by
   rw [defClauses_map]
@@ -351,7 +351,7 @@ theorem w_cR (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
     simp only [List.map_cons, List.map_nil, oldL_map]
     rfl
 
-theorem w_cS (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
+private theorem w_cS (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
     defClauses ((𝒫).aloc ℐ (.cS i u bb)) (((𝒫).gate (.cS i u bb)).map μ) =
       clCS c b x.length i u bb := by
   rw [defClauses_map]
@@ -359,13 +359,13 @@ theorem w_cS (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
   simp only [Prm.gate, List.map_cons, List.map_nil, oldL_map]
   rfl
 
-theorem w_oK : defClauses ((𝒫).aloc ℐ .oK) (((𝒫).gate .oK).map μ) = clOK c b x.length := by
+private theorem w_oK : defClauses ((𝒫).aloc ℐ .oK) (((𝒫).gate .oK).map μ) = clOK c b x.length := by
   rw [defClauses_map]; rfl
 
-theorem w_oN : defClauses ((𝒫).aloc ℐ .oN) (((𝒫).gate .oN).map μ) = clON c b x.length := by
+private theorem w_oN : defClauses ((𝒫).aloc ℐ .oN) (((𝒫).gate .oN).map μ) = clON c b x.length := by
   rw [defClauses_map]; rfl
 
-theorem wires_eq :
+private theorem wires_eq :
     (allNm (𝒫).entries (𝒫).positions (𝒫).tapes (𝒫).window).flatMap
         (fun a => defClauses ((𝒫).aloc ℐ a) (((𝒫).gate a).map μ)) =
       wInS c b x.length x (List.range (mN x.length)) ++ (wSit c b x.length ++
@@ -385,15 +385,15 @@ theorem wires_eq :
 
 /-! ### The output gates of the step circuit -/
 
-theorem outG_idx (bt : (𝒫).BlockBit) : (𝒫).outG bt.idx = (𝒫).outGate bt := by
+private theorem outG_idx (bt : (𝒫).BlockBit) : (𝒫).outG bt.idx = (𝒫).outGate bt := by
   have h : ∃ b' : (𝒫).BlockBit, b'.idx = bt.idx := ⟨bt, rfl⟩
   simp only [Prm.outG, h, ↓reduceDIte]
   rw [Bit.idx_injective h.choose_spec]
 
-theorem yLoc_idx (bt : (𝒫).BlockBit) : yLoc (𝒫).width ℐ bt.idx = yBN c b x.length + bt.code := by
+private theorem yLoc_idx (bt : (𝒫).BlockBit) : yLoc (𝒫).width ℐ bt.idx = yBN c b x.length + bt.code := by
   rw [yLoc_eq]; rfl
 
-theorem o_st (q : Fin (𝒫).states) :
+private theorem o_st (q : Fin (𝒫).states) :
     defClauses (yLoc (𝒫).width ℐ (Bit.st q).idx) (((𝒫).outG (Bit.st q).idx).map μ) =
       outSt c b x.length q := by
   rw [outG_idx, yLoc_idx, defClauses_map]
@@ -401,15 +401,15 @@ theorem o_st (q : Fin (𝒫).states) :
   simp only [Prm.outGate, List.map_map, Function.comp_def]
   rfl
 
-theorem moveN_zero (n q : ℕ) : moveN n q 0 = Code.Config.moveInput n q 0 := rfl
+private theorem moveN_zero (n q : ℕ) : moveN n q 0 = Code.Config.moveInput n q 0 := rfl
 
-theorem moveN_two (n q : ℕ) : moveN n q 2 = Code.Config.moveInput n q 2 := by
+private theorem moveN_two (n q : ℕ) : moveN n q 2 = Code.Config.moveInput n q 2 := by
   unfold moveN Code.Config.moveInput
   by_cases h : q + 1 < n + 1
   · simp [h]; omega
   · simp [h]; omega
 
-theorem o_ip (p : Fin (𝒫).positions) :
+private theorem o_ip (p : Fin (𝒫).positions) :
     defClauses (yLoc (𝒫).width ℐ (Bit.ip p).idx) (((𝒫).outG (Bit.ip p).idx).map μ) =
       outIp c b x.length (List.range (mN x.length)) p := by
   rw [outG_idx, yLoc_idx, defClauses_map]
@@ -430,26 +430,26 @@ theorem o_ip (p : Fin (𝒫).positions) :
   rw [e1 _ _ _ rfl, e1 _ _ _ rfl, e1 _ _ _ rfl]
   rfl
 
-theorem o_cell (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
+private theorem o_cell (i : Fin (𝒫).tapes) (u : Fin (𝒫).window) (bb : Bool) :
     defClauses (yLoc (𝒫).width ℐ (Bit.cell i u bb).idx) (((𝒫).outG (Bit.cell i u bb).idx).map μ) =
       outCell c b x.length i u bb := by
   rw [outG_idx, yLoc_idx, defClauses_map]; rfl
 
-theorem o_ow : defClauses (yLoc (𝒫).width ℐ (Bit.ow : (𝒫).BlockBit).idx)
+private theorem o_ow : defClauses (yLoc (𝒫).width ℐ (Bit.ow : (𝒫).BlockBit).idx)
     (((𝒫).outG (Bit.ow : (𝒫).BlockBit).idx).map μ) = outOw c b x.length := by
   rw [outG_idx, yLoc_idx, defClauses_map]; rfl
 
-theorem o_ov : defClauses (yLoc (𝒫).width ℐ (Bit.ov : (𝒫).BlockBit).idx)
+private theorem o_ov : defClauses (yLoc (𝒫).width ℐ (Bit.ov : (𝒫).BlockBit).idx)
     (((𝒫).outG (Bit.ov : (𝒫).BlockBit).idx).map μ) = outOv c b x.length := by
   rw [outG_idx, yLoc_idx, defClauses_map]; rfl
 
 /-- The bits of a block, in increasing position. -/
-def allBits : List (𝒫).BlockBit :=
+private def allBits : List (𝒫).BlockBit :=
   (List.finRange (𝒫).states).map .st ++ ((List.finRange (𝒫).positions).map .ip ++ ([.ow, .ov] ++
     (List.finRange (𝒫).tapes).flatMap fun i =>
       (List.finRange (𝒫).window).flatMap fun u => [.cell i u false, .cell i u true]))
 
-theorem finRange_W : List.finRange (𝒫).width = (allBits c b x).map Bit.idx := by
+private theorem finRange_W : List.finRange (𝒫).width = (allBits c b x).map Bit.idx := by
   apply List.map_injective_iff.mpr Fin.val_injective
   rw [map_val_finRange, List.map_map]
   simp only [allBits, List.map_append, List.map_map, List.map_cons, List.map_nil,
@@ -477,7 +477,7 @@ theorem finRange_W : List.finRange (𝒫).width = (allBits c b x).map Bit.idx :=
   simp only [Prm.width, bitW]
   omega
 
-theorem outs_eq :
+private theorem outs_eq :
     (List.finRange (𝒫).width).flatMap
         (fun j => defClauses (yLoc (𝒫).width ℐ j) (((𝒫).outG j).map μ)) =
       oSt c b x.length ++ oRest c b x.length (List.range (mN x.length))
@@ -489,7 +489,7 @@ theorem outs_eq :
     flatMap_cells (G := outCell c b x.length), oSt, oRest, List.append_assoc]
   rfl
 
-theorem stepCNF_eq :
+private theorem stepCNF_eq :
     (𝒫).stepCNF ℐ = stepN c b x.length x (List.range (mN x.length))
       (List.range (DN b x.length)) := by
   unfold Prm.stepCNF Circuit.cnf

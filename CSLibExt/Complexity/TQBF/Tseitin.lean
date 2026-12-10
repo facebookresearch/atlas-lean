@@ -53,11 +53,11 @@ def eval (f : α → Bool) (g : Gate α) : Bool :=
 $(o, L')$ where $L'$ replaces every literal $(w, b)$ of $L$ by $(m(w), b)$. -/
 def map (m : α → β) (g : Gate α) : Gate β := (g.1, g.2.map fun l => (m l.1, l.2))
 
-theorem eval_map (m : α → β) (f : β → Bool) (g : Gate α) : (g.map m).eval f = g.eval (f ∘ m) := by
+private theorem eval_map (m : α → β) (f : β → Bool) (g : Gate α) : (g.map m).eval f = g.eval (f ∘ m) := by
   rcases g with ⟨o, L⟩
   cases o <;> simp [map, eval, Function.comp_def]
 
-theorem eval_congr {f f' : α → Bool} {g : Gate α} (h : ∀ l ∈ g.2, f l.1 = f' l.1) :
+private theorem eval_congr {f f' : α → Bool} {g : Gate α} (h : ∀ l ∈ g.2, f l.1 = f' l.1) :
     g.eval f = g.eval f' := by
   rcases g with ⟨o, L⟩
   have hl : ∀ l ∈ L, (f l.1 == l.2) = (f' l.1 == l.2) := fun l hl => by rw [h l hl]
@@ -169,7 +169,7 @@ theorem satisfies_defClauses (σ : ℕ → Bool) (y : ℕ) (g : Gate ℕ) :
         · exact Or.inl rfl
         · exact Or.inr (hiff.1 hy l hl)
 
-theorem mem_defClauses {y : ℕ} {g : Gate ℕ} {c : CNFClause} (hc : c ∈ defClauses y g)
+private theorem mem_defClauses {y : ℕ} {g : Gate ℕ} {c : CNFClause} (hc : c ∈ defClauses y g)
     {l : ℕ × Bool} (hl : l ∈ c) : l.1 = y ∨ ∃ l' ∈ g.2, l.1 = l'.1 := by
   rcases g with ⟨o, L⟩
   cases o
@@ -222,7 +222,7 @@ def approx (x : ι → Bool) : ℕ → ν → Bool
 $v_{r(a)+1}(a)$, the approximation of depth one more than the rank of $a$. -/
 def val (x : ι → Bool) (a : ν) : Bool := C.approx x (C.rank a + 1) a
 
-theorem approx_eq_approx (x : ι → Bool) :
+private theorem approx_eq_approx (x : ι → Bool) :
     ∀ (d e : ℕ) (a : ν), C.rank a < d → C.rank a < e → C.approx x d a = C.approx x e a := by
   intro d
   induction d with
@@ -237,7 +237,7 @@ theorem approx_eq_approx (x : ι → Bool) :
     · have := C.rank_lt a l hl b hw
       exact ih e b (by omega) (by omega)
 
-theorem approx_eq_val (x : ι → Bool) {d : ℕ} {a : ν} (h : C.rank a < d) :
+private theorem approx_eq_val (x : ι → Bool) {d : ℕ} {a : ν} (h : C.rank a < d) :
     C.approx x d a = C.val x a :=
   C.approx_eq_approx x d _ a h (by omega)
 
@@ -252,7 +252,7 @@ theorem val_spec (x : ι → Bool) (a : ν) :
   · exact C.approx_eq_val x (C.rank_lt a l hl b hw)
 
 /-- The circuit's values are the only solution of the gate equations. -/
-theorem eq_val (x : ι → Bool) {v : ν → Bool}
+private theorem eq_val (x : ι → Bool) {v : ν → Bool}
     (hv : ∀ a, v a = (C.gate a).eval (Sum.elim x v)) : v = C.val x := by
   have key : ∀ n, ∀ a, C.rank a < n → v a = C.val x a := by
     intro n

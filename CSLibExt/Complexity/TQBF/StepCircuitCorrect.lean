@@ -33,7 +33,7 @@ open Cslib.Turing.MultiTapeTM
 /-- **The first matching entry of an association list.** For a property $Q$ that fails at the
 default $d$: some entry $t$ of $L$ has key $K$, satisfies $Q$ and has no earlier entry with the same
 key iff $Q$ holds of the value that $L$ associates with $K$ (or of $d$ if there is none). -/
-theorem exists_first_iff {κ β : Type*} [DecidableEq κ] (L : List (κ × β)) (K : κ) (Q : β → Prop)
+private theorem exists_first_iff {κ β : Type*} [DecidableEq κ] (L : List (κ × β)) (K : κ) (Q : β → Prop)
     (d : β) (hd : ¬ Q d) :
     (∃ t : Fin L.length, Q L[t].2 ∧ L[t].1 = K ∧
       ∀ t' : Fin L.length, t' < t → L[t'].1 ≠ L[t].1) ↔ Q ((L.lookup K).getD d) := by
@@ -118,12 +118,12 @@ theorem encF_idx (e : Code.Config P.tapes) (b : P.BlockBit) : P.encF e b.idx = P
 /-- **The action taken from a configuration.** The halting action if $e$ has halted, and otherwise
 the action of the code at the state of $e$, the input symbol under its input head and the symbols
 under its work heads. -/
-def effAct (e : Code.Config P.tapes) : CodeAction P.tapes :=
+private def effAct (e : Code.Config P.tapes) : CodeAction P.tapes :=
   match e.state with
   | none => CodeAction.halt
   | some q => P.code.act q (Code.Config.inputSym P.input e.inputPos) fun i => (e.tapes i).read
 
-theorem step_eq_apply (e : Code.Config P.tapes) :
+private theorem step_eq_apply (e : Code.Config P.tapes) :
     Code.Config.step P.code P.input e = Code.Config.apply P.input (P.effAct e) e := by
   rcases e with ⟨st, p, tp, o⟩
   cases st with
@@ -142,12 +142,12 @@ structure Valid (e : Code.Config P.tapes) : Prop where
 
 /-- **A table entry fires.** Entry $t$ is effective, its key state is below $N$, and its key is the
 state of $e$, the input symbol under the input head and the symbols under the work heads. -/
-def SitCond (e : Code.Config P.tapes) (t : Fin P.entries) : Prop :=
+private def SitCond (e : Code.Config P.tapes) (t : Fin P.entries) : Prop :=
   ((P.code.table[t]).1.1 < P.states ∧ P.Effective t) ∧ e.state = some (P.code.table[t]).1.1 ∧
     Code.Config.inputSym P.input e.inputPos = (P.code.table[t]).1.2.1 ∧
     ∀ i, (e.tapes i).read = (P.code.table[t]).1.2.2 i
 
-theorem exists_sitCond_iff {e : Code.Config P.tapes} (he : P.Valid e) (Q : CodeAction P.tapes → Prop)
+private theorem exists_sitCond_iff {e : Code.Config P.tapes} (he : P.Valid e) (Q : CodeAction P.tapes → Prop)
     (hQ : ¬ Q CodeAction.halt) :
     (∃ t : Fin P.entries, Q (P.code.table[t]).2 ∧ P.SitCond e t) ↔ Q (P.effAct e) := by
   unfold effAct SitCond
@@ -182,18 +182,18 @@ local notation "V" => P.circ.val (P.encF e)
 /-- The values of all wires of the step circuit on the block of `e`. -/
 local notation "fv" => Sum.elim (P.encF e) (P.circ.val (P.encF e))
 
-theorem val_eq (a : P.Nm') : V a = (P.gate a).eval fv := P.circ.val_spec _ a
+private theorem val_eq (a : P.Nm') : V a = (P.gate a).eval fv := P.circ.val_spec _ a
 
-theorem fv_bitL (b : P.BlockBit) (pol : Bool) : fv (P.bitL b pol).1 = P.enc e b := by
+private theorem fv_bitL (b : P.BlockBit) (pol : Bool) : fv (P.bitL b pol).1 = P.enc e b := by
   simp [bitL, encF_idx]
 
-theorem fv_nmL (a : P.Nm') (pol : Bool) : fv (P.nmL a pol).1 = V a := rfl
+private theorem fv_nmL (a : P.Nm') (pol : Bool) : fv (P.nmL a pol).1 = V a := rfl
 
-@[simp] theorem bitL_snd (b : P.BlockBit) (pol : Bool) : (P.bitL b pol).2 = pol := rfl
+@[simp] private theorem bitL_snd (b : P.BlockBit) (pol : Bool) : (P.bitL b pol).2 = pol := rfl
 
-@[simp] theorem nmL_snd (a : P.Nm') (pol : Bool) : (P.nmL a pol).2 = pol := rfl
+@[simp] private theorem nmL_snd (a : P.Nm') (pol : Bool) : (P.nmL a pol).2 = pol := rfl
 
-theorem val_inS (he : P.Valid e) (a : Option Bool) :
+private theorem val_inS (he : P.Valid e) (a : Option Bool) :
     V (.inS a) = decide (Code.Config.inputSym P.input e.inputPos = a) := by
   rw [val_eq, Bool.eq_iff_iff, decide_eq_true_iff]
   simp only [gate]
@@ -210,7 +210,7 @@ theorem val_inS (he : P.Valid e) (a : Option Bool) :
     rw [fv_bitL, bitL_snd]
     simp [enc]
 
-theorem readLits_iff (i : Fin P.tapes) (w : Option Bool) :
+private theorem readLits_iff (i : Fin P.tapes) (w : Option Bool) :
     (∀ l ∈ P.readLits i w, fv l.1 = l.2) ↔ (e.tapes i).read = w := by
   have hc : ∀ b, P.enc e (.cell i P.head b) = bitOf ((e.tapes i).read) b := by
     intro b
@@ -225,7 +225,7 @@ theorem readLits_iff (i : Fin P.tapes) (w : Option Bool) :
       fv_bitL, hc, bitL_snd]
     rcases (e.tapes i).read with _ | _ | _ <;> cases b <;> simp [bitOf]
 
-theorem val_sit (he : P.Valid e) (t : Fin P.entries) : V (.sit t) = true ↔ P.SitCond e t := by
+private theorem val_sit (he : P.Valid e) (t : Fin P.entries) : V (.sit t) = true ↔ P.SitCond e t := by
   rw [val_eq]
   simp only [gate]
   split
@@ -253,7 +253,7 @@ theorem val_sit (he : P.Valid e) (t : Fin P.entries) : V (.sit t) = true ↔ P.S
     simp only [Gate.eval, Bool.false_eq_true, ↓reduceIte, List.any_nil]
     exact ⟨fun H => absurd H (by decide), fun H => absurd H.1 h⟩
 
-theorem val_sig (he : P.Valid e) (s : Sig P.tapes) : V (.sig s) = sigB s (P.effAct e) := by
+private theorem val_sig (he : P.Valid e) (s : Sig P.tapes) : V (.sig s) = sigB s (P.effAct e) := by
   rw [val_eq]
   simp only [gate]
   rw [Bool.eq_iff_iff, Gate.eval_or_iff]
@@ -269,22 +269,22 @@ theorem val_sig (he : P.Valid e) (s : Sig P.tapes) : V (.sig s) = sigB s (P.effA
     exact h
 
 
-theorem tw_cell_of_ne (i : Fin P.tapes) {j : ℤ} (hj : j ≠ 0) :
+private theorem tw_cell_of_ne (i : Fin P.tapes) {j : ℤ} (hj : j ≠ 0) :
     (Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell j = (e.tapes i).cell j := by
   rw [Code.Tape.cell_write]
   split <;> simp [hj]
 
-theorem tw_cell_blank (he : P.Valid e) (i : Fin P.tapes) {j : ℤ} (hj : P.radius < j.natAbs) :
+private theorem tw_cell_blank (he : P.Valid e) (i : Fin P.tapes) {j : ℤ} (hj : P.radius < j.natAbs) :
     (Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell j = none := by
   rw [tw_cell_of_ne i (by omega)]
   exact he.blank i j hj
 
-theorem val_keep (he : P.Valid e) (i : Fin P.tapes) (b : Bool) :
+private theorem val_keep (he : P.Valid e) (i : Fin P.tapes) (b : Bool) :
     V (.keep i b) = (!sigB (.wrAny i) (P.effAct e) && bitOf ((e.tapes i).cell 0) b) := by
   rw [val_eq]
   simp [gate, Gate.eval, fv_nmL, fv_bitL, val_sig he, enc, head]
 
-theorem val_hc (he : P.Valid e) (i : Fin P.tapes) (b : Bool) :
+private theorem val_hc (he : P.Valid e) (i : Fin P.tapes) (b : Bool) :
     V (.hc i b) = bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell 0) b := by
   rw [val_eq, Code.Tape.cell_write]
   generalize hw : ((P.effAct e).work i).1 = w
@@ -293,7 +293,7 @@ theorem val_hc (he : P.Valid e) (i : Fin P.tapes) (b : Bool) :
       Bool.or_false, fv_nmL, nmL_snd, beq_true, val_sig he, val_keep he, sigB, hw] <;>
     rcases w with _ | _ | _ | _ <;> simp [bitOf]
 
-theorem fv_oldL (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b : Bool) :
+private theorem fv_oldL (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b : Bool) :
     fv (P.oldL i v b).1 =
       bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((v : ℤ) - P.radius)) b := by
   unfold oldL
@@ -306,17 +306,17 @@ theorem fv_oldL (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b : Bool)
     rw [fv_bitL, tw_cell_of_ne i (by omega)]
     rfl
 
-theorem oldL_snd (i : Fin P.tapes) (v : Fin P.window) (b : Bool) : (P.oldL i v b).2 = true := by
+private theorem oldL_snd (i : Fin P.tapes) (v : Fin P.window) (b : Bool) : (P.oldL i v b).2 = true := by
   unfold oldL
   split <;> rfl
 
-theorem fv_oldL' (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b : Bool) (z : ℤ)
+private theorem fv_oldL' (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b : Bool) (z : ℤ)
     (hz : (v : ℤ) - P.radius = z) :
     fv (P.oldL i v b).1 =
       bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell z) b := by
   rw [fv_oldL he, hz]
 
-theorem val_cL (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
+private theorem val_cL (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
     V (.cL i u b) = (decide (((P.effAct e).work i).2 = 0) &&
       bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((u : ℤ) - P.radius - 1))
         b) := by
@@ -333,7 +333,7 @@ theorem val_cL (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) 
     dsimp only
     omega
 
-theorem val_cR (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
+private theorem val_cR (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
     V (.cR i u b) = (decide (((P.effAct e).work i).2 ≠ 0 ∧ ((P.effAct e).work i).2 ≠ 1) &&
       bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((u : ℤ) - P.radius + 1))
         b) := by
@@ -351,7 +351,7 @@ theorem val_cR (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) 
     dsimp only
     omega
 
-theorem val_cS (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
+private theorem val_cS (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
     V (.cS i u b) = (decide (((P.effAct e).work i).2 = 1) &&
       bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((u : ℤ) - P.radius)) b) := by
   rw [val_eq]
@@ -360,7 +360,7 @@ theorem val_cS (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) 
   by_cases h0 : ((P.effAct e).work i).2 = 0 <;> by_cases h1 : ((P.effAct e).work i).2 = 1 <;>
     simp_all
 
-theorem out_cell (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
+private theorem out_cell (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
     (P.outGate (.cell i u b)).eval fv = P.enc (Code.Config.step P.code P.input e) (.cell i u b) := by
   rw [step_eq_apply]
   simp only [outGate, Gate.eval, Bool.false_eq_true, ↓reduceIte, List.any_cons, List.any_nil,
@@ -373,20 +373,20 @@ theorem out_cell (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool
       zero_ne_one, one_ne_zero, and_true, and_false, and_self, SignType.coe_neg,
       SignType.coe_one, SignType.coe_zero, Int.reduceNeg, add_zero, sub_eq_add_neg, ↓reduceIte]
 
-theorem val_aL (i : Fin P.positions) : V (.aL i) = (V (.sig .inL) && decide (e.inputPos = (i : ℕ))) := by
+private theorem val_aL (i : Fin P.positions) : V (.aL i) = (V (.sig .inL) && decide (e.inputPos = (i : ℕ))) := by
   rw [val_eq]
   simp [gate, Gate.eval, fv_nmL, fv_bitL, enc]
 
-theorem val_aR (i : Fin P.positions) : V (.aR i) = (V (.sig .inR) && decide (e.inputPos = (i : ℕ))) := by
+private theorem val_aR (i : Fin P.positions) : V (.aR i) = (V (.sig .inR) && decide (e.inputPos = (i : ℕ))) := by
   rw [val_eq]
   simp [gate, Gate.eval, fv_nmL, fv_bitL, enc]
 
-theorem val_aS (i : Fin P.positions) :
+private theorem val_aS (i : Fin P.positions) :
     V (.aS i) = (!V (.sig .inL) && !V (.sig .inR) && decide (e.inputPos = (i : ℕ))) := by
   rw [val_eq]
   simp [gate, Gate.eval, fv_nmL, fv_bitL, enc, Bool.and_assoc]
 
-theorem out_ip (he : P.Valid e) (p : Fin P.positions) :
+private theorem out_ip (he : P.Valid e) (p : Fin P.positions) :
     (P.outGate (.ip p)).eval fv = P.enc (Code.Config.step P.code P.input e) (.ip p) := by
   rw [step_eq_apply]
   simp only [outGate, enc]
@@ -442,7 +442,7 @@ theorem out_ip (he : P.Valid e) (p : Fin P.positions) :
         · rw [fv_nmL, nmL_snd, val_aR, val_sig he]
           simp [sigB, h0, h1, q]
 
-theorem out_st (he : P.Valid e) (q : Fin P.states) :
+private theorem out_st (he : P.Valid e) (q : Fin P.states) :
     (P.outGate (.st q)).eval fv = P.enc (Code.Config.step P.code P.input e) (.st q) := by
   rw [step_eq_apply]
   simp only [outGate, enc]
@@ -459,7 +459,7 @@ theorem out_st (he : P.Valid e) (q : Fin P.states) :
     rw [fv_nmL, nmL_snd, val_sit he]
     exact h
 
-theorem out_ow (he : P.Valid e) :
+private theorem out_ow (he : P.Valid e) :
     (P.outGate .ow).eval fv = P.enc (Code.Config.step P.code P.input e) .ow := by
   rw [step_eq_apply]
   simp only [outGate, Gate.eval, Bool.false_eq_true, ↓reduceIte, List.any_cons, List.any_nil,
@@ -469,7 +469,7 @@ theorem out_ow (he : P.Valid e) :
   simp only [Code.Config.apply]
   rcases (P.effAct e).out with _ | _ | _ <;> simp
 
-theorem out_ov (he : P.Valid e) :
+private theorem out_ov (he : P.Valid e) :
     (P.outGate .ov).eval fv = P.enc (Code.Config.step P.code P.input e) .ov := by
   rw [step_eq_apply]
   have hK : V .oK = (P.enc e .ow && P.enc e .ov) := by

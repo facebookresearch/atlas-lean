@@ -175,14 +175,14 @@ def rank : P.Nm' → ℕ
   | .oK => 0
   | .oN => 3
 
-theorem oldL_inr {i : Fin P.tapes} {v : Fin P.window} {b : Bool} {a : P.Nm'}
+private theorem oldL_inr {i : Fin P.tapes} {v : Fin P.window} {b : Bool} {a : P.Nm'}
     (h : (P.oldL i v b).1 = Sum.inr a) : a = .hc i b := by
   unfold oldL at h
   split at h
   · simpa [nmL] using h.symm
   · simp [bitL] at h
 
-theorem readLits_inr {i : Fin P.tapes} {w : Option Bool} {l : P.Wire × Bool}
+private theorem readLits_inr {i : Fin P.tapes} {w : Option Bool} {l : P.Wire × Bool}
     (hl : l ∈ P.readLits i w) {a : P.Nm'} (h : l.1 = Sum.inr a) : False := by
   cases w with
   | none =>

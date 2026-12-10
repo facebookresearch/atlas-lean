@@ -41,12 +41,12 @@ open MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete Cslib.Logic.Legacy
 /-- The optional bits: none, some false, some true. -/
 def obs : List (Option Bool) := [none, some false, some true]
 
-theorem mem_obs (a : Option Bool) : a ∈ obs := by rcases a with _ | _ | _ <;> simp [obs]
+private theorem mem_obs (a : Option Bool) : a ∈ obs := by rcases a with _ | _ | _ <;> simp [obs]
 
 /-- The bits: false, true. -/
 def bools : List Bool := [false, true]
 
-theorem mem_bools (b : Bool) : b ∈ bools := by cases b <;> simp [bools]
+private theorem mem_bools (b : Bool) : b ∈ bools := by cases b <;> simp [bools]
 
 /-- **All action signals.** The list of every signal for $k$ work tapes. -/
 def allSig (k : ℕ) : List (Sig k) :=
@@ -54,7 +54,7 @@ def allSig (k : ℕ) : List (Sig k) :=
     (List.finRange k).flatMap (fun i => obs.map (.wr i)) ++ (List.finRange k).map .wrAny ++
     bools.map .out
 
-theorem mem_allSig {k : ℕ} (s : Sig k) : s ∈ allSig k := by
+private theorem mem_allSig {k : ℕ} (s : Sig k) : s ∈ allSig k := by
   cases s <;> simp [allSig, mem_obs, mem_bools]
 
 /-- **All cell wires of one kind.** For a constructor $f$, the wires $f(i, u, b)$ for all tapes
@@ -62,7 +62,7 @@ $i$, window cells $u$ and bits $b$. -/
 def cellNm {E m k D : ℕ} (f : Fin k → Fin D → Bool → Nm E m k D) : List (Nm E m k D) :=
   (List.finRange k).flatMap fun i => (List.finRange D).flatMap fun u => bools.map (f i u)
 
-theorem mem_cellNm {E m k D : ℕ} (f : Fin k → Fin D → Bool → Nm E m k D) (i : Fin k)
+private theorem mem_cellNm {E m k D : ℕ} (f : Fin k → Fin D → Bool → Nm E m k D) (i : Fin k)
     (u : Fin D) (b : Bool) : f i u b ∈ cellNm f := by
   simp only [cellNm, List.mem_flatMap, List.mem_finRange, List.mem_map, true_and]
   exact ⟨i, u, b, mem_bools b, rfl⟩
@@ -124,7 +124,7 @@ theorem evalQBF_stepCNF (σ : ℕ → Bool) :
     (fun j => by simp only [List.mem_range'_1]; have := hy j; omega), funext_iff]
   rfl
 
-theorem lt_numVars_of_mem_stepCNF {c : CNFClause} (hc : c ∈ P.stepCNF I) {l : ℕ × Bool}
+private theorem lt_numVars_of_mem_stepCNF {c : CNFClause} (hc : c ∈ P.stepCNF I) {l : ℕ × Bool}
     (hl : l ∈ c) : l.1 < numVars P.width I P.codes := by
   unfold numVars
   rcases P.circ.mem_vars_cnf hc hl with ⟨j, hj⟩ | ⟨a, ha⟩ | ⟨j, hj⟩
@@ -144,7 +144,7 @@ end Prm
 
 variable {k : ℕ} (c : Code k)
 
-theorem valid_iterate {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s) (hR : 2 * s ≤ R)
+private theorem valid_iterate {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s) (hR : 2 * s ≤ R)
     (t : ℕ) :
     (Prm.mk k c x c.stateBound R).Valid ((Code.Config.step c x)^[t] Code.Config.init) := by
   have hrep := Code.represents_iterate c x t
@@ -176,7 +176,7 @@ theorem valid_iterate {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s) 
     change (_root_.Turing.Cfg.workTapePos _ i).natAbs ≤ p.spaceUsedByTape i at h2
     omega
 
-theorem output_iterate {x : List Bool} {L : Set (List Bool)} (hd : Decides c.toTM L) {T t : ℕ}
+private theorem output_iterate {x : List Bool} {L : Set (List Bool)} (hd : Decides c.toTM L) {T t : ℕ}
     (hT : c.toTM.RunsInTime x T) (ht : T ≤ t) :
     ((Code.Config.step c x)^[t] Code.Config.init).output =
       [_root_.Turing.MultiTapeTM.indicator L x] := by
@@ -184,7 +184,7 @@ theorem output_iterate {x : List Bool} {L : Set (List Bool)} (hd : Decides c.toT
     _root_.Turing.MultiTapeTM.runFrom_eq_of_halt _ _ ht (halted_runFrom_of_runsInTime hT)]
   exact (computes_iff_output_of_runsInTime hT).1 (hd x)
 
-theorem iterate_out_encF {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s)
+private theorem iterate_out_encF {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s)
     (hR : 2 * s ≤ R) (t : ℕ) :
     ((Prm.mk k c x c.stateBound R).circ.out (Prm.mk k c x c.stateBound R).outG)^[t]
         ((Prm.mk k c x c.stateBound R).encF Code.Config.init) =
@@ -247,7 +247,7 @@ noncomputable def reduce (b : Bounds) (x : List Bool) : List Bool :=
         [[(((Bit.ov : (prmOf c b x).BlockBit).idx : ℕ), true)]]
         ((prmOf c b x).stepCNF (b.levels x.length)))
 
-theorem tqbfDec_iff_aux {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s)
+private theorem tqbfDec_iff_aux {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s)
     (hR : 2 * s ≤ R) (I : ℕ) :
     tqbfDec (MetaMathlibExt.BitstringEncoding.bitEncode
       (qPrefix (Prm.mk k c x c.stateBound R).width I (Prm.mk k c x c.stateBound R).codes,

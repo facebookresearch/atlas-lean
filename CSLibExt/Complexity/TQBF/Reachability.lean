@@ -54,16 +54,16 @@ open MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete Cslib.Logic.Legacy
 \exists (a+n-1)$: the list of the pairs $(\mathrm{true}, v)$ for $v = a, \dots, a + n - 1$. -/
 def exBlock (a n : ℕ) : List (Bool × ℕ) := (List.range' a n).map fun v => (true, v)
 
-theorem evalQBF_exBlock (a n : ℕ) (rest : List (Bool × ℕ)) (φ : CNF) (σ : ℕ → Bool) :
+private theorem evalQBF_exBlock (a n : ℕ) (rest : List (Bool × ℕ)) (φ : CNF) (σ : ℕ → Bool) :
     EvalQBF (exBlock a n ++ rest) φ σ ↔
       ∃ τ : ℕ → Bool, (∀ u, ¬ (a ≤ u ∧ u < a + n) → τ u = σ u) ∧ EvalQBF rest φ τ := by
   rw [exBlock, evalQBF_exists_append]
   simp only [List.mem_range'_1]
 
-theorem map_snd_exBlock (a n : ℕ) : (exBlock a n).map Prod.snd = List.range' a n := by
+private theorem map_snd_exBlock (a n : ℕ) : (exBlock a n).map Prod.snd = List.range' a n := by
   simp [exBlock]
 
-theorem mem_exBlock {a n : ℕ} {p : Bool × ℕ} (h : p ∈ exBlock a n) : a ≤ p.2 ∧ p.2 < a + n := by
+private theorem mem_exBlock {a n : ℕ} {p : Bool × ℕ} (h : p ∈ exBlock a n) : a ≤ p.2 ∧ p.2 < a + n := by
   simp only [exBlock, List.mem_map, List.mem_range'_1] at h
   obtain ⟨v, hv, rfl⟩ := h
   exact hv
@@ -73,10 +73,10 @@ variable (W : ℕ)
 /-- **Overwriting a block of an assignment.** For an assignment $\sigma$, a start $a$ and a block
 value $v : \{0, \dots, W - 1\} \to \mathrm{Bool}$, the assignment sending $a + j$ to $v(j)$ for
 $j < W$ and every other variable $u$ to $\sigma(u)$. -/
-def setBlk (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) : ℕ → Bool := fun u =>
+private def setBlk (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) : ℕ → Bool := fun u =>
   if h : a ≤ u ∧ u < a + W then v ⟨u - a, by omega⟩ else σ u
 
-theorem setBlk_add (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) (j : Fin W) :
+private theorem setBlk_add (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) (j : Fin W) :
     setBlk W σ a v (a + j) = v j := by
   have h : a ≤ a + j ∧ a + j < a + W := ⟨by omega, by omega⟩
   simp only [setBlk, h, and_self, ↓reduceDIte]
@@ -84,7 +84,7 @@ theorem setBlk_add (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) (j : Fin W
   ext
   simp
 
-theorem setBlk_of_not_mem (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) {u : ℕ}
+private theorem setBlk_of_not_mem (σ : ℕ → Bool) (a : ℕ) (v : Fin W → Bool) {u : ℕ}
     (h : ¬ (a ≤ u ∧ u < a + W)) : setBlk W σ a v u = σ u := by
   simp only [setBlk, h, ↓reduceDIte]
 
@@ -97,13 +97,13 @@ def blkExt (v : Fin W → Bool) (j : ℕ) : Bool := if h : j < W then v ⟨j, h�
 /-- **Start of a level.** Level $r$ starts at variable $2W + r(3W + 1)$. -/
 def lvlBase (r : ℕ) : ℕ := 2 * W + r * (3 * W + 1)
 
-theorem lvlBase_zero : lvlBase W 0 = 2 * W := by simp [lvlBase]
+private theorem lvlBase_zero : lvlBase W 0 = 2 * W := by simp [lvlBase]
 
-theorem lvlBase_succ (r : ℕ) : lvlBase W (r + 1) = lvlBase W r + (3 * W + 1) := by
+private theorem lvlBase_succ (r : ℕ) : lvlBase W (r + 1) = lvlBase W r + (3 * W + 1) := by
   unfold lvlBase
   ring
 
-theorem lvlBase_mono {r r' : ℕ} (h : r ≤ r') : lvlBase W r ≤ lvlBase W r' := by
+private theorem lvlBase_mono {r r' : ℕ} (h : r ≤ r') : lvlBase W r ≤ lvlBase W r' := by
   unfold lvlBase
   have := Nat.mul_le_mul_right (3 * W + 1) h
   omega
@@ -163,7 +163,7 @@ theorem satisfies_muxClauses (σ : ℕ → Bool) (z s a₁ a₀ : ℕ) :
     CNFClause.satisfies_nil, CNF.satisfies_nil, or_false, and_true]
   cases σ s <;> cases σ a₁ <;> cases σ a₀ <;> cases σ z <;> simp
 
-theorem mem_muxClauses {z s a₁ a₀ : ℕ} {c : CNFClause} (hc : c ∈ muxClauses z s a₁ a₀)
+private theorem mem_muxClauses {z s a₁ a₀ : ℕ} {c : CNFClause} (hc : c ∈ muxClauses z s a₁ a₀)
     {l : ℕ × Bool} (hl : l ∈ c) : l.1 = z ∨ l.1 = s ∨ l.1 = a₁ ∨ l.1 = a₀ := by
   simp only [muxClauses, List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl | rfl | rfl <;>
@@ -180,14 +180,14 @@ def lvlMat (r : ℕ) : CNF :=
     muxClauses (zLoc W r j) (sLoc W r) (mLoc W r j) (xLoc W r j) ++
       muxClauses (wLoc W r j) (sLoc W r) (yLoc W r j) (mLoc W r j)
 
-theorem satisfies_lvlMat (σ : ℕ → Bool) (r : ℕ) :
+private theorem satisfies_lvlMat (σ : ℕ → Bool) (r : ℕ) :
     CNF.Satisfies σ (lvlMat W r) ↔ ∀ j : Fin W,
       σ (zLoc W r j) = (if σ (sLoc W r) then σ (mLoc W r j) else σ (xLoc W r j)) ∧
         σ (wLoc W r j) = (if σ (sLoc W r) then σ (yLoc W r j) else σ (mLoc W r j)) := by
   rw [lvlMat, satisfies_flatMap]
   simp only [CNF.satisfies_append, satisfies_muxClauses, List.mem_finRange, true_implies]
 
-theorem lt_of_mem_lvlMat {r : ℕ} {c : CNFClause} (hc : c ∈ lvlMat W r) {l : ℕ × Bool}
+private theorem lt_of_mem_lvlMat {r : ℕ} {c : CNFClause} (hc : c ∈ lvlMat W r) {l : ℕ × Bool}
     (hl : l ∈ c) : l.1 < lvlBase W (r + 1) := by
   simp only [lvlMat, List.mem_flatMap, List.mem_append] at hc
   obtain ⟨j, -, hc⟩ := hc
@@ -206,12 +206,12 @@ $\mathrm{lvlBase}(r), \dots, \mathrm{lvlBase}(r) + W - 1$), then $\forall s$, th
 def lvlPref (r : ℕ) : List (Bool × ℕ) :=
   exBlock (lvlBase W r) W ++ (false, sLoc W r) :: exBlock (lvlBase W r + W + 1) (2 * W)
 
-theorem map_snd_lvlPref (r : ℕ) :
+private theorem map_snd_lvlPref (r : ℕ) :
     (lvlPref W r).map Prod.snd = List.range' (lvlBase W r) (3 * W + 1) := by
   simp only [lvlPref, List.map_append, List.map_cons, map_snd_exBlock, sLoc]
   rw [show 3 * W + 1 = W + (2 * W + 1) by ring, ← List.range'_append_1, List.range'_succ]
 
-theorem mem_lvlPref {r : ℕ} {p : Bool × ℕ} (h : p ∈ lvlPref W r) :
+private theorem mem_lvlPref {r : ℕ} {p : Bool × ℕ} (h : p ∈ lvlPref W r) :
     lvlBase W r ≤ p.2 ∧ p.2 < lvlBase W (r + 1) := by
   have hb := lvlBase_succ W r
   simp only [lvlPref, List.mem_append, List.mem_cons] at h
@@ -233,21 +233,21 @@ def lvlsPref (r : ℕ) : List (Bool × ℕ) := (List.range' r (I - r)).flatMap (
 $r, r + 1, \dots, I - 1$. -/
 def lvlsMat (r : ℕ) : CNF := (List.range' r (I - r)).flatMap (lvlMat W)
 
-theorem lvlsPref_self : lvlsPref W I I = [] := by simp [lvlsPref]
+private theorem lvlsPref_self : lvlsPref W I I = [] := by simp [lvlsPref]
 
-theorem lvlsMat_self : lvlsMat W I I = [] := by simp [lvlsMat]
+private theorem lvlsMat_self : lvlsMat W I I = [] := by simp [lvlsMat]
 
-theorem lvlsPref_eq_cons {r : ℕ} (h : r < I) :
+private theorem lvlsPref_eq_cons {r : ℕ} (h : r < I) :
     lvlsPref W I r = lvlPref W r ++ lvlsPref W I (r + 1) := by
   rw [lvlsPref, lvlsPref, show I - r = (I - (r + 1)) + 1 by omega, List.range'_succ,
     List.flatMap_cons]
 
-theorem lvlsMat_eq_cons {r : ℕ} (h : r < I) :
+private theorem lvlsMat_eq_cons {r : ℕ} (h : r < I) :
     lvlsMat W I r = lvlMat W r ++ lvlsMat W I (r + 1) := by
   rw [lvlsMat, lvlsMat, show I - r = (I - (r + 1)) + 1 by omega, List.range'_succ,
     List.flatMap_cons]
 
-theorem mem_lvlsPref {r : ℕ} {p : Bool × ℕ} (h : p ∈ lvlsPref W I r) :
+private theorem mem_lvlsPref {r : ℕ} {p : Bool × ℕ} (h : p ∈ lvlsPref W I r) :
     lvlBase W r ≤ p.2 ∧ p.2 < lvlBase W I := by
   simp only [lvlsPref, List.mem_flatMap, List.mem_range'_1] at h
   obtain ⟨r', hr', hp⟩ := h
@@ -256,7 +256,7 @@ theorem mem_lvlsPref {r : ℕ} {p : Bool × ℕ} (h : p ∈ lvlsPref W I r) :
   have h2 := lvlBase_mono W (show r' + 1 ≤ I by omega)
   omega
 
-theorem lt_of_mem_lvlsMat {r : ℕ} {c : CNFClause} (hc : c ∈ lvlsMat W I r) {l : ℕ × Bool}
+private theorem lt_of_mem_lvlsMat {r : ℕ} {c : CNFClause} (hc : c ∈ lvlsMat W I r) {l : ℕ × Bool}
     (hl : l ∈ c) : l.1 < lvlBase W I := by
   simp only [lvlsMat, List.mem_flatMap, List.mem_range'_1] at hc
   obtain ⟨r', hr', hc⟩ := hc
@@ -264,7 +264,7 @@ theorem lt_of_mem_lvlsMat {r : ℕ} {c : CNFClause} (hc : c ∈ lvlsMat W I r) {
   have h2 := lvlBase_mono W (show r' + 1 ≤ I by omega)
   omega
 
-theorem map_snd_lvlsPref :
+private theorem map_snd_lvlsPref :
     ∀ t r, r + t = I → (lvlsPref W I r).map Prod.snd = List.range' (lvlBase W r) (t * (3 * W + 1))
   | 0, r, h => by simp [lvlsPref, show I - r = 0 by omega]
   | t + 1, r, h => by

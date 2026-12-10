@@ -46,7 +46,7 @@ theorem satisfies_congr {σ τ : ℕ → Bool} {φ : CNF}
 
 /-- Updating the assignment at a variable that does not occur in a CNF formula does not change
 whether the formula is satisfied. -/
-theorem satisfies_update_of_forall_ne {φ : CNF} {v : ℕ} (h : ∀ c ∈ φ, ∀ l ∈ c, l.1 ≠ v)
+private theorem satisfies_update_of_forall_ne {φ : CNF} {v : ℕ} (h : ∀ c ∈ φ, ∀ l ∈ c, l.1 ≠ v)
     (σ : ℕ → Bool) (b : Bool) :
     CNF.Satisfies (Function.update σ v b) φ ↔ CNF.Satisfies σ φ :=
   satisfies_congr fun c hc l hl => Function.update_of_ne (h c hc l hl) _ _
