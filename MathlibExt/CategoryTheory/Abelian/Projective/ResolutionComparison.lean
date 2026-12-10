@@ -180,6 +180,7 @@ section LiftHom
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, a map `f : X → Y` lifts to an
 augmentation-compatible chain comparison between any chosen
 projective resolution of `X` and projective resolution of `Y`. -/
@@ -189,10 +190,8 @@ noncomputable def liftHom
     ProjectiveResolution.Hom P Q f where
   hom := ProjectiveResolution.lift f P Q
   hom_f_zero_comp_π_f_zero := by
-    have hsingle : ((ChainComplex.single₀ C).map f).f 0 = f :=
-      ChainComplex.single₀_map_f_zero f
-    exact (ProjectiveResolution.lift_commutes_zero f P Q).trans
-      (congrArg (fun a : X ⟶ Y => P.π.f 0 ≫ a) hsingle.symm)
+    simpa only [ChainComplex.single₀_map_f_zero] using
+      ProjectiveResolution.lift_commutes_zero f P Q
 
 @[simp]
 theorem liftHom_hom {X Y : C} (f : X ⟶ Y)
@@ -214,6 +213,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
 variable {D : Type u'} [Category.{v'} D] [HasZeroObject D] [Preadditive D]
   [CategoryWithHomology D]
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- For preadditive `C`, `D` with zero objects and homology in `D`,
 let additive `F : C → D` preserve projective objects and homology.
 A projective-resolution map `φ : P → Q` over `f : X → Y`
@@ -224,11 +224,8 @@ noncomputable def mapProjectiveResolutionHom (F : C ⥤ D) [F.Additive]
     {f : X ⟶ Y} (φ : ProjectiveResolution.Hom P Q f) :
     ProjectiveResolution.Hom (F.mapProjectiveResolution P)
       (F.mapProjectiveResolution Q) (F.map f) where
-  hom := by
-    dsimp only [Functor.mapProjectiveResolution]
-    exact (F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ.hom
+  hom := (F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ.hom
   hom_f_zero_comp_π_f_zero := by
-    dsimp only [Functor.mapProjectiveResolution]
     have hφ := φ.hom_comp_π
     change φ.hom ≫ Q.π = P.π ≫
       (HomologicalComplex.single C (ComplexShape.down ℕ) 0).map f at hφ
