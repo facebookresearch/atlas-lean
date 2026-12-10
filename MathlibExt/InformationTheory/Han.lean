@@ -265,8 +265,11 @@ private theorem finite_marginal_nonneg {n : ℕ} {α : Type*} [Fintype α] [Deci
 /-- **Mean entropy of a coordinate subset.** For a discrete random vector with $n$ coordinates
 and $0\le k\le n$, average the marginal entropies in nats over all $k$-element coordinate sets.
 The coordinates are labeled by natural numbers, zero-mass outcomes contribute zero, and a
-divergent entropy is $+\infty$. For $k>n$ the empty average is taken as zero. See Polyanskiy and
-Wu, *Information Theory: From Coding to Learning*, §1.5, Theorem 1.7. -/
+divergent entropy is $+\infty$. For $k>n$ the empty average is taken as zero.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §1.5, Theorem 1.7. -/
 @[expose] noncomputable def meanSubsetEntropy {n : ℕ} (p : PMF (Fin n → ℕ)) (k : ℕ) : ℝ≥0∞ :=
   (∑ S ∈ (univ : Finset (Fin n)).powersetCard k,
     let q := p.map (fun x (i : S) ↦ x i.val)
@@ -293,8 +296,11 @@ private theorem clippedMean_tendsto {n : ℕ} (p : PMF (Fin n → ℕ)) {k : ℕ
     Function.comp_def, meanSubsetEntropy] using HH
 
 /-- **Zero-coordinate entropy.** For every discrete random vector, the mean entropy of a
-zero-element coordinate subset is $0$. See Polyanskiy and Wu, *Information Theory: From Coding
-to Learning*, §1.5, proof of Theorem 1.7. -/
+zero-element coordinate subset is $0$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §1.5, proof of Theorem 1.7. -/
 @[simp] theorem meanSubsetEntropy_zero {n : ℕ} (p : PMF (Fin n → ℕ)) :
     meanSubsetEntropy p 0 = 0 := by
   have hf (m : ℕ) : clippedMean p m 0 = 0 := by
@@ -313,8 +319,10 @@ $\bar H_k$ is nondecreasing for $0\le k\le n$, and $\bar H_k/k$ is nonincreasing
 $1\le k\le n$. The mean entropies also satisfy the concavity inequality
 $\bar H_{k+2}+\bar H_k\le2\bar H_{k+1}$ for $k+2\le n$. This says that successive slopes are
 nonincreasing when the entropies are finite and avoids subtracting infinite entropies otherwise.
-See Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §1.5,
-Theorem 1.7, equations (1.15)–(1.16). -/
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §1.5, Theorem 1.7, equations (1.15)–(1.16). -/
 theorem han_inequality {n : ℕ} (p : PMF (Fin n → ℕ)) :
     let H := meanSubsetEntropy p
     (∀ k, k < n → H k ≤ H (k + 1)) ∧
