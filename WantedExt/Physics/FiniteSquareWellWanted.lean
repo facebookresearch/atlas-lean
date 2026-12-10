@@ -26,11 +26,11 @@ namespace WantedExt.Physics
 
 /-- The finite square well of depth `V₀` and half-width `a`: `V(x) = -V₀` for `|x| < a`, and
 `V(x) = 0` otherwise, including at the interfaces. -/
-public noncomputable def finiteSquareWellPotential (a V₀ x : ℝ) : ℝ :=
+@[expose] public noncomputable def finiteSquareWellPotential (a V₀ x : ℝ) : ℝ :=
   if |x| < a then -V₀ else 0
 
 /-- Square-integrable Schrödinger solutions, including zero, with matching first derivatives. -/
-public def IsFiniteSquareWellSolution (m ħ a V₀ E : ℝ) (ψ : ℝ → ℂ) : Prop :=
+@[expose] public def IsFiniteSquareWellSolution (m ħ a V₀ E : ℝ) (ψ : ℝ → ℂ) : Prop :=
   MemLp ψ 2 volume ∧ ContDiff ℝ 1 ψ ∧
     ∀ x : ℝ, x ≠ -a → x ≠ a →
       DifferentiableAt ℝ (deriv ψ) x ∧
@@ -38,19 +38,19 @@ public def IsFiniteSquareWellSolution (m ħ a V₀ E : ℝ) (ψ : ℝ → ℂ) :
           (finiteSquareWellPotential a V₀ x : ℂ) * ψ x = (E : ℂ) * ψ x
 
 /-- A bound state is a nonzero square-integrable Schrödinger solution. -/
-public def IsFiniteSquareWellBoundState (m ħ a V₀ E : ℝ) (ψ : ℝ → ℂ) : Prop :=
+@[expose] public def IsFiniteSquareWellBoundState (m ħ a V₀ E : ℝ) (ψ : ℝ → ℂ) : Prop :=
   ψ ≠ 0 ∧ IsFiniteSquareWellSolution m ħ a V₀ E ψ
 
 /-- The set of bound-state energies. -/
-public def finiteSquareWellEnergies (m ħ a V₀ : ℝ) : Set ℝ :=
+@[expose] public def finiteSquareWellEnergies (m ħ a V₀ : ℝ) : Set ℝ :=
   {E | ∃ ψ : ℝ → ℂ, IsFiniteSquareWellBoundState m ħ a V₀ E ψ}
 
 /-- The dimensionless well depth `z₀ = a √(2 m V₀) / ħ`. -/
-public noncomputable def finiteSquareWellDepthPhase (m ħ a V₀ : ℝ) : ℝ :=
+@[expose] public noncomputable def finiteSquareWellDepthPhase (m ħ a V₀ : ℝ) : ℝ :=
   a * Real.sqrt (2 * m * V₀) / ħ
 
 /-- The dimensionless interior wave number `z(E) = a √(2 m (E + V₀)) / ħ`. -/
-public noncomputable def finiteSquareWellPhase (m ħ a V₀ E : ℝ) : ℝ :=
+@[expose] public noncomputable def finiteSquareWellPhase (m ħ a V₀ E : ℝ) : ℝ :=
   a * Real.sqrt (2 * m * (E + V₀)) / ħ
 
 /-- For positive mass `m`, reduced Planck constant `ħ`, half-width `a`, and depth `V₀`, the
