@@ -82,7 +82,8 @@ $\mu_x\in H_n(M,M\setminus\{x\};R)$ for which $s\mapsto s\mu_x$ is a bijection f
 At each $x$ there must be an open neighborhood homeomorphic to $\mathbb R^n$ and an open ball
 of positive finite radius centered at $x$ in those coordinates. On this ball $B$, all the
 $\mu_y$ are restrictions of a single class in $H_n(M,M\setminus B;R)$. The chart condition
-requires $M$ to be locally Euclidean of dimension $n$.
+requires $M$ to be locally Euclidean of dimension $n$. Hausdorffness is part of the source's
+notion of manifold; the condition itself does not use it.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 234–235, definitions of orientation and $R$-orientation. -/
@@ -109,7 +110,8 @@ variable {R M n} [T2Space M]
 without boundary with an $R$-orientation $o$ over a commutative ring $R$ with identity,
 a class $c\in H_n(M;R)$ is fundamental for $o$ if at every point $x$ its image in
 $H_n(M,M\setminus\{x\};R)$ equals the local generator chosen by $o$. Neither connectedness
-nor nonemptiness is required.
+nor nonemptiness is required. Compactness is part of the source's notion of closed manifold;
+the condition itself does not use it.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, p. 236 following Theorem 3.26 and p. 241 at Theorem 3.30, for a
