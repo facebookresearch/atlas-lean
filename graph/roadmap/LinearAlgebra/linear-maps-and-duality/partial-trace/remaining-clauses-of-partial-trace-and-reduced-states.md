@@ -10,6 +10,11 @@ The [partial trace over the second factor](partial-trace-right.md) is the unique
 
 $$R(A\otimes B)=\operatorname{tr}(B)\,A\qquad\text{for every }A\in M_I,\ B\in M_J.$$
 
+## Remarks
+
+- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) (R. de Wolf, *Quantum Computing: Lecture Notes*, v6, §18.3, opening paragraph; J. Watrous, *The Theory of Quantum Information*, §2.1.3, p. 68, (2.30) and (2.32)).
+- [Positive-operator-valued measurements and the Born rule](../../../QuantumInformation/quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md); [Right partial trace is adjoint to identity amplification](trace-partial-trace-right-mul.md).
+
 ## Related topics
 
 - [Right partial trace preserves positive semidefiniteness](pos-semidef-partial-trace-right.md)
