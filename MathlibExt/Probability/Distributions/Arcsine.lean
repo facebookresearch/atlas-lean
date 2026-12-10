@@ -48,9 +48,9 @@ the beta law `Beta(1/2, 1/2)` of Mathlib's `betaMeasure`.
 * `ProbabilityTheory.ae_mem_Ioo_arcsineMeasure`: almost every point lies in `(0, 1)`.
 * `ProbabilityTheory.cdf_arcsineMeasure`: the distribution function is `0` on `(-∞, 0]`,
   `(2 / π) arcsin √x` on `(0, 1)` and `1` on `[1, ∞)`.
-* `ProbabilityTheory.arcsinePDFReal_shape`: the density is symmetric about `1/2`, strictly
-  decreasing on `(0, 1/2]`, strictly increasing on `[1/2, 1)`, with minimum `2 / π` at `1/2`,
-  and it tends to `+∞` at `0` and at `1`.
+* `ProbabilityTheory.arcsinePDFReal_shape`: the density is symmetric about $1/2$, strictly
+  decreasing on $(0,1/2]$ and strictly increasing on $[1/2,1)$. On $(0,1)$ its minimum is
+  $2/\pi$ at $1/2$. It tends to $+\infty$ as $x\to0^+$ and as $x\to1^-$.
 
 ## Implementation notes
 
@@ -75,22 +75,19 @@ open scoped Topology ENNReal
 
 namespace ProbabilityTheory
 
-/-- **Density of the arcsine distribution.** For a real number `x`, the number
-`1 / (π √(x (1 - x)))` if `0 < x < 1`, and `0` otherwise.
+/-- **Density of the arcsine distribution.** For $x\in\mathbb R$, the density is
+$1/(\pi\sqrt{x(1-x)})$ when $0<x<1$ and is zero otherwise.
 
-Source: introduced here, for the density `π⁻¹ (x (1 - x))^{-1/2}` of the arcsine law of
-R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019), Theorem 4.9.5
-(p. 265), which is stated there for `0 < x < 1`. -/
+Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019),
+Theorem 4.9.5 (p. 265) gives the interior density. Its zero extension is defined here. -/
 noncomputable def arcsinePDFReal (x : ℝ) : ℝ :=
   if 0 < x ∧ x < 1 then 1 / (π * √(x * (1 - x))) else 0
 
-/-- **Arcsine distribution.** The measure on `ℝ` with density `arcsinePDFReal` with respect to
-Lebesgue measure: the measure of a measurable set `s` is the Lebesgue integral of
-`arcsinePDFReal` over `s`.
+/-- **Arcsine distribution.** This is the measure on $\mathbb R$ with Lebesgue density
+`arcsinePDFReal`: the mass of a measurable set is the integral of this density over that set.
 
 Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019),
-Theorem 4.9.5 and the remark after it (p. 265), the arcsine law with density
-`π⁻¹ (x (1 - x))^{-1/2}` on `(0, 1)`. -/
+Theorem 4.9.5 and the following remark (p. 265), for the density on $(0,1)$. -/
 noncomputable def arcsineMeasure : Measure ℝ :=
   volume.withDensity fun x => ENNReal.ofReal (arcsinePDFReal x)
 
@@ -112,9 +109,10 @@ private theorem arcsinePDFReal_nonneg (x : ℝ) : 0 ≤ arcsinePDFReal x := by
 private theorem measurable_arcsinePDFReal : Measurable arcsinePDFReal :=
   Measurable.ite measurableSet_Ioo (by fun_prop) (by fun_prop)
 
-/-- **The beta function at `(1/2, 1/2)`.** `B(1/2, 1/2) = Γ(1/2) Γ(1/2) / Γ(1) = π`.
+/-- **Value of the beta function at two half parameters.** $B(1/2,1/2)=\pi$.
 
-Source: derived here, from `Γ(1/2) = √π` (Mathlib's `Real.Gamma_one_half_eq`). -/
+Source: derived here from the gamma quotient defining `beta` and the identity
+$\Gamma(1/2)=\sqrt{\pi}$ (`Real.Gamma_one_half_eq`). -/
 theorem beta_one_half_one_half : beta (1 / 2) (1 / 2) = π := by
   rw [beta, Real.Gamma_one_half_eq, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, Real.Gamma_one,
     div_one, Real.mul_self_sqrt pi_pos.le]
@@ -132,22 +130,21 @@ private theorem arcsinePDFReal_eq_betaPDFReal (x : ℝ) :
     field_simp
   · simp only [arcsinePDFReal, betaPDFReal, hx, ↓reduceIte]
 
-/-- **The arcsine distribution is `Beta(1/2, 1/2)`.** `arcsineMeasure` is Mathlib's
-`betaMeasure (1 / 2) (1 / 2)`, the measure with density `x^{-1/2} (1 - x)^{-1/2} / B(1/2, 1/2)` on
-`(0, 1)` and `0` elsewhere.
+/-- **The arcsine distribution is a beta distribution.** `arcsineMeasure` equals the beta law
+with both shape parameters equal to $1/2$.
 
-Source: derived here, from `B(1/2, 1/2) = π` (`beta_one_half_one_half`). -/
+Source: derived here from $B(1/2,1/2)=\pi$ (`beta_one_half_one_half`). -/
 theorem arcsineMeasure_eq_betaMeasure : arcsineMeasure = betaMeasure (1 / 2) (1 / 2) := by
   rw [arcsineMeasure, betaMeasure]
   congr 1
   funext x
   rw [betaPDF, arcsinePDFReal_eq_betaPDFReal]
 
-/-- **The arcsine density integrates to one.** `∫ arcsinePDFReal x dx = 1`, the integral over
-`ℝ` with respect to Lebesgue measure.
+/-- **The arcsine density integrates to one.** The Lebesgue integral of `arcsinePDFReal`
+over $\mathbb R$ equals one.
 
-Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019), Example
-7.4.3, Eq. (7.4.7) (p. 374), at `s = 1`. -/
+Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019),
+Example 7.4.3, Eq. (7.4.7) (p. 374), at $s=1$, using the zero extension. -/
 theorem integral_arcsinePDFReal : ∫ x, arcsinePDFReal x = 1 := by
   simp_rw [arcsinePDFReal_eq_betaPDFReal]
   exact integral_betaPDFReal (by norm_num) (by norm_num)
@@ -160,23 +157,22 @@ instance isProbabilityMeasure_arcsineMeasure : IsProbabilityMeasure arcsineMeasu
   rw [arcsineMeasure_eq_betaMeasure]
   exact isProbabilityMeasureBeta (by norm_num) (by norm_num)
 
-/-- **The arcsine distribution is absolutely continuous, with the arcsine density.**
-`arcsineMeasure` is absolutely continuous with respect to Lebesgue measure, and its
-Radon–Nikodym derivative with respect to Lebesgue measure equals `arcsinePDFReal x`, as an
-extended nonnegative real number, for Lebesgue-almost every `x`.
+/-- **The arcsine law is absolutely continuous with the arcsine density.** Relative to Lebesgue
+measure, `arcsineMeasure` is absolutely continuous and its Radon–Nikodym derivative agrees
+almost everywhere with `arcsinePDFReal`, viewed as an extended nonnegative real function.
 
 Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019),
-Theorem 4.9.5 (p. 265), the density `π⁻¹ (x (1 - x))^{-1/2}` of the arcsine law. -/
+Theorem 4.9.5 (p. 265), for the density. Its Radon–Nikodym formulation is derived here. -/
 theorem arcsineMeasure_absolutelyContinuous :
     arcsineMeasure ≪ volume ∧
       arcsineMeasure.rnDeriv volume =ᵐ[volume] fun x => ENNReal.ofReal (arcsinePDFReal x) :=
   ⟨withDensity_absolutelyContinuous _ _,
     Measure.rnDeriv_withDensity _ measurable_arcsinePDFReal.ennreal_ofReal⟩
 
-/-- **The arcsine distribution lives on `(0, 1)`.** For `arcsineMeasure`, almost every real
-number lies in the open interval `(0, 1)`.
+/-- **The arcsine distribution gives full measure to the open unit interval.** Almost every
+point for `arcsineMeasure` belongs to $(0,1)$.
 
-Source: derived here, from the vanishing of the density outside `(0, 1)`. -/
+Source: derived here from the zero density outside $(0,1)$. -/
 theorem ae_mem_Ioo_arcsineMeasure : ∀ᵐ x ∂arcsineMeasure, x ∈ Ioo (0 : ℝ) 1 := by
   rw [arcsineMeasure_eq_betaMeasure]
   exact ae_mem_Ioo_betaMeasure _ _
@@ -240,14 +236,14 @@ private theorem cdf_arcsineMeasure_eq (x : ℝ) : cdf arcsineMeasure x = 2 / π 
         Real.arcsin_of_one_le (Real.one_le_sqrt.2 h1.le)]
       field_simp
 
-/-- **Distribution function of the arcsine distribution.** For every real `x`, the distribution
-function of `arcsineMeasure` at `x`, the measure of `(-∞, x]`, is `0` if `x ≤ 0`,
-`(2 / π) arcsin √x` if `0 < x < 1`, and `1` if `x ≥ 1`.
+/-- **Distribution function of the arcsine distribution.** For real $x$, the mass that
+`arcsineMeasure` assigns to $(-\infty,x]$ is zero for $x\le 0$, equals
+$(2/\pi)\arcsin\sqrt{x}$ for $0<x<1$, and is one for $x\ge 1$.
 
 Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019), the remark
-after Theorem 4.9.5 (p. 265), `∫_a^b π⁻¹ (x (1 - x))^{-1/2} dx = (2 / π) (arcsin √b - arcsin √a)`
-for `0 < a < b < 1`, and Example 7.4.3, Eq. (7.4.7) (p. 374), the integral `(2 / π) arcsin √s`
-of the density over `[0, s]`. Derived here: the values for `x ≤ 0` and `x ≥ 1`. -/
+after Theorem 4.9.5 (p. 265), for interval masses inside $(0,1)$, and Example 7.4.3,
+Eq. (7.4.7) (p. 374), for the interior distribution function. The two outer cases are derived
+here. -/
 theorem cdf_arcsineMeasure (x : ℝ) :
     cdf arcsineMeasure x = if x ≤ 0 then 0 else if x < 1 then 2 / π * arcsin √x else 1 := by
   rw [cdf_arcsineMeasure_eq]
@@ -257,15 +253,15 @@ theorem cdf_arcsineMeasure (x : ℝ) :
   · rw [Real.arcsin_of_one_le (Real.one_le_sqrt.2 (not_lt.1 h1))]
     field_simp
 
-/-- **Shape of the arcsine density.** The density is symmetric about `1/2`:
-`arcsinePDFReal (1 - x) = arcsinePDFReal x` for every real `x`. It is strictly decreasing on
-`(0, 1/2]` and strictly increasing on `[1/2, 1)`; its value at `1/2` is `2 / π`, the least value
-it takes on `(0, 1)`; and it tends to `+∞` as `x → 0` from above and as `x → 1` from below.
+/-- **Shape of the arcsine density.** Write $f$ for `arcsinePDFReal`. For every real $x$,
+$f(1-x)=f(x)$. On $(0,1/2]$ it strictly decreases and on $[1/2,1)$ it strictly increases.
+Its least value on $(0,1)$ is $f(1/2)=2/\pi$. It tends to $+\infty$ as $x\to0^+$ and as
+$x\to1^-$.
 
-Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019), the remark
-after Theorem 4.9.6 (p. 266), where the density has a minimum at `x = 1/2` and tends to `∞` as
-`x → 0` or `1`, and the remark after Eq. (7.4.7) (p. 374), where it is symmetric about `1/2`.
-Derived here: the strict monotonicity on each half and the value `2 / π`. -/
+Source: R. Durrett, *Probability: Theory and Examples*, Version 5 (January 11, 2019),
+the remark after Theorem 4.9.6 (p. 266) for the interior minimum location and boundary behaviour,
+and the remark after Eq. (7.4.7) (p. 374) for symmetry. The strict monotonicity on each half,
+the minimum value, and symmetry of the zero extension are derived here. -/
 theorem arcsinePDFReal_shape :
     (∀ x, arcsinePDFReal (1 - x) = arcsinePDFReal x) ∧
       StrictAntiOn arcsinePDFReal (Ioc 0 (1 / 2)) ∧
