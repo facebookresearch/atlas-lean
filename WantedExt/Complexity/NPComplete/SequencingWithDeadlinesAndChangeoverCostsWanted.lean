@@ -21,19 +21,13 @@ changeover costs", SIAM Journal on Computing 7 (1978), 393-404, doi:10.1137/0207
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimesWanted
+public import CSLibExt.Complexity.NPComplete.SequencingWithDeadlinesAndChangeoverCostsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndChangeoverCosts
-
-open MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimes
-  (SequencingWithDeadlinesAndSetUpTimesInstance Task taskLength deadline compiler
-    IsOneProcessorSchedule)
 
 /-!
 # SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS is NP-complete
@@ -70,61 +64,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the changeover costs of the compilers and the tasks (in the shape of the
-parent's instance), and the bound `K`. -/
-abbrev SequencingWithDeadlinesAndChangeoverCostsInstance :=
-  SequencingWithDeadlinesAndSetUpTimesInstance × ℕ
+/-- **SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted sequencingWithDeadlinesAndChangeoverCosts_mem_NP :
+    sequencingWithDeadlinesAndChangeoverCostsDec ∈ Cslib.Complexity.NP
 
-/-- The changeover cost `γ(c)` of compiler `c`. -/
-def changeoverCost (i : SequencingWithDeadlinesAndChangeoverCostsInstance) (c : ℕ) : ℕ :=
-  i.1.1.getD c 0
+/-- **SAT reduces to SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Under `σ`, task `t` directly precedes task `t'` and has a different compiler. -/
-def ChangeoverBefore (i : SequencingWithDeadlinesAndChangeoverCostsInstance)
-    (σ : Task i.1 → ℕ) (t t' : Task i.1) : Prop :=
-  σ t < σ t' ∧ (∀ t'', ¬ (σ t < σ t'' ∧ σ t'' < σ t')) ∧ compiler i.1 t ≠ compiler i.1 t'
-
-open Classical in
-/-- The total changeover cost of `σ`: the changeover cost of `k(t')` for every task `t'` whose
-direct predecessor has a different compiler. -/
-noncomputable def totalChangeoverCost (i : SequencingWithDeadlinesAndChangeoverCostsInstance)
-    (σ : Task i.1 → ℕ) : ℕ :=
-  ∑ t', if ∃ t, ChangeoverBefore i σ t t' then changeoverCost i (compiler i.1 t') else 0
-
-/-- Well-formedness of an instance: the parent's (every task has a positive length, a positive
-deadline, and a compiler in `C`). -/
-def WellFormed (i : SequencingWithDeadlinesAndChangeoverCostsInstance) : Prop :=
-  SequencingWithDeadlinesAndSetUpTimes.WellFormed i.1
-
-/-- Some one-processor schedule meets every deadline and has total changeover cost at most
-`K`. -/
-def SequencingWithDeadlinesAndChangeoverCostsFeasible
-    (i : SequencingWithDeadlinesAndChangeoverCostsInstance) : Prop :=
-  ∃ σ : Task i.1 → ℕ, IsOneProcessorSchedule (taskLength i.1) σ ∧
-    (∀ t, σ t + taskLength i.1 t ≤ deadline i.1 t) ∧ totalChangeoverCost i σ ≤ i.2
-
-open Classical in
-/-- SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS as a decision problem over bitstrings. -/
-noncomputable def sequencingWithDeadlinesAndChangeoverCostsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SequencingWithDeadlinesAndChangeoverCostsInstance) x with
-  | some i => decide (WellFormed i ∧ SequencingWithDeadlinesAndChangeoverCostsFeasible i)
-  | none => false
-
-/-- **SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS is NP-complete.** Source: Garey and Johnson
-(1979), [SS6], comment; Bruno and Downey (1978). -/
-public theorem_wanted sequencingWithDeadlinesAndChangeoverCosts_npComplete :
-    sequencingWithDeadlinesAndChangeoverCostsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sequencingWithDeadlinesAndChangeoverCostsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS6], comment; Bruno and Downey
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_sequencingWithDeadlinesAndChangeoverCosts :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sequencingWithDeadlinesAndChangeoverCostsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndChangeoverCosts

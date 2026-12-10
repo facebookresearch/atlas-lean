@@ -5,5 +5,7 @@ Chemical processes in the Earth system: melting and partitioning of trace elemen
 - [Batch melting and trace-element partitioning](batch-melting-and-trace-element-partitioning/README.md)
 - [Box models with internal transfers](box-models-with-internal-transfers/README.md)
 - [Carbon cycle reservoirs](carbon-cycle-reservoirs/README.md)
+- [Carbon-cycle feedbacks and impulse response](carbon-cycle-feedbacks-and-impulse-response/README.md)
 - [Closed nutrient–biomass model](closed-nutrient-biomass-model/README.md)
+- [Oceanography and marine biogeochemistry](oceanographic-sections/README.md): read a hydrographic section.
 - [Rayleigh fractionation](rayleigh-fractionation/README.md)

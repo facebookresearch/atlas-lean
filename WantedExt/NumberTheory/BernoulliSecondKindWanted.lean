@@ -9,10 +9,22 @@ LICENSE file in the root directory of this source tree.
 /-
 # Formulas involving Bernoulli and Stirling numbers of both kinds
 
-Statements from Bakir Farhi, "Formulas Involving Bernoulli
-and Stirling Numbers of Both Kinds", *Journal of Integer
-Sequences* 28 (2025), Article 25.2.6
-(<https://cs.uwaterloo.ca/journals/JIS/VOL28/Farhi/farhi26.tex>).
+This module re-exports the proved statement from Bakir Farhi,
+"Formulas Involving Bernoulli and Stirling Numbers of Both
+Kinds", *Journal of Integer Sequences* 28 (2025), Article 25.2.6
+(<https://cs.uwaterloo.ca/journals/JIS/VOL28/Farhi/farhi26.tex>),
+and any definitions that moved with it, from
+`MathlibExt.NumberTheory.BernoulliSecondKindSumSignedStirlingSecondDivEq`,
+along with its other imports
+`MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliPolynomialFallingFactorial`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirling`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliStirlingSum`,
+`MathlibExt.NumberTheory.Bernoulli.StirlingInversion`,
+`MathlibExt.NumberTheory.Bernoulli.WeightedStirlingSum`,
+`MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirlingSum` and
+`MathlibExt.NumberTheory.Bernoulli.FallingFactorialBernoulliPolynomial`.
 
 Notation: `Bₙ` is Mathlib's `bernoulli`, `Bₙ(X)` is
 Mathlib's `Polynomial.bernoulli`, `S(n,k)` is
@@ -23,24 +35,10 @@ polynomial `descPochhammer`, and the Bernoulli numbers of the
 second kind `Bₙ^*` (exponential generating function
 `t / log(1 + t)`, in Roman's normalization) are
 MathlibExt's `MetaMathlibExt.MetaMathlibExt.bernoulliSecond`. The paper's `ℕ` is the positive
-integers; the convolution identities (Corollaries 7, 10,
-Theorem 13, Corollary 15) are stated for `1 ≤ k ≤ n` as
-printed, and Lemma 3's complex sequences are stated over
-`ℚ`. All identities were verified by exact rational
-computation before stating.
+integers.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.Enumerative.Stirling
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Factorial.Basic
-public import Mathlib.NumberTheory.Bernoulli
-public import Mathlib.NumberTheory.BernoulliPolynomials
-public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.RingTheory.Polynomial.Pochhammer
-public import Mathlib.RingTheory.PowerSeries.Log
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliPolynomialFallingFactorial
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirling
@@ -50,100 +48,4 @@ public import MathlibExt.NumberTheory.Bernoulli.WeightedStirlingSum
 public import MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirlingSum
 public import MathlibExt.NumberTheory.Bernoulli.FallingFactorialBernoulliPolynomial
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
-
-/-- **Shifted Stirling convolution formula for Bernoulli numbers.** For natural numbers $k$ and $n$
-with $1 \le k \le n$, write $S(m,j)$ for the Stirling numbers of the second kind, $s(m,j)$ for
-the signed Stirling numbers of the first kind, and $B_m$ for the Bernoulli numbers with
-$B_1 = -\tfrac12$. Then, in $\mathbb{Q}$,
-$$
-\sum_{i=k}^{n} \frac{S(n-1,i-1)\, s(i,k)}{i} = \frac{1}{n} \binom{n}{k} B_{n-k}.
-$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 7. -/
-theorem_wanted sum_stirlingSecond_signed_div (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (Nat.stirlingSecond (n - 1) (i - 1) : ℚ) *
-          (MetaMathlibExt.signedStirlingFirst i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) * bernoulli (n - k)
-
-/-- **Unshifted Stirling convolution formula for Bernoulli numbers.** For natural numbers $k$
-and $n$ with $1 \le k \le n$, write $S(m,j)$ for the Stirling numbers of the second kind,
-$s(m,j)$ for the signed Stirling numbers of the first kind, and $B_m$ for the Bernoulli numbers
-with $B_1 = -\tfrac12$. Then, in $\mathbb{Q}$,
-$$
-\sum_{i=k}^{n} \frac{S(n,i)\, s(i,k)}{i} = \frac{1}{n} \binom{n}{k} B_{n-k} + \delta_{n-1,k},
-$$
-where $\delta_{n-1,k}$ is $1$ if $k = n - 1$ and $0$ otherwise.
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 10. -/
-theorem_wanted sum_stirlingSecond_signed_div_delta (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (Nat.stirlingSecond n i : ℚ) *
-          (MetaMathlibExt.signedStirlingFirst i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) * bernoulli (n - k) +
-        (if n - 1 = k then 1 else 0)
-
-/-- **Shifted Stirling convolution as a Bernoulli number of the second kind.** Let $s(m, j)$ be
-the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of the second kind
-and $B_m^*$ the Bernoulli numbers of the second kind. For all natural numbers $n$ and $k$ with
-$1 \le k \le n$,
-$$\sum_{i=k}^{n} \frac{s(n-1, i-1) \, S(i, k)}{i} = \frac{1}{n} \binom{n}{k} \, B_{n-k}^*.$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Theorem 13. -/
-theorem_wanted sum_signed_stirlingSecond_div (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (MetaMathlibExt.signedStirlingFirst (n - 1) (i - 1) : ℚ) *
-          (Nat.stirlingSecond i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) *
-        MetaMathlibExt.bernoulliSecond (n - k)
-
-/-- **Stirling convolution as a sum of Bernoulli numbers of the second kind.** Let $s(m, j)$ be
-the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of the second kind
-and $B_m^*$ the Bernoulli numbers of the second kind. For all natural numbers $n$ and $k$ with
-$1 \le k \le n$,
-$$\sum_{i=k}^{n} \frac{s(n, i) \, S(i, k)}{i} =
-(-1)^{n-k} \, \frac{(n-1)!}{k!} \sum_{l=0}^{n-k} \frac{(-1)^l}{l!} \, B_l^*.$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 15. -/
-theorem_wanted sum_signed_stirlingSecond_div_eq (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (MetaMathlibExt.signedStirlingFirst n i : ℚ) *
-          (Nat.stirlingSecond i k : ℚ) / i =
-      (-1 : ℚ) ^ (n - k) *
-        ((n - 1).factorial : ℚ) / k.factorial *
-        ∑ l ∈ Finset.range (n - k + 1),
-          ((-1 : ℚ) ^ l / l.factorial) * MetaMathlibExt.bernoulliSecond l
-
-/-- **Sums of signed Stirling numbers of the first kind with shifted reciprocal weights.** Let
-$s(m, j)$ be the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of
-the second kind and $B_m^*$ the Bernoulli numbers of the second kind. Let $r \ge 1$ and $n$ be
-natural numbers, and for $0 \le k \le r - 1$ set
-$\lambda_{r,n,k} = \sum_{l=0}^{r-1-k} \binom{r-1}{l} \, S(r-1-l, k) \, n^l$ (with $0^0 = 1$).
-Then
-$$\sum_{k=0}^{n} \frac{s(n, k)}{k + r} = \sum_{k=0}^{r-1} \lambda_{r,n,k} \, B_{n+k}^*.$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Theorem 19. -/
-theorem_wanted sum_signed_div_add (r n : ℕ) (hr : 1 ≤ r) :
-    ∑ k ∈ Finset.range (n + 1),
-        (MetaMathlibExt.signedStirlingFirst n k : ℚ) / (k + r) =
-      ∑ k ∈ Finset.range r,
-        (∑ l ∈ Finset.range (r - k), (Nat.choose (r - 1) l : ℚ) *
-          (Nat.stirlingSecond (r - 1 - l) k : ℚ) * (n : ℚ) ^ l) *
-        MetaMathlibExt.bernoulliSecond (n + k)
-
-end MathlibExt.NumberTheory.BernoulliSecondKindWanted
+public import MathlibExt.NumberTheory.BernoulliSecondKindSumSignedStirlingSecondDivEq

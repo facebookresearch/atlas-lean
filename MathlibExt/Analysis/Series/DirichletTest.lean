@@ -28,7 +28,7 @@ Code-derived port of `summation_by_parts_convergence` from
 `v1/Atlas/ComplexVariables/code/Lecture17.lean` at commit
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 17–56, with the file-wide heartbeat override
 dropped. The archived formalization and its original license/provenance remain in `v1/` (the
-original license text is `v1/LICENSE`). This records equivalence to the archived Lean statement,
+original license text is `LICENSE-v1`). This records equivalence to the archived Lean statement,
 not verification against the printed textbook.
 -/
 

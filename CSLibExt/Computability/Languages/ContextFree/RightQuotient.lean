@@ -14,6 +14,7 @@ module
 public import CSLibExt.Computability.Languages.ContextFree.InverseHom
 public import CSLibExt.Computability.Languages.ContextFree.InterRegular
 public import CSLibExt.Computability.Languages.ContextFree.Hom
+public import CSLibExt.Computability.Languages.RightQuotient
 public import Cslib.Computability.Languages.RegularLanguage
 
 /-!
@@ -42,17 +43,6 @@ The proof is the classical one: it composes closure properties over the doubled 
 namespace Cslib.Language
 
 variable {T : Type*}
-
-/-- **Right quotient of a language by a language.** For languages $L$ and $R$ over an alphabet $T$,
-the right quotient of $L$ by $R$ is the language of all words $x$ over $T$ such that the
-concatenation $xy$ lies in $L$ for some word $y \in R$. -/
-def rightQuotientLang (L R : Language T) : Language T :=
-  {x | ∃ y ∈ R, x ++ y ∈ L}
-
-@[simp]
-theorem mem_rightQuotientLang {L R : Language T} {x : List T} :
-    x ∈ rightQuotientLang L R ↔ ∃ y ∈ R, x ++ y ∈ L :=
-  Iff.rfl
 
 namespace RightQuotientLang
 

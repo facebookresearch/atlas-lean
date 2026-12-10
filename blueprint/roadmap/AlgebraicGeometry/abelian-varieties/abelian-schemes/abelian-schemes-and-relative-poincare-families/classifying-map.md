@@ -1,4 +1,3 @@
 # Classifying Map
 
-The classifying map is the inverse of the normalized universal family,
-applied to this actual module sheaf and its geometric membership proofs.
+Let $S$ be a scheme, $A$ an [abelian scheme](abelian-scheme.md) over $S$, and $D$ a [dual abelian scheme](dual-abelian-scheme.md) of $A$, with dual abelian scheme $A^\vee$ over $S$ and Poincaré line bundle $P$ on $A \times_S A^\vee$. Let $T$ be a scheme over $S$ and $L$ a sheaf of modules on $A \times_S T$ such that $L$ is a line bundle, $L$ is [normalized at zero](is-normalized-at-zero.md) (its pullback along the zero section $T \to A \times_S T$ is isomorphic to $\mathcal{O}_T$), and $L$ is fibrewise algebraically trivial over $T$ (its pullback to every geometric fibre of the projection $A \times_S T \to T$ is algebraically trivial). The classifying map of $L$ is the morphism $f \colon T \to A^\vee$ over $S$ given by the universal property of $D$: the unique one for which the pullback of $P$ along $1_A \times f \colon A \times_S T \to A \times_S A^\vee$ is isomorphic to $L$.

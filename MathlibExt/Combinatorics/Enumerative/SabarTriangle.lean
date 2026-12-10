@@ -353,14 +353,23 @@ public theorem sum_sabarNumber_div_succ_eq_harmonic (n : ℕ) (hn : 2 ≤ n) :
 private def alternatingColumn (k m : ℕ) : ℚ :=
   ∑ j ∈ Finset.range (m + 1), (-1 : ℚ) ^ (m - j) * ((k + j).choose k : ℚ)
 
+/-- `alternatingColumn k m` is the Sabar number `s(k + m, k)` plus `(-1)^m`, its summand `j = 0`. -/
+private lemma alternatingColumn_eq (k m : ℕ) :
+    alternatingColumn k m = (sabarNumber (k + m) k : ℚ) + (-1) ^ m := by
+  unfold alternatingColumn sabarNumber
+  push_cast
+  rw [Finset.sum_range_succ', ← Finset.Ico_add_one_add_one_eq_Ioc, Finset.sum_Ico_eq_sum_range,
+    show k + m + 1 - (k + 1) = m by omega]
+  simp only [Nat.sub_zero, Nat.add_zero, Nat.choose_self, Nat.cast_one, mul_one]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [show k + (j + 1) = k + 1 + j by omega, show k + m - (k + 1 + j) = m - (j + 1) by omega]
+
 private lemma alternatingColumn_succ (k m : ℕ) :
     alternatingColumn k (m + 1) = ((k + (m + 1)).choose k : ℚ) - alternatingColumn k m := by
-  simp only [alternatingColumn, Finset.sum_range_succ _ (m + 1), Nat.sub_self, pow_zero, one_mul]
-  rw [sub_eq_neg_add, ← Finset.sum_neg_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun j hj => ?_
-  have hj' := Finset.mem_range.mp hj
-  rw [show m + 1 - j = m - j + 1 by omega, pow_succ, mul_neg_one, neg_mul]
+  rw [alternatingColumn_eq, alternatingColumn_eq, ← add_assoc, sabarNumber_add_succ k m]
+  push_cast
+  ring
 
 -- Summing Pascal's identity leaves the last coefficient and the previous column.
 private lemma two_mul_alternatingColumn_succ (k m : ℕ) :
@@ -376,19 +385,7 @@ private lemma two_mul_alternatingColumn_succ (k m : ℕ) :
 
 private lemma alternatingColumn_diag (n : ℕ) :
     alternatingColumn n n = (sabarNumber (2 * n) n : ℚ) + (-1) ^ n := by
-  unfold alternatingColumn sabarNumber
-  push_cast
-  have hIoc : Finset.Ioc n (2 * n) = Finset.Ico (n + 1) (2 * n + 1) := by
-    ext j
-    simp only [Finset.mem_Ioc, Finset.mem_Ico]
-    omega
-  rw [Finset.sum_range_succ', hIoc, Finset.sum_Ico_eq_sum_range,
-    show 2 * n + 1 - (n + 1) = n by omega]
-  simp only [Nat.sub_zero, Nat.add_zero, Nat.choose_self, Nat.cast_one, mul_one]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [show n + (j + 1) = n + 1 + j by omega,
-    show 2 * n - (n + 1 + j) = n - (j + 1) by omega]
+  rw [alternatingColumn_eq, two_mul]
 
 private lemma central_choose_succ (n : ℕ) :
     ((2 * (n + 1)).choose (n + 1) : ℚ) = 2 * ((2 * n + 1).choose n : ℚ) := by

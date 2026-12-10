@@ -29,7 +29,7 @@ namespace MathlibExt.GraphTheory.EndDevouringRaysOpenGardenProblem735Wanted
 /-!
 Source: Open Problem Garden, End-Devouring Rays (node 735; A. Georgakopoulos),
 http://www.openproblemgarden.org/op/end_devouring_rays. UnsolvedMath record UM-00003306 (`OPG-735`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are arbitrary simple graphs (`V : Type` of any cardinality). A ray is an injective sequence
 of vertices with consecutive vertices adjacent, starting at `r 0`; two rays are equivalent when no

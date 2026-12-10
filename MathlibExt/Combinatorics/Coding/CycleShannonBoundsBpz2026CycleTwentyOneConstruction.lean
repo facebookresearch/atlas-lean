@@ -21,6 +21,8 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 module
 
 public import MathlibExt.Combinatorics.Coding.CycleCode
+public import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Prod
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -249,5 +251,34 @@ theorem bpz2026CycleTwentyOneConstruction :
   refine ⟨A, ?_, hcard⟩
   rintro _ ⟨a, ha, b, hb, rfl⟩ h
   exact product_independent _ ⟨a, hA ha, b, hA hb, rfl⟩ h
+
+/-- **A weighted four-letter code for the 21-cycle.** There is an independent code of length
+four modulo $21$ whose total word weight is $16501$, where each word's weight is the product
+of its letter weights: $2$ for the residues $0$ and $20$, and $1$ otherwise. The code uses the
+26 cosets in the accompanying formalization of Buys, Polak and Zuiddam (arXiv:2607.29681v1). -/
+theorem bpzC21_exists_code_boundary_weight :
+    ∃ C : Finset (Fin 4 → ZMod 21), IsCycleCode 21 C ∧
+      (∑ w ∈ C, ∏ i : Fin 4, if w i = 0 ∨ w i = 20 then 2 else 1) = 16501 := by
+  refine ⟨baseCode, base_independent, ?_⟩
+  let weight (a : ZMod 21) : ℕ := if a = 0 ∨ a = 20 then 2 else 1
+  let factor (z : ZMod 21) : ℕ := ∑ u : ZMod 21, weight u * weight (2 * u + z)
+  -- The factors for coordinates `(0, 3)` depend only on `u`; those for `(1, 2)` only on `v`.
+  have hfactor (p : ZMod 21 × ZMod 21) :
+      (∑ uv : ZMod 21 × ZMod 21, ∏ i : Fin 4, weight (encode (p, uv) i)) =
+        factor p.2 * factor p.1 := by
+    rw [← Finset.univ_product_univ, Finset.sum_product]
+    unfold factor
+    rw [Finset.sum_mul]
+    simp only [Fin.prod_univ_four, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    change weight u * weight v * weight (2 * v + p.1) * weight (2 * u + p.2) =
+      (weight u * weight (2 * u + p.2)) * (weight v * weight (2 * v + p.1))
+    ac_rfl
+  change (∑ w ∈ baseCode, ∏ i : Fin 4, weight (w i)) = 16501
+  rw [baseCode, Finset.sum_image (fun _ _ _ _ h => encode_injective h), Finset.sum_product,
+    Finset.univ_product_univ]
+  simp_rw [hfactor]
+  unfold factor weight
+  decide +kernel
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

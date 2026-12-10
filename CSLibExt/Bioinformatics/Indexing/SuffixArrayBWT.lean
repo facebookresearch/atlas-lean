@@ -79,7 +79,7 @@ open Cslib.Algorithms.Lean.SuffixArray Cslib.Bioinformatics.Indexing.BWT
 variable {α : Type*} [LinearOrder α]
 
 omit [LinearOrder α] in
-private theorem length_withSentinel (t : List α) : (withSentinel t).length = t.length + 1 := by
+theorem length_withSentinel (t : List α) : (withSentinel t).length = t.length + 1 := by
   simp [withSentinel]
 
 omit [LinearOrder α] in
@@ -92,7 +92,7 @@ private theorem rotate_withSentinel (t : List α) (i : ℕ) (hi : i ≤ t.length
   simp only [← List.map_drop, ← List.map_take, List.append_assoc, List.singleton_append]
 
 omit [LinearOrder α] in
-private theorem suffix_withSentinel (t : List α) (i : ℕ) (hi : i ≤ t.length) :
+theorem suffix_withSentinel (t : List α) (i : ℕ) (hi : i ≤ t.length) :
     suffix (withSentinel t) i = (t.drop i).map (↑) ++ [⊥] := by
   unfold suffix withSentinel
   have hm : i ≤ (t.map (WithBot.some)).length := by simpa using hi
@@ -250,7 +250,7 @@ private theorem prefix_map_sentinel (P u : List α) (v : List (WithBot α)) :
     | nil => simp
     | cons c P => simpa using and_congr Iff.rfl (ih P)
 
-private theorem getD_suffixArray_le (t : List α) {r : ℕ} (hr : r < t.length + 1) :
+theorem getD_suffixArray_le (t : List α) {r : ℕ} (hr : r < t.length + 1) :
     (suffixArray (withSentinel t)).getD r 0 ≤ t.length := by
   have hr' : r < (suffixArray (withSentinel t)).length := by
     rwa [suffixArray_length, length_withSentinel]
