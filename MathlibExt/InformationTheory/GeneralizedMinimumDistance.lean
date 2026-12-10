@@ -30,8 +30,9 @@ tentative codeword. The erasure probability is $t_i/d$ for $d>0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, §14.3, Algorithm 14.3.1, steps 2–4 ($t_i=2w_i$); the clipping
-at $d$ and the integer units are this definition's. -/
+version dated August 26, 2025, §14.3, Algorithm 14.3.1, steps 2–4. The algorithm caps the
+block distance at $d/2$ to obtain its weight $w_i$; this definition uses the integer
+threshold $t_i=2w_i$. -/
 @[expose] def threshold [DecidableEq F] (d : ℕ) (encI : A → Fin n → F) (received : ι → Fin n → F)
     (tentative : ι → A) (i : ι) := min (2 * hammingDist (encI (tentative i)) (received i)) d
 
