@@ -71,4 +71,31 @@ example : ∃ k, emptyEdges.lineGraph.IsChoiceNumber k ∧ k = 0 := by
     MathlibExt.GraphTheory.ListChromaticIndexWanted.exists_listChromaticIndex emptyEdges
   exact ⟨k, hk, h0 inferInstance⟩
 
+open MathlibExt.GraphTheory.ListChromaticIndexWanted (exists_listChromaticIndex)
+
+-- The numerical index names the least bound, not just some workable list size.
+private theorem index_spec {V E : Type*} [Finite E] (M : SimpleGraph.EdgeIndexedMultigraph V E) :
+    M.lineGraph.IsChoiceNumber M.listChromaticIndex ∧ (IsEmpty E → M.listChromaticIndex = 0) :=
+  (exists_listChromaticIndex M).2.choose_spec
+
+example {V E : Type*} [Finite E] (M : SimpleGraph.EdgeIndexedMultigraph V E) :
+    M.listChromaticIndex ≤ Nat.card E :=
+  le_of_not_gt fun hlt => (index_spec M).1.2 _ hlt (exists_listChromaticIndex M).1
+
+example : emptyEdges.listChromaticIndex = 0 := (index_spec emptyEdges).2 inferInstance
+
+-- A common singleton list does not suffice for two parallel edges.
+example : parallelEdges.listChromaticIndex = 2 := by
+  have h := (index_spec parallelEdges).1
+  have hi : parallelEdges.listChromaticIndex ≤ 2 := le_of_not_gt fun hlt =>
+    h.2 _ hlt (by simpa [Nat.card_eq_fintype_card] using (exists_listChromaticIndex parallelEdges).1)
+  apply Nat.le_antisymm hi
+  by_contra! hlt
+  have hone := h.1.mono (show parallelEdges.listChromaticIndex ≤ 1 by omega)
+  obtain ⟨c⟩ := hone.colorable
+  have hadj : parallelEdges.lineGraph.Adj 0 1 := parallelEdges.lineGraph_adj.mpr
+    ⟨by decide, 0, by simp [SimpleGraph.EdgeIndexedMultigraph.Inc, parallelEdges],
+      by simp [SimpleGraph.EdgeIndexedMultigraph.Inc, parallelEdges]⟩
+  exact c.valid hadj (Subsingleton.elim _ _)
+
 end MathlibExtTest.GraphTheory.ListChromaticIndex
