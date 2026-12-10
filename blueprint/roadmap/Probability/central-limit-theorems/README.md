@@ -21,7 +21,10 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Mean absolute sum over the unit cube](mean-absolute-sum-on-the-cube/README.md)
 - [Converse of Poisson's law of large numbers for urns (Scottish Book Problem 17)](scottish-book-problem-17/README.md)
 
-- [Central limit theorem for additive functionals of finite Markov chains](central-limit-theorem-for-finite-markov-chains.md)
+- [The centered Poisson equation for a finite irreducible Markov chain](centered-poisson-equation-for-finite-markov-chains.md)
+- [Bounded martingale–coboundary decomposition for a finite Markov chain](finite-markov-chain-martingale-coboundary-decomposition.md)
+- [Predictable variance for the finite-chain martingale decomposition](finite-markov-chain-predictable-variance.md)
+- [Central limit theorem for additive functionals of finite Markov chains](finite-markov-chain-additive-functional-clt.md)
 - [Central limit theorem for geometrically ergodic reversible Markov chains](clt-for-geometrically-ergodic-reversible-chains.md)
 - [Martingale central limit theorem for bounded increments](martingale-central-limit-theorem.md)
 - [Brownian adapter](exists-measurable-brownian-path-gaussian.md)
