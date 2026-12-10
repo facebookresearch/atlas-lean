@@ -51,7 +51,7 @@ private theorem sum_between_mobIdTot {r a : ℕ} (ha : a ∈ Icc 1 M) (hsq : Squ
         h1, h2⟩
   rw [hset]
   by_cases hra : r ∣ a
-  · rw [ite_true_of hra, sum_divisors_filter_dvd hra ha0]
+  · rw [ite_eq_left hra, sum_divisors_filter_dvd hra ha0]
     have hcop : Nat.Coprime r (a / r) := by
       apply Nat.coprime_of_squarefree_mul
       rwa [Nat.mul_div_cancel' hra]
@@ -64,7 +64,7 @@ private theorem sum_between_mobIdTot {r a : ℕ} (ha : a ∈ Icc 1 M) (hsq : Squ
       simp only [mem_filter, Nat.mem_divisors, Finset.notMem_empty, iff_false, not_and]
       rintro ⟨hxa, -⟩ hrx
       exact hra (hrx.trans hxa)
-    rw [hempty, ite_false_of hra, sum_empty]
+    rw [hempty, ite_eq_right hra, sum_empty]
 
 /-- Maynard's `y^{(m)}` in terms of `y` (algebraic part of Lemma 5.3): for `r` in the box with
 `∏ rᵢ` squarefree and `r_m = 1`,
@@ -115,12 +115,12 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       refine sum_congr rfl fun d _ => ?_
       by_cases h1 : (∀ i, r i ∣ d i) ∧ d m = 1
       · by_cases h2 : ∀ i, d i ∣ a i
-        · rw [ite_true_of h1, ite_true_of h2,
-            ite_true_of fun i => ⟨h1.1 i, h2 i, fun him => him ▸ h1.2⟩]
+        · rw [ite_eq_left h1, ite_eq_left h2,
+            ite_eq_left fun i => ⟨h1.1 i, h2 i, fun him => him ▸ h1.2⟩]
           ring
-        · rw [ite_true_of h1, ite_false_of h2,
-            ite_false_of fun h => h2 fun i => (h i).2.1]
-      · rw [ite_false_of h1, ite_false_of fun h => h1 ⟨fun i => (h i).1, (h m).2.2 rfl⟩]
+        · rw [ite_eq_left h1, ite_eq_right h2,
+            ite_eq_right fun h => h2 fun i => (h i).2.1]
+      · rw [ite_eq_right h1, ite_eq_right fun h => h1 ⟨fun i => (h i).1, (h m).2.2 rfl⟩]
     rw [e2, mul_sum]
     refine sum_congr rfl fun a ha => ?_
     by_cases hya : y a = 0
@@ -166,7 +166,7 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
             else 0) := by
       intro i _
       by_cases hra : r i ∣ a i
-      · rw [ite_true_of hra, ite_true_of hra]
+      · rw [ite_eq_left hra, ite_eq_left hra]
         have hcop : Nat.Coprime (r i) (a i / r i) := by
           apply Nat.coprime_of_squarefree_mul
           rw [Nat.mul_div_cancel' hra]; exact hasqi i
@@ -176,15 +176,18 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
         have hφa : ((a i).totient : ℝ) = (r i).totient * (a i / r i).totient := by
           conv_lhs => rw [hai']
           rw [Nat.totient_mul hcop, Nat.cast_mul]
-        have h1 := (totient_real_pos (hr0 i)).ne'
-        have h2 := (totient_real_pos hb0).ne'
+        have h1 : ((r i).totient : ℝ) ≠ 0 :=
+          (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero (hr0 i)))).ne'
+        have h2 : ((a i / r i).totient : ℝ) ≠ 0 :=
+          (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero hb0))).ne'
         have hmu := moebius_sq_real_of_squarefree (hrsqi i)
         rw [hφa, hΨ]
         field_simp
         linear_combination (sieveG (r i) * r i *
           ((ArithmeticFunction.moebius (a i / r i) : ℤ) : ℝ)) * hmu
-      · rw [ite_false_of hra, ite_false_of hra]; simp
-    have hφm : ((a m).totient : ℝ) ≠ 0 := (totient_real_pos (by have := (ha' m).1; omega)).ne'
+      · rw [ite_eq_right hra, ite_eq_right hra]; simp
+    have hφm : ((a m).totient : ℝ) ≠ 0 :=
+      (Nat.cast_pos.2 (Nat.totient_pos.2 (by have := (ha' m).1; omega))).ne'
     have hprod : ∏ i ∈ univ.erase m,
         ((ArithmeticFunction.moebius (r i) : ℤ) : ℝ) * sieveG (r i) *
             (if r i ∣ a i then Ψ (r i) *
@@ -224,7 +227,7 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       simp only [hT, Function.update_self]
       rw [prod_eq_one fun i hi => ?_]
       · ring
-      rw [Function.update_of_ne (ne_of_mem_erase hi), ite_true_of dvd_rfl,
+      rw [Function.update_of_ne (ne_of_mem_erase hi), ite_eq_left dvd_rfl,
         Nat.div_self (Nat.pos_of_ne_zero (hr0 i))]
       simp
   -- the error terms
@@ -246,7 +249,7 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     intro a ha hn
     have ha' := mem_sieveBox.1 ha
     by_cases hdiv : ∀ i ∈ univ.erase m, r i ∣ a i
-    · rw [ite_true_of hdiv]
+    · rw [ite_eq_left hdiv]
       push Not at hn
       obtain ⟨j, hj, hajr⟩ := hn
       have hjm : j ≠ m := ne_of_mem_erase hj
@@ -257,18 +260,18 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
         exact mul_nonneg (mul_nonneg hymax0 hc0) (prod_nonneg fun i _ => hf0 j i _)
       obtain ⟨-, hasq, hacop, -⟩ := hy a hya
       have hφm : (0 : ℝ) < ((a m).totient : ℝ) :=
-        totient_real_pos (by have := (ha' m).1; omega)
+        (Nat.cast_pos.2 (Nat.totient_pos.2 (by have := (ha' m).1; omega)))
       have hfm : f j m (ψ a m) = ((a m).totient : ℝ)⁻¹ := by
         simp only [hf, hψ, ↓reduceIte,
           moebius_sq_real_of_squarefree (squarefree_of_squarefree_prod hasq m), one_div]
-        rw [ite_true_of (coprime_of_coprime_prod hacop m)]
+        rw [ite_eq_left (coprime_of_coprime_prod hacop m)]
       have hfi : ∀ i ∈ univ.erase m, |if r i ∣ a i then
             ((ArithmeticFunction.moebius (a i / r i) : ℤ) : ℝ) / ((a i / r i).totient : ℝ) ^ 2
             else 0| ≤ f j i (ψ a i) := by
         intro i hi
         have him : i ≠ m := ne_of_mem_erase hi
         have hdi := hdiv i hi
-        rw [ite_true_of hdi, abs_div, abs_of_nonneg (sq_nonneg ((a i / r i).totient : ℝ)),
+        rw [ite_eq_left hdi, abs_div, abs_of_nonneg (sq_nonneg ((a i / r i).totient : ℝ)),
           abs_moebius_real_eq_sq]
         simp only [hf, hψ, him, ↓reduceIte]
         by_cases hij : i = j
@@ -286,7 +289,7 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
               (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left
                 ((Nat.dvd_of_mem_primeFactors hq).trans (Nat.div_dvd_of_dvd hdi))
                 (coprime_of_coprime_prod hacop i)) hqW)
-          rw [ite_true_of (And.intro (by omega) hprimes)]
+          rw [ite_eq_left (And.intro (by omega) hprimes)]
           simp
         · simp only [hij, ↓reduceIte, le_refl]
       calc |T a| = |y a| / ((a m).totient : ℝ) * c * ∏ i ∈ univ.erase m, |if r i ∣ a i then
@@ -302,12 +305,12 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
         _ = ymax * c * ∏ i, f j i (ψ a i) := by
             rw [← mul_prod_erase univ (fun i => f j i (ψ a i)) (mem_univ m), hfm]
             ring
-    · rw [ite_false_of hdiv]
+    · rw [ite_eq_right hdiv]
       push Not at hdiv
       obtain ⟨i, hi, hni⟩ := hdiv
       have : T a = 0 := by
         simp only [hT]
-        rw [prod_eq_zero hi (ite_false_of hni _ _), mul_zero]
+        rw [prod_eq_zero hi (ite_eq_right hni), mul_zero]
       rw [this, abs_zero]
   have hσ1 : 1 ≤ sumInvTotientSq M := by
     unfold sumInvTotientSq

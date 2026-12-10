@@ -141,14 +141,14 @@ private theorem E1_le {k : ℕ} {F : (Fin k → ℝ) → ℝ} {θ δ : ℝ} (h :
       ∑ q ∈ Finset.Icc 1 ⌊(N : ℝ) ^ ϑ⌋₊, ((ArithmeticFunction.moebius q : ℤ) : ℝ) ^ 2 *
         (q.divisors.card : ℝ) ^ (2 * k) * |shiftDisc N (h m) q (a q)| ≤
           CE * N / Real.log N ^ A) :
-    ∑ d ∈ divBox k (sieveLevel θ δ N), ∑ e ∈ divBox k (sieveLevel θ δ N),
+    ∑ d ∈ sieveBox k (sieveLevel θ δ N), ∑ e ∈ sieveBox k (sieveLevel θ δ N),
         |sieveCoeff k F θ δ h₀ N d| * |sieveCoeff k F θ δ h₀ N e| *
           (if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
             shiftDiscMax N (h m) (primorial (sieveD h₀ N) * ∏ i, Nat.lcm (d i) (e i))
           else 0) ≤
       lamMax ^ 2 * (CE * N / Real.log N ^ A) := by
   have h1 := sum_good_pairs_le (primorial_pos (sieveD h₀ N)).ne' (squarefree_primorial _)
-    (isLambdaSupported_sieveCoeff k F θ δ h₀ N) lamMax hlam m (shiftDiscMax N (h m))
+    (isSieveSupported_sieveCoeff k F θ δ h₀ N) lamMax hlam m (shiftDiscMax N (h m))
     (shiftDiscMax_nonneg N (h m))
   obtain ⟨a, ha, hsa⟩ := exists_shiftDiscMax_eq N (h m)
   refine h1.trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
@@ -196,7 +196,7 @@ theorem tendsto_sum_sieveWeight_mul_vonMangoldt_div {k : ℕ} {F : (Fin k → �
     (g := fun N => (∑ n ∈ Ico N (2 * N), ArithmeticFunction.vonMangoldt (n + h m)) /
       Nat.totient (primorial (sieveD h₀ N)) *
         sieveQ₂ k (sieveLevel θ δ N) m (sieveCoeff k F θ δ h₀ N))
-    (e := fun N => ∑ d ∈ divBox k (sieveLevel θ δ N), ∑ e ∈ divBox k (sieveLevel θ δ N),
+    (e := fun N => ∑ d ∈ sieveBox k (sieveLevel θ δ N), ∑ e ∈ sieveBox k (sieveLevel θ δ N),
       |sieveCoeff k F θ δ h₀ N d| * |sieveCoeff k F θ δ h₀ N e| *
         ((if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
             shiftDiscMax N (h m) (primorial (sieveD h₀ N) * ∏ i, Nat.lcm (d i) (e i)) else 0) +
@@ -205,7 +205,7 @@ theorem tendsto_sum_sieveWeight_mul_vonMangoldt_div {k : ℕ} {F : (Fin k → �
   · filter_upwards with N
     exact abs_sum_sieveWeight_mul_vonMangoldt_sub_le (primorial_pos _).ne' hinj
       (fun i => (hh i).trans (le_sieveD h₀ N)) (fun p hp hpD => hp.dvd_primorial_iff.mpr hpD)
-      (hv₀ N) (isLambdaSupported_sieveCoeff k F θ δ h₀ N) N m
+      (hv₀ N) (isSieveSupported_sieveCoeff k F θ δ h₀ N) N m
   · have hT := tendsto_sum_Ico_vonMangoldt_add_div (h m)
     have hQ : Tendsto (fun N => sieveQ₂ k (sieveLevel θ δ N) m (sieveCoeff k F θ δ h₀ N) /
         (((primorial (sieveD h₀ N)).totient : ℝ) / primorial (sieveD h₀ N) * sieveL θ δ N) ^
@@ -282,7 +282,7 @@ theorem tendsto_sum_sieveWeight_mul_vonMangoldt_div {k : ℕ} {F : (Fin k → �
         rw [← Real.rpow_add hX]; ring_nf
       have hE1 := E1_le h h₀ N m (hKl N) hWMMN hCEN
       rw [Real.rpow_natCast] at hE1
-      have hE10 : 0 ≤ ∑ d ∈ divBox k (sieveLevel θ δ N), ∑ e ∈ divBox k (sieveLevel θ δ N),
+      have hE10 : 0 ≤ ∑ d ∈ sieveBox k (sieveLevel θ δ N), ∑ e ∈ sieveBox k (sieveLevel θ δ N),
           |sieveCoeff k F θ δ h₀ N d| * |sieveCoeff k F θ δ h₀ N e| *
             (if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
               shiftDiscMax N (h m) (primorial (sieveD h₀ N) * ∏ i, Nat.lcm (d i) (e i))
@@ -296,7 +296,7 @@ theorem tendsto_sum_sieveWeight_mul_vonMangoldt_div {k : ℕ} {F : (Fin k → �
           sieveLevel θ δ N) * Nat.log 2 (2 * N + h m) : ℕ) : ℝ) *
             Real.log ((2 * N + h m : ℕ) : ℝ) :=
         mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
-      have hS0 : 0 ≤ ∑ d ∈ divBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| :=
+      have hS0 : 0 ≤ ∑ d ∈ sieveBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| :=
         sum_nonneg fun _ _ => abs_nonneg _
       have := final_aux hN' hlN hB hE10 hE1 hB00 hB0 hS0 (hKs N) (hKB N hN1)
       rw [hRR] at this

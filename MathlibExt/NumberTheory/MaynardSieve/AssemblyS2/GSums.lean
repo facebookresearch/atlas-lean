@@ -296,7 +296,7 @@ private theorem one_div_sieveG_eq_sum {W u : ℕ} (h2W : 2 ∣ W) (hs : Squarefr
       (if Squarefree (u / d) ∧ (u / d).Coprime W then 1 / ((u / d).totient : ℝ) else 0) := by
   have hu0 : u ≠ 0 := hs.ne_zero
   have hgu : 0 < sieveG u := sieveG_pos_of_coprime h2W hc
-  have hφu : (0 : ℝ) < u.totient := totient_real_pos hu0
+  have hφu : (0 : ℝ) < u.totient := Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero hu0))
   have hterm : ∀ d ∈ u.divisors, invGTot W d *
       (if Squarefree (u / d) ∧ (u / d).Coprime W then 1 / ((u / d).totient : ℝ) else 0) =
         sieveG (u / d) / (sieveG u * u.totient) := by
@@ -316,8 +316,8 @@ private theorem one_div_sieveG_eq_sum {W u : ℕ} (h2W : 2 ∣ W) (hs : Squarefr
       rw [← Nat.cast_mul, ← Nat.totient_mul hcop, hmul]
     have hgd : 0 < sieveG d := sieveG_pos_of_coprime h2W hdc
     have hge : 0 < sieveG (u / d) := sieveG_pos_of_coprime h2W hec
-    have hφd : (0 : ℝ) < d.totient := totient_real_pos hdsq.ne_zero
-    have hφe : (0 : ℝ) < (u / d).totient := totient_real_pos hesq.ne_zero
+    have hφd : (0 : ℝ) < d.totient := Nat.cast_pos.2 (Nat.totient_pos.2 hdsq.ne_zero.bot_lt)
+    have hφe : (0 : ℝ) < (u / d).totient := Nat.cast_pos.2 (Nat.totient_pos.2 hesq.ne_zero.bot_lt)
     rw [invGTot_apply, ite_eq_left ⟨hdsq, hdc⟩, ite_eq_left ⟨hesq, hec⟩, hg, hφ]
     field_simp
   rw [sum_congr rfl hterm, ← sum_div, Nat.sum_div_divisors u (fun e => sieveG e),

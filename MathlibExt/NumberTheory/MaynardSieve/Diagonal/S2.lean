@@ -67,11 +67,14 @@ theorem abs_sieveS2_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     rw [prod_sum_divisors_gcd_pairWeight _ d e (fun i => ((Nat.gcd (d i) (e i)).totient : ℝ))
       fun i => sum_divisors_sieveG ((hdi i).squarefree_of_dvd (Nat.gcd_dvd_left _ _))]
     by_cases hc : ∀ i j, i ≠ j → Nat.Coprime (d i) (e j)
-    · rw [ite_true_of hc, ite_true_of hc, mul_one]
-      have hd0 : ∀ i, ((d i).totient : ℝ) ≠ 0 := fun i => (totient_real_pos (hdi i).ne_zero).ne'
-      have he0 : ∀ i, ((e i).totient : ℝ) ≠ 0 := fun i => (totient_real_pos (hei i).ne_zero).ne'
+    · rw [ite_eq_left hc, ite_eq_left hc, mul_one]
+      have hd0 : ∀ i, ((d i).totient : ℝ) ≠ 0 := fun i =>
+        (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero (hdi i).ne_zero))).ne'
+      have he0 : ∀ i, ((e i).totient : ℝ) ≠ 0 := fun i =>
+        (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero (hei i).ne_zero))).ne'
       have hg0 : ∀ i, ((Nat.gcd (d i) (e i)).totient : ℝ) ≠ 0 := fun i =>
-        (totient_real_pos (Nat.gcd_ne_zero_left (hdi i).ne_zero)).ne'
+        (Nat.cast_pos.2 (Nat.totient_pos.2
+          (Nat.pos_of_ne_zero (Nat.gcd_ne_zero_left (hdi i).ne_zero)))).ne'
       have hl' : ∀ i, ((Nat.lcm (d i) (e i)).totient : ℝ) =
           ((d i).totient : ℝ) * (e i).totient / ((Nat.gcd (d i) (e i)).totient : ℝ) := fun i => by
         rw [eq_div_iff (hg0 i)]
@@ -82,7 +85,7 @@ theorem abs_sieveS2_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       have := prod_ne_zero_iff.2 fun i (_ : i ∈ univ) => he0 i
       have := prod_ne_zero_iff.2 fun i (_ : i ∈ univ) => hg0 i
       field_simp
-    · rw [ite_false_of hc, ite_false_of hc, mul_zero, mul_zero]
+    · rw [ite_eq_right hc, ite_eq_right hc, mul_zero, mul_zero]
   have hgpos : ∀ n, n ≠ 0 → Nat.Coprime n W → 0 < sieveG n := fun n _ hn =>
     sieveG_pos fun h2 => by
       have := Nat.Coprime.coprime_dvd_left h2 hn

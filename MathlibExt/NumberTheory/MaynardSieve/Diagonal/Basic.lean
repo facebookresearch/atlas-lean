@@ -269,10 +269,10 @@ theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ} (hymax : �
             split_ifs with hh
             · rfl
             · exact absurd ⟨hs, hc⟩ hh
-          rw [this, abs_div, abs_of_pos (prod_pos fun i _ => totient_real_pos (hr0 i)),
-            ← mul_div_assoc, mul_one]
-          exact div_le_div_of_nonneg_right (hymax r)
-            (prod_pos fun i _ => totient_real_pos (hr0 i)).le
+          have hφ : (0 : ℝ) < ∏ i, ((r i).totient : ℝ) :=
+            prod_pos fun i _ => Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero (hr0 i)))
+          rw [this, abs_div, abs_of_pos hφ, ← mul_div_assoc, mul_one]
+          exact div_le_div_of_nonneg_right (hymax r) hφ.le
       _ = ymax * ∏ i, ∑ x ∈ (Icc 1 M).filter (d i ∣ ·), h x := by
           rw [← mul_sum, sum_filter_sieveBox_prod (fun i x => d i ∣ x) (fun _ x => h x)]
       _ ≤ ymax * ∏ i, (sumInvTotientCoprime M W / ((d i).totient : ℝ)) := by
@@ -287,7 +287,8 @@ theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ} (hymax : �
     rw [abs_prod]
     refine prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => ?_
     rw [abs_mul, Nat.abs_cast]
-    exact mul_le_of_le_one_left (Nat.cast_nonneg _) (abs_moebius_real_le_one _)
+    exact mul_le_of_le_one_left (Nat.cast_nonneg _)
+      (by exact_mod_cast ArithmeticFunction.abs_moebius_le_one)
   calc _ ≤ (∏ i, (d i : ℝ)) * (ymax * ∏ i, (sumInvTotientCoprime M W / ((d i).totient : ℝ))) :=
         mul_le_mul hprod hsum (abs_nonneg _) (prod_nonneg fun i _ => Nat.cast_nonneg _)
     _ = ymax * (∏ i, (d i : ℝ) / ((d i).totient : ℝ)) * sumInvTotientCoprime M W ^ k := by

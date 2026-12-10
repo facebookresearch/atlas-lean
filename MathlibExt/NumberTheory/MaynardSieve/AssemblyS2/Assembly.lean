@@ -18,6 +18,8 @@ import MathlibExt.NumberTheory.MaynardSieve.Diagonal.S2
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Asymptotic
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Mertens
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Tails
+import Mathlib.Data.Nat.GCD.BigOperators
+import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Arith
 import Mathlib.Tactic
 
 /-!
@@ -78,8 +80,8 @@ private theorem sum_one_div_prod_sieveG_le {M W : ℕ} (hM : 1 ≤ M) (m : Fin k
     by_cases hi : i = m
     · rw [ite_eq_left hi, hi, hum, ite_eq_left rfl]
       simp [sieveG]
-    · rw [ite_eq_right hi, ite_eq_left (coprime_prod_iff.1 hcop i),
-        moebius_sq_eq_one ((squarefree_prod_iff.1 hsq).1 i), one_div]
+    · rw [ite_eq_right hi, ite_eq_left (Nat.coprime_fintype_prod_left_iff.1 hcop i),
+        moebius_sq_real_of_squarefree ((squarefree_prod_iff.1 hsq).1 i), one_div]
   rw [sum_congr rfl hterm]
   calc ∑ u ∈ (sieveBox k M).filter
         (fun u => u m = 1 ∧ Squarefree (∏ i, u i) ∧ Nat.Coprime (∏ i, u i) W),
@@ -318,7 +320,7 @@ private theorem abs_ymSum_sub_mainSum₂_le (hF : MaynardSieve.IsSmoothMaynardPr
   have hG : ∀ u ∈ S', 0 < ∏ i, sieveG (u i) := by
     intro u hu
     obtain ⟨-, -, -, hcop⟩ := mem_filter.mp hu
-    exact prod_pos fun i _ => sieveG_pos_of_coprime h2W (coprime_prod_iff.1 hcop i)
+    exact prod_pos fun i _ => sieveG_pos_of_coprime h2W (Nat.coprime_fintype_prod_left_iff.1 hcop i)
   -- the main term
   have hV : ∑ u ∈ S', z u ^ 2 / ∏ i, sieveG (u i) = X ^ 2 * mainSum₂ k F m L W := by
     unfold mainSum₂
@@ -326,7 +328,7 @@ private theorem abs_ymSum_sub_mainSum₂_le (hF : MaynardSieve.IsSmoothMaynardPr
     refine sum_congr rfl fun u hu => ?_
     obtain ⟨-, hum, hsq, hcop⟩ := mem_filter.mp hu
     have hgpos : ∀ i, 0 < sieveG (u i) := fun i =>
-      sieveG_pos_of_coprime h2W (coprime_prod_iff.1 hcop i)
+      sieveG_pos_of_coprime h2W (Nat.coprime_fintype_prod_left_iff.1 hcop i)
     have hφ : ∀ i, (0 : ℝ) < (u i).totient := fun i => by
       exact_mod_cast Nat.totient_pos.mpr
         (Nat.pos_of_ne_zero ((squarefree_prod_iff.1 hsq).1 i).ne_zero)

@@ -16,6 +16,7 @@ import MathlibExt.NumberTheory.MaynardSieve.Diagonal.YmFormula
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Mertens
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Tails
 import MathlibExt.NumberTheory.MaynardSieve.RiemannSum.LogWeightedSums
+import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Arith
 import Mathlib.Tactic
 
 /-!
@@ -111,7 +112,7 @@ private theorem abs_sum_maynardY_update_le {CF : ℝ} (hCF : ∀ x, |F x| ≤ CF
   rw [prod_update_of_eq_one hrm] at hsq hcop
   have ha : Squarefree a := (Nat.squarefree_mul_iff.mp hsq).2.1
   rw [ite_eq_left (Nat.Coprime.coprime_dvd_left (dvd_mul_right a _) hcop),
-    moebius_sq_eq_one ha, ← mul_div_assoc, mul_one]
+    moebius_sq_real_of_squarefree ha, ← mul_div_assoc, mul_one]
   exact div_le_div_of_nonneg_right (abs_maynardY_le hCF L M W _) (Nat.cast_nonneg _)
 
 /-- **Uniform bound for `y^{(m)}`.** For Maynard's smooth choice `y_r = F(log r / L)` with
@@ -267,7 +268,7 @@ theorem abs_sieveYm_maynardY_sub_le (hF : MaynardSieve.IsSmoothMaynardProfile k 
       simp only [hadef]
       by_cases hcq : u.Coprime Q
       · by_cases hs : Squarefree u
-        · rw [ite_eq_left ⟨hs, hcq⟩, ite_eq_left hcq, moebius_sq_eq_one hs]
+        · rw [ite_eq_left ⟨hs, hcq⟩, ite_eq_left hcq, moebius_sq_real_of_squarefree hs]
         · rw [ite_eq_right fun h => hs h.1, ite_eq_left hcq,
             ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs]
           simp

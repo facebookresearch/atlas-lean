@@ -23,8 +23,8 @@ import MathlibExt.NumberTheory.PrimeNumberTheorem
 /-!
 # The prime number theorem on shifted dyadic ranges
 
-From the prime number theorem `π(n) ~ n / log n` this file derives its real-variable form
-`π(⌊x⌋) ~ x / log x`, Chebyshev's form `ψ(x) ~ x`, the average `(∑_{n < M} Λ(n)) / M → 1`
+From the real-variable prime number theorem `π(⌊x⌋) ~ x / log x` this file derives Chebyshev's
+form `ψ(x) ~ x`, the average `(∑_{n < M} Λ(n)) / M → 1`
 over the natural numbers, and, for every fixed shift `h`, the limit
 `(∑_{N ≤ n < 2N} Λ(n + h)) / N → 1`. The last statement is the main term `N / φ(q)` with
 `q = 1` in the proof of Lemma 5.2 of J. Maynard, *Small gaps between primes*,
@@ -37,24 +37,6 @@ open Filter Topology Asymptotics
 
 namespace MathlibExt.NumberTheory.MaynardSieve
 
-/-- **Prime number theorem, real-variable form.** Let $\pi(x)$ be the number of primes
-$p \le x$. Then $\pi(\lfloor x \rfloor) \sim x / \log x$ as the real number $x$ tends to
-$+\infty$.
-
-Source: the prime number theorem (J. Hadamard, 1896; C. de la Vallée Poussin, 1896); the
-passage from the integer to the real variable uses $\lfloor x \rfloor \sim x$ and
-$\log \lfloor x \rfloor \sim \log x$. -/
-theorem primeCounting_floor_isEquivalent :
-    (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[atTop] fun x : ℝ => x / Real.log x := by
-  have hfl : (fun x : ℝ => (⌊x⌋₊ : ℝ)) ~[atTop] fun x : ℝ => x :=
-    isEquivalent_of_tendsto_one (by exact tendsto_nat_floor_div_atTop)
-  have hlog : (fun x : ℝ => Real.log (⌊x⌋₊ : ℝ)) ~[atTop] fun x : ℝ => Real.log x :=
-    hfl.log tendsto_id
-  have hdiv : (fun x : ℝ => (⌊x⌋₊ : ℝ) / Real.log (⌊x⌋₊ : ℝ)) ~[atTop]
-      fun x : ℝ => x / Real.log x := hfl.div hlog
-  exact (PrimeNumberTheoremWanted.prime_number_theorem.comp_tendsto
-    tendsto_nat_floor_atTop).trans hdiv
-
 /-- **Prime number theorem, Chebyshev's form.** Let
 $\psi(x) = \sum_{n \le x} \Lambda(n)$ be Chebyshev's function, where $\Lambda$ is the von
 Mangoldt function. Then $\psi(x) \sim x$ as the real number $x$ tends to $+\infty$.
@@ -64,7 +46,7 @@ deduces $\theta(x) \sim x$ from $\pi(x) \sim x / \log x$ and uses
 $\psi(x) - \theta(x) = O(\sqrt{x}) = o(x)$. -/
 theorem psi_isEquivalent_id : Chebyshev.psi ~[atTop] fun x : ℝ => x := by
   have h := (Chebyshev.theta_isEquivalent_of_primeCounting_isEquivalent
-    primeCounting_floor_isEquivalent).add_isLittleO Chebyshev.isLittleO_psi_sub_theta_id
+    pnt_primeCounting_floor_isEquivalent).add_isLittleO Chebyshev.isLittleO_psi_sub_theta_id
   refine h.congr_left (Eventually.of_forall fun x => ?_)
   simp
 

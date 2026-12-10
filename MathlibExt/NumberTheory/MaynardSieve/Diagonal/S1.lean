@@ -56,7 +56,7 @@ theorem abs_sieveS1_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     rw [prod_sum_divisors_gcd_pairWeight _ d e (fun i => (Nat.gcd (d i) (e i) : ℝ))
       fun i => by exact_mod_cast Nat.sum_totient _]
     by_cases hc : ∀ i j, i ≠ j → Nat.Coprime (d i) (e j)
-    · rw [ite_true_of hc, ite_true_of hc, mul_one]
+    · rw [ite_eq_left hc, ite_eq_left hc, mul_one]
       have hd0 : ∀ i, (d i : ℝ) ≠ 0 := fun i => by
         have := (mem_sieveBox.1 hd i).1; exact_mod_cast (show d i ≠ 0 by omega)
       have he0 : ∀ i, (e i : ℝ) ≠ 0 := fun i => by
@@ -74,11 +74,11 @@ theorem abs_sieveS1_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       have := prod_ne_zero_iff.2 fun i (_ : i ∈ univ) => he0 i
       have := prod_ne_zero_iff.2 fun i (_ : i ∈ univ) => hg0 i
       field_simp
-    · rw [ite_false_of hc, ite_false_of hc, mul_zero, mul_zero]
+    · rw [ite_eq_right hc, ite_eq_right hc, mul_zero, mul_zero]
   have := abs_sum_quadratic_sub_le (D := D) (h := fun n => (n.totient : ℝ)) (Y := y) (Z := Z)
     (I := ∅) (fun n => Nat.cast_nonneg _) (by simp)
     (fun a b hab => by simp only [Nat.totient_mul hab, Nat.cast_mul])
-    (fun n hn _ => totient_real_pos hn) hD
+    (fun n hn _ => (Nat.cast_pos.2 (Nat.totient_pos.2 (Nat.pos_of_ne_zero hn)))) hD
     (fun r hr => by
       obtain ⟨h1, h2, h3, -⟩ := hy r hr
       exact ⟨h1, h2, h3, fun i hi => absurd hi (Finset.notMem_empty i)⟩)

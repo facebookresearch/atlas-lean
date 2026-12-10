@@ -62,12 +62,12 @@ theorem tendsto_sum_sieveWeight_div_sieveNorm {k : ℕ} {F : (Fin k → ℝ) →
   refine tendsto_div_of_abs_sub_le
     (g := fun N => ((N : ℝ) / primorial (sieveD h₀ N)) *
       sieveQ₁ k (sieveLevel θ δ N) (sieveCoeff k F θ δ h₀ N))
-    (e := fun N => ∑ d ∈ divBox k (sieveLevel θ δ N), ∑ e ∈ divBox k (sieveLevel θ δ N),
+    (e := fun N => ∑ d ∈ sieveBox k (sieveLevel θ δ N), ∑ e ∈ sieveBox k (sieveLevel θ δ N),
       |sieveCoeff k F θ δ h₀ N d| * |sieveCoeff k F θ δ h₀ N e|) ?_ ?_ ?_ ?_
   · filter_upwards with N
     exact abs_sum_sieveWeight_sub_le (primorial_pos _).ne' hinj
       (fun i => (hh i).trans (le_sieveD h₀ N)) (fun p hp hpD => hp.dvd_primorial_iff.mpr hpD)
-      (isLambdaSupported_sieveCoeff k F θ δ h₀ N) N
+      (isSieveSupported_sieveCoeff k F θ δ h₀ N) N
   · have hE := tendsto_sieve_error_ratio h₀ hα 0
     simp only [pow_zero, mul_one] at hE
     have := tendsto_sieveQ₁_div hF (W := fun N => primorial (sieveD h₀ N)) (D := sieveD h₀)
@@ -86,7 +86,7 @@ theorem tendsto_sum_sieveWeight_div_sieveNorm {k : ℕ} {F : (Fin k → ℝ) →
       (a := (98 + 2 * k) + (98 + 2 * k) + (2 * k + 2)) (β := θ - 2 * δ) (by linarith) ?_
     filter_upwards [eventually_ge_atTop 1] with N hN
     have hB := sieveNorm_pos k hα h₀ hN
-    have hs0 : 0 ≤ ∑ d ∈ divBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| :=
+    have hs0 : 0 ≤ ∑ d ∈ sieveBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| :=
       sum_nonneg fun _ _ => abs_nonneg _
     have hX : (0 : ℝ) < N + 3 := by positivity
     have hRR : ((N : ℝ) + 3) ^ (θ / 2 - δ) * ((N : ℝ) + 3) ^ (θ / 2 - δ) =

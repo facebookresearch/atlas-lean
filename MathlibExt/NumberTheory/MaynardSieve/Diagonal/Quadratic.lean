@@ -207,7 +207,8 @@ theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
     refine mul_le_mul (hYmax r) (prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => ?_)
       (prod_nonneg fun _ _ => abs_nonneg _) hYmax0
     rw [abs_div, abs_of_pos (hr i), div_eq_mul_inv]
-    exact mul_le_of_le_one_left (inv_nonneg.2 (hr i).le) (abs_moebius_real_le_one _)
+    exact mul_le_of_le_one_left (inv_nonneg.2 (hr i).le)
+      (by exact_mod_cast ArithmeticFunction.abs_moebius_le_one)
   have hRpos : ∀ i, 0 < h (rowLcm t i) := fun i => by rw [hhR]; exact prod_pos fun j _ => hpos _
   have hCpos : ∀ j, 0 < h (colLcm t j) := fun j => by rw [hhC]; exact prod_pos fun i _ => hpos _
   have hRI' : ∀ i ∈ I, t (i, i) = 1 := fun i hi =>
@@ -244,24 +245,24 @@ theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
             exact (Nat.prime_of_mem_primeFactors hq).one_lt.ne'
               (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left
                 (Nat.dvd_of_mem_primeFactors hq) (hcop p)) hqW)
-          rw [ite_true_of hpab, ite_true_of (And.intro hx2 hprimes), ite_false_of hab',
+          rw [ite_eq_left hpab, ite_eq_left (And.intro hx2 hprimes), ite_eq_right hab',
             abs_moebius_real_eq_sq]
           field_simp
           rfl
-        · rw [ite_false_of hpab]
+        · rw [ite_eq_right hpab]
           by_cases hdiag : p.1 = p.2
-          · rw [ite_true_of hdiag, ite_true_of hdiag]
+          · rw [ite_eq_left hdiag, ite_eq_left hdiag]
             by_cases hI : p.1 ∈ I
             · have h1 : t p = 1 := by
                 have := hRI' p.1 hI
                 rwa [show p = (p.1, p.1) from Prod.ext rfl hdiag.symm]
-              rw [ite_true_of hI, ite_true_of h1, h1, hh1]
+              rw [ite_eq_left hI, ite_eq_left h1, h1, hh1]
               simp
-            · rw [ite_false_of hI, ite_true_of (hcop p), moebius_sq_real_of_squarefree (hsq p),
+            · rw [ite_eq_right hI, ite_eq_left (hcop p), moebius_sq_real_of_squarefree (hsq p),
                 abs_of_pos hp]
               field_simp
               rfl
-          · rw [ite_false_of hdiag, ite_false_of hdiag, abs_moebius_real_eq_sq]
+          · rw [ite_eq_right hdiag, ite_eq_right hdiag, abs_moebius_real_eq_sq]
             field_simp
             rfl
 
@@ -386,7 +387,7 @@ theorem abs_sum_quadratic_sub_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
         rw [prod_eq_single i]
         · simp [pairWeight, hu]
         · intro j _ hji
-          rw [pairWeight, ite_false_of (Ne.symm hji), ht.2 (i, j) (Ne.symm hji)]
+          rw [pairWeight, ite_eq_right (Ne.symm hji), ht.2 (i, j) (Ne.symm hji)]
           simp
         · simp
       simp only [hterm, hR, hC, hW]
@@ -504,16 +505,16 @@ theorem prod_sum_divisors_gcd_pairWeight (h : ℕ → ℝ) (d e : Fin k → ℕ)
     exact sum_divisors_moebius_real _
   rw [Fintype.prod_prod_type]
   by_cases hc : ∀ i j, i ≠ j → Nat.Coprime (d i) (e j)
-  · rw [ite_true_of hc, mul_one]
+  · rw [ite_eq_left hc, mul_one]
     refine prod_congr rfl fun i _ => ?_
     rw [← mul_prod_erase _ _ (mem_univ i), prod_eq_one fun j hj => ?_, mul_one]
     · simp only [pairWeight, ↓reduceIte]; exact hG i
     · have hij : i ≠ j := (ne_of_mem_erase hj).symm
-      rw [hoff i j hij, ite_true_of (hc i j hij)]
-  · rw [ite_false_of hc, mul_zero]
+      rw [hoff i j hij, ite_eq_left (hc i j hij)]
+  · rw [ite_eq_right hc, mul_zero]
     push Not at hc
     obtain ⟨i, j, hij, hcop⟩ := hc
     refine prod_eq_zero (mem_univ i) (prod_eq_zero (mem_univ j) ?_)
-    rw [hoff i j hij, ite_false_of hcop]
+    rw [hoff i j hij, ite_eq_right hcop]
 
 end MathlibExt.NumberTheory.MaynardSieve

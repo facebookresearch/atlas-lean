@@ -90,8 +90,8 @@ theorem sieveLevel_le_add_three (hα1 : θ / 2 - δ ≤ 1) (N : ℕ) :
 
 /-- **Support of the sieve coefficients:** `λ_d ≠ 0` only for `d` in the box with `∏ dᵢ`
 squarefree, coprime to `W_N` and at most `M_N`. -/
-theorem isLambdaSupported_sieveCoeff (k : ℕ) (F : (Fin k → ℝ) → ℝ) (θ δ : ℝ) (h₀ N : ℕ) :
-    IsLambdaSupported k (sieveLevel θ δ N) (primorial (sieveD h₀ N))
+theorem isSieveSupported_sieveCoeff (k : ℕ) (F : (Fin k → ℝ) → ℝ) (θ δ : ℝ) (h₀ N : ℕ) :
+    IsSieveSupported (sieveLevel θ δ N) (primorial (sieveD h₀ N))
       (sieveCoeff k F θ δ h₀ N) :=
   fun _ hd => sieveLambda_support (isSieveSupported_maynardY _ _ _ _ _) hd
 
@@ -143,16 +143,16 @@ polylogarithmic and supported on `∏ dᵢ ≤ M_N` (Maynard, *Small gaps betwee
 arXiv:1311.4600v3, proof of Lemma 5.1). -/
 theorem exists_sum_abs_sieveCoeff_le {k : ℕ} {F : (Fin k → ℝ) → ℝ}
     (hF : IsSmoothMaynardProfile k F) (hα : 0 < θ / 2 - δ) (hα1 : θ / 2 - δ ≤ 1) (h₀ : ℕ) :
-    ∃ K, 0 ≤ K ∧ ∀ N, ∑ d ∈ divBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| ≤
+    ∃ K, 0 ≤ K ∧ ∀ N, ∑ d ∈ sieveBox k (sieveLevel θ δ N), |sieveCoeff k F θ δ h₀ N d| ≤
       K * (Real.log ((N : ℝ) + 3) ^ (98 + 2 * k) * ((N : ℝ) + 3) ^ (θ / 2 - δ)) := by
   obtain ⟨K, hK0, hK⟩ := exists_abs_sieveCoeff_le hF hα hα1 h₀
   refine ⟨K * 2 ^ k, by positivity, fun N => ?_⟩
-  have hsupp := isLambdaSupported_sieveCoeff k F θ δ h₀ N
+  have hsupp := isSieveSupported_sieveCoeff k F θ δ h₀ N
   rw [← Finset.sum_filter_of_ne (p := fun d => ∏ i, d i ≤ sieveLevel θ δ N)
     (fun d _ hd => (hsupp d (abs_ne_zero.mp hd)).2.2.2)]
-  have hcard := card_divBox_prod_le (k := k) (M := sieveLevel θ δ N)
+  have hcard := card_sieveBox_prod_le (k := k) (M := sieveLevel θ δ N)
   have hsum := Finset.sum_le_card_nsmul
-    ({d ∈ divBox k (sieveLevel θ δ N) | ∏ i, d i ≤ sieveLevel θ δ N})
+    ({d ∈ sieveBox k (sieveLevel θ δ N) | ∏ i, d i ≤ sieveLevel θ δ N})
     (fun d => |sieveCoeff k F θ δ h₀ N d|) (K * Real.log ((N : ℝ) + 3) ^ (98 + k))
     (fun d _ => hK N d)
   rw [nsmul_eq_mul] at hsum
@@ -162,7 +162,7 @@ theorem exists_sum_abs_sieveCoeff_le {k : ℕ} {F : (Fin k → ℝ) → ℝ}
   have hM1' : (1 : ℝ) ≤ sieveLevel θ δ N := by exact_mod_cast one_le_sieveLevel hα N
   have hℓ := one_le_log_add_three N
   have hR0 : 0 ≤ ((N : ℝ) + 3) ^ (θ / 2 - δ) := by positivity
-  generalize ((#{d ∈ divBox k (sieveLevel θ δ N) | ∏ i, d i ≤ sieveLevel θ δ N} : ℕ) : ℝ) = c
+  generalize ((#{d ∈ sieveBox k (sieveLevel θ δ N) | ∏ i, d i ≤ sieveLevel θ δ N} : ℕ) : ℝ) = c
     at hcard ⊢
   generalize (sieveLevel θ δ N : ℝ) = M at hMle hMR hM1' hcard
   have hlogM0 : 0 ≤ Real.log M := Real.log_nonneg hM1'

@@ -30,14 +30,6 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 
 open Finset
 
-/-- An `if` whose condition holds, for any decidability instance. -/
-theorem ite_true_of {c : Prop} [Decidable c] (hc : c) {α : Type*} (a b : α) :
-    (if c then a else b) = a := by simp [hc]
-
-/-- An `if` whose condition fails, for any decidability instance. -/
-theorem ite_false_of {c : Prop} [Decidable c] (hc : ¬c) {α : Type*} (a b : α) :
-    (if c then a else b) = b := by simp [hc]
-
 /-- `∑_{d ∣ n} μ(d) = [n = 1]`, over `ℝ`. -/
 theorem sum_divisors_moebius_real (n : ℕ) :
     ∑ d ∈ n.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℝ) = if n = 1 then 1 else 0 := by
@@ -241,10 +233,6 @@ theorem moebius_sq_real_of_squarefree {n : ℕ} (hn : Squarefree n) :
     ((ArithmeticFunction.moebius n : ℤ) : ℝ) ^ 2 = 1 := by
   exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree hn
 
-/-- `|μ(n)| ≤ 1`, over `ℝ`. -/
-theorem abs_moebius_real_le_one (n : ℕ) : |((ArithmeticFunction.moebius n : ℤ) : ℝ)| ≤ 1 := by
-  exact_mod_cast ArithmeticFunction.abs_moebius_le_one
-
 /-- `|μ(n)| = μ(n)²`, over `ℝ`. -/
 theorem abs_moebius_real_eq_sq (n : ℕ) :
     |((ArithmeticFunction.moebius n : ℤ) : ℝ)| = ((ArithmeticFunction.moebius n : ℤ) : ℝ) ^ 2 := by
@@ -254,11 +242,7 @@ theorem abs_moebius_real_eq_sq (n : ℕ) :
 
 /-- `0 ≤ μ(n)² ≤ 1`, over `ℝ`. -/
 theorem moebius_sq_real_le_one (n : ℕ) : ((ArithmeticFunction.moebius n : ℤ) : ℝ) ^ 2 ≤ 1 := by
-  rw [← abs_moebius_real_eq_sq]; exact abs_moebius_real_le_one n
-
-/-- `φ(n) > 0` for `n ≥ 1`, over `ℝ`. -/
-theorem totient_real_pos {n : ℕ} (hn : n ≠ 0) : (0 : ℝ) < (n.totient : ℝ) := by
-  exact_mod_cast Nat.totient_pos.2 (Nat.pos_of_ne_zero hn)
+  rw [← abs_moebius_real_eq_sq]; exact_mod_cast ArithmeticFunction.abs_moebius_le_one
 
 /-- Divisibility of tuples passes to products. -/
 theorem prod_dvd_prod_of_forall_dvd {k : ℕ} {d r : Fin k → ℕ} (h : ∀ i, d i ∣ r i) :

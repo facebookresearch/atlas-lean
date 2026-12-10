@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Defs
 public import MathlibExt.NumberTheory.MaynardSieve.LevelError.ShiftDiscrepancy
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Fintype.BigOperators
@@ -19,6 +20,7 @@ import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Data.Nat.Squarefree
+import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Arith
 import Mathlib.Tactic
 
 /-!
@@ -254,14 +256,10 @@ theorem false_of_prime_dvd_shifts {p a b x : ℕ} (hab : a ≠ b) (ha : a < p) (
     have := Nat.le_of_dvd (by omega) hd
     omega
 variable {k : ℕ}
-/-- **The box of divisor tuples.** `divBox k M = [1, M]^k`, the tuples `d = (d₁, …, d_k)` with `1 ≤
-dᵢ ≤ M`. -/
-def divBox (k M : ℕ) : Finset (Fin k → ℕ) := Fintype.piFinset fun _ => Finset.Icc 1 M
-
 /-- **The sieve sum.** `∑_{d ∈ [1, M]^k, dᵢ ∣ n + hᵢ} λ_d`, the inner sum of Maynard's weight
 (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5). -/
 noncomputable def sieveSum (M : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ) (n : ℕ) : ℝ :=
-  ∑ d ∈ divBox k M with ∀ i, d i ∣ n + h i, lam d
+  ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, lam d
 
 /-- **Maynard's sieve weight.** `w(n) = (∑_{dᵢ ∣ n + hᵢ} λ_d)²` if `n ≡ v₀ (mod W)` and `0`
 otherwise (Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 5), display (5.1). -/
@@ -274,10 +272,10 @@ noncomputable def sieveWeight (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k
 theorem sum_sieveWeight_mul (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k → ℕ) → ℝ)
     (s : Finset ℕ) (f : ℕ → ℝ) :
     ∑ n ∈ s, sieveWeight M W v₀ h lam n * f n =
-      ∑ d ∈ divBox k M, ∑ e ∈ divBox k M, lam d * lam e *
+      ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M, lam d * lam e *
         ∑ n ∈ s with n ≡ v₀ [MOD W] ∧ ∀ i, Nat.lcm (d i) (e i) ∣ n + h i, f n := by
   have key : ∀ n, sieveWeight M W v₀ h lam n * f n =
-      ∑ d ∈ divBox k M, ∑ e ∈ divBox k M,
+      ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M,
         if n ≡ v₀ [MOD W] ∧ ∀ i, Nat.lcm (d i) (e i) ∣ n + h i then lam d * lam e * f n else 0 := by
     intro n
     unfold sieveWeight sieveSum
@@ -305,15 +303,8 @@ theorem sum_sieveWeight_mul (M W v₀ : ℕ) (h : Fin k → ℕ) (lam : (Fin k �
   refine Finset.sum_congr rfl fun d _ => ?_
   rw [Finset.sum_comm]
 
-/-- **Support condition for sieve coefficients:** `λ_d ≠ 0` only for `d ∈ [1, M]^k` with `∏ dᵢ`
-squarefree, coprime to `W` and at most `M` (Maynard, *Small gaps between primes*, arXiv:1311.4600v3,
-Section 5). -/
-def IsLambdaSupported (k M W : ℕ) (lam : (Fin k → ℕ) → ℝ) : Prop :=
-  ∀ d, lam d ≠ 0 → d ∈ divBox k M ∧ Squarefree (∏ i, d i) ∧ Nat.Coprime (∏ i, d i) W ∧
-    ∏ i, d i ≤ M
-
-/-- **Entries of the divisor box are positive.** -/
-theorem pos_of_mem_divBox {k M : ℕ} {d : Fin k → ℕ} (hd : d ∈ divBox k M) (i : Fin k) :
+/-- **Entries of the sieve box are positive.** -/
+theorem pos_of_mem_sieveBox {k M : ℕ} {d : Fin k → ℕ} (hd : d ∈ sieveBox k M) (i : Fin k) :
     0 < d i := by
   have := Fintype.mem_piFinset.mp hd i
   exact (Finset.mem_Icc.mp this).1
@@ -364,7 +355,7 @@ theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ} (hd : Nat.
 
 /-- Maynard's `S₁` quadratic form. -/
 noncomputable def sieveQ₁ (k M : ℕ) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
-  ∑ d ∈ divBox k M, ∑ e ∈ divBox k M with ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
+  ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M with ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
     lam d * lam e / ∏ i, (Nat.lcm (d i) (e i) : ℝ)
 
 /-- **Maynard's `S₁` expansion.** With `λ` supported on squarefree products coprime to `W`, every
@@ -373,9 +364,9 @@ prime `p ≤ D` dividing `W`, injective shifts `hᵢ ≤ D`, `|∑_{N ≤ n < 2N
 arXiv:1311.4600v3, Section 5), proof of Lemma 5.1. -/
 theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam : (Fin k → ℕ) → ℝ}
     (hW : W ≠ 0) (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D)
-    (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hlam : IsLambdaSupported k M W lam) (N : ℕ) :
+    (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hlam : IsSieveSupported M W lam) (N : ℕ) :
     |∑ n ∈ Ico N (2 * N), sieveWeight M W v₀ h lam n - (N / W) * sieveQ₁ k M lam| ≤
-      ∑ d ∈ divBox k M, ∑ e ∈ divBox k M, |lam d| * |lam e| := by
+      ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M, |lam d| * |lam e| := by
   have hS := sum_sieveWeight_mul M W v₀ h lam (Ico N (2 * N)) (fun _ => 1)
   simp only [mul_one, Finset.sum_const, nsmul_eq_mul] at hS
   rw [hS, sieveQ₁, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -389,7 +380,7 @@ theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam
   obtain ⟨-, hesq, heW, -⟩ := hlam e h0.2
   split_ifs with hcross
   · have hc := abs_card_sieveClass_sub_le N W v₀ (fun i => Nat.lcm (d i) (e i)) h hW
-      (fun i => Nat.lcm_ne_zero (pos_of_mem_divBox hdB i).ne' (pos_of_mem_divBox heB i).ne')
+      (fun i => Nat.lcm_ne_zero (pos_of_mem_sieveBox hdB i).ne' (pos_of_mem_sieveBox heB i).ne')
       (coprime_lcm_of_coprime_prod hdW heW) (lcm_pairwise_coprime hdsq hesq hcross)
     have heq : lam d * lam e * (#{n ∈ Ico N (2 * N) | n ≡ v₀ [MOD W] ∧
         ∀ i, Nat.lcm (d i) (e i) ∣ n + h i} : ℝ) - N / W * (lam d * lam e /
@@ -398,7 +389,8 @@ theorem abs_sum_sieveWeight_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ} {lam
           N / (W * ∏ i, Nat.lcm (d i) (e i) : ℕ)) := by
       push_cast
       have : (∏ i, (Nat.lcm (d i) (e i) : ℝ)) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => by
-        exact_mod_cast Nat.lcm_ne_zero (pos_of_mem_divBox hdB i).ne' (pos_of_mem_divBox heB i).ne'
+        exact_mod_cast
+          Nat.lcm_ne_zero (pos_of_mem_sieveBox hdB i).ne' (pos_of_mem_sieveBox heB i).ne'
       have hW' : (W : ℝ) ≠ 0 := by exact_mod_cast hW
       field_simp
     rw [heq, abs_mul, abs_mul]
@@ -526,7 +518,7 @@ theorem prod_lcm_le {k M : ℕ} {d e : Fin k → ℕ} (hd0 : ∀ i, d i ≠ 0) (
 
 /-- Maynard's `S₂^{(m)}` quadratic form. -/
 noncomputable def sieveQ₂ (k M : ℕ) (m : Fin k) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
-  ∑ d ∈ divBox k M with d m = 1, ∑ e ∈ divBox k M with
+  ∑ d ∈ sieveBox k M with d m = 1, ∑ e ∈ sieveBox k M with
     e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j),
       lam d * lam e / ∏ i, (Nat.totient (Nat.lcm (d i) (e i)) : ℝ)
 
@@ -539,11 +531,11 @@ pairs with `d_m = e_m = 1`) and `B₀ = ⌊log₂ (W M²)⌋ ⌊log₂ (2N + h_m
 theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin k → ℕ}
     {lam : (Fin k → ℕ) → ℝ} (hW : W ≠ 0) (hinj : Function.Injective h) (hhD : ∀ i, h i ≤ D)
     (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W) (hv₀ : ∀ i, Nat.Coprime (v₀ + h i) W)
-    (hlam : IsLambdaSupported k M W lam) (N : ℕ) (m : Fin k) :
+    (hlam : IsSieveSupported M W lam) (N : ℕ) (m : Fin k) :
     |∑ n ∈ Ico N (2 * N), sieveWeight M W v₀ h lam n * ArithmeticFunction.vonMangoldt (n + h m) -
         (∑ n ∈ Ico N (2 * N), ArithmeticFunction.vonMangoldt (n + h m)) / Nat.totient W *
           sieveQ₂ k M m lam| ≤
-      ∑ d ∈ divBox k M, ∑ e ∈ divBox k M, |lam d| * |lam e| *
+      ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M, |lam d| * |lam e| *
         ((if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
             shiftDiscMax N (h m) (W * ∏ i, Nat.lcm (d i) (e i)) else 0) +
           (Nat.log 2 (W * M * M) * Nat.log 2 (2 * N + h m) : ℕ) * Real.log (2 * N + h m : ℕ)) := by
@@ -552,7 +544,7 @@ theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin
     Real.log (2 * N + h m : ℕ) with hB
   have hB0 : 0 ≤ B := by rw [hB]; exact mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
   have hW1 : 1 ≤ W := Nat.one_le_iff_ne_zero.mpr hW
-  have hQ : T / Nat.totient W * sieveQ₂ k M m lam = ∑ d ∈ divBox k M, ∑ e ∈ divBox k M,
+  have hQ : T / Nat.totient W * sieveQ₂ k M m lam = ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M,
       if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
         T / Nat.totient W * (lam d * lam e / ∏ i, (Nat.totient (Nat.lcm (d i) (e i)) : ℝ))
       else 0 := by
@@ -579,8 +571,8 @@ theorem abs_sum_sieveWeight_mul_vonMangoldt_sub_le {k M W D v₀ : ℕ} {h : Fin
   push Not at h0
   obtain ⟨-, hdsq, hdW, hdM⟩ := hlam d h0.1
   obtain ⟨-, hesq, heW, heM⟩ := hlam e h0.2
-  have hd0 : ∀ i, d i ≠ 0 := fun i => (pos_of_mem_divBox hdB i).ne'
-  have he0 : ∀ i, e i ≠ 0 := fun i => (pos_of_mem_divBox heB i).ne'
+  have hd0 : ∀ i, d i ≠ 0 := fun i => (pos_of_mem_sieveBox hdB i).ne'
+  have he0 : ∀ i, e i ≠ 0 := fun i => (pos_of_mem_sieveBox heB i).ne'
   set S := ∑ n ∈ Ico N (2 * N) with n ≡ v₀ [MOD W] ∧ ∀ i, Nat.lcm (d i) (e i) ∣ n + h i,
     ArithmeticFunction.vonMangoldt (n + h m) with hS
   have hSnn : 0 ≤ S := Finset.sum_nonneg fun n _ => ArithmeticFunction.vonMangoldt_nonneg
@@ -681,14 +673,14 @@ theorem abs_sieveSum_le {k M : ℕ} (h : Fin k → ℕ) (lam : (Fin k → ℕ) �
   have h0 : 0 ≤ lamMax := (abs_nonneg _).trans (hlam 0)
   unfold sieveSum
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  have hsub : {d ∈ divBox k M | ∀ i, d i ∣ n + h i} ⊆
+  have hsub : {d ∈ sieveBox k M | ∀ i, d i ∣ n + h i} ⊆
       Fintype.piFinset fun i => (n + h i).divisors := by
     intro d hd
     simp only [Finset.mem_filter] at hd
     exact Fintype.mem_piFinset.mpr fun i => Nat.mem_divisors.mpr ⟨hd.2 i, hn i⟩
-  calc ∑ d ∈ divBox k M with ∀ i, d i ∣ n + h i, |lam d|
-      ≤ ∑ d ∈ divBox k M with ∀ i, d i ∣ n + h i, lamMax := Finset.sum_le_sum fun d _ => hlam d
-    _ = #{d ∈ divBox k M | ∀ i, d i ∣ n + h i} * lamMax := by
+  calc ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, |lam d|
+      ≤ ∑ d ∈ sieveBox k M with ∀ i, d i ∣ n + h i, lamMax := Finset.sum_le_sum fun d _ => hlam d
+    _ = #{d ∈ sieveBox k M | ∀ i, d i ∣ n + h i} * lamMax := by
         rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (Fintype.piFinset fun i => (n + h i).divisors).card * lamMax :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_le_card hsub) h0
@@ -744,24 +736,24 @@ theorem vonMangoldt_le_log_mul_indicator {N n h : ℕ} (hn : n < 2 * N) :
       simp [hp, hpp]
 
 /-- The number of `d ∈ [1, M]^k` with `∏ d_i ≤ M` is at most `M (1 + log M)^k`. -/
-theorem card_divBox_prod_le {k M : ℕ} :
-    (#{d ∈ divBox k M | ∏ i, d i ≤ M} : ℝ) ≤ M * (1 + Real.log M) ^ k := by
-  have hind : ∀ d ∈ divBox k M, (if ∏ i, d i ≤ M then (1 : ℝ) else 0) ≤
+theorem card_sieveBox_prod_le {k M : ℕ} :
+    (#{d ∈ sieveBox k M | ∏ i, d i ≤ M} : ℝ) ≤ M * (1 + Real.log M) ^ k := by
+  have hind : ∀ d ∈ sieveBox k M, (if ∏ i, d i ≤ M then (1 : ℝ) else 0) ≤
       M * ∏ i, (1 / (d i : ℝ)) := by
     intro d hd
-    have hpos : ∀ i, (0 : ℝ) < d i := fun i => by exact_mod_cast pos_of_mem_divBox hd i
+    have hpos : ∀ i, (0 : ℝ) < d i := fun i => by exact_mod_cast pos_of_mem_sieveBox hd i
     have hprod : ∏ i, (1 / (d i : ℝ)) = 1 / ∏ i, (d i : ℝ) := by
       rw [Finset.prod_div_distrib, Finset.prod_const_one]
     split_ifs with hle
     · rw [hprod, mul_one_div, le_div_iff₀ (Finset.prod_pos fun i _ => hpos i), one_mul]
       exact_mod_cast hle
     · rw [hprod]; positivity
-  calc (#{d ∈ divBox k M | ∏ i, d i ≤ M} : ℝ)
-      = ∑ d ∈ divBox k M, (if ∏ i, d i ≤ M then (1 : ℝ) else 0) := by
+  calc (#{d ∈ sieveBox k M | ∏ i, d i ≤ M} : ℝ)
+      = ∑ d ∈ sieveBox k M, (if ∏ i, d i ≤ M then (1 : ℝ) else 0) := by
         rw [Finset.sum_boole]
-    _ ≤ ∑ d ∈ divBox k M, (M : ℝ) * ∏ i, (1 / (d i : ℝ)) := Finset.sum_le_sum hind
+    _ ≤ ∑ d ∈ sieveBox k M, (M : ℝ) * ∏ i, (1 / (d i : ℝ)) := Finset.sum_le_sum hind
     _ = M * ∏ _i : Fin k, ∑ u ∈ Finset.Icc 1 M, (1 / (u : ℝ)) := by
-        rw [← Finset.mul_sum, divBox]
+        rw [← Finset.mul_sum, sieveBox]
         congr 1
         exact (Finset.prod_univ_sum (fun _ : Fin k => Finset.Icc 1 M)
           (fun _ u => 1 / (u : ℝ))).symm
@@ -785,22 +777,14 @@ theorem squarefree_lcm {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
   exact sup_le ((Nat.squarefree_iff_factorization_le_one ha0).mp ha p)
     ((Nat.squarefree_iff_factorization_le_one hb0).mp hb p)
 
-/-- **`μ(q)² = 1` for squarefree `q`.** -/
-theorem moebius_sq_eq_one {q : ℕ} (hq : Squarefree q) :
-    ((ArithmeticFunction.moebius q : ℤ) : ℝ) ^ 2 = 1 := by
-  rw [ArithmeticFunction.moebius_apply_of_squarefree hq]
-  push_cast
-  rw [← pow_mul, mul_comm, pow_mul]
-  simp
-
 /-- **From pairs of divisor tuples to moduli.** If `|λ| ≤ λ_max` and `f ≥ 0`, the sum over
 cross-coprime supported pairs `(d, e)` with `d_m = e_m = 1` of `|λ_d||λ_e| f(W ∏ [dᵢ, eᵢ])` is at
 most `λ_max² ∑_{q ≤ W M²} μ(q)² τ(q)^{2k} f(q)` (Maynard, *Small gaps between primes*,
 arXiv:1311.4600v3, Section 5), proof of Lemma 5.2. -/
 theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
-    {lam : (Fin k → ℕ) → ℝ} (hlam : IsLambdaSupported k M W lam) (lamMax : ℝ)
+    {lam : (Fin k → ℕ) → ℝ} (hlam : IsSieveSupported M W lam) (lamMax : ℝ)
     (hlamMax : ∀ d, |lam d| ≤ lamMax) (m : Fin k) (f : ℕ → ℝ) (hf : ∀ q, 0 ≤ f q) :
-    ∑ d ∈ divBox k M, ∑ e ∈ divBox k M, |lam d| * |lam e| *
+    ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M, |lam d| * |lam e| *
         (if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
           f (W * ∏ i, Nat.lcm (d i) (e i)) else 0) ≤
       lamMax ^ 2 * ∑ q ∈ Finset.Icc 1 (W * M * M),
@@ -811,8 +795,8 @@ theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
   set good : (Fin k → ℕ) × (Fin k → ℕ) → Prop := fun p =>
     lam p.1 ≠ 0 ∧ lam p.2 ≠ 0 ∧ p.1 m = 1 ∧ p.2 m = 1 ∧
       ∀ i j, i ≠ j → Nat.Coprime (p.1 i) (p.2 j)
-  set P := (divBox k M ×ˢ divBox k M).filter good
-  have hstep1 : ∑ d ∈ divBox k M, ∑ e ∈ divBox k M, |lam d| * |lam e| *
+  set P := (sieveBox k M ×ˢ sieveBox k M).filter good
+  have hstep1 : ∑ d ∈ sieveBox k M, ∑ e ∈ sieveBox k M, |lam d| * |lam e| *
         (if d m = 1 ∧ e m = 1 ∧ ∀ i j, i ≠ j → Nat.Coprime (d i) (e j) then
           f (W * ∏ i, Nat.lcm (d i) (e i)) else 0) ≤ ∑ p ∈ P, lamMax ^ 2 * f (qf p) := by
     rw [← Finset.sum_product' (f := fun d e => |lam d| * |lam e| *
@@ -843,8 +827,8 @@ theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
     obtain ⟨⟨hdB, heB⟩, h1, h2, hdm, hem, hcross⟩ := hpP
     obtain ⟨-, hdsq, hdW, hdM⟩ := hlam p.1 h1
     obtain ⟨-, hesq, heW, heM⟩ := hlam p.2 h2
-    have hd0 : ∀ i, p.1 i ≠ 0 := fun i => (pos_of_mem_divBox hdB i).ne'
-    have he0 : ∀ i, p.2 i ≠ 0 := fun i => (pos_of_mem_divBox heB i).ne'
+    have hd0 : ∀ i, p.1 i ≠ 0 := fun i => (pos_of_mem_sieveBox hdB i).ne'
+    have he0 : ∀ i, p.2 i ≠ 0 := fun i => (pos_of_mem_sieveBox heB i).ne'
     have hq0 : qf p ≠ 0 := mul_ne_zero hW (Finset.prod_ne_zero_iff.mpr fun i _ =>
       Nat.lcm_ne_zero (hd0 i) (he0 i))
     refine ⟨Finset.mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr hq0, ?_⟩, ?_, ?_⟩
@@ -879,7 +863,7 @@ theorem sum_good_pairs_le {k M W : ℕ} (hW : W ≠ 0) (hWsq : Squarefree W)
           (q.divisors.card : ℝ) ^ (2 * k) * f q := by
         refine Finset.sum_le_sum fun q hq => ?_
         obtain ⟨-, hsq, hcard⟩ := himage q hq
-        rw [moebius_sq_eq_one hsq, one_mul, nsmul_eq_mul]
+        rw [moebius_sq_real_of_squarefree hsq, one_mul, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hf q)
     _ ≤ ∑ q ∈ Finset.Icc 1 (W * M * M), ((ArithmeticFunction.moebius q : ℤ) : ℝ) ^ 2 *
           (q.divisors.card : ℝ) ^ (2 * k) * f q := by
