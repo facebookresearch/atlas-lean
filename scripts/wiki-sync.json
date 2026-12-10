@@ -195569,6 +195569,8 @@
 "WantedExt.AlgebraicGeometry.PolynomialBranchPoints.branchValueComplement": "39e7e327a45fb5c7",
 "WantedExt.AlgebraicGeometry.PolynomialBranchPoints.polynomial_branch_points": "0437191b7c011adb",
 "WantedExt.AlgebraicGeometry.PositiveCurveDeterminantsWanted.affineSources": "745cc91e5c57247c",
+"WantedExt.AlgebraicGeometry.PrimePowerHasseCoefficient.hasseCoefficient": "39441762fe685013",
+"WantedExt.AlgebraicGeometry.PrimePowerHasseCoefficient.prime_power_hasse_coefficient_eq_norm": "6d9612e9e71f33f4",
 "WantedExt.AlgebraicGeometry.PrimeToEllAlterations.gabber_primeToEllAlteration": "a26523d88eb5aa55",
 "WantedExt.AlgebraicGeometry.PrismaticAlgebraModels.algebraHypermodel": "c2fdb1e0bab99c3a",
 "WantedExt.AlgebraicGeometry.PrismaticAlgebraModels.baseChangeHypermodels": "a503126c09b90ed8",

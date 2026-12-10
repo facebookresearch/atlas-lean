@@ -11,6 +11,7 @@
 
 ## Hasse coefficient formulas
 
+- [Hasse Coefficient](hasse-coefficient.md)
 - [The prime-power Hasse coefficient is a field norm](hasse-coefficient-extension-norm.md)
 - [The Frobenius trace modulo p from the Hasse coefficient](frobenius-trace-hasse-coefficient-congruence.md)
 - [Supersingularity and divisibility of the Frobenius trace](supersingular-iff-frobenius-trace-divisible.md)
