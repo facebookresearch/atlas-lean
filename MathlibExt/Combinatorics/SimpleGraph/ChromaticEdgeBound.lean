@@ -15,7 +15,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Chromatic number and edge count
 
-An optimal coloring maps the edges of a graph onto the edges of the complete graph on its colors.
+An optimal coloring maps the edges of a finite graph onto the edges of the complete graph on its colors.
 Counting these unordered pairs gives a bound on the chromatic number in terms of the edge count.
 -/
 
