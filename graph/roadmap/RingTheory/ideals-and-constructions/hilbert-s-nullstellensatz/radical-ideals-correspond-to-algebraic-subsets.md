@@ -12,6 +12,7 @@ Then $\mathfrak a \mapsto V(\mathfrak a)$ is a bijection from the set of radical
 
 ## Depends on
 
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on

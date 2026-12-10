@@ -9,6 +9,7 @@ Let $R$ be a Jacobson ring and let $R'$ be a finitely generated $R$-algebra with
 
 ## Depends on
 
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 
