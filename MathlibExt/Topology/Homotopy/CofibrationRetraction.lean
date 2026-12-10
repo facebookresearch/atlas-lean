@@ -35,8 +35,8 @@ namespace Set
 
 variable {X : Type u} {A : Set X}
 
-/-- **Bottom and side of the cylinder of a pair.** For $A\subseteq X$, this is the subspace
-$(\{0\}\times X)\cup([0,1]\times A)$ of $[0,1]\times X$.
+/-- **Bottom and side of a cylinder.** For a set $X$ and a subset $A\subseteq X$, this is the
+subset of $[0,1]\times X$ consisting of pairs $(t,x)$ for which $t=0$ or $x\in A$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Proposition A.18, p. 533 (with the time coordinate first). -/
@@ -166,9 +166,10 @@ theorem of_cylinder_retraction (r : C(I × X, A.cylinderBase))
   · intro x; exact (congrArg g (hr ⟨(0, x), bottom_mem x⟩)).trans (g₀ x)
   · intro t a; exact (congrArg g (hr ⟨(t, a.val), side_mem t a⟩)).trans (gA (t, a))
 
-/-- **Cylinder retraction criterion.** A pair $(X,A)$ has the homotopy extension property if and
-only if $(\{0\}\times X)\cup([0,1]\times A)$, with its subspace topology, is a retract of
-$[0,1]\times X$.
+/-- **Cylinder retraction criterion.** Let $A$ be a subspace of $X$ and give
+$B=(\{0\}\times X)\cup([0,1]\times A)$ the topology induced from $[0,1]\times X$.
+Homotopy extension for $(X,A)$ is equivalent to the existence of a continuous map
+$r\colon [0,1]\times X\to B$ satisfying $r(b)=b$ for every $b\in B$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Proposition A.18, pp. 533–534; Chapter 0, p. 14. -/
