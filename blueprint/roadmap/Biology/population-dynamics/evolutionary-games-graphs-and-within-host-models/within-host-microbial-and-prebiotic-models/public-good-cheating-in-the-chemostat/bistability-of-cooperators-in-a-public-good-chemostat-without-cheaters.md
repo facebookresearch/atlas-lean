@@ -27,7 +27,8 @@ $E_1$), and wash out from the rest: an Allee-type threshold created by the share
 
 ## Depends on
 
-- [Obligate cheaters drive a public-good chemostat to washout](obligate-cheaters-drive-a-public-good-chemostat-to-washout.md)
+- [Obligate cheaters drive a chemostat to washout](obligate-cheaters-drive-a-chemostat-to-washout.md)
+- [Cheater washout with an enzyme-substrate complex](cheater-washout-with-an-enzyme-substrate-complex.md)
 - [Chemostat equilibria and the washout threshold](../../../chemostat/chemostat-equilibria-and-washout.md)
 
 ## Expansion
