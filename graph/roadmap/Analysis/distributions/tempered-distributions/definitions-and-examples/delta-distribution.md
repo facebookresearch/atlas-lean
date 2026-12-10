@@ -1,6 +1,6 @@
 # Delta distribution
 
-Let $x_0\in\mathbb R^n$. The *delta distribution supported at $x_0$* is the [tempered distribution](tempered-distribution.md) $\delta_{x_0}\colon\mathcal S(\mathbb R^n)\to\mathbb C$ given by evaluation at $x_0$,
+Let $x_0\in\mathbb R^n$. The *delta distribution supported at $x_0$* is the tempered distribution $\delta_{x_0}\colon\mathcal S(\mathbb R^n)\to\mathbb C$ given by evaluation at $x_0$,
 
 $$
 \delta_{x_0}(\varphi)=\varphi(x_0)\qquad(\varphi\in\mathcal S(\mathbb R^n)),

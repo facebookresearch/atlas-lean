@@ -1,15 +1,14 @@
 # Tempered distribution
 
-A tempered distribution on $\mathbb R^n$ is a continuous linear functional $T\colon\mathcal S(\mathbb R^n)\to\mathbb C$ on the Schwartz space: the smooth complex-valued functions $\varphi$ on $\mathbb R^n$ for which every $\sup_{x}|x^\alpha\partial^\beta\varphi(x)|$, with $\alpha,\beta$ multi-indices, is finite, topologised by this countable family of seminorms.
+A tempered distribution on $\mathbb R^n$ is a continuous linear functional $T\colon\mathcal S(\mathbb R^n)\to\mathbb C$ on the Schwartz space: the smooth complex-valued functions $\varphi$ on $\mathbb R^n$ for which every $\sup_{x}|x^\alpha\partial^\beta\varphi(x)|$, with $\alpha,\beta$ multi-indices, is finite, with the topology these quantities define.
 
 ## Idea
 
-Testing against Schwartz functions, which decay faster than any polynomial together with all their derivatives, lets one integrate against any locally integrable function of polynomial growth, and also handle objects that are not functions at all. Point evaluation gives the delta distribution; subtracting the value at the origin near a nonintegrable singularity gives finite parts, such as that of $1/|x|^2$ in the plane. The principal value of $1/x$ on the line is another singular example; the limit defining it [exists for every Schwartz function](../../cauchy-principal-value-exists.md). The Schwartz space has a complete metrizable topology on which differentiation is continuous, and this is what later lets every tempered distribution be differentiated.
+Testing against Schwartz functions, which decay faster than any polynomial together with all their derivatives, lets one integrate against functions of polynomial growth. Point evaluation gives a distribution without integrating against a function. In two dimensions, subtracting the test function’s value at the origin inside the unit disk makes the finite-part integral converge. For a related one-dimensional example with real-valued tests, see [Existence of the Cauchy principal value of $\varphi(x)/x$](../../cauchy-principal-value-exists.md). The [Schwartz space](../../schwartz-space/README.md) topic explains why the test-function space is complete.
 
 ## Statements
 
 - [Tempered distribution](tempered-distribution.md)
-- [Seminorms and the topology they generate](topology-generated-by-seminorms.md): the topology put on the Schwartz space.
 - [Schwartz space](schwartz-space.md)
 - [The Schwartz space is complete](schwartz-space-is-complete.md)
 - [Partial derivatives are continuous linear operators on the Schwartz space](differentiation-is-continuous-on-schwartz-space.md)
