@@ -11,4 +11,4 @@ double-perfect of order $1$ while $f(0) = 0$.
 
 ## Sources
 
-- Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025), Article A109, Theorem 1 (Lee), display (4).
+- Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025), Article A109, Theorem 1 (Lee), display (4), on p. 3, where it is stated for every positive integer $n$, with its proof on p. 6. The examples for $n = 3$ and $n = 1$, which show that the hypothesis $n \ge 4$ is needed, are not in the paper.
