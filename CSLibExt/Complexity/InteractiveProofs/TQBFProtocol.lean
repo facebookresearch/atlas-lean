@@ -43,7 +43,8 @@ in `[6 L d + 6, 2 (6 L d + 6)]`. The game has `L` rounds and `L * p` coins; coin
 ## Main results
 
 * `runNat_eq_verify`: the natural-number run is the protocol `SumCheck.verify` over `ZMod p`.
-* `tqbf_complete`: on true instances the honest prover wins on every coin string.
+* `IPGame_honest`: on true instances the honest prover wins on every coin string, so
+  `tqbf_complete` holds: some prover wins on at least two thirds of the coin strings.
 * `tqbf_sound`: on false instances every prover wins on at most a third of the coin strings.
 * `tqbfDec_mem_IP_of_isPolyTime`: `tqbfDec ∈ IP`, given the polynomial running time of
   `tqbfVmsg`, `tqbfVdec` and of the unary forms of `tqbfRounds`, `tqbfCoins` and `tqbfCap`.
@@ -51,7 +52,7 @@ in `[6 L d + 6, 2 (6 L d + 6)]`. The game has `L` rounds and `L * p` coins; coin
 Sources: A. Shamir, "IP = PSPACE", J. ACM 39 (1992), 869-877; C. Lund, L. Fortnow, H. Karloff and
 N. Nisan, "Algebraic methods for interactive proof systems", J. ACM 39 (1992), 859-868; S. Arora
 and B. Barak, Computational Complexity: A Modern Approach, Cambridge University Press, 2009,
-Section 8.4.
+Section 8.3.
 -/
 
 @[expose] public section
@@ -63,6 +64,7 @@ namespace Cslib.Complexity.TQBFProtocol
 open Cslib.Complexity.QBFArithmetization Cslib.Complexity.SumCheck Cslib.Complexity.Classes
 open Cslib.Logic.LegacyPL MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
 open MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.TM2Recursive (bitsVal)
 
 /-! ### The verifier -/
 
@@ -88,9 +90,10 @@ def replies (p d L : ℕ) (t : List (List Bool)) : List (List ℕ) :=
   (List.range L).map fun i => readChunks p (d + 1) (t.getD (2 * i + 1) [])
 
 /-- **The verifier's run mod `p`.** With no operator left, accept iff the claim $c$ equals the
-arithmetized formula at the point `xs` mod $p$. With operator $o$, challenge $r$ and reply
-coefficients $g$: accept iff $c \equiv o.\mathrm{reduce}(x_v, g(1), g(0)) \pmod p$ for the
-variable $v$ of $o$ and the rest accepts from the point `xs.set v r` and claim $g(r)$. -/
+arithmetized formula at the point `xs` mod $p$. With an operator left but no challenge or no reply
+left, reject. With operator $o$, challenge $r$ and reply coefficients $g$: accept iff
+$c \equiv o.\mathrm{reduce}(x_v, g(1), g(0)) \pmod p$ for the variable $v$ of $o$ and the rest
+accepts from the point `xs.set v r` and claim $g(r)$. -/
 def runNat (p : ℕ) (φ : CNF) : List ArithOp → List ℕ → ℕ → List ℕ → List (List ℕ) → Bool
   | [], xs, c, _, _ => decide (c % p = cnfNat p φ xs % p)
   | _ :: _, _, _, [], _ => false
@@ -358,9 +361,9 @@ theorem getD_viewAux (p : ℕ) (P : List (List Bool) → List Bool) :
 
 /-- **Residues read from a transcript.** For a transcript $t$ with $|t| = 2 i + 1$, the numbers
 encoded by the verifier's messages $t_2, t_4, \dots, t_{2i}$:
-`(List.range (t.length / 2)).map fun j => bitsToNat (t.getD (2 * j + 2) [])`. -/
+`(List.range (t.length / 2)).map fun j => bitsVal (t.getD (2 * j + 2) [])`. -/
 def readResidues (t : List (List Bool)) : List ℕ :=
-  (List.range (t.length / 2)).map fun j => bitsToNat (t.getD (2 * j + 2) [])
+  (List.range (t.length / 2)).map fun j => bitsVal (t.getD (2 * j + 2) [])
 
 theorem length_view (p : ℕ) (P : List (List Bool) → List Bool) (rs : List ℕ) :
     (view p P rs).length = 2 * rs.length + 1 := by
@@ -377,21 +380,18 @@ theorem readResidues_view (p : ℕ) (P : List (List Bool) → List Bool) (rs : L
     simp only [readResidues, List.getElem_map, List.getElem_range]
     have e := getD_viewAux p P rs [[]] n h2
     simp only [List.length_cons, List.length_nil] at e
-    rw [show 2 * n + 2 = 0 + 1 + 2 * n + 1 by omega, view, e, bitsToNat_natToBits,
+    rw [show 2 * n + 2 = 0 + 1 + 2 * n + 1 by omega, view, e, bitsVal_natToBits,
       List.getD_eq_getElem _ _ h2, Nat.mod_eq_of_lt (h _ (List.getElem_mem h2))]
 
 /-! ### The natural-number run is the protocol over `ZMod p` -/
 
-private theorem decide_eq_of_iff {a b : Prop} [Decidable a] [Decidable b] (h : a ↔ b) :
-    decide a = decide b := by
-  by_cases ha : a
-  · rw [decide_eq_true ha, decide_eq_true (h.1 ha)]
-  · rw [decide_eq_false ha, decide_eq_false (fun hb => ha (h.2 hb))]
-
-/-- **Correspondence.** From a state $rs_0$ whose point is that of the value list `xs`, the run
-mod $p$ on the remaining operators, challenges $rs$ and reply coefficients $gs$ is the protocol
-`verify` over `ZMod p` for any prover that answers `coeffPoly gs[i]` after the first $i$ remaining
-challenges. -/
+/-- **Correspondence.** Let every operator of `ops` act on a variable less than $m$, and let the
+state $rs_0$ (challenges in `ZMod p` so far) have the point of the value list `xs`, with
+$|xs| = m$. Let $rs$ be the remaining challenges and $gs$ the remaining reply coefficients, with
+$|rs_0| + |rs| = |ops|$, $|gs| = |rs|$ and at most $d + 1$ coefficients in each reply. Then the run
+mod $p$ on the remaining operators from `xs` and claim $c$ is the protocol `verify` over `ZMod p`
+from $rs_0$ and claim $c$, for any prover $P$ that answers `coeffPoly gs[i]` after the first $i$
+remaining challenges. -/
 theorem runNat_eq_verify {p : ℕ} [NeZero p] (d m : ℕ) (P : List (ZMod p) → (ZMod p)[X])
     (ops : List ArithOp) (φ : CNF) (hvar : ∀ o ∈ ops, o.var < m) :
     ∀ (rs : List ℕ) (rs₀ : List (ZMod p)) (xs : List ℕ) (c : ℕ) (gs : List (List ℕ)),
@@ -409,7 +409,7 @@ theorem runNat_eq_verify {p : ℕ} [NeZero p] (d m : ℕ) (P : List (ZMod p) →
     subst hgs'
     rw [List.drop_eq_nil_of_le (by omega), List.map_nil, verify_nil, hj, shamirTruth_length,
       ← hpt, ← natCast_cnfNat, runNat]
-    exact decide_eq_of_iff (ZMod.natCast_eq_natCast_iff' _ _ _).symm
+    exact decide_eq_decide.2 (ZMod.natCast_eq_natCast_iff' _ _ _).symm
   | r :: rs, rs₀, xs, c, gs, hxs, hpt, hlen, hgs, hglen, hP => by
     obtain ⟨g, gs, rfl⟩ : ∃ g gs', gs = g :: gs' := by
       cases gs with
@@ -436,7 +436,7 @@ theorem runNat_eq_verify {p : ℕ} [NeZero p] (d m : ℕ) (P : List (ZMod p) →
     have hA : decide (c % p = reduceNat p ops[rs₀.length] (xs.getD ops[rs₀.length].var 0)
         (hornerNat p g 1) (hornerNat p g 0) % p) =
           decide ((c : ZMod p) = shamirOp ops rs₀.length rs₀ (coeffPoly g)) :=
-      decide_eq_of_iff (by rw [← hop, ZMod.natCast_eq_natCast_iff'])
+      decide_eq_decide.2 (by rw [← hop, ZMod.natCast_eq_natCast_iff'])
     have hlen' : (rs₀ ++ [(r : ZMod p)]).length = rs₀.length + 1 := by simp
     rw [hlen'] at ih
     rw [List.drop_eq_getElem_cons hjlt, runNat, ih, List.map_cons, verify_cons, hP0,
@@ -463,7 +463,7 @@ theorem lt_of_mem_challenges {p L : ℕ} [NeZero p] {coins : List Bool} {r : ℕ
   obtain ⟨n, -, rfl⟩ := h
   exact Nat.mod_lt _ (NeZero.pos p)
 
-theorem take_succ_eq_append {l : List ℕ} {i : ℕ} (h : i < l.length) :
+private theorem take_succ_eq_append {l : List ℕ} {i : ℕ} (h : i < l.length) :
     l.take (i + 1) = l.take i ++ [l.getD i 0] := by
   rw [List.take_add_one, List.getElem?_eq_getElem h, List.getD_eq_getElem _ _ h]
   rfl
@@ -506,7 +506,7 @@ theorem replies_runT {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
   simp only [List.getElem_map, List.getElem_range]
   rw [getD_runT_nil _ _ hi, runT_append_msg hx P coins i hi.le]
 
-theorem map_val_natCast {p : ℕ} [NeZero p] (l : List ℕ) (h : ∀ r ∈ l, r < p) :
+private theorem map_val_natCast {p : ℕ} [NeZero p] (l : List ℕ) (h : ∀ r ∈ l, r < p) :
     (l.map (Nat.cast : ℕ → ZMod p)).map ZMod.val = l := by
   rw [List.map_map]
   conv_rhs => rw [← List.map_id l]
@@ -616,14 +616,14 @@ theorem IPGame_honest {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
 /-! ### Soundness -/
 
 theorem readBlocks_eq_challenges (p : ℕ) [NeZero p] : ∀ (m : ℕ) (l : List Bool),
-    readBlocks p (fun u => ((bitsToNat u : ℕ) : ZMod p)) m l =
+    readBlocks p (fun u => ((bitsVal u : ℕ) : ZMod p)) m l =
       (challenges p m l).map (Nat.cast : ℕ → ZMod p)
   | 0, _ => rfl
   | m + 1, l => by
     rw [readBlocks, readBlocks_eq_challenges p m]
     simp [challenges, readChunks]
 
-theorem ncard_setOf_eq_card {n : ℕ} (P : (Fin n → Bool) → Prop) [DecidablePred P] :
+private theorem ncard_setOf_eq_card {n : ℕ} (P : (Fin n → Bool) → Prop) [DecidablePred P] :
     Set.ncard {c | P c} = (Finset.univ.filter P).card := by
   rw [← Set.ncard_coe_finset]
   congr 1
@@ -639,7 +639,7 @@ noncomputable def absProver (p d : ℕ) (P : List (List Bool) → List Bool) (rs
 
 /-- **Soundness arithmetic.** If $d > 0$, $6 L d + 6 \le p$ and
 $N \le L d (\lfloor 2^p / p \rfloor + 1) 2^{L p - p}$, then $3 N \le 2^{L p}$. -/
-theorem three_mul_le_of_le (L d p N : ℕ) (hd : 0 < d) (hK : 6 * L * d + 6 ≤ p)
+private theorem three_mul_le_of_le (L d p N : ℕ) (hd : 0 < d) (hK : 6 * L * d + 6 ≤ p)
     (hle : N ≤ L * d * (2 ^ p / p + 1) * 2 ^ (L * p - p)) : 3 * N ≤ 2 ^ (L * p) := by
   have hp2 : p < 2 ^ p := Nat.lt_two_pow_self
   have hpM : p * (2 ^ p / p + 1) ≤ 2 * 2 ^ p := by
@@ -668,8 +668,8 @@ theorem three_mul_le_of_le (L d p N : ℕ) (hd : 0 < d) (hK : 6 * L * d + 6 ≤ 
   exact Nat.le_of_mul_le_mul_left h3 (by positivity)
 
 /-- **Soundness on a decoded instance.** On a well-formed instance whose quantified formula is
-false, every prover wins the game with `L` rounds on at most a third of the `L p` coin
-strings. -/
+false, for every cap and every prover, the game with `L` rounds is won on at most a third of the
+coin strings of length `L p`. -/
 theorem card_IPGame_le {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
     (hx : bitDecode (α := List (Bool × ℕ) × CNF) x = some (Q, φ)) (hwf : wellFormed Q φ = true)
     (hev : ¬ EvalQBF Q φ (fun _ => false)) (cap : ℕ) (P : List (List Bool) → List Bool) :
@@ -687,7 +687,7 @@ theorem card_IPGame_le {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
         verify (max 2 (numLits φ)) (shamirOp (shamirOps Q))
           (shamirTruth (shamirOps Q) (cnfPoly φ))
           (absProver (tqbfPrime Q φ) (max 2 (numLits φ)) P) [] 1
-          (readBlocks (tqbfPrime Q φ) (fun u => ((bitsToNat u : ℕ) : ZMod (tqbfPrime Q φ)))
+          (readBlocks (tqbfPrime Q φ) (fun u => ((bitsVal u : ℕ) : ZMod (tqbfPrime Q φ)))
             (shamirOps Q).length (List.ofFn coins)) = true := by
     intro coins hc
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
@@ -702,15 +702,15 @@ theorem card_IPGame_le {x : List Bool} {Q : List (Bool × ℕ)} {φ : CNF}
       rw [absProver, ← List.map_take, map_val_natCast _ hlt]
   have hM : ∀ a : ZMod (tqbfPrime Q φ),
       (Finset.univ.filter fun u : Fin (tqbfPrime Q φ) → Bool =>
-        ((bitsToNat (List.ofFn u) : ℕ) : ZMod (tqbfPrime Q φ)) = a).card ≤
+        ((bitsVal (List.ofFn u) : ℕ) : ZMod (tqbfPrime Q φ)) = a).card ≤
           2 ^ tqbfPrime Q φ / tqbfPrime Q φ + 1 :=
-    card_filter_natCast_bitsToNat_le _ _
+    card_filter_natCast_bitsVal_le _ _
   have hc : (1 : ZMod (tqbfPrime Q φ)) ≠
       shamirTruth (shamirOps Q) (cnfPoly φ) ([] : List (ZMod (tqbfPrime Q φ))).length [] := by
     rw [List.length_nil, shamirTruth_zero_nil, ite_eq_right hev]
     exact one_ne_zero
   have hcard := card_verify_readBlocks_le hH (absProver (tqbfPrime Q φ) (max 2 (numLits φ)) P)
-    (φ := fun u => ((bitsToNat u : ℕ) : ZMod (tqbfPrime Q φ))) hM (shamirOps Q).length
+    (ψ := fun u => ((bitsVal u : ℕ) : ZMod (tqbfPrime Q φ))) hM (shamirOps Q).length
     ((shamirOps Q).length * tqbfPrime Q φ) 0 [] 1 (Nat.add_zero _).symm (by simp) hc
   have hle := (Finset.card_le_card hsub).trans hcard
   exact three_mul_le_of_le _ _ _ _ (Nat.lt_of_lt_of_le (by norm_num) (le_max_left 2 _)) hK hle
@@ -726,8 +726,11 @@ theorem IPGame_eq_false_of_vdec {cap k : ℕ} {P : List (List Bool) → List Boo
     rw [h] at this
     exact absurd this Bool.false_ne_true
 
-/-- **Completeness for `tqbfDec`.** On every input that `tqbfDec` accepts, the honest prover wins
-on all coin strings. -/
+/-- **Completeness for `tqbfDec`.** On every input $x$ that `tqbfDec` accepts, some prover $P$
+wins the game with cap `tqbfCap x` and `tqbfRounds x` rounds on at least two thirds of the coin
+strings in $\{0,1\}^{\mathrm{tqbfCoins}\ x}$:
+$3 \cdot |\{c \mid P \text{ wins on } c\}| \ge 2 \cdot 2^{\mathrm{tqbfCoins}\ x}$. The prover is
+the honest prover, which wins on every coin string (`IPGame_honest`). -/
 theorem tqbf_complete (x : List Bool) (hx : tqbfDec x = true) :
     ∃ P : List (List Bool) → List Bool,
       3 * Set.ncard {coins : Fin (tqbfCoins x) → Bool |

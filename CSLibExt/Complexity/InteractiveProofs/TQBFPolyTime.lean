@@ -43,51 +43,51 @@ theorem count_le_of_drop (u : List Unit) (l : List (List Unit)) (j : ℕ) :
   rw [← count_eq_foldr]
   exact (List.count_le_length).trans (by simp)
 
-theorem isPolyTime_count {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
+theorem upoly_count {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
     {l : α → List (List Unit)} {u : α → List Unit} (hl : IsPolyTime l) (hu : IsPolyTime u) :
     UPoly fun a => (l a).count (u a) := by
   have hite : UPoly fun q : α × List Unit × List Unit =>
       if q.2.2.length = (u q.1).length then 1 else 0 :=
-    (UPoly.ite (isPolyTime_ueq (upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_snd))
-      (upoly_of_unit (isPolyTime_fun_fst.comp hu))) (upoly_const 1) (upoly_const 0)).congr
+    (UPoly.ite (isPolyTime_ueq (upoly_of_unit (isPolyTime_prod_snd.comp isPolyTime_prod_snd))
+      (upoly_of_unit (isPolyTime_prod_fst.comp hu))) (upoly_const 1) (upoly_const 0)).congr
       (fun q => by simp)
   have hf : UPoly fun q : α × List Unit × List Unit =>
       q.2.1.length + if q.2.2.length = (u q.1).length then 1 else 0 :=
-    (upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst)).add hite
+    (upoly_of_unit (isPolyTime_prod_snd.comp isPolyTime_prod_fst)).add hite
   exact (upoly_foldr_drop (f := fun a (y : List Unit) n =>
       n + if y.length = (u a).length then 1 else 0) (init := fun _ => 0)
     (b := fun a => (l a).length) hl hf (upoly_const 0) (upoly_length hl)
     (fun a j => count_le_of_drop (u a) (l a) j)).congr (fun a => (count_eq_foldr _ _).symm)
 
 theorem isPolyTime_wellFormed : IsPolyTime fun i : TQBFInst => wellFormed i.1 i.2 := by
-  have hm : UPoly fun i : TQBFInst => i.1.length := upoly_length isPolyTime_fun_fst
+  have hm : UPoly fun i : TQBFInst => i.1.length := upoly_length isPolyTime_prod_fst
   have hcs : IsPolyTime fun i : TQBFInst =>
       i.1.map fun e => List.replicate (min e.2 i.1.length) () :=
     isPolyTime_map (l := fun i : TQBFInst => i.1)
-      (g := fun i e => List.replicate (min e.2 i.1.length) ()) isPolyTime_fun_fst
-      (upoly_min_nat (isPolyTime_fun_snd.comp isPolyTime_fun_snd)
-        (UPoly.comp (f := fun i : TQBFInst => i.1.length) isPolyTime_fun_fst hm))
+      (g := fun i e => List.replicate (min e.2 i.1.length) ()) isPolyTime_prod_fst
+      (upoly_min_nat (isPolyTime_prod_snd.comp isPolyTime_prod_snd)
+        (UPoly.comp (f := fun i : TQBFInst => i.1.length) isPolyTime_prod_fst hm))
   have h1 := isPolyTime_all (p := fun (i : TQBFInst) (u : List Unit) =>
       decide (u.length < i.1.length)) hcs
-    (isPolyTime_ult (upoly_of_unit isPolyTime_fun_snd)
-      (UPoly.comp (f := fun i : TQBFInst => i.1.length) isPolyTime_fun_fst hm))
+    (isPolyTime_ult (upoly_of_unit isPolyTime_prod_snd)
+      (UPoly.comp (f := fun i : TQBFInst => i.1.length) isPolyTime_prod_fst hm))
   have h2 := isPolyTime_all (p := fun (i : TQBFInst) (u : List Unit) =>
       decide ((i.1.map fun e => List.replicate (min e.2 i.1.length) ()).count u ≤ 1)) hcs
-    (isPolyTime_ule (isPolyTime_count (isPolyTime_fun_fst.comp hcs) isPolyTime_fun_snd)
+    (isPolyTime_ule (upoly_count (isPolyTime_prod_fst.comp hcs) isPolyTime_prod_snd)
       (upoly_const 1))
   have hin : IsPolyTime fun q : TQBFInst × CNFClause =>
       q.2.all fun l => decide (min l.1 q.1.1.length < q.1.1.length) :=
     isPolyTime_all (p := fun (q : TQBFInst × CNFClause) (l : ℕ × Bool) =>
-        decide (min l.1 q.1.1.length < q.1.1.length)) isPolyTime_fun_snd
-      (isPolyTime_ult (upoly_min_nat (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
-        (UPoly.comp (f := fun i : TQBFInst => i.1.length) (isPolyTime_fun_fst.comp
-          isPolyTime_fun_fst)
+        decide (min l.1 q.1.1.length < q.1.1.length)) isPolyTime_prod_snd
+      (isPolyTime_ult (upoly_min_nat (isPolyTime_prod_snd.comp isPolyTime_prod_fst)
+        (UPoly.comp (f := fun i : TQBFInst => i.1.length) (isPolyTime_prod_fst.comp
+          isPolyTime_prod_fst)
           hm))
-        (UPoly.comp (f := fun i : TQBFInst => i.1.length) (isPolyTime_fun_fst.comp
-          isPolyTime_fun_fst)
+        (UPoly.comp (f := fun i : TQBFInst => i.1.length) (isPolyTime_prod_fst.comp
+          isPolyTime_prod_fst)
           hm))
   have h3 := isPolyTime_all (l := fun i : TQBFInst => i.2) (p := fun (i : TQBFInst)
-    (C : CNFClause) => C.all fun l => decide (min l.1 i.1.length < i.1.length)) isPolyTime_fun_snd
+    (C : CNFClause) => C.all fun l => decide (min l.1 i.1.length < i.1.length)) isPolyTime_prod_snd
       hin
   exact isPolyTime_congr (isPolyTime_fun_and (isPolyTime_fun_and h1 h2) h3)
     (fun i => wellFormedB_eq i.1 i.2)
@@ -119,18 +119,18 @@ def runRounds (a : VCtx) : List RunRound :=
         fun r => List.replicate r ()))
 
 /-- **The start of the run.** All coordinates `0`, the claim `1` and the flag `true`, in unary. -/
-def runStart (a : VCtx) : RunState := (List.replicate a.1.1.length [], [()], true)
+private def runStart (a : VCtx) : RunState := (List.replicate a.1.1.length [], [()], true)
 
-theorem hornerNat_le (p : ℕ) (hp : 0 < p) (cs : List ℕ) (t : ℕ) : hornerNat p cs t ≤ p := by
+private theorem hornerNat_le (p : ℕ) (hp : 0 < p) (cs : List ℕ) (t : ℕ) : hornerNat p cs t ≤ p := by
   cases cs with
   | nil => exact Nat.zero_le _
   | cons c cs => exact (Nat.mod_lt _ hp).le
 
 /-- **Invariant of the run.** `m` coordinates and every number at most `p`. -/
-def RunInv (p m : ℕ) (st : RunState) : Prop :=
+private def RunInv (p m : ℕ) (st : RunState) : Prop :=
   st.1.length = m ∧ (∀ u ∈ st.1, u.length ≤ p) ∧ st.2.1.length ≤ p
 
-theorem runInv_runStep {p m : ℕ} (hp : 0 < p) {st : RunState} (h : RunInv p m st)
+private theorem runInv_runStep {p m : ℕ} (hp : 0 < p) {st : RunState} (h : RunInv p m st)
     (x : RunRound) (hx : x.2.1.length ≤ p) : RunInv p m (runStep p st x) := by
   obtain ⟨h1, h2, -⟩ := h
   refine ⟨by simp [runStep, h1], fun u hu => ?_, ?_⟩
@@ -140,13 +140,13 @@ theorem runInv_runStep {p m : ℕ} (hp : 0 < p) {st : RunState} (h : RunInv p m 
   · simp only [runStep, List.length_replicate]
     exact hornerNat_le p hp _ _
 
-theorem runInv_foldl {p m : ℕ} (hp : 0 < p) : ∀ (r : List RunRound) (st : RunState),
+private theorem runInv_foldl {p m : ℕ} (hp : 0 < p) : ∀ (r : List RunRound) (st : RunState),
     RunInv p m st → (∀ x ∈ r, x.2.1.length ≤ p) → RunInv p m (r.foldl (runStep p) st)
   | [], _, h, _ => h
   | x :: r, st, h, hr => runInv_foldl hp r _ (runInv_runStep hp h x (hr x (by simp)))
       (fun y hy => hr y (by simp [hy]))
 
-theorem length_encode_runState_le {p m : ℕ} {st : RunState} (h : RunInv p m st) :
+private theorem length_encode_runState_le {p m : ℕ} {st : RunState} (h : RunInv p m st) :
     (bitEncode st).length ≤ 2 * (m * (2 * p + 1)) + 2 * p + 3 := by
   obtain ⟨h1, h2, h3⟩ := h
   rcases st with ⟨xs, c, ok⟩
@@ -170,8 +170,8 @@ theorem challenge_le_of_mem_runRounds {a : VCtx} {x : RunRound} (hx : x ∈ runR
 section run
 
 theorem isPolyTime_runRounds : IsPolyTime runRounds := by
-  have hQ : IsPolyTime fun a : VCtx => a.1.1 := isPolyTime_fun_fst.comp isPolyTime_fun_fst
-  have hi : IsPolyTime fun a : VCtx => a.1 := isPolyTime_fun_fst
+  have hQ : IsPolyTime fun a : VCtx => a.1.1 := isPolyTime_prod_fst.comp isPolyTime_prod_fst
+  have hi : IsPolyTime fun a : VCtx => a.1 := isPolyTime_prod_fst
   have hp : UPoly fun a : VCtx => tqbfPrime a.1.1 a.1.2 :=
     UPoly.comp (f := fun i : TQBFInst => tqbfPrime i.1 i.2) hi upoly_tqbfPrime
   have hL : UPoly fun a : VCtx => (shamirOps a.1.1).length :=
@@ -180,55 +180,57 @@ theorem isPolyTime_runRounds : IsPolyTime runRounds := by
     UPoly.comp (f := fun i : TQBFInst => max 2 (numLits i.2)) hi upoly_degree
   have hops := isPolyTime_shamirOpsCode hQ (upoly_length hQ)
   have hrs := isPolyTime_challenges hp (fun a => tqbfPrime_pos _ _) hL
-    (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+    (isPolyTime_prod_snd.comp isPolyTime_prod_fst)
   have hgs := isPolyTime_replyResidues hp (fun a => tqbfPrime_pos _ _) hd hL
-    (isPolyTime_fun_snd.comp isPolyTime_fun_snd)
+    (isPolyTime_prod_snd.comp isPolyTime_prod_snd)
   exact isPolyTime_zip hops (isPolyTime_zip hrs hgs)
 
 theorem isPolyTime_runStep {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
     {p : α → ℕ} (hp : UPoly p) (hpos : ∀ a, 0 < p a) :
     IsPolyTime fun q : α × RunState × RunRound => runStep (p q.1) q.2.1 q.2.2 := by
   have hst : IsPolyTime fun q : α × RunState × RunRound => q.2.1 :=
-    isPolyTime_fun_snd.comp isPolyTime_fun_fst
+    isPolyTime_prod_snd.comp isPolyTime_prod_fst
   have hx : IsPolyTime fun q : α × RunState × RunRound => q.2.2 :=
-    isPolyTime_fun_snd.comp isPolyTime_fun_snd
-  have hxs : IsPolyTime fun q : α × RunState × RunRound => q.2.1.1 := hst.comp isPolyTime_fun_fst
+    isPolyTime_prod_snd.comp isPolyTime_prod_snd
+  have hxs : IsPolyTime fun q : α × RunState × RunRound => q.2.1.1 := hst.comp isPolyTime_prod_fst
   have hc : IsPolyTime fun q : α × RunState × RunRound => q.2.1.2.1 :=
-    (hst.comp isPolyTime_fun_snd).comp isPolyTime_fun_fst
+    (hst.comp isPolyTime_prod_snd).comp isPolyTime_prod_fst
   have hok : IsPolyTime fun q : α × RunState × RunRound => q.2.1.2.2 :=
-    (hst.comp isPolyTime_fun_snd).comp isPolyTime_fun_snd
-  have hop : IsPolyTime fun q : α × RunState × RunRound => q.2.2.1 := hx.comp isPolyTime_fun_fst
+    (hst.comp isPolyTime_prod_snd).comp isPolyTime_prod_snd
+  have hop : IsPolyTime fun q : α × RunState × RunRound => q.2.2.1 := hx.comp isPolyTime_prod_fst
   have hv : IsPolyTime fun q : α × RunState × RunRound => q.2.2.1.2.2 :=
-    (hop.comp isPolyTime_fun_snd).comp isPolyTime_fun_snd
+    (hop.comp isPolyTime_prod_snd).comp isPolyTime_prod_snd
   have hr : IsPolyTime fun q : α × RunState × RunRound => q.2.2.2.1 :=
-    (hx.comp isPolyTime_fun_snd).comp isPolyTime_fun_fst
+    (hx.comp isPolyTime_prod_snd).comp isPolyTime_prod_fst
   have hg : IsPolyTime fun q : α × RunState × RunRound => q.2.2.2.2 :=
-    (hx.comp isPolyTime_fun_snd).comp isPolyTime_fun_snd
-  have hp' : UPoly fun q : α × RunState × RunRound => p q.1 := UPoly.comp isPolyTime_fun_fst hp
+    (hx.comp isPolyTime_prod_snd).comp isPolyTime_prod_snd
+  have hp' : UPoly fun q : α × RunState × RunRound => p q.1 := UPoly.comp isPolyTime_prod_fst hp
   have hpos' : ∀ q : α × RunState × RunRound, 0 < p q.1 := fun q => hpos q.1
   have hh : ∀ {t : α × RunState × RunRound → ℕ}, UPoly t →
       UPoly fun q : α × RunState × RunRound =>
         hornerNat (p q.1) (q.2.2.2.2.map List.length) (t q) :=
     fun ht => upoly_hornerNat hp' hpos' ht hg
-  have hred := upoly_reduceU hp' (hop.comp isPolyTime_fun_fst)
-    ((hop.comp isPolyTime_fun_snd).comp isPolyTime_fun_fst)
+  have hred := upoly_reduceU hp' (hop.comp isPolyTime_prod_fst)
+    ((hop.comp isPolyTime_prod_snd).comp isPolyTime_prod_fst)
     (upoly_of_unit (isPolyTime_getD hxs hv (isPolyTime_fun_const [])))
     (hh (upoly_const 1)) (hh (upoly_const 0))
   exact isPolyTime_fun_pair (isPolyTime_set hxs hv hr) (isPolyTime_fun_pair
     (hh (upoly_of_unit hr)) (isPolyTime_fun_and hok (isPolyTime_ueq ((upoly_of_unit hc).mod hp')
       (hred.mod hp'))))
 
-/-- **The run is polynomial-time.** -/
-theorem isPolyTime_runFinal_runRounds :
+/-- **The run is polynomial-time.** The map sending a context $((Q, \varphi), c, t)$ to the final
+test `runFinal` of folding `runStep` with $p$ = `tqbfPrime Q φ` over `runRounds` from `runStart`
+is polynomial-time. -/
+private theorem isPolyTime_runFinal_runRounds :
     IsPolyTime fun a : VCtx =>
       runFinal (tqbfPrime a.1.1 a.1.2) a.1.2 ((runRounds a).foldl
         (runStep (tqbfPrime a.1.1 a.1.2)) (runStart a)) := by
-  have hi : IsPolyTime fun a : VCtx => a.1 := isPolyTime_fun_fst
+  have hi : IsPolyTime fun a : VCtx => a.1 := isPolyTime_prod_fst
   have hp : UPoly fun a : VCtx => tqbfPrime a.1.1 a.1.2 :=
     UPoly.comp (f := fun i : TQBFInst => tqbfPrime i.1 i.2) hi upoly_tqbfPrime
   have hpos : ∀ a : VCtx, 0 < tqbfPrime a.1.1 a.1.2 := fun a => tqbfPrime_pos _ _
   have hm : UPoly fun a : VCtx => a.1.1.length :=
-    upoly_length (isPolyTime_fun_fst.comp isPolyTime_fun_fst)
+    upoly_length (isPolyTime_prod_fst.comp isPolyTime_prod_fst)
   obtain ⟨qp, hqp⟩ := hp.length_bound
   obtain ⟨qm, hqm⟩ := hm.length_bound
   have hstart : IsPolyTime runStart :=
@@ -254,16 +256,16 @@ theorem isPolyTime_runFinal_runRounds :
         omega)
   have hfin : IsPolyTime fun q : VCtx × RunState =>
       runFinal (tqbfPrime q.1.1.1 q.1.1.2) q.1.1.2 q.2 :=
-    isPolyTime_fun_and (isPolyTime_fun_snd.comp (isPolyTime_fun_snd.comp isPolyTime_fun_snd))
-      (isPolyTime_ueq ((upoly_of_unit ((isPolyTime_fun_snd.comp isPolyTime_fun_snd).comp
-        isPolyTime_fun_fst)).mod (UPoly.comp isPolyTime_fun_fst hp))
-        ((upoly_cnfNat (UPoly.comp isPolyTime_fun_fst hp) (fun q => hpos q.1)
-          (isPolyTime_fun_snd.comp isPolyTime_fun_fst) ((isPolyTime_fun_fst.comp
-            isPolyTime_fun_fst).comp
-            isPolyTime_fun_snd)).mod (UPoly.comp isPolyTime_fun_fst hp)))
+    isPolyTime_fun_and (isPolyTime_prod_snd.comp (isPolyTime_prod_snd.comp isPolyTime_prod_snd))
+      (isPolyTime_ueq ((upoly_of_unit ((isPolyTime_prod_snd.comp isPolyTime_prod_snd).comp
+        isPolyTime_prod_fst)).mod (UPoly.comp isPolyTime_prod_fst hp))
+        ((upoly_cnfNat (UPoly.comp isPolyTime_prod_fst hp) (fun q => hpos q.1)
+          (isPolyTime_prod_snd.comp isPolyTime_prod_fst) ((isPolyTime_prod_fst.comp
+            isPolyTime_prod_fst).comp
+            isPolyTime_prod_snd)).mod (UPoly.comp isPolyTime_prod_fst hp)))
   exact (isPolyTime_fun_pair isPolyTime_fun_id hfold).comp hfin
 
-theorem runFinal_runRounds (a : VCtx) :
+private theorem runFinal_runRounds (a : VCtx) :
     runFinal (tqbfPrime a.1.1 a.1.2) a.1.2 ((runRounds a).foldl
       (runStep (tqbfPrime a.1.1 a.1.2)) (runStart a)) =
     runNat (tqbfPrime a.1.1 a.1.2) a.1.2 (shamirOps a.1.1) (List.replicate a.1.1.length 0) 1
@@ -293,7 +295,7 @@ end run
 
 /-! ### The decision -/
 
-theorem tqbfVdec_eq_ite (inp : List Bool × List Bool × List (List Bool)) :
+private theorem tqbfVdec_eq_ite (inp : List Bool × List Bool × List (List Bool)) :
     tqbfVdec inp = if (bitDecode (α := TQBFInst) inp.1).isSome then
       (wellFormed (decodeD (α := TQBFInst) inp.1).1 (decodeD (α := TQBFInst) inp.1).2 &&
         runFinal (tqbfPrime (decodeD (α := TQBFInst) inp.1).1 (decodeD (α := TQBFInst) inp.1).2)
@@ -315,13 +317,13 @@ theorem tqbfVdec_eq_ite (inp : List Bool × List Bool × List (List Bool)) :
 /-- **The verifier's decision function is polynomial-time.** -/
 theorem isPolyTime_tqbfVdec : IsPolyTime tqbfVdec := by
   have hD : IsPolyTime fun inp : List Bool × List Bool × List (List Bool) =>
-      decodeD (α := TQBFInst) inp.1 := isPolyTime_fun_fst.comp PolyDecode.isPolyTime_decodeD
+      decodeD (α := TQBFInst) inp.1 := isPolyTime_prod_fst.comp PolyDecode.isPolyTime_decodeD
   have hv : IsPolyTime fun inp : List Bool × List Bool × List (List Bool) =>
       (bitDecode (α := TQBFInst) inp.1).isSome :=
-    isPolyTime_fun_fst.comp PolyDecode.isPolyTime_isSome
+    isPolyTime_prod_fst.comp PolyDecode.isPolyTime_isSome
   have hctx : IsPolyTime fun inp : List Bool × List Bool × List (List Bool) =>
       ((decodeD (α := TQBFInst) inp.1, inp.2.1, inp.2.2) : VCtx) :=
-    isPolyTime_fun_pair hD isPolyTime_fun_snd
+    isPolyTime_fun_pair hD isPolyTime_prod_snd
   exact isPolyTime_congr (isPolyTime_fun_ite hv (isPolyTime_fun_and
     (hD.comp isPolyTime_wellFormed) (hctx.comp isPolyTime_runFinal_runRounds))
     (isPolyTime_fun_const false)) (fun inp => (tqbfVdec_eq_ite inp).symm)

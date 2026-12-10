@@ -31,7 +31,7 @@ low bit of $n$ and halve $n$:
 def bitStep (st : List Unit × List Bool) : List Unit × List Bool :=
   (List.replicate (st.1.length / 2) (), st.2 ++ [decide (st.1.length % 2 = 1)])
 
-theorem beq_one_eq (x : ℕ) : (x == 1) = decide (x = 1) := by
+private theorem beq_one_eq (x : ℕ) : (x == 1) = decide (x = 1) := by
   rw [Bool.eq_iff_iff]
   simp
 
@@ -63,18 +63,18 @@ theorem isPolyTime_natToBits {w n : α → ℕ} (hw : UPoly w) (hn : UPoly n) :
   obtain ⟨qn, hqn⟩ := hn.length_bound
   have hs : IsPolyTime fun q : α × (List Unit × List Bool) × Unit => bitStep q.2.1 := by
     have h21 : IsPolyTime fun q : α × (List Unit × List Bool) × Unit => q.2.1 :=
-      isPolyTime_fun_snd.comp isPolyTime_fun_fst
+      isPolyTime_prod_snd.comp isPolyTime_prod_fst
     have hl : UPoly fun q : α × (List Unit × List Bool) × Unit => q.2.1.1.length :=
-      upoly_of_unit (h21.comp isPolyTime_fun_fst)
+      upoly_of_unit (h21.comp isPolyTime_prod_fst)
     exact isPolyTime_fun_pair (hl.div (upoly_const 2)) ((isPolyTime_fun_pair
-      (h21.comp isPolyTime_fun_snd) (isPolyTime_ueq (hl.mod (upoly_const 2)) (upoly_const 1))).comp
+      (h21.comp isPolyTime_prod_snd) (isPolyTime_ueq (hl.mod (upoly_const 2)) (upoly_const 1))).comp
       isPolyTime_list_concat)
   refine isPolyTime_congr ((isPolyTime_foldl
     (init := fun a => ((List.replicate (n a) (), []) : List Unit × List Bool))
     (step := fun _ st (_ : Unit) => bitStep st) hw
     (isPolyTime_fun_pair hn (isPolyTime_fun_const [])) hs
     (Polynomial.C 2 * qn + Polynomial.C 3 * qw + Polynomial.C 1) (fun a k => ?_)).comp
-    isPolyTime_fun_snd) (fun a => ?_)
+    isPolyTime_prod_snd) (fun a => ?_)
   · rw [List.take_replicate, bitStep_foldl]
     simp only [encode_prod, List.length_append, length_delimit, length_encode_unit_list,
       List.length_replicate, length_encode_bits, List.nil_append, length_natToBits,
@@ -92,10 +92,10 @@ end bits
 /-- **The verifier's message function is polynomial-time.** -/
 theorem isPolyTime_tqbfVmsg : IsPolyTime tqbfVmsg := by
   have hD : IsPolyTime fun inp : List Bool × List Bool × List (List Bool) =>
-      decodeD (α := TQBFInst) inp.1 := isPolyTime_fun_fst.comp PolyDecode.isPolyTime_decodeD
+      decodeD (α := TQBFInst) inp.1 := isPolyTime_prod_fst.comp PolyDecode.isPolyTime_decodeD
   have hv : IsPolyTime fun inp : List Bool × List Bool × List (List Bool) =>
       (bitDecode (α := TQBFInst) inp.1).isSome :=
-    isPolyTime_fun_fst.comp PolyDecode.isPolyTime_isSome
+    isPolyTime_prod_fst.comp PolyDecode.isPolyTime_isSome
   have hp : UPoly fun inp : List Bool × List Bool × List (List Bool) =>
       tqbfPrime (decodeD (α := TQBFInst) inp.1).1 (decodeD (α := TQBFInst) inp.1).2 :=
     UPoly.comp (f := fun i : TQBFInst => tqbfPrime i.1 i.2) hD upoly_tqbfPrime
@@ -103,9 +103,9 @@ theorem isPolyTime_tqbfVmsg : IsPolyTime tqbfVmsg := by
       (shamirOps (decodeD (α := TQBFInst) inp.1).1).length :=
     UPoly.comp (f := fun i : TQBFInst => (shamirOps i.1).length) hD upoly_rounds
   have hi : UPoly fun inp : List Bool × List Bool × List (List Bool) => inp.2.2.length / 2 :=
-    (upoly_length (isPolyTime_fun_snd.comp isPolyTime_fun_snd)).div (upoly_const 2)
+    (upoly_length (isPolyTime_prod_snd.comp isPolyTime_prod_snd)).div (upoly_const 2)
   have hrs := isPolyTime_challenges hp (fun inp => tqbfPrime_pos _ _) hL
-    (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+    (isPolyTime_prod_snd.comp isPolyTime_prod_fst)
   have hr : UPoly fun inp : List Bool × List Bool × List (List Bool) =>
       (challenges (tqbfPrime (decodeD (α := TQBFInst) inp.1).1
         (decodeD (α := TQBFInst) inp.1).2) (shamirOps (decodeD (α := TQBFInst) inp.1).1).length

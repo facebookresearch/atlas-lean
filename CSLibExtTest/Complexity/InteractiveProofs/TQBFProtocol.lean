@@ -25,11 +25,12 @@ public import CSLibExt.Complexity.InteractiveProofs.TQBFProtocol
 namespace Cslib.Complexity.TQBFProtocolTests
 
 open Cslib.Complexity.TQBFProtocol MetaMathlibExt.ComplexityTheory
+open MetaMathlibExt.TM2Recursive (bitsVal)
 
 -- `6 = 0b110`, written least significant bit first in five bits.
 example : natToBits 5 6 = [false, true, true, false, false] := by decide
 
-example : bitsToNat [false, true, true] = 6 := by decide
+example : bitsVal [false, true, true] = 6 := by decide
 
 example : readChunks 3 2 (encodeChunks 3 [5, 2]) = [5, 2] := by decide
 
