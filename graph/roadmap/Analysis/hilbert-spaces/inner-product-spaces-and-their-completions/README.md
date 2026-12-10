@@ -1,5 +1,11 @@
 # Inner product spaces and their completions
 
+- [Complex inner product and its induced norm](complex-inner-product-and-its-induced-norm.md)
+- [Parallelogram law for a complex normed space](parallelogram-law-for-a-complex-norm.md)
+- [Complex polarization identity](complex-polarization-of-the-norm.md)
+- [Jordan–von Neumann characterization of inner-product norms](jordan-von-neumann-characterization.md)
+- [The maximum norm on a nondegenerate interval is not an inner-product norm](maximum-norm-is-not-an-inner-product-norm.md)
+
 - [Nonzero pairwise orthogonal vectors in a real or complex inner product space are linearly independent](orthogonal-set-nonzero-linearly-independent.md)
 - [Vectors with the same inner product against every vector are equal](inner-product-nondegenerate.md)
 - [Cauchy–Schwarz inequality in an inner product space](cauchy-schwarz.md)
