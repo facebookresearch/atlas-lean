@@ -11,7 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import WantedExt.Dynamics.FiniteKuramotoModelWanted
+public import MathlibExt.Dynamics.FiniteKuramotoModelShared
 
 @[expose] public section
 
