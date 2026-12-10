@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.LinearAlgebra.Dual.EvaluationMaps
 
+namespace MathlibExtTest.LinearAlgebra.Dual.EvaluationMaps
+
 open Module LinearMap
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {m : ℕ}
@@ -38,3 +40,5 @@ example : finrank ℚ ↥(⨅ i : Fin 2, ker (proj i.castSucc : (Fin 3 → ℚ) 
     intro a
     exact ⟨Fin.snoc a 0, funext fun i ↦ Fin.snoc_castSucc (α := fun _ ↦ ℚ) 0 a i⟩
   simpa [φ, finrank_fin_fun] using finrank_iInf_ker_of_linearIndependent hind
+
+end MathlibExtTest.LinearAlgebra.Dual.EvaluationMaps
