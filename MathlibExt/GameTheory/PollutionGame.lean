@@ -17,7 +17,8 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.PollutionGame
 
 /-- **Expected water and treatment cost.** The rates $p,q,r$ are independent probabilities of
-purifying. The focal firm pays one when it purifies. It also incurs cost three if at least two
+purifying, $p$ for the focal firm and $q,r$ for its two rivals. The focal firm pays one when it
+purifies. It also incurs cost three if at least two
 firms pollute: when it purifies this requires both rivals to pollute, and when it pollutes
 this requires at least one rival to pollute.
 
