@@ -39,8 +39,8 @@ $q>0$ and $F(q)=0$ otherwise. Then $F(q)=\exp(-\int_{(0,\infty)}[1-F((q/z)^{1/\a
 for every $q>0$ if and only if $\theta=(m\Gamma(1-\alpha))^{1/(1-\alpha)}$.
 
 Source: E. Oberfield, "A theory of input–output architecture", Econometrica
-86(2):559–589, 2018, https://doi.org/10.3982/ECTA10731: Section 3, Assumption 2 and
-the Fréchet solution of equation (12) (pp. 575–576). -/
+86(2):559–589, 2018, https://doi.org/10.3982/ECTA10731: Section 4, Assumption 2 and
+the Fréchet solution of equation (12) of Section 3 (pp. 575–576). -/
 theorem_wanted frechetEfficiencies_fixedPoint_iff
     (α m ζ θ : ℝ)
     (hα0 : 0 < α) (hα1 : α < 1)

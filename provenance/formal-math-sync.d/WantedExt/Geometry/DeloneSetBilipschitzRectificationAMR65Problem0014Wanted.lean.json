@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/DeloneSetBilipschitzRectificationAMR65Problem0014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1380fabb75193064e5b373f3abf8c8e5fca728619c6e27429cf05ae3bd36d128", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "27582d510d9c54bd63b9c23304e33ca63502eadad55c929eb614664a2fc30a18"}
-  ]
-}

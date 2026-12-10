@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/PlanarObstacleNumberTwoOpenGardenProblem37357Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "926ac6cd627add4e880aa790e9371413aa274627c4445579a5a7fc49b7ba5876", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bd9f28a79e2efa9a364bbb58237d8f018372df878a1af26c4f38f8bfe22ea0bd"}
-  ]
-}

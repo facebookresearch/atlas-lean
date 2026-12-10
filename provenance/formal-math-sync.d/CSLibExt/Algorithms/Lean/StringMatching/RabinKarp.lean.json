@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/StringMatching/RabinKarp.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01cd4a6750f509e32fefb589d2d529bf06b7be785b803de090009be7b35afba5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3ab97bd57819768cbd2eba2ba976b3ac8bc01d0056c749730f2f3f36a1405ae8"}
-  ]
-}

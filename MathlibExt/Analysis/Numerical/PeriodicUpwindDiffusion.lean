@@ -348,7 +348,7 @@ theorem periodic_upwind_diffusion_scheme_properties {N : ℕ} [NeZero N]
     let ν := a * dt / dx
     let μ := D * dt / dx ^ 2
     let t (n : ℕ) := (n : ℝ) * dt
-    ∀ (hcfl : ν + 2 * μ ≤ 1),
+    ∀ (_hcfl : ν + 2 * μ ≤ 1),
     (0 ≤ ν ∧ 0 ≤ μ ∧ 0 ≤ 1 - ν - 2 * μ ∧ 0 ≤ ν + μ ∧
       (1 - ν - 2 * μ) + (ν + μ) + μ = 1) ∧
     (∀ z : ZMod N → ℝ, (∀ j, 0 ≤ z j) →
@@ -360,26 +360,26 @@ theorem periodic_upwind_diffusion_scheme_properties {N : ℕ} [NeZero N]
     (D = 0 → ∀ (z : ZMod N → ℝ) (j : ZMod N),
       periodicUpwindDiffusionStep ν μ z j = (1 - ν) * z j + ν * z (j - 1)) ∧
     (∀ (u : ℝ → ℝ → ℝ) (v : ℕ → ZMod N → ℝ) (Btt Bxx B4 ε₀ : ℝ)
-      (hε₀ : 0 ≤ ε₀)
-      (hperiod : ∀ t ∈ Set.Icc 0 T, Function.Periodic (fun x => u x t) ℓ)
-      (htime : ∀ x, ContDiffOn ℝ 2 (u x) (Set.Icc 0 T))
-      (hspace : ∀ t ∈ Set.Icc 0 T, ContDiff ℝ 4 (fun x => u x t))
-      (htime_cont : ∀ k : ℕ, k ≤ 2 →
+      (_hε₀ : 0 ≤ ε₀)
+      (_hperiod : ∀ t ∈ Set.Icc 0 T, Function.Periodic (fun x => u x t) ℓ)
+      (_htime : ∀ x, ContDiffOn ℝ 2 (u x) (Set.Icc 0 T))
+      (_hspace : ∀ t ∈ Set.Icc 0 T, ContDiff ℝ 4 (fun x => u x t))
+      (_htime_cont : ∀ k : ℕ, k ≤ 2 →
         ContinuousOn (fun p : ℝ × ℝ => iteratedDerivWithin k (u p.1) (Set.Icc 0 T) p.2)
           (Set.univ ×ˢ Set.Icc 0 T))
-      (hspace_cont : ∀ k : ℕ, k ≤ 4 →
+      (_hspace_cont : ∀ k : ℕ, k ≤ 4 →
         ContinuousOn (fun p : ℝ × ℝ => iteratedDeriv k (fun x => u x p.2) p.1)
           (Set.univ ×ˢ Set.Icc 0 T))
-      (hpde : ∀ x t, t ∈ Set.Icc 0 T → derivWithin (u x) (Set.Icc 0 T) t +
+      (_hpde : ∀ x t, t ∈ Set.Icc 0 T → derivWithin (u x) (Set.Icc 0 T) t +
         a * deriv (fun y => u y t) x = D * iteratedDeriv 2 (fun y => u y t) x)
-      (htt : ∀ x t, t ∈ Set.Icc 0 T → |iteratedDerivWithin 2 (u x) (Set.Icc 0 T) t| ≤ Btt)
-      (hxx : ∀ x t, t ∈ Set.Icc 0 T → |iteratedDeriv 2 (fun y => u y t) x| ≤ Bxx)
-      (hx4 : ∀ x t, t ∈ Set.Icc 0 T → |iteratedDeriv 4 (fun y => u y t) x| ≤ B4),
+      (_htt : ∀ x t, t ∈ Set.Icc 0 T → |iteratedDerivWithin 2 (u x) (Set.Icc 0 T) t| ≤ Btt)
+      (_hxx : ∀ x t, t ∈ Set.Icc 0 T → |iteratedDeriv 2 (fun y => u y t) x| ≤ Bxx)
+      (_hx4 : ∀ x t, t ∈ Set.Icc 0 T → |iteratedDeriv 4 (fun y => u y t) x| ≤ B4),
       let w (n : ℕ) (j : ZMod N) := u ((j.val : ℝ) * dx) (t n)
       let E (n : ℕ) := ‖v n - w n‖
       let C := (dt * Btt + a * dx * Bxx + D * dx ^ 2 * B4 / 6) / 2
-      ∀ (hstep : ∀ n, t (n + 1) ≤ T →
-          v (n + 1) = periodicUpwindDiffusionStep ν μ (v n)) (hinit : E 0 ≤ ε₀),
+      ∀ (_hstep : ∀ n, t (n + 1) ≤ T →
+          v (n + 1) = periodicUpwindDiffusionStep ν μ (v n)) (_hinit : E 0 ≤ ε₀),
       (∀ n, t (n + 1) ≤ T →
         ‖w (n + 1) - periodicUpwindDiffusionStep ν μ (w n)‖ ≤ dt * C) ∧
       (∀ n, t (n + 1) ≤ T → E (n + 1) ≤ E n + dt * C) ∧
