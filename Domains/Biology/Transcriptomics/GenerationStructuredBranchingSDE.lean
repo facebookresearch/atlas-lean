@@ -86,10 +86,11 @@ born at time 0 at the initial state; each born cell's path is continuous and sol
 additive-noise gradient SDE
 $X(u) = X(0) - \int_0^u \nabla \Psi(\mathrm{birth} + r)(X(r))\,dr + \sqrt{\tau}\,(B(u) - B(0))$ in
 time since birth; its lifetime is the time at which its integrated rate `hazard b d` reaches its
-clock (infinite if it never does); at a finite event it divides if $m(b+d) < b$ at the event time
-and position, which, when $b, d \ge 0$ and $b + d > 0$ there, chooses division with probability
-$b/(b+d)$, and otherwise dies; both daughters of a dividing cell are born at its event time at its
-event position, and the daughters of other cells are never born (infinite birth time). -/
+clock (infinite if it never does); at a finite event it divides if its mark $m$ satisfies
+$m(b+d) < b$ at the event time and position, which, when $b, d \ge 0$ and $b + d > 0$ there, chooses
+division with probability $b/(b+d)$, and otherwise dies; both daughters of a dividing cell are born
+at its event time at its event position, and the daughters of other cells are never born (infinite
+birth time). -/
 def IsBranchingSDE {g : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (μ₀ : Measure (State g)) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (D : Drivers g Ω) (G : Genealogy g Ω) : Prop :=
