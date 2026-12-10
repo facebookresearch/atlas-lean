@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Languages/ContextFree/TerminalCoding.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a413bcd07c2c02153ab2ceccc696bd6bdd91bbac88043a3168adf0200abe021", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "92725538630dceda337adcc3f80ba9a3567872f5b87010533bdc7dd1edf69ff1"}
-  ]
-}

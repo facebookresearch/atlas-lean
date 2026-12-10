@@ -479,8 +479,19 @@ public theorem degreeNinePattern_nonrealizable : ¬ IsRealizable degreeNinePatte
   rw [hz, Multiset.mem_singleton] at hxz hyz
   exact hxy.ne (hxz.trans hyz.symm)
 
-/-- **The mixed admissible-pairs conjecture is false** under the simple-real-root convention.
-The degree-nine pattern and admissible pair `(1, 6)` are a counterexample. -/
+/-- **Negation of the mixed admissible-pairs conjecture, simple-real-root form, as a statement.**
+The degree-nine pattern and admissible pair `(1, 6)` are a counterexample.
+
+As of 7 December 2026, Conjecture 7 of Shapiro's list (Forsgård–Kostov–Shapiro) is refuted in that
+form only: the Lean statement `mixedAdmissiblePairsRealizable_refuted`, in the simple-real-root
+convention, is proved in this library (Lean 4, Mathlib commit
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`, `Classical.choice`,
+`Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Cheriha, Gati and
+Kostov (Annual of Sofia University, Fac. Math. Inform. 106 (2019), 25–51,
+https://doi.org/10.60063/gsu.fmi.106.25-51; abstract of arXiv:1911.12255v1) state: "for the sign
+pattern $(+,-,-,-,-,+,+,+,+,-)$ and the pair $(1,6)$ there exists no polynomial with $1$ positive,
+$6$ negative simple roots and a complex conjugate pairs".
+-/
 public theorem mixedAdmissiblePairsRealizable_refuted : ¬ mixedAdmissiblePairsRealizable := by
   intro h
   exact degreeNinePattern_nonrealizable
