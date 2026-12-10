@@ -161658,6 +161658,7 @@
 "MetaMathlibExt.isCoveringSystem_swap_residues_mod_prime": "a802584ed193fb76",
 "MetaMathlibExt.isCoveringSystem_translate": "76b74ad9ea412bf7",
 "MetaMathlibExt.isCycleVertex_powMap_iff_orderOf_dvd": "de0a5dd5433dc5f4",
+"MetaMathlibExt.isCyclic_xor_nonempty_mulEquiv_dihedralGroup_of_card_eq_two_mul_prime": "515eef48b4b596ed",
 "MetaMathlibExt.isDAP_iff": "6d3a0b5b1bfc3ab0",
 "MetaMathlibExt.isDCarmichael_iff_korselt": "e779aab09c027cbf",
 "MetaMathlibExt.isDCarmichael_mul_iff": "e35e5d3251d452d6",
