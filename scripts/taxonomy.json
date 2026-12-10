@@ -26143,6 +26143,7 @@
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PolyploidEmissionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/PooledSequencingGaussianLikelihoodWanted": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
+  "WantedExt/Biology/PooledVariantLikelihoodWanted": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "DNA sample contamination"},
   "WantedExt/Biology/PopulationFokkerPlanckWanted": {"to": "Biology/mathematical-neuroscience", "title": "Fokker–Planck population density of integrate-and-fire neurons", "folder": "fokker-planck-population-density-of-integrate-and-fire-neurons"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/AncientSizeChangeWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under variable population size"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/BolthausenSznitmanLengthsWanted": {"to": "Biology/coalescent-theory/multiple-merger-coalescents", "title": "Branch lengths of the Bolthausen–Sznitman coalescent", "folder": "branch-lengths-of-the-bolthausen-sznitman-coalescent"},
