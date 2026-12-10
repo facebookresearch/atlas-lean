@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.SphericalCapDiscrepancyErdosProblem988Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #988, https://www.erdosproblems.com/988 (status
-SOLVED). UnsolvedMath record UM-30007111 (`EP-988`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007111 (`EP-988`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `S²` is the unit sphere of `EuclideanSpace ℝ (Fin 3)`. A spherical cap is a set `{x : ⟪x, v⟫ ≥ t}`
 with pole `v ∈ S²` and `t ∈ ℝ` (closed caps; `t` outside `[-1, 1]` gives the empty set or the

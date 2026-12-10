@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.DensePartitionExpansiveSequenceKourovka15Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.80 (I. V. Protasov). UnsolvedMath record
-UM-00701168 (`KOU-15.80`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701168 (`KOU-15.80`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G` is a topological group (`IsTopologicalGroup`, not necessarily Hausdorff). "Every open subset"
 means every nonempty open subset, since the empty set meets nothing. "Countably many" is read as a
@@ -185,9 +185,9 @@ private theorem exists_densePartition :
   rw [← preimage_iUnion, iUnion_realPartition, preimage_univ]
 
 /--
-**Kourovka Problem 15.80 has a negative answer.** It is not true that every topological group $G$
-admitting a sequence $(P_i)_{i \in \mathbb{N}}$ of pairwise disjoint dense subsets with union $G$
-has an expansive sequence, that is, a sequence $(F_n)_{n \in \mathbb{N}}$ of pairwise disjoint
+**Negation of Kourovka Problem 15.80, as a statement.** It is not true that every topological group
+$G$ admitting a sequence $(P_i)_{i \in \mathbb{N}}$ of pairwise disjoint dense subsets with union
+$G$ has an expansive sequence, that is, a sequence $(F_n)_{n \in \mathbb{N}}$ of pairwise disjoint
 finite subsets of $G$ such that every nonempty open set $U \subseteq G$ meets $F_n$ for all $n$
 larger than some $m$.
 

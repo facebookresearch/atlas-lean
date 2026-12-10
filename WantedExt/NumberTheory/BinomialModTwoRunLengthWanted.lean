@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.BinomialParitySum
 public import MathlibExt.NumberTheory.BinomialParitySumFive
@@ -20,35 +18,19 @@ public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformC
 public import MathlibExt.NumberTheory.BinomialParityDoubledRunLength
 public import MathlibExt.NumberTheory.BinomialModTwoRunLengthPadovanThree
 public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseSevenMulSubPadovanFive
+public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseSubSixMulNarayanaCows
 
 /-!
 # Sums of products of binomial coefficients mod 2 as run length transforms
 
-Statements from Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2
-and 2-Regular Sequences*, INTEGERS 24 (2024), Article A73 (arXiv:2309.04012).
+This module re-exports a proved statement from Narad Rampersad and Max Wiebe, *Sums of Products of
+Binomial Coefficients Mod 2 and 2-Regular Sequences*, INTEGERS 24 (2024), Article A73
+(arXiv:2309.04012), and any definitions that moved with it, from
+`MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseSubSixMulNarayanaCows`,
+along with its other imports.
 
 The paper studies `T(n) = ∑_{k=0}^{n} [binom(a₁n + a₂k, a₃n + a₄k) binom(n, k) mod 2]`. Each summand
 is written `(binom(·, ·) * binom(n, k)) % 2` in `ℕ`. The run length transform of `S` sends `n` to
 the product of `S(ℓ)` over the lengths `ℓ` of the maximal runs of `1`s in the binary expansion of
 `n` (the paper's example `T(11) = S(1) S(2)`; its display writes a sum by mistake).
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Rampersad–Wiebe Theorem 7.** Let $(N_j)_{j \ge 0}$ be Narayana's cows sequence, $N_0 = 0$,
-$N_1 = N_2 = 1$ and $N_j = N_{j-1} + N_{j-3}$ for $j \ge 3$, and let $T$ be the run length
-transform of $S(i) = N_{i+1}$, i.e. of $1, 1, 1, 2, 3, 4, 6, 9, \dots$. Then for every natural
-number $n$, $\sum_{k=0}^{n} \left(\binom{n - k}{6k} \binom{n}{k} \bmod 2\right) = T(n)$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 7. -/
-public theorem_wanted runLengthTransform_choose_sub_six_mul_narayanaCows (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n - k).choose (6 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (narayanaCowsSequence (i + 1) : ℤ)) n
-
-end
-
-end MetaMathlibExt

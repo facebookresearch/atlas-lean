@@ -37,7 +37,8 @@ namespace MathlibExt.Geometry.SquarePackingSideSumErdosProblem106Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #106, https://www.erdosproblems.com/106 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006723 (`EP-106`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006723 (`EP-106`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Squares may have any orientation: a square is the image of `[0, s]²` under a rotation by `θ`
 followed by a translation, with `s > 0`. 'No common interior point' is read pairwise (pairwise
