@@ -173,6 +173,35 @@ private theorem holder_three_finset {ι : Type*} (s : Finset ι)
   exact mul_le_mul_of_nonneg_left step2
     (Real.rpow_nonneg (Finset.sum_nonneg fun i hi => Real.rpow_nonneg (hF i hi) a) _)
 
+/-- The auxiliary Hölder exponent in Young's inequality. For real `p, r > 1` with
+`r⁻¹ < p⁻¹`, the exponent `u = p * r / (r - p)` satisfies `1 < u`, `u⁻¹ = p⁻¹ - r⁻¹`,
+`(1 - p / r) * u = p` and `(1 / u) * r = r / p - 1`. -/
+private theorem young_exponent {p r : ℝ} (hp : 1 < p) (hr : 1 < r) (hpr : r⁻¹ < p⁻¹) :
+    1 < p * r / (r - p) ∧ (p * r / (r - p))⁻¹ = p⁻¹ - r⁻¹ ∧
+      (1 - p / r) * (p * r / (r - p)) = p ∧ 1 / (p * r / (r - p)) * r = r / p - 1 := by
+  have hp0 : (0 : ℝ) < p := by linarith
+  have hr0 : (0 : ℝ) < r := by linarith
+  have hrp : p < r := (inv_lt_inv₀ hr0 hp0).mp hpr
+  -- Write `u = p * c`, where `c` is the conjugate exponent of `r / p`.
+  set c : ℝ := Real.conjExponent (r / p) with hcdef
+  have hc : (r / p).HolderConjugate c :=
+    Real.HolderConjugate.conjExponent ((one_lt_div hp0).mpr hrp)
+  have hu : p * r / (r - p) = p * c := by
+    have hrp0 : r - p ≠ 0 := (sub_pos.mpr hrp).ne'
+    rw [hcdef, Real.conjExponent]
+    field_simp
+  have hcinv : c⁻¹ = 1 - p / r := by
+    rw [← hc.one_sub_inv, inv_div]
+  have hc0 : c ≠ 0 := hc.symm.ne_zero
+  rw [hu]
+  refine ⟨one_lt_mul_of_lt_of_le hp hc.symm.lt.le, ?_, ?_, ?_⟩
+  · rw [mul_inv, hcinv]
+    field_simp
+  · rw [← hcinv]
+    field_simp
+  · rw [one_div_mul_eq_div, ← div_div]
+    exact hc.div_conj_eq_sub_one
+
 /-- **Young's convolution inequality on a finite abelian group.** Let $G$ be a finite abelian
 group and, for $u : G \to \mathbb{C}$ and real $s > 0$, write
 $\|u\|_s = \left(\sum_{x \in G} |u(x)|^s\right)^{1/s}$. Let $f, g : G \to \mathbb{C}$ and let
@@ -193,42 +222,14 @@ theorem young_convolution_finite_group {G : Type*} [AddCommGroup G] [Fintype G]
   have hr0 : (0 : ℝ) < r := by linarith
   have hAnonneg : ∀ x : G, 0 ≤ A x := fun x => norm_nonneg _
   have hBnonneg : ∀ x : G, 0 ≤ B x := fun x => norm_nonneg _
-  -- Since `1 / q < 1`, we have `1 / r < 1 / p`, hence `p < r`; similarly `q < r`.
+  -- Since `1 / q < 1`, we have `1 / r < 1 / p`; similarly `1 / r < 1 / q`.
   have h1q : q⁻¹ < 1 := inv_lt_one_of_one_lt₀ hq
   have h1p : p⁻¹ < 1 := inv_lt_one_of_one_lt₀ hp
-  have hrp : p < r := by
-    have h : r⁻¹ < p⁻¹ := by linarith
-    exact (inv_lt_inv₀ hr0 hp0).mp h
-  have hrq : q < r := by
-    have h : r⁻¹ < q⁻¹ := by linarith
-    exact (inv_lt_inv₀ hr0 hq0).mp h
-  have hrp0 : (0 : ℝ) < r - p := sub_pos.mpr hrp
-  have hrq0 : (0 : ℝ) < r - q := sub_pos.mpr hrq
   -- The remaining Hölder exponents `u = p * r / (r - p)` and `v = q * r / (r - q)`.
-  set u : ℝ := p * r / (r - p) with hudef
-  set v : ℝ := q * r / (r - q) with hvdef
-  have hu0 : (0 : ℝ) < u := div_pos (mul_pos hp0 hr0) hrp0
-  have hv0 : (0 : ℝ) < v := div_pos (mul_pos hq0 hr0) hrq0
-  have huinv : u⁻¹ = p⁻¹ - r⁻¹ := by
-    rw [hudef, inv_div]
-    field_simp
-  have hvinv : v⁻¹ = q⁻¹ - r⁻¹ := by
-    rw [hvdef, inv_div]
-    field_simp
-  have hu1 : 1 < u := by
-    have hlt : u⁻¹ < 1 := by
-      rw [huinv]
-      have hpos : (0 : ℝ) < r⁻¹ := inv_pos.mpr hr0
-      have hpr : r⁻¹ < p⁻¹ := by linarith
-      linarith
-    exact (inv_lt_inv₀ hu0 zero_lt_one).mp (by simpa using hlt)
-  have hv1 : 1 < v := by
-    have hlt : v⁻¹ < 1 := by
-      rw [hvinv]
-      have hpos : (0 : ℝ) < r⁻¹ := inv_pos.mpr hr0
-      have hqr : r⁻¹ < q⁻¹ := by linarith
-      linarith
-    exact (inv_lt_inv₀ hv0 zero_lt_one).mp (by simpa using hlt)
+  obtain ⟨hu1, huinv, hpu, hur⟩ := young_exponent hp hr (by linarith)
+  obtain ⟨hv1, hvinv, hqv, hvr⟩ := young_exponent hq hr (by linarith)
+  set u : ℝ := p * r / (r - p)
+  set v : ℝ := q * r / (r - q)
   have habc : r⁻¹ + u⁻¹ + v⁻¹ = 1 := by
     rw [huinv, hvinv]
     linarith
@@ -292,15 +293,9 @@ theorem young_convolution_finite_group {G : Type*} [AddCommGroup G] [Fintype G]
           show p * (1 / r) = p / r by ring, show q * (1 / r) = q / r by ring]
       rw [hsplit]
       have eA : A y ^ (p / r) * A y ^ (1 - p / r) = A y := by
-        rw [← Real.rpow_add_of_nonneg (hAnonneg y) (div_nonneg hp0.le hr0.le)
-          (by linarith [div_le_one_of_le₀ (le_of_lt hrp) hr0.le] :
-            (0:ℝ) ≤ 1 - p / r)]
-        rw [show p / r + (1 - p / r) = (1 : ℝ) by ring, Real.rpow_one]
+        rw [← Real.rpow_add' (hAnonneg y) (by norm_num), add_sub_cancel, Real.rpow_one]
       have eB : B (x - y) ^ (q / r) * B (x - y) ^ (1 - q / r) = B (x - y) := by
-        rw [← Real.rpow_add_of_nonneg (hBnonneg _) (div_nonneg hq0.le hr0.le)
-          (by linarith [div_le_one_of_le₀ (le_of_lt hrq) hr0.le] :
-            (0:ℝ) ≤ 1 - q / r)]
-        rw [show q / r + (1 - q / r) = (1 : ℝ) by ring, Real.rpow_one]
+        rw [← Real.rpow_add' (hBnonneg _) (by norm_num), add_sub_cancel, Real.rpow_one]
       calc (A y ^ (p / r) * B (x - y) ^ (q / r)) * A y ^ (1 - p / r) *
             B (x - y) ^ (1 - q / r)
           = (A y ^ (p / r) * A y ^ (1 - p / r)) *
@@ -318,18 +313,12 @@ theorem young_convolution_finite_group {G : Type*} [AddCommGroup G] [Fintype G]
       rw [hFpdef]
       apply Finset.sum_congr rfl
       intro y _
-      rw [← Real.rpow_mul (hAnonneg y)]
-      congr 1
-      rw [hudef]
-      field_simp
+      rw [← Real.rpow_mul (hAnonneg y), hpu]
     have e3 : (∑ y, (B (x - y) ^ (1 - q / r)) ^ v) = Gq := by
       rw [← hshiftB x]
       apply Finset.sum_congr rfl
       intro y _
-      rw [← Real.rpow_mul (hBnonneg _)]
-      congr 1
-      rw [hvdef]
-      field_simp
+      rw [← Real.rpow_mul (hBnonneg _), hqv]
     have hpt2 : ∑ y : G, A y * B (x - y) ≤
         (∑ y, A y ^ p * B (x - y) ^ q) ^ (1 / r) * Fp ^ (1 / u) * Gq ^ (1 / v) := by
       rw [show ∑ y : G, A y * B (x - y) =
@@ -366,10 +355,7 @@ theorem young_convolution_finite_group {G : Type*} [AddCommGroup G] [Fintype G]
       ← Real.rpow_mul hFp0,
       ← Real.rpow_mul hGq0] at hpow
     rw [show (1 / r) * r = (1 : ℝ) by field_simp, Real.rpow_one] at hpow
-    rw [show (1 / u) * r = r / p - 1 from by
-      rw [one_div, huinv]; field_simp] at hpow
-    rw [show (1 / v) * r = r / q - 1 from by
-      rw [one_div, hvinv]; field_simp] at hpow
+    rw [hur, hvr] at hpow
     exact hpow
   -- Sum over `x` and collect the double sum.
   have hsum : (∑ x, ‖finGroupConv f g x‖ ^ r) ≤
@@ -399,17 +385,9 @@ theorem young_convolution_finite_group {G : Type*} [AddCommGroup G] [Fintype G]
     have hcombine : Fp * Gq * Fp ^ (r / p - 1) * Gq ^ (r / q - 1) =
         Fp ^ (r / p) * Gq ^ (r / q) := by
       have eFp : Fp ^ (1 : ℝ) * Fp ^ (r / p - 1) = Fp ^ (r / p) := by
-        rw [← Real.rpow_add_of_nonneg hFp0 zero_le_one
-          (by rw [sub_nonneg, one_le_div hp0]; exact hrp.le :
-            (0:ℝ) ≤ r / p - 1)]
-        congr 1
-        ring
+        rw [← Real.rpow_add' hFp0 (by rw [add_sub_cancel]; positivity), add_sub_cancel]
       have eGq : Gq ^ (1 : ℝ) * Gq ^ (r / q - 1) = Gq ^ (r / q) := by
-        rw [← Real.rpow_add_of_nonneg hGq0 zero_le_one
-          (by rw [sub_nonneg, one_le_div hq0]; exact hrq.le :
-            (0:ℝ) ≤ r / q - 1)]
-        congr 1
-        ring
+        rw [← Real.rpow_add' hGq0 (by rw [add_sub_cancel]; positivity), add_sub_cancel]
       calc Fp * Gq * Fp ^ (r / p - 1) * Gq ^ (r / q - 1)
           = (Fp ^ (1 : ℝ) * Fp ^ (r / p - 1)) * (Gq ^ (1 : ℝ) * Gq ^ (r / q - 1)) := by
             rw [Real.rpow_one, Real.rpow_one]
