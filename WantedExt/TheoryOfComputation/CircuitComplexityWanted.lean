@@ -106,4 +106,27 @@ Sources: S. Jukna, "Boolean Function Complexity: Advances and Frontiers", Spring
 V. Kabanets and J.-Y. Cai, "Circuit Minimization Problem", STOC 2000. -/
 public def_wanted circuitComplexity (n : ℕ) : CircuitComplexitySpecification n
 
+/-- **Minimum Circuit Size Problem and its gap version.** For each arity $n$, interpret a string
+$T$ of length $2^n$ as the truth table in lexicographic order of a Boolean function $f$. In MCSP
+one asks, given $(T,b)$, whether the minimum De Morgan gate count of $f$ is at most $b$. With a
+fixed size bound $s$, membership in $\mathrm{MCSP}[s]$ means that this count is at most $s(n)$.
+For $s_1(n)\le s_2(n)$, the yes and no sets of $\mathrm{Gap\text{-}MCSP}[s_1,s_2]$ consist of
+tables of complexity at most $s_1(n)$ and strictly greater than $s_2(n)$, respectively; the
+intermediate values are outside the promise.
+
+Source: V. Kabanets and J.-Y. Cai, *Circuit Minimization Problem*, STOC 2000,
+[doi:10.1145/335305.335314](https://doi.org/10.1145/335305.335314), §1 (MCSP); I. C. Oliveira,
+J. Pich and R. Santhanam, *Hardness Magnification near State-Of-The-Art Lower Bounds*, CCC 2019,
+[doi:10.4230/LIPIcs.CCC.2019.27](https://doi.org/10.4230/LIPIcs.CCC.2019.27), Definition 9 (the
+gap version, stated for $n\ge1$ and strictly separated bounds); the arity-zero table and equal
+bounds are this definition's extension. -/
+public def_wanted minimumCircuitSizeProblems (n : ℕ) (s s₁ s₂ : ℕ → ℕ) (h : s₁ ≤ s₂) :
+    Set ((Fin (2 ^ n) → Bool) × ℕ) × Set (Fin (2 ^ n) → Bool) ×
+      {p : Set (Fin (2 ^ n) → Bool) × Set (Fin (2 ^ n) → Bool) // Disjoint p.1 p.2} := by
+  let spec := ❰Cslib.CircuitComplexityWanted.circuitComplexity❱ n
+  let size (t : Fin (2 ^ n) → Bool) := spec.complexity (spec.truthTableEquiv.symm t)
+  refine ⟨{p | size p.1 ≤ p.2}, {t | size t ≤ s n},
+    ⟨⟨{t | size t ≤ s₁ n}, {t | s₂ n < size t}⟩, ?_⟩⟩
+  exact Set.disjoint_left.mpr fun _ hy hn => hn.not_ge (hy.trans (h n))
+
 end Cslib.CircuitComplexityWanted
