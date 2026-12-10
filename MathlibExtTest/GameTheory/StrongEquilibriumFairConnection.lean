@@ -16,7 +16,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for strong equilibria of fair connection games
 
-* With one player, the bound says that every strong equilibrium builds a cheapest network.
+* With one player, the bound says that every strong equilibrium builds a cheapest network, on a
+  directed network by the theorem and on any network by `networkCost_le_harmonic_mul`.
 * In the game without a strong equilibrium, each player has exactly its two routes, and they
   differ.
 * There, the profile of the routes `e, c` and `b, f` is a pure Nash equilibrium in which both
@@ -31,11 +32,21 @@ open MathlibExt.GameTheory.FairConnection.StrongEquilibrium.NoStrongEquilibrium
 
 namespace MathlibExtTest.GameTheory.StrongEquilibriumFairConnection
 
--- With one player, `H_1 = 1`: a strong equilibrium builds a cheapest network.
+-- With one player on a directed network, `H_1 = 1`: a strong equilibrium builds a cheapest
+-- network.
+example {V E : Type*} [Fintype E] [DecidableEq E] (G : Game Unit V E)
+    (hdir : ∀ x, G.bidirectional x = false) (s : G.Profile)
+    (hs : IsStrongEquilibrium G.toFairCostSharing.toCongestionGame.cost s) (s' : G.Profile) :
+    G.toFairCostSharing.networkCost s ≤ G.toFairCostSharing.networkCost s' := by
+  have h := (networkCost_le_harmonic_mul_of_isStrongEquilibrium G).1 hdir s hs s'
+  simpa [harmonic] using h
+
+-- The bound needs no directed edges: with one player, `networkCost_le_harmonic_mul` gives it on
+-- every network.
 example {V E : Type*} [Fintype E] [DecidableEq E] (G : Game Unit V E) (s : G.Profile)
     (hs : IsStrongEquilibrium G.toFairCostSharing.toCongestionGame.cost s) (s' : G.Profile) :
     G.toFairCostSharing.networkCost s ≤ G.toFairCostSharing.networkCost s' := by
-  have h := (networkCost_le_harmonic_mul_of_isStrongEquilibrium G).1 s hs s'
+  have h := networkCost_le_harmonic_mul G.toFairCostSharing hs s'
   simpa [harmonic] using h
 
 example : route₀ ≠ route₀' := by
