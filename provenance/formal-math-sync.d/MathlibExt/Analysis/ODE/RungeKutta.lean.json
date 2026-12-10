@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/ODE/RungeKutta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "798188c7d8b9efd917b31a9dba0a8c900dd6c9a739674d493a72604b20bed7ec", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — simplify RK4 stage computations in rk4_stability (quality pass); no statement or docstring changes.", "upstream_sha256": "0048cd4036d75991d79cac693c9163290dea1131fdd384257b8377cbe89fb8cf"}
+  ]
+}
