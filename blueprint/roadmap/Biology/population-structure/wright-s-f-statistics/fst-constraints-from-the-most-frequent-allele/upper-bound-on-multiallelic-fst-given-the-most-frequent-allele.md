@@ -4,7 +4,7 @@ Consider $K \ge 2$ equally weighted subpopulations and a locus with arbitrarily 
 
 $$F_{ST} = \frac{\frac{1}{K}\sum_{k=1}^{K}\sum_{i\ge 1} p_{k,i}^2 - \sum_{i \ge 1}\Big(\sum_{k=1}^{K} \frac{p_{k,i}}{K}\Big)^2}{1 - \sum_{i\ge 1}\Big(\sum_{k=1}^{K} \frac{p_{k,i}}{K}\Big)^2}.$$
 
-Label alleles so that allele 1 has the largest pooled frequency $M = \frac{1}{K}\sum_k p_{k,1}$, and write $\sigma_1 = KM \in (0,K)$.
+For a polymorphic locus, label alleles so that allele 1 has the largest pooled frequency $M = \frac{1}{K}\sum_k p_{k,1}$, so that $\sigma_1 = KM \in (0,K)$.
 
 **Lower bound.** $F_{ST} \ge 0$ for every $M$, with equality exactly when all $K$ subpopulations have identical allele-frequency vectors.
 
@@ -18,7 +18,7 @@ The bound is continuous in $\sigma_1$ and equals 1 exactly at the integers $\sig
 
 ## Depends on
 
-- [Wright's hierarchical F-statistics identity](../hierarchical-f-statistics.md)
+- [Fixation index of equally weighted subpopulations](../fst.md)
 
 ## Proof depends on
 
