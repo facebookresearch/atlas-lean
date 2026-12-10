@@ -25,9 +25,22 @@ of aperiodicity by the syntactic monoid. It then has pages for Schützenberger's
 McNaughton–Papert theorem. The extension to infinite words
 and the equivalence with linear temporal logic are separate statements.
 
+For the aperiodicity step, suppose $h:\Sigma^*\to M$ recognizes $L$ with $M$
+finite and aperiodic. If $h(u)=h(v)$, then $h(puq)=h(pvq)$ for all words
+$p,q$, so $puq$ and $pvq$ agree on membership in $L$. This makes $u$ and $v$
+syntactically equivalent. The [surjection from the recognizer's image](syntactic-monoids/syntactic-monoid/recognizer-image-to-syntactic-surjective.md)
+is therefore the monoid morphism $h(w)\mapsto[w]_L$ on $h(\Sigma^*)$; this
+need not be all of $M$. The image submonoid inherits each stabilization equation
+$x^n=x^{n+1}$ from $M$, and the surjection carries that equation to the
+corresponding syntactic class. Hence the syntactic monoid is finite and
+aperiodic. Conversely, if the syntactic monoid is finite and aperiodic,
+[the syntactic morphism itself recognizes $L$](syntactic-monoids/syntactic-monoid/recognizes-syntactic-morphism.md),
+so it supplies a recognizer of the required kind.
+
 ## Sources
 
 - V. Diekert and P. Gastin, "First-order definable languages", in J. Flum, E. Grädel and T. Wilke
   (eds.), *Logic and Automata: History and Perspectives*, Texts in Logic and Games 2, Amsterdam
   University Press (2007), 261–306, Theorem 1.1 and the discussion after it.
   <http://www.lsv.fr/Publis/PAPERS/PDF/DG-WT08.pdf>
+- V. Diekert, P. Gastin, and M. Kufleitner, [*A Survey on Small Fragments of First-Order Logic over Finite Words*](https://paperman.name/biblio/DGK-ijfcs08.pdf) (2008), §2, “Finite monoids”, p. 6 in the linked copy, for the syntactic monoid as a homomorphic image of the recognizer’s image and preservation of aperiodicity.
