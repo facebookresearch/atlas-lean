@@ -22,7 +22,7 @@ The cube uses true for $+1$ and false for $-1$, so $-x$ complements every coordi
 Source: R. O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014,
 corrected electronic edition (https://arxiv.org/abs/2105.10386), Exercises 1.8(b)–(c) and
 2.36. Exercise 2.36 states the noise-stability identity for $\rho \in [-1, 1]$;
-the extension to all real $\rho$ follows from the Fourier formula `boolNoiseStab_eq_sum`.
+the declaration states it for every real $\rho$.
 -/
 public theorem_wanted odd_fourier_weight_and_noise_stability
     (n : ℕ) (f : BoolCube n → ℝ)

@@ -75,15 +75,11 @@ The conventions at the root are $c_{0^*} = 0$, $J^k_{0^*} = \emptyset$ and $y_{0
 4. $(z^h, c^h, y^h, \varphi^h) \in B_h(q, p, \pi)$ for every $h$;
 5. each plan maximizes $U_h$ over $B_h(q, p, \pi)$.
 
-The economy is *binomial* if $S(s) = \{sU, sD\}$ for every $s \in S \setminus S_T$. With a single good, a single asset, two dates, no production ($F^h_s = 0$, $Z^h_s = \{0\}$) and noncontingent promises it reduces to the [two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md).
+The economy is *binomial* if $S(s) = \{sU, sD\}$ for every $s \in S \setminus S_T$.
 
-## Depends on
+## Related topics
 
-None.
-
-## Proof depends on
-
-None.
+- [Two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md)
 
 ## Sources
 

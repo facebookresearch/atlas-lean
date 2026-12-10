@@ -16,14 +16,14 @@ and in fact $f_{\mathbb{C}}(W_m H_{\mathbb{C}} \cap F^p H_{\mathbb{C}}) = \opera
 
 ## Depends on
 
-- [Mixed Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/mixed-hodge-structure.md)
-- [Mixed Hodge Map](../../../Geometry/not-yet-classified/rational-hodge-structures/mixed-hodge-map.md)
+- [Mixed Hodge Structure](../rational-hodge-structures/mixed-hodge-structure.md)
+- [Mixed Hodge Map](../rational-hodge-structures/mixed-hodge-map.md)
 - [Gr](../../../LinearAlgebra/bases-and-dimension/filtered-vector-spaces/gr.md)
 
 ## Proof depends on
 
-- [Mixed Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/mixed-hodge-structure.md)
-- [Mixed Hodge Map](../../../Geometry/not-yet-classified/rational-hodge-structures/mixed-hodge-map.md)
+- [Mixed Hodge Structure](../rational-hodge-structures/mixed-hodge-structure.md)
+- [Mixed Hodge Map](../rational-hodge-structures/mixed-hodge-map.md)
 - [Gr](../../../LinearAlgebra/bases-and-dimension/filtered-vector-spaces/gr.md)
 
 ## Sources

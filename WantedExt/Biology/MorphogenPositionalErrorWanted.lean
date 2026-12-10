@@ -11,4 +11,4 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.MorphogenGradient
 public import Mathlib.Order.Monotone.Defs
-public import Domains.Biology.MorphogenPositionalError
+public import Domains.Biology.Dynamics.MorphogenPositionalError

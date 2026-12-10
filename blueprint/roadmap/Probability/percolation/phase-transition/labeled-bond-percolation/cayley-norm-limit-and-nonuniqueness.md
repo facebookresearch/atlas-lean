@@ -12,7 +12,7 @@ With the [bond thresholds and operator norm](labelled-independent-bond-law.md), 
 
 ## Proof depends on
 
-- [Critical operator norms and the coupled nonuniqueness interval](operator-threshold-and-simultaneous-nonuniqueness.md)
+- [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
 
 Also use the equivalence from nonamenability to positive vertex expansion for the chosen generating set and the infinite-cluster number trichotomy in the transitive Bernoulli law.
 

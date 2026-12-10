@@ -97,7 +97,7 @@ cp "$REPO_ROOT/scripts/"{check.sh,check_diagnostics.sh,check_declaration_collisi
   "$TMP_ROOT/repo/scripts/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
-touch "$TMP_ROOT/repo/scripts/"{check_copyright.py,check_formal_math_sync.py}
+touch "$TMP_ROOT/repo/scripts/check_copyright.py"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -948,7 +948,6 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_tau_ceti.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_audit_parallel.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_formal_math_sync.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_public_reference_workflow.py -v
