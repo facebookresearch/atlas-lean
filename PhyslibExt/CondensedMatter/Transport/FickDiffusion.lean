@@ -383,6 +383,30 @@ theorem gauss_mass (M D t : ℝ) (hD : 0 < D) (ht : 0 < t) :
   rw [hx'] at h
   simpa only [neg_zero, zero_mul, Real.exp_zero, mul_one] using h
 
+/-- On a measurable set `s ⊆ ℝ`, if `k` is nonnegative everywhere and integrable on `s`, and
+`|f x| ≤ K` for every `x ∈ s`, then `‖∫ x in s, k x * f x‖ ≤ K * ∫ x in s, k x`. -/
+private lemma norm_setIntegral_mul_le {s : Set ℝ} (hs : MeasurableSet s) {k f : ℝ → ℝ}
+    {K : ℝ} (hk0 : ∀ x, 0 ≤ k x) (hk : IntegrableOn k s) (hK : ∀ x ∈ s, |f x| ≤ K) :
+    ‖∫ x in s, k x * f x‖ ≤ K * ∫ x in s, k x := by
+  rw [← integral_const_mul]
+  refine norm_integral_le_of_norm_le (hk.const_mul K) ?_
+  filter_upwards [ae_restrict_mem hs] with x hx
+  rw [norm_mul, Real.norm_of_nonneg (hk0 x), Real.norm_eq_abs, mul_comm K (k x)]
+  exact mul_le_mul_of_nonneg_left (hK x hx) (hk0 x)
+
+/-- On a measurable set `s ⊆ ℝ`, if `F` is integrable on `s`, `G` is integrable and nonnegative
+on `ℝ`, `0 ≤ K`, and `F x ≤ K * G x` for every `x ∈ s`, then
+`∫ x in s, F x ≤ K * ∫ x, G x`. -/
+private lemma setIntegral_le_const_mul_integral {s : Set ℝ} (hs : MeasurableSet s)
+    {F G : ℝ → ℝ} {K : ℝ} (hK : 0 ≤ K) (hF : IntegrableOn F s) (hG : Integrable G)
+    (hG0 : ∀ x, 0 ≤ G x) (h : ∀ x ∈ s, F x ≤ K * G x) :
+    ∫ x in s, F x ≤ K * ∫ x, G x :=
+  calc ∫ x in s, F x
+      ≤ ∫ x in s, K * G x := setIntegral_mono_on hF (hG.integrableOn.const_mul K) hs h
+    _ = K * ∫ x in s, G x := integral_const_mul K G
+    _ ≤ K * ∫ x, G x :=
+        mul_le_mul_of_nonneg_left (setIntegral_le_integral hG (Eventually.of_forall hG0)) hK
+
 /-- **Initial limit of the Gaussian.** For `0 < M`, `D > 0` and a bounded continuous `φ`,
 `∫ gauss M D x t · φ x dx → M φ(0)` as `t → 0⁺`: the Gaussian tends to the point mass `M δ₀`.
 The statement assumes `0 < M`, which the proof uses (the Gaussian is then nonnegative); the case
@@ -477,8 +501,7 @@ theorem gauss_weak_limit (M D : ℝ) (hM : 0 < M) (hD : 0 < D) (φ : ℝ → ℝ
   have hnear : ∀ (t : ℝ) (ht : 0 < t),
       ‖(∫ x in Ioo (-δ) δ, gauss M D x t * (φ x - φ 0))‖ ≤ ε / 2 := by
     intro t ht
-    have hpt : ∀ x ∈ Ioo (-δ) δ,
-        ‖gauss M D x t * (φ x - φ 0)‖ ≤ gauss M D x t * (ε / (2 * M)) := by
+    have hφnear : ∀ x ∈ Ioo (-δ) δ, |φ x - φ 0| ≤ ε / (2 * M) := by
       intro x hx
       have hxδ : |x| < δ := abs_lt.mpr (mem_Ioo.mp hx)
       have hdist : dist x 0 < δ := by
@@ -486,57 +509,17 @@ theorem gauss_weak_limit (M D : ℝ) (hM : 0 < M) (hD : 0 < D) (φ : ℝ → ℝ
         exact hxδ
       have hφ := hδ hdist
       rw [Real.dist_eq] at hφ
-      have hKnn : 0 ≤ gauss M D x t := gauss_nonneg M D x t hM hD ht
-      calc ‖gauss M D x t * (φ x - φ 0)‖
-          = |gauss M D x t| * |φ x - φ 0| := by
-            rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-        _ = gauss M D x t * |φ x - φ 0| := by rw [abs_of_nonneg hKnn]
-        _ ≤ gauss M D x t * (ε / (2 * M)) :=
-            mul_le_mul_of_nonneg_left (le_of_lt hφ) hKnn
-    have hae : (fun x => ‖gauss M D x t * (φ x - φ 0)‖)
-        ≤ᵐ[volume.restrict (Ioo (-δ) δ)]
-        (fun x => gauss M D x t * (ε / (2 * M))) := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-      exact hpt x hx
-    have hInt : Integrable (fun x => gauss M D x t * (φ x - φ 0))
-        (volume.restrict (Ioo (-δ) δ)) := (hfullint t ht).integrableOn
-    have hnorm : IntegrableOn (fun x => ‖gauss M D x t * (φ x - φ 0)‖) (Ioo (-δ) δ) :=
-      ((hfullint t ht).integrableOn : Integrable _ (volume.restrict (Ioo (-δ) δ))).norm
-    have hconst : Integrable (fun x => gauss M D x t * (ε / (2 * M)))
-        (volume.restrict (Ioo (-δ) δ)) := by
-      have h := (((hKt t ht).integrableOn :
-        Integrable _ (volume.restrict (Ioo (-δ) δ))).const_mul (ε / (2 * M)))
-      have heq : (fun x : ℝ => (ε / (2 * M)) * gauss M D x t)
-          = (fun x => gauss M D x t * (ε / (2 * M))) := by
-        funext x
-        ring
-      simpa [smul_eq_mul, heq] using h
-    have hpull : (∫ x in Ioo (-δ) δ, gauss M D x t * (ε / (2 * M)))
-        = (ε / (2 * M)) * ∫ x in Ioo (-δ) δ, gauss M D x t := by
-      have heq : (fun x : ℝ => gauss M D x t * (ε / (2 * M)))
-          = (fun x => (ε / (2 * M)) • gauss M D x t) := by
-        funext x
-        rw [smul_eq_mul, mul_comm]
-      rw [heq, integral_smul, smul_eq_mul]
+      exact le_of_lt hφ
     have hKle : (∫ x in Ioo (-δ) δ, gauss M D x t) ≤ M := by
-      have hsp : (∫ x in Ioo (-δ) δ, gauss M D x t)
-          + ∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t = ∫ x, gauss M D x t :=
-        integral_add_compl measurableSet_Ioo (hKt t ht)
-      have hnn : (0 : ℝ) ≤ ∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t := by
-        have hae0 : ∀ᵐ x ∂(volume.restrict ((Ioo (-δ) δ)ᶜ)),
-            (0 : ℝ) ≤ gauss M D x t := by
-          filter_upwards with x
-          exact gauss_nonneg M D x t hM hD ht
-        exact MeasureTheory.integral_nonneg_of_ae hae0
-      rw [hmass t ht] at hsp
-      linarith
+      calc (∫ x in Ioo (-δ) δ, gauss M D x t) ≤ ∫ x, gauss M D x t :=
+            setIntegral_le_integral (hKt t ht)
+              (Eventually.of_forall fun x => gauss_nonneg M D x t hM hD ht)
+        _ = M := hmass t ht
     have hεMnn : (0 : ℝ) ≤ ε / (2 * M) := le_of_lt hεM
     calc ‖∫ x in Ioo (-δ) δ, gauss M D x t * (φ x - φ 0)‖
-        ≤ ∫ x in Ioo (-δ) δ, ‖gauss M D x t * (φ x - φ 0)‖ := by
-          exact norm_integral_le_integral_norm _
-      _ ≤ ∫ x in Ioo (-δ) δ, gauss M D x t * (ε / (2 * M)) := by
-          apply integral_mono_ae <;> assumption
-      _ = (ε / (2 * M)) * ∫ x in Ioo (-δ) δ, gauss M D x t := hpull
+        ≤ (ε / (2 * M)) * ∫ x in Ioo (-δ) δ, gauss M D x t :=
+          norm_setIntegral_mul_le measurableSet_Ioo
+            (fun x => gauss_nonneg M D x t hM hD ht) (hKt t ht).integrableOn hφnear
       _ ≤ (ε / (2 * M)) * M := mul_le_mul_of_nonneg_left hKle hεMnn
       _ = ε / 2 := by
           field_simp
@@ -598,54 +581,6 @@ theorem gauss_weak_limit (M D : ℝ) (hM : 0 < M) (hD : 0 < D) (φ : ℝ → ℝ
             mul_le_mul_of_nonneg_left hexp_split hA
         _ = (M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))
             * Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by ring
-    have hae : (fun x => gauss M D x t)
-        ≤ᵐ[volume.restrict ((Ioo (-δ) δ)ᶜ)]
-        (fun x => (M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))
-          * Real.exp (-x ^ 2 / (2 * (4 * D * t)))) := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo.compl] with x hx
-      exact hpt x hx
-    have hInt : IntegrableOn (fun x => gauss M D x t) ((Ioo (-δ) δ)ᶜ) :=
-      (hKt t ht).integrableOn
-    have hdom : Integrable
-        (fun x => (M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))
-          * Real.exp (-x ^ 2 / (2 * (4 * D * t)))) (volume.restrict ((Ioo (-δ) δ)ᶜ)) := by
-      have h := ((hbase.integrableOn : Integrable _ (volume.restrict ((Ioo (-δ) δ)ᶜ))).const_mul
-        ((M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))))
-      have heq : (fun x : ℝ => ((M / Real.sqrt (4 * Real.pi * D * t))
-          * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))) * Real.exp (-x ^ 2 / (2 * (4 * D * t))))
-          = (fun x => (M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))
-            * Real.exp (-x ^ 2 / (2 * (4 * D * t)))) := by
-        funext x
-        ring
-      simpa [smul_eq_mul, heq] using h
-    have hmono : (∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t)
-        ≤ ∫ x in (Ioo (-δ) δ)ᶜ, (M / Real.sqrt (4 * Real.pi * D * t))
-          * Real.exp (-δ ^ 2 / (2 * (4 * D * t))) * Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-      apply integral_mono_ae <;> assumption
-    have hpull : (∫ x in (Ioo (-δ) δ)ᶜ, (M / Real.sqrt (4 * Real.pi * D * t))
-        * Real.exp (-δ ^ 2 / (2 * (4 * D * t))) * Real.exp (-x ^ 2 / (2 * (4 * D * t))))
-        = ((M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t))))
-          * ∫ x in (Ioo (-δ) δ)ᶜ, Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-      have heq : (fun x : ℝ => (M / Real.sqrt (4 * Real.pi * D * t))
-          * Real.exp (-δ ^ 2 / (2 * (4 * D * t))) * Real.exp (-x ^ 2 / (2 * (4 * D * t))))
-          = (fun x => ((M / Real.sqrt (4 * Real.pi * D * t))
-            * Real.exp (-δ ^ 2 / (2 * (4 * D * t)))) • Real.exp (-x ^ 2 / (2 * (4 * D * t)))) := by
-        funext x
-        rw [smul_eq_mul]
-      rw [heq, integral_smul, smul_eq_mul]
-    have hsub : (∫ x in (Ioo (-δ) δ)ᶜ, Real.exp (-x ^ 2 / (2 * (4 * D * t))))
-        ≤ ∫ x, Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-      have hsp : (∫ x in Ioo (-δ) δ, Real.exp (-x ^ 2 / (2 * (4 * D * t))))
-          + ∫ x in (Ioo (-δ) δ)ᶜ, Real.exp (-x ^ 2 / (2 * (4 * D * t)))
-          = ∫ x, Real.exp (-x ^ 2 / (2 * (4 * D * t))) :=
-        integral_add_compl measurableSet_Ioo hbase
-      have hnn : (0 : ℝ) ≤ ∫ x in Ioo (-δ) δ, Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-        have hae0 : ∀ᵐ x ∂(volume.restrict (Ioo (-δ) δ)),
-            (0 : ℝ) ≤ Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-          filter_upwards with x
-          exact (Real.exp_pos _).le
-        exact MeasureTheory.integral_nonneg_of_ae hae0
-      linarith
     have hgauss : (∫ x, Real.exp (-x ^ 2 / (2 * (4 * D * t))))
         = Real.sqrt (2 * (4 * Real.pi * D * t)) := by
       simp_rw [hker2s]
@@ -661,12 +596,10 @@ theorem gauss_weak_limit (M D : ℝ) (hM : 0 < M) (hD : 0 < D) (φ : ℝ → ℝ
       exact Real.sqrt_mul (by norm_num) _
     calc (∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t)
         ≤ ((M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t))))
-          * ∫ x in (Ioo (-δ) δ)ᶜ, Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-          rwa [← hpull]
-      _ ≤ ((M / Real.sqrt (4 * Real.pi * D * t)) * Real.exp (-δ ^ 2 / (2 * (4 * D * t))))
-          * ∫ x, Real.exp (-x ^ 2 / (2 * (4 * D * t))) := by
-          refine mul_le_mul_of_nonneg_left hsub ?_
-          exact mul_nonneg hA (Real.exp_pos _).le
+          * ∫ x, Real.exp (-x ^ 2 / (2 * (4 * D * t))) :=
+          setIntegral_le_const_mul_integral measurableSet_Ioo.compl
+            (mul_nonneg hA (Real.exp_pos _).le) (hKt t ht).integrableOn hbase
+            (fun x => (Real.exp_pos _).le) hpt
       _ = M * Real.sqrt 2 * Real.exp (-δ ^ 2 / (8 * D * t)) := by
           rw [hgauss, hEδ, hsqrt8]
           field_simp
@@ -709,52 +642,16 @@ theorem gauss_weak_limit (M D : ℝ) (hM : 0 < M) (hD : 0 < D) (φ : ℝ → ℝ
   have hfar_lt : ‖∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t * (φ x - φ 0)‖ < ε / 2 := by
     have hfar_le : ‖∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t * (φ x - φ 0)‖
         ≤ 2 * (|C| + 1) * M * Real.sqrt 2 * Real.exp (-δ ^ 2 / (8 * D * t)) := by
-      have hpt2 : ∀ x ∈ (Ioo (-δ) δ)ᶜ,
-          ‖gauss M D x t * (φ x - φ 0)‖ ≤ gauss M D x t * (2 * (|C| + 1)) := by
-        intro x hx
-        have hKnn : 0 ≤ gauss M D x t := gauss_nonneg M D x t hM hD ht
-        have hφ2 : |φ x - φ 0| ≤ 2 * (|C| + 1) := by
-          calc |φ x - φ 0| = |φ x + (-φ 0)| := by rw [sub_eq_add_neg]
-            _ ≤ |φ x| + |-φ 0| := abs_add_le _ _
-            _ = |φ x| + |φ 0| := by rw [abs_neg]
-            _ ≤ 2 * (|C| + 1) := by linarith [hC' x, hC' 0]
-        calc ‖gauss M D x t * (φ x - φ 0)‖
-            = |gauss M D x t| * |φ x - φ 0| := by
-              rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-          _ = gauss M D x t * |φ x - φ 0| := by rw [abs_of_nonneg hKnn]
-          _ ≤ gauss M D x t * (2 * (|C| + 1)) :=
-              mul_le_mul_of_nonneg_left hφ2 hKnn
-      have hae2 : (fun x => ‖gauss M D x t * (φ x - φ 0)‖)
-          ≤ᵐ[volume.restrict ((Ioo (-δ) δ)ᶜ)]
-          (fun x => gauss M D x t * (2 * (|C| + 1))) := by
-        filter_upwards [ae_restrict_mem measurableSet_Ioo.compl] with x hx
-        exact hpt2 x hx
-      have hInt2 : Integrable (fun x => gauss M D x t * (φ x - φ 0))
-          (volume.restrict ((Ioo (-δ) δ)ᶜ)) := (hfullint t ht).integrableOn
-      have hnorm2 : IntegrableOn (fun x => ‖gauss M D x t * (φ x - φ 0)‖) ((Ioo (-δ) δ)ᶜ) :=
-        ((hfullint t ht).integrableOn : Integrable _ (volume.restrict ((Ioo (-δ) δ)ᶜ))).norm
-      have hconst2 : Integrable (fun x => gauss M D x t * (2 * (|C| + 1)))
-          (volume.restrict ((Ioo (-δ) δ)ᶜ)) := by
-        have h := (((hKt t ht).integrableOn :
-          Integrable _ (volume.restrict ((Ioo (-δ) δ)ᶜ))).const_mul (2 * (|C| + 1)))
-        have heq : (fun x : ℝ => (2 * (|C| + 1)) * gauss M D x t)
-            = (fun x => gauss M D x t * (2 * (|C| + 1))) := by
-          funext x
-          ring
-        simpa [smul_eq_mul, heq] using h
-      have hpull2 : (∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t * (2 * (|C| + 1)))
-          = (2 * (|C| + 1)) * ∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t := by
-        have heq : (fun x : ℝ => gauss M D x t * (2 * (|C| + 1)))
-            = (fun x => (2 * (|C| + 1)) • gauss M D x t) := by
-          funext x
-          rw [smul_eq_mul, mul_comm]
-        rw [heq, integral_smul, smul_eq_mul]
+      have hφ2 : ∀ x ∈ (Ioo (-δ) δ)ᶜ, |φ x - φ 0| ≤ 2 * (|C| + 1) := by
+        intro x _
+        calc |φ x - φ 0| = |φ x + (-φ 0)| := by rw [sub_eq_add_neg]
+          _ ≤ |φ x| + |-φ 0| := abs_add_le _ _
+          _ = |φ x| + |φ 0| := by rw [abs_neg]
+          _ ≤ 2 * (|C| + 1) := by linarith [hC' x, hC' 0]
       calc ‖∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t * (φ x - φ 0)‖
-          ≤ ∫ x in (Ioo (-δ) δ)ᶜ, ‖gauss M D x t * (φ x - φ 0)‖ := by
-            exact norm_integral_le_integral_norm _
-        _ ≤ ∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t * (2 * (|C| + 1)) := by
-            apply integral_mono_ae <;> assumption
-        _ = (2 * (|C| + 1)) * ∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t := hpull2
+          ≤ (2 * (|C| + 1)) * ∫ x in (Ioo (-δ) δ)ᶜ, gauss M D x t :=
+            norm_setIntegral_mul_le measurableSet_Ioo.compl
+              (fun x => gauss_nonneg M D x t hM hD ht) (hKt t ht).integrableOn hφ2
         _ ≤ (2 * (|C| + 1)) * (M * Real.sqrt 2 * Real.exp (-δ ^ 2 / (8 * D * t))) :=
             mul_le_mul_of_nonneg_left (htail t ht) (by positivity)
         _ = 2 * (|C| + 1) * M * Real.sqrt 2 * Real.exp (-δ ^ 2 / (8 * D * t)) := by ring
@@ -993,11 +890,6 @@ lemma erfc_le_gauss (u : ℝ) (hu : 0 ≤ u) :
     calc Real.exp (-v ^ 2) ≤ Real.exp ((-u ^ 2 / 2) + (-v ^ 2 / 2)) :=
           Real.exp_le_exp.mpr harg
       _ = Real.exp (-u ^ 2 / 2) * Real.exp (-v ^ 2 / 2) := Real.exp_add _ _
-  have hae : (fun v => Real.exp (-v ^ 2))
-      ≤ᵐ[volume.restrict (Set.Ioi u)]
-      (fun v => Real.exp (-u ^ 2 / 2) * Real.exp (-v ^ 2 / 2)) := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with v hv
-    exact hpt v hv
   have hInt : IntegrableOn (fun v => Real.exp (-v ^ 2)) (Set.Ioi u) := by
     have hker1 : ∀ v : ℝ, (-v ^ 2) = (-(1 : ℝ) * v ^ 2) := fun v => by ring
     have hfull : Integrable (fun v : ℝ => Real.exp (-v ^ 2)) := by
@@ -1005,45 +897,13 @@ lemma erfc_le_gauss (u : ℝ) (hu : 0 ≤ u) :
       apply integrable_exp_neg_mul_sq
       norm_num
     exact hfull.integrableOn
-  have hdom : Integrable
-      (fun v => Real.exp (-u ^ 2 / 2) * Real.exp (-v ^ 2 / 2)) (volume.restrict (Set.Ioi u)) := by
-    simpa [smul_eq_mul] using
-      ((hint.integrableOn : Integrable _ (volume.restrict (Set.Ioi u))).const_mul _)
-  have hmono : (∫ v in Set.Ioi u, Real.exp (-v ^ 2))
-      ≤ ∫ v in Set.Ioi u, Real.exp (-u ^ 2 / 2) * Real.exp (-v ^ 2 / 2) := by
-    apply integral_mono_ae <;> assumption
-  have hpull : (∫ v in Set.Ioi u, Real.exp (-u ^ 2 / 2) * Real.exp (-v ^ 2 / 2))
-      = Real.exp (-u ^ 2 / 2) * ∫ v in Set.Ioi u, Real.exp (-v ^ 2 / 2) := by
-    have heq : (fun v : ℝ => Real.exp (-u ^ 2 / 2) * Real.exp (-v ^ 2 / 2))
-        = (fun v => Real.exp (-u ^ 2 / 2) • Real.exp (-v ^ 2 / 2)) := by
-      funext v
-      rw [smul_eq_mul]
-    rw [heq, integral_smul, smul_eq_mul]
-  have hsub : (∫ v in Set.Ioi u, Real.exp (-v ^ 2 / 2))
-      ≤ ∫ v, Real.exp (-v ^ 2 / 2) := by
-    have hsp : (∫ v in (Set.Ioi u)ᶜ, Real.exp (-v ^ 2 / 2))
-        + ∫ v in Set.Ioi u, Real.exp (-v ^ 2 / 2) = ∫ v, Real.exp (-v ^ 2 / 2) := by
-      have h := integral_add_compl (s := Set.Ioi u) measurableSet_Ioi hint
-      linarith
-    have hnn : (0 : ℝ) ≤ ∫ v in (Set.Ioi u)ᶜ, Real.exp (-v ^ 2 / 2) := by
-      have hae0 : ∀ᵐ v ∂(volume.restrict ((Set.Ioi u)ᶜ)),
-          (0 : ℝ) ≤ Real.exp (-v ^ 2 / 2) := by
-        filter_upwards with v
-        exact (Real.exp_pos _).le
-      exact integral_nonneg_of_ae hae0
-    linarith
   rw [erfc_tail u hu]
   calc (2 / Real.sqrt Real.pi) * ∫ v in Set.Ioi u, Real.exp (-v ^ 2)
-      ≤ (2 / Real.sqrt Real.pi)
-        * (Real.exp (-u ^ 2 / 2) * ∫ v in Set.Ioi u, Real.exp (-v ^ 2 / 2)) := by
+      ≤ (2 / Real.sqrt Real.pi) * (Real.exp (-u ^ 2 / 2) * ∫ v, Real.exp (-v ^ 2 / 2)) := by
         refine mul_le_mul_of_nonneg_left ?_
           (div_nonneg (by norm_num) (Real.sqrt_pos.mpr Real.pi_pos).le)
-        rw [← hpull]
-        exact hmono
-    _ ≤ (2 / Real.sqrt Real.pi) * (Real.exp (-u ^ 2 / 2) * ∫ v, Real.exp (-v ^ 2 / 2)) := by
-        refine mul_le_mul_of_nonneg_left ?_
-          (div_nonneg (by norm_num) (Real.sqrt_pos.mpr Real.pi_pos).le)
-        exact mul_le_mul_of_nonneg_left hsub (Real.exp_pos _).le
+        exact setIntegral_le_const_mul_integral measurableSet_Ioi (Real.exp_pos _).le hInt hint
+          (fun v => (Real.exp_pos _).le) hpt
     _ = 2 * Real.sqrt 2 * Real.exp (-u ^ 2 / 2) := by
         rw [hgauss]
         have h2nn : (0 : ℝ) ≤ 2 := by norm_num
