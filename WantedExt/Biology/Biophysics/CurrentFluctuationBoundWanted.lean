@@ -34,6 +34,8 @@ second-order expansion of the rate function and is not stated.
 
 `I(p, j)` and its contraction are defined in
 `Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe`.
+The theorem `psi_le_quadratic` is proved in
+`Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic`.
 That this contraction is the rate function of the empirical currents is the level-2.5 large
 deviation principle, which the source cites and which is not stated here. Edges with zero
 stationary current are excluded by hypothesis. The rate functions take values in `[0, ∞]`: a
@@ -53,6 +55,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Basic.ENNReal.Real
 public import Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe
+public import Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic
 
 @[expose] public section
 
@@ -82,14 +85,6 @@ stationary gives neither: with two states, unit rates both ways, `d = 1` and `p 
 noncomputable def generalizedRate (r : Fin N → Fin N → ℝ) (d : Fin N → Fin N → ℝ) (x : ℝ) :
     ℝ≥0∞ :=
   ⨅ (j : Fin N → Fin N → ℝ) (_ : Conservative r j ∧ generalizedCurrent r d j = x), currentRate r j
-
-/-- **The per-edge quadratic bound** (Gingrich et al. 2016, Eq. (12)). For all real `j`, every
-`j̄ ≠ 0` and every `a > 0`,
-`Ψ(j, j̄, a) ≤ (j - j̄)² / (4 j̄²) · 2 j̄ arsinh (j̄ / a)`.
-
-Source: Gingrich, Horowitz, Perunov and England (2016), Eq. (12). -/
-theorem_wanted psi_le_quadratic (j jbar a : ℝ) (hjbar : jbar ≠ 0) (ha : 0 < a) :
-    psi j jbar a ≤ (j - jbar) ^ 2 / (4 * jbar ^ 2) * (2 * jbar * Real.arsinh (jbar / a))
 
 /-- **Edge entropy production** (Gingrich et al. 2016, after Eq. (12)). In the setting
 `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary current on every
