@@ -27,12 +27,12 @@ when the noncentralities are drawn from a centred normal law independent of $e$.
 
 ## Main results
 
-- `hasLaw_associationStatistics`: for one causal SNP $c$, $S_c \sim N(\lambda_c, 1)$,
-  $\operatorname{Cov}(S_i, S_j) = \Sigma_{ij}$, and $(S_i, S_j)$ is bivariate normal with means
-  $\Sigma_{ic} \lambda_c$, $\Sigma_{jc} \lambda_c$, unit variances and covariance $\Sigma_{ij}$; for
-  a causal configuration $c \in \{-1, 0, 1\}^m$ with a common noncentrality $\lambda$,
-  $S \sim N(\lambda \Sigma c, \Sigma)$; and for noncentralities $\Lambda \sim N(0, \Sigma_c)$
-  independent of $e$, with $\Sigma_c$ positive semidefinite,
+- `hasLaw_associationStatistics`: in this setting, with $n \ge 1$ and $\sigma > 0$, for one causal
+  SNP $c$, $S_c \sim N(\lambda_c, 1)$, $\operatorname{Cov}(S_i, S_j) = \Sigma_{ij}$, and
+  $(S_i, S_j)$ is bivariate normal with means $\Sigma_{ic} \lambda_c$, $\Sigma_{jc} \lambda_c$, unit
+  variances and covariance $\Sigma_{ij}$; for a causal configuration $c \in \{-1, 0, 1\}^m$ with a
+  common noncentrality $\lambda$, $S \sim N(\lambda \Sigma c, \Sigma)$; and for noncentralities
+  $\Lambda \sim N(0, \Sigma_c)$ independent of $e$, with $\Sigma_c$ positive semidefinite,
   $\Sigma \Lambda \sim N(0, \Sigma \Sigma_c \Sigma)$ and
   $S \sim N(0, \Sigma + \Sigma \Sigma_c \Sigma)$.
 
