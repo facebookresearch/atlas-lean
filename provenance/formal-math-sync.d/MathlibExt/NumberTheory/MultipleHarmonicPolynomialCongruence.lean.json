@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/MultipleHarmonicPolynomialCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "644ee73fcb43716a3247e65abc92587edb82d73828e0912600565bb3e43135ff", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also adapted to the v4.36.0 toolchain bump. Also: proof refactor — reuse inv_mul_choose_identity in S_recurrence (quality pass); no statement or docstring changes.", "upstream_sha256": "a7f4eeffa3551e586008b391996f6896363bac99b403d2f53f96179ca4eef5c6"}
+  ]
+}
