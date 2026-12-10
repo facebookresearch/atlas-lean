@@ -3764,6 +3764,7 @@
   "CSLibExt/Complexity/CSP/Payoff": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
   "CSLibExt/Complexity/FoolingSet": {"to": "TheoryOfComputation/communication-complexity", "title": "Fooling sets and rectangle covers"},
   "CSLibExt/Complexity/GridRegularity": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication", "folder": "real-hypotheses-and-combinatorial-matrix-multiplication"},
+  "CSLibExt/Complexity/KeyTheorems/DinurGapAmplificationDefs": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Dinur's gap amplification"},
   "CSLibExt/Complexity/KeyTheorems/GoldreichLevin": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Goldreich–Levin theorem"},
   "CSLibExt/Complexity/KeyTheorems/KarpLubyDefs": {"to": "TheoryOfComputation/counting-complexity", "title": "Karp–Luby algorithm for DNF counting"},
   "CSLibExt/Complexity/KeyTheorems/NaturalProofs": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Natural proofs barrier"},
