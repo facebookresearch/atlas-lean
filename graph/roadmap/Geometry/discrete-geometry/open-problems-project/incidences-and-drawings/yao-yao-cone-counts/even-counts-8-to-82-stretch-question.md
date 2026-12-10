@@ -21,7 +21,7 @@ The question does not assume an answer.
 
 The source's claims beyond the statement above. Damian, Iacono and Winslow leave the spanning ratios of $YY_k$ open for exactly the 29 counts in $K$ (§6, p. 11 of the author version). They credit M. Damian, *Cone-based spanners of constant degree*, Computational Geometry 68 (2018), 48–61, with a spanning ratio of $16.76$ for $YY_{30}$ (§1, p. 2). The Open Problems Project's entry for problem 70, revised on 11 December 2026, lists 30 even counts as open: the 29 in $K$ and also $k=30$. It is a problem list, and no settling source backs its inclusion of $k=30$.
 
-For counts outside $K$, see the pages on [odd counts from 3](../odd-yao-yao-nonspanner-proof/odd-yao-yao-nonspanner-theorem.md), whose sectors contain their ending ray instead, on [six cones](six-cone-yao-yao-nonspanner.md), on [multiples of six from 36](multiple-of-six-yao-yao-spanners.md) and on [even counts from 84](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md), and the [folder page](README.md).
+For counts outside $K$, see the pages on [odd counts from 3](../odd-yao-yao-nonspanner-proof/odd-cone-counts-have-unbounded-yao-yao-stretch.md), whose sectors contain their ending ray instead, on [six cones](six-cone-yao-yao-nonspanner.md), on [multiples of six from 36](multiple-of-six-yao-yao-spanners.md) and on [even counts from 84](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md), and the [folder page](README.md).
 
 ## Sources
 
