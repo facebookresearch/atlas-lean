@@ -198283,6 +198283,7 @@
 "WantedExt.Biology.EffectiveSampleSizeWanted.noncentralChiSquareOne": "2626018cc8fb05f9",
 "WantedExt.Biology.EffectiveSampleSizeWanted.samplingVariance": "d7400d6aceb1db45",
 "WantedExt.Biology.EigenRotationWanted.eigenRotation": "de7632e16d834062",
+"WantedExt.Biology.EigenvalueRatioWanted.eigenvalue_ratio_criterion": "0c0c276e09b1e74d",
 "WantedExt.Biology.ElementaryFluxPatternsWanted.IsElementaryFluxPattern": "1b85bea19e8222a6",
 "WantedExt.Biology.ElementaryFluxPatternsWanted.IsFluxPattern": "bc7d4ffc434fd0e5",
 "WantedExt.Biology.ElementaryFluxPatternsWanted.IsProjectedConeElementaryMode": "7618fd4fdc1e7605",
