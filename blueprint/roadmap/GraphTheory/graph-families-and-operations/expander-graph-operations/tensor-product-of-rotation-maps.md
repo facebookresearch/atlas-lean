@@ -12,7 +12,7 @@ The walk operator factors as $(W_G \otimes I)(I \otimes W_H)$. Split a function 
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](spectral-expansion.md)
 - [Rotation map of a regular multigraph](../zig-zag-product-and-explicit-expanders/rotation-map.md)
 
 ## Sources

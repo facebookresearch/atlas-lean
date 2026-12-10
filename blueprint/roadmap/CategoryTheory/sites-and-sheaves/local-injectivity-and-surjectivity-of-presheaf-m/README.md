@@ -1,0 +1,18 @@
+# Local injectivity and surjectivity of presheaf morphisms
+
+- [Is Locally Injective to Plus large](is-locally-injective-to-plus-large.md)
+- [Is Locally Surjective to Plus large](is-locally-surjective-to-plus-large.md)
+- [Is Locally Injective to Concrete Sheafify large](is-locally-injective-to-concrete-sheafif.md)
+- [Is Locally Surjective to Concrete Sheafify large](is-locally-surjective-to-concrete-sheafi.md)
+- [Is Locally Surjective to Abstract Sheafify large](is-locally-surjective-to-abstract-sheafi.md)
+- [Is Cover Trivial At](is-cover-trivial-at.md)
+- [App surjective of is Locally Surjective](app-surjective-of-is-locally-surjective.md)
+- [App injective of is Locally Injective](app-injective-of-is-locally-injective.md)
+- [To Sheafify app bijective](to-sheafify-app-bijective.md)
+- [Sheafify Section Equiv](sheafify-section-equiv.md)
+- [Sheafify Section Equiv naturality](sheafify-section-equiv-naturality.md)
+- [Sheafify Section Equiv symm naturality](sheafify-section-equiv-symm-naturality.md)
+- [Preserves Colimit sheaf Sections](preserves-colimit-sheaf-sections.md)
+- [Preserves Colimit ulift Yoneda coyoneda](preserves-colimit-ulift-yoneda-coyoneda.md)
+- [Projective ulift Yoneda](projective-ulift-yoneda.md)
+- [To Grothendieck is Cover Trivial At of generate eq top](to-grothendieck-is-cover-trivial-at-of-g.md)

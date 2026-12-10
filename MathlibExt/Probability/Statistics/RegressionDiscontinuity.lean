@@ -135,6 +135,14 @@ theorem tendsto_sharpRDMean {c : ℝ} {m₀ m₁ : ℝ → ℝ} (hc₀ : Continu
       simp [this]
     exact Filter.Tendsto.congr' hL (hc₀.tendsto.mono_left nhdsWithin_le_nhds)
 
+/-- If `f ∘ X = g ∘ X` holds `μ`-almost everywhere and `X ⁻¹' (a, b)` has nonzero measure,
+then `f` and `g` agree at some point of the open interval `(a, b)`. -/
+private lemma exists_eq_of_measure_preimage_Ioo_ne_zero {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {μ : Measure Ω} {X : Ω → ℝ} {f g : ℝ → ℝ} (h : f ∘ X =ᵐ[μ] g ∘ X) {a b : ℝ}
+    (hab : μ (X ⁻¹' Ioo a b) ≠ 0) : ∃ x ∈ Ioo a b, f x = g x := by
+  obtain ⟨ω, hω, he⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hab (ae_restrict_of_ae h)
+  exact ⟨X ω, hω, he⟩
+
 /-- **Identification in the sharp regression-discontinuity design** (Hahn, Todd and van der
 Klaauw 2001; Imbens and Lemieux 2008, §2.2): treatment is `1{X ≥ c}`; `m_d` is a version of
 `x ↦ E[Y(d) | X = x]`, continuous at `c`; units are observed arbitrarily close to `c` on both
@@ -161,39 +169,19 @@ theorem sharpRD_identification {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Mea
   have hfreqR : ∃ᶠ x in 𝓝[>] c, r x = m₁ x := by
     rw [(nhdsGT_basis c).frequently_iff]
     intro u hu
-    have hε : 0 < u - c := sub_pos.mpr hu
-    have hne := hsuppR (u - c) hε
-    have hcu : c + (u - c) = u := by ring
-    rw [hcu] at hne
-    have hae : ∀ᵐ ω ∂μ.restrict (X ⁻¹' Ioo c u),
-        (r ∘ X) ω = (sharpRDMean c m₀ m₁ ∘ X) ω :=
-      MeasureTheory.ae_restrict_of_ae hr_eq
-    obtain ⟨ω, hmem, heq⟩ :=
-      MeasureTheory.Measure.exists_mem_of_measure_ne_zero_of_ae hne hae
-    have hxmem : X ω ∈ Ioo c u := hmem
-    refine ⟨X ω, hxmem, ?_⟩
-    simp only [Function.comp_apply] at heq
-    have hle : c ≤ X ω := le_of_lt hxmem.1
-    simp only [sharpRDMean, hle, ↓reduceIte] at heq
-    exact heq
+    have hne := hsuppR (u - c) (sub_pos.mpr hu)
+    rw [add_sub_cancel c u] at hne
+    obtain ⟨x, hx, hxe⟩ := exists_eq_of_measure_preimage_Ioo_ne_zero hr_eq hne
+    refine ⟨x, hx, ?_⟩
+    simpa [sharpRDMean, le_of_lt hx.1] using hxe
   have hfreqL : ∃ᶠ x in 𝓝[<] c, r x = m₀ x := by
     rw [(nhdsLT_basis c).frequently_iff]
     intro l hl
-    have hε : 0 < c - l := sub_pos.mpr hl
-    have hne := hsuppL (c - l) hε
-    have hcl : c - (c - l) = l := by ring
-    rw [hcl] at hne
-    have hae : ∀ᵐ ω ∂μ.restrict (X ⁻¹' Ioo l c),
-        (r ∘ X) ω = (sharpRDMean c m₀ m₁ ∘ X) ω :=
-      MeasureTheory.ae_restrict_of_ae hr_eq
-    obtain ⟨ω, hmem, heq⟩ :=
-      MeasureTheory.Measure.exists_mem_of_measure_ne_zero_of_ae hne hae
-    have hxmem : X ω ∈ Ioo l c := hmem
-    refine ⟨X ω, hxmem, ?_⟩
-    simp only [Function.comp_apply] at heq
-    have hnle : ¬ c ≤ X ω := not_le_of_gt hxmem.2
-    simp only [sharpRDMean, hnle, ↓reduceIte] at heq
-    exact heq
+    have hne := hsuppL (c - l) (sub_pos.mpr hl)
+    rw [sub_sub_cancel c l] at hne
+    obtain ⟨x, hx, hxe⟩ := exists_eq_of_measure_preimage_Ioo_ne_zero hr_eq hne
+    refine ⟨x, hx, ?_⟩
+    simpa [sharpRDMean, not_le_of_gt hx.2] using hxe
   have hR : Lr = m₁ c :=
     tendsto_nhds_unique_of_frequently_eq hLr (hc₁.tendsto.mono_left nhdsWithin_le_nhds) hfreqR
   have hL : Ll = m₀ c :=

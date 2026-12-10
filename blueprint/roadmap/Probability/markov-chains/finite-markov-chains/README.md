@@ -8,5 +8,42 @@
 - [One-step forward equation](map-succ-eq-bind.md)
 
 - [Möhle's lemma on Markov chains with two time scales](mohle-s-separation-of-timescales-lemma-for-finit.md)
-- [Absorption probabilities and mean times of a finite Markov chain](absorption-probabilities-and-mean-absorption-tim.md)
 - [Strong lumpability onto the image of a finite Markov chain](strong-lumpability-of-finite-markov-chains.md)
+
+## Absorption
+
+For a closed set that the chain reaches almost surely, the first entrance
+has both a time and a location. The chain may move within the set afterward;
+that does not change either quantity.
+
+- [Geometric tail and finite mean of the absorption time](geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](dirichlet-equation-for-absorption-probabilities.md)
+- [Poisson equation for the mean absorption time](poisson-equation-for-the-mean-absorption-time.md)
+
+## Continuity of a unique stationary distribution
+
+- [Stationary vectors of matrices continuous at `x₀` tend to the unique one at `x₀`](tendsto-stationary-of-unique.md)
+
+## Absorption probabilities of a finite Markov chain
+
+- [A finite chain started at an absorbing state stays there](pow-apply-of-absorbing.md)
+- [Absorption probabilities of a finite chain are limits](tendsto-pow-apply-of-absorbing.md)
+- [First-step equations of the absorption probabilities of a finite chain](lim-under-pow-apply-eq-sum-of-absorbing.md)
+- [Maximum principle for subharmonic functions of a finite Markov chain](nonpos-of-subharmonic.md)
+- [Maximum principle for a finite Markov chain](nonpos-of-harmonic.md)
+- [Absorption probabilities of a finite chain solve a boundary-value problem](lim-under-pow-apply-eq-of-harmonic.md)
+
+## Mean absorption times of a finite Markov chain with absorbing endpoints
+
+- [Absorbing state](is-absorbing.md)
+- [Absorption probability](absorption-prob.md)
+- [Mean absorption time](mean-absorption-time.md)
+- [Mean conditional absorption time](cond-mean-absorption-time.md)
+- [Mean absorption time as a solution of the first-step equation](mean-absorption-time-eq.md)
+- [Mean conditional absorption time as a ratio of solutions](cond-mean-absorption-time-eq.md)
+
+## Poisson equation and derivative of a unique stationary distribution
+
+- [Invariant vectors of a stochastic matrix with a unique stationary distribution](eq-smul-of-vec-mul-eq-self.md)
+- [Poisson equation for a stochastic matrix with a unique stationary distribution](exists-sub-mul-vec-eq.md)
+- [Derivative of a unique stationary distribution](has-deriv-at-dot-product-stationary.md)
