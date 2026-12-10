@@ -48,7 +48,7 @@ set_option autoImplicit false
 -- The package enables weak.linter.mathlibStandardSet in its Lake options.
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.BipartitePolyaDNA
+namespace Domains.Biology.ComputationalBiology.BipartitePolyaDNA
 
 open Finset Polynomial
 
@@ -890,4 +890,4 @@ theorem alternation_normalization (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
       exact_mod_cast chainCount_one_pos a b ha hb
   simp only [div_eq_mul_inv, ← Finset.sum_mul, mul_inv_cancel₀ hp.ne']
 
-end Domains.Biology.Bioinformatics.BipartitePolyaDNA
+end Domains.Biology.ComputationalBiology.BipartitePolyaDNA
