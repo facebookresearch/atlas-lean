@@ -18,6 +18,13 @@ open Cslib.Circuits
 
 variable {K C : Type*} (E : RowCipher K C)
 
+-- Right-key decryption can be met: the identity cipher on labels is a row cipher, so the
+-- correctness theorem does not hold vacuously.
+example : RowCipher K (K × Bool) where
+  enc _ _ z := z
+  dec _ _ c := c
+  dec_enc _ _ _ := rfl
+
 -- The left pointer is complemented, the right is not. Check the actual four ciphertexts,
 -- including the key order, for a noncommutative gate; do not assume anything about the cipher.
 example (k₀ k₁ l₀ l₁ : K) (out : WireCoins K) :
