@@ -1,6 +1,6 @@
 # Schreier generators from a finite right transversal
 
-Let $X$ be a finite generating set of a group $G$. Let $H$ have finite index in $G$, and let $T$ be a set of representatives for its right cosets containing $1$. Denote by $\overline{g}$ the representative of $Hg$. The elements $tx(\overline{tx})^{-1}$, for $t\in T$ and $x\in X$, generate $H$ as a group.
+Let $G$ be a group with decidable equality, let $H\le G$, and let $T,X\subseteq G$ be finite sets. Suppose $X$ generates $G$, $1\in T$, and each right coset of $H$ contains exactly one member of $T$. Write $\overline{g}$ for that member of $Hg$. The elements $tx(\overline{tx})^{-1}$ for $t\in T$ and $x\in X$ generate the whole group $H$.
 
 ## Sources
 

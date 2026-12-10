@@ -7,11 +7,11 @@ Given any basis $X$ of a free group $F$ and any subgroup $H\le F$, there exists 
 - [Free group](../../free-group.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Schreier transversal for a subgroup of a free group](schreier-transversal.md)
+- [Reduced-word normal form of an element of a free group](../../reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 
 ## Proof depends on
 
 - [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
-- [Reduced-word normal form of an element of a free group](../../reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 
 ## Sources
 

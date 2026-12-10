@@ -1,6 +1,6 @@
 # Tietze equivalence of finite presentations
 
-Two finite group presentations define isomorphic groups if and only if one presentation can be transformed into the other by finitely many elementary Tietze transformations, allowing relabeling of generator symbols.
+For two presentations with finitely many generators and finitely many relators, the presented groups are isomorphic if and only if a finite sequence of elementary Tietze transformations takes one presentation to the other.
 
 ## Depends on
 
