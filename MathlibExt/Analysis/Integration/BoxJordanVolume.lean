@@ -30,8 +30,9 @@ many coordinates, with $a_i<b_i$. Suppose $s\subseteq\bar I$ has boundary of Leb
 zero and the real function $f$ is bounded and continuous on $s$. Its extension by zero off $s$
 has tagged Riemann integral on $I$ equal to the Lebesgue integral of $f$ over $s$. Each tag lies
 in its closed cell and the sums use Lebesgue volume weights, with a uniform mesh tending to zero.
-Derived here from Lebl, *Basic Analysis II*, v6.3, §10.5, Definition 10.5.4 and Proposition
-10.5.5, pp. 124–125, using the boundary criterion of Proposition 10.5.1, p. 123. The source
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Definition
+10.5.4, pp. 124–125, and Proposition 10.5.5, p. 125, with Proposition 10.5.1, p. 123. The source
 uses Darboux integrability on possibly degenerate closed rectangles; the Lebesgue integral
 identification for $f$ is included here. -/
 theorem hasIntegral_riemann_indicator_of_null_frontier (hsI : s ⊆ Box.Icc I)
@@ -59,8 +60,10 @@ theorem hasIntegral_riemann_indicator_of_null_frontier (hsI : s ⊆ Box.Icc I)
 real space, where $a_i<b_i$. If $s\subseteq\bar I$ has boundary of Lebesgue measure zero, the
 indicator taking the value one on $s$ and zero elsewhere has tagged Riemann integral on $I$
 equal to the real-valued Lebesgue outer measure of $s$. Tags range over the closed cells, the
-weights are Lebesgue volumes, and the mesh tends uniformly to zero. Derived here from Lebl,
-*Basic Analysis II*, v6.3, §10.5, Proposition 10.5.3, p. 124, using Proposition 10.5.1, p. 123.
+weights are Lebesgue volumes, and the mesh tends uniformly to zero.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Proposition
+10.5.3, p. 124, with the boundary criterion of Proposition 10.5.1, p. 123.
 The source defines Jordan volume by the Darboux integral on a possibly degenerate containing
 rectangle and defines outer measure by open-rectangle covers. -/
 theorem hasIntegral_riemann_indicator_one_volume (hsI : s ⊆ Box.Icc I)
@@ -75,9 +78,11 @@ finitely many real coordinates, each with strictly positive side lengths. Suppos
 contained in both closed boxes and its boundary has Lebesgue measure zero. For $f$ real-valued,
 bounded and continuous on $s$, its zero extension has the same tagged Riemann integral on $I$
 and $J$. Both integrals use closed-cell tags, Lebesgue volume weights and uniformly vanishing
-mesh. Derived here from Lebl, *Basic Analysis II*, v6.3, §10.5, Definition 10.5.4 and the
-box-independence discussion on pp. 124–125, together with Proposition 10.5.5 and the boundary
-criterion of Proposition 10.5.1. The source uses Darboux integrals over possibly degenerate
+mesh.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Proposition
+10.5.1, p. 123, Definition 10.5.4 and the box-independence discussion, pp. 124–125, and
+Proposition 10.5.5, p. 125. The source uses Darboux integrals over possibly degenerate
 closed rectangles. -/
 theorem integral_riemann_indicator_eq_of_null_frontier (hsI : s ⊆ Box.Icc I)
     (hsJ : s ⊆ Box.Icc J) (hfr : volume (frontier s) = 0) (hf : ContinuousOn f s)
