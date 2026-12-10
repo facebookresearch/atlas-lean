@@ -153,9 +153,9 @@ def IsBayesIncentiveCompatible (p : (∀ j, Θ j) → ℝ) (_hp : ∀ θ, 0 ≤ 
     interimUtility p u i θi (fun θ => f (Function.update θ i θi')) ≤
       interimUtility p u i θi f
 
-/-- **Bayesian incentive compatibility as a truthful equilibrium.** The direct mechanism `f` is
+/-- **Bayesian incentive compatibility as a truthful equilibrium.** The direct mechanism $f$ is
 Bayesian incentive compatible exactly when truthful reporting is a Bayesian Nash equilibrium of
-`f`.
+$f$.
 
 Source: derived here. -/
 theorem isBayesNash_id_iff {p : (∀ j, Θ j) → ℝ} {hp : ∀ θ, 0 ≤ p θ} {hp1 : ∑ θ, p θ = 1}
