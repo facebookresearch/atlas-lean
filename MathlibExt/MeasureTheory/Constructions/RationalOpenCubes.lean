@@ -1,0 +1,117 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+import Mathlib.Topology.Instances.RatLemmas
+
+/-!
+# Rational open cubes as Euclidean Borel generators
+
+The maximum metric on finite real coordinate tuples has coordinate cubes as its positive-radius
+balls. Restricting both centers and radii to rational coordinates gives a countable basis.
+-/
+
+@[expose] public section
+
+open Set Metric TopologicalSpace
+
+namespace Real
+
+/-- **Rational open cubes.** In $\mathbb R^n$, this is the family of open cubes parallel to
+the coordinate axes whose centers have rational coordinates and whose side lengths are positive
+rational numbers. For $n=0$ the family consists of the whole one-point space.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, proof of 5.38,
+p. 137, https://measure.axler.net/; the zero-dimensional convention is derived here. -/
+def rationalOpenCubes (n : ℕ) : Set (Set (Fin n → ℝ)) :=
+  range fun q : (Fin n → ℚ) × {r : ℚ // 0 < r} ↦
+    ball (fun i ↦ (q.1 i : ℝ)) (q.2.val : ℝ)
+
+/-- **Coordinate description of a rational cube.** A subset $S$ of $\mathbb R^n$ is a rational
+open cube precisely when there are rational coordinates $c_i$ and some rational $r>0$ with
+$S=\prod_i(c_i-r,c_i+r)$. For $n=0$ the empty product is the whole one-point space.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, definition of
+open cubes preceding 5.36 and proof of 5.38(a), pp. 136–137, https://measure.axler.net/;
+the zero-dimensional case is derived here. -/
+theorem mem_rationalOpenCubes_iff {n : ℕ} {S : Set (Fin n → ℝ)} :
+    S ∈ rationalOpenCubes n ↔ ∃ (c : Fin n → ℚ) (r : ℚ), 0 < r ∧
+      S = univ.pi (fun i ↦ Ioo ((c i : ℝ) - r) ((c i : ℝ) + r)) := by
+  constructor
+  · rintro ⟨⟨c, r, hr⟩, rfl⟩
+    refine ⟨c, r, hr, ?_⟩
+    simp only [ball_pi _ (show (0 : ℝ) < r by exact_mod_cast hr), Real.ball_eq_Ioo]
+  · rintro ⟨c, r, hr, rfl⟩
+    refine ⟨(c, ⟨r, hr⟩), ?_⟩
+    simp only [ball_pi _ (show (0 : ℝ) < r by exact_mod_cast hr), Real.ball_eq_Ioo]
+
+/-- **Countability of rational cubes.** For $n\ge0$, the family of axis-parallel open cubes in
+$\mathbb R^n$ with rational centers and positive rational side lengths is countable.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, proof of 5.38,
+p. 137, https://measure.axler.net/; the zero-dimensional case is included here. -/
+theorem countable_rationalOpenCubes (n : ℕ) : (rationalOpenCubes n).Countable := countable_range _
+
+/-- **A rational cube basis.** For $n\ge0$, the axis-parallel open cubes of rational positive
+side length centered at rational coordinate tuples form a topological basis for $\mathbb R^n$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, proof of 5.38(a),
+p. 137, https://measure.axler.net/; the basis formulation including dimension zero is
+derived here. -/
+theorem isTopologicalBasis_rationalOpenCubes (n : ℕ) :
+    IsTopologicalBasis (rationalOpenCubes n) := by
+  apply isTopologicalBasis_of_isOpen_of_nhds
+  · rintro _ ⟨q, rfl⟩
+    exact isOpen_ball
+  intro x U hx ho
+  obtain ⟨ε, hε, hU⟩ := Metric.isOpen_iff.mp ho x hx
+  obtain ⟨r, hr, hr'⟩ := exists_rat_btwn (half_pos hε)
+  have hdense : DenseRange (fun q : Fin n → ℚ ↦ fun i ↦ (q i : ℝ)) :=
+    DenseRange.piMap (fun _ ↦ Rat.denseRange_cast)
+  obtain ⟨q, hq⟩ := hdense.exists_dist_lt x hr
+  let c : Fin n → ℝ := fun i ↦ (q i : ℝ)
+  have hdist : dist x c < (r : ℝ) := by simpa [c, dist_comm] using hq
+  refine ⟨ball c r, ⟨(q, ⟨r, by exact_mod_cast hr⟩), rfl⟩, mem_ball.mpr hdist, ?_⟩
+  intro y hy
+  apply hU (mem_ball.mpr ?_)
+  have h' := dist_triangle y c x
+  rw [dist_comm c x] at h'
+  have := mem_ball.mp hy
+  linarith
+
+/-- **Countable covers by rational cubes characterize openness.** A subset $U$ of $\mathbb R^n$
+($n\ge0$) is open exactly when it is the union of a countable family of axis-parallel open
+cubes with rational centers and rational positive side lengths. The family may be empty.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, 5.38(a) and its
+proof, p. 137, https://measure.axler.net/; the proof selects rational cubes and the case
+$n=0$ is included here. -/
+theorem isOpen_iff_countable_union_rationalOpenCubes {n : ℕ} {U : Set (Fin n → ℝ)} :
+    IsOpen U ↔ ∃ C ⊆ rationalOpenCubes n, C.Countable ∧ U = ⋃₀ C := by
+  constructor
+  · intro ho
+    obtain ⟨C, hC, heq⟩ := (isTopologicalBasis_rationalOpenCubes n).open_eq_sUnion ho
+    exact ⟨C, hC, (countable_rationalOpenCubes n).mono hC, heq⟩
+  · rintro ⟨C, hC, _, rfl⟩
+    exact isOpen_sUnion fun c hc ↦ (isTopologicalBasis_rationalOpenCubes n).isOpen (hC hc)
+
+/-- **Borel generation by rational cubes.** On $\mathbb R^n$ ($n\ge0$), the Borel σ-algebra
+is generated by the axis-parallel open cubes with rational centers and positive rational side
+lengths.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, 5.38(b) and the
+proof of 5.38(a), p. 137, https://measure.axler.net/; the rational-generator form including
+dimension zero is derived here. -/
+theorem borel_eq_generateFrom_rationalOpenCubes (n : ℕ) :
+    borel (Fin n → ℝ) = MeasurableSpace.generateFrom (rationalOpenCubes n) :=
+  (isTopologicalBasis_rationalOpenCubes n).borel_eq_generateFrom
+
+end Real
