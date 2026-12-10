@@ -516,7 +516,8 @@ Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on the INR
 site: §1.2, after Definition 1.1 (p. 194), where it is defined as in the commutative case. -/
 def natDegree (p : OreExtension R σ δ) : ℕ := (show ℕ →₀ R from p).support.sup id
 
-/-- **Ore extensions of domains are domains.** Let $R$ be a domain, $\sigma : R \to R$ an
+/-- **Ore extensions of domains by injective endomorphisms are domains.**
+Let $R$ be a domain, $\sigma : R \to R$ an
 injective unital ring endomorphism and $\delta$ a left $\sigma$-derivation of $R$. Then the Ore
 skew-polynomial ring $R[\partial; \sigma, \delta]$ is a domain, and
 $\deg(PQ) = \deg P + \deg Q$ for all nonzero $P, Q \in R[\partial; \sigma, \delta]$, where $\deg$
