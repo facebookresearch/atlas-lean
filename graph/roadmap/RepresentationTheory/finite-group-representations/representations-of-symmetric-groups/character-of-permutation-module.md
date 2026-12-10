@@ -10,6 +10,7 @@ $$\prod_{m \ge 1} H_m(x)^{i_m}.$$
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Permutation module $U_\lambda$](permutation-module.md)
 - [Character of a representation](../characters-of-representations/representation-character.md)
 - [Cycle type classifies conjugacy classes of permutations](../../../NumberTheory/zeta-l-functions/multiple-zeta-values/q-analogues-of-multiple-zeta-values/part-01/exists-conj-classes-perm-equiv-partition.md)

@@ -10,6 +10,7 @@ $$c_\lambda = a_\lambda b_\lambda \in \mathbb{C}[S_n].$$
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Row and column subgroups of a Young tableau](row-and-column-subgroups.md)
 - [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 

@@ -4,6 +4,7 @@ Let $n$ be a positive integer. For every [partition](young-diagrams-and-tableaux
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Specht module $V_\lambda$](specht-module.md)
 - [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 

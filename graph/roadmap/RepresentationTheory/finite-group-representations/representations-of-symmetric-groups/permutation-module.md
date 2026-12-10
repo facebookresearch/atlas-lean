@@ -8,6 +8,7 @@ of the trivial one-dimensional complex representation $\mathbb{C}$ of $P_\lambda
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Row and column subgroups of a Young tableau](row-and-column-subgroups.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 

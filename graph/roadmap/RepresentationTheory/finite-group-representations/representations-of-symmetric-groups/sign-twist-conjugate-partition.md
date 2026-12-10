@@ -8,6 +8,7 @@ as representations of $S_n$.
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Specht module $V_\lambda$](specht-module.md)
 - [Conjugate partition](../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/partition-conjugate.md)
 
