@@ -21,16 +21,11 @@ such that for finite sets `P` of points and `Q` of centers in the Euclidean plan
 of incidences between `P` and the radius-one circles centered at `Q` satisfies
 `|E| ≤ C * (|P|^(2/3) * |Q|^(2/3) + |P| + |Q|)`. The finite sets encode distinct points and
 distinct circles; no general-position or nonemptiness assumption is required. Taking all
-incidences gives the full incidence bound, and subsets give every subgraph. When `Q = P`, the
-full incidence set consists of ordered unit-distance pairs, whose number is `2 * unitDistNum P`
-by `MathlibExt.Geometry.OrderedUnorderedUnitDistances.ordered_unit_distance_count`.
+incidences gives the full incidence bound, and subsets give every subgraph.
 
 Sources: L. A. Székely, [*Crossing Numbers and Hard Erdős Problems in Discrete Geometry*]
 (https://doi.org/10.1017/S0963548397002976), Combinatorics, Probability and Computing 6(3)
-(1997), 353–358, Theorems 4 and 8; OpenAI, [*A power saving for planar unit distances*]
-(https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-planar-unit-distances-September-23-2026/paper.pdf),
-Proposition 2.3 and its proof. The preprint permits a logarithmic loss in the incidence estimate
-it uses; Székely's theorem gives the bound stated here. -/
+(1997), 353–358, Theorems 4 and 8. -/
 public theorem_wanted unit_circle_incidence_bound :
     ∃ C : ℝ, 0 < C ∧
       ∀ (P Q : Finset (EuclideanSpace ℝ (Fin 2)))
