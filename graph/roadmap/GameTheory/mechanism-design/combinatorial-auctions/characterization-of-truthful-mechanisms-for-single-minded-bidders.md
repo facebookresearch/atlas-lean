@@ -20,9 +20,7 @@ Blumrosen and Nisan, Lemma 11.9 (Lemma 1.9 in the authors' copy of the chapter, 
 
 ## Expansion
 
-*(Necessity: derived, not stated in the source. Sufficiency: the source's proof of Lemma 1.9, adapted here to strict-value monotonicity and the infimum payment.)*
-
-**Necessity.** For fixed $S$, two winning reports must pay the same amount: either winning type could submit the other's bid and receive the same award. Call the amount $p$. Individual rationality gives $p\le b$ for every winning bid $b$. A losing type $z$ cannot gain by obtaining $S$ at price $p$, so $z\le p$. On the full nonnegative real domain these inequalities force $p=\inf D(S)$ when $D(S)$ is nonempty. If $(S,b)$ wins but $(S',b')$ loses with $S'\subseteq S$ and $b'>b$, the latter true type can obtain an award containing $S'$ for at most $b$, a strict gain.
+*(Sufficiency: the source's proof of Lemma 1.9, adapted to strict-value monotonicity and the infimum payment.)*
 
 **Sufficiency.** A truthful loser gets zero; a truthful winner pays at most its value. A deviation that loses or fails to cover the true request $T$ cannot improve this utility. If the deviation wins a superset $S\supseteq T$, strict-value monotonicity gives $c(T)\le c(S)$: every bid strictly above any winning bid on $S$ wins on $T$. A truthful winner then pays no more than the deviator. A truthful loser has value at most $c(T)$ and cannot profit by buying at $c(S)$. Neither comparison requires the endpoint to win.
 
