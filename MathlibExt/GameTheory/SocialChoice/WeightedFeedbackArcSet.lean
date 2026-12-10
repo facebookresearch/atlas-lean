@@ -228,11 +228,11 @@ private theorem cost_kemenyYoung_eq_card [Fintype V] {m : ℕ} [NeZero m]
   · simp [h]
 
 open scoped Classical in
-/-- **The cost of an order for a Kemeny–Young instance is its average number of disagreements.** For
-a finite set `V` of vertices, rankings `π_1, …, π_m` of `V` with `m ≥ 1` and a strict total order
-`<` on `V`, the cost of `<` for the Kemeny–Young instance of the rankings is `K / m`, where `K` is
-the Kemeny score of `<` for the rankings: the sum over `j` of the Kendall tau distance between `π_j`
-and `<`, the number of pairs of vertices on which they disagree.
+/-- **The cost of an order for a Kemeny–Young instance is its average number of disagreements.**
+For a finite set $V$ of vertices, rankings $\pi_1, \dots, \pi_m$ of $V$ with $m \ge 1$ and a
+strict total order $<$ on $V$, the cost of $<$ for the Kemeny–Young instance of the rankings is
+$K / m$, where $K$ is the Kemeny score of $<$ for the rankings: the sum over $j$ of the Kendall tau
+distance between $\pi_j$ and $<$, the number of pairs of vertices on which they disagree.
 
 Source: derived here, for the Kemeny–Young rank aggregation of Kenyon-Mathieu and Schudy (STOC 2007,
 ACM, https://doi.org/10.1145/1250790.1250806, Section 1; the camera-ready version (the version
