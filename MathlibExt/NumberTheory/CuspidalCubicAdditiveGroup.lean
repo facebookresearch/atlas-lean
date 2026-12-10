@@ -121,7 +121,9 @@ private lemma fromParam_add (a b : K) : fromParam (a + b) = fromParam a + fromPa
 /-- **Additive group of the cuspidal cubic.** Over any field $K$, the nonsingular points
 of $y^2=x^3$, including the point at infinity, are isomorphic under the chord-and-tangent
 law to $(K,+)$. The isomorphism sends infinity to $0$ and an affine point $(x,y)$ to $x/y$.
-Source: Milne, *Elliptic Curves* (2006), Ch. II, §3, “Cubic curves with a cusp”, p. 57. -/
+
+Source: Milne, *Elliptic Curves* (2006), Ch. II, §3, pp. 56–57, gives this isomorphism
+over a perfect field of characteristic different from $2$. -/
 public noncomputable def cuspidalCubicAddEquiv : Point C ≃+ K :=
   (⟨⟨fromParam, toParam, toParam_fromParam, fromParam_toParam⟩, fromParam_add⟩ : K ≃+ Point C).symm
 
@@ -129,8 +131,10 @@ public lemma cuspidalCubicAddEquiv_some {x y : K} (h : Nonsingular C x y) :
     cuspidalCubicAddEquiv (Point.some x y h) = x / y := by rfl
 
 /-- **Failure of finite generation for the rational cuspidal cubic.** The group of nonsingular
-rational points on $y^2=x^3$ is not finitely generated. Source: Milne, *Elliptic Curves*
-(2006), Ch. I, Remark 2.2 and footnote 4, p. 20, and Ch. II, §3, p. 57. -/
+rational points on $y^2=x^3$ is not finitely generated.
+
+Source: Milne, *Elliptic Curves* (2006), Ch. I, Remark 2.2 and footnote 4, p. 20;
+Ch. II, §3, p. 57. -/
 public theorem not_fg_cuspidalCubic_rat :
     ¬ AddGroup.FG (Point (⟨0, 0, 0, 0, 0⟩ : Affine ℚ)) := by
   intro h
