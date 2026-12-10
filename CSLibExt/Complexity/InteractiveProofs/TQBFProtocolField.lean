@@ -36,14 +36,14 @@ with the operator sequence `ops = shamirOps Q`.
 * `shamirTruth_zero_nil`: the initial true claim is the indicator of `EvalQBF Q φ` at the
   all-false assignment.
 * `card_verify_readBlocks_le`: soundness when every challenge is read off a block of `B` coin bits
-  through a map `φ` whose fibres have at most `M` elements; the verifier then accepts from a false
+  through a map `ψ` whose fibres have at most `M` elements; the verifier then accepts from a false
   claim on at most `m * d * M * 2 ^ (n - B)` of the `2 ^ n` coin strings of length `n = m * B + e`.
   This is the per-round form of the bound, so a sampling bias costs a constant factor in total.
 
 Sources: A. Shamir, "IP = PSPACE", J. ACM 39 (1992), 869-877; C. Lund, L. Fortnow, H. Karloff and
 N. Nisan, "Algebraic methods for interactive proof systems", J. ACM 39 (1992), 859-868; S. Arora
 and B. Barak, Computational Complexity: A Modern Approach, Cambridge University Press, 2009,
-Section 8.4.
+Section 8.3.
 -/
 
 @[expose] public section
@@ -181,29 +181,29 @@ section Blocks
 
 variable {F : Type*}
 
-/-- **Challenges read from blocks of bits.** `readBlocks B φ m l` reads $m$ consecutive blocks of
-$B$ bits from $l$ and applies $\varphi$ to each: it is `[]` for $m = 0$ and
-`φ (l.take B) :: readBlocks B φ (m - 1) (l.drop B)` otherwise. -/
-def readBlocks (B : ℕ) (φ : List Bool → F) : ℕ → List Bool → List F
+/-- **Challenges read from blocks of bits.** `readBlocks B ψ m l` reads $m$ consecutive blocks of
+$B$ bits from $l$ and applies $\psi$ to each: it is `[]` for $m = 0$ and
+`ψ (l.take B) :: readBlocks B ψ (m - 1) (l.drop B)` otherwise. -/
+def readBlocks (B : ℕ) (ψ : List Bool → F) : ℕ → List Bool → List F
   | 0, _ => []
-  | m + 1, l => φ (l.take B) :: readBlocks B φ m (l.drop B)
+  | m + 1, l => ψ (l.take B) :: readBlocks B ψ m (l.drop B)
 
 @[simp]
-theorem readBlocks_zero (B : ℕ) (φ : List Bool → F) (l : List Bool) : readBlocks B φ 0 l = [] :=
+theorem readBlocks_zero (B : ℕ) (ψ : List Bool → F) (l : List Bool) : readBlocks B ψ 0 l = [] :=
   rfl
 
-theorem readBlocks_succ_append (B : ℕ) (φ : List Bool → F) (m : ℕ) (u v : List Bool)
-    (hu : u.length = B) : readBlocks B φ (m + 1) (u ++ v) = φ u :: readBlocks B φ m v := by
+theorem readBlocks_succ_append (B : ℕ) (ψ : List Bool → F) (m : ℕ) (u v : List Bool)
+    (hu : u.length = B) : readBlocks B ψ (m + 1) (u ++ v) = ψ u :: readBlocks B ψ m v := by
   rw [readBlocks, List.take_left' hu, List.drop_left' hu]
 
 @[simp]
-theorem length_readBlocks (B : ℕ) (φ : List Bool → F) : ∀ (m : ℕ) (l : List Bool),
-    (readBlocks B φ m l).length = m
+theorem length_readBlocks (B : ℕ) (ψ : List Bool → F) : ∀ (m : ℕ) (l : List Bool),
+    (readBlocks B ψ m l).length = m
   | 0, _ => rfl
-  | m + 1, l => by rw [readBlocks, List.length_cons, length_readBlocks B φ m]
+  | m + 1, l => by rw [readBlocks, List.length_cons, length_readBlocks B ψ m]
 
 /-- Counting bit vectors of length `B + n` by their first `B` bits. -/
-theorem card_filter_ofFn_append (B n : ℕ) (p : List Bool → Prop) [DecidablePred p] :
+private theorem card_filter_ofFn_append (B n : ℕ) (p : List Bool → Prop) [DecidablePred p] :
     (Finset.univ.filter fun f : Fin (B + n) → Bool => p (List.ofFn f)).card =
       ∑ u : Fin B → Bool,
         (Finset.univ.filter fun v : Fin n → Bool => p (List.ofFn u ++ List.ofFn v)).card := by
@@ -223,17 +223,17 @@ variable [CommRing F] [IsDomain F] [Finite F] [DecidableEq F]
   {d k : ℕ} {Op : ℕ → List F → F[X] → F} {T : ℕ → List F → F} {H : ℕ → List F → F[X]}
 
 /-- **Soundness with challenges read from coin blocks.** Suppose `IsHonest k d Op T H` and every
-challenge is $\varphi$ of a block of $B$ coin bits, where each fibre
-$\{u \in \{0,1\}^B \mid \varphi(u) = a\}$ has at most $M$ elements. From a state $rs$ with
+challenge is $\psi$ of a block of $B$ coin bits, where each fibre
+$\{u \in \{0,1\}^B \mid \psi(u) = a\}$ has at most $M$ elements. From a state $rs$ with
 $|rs| + m = k$ and a false claim $c \ne T_{|rs|}(rs)$, every prover $P$ is accepted on at most
 $m \cdot d \cdot M \cdot 2^{n - B}$ of the coin strings of length $n = m B + e$. -/
 theorem card_verify_readBlocks_le (hH : IsHonest k d Op T H) (P : List F → F[X]) {B M : ℕ}
-    {φ : List Bool → F}
-    (hM : ∀ a : F, (Finset.univ.filter fun u : Fin B → Bool => φ (List.ofFn u) = a).card ≤ M) :
+    {ψ : List Bool → F}
+    (hM : ∀ a : F, (Finset.univ.filter fun u : Fin B → Bool => ψ (List.ofFn u) = a).card ≤ M) :
     ∀ (m n e : ℕ) (rs : List F) (c : F), n = m * B + e → rs.length + m = k →
       c ≠ T rs.length rs →
       (Finset.univ.filter fun f : Fin n → Bool =>
-          verify d Op T P rs c (readBlocks B φ m (List.ofFn f)) = true).card ≤
+          verify d Op T P rs c (readBlocks B ψ m (List.ofFn f)) = true).card ≤
         m * d * M * 2 ^ (n - B) := by
   have : Fintype F := Fintype.ofFinite F
   intro m
@@ -246,11 +246,11 @@ theorem card_verify_readBlocks_le (hH : IsHonest k d Op T H) (P : List F → F[X
     obtain rfl : n = B + (m * B + e) := by rw [hn]; ring
     have hlt : rs.length < k := by omega
     rw [card_filter_ofFn_append B (m * B + e)
-      (fun l => verify d Op T P rs c (readBlocks B φ (m + 1) l) = true)]
+      (fun l => verify d Op T P rs c (readBlocks B ψ (m + 1) l) = true)]
     have hstep : ∀ (u : Fin B → Bool) (v : Fin (m * B + e) → Bool),
-        readBlocks B φ (m + 1) (List.ofFn u ++ List.ofFn v) =
-          φ (List.ofFn u) :: readBlocks B φ m (List.ofFn v) := fun u v =>
-      readBlocks_succ_append B φ m _ _ (List.length_ofFn)
+        readBlocks B ψ (m + 1) (List.ofFn u ++ List.ofFn v) =
+          ψ (List.ofFn u) :: readBlocks B ψ m (List.ofFn v) := fun u v =>
+      readBlocks_succ_append B ψ m _ _ (List.length_ofFn)
     simp only [hstep]
     by_cases hcond : (P rs).natDegree ≤ d ∧ c = Op rs.length rs (P rs)
     · obtain ⟨hdeg, hc'⟩ := hcond
@@ -264,16 +264,16 @@ theorem card_verify_readBlocks_le (hH : IsHonest k d Op T H) (P : List F → F[X
         simp [hdeg, hc']
       simp only [hv]
       rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun u : Fin B → Bool =>
-        (P rs).eval (φ (List.ofFn u)) = (H rs.length rs).eval (φ (List.ofFn u)))]
+        (P rs).eval (ψ (List.ofFn u)) = (H rs.length rs).eval (ψ (List.ofFn u)))]
       -- the challenges at which the two polynomials agree
       have hS := card_filter_eval_eq_le hne hdeg (hH.natDegree_le rs.length hlt rs rfl)
       have hB1 : (Finset.univ.filter fun u : Fin B → Bool =>
-          (P rs).eval (φ (List.ofFn u)) = (H rs.length rs).eval (φ (List.ofFn u))).card ≤
+          (P rs).eval (ψ (List.ofFn u)) = (H rs.length rs).eval (ψ (List.ofFn u))).card ≤
             d * M := by
         calc _ = ∑ a ∈ Finset.univ.filter (fun a : F => (P rs).eval a = (H rs.length rs).eval a),
                 ((Finset.univ.filter fun u : Fin B → Bool =>
-                  (P rs).eval (φ (List.ofFn u)) = (H rs.length rs).eval (φ (List.ofFn u))).filter
-                    fun u => φ (List.ofFn u) = a).card :=
+                  (P rs).eval (ψ (List.ofFn u)) = (H rs.length rs).eval (ψ (List.ofFn u))).filter
+                    fun u => ψ (List.ofFn u) = a).card :=
               Finset.card_eq_sum_card_fiberwise (fun u hu => by
                 simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
                   at hu ⊢
@@ -289,24 +289,24 @@ theorem card_verify_readBlocks_le (hH : IsHonest k d Op T H) (P : List F → F[X
               rw [Finset.sum_const, smul_eq_mul]
           _ ≤ d * M := Nat.mul_le_mul_right _ hS
       have h1 := Finset.sum_le_card_nsmul (Finset.univ.filter fun u : Fin B → Bool =>
-          (P rs).eval (φ (List.ofFn u)) = (H rs.length rs).eval (φ (List.ofFn u)))
+          (P rs).eval (ψ (List.ofFn u)) = (H rs.length rs).eval (ψ (List.ofFn u)))
         (fun u => (Finset.univ.filter fun v : Fin (m * B + e) → Bool =>
-          verify d Op T P (rs ++ [φ (List.ofFn u)]) ((P rs).eval (φ (List.ofFn u)))
-            (readBlocks B φ m (List.ofFn v)) = true).card)
+          verify d Op T P (rs ++ [ψ (List.ofFn u)]) ((P rs).eval (ψ (List.ofFn u)))
+            (readBlocks B ψ m (List.ofFn v)) = true).card)
         (2 ^ (m * B + e)) (fun u _ => (Finset.card_filter_le _ _).trans (by simp))
       have h2 := Finset.sum_le_card_nsmul (Finset.univ.filter fun u : Fin B → Bool =>
-          ¬ (P rs).eval (φ (List.ofFn u)) = (H rs.length rs).eval (φ (List.ofFn u)))
+          ¬ (P rs).eval (ψ (List.ofFn u)) = (H rs.length rs).eval (ψ (List.ofFn u)))
         (fun u => (Finset.univ.filter fun v : Fin (m * B + e) → Bool =>
-          verify d Op T P (rs ++ [φ (List.ofFn u)]) ((P rs).eval (φ (List.ofFn u)))
-            (readBlocks B φ m (List.ofFn v)) = true).card)
+          verify d Op T P (rs ++ [ψ (List.ofFn u)]) ((P rs).eval (ψ (List.ofFn u)))
+            (readBlocks B ψ m (List.ofFn v)) = true).card)
         (m * d * M * 2 ^ (m * B + e - B)) (fun u hu => by
           rw [Finset.mem_filter] at hu
-          refine ih (m * B + e) e (rs ++ [φ (List.ofFn u)]) _ rfl (by simp; omega) ?_
+          refine ih (m * B + e) e (rs ++ [ψ (List.ofFn u)]) _ rfl (by simp; omega) ?_
           rw [List.length_append, List.length_singleton,
             hH.eval_eq rs.length hlt rs _ rfl]
           exact hu.2)
       have hC : (Finset.univ.filter fun u : Fin B → Bool =>
-          ¬ (P rs).eval (φ (List.ofFn u)) = (H rs.length rs).eval (φ (List.ofFn u))).card ≤
+          ¬ (P rs).eval (ψ (List.ofFn u)) = (H rs.length rs).eval (ψ (List.ofFn u))).card ≤
             2 ^ B :=
         (Finset.card_filter_le _ _).trans (by simp)
       rw [smul_eq_mul] at h1 h2

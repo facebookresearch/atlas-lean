@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.InteractiveProofs.QBFArithmetization
+public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -28,9 +29,10 @@ Computable, list-recursive building blocks for the verifier of
 `CSLibExt.Complexity.InteractiveProofs.TQBFProtocol`, with their meaning over `ZMod p`.
 
 * Binary numbers of explicit width: `natToBits w n` (the `w` low bits of `n`, least significant
-  first) and `bitsToNat`, with `bitsToNat (natToBits w n) = n % 2 ^ w`; `readChunks` and
-  `encodeChunks` cut a bit string into numbers of width `w` and back.
-* `card_filter_natCast_bitsToNat_le`: reading `B` uniform bits as a residue mod `p` hits each
+  first), read back by `MetaMathlibExt.TM2Recursive.bitsVal`, with
+  `bitsVal (natToBits w n) = n % 2 ^ w`; `readChunks` and `encodeChunks` cut a bit string into
+  numbers of width `w` and back.
+* `card_filter_natCast_bitsVal_le`: reading `B` uniform bits as a residue mod `p` hits each
   residue at most `2 ^ B / p + 1` times.
 * `choosePrime K`: the least prime in `[K, 2 K]` by trial division (Bertrand's postulate makes it
   exist, `choosePrime_spec`).
@@ -41,7 +43,7 @@ Computable, list-recursive building blocks for the verifier of
   polynomial of degree at most `d` from the values of its first `d + 1` coefficients.
 
 Sources: A. Shamir, "IP = PSPACE", J. ACM 39 (1992), 869-877; S. Arora and B. Barak,
-Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Section 8.4.
+Computational Complexity: A Modern Approach, Cambridge University Press, 2009, Section 8.3.
 -/
 
 @[expose] public section
@@ -51,15 +53,15 @@ open Polynomial
 namespace Cslib.Complexity.TQBFProtocol
 
 open Cslib.Complexity.QBFArithmetization Cslib.Logic.LegacyPL
+open MetaMathlibExt.TM2Recursive (bitsVal)
 
 /-! ### Binary numbers of explicit width -/
 
-/-- **Value of a bit string.** For bits $b_0, b_1, \dots, b_{k-1}$ (least significant first),
-`bitsToNat` is $\sum_i b_i 2^i$: `bitsToNat [] = 0` and
-`bitsToNat (b :: bs) = b.toNat + 2 * bitsToNat bs`. -/
-def bitsToNat : List Bool → ℕ
-  | [] => 0
-  | b :: bs => b.toNat + 2 * bitsToNat bs
+private theorem bitsVal_nil : bitsVal [] = 0 := rfl
+
+private theorem bitsVal_cons (b : Bool) (bs : List Bool) :
+    bitsVal (b :: bs) = b.toNat + 2 * bitsVal bs := by
+  cases b <;> simp [bitsVal]; omega
 
 /-- **Bits of a number of explicit width.** `natToBits w n` is the list of the $w$ low bits of
 $n$, least significant first: `natToBits 0 n = []` and
@@ -73,38 +75,38 @@ theorem length_natToBits : ∀ (w n : ℕ), (natToBits w n).length = w
   | 0, _ => rfl
   | w + 1, n => by rw [natToBits, List.length_cons, length_natToBits w]
 
-theorem bitsToNat_natToBits : ∀ (w n : ℕ), bitsToNat (natToBits w n) = n % 2 ^ w
-  | 0, n => by rw [natToBits, bitsToNat, pow_zero, Nat.mod_one]
+theorem bitsVal_natToBits : ∀ (w n : ℕ), bitsVal (natToBits w n) = n % 2 ^ w
+  | 0, n => by rw [natToBits, bitsVal_nil, pow_zero, Nat.mod_one]
   | w + 1, n => by
-    rw [natToBits, bitsToNat, bitsToNat_natToBits w, pow_succ', Nat.mod_mul]
+    rw [natToBits, bitsVal_cons, bitsVal_natToBits w, pow_succ', Nat.mod_mul]
     congr 1
     rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
 
-theorem bitsToNat_lt : ∀ l : List Bool, bitsToNat l < 2 ^ l.length
-  | [] => by simp [bitsToNat]
+theorem bitsVal_lt : ∀ l : List Bool, bitsVal l < 2 ^ l.length
+  | [] => by simp [bitsVal_nil]
   | b :: bs => by
-    have h := bitsToNat_lt bs
+    have h := bitsVal_lt bs
     have hb : b.toNat ≤ 1 := Bool.toNat_le b
-    rw [bitsToNat, List.length_cons, pow_succ]
+    rw [bitsVal_cons, List.length_cons, pow_succ]
     omega
 
-theorem natToBits_bitsToNat : ∀ l : List Bool, natToBits l.length (bitsToNat l) = l
+theorem natToBits_bitsVal : ∀ l : List Bool, natToBits l.length (bitsVal l) = l
   | [] => rfl
   | b :: bs => by
-    rw [List.length_cons, natToBits, bitsToNat]
-    have h1 : (b.toNat + 2 * bitsToNat bs) % 2 = b.toNat := by
+    rw [List.length_cons, natToBits, bitsVal_cons]
+    have h1 : (b.toNat + 2 * bitsVal bs) % 2 = b.toNat := by
       rcases b with _ | _ <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega
-    have h2 : (b.toNat + 2 * bitsToNat bs) / 2 = bitsToNat bs := by
+    have h2 : (b.toNat + 2 * bitsVal bs) / 2 = bitsVal bs := by
       rcases b with _ | _ <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega
-    rw [h1, h2, natToBits_bitsToNat bs]
+    rw [h1, h2, natToBits_bitsVal bs]
     cases b <;> rfl
 
 /-- **Reading numbers of width `w`.** `readChunks w k l` reads $k$ consecutive blocks of $w$ bits
 of $l$ as numbers: `readChunks w 0 l = []` and
-`readChunks w (k + 1) l = bitsToNat (l.take w) :: readChunks w k (l.drop w)`. -/
+`readChunks w (k + 1) l = bitsVal (l.take w) :: readChunks w k (l.drop w)`. -/
 def readChunks (w : ℕ) : ℕ → List Bool → List ℕ
   | 0, _ => []
-  | k + 1, l => bitsToNat (l.take w) :: readChunks w k (l.drop w)
+  | k + 1, l => bitsVal (l.take w) :: readChunks w k (l.drop w)
 
 /-- **Writing numbers of width `w`.** `encodeChunks w [c₁, …, cₖ]` is the concatenation
 `natToBits w c₁ ++ ⋯ ++ natToBits w cₖ`. -/
@@ -129,42 +131,42 @@ theorem readChunks_encodeChunks (w : ℕ) : ∀ cs : List ℕ,
   | [] => rfl
   | c :: cs => by
     rw [List.length_cons, readChunks, encodeChunks, List.take_left' (length_natToBits w c),
-      List.drop_left' (length_natToBits w c), bitsToNat_natToBits, readChunks_encodeChunks w cs,
+      List.drop_left' (length_natToBits w c), bitsVal_natToBits, readChunks_encodeChunks w cs,
       List.map_cons]
 
 /-! ### Sampling residues from uniform bits -/
 
 /-- **Sampling bound.** Reading `B` bits as a number and reducing mod `p` hits each residue
 `a : ZMod p` for at most `2 ^ B / p + 1` of the `2 ^ B` bit strings. -/
-theorem card_filter_natCast_bitsToNat_le (p B : ℕ) [NeZero p] (a : ZMod p) :
+theorem card_filter_natCast_bitsVal_le (p B : ℕ) [NeZero p] (a : ZMod p) :
     (Finset.univ.filter fun u : Fin B → Bool =>
-        ((bitsToNat (List.ofFn u) : ℕ) : ZMod p) = a).card ≤ 2 ^ B / p + 1 := by
+        ((bitsVal (List.ofFn u) : ℕ) : ZMod p) = a).card ≤ 2 ^ B / p + 1 := by
   calc _ ≤ (Finset.range (2 ^ B / p + 1)).card := by
-        refine Finset.card_le_card_of_injOn (fun u => bitsToNat (List.ofFn u) / p) ?_ ?_
+        refine Finset.card_le_card_of_injOn (fun u => bitsVal (List.ofFn u) / p) ?_ ?_
         · intro u _
           simp only [Finset.coe_range, Set.mem_Iio]
-          have h := bitsToNat_lt (List.ofFn u)
+          have h := bitsVal_lt (List.ofFn u)
           rw [List.length_ofFn] at h
           have := Nat.div_le_div_right (c := p) h.le
           omega
         · intro u hu v hv huv
           simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-          have huv' : bitsToNat (List.ofFn u) / p = bitsToNat (List.ofFn v) / p := huv
-          have hmod : bitsToNat (List.ofFn u) % p = bitsToNat (List.ofFn v) % p :=
+          have huv' : bitsVal (List.ofFn u) / p = bitsVal (List.ofFn v) / p := huv
+          have hmod : bitsVal (List.ofFn u) % p = bitsVal (List.ofFn v) % p :=
             (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hu.trans hv.symm)
-          have heq : bitsToNat (List.ofFn u) = bitsToNat (List.ofFn v) :=
-            calc bitsToNat (List.ofFn u)
-                = p * (bitsToNat (List.ofFn u) / p) + bitsToNat (List.ofFn u) % p :=
+          have heq : bitsVal (List.ofFn u) = bitsVal (List.ofFn v) :=
+            calc bitsVal (List.ofFn u)
+                = p * (bitsVal (List.ofFn u) / p) + bitsVal (List.ofFn u) % p :=
                   (Nat.div_add_mod _ p).symm
-              _ = p * (bitsToNat (List.ofFn v) / p) + bitsToNat (List.ofFn v) % p := by
+              _ = p * (bitsVal (List.ofFn v) / p) + bitsVal (List.ofFn v) % p := by
                   rw [huv', hmod]
-              _ = bitsToNat (List.ofFn v) := Nat.div_add_mod _ p
-          have hu' := natToBits_bitsToNat (List.ofFn u)
-          have hv' := natToBits_bitsToNat (List.ofFn v)
+              _ = bitsVal (List.ofFn v) := Nat.div_add_mod _ p
+          have hu' := natToBits_bitsVal (List.ofFn u)
+          have hv' := natToBits_bitsVal (List.ofFn v)
           rw [List.length_ofFn] at hu' hv'
           have hl : List.ofFn u = List.ofFn v :=
-            calc List.ofFn u = natToBits B (bitsToNat (List.ofFn u)) := hu'.symm
-              _ = natToBits B (bitsToNat (List.ofFn v)) := by rw [heq]
+            calc List.ofFn u = natToBits B (bitsVal (List.ofFn u)) := hu'.symm
+              _ = natToBits B (bitsVal (List.ofFn v)) := by rw [heq]
               _ = List.ofFn v := hv'
           exact List.ofFn_injective hl
     _ = 2 ^ B / p + 1 := Finset.card_range _

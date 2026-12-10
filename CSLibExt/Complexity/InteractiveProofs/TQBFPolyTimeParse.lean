@@ -26,27 +26,24 @@ namespace Cslib.Complexity.TQBFProtocol
 
 open Cslib.Complexity.PolynomialEncoding MetaMathlibExt MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.ComplexityTheory
-
-theorem bitsToNat_eq_bitsVal : ∀ l : List Bool, bitsToNat l = bitsVal l
-  | [] => rfl
-  | b :: bs => by rw [bitsToNat, bitsVal, bitsToNat_eq_bitsVal bs]
+open MetaMathlibExt.TM2Recursive (bitsVal)
 
 /-- **One step of reading challenges.** From the rest $w$ of the bits and the residues read so
 far, read the next block of $p$ bits as a residue mod $p$ in unary and drop it from $w$:
-`(w.drop p, acc ++ [List.replicate (bitsToNat (w.take p) % p) ()])`. -/
-def chunkStep (p : ℕ) (st : List Bool × List (List Unit)) : List Bool × List (List Unit) :=
-  (st.1.drop p, st.2 ++ [List.replicate (bitsToNat (st.1.take p) % p) ()])
+`(w.drop p, acc ++ [List.replicate (bitsVal (w.take p) % p) ()])`. -/
+private def chunkStep (p : ℕ) (st : List Bool × List (List Unit)) : List Bool × List (List Unit) :=
+  (st.1.drop p, st.2 ++ [List.replicate (bitsVal (st.1.take p) % p) ()])
 
-theorem chunkStep_foldl_snd (p : ℕ) : ∀ (k : ℕ) (w : List Bool) (acc : List (List Unit)),
+private theorem chunkStep_foldl_snd (p : ℕ) : ∀ (k : ℕ) (w : List Bool) (acc : List (List Unit)),
     ((List.replicate k ()).foldl (fun st (_ : Unit) => chunkStep p st) (w, acc)).2 =
       acc ++ (challenges p k w).map fun r => List.replicate r ()
   | 0, w, acc => by simp [challenges, readChunks]
   | k + 1, w, acc => by
     rw [List.replicate_succ, List.foldl_cons, show chunkStep p (w, acc) = (w.drop p,
-      acc ++ [List.replicate (bitsToNat (w.take p) % p) ()]) from rfl, chunkStep_foldl_snd p k]
+      acc ++ [List.replicate (bitsVal (w.take p) % p) ()]) from rfl, chunkStep_foldl_snd p k]
     simp [challenges, readChunks]
 
-theorem chunkStep_foldl_fst (p : ℕ) : ∀ (k : ℕ) (w : List Bool) (acc : List (List Unit)),
+private theorem chunkStep_foldl_fst (p : ℕ) : ∀ (k : ℕ) (w : List Bool) (acc : List (List Unit)),
     ∃ j, ((List.replicate k ()).foldl (fun st (_ : Unit) => chunkStep p st) (w, acc)).1 =
       w.drop j
   | 0, w, acc => ⟨0, by simp⟩
@@ -59,22 +56,22 @@ section challenges
 
 variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
 
-theorem isPolyTime_chunkStep {p : α → ℕ} (hp : UPoly p) (hpos : ∀ a, 0 < p a) :
+private theorem isPolyTime_chunkStep {p : α → ℕ} (hp : UPoly p) (hpos : ∀ a, 0 < p a) :
     IsPolyTime fun q : α × (List Bool × List (List Unit)) × Unit => chunkStep (p q.1) q.2.1 := by
   have h21 : IsPolyTime fun q : α × (List Bool × List (List Unit)) × Unit => q.2.1 :=
-    isPolyTime_fun_snd.comp isPolyTime_fun_fst
+    isPolyTime_prod_snd.comp isPolyTime_prod_fst
   have hw : IsPolyTime fun q : α × (List Bool × List (List Unit)) × Unit => q.2.1.1 :=
-    h21.comp isPolyTime_fun_fst
+    h21.comp isPolyTime_prod_fst
   have hacc : IsPolyTime fun q : α × (List Bool × List (List Unit)) × Unit => q.2.1.2 :=
-    h21.comp isPolyTime_fun_snd
+    h21.comp isPolyTime_prod_snd
   have hp' : UPoly fun q : α × (List Bool × List (List Unit)) × Unit => p q.1 :=
-    isPolyTime_fun_fst.comp hp
+    isPolyTime_prod_fst.comp hp
   have hv : UPoly fun q : α × (List Bool × List (List Unit)) × Unit =>
       bitsVal (q.2.1.1.take (List.replicate (p q.1) ()).length) % p q.1 :=
     upoly_bitsVal_mod (isPolyTime_take hw hp') hp' (fun q => hpos q.1)
   refine isPolyTime_congr (isPolyTime_fun_pair (isPolyTime_drop hw hp')
     ((isPolyTime_fun_pair hacc hv).comp isPolyTime_list_concat)) (fun q => ?_)
-  simp [chunkStep, bitsToNat_eq_bitsVal]
+  simp [chunkStep]
 
 /-- **Reading challenges is polynomial-time.** For a `UPoly` modulus $p > 0$, a `UPoly` count
 $k$ and polynomial-time bits $w$, the residues `challenges p k w`, in unary. -/
@@ -89,7 +86,7 @@ theorem isPolyTime_challenges {p k : α → ℕ} {w : α → List Bool} (hp : UP
     (step := fun a st (_ : Unit) => chunkStep (p a) st) hk
     (isPolyTime_fun_pair hw (isPolyTime_fun_const [])) (isPolyTime_chunkStep hp hpos)
     (Polynomial.C 2 * qw + qk * (Polynomial.C 2 * qp + Polynomial.C 1) + Polynomial.C 1)
-    (fun a j => ?_)).comp isPolyTime_fun_snd) (fun a => ?_)
+    (fun a j => ?_)).comp isPolyTime_prod_snd) (fun a => ?_)
   · rw [List.take_replicate]
     obtain ⟨i, hi⟩ := chunkStep_foldl_fst (p a) (min j (k a)) (w a) []
     have h1 := (length_encode_drop_le (w a) i).trans (hqw a)
@@ -117,23 +114,25 @@ theorem isPolyTime_challenges {p k : α → ℕ} {w : α → List Bool} (hp : UP
   · simp only [Function.comp_apply]
     rw [chunkStep_foldl_snd, List.nil_append]
 
-/-- **The prover's replies.** For each round $i < L$, the residues mod $p$ of the $d + 1$ numbers
-of $p$ bits in the reply `t.getD (2 i + 1) []`, in unary. -/
+/-- **Reading the prover's replies is polynomial-time.** If $p > 0$, $d$ and $L$ are `UPoly`
+and the transcript $t$ is polynomial-time, then the map sending $a$ to the list, over the rounds
+$i < L$, of the residues mod $p$ of the $d + 1$ numbers of $p$ bits in the reply
+`t.getD (2 i + 1) []`, each residue in unary, is polynomial-time. -/
 theorem isPolyTime_replyResidues {p d L : α → ℕ} {t : α → List (List Bool)} (hp : UPoly p)
     (hpos : ∀ a, 0 < p a) (hd : UPoly d) (hL : UPoly L) (ht : IsPolyTime t) :
     IsPolyTime fun a => ((List.range (L a)).map fun i => (t a).getD (2 * i + 1) []).map
       fun w => (challenges (p a) (d a + 1) w).map fun r => List.replicate r () := by
-  have hu : UPoly fun q : α × List Unit => q.2.length := upoly_of_unit isPolyTime_fun_snd
+  have hu : UPoly fun q : α × List Unit => q.2.length := upoly_of_unit isPolyTime_prod_snd
   have hidx : UPoly fun q : α × List Unit => 2 * q.2.length + 1 :=
     ((hu.add hu).add (upoly_const 1)).congr (fun q => by ring)
   have hw : IsPolyTime fun a => ((List.range (L a)).map fun i => List.replicate i ()).map
       fun u => (t a).getD (List.replicate (2 * u.length + 1) ()).length [] :=
     isPolyTime_map (isPolyTime_urange hL)
-      (isPolyTime_getD (isPolyTime_fun_fst.comp ht) hidx (isPolyTime_fun_const []))
+      (isPolyTime_getD (isPolyTime_prod_fst.comp ht) hidx (isPolyTime_fun_const []))
   have hres := isPolyTime_map (g := fun a w => (challenges (p a) (d a + 1) w).map
       fun r => List.replicate r ()) hw
-    (isPolyTime_challenges (isPolyTime_fun_fst.comp hp) (fun q => hpos q.1)
-      ((UPoly.comp isPolyTime_fun_fst hd).add (upoly_const 1)) isPolyTime_fun_snd)
+    (isPolyTime_challenges (isPolyTime_prod_fst.comp hp) (fun q => hpos q.1)
+      ((UPoly.comp isPolyTime_prod_fst hd).add (upoly_const 1)) isPolyTime_prod_snd)
   exact isPolyTime_congr hres (fun a => by simp [List.map_map, Function.comp_def])
 
 end challenges
