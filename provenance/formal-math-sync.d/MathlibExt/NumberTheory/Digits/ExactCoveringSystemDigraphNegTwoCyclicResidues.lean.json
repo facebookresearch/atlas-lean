@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ExactCoveringSystemDigraphNegTwoCyclicResidues.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a81bd0dbe4800b6899dd1c82f1e2e643a04c92b5548d45e21064abd8704ce57", "rationale": "Move and prove `ecsd_neg_two_cyclic_residues` from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean, preserving its name, statement and docstring. Also: Move and prove the Type 3.3 cyclic-vertex bounds in ExactCoveringSystemDigraphNegTwoCyclicResidues, preserving the statement and re-exporting it from the wanted module. Also: proof refactor — share sorted-offset edge equality for slope −2 digraphs (quality pass); no statement or docstring changes."}
+  ]
+}
