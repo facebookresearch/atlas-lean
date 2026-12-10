@@ -7,10 +7,6 @@ Given a finite promise template $(\mathbb A,\mathbb B)$ with $|A|\le 3$, let $C$
 3. Is the set of primes outside $C$ finite?
 4. Is $C$ infinite?
 
-## Proof
-
-Given a machine and its input, make a machine that starts on a blank tape, writes the input, simulates the given computation and accepts exactly when it halts. On the grid template for this machine, the answer to question 1 is yes exactly when the computation does **not** halt. On the slice template, nonhalting gives no prime arities, whereas halting gives every sufficiently large prime arity. Since the primes are infinite, each of questions 2–4 thus tests halting. A decider for any one question would decide the halting problem. The prime-arity minor lemma gives the alternative formulation of question 2.
-
 ## Depends on
 
 - [Cyclic polymorphisms](cyclic-polymorphism.md)
