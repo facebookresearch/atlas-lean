@@ -12,7 +12,7 @@ $$
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md)
-- [Oriented angle of two vectors](../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/oriented-angle-of-vectors.md): the central angle traversed by the arc.
+- [Hausdorff Measure image circle Map Icc](../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/hausdorff-measure-image-circle-map-icc.md): for an arc parametrized by angles from $s$ to $t$, with $s\le t\le s+2\pi$, its angular sweep is $t-s$.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability at each interior point.

@@ -4,9 +4,9 @@ Let $U$ be a bounded simply connected plane region, and let $f:U\to\mathbb D$ be
 
 ## Depends on
 
-- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): boundedness means that some ball of finite radius contains $U$.
 - [Simple boundary point of a plane region](simple-boundary-point.md)
 - [Open unit disc](unit-disk.md)
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
@@ -21,7 +21,7 @@ Let $U$ be a bounded simply connected plane region, and let $f:U\to\mathbb D$ be
 
 ## Expansion
 
-Attach the conformal area identity (Lemma 5.3.7, p. 23) and the comparison of the inverse images of circular arcs with the area of a lens in the proof of Theorem 5.3.8 (pp. 24–25).
+Attach the boundary-modulus limit (Corollary 5.3.2, p. 18), the conformal area identity (Lemma 5.3.7, p. 23), and the comparison of the improper radial integral with the area of the inverse image of the lens (Theorem 5.3.8, pp. 24–25).
 
 ## Sources
 
