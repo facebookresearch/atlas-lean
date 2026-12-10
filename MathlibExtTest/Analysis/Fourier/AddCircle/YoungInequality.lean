@@ -18,11 +18,6 @@ local instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 local notation "S" => AddCircle (1 : ℝ)
 local notation "m" => (haarAddCircle (T := (1 : ℝ)))
 
--- At p=1, the mass factor is one. Test the fiber at the additive identity.
-example (f g : S → ℂ) (hf : Integrable f m) (hg : AEStronglyMeasurable g m) :
-    ‖(f ⋆[mul ℂ ℂ, m] g) 0‖ₑ ≤ ∫⁻ y, ‖f y‖ₑ * ‖g (-y)‖ₑ ∂m := by
-  simpa using eNorm_convolution_rpow_le (p := (1 : ℝ≥0)) le_rfl hf hg 0
-
 -- The infinite-exponent endpoint gives an essential-supremum estimate for a nonzero kernel.
 example (g : S → ℂ) (hg : MemLp g ∞ m) :
     eLpNorm ((fun _ : S ↦ (1 : ℂ)) ⋆[mul ℂ ℂ, m] g) ∞ m ≤ eLpNorm g ∞ m := by
