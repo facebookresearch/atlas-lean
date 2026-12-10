@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry18Bernoullidiff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f91ecdea9b4516f3347a8ae53361964d957dcc2420a98c4797584a7f0feec04f", "rationale": "Record the ATLAS-side changes already merged in dc9bcde97c5cc4cf27300160b74f158c9463078c (Merge pull request #269 from Deicyde/audit/docstrings-analysis-ramanujan); the previous published hash predates those changes. Also: proof refactor — share meromorphy proofs in Ramanujan Entry 18 (quality pass); no statement or docstring changes.", "upstream_sha256": "7a0118be61503d9ec8c127f971ec2d6ca6e8f4d06a3c71c788e0b1d84057f6bf"}
+  ]
+}
