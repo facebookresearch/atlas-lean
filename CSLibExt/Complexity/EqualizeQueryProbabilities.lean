@@ -42,7 +42,8 @@ private lemma relabel {E : Type*} [Fintype E] [DecidableEq E] (p : ℝ) (e : Equ
     simp [no,show i ∉ T.queried (a x) from h]
 
 /-- **Equal revealment by symmetrization.** Consider an exact randomized decision tree for a
-Boolean function invariant under a finite transitive permutation group on its variables. Relabel
+Boolean function on a finite nonempty set of variables, invariant under a finite transitive
+permutation group on its variables. Relabel
 the tree by an independently sampled uniform group element. It still computes the function on
 every input. For identically distributed independent input bits, the probability of reading any
 given coordinate is the original sum of reading probabilities divided by the variable count.
