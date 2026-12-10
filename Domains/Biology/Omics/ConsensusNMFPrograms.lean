@@ -35,7 +35,7 @@ partitions, not the convergence of either randomized solver.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.ConsensusNMFPrograms
+namespace Domains.Biology.Omics.ConsensusNMFPrograms
 
 open Domains.Biology.Omics.ConsensusNMF
 open Cslib.Bioinformatics.MutationalSignatures.ARDNMF (recon)
@@ -108,10 +108,10 @@ private theorem cellLeastSquares {K J : Type*} [Fintype K] [Fintype J]
     (Set.subset_univ _) (convex_Ici _), Cslib.MachineLearning.LeastSquares.exists_nnls D (x ∘ e)⟩
 
 /-- Fix a finite set of cNMF spectra indexed by the retained rows of a nearest-centroid
-partition, with finitely many genes and program labels. For a real cell-expression row `x`, if
+partition, with finitely many genes and program labels. For a real cell-expression row $x$, if
 its dot product with some normalized midpoint-median program is positive, then every nonnegative
-usage `u` minimizing the squared residual over the nonnegative orthant has positive total mass.
-Its fractions `uₖ / ∑ₗ uₗ` are nonnegative and sum to one.
+usage $u$ minimizing the squared residual over the nonnegative orthant has positive total mass.
+Its fractions $u_k / \sum_l u_l$ are nonnegative and sum to one.
 Source: Kotliar et al. (2019), cNMF cell-wise usage normalization; the sufficient overlap
 criterion for every minimizer is derived here. -/
 theorem normalizedUsage_of_overlap {P J K : Type*} [Fintype J] [Fintype K]
@@ -125,18 +125,18 @@ theorem normalizedUsage_of_overlap {P J K : Type*} [Fintype J] [Fintype K]
     hpos.ne'⟩
 
 /-- For finite cells, selected genes, programs and all genes, take nonnegative counts and an
-injection of the selected genes into those of positive sample SD. For `R > 0` supplied seeds,
+injection of the selected genes into those of positive sample SD. For $R > 0$ supplied seeds,
 let each seed's replicate have nonnegative factors of the uncentered SD-scaled counts, nonzero
 program rows and squared Frobenius error at most its supplied tolerance. Stack the unit-ℓ₂ rows.
-For `0 < ρ ≤ 1` and integer `L = ρ R` smaller than the row count, one has `0 < L ≤ R`.
-Retain a row exactly when its mean Euclidean distance to the `L` nearest other rows is below `τ`.
-Supply a partition of these rows into nonempty clusters by nearest arithmetic centroid, each
-with positive total mass in its gene-wise midpoint medians (averaging the two middle values).
-If each cell's scaled expression has positive dot product with some ℓ₁-normalized median program,
-then the programs are nonnegative and sum to one per row. There exist nonnegative cell usages
-minimizing the fixed-program squared residual and nonnegative all-gene TPM refits with the usage
-fractions fixed. Each cell objective is convex on the nonnegative orthant; each fitted usage has
-positive mass and its nonnegative fractions sum to one.
+For $0 < \rho \le 1$ and integer $L = \rho R$ smaller than the row count, one has $0 < L \le R$.
+Retain a row exactly when its mean Euclidean distance to the $L$ nearest other rows is
+below $\tau$. Supply a partition of these rows into nonempty clusters by nearest arithmetic
+centroid, each with positive total mass in its gene-wise midpoint medians (averaging the two
+middle values). If each cell's scaled expression has positive dot product with some
+ℓ₁-normalized median program, then the programs are nonnegative and sum to one per row. There
+exist nonnegative cell usages minimizing the fixed-program squared residual and nonnegative
+all-gene TPM refits with the usage fractions fixed. Each cell objective is convex on the
+nonnegative orthant; each fitted usage has positive mass and its nonnegative fractions sum to one.
 Source: Kotliar et al. (2019), cNMF preprocessing, consensus and refits. Attainment and the
 normalization guarantees under the explicit mass and overlap hypotheses are derived here. -/
 theorem exists_normalizedFit {I J K M S : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype M]
@@ -174,12 +174,13 @@ theorem exists_normalizedFit {I J K M S : Type*} [Fintype I] [Fintype J] [Fintyp
   exact ⟨(cellLeastSquares _ _).1, normalizedUsage_of_overlap A hu hmin (hoverlap i)⟩
 
 /-- At one candidate cNMF rank, take finite cells, genes, programs and replicates of an expression
-matrix `X` (nonnegative factors, nonzero program rows, squared errors bounded by `ε`). Supply a
-nearest-centroid partition of *all* stacked unit-ℓ₂ rows, with nonempty clusters of positive
-median mass. A nonnegative cell-wise NNLS fit for its normalized programs exists. Its rank
-assessment pairs the mean row silhouette (`none` unless `2 ≤ occupied labels < rows`) with a
-Frobenius reconstruction error no larger than that from any nonnegative usage matrix for the
-same programs. No nonnegativity of `X`, unique fit or automatic choice of rank is required.
+matrix $X$ (nonnegative factors, nonzero program rows, squared errors bounded by $\varepsilon$).
+Supply a nearest-centroid partition of *all* stacked unit-ℓ₂ rows, with nonempty clusters of
+positive median mass. A nonnegative cell-wise NNLS fit for its normalized programs exists. Its
+rank assessment pairs the mean row silhouette (`none` unless $2 \le k < n$ for $k$ occupied
+labels and $n$ rows) with a Frobenius reconstruction error no larger than that from any
+nonnegative usage matrix for the same programs. No nonnegativity of $X$, unique fit or automatic
+choice of rank is required.
 Source: Kotliar et al. (2019), choice of component number for the two diagnostics; existence and
 the comparison with every competing usage matrix are derived here. -/
 theorem exists_rankAssessment {I J K R : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype R]
@@ -197,4 +198,4 @@ theorem exists_rankAssessment {I J K R : Type*} [Fintype I] [Fintype J] [Fintype
   apply Real.sqrt_le_sqrt
   exact Finset.sum_le_sum fun i _ => isMinOn_iff.mp (hm i) (V i) (hV i)
 
-end Domains.Biology.Bioinformatics.ConsensusNMFPrograms
+end Domains.Biology.Omics.ConsensusNMFPrograms
