@@ -1,8 +1,6 @@
 # Symmetric operator
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. An operator $A$ in $\mathcal H$ is a linear map $A\colon D(A)\to\mathcal H$ defined on a linear subspace $D(A)\subseteq\mathcal H$, its domain; it is densely defined when $D(A)$ is dense in $\mathcal H$.
-
-A densely defined operator $A$ in $\mathcal H$ is *symmetric* (also called *hermitian*) if
+Let $\mathcal H$ be a separable complex Hilbert space with inner product linear in its second argument. A densely defined operator $A$ in $\mathcal H$ is *symmetric* (also called *hermitian*) if
 
 $$\langle\varphi,A\psi\rangle=\langle A\varphi,\psi\rangle\qquad\text{for all }\varphi,\psi\in D(A).$$
 

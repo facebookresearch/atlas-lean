@@ -1,8 +1,6 @@
 # A densely defined operator is bounded exactly when its adjoint is bounded and everywhere defined
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. Let $\mathcal L(\mathcal H)$ be the space of bounded linear operators defined on all of $\mathcal H$. Let $A\colon D(A)\to\mathcal H$ be a linear map on a dense linear subspace $D(A)\subseteq\mathcal H$, with adjoint $A^*$: its domain $D(A^*)$ is the set of $\psi\in\mathcal H$ for which some $\tilde\psi\in\mathcal H$ satisfies $\langle\psi,A\varphi\rangle=\langle\tilde\psi,\varphi\rangle$ for every $\varphi\in D(A)$, and $A^*\psi=\tilde\psi$. Following the source, a bounded densely defined operator is identified with its unique bounded extension to all of $\mathcal H$.
-
-Then $A\in\mathcal L(\mathcal H)$ if and only if $A^*\in\mathcal L(\mathcal H)$. Explicitly: there is a constant $C\ge0$ with $\|A\psi\|\le C\|\psi\|$ for every $\psi\in D(A)$ if and only if $D(A^*)=\mathcal H$ and $A^*$ is bounded.
+Let $A$ be a densely defined operator on a separable complex Hilbert space $\mathcal H$. Write $\mathcal L(\mathcal H)$ for the bounded operators defined on all of $\mathcal H$; in testing membership, identify a bounded densely defined operator with its continuous extension to $\mathcal H$. Then $A\in\mathcal L(\mathcal H)$ if and only if $A^*\in\mathcal L(\mathcal H)$.
 
 ## Depends on
 
@@ -13,8 +11,12 @@ Then $A\in\mathcal L(\mathcal H)$ if and only if $A^*\in\mathcal L(\mathcal H)$.
 
 ## Proof depends on
 
-- [Riesz representation theorem for Hilbert spaces](../../hilbert-spaces/riesz-representation-hilbert.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): boundedness of the adjoint of an everywhere-defined bounded operator.
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
+
+## Expansion
+
+Attach the bounded-operator representation of a bounded sesquilinear form used in Teschl, Corollary 1.9, in the proof of Theorem 2.6.
 
 ## Sources
 

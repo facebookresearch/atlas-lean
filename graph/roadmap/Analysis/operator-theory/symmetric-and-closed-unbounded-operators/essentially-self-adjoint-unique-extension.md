@@ -1,11 +1,12 @@
 # An essentially self-adjoint operator has exactly one self-adjoint extension
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. For operators $A$ and $B$ in $\mathcal H$ (linear maps defined on linear subspaces $D(A)$, $D(B)$), write $A\subseteq B$ when $D(A)\subseteq D(B)$ and $B\varphi=A\varphi$ for every $\varphi\in D(A)$. A densely defined operator $B$ is self-adjoint when $B=B^*$, domains included.
-
-Let $A$ be an essentially self-adjoint operator in $\mathcal H$: $A$ is symmetric and its closure $\overline A$ is self-adjoint. Then $\overline A$ is the only self-adjoint extension of $A$: every self-adjoint operator $B$ in $\mathcal H$ with $A\subseteq B$ equals $\overline A$.
+Let $A$ be an essentially self-adjoint operator on a separable complex Hilbert space. Its closure $\overline A$ is its unique self-adjoint extension: any self-adjoint $B$ extending $A$ agrees with $\overline A$, including its domain.
 
 ## Depends on
 
+- [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Essentially self-adjoint operator and core](essentially-self-adjoint-operator-and-core.md)
 
 ## Proof depends on
