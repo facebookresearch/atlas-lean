@@ -6,9 +6,9 @@ $x = f/(1 - r)$, the unique solution of $x = f + r x$, and the good and scrap fl
 fresh feed $f$. If $r = 1$ and $f > 0$ there is no steady state, and if $r = 1$ and $f = 0$ every throughput is steady. Choosing
 the fractions optimally is outside this result.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Scalar recycle, purge and bypass loop](scalar-recycle-purge-and-bypass-loop.md)
 

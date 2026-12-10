@@ -203930,6 +203930,7 @@
 "WantedExt.Chemistry.regularSolution_convexity_threshold": "10a2d84b7e204281",
 "WantedExt.Chemistry.rougher_cleaner_recycle": "959416746b6f7af6",
 "WantedExt.Chemistry.sphericalCapillarityFreeEnergy": "83867ca42ccf8440",
+"WantedExt.Chemistry.steady_throughput_rework_loop": "7674e3277714d87a",
 "WantedExt.Chemistry.tangent_plane_stability": "e4a4416e503deb0f",
 "WantedExt.Chemistry.taylorAris_dispersion": "249578a82c61001b",
 "WantedExt.Chemistry.thermodynamicEquilibriumConstant": "dee3d96499c65806",
