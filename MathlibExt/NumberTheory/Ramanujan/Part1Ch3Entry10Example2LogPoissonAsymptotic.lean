@@ -147,68 +147,54 @@ private theorem rho0 {x : ℝ} (hx : 0 ≤ x) :
     HasSum (fun M => w x M * (M : ℝ) ^ 0) 1 :=
   (w_hasSum hx).congr_fun (fun M => by ring)
 
+/-- Binomial expansion of Poisson moments: if `∑ w_M M^k = m k` for every `k ≤ n`, then
+`∑ w_M (M + a)^n = ∑_{k ≤ n} (n choose k) a^(n-k) m k`. -/
+private theorem hasSum_add_pow_moment {x : ℝ} (a : ℝ) {n : ℕ} (m : Fin (n + 1) → ℝ)
+    (hm : ∀ k : Fin (n + 1), HasSum (fun M => w x M * (M : ℝ) ^ (k : ℕ)) (m k)) :
+    HasSum (fun M => w x M * ((M : ℝ) + a) ^ n)
+      (∑ k : Fin (n + 1), (n.choose k : ℝ) * a ^ (n - k) * m k) := by
+  refine (hasSum_sum fun k _ => (hm k).mul_left ((n.choose k : ℝ) * a ^ (n - k))).congr_fun
+    fun M => ?_
+  rw [add_pow, Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
+  exact Finset.sum_congr rfl fun k _ => by ring
+
+/-- Poisson moment recursion: for `x > 0`, if `∑ w_M M^k = m k` for every `k ≤ n`, then
+`∑ w_M M^(n+1) = x * ∑_{k ≤ n} (n choose k) m k`. -/
+private theorem hasSum_pow_succ_moment {x : ℝ} (hx : 0 < x) {n : ℕ} (m : Fin (n + 1) → ℝ)
+    (hm : ∀ k : Fin (n + 1), HasSum (fun M => w x M * (M : ℝ) ^ (k : ℕ)) (m k)) :
+    HasSum (fun M => w x M * (M : ℝ) ^ (n + 1))
+      (x * ∑ k : Fin (n + 1), (n.choose k : ℝ) * m k) := by
+  have h := (hasSum_add_pow_moment 1 m hm).mul_left x
+  simp only [one_pow, mul_one] at h
+  refine HasSum_of_shift_succ (h.congr_fun fun K => ?_) (by simp)
+  rw [Nat.cast_succ]
+  linear_combination ((K : ℝ) + 1) ^ n * w_shift hx K
+
 /-- Raw Poisson moment 1. -/
 private theorem rho1 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1) :
     HasSum (fun M => w x M * (M : ℝ) ^ 1) x := by
-  have hcombo : HasSum (fun K => x * (w x K * (K : ℝ) ^ 0)) (x * 1) := H0.mul_left x
-  have hshift : HasSum (fun K => w x (K + 1) * (((K + 1 : ℕ)) : ℝ) ^ 1) (x * 1) := by
-    apply hcombo.congr_fun
-    intro K
-    have e1 := w_shift hx K
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc w x (K + 1) * ((K : ℝ) + 1) ^ 1
-        = w x (K + 1) * ((K : ℝ) + 1) := by ring
-      _ = x * w x K := e1
-      _ = x * (w x K * (K : ℝ) ^ 0) := by ring
-  have h0 : (fun M => w x M * (M : ℝ) ^ 1) 0 = 0 := by simp
-  have h := HasSum_of_shift_succ (f := fun M => w x M * (M : ℝ) ^ 1) hshift h0
-  have hval : x * 1 = x := by ring
-  rwa [hval] at h
+  convert hasSum_pow_succ_moment hx ![1]
+    (by intro k; fin_cases k; exact H0) using 1
+  simp
 
 /-- Raw Poisson moment 2. -/
 private theorem rho2 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H1 : HasSum (fun M => w x M * (M : ℝ) ^ 1) x) :
     HasSum (fun M => w x M * (M : ℝ) ^ 2) (x ^ 2 + x) := by
-  have hcombo : HasSum (fun K => x * (w x K * (K : ℝ) ^ 1) + x * (w x K * (K : ℝ) ^ 0))
-      (x * x + x * 1) := (H1.mul_left x).add (H0.mul_left x)
-  have hshift : HasSum (fun K => w x (K + 1) * (((K + 1 : ℕ)) : ℝ) ^ 2) (x * x + x * 1) := by
-    apply hcombo.congr_fun
-    intro K
-    have e1 := w_shift hx K
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc w x (K + 1) * ((K : ℝ) + 1) ^ 2
-        = (w x (K + 1) * ((K : ℝ) + 1)) * ((K : ℝ) + 1) := by ring
-      _ = (x * w x K) * ((K : ℝ) + 1) := by rw [e1]
-      _ = x * (w x K * (K : ℝ) ^ 1) + x * (w x K * (K : ℝ) ^ 0) := by ring
-  have h0 : (fun M => w x M * (M : ℝ) ^ 2) 0 = 0 := by simp
-  have h := HasSum_of_shift_succ (f := fun M => w x M * (M : ℝ) ^ 2) hshift h0
-  have hval : x * x + x * 1 = x ^ 2 + x := by ring
-  rwa [hval] at h
+  convert hasSum_pow_succ_moment hx ![1, x]
+    (by intro k; fin_cases k <;> assumption) using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Raw Poisson moment 3. -/
 private theorem rho3 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H1 : HasSum (fun M => w x M * (M : ℝ) ^ 1) x)
     (H2 : HasSum (fun M => w x M * (M : ℝ) ^ 2) (x ^ 2 + x)) :
     HasSum (fun M => w x M * (M : ℝ) ^ 3) (x ^ 3 + 3 * x ^ 2 + x) := by
-  have hcombo : HasSum (fun K => x * (w x K * (K : ℝ) ^ 2) + (x * 2) * (w x K * (K : ℝ) ^ 1)
-      + x * (w x K * (K : ℝ) ^ 0))
-      ((x * (x ^ 2 + x) + (x * 2) * x) + x * 1) :=
-    ((H2.mul_left x).add (H1.mul_left (x * 2))).add (H0.mul_left x)
-  have hshift : HasSum (fun K => w x (K + 1) * (((K + 1 : ℕ)) : ℝ) ^ 3)
-      ((x * (x ^ 2 + x) + (x * 2) * x) + x * 1) := by
-    apply hcombo.congr_fun
-    intro K
-    have e1 := w_shift hx K
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc w x (K + 1) * ((K : ℝ) + 1) ^ 3
-        = (w x (K + 1) * ((K : ℝ) + 1)) * ((K : ℝ) + 1) ^ 2 := by ring
-      _ = (x * w x K) * ((K : ℝ) + 1) ^ 2 := by rw [e1]
-      _ = x * (w x K * (K : ℝ) ^ 2) + (x * 2) * (w x K * (K : ℝ) ^ 1)
-          + x * (w x K * (K : ℝ) ^ 0) := by ring
-  have h0 : (fun M => w x M * (M : ℝ) ^ 3) 0 = 0 := by simp
-  have h := HasSum_of_shift_succ (f := fun M => w x M * (M : ℝ) ^ 3) hshift h0
-  have hval : (x * (x ^ 2 + x) + (x * 2) * x) + x * 1 = x ^ 3 + 3 * x ^ 2 + x := by ring
-  rwa [hval] at h
+  convert hasSum_pow_succ_moment hx ![1, x, x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption) using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Raw Poisson moment 4. -/
 private theorem rho4 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -216,27 +202,10 @@ private theorem rho4 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : 
     (H2 : HasSum (fun M => w x M * (M : ℝ) ^ 2) (x ^ 2 + x))
     (H3 : HasSum (fun M => w x M * (M : ℝ) ^ 3) (x ^ 3 + 3 * x ^ 2 + x)) :
     HasSum (fun M => w x M * (M : ℝ) ^ 4) (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x) := by
-  have hcombo : HasSum (fun K => x * (w x K * (K : ℝ) ^ 3) + (x * 3) * (w x K * (K : ℝ) ^ 2)
-      + (x * 3) * (w x K * (K : ℝ) ^ 1) + x * (w x K * (K : ℝ) ^ 0))
-      (((x * (x ^ 3 + 3 * x ^ 2 + x) + (x * 3) * (x ^ 2 + x)) + (x * 3) * x) + x * 1) :=
-    (((H3.mul_left x).add (H2.mul_left (x * 3))).add (H1.mul_left (x * 3))).add
-      (H0.mul_left x)
-  have hshift : HasSum (fun K => w x (K + 1) * (((K + 1 : ℕ)) : ℝ) ^ 4)
-      (((x * (x ^ 3 + 3 * x ^ 2 + x) + (x * 3) * (x ^ 2 + x)) + (x * 3) * x) + x * 1) := by
-    apply hcombo.congr_fun
-    intro K
-    have e1 := w_shift hx K
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc w x (K + 1) * ((K : ℝ) + 1) ^ 4
-        = (w x (K + 1) * ((K : ℝ) + 1)) * ((K : ℝ) + 1) ^ 3 := by ring
-      _ = (x * w x K) * ((K : ℝ) + 1) ^ 3 := by rw [e1]
-      _ = x * (w x K * (K : ℝ) ^ 3) + (x * 3) * (w x K * (K : ℝ) ^ 2)
-          + (x * 3) * (w x K * (K : ℝ) ^ 1) + x * (w x K * (K : ℝ) ^ 0) := by ring
-  have h0 : (fun M => w x M * (M : ℝ) ^ 4) 0 = 0 := by simp
-  have h := HasSum_of_shift_succ (f := fun M => w x M * (M : ℝ) ^ 4) hshift h0
-  have hval : ((x * (x ^ 3 + 3 * x ^ 2 + x) + (x * 3) * (x ^ 2 + x)) + (x * 3) * x) + x * 1
-      = x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x := by ring
-  rwa [hval] at h
+  convert hasSum_pow_succ_moment hx ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption) using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Raw Poisson moment 5. -/
 private theorem rho5 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -246,32 +215,11 @@ private theorem rho5 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : 
     (H4 : HasSum (fun M => w x M * (M : ℝ) ^ 4) (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x)) :
     HasSum (fun M => w x M * (M : ℝ) ^ 5)
       (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x) := by
-  have hcombo : HasSum (fun K => x * (w x K * (K : ℝ) ^ 4) + (x * 4) * (w x K * (K : ℝ) ^ 3)
-      + (x * 6) * (w x K * (K : ℝ) ^ 2) + (x * 4) * (w x K * (K : ℝ) ^ 1)
-      + x * (w x K * (K : ℝ) ^ 0))
-      ((((x * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x) + (x * 4) * (x ^ 3 + 3 * x ^ 2 + x))
-        + (x * 6) * (x ^ 2 + x)) + (x * 4) * x) + x * 1) :=
-    ((((H4.mul_left x).add (H3.mul_left (x * 4))).add (H2.mul_left (x * 6))).add
-      (H1.mul_left (x * 4))).add (H0.mul_left x)
-  have hshift : HasSum (fun K => w x (K + 1) * (((K + 1 : ℕ)) : ℝ) ^ 5)
-      ((((x * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x) + (x * 4) * (x ^ 3 + 3 * x ^ 2 + x))
-        + (x * 6) * (x ^ 2 + x)) + (x * 4) * x) + x * 1) := by
-    apply hcombo.congr_fun
-    intro K
-    have e1 := w_shift hx K
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc w x (K + 1) * ((K : ℝ) + 1) ^ 5
-        = (w x (K + 1) * ((K : ℝ) + 1)) * ((K : ℝ) + 1) ^ 4 := by ring
-      _ = (x * w x K) * ((K : ℝ) + 1) ^ 4 := by rw [e1]
-      _ = x * (w x K * (K : ℝ) ^ 4) + (x * 4) * (w x K * (K : ℝ) ^ 3)
-          + (x * 6) * (w x K * (K : ℝ) ^ 2) + (x * 4) * (w x K * (K : ℝ) ^ 1)
-          + x * (w x K * (K : ℝ) ^ 0) := by ring
-  have h0 : (fun M => w x M * (M : ℝ) ^ 5) 0 = 0 := by simp
-  have h := HasSum_of_shift_succ (f := fun M => w x M * (M : ℝ) ^ 5) hshift h0
-  have hval : ((((x * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x) + (x * 4) * (x ^ 3 + 3 * x ^ 2 + x))
-      + (x * 6) * (x ^ 2 + x)) + (x * 4) * x) + x * 1)
-      = x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x := by ring
-  rwa [hval] at h
+  convert hasSum_pow_succ_moment hx ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x,
+      x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption) using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Raw Poisson moment 6. -/
 private theorem rho6 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -283,64 +231,33 @@ private theorem rho6 {x : ℝ} (hx : 0 < x) (H0 : HasSum (fun M => w x M * (M : 
       (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)) :
     HasSum (fun M => w x M * (M : ℝ) ^ 6)
       (x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x) := by
-  have hcombo : HasSum (fun K => x * (w x K * (K : ℝ) ^ 5) + (x * 5) * (w x K * (K : ℝ) ^ 4)
-      + (x * 10) * (w x K * (K : ℝ) ^ 3) + (x * 10) * (w x K * (K : ℝ) ^ 2)
-      + (x * 5) * (w x K * (K : ℝ) ^ 1) + x * (w x K * (K : ℝ) ^ 0))
-      (((((x * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)
-        + (x * 5) * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + (x * 10) * (x ^ 3 + 3 * x ^ 2 + x)) + (x * 10) * (x ^ 2 + x)) + (x * 5) * x)
-        + x * 1) :=
-    (((((H5.mul_left x).add (H4.mul_left (x * 5))).add (H3.mul_left (x * 10))).add
-      (H2.mul_left (x * 10))).add (H1.mul_left (x * 5))).add (H0.mul_left x)
-  have hshift : HasSum (fun K => w x (K + 1) * (((K + 1 : ℕ)) : ℝ) ^ 6)
-      (((((x * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)
-        + (x * 5) * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + (x * 10) * (x ^ 3 + 3 * x ^ 2 + x)) + (x * 10) * (x ^ 2 + x)) + (x * 5) * x)
-        + x * 1) := by
-    apply hcombo.congr_fun
-    intro K
-    have e1 := w_shift hx K
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc w x (K + 1) * ((K : ℝ) + 1) ^ 6
-        = (w x (K + 1) * ((K : ℝ) + 1)) * ((K : ℝ) + 1) ^ 5 := by ring
-      _ = (x * w x K) * ((K : ℝ) + 1) ^ 5 := by rw [e1]
-      _ = x * (w x K * (K : ℝ) ^ 5) + (x * 5) * (w x K * (K : ℝ) ^ 4)
-          + (x * 10) * (w x K * (K : ℝ) ^ 3) + (x * 10) * (w x K * (K : ℝ) ^ 2)
-          + (x * 5) * (w x K * (K : ℝ) ^ 1) + x * (w x K * (K : ℝ) ^ 0) := by ring
-  have h0 : (fun M => w x M * (M : ℝ) ^ 6) 0 = 0 := by simp
-  have h := HasSum_of_shift_succ (f := fun M => w x M * (M : ℝ) ^ 6) hshift h0
-  have hval : (((((x * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)
-      + (x * 5) * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-      + (x * 10) * (x ^ 3 + 3 * x ^ 2 + x)) + (x * 10) * (x ^ 2 + x)) + (x * 5) * x)
-      + x * 1)
-      = x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x := by ring
-  rwa [hval] at h
+  convert hasSum_pow_succ_moment hx ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x,
+      x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x, x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption) using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Centered moment `ν₁` of `M + 1 - x`. -/
 private theorem nu1 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H1 : HasSum (fun M => w x M * (M : ℝ) ^ 1) x) :
     HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 1) 1 := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 1 + (1 - x) * (w x M * (M : ℝ) ^ 0))
-      (x + (1 - x) * 1) := H1.add (H0.mul_left (1 - x))
-  have h : HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 1) (x + (1 - x) * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : x + (1 - x) * 1 = 1 := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (1 - x) ![1, x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← add_sub_assoc] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ]
 
 /-- Centered moment `ν₂` of `M + 1 - x`. -/
 private theorem nu2 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H1 : HasSum (fun M => w x M * (M : ℝ) ^ 1) x)
     (H2 : HasSum (fun M => w x M * (M : ℝ) ^ 2) (x ^ 2 + x)) :
     HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 2) (x + 1) := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 2 + (2 * (1 - x)) * (w x M * (M : ℝ) ^ 1)
-      + (1 - x) ^ 2 * (w x M * (M : ℝ) ^ 0))
-      (((x ^ 2 + x) + (2 * (1 - x)) * x) + (1 - x) ^ 2 * 1) :=
-    (H2.add (H1.mul_left (2 * (1 - x)))).add (H0.mul_left ((1 - x) ^ 2))
-  have h : HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 2)
-      (((x ^ 2 + x) + (2 * (1 - x)) * x) + (1 - x) ^ 2 * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : ((x ^ 2 + x) + (2 * (1 - x)) * x) + (1 - x) ^ 2 * 1 = x + 1 := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (1 - x) ![1, x, x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← add_sub_assoc] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Centered moment `ν₃` of `M + 1 - x`. -/
 private theorem nu3 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -348,19 +265,12 @@ private theorem nu3 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H2 : HasSum (fun M => w x M * (M : ℝ) ^ 2) (x ^ 2 + x))
     (H3 : HasSum (fun M => w x M * (M : ℝ) ^ 3) (x ^ 3 + 3 * x ^ 2 + x)) :
     HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 3) (4 * x + 1) := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 3 + (3 * (1 - x)) * (w x M * (M : ℝ) ^ 2)
-      + (3 * (1 - x) ^ 2) * (w x M * (M : ℝ) ^ 1) + (1 - x) ^ 3 * (w x M * (M : ℝ) ^ 0))
-      ((((x ^ 3 + 3 * x ^ 2 + x) + (3 * (1 - x)) * (x ^ 2 + x))
-        + (3 * (1 - x) ^ 2) * x) + (1 - x) ^ 3 * 1) :=
-    ((H3.add (H2.mul_left (3 * (1 - x)))).add (H1.mul_left (3 * (1 - x) ^ 2))).add
-      (H0.mul_left ((1 - x) ^ 3))
-  have h : HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 3)
-      ((((x ^ 3 + 3 * x ^ 2 + x) + (3 * (1 - x)) * (x ^ 2 + x))
-        + (3 * (1 - x) ^ 2) * x) + (1 - x) ^ 3 * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : (((x ^ 3 + 3 * x ^ 2 + x) + (3 * (1 - x)) * (x ^ 2 + x))
-      + (3 * (1 - x) ^ 2) * x) + (1 - x) ^ 3 * 1 = 4 * x + 1 := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (1 - x) ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← add_sub_assoc] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Centered moment `ν₄` of `M + 1 - x`. -/
 private theorem nu4 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -369,22 +279,13 @@ private theorem nu4 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H3 : HasSum (fun M => w x M * (M : ℝ) ^ 3) (x ^ 3 + 3 * x ^ 2 + x))
     (H4 : HasSum (fun M => w x M * (M : ℝ) ^ 4) (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x)) :
     HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 4) (3 * x ^ 2 + 11 * x + 1) := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 4
-      + (4 * (1 - x)) * (w x M * (M : ℝ) ^ 3) + (6 * (1 - x) ^ 2) * (w x M * (M : ℝ) ^ 2)
-      + (4 * (1 - x) ^ 3) * (w x M * (M : ℝ) ^ 1) + (1 - x) ^ 4 * (w x M * (M : ℝ) ^ 0))
-      (((((x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x) + 4 * (1 - x) * (x ^ 3 + 3 * x ^ 2 + x))
-        + 6 * (1 - x) ^ 2 * (x ^ 2 + x)) + 4 * (1 - x) ^ 3 * x) + (1 - x) ^ 4 * 1) :=
-    (((H4.add (H3.mul_left (4 * (1 - x)))).add (H2.mul_left (6 * (1 - x) ^ 2))).add
-      (H1.mul_left (4 * (1 - x) ^ 3))).add (H0.mul_left ((1 - x) ^ 4))
-  have h : HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 4)
-      (((((x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x) + 4 * (1 - x) * (x ^ 3 + 3 * x ^ 2 + x))
-        + 6 * (1 - x) ^ 2 * (x ^ 2 + x)) + 4 * (1 - x) ^ 3 * x) + (1 - x) ^ 4 * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : (((((x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x)
-      + 4 * (1 - x) * (x ^ 3 + 3 * x ^ 2 + x)) + 6 * (1 - x) ^ 2 * (x ^ 2 + x))
-      + 4 * (1 - x) ^ 3 * x) + (1 - x) ^ 4 * 1)
-      = 3 * x ^ 2 + 11 * x + 1 := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (1 - x) ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x,
+      x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← add_sub_assoc] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Centered moment `ν₅` of `M + 1 - x`. -/
 private theorem nu5 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -395,29 +296,13 @@ private theorem nu5 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H5 : HasSum (fun M => w x M * (M : ℝ) ^ 5)
       (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)) :
     HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 5) (25 * x ^ 2 + 26 * x + 1) := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 5
-      + (5 * (1 - x)) * (w x M * (M : ℝ) ^ 4) + (10 * (1 - x) ^ 2) * (w x M * (M : ℝ) ^ 3)
-      + (10 * (1 - x) ^ 3) * (w x M * (M : ℝ) ^ 2) + (5 * (1 - x) ^ 4) * (w x M * (M : ℝ) ^ 1)
-      + (1 - x) ^ 5 * (w x M * (M : ℝ) ^ 0))
-      ((((((x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)
-        + 5 * (1 - x) * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + 10 * (1 - x) ^ 2 * (x ^ 3 + 3 * x ^ 2 + x)) + 10 * (1 - x) ^ 3 * (x ^ 2 + x))
-        + 5 * (1 - x) ^ 4 * x) + (1 - x) ^ 5 * 1) :=
-    ((((H5.add (H4.mul_left (5 * (1 - x)))).add (H3.mul_left (10 * (1 - x) ^ 2))).add
-      (H2.mul_left (10 * (1 - x) ^ 3))).add (H1.mul_left (5 * (1 - x) ^ 4))).add
-      (H0.mul_left ((1 - x) ^ 5))
-  have h : HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 5)
-      ((((((x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)
-        + 5 * (1 - x) * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + 10 * (1 - x) ^ 2 * (x ^ 3 + 3 * x ^ 2 + x)) + 10 * (1 - x) ^ 3 * (x ^ 2 + x))
-        + 5 * (1 - x) ^ 4 * x) + (1 - x) ^ 5 * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : ((((((x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x)
-      + 5 * (1 - x) * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-      + 10 * (1 - x) ^ 2 * (x ^ 3 + 3 * x ^ 2 + x)) + 10 * (1 - x) ^ 3 * (x ^ 2 + x))
-      + 5 * (1 - x) ^ 4 * x) + (1 - x) ^ 5 * 1)
-      = 25 * x ^ 2 + 26 * x + 1 := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (1 - x) ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x,
+      x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x, x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← add_sub_assoc] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Centered moment `ν₆` of `M + 1 - x`. -/
 private theorem nu6 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -431,33 +316,14 @@ private theorem nu6 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
       (x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)) :
     HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 6)
       (15 * x ^ 3 + 130 * x ^ 2 + 57 * x + 1) := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 6
-      + (6 * (1 - x)) * (w x M * (M : ℝ) ^ 5) + (15 * (1 - x) ^ 2) * (w x M * (M : ℝ) ^ 4)
-      + (20 * (1 - x) ^ 3) * (w x M * (M : ℝ) ^ 3)
-      + (15 * (1 - x) ^ 4) * (w x M * (M : ℝ) ^ 2)
-      + (6 * (1 - x) ^ 5) * (w x M * (M : ℝ) ^ 1) + (1 - x) ^ 6 * (w x M * (M : ℝ) ^ 0))
-      (((((((x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)
-        + 6 * (1 - x) * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x))
-        + 15 * (1 - x) ^ 2 * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + 20 * (1 - x) ^ 3 * (x ^ 3 + 3 * x ^ 2 + x)) + 15 * (1 - x) ^ 4 * (x ^ 2 + x))
-        + 6 * (1 - x) ^ 5 * x) + (1 - x) ^ 6 * 1) :=
-    (((((H6.add (H5.mul_left (6 * (1 - x)))).add (H4.mul_left (15 * (1 - x) ^ 2))).add
-      (H3.mul_left (20 * (1 - x) ^ 3))).add (H2.mul_left (15 * (1 - x) ^ 4))).add
-      (H1.mul_left (6 * (1 - x) ^ 5))).add (H0.mul_left ((1 - x) ^ 6))
-  have h : HasSum (fun M => w x M * ((M : ℝ) + 1 - x) ^ 6)
-      (((((((x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)
-        + 6 * (1 - x) * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x))
-        + 15 * (1 - x) ^ 2 * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + 20 * (1 - x) ^ 3 * (x ^ 3 + 3 * x ^ 2 + x)) + 15 * (1 - x) ^ 4 * (x ^ 2 + x))
-        + 6 * (1 - x) ^ 5 * x) + (1 - x) ^ 6 * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : (((((((x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)
-      + 6 * (1 - x) * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x))
-      + 15 * (1 - x) ^ 2 * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-      + 20 * (1 - x) ^ 3 * (x ^ 3 + 3 * x ^ 2 + x)) + 15 * (1 - x) ^ 4 * (x ^ 2 + x))
-      + 6 * (1 - x) ^ 5 * x) + (1 - x) ^ 6 * 1)
-      = 15 * x ^ 3 + 130 * x ^ 2 + 57 * x + 1 := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (1 - x) ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x,
+      x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x, x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x,
+      x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← add_sub_assoc] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- Central sixth moment `μ₆` of `M - x`. -/
 private theorem mu6 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
@@ -470,32 +336,14 @@ private theorem mu6 {x : ℝ} (H0 : HasSum (fun M => w x M * (M : ℝ) ^ 0) 1)
     (H6 : HasSum (fun M => w x M * (M : ℝ) ^ 6)
       (x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)) :
     HasSum (fun M => w x M * ((M : ℝ) - x) ^ 6) (15 * x ^ 3 + 25 * x ^ 2 + x) := by
-  have hcombo : HasSum (fun M => w x M * (M : ℝ) ^ 6
-      + (-(6 * x)) * (w x M * (M : ℝ) ^ 5) + (15 * x ^ 2) * (w x M * (M : ℝ) ^ 4)
-      + (-(20 * x ^ 3)) * (w x M * (M : ℝ) ^ 3) + (15 * x ^ 4) * (w x M * (M : ℝ) ^ 2)
-      + (-(6 * x ^ 5)) * (w x M * (M : ℝ) ^ 1) + x ^ 6 * (w x M * (M : ℝ) ^ 0))
-      (((((((x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)
-        + -(6 * x) * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x))
-        + 15 * x ^ 2 * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + -(20 * x ^ 3) * (x ^ 3 + 3 * x ^ 2 + x)) + 15 * x ^ 4 * (x ^ 2 + x))
-        + -(6 * x ^ 5) * x) + x ^ 6 * 1) :=
-    (((((H6.add (H5.mul_left (-(6 * x)))).add (H4.mul_left (15 * x ^ 2))).add
-      (H3.mul_left (-(20 * x ^ 3)))).add (H2.mul_left (15 * x ^ 4))).add
-      (H1.mul_left (-(6 * x ^ 5)))).add (H0.mul_left (x ^ 6))
-  have h : HasSum (fun M => w x M * ((M : ℝ) - x) ^ 6)
-      (((((((x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)
-        + -(6 * x) * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x))
-        + 15 * x ^ 2 * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-        + -(20 * x ^ 3) * (x ^ 3 + 3 * x ^ 2 + x)) + 15 * x ^ 4 * (x ^ 2 + x))
-        + -(6 * x ^ 5) * x) + x ^ 6 * 1) :=
-    hcombo.congr_fun (fun M => by ring)
-  have hval : (((((((x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x)
-      + -(6 * x) * (x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x))
-      + 15 * x ^ 2 * (x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x))
-      + -(20 * x ^ 3) * (x ^ 3 + 3 * x ^ 2 + x)) + 15 * x ^ 4 * (x ^ 2 + x))
-      + -(6 * x ^ 5) * x) + x ^ 6 * 1)
-      = 15 * x ^ 3 + 25 * x ^ 2 + x := by ring
-  rwa [hval] at h
+  have h := hasSum_add_pow_moment (x := x) (-x) ![1, x, x ^ 2 + x, x ^ 3 + 3 * x ^ 2 + x,
+      x ^ 4 + 6 * x ^ 3 + 7 * x ^ 2 + x, x ^ 5 + 10 * x ^ 4 + 25 * x ^ 3 + 15 * x ^ 2 + x,
+      x ^ 6 + 15 * x ^ 5 + 65 * x ^ 4 + 90 * x ^ 3 + 31 * x ^ 2 + x]
+    (by intro k; fin_cases k <;> assumption)
+  simp only [← sub_eq_add_neg] at h
+  convert h using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
+  ring
 
 /-- The weighted sixth moment `∑ w_M v_M^6 / (M+1)` is at most `μ₆ / x`,
 via `w_M / (M+1) = w_{M+1} / x`. -/

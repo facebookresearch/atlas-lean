@@ -22,7 +22,8 @@ least once.
 Writing `d = descentNumber σ`, its cardinality is `Nat.choose (n+m-d) n`. Repeated cuts and
 the endpoint cut positions are allowed.
 
-Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1.
+The remaining cuts are counted by the multiset coefficient in Stanley, *Enumerative
+Combinatorics*, Volume 1, second edition, §1.2.
 -/
 
 @[expose] public section
@@ -53,8 +54,8 @@ theorem descentBoundaries_card_le {n : ℕ} (σ : Perm (Fin n)) :
 
 /-- Let `n : ℕ`, `σ ∈ S_n = Equiv.Perm (Fin n)`, and `Des(σ) = {j | j+1<n and σ(j)>σ(j+1)}`. Put
 `d = |Des(σ)|`. For `m : ℕ`, `CompatibleEulerianCuts σ m` consists of multisets `c : Sym
-(Fin(n+1)) m` containing one copy of every element of `descentBoundaries σ`. These are weakly
-ordered cut positions, with repetitions permitted. -/
+(Fin(n+1)) m` containing every element of `descentBoundaries σ` at least once. These are
+weakly ordered cut positions, with repetitions permitted. -/
 abbrev CompatibleEulerianCuts {n : ℕ} (σ : Perm (Fin n)) (m : ℕ) :=
   {c : Sym (Fin (n + 1)) m // (descentBoundaries σ).val ≤ c.val}
 

@@ -25,7 +25,7 @@ namespace MathlibExt.Topology.SquareOfEqualDimensionErdosProblem909Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #909, https://www.erdosproblems.com/909 (status
-PROVED). UnsolvedMath record UM-30007083 (`EP-909`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007083 (`EP-909`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Space means separable metric space, the setting of classical dimension theory in which the question
 was asked (the page's example for `n = 1`, the rational points of Hilbert space, is one), and

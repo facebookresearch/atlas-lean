@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 -- Author: @toskua, Avocado
 module
 
@@ -18,18 +17,22 @@ import MathlibExt.RingTheory.Ideal.AdicOrder
 public import MathlibExt.RingTheory.Ideal.AssociatedGraded.Basic
 
 /-!
-# Associated-graded piece ranks and nonzero initial forms
+# Finite associated-graded pieces and their Hilbert function
 
-For an ideal I in a commutative Noetherian ring R, each piece I^n / I^(n+1) of the associated
-graded is finitely generated over R/I. The piece finrank is defined for any ideal. At a
-maximal ideal it is the vector-space finrank over the residue field, and the Noetherian
-hypothesis ensures finite-dimensionality.
+In a Noetherian ring, every degree of the associated graded of an ideal is
+finite over the degree-zero quotient.  At a maximal ideal this gives the
+graded-piece Hilbert function.  Krull separation also supplies a nonzero
+initial form for every supplied nonzero element of a proper ideal in a
+Noetherian local ring.
 
-If R is also local and I is proper, every nonzero x : R has some order n with x ∈ I^n and
-nonzero class in I^n / I^(n+1). The element x need not be assumed to lie in I, since n may be
-zero.
+This file defines neither a total adic order nor eventual polynomiality,
+multiplicity, or a ring structure on the total associated-graded carrier.
 
-See Atiyah–Macdonald, *Introduction to Commutative Algebra*, Chapters 7 and 11.
+## Main declarations
+
+* `Ideal.associatedGradedPiece_finite`
+* `Ideal.associatedGradedHilbertFunction`
+* `Ideal.exists_initialForm_ne_zero_of_ne_zero`
 -/
 
 @[expose] public section
@@ -44,41 +47,30 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
-/-- For a commutative Noetherian ring R, any ideal I and n : ℕ, the piece AssociatedGradedPiece I
-n = I^n / I^(n+1) is a finitely generated module over R ⧸ I. -/
+/-- In a Noetherian ring, every associated-graded piece is finite over the
+degree-zero quotient. -/
 theorem associatedGradedPiece_finite [IsNoetherianRing R]
     (I : Ideal R) (n : ℕ) :
-    Module.Finite (R ⧸ I) (AssociatedGradedPiece I n) := by
+    Module.Finite (R ⧸ I) (I.adicGradedPiece n) := by
   infer_instance
 
-/-- For an ideal I in a commutative ring R and n : ℕ, define associatedGradedPieceFinrank I n to
-be Module.finrank (R ⧸ I) (I^n / I^(n+1)). This natural-number rank is defined without
-maximality or finite-generation hypotheses; at a maximal ideal it is the residue-field
-finrank. -/
-def associatedGradedPieceFinrank (I : Ideal R) (n : ℕ) : ℕ :=
-  Module.finrank (R ⧸ I) (AssociatedGradedPiece I n)
+/-- The finrank-valued associated-graded function. At a maximal ideal this
+is the dimension of `I ^ n / I ^ (n + 1)` over `R / I`. -/
+def associatedGradedHilbertFunction
+    (I : Ideal R) (n : ℕ) : ℕ :=
+  Module.finrank (R ⧸ I) (I.adicGradedPiece n)
 
-/-- For a maximal ideal I in a commutative ring R and n : ℕ, define
-associatedGradedHilbertFunction I n as the finrank of I^n / I^(n+1) over the field R ⧸ I. If R
-is Noetherian, this piece is finite-dimensional, so the value is its finite vector-space
-dimension. -/
-def associatedGradedHilbertFunction (I : Ideal R) [I.IsMaximal] (n : ℕ) : ℕ :=
-  letI : Field (R ⧸ I) := Ideal.Quotient.field I
-  Module.finrank (R ⧸ I) (AssociatedGradedPiece I n)
-
-/-- Let R be a commutative Noetherian local ring, let I be a proper ideal, and let x : R satisfy x
-≠ 0. Then there exist n : ℕ and hxn : x ∈ I^n such that the initial form of x in I^n / I^(n+1)
-is nonzero. Equivalently, x has membership in I^n but not in I^(n+1) for some n, which may be
-zero. -/
+/-- Krull separation supplies a nonzero initial form for every supplied
+nonzero element with respect to a proper ideal in a Noetherian local ring. -/
 theorem exists_initialForm_ne_zero_of_ne_zero
     [IsNoetherianRing R] [IsLocalRing R]
     (I : Ideal R) (hI : I ≠ ⊤) {x : R} (hx : x ≠ 0) :
     ∃ (n : ℕ) (hxn : x ∈ I ^ n),
-      initialForm I n ⟨x, hxn⟩ ≠ 0 := by
+      I.adicSymbol n ⟨x, hxn⟩ ≠ 0 := by
   obtain ⟨n, hxn, hnext⟩ :=
     Ideal.exists_mem_pow_notMem_pow_succ_of_ne_zero I hI hx
   refine ⟨n, hxn, ?_⟩
-  rw [ne_eq, initialForm_eq_zero_iff]
+  rw [ne_eq, adicSymbol_eq_zero_iff]
   exact hnext
 
 end Ideal

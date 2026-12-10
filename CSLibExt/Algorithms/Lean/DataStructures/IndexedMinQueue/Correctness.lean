@@ -37,6 +37,26 @@ theorem position_valid {W : Type u} [LinearOrder W] {n : Nat}
     (h : q.position[v] = some i) : i.val < q.heap.data.size := by
   exact (q.inverse v i).1 h |>.choose
 
+private lemma inverse_none_iff {W : Type u} [LinearOrder W] {n : Nat}
+    (a : Array (WithTop W ×ₗ Fin n)) (position : Vector (Option (Fin n)) n)
+    (hcap : a.size ≤ n) (hinv : Inverse a position) (v : Fin n) :
+    position[v] = none ↔ ¬ ∃ entry ∈ a.toList, (ofLex entry).2 = v := by
+  constructor
+  · intro hp ⟨entry, hmem, hid⟩
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hmem
+    have his : i < a.size := by simpa using hi
+    let fi : Fin n := ⟨i, his.trans_le hcap⟩
+    have he := (hinv v fi).2 ⟨his, hid⟩
+    simp [hp] at he
+  · intro hnot
+    cases hp : position[v] with
+    | none => rfl
+    | some i =>
+      exfalso
+      obtain ⟨hi, hid⟩ := (hinv v i).1 hp
+      apply hnot
+      exact ⟨a[i.val]'hi, by simp [Array.mem_toList_iff], hid⟩
+
 /-- **Absent identities carry no heap entry.** Let $q$ be an indexed min queue over a linear
 order $W$ with identities in $\{0, \dots, n-1\}$ and let $v$ be an identity. The position
 vector of $q$ records no slot for $v$ if and only if no entry of the heap array of $q$ has
@@ -45,20 +65,7 @@ theorem position_eq_none_iff {W : Type u} [LinearOrder W] {n : Nat}
     (q : IndexedMinQueue W n) (v : Fin n) :
     q.position[v] = none ↔
       ¬ ∃ entry ∈ q.heap.data.toList, (ofLex entry).2 = v := by
-  constructor
-  · intro hp ⟨entry, hmem, hid⟩
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hmem
-    let fi : Fin n := ⟨i, by simpa using hi.trans_le q.capacity⟩
-    have := (q.inverse v fi).2 ⟨by simpa using hi, hid⟩
-    simp [hp] at this
-  · intro hnot
-    cases hp : q.position[v] with
-    | none => rfl
-    | some i =>
-      exfalso
-      obtain ⟨hi, hid⟩ := (q.inverse v i).1 hp
-      apply hnot
-      exact ⟨q.heap.data[i.val]'hi, by simp [Array.mem_toList_iff], hid⟩
+  exact inverse_none_iff q.heap.data q.position q.capacity q.inverse v
 
 /-- **The empty indexed min queue has no present identity.** For every linear order $W$, every
 $n$ and every identity $v \in \{0, \dots, n-1\}$, the position vector of the empty indexed min
@@ -198,26 +205,6 @@ theorem insert_ret {W : Type u} [LinearOrder W] {n : Nat}
       rw [hh, MinHeap.elements_push]
       simp only [Multiset.mem_cons]
       exact Or.inr he
-
-private lemma inverse_none_iff {W : Type u} [LinearOrder W] {n : Nat}
-    (a : Array (WithTop W ×ₗ Fin n)) (position : Vector (Option (Fin n)) n)
-    (hcap : a.size ≤ n) (hinv : Inverse a position) (v : Fin n) :
-    position[v] = none ↔ ¬ ∃ entry ∈ a.toList, (ofLex entry).2 = v := by
-  constructor
-  · intro hp ⟨entry, hmem, hid⟩
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hmem
-    have his : i < a.size := by simpa using hi
-    let fi : Fin n := ⟨i, his.trans_le hcap⟩
-    have he := (hinv v fi).2 ⟨his, hid⟩
-    simp [hp] at he
-  · intro hnot
-    cases hp : position[v] with
-    | none => rfl
-    | some i =>
-      exfalso
-      obtain ⟨hi, hid⟩ := (hinv v i).1 hp
-      apply hnot
-      exact ⟨a[i.val]'hi, by simp [Array.mem_toList_iff], hid⟩
 
 private lemma inverse_isSome_eq_of_perm {W : Type u} [LinearOrder W] {n : Nat}
     (a b : Array (WithTop W ×ₗ Fin n))

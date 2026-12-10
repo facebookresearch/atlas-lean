@@ -8,13 +8,23 @@ LICENSE file in the root directory of this source tree.
 
 
 /-
-Copyright (c) 2025 Fabian Odermatt. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua
+Portions of this file are adapted from:
 
-This source adapts the native simplicial homotopy arguments by Fabian
-Odermatt while retaining the existing semisimplicial model and complexes.
+`Mathlib/AlgebraicTopology/SimplicialObject/Homotopy.lean` (Mathlib):
+Copyright (c) 2025 Fabian Odermatt. All rights reserved.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Fabian Odermatt
+Homotopy endpoint and face interfaces used by the semisimplicial restriction.
+
+`Mathlib/AlgebraicTopology/SimplicialObject/ChainHomotopy.lean` (Mathlib):
+Copyright (c) 2025 Fabian Odermatt. All rights reserved.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Fabian Odermatt
+Alternating prism formulas used in the chain-homotopy comparison.
 -/
+-- Adapter: @toskua
 module
 
 public import MathlibExt.AlgebraicTopology.SemiSimplicialObject.Homotopy
@@ -99,8 +109,9 @@ variable [Preadditive C]
 
 /-- Let H be a simplicial homotopy between f, g : X ⟶ Y in a preadditive category C. For every n :
 ℕ, the component (n, n + 1) of the chain homotopy induced by its semisimplicial restriction
-equals H.toChainHomotopy.hom n (n + 1). Both are the morphism −∑ i : Fin (n + 1), (−1)^i • H.h
-i : X_n ⟶ Y_(n+1). -/
+equals H.toChainHomotopy.hom n (n + 1). The signed-sum formulas are supplied separately by
+SemiSimplicialObject.Homotopy.toChainHomotopy_hom and ToChainHomotopy.hom_eq, which identify
+the components compared here. -/
 theorem toSemiSimplicial_toChainHomotopy_hom (H : Homotopy f g) (n : ℕ) :
     H.toSemiSimplicial.toChainHomotopy.hom n (n + 1) =
       H.toChainHomotopy.hom n (n + 1) := by

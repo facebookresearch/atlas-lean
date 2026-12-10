@@ -105,7 +105,12 @@ no two pieces share a square. -/
 def WellFormed (i : SolitaireChessInstance) : Prop :=
   (∀ p ∈ i.2, p.1 ≤ 5 ∧ p.2.1 < i.1 ∧ p.2.2 < i.1) ∧ (i.2.map Prod.snd).Nodup
 
-/-- Some sequence of moves leaves exactly one piece. -/
+/-- Some sequence of captures leaves exactly one piece. Each capture is a standard chess capture
+of one piece by another, a pawn capturing one square diagonally toward higher rows, with no pawn
+promotion: the capturing piece keeps its type and moves to the captured piece's square, and the
+captured piece leaves the board. In an instance that is not well-formed, a piece of a type above
+`5` captures as a pawn does, and a queen, rook or bishop can also take a piece on its own
+square. -/
 def SolitaireChessFeasible (i : SolitaireChessInstance) : Prop :=
   ∃ s, Relation.ReflTransGen Move i.2 s ∧ s.length = 1
 
