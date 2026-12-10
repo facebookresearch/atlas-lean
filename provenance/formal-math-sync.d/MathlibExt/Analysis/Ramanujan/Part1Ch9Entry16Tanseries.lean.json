@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry16Tanseries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f45c27e2ff317c20d0629af94ff6c0d035fc1b30259811d4bdf8a60455b65e4a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 29522e807 (Analysis/Ramanujan: retire theorems Mathlib already proves (pilot for #1083)); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — reuse sin derivative and tan-cot identity in Ch9 Entry 16 (quality pass); no statement or docstring changes.", "upstream_sha256": "31658cf957ff9e1716740fa4881d3a53064da6ba495bb65320c3aa63ea0846a8"}
+  ]
+}
