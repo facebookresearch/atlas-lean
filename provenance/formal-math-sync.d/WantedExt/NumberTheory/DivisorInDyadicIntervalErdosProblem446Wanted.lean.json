@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DivisorInDyadicIntervalErdosProblem446Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3a735d59b0de50f43f5e5aa982a80ea4905964c72df374a0161e8faeb47d9e6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6b47d1aa834763e2720808d80f1ce251480c875aba8345ad85cd26b3c678d3f4"}
-  ]
-}
