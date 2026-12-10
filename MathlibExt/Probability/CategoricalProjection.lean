@@ -333,8 +333,8 @@ on the grid.
 
 In Lean it is `gridMeasures P`, a set of `ProbabilityMeasure ℝ`, for `P : Partition a b`.
 
-Rowland, Bellemare, Dabney, Munos and Teh write $\mathcal{P}$ for this parametric family of
-categorical distributions (Section 3.1, p. 4).
+Rowland, Bellemare, Dabney, Munos and Teh write $\mathcal{P}$ for this family on a fixed
+*equally spaced* grid (Section 3.1, p. 4). The grid here need not be equally spaced.
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, Section 3.1 (p. 4). -/
@@ -498,7 +498,8 @@ $\Pi_{\mathcal{C}} \delta_y = \delta_{z_1}$, with $\Pi_{\mathcal{C}}$ the catego
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, equation (7) (Section 3.3,
-p. 5), where this case is part of the definition. -/
+p. 5), which gives this case for the equally spaced grid of Section 3.1. The same formula is
+proved here for an arbitrary strictly increasing finite grid. -/
 theorem categoricalProjMeasure_dirac_of_le_left {y : ℝ} (hy : y ≤ a) :
     categoricalProjMeasure P (Measure.dirac y) = Measure.dirac a := by
   rw [← P.first] at hy
@@ -517,7 +518,8 @@ $\Pi_{\mathcal{C}} \delta_y = \delta_{z_K}$, with $\Pi_{\mathcal{C}}$ the catego
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, equation (7) (Section 3.3,
-p. 5), where this case is part of the definition. -/
+p. 5), which gives this case for the equally spaced grid of Section 3.1. The same formula is
+proved here for an arbitrary strictly increasing finite grid. -/
 theorem categoricalProjMeasure_dirac_of_right_lt {y : ℝ} (hy : b < y) :
     categoricalProjMeasure P (Measure.dirac y) = Measure.dirac b := by
   rw [← P.last] at hy
@@ -542,7 +544,8 @@ In Lean the points are `P.points j.castSucc` and `P.points j.succ` for `j : Fin 
 
 Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical
 Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, equation (7) (Section 3.3,
-p. 5), where this case is part of the definition. -/
+p. 5), which gives this case for the equally spaced grid of Section 3.1. The same formula is
+proved here for an arbitrary strictly increasing finite grid. -/
 theorem categoricalProjMeasure_dirac_of_mem_Ioc (j : Fin P.n)
     {y : ℝ} (hy₁ : P.points j.castSucc < y)
     (hy₂ : y ≤ P.points j.succ) :
