@@ -37,18 +37,10 @@ BUDGETS = {
     # Queue and review jobs, what they trust and refuse, the hand-in table; how the agent and the checks are
     # confined and what that does not promise, what a change may not touch, which heads are built, where it
     # refuses to start (macOS, root, no sandbox), which runs are never resumed, the mount check and linked
-    # state paths.
-    "autoform_cli/reference/work-loop.md": 400,
+    # state paths; the author procedure it needs in the checkout.
+    "autoform_cli/reference/work-loop.md": 401,
     "autoform_cli/reference/work.md": 125,
-    "skills/agent-review/SKILL.md": 63,
-    "skills/debrief-orchestrator/SKILL.md": 44,
-    "skills/formalize/SKILL.md": 128,  # The leaf steps moved to references/leaf.md.
-    "skills/human-review/SKILL.md": 110,
-    "skills/roadmap/SKILL.md": 234,
-    "skills/setup/SKILL.md": 167,  # A named donor's packages (#275).
 }
-# All skills/*/references/*.md together, so a new reference file cannot dodge a budget.
-REFERENCES_BUDGET = 883
 
 
 def _lines(path: Path) -> int:
@@ -61,21 +53,16 @@ def test_docs_stay_within_their_line_budgets(repo_root: Path) -> None:
         for relative, budget in sorted(BUDGETS.items())
         if (count := _lines(repo_root / relative)) > budget
     ]
-    references = sum(_lines(path) for path in (repo_root / "skills").glob("*/references/*.md"))
-    if references > REFERENCES_BUDGET:
-        excess = references - REFERENCES_BUDGET
-        over.append(f"skills/*/references/*.md: {references} lines, budget {REFERENCES_BUDGET} (+{excess})")
     assert not over, "cut prose, or raise BUDGETS with a reason:\n" + "\n".join(over)
 
 
-def test_every_skill_and_reference_page_has_a_budget(repo_root: Path) -> None:
+def test_every_reference_page_has_a_budget(repo_root: Path) -> None:
     # Only tracked contributor skills: a checkout may hold a private one there too.
     tracked = subprocess.run(
         ["git", "ls-files", ".claude/skills/*/SKILL.md", ".claude/skills/*/references/*.md"],
         cwd=repo_root, capture_output=True, text=True, check=True,
     ).stdout.splitlines()
     pages = [
-        *(repo_root / "skills").glob("*/SKILL.md"),
         *(repo_root / name for name in tracked),
         *(repo_root / "autoform_cli/reference").glob("*.md"),
     ]

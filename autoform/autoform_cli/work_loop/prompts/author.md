@@ -6,8 +6,9 @@ Work this one article's `{{phase}}` phase, end to end, in this checkout. It is d
 branch's tip, `{{base}}`, with the Lean packages and the base build in place: build only what you
 change and what imports it.
 
-Follow Autoform's one-article procedure, `{{plugin_root}}/skills/formalize/references/leaf.md`, as
-the worker of a run whose lead is the harness, with these changes:
+Follow the repository's own procedure for a statement or proof task, `{{procedure}}` in this
+checkout (its section "A statement or proof task"), as the worker of a run whose lead is the
+harness, with these changes:
 
 - The harness already holds the article's claim and prepared this checkout: skip creating a branch,
   copying packages and acquiring claims, and run no Lake command outside this checkout.

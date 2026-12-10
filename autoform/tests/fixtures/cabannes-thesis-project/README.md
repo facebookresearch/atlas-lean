@@ -1,8 +1,7 @@
 # Autoform repository example
 
-This compact repository models a realistic Lean formalization project. Setup
-uses its infrastructure; the other skills use its populated Cabannes thesis
-slice as a handoff example.
+This compact repository models a realistic Lean formalization project. The
+tests use its infrastructure and its populated Cabannes thesis slice.
 
 **Blueprint:** [Browse the formalization blueprint](blueprint/README.md).
 
@@ -19,7 +18,7 @@ chapter is proved; in the Infimum Loss chapter the infimum loss theorem is
 ready to state, and the stronger supervision-recovery target stays planned
 behind it and Full Supervision.
 
-To start a project, do not copy this one: Setup's `autoform project new` and
+To start a project, do not copy this one: `autoform project new` and
 `autoform init` write the layout with current pins. They write its CI too when
 they can determine an Autoform pin or are given one; see
-[workflow pins](../../../../autoform_cli/reference/project-setup.md#workflow-pins).
+[workflow pins](../../../autoform_cli/reference/project-setup.md#workflow-pins).

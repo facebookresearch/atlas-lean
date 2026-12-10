@@ -1,4 +1,0 @@
-interface:
-  display_name: "Setup"
-  short_description: "Prepare Lean, vault, CI, Pages, and opt-in Zulip sync"
-  default_prompt: "Use $setup to prepare this Lean repository, blueprint vault, verification CI, and GitHub Pages infrastructure without planning the mathematics."

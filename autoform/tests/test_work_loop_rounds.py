@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from autoform_cli.work_loop import sandbox
+from autoform_cli.work_loop.worker import SOLVE_ISSUE
 
 pytestmark = pytest.mark.skipif(os.name != "posix", reason="the work loop runs on Linux and macOS")
 
@@ -336,6 +337,8 @@ def world(tmp_path: Path) -> dict[str, Path]:
     git(seed, "init", "-q", "-b", "main")
     (seed / "README.md").write_text("project\n")
     (seed / "CONTRIBUTING.md").write_text("Be kind.\n")
+    (seed / SOLVE_ISSUE).parent.mkdir(parents=True)
+    (seed / SOLVE_ISSUE).write_text("# Solve one issue\n\n## A statement or proof task\n\nState or prove it.\n")
     git(seed, "add", "-A")
     git(seed, "-c", "user.name=Seed", "-c", "user.email=seed@example.invalid", "commit", "-q", "-m", "seed")
     for name in ("up/proj", "octo/proj"):
@@ -530,7 +533,11 @@ def test_a_round_opens_a_verified_pull_request_and_claims_its_task(world):
     assert home.name == "home-claude" and home.is_relative_to(world["root"] / "state")
     assert set(log[0]["home_entries"]) == {".", "..", ".claude.json", "claude-config", "tmp"}
     assert log[0]["other_key"] is None and log[0]["own_key"] == "the-agent-s-own"
-    assert "skills/formalize/references/leaf.md" in log[0]["prompt"]
+    # It follows the repository's own procedure, read in its checkout, and no skill of the engine's.
+    prompt = " ".join(log[0]["prompt"].split())
+    assert (f"`{SOLVE_ISSUE.as_posix()}#a-statement-or-proof-task` in this checkout (its section \"A statement or "
+            "proof task\")") in prompt
+    assert "skills/formalize" not in prompt and "leaf.md" not in prompt
     spent = [row for row in events(world) if row["event"] == "agent"]
     assert spent[0]["cost_usd"] == 1.5
 
@@ -1477,6 +1484,13 @@ def test_doctor_reports_each_requirement_with_its_fix_and_fails_only_what_stops_
     assert by_name["gh login"]["status"] == "ok" and "repo" in by_name["gh login"]["detail"]
     assert by_name["git identity"]["detail"] == "Octo Cat <octo@example.invalid>"
     assert by_name["agents"]["status"] == "ok" and by_name["fork"]["detail"] == "octo/proj"
+    assert by_name["procedure"] == {"name": "procedure", "status": "ok", "detail": SOLVE_ISSUE.as_posix(), "fix": ""}
+    (world["checkout"] / SOLVE_ISSUE).unlink()
+    without = json.loads(subprocess.run([*command, "--json"], env=env, capture_output=True, text=True,
+                                        timeout=300).stdout)
+    assert without["ok"] is False
+    assert {check["name"]: check for check in without["checks"]}["procedure"]["status"] == "fail"
+    git(world["checkout"], "checkout", "--", SOLVE_ISSUE.as_posix())
     git(world["checkout"], "config", "--unset", "user.email")
     state = gh_state(world)
     state["scopes"] = "read:org"
@@ -1485,6 +1499,17 @@ def test_doctor_reports_each_requirement_with_its_fix_and_fails_only_what_stops_
     assert failed.returncode == 1
     assert "FAIL  git identity" in failed.stdout and "config user.email" in failed.stdout
     assert "gh auth refresh -h github.com -s repo" in failed.stdout
+
+
+def test_the_loop_refuses_to_start_in_a_checkout_without_the_project_s_procedure(world):
+    # The author agent follows the repository's own procedure, so a checkout without it starts nothing: no GitHub
+    # call, no claim, no agent.
+    (world["checkout"] / SOLVE_ISSUE).unlink()
+    result = run_loop(world, check=False)
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert f"{SOLVE_ISSUE.as_posix()} is missing: the author agent follows the repository's own procedure" in result.stderr
+    assert not (world["root"] / "agent-log.jsonl").exists() and not claim_refs(world)
+    assert gh_state(world) == {"prs": {}}
 
 
 def test_a_dry_run_review_posts_nothing_and_keeps_its_text(world):
@@ -2065,9 +2090,10 @@ def test_the_supervisor_s_workers_run_the_installed_engine_whatever_their_direct
     assert not any(mark.exists() for mark in marks)
     stop = [row for row in events(world) if row["event"] == "supervisor-stop"]
     assert stop and stop[-1]["statuses"] == {"1": 0, "2": 0}, stop
-    # The agent a worker ran was told this engine's skills, and has this environment's autoform on its PATH.
+    # The agent a worker ran was told the project's own procedure, and has this environment's autoform on its PATH.
     root = Path(__file__).resolve().parents[1]
-    assert agent_log(world) and all(f"{root}/skills/" in entry["prompt"] for entry in agent_log(world))
+    assert agent_log(world) and all(SOLVE_ISSUE.as_posix() in entry["prompt"] and f"{root}/skills/" not in entry["prompt"]
+                                    for entry in agent_log(world))
     assert all(Path(entry["autoform"]).parent == Path(sys.executable).parent for entry in agent_log(world))
 
 

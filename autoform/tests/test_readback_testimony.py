@@ -6,7 +6,6 @@ import pytest
 
 from autoform_cli.readback import load_readbacks
 from autoform_cli.testimony import (
-    _MAX_STACKED_MARKS,
     _TEX_MAX_DEPTH,
     _TEX_MAX_LENGTH,
     TESTIMONY_MAX_BYTES,
@@ -257,36 +256,3 @@ def test_testimony_at_the_size_limit_is_checked_quickly(testimony: str) -> None:
     errors_in_testimony(testimony)
     typesetting_warnings(testimony)
     assert time.process_time() - started < 2
-
-
-def test_the_read_back_guide_states_the_rules_the_validator_applies() -> None:
-    """The guide's rewrites are typeset and differ from what they rewrite,
-    which is shown as typed, only in punctuation; the commands it names are
-    shown as typed; and its limits are the validator's, so the guide and the
-    validator cannot drift apart."""
-
-    guide = " ".join(
-        (Path(__file__).resolve().parent.parent / "skills/human-review/references/readback.md")
-        .read_text(encoding="utf-8")
-        .split()
-    )
-    spans = list(re.finditer(r"(?<!`)(`+)(?!`) ?(.*?) ?(?<!`)\1(?!`)", guide))
-    rewrites = [(one[2], other[2]) for one, other in zip(spans, spans[1:]) if guide[one.end() : other.start()] == ", not "]
-    assert len(rewrites) >= 2
-    for good, bad in rewrites:
-        assert not errors_in_testimony(good) and not typesetting_warnings(good) and typesetting_warnings(bad), (good, bad)
-        assert re.sub(r"\W", "", good) == re.sub(r"\W", "", bad), (good, bad)
-    # The commands the guide lists where it says what is shown as typed, up to the colon that ends the list.
-    tex_command = r"`(\\[A-Za-z,;]+)`"
-    named = max((re.findall(tex_command, shown) for shown in re.findall(r"shown as typed(.*?):\s", guide)), key=len)
-    assert len(named) >= 10
-    for command in named:
-        assert any(problem.startswith(_UNLISTED + command) for problem in formula_problems(f"a {command} b")), command
-    # Each limit the guide states, however it words it, is the validator's.
-    accents = ("no", "one", "two", "three", "four")[_MAX_STACKED_MARKS]
-    for found, limit in (
-        (re.findall(r"\b(\d+) KiB\b", guide), str(TESTIMONY_MAX_BYTES // 1024)),
-        (re.findall(r"\b(\d+) lines\b", guide), str(TESTIMONY_MAX_LINES)),
-        (re.findall(r"\b(\w+) accents\b", guide), accents),
-    ):
-        assert found and set(found) == {limit}, (found, limit)

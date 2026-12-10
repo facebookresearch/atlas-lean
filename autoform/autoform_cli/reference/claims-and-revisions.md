@@ -149,11 +149,10 @@ blueprint (step 6); Formalize carries out the Lean side (steps 1 to 5).
    `README.md`, keeping `lean` for `work impact`), and releases any claims. A
    `mathlib: true` article's call adds `--unset mathlib --unset
    mathlib_declaration --unset mathlib_file`, or, without `lean:`, is only
-   those. [Roadmap](../../skills/roadmap/SKILL.md#claims-and-revisions) adds
-   when to claim, rebase and report. The one exception, under the review marker,
-   is a rewording of only a formalized statement's English and TeX, which keeps
-   its assertions while `review check` finds its read-back cards current and
-   Agent Review approves the new text against them as a new `review_approved`.
+   those. The one exception, under the review marker, is a rewording of only a
+   formalized statement's English and TeX, which keeps its assertions while
+   `review check` finds its read-back cards current and Agent Review approves
+   the new text against them as a new `review_approved`.
 
 With the review marker, a commit that drops a declaration from an article's
 `lean:` also deletes that declaration's read-back cards under

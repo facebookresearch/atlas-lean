@@ -916,7 +916,7 @@ def test_the_scan_skips_only_lines_that_open_close_and_declare_nothing(monkeypat
     lines += ["#exit", "def after_exit : Nat := 0"]
     root = Path(__file__).resolve().parents[1]
     sources = {Path("Synthetic.lean"): "\n".join(lines) + "\n"}
-    for path in sorted([*(root / "tests/fixtures").rglob("*.lean"), *(root / "skills").rglob("*.lean")]):
+    for path in sorted((root / "tests/fixtures").rglob("*.lean")):
         if not any(part.startswith(".") for part in path.relative_to(root).parts):  # not a fixture's own build, .lake
             sources[path.relative_to(root)] = path.read_text(encoding="utf-8")
 

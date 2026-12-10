@@ -41,7 +41,7 @@ def example_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
     from mkdocs.config import load_config
 
     project = tmp_path_factory.mktemp("phone-back") / "example"
-    shutil.copytree(_REPO / "skills/setup/assets/cabannes-thesis-project", project)
+    shutil.copytree(_REPO / "tests/fixtures/cabannes-thesis-project", project)
     render_site(project / "blueprint", project / "site-src")
     build(load_config(config_file=str(project / "mkdocs.yml"), strict=False))
     return project / "site"

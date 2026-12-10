@@ -26,8 +26,7 @@ Testimony is plain text with TeX formulas between dollar signs, which
 the site. Loading accepts code points this Python's Unicode data leaves
 unassigned, which a write refuses, so a filed card loads the same under every
 Python. The user-facing rules are in the CLI reference's read-back cards
-section and in ``skills/human-review/references/readback.md``; the mechanics
-below are what they leave out.
+section; the mechanics below are what it leaves out.
 
 Paths. A card under an ``article_id`` records it and keeps its place when its
 article moves; that layout is deprecated, and read until 0.9.0. A card under a
