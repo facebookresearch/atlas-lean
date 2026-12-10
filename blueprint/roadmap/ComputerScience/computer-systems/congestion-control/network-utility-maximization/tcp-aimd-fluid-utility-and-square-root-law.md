@@ -22,14 +22,6 @@ and for the exact $(1 - q_r)$ fluid equation it is $x_r^* = \frac{\sqrt{2(1 - q_
 
 Setting $\dot{x}_r = 0$ in $\frac{1}{R_r^2} - \frac{1}{2} x_r^2 q_r = 0$ gives $x_r^* = \sqrt{2}/(R_r\sqrt{q_r})$; for the exact $(1 - q_r)$ form, setting $\dot{x}_r = 0$ gives $q_r (1 + \frac{1}{2} R_r^2 x_r^2) = 1$, whose positive solution is the stated rate.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - F. P. Kelly, "Mathematical Modelling of the Internet", in *Mathematics Unlimited — 2001 and Beyond*, Springer, 2001, pp. 685–702, [doi:10.1007/978-3-642-56478-9_35](https://doi.org/10.1007/978-3-642-56478-9_35), Section 4, Equations (10) and (13)–(15), Theorem 3.
