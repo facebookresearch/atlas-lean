@@ -128,9 +128,13 @@ private lemma kernel (n t : ℕ) (ht : t < n) (x y : ℝ) :
 arguments $x,y$ and integers $0 ≤ t < n$, the sum of $K_k(x)K_k(y)/\binom{n}{k}$ from
 $k=0$ through $t$ equals
 $(t + 1)(K_{t+1}(x)K_t(y)-K_t(x)K_{t+1}(y))/(2\binom{n}{t}(y - x))$.
-The normalization is $K_k(0)=\binom{n}{k}$. This specializes the Christoffel–Darboux kernel
-in the NIST Digital Library of Mathematical Functions, Eq. (18.2.12), to the binary case of
-Table 18.19.1. -/
+The normalization is $K_k(0)=\binom{n}{k}$.
+
+Source: NIST, [*Digital Library of Mathematical Functions*,
+(18.2.12)](https://dlmf.nist.gov/18.2#E12) and [Table
+18.19.1](https://dlmf.nist.gov/18.19#T1), release dated September 15, 2026, for the
+Christoffel–Darboux kernel and Krawtchouk orthogonality data; the displayed binary
+normalization is the specialization here. -/
 theorem binaryKrawtchouk_christoffelDarboux {n t : ℕ} (ht : t < n) {x y : ℝ} (hxy : x ≠ y) :
     let K' := fun k : ℕ => (binaryKrawtchouk n k).map (algebraMap ℚ ℝ)
     (∑ k ∈ range (t + 1), (K' k).eval x * (K' k).eval y / n.choose k) =
