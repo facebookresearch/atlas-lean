@@ -630,4 +630,54 @@ theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
   funext r
   cases r <;> simp [Function.update_apply, *]
 
+theorem exec_visA2a {n L : ℕ} {v : Regs Reg} {m a dm da rest : List Bool}
+    (hSV : v .SV = delimit a ++ delimit m ++ delimit da ++ delimit dm ++ rest)
+    (hM : v .M = []) (hA : v .A = []) (hDM : v .DM = []) (hDA : v .DA = []) (hY1 : v .Y1 = [])
+    (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v) :
+    Exec body Ω.Ret B n visA2a v
+      (update (update (update (update (update v .SV rest) .A a) .M m) .DA da) .DM dm) := by
+  have hb := hs .SV
+  rw [hSV] at hb
+  simp only [List.length_append, length_delimit] at hb
+  refine Exec.seq (exec_popBlk (B := B) (L := L) (l := a)
+    (rest := delimit m ++ delimit da ++ delimit dm ++ rest) (by decide) (by decide) (by decide)
+    (by simp [hSV]) hY1 (by omega) (by omega) hs (by bdt)) ?_
+  refine Exec.seq (exec_popBlk (B := B) (L := L) (l := m)
+    (rest := delimit da ++ delimit dm ++ rest) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1]) (by omega)
+    (by omega) (by bdt) (by bdt)) ?_
+  refine Exec.seq (exec_popBlk (B := B) (L := L) (l := da)
+    (rest := delimit dm ++ rest) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1]) (by omega)
+    (by omega) (by bdt) (by bdt)) ?_
+  refine (exec_popBlk (B := B) (L := L) (l := dm) (rest := rest) (by decide) (by decide)
+    (by decide) (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1])
+    (by omega) (by omega) (by bdt) (by bdt)).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, *]
+
+theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
+    (hSV : v .SV = delimit mx ++ delimit sm ++ rest) (hT : v .T = delimit a ++ delimit m ++ t)
+    (hMX : v .MX = []) (hSUM : v .SUM = []) (hY1 : v .Y1 = [])
+    (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v) :
+    Exec body Ω.Ret B n visA2b v
+      (update (update (update (update v .SV rest) .MX mx) .SUM sm) .T t) := by
+  have hb := hs .SV
+  rw [hSV] at hb
+  have hbT := hs .T
+  rw [hT] at hbT
+  simp only [List.length_append, length_delimit] at hb hbT
+  refine Exec.seq (exec_popBlk (B := B) (L := L) (l := mx) (rest := delimit sm ++ rest)
+    (by decide) (by decide) (by decide) (by simp [hSV]) hY1 (by omega) (by omega) hs
+    (by bdt)) ?_
+  refine Exec.seq (exec_popBlk (B := B) (L := L) (l := sm) (rest := rest) (by decide)
+    (by decide) (by decide) (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1])
+    (by omega) (by omega) (by bdt) (by bdt)) ?_
+  refine Exec.seq (exec_dropBlk (B := B) (L := L) (l := a) (rest := delimit m ++ t)
+    (by simp [Function.update_apply, hT]) (by omega) (by omega) (by bdt)) ?_
+  refine (exec_dropBlk (B := B) (L := L) (l := m) (rest := t)
+    (by simp [Function.update_apply]) (by omega) (by omega) (by bdt)).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, *]
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
