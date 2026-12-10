@@ -29,8 +29,9 @@ private lemma perspective_sum {A : Type*} [Fintype A] (a b : A → ℝ) {f : ℝ
   · exact sum_mul_comp_div_le hf S hn (fun x _ => ha x) (fun x hx =>
       lt_of_le_of_ne (hb x) (Ne.symm (mem_filter.mp hx).2))
 
-/-- **Revealing the mixing index in an f-divergence.** Mix pairs of finite output laws
-$(P_i,Q_i)$ using the same prior on $i$. The divergence of the joint laws with the index
+/-- **Revealing the mixing index in an f-divergence.** Let $f$ be convex on $[0,\infty)$. Mix
+pairs of finite output laws $(P_i,Q_i)$ using the same prior $\pi$ on $i$, and assume
+$P_i(a)=0$ whenever $Q_i(a)=0$ and $\pi(i)>0$. The divergence of the joint laws with the index
 revealed is the average of the component divergences; the divergence between the output
 mixtures is no greater. Zero-weight rows and shared zero atoms are allowed.
 
