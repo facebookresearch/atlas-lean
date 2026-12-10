@@ -6,7 +6,7 @@ $$
 \dim R[X] = \dim R + 1 ,
 $$
 
-where $\dim$ is the Krull dimension, with values in $\{-\infty, 0, 1, 2, \dots\} \cup \{\infty\}$ and the conventions $-\infty + 1 = -\infty$ and $\infty + 1 = \infty$. The zero ring is included: then $R[X]$ is also zero and both sides are $-\infty$.
+where $\dim$ is the Krull dimension, with values in $\{-\infty, 0, 1, 2, \dots\} \cup \{\infty\}$ and the conventions $-\infty + 1 = -\infty$ and $\infty + 1 = \infty$. No nonzero-ring hypothesis is required.
 
 ## Sources
 
