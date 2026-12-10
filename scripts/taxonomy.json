@@ -10258,7 +10258,7 @@
   "Mathlib/Geometry/Convex/Hull": {"to": "Geometry/convex-geometry", "title": "Convex sets and convex hulls"},
   "Mathlib/Geometry/Convex/Set": {"to": "Geometry/convex-geometry", "title": "Convex sets and convex hulls"},
   "Mathlib/Geometry/Convex/Star": {"to": "Geometry/convex-geometry", "title": "Star-convex sets"},
-  "Mathlib/Geometry/Diffeology": {"to": "Geometry/differential-geometry/diffeological-spaces", "title": "Diffeological spaces"},
+  "Mathlib/Geometry/Diffeology": {"to": "Geometry/differential-geometry/diffeological-spaces", "title": "Foundations of diffeology"},
   "Mathlib/Geometry/Euclidean/Altitude": {"to": "Geometry/euclidean-geometry/angles/euclidean-affine-spaces", "title": "Altitudes and heights of simplices"},
   "Mathlib/Geometry/Euclidean/Angle/Bisector": {"to": "Geometry/euclidean-geometry/angles/euclidean-affine-spaces", "title": "Angle bisectors and equidistance from subspaces"},
   "Mathlib/Geometry/Euclidean/Angle/Incenter": {"to": "Geometry/euclidean-geometry/incentres-and-excentres", "title": "Inscribed and escribed spheres of simplices"},
