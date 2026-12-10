@@ -27,6 +27,15 @@ open Metric (sphere)
 
 namespace WantedExt.Physics
 
+-- Named proofs of the side conditions of the `Fin 4` and `Fin 6` numerals and the real numeral
+-- `2` below, so that the public definitions mention these public theorems rather than private
+-- auxiliary proofs.
+public theorem neZero_four : NeZero (4 : ℕ) := ⟨by decide⟩
+public theorem neZero_six : NeZero (6 : ℕ) := ⟨by decide⟩
+public theorem atLeastTwo_two : Nat.AtLeastTwo 2 := ⟨le_refl 2⟩
+
+attribute [local instance 2000] neZero_four neZero_six atLeastTwo_two
+
 /-- Minkowski space `ℝ^{1,3}`, as a smooth manifold with its standard structure. -/
 public abbrev Minkowski := EuclideanSpace ℝ (Fin 4)
 
@@ -66,15 +75,21 @@ public noncomputable def iotaRep (x : Minkowski) : Ambient :=
 public noncomputable def nullQuadric : Set (ℙ ℝ Ambient) :=
   {p | ∃ X : Ambient, ∃ _hX : X ≠ 0, Projectivization.mk ℝ X _hX = p ∧ ambientQuad X = 0}
 
+-- The representative `(x, 1, η(x, x))` is nonzero.
+public theorem iotaRep_ne_zero (x : Minkowski) : iotaRep x ≠ 0 := by
+  intro h
+  have h4 := congrFun h 4
+  simp [iotaRep, repvec] at h4
+
+-- The point `[x : 1 : η(x, x)]` lies on the null quadric.
+public theorem iota_mem (x : Minkowski) :
+    Projectivization.mk ℝ (iotaRep x) (iotaRep_ne_zero x) ∈ nullQuadric := by
+  refine ⟨iotaRep x, iotaRep_ne_zero x, rfl, ?_⟩
+  simp [iotaRep, repvec, ambientQuad, minkowskiQuad]
+
 /-- The map `ι(x) = [x : 1 : η(x, x)]` from Minkowski space into `Q`. -/
 public noncomputable def iota (x : Minkowski) : ↥nullQuadric :=
-  have hne : iotaRep x ≠ 0 := by
-    intro h
-    have h4 := congrFun h 4
-    simp [iotaRep, repvec] at h4
-  have hmem : ambientQuad (iotaRep x) = 0 := by
-    simp [iotaRep, repvec, ambientQuad, minkowskiQuad]
-  ⟨Projectivization.mk ℝ (iotaRep x) hne, iotaRep x, hne, rfl, hmem⟩
+  ⟨Projectivization.mk ℝ (iotaRep x) (iotaRep_ne_zero x), iota_mem x⟩
 
 /-- Points `[X], [Y]` of `Q` are null separated when `B(X, Y) = 0`. -/
 public noncomputable def NullSeparated (p r : ℙ ℝ Ambient) : Prop :=
@@ -82,12 +97,15 @@ public noncomputable def NullSeparated (p r : ℙ ℝ Ambient) : Prop :=
     Projectivization.mk ℝ X _hX = p ∧ Projectivization.mk ℝ Y _hY = r ∧
     ambientBilin X Y = 0
 
+-- The representative `(0, 0, 1)` of the point at infinity is nonzero.
+public theorem repvec_zero_zero_one_ne_zero : repvec 0 0 1 ≠ 0 := by
+  intro h
+  have h5 := congrFun h 5
+  simp [repvec] at h5
+
 /-- The point at infinity `[0 : 0 : 1]`. -/
 public noncomputable def pointAtInfinity : ℙ ℝ Ambient :=
-  Projectivization.mk ℝ (repvec 0 0 1) (by
-    intro h
-    have h5 := congrFun h 5
-    simp [repvec] at h5)
+  Projectivization.mk ℝ (repvec 0 0 1) repvec_zero_zero_one_ne_zero
 
 /-- The set `{U ≠ 0}` of projective points with a representative of nonzero `U`. -/
 public noncomputable def U_nonzero : Set (ℙ ℝ Ambient) :=
@@ -96,24 +114,12 @@ public noncomputable def U_nonzero : Set (ℙ ℝ Ambient) :=
 /-- The antipodal map on `S^1`. -/
 public noncomputable def sphereNeg1 (x : ↥(sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)) :
     ↥(sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :=
-  ⟨-(x : EuclideanSpace ℝ (Fin 2)), by
-    have h := Metric.mem_sphere.mp x.2
-    refine Metric.mem_sphere.mpr ?_
-    rw [dist_eq_norm] at h ⊢
-    rw [sub_zero] at h
-    rw [sub_zero, norm_neg]
-    exact h⟩
+  -x
 
 /-- The antipodal map on `S^3`. -/
 public noncomputable def sphereNeg3 (x : ↥(sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)) :
     ↥(sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
-  ⟨-(x : EuclideanSpace ℝ (Fin 4)), by
-    have h := Metric.mem_sphere.mp x.2
-    refine Metric.mem_sphere.mpr ?_
-    rw [dist_eq_norm] at h ⊢
-    rw [sub_zero] at h
-    rw [sub_zero, norm_neg]
-    exact h⟩
+  -x
 
 /-- The product `S^1 × S^3`. -/
 public abbrev S1xS3 :=
@@ -123,10 +129,9 @@ public abbrev S1xS3 :=
 public noncomputable def antipode (p : S1xS3) : S1xS3 :=
   (sphereNeg1 p.1, sphereNeg3 p.2)
 
-/-- The antipodal relation on `S^1 × S^3`, identifying `x` with `-x`. -/
-public noncomputable def antipodalSetoid : Setoid S1xS3 where
-  r := fun x y => x = y ∨ x = antipode y
-  iseqv :=
+-- The antipodal relation on `S^1 × S^3` is an equivalence relation.
+public theorem antipodal_equivalence :
+    Equivalence (fun x y : S1xS3 => x = y ∨ x = antipode y) :=
     have hinv : ∀ p : S1xS3, antipode (antipode p) = p := fun p =>
       Prod.ext (Subtype.ext (neg_neg _)) (Subtype.ext (neg_neg _))
     ⟨fun x => Or.inl rfl,
@@ -143,6 +148,11 @@ public noncomputable def antipodalSetoid : Setoid S1xS3 where
          have h3 := congrArg antipode h2
          rw [hinv] at h3
          exact h1.trans h3⟩
+
+/-- The antipodal relation on `S^1 × S^3`, identifying `x` with `-x`. -/
+public noncomputable def antipodalSetoid : Setoid S1xS3 where
+  r := fun x y => x = y ∨ x = antipode y
+  iseqv := antipodal_equivalence
 
 /-- The quotient `(S^1 × S^3)/{±1}` by the diagonal antipodal map. -/
 public abbrev AntipodalQuot := Quotient antipodalSetoid
@@ -161,46 +171,72 @@ public noncomputable def HasMinkowskiSignature {E : Type} [AddCommGroup E] [Modu
 public noncomputable def equivOf (g : GL (Fin 6) ℝ) : Ambient ≃ₗ[ℝ] Ambient :=
   (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv
 
+-- The identity preserves `B`.
+public theorem o24_one_mem :
+    ∀ X Y, ambientBilin (equivOf 1 X) (equivOf 1 Y) = ambientBilin X Y := by
+  intro X Y
+  simp [equivOf]
+
+-- Products of matrices preserving `B` preserve `B`.
+public theorem o24_mul_mem {a b : GL (Fin 6) ℝ}
+    (ha : ∀ X Y, ambientBilin (equivOf a X) (equivOf a Y) = ambientBilin X Y)
+    (hb : ∀ X Y, ambientBilin (equivOf b X) (equivOf b Y) = ambientBilin X Y) :
+    ∀ X Y, ambientBilin (equivOf (a * b) X) (equivOf (a * b) Y) = ambientBilin X Y := by
+  intro X Y
+  have hmul : equivOf (a * b) = equivOf a * equivOf b := by
+    simp [equivOf, map_mul, LinearMap.GeneralLinearGroup.toLinearEquiv_mul]
+  rw [hmul, mul_apply_eq_comp, mul_apply_eq_comp]
+  exact (ha _ _).trans (hb _ _)
+
+-- Inverses of matrices preserving `B` preserve `B`.
+public theorem o24_inv_mem {a : GL (Fin 6) ℝ}
+    (ha : ∀ X Y, ambientBilin (equivOf a X) (equivOf a Y) = ambientBilin X Y) :
+    ∀ X Y, ambientBilin (equivOf a⁻¹ X) (equivOf a⁻¹ Y) = ambientBilin X Y := by
+  intro X Y
+  have hinv : equivOf a⁻¹ = (equivOf a).symm := by
+    simp only [equivOf, map_inv, LinearMap.GeneralLinearGroup.toLinearEquiv_inv]
+    rfl
+  have h := ha ((equivOf a).symm X) ((equivOf a).symm Y)
+  rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
+  rw [hinv]
+  exact h.symm
+
 /-- The group `O(2,4)` of invertible matrices preserving `B`, with the subspace topology. -/
 public noncomputable def O24 : Subgroup (GL (Fin 6) ℝ) where
   carrier := {g | ∀ X Y, ambientBilin (equivOf g X) (equivOf g Y) = ambientBilin X Y}
-  one_mem' := by
-    intro X Y
-    simp [equivOf]
-  mul_mem' := by
-    intro a b ha hb X Y
-    have hmul : equivOf (a * b) = equivOf a * equivOf b := by
-      simp [equivOf, map_mul, LinearMap.GeneralLinearGroup.toLinearEquiv_mul]
-    rw [hmul, mul_apply_eq_comp, mul_apply_eq_comp]
-    exact (ha _ _).trans (hb _ _)
-  inv_mem' := by
-    intro a ha X Y
-    have hinv : equivOf a⁻¹ = (equivOf a).symm := by
-      simp only [equivOf, map_inv, LinearMap.GeneralLinearGroup.toLinearEquiv_inv]
-      rfl
-    have h := ha ((equivOf a).symm X) ((equivOf a).symm Y)
-    rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
-    rw [hinv]
-    exact h.symm
+  one_mem' := o24_one_mem
+  mul_mem' := o24_mul_mem
+  inv_mem' := o24_inv_mem
+
+-- The linear map of an element of `O(2,4)` is injective.
+public theorem o24_injective (g : O24) :
+    Function.Injective (equivOf g.1 : Ambient →ₗ[ℝ] Ambient) :=
+  (equivOf g.1).injective
+
+-- An element of `O(2,4)` maps the null quadric to itself.
+public theorem o24Act_mem (g : O24) (p : ↥nullQuadric) :
+    Projectivization.map (equivOf g.1 : Ambient →ₗ[ℝ] Ambient) (o24_injective g) p.1 ∈
+      nullQuadric := by
+  obtain ⟨X, hX, heq, hq⟩ := p.2
+  have hne : equivOf g.1 X ≠ 0 := by
+    intro h0
+    apply hX
+    have h1 : (equivOf g.1).symm (equivOf g.1 X) = (equivOf g.1).symm 0 := by rw [h0]
+    simpa using h1
+  refine ⟨equivOf g.1 X, hne, ?_, ?_⟩
+  · rw [← heq, Projectivization.map_mk]
+    rfl
+  · have hB := g.2 X X
+    have hquad : ∀ Z : Ambient, ambientQuad Z = ambientBilin Z Z := by
+      intro Z
+      simp [ambientQuad, ambientBilin]
+      ring
+    rw [hquad, hB, ← hquad, hq]
 
 /-- The action of `O(2,4)` on `Q` induced by its linear action. -/
 public noncomputable def o24Act (g : O24) (p : ↥nullQuadric) : ↥nullQuadric :=
-  ⟨Projectivization.map (equivOf g.1 : Ambient →ₗ[ℝ] Ambient) (equivOf g.1).injective p.1, by
-    obtain ⟨X, hX, heq, hq⟩ := p.2
-    have hne : equivOf g.1 X ≠ 0 := by
-      intro h0
-      apply hX
-      have h1 : (equivOf g.1).symm (equivOf g.1 X) = (equivOf g.1).symm 0 := by rw [h0]
-      simpa using h1
-    refine ⟨equivOf g.1 X, hne, ?_, ?_⟩
-    · rw [← heq, Projectivization.map_mk]
-      rfl
-    · have hB := g.2 X X
-      have hquad : ∀ Z : Ambient, ambientQuad Z = ambientBilin Z Z := by
-        intro Z
-        simp [ambientQuad, ambientBilin]
-        ring
-      rw [hquad, hB, ← hquad, hq]⟩
+  ⟨Projectivization.map (equivOf g.1 : Ambient →ₗ[ℝ] Ambient) (o24_injective g) p.1,
+    o24Act_mem g p⟩
 
 /-- Minkowski space embeds conformally as an open dense subset of the projective null quadric of
 `ℝ^{2,4}`, a compact manifold diffeomorphic to `(S^1 × S^3)/{±1\}` with its standard smooth
