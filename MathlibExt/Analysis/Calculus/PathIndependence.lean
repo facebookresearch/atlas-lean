@@ -46,10 +46,12 @@ continuous real-valued linear one-form on a subset $S$ of a real normed space: $
 a continuous linear functional at each point, depending continuously on $x\in S$. If a path
 $\gamma:[0,1]\to S$ is continuously differentiable on the closed pieces of a finite subdivision,
 then $t\mapsto\omega(\gamma(t))(\gamma'(t))$ is integrable on $[0,1]$. The derivative is taken
-relative to the parameter interval and a value of zero is used where it does not exist. Derived
-here from Lebl, *Basic Analysis II*, v6.3, §9.2, Definitions 9.2.1 (p. 71) and 9.2.9 (p. 74): the
-source uses
-Euclidean spaces, arbitrary compact parameter intervals, and nonzero velocity on each piece. -/
+relative to the parameter interval and a value of zero is used where it does not exist.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.2, Definitions 9.2.1
+(p. 71) and 9.2.9 (p. 74). The source uses Euclidean spaces, arbitrary compact parameter intervals
+and nonzero velocity on each piece; the real normed-space version on $[0,1]$ allowing zero velocity
+is derived here. -/
 theorem curveIntegrable_of_isPiecewiseC1 (hγ : γ.IsPiecewiseC1) (hγs : range γ ⊆ s)
     (hω : ContinuousOn ω s) : CurveIntegrable ω γ := by
   obtain ⟨n, p, hm, h0, hn, hC⟩ := hγ
@@ -58,14 +60,17 @@ theorem curveIntegrable_of_isPiecewiseC1 (hγ : γ.IsPiecewiseC1) (hγs : range 
       (hC k hk) hω hγs)
   simpa [CurveIntegrable, h0, hn] using h
 
-/-- **Integral of an exact one-form along a piecewise differentiable path.** Consider a real
-normed space, a subset $U$, a continuous one-form $\omega$ on $U$ with real values, and a
-real function $F$ with Fréchet derivative $\omega(x)$ at every $x\in U$. A path $\gamma$ in $U$
-from $a$ to $b$, continuously differentiable on each closed piece of a finite subdivision of
-$[0,1]$, satisfies $\int_\gamma\omega=F(b)-F(a)$. The integral uses $\omega(\gamma(t))$ applied
-to the velocity. Derived here from Lebl, *Basic Analysis II*, v6.3, §9.3, Proposition 9.3.3,
-pp. 84–85: the source uses a path connected open Euclidean domain and nonzero velocities on each
-piece. -/
+/-- **Integral of an exact one-form along a piecewise differentiable path.** Consider a real normed
+space $E$, a subset $U$, a continuous one-form $\omega$ on $U$ with real values, and a real
+function $F:E\to\mathbb R$ with ambient Fréchet derivative $\omega(x)$ at every $x\in U$. A path
+$\gamma$ in $U$ from $a$ to $b$, continuously differentiable on each closed piece of a finite
+subdivision of $[0,1]$, satisfies $\int_\gamma\omega=F(b)-F(a)$. The integral uses
+$\omega(\gamma(t))$ applied to the velocity.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.3, Proposition 9.3.3,
+pp. 84–85. The source uses path connected open Euclidean domains, arbitrary compact parameter
+intervals and nonzero velocities on the smooth pieces; the ambient-derivative form for arbitrary
+subsets and possibly stationary paths on $[0,1]$ is derived here. -/
 theorem curveIntegral_eq_sub_of_isPiecewiseC1 (hγ : γ.IsPiecewiseC1) (hγs : range γ ⊆ s)
     (hω : ContinuousOn ω s) {F : E → ℝ} (hF : ∀ x ∈ s, HasFDerivAt F (ω x) x) :
     curveIntegral ω γ = F b - F a := by
@@ -102,9 +107,12 @@ private theorem locally_segment (hs : IsOpen s) {x : E} (hx : x ∈ s) :
 /-- **Piecewise differentiable paths in open connected domains.** If $a$ and $b$ belong to an
 open preconnected subset $U$ of a real normed space, then a path in $U$ joins $a$ to $b$ and is
 continuously differentiable on the closed pieces of a finite subdivision of $[0,1]$. The two
-points may coincide and the path may stop. Derived here from Lebl, *Basic Analysis II*, v6.3,
-§9.3, p. 83, the connectedness observation preceding Proposition 9.3.3: the source uses Euclidean
-spaces and piecewise nonzero velocity. -/
+points may coincide and the path may stop.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.3, p. 83, the
+connectedness observation preceding Proposition 9.3.3. The source uses Euclidean spaces and
+piecewise nonzero velocity; the normed-space version with possible stops on $[0,1]$ is derived
+here. -/
 theorem exists_isPiecewiseC1_path_of_isPreconnected (hs : IsOpen s) (hc : IsPreconnected s)
     (ha : a ∈ s) (hb : b ∈ s) : ∃ γ : Path a b, γ.IsPiecewiseC1 ∧ range γ ⊆ s := by
   apply hc.induction₂ (fun x y => ∃ γ : Path x y, γ.IsPiecewiseC1 ∧ range γ ⊆ s) _ _ _ ha hb
@@ -122,9 +130,12 @@ a real normed space and $\omega$ a continuous field of continuous real-valued li
 on $U$. Its line integrals along any two piecewise $C^1$ paths in $U$ with the same endpoints
 agree if and only if some real function $F$ is $C^1$ on $U$ and satisfies $DF(x)=\omega(x)$
 throughout $U$. Paths use $[0,1]$ with finitely many closed pieces, and their velocities may
-vanish; the integral pairs the form with the velocity. Derived here from Lebl, *Basic Analysis II*,
-v6.3, §9.3, Proposition 9.3.3, pp. 84–85: the source uses a path connected Euclidean domain,
-arbitrary compact parameter intervals and nonzero velocities on each piece. -/
+vanish; the integral pairs the form with the velocity.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.3, Proposition 9.3.3,
+pp. 84–85. The source uses a path connected Euclidean domain, arbitrary compact parameter intervals
+and nonzero velocities on each piece; the stated real normed-space version allowing zero velocity
+on $[0,1]$ is derived here. -/
 theorem pathIndependent_iff_exists_potential (hs : IsOpen s) (hc : IsPreconnected s)
     (hω : ContinuousOn ω s) :
     (∀ ⦃x y : E⦄ (p q : Path x y), p.IsPiecewiseC1 → q.IsPiecewiseC1 →
@@ -167,9 +178,12 @@ normed space, and let $\omega$ be a continuous field of continuous real-valued l
 on $U$. Its integral around every closed piecewise $C^1$ path in $U$ is zero if and only if a
 real $C^1$ function on $U$ has Fréchet derivative $\omega$ at every point of $U$. Paths use
 $[0,1]$ with finitely many closed pieces, velocities may vanish, and the integral pairs the form
-with the velocity. Derived here from Lebl, *Basic Analysis II*, v6.3, §9.3, Proposition 9.3.4,
-pp. 85–86, which uses a path connected Euclidean domain, general compact parameter intervals
-and nonzero velocities on each piece. -/
+with the velocity.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.3, Proposition 9.3.4,
+pp. 85–86. The source uses a path connected Euclidean domain, general compact parameter intervals
+and nonzero velocities on each piece; the stated normed-space version allowing zero velocity on
+$[0,1]$ is derived here. -/
 theorem closed_path_integrals_zero_iff_exists_potential (hs : IsOpen s) (hc : IsPreconnected s)
     (hω : ContinuousOn ω s) :
     (∀ ⦃x : E⦄ (p : Path x x), p.IsPiecewiseC1 → range p ⊆ s → curveIntegral ω p = 0) ↔
