@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/MostowRigidityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e69180fea9e9b1c964774d38c24d438b8fb7310cb2dcf849fffd961670100b7f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: write the T1Space, LocallyCompactSpace and IsTopologicalRing instances on MatrixSum with inferInstance at the unfolded type instead of inferInstanceAs, so no public constant names a private auxiliary proof.", "upstream_commit": "cac129d63194ba3880cb5f885c7551412ca0e415", "upstream_sha256": "77e538abbafed4cdfec0e259ffc103b5207dbfe6a128d2dd9a8694471ad83f61"}
+  ]
+}
