@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch6Entry14LambertSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3fca0b1ab6339ae2a0fa4e9f335ff663a2ecb7dee2ce6093b246bcaa7a65766", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 61a182540 (Share bernoulliKernel through EulerMaclaurinFormula). Also #1039 pilot (#1977): merge private copies of the same lemma into one shared declaration. Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor repeated steps in Ramanujan Ch6 Entry 14 proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "0c37cb061a717e946439d967327b7d70202ef0e5610774fd7cae0674f88bcfe3"}
+  ]
+}
