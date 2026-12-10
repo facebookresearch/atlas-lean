@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RepetendTable/UnitSquares.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "54015532cf98b3c41c760d2a251a0cd4e8b2eb5c2b10f88eed6b8c70e5a8e96b", "rationale": "Prove card_coprime_not_sq_modEq_one and move it from WantedExt/NumberTheory/RepetendTableWanted.lean, preserving its name, statement and docstring."}
-  ]
-}

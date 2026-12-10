@@ -16,6 +16,7 @@ Julia set of a rational map have positive Lebesgue measure?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Dynamics.QuadraticJuliaSet
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
@@ -34,14 +35,6 @@ The existential is witnessed inside the quadratic family `z ↦ z² + c`, whose 
 boundary of the filled Julia set (points with bounded orbit); a quadratic polynomial is a rational
 map, so this implies the affirmative answer. Measure is Lebesgue measure on `ℂ`.
 -/
-
-/-- The filled Julia set of `z ↦ z ^ 2 + c`: the points whose forward orbit is bounded. -/
-def filledJuliaSet (c : ℂ) : Set ℂ :=
-  {z | ∃ R : ℝ, ∀ k : ℕ, ‖(fun w => w ^ 2 + c)^[k] z‖ ≤ R}
-
-/-- The Julia set of `z ↦ z ^ 2 + c`: the boundary of its filled Julia set. -/
-noncomputable def juliaSet (c : ℂ) : Set ℂ :=
-  frontier (filledJuliaSet c)
 
 /-- Lyubich's question (Stony Brook problem list, 1992), with a quadratic witness: some quadratic
 polynomial `z ↦ z ^ 2 + c` has a nowhere dense Julia set of positive Lebesgue measure. -/
