@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/WeakPNTArithmeticProgression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "97ac50ab1a3742e478efd96943d9619a71c6e82a0803381025b4789175836f21", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor out bound on |φ(q)ψ(t;q,b) - t| in weak PNT for APs (quality pass); no statement or docstring changes.", "upstream_sha256": "2db79b43c16863a65a370faeb8f20545ba828b3b96b559cca5a3dfd88ba82e14"}
+  ]
+}
