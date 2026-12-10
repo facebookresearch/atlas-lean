@@ -46,14 +46,14 @@ namespace NuijHomotopy
 variable {σ : Type*} [Fintype σ]
 
 /-- The product `β! = ∏ₗ (β l)!` of the factorials of the entries of `β`. -/
-noncomputable def facProd (β : σ →₀ ℕ) : ℝ := ∏ l, ((β l).factorial : ℝ)
+private noncomputable def facProd (β : σ →₀ ℕ) : ℝ := ∏ l, ((β l).factorial : ℝ)
 
-theorem facProd_pos (β : σ →₀ ℕ) : 0 < facProd β :=
+private theorem facProd_pos (β : σ →₀ ℕ) : 0 < facProd β :=
   Finset.prod_pos fun l _ => by positivity
 
-theorem facProd_zero : facProd (0 : σ →₀ ℕ) = 1 := by simp [facProd]
+private theorem facProd_zero : facProd (0 : σ →₀ ℕ) = 1 := by simp [facProd]
 
-theorem facProd_add_single (β : σ →₀ ℕ) (i : σ) :
+private theorem facProd_add_single (β : σ →₀ ℕ) (i : σ) :
     facProd (β + single i 1) = (β i + 1) * facProd β := by
   classical
   unfold facProd
@@ -65,21 +65,21 @@ theorem facProd_add_single (β : σ →₀ ℕ) (i : σ) :
   ring
 
 /-- The scaled coefficient `β! · [w^β] F`, the value at the origin of `∂^β F`. -/
-noncomputable def scoeff (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) : ℝ := facProd β * F.coeff β
+private noncomputable def scoeff (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) : ℝ := facProd β * F.coeff β
 
-theorem scoeff_add (F G : MvPolynomial σ ℝ) (β : σ →₀ ℕ) :
+private theorem scoeff_add (F G : MvPolynomial σ ℝ) (β : σ →₀ ℕ) :
     scoeff (F + G) β = scoeff F β + scoeff G β := by
   simp [scoeff, mul_add]
 
-theorem scoeff_smul (c : ℝ) (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) :
+private theorem scoeff_smul (c : ℝ) (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) :
     scoeff (c • F) β = c * scoeff F β := by
   simp [scoeff]; ring
 
-theorem scoeff_pderiv (F : MvPolynomial σ ℝ) (i : σ) (β : σ →₀ ℕ) :
+private theorem scoeff_pderiv (F : MvPolynomial σ ℝ) (i : σ) (β : σ →₀ ℕ) :
     scoeff (pderiv i F) β = scoeff F (β + single i 1) := by
   rw [scoeff, scoeff, coeff_pderiv, facProd_add_single]; ring
 
-theorem scoeff_X_mul_pderiv (F : MvPolynomial σ ℝ) (i j : σ) (β : σ →₀ ℕ) :
+private theorem scoeff_X_mul_pderiv (F : MvPolynomial σ ℝ) (i j : σ) (β : σ →₀ ℕ) :
     scoeff (X i * pderiv j F) β = (β i : ℝ) * scoeff F (β - single i 1 + single j 1) := by
   classical
   rw [scoeff, coeff_X_mul']
@@ -92,34 +92,37 @@ theorem scoeff_X_mul_pderiv (F : MvPolynomial σ ℝ) (i j : σ) (β : σ →₀
     simp; ring
   · simp [Finsupp.notMem_support_iff.1 h]
 
-theorem scoeff_shiftOp (θ : ℝ) (F : MvPolynomial σ ℝ) (i j : σ) (β : σ →₀ ℕ) :
+private theorem scoeff_shiftOp (θ : ℝ) (F : MvPolynomial σ ℝ) (i j : σ) (β : σ →₀ ℕ) :
     scoeff (shiftOp θ i j F) β = scoeff F β + θ * β i * scoeff F (β - single i 1 + single j 1) := by
   rw [shiftOp, scoeff_add, scoeff_smul, scoeff_X_mul_pderiv]; ring
 
-theorem scoeff_pos_iff (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) : 0 < scoeff F β ↔ 0 < F.coeff β := by
+private theorem scoeff_pos_iff (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) :
+    0 < scoeff F β ↔ 0 < F.coeff β := by
   rw [scoeff]
   exact ⟨fun h => pos_of_mul_pos_right h (facProd_pos β).le, mul_pos (facProd_pos β)⟩
 
-theorem scoeff_nonneg_iff (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) : 0 ≤ scoeff F β ↔ 0 ≤ F.coeff β := by
+private theorem scoeff_nonneg_iff (F : MvPolynomial σ ℝ) (β : σ →₀ ℕ) :
+    0 ≤ scoeff F β ↔ 0 ≤ F.coeff β := by
   rw [scoeff]
   exact ⟨fun h => nonneg_of_mul_nonneg_right h (facProd_pos β), mul_nonneg (facProd_pos β).le⟩
 
 /-- The matrix `(∂ⱼ ∂ₖ ∂^α F)(0)`; for `|α| = deg F - 2` this is the Hessian of the quadratic
 form `∂^α F`. -/
-noncomputable def coeffMatrix (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) : Matrix σ σ ℝ :=
+private noncomputable def coeffMatrix (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) : Matrix σ σ ℝ :=
   Matrix.of fun j k => scoeff F (α + single j 1 + single k 1)
 
-theorem coeffMatrix_apply (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) (j k : σ) :
+private theorem coeffMatrix_apply (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) (j k : σ) :
     coeffMatrix α F j k = scoeff F (α + single j 1 + single k 1) := rfl
 
-theorem coeffMatrix_isSymm (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) : (coeffMatrix α F).IsSymm := by
+private theorem coeffMatrix_isSymm (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) :
+    (coeffMatrix α F).IsSymm := by
   ext j k; simp [coeffMatrix, add_right_comm]
 
-theorem coeffMatrix_pderiv (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) (i : σ) :
+private theorem coeffMatrix_pderiv (α : σ →₀ ℕ) (F : MvPolynomial σ ℝ) (i : σ) :
     coeffMatrix α (pderiv i F) = coeffMatrix (α + single i 1) F := by
   ext j k; simp only [coeffMatrix, Matrix.of_apply, scoeff_pderiv]; congr 1; abel
 
-theorem hessian_eq_coeffMatrix {n : ℕ} (f : H n 2) : f.hessian = coeffMatrix 0 f.1 := by
+private theorem hessian_eq_coeffMatrix {n : ℕ} (f : H n 2) : f.hessian = coeffMatrix 0 f.1 := by
   have h1 : ∀ j : Fin n, facProd (single j 1) = 1 := fun j => by
     simpa [facProd_zero] using facProd_add_single (0 : Fin n →₀ ℕ) j
   ext j k
@@ -128,19 +131,19 @@ theorem hessian_eq_coeffMatrix {n : ℕ} (f : H n 2) : f.hessian = coeffMatrix 0
   · subst h; rw [← Finsupp.single_add]; norm_num
   · simp [h]
 
-theorem bform_eq_sum (A : Matrix σ σ ℝ) (x y : σ → ℝ) :
+private theorem bform_eq_sum (A : Matrix σ σ ℝ) (x y : σ → ℝ) :
     bform A x y = ∑ j, ∑ k, x j * A j k * y k := by
   simp [bform, dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc]
 
-theorem bform_piSingle_left [DecidableEq σ] (A : Matrix σ σ ℝ) (m : σ) (y : σ → ℝ) :
+private theorem bform_piSingle_left [DecidableEq σ] (A : Matrix σ σ ℝ) (m : σ) (y : σ → ℝ) :
     bform A (Pi.single m 1) y = ∑ k, A m k * y k := by
   simp [bform_eq_sum, Pi.single_apply]
 
-theorem bform_piSingle_right [DecidableEq σ] (A : Matrix σ σ ℝ) (m : σ) (x : σ → ℝ) :
+private theorem bform_piSingle_right [DecidableEq σ] (A : Matrix σ σ ℝ) (m : σ) (x : σ → ℝ) :
     bform A x (Pi.single m 1) = ∑ j, x j * A j m := by
   simp [bform_eq_sum, Pi.single_apply]
 
-theorem scoeff_shiftOp_add_single_add_single [DecidableEq σ] (θ : ℝ) (F : MvPolynomial σ ℝ)
+private theorem scoeff_shiftOp_add_single_add_single [DecidableEq σ] (θ : ℝ) (F : MvPolynomial σ ℝ)
     {i m : σ} (him : i ≠ m) (α : σ →₀ ℕ) (j k : σ) :
     scoeff (shiftOp θ i m F) (α + single j 1 + single k 1) =
       scoeff F (α + single j 1 + single k 1) +
@@ -175,7 +178,7 @@ theorem scoeff_shiftOp_add_single_add_single [DecidableEq σ] (θ : ℝ) (F : Mv
     · simp
   linear_combination θ * e1 + θ * e2 + θ * e3
 
-theorem bform_coeffMatrix_shiftOp [DecidableEq σ] (θ : ℝ) (F : MvPolynomial σ ℝ) {i m : σ}
+private theorem bform_coeffMatrix_shiftOp [DecidableEq σ] (θ : ℝ) (F : MvPolynomial σ ℝ) {i m : σ}
     (him : i ≠ m) (α : σ →₀ ℕ) (x y : σ → ℝ) :
     bform (coeffMatrix α (shiftOp θ i m F)) x y = bform (coeffMatrix α F) x y +
       θ * ((α i : ℝ) * bform (coeffMatrix (α - single i 1 + single m 1) F) x y +
@@ -207,7 +210,7 @@ theorem bform_coeffMatrix_shiftOp [DecidableEq σ] (θ : ℝ) (F : MvPolynomial 
   rw [h3, h4]
   ring
 
-theorem eq_zero_of_forall_mul_add_sq_nonneg {b c : ℝ} (h : ∀ t : ℝ, 0 ≤ t * b + t ^ 2 * c) :
+private theorem eq_zero_of_forall_mul_add_sq_nonneg {b c : ℝ} (h : ∀ t : ℝ, 0 ≤ t * b + t ^ 2 * c) :
     b = 0 := by
   by_contra hb
   have hs : 0 < |c| + 1 := by positivity
@@ -223,13 +226,13 @@ theorem eq_zero_of_forall_mul_add_sq_nonneg {b c : ℝ} (h : ∀ t : ℝ, 0 ≤ 
 
 variable {Q : Matrix σ σ ℝ}
 
-theorem bform_add_smul_self (hQ : Q.IsSymm) (u e : σ → ℝ) (t : ℝ) :
+private theorem bform_add_smul_self (hQ : Q.IsSymm) (u e : σ → ℝ) (t : ℝ) :
     bform Q (u + t • e) (u + t • e) =
       bform Q u u + t * (2 * bform Q e u) + t ^ 2 * bform Q e e := by
   simp only [bform_add_left, bform_add_right, bform_smul_left, bform_smul_right, bform_comm hQ u e]
   ring
 
-theorem nonpos_of_atMostOnePos (h : AtMostOnePos Q) {p w : σ → ℝ} (hp : 0 < bform Q p p)
+private theorem nonpos_of_atMostOnePos (h : AtMostOnePos Q) {p w : σ → ℝ} (hp : 0 < bform Q p p)
     (hpw : bform Q p w = 0) : bform Q w w ≤ 0 := by
   have := h p w hp
   rw [hpw] at this
@@ -237,7 +240,7 @@ theorem nonpos_of_atMostOnePos (h : AtMostOnePos Q) {p w : σ → ℝ} (hp : 0 <
   have := mul_pos hp (lt_of_not_ge hw)
   linarith
 
-theorem bform_eq_zero_of_atMostOnePos (hQ : Q.IsSymm) (h : AtMostOnePos Q) {p u : σ → ℝ}
+private theorem bform_eq_zero_of_atMostOnePos (hQ : Q.IsSymm) (h : AtMostOnePos Q) {p u : σ → ℝ}
     (hp : 0 < bform Q p p) (hpu : bform Q p u = 0) (huu : bform Q u u = 0) (w : σ → ℝ) :
     bform Q w u = 0 := by
   set s := bform Q p w / bform Q p p
@@ -257,25 +260,25 @@ theorem bform_eq_zero_of_atMostOnePos (hQ : Q.IsSymm) (h : AtMostOnePos Q) {p u 
   rw [bform_comm hQ, hw, bform_add_right, bform_smul_right, hz, bform_comm hQ u p, hpu]; ring
 
 /-- Some point of the line `x e - v` has negative value. -/
-def NegLine (Q : Matrix σ σ ℝ) (e v : σ → ℝ) : Prop :=
+private def NegLine (Q : Matrix σ σ ℝ) (e v : σ → ℝ) : Prop :=
   ∃ x : ℝ, bform Q (x • e - v) (x • e - v) < 0
 
 /-- The point of the line `x e - v` that is `Q`-orthogonal to `e`. -/
-noncomputable def minPt (Q : Matrix σ σ ℝ) (e v : σ → ℝ) : σ → ℝ :=
+private noncomputable def minPt (Q : Matrix σ σ ℝ) (e v : σ → ℝ) : σ → ℝ :=
   (bform Q e v / bform Q e e) • e - v
 
-theorem bform_minPt {e : σ → ℝ} (v : σ → ℝ) (he : bform Q e e ≠ 0) :
+private theorem bform_minPt {e : σ → ℝ} (v : σ → ℝ) (he : bform Q e e ≠ 0) :
     bform Q e (minPt Q e v) = 0 := by
   rw [minPt, bform_sub_right, bform_smul_right]; field_simp; ring
 
-theorem bform_line (hQ : Q.IsSymm) {e : σ → ℝ} (v : σ → ℝ) (he : bform Q e e ≠ 0) (x : ℝ) :
+private theorem bform_line (hQ : Q.IsSymm) {e : σ → ℝ} (v : σ → ℝ) (he : bform Q e e ≠ 0) (x : ℝ) :
     bform Q (x • e - v) (x • e - v) = bform Q (minPt Q e v) (minPt Q e v) +
       (x - bform Q e v / bform Q e e) ^ 2 * bform Q e e := by
   have : x • e - v = minPt Q e v + (x - bform Q e v / bform Q e e) • e := by
     simp only [minPt, sub_smul]; abel
   rw [this, bform_add_smul_self hQ, bform_minPt v he]; ring
 
-theorem negLine_iff (hQ : Q.IsSymm) {e : σ → ℝ} (v : σ → ℝ) (he : 0 < bform Q e e) :
+private theorem negLine_iff (hQ : Q.IsSymm) {e : σ → ℝ} (v : σ → ℝ) (he : 0 < bform Q e e) :
     NegLine Q e v ↔ bform Q (minPt Q e v) (minPt Q e v) < 0 := by
   constructor
   · rintro ⟨x, hx⟩
@@ -284,7 +287,8 @@ theorem negLine_iff (hQ : Q.IsSymm) {e : σ → ℝ} (v : σ → ℝ) (he : 0 < 
   · intro h
     exact ⟨_, h⟩
 
-theorem coeffMatrix_row {α : σ →₀ ℕ} {i m : σ} (hα : α i ≠ 0) (F : MvPolynomial σ ℝ) (k : σ) :
+private theorem coeffMatrix_row {α : σ →₀ ℕ} {i m : σ} (hα : α i ≠ 0) (F : MvPolynomial σ ℝ)
+    (k : σ) :
     coeffMatrix (α - single i 1 + single m 1) F i k = coeffMatrix α F m k := by
   classical
   simp only [coeffMatrix_apply]
@@ -293,12 +297,12 @@ theorem coeffMatrix_row {α : σ →₀ ℕ} {i m : σ} (hα : α i ≠ 0) (F : 
   split_ifs <;> subst_vars <;> omega
 
 omit [Fintype σ] in
-theorem shift_apply_single {i m : σ} (him : i ≠ m) {α : σ →₀ ℕ} :
+private theorem shift_apply_single {i m : σ} (him : i ≠ m) {α : σ →₀ ℕ} :
     (α - single i 1 + single m 1 : σ →₀ ℕ) i = α i - 1 := by
   classical
   simp [him]
 
-theorem alpha_term_nonpos [DecidableEq σ] {α : σ →₀ ℕ} {i m : σ} (F : MvPolynomial σ ℝ)
+private theorem alpha_term_nonpos [DecidableEq σ] {α : σ →₀ ℕ} {i m : σ} (F : MvPolynomial σ ℝ)
     (h' : α i ≠ 0 → AtMostOnePos (coeffMatrix (α - single i 1 + single m 1) F) ∧
       0 < coeffMatrix (α - single i 1 + single m 1) F i i)
     {u : σ → ℝ} (heu : bform (coeffMatrix α F) (Pi.single m 1) u = 0) :
@@ -313,7 +317,7 @@ theorem alpha_term_nonpos [DecidableEq σ] {α : σ →₀ ℕ} {i m : σ} (F : 
     (nonpos_of_atMostOnePos h1 (by rwa [bform_single_single]) hrow)
 
 /-- Claim (I) in the proof of Brändén–Huh, Lemma 2.12. -/
-theorem negLine_shift [DecidableEq σ] {θ : ℝ} (hθ : 0 ≤ θ) (F : MvPolynomial σ ℝ) {i m : σ}
+private theorem negLine_shift [DecidableEq σ] {θ : ℝ} (hθ : 0 ≤ θ) (F : MvPolynomial σ ℝ) {i m : σ}
     (him : i ≠ m) {α : σ →₀ ℕ} (hpos : 0 < coeffMatrix α F m m)
     (h' : α i ≠ 0 → AtMostOnePos (coeffMatrix (α - single i 1 + single m 1) F) ∧
       0 < coeffMatrix (α - single i 1 + single m 1) F i i)
@@ -335,7 +339,7 @@ section Iterate
 
 variable [DecidableEq σ] {Fs : ℕ → MvPolynomial σ ℝ} {θ : ℝ} {i m : σ} {A : Set (σ →₀ ℕ)}
 
-theorem iterate_kernel (hθ : 0 < θ) (him : i ≠ m)
+private theorem iterate_kernel (hθ : 0 < θ) (him : i ≠ m)
     (hFs : ∀ k, Fs (k + 1) = shiftOp θ i m (Fs k))
     (hA : ∀ α ∈ A, α i ≠ 0 → α - single i 1 + single m 1 ∈ A)
     (hamop : ∀ k, ∀ α ∈ A, AtMostOnePos (coeffMatrix α (Fs k)))
@@ -386,7 +390,7 @@ theorem iterate_kernel (hθ : 0 < θ) (him : i ≠ m)
       (by rw [bform_single_single]; exact hdiag k _ hA' i) hrow huu _, huu⟩
 
 /-- Claim (II) in the proof of Brändén–Huh, Lemma 2.12. -/
-theorem negLine_iterate (hθ : 0 < θ) (him : i ≠ m)
+private theorem negLine_iterate (hθ : 0 < θ) (him : i ≠ m)
     (hFs : ∀ k, Fs (k + 1) = shiftOp θ i m (Fs k))
     (hA : ∀ α ∈ A, α i ≠ 0 → α - single i 1 + single m 1 ∈ A)
     (hamop : ∀ k, ∀ α ∈ A, AtMostOnePos (coeffMatrix α (Fs k)))
@@ -449,21 +453,21 @@ end Iterate
 
 variable {n d : ℕ}
 
-theorem weight_sub_single_add {α : Fin n →₀ ℕ} {i : Fin n} {t : ℕ} (h : t ≤ α i) :
+private theorem weight_sub_single_add {α : Fin n →₀ ℕ} {i : Fin n} {t : ℕ} (h : t ≤ α i) :
     weight 1 (α - single i t) + t = weight 1 α := by
   conv_rhs => rw [← tsub_add_cancel_of_le (single_le_iff.2 h : single i t ≤ α)]
   simp [Pi.one_def, ← degree_eq_weight_one]
 
-theorem weight_shift {α : Fin n →₀ ℕ} {i m : Fin n} {t : ℕ} (h : t ≤ α i) :
+private theorem weight_shift {α : Fin n →₀ ℕ} {i m : Fin n} {t : ℕ} (h : t ≤ α i) :
     (weight 1 (α - single i t + single m t) : ℕ) = weight 1 α := by
   have := weight_sub_single_add (i := i) h
   simp only [Pi.one_def, ← degree_eq_weight_one] at *
   rw [map_add, degree_single]; omega
 
-theorem le_weight (α : Fin n →₀ ℕ) (j : Fin n) : α j ≤ weight 1 α := by
+private theorem le_weight (α : Fin n →₀ ℕ) (j : Fin n) : α j ≤ weight 1 α := by
   rw [Pi.one_def, ← degree_eq_weight_one]; exact le_degree j α
 
-theorem atMostOnePos_coeffMatrix_of_mem_L : ∀ (k : ℕ) (f : H n (k + 2)), f ∈ L n (k + 2) →
+private theorem atMostOnePos_coeffMatrix_of_mem_L : ∀ (k : ℕ) (f : H n (k + 2)), f ∈ L n (k + 2) →
     ∀ α : Fin n →₀ ℕ, weight 1 α = k → AtMostOnePos (coeffMatrix α f.1)
   | 0, f, hf, α, hα => by
     rw [Pi.one_def, ← degree_eq_weight_one, degree_eq_zero_iff] at hα
@@ -480,13 +484,14 @@ theorem atMostOnePos_coeffMatrix_of_mem_L : ∀ (k : ℕ) (f : H n (k + 2)), f �
       (by have := weight_sub_single_add h1; omega)
     rwa [coeffMatrix_pderiv, tsub_add_cancel_of_le (single_le_iff.2 h1)] at h
 
-theorem pderiv_mem_P {k : ℕ} (f : H n (k + 1)) (hf : f ∈ P n (k + 1)) (i : Fin n) :
+private theorem pderiv_mem_P {k : ℕ} (f : H n (k + 1)) (hf : f ∈ P n (k + 1)) (i : Fin n) :
     (⟨pderiv i f.1, f.2.pderiv⟩ : H n k) ∈ P n k := fun β hβ => by
   change 0 < (pderiv i f.1).coeff β
   rw [coeff_pderiv]
   exact mul_pos (hf _ (by simp [Pi.one_def, ← degree_eq_weight_one] at hβ ⊢; omega)) (by positivity)
 
-theorem mem_strict_of_coeffMatrix (u : Fin n → ℝ) : ∀ (k : ℕ) (f : H n (k + 2)), f ∈ P n (k + 2) →
+private theorem mem_strict_of_coeffMatrix (u : Fin n → ℝ) :
+    ∀ (k : ℕ) (f : H n (k + 2)), f ∈ P n (k + 2) →
     (∀ α : Fin n →₀ ℕ, weight 1 α = k → StrictLorAt (coeffMatrix α f.1) u) → f ∈ Ŀ n (k + 2)
   | 0, f, hP, h =>
     (mem_strict_two_iff f).2 ⟨hP, u, by rw [hessian_eq_coeffMatrix]; exact h 0 (by simp)⟩
@@ -495,12 +500,12 @@ theorem mem_strict_of_coeffMatrix (u : Fin n → ℝ) : ∀ (k : ℕ) (f : H n (
       rw [coeffMatrix_pderiv]
       exact h _ (by simp [Pi.one_def, ← degree_eq_weight_one] at hα ⊢; omega)⟩
 
-theorem coeff_nonneg_of_mem_L {d : ℕ} {f : H n d} (hf : f ∈ L n d) (m : Fin n →₀ ℕ) :
+private theorem coeff_nonneg_of_mem_L {d : ℕ} {f : H n d} (hf : f ∈ L n d) (m : Fin n →₀ ℕ) :
     0 ≤ f.1.coeff m := by
   rcases d with _ | _ | _ | d
   exacts [hf.2 m, hf.2 m, hf.2 m, hf.1.2 m]
 
-theorem iterate_shiftOpH_val {d : ℕ} (θ : ℝ) (i j : Fin n) (k : ℕ) (f : H n d) :
+private theorem iterate_shiftOpH_val {d : ℕ} (θ : ℝ) (i j : Fin n) (k : ℕ) (f : H n d) :
     ((shiftOpH θ i j)^[k] f).1 = (shiftOp θ i j)^[k] f.1 := by
   induction k generalizing f with
   | zero => rfl
@@ -510,13 +515,14 @@ section Positivity
 
 variable {σ : Type*} [Fintype σ] {θ : ℝ} {F : MvPolynomial σ ℝ}
 
-theorem scoeff_le_scoeff_shiftOp (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) (i j : σ) (β : σ →₀ ℕ) :
+private theorem scoeff_le_scoeff_shiftOp (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) (i j : σ)
+    (β : σ →₀ ℕ) :
     scoeff F β ≤ scoeff (shiftOp θ i j F) β := by
   rw [scoeff_shiftOp]
   have := mul_nonneg (mul_nonneg hθ (Nat.cast_nonneg (β i))) (hF (β - single i 1 + single j 1))
   linarith
 
-theorem scoeff_iterate_nonneg (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) (i j : σ) (k : ℕ)
+private theorem scoeff_iterate_nonneg (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) (i j : σ) (k : ℕ)
     (β : σ →₀ ℕ) :
     0 ≤ scoeff ((shiftOp θ i j)^[k] F) β := by
   induction k generalizing β with
@@ -525,7 +531,7 @@ theorem scoeff_iterate_nonneg (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) 
     rw [Function.iterate_succ_apply']
     exact (ih β).trans (scoeff_le_scoeff_shiftOp hθ ih i j β)
 
-theorem scoeff_le_scoeff_iterate (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) (i j : σ) (k : ℕ)
+private theorem scoeff_le_scoeff_iterate (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F β) (i j : σ) (k : ℕ)
     (β : σ →₀ ℕ) :
     scoeff F β ≤ scoeff ((shiftOp θ i j)^[k] F) β := by
   induction k with
@@ -535,8 +541,8 @@ theorem scoeff_le_scoeff_iterate (hθ : 0 ≤ θ) (hF : ∀ β, 0 ≤ scoeff F �
     exact ih.trans (scoeff_le_scoeff_shiftOp hθ (scoeff_iterate_nonneg hθ hF i j k) i j β)
 
 /-- One unit moves from `j` to `i` under `1 + θ wᵢ ∂ⱼ`. -/
-theorem scoeff_shiftOp_move_pos (hθ : 0 < θ) (hF : ∀ β, 0 ≤ scoeff F β) {i j : σ} (hij : i ≠ j)
-    {γ : σ →₀ ℕ} (hγ : γ j ≠ 0) (hpos : 0 < scoeff F γ) :
+private theorem scoeff_shiftOp_move_pos (hθ : 0 < θ) (hF : ∀ β, 0 ≤ scoeff F β) {i j : σ}
+    (hij : i ≠ j) {γ : σ →₀ ℕ} (hγ : γ j ≠ 0) (hpos : 0 < scoeff F γ) :
     0 < scoeff (shiftOp θ i j F) (γ - single j 1 + single i 1) := by
   classical
   rw [scoeff_shiftOp]
@@ -550,7 +556,8 @@ theorem scoeff_shiftOp_move_pos (hθ : 0 < θ) (hF : ∀ β, 0 ≤ scoeff F β) 
   have := mul_pos (mul_pos hθ (lt_of_lt_of_le one_pos hi)) hpos
   linarith
 
-theorem scoeff_iterate_move_pos (hθ : 0 < θ) (hF : ∀ β, 0 ≤ scoeff F β) {i j : σ} (hij : i ≠ j) :
+private theorem scoeff_iterate_move_pos (hθ : 0 < θ) (hF : ∀ β, 0 ≤ scoeff F β) {i j : σ}
+    (hij : i ≠ j) :
     ∀ (k t : ℕ) (γ : σ →₀ ℕ), t ≤ k → t ≤ γ j → 0 < scoeff F γ →
       0 < scoeff ((shiftOp θ i j)^[k] F) (γ - single j t + single i t) := by
   classical
@@ -575,27 +582,27 @@ theorem scoeff_iterate_move_pos (hθ : 0 < θ) (hF : ∀ β, 0 ≤ scoeff F β) 
 end Positivity
 
 /-- The indices other than `m`. -/
-def others (m : Fin n) : List (Fin n) := (List.finRange n).filter (· ≠ m)
+private def others (m : Fin n) : List (Fin n) := (List.finRange n).filter (· ≠ m)
 
-theorem mem_others {m i : Fin n} : i ∈ others m ↔ i ≠ m := by simp [others]
+private theorem mem_others {m i : Fin n} : i ∈ others m ↔ i ≠ m := by simp [others]
 
 /-- `∏_{j ∈ ls} (1 + θ w_m ∂_j)^d`: concentrates the monomials of `g` on `w_m`. -/
-noncomputable def concOp (θ : ℝ) (m : Fin n) (ls : List (Fin n)) (g : H n d) : H n d :=
+private noncomputable def concOp (θ : ℝ) (m : Fin n) (ls : List (Fin n)) (g : H n d) : H n d :=
   ls.foldr (fun j h => (shiftOpH θ m j)^[d] h) g
 
 /-- `∏_{i ∈ ls} (1 + θ w_i ∂_m)^d`: the operator `T_n(θ, -)` of Brändén and Huh. -/
-noncomputable def nuijOp (θ : ℝ) (m : Fin n) (ls : List (Fin n)) (g : H n d) : H n d :=
+private noncomputable def nuijOp (θ : ℝ) (m : Fin n) (ls : List (Fin n)) (g : H n d) : H n d :=
   ls.foldr (fun i h => (shiftOpH θ i m)^[d] h) g
 
-theorem concOp_cons (θ : ℝ) (m j : Fin n) (ls : List (Fin n)) (g : H n d) :
+private theorem concOp_cons (θ : ℝ) (m j : Fin n) (ls : List (Fin n)) (g : H n d) :
     (concOp θ m (j :: ls) g).1 = (shiftOp θ m j)^[d] (concOp θ m ls g).1 := by
   rw [concOp, List.foldr_cons, iterate_shiftOpH_val]; rfl
 
-theorem nuijOp_cons (θ : ℝ) (m i : Fin n) (ls : List (Fin n)) (g : H n d) :
+private theorem nuijOp_cons (θ : ℝ) (m i : Fin n) (ls : List (Fin n)) (g : H n d) :
     (nuijOp θ m (i :: ls) g).1 = (shiftOp θ i m)^[d] (nuijOp θ m ls g).1 := by
   rw [nuijOp, List.foldr_cons, iterate_shiftOpH_val]; rfl
 
-theorem eq_single_of_eq_zero {γ : Fin n →₀ ℕ} {m : Fin n} (hw : weight 1 γ = d)
+private theorem eq_single_of_eq_zero {γ : Fin n →₀ ℕ} {m : Fin n} (hw : weight 1 γ = d)
     (hz : ∀ j, j ≠ m → γ j = 0) : γ = single m d := by
   have : γ = single m (γ m) := by
     ext l
@@ -606,8 +613,8 @@ theorem eq_single_of_eq_zero {γ : Fin n →₀ ℕ} {m : Fin n} (hw : weight 1 
   simp only [Pi.one_def, ← degree_eq_weight_one, degree_single] at hw
   rw [hw]
 
-theorem concOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d} (hg0 : ∀ β, 0 ≤ scoeff g.1 β)
-    {α : Fin n →₀ ℕ} (hα : weight 1 α = d) (hpos : 0 < scoeff g.1 α) :
+private theorem concOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
+    (hg0 : ∀ β, 0 ≤ scoeff g.1 β) {α : Fin n →₀ ℕ} (hα : weight 1 α = d) (hpos : 0 < scoeff g.1 α) :
     ∀ ls : List (Fin n), m ∉ ls → (∀ β, 0 ≤ scoeff (concOp θ m ls g).1 β) ∧
       ∃ γ, weight 1 γ = d ∧ 0 < scoeff (concOp θ m ls g).1 γ ∧ ∀ j ∈ ls, γ j = 0 := by
   intro ls
@@ -626,8 +633,8 @@ theorem concOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d} (hg0 : ∀ 
     · simp [hmj]
     · simp [Finsupp.single_apply, Ne.symm hlm, hγz l hl]
 
-theorem nuijOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {G : H n d} (hG0 : ∀ β, 0 ≤ scoeff G.1 β)
-    (hGp : 0 < scoeff G.1 (single m d)) :
+private theorem nuijOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {G : H n d}
+    (hG0 : ∀ β, 0 ≤ scoeff G.1 β) (hGp : 0 < scoeff G.1 (single m d)) :
     ∀ ls : List (Fin n), m ∉ ls → (∀ β, 0 ≤ scoeff (nuijOp θ m ls G).1 β) ∧
       ∀ β : Fin n →₀ ℕ, weight 1 β = d → (∀ l, l ∉ ls → l ≠ m → β l = 0) →
         0 < scoeff (nuijOp θ m ls G).1 β := by
@@ -657,19 +664,19 @@ theorem nuijOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {G : H n d} (hG0 : ∀ 
 
 section Shift
 
-theorem iterate_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (k : ℕ) {f : H n d}
+private theorem iterate_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (k : ℕ) {f : H n d}
     (hf : f ∈ L n d) : (shiftOpH θ i j)^[k] f ∈ L n d := by
   induction k with
   | zero => exact hf
   | succ k ih => rw [Function.iterate_succ_apply']; exact shiftOpH_mem_L ih hθ i j
 
-theorem concOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
+private theorem concOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
     (hf : f ∈ L n d) : concOp θ m ls f ∈ L n d := by
   induction ls with
   | nil => exact hf
   | cons j ls ih => exact iterate_mem_L hθ m j d ih
 
-theorem nuijOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
+private theorem nuijOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
     (hf : f ∈ L n d) : nuijOp θ m ls f ∈ L n d := by
   induction ls with
   | nil => exact hf
@@ -677,20 +684,22 @@ theorem nuijOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n))
 
 end Shift
 
-theorem mem_P_iff_scoeff (f : H n d) : f ∈ P n d ↔ ∀ β, weight 1 β = d → 0 < scoeff f.1 β := by
+private theorem mem_P_iff_scoeff (f : H n d) : f ∈ P n d ↔
+    ∀ β, weight 1 β = d → 0 < scoeff f.1 β := by
   simp only [Set.mem_ofPred_eq, scoeff_pos_iff]
 
-theorem scoeff_nonneg_of_mem_L {f : H n d} (hf : f ∈ L n d) (β : Fin n →₀ ℕ) : 0 ≤ scoeff f.1 β :=
+private theorem scoeff_nonneg_of_mem_L {f : H n d} (hf : f ∈ L n d) (β : Fin n →₀ ℕ) :
+    0 ≤ scoeff f.1 β :=
   (scoeff_nonneg_iff _ _).2 (coeff_nonneg_of_mem_L hf β)
 
-theorem iterate_mem_P {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (k : ℕ) {f : H n d}
+private theorem iterate_mem_P {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (k : ℕ) {f : H n d}
     (hf0 : ∀ β, 0 ≤ scoeff f.1 β) (hf : f ∈ P n d) : (shiftOpH θ i j)^[k] f ∈ P n d := by
   rw [mem_P_iff_scoeff] at hf ⊢
   intro β hβ
   rw [iterate_shiftOpH_val]
   exact lt_of_lt_of_le (hf β hβ) (scoeff_le_scoeff_iterate hθ hf0 i j k β)
 
-theorem nuijOp_mem_P {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
+private theorem nuijOp_mem_P {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
     (hf : f ∈ L n d) (hP : f ∈ P n d) : nuijOp θ m ls f ∈ P n d := by
   induction ls with
   | nil => exact hP
@@ -701,7 +710,7 @@ section Nuij
 
 variable {k : ℕ}
 
-theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
+private theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
     ∀ ls : List (Fin n), (∀ i ∈ ls, i ≠ m) → ∀ g : H n (k + 2), g ∈ L n (k + 2) →
       g ∈ P n (k + 2) → ∀ α : Fin n →₀ ℕ, weight 1 α = k → ∀ v : Fin n → ℝ,
         (∃ i ∈ ls, v i ≠ 0) → NegLine (coeffMatrix α (nuijOp θ m ls g).1) (Pi.single m 1) v := by
@@ -754,7 +763,7 @@ theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
       exact this _
 
 /-- **Brändén–Huh, Lemma 2.12** (Nuij homotopy). -/
-theorem nuijOp_mem_strict {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)}
+private theorem nuijOp_mem_strict {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)}
     (hgL : g ∈ L n (k + 2)) (hgP : g ∈ P n (k + 2)) :
     nuijOp θ m (others m) g ∈ Ŀ n (k + 2) := by
   have hP := nuijOp_mem_P hθ.le m (others m) hgL hgP
@@ -788,13 +797,13 @@ end Nuij
 
 section Cont
 
-theorem shiftOpH_eq (θ : ℝ) (i j : Fin n) (g : H n d) :
+private theorem shiftOpH_eq (θ : ℝ) (i j : Fin n) (g : H n d) :
     shiftOpH θ i j g = g + θ • (shiftOpH 1 i j g - g) := by
   apply Subtype.ext
   change shiftOp θ i j g.1 = g.1 + θ • (shiftOp 1 i j g.1 - g.1)
   simp [shiftOp]
 
-theorem continuous_shiftOpH (i j : Fin n) :
+private theorem continuous_shiftOpH (i j : Fin n) :
     Continuous fun p : ℝ × H n d => shiftOpH p.1 i j p.2 := by
   have e : (fun p : ℝ × H n d => shiftOpH p.1 i j p.2) =
       fun p => p.2 + p.1 • (shiftOpH 1 i j p.2 - p.2) := funext fun p => shiftOpH_eq _ _ _ _
@@ -803,7 +812,7 @@ theorem continuous_shiftOpH (i j : Fin n) :
     (((IsModuleTopology.continuous_of_linearMap (shiftOpH 1 i j)).comp continuous_snd).sub
       continuous_snd))
 
-theorem continuous_iterate_param {E : Type*} [TopologicalSpace E] {Φ : ℝ → E → E}
+private theorem continuous_iterate_param {E : Type*} [TopologicalSpace E] {Φ : ℝ → E → E}
     (hΦ : Continuous fun p : ℝ × E => Φ p.1 p.2) (k : ℕ) :
     Continuous fun p : ℝ × E => (Φ p.1)^[k] p.2 := by
   induction k with
@@ -812,7 +821,7 @@ theorem continuous_iterate_param {E : Type*} [TopologicalSpace E] {Φ : ℝ → 
     simp only [Function.iterate_succ_apply']
     exact hΦ.comp (continuous_fst.prodMk ih)
 
-theorem continuous_foldr_param {ι E : Type*} [TopologicalSpace E] {Φ : ι → ℝ → E → E}
+private theorem continuous_foldr_param {ι E : Type*} [TopologicalSpace E] {Φ : ι → ℝ → E → E}
     (hΦ : ∀ i, Continuous fun p : ℝ × E => Φ i p.1 p.2) (ls : List ι) :
     Continuous fun p : ℝ × E => ls.foldr (fun i h => Φ i p.1 h) p.2 := by
   induction ls with
@@ -822,10 +831,10 @@ theorem continuous_foldr_param {ι E : Type*} [TopologicalSpace E] {Φ : ι → 
 end Cont
 
 /-- The approximation `T(θ, T(θ, C(θ, g)))` of `g`, which tends to `g` as `θ → 0`. -/
-noncomputable def approxOp (θ : ℝ) (m : Fin n) (g : H n d) : H n d :=
+private noncomputable def approxOp (θ : ℝ) (m : Fin n) (g : H n d) : H n d :=
   nuijOp θ m (others m) (nuijOp θ m (others m) (concOp θ m (others m) g))
 
-theorem continuous_approxOp (m : Fin n) :
+private theorem continuous_approxOp (m : Fin n) :
     Continuous fun p : ℝ × H n d => approxOp p.1 m p.2 := by
   have hC : Continuous fun p : ℝ × H n d => concOp p.1 m (others m) p.2 :=
     continuous_foldr_param (Φ := fun j θ h => (shiftOpH θ m j)^[d] h)
@@ -837,7 +846,7 @@ theorem continuous_approxOp (m : Fin n) :
         (continuous_shiftOpH i m) d) _
   exact hT.comp (continuous_fst.prodMk (hT.comp (continuous_fst.prodMk hC)))
 
-theorem iterate_shiftOpH_zero (i j : Fin n) (k : ℕ) (g : H n d) :
+private theorem iterate_shiftOpH_zero (i j : Fin n) (k : ℕ) (g : H n d) :
     (shiftOpH 0 i j)^[k] g = g := by
   induction k with
   | zero => rfl
@@ -845,13 +854,13 @@ theorem iterate_shiftOpH_zero (i j : Fin n) (k : ℕ) (g : H n d) :
     rw [Function.iterate_succ_apply', ih]
     exact Subtype.ext (by simp [shiftOp])
 
-theorem iterate_shiftOpH_map_zero (θ : ℝ) (i j : Fin n) (k : ℕ) :
+private theorem iterate_shiftOpH_map_zero (θ : ℝ) (i j : Fin n) (k : ℕ) :
     (shiftOpH θ i j)^[k] (0 : H n d) = 0 := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', ih, map_zero]
 
-theorem approxOp_zero_left (m : Fin n) (g : H n d) : approxOp 0 m g = g := by
+private theorem approxOp_zero_left (m : Fin n) (g : H n d) : approxOp 0 m g = g := by
   have h1 : ∀ ls : List (Fin n), ∀ g : H n d, concOp 0 m ls g = g := fun ls g => by
     induction ls with
     | nil => rfl
@@ -862,7 +871,7 @@ theorem approxOp_zero_left (m : Fin n) (g : H n d) : approxOp 0 m g = g := by
     | cons j ls ih => exact (iterate_shiftOpH_zero j m d _).trans ih
   simp [approxOp, h1, h2]
 
-theorem approxOp_zero_right (θ : ℝ) (m : Fin n) : approxOp θ m (0 : H n d) = 0 := by
+private theorem approxOp_zero_right (θ : ℝ) (m : Fin n) : approxOp θ m (0 : H n d) = 0 := by
   have h1 : ∀ ls : List (Fin n), concOp θ m ls (0 : H n d) = 0 := fun ls => by
     induction ls with
     | nil => rfl
@@ -879,7 +888,7 @@ theorem approxOp_zero_right (θ : ℝ) (m : Fin n) : approxOp θ m (0 : H n d) =
 
 /-- For `g ≠ 0` with nonnegative coefficients and `θ > 0`, `T(θ, C(θ, g))` has positive
 coefficients. -/
-theorem inner_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
+private theorem inner_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
     (hg0 : ∀ β, 0 ≤ g.1.coeff β) (hg : g ≠ 0) :
     (∀ β, 0 ≤ scoeff (nuijOp θ m (others m) (concOp θ m (others m) g)).1 β) ∧
       nuijOp θ m (others m) (concOp θ m (others m) g) ∈ P n d := by
@@ -894,7 +903,7 @@ theorem inner_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
   exact ⟨h0', (mem_P_iff_scoeff _).2 fun β hβ => hp β hβ fun l hl hlm =>
     absurd (mem_others.2 hlm) hl⟩
 
-theorem approxOp_mem_P {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
+private theorem approxOp_mem_P {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
     (hg0 : ∀ β, 0 ≤ g.1.coeff β) (hg : g ≠ 0) : approxOp θ m g ∈ P n d := by
   obtain ⟨h0, hP⟩ := inner_pos hθ m hg0 hg
   have hm : m ∉ others m := fun h => mem_others.1 h rfl
@@ -903,28 +912,28 @@ theorem approxOp_mem_P {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
     (others m) hm
   exact (mem_P_iff_scoeff _).2 fun β hβ => hp β hβ fun l hl hlm => absurd (mem_others.2 hlm) hl
 
-theorem approxOp_mem_strict {k : ℕ} {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)}
+private theorem approxOp_mem_strict {k : ℕ} {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)}
     (hgL : g ∈ L n (k + 2)) (hg : g ≠ 0) :
     approxOp θ m g ∈ Ŀ n (k + 2) :=
   nuijOp_mem_strict hθ m
     (nuijOp_mem_L hθ.le m _ (concOp_mem_L hθ.le m _ hgL))
     (inner_pos hθ m (coeff_nonneg_of_mem_L hgL) hg).2
 
-theorem mem_closure_of_continuous {X : Type*} [TopologicalSpace X] {S : Set X} {φ : ℝ → X}
+private theorem mem_closure_of_continuous {X : Type*} [TopologicalSpace X] {S : Set X} {φ : ℝ → X}
     (hφ : Continuous φ) (hS : ∀ θ : ℝ, 0 < θ → φ θ ∈ S) : φ 0 ∈ closure S :=
   mem_closure_of_tendsto ((hφ.tendsto 0).mono_left nhdsWithin_le_nhds)
     (eventually_nhdsWithin_of_forall (s := Set.Ioi 0) fun θ (hθ : 0 < θ) => hS θ hθ)
 
 /-- The monomial `w_m ^ d` as an element of `H n d`. -/
-noncomputable def xpow (m : Fin n) (d : ℕ) : H n d :=
+private noncomputable def xpow (m : Fin n) (d : ℕ) : H n d :=
   ⟨X m ^ d, (mem_homogeneousSubmodule _ _).2 (isHomogeneous_X_pow m d)⟩
 
-theorem coeff_smul_xpow (c : ℝ) (m : Fin n) (β : Fin n →₀ ℕ) :
+private theorem coeff_smul_xpow (c : ℝ) (m : Fin n) (β : Fin n →₀ ℕ) :
     (c • xpow m d).1.coeff β = if single m d = β then c else 0 := by
   change (c • X m ^ d : MvPolynomial (Fin n) ℝ).coeff β = _
   simp [coeff_X_pow]
 
-theorem pderiv_smul_xpow (c : ℝ) (m i : Fin n) (k : ℕ) :
+private theorem pderiv_smul_xpow (c : ℝ) (m i : Fin n) (k : ℕ) :
     pderiv i (c • xpow m (k + 1)).1 =
       (c * ((k + 1 : ℝ) * if i = m then 1 else 0)) • (xpow m k).1 := by
   change pderiv i (c • X m ^ (k + 1) : MvPolynomial (Fin n) ℝ) = _ • X m ^ k
@@ -935,7 +944,7 @@ theorem pderiv_smul_xpow (c : ℝ) (m i : Fin n) (k : ℕ) :
     simp [nsmul_eq_mul, smul_eq_C_mul]
   · simp [Ne.symm h, h]
 
-theorem smul_xpow_mem_L (m : Fin n) : ∀ (k : ℕ) (c : ℝ), 0 ≤ c →
+private theorem smul_xpow_mem_L (m : Fin n) : ∀ (k : ℕ) (c : ℝ), 0 ≤ c →
     c • xpow m (k + 2) ∈ L n (k + 2)
   | 0, c, hc => by
     refine (mem_L_two_iff _).2 ⟨fun β => by rw [coeff_smul_xpow]; split_ifs <;> simp [hc],
@@ -964,7 +973,7 @@ theorem smul_xpow_mem_L (m : Fin n) : ∀ (k : ℕ) (c : ℝ), 0 ≤ c →
       congr 3
       push_cast; ring
 
-theorem continuous_approxOp_comp {Y : Type*} [TopologicalSpace Y] (m : Fin n) {f : Y → ℝ}
+private theorem continuous_approxOp_comp {Y : Type*} [TopologicalSpace Y] (m : Fin n) {f : Y → ℝ}
     {g : Y → H n d} (hf : Continuous f) (hg : Continuous g) :
     Continuous fun x => approxOp (f x) m (g x) := by
   have h1 := continuous_approxOp (d := d) m

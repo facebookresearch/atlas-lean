@@ -77,7 +77,7 @@ theorem iterPderiv_single (i : σ) (p : MvPolynomial σ ℝ) :
   simpa using iterPderiv_add_single 0 i p
 
 /-- Induction on exponent vectors, adding one unit vector at a time. -/
-theorem induction_add_single {P : (σ →₀ ℕ) → Prop} (h0 : P 0)
+private theorem induction_add_single {P : (σ →₀ ℕ) → Prop} (h0 : P 0)
     (hs : ∀ α i, P α → P (α + single i 1)) (α : σ →₀ ℕ) : P α := by
   refine Finsupp.induction α h0 fun a b f _ _ hf => ?_
   have key : ∀ k : ℕ, P (f + single a k) := by
@@ -139,18 +139,18 @@ theorem coeff_shiftOp_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coef
   · exact coeff_pderiv_nonneg hp j _
   · exact le_rfl
 
-theorem pderiv_X_mul_of_ne {i k : σ} (h : k ≠ i) (r : MvPolynomial σ ℝ) :
+private theorem pderiv_X_mul_of_ne {i k : σ} (h : k ≠ i) (r : MvPolynomial σ ℝ) :
     pderiv k (X i * r) = X i * pderiv k r := by
   classical
   simp [pderiv_X, Ne.symm h]
 
-theorem pderiv_X_mul_self (i : σ) (r : MvPolynomial σ ℝ) :
+private theorem pderiv_X_mul_self (i : σ) (r : MvPolynomial σ ℝ) :
     pderiv i (X i * r) = r + X i * pderiv i r := by
   classical
   simp [pderiv_X, add_comm]
 
 /-- A coefficient of `∂_b ∂_a p` witnessing that it is nonzero. -/
-theorem pderiv_pderiv_ne_zero {p : MvPolynomial σ ℝ} {γ : σ →₀ ℕ} (hγ : γ ∈ p.support)
+private theorem pderiv_pderiv_ne_zero {p : MvPolynomial σ ℝ} {γ : σ →₀ ℕ} (hγ : γ ∈ p.support)
     {a b : σ} (ha : 1 ≤ γ a) (hb : 1 ≤ (γ - single a 1 : σ →₀ ℕ) b) :
     pderiv b (pderiv a p) ≠ 0 := by
   intro h
@@ -250,18 +250,19 @@ theorem isLorQuad_iff {p : MvPolynomial (Fin n) ℝ} :
       (∀ m, 0 ≤ p.coeff m) ∧ AtMostOnePos (H.hessian ⟨p, hp⟩) :=
   ⟨fun ⟨hp, h⟩ => ⟨hp, (mem_L_two_iff _).1 h⟩, fun ⟨hp, h⟩ => ⟨hp, (mem_L_two_iff ⟨p, hp⟩).2 h⟩⟩
 
-theorem bform_hessian_mk_self {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2)
+private theorem bform_hessian_mk_self {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2)
     (u : Fin n → ℝ) : bform (H.hessian ⟨p, hp⟩) u u = 2 * eval u p :=
   bform_hessian_self ⟨p, hp⟩ u
 
-theorem hessian_mk_smul (c : ℝ) (p : MvPolynomial (Fin n) ℝ)
+private theorem hessian_mk_smul (c : ℝ) (p : MvPolynomial (Fin n) ℝ)
     (hp : p ∈ homogeneousSubmodule (Fin n) ℝ 2) (hcp : c • p ∈ homogeneousSubmodule (Fin n) ℝ 2) :
     H.hessian ⟨c • p, hcp⟩ = c • H.hessian ⟨p, hp⟩ := by
   ext a b
   simp [H.hessian, smul_eq_mul, Matrix.smul_apply]
   split_ifs <;> ring
 
-theorem hessian_mk_add (p q : MvPolynomial (Fin n) ℝ) (hp : p ∈ homogeneousSubmodule (Fin n) ℝ 2)
+private theorem hessian_mk_add (p q : MvPolynomial (Fin n) ℝ)
+    (hp : p ∈ homogeneousSubmodule (Fin n) ℝ 2)
     (hq : q ∈ homogeneousSubmodule (Fin n) ℝ 2) (hpq : p + q ∈ homogeneousSubmodule (Fin n) ℝ 2) :
     H.hessian ⟨p + q, hpq⟩ = H.hessian ⟨p, hp⟩ + H.hessian ⟨q, hq⟩ := by
   ext a b
@@ -270,7 +271,7 @@ theorem hessian_mk_add (p q : MvPolynomial (Fin n) ℝ) (hp : p ∈ homogeneousS
   split_ifs <;> ring
 
 /-- For a quadratic form `p`, `∂ⱼ p (v) = vᵀ H_p eⱼ`. -/
-theorem eval_pderiv_eq_bform {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2)
+private theorem eval_pderiv_eq_bform {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2)
     (v : Fin n → ℝ) (j : Fin n) :
     eval v (pderiv j p) = bform (H.hessian ⟨p, hp⟩) v (Pi.single j 1) := by
   have hk : ∀ k, eval v (pderiv k (pderiv j p)) = H.hessian ⟨p, hp⟩ k j := fun k => by
@@ -315,7 +316,7 @@ theorem hessian_nonpos_on_ker {q : H n 2} (hq : q ∈ L n 2) (j : Fin n)
 
 /-- A quadratic form with nonnegative coefficients that is nonpositive on the kernel of `∂ⱼ q`
 for some quadratic form `q` is Lorentzian. -/
-theorem isLorQuad_of_nonpos_on_ker {g q : MvPolynomial (Fin n) ℝ} (hg : g.IsHomogeneous 2)
+private theorem isLorQuad_of_nonpos_on_ker {g q : MvPolynomial (Fin n) ℝ} (hg : g.IsHomogeneous 2)
     (hc : ∀ m, 0 ≤ g.coeff m) (hq : q.IsHomogeneous 2) (j : Fin n)
     (h : ∀ v, eval v (pderiv j q) = 0 → eval v g ≤ 0) : IsLorQuad g := by
   refine isLorQuad_iff.2 ⟨hg, hc, atMostOnePos_of_nonpos_on_ker (hessian_isSymm _)
@@ -378,7 +379,7 @@ theorem isLorQuad_pderiv_add {C : MvPolynomial (Fin n) ℝ} {i j : Fin n}
 
 /-- Closedness of the Lorentzian quadratic forms along a ray: if `A + s B` is Lorentzian for every
 `s > 0`, so is `A`. -/
-theorem isLorQuad_of_forall_pos {A B : MvPolynomial (Fin n) ℝ} (hA : A.IsHomogeneous 2)
+private theorem isLorQuad_of_forall_pos {A B : MvPolynomial (Fin n) ℝ} (hA : A.IsHomogeneous 2)
     (h : ∀ s : ℝ, 0 < s → IsLorQuad (A + s • B)) : IsLorQuad A := by
   obtain ⟨hAB, -, -⟩ := isLorQuad_iff.1 (h 1 one_pos)
   have hB : B.IsHomogeneous 2 := by
@@ -410,7 +411,7 @@ section Leibniz
 
 variable {σ : Type*}
 
-theorem iterPderiv_X_mul_of_eq_zero {α : σ →₀ ℕ} {i : σ} (hα : α i = 0)
+private theorem iterPderiv_X_mul_of_eq_zero {α : σ →₀ ℕ} {i : σ} (hα : α i = 0)
     (q : MvPolynomial σ ℝ) : iterPderiv α (X i * q) = X i * iterPderiv α q := by
   induction α using induction_add_single with
   | h0 => simp
@@ -421,7 +422,7 @@ theorem iterPderiv_X_mul_of_eq_zero {α : σ →₀ ℕ} {i : σ} (hα : α i = 
     have h : α i = 0 := by simpa [single_apply, hk] using hα
     rw [iterPderiv_add_single, ih h, pderiv_X_mul_of_ne hk, iterPderiv_add_single]
 
-theorem iterPderiv_add_single_X_mul (β : σ →₀ ℕ) (i : σ) (q : MvPolynomial σ ℝ) :
+private theorem iterPderiv_add_single_X_mul (β : σ →₀ ℕ) (i : σ) (q : MvPolynomial σ ℝ) :
     iterPderiv (β + single i 1) (X i * q) =
       X i * iterPderiv (β + single i 1) q + ((β i : ℝ) + 1) • iterPderiv β q := by
   classical
@@ -452,7 +453,8 @@ variable {n : ℕ}
 
 /-- The partial derivatives of `(1 + s wᵢ ∂_{i'}) C` are Lorentzian quadratic forms when those of
 `C` are and `∂ᵢ ∂_{i'} C ≠ 0`. -/
-theorem isLorQuad_pderiv_shiftOp {C : MvPolynomial (Fin n) ℝ} (hd : ∀ k, IsLorQuad (pderiv k C))
+private theorem isLorQuad_pderiv_shiftOp {C : MvPolynomial (Fin n) ℝ}
+    (hd : ∀ k, IsLorQuad (pderiv k C))
     {i i' : Fin n} (hii' : pderiv i (pderiv i' C) ≠ 0) {s : ℝ} (hs : 0 ≤ s) (k : Fin n) :
     IsLorQuad (pderiv k (shiftOp s i i' C)) := by
   by_cases hk : k = i
@@ -588,7 +590,7 @@ theorem iterPderivH_mem_L_two_iff {d : ℕ} (α : Fin n →₀ ℕ) (hα : α.de
     (f : H n (d + 2)) : iterPderivH α hα f ∈ L n 2 ↔ IsLorQuad (iterPderiv α f.1) :=
   isLorQuad_iff_mem.symm
 
-theorem mem_L_add_three_iff {d : ℕ} (f : H n (d + 3)) :
+private theorem mem_L_add_three_iff {d : ℕ} (f : H n (d + 3)) :
     f ∈ L n (d + 3) ↔
       f ∈ M n (d + 3) ∧ ∀ i, (⟨pderiv i f.1, f.2.pderiv⟩ : H n (d + 2)) ∈ L n (d + 2) :=
   Iff.rfl
@@ -687,8 +689,8 @@ section Shift
 variable {n : ℕ}
 
 /-- The quadratic derivatives of `(1 + θ wᵢ ∂ⱼ) f` for `f ∈ L n (d + 2)`, as polynomials. -/
-theorem isLorQuad_iterPderiv_shiftOp {d : ℕ} {f : H n (d + 2)} (hf : f ∈ L n (d + 2)) {θ : ℝ}
-    (hθ : 0 ≤ θ) (i j : Fin n) (α : Fin n →₀ ℕ) (hα : α.degree = d) :
+private theorem isLorQuad_iterPderiv_shiftOp {d : ℕ} {f : H n (d + 2)} (hf : f ∈ L n (d + 2))
+    {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (α : Fin n →₀ ℕ) (hα : α.degree = d) :
     IsLorQuad (iterPderiv α (shiftOp θ i j f.1)) := by
   obtain ⟨-, hM, hL⟩ := (mem_L_iff_isLorQuad f).1 hf
   have e : iterPderiv α (shiftOp θ i j f.1) =

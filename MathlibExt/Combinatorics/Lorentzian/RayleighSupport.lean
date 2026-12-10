@@ -92,7 +92,7 @@ private theorem foldr_dirDeriv_rename (ρ : σ → σ) (us : List (σ → ℝ)) 
 
 /-- The `c`-Rayleigh inequality extends bilinearly from pairs of coordinate directions to pairs
 of nonnegative directions. -/
-theorem IsRayleigh.eval_mul_dirDeriv_dirDeriv_le {f : MvPolynomial σ ℝ}
+private theorem IsRayleigh.eval_mul_dirDeriv_dirDeriv_le {f : MvPolynomial σ ℝ}
     (hf : IsRayleigh c f) {us : List (σ → ℝ)} (hus : ∀ u ∈ us, 0 ≤ u) {u v w : σ → ℝ}
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) :
     eval w (us.foldr dirDeriv f) * eval w (dirDeriv u (dirDeriv v (us.foldr dirDeriv f))) ≤
@@ -176,25 +176,25 @@ coefficients this is the support of the translate `f (w + 𝟙)`. -/
 def lowerSupport (f : MvPolynomial σ ℝ) : Set (σ →₀ ℕ) := {δ | ∃ γ ∈ f.support, δ ≤ γ}
 
 omit [Fintype σ] in
-theorem mem_lowerSupport_of_le {f : MvPolynomial σ ℝ} {δ δ' : σ →₀ ℕ} (h : δ ≤ δ')
+private theorem mem_lowerSupport_of_le {f : MvPolynomial σ ℝ} {δ δ' : σ →₀ ℕ} (h : δ ≤ δ')
     (h' : δ' ∈ lowerSupport f) : δ ∈ lowerSupport f := by
   obtain ⟨γ, hγ, hle⟩ := h'
   exact ⟨γ, hγ, h.trans hle⟩
 
 omit [Fintype σ] in
-theorem mem_lowerSupport_of_mem {f : MvPolynomial σ ℝ} {γ : σ →₀ ℕ} (h : γ ∈ f.support) :
+private theorem mem_lowerSupport_of_mem {f : MvPolynomial σ ℝ} {γ : σ →₀ ℕ} (h : γ ∈ f.support) :
     γ ∈ lowerSupport f :=
   ⟨γ, h, le_rfl⟩
 
 omit [Fintype σ] in
-theorem mem_support_pderiv {f : MvPolynomial σ ℝ} {i : σ} {γ : σ →₀ ℕ} :
+private theorem mem_support_pderiv {f : MvPolynomial σ ℝ} {i : σ} {γ : σ →₀ ℕ} :
     γ ∈ (pderiv i f).support ↔ γ + single i 1 ∈ f.support := by
   rw [MvPolynomial.mem_support_iff, MvPolynomial.mem_support_iff, coeff_pderiv]
   have : ((γ i : ℝ) + 1) ≠ 0 := by positivity
   simp [this]
 
 omit [Fintype σ] in
-theorem mem_lowerSupport_pderiv {f : MvPolynomial σ ℝ} {i : σ} {δ : σ →₀ ℕ} :
+private theorem mem_lowerSupport_pderiv {f : MvPolynomial σ ℝ} {i : σ} {δ : σ →₀ ℕ} :
     δ ∈ lowerSupport (pderiv i f) ↔ δ + single i 1 ∈ lowerSupport f := by
   constructor
   · rintro ⟨γ, hγ, hle⟩
@@ -206,7 +206,7 @@ theorem mem_lowerSupport_pderiv {f : MvPolynomial σ ℝ} {i : σ} {δ : σ →�
 
 /-- Iterated contraction: for every exponent `μ` there is a `c`-Rayleigh polynomial (namely
 `∂^μ f`) whose lower support is the lower support of `f` shifted by `-μ`. -/
-theorem IsRayleigh.exists_lowerSupport_shift (μ : σ →₀ ℕ) :
+private theorem IsRayleigh.exists_lowerSupport_shift (μ : σ →₀ ℕ) :
     ∀ {f : MvPolynomial σ ℝ}, IsRayleigh c f → ∃ g : MvPolynomial σ ℝ, IsRayleigh c g ∧
       ∀ δ, δ ∈ lowerSupport g ↔ δ + μ ∈ lowerSupport f := by
   induction μ using Finsupp.induction_linear with

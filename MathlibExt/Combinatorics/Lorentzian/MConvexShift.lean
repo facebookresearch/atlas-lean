@@ -64,7 +64,7 @@ theorem coeff_shiftOp (θ : ℝ) (i j : σ) (f : MvPolynomial σ ℝ) (γ : σ �
   split_ifs <;> ring
 
 /-- `wᵢ ∂ⱼ f` is homogeneous of the same degree as `f`. -/
-theorem isHomogeneous_X_mul_pderiv {f : MvPolynomial σ ℝ} {d : ℕ} (hf : f.IsHomogeneous d)
+private theorem isHomogeneous_X_mul_pderiv {f : MvPolynomial σ ℝ} {d : ℕ} (hf : f.IsHomogeneous d)
     (i j : σ) : (X i * pderiv j f).IsHomogeneous d := by
   rcases d with _ | d
   · rw [pderiv_eq_zero_of_isHomogeneous_zero hf, mul_zero]

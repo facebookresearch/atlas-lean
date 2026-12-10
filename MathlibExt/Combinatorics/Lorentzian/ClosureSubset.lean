@@ -33,7 +33,7 @@ open MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials
 variable {n : ℕ}
 
 /-- The partial derivative `∂ᵢ : H n (d + 1) → H n d` as a linear map. -/
-noncomputable def pderivH (i : Fin n) (d : ℕ) : H n (d + 1) →ₗ[ℝ] H n d where
+private noncomputable def pderivH (i : Fin n) (d : ℕ) : H n (d + 1) →ₗ[ℝ] H n d where
   toFun f := ⟨pderiv i f.1, f.isHomogeneous.pderiv⟩
   map_add' f g := Subtype.ext <| by
     change pderiv i (f.1 + g.1) = pderiv i f.1 + pderiv i g.1
@@ -43,16 +43,17 @@ noncomputable def pderivH (i : Fin n) (d : ℕ) : H n (d + 1) →ₗ[ℝ] H n d 
     exact (pderiv i).map_smul c f.1
 
 @[simp]
-theorem pderivH_apply_val (i : Fin n) (d : ℕ) (f : H n (d + 1)) :
+private theorem pderivH_apply_val (i : Fin n) (d : ℕ) (f : H n (d + 1)) :
     (pderivH i d f).1 = pderiv i f.1 :=
   rfl
 
-theorem continuous_pderivH (i : Fin n) (d : ℕ) : Continuous (pderivH i d) :=
+private theorem continuous_pderivH (i : Fin n) (d : ℕ) : Continuous (pderivH i d) :=
   IsModuleTopology.continuous_of_linearMap (pderivH i d)
 
 /-- Partial derivatives of limits of strictly Lorentzian polynomials of degree at least three are
 limits of strictly Lorentzian polynomials. -/
-theorem pderivH_mem_closure_strict {d : ℕ} {f : H n (d + 3)} (hf : f ∈ closure (Ŀ n (d + 3)))
+private theorem pderivH_mem_closure_strict {d : ℕ} {f : H n (d + 3)}
+    (hf : f ∈ closure (Ŀ n (d + 3)))
     (i : Fin n) : pderivH i (d + 2) f ∈ closure (Ŀ n (d + 2)) :=
   map_mem_closure (continuous_pderivH i _) hf fun _ hg => pderiv_mem_strict hg i
 

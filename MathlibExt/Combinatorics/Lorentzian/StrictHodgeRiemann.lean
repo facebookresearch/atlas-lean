@@ -160,7 +160,7 @@ theorem bform_hessAt_self {f : MvPolynomial σ ℝ} {d : ℕ} (hf : f.IsHomogene
 /-! ### Nonnegative and positive coefficients -/
 
 omit [Fintype σ] in
-theorem eval_nonneg_of_coeff_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m)
+private theorem eval_nonneg_of_coeff_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m)
     {w : σ → ℝ} (hw : 0 ≤ w) : 0 ≤ eval w p := by
   rw [eval_eq]
   exact Finset.sum_nonneg fun m _ =>
@@ -181,7 +181,7 @@ theorem coeff_foldr_dirDeriv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤
       (hus u (by simp)) m
 
 omit [Fintype σ] in
-theorem coeff_pderiv_pos {p : MvPolynomial σ ℝ} {d : ℕ}
+private theorem coeff_pderiv_pos {p : MvPolynomial σ ℝ} {d : ℕ}
     (hpd : ∀ m : σ →₀ ℕ, Finsupp.weight 1 m = d + 1 → 0 < p.coeff m) (i : σ) (m : σ →₀ ℕ)
     (hm : Finsupp.weight 1 m = d) : 0 < (pderiv i p).coeff m := by
   rw [coeff_pderiv]
@@ -197,7 +197,7 @@ theorem coeff_dirDeriv_pos {p : MvPolynomial σ ℝ} {d : ℕ} (hp : ∀ m, 0 �
     ⟨k, Finset.mem_univ _, mul_pos hk (coeff_pderiv_pos hpd k m hm)⟩
 
 omit [Fintype σ] in
-theorem eval_pos_of_coeff_pos {p : MvPolynomial σ ℝ} {d : ℕ} (hp : ∀ m, 0 ≤ p.coeff m)
+private theorem eval_pos_of_coeff_pos {p : MvPolynomial σ ℝ} {d : ℕ} (hp : ∀ m, 0 ≤ p.coeff m)
     (hpd : ∀ m : σ →₀ ℕ, Finsupp.weight 1 m = d → 0 < p.coeff m) {w : σ → ℝ}
     (hw : w ∈ posCone) : 0 < eval w p := by
   classical
@@ -213,7 +213,7 @@ theorem eval_pos_of_coeff_pos {p : MvPolynomial σ ℝ} {d : ℕ} (hp : ∀ m, 0
 
 omit [Fintype σ] in
 /-- A polynomial that is homogeneous of degree at most one has vanishing second derivatives. -/
-theorem pderiv_pderiv_eq_zero {p : MvPolynomial σ ℝ} {d : ℕ} (hp : p.IsHomogeneous d)
+private theorem pderiv_pderiv_eq_zero {p : MvPolynomial σ ℝ} {d : ℕ} (hp : p.IsHomogeneous d)
     (hd : d ≤ 1) (i j : σ) : pderiv i (pderiv j p) = 0 := by
   have h : (pderiv j p).IsHomogeneous 0 := by
     have := hp.pderiv (i := j)
