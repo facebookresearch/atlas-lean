@@ -25,7 +25,7 @@ open Polynomial Finset
 /-- **Large Reed–Solomon lists from sparse high coefficients.** Let $F$ be a field of size $q$,
 let $α$ enumerate its elements, and let $k ≤ q$. Suppose each polynomial in a finite family
 $P$ has at least $t$ distinct zeros in $F$, and its nonzero coefficients have indices in
-$\{0,\ldots,k-1\}\cup S$ for a common set $S$ of at most $b$ indices. Some radius-$(q-t)$
+$\{0,\ldots,k-1\}\cup S$ for a common set $S$ of at most $b$ indices. Some radius-$\max\{q-t,0\}$
 Hamming ball contains $L$ distinct words of the full-length Reed–Solomon code of message
 dimension $k$ with $|P| ≤ q^b L$.
 
