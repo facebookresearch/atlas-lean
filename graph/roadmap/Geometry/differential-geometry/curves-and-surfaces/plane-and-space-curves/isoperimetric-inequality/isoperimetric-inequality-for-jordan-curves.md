@@ -16,9 +16,10 @@ $$
 
 Equality holds exactly for circles ([Equality in the isoperimetric inequality only for circles](equality-only-for-circles.md)). A formulation for Lipschitz parametrisations, with the length measured as one-dimensional Hausdorff measure, is the [isoperimetric inequality](../../../../convex-geometry/convex-bodies/extremal-volume-and-area-bounds/isoperimetric-inequality.md) in convex geometry.
 
-Source: T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, Theorem 3.10 and its proof, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32).
+Sources:
 
-Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [the Isoperimetric Inequality for regions bounded by a piecewise $C^1$ curve, p. 2](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=2), and [Hurwitz's proof, §6, pp. 13–14](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=13).
+- T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, [Chapter 1, §3.3, Theorem 3.10 and its proof, pp. 30–31](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=32).
+- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [the Isoperimetric Inequality for regions bounded by a piecewise $C^1$ curve, p. 2](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=2), and [Hurwitz's proof, §6, pp. 13–14](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=13).
 
 ## Depends on
 

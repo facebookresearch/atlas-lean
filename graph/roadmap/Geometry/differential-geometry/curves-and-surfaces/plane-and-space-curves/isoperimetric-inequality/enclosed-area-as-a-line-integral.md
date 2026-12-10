@@ -16,9 +16,10 @@ $$
 
 where the integrands are defined except at the finitely many $t_i$.
 
-Source: T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, Appendix, §2: [Green's Theorem for a region whose boundary is oriented with the region on its left, Theorem 2.6, p. 117](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=119), and [the three expressions for the area, Exercise A.2.5, p. 118](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=120).
+Sources:
 
-Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [§6, equation (10), p. 13](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=13), for the expression $\int x\,dy$ when the region is bounded by a piecewise $C^1$ curve.
+- T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, Appendix, §2: [Green's Theorem for a region whose boundary is oriented with the region on its left, Theorem 2.6, p. 117](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=119), and [the three expressions for the area, Exercise A.2.5, p. 118](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=120).
+- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [§6, equation (10), p. 13](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=13), for the expression $\int x\,dy$ when the region is bounded by a piecewise $C^1$ curve.
 
 ## Depends on
 
