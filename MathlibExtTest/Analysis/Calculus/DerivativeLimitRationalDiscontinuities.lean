@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Analysis.Calculus.DerivativeLimitRationalJumps
+import MathlibExt.Analysis.Calculus.DerivativeLimitRationalDiscontinuities
 import Mathlib.Data.Rat.Denumerable
 import Mathlib.NumberTheory.Real.Irrational
 
@@ -28,7 +28,7 @@ example : Tendsto (fun n : ℕ ↦ deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * 
     (𝓝 1) := by
   simpa using Real.abs_deriv_le_one_and_tendsto_deriv.2.1 0
 
--- At a nonzero point the derivatives tend to zero, so the limit jumps at the origin.
+-- At a nonzero point the derivatives tend to zero, so the limit is discontinuous at the origin.
 example : Tendsto (fun n : ℕ ↦ deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) 2) atTop
     (𝓝 0) := by
   simpa using Real.abs_deriv_le_one_and_tendsto_deriv.2.1 2
