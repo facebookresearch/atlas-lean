@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FareyRankTwoDivPeriod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d7a177cc979a0eb2b242d2d20d761ef0d7cf29c29f07f58886a520cdf7d60bc", "rationale": "Move the rank definition and the statement and docstring of the second part of Corollary 8 from WantedExt/NumberTheory/FareyNumeratorWanted.lean unchanged, and prove the identity by counting translated coprime denominator intervals. Also: State the general Farey rank decomposition using fareyNumeratorCountBelow and keep the specialized denominator interval private. Also: Prove the corrected numerator count below two over an odd denominator and expose the interval computation used in its proof and tests. Also: Reuse the half-interval clause of farey_between_count instead of reproving the reduced-residue pairing. Also: Prove the first part of Corollary 8 by summing coprime intervals and cancelling the two small-numerator corrections. Also: Credit the coprime-denominator count to the proof of Theorem 1 in the references."}
-  ]
-}

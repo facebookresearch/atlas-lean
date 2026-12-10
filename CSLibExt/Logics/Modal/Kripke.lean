@@ -96,8 +96,10 @@ def axiomFive (phi : Formula Atom) : Formula Atom := .imp (dia phi) (.box (dia p
 
 end Formula
 
-/-- A Kripke model consists of a nonempty collection of worlds, an accessibility relation,
-and an atom valuation. -/
+/-- **Kripke model.** A frame $(W, R)$ consists of a nonempty set $W$ of worlds and a binary
+relation $R$ on $W$, the accessibility relation. A Kripke model $M = (W, R, V)$ on that frame adds a
+valuation: for each atom $p$, the set $V(p) \subseteq W$ of the worlds at which $p$ is true. There
+is no seriality or reflexivity requirement on $R$. -/
 structure KripkeModel (World : Type u) (Atom : Type v) where
   /-- There is at least one world. -/
   nonempty_world : Nonempty World
@@ -122,8 +124,10 @@ def Satisfies (model : KripkeModel World Atom) (world : World) : Formula Atom �
   | .imp phi psi => Satisfies model world phi → Satisfies model world psi
   | .box phi => ∀ next, model.rel world next → Satisfies model next phi
 
-/-- **Global validity in a Kripke model.** A formula $\varphi$ is globally valid in a Kripke
-model $M$ when $\varphi$ is satisfied at every world of $M$. -/
+/-- **Global validity in a Kripke model.** Fix a Kripke model $M = (W, R, V)$. A formula $\varphi$
+is globally valid in $M$ when $\varphi$ is satisfied at every world $w \in W$. Both the frame and
+the valuation of $M$ are fixed in this judgment; only the world varies. This differs from validity
+on the frame $(W, R)$, which requires global validity in $(W, R, V)$ for every valuation $V$. -/
 def Valid (model : KripkeModel World Atom) (phi : Formula Atom) : Prop :=
   ∀ world, model.Satisfies world phi
 

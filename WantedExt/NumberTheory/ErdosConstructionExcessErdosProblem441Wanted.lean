@@ -24,7 +24,8 @@ namespace MathlibExt.NumberTheory.ErdosConstructionExcessErdosProblem441Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #441, https://www.erdosproblems.com/441 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006872 (`EP-441`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006872 (`EP-441`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The target is Chen and Dai's Theorem 1 (ii), the result erdosproblems.com/441 cites against the
 second question, as the paper states it: `R₁(N) ≥ loc N - 2` for infinitely many positive integers

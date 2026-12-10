@@ -23,7 +23,7 @@ be a subword of any cyclically reduced word `φ(u)`, where `φ` is an automorphi
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.88 (V. Shpilrain). UnsolvedMath record
-UM-00701746 (`KOU-20.88`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701746 (`KOU-20.88`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Elements are compared through their reduced words `FreeGroup.toWord`; subword means contiguous
 factor (`List.IsInfix`), and cyclically reduced is Mathlib's `FreeGroup.IsCyclicallyReduced`. The
@@ -448,10 +448,11 @@ private theorem period_bound {a : α} {e : MulAut (FreeGroup α)} {N k n : ℕ}
   exact bound.trans (by simpa [copies_length, m] using hs)
 
 /--
-**Orbit-blocking words exist (Kourovka Problem 20.88).** For every $r \ge 1$ and every element $u$
-of the free group $F_r$ on $r$ generators there is $v \in F_r$ such that, for every automorphism
-$\varphi$ of $F_r$ for which the reduced word of $\varphi(u)$ is cyclically reduced, the reduced
-word of $v$ is not a subword (a contiguous factor) of the reduced word of $\varphi(u)$.
+**Kourovka 20.88 on orbit-blocking words in free groups, as a statement.** For every $r \ge 1$ and
+every element $u$ of the free group $F_r$ on $r$ generators there is $v \in F_r$ such that, for
+every automorphism $\varphi$ of $F_r$ for which the reduced word of $\varphi(u)$ is cyclically
+reduced, the reduced word of $v$ is not a subword (a contiguous factor) of the reduced word of
+$\varphi(u)$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.88 (V. Shpilrain); resolution: L.

@@ -19,6 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Moments.Covariance
+public import Domains.Biology.StatisticalGenetics.PoissonExcessRelativeRiskSumaCovarianceComputation
 
 /-! # Poisson excess relative risk and SUMA dose-error correction -/
 
@@ -143,29 +144,6 @@ noncomputable def linearizedEstimate {n : ℕ} (d : ERRDesign n) (θ : Fin 8 →
     (z y : Fin n → ℝ) : Fin 8 → ℝ :=
   θ + (information d θ z)⁻¹.mulVec (score d θ z y)
 
-/-- Arithmetic work of dense `p × n` by `n × k` multiplication using a zero-initialized
-accumulator: one multiplication and one addition per summand. -/
-def productWork (p n k : ℕ) : ℕ :=
-  ∑ _r : Fin p, ∑ _c : Fin k, ∑ _i : Fin n, 2
-
-/-- The arithmetic work $2 + p(2k + 1) + p^2(2k + 1)$ of the unbiased sample covariance of $k$
-samples with $p$ coordinates. -/
-def covarianceWork (p k : ℕ) : ℕ :=
-  2 + (∑ _r : Fin p, k + 1 + k) +
-    ∑ _r : Fin p, ∑ _s : Fin p, 2 * k + 1
-
-/-- The work `productWork p n k + covarianceWork p k` of first transforming the replicates by a
-$p \times n$ matrix, then taking their covariance. -/
-def efficientWork (p n k : ℕ) : ℕ :=
-  productWork p n k + covarianceWork p k
-
-/-- The work `covarianceWork n k + 3 p² n²` of taking the $n \times n$ dose covariance, then
-evaluating each of the $p^2$ entries of the double contraction as a sum of $n^2$ terms, each
-with two multiplications and one addition. -/
-def directWork (p n k : ℕ) : ℕ :=
-  covarianceWork n k +
-    ∑ _r : Fin p, ∑ _s : Fin p, ∑ _i : Fin n, ∑ _j : Fin n, 3
-
 /-- **SUMA-corrected variance for the Poisson excess relative risk model.**
 Let the follow-up times $t_i$ and the fitted hazards $h_i(z)$ at the Monte Carlo mean doses $z$
 be positive, the count means $t_i h_i(x)$ be nonnegative at every dose vector $x(\omega)$, the
@@ -231,29 +209,5 @@ theorem_wanted poisson_err_suma_corrected_variance {Ω : Type*} [MeasurableSpace
       θ 4 * G i i) ∧
     ((∀ i, θ 5 * d.modifier 0 i + θ 6 * d.modifier 1 i = 0) →
       G = Matrix.diagonal (fun i => d.time i * backgroundRate d θ i))
-
-/-- **Efficient computation of the transformed dose covariance.** For $p \ge 1$, a $p \times n$
-matrix $A$ and an $n \times k$ matrix $R$ of $k \ge 2$ dose replicates (columns are samples), the
-unbiased sample covariance of the transformed replicates $A R$ is
-$A \widehat{\operatorname{Cov}}(R) A^{\mathsf T}$.
-Counted in unit-cost real operations over dense loops, transforming first and then taking the
-covariance takes $\Theta(p n k + p^2 k)$ work, against $\Theta(n^2 k + p^2 n^2)$ for taking the dose
-covariance first and contracting it directly, as all three dimensions grow.
-
-Source: Z. Zhang et al., "Correction of confidence intervals in excess relative risk
-models using Monte Carlo dosimetry systems with shared errors", PLoS ONE 12(4) (2017),
-e0174641, Data and methods, the efficient calculation of the correction term,
-https://doi.org/10.1371/journal.pone.0174641. -/
-theorem_wanted suma_covariance_computation (n : ℕ) :
-    (∀ (p k : ℕ), 0 < p → 2 ≤ k →
-      ∀ (A : Matrix (Fin p) (Fin n) ℝ) (R : Matrix (Fin n) (Fin k) ℝ),
-        MathlibExt.Probability.Statistics.PCA.sampleCov (A * R)ᵀ =
-          A * MathlibExt.Probability.Statistics.PCA.sampleCov Rᵀ * Aᵀ) ∧
-    (Asymptotics.IsTheta (atTop : Filter (ℕ × ℕ × ℕ))
-      (fun s => (efficientWork s.1 s.2.1 s.2.2 : ℝ))
-      (fun s => ((s.1 * s.2.1 * s.2.2 + s.1 ^ 2 * s.2.2 : ℕ) : ℝ))) ∧
-    (Asymptotics.IsTheta (atTop : Filter (ℕ × ℕ × ℕ))
-      (fun s => (directWork s.1 s.2.1 s.2.2 : ℝ))
-      (fun s => ((s.2.1 ^ 2 * s.2.2 + s.1 ^ 2 * s.2.1 ^ 2 : ℕ) : ℝ)))
 
 end WantedExt.Biology.PoissonExcessRelativeRiskWanted
