@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SQUniversalShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d4ab1d3baeb7496a6351b2931fe341ddeec97048fe4ebfb749bcd0d699f0dad7", "rationale": "Moved from WantedExt/GroupTheory/SQUniversalShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.SQUniversalShared. Statements are unchanged."}
+  ]
+}
