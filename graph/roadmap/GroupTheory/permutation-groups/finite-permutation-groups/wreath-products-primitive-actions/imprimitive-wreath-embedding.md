@@ -11,14 +11,18 @@ Let $G\le\operatorname{Sym}(X)$ act transitively on a finite set $X$ and preserv
 - [Stabilizer of a point under a group action](../../group-actions/stabilizer-group-action.md)
 - [A group action is a homomorphism to the symmetric group](../../group-actions/action-as-homomorphism-to-symmetric-group.md)
 - [The image of a group homomorphism is a subgroup](../../../group-basics/homomorphism-image-subgroup.md)
+- [Transitive action](../../group-actions/transitive-action.md)
+- [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
 
 ## Proof depends on
 
 - [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [A homomorphism from a group is injective if and only if its kernel is trivial](../../../group-basics/homomorphisms-and-isomorphism-theorems/injective-iff-trivial-kernel.md)
 
 ## Expansion
 
-The remaining prerequisite is the homomorphism built from coset representatives of the setwise stabilizer, as in Hulpke’s Theorem II.49.
+The prerequisites still to attach are the coset-representative construction of the homomorphism and the point-stabilizer criterion identifying the two transitive permutation actions (Hulpke, Theorem II.49, pp. 45–46).
 
 ## Sources
 

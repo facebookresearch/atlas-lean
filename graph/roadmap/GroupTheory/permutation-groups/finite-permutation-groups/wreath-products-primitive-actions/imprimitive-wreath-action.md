@@ -7,6 +7,7 @@ Let $A$ be a permutation group on $Y$ and $H$ a permutation group on the $n\ge 1
 - [Permutational wreath product](permutational-wreath-product.md)
 - [Action of a monoid or a group on a set](../../group-actions/group-action.md)
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
 
 ## Sources
 

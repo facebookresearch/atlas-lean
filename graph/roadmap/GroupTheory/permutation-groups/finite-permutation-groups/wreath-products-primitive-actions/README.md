@@ -8,8 +8,8 @@ Which partitions can a transitive group preserve? For the symmetries of a square
 - [Translate criterion for a block of imprimitivity](block-translate-criterion.md)
 - [Primitive and imprimitive actions](primitive-action.md)
 - [Primitivity is equivalent to maximality of a point stabilizer](maximal-point-stabilizer.md)
-- [Double transitivity implies primitivity](double-transitivity-implies-primitivity.md)
-- [Normal subgroups of a primitive action](normal-subgroups-of-primitive-actions.md)
+- [Double pretransitivity implies preprimitivity](double-transitivity-implies-primitivity.md)
+- [Normal subgroups of a preprimitive action](normal-subgroups-of-primitive-actions.md)
 
 ## Wreath products
 
@@ -21,4 +21,4 @@ Which partitions can a transitive group preserve? For the symmetries of a square
 
 ## Related topics
 
-For the regular action of the top group and the finite-support convention, see [Restricted wreath product](../../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md). For consequences of primitivity, see [Suborbits of primitive groups](../suborbits-of-primitive-groups/README.md) and [Babai–Seress reduction of transitive permutation group diameter to alternating factors](../../../finite-simple-groups/babai-diameter-conjecture/babai-seress-transitive-diameter-reduction.md). The case $p=2$ of the Sylow description is used in [Rationality of Sylow $2$-subgroups of $S_{2^n}$ (Kourovka 15.25), as a statement](../../../characters-of-finite-groups/rational-groups/sylow-two-subgroup-symmetric-rational-ho.md). For the related decomposition on rooted trees, see [sections of tree automorphisms](../../../geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/map-append-section.md).
+For the regular action of the top group and the finite-support convention, see [Restricted wreath product](../../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md). For related results on permutation groups, see [Suborbits of primitive groups](../suborbits-of-primitive-groups/README.md) and [Babai–Seress reduction of transitive permutation group diameter to alternating factors](../../../finite-simple-groups/babai-diameter-conjecture/babai-seress-transitive-diameter-reduction.md). The case $p=2$ of the Sylow description is used in [Rationality of Sylow $2$-subgroups of $S_{2^n}$ (Kourovka 15.25), as a statement](../../../characters-of-finite-groups/rational-groups/sylow-two-subgroup-symmetric-rational-ho.md). For the related decomposition on rooted trees, see [Section decomposition](../../../geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/map-append-section.md).
