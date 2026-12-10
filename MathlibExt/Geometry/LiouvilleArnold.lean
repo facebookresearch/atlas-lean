@@ -6,6 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+# The standard Poisson bracket on ℝ²ⁿ and Liouville integrability
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Attribution and modification notice (Apache License 2.0, Section 4):
+taken from leanprover/lean-eval at commit
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Geometry.LiouvilleArnold` —
+liouville_arnold (manifest `manifests/problems/liouville_arnold.toml`, rev 1,
+submitter Kim Morrison, status archived) —
+distributed under the Apache License, Version 2.0. lean-eval ships no
+`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
+into a Batteries `theorem_wanted` (data/instance holes into
+`def_wanted`), replaced `EvalTools.Markers` with
+`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
+and placed the declarations in the `MathlibExt.Geometry.LiouvilleArnoldWanted` namespace.
+Mathematical statements are unchanged. Later change (ATLAS, 2026): the docstrings were
+restated to match the Lean statements, and the definitions `E`, `idxP`, `idxQ`,
+`poissonBracket`, `IsLiouvilleIntegrable` and `levelSet` moved from
+`WantedExt/Geometry/LiouvilleArnoldWanted.lean` to this MathlibExt module, keeping their names
+and definitions; the theorem `liouville_arnold` stays in that wanted module.
+-/
 module
 
 public import Mathlib
