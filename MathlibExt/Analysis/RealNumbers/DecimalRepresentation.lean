@@ -226,9 +226,9 @@ $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$ with
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)} = p/q$. Then there are natural numbers $N$ and $P$ with
 $1 \le P \le q - 1$ such that $d_n = d_{n+P}$ for every $n \ge N$.
 
-Lebl, Basic Analysis I, v6.3, Exercise 1.5.7, §1.5, p. 49, states this for $b = 10$,
-$p/q \in (0, 1]$ and its decimal representation. The other bases, the other digit sequences
-representing $p/q$ and the case $p/q = 0$ are derived here. -/
+Lebl, Basic Analysis I, v6.3, §1.5, Exercise 1.5.7, p. 49, asks for this bound for every
+base-ten digit sequence representing $p/q \in (0,1]$. Its extension to other bases and to
+$p/q = 0$ is derived here. -/
 theorem exists_period_le_of_ofDigits_eq_div {b : ℕ} (d : ℕ → Fin b) {p : ℤ} {q : ℕ}
     (hq : 1 < q) (hx : Real.ofDigits d = p / q) :
     ∃ N P : ℕ, 0 < P ∧ P ≤ q - 1 ∧ ∀ n, N ≤ n → d n = d (n + P) := by
@@ -378,9 +378,9 @@ and let $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$
 natural numbers $N$ and $P > 0$ with $d_n = d_{n+P}$ for every $n \ge N$, then the number
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ it represents is rational.
 
-Lebl, Basic Analysis I, v6.3, Exercise 1.5.2, §1.5, p. 48, states this for $b = 10$ and the
-decimal representation of a number; the other bases, and digit sequences other than that
-representation, are derived here. -/
+Lebl, Basic Analysis I, v6.3, §1.5, Exercise 1.5.2, p. 48 (converse of Proposition 1.5.3),
+asks for this implication for decimal expansions in $(0,1]$. Its extension to other bases and
+to the value $0$ is derived here. -/
 theorem exists_ratCast_eq_ofDigits_of_periodic {b : ℕ} (d : ℕ → Fin b) {N P : ℕ} (hP : 0 < P)
     (h : ∀ n, N ≤ n → d n = d (n + P)) :
     ∃ r : ℚ, Real.ofDigits d = r := by
@@ -422,7 +422,7 @@ theorem exists_ratCast_eq_ofDigits_of_periodic {b : ℕ} (d : ℕ → Fin b) {N 
   rfl
 
 open Classical in
-/-- **A decimal with ever longer blocks of zeros is irrational.** Let $(d_i)_{i \ge 0}$ be the
+/-- **Irrationality of the decimal with ones at triangular positions.** Let $(d_i)_{i \ge 0}$ be the
 sequence of decimal digits with $d_i = 1$ when $2(i + 1) = k(k+1)$ for some natural number
 $k$, that is, when $i + 1$ is a triangular number, and $d_i = 0$ otherwise, so that the
 number it represents reads $0.1010010001\ldots$. Then the number
