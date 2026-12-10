@@ -12,7 +12,6 @@ Beck, Marchesi, Pixton and Sabalka use the same contour for three theorems: a po
 
 - [Logarithmic derivative of a complex function](complex-logarithmic-derivative.md)
 - [Logarithmic derivative of a product](logarithmic-derivative-of-a-product.md)
-- [Logarithmic derivative after separating zeros and poles](logarithmic-derivative-after-separating-zeros-and-poles.md)
 
 ## Forms of the argument principle
 
