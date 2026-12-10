@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.BinReg.AKSProgram.Normalize
 public import CSLibExt.Computability.Complexity.BinReg.Lib.Pow
 public import CSLibExt.Computability.Complexity.BinReg.Lib.Test
+public import CSLibExt.Computability.Complexity.BinReg.AKSProgram.Model
 
 /-!
 # The packed AKS congruences

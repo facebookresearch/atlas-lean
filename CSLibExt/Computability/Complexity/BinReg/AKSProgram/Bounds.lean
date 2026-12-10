@@ -97,7 +97,10 @@ theorem pr_sq_add_lt (hr : r ≤ Nat.size n ^ 5 + 4) :
     (2 ^ width n r) ^ r * (2 ^ width n r) ^ r + bitBudget n < 2 ^ bitBudget n := by
   have h := width_mul_le hr
   set M := bitBudget n
-  have hM : 3 ≤ M := by unfold M bitBudget; have := Nat.one_le_pow 10 (Nat.size n + 1) (by omega); omega
+  have hM : 3 ≤ M := by
+    unfold M bitBudget
+    have := Nat.one_le_pow 10 (Nat.size n + 1) (by omega)
+    omega
   have e : (2 ^ width n r) ^ r * (2 ^ width n r) ^ r = 2 ^ (2 * (width n r * r)) := by
     rw [← pow_mul, ← pow_add]
     ring_nf
