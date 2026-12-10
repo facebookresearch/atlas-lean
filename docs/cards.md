@@ -224,16 +224,16 @@ the move ledger section says. It warns about a `## Background` link that is not 
 module-and-name row lean-facts gave no Lean link (the Lean index resolves it to no one declaration).
 
 The workflow tests the card scripts and runs `rollup`, which checks first, in their own read-only job,
-`check the cards`, after `build the wiki` and from its `blueprint-dependencies` artifact; on a pull
+`check the cards`, after `build the wiki` and using the shared `blueprint-dependencies` artifact; on a pull
 request it passes the base commit's ledger (its frozen file and fragments) and annotations and Git's renames since
 that commit. A pull request runs it only when the site's build runs, as when the PR changes the wiki, either ledger
 or what builds and checks the site, and a merge group never does
 ([GitHub Actions and publication](BLUEPRINT.md#github-actions-and-publication)). It keeps
 `build/cards.json` as the `cards` artifact. CI's required `check the graph` job checks the move ledger's integrity on
 every pull request and merge group, with `scripts/card_moves.py check`, and only `check the cards` reconciles the
-moves since the base with it ([Move ledger](#move-ledger)). The wiki job
-runs the site hook's tests (`scripts/test_card_pages.py`) with its other tests and leaves
-`scripts/test_cards.py` and the strict check of the content and its history to the card job; it runs
+moves since the base with it ([Move ledger](#move-ledger)). The extraction job
+runs the site hook's tests (`scripts/test_card_pages.py`) with the other wiki tests and leaves
+`scripts/test_cards.py` and the strict check of the content and its history to the card job. The wiki job runs
 `moves` once, for the moved addresses its site keeps, and `rollup` once, for the card data its site shows, each in
 a step of its own that fails closed and cannot fail the job ([Reading](#reading)). The site's deployment needs
 only the wiki job.
@@ -427,7 +427,7 @@ owns what, the base's rows being published history:
 
 The site shows each card on its folder page. `build the wiki` derives the card data itself: after
 `lean-facts` and before render, it runs `scripts/cards.py rollup build/cards.json` on its own checkout with
-the extraction and the Mathlib registry it has just made, the inputs of `check the cards` but for the moves
+the verified shared extraction and Mathlib registry, the inputs of `check the cards` but for the moves
 since the base commit, which only that job checks. The rollup removes its output first and writes it only once the strict check
 passes, whole, through a temporary file; an output inside `blueprint/` or the `--base-links` folder, one that
 is one of its inputs, a symbolic link or no regular file is refused before anything is touched. A card error
@@ -436,8 +436,8 @@ its ten-minute timeout: it leaves
 no card data, the site shows no card but keeps every moved address, and `check the cards` reports the error.
 In a step of its own beside it, independent of the strict check, the job runs `scripts/cards.py moves
 build/card-moves.json` after removing any earlier receipt ([Move ledger](#move-ledger)). The hook itself is site
-code: its tests (`scripts/test_card_pages.py`) run with the wiki job's other tests, so a regression in it fails
-that job, as a change to any other part of the site does.
+code: its tests (`scripts/test_card_pages.py`) run with the other wiki tests before extraction, so a regression
+stops the build, as a change to any other part of the site does.
 
 `website/hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
 receipt of the commit being built whose digests are those of the ledger's files it reads (the frozen file must

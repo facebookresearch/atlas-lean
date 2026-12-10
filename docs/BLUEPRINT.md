@@ -617,12 +617,13 @@ semantics above, bridge edges from the articles to the Mathlib nodes they use,
 and each node's topic from the `Mathlib/...` keys of `scripts/taxonomy.json`.
 [`mathlib-layer.md`](mathlib-layer.md) gives the node rules and the files. Like
 the dependency dump, it is a build output: the workflow's `build the Mathlib
-layer` job builds it beside `build the wiki`. It restores the same builds,
-builds what they lack and makes the v2 extraction as `build the wiki` does,
-then dumps the v2 declarations with their Mathlib uses, which it keeps as the
+layer` job builds it beside `build the wiki`. It restores and builds the Lean
+modules for its separate dump, but reads the v2 extraction from the shared
+`blueprint-dependencies` artifact rather than repeating it. It dumps the v2
+declarations with their Mathlib uses, which it keeps as the
 `v2-mathlib-dump` artifact. It uploads the layer as the `mathlib-graph`
-artifact. The edges of the site's own Mathlib-credited pages come from the wiki
-job's registry ([Mathlib-credited pages](#mathlib-credited-pages)), not from
+artifact. The edges of the site's own Mathlib-credited pages come from the shared
+registry ([Mathlib-credited pages](#mathlib-credited-pages)), not from
 this layer. A failure fails that job's check only; it never holds back the site
 or its deployment, which do not read the layer. The dump of the Mathlib
 declarations and the graph `graph` builds from it depend only on the pins and
@@ -1440,8 +1441,8 @@ Mathlib's revision, and a format of its own. `lean-facts` and the cards take the
 registry only beside the extraction it was written with, and only for their
 checkout's credited names and `duplicates` lists: a `duplicates` edit can change
 the bridges and leave the extraction as it was. Like that extraction, it holds
-only for the dump and the checkout it was made from, which they cannot check
-otherwise, so the wiki job makes all three in one run. Before
+only for the dump and the checkout it was made from. The extraction job makes
+all three, and the consumers verify the shared files and commit. Before
 it writes either file, the extractor
 refuses a dump that is not in the current format, was made at another Mathlib,
 is not one whole stream (its header first, its footer last, rows between), has a
@@ -1581,18 +1582,18 @@ build already imports every v2 module together
 (`scripts/check_declaration_collisions.sh`). Do not make `build the wiki` a
 required status check: merge groups never report it, so a required check would
 hold every merge group until the queue's timeout removed it. Its unique
-`build the wiki` check must succeed before deployment. Tests, Lean compilation,
-dependency extraction, rendering,
-and strict site checks run in one read-only job from one checkout. The job
-restores the builds CI saves from `main`, under CI's keys: the `lake-build-*`
-build of the commit a PR is tested against, else `main`'s newest, and the
-`lake-deps-*` package builds. It saves no cache of its own. The Mathlib
-layer is built beside it, from the same builds, in a second read-only job,
-`build the Mathlib layer`,
-the Mathlib pages in a third, `build the Mathlib pages`, and the card scripts are
-tested and the cards checked in a fourth, `check the cards`, from the wiki job's
-dependency artifact ([cards.md](cards.md#checks-and-ci)); deployment waits for
-none of them: it publishes the wiki job's site, packed for GitHub Pages like
+`build the wiki` check must succeed before deployment. The read-only
+`extract Blueprint dependencies` job restores the builds CI saves from `main`,
+under CI's `lake-build-*` and `lake-deps-*` keys, builds what they lack, and
+extracts dependencies once. It saves no cross-run cache. `build the wiki` and
+`build the Mathlib layer` verify and use the same run's `blueprint-dependencies`
+artifact. The extraction job runs the wiki tests and import-map check before
+building Lean. The wiki renders with the shared Lean source locations and
+checks the site. The layer job keeps its separate Lean build and
+Mathlib dump. The `build the Mathlib pages` job needs both, and `check the cards`
+waits for the wiki and uses the shared extraction ([cards.md](cards.md#checks-and-ci)).
+Deployment waits for the wiki, not for the Mathlib layer, pages or cards: it
+publishes the wiki job's site, packed for GitHub Pages like
 the full site. Once it has, and if the Mathlib pages job succeeded, `publish
 the full site` publishes that job's full site, packed for GitHub Pages ([The
 GitHub Pages copy](#the-github-pages-copy)). Before either site is uploaded,

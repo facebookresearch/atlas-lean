@@ -385,8 +385,8 @@ jobs:
           --with markdown==3.10.3
           python -m unittest scripts.test_cards
 
-  wiki:
-    name: build the wiki
+  dependencies:
+    name: extract Blueprint dependencies
     needs: changes
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-24.04
@@ -600,6 +600,176 @@ jobs:
           v2-dependencies.jsonl.gz build/lean-dependencies.json
           --registry build/mathlib-registry.json --names build/mathlib-names.txt
 
+      # Only the renderer needs these files. Archive them without transferring the
+      # much larger compiled .olean files or Lake's build traces.
+      - name: Pack the Lean source locations
+        run: |
+          set -euo pipefail
+          find .lake/build/lib/lean -type f -name '*.ilean' -print0 > "$RUNNER_TEMP/blueprint-ileans.list"
+          test -s "$RUNNER_TEMP/blueprint-ileans.list"
+          tar --null -T "$RUNNER_TEMP/blueprint-ileans.list" -czf "$RUNNER_TEMP/blueprint-ileans.tar.gz"
+          cd "$RUNNER_TEMP"
+          sha256sum blueprint-ileans.tar.gz > "$GITHUB_WORKSPACE/build/blueprint-ileans.sha256"
+
+      - name: Bind the dependency extraction to this checkout
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > build/blueprint-dependencies.commit
+          test -s build/lean-dependencies.json
+          test -s build/mathlib-registry.json
+          test -s v2-modules.txt
+          test -s v2-dependencies.jsonl.gz
+          test -f build/mathlib-names.txt
+          sha256sum build/blueprint-dependencies.commit build/lean-dependencies.json \
+            build/mathlib-registry.json build/mathlib-names.txt v2-modules.txt v2-dependencies.jsonl.gz \
+            build/blueprint-ileans.sha256 > build/blueprint-dependencies.sha256
+
+      - name: Keep the shared dependency extraction
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blueprint-dependencies
+          path: |
+            build/lean-dependencies.json
+            build/mathlib-names.txt
+            build/mathlib-registry.json
+            v2-dependencies.jsonl.gz
+            v2-modules.txt
+            build/blueprint-dependencies.commit
+            build/blueprint-dependencies.sha256
+            build/blueprint-ileans.sha256
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+      - name: Keep the Lean source locations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blueprint-ileans
+          path: ${{ runner.temp }}/blueprint-ileans.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 14
+
+      # Keep partial outputs for diagnosis, never under the name consumers use.
+      - name: Keep failed extraction diagnostics
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blueprint-dependency-diagnostics
+          path: |
+            build/lean-dependencies.json
+            build/mathlib-names.txt
+            build/mathlib-registry.json
+            v2-dependencies.jsonl
+            v2-dependencies.jsonl.gz
+            v2-modules.txt
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 14
+
+  wiki:
+    name: build the wiki
+    needs: [changes, dependencies]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      # v1 and Atlas are separate packages. Indexing them with the root package
+      # makes declarations ambiguous and would link the wrong Lean source.
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/v1/
+            !/Atlas/
+          sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
+      - name: Read the reviewed Autoform pin
+        run: |
+          set -euo pipefail
+          ref="$(cat .github/autoform-ref)"
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Autoform pin" >&2; exit 1; }
+          echo "AUTOFORM_REF=$ref" >> "$GITHUB_ENV"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+
+      - name: Fetch the shared dependency extraction
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: blueprint-dependencies
+
+      - name: Verify the shared dependency extraction
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict build/blueprint-dependencies.sha256
+          test "$(git rev-parse HEAD)" = "$(< build/blueprint-dependencies.commit)"
+
+      - name: Fetch the Lean source locations
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: blueprint-ileans
+          path: ${{ runner.temp }}
+
+      - name: Restore the Lean source locations
+        run: |
+          set -euo pipefail
+          ( cd "$RUNNER_TEMP"; sha256sum --check --strict "$GITHUB_WORKSPACE/build/blueprint-ileans.sha256" )
+          tar -xzf "$RUNNER_TEMP/blueprint-ileans.tar.gz"
+
+      - name: Free disk space for Lean caches
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h /
+
+      - name: Install elan v4.2.4
+        run: |
+          set -euo pipefail
+          installer_dir="${RUNNER_TEMP}/elan-installer"
+          archive="${installer_dir}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir -p "$installer_dir"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --tlsv1.2 \
+            --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 \
+            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$archive"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $archive" \
+            | sha256sum --check --strict
+          tar xzf "$archive" -C "$installer_dir"
+          "$installer_dir/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
       - name: Add the Lean-owned facts to the articles
         run: >-
           uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
@@ -785,21 +955,6 @@ jobs:
           echo "The site has the card_pages hook's $table: it keeps the moved addresses."
           echo "::notice title=atlas-moved-addresses::none rows=$(rows)"
 
-      - name: Keep dependency diagnostics
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: blueprint-dependencies
-          path: |
-            build/lean-dependencies.json
-            build/mathlib-names.txt
-            build/mathlib-registry.json
-            v2-dependencies.jsonl.gz
-            v2-modules.txt
-          if-no-files-found: warn
-          retention-days: 14
-
       # Keep each successful build's site for a day: the Mathlib pages job
       # below builds on it, and main's can be downloaded or mirrored.
       - name: Keep the built site
@@ -833,17 +988,11 @@ jobs:
         with:
           path: site-pages
 
-  # The graph's Mathlib layer (docs/mathlib-layer.md) has its own job and
-  # check, so that its failure never holds back the site or its deployment,
-  # which do not read it. It runs beside the wiki job: it restores the same
-  # builds, builds what they lack and makes the v2 extraction as that job
-  # does, then dumps the v2 declarations with their Mathlib uses. Each Mathlib
-  # dump shard imports all of Mathlib, about 2.5 GB of its own memory and 7 GB
-  # of shared .olean pages.
+  # The Mathlib layer uses the shared extraction, but its separate dump and
+  # validation run beside the wiki and cannot hold back its deployment.
   mathlib:
     name: build the Mathlib layer
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
+    needs: dependencies
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -920,8 +1069,7 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
-      # The wiki job's steps, from restoring CI's builds to the v2 extraction:
-      # `bridge` below checks the layer against that extraction.
+      # The separate Mathlib-use dump still needs compiled Lean modules on this runner.
       - name: Restore the package builds
         id: package-builds
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -968,26 +1116,16 @@ jobs:
       - name: Build the current v2 libraries
         run: lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
 
-      - name: List the Mathlib declarations the wiki credits
-        run: >-
-          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
-          python scripts/sync_wiki.py mathlib-names build/mathlib-names.txt
+      - name: Fetch the shared dependency extraction
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: blueprint-dependencies
 
-      - name: Dump declaration dependencies
+      - name: Verify the shared dependency extraction
         run: |
           set -euo pipefail
-          scripts/list_v2_modules.sh v2-modules.txt
-          lake env lean --run scripts/dump_v2_dependencies.lean v2-modules.txt \
-            build/mathlib-names.txt > v2-dependencies.jsonl
-          test -s v2-dependencies.jsonl
-          gzip -9 v2-dependencies.jsonl
-
-      - name: Collapse dependencies onto the wiki articles
-        run: >-
-          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
-          python scripts/extract_v2_lean_dependencies.py
-          v2-dependencies.jsonl.gz build/lean-dependencies.json
-          --registry build/mathlib-registry.json --names build/mathlib-names.txt
+          sha256sum --check --strict build/blueprint-dependencies.sha256
+          test "$(git rev-parse HEAD)" = "$(< build/blueprint-dependencies.commit)"
 
       # One Lean process over the modules of the dump above, so it needs no
       # more memory than that dump; the timeout, about twice the half hour it
@@ -1164,7 +1302,7 @@ jobs:
           path: site-pages
 
   # The cards (docs/cards.md) are tested and checked in their own read-only
-  # job, after the wiki job and from its dependency artifact: lean-facts needs
+  # job, after the wiki job and using the shared dependency artifact: lean-facts needs
   # the Lean sources and that extraction, not a Lean build. A card error, in
   # its tests or its check, fails this check only; the site and its deployment
   # never wait for it or read it.
@@ -1267,6 +1405,12 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: blueprint-dependencies
+
+      - name: Verify the shared dependency extraction
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict build/blueprint-dependencies.sha256
+          test "$(git rev-parse HEAD)" = "$(< build/blueprint-dependencies.commit)"
 
       - name: Add the Lean-owned facts to the articles
         run: >-
