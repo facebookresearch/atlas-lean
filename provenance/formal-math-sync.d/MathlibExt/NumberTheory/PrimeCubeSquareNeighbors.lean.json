@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCubeSquareNeighbors.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0856a177dfa2acc237f2ea948a9d3447ad456371f3c9930ac23e68711d755559", "rationale": "Moved from WantedExt/NumberTheory/PowerfulNumbersWanted.lean when the cube-neighbors theorem was proved, preserving its declaration name and statement. Also: Publicly import the integer monoid instance so the theorem elaborates as in its wanted module. Also: proof refactor — share no-square-between argument via Nat.not_exists_sq' (quality pass); no statement or docstring changes."}
+  ]
+}
