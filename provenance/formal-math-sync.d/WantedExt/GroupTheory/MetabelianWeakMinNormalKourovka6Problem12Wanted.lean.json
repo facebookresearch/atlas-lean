@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/MetabelianWeakMinNormalKourovka6Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eada9bbdc42dd498d11098343437876fa0a2a05ecd98887cfd84e9292acf7bfd", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e052a845216a9515d922726a249ce765127a3e94dc17216568cecfb52acf6dc7"}
+    {"path": "WantedExt/GroupTheory/MetabelianWeakMinNormalKourovka6Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3355ef7da121ed964810cf678c1f1b9e649c4b2c04f0878d18162a9098c9084", "rationale": "Import IsMinimax from MathlibExt/GroupTheory/MinimaxGroup.lean, its new home in the proved library, and Mathlib.GroupTheory.Solvable, which the statements use and which the wanted module used to bring in.", "upstream_sha256": "e052a845216a9515d922726a249ce765127a3e94dc17216568cecfb52acf6dc7"}
   ]
 }

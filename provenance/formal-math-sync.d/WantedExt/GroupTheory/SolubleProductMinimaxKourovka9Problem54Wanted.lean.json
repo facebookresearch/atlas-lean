@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/SolubleProductMinimaxKourovka9Problem54Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69d46bdceb85bebae484c30675d51735d55f7ed8d3f3a1b1e40e4503fd1557d1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4ae6c7950673664f662e1b93f5d27e7c782d82b57451d29375fa2bc3ebf4f7e5"}
+    {"path": "WantedExt/GroupTheory/SolubleProductMinimaxKourovka9Problem54Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c49b6d18815a3dca5cfc62f0db9bffa65f87cf3e94467e038fcab62e98cdb44", "rationale": "Import IsMinimax from MathlibExt/GroupTheory/MinimaxGroup.lean, its new home in the proved library, and Mathlib.GroupTheory.Solvable, which the statements use and which the wanted module used to bring in.", "upstream_sha256": "4ae6c7950673664f662e1b93f5d27e7c782d82b57451d29375fa2bc3ebf4f7e5"}
   ]
 }
