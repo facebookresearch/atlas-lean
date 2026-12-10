@@ -559,11 +559,12 @@ theorem markov_apply_one_zero (a b : ℝ) : markov a b 1 0 = a := by simp [marko
 
 theorem markov_apply_zero_one (a b : ℝ) : markov a b 0 1 = b := by simp [markov]
 
-/-- **Two-state general Markov model: a binary-symmetric evolution and a perturbation.** Let `M` be
-a two-state Markov matrix of positive determinant `λ`, and let `t = -log λ`. Then `M = e^{Qt} h_s`
-for exactly one real `s`, where `Q` is the generator of the binary-symmetric model, and that `s` is
-`(a - b) / (2λ)` for the off-diagonal entries `a = M₁₀` and `b = M₀₁`. The matrix `M` is stochastic,
-that is `a` and `b` are nonnegative, exactly when `|s| ≤ (e^t - 1) / 2`.
+/-- **Two-state general Markov model: a binary-symmetric evolution and a perturbation.** Let $M$ be
+a two-state Markov matrix of positive determinant $\lambda$, and let $t = -\log \lambda$. Then
+$M = e^{Qt} h_s$ for exactly one real $s$, where $Q$ is the binary-symmetric rate matrix with both
+rates $1/2$, whose first column is $(-1/2, 1/2)$ and second column $(1/2, -1/2)$, and that $s$ is
+$(a - b)/(2\lambda)$ for the off-diagonal entries $a = M_{10}$ and $b = M_{01}$. The matrix $M$ is
+stochastic, that is $a$ and $b$ are nonnegative, exactly when $|s| \le (e^t - 1)/2$.
 
 Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
 (2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, Result 6 and the
@@ -962,18 +963,20 @@ instance : (perturbHom.range.subgroupOf posMarkovGroup).Normal := by
   infer_instance
 
 /-- **Two-state general Markov model: the normal one-parameter subgroup of its matrix group.** The
-matrices `h_s` form a one-parameter subgroup, `h_{s + t} = h_s h_t`, whose entrywise derivative at
-`s = 0` is `L₁ - L₂`. Their group `ℋ` is a normal subgroup of the group `𝒢⁰` of two-state Markov
-matrices of positive determinant, an element of `𝒢⁰` lies in `ℋ` exactly when its determinant is
-`1`, so `ℋ` is the kernel of the determinant, and the quotient `𝒢⁰ / ℋ` is isomorphic to the
-multiplicative group of the positive reals.
+matrices $h_s$ form a one-parameter subgroup, $h_{s + t} = h_s h_t$, whose entrywise derivative at
+$s = 0$ is $L_1 - L_2$, the matrix whose two columns are both $(-1, 1)$, where $L_1$ and $L_2$ are
+the rate matrices of unit rate of the single changes $0 \to 1$ and $1 \to 0$. Their group
+$\mathcal H$ is a normal subgroup of the group $\mathcal G^0$ of two-state Markov matrices of
+positive determinant, an element of $\mathcal G^0$ lies in $\mathcal H$ exactly when its
+determinant is $1$, so $\mathcal H$ is the kernel of the determinant, and the quotient
+$\mathcal G^0 / \mathcal H$ is isomorphic to the multiplicative group of the positive reals.
 
-Source's version: `ℋ` is described there through its tangent space at the identity; here the
-one-parameter subgroup and its entrywise derivative at `0` stand in for that description.
+Source's version: $\mathcal H$ is described there through its tangent space at the identity; here
+the one-parameter subgroup and its entrywise derivative at $0$ stand in for that description.
 
 Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
-(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the definition of `ℋ`
-after Result 4, and Result 5. -/
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the definition of
+$\mathcal H$ after Result 4, and Result 5. -/
 theorem perturb_oneParameter_subgroup :
     (∀ s t : ℝ, perturb (s + t) = perturb s * perturb t) ∧
       (∀ i j : Fin 2, HasDerivAt (fun s : ℝ => perturb s i j)
