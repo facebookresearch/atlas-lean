@@ -12,4 +12,4 @@ be finite.
 
 ## Sources
 
-- Hayman - Research Problems in Function Theory (2018), Problem 2.28 [AMR-022-2028], `https://arxiv.org/abs/1809.07200`, question by P. Turán.
+- Hayman - Research Problems in Function Theory (2018), Problem 2.28 [AMR-022-2028], `https://arxiv.org/abs/1809.07200`, question by P. Turán. UnsolvedMath record `AMR-022-2028`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.

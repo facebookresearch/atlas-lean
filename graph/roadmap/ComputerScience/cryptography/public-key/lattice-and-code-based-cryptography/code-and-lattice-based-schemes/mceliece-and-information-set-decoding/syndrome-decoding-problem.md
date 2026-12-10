@@ -13,13 +13,13 @@ The worst-case decision problem "given $H$, a syndrome $s$ and a weight bound $w
 ## Depends on
 
 - [Syndrome decoding](../../../../../../InformationTheory/error-correcting-codes/linear-codes/syndrome-decode.md)
-- [Binary syndrome decoding gap hardness](../../../../../../TheoryOfComputation/pcp-and-inapproximability/closest-vector-and-decoding-gaps/binary-syndrome-decoding-gap-hardness.md)
+- [Binary syndrome decoding gap hardness, as a statement](../../../../../../TheoryOfComputation/pcp-and-inapproximability/closest-vector-and-decoding-gaps/binary-syndrome-decoding-gap-hardness.md)
 - [Binary Goppa codes](binary-goppa-codes.md)
 
 ## Proof depends on
 
 - [Syndrome decoding](../../../../../../InformationTheory/error-correcting-codes/linear-codes/syndrome-decode.md)
-- [Binary syndrome decoding gap hardness](../../../../../../TheoryOfComputation/pcp-and-inapproximability/closest-vector-and-decoding-gaps/binary-syndrome-decoding-gap-hardness.md)
+- [Binary syndrome decoding gap hardness, as a statement](../../../../../../TheoryOfComputation/pcp-and-inapproximability/closest-vector-and-decoding-gaps/binary-syndrome-decoding-gap-hardness.md)
 - [Binary Goppa codes](binary-goppa-codes.md)
 
 ## Sources
