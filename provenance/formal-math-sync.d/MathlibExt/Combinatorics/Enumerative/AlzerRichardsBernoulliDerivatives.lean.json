@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/AlzerRichardsBernoulliDerivatives.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52b574f92dabad348c2984934e6fcede382df39759825363f3ba67aa7a787c1d", "rationale": "Moved the derivative identity for x/(1 - e^x) from WantedExt/Combinatorics/Enumerative/AlzerRichardsIdentitiesWanted.lean when it was proved, preserving its name and statement. Also: Prove and move the derivative formula for powers of (1 - e^x)/x, preserving its name, statement and docstring. Also: Reuse the existing signed exponential-power derivative formula in StirlingSecondExpDeriv instead of proving a separate recurrence. Also: Prove Lemma 3, Equation (26), by factoring out the zero at the origin and applying Leibniz's rule; preserve the original declaration and docstring. Also: proof refactor — factor Leibniz rule for x^m * F at zero into a lemma (quality pass); no statement or docstring changes."}
+  ]
+}
