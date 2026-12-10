@@ -1,0 +1,22 @@
+# Structure of a permutation centralizer by cycle length
+
+Let $g\in S_n$, and let $a_j$ be the number of its cycles of length $j$, counting fixed points as cycles of length one. Its centralizer in $S_n$ is isomorphic to
+
+$$
+\prod_{j:\,a_j>0}\left((\mathbb Z/j\mathbb Z)^{a_j}\rtimes S_{a_j}\right).
+$$
+
+In each factor the symmetric group acts by permuting the $a_j$ coordinates; the outer product has componentwise multiplication.
+
+## Depends on
+
+- [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
+- [Full cycle type of a permutation of a finite set, fixed points included](../permutation-cycle-type.md)
+- [Centralizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
+- [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
+- [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+
+## Sources
+
+Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, AMS (2011), §5.14, notation on p. 116 and the proof of Theorem 5.14.3, p. 117 (the centralizer isomorphism before the order calculation).
