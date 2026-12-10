@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry11.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ffb0ab076162fbedab40d22248dad8a14d1c0fd808bffdcb5f4ee734f6a00689", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — derive aux_hasFPowerSeries_f from aux_hasFPowerSeries_p (quality pass); no statement or docstring changes.", "upstream_commit": "5eb58717f37d29415645f2b166b0b84cc5380880", "upstream_sha256": "5c4e8aa713d673c66a6c31f160fd11eda8f1fb57c1612df0ac0322aaf3cbfff8"}
+  ]
+}
