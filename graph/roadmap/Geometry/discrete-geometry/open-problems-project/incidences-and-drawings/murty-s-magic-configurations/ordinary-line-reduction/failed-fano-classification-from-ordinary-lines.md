@@ -7,19 +7,18 @@ points of $A$. Let $w:P\to\mathbb R$ be positive at each point, with
 $\sum_{p\in P\cap\ell} w(p)=1$ for every affine line $\ell$ determined by two
 distinct points of $P$.
 
-Then $P$ is a failed Fano configuration: in the chart $[x:y:1]$ of
-$\mathbb{RP}^2$ it is the image of the seven-point configuration of Fig. 1
-under a real projectivity. Moreover, $A=\{p\in P:w(p)=1/2\}$.
+Then $P$ is a failed Fano configuration, and $A=\{p\in P:w(p)=1/2\}$.
 
 ## Depends on
 
 - [Ordinary lines of a finite planar point set](../../../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
 - [Magic configurations of weighted planar points](../magic-configurations-of-weighted-planar-points.md)
 - [Failed Fano configuration](../failed-fano-configuration.md)
-- [Projectivity and projective linear group](../../../../../affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
 
 ## Proof depends on
 
+- [Projective completion of an affine plane](../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
+- [Projectivity and projective linear group](../../../../../affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
 - [Point–line duality on the sphere](../weighted-great-circle-arrangements/point-line-duality-on-the-sphere.md)
 - [Planar incidence and its sphere-dual](../weighted-great-circle-arrangements/planar-incidence-and-its-sphere-dual.md)
 - [Spherical great-circle arrangements](../weighted-great-circle-arrangements/great-circle-arrangements.md)
@@ -34,8 +33,8 @@ point–line duality of Fig. 2 and states the forward incidence implication.
 Derived here, not stated by the cited sources: the following details make the
 transfer between Theorems 2 and 3 explicit.
 
-1. Place the affine plane at $z=1$ for the unit sphere centered at the origin.
-   For $p=(x,y)$ let $v_p=(x,y,1)$. The great circle $D(p)$ is cut out by
+1. Place the affine plane at $z=1$, tangent to the unit sphere $S$ centered at
+   the origin. For $p=(x,y)$ let $v_p=(x,y,1)$. The great circle $D(p)$ is cut out by
    $u^{\mathsf T}v_p=0$. Distinct points give distinct great circles: two
    proportional normals with last coordinate $1$ must be equal. For an affine
    line $\ell$, the pair $D(\ell)$ is $\{u,-u\}$, where $u=(u_1,u_2,u_3)$ is a
@@ -59,19 +58,28 @@ transfer between Theorems 2 and 3 explicit.
    correspondence also gives the same sum of positive weights, namely $1$,
    at each vertex as on its affine line. Theorem 3 therefore applies, and its
    half-weight conclusion pulls back to $A$ without any change of scale.
-4. Identify antipodal sphere points, so each great circle is the projective
-   line $L_v=\{[u]:u^{\mathsf T}v=0\}$ for its normal $v$. By Theorem 3 the
-   resulting line arrangement is the dual of a failed Fano configuration
-   $F$, up to projectivity. Let $T$ be an invertible matrix giving this
-   projectivity from the dual of $P$ to the dual of $F$ (the identity if they
-   coincide). It takes $L_v$ to $L_{T^{-\mathsf T}v}$ because
-   $(Tu)^{\mathsf T}(T^{-\mathsf T}v)=u^{\mathsf T}v$. Thus the inverse
-   transpose takes $P$ to $F$. The failed Fano definition makes $F$
-   projectively equivalent to Fig. 1, so composing gives a projectivity from
-   $P$ to Fig. 1. Both these point sets lie in the original affine chart,
-   so the inverse gives the claimed bijection from Fig. 1 to $P$; the
-   projectivity need not preserve the whole chart.
+4. By Theorem 3 and the definition of the sphere-dual, there is a failed
+   Fano configuration $F$ in the plane $\Pi'$ tangent to $S$ at $s\in S$
+   such that $\{D(p):p\in P\}=\{D_{\Pi'}(f):f\in F\}$. Here $D_{\Pi'}$ is
+   the same point–line duality using $\Pi'$. The circles $D(p)$ and
+   $D_{\Pi'}(f)$ coincide exactly when their normal vectors $v_p$ and $f$
+   are proportional. Because $\Pi'$ has equation $s^{\mathsf T}f=1$, the
+   equality of the circle sets gives $s^{\mathsf T}v_p\ne 0$ for every
+   $p\in P$ and gives $F$ exactly as the central projection of $P$:
+   $f=v_p/(s^{\mathsf T}v_p)$, with each $f\in F$ obtained this way.
+
+   Choose orthonormal vectors $e_1,e_2$ perpendicular to $s$ and use
+   $f=s+a e_1+b e_2$ as affine coordinates $(a,b)$ on $\Pi'$. Set
+   $M=(e_1\;e_2\;s)$. Writing $[v]$ for the projective point represented
+   by a nonzero vector $v$, the projection in these coordinates is
+   $[v_p]\mapsto[M^{\mathsf T}v_p]$: the last coordinate is
+   $s^{\mathsf T}v_p$, so normalizing it to $1$ gives $[a:b:1]$.
+   The matrix $M^{\mathsf T}$ is invertible, so this map is a projectivity.
+   Composing it with the projectivity from $F$ to the representative in
+   the failed Fano definition shows that $P$ is itself a failed Fano
+   configuration. The seven points of $P$, their images in $F$, and the
+   representative are all finite in their respective affine charts.
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, publisher's edition: §1, magic weighting and failed Fano equivalence (p. 3), Fig. 1 (p. 4), the paragraph defining the partition, Theorem 2 and Fig. 2(a)–(b) (p. 5), and the duality paragraph, Theorem 3 and Fig. 3 (p. 6).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, publisher's edition: §1, magic weighting and failed Fano equivalence (p. 3), Fig. 1 (p. 4), the paragraph defining the partition (pp. 4–5), Theorem 2 and Fig. 2(a)–(b) (p. 5), and the duality paragraph, Theorem 3 and Fig. 3 (p. 6).
