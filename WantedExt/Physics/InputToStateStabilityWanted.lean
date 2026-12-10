@@ -19,6 +19,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! # Input-to-state stability and ISS-Lyapunov characterization -/
 
+@[expose] public section
+
 open Set Filter Topology MeasureTheory InnerProductSpace
 open scoped ContDiff Interval
 

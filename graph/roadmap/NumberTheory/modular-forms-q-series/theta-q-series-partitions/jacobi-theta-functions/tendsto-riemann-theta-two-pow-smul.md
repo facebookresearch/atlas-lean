@@ -1,8 +1,8 @@
-# The theta constant tends to `1` under doubling
+# The theta constant tends to $1$ under doubling
 
-For `τ ∈ 𝔖_g`,
-`θ(2ⁿ τ, 0) → 1` as `n → ∞`. Each term of index `k ≠ 0` has absolute value
-`exp(-π 2ⁿ ᵗk Y k) → 0`, and the terms are dominated by those of `θ(τ, 0)`.
+For `τ ∈ 𝔖_g`, `θ(2ⁿ τ, 0) → 1` as `n → ∞`.
+Each term of index `k ≠ 0` has absolute value `exp(-π 2ⁿ ᵗk Y k) → 0`, and the terms are dominated
+by those of `θ(τ, 0)`.
 
 ## Sources
 

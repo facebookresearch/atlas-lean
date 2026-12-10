@@ -30,12 +30,6 @@ table are $(x, c) = (0, 0), (1, 1), (2, 1), (3, 2), (4, 1), (5, 2), (6, 2), (7, 
 For the weights $(1, 1, 1)$ and any player $i$, the two other players have weight $1$, so
 $H_i(0, 0) = 1$, $H_i(1, 1) = 2$, $H_i(2, 2) = 1$, since the two singleton coalitions have distinct players.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Coalition counts by size and weight excluding a player](coalition-counts-by-size-and-weight-excluding-a-player.md)
-
 ## Sources
 
 - [Staudacher et al., *Computing power indices for weighted voting games via dynamic programming*](https://real.mtak.hu/138847/1/157620-20published.pdf), Operations Research and Decisions 31(2) (2021), §3, Theorem 2 and Example 3 (p. 129): the include–exclude recurrence for positive integer weights. The initial table counts the empty subset once; for positive weights no nonempty subset has weight zero.

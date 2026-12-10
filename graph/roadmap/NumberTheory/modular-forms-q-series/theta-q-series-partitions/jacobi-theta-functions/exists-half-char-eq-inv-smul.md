@@ -1,9 +1,8 @@
-# Half-integral characteristics give `r`-torsion points
+# Half-integral characteristics give $r$-torsion points
 
-Let `τ ∈ 𝔖_g`, let `r > 0` be
-even and let `m₁, m₂ ∈ {0, 1/2}^g`. Then `τ m₁ + m₂ = (1/r)(τa + b)` for some `a, b ∈ ℤ^g`
-with all entries in `[0, r)`, and
-`‖θ‖(τ, τ m₁ + m₂)² = det(Im τ)^{1/2} |θ_{(m₁, m₂)}(τ, 0)|²`.
+Let `τ ∈ 𝔖_g`, let `r > 0` be even
+and let `m₁, m₂ ∈ {0, 1/2}^g`. Then `τ m₁ + m₂ = (1/r)(τa + b)` for some `a, b ∈ ℤ^g` with all
+entries in `[0, r)`, and `‖θ‖(τ, τ m₁ + m₂)² = det(Im τ)^{1/2} |θ_{(m₁, m₂)}(τ, 0)|²`.
 
 ## Sources
 
