@@ -18,7 +18,7 @@ A class $\mathcal C$ has *bounded flip-width* if, for every finite radius $r$, t
 
 ## Related results
 
-For the relation between infinite-radius flip-width and clique-width, see item 4 of [Classes of bounded expansion, clique-width or twin-width have bounded flip-width](bounded-flip-width-contains-bounded-expansion-and-twin-width.md).
+For the relation between infinite-radius flip-width and clique-width, see [Infinite-radius flip-width and clique-width](flip-width-containments/infinite-radius-and-clique-width.md).
 
 ## Sources
 

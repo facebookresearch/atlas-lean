@@ -16,7 +16,7 @@ product of non-local formations of finite groups be local?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.FiniteGroupFormationShared
+public import MathlibExt.GroupTheory.FiniteGroupFormationShared
 
 @[expose] public section
 
