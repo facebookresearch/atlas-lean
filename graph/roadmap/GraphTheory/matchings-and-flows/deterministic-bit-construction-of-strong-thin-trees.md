@@ -18,7 +18,7 @@ Treat the explicit and compressed encodings separately and show the binary path 
 
 ## Sources
 
-- [Comparator statement: `OAI.AlgorithmicThinTrees.algorithmic_strong_thin_trees`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L191-L193)
+- [Claimed statement: `OAI.AlgorithmicThinTrees.algorithmic_strong_thin_trees`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L191-L193)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/174.md)
 - [Encoding, table lookup, stack actions and execution](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L35-L95)
 - [Input, selected edges and exact output predicate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L101-L189)
