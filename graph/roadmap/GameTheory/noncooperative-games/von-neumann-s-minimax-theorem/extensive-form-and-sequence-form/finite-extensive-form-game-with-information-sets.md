@@ -11,4 +11,5 @@ Statement prerequisites:
 
 ## Sources
 
-- Bernhard von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and Extensive Form", Algorithmic Game Theory, Cambridge University Press, 2007.
+- B. von Stengel, [“Equilibrium Computation for Two-Player Games in Strategic and Extensive Form”](http://www.maths.lse.ac.uk/Personal/stengel/TEXTE/agt-stengel.pdf), in *Algorithmic Game Theory* (2007), §§3.7 and 3.10, for strategic forms and randomization in extensive games.
+- Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010), §5.2, Definitions 5.2.1–5.2.2 and the discussion of randomization following them, for information sets, complete plans and behavior strategies.

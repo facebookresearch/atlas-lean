@@ -195,10 +195,15 @@ form gives each player the expected terminal payoff. In a compatible chance-free
 payoff distribution of pure play is concentrated on its perfect-information outcome.
 No perfect recall or equivalence of mixed and behavior strategies is required.
 
-Sources: B. von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and
-Extensive Form", in *Algorithmic Game Theory*, Cambridge University Press, 2007, §§3.7, 3.10;
-Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
-§5.2, Definitions 5.2.1–5.2.2 and the subsequent discussion of randomization. -/
+Source: B. von Stengel, [“Equilibrium Computation for Two-Player Games in Strategic and
+Extensive Form”](http://www.maths.lse.ac.uk/Personal/stengel/TEXTE/agt-stengel.pdf), in
+*Algorithmic Game Theory* (2007), §§3.7 and 3.10, for strategic forms and randomization in
+extensive games.
+
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
+Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010), §5.2,
+Definitions 5.2.1–5.2.2 and the discussion of randomization following them, for information
+sets, complete plans and behavior strategies. -/
 @[no_expose] noncomputable def finiteExtensiveFormGame (ι : Type u) (H : ι → Type v)
     (C : ∀ i, H i → Type w) [Fintype ι] [∀ i, Fintype (H i)]
     [∀ i h, Fintype (C i h)] [∀ i h, Nonempty (C i h)] :
