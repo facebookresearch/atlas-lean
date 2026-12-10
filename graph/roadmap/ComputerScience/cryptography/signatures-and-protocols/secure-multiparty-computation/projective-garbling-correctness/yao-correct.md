@@ -7,4 +7,4 @@ clear output bits, provided decryption under the encryption keys recovers the la
 
 ## Sources
 
-- derived here, for the correctness condition of M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1 October 2012 (ePrint 2012/265), §3.1.
+- derived here, for the correctness condition of M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, [full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §3.1.

@@ -6,4 +6,4 @@ of four ciphertexts instead.
 
 ## Sources
 
-- R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §6.2.1 (gates of fan-in two and unbounded fan-out).
+- R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, [§6.2.1, p. 156](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf) (gates of fan-in two and unbounded fan-out).

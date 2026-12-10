@@ -6,4 +6,4 @@ keys must recover the label. No behaviour is prescribed for a different key pair
 
 ## Sources
 
-- derived here; compare the dual-key ciphers of M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1 October 2012 (ePrint 2012/265), §5, which are tweakable permutations.
+- derived here; compare the dual-key ciphers of M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, [full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §5, which are tweakable permutations.

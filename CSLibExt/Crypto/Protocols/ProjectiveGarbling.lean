@@ -47,13 +47,13 @@ Pass and shelat, *A Course in Cryptography* (2010), §§6.2.1–6.2.3, describe 
 fan-in two with unbounded fan-out, and four encrypted rows; they shuffle and try the rows.
 The complementary pointers and direct row lookup here follow Evans, Kolesnikov and Rosulek,
 *A Pragmatic Introduction to Secure Multi-Party Computation* (2018; version of 11 June 2022).
-Their §3.1.1 explains how pointer bits select a row, the technique often called point-and-permute,
-which they credit to Beaver, Micali and Rogaway (STOC 1990). In §3.1.2, Figure 3.1 (“Yao’s
-Garbled Circuit protocol: GC generation”) chooses complementary pointer bits (step 1), sorts each
-gate's four entries by the input pointers (step 2(b)) and builds an encrypted output table
-(step 3, “Output Decoding Table”). Here the decoder instead uses each designated output's
-zero-label pointer. We assume only right-key decryption, not privacy or wrong-key rejection.
-There is no time bound, key-transfer protocol or security assertion.
+Their §3.1.1 explains how pointer bits select a row, the technique known as point-and-permute,
+which they credit to Beaver, Micali and Rogaway (STOC 1990). In §3.1.2, Figure 3.1, which
+generates Yao's garbled circuit, chooses complementary pointer bits (step 1), sorts each gate's
+four entries by the input pointers (step 2(b)) and builds an encrypted output decoding table
+(step 3). Here the decoder instead uses each designated output's zero-label pointer. We assume
+only right-key decryption, not privacy or wrong-key rejection. There is no time bound,
+key-transfer protocol or security assertion.
 -/
 
 @[expose] public section
@@ -68,10 +68,10 @@ variable {n m g : ℕ} {K C : Type*}
 circuit, two input labels per input wire, and output decoding information. Only the selected
 input labels, not the family of pairs, are supplied to evaluation.
 
-Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1
-October 2012 (ePrint 2012/265), §3.1 (a garbling is a garbled function, encoding data and decoding
-data) and §3.2 (projective encoding data holds a pair of tokens for each input bit); the typed form
-is derived here. -/
+Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §3.1 (a
+garbling is a garbled function, encoding data and decoding data) and §3.2 (projective encoding data
+holds a pair of tokens for each input bit); the typed form is derived here. -/
 structure Garbling (n : ℕ) (Public Label Decoder : Type*) where
   circuit : Public
   labels : Fin n → Bool → Label
@@ -80,8 +80,8 @@ structure Garbling (n : ℕ) (Public Label Decoder : Type*) where
 /-- **Projective selection.** At input wire $i$ the encoding of $x$ is the label indexed by
 $x_i$ in that wire's pair. It uses no other coordinate of the input and takes no random coins.
 
-Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1
-October 2012 (ePrint 2012/265), §3.2. -/
+Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §3.2. -/
 def select {L : Type*} (labels : Fin n → Bool → L) (x : Fin n → Bool) : Fin n → L :=
   fun i => labels i (x i)
 
@@ -90,9 +90,9 @@ samples a public circuit, an input label pair on each input wire, and a decoder.
 a deterministic function of just the public circuit and one label per input; decoding converts
 its result, using the decoding information, to the output bits.
 
-Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1
-October 2012 (ePrint 2012/265), §3.1, with the encoding fixed to the projective selection of §3.2;
-derived here. -/
+Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §3.1, with the
+encoding fixed to the projective selection of §3.2; derived here. -/
 structure Scheme (n m : ℕ) (Clear Public Label Encoded Decoder : Type*) where
   garble : Clear → PMF (Garbling n Public Label Decoder)
   eval : Public → (Fin n → Label) → Encoded
@@ -102,8 +102,9 @@ structure Scheme (n m : ℕ) (Clear Public Label Encoded Decoder : Type*) where
 every sampled garbling in its support, and for every clear input, selecting the input labels,
 evaluating the public garbled circuit and decoding must give the clear circuit's output.
 
-Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1
-October 2012 (ePrint 2012/265), §3.1 (the correctness condition). -/
+Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §3.1 (the
+correctness condition). -/
 def Scheme.Correct {Clear Public Label Encoded Decoder : Type*}
     (S : Scheme n m Clear Public Label Encoded Decoder)
     (sem : Clear → (Fin n → Bool) → Fin m → Bool) : Prop :=
@@ -114,8 +115,9 @@ def Scheme.Correct {Clear Public Label Encoded Decoder : Type*}
 two ordered wires. Clear circuits use Boolean functions as symbols; garbled circuits use tables
 of four ciphertexts instead.
 
-Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §6.2.1 (gates
-of fan-in two and unbounded fan-out). -/
+Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010,
+[§6.2.1, p. 156](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf) (gates of fan-in two
+and unbounded fan-out). -/
 abbrev binaryBasis (Op : Type*) : Signature where
   Op := Op
   Arity _ := 2
@@ -123,8 +125,9 @@ abbrev binaryBasis (Op : Type*) : Signature where
 /-- **Clear binary gate interpretation.** A gate specified by a Boolean function applies that
 function to the values on its first and second incoming wires, in that order.
 
-Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version of 1
-October 2012 (ePrint 2012/265), §2.3 (canonical circuit evaluation). -/
+Source: M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §2.3
+(canonical circuit evaluation). -/
 def clearEval : Interpretation (binaryBasis (Bool → Bool → Bool)) Bool :=
   fun f x => f (x 0) (x 1)
 
@@ -132,16 +135,16 @@ def clearEval : Interpretation (binaryBasis (Bool → Bool → Bool)) Bool :=
 bit, and one bit specifying the pointer of the zero label. Equal payloads are allowed.
 
 Source: D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
-Computation*, version of 11 June 2022, §3.1.2, Figure 3.1, step 1; the zero label's pointer as the
-coin is derived here. -/
+Computation*, [version of 11 June 2022](https://securecomputation.org/docs/pragmaticmpc.pdf),
+§3.1.2, Figure 3.1, step 1; the zero label's pointer as the coin is derived here. -/
 abbrev WireCoins (K : Type*) := (Bool → K) × Bool
 
 /-- **Wire labels with complementary pointers.** For wire coins $(k,r)$ the label of $b$ is
-$(k(b), b \mathbin{\mathrm{xor}} r)$. Its pointer distinguishes the two labels even when the
-key payloads coincide.
+$(k(b), b \mathbin{\mathrm{xor}} r)$.
 
 Source: D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
-Computation*, version of 11 June 2022, §3.1.2, Figure 3.1, step 1 (complementary pointer bits). -/
+Computation*, [version of 11 June 2022](https://securecomputation.org/docs/pragmaticmpc.pdf),
+§3.1.2, Figure 3.1, step 1 (complementary pointer bits). -/
 def WireCoins.label (s : WireCoins K) (b : Bool) : K × Bool := (s.1 b, b ^^ s.2)
 
 /-- **Dual-key row cipher.** For two ordered key payloads there is a deterministic encryption
@@ -149,7 +152,8 @@ of a wire label and a decryption of a ciphertext. Decrypting an encryption with 
 keys must recover the label. No behaviour is prescribed for a different key pair.
 
 Source: derived here; compare the dual-key ciphers of M. Bellare, V. T. Hoang and P. Rogaway,
-*Foundations of Garbled Circuits*, full version of 1 October 2012 (ePrint 2012/265), §5, which are
+*Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §5, which are
 tweakable permutations. -/
 structure RowCipher (K C : Type*) where
   enc : K → K → K × Bool → C
@@ -160,8 +164,8 @@ structure RowCipher (K C : Type*) where
 of pointer bits, in order 00, 01, 10, 11.
 
 Source: D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
-Computation*, version of 11 June 2022, §3.1.2, Figure 3.1, step 2(b) (entries sorted by the input
-pointers). -/
+Computation*, [version of 11 June 2022](https://securecomputation.org/docs/pragmaticmpc.pdf),
+§3.1.2, Figure 3.1, step 2(b) (entries sorted by the input pointers). -/
 structure Table (C : Type*) where
   row00 : C
   row01 : C
@@ -172,11 +176,10 @@ variable (E : RowCipher K C)
 
 /-- **Point-and-permute gate construction.** In the row addressed by the pointers for clear
 bits $a,b$, encrypt the output label for $f(a,b)$ with the corresponding two input keys.
-Every row is filled because each wire's pointer permutation is an involution.
 
 Source: D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
-Computation*, version of 11 June 2022, §3.1.2, Figure 3.1, step 2(b), with the encryption left
-abstract. -/
+Computation*, [version of 11 June 2022](https://securecomputation.org/docs/pragmaticmpc.pdf),
+§3.1.2, Figure 3.1, step 2(b), with the encryption left abstract. -/
 def garbleGate (f : Bool → Bool → Bool) (u v w : WireCoins K) : Table C :=
   let row p q :=
     let a := p ^^ u.2
@@ -188,8 +191,8 @@ def garbleGate (f : Bool → Bool → Bool) (u v w : WireCoins K) : Table C :=
 two active labels, use the pointers to select one row and decrypt it with the two key payloads.
 
 Source: D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
-Computation*, version of 11 June 2022, §3.1.2 (the pointer bits of the two active labels determine
-the row to decrypt). -/
+Computation*, [version of 11 June 2022](https://securecomputation.org/docs/pragmaticmpc.pdf), §3.1.2
+(the pointer bits of the two active labels determine the row to decrypt). -/
 def evalGate (dec : K → K → C → K × Bool) : Interpretation (binaryBasis (Table C)) (K × Bool) :=
   fun t x =>
     let u := x 0
@@ -215,8 +218,9 @@ theorem evalGate_garbleGate (f : Bool → Bool → Bool) (u v w : WireCoins K)
 using the input and gate wire coins. Leave the ordered predecessor wires of each line unchanged.
 
 Source: derived here; compare Garble1 in M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of
-Garbled Circuits*, full version of 1 October 2012 (ePrint 2012/265), §5.1, Fig. 7, which garbles
-each gate and keeps the wiring. -/
+Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §5.1, Fig. 7,
+which garbles each gate and keeps the wiring. -/
 def garbleProgram (si : Fin n → WireCoins K) : {g : ℕ} →
     Program (binaryBasis (Bool → Bool → Bool)) n g → (Fin g → WireCoins K) →
     Program (binaryBasis (Table C)) n g
@@ -302,7 +306,8 @@ input, evaluating on the projectively selected labels and decoding gives all the
 clear output bits, provided decryption under the encryption keys recovers the label.
 
 Source: derived here, for the correctness condition of M. Bellare, V. T. Hoang and P. Rogaway,
-*Foundations of Garbled Circuits*, full version of 1 October 2012 (ePrint 2012/265), §3.1. -/
+*Foundations of Garbled Circuits*,
+[full version of 1 October 2012 (ePrint 2012/265)](https://eprint.iacr.org/2012/265), §3.1. -/
 theorem yao_correct [Fintype K] [Nonempty K] :
     (yao E n m).Correct (fun c => c.eval clearEval) := by
   intro c d hd x
