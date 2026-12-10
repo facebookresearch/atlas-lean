@@ -84,8 +84,9 @@ $\delta + \bar\delta$ and then becomes a worker.
 
 Source: introduced here, for the entrepreneurs of C. I. Jones and J. Kim, "A Schumpeterian Model
 of Top Income Inequality", *Journal of Political Economy* 126(5) (2018), 1785–1826 (read in the
-published article as posted by C. I. Jones), Section IV.A, (8)–(11) (p. 1798), and Section IV.B
-(p. 1800), which is stated there with the income per unit of human capital written $w_t$. -/
+published article as posted by C. I. Jones), Section IV.A, (8)–(12) (pp. 1798–1799), and
+Section IV.B (p. 1800), which is stated there with $\psi_t$ and $\delta$ determined in general
+equilibrium. -/
 structure Entrepreneurs where
   -- The discount rate `ρ`.
   ρ : ℝ
@@ -181,7 +182,8 @@ $$\mathbb P(x > y) = \int_y^\infty f(x)\, dx = \Bigl(\frac{y}{x_0}\Bigr)^{-\xi}
 
 Source: C. I. Jones and J. Kim, "A Schumpeterian Model of Top Income Inequality", *Journal of
 Political Economy* 126(5) (2018), 1785–1826 (read in the published article as posted by
-C. I. Jones), Section IV.B, Proposition 2 (p. 1801). -/
+C. I. Jones), Section II.A, (1) (p. 1791), and Section II.B, (2) (p. 1793), with Section IV.B,
+Proposition 2 (p. 1801), for the income distribution of the model. -/
 def IsPowerLawInequality (f : ℝ → ℝ) (η : ℝ) : Prop :=
   ∃ ξ : ℝ, (∀ y, M.x₀ ≤ y → ∫ x in Ioi y, f x = (y / M.x₀) ^ (-ξ)) ∧ η = 1 / ξ
 
@@ -288,17 +290,16 @@ Brownian productivity, take a constant effort $e$, write $\mu = \varphi e$ and
 $\tilde\mu = \mu - \tfrac12 \sigma^2$, and let
 $$\xi^* = -\frac{\tilde\mu}{\sigma^2} + \sqrt{\frac{\tilde\mu^2}{\sigma^4}
   + \frac{2 \bar\delta}{\sigma^2}}.$$
-Then $\xi^* > 0$; the density $f(x) = \xi^* x_0^{\xi^*} x^{-\xi^* - 1}$ on $(x_0, \infty)$
-(Mathlib's `paretoPDFReal`) is a stationary density of human capital; its tail is
+Then $\xi^* > 0$; the density $f(x) = \xi^* x_0^{\xi^*} x^{-\xi^* - 1}$ on $(x_0, \infty)$ is a
+stationary density of human capital; its tail is
 $$\mathbb P(x > y) = \int_y^\infty f(x)\, dx = \Bigl(\frac{y}{x_0}\Bigr)^{-\xi^*}
   \qquad (y \ge x_0);$$
 and its power-law inequality is $\eta^* = 1/\xi^*$.
 
-Source: C. I. Jones and J. Kim, "A Schumpeterian Model of Top Income Inequality", *Journal of
-Political Economy* 126(5) (2018), 1785–1826 (read in the published article as posted by
-C. I. Jones), Section IV.B, Proposition 2 with (16) and (17) (p. 1801), which finds the Pareto form
-from the stationary forward equation (15); the total mass and the flux at $x_0$ are derived
-here. -/
+Source: derived here, for Proposition 2 of C. I. Jones and J. Kim, "A Schumpeterian Model of Top
+Income Inequality", *Journal of Political Economy* 126(5) (2018), 1785–1826 (read in the published
+article as posted by C. I. Jones), Section IV.B, (16) and (17) (p. 1801), which is stated there for
+the stationary distribution of (15), without the flux condition at $x_0$. -/
 theorem paretoPDFReal_isStationaryDensity (e : ℝ) :
     0 < M.paretoExponent e ∧
       M.IsStationaryDensity e (paretoPDFReal M.x₀ (M.paretoExponent e)) ∧
@@ -314,7 +315,7 @@ theorem paretoPDFReal_isStationaryDensity (e : ℝ) :
   have htail : ∀ y, M.x₀ ≤ y → ∫ x in Ioi y, paretoPDFReal M.x₀ ξ x = (y / M.x₀) ^ (-ξ) :=
     fun y hy => integral_Ioi_paretoPDFReal hx₀ hξ hy
   refine ⟨hξ, ⟨fun x _ => paretoPDFReal_nonneg hx₀.le hξ.le x, ?_,
-    integrableOn_Ioi_paretoPDFReal hx₀ hξ le_rfl, ?_, fun x hx => ?_, ?_⟩, htail,
+    (integrable_paretoPDFReal hx₀ hξ).integrableOn, ?_, fun x hx => ?_, ?_⟩, htail,
     ⟨ξ, htail, rfl⟩⟩
   · intro x hx
     have hx0 : x ≠ 0 := (hx₀.trans hx).ne'
