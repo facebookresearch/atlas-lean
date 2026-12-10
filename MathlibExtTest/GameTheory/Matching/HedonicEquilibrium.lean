@@ -20,7 +20,11 @@ import Mathlib.Topology.Semicontinuity.Hemicontinuity
 * The subtraction of `EReal` has the source's conventions `(-∞) - (-∞) = -∞` and `∞ - ∞ = -∞`.
 * A model on `ℕ` with one buyer type, valuing contract `1` at `1`, and one seller type, producing it
   at cost `2`, satisfies the standing hypotheses and has a hedonic equilibrium in which nobody
-  trades, at the price `1` for contract `1`.
+  trades, at the price `1` for contract `1`; at the same price, an assignment in which they trade
+  contract `1` is not an equilibrium, as the seller would get `-1 < 0`.
+* With `u ≤ C` and `v ≥ -C`, the truncated extensions `min ū C` and `max v̄ (-C)` are
+  semicontinuous and satisfy the integrability hypothesis with `q = r = C`, the bounded case of the
+  module note on hypothesis (6).
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.HedonicEquilibrium
@@ -212,5 +216,60 @@ private theorem isHedonicEquilibrium : IsHedonicEquilibrium model α P := by
     · change (⨆ z, P z - v p.2.1 z) = P p.2.2 - v p.2.1 p.2.2
       rw [V_eq, hp]
       simp [v, P]
+
+-- An assignment in which buyer `1` and seller `1` trade contract `1`.
+private noncomputable def αTrade : Measure (ℕ × ℕ × ℕ) :=
+  (3 : ENNReal)⁻¹ • (Measure.dirac (1, 1, 1) + (2 : ENNReal) • Measure.dirac (0, 0, 0))
+
+-- At the price `1`, the trade is not an equilibrium: seller `1` would get `1 - 2 < 0 = V 1`.
+private theorem not_isHedonicEquilibrium_trade : ¬ IsHedonicEquilibrium model αTrade P := by
+  rintro ⟨-, -, -, h⟩
+  have hpos : αTrade {((1 : ℕ), (1 : ℕ), (1 : ℕ))} ≠ 0 := by
+    simp [αTrade]
+  have hmem : ((1 : ℕ), (1 : ℕ), (1 : ℕ)) ∈ αTrade.support := by
+    rw [Measure.mem_support_iff_forall]
+    intro U hU
+    exact lt_of_lt_of_le (pos_iff_ne_zero.2 hpos)
+      (measure_mono (singleton_subset_iff.2 (mem_of_mem_nhds hU)))
+  have hat : (⨆ z, P z - v 1 z) = P 1 - v 1 1 := by
+    by_contra hc
+    refine hpos (measure_mono_null ?_ (ae_iff.1 h))
+    intro q hq
+    rw [mem_singleton_iff] at hq
+    subst hq
+    intro himp
+    exact hc (himp hmem).2
+  have h12 : P 1 - v 1 1 = (((1 : ℝ) - 2 : ℝ) : EReal) := by
+    rw [EReal.coe_sub]
+    simp [P, v]
+  rw [V_eq, h12] at hat
+  have h0 := EReal.coe_injective (hat.symm.trans EReal.coe_zero.symm)
+  norm_num at h0
+
+-- The bounded case of hypothesis (6): truncated extensions are still semicontinuous.
+example {A B : Type*} [TopologicalSpace A] [TopologicalSpace B] (ubar : A → EReal)
+    (vbar : B → EReal) (C : ℝ) (hu : UpperSemicontinuous ubar) (hv : LowerSemicontinuous vbar) :
+    UpperSemicontinuous (fun p => min (ubar p) (C : EReal)) ∧
+      LowerSemicontinuous (fun p => max (vbar p) ((-C : ℝ) : EReal)) :=
+  ⟨hu.inf upperSemicontinuous_const, hv.sup lowerSemicontinuous_const⟩
+
+-- The bounded case of hypothesis (6): the inequality with `q = r = C`.
+example {I J : Type*} (a : I → EReal) (b : J → EReal) (C : ℝ) :
+    (⨆ i, min (a i) (C : EReal) - (C : EReal)) ≤
+      ⨅ j, max (b j) ((-C : ℝ) : EReal) + (C : EReal) := by
+  have h1 : ∀ i, min (a i) (C : EReal) - (C : EReal) ≤ 0 := fun i => by
+    calc min (a i) (C : EReal) - (C : EReal) ≤ (C : EReal) - (C : EReal) :=
+          EReal.sub_le_sub (min_le_right _ _) le_rfl
+      _ = 0 := by rw [← EReal.coe_sub, sub_self, EReal.coe_zero]
+  have h2 : ∀ j, (0 : EReal) ≤ max (b j) ((-C : ℝ) : EReal) + (C : EReal) := fun j => by
+    calc (0 : EReal) = ((-C : ℝ) : EReal) + (C : EReal) := by
+          rw [← EReal.coe_add, neg_add_cancel, EReal.coe_zero]
+      _ ≤ max (b j) ((-C : ℝ) : EReal) + (C : EReal) := add_le_add_left (le_max_right _ _) _
+  exact (iSup_le h1).trans (le_iInf h2)
+
+-- The bounded case of hypothesis (6): a truncated extension still extends a bounded utility.
+example {A : Type*} (ubar u : A → EReal) (C : ℝ) (hext : ∀ x, ubar x = u x)
+    (hC : ∀ x, u x ≤ C) (x : A) : min (ubar x) (C : EReal) = u x := by
+  rw [hext, min_eq_left (hC x)]
 
 end MathlibExtTest.GameTheory.Matching.HedonicEquilibrium
