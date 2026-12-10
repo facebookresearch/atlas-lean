@@ -1,6 +1,6 @@
 # Extending a densely defined operator shrinks its adjoint
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. An operator $A$ in $\mathcal H$ is a linear map $A\colon D(A)\to\mathcal H$ on a linear subspace $D(A)\subseteq\mathcal H$. For operators $A$ and $B$, write $A\subseteq B$ ($B$ is an *extension* of $A$) when $D(A)\subseteq D(B)$ and $B\varphi=A\varphi$ for every $\varphi\in D(A)$. A densely defined operator $A$ has the adjoint $A^*$ with domain $D(A^*)$, the set of $\psi\in\mathcal H$ for which some $\tilde\psi\in\mathcal H$ satisfies $\langle\psi,A\varphi\rangle=\langle\tilde\psi,\varphi\rangle$ for every $\varphi\in D(A)$, and $A^*\psi=\tilde\psi$.
+Let $\mathcal H$ be a separable complex Hilbert space. Write $A\subseteq B$ when $B$ agrees with $A$ throughout $D(A)\subseteq D(B)$.
 
 Let $A$ and $B$ be densely defined operators in $\mathcal H$ with $A\subseteq B$. Then $B^*\subseteq A^*$.
 

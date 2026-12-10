@@ -1,14 +1,24 @@
 # Closedness of the adjoint, and the closure as the double adjoint
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. Let $A\colon D(A)\to\mathcal H$ be a linear map on a dense linear subspace $D(A)\subseteq\mathcal H$. Its adjoint $A^*$ has domain $D(A^*)$, the set of $\psi\in\mathcal H$ for which some $\tilde\psi\in\mathcal H$ satisfies $\langle\psi,A\varphi\rangle=\langle\tilde\psi,\varphi\rangle$ for every $\varphi\in D(A)$, and $A^*\psi=\tilde\psi$. When $D(A^*)$ is dense, $A^{**}=(A^*)^*$.
+Let $A$ be a densely defined operator on a separable complex Hilbert space $\mathcal H$, with adjoint $A^*$. When $D(A^*)$ is dense, write $A^{**}$ for its adjoint.
 
-1. $A^*$ is closed: its graph $\{(\psi,A^*\psi):\psi\in D(A^*)\}$ is closed in $\mathcal H\oplus\mathcal H$.
+1. The adjoint $A^*$ is closed.
 2. $A$ is closable if and only if $D(A^*)$ is dense in $\mathcal H$. In this case $\overline A=A^{**}$ and $(\overline A)^*=A^*$, where $\overline A$ is the closure of $A$.
 
 ## Depends on
 
+- [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Closable operator and its closure](closable-operator-and-closure.md)
+
+## Proof depends on
+
+- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/hilbert-direct-sum-finite.md)
+
+## Expansion
+
+Attach the adjoint-graph identity and the closedness, double-complement and unitary-transport facts about orthogonal complements used in Teschl, §2.2, proof of Lemma 2.4(i)–(ii).
 
 ## Sources
 

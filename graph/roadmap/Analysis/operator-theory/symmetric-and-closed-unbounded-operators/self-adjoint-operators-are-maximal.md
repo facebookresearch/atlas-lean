@@ -1,12 +1,12 @@
 # Self-adjoint operators have no proper symmetric extensions
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. An operator $A$ in $\mathcal H$ is a linear map $A\colon D(A)\to\mathcal H$ on a linear subspace $D(A)\subseteq\mathcal H$. For operators $A$ and $B$, write $A\subseteq B$ when $D(A)\subseteq D(B)$ and $B\varphi=A\varphi$ for every $\varphi\in D(A)$, and $A=B$ when both $A\subseteq B$ and $B\subseteq A$. A densely defined operator $A$ is *self-adjoint* when $A=A^*$, domains included, where $A^*$ is its adjoint.
-
-Let $A$ be a self-adjoint operator in $\mathcal H$, and let $B$ be a symmetric operator in $\mathcal H$, that is, $D(B)$ is dense and $\langle\varphi,B\psi\rangle=\langle B\varphi,\psi\rangle$ for all $\varphi,\psi\in D(B)$. If $A\subseteq B$, then $A=B$.
+Let $A$ be a self-adjoint operator on a separable complex Hilbert space $\mathcal H$. If a symmetric operator $B$ on $\mathcal H$ extends $A$, that is, $D(A)\subseteq D(B)$ and $B$ agrees with $A$ on $D(A)$, then $B=A$.
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the adjoint and self-adjointness.
+- [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness.
 - [Symmetric operator](symmetric-operator.md)
 
 ## Proof depends on

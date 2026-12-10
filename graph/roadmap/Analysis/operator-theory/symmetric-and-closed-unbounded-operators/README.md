@@ -21,4 +21,4 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Partial Hilbert operators](../spectral-theory/partial-hilbert-operators/README.md): the adjoint and closedness of partial linear maps.
 - [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md)
-- [Rectangular adjoint](../../not-yet-classified/rectangular-adjoint/README.md): adjoints of densely defined operators between Hilbert $C^*$-modules.
+- [Rectangular Adjoint](../../not-yet-classified/rectangular-adjoint/README.md): adjoints of densely defined operators between Hilbert $C^*$-modules.

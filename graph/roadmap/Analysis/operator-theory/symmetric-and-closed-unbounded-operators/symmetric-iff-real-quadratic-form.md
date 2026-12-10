@@ -1,13 +1,16 @@
 # A densely defined operator is symmetric exactly when its quadratic form is real
 
-Let $\mathcal H$ be a separable complex Hilbert space, the standing setting of the source, with inner product $\langle\cdot,\cdot\rangle$ conjugate-linear in the first argument and linear in the second. An operator $A$ in $\mathcal H$ is a linear map $A\colon D(A)\to\mathcal H$ defined on a linear subspace $D(A)\subseteq\mathcal H$; its *quadratic form* is
+Let $A$ be a densely defined operator on a separable complex Hilbert space $\mathcal H$, with inner product linear in the second argument. Its quadratic form is
 
 $$q_A(\psi)=\langle\psi,A\psi\rangle,\qquad\psi\in D(A).$$
 
-Let $A$ be densely defined, that is, $D(A)$ is dense in $\mathcal H$. Then $A$ is symmetric, $\langle\varphi,A\psi\rangle=\langle A\varphi,\psi\rangle$ for all $\varphi,\psi\in D(A)$, if and only if $q_A(\psi)$ is a real number for every $\psi\in D(A)$.
+Symmetry of $A$ is equivalent to $q_A(\psi)\in\mathbb R$ for every $\psi\in D(A)$.
 
 ## Depends on
 
+- [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Symmetric operator](symmetric-operator.md)
 
 ## Sources
