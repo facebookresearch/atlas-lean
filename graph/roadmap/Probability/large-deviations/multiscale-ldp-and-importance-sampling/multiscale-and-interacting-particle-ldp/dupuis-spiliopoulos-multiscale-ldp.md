@@ -16,8 +16,8 @@ $$
 (with $S^i(\varphi) = +\infty$ if $\varphi$ is not absolutely continuous or $\varphi(0) \neq x_0$). Specifically:
 
 - in **Regime 1**, $L_1(x, \beta) = \frac{1}{2}\bigl(\beta - \bar{c}(x)\bigr)^\top \bar{a}(x)^{-1} \bigl(\beta - \bar{c}(x)\bigr)$ is quadratic with effective drift $\bar{c}(x) = \int_{\mathbb{T}^d} (I_d + \nabla_y \chi) c\,d\mu_x$ and effective diffusion $\bar{a}(x) = \int_{\mathbb{T}^d} (I_d + \nabla_y \chi)\sigma\sigma^\top(I_d + \nabla_y \chi)^\top\,d\mu_x$, equal to the Legendre transform of $H_1(x, p) = \bar{c}(x)\cdot p + \frac{1}{2} p^\top \bar{a}(x) p$;
-- in **Regime 2**, $L_2(x, \beta) = \sup_{p \in \mathbb{R}^d} \{\beta \cdot p - H_2(x, p)\}$ where $H_2(x, p)$ is the unique ergodic eigenvalue constant solving the periodic cell Hamilton–Jacobi–Bellman equation $\mathcal{L}^2_{0,x} \psi + (\gamma b + c)\cdot p + \frac{1}{2}|\sigma^\top(p + \nabla_y \psi)|^2 = H_2(x, p)$ on $\mathbb{T}^d$;
-- in **Regime 3** ($d = 1$), for $\beta \neq 0$, $L_3(x, \beta) = \inf_v \bigl\{\frac{1}{2}\int_{\mathbb{T}^1} |v(y)|^2 \frac{\beta}{c(x, y) + \sigma(x, y) v(y)}\,dy : \int_{\mathbb{T}^1} \frac{\beta}{c(x, y) + \sigma(x, y) v(y)}\,dy = 1\bigr\}$ over periodic controls $v$ keeping $c(x, y) + \sigma(x, y) v(y)$ non-vanishing of the same sign as $\beta$, while at $\beta = 0$, $L_3(x, 0) = \inf_{y \in \mathbb{T}^1} \frac{c(x, y)^2}{2 \sigma(x, y)^2}$ (attained by holding the fast phase stationary where $c + \sigma v = 0$).
+- in **Regime 2**, $L_2(x, \beta) = L_2^o(x, \beta) := \inf_{(v, \mu) \in \mathcal{A}_{x, \beta}^{2, o}} \frac{1}{2}\int_{\mathbb{T}^d} |v(y)|^2\,\mu(dy)$ (Equation (6.2)), where $\mathcal{A}_{x, \beta}^{2, o}$ is the set of pairs $(v, \mu)$ of a measurable $v : \mathbb{T}^d \to \mathbb{R}^d$ and $\mu \in \mathcal{P}(\mathbb{T}^d)$ with $\int_{\mathbb{T}^d} |v(y)|^2\,\mu(dy) < \infty$, $\int_{\mathbb{T}^d} \mathcal{L}^2_{v(y), x} f(y)\,\mu(dy) = 0$ for all $f \in C^2(\mathbb{T}^d)$, and $\int_{\mathbb{T}^d} \lambda_2(x, y, v(y))\,\mu(dy) = \beta$, is finite, continuous in $(x, \beta)$, and convex and differentiable in $\beta$, and the infimum is attained by an optimal feedback control $\bar{u}_\beta(x, y)$ (continuous in $x$, Lipschitz in $y$) with unique invariant measure $\bar{\mu}(dy \mid x)$ for $\mathcal{L}^2_{\bar{u}_\beta(x, y), x}$ (Theorems 6.1–6.3, Lemma 6.4);
+- in **Regime 3** ($d = 1$), for $\beta \neq 0$, $L_3(x, \beta) = \inf_v \bigl\{\frac{1}{2}\int_{\mathbb{T}^1} |v(y)|^2 \frac{\beta}{c(x, y) + \sigma(x, y) v(y)}\,dy : \int_{\mathbb{T}^1} \frac{\beta}{c(x, y) + \sigma(x, y) v(y)}\,dy = 1\bigr\}$ over periodic controls $v$ keeping $c(x, y) + \sigma(x, y) v(y)$ non-vanishing of the same sign as $\beta$.
 
 ## Depends on
 
@@ -34,7 +34,7 @@ $$
 ## Expansion
 
 Decompose the Dupuis–Spiliopoulos multiscale LDP into five sub-theorems:
-1. **Tightness and limit identification of controlled occupation measures:** prove tightness of $(\bar{X}^\varepsilon, P^{\varepsilon, \Delta})$ in $C([0, T], \mathbb{R}^d) \times \mathcal{M}_T$ under uniform $L^2$ control bounds and show every accumulation point is a viable pair in $\mathcal{V}_{(\lambda_i, \mathcal{L}^i)}$ (Theorem 2.7).
+1. **Tightness and limit identification of controlled occupation measures:** prove tightness of $(\bar{X}^\varepsilon, P^{\varepsilon, \Delta})$ in $C([0, T], \mathbb{R}^d) \times \mathcal{M}_T$ under uniform $L^2$ control bounds and show every accumulation point is a viable pair in $\mathcal{V}_{(\lambda_i, \mathcal{L}^i)}$ (Theorem 2.8).
 2. **Laplace lower bound and level-set compactness:** apply Fatou's lemma and convexity of $|z|^2$ along tight subsequences to obtain the Laplace principle lower bound and compactness of $\{S^i \le M\}$ in all three regimes (Section 4).
 3. **Regime 1 recovery of homogenized quadratic action:** solve the periodic cell problem $\mathcal{L}_x^1 \chi = -b$ and construct explicit feedback controls achieving the Laplace upper bound with $L_1(x, \beta)$ (Section 5).
 4. **Regime 2 ergodic Bellman PDE and nearly optimal controls:** establish regularity and differentiability of $L_2(x, \beta)$ via the periodic ergodic HJB equation and construct piecewise-smooth controls proving the Laplace upper bound (Section 6).
@@ -42,5 +42,5 @@ Decompose the Dupuis–Spiliopoulos multiscale LDP into five sub-theorems:
 
 ## Sources
 
-- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Theorems 2.7–2.8 and Sections 5–7, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
+- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Theorem 2.8, Theorem 2.9, and Sections 5–7 (arXiv:1011.5933v1), [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
 - M. I. Freidlin and R. Sowers, *A comparison of homogenization and large deviations, with applications to wavefront propagation*, Stochastic Process. Appl. 82 (1999), 23–52, Theorem 2.2, [Elsevier](https://doi.org/10.1016/S0304-4149(99)00003-4).

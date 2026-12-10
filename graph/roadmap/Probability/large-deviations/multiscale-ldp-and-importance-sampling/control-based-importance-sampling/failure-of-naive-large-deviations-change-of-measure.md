@@ -24,5 +24,5 @@ which is strictly smaller than the optimal decay rate $2 L(b) = b^2 - 2b + 1$ wh
 
 ## Sources
 
-- P. Glasserman and Y. Wang, *Counterexamples in importance sampling for large deviations probabilities*, Ann. Appl. Probab. 7 (1997), 731–746, Section 3, Theorem 1, [Project Euclid](https://doi.org/10.1214/aoap/1034801251).
+- P. Glasserman and Y. Wang, *Counterexamples in importance sampling for large deviations probabilities*, Ann. Appl. Probab. 7 (1997), 731–746, Section 3, Theorem 1(iii) and the second example following it, [Project Euclid](https://doi.org/10.1214/aoap/1034801251).
 - P. Dupuis and H. Wang, *Importance sampling, large deviations, and differential games*, Stoch. Stoch. Rep. 76 (2004), 481–508, Section 1 and Section 3.4 (Example 1), [Taylor & Francis](https://doi.org/10.1080/10451120410001733845).
