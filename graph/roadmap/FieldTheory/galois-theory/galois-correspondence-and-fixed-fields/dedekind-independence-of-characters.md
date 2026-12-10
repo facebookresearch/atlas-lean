@@ -4,7 +4,7 @@ Let $G$ be a group and $F$ a field. View distinct homomorphisms $\chi_1,\ldots,\
 
 ## Remarks
 
-The [Mathlib independence theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/LinearIndependent/Basic.lean#L516 "linearIndependent_monoidHom") allows any set with a multiplication and a two-sided identity as the source, without requiring associativity or inverses, and a commutative integral domain as the target. It treats all maps preserving multiplication and the identity as a linearly independent family of functions. Here the source is a group, so each such map takes its values in the units of the field.
+The [Mathlib independence theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/LinearIndependent/Basic.lean#L516 "linearIndependent_monoidHom") allows any set with a multiplication and a two-sided identity as the source, without requiring associativity or inverses, and a commutative integral domain as the target. It treats all maps preserving multiplication and the identity as a linearly independent family of functions.
 
 ## Sources
 
