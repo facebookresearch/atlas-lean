@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/CoefficientPreservation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d67e77773a4ecdf5269593f6eba51d3dd316d0e372a77ae615e4f9225933d02", "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. The private helpers that its exposed definitions use are public, as the module system requires. The statements and proofs are otherwise unchanged. Also: proof refactor — share mate argument for relative latching/matching coherence (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "b69ba89e0b7249fb072c0adfe1ca2e48b3aba362d1b674d560c423c8f1ad5a95"}
+  ]
+}
