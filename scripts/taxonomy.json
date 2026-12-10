@@ -26028,7 +26028,7 @@
   "WantedExt/Biology/GreedyPerfectPhylogenyWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Phylogeny reconstruction from Cas9 lineage tracing", "folder": "cas9-lineage-tracing-phylogeny-reconstruction"},
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/GridInterpolatedCovarianceWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
-  "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "Domains/Biology/Ecology/GrindrodFitnessGradient": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/HLAReadLikelihoodWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/HaiMurphyLatchStateWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
   "WantedExt/Biology/HamiltonJacobiLimitWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
