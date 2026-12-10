@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.OrnsteinUhlenbeckDeterministicStart
 public import Mathlib.Probability.BrownianMotion.Basic
+import all MathlibExt.Probability.Distributions.GaussianSeries
 
 /-!
 # Finite-step law of the Euler–Maruyama scheme for the Ornstein–Uhlenbeck process
@@ -30,14 +31,15 @@ With $a = 1 - \theta h$, the scheme is $Y_n = a^n y + \sigma \sum_{k<n} a^{n-1-k
 * `ProbabilityTheory.IsBrownianReal.ouEuler_comparison`: driven by Brownian increments and compared
   with the exact solution $X$ from $y$ at the grid times $nh$, for $\theta > 0$, the mean and
   variance errors are $((1 - \theta h)^n - e^{-\theta n h}) y$ and $v_n - s_n$, where $s_n$ is the
-  exact variance; both vanish at $n = 0$.
+  exact variance; both vanish at $n = 0$, and the one-step factor $1 - \theta h$ is the first-order
+  truncation of $e^{-\theta h}$, within $(\theta h)^2$ of it when $\theta h \le 1$.
 
 ## Implementation notes
 
 The scheme enters as a hypothesis on a sequence $Y$, its recursion, so any sequence that satisfies
 it qualifies. The Gaussian law comes from the unrolled recursion: $Y_n - a^n y$ is a finite linear
-combination of the independent centred Gaussians $\Delta W_k$, whose law Mathlib's
-`gaussianReal_add_gaussianReal_of_indepFun` gives one term at a time. The exact law of $X$ is main's
+combination of the independent centred Gaussians $\Delta W_k$, whose law is main's
+`hasLaw_partialSum`, applied to the scaled increments. The exact law of $X$ is main's
 `IsBrownianReal.ouPathSolution_deterministic_start`, and Mathlib's `HasIndepIncrements.nat` and
 `IsPreBrownianReal.hasLaw_sub` give the Brownian increments on the grid.
 
@@ -57,43 +59,6 @@ open scoped NNReal
 namespace ProbabilityTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-
--- A finite linear combination `∑_{k ∈ s} c k * ΔW k` of independent random variables with law
--- `N(0, h)` has law `N(0, ∑_{k ∈ s} (c k)² h)`.
-theorem hasLaw_sum_mul_of_iIndepFun [IsProbabilityMeasure P] {ΔW : ℕ → Ω → ℝ} {h : ℝ≥0}
-    (hΔW : ∀ k, HasLaw (ΔW k) (gaussianReal 0 h) P) (hind : iIndepFun ΔW P) (c : ℕ → ℝ)
-    (s : Finset ℕ) :
-    HasLaw (fun ω ↦ ∑ k ∈ s, c k * ΔW k ω)
-      (gaussianReal 0 (∑ k ∈ s, c k ^ 2 * (h : ℝ)).toNNReal) P := by
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty, Real.toNNReal_zero, gaussianReal_zero_var]
-    exact hasLaw_dirac_of_ae_eq (Eventually.of_forall fun _ ↦ rfl)
-  | insert i s hi ih =>
-    have hmeas : ∀ k, AEMeasurable (fun ω ↦ c k * ΔW k ω) P := fun k ↦
-      (hΔW k).aemeasurable.const_mul (c k)
-    have hscaled : iIndepFun (fun k ω ↦ c k * ΔW k ω) P :=
-      hind.comp (fun k x ↦ c k * x) fun k ↦ measurable_const_mul (c k)
-    have hind' : IndepFun (fun ω ↦ ∑ k ∈ s, c k * ΔW k ω) (fun ω ↦ c i * ΔW i ω) P := by
-      have := hscaled.indepFun_finsetSum_of_notMem₀ hmeas hi
-      convert this using 1
-      ext ω
-      simp [Finset.sum_apply]
-    have hmap := gaussianReal_add_gaussianReal_of_indepFun hind' ih
-      (gaussianReal_const_mul (hΔW i) (c i))
-    refine ⟨Finset.aemeasurable_fun_sum _ fun k _ ↦ hmeas k, ?_⟩
-    have hfun : (fun ω ↦ ∑ k ∈ insert i s, c k * ΔW k ω) =
-        (fun ω ↦ ∑ k ∈ s, c k * ΔW k ω) + fun ω ↦ c i * ΔW i ω := by
-      ext ω
-      simp [Finset.sum_insert hi, add_comm]
-    rw [hfun, hmap]
-    congr 1
-    · ring
-    · apply NNReal.eq
-      have hnn : 0 ≤ ∑ k ∈ s, c k ^ 2 * (h : ℝ) := Finset.sum_nonneg fun k _ ↦ by positivity
-      rw [Finset.sum_insert hi, NNReal.coe_add, Real.coe_toNNReal _ hnn,
-        Real.coe_toNNReal _ (add_nonneg (by positivity) hnn), NNReal.coe_mul, NNReal.coe_mk]
-      ring
 
 -- The unrolled recursion: `Y n = a ^ n * y + ∑_{k < n} σ a ^ (n - 1 - k) ΔW k` with `a = 1 - θ h`.
 theorem ouEuler_eq_sum {Y ΔW : ℕ → Ω → ℝ} {θ σ y h : ℝ} (hY₀ : ∀ ω, Y 0 ω = y)
@@ -139,8 +104,17 @@ theorem hasLaw_ouEuler [IsProbabilityMeasure P] {Y ΔW : ℕ → Ω → ℝ} {θ
     (hΔW : ∀ k, HasLaw (ΔW k) (gaussianReal 0 h) P) (hind : iIndepFun ΔW P) (n : ℕ) :
     HasLaw (Y n) (gaussianReal ((1 - θ * h) ^ n * y)
       (σ ^ 2 * h * ∑ j ∈ range n, (1 - θ * h) ^ (2 * j)).toNNReal) P := by
-  have hsum := hasLaw_sum_mul_of_iIndepFun hΔW hind
-    (fun k ↦ σ * (1 - θ * h) ^ (n - 1 - k)) (range n)
+  have hlaw (c : ℝ) (k : ℕ) :
+      HasLaw (fun ω ↦ c * ΔW k ω) (gaussianReal 0 (c ^ 2 * (h : ℝ)).toNNReal) P := by
+    convert gaussianReal_const_mul (hΔW k) c using 2
+    · ring
+    · apply NNReal.eq
+      rw [Real.coe_toNNReal _ (by positivity)]
+      simp
+  have hsum := hasLaw_partialSum (fun k ω ↦ σ * (1 - θ * h) ^ (n - 1 - k) * ΔW k ω)
+    (fun k ↦ ((σ * (1 - θ * h) ^ (n - 1 - k)) ^ 2 * (h : ℝ)).toNNReal)
+    (hind.comp (fun k x ↦ σ * (1 - θ * h) ^ (n - 1 - k) * x) fun k ↦ measurable_const_mul _)
+    (fun k ↦ hlaw _ k) n
   have hshift := gaussianReal_const_add hsum ((1 - θ * h) ^ n * y)
   have hYn : Y n = fun ω ↦ (1 - θ * h) ^ n * y +
       ∑ k ∈ range n, σ * (1 - θ * h) ^ (n - 1 - k) * ΔW k ω :=
@@ -148,7 +122,14 @@ theorem hasLaw_ouEuler [IsProbabilityMeasure P] {Y ΔW : ℕ → Ω → ℝ} {θ
   rw [hYn]
   convert hshift using 2
   · ring
-  · congr 1
+  · have hnn : 0 ≤ σ ^ 2 * h * ∑ j ∈ range n, (1 - θ * h) ^ (2 * j) :=
+      mul_nonneg (by positivity) (Finset.sum_nonneg fun j _ ↦ by rw [pow_mul]; positivity)
+    apply NNReal.eq
+    have hterm : ∀ k ∈ range n,
+        ((((σ * (1 - θ * h) ^ (n - 1 - k)) ^ 2 * (h : ℝ)).toNNReal : ℝ≥0) : ℝ) =
+          (σ * (1 - θ * h) ^ (n - 1 - k)) ^ 2 * h := fun k _ ↦
+      Real.coe_toNNReal _ (by positivity)
+    rw [Real.coe_toNNReal _ hnn, NNReal.coe_sum, Finset.sum_congr rfl hterm]
     have hrefl := Finset.sum_range_reflect (fun j ↦ σ ^ 2 * (h : ℝ) * (1 - θ * h) ^ (2 * j)) n
     rw [Finset.mul_sum, ← hrefl]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -218,9 +199,9 @@ theorem IsBrownianReal.iIndepFun_hasLaw_increments {B : ℝ≥0 → Ω → ℝ} 
     push_cast
     rw [show ((k : ℝ) + 1) * h - k * h = h by ring, NNReal.abs_eq]
 
-/-- **Finite-step Euler errors against the exact Ornstein–Uhlenbeck law.** On a probability space,
-let $W$ be a Brownian motion, $\theta > 0$, $\sigma$ and $y$ real numbers and $h \ge 0$. Let $X$ be
-the pathwise solution of $dX_t = -\theta X_t\,dt + \sigma\,dW_t$ with $X_0 = y$, namely
+/-- **Finite-step Euler errors against the exact Ornstein–Uhlenbeck law.** Let $W$ be a standard
+Brownian motion on a probability space, $\theta > 0$, $\sigma$ and $y$ real, and $h \ge 0$; let $X$
+be the pathwise solution of $dX_t = -\theta X_t\,dt + \sigma\,dW_t$ with $X_0 = y$, namely
 $X_t = e^{-\theta t} y + \sigma (W_t - e^{-\theta t} W_0 - \theta I_t)$ with
 $I_t = \int_0^t e^{-\theta (t - u)} W_u\,du$, and let $(Y_k)_{k \ge 0}$ be functions from the space
 to $\mathbb R$ with $Y_0 = y$ and $Y_{k+1} = Y_k - \theta h Y_k + \sigma (W_{(k+1)h} - W_{kh})$ for
@@ -229,8 +210,10 @@ $\mu_n = e^{-\theta n h} y$ and $s_n = \sigma^2 (1 - e^{-2 \theta n h}) / (2 \th
 every $n \ge 0$, $Y_n$ has the Gaussian law $\mathcal N(m_n, v_n)$ and $X_{nh}$ has the Gaussian law
 $\mathcal N(\mu_n, s_n)$, where $\mathcal N(m, 0)$ is the point mass at $m$;
 $e^{-\theta n h} = (e^{-\theta h})^n$, so that $\mu_n = (e^{-\theta h})^n y$ while
-$m_n = (1 - \theta h)^n y$; and the mean and variance errors are
-$\mathbb E[Y_n] - \mathbb E[X_{nh}] = ((1 - \theta h)^n - e^{-\theta n h}) y$ and
+$m_n = (1 - \theta h)^n y$, where $1 - \theta h = \sum_{k<2} (-\theta h)^k / k!$ is the first-order
+truncation of the exponential series of $e^{-\theta h}$, with
+$|e^{-\theta h} - (1 - \theta h)| \le (\theta h)^2$ when $\theta h \le 1$; and the mean and variance
+errors are $\mathbb E[Y_n] - \mathbb E[X_{nh}] = ((1 - \theta h)^n - e^{-\theta n h}) y$ and
 $\mathrm{Var}[Y_n] - \mathrm{Var}[X_{nh}] = v_n - s_n$. Both errors are $0$ at $n = 0$.
 
 Source: S. Särkkä and A. Solin, *Applied Stochastic Differential Equations*, Cambridge University
@@ -243,7 +226,8 @@ $\lambda = \theta$ and $q = \sigma^2$.
 Source: T. J. Sargent and J. Stachurski, *A First Course in Quantitative Economics with Python*,
 Chapter 39, "AR(1) Processes", §§39.2.1–39.2.2, Equations (39.1)–(39.3), for the normal law of an
 autoregression of order one, which the scheme is with $a = 1 - \theta h$ and $b = 0$; the
-deterministic start, the sum for $v_n$, the Brownian increments and the errors are derived here. -/
+deterministic start, the sum for $v_n$, the Brownian increments, the truncation bound and the errors
+are derived here. -/
 theorem IsBrownianReal.ouEuler_comparison {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {θ : ℝ}
     (hθ : 0 < θ) (σ y : ℝ) (h : ℝ≥0) {Y : ℕ → Ω → ℝ} (hY₀ : ∀ ω, Y 0 ω = y)
     (hY : ∀ k ω, Y (k + 1) ω =
@@ -254,6 +238,8 @@ theorem IsBrownianReal.ouEuler_comparison {B : ℝ≥0 → Ω → ℝ} (hB : IsB
     (∀ n : ℕ, HasLaw (Y n) (gaussianReal ((1 - θ * h) ^ n * y) (v n).toNNReal) P ∧
       HasLaw (X (n * h)) (gaussianReal (exp (-θ * (n * h)) * y) (s n).toNNReal) P) ∧
       (∀ n : ℕ, exp (-θ * (n * h)) = exp (-θ * h) ^ n) ∧
+      ∑ k ∈ range 2, (-θ * h) ^ k / k.factorial = 1 - θ * h ∧
+      (θ * h ≤ 1 → |exp (-θ * h) - (1 - θ * h)| ≤ (θ * h) ^ 2) ∧
       (∀ n : ℕ, P[Y n] - P[X (n * h)] = ((1 - θ * h) ^ n - exp (-θ * (n * h))) * y ∧
         Var[Y n; P] - Var[X (n * h); P] = v n - s n) ∧
       P[Y 0] - P[X 0] = 0 ∧ Var[Y 0; P] - Var[X 0; P] = 0 := by
@@ -290,7 +276,14 @@ theorem IsBrownianReal.ouEuler_comparison {B : ℝ≥0 → Ω → ℝ} (hB : IsB
   have hvar (n : ℕ) : Var[Y n; P] - Var[X (n * h); P] = v n - s n := by
     rw [(hYlaw n).variance_eq, (hXlaw n).variance_eq, variance_id_gaussianReal,
       variance_id_gaussianReal, Real.coe_toNNReal _ (hvnn n), Real.coe_toNNReal _ (hsnn n)]
-  refine ⟨fun n ↦ ⟨hYlaw n, hXlaw n⟩, fun n ↦ ?_, fun n ↦ ⟨hmean n, hvar n⟩, ?_, ?_⟩
+  have htrunc : θ * h ≤ 1 → |exp (-θ * h) - (1 - θ * h)| ≤ (θ * h) ^ 2 := fun hle ↦ by
+    have hθh : 0 ≤ θ * h := mul_nonneg hθ.le h.coe_nonneg
+    have := abs_exp_sub_one_sub_id_le (x := -θ * h) (abs_le.2 ⟨by linarith, by linarith⟩)
+    rw [show exp (-θ * h) - 1 - -θ * h = exp (-θ * h) - (1 - θ * h) by ring,
+      show (-θ * h) ^ 2 = (θ * h) ^ 2 by ring] at this
+    exact this
+  refine ⟨fun n ↦ ⟨hYlaw n, hXlaw n⟩, fun n ↦ ?_, by simp [Finset.sum_range_succ]; ring, htrunc,
+    fun n ↦ ⟨hmean n, hvar n⟩, ?_, ?_⟩
   · rw [← exp_nat_mul]
     ring_nf
   · simpa using hmean 0

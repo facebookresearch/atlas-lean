@@ -18,7 +18,8 @@ import MathlibExt.Probability.OrnsteinUhlenbeckEulerTransient
 * With $\theta h = 2$ the mean alternates in sign and the variance is $n \sigma^2 h$, and the
   quotient formula for $\theta h \ne 2$ gives a wrong value there.
 * Driven by a Brownian motion, the variance error after one step is
-  $\sigma^2 h - \sigma^2 (1 - e^{-2 \theta h}) / (2 \theta)$.
+  $\sigma^2 h - \sigma^2 (1 - e^{-2 \theta h}) / (2 \theta)$, and the one-step factor
+  $1 - \theta h$ is within $(\theta h)^2$ of $e^{-\theta h}$ when $\theta h \le 1$.
 -/
 
 open MeasureTheory Finset Real
@@ -63,7 +64,16 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 �
       Y k ω - θ * h * Y k ω + σ * (B ((k + 1) * h) ω - B (k * h) ω)) :
     Var[Y 1; P] - Var[fun ω ↦ ouPathSolution θ σ y (fun u ↦ B u.toNNReal ω) h; P] =
       σ ^ 2 * h - σ ^ 2 * (1 - exp (-2 * θ * h)) / (2 * θ) := by
-  have h1 := ((hB.ouEuler_comparison hθ σ y h hY₀ hY).2.2.1 1).2
+  have h1 := ((hB.ouEuler_comparison hθ σ y h hY₀ hY).2.2.2.2.1 1).2
   simpa using h1
+
+-- The one-step factor `1 - θ h` is within `(θ h)²` of `e^{-θ h}` when `θ h ≤ 1`.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsBrownianReal B P) {θ : ℝ} (hθ : 0 < θ) (σ y : ℝ) (h : ℝ≥0) {Y : ℕ → Ω → ℝ}
+    (hY₀ : ∀ ω, Y 0 ω = y)
+    (hY : ∀ k ω, Y (k + 1) ω =
+      Y k ω - θ * h * Y k ω + σ * (B ((k + 1) * h) ω - B (k * h) ω)) (hle : θ * h ≤ 1) :
+    |exp (-θ * h) - (1 - θ * h)| ≤ (θ * h) ^ 2 :=
+  (hB.ouEuler_comparison hθ σ y h hY₀ hY).2.2.2.1 hle
 
 end ProbabilityTheory
