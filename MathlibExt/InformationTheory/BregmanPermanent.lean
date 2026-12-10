@@ -301,8 +301,11 @@ private lemma permanent_eq_card_matching {n : ℕ} (S : Fin n → Finset (Fin n)
   split_ifs with h <;> simp_all
 /-- **Brégman's permanent bound.** For a square zero-one matrix $A$, let $r_i$ be the sum of
 its $i$th row. Then $\operatorname{perm}(A)\le\prod_i(r_i!)^{1/r_i}$. A zero row makes the
-permanent zero. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §8.3,
-Theorem 8.4, pp. 162–164. -/
+permanent zero.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §8.3, Theorem 8.4, pp. 162–164. -/
 theorem permanent_le_prod_factorial_rpow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (hA : ∀ i j, A i j = 0 ∨ A i j = 1) :
     let r (i : Fin n) := ∑ j, A i j
