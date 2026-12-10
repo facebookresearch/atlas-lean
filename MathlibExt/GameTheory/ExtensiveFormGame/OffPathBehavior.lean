@@ -19,7 +19,8 @@ variable {ι : Type*} {I : ι → Type*} {A : ∀ i, I i → Type*} [DecidableEq
 /-- **Reachability by one's own behavior.** An information set $h$ is reachable by a player's
 own choices if it has a decision occurrence whose preceding personal moves have positive joint
 probability under the player's behavior strategy. Chance and the opponents do not enter this
-test: only a player's own zero-probability choices make a prescription dispensable here.
+test. A label that never occurs is not reachable; at an occurring label, reachability fails
+exactly when every occurrence has a preceding own move of probability zero.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
 lecture notes of 8 September 2016, §4.10, Definition 4.4, p. 124. -/
