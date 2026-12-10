@@ -9,4 +9,4 @@ Let a group $G$ act by homeomorphisms on a space $Y$. This is a **covering space
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=80), Cambridge University Press, 2002, §1.3, pp. 71–72: actions by homeomorphisms on p. 71, condition $(*)$ and the terminology following Proposition 1.40 on p. 72.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=80), the author's online edition, §1.3, pp. 71–72: actions by homeomorphisms on p. 71, condition $(*)$ and the terminology following Proposition 1.40 on p. 72.

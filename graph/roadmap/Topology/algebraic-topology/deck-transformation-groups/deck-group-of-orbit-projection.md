@@ -17,4 +17,4 @@ Let $G$ act on a nonempty path-connected space $Y$ by a covering space action. W
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), Cambridge University Press, 2002, §1.3, Proposition 1.40(b) and its proof, p. 72.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), the author's online edition, §1.3, Proposition 1.40(b) and its proof, p. 72.

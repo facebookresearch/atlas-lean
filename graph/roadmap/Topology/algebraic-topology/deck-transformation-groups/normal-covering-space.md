@@ -13,4 +13,4 @@ Prerequisite: a covering map, defined by evenly covered neighbourhoods (Hatcher,
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=79), Cambridge University Press, 2002, §1.3, p. 70, definition of a normal covering space; [p. 56](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=65) for the convention on empty fibres.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=79), the author's online edition, §1.3, p. 70, definition of a normal covering space; [p. 56](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=65) for the convention on empty fibres.

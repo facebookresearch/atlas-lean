@@ -17,4 +17,4 @@ Prerequisites: the evenly covered neighbourhoods of a covering map (Hatcher, §1
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), Cambridge University Press, 2002, §1.3, p. 72, paragraph after condition $(*)$; [p. 70](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=79) for the path-connected total space in the uniqueness assertion used there.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), the author's online edition, §1.3, p. 72, paragraph after condition $(*)$; [p. 70](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=79) for the path-connected total space in the uniqueness assertion used there.
