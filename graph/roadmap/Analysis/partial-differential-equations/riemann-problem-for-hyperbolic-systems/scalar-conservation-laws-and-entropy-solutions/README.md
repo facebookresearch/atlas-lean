@@ -14,6 +14,12 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Nonuniqueness of weak solutions of inviscid Burgers without an entropy condition](nonuniqueness-of-nonentropic-burgers-weak-solutions.md)
 - [Global existence of Kružkov entropy solutions via vanishing viscosity](existence-of-kruzkov-entropy-solutions-vanishing-viscosity.md)
 
+## Classical characteristics for inviscid Burgers flow
+
+- [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
+- [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
+- [A negative initial slope rules out global $C^2$ Burgers flow](negative-slope-obstruction-to-global-classical-burgers-flow.md)
+
 ## Related topics
 
 - [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/README.md)
