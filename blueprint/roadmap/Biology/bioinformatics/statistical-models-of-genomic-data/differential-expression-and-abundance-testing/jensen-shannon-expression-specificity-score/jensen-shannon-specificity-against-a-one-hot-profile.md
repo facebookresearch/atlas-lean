@@ -10,7 +10,9 @@ with $0\log_20=0$. Consequently:
 2. it is strictly decreasing in $p_j$, from $1$ at $p_j=0$ to $0$ at $p_j=1$;
 3. the specificity score $\mathrm{S}_{i,j}=-\log_{10}\mathrm{JSD}(p,e_j)$ ranks genes for a fixed group $j$ exactly as the share $p_j=x_{i,j}/\sum_k x_{i,k}$ does, and is infinite only for expression confined to group $j$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
 
