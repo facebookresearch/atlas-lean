@@ -209,6 +209,138 @@ theorem eq_zero_of_avgOp_eq [Infinite G] {w : L2 G} (hw : avgOp P w = w) : w = 0
   simp only [Set.mem_ofPred_eq, hconst y]
   exact hx₁S
 
+
+/-- The lazy random walk operator `T = (1 + M) / 2` on `ℓ²(G)`. -/
+noncomputable def lazyOp : L2 G →L[ℝ] L2 G :=
+  (2⁻¹ : ℝ) • (1 + avgOp P)
+
+theorem lazyOp_apply (u : L2 G) : lazyOp P u = (2⁻¹ : ℝ) • (u + avgOp P u) := by
+  simp [lazyOp]
+
+theorem norm_lazyOp_apply_le (u : L2 G) : ‖lazyOp P u‖ ≤ ‖u‖ := by
+  rw [lazyOp_apply, norm_smul]
+  have h1 := norm_add_le u (avgOp P u)
+  have h2 := norm_avgOp_apply_le P u
+  rw [Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 2⁻¹)]
+  linarith
+
+theorem inner_lazyOp_left (u v : L2 G) : ⟪lazyOp P u, v⟫ = ⟪u, lazyOp P v⟫ := by
+  rw [lazyOp_apply, lazyOp_apply, real_inner_smul_left, real_inner_smul_right, inner_add_left,
+    inner_add_right, inner_avgOp_left]
+
+theorem sub_lazyOp_apply (u : L2 G) : u - lazyOp P u = (2⁻¹ : ℝ) • (u - avgOp P u) := by
+  rw [lazyOp_apply, smul_sub, smul_add]
+  module
+
+theorem inner_lazyOp_self_nonneg (u : L2 G) : 0 ≤ ⟪lazyOp P u, u⟫ := by
+  rw [lazyOp_apply, real_inner_smul_left, inner_add_left, real_inner_self_eq_norm_sq]
+  have h1 := abs_real_inner_le_norm (avgOp P u) u
+  have h2 := norm_avgOp_apply_le P u
+  have h3 : ‖avgOp P u‖ * ‖u‖ ≤ ‖u‖ ^ 2 := by
+    rw [sq]; exact mul_le_mul_of_nonneg_right h2 (norm_nonneg u)
+  have h4 : 0 ≤ ‖u‖ ^ 2 + ⟪avgOp P u, u⟫ := by linarith [(abs_le.mp h1).1]
+  positivity
+
 end Avg
+
+section Operator
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+theorem inner_pow_apply_left {A : E →L[ℝ] E} (hA : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫) (n : ℕ)
+    (u v : E) : ⟪(A ^ n) u, v⟫ = ⟪u, (A ^ n) v⟫ := by
+  induction n generalizing u v with
+  | zero => simp
+  | succ n ih =>
+    have h1 : (A ^ (n + 1)) u = (A ^ n) (A u) := by rw [pow_succ]; rfl
+    have h2 : (A ^ (n + 1)) v = A ((A ^ n) v) := by rw [pow_succ']; rfl
+    rw [h1, h2, ih, hA]
+
+theorem norm_pow_apply_le {A : E →L[ℝ] E} (hA : ∀ u, ‖A u‖ ≤ ‖u‖) (n : ℕ) (u : E) :
+    ‖(A ^ n) u‖ ≤ ‖u‖ := by
+  induction n generalizing u with
+  | zero => simp
+  | succ n ih =>
+    have h1 : (A ^ (n + 1)) u = (A ^ n) (A u) := by rw [pow_succ]; rfl
+    rw [h1]
+    exact (ih _).trans (hA u)
+
+
+theorem norm_pow_apply_le_of_le {A : E →L[ℝ] E} (hA : ∀ u, ‖A u‖ ≤ ‖u‖) {m n : ℕ} (hmn : m ≤ n)
+    (u : E) : ‖(A ^ n) u‖ ≤ ‖(A ^ m) u‖ := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hmn
+  have h : (A ^ (m + d)) u = (A ^ d) ((A ^ m) u) := by rw [add_comm, pow_add]; rfl
+  rw [h]
+  exact norm_pow_apply_le hA d _
+
+end Operator
+
+section Decay
+
+variable [Fintype ι] (P : Generators G ι)
+
+theorem avgOp_eq_of_lazyOp_sq_eq {w : L2 G} (hw : (lazyOp P ^ 2) w = w) : avgOp P w = w := by
+  have hT : ‖lazyOp P w‖ ^ 2 = ‖w‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq, inner_lazyOp_left]
+    have h : (lazyOp P ^ 2) w = lazyOp P (lazyOp P w) := by rw [pow_two]; rfl
+    rw [← h, hw]
+  rw [lazyOp_apply, norm_smul, mul_pow, norm_add_sq_real] at hT
+  have hm := norm_avgOp_apply_le P w
+  have hi := real_inner_le_norm w (avgOp P w)
+  have h2 : ‖(2⁻¹ : ℝ)‖ ^ 2 = 4⁻¹ := by norm_num
+  rw [h2] at hT
+  have hn : ‖w - avgOp P w‖ ^ 2 = 0 := by
+    rw [norm_sub_sq_real]
+    have hb := norm_nonneg (avgOp P w)
+    nlinarith
+  have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hn
+  rw [norm_eq_zero, sub_eq_zero] at this
+  exact this.symm
+
+/-- On an infinite group, the lazy random walk spreads out every square-summable function:
+`‖Tⁿ F‖² → 0`. This uses von Neumann's mean ergodic theorem for `T²` together with the absence
+of nonzero square-summable harmonic functions. -/
+theorem tendsto_norm_lazyOp_pow_sq [Infinite G] (F : L2 G) :
+    Tendsto (fun n => ‖(lazyOp P ^ n) F‖ ^ 2) atTop (𝓝 0) := by
+  set T := lazyOp P with hTdef
+  set Q := T ^ 2 with hQdef
+  have hT1 : ∀ u, ‖T u‖ ≤ ‖u‖ := norm_lazyOp_apply_le P
+  have hQ : ‖Q‖ ≤ 1 :=
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u => by
+      simpa using norm_pow_apply_le hT1 2 u
+  have hmet := Q.tendsto_birkhoffAverage_orthogonalProjection hQ F
+  have hproj : ((Q.eqLocus (1 : L2 G →L[ℝ] L2 G)).orthogonalProjectionOnto F : L2 G) = 0 := by
+    set v := (Q.eqLocus (1 : L2 G →L[ℝ] L2 G)).orthogonalProjectionOnto F
+    have hv : Q v = v := v.2
+    exact eq_zero_of_avgOp_eq P (avgOp_eq_of_lazyOp_sq_eq P hv)
+  rw [hproj] at hmet
+  have hin : Tendsto (fun N => ⟪birkhoffAverage ℝ Q _root_.id N F, F⟫) atTop (𝓝 0) := by
+    simpa using hmet.inner tendsto_const_nhds
+  have hsymm : ∀ u v, ⟪T u, v⟫ = ⟪u, T v⟫ := inner_lazyOp_left P
+  have havg : ∀ N : ℕ, ⟪birkhoffAverage ℝ Q _root_.id N F, F⟫ =
+      (N : ℝ)⁻¹ * ∑ j ∈ Finset.range N, ‖(T ^ j) F‖ ^ 2 := by
+    intro N
+    rw [birkhoffAverage, birkhoffSum, real_inner_smul_left, sum_inner]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hj : (⇑Q)^[j] F = (T ^ j) ((T ^ j) F) := by
+      rw [← FunLike.coe_pow_eq_iterate, hQdef, ← pow_mul, two_mul, pow_add]
+      rfl
+    rw [id, hj, inner_pow_apply_left hsymm, real_inner_self_eq_norm_sq]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hin
+    (Eventually.of_forall fun n => by positivity) ?_
+  filter_upwards [eventually_ge_atTop 1] with N hN
+  rw [havg N]
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hle : ∀ j ∈ Finset.range N, ‖(T ^ N) F‖ ^ 2 ≤ ‖(T ^ j) F‖ ^ 2 := fun j hj => by
+    have := norm_pow_apply_le_of_le hT1 (Finset.mem_range.mp hj).le F
+    gcongr
+  have := Finset.card_nsmul_le_sum _ _ _ hle
+  rw [Finset.card_range, nsmul_eq_mul] at this
+  rw [le_inv_mul_iff₀ hNpos]
+  exact this
+
+end Decay
+
 
 end MathlibExt.GroupTheory.PolynomialGrowth
