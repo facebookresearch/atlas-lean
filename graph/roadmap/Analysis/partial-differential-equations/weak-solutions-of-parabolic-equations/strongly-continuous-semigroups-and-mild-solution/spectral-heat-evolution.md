@@ -20,6 +20,7 @@ $$
 - [Strongly continuous contraction semigroups, generators and cores](../../../operator-theory/strongly-continuous-contraction-semigroups.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): order one within the time interval $[0,\infty)$.
 
 ## Proof depends on
 
@@ -29,6 +30,10 @@ $$
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Norm bound for multiplication operators on L²](../../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-le.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
+
+## Expansion
+
+Attach the nonpositive spectral-multiplier form of the spectral theorem used for a possibly unbounded operator in Driver’s proof of Theorem 44.13 (p. 939).
 
 ## Sources
 
