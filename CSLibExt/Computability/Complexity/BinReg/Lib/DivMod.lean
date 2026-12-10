@@ -43,22 +43,22 @@ divided by register `121` within `20 * K + 20` steps; registers below `120` are 
 theorem divMod_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hd : 0 < σ 121) (ha : σ 120 < 2 ^ K) :
     WP divModProg σ (20 * K + 20) fun σ' =>
       σ' 122 = σ 120 / σ 121 ∧ σ' 123 = σ 120 % σ 121 ∧ Frame 120 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.copy' 123 120)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.copy' 123 120)
     rintro σ₁ rfl
-    apply WP.seq (WP.zero' 122)
+    wp_apply WP.seq (WP.zero' 122)
     rintro σ₂ rfl
-    apply WP.seq (WP.copy' 124 121)
+    wp_apply WP.seq (WP.copy' 124 121)
     rintro σ₃ rfl
-    apply WP.seq (WP.zero' 125)
+    wp_apply WP.seq (WP.zero' 125)
     rintro σ₄ rfl
-    apply WP.seq (WP.copy' 126 120)
+    wp_apply WP.seq (WP.copy' 126 120)
     rintro σ₅ rfl
-    apply WP.seq (WP.inc' 126)
+    wp_apply WP.seq (WP.inc' 126)
     rintro σ₆ rfl
-    apply WP.seq (P := fun τ => Consts τ ∧ Frame 120 σ τ ∧ τ 124 = σ 121 * 2 ^ τ 125 ∧
+    wp_apply WP.seq (P := fun τ => Consts τ ∧ Frame 120 σ τ ∧ τ 124 = σ 121 * 2 ^ τ 125 ∧
       τ 125 ≤ K ∧ τ 122 = 0 ∧ τ 123 = σ 120 ∧ σ 120 < τ 124)
-    · apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧ τ 122 = 0 ∧ τ 123 = σ 120 ∧
+    · wp_apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧ τ 122 = 0 ∧ τ 123 = σ 120 ∧
           τ 126 = σ 120 + 1 ∧ τ 124 = σ 121 * 2 ^ τ 125 ∧ τ 125 ≤ K) (fun τ => K - τ 125) K
       · rintro τ ⟨hcτ, hfτ, h2, h3, h6, h4, h5⟩ hcond
         have hlt : τ 124 < τ 126 := by simpa [Cond.eval] using hcond
@@ -66,7 +66,7 @@ theorem divMod_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hd : 0 < σ 121) (ha :
           have h1 : 2 ^ τ 125 ≤ σ 121 * 2 ^ τ 125 := Nat.le_mul_of_pos_left _ hd
           have h2 : 2 ^ τ 125 < 2 ^ K := by omega
           exact (Nat.pow_lt_pow_iff_right (by norm_num)).mp h2
-        apply WP.seq (WP.dbl' 124)
+        wp_apply WP.seq (WP.dbl' 124)
         rintro τ₁ rfl
         apply WP.inc
         refine ⟨⟨(hcτ.upd 124 _).upd 125 _, (hfτ.upd 124 _).upd 125 _, by simp [h2],
@@ -81,19 +81,19 @@ theorem divMod_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hd : 0 < σ 121) (ha :
         have : ¬ τ 124 < τ 126 := by simpa [Cond.eval] using hcond
         exact ⟨hcτ, hfτ, h4, h5, h2, h3, by omega⟩
     · rintro τ₀ ⟨hc₀, hf₀, h4₀, h5₀, h2₀, h3₀, hlt₀⟩
-      apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧ τ 124 = σ 121 * 2 ^ τ 125 ∧
+      wp_apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧ τ 124 = σ 121 * 2 ^ τ 125 ∧
           τ 122 * τ 124 + τ 123 = σ 120 ∧ τ 123 < τ 124) (fun τ => τ 125) K
       · rintro τ ⟨hcτ, hfτ, h4, hinv, hr⟩ hcond
         have hpos : 0 < τ 125 := by simpa [Cond.eval, hcτ.1] using hcond
         obtain ⟨j, hj⟩ : ∃ j, τ 125 = j + 1 := ⟨τ 125 - 1, by omega⟩
         have hD : τ 124 = 2 * (σ 121 * 2 ^ j) := by rw [h4, hj, pow_succ]; ring
-        apply WP.seq (WP.half' 124)
+        wp_apply WP.seq (WP.half' 124)
         rintro τ₁ rfl
-        apply WP.seq (WP.dbl' 122)
+        wp_apply WP.seq (WP.dbl' 122)
         rintro τ₂ rfl
-        apply WP.seq (P := fun τ' => Consts τ' ∧ Frame 120 σ τ' ∧ τ' 125 = j + 1 ∧
+        wp_apply WP.seq (P := fun τ' => Consts τ' ∧ Frame 120 σ τ' ∧ τ' 125 = j + 1 ∧
           τ' 124 = σ 121 * 2 ^ j ∧ τ' 122 * τ' 124 + τ' 123 = σ 120 ∧ τ' 123 < τ' 124)
-        · apply WP.ite
+        · wp_apply WP.ite
           · intro h
             apply WP.skip
             have h' : τ 123 < σ 121 * 2 ^ j := by simpa [Cond.eval, hD] using h
@@ -107,7 +107,7 @@ theorem divMod_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hd : 0 < σ 121) (ha :
             · simpa [hD] using h'
           · intro h
             have h' : σ 121 * 2 ^ j ≤ τ 123 := by simpa [Cond.eval, hD] using h
-            apply WP.seq (WP.sub' 123 123 124)
+            wp_apply WP.seq (WP.sub' 123 123 124)
             rintro τ₃ rfl
             apply WP.inc
             refine ⟨((hcτ.upd 124 _).upd 122 _).upd 123 _ |>.upd 122 _,

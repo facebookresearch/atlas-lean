@@ -40,15 +40,15 @@ theorem root_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 104 < 2 ^ K) (hb
     (hf : σ 106 ≤ K) :
     WP rootProg σ (40 * (K + 1) ^ 3) fun σ' =>
       σ' 107 = rootSearch (σ 104) (σ 105) (σ 106) 0 (σ 104 + 1) ∧ Frame 104 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 107)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 107)
     rintro σ₁ rfl
-    apply WP.seq (WP.copy' 108 104)
+    wp_apply WP.seq (WP.copy' 108 104)
     rintro σ₂ rfl
-    apply WP.seq (WP.inc' 108)
+    wp_apply WP.seq (WP.inc' 108)
     rintro σ₃ rfl
     norm_regs
-    apply WP.forLoop' (by decide) (by decide)
+    wp_apply WP.forLoop' (by decide) (by decide)
       (fun (p : ℕ × ℕ) τ => Consts τ ∧ Frame 104 σ τ ∧ τ 104 = σ 104 ∧ τ 105 = σ 105 ∧
         τ 107 = p.1 ∧ τ 108 = p.2 ∧ p.1 < p.2 ∧ p.2 ≤ σ 104 + 1)
       (rootStep (σ 104) (σ 105)) _ K (a := (0, σ 104 + 1))
@@ -59,30 +59,30 @@ theorem root_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 104 < 2 ^ K) (hb
       obtain ⟨lo, hi⟩ := p
       rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ hz ho hpos
       dsimp only at h5 h6 h7 h8
-      apply WP.seq (WP.copy' 109 107)
+      wp_apply WP.seq (WP.copy' 109 107)
       rintro τ₁ rfl
-      apply WP.seq (WP.inc' 109)
+      wp_apply WP.seq (WP.inc' 109)
       rintro τ₂ rfl
       norm_regs
-      apply WP.ite
+      wp_apply WP.ite
       · intro hlt
         have hlt' : lo + 1 < hi := by simpa [Cond.eval, h5, h6] using hlt
-        apply WP.seq (WP.add' 110 107 108)
+        wp_apply WP.seq (WP.add' 110 107 108)
         rintro τ₃ rfl
-        apply WP.seq (WP.half' 110)
+        wp_apply WP.seq (WP.half' 110)
         rintro τ₄ rfl
-        apply WP.seq (WP.copy' 112 110)
+        wp_apply WP.seq (WP.copy' 112 110)
         rintro τ₅ rfl
-        apply WP.seq (WP.copy' 113 105)
+        wp_apply WP.seq (WP.copy' 113 105)
         rintro τ₆ rfl
         norm_regs
-        apply WP.seq (pow_spec (K := K) (E := K) (by simpa using h1) ?_ ?_)
+        wp_apply WP.seq (pow_spec (K := K) (E := K) (by simpa using h1) ?_ ?_)
         · rintro τ₇ ⟨hp, hf7⟩
           norm_regs at hp
           have hc7 : Consts τ₇ := hf7.consts (by norm_num) (by simpa using h1)
           have hF7 : Frame 104 σ τ₇ := Frame.trans_mono (by simpa using h2) hf7 (by norm_num)
           unfold Frame at hf7
-          apply WP.ite
+          wp_apply WP.ite
           · intro hcnd
             apply WP.copy
             have : σ 104 < ((lo + hi) / 2) ^ σ 105 := by
@@ -103,9 +103,8 @@ theorem root_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 104 < 2 ^ K) (hb
             refine ⟨⟨by simpa using hc7, by simpa using hF7, ?_⟩, ?_⟩ <;>
               simp [hf7, h3, h4, h5, h6, hz, ho]
             omega
-        · simp [h5, h6]
-          calc (lo + hi) / 2 ≤ σ 104 := by omega
-            _ < 2 ^ K := hn
+        · have : (lo + hi) / 2 < 2 ^ K := lt_of_le_of_lt (by omega) hn
+          simpa [h5, h6] using this
         · simpa [h4] using hb
       · intro hcnd
         apply WP.skip
@@ -144,25 +143,25 @@ theorem pp_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K)
       decide (σ' 100 ≠ 0) = perfectPowerRef (σ 96) ∧ Frame 96 σ σ' := by
   have hSK : σ 97 ≤ K := hS ▸ size_le_of_lt hn
   set f : ℕ → Bool := fun b => rootFloor (σ 96) b ^ b == σ 96 with hfdef
-  apply WP.le
-  · apply WP.seq (WP.copy' 98 97)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.copy' 98 97)
     rintro σ₁ rfl
-    apply WP.seq (WP.sub' 98 98 1)
+    wp_apply WP.seq (WP.sub' 98 98 1)
     rintro σ₂ rfl
-    apply WP.seq (WP.zero' 99)
+    wp_apply WP.seq (WP.zero' 99)
     rintro σ₃ rfl
-    apply WP.seq (WP.inc' 99)
+    wp_apply WP.seq (WP.inc' 99)
     rintro σ₄ rfl
-    apply WP.seq (WP.inc' 99)
+    wp_apply WP.seq (WP.inc' 99)
     rintro σ₅ rfl
-    apply WP.seq (WP.zero' 100)
+    wp_apply WP.seq (WP.zero' 100)
     rintro σ₆ rfl
-    apply WP.seq (WP.copy' 101 97)
+    wp_apply WP.seq (WP.copy' 101 97)
     rintro σ₇ rfl
-    apply WP.seq (WP.inc' 101)
+    wp_apply WP.seq (WP.inc' 101)
     rintro σ₈ rfl
     norm_regs
-    apply WP.forLoop' (by decide) (by decide)
+    wp_apply WP.forLoop' (by decide) (by decide)
       (fun (p : ℕ × Bool) τ => Consts τ ∧ Frame 96 σ τ ∧ τ 96 = σ 96 ∧ τ 101 = σ 97 + 1 ∧
         τ 99 = p.1 ∧ decide (τ 100 ≠ 0) = p.2)
       (anyStep f) _ K (a := (2, false))
@@ -174,33 +173,33 @@ theorem pp_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K)
       norm_regs at hi
       rw [hc.2] at hi
       dsimp only at h5 h6
-      apply WP.seq (WP.copy' 104 96)
+      wp_apply WP.seq (WP.copy' 104 96)
       rintro τ₁ rfl
-      apply WP.seq (WP.copy' 105 99)
+      wp_apply WP.seq (WP.copy' 105 99)
       rintro τ₂ rfl
-      apply WP.seq (WP.copy' 106 101)
+      wp_apply WP.seq (WP.copy' 106 101)
       rintro τ₃ rfl
       norm_regs
-      apply WP.seq (root_spec (K := K + 1) (by simpa using h1) ?_ ?_ ?_)
+      wp_apply WP.seq (root_spec (K := K + 1) (by simpa using h1) ?_ ?_ ?_)
       · rintro τ₄ ⟨hr4, hf4⟩
         norm_regs at hr4
         have hc4 : Consts τ₄ := hf4.consts (by norm_num) (by simpa using h1)
         have hF4 : Frame 96 σ τ₄ := Frame.trans_mono (by simpa using h2) hf4 (by norm_num)
         unfold Frame at hf4
-        apply WP.seq (WP.copy' 112 107)
+        wp_apply WP.seq (WP.copy' 112 107)
         rintro τ₅ rfl
-        apply WP.seq (WP.copy' 113 99)
+        wp_apply WP.seq (WP.copy' 113 99)
         rintro τ₆ rfl
         norm_regs
-        apply WP.seq (pow_spec (K := K) (E := K) (by simpa using hc4) ?_ ?_)
+        wp_apply WP.seq (pow_spec (K := K) (E := K) (by simpa using hc4) ?_ ?_)
         · rintro τ₇ ⟨hp7, hf7⟩
           norm_regs at hp7
           have hc7 : Consts τ₇ := hf7.consts (by norm_num) (by simpa using hc4)
           have hF7 : Frame 96 σ τ₇ := Frame.trans_mono (by simpa using hF4) hf7 (by norm_num)
           unfold Frame at hf7
-          apply WP.seq (eqT_spec 102 114 96 _)
+          wp_apply WP.seq (eqT_spec 102 114 96 _)
           rintro τ₈ rfl
-          apply WP.seq (WP.add' 100 100 102)
+          wp_apply WP.seq (WP.add' 100 100 102)
           rintro τ₉ rfl
           apply WP.inc
           norm_regs
@@ -225,8 +224,7 @@ theorem pp_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : σ 96 < 2 ^ K)
           exact lt_of_le_of_lt (rootFloor_le _ _) hn
         · simp [hf4, h5]
           omega
-      · simp [h3]
-        exact lt_of_lt_of_le hn (Nat.pow_le_pow_right (by norm_num) (by omega))
+      · simpa [h3] using lt_of_lt_of_le hn (Nat.pow_le_pow_right (by norm_num) (by omega))
       · simp [h5]
         omega
       · simp [h4]

@@ -46,12 +46,12 @@ unchanged. -/
 theorem sqrt_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hv : σ 112 + 1 ≤ K) :
     WP sqrtProg σ ((K + 2) * (6 * K + 24)) fun σ' =>
       σ' 113 = Nat.sqrt (σ 112) ∧ Frame 112 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 113)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 113)
     rintro σ₁ rfl
-    apply WP.seq (WP.copy' 114 112)
+    wp_apply WP.seq (WP.copy' 114 112)
     rintro σ₂ rfl
-    apply WP.seq (WP.inc' 114)
+    wp_apply WP.seq (WP.inc' 114)
     rintro σ₃ rfl
     refine (WP.forLoop (k := 114) (by decide) (by decide)
       (fun s τ => Consts τ ∧ Frame 112 σ τ ∧ τ 112 = σ 112 ∧ τ 113 = s ∧ s ≤ Nat.sqrt (σ 112))
@@ -61,11 +61,11 @@ theorem sqrt_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hv : σ 112 + 1 ≤ K) :
     · rintro a τ v ⟨hcτ, hfτ, h2, h3, ha⟩
       exact ⟨hcτ.upd 114 _, hfτ.upd 114 _, by simp [h2], by simp [h3], ha⟩
     · rintro s τ ⟨hcτ, hfτ, h2, h3, hs⟩ hz ho hpos
-      apply WP.seq (WP.copy' 120 113)
+      wp_apply WP.seq (WP.copy' 120 113)
       rintro τ₁ rfl
-      apply WP.seq (WP.inc' 120)
+      wp_apply WP.seq (WP.inc' 120)
       rintro τ₂ rfl
-      apply WP.seq (WP.copy' 121 120)
+      wp_apply WP.seq (WP.copy' 121 120)
       rintro τ₃ hτ₃
       have hc₃ : Consts τ₃ := hτ₃ ▸ ((hcτ.upd 120 _).upd 120 _).upd 121 _
       have hb : τ₃ 121 < 2 ^ K := by
@@ -73,12 +73,12 @@ theorem sqrt_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hv : σ 112 + 1 ≤ K) :
         have := Nat.lt_two_pow_self (n := K)
         simp [hτ₃, h3]
         omega
-      apply WP.seq (mul_spec hc₃ hb)
+      wp_apply WP.seq (mul_spec hc₃ hb)
       rintro τ₄ ⟨hm, hf₄⟩
       have hf : Frame 112 σ τ₄ :=
         (hτ₃ ▸ ((hfτ.upd 120 _).upd 120 _).upd 121 _).trans (hf₄.mono (by omega))
       have hc₄ : Consts τ₄ := hf₄.consts (by omega) hc₃
-      apply WP.seq (leT_spec 123 122 112 τ₄)
+      wp_apply WP.seq (leT_spec 123 122 112 τ₄)
       rintro τ₅ rfl
       apply WP.add
       have h112 : τ₄ 112 = σ 112 := by simp [hf₄ 112 (by decide), hτ₃, h2]

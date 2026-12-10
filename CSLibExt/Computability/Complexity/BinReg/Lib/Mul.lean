@@ -35,16 +35,16 @@ holding the product of registers `120` and `121` within `6 * Bn + 7` steps; regi
 are unchanged. -/
 theorem mul_spec {Bn : ℕ} {σ : Rg} (hc : Consts σ) (hb : σ 121 < 2 ^ Bn) :
     WP mulProg σ (6 * Bn + 7) fun σ' => σ' 122 = σ 120 * σ 121 ∧ Frame 120 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 122)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 122)
     rintro σ₁ rfl
-    apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧
+    wp_apply WP.loop' (fun τ => Consts τ ∧ Frame 120 σ τ ∧
         τ 122 + τ 120 * τ 121 = σ 120 * σ 121) (fun τ => Nat.size (τ 121)) Bn
     · rintro τ ⟨hcτ, hfτ, hinv⟩ hcond
       have hpos : 0 < τ 121 := by simpa [Cond.eval, hcτ.1] using hcond
-      apply WP.seq (P := fun τ' => Consts τ' ∧ Frame 120 σ τ' ∧ τ' 121 = τ 121 ∧
+      wp_apply WP.seq (P := fun τ' => Consts τ' ∧ Frame 120 σ τ' ∧ τ' 121 = τ 121 ∧
           τ' 120 = τ 120 ∧ τ' 122 + 2 * τ' 120 * (τ' 121 / 2) = σ 120 * σ 121)
-      · apply WP.ite
+      · wp_apply WP.ite
         · intro h
           apply WP.add
           have hodd : τ 121 % 2 = 1 := by simpa [Cond.eval] using h
@@ -65,7 +65,7 @@ theorem mul_spec {Bn : ℕ} {σ : Rg} (hc : Consts σ) (hb : σ 121 < 2 ^ Bn) :
           rw [hev] at this
           nlinarith
       · rintro τ₁ ⟨hc₁, hf₁, h1, h2, h3⟩
-        apply WP.seq (WP.dbl' 120)
+        wp_apply WP.seq (WP.dbl' 120)
         rintro τ₂ rfl
         apply WP.half
         refine ⟨⟨?_, ?_, ?_⟩, ?_⟩

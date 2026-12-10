@@ -38,10 +38,10 @@ theorem divModCall_spec {K : ℕ} {τ : Rg} {a b : Fin 128} (hb : b ≠ 120) (hc
     WP (divModCall a b) τ (20 * K + 22) fun τ' =>
       τ' 122 = τ a / τ b ∧ τ' 123 = τ a % τ b ∧ Frame 120 τ τ' := by
   unfold divModCall
-  apply WP.le
-  · apply WP.seq (WP.copy' 120 a)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.copy' 120 a)
     rintro τ₁ rfl
-    apply WP.seq (WP.copy' 121 b)
+    wp_apply WP.seq (WP.copy' 121 b)
     rintro τ₂ rfl
     have e120 : update (update τ 120 (τ a)) 121 (update τ 120 (τ a) b) 120 = τ a := by simp
     have e121 : update (update τ 120 (τ a)) 121 (update τ 120 (τ a) b) 121 = τ b := by
@@ -64,10 +64,10 @@ theorem mulCall_spec {Bn : ℕ} {τ : Rg} {a b : Fin 128} (hb : b ≠ 120) (hc :
     (hx : τ b < 2 ^ Bn) :
     WP (mulCall a b) τ (6 * Bn + 9) fun τ' => τ' 122 = τ a * τ b ∧ Frame 120 τ τ' := by
   unfold mulCall
-  apply WP.le
-  · apply WP.seq (WP.copy' 120 a)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.copy' 120 a)
     rintro τ₁ rfl
-    apply WP.seq (WP.copy' 121 b)
+    wp_apply WP.seq (WP.copy' 121 b)
     rintro τ₂ rfl
     have e120 : update (update τ 120 (τ a)) 121 (update τ 120 (τ a) b) 120 = τ a := by simp
     have e121 : update (update τ 120 (τ a)) 121 (update τ 120 (τ a) b) 121 = τ b := by
@@ -91,15 +91,15 @@ theorem norm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 112) (hn' : 
     (hpw : 0 < σ 113) (hpw' : σ 113 < 2 ^ K) (hr : σ 114 ≤ K) (hs : σ 115 < 2 ^ K) :
     WP normProg σ (100 * (K + 1) ^ 2) fun σ' =>
       σ' 116 = normalize (σ 112) (σ 114) (σ 113) (σ 115) ∧ Frame 112 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 116)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 116)
     rintro σ₁ rfl
-    apply WP.seq (WP.zero' 117)
+    wp_apply WP.seq (WP.zero' 117)
     rintro σ₂ rfl
-    apply WP.seq (WP.inc' 117)
+    wp_apply WP.seq (WP.inc' 117)
     rintro σ₃ rfl
     norm_regs
-    apply WP.forLoop' (by decide) (by decide)
+    wp_apply WP.forLoop' (by decide) (by decide)
       (fun (p : ℕ × ℕ × ℕ) τ => Consts τ ∧ Frame 112 σ τ ∧ τ 112 = σ 112 ∧ τ 113 = σ 113 ∧
         τ 115 = p.1 ∧ τ 116 = p.2.1 ∧ τ 117 = p.2.2 ∧ p.1 ≤ σ 115)
       (redStep (σ 112) (σ 113)) _ K (a := (σ 115, 0, 1))
@@ -110,18 +110,17 @@ theorem norm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 112) (hn' : 
       obtain ⟨s, acc, sh⟩ := p
       rintro ⟨h1, h2, h12, h13, h15, h16, h17, hsle⟩ hz ho hpos
       dsimp only at h15 h16 h17 hsle
-      apply WP.seq (divModCall_spec (K := K) (by decide) h1 (by rw [h13]; exact hpw)
+      wp_apply WP.seq (divModCall_spec (K := K) (by decide) h1 (by rw [h13]; exact hpw)
         (by rw [h15]; omega))
       rintro τ₁ ⟨hq1, hr1, hf1⟩
       have hc1 := hf1.consts (by norm_num) h1
       have hF1 := Frame.trans_mono h2 hf1 (by norm_num)
       unfold Frame at hf1
-      apply WP.seq (WP.copy' 115 122)
+      wp_apply WP.seq (WP.copy' 115 122)
       rintro τ₂ rfl
-      apply WP.seq (divModCall_spec (K := K) (by decide) (by simpa using hc1)
-        (by simp [hf1, h12]; exact hn) (by
-          simp [hr1, h13]
-          exact lt_of_lt_of_le (Nat.mod_lt _ hpw) hpw'.le))
+      wp_apply WP.seq (divModCall_spec (K := K) (by decide) (by simpa using hc1)
+        (by simpa [hf1, h12] using hn)
+        (by simpa [hr1, h13] using lt_of_lt_of_le (Nat.mod_lt _ hpw) hpw'.le))
       rintro τ₃ ⟨hq3, hr3, hf3⟩
       have hc3 := hf3.consts (by norm_num) (by simpa using hc1)
       have hF3 := Frame.trans_mono (hF1.upd 115 _) hf3 (by norm_num)
@@ -130,15 +129,15 @@ theorem norm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 112) (hn' : 
       have hcoef : τ₃ 123 < σ 112 := by
         rw [hr3, hf1 112 (by decide), h12]
         exact Nat.mod_lt _ hn
-      apply WP.seq (mulCall_spec (Bn := K) (by decide) hc3 (by omega))
+      wp_apply WP.seq (mulCall_spec (Bn := K) (by decide) hc3 (by omega))
       rintro τ₄ ⟨hm4, hf4⟩
       have hc4 := hf4.consts (by norm_num) hc3
       have hF4 := Frame.trans_mono hF3 hf4 (by norm_num)
       unfold Frame at hf4
-      apply WP.seq (WP.add' 116 116 122)
+      wp_apply WP.seq (WP.add' 116 116 122)
       rintro τ₅ rfl
-      apply WP.seq (mulCall_spec (Bn := K) (by decide) (by simpa using hc4)
-        (by simp [hf4, hf3, hf1, h13]; exact hpw'))
+      wp_apply WP.seq (mulCall_spec (Bn := K) (by decide) (by simpa using hc4)
+        (by simpa [hf4, hf3, hf1, h13] using hpw'))
       rintro τ₆ ⟨hm6, hf6⟩
       have hc6 := hf6.consts (by norm_num) (by simpa using hc4)
       have hF6 := Frame.trans_mono (hF4.upd 116 _) hf6 (by norm_num)
@@ -181,31 +180,31 @@ theorem pmm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 104) (hn' : �
       σ' 110 = polyMulMod (σ 104) (σ 105) (σ 106) (σ 108) (σ 109) ∧ Frame 104 σ σ' := by
   have hP : 0 < σ 107 := hPR ▸ pow_pos hpw _
   have hab : σ 108 * σ 109 < σ 107 * σ 107 := Nat.mul_lt_mul'' ha hb
-  apply WP.le
-  · apply WP.seq (mulCall_spec (Bn := K) (by decide) hc (by nlinarith))
+  wp_apply WP.le
+  · wp_apply WP.seq (mulCall_spec (Bn := K) (by decide) hc (by nlinarith))
     rintro τ₁ ⟨hm1, hf1⟩
     have hc1 := hf1.consts (by norm_num) hc
     have hF1 : Frame 104 σ τ₁ := hf1.mono (by norm_num)
     unfold Frame at hf1
-    apply WP.seq (WP.copy' 111 122)
+    wp_apply WP.seq (WP.copy' 111 122)
     rintro τ₂ rfl
-    apply WP.seq (divModCall_spec (K := K) (by decide) (by simpa using hc1)
-      (by simp [hf1]; exact hP) (by simp [hm1]; omega))
+    wp_apply WP.seq (divModCall_spec (K := K) (by decide) (by simpa using hc1)
+      (by simpa [hf1] using hP) (by simp [hm1]; omega))
     rintro τ₃ ⟨hq3, hr3, hf3⟩
     have hc3 := hf3.consts (by norm_num) (by simpa using hc1)
     have hF3 := Frame.trans_mono (hF1.upd 111 _) hf3 (by norm_num)
     unfold Frame at hf3
     norm_regs at hq3
     norm_regs at hr3
-    apply WP.seq (WP.add' 111 122 123)
+    wp_apply WP.seq (WP.add' 111 122 123)
     rintro τ₄ rfl
-    apply WP.seq (WP.copy' 112 104)
+    wp_apply WP.seq (WP.copy' 112 104)
     rintro τ₅ rfl
-    apply WP.seq (WP.copy' 113 106)
+    wp_apply WP.seq (WP.copy' 113 106)
     rintro τ₆ rfl
-    apply WP.seq (WP.copy' 114 105)
+    wp_apply WP.seq (WP.copy' 114 105)
     rintro τ₇ rfl
-    apply WP.seq (WP.copy' 115 111)
+    wp_apply WP.seq (WP.copy' 115 111)
     rintro τ₈ rfl
     norm_regs
     have hs : σ 108 * σ 109 % σ 107 + σ 108 * σ 109 / σ 107 ≤ σ 108 * σ 109 := by
@@ -220,7 +219,7 @@ theorem pmm_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hn : 0 < σ 104) (hn' : �
     have es : τ₃ 122 + τ₃ 123 = σ 108 * σ 109 % σ 107 + σ 108 * σ 109 / σ 107 := by
       rw [hq3, hr3, hf1 107 (by decide), hm1]
       omega
-    apply WP.seq (norm_spec (K := K) (by simpa using hc3) (by simpa [e104] using hn)
+    wp_apply WP.seq (norm_spec (K := K) (by simpa using hc3) (by simpa [e104] using hn)
       (by simpa [e104] using hn') (by simpa [e106] using hpw) (by simpa [e106] using hpw')
       (by simpa [e105] using hr) (by simp [es]; omega))
     rintro τ₉ ⟨hn9, hf9⟩

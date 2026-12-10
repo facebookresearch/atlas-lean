@@ -39,10 +39,10 @@ private theorem iterate_mul_right (x b n : ℕ) : (fun a => a * x)^[n] b = b * x
 unchanged. -/
 theorem pow2_spec {K : ℕ} {σ : Rg} (hc : Consts σ) (hk : σ 120 ≤ K) :
     WP pow2Prog σ (4 * K + 8) fun σ' => σ' 121 = 2 ^ σ 120 ∧ Frame 120 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 121)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 121)
     rintro σ₁ rfl
-    apply WP.seq (WP.inc' 121)
+    wp_apply WP.seq (WP.inc' 121)
     rintro σ₂ rfl
     refine (WP.forLoop (k := 120) (by decide) (by decide)
       (fun a τ => Consts τ ∧ Frame 120 σ τ ∧ τ 121 = a) (fun a => a * 2) 1 (σ 120) (a := 1)
@@ -71,10 +71,10 @@ def powProg : Stmt 128 :=
 theorem pow_spec {K E : ℕ} {σ : Rg} (hc : Consts σ) (hx : σ 112 < 2 ^ K) (he : σ 113 ≤ E) :
     WP powProg σ ((E + 1) * (6 * K + 16)) fun σ' =>
       σ' 114 = σ 112 ^ σ 113 ∧ Frame 112 σ σ' := by
-  apply WP.le
-  · apply WP.seq (WP.zero' 114)
+  wp_apply WP.le
+  · wp_apply WP.seq (WP.zero' 114)
     rintro σ₁ rfl
-    apply WP.seq (WP.inc' 114)
+    wp_apply WP.seq (WP.inc' 114)
     rintro σ₂ rfl
     refine (WP.forLoop (k := 113) (by decide) (by decide)
       (fun a τ => Consts τ ∧ Frame 112 σ τ ∧ τ 112 = σ 112 ∧ τ 114 = a) (fun a => a * σ 112)
@@ -83,11 +83,11 @@ theorem pow_spec {K E : ℕ} {σ : Rg} (hc : Consts σ) (hx : σ 112 < 2 ^ K) (h
     · rintro a τ v ⟨hcτ, hfτ, h2, h4⟩
       exact ⟨hcτ.upd 113 _, hfτ.upd 113 _, by simp [h2], by simp [h4]⟩
     · rintro a τ ⟨hcτ, hfτ, h2, h4⟩ hz ho hpos
-      apply WP.seq (WP.copy' 120 114)
+      wp_apply WP.seq (WP.copy' 120 114)
       rintro τ₁ rfl
-      apply WP.seq (WP.copy' 121 112)
+      wp_apply WP.seq (WP.copy' 121 112)
       rintro τ₂ rfl
-      apply WP.seq (mul_spec (Bn := K) ((hcτ.upd 120 _).upd 121 _) (by simpa [h2] using hx))
+      wp_apply WP.seq (mul_spec (Bn := K) ((hcτ.upd 120 _).upd 121 _) (by simpa [h2] using hx))
       rintro τ₃ ⟨hm, hf₃⟩
       have hf : Frame 112 σ τ₃ := ((hfτ.upd 120 _).upd 121 _).trans (hf₃.mono (by omega))
       apply WP.copy

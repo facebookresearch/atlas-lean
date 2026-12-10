@@ -13,6 +13,7 @@ public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+public import CSLibExt.Computability.Complexity.BinReg.Lib.Tactic
 
 /-!
 # Budgeted total-correctness specifications for binary register programs
