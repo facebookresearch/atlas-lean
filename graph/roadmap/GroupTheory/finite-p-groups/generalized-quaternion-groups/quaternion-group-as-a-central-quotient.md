@@ -14,12 +14,12 @@ Let $H=(\mathbb Z/4\mathbb Z)\rtimes(\mathbb Z/4\mathbb Z)$, with multiplication
 
 ## Proof depends on
 
-- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
 
 ## Expansion
 
-The generator map onto $Q_8$ used in the proof of Theorem 2.1 remains to be attached.
+Conrad’s proof of Theorem 2.1 (pp. 1–2) uses the generator map to $Q_8$, factorization through a quotient by a subgroup contained in the kernel, and the equal-order criterion for a surjection of finite groups.
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §2, Theorem 2.1 and proof, pp. 1–2.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §2, Theorem 2.1 and proof, pp. 1–2.

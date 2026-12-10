@@ -7,7 +7,7 @@ Let $n\ge4$ and $R=\mathbb Z/2^{n-1}\mathbb Z$. For the standard generators $x,y
 - [Generalized quaternion group](../is-generalized-quaternion.md)
 - [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-- [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
+- [Unit: an element with a two-sided inverse](../../semigroups-and-monoids/ring-unit.md)
 
 ## Proof depends on
 
@@ -18,8 +18,8 @@ Let $n\ge4$ and $R=\mathbb Z/2^{n-1}\mathbb Z$. For the standard generators $x,y
 
 ## Expansion
 
-The generator mapping property in Theorem 3.3 (p. 3) is the proof input still to attach.
+Conrad’s proof of Theorem 4.7 (p. 7) uses the conjugation rule of Theorem 3.2, the mapping property of Theorem 3.3 (pp. 2–3), and the coset square computed in the proof of Theorem 4.2(1) (p. 5).
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §4, Theorem 4.7 and proof, p. 7.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Theorem 4.7 and proof, p. 7.

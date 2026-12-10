@@ -19,4 +19,4 @@ The normal forms and conjugation action in Theorem 3.2, pp. 2–3, remain to be 
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §4, Theorem 4.2(4), Table 2 and proof, p. 5.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Theorem 4.2(4), Table 2 and proof, p. 5.

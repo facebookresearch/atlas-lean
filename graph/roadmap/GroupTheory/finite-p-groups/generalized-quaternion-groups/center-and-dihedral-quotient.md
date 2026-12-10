@@ -9,17 +9,18 @@ Let $n\ge3$, and let $x,y$ be the standard generators of $Q_{2^n}$, with $x$ of 
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 - [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
 
 ## Proof depends on
 
 - [Generalized quaternion group](../is-generalized-quaternion.md)
-- [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md)
+- [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md) — for the dihedral presentation when $n\ge4$ (Conrad, proof of Theorem 4.2(2), p. 5).
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 
 ## Expansion
 
-Inputs to attach: the two coset normal forms and conjugation action of Theorem 3.2 (pp. 2–3), and the dihedral quotient identification in the endpoint case $n=3$ (proof of Theorem 4.2(2)).
+Conrad’s proof of Theorem 4.2(2) (p. 5) uses the normal forms and conjugation rule of Theorem 3.2 (pp. 2–3) and the dihedral presentation, including the presentation of $D_2$.
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §4, Theorem 4.2(2) and its proof, p. 5.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Theorem 4.2(2) and its proof, p. 5.

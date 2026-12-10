@@ -16,6 +16,9 @@ where $C_2$ is the cyclic group of order two.
 - [Abelianization of a group](../../commutators-and-engel-conditions/abelianization.md)
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
+- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 
 ## Proof depends on
 
@@ -25,4 +28,4 @@ where $C_2$ is the cyclic group of order two.
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §4, Theorem 4.2(3) and proof, p. 5.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Theorem 4.2(3) and proof, p. 5.
