@@ -1,11 +1,12 @@
 # An element of a commutative ring is a unit if and only if it lies in no maximal ideal
 
-Let $R$ be a commutative ring with identity and $x \in R$. Then $x$ is a unit of $R$, that is, $xy = 1$ for some $y \in R$, if and only if $x$ belongs to no [maximal ideal](maximal-ideal.md) of $R$.
+Let $x$ be an element of a commutative ring $R$ with identity. The following tests are equivalent: $x$ has a multiplicative inverse in $R$; and $x\notin\mathfrak m$ for every maximal ideal $\mathfrak m$ of $R$.
 
 ## Depends on
 
 - [Maximal ideal of a commutative ring](maximal-ideal.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Proof depends on
 

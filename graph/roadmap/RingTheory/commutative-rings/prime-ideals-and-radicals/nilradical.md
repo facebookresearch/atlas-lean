@@ -1,11 +1,6 @@
 # Nilradical of a commutative ring
 
-Let $R$ be a commutative ring with identity. An element $x \in R$ is *nilpotent* if $x^n = 0$ for some integer $n \ge 1$. The *nilradical* $\operatorname{nil}(R)$ of $R$ is the set of nilpotent elements of $R$, that is, the [radical](../products-and-powers-of-ideals/radical-of-ideal.md) $\sqrt{\langle 0 \rangle}$ of the zero ideal.
-
-## Depends on
-
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+Let $R$ be a commutative ring with identity. An element $x \in R$ is *nilpotent* if $x^n = 0$ for some integer $n \ge 1$. The *nilradical* $\operatorname{nil}(R)$ of $R$ is the set of nilpotent elements of $R$, that is, the radical $\sqrt{\langle 0 \rangle}$ of the zero ideal.
 
 ## Remarks
 

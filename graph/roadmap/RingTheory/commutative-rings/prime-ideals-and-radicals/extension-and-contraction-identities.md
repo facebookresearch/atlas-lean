@@ -1,6 +1,6 @@
 # Basic identities for the extension and contraction of ideals
 
-Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identity, let $\mathfrak a$ be an ideal of $R$ and $\mathfrak b$ an ideal of $R'$, and write $\mathfrak a^e$ for the [extension](extension-and-contraction-of-ideals.md) of an ideal of $R$ and $\mathfrak b^c$ for the contraction of an ideal of $R'$, so that $\mathfrak a^{ec} = (\mathfrak a^e)^c$, and so on. Then:
+Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identity, let $\mathfrak a$ be an ideal of $R$ and $\mathfrak b$ an ideal of $R'$, and write $\mathfrak a^e$ for the extension of an ideal of $R$ and $\mathfrak b^c$ for the contraction of an ideal of $R'$, so that $\mathfrak a^{ec} = (\mathfrak a^e)^c$, and so on. Then:
 
 1. $\mathfrak a \subseteq \mathfrak a^{ec}$ and $\mathfrak b^{ce} \subseteq \mathfrak b$;
 2. $\mathfrak a^{ece} = \mathfrak a^e$ and $\mathfrak b^{cec} = \mathfrak b^c$;
@@ -10,6 +10,17 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 ## Depends on
 
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Ideal of a ring](../ideal.md)
+
+## Proof depends on
+
+- [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
+- [Ideal of a ring](../ideal.md)
+
+## Expansion
+
+The construction uses unital ring homomorphisms (Altman and Kleiman, (1.1)).
 
 ## Remarks
 

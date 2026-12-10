@@ -1,15 +1,6 @@
 # The nilradical of a commutative ring is the intersection of its prime ideals
 
-Let $R$ be a commutative ring with identity. The [nilradical](nilradical.md) of $R$, the set of its nilpotent elements, is equal to the intersection of all [prime ideals](prime-ideal.md) of $R$.
-
-## Depends on
-
-- [Nilradical of a commutative ring](nilradical.md)
-- [Prime ideal of a commutative ring](prime-ideal.md)
-
-## Proof depends on
-
-- [The radical of an ideal is the intersection of the prime ideals containing it](../products-and-powers-of-ideals/radical-intersection-primes.md)
+Let $R$ be a commutative ring with identity. The nilradical of $R$, the set of its nilpotent elements, is equal to the intersection of all prime ideals of $R$.
 
 ## Remarks
 
