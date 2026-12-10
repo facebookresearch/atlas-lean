@@ -76,7 +76,7 @@ theorem isCondorcetWinner_P₂ : IsCondorcetWinner P₂ 0 := by
 
 -- Every maximal lottery puts probability one on `a`.
 example (p : StdSimplex ℝ (Fin 3)) (hp : IsMaximalLottery P₂ p) : p.weights 0 = 1 :=
-  (exists_isMaximalLottery_and_unique P₂).2.1 0 isCondorcetWinner_P₂ p hp
+  (exists_isMaximalLottery_and_eq_of_odd P₂).2.1 0 isCondorcetWinner_P₂ p hp
 
 /-! ### Example 3 -/
 
@@ -110,6 +110,6 @@ theorem isMaximalLottery_ℓ₃ : IsMaximalLottery P₃ ℓ₃ := by
 
 -- With five voters, it is the only maximal lottery.
 example (p : StdSimplex ℝ (Fin 3)) (hp : IsMaximalLottery P₃ p) : p = ℓ₃ :=
-  (exists_isMaximalLottery_and_unique P₃).2.2 (by decide) p ℓ₃ hp isMaximalLottery_ℓ₃
+  (exists_isMaximalLottery_and_eq_of_odd P₃).2.2 (by decide) p ℓ₃ hp isMaximalLottery_ℓ₃
 
 end MathlibExtTest.GameTheory.SocialChoice.MaximalLotteries
