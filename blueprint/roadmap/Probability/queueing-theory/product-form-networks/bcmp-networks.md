@@ -15,9 +15,9 @@ The product form of [Jackson networks](jackson-networks.md) and [Gordon–Newell
 
 This family node becomes ready once it is split into precise statements, each with the state descriptor it needs:
 
-- the processor-sharing and last-come first-served preemptive-resume stations with general (for instance Coxian) service times, and the state that records the service phases;
+- the processor-sharing and last-come first-served preemptive-resume stations with general (for instance Coxian) service times, and the state that records the service phases (for Kelly's symmetric stations: [Symmetric queues are quasireversible](../../../ComputerScience/computer-systems/queueing-networks/symmetric-queue-insensitivity.md) and [Insensitive equilibrium law of a symmetric queue](../../../ComputerScience/computer-systems/queueing-networks/symmetric-queue-insensitive-equilibrium.md));
 - load-dependent and infinite-server stations;
-- multiclass routing with open and closed chains and the traffic equations per chain;
+- multiclass routing with open and closed chains and the traffic equations per chain (for open networks with fixed routes: [Kelly multiclass product-form theorem for route-based queueing networks](../../../ComputerScience/computer-systems/queueing-networks/kelly-multiclass-product-form-theorem.md));
 - a check of each statement against F. Baskett, K. M. Chandy, R. R. Muntz and F. G. Palacios, "Open, closed, and mixed networks of queues with different classes of customers", *Journal of the ACM* 22(2):248–260, 1975.
 
 ## Sources

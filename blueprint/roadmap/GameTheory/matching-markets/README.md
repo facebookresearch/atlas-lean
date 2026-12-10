@@ -4,12 +4,17 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 
 - [Lattice of stable matchings](lattice-of-stable-matchings/README.md)
 - [Proposer-optimal stable matching](proposer-optimal-stable-matching/README.md)
+- [Responsive admissions and hospital choice](responsive-admissions-and-hospital-choice/README.md)
+- [Responsive admissions as contracts](responsive-admissions-as-contracts/README.md)
 - [Rural hospitals theorem](rural-hospitals-theorem/README.md)
 - [Stable matching mechanisms and incentives](stable-matching-mechanisms-and-incentives/README.md)
 - [Stable matchings with singles](stable-matchings-with-singles/README.md)
 - [Stable mechanism incentives](stable-mechanism-incentives/README.md)
 
+- [Choice laws for matching with contracts](choice-laws-for-matching-with-contracts/README.md)
+- [Choices and stability in contract markets](choices-and-stability-in-contract-markets/README.md)
 - [Housing markets](housing-markets/README.md)
+- [Incentives and participation in contract markets](incentives-and-participation-in-contract-markets/README.md)
 - [Incomplete-to-complete marriage encoding](incomplete-to-complete-marriage-encoding.md)
 - [School choice: justified envy and DA](school-choice-justified-envy-and-da.md)
 

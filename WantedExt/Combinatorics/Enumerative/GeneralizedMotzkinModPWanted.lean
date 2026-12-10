@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinSmallLastDi
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinDigitPrimeMinusTwo
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinRecurrence
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinDigitPrimeMinusOne
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPRiordanZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinZeroDensityOne
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPA005773ZeroDensity
@@ -136,35 +137,6 @@ public theorem_wanted generalizedMotzkin_nonzero_density
           (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
     ({n | (generalizedMotzkin a b n : ZMod p) = z} : Set ℕ).HasDensity
       ((1 - D₀) / ((p - 1 : ℕ) : ℝ))
-
-/-- **Zero density of Riordan numbers modulo a prime.** Let $p$ be a prime, and write $r_n$ for the
-Riordan numbers and $T_m = T^{(1,1)}_m$ for the central trinomial coefficients. If
-$T_m \equiv 0 \pmod p$ for some $m < p$, then the set of $n \in \mathbb{N}$ with
-$r_n \equiv 0 \pmod p$ has natural density $1$. If instead $T_m \not\equiv 0 \pmod p$ for every
-$m < p$ and $p > 2$, let $B$ be the number of $m < p - 1$ with
-$3 T_m \equiv T_{p-1} T_{m+1} \pmod p$ and let $C$ be the number of $m < p - 1$ with
-$3 T_m \equiv T_{m+1} \pmod p$; then this set has natural density
-$$D_0 = \frac{B + pC}{(p-1)(p+1)},$$
-and $D_0 \ge \frac{1}{p-1}$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Proposition 7. -/
-public theorem_wanted riordan_zero_density
-    (p : ℕ) (hp : p.Prime) :
-    ((∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) →
-      ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1) ∧
-    ((∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) → 2 < p →
-      let D₀ :=
-        ((((Finset.range (p - 1)).filter (fun m =>
-            3 * centralTrinomial 1 1 m ≡
-              centralTrinomial 1 1 (p - 1) * centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ) +
-          p * (((Finset.range (p - 1)).filter (fun m =>
-            3 * centralTrinomial 1 1 m ≡ centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ)) /
-          (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))
-      ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
-        1 / ((p - 1 : ℕ) : ℝ) ≤ D₀)
 
 end
 

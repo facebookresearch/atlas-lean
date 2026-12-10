@@ -1,4 +1,16 @@
 # Optimal stabilizing lockdown on mobility networks
 
+- [Mobility mixing matrix](mixing-matrix.md)
+- [Network SIS field from commuting](commuter-field.md)
+- [The mixing matrix factors through the time fractions](mixing-matrix-eq-mul.md)
+- [The mixing matrix is nonnegative](mixing-matrix-nonneg.md)
+- [Commuting gives the network SIS model](commuter-field-eq.md)
+- [Network SIS decay along a nonnegative left eigenvector](decay-of-vec-mul-eq-smul.md)
+- [Decay-rate certificate for the network SIS model](exists-decay-of-forall-re-le.md)
+- [Converse of the decay-rate certificate](exists-not-decay-of-lt-re.md)
 - [Decay-rate certificate for the network SIS model](decay-rate-certificate-for-the-network-sis-model.md)
+- [Two-class network COVID-19 model](is-covid-solution.md)
+- [Linear part of the two-class model](covid-matrix.md)
+- [The infected classes evolve by `M(s)`](covid-matrix-mul-vec.md)
+- [Decay-rate certificate for the two-class COVID-19 network model](covid-exists-decay-of-forall-re-le.md)
 - [Optimal stabilizing lockdown reduces to matrix balancing](optimal-stabilizing-lockdown-reduces-to-matrix-balancing.md)

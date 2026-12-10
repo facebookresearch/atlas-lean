@@ -4,11 +4,13 @@ Let $S$ be an unbounded set of positive integers, let $f:S\to\mathbb R$, and let
 
 In particular, no single constant $C>0$ gives an eventual upper bound $f(n)\le C n^a$ on $S$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Real powers of positive bases are positive](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md)
 

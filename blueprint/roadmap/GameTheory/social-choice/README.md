@@ -6,6 +6,7 @@ For a semester course with worked problems, start with [Social choice and rank a
 
 - [Approval-based committee elections](approval-based-committee-elections/README.md)
 - [Arrow's impossibility theorem](arrow-s-impossibility-theorem/README.md)
+- [Binary voting rules on three labeled voters](binary-voting-rules-on-three-labeled-voters/README.md)
 - [Voting rules and majority relations](voting-rules-and-majority-relations/README.md)
 - [Cake cutting and the Robertson–Webb model](cake-cutting-and-the-robertson-webb-model/README.md)
 - [Condorcet's jury theorem](condorcet-s-jury-theorem/README.md)

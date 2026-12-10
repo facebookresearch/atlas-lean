@@ -11,11 +11,13 @@ Consider a loop-free language over integer-valued variables. Expressions are tot
 
 A command is safe from a given store if it does **not** relate that store to $\mathsf{fail}$. It need not have any successful execution. A postcondition constrains only successful final stores, the $t$ with $\mathsf{ok}(t)$ among the outcomes, in addition to this separate requirement of safety.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No separate prerequisites: the store, command forms and outcomes are specified above.
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only.
 

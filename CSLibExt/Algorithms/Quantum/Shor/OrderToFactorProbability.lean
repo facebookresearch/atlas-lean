@@ -167,15 +167,16 @@ end card_units_good_for_factoring_ge
 
 open card_units_good_for_factoring_ge
 
-/-- **Most units give a factor in Shor's reduction.** Let `n` be an odd positive integer with
-`k` distinct prime factors. Among the units `x` modulo `n`, those whose multiplicative order `r`
-is even and satisfies `x ^ (r / 2) ≠ -1` form a fraction at least `1 - 1 / 2 ^ (k - 1)` of all
-units. For such `x`, `gcd (x ^ (r / 2) - 1, n)` is a nontrivial factor of `n`
-(`Cslib.Shor.gcd_factor_of_order`), so a random unit yields a factor with probability at least
-`1 - 1 / 2 ^ (k - 1)`, which is at least `1 / 2` when `n` is not a prime power (P. W. Shor,
-SIAM J. Comput. 26 (1997), Section 5: "this procedure, when applied to a random `x (mod n)`,
-yields a factor of `n` with probability at least `1 - 1/2^{k-1}`, where `k` is the number of
-distinct odd prime factors of `n`"). -/
+/-- **Lower bound on the units that give a factor in Shor's reduction, as a statement.** Let `n` be
+an odd positive integer and let `k = n.primeFactors.card` be the number of its distinct prime
+factors, with `k - 1` read as `0` when `k = 0` (that is, when `n = 1`). Writing `φ(n)` for the
+number of units modulo `n`, at least `(1 - 1 / 2 ^ (k - 1)) * φ(n)` units `x` modulo `n` have even
+multiplicative order `r` and satisfy `x ^ (r / 2) ≠ -1`.
+
+Source: P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on
+a quantum computer, SIAM J. Comput. 26(5) (1997), 1484–1509,
+https://doi.org/10.1137/s0097539795293172, Section 5 (read in arXiv:quant-ph/9508027v2,
+pp. 15–16). -/
 theorem card_units_good_for_factoring_ge {n : ℕ} [NeZero n] (hn : Odd n) :
     (1 - 1 / (2 : ℝ) ^ (n.primeFactors.card - 1)) * Fintype.card (ZMod n)ˣ ≤
       ((Finset.univ.filter fun x : (ZMod n)ˣ =>
