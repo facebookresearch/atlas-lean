@@ -4,8 +4,6 @@ Consider a single-server M/G/1 queue with independent Poisson arrival streams in
 
 Fix a class $i$. Delete all arrivals of classes $i+1,\ldots,r$, keeping the arrivals and service requirements of classes $1,\ldots,i$ unchanged. Start both queues with the same ordered customers and remaining requirements in those retained classes. A tagged class-$i$ arrival enters service in one queue if and only if it enters service in the other, at the same time when it does. Likewise, it departs in one queue if and only if it departs in the other, at the same time when it does.
 
-Whenever a retained customer is present, both servers work on the same retained customer: a lower-priority job can use only time the retained classes would leave idle. In particular, finding such a job in service causes no delay at arrival.
-
 ## Depends on
 
 - [Poisson process](../../../point-processes/poisson-processes/is-poisson-process.md)
