@@ -40,16 +40,16 @@ in natural-number subtraction.
 
 namespace MathlibExt.GameTheory.SocialChoice.ImpartialNomination
 
-/-- **Nomination profiles.** For a set `N` of agents, a nomination profile is a map `x : N → N` with
-`x i ≠ i` for every agent `i`: each agent nominates one other agent. These form the set `N^N_-`.
+/-- **Nomination profiles.** For a set $N$ of agents, a profile is a map $x:N\to N$ such that
+$x(i)\ne i$ for every agent $i$. Write $N^N_-$ for the set of these profiles.
 
 Source: introduced here, for the nomination profiles of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 1.2, p. 174; the published version (the
 version read)), which are stated there for a finite set of at least two agents. -/
 abbrev NominationProfile (N : Type*) : Type _ := {x : N → N // ∀ i, x i ≠ i}
 
-/-- **Nomination rules.** For a set `N` of agents, a nomination rule is a function `φ` from the
-nomination profiles to `N`: at the profile `x`, the prize goes to the agent `φ x`.
+/-- **Nomination rules.** For a set $N$ of agents, a nomination rule $\phi$ assigns one agent in
+$N$ to each nomination profile $x$. The winner is $\phi(x)$.
 
 Source: introduced here, for the nomination rules of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Definition 1, p. 174; the published version (the
@@ -60,8 +60,8 @@ namespace NominationProfile
 
 variable {N : Type*}
 
-/-- **Scores of a nomination profile.** The score `s_i(x)` of the agent `i` at the nomination
-profile `x`: the number of agents `j` with `x j = i`.
+/-- **Scores of a nomination profile.** For a finite set of agents, the score $s_i(x)$ of agent
+$i$ at profile $x$ is the number of agents $j$ for which $x(j)=i$.
 
 Source: introduced here, for the scores of Holzman and Moulin (Econometrica 81 (2013) 173–196,
 https://doi.org/10.3982/ECTA10523, Section 1.2, p. 174; the published version (the version read)),
@@ -93,10 +93,9 @@ namespace NominationRule
 
 variable {N : Type*}
 
-/-- **Impartial nomination rules.** A nomination rule `φ` is impartial if no agent's own nomination
-affects whether that agent wins: for every profile `x`, every agent `i` and every `y ≠ i`,
-`φ x = i` if and only if `φ (y, x_{-i}) = i`, where `(y, x_{-i})` is the profile `x` with the
-nomination of `i` changed to `y`.
+/-- **Impartial nomination rules.** For any profile $x$, agent $i$ and replacement nominee
+$y\ne i$, let $x'$ change only the ballot of $i$ to $y$. A rule $\phi$ is impartial if
+$\phi(x)=i$ if and only if $\phi(x')=i$ for every such choice.
 
 Source: introduced here, for the impartiality of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 1.2, p. 174; the published version (the
@@ -104,9 +103,9 @@ version read)), which is stated there for a finite set of at least two agents. -
 def IsImpartial [DecidableEq N] (φ : NominationRule N) : Prop :=
   ∀ (x : NominationProfile N) (i y : N) (h : y ≠ i), φ x = i ↔ φ (x.update i y h) = i
 
-/-- **Positively unanimous nomination rules.** A nomination rule `φ` is positively unanimous if,
-for every profile `x` and every agent `i` with score `s_i(x) = n - 1`, where `n` is the number of
-agents, `φ x = i`: an agent nominated by every other agent wins.
+/-- **Positively unanimous nomination rules.** On a finite set of $n$ agents, a rule $\phi$ is
+positively unanimous if, at every profile $x$, every agent $i$ with $n-1$ nominations wins:
+$\phi(x)=i$. The subtraction is in the natural numbers.
 
 Source: introduced here, for the positive unanimity of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 1.2, p. 176; the published version (the
@@ -114,9 +113,9 @@ version read)), which is stated there for a finite set of at least two agents. -
 def IsPositivelyUnanimous [Fintype N] [DecidableEq N] (φ : NominationRule N) : Prop :=
   ∀ (x : NominationProfile N) (i : N), x.score i = Fintype.card N - 1 → φ x = i
 
-/-- **Negatively unanimous nomination rules.** A nomination rule `φ` is negatively unanimous if,
-for every profile `x` and every agent `i` with score `s_i(x) = 0`, `φ x ≠ i`: an agent nominated by
-nobody does not win.
+/-- **Negatively unanimous nomination rules.** On a finite set of agents, a rule $\phi$ is
+negatively unanimous if, at every profile $x$, each agent $i$ with no nominations satisfies
+$\phi(x)\ne i$.
 
 Source: introduced here, for the negative unanimity of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 1.2, p. 175; the published version (the
@@ -124,8 +123,8 @@ version read)), which is stated there for a finite set of at least two agents. -
 def IsNegativelyUnanimous [Fintype N] [DecidableEq N] (φ : NominationRule N) : Prop :=
   ∀ (x : NominationProfile N) (i : N), x.score i = 0 → φ x ≠ i
 
-/-- **Nomination rules with no exclusion.** A nomination rule `φ` has no exclusion if every agent
-`i` wins at some profile: there is a profile `x` with `φ x = i`.
+/-- **Nomination rules with no exclusion.** A rule $\phi$ has no exclusion if for every agent
+$i$ there is a nomination profile $x$ at which $\phi(x)=i$.
 
 Source: introduced here, for the no-exclusion axiom of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 1.2, p. 176; the published version (the
@@ -133,9 +132,9 @@ version read)), which is stated there for a finite set of at least two agents. -
 def HasNoExclusion (φ : NominationRule N) : Prop :=
   ∀ i : N, ∃ x : NominationProfile N, φ x = i
 
-/-- **Monotone nomination rules.** A nomination rule `φ` is monotone if, for all distinct agents `i`
-and `j` and every profile `x` with `φ x = i`, also `φ (i, x_{-j}) = i`, where `(i, x_{-j})` is the
-profile `x` with the nomination of `j` changed to `i`.
+/-- **Monotone nomination rules.** A rule $\phi$ is monotone if the following holds for every
+profile $x$ and all distinct agents $i,j$: if $\phi(x)=i$, then $i$ still wins when only
+agent $j$ changes their nomination to $i$.
 
 Source: introduced here, for the monotonicity of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 1.2, p. 175; the published version (the
@@ -143,9 +142,9 @@ version read)), which is stated there for a finite set of at least two agents. -
 def IsMonotone [DecidableEq N] (φ : NominationRule N) : Prop :=
   ∀ (i j : N) (h : i ≠ j) (x : NominationProfile N), φ x = i → φ (x.update j i h) = i
 
-/-- **Nomination rules with anonymous ballots.** A nomination rule `φ` has anonymous ballots if
-`φ x = φ y` for all profiles `x` and `y` with `s_i(x) = s_i(y)` for every agent `i`: the winner
-depends only on the scores.
+/-- **Nomination rules with anonymous ballots.** On a finite set of agents, a rule $\phi$ has
+anonymous ballots if $\phi(x)=\phi(y)$ for any two profiles $x,y$ that give each agent the same
+number of nominations.
 
 Source: introduced here, for the anonymous ballots of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 3, p. 185; the published version (the version
