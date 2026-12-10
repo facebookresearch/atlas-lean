@@ -20,7 +20,8 @@ unit ball bounds family sizes because the first vectors of distinct members of a
 mutually unbiased family are at distance at least one. The numerical value of the
 maximum is not determined.
 
-Source: UnsolvedMath record `AMR-027-0602`, numeric id 2800602
+Source: UnsolvedMath record `AMR-027-0602`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0,
+numeric id 2800602
 (Bandeira, 42 Open Problems in Data Science (2016), Open Problem 6.2).
 
 W. K. Wootters, B. D. Fields, Optimal state-determination by mutually unbiased measurements,

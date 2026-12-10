@@ -34,7 +34,7 @@ Source: AIM workshop Geodesics (Tianjin, 2010), problem list by K. Burns and V. 
 Question 10.1.3, https://aimath.org/pastworkshops/geodesicsproblems.pdf; the same question is
 Question 10.1.3 of K. Burns and V. S. Matveev, Open problems and questions about geodesics,
 Ergodic Theory Dynam. Systems 41 (2021), 641-684. UnsolvedMath record UM-20001930
-(`AIM-GEOMETRY-0268`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-GEOMETRY-0268`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading choices. A closed surface is a compact connected Hausdorff `C^∞` manifold without boundary
 modelled on `𝓡 2`. Mathlib has no genus or orientation, so "genus at least two" is replaced by the

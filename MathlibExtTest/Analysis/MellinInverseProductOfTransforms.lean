@@ -59,4 +59,10 @@ example (x : ℝ) (hx : 0 < x) :
   (mellinInv_prod_transform_inv_sub_pow (r := 0) (m := 2) le_rfl one_pos Fin.elim0
     (fun j => Fin.elim0 j)).2.1 x hx |>.2
 
+/-- The complex power of a product of nonnegative reals is the product of the powers. -/
+example (z : ℂ) :
+    ((∏ j ∈ Finset.range 3, ((j : ℝ) + 1) : ℝ) : ℂ) ^ z =
+      ∏ j ∈ Finset.range 3, (((j : ℝ) + 1 : ℝ) : ℂ) ^ z :=
+  MellinInverseProductOfTransforms.ofReal_prod_cpow _ _ (fun j => by positivity) z
+
 #check @mellinInv_prod_transform_inv_sub_pow
