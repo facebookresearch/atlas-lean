@@ -12,7 +12,9 @@ If (D1)–(D3) hold, there is a unique 3-cycle-free level-1 network $N$ with $\m
 
 ## Depends on
 
-- [Quarnet systems of level-1 networks](quarnet-systems-of-level-1-networks.md)
+- [Qnet characterization of level-1 networks](qnet-characterization-of-level-1-networks.md)
+- [Closure test for level-1 qnet systems](closure-test-for-level-1-qnet-systems.md)
+- [Qnet closure has the same displaying networks](qnet-closure-has-the-same-displaying-networks.md)
 
 ## Expansion
 
