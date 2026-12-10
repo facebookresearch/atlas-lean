@@ -1,4 +1,6 @@
-# LPBrunn Minkowski Conjecture
+# The Lᵖ Brunn–Minkowski conjecture
+
+For $0\le p<1$, the $L^p$ Brunn–Minkowski conjecture compares the volumes of origin-symmetric convex bodies with the volume of their $L^p$ combination.
 
 - [Ambient](ambient.md)
 - [Is Convex Body](is-convex-body.md)

@@ -4,8 +4,8 @@ For the recourse value $Q(x) = \inf\{q^{\mathsf T}y : Wy = h - Tx,\ y \ge 0\}$ i
 
 ## Proof depends on
 
-- [Weak duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): weak duality for the cut.
-- [Strong linear programming duality](strong-linear-programming-duality.md): strong duality for the attained cut, after writing the equality constraints as paired inequalities.
+- [Weak duality](../../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): weak duality for the cut.
+- [Strong linear programming duality](../duality-and-certificates/strong-linear-programming-duality.md): strong duality for the attained cut, after writing the equality constraints as paired inequalities.
 
 ## Expansion
 

@@ -1,3 +1,3 @@
-# Affine maps between convex spaces
+# Spaces of affine maps
 
-Affine maps between convex spaces, which themselves form a convex space under pointwise convex combinations.
+Affine maps preserve convex combinations. Between real convex spaces they form a convex space under pointwise convex combinations; when the target is a real vector space they form a vector space under pointwise addition and scalar multiplication.

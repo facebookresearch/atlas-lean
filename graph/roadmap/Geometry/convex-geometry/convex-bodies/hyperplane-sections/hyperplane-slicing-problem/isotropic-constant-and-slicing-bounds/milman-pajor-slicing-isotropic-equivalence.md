@@ -13,13 +13,13 @@ The proof considers the one-dimensional marginal density $f_\theta(t) = \mathrm{
 ## Depends on
 
 - [Isotropic position of a convex body](isotropic-position-convex-body.md)
-- [Isotropic constant of a convex body](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
+- [Isotropic constant of a convex body](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
 - [Hyperplanes in $\mathbb{R}^n$](../is-hyperplane.md)
 
 ## Proof depends on
 
 - [Isotropic position of a convex body](isotropic-position-convex-body.md)
-- [Isotropic constant of a convex body](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
+- [Isotropic constant of a convex body](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
 - [Hyperplanes in $\mathbb{R}^n$](../is-hyperplane.md)
 
 ## Sources

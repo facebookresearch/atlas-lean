@@ -19,7 +19,7 @@ Every convex body admits an affine image $T(K)$ in isotropic position, unique up
 ## Depends on
 
 - [Convex bodies in $\mathbb{R}^n$](../is-convex-body.md)
-- [Isotropic constant of a convex body](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
+- [Isotropic constant of a convex body](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ None.
 
 ## Remarks
 
-The affine-invariant isotropic constant $L_K$ and its $n$-dimensional supremum $L_n$ are defined at [Isotropic constant of a convex body](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md) and [Supremum of isotropic constants in a fixed dimension](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/dimension-body-supremum.md).
+The affine-invariant isotropic constant $L_K$ and its $n$-dimensional supremum $L_n$ are defined at [Isotropic constant of a convex body](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md) and [Supremum of isotropic constants in a fixed dimension](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/dimension-body-supremum.md).
 
 ## Sources
 
