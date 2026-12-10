@@ -2,4 +2,6 @@
 
 Oja-type Hebbian learning in which plasticity at one synapse leaks to its neighbours ("inspecific" learning).
 
-- [Equilibria of the inspecific Oja model and their dependence on input bias](equilibria-of-the-inspecific-oja-model-and-their-dependence-on-input-bias.md)
+- [Distinct eigenvalues of EC for distinct biases](distinct-eigenvalues-of-ec-for-distinct-biases.md)
+- [Interlacing of EC eigenvalues at critical errors](interlacing-of-ec-eigenvalues-at-critical-errors.md)
+- [Leading eigenvalue multiplicity under bias loss](leading-eigenvalue-multiplicity-under-bias-loss.md)
