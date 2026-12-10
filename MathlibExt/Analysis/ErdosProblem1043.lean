@@ -108,10 +108,10 @@ There exists a monic polynomial $f\in\mathbb C[X]$ of degree at least $1$ such t
 $u\in\mathbb C$ with $|u|=1$, the orthogonal projection of $\{z\in\mathbb C:|f(z)|\le 1\}$ onto
 $\mathbb R u$ has one-dimensional Hausdorff measure strictly greater than $2$.
 
-This answers the question of Erdős, Herzog and Piranian in
-[Erdős Problem 1043](https://www.erdosproblems.com/1043). The record (page read 10 December 2026)
-credits Pommerenke with a stronger result: some monic polynomial has a closed unit sublevel set
-whose projection onto each line has measure at least $2.386$.
+The Erdős Problems record for Problem 1043 (page read 10 December 2026) attributes the question
+to Erdős, Herzog and Piranian and notes that Pommerenke proved that the answer is no: some monic
+non-constant polynomial has a closed unit sublevel set whose projection onto every line has
+measure at least $2.386$.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1043, https://www.erdosproblems.com/1043.
 -/
