@@ -146,6 +146,25 @@ lemma subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion :
   rw [← Functor.map_comp]
   congr 1
 
+/-- Let `f : X ⟶ Y`, let `k : S ⟶ T` be a map of subspaces with
+`k ≫ subspaceIncl T = subspaceIncl S ≫ f`, and let `g` be a map of one-member small-chain
+complexes that commutes with the inclusions and the singular chain map of `f`. Then `g` and the
+singular chain map of `k` commute with the subspace isomorphisms `subspaceChainIsoSubcomplex`. -/
+private lemma subspaceChainIsoSubcomplex_hom_comp_eq {Y : TopCat.{w}} {T : Set Y} (f : X ⟶ Y)
+    (k : TopCat.of S ⟶ TopCat.of T)
+    (g : smallChainComplex (C := C) R (fun _ : Unit => S) ⟶ smallChainComplex R (fun _ : Unit => T))
+    (hg : g ≫ smallChainInclusion R (fun _ : Unit => T) =
+      smallChainInclusion R (fun _ : Unit => S) ≫ singularChainMap R f)
+    (hk : k ≫ subspaceIncl T = subspaceIncl S ≫ f) :
+    (subspaceChainIsoSubcomplex S R).hom ≫ g =
+      ((singularChainComplexFunctor C).obj R).map k ≫ (subspaceChainIsoSubcomplex T R).hom := by
+  rw [← cancel_mono (smallChainInclusion R (fun _ : Unit => T)), Category.assoc, hg,
+    subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion_assoc, Category.assoc,
+    subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion]
+  change singularChainMap R (subspaceIncl S) ≫ singularChainMap R f =
+    singularChainMap R k ≫ singularChainMap R (subspaceIncl T)
+  simp only [singularChainMap, ← Functor.map_comp, hk]
+
 end SubspaceChainIso
 
 section SubspaceChainIsoNaturality
@@ -174,44 +193,9 @@ theorem subspaceChainIsoSubcomplex_naturality_inclusion :
           exact subordinateSet_mono hST) =
     ((singularChainComplexFunctor C).obj R).map (subspaceInclOfSubset hST) ≫
       (subspaceChainIsoSubcomplex (C := C) T R).hom := by
-  have h_le : subordinateCover (X := X) (fun _ : Unit => S) ≤
-      subordinateCover (fun _ : Unit => T) := by
-    rw [subordinateCover_singleton, subordinateCover_singleton]
-    exact subordinateSet_mono hST
-  have h_eq : smallChainMapOfLE (C := C) R (fun _ : Unit => S) (fun _ : Unit => T)
-      (by
-        rw [subordinateCover_singleton, subordinateCover_singleton]
-        exact subordinateSet_mono hST) =
-      smallChainMapOfLE R (fun _ : Unit => S) (fun _ : Unit => T) h_le := rfl
-  rw [h_eq]
-  apply (cancel_mono (smallChainInclusion (C := C) R (fun _ : Unit => T))).mp
-  have left_eq : ((subspaceChainIsoSubcomplex (C := C) S R).hom ≫
-        smallChainMapOfLE R (fun _ : Unit => S) (fun _ : Unit => T) h_le) ≫
-          smallChainInclusion (C := C) R (fun _ : Unit => T) =
-      ((singularChainComplexFunctor C).obj R).map (subspaceIncl S) := by
-    rw [Category.assoc]
-    rw [smallChainMapOfLE_comp_inclusion]
-    rw [subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion]
-  have right_eq : (((singularChainComplexFunctor C).obj R).map (subspaceInclOfSubset hST) ≫
-        (subspaceChainIsoSubcomplex (C := C) T R).hom) ≫
-          smallChainInclusion (C := C) R (fun _ : Unit => T) =
-      ((singularChainComplexFunctor C).obj R).map (subspaceIncl S) := by
-    rw [Category.assoc]
-    rw [subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion]
-    have h_map_comp :
-        ((singularChainComplexFunctor C).obj R).map (subspaceInclOfSubset hST) ≫
-            ((singularChainComplexFunctor C).obj R).map (subspaceIncl T) =
-          ((singularChainComplexFunctor C).obj R).map
-              (subspaceInclOfSubset hST ≫ subspaceIncl T) :=
-      (((singularChainComplexFunctor C).obj R).map_comp
-          (subspaceInclOfSubset hST) (subspaceIncl T)).symm
-    have h_comp :
-        ((singularChainComplexFunctor C).obj R).map
-            (subspaceInclOfSubset hST ≫ subspaceIncl T) =
-          ((singularChainComplexFunctor C).obj R).map (subspaceIncl S) := by
-      rw [subspaceInclOfSubset_comp]
-    exact h_map_comp.trans h_comp
-  rw [left_eq, right_eq]
+  refine subspaceChainIsoSubcomplex_hom_comp_eq S R (𝟙 X) (subspaceInclOfSubset hST) _ ?_ ?_
+  · simp [smallChainMapOfLE_comp_inclusion, singularChainMap]
+  · rw [subspaceInclOfSubset_comp, Category.comp_id]
 
 end SubspaceChainIsoNaturality
 
@@ -226,57 +210,11 @@ theorem subspaceChainIsoSubcomplex_naturality
         smallChainMapOfMapsTo R f (fun _ : Unit => S) (fun _ : Unit => T)
           (fun _ => ⟨(), h⟩) =
       ((singularChainComplexFunctor C).obj R).map (subspaceMap f h) ≫
-        (subspaceChainIsoSubcomplex T R).hom := by
-  let F := (SSet.chainComplexFunctor C).obj R
-  let eS := subspaceChainIsoSubcomplex (C := C) S R
-  let eT := subspaceChainIsoSubcomplex (C := C) T R
-  let m := smallChainMapOfMapsTo R f (fun _ : Unit => S) (fun _ : Unit => T)
-      (fun _ => ⟨(), h⟩)
-  let iS := smallChainInclusion R (fun _ : Unit => S)
-  let iT := smallChainInclusion R (fun _ : Unit => T)
-  let sf := F.map (TopCat.toSSet.map (subspaceMap f h))
-  let fRaw := F.map (TopCat.toSSet.map f)
-  let eS_hom : F.obj (TopCat.toSSet.obj (TopCat.of S)) ⟶
-      smallChainComplex R (fun _ : Unit => S) := by
-    change F.obj (TopCat.toSSet.obj (TopCat.of S)) ⟶ smallChainComplex R (fun _ : Unit => S)
-    exact eS.hom
-  let eT_hom : F.obj (TopCat.toSSet.obj (TopCat.of T)) ⟶
-      smallChainComplex R (fun _ : Unit => T) := by
-    change F.obj (TopCat.toSSet.obj (TopCat.of T)) ⟶ smallChainComplex R (fun _ : Unit => T)
-    exact eT.hom
-  change eS_hom ≫ m = sf ≫ eT_hom
-  have hMap : m ≫ iT = iS ≫ fRaw := by
-    change m ≫ iT = iS ≫ F.map (TopCat.toSSet.map f)
-    exact smallChainMapOfMapsTo_comp_inclusion R f _ _ _
-  have hS : eS_hom ≫ iS = F.map (TopCat.toSSet.map (subspaceIncl S)) := by
-    change eS.hom ≫ iS = ((singularChainComplexFunctor C).obj R).map (subspaceIncl S)
-    exact subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion (C := C) S R
-  have hT : eT_hom ≫ iT = F.map (TopCat.toSSet.map (subspaceIncl T)) := by
-    change eT.hom ≫ iT = ((singularChainComplexFunctor C).obj R).map (subspaceIncl T)
-    exact subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion (C := C) T R
-  have hTop : TopCat.toSSet.map (subspaceMap f h) ≫ TopCat.toSSet.map (subspaceIncl T) =
-      TopCat.toSSet.map (subspaceIncl S) ≫ TopCat.toSSet.map f := by
-    rw [← TopCat.toSSet.map_comp, ← TopCat.toSSet.map_comp, subspaceMap_comp_subspaceIncl]
-  have hLeftPath : (eS_hom ≫ m) ≫ iT =
-      F.map (TopCat.toSSet.map (subspaceIncl S) ≫ TopCat.toSSet.map f) := by
-    calc (eS_hom ≫ m) ≫ iT
-        = eS_hom ≫ (m ≫ iT) := by rw [Category.assoc]
-      _ = eS_hom ≫ (iS ≫ fRaw) := by rw [hMap]
-      _ = (eS_hom ≫ iS) ≫ fRaw := by rw [← Category.assoc]
-      _ = F.map (TopCat.toSSet.map (subspaceIncl S)) ≫ fRaw := by rw [hS]
-      _ = F.map (TopCat.toSSet.map (subspaceIncl S) ≫ TopCat.toSSet.map f) := by
-          rw [← Functor.map_comp]
-  have hRightPath : (sf ≫ eT_hom) ≫ iT =
-      F.map (TopCat.toSSet.map (subspaceIncl S) ≫ TopCat.toSSet.map f) := by
-    calc (sf ≫ eT_hom) ≫ iT
-        = sf ≫ (eT_hom ≫ iT) := by rw [Category.assoc]
-      _ = sf ≫ F.map (TopCat.toSSet.map (subspaceIncl T)) := by rw [hT]
-      _ = F.map (TopCat.toSSet.map (subspaceMap f h) ≫ TopCat.toSSet.map (subspaceIncl T)) := by
-          rw [← Functor.map_comp]
-      _ = F.map (TopCat.toSSet.map (subspaceIncl S) ≫ TopCat.toSSet.map f) := by rw [hTop]
-  apply (cancel_mono iT).mp
-  change (eS_hom ≫ m) ≫ iT = (sf ≫ eT_hom) ≫ iT
-  rw [hLeftPath, hRightPath]
+        (subspaceChainIsoSubcomplex T R).hom :=
+  subspaceChainIsoSubcomplex_hom_comp_eq S R f (subspaceMap f h) _
+    (smallChainMapOfMapsTo_comp_inclusion R f (fun _ : Unit => S) (fun _ : Unit => T)
+      (fun _ => ⟨(), h⟩))
+    (subspaceMap_comp_subspaceIncl f h)
 
 /-- After entering singular chains through the inverse subspace comparison,
 the ambient path agrees with mapping through the target subspace and then
@@ -356,15 +294,11 @@ theorem smallChainHomologyIsoSubspace_naturality_inclusion :
             exact subordinateSet_mono hST)) n ≫
       (smallChainHomologyIsoSubspace (C := C) T R n).hom =
     (smallChainHomologyIsoSubspace (C := C) S R n).hom ≫
-      ((singularHomologyFunctor C n).obj R).map (subspaceInclOfSubset hST) := by
-  change HomologicalComplex.homologyMap _ n ≫ HomologicalComplex.homologyMap _ n =
-    HomologicalComplex.homologyMap _ n ≫ HomologicalComplex.homologyMap _ n
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
-  apply congrArg (fun f => HomologicalComplex.homologyMap f n)
-  rw [← cancel_epi (subspaceChainIsoSubcomplex (C := C) S R).hom]
-  simp only [← Category.assoc]
-  rw [subspaceChainIsoSubcomplex_naturality_inclusion (C := C) hST R]
-  simp
+      ((singularHomologyFunctor C n).obj R).map (subspaceInclOfSubset hST) :=
+  ((HomologicalComplex.homologyFunctor C (ComplexShape.down ℕ) n).map_commSq
+    (CommSq.vert_inv (g := subspaceChainIsoSubcomplex (C := C) S R)
+      (h := subspaceChainIsoSubcomplex (C := C) T R)
+      ⟨(subspaceChainIsoSubcomplex_naturality_inclusion (C := C) hST R).symm⟩)).w
 
 end SubspaceHomologyIsoNaturality
 
@@ -380,15 +314,11 @@ theorem smallChainHomologyIsoSubspace_naturality
           (fun _ => ⟨(), h⟩)) n ≫
       (smallChainHomologyIsoSubspace T R n).hom =
     (smallChainHomologyIsoSubspace S R n).hom ≫
-      ((singularHomologyFunctor C n).obj R).map (subspaceMap f h) := by
-  change HomologicalComplex.homologyMap _ n ≫ HomologicalComplex.homologyMap _ n =
-    HomologicalComplex.homologyMap _ n ≫ HomologicalComplex.homologyMap _ n
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
-  apply congrArg (fun f => HomologicalComplex.homologyMap f n)
-  rw [← cancel_epi (subspaceChainIsoSubcomplex (C := C) S R).hom]
-  simp only [← Category.assoc]
-  rw [subspaceChainIsoSubcomplex_naturality (C := C) f h R]
-  simp
+      ((singularHomologyFunctor C n).obj R).map (subspaceMap f h) :=
+  ((HomologicalComplex.homologyFunctor C (ComplexShape.down ℕ) n).map_commSq
+    (CommSq.vert_inv (g := subspaceChainIsoSubcomplex (C := C) S R)
+      (h := subspaceChainIsoSubcomplex (C := C) T R)
+      ⟨(subspaceChainIsoSubcomplex_naturality (C := C) f h R).symm⟩)).w
 
 end SubspaceHomologyIsoNaturalityCross
 

@@ -257,10 +257,10 @@ private theorem choose_trims {k r C p : ℕ} [Fact p.Prime] (e : (Fin k × Fin r
   exact ⟨l, hl.symm ▸ hdecode.symm ▸ hbad v l⟩
 
 /--
-**Large partial designs need not have uniformly bounded hitting sets.** It is not true that for
-every real $c$ with $0 < c < 1$ there is a natural number $C$ such that for every natural number
-$n$ and every family $\mathcal{B}$ of subsets of $\{0, \dots, n - 1\}$ in which each member has more
-than $c\sqrt{n}$ elements and any two distinct members share at most one element, some set
+**Negation of Erdős Problem 664 on hitting sets of partial designs, as a statement.** It is not true
+that for every real $c$ with $0 < c < 1$ there is a natural number $C$ such that for every natural
+number $n$ and every family $\mathcal{B}$ of subsets of $\{0, \dots, n - 1\}$ in which each member
+has more than $c\sqrt{n}$ elements and any two distinct members share at most one element, some set
 $B \subseteq \{0, \dots, n - 1\}$ meets every member of $\mathcal{B}$ in at least $1$ and at most
 $C$ elements.
 

@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.AlternatingSpectrumCompositionFactorsKourovka16
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.27 (A. V.
 Vasil'ev and V. D. Mazurov). UnsolvedMath record UM-00701219 (`KOU-16.27`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The spectrum is the set of element orders and the alternating groups are `alternatingGroup (Fin n)`
 for all `n`. A composition series is a chain `⊥ = s₀ ≤ s₁ ≤ ⋯ ≤ s_m = ⊤` of subgroups, each normal
