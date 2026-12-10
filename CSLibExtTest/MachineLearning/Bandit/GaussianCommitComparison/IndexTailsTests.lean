@@ -9,6 +9,8 @@ module
 
 public import CSLibExt.MachineLearning.Bandit.GaussianCommitComparison.IndexTails
 
+import all CSLibExtTest.MachineLearning.UCB.RegretBoundTests
+
 /-!
 # Tests for the tail bounds of the horizon index
 
@@ -54,5 +56,30 @@ example : horizonBonus 4 1 = Cslib.MachineLearning.UCB.bonus (1 / 4) 1 := by
 example : ∃ C : ℝ, ∀ T : ℕ, ∑ s ∈ Icc 1 T,
     (Real.exp (-(s : ℝ) * 1 ^ 2 / 2) + (s : ℝ) * Real.exp (-(s : ℝ) * 1 ^ 2 / 2)) ≤ C :=
   sum_exp_tails_bounded one_pos
+
+-- A strictly interior bonus: the count, horizon and both sides of the square identity are nonzero.
+example : 0 ≤ horizonBonus 4 2 := horizonBonus_nonneg 4 2
+
+example : 2 * horizonBonus 4 2 ^ 2 = 2 * Real.log 2 := by
+  convert mul_horizonBonus_sq (T := 4) (s := 2) (by decide) (by decide) using 1
+  norm_num
+
+-- Use the shared, inhabited Gaussian model with arm means one and zero and unit variances.
+open CSLibExtTest.MachineLearning.UCB
+
+example : (Cslib.MachineLearning.UCB.stackLaw twoArms).real {X |
+    2 ≤ Cslib.MachineLearning.UCB.empMean (fun r ↦ X r 0) 2} ≤ Real.exp (-1) := by
+  have h := measureReal_empMean_ge (hasSubgaussianMGF_gaussianBandit ![1, 0]) (0 : Fin 2)
+    (ε := 1) (s := 2) (by norm_num) (by decide)
+  norm_num [mean_gaussianBandit] at h ⊢
+  exact h
+
+example : 4 * (Cslib.MachineLearning.UCB.stackLaw twoArms).real {X |
+    Cslib.MachineLearning.UCB.empMean (fun r ↦ X r 0) 2 + horizonBonus 4 2 ≤ 0} ≤
+      2 * Real.exp (-1) := by
+  have h := measureReal_empMean_add_bonus_le (hasSubgaussianMGF_gaussianBandit ![1, 0])
+    (0 : Fin 2) (ε := 1) (T := 4) (s := 2) (by norm_num) (by decide) (by decide)
+  norm_num [mean_gaussianBandit] at h ⊢
+  exact h
 
 end CSLibExtTest.MachineLearning.Bandit.GaussianCommitComparison

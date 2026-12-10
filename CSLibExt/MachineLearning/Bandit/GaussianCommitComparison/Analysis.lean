@@ -12,10 +12,12 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.Order.LiminfLimsup
 
 /-!
-# Counting pulls under the horizon-dependent UCB* rule
+# Counting pulls under the horizon-dependent UCB$^\ast$ rule
 
 Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
-NeurIPS 2016, Algorithm 5 and Theorem 8.
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+This auxiliary inequality is not stated in the main paper.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
 -/
 
 @[expose] public section
@@ -27,7 +29,20 @@ namespace Cslib.MachineLearning.Bandit.GaussianCommitComparison
 
 variable {ν : StochasticBandit 2}
 
-/- Pass from the deterministic counting inequality to probabilities at fixed stack lengths. -/
+/-- **Expected pulls of a horizon-index arm.** Fix a two-arm bandit, a horizon $T$, arms $a,i$,
+a positive count $u$, and thresholds $b,\theta$. Let $M_{j,s}$ be the average of the first $s$
+stack rewards of arm $j$, and $B_s=\sqrt{2\log(T/s)/s}$. If $B_s\le b-\theta$ for $u\le s\le T$,
+the canonical expected pull count of arm $i$ obeys
+
+$$\mathbb E N_i(T)\le u+\sum_{s=1}^T\bigl[\Pr(M_{i,s}\ge\theta)+T\Pr(M_{a,s}+B_s\le b)\bigr].$$
+
+The probabilities on the right are under the independent reward-stack law.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §4, Algorithm 5 and Theorem 8.
+This auxiliary inequality is not stated in the main paper.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem integral_pullCount_star_le (T : ℕ) (a i : Fin 2) {u : ℕ} (hu : 0 < u) (b θ : ℝ)
     (hsmall : ∀ s ∈ Icc u T, √(2 * log ((T : ℝ) / s) / s) ≤ b - θ) :
     ∫ h, (pullCount i h : ℝ) ∂canonicalLaw ν (ucbStar T) T ≤ u +
@@ -91,7 +106,16 @@ theorem integral_pullCount_star_le (T : ℕ) (a i : Fin 2) {u : ℕ} (hu : 0 < u
   linarith [mul_le_mul_of_nonneg_left (measureReal_biUnion_finset_le (μ := P) S A)
     (Nat.cast_nonneg T : (0 : ℝ) ≤ T)]
 
-/- The unique inferior arm accounts for all the regret of a two-arm experiment. -/
+/-- **Regret as the inferior arm pull count.** In a two-arm bandit with finite arm means and
+$\mu_i<\mu_a$, for any policy and horizon $T$ the expected regret equals
+$(\mu_a-\mu_i)\mathbb E N_i(T)$. The expectation uses the canonical law of the policy and bandit.
+
+Source: A. Garivier, T. Lattimore and E. Kaufmann, *On Explore-Then-Commit Strategies*,
+Advances in Neural Information Processing Systems 29 (NeurIPS 2016), §2, discussion before
+equation (2).
+The paper uses Gaussian rewards; this identity allows any arm laws with finite means.
+<https://proceedings.neurips.cc/paper_files/paper/2016/file/ef575e8837d065a1683c022d2077d342-Paper.pdf>
+-/
 theorem regret_two_eq (ν : StochasticBandit 2) (policy : Policy 2) (T : ℕ) (a i : Fin 2)
     (h : ν.mean i < ν.mean a) (hν : ν.HasFiniteMeans) :
     regret ν policy T = (ν.mean a - ν.mean i) *
