@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.FairDivision.Indivisible
 public import Mathlib.Basic.NNReal.Defs
 
@@ -28,7 +27,7 @@ bundle-inequality form.
 
 set_option autoImplicit false
 
-namespace WantedExt.GameTheory.PartialEFXAllocationWanted
+namespace MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 
 open scoped NNReal
 open MathlibExt.GameTheory.FairDivision.Indivisible
@@ -86,9 +85,10 @@ Sources: Chaudhury, Kavitha, Mehlhorn and Sgouritsa, "A Little Charity Guarantee
 Almost Envy-Freeness", SODA 2020; SIAM Journal on Computing 50(4) (2021),
 arXiv:1907.04596; Plaut and Roughgarden, "Almost Envy-Freeness with General
 Valuations", SODA 2018; SIAM Journal on Discrete Mathematics 34(2) (2020). -/
-def_wanted partialEFXPredicate {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
+def partialEFXPredicate {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
     (v : ValuationProfile ι γ) (X : PartialAllocation ι γ) :
     {efx : Prop // efx ↔
-      ∀ i j, ∀ g ∈ X.val j, v.val i ((X.val j).erase g) ≤ v.val i (X.val i)}
+      ∀ i j, ∀ g ∈ X.val j, v.val i ((X.val j).erase g) ≤ v.val i (X.val i)} :=
+  ⟨_, Iff.rfl⟩
 
-end WantedExt.GameTheory.PartialEFXAllocationWanted
+end MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
