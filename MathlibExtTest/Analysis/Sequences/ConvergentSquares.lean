@@ -31,12 +31,21 @@ example : Tendsto spike atTop (𝓝 2) := by
   rw [hr] at hpos
   exact hpos.mpr ((eventually_ne_atTop (0 : ℕ)).mono fun n hn ↦ by norm_num [spike, hn])
 
--- The forward and reverse implications for the negative branch agree at the constant negative root.
-example : Tendsto (fun _ : ℕ ↦ (-2 : ℝ)) atTop (𝓝 (-2)) ↔ ∀ᶠ _ : ℕ in atTop, (-2 : ℝ) < 0 := by
-  have h : Tendsto (fun _ : ℕ ↦ (-2 : ℝ) ^ 2) atTop (𝓝 4) := by norm_num
+-- Extract eventual positivity from convergence even when the first term has the opposite sign.
+example : ∀ᶠ n in atTop, 0 < spike n := by
+  have h : Tendsto (fun n ↦ spike n ^ 2) atTop (𝓝 4) := by simp [spike_sq]
+  apply ((Real.tendsto_signed_roots_iff_eventual_sign (by norm_num : (0 : ℝ) < 4) h).1).mp
   have hr : Real.sqrt 4 = 2 := by norm_num
-  simpa only [hr] using (Real.tendsto_signed_roots_iff_eventual_sign
+  rw [hr]
+  exact tendsto_const_nhds.congr' ((eventually_ne_atTop (0 : ℕ)).mono fun n hn ↦ by simp [spike, hn])
+
+-- Use both directions of the negative criterion at the constant negative root.
+example : (∀ᶠ _ : ℕ in atTop, (-2 : ℝ) < 0) ∧ Tendsto (fun _ : ℕ ↦ (-2 : ℝ)) atTop (𝓝 (-2)) := by
+  have h : Tendsto (fun _ : ℕ ↦ (-2 : ℝ) ^ 2) atTop (𝓝 4) := by norm_num
+  have crit := (Real.tendsto_signed_roots_iff_eventual_sign
     (x := fun _ ↦ -2) (by norm_num : (0 : ℝ) < 4) h).2
+  rw [show Real.sqrt 4 = 2 by norm_num] at crit
+  exact ⟨crit.mp tendsto_const_nhds, crit.mpr (.of_forall fun _ ↦ by norm_num)⟩
 
 private lemma alt_diverges : ¬ ∃ a, Tendsto alt atTop (𝓝 a) := by
   have h : Tendsto (fun n ↦ alt n ^ 2) atTop (𝓝 4) := by simp [alt_sq]
@@ -62,5 +71,11 @@ example (x : ℕ → ℝ) (h : ∀ n, x n ^ 2 = 0) : Tendsto x atTop (𝓝 0) :=
   apply tendsto_const_nhds.congr' (.of_forall fun n ↦ ?_)
   have hn : x n = 0 := by simpa using h n
   exact hn.symm
+
+-- A rule claiming convergence can always be recovered from convergence of squares is false.
+example : ¬ ∀ x : ℕ → ℝ, (∃ c : ℝ, Tendsto (fun n ↦ x n ^ 2) atTop (𝓝 c)) →
+    ∃ b : ℝ, Tendsto x atTop (𝓝 b) := by
+  obtain ⟨x, hsq, h⟩ := Real.exists_tendsto_sq_and_not_convergent
+  exact fun hall ↦ h (hall x hsq)
 
 end ConvergentSquaresTest
