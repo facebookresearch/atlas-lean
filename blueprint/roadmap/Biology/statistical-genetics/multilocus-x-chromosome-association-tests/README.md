@@ -1,3 +1,5 @@
 # Multilocus X-chromosome association tests
 
-- [Sex-stratified equivalence and power-loss accumulation in multilocus X-chromosome association tests](sex-stratified-equivalence-and-power-loss-accumulation-in-multilocus-x-chromosome-tests.md)
+- [Equivalence of full and sex-stratified GLM tests](equivalence-of-full-and-sex-stratified-glm-tests.md)
+- [Sex-stratified tests are invariant to the X-inactivation coding](sex-stratified-tests-are-invariant-to-the-x-inactivation-coding.md)
+- [Wrong X-inactivation coding can lose all power](wrong-x-inactivation-coding-can-lose-all-power.md)
