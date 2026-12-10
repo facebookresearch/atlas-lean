@@ -23,12 +23,12 @@ $$S_{\mathrm{peak}} = \sqrt{K_S K_I}, \qquad \mu_{\mathrm{peak}} = \mu_H(S_{\mat
 ## Depends on
 
 - [Monod growth kinetics and batch-culture yield model](monod-growth-and-yield-model.md)
-- [Chemostat equilibria and the washout threshold](../../population-dynamics/chemostat/chemostat-equilibria-and-washout.md)
+- [Chemostat equilibria and the washout threshold](../../../population-dynamics/chemostat/chemostat-equilibria-and-washout.md)
 
 ## Proof depends on
 
 - [Monod growth kinetics and batch-culture yield model](monod-growth-and-yield-model.md)
-- [Chemostat equilibria and the washout threshold](../../population-dynamics/chemostat/chemostat-equilibria-and-washout.md)
+- [Chemostat equilibria and the washout threshold](../../../population-dynamics/chemostat/chemostat-equilibria-and-washout.md)
 
 ## Sources
 

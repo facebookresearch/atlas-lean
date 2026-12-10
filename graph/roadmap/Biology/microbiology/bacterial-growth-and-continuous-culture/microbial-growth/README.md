@@ -3,8 +3,8 @@
 A batch culture passes through lag, exponential, stationary and death phases. During the exponential phase the
 population doubles once every generation time, and its specific growth rate is the natural logarithm of $2$ divided by
 the generation time. These generation times are those of dividing cells, not the demographic
-[generation time of a life table](../../population-dynamics/life-tables/generation-time.md), and the exponential law is
-not the [logistic growth equation](../../population-dynamics/logistic-growth-equation/README.md), which models
+[generation time of a life table](../../../population-dynamics/life-tables/generation-time.md), and the exponential law is
+not the [logistic growth equation](../../../population-dynamics/logistic-growth-equation/README.md), which models
 saturation by a carrying capacity.
 
 - [Growth phases of a batch culture](batch-culture-growth-phases.md)

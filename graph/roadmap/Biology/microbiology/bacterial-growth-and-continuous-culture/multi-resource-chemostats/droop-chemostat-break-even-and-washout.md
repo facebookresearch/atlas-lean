@@ -20,7 +20,7 @@ $$S^* = \frac{K_\rho\, D Q^*}{\rho_{\max} - D Q^*} \in (0, S_{\mathrm{in}}), \qq
 ## Depends on
 
 - [Droop cell-quota model of variable-yield microbial growth](../microbial-growth/droop-cell-quota-growth-model.md)
-- [Global dynamics of the single-species chemostat](../../population-dynamics/chemostat/global-dynamics-of-the-single-species-chemostat.md)
+- [Global dynamics of the single-species chemostat](../../../population-dynamics/chemostat/global-dynamics-of-the-single-species-chemostat.md)
 
 ## Proof depends on
 

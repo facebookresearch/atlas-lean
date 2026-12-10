@@ -12,7 +12,7 @@ the viable count falls, exponentially in the source's simple description.
 
 The phases describe a textbook batch-culture pattern, not a required sequence for every culture: their durations and
 levels depend on the medium, inoculum and environment. A continuous culture such as a
-[chemostat](../../population-dynamics/chemostat/README.md) can sustain cellular growth while dilution holds the population
+[chemostat](../../../population-dynamics/chemostat/README.md) can sustain cellular growth while dilution holds the population
 density approximately steady. The [generation-time model](generation-time.md) describes a positive, constant population
 doubling rate rather than the net density change in such a steady chemostat.
 
