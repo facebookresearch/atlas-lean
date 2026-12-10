@@ -28153,7 +28153,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.policyValue_sub_eq_mrpValue_residual": "261c208b6f261cf7",
 "Cslib.Algorithms.Lean.MarkovDecision.policyValue_sub_policyValue_succ_le": "feab3f74bb743a1c",
 "Cslib.Algorithms.Lean.MarkovDecision.proper_toSSP": "8803cdf1cbd41f8a",
-"Cslib.Algorithms.Lean.MarkovDecision.qBellman": "40979b6b76ad22e3",
+"Cslib.Algorithms.Lean.MarkovDecision.qBellman": "379144bff3f742d6",
 "Cslib.Algorithms.Lean.MarkovDecision.qBellman_add_const": "c44cd9fcb31eb966",
 "Cslib.Algorithms.Lean.MarkovDecision.qBellman_apply": "b8aa37af1f48ea74",
 "Cslib.Algorithms.Lean.MarkovDecision.qBellman_contracting": "5c9774ef8be8da9e",
