@@ -1,10 +1,10 @@
-# All-color Ramsey lower bound from palette stages
+# All-color Ramsey lower bound from palette stages, as a statement
 
-For every integer $k\ge K(3)$ there is an integer $H\ge3$ such that $K(H)\le k<K(H+1)$ and $R_k(3)\ge(H/e^{38})^k$ in the reals. Here
+This is the statement that for every integer $k\ge K(3)$ there is an integer $H\ge3$ such that $K(H)\le k<K(H+1)$ and $R_k(3)\ge(H/e^{38})^k$ in the reals. Here
 
 $$K(H)=H\max(2,\lceil\log H\rceil)(w(w+1)+1),\qquad w=\lceil2H\log H\rceil.$$
 
-This is a bound for all color counts above the first eligible stage, not just for the sequence $K(H)$.
+This is a bound for all color counts above the first eligible stage, not just for the sequence $K(H)$. It is claimed as an intermediate step of the proof of Theorem 1.1 in Chapter 9 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science* (p. 234; version of 6 August 2026), which states it for the color counts $k_H=Hs(H)\lceil\log H\rceil$, with $s(H)=m(m+1)+1$ and $m=\lceil2H\log H\rceil$, and with unspecified absolute constants. The constant $e^{-38}$ and the stage counts $K(H)$ are those of `allColourPaletteRamsey_exponential_bound_sharp`, a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`). The source is a preprint; no published version is listed.
 
 ## Depends on
 
@@ -12,12 +12,8 @@ This is a bound for all color counts above the first eligible stage, not just fo
 
 ## Proof depends on
 
-- [Ramsey lower bound from a recursive palette construction](recursive-palette-ramsey-lower-bound.md)
-
-## Expansion
-
-Bracket $k$ between consecutive palette counts using growth and monotonicity of $K$. For $H\ge3$ and $a=\max(2,\lceil\log H\rceil)$, prove the scaled adjacent bound $aK(H+1)\le(a+34)K(H)$, then the exponential comparison from $(H/e^4)^{K(H)}$ to $(H/e^{38})^k$. Transfer the stage estimate by monotonicity of the Ramsey number in the number of allowed colors. The coloring construction supplies the bound at $K(H)$ through the linked prerequisite; it is not used to define the theorem's quantities.
+- [Ramsey lower bound from a recursive palette construction, as a statement](recursive-palette-ramsey-lower-bound.md)
 
 ## Sources
 
-- [Staged bound and conversion to all color counts](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L2556-L2584)
+- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 9, "Super-exponential lower bounds for $R(3,\dots,3)$" (version of 6 August 2026; a preprint): the proof of Theorem 1.1, p. 234.

@@ -10,5 +10,7 @@
 
 - [Deterministic service networks](deterministic-service-networks/README.md)
 - [Product-form queueing networks](product-form-networks/README.md)
+- [Predictable integrals against a compensated Poisson process](compensated-poisson-integral.md)
+- [Strong law for a compensated Poisson integral](compensated-poisson-integral-strong-law.md)
 - [Poisson arrivals see time averages](poisson-arrivals-see-time-averages.md)
 - [Finite Waiting-Room and Finite-Source Queues](finite-birth-death-queues/README.md)
