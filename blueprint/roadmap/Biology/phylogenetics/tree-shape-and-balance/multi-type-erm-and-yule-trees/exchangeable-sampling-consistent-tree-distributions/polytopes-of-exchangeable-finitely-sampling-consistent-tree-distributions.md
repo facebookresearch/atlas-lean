@@ -24,7 +24,12 @@ Exchangeability forces a distribution on labelled trees to be uniform within eac
 
 ## Depends on
 
-- [Sampling-consistent Markov branching models](../markov-branching-models-of-tree-shapes/sampling-consistent-markov-branching-models.md)
+- [Number of labelled rooted binary tree shapes](../markov-branching-models-of-tree-shapes/number-of-labelled-rooted-binary-tree-shapes.md)
+- [PDA and ERM are Markov branching models](../markov-branching-models-of-tree-shapes/pda-and-erm-are-markov-branching-models.md)
+- [Shape of the Yule tree stopped at n tips](../markov-branching-models-of-tree-shapes/shape-of-the-yule-tree-stopped-at-n-tips.md)
+- [Law of the Kingman coalescent tree](../markov-branching-models-of-tree-shapes/law-of-the-kingman-coalescent-tree.md)
+- [Closed-form law of Aldous' beta-splitting trees](../markov-branching-models-of-tree-shapes/closed-form-law-of-aldous-beta-splitting-trees.md)
+- [Haas–Miermont–Pitman–Winkel characterization](../markov-branching-models-of-tree-shapes/haas-miermont-pitman-winkel-characterization.md)
 
 ## Sources
 

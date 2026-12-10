@@ -10,7 +10,15 @@ If the clusters are intervals of a leaf order and closed under intersection, the
 
 ## Depends on
 
-- [Hierarchy of planarity classes for rooted phylogenetic networks](hierarchy-of-planarity-classes-for-rooted-phylogenetic-networks.md)
+- [Completion criterion for terminal planarity](completion-criterion-for-terminal-planarity.md)
+- [Strict hierarchy of planarity classes](strict-hierarchy-of-planarity-classes.md)
+- [Linear-time planarity testing for networks](linear-time-planarity-testing-for-networks.md)
+- [Planarity tests for visible and normal networks](planarity-tests-for-visible-and-normal-networks.md)
+- [Level-1 networks are outer planar](level-1-networks-are-outer-planar.md)
+- [Level-2 networks: upward but not terminal planar](level-2-networks-upward-but-not-terminal-planar.md)
+- [Level-3 networks: planar but not upward planar](level-3-networks-planar-but-not-upward-planar.md)
+- [Some level-4 networks are not planar](some-level-4-networks-are-not-planar.md)
+- [Terminal planar level-2 networks characterised](terminal-planar-level-2-networks-characterised.md)
 
 ## Sources
 
