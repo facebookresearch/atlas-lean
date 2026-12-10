@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Variational/EkelandCaristi.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ad582231283be8c879217fa0673037ddbd1df0b2c479822cd06810f53ff9d89", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — derive Caristi fixed point from Ekeland's principle (quality pass); no statement or docstring changes.", "upstream_sha256": "cf235a39f2491283c24bf1e5a81b488a19d0a48d83add5e741bbd37fb5937f47"}
+  ]
+}
