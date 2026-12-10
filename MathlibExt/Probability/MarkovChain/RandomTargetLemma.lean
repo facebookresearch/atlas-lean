@@ -200,7 +200,7 @@ space with stationary distribution $\pi$. Write $\tau_y=\min\{t\ge0:X_t=y\}$ for
 to $y$, counting the starting state. Then the target time $\sum_y\pi(y)\mathbb E_a[\tau_y]$ is
 the same for any two starting states $a$ and $b$.
 
-D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*,
+Source: D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*,
 2nd ed., [§10.2, equation (10.2) and Lemma 10.1, p. 129](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=145).
 The hitting-time convention is given in §1.5.2, p. 10. -/
 public theorem random_target_lemma (P : StochasticMatrix M) (hirr : P.IsIrreducible)
