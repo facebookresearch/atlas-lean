@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeasibleRegisterAssignmentWanted
-public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.FeasibleRegisterAssignmentOutDegreeAtMostTwoDefs
 
 @[expose] public section
 
@@ -60,25 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is a well-formed FEASIBLE REGISTER ASSIGNMENT instance
-(a directed acyclic graph, `K ≥ 1`, and a register index below `K` for each vertex), and every
-vertex has out-degree at most 2. -/
-def WellFormed (i : FeasibleRegisterAssignment.FeasibleRegisterAssignmentInstance) : Prop :=
-  FeasibleRegisterAssignment.WellFormed i ∧
-    ∀ v, {u | (RegisterSufficiency.Graph
-      (FeasibleRegisterAssignment.toRegisterSufficiency i)).Adj v u}.ncard ≤ 2
-
-open Classical in
-/-- FEASIBLE REGISTER ASSIGNMENT with out-degree at most 2 as a decision problem over
-bitstrings. -/
-noncomputable def feasibleRegisterAssignmentOutDegreeAtMostTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeasibleRegisterAssignment.FeasibleRegisterAssignmentInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ FeasibleRegisterAssignment.FeasibleRegisterAssignmentFeasible i)
-  | none => false
 
 /-- **FEASIBLE REGISTER ASSIGNMENT belongs to NP for out-degree at most 2.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

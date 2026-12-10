@@ -1,9 +1,9 @@
-# A simple group with permuting conjugate subgroups (Kourovka 10.66 refuted)
+# Negation of Kourovka 10.66 on permuting conjugates and simplicity, as a statement
 
 There exist a
 simple group $G$ and nontrivial subgroups $A$ and $B$ of $G$ such that the product set $AB$ is not
 all of $G$ and $A \cdot gBg^{-1} = gBg^{-1} \cdot A$ for every $g \in G$, where products of
-subgroups are products of subsets of $G$. So the conjecture of Kourovka Problem 10.66 is false.
+subgroups are products of subsets of $G$.
 
 Bludov's example takes a simple linearly ordered group $G$ and nontrivial proper convex subgroups
 $A$ and $B$. Conjugates of convex subgroups are convex and the convex subgroups form a chain, so

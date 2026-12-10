@@ -11,15 +11,15 @@ $$D = \|F^A - AU\| + \|F^B - BU\|, \qquad \|F^A - AU\| = \sum_{s=1}^m\sum_{p=1}^
 subject to
 - $a_{s,i} + b_{s,i} \le c_{\max}$ for all $s, i$;
 - $u_{i,p} \ge u_{\min}$ or $u_{i,p} = 0$ for every tumour clone $i$ and sample $p$;
-- for every segment $s$, either $a_{s,i} \ge \theta$ for all clones $i$ or $a_{s,i} \le \theta$ for all clones $i$, and the same for $b_{s,i}$ (no allele is amplified in one clone and deleted in another).
-
-## Depends on
-
-- [Identifiability of fractional copy numbers from read-depth ratios](identifiability-of-fractional-copy-numbers-from-read-depth-ratios.md)
+- for every segment $s$, either $a_{s,i} \ge \theta$ for all tumour clones $i$ or $a_{s,i} \le \theta$ for all tumour clones $i$, and the same for $b_{s,i}$ (no allele is amplified in one tumour clone and deleted in another).
 
 ## Expansion
 
 Noise in $F^A, F^B$ can make the exact ACF problem infeasible, hence the length-weighted $\ell_1$ objective; the factorization is otherwise underdetermined, hence the three constraints, which are weaker than earlier assumptions (at most two states per segment, or a single aberrant state). The objective separates over segments for fixed $U$, and over samples for fixed $A, B$; coordinate descent alternates the two subproblems with random restarts; an integer linear program solves small instances exactly. The factorization is run for both the no-duplication and duplication scalings, and a model-selection step chooses the number of clones and the presence of a whole-genome duplication jointly, preferring the simplest solution.
+
+Statement prerequisites:
+
+- [Identifiability of fractional copy numbers from read-depth ratios](identifiability-of-fractional-copy-numbers-from-read-depth-ratios.md)
 
 ## Sources
 

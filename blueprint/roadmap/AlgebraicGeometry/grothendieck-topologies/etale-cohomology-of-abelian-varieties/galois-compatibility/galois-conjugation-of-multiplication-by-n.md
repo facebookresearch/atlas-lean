@@ -7,7 +7,7 @@ $P \mapsto \sigma P = P \circ \operatorname{Spec} \sigma$, which applies $\sigma
 and so on $A_n(K)$; write $s \colon A_n(K) \to A_n(K)$ for this action and
 $\alpha = \mathrm{id}_A \times \operatorname{Spec} \sigma$, an
 [automorphism](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md)
-of the scheme $A_K$ that does not respect the structure morphism to $\operatorname{Spec} K$. Write
+of the scheme $A_K$. Write
 $t_b$ for the translation by $b \in A(K)$ and $n_{A_K}$ for multiplication by $n$ on $A_K$.
 
 1. $\alpha \circ n_{A_K} = n_{A_K} \circ \alpha$, and $\alpha \circ t_{\sigma a} = t_a \circ \alpha$

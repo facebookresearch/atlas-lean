@@ -14,3 +14,8 @@ Direct reciprocity when the same two players interact in several independent rep
 - [Nash equilibrium of multichannel donation games under rare errors](is-nash.md)
 - [Partner strategy in multichannel donation games](is-partner-2.md)
 - [Linked and unlinked partners in multichannel donation games](linked-multichannel-partners.md)
+- [Linked and unlinked reactive strategies for one game](linked-multichannel-strategies-one-game.md)
+- [When the unlinked reactive strategies are a proper subset](linked-multichannel-strategies-ssubset-i.md)
+- [Partners for every first move](linked-multichannel-partners-every-first.md)
+- [A linked partner more forgiving than any unlinked one](linked-multichannel-forgiving-partner.md)
+- [A forgiving linked partner punishes in another game](linked-multichannel-forgiving-punishes-e.md)
