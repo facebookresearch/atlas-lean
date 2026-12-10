@@ -70,9 +70,9 @@ private lemma agree_mul_lt [DecidableEq F] (E : Fin n → F[X]) (hm : 0 < m)
     rw [degree_eq_natDegree hn] at h; exact_mod_cast h
   exact hprod ▸ (natDegree_le_of_dvd hdvd hn).trans_lt hdeg
 
-/-- **Distance bound.** Pairwise coprime moduli of degree $m>0$ give distinct messages
-symbol distance at least $n-\lfloor(k-1)/m\rfloor$. Distance counts differing remainders,
-not differing scalar coefficients. Neither finiteness of $F$ nor monicity is needed.
+/-- **Distance bound.** Over a field $F$, pairwise coprime moduli of degree $m>0$ give distinct
+messages symbol distance at least $\max\{n-\lfloor(k-1)/m\rfloor,0\}$. Distance counts differing
+remainders, not differing scalar coefficients. Neither finiteness of $F$ nor monicity is needed.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -91,8 +91,9 @@ theorem distance_bound [DecidableEq F] (E : Fin n → F[X]) (hm : 0 < m)
     _ at hsum
   simp only [card_univ, Fintype.card_fin] at hsum; omega
 
-/-- **Size and rate.** For $k\le nm$ the encoder is injective. Over a field of size $q$ its
-image has $q^k$ words, so its rate, measured per symbol of the alphabet $F^m$, is $k/(nm)$.
+/-- **Size and rate.** Let the moduli be pairwise coprime of degree $m>0$. For $k\le nm$ the
+encoder is injective. Over a field of size $q$ its image has $q^k$ words, so its rate, measured
+per symbol of the alphabet $F^m$, is $k/(nm)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
