@@ -667,10 +667,24 @@ def originalCoefficientChainMap (f : M →ₗ[k] P)
   ChainComplex.ofHom (fun n => ModuleCat.ofHom
     (ModuleCat.Algebra.Hochschild.linearMap (NonUnitalAlgHom.id k A) f n)) (by
       intro n
-      rw [ModuleCat.Algebra.Hochschild.chainComplex_d, ModuleCat.Algebra.Hochschild.chainComplex_d]
       apply ModuleCat.hom_ext
-      exact ModuleCat.Algebra.Hochschild.linearMap_boundary_comm (NonUnitalAlgHom.id k A) f
-        hLeft (fun a m => hRight (op a) m) n)
+      have h := congrArg ModuleCat.Hom.hom
+        ((ModuleCat.Algebra.Hochschild.mapInSameUniverse (NonUnitalAlgHom.id k A) f
+          hLeft (fun a m => hRight (op a) m)).comm (n + 1) n)
+      simpa only [ModuleCat.hom_comp, ModuleCat.Algebra.Hochschild.mapInSameUniverse_f] using h)
+
+/-- The component-preserving coefficient map is the existing canonical same-world map. -/
+theorem originalCoefficientChainMap_eq_mapInSameUniverse (f : M →ₗ[k] P)
+    (hLeft : ∀ (a : A) (m : M), f (a • m) = a • f m)
+    (hRight : ∀ (b : Aᵐᵒᵖ) (m : M), f (b • m) = b • f m) :
+    originalCoefficientChainMap k A M f hLeft hRight =
+      ModuleCat.Algebra.Hochschild.mapInSameUniverse (NonUnitalAlgHom.id k A) f
+        hLeft (fun a m => hRight (op a) m) := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  exact (ModuleCat.Algebra.Hochschild.mapInSameUniverse_f (NonUnitalAlgHom.id k A) f
+    hLeft (fun a m => hRight (op a) m) n).symm
 
 /-- Let `k` be a commutative ring, `A` an associative unital
 `k`-algebra, and `M` an `A`-bimodule with commuting left/right actions

@@ -15,10 +15,8 @@ public import Mathlib.Algebra.Homology.Homotopy
 
 import Mathlib.Tactic.Abel
 
-/- Source convention note retained from the original discussion: equation 2.1.7.1 defines (1−t)sN.
-  The second-family minus recorded in equation 2.1.7.3 is reported there to disagree with that
-  composition and its low-degree values. The definitions and value lemmas below use the composition
-  convention. -/
+/- Composition convention: apply the signed cyclic norm N, insert the chosen element
+   at the front with s, then apply 1−t. Thus B = (1−t)sN. -/
 
 /-!
 # Unit insertion and the Connes operator
@@ -355,6 +353,9 @@ end Naturality
 
 
 omit [IsScalarTower k A A] [SMulCommClass k A A] in
+/-- For a commutative ring k and a k-module A with a nonunital ring
+structure, signed cyclic rotation in degree one sends a ⊗ b to
+−b ⊗ a. No compatibility with multiplication is required. -/
 theorem consCyclic_pair_value (a b : A) :
     TensorPower.consCyclicOperator k A 1
         (a ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => b)) =
@@ -373,6 +374,9 @@ theorem consCyclic_pair_value (a b : A) :
   simpa only [pow_one, neg_one_smul] using h
 
 omit [IsScalarTower k A A] [SMulCommClass k A A] in
+/-- For a commutative ring k and a k-module A with a nonunital ring
+structure, signed cyclic rotation in degree two sends a ⊗ b ⊗ c
+to c ⊗ a ⊗ b, with positive sign. -/
 theorem consCyclic_triple_value (a b c : A) :
     TensorPower.consCyclicOperator k A 2
         (a ⊗ₜ[k] PiTensorProduct.tprod k (Fin.cons b (fun _ : Fin 1 => c))) =
