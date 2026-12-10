@@ -179,9 +179,9 @@ def IsStable (μ : W → Option F) : Prop :=
 
 omit [Fintype W] in
 /-- **Substitutable preference.** In a many-to-one matching market, firm `f` has a substitutable
-preference if for every set `S` of workers and distinct workers `w, w' ∈ S`, `w ∈ Ch_f(S)` implies
-`w ∈ Ch_f(S \ {w'})`, where the choice `Ch_f(S)` of `f` from `S` is its most preferred subset of
-`S`.
+preference if for every finite set `S` of workers and distinct workers `w, w' ∈ S`,
+`w ∈ Ch_f(S)` implies `w ∈ Ch_f(S \ {w'})`, where the choice `Ch_f(S)` of `f` from `S` is its
+most preferred subset of `S`.
 
 Source: introduced here, for the substitutable preferences of C. Huang, "Stable matching: an
 integer programming approach", Theoretical Economics 18 (2023), 37–63 (read in the published
@@ -231,7 +231,7 @@ omit [Fintype W] in
 /-- **Demand type.** In a many-to-one matching market, let `ind(S) ∈ {0, 1}^W` be the indicator
 vector of a set `S` of workers, and `Ch_f(S)` the choice of firm `f` from `S`, its most preferred
 subset of `S`. The demand type of firm `f` is the set `D_f ⊆ {-1, 0, 1}^W` of nonzero vectors
-`ind(Ch_f(S)) - ind(Ch_f(S'))` with `S' ⊊ S ⊆ W`.
+`ind(Ch_f(S)) - ind(Ch_f(S'))` for finite sets of workers `S' ⊊ S ⊆ W`.
 
 Source: introduced here, for the demand types of C. Huang, "Stable matching: an integer
 programming approach", Theoretical Economics 18 (2023), 37–63 (read in the published article on
