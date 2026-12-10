@@ -26,7 +26,8 @@ Every rooted binary network with exactly one reticulation is tree-child, so $a_{
 
 ## Depends on
 
-- [Unique generation of tree-child and normal networks by leaf and reticulation insertion](unique-generation-of-tree-child-networks-by-leaf-and-reticulation-insertion.md)
+- [Unique generation of tree-child networks](unique-generation-of-tree-child-networks.md)
+- [Unique generation of normal networks](unique-generation-of-normal-networks.md)
 
 ## Expansion
 
