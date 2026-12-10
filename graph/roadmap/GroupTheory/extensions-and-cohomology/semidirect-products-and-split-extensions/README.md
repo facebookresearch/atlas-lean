@@ -12,6 +12,7 @@ Semidirect products and their recognition inside a group, isomorphism criteria f
 - [A central extension has abelian kernel](central-extension-abelian-kernel.md)
 - [A semidirect-product extension is central exactly when the action is trivial and the kernel is abelian](a-semidirect-product-extension-is-central-iff-the-action-is-trivial-and-the-kernel-abelian.md)
 - [An extension with complete kernel is a direct product](an-extension-of-a-complete-group-is-a-direct-product.md)
+- [Groups of small order](groups-of-small-order/README.md)
 
 ## In Mathlib
 
