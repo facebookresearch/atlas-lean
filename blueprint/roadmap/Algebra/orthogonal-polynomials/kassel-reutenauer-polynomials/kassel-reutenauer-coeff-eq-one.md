@@ -7,4 +7,4 @@ equals $1$.
 
 ## Sources
 
-- C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*, Journal of Integer Sequences 29 (2026), Article 26.4.4, Lemma 4.3 (`jis-2026-26.4.4-lem-14`).
+- C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*, Journal of Integer Sequences 29 (2026), Article 26.4.4, Lemma 14 (`jis-2026-26.4.4-lem-14`).
