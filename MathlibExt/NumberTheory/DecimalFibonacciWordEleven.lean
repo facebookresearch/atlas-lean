@@ -54,12 +54,12 @@ private theorem period (k : ℕ) : res (k + 6) = res k ∧ scale (k + 6) = scale
       (word_rec (k + 6)).2, (word_rec k).2]
     rw [show k + 6 + 1 = k + 1 + 6 by omega, h₀.1, h₀.2, h₁.1, h₁.2]; simp
 
-/-- **Eleven divides every sixth decimal Fibonacci word.** With the words numbered from $1$ as
-in the exercise, $11\mid a_n$ if and only if $n\equiv1\pmod6$. Thus the next such index after
-$1$ is $7$.
+/-- **Eleven divides every sixth decimal Fibonacci word.** For each positive integer $n$, let
+$a_n$ be the decimal value of the $n$th word, counting the initial word $0$ as the first.
+Then $11\mid a_n$ if and only if $n\equiv1\pmod6$.
 
 Source: W. Stein, [*Elementary Number Theory*](https://wstein.org/ent/ent.pdf#page=52),
-January 23, 2017, Exercise 2.9(a,b), p. 45, attributed to the 1998 Putnam Competition. -/
+January 23, 2017, Exercise 2.9(b), p. 45, attributed to the 1998 Putnam Competition. -/
 public theorem eleven_dvd_decimalFibWord_iff {n : ℕ} (hn : 0 < n) :
     11 ∣ ofDigits 10 (decimalFibWord (n - 1)).reverse ↔ n % 6 = 1 := by
   have hp : Function.Periodic res 6 := fun k ↦ (period k).1
