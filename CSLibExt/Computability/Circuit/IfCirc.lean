@@ -202,8 +202,9 @@ a circuit over binary NAND alone.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 4.11, printed p. 183, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(equivalence of the two bases; the positive-input restriction reflects the absence of primitive
-NAND constants). -/
+(defines IF-CIRC and asks how its computational power compares with NAND-CIRC; the equivalence
+for positive input arity is proved here; the positive-input restriction reflects the absence of
+primitive NAND constants). -/
 theorem computes_iff_nand (hn : 0 < n) (f : (Fin n → Bool) → Fin m → Bool) :
     (∃ c : Circuit signature n m, c.Computes interpretation f) ↔
       ∃ d : Circuit Nand n m, d.Computes evalNand f := by
