@@ -5,6 +5,7 @@ Let $S$ be a set of segments in general position and $R \subseteq S$. For every 
 ## Depends on
 
 - [Trapezoidal map of possibly crossing segments](trapezoidal-map-of-possibly-crossing-segments.md)
+- [Shape of a face in the crossing-segment trapezoidal map](shape-of-a-face-in-the-crossing-segment-trapezoidal-map.md)
 - [Configuration space](../randomized-incremental-construction/configuration-space.md)
 
 ## Sources

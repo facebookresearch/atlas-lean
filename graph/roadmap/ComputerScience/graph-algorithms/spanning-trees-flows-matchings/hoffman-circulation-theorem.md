@@ -6,7 +6,7 @@ Let $V$ and $E$ be finite sets of vertices and arcs, where each arc $e \in E$ ru
 
 ## Remarks
 
-With integer bounds on every arc, feasibility over the reals guarantees a circulation that respects the same bounds and is integer-valued on every arc (Schrijver, §4.5, Theorem 4.7, p. 70).
+The source's claims beyond the statement above. With integer bounds on every arc, feasibility over the reals guarantees a circulation that respects the same bounds and is integer-valued on every arc (Schrijver, §4.5, Theorem 4.7, p. 70).
 
 ## Sources
 
