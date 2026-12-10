@@ -3244,8 +3244,12 @@ def synthetic_base(base: str, head: str, blobs: dict[str, str]) -> str:
 
 def run_sync(root: Path, base: str, report: Path, check: bool, withheld: list[str] = ()) -> tuple[int, str]:
     """Run *root*'s copy of `sync_wiki.py declarations --base BASE` (with --check when *check*), withholding the
-    declarations *withheld* (LinkPlan.withheld), its output kept."""
-    command = [sys.executable, str(root / "scripts" / "graph" / "sync_wiki.py"), "declarations", "--base", base,
+    declarations *withheld* (LinkPlan.withheld), its output kept. A checkout from before scripts/ was regrouped by
+    mechanism, such as an earlier batch's, has its copy at scripts/sync_wiki.py."""
+    script = root / "scripts" / "graph" / "sync_wiki.py"
+    if not script.is_file():
+        script = root / "scripts" / "sync_wiki.py"
+    command = [sys.executable, str(script), "declarations", "--base", base,
                "--report", str(report)] + (["--check"] if check else []) + [f"--withhold={name}" for name in withheld]
     result = subprocess.run(command, cwd=root, capture_output=True, text=True)
     return result.returncode, result.stdout + result.stderr

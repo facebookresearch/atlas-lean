@@ -957,6 +957,16 @@ MANIFEST = "lake-manifest.json"
 UNIVERSE_FILES = ("lean-toolchain", "scripts/website/dump_mathlib_dependencies.lean", "scripts/website/extract_mathlib_graph.py",
                   "scripts/graph/extract_v2_lean_dependencies.py")
 PLANNER = "scripts/website/build_mathlib_pages.py"
+# Where this file and the universe inputs were before scripts/ was regrouped by mechanism (scripts/README.md): a commit
+# from before then has them at scripts/'s root, and a read at it takes them there (read_either). The regroup changed
+# the paths these files name, so their digests then differ from those after it: a row whose commit is from before it
+# is judged as on any change of universe inputs.
+BEFORE_REGROUP = {
+    "scripts/website/build_mathlib_pages.py": "scripts/build_mathlib_pages.py",
+    "scripts/website/dump_mathlib_dependencies.lean": "scripts/dump_mathlib_dependencies.lean",
+    "scripts/website/extract_mathlib_graph.py": "scripts/extract_mathlib_graph.py",
+    "scripts/graph/extract_v2_lean_dependencies.py": "scripts/extract_v2_lean_dependencies.py",
+}
 TAXONOMY_FILE = "scripts/taxonomy.json"
 ROW_FIELDS = ("index", "existed_at", "kind", "title", "modules", "to")
 SUBJECT_PART = re.compile(r"[A-Z][A-Za-z0-9]*")
@@ -1336,10 +1346,20 @@ class Unavailable(Exception):
 UNIVERSE_NAMES = ("the mathlib entry of lake-manifest.json", *UNIVERSE_FILES)
 
 
+def read_either(read, path: str) -> bytes | None:
+    """What ``read`` gives for ``path`` or, when it gives nothing there, for the path the file had before scripts/ was
+    regrouped (BEFORE_REGROUP): a commit from before then has it only there."""
+    data = read(path)
+    if data is None and path in BEFORE_REGROUP:
+        data = read(BEFORE_REGROUP[path])
+    return data
+
+
 def universe(read) -> tuple | None:
     """The universe inputs ``read`` gives (a path in the repository to its bytes, None when absent; it may raise
-    Unavailable): the `mathlib` entry of lake-manifest.json, then the digest of each of UNIVERSE_FILES. None when any of
-    them is absent or unreadable: such a universe is unknown, and equal to no other."""
+    Unavailable): the `mathlib` entry of lake-manifest.json, then the digest of each of UNIVERSE_FILES, read where a
+    commit from before the regroup of scripts/ has it too (read_either). None when any of them is absent or unreadable:
+    such a universe is unknown, and equal to no other."""
     data = read(MANIFEST)
     if data is None:
         return None
@@ -1349,7 +1369,7 @@ def universe(read) -> tuple | None:
         return None
     digests = []
     for path in UNIVERSE_FILES:
-        data = read(path)
+        data = read_either(read, path)
         if data is None:
             return None
         digests.append(hashlib.sha256(data).hexdigest())
@@ -1704,7 +1724,8 @@ class MoveRecord:
                     return self.main.read(commit, path)
             label = commit or "the checkout"
             try:
-                self.snapshots[key] = Snapshot(label, commit, read(PLANNER), read(TAXONOMY_FILE), universe(read))
+                self.snapshots[key] = Snapshot(label, commit, read_either(read, PLANNER), read(TAXONOMY_FILE),
+                                               universe(read))
             except (Unavailable, OSError) as error:
                 self.snapshots[key] = Snapshot(label, commit, None, None, None, str(error))
         return self.snapshots[key]

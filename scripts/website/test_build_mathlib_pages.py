@@ -699,6 +699,57 @@ class MoveRecordTests(unittest.TestCase):
         self.assertEqual(record.live["S/f/alpha-2"], pages.Owner("topic", "Alpha", tuple(ALPHA)))
         self.assertNotIn("S/f/alpha", record.live)
 
+    def test_a_commit_from_before_the_regroup_has_its_planner_and_universe_inputs_at_their_old_paths(self):
+        # Before scripts/ was regrouped by mechanism, the planner and the universe inputs were at scripts/'s root
+        # (pages.BEFORE_REGROUP): a row whose commit is from then is judged with them there, never left unresolved.
+        # With the same bytes it is recomputed; with the moved files' paths edited, as the regroup edited them, its
+        # universe inputs changed, and a row of main's record stands as stored.
+        for edited in (False, True):
+            with self.subTest(edited=edited), tempfile.TemporaryDirectory() as directory:
+                repo = Repo(Path(directory) / "repo")
+                moved = dict(repo.files)
+                old = {pages.BEFORE_REGROUP.get(path, path): data for path, data in moved.items()}
+                if edited:
+                    old["scripts/dump_mathlib_dependencies.lean"] = "-- dump, at scripts/'s root\n"
+                repo.files = old
+                c0 = repo.commit(START)
+                repo.commit(MOVED)
+                for path in set(old) - set(moved):
+                    (repo.root / path).unlink()
+                repo.files = moved
+                repo.commit(MOVED)
+                repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])
+                record = repo.judge()
+                (verdict,) = record.verdicts
+                self.assertEqual((verdict.honoured, verdict.unresolved, verdict.how),
+                                 (True, False, "as stored" if edited else "recomputed"), verdict.reason)
+                self.assertFalse([warning for warning in record.warnings if warning.startswith("unresolved")],
+                                 record.warnings)
+                # The planner and the digests are those of the files at their old paths.
+                def read(path):
+                    return record.main.read(c0, path)
+                then = record.snapshot(c0)
+                self.assertIsNone(read(pages.PLANNER))
+                self.assertEqual(then.planner, read("scripts/build_mathlib_pages.py"))
+                self.assertEqual(then.universe[1:], tuple(hashlib.sha256(read(pages.BEFORE_REGROUP.get(path, path)))
+                                                          .hexdigest() for path in pages.UNIVERSE_FILES))
+                self.assertEqual(then.universe == record.head.universe, not edited)
+                # A pull request after the regroup that adds no row: its run's graph is its own head's, main's record
+                # leaves nothing unresolved and refuses nothing, so the site's check certifies it (exit 0), not 4.
+                tip = repo.git("rev-parse", "HEAD")
+                head = repo.commit(MOVED)
+                with mock.patch.object(pages, "PAGES_SINCE", repo.git("rev-list", "--max-parents=0", "HEAD")):
+                    moves = pages.MoveRecord(MODULES, checkout=repo.root, base=tip, strict=True, producer=head,
+                                             pin="1" * 40)
+                self.assertEqual((moves.errors, moves.unresolved), ([], []), moves.warnings)
+                self.assertEqual([verdict.honoured for verdict in moves.verdicts], [True])
+                errors = list(moves.errors) + [f"{pages.NOT_CERTIFIED}unresolved: {reason}"
+                                               for _, reason in moves.unresolved]
+                with mock.patch.object(pages, "check", lambda *_, **__: list(errors)), \
+                        mock.patch.object(pages, "pull_request_base", lambda: (tip, None)), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(pages.main(["check", "site", "graph", "out"]), pages.CERTIFIED)
+
     def test_rows_that_would_justify_each_other_are_refused_together(self):
         # ALPHA and Alpha share a folder name: ALPHA holds S/f/alpha, Alpha S/f/alpha-2. With both routes reserved,
         # both topics would move on and each route would be free, but P0 leaves the fragment's rows out.
