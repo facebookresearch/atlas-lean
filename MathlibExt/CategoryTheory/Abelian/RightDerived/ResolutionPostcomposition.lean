@@ -9,13 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerivedComparison
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.ResolutionComparison
 
 /-!
 # Resolution formula for the canonical postcomposition comparison
 
 The public comparison is assembled on homotopy categories. Its components agree with the
 actual injective-resolution and mapped-homology comparisons, in every natural degree.
-Naturality in an ordinary functor transformation then gives a formula on resolution classes.
+Coefficient naturality on resolution classes is re-exported from
+`RightDerived.ResolutionComparison`; this module retains the arbitrary-resolution component laws.
 -/
 
 @[expose] public noncomputable section
@@ -102,28 +104,5 @@ theorem rightDerivedCompIso_inv_app_resolution {X : C} (R : InjectiveResolution 
   rw [Category.assoc, Iso.inv_hom_id_app, Category.comp_id,
     rightDerivedCompIso_hom_app_resolution F U R n]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id_app_assoc]
-
-/-- Transport through the canonical postcomposition comparison is the actual homology map
-of a natural transformation on the chosen resolution. -/
-theorem rightDerivedCompIso_hom_naturality_functor
-    (P : C ⥤ E) [P.Additive] (α : P ⟶ F ⋙ U) (X : C) (n : ℕ) :
-    let R := injectiveResolution X
-    (R.isoRightDerivedObj P n).inv ≫ (NatTrans.rightDerived α n).app X ≫
-        (F.rightDerivedCompIso U n).hom.app X =
-      HomologicalComplex.homologyMap
-          ((NatTrans.mapHomologicalComplex α (.up ℕ)).app R.cocomplex) n ≫
-        (mapHomologicalComplexHomologyIso U (.up ℕ) n).hom.app
-          ((F.mapHomologicalComplex (.up ℕ)).obj R.cocomplex) ≫
-            U.map ((R.isoRightDerivedObj F n).inv) := by
-  intro R
-  have hNat : (R.isoRightDerivedObj P n).inv ≫ (NatTrans.rightDerived α n).app X =
-      HomologicalComplex.homologyMap
-        ((NatTrans.mapHomologicalComplex α (.up ℕ)).app R.cocomplex) n ≫
-          (R.isoRightDerivedObj (F ⋙ U) n).inv := by
-    rw [R.rightDerived_app_eq α n]
-    simp only [HomologicalComplex.homologyFunctor_map, Iso.inv_hom_id_assoc]
-  rw [← Category.assoc, hNat, Category.assoc,
-    rightDerivedCompIso_hom_app_resolution F U R n]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
 end CategoryTheory.Functor

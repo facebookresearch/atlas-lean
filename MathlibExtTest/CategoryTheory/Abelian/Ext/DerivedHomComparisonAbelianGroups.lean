@@ -11,6 +11,7 @@ module
 
 import MathlibExt.CategoryTheory.Abelian.Ext.DerivedHomComparisonRawZero
 import MathlibExt.CategoryTheory.Abelian.Ext.DerivedHomResolutionPresentation
+import MathlibExt.CategoryTheory.Abelian.RightDerived.ResolutionComparison
 import Mathlib.Algebra.Category.Grp.EnoughInjectives
 import Mathlib.Algebra.Category.Grp.EpiMono
 import Mathlib.Data.ZMod.Basic
@@ -210,3 +211,26 @@ theorem torsion_positive_quotient_class (Q : Ab) (n : ℕ)
     (fun f g => torsionHomEquiv_naturality f g) Q n z
 
 end DerivedHomComparisonAbelianGroups
+
+section CanonicalCompositionCoimport
+
+universe uC vC uD vD uE vE
+
+variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
+  {D : Type uD} [Category.{vD} D] [Abelian D]
+  {E : Type uE} [Category.{vE} E] [Abelian E]
+
+/-- The original resolution-class formula uses the canonical law under both module imports. -/
+example (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive] [U.PreservesHomology]
+    (P : C ⥤ E) [P.Additive] (α : P ⟶ F ⋙ U) (X : C) (n : ℕ) :
+    let R := injectiveResolution X
+    (R.isoRightDerivedObj P n).inv ≫ (NatTrans.rightDerived α n).app X ≫
+        (F.rightDerivedCompIso U n).hom.app X =
+      HomologicalComplex.homologyMap
+          ((NatTrans.mapHomologicalComplex α (.up ℕ)).app R.cocomplex) n ≫
+        (Functor.mapHomologicalComplexHomologyIso U (.up ℕ) n).hom.app
+          ((F.mapHomologicalComplex (.up ℕ)).obj R.cocomplex) ≫
+          U.map (R.isoRightDerivedObj F n).inv :=
+  Functor.rightDerivedCompIso_hom_naturality_functor F U P α X n
+
+end CanonicalCompositionCoimport
