@@ -172,4 +172,7 @@ example : ∫ θ, separatePayment (fun _ => postedPayment 1) θ
     norm_num
   exact ((h fun _ => isOptimalMechanism_posted_one).1 _ (pi_mem_marginalSet priors)).trans hR
 
+example (a θ : Fin 2 → U) :
+    (jointEnvironment goods).utility a θ = ∑ g : Fin 2, (a g : ℝ) * (θ g : ℝ) := rfl
+
 end DomainsTest.Economics.MechanismDesign.RobustScreening
