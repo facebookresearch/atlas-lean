@@ -61,21 +61,27 @@ public theorem isSplitThueRecurrenceFamily_example :
   refine ⟨le_rfl, fun i => if i = 1 then {3} else if i = 2 then {5, 1} else {5, 2},
     fun _ _ => 1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i hi
-    have : i = 1 ∨ i = 2 ∨ i = 3 := by simp only [Finset.mem_Icc] at hi; omega
-    rcases this with rfl | rfl | rfl <;> refine ⟨fun _ _ => one_ne_zero, fun n => ?_⟩ <;>
+    have h3 : i ∈ ({1, 2, 3} : Finset ℕ) :=
+      (by decide : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ)) ▸ hi
+    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at h3
+    rcases h3 with rfl | rfl | rfl <;> refine ⟨fun _ _ => one_ne_zero, fun n => ?_⟩ <;>
       norm_num [Finset.sum_pair]
   · intro i hi
-    have : i = 1 ∨ i = 2 ∨ i = 3 := by simp only [Finset.mem_Icc] at hi; omega
-    rcases this with rfl | rfl | rfl <;> norm_num
+    have h3 : i ∈ ({1, 2, 3} : Finset ℕ) :=
+      (by decide : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ)) ▸ hi
+    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at h3
+    rcases h3 with rfl | rfl | rfl <;> norm_num
   · norm_num
   · intro a ha b hb hab
-    simp only [Set.mem_Icc] at ha hb
-    obtain ⟨rfl, rfl⟩ : a = 1 ∧ b = 2 := by omega
+    have hb2 : b = 2 := le_antisymm (hb.2 : b ≤ 2) (lt_of_le_of_lt ha.1 hab)
+    have hab2 : a < 2 := hb2 ▸ hab
+    have ha1 : a = 1 := le_antisymm (Nat.le_of_lt_succ hab2) ha.1
+    subst ha1 hb2
     norm_num
   · norm_num
   · norm_num
   · intro i hi
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+    rw [Finset.mem_insert, Finset.mem_singleton] at hi
     rcases hi with rfl | rfl <;> norm_num
   · norm_num
   · norm_num

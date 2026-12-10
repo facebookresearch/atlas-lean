@@ -1493,9 +1493,9 @@ class FolderSizes(unittest.TestCase):
         for name in names:
             files[f"{roadmap}/Algebra/{name}/README.md"] = f"# {name.capitalize()}\n"
             files[f"{roadmap}/Algebra/{name}/x.md"] = "# X\n"
+        # Front matter holds no facts, with or without an annotation: one page says `module` in its front matter and
+        # has no annotation, one says it in its front matter beside an annotation, the other in its annotation only.
         files[f"{roadmap}/Algebra/front/README.md"] = "---\nnavigation: Module\n---\n\n# Front\n"
-        # A page with an annotation, whose front matter does not count: one says `module` in its front matter only, the
-        # other in its annotation only.
         files[f"{roadmap}/Algebra/annotated/README.md"] = "---\nnavigation: module\n---\n\n# Annotated\n"
         files[f"{roadmap}/Algebra/flipped/README.md"] = "---\nnavigation: topic\n---\n\n# Flipped\n"
         # In another case; on a second row of the page; beside a declaration's kind, which voids it.
@@ -1510,7 +1510,7 @@ class FolderSizes(unittest.TestCase):
         with sync.relocated(root=self.root):
             sizes = batch.folder_sizes(commit)
         self.assertEqual(sizes, self.autoform_sizes())
-        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 120, 24, 120])
+        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 24, 24, 120])
 
     def test_counted_as_autoform_counts(self) -> None:
         roadmap, module = "graph/roadmap", {"org.autoform": {"navigation": "module"}}
@@ -1524,7 +1524,7 @@ class FolderSizes(unittest.TestCase):
             f"{roadmap}/Algebra/groups/sub/c.md": "# C\n", f"{roadmap}/Algebra/groups/loose/d.md": "# D\n",
             f"{roadmap}/Algebra/groups/loose/e.md": "# E\n", f"{roadmap}/Algebra/groups/.hidden.md": "# Hidden\n",
             f"{roadmap}/Algebra/groups/notes.txt": "Notes.\n",
-            # A module's folder page, by its annotation, and by its frontmatter for one with no annotation.
+            # A module's folder page, by its annotation; front matter, which holds no facts, makes none.
             f"{roadmap}/Algebra/mod/README.md": "# Mod\n", f"{roadmap}/Algebra/mod/x.md": "# X\n",
             f"{roadmap}/Biology/front/README.md": "---\nnavigation: module\n---\n\n# Front\n",
             f"{roadmap}/Biology/front/y.md": "# Y\n",
@@ -1534,7 +1534,7 @@ class FolderSizes(unittest.TestCase):
             self.assertEqual(batch.folder_sizes(first), {
                 "README.md": (2, 64), "Algebra/README.md": (2, 24), "Algebra/groups/README.md": (5, 24),
                 "Algebra/groups/sub/README.md": (1, 24), "Algebra/mod/README.md": (1, 120),
-                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 120)})
+                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 24)})
             self.assertEqual(batch.folder_sizes(first), self.autoform_sizes())
         # Twenty more pages take the topic's folder past its limit; a page right in the roadmap makes its folder page
         # no subject index, with the limit any other page has; the module's folder stays within its own.
@@ -1721,9 +1721,9 @@ class GraphFolderReads(unittest.TestCase):
         commit = self.before_the_move("batch", self.row("b"), "Sync the graph" + trailers)
         onto = self.before_the_move("mainline", self.row("c"), "A change to main")
         self.git("checkout", "-q", "batch")
-        merged = subprocess.run(["git", "-C", str(self.root), "merge", "-q", "--no-ff", "--no-commit", onto],
-                                capture_output=True, text=True)
-        self.assertNotEqual(merged.returncode, 0)  # git cannot merge the links file
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "--no-commit", onto], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 1, merged.stdout + merged.stderr)  # git cannot merge the links file
         self.write("blueprint/links/A.jsonl", rows)
         link = self.commit(f"Merge main at {onto[:12]} into the batch {commit[:12]}" + trailers)
         self.git("checkout", "-q", "main")
@@ -1741,6 +1741,40 @@ class GraphFolderReads(unittest.TestCase):
         with self.assertRaisesRegex(batch.BatchError, f"{link} does not resolve blueprint/links/A.jsonl as the "
                                                       "three-way merge"):
             batch.check_trail(commit, [(link, onto)])
+
+    def test_a_trailing_merge_across_the_move_is_refused_as_one(self) -> None:
+        # A batch from before the move, and main's merge of the move into it, made with git: refused as a trailing merge
+        # across the move, which a refresh replaces, whatever git's merge left.
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph\n\nGraph-sync-through: " + self.base)
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "-m", "Merge main into the batch\n\nGraph-sync-through: " + self.base,
+                                 self.head], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)  # clean: git renames into graph/
+        link = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        refused = (f"{link} is a trailing merge across the move: it merges {self.head}, whose wiki is in graph/, "
+                   f"into {commit}, whose wiki is in blueprint/; refresh the batch onto main instead")
+        with self.assertRaisesRegex(batch.BatchError, refused):
+            batch.check_trail(commit, [(link, self.head)])
+        self.assertRegex(batch.trail_problem(commit, ((link, self.head),)), refused)  # the advice, as base reports it
+
+    def test_a_merge_across_the_move_with_several_merge_bases_is_refused(self) -> None:
+        # Two branches that each merged the other's first commit (a criss-cross) have two merge bases; one of them then
+        # moves the wiki. Their merge, laid out across the move, has no one base to be read from.
+        left = self.before_the_move("left", self.row("l"), "left")
+        right = self.before_the_move("right", self.row("r"), "right")
+        self.git("checkout", "-q", "left")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "left takes right", right)
+        crossed = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "right")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "right takes left", left)
+        self.git("mv", "blueprint", "graph")
+        moved = self.commit("the move, on right")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(len(self.git("merge-base", "--all", moved, crossed).split()), 2)
+        with self.assertRaisesRegex(batch.BatchError, f"{moved}, whose wiki is in graph/, and {crossed}, whose wiki is "
+                                                      "in blueprint/, have 2 merge bases, not one"):
+            batch.merge_tree(moved, crossed)
 
     def test_a_path_git_gives_for_a_commit_is_read_there_and_others_need_no_folder(self) -> None:
         self.assertEqual(batch.blob(self.base, "blueprint/links/A.jsonl", raw=True), self.FILES["links/A.jsonl"].encode())

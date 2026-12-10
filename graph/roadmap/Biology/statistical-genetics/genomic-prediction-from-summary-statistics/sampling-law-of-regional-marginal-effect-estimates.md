@@ -8,16 +8,17 @@ If $D^{(l)}$ is invertible, the joint least-squares estimate $\hat\beta^{(l)}_{\
 
 $$\operatorname{Var}\big(\hat\beta^{(l)}_{\text{joint}} \mid \beta^{(l)}\big) = \frac{1 - h_l^2}{N}\, (D^{(l)})^{-1}.$$
 
-When $h_l^2$ is small this gives the approximation $\tilde\beta^{(l)} \mid \beta^{(l)} \approx \mathcal N\big(D^{(l)}\beta^{(l)}, D^{(l)}/N\big)$ used by LDpred, which allows effect estimates to be simulated from an LD matrix without simulating genotypes.
+Moreover, for all markers $j, k$ of the region,
 
-## Depends on
+$$\Big|\operatorname{Cov}\big(\tilde\beta^{(l)}_j, \tilde\beta^{(l)}_k \mid \beta^{(l)}\big) - \frac{D^{(l)}_{jk}}{N}\Big| \le \frac{|h_l^2|}{N}.$$
 
-- [Effect-estimate model for polygenic score accuracy](prsmodel.md)
-- [The LDpred-inf posterior](../../quantitative-genetics/linear-mixed-models-and-blup/cond-distrib-ldpred-inf.md)
+If, in addition, the conditional law of $\varepsilon$ given $\beta^{(l)}$ is $\mathcal N\big(0, (1 - h_l^2) I_N\big)$, then $\tilde\beta^{(l)} \mid \beta^{(l)} \sim \mathcal N\big(D^{(l)}\beta^{(l)}, \tfrac{1 - h_l^2}{N} D^{(l)}\big)$. Finally, for every $b \in \mathbb R^{M_l}$, adding $\mathcal N\big(0, D^{(l)}/N\big)$ noise to $D^{(l)} b$ gives the law $\mathcal N\big(D^{(l)} b, D^{(l)}/N\big)$. The bound and this last identity are derived here; the source does not state them.
 
-## Expansion
+Here $N \ge 1$, conditional laws are regular conditional distributions given $\beta^{(l)}$, each identity holds for almost every value of $\beta^{(l)}$, and the coordinates of $\varepsilon$ have finite conditional second moments; no condition is placed on the law of $\beta^{(l)}$.
 
-$\tilde\beta^{(l)} = X^{(l)}X^{(l)\prime}\beta^{(l)}/N + X^{(l)}\varepsilon/N = D^{(l)}\beta^{(l)} + X^{(l)}\varepsilon/N$; the second term has mean zero and covariance $X^{(l)}(1-h_l^2)I_N X^{(l)\prime}/N^2 = (1-h_l^2)D^{(l)}/N$. Multiplying by $(D^{(l)})^{-1}$ gives the joint estimate's moments. Combined with a Gaussian prior on $\beta^{(l)}$, this likelihood yields the LDpred-inf posterior; combined with a point-normal prior it is the target of LDpred's approximate Gibbs sampler (Appendix A, Equation A2).
+## Remarks
+
+The source's claims beyond the statement above. "If we assume that the heritability explained by an individual region is small, then this simplifies to $\operatorname{Var}(\tilde\beta^{(i)} \mid \beta^{(i)}) = D^{(i)}/N$. This equation is particularly useful for performing efficient simulations of effect sizes without simulating the genotypes. Given an LD matrix, $D$, we can simulate effect sizes and corresponding least-squares estimates." (Appendix A, "Posterior Mean Effects Assuming Linked Markers and an Infinitesimal Model".)
 
 ## Sources
 
