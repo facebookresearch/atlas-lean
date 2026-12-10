@@ -48,8 +48,11 @@ private lemma measurable_abs (hf : Measurable f) : Measurable (fun x ↦ (f x).a
 measurable space, and take $n\ge0$. Enumerate the rationals by their natural-number codes,
 with an invalid code read as zero. At $x$, let $q$ be the largest of zero and all nonnegative
 rationals among the first $n$ codes that are at most $|f(x)|$. The real simple function takes
-value $q$ if $f(x)\ge0$ and $-q$ otherwise. This rational-enumeration construction is derived
-here; Axler, *Measure, Integration & Real Analysis*, §2E, proof of 2.89, uses a dyadic grid. -/
+value $q$ if $f(x)\ge0$ and $-q$ otherwise.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2E, proof of 2.89, p.
+65 (https://measure.axler.net/). The source uses a dyadic grid; the rational-enumeration
+construction is derived here. -/
 noncomputable def signedEapprox (hf : Measurable f) (n : ℕ) : SimpleFunc α ℝ := by
   classical
   let s := eapprox (fun x ↦ (f x).abs) n
@@ -68,8 +71,10 @@ private lemma abs_signedEapprox (hf : Measurable f) (n : ℕ) (x : α) :
 
 /-- **Increasing magnitudes bounded by the target.** Let $f:X\to[-\infty,\infty]$ be
 measurable and let $s_n$ be its signed rational simple approximations. At every point $x$,
-$|s_n(x)|$ is nondecreasing in $n$ and never exceeds $|f(x)|$. Axler, *Measure, Integration &
-Real Analysis*, §2E, 2.89(b); derived here for the rational construction. -/
+$|s_n(x)|$ is nondecreasing in $n$ and never exceeds $|f(x)|$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2E, 2.89(b), p. 65
+(https://measure.axler.net/). The rational construction is derived here. -/
 theorem signedEapprox_abs_mono_le (hf : Measurable f) (x : α) :
     Monotone (fun n ↦ |signedEapprox hf n x|) ∧
       ∀ n, ENNReal.ofReal |signedEapprox hf n x| ≤ (f x).abs := by
@@ -83,8 +88,10 @@ theorem signedEapprox_abs_mono_le (hf : Measurable f) (x : α) :
 
 /-- **Pointwise convergence with both infinite values allowed.** For a measurable function
 $f:X\to[-\infty,\infty]$, its real-valued signed rational simple approximations converge to
-$f(x)$ in the extended real line at every $x\in X$. Axler, *Measure, Integration & Real
-Analysis*, §2E, 2.89(c); derived here for the rational construction. -/
+$f(x)$ in the extended real line at every $x\in X$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2E, 2.89(c), p. 65
+(https://measure.axler.net/). The rational construction is derived here. -/
 theorem tendsto_signedEapprox (hf : Measurable f) (x : α) :
     Tendsto (fun n ↦ (signedEapprox hf n x : EReal)) atTop (𝓝 (f x)) := by
   have h := continuous_coe_ennreal_ereal.continuousAt.tendsto.comp
@@ -100,9 +107,11 @@ theorem tendsto_signedEapprox (hf : Measurable f) (x : α) :
 
 /-- **Uniform approximation on bounded parts of the domain.** Let $f:X\to[-\infty,\infty]$
 be measurable. For any finite nonnegative bound $B$, the signed rational simple approximations
-converge uniformly to the real values of $f$ on $\{x:|f(x)|\le B\}$. In particular, taking a
-global bound gives the bounded case of Axler, *Measure, Integration & Real Analysis*, §2E,
-2.89(d); the statement on a bounded part is derived here. -/
+converge uniformly to the real values of $f$ on $\{x:|f(x)|\le B\}$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2E, 2.89(d), p. 65
+(https://measure.axler.net/). The source treats a globally bounded function; the version on each
+bounded part is derived here. -/
 theorem tendstoUniformlyOn_signedEapprox (hf : Measurable f) (B : ℝ≥0) :
     TendstoUniformlyOn (fun n x ↦ signedEapprox hf n x) (fun x ↦ (f x).toReal) atTop
       {x | (f x).abs ≤ B} := by
@@ -139,8 +148,10 @@ theorem tendstoUniformlyOn_signedEapprox (hf : Measurable f) (B : ℝ≥0) :
 $f:X\to[-\infty,\infty]$ is measurable, there are real-valued measurable simple functions
 $s_n$ such that, at each $x$, the magnitudes $|s_n(x)|$ increase weakly, stay at most $|f(x)|$,
 and $s_n(x)$ tends to $f(x)$ in the extended real line. If $|f|$ is bounded above by a finite
-constant, the same sequence converges uniformly to the real values of $f$. See Axler,
-*Measure, Integration & Real Analysis*, §2E, 2.89(a)–(d), p. 65. -/
+constant, the same sequence converges uniformly to the real values of $f$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2E, 2.89(a)–(d), p. 65
+(https://measure.axler.net/). -/
 theorem exists_signed_simple_approx (hf : Measurable f) :
     ∃ s : ℕ → SimpleFunc α ℝ,
       (∀ x, Monotone fun n ↦ |s n x|) ∧ (∀ n x, ENNReal.ofReal |s n x| ≤ (f x).abs) ∧
