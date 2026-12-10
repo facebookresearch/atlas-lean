@@ -889,7 +889,8 @@ may leave goods unallocated, such that:
 * $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{NW}(B)$ for every allocation $B$ of all the goods,
   where $n$ is the number of agents and $\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$ is
   the Nash welfare of a partial allocation $Z$; so $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge
-  \mathrm{opt}(M)$, the maximum Nash welfare over the allocations of all the goods $M$.
+  \mathrm{opt}(M)$, the maximum Nash welfare over the allocations of all the goods $M$;
+* if every agent has positive value at $X$, then $v_i(X_i) \le 2 \, v_i(Y_i)$ for every agent $i$.
 
 Here a maximum Nash welfare allocation is one that maximizes the number of agents with positive
 value and, among those, the product of their values (`IsMaxNashWelfare`), and EFX is
@@ -898,7 +899,8 @@ value and, among those, the product of their values (`IsMaxNashWelfare`), and EF
 Source's version: Caragiannis, Gravin and Huang show this for positive valuations $v_i(g) > 0$,
 with $Y$ the output of their Algorithm 1 started from an allocation $X$ maximizing the Nash welfare
 of all the agents. The case of values $0$ is derived here: the proof needs only that every agent
-has positive value at $X$, and otherwise the empty partial allocation has these properties.
+has positive value at $X$, and otherwise the empty partial allocation has the first four
+properties.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
@@ -914,9 +916,10 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
         univ.biUnion W.val ⊆ univ.biUnion Y.val →
         (∀ i, bundleValue v i (Y.val i) ≤ bundleValue v i (W.val i)) →
         ∀ i, bundleValue v i (W.val i) ≤ bundleValue v i (Y.val i)) ∧
-      ∀ B : γ → ι, nashWelfare v B ^ ((Fintype.card ι : ℝ)⁻¹) ≤
+      (∀ B : γ → ι, nashWelfare v B ^ ((Fintype.card ι : ℝ)⁻¹) ≤
         2 ^ (1 - (Fintype.card ι : ℝ)⁻¹) *
-          (∏ i, bundleValue v i (Y.val i)) ^ ((Fintype.card ι : ℝ)⁻¹) := by
+          (∏ i, bundleValue v i (Y.val i)) ^ ((Fintype.card ι : ℝ)⁻¹)) ∧
+      ((∀ i, 0 < value v X i) → ∀ i, value v X i ≤ 2 * bundleValue v i (Y.val i)) := by
   classical
   have hn : 0 < Fintype.card ι := Fintype.card_pos
   by_cases hpos : ∀ i, 0 < value v X i
@@ -936,7 +939,7 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
     have hdisj : Pairwise fun a b => Disjoint (Z a) (Z b) := fun a b hab =>
       Finset.disjoint_left.2 fun g ha hb =>
         hab (((mem_filter.1 (h.sub a ha)).2).symm.trans ((mem_filter.1 (h.sub b hb)).2))
-    refine ⟨⟨Z, hdisj⟩, h.sub, ?_, ?_, fun B => ?_⟩
+    refine ⟨⟨Z, hdisj⟩, h.sub, ?_, ?_, fun B => ?_, fun _ => h.half⟩
     · -- EFX: every agent holds its own bundle by an edge.
       refine (PartialEFXAllocation.partialEFXPredicate _ _).property.2 fun i j g hg => ?_
       exact Subtype.mk_le_mk.2 ((h.edge i i (hself i)).1 j g hg)
@@ -1010,7 +1013,7 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
         ((nashWelfare_le hv hX hpos B).trans hXY)
   · -- Some agent has value `0` at `X`: the maximum Nash welfare is `0`, and nothing kept works.
     refine ⟨⟨fun _ => ∅, fun _ _ _ => disjoint_empty_left _⟩, fun i => empty_subset _, ?_, ?_,
-      fun B => ?_⟩
+      fun B => ?_, fun hpos' => absurd hpos' hpos⟩
     · exact (PartialEFXAllocation.partialEFXPredicate _ _).property.2 fun i j g hg => by simp at hg
     · intro W hW _ i
       have hWi : W.val i = ∅ := by

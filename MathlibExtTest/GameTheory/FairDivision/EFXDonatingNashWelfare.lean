@@ -21,7 +21,8 @@ import Mathlib.Tactic.NormNum
   allocation `Z` has `(√2 - 1/2) · NW(Z) ≤ NW(B)` for some allocation `B` of all the goods.
 * `single`: one agent who values each of two goods at `1`. Giving it both goods is a maximum Nash
   welfare allocation, and every partial allocation with the theorem's bound keeps both goods: with
-  one agent the factor `2 ^ (1 - 1 / n)` is `1`.
+  one agent the factor `2 ^ (1 - 1 / n)` is `1`. The agent has positive value, so the theorem's
+  half bound applies too, and the agent keeps at least one good by it alone.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.EFXDonatingNashWelfare
@@ -39,7 +40,7 @@ example (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) (X : γ → ι) (hX 
         bundleValue v i ((Y.val j).erase g) ≤ bundleValue v i (Y.val i)) ∧
       ∀ B : γ → ι, nashWelfare v B ^ ((Fintype.card ι : ℝ)⁻¹) ≤
         2 * (∏ i, bundleValue v i (Y.val i)) ^ ((Fintype.card ι : ℝ)⁻¹) := by
-  obtain ⟨Y, -, hefx, -, hbound⟩ := exists_isEFX_subset_nashWelfare v hv X hX
+  obtain ⟨Y, -, hefx, -, hbound, -⟩ := exists_isEFX_subset_nashWelfare v hv X hX
   refine ⟨Y, fun i j g hg => ?_, fun B => (hbound B).trans ?_⟩
   · exact Subtype.mk_le_mk.1 ((partialEFXPredicate _ _).property.1 hefx i j g hg)
   · have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
@@ -84,9 +85,19 @@ theorem eq_univ_of_bound (Y : PartialAllocation (Fin 1) (Fin 2))
 
 -- The theorem applies to the instance.
 example : ∃ Y : PartialAllocation (Fin 1) (Fin 2), Y.val 0 = univ := by
-  obtain ⟨Y, -, -, -, hbound⟩ :=
+  obtain ⟨Y, -, -, -, hbound, -⟩ :=
     exists_isEFX_subset_nashWelfare single single_nonneg _ isMaxNashWelfare_single
   exact ⟨Y, eq_univ_of_bound Y hbound⟩
+
+-- The half bound applies, as the one agent has positive value: it keeps at least one good.
+example : ∃ Y : PartialAllocation (Fin 1) (Fin 2), 1 ≤ (Y.val 0).card := by
+  obtain ⟨Y, -, -, -, -, hhalf⟩ :=
+    exists_isEFX_subset_nashWelfare single single_nonneg _ isMaxNashWelfare_single
+  have hval : value single (fun _ => 0) 0 = 2 := by
+    simp [value, bundleValue_single, bundle]
+  have h := hhalf (fun i => by rw [Subsingleton.elim i 0, hval]; norm_num) 0
+  rw [hval, bundleValue_single] at h
+  exact ⟨Y, by exact_mod_cast (by linarith : (1 : ℝ) ≤ (Y.val 0).card)⟩
 
 -- The lower bound for two agents and `ε = 1/4`.
 example : ∃ (v : Fin 2 → Fin 3 → ℝ) (hv : ∀ i g, 0 ≤ v i g) (B : Fin 3 → Fin 2),
