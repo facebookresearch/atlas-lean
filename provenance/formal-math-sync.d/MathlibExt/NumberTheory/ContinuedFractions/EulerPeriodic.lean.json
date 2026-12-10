@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ContinuedFractions/EulerPeriodic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4a203d2f8098cc768038db5e5e1856259589eb0d6a2fbffd29c7a77d3bca2130", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — factor out Möbius form of a real from its CF stream (quality pass); no statement or docstring changes.", "upstream_sha256": "a1f95b076c1a45d54d7fb0d44644b4328eb273c2c83c4e08f4e4581ff78f1742"}
+  ]
+}
