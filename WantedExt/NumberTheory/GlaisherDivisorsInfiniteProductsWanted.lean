@@ -24,6 +24,8 @@ public import MathlibExt.RingTheory.PowerSeries.PowerRecursionZPow
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorProduct
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
 public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences
+public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences
+public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTriangularShiftSumModFive
 
 /-!
 # Glaisher's divisors and infinite products: wishlist
@@ -34,14 +36,17 @@ Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6.
 The *series-divisor* `(σ^A(k))_{k ≥ 1}` of a formal power series `A(q) = ∑ a(k) q^k`
 is defined in the paper (Definition 1) by `n a(n) = ∑_{i=1}^n σ^A(i) a(n-i)` for
 `n ≥ 1`, with `σ^A(r) = 0` unless `r` is a positive integer. No new definition is
-introduced: each statement takes a sequence `s` together with that recurrence as a
-hypothesis. Glaisher's divisor functions `d_A, …, d_G` and `σ̄₃`, `σ̃₃` are the divisor
+introduced. Glaisher's divisor functions `d_A, …, d_G` and `σ̄₃`, `σ̃₃` are the divisor
 sums displayed in the paper's introduction; they are written inline below (local
 notation), with the paper's convention `σ(r) = 0` unless `r` is a positive integer.
 Infinite sums over `j` are truncated at a bound past which every term vanishes.
 
 The theorem `MetaMathlibExt.glaisher_partition_recurrences` is proved in
 `MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences`.
+The theorem `MetaMathlibExt.glaisher_divisors_series_divisor_recurrences` is proved in
+`MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherDivisorsSeriesDivisorRecurrences`.
+The theorem `MetaMathlibExt.sigma_triangular_shift_sum_mod_five` is proved in
+`MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsSigmaTriangularShiftSumModFive`.
 -/
 
 open PowerSeries
@@ -92,42 +97,6 @@ set_option quotPrecheck false in
 /-- `t_k(m)`: ordered representations of `m` as a sum of `k` triangular numbers. -/
 local notation "ttri" k:max m:max =>
   ((Set.ncard {x : Fin k → ℕ | ∑ i, x i * (x i + 1) / 2 = m} : ℕ) : ℤ)
-
-/-- **Glaisher's divisor functions as series-divisors.** Let $n$ be a natural number. For a
-positive integer $m$, write $\sigma(m)$ for the sum of the divisors of $m$, $d_B(m)$ and
-$d_C(m)$ for the sums of the odd and of the even divisors of $m$, $d_D(m)$ and $d_E(m)$ for the
-sums of the divisors $d$ of $m$ with $m/d$ odd and with $m/d$ even,
-$d_F(m) = \sum_{d \mid m} (-1)^{d-1} d$ and $d_G(m) = \sum_{d \mid m} (-1)^{m/d-1} d$, and set all
-of these to $0$ at $m = 0$. Let $p(m)$, $p_o(m)$, $p_e(m)$ and $p_d(m)$ be the numbers of
-partitions of $m$, of partitions of $m$ into odd parts, into even parts and into distinct parts,
-let $\bar p(m)$ be the number of overpartitions of $m$, let $r(m)$ be the number of integers $k$
-with $k^2 = m$, and let $t(m)$ be the number of natural numbers $k$ with $k(k+1)/2 = m$. Then
-$d_C(n) = 2 d_E(n)$, and, with every sum running over $1 \le i \le n$,
-$n\,p(n) = \sum_i \sigma(i)\,p(n-i)$, $n\,p_o(n) = \sum_i d_B(i)\,p_o(n-i)$,
-$n\,p_e(n) = \sum_i d_C(i)\,p_e(n-i)$, $n\,\bar p(n) = \sum_i 2 d_D(i)\,\bar p(n-i)$,
-$n\,r(n) = \sum_i (-1)^{i+1} 2 d_D(i)\,r(n-i)$, $n\,t(n) = \sum_i d_F(i)\,t(n-i)$ and
-$n\,p_d(n) = \sum_i d_G(i)\,p_d(n-i)$.
-
-In the language of the source, these recurrences say that $\sigma$, $d_B$, $d_C$, $2 d_D$,
-$i \mapsto (-1)^{i+1} 2 d_D(i)$, $d_F$ and $d_G$ are the series-divisors of the generating
-functions of $p$, $p_o$, $p_e$, $\bar p$, $\varphi(q) = \sum_{k \in \mathbb{Z}} q^{k^2}$,
-$\psi(q) = \sum_{k \ge 0} q^{k(k+1)/2}$ and $p_d$ respectively.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 9
-(`jis-2024-24.1.6-thm-9`). -/
-public theorem_wanted glaisher_divisors_series_divisor_recurrences (n : ℕ) :
-    (n : ℤ) * pp n = ∑ i ∈ Finset.Icc 1 n, (σ₁ i) * pp (n - i) ∧
-    (n : ℤ) * po n = ∑ i ∈ Finset.Icc 1 n, (dB i) * po (n - i) ∧
-    (dC n) = 2 * dE n ∧
-    (n : ℤ) * pe n = ∑ i ∈ Finset.Icc 1 n, (dC i) * pe (n - i) ∧
-    (n : ℤ) * pbar n = ∑ i ∈ Finset.Icc 1 n, 2 * (dD i) * pbar (n - i) ∧
-    (n : ℤ) * ((Set.ncard {k : ℤ | k ^ 2 = (n : ℤ)} : ℕ) : ℤ) =
-      ∑ i ∈ Finset.Icc 1 n, (-1) ^ (i + 1) * 2 * (dD i) *
-        ((Set.ncard {k : ℤ | k ^ 2 = ((n - i : ℕ) : ℤ)} : ℕ) : ℤ) ∧
-    (n : ℤ) * ((Set.ncard {k : ℕ | k * (k + 1) / 2 = n} : ℕ) : ℤ) =
-      ∑ i ∈ Finset.Icc 1 n, (dF i) * ((Set.ncard {k : ℕ | k * (k + 1) / 2 = n - i} : ℕ) : ℤ) ∧
-    (n : ℤ) * pd n = ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i)
 
 /-- **Recurrences for sums of squares and sums of triangular numbers.** Let $m \ge 1$ be an
 integer. For $n \ge 0$, let $r_m(n)$ be the number of $x \in \mathbb{Z}^m$ with
@@ -235,19 +204,6 @@ public theorem_wanted glaisher_divisor_sum_congruences (n : ℕ) (hn : 0 < n) :
       (σ₁ n) + 2 * ∑ j ∈ Finset.Icc 1 n, σ₁ (n - j ^ 2) ≡ 0 [ZMOD 5]) ∧
     (Nat.Coprime n 3 →
       ∑ j ∈ Finset.range (n + 2), σbar₃ (n + 1 - j * (j + 1) / 2) ≡ 0 [ZMOD 9])
-
-open Classical in
-/-- **A congruence modulo 5 for divisor sums over triangular shifts.** Let $\sigma$ be the
-sum-of-divisors function, with $\sigma(r) = 0$ for $r \le 0$. For every integer $n \ge 1$, the sum
-$\sum_{j=0}^{n} \sigma\bigl(2n + 1 - j(j+1)\bigr)$ is congruent to $1$ modulo $5$ if
-$n = 5k(k+1)/2$ for some integer $k \ge 0$, and to $0$ modulo $5$ otherwise.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 23
-(`jis-2024-24.1.6-thm-23`). -/
-public theorem_wanted sigma_triangular_shift_sum_mod_five (n : ℕ) (hn : 0 < n) :
-    ∑ j ∈ Finset.range (n + 1), σ₁ (2 * n + 1 - j * (j + 1)) ≡
-      (if ∃ k : ℕ, 5 * k * (k + 1) / 2 = n then 1 else 0) [ZMOD 5]
 
 
 end

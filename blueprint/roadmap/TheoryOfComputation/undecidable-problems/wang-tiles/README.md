@@ -7,6 +7,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 
 - [Wang tiles and valid tilings](wang-tiles-and-valid-tilings.md)
 - [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
+- [Quadrant tiling](quadrant-tiling/README.md)
 - [Aperiodic tile sets exist](aperiodic-tile-sets-exist.md)
 - [An aperiodic set of eleven Wang tiles, and none smaller](an-aperiodic-set-of-eleven-wang-tiles.md)
 - [The tiling problem for NW-deterministic tile sets is undecidable](the-tiling-problem-for-nw-deterministic-tile-sets.md)

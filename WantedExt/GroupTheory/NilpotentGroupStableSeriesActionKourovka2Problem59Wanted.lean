@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.NilpotentGroupStableSeriesActionKourovka2Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.59 (B. I.
-Plotkin). UnsolvedMath record UM-00700130 (`KOU-2.59`), dataset ulamai/UnsolvedMath v1.8.0.
+Plotkin). UnsolvedMath record UM-00700130 (`KOU-2.59`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Class `n - 1` is written as class `c` (`Group.nilpotencyClass Γ = c`) and length `n` as `c + 1`; a
 faithful representation by automorphisms of an abelian group `A` is a faithful distributive action

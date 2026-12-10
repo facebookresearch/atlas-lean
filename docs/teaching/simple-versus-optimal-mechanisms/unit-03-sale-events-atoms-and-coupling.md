@@ -75,6 +75,10 @@ Proposition 3.1.
 
 **3.2 (short).** For Boundary example 3, compute the receipt at every $p \in [0, 1]$ and find the
 best price.
+Lean check: the test file
+[`ReceiptExamples.lean`](../../../MathlibExtTest/GameTheory/MechanismDesign/ReceiptExamples.lean)
+computes this receipt at every price $p \ge 0$ and proves that the best receipt $1/2$ is reached
+exactly at $p = 1/2$ and $p = 1$.
 
 **3.3 (proof).** Prove Proposition 3.1, including the case $n = 0$.
 
@@ -90,8 +94,10 @@ the last three (in $(4,2)$ by the tie). Receipt $4 \cdot \tfrac34 = 3$. Proposit
 $\Pr(X < 4) = \tfrac12$, $\Pr(Y < 4) = \tfrac12$, receipt $4(1 - \tfrac14) = 3$.
 
 **3.2.** For $0 \le p \le 1/2$: $\Pr(X_2 < p) = 0$, the item sells surely, receipt $p$.
-For $1/2 < p \le 1$: $\Pr(X_1 < p) = p$, $\Pr(X_2 < p) = 1/2$, receipt $p(1 - p/2)$, increasing on
-$(1/2, 1]$ since its derivative is $1 - p > 0$ there; at $p = 1$ it is $1/2$. Both pieces reach
+For $1/2 < p \le 1$: $\Pr(X_1 < p) = p$, $\Pr(X_2 < p) = 1/2$, receipt $p(1 - p/2)$. Its
+derivative $1 - p$ is positive on $(1/2,1)$, so this polynomial is strictly increasing up to
+$p = 1$, where it equals $1/2$ and its slope is zero. The full receipt drops to zero for every
+$p > 1$: only its left-hand slope at $1$ is zero. Both pieces reach
 $1/2$, at $p = 1/2$ and $p = 1$, and the second piece's supremum on $(1/2,1]$ is $1/2$ at $p = 1$.
 Best receipt $1/2$, attained at $p = 1/2$ and at $p = 1$.
 

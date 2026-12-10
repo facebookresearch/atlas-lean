@@ -20,9 +20,10 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [Random walks on Ramanujan graphs](random-walks-on-ramanujan-graphs/README.md)
 - [Bertrand's ballot theorem](bertrand-ballot.md)
 
-- [A universal factor of IID for the free uniform spanning forest](free-spanning-forest-factor.md)
+- [A universal factor of IID for the free uniform spanning forest, as a statement](free-spanning-forest-factor.md)
 - [IID random environments](iid-random-environments/README.md)
 
 - [The ladder Cramér identity for an i.i.d. integer score walk](the-ladder-cram-r-identity-for-an-i-i-d-integer/README.md)
 - [Variance of a random walk](variance-of-a-random-walk/README.md)
 - [Maximum of a Fair Simple Walk](simple-walk-maximum/README.md)
+- [First-passage universality, arcsine laws, records, and walk gaps](first-passage-and-arcsine-universality/README.md)

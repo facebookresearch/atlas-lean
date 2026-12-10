@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.CloseDivisorPairDensityErdosProblem144Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #144, https://www.erdosproblems.com/144 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006740 (`EP-144`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006740 (`EP-144`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Natural density is the repository's `Set.HasDensity`. The stronger form with `2` replaced by any
 constant `c > 1` (asked in a later source) is not stated. formal-conjectures has no statement.
