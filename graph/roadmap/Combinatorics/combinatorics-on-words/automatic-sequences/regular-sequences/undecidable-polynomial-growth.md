@@ -18,7 +18,7 @@ The question is whether there exists a positive exponent whose upper bound fails
 - [Boundedness and the unit joint spectral radius threshold for rational matrix pairs](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/boundedness-of-all-products-of-two-matrices-is.md)
 - [A zero digit matrix relates growth to the joint spectral radius](zero-digit-joint-radius.md)
 - [Testing matrix digit products entry by entry](entrywise-matrix-decisions.md)
-- [Passing from a power of the base to the base](power-base-descent.md)
+- [Passing from a power of the base to the base](power-base-descent.md), stated there only for sequences over $\mathbb Z$
 
 ## Sources
 

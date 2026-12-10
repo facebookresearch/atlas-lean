@@ -13,6 +13,7 @@ LICENSE file in the root directory of this source tree.
 degree 4 admits a decomposition into circuits none of which contains
 two consecutive edges of a prescribed eulerian tour. Digons (2-circuits)
 are allowed.
+UnsolvedMath record `OPG-46606`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 module
 
@@ -28,13 +29,15 @@ open EndpointMapMultigraph
 namespace MathlibExt.GraphTheory.SabidussiEulerianDecompositionWanted
 
 /-- An undirected edge joins two vertices (in either orientation).
-Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour). -/
+Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour).
+UnsolvedMath record `OPG-46606`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 def Joins {V E : Type*} (end₁ end₂ : E → V) (e : E) (u v : V) : Prop :=
   (end₁ e = u ∧ end₂ e = v) ∨ (end₁ e = v ∧ end₂ e = u)
 
 /-- Eulerian tour over a multigraph: a closed trail covering every edge
 exactly once, with an explicit vertex route witnessing continuity.
-Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour). -/
+Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour).
+UnsolvedMath record `OPG-46606`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 structure EulerTour {V E : Type*} (end₁ end₂ : E → V) where
   /-- The tour's edges in traversal order. -/
   edges : List E
@@ -59,7 +62,8 @@ def nextPos {V E : Type*} {end₁ end₂ : E → V} (T : EulerTour end₁ end₂
 
 /-- Two edges are consecutive on the tour: successive positions
 (cyclically, including the wrap-around pair).
-Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour). -/
+Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour).
+UnsolvedMath record `OPG-46606`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 def AreConsecutiveInTour {V E : Type*} {end₁ end₂ : E → V}
     (T : EulerTour end₁ end₂) (e₁ e₂ : E) : Prop :=
   ∃ i : Fin T.edges.length,
@@ -71,7 +75,8 @@ multigraph of minimum degree `4` with a prescribed eulerian tour `T`;
 then the edges admit a decomposition into circuits (connected 2-regular
 subgraphs, digons allowed) none of which contains two consecutive edges
 of `T`.
-Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour). -/
+Source: OPG-46606 (http://www.openproblemgarden.org/op/decomposing_an_eulerian_graph_into_cycles_with_no_two_consecutives_edges_on_a_prescirbed_eulerian_tour).
+UnsolvedMath record `OPG-46606`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 def conjecture : Prop :=
   ∀ (V E : Type*) [Fintype V] [Fintype E] [DecidableEq E]
     (end₁ end₂ : E → V) (T : EulerTour end₁ end₂),

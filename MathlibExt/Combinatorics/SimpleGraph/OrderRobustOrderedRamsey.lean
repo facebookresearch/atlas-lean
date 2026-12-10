@@ -26,6 +26,7 @@ import MathlibExt.Combinatorics.SimpleGraph.RamseyErdosLowerBound
 numbers, item 32): does there exist `c > 0` such that for every
 sufficiently large `n` there is a 100-regular graph `H` on `n`
 vertices with `r_<(H) ≥ n^(1+c)` for every ordering of `H`?
+UnsolvedMath record `AIM-COMBINATORICS-0079`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `conjecture_holds` gives an affirmative answer with `c = 1/100`. We specialize the block-coloring
 argument of Balko, Jelínek and Valtr. A family of independent perfect matchings supplies enough

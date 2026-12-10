@@ -284,19 +284,24 @@ theorem le_edgeCount_starGraph (C n : Nat) (hn : C + 2 ≤ n) :
       exact Prod.ext (Fin.ext (by dsimp only; omega)) rfl
 
 /--
-The family consisting of a two-edge star and two disjoint edges refutes the unrestricted
-finite-family assertion in Erdős Problem 180. This is Hunter's folklore example recorded on the
-problem page and recalled before Theorem 1.1 of the source; both forbidden graphs are forests, so
-it does not bear on the corrected conjecture, where every forbidden graph must contain a cycle.
-Take `F = {K_{1,2}, 2 K_2}` (`starGraph 3` and `matchGraph 4`),
-which is finite and nonempty. Every `F`-free graph has at most one edge (`edgeCount_le_one`).
-If the `G ∈ F` chosen by the conjecture is `K_{1,2}`, the matching graph on `n₀ + 2 C + 2`
-vertices avoids `G` and has at least `C + 1` edges; if it is `2 K_2`, the star on `n₀ + C + 2`
-vertices avoids `G` and has at least `C + 1` edges. In both cases `edgeCount Ga ≤ C * edgeCount Fa`
-fails for every `F`-free `Fa` on the same vertex set, whatever `C > 0` and `n₀` are. Source:
-Erdős Problems #180, https://www.erdosproblems.com/180 (accessed 7 December 2026);
-OpenAI, Ten Advances in Mathematics and Theoretical Computer Science, Chapter 10 (2026),
-https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
+**Negation of the unrestricted finite-family form of Erdős Problem 180, as a statement.**
+
+This is the statement that not every finite nonempty family $\mathcal F$ of finite simple graphs has
+a member $G$ whose extremal number is at most a constant multiple of that of $\mathcal F$ for all
+large $n$, with the comparison expressed as on the conjecture's page. The Erdős Problems page for
+Problem 180 records Hunter's "folklore counterexample" to this unrestricted form, a star and a
+matching each with at least two edges, and adds "This conjecture may still hold for all other
+$\mathcal{F}$." The family taken here is $\mathcal F=\{K_{1,2},2K_2\}$, a star with two edges and a
+matching with two edges. Both forbidden graphs are forests, so this statement does not bear on the
+corrected conjecture, in which every forbidden graph must contain a cycle. A negative answer to that
+corrected conjecture has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical
+Computer Science*, Chapter 10, Theorem 1.1 (p. 237; version of 6 August 2026); the source is a
+preprint; no published version is listed. The Erdős Problems page states "This was disproved by an
+internal model at OpenAI" (page read 9 December 2026).
+
+Source: Erdős Problems #180, https://www.erdosproblems.com/180 (read 9 December 2026); OpenAI, Ten
+Advances in Mathematics and Theoretical Computer Science, Chapter 10, Theorem 1.1, p. 237 (version
+of 6 August 2026), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h

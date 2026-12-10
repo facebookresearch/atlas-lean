@@ -16,7 +16,7 @@ Vogtmann), Question 2.4: for `n > 3`, does `Aut(F_n)` have property (T)?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.OnPropertyTWanted
+public import MathlibExt.GroupTheory.OnPropertyT
 
 @[expose] public section
 
