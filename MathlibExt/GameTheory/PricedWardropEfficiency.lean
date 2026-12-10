@@ -21,9 +21,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 On finitely many parallel links with latencies continuous and nondecreasing on `[0, ∞)`, users
 with reservation utility `R` and a demand `d ≥ 0`, this file proves that priced Wardrop
 equilibria (`IsPricedWardrop`) exist for all nonnegative prices, as the minimizers of a
-Beckmann-type potential (`pricedPotential`) over the feasible flows (`pricedFeasible`); that
-marginal-cost (Pigovian) prices at a social optimum support it as an equilibrium; and that the
-equilibrium flow at a monopolist's profit-maximizing prices maximizes the social surplus.
+Beckmann-type potential (`pricedPotential`) over the feasible flows (`pricedFeasible`); that if
+every latency is also differentiable at every nonnegative flow, marginal-cost (Pigovian) prices at a
+social optimum support that optimum as an equilibrium; and that the equilibrium flow at a
+monopolist's profit-maximizing prices maximizes the social surplus.
 
 ## Main results
 
@@ -37,10 +38,12 @@ flows, so the characterization of Wardrop equilibria as the minimizers of the Be
 gives the first claim, and the existence of Wardrop equilibria the equilibrium. The Pigovian claim
 applies the Karush–Kuhn–Tucker theorem to the social problem, whose active constraints have
 linearly independent derivatives when `d > 0` (the case `d = 0` is direct); the multipliers turn
-into the link inequalities of `isPricedWardrop_iff`. For the monopoly claim, an equilibrium earns
-the provider at most its social surplus, and pricing the used links of any feasible flow at `R`
-minus their latencies earns at least that flow's social surplus; so a monopoly equilibrium earns
-exactly its social surplus, leaving no consumer surplus.
+into the link inequalities of `isPricedWardrop_iff`. For the monopoly claim, equilibrium profit is
+at most social surplus. From any feasible flow, first discard the flow on links whose latency
+exceeds the reservation utility. On each remaining used link charge the reservation utility minus
+its latency; on each unused link charge the nonnegative part of the reservation utility minus its
+zero-flow latency. The resulting equilibrium earns at least the original flow's social surplus. Thus
+a monopoly equilibrium earns its whole social surplus.
 
 ## References
 
