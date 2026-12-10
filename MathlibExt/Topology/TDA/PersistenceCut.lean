@@ -81,51 +81,59 @@ private lemma exists_iInf_eq {I L : Type*} [LinearOrder I] [Nonempty I] [Complet
 
 variable (c : LowerSet T)
 
-/-- **Upper cut image.** For a persistence module $V$ over a linearly ordered set and a cut
-$c=(c^-,c^+)$ with $t\in c^+$, $\operatorname{Im}^+_{ct}$ is the intersection in $V_t$ of the
-images of the maps $V_s\to V_t$ with $s\in c^+$ and $s\le t$.
+/-- **Upper cut image.** For a persistence module $V$ over a linearly ordered set, a cut
+$c=(c^-,c^+)$ (a lower set $c^-$ of the index set and its complement $c^+$, either possibly
+empty) and $t\in c^+$, $\operatorname{Im}^+_{ct}$ is the intersection in $V_t$ of the images of
+the maps $V_s\to V_t$ with $s\in c^+$ and $s\le t$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), §2, p. 2 (cut images). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), §2, p. 2 (cut images). -/
 @[expose] def imagePlus (t : {t : T // t ∉ c}) : Submodule k (V.obj t.val) :=
   ⨅ s : {s : T // s ∉ c ∧ s ≤ t.val}, LinearMap.range (V.map (homOfLE s.2.2)).hom
 
-/-- **Upper cut kernel.** For a persistence module $V$ over a linearly ordered set and a cut
-$c=(c^-,c^+)$ with $t\in c^-$, $\operatorname{Ker}^+_{ct}$ is the intersection in $V_t$ of the
-kernels of the maps $V_t\to V_r$ with $r\in c^+$. If $c^+$ is empty this is all of $V_t$.
+/-- **Upper cut kernel.** For a persistence module $V$ over a linearly ordered set, a cut
+$c=(c^-,c^+)$ (a lower set $c^-$ of the index set and its complement $c^+$, either possibly
+empty) and $t\in c^-$, $\operatorname{Ker}^+_{ct}$ is the intersection in $V_t$ of the kernels
+of the maps $V_t\to V_r$ with $r\in c^+$. If $c^+$ is empty this is all of $V_t$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), §2, p. 2 (cut kernels). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), §2, p. 2 (cut kernels). -/
 @[expose] def kernelPlus (t : c) : Submodule k (V.obj t.val) :=
   ⨅ r : {r : T // r ∉ c}, LinearMap.ker (V.map (homOfLE (le_of_not_ge
     (fun h ↦ r.2 (c.lower h t.2))))).hom
 
-/-- **Lower cut image.** For a persistence module $V$ over a linearly ordered set and a cut
-$c=(c^-,c^+)$ with $t\in c^+$, $\operatorname{Im}^-_{ct}$ is the sum in $V_t$ of the images of
-the maps $V_s\to V_t$ with $s\in c^-$. It is zero if $c^-$ is empty.
+/-- **Lower cut image.** For a persistence module $V$ over a linearly ordered set, a cut
+$c=(c^-,c^+)$ (a lower set $c^-$ of the index set and its complement $c^+$, either possibly
+empty) and $t\in c^+$, $\operatorname{Im}^-_{ct}$ is the sum in $V_t$ of the images of the maps
+$V_s\to V_t$ with $s\in c^-$. It is zero if $c^-$ is empty.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), §2, p. 2 (union of the nested images, with zero
+modules*](https://arxiv.org/pdf/1210.0819v2), §2, p. 2 (union of the nested images, with zero
 for the empty family). -/
 @[expose] def imageMinus (t : {t : T // t ∉ c}) : Submodule k (V.obj t.val) :=
   ⨆ s : c, LinearMap.range (V.map (homOfLE (le_of_not_ge (fun h ↦ t.2 (c.lower h s.2))))).hom
 
-/-- **Lower cut kernel.** For a persistence module $V$ over a linearly ordered set and a cut
-$c=(c^-,c^+)$ with $t\in c^-$, $\operatorname{Ker}^-_{ct}$ is the sum in $V_t$ of the kernels
-of the maps $V_t\to V_r$ with $r\in c^-$ and $t\le r$.
+/-- **Lower cut kernel.** For a persistence module $V$ over a linearly ordered set, a cut
+$c=(c^-,c^+)$ (a lower set $c^-$ of the index set and its complement $c^+$, either possibly
+empty) and $t\in c^-$, $\operatorname{Ker}^-_{ct}$ is the sum in $V_t$ of the kernels of the
+maps $V_t\to V_r$ with $r\in c^-$ and $t\le r$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), §2, p. 2 (union of the nested kernels). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), §2, p. 2 (union of the nested kernels). -/
 @[expose] def kernelMinus (t : c) : Submodule k (V.obj t.val) :=
   ⨆ r : {r : T // r ∈ c ∧ t.val ≤ r}, LinearMap.ker (V.map (homOfLE r.2.2)).hom
 
-/-- **Attainment of the upper cut image.** Let $t$ be in the upper side $c^+$ of a cut in the
-index order of a persistence module $V$. If the images of maps $V_r\to V_t$, $r\le t$, have no
-infinite strictly descending chain, then their intersection over $r\in c^+$ with $r\le t$ is
-the image of one such map.
+/-- **Attainment of the upper cut image.** Let $V$ be a persistence module over a linearly
+ordered set, let $c=(c^-,c^+)$ be a cut (a lower set $c^-$ of the index set and its complement
+$c^+$, either possibly empty) and let $t\in c^+$. If the images of the maps $V_r\to V_t$,
+$r\le t$, have no infinite strictly descending chain, then the intersection of the images of
+the maps $V_r\to V_t$ over $r\in c^+$ with $r\le t$ is the image of $V_s\to V_t$ for some
+$s\in c^+$ with $s\le t$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), Lemma 2.1(a), p. 3. -/
+modules*](https://arxiv.org/pdf/1210.0819v2), Lemma 2.1(a), p. 3 (stated there for a
+persistence module with the descending chain condition on images and kernels, indexed by a
+totally ordered set with a countable dense subset). -/
 theorem exists_imagePlus_eq_range (t : {t : T // t ∉ c})
     (hw : (range fun s : Iic t.val ↦ LinearMap.range (V.map (homOfLE s.2)).hom).IsWF) :
     ∃ (s : T) (_ : s ∉ c) (hst : s ≤ t.val),
@@ -137,13 +145,16 @@ theorem exists_imagePlus_eq_range (t : {t : T // t ∉ c})
     (b := ⟨b.val, b.2.2⟩) hab) (hw.mono (by rintro _ ⟨s, rfl⟩; exact ⟨⟨s.val, s.2.2⟩, rfl⟩))
   exact ⟨s.val, s.2.1, s.2.2, hs⟩
 
-/-- **Attainment of the upper cut kernel.** Let $t$ be in the lower side of a cut in the index
-order of a persistence module $V$, and suppose its upper side $c^+$ is nonempty. If the kernels
-of maps $V_t\to V_r$, $t\le r$, have no infinite strictly descending chain, their intersection
-over $r\in c^+$ is the kernel of one such map.
+/-- **Attainment of the upper cut kernel.** Let $V$ be a persistence module over a linearly
+ordered set, let $c=(c^-,c^+)$ be a cut (a lower set $c^-$ of the index set and its complement
+$c^+$) with $c^+$ nonempty, and let $t\in c^-$. If the kernels of the maps $V_t\to V_r$,
+$t\le r$, have no infinite strictly descending chain, then the intersection of the kernels of
+the maps $V_t\to V_r$ over $r\in c^+$ is the kernel of $V_t\to V_r$ for some $r\in c^+$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), Lemma 2.1(b), p. 3. -/
+modules*](https://arxiv.org/pdf/1210.0819v2), Lemma 2.1(b), p. 3 (stated there for a
+persistence module with the descending chain condition on images and kernels, indexed by a
+totally ordered set with a countable dense subset). -/
 theorem exists_kernelPlus_eq_ker (t : c) (hn : ((c : Set T)ᶜ).Nonempty)
     (hw : (range fun r : Ici t.val ↦ LinearMap.ker (V.map (homOfLE r.2)).hom).IsWF) :
     ∃ (r : T) (_ : r ∉ c) (htr : t.val ≤ r),
@@ -155,23 +166,31 @@ theorem exists_kernelPlus_eq_ker (t : c) (hn : ((c : Set T)ᶜ).Nonempty)
     (hw.mono (by rintro _ ⟨r, rfl⟩; exact ⟨⟨r.val, (lower_lt_upper c t.2 r.2).le⟩, rfl⟩))
   exact ⟨r.val, r.2, (lower_lt_upper c t.2 r.2).le, hr⟩
 
-/-- **Nested cut images.** For a persistence module $V$ on a linearly ordered set, a cut
-$c=(c^-,c^+)$, and $t\in c^+$, the sum of the images in $V_t$ from $c^-$ is contained in the
-intersection of the images from indices in $c^+$ at most $t$.
+/-- **Nested cut images.** For a persistence module $V$ over a linearly ordered set, a cut
+$c=(c^-,c^+)$ (a lower set $c^-$ of the index set and its complement $c^+$, either possibly
+empty) and $t\in c^+$, the sum of the images in $V_t$ of the maps $V_s\to V_t$ with $s\in c^-$
+is contained in the intersection of the images of the maps $V_s\to V_t$ with $s\in c^+$ and
+$s\le t$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), §2, p. 2. -/
+modules*](https://arxiv.org/pdf/1210.0819v2), §2, p. 2 (stated there for a persistence module
+with the descending chain condition on images and kernels, indexed by a totally ordered set
+with a countable dense subset). -/
 theorem imageMinus_le_imagePlus (t : {t : T // t ∉ c}) : imageMinus V c t ≤ imagePlus V c t := by
   refine iSup_le fun s ↦ le_iInf fun r ↦ ?_
   exact range_mono V t.val (a := ⟨s.val, (lower_lt_upper c s.2 t.2).le⟩)
     (b := ⟨r.val, r.2.2⟩) (lower_lt_upper c s.2 r.2.1).le
 
-/-- **Nested cut kernels.** For a persistence module $V$ on a linearly ordered set, a cut
-$c=(c^-,c^+)$, and $t\in c^-$, the sum of the kernels in $V_t$ for targets in $c^-$ at least
-$t$ is contained in the intersection of the kernels for targets in $c^+$.
+/-- **Nested cut kernels.** For a persistence module $V$ over a linearly ordered set, a cut
+$c=(c^-,c^+)$ (a lower set $c^-$ of the index set and its complement $c^+$, either possibly
+empty) and $t\in c^-$, the sum of the kernels of the maps $V_t\to V_r$ with $r\in c^-$ and
+$t\le r$ is contained in the intersection of the kernels of the maps $V_t\to V_r$ with
+$r\in c^+$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), §2, p. 2. -/
+modules*](https://arxiv.org/pdf/1210.0819v2), §2, p. 2 (stated there for a persistence module
+with the descending chain condition on images and kernels, indexed by a totally ordered set
+with a countable dense subset). -/
 theorem kernelMinus_le_kernelPlus (t : c) : kernelMinus V c t ≤ kernelPlus V c t := by
   refine iSup_le fun r ↦ le_iInf fun s ↦ ?_
   exact ker_mono V t.val (a := ⟨r.val, r.2.2⟩) (b := ⟨s.val, (lower_lt_upper c t.2 s.2).le⟩)
@@ -181,25 +200,35 @@ private theorem map_range_ρ {r s t : T} (hrs : r ≤ s) (hst : s ≤ t) :
     (LinearMap.range (ρ V hrs)).map (ρ V hst) = LinearMap.range (ρ V (hrs.trans hst)) := by
   rw [← LinearMap.range_comp, comp_ρ]
 
-/-- **Transport of the lower cut image.** For a persistence module $V$ over a linearly ordered set,
-let $c=(c^-,c^+)$ be a cut and write $\rho_{ts}:V_s\to V_t$ for its structure maps.
-For $s\le t$ in $c^+$, $\rho_{ts}(\operatorname{Im}^-_{cs})=\operatorname{Im}^-_{ct}$.
+/-- **Transport of the lower cut image.** For a persistence module $V$ over a linearly ordered
+set, let $c=(c^-,c^+)$ be a cut (a lower set $c^-$ of the index set and its complement $c^+$,
+either possibly empty), write $\rho_{ts}:V_s\to V_t$ for the structure maps of $V$, and for
+$u\in c^+$ let $\operatorname{Im}^-_{cu}$ be the sum in $V_u$ of the images of $\rho_{ur}$ over
+$r\in c^-$ (zero if $c^-$ is empty). For $s\le t$ in $c^+$,
+$\rho_{ts}(\operatorname{Im}^-_{cs})=\operatorname{Im}^-_{ct}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), Lemma 2.2(a), p. 3 (minus sign). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), Lemma 2.2(a), p. 3 (minus sign; stated there for
+a persistence module with the descending chain condition on images and kernels, indexed by a
+totally ordered set with a countable dense subset). -/
 theorem map_imageMinus (s t : {t : T // t ∉ c}) (hst : s.val ≤ t.val) :
     (imageMinus V c s).map (V.map (homOfLE hst)).hom = imageMinus V c t := by
   unfold imageMinus
   rw [Submodule.map_iSup]
   exact congrArg iSup (funext fun r ↦ map_range_ρ V (lower_lt_upper c r.2 s.2).le hst)
 
-/-- **Transport of the upper cut image.** For a persistence module $V$ over a linearly ordered set,
-let $c=(c^-,c^+)$ be a cut and write $\rho_{ts}:V_s\to V_t$ for its structure maps.
-For $s\le t$ in $c^+$, if there is no infinite strictly descending chain of images in $V_s$
-from indices at most $s$, then $\rho_{ts}(\operatorname{Im}^+_{cs})=\operatorname{Im}^+_{ct}$.
+/-- **Transport of the upper cut image.** For a persistence module $V$ over a linearly ordered
+set, let $c=(c^-,c^+)$ be a cut (a lower set $c^-$ of the index set and its complement $c^+$,
+either possibly empty), write $\rho_{ts}:V_s\to V_t$ for the structure maps of $V$, and for
+$u\in c^+$ let $\operatorname{Im}^+_{cu}$ be the intersection in $V_u$ of the images of
+$\rho_{ur}$ over $r\in c^+$ with $r\le u$. For $s\le t$ in $c^+$, if there is no infinite
+strictly descending chain of images in $V_s$ from indices at most $s$, then
+$\rho_{ts}(\operatorname{Im}^+_{cs})=\operatorname{Im}^+_{ct}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), Lemma 2.2(a), p. 3 (plus sign). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), Lemma 2.2(a), p. 3 (plus sign; stated there for
+a persistence module with the descending chain condition on images and kernels, indexed by a
+totally ordered set with a countable dense subset). -/
 theorem map_imagePlus (s t : {t : T // t ∉ c}) (hst : s.val ≤ t.val)
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
     (imagePlus V c s).map (V.map (homOfLE hst)).hom = imagePlus V c t := by
@@ -216,12 +245,17 @@ theorem map_imagePlus (s t : {t : T // t ∉ c}) (hst : s.val ≤ t.val)
     rw [← map_range_ρ V hrs hst, ← map_range_ρ V hqs hst, ← heq]
     exact Submodule.map_mono hle
 
-/-- **Pullback of the upper cut kernel.** For a persistence module $V$ over a linearly ordered set,
-let $c=(c^-,c^+)$ be a cut and write $\rho_{ts}:V_s\to V_t$ for its structure maps.
-For $s\le t$ in $c^-$, $\rho_{ts}^{-1}(\operatorname{Ker}^+_{ct})=\operatorname{Ker}^+_{cs}$.
+/-- **Pullback of the upper cut kernel.** For a persistence module $V$ over a linearly ordered
+set, let $c=(c^-,c^+)$ be a cut (a lower set $c^-$ of the index set and its complement $c^+$,
+either possibly empty), write $\rho_{ts}:V_s\to V_t$ for the structure maps of $V$, and for
+$u\in c^-$ let $\operatorname{Ker}^+_{cu}$ be the intersection in $V_u$ of the kernels of
+$\rho_{ru}$ over $r\in c^+$ (all of $V_u$ if $c^+$ is empty). For $s\le t$ in $c^-$,
+$\rho_{ts}^{-1}(\operatorname{Ker}^+_{ct})=\operatorname{Ker}^+_{cs}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), Lemma 2.2(b), p. 3 (plus sign). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), Lemma 2.2(b), p. 3 (plus sign; stated there for
+a persistence module with the descending chain condition on images and kernels, indexed by a
+totally ordered set with a countable dense subset). -/
 theorem comap_kernelPlus (s t : c) (hst : s.val ≤ t.val) :
     (kernelPlus V c t).comap (V.map (homOfLE hst)).hom = kernelPlus V c s := by
   unfold kernelPlus
@@ -245,12 +279,17 @@ private theorem mem_kernelMinus (t : c) (x : V.obj t.val) :
   · rintro ⟨r, hr, htr, hx⟩
     exact ⟨⟨r, hr, htr⟩, hx⟩
 
-/-- **Pullback of the lower cut kernel.** For a persistence module $V$ over a linearly ordered set,
-let $c=(c^-,c^+)$ be a cut and write $\rho_{ts}:V_s\to V_t$ for its structure maps.
-For $s\le t$ in $c^-$, $\rho_{ts}^{-1}(\operatorname{Ker}^-_{ct})=\operatorname{Ker}^-_{cs}$.
+/-- **Pullback of the lower cut kernel.** For a persistence module $V$ over a linearly ordered
+set, let $c=(c^-,c^+)$ be a cut (a lower set $c^-$ of the index set and its complement $c^+$,
+either possibly empty), write $\rho_{ts}:V_s\to V_t$ for the structure maps of $V$, and for
+$u\in c^-$ let $\operatorname{Ker}^-_{cu}$ be the sum in $V_u$ of the kernels of $\rho_{ru}$
+over $r\in c^-$ with $u\le r$. For $s\le t$ in $c^-$,
+$\rho_{ts}^{-1}(\operatorname{Ker}^-_{ct})=\operatorname{Ker}^-_{cs}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), Lemma 2.2(b), p. 3 (minus sign). -/
+modules*](https://arxiv.org/pdf/1210.0819v2), Lemma 2.2(b), p. 3 (minus sign; stated there for
+a persistence module with the descending chain condition on images and kernels, indexed by a
+totally ordered set with a countable dense subset). -/
 theorem comap_kernelMinus (s t : c) (hst : s.val ≤ t.val) :
     (kernelMinus V c t).comap (V.map (homOfLE hst)).hom = kernelMinus V c s := by
   ext x
