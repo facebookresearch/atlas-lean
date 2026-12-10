@@ -12,7 +12,7 @@ import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.PolyaVinogradov
 import MathlibExt.NumberTheory.SiegelWalfisz.Main
 
-open MetaMathlibExt.NumberTheory.PrimeCounting MathlibExt.NumberTheory.BVMaynard
+open MetaMathlibExt.NumberTheory.PrimeCounting MathlibExt.NumberTheory.SiegelWalfisz
 
 -- The residue-class error vanishes at `y = 0` for the trivial modulus.
 example : bombieriVinogradovResidueError 0 1 0 = 0 := by

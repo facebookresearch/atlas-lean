@@ -541,7 +541,7 @@ private lemma sum_range_mul {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     simp only [this, sum_range_zmod (fun x => χ x)]
     push_cast; ring
 
-private lemma norm_sum_range_char_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (r : ℕ) :
+private lemma norm_sum_range_char_le {q : ℕ} (χ : DirichletCharacter ℂ q) (r : ℕ) :
     ‖∑ k ∈ range r, χ k‖ ≤ r := by
   refine (norm_sum_le _ _).trans ?_
   calc ∑ k ∈ range r, ‖χ k‖ ≤ ∑ k ∈ range r, (1 : ℝ) :=

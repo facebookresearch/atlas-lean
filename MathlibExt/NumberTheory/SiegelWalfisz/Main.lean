@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.BVMaynard.Contracts
+public import MathlibExt.NumberTheory.SiegelWalfisz.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.LSeries.Linearity
@@ -198,7 +198,7 @@ Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 18 (with 
 error $x \exp(-c\sqrt{\log x})$); the proof here uses Perron's formula with the kernel $1/s^2$
 on $\operatorname{Re} s = 1 + 1/\log x$ and integration by parts instead of a zero-free region. -/
 theorem primeNumberTheoremLogPowerError :
-    MathlibExt.NumberTheory.BVMaynard.PrimeNumberTheoremLogPowerError := by
+    PrimeNumberTheoremLogPowerError := by
   intro A hA
   set k : ℕ := ⌈2 * A + 2⌉₊
   have hk : 2 * A + 2 ≤ k := Nat.le_ceil _
@@ -279,7 +279,7 @@ The constant $C$ is ineffective (it comes from Siegel's theorem).
 Source: A. Walfisz, *Zur additiven Zahlentheorie II*, Math. Z. 40 (1936), 592-607;
 H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 22. -/
 theorem siegelWalfiszCharacterBound :
-    MathlibExt.NumberTheory.BVMaynard.SiegelWalfiszCharacterBound := by
+    SiegelWalfiszCharacterBound := by
   intro A B hA hB
   set k : ℕ := ⌈2 * A + 2⌉₊
   have hk : 2 * A + 2 ≤ k := Nat.le_ceil _
