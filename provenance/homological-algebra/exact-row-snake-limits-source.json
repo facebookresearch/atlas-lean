@@ -1,0 +1,99 @@
+{
+  "schema": "general-mathlibext-source-unit-v1",
+  "family": "exact-row sequential limits and native Snake connecting classes",
+  "source_origins": [
+    {
+      "path": "MathlibExt/Algebra/Category/Grp/AlternatingDoublingDifference.lean",
+      "sha256": "3227d79fc06188ba78f78b87f8285174744100a729cc5fc5768a3057a17eb5f1",
+      "git_blob_oid": "26089e5370242268aacc5f1657bab913518c3ebb",
+      "Lean_lines": 87,
+      "role": "general_api",
+      "source_notice": "Copyright (c) Meta Platforms, Inc. and affiliates.\nAll rights reserved.\n\nThis source code is licensed under the license found in the\nLICENSE file in the root directory of this source tree.",
+      "source_kind": "source implementation over native Mathlib and existing general APIs",
+      "source_public_commit": null
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/AbTowerImageStability.lean",
+      "sha256": "f829f948b3eb39cc4e17ee5a9d4f6ddc9c6a6550fe54b4990706b9abcfebcbd6",
+      "git_blob_oid": "a1e02f66e8778166d509fed88bda79c7764a8c96",
+      "Lean_lines": 91,
+      "role": "general_api",
+      "source_notice": "Copyright (c) Meta Platforms, Inc. and affiliates.\nAll rights reserved.\n\nThis source code is licensed under the license found in the\nLICENSE file in the root directory of this source tree.",
+      "source_kind": "source implementation over native Mathlib and existing general APIs",
+      "source_public_commit": null
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialIdempotentMaps.lean",
+      "sha256": "16ab14643641d11435cb361cc99f13b4dc78e9f5855d678662ec6912929fd57a",
+      "git_blob_oid": "c0b90b66bfb45796994ed794c40147e950a781fc",
+      "Lean_lines": 58,
+      "role": "general_api",
+      "source_notice": "Copyright (c) Meta Platforms, Inc. and affiliates.\nAll rights reserved.\n\nThis source code is licensed under the license found in the\nLICENSE file in the root directory of this source tree.",
+      "source_kind": "source implementation over native Mathlib and existing general APIs",
+      "source_public_commit": null
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneExact.lean",
+      "sha256": "a368252f433c41ad62c76c53fe1d6ef4e53d8e9634d728f3248dc66ed62ecc1e",
+      "git_blob_oid": "e6332cc7ead79155cd7b1606d0c59bd34d6b2a2a",
+      "Lean_lines": 1039,
+      "role": "general_api",
+      "source_notice": "Author: @toskua, Avocado",
+      "source_kind": "retained formal MathlibExt source",
+      "source_public_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneConnectingLifts.lean",
+      "sha256": "a68429808c73d3e49e1d0ab560c6b1b80702dd476771deca1a76743b72817667",
+      "git_blob_oid": "7855e3f2fa5365ade0d6e8d05705c4b163c4b5f5",
+      "Lean_lines": 94,
+      "role": "general_api",
+      "source_notice": "Copyright (c) Meta Platforms, Inc. and affiliates.\nAll rights reserved.\n\nThis source code is licensed under the license found in the\nLICENSE file in the root directory of this source tree.",
+      "source_kind": "source implementation over native Mathlib and existing general APIs",
+      "source_public_commit": null
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimitExactness.lean",
+      "sha256": "0718f8985581f140e0a0e36311061b8a69805084c35e5a9f1bf5cf9a3e072f83",
+      "git_blob_oid": "48dad72a7a3f84ce05d47f4452e5c85c205c72d8",
+      "Lean_lines": 112,
+      "role": "general_api",
+      "source_notice": "Copyright (c) 2026 Tsutomu Okano. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthor: @toskua",
+      "source_kind": "retained formal MathlibExt source",
+      "source_public_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/Grp/SequentialIntegerF2Projection.lean",
+      "sha256": "b96a195a8f741abee7f527d9f28c30f11d20e6bb24a955ca5701ceb39909e546",
+      "git_blob_oid": "270dfe361deb10bac5ea471c19f64f8c80796fd1",
+      "Lean_lines": 268,
+      "role": "native_regression_client",
+      "source_notice": "Copyright (c) Meta Platforms, Inc. and affiliates.\nAll rights reserved.\n\nThis source code is licensed under the license found in the\nLICENSE file in the root directory of this source tree.",
+      "source_kind": "source implementation over native Mathlib and existing general APIs",
+      "source_public_commit": null
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/Grp/SequentialSnakeAlternatingOrderThree.lean",
+      "sha256": "ef3aa6d0e59a90f64fcbc57f5d4289f6b817b31215a163f5ca9127cdf77d757c",
+      "git_blob_oid": "c552ead55c3b3e544b851542c1f3df70780c06c9",
+      "Lean_lines": 267,
+      "role": "native_regression_client",
+      "source_notice": "Copyright (c) Meta Platforms, Inc. and affiliates.\nAll rights reserved.\n\nThis source code is licensed under the license found in the\nLICENSE file in the root directory of this source tree.",
+      "source_kind": "source implementation over native Mathlib and existing general APIs",
+      "source_public_commit": null
+    }
+  ],
+  "actual_public_parent": {
+    "repository": "facebookresearch/atlas-lean",
+    "pull_request": 24636,
+    "head": "4f924dd671207b551ab5bb3e72e7e1636c945bcd"
+  },
+  "reused_public_arithmetic": {
+    "pull_request": 24556,
+    "head": "fbd794386d02585164a31a36618ef72f5d14af94",
+    "module": "MathlibExt.Algebra.Homology.SequentialHolimDyadicArithmetic",
+    "theorem": "SequentialHolimDyadicArithmetic.alternating_has_no_preimage"
+  },
+  "source_notices_licenses_and_public_histories_preserved": true,
+  "Native_validation": "pending"
+}
