@@ -12,11 +12,11 @@ $$\mathbb E[K_{N,j}]=N\,G_{1,j}=N\,\frac{\beta(A_j+e)}{\sum_k\beta(A_k+e)}=\frac
 
 so prestige bias does not change the expected share of each role-model, only the variability around it.
 
-**Corollary 3.2 (Dirichlet-multinomial law).** The vector of copier counts is Dirichlet-multinomial,
+**Dirichlet-multinomial approximation.** With the estimation error and the weight $\alpha$ the same for all copiers, the choice process is a Pólya urn (the source's Result 3.2), and the source approximates the vector of copier counts by a Dirichlet-multinomial law (its Corollary 3.2),
 
 $$K_N\sim\mathrm{DirMult}\big(N;\ \theta_1,\dots,\theta_N\big),\qquad \theta_j=\frac{\alpha}{1-\alpha}\,\beta(A_j+e),$$
 
-with mean $N\,\theta_j/\theta_0$ and variance $N\frac{\theta_j}{\theta_0}\big(1-\frac{\theta_j}{\theta_0}\big)\frac{N+\theta_0}{1+\theta_0}$, where $\theta_0=\sum_k\theta_k$. As $\alpha\to1$ (pure success bias) this tends to the multinomial law of independent choices; as $\alpha\to0$ (pure prestige bias) the overdispersion factor grows and a few role-models capture most copiers.
+with mean $N\,\theta_j/\theta_0$ and variance $N\frac{\theta_j}{\theta_0}\big(1-\frac{\theta_j}{\theta_0}\big)\frac{N+\theta_0}{1+\theta_0}$, where $\theta_0=\sum_k\theta_k$.
 
 ## Depends on
 
@@ -24,12 +24,14 @@ with mean $N\,\theta_j/\theta_0$ and variance $N\frac{\theta_j}{\theta_0}\big(1-
 
 ## Proof depends on
 
-- [Pólya urn predictive law is invariant under reordering](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/polya-urn-predictive-comp-perm.md)
+None.
 
 ## Expansion
 
-Dividing numerator and denominator of $G_{i,j}$ by $1-\alpha$ shows that the choice process is a Pólya urn: role-model $j$ starts with weight $\theta_j$ and gains one unit of weight each time it is chosen. A Pólya urn with initial weights $\theta$ run for $N$ draws produces counts with the Dirichlet-multinomial law with parameter $\theta$, equivalently a multinomial sample from shares drawn from $\mathrm{Dirichlet}(\theta)$. The paper derives the same law as an approximation when estimation errors vary between copiers, and validates it numerically for $N=100$. Iterating over generations yields a Wright-Fisher-like cultural dynamic whose effective drift is inflated by prestige bias.
+Dividing numerator and denominator of $G_{i,j}$ by $1-\alpha$ shows that the choice process is a Pólya urn: role-model $j$ starts with weight $\theta_j$ and gains one unit of weight each time it is chosen. A Pólya urn with initial weights $\theta$ run for $N$ draws produces counts with the Dirichlet-multinomial law with parameter $\theta$, equivalently a multinomial sample from shares drawn from $\mathrm{Dirichlet}(\theta)$. The source's Corollary 3.2 states that "the number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2, "Numerical validation"). Iterating over generations yields a Wright-Fisher-like cultural dynamic whose effective drift is inflated by prestige bias.
+
+(Derived, not stated in the source.) As $\alpha\to1$ (pure success bias) this tends to the multinomial law of independent choices.
 
 ## Sources
 
-- Egozi S, Ram Y, "Prestige bias in cultural evolutionary dynamics", R Soc Open Sci 2024 Jul 10;11(7):230650, Equations (2.6)-(2.11) and Corollaries 3.1-3.2, <https://doi.org/10.1098/rsos.230650>, PMCID PMC11285825.
+- Egozi S, Ram Y, "Prestige bias in cultural evolutionary dynamics", R Soc Open Sci 2024 Jul 10;11(7):230650, Equations (2.6)-(2.11), Corollary 3.1, Result 3.2 and Corollary 3.2, <https://doi.org/10.1098/rsos.230650>, PMCID PMC11285825.
