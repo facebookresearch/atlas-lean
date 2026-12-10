@@ -1,27 +1,56 @@
 # J1 tightness criterion for finite-state pure-jump processes (jump separation)
 
-Let $E$ be a finite set with the discrete metric, and let $X^m$, $m\ge1$, and $X$ be processes with paths in $D([0,\infty),E)$ (pure-jump paths with finitely many jumps on bounded intervals). Let $T_0\subseteq[0,\infty)$ be dense with $0\in T_0$. Assume:
+Give the finite set $E$ the discrete metric and $D=D([0,\infty),E)$ the local J1 topology. Let $X^m$, $m\ge 1$, and $X$ have càdlàg paths in $D$. Let $T_0\subseteq[0,\infty)$ be dense, with $0\in T_0$. Suppose that:
 
-- the finite-dimensional distributions of $X^m$ at every finite set of times in $T_0$ converge to those of $X$;
-- $X$ is stochastically continuous at every $t\in T_0$: $P(X_{t-}\ne X_t)=0$;
-- the jump-separation condition (b) of the [sufficient criterion for tightness](sufficient-criterion-for-relative-compactness-an.md): for an unbounded set $H$ of horizons, $\lim_{\delta\to0}\limsup_mP\bigl(w'_T(X^m,\delta)>0\bigr)=0$ for every $T\in H$.
+- at every finite set of times in $T_0$, the joint law of $X^m$ converges to that of $X$;
+- $X$ is stochastically continuous at the times of $T_0$: $P(X_{t-}\ne X_t)=0$ for $t\in T_0$, $t>0$ (at $0$ only right continuity is relevant);
+- for some unbounded $H\subseteq(0,\infty)$ and every $T\in H$, $\lim_{\delta\downarrow0}\limsup_{m\to\infty}P\bigl(w'_T(X^m,\delta)>0\bigr)=0,$ where $w'_T$ is the [endpoint-aware modulus](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md) of the restriction to $[0,T]$.
 
-Then $X^m\to X$ in law in $D([0,\infty),E)$ with the J1 topology. The finite-dimensional distributions identify the limit because they [determine laws on $D$](borel-sigma-algebra-of-d-equals-the-coordinate-s.md).
+Then $X^m\Rightarrow X$ in $D$. The sampling set $T_0$ may be countable.
 
-The jump-separation condition cannot be dropped. The deterministic pulses $x_m=\mathbf 1_{[1,1+1/m)}$ have at most two jumps each but violate it, and do not converge in J1. The randomly translated pulse $\mathbf 1_{[U,U+1/m)}$ with $U$ uniform on $[1,2]$ has finite-dimensional distributions converging to those of $0$ at every time, but does not converge in law to $0$; it also violates the condition. Two jumps whose times merge in the limit (for instance two successive merger events of a coalescent approximation at distance $1/m$) violate it as well.
+## Proof
+
+**Tightness and subsequential limits.** Compact containment is automatic: take the compact set $E$ itself. The displayed limit, with the event $w'_T>0$ on an unbounded set of horizons, is exactly [condition (b)](sufficient-criterion-for-relative-compactness-an.md), so the laws are tight on the half-line. Since $E$ is complete and separable, its local J1 path space $D$ is Polish (Ethier–Kurtz, Chapter 3). By [Prokhorov's theorem](../prokhorov-theorem-on-a-polish-space.md) and metrizability of weak convergence on a Polish space, every subsequence has a further subsequence with weak limit $\mu$. Write $Y$ for the coordinate path with law $\mu$.
+
+**Evaluation cylinders.** If $x_j\to x$ locally in J1, then $x_j(s)\to x(s)$ at each continuity time $s$ of $x$, and also at $0$. Indeed, restrict at a continuity horizon strictly beyond $s$ and use J1 time changes tending uniformly to the identity; they fix $0$. Such horizons exist since a finite-state càdlàg path has only finitely many jumps on a bounded interval: an accumulation of jumps from one side would contradict the left limit or right continuity there in the discrete metric.
+
+Every half-line evaluation $\pi_t(x)=x(t)$ is Borel, even at possible jumps. For $a\in E$ and $h>0$, the average $h^{-1}\int_t^{t+h}\mathbf1_{\{x(s)=a\}}\,ds$ is continuous in $x$: under local J1 convergence the integrands converge except at the finitely many jumps of the limit in this interval, so bounded convergence applies. As $h\downarrow0$ the average tends to $\mathbf1_{\{x(t)=a\}}$ by right continuity. For $u>0$ the jump event $J_u=\{x:x(u-)\ne x(u)\}$ is Borel as well, by taking evaluations approaching $u$ from the left. Put $J_0=\varnothing$.
+
+For ordered sampling times $u_1,\ldots,u_r\in T_0$ and $A\subseteq E^r$, let $C=\{x:(x(u_1),\ldots,x(u_r))\in A\}$. Off $\bigcup_i J_{u_i}$ the evaluation vector is continuous and $A$ is both open and closed, so $\partial C\subseteq\bigcup_i J_{u_i}$. Portmanteau applied to the interior and closure of $C$ puts the subsequential limit of $P(X^m\in C)$ between $\mu(C^\circ)$ and $\mu(\overline C)$. That limit is $P(X\in C)$ by the sampling hypothesis and discreteness of $E^r$. Since $\mu(C)$ is between the same bounds,
+
+$$\big|P(Y\in C)-P(X\in C)\big|\le\mu(\partial C)\le\sum_{i=1}^r P(Y\in J_{u_i}).$$
+
+It would not suffice to discard a countable set of fixed jump times of $Y$ from $T_0$. For example, if $V$ has positive mass at each positive rational, the single-jump path $\mathbf1_{[V,\infty)}$ has a fixed discontinuity with positive probability at every such time. For rational sampling only $0$ would remain. This illustrates the failure of the countability argument, not of the convergence criterion.
+
+**From sampling times to all times.** Given $0\le t_1<\cdots<t_r$, choose $u_{i,k}\in T_0$ strictly decreasing to $t_i$ from above; use disjoint right neighborhoods of the $t_i$ to keep the times ordered for every $k$. For each $i$ and each path $y$, only finitely many of the distinct $u_{i,k}$ can be jumps of $y$ on this bounded interval. Thus $\mathbf1_{J_{u_{i,k}}}(Y)\to0$ almost surely and $P(Y\in J_{u_{i,k}})\to0$ by bounded convergence. Apply the cylinder bound for each $k$. On both sides, right continuity in the discrete space makes the sampled vectors eventually equal to the respective vectors at $(t_1,\ldots,t_r)$ path by path. Taking $k\to\infty$ gives equality of the two joint laws. This includes $t_1=0$; repeated or permuted coordinates are recovered by repeating or permuting entries of the ordered vector. The proof uses right continuity of $X$, not the extra no-fixed-jump assumption on $X$ at positive sampling times. It assumes no such property of $Y$.
+
+**From all times to the path law.** For integers $n\ge1$ let $R_nx=x|_{[0,n]}$. By the [finite-window coordinate theorem](borel-sigma-algebra-of-d-equals-the-coordinate-s.md), the Borel field on $D([0,n],E)$ is generated by evaluations at $(\mathbb Q\cap[0,n))\cup\{n\}$. Their compositions with $R_n$ are the Borel evaluations just proved, so $R_n$ is Borel. It need not be continuous at a path jumping at $n$: delaying that jump can move it outside the window.
+
+Conversely, let $e_n$ extend a window path constantly after $n$, using its value **at** $n$. This map is continuous into local J1: extend the time changes on $[0,n]$ by the identity to any larger horizon; the error beyond $n$ is just the state error at $n$. Each $e_nR_n$ is therefore measurable for $\sigma(R_1,R_2,\ldots)$, and $e_nR_n x\to x$ locally since it agrees with $x$ on every fixed window for all sufficiently large $n$. The identity into the metric space $D$ is a [pointwise limit of measurable maps](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md), hence Borel measurable for that field. Thus $\mathcal B(D)=\sigma(R_1,R_2,\ldots)$ is generated by the indicated coordinates, including every window endpoint. Finite-coordinate cylinders form a generating $\pi$-system; equality of all the joint laws therefore gives $\mu=\mathcal L(X)$. Every subsequence has a further subsequence with this same limit, proving $X^m\Rightarrow X$.
+
+## Why a jump count is not separation
+
+For $0<\delta<T$, zero [endpoint-aware modulus](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md) requires all actual state changes in $(0,T]$ to lie in $(\delta,T-\delta)$ and consecutive ones to be **more** than $\delta$ apart. In particular a jump at $T$ counts. Condition (b) is sufficient; a nonzero modulus for a single path or a single window is not by itself a proof of nontightness.
+
+- **Deterministic pulse.** On $E=\{0,1\}$ let $x_m=\mathbf1_{[1,1+1/m)}$. On every $T>3$, for fixed $0<\delta<T$ and all large $m$, its two jumps are at distance $1/m\le\delta$, so $w'_T=1$. No subsequence converges locally in J1. Any limit must be zero at its continuity times other than $1$, hence everywhere by density and right continuity. But on $[0,3]$ every time change preserves the visit to $1$, so the uniform state error against zero is $1$.
+- **Randomly translated pulse.** Let $Z^m=\mathbf1_{[U,U+1/m)}$, with $U$ uniform on $[1,2]$. At any deterministic $t$, $P(Z^m(t)=1)=P(t-1/m<U\le t)\le1/m$. At $r$ fixed times the chance of any nonzero coordinate is at most $r/m$, proving convergence of every joint law to that of the zero process. Yet both jumps occur on every path before any $T>3$ and are $1/m$ apart, so the same modulus violation has probability one. Nor do the laws converge to zero in local J1: restriction to $[0,3]$ is continuous at the zero path, but every restricted pulse has J1 distance $1$ from zero in the discrete state metric, irrespective of its translation.
+- **Coalescing merger times.** For partitions of $\{1,2,3\}$, take the successive states $1|2|3$, $12|3$, $123$, with changes at $1$ and $1+1/m$. A time change cannot erase the intermediate state, and on every $T>3$ the very same pair forces $w'_T>0$ for $1/m\le\delta<T$. In a random approximation the relevant event is that two **actual changes of state** in the window are within $\delta$ of one another. To violate (b) at $T$ by this mechanism, its probability must have a positive $\limsup_m$ that stays bounded away from zero as $\delta\downarrow0$. Merger labels that leave the observed state unchanged do not count. If the two changes occur only with probability $p_m\to0$ and otherwise the path is constant, the bad-window probability is at most $p_m$, so (b) holds, not fails.
 
 ## Depends on
 
+- [Endpoint-aware modulus of finite-valued càdlàg paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
 - [Sufficient criterion for relative compactness and tightness in D([0,infinity),E), finite E](sufficient-criterion-for-relative-compactness-an.md)
-- [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 
 ## Proof depends on
 
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../prokhorov-theorem-on-a-polish-space.md)
+- [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
+- [Bounded convergence theorem](../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
+- [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
 
 ## Expansion
 
-A proof page must establish: tightness from the jump-separation condition; Prokhorov's theorem on the Polish space $D([0,\infty),E)$, so that every subsequence has a further subsequence converging in law to some $Y$; equality of the finite-dimensional distributions of $Y$ and $X$ at the times of $T_0$ that are not fixed discontinuities of $Y$, which are dense; determination of the law by those times, where the cited determination on $[0,T]$ must be transferred to $[0,\infty)$ through restriction maps; and the three counterexamples.
+For comparison with the cited edition, locate the half-line J1 convergence criterion and match its hypotheses on observation times and its choice of modulus to the ones above. In particular, distinguish a continuity time of the specified limit from a continuity time of a subsequential limit.
 
 ## Sources
 
