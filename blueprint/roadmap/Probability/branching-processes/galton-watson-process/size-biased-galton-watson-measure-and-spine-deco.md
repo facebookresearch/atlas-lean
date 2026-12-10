@@ -37,22 +37,21 @@ reproduction. The distinguished individual itself is not an immigrant.
 
 ## Expansion
 
-Generate countably many independent offspring and uniform choices, then
-apply the measurable tree construction. At a spine vertex with $k$
-children, the size bias $k/m$ and uniform factor $1/k$ cancel. Multiplying
-along $n$ spine vertices yields $m^{-n}$ times the ordinary cylinder
-probability. Sum over the $Z_n(t)$ possible marks to obtain the unmarked
-density, and divide to obtain uniformity of the mark on positive-probability
-cylinders. For an arbitrary measurable finite-level event, sum the
-countably many such cylinder identities.
+**Normalize and refine the marked cylinders.** Give each cylinder $[t;v]_n$ the proposed weight $m^{-n}P([t]_n)$. For each $t$ there are $Z_n(t)$ possible marks, so the total weight over all marked cylinders is $m^{-n}\mathbb E_P Z_n=1$. A truncation with $Z_n(t)=0$ contributes no marked cylinder.
 
-The unmarked densities have total mass $\mathbb E_PW_n=1$ and are
-projective because $\mathbb E_P[W_{n+1}\mid\mathcal F_n]=W_n$.
-The off-spine children of the previous spine vertex are precisely the
-new immigrants, giving the asserted immigration recursion.
-All these statements hold for $0<m<\infty$; supercriticality is required
-only for the later growth and Kesten--Stigum conclusions.
+To check consistency, fix $[t;v]_n$ and refine the tree to level $n+1$. For each unmarked refinement $t'$ of $t$, include one marked refinement for each child of $v$ in $t'$, and give each weight $m^{-(n+1)}P([t']_{n+1})$. If $P([t]_n)>0$, the sum of those weights over all refinements is
+
+$$
+m^{-(n+1)}P([t]_n)\,\mathbb E_P[\text{number of children of }v\mid [t]_n]
+=m^{-n}P([t]_n),
+$$
+
+because the first $n$ levels do not reveal the offspring of the level-$n$ vertices. If $P([t]_n)=0$, every unmarked refinement also has zero ordinary mass, so consistency holds without conditioning on a null event.
+
+**Realize the weights by the spine construction.** Use independent arrays of ordinary offspring variables and independent size-biased offspring and uniform choices along the spine. At a spine vertex with $k\ge1$ children, the likelihood for the specified offspring number and specified next child is $(kp_k/m)(1/k)=p_k/m$. Off-spine vertices have unchanged factors $p_k$. Multiplying below level $n$ uses $n$ spine factors and yields $m^{-n}P([t]_n)$. Forgetting the mark sums over $Z_n(t)$ choices and gives $Q([t]_n)=W_n(t)P([t]_n)$. Countable unions of cylinders then give the density on $\mathcal F_n$ only. On a cylinder of positive $Q$-mass, dividing the marked probability by the unmarked one gives $1/Z_n(t)$ for each mark. No uniform mark is chosen on an extinct level.
+
+**Read off immigration.** The off-spine siblings of the next spine vertex are precisely the new immigrants at level $n$. Their number is $\widehat L_n-1$ and is iid across levels. The underlying array for ordinary reproduction can be drawn independently of the spine choices; the number of entries used to grow the off-spine population depends on the arrivals of immigrants. This distinction does not require independence of the realized off-spine population sizes from the immigration sequence. No supercriticality or moment assumption beyond $0<m<\infty$ is used for these finite-level identities.
 
 ## Sources
 
-- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, equations (12.1)--(12.3), Figure 12.1, Exercise 12.5 and the off-spine immigration discussion.
+- R. Lyons and Y. Peres, [*Probability on Trees and Networks*](https://rdlyons.pages.iu.edu/prbtree/book.pdf), corrected edition of August 19, 2026, §12.1, printed pp. 414–416. Equations (12.1)–(12.3) give the marked cylinder weights, projection, and spine recursion; Figure 12.1 illustrates the construction, and Exercise 12.5 addresses the marked space. The discussion after the exercise identifies off-spine immigration. The calculations here concern only the finite-level laws, not the chapter's later limit results.
