@@ -24,8 +24,8 @@ the slope of the pooled map at fixation of either homozygote is the reciprocal o
 harmonic mean of that homozygote's viabilities.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), §IV.10,
-“The Levene Model: High Migration”, pp. 196–198, equations (IV-42)–(IV-46) and the remarks on
-weighted harmonic means on pp. 197–198. <https://felsenst.github.io/pgbook/pgbook.pdf>
+pp. 196–198, equations (IV-42)–(IV-46) and the remarks on weighted harmonic means on
+pp. 197–198. <https://felsenst.github.io/pgbook/pgbook.pdf>
 -/
 
 public section
