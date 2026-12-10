@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Fourier/Bochner.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4359a802b266b1544839750f35c706ddc02151ee90b456f15ad994d373d2a8a5", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proof refactor — factor Fejér weight bounds in Bochner, prove mass directly (quality pass); no statement or docstring changes.", "upstream_sha256": "ec57084b4de59875643b80b5139e96b0c70efda2d4559d021cfea8dadbfcf1b3"}
+  ]
+}
