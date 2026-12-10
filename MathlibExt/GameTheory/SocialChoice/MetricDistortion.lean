@@ -32,7 +32,7 @@ numerator is the expected social cost (`randomizedDistortion`).
 
 * `IsConsistent`: a ranking profile consistent with a pseudometric.
 * `socialCost`: the social cost of a candidate.
-* `costRatio`: the ratio in `[0, ∞]` with `0 / 0 = 1` and `x / 0 = ∞`.
+* `costRatio`: the cost ratio, equal to $1$ at $0/0$ and to $+\infty$ at $x/0$ for $x>0$.
 * `distortion`: the metric distortion of a deterministic voting rule.
 * `randomizedDistortion`: the metric distortion of a randomized voting rule.
 
@@ -80,60 +80,53 @@ open scoped ENNReal
 
 variable {V C : Type*}
 
-/-- **Ranking profile consistent with a pseudometric.** For types `V` and `C`, a profile
-`σ : Profile C V` and a pseudometric `d` on `V ⊕ C`, writing `a ≻_v b` for `(σ v).lt a b`,
-the profile `σ` is consistent with `d` when, for all `v : V` and `a b : C`,
-
-$$d(v, a) < d(v, b) \implies a \succ_v b.$$
+/-- **Ranking profile consistent with a pseudometric.**
+Let $V$ be a voter type, $C$ a candidate type and $d$ a pseudometric on $V\sqcup C$.
+A profile assigns each voter $v$ a strict total ranking $\succ_v$ of $C$. It is consistent with
+$d$ if $d(v,a)<d(v,b)$ implies $a\succ_v b$ for every voter $v$ and all candidates $a,b$.
 
 Source: introduced here, for the consistency of a preference profile with a pseudo-metric of
 E. Anshelevich, O. Bhardwaj, E. Elkind, J. Postl and P. Skowron, *Approximating optimal social
 choice under metric preferences*, Artificial Intelligence 264 (2018) 27–51 (the accepted
 manuscript, read on the Oxford University Research Archive), Section 2, "Cardinal Metric Costs"
 (p. 6 of the manuscript), which is stated there for finite sets of agents and alternatives,
-profiles of total orders and pseudo-metrics `d : (N ∪ A)² → ℝ≥0`. -/
+profiles of total orders and pseudo-metrics on the union of the voters and candidates. -/
 def IsConsistent (σ : Profile C V) (d : PseudoMetric (V ⊕ C) ℝ) : Prop :=
   ∀ (v : V) (a b : C), d (.inl v) (.inr a) < d (.inl v) (.inr b) → (σ v).lt a b
 
-/-- **Social cost of a candidate.** For a finite type `V`, a type `C`, a pseudometric `d` on
-`V ⊕ C` and `c : C`,
+/-- **Social cost of a candidate.**
+For a finite voter type $V$, a candidate type $C$, a pseudometric $d$ on $V\sqcup C$ and a
+candidate $c\in C$, the social cost is $\mathrm{SC}(c,d)=\sum_{v\in V}d(v,c)$.
 
-$$\mathrm{SC}(c, d) = \sum_{v \in V} d(v, c).$$
-
-Source: introduced here, for the sum objective `SC_Σ(X, d)` of E. Anshelevich, O. Bhardwaj,
+Source: introduced here, for the sum-of-distances objective of E. Anshelevich, O. Bhardwaj,
 E. Elkind, J. Postl and P. Skowron, *Approximating optimal social choice under metric
 preferences*, Artificial Intelligence 264 (2018) 27–51 (the accepted manuscript, read on the
 Oxford University Research Archive), Section 2, "Social Cost and Distortion" (p. 6 of the
 manuscript), which is stated there for a finite set of alternatives and pseudo-metrics
-`d : (N ∪ A)² → ℝ≥0`. -/
+on the union of the voters and candidates. -/
 def socialCost [Fintype V] (d : PseudoMetric (V ⊕ C) ℝ) (c : C) : ℝ :=
   ∑ v, d (.inl v) (.inr c)
 
-/-- **Ratio with the conventions `0 / 0 = 1` and `x / 0 = ∞`.** For `x y : ℝ≥0∞`,
-
-`costRatio x y = 1` if `x = 0` and `y = 0`, and `costRatio x y = x / y` otherwise,
-
-the quotient in `[0, ∞]`, in which `x / 0 = ∞` for `x ≠ 0`.
+/-- **Extended cost ratio with a zero-denominator convention.**
+For $x,y\in[0,\infty]$, the ratio is $1$ if $x=y=0$ and the extended nonnegative real
+quotient $x/y$ otherwise. It is $+\infty$ for $x>0$ and $y=0$, and $0$ for $y=+\infty$.
 
 Source: introduced here, for the convention for the quotient of social costs of E. Anshelevich,
 O. Bhardwaj, E. Elkind, J. Postl and P. Skowron, *Approximating optimal social choice under
 metric preferences*, Artificial Intelligence 264 (2018) 27–51 (the accepted manuscript, read on
 the Oxford University Research Archive), Section 2, Definition 3 and its convention for a least
-social cost of `0` (p. 7 of the manuscript), which is stated there for the largest social cost of
-a winner and a least social cost `0`: the quotient is `1` if every winner has social cost `0`,
-and `+∞` otherwise. -/
+social cost of $0$ (p. 7 of the manuscript), which is stated there for the largest social cost of
+a winner and a least social cost $0$: the quotient is $1$ if every winner has social cost $0$,
+and $+\infty$ otherwise. -/
 noncomputable def costRatio (x y : ℝ≥0∞) : ℝ≥0∞ :=
   if x = 0 ∧ y = 0 then 1 else x / y
 
-/-- **Metric distortion of a deterministic voting rule.** For a finite type `V`, a type `C` and
-a voting rule `f : Profile C V → C`,
-
-$$\mathrm{dist}(f) = \sup_{\sigma} \; \sup_{d \text{ consistent with } \sigma}
-  \frac{\mathrm{SC}(f(\sigma), d)}{\inf_{c \in C} \mathrm{SC}(c, d)} \in [0, \infty],$$
-
-where `σ` ranges over the profiles, `d` over the pseudometrics on `V ⊕ C` with which `σ` is
-consistent (`IsConsistent`), `SC` is `socialCost`, and the quotient is `costRatio` of the two
-costs in `[0, ∞]`: `0 / 0 = 1` and `x / 0 = ∞` for `x ≠ 0`.
+/-- **Metric distortion of a deterministic voting rule.**
+Let $V$ be a finite voter type and $C$ a candidate type. A rule $f$ assigns a candidate to each
+profile $\sigma$ of strict total rankings of $C$ by the voters. Its distortion is the supremum
+over all such $\sigma$ and all consistent pseudometrics $d$ on $V\sqcup C$ of
+$\mathrm{SC}(f(\sigma),d)/\inf_{c\in C}\mathrm{SC}(c,d)$. Here $\mathrm{SC}$ is the sum of voter
+distances, and the ratio is taken in $[0,\infty]$ with $0/0=1$ and $x/0=+\infty$ for $x>0$.
 
 Source: introduced here, for the distortion of a voting rule of E. Anshelevich, O. Bhardwaj,
 E. Elkind, J. Postl and P. Skowron, *Approximating optimal social choice under metric
@@ -146,16 +139,13 @@ noncomputable def distortion [Fintype V] (f : Profile C V → C) : ℝ≥0∞ :=
   ⨆ (σ : Profile C V) (d : PseudoMetric (V ⊕ C) ℝ) (_ : IsConsistent σ d),
     costRatio (ENNReal.ofReal (socialCost d (f σ))) (⨅ c, ENNReal.ofReal (socialCost d c))
 
-/-- **Metric distortion of a randomized voting rule.** For finite types `V` and `C` and a voting
-rule `f : Profile C V → PMF C` choosing a probability mass function on `C`,
-
-$$\mathrm{dist}(f) = \sup_{\sigma} \; \sup_{d \text{ consistent with } \sigma}
-  \frac{\sum_{c \in C} f(\sigma)(c) \, \mathrm{SC}(c, d)}{\inf_{c \in C} \mathrm{SC}(c, d)}
-  \in [0, \infty],$$
-
-where `σ` ranges over the profiles, `d` over the pseudometrics on `V ⊕ C` with which `σ` is
-consistent (`IsConsistent`), `SC` is `socialCost`, and the quotient is `costRatio` of the two
-costs in `[0, ∞]`: `0 / 0 = 1` and `x / 0 = ∞` for `x ≠ 0`.
+/-- **Metric distortion of a randomized voting rule.**
+Let $V$ and $C$ be finite voter and candidate types. A rule $f$ assigns a probability mass
+function on $C$ to each profile $\sigma$ of strict total rankings of $C$ by the voters. Write
+$S_d(c)=\sum_{v\in V}d(v,c)$ for the social cost of candidate $c$ in a pseudometric $d$ on
+$V\sqcup C$. The distortion is the supremum over all such profiles and all pseudometrics
+consistent with them of $(\sum_{c\in C}f(\sigma)(c)S_d(c))/\inf_{c\in C}S_d(c)$. The ratio
+is taken in $[0,\infty]$ with $0/0=1$ and $x/0=+\infty$ for $x>0$.
 
 Source: introduced here, for the distortion of a randomized social choice function of
 E. Anshelevich and J. Postl, *Randomized social choice functions under metric preferences*,
