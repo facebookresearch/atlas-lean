@@ -8,6 +8,8 @@ Strong-constraint four-dimensional variational (4D-Var) data assimilation, exact
 - [Perturbed-observation ensemble Kalman filter (EnKF) cycle](ensemble-kalman-filter-climate-assimilation.md)
 - [Subspace invariance, unbiased covariance update, and large-ensemble limit of the linear EnKF](enkf-unbiased-analysis-and-large-ensemble-limit.md)
 - [Nonlinear EnKF accuracy, covariance localization, and coupled climate reanalysis](coupled-nonlinear-climate-assimilation-frontier.md)
+- [Strong-constraint 4D-Var with one observation time is 3D-Var](strong-constraint-four-dvar-cost-zero-eq.md)
+- [Weak-constraint four-dimensional variational (4D-Var) cost functional](weak-constraint-four-dvar-cost.md)
 
 ## Related topics
 

@@ -32,3 +32,5 @@ Convergence in law of normalized sums and their error terms: central limit theor
 
 
 - [Poisson limit of binomial point probabilities](tendsto-binomial-real-singleton-poisson.md)
+
+- [De Moivre–Laplace for `0`/`1` variables with a common probability of `0`](de-moivre-laplace-tendsto-in-distributio-2.md)

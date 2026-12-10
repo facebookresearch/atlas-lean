@@ -18,6 +18,7 @@ Polyhedral and min-max network optimization beyond single-commodity flow: $T$-jo
 - [Gap](gap.md)
 - [Is Bottleneck](is-bottleneck.md)
 - [Augment](augment.md)
+- [Is FFStep](is-ffstep-2.md)
 - [Is FFStep](is-ffstep.md)
 - [Is FFRun](is-ffrun.md)
 - [Ford–Fulkerson terminates on integral capacities](ford-fulkerson-integral-termination.md)

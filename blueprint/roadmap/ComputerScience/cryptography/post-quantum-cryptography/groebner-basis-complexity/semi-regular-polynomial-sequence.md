@@ -9,17 +9,18 @@ d_{\mathrm{reg}}(I) = \min \{ d \ge 0 : (R/I)_d = 0 \}.
 $$
 
 1. **Field semi-regularity (Bardet, 2004; Bardet–Faugère–Salvy–Yang, 2005):** A sequence of homogeneous polynomials $f_1, \dots, f_m \in R$ of positive degrees $d_1, \dots, d_m$ generating an ideal $I$ with $d_{\mathrm{reg}}(I) < \infty$ is called *semi-regular* if for every $1 \le i \le m$ and every homogeneous $g \in R$ with $\deg(g) + d_i < d_{\mathrm{reg}}(I)$, the membership $g f_i \in \langle f_1, \dots, f_{i-1} \rangle$ occurs only when $g \in \langle f_1, \dots, f_{i-1} \rangle$. That is, no nontrivial syzygies arise below $d_{\mathrm{reg}}(I)$.
-2. **Boolean ($\mathbb{F}_2$) semi-regularity (Bardet–Faugère–Salvy–Spaenlehauer, 2013):** In the graded quotient ring $B = \mathbb{F}_2[x_1, \dots, x_n] / \langle x_1^2, \dots, x_n^2 \rangle$ (the homogeneous top-degree part of the Boolean field equations $x_j^2 - x_j$), a homogeneous sequence $f_1, \dots, f_m \in B$ of degrees $d_i \ge 1$ is called *semi-regular over $\mathbb{F}_2$* if for each $i$ and every homogeneous $g \in B$ with $\deg(g) + d_i < d_{\mathrm{reg}}(I)$, the membership $g f_i \in \langle f_1, \dots, f_{i-1} \rangle$ occurs only when $g \in \langle f_1, \dots, f_{i-1}, f_i \rangle$ (accounting for the trivial Frobenius syzygy $f_i^2 = 0$ in $B$).
-
-## Depends on
-
-- [Regular sequence on a module](../../../../RingTheory/local-rings/regular-sequence.md)
-- [Hilbert Function](../../../../RingTheory/not-yet-classified/projective-hilbert-growth/hilbert-function.md)
-- [Boolean Ideal](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md)
-
-## Proof depends on
-
-None.
+2. **Boolean ($\mathbb{F}_2$) semi-regularity (Bardet–Faugère–Salvy–Spaenlehauer, 2013):** In the
+   graded quotient ring $B = \mathbb{F}_2[x_1, \dots, x_n] / \langle x_1^2, \dots, x_n^2 \rangle$
+   (the homogeneous top-degree part of the Boolean field equations $x_j^2 - x_j$), a homogeneous
+   sequence $f_1, \dots, f_m \in B$ of degrees $d_i \ge 1$ generating an ideal $I \subseteq B$ with
+   $(B/I)_d = 0$ for all sufficiently large $d$, where
+   $d_{\mathrm{reg}}(I) = \min \{ d \ge 0 : (B/I)_d = 0 \}$ (the degree of regularity above, with
+   $k = \mathbb{F}_2$, of the preimage of $I$ in $\mathbb{F}_2[x_1, \dots, x_n]$), is called
+   *semi-regular over $\mathbb{F}_2$* if for each $i$ and every homogeneous $g \in B$ with
+   $\deg(g) + d_i < d_{\mathrm{reg}}(I)$, the membership
+   $g f_i \in \langle f_1, \dots, f_{i-1} \rangle$ occurs only when
+   $g \in \langle f_1, \dots, f_{i-1}, f_i \rangle$ (accounting for the trivial Frobenius syzygy
+   $f_i^2 = 0$ in $B$).
 
 ## Sources
 

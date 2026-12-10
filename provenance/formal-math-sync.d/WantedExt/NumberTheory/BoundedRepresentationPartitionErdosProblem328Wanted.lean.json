@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/BoundedRepresentationPartitionErdosProblem328Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c72b62cedc7a634b6cc00731f27a2d131b58b9fcc70dcb07c1681a523fba4821", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "81ace3189f353f9998c1e736574ac2dcdcbd375cb2a4eff331a672df1989c93c"}
+    {"path": "WantedExt/NumberTheory/BoundedRepresentationPartitionErdosProblem328Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad029c56998a371f9547860fd94ac2f0f145fced7a0e33f966334990755964e5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `boundedRepresentationPartition_refuted` to MathlibExt/NumberTheory/BoundedRepresentationPartitionErdosProblem328.lean and re-export it here.", "upstream_sha256": "81ace3189f353f9998c1e736574ac2dcdcbd375cb2a4eff331a672df1989c93c"}
   ]
 }

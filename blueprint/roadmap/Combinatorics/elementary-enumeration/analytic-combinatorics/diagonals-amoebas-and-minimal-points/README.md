@@ -4,6 +4,8 @@ Multivariate series, diagonals and coefficient extractions; the geometry of conv
 
 - [Laurent domains and minimal points](laurent-domains-and-minimal-points/README.md)
 
+- [Formal diagonals](formal-diagonals/README.md)
+
 ## Related topics
 
 - [Lipshitz’s diagonal theorem](../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/lipshitz-diagonal-theorem.md)

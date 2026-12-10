@@ -9,6 +9,7 @@ Stochastic and hierarchical models of adult and developmental stem-cell lineages
 - [Count History](count-history.md)
 - [Has Sum one founder mean](has-sum-one-founder-mean.md)
 - [Stem cell division model](stem-cell-division-model.md)
+- [Stem cell division model general rates](stem-cell-division-model-general-rates.md)
 - [Symmetric and asymmetric stem-cell division branching model](stochastic-stem-cell-symmetric-asymmetric-division-model.md)
 - [Critical clone survival and exponential size scaling in homeostasis](critical-stem-cell-clone-survival-and-exponential-scaling.md)
 - [Multitype hierarchical stem–progenitor lineage branching model](multitype-hierarchical-stem-progenitor-branching-model.md)

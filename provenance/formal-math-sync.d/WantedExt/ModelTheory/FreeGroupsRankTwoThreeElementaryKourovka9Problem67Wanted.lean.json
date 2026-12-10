@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/ModelTheory/FreeGroupsRankTwoThreeElementaryKourovka9Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a1deb8144757eebf40d8342b1cf0d0d4d9af2dbf99d7bd682549800974c3beb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e727803c3f50003c0a2a1df8a3315228b7f5c0e6645402369fb81cfcc5a242bb"}
+    {"path": "WantedExt/ModelTheory/FreeGroupsRankTwoThreeElementaryKourovka9Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d622d837c6d0f957ee5b3eb72dde7b3ec403c7a685c65cb664c0f14f58b7b496", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Restate the docstring of freeGroupsRankTwoThreeElementarilyEquivalent_holds as the guard-approved text, crediting Sela (2006), Theorem 3, and Kharlampovich and Myasnikov (2006), with the Kourovka Notebook v48 (route-(b) docstrings, Graph guard GO). No statement changes.", "upstream_sha256": "e727803c3f50003c0a2a1df8a3315228b7f5c0e6645402369fb81cfcc5a242bb"}
   ]
 }
