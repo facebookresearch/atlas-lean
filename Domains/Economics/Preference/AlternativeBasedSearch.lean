@@ -51,7 +51,7 @@ alternatives chosen after contemplating $A$ for $t$ periods.
 
 Source: introduced here, for the choice processes of A. Caplin and M. Dean, *Search, choice, and
 revealed preference*, Theoretical Economics 6 (2011), 19–48, Definition 1 (p. 23), which are
-stated there for a finite set of alternatives.
+stated there for a nonempty finite set of alternatives.
 -/
 structure ChoiceProcess (X : Type*) where
   /-- The set chosen from the nonempty menu `A` at time `t`. -/
@@ -73,7 +73,7 @@ nonempty menu $A$ and every time $t \ge 1$.
 
 Source: introduced here, for the alternative-based search representations of A. Caplin and
 M. Dean, *Search, choice, and revealed preference*, Theoretical Economics 6 (2011), 19–48,
-Definition 2 (p. 23), which are stated there for a finite set of alternatives.
+Definition 2 (p. 23), which are stated there for a nonempty finite set of alternatives.
 -/
 def IsABSRepresentation (C : ChoiceProcess X) (u : X → ℝ)
     (S : {A : Set X // A.Nonempty} → ℕ+ → Set X) : Prop :=
@@ -85,7 +85,7 @@ holds if $\{x, y\} \subseteq C_A(t)$ for some nonempty menu $A$ and some time $t
 
 Source: introduced here, for the relation $\sim$ of A. Caplin and M. Dean, *Search, choice, and
 revealed preference*, Theoretical Economics 6 (2011), 19–48, Definition 3 (p. 24), which is
-stated there for a finite set of alternatives.
+stated there for a nonempty finite set of alternatives.
 -/
 def ChosenTogether (C : ChoiceProcess X) (x y : X) : Prop :=
   ∃ A t, x ∈ C.choice A t ∧ y ∈ C.choice A t
@@ -96,7 +96,7 @@ $x \in C_A(s + t)$ and $y \notin C_A(s + t)$.
 
 Source: introduced here, for the relation $\succ_C$ of A. Caplin and M. Dean, *Search, choice, and
 revealed preference*, Theoretical Economics 6 (2011), 19–48, Definition 3 (pp. 24–25), which is
-stated there for a finite set of alternatives.
+stated there for a nonempty finite set of alternatives.
 -/
 def Replaces (C : ChoiceProcess X) (x y : X) : Prop :=
   ∃ A s t, y ∈ C.choice A s ∧ x ∈ C.choice A (s + t) ∧ y ∉ C.choice A (s + t)
@@ -255,14 +255,15 @@ private theorem isABSRepresentation_chosenUpTo (v : X → ℝ)
       by rwa [PNat.add_sub_of_lt hst]⟩
     exact absurd (hmax z ⟨t, le_rfl, hz⟩) (not_le.2 hzx)
 
-/-- **Characterization of alternative-based search.** A choice process $C$ on a finite set $X$ of
-alternatives has an alternative-based search representation if and only if the relations
-$\succ_C$ and $\sim$ satisfy only weak cycles.
+/-- **Characterization of alternative-based search.** A choice process $C$ on a nonempty finite set
+$X$ of alternatives has an alternative-based search representation if and only if the relations
+$\succ_C$ and $\sim$ satisfy only weak cycles. The hypothesis that $X$ is nonempty is not used:
+with no alternatives, both sides hold. It is kept because the source states it.
 
 Source: A. Caplin and M. Dean, *Search, choice, and revealed preference*, Theoretical Economics 6
 (2011), 19–48, Theorem 1 (p. 25).
 -/
-theorem exists_isABSRepresentation_iff_onlyWeakCycles [Finite X] :
+theorem exists_isABSRepresentation_iff_onlyWeakCycles [Finite X] [_hX : Nonempty X] :
     (∃ u S, C.IsABSRepresentation u S) ↔ OnlyWeakCycles C.Replaces C.ChosenTogether := by
   constructor
   · rintro ⟨u, S, h⟩
