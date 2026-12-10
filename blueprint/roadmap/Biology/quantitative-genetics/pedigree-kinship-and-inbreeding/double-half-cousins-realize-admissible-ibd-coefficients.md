@@ -10,11 +10,13 @@ $$\kappa_0 = (1 - \phi_1)(1 - \phi_2), \qquad \kappa_2 = \phi_1 \phi_2. \tag{9}$
 
 ## Depends on
 
-- [Every kinship coefficient is realized by half cousins with an inbred founder](half-cousin-kinship-with-inbred-founder.md)
+- [Inbred-founder half cousins realize any kinship](inbred-founder-half-cousins-realize-any-kinship.md)
+- [Stationary inbreeding for half cousins](stationary-inbreeding-for-half-cousins.md)
 
 ## Proof depends on
 
-- [Every kinship coefficient is realized by half cousins with an inbred founder](half-cousin-kinship-with-inbred-founder.md)
+- [Inbred-founder half cousins realize any kinship](inbred-founder-half-cousins-realize-any-kinship.md)
+- [Stationary inbreeding for half cousins](stationary-inbreeding-for-half-cousins.md)
 
 ## Expansion
 
