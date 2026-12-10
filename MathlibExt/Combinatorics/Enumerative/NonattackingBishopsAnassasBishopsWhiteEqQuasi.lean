@@ -18,7 +18,9 @@ import Mathlib.Tactic.LinearCombination
 This module proves `bishopsWhite_eq_quasi` for all natural board sizes and bishop counts.
 The proof applies Ward's identity on the support of the white-board sum, expands its binomial
 products using `santosBeta`, and converts the binomial basis to powers using first-kind Stirling
-numbers. The support argument also covers bishop counts larger than the board size.
+numbers. The support argument also covers bishop counts larger than the board size. The
+expansion is proved with any $N = (m - z) / 2 \le m$ in place of $\lceil m/2 \rceil$, so that the
+black-square formula reuses it.
 
 ## References
 
@@ -30,17 +32,15 @@ namespace MetaMathlibExt
 
 open Finset Polynomial
 
-private theorem white_eq_associated_binomial (m k : ℕ) :
-    (bishopsWhite m k : ℂ) =
+private theorem colorSum_eq_associated_binomial (N m k : ℕ) (hNm : N ≤ m) :
+    (∑ q ∈ range (k + 1),
+      (N.choose q : ℂ) * (extStirlingSecond ((m : ℤ) - q) ((m : ℤ) - k) : ℂ)) =
       ∑ q ∈ range (k + 1), ∑ p ∈ range (k - q + 1),
         (twoAssocStirlingSecond (k - q + p) p : ℂ) *
-          Ring.choose ((m : ℂ) - q) (k - q + p) *
-            Ring.choose (((m + 1) / 2 : ℕ) : ℂ) q := by
-  rw [bishopsWhite_eq_sum]
-  push_cast
+          Ring.choose ((m : ℂ) - q) (k - q + p) * Ring.choose (N : ℂ) q := by
   refine sum_congr rfl fun q hq => ?_
   have hqk : q ≤ k := by have h := mem_range.mp hq; omega
-  by_cases hqm : q ≤ (m + 1) / 2
+  by_cases hqm : q ≤ N
   · have hqm' : q ≤ m := by omega
     rw [Ring.choose_natCast]
     by_cases hkm : k ≤ m
@@ -66,7 +66,7 @@ private theorem white_eq_associated_binomial (m k : ℕ) :
         rw [Nat.cast_sub hqm']
       rw [hmcast, Ring.choose_natCast, Nat.choose_eq_zero_of_lt (by omega),
         Nat.cast_zero, mul_zero, zero_mul]
-  · have hz : ((m + 1) / 2).choose q = 0 := Nat.choose_eq_zero_of_lt (by omega)
+  · have hz : N.choose q = 0 := Nat.choose_eq_zero_of_lt (by omega)
     rw [hz, Nat.cast_zero, zero_mul]
     symm
     refine sum_eq_zero fun p _ => ?_
@@ -435,36 +435,18 @@ private theorem santosBeta_binomial_expansion (x z : ℂ) (p q : ℕ) :
     simp only
     ring
 
-/-- **Quasi-polynomial formula for bishops on white squares.** Write $R_W(m, k)$ for the number of
-placements of $k$ nonattacking bishops on the white squares (those $(i, j)$ with $i + j$ even) of
-the $m \times m$ board $[1, m]^2$, $\pi(m) \in \lbrace 0, 1 \rbrace$ for the remainder of $m$
-modulo $2$, and $c_{k,d}(z) \in \mathbb{C}$ for the constituent coefficient of the bishop colour
-quasi-polynomials (defined for natural $k, d$ and complex $z$). For all natural numbers $m$ and
-$k$, as complex numbers,
-
-$$
-R_W(m, k) = \sum_{d=0}^{2k} c_{k,d}\bigl(-\pi(m)\bigr)\, m^d.
-$$
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 10 (`jis-2025-25.8.6-thm-10`). -/
-public theorem bishopsWhite_eq_quasi (m k : ℕ) :
-    (bishopsWhite m k : ℂ) =
-      ∑ d ∈ range (2 * k + 1), bishopColorQuasiCoeff k d (-((m % 2 : ℕ) : ℂ)) * (m : ℂ) ^ d
-    := by
-  let z : ℂ := -((m % 2 : ℕ) : ℂ)
-  have hparity : (((m + 1) / 2 : ℕ) : ℂ) = ((m : ℂ) - z) / 2 := by
-    have h : 2 * ((m + 1) / 2) = m + m % 2 := by omega
-    have hc : (2 : ℂ) * (((m + 1) / 2 : ℕ) : ℂ) = m + (m % 2 : ℕ) := by exact_mod_cast h
-    dsimp [z]
-    linear_combination hc / 2
-  rw [quasi_eq_binomial_sum]
-  rw [white_eq_associated_binomial]
+-- The extended Stirling sums counting bishops on either colour, with `N = (m - z) / 2`.
+private theorem colorSum_eq_quasi (N m k : ℕ) (z : ℂ) (hNm : N ≤ m)
+    (hparity : (N : ℂ) = ((m : ℂ) - z) / 2) :
+    (∑ q ∈ range (k + 1),
+      (N.choose q : ℂ) * (extStirlingSecond ((m : ℤ) - q) ((m : ℤ) - k) : ℂ)) =
+      ∑ d ∈ range (2 * k + 1), bishopColorQuasiCoeff k d z * (m : ℂ) ^ d := by
+  rw [quasi_eq_binomial_sum, colorSum_eq_associated_binomial N m k hNm]
   have hexpand :
       (∑ q ∈ range (k + 1), ∑ p ∈ range (k - q + 1),
         (twoAssocStirlingSecond (k - q + p) p : ℂ) *
           Ring.choose ((m : ℂ) - q) (k - q + p) *
-            Ring.choose (((m + 1) / 2 : ℕ) : ℂ) q) =
+            Ring.choose (N : ℂ) q) =
       ∑ q ∈ range (k + 1), ∑ p ∈ range (k - q + 1), ∑ i ∈ range (k + p + 1),
         (twoAssocStirlingSecond (k - q + p) p : ℂ) *
           santosBeta i (k - q + p) q z * Ring.choose (m : ℂ) i := by
@@ -506,5 +488,28 @@ public theorem bishopsWhite_eq_quasi (m k : ℕ) :
     have hj : k - q + p = p + (k - q) := by omega
     simp only [hq, hj]
     ring
+
+/-- **Quasi-polynomial formula for bishops on white squares.** Write $R_W(m, k)$ for the number of
+placements of $k$ nonattacking bishops on the white squares (those $(i, j)$ with $i + j$ even) of
+the $m \times m$ board $[1, m]^2$, $\pi(m) \in \lbrace 0, 1 \rbrace$ for the remainder of $m$
+modulo $2$, and $c_{k,d}(z) \in \mathbb{C}$ for the constituent coefficient of the bishop colour
+quasi-polynomials (defined for natural $k, d$ and complex $z$). For all natural numbers $m$ and
+$k$, as complex numbers,
+
+$$
+R_W(m, k) = \sum_{d=0}^{2k} c_{k,d}\bigl(-\pi(m)\bigr)\, m^d.
+$$
+
+Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 10 (`jis-2025-25.8.6-thm-10`). -/
+public theorem bishopsWhite_eq_quasi (m k : ℕ) :
+    (bishopsWhite m k : ℂ) =
+      ∑ d ∈ range (2 * k + 1), bishopColorQuasiCoeff k d (-((m % 2 : ℕ) : ℂ)) * (m : ℂ) ^ d
+    := by
+  have h : 2 * ((m + 1) / 2) = m + m % 2 := by omega
+  have hc : (2 : ℂ) * (((m + 1) / 2 : ℕ) : ℂ) = m + (m % 2 : ℕ) := by exact_mod_cast h
+  rw [bishopsWhite_eq_sum]
+  push_cast
+  exact colorSum_eq_quasi _ m k _ (by omega) (by linear_combination hc / 2)
 
 end MetaMathlibExt
