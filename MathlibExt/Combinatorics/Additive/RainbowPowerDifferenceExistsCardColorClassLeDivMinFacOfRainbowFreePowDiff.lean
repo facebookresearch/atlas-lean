@@ -46,7 +46,7 @@ treated apart; the source assumes `k ≥ 2` throughout.
 
 * Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings and
   Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 4 and its proof
-  (p. 10), from Lemmas 1, 3, 7 and 8 and Theorem 1.
+  (p. 10), from Lemmas 1 and 3 (p. 3), Theorem 1 (p. 5) and Lemmas 7 and 8 (p. 10).
 -/
 
 namespace MetaMathlibExt
