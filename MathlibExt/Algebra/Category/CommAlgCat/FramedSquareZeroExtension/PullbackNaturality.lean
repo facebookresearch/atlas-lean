@@ -14,12 +14,12 @@ public import MathlibExt.Algebra.Category.CommAlgCat.FramedSquareZeroExtension.R
 # Naturality and composition of base pullback
 
 An algebra map of framed extensions induces the compatible-pair map
-`(a, s′) ↦ (h(a), s′)` on their base pullbacks. Its coefficient map is the
+$(a, s') \mapsto (h(a), s')$ on their base pullbacks. Its coefficient map is the
 native restriction of the original coefficient map.
 
 Pullback by the identity recovers the original extension after the identity
 restriction isomorphism changes its framing. Successive pullbacks along
-`S″ → S′ → S` flatten to pullback along the composite. The coefficient
+$S'' \to S' \to S$ flatten to pullback along the composite. The coefficient
 comparison goes from restriction by the composite to successive restriction;
 the direct pullback is reframed by this actual linear equivalence.
 
@@ -181,7 +181,7 @@ def basePullbackIdentityHom (e : FramedSquareZeroExtension S M) :
       e.kerIso (e.basePullbackKernelFst (𝟙 S) x)
     exact congrArg e.kerIso (Subtype.ext rfl)
 
-/-- The reverse identity comparison takes a to the compatible pair (a,proj(a)). -/
+/-- The reverse identity comparison takes $a$ to the compatible pair $(a,\operatorname{proj}(a))$. -/
 def basePullbackIdentityInv (e : FramedSquareZeroExtension S M) :
     Hom (e.reframe (basePullbackIdentityCoefficient M).symm.toLinearEquiv)
       (e.basePullback (𝟙 S)) where
@@ -252,7 +252,7 @@ def basePullbackCompositionHom (e : FramedSquareZeroExtension S M)
     change e.kerIso ⟨x.val.val.1.val.1, _⟩ = e.kerIso ⟨x.val.val.1.val.1, _⟩
     exact congrArg e.kerIso (Subtype.ext rfl)
 
-/-- The intermediate compatible pair reconstructs the missing S′ coordinate as g(t). -/
+/-- The intermediate compatible pair reconstructs the missing $S'$ coordinate as $g(t)$. -/
 def basePullbackCompositionInner (e : FramedSquareZeroExtension S M)
     (f : S' ⟶ S) (g : S'' ⟶ S') :
     (e.basePullback (g ≫ f)).E ⟶ (e.basePullback f).E :=
@@ -263,7 +263,7 @@ def basePullbackCompositionInner (e : FramedSquareZeroExtension S M)
       rw [Category.assoc]
       exact e.basePullback_comm (g ≫ f))
 
-/-- The reverse composition comparison lifts (a,t) to ((a,g(t)),t). -/
+/-- The reverse composition comparison lifts $(a,t)$ to $((a,g(t)),t)$. -/
 def basePullbackCompositionInv (e : FramedSquareZeroExtension S M)
     (f : S' ⟶ S) (g : S'' ⟶ S') :
     Hom ((e.basePullback (g ≫ f)).reframe

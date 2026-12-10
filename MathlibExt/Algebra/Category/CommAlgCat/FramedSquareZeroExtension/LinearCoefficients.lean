@@ -82,7 +82,7 @@ theorem exalcommPushoutLinearMap_comp (φ : M.carrier →ₗ[↥S] N.carrier)
   ext c
   exact (exalcommPushout_comp φ ψ c).symm
 
-/-- The `S`-modules of Baer extension classes form an additive functor
+/-- The $S$-modules of Baer extension classes form a functor
 in the coefficient module. -/
 def exalcommModuleFunctor : ModuleCat.{u} ↥S ⥤ ModuleCat.{max v (u + 1)} ↥S where
   obj M := ModuleCat.of ↥S (Exalcomm S M)

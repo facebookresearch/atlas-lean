@@ -189,7 +189,7 @@ theorem exalcommPushout_addCoefficient_precomp (χ : Q.carrier →ₗ[↥S] M.ca
       exalcommPushout (φ.comp χ) c + exalcommPushout (ψ.comp χ) c := by
   rw [exalcommPushout_addCoefficient, exalcommPushout_comp, exalcommPushout_comp]
 
-/-- Successive finite coefficient sums may be evaluated in either order. -/
+/-- Coefficient pushout of a finite double sum of coefficient maps is the corresponding finite double Baer sum of their pushouts. -/
 theorem exalcommPushout_doubleSumCoefficients {ι κ : Type*} (s : Finset ι) (t : Finset κ)
     (f : ι → κ → M.carrier →ₗ[↥S] N.carrier) (c : Exalcomm S M) :
     exalcommPushout (∑ i ∈ s, ∑ j ∈ t, f i j) c =
