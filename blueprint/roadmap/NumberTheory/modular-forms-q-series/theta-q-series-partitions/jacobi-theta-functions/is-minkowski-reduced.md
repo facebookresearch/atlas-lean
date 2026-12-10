@@ -1,7 +1,8 @@
-# Condition S. 3 says that `Im τ` is reduced in the sense of Minkowski
+# Condition S. 3 says that $\operatorname{Im} \tau$ is reduced in the sense of Minkowski
 
-The first clause of
-`Siegel.SiegelS3` is `Matrix.IsMinkowskiReduced` for `Im τ`, written as a double sum.
+The
+first clause of `Siegel.SiegelS3` is `Matrix.IsMinkowskiReduced` for `Im τ`, written as a double
+sum.
 
 ## Sources
 
