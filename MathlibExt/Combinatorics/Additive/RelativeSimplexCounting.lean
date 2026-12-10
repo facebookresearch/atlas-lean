@@ -78,12 +78,7 @@ public abbrev Face {m : ℕ} (X : Fin (m + 2) → Type*) (j : Fin (m + 2)) : Typ
 
 /-- The cut norm of a function `h` on the face opposite `j` [CFZ14, Section 6]: the supremum,
 over families of sets `A i` of points of the sub-faces, of the absolute average of `h` against the
-indicator that every sub-face projection lies in its set.
-
-For `m ≥ 1` this is a norm: singleton sets `A i` isolate any single point `y` of the face. At
-`m = 0` it reduces to the possibly degenerate absolute-mean seminorm: every sub-face has exactly
-one point, so each `A i` is empty or everything, and `faceCutNorm h = |𝔼 y, h y|`, which vanishes
-on nonzero functions of mean zero. -/
+indicator that every sub-face projection lies in its set. -/
 public noncomputable def faceCutNorm {m : ℕ} {X : Fin (m + 2) → Type*}
     [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)] [∀ i, DecidableEq (X i)]
     {j : Fin (m + 2)} (h : Face X j → ℝ) : ℝ :=
