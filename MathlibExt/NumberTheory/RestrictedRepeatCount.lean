@@ -115,6 +115,15 @@ private theorem lastRepeat_snoc {n k : ℕ} (w : Fin (n + 1) → Fin k) (a : Fin
   · have hn : ¬ repeatsAt (appendLetter w a) (Fin.last n) := h ∘ (repeatsAt_snoc_last w a).1
     rw [lastRepeat, ite_eq_right hn, ite_eq_right h, Fin.init_snoc]
 
+/-- If `u (Fin.last n) ≠ x`, then `appendLetter u x` has no repeat at any `j : Fin (n + 1)`
+with `p j` iff `u` has no repeat at any `j : Fin n` with `p j.castSucc`. -/
+private theorem forall_not_repeatsAt_snoc {n k : ℕ} {u : Fin (n + 1) → Fin k} {x : Fin k}
+    (same : u (Fin.last n) ≠ x) (p : Fin (n + 1) → Prop) :
+    (∀ j : Fin (n + 1), p j → ¬ repeatsAt (appendLetter u x) j) ↔
+      ∀ j : Fin n, p j.castSucc → ¬ repeatsAt u j := by
+  rw [Fin.forall_fin_succ']
+  simp [repeatsAt_snoc_castSucc, repeatsAt_snoc_last, same]
+
 private theorem lastRepeat_some_iff {n k : ℕ} (w : Fin (n + 1) → Fin k) (a : Fin k) :
     lastRepeat n w = some a ↔
       ∃ i : Fin n, repeatsAt w i ∧ w i.castSucc = a ∧ ∀ j : Fin n, i < j → ¬ repeatsAt w j := by
@@ -144,21 +153,13 @@ private theorem lastRepeat_some_iff {n k : ℕ} (w : Fin (n + 1) → Fin k) (a :
       · rintro ⟨i, hi, ha, latest⟩
         refine ⟨i.castSucc, (repeatsAt_snoc_castSucc u x i).2 hi, ?_, ?_⟩
         · simpa only [Fin.snoc_castSucc] using ha
-        · intro j
-          refine Fin.lastCases ?_ (fun j ↦ ?_) j
-          · intro _ hj
-            exact same ((repeatsAt_snoc_last u x).1 hj)
-          · intro hj hr
-            exact latest j hj ((repeatsAt_snoc_castSucc u x j).1 hr)
+        · exact (forall_not_repeatsAt_snoc same (i.castSucc < ·)).2 latest
       · rintro ⟨i, hi, ha, latest⟩
-        have hn : i ≠ Fin.last n := by
-          intro e
-          exact same ((repeatsAt_snoc_last u x).1 (e ▸ hi))
-        obtain ⟨j, rfl⟩ : ∃ j : Fin n, j.castSucc = i := ⟨⟨i.val, Fin.val_lt_last hn⟩, Fin.ext rfl⟩
+        have hn : i ≠ Fin.last n := fun e ↦ same ((repeatsAt_snoc_last u x).1 (e ▸ hi))
+        obtain ⟨j, rfl⟩ := Fin.exists_castSucc_eq.mpr hn
         refine ⟨j, (repeatsAt_snoc_castSucc u x j).1 hi, ?_, ?_⟩
         · simpa only [appendLetter_castSucc] using ha
-        · intro l hl hr
-          exact latest l.castSucc hl ((repeatsAt_snoc_castSucc u x l).2 hr)
+        · exact (forall_not_repeatsAt_snoc same (j.castSucc < ·)).1 latest
 
 private theorem lastRepeat_none_iff {n k : ℕ} (w : Fin (n + 1) → Fin k) :
     lastRepeat n w = none ↔ ∀ i : Fin n, ¬ repeatsAt w i := by
@@ -175,13 +176,21 @@ private theorem lastRepeat_none_iff {n k : ℕ} (w : Fin (n + 1) → Fin k) :
       · intro h
         exact False.elim (h (Fin.last n) ((repeatsAt_snoc_last u x).2 same))
     · rw [ite_eq_right same, ih]
-      constructor
-      · intro h j
-        refine Fin.lastCases ?_ (fun j ↦ ?_) j
-        · exact fun r ↦ same ((repeatsAt_snoc_last u x).1 r)
-        · exact fun r ↦ h j ((repeatsAt_snoc_castSucc u x j).1 r)
-      · intro h j r
-        exact h j.castSucc ((repeatsAt_snoc_castSucc u x j).2 r)
+      simpa only [true_implies] using (forall_not_repeatsAt_snoc same (fun _ ↦ True)).symm
+
+/-- For `i j : Fin n`, the `legal (appendLetter w a)` clause for `i.castSucc`, `j.castSucc` is
+equivalent to the `legal w` clause for `i`, `j`. -/
+private theorem legal_snoc_castSucc_iff {n k : ℕ} (w : Fin (n + 1) → Fin k) (a : Fin k)
+    (i j : Fin n) :
+    (i.castSucc < j.castSucc → repeatsAt (appendLetter w a) i.castSucc →
+      repeatsAt (appendLetter w a) j.castSucc →
+      appendLetter w a i.castSucc.castSucc = appendLetter w a j.castSucc.castSucc →
+      ∃ m : Fin (n + 1), i.castSucc < m ∧ m < j.castSucc ∧ repeatsAt (appendLetter w a) m ∧
+        appendLetter w a m.castSucc ≠ appendLetter w a i.castSucc.castSucc) ↔
+    (i < j → repeatsAt w i → repeatsAt w j → w i.castSucc = w j.castSucc →
+      ∃ m : Fin n, i < m ∧ m < j ∧ repeatsAt w m ∧ w m.castSucc ≠ w i.castSucc) := by
+  rw [Fin.exists_fin_succ']
+  simp [repeatsAt_snoc_castSucc, (Fin.le_last j.castSucc).not_gt]
 
 private theorem legal_snoc {n k : ℕ} (w : Fin (n + 1) → Fin k) (a : Fin k) :
     legal (appendLetter w a) ↔
@@ -189,30 +198,19 @@ private theorem legal_snoc {n k : ℕ} (w : Fin (n + 1) → Fin k) (a : Fin k) :
   constructor
   · intro hw
     constructor
-    · intro i j hij hi hj he
-      obtain ⟨m, him, hmj, hr, hne⟩ := hw i.castSucc j.castSucc hij
-        ((repeatsAt_snoc_castSucc w a i).2 hi) ((repeatsAt_snoc_castSucc w a j).2 hj)
-        (by simpa only [appendLetter_castSucc] using he)
-      have hm : (m : ℕ) < n := lt_trans hmj j.isLt
-      obtain ⟨l, rfl⟩ : ∃ l : Fin n, l.castSucc = m := ⟨⟨m.val, hm⟩, Fin.ext rfl⟩
-      exact ⟨l, him, hmj, (repeatsAt_snoc_castSucc w a l).1 hr,
-        by simpa only [appendLetter_castSucc] using hne⟩
+    · exact fun i j ↦ (legal_snoc_castSucc_iff w a i j).1 (hw i.castSucc j.castSucc)
     · intro ha hl
       obtain ⟨i, hi, hia, latest⟩ := (lastRepeat_some_iff w a).mp hl
       obtain ⟨m, him, hmj, hr, _⟩ := hw i.castSucc (Fin.last n) (Fin.castSucc_lt_last i)
         ((repeatsAt_snoc_castSucc w a i).2 hi) ((repeatsAt_snoc_last w a).2 ha)
         (by simpa only [appendLetter_castSucc] using hia.trans ha.symm)
-      obtain ⟨l, rfl⟩ : ∃ l : Fin n, l.castSucc = m := ⟨⟨m.val, hmj⟩, Fin.ext rfl⟩
+      obtain ⟨l, rfl⟩ := Fin.exists_castSucc_eq.mpr hmj.ne
       exact latest l him ((repeatsAt_snoc_castSucc w a l).1 hr)
   · rintro ⟨hw, extend⟩ i j hij hi hj he
-    have hin : (i : ℕ) < n := lt_of_lt_of_le hij (Fin.le_last j)
-    obtain ⟨l, rfl⟩ : ∃ l : Fin n, l.castSucc = i := ⟨⟨i.val, hin⟩, Fin.ext rfl⟩
-    refine Fin.lastCases (motive := fun j ↦ l.castSucc < j → repeatsAt (appendLetter w a) j →
-      appendLetter w a l.castSucc.castSucc = appendLetter w a j.castSucc →
-      ∃ m : Fin (n + 1), l.castSucc < m ∧ m < j ∧ repeatsAt (appendLetter w a) m ∧
-        appendLetter w a m.castSucc ≠ appendLetter w a l.castSucc.castSucc)
-      ?_ (fun j ↦ ?_) j hij hj he
-    · intro _ hj he
+    have hin : i < Fin.last n := hij.trans_le (Fin.le_last j)
+    obtain ⟨l, rfl⟩ := Fin.exists_castSucc_eq.mpr hin.ne
+    induction j using Fin.lastCases with
+    | last =>
       have ha := (repeatsAt_snoc_last w a).1 hj
       have hla : w l.castSucc = a := (by simpa only [appendLetter_castSucc] using he :
         w l.castSucc = w (Fin.last n)).trans ha
@@ -230,12 +228,7 @@ private theorem legal_snoc {n k : ℕ} (w : Fin (n + 1) → Fin k) (a : Fin k) :
           · exact False.elim (latest l h hl)
         exact ⟨p.castSucc, hlp, Fin.castSucc_lt_last p, (repeatsAt_snoc_castSucc w a p).2 hp,
           by simpa only [appendLetter_castSucc] using hpne⟩
-    · intro hij hj he
-      obtain ⟨p, hlp, hpj, hp, hpne⟩ := hw l j hij
-        ((repeatsAt_snoc_castSucc w a l).1 hi) ((repeatsAt_snoc_castSucc w a j).1 hj)
-        (by simpa only [appendLetter_castSucc] using he)
-      exact ⟨p.castSucc, hlp, hpj, (repeatsAt_snoc_castSucc w a p).2 hp,
-        by simpa only [appendLetter_castSucc] using hpne⟩
+    | cast j => exact (legal_snoc_castSucc_iff w a l j).2 (hw l j) hij hi hj he
 
 -- Filter over repeat-start indices rather than over all letter indices with guards.
 private theorem legal_iff_indexed {n k : ℕ} (w : Fin (n + 1) → Fin k) : legal w ↔
