@@ -21,11 +21,17 @@ the polynomial determinant with entries $f_j(γ^i X)$, $0 ≤ i < r$, is nonzero
 characteristic is at least $k$, the same criterion uses the ordinary derivatives of orders
 $0,\ldots,r-1$ instead. Both empty determinants are one.
 
-Sources: Guruswami and Kopparty, *Explicit subspace designs*, Lemmas 10 and 12 (large
-characteristic and primitive fold); Forbes and Guruswami, *Dimension Expanders via Rank
-Condensers*, Construction 2.7 and Proposition 6.2 (order bound). For the derivative criterion at
-$k=\operatorname{char}(F)$, see the constants-field form discussed after Theorem 2 of Bostan
-and Dumas, *Wronskians and linear independence*. -/
+Source: V. Guruswami and S. Kopparty, [*Explicit Subspace
+Designs*](https://www.math.utoronto.ca/~swastik/subspace-designs.pdf), March 2013, Lemmas 10
+and 12, for large characteristic and a primitive fold, respectively.
+
+Source: M. A. Forbes and V. Guruswami, [*Dimension Expanders via Rank
+Condensers*](https://arxiv.org/pdf/1411.7455v1), arXiv:1411.7455v1 (2014), Construction 2.7
+and Proposition 6.2, for the multiplicative-order bound.
+
+Source: A. Bostan and P. Dumas, [*Wronskians and Linear
+Independence*](https://arxiv.org/pdf/1301.6598v1), January 24, 2013, discussion following
+Theorem 2, for the positive-characteristic criterion over the field of constants. -/
 public theorem_wanted foldedWronskian_criterion {F : Type*} [Field F] [Finite F] {r k : ℕ}
     (f : Fin r → F[X]) (hd : ∀ j, (f j).degree < k) :
     (∀ γ : Fˣ, k < orderOf γ → (LinearIndependent F f ↔ foldedWronskian γ f ≠ 0)) ∧
