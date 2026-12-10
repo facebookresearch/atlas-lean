@@ -6,6 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/OAI/Combinatorics/ProgressionColoring/Basic.lean` and
+`lean/OAI/Combinatorics/ProgressionColoring/UpperBound.lean` (openai/math,
+https://github.com/openai/math, revision 3344da59991ed94f9ba711217b29c1d760badfa6):
+the statements of `W_one`, `W_one_color`, `W_two` and `W_spec`, adapted here as
+`vanDerWaerdenNumber_length_one`, `vanDerWaerdenNumber_one_color`,
+`vanDerWaerdenNumber_length_two` and `forcesProgression_vanDerWaerdenNumber`.
+The source files and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in lean/formalization.yaml).
+-/
+
 module
 
 public import MathlibExt.Combinatorics.Additive.VanDerWaerdenQuantitative
@@ -83,7 +97,9 @@ private theorem exists_forcesProgression {r k : ℕ} (hr : 0 < r) (hk : 0 < k) :
 /-- **Van der Waerden number for one-term progressions.** For every natural number $r$, including
 $r = 0$, the van der Waerden forcing number satisfies $W(r, 1) = 1$.
 
-Source: OpenAI, [`Basic.lean`, lines 166–169 (`W_one`)](
+Immediate from the definition; derived here.
+
+Provenance: the Lean statement is adapted from OpenAI, [`Basic.lean`, lines 166–169 (`W_one`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/Basic.lean#L166-L169),
 with the forcing step in [lines 93–98 (`isRamsey_one`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/Basic.lean#L93-L98). -/
@@ -100,7 +116,10 @@ theorem vanDerWaerdenNumber_length_one (r : ℕ) : vanDerWaerdenNumber r 1 = 1 :
 /-- **Van der Waerden number with a single color.** For every natural number $k > 0$, the van der
 Waerden forcing number satisfies $W(1, k) = k$.
 
-Source: OpenAI, [`Basic.lean`, lines 171–176 (`W_one_color`)](
+Immediate from the definition; derived here.
+
+Provenance: the Lean statement is adapted from OpenAI, [`Basic.lean`, lines 171–176
+(`W_one_color`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/Basic.lean#L171-L176),
 with the bounds in [lines 59–64 (`HasMonoAP.length_le`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/Basic.lean#L59-L64)
@@ -119,7 +138,11 @@ theorem vanDerWaerdenNumber_one_color {k : ℕ} (hk : 0 < k) : vanDerWaerdenNumb
 /-- **Van der Waerden number for two-term progressions.** For every natural number $r > 0$, the
 van der Waerden forcing number satisfies $W(r, 2) = r + 1$.
 
-Source: OpenAI, [`UpperBound.lean`, lines 289–302 (`W_two`)](
+Source: K. Maran, S. P. Reddy, D. Sharma and A. Tripathi, Some results on a class of mixed van
+der Waerden numbers, *Rocky Mountain J. Math.* **48** (2018), no. 3, Section 1: by the
+pigeonhole principle $w(2; r) = r + 1$ (progression length first, colorings of $[1, n]$).
+
+Provenance: the Lean statement is adapted from OpenAI, [`UpperBound.lean`, lines 289–302 (`W_two`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/UpperBound.lean#L289-L302). -/
 theorem vanDerWaerdenNumber_length_two {r : ℕ} (hr : 0 < r) :
     vanDerWaerdenNumber r 2 = r + 1 := by
@@ -155,7 +178,14 @@ the van der Waerden forcing number $N = W(r, k)$ is positive, and every coloring
 $c : \mathbb{N} \to \{0, \ldots, r - 1\}$ has natural numbers $a, d$ with $d > 0$,
 $a + (k - 1)d < N$ and $c(a + jd) = c(a)$ for every natural $j < k$.
 
-Source: OpenAI, [`UpperBound.lean`, lines 276–287 (`finite_ramsey` and `W_spec`)](
+Source: B. Landman, A. Robertson and C. Culver, Some new exact van der Waerden numbers,
+*Integers* **5**(2) (2005), #A10, Section 1: van der Waerden's theorem in the form that for
+positive integers $k$ and $r$ there is a least positive integer $w(k; r)$ such that every
+$r$-coloring of $\{1, \ldots, w(k; r)\}$ contains a monochromatic $k$-term arithmetic
+progression. The shift to the interval $[0, N)$ is derived here.
+
+Provenance: the Lean statement is adapted from OpenAI, [`UpperBound.lean`, lines 276–287
+(`finite_ramsey` and `W_spec`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/UpperBound.lean#L276-L287),
 with the attainment step in [`Basic.lean`, lines 141–148 (`W_spec_of_finite`)](
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/Basic.lean#L141-L148). -/
