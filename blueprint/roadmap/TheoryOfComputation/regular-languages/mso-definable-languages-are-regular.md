@@ -4,6 +4,37 @@ Over a finite alphabet $\Sigma$, view a nonempty word $w = a_0 \cdots a_{n-1}$ a
 
 ## Expansion
 
+**Encode assignments in a fixed context.** Choose an ordered context of
+individual and set variables containing the free variables of the formula.
+Add one bit track per variable to the letters of a nonempty word. In a valid
+encoding, each individual track has exactly one $1$, marking its position;
+each set track has arbitrary bits, marking membership at each position.
+Validity is regular: a finite automaton checks nonemptiness and records, for
+each individual track, whether the number of $1$s seen is zero, one, or at
+least two. The set tracks need no such check.
+
+**Keep the same context in Boolean steps.** An atomic test can check the
+letter or membership bit at a marked position, whether one marked position
+precedes another, or whether the marks occur on consecutive positions in
+the required order. Intersect the test with validity. To use a common
+context for subformulas, ignore any unused tracks in the test, but still
+require them to be valid. Conjunction and disjunction then use intersection
+and union, and negation takes the complement *within valid encodings*, not
+among all words over the extended alphabet.
+
+**Forget one track for an existential quantifier.** Use a fresh bound
+variable. Translate its subformula in the enlarged context: for a position
+quantifier the additional track must mark exactly one position, while for
+a set quantifier it may be any membership track. Relabel each transition by
+deleting that track's bit. An accepted enlarged word gives an accepting run
+on its projection. Conversely, each transition in an accepting projected
+run comes from a transition with an original bit, so the run lifts to an
+accepted enlarged word. The lifted word is valid and thus the forgotten
+track gives exactly a position or set witness of the required kind. Universal
+quantifiers follow by relative negation and existential projection. A sentence
+has no free-variable tracks, so the resulting automaton recognizes its
+language of nonempty words over $\Sigma$.
+
 This page becomes ready once these prerequisites are stated:
 
 - The syntax and semantics of monadic second-order logic over finite words (statement prerequisite)
