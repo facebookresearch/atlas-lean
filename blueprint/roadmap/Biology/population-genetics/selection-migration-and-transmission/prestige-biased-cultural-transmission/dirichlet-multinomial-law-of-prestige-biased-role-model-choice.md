@@ -12,11 +12,11 @@ $$\mathbb E[K_{N,j}]=N\,G_{1,j}=N\,\frac{\beta(A_j+e)}{\sum_k\beta(A_k+e)}=\frac
 
 so prestige bias does not change the expected share of each role-model, only the variability around it.
 
-**Dirichlet-multinomial law.** With the estimation error and the weight $\alpha$ the same for all copiers, the choice process is a Pólya urn (the source's Result 3.2), and the vector of copier counts is Dirichlet-multinomial,
+**Dirichlet-multinomial approximation.** With the estimation error and the weight $\alpha$ the same for all copiers, the choice process is a Pólya urn (the source's Result 3.2), and the source approximates the vector of copier counts by a Dirichlet-multinomial law (its Corollary 3.2),
 
 $$K_N\sim\mathrm{DirMult}\big(N;\ \theta_1,\dots,\theta_N\big),\qquad \theta_j=\frac{\alpha}{1-\alpha}\,\beta(A_j+e),$$
 
-with mean $N\,\theta_j/\theta_0$ and variance $N\frac{\theta_j}{\theta_0}\big(1-\frac{\theta_j}{\theta_0}\big)\frac{N+\theta_0}{1+\theta_0}$, where $\theta_0=\sum_k\theta_k$. As $\alpha\to1$ (pure success bias) this tends to the multinomial law of independent choices.
+with mean $N\,\theta_j/\theta_0$ and variance $N\frac{\theta_j}{\theta_0}\big(1-\frac{\theta_j}{\theta_0}\big)\frac{N+\theta_0}{1+\theta_0}$, where $\theta_0=\sum_k\theta_k$.
 
 ## Depends on
 
@@ -29,6 +29,8 @@ None.
 ## Expansion
 
 Dividing numerator and denominator of $G_{i,j}$ by $1-\alpha$ shows that the choice process is a Pólya urn: role-model $j$ starts with weight $\theta_j$ and gains one unit of weight each time it is chosen. A Pólya urn with initial weights $\theta$ run for $N$ draws produces counts with the Dirichlet-multinomial law with parameter $\theta$, equivalently a multinomial sample from shares drawn from $\mathrm{Dirichlet}(\theta)$. The source's Corollary 3.2 states that "the number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2, "Numerical validation"). Iterating over generations yields a Wright-Fisher-like cultural dynamic whose effective drift is inflated by prestige bias.
+
+(Derived, not stated in the source.) As $\alpha\to1$ (pure success bias) this tends to the multinomial law of independent choices.
 
 ## Sources
 
