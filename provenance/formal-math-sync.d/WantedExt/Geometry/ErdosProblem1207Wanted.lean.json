@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/ErdosProblem1207Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "987076b4c7250cbcf84b81a40bef5eb85db00d4c248bea100707830ce3f1b73c", "rationale": "Adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1207.lean` (commit c892fcbc758f2d978f0f66dbad124bd454b2d619) after the Meta header.", "upstream_sha256": "0945a9e696f0fae755c20fcaf5d818c96a5d84f18ffa9f052911e52c8130536f"}
-  ]
-}

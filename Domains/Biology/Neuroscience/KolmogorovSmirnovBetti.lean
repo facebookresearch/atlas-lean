@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.GraphFiltrationDefs
+public import Domains.Biology.Neuroscience.GraphFiltrationDefs
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Sym
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
