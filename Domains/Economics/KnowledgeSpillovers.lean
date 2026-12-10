@@ -35,13 +35,13 @@ support `[z_m, 1]`, where `β` is the strength of the spillover and `α` the cop
 
 * `Model`: the adjustment cost `C`, the depreciation rate `δ`, the discount factor `ρ`, the
   utility curvature `γ`, the spillover strength `β` and the copying weight `α`.
-* `Model.Ψ`: the steady-state growth function.
+* `Model.growthFunction`: the steady-state growth function.
 * `Model.IsEquilibrium`: a steady-state equilibrium `(x, z_m, ε, h)`.
 * `IsPercentile`: a `p`-th percentile of the equilibrium distribution.
 
 ## Main results
 
-* `Model.strictMonoOn_Ψ`: for `γ ≥ 1`, `Ψ` is strictly increasing.
+* `Model.strictMonoOn_growthFunction`: for `γ ≥ 1`, `Ψ` is strictly increasing.
 * `Model.IsEquilibrium.percentile_strictMono`: the percentiles depend on `ε` and `β` through
   `ε/β` only, rise with it, fall with `β` and rise with `ε`.
 * `tendsto_percentile_zero`: as `β → 0`, the lower end `z_m` of the support tends to `1`.
@@ -129,7 +129,7 @@ $$\Psi(x) = \Bigl[\frac1\rho\, x^{(1 + \beta)(\gamma - 1)} - 1\Bigr]\, \frac{x\,
 Source: J. Eeckhout and B. Jovanovic, "Knowledge spillovers and inequality", American Economic
 Review 92(5) (2002), 1290–1307 (the version read: the typeset journal article): Section III.A,
 (15) (p. 1294). -/
-def Ψ (x : ℝ) : ℝ :=
+def growthFunction (x : ℝ) : ℝ :=
   (x ^ ((1 + M.β) * (M.γ - 1)) / M.ρ - 1) * (x * deriv M.C x / (1 - M.C x))
 
 /-- **Steady-state equilibrium of the growth model with copying from leaders.** In the growth
@@ -152,7 +152,7 @@ structure IsEquilibrium (x zm ε : ℝ) (h : ℝ → ℝ) : Prop where
   zm_le_one : zm ≤ 1
   ε_nonneg : 0 ≤ ε
   ε_lt_one : ε < 1
-  one_sub_ε : 1 - ε = M.Ψ x
+  one_sub_ε : 1 - ε = M.growthFunction x
   density_eq : ∀ z ∈ Icc zm 1, h z = ε * z ^ (-1 - ε / M.β) / (M.β * M.α z)
   density_zero : ∀ z ∈ Ico 0 zm, h z = 0
   integral_density : ∫ z in zm..1, h z = 1
@@ -194,9 +194,10 @@ is derived here.
 Source: J. Eeckhout and B. Jovanovic, "Knowledge spillovers and inequality", American Economic
 Review 92(5) (2002), 1290–1307 (the version read: the typeset journal article): Section III.A,
 Lemma 1 (p. 1294), and its proof in the Appendix (p. 1306). -/
-theorem Model.strictMonoOn_Ψ (M : Model) (hγ : 1 ≤ M.γ) {s : Set ℝ} (_hs : s.OrdConnected)
+theorem Model.strictMonoOn_growthFunction (M : Model) (hγ : 1 ≤ M.γ) {s : Set ℝ}
+    (_hs : s.OrdConnected)
     (hsub : s ⊆ {x | 0 < x ∧ M.C x < 1 ∧ M.ρ < x ^ ((1 + M.β) * (M.γ - 1))}) :
-    StrictMonoOn M.Ψ s := by
+    StrictMonoOn M.growthFunction s := by
   have he : 0 ≤ (1 + M.β) * (M.γ - 1) :=
     mul_nonneg (by linarith [M.β_pos]) (by linarith)
   have hC : StrictMonoOn M.C (Ioi 0) :=

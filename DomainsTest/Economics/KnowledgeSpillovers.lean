@@ -96,7 +96,7 @@ theorem sample_isEquilibrium :
   ε_nonneg := by norm_num
   ε_lt_one := by norm_num
   one_sub_ε := by
-    simp only [Model.Ψ, sampleModel, deriv_costC, costC]
+    simp only [Model.growthFunction, sampleModel, deriv_costC, costC]
     norm_num
   density_eq := fun z hz => by
     simp only [sampleDensity, hz.1, ↓reduceIte, sampleModel]
@@ -125,8 +125,8 @@ example : (1 / 2 : ℝ) = percentile sampleModel.α ((13 / 21) / sampleModel.β)
     (sample_isEquilibrium.percentile_strictMono (by norm_num)).1⟩
 
 -- The growth function of `sampleModel` is strictly increasing on `(1/2, 3/2)`.
-example : StrictMonoOn sampleModel.Ψ (Ioo (1 / 2) (3 / 2)) := by
-  refine sampleModel.strictMonoOn_Ψ (by norm_num [sampleModel]) ordConnected_Ioo ?_
+example : StrictMonoOn sampleModel.growthFunction (Ioo (1 / 2) (3 / 2)) := by
+  refine sampleModel.strictMonoOn_growthFunction (by norm_num [sampleModel]) ordConnected_Ioo ?_
   intro x hx
   refine ⟨by linarith [hx.1], ?_, ?_⟩
   · show costC x < 1
