@@ -101,4 +101,17 @@ theorem exists_nonconvergent_of_prescribed_positive_square (c : ℝ) (hc : 0 < c
   · intro i j hij; dsimp; omega
   · simp [Function.comp_def, x]
 
+/-- **Convergent squares need not give a convergent sequence.** There is a sequence of real
+numbers $(x_n)_{n\ge0}$ for which $(x_n^2)_{n\ge0}$ has a real limit, but $(x_n)_{n\ge0}$
+has none.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §2.2, Exercise 2.2.7, p. 71,
+https://www.jirka.org/ra/. -/
+theorem exists_tendsto_sq_and_not_convergent :
+    ∃ x : ℕ → ℝ, (∃ c : ℝ, Tendsto (fun n ↦ x n ^ 2) atTop (𝓝 c)) ∧
+      ¬ ∃ a : ℝ, Tendsto x atTop (𝓝 a) := by
+  obtain ⟨x, hx, h⟩ := exists_nonconvergent_of_prescribed_positive_square 1 zero_lt_one
+  exact ⟨x, ⟨1, by simpa only [hx] using
+    (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (1 : ℝ)) atTop (𝓝 1))⟩, h⟩
+
 end Real
