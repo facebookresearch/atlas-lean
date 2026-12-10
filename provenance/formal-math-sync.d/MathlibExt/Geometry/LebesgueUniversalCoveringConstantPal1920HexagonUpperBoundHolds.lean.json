@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "313a4e079c50914eef673dea753b8c25a61d204f582da369e84daf01b783b901", "rationale": "Moved `pal1920HexagonUpperBound` from WantedExt/Geometry/LebesgueUniversalCoveringConstantWanted.lean when `pal1920HexagonUpperBound_holds` was proved, preserving their names, definitions and statements. Also: proof refactor — factor triangle membership and area steps in Pál hexagon proof (quality pass); no statement or docstring changes."}
+  ]
+}
