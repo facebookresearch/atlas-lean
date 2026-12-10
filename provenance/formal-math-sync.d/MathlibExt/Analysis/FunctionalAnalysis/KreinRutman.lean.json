@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/KreinRutman.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26f163bdcda083a9da4730bc8def2718312a2b6f55e9bd48b6497f9bfbe6a240", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proof refactor — factor out positivity of Ring.inverse (1 - c • B) * C (quality pass); no statement or docstring changes.", "upstream_sha256": "60f0180676fcd07ad23d7c644004b4e7fdffbea4e9928f1db52cfd0db8ba48d9"}
+  ]
+}
