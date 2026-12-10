@@ -1,6 +1,6 @@
 # Volterra integral equation with a convolution kernel
 
-Let $f$ and $g$ be given real functions of nonnegative time. The Volterra integral equation of the second kind with forcing $f$ and convolution kernel $g$ asks for a function $x$ on the same half-line satisfying
+Let $f,g:[0,\infty)\to\mathbb R$ be given. A solution of the Volterra integral equation of the second kind with forcing $f$ and convolution kernel $g$ is a function $x:[0,\infty)\to\mathbb R$ for which the following integral exists and the equality holds at every $t\ge0$:
 
 $$
 x(t)=f(t)+\int_0^t g(t-u)x(u)\,du\qquad(t\geq0).

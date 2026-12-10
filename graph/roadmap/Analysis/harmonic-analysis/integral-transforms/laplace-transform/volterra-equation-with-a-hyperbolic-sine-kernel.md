@@ -27,8 +27,8 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$ for real $z$.
 
 ## Expansion
 
-Attach the hyperbolic sine and hyperbolic cosine transform pairs from Lebl, Table 6.1, p. 295, used for the transform and its inversion in Example 6.3.5.
+Attach the hyperbolic transform pairs (Lebl, Table 6.1, p. 295) and the one-sided uniqueness theorem for continuous functions of exponential order (Theorem 6.1.3, p. 297) used to invert the transform in Example 6.3.5 (p. 311).
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §6.3.3, Example 6.3.5, p. 311; §6.1.1, Table 6.1, p. 295 (transform pairs); §2.1, p. 80 (hyperbolic-function notation).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §6.3.3, Example 6.3.5, p. 311; §6.1.1, Table 6.1, p. 295 (transform pairs); §6.1.2, Theorem 6.1.3, p. 297 (uniqueness for inversion); §2.1, p. 80 (hyperbolic-function notation).
