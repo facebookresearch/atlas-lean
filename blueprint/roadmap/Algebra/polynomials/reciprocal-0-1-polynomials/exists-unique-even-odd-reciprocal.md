@@ -13,4 +13,4 @@ $\ell$ and $h_o$; so this amounts to a unique triple $(h_e, h_o, \ell)$.
 
 ## Sources
 
-- Pradipto Banerjee and Amit Kundu, "On an Irreducibility Question Concerning Palindromic Non-cyclotomic 0,1-Polynomials", Lemma 2.1.
+- Pradipto Banerjee and Amit Kundu, "On an Irreducibility Question Concerning Palindromic Non-cyclotomic 0,1-Polynomials", INTEGERS 24 (2024), Article A71, Lemma 1.
