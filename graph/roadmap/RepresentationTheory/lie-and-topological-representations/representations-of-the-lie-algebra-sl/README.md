@@ -1,5 +1,9 @@
 # Representations of the Lie algebra sl₂
 
+- [Finite-dimensional complex representations of $\mathfrak{sl}_2$](finite-dimensional-modules/README.md)
+
+## Graded Lefschetz operators
+
 - [Is Lefschetz Pair](is-lefschetz-pair.md)
 - [Lefschetz Primitive](lefschetz-primitive.md)
 - [Mem lefschetz Primitive](mem-lefschetz-primitive.md)
