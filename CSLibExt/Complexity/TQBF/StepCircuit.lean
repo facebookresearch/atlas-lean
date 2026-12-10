@@ -64,28 +64,30 @@ namespace Prm
 
 variable (P : Prm)
 
-/-- The number of table entries. -/
+/-- The number of table entries, $E = |\mathrm{table}(c)|$. -/
 abbrev entries : ℕ := P.code.table.length
 
 /-- The number of input-head positions, $|x| + 2$. -/
 abbrev positions : ℕ := P.input.length + 2
 
-/-- The window size, $2R + 1$. -/
+/-- The window size, $D = 2R + 1$. -/
 abbrev window : ℕ := 2 * P.radius + 1
 
-/-- The bits of a block. -/
+/-- The bits of a block, $\mathrm{Bit}(N, m, k, D)$. -/
 abbrev BlockBit : Type := Bit P.states P.positions P.tapes P.window
 
-/-- The internal wires. -/
+/-- The internal wires, $\mathrm{Nm}(E, m, k, D)$. -/
 abbrev Nm' : Type := Nm P.entries P.positions P.tapes P.window
 
-/-- The number of bit positions of a block. -/
+/-- The number of bit positions of a block, $W = \mathrm{bitW}(N, m, k, D) = N + m + 2 + 2kD$.
+-/
 abbrev width : ℕ := bitW P.states P.positions P.tapes P.window
 
-/-- The number of internal wire codes. -/
+/-- The number of internal wire codes, $G = \mathrm{nmG}(E, m, k, D)$. -/
 abbrev codes : ℕ := nmG P.entries P.positions P.tapes P.window
 
-/-- The wires of the step circuit: block positions and internal wires. -/
+/-- The wires of the step circuit, $\mathrm{Fin}(W) \oplus \mathrm{Nm}(E, m, k, D)$: block
+positions and internal wires. -/
 abbrev Wire : Type := Fin P.width ⊕ P.Nm'
 
 /-- **The head cell of the window.** Window cell $R$, at offset $0$ from the head. -/
@@ -110,7 +112,8 @@ def oldL (i : Fin P.tapes) (v : Fin P.window) (b : Bool) : P.Wire × Bool :=
   if (v : ℕ) = P.radius then P.nmL (.hc i b) true else P.bitL (.cell i v b) true
 
 /-- **Effective table entries.** Entry $t$ is effective when no earlier entry has the same key. -/
-def Effective (t : Fin P.entries) : Prop := ∀ t' : Fin P.entries, t' < t → (P.code.table[t']).1 ≠ (P.code.table[t]).1
+def Effective (t : Fin P.entries) : Prop := ∀ t' : Fin P.entries, t' < t → (P.code.table[t']).1 ≠
+    (P.code.table[t]).1
 
 open Classical in
 /-- **Gates of the step circuit.**
@@ -132,7 +135,8 @@ open Classical in
   true". -/
 noncomputable def gate : P.Nm' → Gate P.Wire
   | .inS a => (false, ((List.finRange P.positions).filter
-      fun p : Fin P.positions => Code.Config.inputSym P.input (p : ℕ) = a).map fun p => P.bitL (.ip p) true)
+      fun p : Fin P.positions => Code.Config.inputSym P.input (p : ℕ) = a).map fun p => P.bitL (.ip
+          p) true)
   | .sit t =>
     if h : (P.code.table[t]).1.1 < P.states ∧ P.Effective t then
       (true, [P.bitL (.st ⟨_, h.1⟩) true, P.nmL (.inS (P.code.table[t]).1.2.1) true] ++

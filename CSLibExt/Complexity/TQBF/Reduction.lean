@@ -38,12 +38,13 @@ open MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete Cslib.Logic.Legacy
 
 /-! ### Lists of all internal wires -/
 
-/-- The optional bits: none, some false, some true. -/
+/-- The optional bits, $[\mathrm{none}, \mathrm{some}\ \mathrm{false}, \mathrm{some}\
+\mathrm{true}]$. -/
 def obs : List (Option Bool) := [none, some false, some true]
 
 private theorem mem_obs (a : Option Bool) : a ∈ obs := by rcases a with _ | _ | _ <;> simp [obs]
 
-/-- The bits: false, true. -/
+/-- The bits, $[\mathrm{false}, \mathrm{true}]$. -/
 def bools : List Bool := [false, true]
 
 private theorem mem_bools (b : Bool) : b ∈ bools := by cases b <;> simp [bools]
@@ -67,7 +68,11 @@ private theorem mem_cellNm {E m k D : ℕ} (f : Fin k → Fin D → Bool → Nm 
   simp only [cellNm, List.mem_flatMap, List.mem_finRange, List.mem_map, true_and]
   exact ⟨i, u, b, mem_bools b, rfl⟩
 
-/-- **All internal wires.** The list of every internal wire of the step circuit. -/
+/-- **All internal wires.** The internal wires of the step circuit, grouped by kind:
+$\mathrm{inS}(a)$, $\mathrm{sit}(t)$, $\mathrm{sig}(s)$, $\mathrm{keep}(i, b)$, $\mathrm{hc}(i, b)$,
+$\mathrm{aL}(p)$, $\mathrm{aR}(p)$, $\mathrm{aS}(p)$, $\mathrm{cL}(i, u, b)$, $\mathrm{cR}(i, u,
+b)$,
+$\mathrm{cS}(i, u, b)$, $\mathrm{oK}$, $\mathrm{oN}$, each over all its arguments. -/
 def allNm (E m k D : ℕ) : List (Nm E m k D) :=
   obs.map .inS ++ (List.finRange E).map .sit ++ (allSig k).map .sig ++
     (List.finRange k).flatMap (fun i => bools.map (.keep i)) ++
@@ -107,7 +112,8 @@ def aloc (a : P.Nm') : ℕ := auxBase P.width I + a.code
 and outputs the next block at depth $I$ of the reachability formula, and internal wires at
 `aloc`. -/
 noncomputable def stepCNF : CNF :=
-  P.circ.cnf P.outG (allNm _ _ _ _) (List.finRange P.width) (xLoc P.width I) (P.aloc I) (yLoc P.width I)
+  P.circ.cnf P.outG (allNm _ _ _ _) (List.finRange P.width) (xLoc P.width I) (P.aloc I) (yLoc
+      P.width I)
 
 theorem evalQBF_stepCNF (σ : ℕ → Bool) :
     EvalQBF (exBlock (auxBase P.width I) P.codes) (P.stepCNF I) σ ↔
@@ -144,7 +150,8 @@ end Prm
 
 variable {k : ℕ} (c : Code k)
 
-private theorem valid_iterate {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s) (hR : 2 * s ≤ R)
+private theorem valid_iterate {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpace x s) (hR : 2 * s ≤
+    R)
     (t : ℕ) :
     (Prm.mk k c x c.stateBound R).Valid ((Code.Config.step c x)^[t] Code.Config.init) := by
   have hrep := Code.represents_iterate c x t
@@ -176,7 +183,8 @@ private theorem valid_iterate {x : List Bool} {s R : ℕ} (hs : c.toTM.RunsInSpa
     change (_root_.Turing.Cfg.workTapePos _ i).natAbs ≤ p.spaceUsedByTape i at h2
     omega
 
-private theorem output_iterate {x : List Bool} {L : Set (List Bool)} (hd : Decides c.toTM L) {T t : ℕ}
+private theorem output_iterate {x : List Bool} {L : Set (List Bool)} (hd : Decides c.toTM L) {T t :
+    ℕ}
     (hT : c.toTM.RunsInTime x T) (ht : T ≤ t) :
     ((Code.Config.step c x)^[t] Code.Config.init).output =
       [_root_.Turing.MultiTapeTM.indicator L x] := by
@@ -216,7 +224,8 @@ structure Bounds where
 /-- **Space bound.** $c_1 n^d + c_2$. -/
 def Bounds.space (b : Bounds) (n : ℕ) : ℕ := b.c₁ * n ^ b.d + b.c₂
 
-/-- **Number of levels.** $n^D + A + B + 1$, so that $2^{\mathrm{levels}} \ge A 2^{n^D} + B$. -/
+/-- **Number of levels.** $n^D + A + B + 1$, so that $2^{\mathrm{levels}} \ge A 2^{n^D} + B$
+(`Bounds.time_le`). -/
 def Bounds.levels (b : Bounds) (n : ℕ) : ℕ := n ^ b.D + b.A + b.B + 1
 
 theorem Bounds.time_le (b : Bounds) (n : ℕ) : b.A * 2 ^ (n ^ b.D) + b.B ≤ 2 ^ b.levels n := by

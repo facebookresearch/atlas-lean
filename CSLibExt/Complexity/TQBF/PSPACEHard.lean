@@ -15,8 +15,9 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 # TQBF is PSPACE-hard
 
 The reduction `Machine.reduce c b` is the canonical encoding of its explicit form
-`Explicit.reduceN c b` (`Explicit.reduce_eq`), which is computed through raw encodings from the
-input, its length and the ranges of a few polynomially bounded sizes (`Explicit.isPolyTime_reduceN`).
+`Explicit.reduceN c b` (`Explicit.reduce_eq`), which is polynomial-time: it is assembled by
+`fun_prop` from the input, its length and the ranges of a few polynomially bounded sizes
+(`Explicit.isPolyTime_reduceN`).
 Hence every reduction is polynomial-time computable (`reducePolyTime`), and every decision problem
 in PSPACE polynomial-time many-one reduces to TQBF (`polyManyOneRed_tqbfDec`).
 
@@ -108,7 +109,8 @@ private theorem isPolyTime_prefixN' {α : Type} [BitstringEncoding α] [Inhabite
 private theorem isPolyTime_prefixPart : IsPolyTime (fun x : List Bool => prefixN c b x.length
     (List.range (WN c b x.length)) (List.range (2 * WN c b x.length))
     (List.range (b.levels x.length)) (List.range (GN c b x.length))) :=
-  isPolyTime_prefixN' c b (isPolyTime_fun_length isPolyTime_fun_id) (isPolyTime_rangeW c b) (isPolyTime_range2W c b)
+  isPolyTime_prefixN' c b (isPolyTime_fun_length isPolyTime_fun_id) (isPolyTime_rangeW c b)
+      (isPolyTime_range2W c b)
     (isPolyTime_rangeI b) (isPolyTime_rangeG c b)
 
 private theorem isPolyTime_matrixPart : IsPolyTime (fun x : List Bool => matrixN c b x.length x
@@ -119,11 +121,13 @@ private theorem isPolyTime_matrixPart : IsPolyTime (fun x : List Bool => matrixN
     (g := fun x : List Bool => (x.length, x, List.range (mN x.length),
       List.range (DN b x.length), List.range (WN c b x.length), List.range (b.levels x.length)))
     (isPolyTime_matrixN c b)
-    (isPolyTime_fun_pair (isPolyTime_fun_length isPolyTime_fun_id) (isPolyTime_fun_pair isPolyTime_fun_id
+    (isPolyTime_fun_pair (isPolyTime_fun_length isPolyTime_fun_id) (isPolyTime_fun_pair
+        isPolyTime_fun_id
       (isPolyTime_fun_pair isPolyTime_rangeM (isPolyTime_fun_pair (isPolyTime_rangeD b)
         (isPolyTime_fun_pair (isPolyTime_rangeW c b) (isPolyTime_rangeI b))))))
 
-/-- **The explicit form of the reduction is computed through raw encodings.** -/
+/-- **The explicit form of the reduction is polynomial-time.** The map
+$x \mapsto \mathrm{reduceN}(c, b, x)$ is polynomial-time. -/
 theorem isPolyTime_reduceN : IsPolyTime (reduceN c b) :=
   isPolyTime_fun_pair (isPolyTime_prefixPart c b) (isPolyTime_matrixPart c b)
 

@@ -33,7 +33,8 @@ open Cslib.Turing.MultiTapeTM
 /-- **The first matching entry of an association list.** For a property $Q$ that fails at the
 default $d$: some entry $t$ of $L$ has key $K$, satisfies $Q$ and has no earlier entry with the same
 key iff $Q$ holds of the value that $L$ associates with $K$ (or of $d$ if there is none). -/
-private theorem exists_first_iff {κ β : Type*} [DecidableEq κ] (L : List (κ × β)) (K : κ) (Q : β → Prop)
+private theorem exists_first_iff {κ β : Type*} [DecidableEq κ] (L : List (κ × β)) (K : κ) (Q : β →
+    Prop)
     (d : β) (hd : ¬ Q d) :
     (∃ t : Fin L.length, Q L[t].2 ∧ L[t].1 = K ∧
       ∀ t' : Fin L.length, t' < t → L[t'].1 ≠ L[t].1) ↔ Q ((L.lookup K).getD d) := by
@@ -147,7 +148,8 @@ private def SitCond (e : Code.Config P.tapes) (t : Fin P.entries) : Prop :=
     Code.Config.inputSym P.input e.inputPos = (P.code.table[t]).1.2.1 ∧
     ∀ i, (e.tapes i).read = (P.code.table[t]).1.2.2 i
 
-private theorem exists_sitCond_iff {e : Code.Config P.tapes} (he : P.Valid e) (Q : CodeAction P.tapes → Prop)
+private theorem exists_sitCond_iff {e : Code.Config P.tapes} (he : P.Valid e) (Q : CodeAction
+    P.tapes → Prop)
     (hQ : ¬ Q CodeAction.halt) :
     (∃ t : Fin P.entries, Q (P.code.table[t]).2 ∧ P.SitCond e t) ↔ Q (P.effAct e) := by
   unfold effAct SitCond
@@ -225,7 +227,8 @@ private theorem readLits_iff (i : Fin P.tapes) (w : Option Bool) :
       fv_bitL, hc, bitL_snd]
     rcases (e.tapes i).read with _ | _ | _ <;> cases b <;> simp [bitOf]
 
-private theorem val_sit (he : P.Valid e) (t : Fin P.entries) : V (.sit t) = true ↔ P.SitCond e t := by
+private theorem val_sit (he : P.Valid e) (t : Fin P.entries) : V (.sit t) = true ↔ P.SitCond e t :=
+    by
   rw [val_eq]
   simp only [gate]
   split
@@ -274,7 +277,8 @@ private theorem tw_cell_of_ne (i : Fin P.tapes) {j : ℤ} (hj : j ≠ 0) :
   rw [Code.Tape.cell_write]
   split <;> simp [hj]
 
-private theorem tw_cell_blank (he : P.Valid e) (i : Fin P.tapes) {j : ℤ} (hj : P.radius < j.natAbs) :
+private theorem tw_cell_blank (he : P.Valid e) (i : Fin P.tapes) {j : ℤ} (hj : P.radius < j.natAbs)
+    :
     (Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell j = none := by
   rw [tw_cell_of_ne i (by omega)]
   exact he.blank i j hj
@@ -295,7 +299,8 @@ private theorem val_hc (he : P.Valid e) (i : Fin P.tapes) (b : Bool) :
 
 private theorem fv_oldL (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b : Bool) :
     fv (P.oldL i v b).1 =
-      bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((v : ℤ) - P.radius)) b := by
+      bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((v : ℤ) - P.radius)) b :=
+          by
   unfold oldL
   split
   · rename_i h
@@ -306,7 +311,8 @@ private theorem fv_oldL (he : P.Valid e) (i : Fin P.tapes) (v : Fin P.window) (b
     rw [fv_bitL, tw_cell_of_ne i (by omega)]
     rfl
 
-private theorem oldL_snd (i : Fin P.tapes) (v : Fin P.window) (b : Bool) : (P.oldL i v b).2 = true := by
+private theorem oldL_snd (i : Fin P.tapes) (v : Fin P.window) (b : Bool) : (P.oldL i v b).2 = true
+    := by
   unfold oldL
   split <;> rfl
 
@@ -353,7 +359,8 @@ private theorem val_cR (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b 
 
 private theorem val_cS (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
     V (.cS i u b) = (decide (((P.effAct e).work i).2 = 1) &&
-      bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((u : ℤ) - P.radius)) b) := by
+      bitOf ((Code.Tape.write ((P.effAct e).work i).1 (e.tapes i)).cell ((u : ℤ) - P.radius)) b) :=
+          by
   rw [val_eq]
   simp only [gate, Gate.eval, ↓reduceIte, List.all_cons, List.all_nil, Bool.and_true, fv_nmL,
     nmL_snd, beq_false, val_sig he, oldL_snd, fv_oldL he, sigB, beq_true]
@@ -361,7 +368,8 @@ private theorem val_cS (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b 
     simp_all
 
 private theorem out_cell (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (b : Bool) :
-    (P.outGate (.cell i u b)).eval fv = P.enc (Code.Config.step P.code P.input e) (.cell i u b) := by
+    (P.outGate (.cell i u b)).eval fv = P.enc (Code.Config.step P.code P.input e) (.cell i u b) :=
+        by
   rw [step_eq_apply]
   simp only [outGate, Gate.eval, Bool.false_eq_true, ↓reduceIte, List.any_cons, List.any_nil,
     Bool.or_false, fv_nmL, nmL_snd, beq_true, val_cL he, val_cR he, val_cS he, enc,
@@ -373,11 +381,13 @@ private theorem out_cell (he : P.Valid e) (i : Fin P.tapes) (u : Fin P.window) (
       zero_ne_one, one_ne_zero, and_true, and_false, and_self, SignType.coe_neg,
       SignType.coe_one, SignType.coe_zero, Int.reduceNeg, add_zero, sub_eq_add_neg, ↓reduceIte]
 
-private theorem val_aL (i : Fin P.positions) : V (.aL i) = (V (.sig .inL) && decide (e.inputPos = (i : ℕ))) := by
+private theorem val_aL (i : Fin P.positions) : V (.aL i) = (V (.sig .inL) && decide (e.inputPos = (i
+    : ℕ))) := by
   rw [val_eq]
   simp [gate, Gate.eval, fv_nmL, fv_bitL, enc]
 
-private theorem val_aR (i : Fin P.positions) : V (.aR i) = (V (.sig .inR) && decide (e.inputPos = (i : ℕ))) := by
+private theorem val_aR (i : Fin P.positions) : V (.aR i) = (V (.sig .inR) && decide (e.inputPos = (i
+    : ℕ))) := by
   rw [val_eq]
   simp [gate, Gate.eval, fv_nmL, fv_bitL, enc]
 

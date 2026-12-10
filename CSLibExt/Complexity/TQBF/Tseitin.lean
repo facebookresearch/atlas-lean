@@ -53,7 +53,8 @@ def eval (f : α → Bool) (g : Gate α) : Bool :=
 $(o, L')$ where $L'$ replaces every literal $(w, b)$ of $L$ by $(m(w), b)$. -/
 def map (m : α → β) (g : Gate α) : Gate β := (g.1, g.2.map fun l => (m l.1, l.2))
 
-private theorem eval_map (m : α → β) (f : β → Bool) (g : Gate α) : (g.map m).eval f = g.eval (f ∘ m) := by
+private theorem eval_map (m : α → β) (f : β → Bool) (g : Gate α) : (g.map m).eval f = g.eval (f ∘ m)
+    := by
   rcases g with ⟨o, L⟩
   cases o <;> simp [map, eval, Function.comp_def]
 

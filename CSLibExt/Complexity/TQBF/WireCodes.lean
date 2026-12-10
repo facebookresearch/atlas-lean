@@ -38,7 +38,8 @@ private theorem code3_inj {t f₁ f₂ f₃ t' g₁ g₂ g₃ : ℕ} (ht : t < 1
   rw [Nat.pair_eq_pair] at h3
   exact ⟨h1, rfl, h3⟩
 
-private theorem code3_lt {t f₁ f₂ f₃ M : ℕ} (ht : t < 16) (h₁ : f₁ < M) (h₂ : f₂ < M) (h₃ : f₃ < M) :
+private theorem code3_lt {t f₁ f₂ f₃ M : ℕ} (ht : t < 16) (h₁ : f₁ < M) (h₂ : f₂ < M) (h₃ : f₃ < M)
+    :
     code3 t f₁ f₂ f₃ < 16 * (M ^ 2 + 1) ^ 2 := by
   unfold code3
   have hp := Nat.pair_lt_max_add_one_sq f₂ f₃

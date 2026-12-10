@@ -102,7 +102,8 @@ private theorem qPrefix_eq (n : ℕ) :
 /-! ### The level clauses -/
 
 private theorem lvlsMat_eq (n : ℕ) :
-    lvlsMat (WN c b n) (b.levels n) 0 = lvlN c b n (List.range (WN c b n)) (List.range (b.levels n)) := by
+    lvlsMat (WN c b n) (b.levels n) 0 = lvlN c b n (List.range (WN c b n)) (List.range (b.levels n))
+        := by
   simp only [lvlsMat, lvlN, Nat.sub_zero, range'_zero]
   apply List.flatMap_congr
   intro r _
@@ -390,7 +391,8 @@ private theorem outG_idx (bt : (𝒫).BlockBit) : (𝒫).outG bt.idx = (𝒫).ou
   simp only [Prm.outG, h, ↓reduceDIte]
   rw [Bit.idx_injective h.choose_spec]
 
-private theorem yLoc_idx (bt : (𝒫).BlockBit) : yLoc (𝒫).width ℐ bt.idx = yBN c b x.length + bt.code := by
+private theorem yLoc_idx (bt : (𝒫).BlockBit) : yLoc (𝒫).width ℐ bt.idx = yBN c b x.length + bt.code
+    := by
   rw [yLoc_eq]; rfl
 
 private theorem o_st (q : Fin (𝒫).states) :
@@ -457,17 +459,21 @@ private theorem finRange_W : List.finRange (𝒫).width = (allBits c b x).map Bi
     Nat.add_zero]
   rw [show (fun q : Fin (𝒫).states => (q : ℕ)) = fun q : Fin (𝒫).states => id (q : ℕ) from rfl,
     map_finRange, map_finRange, List.map_id]
-  rw [show (List.finRange (𝒫).tapes).flatMap (fun i : Fin (𝒫).tapes => (List.finRange (𝒫).window).flatMap
+  rw [show (List.finRange (𝒫).tapes).flatMap (fun i : Fin (𝒫).tapes => (List.finRange
+      (𝒫).window).flatMap
       fun u : Fin (𝒫).window => [(𝒫).states + (𝒫).positions + 2 + 2 * ((i : ℕ) * (𝒫).window + u),
         (𝒫).states + (𝒫).positions + 2 + 2 * ((i : ℕ) * (𝒫).window + u) + 1]) =
       List.range' ((𝒫).states + (𝒫).positions + 2) (2 * ((𝒫).tapes * (𝒫).window)) by
     rw [← flatMap_cellCodes, ← flatMap_finRange]
     apply List.flatMap_congr
     intro i _
-    exact flatMap_finRange (𝒫).window (fun u => [(𝒫).states + (𝒫).positions + 2 + 2 * ((i : ℕ) * (𝒫).window + u),
+    exact flatMap_finRange (𝒫).window (fun u => [(𝒫).states + (𝒫).positions + 2 + 2 * ((i : ℕ) *
+        (𝒫).window + u),
       (𝒫).states + (𝒫).positions + 2 + 2 * ((i : ℕ) * (𝒫).window + u) + 1])]
-  rw [show [(𝒫).states + (𝒫).positions, (𝒫).states + (𝒫).positions + 1] = List.range' ((𝒫).states + (𝒫).positions) 2 from rfl,
-    show (List.range (𝒫).positions).map (fun p => (𝒫).states + p) = List.range' (𝒫).states (𝒫).positions from
+  rw [show [(𝒫).states + (𝒫).positions, (𝒫).states + (𝒫).positions + 1] = List.range' ((𝒫).states +
+      (𝒫).positions) 2 from rfl,
+    show (List.range (𝒫).positions).map (fun p => (𝒫).states + p) = List.range' (𝒫).states
+        (𝒫).positions from
       List.range'_eq_map_range.symm, List.range_eq_range', List.range_eq_range',
     List.range'_append_1, List.range'_append_1]
   have h := @List.range'_append_1 0 (𝒫).states ((𝒫).positions + (2 + 2 * ((𝒫).tapes * (𝒫).window)))
@@ -499,7 +505,8 @@ private theorem stepCNF_eq :
 
 end Fixed
 
-/-- **The reduction is its explicit form.** -/
+/-- **The reduction is its explicit form.** For every $x$,
+`reduce c b x = bitEncode (reduceN c b x)`. -/
 theorem reduce_eq (x : List Bool) : Machine.reduce c b x = bitEncode (reduceN c b x) := by
   unfold Machine.reduce reduceN
   congr 2

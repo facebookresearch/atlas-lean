@@ -63,7 +63,8 @@ private theorem evalQBF_exBlock (a n : ℕ) (rest : List (Bool × ℕ)) (φ : CN
 private theorem map_snd_exBlock (a n : ℕ) : (exBlock a n).map Prod.snd = List.range' a n := by
   simp [exBlock]
 
-private theorem mem_exBlock {a n : ℕ} {p : Bool × ℕ} (h : p ∈ exBlock a n) : a ≤ p.2 ∧ p.2 < a + n := by
+private theorem mem_exBlock {a n : ℕ} {p : Bool × ℕ} (h : p ∈ exBlock a n) : a ≤ p.2 ∧ p.2 < a + n
+    := by
   simp only [exBlock, List.mem_map, List.mem_range'_1] at h
   obtain ⟨v, hv, rfl⟩ := h
   exact hv
@@ -479,9 +480,9 @@ theorem evalQBF_levels (F : (Fin W → Bool) → Fin W → Bool) (step : CNF)
 
 /-- **The reachability formula.** Let the acceptance formula `acc` mention only variables below
 $W$, and let the step formula, with its $G$ auxiliary variables quantified existentially, hold
-exactly when the next block at depth $I$ is $F$ of the current block at depth $I$. Then the
-reachability formula holds under every assignment iff $F^{2^I}(a_0)$, extended by false, satisfies
-`acc`. -/
+exactly when the next block at depth $I$ is $F$ of the current block at depth $I$. Then for every
+assignment $\sigma$, the reachability formula holds under $\sigma$ iff $F^{2^I}(a_0)$, extended by
+false, satisfies `acc`. -/
 theorem evalQBF_qPrefix (F : (Fin W → Bool) → Fin W → Bool) (a₀ : Fin W → Bool)
     (acc step : CNF) (hacc : ∀ c ∈ acc, ∀ l ∈ c, l.1 < W)
     (hstep : ∀ σ, EvalQBF (exBlock (auxBase W I) G) step σ ↔
@@ -525,7 +526,7 @@ theorem evalQBF_qPrefix (F : (Fin W → Bool) → Fin W → Bool) (a₀ : Fin W 
   have hacc' : ∀ τ : ℕ → Bool, CNF.Satisfies (τ ∘ (W + ·)) acc ↔
       CNF.Satisfies (blkExt W fun j => τ (yLoc W 0 j)) acc := by
     intro τ
-    refine satisfies_congr fun c hc l hl => ?_
+    refine satisfies_congr_iff fun c hc l hl => ?_
     have := hacc c hc l hl
     simp only [Function.comp, blkExt, this, ↓reduceDIte, yLoc]
   simp only [hinit, hacc']

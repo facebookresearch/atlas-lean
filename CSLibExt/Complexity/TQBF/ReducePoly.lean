@@ -11,15 +11,17 @@ public import CSLibExt.Complexity.TQBF.Reduction
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 
 /-!
-# An explicit form of the reduction to TQBF, computed through raw encodings
+# An explicit form of the reduction to TQBF, in polynomial time
 
 The reduction `Machine.reduce c b` writes the reachability formula of the step circuit of a code
 `c`. This file restates that formula with natural-number indices only: the sizes (`mN`, `DN`,
-`WN`, `IN`, `GN`), the block positions and wire numbers, the gates of the step circuit with their
+`WN`, `GN`), the block positions and wire numbers, the gates of the step circuit with their
 inputs numbered (`clInS`, …, `outCell`), and the whole prefix and matrix (`prefixN`, `matrixN`),
-taking the lists `List.range m`, `List.range D`, … as arguments. Each piece is computed through
-raw encodings (`IsPolyTime`), so `reduceN` is polynomial-time (`isPolyTime_reduceN`). The equality with
-`Machine.reduce` is in `CSLibExt.Complexity.TQBF.ReduceEq`.
+taking the lists `List.range m`, `List.range D`, … as arguments. Each piece is polynomial-time
+(`IsPolyTime`), by `fun_prop` with the closure lemmas of
+`CSLibExt.Computability.Complexity.PolynomialEncoding.FunProp` and `.BinaryArithmetic`. The
+equality with `Machine.reduce` is in `CSLibExt.Complexity.TQBF.ReduceEq`, and the polynomial time
+of `reduceN` itself in `CSLibExt.Complexity.TQBF.PSPACEHard`.
 -/
 
 @[expose] public section
@@ -59,7 +61,7 @@ def yBN (n : ℕ) : ℕ := xBN c b n + WN c b n
 def cellN (n i u : ℕ) (bb : Bool) : ℕ :=
   c.stateBound + mN n + 2 + 2 * (i * DN b n + u) + bb.toNat
 
-/-- The code of a signal: `code3 2` of its fields. -/
+/-- The code of a signal $s$ with fields $(f_1, f_2, f_3)$: $\mathrm{code3}(2, f_1, f_2, f_3)$. -/
 def sigC (s : Sig k) : ℕ := code3 2 s.fields.1 s.fields.2.1 s.fields.2.2
 
 /-! ### Clauses -/
@@ -74,7 +76,8 @@ def defC (y : ℕ) (o : Bool) (L : List (ℕ × Bool)) : CNF :=
 theorem defC_eq (y : ℕ) (o : Bool) (L : List (ℕ × Bool)) : defC y o L = defClauses y (o, L) := by
   cases o <;> rfl
 
-theorem isPolyTime_defCBase : IsPolyTime (fun t : ℕ × Bool × List (ℕ × Bool) => defC t.1 t.2.1 t.2.2) :=
+theorem isPolyTime_defCBase : IsPolyTime (fun t : ℕ × Bool × List (ℕ × Bool) => defC t.1 t.2.1
+    t.2.2) :=
   by unfold defC; fun_prop
 
 @[fun_prop]
@@ -97,6 +100,7 @@ variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] {f : 
 @[fun_prop] theorem isPolyTime_levels (hf : IsPolyTime f) :
     IsPolyTime (fun a => b.levels (f a)) := by
   unfold Bounds.levels; fun_prop
+omit [Inhabited α] [PolyDecode α] in
 @[fun_prop] theorem isPolyTime_mN (hf : IsPolyTime f) : IsPolyTime (fun a => mN (f a)) := by
   unfold mN; fun_prop
 @[fun_prop] theorem isPolyTime_DN (hf : IsPolyTime f) : IsPolyTime (fun a => DN b (f a)) := by
@@ -135,12 +139,13 @@ def symIs (x : List Bool) (p : ℕ) : Option Bool → Bool
   | none => decide (p = 0) || decide (x.length < p)
   | some bb => !decide (p = 0) && decide (p ≤ x.length) && (x.getD (p - 1) false == bb)
 
-theorem isPolyTime_symIs (a : Option Bool) : IsPolyTime (fun q : List Bool × ℕ => symIs q.1 q.2 a) := by
+theorem isPolyTime_symIs (a : Option Bool) : IsPolyTime (fun q : List Bool × ℕ => symIs q.1 q.2 a)
+    := by
   cases a with
   | none => unfold symIs; fun_prop
   | some bb => unfold symIs; fun_prop
 
-/-- The clauses of the wire $\mathrm{inS}(a)$: OR of the input-head bits $p < m$ with symbol $a$. -/
+-- The clauses of the wire $\mathrm{inS}(a)$: OR of the input-head bits $p < m$ with symbol $a$.
 def clInS (n : ℕ) (x : List Bool) (rm : List ℕ) (a : Option Bool) : CNF :=
   defC (auxN c b n + code3 0 (ob a) 0 0) false
     ((rm.filter fun p => symIs x p a).map fun p => (xBN c b n + (c.stateBound + p), true))
@@ -154,7 +159,7 @@ theorem isPolyTime_clInS (a : Option Bool) :
   unfold clInS
   fun_prop
 
-/-- The literals reading a head symbol of tape $i$, numbered. -/
+-- The literals reading a head symbol of tape $i$, numbered.
 def readN (n i : ℕ) : Option Bool → List (ℕ × Bool)
   | none => [(xBN c b n + cellN c b n i (2 * b.space n) false, false)]
   | some bb => [(xBN c b n + cellN c b n i (2 * b.space n) false, true),
@@ -163,7 +168,7 @@ def readN (n i : ℕ) : Option Bool → List (ℕ × Bool)
 theorem isPolyTime_readN (i : ℕ) (w : Option Bool) : IsPolyTime (fun n => readN c b n i w) := by
   cases w <;> (unfold readN; fun_prop)
 
-/-- The clauses of the wire $\mathrm{sit}(t)$, numbered. -/
+-- The clauses of the wire $\mathrm{sit}(t)$, numbered.
 noncomputable def clSit (n : ℕ) (t : Fin c.table.length) : CNF :=
   if (c.table[t]).1.1 < c.stateBound ∧
       ∀ t' : Fin c.table.length, t' < t → (c.table[t']).1 ≠ (c.table[t]).1 then
@@ -182,25 +187,26 @@ theorem isPolyTime_clSit (t : Fin c.table.length) : IsPolyTime (fun n => clSit c
     fun_prop
   · fun_prop
 
-/-- The clauses of the wire $\mathrm{sig}(s)$, numbered. -/
+-- The clauses of the wire $\mathrm{sig}(s)$, numbered.
 def clSig (n : ℕ) (s : Sig k) : CNF :=
   defC (auxN c b n + sigC s) false
     (((List.finRange c.table.length).filter fun t => sigB s (c.table[t]).2).map
       fun t : Fin c.table.length => (auxN c b n + code3 1 t.val 0 0, true))
 
 theorem isPolyTime_clSig (s : Sig k) : IsPolyTime (fun n => clSig c b n s) := by
-  have := isPolyTime_map_const ((List.finRange c.table.length).filter fun t => sigB s (c.table[t]).2)
+  have := isPolyTime_map_const ((List.finRange c.table.length).filter fun t => sigB s
+      (c.table[t]).2)
     (h := fun (t : Fin c.table.length) n => (auxN c b n + code3 1 t.val 0 0, true))
     (fun _ _ => by fun_prop)
   unfold clSig
   fun_prop
 
-/-- The clauses of the wire $\mathrm{keep}(i, b)$, numbered. -/
+-- The clauses of the wire $\mathrm{keep}(i, b)$, numbered.
 def clKeep (n i : ℕ) (bb : Bool) : CNF :=
   defC (auxN c b n + code3 3 i bb.toNat 0) true
     [(auxN c b n + code3 2 5 i 0, false), (xBN c b n + cellN c b n i (2 * b.space n) bb, true)]
 
-/-- The clauses of the wire $\mathrm{hc}(i, b)$, numbered. -/
+-- The clauses of the wire $\mathrm{hc}(i, b)$, numbered.
 def clHc (n i : ℕ) : Bool → CNF
   | false => defC (auxN c b n + code3 4 i 0 0) false
       [(auxN c b n + code3 2 4 i 1, true), (auxN c b n + code3 2 4 i 2, true),
@@ -208,97 +214,98 @@ def clHc (n i : ℕ) : Bool → CNF
   | true => defC (auxN c b n + code3 4 i 1 0) false
       [(auxN c b n + code3 2 4 i 2, true), (auxN c b n + code3 3 i 1 0, true)]
 
-/-- The clauses of the wire $\mathrm{aL}(p)$, numbered. -/
+-- The clauses of the wire $\mathrm{aL}(p)$, numbered.
 def clAL (n p : ℕ) : CNF :=
   defC (auxN c b n + code3 5 p 0 0) true
     [(auxN c b n + code3 2 0 0 0, true), (xBN c b n + (c.stateBound + p), true)]
 
-/-- The clauses of the wire $\mathrm{aR}(p)$, numbered. -/
+-- The clauses of the wire $\mathrm{aR}(p)$, numbered.
 def clAR (n p : ℕ) : CNF :=
   defC (auxN c b n + code3 6 p 0 0) true
     [(auxN c b n + code3 2 1 0 0, true), (xBN c b n + (c.stateBound + p), true)]
 
-/-- The clauses of the wire $\mathrm{aS}(p)$, numbered. -/
+-- The clauses of the wire $\mathrm{aS}(p)$, numbered.
 def clAS (n p : ℕ) : CNF :=
   defC (auxN c b n + code3 7 p 0 0) true
     [(auxN c b n + code3 2 0 0 0, false), (auxN c b n + code3 2 1 0 0, false),
       (xBN c b n + (c.stateBound + p), true)]
 
-/-- The literal on bit $b$ of cell $v$ of tape $i$ after the write, numbered. -/
+-- The literal on bit $b$ of cell $v$ of tape $i$ after the write, numbered.
 def oldN (n i v : ℕ) (bb : Bool) : ℕ × Bool :=
   cond (decide (v = (2 * b.space n))) (auxN c b n + code3 4 i bb.toNat 0, true)
     (xBN c b n + cellN c b n i v bb, true)
 
-/-- The clauses of the wire $\mathrm{cL}(i, u, b)$, numbered. -/
+-- The clauses of the wire $\mathrm{cL}(i, u, b)$, numbered.
 def clCL (n i u : ℕ) (bb : Bool) : CNF :=
   defC (auxN c b n + code3 8 i u bb.toNat) (!decide (u = 0))
     (cond (decide (u = 0)) [] [(auxN c b n + code3 2 2 i 0, true), oldN c b n i (u - 1) bb])
 
-/-- The clauses of the wire $\mathrm{cR}(i, u, b)$, numbered. -/
+-- The clauses of the wire $\mathrm{cR}(i, u, b)$, numbered.
 def clCR (n i u : ℕ) (bb : Bool) : CNF :=
   defC (auxN c b n + code3 9 i u bb.toNat) (!decide (u + 1 = DN b n))
     (cond (decide (u + 1 = DN b n)) []
       [(auxN c b n + code3 2 3 i 0, true), oldN c b n i (u + 1) bb])
 
-/-- The clauses of the wire $\mathrm{cS}(i, u, b)$, numbered. -/
+-- The clauses of the wire $\mathrm{cS}(i, u, b)$, numbered.
 def clCS (n i u : ℕ) (bb : Bool) : CNF :=
   defC (auxN c b n + code3 10 i u bb.toNat) true
     [(auxN c b n + code3 2 2 i 0, false), (auxN c b n + code3 2 3 i 0, false),
       oldN c b n i u bb]
 
-/-- The clauses of the wire $\mathrm{oK}$, numbered. -/
+-- The clauses of the wire $\mathrm{oK}$, numbered.
 def clOK (n : ℕ) : CNF :=
   defC (auxN c b n + code3 11 0 0 0) true
     [(xBN c b n + (c.stateBound + mN n), true), (xBN c b n + (c.stateBound + mN n + 1), true)]
 
-/-- The clauses of the wire $\mathrm{oN}$, numbered. -/
+-- The clauses of the wire $\mathrm{oN}$, numbered.
 def clON (n : ℕ) : CNF :=
   defC (auxN c b n + code3 12 0 0 0) true
     [(xBN c b n + (c.stateBound + mN n), false), (auxN c b n + code3 2 6 1 0, true)]
 
 /-! ### Output gates, numbered -/
 
-/-- The output clauses of state bit $q$. -/
+-- The output clauses of state bit $q$.
 def outSt (n : ℕ) (q : Fin c.stateBound) : CNF :=
   defC (yBN c b n + q) false
     (((List.finRange c.table.length).filter
       fun t => decide ((c.table[t]).2.next = some (q : ℕ))).map
         fun t : Fin c.table.length => (auxN c b n + code3 1 t.val 0 0, true))
 
-/-- The input head move, with arithmetic in place of the case split. -/
+/-- The input head move: $\mathrm{moveN}(n, q, v)$ is $q - 1$ for $v = 0$, $q$ for $v = 1$ and
+$\min(q + 1, n + 1)$ otherwise. -/
 def moveN (n q mv : ℕ) : ℕ :=
   cond (decide (mv = 0)) (q - 1) (cond (decide (mv = 1)) q
     (cond (decide (q + 1 < n + 1)) (q + 1) (n + 1)))
 
-/-- The literals contributed by input-head position $q$ to the output gate of position $p$. -/
+-- The literals contributed by input-head position $q$ to the output gate of position $p$.
 def ipLits (n q p : ℕ) : List (ℕ × Bool) :=
   cond (decide (moveN n q 0 = p)) [(auxN c b n + code3 5 q 0 0, true)] [] ++
     cond (decide (moveN n q 2 = p)) [(auxN c b n + code3 6 q 0 0, true)] [] ++
     cond (decide (q = p)) [(auxN c b n + code3 7 q 0 0, true)] []
 
-/-- The output clauses of input-head bit $p$. -/
+-- The output clauses of input-head bit $p$.
 def outIp (n : ℕ) (rm : List ℕ) (p : ℕ) : CNF :=
   defC (yBN c b n + (c.stateBound + p)) false (rm.flatMap fun q => ipLits c b n q p)
 
-/-- The output clauses of bit $b$ of cell $u$ of tape $i$. -/
+-- The output clauses of bit $b$ of cell $u$ of tape $i$.
 def outCell (n i u : ℕ) (bb : Bool) : CNF :=
   defC (yBN c b n + cellN c b n i u bb) false
     [(auxN c b n + code3 8 i u bb.toNat, true), (auxN c b n + code3 9 i u bb.toNat, true),
       (auxN c b n + code3 10 i u bb.toNat, true)]
 
-/-- The output clauses of the output-written bit. -/
+-- The output clauses of the output-written bit.
 def outOw (n : ℕ) : CNF :=
   defC (yBN c b n + (c.stateBound + mN n)) false
     [(xBN c b n + (c.stateBound + mN n), true), (auxN c b n + code3 2 6 0 0, true),
       (auxN c b n + code3 2 6 1 0, true)]
 
-/-- The output clauses of the first-output-bit bit. -/
+-- The output clauses of the first-output-bit bit.
 def outOv (n : ℕ) : CNF :=
   defC (yBN c b n + (c.stateBound + mN n + 1)) false
     [(auxN c b n + code3 11 0 0 0, true), (auxN c b n + code3 12 0 0 0, true)]
 
 
-/-! ### The pieces are computed through raw encodings -/
+/-! ### The pieces are polynomial-time -/
 
 section Pieces
 
@@ -318,8 +325,9 @@ theorem isPolyTime_clHc (i : ℕ) (bb : Bool) : IsPolyTime (fun n => clHc c b n 
 @[fun_prop] theorem isPolyTime_clAS (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun a => clAS c b (f a) (g a)) := by unfold clAS; fun_prop
 
-@[fun_prop] theorem isPolyTime_oldN {r : α → ℕ} (hf : IsPolyTime f) (hg : IsPolyTime g) (hr : IsPolyTime r)
-    (hb : IsPolyTime bb) : IsPolyTime (fun a => oldN c b (f a) (g a) (r a) (bb a)) := by
+@[fun_prop] theorem isPolyTime_oldN {r : α → ℕ} (hf : IsPolyTime f) (hg : IsPolyTime g)
+    (hr : IsPolyTime r) (hb : IsPolyTime bb) :
+    IsPolyTime (fun a => oldN c b (f a) (g a) (r a) (bb a)) := by
   unfold oldN; fun_prop
 
 @[fun_prop] theorem isPolyTime_clCL (hf : IsPolyTime f) (hg : IsPolyTime g) (hh : IsPolyTime h)
@@ -359,9 +367,11 @@ theorem isPolyTime_outSt (q : Fin c.stateBound) : IsPolyTime (fun n => outSt c b
 @[fun_prop] theorem isPolyTime_outCell (hf : IsPolyTime f) (hg : IsPolyTime g) (hh : IsPolyTime h)
     (hb : IsPolyTime bb) : IsPolyTime (fun a => outCell c b (f a) (g a) (h a) (bb a)) := by
   unfold outCell; fun_prop
-@[fun_prop] theorem isPolyTime_outOw (hf : IsPolyTime f) : IsPolyTime (fun a => outOw c b (f a)) := by
+@[fun_prop] theorem isPolyTime_outOw (hf : IsPolyTime f) : IsPolyTime (fun a => outOw c b (f a)) :=
+    by
   unfold outOw; fun_prop
-@[fun_prop] theorem isPolyTime_outOv (hf : IsPolyTime f) : IsPolyTime (fun a => outOv c b (f a)) := by
+@[fun_prop] theorem isPolyTime_outOv (hf : IsPolyTime f) : IsPolyTime (fun a => outOv c b (f a)) :=
+    by
   unfold outOv; fun_prop
 
 @[fun_prop] theorem isPolyTime_lvlBase (hf : IsPolyTime f) (hg : IsPolyTime g) :
@@ -375,27 +385,27 @@ end Pieces
 
 /-! ### The formula -/
 
-/-- The clauses of the input-symbol wires. -/
+-- The clauses of the input-symbol wires.
 def wInS (n : ℕ) (x : List Bool) (rm : List ℕ) : CNF := obs.flatMap fun a => clInS c b n x rm a
 
-/-- The clauses of the table-entry wires. -/
+-- The clauses of the table-entry wires.
 noncomputable def wSit (n : ℕ) : CNF :=
   (List.finRange c.table.length).flatMap fun t => clSit c b n t
 
-/-- The clauses of the signal wires. -/
+-- The clauses of the signal wires.
 def wSig (n : ℕ) : CNF := (allSig k).flatMap fun s => clSig c b n s
 
-/-- The clauses of the keep and head-cell wires. -/
+-- The clauses of the keep and head-cell wires.
 def wKeepHc (n : ℕ) : CNF :=
   ((List.finRange k).flatMap fun i : Fin k => clKeep c b n i false ++ clKeep c b n i true) ++
     (List.finRange k).flatMap fun i : Fin k => clHc c b n i false ++ clHc c b n i true
 
-/-- The clauses of the input-head move wires. -/
+-- The clauses of the input-head move wires.
 def wA (n : ℕ) (rm : List ℕ) : CNF :=
   (rm.flatMap fun p => clAL c b n p) ++
     ((rm.flatMap fun p => clAR c b n p) ++ rm.flatMap fun p => clAS c b n p)
 
-/-- The clauses of the moved-cell wires. -/
+-- The clauses of the moved-cell wires.
 def wCells (n : ℕ) (rD : List ℕ) : CNF :=
   ((List.finRange k).flatMap fun i : Fin k =>
       rD.flatMap fun u => clCL c b n i u false ++ clCL c b n i u true) ++
@@ -404,22 +414,22 @@ def wCells (n : ℕ) (rD : List ℕ) : CNF :=
     (List.finRange k).flatMap fun i : Fin k =>
       rD.flatMap fun u => clCS c b n i u false ++ clCS c b n i u true)
 
-/-- The output clauses of the state bits. -/
+-- The output clauses of the state bits.
 def oSt (n : ℕ) : CNF := (List.finRange c.stateBound).flatMap fun q => outSt c b n q
 
-/-- The output clauses of the other bits. -/
+-- The output clauses of the other bits.
 def oRest (n : ℕ) (rm rD : List ℕ) : CNF :=
   (rm.flatMap fun p => outIp c b n rm p) ++ ((outOw c b n ++ outOv c b n) ++
     (List.finRange k).flatMap fun i : Fin k =>
       rD.flatMap fun u => outCell c b n i u false ++ outCell c b n i u true)
 
-/-- The step formula with natural-number indices: the Tseitin clauses of every internal wire, in
-the order of `allNm`, then of every output bit, in increasing position. -/
+-- The step formula with natural-number indices: the Tseitin clauses of every internal wire, in
+-- the order of `allNm`, then of every output bit, in increasing position.
 noncomputable def stepN (n : ℕ) (x : List Bool) (rm rD : List ℕ) : CNF :=
   wInS c b n x rm ++ (wSit c b n ++ (wSig c b n ++ (wKeepHc c b n ++ (wA c b n rm ++
     (wCells c b n rD ++ ((clOK c b n ++ clON c b n) ++ (oSt c b n ++ oRest c b n rm rD)))))))
 
-/-- The clauses of the levels with natural-number indices. -/
+-- The clauses of the levels with natural-number indices.
 def lvlN (n : ℕ) (rW rI : List ℕ) : CNF :=
   rI.flatMap fun r => rW.flatMap fun j =>
     muxClauses (lvlBase (WN c b n) r + WN c b n + 1 + j) (lvlBase (WN c b n) r + WN c b n)
@@ -429,17 +439,17 @@ def lvlN (n : ℕ) (rW rI : List ℕ) : CNF :=
       (cond (decide (r = 0)) (WN c b n + j) (lvlBase (WN c b n) (r - 1) + 2 * WN c b n + 1 + j))
       (lvlBase (WN c b n) r + j)
 
-/-- The initial clauses: the block of the initial configuration, whose true bits are state $0$
-(position $0$) and input head $1$ (position $N + 1$). -/
+-- The initial clauses: the block of the initial configuration, whose true bits are state $0$
+-- (position $0$) and input head $1$ (position $N + 1$).
 def initN (rW : List ℕ) : CNF :=
   rW.map fun j => [(j, decide (j = 0) || decide (j = c.stateBound + 1))]
 
-/-- The matrix of the reduction with natural-number indices. -/
+-- The matrix of the reduction with natural-number indices.
 noncomputable def matrixN (n : ℕ) (x : List Bool) (rm rD rW rI : List ℕ) : CNF :=
   (initN c rW ++ [[(WN c b n + (c.stateBound + mN n + 1), true)]]) ++
     (lvlN c b n rW rI ++ stepN c b n x rm rD)
 
-/-- The prefix of the reduction with natural-number indices. -/
+-- The prefix of the reduction with natural-number indices.
 def prefixN (n : ℕ) (rW r2W rI rG : List ℕ) : List (Bool × ℕ) :=
   r2W.map (fun v => (true, v)) ++
     ((rI.flatMap fun r => rW.map (fun v => (true, lvlBase (WN c b n) r + v)) ++
@@ -447,8 +457,9 @@ def prefixN (n : ℕ) (rW r2W rI rG : List ℕ) : List (Bool × ℕ) :=
         r2W.map (fun v => (true, lvlBase (WN c b n) r + WN c b n + 1 + v))) ++
       rG.map fun v => (true, auxN c b n + v))
 
-/-- **The reduction with natural-number indices.** For $x$ of length $n$, the pair (prefix,
-matrix) built from the ranges of $m$, $D$, $W$, $I$, $G$ and $2W$. -/
+/-- **The reduction with natural-number indices.** For $x$ of length $n$, writing $[0, a)$ for
+`List.range a`: $\mathrm{reduceN}(x) = (\mathrm{prefixN}(n, [0, W), [0, 2W), [0, I), [0, G)),
+\mathrm{matrixN}(n, x, [0, m), [0, D), [0, W), [0, I)))$. -/
 noncomputable def reduceN (x : List Bool) : List (Bool × ℕ) × CNF :=
   (prefixN c b x.length (List.range (WN c b x.length)) (List.range (2 * WN c b x.length))
       (List.range (b.levels x.length)) (List.range (GN c b x.length)),
@@ -481,7 +492,8 @@ variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] {f : 
   unfold wSig
   exact h
 
-@[fun_prop] theorem isPolyTime_wKeepHc (hf : IsPolyTime f) : IsPolyTime (fun a => wKeepHc c b (f a)) := by
+@[fun_prop] theorem isPolyTime_wKeepHc (hf : IsPolyTime f) : IsPolyTime (fun a => wKeepHc c b (f a))
+    := by
   have h4 := isPolyTime_flatMap_const (List.finRange k)
     (h := fun (i : Fin k) a => clKeep c b (f a) i false ++ clKeep c b (f a) i true)
     (fun i _ => by fun_prop)
@@ -536,7 +548,8 @@ variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] {f : 
 
 end Step
 
-theorem isPolyTime_matrixN : IsPolyTime (fun e : ℕ × List Bool × List ℕ × List ℕ × List ℕ × List ℕ =>
+theorem isPolyTime_matrixN :
+    IsPolyTime (fun e : ℕ × List Bool × List ℕ × List ℕ × List ℕ × List ℕ =>
     matrixN c b e.1 e.2.1 e.2.2.1 e.2.2.2.1 e.2.2.2.2.1 e.2.2.2.2.2) := by
   unfold matrixN initN lvlN
   fun_prop
