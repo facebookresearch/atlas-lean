@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasChooseTwoSignConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "010a529e48f614972abc49076909d5003e35e5adfe62abb278fac7e2b929c430", "rationale": "Move and prove lucasU_lucasV_sum_choose_sign_choose_two from WantedExt/NumberTheory/Recurrences/SecondOrderBinomialSumsWanted.lean, preserving its name, statement and docstring. The moved docstring retains editorial changes whose backport remains pending. Also: proof refactor — reuse symmetric-weight Lucas convolution in choose-two sign sums (quality pass); no statement or docstring changes."}
+  ]
+}
