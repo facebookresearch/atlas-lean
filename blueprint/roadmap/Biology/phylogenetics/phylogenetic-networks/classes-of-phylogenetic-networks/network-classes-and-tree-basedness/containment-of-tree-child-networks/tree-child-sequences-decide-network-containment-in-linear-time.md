@@ -12,7 +12,10 @@ where a cherry-picking sequence is *minimal* for $N$ if it reduces $N$ and each 
 
 ## Depends on
 
-- [Minimal cherry-picking sequences and reconstructible network classes](minimal-cherry-picking-sequences-and-reconstructible-network-classes.md)
+- [Minimal reducing sequence is a CPS of size n+r-1](minimal-reducing-sequence-is-a-cps-of-size-n-r-1.md)
+- [Order of cherry picking does not matter](order-of-cherry-picking-does-not-matter.md)
+- [Unique smallest CPS and unique CPN per CPS](unique-smallest-cps-and-unique-cpn-per-cps.md)
+- [Smallest CPS determines CPN isomorphism](smallest-cps-determines-cpn-isomorphism.md)
 
 ## Expansion
 
