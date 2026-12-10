@@ -9,6 +9,7 @@
 - [Coding](part-02/coding/README.md)
 - [Cov Lower Bound](part-02/cov-lower-bound/README.md)
 - [Decision Tree Reindex](part-02/decision-tree-reindex/README.md)
+- [Dynamic Graph](part-02/dynamic-graph/README.md)
 - [Per Label Measurement](part-02/per-label-measurement/README.md)
 - [Revealment](part-02/revealment/README.md)
 - [Revealment Construction](part-02/revealment-construction/README.md)
@@ -18,3 +19,4 @@
 - [LTLModel Checking Wanted](part-02/ltl-model-checking-wanted.md)
 - [Eilenberg's variety theorem](part-02/eilenberg-correspondence.md)
 - [Schützenberger's theorem, converse direction: aperiodic syntactic monoid implies star-free](part-02/schutzenberger-converse.md)
+- [Hindman](part-02/exists-computable-coloring-no-pi-three-h.md)

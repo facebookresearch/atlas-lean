@@ -23,17 +23,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ChainsUnitTaskTardinessWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitChainsTotalTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsTotalTardiness
-
-open PrecedenceUnitTaskTardiness (PrecedenceUnitTaskTardinessInstance Prec)
-open SequencingToMinimizeWeightedTardiness (Task taskLength weight deadline)
-open ChainsUnitTaskTardiness (IsChainLike)
 
 /-!
 # TWO PARALLEL MACHINES, UNIT CHAINS, TOTAL TARDINESS `P2|chains;p_i=1|ΣT_i` is NP-complete
@@ -50,7 +44,7 @@ justified by the single-machine problem `1|chains;p_i=1|ΣT_i`, which Leung and 
 NP-hard in the strong sense.
 
 Encoding. The jobs, due dates, precedence relation and bound are an instance of
-`1|chains;p_j=1|ΣT_j` (`ChainsUnitTaskTardinessWanted`): jobs are listed one per entry as
+`1|chains;p_j=1|ΣT_j` (`ChainsUnitTaskTardinessDefs`): jobs are listed one per entry as
 `(l, w, d)` triples with length and weight `1`, and the pairs `(t, t')` with `t → t'` name jobs and
 form a strict partial order that is chain-like (`IsChainLike`). That module's well-formedness also
 asks for positive due dates and `0 < K` (from Garey and Johnson's [SS5]), which this problem does
@@ -71,34 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: every job has length and weight `1`, every listed pair names
-two jobs, the listed pairs form a strict partial order, and the order is chain-like. Due dates
-and `K` are arbitrary natural numbers. -/
-def WellFormed (i : PrecedenceUnitTaskTardinessInstance) : Prop :=
-  (∀ x ∈ i.1.1, x.1 = 1 ∧ x.2.1 = 1) ∧
-    (∀ p ∈ i.2, p.1 < i.1.1.length ∧ p.2 < i.1.1.length) ∧
-    IsStrictOrder (Task i.1) (Prec i) ∧ IsChainLike i
-
-/-- Some two-machine schedule (at every time `u` at most two jobs with `σ(t) ≤ u < σ(t) + l(t)`)
-obeys the precedence constraints and has total tardiness at most `K`: the sum, over the jobs with
-`σ(t) + l(t) > d(t)`, of `(σ(t) + l(t) - d(t)) · w(t)` is at most `K`. -/
-def TwoProcessorUnitChainsTotalTardinessFeasible (i : PrecedenceUnitTaskTardinessInstance) :
-    Prop :=
-  ∃ σ : Task i.1 → ℕ,
-    (∀ u, (Finset.univ.filter fun t => σ t ≤ u ∧ u < σ t + taskLength i.1 t).card ≤ 2) ∧
-    (∀ t t', Prec i t t' → σ t + taskLength i.1 t ≤ σ t') ∧
-    ∑ t ∈ Finset.univ.filter (fun t => deadline i.1 t < σ t + taskLength i.1 t),
-      (σ t + taskLength i.1 t - deadline i.1 t) * weight i.1 t ≤ i.1.2
-
-open Classical in
-/-- `P2|chains;p_i=1|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def twoProcessorUnitChainsTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceUnitTaskTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorUnitChainsTotalTardinessFeasible i)
-  | none => false
 
 /-- **TWO PARALLEL MACHINES, UNIT CHAINS, TOTAL TARDINESS `P2|chains;p_i=1|ΣT_i` belongs to NP.**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

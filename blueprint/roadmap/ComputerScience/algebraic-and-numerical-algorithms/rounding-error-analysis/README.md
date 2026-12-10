@@ -59,6 +59,10 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 
 - [Softmax and log-sum-exp](softmax-and-log-sum-exp/README.md)
 
+## Orthogonal factorizations
+
+- [Orthogonal and Cholesky backward stability](orthogonal-and-cholesky-backward-stability/README.md)
+
 ## Related topics
 
 - [Floating-point rounding](../floating-point-rounding/README.md): the rounding model.

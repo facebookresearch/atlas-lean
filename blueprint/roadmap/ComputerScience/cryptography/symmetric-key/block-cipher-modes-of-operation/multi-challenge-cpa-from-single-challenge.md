@@ -1,18 +1,6 @@
 # Multi-challenge left-or-right CPA security from single-challenge security
 
-Let a symmetric cipher be secure in the CPA experiment with one left-or-right challenge and an ordinary encryption oracle. Then it is secure in the experiment with $Q$ adaptive left-or-right challenges under a common bit, with advantage at most $Q$ times the single-challenge advantage of a reduction that answers the other challenges with its encryption oracle.
-
-## Proof sketch
-
-Hybrid $H_i$ answers the first $i$ challenges with the right message and the rest with the left; the reduction plants its challenge at a random index and uses its encryption oracle for the others.
-
-## Depends on
-
-- [CPA indistinguishability experiment](../../security-games/generic-security-games/cpa-game.md)
-
-## Proof depends on
-
-- [Hybrid argument](../../security-games/games-and-advantages/advantage-le-sum.md)
+Let a symmetric cipher be attacked in the CPA experiment with an ordinary encryption oracle. For an adversary that makes at most $Q$ adaptive left-or-right challenge queries under a common bit, its advantage is at most $Q$ times the single-challenge advantage of the reduction that picks $j$ uniformly in $\{0,\dots,Q-1\}$ ($j=0$ if $Q=0$), answers the adversary's first $j$ challenges $(m_0,m_1)$ by encrypting $m_1$ and later ones by encrypting $m_0$ with its encryption oracle, and submits the $(j+1)$-th as its one challenge (an unused equal-message challenge if there is none); each advantage is $\lvert \Pr[\text{correct guess}] - 1/2 \rvert$, and $Q = 0$ is allowed.
 
 ## Sources
 

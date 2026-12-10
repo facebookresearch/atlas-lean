@@ -1,0 +1,16 @@
+# Fokker–Planck control of a stochastic SIR model
+
+- [Rates of the controlled SIR model](params.md)
+- [Drift of the controlled SIR model](drift.md)
+- [Control box](control-box.md)
+- [Admissible controls](admissible-controls.md)
+- [State of the Fokker–Planck control problem](is-state-solution.md)
+- [Cost functional](cost.md)
+- [Adjoint state](is-adjoint-solution.md)
+- [Pontryagin Hamiltonian](hamiltonian.md)
+- [The controls enter the drift affinely](drift-sub-drift-zero.md)
+- [Constant controls are admissible](const-mem-admissible-controls.md)
+- [Unit `L¹` norm of nonnegative states](integral-abs-eq-one-of-nonneg.md)
+- [Existence, uniqueness and nonnegativity of the state](exists-unique-state-solution.md)
+- [Existence of an optimal control](exists-optimal-control.md)
+- [Pontryagin minimum principle](hamiltonian-le-of-optimal.md)
