@@ -1,0 +1,22 @@
+# The Flipper game and monadic stability
+
+A class of graphs is monadically stable exactly when, for each fixed radius, there is a round bound within which Flipper can force a single vertex to remain on every nonempty graph in the class. This includes hereditary classes; closure under induced subgraphs is not a hypothesis.
+
+## Idea
+
+Localizer chooses which ball survives; Flipper changes the distances that will determine the next ball. For example, if two vertices are more than $2r$ apart after a flip, no ball of radius $r$ can keep both. The forward direction turns this observation into a strategy. The converse turns a logical obstruction to stability into plays that outlast any proposed bound.
+
+## Statements
+
+- [The Flipper game characterization](characterization.md)
+- [Atomic flips](atomic-flips.md)
+- [The Flipper game at fixed radius](radius-flipper-game.md)
+- [Flip-flat graph classes](flip-flatness.md)
+- [Flip-flatness characterizes monadic stability](flip-flatness-and-stability.md)
+- [A radius ball meets a scattered set at most once](ball-meets-scattered-set.md)
+- [Monadic stability gives bounded Flipper wins](stability-gives-bounded-wins.md)
+- [Bounded Flipper wins imply monadic stability](bounded-wins-imply-stability.md)
+
+## Sources
+
+- J. Gajarský, N. Mählmann, R. McCarty, P. Ohlmann, M. Pilipczuk, W. Przybyszewski, S. Siebertz, M. Sokołowski and S. Toruńczyk, “Flipper Games for Monadically Stable Graph Classes,” ICALP 2023, LIPIcs 261, article 128, doi:10.4230/LIPIcs.ICALP.2023.128. Theorem 4 is the characterization; §2 gives the formal game and §§3–4 explain the proofs. Compare Theorem 3: in the Splitter game for nowhere dense classes, deleting a vertex takes the place of a flip.
