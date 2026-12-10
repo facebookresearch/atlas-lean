@@ -8,14 +8,16 @@ What is new comes from the diff between `--base` (default: the merge base of `--
 statement (without comments) or applicable `variable` binders it changes, its new `theorem_wanted` statements, and the
 planned pages it adds or whose statement it changes. A statement is compared and shown with its string and character
 literals as written. A page is matched by its article id (a moved page keeps its id), and is planned when its row in
-blueprint/links/ credits no existing declaration (docs/graph/maintaining.md: a page's own declaration is its Lean link
+the graph's links/ credits no existing declaration (docs/graph/maintaining.md: a page's own declaration is its Lean link
 to this project with role `states`, or its only such link when none has a role, or the one declaration that the module
 and name an earlier sync wrote give; a row is about a page only when its subject names that one page whole). A
 declaration a page holds back has no page, and the hold is shown with it. What
 is available comes from the tip of `--main` (default origin/main), the branch the pull request targets, without what
-the branch deletes. Both revisions are printed. A branch with more than `--max-targets` targets (default 200) is
-refused before the library is read, and again once pages' owners are resolved, and a changed file over 1 MiB at either
-revision is skipped unread.
+the branch deletes. Both revisions are printed. The graph is read in the folder of the tip of `--main`, graph/ since
+the move or blueprint/ before it, and the base and the head as if theirs had that name (scripts/graph/graph_folder.py),
+so that a page keeps its path across the move; a revision with both folders, or neither roadmap, stops the check. A
+branch with more than `--max-targets` targets (default 200) is refused before the library is read, and again once pages'
+owners are resolved, and a changed file over 1 MiB at either revision is skipped unread.
 
 For each declaration it retrieves the 10 nearest proved theorems and lemmas of the four libraries and `theorem_wanted`
 statements, at most 5 of them private, up to 5 public theorems of the modules the new file imports directly, taken in
@@ -46,8 +48,8 @@ arrange. It must print exactly one valid assessment per candidate, with a reason
 answer is incomplete after one retry, or that times out, is reported as not judged, and Ctrl-C, SIGTERM or SIGHUP stops
 the judges and writes the report of what was judged. report.md then lists the level-3 overlaps with the judge's reason,
 quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate: the exit status is 0
-whatever is found, 2 for a usage or Git error, existing output files or too many targets, and 1 when a target could not
-be judged.
+whatever is found, 2 for a usage or Git error, a revision whose graph folder cannot be told (both folders, or neither
+roadmap), existing output files or too many targets, and 1 when a target could not be judged.
 """
 from __future__ import annotations
 
@@ -73,10 +75,20 @@ import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
+if __package__:
+    from ..graph import graph_folder
+else:
+    # graph_folder.py, which imports nothing of scripts/, lives in scripts/graph/.
+    if str(Path(__file__).resolve().parents[1] / "graph") not in sys.path:
+        sys.path.append(str(Path(__file__).resolve().parents[1] / "graph"))
+    import graph_folder
+
 ROOT = Path(__file__).resolve().parents[2]
 RUBRIC = Path(__file__).resolve().parent / "duplicate_check" / "RUBRIC.md"
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
-ROADMAP = "blueprint/roadmap/"
+# The graph's folder, graph or blueprint (graph_folder): the checkout's when the module is imported, then the target
+# branch's, in which branch() reads every revision.
+FOLDER = graph_folder.at_import(ROOT)
 K, SCOPE, PAGE_K, DEFINITION_K = 10, 5, 5, 3
 MAX_PRIVATE = 5  # private theorems among the K nearest, so that private copies do not crowd out a public result
 # The project libraries each library may import (docs/contributing/reviewing.md, Library roles); WantedExt may import
@@ -664,7 +676,7 @@ KINDS = {"theorem", "lemma", "def", "abbrev", "instance", "structure", "class", 
 DEFINITIONS = KINDS - {"theorem", "lemma"} | {"def_wanted"}
 END_TYPES = {"pdf", "latex", "html", "lean", "generic"}
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
-DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}  # blueprint/links/_defaults.json, which a test compares
+DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}  # the graph's links/_defaults.json, which a test compares
 NO_ROW = {"id": None, "state": "planned", "name": None, "kind": None, "not_ready": False, "held": False,
           "held_name": None, "others": [], "linked": False}
 STATEMENT_SECTIONS = {"statement", "definition", "setting"}
@@ -749,7 +761,7 @@ def prerequisites(path: str, text: str) -> set[str]:
 
 
 def local(uri) -> str | None:
-    """The path a relative reference in blueprint/links/ names from the repository's root, percent-decoded and without
+    """The path a relative reference in the graph's links/ names from the repository's root, percent-decoded and without
     its query or fragment, as Autoform reads it (autoform_cli.annotations._local); None for any other value."""
     if not isinstance(uri, str) or not uri:
         return None
@@ -760,23 +772,23 @@ def local(uri) -> str | None:
     path = urllib.parse.unquote(split.path)
     if split.scheme or split.netloc or not path or "\\" in path:
         return None
-    return posixpath.normpath(posixpath.join("blueprint/links", path))
+    return posixpath.normpath(posixpath.join(f"{FOLDER}/links", path))
 
 
 def is_project(uri) -> bool:
-    """Whether a Lean link's uri, read from blueprint/links/, names this repository's root."""
+    """Whether a Lean link's uri, read from the graph's links/, names this repository's root."""
     return local(uri) == "."
 
 
 def subject_page(row: dict) -> str | None:
     """The page a row is about, as sync_wiki.read_subject finds it: its subject's ends must name exactly one Markdown
-    file below blueprint/roadmap/, and one of them all of it, with no query, fragment or location; otherwise None."""
+    file below the graph's roadmap/, and one of them all of it, with no query, fragment or location; otherwise None."""
     pages: dict[str, bool] = {}
     subjects = row.get("subject")
     for end in subjects if isinstance(subjects, list) else []:
         uri = end.get("uri") if isinstance(end, dict) else None
         page = local(uri)
-        if page and page.startswith(ROADMAP) and page.endswith(".md"):
+        if page and page.startswith(f"{FOLDER}/roadmap/") and page.endswith(".md"):
             split = urllib.parse.urlsplit(uri)
             pages[page] = pages.get(page, False) or not (split.query or split.fragment or "location" in end)
     return next(iter(pages)) if len(pages) == 1 and any(pages.values()) else None
@@ -857,11 +869,11 @@ def is_exposition(row: dict) -> bool:
 
 
 def page_rows(rev: str) -> dict[str, dict]:
-    """{page path: row_state(row)} for the rows of blueprint/links/ at rev that are about one page (subject_page), a
+    """{page path: row_state(row)} for the rows of the graph's links/ at rev that are about one page (subject_page), a
     legacy row with the declaration its module and name give at rev, or none; a malformed row is skipped with a
     message."""
     out = {}
-    for file, text in read_blobs(rev, [p for p in tree_files(rev, "blueprint/links") if p.endswith(".jsonl")]).items():
+    for file, text in read_blobs(rev, [p for p in tree_files(rev, f"{FOLDER}/links") if p.endswith(".jsonl")]).items():
         for number, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
@@ -871,7 +883,7 @@ def page_rows(rev: str) -> dict[str, dict]:
                     raise TypeError("id")
                 state, page = row_state(row), subject_page(row)
             except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
-                warn(f"skipping the malformed row {quoted(file)}, line {number}, at {rev[:12]}")
+                warn(f"skipping the malformed row {quoted(file)}, line {number}, at {LAID_OUT.get(rev, rev)[:12]}")
                 continue
             if page:
                 out[page] = state
@@ -884,7 +896,7 @@ def page_rows(rev: str) -> dict[str, dict]:
 
 
 def is_statement_page(path: str) -> bool:
-    return path.startswith(ROADMAP) and path.endswith(".md") and posixpath.basename(path) != "README.md"
+    return path.startswith(f"{FOLDER}/roadmap/") and path.endswith(".md") and posixpath.basename(path) != "README.md"
 
 
 # --- Retrieval ------------------------------------------------------------------------------------------------------
@@ -1013,6 +1025,11 @@ class TooManyTargets(Exception):
     pass
 
 
+# {tree-ish read: the revision it lays out}, for messages: a revision from before the move is read through a tree
+# with its folder renamed (graph_folder.laid_out).
+LAID_OUT: dict[str, str] = {}
+
+
 def changed_texts(base: str, head: str, paths: list[str]) -> tuple[dict[str, str], dict[str, str]]:
     """The changed files at base and at head, without a file that is larger than MAX_BYTES at either, which is not
     read."""
@@ -1026,7 +1043,15 @@ def changed_texts(base: str, head: str, paths: list[str]) -> tuple[dict[str, str
 
 def branch(base: str, head: str, library: str, max_targets: int | None = None) -> dict:
     """What the branch adds, changes and deletes from base to head, and the library at the tip it targets. Raise
-    TooManyTargets before reading the library when the branch has more than max_targets candidate targets."""
+    TooManyTargets before reading the library when the branch has more than max_targets candidate targets, and
+    graph_folder.FolderError for a revision with both folders or neither roadmap."""
+    global FOLDER
+    # The graph is read in the target branch's folder: a base or head from before the move to graph/ (or after it,
+    # against a branch from before) is read as if its folder had that name, so that every page keeps its path.
+    FOLDER = graph_folder.at(library, ROOT)
+    laid = {rev: graph_folder.laid_out(rev, FOLDER, ROOT) for rev in (base, head)}
+    LAID_OUT.update({tree: rev for rev, tree in laid.items()})
+    base, head = laid[base], laid[head]
     changed = changed_files(base, head)
     lean = [p for _, p in changed if p.endswith(".lean") and p.split("/")[0] in LIBRARIES + ("WantedExt",)]
     old, new = changed_texts(base, head, lean)
@@ -1045,7 +1070,7 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
 
     # Pages: an added or edited planned page whose article is new, or whose statement changed, is a target.
     page_targets, deleted_pages, deleted_ids = [], set(), set()
-    if pages_changed or any(p.startswith("blueprint/links/") for _, p in changed):
+    if pages_changed or any(p.startswith(f"{FOLDER}/links/") for _, p in changed):
         rows_before, rows_after = page_rows(base), page_rows(head)
         path_of = {r["id"]: p for p, r in rows_before.items() if r["id"]}
         deleted_ids = set(path_of) - {r["id"] for r in rows_after.values() if r["id"]}
@@ -1101,7 +1126,8 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
         if row["state"] == "planned":
             return not is_exposition(row)
         return bool(page_targets) and row["name"] not in shown_theorems  # a theorem's page is shown with it
-    pool = [p for p in tree_files(library, ROADMAP) if is_statement_page(p) and p not in deleted_pages and in_pool(p)]
+    pool = [p for p in tree_files(library, f"{FOLDER}/roadmap/")
+            if is_statement_page(p) and p not in deleted_pages and in_pool(p)]
     pages = []
     for p, text in read_blobs(library, pool).items():
         row = rows_library.get(p) or NO_ROW
@@ -1511,6 +1537,9 @@ def main(argv: list[str] | None = None) -> int:
     except TooManyTargets as error:
         print(f"duplicate_check: {error} targets, more than --max-targets {args.max_targets}; nothing is listed. "
               "Check the base, or raise --max-targets.", file=sys.stderr)
+        return 2
+    except graph_folder.FolderError as error:
+        print(f"duplicate_check: {error}", file=sys.stderr)
         return 2
     except (OSError, subprocess.CalledProcessError) as error:
         print(f"duplicate_check: {getattr(error, 'stderr', None) or error}".strip(), file=sys.stderr)

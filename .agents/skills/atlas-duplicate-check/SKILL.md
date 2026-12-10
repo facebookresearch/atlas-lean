@@ -54,10 +54,11 @@ with a capable model.
 
    ```sh
    git grep -n -i -w -F -e '<name>' <revision> -- \
-     MathlibExt CSLibExt PhyslibExt Domains WantedExt blueprint/roadmap
+     MathlibExt CSLibExt PhyslibExt Domains WantedExt graph/roadmap
    ```
 
-   Search the pinned Mathlib too if you have it
+   (The pages are in `blueprint/roadmap` at a revision from before the
+   graph's move to `graph/`.) Search the pinned Mathlib too if you have it
    (`.lake/packages/mathlib/Mathlib`), and judge each hit as a candidate: the
    search behind the packet matches words, not meaning. Keep only level-3
    overlaps, and write each as the script's report does: the existing result
