@@ -35,6 +35,9 @@ things:
 5. **Land** the approved head through the current landing route
    ([How PRs merge](docs/infra/merging.md#how-prs-merge)).
 
+The diagram shows who acts at each step, and what follows on `main` once a
+pull request merges.
+
 ```mermaid
 flowchart TD
   subgraph sgauthor["Author"]
