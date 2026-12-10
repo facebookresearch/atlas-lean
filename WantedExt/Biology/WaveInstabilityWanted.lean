@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Domains.Biology.Dynamics.TuringPatterns
+public import Domains.Biology.WaveInstability
 
 /-!
 # Wave instability needs at least three components
@@ -40,27 +41,6 @@ determinant, and that three is the least number of components that allows a wave
 namespace WantedExt.Biology.WaveInstabilityWanted
 
 open MathlibExt.Biology.Dynamics.TuringPatterns
-
-/-- A real square matrix `M` has a pair `±iω`, `ω ≠ 0`, of nonzero purely imaginary complex
-eigenvalues. For `M = J - μ D` this says that `μ` is a wave (neutral) mode. -/
-def HasImaginaryPair {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∃ ω : ℝ, ω ≠ 0 ∧ (ω : ℂ) * Complex.I ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ∧
-    -((ω : ℂ) * Complex.I) ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ))
-
-/-- A real square matrix `M` has a nonreal pair `z, z̄` of complex eigenvalues with positive real
-part. For `M = J - μ D` this says that `μ` is a wave instability. -/
-def HasUnstableNonrealPair {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∃ z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)), z.im ≠ 0 ∧ 0 < z.re ∧
-    starRingEnd ℂ z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ))
-
-/-- An `n`-component reaction–diffusion system has a wave instability around an equilibrium
-that is stable without diffusion: there are a Hurwitz Jacobian `J`, diffusion rates
-`D₁, …, Dₙ ≥ 0` and `μ > 0` such that `J - μ diag(D₁, …, Dₙ)` has a nonreal pair of eigenvalues
-with positive real part. -/
-def HasWaveInstability (n : ℕ) : Prop :=
-  ∃ J : Matrix (Fin n) (Fin n) ℝ, J.IsHurwitz ∧
-    ∃ d : Fin n → ℝ, (∀ i, 0 ≤ d i) ∧
-      ∃ μ : ℝ, 0 < μ ∧ HasUnstableNonrealPair (J - μ • Matrix.diagonal d)
 
 /-- The statement that a wave instability needs at least three components, in the form (i)–(iii)
 below, where `J` is the Jacobian of the kinetics at a homogeneous equilibrium `P` that is stable
