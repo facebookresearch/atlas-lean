@@ -8,21 +8,11 @@ $$
 
 where $\mathfrak m$ runs through all maximal ideals of $R$ containing $\mathfrak a$.
 
-## Depends on
-
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-
-## Proof depends on
-
-- [Zariski's lemma](zariski-lemma.md)
-- [For an integral extension R ⊆ S with S an integral domain, R is a field if and only if S is](../../integral-extensions/integral-extension-field-criterion.md)
-
 ## Remarks
 
-- Altman and Kleiman call this statement the Hilbert Nullstellensatz. In their terminology a ring is a Jacobson ring when this equality holds for each of its ideals (see [Jacobson rings](../../commutative-rings/jacobson-rings/README.md)), and their [Generalized Hilbert Nullstellensatz for Jacobson rings](generalized-hilbert-nullstellensatz-for-jacobson-rings.md) proves that property for finitely generated algebras over any Jacobson ring.
-- Milne states, as Corollary 2.18, the case where $R = k[X_1, \dots, X_n]$ is a polynomial ring over an algebraically closed field $k$, deducing it from the strong form, [Hilbert's Nullstellensatz](hilbert-nullstellensatz.md).
+- The source's claims beyond the statement above. For Altman–Kleiman's terminology and the generalization of their Hilbert Nullstellensatz, see [Jacobson rings](../../commutative-rings/jacobson-rings/README.md) and [Generalized Hilbert Nullstellensatz for Jacobson rings](generalized-hilbert-nullstellensatz-for-jacobson-rings.md), (15.20), p. 93, and (15.26), p. 94.
+- Milne, Corollary 2.18, p. 43: “The radical of an ideal in $k[X_1, \ldots, X_n]$ is equal to the intersection of the maximal ideals containing it.” Here $k$ is algebraically closed (Notation, p. 5); see [Hilbert's Nullstellensatz](hilbert-nullstellensatz.md).
+- The [radical–Jacobson equality](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Ring.lean#L98 "Ideal.radical_eq_jacobson") holds for every ideal of a commutative Jacobson ring, without properness. Its right-hand side is the intersection of the maximal ideals containing the given ideal. A [finite-type algebra over a Jacobson ring is Jacobson](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Ring.lean#L681 "isJacobsonRing_of_finiteType"), and every field is Jacobson.
 
 ## Sources
 
