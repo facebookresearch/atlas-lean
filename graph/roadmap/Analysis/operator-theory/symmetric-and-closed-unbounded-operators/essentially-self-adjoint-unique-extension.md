@@ -12,7 +12,7 @@ Let $A$ be an essentially self-adjoint operator on a separable complex Hilbert s
 ## Proof depends on
 
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](graph-norm-and-smallest-closed-extension.md)
-- [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md): a self-adjoint operator is closed.
+- [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
 - [Self-adjoint operators have no proper symmetric extensions](self-adjoint-operators-are-maximal.md)
 
 ## Sources
