@@ -49,36 +49,30 @@ private theorem sum_ite_quad (S : Finset (ℤ × ℤ)) (a b c d : ℤ × ℤ)
       Finset.sum_singleton]
   ring
 
+/-- The corner count at a vertex `v` is the number of the four cells `v`, `v - (1, 0)`,
+`v - (0, 1)` and `v - (1, 1)` that lie in `S`. -/
+private theorem cornerCount_eq_four_ite (S : Finset (ℤ × ℤ)) (v : ℤ × ℤ) :
+    (cornerCount S v : ℤ)
+      = (if v ∈ S then 1 else 0) + (if (v.1 - 1, v.2) ∈ S then 1 else 0)
+        + (if (v.1, v.2 - 1) ∈ S then 1 else 0) + (if (v.1 - 1, v.2 - 1) ∈ S then 1 else 0) := by
+  rw [cornerCount_eq_inter, card_inter_eq_sum]
+  refine sum_ite_quad S v (v.1 - 1, v.2) (v.1, v.2 - 1) (v.1 - 1, v.2 - 1) ?_ ?_ ?_ ?_ ?_ ?_
+    <;> simp only [ne_eq, Prod.ext_iff] <;> omega
+
 /-- The corner count at the bottom-left corner of a cell `(x, y) ∉ S`. -/
 theorem cornerCount_BL (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) ∉ S) :
     (cornerCount S (x, y) : ℤ)
       = (if (x - 1, y) ∈ S then 1 else 0) + (if (x, y - 1) ∈ S then 1 else 0)
         + (if (x - 1, y - 1) ∈ S then 1 else 0) := by
-  have hset : (({(x, y), ((x, y).1 - 1, (x, y).2), ((x, y).1, (x, y).2 - 1),
-        ((x, y).1 - 1, (x, y).2 - 1)}) : Finset (ℤ × ℤ))
-      = {(x, y), (x - 1, y), (x, y - 1), (x - 1, y - 1)} := rfl
-  rw [cornerCount_eq_inter, hset, card_inter_eq_sum,
-      sum_ite_quad S (x, y) (x - 1, y) (x, y - 1) (x - 1, y - 1)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega),
-      ite_eq_right hc]
-  ring
+  rw [cornerCount_eq_four_ite, ite_eq_right hc, zero_add]
 
 /-- The corner count at the bottom-right corner of a cell `(x, y) ∉ S`. -/
 theorem cornerCount_BR (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) ∉ S) :
     (cornerCount S (x + 1, y) : ℤ)
       = (if (x + 1, y) ∈ S then 1 else 0) + (if (x + 1, y - 1) ∈ S then 1 else 0)
         + (if (x, y - 1) ∈ S then 1 else 0) := by
-  have hset : (({(x + 1, y), ((x + 1, y).1 - 1, (x + 1, y).2), ((x + 1, y).1, (x + 1, y).2 - 1),
-        ((x + 1, y).1 - 1, (x + 1, y).2 - 1)}) : Finset (ℤ × ℤ))
-      = {(x + 1, y), (x, y), (x + 1, y - 1), (x, y - 1)} := by norm_num
-  rw [cornerCount_eq_inter, hset, card_inter_eq_sum,
-      sum_ite_quad S (x + 1, y) (x, y) (x + 1, y - 1) (x, y - 1)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega),
-      ite_eq_right hc]
+  rw [cornerCount_eq_four_ite]
+  simp only [add_sub_cancel_right, ite_eq_right hc]
   ring
 
 /-- The corner count at the top-left corner of a cell `(x, y) ∉ S`. -/
@@ -86,15 +80,8 @@ theorem cornerCount_TL (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) ∉ S)
     (cornerCount S (x, y + 1) : ℤ)
       = (if (x, y + 1) ∈ S then 1 else 0) + (if (x - 1, y + 1) ∈ S then 1 else 0)
         + (if (x - 1, y) ∈ S then 1 else 0) := by
-  have hset : (({(x, y + 1), ((x, y + 1).1 - 1, (x, y + 1).2), ((x, y + 1).1, (x, y + 1).2 - 1),
-        ((x, y + 1).1 - 1, (x, y + 1).2 - 1)}) : Finset (ℤ × ℤ))
-      = {(x, y + 1), (x - 1, y + 1), (x, y), (x - 1, y)} := by norm_num
-  rw [cornerCount_eq_inter, hset, card_inter_eq_sum,
-      sum_ite_quad S (x, y + 1) (x - 1, y + 1) (x, y) (x - 1, y)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega),
-      ite_eq_right hc]
+  rw [cornerCount_eq_four_ite]
+  simp only [add_sub_cancel_right, ite_eq_right hc]
   ring
 
 /-- The corner count at the top-right corner of a cell `(x, y) ∉ S`. -/
@@ -102,16 +89,8 @@ theorem cornerCount_TR (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) ∉ S)
     (cornerCount S (x + 1, y + 1) : ℤ)
       = (if (x + 1, y + 1) ∈ S then 1 else 0) + (if (x, y + 1) ∈ S then 1 else 0)
         + (if (x + 1, y) ∈ S then 1 else 0) := by
-  have hset : (({(x + 1, y + 1), ((x + 1, y + 1).1 - 1, (x + 1, y + 1).2),
-        ((x + 1, y + 1).1, (x + 1, y + 1).2 - 1), ((x + 1, y + 1).1 - 1, (x + 1, y + 1).2 - 1)})
-        : Finset (ℤ × ℤ))
-      = {(x + 1, y + 1), (x, y + 1), (x + 1, y), (x, y)} := by norm_num
-  rw [cornerCount_eq_inter, hset, card_inter_eq_sum,
-      sum_ite_quad S (x + 1, y + 1) (x, y + 1) (x + 1, y) (x, y)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega)
-        (by simp only [ne_eq, Prod.mk.injEq]; omega) (by simp only [ne_eq, Prod.mk.injEq]; omega),
-      ite_eq_right hc]
+  rw [cornerCount_eq_four_ite]
+  simp only [add_sub_cancel_right, ite_eq_right hc]
   ring
 
 end StatMech.Onsager.CellConnect
