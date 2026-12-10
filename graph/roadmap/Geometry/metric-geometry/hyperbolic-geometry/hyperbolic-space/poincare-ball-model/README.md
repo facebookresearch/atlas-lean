@@ -1,4 +1,4 @@
-# The Poincaré ball model
+# The Poincaré ball model and its metric
 
 The Poincaré ball is the open Euclidean unit ball with the hyperbolic metric. Its correspondence with the hyperboloid gives a distance formula in ball coordinates.
 
