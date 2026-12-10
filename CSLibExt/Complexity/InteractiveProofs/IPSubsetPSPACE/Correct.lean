@@ -891,6 +891,11 @@ theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
 def locsM (u : Regs Reg) (Wd sm dm : ℕ) (m : List Bool) : Regs Reg :=
   update (update (update u .SUM (bin Wd sm)) .DM (List.replicate dm true)) .M m
 
+set_option hygiene false in
+/-- Bounds every register of an explicit state built from `locsM`. -/
+scoped macro "bdtm" : tactic => `(tactic| (intro r; have hr := hs r; cases r <;>
+  simp [Function.update_apply, locsM, *] at hr ⊢ <;> omega))
+
 /-- **Best reply value.** `best m = foldl (acc, a ↦ max acc (optC (ps ++ [(m, a)]) k)) 0` over
 the replies in the order of `enumLE cap []`. -/
 def best (cap sv : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
@@ -942,5 +947,48 @@ theorem exec_visitM {n L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs 
   funext r
   cases r <;> simp [locs, locsM, Function.update_apply, addAux_bin, best] <;>
     first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+
+theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
+    {ps : List (List Bool × List Bool)}
+    (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
+    (hu : OptSt x sv cap rnd Wd L u ps k) (hlen : ps.length + 1 + k ≤ rnd) (hL : L + 20 ≤ B) :
+    ∀ (dm n sm : ℕ) (μ : List Bool), μ.length + dm ≤ cap →
+      n + dOpt cap sv k + 4 * cap + 4 * dm + 70 ≤ B →
+      Exec body Ω.Ret B n (.proc .ENM) (locsM u Wd sm dm μ)
+        (locsM u Wd ((enumLE dm μ).foldl (fun acc m => acc + best cap sv Vmsg Vdec x ps k m)
+          sm) dm μ)
+  | 0, n, sm, μ, hμ, hn => by
+    have hs := hu.hs
+    have hWdL := g.hWdL
+    refine .proc (.seq (exec_visitM g hOPT hu hlen (by omega) (by omega) hL (by omega))
+      (.ifh ?_))
+    have hh : ((locsM u Wd (sm + best cap sv Vmsg Vdec x ps k μ) 0 μ) .DM).head? = none := by
+      simp [locsM, Function.update_apply]
+    rw [hh]
+    exact (exec_skip (B := B) (by omega) (Bd.mono (by bdtm) (by omega))).cast (by simp [enumLE])
+  | dm + 1, n, sm, μ, hμ, hn => by
+    have hs := hu.hs
+    have hWdL := g.hWdL
+    refine .proc (.seq (exec_visitM g hOPT hu hlen (by omega) (by omega) hL (by omega))
+      (.ifh ?_))
+    have hh : ((locsM u Wd (sm + best cap sv Vmsg Vdec x ps k μ) (dm + 1) μ) .DM).head? =
+        some true := by simp [locsM, Function.update_apply, List.replicate_succ]
+    rw [hh]
+    change Exec body Ω.Ret B n (branch .M .DM .ENM) _ _
+    refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
+    refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
+    refine Exec.seq (Exec.cast_start (exec_ENM g hOPT hu hlen hL dm (n + 1)
+      (sm + best cap sv Vmsg Vdec x ps k μ) (false :: μ) (by simp; omega) (by omega)) ?_) ?_
+    · funext r; cases r <;> simp [locsM, Function.update_apply, List.replicate_succ]
+    refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
+    refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
+    refine Exec.seq (Exec.cast_start (exec_ENM g hOPT hu hlen hL dm (n + 1)
+      ((enumLE dm (false :: μ)).foldl (fun acc m => acc + best cap sv Vmsg Vdec x ps k m)
+        (sm + best cap sv Vmsg Vdec x ps k μ)) (true :: μ) (by simp; omega) (by omega)) ?_) ?_
+    · funext r; cases r <;> simp [locsM, Function.update_apply]
+    refine Exec.seq (exec_pop (B := B) _ (by omega) (Bd.mono (by bdtm) (by omega))) ?_
+    refine (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdtm) (by omega))).cast ?_
+    funext r
+    cases r <;> simp [locsM, Function.update_apply, enumLE, List.foldl_append, List.replicate_succ]
 
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
