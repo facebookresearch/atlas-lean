@@ -1,8 +1,8 @@
 # Interaction conditional moments
 
-For `Y = μ + γ X₁ X₂ + ε`, the conditional mean in genotype group `x` is
-`μ + γ m x`, and its conditional variance is `γ² v₂ x² + v`, where m and v₂ are the mean and
-variance of X₂ and v is the variance of ε.
+For `Y = μ + γ X₁ X₂ + ε` under a probability measure, with `X₁` measurable, the conditional
+mean in genotype group `x` is `μ + γ m x` and its conditional variance is `γ² v₂ x² + v`, where
+`m` and `v₂` are the mean and variance of `X₂` and `v` is the variance of `ε`.
 The partner and noise are square-integrable and measurable, the noise is centered,
 and the partner-noise pair is independent of genotype, with partner and noise independent.
 Conditioning is restricted to positive-probability genotype groups.

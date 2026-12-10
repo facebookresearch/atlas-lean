@@ -16,14 +16,6 @@ $$0 < CL_H^{\mathrm{WS}} < CL_H^{\mathrm{PT}} < Q_H.$$
 
 **Proof sketch.** Because $e^x > 1 + x$ for every $x > 0$, multiplying by $e^{-x} / (1 + x) > 0$ gives $1/(1 + x) > e^{-x}$, hence $x / (1 + x) = 1 - 1/(1 + x) < 1 - e^{-x} < 1$. Multiplying by $Q_H > 0$ proves (1). Dividing by $x$ yields $1/(1 + x) \to 1$ and $(1 - e^{-x})/x \to 1$ as $x \to 0^+$ (2), while $x/(1 + x) \to 1$ and $1 - e^{-x} \to 1$ as $x \to \infty$, and the surviving-fraction ratio equals $(1 + x) e^{-x} \to 0$ (3).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Rowland, L. Z. Benet, and G. G. Graham, "Clearance concepts in pharmacokinetics", *Journal of Pharmacokinetics and Biopharmaceutics* 1(2) (1973), 123–136, <https://doi.org/10.1007/BF01059626>.

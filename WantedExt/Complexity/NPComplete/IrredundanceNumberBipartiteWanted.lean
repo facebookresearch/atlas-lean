@@ -11,7 +11,7 @@ LICENSE file in the root directory of this source tree.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 5 (1984),
-147-160, doi:10.1016/0196-6774(84)90045-2, Section 2 (DOMINATING SET update: "The results for
+147-160, doi:10.1016/0196-6774(84)90045-2, Section 3 (DOMINATING SET update: "The results for
 bipartite and split graphs can be extended to CONNECTED DOMINATING SET, TOTAL DOMINATING SET
 [...], and IRREDUNDANCE NUMBER [45,62]");
 J. Pfaff, R. Laskar and S. T. Hedetniemi, "NP-completeness of total and connected domination and

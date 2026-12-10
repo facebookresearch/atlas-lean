@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/Frobenius/ConjugacyClass.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "858513dd24e3c4d3fc915eac738add2d9da4d21665eb30d3298e5b0118cb1bc4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: adds `IsArithFrobAt.restrict_mem_arithFrobConjClass`, stating that a compatible restriction of an arithmetic Frobenius element lies in the Frobenius conjugacy class.", "upstream_sha256": "46734e218b6823629f8bc539bd058a27d8bc33dc9798bafe9990e56cf8704d16"}
+  ]
+}

@@ -12,8 +12,10 @@ Each commit of HEAD's first-parent history after BASE gives, by its parents and 
   request, kind squash;
 - a merge whose first line starts `Merge branch `: nothing;
 - any other merge, a merge of integrated trees: what each commit of its second parent's own first-parent line after
-  its first parent gives by these same rules, but that a merge of trees within a merge of trees stops the list, as
-  main's history since batch 1's base (42d1c776) holds none (NestedTree);
+  its first parent gives by these same rules, except that a merge on that line whose other parents are all already on
+  the outer merge's first parent's history (main merged back into the tree line, such as push 22's f7a6f725) gives
+  nothing, as every pull request it brings is listed from main's own first-parent line; any other merge of trees
+  within a merge of trees stops the list (NestedTree);
 - any other commit: nothing.
 A pull request merged twice is listed twice. Check that each squash's <commit> is the pull request's head that the
 integration's log names. graph_batch.read_merged takes the same entries from git (merged_entries) and refuses a list
@@ -78,6 +80,8 @@ def merged_entries(base: str, head: str, run=git) -> list[tuple[int, str, str, s
         if kind == "trees":
             for inner, inner_parents, inner_subject in first_parents(parents[0], parents[1], run):
                 inner_kind, inner_number = landed(inner_parents, inner_subject) or (None, None)
+                if inner_kind == "trees" and not run("rev-list", "-n", "1", *inner_parents[1:], "--not", parents[0]).strip():
+                    continue  # Main merged back into the tree line: what it brings is listed from main's own line.
                 if inner_kind == "trees":
                     raise NestedTree(f"{inner} (`{inner_subject[:80]}`) merges trees on the line of trees that "
                                      f"{commit} merges: a list reads no merge of trees within another")

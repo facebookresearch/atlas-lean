@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e122cbdf43fca284a9579173976431395a2dc739ac245d6c4fed159b764b7827", "rationale": "Moved `fqNorm`, `monicDivisorCount`, `bFreeDivisorSum` from WantedExt/NumberTheory/BFreeDirichletConvolutionFqTWanted.lean when `bFreeDivisorSum_one_isBigO` was proved, preserving their names, definitions and statements."}
+  ]
+}

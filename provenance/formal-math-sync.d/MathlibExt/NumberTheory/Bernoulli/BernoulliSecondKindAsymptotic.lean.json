@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/BernoulliSecondKindAsymptotic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4dbda395b4e25f0f535454b7f6f842b1743cd298bccccdb1de62b007e7ffb8b7", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "32b8f42879e6dd9544ecfde40cc37a42b6c8b895ab25738c2b575ff8e9296d92"}
+  ]
+}

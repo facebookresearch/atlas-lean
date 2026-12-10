@@ -2,7 +2,7 @@
 
 In the reduced Stommel two-box thermohaline model, bistability between thermally driven and haline-driven overturning regimes occurs if and only if $\lambda > 1$ and the freshwater forcing $\mu$ lies strictly between $1$ and $(1 + \lambda)^2/(4\lambda)$.
 
-Let $\lambda > 0$ and $\mu \ge 0$, and consider the [nondimensional reduced Stommel equation](stommel-thermohaline-reduced-dynamics.md) $\dot{y} = g(y) := \mu - f(y)$ on $y \ge 0$, where $f(y) = y(1 + \lambda|1 - y|)$.
+Let $\lambda > 0$ and $\mu \ge 0$, and consider the [nondimensional reduced Stommel equation](stommel-thermohaline-reduced-dynamics.md) $\dot{y} = g(y) := \mu - f(y)$ on $y \ge 0$, where $f(y) = y(1 + \lambda|1 - y|)$, with normalized transport $q_* = 1 - y$, so that $q_* > 0$ exactly when $y < 1$, $q_* < 0$ exactly when $y > 1$, and $q_* = 0$ exactly when $y = 1$.
 
 **Monostable regime ($0 < \lambda \le 1$).** On $[0, 1)$, $f'(y) = 1 + \lambda - 2\lambda y > 1 - \lambda \ge 0$, and on $(1, \infty)$, $f'(y) = 1 - \lambda + 2\lambda y > 1 + \lambda > 0$. Thus $f$ is strictly increasing from $0$ to $+\infty$ on $[0, \infty)$, so every $\mu \ge 0$ admits a unique globally asymptotically stable equilibrium.
 
@@ -21,16 +21,6 @@ Let $\lambda > 0$ and $\mu \ge 0$, and consider the [nondimensional reduced Stom
 - For $\mu > \mu_c$, only the unique globally stable haline equilibrium $y_3 > 1$ exists.
 
 **Hysteresis loop.** Raising $\mu$ past $\mu_c$ collapses thermally driven overturning irreversibly onto $y_3$; lowering $\mu$ retains the haline branch until the stagnation corner $\mu = 1$, where overturning recovers back to the thermal branch.
-
-## Depends on
-
-- [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
-- [Sign of the Stommel overturning transport](../stommel-s-thermohaline-box-model/stommel-exchange-sign.md)
-
-## Proof depends on
-
-- [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
-- [Sign of the Stommel overturning transport](../stommel-s-thermohaline-box-model/stommel-exchange-sign.md)
 
 ## Sources
 

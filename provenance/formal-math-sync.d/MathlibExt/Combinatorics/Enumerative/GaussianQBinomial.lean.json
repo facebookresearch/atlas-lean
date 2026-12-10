@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/GaussianQBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3a91ca6d8ef91dac18f6af4206bce5aa982b1b3871d5be7a66ea732ddd246fe", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f3736394b51e76eda99bd8477040adfeea32ebb0aa6c576c4fafe58664bcee3e"}
+  ]
+}

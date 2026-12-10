@@ -10,7 +10,9 @@ The discriminant is $\lambda^8(\lambda-27)$. Thus the curve with origin $[w:x:y]
 
 Homogenize the affine equation in $w$. The Deuring form has $a_1=\lambda$ and $a_3=\lambda^2$ and the other three coefficients zero. Its discriminant $a_3^3(a_1^3-27a_3)$ is the displayed power of $\lambda$ times $\lambda-27$. Also $b_2=\lambda^2$ and $b_4=\lambda^3$, so $c_4=b_2^2-24b_4=\lambda^3(\lambda-24)$. On the smooth locus, divide $c_4^3$ by the discriminant.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Deuring normal form](../../level-three-modulus-and-the-deuring-form/deuring-curve.md)
 

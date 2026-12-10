@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/SinglyLinkedList.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7c262027554508a0da7bd57d342a0959ab52f95ba6b0dbbb7feca3f5831a3253", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change baba2e2e0 ([formal-math] Import data structures (trees, hashing, tries, heaps, spatial structures)) Record the ATLAS-side changes already merged in fe958fe9484462f202f86e975aaff8dd18a5d407 (CSLibExt/Algorithms: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "70e1a361c8f009769a33327a8193feb460c98e63332317340283df1ed2705602"}
+  ]
+}

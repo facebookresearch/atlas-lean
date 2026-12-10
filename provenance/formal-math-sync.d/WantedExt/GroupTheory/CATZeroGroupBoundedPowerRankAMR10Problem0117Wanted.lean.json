@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/CATZeroGroupBoundedPowerRankAMR10Problem0117Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3dafe93c4853f68d1a3aec70c10659f9cbe621ae619708fc2371621378a1a474", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9947c51b348ac854c8764e5c2534fd9b91a3f540303fcdcd477ee22163598d73"}
+    {"path": "WantedExt/GroupTheory/CATZeroGroupBoundedPowerRankAMR10Problem0117Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "85c43e7cc078de67071e384e262a0630491cbe858d2ac79aa8099779f07aed18", "rationale": "Docstring and comment lines rewrapped to 100 columns after the CAT(0) definitions moved to MathlibExt; no statement or definition changes.", "upstream_sha256": "9947c51b348ac854c8764e5c2534fd9b91a3f540303fcdcd477ee22163598d73"}
   ]
 }

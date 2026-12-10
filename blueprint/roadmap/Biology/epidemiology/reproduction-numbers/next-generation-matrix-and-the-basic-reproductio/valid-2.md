@@ -1,4 +1,4 @@
-# Admissible parameters
+# Admissible parameters of the two-sex STI vaccination model
 
 Positive exit rates and population sizes, vaccine effectiveness in
 `[0, 1]`, and nonnegative waning, recovery and transmission rates.

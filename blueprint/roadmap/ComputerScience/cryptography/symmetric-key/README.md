@@ -20,7 +20,6 @@ Perfect secrecy of the one-time pad over a finite group, and pseudorandom functi
 - [CBC-MAC and MAC Security Notions](cbc-mac-and-mac-security/README.md)
 - [Computational Universal Hashing](computational-universal-hashing/README.md)
 - [MACs from Universal Hashing](universal-hash-macs/README.md)
-- [Universal Hash MACs](universal-hash-macs-2/README.md)
 - [Perfect Secrecy of Shannon Ciphers](shannon-perfect-secrecy/README.md)
 - [Pseudorandom Function Constructions](pseudorandom-function-constructions/README.md)
 - [Pseudorandom Generator Attacks and Transformations](pseudorandom-generator-attacks-and-transformations/README.md)

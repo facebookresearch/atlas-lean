@@ -50,23 +50,11 @@ are:
    numbers" $\theta_{(m_1, m_2)}(\tau, 0)$ (§2.3.4, p. 30).
 
 Pazuki states the construction over a field $K$ of characteristic zero over which the points of
-order dividing $r^2$ are rational, enlarging $K$ if needed (§2.3.1, p. 27). Over such a field there
-need not be a theta embedding defined over it. Take $r = 2$, $E \colon y^2 = x^3 - x$, $L =
-\mathcal{O}([0])$ and $K = \mathbb{Q}(i, \sqrt{2})$: all of $E[4]$ is rational over $K$, since
-$(i, 1 - i)$ and $(1 + \sqrt{2}, 2 + \sqrt{2})$ are points of $E(K)$ whose doubles are $(0, 0)$ and
-$(1, 0)$. As $E(\mathbb{C}) \cong \mathbb{C} / (\mathbb{Z} + i \mathbb{Z})$, item 5 gives, for one
-choice of theta coordinates, two nonzero coordinates of $\Theta(0)$ with ratio
-$\theta_{(1/2, 0)}(i, 0) / \theta_{(0, 0)}(i, 0) = \theta_2(0 \mid i) / \theta_3(0 \mid i) =
-2^{-1/4}$, because $\theta_2(0 \mid i) = \theta_4(0 \mid i)$ and $\theta_3^4 = \theta_2^4 +
-\theta_4^4$ (DLMF 20.7.31 and 20.7.5). Any other choice changes the coordinates by an element of
-$G$, a permutation followed by multiplication of the coordinates by roots of unity, so it still has
-two nonzero coordinates whose ratio $u$ satisfies $u \bar u = |u|^2 = 1/\sqrt{2}$. A theta
-embedding defined over $K$ would make $\Theta(0)$ rational over $K$, so $u$ would lie in $K$. Write
-$u = a + ib$ with $a, b \in \mathbb{Q}(\sqrt{2}) \subset \mathbb{R}$; then $a^2 + b^2 =
-1/\sqrt{2} = \sqrt{2}/2$, and the automorphism of $K$ that sends $\sqrt{2}$ to $-\sqrt{2}$ and
-fixes $i$ turns this into a sum of two squares of real numbers equal to $-\sqrt{2}/2 < 0$, which is
-impossible. Pazuki asserts only that the quotients of the theta constants are algebraic (§2.3.4,
-p. 30), which is why the construction is stated here over an algebraically closed field.
+order dividing $r^2$ are rational, enlarging $K$ if needed (§2.3.1, p. 27), and asserts that, when
+$A$ is defined over $\overline{\mathbb{Q}}$, the quotients of the theta constants are algebraic
+(§2.3.4, p. 30).
+
+## Expansion
 
 A good expansion states and links: the isomorphism $j$ and the $i_x$ for $x \in A_r(k)$, from
 the theorem of the cube (Birkenhake–Lange, Corollary 3.6, p. 34, as cited by Pazuki, p. 27);
@@ -105,17 +93,13 @@ the Siegel upper half space.
 
 ## Sources
 
-- F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
-  <https://doi.org/10.24033/bsmf.2623>, §2.3.1–§2.3.3, pp. 27–29 (Lemma 2.4, Proposition 2.5 and
+- F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49, <https://doi.org/10.24033/bsmf.2623>, §2.3.1–§2.3.3, pp. 27–29 (Lemma 2.4, Proposition 2.5 and
   the theta embedding (3)), and §2.3.4, p. 30 (the theta constants); arXiv:0907.1458.
-- NIST Digital Library of Mathematical Functions, <https://dlmf.nist.gov/20.7>: equations 20.7.5
-  and 20.7.31, for the theta constants at $\tau = i$.
 - C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer,
   2004, as cited by Pazuki.
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>:
   Proposition 2.3.14, p. 16 (Lefschetz's theorem for $n \ge 3$), and Theorem 2.2.11, p. 10 (the case
   $n = 3$, citing Mumford's *Abelian Varieties*, §17).
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, §6, p. 30 (if $D$ is ample on $A$,
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, §6, p. 30 (if $D$ is ample on $A$,
   then $3D$ is very ample, stated without proof).

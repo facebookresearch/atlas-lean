@@ -21,8 +21,17 @@
 
 ## Coalition counts and voting power
 
+- [Coalition Bin](coalition-bin.md)
 - [Coalition counts by size and weight excluding a player](coalition-counts-by-size-and-weight-excluding-a-player.md)
+- [Coalition Count spec](coalition-count-spec.md)
+- [Include Exclude Step](include-exclude-step.md)
+- [Include Exclude Table](include-exclude-table.md)
+- [Include Exclude Table Trunc](include-exclude-table-trunc.md)
+- [Listed Players](listed-players.md)
+- [Is Player Listing](is-player-listing.md)
 - [Include–exclude recurrence for coalition counts by size and weight](include-exclude-recurrence-for-coalition-counts.md)
+- [Pivotal Bin](pivotal-bin.md)
+- [Pivotal Count](pivotal-count.md)
 - [Pivotal coalitions of each size from the coalition counts](pivotal-coalitions-of-each-size-from-coalition-counts.md)
 - [Exact Shapley–Shubik power from the coalition counts](shapley-shubik-power-from-coalition-counts.md)
 

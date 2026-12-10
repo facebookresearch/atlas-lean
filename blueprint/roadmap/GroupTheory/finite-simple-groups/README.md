@@ -19,3 +19,4 @@ Finite simple and almost simple groups and the local analysis behind their class
 - [Sylow 2-subgroups of simple groups](sylow-2-subgroups-of-simple-groups/README.md)
 - [Brauer–Fowler theorem](brauer-fowler.md)
 - [Gorenstein–Walter theorem](gorenstein-walter.md)
+- [Babai's diameter conjecture for finite simple groups](babai-diameter-conjecture/README.md)

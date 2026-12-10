@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/NilpotentCaminaClassUnboundedKourovka17Problem47.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9058ac292abf85f1252f70e260db2e3f65e0f1bf459c0ac9f8f8f00077d6a16b", "rationale": "moved from WantedExt/GroupTheory/NilpotentCaminaClassUnboundedKourovka17Problem47Wanted.lean when the wanted statement was proved; same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/NilpotentCaminaClassUnboundedKourovka17Problem47.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8265294e064ba4ecd39f9828e842ae56aede4ac50c23397f7a3e46406a68b5eb", "rationale": "moved from WantedExt/GroupTheory/NilpotentCaminaClassUnboundedKourovka17Problem47Wanted.lean when the wanted statement was proved; same names and statements Also: gives a theorem docstring a neutral bold title naming its statement (docstring only). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }
