@@ -37,54 +37,6 @@ universe u v w
 
 namespace ModuleCat.Algebra.Hochschild.Symmetric
 
-section CanonicalRightCoefficients
-
-variable (A : Type v) [Semiring A] (M : Type w) [AddCommMonoid M] [Module A M]
-  [SMulCommClass A A M]
-
-/-- The opposite scalar action of commuting module operators.
-
-For a semiring A, an additive commutative A-module M and commuting A-scalar operators, define
-a right A-action by aᵒᵖ • m = a • m. -/
-@[instance_reducible]
-def opModule : Module Aᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction A M
-
-/-- The value of an opposite scalar on a symmetric coefficient.
-
-For a semiring A and an A-module M with commuting scalar operators, the canonical Aᵐᵒᵖ action
-satisfies a • m = unop(a) • m. -/
-@[simp] theorem opModule_smul (a : Aᵐᵒᵖ) (m : M) :
-    (letI := opModule A M; a • m) = MulOpposite.unop a • m :=
-  Module.oppositeOfCommutingAction_smul A M a m
-
-/-- The left and canonical opposite actions commute.
-
-For a semiring A and an A-module M whose A-scalar operators commute, its left A-action
-commutes with the right action defined through Aᵐᵒᵖ. -/
-theorem actionsComm :
-    letI := opModule A M
-    SMulCommClass A Aᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_actionsComm A M
-
-end CanonicalRightCoefficients
-
-section GroundCommutation
-
-variable (k : Type u) (A : Type v) (M : Type w) [Semiring A]
-  [AddCommMonoid M] [Module A M] [SMulCommClass A A M]
-  [SMul k M] [SMulCommClass k A M]
-
-/-- Ground scalars commute with the canonical opposite action.
-
-For a semiring A, an A-module M with commuting A-scalars and a k-action commuting with A, the
-k-action also commutes with its canonical Aᵐᵒᵖ action. -/
-theorem kOpComm :
-    letI := opModule A M
-    SMulCommClass k Aᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_smulComm A M (R := k)
-
-end GroundCommutation
 
 section GroundCompatibility
 
@@ -92,29 +44,15 @@ variable (k : Type u) (A : Type v) (M : Type w) [CommRing k] [CommRing A]
   [Algebra k A] [AddCommGroup M] [Module k M] [Module A M]
   [IsScalarTower k A M]
 
-/-- The ground-to-opposite scalar tower on symmetric coefficients.
-
-For a commutative ring k, a commutative k-algebra A and a compatible A-module M, the canonical
-right A-action satisfies IsScalarTower(k,Aᵐᵒᵖ,M), so ground multiplication agrees with the
-opposite scalar action through k → A. -/
-theorem kOpTower :
-    letI := opModule A M
-    IsScalarTower k Aᵐᵒᵖ M := by
-  let := opModule A M
-  constructor
-  intro c a m
-  change (c • MulOpposite.unop a) • m = c • (MulOpposite.unop a • m)
-  exact smul_assoc c (MulOpposite.unop a) m
-
 /-- The ground-linear Hochschild complex of a symmetric coefficient module.
 
 For a commutative ring k, a commutative k-algebra A and a compatible A-module M, degree n is M
 ⊗[k] A⊗n with the Hochschild differential and the canonical right A-action. -/
 def chainComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.chainComplex k A M
 
 /-- The normalized Hochschild complex of symmetric coefficients.
@@ -122,10 +60,10 @@ def chainComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ := by
 For a commutative ring k, a commutative k-algebra A and a compatible A-module M, degree n is M
 ⊗[k] (A/(k·1))⊗n, with the differential induced by the raw Hochschild boundary. -/
 def normalizedChainComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizedChainComplex k A M
 
 /-- The simplicial coefficient bar for a symmetric A-module.
@@ -134,10 +72,10 @@ For a commutative ring k, a commutative k-algebra A and a compatible A-module M,
 simplicial k-module has degree n identified with M ⊗[k] A⊗n through coefficient-bar
 coordinates. -/
 def coefficientBar : SimplicialObject (ModuleCat.{max u v w} k) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.coefficientBar k A M
 
 /-- The degreewise symmetric coefficient-bar tensor isomorphism.
@@ -148,10 +86,10 @@ algebra and coefficient carrier universes remain independent. -/
 def coefficientBarObjIso (n : ℕ) :
     (coefficientBar k A M).obj (Opposite.op ⦋n⦌) ≅
       ModuleCat.of k (M ⊗[k] TensorPower k n A) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.coefficientBarObjIso k A M n
 
 /-- The symmetric Hochschild complex equals the coefficient bar's face complex.
@@ -163,10 +101,10 @@ def chainComplexIso :
     chainComplex k A M ≅
       (AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj
         (coefficientBar k A M) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.chainComplexIso k A M
 
 /-- The chain projection from raw to normalized symmetric Hochschild tensors.
@@ -175,10 +113,10 @@ For a commutative ring k, a commutative k-algebra A and a compatible A-module M,
 A-tail by k·1 while retaining M, giving chainComplex → normalizedChainComplex. -/
 def normalizationProjection :
     chainComplex k A M ⟶ normalizedChainComplex k A M := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationProjection k A M
 
 /-- The symmetric coefficient boundary vanishes in degree one.
@@ -188,10 +126,10 @@ differential C₁ → C₀ is zero because a • m and m • a agree. -/
 @[simp]
 lemma boundary_one_zero :
     (chainComplex k A M).d 1 0 = 0 := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change (ModuleCat.Algebra.Hochschild.chainComplex k A M).d 1 0 = 0
   rw [ModuleCat.Algebra.Hochschild.chainComplex_d]
   apply ModuleCat.hom_ext

@@ -13,6 +13,7 @@ public import MathlibExt.CategoryTheory.Abelian.LeftDerived.CompositionNaturalit
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.ZeroNaturality
 public import MathlibExt.Algebra.Homology.ShortComplex.MapHomologyOpcycles
 public import MathlibExt.Algebra.Homology.HomologySequenceMap
+public import MathlibExt.Algebra.Homology.ExactFunctorConnecting
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.LongExact
 public import Mathlib.CategoryTheory.Preadditive.LeftExact
 
@@ -116,7 +117,8 @@ private lemma canonicalHomologyIncl_inv (K : ChainComplex D ℕ)
   exact h
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C`,
-`F : C → D` additive and `U : D → E` additive and preserving homology. The forward degree-zero postcomposition comparison followed
+`F : C → D` additive and `U : D → E` additive and preserving homology. The forward degree-zero
+postcomposition comparison followed
 by the augmentation of `F ⋙ U` equals `U` applied to the canonical
 augmentation `L₀F → F`. -/
 @[reassoc]
@@ -176,7 +178,8 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_fromLeftDerivedZero
   exact hAll
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C`,
-`F : C → D` additive and `U : D → E` additive and preserving homology. The inverse degree-zero comparison followed by `U` of the
+`F : C → D` additive and `U : D → E` additive and preserving homology. The inverse degree-zero
+comparison followed by `U` of the
 augmentation `L₀F → F` equals the augmentation of `F ⋙ U`. -/
 @[reassoc]
 theorem leftDerivedCompIsoOfPreservesHomology_inv_fromLeftDerivedZero
@@ -260,7 +263,8 @@ theorem leftDerivedCompIsoOfPreservesHomology_inv_naturality_postcomposition
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C`,
-`F : C → D` additive and `U : D → E` additive and preserving homology. For any `V : D → E` naturally isomorphic to `U`, additivity
+`F : C → D` additive and `U : D → E` additive and preserving homology. For any `V : D → E` naturally
+isomorphic to `U`, additivity
 and homology preservation transfer to `V`; the forward postcomposition
 comparisons commute with the given target-functor isomorphism. -/
 @[reassoc]
@@ -278,7 +282,8 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_naturality_postcomposition_iso
 
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C`,
-`F : C → D` additive and `U : D → E` additive and preserving homology. For short exact `S : X₁ → X₂ → X₃`, the forward comparisons
+`F : C → D` additive and `U : D → E` additive and preserving homology. For short exact `S : X₁ → X₂
+→ X₃`, the forward comparisons
 in degrees `n+1,n` satisfy
 `e_(n+1),X₃ ≫ δ_(F⋙U),n = U(δ_F,n) ≫ e_n,X₁`. -/
 @[reassoc]
@@ -309,10 +314,6 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_LDdelta
     (c := ComplexShape.down ℕ) n U).app K₁
   let hF := LeftDerivedDelta.LDhorseshoeF_shortExact F S hS
   let hFU := LeftDerivedDelta.LDhorseshoeF_shortExact (F ⋙ U) S hS
-  have hMU : ((LeftDerivedDelta.LDhorseshoeF F S hS).map
-      (U.mapHomologicalComplex (ComplexShape.down ℕ))).ShortExact := by
-    change (LeftDerivedDelta.LDhorseshoeF (F ⋙ U) S hS).ShortExact
-    exact hFU
   let dF := LeftDerivedDelta.LDdelta F n S hS
   let dFU := LeftDerivedDelta.LDdelta (F ⋙ U) n S hS
   let dH := hF.δ (n + 1) n (ComplexShape.down_mk _ _ rfl)
@@ -325,12 +326,10 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_LDdelta
     (U.map_comp dF a₁.hom).symm.trans
       ((congrArg U.map hFaug).trans (U.map_comp a₃.hom dH))
   have hMiddle : e₃.inv ≫ dHU = U.map dH ≫ e₁.inv := by
-    have : U.Additive := Functor.additive_of_preserves_binary_products U
-    have h := hF.delta_mapFunctor U
-      (n + 1) n (ComplexShape.down_mk _ _ rfl)
+    have h := hF.delta_mapFunctor U (n + 1) n (ComplexShape.down_mk _ _ rfl)
     change e₃.inv ≫ dHU ≫ e₁.hom = U.map dH at h
-    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
-      congrArg (fun f => f ≫ e₁.inv) h
+    apply (cancel_mono e₁.hom).mp
+    simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using h
   have hLast : b₃.inv ≫ dFU = dHU ≫ b₁.inv :=
     (Iso.inv_comp_eq b₃).2 (LeftDerivedDelta.LDdelta_eq (F ⋙ U) n S hS hFU)
   have sa : CommSq (U.map a₃.hom) (U.map dF) (U.map dH) (U.map a₁.hom) :=
@@ -348,7 +347,8 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_LDdelta
     (hCore.trans (congrArg (fun q => U.map dF ≫ q) hσ₁.symm))
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C`,
-`F : C → D` additive and `U : D → E` additive and preserving homology. For short exact `S : X₁ → X₂ → X₃`, the inverse comparisons
+`F : C → D` additive and `U : D → E` additive and preserving homology. For short exact `S : X₁ → X₂
+→ X₃`, the inverse comparisons
 satisfy `e_(n+1),X₃⁻¹ ≫ U(δ_F,n) = δ_(F⋙U),n ≫ e_n,X₁⁻¹`. -/
 @[reassoc]
 theorem leftDerivedCompIsoOfPreservesHomology_inv_LDdelta

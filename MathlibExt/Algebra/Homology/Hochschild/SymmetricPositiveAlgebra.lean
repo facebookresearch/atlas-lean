@@ -50,10 +50,10 @@ symmetric right action. Put Cₙ = M ⊗[k] A^{⊗n}, with A acting only on the 
 coefficient action defines a ring homomorphism A → End(C(A,M)) in the category of k-module chain
 complexes. A scalar a acts in degree n by a·(m ⊗ w) = (a·m) ⊗ w. -/
 def scalarChainEndRingHom : A →+* End (chainComplex k A M) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.coefficientEndRingHom
     (Algebra.lsmul k k M).toRingHom
     (fun a b m => by
@@ -77,10 +77,10 @@ A, n : ℕ, m ∈ M and t : Fin n → A, the nth scalar chain map component send
 theorem scalarChainMap_f_tprod (a : A) (n : ℕ) (m : M) (t : Fin n → A) :
     ((scalarChainMap k A M a).f n).hom (m ⊗ₜ[k] PiTensorProduct.tprod k t) =
       (a • m) ⊗ₜ[k] PiTensorProduct.tprod k t := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.coefficientEndRingHom_f_tprod
     (Algebra.lsmul k k M).toRingHom
     (fun c b m => by
@@ -374,7 +374,8 @@ symmetric right action. Put Cₙ = M ⊗[k] A^{⊗n}, with A acting only on the 
 ℕ, the quotient differential from degree n+2 to n+1 followed by that from n+1 to n is zero. This
 is the Hochschild identity b²=0 after descent to the proper quotient. -/
 theorem algebraPositiveQuotientDifferential_comp (n : ℕ) :
-    algebraPositiveQuotientDifferential k A M (n + 1) ≫ algebraPositiveQuotientDifferential k A M n = 0 := by
+    algebraPositiveQuotientDifferential k A M (n + 1) ≫ algebraPositiveQuotientDifferential k A M n
+        = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
@@ -491,7 +492,8 @@ def algebraPositiveQuotientRestrictionIso :
     intro i j h
     change j + 1 = i at h
     subst i
-    let S := ((ModuleCat.restrictScalars (algebraMap k A)).mapHomologicalComplex (ComplexShape.down ℕ)).obj
+    let S := ((ModuleCat.restrictScalars (algebraMap k A)).mapHomologicalComplex (ComplexShape.down
+        ℕ)).obj
       (algebraPositiveQuotientComplex k A M)
     let T := positiveQuotient k A M
     let f₁ : S.X (j + 1) →ₗ[k] T.X (j + 1) :=

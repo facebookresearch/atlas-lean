@@ -100,10 +100,10 @@ theorem algebraBoundary_two_tensor :
     (algebraOneTensorEquiv k A M).toLinearMap.comp (algebraBoundary k A M 1) =
       ((KaehlerDifferential.Hochschild.boundaryTwo k A).lTensor M).comp
         (algebraTwoTensorEquiv k A M).toLinearMap := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   apply LinearMap.restrictScalars_injective k
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a
@@ -111,14 +111,16 @@ theorem algebraBoundary_two_tensor :
     LinearEquiv.coe_toLinearMap, LinearEquiv.coe_coe]
   have hb (z : M ⊗[k] TensorPower k 2 A) : algebraBoundary k A M 1 z =
       (ModuleCat.Algebra.Hochschild.boundary k A M 1).hom z := by
-    have h : ((chainComplex k A M).d 2 1).hom = (ModuleCat.Algebra.Hochschild.boundary k A M 1).hom :=
+    have h : ((chainComplex k A M).d 2 1).hom = (ModuleCat.Algebra.Hochschild.boundary k A M 1).hom
+        :=
       congrArg ModuleCat.Hom.hom (ModuleCat.Algebra.Hochschild.chainComplex_d k A M 1)
     exact congrArg (fun f : (M ⊗[k] TensorPower k 2 A) →ₗ[k] M ⊗[k] TensorPower k 1 A => f z) h
   rw [hb, ModuleCat.Algebra.Hochschild.boundary_tprod, Fin.sum_univ_succ, Fin.sum_univ_castSucc,
     ← add_assoc]
   simp only [ModuleCat.Algebra.Hochschild.faceValue, Fin.cases_zero, Fin.cases_succ,
     Fin.lastCases_castSucc, Fin.lastCases_last, Fin.val_zero, pow_zero, one_smul,
-    Fin.val_succ, Fin.val_castSucc, Fin.val_last, opModule_smul, MulOpposite.unop_op]
+    Fin.val_succ, Fin.val_castSucc, Fin.val_last, Module.oppositeOfCommutingAction_smul,
+        MulOpposite.unop_op]
   simp only [map_add, map_sum, map_zsmul, Fin.sum_univ_one,
     algebraOneTensorEquiv_tprod, algebraTwoTensorEquiv_tprod,
     LinearMap.lTensor_tmul, KaehlerDifferential.Hochschild.boundaryTwo_tmul,
@@ -337,7 +339,8 @@ theorem algebraPositiveOneToKaehler_surjective :
 
 /-- Exactness of the lifted proper degree-one differential presentation.
 
-For a commutative ring k, a commutative k-algebra A and a compatible A-module M, the image of the incoming proper boundary equals the kernel of algebraPositiveOneToKaehlerLift. -/
+For a commutative ring k, a commutative k-algebra A and a compatible A-module M, the image of the
+    incoming proper boundary equals the kernel of algebraPositiveOneToKaehlerLift. -/
 theorem algebraPositiveOneToKaehlerLift_exact :
     Function.Exact (algebraPositiveOneShortComplex k A M).f.hom
       (algebraPositiveOneToKaehlerLift k A M) := by
@@ -362,7 +365,8 @@ For a commutative ring k, a commutative k-algebra A and a compatible A-module M,
 map of algebraPositiveOneShortComplex followed by algebraPositiveOneToKaehlerLift is zero. -/
 @[reassoc]
 theorem algebraPositiveOne_boundary_toKaehler :
-    (algebraPositiveOneShortComplex k A M).f ≫ ModuleCat.ofHom (algebraPositiveOneToKaehlerLift k A M) = 0 := by
+    (algebraPositiveOneShortComplex k A M).f ≫ ModuleCat.ofHom (algebraPositiveOneToKaehlerLift k A
+        M) = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -416,7 +420,8 @@ def algebraPositiveHomologyOneEquivKaehler :
 
 For a commutative ring k, a commutative k-algebra A and a compatible A-module M, the
 isomorphism sends x to ULift.up(algebraPositiveHomologyOneEquivKaehler(x)). -/
-theorem algebraPositiveHomologyOneIsoKaehler_hom_up (x : (algebraPositiveQuotientComplex k A M).homology 1) :
+theorem algebraPositiveHomologyOneIsoKaehler_hom_up (x : (algebraPositiveQuotientComplex k A
+    M).homology 1) :
     (algebraPositiveHomologyOneIsoKaehler k A M).hom.hom x =
       ULift.up (algebraPositiveHomologyOneEquivKaehler k A M x) := rfl
 
@@ -433,7 +438,8 @@ theorem algebraPositiveHomologyOneIsoKaehler_inv_up (x : M ⊗[A] KaehlerDiffere
 For a commutative ring k, a commutative k-algebra A and a compatible A-module M, every degree-
 one proper quotient chain is a cycle because b₁=0, giving this homology class map. -/
 def algebraPositiveHomologyOneClass :
-    (algebraPositiveQuotientComplex k A M).X 1 ⟶ (algebraPositiveQuotientComplex k A M).homology 1 :=
+    (algebraPositiveQuotientComplex k A M).X 1 ⟶ (algebraPositiveQuotientComplex k A M).homology 1
+        :=
   (algebraPositiveOneShortComplex k A M).liftCycles (𝟙 _)
     (by rw [Category.id_comp, algebraPositiveOneShortComplex_g]) ≫
       (algebraPositiveOneShortComplex k A M).homologyπ
@@ -498,7 +504,8 @@ def algebraKaehlerCoefficientLift (f : M →ₗ[A] N) :
     ULift.{u} (M ⊗[A] KaehlerDifferential k A) →ₗ[A] ULift.{u} (N ⊗[A] KaehlerDifferential k A) :=
   (ULift.moduleEquiv : ULift.{u} (N ⊗[A] KaehlerDifferential k A) ≃ₗ[A]
     N ⊗[A] KaehlerDifferential k A).symm.toLinearMap.comp
-      ((TensorProduct.map f (LinearMap.id : KaehlerDifferential k A →ₗ[A] KaehlerDifferential k A)).comp
+      ((TensorProduct.map f (LinearMap.id : KaehlerDifferential k A →ₗ[A] KaehlerDifferential k
+          A)).comp
         (ULift.moduleEquiv : ULift.{u} (M ⊗[A] KaehlerDifferential k A) ≃ₗ[A]
           M ⊗[A] KaehlerDifferential k A).toLinearMap)
 
@@ -507,7 +514,8 @@ def algebraKaehlerCoefficientLift (f : M →ₗ[A] N) :
 For a commutative ring k, a commutative k-algebra A and a compatible A-linear f : M → N, (f ⊗
 id) ∘ algebraOneToKaehler_M = algebraOneToKaehler_N ∘ algebraCoefficientLevelMap(f,1). -/
 theorem algebraOneToKaehler_coefficient (f : M →ₗ[A] N) :
-    (TensorProduct.map f (LinearMap.id : KaehlerDifferential k A →ₗ[A] KaehlerDifferential k A)).comp
+    (TensorProduct.map f (LinearMap.id : KaehlerDifferential k A →ₗ[A] KaehlerDifferential k
+        A)).comp
         (algebraOneToKaehler k A M) =
       (algebraOneToKaehler k A N).comp (algebraCoefficientLevelMap k A f 1) := by
   apply LinearMap.restrictScalars_injective k
@@ -525,7 +533,8 @@ tensor square. -/
 theorem algebraPositiveOneToKaehler_coefficient (f : M →ₗ[A] N) :
     ModuleCat.ofHom (algebraPositiveOneToKaehlerLift k A M) ≫
         ModuleCat.ofHom (algebraKaehlerCoefficientLift k A M f) =
-      (algebraPositiveCoefficientMap k A f).f 1 ≫ ModuleCat.ofHom (algebraPositiveOneToKaehlerLift k A N) := by
+      (algebraPositiveCoefficientMap k A f).f 1 ≫ ModuleCat.ofHom (algebraPositiveOneToKaehlerLift k
+          A N) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro y
@@ -544,7 +553,8 @@ map on cycles is its proper degree-one coefficient component and the homology-mo
 algebraKaehlerCoefficientLift(f). -/
 def algebraPositiveOneHomologyMapData (f : M →ₗ[A] N) :
     ShortComplex.LeftHomologyMapData
-      ((HomologicalComplex.shortComplexFunctor (ModuleCat.{max u v w} A) (ComplexShape.down ℕ) 1).map
+      ((HomologicalComplex.shortComplexFunctor (ModuleCat.{max u v w} A) (ComplexShape.down ℕ)
+          1).map
         (algebraPositiveCoefficientMap k A f))
       (algebraPositiveOneHomologyData k A M) (algebraPositiveOneHomologyData k A N) where
   φK := (algebraPositiveCoefficientMap k A f).f 1

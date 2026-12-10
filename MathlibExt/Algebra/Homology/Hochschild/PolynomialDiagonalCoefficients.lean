@@ -151,10 +151,10 @@ symmetric A-bimodule. Tensor the diagonal Koszul complex K(E,V,δ) with the righ
 induced by the symmetric right A-action. This defines symmetricCoefficientComplex, an ℕ-indexed
 chain complex of k-modules with terms M ⊗_E ∧ⁿ_EV. -/
 def symmetricCoefficientComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact coefficientComplex k σ M
 
 omit [SMulCommClass k (MvPolynomial σ k) M] in
@@ -164,22 +164,22 @@ symmetric A-bimodule. For z ∈ E and m ∈ M, the right enveloping action satis
 where μ : E → A is multiplication. In the displayed opposite-module notation this is
 rightEnvelopingAction(zᵐᵒᵖ,m) = μ(z)·m. -/
 theorem symmetricRightEnvelopingAction_multiplication (z : E) (m : M) :
-    letI := Symmetric.opModule A M
-    letI := Symmetric.actionsComm A M
-    letI := Symmetric.kOpComm k A M
-    letI := Symmetric.kOpTower k A M
+    letI := Module.oppositeOfCommutingAction A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     EnvelopingCoefficient.rightEnvelopingAction k A M (op z) m =
       MvPolynomial.diagonalMultiplication k σ z • m := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   induction z using TensorProduct.inductionOn with
   | tmul a b =>
       have h := EnvelopingCoefficient.rightEnvelopingAction_tmul k A M a b.unop m
       have hm := MvPolynomial.diagonalMultiplication_tmul k σ a b.unop
       rw [op_unop] at h hm
-      rw [h, Symmetric.opModule_smul, smul_smul, hm]
+      rw [h, Module.oppositeOfCommutingAction_smul, smul_smul, hm]
       simp only [MulOpposite.unop_op]
   | add z z' hz hz' =>
       simp only [MulOpposite.op_add, map_add, LinearMap.add_apply, add_smul, hz, hz']
@@ -191,16 +191,16 @@ symmetric A-bimodule. Let δ : V → E be the diagonal-difference functional. Fo
 ∈ M, m·δ(a) = 0. Its value lies in ker μ, and the symmetric right E-action factors through μ : E
 → A. -/
 theorem symmetricFunctional_action_eq_zero (a : V) (m : M) :
-    letI := Symmetric.opModule A M
-    letI := Symmetric.actionsComm A M
-    letI := Symmetric.kOpComm k A M
-    letI := Symmetric.kOpTower k A M
+    letI := Module.oppositeOfCommutingAction A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k A M
     op (x a) • m = 0 := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k A M
   change EnvelopingCoefficient.rightEnvelopingAction k A M (op (x a)) m = 0
   rw [symmetricRightEnvelopingAction_multiplication]
@@ -217,10 +217,10 @@ symmetricCoefficientComplex k σ M is zero, because every diagonal functional va
 trivially on M. -/
 theorem symmetricCoefficientComplex_d_succ (n : ℕ) :
     (symmetricCoefficientComplex k σ M).d (n + 1) n = 0 := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI nativeRight : Module Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingModule k A M
   have hx : ∀ (a : V) (m : M), op (x a) • m = 0 := by
     intro a m
@@ -256,10 +256,10 @@ equivalent to symmetricCoefficientComplex k σ M. The comparison is induced by t
 augmentation-preserving enveloping bar and diagonal projective resolutions. -/
 def symmetricCoefficientComparison :
     HomotopyEquiv (Symmetric.chainComplex k A M) (symmetricCoefficientComplex k σ M) := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact coefficientComparison k σ M
 
 /-- Let k be a commutative ring, σ any variable set and A = k[σ]. Put E = A ⊗[k] Aᵐᵒᵖ, V = ⊕ᵢ∈σ E·eᵢ
@@ -311,7 +311,8 @@ theorem symmetricHochschildClassFromDiagonal_coordinates (n : ℕ) :
       (e.hom ≫ (HomologicalComplex.zeroDifferentialHomologyIso (symmetricCoefficientComplex k σ M) n
         (symmetricCoefficientComplex_d_eq_zero k σ M)).hom) = _
   rw [Category.assoc, ← Category.assoc e.inv, Iso.inv_hom_id, Category.id_comp]
-  exact HomologicalComplex.zeroDifferentialClassMap_homologyIso (symmetricCoefficientComplex k σ M) n
+  exact HomologicalComplex.zeroDifferentialClassMap_homologyIso (symmetricCoefficientComplex k σ M)
+      n
     (symmetricCoefficientComplex_d_eq_zero k σ M)
 
 /-- Let k be a commutative ring, σ any variable set and A = k[σ]. Put E = A ⊗[k] Aᵐᵒᵖ, V = ⊕ᵢ∈σ E·eᵢ
@@ -320,19 +321,21 @@ symmetric A-bimodule. The degree-zero diagonal coefficient term is k-linearly eq
 by ∧⁰_EV ≅ E and the balanced tensor unit isomorphism M ⊗_E E ≅ M. -/
 def symmetricCoefficientDegreeZeroEquiv :
     (symmetricCoefficientComplex k σ M).X 0 ≃ₗ[k] M := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI nativeRight : Module Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingModule k A M
-  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A M
+  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A
+      M
   change (coefficientComplex k σ M).X 0 ≃ₗ[k] M
   let e : (coefficientComplex k σ M).X 0 ≅
       (KoszulComplex.balancedCoefficientComplex k E V M x).X 0 :=
     eqToIso (coefficientComplex_X_eq_balanced k σ M 0)
   let f : (KoszulComplex.balancedCoefficientComplex k E V M x).X 0 ≃ₗ[k] M :=
     @KoszulComplex.balancedCoefficientDegreeZeroEquiv k inferInstance E inferInstance
-      inferInstance V inferInstance inferInstance M inferInstance inferInstance nativeRight nativeTower x
+      inferInstance V inferInstance inferInstance M inferInstance inferInstance nativeRight
+          nativeTower x
   exact e.toLinearEquiv.trans f
 
 /-- Let k be a commutative ring, σ any variable set and A = k[σ]. Put E = A ⊗[k] Aᵐᵒᵖ, V = ⊕ᵢ∈σ E·eᵢ
@@ -360,10 +363,10 @@ symmetric A-bimodule. For m ∈ M, form the balanced degree-zero tensor m ⊗_E 
 empty exterior wedge, and transport its diagonal cycle class through the inverse resolution
 comparison. The resulting element of HH₀(A,M) is symmetricHochschildZeroClass k σ M m. -/
 def symmetricHochschildZeroClass (m : M) : (Symmetric.chainComplex k A M).homology 0 := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k A M
   letI : Module k (⋀[E]^0 V) := Module.compHom _ (algebraMap k E)
   exact (symmetricHochschildClassFromDiagonal k σ M 0)
@@ -377,12 +380,13 @@ symmetricHochschildZeroClass k σ M m to m. -/
 theorem symmetricHochschildZeroClass_equiv_value (m : M) :
     symmetricHochschildHomologyZeroEquivCoefficient k σ M
         (symmetricHochschildZeroClass k σ M m) = m := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI nativeRight : Module Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingModule k A M
-  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A M
+  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A
+      M
   letI : Module k (⋀[E]^0 V) := Module.compHom _ (algebraMap k E)
   let a : ⋀[E]^0 V := exteriorPower.ιMulti E 0 (fun i : Fin 0 => Fin.elim0 i)
   let z : (symmetricCoefficientComplex k σ M).X 0 :=
@@ -391,7 +395,8 @@ theorem symmetricHochschildZeroClass_equiv_value (m : M) :
       ((symmetricHochschildClassFromDiagonal k σ M 0).hom z) = z :=
     (ModuleCat.comp_apply (symmetricHochschildClassFromDiagonal k σ M 0)
       (symmetricCoefficientHomologyIsoDegree k σ M 0).hom z).symm.trans
-        ((ConcreteCategory.congr_hom (symmetricHochschildClassFromDiagonal_coordinates k σ M 0) z).trans
+        ((ConcreteCategory.congr_hom (symmetricHochschildClassFromDiagonal_coordinates k σ M 0)
+            z).trans
           (ModuleCat.id_apply ((symmetricCoefficientComplex k σ M).X 0) z))
   have he : symmetricHochschildHomologyZeroEquivCoefficient k σ M
       (symmetricHochschildZeroClass k σ M m) =
@@ -403,11 +408,13 @@ theorem symmetricHochschildZeroClass_equiv_value (m : M) :
     eqToIso (coefficientComplex_X_eq_balanced k σ M 0)
   let f : (KoszulComplex.balancedCoefficientComplex k E V M x).X 0 ≃ₗ[k] M :=
     @KoszulComplex.balancedCoefficientDegreeZeroEquiv k inferInstance E inferInstance
-      inferInstance V inferInstance inferInstance M inferInstance inferInstance nativeRight nativeTower x
+      inferInstance V inferInstance inferInstance M inferInstance inferInstance nativeRight
+          nativeTower x
   have ht : e.hom.hom z = TensorProduct.Balanced.mk k E M (⋀[E]^0 V) m a := rfl
   have hf : symmetricCoefficientDegreeZeroEquiv k σ M z = f (e.hom.hom z) := rfl
   have hu := @KoszulComplex.balancedCoefficientDegreeZeroEquiv_mk k inferInstance E inferInstance
-    inferInstance V inferInstance inferInstance M inferInstance inferInstance nativeRight nativeTower x m a
+    inferInstance V inferInstance inferInstance M inferInstance inferInstance nativeRight
+        nativeTower x m a
   simp only [a, exteriorPower.zeroEquiv_ιMulti, op_one, one_smul] at hu
   exact he.trans ((congrArg (symmetricCoefficientDegreeZeroEquiv k σ M) hc).trans
     (hf.trans ((congrArg f ht).trans hu)))

@@ -205,7 +205,8 @@ theorem differentialWord_mulAdjacent (n : ℕ) (i : Fin n) (a : Fin (n + 1) → 
   rw [differentialWord_apply, differential_mulAdjacent_update]
   let e : MultilinearMap (RingHom.id A) (fun _ : Fin n => Ω) (⋀[A]^n Ω) :=
     (exteriorPower.ιMulti A n).toMultilinearMap
-  let v : Fin n → KaehlerDifferential k A := fun j => KaehlerDifferential.D k A (a (i.castSucc.succAbove j))
+  let v : Fin n → KaehlerDifferential k A := fun j => KaehlerDifferential.D k A (a
+      (i.castSucc.succAbove j))
   let x := KaehlerDifferential.D k A (a i.succ)
   let y := KaehlerDifferential.D k A (a i.castSucc)
   have hExpand : e (Function.update v i (a i.castSucc • x + a i.succ • y)) =
@@ -320,10 +321,10 @@ boundary in every degree: φ_n b_{n+1} = 0 as a k-linear map
 C_{n+1}(A,M) → F_n. -/
 theorem coefficientFormProjection_boundary (n : ℕ) :
     (coefficientFormProjection k A M n).comp ((chainComplex k A M).d (n + 1) n).hom = 0 := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let d : M ⊗[k] TensorPower k (n + 1) A →ₗ[k] M ⊗[k] TensorPower k n A :=
     ((chainComplex k A M).d (n + 1) n).hom
   change (coefficientFormProjection k A M n).comp d = 0
@@ -343,7 +344,7 @@ theorem coefficientFormProjection_boundary (n : ℕ) :
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]
   simp only [faceValue, Fin.cases_zero, Fin.cases_succ, Fin.lastCases_castSucc,
     Fin.lastCases_last, Fin.val_zero, Fin.val_succ, Fin.val_castSucc, Fin.val_last,
-    pow_zero, one_smul, opModule_smul, MulOpposite.unop_op,
+    pow_zero, one_smul, Module.oppositeOfCommutingAction_smul, MulOpposite.unop_op,
     dropFirst_eq_delete_zero, dropLast_eq_delete_last]
   simp only [coefficientFormProjection_mulAdjacent]
   simp only [coefficientFormProjection_tprod]
@@ -388,9 +389,11 @@ a symmetric bimodule, and set F_n = M ⊗_A Ω^n.
 The maps up ∘ φ_n form a chain map from C_*(A,M) to the
 zero-differential complex with degree-n term ULift.{u} F_n.
 Its chain condition is the equality φ_n b_{n+1} = 0. -/
-def coefficientDifferentialFormChainMap : chainComplex k A M ⟶ coefficientDifferentialFormComplex k A M :=
+def coefficientDifferentialFormChainMap : chainComplex k A M ⟶ coefficientDifferentialFormComplex k
+    A M :=
   ChainComplex.ofHom (fun n => ModuleCat.ofHom
-    ((ULift.moduleEquiv : ULift.{u} (M ⊗[A] (⋀[A]^n Ω)) ≃ₗ[k] M ⊗[A] (⋀[A]^n Ω)).symm.toLinearMap.comp
+    ((ULift.moduleEquiv : ULift.{u} (M ⊗[A] (⋀[A]^n Ω)) ≃ₗ[k] M ⊗[A] (⋀[A]^n
+        Ω)).symm.toLinearMap.comp
       (coefficientFormProjection k A M n))) (by
     intro n
     change ModuleCat.ofHom
@@ -398,13 +401,15 @@ def coefficientDifferentialFormChainMap : chainComplex k A M ⟶ coefficientDiff
         M ⊗[A] (⋀[A]^(n + 1) Ω)).symm.toLinearMap.comp (coefficientFormProjection k A M (n + 1))) ≫
       (coefficientDifferentialFormComplex k A M).d (n + 1) n =
       (chainComplex k A M).d (n + 1) n ≫ ModuleCat.ofHom
-        ((ULift.moduleEquiv : ULift.{u} (M ⊗[A] (⋀[A]^n Ω)) ≃ₗ[k] M ⊗[A] (⋀[A]^n Ω)).symm.toLinearMap.comp
+        ((ULift.moduleEquiv : ULift.{u} (M ⊗[A] (⋀[A]^n Ω)) ≃ₗ[k] M ⊗[A] (⋀[A]^n
+            Ω)).symm.toLinearMap.comp
           (coefficientFormProjection k A M n))
     erw [coefficientDifferentialFormComplex_d_eq_zero, CategoryTheory.Limits.comp_zero]
     apply ModuleCat.hom_ext
     have h := coefficientFormProjection_boundary k A M n
     have hp := congrArg (fun f =>
-      (ULift.moduleEquiv : ULift.{u} (M ⊗[A] (⋀[A]^n Ω)) ≃ₗ[k] M ⊗[A] (⋀[A]^n Ω)).symm.toLinearMap.comp f) h
+      (ULift.moduleEquiv : ULift.{u} (M ⊗[A] (⋀[A]^n Ω)) ≃ₗ[k] M ⊗[A] (⋀[A]^n
+          Ω)).symm.toLinearMap.comp f) h
     simp only [LinearMap.comp_assoc, LinearMap.comp_zero] at hp
     exact hp.symm)
 

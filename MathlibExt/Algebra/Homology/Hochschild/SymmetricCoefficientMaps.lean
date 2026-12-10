@@ -89,21 +89,22 @@ For a commutative ring k, a commutative k-algebra A and a compatible A-linear f 
 theorem algebraCoefficientLevelMap_boundary (f : M →ₗ[A] N) (n : ℕ) :
     (algebraBoundary k A N n).comp (algebraCoefficientLevelMap k A f (n + 1)) =
       (algebraCoefficientLevelMap k A f n).comp (algebraBoundary k A M n) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
-  letI := opModule A N
-  letI := actionsComm A N
-  letI := kOpComm k A N
-  letI := kOpTower k A N
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction A N
+  letI := Module.oppositeOfCommutingAction_smulComm A N (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A N (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A N (R := k)
   apply LinearMap.restrictScalars_injective k
   rw [LinearMap.restrictScalars_comp, LinearMap.restrictScalars_comp,
     algebraCoefficientLevelMap_restrictScalars, algebraCoefficientLevelMap_restrictScalars]
   apply LinearMap.ext
   intro x
   change ((ModuleCat.Algebra.Hochschild.chainComplex k A N).d (n + 1) n).hom
-      (ModuleCat.Algebra.Hochschild.linearMap (NonUnitalAlgHom.id k A) (f.restrictScalars k) (n + 1) x) =
+      (ModuleCat.Algebra.Hochschild.linearMap (NonUnitalAlgHom.id k A) (f.restrictScalars k) (n + 1)
+          x) =
     ModuleCat.Algebra.Hochschild.linearMap (NonUnitalAlgHom.id k A) (f.restrictScalars k) n
       (((ModuleCat.Algebra.Hochschild.chainComplex k A M).d (n + 1) n).hom x)
   rw [ModuleCat.Algebra.Hochschild.chainComplex_d, ModuleCat.Algebra.Hochschild.chainComplex_d]
@@ -151,7 +152,8 @@ projecting fₙ to normalized tensors equals applying its normalized coefficient
 projection of the source. -/
 theorem algebraNormalizationLevelMap_coefficient (f : M →ₗ[A] N) (n : ℕ) :
     (algebraNormalizationLevelMap k A N n).comp (algebraCoefficientLevelMap k A f n) =
-      (algebraNormalizedCoefficientLevelMap k A f n).comp (algebraNormalizationLevelMap k A M n) := by
+      (algebraNormalizedCoefficientLevelMap k A f n).comp (algebraNormalizationLevelMap k A M n) :=
+          by
   apply LinearMap.restrictScalars_injective k
   apply TensorProduct.curry_injective
   apply LinearMap.ext
@@ -182,11 +184,14 @@ theorem algebraNormalizedCoefficientLevelMap_boundary (f : M →ₗ[A] N) (n : �
         algebraNormalizationLevelMap k A N n (algebraBoundary k A N n z) :=
     nativeNormalizationBoundary_apply k A N n z
   change algebraNormalizedBoundary k A N n
-      (algebraNormalizedCoefficientLevelMap k A f (n + 1) (algebraNormalizationLevelMap k A M (n + 1) x)) =
+      (algebraNormalizedCoefficientLevelMap k A f (n + 1) (algebraNormalizationLevelMap k A M (n +
+          1) x)) =
     algebraNormalizedCoefficientLevelMap k A f n
       (algebraNormalizedBoundary k A M n (algebraNormalizationLevelMap k A M (n + 1) x))
-  have hc₁ : algebraNormalizationLevelMap k A N (n + 1) (algebraCoefficientLevelMap k A f (n + 1) x) =
-      algebraNormalizedCoefficientLevelMap k A f (n + 1) (algebraNormalizationLevelMap k A M (n + 1) x) :=
+  have hc₁ : algebraNormalizationLevelMap k A N (n + 1) (algebraCoefficientLevelMap k A f (n + 1) x)
+      =
+      algebraNormalizedCoefficientLevelMap k A f (n + 1) (algebraNormalizationLevelMap k A M (n + 1)
+          x) :=
     (LinearMap.comp_apply (algebraNormalizationLevelMap k A N (n + 1))
       (algebraCoefficientLevelMap k A f (n + 1)) x).symm.trans
       ((DFunLike.congr_fun (algebraNormalizationLevelMap_coefficient k A f (n + 1)) x).trans
@@ -194,14 +199,16 @@ theorem algebraNormalizedCoefficientLevelMap_boundary (f : M →ₗ[A] N) (n : �
           (algebraNormalizationLevelMap k A M (n + 1)) x))
   have hb : algebraBoundary k A N n (algebraCoefficientLevelMap k A f (n + 1) x) =
       algebraCoefficientLevelMap k A f n (algebraBoundary k A M n x) :=
-    (LinearMap.comp_apply (algebraBoundary k A N n) (algebraCoefficientLevelMap k A f (n + 1)) x).symm.trans
+    (LinearMap.comp_apply (algebraBoundary k A N n) (algebraCoefficientLevelMap k A f (n + 1))
+        x).symm.trans
       ((DFunLike.congr_fun (algebraCoefficientLevelMap_boundary k A f n) x).trans
         (LinearMap.comp_apply (algebraCoefficientLevelMap k A f n) (algebraBoundary k A M n) x))
   have hc₀ : algebraNormalizationLevelMap k A N n
         (algebraCoefficientLevelMap k A f n (algebraBoundary k A M n x)) =
       algebraNormalizedCoefficientLevelMap k A f n
         (algebraNormalizationLevelMap k A M n (algebraBoundary k A M n x)) :=
-    (LinearMap.comp_apply (algebraNormalizationLevelMap k A N n) (algebraCoefficientLevelMap k A f n)
+    (LinearMap.comp_apply (algebraNormalizationLevelMap k A N n) (algebraCoefficientLevelMap k A f
+        n)
       (algebraBoundary k A M n x)).symm.trans
       ((DFunLike.congr_fun (algebraNormalizationLevelMap_coefficient k A f n)
           (algebraBoundary k A M n x)).trans
@@ -272,7 +279,8 @@ private theorem coefficientLevelMap_pairing (f : M →ₗ[A] N) (p q : ℕ) :
   ((algebraCoefficientLevelMap k A f (p + q)).restrictScalars k).comp
       ((pairing.{u, v, w} k A M).pair p q).hom =
     ((pairing.{u, v, w} k A N).pair p q).hom.comp
-      (TensorProduct.map LinearMap.id ((algebraCoefficientLevelMap k A f q).restrictScalars k)) := by
+      (TensorProduct.map LinearMap.id ((algebraCoefficientLevelMap k A f q).restrictScalars k)) :=
+          by
   letI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
@@ -325,7 +333,8 @@ theorem algebraCoefficientLevelMap_positiveRelations (f : M →ₗ[A] N) (n : �
   letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   have hle : rawPositiveRelations k A M n ≤
-      (rawPositiveRelations k A N n).comap ((algebraCoefficientLevelMap k A f n).restrictScalars k) := by
+      (rawPositiveRelations k A N n).comap ((algebraCoefficientLevelMap k A f n).restrictScalars k)
+          := by
     change HomologicalComplex.ChainGradedPairing.positiveImages (pairing.{u, v, w} k A M) n ≤ _
     apply iSup_le
     rintro ⟨⟨p, q⟩, hp, hq, hpn⟩
@@ -347,7 +356,8 @@ theorem algebraCoefficientLevelMap_positiveRelations (f : M →ₗ[A] N) (n : �
     have he' : algebraCoefficientLevelMap k A f (p + q)
         (((pairing.{u, v, w} k A M).pair p q).hom y) =
         ((pairing.{u, v, w} k A N).pair p q).hom
-          (TensorProduct.map LinearMap.id ((algebraCoefficientLevelMap k A f q).restrictScalars k) y) := by
+          (TensorProduct.map LinearMap.id ((algebraCoefficientLevelMap k A f q).restrictScalars k)
+              y) := by
       change c (pM y) = pN (t y)
       exact congrArg (fun g : ((ULift.{w} A ⊗[k] TensorPower k p A) ⊗[k]
         (M ⊗[k] TensorPower k q A)) →ₗ[k] N ⊗[k] TensorPower k (p + q) A => g y) hmap
@@ -363,7 +373,8 @@ For a commutative ring k, a commutative k-algebra A and a compatible A-linear f 
 normalized proper-shuffle images for M map into those for N in every degree. -/
 theorem algebraNormalizedCoefficientLevelMap_positiveRelations (f : M →ₗ[A] N) (n : ℕ) :
     algebraNormalizedPositiveRelations k A M n ≤
-      (algebraNormalizedPositiveRelations k A N n).comap (algebraNormalizedCoefficientLevelMap k A f n) := by
+      (algebraNormalizedPositiveRelations k A N n).comap (algebraNormalizedCoefficientLevelMap k A f
+          n) := by
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hy
   apply Submodule.mem_map.mpr
@@ -379,7 +390,8 @@ def algebraPositiveCoefficientMap (f : M →ₗ[A] N) :
     algebraPositiveQuotientComplex k A M ⟶ algebraPositiveQuotientComplex k A N :=
   ChainComplex.ofHom (fun n => ModuleCat.ofHom
     ((algebraPositiveRelations k A M n).mapQ (algebraPositiveRelations k A N n)
-      (algebraCoefficientLevelMap k A f n) (algebraCoefficientLevelMap_positiveRelations k A f n))) (by
+      (algebraCoefficientLevelMap k A f n) (algebraCoefficientLevelMap_positiveRelations k A f n)))
+          (by
         intro n
         apply ModuleCat.hom_ext
         apply LinearMap.ext
@@ -458,7 +470,8 @@ theorem algebraPositiveCoefficientMap_comp (f : M →ₗ[A] N) (g : N →ₗ[A] 
 For a commutative ring k, a commutative k-algebra A and a compatible A-linear f : M → N, its
 normalized tensor maps descend through the normalized both-positive shuffle relations. -/
 def algebraNormalizedPositiveCoefficientMap (f : M →ₗ[A] N) :
-    algebraNormalizedPositiveQuotientComplex k A M ⟶ algebraNormalizedPositiveQuotientComplex k A N :=
+    algebraNormalizedPositiveQuotientComplex k A M ⟶ algebraNormalizedPositiveQuotientComplex k A N
+        :=
   ChainComplex.ofHom (fun n => ModuleCat.ofHom
     ((algebraNormalizedPositiveRelations k A M n).mapQ (algebraNormalizedPositiveRelations k A N n)
       (algebraNormalizedCoefficientLevelMap k A f n)
@@ -472,7 +485,8 @@ def algebraNormalizedPositiveCoefficientMap (f : M →ₗ[A] N) :
         refine Quotient.inductionOn' y ?_
         intro x
         change (algebraNormalizedPositiveRelations k A N n).mkQ
-            (algebraNormalizedBoundary k A N n (algebraNormalizedCoefficientLevelMap k A f (n + 1) x)) =
+            (algebraNormalizedBoundary k A N n (algebraNormalizedCoefficientLevelMap k A f (n + 1)
+                x)) =
           (algebraNormalizedPositiveRelations k A N n).mkQ
             (algebraNormalizedCoefficientLevelMap k A f n (algebraNormalizedBoundary k A M n x))
         apply congrArg (algebraNormalizedPositiveRelations k A N n).mkQ
@@ -486,7 +500,8 @@ theorem algebraNormalizedPositiveCoefficientMap_f_mkQ (f : M →ₗ[A] N) (n : �
     (x : M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) :
     ((algebraNormalizedPositiveCoefficientMap k A f).f n).hom
         ((algebraNormalizedPositiveRelations k A M n).mkQ x) =
-      (algebraNormalizedPositiveRelations k A N n).mkQ (algebraNormalizedCoefficientLevelMap k A f n x) := rfl
+      (algebraNormalizedPositiveRelations k A N n).mkQ (algebraNormalizedCoefficientLevelMap k A f n
+          x) := rfl
 
 /-- Normalization intertwines the raw and normalized proper coefficient maps.
 

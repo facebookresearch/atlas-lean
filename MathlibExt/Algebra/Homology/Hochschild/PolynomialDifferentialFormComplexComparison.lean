@@ -12,6 +12,7 @@ module
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialNormalizedExterior
 public import MathlibExt.Algebra.Homology.Hochschild.DifferentialFormNaturality
 public import MathlibExt.Algebra.Homology.HomologicalComplex.ZeroDifferentialClassNaturality
+public import MathlibExt.Algebra.Module.CommutingOpposite
 
 /-!
 # Polynomial Hochschild complexes and coefficient exterior forms
@@ -108,10 +109,10 @@ The signed polynomial coefficient antisymmetrization gives a homotopy equivalenc
 Hochschild chain complex Cₙ(A,M) = M ⊗[k] A^{⊗n}. Its forward map is
 polynomialAntisymmetricCoefficientMap. -/
 def symmetricAntisymmetricCoefficientComparison : HomotopyEquiv Diagonal HH := by
-  let := Symmetric.opModule A M
-  let := Symmetric.actionsComm A M
-  let := Symmetric.kOpComm k A M
-  let := Symmetric.kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact polynomialAntisymmetricCoefficientComparison k σ M
 
 /-- Let k be a commutative ring, σ an arbitrary variable set and A = k[σ]. Let M be an A-module with
@@ -134,10 +135,10 @@ theorem polynomialDifferentialFormComparison_hom :
     (polynomialDifferentialFormComparison k σ M).hom =
       (symmetricCoefficientComparison k σ M).hom ≫
         (symmetricCoefficientFormChainIso k σ M).hom := by
-  let := Symmetric.opModule A M
-  let := Symmetric.actionsComm A M
-  let := Symmetric.kOpComm k A M
-  let := Symmetric.kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   rfl
 
 /-- Let k be a commutative ring, σ an arbitrary variable set and A = k[σ]. Let M be an A-module with
@@ -146,17 +147,17 @@ and Formsₙ = M ⊗_A ∧ⁿ_AΩ¹_{A/k}, with the canonical lift to the coeffi
 The inverse map of polynomialDifferentialFormComparison equals (symmetricCoefficientFormChainIso
 k σ M).inv followed by polynomialAntisymmetricCoefficientMap k σ M. -/
 theorem polynomialDifferentialFormComparison_inv :
-    letI := Symmetric.opModule A M
-    letI := Symmetric.actionsComm A M
-    letI := Symmetric.kOpComm k A M
-    letI := Symmetric.kOpTower k A M
+    letI := Module.oppositeOfCommutingAction A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     (polynomialDifferentialFormComparison k σ M).inv =
       (symmetricCoefficientFormChainIso k σ M).inv ≫
         polynomialAntisymmetricCoefficientMap k σ M := by
-  let := Symmetric.opModule A M
-  let := Symmetric.actionsComm A M
-  let := Symmetric.kOpComm k A M
-  let := Symmetric.kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   rfl
 
 /-- Let k be a commutative ring, σ an arbitrary variable set and A = k[σ]. Let M be an A-module with
@@ -169,10 +170,10 @@ theorem polynomialDifferentialFormComparison_inv_f_up
     ((polynomialDifferentialFormComparison k σ M).inv.f n).hom (ULift.up ω) =
       polynomialSignedRepresentative k σ M n
         ((KaehlerDifferential.mvPolynomialCoefficientExteriorEquiv k σ M n).symm ω) := by
-  let := Symmetric.opModule A M
-  let := Symmetric.actionsComm A M
-  let := Symmetric.kOpComm k A M
-  let := Symmetric.kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let z : (Forms).X n := ULift.up ω
   have hi : ((polynomialDifferentialFormComparison k σ M).inv.f n) =
       (symmetricCoefficientFormChainIso k σ M).inv.f n ≫
@@ -207,10 +208,10 @@ theorem polynomialDifferentialFormComparison_inv_f_basis
         (m ⊗ₜ[k] PiTensorProduct.tprod k (fun j => MvPolynomial.X (f (π j)))) := by
   rw [polynomialDifferentialFormComparison_inv_f_up,
     KaehlerDifferential.mvPolynomialCoefficientExteriorEquiv_symm_tmul_basis]
-  let := Symmetric.opModule A M
-  let := Symmetric.actionsComm A M
-  let := Symmetric.kOpComm k A M
-  let := Symmetric.kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact polynomialAntisymmetricCoefficientMap_free_basis k σ M n m f
 
 /-- Let k be a commutative ring, σ an arbitrary variable set and A = k[σ]. Let M be an A-module with
@@ -283,19 +284,19 @@ degree n : ℕ, the inverse form homology map is the composite Formsₙ → Dₙ
 These arrows are respectively the inverse diagonal form component, the zero-differential
 cycle-class map, and homology of signed polynomial antisymmetrization. -/
 theorem polynomialDifferentialFormHomologyIso_inv_factor (n : ℕ) :
-    letI := Symmetric.opModule A M
-    letI := Symmetric.actionsComm A M
-    letI := Symmetric.kOpComm k A M
-    letI := Symmetric.kOpTower k A M
+    letI := Module.oppositeOfCommutingAction A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     (polynomialDifferentialFormHomologyIso k σ M n).inv =
       (symmetricCoefficientFormChainIso k σ M).inv.f n ≫
         HomologicalComplex.zeroDifferentialClassMap Diagonal n
           (symmetricCoefficientComplex_d_eq_zero k σ M) ≫
         HomologicalComplex.homologyMap (polynomialAntisymmetricCoefficientMap k σ M) n := by
-  let := Symmetric.opModule A M
-  let := Symmetric.actionsComm A M
-  let := Symmetric.kOpComm k A M
-  let := Symmetric.kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let qF := HomologicalComplex.zeroDifferentialHomologyIso Forms n
     (Symmetric.coefficientDifferentialFormComplex_d_eq_zero k A M)
   let qD := HomologicalComplex.zeroDifferentialHomologyIso Diagonal n

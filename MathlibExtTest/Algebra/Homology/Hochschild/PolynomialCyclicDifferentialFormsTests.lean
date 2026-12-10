@@ -242,15 +242,15 @@ example : hhXY ≠ 0 := by
 /-- The enveloping-algebra derived comparison carries the nonzero class of `X ⊗ Y`
 to a nonzero degree-one derived tensor class. -/
 example :
-    letI := Symmetric.opModule A A
-    letI := Symmetric.actionsComm A A
-    letI := Symmetric.kOpComm ℚ A A
-    letI := Symmetric.kOpTower ℚ A A
+    letI := Module.oppositeOfCommutingAction A A
+    letI := Module.oppositeOfCommutingAction_smulComm A A (R := A)
+    letI := Module.oppositeOfCommutingAction_smulComm A A (R := ℚ)
+    letI := Module.oppositeOfCommutingAction_scalarTower A A (R := ℚ)
     ((AdjacentBar.coefficientHochschildHomologyIsoDerived ℚ A A 1).hom).hom hhXY ≠ 0 := by
-  letI := Symmetric.opModule A A
-  letI := Symmetric.actionsComm A A
-  letI := Symmetric.kOpComm ℚ A A
-  letI := Symmetric.kOpTower ℚ A A
+  letI := Module.oppositeOfCommutingAction A A
+  letI := Module.oppositeOfCommutingAction_smulComm A A (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A A (R := ℚ)
+  letI := Module.oppositeOfCommutingAction_scalarTower A A (R := ℚ)
   let e := AdjacentBar.coefficientHochschildHomologyIsoDerived ℚ A A 1
   intro hz
   have hxy : hhXY = 0 := e.toLinearEquiv.injective

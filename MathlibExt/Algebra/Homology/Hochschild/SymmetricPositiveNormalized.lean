@@ -233,10 +233,10 @@ theorem ker_symmetricNormalizationProjection_f (n : ℕ) :
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)
   letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change LinearMap.ker ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f n).hom = _
   rw [ModuleCat.Algebra.Hochschild.normalizationProjection_f]
   exact normalizationLevelMap_ker k A M n
@@ -320,10 +320,10 @@ theorem positiveQuotientNormalization_f_surjective (n : ℕ) :
   letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   apply HomologicalComplex.ChainGradedPairing.positiveImageQuotientPostcompMap_surjective
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change Function.Surjective
     ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f n).hom
   rw [ModuleCat.Algebra.Hochschild.normalizationProjection_f]
@@ -510,10 +510,10 @@ theorem pairing_pair_normalizedShuffleWord (p q : ℕ) (a0 : A) (m : M)
       ((ULift.up a0 ⊗ₜ[k] PiTensorProduct.tprod k a) ⊗ₜ[k]
         (m ⊗ₜ[k] PiTensorProduct.tprod k b))) = _
   rw [pairing_pair_tprod]
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f (p + q)).hom
     (∑ s : AlgebraicTopology.EilenbergZilber.Shuffle p q,
       AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
@@ -566,10 +566,12 @@ theorem normalizedShuffleWord_mem_relations (p q : ℕ) (hp : 0 < p) (hq : 0 < q
     ((pairing.{u, v, w} k A M).postcomp (normalizationProjection.{u, v, w} k A M))
     p q (p + q) rfl hp hq x
   have hv :
-      ((((pairing.{u, v, w} k A M).postcomp (normalizationProjection.{u, v, w} k A M)).pair p q).hom x) =
+      ((((pairing.{u, v, w} k A M).postcomp (normalizationProjection.{u, v, w} k A M)).pair p q).hom
+          x) =
         normalizedShuffleWord k A M p q a0 m a b :=
     pairing_pair_normalizedShuffleWord k A M p q a0 m a b
-  change (((pairing.{u, v, w} k A M).postcomp (normalizationProjection.{u, v, w} k A M)).pair p q).hom x ∈
+  change (((pairing.{u, v, w} k A M).postcomp (normalizationProjection.{u, v, w} k A M)).pair p
+      q).hom x ∈
     normalizedPositiveRelations k A M (p + q) at hx
   exact hv ▸ hx
 
@@ -744,7 +746,8 @@ positiveNormalizationHomologyMap(A,M) ≫ H(Q̄), in degree n. -/
 theorem positiveNormalizationHomologyMap_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) (n : ℕ) :
     positiveHomologyMap.{u, v, v', z} g f hf n ≫ positiveNormalizationHomologyMap k B N n =
-      positiveNormalizationHomologyMap k A M n ≫ normalizedPositiveHomologyMap.{u, v, v', z} g f hf n := by
+      positiveNormalizationHomologyMap k A M n ≫ normalizedPositiveHomologyMap.{u, v, v', z} g f hf
+          n := by
   letI : MonoidalCategoryStruct (ModuleCat.{max u v v' z} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max u v v' z} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v v' z} k) :=

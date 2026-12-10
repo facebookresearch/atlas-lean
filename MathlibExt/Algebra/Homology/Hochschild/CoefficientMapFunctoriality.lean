@@ -117,7 +117,8 @@ variable {k : Type u} [CommRing k]
   [Module A M]
   [IsScalarTower k A M]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A a commutative unital k-algebra,
@@ -149,7 +150,8 @@ The simplicial coefficient bar map induced by id_A and id_M is
 the identity morphism of B_•(A,M). -/
 theorem coefficientBarMap_id :
     coefficientBarMap.{u, v₁, v₁, max u v₁ z}
-      (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) (by intro a m; simp only [LinearMap.id_apply, AlgHom.id_apply]) =
+      (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) (by intro a m; simp only [LinearMap.id_apply,
+          AlgHom.id_apply]) =
         𝟙 (coefficientBar k A M) := by
   apply NatTrans.ext
   funext q
@@ -167,7 +169,8 @@ of C_*(A,M). Its degree-n tensor map is the identity on
 M ⊗[k] A^{⊗n}. -/
 theorem coefficientChainMap_id :
     coefficientChainMap.{u, v₁, v₁, max u v₁ z}
-      (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) (by intro a m; simp only [LinearMap.id_apply, AlgHom.id_apply]) =
+      (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) (by intro a m; simp only [LinearMap.id_apply,
+          AlgHom.id_apply]) =
         𝟙 (chainComplex k A M) := by
   apply HomologicalComplex.hom_ext
   intro n
@@ -182,7 +185,8 @@ id_M is the identity of N_*(A,M), the quotient of the coefficient
 simplicial bar by its degenerate simplices. -/
 theorem normalizedCoefficientMap_id :
     normalizedCoefficientMap.{u, v₁, v₁, max u v₁ z}
-      (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) (by intro a m; simp only [LinearMap.id_apply, AlgHom.id_apply]) =
+      (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) (by intro a m; simp only [LinearMap.id_apply,
+          AlgHom.id_apply]) =
         𝟙 (normalizedChainComplex k A M) := by
   let X := coefficientBar k A M
   let e : AlgebraicTopology.NormalizedQuotient.obj X ≅ normalizedChainComplex k A M :=
@@ -211,7 +215,8 @@ variable {k : Type u} [CommRing k]
   [Module B N]
   [IsScalarTower k B N]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A,B commutative unital k-algebras,
@@ -269,7 +274,8 @@ variable {k : Type u} [CommRing k]
   [Module C P]
   [IsScalarTower k C P]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be commutative, A,B,C commutative unital k-algebras, and M,N,P
@@ -400,7 +406,8 @@ variable {k : Type u} [CommRing k]
   [Module A M]
   [IsScalarTower k A M]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A a commutative unital k-algebra,
@@ -452,7 +459,8 @@ variable {k : Type u} [CommRing k]
   [Module B N]
   [IsScalarTower k B N]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A,B commutative unital k-algebras,
@@ -503,7 +511,8 @@ variable {k : Type u} [CommRing k]
   [Module C P]
   [IsScalarTower k C P]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
 
 /-- Let k be a commutative ring, A,B,C commutative unital k-algebras,

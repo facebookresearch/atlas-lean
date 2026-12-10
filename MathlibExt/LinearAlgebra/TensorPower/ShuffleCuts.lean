@@ -13,6 +13,7 @@ public import MathlibExt.Algebra.Homology.BoundedDoubleComplex
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleUnit
 public import Mathlib.LinearAlgebra.TensorPower.Basic
 public import Mathlib.Data.Finset.NatAntidiagonal
+public import Mathlib.Data.Fintype.OfMap
 
 /-!
 # Signed shuffle products and degree-cut convolution
@@ -43,12 +44,36 @@ universe u v w
 
 namespace TensorPower
 
+/-- For `n ∈ ℕ`, a weak shuffle degree cut is a pair of natural
+block lengths `(p,q)` with the specified equality `p+q=n`. -/
+abbrev ShuffleDegreeCut (n : ℕ) := DoubleComplex.Diag n
+
 /-- For `n ∈ ℕ`, a proper shuffle degree cut is a weak cut
 `p+q=n` with both block lengths strictly positive. -/
 abbrev ProperShuffleDegreeCut (n : ℕ) :=
   {z : DoubleComplex.Diag n // 0 < z.1.1 ∧ 0 < z.1.2}
 
 noncomputable section
+
+/-- For a weak cut `(p,q)` of `n`, both lengths lie in
+`Fin(n+1)`; the bounded-pair map records those two lengths. -/
+def cutBound (n : ℕ) (z : ShuffleDegreeCut n) : Fin (n + 1) × Fin (n + 1) :=
+  (⟨z.1.1, by have h := z.2; omega⟩, ⟨z.1.2, by have h := z.2; omega⟩)
+
+/-- For each `n ∈ ℕ`, the map from weak cuts `p+q=n` to their
+bounded pairs in `Fin(n+1) × Fin(n+1)` is injective. -/
+theorem cutBound_injective (n : ℕ) : Function.Injective (cutBound n) := by
+  intro z z' h
+  apply Subtype.ext
+  apply Prod.ext
+  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.1.val) h
+  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.2.val) h
+
+instance shuffleDegreeCutFintype (n : ℕ) : Fintype (ShuffleDegreeCut n) :=
+  DoubleComplex.diagFintype n
+
+instance properShuffleDegreeCutFintype (n : ℕ) : Fintype (ProperShuffleDegreeCut n) :=
+  Fintype.ofFinite _
 
 /-- For `n ∈ ℕ`, the left unit degree cut is `(0,n)`, with empty
 first block and the whole degree in the second block. -/
@@ -329,25 +354,4 @@ theorem shuffleConvolutionTwo_eq_two_add_proper (n : ℕ) (hn : 0 < n) :
 
 end
 
-end TensorPower
-
-namespace TensorPower
-/-- A weak cut is the canonical bounded-double-complex diagonal p+q=n. -/
-abbrev ShuffleDegreeCut (n : ℕ) := DoubleComplex.Diag n
-/-- Both lengths of a weak cut lie in Fin(n+1). -/
-def cutBound (n : ℕ) (z : ShuffleDegreeCut n) : Fin (n + 1) × Fin (n + 1) :=
-  (⟨z.1.1, by have h := z.2; omega⟩, ⟨z.1.2, by have h := z.2; omega⟩)
-/-- Recording both bounded lengths is injective. -/
-theorem cutBound_injective (n : ℕ) : Function.Injective (cutBound n) := by
-  intro z z' h
-  apply Subtype.ext
-  apply Prod.ext
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.1.val) h
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.2.val) h
-/-- Weak cuts retain their native finite-diagonal enumeration. -/
-noncomputable abbrev shuffleDegreeCutFintype (n : ℕ) : Fintype (ShuffleDegreeCut n) :=
-  inferInstance
-/-- Proper cuts retain the induced finite subtype enumeration. -/
-noncomputable abbrev properShuffleDegreeCutFintype (n : ℕ) :
-    Fintype (ProperShuffleDegreeCut n) := inferInstance
 end TensorPower

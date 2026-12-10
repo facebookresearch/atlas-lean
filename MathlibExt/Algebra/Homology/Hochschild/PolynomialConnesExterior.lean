@@ -46,8 +46,8 @@ local notation "Q" => (ModuleCat.Algebra.Hochschild.quotientCarrier k A)
 local notation "q" => Submodule.mkQ (ModuleCat.Algebra.Hochschild.unitSubmodule k A)
 
 -- Use the canonical symmetric opposite-action dictionaries locally.
-attribute [local instance] Symmetric.opModule Symmetric.actionsComm
-  Symmetric.kOpComm Symmetric.kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 
 /-- Let k be a commutative ring, σ a variable set and A = k[σ]. Put V = ⊕ᵢ∈σ k·eᵢ and q : A →
 A/(k·1). For s,t ∈ σ, polynomialConnesInputExterior is Xₛ ⊗ eₜ ∈ A ⊗[k] ∧¹ₖV, the free exterior

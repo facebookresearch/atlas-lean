@@ -145,10 +145,10 @@ lemma rawFace_tprod (n : ℕ) (i : Fin (n + 2)) (m : M)
             (ModuleCat.Algebra.Hochschild.hochschildDropLast a))
           (fun j : Fin n => m ⊗ₜ[k] PiTensorProduct.tprod k
             (ModuleCat.Algebra.Hochschild.hochschildMulAdjacent j a))) i := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change (ModuleCat.Algebra.Hochschild.face k A M n i).hom
       (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   rw [ModuleCat.Algebra.Hochschild.face_tprod]
@@ -242,7 +242,8 @@ def diagonalComponent (n : ℕ) :
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
 
   ((AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj
-    ((coefficientBar k A (ULift.{w} A)) ⊗ (coefficientBar k A M))).X n ⟶ (chainComplex k A M).X n := by
+    ((coefficientBar k A (ULift.{w} A)) ⊗ (coefficientBar k A M))).X n ⟶ (chainComplex k A M).X n :=
+        by
   letI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
@@ -271,7 +272,8 @@ lemma diagonalComponent_face (n : ℕ) (i : Fin (n + 2)) :
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
 
   diagonalComponent k A M (n + 1) ≫ rawFace k A M n i =
-    ((coefficientBar k A (ULift.{w} A)).δ i ⊗ₘ (coefficientBar k A M).δ i) ≫ diagonalComponent k A M n := by
+    ((coefficientBar k A (ULift.{w} A)).δ i ⊗ₘ (coefficientBar k A M).δ i) ≫ diagonalComponent k A M
+        n := by
   let : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
   let : MonoidalCategory (ModuleCat.{max u v w} k) :=
@@ -344,10 +346,10 @@ is ∑ᵢ₌₀ⁿ⁺¹ (-1)ⁱ rawFace(n,i), with integer signs. -/
 lemma targetDifferential (n : ℕ) :
     (chainComplex k A M).d (n + 1) n =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • rawFace k A M n i := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change (ModuleCat.Algebra.Hochschild.chainComplex k A M).d (n + 1) n = _
   rw [ModuleCat.Algebra.Hochschild.chainComplex_d,
     ModuleCat.Algebra.Hochschild.boundary_eq_sum]
@@ -450,7 +452,8 @@ def pairing :
   exact HomologicalComplex.tensorHom
       (chainComplexIso k A (ULift.{w} A)).hom
       (chainComplexIso k A M).hom ≫
-    AlgebraicTopology.EilenbergZilber.alternatingPairing (coefficientBar k A (ULift.{w} A)) (coefficientBar k A M) ≫
+    AlgebraicTopology.EilenbergZilber.alternatingPairing (coefficientBar k A (ULift.{w} A))
+        (coefficientBar k A M) ≫
       diagonalChainMap k A M
 
 
@@ -572,7 +575,8 @@ theorem pairing_pair_zero_zero_tprod (a0 : ULift.{w} A) (m : M)
       𝟙 ((coefficientBar.{u, v, w} k A M).obj (Opposite.op ⦋0⦌)) := by
     rw [op_id]
     exact (coefficientBar.{u, v, w} k A M).map_id _
-  have hcomp : (pairing.{u, v, w} k A M).pair 0 0 = ModuleCat.ofHom (diagonalRaw.{u, v, w} k A M 0) := by
+  have hcomp : (pairing.{u, v, w} k A M).pair 0 0 = ModuleCat.ofHom (diagonalRaw.{u, v, w} k A M 0)
+      := by
     rw [pairing_pair.{u, v, w} k A M,
       AlgebraicTopology.EilenbergZilber.shuffleBidegree_right_zero_eq_summand
         (C := ModuleCat.{max u v w} k)

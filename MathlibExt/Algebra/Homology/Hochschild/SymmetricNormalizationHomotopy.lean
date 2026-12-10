@@ -50,10 +50,10 @@ HomotopyEquiv C C̄. Its forward map is the factorwise quotient projection and i
 Moore-complex section. -/
 def normalizationHomotopyEquiv :
     HomotopyEquiv (chainComplex k A M) (normalizedChainComplex k A M) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let c := chainComplexIso k A M
   let n := AlgebraicTopology.NormalizedQuotient.projectionHomotopyEquiv (coefficientBar k A M)
   let e := ModuleCat.Algebra.Hochschild.normalizationIso k A M
@@ -79,10 +79,10 @@ quotient of the coefficient bar, then uses its isomorphism to the Moore complex,
 Moore complex into the alternating-face bar complex, and returns to raw tensor coordinates
 through chainComplexIso.inv. -/
 theorem normalizationHomotopyEquiv_inv :
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   (normalizationHomotopyEquiv k A M).inv =
     ((ModuleCat.Algebra.Hochschild.normalizationIso k A M).inv ≫
       ((AlgebraicTopology.NormalizedQuotient.mooreIso (coefficientBar k A M)).hom ≫
@@ -98,10 +98,10 @@ A M, then s ≫ π = 𝟙 C̄ as chain maps. -/
 theorem normalizationHomotopyEquiv_inv_hom :
     (normalizationHomotopyEquiv k A M).inv ≫ normalizationProjection k A M =
       𝟙 (normalizedChainComplex k A M) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let X := coefficientBar k A M
   let c : chainComplex k A M ≅
       (AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj X :=

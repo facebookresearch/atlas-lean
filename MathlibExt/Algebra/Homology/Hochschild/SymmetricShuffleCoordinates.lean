@@ -48,7 +48,8 @@ variable (k : Type u) (A : Type v) (M : Type w) [CommRing k] [CommRing A]
   [Algebra k A] [AddCommGroup M] [Module k M] [Module A M]
   [IsScalarTower k A M]
 
-attribute [local instance] opModule actionsComm kOpComm kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 
 /-- Let k be a commutative ring, A a commutative k-algebra and M a compatible A-module with
 symmetric right action. The regular coefficient is a chosen universe lift of A, and the target
@@ -254,7 +255,8 @@ theorem signedRawShuffle_zero_zero :
   rw [hdefault, AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle_sign, one_smul]
   have hleft : (AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle 0).leftHom = 𝟙 ⦋0⦌ := by
     exact SimplexCategory.hom_zero_zero _
-  have hright : (AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle 0).rightHom = 𝟙 ⦋0⦌ := by
+  have hright : (AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle 0).rightHom = 𝟙 ⦋0⦌ :=
+      by
     exact SimplexCategory.hom_zero_zero _
   simp only [rawShuffleTerm, hleft, hright, ModuleCat.Algebra.Hochschild.simplexMap_id,
     ModuleCat.hom_id, TensorProduct.map_id, LinearMap.comp_id]
@@ -287,10 +289,10 @@ theorem pairing_pair_target_normalization (p q : ℕ) :
   letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
 
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   rw [HomologicalComplex.ChainGradedPairing.pair_postcomp]
   change ((normalizationProjection k A M).f (p + q)).hom.comp
       (((pairing.{u, v, w} k A M).pair p q).hom) = _
@@ -314,10 +316,10 @@ theorem diagonalRaw_target_normalization_tprod (n : ℕ) (a0 : ULift.{w} A) (m :
       (a0.down • m) ⊗ₜ[k]
         PiTensorProduct.tprod k
           (fun i => (ModuleCat.Algebra.Hochschild.unitSubmodule k A).mkQ (a i * b i)) := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   rw [diagonalRaw_tprod]
   change ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f n).hom
       ((a0.down • m) ⊗ₜ[k] PiTensorProduct.tprod k (fun i => a i * b i)) = _

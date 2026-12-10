@@ -233,7 +233,7 @@ def map (H : HorseshoeData hS P₁ P₃) (sH : H.Spec) :
     change (U.mapHomologicalComplex (ComplexShape.down ℕ)).map H.i ≫
         (U.mapHomologicalComplex (ComplexShape.down ℕ)).map H.p = 0
     rw [← Functor.map_comp, H.zero, Functor.map_zero]
-  shortExact := H.mapped_shortExact  U
+  shortExact := H.mapped_shortExact U
   i_augmentation := (U.mapProjectiveResolutionHom (inclusionResolutionHom H)).hom_comp_π
   p_augmentation := (U.mapProjectiveResolutionHom (projectionResolutionHom H)).hom_comp_π
 
@@ -278,13 +278,12 @@ theorem leftDerivedPrecompIso_hom_LDdelta
   let H := ProjectiveResolution.horseshoe hS P₁ P₃
   let sH := ProjectiveResolution.horseshoe_spec hS P₁ P₃
   let HU := ProjectiveResolution.HorseshoeData.map U H sH
-  let sHU := ProjectiveResolution.HorseshoeData.mapSpec U H sH
   let hSU := by
     letI : PreservesFiniteLimits U := Functor.preservesFiniteLimits_of_preservesHomology U
     letI : PreservesFiniteColimits U := Functor.preservesFiniteColimits_of_preservesHomology U
     exact hS.map_of_exact U
-  let hLow := H.mapped_shortExact  (U ⋙ L)
-  let hHigh := HU.mapped_shortExact  L
+  let hLow := H.mapped_shortExact (U ⋙ L)
+  let hHigh := HU.mapped_shortExact L
   let χ := Functor.mapHomologicalComplexCompIso (F := U) (G := L)
     (Iso.refl (U ⋙ L)) (ComplexShape.down ℕ)
   let φ : H.mapped (U ⋙ L) ⟶ HU.mapped L :=
@@ -302,10 +301,10 @@ theorem leftDerivedPrecompIso_hom_LDdelta
       (n + 1) n (ComplexShape.down_mk _ _ rfl)
   have hNativeLow : LeftDerivedDelta.LDdelta (U ⋙ L) n S hS =
       a₃.hom ≫ dLow ≫ a₁.inv :=
-    (H.delta_eq_native  (U ⋙ L) n).symm
+    (H.delta_eq_native (U ⋙ L) n).symm
   have hNativeHigh : LeftDerivedDelta.LDdelta L n (S.map U) hSU =
       c₃.hom ≫ dHigh ≫ c₁.inv :=
-    (HU.delta_eq_native  L n).symm
+    (HU.delta_eq_native L n).symm
   have hτ₃ : (leftDerivedPrecompIso U L (n + 1)).hom.app S.X₃ =
       a₃.hom ≫ b₃ ≫ c₃.inv :=
     leftDerivedPrecompIso_hom_app U L (n + 1) P₃
