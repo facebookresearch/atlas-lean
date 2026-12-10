@@ -9,12 +9,12 @@ This page concerns the level-set tree of a white-noise sequence, the tree that r
 ## Depends on
 
 - [Kingman's coalescent](../../coalescents/merger-rate-dirac-zero.md)
-- [Root-Horton law for Kingman's coalescent](root-horton-law-for-kingman-s-coalescent.md)
+- [Root-Horton law for Kingman's coalescent](../kingman-root-horton.md)
 - [Kingman tree shape equals white-noise tree shape](kingman-tree-shape-equals-white-noise-tree-shape.md)
 
 ## Proof depends on
 
-- [Root-Horton law for Kingman's coalescent](root-horton-law-for-kingman-s-coalescent.md)
+- [Root-Horton law for Kingman's coalescent](../kingman-root-horton.md)
 - [Kingman tree shape equals white-noise tree shape](kingman-tree-shape-equals-white-noise-tree-shape.md)
 
 ## Sources
