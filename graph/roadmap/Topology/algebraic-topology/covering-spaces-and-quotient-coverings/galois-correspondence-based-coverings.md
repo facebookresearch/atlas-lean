@@ -8,12 +8,13 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 - [Isomorphism of covering spaces](covering-space-isomorphism.md): basepoint-preserving isomorphisms.
 - [Semilocally simply connected space](semilocally-simply-connected-space.md)
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
+- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 
 ## Proof depends on
 
-- [Every subgroup of the fundamental group is realized by a covering space](covering-space-realizing-subgroup.md): surjectivity.
+- [Every subgroup of the fundamental group is realized by a covering space](covering-space-realizing-subgroup.md): Hatcher’s realizing cover is a quotient of the path-connected universal cover, so its total space is path-connected (proof of Proposition 1.36, pp. 66–67; path-connectedness of the universal cover, p. 65).
 - [Based path-connected covering spaces with the same subgroup are isomorphic](based-covering-isomorphism-criterion.md): the assignment is well defined on classes and injective.
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, Theorem 1.38 (first statement), p. 67.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, Theorem 1.38 (first statement), p. 67; proof of Proposition 1.36, pp. 66–67, and path-connectedness of the universal cover, p. 65.

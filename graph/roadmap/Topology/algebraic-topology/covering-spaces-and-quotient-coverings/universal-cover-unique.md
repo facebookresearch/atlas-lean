@@ -10,6 +10,7 @@ Let $X$ be a path-connected and locally path-connected space. Any two covering s
 
 ## Proof depends on
 
+- [Surjectivity of a covering map over a preconnected base](surjective.md)
 - [Based path-connected covering spaces with the same subgroup are isomorphic](based-covering-isomorphism-criterion.md): for simply connected total spaces both subgroups are trivial.
 
 ## Sources

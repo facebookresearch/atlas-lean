@@ -7,6 +7,7 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 - [Covering map](covering-map.md)
 - [Semilocally simply connected space](semilocally-simply-connected-space.md)
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
+- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 
 ## Proof depends on
 

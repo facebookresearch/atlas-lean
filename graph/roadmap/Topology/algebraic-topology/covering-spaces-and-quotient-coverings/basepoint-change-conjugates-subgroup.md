@@ -11,6 +11,7 @@ So, as $\tilde x$ runs through $p^{-1}(x_0)$, the subgroups $H_{\tilde x}$ run t
 
 - [Covering map](covering-map.md)
 - [Conjugate subgroup](../../../GroupTheory/subgroup-embedding/polynormal-and-paranormal-subgroups/conj-subgroup.md)
+- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 
 ## Proof depends on
 

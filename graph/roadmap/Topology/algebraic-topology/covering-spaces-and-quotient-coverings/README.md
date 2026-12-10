@@ -38,13 +38,12 @@
 
 - [Path lifting for covering maps](path-lifting.md)
 - [Unique lifting property of covering maps](unique-lifting.md)
-- [Lifting criterion for covering maps](lifting-criterion.md)
+- [A sufficient condition for a unique based lift](lifting-criterion.md)
 - [A covering space of a locally path-connected space is locally path-connected](covering-of-locally-path-connected-space.md)
 
 ## Classification of covering spaces
 
 - [Isomorphism of covering spaces](covering-space-isomorphism.md)
-- [The number of sheets of a path-connected covering space is an index](number-of-sheets-equals-index.md)
 - [Every subgroup of the fundamental group is realized by a covering space](covering-space-realizing-subgroup.md)
 - [Based path-connected covering spaces with the same subgroup are isomorphic](based-covering-isomorphism-criterion.md)
 - [Changing the base point in a fibre conjugates the subgroup of a covering space](basepoint-change-conjugates-subgroup.md)

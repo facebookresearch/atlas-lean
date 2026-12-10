@@ -12,11 +12,12 @@ where $p_{i*}\colon \pi_1(\widetilde X_i, \tilde x_i) \to \pi_1(X, x_0)$ is the 
 
 - [Covering map](covering-map.md)
 - [Isomorphism of covering spaces](covering-space-isomorphism.md)
+- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 
 ## Proof depends on
 
 - [A covering space of a locally path-connected space is locally path-connected](covering-of-locally-path-connected-space.md): the lifting criterion applies to $p_1$ and $p_2$ as maps from $\widetilde X_1$ and $\widetilde X_2$.
-- [Lifting criterion for covering maps](lifting-criterion.md): it lifts $p_1$ through $p_2$ and $p_2$ through $p_1$, preserving the base points.
+- [A sufficient condition for a unique based lift](lifting-criterion.md): it lifts $p_1$ through $p_2$ and $p_2$ through $p_1$, preserving the base points.
 - [Unique lifting property of covering maps](unique-lifting.md): the two composites of the lifts fix a base point, so they are identities.
 
 ## Sources

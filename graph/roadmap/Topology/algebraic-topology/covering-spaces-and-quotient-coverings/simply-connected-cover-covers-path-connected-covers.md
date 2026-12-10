@@ -9,8 +9,13 @@ Let $X$ be a path-connected and locally path-connected space, let $p\colon \wide
 
 ## Proof depends on
 
+- [Surjectivity of a covering map over a preconnected base](surjective.md)
 - [A covering space of a locally path-connected space is locally path-connected](covering-of-locally-path-connected-space.md)
-- [Lifting criterion for covering maps](lifting-criterion.md): it lifts $p$ through $q$.
+- [A sufficient condition for a unique based lift](lifting-criterion.md): it lifts $p$ through $q$.
+
+## Expansion
+
+Supply the covering-factor result: over a locally path-connected base, a continuous factor between two covering spaces is itself a covering map (Hatcher, §1.3, Exercise 16, first assertion, p. 80).
 
 ## Sources
 

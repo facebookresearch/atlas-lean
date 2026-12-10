@@ -8,9 +8,12 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 - [Isomorphism of covering spaces](covering-space-isomorphism.md)
 - [Semilocally simply connected space](semilocally-simply-connected-space.md)
 - [Conjugate subgroup](../../../GroupTheory/subgroup-embedding/polynormal-and-paranormal-subgroups/conj-subgroup.md)
+- [Image subgroup of a group homomorphism](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
+- [Conjugacy class of a subgroup](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
 
 ## Proof depends on
 
+- [Surjectivity of a covering map over a preconnected base](surjective.md)
 - [Classification of based path-connected covering spaces by subgroups](galois-correspondence-based-coverings.md)
 - [Changing the base point in a fibre conjugates the subgroup of a covering space](basepoint-change-conjugates-subgroup.md)
 
