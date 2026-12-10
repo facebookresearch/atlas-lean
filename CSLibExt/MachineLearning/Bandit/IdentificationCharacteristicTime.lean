@@ -17,8 +17,9 @@ import MathlibExt.InformationTheory.BinaryTestingSeparation
 # Characteristic time of fixed-confidence best-arm identification
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT (2016), Theorem 1 and equation (1),
-[publisher copy](https://proceedings.mlr.press/v49/garivier16a.pdf).
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Theorem 1 (PDF p. 3) and equation (1) (PDF p. 4).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
 -/
 
 @[expose] public section
@@ -37,9 +38,12 @@ $a$ and let $\operatorname{Alt}(\mu)$ contain exactly the parameters with a diff
 The characteristic time is the reciprocal of the supremum over probability vectors $w$ on the
 arms of the infimum over alternatives of $\sum_a w_a D_a(\mu,\lambda)$. The reciprocal is in
 the extended nonnegative reals: an empty set of alternatives has infimum $+\infty$.
+This represents the source’s reciprocal information rate for the supplied class and divergence.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), equation (1). -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+equation (1), p. 4 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 noncomputable def identificationCharacteristicTime {Θ : Type*} (winner : Θ → Fin k)
     (divergence : Θ → Θ → Fin k → ℝ≥0∞) (μ : Θ) : ℝ≥0∞ :=
   (⨆ w : PMF (Fin k), ⨅ l : {l : Θ // winner l ≠ winner μ}, ∑ a, w a * divergence μ l a)⁻¹
@@ -79,20 +83,43 @@ private theorem floor_of_all_alternatives {Θ : Type*} (winner : Θ → Fin k)
   simpa [div_eq_mul_inv, mul_comm] using ENNReal.div_le_of_le_mul' hb
 
 /-- **Separated Bernoulli bandit instance.** Each of $k$ arms has an interior Bernoulli success
-probability. One specified arm has strictly larger mean than every other arm. -/
+probability. One specified arm has strictly larger mean than every other arm.
+This is the Bernoulli specialization of the parameter class with a unique optimum.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 2.1, p. 3 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 structure BernoulliIdentificationInstance (k : ℕ) where
+  /-- The success probability of each arm. -/
   prob : Fin k → unitInterval
+  /-- Every success probability lies strictly between zero and one. -/
   interior : ∀ a, 0 < (prob a : ℝ) ∧ (prob a : ℝ) < 1
+  /-- Index of the unique arm of largest success probability. -/
   best : Fin k
+  /-- All other arms have strictly smaller success probability. -/
   uniqueBest : ∀ a, a ≠ best → prob a < prob best
 
 namespace BernoulliIdentificationInstance
 
-/-- The real-reward bandit for a Bernoulli instance, paying one for success and zero otherwise. -/
+/-- The real-reward bandit for a Bernoulli instance, paying one for success and zero otherwise.
+This realizes each success probability as a reward law on the real line.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 2.1, p. 3 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 noncomputable def bandit (μ : BernoulliIdentificationInstance k) : StochasticBandit k where
   law a := bernoulliMeasure 1 0 (μ.prob a)
   isProbabilityMeasure_law _ := inferInstance
 
+/-- **Mean of a Bernoulli reward arm.** On each arm, the expectation of its zero-or-one reward
+is its success probability.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 2.1, p. 3 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma mean_bandit (μ : BernoulliIdentificationInstance k) (a : Fin k) :
     μ.bandit.mean a = (μ.prob a : ℝ) := by
   simp [StochasticBandit.mean, bandit, integral_bernoulliMeasure]
@@ -102,9 +129,13 @@ probabilities $\mu_a$, this is the characteristic time with arm divergence
 $D_a(\mu,\lambda)=d(\mu_a,\lambda_a)$, the relative entropy of the Bernoulli law with success
 probability $\mu_a$ with respect to the one with success probability $\lambda_a$. The
 alternatives $\lambda$ range over all interior Bernoulli instances with a different unique winner.
+The sampling weights range over probability vectors on the arms.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), equation (1), specialized to Bernoulli reward laws. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+equation (1), p. 4 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+This specializes the arm divergence to Bernoulli laws. -/
 noncomputable def characteristicTime (μ : BernoulliIdentificationInstance k) : ℝ≥0∞ :=
   identificationCharacteristicTime best (fun u v a ↦ binaryRelativeEntropy (u.prob a) (v.prob a)) μ
 
@@ -122,14 +153,21 @@ end BernoulliIdentificationInstance
 sampling policy, stopping time and stopped-data-measurable recommendation are used on every
 interior Bernoulli instance with a unique best arm. On each such instance the procedure stops
 almost surely and recommends a different arm from the best with probability at most $\delta$.
+This represents fixed-confidence correctness; the risk and procedure do not depend on the instance.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 2.1, definition preceding Theorem 1. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 2.1, p. 3 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 structure IsCorrectBernoulliIdentification (π : Policy k) (τ : Trajectory k → WithTop ℕ)
     (recommend : Trajectory k → Fin k) (δ : unitInterval) : Prop where
+  /-- The stopping rule observes only the arm–reward history. -/
   stopping : IsStoppingTime (observationFiltration k) τ
+  /-- The recommendation is measurable when the rule stops. -/
   observed : Measurable[stopping.measurableSpace] recommend
+  /-- The rule stops almost surely on each instance in the parameter class. -/
   finite : ∀ μ : BernoulliIdentificationInstance k, ∀ᵐ ω ∂trajectoryLaw μ.bandit π, τ ω ≠ ⊤
+  /-- On every instance the probability of recommending a nonwinner is at most the risk. -/
   error : ∀ μ : BernoulliIdentificationInstance k,
     (trajectoryLaw μ.bandit π).real {ω | recommend ω ≠ μ.best} ≤ (δ : ℝ)
 
@@ -149,8 +187,11 @@ $0<\delta<1/2$. Then the expected number of samples on the specified instance $\
 $T^*(\mu)d(\delta,1-\delta)$, with $T^*$ the Bernoulli identification characteristic time and
 $d$ binary relative entropy in nats. Infinite expected sample sizes are included.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Theorem 1 and equation (1), restricted to Bernoulli arms and risks below $1/2$. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Theorem 1 (PDF p. 3) and equation (1) (PDF p. 4).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+This is the Bernoulli case with risk below one half. -/
 theorem characteristicTime_mul_binaryRelativeEntropy_le_expectedStop [NeZero k]
     (μ : BernoulliIdentificationInstance k) {π : Policy k} {τ : Trajectory k → WithTop ℕ}
     {recommend : Trajectory k → Fin k} {δ : unitInterval}

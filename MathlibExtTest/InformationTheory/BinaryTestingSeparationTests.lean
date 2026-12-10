@@ -22,3 +22,22 @@ example : binaryRelativeEntropy ⟨1/4, by constructor <;> norm_num⟩
   · norm_num
   · exact bot_le
   · exact le_top
+
+-- Both alternatives lie strictly inside the probability interval and the right side is finite.
+example :
+    let δ : unitInterval := ⟨1 / 4, by constructor <;> norm_num⟩
+    let p : unitInterval := ⟨1 / 8, by constructor <;> norm_num⟩
+    let q : unitInterval := ⟨7 / 8, by constructor <;> norm_num⟩
+    binaryRelativeEntropy δ (unitInterval.symm δ) ≤ binaryRelativeEntropy p q ∧
+      binaryRelativeEntropy p q < ⊤ := by
+  intro δ p q
+  constructor
+  · apply binaryRelativeEntropy_le_of_separated
+    · norm_num [δ]
+    · norm_num [δ]
+    · change (1 / 8 : ℝ) ≤ 1 / 4; norm_num
+    · change 1 - (1 / 4 : ℝ) ≤ 7 / 8; norm_num
+  · apply lt_top_iff_ne_top.mpr
+    intro htop
+    rcases (binaryRelativeEntropy_eq_top_iff p q).mp htop with h | h <;>
+      have he := congrArg Subtype.val h.1 <;> norm_num [q] at he
