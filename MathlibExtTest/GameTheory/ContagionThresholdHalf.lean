@@ -52,6 +52,14 @@ example : ¬IsContagious pairing (3 / 4) (({0, 1} : Finset ℕ) : Set ℕ) ∧
     ¬IsBestResponseContagious pairing (3 / 4) (({0, 1} : Finset ℕ) : Set ℕ) :=
   (contagionThreshold_le_half pairing pairing_not_isIsolated).1 (3 / 4) (by norm_num) {0, 1}
 
+example (q : ℝ) (S : Set ℕ) (v : ℕ) (hv : v ∈ S) (h : v ∉ bestResponseStep pairing q S) :
+    v ∈ adoptersAfter pairing q S 1 ∧ v ∉ bestResponseAfter pairing q S 1 :=
+  ⟨Or.inl hv, h⟩
+
+example (q : ℝ) (S : Set ℕ) :
+    IsBestResponseContagious pairing q S ↔
+      ∀ v, ∃ n : ℕ, ∀ k ≥ n, v ∈ bestResponseAfter pairing q S k := Iff.rfl
+
 -- The graph on `ℕ` with no edges is locally finite.
 noncomputable instance (n : ℕ) : Fintype ((⊥ : SimpleGraph ℕ).neighborSet n) :=
   (Set.finite_empty.subset fun m hm => by simp at hm).fintype
