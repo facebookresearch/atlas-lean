@@ -34,8 +34,9 @@ open ExpGolomb (encodeUnsigned decodeUnsigned decodeUnsigned_encodeUnsigned)
 
 variable {α : Type*}
 
-/-- **Length-framed representation.** Given a header function $G$ and payload function $F$,
-write $G(k)$ immediately before $F(a)$, using the payload's own bit count $k$.
+/-- **Length-framed representation.** Given a header function $G$ and a payload function $F$, the
+framed representation of an object $a$ is $G(k)$ followed immediately by $F(a)$, where $k$ is the
+number of bits of $F(a)$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 2.10(a), printed pp. 117–118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
@@ -88,9 +89,9 @@ theorem expGolomb_lengthFrame {F : α → List Bool} (hF : Function.Injective F)
   simp only [lengthFrame, List.length_append, gamma_length]
   omega
 
-/-- **Width-coded length header.** Let $w=\lfloor\log_2(k+1)\rfloor$. Encode $w$ with the
-unsigned Exp-Golomb code and follow it with the $w$ binary digits remaining after the leading
-one of $k+1$ is removed. For $k=0$ the latter field is empty.
+/-- **Width-coded length header.** For a natural number $k$, let $w=\lfloor\log_2(k+1)\rfloor$.
+Encode $w$ with the unsigned Exp-Golomb code and follow it with the $w$ binary digits remaining
+after the leading one of $k+1$ is removed. For $k=0$ the latter field is empty.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 2.10(c), printed p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
@@ -129,7 +130,7 @@ theorem isPrefixFree_compactLengthHeader : IsPrefixFree compactLengthHeader := b
 /-- **Iterated logarithmic header cost.** The compact framing of any injective binary payload
 is prefix-free. If the payload has $k$ bits and $w=\lfloor\log_2(k+1)\rfloor$, the framed
 length is exactly $k+w+2\lfloor\log_2(w+1)\rfloor+1$. In particular the empty payload takes
-one bit, and the coefficient of the leading logarithmic overhead is one.
+one bit.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 Exercise 2.10(c), printed p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
