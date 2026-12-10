@@ -27,7 +27,7 @@ threshold error rate below which decoding succeeds with probability tending to o
 
 ## Related topics
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md): the distance criterion used for the toric and planar codes.
+- [Stabilizer codes: correctability criterion and distance](../correctability-criterion-for-stabilizer-codes.md): the distance criterion used for the toric and planar codes.
 
 ## Sources
 

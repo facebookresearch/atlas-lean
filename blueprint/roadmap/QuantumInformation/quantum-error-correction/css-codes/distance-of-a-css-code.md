@@ -33,7 +33,8 @@ Calderbank, Rains, Shor and Sloane state the result with the roles of the two co
 
 ## Proof depends on
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 - [CSS codewords depend on $w$ modulo $C_1^{\perp}$](codeword-eq-of-add-mem-dual.md)
 - [A bit flip by a codeword of $C_1$ fixes the CSS codeword up to sign](pauli-mul-vec-codeword-of-mem.md)
 - [A phase flip shifts the CSS codeword](pauli-zero-mul-vec-codeword.md)

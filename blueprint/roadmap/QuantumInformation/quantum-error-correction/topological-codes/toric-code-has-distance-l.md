@@ -8,7 +8,7 @@ Proof: by the [characterisation of the logical operators](logical-operators-of-t
 the normalizer but not in the stabilizer times phases has a $Z$ part that is a homologically nontrivial cycle of the
 lattice or an $X$ part that is a nontrivial cycle of the dual lattice, and such a cycle winds around the torus and so has
 at least $L$ edges; the straight loops have exactly $L$. The
-[distance criterion for stabilizer codes](../stabilizer-codes-correctability-criterion-and-distance.md) gives distance $L$,
+[distance criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md) gives distance $L$,
 and the code has dimension $4$ by [the count of generators](toric-code-encodes-two-qubits.md).
 
 ## Depends on
@@ -19,7 +19,8 @@ and the code has dimension $4$ by [the count of generators](toric-code-encodes-t
 ## Proof depends on
 
 - [Logical operators of the toric code](logical-operators-of-the-toric-code.md)
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 - [The toric code encodes two qubits](toric-code-encodes-two-qubits.md)
 - [Homologically nontrivial cycles on the $L \times L$ torus have length at least $L$](homologically-nontrivial-cycles-on-the-torus-have-length-at-least-l.md)
 - [A code of distance $2t + 1$ corrects $t$ errors](../distance-of-a-quantum-code/is-correctable-of-has-distance-at-least.md)

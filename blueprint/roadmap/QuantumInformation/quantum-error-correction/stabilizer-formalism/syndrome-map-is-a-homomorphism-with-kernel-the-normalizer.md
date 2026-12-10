@@ -9,7 +9,7 @@ Let $S$ be a stabilizer group with independent generators $M_1, \dots, M_r$ and 
 
 In particular, for errors $E_a, E_b$ with $E_a^{*} E_b \notin N(S)$ the syndromes differ, so measuring the generators
 distinguishes them; this is the case "some element of $S$ anticommutes with $E_a^* E_b$" of the
-[correctability criterion](../stabilizer-codes-correctability-criterion-and-distance.md).
+[correctability criterion](../correctability-criterion-for-stabilizer-codes.md).
 
 Proof: (1) is linearity of $\omega$ in the first argument; (2) holds because an element commuting with every generator
 commutes with all of $S$; (3) follows from (1) and (2), as $E^2$ is a scalar.

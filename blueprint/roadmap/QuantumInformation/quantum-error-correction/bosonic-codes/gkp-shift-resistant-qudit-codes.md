@@ -18,7 +18,8 @@ with logical operators $\bar{X} = X^{r_1}$ and $\bar{Z} = Z^{r_2}$ obeying $\bar
 
 ## Depends on
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 - [GKP stabilizer commutation and logical Pauli algebra](gkp-stabilizer-commutation-and-logical-paulis.md)
 
 ## Proof depends on

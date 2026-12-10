@@ -27,7 +27,8 @@ For odd $d$, the phase-point operators satisfy $\operatorname{Tr}(A_{\mathbf{u}}
 ## Depends on
 
 - [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 
 ## Proof depends on
 

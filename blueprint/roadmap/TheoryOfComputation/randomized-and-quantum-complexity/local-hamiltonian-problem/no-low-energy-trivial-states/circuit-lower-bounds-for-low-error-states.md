@@ -14,7 +14,8 @@ An entropic argument shows that states of circuit depth at most $\log d$ are far
 
 ## Depends on
 
-- [Stabilizer codes: correctability criterion and distance](../../../../QuantumInformation/quantum-error-correction/stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../../../../QuantumInformation/quantum-error-correction/correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../../../../QuantumInformation/quantum-error-correction/distance-of-a-stabilizer-code.md)
 - [Circuit depth of a quantum state and trivial states](trivial-states-of-bounded-circuit-depth.md)
 
 ## Sources
