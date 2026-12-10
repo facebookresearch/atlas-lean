@@ -36,45 +36,71 @@ namespace WantedExt.Biology.NonlocalFisherKPPStationaryWanted
 open MeasureTheory Laplacian
 open scoped Convolution
 
-/-- Assumption (A) on the competition kernel `φ : ℝᵈ → ℝ`: `φ` is integrable (in `L¹`),
-nonnegative, and normalized to `∫ φ = 1`. -/
+/-- **Admissible competition kernel.** For an integer $d \ge 0$, a function
+$\varphi \colon \mathbb{R}^d \to \mathbb{R}$ is an admissible kernel (assumption (A) of
+Achleitner and Kuehn) when it is Lebesgue integrable on $\mathbb{R}^d$, nonnegative everywhere,
+and $\int_{\mathbb{R}^d} \varphi(x)\,dx = 1$. The case $d = 0$, where $\mathbb{R}^0$ is a single
+point, is included. -/
 structure IsAdmissibleKernel (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) : Prop where
   integrable : Integrable φ volume
   nonneg : ∀ x, 0 ≤ φ x
   integral_eq_one : ∫ x, φ x ∂volume = 1
 
-/-- Rescaled kernel `φ_σ(x) = σ⁻ᵈ φ(x / σ)` for `σ ≠ 0`. `nonlocalTerm` does not use its value
-at `σ = 0`. -/
+/-- **Rescaled kernel.** For an integer $d \ge 0$, a function
+$\varphi \colon \mathbb{R}^d \to \mathbb{R}$ and a real $\sigma$, the function
+$\varphi_\sigma \colon \mathbb{R}^d \to \mathbb{R}$ given by
+$\varphi_\sigma(x) = \sigma^{-d}\,\varphi(x/\sigma)$ for $\sigma \ne 0$, where $\sigma^{-d}$ is the
+signed power when $\sigma < 0$. At $\sigma = 0$, with the convention $0^{-1} = 0$, it is the zero
+function when $d \ge 1$ and takes the value $\varphi(0)$ when $d = 0$. -/
 noncomputable def scaledKernel (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   fun x => (σ ^ d)⁻¹ * φ (σ⁻¹ • x)
 
 open Classical in
-/-- Nonlocal competition term: `φ_σ ∗ u` for `σ ≠ 0`, and the local value `u x` at
-`σ = 0`, where the rescaled stationary equation becomes the local Fisher–KPP equation
-`0 = Δu + u (1 - u)`. -/
+/-- **Nonlocal competition term.** For an integer $d \ge 0$, functions
+$\varphi, u \colon \mathbb{R}^d \to \mathbb{R}$, a real $\sigma$ and $x \in \mathbb{R}^d$: if
+$\sigma \ne 0$, the convolution
+$(\varphi_\sigma * u)(x) = \int_{\mathbb{R}^d} \varphi_\sigma(y)\,u(x - y)\,dy$ with the
+rescaled kernel $\varphi_\sigma(y) = \sigma^{-d}\varphi(y/\sigma)$, taken to be $0$ when the
+integrand is not integrable; if $\sigma = 0$, the value $u(x)$. -/
 noncomputable def nonlocalTerm (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : EuclideanSpace ℝ (Fin d) → ℝ :=
   fun x => if σ = 0 then u x else (scaledKernel d φ σ ⋆ u) x
 
-/-- `C²_b` bound `‖u‖_{C²_b} ≤ K`: `u` is twice continuously differentiable, and `u`, its
-derivative and its second derivative are pointwise bounded by `K` in absolute value and
-operator norm respectively. This is the a priori bound of the source, up to the norm
-convention on the three components. -/
+/-- **Uniform C² bound.** For an integer $d \ge 0$, a function
+$u \colon \mathbb{R}^d \to \mathbb{R}$ and a real $K$: $u$ is twice continuously differentiable
+and, for every $x \in \mathbb{R}^d$, $|u(x)| \le K$, $\|Du(x)\| \le K$ and
+$\|D^2u(x)\| \le K$, where $Du(x)$ is the derivative of $u$ at $x$ as a linear map and
+$D^2u(x)$ its second derivative as a bilinear map, each with its operator norm. This is the a
+priori bound $\|u\|_{C^2_b} \le K$ of the source, up to the norm convention on the three
+components. When $K < 0$, no function satisfies it. -/
 structure IsC2Bounded (d : ℕ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (K : ℝ) : Prop where
   contDiff : ContDiff ℝ 2 u
   bound : ∀ x, |u x| ≤ K
   bound_deriv : ∀ x, ‖fderiv ℝ u x‖ ≤ K
   bound_deriv2 : ∀ x, ‖iteratedFDeriv ℝ 2 u x‖ ≤ K
 
-/-- Stationary rescaled nonlocal Fisher–KPP equation `0 = Δu + u (1 - φ_σ ∗ u)` on `ℝᵈ`.
-At `σ = 0` this is the local stationary Fisher–KPP equation `0 = Δu + u (1 - u)`. -/
+/-- **Stationary solution of the rescaled nonlocal Fisher–KPP equation.** For an integer
+$d \ge 0$, a function $\varphi \colon \mathbb{R}^d \to \mathbb{R}$, a real $\sigma$ and a function
+$u \colon \mathbb{R}^d \to \mathbb{R}$: for every $x \in \mathbb{R}^d$,
+$\Delta u(x) + u(x)\,(1 - N(x)) = 0$, where $N(x) = (\varphi_\sigma * u)(x)$ is the convolution
+with the rescaled kernel $\varphi_\sigma(y) = \sigma^{-d}\varphi(y/\sigma)$, taken to be $0$ when
+the integrand is not integrable, for $\sigma \ne 0$, and $N(x) = u(x)$ for $\sigma = 0$. Here
+$\Delta u(x) = \sum_{i=1}^{d} \partial_i^2 u(x)$ is the Laplacian, built from the derivatives of
+$u$, which are taken to be $0$ where they do not exist. Every real $\sigma$ is allowed, negative
+ones included, and so is $d = 0$. -/
 def IsStationarySolution (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ x, (Δ u) x + u x * (1 - nonlocalTerm d φ σ u x) = 0
 
-/-- Stationary unscaled nonlocal Fisher–KPP equation `0 = Δu + μu(1 - φ ∗ u)` on `ℝᵈ`, with
-the unscaled kernel `φ`. -/
+/-- **Stationary solution of the nonlocal Fisher–KPP equation.** For an integer $d \ge 0$, a
+function $\varphi \colon \mathbb{R}^d \to \mathbb{R}$, a real $\mu$ and a function
+$u \colon \mathbb{R}^d \to \mathbb{R}$: for every $x \in \mathbb{R}^d$,
+$\Delta u(x) + \mu\,u(x)\,(1 - (\varphi * u)(x)) = 0$, where
+$(\varphi * u)(x) = \int_{\mathbb{R}^d} \varphi(y)\,u(x - y)\,dy$, taken to be $0$ when the
+integrand is not integrable, and $\Delta u$ is the Laplacian, built from the derivatives of $u$,
+which are taken to be $0$ where they do not exist. Every real $\mu$ is allowed: $\mu = 0$ gives
+$\Delta u = 0$, and negative $\mu$ is included, as is $d = 0$. -/
 def IsStationarySolutionMu (d : ℕ) (φ : EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ x, (Δ u) x + μ * u x * (1 - (φ ⋆ u) x) = 0
@@ -98,9 +124,9 @@ public theorem_wanted stationary_onlyConstants {d : ℕ}
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (hφ : IsAdmissibleKernel d φ) :
     (∀ K : ℝ, 1 < K → ∃ σ₀ : ℝ, 0 < σ₀ ∧ ∀ σ : ℝ, 0 ≤ σ → σ ≤ σ₀ →
       ∀ u : EuclideanSpace ℝ (Fin d) → ℝ, (∀ x, 0 ≤ u x) → IsC2Bounded d u K →
-        IsStationarySolution d φ σ u → (∀ x, u x = 0) ∨ (∀ x, u x = 1)) ∧
+        (IsStationarySolution d φ σ u ↔ (∀ x, u x = 0) ∨ (∀ x, u x = 1))) ∧
     (∀ K : ℝ, 1 < K → ∃ μ₀ : ℝ, 0 < μ₀ ∧ ∀ μ : ℝ, 0 < μ → μ ≤ μ₀ →
       ∀ u : EuclideanSpace ℝ (Fin d) → ℝ, (∀ x, 0 ≤ u x) → IsC2Bounded d u K →
-        IsStationarySolutionMu d φ μ u → (∀ x, u x = 0) ∨ (∀ x, u x = 1))
+        (IsStationarySolutionMu d φ μ u ↔ (∀ x, u x = 0) ∨ (∀ x, u x = 1)))
 
 end WantedExt.Biology.NonlocalFisherKPPStationaryWanted
