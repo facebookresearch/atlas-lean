@@ -76,8 +76,9 @@ private theorem tendsto_of_sq {f : ℝ → ℝ} {a b : ℝ}
   have h2 := h1.add (tendsto_const_nhds (x := a))
   simpa using h2
 
-/-- **A second-order expansion gives the derivative.** If `f x = a + (x - x₀) b + O((x - x₀)²)`
-as `x → x₀`, then `f x₀ = a` and `f` has derivative `b` at `x₀`.
+/-- **A second-order expansion gives the derivative.** Let $f : \mathbb{R} \to \mathbb{R}$ and
+$a, b, x_0 \in \mathbb{R}$. If $f(x) = a + (x - x_0) b + O((x - x_0)^2)$ as $x \to x_0$, then
+$f(x_0) = a$ and $f$ has derivative $b$ at $x_0$.
 
 Source: derived here. -/
 theorem hasDerivAt_of_isBigO_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
@@ -95,9 +96,9 @@ theorem hasDerivAt_of_isBigO_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
   rw [ha]
   simpa [smul_eq_mul, mul_comm] using h2
 
-/-- **Second-order expansion of a product.** If `f x = a + (x - x₀) b + O((x - x₀)²)` and
-`g x = c + (x - x₀) d + O((x - x₀)²)` as `x → x₀`, then
-`f x g x = a c + (x - x₀) (a d + b c) + O((x - x₀)²)`.
+/-- **Second-order expansion of a product.** If $f(x) = a + (x - x_0) b + O((x - x_0)^2)$ and
+$g(x) = c + (x - x_0) d + O((x - x_0)^2)$ as $x \to x_0$, then
+$f(x) g(x) = a c + (x - x_0) (a d + b c) + O((x - x_0)^2)$.
 
 Source: derived here. -/
 theorem isBigO_mul_sub_sub_sq {f g : ℝ → ℝ} {a b c d : ℝ}
@@ -115,8 +116,8 @@ theorem isBigO_mul_sub_sub_sq {f g : ℝ → ℝ} {a b c d : ℝ}
     simpa [sq] using this.const_mul_left b
   exact ((h1.add h2).add h3).congr_left fun x => by ring
 
-/-- **Second-order expansion of an inverse.** If `f x = a + (x - x₀) b + O((x - x₀)²)` as
-`x → x₀` and `a ≠ 0`, then `(f x)⁻¹ = a⁻¹ + (x - x₀) (-b / a²) + O((x - x₀)²)`.
+/-- **Second-order expansion of an inverse.** If $f(x) = a + (x - x_0) b + O((x - x_0)^2)$ as
+$x \to x_0$ and $a \ne 0$, then $f(x)^{-1} = a^{-1} + (x - x_0) (-b / a^2) + O((x - x_0)^2)$.
 
 Source: derived here. -/
 theorem isBigO_inv_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
@@ -140,8 +141,9 @@ theorem isBigO_inv_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
   field_simp
   ring
 
-/-- **Second-order expansion of a power.** If `f x = a + (x - x₀) b + O((x - x₀)²)` as `x → x₀`,
-then `(f x) ^ k = a ^ k + (x - x₀) (k a ^ (k - 1) b) + O((x - x₀)²)` for every `k ∈ ℕ`.
+/-- **Second-order expansion of a power.** If $f(x) = a + (x - x_0) b + O((x - x_0)^2)$ as
+$x \to x_0$, then $f(x)^k = a^k + (x - x_0) (k a^{k - 1} b) + O((x - x_0)^2)$ for every
+$k \in \mathbb{N}$.
 
 Source: derived here. -/
 theorem isBigO_pow_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
