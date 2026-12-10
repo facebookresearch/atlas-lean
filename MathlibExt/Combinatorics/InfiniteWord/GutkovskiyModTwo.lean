@@ -25,11 +25,22 @@ namespace MetaMathlibExt
 
 namespace IsOmegaLimitGutkovskiyModTwo
 
+/-- The sum of the parities before `m` is the half of `gutkovskiy m`. -/
+private theorem sum_mod_two_eq (m : ℕ) :
+    ∑ i ∈ Finset.range m, gutkovskiy i % 2 = gutkovskiy m / 2 := by
+  have h := gutkovskiy_eq_two_mul_sum_mod_two_add m
+  have hp : gutkovskiy m % 2 < 2 := Nat.mod_lt _ (by decide)
+  omega
+
+/-- The half of the next term of Gutkovskiy's sequence:
+`gutkovskiy (k + 1) / 2 = gutkovskiy k / 2 + gutkovskiy k % 2`. -/
+private theorem half_succ (k : ℕ) :
+    gutkovskiy (k + 1) / 2 = gutkovskiy k / 2 + gutkovskiy k % 2 := by
+  rw [← sum_mod_two_eq, ← sum_mod_two_eq, Finset.sum_range_succ]
+
 /-- Monotonicity of Gutkovskiy's sequence, from its parity-sum formula. -/
 private theorem le_succ (k : ℕ) : gutkovskiy k ≤ gutkovskiy (k + 1) := by
-  have h := gutkovskiy_eq_two_mul_sum_mod_two_add k
-  have h' := gutkovskiy_eq_two_mul_sum_mod_two_add (k + 1)
-  rw [Finset.sum_range_succ] at h'
+  have h := half_succ k
   omega
 
 /-- Successive terms of Gutkovskiy's sequence differ by at most one. -/
@@ -105,13 +116,6 @@ private theorem at_digit (k d : ℕ) (hd : d ≤ 2) :
       dsimp [t]
       omega
 
-/-- The sum of the parities before `m` is the half of `gutkovskiy m`. -/
-private theorem sum_mod_two_eq (m : ℕ) :
-    ∑ i ∈ Finset.range m, gutkovskiy i % 2 = gutkovskiy m / 2 := by
-  have h := gutkovskiy_eq_two_mul_sum_mod_two_add m
-  have hp : gutkovskiy m % 2 < 2 := Nat.mod_lt _ (by decide)
-  omega
-
 /-- Each block of the morphism, read in Gutkovskiy's parities. -/
 private theorem block (i j : ℕ) (hj : j < 2 + 2 * (gutkovskiy i % 2)) :
     (if gutkovskiy i % 2 = 0 then [0, 1] else [0, 0, 1, 0]).getD j 0 =
@@ -136,11 +140,8 @@ private theorem block (i j : ℕ) (hj : j < 2 + 2 * (gutkovskiy i % 2)) :
     obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
     have hj' : j < 4 := by omega
     have hdiff : gutkovskiy (k + 1) = gutkovskiy k + 1 := by
-      have h₀ := gutkovskiy_eq_two_mul_sum_mod_two_add k
-      have h₁ := gutkovskiy_eq_two_mul_sum_mod_two_add (k + 1)
-      rw [Finset.sum_range_succ] at h₁
+      have hhalf := half_succ k
       have hstep := step k
-      have hpk : gutkovskiy k % 2 < 2 := Nat.mod_lt _ (by decide)
       omega
     interval_cases j
     · have h := at_digit k 2 le_rfl
@@ -176,9 +177,7 @@ private theorem sum_length_eq (m : ℕ) :
   | zero => rfl
   | succ m ih =>
     rw [Finset.sum_range_succ, ih]
-    have h₁ := sum_mod_two_eq m
-    have h₂ := sum_mod_two_eq (m + 1)
-    rw [Finset.sum_range_succ] at h₂
+    have h := half_succ m
     omega
 
 /-- Extending a prefix of parities by one morphism step. -/

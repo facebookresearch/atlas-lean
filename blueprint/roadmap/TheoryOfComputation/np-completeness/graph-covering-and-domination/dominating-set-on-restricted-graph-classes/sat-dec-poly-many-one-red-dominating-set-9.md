@@ -4,5 +4,5 @@
 K_1,4-free graphs.** The reduction is polynomial-time and preserves the decision on every bit
 string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment, with edge
-subdivision; Zverovich and Zverovich (2006); ISGCI (`gc_529`).
+For the underlying NP-hardness result: per ISGCI, class gc_529 ((C4,C5,C6,C7,C8,H,X85,triangle)-free
+∩ K1,4-free), Domination is NP-complete (ISGCI class reference: Zverovich and Zverovich (2006)).

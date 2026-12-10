@@ -118,3 +118,48 @@
 - [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
 
 - [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)
+
+- [Centered](centered.md)
+
+- [Heritability Estimate](heritability-estimate.md)
+
+- [Linearized Heritability](linearized-heritability.md)
+
+- [Normal Difference Square Variance](normal-difference-square-variance.md)
+
+- [Regression Matrix](regression-matrix.md)
+
+- [Sample Mean](sample-mean.md)
+
+- [Sharing Variance](sharing-variance.md)
+
+- [Slope Estimate](slope-estimate.md)
+
+- [Squared Differences](squared-differences.md)
+
+- [Wald Noncentrality](wald-noncentrality.md)
+
+- [Working Heritability Variance](working-heritability-variance.md)
+
+- [Working Slope Variance](working-slope-variance.md)
+
+- [Centering Adjustment](centering-adjustment.md)
+
+
+- [Estimate](estimate.md)
+
+- [Marginal Score](marginal-score.md)
+
+- [Moment Matrix](moment-matrix.md)
+
+- [Partition Cov](partition-cov.md)
+
+- [Quadratic](quadratic.md)
+
+- [Sample Variance](sample-variance.md)
+
+- [Weighted Form](weighted-form.md)
+- [GREML phenotype law](is-gremllaw.md)
+
+- [Per-SNP effect variance for centered, unscaled genotypes](effect-variance.md)
+

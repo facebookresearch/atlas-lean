@@ -12,11 +12,17 @@ where $r$ is the absolute value of the correlation coefficient between the two S
 
 $$P(B\ \text{causal} \mid A\ \text{lead}) \propto P(A\ \text{lead} \mid B\ \text{causal}),$$
 
-and the probabilities are normalized to sum to $1$ over the candidate set. In the permutation-based version $P(A\ \text{lead}\mid B\ \text{causal})$ is the fraction of simulations with the causal signal fixed at $B$ in which $A$ is the top SNP; in the general version it is evaluated from the normal model above using the LD of each candidate to the lead SNP, so that only the lead SNP's $P$-value and an LD reference panel are required.
+and the probabilities are normalized to sum to $1$ over the candidate set. In the permutation-based version $P(A\ \text{lead}\mid B\ \text{causal})$ is the fraction of simulations with the causal signal fixed at $B$ in which $A$ is the top SNP.
 
 ## Expansion
 
 The relation $\chi^2_{\text{neutral}} \approx r^2\chi^2_{\text{causal}}$ follows because the trend statistic is $n$ times the squared correlation of genotype and phenotype, and correlation with the phenotype is transmitted through LD with the causal variant. Statistical fluctuation makes the causal SNP not always the top SNP, so a SNP in near-perfect LD ($r \to 1$, $\sigma \to 0$) with the lead receives probability comparable to the lead, whereas SNPs whose expected signal $r^2 s$ falls many $\sigma$ below the observed lead signal receive little.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- On the general version, which replaces the permutations by the normal model: "For each SNP in the locus, we used the estimated mean and standard deviation of the association signal at each neutral SNP in LD (r 2 > 0.5) to the lead SNP in the locus to calculate the probability of each SNP to be the causal variant relative to the lead SNP. We then normalized the probabilities so that the total of their probabilities summed to 1." (Methods, "Probabilistic Identification of Causal SNPs (PICS)")
 
 ## Sources
 

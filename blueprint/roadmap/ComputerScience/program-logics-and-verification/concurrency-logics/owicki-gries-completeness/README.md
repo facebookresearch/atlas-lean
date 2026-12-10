@@ -2,6 +2,9 @@
 
 Auxiliary variables, the Owicki–Gries proof system with their elimination rule, why they are indispensable for shared-variable parallelism, and the completeness of the system in the sense of Cook, with its history-variable reachability annotations and the parameterized extension.
 
+- [Emptied By](emptied-by.md)
+- [Occurrence characterization of auxiliary variables](auxiliary-occurrence-spec.md)
+- [Defining equations of auxiliary-assignment deletion `S_A`](auxiliary-deletion-spec.md)
 - [Auxiliary variables of a parallel program](auxiliary-variables-of-a-parallel-program.md)
 - [Owicki–Gries proof system with auxiliary variables](owicki-gries-system-with-auxiliary-variables.md)
 - [Hoare's disjoint-parallelism rule is incomplete without auxiliary variables](disjoint-parallel-rule-is-incomplete-without-aux.md)

@@ -53,20 +53,19 @@ public theorem rectangularTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
     by_cases ha : Odd a.val
     · rw [ite_eq_left ha]
       simpa only [count, B, Nat.mul_comm (m - 2) n, Nat.lcm_comm 2] using
-        torusReflection_shift_card m n σ hσ a b 2 (by simpa only [ite_eq_left ha] using hk)
+        torusReflection_shift_card m n σ hσ a b 2
+          (by simpa only [Nat.card_eq_fintype_card, ite_eq_left ha] using hk)
     · rw [ite_eq_right ha]
       simpa only [count, A, Nat.sub_zero, zero_mul, Nat.zero_div, pow_zero, mul_one,
         Nat.mul_comm m n, Nat.lcm_comm 2] using
-        torusReflection_shift_card m n σ hσ a b 0 (by simpa only [ite_eq_right ha] using hk)
+        torusReflection_shift_card m n σ hσ a b 0
+          (by simpa only [Nat.card_eq_fintype_card, ite_eq_right ha] using hk)
   have ho := ZMod.card_filter_odd_val m hm
   have htwo : 2 * (m / 2) = m := by obtain ⟨t, ht⟩ := hm; omega
   have he : (univ.filter fun a : ZMod m => ¬ Odd a.val).card = m / 2 := by
-    have hp : (univ.filter fun a : ZMod m => Odd a.val).card +
-        (univ.filter fun a : ZMod m => ¬ Odd a.val).card = m := by
-      calc
-        _ = ∑ a : ZMod m, (if Odd a.val then 1 else 1 : ℕ) := by
-          simp only [Finset.sum_ite, Finset.sum_const, smul_eq_mul, mul_one]
-        _ = m := by simp
+    have hp := card_filter_add_card_filter_not (s := (univ : Finset (ZMod m)))
+      (p := fun a => Odd a.val)
+    rw [card_univ, ZMod.card] at hp
     omega
   have hs (b : ZMod n) : 2 * (∑ a : ZMod m, count a b) =
       m * (A (addOrderOf b) + B (addOrderOf b)) := by
@@ -85,5 +84,27 @@ public theorem rectangularTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
     _ = _ := by
       congr 1
       exact sum_zmod_addOrderOf n (fun d => A d + B d)
+
+/-- **Fixed tilings of the even square torus under the reflection $r^2 f$.** Let $n$ be an even
+positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
+$\sigma^2 = 1$; for $k \in \mathbb{N}$ write $t_k$ for the number of designs $d \in T$ with
+$\sigma^k(d) = d$, and let $\varphi$ be Euler's totient function. Let $S$ be the torus shift sum
+of the cell map $g(x, y) = (x, -1-y)$ of $r^2 f$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that is, the
+sum over all shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
+$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(g(c + (a, b))) = \sigma(F(c))$ for every cell $c$.
+Then $2S = n \sum_{d \mid n} \varphi(d) \left(|T|^{n^2/\operatorname{lcm}(2, d)} + |T|^{(n^2-2n)/
+\operatorname{lcm}(2, d)} \, t_d^{2n/d}\right)$.
+
+Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
+public theorem squareTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
+    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hn : Even n) :
+    2 * torusShiftSum n n (cellR2F n n) σ =
+      n * ∑ d ∈ n.divisors, Nat.totient d *
+        (Fintype.card T ^ (n ^ 2 / Nat.lcm 2 d) +
+          Fintype.card T ^ ((n ^ 2 - 2 * n) / Nat.lcm 2 d) *
+            tileFixedCount σ d ^ (2 * n / d)) := by
+  simpa only [Nat.mul_comm n (n - 2), Nat.sub_mul, pow_two, Nat.lcm_comm 2] using
+    rectangularTorus_r2f_even n n σ hσ hn
 
 end MetaMathlibExt

@@ -1,5 +1,7 @@
 # Tate cohomology and the Herbrand quotient
 
+- [Coind Iso Neg](coind-iso-neg.md)
+- [Coind Iso Neg hom comp iso Group Homology hom](coind-iso-neg-hom-comp-iso-group-homolog.md)
 - [Periodicity of Tate cohomology for finite cyclic groups](nonempty-periodicity-iso.md)
 - [Map nsmul id](map-nsmul-id.md)
 - [Map unit comp map counit](map-unit-comp-map-counit.md)

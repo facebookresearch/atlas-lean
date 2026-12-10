@@ -25,7 +25,8 @@ inconsistency derived from finitely many of its axioms would contradict the cons
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
-  Section 7, Theorems 40 and 41, and Section 8 (the ground model situation),
+  Section 7, Theorems 40 and 41 (stated with a new variable $M$ in the role of $c$, with
+  $\mathrm{ZFC}^M$ and $T^M$ the relativized axioms), and Section 8 (the ground model situation),
   <http://www.math.uni-bonn.de/ag/logik/teaching/2013SS/models_of_set_theory_1/Skript.pdf>.
 - T. Y. Chow, "A beginner's guide to forcing", in T. Y. Chow and D. C. Isaksen (eds.),
   *Communicating Mathematics*, Contemporary Mathematics 479, American Mathematical Society, 2009,

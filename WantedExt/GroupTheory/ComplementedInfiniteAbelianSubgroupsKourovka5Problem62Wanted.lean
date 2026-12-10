@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.ComplementedInfiniteAbelianSubgroupsKourovka5Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.62 (S. N.
-Chernikov). UnsolvedMath record UM-00700341 (`KOU-5.62`), dataset ulamai/UnsolvedMath v1.8.0.
+Chernikov). UnsolvedMath record UM-00700341 (`KOU-5.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A subgroup `A` is complementable when some subgroup `K` satisfies `A ∩ K = 1` and `A K = G`
 (Mathlib's `Subgroup.IsComplement'`); 'all of them' refers to the infinite abelian subgroups.

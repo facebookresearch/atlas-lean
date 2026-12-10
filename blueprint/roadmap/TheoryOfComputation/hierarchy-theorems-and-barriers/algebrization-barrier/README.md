@@ -15,3 +15,5 @@
 
 - [IP = PSPACE](../../randomized-and-quantum-complexity/ip-eq-pspace.md): the theorem proved by
   arithmetization, the technique this barrier was designed to cover.
+
+- [Valid Answer](valid-answer.md)

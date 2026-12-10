@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.HarmonicBlockDenominatorDropErdosProblem290Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #290, https://www.erdosproblems.com/290 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006808 (`EP-290`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006808 (`EP-290`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the existence question is stated; the growth question is open-ended (van Doorn proves `a + 0.54
 log a < b(a) ≤ 4.374 (a - 1)` for large `a`). `Rat.den` is the reduced denominator. Compared with

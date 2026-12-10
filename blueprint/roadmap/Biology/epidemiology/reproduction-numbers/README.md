@@ -4,6 +4,9 @@ The basic reproduction number and how it is computed: next-generation matrices a
 
 - [Next-generation matrix and the basic reproduction number](next-generation-matrix-and-the-basic-reproductio/README.md)
 - [Next-generation operator and basic reproduction number](next-generation-operator-and-basic-reproduction/README.md)
+- [Staged waning immunity and booster schemes](staged-waning-immunity-and-booster-schemes/README.md)
+- [Vaccination attitude switching in SIR models](vaccination-attitude-switching-in-sir-models/README.md)
+- [Vertical transmission and leaky vaccination](vertical-transmission-and-leaky-vaccination/README.md)
 - [Household reproduction number and threshold](household-reproduction-number-and-threshold/README.md)
 - [Euler–Lotka equation and the reproduction number](euler-lotka-equation-and-the-reproduction-number/README.md)
 - [Discrete-time next-generation matrix](discrete-time-next-generation-matrix/README.md)

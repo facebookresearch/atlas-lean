@@ -1,0 +1,70 @@
+# Maximal slope of the cotangent space of a polarized abelian variety
+
+Let $(A, L)$ be a polarized
+[abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
+$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.md). Make $t_A$,
+the tangent space at the origin, an adelic hermitian vector bundle $\overline{t_A}$ over $k$: at
+the finite places through the tangent space of the [Néron model](../../neron-model.md) of $A$, and
+at an archimedean place through the norm $\lVert \cdot \rVert_{L,\sigma}$ of the
+[Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of
+$L_\sigma$ for an embedding $\sigma$ inducing it. Slopes are taken after a finite extension over
+which $A$ has [semistable reduction](../../semistable-reduction-theorem.md), so that they do not
+depend on the field. Let $\hat\mu_{\max}$ be the maximal slope, the largest normalized slope of a
+nonzero subbundle, and $h(A) = h_F(A) + \frac{g}{2} \log \pi$, with $h_F$ the
+[stable Faltings height](../../stable-faltings-height/faltings-height.md). Then, for the dual
+$\overline{t_A}^\vee$,
+
+$$\hat\mu_{\max}\bigl(\overline{t_A}^\vee\bigr) \le (g + 1) \Bigl(h(A) + \frac{1}{2} \log h^0(A,
+L)\Bigr) + 2 g^5 \log 2.$$
+
+This is Proposition 3.10 of Gaudron and Rémond, after Graftieaux's bound in the principally
+polarized case.
+
+## Expansion
+
+This node is still to be broken down. A good expansion states and links, following §3.2 of Gaudron
+and Rémond (pp. 10–11):
+
+- adelic hermitian vector bundles over a number field, their normalized slope $\hat\mu$ and maximal
+  slope $\hat\mu_{\max}$, and the slope inequality for a morphism of norm at most $1$ at the finite
+  places;
+- the definition of $\overline{t_A}$, and the agreement of the norms at $\sigma$ and $\bar\sigma$
+  ([complex conjugation is an antilinear isometry](complex-conjugation-isometry.md));
+- Lemme 3.7: $g\, \hat\mu(\overline{t_A}) = -h(A) - \frac{1}{2} \log h^0(A, L) + \frac{g}{2} \log
+  \pi$;
+- Lemme 3.8: for a
+  principal polarization, $\hat\mu_{\max}(\overline{t_A}^\vee) \le (g + 1) h(A) + 2 g^5 \log 2$;
+- Lemme 3.9: for an isogeny $f \colon A \to B$ and a polarization $L$ of $B$,
+  $\hat\mu_{\max}(\overline{t_{(A, f^* L)}}) \le \hat\mu_{\max}(\overline{t_{(B, L)}})$, as $df$
+  is an isometry at the archimedean places and preserves the integral structures of the Néron
+  models;
+- the deduction of Proposition 3.10 from Lemmes 3.8 and 3.9 with [a polarization is the pullback
+  of a principal polarization](principal-polarization-by-isogeny.md).
+
+## Depends on
+
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
+  varieties over $k$
+- [Polarization](../../polarization.md)
+- [Néron model of an abelian variety](../../neron-model.md), for the integral structure of $t_A$
+- [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
+  the convention on slopes
+- [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
+  for the Riemann form of $L_\sigma$
+- [The Riemann form is positive definite exactly for ample sheaves](../autissier-matrix-lemma-proof/riemann-form-positive-definite-iff-ample.md),
+  for the archimedean norms
+- [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h(A)$
+
+## Proof depends on
+
+- [A polarization is the pullback of a principal polarization by an isogeny](principal-polarization-by-isogeny.md)
+  (Lemme 3.5)
+- [Complex conjugation is an antilinear isometry of the tangent spaces](complex-conjugation-isometry.md),
+  for the norms at conjugate embeddings
+
+## Sources
+
+- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math.
+  Helv. 89 (2014), 343–403, <https://doi.org/10.4171/CMH/322>; read in the version arXiv:1105.1230 (version 1), <https://arxiv.org/abs/1105.1230v1>:
+  §3.2, the adelic bundle $\overline{t_A}$ and the convention on slopes, pp. 10–11; Lemmes 3.7, 3.8
+  and 3.9 and Proposition 3.10 with their proofs, p. 11.

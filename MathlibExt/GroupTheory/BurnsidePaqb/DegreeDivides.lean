@@ -183,29 +183,14 @@ theorem degree_dvd_card {V : Type*} [AddCommGroup V] [Module ℂ V]
       rw [mul_comm]
       exact hST.symm
     exact (eq_div_iff hdC).mpr h1
-  set q : ℚ := (Nat.card G : ℚ) / (Module.finrank ℂ V : ℚ) with hqdef
-  have hqC : ((q : ℚ) : ℂ)
-      = (∑ l : ConjClasses G, centralScalar ρ l * ρ.character (classRep l)⁻¹) := by
-    rw [hqdef]
-    push_cast
-    exact hdiv.symm
-  have hqintC : IsIntegral ℤ ((q : ℚ) : ℂ) := by
-    rw [hqC]
-    exact hTint
   have : IsScalarTower ℤ ℚ ℂ := IsScalarTower.of_algebraMap_eq fun x => by simp
-  have hqint : IsIntegral ℤ q :=
-    (isIntegral_algebraMap_iff (R := ℤ) (A := ℚ) (B := ℂ)).mp (by simpa using hqintC)
-  have : IsIntegrallyClosed ℤ := GCDMonoid.toIsIntegrallyClosed
-  obtain ⟨n, hn⟩ := (isIntegrallyClosed_iff ℚ).mp inferInstance hqint
-  have hcast : (n : ℚ) = q := by simpa using hn
-  have hdq : (Module.finrank ℂ V : ℚ) ≠ 0 := by exact_mod_cast hpos.ne'
-  have hmul : (n : ℚ) * (Module.finrank ℂ V : ℚ) = (Nat.card G : ℚ) := by
-    rw [hcast, hqdef, div_mul_cancel₀ _ hdq]
-  have hmulZ : n * (Module.finrank ℂ V : ℤ) = (Nat.card G : ℤ) := by
-    exact_mod_cast hmul
-  have hdvd : (Module.finrank ℂ V : ℤ) ∣ (Nat.card G : ℤ) :=
-    ⟨n, by rw [mul_comm]; exact hmulZ.symm⟩
-  have hfin : Module.finrank ℂ V ∣ Nat.card G := Int.natCast_dvd_natCast.mp hdvd
+  have hqint : IsIntegral ℤ ((Nat.card G : ℚ) / (Module.finrank ℂ V : ℚ)) :=
+    (isIntegral_ratCast_iff (K := ℂ)).mp (by push_cast; rw [← hdiv]; exact hTint)
+  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp hqint
+  rw [algebraMap_int_eq, eq_intCast] at hn
+  have hfin : Module.finrank ℂ V ∣ Nat.card G :=
+    (Rat.den_div_natCast_eq_one_iff (Nat.card G) (Module.finrank ℂ V) hpos.ne').mp
+      (by rw [← hn, Rat.den_intCast])
   rwa [Fintype.card_eq_nat_card]
 
 end

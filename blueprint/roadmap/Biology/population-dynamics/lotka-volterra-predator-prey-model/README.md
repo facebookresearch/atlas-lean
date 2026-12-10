@@ -28,3 +28,6 @@
 - [Stochastic population models](stochastic-population-models/README.md)
 - [Ecological network inference from steady-state samples](ecological-network-inference-from-steady-state-samples/README.md)
 - [Marginal value theorem of optimal foraging](marginal-value-theorem-of-optimal-foraging/README.md)
+- [Seed loss probability](seed-loss-prob.md)
+- [Mean dispersal distance](mean-dispersal-dist.md)
+- [Dispersal densities](is-dispersal-density.md)
