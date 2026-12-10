@@ -26,7 +26,7 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# The weighted union-set conjecture is false
+# The weighted union-set conjecture
 
 Frankl's union-closed sets conjecture asks whether every finite union-closed family of sets that
 contains a nonempty set has an element lying in at least half of its members. In the Polymath11
@@ -37,9 +37,10 @@ weight this says that the support is a nonempty union-closed family not containi
 question of Wang (Question 1.2) is whether for every admissible `w` some element `x` carries
 at least a fixed fraction `c > 0` of the total weight, `p_x(w) = (∑ A ∋ x, w A) / (∑ A, w A) ≥ c`.
 
-Yimeng Wang, *The weighted union-set conjecture is false* (arXiv:2609.25101v1, Theorem 1.3),
-shows that for every `ε > 0` there is an admissible weight on a finite set with `p_x(w) < ε` for
-all `x`. This file formalizes the statement (`WeightedUnionSetConjecture`) and proves it false
+Yimeng Wang, *The weighted union-set conjecture is false* (arXiv:2609.25101v1,
+19 September 2026, Theorem 1.3), shows that for every `ε > 0` there is an admissible weight on a
+finite set with `p_x(w) < ε` for all `x`. This file formalizes the statement
+(`WeightedUnionSetConjecture`) and proves it false
 (`weightedUnionSetConjecture_refuted`). It does not affect Frankl's conjecture itself (indicator
 weights).
 
@@ -1200,9 +1201,10 @@ private theorem mixW_star_le {V : Type*} [DecidableEq V] (k r : ℕ) (hr : 0 < r
         rw [Finset.sum_add_distrib, Finset.sum_ite_eq', ite_eq_left (mem_Icc.2 (hb x)),
           Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, Nat.add_sub_cancel, mul_one_div]
 
-/-- The weighted union-set conjecture is false: for every `ε > 0` there is an admissible weight
-on the subsets of a finite set in which every element carries less than an `ε`-fraction of the
-total weight. -/
+/-- **Admissible weights in which every element carries a small fraction** (Y. Wang, *The
+weighted union-set conjecture is false*, arXiv:2609.25101v1, 19 September 2026, Theorem 1.3).
+For every $\varepsilon > 0$ there are a finite set $V$ and an admissible weight $w$ on its subsets
+such that every $x \in V$ has $\sum_{A \ni x} w(A) < \varepsilon \sum_{A \subseteq V} w(A)$. -/
 theorem weighted_union_set_false (ε : ℝ) (hε : 0 < ε) :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (w : Finset V → ℝ),
       Admissible w ∧ ∀ x : V, ∑ A ∈ univ.filter (fun A : Finset V => x ∈ A), w A <
@@ -1224,7 +1226,10 @@ theorem weighted_union_set_false (ε : ℝ) (hε : 0 < ε) :
   rw [div_self hrpos.ne'] at h1
   linarith
 
-/-- The fraction `p_x(w)` of the total weight of `w` that lies on sets containing `x`. -/
+/-- **Frequency of an element under a weight.** For a weight $w$ on the subsets of a finite set $V$
+and $x \in V$, the frequency of $x$ is
+$p_x(w) = \bigl(\sum_{A \ni x} w(A)\bigr) / \sum_{A \subseteq V} w(A)$, the fraction of the total
+weight on sets containing $x$. It is $0$ when the total weight is $0$, since $a / 0 = 0$. -/
 noncomputable def freq {V : Type} [Fintype V] [DecidableEq V] (w : Finset V → ℝ) (x : V) : ℝ :=
   (∑ A ∈ univ.filter (fun A : Finset V => x ∈ A), w A) / ∑ A, w A
 
@@ -1233,15 +1238,16 @@ that every admissible weight on the subsets of a finite ground set has some elem
 least a `c` fraction of its total weight.
 
 This is Question 1.2 in Y. Wang, *The weighted union-set conjecture is false*
-(arXiv:2609.25101v1). Gowers proposed the bound `1 / 2` in “Another weighted version”,
-*FUNC1 — strengthenings, variants, potential counterexamples*, Gowers’s Weblog, 29 January 2016. -/
+(arXiv:2609.25101v1, 19 September 2026). Gowers proposed the bound `1 / 2` in
+“Another weighted version”, *FUNC1 — strengthenings, variants, potential counterexamples*,
+Gowers’s Weblog, 29 January 2016. -/
 def WeightedUnionSetConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (w : Finset V → ℝ),
     Admissible w → ∃ x : V, c ≤ freq w x
 
-/-- **Refutation of the weighted union-set conjecture** (Wang, arXiv:2609.25101v1,
-Theorem 1.3). No positive fraction of the total weight is attained by some element for every
-admissible weight on every finite ground set. -/
+/-- **Refutation of the weighted union-set conjecture** (Y. Wang, arXiv:2609.25101v1,
+19 September 2026, Theorem 1.3). No positive fraction of the total weight is attained by some
+element for every admissible weight on every finite ground set. -/
 theorem weightedUnionSetConjecture_refuted : ¬ WeightedUnionSetConjecture := by
   rintro ⟨c, hc, h⟩
   obtain ⟨V, _, _, w, hw, hlt⟩ := weighted_union_set_false c hc
