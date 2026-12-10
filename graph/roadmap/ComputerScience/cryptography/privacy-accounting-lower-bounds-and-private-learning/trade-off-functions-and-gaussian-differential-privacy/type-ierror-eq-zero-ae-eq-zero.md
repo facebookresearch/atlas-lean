@@ -1,9 +1,9 @@
 # Size-zero tests vanish where the null density is positive
 
-Let `P` be a probability
-measure, `Q` a measure, and `p` a measurable, nonnegative real density of `P` with respect to
-`P + Q`. Every measurable test `φ : Ω → [0, 1]` of type I error zero vanishes `(P + Q)`-almost
-everywhere on `{p > 0}`.
+Let $\Omega$ be a measurable space, $P$ a probability measure and $Q$ a measure on $\Omega$, and $p$
+a measurable, nonnegative real density of $P$ with respect to $P + Q$. Every measurable test
+$\varphi : \Omega \to [0, 1]$ whose type I error $\int \varphi \, dP$ is $0$ vanishes
+$(P + Q)$-almost everywhere on the set $\{p > 0\}$.
 
 ## Sources
 

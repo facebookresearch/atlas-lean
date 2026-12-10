@@ -18,8 +18,12 @@ namespace MathlibExt.Probability.Statistics.Tradeoff
 
 open MeasureTheory
 
-/-- For a measure `P` and a test `φ : Ω → [0, 1]`, the type I error `∫ φ ∂P`. When `P` is a
-probability measure this is the probability of rejecting the null distribution `P`.
+/-- Let $\Omega$ be a measurable space, $P$ a measure on $\Omega$, and $\varphi$ a test, a function
+from $\Omega$ to $[0, 1]$. The type I error of $\varphi$ is $\int \varphi \, dP$. An integral of a
+function that is not integrable is taken to be $0$, for example when $\varphi$ is not almost
+everywhere equal to a measurable function, or when $P$ is infinite and $\varphi \equiv 1$ (the type
+I error is then $0$, not $\infty$). When $P$ is a probability measure and $\varphi$ is measurable,
+this is the probability of rejecting the null distribution $P$.
 
 Source: J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, Section 2.1,
 JRSS Series B 84 (2022), arXiv:1905.02383. -/
@@ -27,8 +31,12 @@ noncomputable def typeIError {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (φ : Ω → Set.Icc (0 : ℝ) 1) : ℝ :=
   ∫ x, (φ x).val ∂P
 
-/-- For a measure `Q` and a test `φ : Ω → [0, 1]`, the type II error `1 - ∫ φ ∂Q`. When `Q` is
-a probability measure this is the probability of accepting under the alternative `Q`.
+/-- Let $\Omega$ be a measurable space, $Q$ a measure on $\Omega$, and $\varphi$ a test, a function
+from $\Omega$ to $[0, 1]$. The type II error of $\varphi$ is $1 - \int \varphi \, dQ$. An integral
+of a function that is not integrable is taken to be $0$, for example when $\varphi$ is not almost
+everywhere equal to a measurable function, or when $Q$ is infinite and $\varphi \equiv 1$. When $Q$
+is a probability measure and $\varphi$ is measurable, this is the probability of accepting under the
+alternative $Q$.
 
 Source: J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, Section 2.1,
 JRSS Series B 84 (2022), arXiv:1905.02383. -/
@@ -36,11 +44,16 @@ noncomputable def typeIIError {Ω : Type*} [MeasurableSpace Ω]
     (Q : Measure Ω) (φ : Ω → Set.Icc (0 : ℝ) 1) : ℝ :=
   1 - ∫ x, (φ x).val ∂Q
 
-/-- The trade-off function: for `α ∈ [0, 1]`, the real infimum of the type II errors
-`1 - ∫ φ ∂Q` over measurable tests `φ : Ω → [0, 1]` with type I error `∫ φ ∂P ≤ α`. For
-probability measures `P` and `Q` this is the trade-off function `T(P, Q)` of the source. Its
-ordinary function order is pointwise: `g ≤ f` means `g α ≤ f α` at every level, so larger
-trade-off functions mean harder discrimination.
+/-- Let $\Omega$ be a measurable space and $P$ and $Q$ measures on $\Omega$. The trade-off function
+$T(P, Q)$ assigns to each level $\alpha \in [0, 1]$ the infimum of the type II errors
+$1 - \int \varphi \, dQ$ over the measurable tests $\varphi : \Omega \to [0, 1]$ whose type I error
+$\int \varphi \, dP$ is at most $\alpha$. An integral of a function that is not integrable is taken
+to be $0$, and the infimum of a set of reals that is not bounded below is taken to be $0$. Neither
+case arises when $P$ and $Q$ are finite: every measurable test is then integrable, and every type II
+error is at least $1 - Q(\Omega)$. For probability measures $P$ and $Q$ this is the trade-off
+function $T(P, Q)$ of the source. Trade-off functions are ordered pointwise: $g \le f$ means
+$g(\alpha) \le f(\alpha)$ at every level $\alpha$, so a larger trade-off function means harder
+discrimination.
 
 Source: Dong, Roth and Su, *Gaussian Differential Privacy*, Definition 2.1,
 JRSS Series B 84 (2022), arXiv:1905.02383. -/
@@ -50,14 +63,19 @@ noncomputable def tradeoff {Ω : Type*} [MeasurableSpace Ω]
     Measurable φ ∧ typeIError P φ ≤ α.val ∧ typeIIError Q φ = β}
 
 -- The optimality step is `NeymanPearson.neyman_pearson_dominated_two_simple`.
-/-- **Likelihood-ratio attainment of the trade-off function.** Let `P` and `Q` be probability
-measures on a common measurable space, and let `p` and `q` be measurable, nonnegative real
-densities of `P` and `Q` with respect to `P + Q`. At every positive level `α ∈ [0, 1]`, a finite
-nonnegative threshold `k` and constant randomization `r` on the equality set `{q = k p}` give a
-measurable test of size exactly `α` that attains the trade-off infimum and maximizes power among
-tests of no greater size. At level one the threshold is zero, the randomization is one, and the
-test always rejects. At level zero the indicator of `{p = 0 < q}`, the infinite-threshold test,
-has size zero and attains the infimum; no finite threshold is required there.
+/-- **Likelihood-ratio attainment of the trade-off function.** Let $\Omega$ be a measurable space,
+$P$ and $Q$ probability measures on $\Omega$, and $p$ and $q$ measurable, nonnegative real densities
+of $P$ and $Q$ with respect to $P + Q$. For a test $\varphi : \Omega \to [0, 1]$, its type I error
+is $\int \varphi \, dP$ and its type II error is $1 - \int \varphi \, dQ$; the trade-off function
+$T(P, Q)(\alpha)$ is the infimum of the type II errors of the measurable tests of type I error at
+most $\alpha$. At every level $\alpha \in (0, 1]$ there are a threshold $k \ge 0$, a constant
+$r \in [0, 1]$ and a measurable test $\varphi^*$ with $\varphi^*(x) = 1$ where $q(x) > k\,p(x)$,
+$\varphi^*(x) = 0$ where $q(x) < k\,p(x)$ and $\varphi^*(x) = r$ where $q(x) = k\,p(x)$, whose type
+I error is exactly $\alpha$ and whose type II error equals $T(P, Q)(\alpha)$ and is at most that of
+every measurable test of type I error at most $\alpha$. At level $\alpha = 1$ one can take $k = 0$,
+$r = 1$ and $\varphi^* \equiv 1$, the test that always rejects. At level $0$, the test equal to $1$
+on $\{p = 0 < q\}$ and to $0$ elsewhere, the infinite-threshold test, is measurable, has type I
+error $0$, and its type II error equals $T(P, Q)(0)$; no finite threshold is needed there.
 
 Source: J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, the remark after
 Definition 2.1 and Theorem A.1 (Neyman–Pearson), JRSS Series B 84 (2022), arXiv:1905.02383. The
@@ -86,10 +104,11 @@ theorem_wanted tradeoff_likelihood_ratio_attainment
       typeIError P φzero = 0 ∧
       typeIIError Q φzero = tradeoff P Q ⟨0, by norm_num⟩)
 
-/-- **Size-zero tests vanish where the null density is positive.** Let `P` be a probability
-measure, `Q` a measure, and `p` a measurable, nonnegative real density of `P` with respect to
-`P + Q`. Every measurable test `φ : Ω → [0, 1]` of type I error zero vanishes `(P + Q)`-almost
-everywhere on `{p > 0}`.
+/-- **Size-zero tests vanish where the null density is positive.** Let $\Omega$ be a measurable
+space, $P$ a probability measure and $Q$ a measure on $\Omega$, and $p$ a measurable, nonnegative
+real density of $P$ with respect to $P + Q$. Every measurable test $\varphi : \Omega \to [0, 1]$
+whose type I error $\int \varphi \, dP$ is $0$ vanishes $(P + Q)$-almost everywhere on the set
+$\{p > 0\}$.
 
 Source: J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, JRSS Series B 84 (2022),
 arXiv:1905.02383. The source does not prove this. -/
@@ -101,8 +120,11 @@ theorem_wanted typeIError_eq_zero_ae_eq_zero
     (φ : Ω → Set.Icc (0 : ℝ) 1) (_hφ : Measurable φ) (_h0 : typeIError P φ = 0) :
     ∀ᵐ x ∂(P + Q), 0 < p x → (φ x).val = 0
 
-/-- **Trade-off function of equal distributions.** For a probability measure `P` and every level
-`α ∈ [0, 1]`, `T(P, P)(α) = 1 - α`.
+/-- **Trade-off function of equal distributions.** Let $\Omega$ be a measurable space and $P$ a
+probability measure on $\Omega$. Here $T(P, Q)(\alpha)$ is the trade-off function: the infimum of
+the type II errors $1 - \int \varphi \, dQ$ over the measurable tests $\varphi : \Omega \to [0, 1]$
+whose type I error $\int \varphi \, dP$ is at most $\alpha$. For every level $\alpha \in [0, 1]$,
+$T(P, P)(\alpha) = 1 - \alpha$.
 
 Source: J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, Section 3.1,
 JRSS Series B 84 (2022), arXiv:1905.02383. -/

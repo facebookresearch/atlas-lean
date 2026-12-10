@@ -1,7 +1,9 @@
 # Trade-off function of equal distributions
 
-For a probability measure `P` and every level
-`α ∈ [0, 1]`, `T(P, P)(α) = 1 - α`.
+Let $\Omega$ be a measurable space and $P$ a probability measure on $\Omega$. Here $T(P, Q)(\alpha)$
+is the trade-off function: the infimum of the type II errors $1 - \int \varphi \, dQ$ over the
+measurable tests $\varphi : \Omega \to [0, 1]$ whose type I error $\int \varphi \, dP$ is at most
+$\alpha$. For every level $\alpha \in [0, 1]$, $T(P, P)(\alpha) = 1 - \alpha$.
 
 ## Sources
 

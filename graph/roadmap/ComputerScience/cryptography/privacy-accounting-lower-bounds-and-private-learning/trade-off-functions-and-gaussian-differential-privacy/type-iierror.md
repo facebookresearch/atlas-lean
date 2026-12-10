@@ -1,7 +1,11 @@
 # Type II error of a randomized test
 
-For a measure `Q` and a test `φ : Ω → [0, 1]`, the type II error `1 - ∫ φ ∂Q`. When `Q` is
-a probability measure this is the probability of accepting under the alternative `Q`.
+Let $\Omega$ be a measurable space, $Q$ a measure on $\Omega$, and $\varphi$ a test, a function from
+$\Omega$ to $[0, 1]$. The type II error of $\varphi$ is $1 - \int \varphi \, dQ$. An integral of a
+function that is not integrable is taken to be $0$, for example when $\varphi$ is not almost
+everywhere equal to a measurable function, or when $Q$ is infinite and $\varphi \equiv 1$. When $Q$
+is a probability measure and $\varphi$ is measurable, this is the probability of accepting under the
+alternative $Q$.
 
 ## Sources
 
