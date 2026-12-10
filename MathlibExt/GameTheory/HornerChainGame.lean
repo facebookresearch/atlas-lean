@@ -35,8 +35,8 @@ Horner values and Critter's weights pinned to `1/(D + 1)` except for `max(r - n,
 ## Main definitions and results
 
 * `HornerChain.hornerChainGame`: Datta's Horner-chain game.
-* `HornerChain.exists_isTotallyMixedNash_game_iff`: its totally mixed Nash equilibria encode the
-  common zeros.
+* `HornerChain.exists_isTotallyMixedNash_hornerChainGame_iff`: its totally mixed Nash equilibria
+  encode the common zeros.
 
 ## Implementation notes
 
@@ -47,48 +47,48 @@ Horner values and Critter's weights pinned to `1/(D + 1)` except for `max(r - n,
   polynomial `P`, `root`, `var`, `mul` and `add` give the result of the chain and each step's
   variable and operands, a constant or a step; `val` gives each step's value at a point. Each value
   is the variable times the first operand's value plus the second's (`val_eq`), and the result is
-  `P` when its degrees are within the bounds (`opVal_root`).
+  `P` when its degreeBounds are within the bounds (`opVal_root`).
 * **The system.** The chains of `F_1, …, F_r`, with `d_ij` the highest power of `x_i` in `F_j`,
   make up `SysStep F`, with `D = ∑_j (∏_i (1 + d_ij) - 1)` elements (`numSteps`, `card_sysStep`).
   The last step of each chain is final (`IsFinal`); the others are the intermediate steps
   (`Inter`), `D - r` of them (`card_inter`). No step uses a final step as an operand, and values
   satisfying the equations of the intermediate steps are the values of the steps
   (`eq_sysVal_of_forall`), which is solving the chain step by step.
-* **The game.** Alice's pure strategies are `Option (Fin n)`, Bob's `Option (Inter F)` and
-  Critter's `Option (SysStep F)`, with `none` the slack strategy (`Act`). The prescribed expected
-  costs `g` are block-affine and avoid the player's own block, so `hornerChainGame` realizes them by
-  `eval_costPolynomial_some_eq_of_blockAffine`. Bob's strategy `t` pins Critter's weight of the step
-  `t`, and Alice's strategy `i`, for `i < r` in the `0`-based indexing, the weight of the final step
-  of `F_i`, so `min(D, n + D - r)` weights are pinned; the final steps of `F_j` with `j ≥ n` are
-  free (`IsFree`), `r - n` of them (`card_isFree`). The players have `n + 1`, `D - r + 1` and
+* **The game.** Alice's pure strategies are `Option (Fin n)`, Bob's `Option (Inter F)` and Critter's
+  `Option (SysStep F)`, with `none` the slack strategy (`Act`). The prescribed expected costs
+  `prescribedCost` are block-affine and avoid the player's own block, so `hornerChainGame` realizes
+  them by `eval_costPolynomial_some_eq_of_blockAffine`. Bob's strategy `t` pins Critter's weight of
+  the step `t`, and Alice's strategy `i`, for `i < r` in the `0`-based indexing, the weight of the
+  final step of `F_i`, so `min(D, n + D - r)` weights are pinned; the final steps of `F_j` with `j ≥
+  n` are free (`IsFree`), `r - n` of them (`card_isFree`). The players have `n + 1`, `D - r + 1` and
   `D + 1` pure strategies (`card_act_alice`, `card_act_bob`, `card_act_critter`).
 * **The rescaling constants** `s_t ≠ 0` and `δ_t` are arguments of `hornerChainGame`. When the
   common zeros lie in the open simplex, constants exist for which every rescaled Horner value
   `(v_t(x) - δ_t)/s_t` is positive with sum less than `1` at every common zero
   (`exists_admissible`): the values are continuous, hence bounded on `[0, 1]^n`. Datta says this is
   possible since the common zeros lie in `(0, 1)^n`.
-* **Corrections of Datta's Theorem 5, and of the planned pages, which follow it.**
+* **Corrections of Datta's Theorem 5 and its proof.**
   - Datta's Theorem 5 sets `D = -1 + ∑_j ∏_i (1 + d_ij)`, but his proof uses
     `∏_i (1 + d_ij) - 1` equations for each `F_j`, and his Theorem 2, the case `d_ij = d`, has
     `D = m((1 + d)^n - 1)`. The two agree only for one polynomial: for `x - 1/2` and `2x - 1`,
     Theorem 5's `D` is `3` and the chains have `2` steps. Here `D = ∑_j (∏_i (1 + d_ij) - 1)`.
   - A constant `F_j` has no Horner step, so no equation would encode `F_j = 0`; with a nonzero
     constant the game would encode the zeros of the others. Theorem 5 states no condition on
-    constancy, and the pages ask only that not all `F_j` be constant; here none is.
-  - Datta pins the weights to `1/D`, which leaves Critter's slack weight `0` when `r ≤ n`; the
-    pages correct this to `1/(D + 1)`, used here.
+    constancy; here no `F_j` is constant.
+  - Datta's proof pins the weights to `1/D`, which leaves Critter's slack weight `0` when `r ≤ n`;
+    they are pinned to `1/(D + 1)` here.
 
-Public helpers: `Step`, `lift`, `root`, `var`, `mul`, `add`, `val`, `opVal`, `degrees`, `SysStep`,
-`IsFinal`, `Inter`, `numSteps`, `sysVar`, `sysMul`, `sysAdd`, `sysVal`, `Player`, `IsFree`, `Act`,
-`aVar`, `bVar`, `cVar`, `lhs`, `opPoly`, `pin`, `g`, `card_step_add_one`, `val_eq`, `opVal_root`,
-`card_sysStep`, `sysVal_eq`, `sysVal_of_isFinal`, `eq_sysVal_of_forall`, `exists_isFinal`,
-`card_isFinal`, `card_inter`, `card_isFree`, `card_act_alice`, `card_act_bob`,
-`card_act_critter` and `exists_admissible`.
+Public helpers: `Step`, `lift`, `root`, `var`, `mul`, `add`, `val`, `opVal`, `degreeBounds`,
+`SysStep`, `IsFinal`, `Inter`, `numSteps`, `sysVar`, `sysMul`, `sysAdd`, `sysVal`, `Player`,
+`IsFree`, `Act`, `aVar`, `bVar`, `cVar`, `lhs`, `opPoly`, `pin`, `prescribedCost`,
+`card_step_add_one`, `val_eq`, `opVal_root`, `card_sysStep`, `sysVal_eq`, `sysVal_of_isFinal`,
+`eq_sysVal_of_forall`, `exists_isFinal`, `card_isFinal`, `card_inter`, `card_isFree`,
+`card_act_alice`, `card_act_bob`, `card_act_critter` and `exists_admissible`.
 
 ## References
 
-* R. S. Datta, *Universality of Nash equilibria*, Mathematics of Operations Research 28(3) (2003),
-  424–432; numbering of arXiv:math/0301001 (the version read).
+* Ruchira S. Datta, *Universality of Nash equilibria*, Mathematics of Operations Research 28(3)
+  (2003), 424–432; numbering of arXiv:math/0301001 (the version read).
 -/
 
 @[expose] public section
@@ -429,7 +429,7 @@ private theorem exists_root_eq_inr : ∀ (n : ℕ) (d : Fin n → ℕ) (P : MvPo
       rfl
 
 -- The values are continuous in the point.
-private theorem continuous_val : ∀ (n : ℕ) (d : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ)
+theorem continuous_val : ∀ (n : ℕ) (d : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ)
     (s : Step n d), Continuous fun x => val n d P x s
   | 0, _, _, s => (s : Empty).elim
   | n + 1, d, P, s => by
@@ -453,13 +453,13 @@ section System
 variable {n r : ℕ} (F : Fin r → MvPolynomial (Fin n) ℝ)
 
 -- The degree bounds of the chain of `F_j`: the highest power `d_ij` of `x_i` in `F_j`.
-noncomputable def degrees (j : Fin r) : Fin n → ℕ := fun i => (F j).degreeOf i
+noncomputable def degreeBounds (j : Fin r) : Fin n → ℕ := fun i => (F j).degreeOf i
 
 -- The steps of the Horner chains of `F_1, …, F_r`.
-abbrev SysStep : Type := Σ j : Fin r, Step n (degrees F j)
+abbrev SysStep : Type := Σ j : Fin r, Step n (degreeBounds F j)
 
 -- A step is final when it is the last step of its chain, whose equation is `F_j = 0`.
-def IsFinal (s : SysStep F) : Prop := root n (degrees F s.1) (F s.1) = Sum.inr s.2
+def IsFinal (s : SysStep F) : Prop := root n (degreeBounds F s.1) (F s.1) = Sum.inr s.2
 
 open Classical in
 noncomputable instance : DecidablePred (IsFinal F) := fun _ => inferInstance
@@ -468,40 +468,41 @@ noncomputable instance : DecidablePred (IsFinal F) := fun _ => inferInstance
 abbrev Inter : Type := {s : SysStep F // ¬IsFinal F s}
 
 -- The number `D = ∑_j (∏_i (1 + d_ij) - 1)` of steps.
-noncomputable def numSteps : ℕ := ∑ j, (∏ i, (1 + degrees F j i) - 1)
+noncomputable def numSteps : ℕ := ∑ j, (∏ i, (1 + degreeBounds F j i) - 1)
 
 -- The variable, the operands and the value of a step of the system.
-noncomputable def sysVar (s : SysStep F) : Fin n := var n (degrees F s.1) s.2
+noncomputable def sysVar (s : SysStep F) : Fin n := var n (degreeBounds F s.1) s.2
 
 noncomputable def sysMul (s : SysStep F) : ℝ ⊕ SysStep F :=
-  Sum.map id (Sigma.mk s.1) (mul n (degrees F s.1) (F s.1) s.2)
+  Sum.map id (Sigma.mk s.1) (mul n (degreeBounds F s.1) (F s.1) s.2)
 
 noncomputable def sysAdd (s : SysStep F) : ℝ ⊕ SysStep F :=
-  Sum.map id (Sigma.mk s.1) (add n (degrees F s.1) (F s.1) s.2)
+  Sum.map id (Sigma.mk s.1) (add n (degreeBounds F s.1) (F s.1) s.2)
 
 noncomputable def sysVal (x : Fin n → ℝ) (s : SysStep F) : ℝ :=
-  val n (degrees F s.1) (F s.1) x s.2
+  val n (degreeBounds F s.1) (F s.1) x s.2
 
 theorem card_sysStep : Fintype.card (SysStep F) = numSteps F := by
   rw [Fintype.card_sigma, numSteps]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have := card_step_add_one n (degrees F j)
+  have := card_step_add_one n (degreeBounds F j)
   omega
 
-private theorem elim_map_sigma (x : Fin n → ℝ) (j : Fin r) (o : ℝ ⊕ Step n (degrees F j)) :
-    Sum.elim id (sysVal F x) (Sum.map id (Sigma.mk j) o) = opVal n (degrees F j) (F j) x o := by
+private theorem elim_map_sigma (x : Fin n → ℝ) (j : Fin r) (o : ℝ ⊕ Step n (degreeBounds F j)) :
+    Sum.elim id (sysVal F x) (Sum.map id (Sigma.mk j) o) =
+      opVal n (degreeBounds F j) (F j) x o := by
   cases o <;> rfl
 
 theorem sysVal_eq (x : Fin n → ℝ) (s : SysStep F) :
     sysVal F x s = x (sysVar F s) * Sum.elim id (sysVal F x) (sysMul F s) +
       Sum.elim id (sysVal F x) (sysAdd F s) := by
   rw [sysMul, sysAdd, elim_map_sigma, elim_map_sigma]
-  exact val_eq n (degrees F s.1) (F s.1) x s.2
+  exact val_eq n (degreeBounds F s.1) (F s.1) x s.2
 
 -- The value of the final step of the chain of `F_j` is `F_j`.
 theorem sysVal_of_isFinal {s : SysStep F} (hs : IsFinal F s) (x : Fin n → ℝ) :
     sysVal F x s = eval x (F s.1) := by
-  have := opVal_root n (degrees F s.1) (F s.1) (fun i => le_rfl) x
+  have := opVal_root n (degreeBounds F s.1) (F s.1) (fun i => le_rfl) x
   rw [hs] at this
   exact this
 
@@ -511,7 +512,7 @@ private theorem sysMul_ne_of_isFinal {t : SysStep F} (ht : IsFinal F t) (s : Sys
   intro h
   obtain ⟨j, s'⟩ := s
   obtain ⟨j', t'⟩ := t
-  cases hm : mul n (degrees F j) (F j) s' with
+  cases hm : mul n (degreeBounds F j) (F j) s' with
   | inl c => rw [sysMul, hm] at h; cases h
   | inr u =>
     rw [sysMul, hm] at h
@@ -525,7 +526,7 @@ private theorem sysAdd_ne_of_isFinal {t : SysStep F} (ht : IsFinal F t) (s : Sys
   intro h
   obtain ⟨j, s'⟩ := s
   obtain ⟨j', t'⟩ := t
-  cases hm : add n (degrees F j) (F j) s' with
+  cases hm : add n (degreeBounds F j) (F j) s' with
   | inl c => rw [sysAdd, hm] at h; cases h
   | inr u =>
     rw [sysAdd, hm] at h
@@ -535,9 +536,9 @@ private theorem sysAdd_ne_of_isFinal {t : SysStep F} (ht : IsFinal F t) (s : Sys
     exact add_ne_root ht s' hm
 
 private theorem rank_lt_of_sysMul_eq {s t : SysStep F} (h : sysMul F s = Sum.inr t) :
-    rank n (degrees F t.1) t.2 < rank n (degrees F s.1) s.2 := by
+    rank n (degreeBounds F t.1) t.2 < rank n (degreeBounds F s.1) s.2 := by
   obtain ⟨j, s'⟩ := s
-  cases hm : mul n (degrees F j) (F j) s' with
+  cases hm : mul n (degreeBounds F j) (F j) s' with
   | inl c => rw [sysMul, hm] at h; cases h
   | inr u =>
     rw [sysMul, hm] at h
@@ -546,9 +547,9 @@ private theorem rank_lt_of_sysMul_eq {s t : SysStep F} (h : sysMul F s = Sum.inr
     exact rank_lt_of_mul_eq n _ _ s' u hm
 
 private theorem rank_lt_of_sysAdd_eq {s t : SysStep F} (h : sysAdd F s = Sum.inr t) :
-    rank n (degrees F t.1) t.2 < rank n (degrees F s.1) s.2 := by
+    rank n (degreeBounds F t.1) t.2 < rank n (degreeBounds F s.1) s.2 := by
   obtain ⟨j, s'⟩ := s
-  cases hm : add n (degrees F j) (F j) s' with
+  cases hm : add n (degreeBounds F j) (F j) s' with
   | inl c => rw [sysAdd, hm] at h; cases h
   | inr u =>
     rw [sysAdd, hm] at h
@@ -562,7 +563,7 @@ theorem eq_sysVal_of_forall (x : Fin n → ℝ) (Y : SysStep F → ℝ)
     (hY : ∀ s, ¬IsFinal F s →
       Y s = x (sysVar F s) * Sum.elim id Y (sysMul F s) + Sum.elim id Y (sysAdd F s))
     (hYf : ∀ s, IsFinal F s → Y s = sysVal F x s) : ∀ s, Y s = sysVal F x s := by
-  suffices h : ∀ k, ∀ s : SysStep F, rank n (degrees F s.1) s.2 < k → Y s = sysVal F x s from
+  suffices h : ∀ k, ∀ s : SysStep F, rank n (degreeBounds F s.1) s.2 < k → Y s = sysVal F x s from
     fun s => h _ s (Nat.lt_succ_self _)
   intro k
   induction k with
@@ -572,7 +573,7 @@ theorem eq_sysVal_of_forall (x : Fin n → ℝ) (Y : SysStep F → ℝ)
     by_cases hf : IsFinal F s
     · exact hYf s hf
     have hop : ∀ o : ℝ ⊕ SysStep F, (∀ t, o = Sum.inr t →
-        rank n (degrees F t.1) t.2 < rank n (degrees F s.1) s.2) →
+        rank n (degreeBounds F t.1) t.2 < rank n (degreeBounds F s.1) s.2) →
         Sum.elim id Y o = Sum.elim id (sysVal F x) o := by
       intro o ho
       cases o with
@@ -595,8 +596,8 @@ private theorem exists_degreeOf_pos {P : MvPolynomial (Fin n) ℝ} (hP : ∀ c :
 
 -- When no `F_j` is constant, each chain has a final step.
 theorem exists_isFinal (hF : ∀ j, ∀ c : ℝ, F j ≠ C c) (j : Fin r) :
-    ∃ s : Step n (degrees F j), IsFinal F ⟨j, s⟩ :=
-  exists_root_eq_inr n (degrees F j) (F j) (exists_degreeOf_pos (hF j))
+    ∃ s : Step n (degreeBounds F j), IsFinal F ⟨j, s⟩ :=
+  exists_root_eq_inr n (degreeBounds F j) (F j) (exists_degreeOf_pos (hF j))
 
 end System
 
@@ -669,13 +670,13 @@ noncomputable def pin (s : SysStep F) : MvPolynomial (Σ p, Act F p) ℝ :=
 -- The prescribed expected cost of each pure strategy: `0` for the slack strategies; for Alice's
 -- strategy `i < r`, the pin of the final step of the chain of `F_i`; for Bob's strategy `t`, the
 -- pin of the step `t`; for Critter's strategy `s`, its chain equation.
-noncomputable def g (sc δ : Inter F → ℝ) : ∀ p, Act F p → MvPolynomial (Σ p, Act F p) ℝ
+noncomputable def prescribedCost (sc δ : Inter F → ℝ) : ∀ p, Act F p → MvPolynomial (Σ p, Act F p) ℝ
   | .alice, a =>
     match (a : Option (Fin n)) with
     | none => 0
     | some i =>
       if h : i.val < r then
-        match root n (degrees F ⟨i.val, h⟩) (F ⟨i.val, h⟩) with
+        match root n (degreeBounds F ⟨i.val, h⟩) (F ⟨i.val, h⟩) with
         | Sum.inr s => pin F ⟨⟨i.val, h⟩, s⟩
         | Sum.inl _ => 0
       else 0
@@ -707,34 +708,22 @@ intermediate steps. *Datta's Horner-chain game* is the three-player game in whic
 - the third player has $D + 1$ pure strategies, a slack strategy and one strategy for each step $t$,
   with weights $c_0$ and $c_t$.
 
-Prescribe the expected cost of each pure strategy as follows. A slack strategy costs $0$. The
-third player's strategy $t$ costs the chain equation of the step $t$ in $a$ and the rescaled $b$:
-the value $s_t b_t + \delta_t$ of an intermediate step, or $0$ for the last step of a chain, minus
-the variable times the first operand plus the second, where an operand is a constant or the value
-$s_u b_u + \delta_u$ of an intermediate step $u$. The second player's strategy $t$ costs
+Each pure strategy has a prescribed cost, a polynomial in the weights. A slack strategy costs $0$.
+The third player's strategy $t$ costs the chain equation of the step $t$ in $a$ and the rescaled
+$b$: the value $s_t b_t + \delta_t$ of an intermediate step, or $0$ for the last step of a chain,
+minus the variable times the first operand plus the second, where an operand is a constant or the
+value $s_u b_u + \delta_u$ of an intermediate step $u$. The second player's strategy $t$ costs
 $c_t - 1/(D + 1)$. The first player's strategy $i$ costs $c_t - 1/(D + 1)$ for the last step $t$ of
-the chain of $F_i$ when $i \le r$, and $0$ when $i > r$. Each prescribed cost has degree at most
-one in each player's weights and does not involve the player's own weights, and the game's cost
-of a pure profile to a player is the prescribed cost of the player's strategy at that profile, so
-the prescribed costs are the expected pure-strategy costs at every profile of mixed strategies
-(block-affine realization). So the third player's $D$ indifference equations are exactly the
-$D - r$ chain equations and the $r$ final equations $F_j = 0$, and $\min(D, n + D - r)$ of the
-first two players' indifference equations set distinct weights among the $c_t$ equal to
-$1/(D + 1)$, the others being trivial.
+the chain of $F_i$ when $i \le r$, and $0$ when $i > r$. The game's cost of a pure profile to a
+player is the prescribed cost of the player's strategy, evaluated at the profile's vertex (each
+player's weight $1$ on her strategy in the profile and $0$ on her other strategies).
 
-Source's version: Datta's construction in the proof of his Theorem 5, for $m$ equations in $n$
-unknowns. The theorem sets $D = -1 + \sum_j \prod_i (1 + d_{ij})$, while the proof uses
-$\prod_i (1 + d_{ij}) - 1$ equations for each $F_j$, so the count $D$ here, which is the
-theorem's only for $m = 1$ and agrees with his Theorem 2's $D = m((1 + d)^n - 1)$ for
-$d_{ij} = d$, corrects the theorem's. The theorem states no condition on constancy, but a
-constant $F_j$ has no Horner step, so the final equation $F_j = 0$ would be missing; here none is
-constant. Datta pins the weights to $1/D$, which leaves $c_0 = 0$ when $r \le n$; the value
-$1/(D + 1)$ is used here.
-
-Source: R. S. Datta, "Universality of Nash equilibria", *Mathematics of Operations Research* 28(3)
-(2003), 424–432, the proof of Theorem 5 (numbering of arXiv:math/0301001, the version read). -/
+Source: introduced here, for the game of Ruchira S. Datta, "Universality of Nash equilibria",
+*Mathematics of Operations Research* 28(3) (2003), 424–432 (the proof of Theorem 5), which is built
+there for $m$ polynomial equations from the same chain equations, with the third player's weights
+pinned to $1/D$ (numbering of arXiv:math/0301001, the version read). -/
 noncomputable def hornerChainGame (sc δ : Inter F → ℝ) : Player → (∀ p, Act F p) → ℝ :=
-  fun p s => eval (fun v => if v.2 = s v.1 then 1 else 0) (g F sc δ p (s p))
+  fun p s => eval (fun v => if v.2 = s v.1 then 1 else 0) (prescribedCost F sc δ p (s p))
 
 /-! ### Block-affinity and the variables of the prescribed costs -/
 
@@ -876,7 +865,7 @@ private theorem isBlockAffine_X_mul_opPoly (i : Fin n) (o : ℝ ⊕ SysStep F) :
 private theorem isBlockAffine_pin (s : SysStep F) : IsBlockAffine F (pin F s) :=
   isBlockAffine_sub F (isBlockAffine_X F _) (isBlockAffine_C F _)
 
-private theorem isBlockAffine_g : ∀ p a, IsBlockAffine F (g F sc δ p a)
+private theorem isBlockAffine_g : ∀ p a, IsBlockAffine F (prescribedCost F sc δ p a)
   | .alice, a => by
     cases a with
     | none => exact isBlockAffine_zero F
@@ -917,7 +906,7 @@ private theorem avoids_pin {p : Player} (hp : p ≠ .critter) (s : SysStep F) :
     Avoids F p (pin F s) :=
   avoids_sub F (avoids_X F (Ne.symm hp)) (avoids_C F p _)
 
-private theorem avoids_g : ∀ p a, ∀ v ∈ (g F sc δ p a).vars, v.1 ≠ p
+private theorem avoids_g : ∀ p a, ∀ v ∈ (prescribedCost F sc δ p a).vars, v.1 ≠ p
   | .alice, a => by
     cases a with
     | none => exact avoids_zero F _
@@ -973,11 +962,11 @@ private theorem eval_pin (x : ∀ p, Act F p → ℝ) (s : SysStep F) :
 
 -- The final step of the chain of `F_j`, when `F_j` is not constant.
 private theorem isFinal_iff_root {s : SysStep F} :
-    IsFinal F s ↔ root n (degrees F s.1) (F s.1) = Sum.inr s.2 := Iff.rfl
+    IsFinal F s ↔ root n (degreeBounds F s.1) (F s.1) = Sum.inr s.2 := Iff.rfl
 
 variable (sc δ) in
 private theorem eval_g_alice (x : ∀ p, Act F p → ℝ) (hF : ∀ j, ∀ c : ℝ, F j ≠ C c) (i : Fin n) :
-    eval (fun v => x v.1 v.2) (g F sc δ .alice (some i)) = 0 ↔
+    eval (fun v => x v.1 v.2) (prescribedCost F sc δ .alice (some i)) = 0 ↔
       ∀ s : SysStep F, IsFinal F s → s.1.val = i.val →
         x .critter (some s) = 1 / ((numSteps F : ℝ) + 1) := by
   change eval _ (if h : i.val < r then _ else 0) = 0 ↔ _
@@ -1002,46 +991,24 @@ private theorem eval_g_alice (x : ∀ p, Act F p → ℝ) (hF : ∀ j, ∀ c : �
 
 
 variable (sc δ) in
-/-- **Totally mixed equilibria of the Horner-chain game encode the zero set.** Let
-$F_1, \dots, F_r$ be real polynomials in $n$ variables, none of them constant, whose common zeros
-lie in the open simplex $\{x : x_i > 0 \text{ for all } i,\ \sum_i x_i < 1\}$, let $d_{ij}$ be the
-highest power of $x_i$ in $F_j$ and $D = \sum_j \bigl(\prod_i (1 + d_{ij}) - 1\bigr)$, and let $G$
-be Datta's Horner-chain game of $F_1, \dots, F_r$ for constants $s_t \ne 0$ and $\delta_t$ such
-that, at every common zero $x$, the rescaled Horner values $(v_t(x) - \delta_t)/s_t$ of the
-intermediate steps $t$, where $v_t(x)$ is the value of the step at $x$, are positive with sum less
-than $1$. A profile of weights $a_0, a_1, \dots, a_n$ of the first player, $b_0$ and $b_t$ of the
-second and $c_0$ and $c_t$ of the third is that of a totally mixed Nash equilibrium of $G$ exactly
-when
-- $x = (a_1, \dots, a_n)$ satisfies $F_j(x) = 0$ for all $j$, and $a_0 = 1 - \sum_i a_i$;
-- the second player's weights are the rescaled Horner values $b_t = (v_t(x) - \delta_t)/s_t$, and
-  $b_0 = 1 - \sum_t b_t$;
-- the third player's weights $c_t$ equal $1/(D + 1)$, except at the last steps of the chains of
-  the $F_j$ with $j > n$, $\max(r - n, 0)$ of them, where they are constrained only by $c_t > 0$,
-  together with $c_0 > 0$ and $c_0 + \sum_t c_t = 1$.
-
-Source's version: Datta's Theorem 5 and its proof, which solves the chain equations one step at a
-time to set the second player's weights at each point of the zero set, and pins weights of the
-third player to $1/D$, leaving $m - n$ of them free when $m > n$. The count $D$, the nonconstant
-$F_j$ and the pinned value $1/(D + 1)$ correct the theorem's as in the game.
-
-Source: R. S. Datta, "Universality of Nash equilibria", *Mathematics of Operations Research* 28(3)
-(2003), 424–432, Theorem 5 and its proof (numbering of arXiv:math/0301001, the version read). -/
-theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c)
-    (hZ : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) ∧ ∑ i, a i < 1)
+-- The characterization without the hypothesis that the common zeros lie in the open simplex:
+-- the first player's weights on the variables are then positive with sum less than `1`, and the
+-- constants are asked to be admissible only at the common zeros in the open simplex.
+theorem exists_isTotallyMixedNash_hornerChainGame_iff_of_mem (hF : ∀ j, ∀ c : ℝ, F j ≠ C c)
     (hsc : ∀ t, sc t ≠ 0)
-    (hadm : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) →
+    (hadm : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) → ∑ i, a i < 1 →
       (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1)
     (x : ∀ p, Act F p → ℝ) :
     (∃ σ : ∀ p, StdSimplex ℝ (Act F p), (∀ p u, (σ p).weights u = x p u) ∧
         IsTotallyMixedNash (hornerChainGame F sc δ) σ) ↔
-      (∀ j, eval (fun i => x .alice (some i)) (F j) = 0) ∧
-      x .alice none = 1 - ∑ i, x .alice (some i) ∧
+      (∀ j, eval (fun i => x .alice (some i)) (F j) = 0) ∧ (∀ i, 0 < x .alice (some i)) ∧
+      ∑ i, x .alice (some i) < 1 ∧ x .alice none = 1 - ∑ i, x .alice (some i) ∧
       (∀ t, x .bob (some t) = (sysVal F (fun i => x .alice (some i)) t.1 - δ t) / sc t) ∧
       x .bob none = 1 - ∑ t, x .bob (some t) ∧
       (∀ s, ¬IsFree F s → x .critter (some s) = 1 / ((numSteps F : ℝ) + 1)) ∧
       (∀ s, IsFree F s → 0 < x .critter (some s)) ∧
       0 < x .critter none ∧ x .critter none + ∑ s, x .critter (some s) = 1 := by
-  rw [(eval_costPolynomial_some_eq_of_blockAffine (g F sc δ) (isBlockAffine_g F sc δ)
+  rw [(eval_costPolynomial_some_eq_of_blockAffine (prescribedCost F sc δ) (isBlockAffine_g F sc δ)
     (avoids_g F sc δ) (hornerChainGame F sc δ) fun p s => rfl).2 x]
   set w : (Σ p, Act F p) → ℝ := fun v => x v.1 v.2 with hw
   set a : Fin n → ℝ := fun i => x .alice (some i) with ha
@@ -1051,7 +1018,7 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
     cases o with
     | inl c => exact eval_C c
     | inr t => rfl
-  have hcrit : ∀ s, eval w (g F sc δ .critter (some s)) =
+  have hcrit : ∀ s, eval w (prescribedCost F sc δ .critter (some s)) =
       L s - (a (sysVar F s) * Sum.elim id L (sysMul F s) + Sum.elim id L (sysAdd F s)) := by
     intro s
     change eval w (lhs F sc δ s - (X (aVar F (sysVar F s)) * opPoly F sc δ (sysMul F s) +
@@ -1082,10 +1049,11 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
     cases o with
     | inl c => rfl
     | inr t => exact h t rfl
-  have heq : (∀ p (u v : Act F p), eval w (g F sc δ p u) = eval w (g F sc δ p v)) ↔
-      (∀ i : Fin n, eval w (g F sc δ .alice (some i)) = 0) ∧
-      (∀ t : Inter F, eval w (g F sc δ .bob (some t)) = 0) ∧
-      (∀ s : SysStep F, eval w (g F sc δ .critter (some s)) = 0) := by
+  have heq : (∀ p (u v : Act F p),
+      eval w (prescribedCost F sc δ p u) = eval w (prescribedCost F sc δ p v)) ↔
+      (∀ i : Fin n, eval w (prescribedCost F sc δ .alice (some i)) = 0) ∧
+      (∀ t : Inter F, eval w (prescribedCost F sc δ .bob (some t)) = 0) ∧
+      (∀ s : SysStep F, eval w (prescribedCost F sc δ .critter (some s)) = 0) := by
     rw [forall_player]
     constructor
     · rintro ⟨h1, h2, h3⟩
@@ -1093,15 +1061,15 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
         fun t => (h2 (some t) none).trans (map_zero _),
         fun s => (h3 (some s) none).trans (map_zero _)⟩
     · rintro ⟨h1, h2, h3⟩
-      have e1 : ∀ u : Act F .alice, eval w (g F sc δ .alice u) = 0 := fun u =>
+      have e1 : ∀ u : Act F .alice, eval w (prescribedCost F sc δ .alice u) = 0 := fun u =>
         match (u : Option (Fin n)) with
         | none => map_zero _
         | some i => h1 i
-      have e2 : ∀ u : Act F .bob, eval w (g F sc δ .bob u) = 0 := fun u =>
+      have e2 : ∀ u : Act F .bob, eval w (prescribedCost F sc δ .bob u) = 0 := fun u =>
         match (u : Option (Inter F)) with
         | none => map_zero _
         | some t => h2 t
-      have e3 : ∀ u : Act F .critter, eval w (g F sc δ .critter u) = 0 := fun u =>
+      have e3 : ∀ u : Act F .critter, eval w (prescribedCost F sc δ .critter u) = 0 := fun u =>
         match (u : Option (SysStep F)) with
         | none => map_zero _
         | some s => h3 s
@@ -1133,8 +1101,8 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
         have := hYsol t
         simp only [hY, ho t ht, ↓reduceIte] at this
         exact this
-    refine ⟨fun j => ?_, by linarith, fun t => ?_, by linarith, fun s hs => ?_,
-      fun s _ => hpc (some s), hpc none, hsc'⟩
+    refine ⟨fun j => ?_, fun i => hpa (some i), by linarith [hpa none], by linarith, fun t => ?_,
+      by linarith, fun s hs => ?_, fun s _ => hpc (some s), hpc none, hsc'⟩
     · obtain ⟨s₀, hs₀⟩ := exists_isFinal F hF j
       have h0 := hc' ⟨j, s₀⟩
       rw [hcrit, hLf _ hs₀, hYL' _ (hmulI _), hYL' _ (haddI _), ← sysVal_eq,
@@ -1154,9 +1122,8 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
         change eval w (pin F s) = 0 at h0
         rw [eval_pin] at h0
         linarith
-  · rintro ⟨hFa, hA0, hB, hB0, hCpin, hCfree, hC0, hCsum⟩
-    obtain ⟨hapos, hasum⟩ := hZ a hFa
-    obtain ⟨hbpos, hbsum⟩ := hadm a hFa
+  · rintro ⟨hFa, hapos, hasum, hA0, hB, hB0, hCpin, hCfree, hC0, hCsum⟩
+    obtain ⟨hbpos, hbsum⟩ := hadm a hFa hapos hasum
     have hD : (0 : ℝ) < 1 / ((numSteps F : ℝ) + 1) := by positivity
     have hLv : ∀ s, ¬IsFinal F s → L s = sysVal F a s := by
       intro s hs
@@ -1200,6 +1167,61 @@ theorem exists_isTotallyMixedNash_game_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c
         ring
       · rw [hLv s hf, sub_self]
 
+
+variable (sc δ) in
+/-- **Totally mixed equilibria of the Horner-chain game encode the zero set.** Let
+$F_1, \dots, F_r$ be real polynomials in $n$ variables, none of them constant, whose common zeros
+lie in the open simplex $\{x : x_i > 0 \text{ for all } i,\ \sum_i x_i < 1\}$, let $d_{ij}$ be the
+highest power of $x_i$ in $F_j$ and $D = \sum_j \bigl(\prod_i (1 + d_{ij}) - 1\bigr)$, and let $G$
+be Datta's Horner-chain game of $F_1, \dots, F_r$ for constants $s_t \ne 0$ and $\delta_t$ such
+that, at every common zero $x$, the rescaled Horner values $(v_t(x) - \delta_t)/s_t$ of the
+intermediate steps $t$, where $v_t(x)$ is the value of the step at $x$, are positive with sum less
+than $1$. A profile of weights $a_0, a_1, \dots, a_n$ of the first player, $b_0$ and $b_t$ of the
+second and $c_0$ and $c_t$ of the third is that of a totally mixed Nash equilibrium of $G$ exactly
+when
+- $x = (a_1, \dots, a_n)$ satisfies $F_j(x) = 0$ for all $j$, and $a_0 = 1 - \sum_i a_i$;
+- the second player's weights are the rescaled Horner values $b_t = (v_t(x) - \delta_t)/s_t$, and
+  $b_0 = 1 - \sum_t b_t$;
+- the third player's weights $c_t$ equal $1/(D + 1)$, except at the last steps of the chains of
+  the $F_j$ with $j > n$, $\max(r - n, 0)$ of them, where they are constrained only by $c_t > 0$,
+  together with $c_0 > 0$ and $c_0 + \sum_t c_t = 1$.
+
+Source's version: Theorem 5 states, with $D = -1 + \sum_j \prod_i (1 + d_{ij})$ and no condition
+on constancy, that some three-player game with $n + 1$, $D - m + 1$ and $D + 1$ pure strategies has
+its set of totally mixed equilibria isomorphic to the zero set. Its proof builds the game from
+$\prod_i (1 + d_{ij}) - 1$ chain equations for each $F_j$, solves them one step at a time to set the
+second player's weights at each point of the zero set, and pins weights of the third player to
+$1/D$, leaving $m - n$ of them free when $m > n$. Here $D$ counts the proof's equations, which is
+Theorem 5's $D$ only for $m = 1$; no $F_j$ is constant, since a constant $F_j$ has no step and
+nothing would encode $F_j = 0$; and the weights are pinned to $1/(D + 1)$, since $1/D$ leaves the
+third player's slack weight $0$ when $m \le n$.
+
+Source: Ruchira S. Datta, "Universality of Nash equilibria", *Mathematics of Operations Research*
+28(3) (2003), 424–432, Theorem 5 and its proof (numbering of arXiv:math/0301001, the version
+read). -/
+theorem exists_isTotallyMixedNash_hornerChainGame_iff (hF : ∀ j, ∀ c : ℝ, F j ≠ C c)
+    (hZ : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) ∧ ∑ i, a i < 1)
+    (hsc : ∀ t, sc t ≠ 0)
+    (hadm : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) →
+      (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1)
+    (x : ∀ p, Act F p → ℝ) :
+    (∃ σ : ∀ p, StdSimplex ℝ (Act F p), (∀ p u, (σ p).weights u = x p u) ∧
+        IsTotallyMixedNash (hornerChainGame F sc δ) σ) ↔
+      (∀ j, eval (fun i => x .alice (some i)) (F j) = 0) ∧
+      x .alice none = 1 - ∑ i, x .alice (some i) ∧
+      (∀ t, x .bob (some t) = (sysVal F (fun i => x .alice (some i)) t.1 - δ t) / sc t) ∧
+      x .bob none = 1 - ∑ t, x .bob (some t) ∧
+      (∀ s, ¬IsFree F s → x .critter (some s) = 1 / ((numSteps F : ℝ) + 1)) ∧
+      (∀ s, IsFree F s → 0 < x .critter (some s)) ∧
+      0 < x .critter none ∧ x .critter none + ∑ s, x .critter (some s) = 1 := by
+  rw [exists_isTotallyMixedNash_hornerChainGame_iff_of_mem sc δ hF hsc
+    (fun a ha _ _ => hadm a ha) x]
+  constructor
+  · rintro ⟨h1, -, -, h2⟩
+    exact ⟨h1, h2⟩
+  · rintro ⟨h1, h2⟩
+    obtain ⟨hp, hs⟩ := hZ _ h1
+    exact ⟨h1, hp, hs, h2⟩
 
 /-! ### Counting strategies, and the rescaling constants -/
 
@@ -1264,11 +1286,12 @@ theorem card_act_critter : Fintype.card (Act F .critter) = numSteps F + 1 := by
   change Fintype.card (Option (SysStep F)) = _
   rw [Fintype.card_option, card_sysStep]
 
--- Rescaling constants exist: when the common zeros lie in the open simplex, the values of the
--- intermediate steps are bounded on them.
-theorem exists_admissible
-    (hZ : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) ∧ ∑ i, a i < 1) :
+-- Rescaling constants exist: the values of the intermediate steps are bounded on the common zeros
+-- in the open simplex.
+-- Admissible rescaling constants exist for the common zeros in the open simplex.
+theorem exists_admissible_of_mem :
     ∃ sc δ : Inter F → ℝ, (∀ t, sc t ≠ 0) ∧ ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) →
+      (∀ i, 0 < a i) → ∑ i, a i < 1 →
       (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1 := by
   have hKc : IsCompact (Set.univ.pi fun _ : Fin n => Set.Icc (0 : ℝ) 1) :=
     isCompact_univ_pi fun _ => isCompact_Icc
@@ -1281,8 +1304,8 @@ theorem exists_admissible
       (Finset.single_le_sum (f := fun t => |M t|) (fun t _ => abs_nonneg _) (Finset.mem_univ t))⟩
   obtain ⟨N, hN⟩ : ∃ N : ℕ, Fintype.card (Inter F) = N := ⟨_, rfl⟩
   have hden : (0 : ℝ) < (2 * B + 2) * (N + 1) := by positivity
-  refine ⟨fun _ => (2 * B + 2) * (N + 1), fun _ => -(B + 1), fun _ => hden.ne', fun a ha => ?_⟩
-  obtain ⟨hpos, hsum⟩ := hZ a ha
+  refine ⟨fun _ => (2 * B + 2) * (N + 1), fun _ => -(B + 1), fun _ => hden.ne',
+    fun a _ hpos hsum => ?_⟩
   have haK : a ∈ Set.univ.pi (fun _ : Fin n => Set.Icc (0 : ℝ) 1) := fun i _ =>
     ⟨(hpos i).le,
       (Finset.single_le_sum (fun j _ => (hpos j).le) (Finset.mem_univ i)).trans hsum.le⟩
@@ -1305,6 +1328,14 @@ theorem exists_admissible
     rw [mul_one_div, div_lt_one (by positivity)]
     linarith
   exact hs.trans_lt hlt
+
+-- When the common zeros lie in the open simplex, admissible constants exist for all of them.
+theorem exists_admissible
+    (hZ : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) ∧ ∑ i, a i < 1) :
+    ∃ sc δ : Inter F → ℝ, (∀ t, sc t ≠ 0) ∧ ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) →
+      (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1 := by
+  obtain ⟨sc, δ, hsc, hadm⟩ := exists_admissible_of_mem F
+  exact ⟨sc, δ, hsc, fun a ha => hadm a ha (hZ a ha).1 (hZ a ha).2⟩
 
 end Game
 
