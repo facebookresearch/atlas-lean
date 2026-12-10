@@ -11,7 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Boolean.Basic
 public import CSLibExt.Crypto.SymmetricKey.GGM
-public import WantedExt.TheoryOfComputation.RangeAvoidanceWanted
+public import CSLibExt.Computability.Circuit.CircuitClass
+public import Mathlib.Data.List.OfFn
 public import Mathlib.Computability.StateTransition
 public import Mathlib.Data.Nat.Log
 
