@@ -70,8 +70,9 @@ open Finset
 `1, …, n`, indexed by `Fin n`, is a tuple `(B 1, …, B n)` of pairwise disjoint subsets of `K`
 whose union is `K`; bundles may be empty.
 
-Source: C.-J. Haake, M. G. Raith and F. E. Su, Social Choice and Welfare 19 (2002), 723–749,
-Section 2, p. 727. -/
+Source: based on C.-J. Haake, M. G. Raith and F. E. Su, Social Choice and Welfare 19 (2002),
+723–749, Section 2, pp. 726–727. The paper uses a finite set of objects and a nonempty group
+of players; this standalone definition allows any object type and any natural number of players. -/
 structure Assignment (n : ℕ) (K : Type*) where
   /-- The bundle `B i` of player `i`. -/
   bundle : Fin n → Set K
