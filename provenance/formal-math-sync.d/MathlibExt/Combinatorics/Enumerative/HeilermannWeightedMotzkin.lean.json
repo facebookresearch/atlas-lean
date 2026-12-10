@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/HeilermannWeightedMotzkin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5b511d8994eec0249aa6ff3958deb74de44ab3ec8abc1cf72c232f7ca083f33", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b888bbddef1ef97cbd0b9df8763bfaded904477b89c81623cf87cc0e2a6f6583"}
+  ]
+}

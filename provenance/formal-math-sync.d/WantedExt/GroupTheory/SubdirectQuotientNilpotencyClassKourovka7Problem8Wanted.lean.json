@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SubdirectQuotientNilpotencyClassKourovka7Problem8Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac1302af889243bc7531d549eb4cf042f05d88bc61f96e561af56912175424ce", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cc8a9eba9a687e144538591fb94e5663359ad63c35bf1a8227f81ec62adb6c94"}
+  ]
+}

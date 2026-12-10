@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "dd564ec1457c83f127237551e545c94e66e2b6b6960a250fbe3cbb5848b2a5d9", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted.lean and proves the refutation in ATLAS. Also: Keeps the defining equations available as public test API without generating duplicate pages, and makes the rotation-cubing lemma private. Also: States the distinguished cyclic subgroup witness in the refutation's docstring and puts the additional claims from the source in the module references. Also: Derives the ambient group order from the construction and makes the plane and semidirect product descriptions explicit. Also: the docstring's bold lead is a neutral title."}
+  ]
+}

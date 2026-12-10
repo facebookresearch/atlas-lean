@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/HigherOrderBriotBouquet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7c344acad06609652545fb03005192c9fc64dad0985b6b54a6c5df9c0d8b278e", "rationale": "Move the class W predicates and refutation from WantedExt/Analysis/HigherOrderBriotBouquetAMR22Problem1036Wanted.lean and prove the refutation using the entire solution of the third-order equation. Also: Expose the guarded rational-branch introduction rule used to test class W at a denominator zero. Also: Explain the scope of class W and add introduction lemmas for its other two branches. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

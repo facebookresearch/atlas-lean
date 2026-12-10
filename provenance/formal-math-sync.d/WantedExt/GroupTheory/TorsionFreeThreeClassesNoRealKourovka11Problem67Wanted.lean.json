@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TorsionFreeThreeClassesNoRealKourovka11Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebd4339ae3f8b1e2508cd29854b0a2021d2a35222be58e269fa4d8683d6ee04b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8d414805a32625f2be76533616ce05d7f86a48d2470aaaeeb3f721560c5512cf"}
+  ]
+}

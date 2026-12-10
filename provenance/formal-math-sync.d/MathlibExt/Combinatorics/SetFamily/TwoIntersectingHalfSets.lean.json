@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/TwoIntersectingHalfSets.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "03ed6ea6b70537446423cbe25b7d6302d263b41b88c33b49c38c21f70b793aac", "rationale": "Moved from WantedExt/Combinatorics/TwoIntersectingHalfSetsErdosProblem83Wanted.lean when the bound for 2-intersecting families of half-size sets was proved, preserving the declaration names, statements, and docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

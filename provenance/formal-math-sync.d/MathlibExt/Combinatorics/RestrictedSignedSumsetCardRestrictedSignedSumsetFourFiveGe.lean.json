@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/RestrictedSignedSumsetCardRestrictedSignedSumsetFourFiveGe.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ce09422c478edce17eaf05e9ff964b1780fd783788198b9eeb5a582c5aa0b152", "rationale": "Moved `scaleFinset`, `oddProgression` from WantedExt/Combinatorics/RestrictedSignedSumsetWanted.lean when `card_restrictedSignedSumset_four_five_ge` was proved, preserving their names, definitions and statements."}
+  ]
+}

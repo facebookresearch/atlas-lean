@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RegularDiracCyclicSubsetsErdosProblem622Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e464872d981eac891c901f0016ad9add8a2abce3c143ebe5e3a18c84e0f35c28", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "aedf98099d86e95797889af0dc3373dd3dc020b70bee5d062f1f44eb10c4ccaa"}
+  ]
+}

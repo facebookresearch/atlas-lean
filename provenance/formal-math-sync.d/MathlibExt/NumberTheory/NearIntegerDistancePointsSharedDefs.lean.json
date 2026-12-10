@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NearIntegerDistancePointsSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb700bd04822a3836680ee3ae3477a209eda8f5378f2d512475c3d3a8fa5d087", "rationale": "Moved `IsNearIntegerAvoiding` from WantedExt/NumberTheory/NearIntegerDistancePointsShared.lean, preserving their names and definitions."}
+  ]
+}

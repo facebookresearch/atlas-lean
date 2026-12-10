@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TwoEndedHighlyArcTransitiveTilesOpenGardenProblem691Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c47d13f5bf1da3b19d4e9142e1872f346abf829b1b7142027ceaa09b6dc64f3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ab18cbf6e842ed4fdda5ede948140a98e7c5341c6c9332e9658b9782bba923b6"}
+  ]
+}

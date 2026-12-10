@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/PairSetMappingIndependenceErdosProblem1025.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f9349c1a21c7f0aa0eca80c34f19bcf38537b39218d7a197f34ca7e73877ec9f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/PairSetMappingIndependenceErdosProblem1025Wanted.lean when the wanted statement was proved, preserving the declaration names, statements, definitions and docstrings. Also: The module docstring now also carries the module docstring of WantedExt/Combinatorics/PairSetMappingIndependenceErdosProblem1025Wanted.lean (record id UM-30007132, with its source and scope notes), which was lost when #6845 deleted that file as this module took its theorem. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry17Loggammaintegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c8e1db30f35f6c430f92a97e0ac91a01d5bc0c4c69876a4a580c8ed23e2210c", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 29522e807 (Analysis/Ramanujan: retire theorems Mathlib already proves (pilot for #1083)); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "21f92ef6b5d1ef7c15f0dcaf3495b031eca32c57afd49737da0ffbc435ce4e84"}
+  ]
+}

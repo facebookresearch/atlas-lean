@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ZeroSubsetSumSqrtErdosProblem540.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d27d50148928a8baf052faf3265985e43b81a3f6e0253237c1684dd7a509c61", "rationale": "Moved from WantedExt/Combinatorics/ZeroSubsetSumSqrtErdosProblem540Wanted.lean when the wanted theorem was proved. The declaration names and statements are unchanged. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ZeroSubsetSumSqrtErdosProblem540Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

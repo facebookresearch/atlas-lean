@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry24Dougall.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f155806dd54b03c9da25ff22827943478b0bef4e30b9d1b9b0ccd88cd79ec749", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change a96a9c762 (Analysis: delete private copies of Mathlib lemmas (pilot for #1083)); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ea638ab133f4caa12f5cb10bab4e77000005528bcf972eb4e22939b69d29de08"}
+  ]
+}

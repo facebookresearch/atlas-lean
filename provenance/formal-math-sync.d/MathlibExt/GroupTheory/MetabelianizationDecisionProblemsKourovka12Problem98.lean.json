@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "784c52412274817334d296ea8990a14303ded32d7f2a6be7ad90ffae44703ece", "rationale": "Moved the definitions and the word-problem equivalence from WantedExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98Wanted.lean when the equivalence was proved, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Return the statements of parts (b) and (c) to the wanted module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

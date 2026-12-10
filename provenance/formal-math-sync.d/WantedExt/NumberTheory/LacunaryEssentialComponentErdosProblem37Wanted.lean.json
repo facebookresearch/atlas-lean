@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LacunaryEssentialComponentErdosProblem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5ba4b1fecba434dbfe3cf9c217865ebda86be9c483949980c36f27ccce217339", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Restate the docstring of lacunaryEssentialComponentExists_refuted as the guard-approved refutation text, crediting Ruzsa (1987) as reported by Erdős Problems #37 (route-(b) docstrings, Graph guard GO). No statement changes.", "upstream_sha256": "51e17edc5607daab391dced93b737988c270fff95f449ee577e637538a28dab5"}
+  ]
+}

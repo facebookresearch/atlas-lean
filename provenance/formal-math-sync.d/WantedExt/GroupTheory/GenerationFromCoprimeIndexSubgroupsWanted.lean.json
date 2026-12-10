@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GenerationFromCoprimeIndexSubgroupsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a6aa07223f7bc02a11eeb6d312c1d9bf1ed395378755cab55c8258e16257d02d", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "bd3567da10490c34595f6427e2a1f326cc322f4a5fa0d9080d14de7559dd3989"}
+  ]
+}

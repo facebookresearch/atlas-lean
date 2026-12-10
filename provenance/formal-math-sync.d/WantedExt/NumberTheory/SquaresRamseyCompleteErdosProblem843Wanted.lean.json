@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SquaresRamseyCompleteErdosProblem843Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e8ac1ea18c2a24e1bae9a3523c140f8a051cde3e769e1dd4fa168fb8fec4fd82", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b3d4ce97c44be0338ecb3d1ddf9f43fcc0ff07ee8c8dbc545ecbce06e3dd37eb"}
+  ]
+}

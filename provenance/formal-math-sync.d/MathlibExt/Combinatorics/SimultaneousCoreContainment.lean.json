@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimultaneousCoreContainment.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2205396bbd2643fdce3a0a1101d3880b3665759da548fc7a5b7930775e2d2072", "rationale": "Move the definitions and theorem from WantedExt/Combinatorics/SimultaneousCoreContainmentOWR1265Problem006Wanted.lean when proving simultaneous core containment, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SimultaneousCoreContainmentOWR1265Problem006Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: In the source paragraph of the theorem, Vandehey’s Theorem 2.4 links to https://arxiv.org/abs/0809.2134 and the https://arxiv.org/abs/1007.1071 link stands beside Fayers’s Theorem 5.1, as the pull request reviews asked; both links were checked against the arXiv records. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CobhamBaseDependence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "61e563a8f07f9b33d66c0a609a4461cfe2a5b7a136193432fe72491b3f591e38", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b99e02210bcaa0769a84867dbd7ae61103aa0f955f0ae8beecb395e8b2a94751"}
+  ]
+}

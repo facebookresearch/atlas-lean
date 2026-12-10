@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/DensityRestrictedSumsetShiftErdosProblem656Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "619da40c3a74a5f483f5bc9ece28cebb85f459ff250ff24ae0ec54e2780d46f2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "f2a08808a678064d0bd8c9af8d5a4fa860eb2d3358cee17a793e0be552196998"}
+  ]
+}

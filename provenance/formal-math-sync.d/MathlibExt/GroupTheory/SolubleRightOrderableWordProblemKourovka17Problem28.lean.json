@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SolubleRightOrderableWordProblemKourovka17Problem28.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c84dbb18f17a488186556105c3c203c86a1e22ca637af391cfe0aa0ca2c94a3", "rationale": "Moved from WantedExt/GroupTheory/SolubleRightOrderableWordProblemKourovka17Problem28Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

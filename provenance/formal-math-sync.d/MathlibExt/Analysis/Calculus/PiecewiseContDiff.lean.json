@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Calculus/PiecewiseContDiff.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "f79c6cbb0309630732f2058e6916bea6966464e17b44c9d66355b281a0011d74", "rationale": "Move the proved theorem from WantedExt/Analysis/Calculus/PiecewiseContDiffWanted.lean, preserving its full name and statement and correcting the note on the pinned Mathlib undergraduate reference. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

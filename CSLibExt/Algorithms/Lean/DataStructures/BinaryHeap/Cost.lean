@@ -92,12 +92,11 @@ theorem ret_siftUp {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
       · rfl
     · rfl
 
-/-- **Comparison bound for sift-up.** For every array $a$ over a linearly ordered type and
-every natural number $i$, the number of value comparisons counted by sift-up with comparison
-and swap counts on $a$ at index $i$ is at most $\lfloor \log_2(i+1) \rfloor$, the depth of
-index $i$ in the level-order binary tree. -/
-theorem comparisons_siftUp_le_log2 {α : Type u} [LinearOrder α]
-    (a : Array α) (i : Nat) : (siftUp a i).time.1 ≤ Nat.log2 (i + 1) := by
+/-- Both cost coordinates of sift-up, the comparison count and the swap count, are at most
+$\lfloor \log_2(i+1) \rfloor$ for every array $a$ over a linearly ordered type and every
+natural number $i$. -/
+private theorem time_siftUp_le_log2 {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
+    (siftUp a i).time.1 ≤ Nat.log2 (i + 1) ∧ (siftUp a i).time.2 ≤ Nat.log2 (i + 1) := by
   induction i using Nat.strong_induction_on generalizing a with
   | ind i ih =>
     rw [siftUp]
@@ -105,42 +104,33 @@ theorem comparisons_siftUp_le_log2 {α : Type u} [LinearOrder α]
     · split
       · dsimp only
         simp only [time_bind]
+        have hd := log2_heapParent_add_one i ‹0 < i›
         split
         · have hparent : heapParent i < i := by unfold heapParent; omega
           have hb := ih (heapParent i) hparent
             (a.swap i (heapParent i) ‹i < a.size› (heapParent_lt_size a i ‹_› ‹_›))
-          have hd := log2_heapParent_add_one i ‹0 < i›
           simp at hb ⊢
           omega
-        · have hd := log2_heapParent_add_one i ‹0 < i›
-          simp
+        · simp
           omega
       · simp
     · simp
+
+/-- **Comparison bound for sift-up.** For every array $a$ over a linearly ordered type and
+every natural number $i$, the number of value comparisons counted by sift-up with comparison
+and swap counts on $a$ at index $i$ is at most $\lfloor \log_2(i+1) \rfloor$, the depth of
+index $i$ in the level-order binary tree. -/
+theorem comparisons_siftUp_le_log2 {α : Type u} [LinearOrder α]
+    (a : Array α) (i : Nat) : (siftUp a i).time.1 ≤ Nat.log2 (i + 1) :=
+  (time_siftUp_le_log2 a i).1
 
 /-- **Swap bound for sift-up.** For every array $a$ over a linearly ordered type and every
 natural number $i$, the number of swaps counted by sift-up with comparison and swap counts
 on $a$ at index $i$ is at most $\lfloor \log_2(i+1) \rfloor$, the depth of index $i$ in the
 level-order binary tree. -/
 theorem swaps_siftUp_le_log2 {α : Type u} [LinearOrder α]
-    (a : Array α) (i : Nat) : (siftUp a i).time.2 ≤ Nat.log2 (i + 1) := by
-  induction i using Nat.strong_induction_on generalizing a with
-  | ind i ih =>
-    rw [siftUp]
-    split
-    · split
-      · dsimp only
-        simp only [time_bind]
-        split
-        · have hparent : heapParent i < i := by unfold heapParent; omega
-          have hb := ih (heapParent i) hparent
-            (a.swap i (heapParent i) ‹i < a.size› (heapParent_lt_size a i ‹_› ‹_›))
-          have hd := log2_heapParent_add_one i ‹0 < i›
-          simp at hb ⊢
-          omega
-        · simp
-      · simp
-    · simp
+    (a : Array α) (i : Nat) : (siftUp a i).time.2 ≤ Nat.log2 (i + 1) :=
+  (time_siftUp_le_log2 a i).2
 
 /-- **Combined comparison and swap bound for sift-up.** For every array $a$ over a linearly
 ordered type and every natural number $i$, if sift-up with comparison and swap counts on $a$

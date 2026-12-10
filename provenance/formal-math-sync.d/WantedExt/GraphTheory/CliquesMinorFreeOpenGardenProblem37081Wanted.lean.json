@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CliquesMinorFreeOpenGardenProblem37081Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "91a3d322c5150b5959039ef648f5aaf60e15ef009ace610b4e0db2085208b512", "rationale": "ATLAS-side docstring edit not in formal-math (#9876): the docstrings state the normalisation and counting conventions of their definitions (Set.ncard and Nat.card give 0 on infinite sets; ENNReal inverts 0 to infinity). No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "66f92736367b674448d17d597ba9068f412e91bac233f2abc3508b99dab955c9"}
+  ]
+}

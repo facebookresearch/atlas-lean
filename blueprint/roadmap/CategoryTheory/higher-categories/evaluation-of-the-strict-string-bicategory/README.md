@@ -1,0 +1,18 @@
+# Evaluation of the strict string bicategory
+
+- [Evaluation whisker left](evaluation-whisker-left.md)
+- [Evaluation whisker right](evaluation-whisker-right.md)
+- [Evaluation associator](evaluation-associator.md)
+- [Evaluation left unitor](evaluation-left-unitor.md)
+- [Evaluation right unitor](evaluation-right-unitor.md)
+- [Evaluation Pseudofunctor](evaluation-pseudofunctor.md)
+- [Evaluation Pseudofunctor obj](evaluation-pseudofunctor-obj.md)
+- [Evaluation Pseudofunctor map](evaluation-pseudofunctor-map.md)
+- [Evaluation Pseudofunctor map₂](evaluation-pseudofunctor-map-2.md)
+- [Evaluation Pseudofunctor map Functor](evaluation-pseudofunctor-map-functor.md)
+- [Evaluation Pseudofunctor map Id](evaluation-pseudofunctor-map-id.md)
+- [Evaluation Pseudofunctor map Comp](evaluation-pseudofunctor-map-comp.md)
+- [Evaluation Pseudofunctor map nil](evaluation-pseudofunctor-map-nil.md)
+- [Evaluation Pseudofunctor map cons](evaluation-pseudofunctor-map-cons.md)
+- [Evaluation Pseudofunctor map singleton](evaluation-pseudofunctor-map-singleton.md)
+- [Evaluation Pseudofunctor empty identity image](evaluation-pseudofunctor-empty-identity.md)

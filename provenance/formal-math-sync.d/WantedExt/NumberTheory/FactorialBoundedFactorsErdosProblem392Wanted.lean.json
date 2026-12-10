@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/FactorialBoundedFactorsErdosProblem392Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "71f78166124813d2041ef50eedad63b44fef46106e021b46ff296f73ab300310", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4204d4b822461fe45fd00c29c7031b4ebcbdea320ff6b71dbd42ae5579c0c2ab"}
+  ]
+}

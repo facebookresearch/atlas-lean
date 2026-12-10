@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/CatalanConstantProducts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d9fb2355cab47380af3c01499ad37cb20cf72228fd9a9f414417c0b75583989", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4d6047022fb93f8b13a1d1e92f1bcacc8b89a32043582ba3360aeda013084ec3"}
+  ]
+}

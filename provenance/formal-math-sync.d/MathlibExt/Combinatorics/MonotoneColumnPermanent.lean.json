@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/MonotoneColumnPermanent.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "89bdc3c19f8ff4bf5b26ca97f426ac53ab141ac4fbb67ed3e83fc70a0036ae5a", "rationale": "Moved from WantedExt/Combinatorics/MonotoneColumnPermanentAMR156Problem0025Wanted.lean when the monotone column permanent conjecture was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MonotoneColumnPermanentAMR156Problem0025Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

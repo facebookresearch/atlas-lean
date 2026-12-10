@@ -9,6 +9,16 @@ This guide maps Richard P. Feynman's research papers on quantum electrodynamics,
 
 No page asserts that interacting four-dimensional QED or QCD has been constructed, and no fit to data is stated as a theorem. Every planned page is a fixed-order identity, a conditional theorem about an explicitly stated model, or a definition.
 
+## Teaching route: color before running
+
+For an advanced particle-physics class that already uses QFT notation, start with [Partons and quantum chromodynamics](../../blueprint/roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/README.md). It leads from the quark color triplet and gluon octet through a constant-potential test that distinguishes QCD from QED, then to a two-scale calculation and its infrared limit. The historical hard-scattering and evolution pages are optional, in that order.
+
+What can a student check at each stage?
+
+- **Proved in Lean:** the pinned Physlib [identifies the eight Gell-Mann matrices](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Mathematics/Groups/SpecialUnitary/LieAlgebra/GellMann/SpecialCases.lean#L99) (`SULieAlgebra.gellMannMatrices_three`). The same pin gives the [conjugation action on a fundamental–antifundamental pair and its invariant scalar line](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/LocalGaugeData/SU/Invariants/FundAnti.lean#L100-L122). These supply the matrices and the singlet for the exchange calculation; they do not by themselves give its two eigenvalues. Physlib also treats the [field strength in a local gauge field algebra](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GaugeBoson/LocalGauge/FieldStrength.lean). Pinned Mathlib proves the [logarithm-of-a-power identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean#L287) (`Real.log_pow`) used in the comparison. None of these results computes the QCD beta function.
+- **Planned Blueprint definitions:** the coupling, hard-scattering model and parton evolution are the three articles below. The exercise uses the first article's one-loop expression as an input; it does not derive its coefficient. The evolution article leaves the matrix entries as parameters.
+- **Physics, not a theorem of the model:** the absence of isolated colored particles is an observation about the spectrum. The distributions used to describe hadron production require phenomenological input; they cannot be read off from the one-loop coupling.
+
 ## Planned pages
 
 | Page | Kind | Source and locator | Category |

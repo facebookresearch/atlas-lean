@@ -3,4 +3,6 @@
 The reduction is polynomial-time and preserves
 the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [MP12]; Johnson and Niemi (1983).
+Underlying hardness: Johnson and Niemi (1983), as stated in Kolliopoulos and Steiner,
+*Partially-ordered knapsack and applications to scheduling*, §1, the paragraph stating that
+partially ordered knapsack is strongly NP-complete even when the partial order is bipartite.

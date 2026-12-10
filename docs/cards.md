@@ -294,7 +294,8 @@ or the fragment's name, or the frozen file it restores, is a link.
 
 A fragment may sort anywhere: its stamp orders it, and nothing forces it after the fragments of its base. A row
 comes after the rows it builds on: a move or retirement of an article builds on the move that put it at that
-address; a retirement in place builds on the retirement there that named it as the replacement; and a move into an
+address; a retirement in place builds on the retirement there that named it as the replacement; a move out of an
+address builds on the retirement there whose replacements lead to the article moving out; and a move into an
 address builds on the retirement there of an earlier occupant whose replacements lead to the article moving in,
 which freed the address for it, page or folder alike, since a page and a folder of one name share an address
 (retirements there of later occupants, which it handed the address to, are none of its prerequisites). A row before
@@ -344,9 +345,9 @@ second move of it there, from another old address, would give it two histories, 
 between. An address has one owner: it moves once, as a page or as a folder, or is the last address of retired cards or
 of retired statements, each replaced in place by the next in the ledger's
 order (two retirements there that are not are two owners, whatever their order), and no live page or folder of
-another article takes it (the final replacement may live at its address, and a declassified folder keeps its own); a
-page or folder page with no `id` is another article; a page `b.md` and a folder `b/` would share one address, so no
-change leaves both.
+another article takes it (the final replacement may live at its address, and move away from it once, by a row after
+the retirement, and a declassified folder keeps its own); a page or folder page with no `id` is another article; a
+page `b.md` and a folder `b/` would share one address, so no change leaves both.
 
 `python scripts/card_moves.py check [--base <commit>]` runs the part of these checks that needs no other file: each
 row's shape and the rules among the rows (an address moves once, as a page or as a folder, and is no retirement's
@@ -438,7 +439,7 @@ build/card-moves.json` after removing any earlier receipt ([Move ledger](#move-l
 code: its tests (`scripts/test_card_pages.py`) run with the wiki job's other tests, so a regression in it fails
 that job, as a change to any other part of the site does.
 
-`hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
+`website/hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
 receipt of the commit being built whose digests are those of the ledger's files it reads (the frozen file must
 exist, and every entry of `scripts/card-moves.d/` be a fragment) and of `blueprint/links/` as it is now, which shows the receipt refers to the current inputs, and only when every address
 resolves to a page the site publishes, a retired card's folder or statement's page that is gone leading to the
@@ -474,7 +475,7 @@ A card's folder page shows, before its first section, a block with:
   to, a group of cards that each use every other one, directly or through cards of the group, with its members
   and one cycle among them whose steps list their dependencies (no single cycle need pass through them all).
 
-The block is plain HTML, styled by `theme/stylesheets/atlas-cards.css`: a reader without JavaScript reads it
+The block is plain HTML, styled by `website/theme/stylesheets/atlas-cards.css`: a reader without JavaScript reads it
 as it is, and the explorer shows it in the page's reading.
 
 Every address the move ledger retired keeps leading to its page. The hook resolves them all at once, by replaying
@@ -515,9 +516,10 @@ From the ledger, the hook writes:
   that follows that link; an old anchor that an element of the page has now, such as a section heading, stays
   that element's, and the build log reports it;
 - at the old address `<path>.html` of each statement that moved or was retired, a notice;
-- of a retired statement that a statement replaces at its own address, only the route that statement does not have:
-  the notice if it is boxed, the old anchor if it has a page of its own; no route redirects to itself, and an
-  explorer link to the address needs no rewrite;
+- of a retired statement that a statement replaces at its own address, only the route that statement does not have
+  while that statement lives there; once it moves away, the old address leads to where it went, as a moved
+  statement's does: the notice if it is boxed, the old anchor if it has a page of its own; no route redirects to
+  itself, and an explorer link to the address needs no rewrite;
 - at the page of a folder that is gone, a notice with a plain link to where the folder went (by its own rows,
   to the card that replaced it, or else to its nearest folder that exists) and an element for each old anchor
   of its statements, linking to where each went, and at its old explorer page
@@ -526,4 +528,4 @@ From the ledger, the hook writes:
   an old explorer link can reach loads first: a link `#node=<old address>` is rewritten to where the address
   leads before the explorer starts.
 
-Notices are bare redirect pages, as `hooks/trim_pages.py` publishes render's own.
+Notices are bare redirect pages, as `website/hooks/trim_pages.py` publishes render's own.

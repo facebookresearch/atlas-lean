@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SmallestNormalFittingClassMaximalKourovka9Problem18Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e1eabe80bd6c4c34335093e79b7d54800dce018b43e063c61029a68d2352a5b4", "rationale": "Import the proved module for the Fitting class definitions. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b3ee146cba3d7a6b7b0885f3ba43ff1b429852738ae61ee5443aecbd4306b480"}
+  ]
+}

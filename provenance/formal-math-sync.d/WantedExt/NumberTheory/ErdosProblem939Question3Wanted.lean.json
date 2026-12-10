@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem939Question3Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "34e03844cf79618eeb6fd5631edb2ff95ddebee6240c91dc6775181af83aae6c", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "ebbc5b84411e94bf3f04f150294ff202eb7a77f36943360ef74269221117b73f"}
+  ]
+}

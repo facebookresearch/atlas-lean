@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.SquarePartialProductsErdosProblem437Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #437, https://www.erdosproblems.com/437 (status
-PROVED). UnsolvedMath record UM-30006868 (`EP-437`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006868 (`EP-437`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The second question is the target: for every `ε > 0` and all large integers `x` some sequence has
 more than `x^{1-ε}` square partial products; the first (how many can be squares) is not stated. The

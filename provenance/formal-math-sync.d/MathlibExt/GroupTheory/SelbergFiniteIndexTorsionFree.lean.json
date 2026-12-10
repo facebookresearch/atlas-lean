@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SelbergFiniteIndexTorsionFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e926f6229d79b54db30703eac8c46b80c2462a932fb0720d1957bed691b0bac6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "999385d73e5de8b9dab907b8a97a36b15ec3cf57e1d751e1d8d547cc28756350"}
+  ]
+}

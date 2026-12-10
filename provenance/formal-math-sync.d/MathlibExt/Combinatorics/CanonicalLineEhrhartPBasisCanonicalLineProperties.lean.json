@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/CanonicalLineEhrhartPBasisCanonicalLineProperties.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea6057de943d5254a4c2e5405c960e646e067cdfe5f4026095a7dc1534d0ed4a", "rationale": "Moved `clspan` from WantedExt/Combinatorics/CanonicalLineEhrhartWanted.lean when `pBasis_canonicalLine_properties` was proved, preserving their names, definitions and statements."}
+  ]
+}

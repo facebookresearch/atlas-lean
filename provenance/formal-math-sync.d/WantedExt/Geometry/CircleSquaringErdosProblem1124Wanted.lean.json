@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/CircleSquaringErdosProblem1124Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93c6c8b7023fa9f13115fe631360936d89922eb40e03d7cad00e827479ce7916", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1a758aaf86cbe252cdca21dbf07f245ae7992eb0175160a189f89e6bfde9c6ed"}
+  ]
+}

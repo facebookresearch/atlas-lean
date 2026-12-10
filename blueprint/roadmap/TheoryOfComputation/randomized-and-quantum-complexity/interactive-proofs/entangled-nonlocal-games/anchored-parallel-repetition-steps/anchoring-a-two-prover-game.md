@@ -1,8 +1,10 @@
 # Anchoring a two-prover game
 
-Let $G = (X, Y, A, B, \mu, V)$ and $\alpha \in [0, 1]$. The *$\alpha$-anchored game* $G_\perp$ has question sets $X \cup \{\perp\}$ and $Y \cup \{\perp\}$: the referee draws $(x, y) \sim \mu$ and independently replaces each player's question by the anchor symbol $\perp$ with probability $\alpha$; the players must answer from $A$ and $B$, and the referee accepts automatically if either question was replaced, and otherwise applies $V$.
+Let $G = (X, Y, A, B, \mu, V)$ be a two-prover game with finite question sets $X, Y$ and finite answer sets $A, B$, and let $\alpha \in [0, 1]$. The *$\alpha$-anchored game* $G_\perp$ has question sets $X \cup \{\perp\}$ and $Y \cup \{\perp\}$: the referee draws $(x, y) \sim \mu$ and independently replaces each player's question by the anchor symbol $\perp$ with probability $\alpha$, with both replacement choices also independent of the sampled question pair; the players must answer from $A$ and $B$, and the referee accepts automatically if either question was replaced, and otherwise applies $V$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Two-prover one-round game and its value](../../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 

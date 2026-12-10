@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DPiHallIntersectionKourovka18Problem31.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f08cedf157e751a4db4ed91cddcfb933a3b04691bbcbcb7ac92e5554ce9c625", "rationale": "Moved from WantedExt/GroupTheory/DPiHallIntersectionKourovka18Problem31Wanted.lean (retired row) when its wanted theorem threeHallSubgroupsIntersectInCore_refuted was proved: same declaration names and statements, narrower imports, and Zenkov's counterexample with the proof. Also: In response to the review by akiezun, limit the card_group docstring to the group order and explain its orbit–stabilizer calculation. Also: In response to the review by akiezun, state in the inf_inf_ne_bot_of_isHallPiSubgroup docstring that any three Hall {3, 13}-subgroups, not necessarily distinct, meet nontrivially, with the index bound as the reason. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of threeHallSubgroupsIntersectInCore_refuted a neutral bold title naming the statement."}
+  ]
+}

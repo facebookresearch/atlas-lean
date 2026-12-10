@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/SkewBracePerfectAlmostSimpleKourovka20Problem109Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9a1e6e51bd0dd34b9cc765fd811ac6464d03866b0b8b212d26463691805b4728", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f508a44112aa566cf795c4cb4c5005c899391378de164422b7a11e096928dd83"}
+  ]
+}

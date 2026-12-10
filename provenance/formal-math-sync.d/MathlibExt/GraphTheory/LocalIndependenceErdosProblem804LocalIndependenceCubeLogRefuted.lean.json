@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/LocalIndependenceErdosProblem804LocalIndependenceCubeLogRefuted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77a04490a9971d241284e55d9b8fa34d49f1802cbd062abeb7e3d79341ed42f5", "rationale": "ATLAS-side docstring edit not in formal-math: the localIndependenceCubeLog_refuted docstring ends with a dated status sentence (2007) crediting Alon and Sudakov for the negative answer, instead of the sentence linking the proposition page. Also: list the two sources as separate Source paragraphs and keep the sentence linking the proposition page. Also: quote the Alon–Sudakov abstract verbatim in place of the paraphrased status sentence and name the authors' copy it is quoted from."}
+  ]
+}

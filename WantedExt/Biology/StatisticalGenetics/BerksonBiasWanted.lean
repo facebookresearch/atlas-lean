@@ -17,12 +17,14 @@ diseases is never admitted. Allowing `t₀ ∈ (0, 1]` admits people without any
 rate `1 - t₀`.
 
 Among admitted persons, two diseases that are independent in the population become negatively
-associated. The ratio of multiple to single diagnoses is inflated: with equal small selective
+associated (proved in `Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt`). The
+ratio of multiple to single diagnoses is inflated: with equal small selective
 rates, about twice for two diagnoses and about three times for three. A comparison of the
 frequency of a third disease between two diagnostic groups can show a spurious difference of
 either sign, depending on the selective rates (Berkson's Tables 7 and 9). The comparison is valid
 when the compared disease has selective rate zero, or when each group consists of one disease
-and the two selective rates are equal.
+and the two selective rates are equal (the equal-rates case is proved in
+`Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyEqOfEqualRates`).
 
 Berkson displays the closed forms as formulas; the statements below follow from his stated model
 and reproduce the tabulated numbers.
@@ -39,6 +41,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyEqOfEqualRates
+public import Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt
 
 @[expose] public section
 
@@ -53,19 +57,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 
 
-
-/-- **Berkson's inequality** (Berkson 1946). Under the independent population disease law
-(`diseaseSetProb`), let the diseases occur independently with incidences `p_i ∈ (0, 1)` and
-probabilities `t_i ∈ [0, 1]` of not triggering admission, let `t₀ ∈ (0, 1]`, and let `a ≠ b` be
-two diseases with `t_a < 1` and `t_b < 1` (each raises the admission probability). Then among
-admitted persons, disease `a` is strictly less frequent among those with disease `b` than among
-those without it: `hospitalFrequency (b ∈ S) a < hospitalFrequency (b ∉ S) a`.
-
-Source: Berkson (1946); derived from his selection model. -/
-public theorem_wanted hospitalFrequency_lt (p t : ι → ℝ) (t₀ : ℝ) (hp0 : ∀ i, 0 < p i)
-    (hp1 : ∀ i, p i < 1) (ht0 : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1) (ht₀ : 0 < t₀)
-    (ht₀' : t₀ ≤ 1) (a b : ι) (hab : a ≠ b) (ha : t a < 1) (hb : t b < 1) :
-    hospitalFrequency p t₀ t (fun S => b ∈ S) a < hospitalFrequency p t₀ t (fun S => b ∉ S) a
 
 /-- **The spurious difference can have either sign** (Berkson 1946, Tables 7 and 9). Take three
 diseases, cholecystitis `0`, diabetes `1` and refractive errors `2`, with incidences
@@ -82,23 +73,5 @@ public theorem_wanted hospitalFrequency_tables :
       hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 <
         hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 1 ∈ S) 0
 
-
-/-- **Single-disease groups with equal selective rates are compared validly** (Berkson 1946). Under
-the independent population disease law (`diseaseSetProb`), let the diseases occur independently
-with incidences `p_i ∈ (0, 1)` and probabilities `t_i ∈ [0, 1]` of not triggering admission, let
-`t₀ ∈ (0, 1]`, and let `c`, `d`, `r` be three distinct diseases with `t_d = t_r`. Suppose both
-groups have positive admitted mass: the admitted persons whose diseases other than `c` are
-exactly `{d}`, and those whose diseases other than `c` are exactly `{r}`. Then the frequency of
-`c` among the first group equals its frequency among the second.
-
-Source: Berkson (1946), comment on valid comparisons. -/
-public theorem_wanted hospitalFrequency_eq_of_equal_rates (p t : ι → ℝ) (t₀ : ℝ)
-    (hp0 : ∀ i, 0 < p i) (hp1 : ∀ i, p i < 1) (ht0 : ∀ i, 0 ≤ t i) (ht1 : ∀ i, t i ≤ 1)
-    (ht₀ : 0 < t₀) (ht₀' : t₀ ≤ 1) (c d r : ι) (hcd : c ≠ d) (hcr : c ≠ r) (hdr : d ≠ r)
-    (heq : t d = t r)
-    (hposd : 0 < ∑ S ∈ Finset.univ.filter (fun S => S.erase c = {d}), hospitalMass p t₀ t S)
-    (hposr : 0 < ∑ S ∈ Finset.univ.filter (fun S => S.erase c = {r}), hospitalMass p t₀ t S) :
-    hospitalFrequency p t₀ t (fun S => S.erase c = {d}) c =
-      hospitalFrequency p t₀ t (fun S => S.erase c = {r}) c
 
 end WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
