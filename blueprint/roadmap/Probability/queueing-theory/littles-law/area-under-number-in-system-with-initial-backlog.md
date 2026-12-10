@@ -8,7 +8,9 @@ $$
 
 since customer $i$ contributes the length of $[a_i, d_i) \cap [0, T]$. When every $a_i \ge 0$ the right side is $\sum_{i : a_i \le T} \min(d_i - a_i, T - a_i)$, the identity of the area page. Proof: exchange the finite sum with the integral and integrate each interval indicator. A Little's-law limit for a system that starts with customers present needs its own hypotheses on the initial population and is not part of this statement.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Area under the number-in-system path](area-under-number-in-system.md): the case of nonnegative arrival times, whose proof (exchange of the finite sum and integral of an interval indicator) is the same.
 
