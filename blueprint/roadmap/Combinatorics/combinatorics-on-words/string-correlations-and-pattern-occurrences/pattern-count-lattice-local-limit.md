@@ -25,4 +25,4 @@ In the independent-letter model on at least two letters with all probabilities p
 ## Sources
 
 - M. Régnier and W. Szpankowski, *On Pattern Frequency Occurrences in a Markovian Sequence*, Algorithmica 22 (1998), 631–649, Theorem 2.2(iii), equation (23) and §3.3C, <https://doi.org/10.1007/PL00009244>. The point-probability statement here uses the explicit lattice condition, not primitivity alone.
-- P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009, Theorem IX.14, pp. 696–697, <https://ac.cs.princeton.edu/home/AC.pdf>. The near-zero Perron term supplies the quasi-power approximation and the strict spectral bound away from zero supplies condition (82).
+- P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009, Theorem IX.14, pp. 696–697, <https://ac.cs.princeton.edu/home/AC.pdf>. The near-zero Perron term supplies the quasi-power approximation and the strict spectral bound away from zero supplies condition (82) (with $\Omega$ a small neighbourhood of 1).
