@@ -27,4 +27,4 @@ Read the three operators first: $H$ measures weight, while $E$ and $F$ move betw
 - [The weight character determines the module up to isomorphism](characters-distinguish-modules.md)
 - [Clebsch–Gordan decomposition for $\mathfrak{sl}_2$](clebsch-gordan.md)
 
-For the graded version, compare the [Lefschetz pair](../is-lefschetz-pair.md), its [primitive part](../lefschetz-primitive.md) and the [Lefschetz decomposition](../i-sup-map-pow-lefschetz-primitive.md). There the grading is part of the input; it is not an assumption on the modules classified here.
+For the graded setting, see [Is Lefschetz Pair](../is-lefschetz-pair.md), [Lefschetz Primitive](../lefschetz-primitive.md) and [The Lefschetz decomposition](../i-sup-map-pow-lefschetz-primitive.md). There the grading is part of the input; it is not an assumption on the modules classified here.
