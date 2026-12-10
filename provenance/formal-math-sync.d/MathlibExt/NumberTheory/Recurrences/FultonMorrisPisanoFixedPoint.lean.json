@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/FultonMorrisPisanoFixedPoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b086f663fa36813259ea6828ada3244306014226c0c95499f719b2a274608679", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — factor prime-power lifting and CRT return assembly (quality pass); no statement or docstring changes.", "upstream_sha256": "42074a3dc7ee6d1e805257b283f94c398ebae21a7cf646ff5e8c5fae357b4b6c"}
+  ]
+}

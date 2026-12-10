@@ -348,44 +348,36 @@ private theorem pisanoRet_lift_step (N t q : ℕ) (ht : 1 ≤ t) (hret : PisanoR
   exact ⟨f0, f1⟩
 
 -- Iterated lifting: prime-power return chains for 2, 3, 5.
+/-- Iterated lifting: if `t` is a return time mod `q`, with `0 < q` and `0 < t`, then
+`q ^ d * t` is a return time mod `q ^ (d + 1)` for every `d`. -/
+private theorem pisanoRet_pow_lift (q t : ℕ) (hq : 0 < q) (ht : 0 < t) (h0 : PisanoRet q t) :
+    ∀ d : ℕ, PisanoRet (q ^ (d + 1)) (q ^ d * t) := by
+  intro d
+  induction d with
+  | zero => simpa using h0
+  | succ d ih =>
+    have hpos : 1 ≤ q ^ d * t := Nat.mul_pos (pow_pos hq d) ht
+    have hqdvd : q ∣ q ^ (d + 1) := dvd_pow_self q (by omega)
+    have h := pisanoRet_lift_step (q ^ (d + 1)) (q ^ d * t) q hpos ih hqdvd
+    have e1 : q * q ^ (d + 1) = q ^ (d + 1 + 1) := by ring
+    have e2 : q * (q ^ d * t) = q ^ (d + 1) * t := by ring
+    rwa [e1, e2] at h
+
 private theorem pisanoRet_pow_two_aux : ∀ a : ℕ, PisanoRet (2 ^ (a + 1)) (3 * 2 ^ a) := by
   intro a
-  induction a with
-  | zero => simpa using pisanoRet_2_3
-  | succ a ih =>
-    have ht : 1 ≤ 3 * 2 ^ a :=
-      Nat.mul_pos (by norm_num) (pow_pos (by norm_num) a)
-    have hq : 2 ∣ 2 ^ (a + 1) := dvd_pow_self 2 (by omega)
-    have h := pisanoRet_lift_step (2 ^ (a + 1)) (3 * 2 ^ a) 2 ht ih hq
-    have e1 : 2 * 2 ^ (a + 1) = 2 ^ (a + 1 + 1) := by ring
-    have e2 : 2 * (3 * 2 ^ a) = 3 * 2 ^ (a + 1) := by ring
-    rwa [e1, e2] at h
+  rw [mul_comm 3 (2 ^ a)]
+  exact pisanoRet_pow_lift 2 3 (by norm_num) (by norm_num) pisanoRet_2_3 a
 
 private theorem pisanoRet_pow_three_aux : ∀ b : ℕ, PisanoRet (3 ^ (b + 1)) (8 * 3 ^ b) := by
   intro b
-  induction b with
-  | zero => simpa using pisanoRet_3_8
-  | succ b ih =>
-    have ht : 1 ≤ 8 * 3 ^ b :=
-      Nat.mul_pos (by norm_num) (pow_pos (by norm_num) b)
-    have hq : 3 ∣ 3 ^ (b + 1) := dvd_pow_self 3 (by omega)
-    have h := pisanoRet_lift_step (3 ^ (b + 1)) (8 * 3 ^ b) 3 ht ih hq
-    have e1 : 3 * 3 ^ (b + 1) = 3 ^ (b + 1 + 1) := by ring
-    have e2 : 3 * (8 * 3 ^ b) = 8 * 3 ^ (b + 1) := by ring
-    rwa [e1, e2] at h
+  rw [mul_comm 8 (3 ^ b)]
+  exact pisanoRet_pow_lift 3 8 (by norm_num) (by norm_num) pisanoRet_3_8 b
 
 private theorem pisanoRet_pow_five_aux : ∀ c : ℕ, PisanoRet (5 ^ (c + 1)) (4 * 5 ^ (c + 1)) := by
   intro c
-  induction c with
-  | zero => simpa using pisanoRet_5_20
-  | succ c ih =>
-    have ht : 1 ≤ 4 * 5 ^ (c + 1) :=
-      Nat.mul_pos (by norm_num) (pow_pos (by norm_num) (c + 1))
-    have hq : 5 ∣ 5 ^ (c + 1) := dvd_pow_self 5 (by omega)
-    have h := pisanoRet_lift_step (5 ^ (c + 1)) (4 * 5 ^ (c + 1)) 5 ht ih hq
-    have e1 : 5 * 5 ^ (c + 1) = 5 ^ (c + 1 + 1) := by ring
-    have e2 : 5 * (4 * 5 ^ (c + 1)) = 4 * 5 ^ (c + 1 + 1) := by ring
-    rwa [e1, e2] at h
+  have e : 4 * 5 ^ (c + 1) = 5 ^ c * 20 := by ring
+  rw [e]
+  exact pisanoRet_pow_lift 5 20 (by norm_num) (by norm_num) pisanoRet_5_20 c
 
 /-- Prime return for odd `q ≠ 5` via Legendre-symbol divisor and Fermat. -/
 private theorem pisanoRet_prime_odd {q : ℕ} (hq : q.Prime) (hq5 : q ≠ 5)
@@ -522,24 +514,10 @@ private theorem pisanoRet_prime_pow_odd {q : ℕ} (hq : q.Prime) (hq5 : q ≠ 5)
     apply Nat.mul_pos
     · exact pow_pos (by omega) 2
     · omega
-  have aux : ∀ d : ℕ, PisanoRet (q ^ (d + 1)) (q ^ d * ((q - 1) ^ 2 * (q + 1))) := by
-    intro d
-    induction d with
-    | zero =>
-      simpa using pisanoRet_prime_odd hq hq5 hq2
-    | succ d ih =>
-      have ht : 1 ≤ q ^ d * ((q - 1) ^ 2 * (q + 1)) :=
-        Nat.mul_pos (pow_pos hq.pos d) hW0_pos
-      have hqdvd : q ∣ q ^ (d + 1) := dvd_pow_self q (by omega)
-      have h := pisanoRet_lift_step (q ^ (d + 1)) (q ^ d * ((q - 1) ^ 2 * (q + 1)))
-        q ht ih hqdvd
-      have e1 : q * q ^ (d + 1) = q ^ (d + 1 + 1) := by ring
-      have e2 : q * (q ^ d * ((q - 1) ^ 2 * (q + 1)))
-          = q ^ (d + 1) * ((q - 1) ^ 2 * (q + 1)) := by ring
-      rwa [e1, e2] at h
   have he_eq : e = (e - 1) + 1 := by omega
   rw [he_eq]
-  exact aux (e - 1)
+  exact pisanoRet_pow_lift q ((q - 1) ^ 2 * (q + 1)) hq.pos hW0_pos
+    (pisanoRet_prime_odd hq hq5 hq2) (e - 1)
 
 /-- Non-divisibility of the 2-power witness by a large prime. -/
 private theorem not_dvd_W_two {r k : ℕ} (hr : r.Prime) (hr7 : 7 ≤ r) :
@@ -689,32 +667,40 @@ private theorem not_pow5_dvd_fib_24_mul (k : ℕ) (hk1 : 1 ≤ k)
   rw [hval, hval_n] at hle
   omega
 
+/-- CRT assembly of returns: for `1 ≤ a` and `1 ≤ b`, any `t` divisible by `3 * 2 ^ (a - 1)`,
+`8 * 3 ^ (b - 1)` and `4 * 5 ^ c` is a return time mod `2 ^ a * 3 ^ b * 5 ^ c`. -/
+private theorem pisanoRet_two_three_five (a b c t : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (h2 : 3 * 2 ^ (a - 1) ∣ t) (h3 : 8 * 3 ^ (b - 1) ∣ t) (h5 : 4 * 5 ^ c ∣ t) :
+    PisanoRet (2 ^ a * 3 ^ b * 5 ^ c) t := by
+  have of_dvd : ∀ n W : ℕ, PisanoRet n W → W ∣ t → PisanoRet n t := by
+    rintro n W hW ⟨k, rfl⟩
+    rw [mul_comm W k]
+    exact pisanoRet_mul n W k hW
+  have hR2 : PisanoRet (2 ^ a) t := of_dvd (2 ^ a) (3 * 2 ^ (a - 1)) (pisanoRet_pow_two a ha) h2
+  have hR3 : PisanoRet (3 ^ b) t := of_dvd (3 ^ b) (8 * 3 ^ (b - 1)) (pisanoRet_pow_three b hb) h3
+  have hR5 : PisanoRet (5 ^ c) t := of_dvd (5 ^ c) (4 * 5 ^ c) (pisanoRet_pow_five c) h5
+  have hcop23 : Nat.Coprime (2 ^ a) (3 ^ b) :=
+    (by decide : Nat.Coprime 2 3).pow a b
+  have hcop25 : Nat.Coprime (2 ^ a) (5 ^ c) :=
+    (by decide : Nat.Coprime 2 5).pow a c
+  have hcop35 : Nat.Coprime (3 ^ b) (5 ^ c) :=
+    (by decide : Nat.Coprime 3 5).pow b c
+  have hcop23_5 : Nat.Coprime (2 ^ a * 3 ^ b) (5 ^ c) :=
+    Nat.Coprime.mul_left hcop25 hcop35
+  have hR23 : PisanoRet (2 ^ a * 3 ^ b) t :=
+    (pisanoRet_coprime_mul (2 ^ a) (3 ^ b) t hcop23).mpr ⟨hR2, hR3⟩
+  exact (pisanoRet_coprime_mul (2 ^ a * 3 ^ b) (5 ^ c) t hcop23_5).mpr ⟨hR23, hR5⟩
+
 /-- Direction `<=`: `m = 24 * 5 ^ k` forces `period = m`. -/
 private theorem period_eq_of_form (m period k : ℕ) (hm : 1 < m)
     (hperiod : 0 < period) (hreturn : PisanoRet m period)
     (hleast : ∀ t : ℕ, 0 < t → PisanoRet m t → period ≤ t)
     (hm_eq : m = 24 * 5 ^ k) : period = m := by
-  have h12m : 12 ∣ m := ⟨2 * 5 ^ k, by rw [hm_eq]; ring⟩
-  have h8m : 8 ∣ m := ⟨3 * 5 ^ k, by rw [hm_eq]; ring⟩
-  have hR8 : PisanoRet 8 m := (pisanoRet_iff_dvd_8 m).mpr h12m
-  have hR3 : PisanoRet 3 m := (pisanoRet_iff_dvd_3 m).mpr h8m
-  have hR5 : PisanoRet (5 ^ k) m := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk_pos
-    · simpa using pisanoRet_one m
-    · have hR0 := pisanoRet_pow_five k
-      have heq : m = 6 * (4 * 5 ^ k) := by rw [hm_eq]; ring
-      rw [heq]
-      exact pisanoRet_mul (5 ^ k) (4 * 5 ^ k) 6 hR0
-  have hcop83 : Nat.Coprime 8 3 := by decide
-  have hR83 : PisanoRet (8 * 3) m :=
-    (pisanoRet_coprime_mul 8 3 m hcop83).mpr ⟨hR8, hR3⟩
-  have h85 : Nat.Coprime 8 5 := by decide
-  have h35 : Nat.Coprime 3 5 := by decide
-  have hcop : Nat.Coprime (8 * 3) (5 ^ k) :=
-    Nat.Coprime.mul_left (h85.pow_right k) (h35.pow_right k)
-  have hR : PisanoRet ((8 * 3) * 5 ^ k) m :=
-    (pisanoRet_coprime_mul (8 * 3) (5 ^ k) m hcop).mpr ⟨hR83, hR5⟩
-  have heqM : (8 * 3) * 5 ^ k = m := by rw [hm_eq]
+  have h2m : 3 * 2 ^ (3 - 1) ∣ m := ⟨2 * 5 ^ k, by rw [hm_eq]; norm_num; ring⟩
+  have h3m : 8 * 3 ^ (1 - 1) ∣ m := ⟨3 * 5 ^ k, by rw [hm_eq]; norm_num; ring⟩
+  have h5m : 4 * 5 ^ k ∣ m := ⟨6, by rw [hm_eq]; ring⟩
+  have hR := pisanoRet_two_three_five 3 1 k m (by norm_num) le_rfl h2m h3m h5m
+  have heqM : 2 ^ 3 * 3 ^ 1 * 5 ^ k = m := by rw [hm_eq]; ring
   have hRm : PisanoRet m m := heqM ▸ hR
   have hiff := pisanoRet_iff_dvd m period hperiod hreturn hleast
   have hdiv : period ∣ m := (hiff m).mp hRm
@@ -1006,6 +992,13 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
     have h3eq : (3 : ℕ) = 3 ^ 1 := (pow_one 3).symm
     rw [h3eq] at h3_dvd_pow
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 3)).mp h3_dvd_pow
+  have hnot_ret : ∀ p : ℕ, 1 < p → p ∣ m → ¬ PisanoRet m (m / p) := by
+    intro p hp hpm hR
+    have hm_dvd : m ∣ m / p := (hiff (m / p)).mp hR
+    have hmp_pos : 0 < m / p := Nat.div_pos (Nat.le_of_dvd hm_pos hpm) (by omega)
+    have hle : m ≤ m / p := Nat.le_of_dvd hmp_pos hm_dvd
+    have hlt : m / p < m := Nat.div_lt_self hm_pos hp
+    omega
   have ha_eq3 : a = 3 := by
     by_contra hne
     have ha4 : 4 ≤ a := by omega
@@ -1017,19 +1010,12 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
         ring
       rw [hm_eq_235, hmeq]
       exact Nat.mul_div_cancel _ (by norm_num)
-    have hR2 : PisanoRet (2 ^ a) (m / 2) := by
-      have hW2 := pisanoRet_pow_two a (by omega : 1 ≤ a)
-      have hb_eq : b = (b - 1) + 1 := by omega
-      have hpow3b : 3 ^ b = 3 ^ (b - 1) * 3 := by conv_lhs => rw [hb_eq, pow_succ]
-      have hdvd2 : 3 * 2 ^ (a - 1) ∣ m / 2 := by
-        rw [hmr_eq, hpow3b]
-        exact ⟨3 ^ (b - 1) * 5 ^ c, by ring⟩
-      obtain ⟨k2, hk2⟩ := hdvd2
-      have heq2 : m / 2 = k2 * (3 * 2 ^ (a - 1)) := by rw [hk2, mul_comm]
-      rw [heq2]
-      exact pisanoRet_mul (2 ^ a) _ k2 hW2
-    have hR3 : PisanoRet (3 ^ b) (m / 2) := by
-      have hW3 := pisanoRet_pow_three b hb1
+    have hb_eq : b = (b - 1) + 1 := by omega
+    have hpow3b : 3 ^ b = 3 ^ (b - 1) * 3 := by conv_lhs => rw [hb_eq, pow_succ]
+    have hdvd2 : 3 * 2 ^ (a - 1) ∣ m / 2 := by
+      rw [hmr_eq, hpow3b]
+      exact ⟨3 ^ (b - 1) * 5 ^ c, by ring⟩
+    have hdvd3 : 8 * 3 ^ (b - 1) ∣ m / 2 := by
       have h8dvd : 8 ∣ 2 ^ (a - 1) := by
         have h8eq : (8 : ℕ) = 2 ^ 3 := by norm_num
         rw [h8eq]
@@ -1040,52 +1026,21 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
       have hmid : 2 ^ (a - 1) * 3 ^ b ∣ m / 2 := by
         rw [hmr_eq]
         exact dvd_mul_right _ _
-      have hdvd3' : 8 * 3 ^ (b - 1) ∣ m / 2 := hdvd3.trans hmid
-      obtain ⟨k3, hk3⟩ := hdvd3'
-      have heq3 : m / 2 = k3 * (8 * 3 ^ (b - 1)) := by rw [hk3, mul_comm]
-      rw [heq3]
-      exact pisanoRet_mul (3 ^ b) _ k3 hW3
-    have hR5 : PisanoRet (5 ^ c) (m / 2) := by
-      rcases Nat.eq_zero_or_pos c with rfl | hc_pos
-      · simpa using pisanoRet_one (m / 2)
-      · have hW5 := pisanoRet_pow_five c
-        have h4dvd : 4 ∣ 2 ^ (a - 1) := by
-          have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
-          rw [h4eq]
-          exact Nat.pow_dvd_pow 2 (by omega : 2 ≤ a - 1)
-        have hdvd5 : 4 * 5 ^ c ∣ 2 ^ (a - 1) * 5 ^ c :=
-          Nat.mul_dvd_mul h4dvd (dvd_refl _)
-        have hmid5 : 2 ^ (a - 1) * 5 ^ c ∣ m / 2 := by
-          rw [hmr_eq]
-          exact ⟨3 ^ b, by ring⟩
-        have hdvd5' : 4 * 5 ^ c ∣ m / 2 := hdvd5.trans hmid5
-        obtain ⟨k5, hk5⟩ := hdvd5'
-        have heq5 : m / 2 = k5 * (4 * 5 ^ c) := by rw [hk5, mul_comm]
-        rw [heq5]
-        exact pisanoRet_mul (5 ^ c) _ k5 hW5
-    have hcop23 : Nat.Coprime (2 ^ a) (3 ^ b) :=
-      (by decide : Nat.Coprime 2 3).pow a b
-    have hcop25 : Nat.Coprime (2 ^ a) (5 ^ c) :=
-      (by decide : Nat.Coprime 2 5).pow a c
-    have hcop35 : Nat.Coprime (3 ^ b) (5 ^ c) :=
-      (by decide : Nat.Coprime 3 5).pow b c
-    have hcop23_5 : Nat.Coprime (2 ^ a * 3 ^ b) (5 ^ c) :=
-      Nat.Coprime.mul_left hcop25 hcop35
-    have hR23 : PisanoRet (2 ^ a * 3 ^ b) (m / 2) :=
-      (pisanoRet_coprime_mul (2 ^ a) (3 ^ b) (m / 2) hcop23).mpr ⟨hR2, hR3⟩
-    have hRall : PisanoRet ((2 ^ a * 3 ^ b) * 5 ^ c) (m / 2) :=
-      (pisanoRet_coprime_mul (2 ^ a * 3 ^ b) (5 ^ c) (m / 2) hcop23_5).mpr
-        ⟨hR23, hR5⟩
-    have heqM : (2 ^ a * 3 ^ b) * 5 ^ c = m := by rw [hm_eq_235]
-    have hRm2 : PisanoRet m (m / 2) := heqM ▸ hRall
-    have hm_dvd : m ∣ m / 2 := (hiff (m / 2)).mp hRm2
-    have hmr_pos : 0 < m / 2 := by
-      rw [hmr_eq]
-      exact Nat.mul_pos (Nat.mul_pos (pow_pos (by norm_num) _)
-        (pow_pos (by norm_num) _)) (pow_pos (by norm_num) _)
-    have hle : m ≤ m / 2 := Nat.le_of_dvd hmr_pos hm_dvd
-    have hlt : m / 2 < m := Nat.div_lt_self hm_pos (by norm_num : 1 < 2)
-    omega
+      exact hdvd3.trans hmid
+    have hdvd5 : 4 * 5 ^ c ∣ m / 2 := by
+      have h4dvd : 4 ∣ 2 ^ (a - 1) := by
+        have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
+        rw [h4eq]
+        exact Nat.pow_dvd_pow 2 (by omega : 2 ≤ a - 1)
+      have hdvd5 : 4 * 5 ^ c ∣ 2 ^ (a - 1) * 5 ^ c :=
+        Nat.mul_dvd_mul h4dvd (dvd_refl _)
+      have hmid5 : 2 ^ (a - 1) * 5 ^ c ∣ m / 2 := by
+        rw [hmr_eq]
+        exact ⟨3 ^ b, by ring⟩
+      exact hdvd5.trans hmid5
+    have hRm2 := pisanoRet_two_three_five a b c (m / 2) (by omega) hb1 hdvd2 hdvd3 hdvd5
+    rw [← hm_eq_235] at hRm2
+    exact hnot_ret 2 (by norm_num) ((by norm_num : 2 ∣ 8).trans h8m) hRm2
   have hb_eq1 : b = 1 := by
     by_contra hne
     have hb2 : 2 ≤ b := by omega
@@ -1097,11 +1052,7 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
         ring
       rw [hm_eq_235, hmeq]
       exact Nat.mul_div_cancel _ (by norm_num)
-    have hR2 : PisanoRet (2 ^ a) (m / 3) := by
-      have hW2 := pisanoRet_pow_two a (by omega : 1 ≤ a)
-      have ha_eq : a = (a - 1) + 1 := by omega
-      have hpow2a : 2 ^ a = 2 ^ (a - 1) * 2 := by
-        conv_lhs => rw [ha_eq, pow_succ]
+    have hdvd2 : 3 * 2 ^ (a - 1) ∣ m / 3 := by
       have h3dvd : 3 ∣ 3 ^ (b - 1) := by
         have hb1' : 1 ≤ b - 1 := by omega
         have h3eq : (3 : ℕ) = 3 ^ 1 := (pow_one 3).symm
@@ -1113,13 +1064,8 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
       have hmid : 3 ^ (b - 1) * 2 ^ a ∣ m / 3 := by
         rw [hmr_eq]
         exact ⟨5 ^ c, by ring⟩
-      have hdvd2' : 3 * 2 ^ (a - 1) ∣ m / 3 := hdvd2.trans hmid
-      obtain ⟨k2, hk2⟩ := hdvd2'
-      have heq2 : m / 3 = k2 * (3 * 2 ^ (a - 1)) := by rw [hk2, mul_comm]
-      rw [heq2]
-      exact pisanoRet_mul (2 ^ a) _ k2 hW2
-    have hR3 : PisanoRet (3 ^ b) (m / 3) := by
-      have hW3 := pisanoRet_pow_three b hb1
+      exact hdvd2.trans hmid
+    have hdvd3 : 8 * 3 ^ (b - 1) ∣ m / 3 := by
       have h8dvd : 8 ∣ 2 ^ a := by
         have h8eq : (8 : ℕ) = 2 ^ 3 := by norm_num
         rw [h8eq]
@@ -1129,52 +1075,21 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
       have hmid : 2 ^ a * 3 ^ (b - 1) ∣ m / 3 := by
         rw [hmr_eq]
         exact ⟨5 ^ c, by ring⟩
-      have hdvd3' : 8 * 3 ^ (b - 1) ∣ m / 3 := hdvd3.trans hmid
-      obtain ⟨k3, hk3⟩ := hdvd3'
-      have heq3 : m / 3 = k3 * (8 * 3 ^ (b - 1)) := by rw [hk3, mul_comm]
-      rw [heq3]
-      exact pisanoRet_mul (3 ^ b) _ k3 hW3
-    have hR5 : PisanoRet (5 ^ c) (m / 3) := by
-      rcases Nat.eq_zero_or_pos c with rfl | hc_pos
-      · simpa using pisanoRet_one (m / 3)
-      · have hW5 := pisanoRet_pow_five c
-        have h4dvd : 4 ∣ 2 ^ a := by
-          have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
-          rw [h4eq]
-          exact Nat.pow_dvd_pow 2 (by omega : 2 ≤ a)
-        have hdvd5 : 4 * 5 ^ c ∣ 2 ^ a * 5 ^ c :=
-          Nat.mul_dvd_mul h4dvd (dvd_refl _)
-        have hmid5 : 2 ^ a * 5 ^ c ∣ m / 3 := by
-          rw [hmr_eq]
-          exact ⟨3 ^ (b - 1), by ring⟩
-        have hdvd5' : 4 * 5 ^ c ∣ m / 3 := hdvd5.trans hmid5
-        obtain ⟨k5, hk5⟩ := hdvd5'
-        have heq5 : m / 3 = k5 * (4 * 5 ^ c) := by rw [hk5, mul_comm]
-        rw [heq5]
-        exact pisanoRet_mul (5 ^ c) _ k5 hW5
-    have hcop23 : Nat.Coprime (2 ^ a) (3 ^ b) :=
-      (by decide : Nat.Coprime 2 3).pow a b
-    have hcop25 : Nat.Coprime (2 ^ a) (5 ^ c) :=
-      (by decide : Nat.Coprime 2 5).pow a c
-    have hcop35 : Nat.Coprime (3 ^ b) (5 ^ c) :=
-      (by decide : Nat.Coprime 3 5).pow b c
-    have hcop23_5 : Nat.Coprime (2 ^ a * 3 ^ b) (5 ^ c) :=
-      Nat.Coprime.mul_left hcop25 hcop35
-    have hR23 : PisanoRet (2 ^ a * 3 ^ b) (m / 3) :=
-      (pisanoRet_coprime_mul (2 ^ a) (3 ^ b) (m / 3) hcop23).mpr ⟨hR2, hR3⟩
-    have hRall : PisanoRet ((2 ^ a * 3 ^ b) * 5 ^ c) (m / 3) :=
-      (pisanoRet_coprime_mul (2 ^ a * 3 ^ b) (5 ^ c) (m / 3) hcop23_5).mpr
-        ⟨hR23, hR5⟩
-    have heqM : (2 ^ a * 3 ^ b) * 5 ^ c = m := by rw [hm_eq_235]
-    have hRm3 : PisanoRet m (m / 3) := heqM ▸ hRall
-    have hm_dvd : m ∣ m / 3 := (hiff (m / 3)).mp hRm3
-    have hmr_pos : 0 < m / 3 := by
-      rw [hmr_eq]
-      exact Nat.mul_pos (Nat.mul_pos (pow_pos (by norm_num) _)
-        (pow_pos (by norm_num) _)) (pow_pos (by norm_num) _)
-    have hle : m ≤ m / 3 := Nat.le_of_dvd hmr_pos hm_dvd
-    have hlt : m / 3 < m := Nat.div_lt_self hm_pos (by norm_num : 1 < 3)
-    omega
+      exact hdvd3.trans hmid
+    have hdvd5 : 4 * 5 ^ c ∣ m / 3 := by
+      have h4dvd : 4 ∣ 2 ^ a := by
+        have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
+        rw [h4eq]
+        exact Nat.pow_dvd_pow 2 (by omega : 2 ≤ a)
+      have hdvd5 : 4 * 5 ^ c ∣ 2 ^ a * 5 ^ c :=
+        Nat.mul_dvd_mul h4dvd (dvd_refl _)
+      have hmid5 : 2 ^ a * 5 ^ c ∣ m / 3 := by
+        rw [hmr_eq]
+        exact ⟨3 ^ (b - 1), by ring⟩
+      exact hdvd5.trans hmid5
+    have hRm3 := pisanoRet_two_three_five a b c (m / 3) (by omega) hb1 hdvd2 hdvd3 hdvd5
+    rw [← hm_eq_235] at hRm3
+    exact hnot_ret 3 (by norm_num) h3m hRm3
   have hm_final : m = 24 * 5 ^ c := by
     rw [hm_eq_all, ha_eq3, hb_eq1, hw_eq1]
     ring
