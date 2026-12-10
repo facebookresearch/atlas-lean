@@ -7,24 +7,28 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.OptimisticOptimization.NoisyEvaluations
+public import CSLibExt.MachineLearning.OptimisticOptimization.NoisyEvaluations
 import Mathlib.Tactic.Finiteness
 
 /-!
 # Noisy evaluations tests
 
 Checks on concrete instances: the mean payoff and the best mean payoff of rewards that are point
-masses (constant, and equal to the evaluated point on `X = [0, 1]`, whose best mean payoff is
-`1`), the mean-payoff function on an empty space, deterministic and constant
-strategies, the budget zero, the mass of a set `A × B × E` of histories of one evaluation, the
-law of the first evaluated point, the dependence of the interaction on the first kernels only,
-and the conditional law and mean of a reward for a deterministic strategy.
+masses (constant, and equal to the evaluated point on `X = [0, 1]`, whose best mean payoff is `1`),
+the mean-payoff function on an empty space, the mean payoffs `1/2` and the best mean payoff `1/2` of
+two arms with no σ-algebra, one paying `1/2` and one paying `0` or `1`, deterministic and constant
+strategies, the budget zero, the mass of a set `A × B × E` of histories of one evaluation, the law
+of the first evaluated point, the dependence of the interaction on the first kernels only, and the
+conditional law and mean of a reward for a deterministic strategy.
 
 A two-round fixture on `X = Bool` checks that the second kernel reads the observed history: the
 first point is fair, the reward is `1` with probability `1/4` at `false` and `3/4` at `true`
 (and `0` otherwise), and the second point is `true` exactly when the first reward is `1`. The
 interaction over two rounds gives the history `(false, 1, true, 1)` the mass `3/32` and the
 history `(false, 1, false, 1)` the mass `0`.
+
+The fixtures `halfRewards`, `identityRewards` and `twoArmLaws` are public so that other test modules
+can use them.
 -/
 
 namespace CSLibExtTest.MachineLearning.OptimisticOptimization
@@ -33,6 +37,8 @@ open MeasureTheory ProbabilityTheory unitInterval Cslib.MachineLearning.Optimist
 open scoped ENNReal
 
 /-! ## Mean payoff -/
+
+@[expose] public section
 
 /-- Rewards that always equal `1/2`. -/
 noncomputable def halfRewards (X : Type*) [MeasurableSpace X] : NoisyEvaluations X where
@@ -49,6 +55,8 @@ noncomputable def identityRewards : NoisyEvaluations I where
 
 theorem meanPayoff_identityRewards (x : I) : meanPayoff identityRewards x = x := by
   simp [meanPayoff, identityRewards, Kernel.deterministic_apply]
+
+end
 
 /-- The mean payoff `x ↦ x` on `[0, 1]` has best mean payoff `f* = 1`, attained at `1`. -/
 example : bestMeanPayoff identityRewards = 1 := by
@@ -69,6 +77,35 @@ example (x : I) : meanPayoff identityRewards x ∈ Set.Icc (0 : ℝ) 1 :=
 example (ν : NoisyEvaluations Empty) :
     Measurable (meanPayoff ν) ∧ ∀ x, meanPayoff ν x ∈ Set.Icc (0 : ℝ) 1 :=
   measurable_meanPayoff_and_mem_Icc ν
+
+/-! ## A family of reward laws on a set with no σ-algebra -/
+
+@[expose] public section
+
+/-- Two arms, with no σ-algebra. -/
+inductive TwoArms
+  | first
+  | second
+  deriving Inhabited
+
+/-- The first arm always pays `1/2`; the second pays `0` or `1` with probability `1/2` each. -/
+noncomputable def twoArmLaws : TwoArms → Measure I
+  | .first => Measure.dirac ⟨1 / 2, by norm_num, by norm_num⟩
+  | .second => (2⁻¹ : ℝ≥0∞) • (Measure.dirac 0 + Measure.dirac 1)
+
+/-- Both arms have mean payoff `1/2`. -/
+theorem meanPayoff_twoArmLaws (a : TwoArms) : meanPayoff twoArmLaws a = 1 / 2 := by
+  cases a
+  · simp [meanPayoff, twoArmLaws]
+  · rw [meanPayoff, twoArmLaws, integral_smul_measure,
+      integral_add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp))]
+    simp [ENNReal.toReal_inv]
+
+end
+
+/-- The best mean payoff of the two arms is `1/2`. -/
+example : bestMeanPayoff twoArmLaws = 1 / 2 := by
+  simp [bestMeanPayoff, meanPayoff_twoArmLaws]
 
 /-! ## Strategies -/
 

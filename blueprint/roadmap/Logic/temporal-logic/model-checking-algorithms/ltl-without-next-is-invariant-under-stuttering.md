@@ -1,10 +1,6 @@
 # LTL without next is invariant under stuttering
 
-Two infinite words over $2^{AP}$ are *stutter equivalent* if they become equal after collapsing every maximal block of consecutive equal letters to a single letter (blocks may be finite, and a word that is eventually constant ends with an infinite block). If $\sigma$ and $\sigma'$ are stutter equivalent, then they satisfy the same LTL formulas that do not use the next operator $\mathbf{X}$.
-
-## Depends on
-
-- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
+Let $u$ and $v$ be infinite words over any set of symbols, with a valuation that says which atomic propositions hold at each symbol. The words are *stutter equivalent* if there are a sequence $A_0, A_1, \dots$ of sets of atomic propositions and cut points $0 = c_0 < c_1 < \cdots$ for $u$ and $0 = d_0 < d_1 < \cdots$ for $v$ such that, for every $k$, exactly the propositions in $A_k$ hold at every position of the block $[c_k, c_{k+1})$ of $u$ and at every position of the block $[d_k, d_{k+1})$ of $v$. Blocks are finite and nonempty, adjacent blocks may carry the same set, and an eventually constant word is included. If $u$ and $v$ are stutter equivalent, then they satisfy the same LTL formulas that do not use the next operator $\mathbf{X}$. Words over $2^{AP}$ are the instance in which a proposition holds at a letter when it belongs to the letter.
 
 ## Sources
 

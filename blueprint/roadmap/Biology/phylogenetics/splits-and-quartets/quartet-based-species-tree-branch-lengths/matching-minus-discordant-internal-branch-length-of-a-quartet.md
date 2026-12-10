@@ -14,23 +14,23 @@ $$\Delta_I = \frac{3\mu_1\bigl(T_1 + e^{-T_1} - 1\bigr)}{3 - 2e^{-T_1}},$$
 
 which depends only on the focal branch.
 
-**Estimator.** Under a local clock ($\mu_2 = \mu_3 = \mu_1$) the expected internal length of discordant gene trees equals $\mu_1$, so with $\bar\Delta_I$ the observed matching-minus-discordant difference and $\bar L_I'$ the observed mean internal length of discordant gene trees, $\bar\delta = \bar\Delta_I / \bar L_I'$ satisfies
+**Estimator.** Under a local clock ($\mu_2 = \mu_3 = \mu_1$) the expected internal length $L_I'$ of discordant gene trees equals $\mu_1$, and for $\mu_1 > 0$ the ratio $\delta = \Delta_I / L_I'$ satisfies
 
-$$\bar\delta = \frac{3\bigl(T_1 + e^{-T_1} - 1\bigr)}{3 - 2e^{-T_1}} .$$
+$$\delta = \frac{3\bigl(T_1 + e^{-T_1} - 1\bigr)}{3 - 2e^{-T_1}} .$$
 
-Replacing $e^{-T_1}$ by $1/(1 + T_1)$ turns this into $\bar\delta (1 + 3T_1) = 3T_1^2$, whose positive root is
+For $T_1 \ge 0$, replacing $e^{-T_1}$ by $1/(1 + T_1)$ turns this equation into $\delta (1 + 3T_1) = 3T_1^2$. For $\delta \ge 0$ its unique nonnegative root is
 
-$$\hat T_1 = \frac{\bar\delta}{2} + \frac{1}{6}\sqrt{3\bar\delta(3\bar\delta + 4)},$$
+$$\hat T_1(\delta) = \frac{\delta}{2} + \frac{1}{6}\sqrt{3\delta(3\delta + 4)},$$
 
-and the SU length estimate is $\hat t_1 = \bar L_I' \, \hat T_1$ (set to a small positive value when $\bar\delta < 0$).
-
-## Depends on
-
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+which is positive exactly when $\delta > 0$. With $\bar\Delta_I$ the observed matching-minus-discordant difference, $\bar L_I' > 0$ the observed mean internal length of discordant gene trees and $\bar\delta = \bar\Delta_I / \bar L_I'$, the SU length estimate is $\hat t_1 = \bar L_I' \, \hat T_1(\bar\delta)$ when $\bar\delta \ge 0$, and a given positive fallback value when $\bar\delta < 0$.
 
 ## Expansion
 
 In a matching gene tree the internal branch includes the part of branch $1$ during which the $A$ and $B$ lineages have coalesced but neither has met $C$ or $D$, plus a contribution from deeper coalescences; in a discordant gene tree the internal branch arises only from coalescence above branch $1$, so differencing cancels most of the deep-time contribution and leaves the term $6\mu_1(e^{-T_1} - 1 + T_1)$, the expected excess time spent in branch $1$. The probability $1 - \tfrac23 e^{-T_1}$ of a matching topology produces the denominator $3 - 2e^{-T_1}$. The exact equation is solvable with the Lambert $W$ function; the substitution $e^{T_1} \approx 1 + T_1$ is accurate for short branches, where discordance is common and the estimator matters most. For trees with $n > 4$ taxa, each internal branch defines four leaf groups, the quartet quantities are averaged over all quartets with one leaf in each group, and these averages over all $\Theta(n^4)$ quartets are computed by dynamic programming in $O(n^2)$ time per gene tree.
+
+Statement prerequisites:
+
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
 
 ## Sources
 

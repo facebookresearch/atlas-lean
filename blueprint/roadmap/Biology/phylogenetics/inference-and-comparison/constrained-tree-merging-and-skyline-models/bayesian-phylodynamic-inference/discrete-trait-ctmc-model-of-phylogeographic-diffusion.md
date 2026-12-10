@@ -18,7 +18,9 @@ $$p(\tau, \Lambda, \Lambda^{\mathrm{seq}}, \theta \mid D, Y) \;\propto\; p(D \mi
 
 where $\theta$ holds the clock and coalescent parameters, and both likelihood factors are computed by Felsenstein's pruning algorithm, which integrates over all root and internal states.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Site likelihood of a phylogenetic tree](../../../likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 - [Time-reversibility of the GTR chain](../../../substitution-models/time-reversible-nucleotide-substitution-models/is-detailed-balance-ctmc-transition-gtr.md)

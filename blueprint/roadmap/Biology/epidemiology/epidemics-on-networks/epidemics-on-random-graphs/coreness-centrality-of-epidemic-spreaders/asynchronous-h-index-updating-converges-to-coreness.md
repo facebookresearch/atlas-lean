@@ -4,15 +4,9 @@
 
 $$g_i \leftarrow \mathcal H\big(g_{j} : j \in N(i)\big),$$
 
-using the current values of the neighbors, which may have been updated any number of times. Assume every node is chosen infinitely often (true almost surely under uniform random choice).
+using the current values of the neighbors, which may have been updated any number of times. Assume every node is chosen infinitely often.
 
 **Theorem.** After finitely many steps the process reaches a state in which no update changes any $g$ value, and in that steady state $g_i = c_i$, the coreness of node $i$, for every $i \in V$.
-
-Because each update uses only the values at a node and its neighbors and no global clock, coreness can be computed by a decentralized algorithm. Previously computed values remain valid starting points after links or nodes are removed, since they still bound the new coreness from above; after additions they do not (the source asserts otherwise): on the path $a$, $b$, $c$ with values $(1,1,1)$, adding the link $\{a, c\}$ raises every coreness to $2$, while every update still returns $1$, so the values must first be reset, for example to the degrees.
-
-## Depends on
-
-- [H-index iteration converges to coreness](h-index-iteration-converges-to-coreness.md)
 
 ## Expansion
 
@@ -21,6 +15,10 @@ Because each update uses only the values at a node and its neighbors and no glob
 *Never below coreness.* Suppose some node first drops below its coreness, say $g_i < c_i$ after an update at step $t$, while all nodes satisfied $g_j \ge c_j$ before. In the $c_i$-core, $i$ has at least $c_i$ neighbors, each with coreness $\ge c_i$ and hence current value $\ge c_i$, so $\mathcal H$ returns at least $c_i$, a contradiction.
 
 *Not above coreness.* At the fixed point $g_i = \mathcal H(g_j : j \in N(i))$ for every $i$, so, as in the synchronous proof, the nodes with $g_j \ge g_i$ induce a subgraph of minimum degree $\ge g_i$ containing $i$; hence $c_i \ge g_i$.
+
+Statement prerequisites:
+
+- [H-index iteration converges to coreness](h-index-iteration-converges-to-coreness.md)
 
 ## Sources
 

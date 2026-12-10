@@ -13,7 +13,7 @@ Decompose a mean-zero $f$ on $V \times W$ orthogonally into its fibre averages $
 ## Depends on
 
 - [Regular multigraph of a family of permutations (Schreier-type graph)](permutation-multigraph.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Lambda Two](second-eigenvalue.md)
 
 ## Sources
 
