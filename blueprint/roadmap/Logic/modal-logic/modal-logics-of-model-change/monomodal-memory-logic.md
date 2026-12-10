@@ -29,7 +29,6 @@ memory**. Remembering a world does not move the evaluation to another world.
 
 - [Kripke model](../kripke-semantics/kripke-model.md)
 - [Satisfaction in a Kripke model](../kripke-semantics/satisfies.md)
-- [Semantics of possibility](../kripke-semantics/satisfies-dia.md)
 
 ## Proof depends on
 

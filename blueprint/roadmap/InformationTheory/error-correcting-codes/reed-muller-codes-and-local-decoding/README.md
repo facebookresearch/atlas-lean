@@ -11,3 +11,8 @@
 - [The binary Hadamard code](the-binary-hadamard-code/README.md)
 - [Local Decode](local-decode.md)
 - [Reed–Muller code](code-2.md)
+- [Points of the line through two points](line-points.md)
+- [Sudan list-decoding candidates](sudan-candidates.md)
+- [Candidate selected by the advice](advice-candidate.md)
+- [Reed–Muller local decoder along a line with advice](local-decode-2.md)
+- [Newton–Hensel lifting of the advice](hensel-approx.md)

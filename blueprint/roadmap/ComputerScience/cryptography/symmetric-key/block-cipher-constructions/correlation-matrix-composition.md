@@ -1,6 +1,6 @@
 # Composition of signed mask-correlation matrices
 
-The signed correlation matrix of a composite binary map is a matrix product. One intermediate mask contributes one summand; it does not in general give the endpoint correlation.
+The signed correlation matrix of a composite binary map is a matrix product.
 
 Let $n,m,\ell\ge1$, $V_j=\mathbb F_2^j$, $S:V_n\to V_m$, and $T:V_m\to V_\ell$ be any fixed maps. For every $u\in V_n$ and $w\in V_\ell$,
 
@@ -8,16 +8,7 @@ $$
 C_{T\circ S}(u,w)=\sum_{v\in V_m}C_S(u,v)C_T(v,w).
 $$
 
-The coefficients are signed and normalized by the size of each map's *own domain*: $2^n$ for $S$ and $T\circ S$, $2^m$ for $T$. The sum includes the zero mask. It needs neither independence nor bijectivity. It is not a multiplication rule for differential transition probabilities.
-
-## Depends on
-
-- [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
-
-## Proof depends on
-
-- [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
-- [Fourier inversion on the Boolean cube](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-expansion.md)
+Matrices index input masks first and output masks second. The coefficients are rational, signed and normalized by the size of each map's _own domain_: $2^n$ for $S$ and $T\circ S$, $2^m$ for $T$. The sum includes the zero mask. It needs neither independence nor bijectivity.
 
 ## Sources
 

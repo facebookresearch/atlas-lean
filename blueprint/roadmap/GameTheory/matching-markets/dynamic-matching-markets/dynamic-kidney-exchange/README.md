@@ -3,6 +3,15 @@
 Barter exchange in which agent–object pairs, such as patients with incompatible donors, arrive over time at random, and waiting is costly. A central authority chooses at each moment which exchanges to carry out, and a mechanism is efficient when it maximizes the discounted value of the exchanges it makes, now and in the future.
 
 - [Dynamic exchange pools and dynamically efficient mechanisms](dynamic-exchange-pools-and-dynamically-efficient-mechanisms.md)
+- [Arrival Flow](arrival-flow.md)
+- [Is Admissible](is-admissible.md)
+- [Is Exchange](is-exchange.md)
+- [Mechanism](mechanism.md)
+- [Nearly Total](nearly-total.md)
+- [Pair Type](pair-type.md)
+- [Same Past](same-past.md)
+- [Exchange Surplus](exchange-surplus.md)
+- [Observation](observation.md)
 
 ## Related topics
 

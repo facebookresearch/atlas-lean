@@ -4,14 +4,6 @@ An *exchange economy with price-dependent preferences* has finitely many agents 
 
 A *free disposal Walrasian equilibrium* is $(p^*, x^*) \in \Delta \times X$ such that, for every $i$, $x^*_i \in B_i(p^*)$ and $\psi_i(p^*, x^*) = \emptyset$, and $\sum_ix^*_i \le \sum_ie_i$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. He and N. C. Yannelis, "Existence of Walrasian equilibria with discontinuous, non-ordered, interdependent and price-dependent preferences", *Economic Theory* 61(3):497–513, 2016, <https://doi.org/10.1007/s00199-015-0875-x>: Section 4, the exchange economy, the budget sets, footnote 11 and the definition of a free disposal Walrasian equilibrium. Locators are to the published article, read from the copy on the second author's university page, pages 504–505.

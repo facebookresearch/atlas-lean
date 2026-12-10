@@ -18,14 +18,6 @@ The source's claims beyond the statement above.
 
 - "More specifically, for those models of evolution for which monotypic alignments have non-zero probability, ML, treating gaps as missing data, may not be statistically consistent." (Warnow 2012, paragraph after Theorem 1)
 
-## Expansion
-
-At any site of a monotypic alignment, the observed characters all agree, so letting every $p(e) \to 0$ makes the likelihood of the site equal to the root probability $1/4$ of that nucleotide; no setting can do better since the site likelihood is at most the probability of the root state matching the observed nucleotide. Multiplying over $R$ independent sites gives $(1/4)^R$ for every topology, so the likelihood carries no information about $T$. If a process with insertions and deletions can produce, with probability bounded away from zero, alignments that are monotypic after removing gaps (for example when substitution rates are very low but indels frequent), ML returns all trees with that probability, and so cannot converge to the true tree.
-
-Statement prerequisites:
-
-- [Jukes–Cantor transition probability](../../../substitution-models/jukes-cantor-model/jc-prob.md)
-
 ## Sources
 
 - T. Warnow, "Standard maximum likelihood analyses of alignments with gaps can be statistically inconsistent", PLoS Currents: Tree of Life (2012), sections on maximum likelihood on gap-free and gapped alignments, Lemma 1 and Theorem 1, <https://doi.org/10.1371/currents.RRN1308>, PMCID PMC3299439.

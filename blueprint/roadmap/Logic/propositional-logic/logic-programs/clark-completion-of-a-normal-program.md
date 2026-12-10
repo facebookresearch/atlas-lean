@@ -4,16 +4,14 @@ Let $P$ be a [finite ground normal logic program](normal-logic-program.md) over 
 
 $$a \leftrightarrow \bigvee_{\beta \in \mathrm{Bodies}(a)} \beta \qquad (a \in A),$$
 
-where $\mathrm{Bodies}(a)$ is the set of bodies of the rules of $P$ with head $a$; an empty disjunction is false. For example, the completion of $p \leftarrow \mathrm{not}\ q$, $q \leftarrow \mathrm{not}\ r$ is $p \leftrightarrow \neg q$, $q \leftrightarrow \neg r$, $r \leftrightarrow \bot$. The completion is due to K. L. Clark (1978).
+where $\mathrm{Bodies}(a)$ is the set of bodies of the rules of $P$ with head $a$; an empty disjunction is false. Formulas are taken as their truth functions on sets of atoms, so equivalent formulas are identified. For example, the completion of $p \leftarrow \mathrm{not}\ q$, $q \leftarrow \mathrm{not}\ r$ is $p \leftrightarrow \neg q$, $q \leftrightarrow \neg r$, $r \leftrightarrow \bot$. The completion is due to K. L. Clark (1978).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Models of a normal logic program](models-of-a-normal-logic-program.md)
 - [Normal logic program](normal-logic-program.md)
-
-## Proof depends on
-
-None.
 
 ## Remarks
 

@@ -17,20 +17,6 @@ Then:
 
 Both functions have the same derivative in $T$, so for an oscillator of fixed frequency the zero-point energy is invisible in the heat capacity.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-For an oscillator with levels $(n+\tfrac12)h\nu$ in the canonical ensemble, the geometric-series partition function gives the mean energy $\varepsilon_{1/2}$ (Ellgen, Section 22.6, per oscillator); $\varepsilon_0$ is Planck's oscillator energy, the same with the zero-point term removed. Items 1–3 are calculus consequences of these mean-energy formulas. Item 1: with $y=x/2$, $\varepsilon_0=kT\cdot x/(e^x-1)$ and $\varepsilon_{1/2}=kT\cdot y\coth y$, and $x/(e^x-1)<1<y\coth y$ for $x,y>0$ because $e^x>1+x$ and $\tanh y<y$. Item 2: the generating function $x/(e^x-1)=\sum_{n\ge0}B_nx^n/n!$ for $|x|<2\pi$, with $B_0=1$, $B_1=-\tfrac12$, $B_2=\tfrac16$, $B_4=-\tfrac1{30}$ and $B_3=B_5=0$ (DLMF, eq. 24.2.1 and Table 24.2.1), gives $x/(e^x-1)=1-x/2+x^2/12-x^4/720+O(x^6)$ as $x\to0$. Multiplying by $kT$ and using $kT\,x^n=(h\nu)^n(kT)^{1-n}$ gives the expansion of $\varepsilon_0$; there is no $x^3$ term, so the remainder is $O(T^{-3})$. Adding $h\nu/2=kTx/2$ cancels the constant term. Item 3 follows from item 2.
-
-The calculation assumes a fixed frequency. It does not by itself give the rotational heat capacity of a molecule; that would require a model of the rotational energy levels.
-
 ## Sources
 
 - A. Einstein and O. Stern, Einige Argumente für die Annahme einer molekularen Agitation beim absoluten Nullpunkt, *Annalen der Physik* 345 (1913) 551–560, [doi:10.1002/andp.19133450309](https://doi.org/10.1002/andp.19133450309).
