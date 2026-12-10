@@ -26112,6 +26112,7 @@
   "WantedExt/Biology/NonlocalAdvectionDiffusionInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal multi-species advection–diffusion"},
   "WantedExt/Biology/NormalizedForwardSensitivityWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Sensitivity of the reproduction number"},
   "WantedExt/Biology/NucleatedPolymerizationMomentsWanted": {"to": "Biology/biochemistry/molecular-biophysics", "title": "Aggregation kinetics"},
+  "WantedExt/Biology/NucleotideDistributionUniformityWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Periodicity-based repeat detection"},
   "WantedExt/Biology/OLAMeasureBoundWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Order-dependent tree dissimilarities"},
   "WantedExt/Biology/ORQuantBoundsWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/Omics/ChromosomeConformationMetricFilteringWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
