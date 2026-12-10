@@ -1,0 +1,8 @@
+# Product measure by horizontal sections
+
+Let $\mu$ on $X$ and $\nu$ on $Y$ be s-finite measures (countable sums of finite measures) on measurable spaces. For $E$ measurable in the product σ-algebra, $(\mu\times\nu)(E)=\int_Y\mu(\{x:(x,y)\in E\})\,d\nu(y)$. The integral takes values in $[0,\infty]$.
+
+## Sources
+
+- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, Definition 5.25, p. 126, and §5B, 5.28, p. 129, in the σ-finite case; the s-finite statement is from Mathlib.
+- [Mathlib, `MeasureTheory.Measure.prod_apply_symm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Prod.lean#L727-L730).
