@@ -16,7 +16,7 @@ $$
 
 where $f'$ is defined except at the finitely many $\theta_i$. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
 
-The form with zero boundary values on an interval is [Wirtinger's inequality](../../../../../Analysis/inequalities/wirtinger-inequality.md).
+The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequality](../../../../../Analysis/inequalities/wirtinger-inequality.md).
 
 ## Proof depends on
 

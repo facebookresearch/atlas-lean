@@ -19,7 +19,6 @@ Equality holds exactly for circles ([Equality in the isoperimetric inequality on
 ## Depends on
 
 - [Jordan curve theorem](../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
-- [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Proof depends on
 
