@@ -1,9 +1,9 @@
 Retained source attribution notices
 ===================================
 
-The following notice reproduces the authorship line from the Formal-Math
-source headers for the listed ATLAS modules. It does not replace or extend
-any applicable license terms.
+The following notice reproduces the authorship line from the original source
+headers for the listed ATLAS modules. It does not replace or extend any
+applicable license terms.
 
 Files:
   MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean
@@ -55,7 +55,7 @@ Additional source notices
   - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
     Kim Morrison and David Roe.
 
-A02: enriched categories, functors, and Reedy structures
+Enriched categories, functors, and Reedy structures
 
 Files:
   MathlibExt/CategoryTheory/Enriched/CotensorCoefficientAction.lean
@@ -201,7 +201,7 @@ Files:
 
 Authors: Tsutomu Okano, Codex
 
-A02 source tests
+Tests of these modules
 
 Files:
   MathlibExtTest/CategoryTheory/Enriched/FreeHomTransportClients.lean
@@ -287,9 +287,9 @@ Authors: Avocado
 Homological algebra source notices
 ----------------------------------
 
-The following authorship lines are retained from the Formal-Math source
-headers of the contributed general MathlibExt modules. Copyright and
-third-party license notices remain in the source files.
+The following authorship lines are retained from the original source headers
+of the contributed general MathlibExt modules. Copyright and third-party
+license notices remain in the source files.
 
 Author: @toskua
 
@@ -447,7 +447,6 @@ Files:
 Stable matrix module source attributions
 ---------------------------------------
 
-Source snapshot: fairinternal/formal-math at 9a495da20622876d4a72852b4de7e0921e976bc0.
 The source authorship notice for the following modules and tests is reproduced
 below. This attribution does not change applicable license terms.
 
@@ -466,7 +465,6 @@ Author: @toskua
 Stable matrix algebra source attributions
 ----------------------------------------
 
-Source snapshot: fairinternal/formal-math at 9a495da20622876d4a72852b4de7e0921e976bc0.
 The source authorship notice for the following module and test is reproduced
 below. This attribution does not change applicable license terms.
 
@@ -484,7 +482,6 @@ Nonunital commutator Lie source attribution
 -----------------------------------------
 
 The original source authorship notice is retained for this contributed module.
-Its source revision and original fingerprint remain in the module's source record.
 This attribution does not change applicable license terms.
 
 Files:
