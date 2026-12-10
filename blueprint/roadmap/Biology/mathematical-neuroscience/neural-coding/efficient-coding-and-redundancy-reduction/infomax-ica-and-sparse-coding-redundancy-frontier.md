@@ -12,12 +12,12 @@ whenever the entropies and log-density expectations are finite. Hence maximizing
 
 ## Depends on
 
-- [Barlow redundancy reduction and factorial sensory codes](barlow-redundancy-reduction-and-factorial-code.md)
+- [Total correlation (Barlow redundancy) of a neural population response](barlow-redundancy-reduction-and-factorial-code.md)
 - [Laughlin histogram-equalization theorem for optimal noiseless neural coding](laughlin-histogram-equalization-optimal-nonlinearity.md)
 
 ## Proof depends on
 
-- [Barlow redundancy reduction and factorial sensory codes](barlow-redundancy-reduction-and-factorial-code.md)
+- [Total correlation (Barlow redundancy) of a neural population response](barlow-redundancy-reduction-and-factorial-code.md)
 - [Laughlin histogram-equalization theorem for optimal noiseless neural coding](laughlin-histogram-equalization-optimal-nonlinearity.md)
 
 ## Expansion

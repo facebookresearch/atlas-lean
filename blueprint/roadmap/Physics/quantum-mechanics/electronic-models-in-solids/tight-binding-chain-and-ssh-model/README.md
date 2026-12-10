@@ -2,6 +2,8 @@
 
 Exact Bloch dispersion, bandwidth, group velocity and effective mass of the one-dimensional nearest-neighbor tight-binding chain, together with symmetry-breaking dimerization, chiral winding and boundary modes of the Su–Schrieffer–Heeger chain.
 
+- [Dispersion of the one-dimensional nearest-neighbour tight-binding chain](tight-binding-dispersion.md)
+- [Fourier measure on the first Brillouin zone of the one-dimensional chain](brillouin-zone-measure.md)
 - [Dispersion and bandwidth of the one-dimensional nearest-neighbor tight-binding chain](one-dimensional-tight-binding-band-dispersion.md)
 - [Group velocity and effective mass of the one-dimensional tight-binding band](tight-binding-group-velocity-and-effective-mass.md)
 - [Su–Schrieffer–Heeger dimerized tight-binding chain model](su-schrieffer-heeger-chain-model.md)

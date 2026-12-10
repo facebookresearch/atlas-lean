@@ -8,6 +8,7 @@ Two-state and cooperative models of conformational transitions: the two-state un
 - [Heat capacity of a two-state unfolding transition](two-state-heat-capacity.md)
 - [Two-state analysis of chemical denaturation by linear extrapolation](linear-extrapolation-of-chemical-denaturation.md)
 - [Zimm–Bragg model of the helix–coil transition](zimm-bragg-helix-coil-model.md)
+- [Transfer-matrix identity and eigenvalues for the Zimm–Bragg model](zimm-bragg-transfer-matrix-identity.md)
 - [Zimm–Bragg partition function and its long-chain limit](zimm-bragg-long-chain-limit.md)
 - [Zipper (single-stretch) approximation of the helix–coil transition](zipper-model-of-the-helix-coil-transition.md)
 - [Nearest-neighbor model of DNA duplex stability](nearest-neighbor-model-of-duplex-stability.md)

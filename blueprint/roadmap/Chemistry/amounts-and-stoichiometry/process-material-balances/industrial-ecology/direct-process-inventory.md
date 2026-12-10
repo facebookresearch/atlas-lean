@@ -1,28 +1,16 @@
 # Direct exchanges and the activity vector
 
-A supplier and an assembly line both use water. To find their combined withdrawal for one order, first determine how many batches each must run; only then add their withdrawals. Keep product transfers between processes separate from elementary exchanges with the environment.
+Let $n$ and $e$ be natural numbers, let $A$ be a real $n \times n$ matrix whose determinant is a unit, let $B$ be a real $e \times n$ matrix and let $f \in \mathbb{R}^n$. Write $x = A^{-1} f$. Then:
 
-In the fixed-coefficient model, let $A$ be a square, invertible technology matrix with one row per product and one column per process. Entry $A_{ij}$ is the net quantity of product $i$ per reference activity of process $j$, counting outputs positively and inputs negatively. The intervention matrix $B$ has the same process columns and one row per elementary exchange. For a [reference demand](functional-unit-and-reference-flow.md) vector $f$, the activity vector $x$ and inventory $g$ are
+1. $A x = f$, and every $y \in \mathbb{R}^n$ with $A y = f$ equals $x$;
+2. $B x = (B A^{-1}) f$, and for each index $k$ the $k$-th entry of $B x$ is $\sum_j B_{kj} x_j$;
+3. for each $r \in \mathbb{R}$ and each index $i_0$, the vector $d$ with $d_{i_0} = r$ and $d_i = 0$ for $i \ne i_0$ satisfies $A (A^{-1} d) = d$.
 
-$$
-x=A^{-1}f,\qquad g=Bx=BA^{-1}f,\qquad g_e=\sum_j B_{ej}x_j.
-$$
+## Remarks
 
-The product balance is $Ax=f$. For one reference product with required amount $r$, its row of $f$ contains $r$ and the other product rows are zero. A zero demand for an intermediate product means zero **net delivery**, not zero internal throughput. Each inventory row retains its own unit, compartment and direction: kilograms of fossil CO₂ released to air and litres of freshwater withdrawn remain distinct quantities.
-
-## Read a column
-
-A component acquired from another process is a product input. Water withdrawn from the environment is an elementary exchange. Label each dataset direct (this process only) or inclusive (this process and some suppliers). Only disjoint contributions belong in the sum. An aggregated supplier may serve as one column if its boundary is declared and its constituent processes are not counted again.
+The source's claims beyond the statement above. Schaubroeck (2022), Introduction, on the inverse model $h = QBA^{-1}f$ of its equation (1): "B is the intervention matrix (m × o) where elements represent the elementary flow amount of m types for the amounts of the o processes/products, A is the technology matrix (o × o) that covers the amount of products/processes linked with other processes/products, and f as the vector (o × 1) that covers the product/process amounts related with the object of study" (italics not reproduced).
 
 ## Sources
 
-- T. Schaubroeck, [“A more basic modeling framework for life cycle methods to cover non-linear, dynamic, and integrated effects” (2022)](https://doi.org/10.3389/frsus.2022.957017), Introduction, equation (1) and the following paragraph, restating the linear inverse model of Heijungs and Suh. In $h=QBA^{-1}f$, the product of $B$ with the activity vector is the inventory; $Q$ characterizes that inventory to obtain impact indicators. This is one model of a product system, not a requirement that every LCA use an inverse.
+- T. Schaubroeck, [“A more basic modeling framework for life cycle methods to cover non-linear, dynamic, and integrated effects” (2022)](https://doi.org/10.3389/frsus.2022.957017), Introduction, equation (1) and the following paragraph, restating the linear inverse model of Heijungs and Suh.
 - [*Foundations of Chemical and Biological Engineering I*, “Life Cycle Assessment”](https://pressbooks.bccampus.ca/chbe220/chapter/life-cycle-assessment/), “Terminology” and “Step 2: Life Cycle Inventory”, on the boundary, material inputs and environmental releases.
-
-## Depends on
-
-- [Functional unit and reference flow](functional-unit-and-reference-flow.md)
-
-## Proof depends on
-
-None.

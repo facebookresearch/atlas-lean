@@ -13,3 +13,4 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Gibbs Donnan Setup](gibbs-donnan-setup.md)
 - [Two-compartment Gibbs–Donnan equilibrium](is-gibbs-donnan-equilibrium.md)
 - [Nernst characterization of mass-balanced Gibbs–Donnan equilibrium](gibbs-donnan-equilibrium-iff-nernst.md)
+- [Is Slab Solution](is-slab-solution.md)

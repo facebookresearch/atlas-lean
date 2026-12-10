@@ -279,6 +279,11 @@ private lemma five_five_mem : GHyp ⟨5, 5⟩ := by
     obtain ⟨d, hd, hdy, hd5⟩ := exists_common hy hy7
     exact hd (hcop.isUnit_of_dvd' hd5 (hdy.trans ⟨x, by rw [hxy, mul_comm]⟩))
 
+/-- If a natural number `q` divides `α` in the Gaussian integers, then `q ^ 2` divides `N α`. -/
+private lemma natCast_sq_dvd_norm {α : GaussianInt} {q : ℕ} (h : (q : GaussianInt) ∣ α) :
+    (q : ℤ) ^ 2 ∣ α.norm :=
+  norm_natCast' q ▸ dvd_norm h
+
 private lemma norm_le_fifty {α : GaussianInt} (hα : GHyp α) : α.norm ≤ 50 := by
   by_contra hA
   push Not at hA
@@ -287,20 +292,14 @@ private lemma norm_le_fifty {α : GaussianInt} (hα : GHyp α) : α.norm ≤ 50 
     have := dvd_norm (dvd_two hα (by omega))
     rwa [norm_one_one] at this
   have h25 : (25 : ℤ) ∣ α.norm := by
-    have := dvd_norm (dvd_split hα (q := 5) (by decide) (by norm_num) (by norm_num; omega))
-    rw [norm_natCast'] at this
-    norm_num at this
-    exact this
+    simpa using natCast_sq_dvd_norm
+      (dvd_split hα (q := 5) (by decide) (by norm_num) (by norm_num; omega))
   have h9 : 81 < α.norm → (9 : ℤ) ∣ α.norm := fun h => by
-    have := dvd_norm (dvd_inert hα (q := 3) (by decide) (by norm_num) (by norm_num; omega))
-    rw [norm_natCast'] at this
-    norm_num at this
-    exact this
+    simpa using natCast_sq_dvd_norm
+      (dvd_inert hα (q := 3) (by decide) (by norm_num) (by norm_num; omega))
   have h169 : 169 < α.norm → (169 : ℤ) ∣ α.norm := fun h => by
-    have := dvd_norm (dvd_split hα (q := 13) (by decide) (by norm_num) (by norm_num; omega))
-    rw [norm_natCast'] at this
-    norm_num at this
-    exact this
+    simpa using natCast_sq_dvd_norm
+      (dvd_split hα (q := 13) (by decide) (by norm_num) (by norm_num; omega))
   have hbig : 2401 < α.norm := by omega
   obtain ⟨An, hAn⟩ : ∃ n : ℕ, α.norm = n := ⟨α.norm.toNat, (Int.toNat_of_nonneg hnn).symm⟩
   rw [hAn] at hbig
@@ -338,23 +337,13 @@ private lemma norm_le_fifty {α : GaussianInt} (hα : GHyp α) : α.norm ≤ 50 
   set z : GaussianInt := ⟨1, 1⟩ * α with hz
   have hzn : z.norm = 2 * (An : ℤ) := by
     rw [hz, Zsqrtd.norm_mul, norm_one_one, hAn]
-  have hre : (primorial m : ℤ) ∣ z.re := by
-    rw [Int.natCast_dvd]
-    refine Finset.prod_primes_dvd _ (fun p hp => (Nat.mem_primesLE.1 hp).2.prime) (fun p hp => ?_)
-    have := (Zsqrtd.intCast_dvd (p : ℤ) z).1 (by simpa using hall p hp)
-    exact Int.natCast_dvd.1 this.1
-  have him : (primorial m : ℤ) ∣ z.im := by
-    rw [Int.natCast_dvd]
-    refine Finset.prod_primes_dvd _ (fun p hp => (Nat.mem_primesLE.1 hp).2.prime) (fun p hp => ?_)
-    have := (Zsqrtd.intCast_dvd (p : ℤ) z).1 (by simpa using hall p hp)
-    exact Int.natCast_dvd.1 this.2
+  have hpz : (primorial m : GaussianInt) ∣ z := by
+    rw [primorial_eq_prod_primesLE, Nat.cast_prod]
+    refine Finset.prod_dvd_of_coprime (fun p hp q hq hpq => ?_) hall
+    exact ((Nat.coprime_primes (Nat.mem_primesLE.1 hp).2 (Nat.mem_primesLE.1 hq).2).2 hpq).cast
   have hdvd : ((primorial m : ℤ)) ^ 2 ∣ 2 * (An : ℤ) := by
-    rw [← hzn, Zsqrtd.norm_def]
-    have h1 := pow_dvd_pow_of_dvd hre 2
-    have h2 := pow_dvd_pow_of_dvd him 2
-    have e : z.re * z.re - -1 * z.im * z.im = z.re ^ 2 + z.im ^ 2 := by ring
-    rw [e]
-    exact dvd_add h1 h2
+    rw [← hzn]
+    exact natCast_sq_dvd_norm hpz
   have hle := Int.le_of_dvd (by omega) hdvd
   have hlt := primorial_sq_lt m hm7
   have : primorial m ^ 2 ≤ 2 * An := by exact_mod_cast hle

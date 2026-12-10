@@ -2,7 +2,7 @@
 
 Two minimal models are fitted together to an intravenous glucose tolerance test. A C-peptide model reconstructs pancreatic insulin secretion, and an insulin model of the same structure reconstructs the insulin that reaches the periphery after passing the liver. Their ratio gives a profile of hepatic insulin extraction.
 
-**Definition.** All concentrations are measured above their end-test (basal) values, and $G(t)$ is the measured glucose concentration. The threshold $h$ is a real constant. The definition is restricted to glucose inputs with $G(t)\ge h$ for all $t\ge0$, the case in which the source's provision equation is unambiguous.
+**Definition.** All concentrations are measured above their end-test (basal) values, and $G(t)$ is the measured glucose concentration. The threshold $h$ is a real constant. The definition is restricted to glucose inputs with $G(t)\ge h$ for all $t\ge0$. Every condition below is imposed for $t\ge0$ only, and the derivatives at $t=0$ are right derivatives.
 
 *C-peptide model.* Accessible and peripheral C-peptide concentrations $CP_1,CP_2$ obey
 
@@ -25,22 +25,6 @@ with disappearance rate $n>0$, distribution volume $V_I$ and exogenous input $U$
 $$HE(t)=\frac{ISR(t)-IDR(t)}{ISR(t)}=1-\frac{IDR(t)}{ISR(t)}\quad\text{at times with }ISR(t)>0,\qquad HE_b=1-\frac{\Phi_b^{IDR}V_I}{\Phi_bV_C},$$
 
 where $\Phi_b=k_{01}C_{1b}/G_b$ and $\Phi_b^{IDR}=nI_b/G_b$ are the basal responsivities and $G_b$ is the end-test glucose. The quantities $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ are taken positive and $X_0\ge0$. The first- and second-phase responsivities are $\Phi_1=X_0/\Delta G$, with $\Delta G$ the maximum glucose increment, and $\Phi_2=\beta$; $\Phi_1^{IDR}$ and $\Phi_2^{IDR}$ are defined in the same way.
-
-## Context
-
-The two models are identified simultaneously, by weighted least squares in each subject, with a common threshold $h$. The source also defines a test-averaged extraction index from the integrals of $ISR$ and $IDR$ over the test. The estimated extraction values are empirical findings for the studied subjects.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This page is a definition. This page covers only part of the source's model. The source calls $k_{01},k_{21},k_{12}$ transfer rate parameters, $n$ the rate constant of insulin disappearance and $m,\alpha,\beta$ (and their delivery-rate counterparts) secretion parameters, without stating their signs; the positivity used here is taken for those roles. The source describes $Y$ as tending to a value proportional to glucose above the threshold, but writes the bracket $[G(t)-h]$ without saying whether it is replaced by $0$ when $G<h$. This page therefore excludes glucose inputs that fall below $h$, rather than choosing a convention for them. The positivity of $C_{1b},V_C,V_I,I_b,G_b,\Delta G$ is taken so that $HE_b$, $\Phi_b$, $\Phi_b^{IDR}$ and $\Phi_1$ have positive denominators, and $HE(t)$ is defined here only at times with $ISR(t)>0$; the page imposes no sign on $h$.
 
 ## Sources
 

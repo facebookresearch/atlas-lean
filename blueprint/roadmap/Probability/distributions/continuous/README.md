@@ -83,3 +83,5 @@ Laws with densities, with their moments and tails: beta, gamma, exponential, chi
 - [Critical values of the chi-square law with two degrees of freedom](chi-square-critical-value-two.md)
 - [The 5% critical value with two degrees of freedom is 5.99](chi-square-critical-value-two-five-perce.md)
 - [The 1% critical value with two degrees of freedom is 9.21](chi-square-critical-value-two-one-percen.md)
+- [Distribution function of a maximum of independent random variables](measure-real-i-sup-le.md)
+- [Expected maximum of independent exponential random variables](integral-i-sup-of-has-law-exp-measure.md)
