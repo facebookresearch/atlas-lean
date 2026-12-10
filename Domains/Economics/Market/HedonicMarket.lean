@@ -22,19 +22,19 @@ import Mathlib.Topology.Order.Compact
 In a hedonic market, an indivisible good comes in qualities `z ∈ Z₀ ⊆ ℝ^{d₃}`, consumers of types
 `x ∈ X ⊆ ℝ^{d₁}` with utility `u(x, z)` buy at most one unit, producers of types `y ∈ Y ⊆ ℝ^{d₂}`
 with cost `v(y, z)` sell at most one unit, and the type distributions are finite measures `μ` and
-`ν`. Two points are added to `Z₀`, staying out for consumers and for producers. A price system is
-a continuous price on the extended set `Z` vanishing at the two added points; consumers demand the
-qualities maximizing `u(x, z) - p(z)`, producers supply those minimizing `v(y, z) - p(z)`. The
-highest bid and lowest ask prices of a quality define the marketable qualities and the admissible
-price systems. A demand distribution is a measure on `X × Z` carried by the graph of demand with
-marginal `μ` on `X`, a supply distribution likewise, and an equilibrium is an admissible price
-system with demand and supply distributions whose marginals agree on `Z₀`.
+`ν`; payments enter utilities linearly and reservation utilities are `0`. Two points are added to
+`Z₀`, staying out for consumers and for producers, and utility and cost there encode staying out
+(`HedonicMarket.utility` and `HedonicMarket.cost`). A price system is a continuous price on the
+extended set `Z` vanishing at the two added points; consumers demand the qualities maximizing
+`u(x, z) - p(z)`, producers supply those minimizing `v(y, z) - p(z)`. The highest bid and lowest ask
+prices of a quality define the marketable qualities and the admissible price systems. A demand
+distribution is a measure on `X × Z` carried by the graph of demand with marginal `μ` on `X`, a
+supply distribution likewise, and an equilibrium is an admissible price system with demand and
+supply distributions whose marginals agree on `Z₀`.
 
 ## Main definitions
 
 * `Domains.Economics.Market.Hedonic.HedonicMarket`: a hedonic market.
-* `Domains.Economics.Market.Hedonic.HedonicMarket.utility` and
-  `Domains.Economics.Market.Hedonic.HedonicMarket.cost`: utility and cost on `Z`.
 * `Domains.Economics.Market.Hedonic.HedonicMarket.PriceSystem`: price systems.
 * `Domains.Economics.Market.Hedonic.HedonicMarket.demand` and
   `Domains.Economics.Market.Hedonic.HedonicMarket.supply`.
@@ -89,9 +89,7 @@ end Choice
 qualities of an indivisible good) be compact, and let $\mu$ on $X$ and $\nu$ on $Y$ be nonnegative
 finite measures, which may have atoms and need not have equal total mass. Consumer utility $u$ and
 producer cost $v$ are continuous functions on neighbourhoods of $X \times Z_0$ and $Y \times Z_0$,
-differentiable in the type with derivatives continuous in (type, quality). Each consumer buys zero
-or one unit and each producer sells zero or one unit; utility is quasilinear in money and
-reservation utilities are $0$.
+differentiable in the type with derivatives continuous in (type, quality).
 
 Source: introduced here, for the hedonic market of I. Ekeland, "Existence, uniqueness and
 efficiency of equilibrium in hedonic markets with multidimensional types", Economic Theory 42
@@ -131,31 +129,15 @@ namespace HedonicMarket
 
 variable {d₁ d₂ d₃ : ℕ} (M : HedonicMarket d₁ d₂ d₃)
 
-/-- **Utility on the extended set of qualities.** In a hedonic market with qualities $Z_0$, adjoin
-two points $\emptyset_d, \emptyset_s \notin Z_0$, staying out for consumers and for producers, and
-let $Z = Z_0 \cup \{\emptyset_d, \emptyset_s\}$. A consumer of type $x$ has utility $u(x, z)$ for
-$z \in Z_0$, $u(x, \emptyset_d) = 0$ and $u(x, \emptyset_s) = -1$.
-
-Source: introduced here, for the extension of utility of I. Ekeland, "Existence, uniqueness and
-efficiency of equilibrium in hedonic markets with multidimensional types", Economic Theory 42
-(2010), 275–315 (read in the published article as posted by I. Ekeland), Section 2.2, (1) and
-(3), which is stated there on the set $Z_0 \cup \{\emptyset_d\} \cup \{\emptyset_s\}$ for two
-points not in $Z_0$. -/
+-- Utility on the extended set of qualities `Z = Z₀ ∪ {∅_d, ∅_s}`: a consumer of type `x` has
+-- utility `u(x, z)` for `z ∈ Z₀`, `u(x, ∅_d) = 0` and `u(x, ∅_s) = -1` (Ekeland, (1) and (3)).
 def utility (x : M.X) : Choice M.Z₀ → ℝ
   | Sum.inl z => M.u x z
   | Sum.inr false => 0
   | Sum.inr true => -1
 
-/-- **Cost on the extended set of qualities.** In a hedonic market with qualities $Z_0$, adjoin two
-points $\emptyset_d, \emptyset_s \notin Z_0$, staying out for consumers and for producers, and let
-$Z = Z_0 \cup \{\emptyset_d, \emptyset_s\}$. A producer of type $y$ has cost $v(y, z)$ for
-$z \in Z_0$, $v(y, \emptyset_s) = 0$ and $v(y, \emptyset_d) = 1$.
-
-Source: introduced here, for the extension of cost of I. Ekeland, "Existence, uniqueness and
-efficiency of equilibrium in hedonic markets with multidimensional types", Economic Theory 42
-(2010), 275–315 (read in the published article as posted by I. Ekeland), Section 2.2, (2) and
-(3), which is stated there on the set $Z_0 \cup \{\emptyset_d\} \cup \{\emptyset_s\}$ for two
-points not in $Z_0$. -/
+-- Cost on the extended set of qualities `Z = Z₀ ∪ {∅_d, ∅_s}`: a producer of type `y` has cost
+-- `v(y, z)` for `z ∈ Z₀`, `v(y, ∅_s) = 0` and `v(y, ∅_d) = 1` (Ekeland, (2) and (3)).
 def cost (y : M.Y) : Choice M.Z₀ → ℝ
   | Sum.inl z => M.v y z
   | Sum.inr false => 1
