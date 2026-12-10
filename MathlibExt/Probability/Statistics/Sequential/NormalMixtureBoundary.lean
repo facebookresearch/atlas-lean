@@ -57,9 +57,12 @@ where $\log$ is the natural logarithm with $\log 0 = 0$ and $\log x = \log |x|$ 
 $x / 0 = 0$, and $\sqrt{x} = 0$ for $x \le 0$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, §3.2,
-Eq. (14), and Appendix A.3, Proposition 5, Eq. (51) (state this boundary with the factor $l_0^2$
-inside the logarithm, for $\rho > 0$ and $\alpha \in (0, 1)$); here $l_0 = 1$. -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+§3.2, Eq. (3.7), p. 1065 (states this boundary for the constant $l_0$ of Definition 1,
+p. 1059, the level $\alpha \in (0, 1)$ of Lemma 2, p. 1064, and the tuning parameter
+$\rho > 0$); here $l_0 = 1$, and the definition is total, with the conventions above. -/
 noncomputable def normalMixtureBoundary (ρ : ℝ≥0) (α v : ℝ) : ℝ :=
   √((v + ρ) * log ((v + ρ) / (ρ * α ^ 2)))
 
@@ -71,9 +74,12 @@ $$\frac{1}{\alpha} \le \sqrt{\frac{\rho}{v + \rho}} \exp\left(\frac{s^2}{2 (v + 
 holds if and only if $u(v) \le |s|$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, §3.2, Lemma 2
-and Eq. (14) (define the mixture boundary through the level $l_0 / \alpha$ of the mixture, and
-state the closed form (14) of the two-sided normal mixture boundary). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+§3.2, Lemma 2 and Eq. (3.6), pp. 1064–1065, and Eq. (3.7), p. 1065 (define the mixture
+boundary through the level $l_0 / \alpha$ of the mixture $m(s, v)$, and state the closed form
+(3.7) of the two-sided normal mixture boundary); the source does not state this equivalence. -/
 theorem inv_le_normalMixture_iff {ρ : ℝ≥0} (hρ : 0 < ρ) {α : ℝ} (hα : 0 < α) {v : ℝ}
     (hv : 0 ≤ v) (s : ℝ) :
     α⁻¹ ≤ √(ρ / (v + ρ)) * exp (s ^ 2 / (2 * (v + ρ))) ↔ normalMixtureBoundary ρ α v ≤ |s| := by
@@ -97,8 +103,11 @@ $\alpha \in (0, 1)$ and $v \ge 0$, the boundary
 $u(v) = \sqrt{(v + \rho) \log ((v + \rho) / (\rho \alpha^2))}$ satisfies $u(v) > 0$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Appendix A.3,
-Proposition 5, Eq. (51) (state the boundary for $\alpha \in (0, 1)$ and $\rho > 0$). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+§3.2, Lemma 2, p. 1064, and Eq. (3.7), p. 1065 (state the level $\alpha \in (0, 1)$ and the
+boundary (3.7)); the source does not state this inequality. -/
 theorem normalMixtureBoundary_pos {ρ : ℝ≥0} (hρ : 0 < ρ) {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1)
     {v : ℝ} (hv : 0 ≤ v) : 0 < normalMixtureBoundary ρ α v := by
   have hρr : (0 : ℝ) < ρ := NNReal.coe_pos.2 hρ
@@ -118,9 +127,12 @@ $$\lim_{n \to \infty} \frac{2 u(n)}{n} = 0$$
 over the natural numbers $n$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, §3.2, Eq. (14)
-and the text after it (state that the normal mixture boundary grows as
-$O(\sqrt{v \log v})$). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+the abstract, p. 1055 (states confidence sequences whose widths go to zero), and §3.2,
+p. 1065 (states the growth rate of the boundary (3.7) as $v \to \infty$); the source does not
+state this limit. -/
 theorem tendsto_two_mul_normalMixtureBoundary_div {ρ : ℝ≥0} (hρ : 0 < ρ) {α : ℝ}
     (hα : 0 < α) :
     Tendsto (fun n : ℕ => 2 * normalMixtureBoundary ρ α n / n) atTop (𝓝 0) := by
@@ -176,11 +188,17 @@ $u(v) = \sqrt{(v + \rho) \log ((v + \rho) / (\rho \alpha^2))}$. Then
 $$\mathbb{P}(\exists n \ge 1,\ |S_n| \ge u(n)) \le \alpha.$$
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Appendix A.3,
-Proposition 5, Eq. (51) (states it for $(S_t)$ and $(-S_t)$ sub-Gaussian with a variance
-process $(V_t)$, $\alpha \in (0, 1)$ and $\rho > 0$, in the complementary form
-$\mathbb{P}(\forall t \ge 1,\ |S_t| < u(V_t)) \ge 1 - \alpha$); proved here for sums of
-conditionally $1$-sub-Gaussian increments, with $V_n = n$, and for every $\alpha > 0$. -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+Definition 1 and Eqs. (2.2)–(2.3), p. 1059, Definition 2 and Eq. (2.4), p. 1060, and §3.2,
+Lemma 2 and Eq. (3.6), pp. 1064–1065, and Eq. (3.7), p. 1065 (state that, for
+$\alpha \in (0, 1)$ and processes satisfying the sub-$\psi$ condition of Definition 1, the
+mixture boundary is a uniform boundary with crossing probability $\alpha$,
+$\mathbb{P}(\exists t \ge 1 : S_t \ge u(V_t)) \le \alpha$, that mixing over $\lambda \in \mathbb{R}$
+gives a two-sided bound directly, and the closed form (3.7) of the two-sided normal mixture
+boundary); proved here for sums of conditionally $1$-sub-Gaussian increments, with $V_n = n$,
+$l_0 = 1$ and every $\alpha > 0$. -/
 theorem measureReal_exists_normalMixtureBoundary_le_abs_sum_le (hX : StronglyAdapted ℱ X)
     (hSG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (X (i + 1)) 1 μ) {ρ : ℝ≥0} (hρ : 0 < ρ)
     {α : ℝ} (hα : 0 < α) :
@@ -210,8 +228,13 @@ where $u(v) = \sqrt{(v + \rho) \log ((v + \rho) / (\rho \alpha^2))}$. The value 
 used. For $n = 0$ the interval is empty, as $x / 0 = 0$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Appendix A.3,
-Proposition 5, Eq. (51) (states the boundary that gives these intervals). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+Eq. (2.1), p. 1058, and the text after it, p. 1059 (state the lower confidence sequence of
+radius $t^{-1} u_\alpha(V_t)$ below $\bar{X}_t$ given by a uniform boundary $u_\alpha$, and
+two-sided sequences from bounds on both tails), and §3.2, Eq. (3.7), p. 1065 (states the
+two-sided normal mixture boundary); the source does not state this interval. -/
 noncomputable def normalMixtureInterval (ρ : ℝ≥0) (α : ℝ) (x : ℕ → ℝ) (n : ℕ) : Set ℝ :=
   Set.Ioo ((∑ i ∈ Finset.range n, x (i + 1)) / n - normalMixtureBoundary ρ α n / n)
     ((∑ i ∈ Finset.range n, x (i + 1)) / n + normalMixtureBoundary ρ α n / n)
@@ -231,11 +254,16 @@ Then
 $$\mathbb{P}(\forall n \ge 1,\ m \in I_n) \ge 1 - \alpha.$$
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Appendix A.3,
-Proposition 5, Eq. (51) (states $\mathbb{P}(\forall t \ge 1,\ |S_t| < u(V_t)) \ge 1 - \alpha$ for
-$(S_t)$ and $(-S_t)$ sub-Gaussian with a variance process $(V_t)$, $\alpha \in (0, 1)$ and
-$\rho > 0$); proved here for $S_n = (X_1 - m) + \dots + (X_n - m)$ with conditionally
-$1$-sub-Gaussian increments, $V_n = n$, and every $\alpha > 0$. -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+Eq. (2.1), p. 1058, and the text after it, p. 1059 (state that a uniform boundary $u_\alpha$
+gives $\mathbb{P}(\forall t \ge 1 : \bar{X}_t - t^{-1} u_\alpha(V_t) \le \mu_t) \ge 1 - \alpha$,
+and two-sided sequences from bounds on both tails), and §3.2, Lemma 2 and Eq. (3.6),
+pp. 1064–1065, and Eq. (3.7), p. 1065 (state that the mixture boundary has crossing probability
+$\alpha$, for $\alpha \in (0, 1)$, and the closed form (3.7) of the two-sided normal mixture
+boundary); proved here for conditionally $1$-sub-Gaussian increments $X_{i+1} - m$, with
+$V_n = n$, $l_0 = 1$, every $\alpha > 0$ and the open interval. -/
 theorem le_measureReal_forall_mem_normalMixtureInterval (m : ℝ) (hX : StronglyAdapted ℱ X)
     (hSG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (fun ω ↦ X (i + 1) ω - m) 1 μ)
     {ρ : ℝ≥0} (hρ : 0 < ρ) {α : ℝ} (hα : 0 < α) :
@@ -271,8 +299,11 @@ $u(v) = \sqrt{(v + \rho) \log ((v + \rho) / (\rho \alpha^2))}$, has diameter $2 
 (for $n = 0$ both are $0$, as $x / 0 = 0$).
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Appendix A.3,
-Proposition 5, Eq. (51) (states the boundary that gives these intervals). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+Eq. (2.1), p. 1058, and the text after it, p. 1059 (state the confidence sequence of radius
+$t^{-1} u_\alpha(V_t)$); the source does not state this diameter. -/
 theorem diam_normalMixtureInterval (ρ : ℝ≥0) (α : ℝ) (x : ℕ → ℝ) (n : ℕ) :
     Metric.diam (normalMixtureInterval ρ α x n) = 2 * normalMixtureBoundary ρ α n / n := by
   have hu : 0 ≤ normalMixtureBoundary ρ α n / n :=
@@ -290,9 +321,12 @@ $\bar{x}_n = (x_1 + \dots + x_n) / n$ and
 $u(v) = \sqrt{(v + \rho) \log ((v + \rho) / (\rho \alpha^2))}$, tends to $0$ as $n \to \infty$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, §3.2, Eq. (14)
-and the text after it (state that the normal mixture boundary grows as
-$O(\sqrt{v \log v})$). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+the abstract, p. 1055 (states confidence sequences whose widths go to zero), and §3.2,
+p. 1065 (states the growth rate of the boundary (3.7) as $v \to \infty$); the source does not
+state this limit. -/
 theorem tendsto_diam_normalMixtureInterval {ρ : ℝ≥0} (hρ : 0 < ρ) {α : ℝ} (hα : 0 < α)
     (x : ℕ → ℝ) :
     Tendsto (fun n : ℕ => Metric.diam (normalMixtureInterval ρ α x n)) atTop (𝓝 0) := by

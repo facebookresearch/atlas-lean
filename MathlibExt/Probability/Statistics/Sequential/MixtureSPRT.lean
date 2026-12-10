@@ -54,8 +54,13 @@ p-value.
 
 ## References
 
-* R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-  tests*, arXiv:1512.04922v3.
+* R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+  Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+  <http://arxiv.org/pdf/1512.04922v3.pdf>, with pages of this v3 PDF: Section 3, equation (1)
+  and the definition after it, p. 12; Section 4, Definition 1, equation (3) and Theorem 1, p. 13,
+  and the remark after the proof of Theorem 1, p. 14; Section 5.2, equations (7)–(9), p. 18.
+  Section 6.1 (the two-stream normal model) is read in the unpaginated official arXiv HTML
+  rendering <https://arxiv.org/html/1512.04922>.
 -/
 
 @[expose] public section
@@ -79,9 +84,12 @@ of the pair is $f_\theta(w)/f_0(w)$.
 In Lean, $f_\theta$ is `gaussianPDFReal θ (2 * v)` evaluated at `w.2 - w.1`; for $v = 0$ both
 densities vanish and the ratio is $0 / 0 = 0$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 6.1 (the one-parameter family
-$f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt 2)\big)$ with $\sigma^2 = v$). -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf>, Section 6.1 of the unpaginated official arXiv HTML
+rendering <https://arxiv.org/html/1512.04922> (the one-parameter family
+$f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt 2)\big)$, $\sigma^2 = v$, of the law of
+a pair with the mean $(\mu_0 + \mu_1)/2$ held fixed). -/
 noncomputable def pairedContrastLR (v : ℝ≥0) (θ : ℝ) (w : ℝ × ℝ) : ℝ :=
   gaussianPDFReal θ (2 * v) (w.2 - w.1) / gaussianPDFReal 0 (2 * v) (w.2 - w.1)
 
@@ -96,10 +104,12 @@ and $w = (x, y)$, let $d = \theta / \sqrt{2v}$ be the standardized effect and
 $D = (y - x)/\sqrt{2v}$ the standardized difference. Then the likelihood ratio
 (`pairedContrastLR`) is $f_\theta(w)/f_0(w) = \exp(d D - d^2/2)$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 6.1 (the family
-$f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt 2)\big)$); the source does not write
-the ratio in this form. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf>, Section 6.1 of the unpaginated official arXiv HTML
+rendering <https://arxiv.org/html/1512.04922> (the family
+$f_\theta(w) \propto \phi\big((y - x - \theta)/(\sigma\sqrt 2)\big)$); the source does not write the
+ratio in this form. -/
 theorem pairedContrastLR_eq_exp {v : ℝ≥0} (hv : v ≠ 0) (θ : ℝ) (w : ℝ × ℝ) :
     pairedContrastLR v θ w = exp (θ / √(2 * (v : ℝ)) * ((w.2 - w.1) / √(2 * (v : ℝ))) -
       (θ / √(2 * (v : ℝ))) ^ 2 / 2) := by
@@ -122,9 +132,12 @@ both with variance $v$, then the ratio of their product density at $(x, y)$ to t
 with both means equal to $\mu$ is the likelihood ratio of the pair (`pairedContrastLR`),
 $f_\theta(x, y)/f_0(x, y)$, whatever the common mean $\mu$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 6.1 (states that, with $\mu = (\mu_0 + \mu_1)/2$ fixed, the
-law of a pair is the one-parameter family $f_\theta$ in $\theta = \mu_1 - \mu_0$). -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf>, Section 6.1 of the unpaginated official arXiv HTML
+rendering <https://arxiv.org/html/1512.04922> (states that, with $\mu = (\mu_0 + \mu_1)/2$ fixed
+arbitrarily, the law of a pair is the one-parameter family $f_\theta$ in $\theta = \mu_1 - \mu_0$);
+it is proved here as an identity of the two normal densities, with the means $\mu \mp \theta/2$. -/
 theorem gaussianPDFReal_mul_div_eq_pairedContrastLR {v : ℝ≥0} (hv : v ≠ 0) (μ θ x y : ℝ) :
     gaussianPDFReal (μ - θ / 2) v x * gaussianPDFReal (μ + θ / 2) v y /
         (gaussianPDFReal μ v x * gaussianPDFReal μ v y) =
@@ -165,18 +178,33 @@ the product is $1$ and $\Lambda_0 = H(\mathbb{R})$.
 
 In Lean, pairs are indexed from $0$: `ω i` is the pair $w_{i+1}$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, equation (7) (the mixture likelihood ratio
-$\int (f_\theta(s_n)/f_{\theta_0}(s_n))^n \, dH(\theta)$ of a one-parameter exponential family,
-written through the sample mean $s_n$, for a mixing distribution with an everywhere continuous
-positive density), with Section 6.1 (applies it to the pairs); it is defined here through the
-product of the ratios of the pairs, for every measure $H$. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 5.2, equation (7), p. 18
+(the mixture likelihood ratio $\int (f_\theta(s_n)/f_{\theta_0}(s_n))^n \, dH(\theta)$ of a
+one-parameter exponential family, written through the sample mean $s_n$, for a mixing distribution
+with an everywhere continuous positive density), and Section 6.1 of the unpaginated official arXiv
+HTML rendering <https://arxiv.org/html/1512.04922> (applies it to the pairs); it is defined here
+through the product of the ratios of the pairs, for every measure $H$. -/
 noncomputable def pairedMixtureLR (v : ℝ≥0) (H : Measure ℝ) (n : ℕ) (ω : ℕ → ℝ × ℝ) : ℝ :=
   ∫ θ, ∏ i ∈ range n, pairedContrastLR v θ (ω i) ∂H
 
-/- The product of the likelihood ratios of the first $n$ pairs, in terms of the standardized
-effect $d = \theta/\sqrt{2v}$ and the sum $S_n$ of the standardized differences
-$(y_i - x_i)/\sqrt{2v}$: it is $\exp(d S_n - n d^2 / 2)$. -/
+/-- **The likelihood ratio of the first $n$ pairs.** For a variance $v > 0$, an effect
+$\theta \in \mathbb{R}$, a horizon $n \ge 0$ and pairs $w_i = (x_i, y_i)$, let
+$d = \theta/\sqrt{2v}$ be the standardized effect and $S_n = \sum_{i=1}^{n} (y_i - x_i)/\sqrt{2v}$
+the sum of the first $n$ standardized differences. Then the product of the likelihood ratios of
+the first $n$ pairs (`pairedContrastLR`) is
+$\prod_{i=1}^{n} f_\theta(w_i)/f_0(w_i) = \exp(d S_n - n d^2/2)$.
+
+In Lean, `ω i` is the pair $w_{i+1}$.
+
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 5.2, p. 18 (the likelihood
+ratio $(f_\theta(s_n)/f_{\theta_0}(s_n))^n$ of $\theta$ against $\theta_0$ for a one-parameter
+exponential family), and Section 6.1 of the unpaginated official arXiv HTML rendering
+<https://arxiv.org/html/1512.04922> (the family of the pairs); the source does not state this
+form. -/
 theorem prod_pairedContrastLR {v : ℝ≥0} (hv : v ≠ 0) (θ : ℝ) (n : ℕ) (ω : ℕ → ℝ × ℝ) :
     ∏ i ∈ range n, pairedContrastLR v θ (ω i) =
       exp (θ / √(2 * (v : ℝ)) * ∑ i ∈ range n, ((ω i).2 - (ω i).1) / √(2 * (v : ℝ)) -
@@ -186,11 +214,20 @@ theorem prod_pairedContrastLR {v : ℝ≥0} (hv : v ≠ 0) (θ : ℝ) (n : ℕ) 
   congr 1
   ring
 
-/- **The mixture likelihood ratio as a mixture of exponential tilts.** For $v > 0$ and a mixing
-distribution $H$, the mixture likelihood ratio (`pairedMixtureLR`) of the first $n$ pairs is
-$\int \exp(d S_n - n d^2 / 2) \, dH'(d)$, where $H'$ is the law of the standardized effect
-$d = \theta/\sqrt{2v}$ under $H$ and $S_n$ is the sum of the first $n$ standardized differences
-$(y_i - x_i)/\sqrt{2v}$. -/
+/-- **The mixture likelihood ratio as a mixture of exponential tilts.** For a variance $v > 0$,
+a measure $H$ on $\mathbb{R}$, a horizon $n \ge 0$ and pairs $w_i = (x_i, y_i)$, the mixture
+likelihood ratio (`pairedMixtureLR`) of the first $n$ pairs is
+$\Lambda_n = \int \exp(d S_n - n d^2/2) \, dH'(d)$, where $H'$ is the image of $H$ under
+$\theta \mapsto \theta/\sqrt{2v}$ and $S_n = \sum_{i=1}^{n} (y_i - x_i)/\sqrt{2v}$ is the sum of
+the first $n$ standardized differences.
+
+In Lean, `ω i` is the pair $w_{i+1}$ and $H'$ is `H.map fun θ ↦ θ / √(2 * v)`.
+
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 5.2, equation (7), p. 18
+(the mixture likelihood ratio), and Section 6.1 of the unpaginated official arXiv HTML rendering
+<https://arxiv.org/html/1512.04922>; the source does not state this form. -/
 theorem pairedMixtureLR_eq_integral_map {v : ℝ≥0} (hv : v ≠ 0) (H : Measure ℝ) (n : ℕ)
     (ω : ℕ → ℝ × ℝ) :
     pairedMixtureLR v H n ω =
@@ -209,11 +246,12 @@ $$p_n = \frac{1}{\max\{1, \Lambda_1, \dots, \Lambda_n\}}.$$
 
 In particular $p_0 = 1$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Theorem 1(1) (the p-value $p_n = \inf\{\alpha : T(\alpha) \le n,
-\delta(\alpha) = 1\}$ of a sequential test) and equations (8)–(9) (the mSPRT
-$T(\alpha) = \inf\{n : \Lambda_n \ge \alpha^{-1}\}$); the source does not write this closed
-form. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 4, Theorem 1(1), p. 13 (the
+p-value $p_n = \inf\{\alpha : T(\alpha) \le n, \delta(\alpha) = 1\}$ of a sequential test), and
+Section 5.2, equations (8)–(9), p. 18 (the mSPRT
+$T(\alpha) = \inf\{n : \Lambda_n \ge \alpha^{-1}\}$); the source does not write this closed form. -/
 noncomputable def runningPValue {Ω : Type*} (Λ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   ((Icc 1 n).fold max 1 fun s ↦ Λ s ω)⁻¹
 
@@ -221,12 +259,26 @@ private theorem one_le_fold_max {Ω : Type*} (Λ : ℕ → Ω → ℝ) (n : ℕ)
     1 ≤ (Icc 1 n).fold max 1 fun s ↦ Λ s ω :=
   (le_fold_max _).2 (Or.inl le_rfl)
 
-/- The running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$ is positive. -/
+/-- **The running p-value is positive.** For every real process $(\Lambda_n)_{n \ge 1}$ and every
+time $n \ge 0$, the running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$
+(`runningPValue`) satisfies $p_n > 0$.
+
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 3, p. 12 (takes p-values to
+be $[0, 1]$-valued); the source does not state positivity. -/
 theorem runningPValue_pos {Ω : Type*} (Λ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     0 < runningPValue Λ n ω :=
   inv_pos.2 (one_pos.trans_le (one_le_fold_max Λ n ω))
 
-/- The running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$ is at most $1$. -/
+/-- **The running p-value is at most one.** For every real process $(\Lambda_n)_{n \ge 1}$ and
+every time $n \ge 0$, the running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$
+(`runningPValue`) satisfies $p_n \le 1$.
+
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 3, p. 12 (takes p-values to
+be $[0, 1]$-valued); the source does not state it for this closed form. -/
 theorem runningPValue_le_one {Ω : Type*} (Λ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     runningPValue Λ n ω ≤ 1 :=
   inv_le_one_of_one_le₀ (one_le_fold_max Λ n ω)
@@ -238,8 +290,10 @@ if and only if $\Lambda_s \ge 1/\alpha$ for some $1 \le s \le n$, that is, if an
 mSPRT at level $\alpha$, which stops at the first $s \ge 1$ with $\Lambda_s \ge 1/\alpha$, has
 stopped by time $n$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Theorem 1 and equations (8)–(9). -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 4, Theorem 1, p. 13, and
+Section 5.2, equations (8)–(9), p. 18; the source does not state this equivalence. -/
 theorem runningPValue_le_iff {Ω : Type*} (Λ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
     runningPValue Λ n ω ≤ α ↔ ∃ s ∈ Icc 1 n, α⁻¹ ≤ Λ s ω := by
@@ -249,8 +303,15 @@ theorem runningPValue_le_iff {Ω : Type*} (Λ : ℕ → Ω → ℝ) (n : ℕ) (�
   have : ¬ α⁻¹ ≤ 1 := not_le.2 ((one_lt_inv₀ hα0).2 hα1)
   simp [this]
 
-/- The running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$ is nonincreasing in
-$n$. -/
+/-- **The running p-value is nonincreasing.** For every real process $(\Lambda_n)_{n \ge 1}$ and
+every outcome, the running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$
+(`runningPValue`) is nonincreasing in $n$: $p_n \le p_m$ for $m \le n$.
+
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 4, the remark after the
+proof of Theorem 1, p. 14 (states that the p-value of Theorem 1(1) is almost surely monotonically
+non-increasing in $n$). -/
 theorem runningPValue_antitone {Ω : Type*} (Λ : ℕ → Ω → ℝ) (ω : Ω) :
     Antitone fun n ↦ runningPValue Λ n ω := by
   intro m n hmn
@@ -270,8 +331,16 @@ private theorem measurable_fold_max {Ω : Type*} {m : MeasurableSpace Ω} {f : �
     simp only [fold_insert ha]
     exact (hf a (mem_insert_self a S)).max (ih fun i hi ↦ hf i (mem_insert_of_mem hi))
 
-/- The running p-value of an adapted process is adapted: `p_n` is a measurable function of
-`Λ_1, …, Λ_n`. -/
+/-- **The running p-value of an adapted process is adapted.** Let $(\mathcal{G}_n)_{n \ge 0}$
+be a filtration and $(\Lambda_n)_{n \ge 0}$ a real process with each $\Lambda_n$
+$\mathcal{G}_n$-measurable (`StronglyAdapted`). Then each running p-value
+$p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$ (`runningPValue`) is $\mathcal{G}_n$-measurable.
+
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 3, p. 12 (requires a fixed
+horizon p-value at time $n$ to be $\mathcal{F}_n$-measurable); the source does not state it for this
+closed form. -/
 theorem stronglyAdapted_runningPValue {Ω : Type*} {m0 : MeasurableSpace Ω}
     {𝒢 : Filtration ℕ m0} {Λ : ℕ → Ω → ℝ} (hΛ : StronglyAdapted 𝒢 Λ) :
     StronglyAdapted 𝒢 (runningPValue Λ) := by
@@ -292,9 +361,11 @@ $$P(\exists n \ge 0,\ p_n \le \alpha) \le \max\{\alpha, 0\}.$$
 
 In Lean, the bound is `ENNReal.ofReal α`, which is $0$ for $\alpha < 0$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Theorem 1(1) (the p-value of a sequential test is
-always valid) and equations (8)–(9) (the mSPRT); the source does not state this version for
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 4, Theorem 1(1), p. 13 (the
+p-value of a sequential test is always valid), and Section 5.2, equations (8)–(9) and the type I
+error statement after them, p. 18 (the mSPRT); the source does not state this version for
 e-processes. -/
 theorem measure_exists_runningPValue_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {𝒢 : Filtration ℕ m0} {Λ : ℕ → Ω → ℝ}
@@ -328,10 +399,12 @@ measurability of $p_T$ is claimed.
 
 The time $T$ takes finite values; infinite times are not covered.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Definition 1 (always valid p-values, defined
-through stopping times that may be infinite) and Theorem 1(1); the source does not state this
-version for e-processes or for random times that are not stopping times. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 4, Definition 1 and equation
+(3), p. 13 (always valid p-values, defined through stopping times that may be infinite), and Theorem
+1(1), p. 13; the source does not state this version for e-processes or for random times that are not
+stopping times. -/
 theorem isValidPValue_runningPValue_at {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {𝒢 : Filtration ℕ m0} {Λ : ℕ → Ω → ℝ}
     (hΛ : IsEProcess P 𝒢 Λ) (T : Ω → ℕ) :
@@ -356,10 +429,13 @@ nonnegative supermartingale for $(\mathcal{F}_n)$ with $\mathbb{E}[\Lambda_0] = 
 
 In Lean, the pairs are the coordinates of `ω : ℕ → ℝ × ℝ`, `ω i` being $(X_{i+1}, Y_{i+1})$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 5.2 (the threshold $\alpha^{-1}$ controls the type I error
-"via standard martingale techniques") and Section 6.1; the source does not state the
-supermartingale property. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 5.2, p. 18 (the threshold
+$\alpha^{-1}$ controls the type I error "via standard martingale techniques"), and Section 6.1 of
+the unpaginated official arXiv HTML rendering <https://arxiv.org/html/1512.04922> (the two-stream
+normal model and the filtration of the pairs); the source does not state the supermartingale
+property. -/
 theorem isTestSupermartingale_pairedMixtureLR (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (H : Measure ℝ)
     [IsProbabilityMeasure H] :
     IsTestSupermartingale (pairedGaussianNullLaw μ v) (observationFiltration (ℝ × ℝ))
@@ -386,11 +462,13 @@ $\Lambda_n = \int \prod_{i=1}^{n} f_\theta(w_i)/f_0(w_i)\, dH(\theta)$ (`pairedM
 adapted to the filtration of the pairs: $p_n$ is a measurable function of the first $n$ pairs
 $w_1, \dots, w_n$ (`observationFiltration`).
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 3 (defines a fixed horizon p-value at
-time $n$ as a $[0, 1]$-valued, $\mathcal{F}_n$-measurable random variable satisfying (1)) and
-Section 6.1 (the filtration generated by the pairs); the source does not state this
-measurability. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 3, equation (1) and the
+definition after it, p. 12 (a fixed horizon p-value at time $n$ is a $[0, 1]$-valued,
+$\mathcal{F}_n$-measurable random variable satisfying (1)), and Section 6.1 of the unpaginated
+official arXiv HTML rendering <https://arxiv.org/html/1512.04922> (the filtration generated by the
+pairs); the source does not state this measurability. -/
 theorem stronglyAdapted_runningPValue_pairedMixtureLR {v : ℝ≥0} (hv : v ≠ 0) (H : Measure ℝ)
     [IsProbabilityMeasure H] :
     StronglyAdapted (observationFiltration (ℝ × ℝ)) (runningPValue (pairedMixtureLR v H)) :=
@@ -409,16 +487,19 @@ the running p-value (`runningPValue`). Then for every real $\alpha$,
 
 $$P(\exists n \ge 0,\ p_n \le \alpha) \le \max\{\alpha, 0\}.$$
 
-The source restricts $H$ to distributions with an everywhere continuous positive density, and
-defines always validity through stopping times that may be infinite (its Definition 1); it is
-proved here for every probability measure $H$, as a bound on the event that $p_n \le \alpha$ at
-some finite time $n$. In Lean, `ω i` is the pair $(X_{i+1}, Y_{i+1})$ and the bound is
-`ENNReal.ofReal α`.
+The likelihood ratio depends on the pairs only through the differences $Y_i - X_i$, and the bound
+holds for every common mean $\mu$: the null hypothesis $\mu_0 = \mu_1$ is composite. The source
+restricts $H$ to distributions with an everywhere continuous positive density, and defines always
+validity through stopping times that may be infinite (its Definition 1); it is proved here for
+every probability measure $H$, as a bound on the event that $p_n \le \alpha$ at some finite time
+$n$. In Lean, `ω i` is the pair $(X_{i+1}, Y_{i+1})$ and the bound is `ENNReal.ofReal α`.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 6.1 (states that the p-value derived from this mSPRT is
-always valid for the composite null hypothesis $\theta = 0$), with Definition 1, Theorem 1 and
-equations (7)–(9). -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 6.1 of the unpaginated
+official arXiv HTML rendering <https://arxiv.org/html/1512.04922> (states that the p-value derived
+from this mSPRT is always valid for the composite null hypothesis $\theta = 0$), with Section 4,
+Definition 1 and Theorem 1, p. 13, and Section 5.2, equations (7)–(9), p. 18. -/
 theorem measure_exists_runningPValue_pairedMixtureLR_le (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0)
     (H : Measure ℝ) [IsProbabilityMeasure H] (α : ℝ) :
     pairedGaussianNullLaw μ v {ω | ∃ n, runningPValue (pairedMixtureLR v H) n ω ≤ α} ≤
@@ -432,8 +513,11 @@ running p-value $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$), for every $\a
 probability that $p_n \le \alpha$ at some time $n \ge 0$, that is, that the mSPRT at level
 $\alpha$ ever rejects, is at most $\alpha$.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Section 6.1. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 6.1 of the unpaginated
+official arXiv HTML rendering <https://arxiv.org/html/1512.04922>, with Section 5.2, equations
+(8)–(9), p. 18. -/
 theorem measureReal_exists_runningPValue_pairedMixtureLR_le (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0)
     (H : Measure ℝ) [IsProbabilityMeasure H] {α : ℝ} (hα : 0 ≤ α) :
     (pairedGaussianNullLaw μ v).real {ω | ∃ n, runningPValue (pairedMixtureLR v H) n ω ≤ α} ≤
@@ -447,13 +531,15 @@ $v > 0$, any probability measure $H$ mixing the effects, running p-value
 $p_n = 1/\max\{1, \Lambda_1, \dots, \Lambda_n\}$ of the mixture likelihood ratio), let $T$ be any
 map from the sequences of pairs to $\mathbb{N}$, not necessarily a stopping time or measurable.
 Then for every $\alpha \in [0, 1]$ the set of outcomes with $p_T \le \alpha$ has outer measure at
-most $\alpha$ (`IsValidPValue`). No measurability of $p_T$ is claimed; for a measurable $T$,
-$p_T$ is a random variable (`stronglyAdapted_runningPValue_pairedMixtureLR`).
+most $\alpha$ (`IsValidPValue`). No measurability of $p_T$ is claimed.
 
 The source's Definition 1 also allows infinite stopping times, which are not covered here.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-tests*, arXiv:1512.04922v3, Definition 1 and Section 6.1. -/
+Source: R. Johari, L. Pekelis and D. Walsh, *Always Valid Inference: Continuous Monitoring of A/B
+Tests*, arXiv preprint arXiv:1512.04922v3, 2019, DOI 10.48550/arXiv.1512.04922,
+<http://arxiv.org/pdf/1512.04922v3.pdf> (pages of this v3 PDF), Section 4, Definition 1 and equation
+(3), p. 13, and Section 6.1 of the unpaginated official arXiv HTML rendering
+<https://arxiv.org/html/1512.04922>. -/
 theorem isValidPValue_runningPValue_pairedMixtureLR_at (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0)
     (H : Measure ℝ) [IsProbabilityMeasure H] (T : (ℕ → ℝ × ℝ) → ℕ) :
     IsValidPValue (pairedGaussianNullLaw μ v)
