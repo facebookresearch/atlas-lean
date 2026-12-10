@@ -165,4 +165,123 @@ theorem exec_consC {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List 
   funext r
   cases r <;> simp [Function.update_apply, wr_append2, *]
 
+theorem Exec.cast_start {body : Pr → Cm} {Ret : Bool → List Bool → List Bool → Prop} {n : ℕ}
+    {c : Cm} {s s' t : Regs Reg} (h : Exec body Ret B n c s' t) (e : s = s') :
+    Exec body Ret B n c s t := e ▸ h
+
+include hmsg in
+theorem exec_consBody {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
+    {m a rest : List Bool} {f : Bool}
+    (hT2 : u .T2 = delimit m ++ delimit a ++ rest) (hWR : u .WR = wr x w p) (hOK : u .OK = [f])
+    (hMC : u .MC = []) (hWR2 : u .WR2 = []) (hW : u .W = []) (hO : u .O = []) (hMO : u .MO = [])
+    (hE : u .E = []) (hEQ : u .EQ = []) (hY1 : u .Y1 = [])
+    (hn : n + 30 ≤ B) (hL : L + 20 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u)
+    (hT : (delimit a ++ delimit m ++ u .T).length ≤ L)
+    (hWRL : (wr x w (p ++ [m, a])).length ≤ L)
+    (hVL : (encL (Vmsg (x, w, p))).length ≤ L) :
+    Exec body Ω.Ret B n consBody u
+      (update (update (update (update u .T2 rest) .T (delimit a ++ delimit m ++ u .T)) .WR
+        (wr x w (p ++ [m, a]))) .OK [f && decide (Vmsg (x, w, p) = m)]) := by
+  have hA := exec_consA hmsg (B := B) (n := n + 1) (L := L) (rest := delimit a ++ rest)
+    (by rw [hT2, List.append_assoc]) hWR hMC hWR2 hW hO hMO hE hEQ hY1 (by omega) (by omega)
+    h1L hs hVL
+  have fT2 := hs .T2
+  rw [hT2] at fT2
+  simp only [List.length_append, length_delimit] at fT2
+  have hbA : Bd L (update (update (update u .T2 (delimit a ++ rest)) .MC m) .EQ
+      [decide (Vmsg (x, w, p) = m)]) := by bdt
+  have hB := exec_consB (Ω := Ω) (B := B) (n := n + 1) (L := L) (f := f)
+    (e := decide (Vmsg (x, w, p) = m)) (by simp [Function.update_apply, hOK])
+    (by simp [Function.update_apply]) (by omega) (by omega) h1L hbA
+  have hbB : Bd L (update (update (update (update (update u .T2 (delimit a ++ rest)) .MC m) .EQ
+      [decide (Vmsg (x, w, p) = m)]) .OK [f && decide (Vmsg (x, w, p) = m)]) .EQ []) := by
+    intro r; have hr := hbA r; cases r <;> simp [Function.update_apply] at hr ⊢ <;> omega
+  have hC := exec_consC (Ω := Ω) (B := B) (n := n) (L := L) (p := p) (m := m) (a := a)
+    (rest := rest) (by simp [Function.update_apply]) (by simp [Function.update_apply, hWR])
+    (by simp [Function.update_apply]) (by simp [Function.update_apply, hY1]) (by omega)
+    (by omega) h1L hbB (by simpa [Function.update_apply] using hT) hWRL
+  refine Exec.seq hA (Exec.seq hB (hC.cast ?_))
+  funext r
+  cases r <;> simp [Function.update_apply, *]
+
+/-- **Stack form of a transcript.** `rep ps` holds the self-delimiting blocks of the entries of
+`tr ps`, the last entry on top. -/
+def rep (ps : List (List Bool × List Bool)) : List Bool :=
+  ((tr ps).reverse.map delimit).flatten
+
+theorem rep_append (ps : List (List Bool × List Bool)) (m a : List Bool) :
+    rep (ps ++ [(m, a)]) = delimit a ++ delimit m ++ rep ps := by
+  simp [rep, tr_append]
+
+theorem length_wr_append (x w : List Bool) (p : List (List Bool)) :
+    ∀ q : List (List Bool), (wr x w (p ++ q)).length =
+      (wr x w p).length + (q.map fun e => (delimit (encL e)).length).sum
+  | [] => by simp
+  | e :: q => by
+    rw [show p ++ e :: q = (p ++ [e]) ++ q by simp, length_wr_append x w (p ++ [e]) q,
+      wr_append]
+    simp; omega
+
+theorem length_rep_append (ps qs : List (List Bool × List Bool)) :
+    (rep (ps ++ qs)).length = (rep ps).length + (rep qs).length := by
+  simp [rep, tr, List.length_flatten, List.sum_append, Nat.add_comm]
+
+include hmsg in
+theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × List Bool))
+    (hn : n + 31 ≤ B) (hL : L + 20 ≤ B) (h1L : 1 ≤ L)
+    (hV : ∀ p, (wr x w p).length ≤ (wr x w (tr ps)).length →
+      (encL (Vmsg (x, w, p))).length ≤ L)
+    (hWRL : (wr x w (tr ps)).length ≤ L) (hRep : (rep ps).length ≤ L) :
+    ∀ (qs pre : List (List Bool × List Bool)) (u : Regs Reg) (f : Bool), pre ++ qs = ps →
+      u .T2 = ((tr qs).map delimit).flatten → u .T = rep pre → u .WR = wr x w (tr pre) →
+      u .OK = [f] → u .MC = [] → u .WR2 = [] → u .W = [] → u .O = [] → u .MO = [] →
+      u .E = [] → u .EQ = [] → u .Y1 = [] → Bd L u →
+      Exec body Ω.Ret B n (.whl .T2 true true consBody) u
+        (update (update (update (update u .T2 []) .T (rep ps)) .WR (wr x w (tr ps))) .OK
+          [f && consP Vmsg x w (tr pre) qs])
+  | [], pre, u, f, hps, hT2, hT, hWR, hOK, _, _, _, _, _, _, _, _, hs => by
+    simp only [List.append_nil] at hps
+    subst hps
+    refine (Exec.whlF (by rw [hT2]; rfl) ⟨by omega, hs.mono (by omega)⟩).cast ?_
+    funext r
+    cases r <;> simp [consP, tr, *]
+  | (m, a) :: rest, pre, u, f, hps, hT2, hT, hWR, hOK, hMC, hWR2, hW, hO, hMO, hE, hEQ, hY1,
+      hs => by
+    have hps' : (pre ++ [(m, a)]) ++ rest = ps := by simpa using hps
+    have hle : (wr x w (tr pre ++ [m, a])).length ≤ (wr x w (tr ps)).length := by
+      rw [← hps', show tr (pre ++ [(m, a)] ++ rest) = (tr pre ++ [m, a]) ++ tr rest
+        by simp [tr]]
+      rw [length_wr_append x w (tr pre ++ [m, a])]; omega
+    have hle0 : (wr x w (tr pre)).length ≤ (wr x w (tr ps)).length := by
+      refine le_trans ?_ hle
+      rw [length_wr_append x w (tr pre) [m, a]]; omega
+    have hRep' : (rep (pre ++ [(m, a)])).length ≤ L := by
+      refine le_trans ?_ hRep
+      rw [← hps', length_rep_append (pre ++ [(m, a)]) rest]; omega
+    have hb := exec_consBody hmsg (B := B) (n := n + 1) (L := L) (p := tr pre) (m := m) (a := a)
+      (rest := ((tr rest).map delimit).flatten) (f := f)
+      (by rw [hT2]; simp [tr]) hWR hOK hMC hWR2 hW hO hMO hE hEQ hY1 (by omega) hL h1L hs
+      (by rw [hT, ← rep_append]; exact hRep') (le_trans hle hWRL) (hV _ hle0)
+    have ih := exec_consLoop x w ps hn hL h1L hV hWRL hRep rest (pre ++ [(m, a)])
+      (update (update (update (update u .T2 ((tr rest).map delimit).flatten) .T
+        (delimit a ++ delimit m ++ u .T)) .WR (wr x w (tr pre ++ [m, a]))) .OK
+        [f && decide (Vmsg (x, w, tr pre) = m)])
+      (f && decide (Vmsg (x, w, tr pre) = m)) hps' (by simp [Function.update_apply])
+      (by simp [Function.update_apply, hT, rep_append])
+      (by simp [Function.update_apply, tr_append])
+      (by simp [Function.update_apply]) (by simp [Function.update_apply, hMC])
+      (by simp [Function.update_apply, hWR2]) (by simp [Function.update_apply, hW])
+      (by simp [Function.update_apply, hO]) (by simp [Function.update_apply, hMO])
+      (by simp [Function.update_apply, hE]) (by simp [Function.update_apply, hEQ])
+      (by simp [Function.update_apply, hY1])
+      (by
+        intro r; have hr := hs r
+        have h1 := le_trans hle hWRL
+        have h2 := hRep'
+        rw [rep_append] at h2
+        cases r <;> simp [Function.update_apply, tr_append, hT, hT2, tr] at hr h1 h2 ⊢ <;> omega)
+    refine .whlT (by rw [hT2]; simp [tr]; cases m <;> rfl) hb (ih.cast ?_)
+    funext r
+    cases r <;> simp [Function.update_apply, consP, tr_append, Bool.and_assoc]
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
