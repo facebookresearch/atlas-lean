@@ -59,7 +59,8 @@ open scoped Pointwise
 /-- Abbreviation for the countably infinite-dimensional `𝔽₂`-vector space `ℕ →₀ ZMod 2`. -/
 abbrev VecF2 : Type := ℕ →₀ ZMod 2
 
-/-- Automorphism group `Aut(𝔽₂^(ℕ), +, 0)`. -/
+/-- The automorphism group $\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$, that is
+`RelAut vecF2Structure`. -/
 abbrev VecF2Aut : Type := RelAut vecF2Structure
 
 namespace VecF2
@@ -123,7 +124,7 @@ theorem zsm_add_right (c : ZMod 2) (u v : VecF2) :
     zsm c (u + v) = zsm c u + zsm c v := by
   rcases zmod2_eq_zero_or_one c with rfl | rfl <;> simp [zsm]
 
-/-- Standard basis vector `e_i` of `VecF2`. -/
+/-- The standard basis vector $e_i$ of `VecF2` (`Finsupp.single i 1`). -/
 noncomputable def stdBasis (i : ℕ) : VecF2 := Finsupp.single i 1
 
 theorem stdBasis_injective : Function.Injective stdBasis := fun i j h => by
@@ -133,8 +134,8 @@ theorem stdBasis_injective : Function.Injective stdBasis := fun i j h => by
   rw [h, h0] at h1
   exact zero_ne_one h1
 
-/-- A finite subset `W ⊆ VecF2` is an `𝔽₂`-linear subspace iff it contains `0` and is closed under
-addition. -/
+/-- A finite set $W$ of vectors of `VecF2` is an $\mathbb{F}_2$-linear subspace: $0 \in W$ and
+$u + v \in W$ for all $u, v \in W$. -/
 def IsSubspace2 (W : Finset VecF2) : Prop :=
   (0 : VecF2) ∈ W ∧ ∀ u ∈ W, ∀ v ∈ W, u + v ∈ W
 
@@ -149,7 +150,8 @@ theorem IsSubspace2.sum_mem {ι : Type*} {W : Finset VecF2} (hW : IsSubspace2 W)
     exact hW.2 _ (hf a (Finset.mem_insert_self a t)) _
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-/-- `𝔽₂`-linear span `addSpan S` of a finite set `S ⊆ VecF2`: all subset sums of `S`. -/
+/-- The $\mathbb{F}_2$-linear span of a finite set $S$ of vectors of `VecF2`: all sums
+$\sum_{v \in T} v$ over subsets $T \subseteq S$. -/
 noncomputable def addSpan (S : Finset VecF2) : Finset VecF2 :=
   S.powerset.image fun T => ∑ v ∈ T, v
 
@@ -266,8 +268,9 @@ theorem modular_drop_addSpan {C C' H : Finset VecF2}
 
 /-! ### Separating functionals, transvections, and back-and-forth extension -/
 
-/-- Construct an involutive transvection `v ↦ v + zsm (φ v) d` in `VecF2Aut` whenever `φ` is
-additive and `φ d = 0`. -/
+/-- For an additive map $\varphi$ from `VecF2` to $\mathbb{F}_2$ and a vector $d$ with
+$\varphi(d) = 0$, the involutive automorphism $v \mapsto v + \varphi(v)\,d$ of
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 noncomputable def transvectionAut (φ : VecF2 → ZMod 2) (hφ_add : ∀ u v, φ (u + v) = φ u + φ v)
     (d : VecF2) (hφd : φ d = 0) : VecF2Aut :=
   have hφ0 : φ 0 = 0 := by
@@ -416,8 +419,9 @@ private theorem exists_sep_functional :
         · exact hx k (Finset.mem_biUnion.mpr ⟨w, by simp, hkw⟩)
         · exact hx k (Finset.mem_biUnion.mpr ⟨u₀, by simp [hu₀W], hku₀⟩)
 
-/-- Move any vector `w ∉ A₀` to a fresh coordinate basis vector `stdBasis k` (where `k` is outside
-all supports of `A₀ ∪ {w}`) while fixing `A₀` pointwise, via two involutive transvections. -/
+/-- Let $A_0$ be a finite subspace (`IsSubspace2`), $w \notin A_0$, and $k$ an index with $u_k = 0$
+for every $u \in A_0$ and $w_k = 0$. Then some automorphism of $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$
+fixes $A_0$ pointwise and sends $w$ to $e_k$ (`stdBasis k`). -/
 theorem exists_aut_move_to_fresh_basis {A₀ : Finset VecF2} (hA₀ : IsSubspace2 A₀)
     {w : VecF2} (hw : w ∉ A₀) {k : ℕ}
     (hk_A₀ : ∀ u ∈ A₀, u k = 0) (hk_w : w k = 0) :
@@ -516,8 +520,10 @@ private theorem exists_codim_one_step {C A : Finset VecF2}
     exact Nat.not_lt.mpr (hA₀_max W₁ hW₁_mem) hlt_W₁
   exact ⟨A₀, a₀, hA₀_sub, hCA₀, Finset.card_lt_card hA₀_ssub, ha₀A, ha₀_not, hW₁_eq_A.symm, hdisj⟩
 
-/-- **Back-and-forth homogeneity of `(𝔽₂^(ℕ), +, 0)`.** Every injective additive map defined on a
-finite subspace `A ⊆ VecF2` extends to a global automorphism `g : VecF2Aut`. -/
+/-- **Extension of linear isomorphisms between finite subspaces.** Let $A$ be a finite subspace of
+`VecF2` (`IsSubspace2`) and let $f$ be additive on $A$ ($f(u + v) = f(u) + f(v)$ for $u, v \in A$)
+and injective on $A$. Then some $g \in \mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ satisfies
+$g \cdot a = f(a)$ for every $a \in A$. -/
 theorem exists_relAut_extending {A : Finset VecF2} (hA : IsSubspace2 A)
     {f : VecF2 → VecF2} (hf_add : ∀ u ∈ A, ∀ v ∈ A, f (u + v) = f u + f v)
     (hf_inj : Set.InjOn f (A : Set VecF2)) :
@@ -852,7 +858,9 @@ private theorem extendFromBasis_add {A B : Finset VecF2}
     extendFromBasis_spec hA hB hmemA hsurjA hinjA ws hb₂ m₂,
     hsum_eq ws]
 
-/-- Axiom `exists_fresh` for `(𝔽₂^(ℕ), +, 0)`. -/
+/-- Let $C$, $A$, $B$ be finite sets of vectors, each equal to its `addSpan`. Then some automorphism
+of $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ fixes $C$ pointwise and maps $A \setminus C$ to a set
+disjoint from $B \setminus C$. -/
 theorem exists_fresh_vecF2 {C A B : Finset VecF2}
     (hC : addSpan C = C) (_hA : addSpan A = A) (_hB : addSpan B = B) :
     ∃ g : VecF2Aut, (∀ c ∈ C, g • c = c) ∧ Disjoint ((A \ C).image (g • ·)) (B \ C) := by
@@ -958,7 +966,10 @@ theorem exists_fresh_vecF2 {C A B : Finset VecF2}
     simp only [Bool.false_eq_true, ↓reduceIte, Finset.sum_const_zero, add_zero] at ha_notC
     exact ha_notC hc
 
-/-- Axiom `exists_fixing_eq_of_agree` for `(𝔽₂^(ℕ), +, 0)`. -/
+/-- Let $A$, $B$ be finite sets of vectors, each equal to its `addSpan`, and let $g_1, g_2$ be
+automorphisms such that for every $u \in A$: $g_1 u \in B \iff g_2 u \in B$, and $g_1 u \in B$
+implies $g_1 u = g_2 u$. Then some automorphism $\sigma$ fixes $B$ pointwise and satisfies
+$\sigma(g_1 u) = g_2 u$ for every $u \in A$. -/
 theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
     (hB : addSpan B = B) (hA : addSpan A = A) (g₁ g₂ : VecF2Aut)
     (hagree : ∀ u ∈ A, (g₁ • u ∈ B ↔ g₂ • u ∈ B) ∧ (g₁ • u ∈ B → g₁ • u = g₂ • u)) :
@@ -1073,7 +1084,9 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
       · rfl
     exact hgoal_rhs.symm
 
-/-- Axiom `support_inter` for `(𝔽₂^(ℕ), +, 0)`. -/
+/-- Let $U$, $S$ be finite sets of vectors, each equal to its `addSpan`. Every automorphism of
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ fixing $U \cap S$ pointwise lies in the subgroup generated by
+the pointwise stabilizers of $U$ and of $S$. -/
 theorem support_inter_vecF2 {U S : Finset VecF2}
     (hU : addSpan U = U) (hS : addSpan S = S) (g : VecF2Aut)
     (hg : ∀ u ∈ U, u ∈ S → g • u = u) :
@@ -1225,7 +1238,9 @@ theorem support_inter_vecF2 {U S : Finset VecF2}
   rw [hg_eq]
   exact Subgroup.mul_mem _ hγ_mem hrem_mem
 
-/-- Axiom `exists_universal` for `(𝔽₂^(ℕ), +, 0)`. -/
+/-- For every $N \in \mathbb{N}$ there is a finite set $S_0$ equal to its `addSpan`, with
+$|S_0| \le 2^N$, such that every finite set $S$ equal to its `addSpan` with $|S| \le N$ is mapped
+into $S_0$ by some automorphism. -/
 theorem exists_universal_vecF2 (N : ℕ) :
     ∃ S₀ : Finset VecF2, addSpan S₀ = S₀ ∧ S₀.card ≤ 2 ^ N ∧
       ∀ S : Finset VecF2, addSpan S = S → S.card ≤ N → ∃ g : VecF2Aut, S.image (g • ·) ⊆ S₀ := by
@@ -1314,7 +1329,8 @@ theorem exists_universal_vecF2 (N : ℕ) :
     · exact subset_addSpan E
         (Finset.mem_image_of_mem stdBasis (Finset.mem_range.mpr (lt_of_lt_of_le i.2 hmN)))
 
-/-- **The non-distributive `ModClosureSystem` on `(𝔽₂^(ℕ), +, 0)`.** -/
+/-- The `ModClosureSystem` on $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ with closure `addSpan`,
+closure-size bound $n \mapsto 2^n$ and universal-container bound $N \mapsto 2^N$. -/
 noncomputable def modClosureSystem_vecF2 : ModClosureSystem VecF2Aut VecF2 where
   cl := addSpan
   subset_cl := subset_addSpan
@@ -1344,12 +1360,14 @@ instance instDclNominalSetDataWordVecF2 (S : Type*) :
   finiteSupport w := ⟨wordAtoms w.toList, fun _ hg => DataWord.ext
     (actWord_eq_self_of_fix_wordAtoms fun _ ha => hg (Finset.mem_coe.mpr ha))⟩
 
-/-- Orbit upper bound `q * 2 ^ r * 2 ^ (2 ^ r)` on `Config Q VecF2 r` under `VecF2Aut`. -/
+/-- The number $q \cdot 2^r \cdot 2^{2^r}$; `hasAtMostOrbits_config_vecF2` shows that it bounds the
+orbits of `Config Q VecF2 r` when $q = |Q|$. -/
 def vecF2ConfigOrbitBound (q r : ℕ) : ℕ :=
   q * 2 ^ r * 2 ^ (2 ^ r)
 
-/-- Configurations `Config Q VecF2 r` have at most `Nat.card Q * 2 ^ r * 2 ^ (2 ^ r)` orbits under
-`VecF2Aut`, classified by control state, `isSome` mask, and subset-sum vanishing profile. -/
+/-- For a finite state type $Q$ and $r \in \mathbb{N}$, the configurations `Config Q VecF2 r` form
+at most $|Q| \cdot 2^r \cdot 2^{2^r}$ orbits under
+$\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 theorem hasAtMostOrbits_config_vecF2 (Q : Type*) [Finite Q] (r : ℕ) :
     HasAtMostOrbits VecF2Aut (Set.univ : Set (Config Q VecF2 r))
       (vecF2ConfigOrbitBound (Nat.card Q) r) := by
@@ -1528,16 +1546,19 @@ private theorem card_clSupp_configVecF2FSSet_le {S Q : Type*} {r : ℕ}
     _ ≤ 2 ^ c.atoms.card := VecF2.card_addSpan_le c.atoms
     _ ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) c.card_atoms_le
 
-/-- Explicit elementary orbit upper bound for the Myhill–Nerode quotient of a pair of complementary
-NRAs with `(q₁, r₁)` and `(q₂, r₂)` states and registers over `(𝔽₂^(ℕ), +, 0)`. -/
+/-- The number $\mathrm{modSplitOrbitBound}(n \mapsto 2^n,\ n \mapsto 2^n,\ l,\ d)$
+(`ModClosureSystem.modSplitOrbitBound`) with
+$l = \mathrm{vecF2ConfigOrbitBound}(q_1, r_1) + \mathrm{vecF2ConfigOrbitBound}(q_2, r_2)$ and
+$d = 2^{\max(r_1, r_2)}$. -/
 def vecF2NerodeOrbitBound (q₁ r₁ q₂ r₂ : ℕ) : ℕ :=
   ModClosureSystem.modSplitOrbitBound (2 ^ ·) (2 ^ ·)
     (vecF2ConfigOrbitBound q₁ r₁ + vecF2ConfigOrbitBound q₂ r₂)
     (2 ^ max r₁ r₂)
 
-/-- **Fixed-height elementary upper bound on `vecF2NerodeOrbitBound`.** Bounded explicitly by a
-5-fold exponential in `N = q₁ + r₁ + q₂ + r₂ + 1` (fixed height independent of `(q₁, r₁, q₂, r₂)`,
-never a variable-height tower). -/
+/-- **Fixed-height elementary bound on `vecF2NerodeOrbitBound`.** For all
+$q_1, r_1, q_2, r_2 \in \mathbb{N}$, with $d = 2^{\max(r_1, r_2)}$,
+$a = q_1 + r_1 + 2^{r_1} + q_2 + r_2 + 2^{r_2} + 1$ and $E = 2d\,\big(a + d + 2d^2(2d^2 + 1)\big)$,
+we have $\mathrm{vecF2NerodeOrbitBound}(q_1, r_1, q_2, r_2) \le 2^{2^{a + d(2^{2^E} + 1)}}$. -/
 theorem vecF2NerodeOrbitBound_le_elementary (q₁ r₁ q₂ r₂ : ℕ) :
     let d := 2 ^ max r₁ r₂
     let a := q₁ + r₁ + 2 ^ r₁ + q₂ + r₂ + 2 ^ r₂ + 1
@@ -1571,11 +1592,12 @@ theorem vecF2NerodeOrbitBound_le_elementary (q₁ r₁ q₂ r₂ : ℕ) :
       _ = 2 ^ (A₁ + A₂) * 2 := (Nat.mul_two _).symm
   exact ModClosureSystem.modSplitOrbitBound_pow2_le_elementary hl
 
-/-- **Semantic Deterministic Collapse over `(𝔽₂^(ℕ), +, 0)` (explicit orbit bound).** For every
-complementary pair of nondeterministic register automata `A` (`Q₁`, `r₁` registers) and `B` (`Q₂`,
-`r₂` registers) over `vecF2Structure` (`B.language = A.languageᶜ`), the Myhill–Nerode quotient of
-`A.language` has at most `vecF2NerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` orbits under
-`Aut(𝔽₂^(ℕ), +, 0)`. -/
+/-- **Orbit bound for the Myhill–Nerode quotient over $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** Let
+$A$ and $B$ be register automata over `vecF2Structure` with finite state types $Q_1$, $Q_2$ and
+$r_1$, $r_2$ registers, such that the language of $B$ is the complement of the language of $A$. Then
+the Myhill–Nerode quotient of the language of $A$ has at most
+$\mathrm{vecF2NerodeOrbitBound}(|Q_1|, r_1, |Q_2|, r_2)$ orbits under
+$\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
     {S Q₁ Q₂ : Type*} [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ}
     (A : RegisterAutomaton vecF2Structure S Q₁ r₁)
@@ -1709,9 +1731,10 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
       | _ v => exact hwordSplit v)
     htoSplit_inj (fun _ _ _ => Set.mem_univ _)
 
-/-- **Orbit-Finite Myhill–Nerode Collapse over `(𝔽₂^(ℕ), +, 0)`.** Every language `L` over
-`vecF2Structure` such that both `L` and `Lᶜ` are `IsNRARecognizable vecF2Structure` has an
-orbit-finite Myhill–Nerode syntactic quotient under `Aut(𝔽₂^(ℕ), +, 0)`. -/
+/-- **Orbit-finite Myhill–Nerode quotient over $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** If a data
+language $L$ over `vecF2Structure` and its complement are both NRA-recognizable
+(`IsNRARecognizable`), then $L$ is equivariant and its Myhill–Nerode quotient is orbit-finite under
+$\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 theorem orbitFinite_nerodeClass_of_nra_and_coNra_vecF2 {S : Type*}
     {L : Language (S × VecF2)}
     (hL : IsNRARecognizable vecF2Structure L)
