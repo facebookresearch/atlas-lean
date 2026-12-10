@@ -524,4 +524,147 @@ private theorem exists_iterate_eq_bot (P : Group.Generators G ι) (hP : P.HasPol
       exact (hmono.iterate (m i) (ih (by omega))).trans (hm i (by omega))
   exact le_bot_iff.mp (hc ▸ key c le_rfl)
 
+/-! ### Assembly -/
+
+/-- If `N` is a subgroup of `ker φ` and `u` normalizes `N` with `φ u ≠ 1`, then the commutator
+subgroup of `N ⟨u⟩` lies in `N`. -/
+private theorem commutator_nzpow_le {N : Subgroup G} {u : G} (hu : u ∈ normalizer (N : Set G))
+    (φ : G →* Multiplicative ℤ) (hN : N ≤ φ.ker) (hφu : ∀ k : ℤ, φ u ^ k = 1 → k = 0) :
+    ⁅nzpow N u hu, nzpow N u hu⁆ ≤ N := by
+  rw [commutator_le]
+  intro x hx y hy
+  have hmem : ⁅x, y⁆ ∈ nzpow N u hu := by
+    rw [commutatorElement_def]
+    exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
+  obtain ⟨n, hn, k, hk⟩ := hmem
+  have h1 : φ ⁅x, y⁆ = 1 := by
+    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, mul_comm]
+  rw [hk, map_mul, map_zpow, hN hn, one_mul] at h1
+  rw [hk, hφu k h1, zpow_zero, mul_one]
+  exact hn
+
+/-- **Nilpotent-by-cyclic groups of polynomial growth.** Let `G` be a group with a finite
+generating family of polynomial growth, and let `φ : G → ℤ` be a surjective homomorphism whose
+kernel is finitely generated and has a nilpotent subgroup of finite index. Then `G` has a
+nilpotent subgroup of finite index. -/
+theorem exists_finiteIndex_isNilpotent_of_ker {G ι : Type*} [Group G] [Finite ι]
+    (P : Group.Generators G ι) (hP : P.HasPolynomialGrowth)
+    (φ : G →* Multiplicative ℤ) (hφ : Function.Surjective φ) [Group.FG φ.ker]
+    (hK : ∃ N : Subgroup φ.ker, N.FiniteIndex ∧ Group.IsNilpotent N) :
+    ∃ H : Subgroup G, H.FiniteIndex ∧ Group.IsNilpotent H := by
+  classical
+  obtain ⟨N0, hN0fi, hN0nil⟩ := hK
+  obtain ⟨t, ht⟩ := hφ (Multiplicative.ofAdd 1)
+  -- a power of `t` normalizes `N0`
+  let f : ℕ → Subgroup φ.ker := fun j =>
+    N0.map ((MulAut.conjNormal (H := φ.ker) (t ^ j) : φ.ker ≃* φ.ker) : φ.ker →* φ.ker)
+  have hfS : ∀ j, f j ∈ {H : Subgroup φ.ker | H.index = N0.index} := fun j =>
+    index_map_equiv N0 (MulAut.conjNormal (t ^ j))
+  obtain ⟨i, j, hij, hfij⟩ :=
+    (finite_setOf_index_eq (FiniteIndex.index_ne_zero (H := N0))).exists_lt_map_eq_of_forall_mem hfS
+  obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hij
+  set NG : Subgroup G := N0.map φ.ker.subtype
+  have hconj : ∀ (a b : ℕ), f a ≤ f b → ∀ n : φ.ker, n ∈ N0 →
+      ∃ n' : φ.ker, n' ∈ N0 ∧ t ^ a * (n : G) * (t ^ a)⁻¹ = t ^ b * (n' : G) * (t ^ b)⁻¹ := by
+    intro a b hab n hn
+    obtain ⟨n', hn', he⟩ := hab ⟨n, hn, rfl⟩
+    refine ⟨n', hn', ?_⟩
+    have := congrArg Subtype.val he
+    simp only [MonoidHom.coe_ofClass, MulAut.conjNormal_apply] at this
+    exact this.symm
+  have hcancel : ∀ {X Y : G}, t ^ i * X * (t ^ i)⁻¹ = t ^ i * Y * (t ^ i)⁻¹ → X = Y :=
+    fun h => mul_left_cancel (mul_right_cancel h)
+  have hsplit : ∀ X : G, t ^ (i + c + 1) * X * (t ^ (i + c + 1))⁻¹ =
+      t ^ i * (t ^ (c + 1) * X * (t ^ (c + 1))⁻¹) * (t ^ i)⁻¹ := fun X => by
+    rw [show i + c + 1 = i + (c + 1) by ring, pow_add]; group
+  have hs : t ^ (c + 1) ∈ normalizer (NG : Set G) := by
+    rw [mem_normalizer_iff]
+    intro g
+    constructor
+    · rintro ⟨n, hn, rfl⟩
+      obtain ⟨n', hn', he⟩ := hconj (i + c + 1) i hfij.ge n hn
+      rw [hsplit] at he
+      exact ⟨n', hn', (hcancel he).symm⟩
+    · rintro ⟨n, hn, hng⟩
+      obtain ⟨n', hn', he⟩ := hconj i (i + c + 1) hfij.le n hn
+      change (n : G) = _ at hng
+      rw [hsplit, hng] at he
+      have := hcancel he
+      have : g = n' := mul_left_cancel (mul_right_cancel this)
+      exact ⟨n', hn', this.symm⟩
+  -- `NG` is finitely generated and nilpotent
+  have hNGfg : NG.FG := by
+    rw [← Group.fg_iff_subgroup_fg]
+    let e := N0.equivMapOfInjective φ.ker.subtype φ.ker.subtype_injective
+    exact Group.fg_of_surjective (f := (e : N0 →* NG)) e.surjective
+  have hNGnil : Group.IsNilpotent NG := by
+    obtain ⟨n, hn⟩ := (isNilpotent_iff_lowerCentralSeries N0).mp hN0nil
+    refine (isNilpotent_iff_lowerCentralSeries NG).mpr ⟨n, ?_⟩
+    rw [← map_lowerCentralSeries, hn, Subgroup.map_bot]
+  have hNGK : NG ≤ φ.ker := by
+    rintro _ ⟨n, -, rfl⟩
+    exact n.2
+  -- Wolf's step
+  set s := t ^ (c + 1)
+  obtain ⟨e, he, m, hm⟩ := exists_iterate_eq_bot P hP hNGfg hNGnil hs
+  set u := s ^ e
+  have hu : u ∈ normalizer (NG : Set G) := pow_mem hs e
+  set L := nzpow NG u hu
+  set E := (c + 1) * e
+  have hE : 0 < E := Nat.mul_pos c.succ_pos he
+  have hut : u = t ^ E := by simp only [u, s, E, ← pow_mul]
+  have hφu : φ u = Multiplicative.ofAdd (E : ℤ) := by
+    rw [hut, map_pow, ht, ← ofAdd_nsmul, nsmul_eq_mul, mul_one]
+  refine ⟨L, ?_, ?_⟩
+  · -- finite index
+    have hsurj : Function.Surjective fun p : Fin E × (φ.ker ⧸ N0) =>
+        (QuotientGroup.mk (t ^ (p.1 : ℕ) * ((Quotient.out p.2 : φ.ker) : G)) : G ⧸ L) := by
+      intro gq
+      induction gq using QuotientGroup.induction_on with | H g => ?_
+      set a := Multiplicative.toAdd (φ g)
+      have hEz : (0 : ℤ) < E := by exact_mod_cast hE
+      have hr0 : 0 ≤ a % E := Int.emod_nonneg a hEz.ne'
+      have hrE : a % E < E := Int.emod_lt_of_pos a hEz
+      set r := (a % E).toNat
+      have hr : (r : ℤ) = a % E := Int.toNat_of_nonneg hr0
+      have hrlt : r < E := by omega
+      set q := a / E
+      set y := (t ^ r)⁻¹ * g * (u ^ q)⁻¹
+      have hy : y ∈ φ.ker := by
+        rw [MonoidHom.mem_ker]
+        apply Multiplicative.toAdd.injective
+        simp only [y, map_mul, map_inv, map_zpow, map_pow, ht, hφu, toAdd_mul, toAdd_inv,
+          toAdd_pow, toAdd_zpow, toAdd_ofAdd, toAdd_one]
+        have := Int.emod_add_ediv_mul a E
+        rw [← hr] at this
+        simp only [a, q, nsmul_eq_mul, smul_eq_mul, mul_one] at this ⊢
+        linarith
+      obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul N0 (⟨y, hy⟩ : φ.ker)
+      refine ⟨(⟨r, hrlt⟩, (QuotientGroup.mk (⟨y, hy⟩ : φ.ker) : φ.ker ⧸ N0)), ?_⟩
+      simp only
+      rw [QuotientGroup.eq, hh]
+      refine ⟨((h : φ.ker) : G)⁻¹, inv_mem ⟨h, h.2, rfl⟩, q, ?_⟩
+      simp only [Subgroup.coe_mul, y]
+      group
+    have : Finite (G ⧸ L) := Finite.of_surjective _ hsurj
+    exact finiteIndex_of_finite_quotient
+  · -- nilpotent
+    refine (isNilpotent_iff_lowerCentralSeries L).mpr ⟨m + 1, le_bot_iff.mp ?_⟩
+    have hφu' : ∀ k : ℤ, φ u ^ k = 1 → k = 0 := by
+      intro k hk
+      rw [hφu, ← ofAdd_zsmul, ofAdd_eq_one, smul_eq_mul] at hk
+      have : (E : ℤ) ≠ 0 := by exact_mod_cast hE.ne'
+      exact (mul_eq_zero.mp hk).resolve_right this
+    have key : ∀ k, L.lowerCentralSeries (k + 1) ≤
+        (fun Y => ⁅Y, nzpow NG u hu⁆)^[k] NG := by
+      intro k
+      induction k with
+      | zero =>
+        rw [lowerCentralSeries_succ, lowerCentralSeries_zero]
+        exact commutator_nzpow_le hu φ hNGK hφu'
+      | succ k ih =>
+        rw [lowerCentralSeries_succ, Function.iterate_succ_apply']
+        exact commutator_mono ih le_rfl
+    exact (key m).trans hm.le
+
 end MathlibExt.GroupTheory.PolynomialGrowth
