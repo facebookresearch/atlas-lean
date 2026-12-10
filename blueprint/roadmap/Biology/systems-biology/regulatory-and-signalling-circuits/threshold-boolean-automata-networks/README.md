@@ -1,5 +1,6 @@
 # Threshold Boolean automata networks
 
-- [Attractor periods of symmetric threshold Boolean networks](attractor-periods-of-symmetric-threshold-boolean-networks.md)
+- [Symmetric threshold nets: parallel period ≤ 2](symmetric-threshold-nets-parallel-period-2.md)
+- [Symmetric threshold nets: sequential fixed points](symmetric-threshold-nets-sequential-fixed-points.md)
 - [Conjunctive Boolean networks](conjunctive-boolean-networks/README.md)
 - [Observability of conjunctive Boolean networks](observability-of-conjunctive-boolean-networks/README.md)
