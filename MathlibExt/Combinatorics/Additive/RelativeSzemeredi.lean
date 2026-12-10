@@ -260,7 +260,7 @@ public theorem relative_szemeredi (m : ℕ) (δ : ℝ) (hδ : 0 < δ) :
   intro N _ hN hcop ν f hν hf hfδ
   -- `ν - 1` is small in the arithmetic cut norm (Lemma 6.3).
   have hcutν : DenseModel.arithCutNorm m (ν - 1) ≤ ε' := by
-    have h63 := RelativeSimplexCounting.faceCutNorm_sub_one_pow_le hν hη0.le 0
+    have h63 := RelativeSimplexCounting.faceCutNorm_sub_one_pow_le hν 0
     have heq : (fun y => apHypergraph (m := m) ν 0 y - 1) = apHypergraph (m := m) (ν - 1) 0 :=
       rfl
     rw [heq, faceCutNorm_apHypergraph hcop] at h63

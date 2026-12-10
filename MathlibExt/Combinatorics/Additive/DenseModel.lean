@@ -66,12 +66,7 @@ namespace MathlibExt.Combinatorics.Additive.DenseModel
 /-- The **arithmetic cut norm** of `f : G → ℝ` (Conlon–Fox–Zhao, Eq. (9)): the supremum, over all
 families `A` of `m + 1` subsets of `G^m`, of
 `|𝔼_{x ∈ G^{m+1}} f(x₀ + ⋯ + x_m) ∏ᵢ 1_{A i}(x ∘ i.succAbove)|`, where `x ∘ i.succAbove` is `x`
-with its `i`-th coordinate removed.
-
-For `m ≥ 1` this is a norm: singleton sets `A i` isolate any single tuple `x`. At `m = 0` it
-reduces to the possibly degenerate absolute-mean seminorm: `G^0` has exactly one point, so each
-`A i` is empty or everything, and `arithCutNorm 0 f = |𝔼 x, f x|`, which vanishes on nonzero
-functions of mean zero. -/
+with its `i`-th coordinate removed. -/
 public noncomputable def arithCutNorm {G : Type*} [AddCommGroup G] [Fintype G]
     [Nonempty G] [DecidableEq G] (m : ℕ) (f : G → ℝ) : ℝ :=
   sSup { r : ℝ | ∃ A : Fin (m + 1) → Finset (Fin m → G),
