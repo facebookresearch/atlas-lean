@@ -236,7 +236,8 @@ private theorem sum_inv_totient_multiples_le {d : ℕ} (hd : d ≠ 0) :
 
 /-- Size of Maynard's `λ_d` (algebraic part of (5.10)): if `|y_r| ≤ y_max` for all `r`, then
 `|λ_d| ≤ y_max (∏ᵢ dᵢ / φ(dᵢ)) T^k`, where `T = ∑_{u ≤ M, (u, W) = 1} μ(u)² / φ(u)`. -/
-theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ} (hymax : ∀ r, |y r| ≤ ymax)
+private theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ}
+    (hymax : ∀ r, |y r| ≤ ymax)
     (d : Fin k → ℕ) :
     |sieveLambda M y d| ≤
       ymax * (∏ i, (d i : ℝ) / ((d i).totient : ℝ)) * sumInvTotientCoprime M W ^ k := by

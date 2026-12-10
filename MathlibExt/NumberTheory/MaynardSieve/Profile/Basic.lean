@@ -50,7 +50,7 @@ variable {k : ℕ} {F : (Fin k → ℝ) → ℝ}
 
 /-- **Maynard's simplex is bounded.** Every point of
 `R_k = {x ∈ [0, ∞)^k : x₁ + ⋯ + x_k ≤ 1}` lies in the closed unit ball of the sup norm. -/
-theorem isBounded_maynardSimplex (k : ℕ) : Bornology.IsBounded (maynardSimplex k) := by
+private theorem isBounded_maynardSimplex (k : ℕ) : Bornology.IsBounded (maynardSimplex k) := by
   rw [Metric.isBounded_iff_subset_closedBall 0]
   refine ⟨1, fun x hx => ?_⟩
   rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg zero_le_one]
@@ -90,7 +90,7 @@ namespace IsSmoothMaynardProfile
 
 /-- **A smooth Maynard profile has compact support.** Its closed support is closed and contained
 in the bounded simplex `R_k`. -/
-theorem hasCompactSupport (hF : IsSmoothMaynardProfile k F) : HasCompactSupport F :=
+private theorem hasCompactSupport (hF : IsSmoothMaynardProfile k F) : HasCompactSupport F :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_tsupport F)
     ((isBounded_maynardSimplex k).subset (hF.2.1.trans interior_subset))
 
@@ -141,7 +141,7 @@ theorem pos_and_sum_lt_one (hF : IsSmoothMaynardProfile k F) {x : Fin k → ℝ}
 
 /-- If `F x ≠ 0` for a smooth Maynard profile `F`, each coordinate of `x` is at most the sum of
 all coordinates. -/
-theorem le_sum_of_ne_zero (hF : IsSmoothMaynardProfile k F) {x : Fin k → ℝ} (hx : F x ≠ 0)
+private theorem le_sum_of_ne_zero (hF : IsSmoothMaynardProfile k F) {x : Fin k → ℝ} (hx : F x ≠ 0)
     (i : Fin k) : x i ≤ ∑ j, x j :=
   Finset.single_le_sum (fun j _ => ((pos_and_sum_lt_one hF hx).1 j).le) (Finset.mem_univ i)
 
@@ -159,7 +159,8 @@ theorem apply_eq_zero_of_one_le (hF : IsSmoothMaynardProfile k F) {x : Fin k →
 
 /-- **A smooth Maynard profile is supported in the unit cube.** If `F x ≠ 0` then
 `x ∈ [0, 1]^k`. -/
-theorem mem_Icc_of_ne_zero (hF : IsSmoothMaynardProfile k F) {x : Fin k → ℝ} (hx : F x ≠ 0) :
+private theorem mem_Icc_of_ne_zero (hF : IsSmoothMaynardProfile k F) {x : Fin k → ℝ}
+    (hx : F x ≠ 0) :
     x ∈ Icc 0 1 :=
   ⟨fun i => ((pos_and_sum_lt_one hF hx).1 i).le, fun i =>
     (le_sum_of_ne_zero hF hx i).trans (pos_and_sum_lt_one hF hx).2.le⟩
@@ -170,7 +171,7 @@ theorem exists_abs_le (hF : IsSmoothMaynardProfile k F) : ∃ C, ∀ x, |F x| �
 
 /-- **The square of a smooth Maynard profile is bounded:** there is `C` with `|F(x)²| ≤ C` for
 all `x`. -/
-theorem exists_abs_sq_le (hF : IsSmoothMaynardProfile k F) : ∃ C, ∀ x, |F x ^ 2| ≤ C := by
+private theorem exists_abs_sq_le (hF : IsSmoothMaynardProfile k F) : ∃ C, ∀ x, |F x ^ 2| ≤ C := by
   obtain ⟨C, hC⟩ := exists_abs_le hF
   exact ⟨C ^ 2, fun x => by
     rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hC x) 2⟩
@@ -181,7 +182,7 @@ theorem contDiff_sq (hF : IsSmoothMaynardProfile k F) : ContDiff ℝ 1 (fun x =>
 
 /-- **The partial derivatives of a smooth Maynard profile are bounded:** for every `i` there is
 `C` with `|∂F/∂xᵢ (x)| ≤ C` for all `x`. -/
-theorem exists_abs_fderiv_le (hF : IsSmoothMaynardProfile k F) (i : Fin k) :
+private theorem exists_abs_fderiv_le (hF : IsSmoothMaynardProfile k F) (i : Fin k) :
     ∃ C, ∀ x, |fderiv ℝ F x (Pi.single i 1)| ≤ C :=
   exists_abs_fderiv_apply_le (contDiff hF) (hasCompactSupport hF) _
 
@@ -199,7 +200,8 @@ theorem slice_eq_zero_of_one_le (hF : IsSmoothMaynardProfile k F) (x : Fin k →
 
 /-- **Coordinate slices vanish for `t ≤ 0`:** `F(x₁, …, x_{m-1}, t, x_{m+1}, …, x_k) = 0` when
 `t ≤ 0`. -/
-theorem slice_eq_zero_of_nonpos (hF : IsSmoothMaynardProfile k F) (x : Fin k → ℝ) (m : Fin k)
+private theorem slice_eq_zero_of_nonpos (hF : IsSmoothMaynardProfile k F) (x : Fin k → ℝ)
+    (m : Fin k)
     {t : ℝ} (ht : t ≤ 0) : F (Function.update x m t) = 0 :=
   apply_eq_zero_of_nonpos hF (i := m) (by simpa using ht)
 
@@ -212,7 +214,7 @@ theorem exists_slice_variation_le (hF : IsSmoothMaynardProfile k F) (m : Fin k) 
 
 /-- **Maynard's `I_k` as an integral over all of `ℝ^k`.** For a smooth Maynard profile `F`,
 `∫_{ℝ^k} F(x)² dx = I_k(F)`, since `F` vanishes off `[0, 1]^k`. -/
-theorem integral_sq (hF : IsSmoothMaynardProfile k F) :
+private theorem integral_sq (hF : IsSmoothMaynardProfile k F) :
     ∫ x, F x ^ 2 = maynardI k F := by
   rw [maynardI, MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero]
   intro x hx

@@ -24,7 +24,9 @@ The finite objects of Section 5 of J. Maynard, *Small gaps between primes*
 We work with `k`-tuples `r : Fin k → ℕ` of positive integers bounded by `M` (the box
 `sieveBox k M`), a coefficient family `y : (Fin k → ℕ) → ℝ` and a modulus `W`.
 
-* `sieveG n = ∏_{p ∣ n} (p - 2)`, Maynard's totally multiplicative-on-primes function `g`;
+* `sieveG n = ∏_{p ∣ n} (p - 2)`, which agrees with Maynard's completely multiplicative function
+  `g` (`g(p) = p - 2`) on squarefree `n` only (`sieveG 25 = 3`, while `g(25) = 9`); it is only
+  used at squarefree arguments;
 * `IsSieveSupported M W y`: `y r ≠ 0` only for `r` in the box with `∏ rᵢ` squarefree, coprime
   to `W` and at most `M`;
 * `sieveLambda M y d`: the sieve weight `λ_d` of Maynard's (5.8);
@@ -43,8 +45,10 @@ open Finset
 def sieveBox (k M : ℕ) : Finset (Fin k → ℕ) :=
   Fintype.piFinset fun _ : Fin k => Icc 1 M
 
-/-- Maynard's multiplicative function `g`, `g(n) = ∏_{p ∣ n} (p - 2)` (Maynard,
-*Small gaps between primes*, Section 5, before Lemma 5.2). -/
+/-- `sieveG n = ∏_{p ∣ n} (p - 2)`, the product over the distinct prime factors of `n`. On
+squarefree `n` this is Maynard's completely multiplicative function `g`, with `g(p) = p - 2`
+(Maynard, *Small gaps between primes*, Section 5, before Lemma 5.2); on other `n` the two differ,
+for instance `sieveG 25 = 3` while `g(25) = 9`. -/
 noncomputable def sieveG (n : ℕ) : ℝ :=
   ∏ p ∈ n.primeFactors, ((p : ℝ) - 2)
 

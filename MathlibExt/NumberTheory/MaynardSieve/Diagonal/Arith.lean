@@ -215,7 +215,7 @@ theorem sum_divisors_filter_dvd {β : Type*} [AddCommMonoid β] {r a : ℕ} (hr 
   exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hr0) h
 
 /-- Filtering the box by a coordinatewise condition gives a box of filtered intervals. -/
-theorem filter_sieveBox_eq {k M : ℕ} (P : Fin k → ℕ → Prop) [∀ i, DecidablePred (P i)] :
+private theorem filter_sieveBox_eq {k M : ℕ} (P : Fin k → ℕ → Prop) [∀ i, DecidablePred (P i)] :
     (sieveBox k M).filter (fun r => ∀ i, P i (r i)) =
       Fintype.piFinset fun i => (Icc 1 M).filter (P i) := by
   ext r
@@ -241,7 +241,8 @@ theorem abs_moebius_real_eq_sq (n : ℕ) :
   · rcases ArithmeticFunction.moebius_ne_zero_iff_eq_or.1 h with h | h <;> simp [h]
 
 /-- `0 ≤ μ(n)² ≤ 1`, over `ℝ`. -/
-theorem moebius_sq_real_le_one (n : ℕ) : ((ArithmeticFunction.moebius n : ℤ) : ℝ) ^ 2 ≤ 1 := by
+private theorem moebius_sq_real_le_one (n : ℕ) :
+    ((ArithmeticFunction.moebius n : ℤ) : ℝ) ^ 2 ≤ 1 := by
   rw [← abs_moebius_real_eq_sq]; exact_mod_cast ArithmeticFunction.abs_moebius_le_one
 
 /-- Divisibility of tuples passes to products. -/

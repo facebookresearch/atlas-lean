@@ -58,15 +58,15 @@ def pairBox (k M : ℕ) : Finset (Fin k × Fin k → ℕ) :=
   Fintype.piFinset fun _ => Icc 1 M
 
 /-- Membership in the matrix box: every entry lies in `[1, M]`. -/
-theorem mem_pairBox {t : Fin k × Fin k → ℕ} : t ∈ pairBox k M ↔ ∀ p, 1 ≤ t p ∧ t p ≤ M := by
+private theorem mem_pairBox {t : Fin k × Fin k → ℕ} : t ∈ pairBox k M ↔ ∀ p, 1 ≤ t p ∧ t p ≤ M := by
   simp [pairBox, Fintype.mem_piFinset]
 
 /-- Each entry of a row divides the row lcm. -/
-theorem dvd_rowLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j) ∣ rowLcm t i :=
+private theorem dvd_rowLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j) ∣ rowLcm t i :=
   Finset.dvd_lcm (mem_univ j)
 
 /-- Each entry of a column divides the column lcm. -/
-theorem dvd_colLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j) ∣ colLcm t j :=
+private theorem dvd_colLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j) ∣ colLcm t j :=
   Finset.dvd_lcm (mem_univ i)
 
 /-- Expansion of a quadratic form in pairs of tuples over the auxiliary matrix `t`:
@@ -118,7 +118,7 @@ theorem sum_sum_mul_prod_sum_divisors_gcd (B : Finset (Fin k → ℕ)) (hB : B �
         ring
 
 /-- The row lcm of a matrix that is `1` off the diagonal is its diagonal. -/
-theorem rowLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k × Fin k, p.1 ≠ p.2 →
+private theorem rowLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k × Fin k, p.1 ≠ p.2 →
     t p = 1) (i : Fin k) : rowLcm t i = t (i, i) := by
   refine Nat.dvd_antisymm (Finset.lcm_dvd fun j _ => ?_) (dvd_rowLcm t i i)
   by_cases hij : i = j
@@ -126,7 +126,7 @@ theorem rowLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k �
   · rw [ht (i, j) hij]; exact one_dvd _
 
 /-- The column lcm of a matrix that is `1` off the diagonal is its diagonal. -/
-theorem colLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k × Fin k, p.1 ≠ p.2 →
+private theorem colLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k × Fin k, p.1 ≠ p.2 →
     t p = 1) (j : Fin k) : colLcm t j = t (j, j) := by
   refine Nat.dvd_antisymm (Finset.lcm_dvd fun i _ => ?_) (dvd_colLcm t j j)
   by_cases hij : i = j
@@ -135,7 +135,8 @@ theorem colLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k �
 
 /-- The factors bounding one term of the off-diagonal part, for a distinguished off-diagonal
 position `ab` where the entry is not `1`. -/
-noncomputable def errFactor (h : ℕ → ℝ) (W D : ℕ) (I : Finset (Fin k)) (ab p : Fin k × Fin k)
+private noncomputable def errFactor (h : ℕ → ℝ) (W D : ℕ) (I : Finset (Fin k))
+    (ab p : Fin k × Fin k)
     (x : ℕ) : ℝ :=
   if p = ab then
     (if 2 ≤ x ∧ ∀ q ∈ x.primeFactors, D < q then
@@ -146,7 +147,7 @@ noncomputable def errFactor (h : ℕ → ℝ) (W D : ℕ) (I : Finset (Fin k)) (
   else ((ArithmeticFunction.moebius x : ℤ) : ℝ) ^ 2 / h x ^ 2
 
 /-- The factors `errFactor` are nonnegative when `h` is. -/
-theorem errFactor_nonneg {h : ℕ → ℝ} (hh0 : ∀ n, 0 ≤ h n) (D : ℕ) (I : Finset (Fin k))
+private theorem errFactor_nonneg {h : ℕ → ℝ} (hh0 : ∀ n, 0 ≤ h n) (D : ℕ) (I : Finset (Fin k))
     (ab p : Fin k × Fin k) (x : ℕ) : 0 ≤ errFactor h W D I ab p x := by
   unfold errFactor
   have := hh0 x
@@ -158,7 +159,7 @@ variable {D : ℕ} {h : ℕ → ℝ} {Y Z : (Fin k → ℕ) → ℝ} {I : Finset
 
 /-- One off-diagonal term of the expanded quadratic form is bounded by a product of
 one-variable factors. -/
-theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
+private theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
     (hhmul : ∀ a b, Nat.Coprime a b → h (a * b) = h a * h b)
     (hhpos : ∀ n, n ≠ 0 → Nat.Coprime n W → 0 < h n)
     (hD : ∀ p, p.Prime → p ≤ D → p ∣ W)
@@ -269,7 +270,7 @@ theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
 /-- Counting bound: a product over `Fin k × Fin k` of nonnegative factors which are at most `A`
 on the diagonal outside `I`, at most `B` at one off-diagonal position `ab` and at most `S ≥ 1`
 elsewhere, is at most `A^{k - |I|} B S^{k²}`. -/
-theorem prod_le_of_offDiag_bounds (I : Finset (Fin k)) (c : Fin k × Fin k → ℝ)
+private theorem prod_le_of_offDiag_bounds (I : Finset (Fin k)) (c : Fin k × Fin k → ℝ)
     {ab : Fin k × Fin k} (hab : ab.1 ≠ ab.2) {A B S : ℝ} (hc0 : ∀ p, 0 ≤ c p)
     (hA : ∀ i ∉ I, c (i, i) ≤ A) (hB : c ab ≤ B)
     (hS : ∀ p, p ≠ ab → (p.1 = p.2 → p.1 ∈ I) → c p ≤ S) (hS1 : 1 ≤ S) :

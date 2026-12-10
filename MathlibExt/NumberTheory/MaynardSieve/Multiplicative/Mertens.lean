@@ -292,13 +292,13 @@ theorem exists_self_div_totient_le : ∃ (C : ℝ) (c : ℕ), ∀ n : ℕ, 1 ≤
 
 /-- **Sum of `log p / p` over the prime factors of `n`**, existential form: there is `C` with
 `∑_{p ∣ n} log p / p ≤ C (1 + log (1 + log (n + 1)))` for all `n ≥ 1`. -/
-theorem exists_sum_primeFactors_log_div_le : ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
+private theorem exists_sum_primeFactors_log_div_le : ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
     ∑ p ∈ n.primeFactors, Real.log p / p ≤ C * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) :=
   ⟨20, fun _ hn ↦ sum_primeFactors_log_div_le hn⟩
 
 /-- **Mertens-type upper bound**, existential form: there is `C` with
 `∑_{p ≤ y} 1 / p ≤ C log log y + C` for all real `y ≥ 3`. -/
-theorem exists_sum_primesLE_inv_le_log_log : ∃ C : ℝ, ∀ y : ℝ, 3 ≤ y →
+private theorem exists_sum_primesLE_inv_le_log_log : ∃ C : ℝ, ∀ y : ℝ, 3 ≤ y →
     ∑ p ∈ Nat.primesLE ⌊y⌋₊, (1 : ℝ) / p ≤ C * Real.log (Real.log y) + C :=
   ⟨49, fun _ hy ↦ sum_primesLE_inv_le_log_log hy⟩
 

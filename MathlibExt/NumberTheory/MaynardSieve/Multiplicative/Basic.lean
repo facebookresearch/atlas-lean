@@ -96,7 +96,7 @@ theorem filter_not_dvd_divisors_prod_pow {P : Finset ℕ} (hP : ∀ p ∈ P, p.P
     exact fun h ↦ hndvd (h.trans hd)
 
 /-- Telescoping: `∑_{m < n ≤ K} 1 / (n (n - 1)) = 1 / m - 1 / K` for `1 ≤ m ≤ K`. -/
-theorem sum_Ioc_one_div_mul_pred_eq {m K : ℕ} (hm : 1 ≤ m) (hmK : m ≤ K) :
+private theorem sum_Ioc_one_div_mul_pred_eq {m K : ℕ} (hm : 1 ≤ m) (hmK : m ≤ K) :
     ∑ n ∈ Ioc m K, (1 : ℝ) / (n * (n - 1)) = 1 / m - 1 / K := by
   induction K, hmK using Nat.le_induction with
   | base => simp
@@ -201,7 +201,7 @@ theorem totient_div_self_pos {M : ℕ} (hM : M ≠ 0) : 0 < (M.totient : ℝ) / 
   positivity
 
 /-- `φ M / M ≤ 1`. -/
-theorem totient_div_self_le_one (M : ℕ) : (M.totient : ℝ) / M ≤ 1 := by
+private theorem totient_div_self_le_one (M : ℕ) : (M.totient : ℝ) / M ≤ 1 := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
   · simp
   rw [div_le_one (by exact_mod_cast hM)]
@@ -230,7 +230,7 @@ theorem prod_one_add_inv_le_self_div_totient {M : ℕ} (hM : M ≠ 0) :
     nlinarith
 
 /-- For `d ≠ 0`, `log d = ∑_{p ∣ d} v_p(d) log p`. -/
-theorem log_natCast_eq_sum_factorization {d : ℕ} (hd : d ≠ 0) :
+private theorem log_natCast_eq_sum_factorization {d : ℕ} (hd : d ≠ 0) :
     Real.log d = ∑ p ∈ d.primeFactors, (d.factorization p : ℝ) * Real.log p := by
   conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hd]
   rw [Finsupp.prod, Nat.support_factorization, Nat.cast_prod, Real.log_prod]

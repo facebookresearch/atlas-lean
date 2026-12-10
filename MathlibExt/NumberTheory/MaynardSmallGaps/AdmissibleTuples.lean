@@ -22,15 +22,20 @@ prime `p` some residue class modulo `p` contains no element of `H`. This file su
 facts about admissible sets used in J. Maynard, *Small gaps between primes*, Ann. of Math. 181
 (2015), 383-413 (arXiv:1311.4600v3):
 
-* `isAdmissibleFinset_engelsmaTuple`: Engelsma's admissible 105-tuple of diameter 600, used in the
-  proof of Theorem 1.4 to get `liminf (p_{n+1} - p_n) ≤ 600`. The admissibility check is done by
-  the kernel (`decide +kernel`), over the 104 moduli `2 ≤ m ≤ 105`.
+* `isAdmissibleFinset_engelsmaTuple`: Engelsma's admissible 105-tuple of diameter 600. Maynard uses
+  it for `lim inf (p_{n+1} - p_n) ≤ 600` (Theorem 1.3, unconditional) and, under the
+  Elliott–Halberstam conjecture, for `lim inf (p_{n+2} - p_n) ≤ 600` (Theorem 1.4); here it serves
+  the latter. The admissibility check is done by the kernel (`decide +kernel`), over the 104
+  moduli `2 ≤ m ≤ 105`.
 * `exists_admissible_card_eq_le_mul_log`: for every `k ≥ 2` there is an admissible set of `k`
   natural numbers, all at most `C k log k` (Maynard, proof of Theorem 1.1, which takes the `k`
   primes following `k`).
 * `exists_large_subset_admissible`: every finite set `A` of integers has a subset `A'` with
   `#A' ≥ c #A` (with `c > 0` depending only on `k`) all of whose subsets of size at most `k` are
-  admissible (Maynard, proof of Theorem 1.3).
+  admissible, the step of the proof of Maynard's Theorem 1.2 that passes to such a subset. The
+  proof here, with `c = 1/k!` and the most popular residue class modulo `k!`, is derived here;
+  Maynard instead removes, for each prime `p ≤ k`, the elements in the least populated residue
+  class modulo `p`.
 -/
 
 @[expose] public section
@@ -40,11 +45,11 @@ namespace MathlibExt.NumberTheory.MaynardSmallGaps
 open MetaMathlibExt
 
 /-- **Engelsma's admissible 105-tuple of diameter 600.** The 105 natural numbers
-`0 = h₁ < h₂ < ⋯ < h₁₀₅ = 600` found by T. J. Engelsma, as listed in A. V. Sutherland's public table
-of narrow admissible tuples (<https://math.mit.edu/~primegaps/>, file
-`tuples/admissible_105_600.txt`). J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015),
-383-413 (arXiv:1311.4600v3, proof of Theorem 1.4), applies his sieve to this tuple to show that
-`p_{n+1} - p_n ≤ 600` for infinitely many `n`. -/
+`0 = h₁ < h₂ < ⋯ < h₁₀₅ = 600` found by T. J. Engelsma, the admissible 105-tuple of J. Maynard,
+*Small gaps between primes*, Ann. of Math. 181 (2015), 383-413 (arXiv:1311.4600v3, footnote 2).
+Maynard applies his sieve to this tuple to show that `p_{n+1} - p_n ≤ 600` for infinitely many `n`
+(Theorem 1.3) and, under the Elliott–Halberstam conjecture, that `p_{n+2} - p_n ≤ 600` for
+infinitely many `n` (Theorem 1.4). -/
 def engelsmaTuple : Finset ℕ :=
   List.toFinset
     [0, 10, 12, 24, 28, 30, 34, 42, 48, 52, 54, 64, 70, 72, 78, 82, 90, 94, 100, 112, 114, 118,
@@ -54,15 +59,13 @@ def engelsmaTuple : Finset ℕ :=
       442, 444, 450, 454, 462, 468, 472, 478, 484, 490, 492, 498, 504, 510, 528, 532, 534, 538,
       544, 558, 562, 570, 574, 580, 582, 588, 594, 598, 600]
 
-/-- **Engelsma's tuple has 105 elements** (Sutherland's table of narrow admissible tuples,
-<https://math.mit.edu/~primegaps/>, file `tuples/admissible_105_600.txt`; Maynard,
-arXiv:1311.4600v3, proof of Theorem 1.4). -/
+/-- **Engelsma's tuple has 105 elements** (Maynard, *Small gaps between primes*,
+arXiv:1311.4600v3, footnote 2). -/
 theorem card_engelsmaTuple : engelsmaTuple.card = 105 := by
   decide +kernel
 
-/-- **Engelsma's tuple has diameter 600**: every element lies in `[0, 600]` (Sutherland's table of
-narrow admissible tuples, <https://math.mit.edu/~primegaps/>, file
-`tuples/admissible_105_600.txt`; Maynard, arXiv:1311.4600v3, proof of Theorem 1.4). -/
+/-- **Engelsma's tuple has diameter 600**: every element lies in `[0, 600]` (Maynard, *Small gaps
+between primes*, arXiv:1311.4600v3, footnote 2). -/
 theorem le_600_of_mem_engelsmaTuple : ∀ h ∈ engelsmaTuple, h ≤ 600 := by
   decide +kernel
 
@@ -73,9 +76,8 @@ private lemma engelsmaTuple_misses_mod :
   decide +kernel
 
 /-- **Engelsma's tuple is admissible.** For every prime `p`, some residue class modulo `p` contains
-no element of `engelsmaTuple` (Sutherland's table of narrow admissible tuples,
-<https://math.mit.edu/~primegaps/>, file `tuples/admissible_105_600.txt`; J. Maynard, *Small gaps
-between primes*, arXiv:1311.4600v3, proof of Theorem 1.4). Only the primes `p ≤ 105` need checking
+no element of `engelsmaTuple` (J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3,
+footnote 2 and the proofs of Theorems 1.3 and 1.4). Only the primes `p ≤ 105` need checking
 (`isAdmissibleFinset_iff_forall_prime_le_card`). -/
 theorem isAdmissibleFinset_engelsmaTuple :
     MetaMathlibExt.IsAdmissibleFinset (engelsmaTuple.image fun h : ℕ => (h : ℤ)) := by
@@ -196,11 +198,13 @@ theorem exists_admissible_card_eq_le_mul_log :
 
 /-- **Large subsets all of whose small subsets are admissible.** For every `k` there is `c > 0`
 such that every finite set `A` of integers contains a subset `A'` with `#A' ≥ c #A` all of whose
-subsets of at most `k` elements are admissible (J. Maynard, *Small gaps between primes*,
-arXiv:1311.4600v3, proof of Theorem 1.3). One may take `c = 1 / k!`: the most popular residue class
-of `A` modulo `k!` has at least `#A / k!` elements, and it lies in a single class modulo every prime
-`p ≤ k`, so it misses the next class; primes `p > k` are automatic for sets of at most `k`
-elements. -/
+subsets of at most `k` elements are admissible. This is the step of the proof of Theorem 1.2 of
+J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, that passes to such a subset; the
+construction below is derived here and differs from Maynard's, which removes, for each prime
+`p ≤ k`, the elements of the least populated residue class modulo `p`. Here `c = 1 / k!`: the most
+popular residue class of `A` modulo `k!` has at least `#A / k!` elements, and it lies in a single
+class modulo every prime `p ≤ k`, so it misses the next class; primes `p > k` are automatic for
+sets of at most `k` elements. -/
 theorem exists_large_subset_admissible (k : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ A : Finset ℤ, ∃ A' ⊆ A, c * A.card ≤ A'.card ∧
       ∀ S ⊆ A', S.card ≤ k → MetaMathlibExt.IsAdmissibleFinset S := by

@@ -55,11 +55,12 @@ def insertCoord (m : Fin k) (s : {i // i ≠ m} → ℝ) (t : ℝ) : Fin k → �
   fun i => if h : i = m then t else s ⟨i, h⟩
 
 /-- The `m`-th coordinate of `insertCoord m s t` is `t`. -/
-@[simp] theorem insertCoord_self (m : Fin k) (s : {i // i ≠ m} → ℝ) (t : ℝ) :
+@[simp] private theorem insertCoord_self (m : Fin k) (s : {i // i ≠ m} → ℝ) (t : ℝ) :
     insertCoord m s t m = t := by simp [insertCoord]
 
 /-- The `i`-th coordinate of `insertCoord m s t` is `s i` for `i ≠ m`. -/
-@[simp] theorem insertCoord_val (m : Fin k) (s : {i // i ≠ m} → ℝ) (t : ℝ) (i : {i // i ≠ m}) :
+@[simp] private theorem insertCoord_val (m : Fin k) (s : {i // i ≠ m} → ℝ) (t : ℝ)
+    (i : {i // i ≠ m}) :
     insertCoord m s t i = s i := by simp [insertCoord, i.2]
 
 /-- Replacing the `m`-th coordinate of `x` by `t` is inserting `t` into the restriction of `x`
@@ -72,7 +73,7 @@ theorem update_eq_insertCoord (x : Fin k → ℝ) (m : Fin k) (t : ℝ) :
   · simp [insertCoord, h]
 
 /-- `(s, t) ↦ insertCoord m s t` is smooth. -/
-theorem contDiff_insertCoord (m : Fin k) {n : WithTop ℕ∞} :
+private theorem contDiff_insertCoord (m : Fin k) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun p : ({i // i ≠ m} → ℝ) × ℝ => insertCoord m p.1 p.2) := by
   refine contDiff_pi.2 fun i => ?_
   by_cases h : i = m
@@ -91,7 +92,7 @@ noncomputable def maynardMarginal (m : Fin k) (F : (Fin k → ℝ) → ℝ) (s :
 
 /-- **Integrating out one coordinate of the unit cube.** For a function `g` of the coordinates
 `i ≠ m`, `∫_{[0,1]^k} g(x restricted to i ≠ m) dx = ∫_{[0,1]^{k-1}} g(s) ds`. -/
-theorem setIntegral_Icc_comp_restrict (m : Fin k) (g : ({i // i ≠ m} → ℝ) → ℝ) :
+private theorem setIntegral_Icc_comp_restrict (m : Fin k) (g : ({i // i ≠ m} → ℝ) → ℝ) :
     ∫ x in Icc (0 : Fin k → ℝ) 1, g (fun i => x i) =
       ∫ s in Icc (0 : {i // i ≠ m} → ℝ) 1, g s := by
   set e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Fin k => ℝ) (fun i => i ≠ m)
@@ -133,14 +134,14 @@ namespace IsSmoothMaynardProfile
 
 /-- **The marginal of a smooth Maynard profile is smooth:** `F_m` is `Cⁿ` for every finite `n`
 (differentiation under the integral sign). -/
-theorem contDiff_maynardMarginal (hF : IsSmoothMaynardProfile k F) (m : Fin k) {n : ℕ∞} :
+private theorem contDiff_maynardMarginal (hF : IsSmoothMaynardProfile k F) (m : Fin k) {n : ℕ∞} :
     ContDiff ℝ n (maynardMarginal m F) := by
   rw [← contDiffOn_univ]
   exact ContDiffOn.parametric_intervalIntegral isOpen_univ
     ((contDiff hF).comp (contDiff_insertCoord m)).contDiffOn
 
 /-- **The marginal of a smooth Maynard profile is `C¹`.** -/
-theorem contDiff_one_maynardMarginal (hF : IsSmoothMaynardProfile k F) (m : Fin k) :
+private theorem contDiff_one_maynardMarginal (hF : IsSmoothMaynardProfile k F) (m : Fin k) :
     ContDiff ℝ 1 (maynardMarginal m F) :=
   contDiff_maynardMarginal hF m (n := 1)
 
@@ -166,14 +167,14 @@ theorem exists_maynardMarginal_margin (hF : IsSmoothMaynardProfile k F) (m : Fin
   linarith
 
 /-- **The marginal vanishes when a coordinate is at least `1`.** -/
-theorem maynardMarginal_eq_zero_of_one_le (hF : IsSmoothMaynardProfile k F) {m : Fin k}
+private theorem maynardMarginal_eq_zero_of_one_le (hF : IsSmoothMaynardProfile k F) {m : Fin k}
     {s : {i // i ≠ m} → ℝ} {i : {i // i ≠ m}} (hi : 1 ≤ s i) : maynardMarginal m F s = 0 := by
   have : ∀ t, F (insertCoord m s t) = 0 := fun t =>
     apply_eq_zero_of_one_le hF (i := i.1) (by simpa using hi)
   simp [maynardMarginal, this]
 
 /-- **The marginal vanishes when a coordinate is nonpositive.** -/
-theorem maynardMarginal_eq_zero_of_nonpos (hF : IsSmoothMaynardProfile k F) {m : Fin k}
+private theorem maynardMarginal_eq_zero_of_nonpos (hF : IsSmoothMaynardProfile k F) {m : Fin k}
     {s : {i // i ≠ m} → ℝ} {i : {i // i ≠ m}} (hi : s i ≤ 0) : maynardMarginal m F s = 0 := by
   have : ∀ t, F (insertCoord m s t) = 0 := fun t =>
     apply_eq_zero_of_nonpos hF (i := i.1) (by simpa using hi)
@@ -186,13 +187,13 @@ theorem maynardMarginal_sq_eq_zero_of_one_le (hF : IsSmoothMaynardProfile k F) {
   rw [maynardMarginal_eq_zero_of_one_le hF hi]; norm_num
 
 /-- **The squared marginal vanishes when a coordinate is nonpositive.** -/
-theorem maynardMarginal_sq_eq_zero_of_nonpos (hF : IsSmoothMaynardProfile k F) {m : Fin k}
+private theorem maynardMarginal_sq_eq_zero_of_nonpos (hF : IsSmoothMaynardProfile k F) {m : Fin k}
     {s : {i // i ≠ m} → ℝ} {i : {i // i ≠ m}} (hi : s i ≤ 0) :
     maynardMarginal m F s ^ 2 = 0 := by
   rw [maynardMarginal_eq_zero_of_nonpos hF hi]; norm_num
 
 /-- **The marginal is supported in the unit cube:** `F_m(s) ≠ 0` implies `s ∈ [0, 1]^{k-1}`. -/
-theorem mem_Icc_of_maynardMarginal_ne_zero (hF : IsSmoothMaynardProfile k F) {m : Fin k}
+private theorem mem_Icc_of_maynardMarginal_ne_zero (hF : IsSmoothMaynardProfile k F) {m : Fin k}
     {s : {i // i ≠ m} → ℝ} (hs : maynardMarginal m F s ≠ 0) : s ∈ Icc 0 1 := by
   refine ⟨fun i => ?_, fun i => ?_⟩
   · by_contra h
@@ -201,7 +202,7 @@ theorem mem_Icc_of_maynardMarginal_ne_zero (hF : IsSmoothMaynardProfile k F) {m 
     exact hs (maynardMarginal_eq_zero_of_one_le hF (i := i) (not_le.1 h).le)
 
 /-- **The marginal has compact support.** -/
-theorem hasCompactSupport_maynardMarginal (hF : IsSmoothMaynardProfile k F) (m : Fin k) :
+private theorem hasCompactSupport_maynardMarginal (hF : IsSmoothMaynardProfile k F) (m : Fin k) :
     HasCompactSupport (maynardMarginal m F) :=
   HasCompactSupport.intro isCompact_Icc fun _ hs =>
     by_contra fun h => hs (mem_Icc_of_maynardMarginal_ne_zero hF h)
@@ -214,14 +215,14 @@ theorem exists_abs_maynardMarginal_le (hF : IsSmoothMaynardProfile k F) (m : Fin
 
 /-- **The partial derivatives of the marginal are bounded:** for every `j ≠ m` there is `C` with
 `|∂F_m/∂s_j (s)| ≤ C` for all `s`. -/
-theorem exists_abs_fderiv_maynardMarginal_le (hF : IsSmoothMaynardProfile k F) (m : Fin k)
+private theorem exists_abs_fderiv_maynardMarginal_le (hF : IsSmoothMaynardProfile k F) (m : Fin k)
     (j : {i // i ≠ m}) : ∃ C, ∀ s, |fderiv ℝ (maynardMarginal m F) s (Pi.single j 1)| ≤ C :=
   exists_abs_fderiv_apply_le (contDiff_one_maynardMarginal hF m)
     (hasCompactSupport_maynardMarginal hF m) _
 
 /-- **`J_k^{(m)}` as an integral over all of `ℝ^{k-1}`.** For a smooth Maynard profile,
 `∫_{ℝ^{k-1}} F_m(s)² ds = J_k^{(m)}(F)`. -/
-theorem integral_maynardMarginal_sq (hF : IsSmoothMaynardProfile k F) (m : Fin k) :
+private theorem integral_maynardMarginal_sq (hF : IsSmoothMaynardProfile k F) (m : Fin k) :
     ∫ s, maynardMarginal m F s ^ 2 = maynardJ k m F := by
   rw [← setIntegral_maynardMarginal_sq m, setIntegral_eq_integral_of_forall_compl_eq_zero]
   intro s hs
@@ -230,7 +231,8 @@ theorem integral_maynardMarginal_sq (hF : IsSmoothMaynardProfile k F) (m : Fin k
 
 /-- **Uniformly bounded variation of the marginal along coordinate lines.** For every `j ≠ m`
 there is `K` such that for every `s`, `∫₀¹ |d/dt F_m(s with j-th coordinate t)| dt ≤ K`. -/
-theorem exists_maynardMarginal_slice_variation_le (hF : IsSmoothMaynardProfile k F) (m : Fin k)
+private theorem exists_maynardMarginal_slice_variation_le (hF : IsSmoothMaynardProfile k F)
+    (m : Fin k)
     (j : {i // i ≠ m}) : ∃ K, ∀ s,
       ∫ t in (0 : ℝ)..1, |deriv (fun t => maynardMarginal m F (Function.update s j t)) t| ≤ K :=
   exists_integral_abs_deriv_update_le (contDiff_one_maynardMarginal hF m)
