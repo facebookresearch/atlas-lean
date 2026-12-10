@@ -27,10 +27,3 @@
   graph.
 - [mathgraph-import.md](mathgraph-import.md): the retired mathgraph importer,
   and the map of the pages it imported.
-
-## Library notes
-
-- [synthetic-geometry-foundations.md](synthetic-geometry-foundations.md):
-  mates, Beck–Chevalley, slice pullbacks and generalized elements.
-- [synthetic-geometry-modal-foundations.md](synthetic-geometry-modal-foundations.md):
-  cohesive adjoint strings, modal absorption and pushout/pullback adjunctions.
