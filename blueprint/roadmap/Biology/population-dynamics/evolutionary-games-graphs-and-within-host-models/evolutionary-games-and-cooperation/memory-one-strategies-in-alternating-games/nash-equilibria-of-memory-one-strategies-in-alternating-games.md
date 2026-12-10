@@ -19,7 +19,10 @@ Partners and defectors each form a three-dimensional polyhedron. The partner pol
 
 ## Depends on
 
-- [Alternating donation game between memory-one players](alternating-game-markov-chain-and-reactive-best-responses.md)
+- [Markov chain and payoffs of the alternating game](markov-chain-and-payoffs-of-the-alternating-game.md)
+- [Reactive reduction in the alternating game](reactive-reduction-in-the-alternating-game.md)
+- [Deterministic reactive best responses](deterministic-reactive-best-responses.md)
+- [Nash criterion for alternating memory-one games](nash-criterion-for-alternating-memory-one-games.md)
 - [X sets Y's score: equalizer strategies](../../../zero-determinant-strategies-in-iterated-games/equalizer-score.md)
 
 ## Proof sketch
