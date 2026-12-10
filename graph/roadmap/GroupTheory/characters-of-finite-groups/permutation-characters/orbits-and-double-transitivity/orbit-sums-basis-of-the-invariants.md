@@ -14,6 +14,10 @@ Let $H$ be a finite group acting on a finite set $X$, and let $k$ be a field. In
 
 - [The orbits of a group action partition the set acted on](../../../permutation-groups/group-actions/orbits-partition.md)
 
+## Expansion
+
+Prerequisite to attach: the invariant line of a transitive permutation module (Webb, Chapter 6, Exercise 8(b), p. 98, cited in the proof of Lemma 12.5.3(1)).
+
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245.

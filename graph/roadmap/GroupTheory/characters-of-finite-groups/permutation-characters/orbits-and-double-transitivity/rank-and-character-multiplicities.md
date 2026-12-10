@@ -15,9 +15,8 @@ Here $G$ acts on both entries by the same element. For a transitive action on a 
 - [Orbit of a point under a group action](../../../permutation-groups/group-actions/orbit.md)
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
 - [Character of an isomorphism class](../../burnside-s-p-a-q-b-theorem/char-fun.md)
-- [Cartesian product of two sets in Zermelo–Fraenkel set theory](../../../../SetTheory/axiomatic-set-theory/cartesian-product.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 - [Transitive action](../../../permutation-groups/group-actions/transitive-action.md)
-- [Multiplicity equals the dimension of the intertwining space](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
 
 ## Proof depends on
 

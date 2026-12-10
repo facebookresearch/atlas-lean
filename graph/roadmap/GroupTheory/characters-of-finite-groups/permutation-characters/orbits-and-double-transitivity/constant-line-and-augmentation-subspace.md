@@ -8,7 +8,7 @@ Let a finite group $G$ act on a nonempty finite set $X$. In $\mathbb C[X]$ the v
 - [Action of a group on functions on a permutation set](../../../../RepresentationTheory/finite-group-representations/loewy-series-of-permutation-modules/perm-act.md)
 - [The trivial irreducible class](../../burnside-s-p-a-q-b-theorem/triv.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
-- [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Sources
 

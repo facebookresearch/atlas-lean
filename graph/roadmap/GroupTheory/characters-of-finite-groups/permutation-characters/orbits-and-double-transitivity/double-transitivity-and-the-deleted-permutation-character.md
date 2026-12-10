@@ -1,6 +1,6 @@
 # Double transitivity and the deleted permutation character
 
-Let a finite group $G$ act transitively on a finite set $X$ with at least two elements, and let $\pi_X$ be its complex permutation character. Then $\pi_X-1_G$ is an irreducible character if and only if $G$ is doubly transitive on $X$: for any two ordered pairs of distinct points there is a single group element carrying the first pair to the second in order.
+Let $G$ be a finite group acting transitively on a finite set $X$ with $|X|\ge 2$. Write $\pi_X$ for its complex permutation character and $1_G$ for the trivial character. Then $\pi_X-1_G$ is irreducible if and only if the action is doubly transitive: whenever $x\ne y$ and $u\ne v$ in $X$, there exists $g\in G$ with $g\cdot x=u$ and $g\cdot y=v$.
 
 ## Depends on
 
@@ -9,14 +9,17 @@ Let a finite group $G$ act transitively on a finite set $X$ with at least two el
 - [Character of the trivial representation](../../burnside-s-p-a-q-b-theorem/char-fun-triv.md)
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
 - [Character of an isomorphism class](../../burnside-s-p-a-q-b-theorem/char-fun.md)
-- [Cartesian product of two sets in Zermelo–Fraenkel set theory](../../../../SetTheory/axiomatic-set-theory/cartesian-product.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Proof depends on
 
-- [The trivial-character multiplicity counts orbits](multiplicity-of-the-trivial-character-counts-orbits.md)
-- [Orbits on ordered pairs and multiplicities in a permutation character](rank-and-character-multiplicities.md)
-- [The constant line and its augmentation complement](constant-line-and-augmentation-subspace.md)
-- [Character criterion for irreducibility](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/irreducible-iff-class-inner-product-self.md)
+- [Frobenius reciprocity for characters](../../induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md) — Webb, proof of Proposition 5.2.3, p. 78.
+- [An orbit is in bijection with the cosets of the stabilizer](../../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md) — Webb, proof of Proposition 5.2.3, p. 78.
+- [Orbits on ordered pairs and multiplicities in a permutation character](rank-and-character-multiplicities.md) — Cameron, §5, p. 8, for the implication from double transitivity.
+
+## Expansion
+
+Prerequisites to attach: Mackey’s restriction formula and the point-stabilizer criterion for multiple transitivity (Webb, Theorem 5.2.1 and Lemma 5.2.2, p. 77).
 
 ## Sources
 
