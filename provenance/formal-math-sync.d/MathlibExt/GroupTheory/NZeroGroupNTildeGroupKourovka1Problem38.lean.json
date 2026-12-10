@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a927d0d58c9f1deeee1311c5fa85a48d898c0df9c9bc249dfc309f97554ca84e", "rationale": "Moved the definitions and the statement from WantedExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38Wanted.lean when the wanted statement was proved, preserving their names and statements; the proof is new. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only). Also: states the definition of a normal system in the theorem docstring (docstring only)."}
+  ]
+}

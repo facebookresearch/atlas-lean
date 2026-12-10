@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/TuenterBernoulliPowerSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b0d84da48f32aa6480c618a87453f3d4158d4cb21aa1c592d9698d8ba39f5588", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8b5c1a4bf57f1fe0fbb0f133c38a45c846f922027ab8d39799385015aadd5ec0"}
+  ]
+}

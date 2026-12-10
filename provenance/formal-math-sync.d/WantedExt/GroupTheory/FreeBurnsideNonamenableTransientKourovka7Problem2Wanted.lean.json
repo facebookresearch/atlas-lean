@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeBurnsideNonamenableTransientKourovka7Problem2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "55087611ea86d354d44195cec5b6777eb50aad400720b1b4fc8bbacbb2633db1", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8fc9ab0774ca00074f94d9ad048ba4f8244ca17e4751dc9728a1ea9537878a24"}
+  ]
+}

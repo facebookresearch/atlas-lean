@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FieldAutomorphismGroupRingKourovka11Problem79.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27cbd6c499d25c8dfd2edf87a4e4e15bafa065228a89e9b41d602c8745378929", "rationale": "Moved from WantedExt/GroupTheory/FieldAutomorphismGroupRingKourovka11Problem79Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FieldAutomorphismGroupRingKourovka11Problem79Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

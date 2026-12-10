@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/GoodmanGoodman.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0fe858dc8e62c3fcb32ab55423c581baaf293b68c8a5ca78793b149f225933d6", "rationale": "Moved from WantedExt/Geometry/ErdosProblem1121Wanted.lean when the circle covering theorem was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Geometry/ErdosProblem1121Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

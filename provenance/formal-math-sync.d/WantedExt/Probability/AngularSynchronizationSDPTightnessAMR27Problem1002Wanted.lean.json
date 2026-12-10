@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/AngularSynchronizationSDPTightnessAMR27Problem1002Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d64ff9e284d650014cf5cdea27876816b2491aee405e649141496e20d13c829f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e9be36835fad9d58857dbb5a776b605a090035361482f761ba41d3d92777e0e2"}
+  ]
+}

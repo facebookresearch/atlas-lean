@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/TorusFragmentationNormOWR1319Problem008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b6566b1753dd0aabc4a5c01598d2a341565886c9926d8f7037b051ca6cec121d", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "34b1ff62659339d4cd4651bd15b280be8dbc89de7b21cde551522bca42fe6c5b"}
+  ]
+}

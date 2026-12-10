@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SmoothNumberGapsInfinitePrimesErdosProblem240Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18c30f1d91871536da7505b7eb94092705ea90ab69284e0309a980ec976b5cfa", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cab2a29c0f01838c666c7eb643fc216c3133905e02c1d68a782a081c261a6b7c"}
+  ]
+}

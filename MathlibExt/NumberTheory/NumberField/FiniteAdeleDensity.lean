@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -76,7 +76,7 @@ private theorem finite_setOf_intValuation_lt_one (d : 𝓞 K) (hd : d ≠ 0) :
   have h : {v : HeightOneSpectrum (𝓞 K) | v.intValuation d < 1} =
       {v : HeightOneSpectrum (𝓞 K) | v.asIdeal ∣ Ideal.span {d}} := by
     ext v
-    simp only [Set.mem_setOf_eq, intValuation_lt_one_iff_dvd]
+    simp only [Set.mem_ofPred_eq, intValuation_lt_one_iff_dvd]
   rw [h]
   exact Ideal.finite_factors (by rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact hd)
 

@@ -15,7 +15,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -231,7 +231,8 @@ private noncomputable def freeIsoPiPow :
     (SheafOfModules.isColimitFreeCofan.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin n)))
     (isBilimitPiPowBicone X n).isColimit
 
-private noncomputable def freeIsoTrivialBundle :
+/-- The free sheaf of modules on `n` generators is the trivial bundle of rank `n`. -/
+noncomputable def freeIsoTrivialBundle :
     SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin n)) ≅
       MathlibExt.AlgebraicGeometry.CurveVectorBundles.trivialBundle X n :=
   Sigma.whiskerEquiv (f := fun _ : ULift.{u} (Fin n) => SheafOfModules.unit X.ringCatSheaf)

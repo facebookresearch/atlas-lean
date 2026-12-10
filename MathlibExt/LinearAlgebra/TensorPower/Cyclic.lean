@@ -55,11 +55,6 @@ universe u v w
 
 namespace TensorPower
 
-/-- For `n ∈ ℕ`, the cyclic permutation of `Fin(n+1)` satisfies
-`finRotate(n+1)^(n+1)=id`. -/
-theorem rotationIndex_period (n : ℕ) : finRotate (n + 1) ^ (n + 1) = 1 :=
-  finRotate_pow_succ n
-
 section Unsigned
 
 variable (k : Type u) (M : Type v) [CommSemiring k] [AddCommMonoid M] [Module k M]
@@ -111,7 +106,7 @@ theorem rotation_pow (n j : ℕ) :
 with an additive commutative monoid structure. On `M^⊗(n+1)`, the unsigned rotation satisfies
 `ρ_n^(n+1)=id`. -/
 theorem rotation_period (n : ℕ) : rotation k M n ^ (n + 1) = 1 := by
-  rw [rotation_pow, rotationIndex_period]
+  rw [rotation_pow, finRotate_pow_succ]
   change PiTensorProduct.reindex k (fun _ : Fin (n + 1) => M) (Equiv.refl _) =
     LinearEquiv.refl k _
   exact PiTensorProduct.reindex_refl

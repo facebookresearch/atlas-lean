@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/AMR11Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4c20c4d2b507247b4c78f889fd7de6b5b2c836114576c1e5544105734c2efe9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "4eadb0d2f309a20299cd70f88e510e54ae63a3c7f7c92b66fb5c61c71fc11e2a"}
+  ]
+}

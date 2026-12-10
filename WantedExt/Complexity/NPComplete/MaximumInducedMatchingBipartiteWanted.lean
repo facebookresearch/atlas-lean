@@ -19,12 +19,9 @@ doi:10.1016/0020-0190(82)90077-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaximumInducedMatchingWanted
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import CSLibExt.Complexity.NPComplete.MaximumInducedMatchingBipartiteDefs
 
 @[expose] public section
 
@@ -40,45 +37,34 @@ are joined by an edge of `G`?
 This is the restriction of `WantedExt.Complexity.NPComplete.MaximumInducedMatchingWanted` to
 bipartite graphs, the class for which Stockmeyer and Vazirani and Cameron prove NP-completeness
 (that module's docstring records Cameron's bipartite result). The instance type, the parent
-well-formedness condition and the question are that module's
+well-formedness condition and the question are those of
+`CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs`
 (`MaximumInducedMatching.MaximumInducedMatchingInstance`, `MaximumInducedMatching.WellFormed`,
-`MaximumInducedMatching.MaximumInducedMatchingFeasible`); the restriction is added to
-`WellFormed`: the graph of the edge list (`Cslib.Complexity.Karp.edgeGraph`) is bipartite in the
-sense of Mathlib's `SimpleGraph.IsBipartite` (2-colorability), and `K` is positive, as in the
-source's instance (the parent's well-formedness does not require it).
+`MaximumInducedMatching.MaximumInducedMatchingFeasible`); the restriction is added to `WellFormed`:
+the graph of the edge list (`Cslib.Complexity.Karp.edgeGraph`) is bipartite in the sense of
+Mathlib's `SimpleGraph.IsBipartite` (2-colorability), and `K` is positive, as in the source's
+instance (the parent's well-formedness does not require it).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: it is a well-formed MAXIMUM INDUCED MATCHING instance
-(simple edge list), its graph is bipartite, and `K` is positive. -/
-def WellFormed (i : MaximumInducedMatching.MaximumInducedMatchingInstance) : Prop :=
-  MaximumInducedMatching.WellFormed i ∧
-    (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).IsBipartite ∧ 0 < i.2.2
+/-- **INDUCED MATCHING belongs to NP on bipartite graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumInducedMatchingBipartite_mem_NP :
+    maximumInducedMatchingBipartiteDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- INDUCED MATCHING ON BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def maximumInducedMatchingBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumInducedMatching.MaximumInducedMatchingInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumInducedMatching.MaximumInducedMatchingFeasible i)
-  | none => false
+/-- **SAT reduces to INDUCED MATCHING on bipartite graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **INDUCED MATCHING is NP-complete on bipartite graphs.** Source: Cameron (1989);
-Stockmeyer and Vazirani (1982). -/
-public theorem_wanted maximumInducedMatchingBipartite_npComplete :
-    maximumInducedMatchingBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumInducedMatchingBipartiteDec
+For the underlying NP-hardness result: Cameron (1989); Stockmeyer and Vazirani (1982). -/
+public theorem_wanted satDec_polyManyOneRed_maximumInducedMatchingBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumInducedMatchingBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumInducedMatchingBipartite

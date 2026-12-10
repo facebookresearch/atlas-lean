@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/InfiniteBurnsideTwoPowerExponentKourovka4Problem1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad017951336fe1cd304606897e9b043a44f33047ae80c92b88336feb977f0d4c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "704f7bfea57cd8acfb62f4a7e59e1897a99357124bac8e2e949ab882d4559c65"}
+  ]
+}

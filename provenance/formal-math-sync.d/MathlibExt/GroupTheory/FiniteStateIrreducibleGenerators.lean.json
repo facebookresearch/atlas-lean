@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FiniteStateIrreducibleGenerators.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "71a931e6c645325253ebd1b3ba19680ab34af38a0abaa9d9f7638e78d83b2703", "rationale": "Moved from WantedExt/GroupTheory/FiniteStateIrreducibleGeneratorsKourovka16Problem86Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FiniteStateIrreducibleGeneratorsKourovka16Problem86Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Use the shared section lemmas and subgroup membership criterion. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

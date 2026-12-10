@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import unittest
+import unittest.mock
 
 from scripts import generate_wiki as wiki
 
@@ -141,7 +143,7 @@ class DocstringBefore(unittest.TestCase):
 class SafeMathMarkdown(unittest.TestCase):
     def test_plain_text_math_is_not_a_link(self) -> None:
         self.assertEqual(wiki.safe_math_markdown("⟨f,g⟩ = ∑ [x^{λ+δ}](a_δ f) [x^{λ+δ}](a_δ g)."),
-                         "⟨f,g⟩ = ∑ [x^{λ+δ}]&#40;a_δ f) [x^{λ+δ}]&#40;a_δ g).")
+                         "⟨f,g⟩ = ∑ [x^{λ+δ}] (a_δ f) [x^{λ+δ}] (a_δ g).")
 
     def test_links_stay_links(self) -> None:
         text = "See [the paper](https://arxiv.org/abs/1), [above](#proof) and [the group](../groups/group.md#def)."
@@ -149,6 +151,277 @@ class SafeMathMarkdown(unittest.TestCase):
 
     def test_math_spans_are_left_to_the_math_renderer(self) -> None:
         self.assertEqual(wiki.safe_math_markdown("$[a](b) <c$"), "$[a](b) \\lt c$")
+
+    def test_plain_text_math_reads_as_no_markup_the_site_refuses(self) -> None:
+        # A brace would open an attribute list, a `<` before a letter an HTML tag: the site would show the page as
+        # typed.
+        self.assertEqual(wiki.escaped_markdown("satisfies z•_{rec}x=z•_X x."), "satisfies z•\\_\\{rec\\}x=z•\\_X x.")
+        self.assertEqual(wiki.escaped_markdown("IsZero(K^j) for every j<a or j>b."),
+                         "IsZero(K^j) for every j< a or j>b.")
+        # Formulas, code spans and braces already escaped are left as they are.
+        for text in ("for $x_{n+1} < a$", "with `Finset.sum {x | p x}`", "the set \\{1, 2\\}", "a < b and b <= c",
+                     "\\begin{definition}[Erosion]\nLet $\\mathcal{B}$ hold.\n\\end{definition}",
+                     "see <https://example.org/a.pdf> or <mail@example.org>", "a <!-- note {x} --> here",
+                     "~~~\nfun {x} => x <y\n~~~", "```lean\ndef f {α} : α → α := id\n```",
+                     "\\begin{aligned}\\begin{aligned}a_{1}\\end{aligned}\\end{aligned}"):
+            with self.subTest(text=text):
+                self.assertEqual(wiki.escaped_markdown(text), text)
+
+    def test_an_underscore_of_plain_text_math_is_no_emphasis(self) -> None:
+        # Where Markdown would open or close emphasis on it, an underscore of plain-text math is escaped.
+        self.assertEqual(wiki.escaped_markdown("∑_{i_0,…,i_n}X_{i_0,i_1} and (XB_1)_{ij} and z•_X x"),
+                         "∑\\_\\{i_0,…,i_n\\}X\\_\\{i_0,i_1\\} and (XB_1)\\_\\{ij\\} and z•\\_X x")
+        # Not inside a word, nor where prose means emphasis, nor one escaped already, nor in a formula or code.
+        for text in ("E_R and snake_case and __init__", "see _Annals of Math_. and (_this_)", "a \\_ b",
+                     "$x_{i}$ and `f_{x}`", "“_important_” and _see `x`_ now"):
+            self.assertEqual(wiki.escaped_markdown(text), text)
+        # As the site renders them.
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        self.assertNotIn("<em>", parser.convert(wiki.escaped_markdown("∑_{i_0,…,i_n}X_{i_0,i_1}")))
+        parser.reset()
+        self.assertIn("<em>Annals</em>", parser.convert(wiki.escaped_markdown("see _Annals_. here")))
+
+    def test_an_asterisk_of_plain_text_math_is_no_emphasis(self) -> None:
+        self.assertEqual(wiki.escaped_markdown("log(χ̄*_A + n)) with χ̄*_B and G*H*K"),
+                         "log(χ̄\\*\\_A + n)) with χ̄\\*\\_B and G\\*H\\*K")
+        for text in ("**Title.** The statement", "a * b and *word*", "* item\n* other", "“_x_” and **bold**",
+                     "See _What Is Mathematics?_."):
+            self.assertEqual(wiki.escaped_markdown(text), text)
+
+    def test_a_formula_and_a_link_stay_whole_while_other_prose_is_repaired(self) -> None:
+        self.assertEqual(wiki.escaped_markdown("j<a and $x_{n}=\\text{https://example.org}$"),
+                         "j< a and $x_{n}=\\text{https://example.org}$")
+        link = '[the second edition](https://example.org/book "Second edition")'
+        self.assertEqual(wiki.escaped_markdown(f"{link} and j<a"), f"{link} and j< a")
+        self.assertEqual(wiki.publishable(link), link)
+        self.assertEqual(wiki.escaped_markdown("*see `x` now* and j<a"), "*see `x` now* and j< a")
+        # A product's star before a group is no emphasis.
+        self.assertEqual(wiki.escaped_markdown("j<a.\n\nExpand a*(b+c) + d*(e+f)."),
+                         "j< a.\n\nExpand a\\*(b+c) + d\\*(e+f).")
+        # Italics that close before a group stay.
+        text = "j<a.\n\nLet *f*(x) and *g*(x) be the two coordinate maps."
+        self.assertEqual(wiki.escaped_markdown(text), text.replace("j<a", "j< a"))
+
+    def test_a_text_the_site_refuses_is_repaired_wherever_its_markup_is(self) -> None:
+        # The check reads the text as written: what looks like a formula between two amounts hides nothing.
+        text = "costs $5 then ∑_{i}X_{i,j} and $10"
+        self.assertTrue(wiki.site_refuses(wiki.kept_markdown(text)))
+        self.assertFalse(wiki.site_refuses(wiki.safe_math_markdown(text)))
+
+    def test_only_what_the_site_refuses_is_escaped(self) -> None:
+        # What the site publishes stays as written; what it refuses is escaped, if that is what it then publishes.
+        for text in ("the set {1, 2} and B_{n+1}", "a < b and $x_{i}$", "see _Annals_ and z•_X"):
+            self.assertFalse(wiki.site_refuses(text))
+            self.assertEqual(wiki.safe_math_markdown(text), text)
+        self.assertTrue(wiki.site_refuses("Restricted twofold sumset of {0, 1, 2}", heading=True))
+        self.assertEqual(wiki.safe_math_markdown("Restricted twofold sumset of {0, 1, 2}", heading=True),
+                         "Restricted twofold sumset of \\{0, 1, 2\\}")
+        # Nor does a text change that the escapes would not get published.
+        with unittest.mock.patch.object(wiki, "site_refuses", return_value=True):
+            self.assertEqual(wiki.safe_math_markdown("x {y}"), "x {y}")
+
+    def test_a_long_docstring_is_read_in_time(self) -> None:
+        # Deep indentation or many quote markers before no fence, and runs of marks nothing closes, are read in time
+        # linear in their length (or close to it), not in every way of splitting them.
+        import time
+        for text in (" " * 40 + "a diagram {x}", "> " * 40 + "a quote {x}", "\t1. " * 40 + "{x}",
+                     "{x}\n" + "    " * 20 + "code\n" * 2000, "`" * 20000 + " {x}", "<!--" * 5000 + " {x}",
+                     "\\begin{x}" * 5000 + " {y}", "$$a " * 5000 + "{x}", "```\n" * 5000 + "{x}",
+                     "".join("`" * (i % 7 + 1) + "a " for i in range(5000)) + "{x}"):
+            started = time.monotonic()
+            wiki.escaped_markdown(text)
+            wiki.kept_markdown(text)
+            self.assertLess(time.monotonic() - started, 2, text[:40])
+
+    def test_code_spans_are_read_as_the_site_reads_them(self) -> None:
+        # As Python-Markdown's BACKTICK_RE, which the site renders with: a run closes at the next run of its length,
+        # and a run that none closes in full opens with fewer backticks, the rest shown as code.
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        for text in ("see ``a`b`` here", "``[x](y)` here", "``a_{b}` here", "`a``b` here", "\\``a` here",
+                     "``[x](y)` and ``a_{b}` and j", "``[x](y)` here.\n\n``a_{b}` and j",
+                     "\\\\`a` here", "``` a ` b `` c ` here", "`a\n\nb` here"):
+            parser.reset()
+            shown = re.findall(r"<code>(.*?)</code>", parser.convert(text), re.S)
+            # A span's opening has as many backticks as its closing; any more before them are code.
+            closing = [len(text[:end]) - len(text[:end].rstrip("`")) for _, end in wiki.code_spans(text)]
+            mine = [text[begin + k : end - k].strip() for (begin, end), k in zip(wiki.code_spans(text), closing)]
+            self.assertEqual([code.replace("&amp;", "&") for code in shown], mine, text)
+        # What the site shows as code is not edited when other prose is repaired.
+        self.assertEqual(wiki.kept_markdown("``[x](y)` here"), "``[x](y)` here")
+        self.assertEqual(wiki.escaped_markdown("``[x](y)` here.\n\n``a_{b}` and j<a"),
+                         "``[x](y)` here.\n\n``a_{b}` and j< a")
+
+    def test_code_and_comments_are_read_in_source_order(self) -> None:
+        # Whichever opens first takes the text to its end; a delimiter inside it opens nothing.
+        self.assertEqual(wiki.escaped_markdown("An <!-- unused ` here --> example `f_{n}` and j<a."),
+                         "An <!-- unused ` here --> example `f_{n}` and j< a.")
+        self.assertEqual(wiki.escaped_markdown("Use `<!--` when j<a or j>b, and `-->` to close."),
+                         "Use `<!--` when j< a or j>b, and `-->` to close.")
+        self.assertFalse(wiki.site_refuses(wiki.safe_math_markdown("Use `<!--` when j<a or j>b, and `-->` to close.")))
+
+    def test_environments_are_paired_in_one_reading(self) -> None:
+        import itertools, time
+        names = ["".join(letters) for letters in itertools.islice(itertools.product("abcdefghij", repeat=4), 3000)]
+        text = "".join(f"\\begin{{{name}}}x_{{1}}\\end{{{name}}} " for name in names) + "{y}"
+        started = time.monotonic()
+        self.assertEqual(wiki.escaped_markdown(text), text[:-3] + "\\{y\\}")
+        self.assertLess(time.monotonic() - started, 2)
+
+    def test_what_the_site_shows_or_follows_as_written_stays(self) -> None:
+        # Links' destinations, reference definitions and URLs, which the site follows, and code in any block, which it
+        # shows as typed.
+        for text in ("[Tatum]: https://phys.libretexts.org/Bookshelves/Astronomy_(Tatum)\n",
+                     "see [the page](https://en.wikipedia.org/wiki/Foo_(bar))", "at https://x.org/a_{b}",
+                     "- item\n\n  ```\n  f {x} <y\n  ```\n", "> ~~~\n> a {b}\n> ~~~\n", "para\n\n    code {x} <y\n"):
+            self.assertEqual(wiki.escaped_markdown(text), text)
+        # A dollar that opens no formula, as the math renderer reads its dollars, takes none of the code after it.
+        self.assertEqual(wiki.escaped_markdown("costs $5 and `x<a` and $y_{n}<b$"),
+                         "costs $5 and `x<a` and $y_{n}\\lt b$")
+        self.assertEqual(wiki.escaped_markdown("cost $5\n\nand later $ x$ {y}"), "cost $5\n\nand later $ x$ \\{y\\}")
+
+    def test_code_comes_before_formulas(self) -> None:
+        # A dollar in a code span opens no formula: the formula after it is still one.
+        self.assertEqual(wiki.escaped_markdown("costs `$3` and then $x_{k}<a$ in z_{k}"),
+                         "costs `$3` and then $x_{k}\\lt a$ in z\\_\\{k\\}")
+        # Nor does link-like text in code change.
+        self.assertEqual(wiki.escaped_markdown("use `[a](b)` here"), "use `[a](b)` here")
+
+    def test_the_site_shows_such_a_page(self) -> None:
+        from autoform_cli.ui.publishable import publishable_article
+        # Docstrings of three pages the fourth graph-sync batch wrote, which the site showed as typed.
+        refused = [
+            "Let R be a ring in universe r and E_R=R⊗_ℤRᵒᵖ. Let X be an E_R-module with carrier in an\nindependent "
+            "universe v. For every z∈E_R and x∈X, the action reconstructed from the endpoint\nrestrictions satisfies "
+            "z•_{rec}x=z•_X x. The identity holds for all tensor scalars, extending\nthe pure-tensor formula by "
+            "additivity.",
+            "The last face sends X⊗B_1⊗⋯⊗B_{n+1} to\n(B_{n+1}X)⊗B_1⊗⋯⊗B_n, using entries\n∑_p(B_{n+1})_{ip}•X_{pj}.",
+            "For a category C with zero morphisms and an integer cochain complex K, CochainComplex.bounded\nC K is "
+            "equivalent to existence of integers a,b such that IsZero(K^j) for every j<a or j>b.",
+        ]
+        for prose in refused:
+            with self.subTest(prose=prose[:40]):
+                self.assertTrue(publishable_article(f"# Result\n\n{prose}\n")[1])
+                self.assertEqual(publishable_article(f"# Result\n\n{wiki.safe_math_markdown(prose)}\n")[1], ())
+        # A title and a source, which the page writes as they are otherwise, are kept so too.
+        target = wiki.Target(
+            book="MathlibExt", idx=0, title="Restricted twofold sumset of {0, 1, 2}", slug="result",
+            location="Geometry", description="A result.", declaration="theorem", lean="Falconer.result", statement=True,
+            proof=True,
+            names=["Falconer.result"], citations=["Sutherland, p. 3: \"σₖ(n) = ∑_{d|n} dᵏ\" and \"q = e^{2πiτ}\""],
+            module=("MathlibExt", "Geometry", "Falconer"), path=wiki.ROADMAP / "Geometry/result.md")
+        self.assertEqual(publishable_article(wiki.render_target(target, None).split("---\n\n", 1)[-1])[1], ())
+        # Nor does the site refuse what keeps plain-text math from being a link.
+        page = f"# Result\n\n{wiki.safe_math_markdown('∑ [x^{λ+δ}](a_δ f).')}\n"
+        self.assertEqual(publishable_article(page)[1], ())
+
+
+class NameTitle(unittest.TestCase):
+    """A page whose docstring opens with no bold title takes its title from its declaration's name."""
+
+    def check(self, cases: dict[str, str], declared=(), folder=()) -> None:
+        for name, title in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(wiki.name_title(name.split(".")[-1], name, declared, folder), title)
+
+    def test_a_verdict_name_gives_what_it_states(self) -> None:
+        self.check({
+            "Ext.conjecture_refuted": "Negation of Ext",
+            "Ext.NonsoficWanted.nonsoficGroupExistence_holds": "Nonsofic Group Existence",
+            "Ext.upper_bound_of_degree_holds": "Upper bound of degree",
+            "Ext.ErdosProblem1Wanted.erdos_sumset_refuted": "Negation of Erdos sumset",
+        })
+
+    def test_a_generic_verdict_is_titled_by_its_namespace(self) -> None:
+        self.check({
+            "MathlibExt.Algebra.KotheConjectureWanted.conjecture_refuted": "Negation of Kothe Conjecture",
+            "MathlibExt.Algebra.ErdosProblem920Wanted.conjecture_holds": "Erdos Problem 920",
+            "MathlibExt.Analysis.ZhaoBound.statement_holds": "Zhao Bound",
+            "MathlibExt.Analysis.ZhaoBound.Statement_refuted": "Negation of Zhao Bound",
+            "MathlibExt.Analysis.TwoPartWanted.conjecture_two_holds": "Two Part (conjecture two)",
+            "MathlibExt.Analysis.TwoPartWanted.question2_refuted": "Negation of Two Part (question 2)",
+            "MathlibExt.Analysis.TwoPartWanted.conjectureII_refuted": "Negation of Two Part (conjecture ii)",
+            "conjecture_refuted": "Negation of Conjecture",  # no namespace to stand for it
+        })
+
+    def test_a_remainder_that_only_starts_like_a_generic_one_is_its_own(self) -> None:
+        self.check({
+            "Ext.ZWanted.statement_of_bound_holds": "Statement of bound",
+            "Ext.ZWanted.problem2017Bound_refuted": "Negation of Problem 2017 Bound",
+            "Ext.ZWanted.conjectureWeak_holds": "Conjecture Weak",
+            "Ext.ZWanted.mainClaim_holds": "Main Claim",
+        })
+
+    def test_a_number_is_split_from_a_word_but_not_from_a_code(self) -> None:
+        self.check({
+            "Ext.ErdosProblem960Question2Wanted.conjecture_refuted": "Negation of Erdos Problem 960 Question 2",
+            "Ext.LittlewoodL1ConjectureWanted.conjecture_holds": "Littlewood L1 Conjecture",
+            "Ext.OeisA357513Wanted.a357513_supercongruence_holds": "A357513 supercongruence",
+            "Ext.Groups.mathieu23Construction_holds": "Mathieu 23 Construction",
+            "Ext.Groups.finitelyManyPSL2_holds": "Finitely Many PSL2",
+            "Ext.AMR22Problem2017Wanted.conjecture_refuted": "Negation of AMR22 Problem 2017",
+        })
+
+    def test_a_claim_beside_its_own_proposition_repeats_its_title(self) -> None:
+        # `X_holds` in a module that also declares `X` (the proposition it asserts, whose page is "X"), in any
+        # namespace, is "X (claim)", with X's title exactly; its negation and a generic remainder need no mark.
+        declared = {"fourPropAll", "fourPropAll_holds", "conjecture", "conjecture_holds", "Mathieu23Polynomial"}
+        self.check({
+            "Ext.ConvWanted.fourPropAll_holds": "Four Prop All (claim)",
+            "Ext.ConvWanted.fourPropAll_refuted": "Negation of Four Prop All",
+            "Ext.KotheConjectureWanted.conjecture_holds": "Kothe Conjecture",
+            "Ext.InverseGaloisWanted.Mathieu23Polynomial_holds": "Mathieu23 Polynomial (claim)",
+        }, declared)
+        self.check({"Ext.OtherWanted.fourPropAll_holds": "Four Prop All"}, {"fourPropAll_holds"})
+
+    def test_a_title_repeating_its_folder_is_a_claim(self) -> None:
+        folder = ("Oeis A113255", "Erdos Problem920")
+        self.check({
+            "Ext.OeisA113255Wanted.conjecture_holds": "Oeis A113255 (claim)",
+            "Ext.OeisA113255Wanted.conjecture_refuted": "Negation of Oeis A113255",
+            "Ext.OeisA113255Wanted.square_terms_holds": "Square terms",
+            "Ext.ErdosProblem920Wanted.conjecture_holds": "Erdos Problem 920 (claim)",
+            "Ext.OEISWanted.oeis_a113255_holds": "Oeis a113255 (claim)",
+        }, folder=folder)
+
+    def test_other_names_are_humanized_as_before(self) -> None:
+        for name in ("plain_statement", "refuted_count", "holds_of_le", "holds", "refuted", "_holds", "_refuted",
+                     "upperBound", "x_refuted_twice", "conjecture", "statement_of_bound", "problem2017Bound"):
+            with self.subTest(name=name):
+                self.assertEqual(wiki.name_title(name, f"Ext.SomeWanted.{name}", {name}, (wiki.humanize(name),)),
+                                 wiki.humanize(name))
+                self.assertEqual(wiki.name_title(name), wiki.humanize(name))
+
+
+class LabelRest(unittest.TestCase):
+    """A bold run a docstring opens with is a label of its own when it ends with a stop or with its line."""
+
+    def test_a_label_gives_what_follows_and_a_sentence_stays_whole(self) -> None:
+        cases = {
+            "**Conjecture holds.** Every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**. Every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**: every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**\nEvery nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds.**": "",
+            "**Upper bound holds** only when n is even.": None,
+            "**Upper bound holds.** only when n is even.": None,
+        }
+        for text, rest in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(wiki.label_rest(text, wiki.BOLD_TITLE.match(text)), rest)
+
+    def test_a_page_shows_what_it_shows_and_the_description_keeps_the_whole_statement(self) -> None:
+        target = wiki.Target(
+            book="MathlibExt", idx=0, title="Kothe Conjecture", slug="conjecture-holds", location="Algebra",
+            description="**Conjecture holds.** Every nil ideal is nil.", declaration="theorem", lean=None,
+            statement=True, proof=False, names=[], path=wiki.ROADMAP / "Algebra/conjecture-holds.md",
+            shown="Every nil ideal is nil.",
+        )
+        page = wiki.render_target(target, None)
+        self.assertIn("# Kothe Conjecture\n\nEvery nil ideal is nil.\n", page)
+        self.assertNotIn("Conjecture holds", page)
+        self.assertEqual(target.description, "**Conjecture holds.** Every nil ideal is nil.")
 
 
 class Citations(unittest.TestCase):

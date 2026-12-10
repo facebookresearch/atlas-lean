@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LennoxPiIndexNilpotentKourovka8Problem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b9a2278df2d58199f718ab5d39d0336a39eb93314c908a1f1250a6a5e40e6aa", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4f8ce8188419973e087101d6c0916218f98566d26c22dcdc2460bb955c377c75"}
+  ]
+}

@@ -33,6 +33,10 @@ commutator E00 − E11.
 The coefficient-two generator is nonzero but is killed by three. Thus
 the normal-form computations use a coefficient ring with zero divisors
 and additive torsion, with no characteristic-zero or domain hypothesis.
+
+The actual enveloping-algebra basis, degree-one projection and word-length
+filtration are also exercised on these same generators and their commutator.
+Confluence is applied at a later inversion, independently of the selected first step.
 -/
 
 noncomputable section
@@ -282,5 +286,48 @@ example : basisWord basis [1, 2] - basisWord basis [2, 1] ≠ 0 := by
   simp only [Finsupp.sub_apply, Finsupp.add_apply, hpair, hthree,
     Finsupp.single_eq_same, Finsupp.zero_apply, zero_add, zero_sub, neg_neg] at hc
   exact (by decide : (1 : R) ≠ 0) hc
+
+
+/-- The actual ordered PBW basis evaluates the nonempty ordered matrix word. -/
+example : orderedBasis basis pairWord = basisWord basis [1, 2] := by
+  simpa only [orderedWordValue, pairWord] using orderedBasis_apply basis pairWord
+
+/-- The degree-one projection recovers the actual E10 generator. -/
+example :
+    degreeOneProjection basis (UniversalEnvelopingAlgebra.ι R (basis 2)) = basis 2 := by
+  simpa only [LinearMap.comp_apply, LieHom.coe_toLinearMap, LinearMap.id_apply] using
+    LinearMap.congr_fun (degreeOneProjection_comp_ι basis) (basis 2)
+
+/-- The two-generator word belongs to the actual second word-length stage. -/
+example :
+    UniversalEnvelopingAlgebra.word R M [basis 1, basis 2] ∈
+      UniversalEnvelopingAlgebra.degreeFiltration R M 2 :=
+  UniversalEnvelopingAlgebra.word_mem_degreeFiltration R M [basis 1, basis 2] 2 (by decide)
+
+/-- The E10,E01 commutator belongs to F1 and its degree-one projection is
+E11−E00, using the same noncommutative matrix model over ZMod 6. -/
+example :
+    UniversalEnvelopingAlgebra.ι R (basis 2) * UniversalEnvelopingAlgebra.ι R (basis 1) -
+      UniversalEnvelopingAlgebra.ι R (basis 1) * UniversalEnvelopingAlgebra.ι R (basis 2) ∈
+        UniversalEnvelopingAlgebra.degreeFiltration R M 1 ∧
+    degreeOneProjection basis
+      (UniversalEnvelopingAlgebra.ι R (basis 2) * UniversalEnvelopingAlgebra.ι R (basis 1) -
+        UniversalEnvelopingAlgebra.ι R (basis 1) * UniversalEnvelopingAlgebra.ι R (basis 2)) =
+      basis 3 - basis 0 := by
+  constructor
+  · exact UniversalEnvelopingAlgebra.ι_commutator_mem_degreeFiltration R M (basis 2) (basis 1)
+  · rw [UniversalEnvelopingAlgebra.ι_mul_sub_mul_ι]
+    simpa only [LinearMap.comp_apply, LieHom.coe_toLinearMap, LinearMap.id_apply,
+      bracket_two_one] using
+      LinearMap.congr_fun (degreeOneProjection_comp_ι basis) ⁅basis 2, basis 1⁆
+
+/-- Confluence applies at the later inversion (2,1) in [3,2,1], although
+the deterministic normalizer first selects the inversion (3,2). -/
+example :
+    normalize basis [3, 2, 1] =
+      normalize basis [3, 1, 2] + normalizationInsertion basis [3] [] ⁅basis 2, basis 1⁆ := by
+  have hfirst :
+      List.adjacentInversion ([3, 2, 1] : List (Fin 4)) = some ([], 3, 2, [1]) := by decide
+  exact normalize_adjacent_inversion basis [3] (2 : Fin 4) (1 : Fin 4) [] (by decide)
 
 end MathlibExtTest.PBWNormalization

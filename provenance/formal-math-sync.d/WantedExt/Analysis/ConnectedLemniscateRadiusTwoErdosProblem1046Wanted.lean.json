@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/ConnectedLemniscateRadiusTwoErdosProblem1046Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92756551f2211963058088f7e8ab2ab09148db0af5cdc8165361b8d07e7e4b81", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b7a0e38f71d0a9a3a3d1d9e81807f78cd5a307764ef7eaf2f48333dbe9b724f1"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ThreeTranspositionLocallyFiniteKourovka12Problem76Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f52da628df78ae5a136499bfae13b3719c1747aeaa51121e7c4716e3809de1af", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree); Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ea3ecb27dadbd291a1e8e0614956791798bec94db9c3ec76143a2e5d452228a1"}
+  ]
+}

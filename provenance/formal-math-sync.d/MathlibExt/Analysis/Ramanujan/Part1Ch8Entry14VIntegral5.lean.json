@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry14VIntegral5.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28e727a66ea0c2c987a0827c03c11686ff42dcf719713e87ec4e069e0ca48109", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "cdc38cd7fe70ea07feffc086e1344c123fe5b0fbe8a2eb19660e728e761d1c51"}
+  ]
+}

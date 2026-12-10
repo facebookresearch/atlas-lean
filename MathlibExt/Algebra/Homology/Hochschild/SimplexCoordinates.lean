@@ -115,7 +115,7 @@ theorem simplexMap_of_surjective_tprod {X Y : SimplexCategory} (f : X ⟶ Y)
     (hf : Function.Surjective f.toOrderHom) (m : M) (a : Fin Y.len → A) :
     (simplexMap k A M f).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
       m ⊗ₜ[k] PiTensorProduct.tprod k (SimplexCategory.pullbackEdges f a) := by
-  letI : Epi f := SimplexCategory.epi_iff_surjective.mpr hf
+  let : Epi f := SimplexCategory.epi_iff_surjective.mpr hf
   exact simplexMap_of_epi_tprod k A M f m a
 
 end ModuleCat.Algebra.Hochschild

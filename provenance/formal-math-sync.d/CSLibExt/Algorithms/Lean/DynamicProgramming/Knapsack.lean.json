@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/Knapsack.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4a235f2c404a346a3d51bb511032813b8992b847b5260e3f79aadbcf6c8f9e0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Expose the existing prefix and insertion lemmas so the profit-indexed solver can reuse them. Extend the capacity-indexed solver proof with an index-only characterization of its tie-breaking for exact knapsack auctions. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8bb4e764af870746df37ab813f8cc5c1d160a92d8fe2ec3104125b9026ea9660"}
+  ]
+}

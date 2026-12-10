@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/CategoryTheory/Enriched/Limits/WeightedCoendPointTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "140e524dc3805a654322186f4e0b2fe11f4be515d8288d12b00991a75085eca5", "rationale": "Retain the original enriched co-Yoneda and weighted-coend importing cases against the consolidated full-Hom presentation API; the source provenance is preserved and the clients use its actual characteristic maps.", "upstream_sha256": "a1ee29fd910ccd34f326eb68328daf983dba75d452b6ab6529f749083fe7aa7c"}
+  ]
+}

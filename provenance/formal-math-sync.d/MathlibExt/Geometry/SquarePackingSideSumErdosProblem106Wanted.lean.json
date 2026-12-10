@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/SquarePackingSideSumErdosProblem106Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cdd7bdbaf1843eb0a94e9e3c0a647b51353675c1410a9c44dcc1e88433708782", "rationale": "Moved the definitions and the statement from WantedExt/Geometry/SquarePackingSideSumErdosProblem106Wanted.lean when `squarePackingConjecture_refuted` was proved, preserving their names, definitions and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

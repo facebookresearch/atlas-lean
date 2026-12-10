@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/EuclidGameGoldenRemotenessSymm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "13e6a857bee947a200ffd005fed46c1030313ab7e37e6f50747bbd5c6ffa3c9d", "rationale": "Move and prove golden_bounds_of_max_remoteness_N_symm from WantedExt/GameTheory/EuclidGameCalkinWilfWanted.lean by swapping the piles and applying the existing above-one bounds. Also: Characterize Euclid moves through mem_euclidGame_moves and mem_euclidMoves_iff, which replace mem_euclidGame_moves_iff on main."}
+  ]
+}

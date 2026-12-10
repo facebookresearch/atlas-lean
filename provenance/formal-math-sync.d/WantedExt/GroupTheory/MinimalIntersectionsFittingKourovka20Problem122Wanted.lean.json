@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e6b7c904a163bdd8da60c4a423d4cf09fd6c1384d4aa5a1580c017e632960973", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move the proved `inclusionMinimalIntersectionsInFitting_refuted` to MathlibExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122.lean and re-export it here. Describe only the remaining minimal-order target in the module documentation and name the proved module for the inclusion-minimal refutation, as review 6068651814 on #7984 asked. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "97311eeb8f05dce5bbf1f5a9cd146d77b8373a6dd0563450ba7c29fa2f4ba0a3"}
+  ]
+}

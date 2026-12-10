@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/UniqueProductPresentationPolycyclicKourovka13Problem11Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a511869751b686ed3a17ddf334828c3481f0b442aa279224942df2a01955919d", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences); Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f85b4410dbd8f827e77df01352e993264b8b9c484c8ab7fc5eec5f4bb705c556"}
+  ]
+}

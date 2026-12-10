@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/BlockLatticeVarietyFiniteLatticesKourovka9Problem62Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c8f54c07646ded5d2039d1e3781ee1a2a84976878811f31f0cff7267c181fd0", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change e1c5ef545 (Label the 6.8 and 8.18 entries as variants; state the 9.62 embedding question). Also: Import the block lattice definitions from their proved module. Also: Move the first proposition and its refutation to the existing proved block-lattice module, already re-exported here. Also: Update the module overview to identify the re-exported variety result and the remaining embedding question. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "569d67e260ba5e8b0a2a01fcc3e30d3e650e32ec0d4d690617089cccbc9ae2da"}
+  ]
+}

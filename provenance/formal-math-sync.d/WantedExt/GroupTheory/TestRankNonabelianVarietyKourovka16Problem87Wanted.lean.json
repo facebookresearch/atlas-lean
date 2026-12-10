@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TestRankNonabelianVarietyKourovka16Problem87Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d93ed89b5088247592f982565d894239673f01df442916446102b754ad8a3d08", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move the proved `testRankVarietyAbelian_refuted` to MathlibExt/GroupTheory/TestRankNonabelianVarietyKourovka16Problem87.lean and re-export it here. Also: Move the proved `testRankNonperiodicVarietyAllAbelian_refuted` to `MathlibExt/GroupTheory/TestRankNonabelianVarietyKourovka16Problem87.lean` and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cd46fd0b6a5443e6352b1c44ca82e91b59e081c03dbc35b232e8f46249cae89e"}
+  ]
+}

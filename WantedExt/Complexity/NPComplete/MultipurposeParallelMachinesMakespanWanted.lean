@@ -24,17 +24,13 @@ Johnson (1978)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeParallelMachinesMakespanDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesMakespan
-
-open MultiPurposeJobShopThreeJobs (MPMJobShopInstance MPMWellFormed)
-open MultipurposeParallelTwoMachinesMakespan (MultipurposeParallelTwoMachinesMakespanFeasible)
 
 /-!
 # MULTIPURPOSE-MACHINE SCHEDULING (PMPM||Cmax) is NP-complete
@@ -51,7 +47,7 @@ SCHEDULING ([SS8], NP-complete in the strong sense for arbitrary `m`, Garey and 
 Brucker and Knust list `PMPM||C_max` as minimal NP-hard in the strong sense, citing Garey and
 Johnson (1978).
 
-The instances and schedules are those of `MultipurposeParallelTwoMachinesMakespanWanted`
+The instances and schedules are those of `MultipurposeParallelTwoMachinesMakespanDefs`
 (`PMPM2||C_max`) with the number `m` of machines taken from the instance instead of fixed to
 `2`: an MPM job-shop instance (`MPMJobShopInstance` and `MPMWellFormed` of
 `CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs`: `m`, the jobs as lists of
@@ -68,34 +64,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed MPM job-shop instance whose number `m` of
-machines is positive (nonempty machine sets in `{1, …, m}`) and in which every job has exactly
-one operation. -/
-def WellFormed (i : MPMJobShopInstance) : Prop :=
-  MPMWellFormed i.1 i ∧ 0 < i.1 ∧ ∀ job ∈ i.2.1, job.length = 1
+/-- **`PMPM||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelMachinesMakespan_mem_NP :
+    multipurposeParallelMachinesMakespanDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `PMPM||C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeParallelMachinesMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MPMJobShopInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeParallelTwoMachinesMakespanFeasible i)
-  | none => false
+/-- **SAT reduces to `PMPM||C_max`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
 
-/-- **`PMPM||C_max` is NP-complete.** Source: Garey and Johnson (1979), [SS8], and Garey and
-Johnson (1978), via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Chapter 10; Brucker and
-Knust, class "Multipurpose machine problems". -/
-public theorem_wanted multipurposeParallelMachinesMakespan_npComplete :
-    multipurposeParallelMachinesMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelMachinesMakespanDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS8], and Garey and Johnson
+(1978), via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Chapter 10; Brucker and Knust, class
+"Multipurpose machine problems". -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelMachinesMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelMachinesMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesMakespan

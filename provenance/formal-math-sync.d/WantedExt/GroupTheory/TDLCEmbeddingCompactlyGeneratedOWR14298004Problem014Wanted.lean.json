@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TDLCEmbeddingCompactlyGeneratedOWR14298004Problem014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "687e64f2f33190f3ebd64ec534a7f57b82458ce28a50a219334396b6144fe181", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 33904831f (Address Codex review: assume Hausdorff groups in the TDLC embedding statement). Also: Move the proved `sigmaCompactTDLCEmbedsInCompactlyGenerated_refuted` to MathlibExt/GroupTheory/TDLCEmbeddingCompactlyGeneratedOWR14298004Problem014.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "26608822536cc5972db945f9d90a5b967b049bc0aa6506112e70ad6fc66777d0"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/CentralBinomialNotSquarefreeErdosProblem175Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9dd9d200e60fb7be7a3fca81453c3f5ff6585d2c755b50b6d1a74a518d65aeeb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a59758830896648d4e0e514e154d6f4c9a6e670814e2487f7318b07ff285249"}
+  ]
+}

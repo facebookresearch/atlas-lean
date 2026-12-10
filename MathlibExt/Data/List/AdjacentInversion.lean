@@ -85,9 +85,9 @@ theorem adjacentInversion_spec (xs : List I) (p : List I) (i j : I) (s : List I)
                 rw [hxs]
                 rfl
 
-/-- If the adjacent-inversion search of a finite list returns `none`, its
-entries are pairwise weakly increasing: every earlier entry is at most
-every later entry. -/
+/-- For a finite list over a linearly ordered type, if its adjacent-inversion
+search returns `none`, its entries are pairwise weakly increasing: every
+earlier entry is at most every later entry. -/
 theorem pairwise_le_of_adjacentInversion_eq_none (xs : List I)
     (h : adjacentInversion xs = none) : xs.Pairwise (· ≤ ·) := by
   induction xs with
@@ -207,12 +207,8 @@ inversion weight: `inversionWeight (p ++ k :: s) < inversionWeight (p ++ i :: j 
 No comparison among `i,j,k` is required. -/
 theorem inversionWeight_contract_lt (p : List I) (i j k : I) (s : List I) :
     inversionWeight (p ++ k :: s) < inversionWeight (p ++ i :: j :: s) := by
-  have hl : (p ++ i :: j :: s).length = (p ++ k :: s).length + 1 := by
-    simp only [length_append, length_cons]
-    omega
-  have hi := inversionCount_le_length_sq (p ++ k :: s)
-  unfold inversionWeight
-  rw [hl, inversionOffset]
+  apply inversionWeight_lt_of_length_lt
+  simp only [length_append, length_cons]
   omega
 
 end List
