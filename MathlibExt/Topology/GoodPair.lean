@@ -52,7 +52,8 @@ $F(v, 0) = v$ and $F(v, 1) \in A$ for every $v \in V$, and $F(a, t) = a$ for eve
 and $t \in [0, 1]$.
 
 This is the definition of a good pair in Allen Hatcher, *Algebraic Topology*, Cambridge
-University Press, 2002, §2.1, p. 114. -/
+University Press, 2002, §2.1, p. 114, with deformation retractions as defined there in
+Chapter 0, p. 2. -/
 def IsGoodPair (A : Set X) : Prop :=
   A.Nonempty ∧ IsClosed A ∧ ∃ V ∈ 𝓝ˢ A, ∃ F : C(V × I, V),
     (∀ v, F (v, 0) = v) ∧ (∀ v, (F (v, 1) : X) ∈ A) ∧
