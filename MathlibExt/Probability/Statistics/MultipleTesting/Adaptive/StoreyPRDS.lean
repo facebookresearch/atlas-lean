@@ -98,8 +98,9 @@ theorem storeyPi0Plus1_mono {lam : ℝ} (hlam : lam ≤ 1) {x y : Fin m → ℝ}
       exact hj.trans_le (hxy j)
   exact div_le_div_of_nonneg_right (by linarith) (mul_nonneg h1 (Nat.cast_nonneg m))
 
-/-- Storey's estimator is strictly positive for `m ≠ 0` and `lam < 1`: it is at least
-`1 / ((1 - lam) m)`. -/
+/-- **Storey’s estimator is positive.** For $m \ge 1$ and $\lambda < 1$, the finite-sample
+(plus-one) Storey estimator $\hat\pi_0(\lambda) = (\#\{j : p_j > \lambda\} + 1)/((1-\lambda)m)$ is
+positive. -/
 theorem storeyPi0Plus1_pos (hm : m ≠ 0) {lam : ℝ} (hlam : lam < 1) (p : Fin m → ℝ) :
     0 < storeyPi0Plus1 lam p := by
   unfold storeyPi0Plus1
@@ -278,13 +279,18 @@ private theorem indicator_eq_sum_Icc {Ω : Type*} (X : Ω → ℝ) (K : Ω → �
     · intro h
       exact absurd (Finset.mem_Icc.mpr ⟨hpos, hK⟩) h
 
-/-- **PRDS dependency control for a nonincreasing count** (Benjamini–Yekutieli 2001, proof of
-Theorem 1.2; Blanchard–Roquain 2008, Lemma 3.2). Let `p` be PRDS on `H0`, let `i ∈ H0` have a
-valid p-value, and let `κ` be a measurable function of the p-value vector that is nonincreasing
-coordinatewise and at most `m`. Then for every `c ≥ 0`,
-`E[1{p i ≤ c κ(P), κ(P) ≥ 1} / κ(P)] ≤ c`. With `ρ_j(t) = P(κ(P) ≤ j | p i ≤ t)`, nondecreasing
-in `t` by PRDS, the left side is at most `c ∑_{k ∈ [1, m]} (ρ_k(c k) - ρ_{k-1}(c k)) ≤
-c ρ_m(c m) ≤ c`. -/
+/-- **Dependency control for a nonincreasing count under positive regression dependence.** On a
+probability space, let the measurable p-values be PRDS on $H_0$, $i \in H_0$ with $p_i$ valid, and
+$\kappa$ a measurable function of the p-value vector $\mathbf p$, with values in
+$\{0, 1, \dots, m\}$, nonincreasing coordinatewise. Then for every $c \ge 0$, writing $\kappa$ for
+$\kappa(\mathbf p)$, $\mathbb{E}\big[\mathbf 1\{p_i \le c\kappa, \kappa \ge 1\}/\kappa\big] \le c$.
+
+Source: Y. Benjamini and D. Yekutieli, "The control of the false discovery rate in multiple testing
+under dependency", *Annals of Statistics* 29 (2001), 1165–1188, proof of Theorem 1.2, (12)–(18) (for
+the Benjamini–Hochberg count).
+
+Source: G. Blanchard and É. Roquain, *Two simple sufficient conditions for FDR control*,
+arXiv:0802.1406v2 (2008), Lemma 3.2(ii) and Proposition 3.6. -/
 theorem integral_indicator_le_of_isPRDSOn {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     {H0 : Finset (Fin m)} (hprds : IsPRDSOn μ p H0) {i : Fin m} (hi : i ∈ H0)
@@ -298,24 +304,14 @@ theorem integral_indicator_le_of_isPRDSOn {Ω : Type*} [MeasurableSpace Ω] (μ 
 
 /-! ### FDR of Storey-BH under PRDS -/
 
-/-- **Storey-BH under PRDS: `E[FDP] ≤ q (1 - lam) |H0|`.** Let `H0` be the set of true nulls and
-assume
+/-- **Storey–Benjamini–Hochberg under positive regression dependence.** Let $p_1, \dots, p_m$ be
+measurable p-values on a probability space, PRDS on the true nulls $H_0$, with every true-null
+p-value valid. Then for $q \ge 0$ and $\lambda < 1$, the Storey-BH procedure has false discovery
+rate at most $q(1 - \lambda)|H_0|$.
 
-* every true-null p-value is valid (super-uniform: `μ {p i ≤ t} ≤ t` for `t ∈ [0, 1]`);
-* the p-values are PRDS on `H0` (`IsPRDSOn`, Benjamini–Yekutieli 2001);
-* the tuning parameter `lam < 1` is fixed.
-
-Then Storey-BH at level `q ≥ 0` (`storeyBHRejections q lam`) has false discovery rate at most
-`q (1 - lam) |H0|`. This is weaker than the bound `q` that holds when each true-null p-value is
-independent of the others (`integral_falseDiscoveryProportion_storeyBHRejections_le`), and the
-weakening is necessary: with two identical valid null p-values, `q = 1/5` and `lam = 2/5`, the
-FDR is `6/25 = q (1 - lam) |H0| > q` (test file). Independent p-values are PRDS
-(`isPRDSOn_of_iIndepFun`), so the theorem also applies to them, with the weaker bound.
-
-Proof: the number `K` of rejections is nonincreasing in the p-values
-(`storeyBHIndex_antitone`), and since `π̂₀ ≥ 1 / ((1 - lam) m)`, a rejected true null has
-`p i ≤ q (1 - lam) K`; PRDS dependency control (`integral_indicator_le_of_isPRDSOn`) bounds
-each null's expected contribution by `q (1 - lam)`. -/
+Source: Y. Benjamini and D. Yekutieli, "The control of the false discovery rate in multiple testing
+under dependency", *Annals of Statistics* 29 (2001), 1165–1188, §1.3, Property PRDS (the dependence
+condition only; the Storey-BH bound is not in the source). -/
 theorem integral_falseDiscoveryProportion_storeyBHRejections_le_of_isPRDSOn {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ)
     (hp : ∀ i, Measurable (p i)) (H0 : Finset (Fin m)) (hprds : IsPRDSOn μ p H0)

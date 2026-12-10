@@ -19,18 +19,12 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import MathlibExt.NumberTheory.DiophantineApproximation.DistToNearestInt
+public import MathlibExt.NumberTheory.NearIntegerDistancePointsSharedDefs
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.NearIntegerDistancePointsShared
 
 open MetaMathlibExt (distToNearestInt)
-
-/-- The finite set `P` of points of the plane lies in some closed disc of radius `X`, and the
-distance between any two distinct points of `P` is at distance at least `δ` from the nearest
-integer. -/
-def IsNearIntegerAvoiding (X δ : ℝ) (P : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=
-  (∃ c : EuclideanSpace ℝ (Fin 2), ∀ p ∈ P, dist p c ≤ X) ∧
-    ∀ p ∈ P, ∀ q ∈ P, p ≠ q → δ ≤ distToNearestInt (dist p q)
 
 end MathlibExt.NumberTheory.NearIntegerDistancePointsShared
