@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SylowDirectFactorComplementKourovka7Problem44Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "baec55d90e7b694978f3817ff7c73036217ff9817d9ee28249369bd0b804c3c3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e7b7a5112e1fc9120556b70e906d915ad1d8c0071f1e363798be1aaa7f965f00"}
-  ]
-}

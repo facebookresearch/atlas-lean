@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MinCentralizerHypercentralKourovka13Problem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b29a5630cffa8930748264d0afe5f4907f3da4dcdb9a104ab1f8664cafff2367", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8d1886c5f0a406a19dba780219d3731fbf0f0512a504135152dcec19a2b4d617"}
-  ]
-}
