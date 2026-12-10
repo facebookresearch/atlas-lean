@@ -18,7 +18,7 @@ $$\log n - \frac{n}{d}\lambda_C^2 .$$
 
 The factor $2$ follows the source's Equations A1–A3 and corrects its omission in the printed A4–A5.
 
-Hence, within this regime, if $(n/d)\lambda_C^2$ grows faster than $\log n$, that is $(n/d)/\log n \to \infty$, the false configuration with two causal variants is on average favoured, while if $d$ grows proportionally to $n$ the evidence for the true configuration grows like $\log n$. At zero reference error ($\tilde\rho=\rho$), the log posterior odds divided by $\log n$ tend to $\tfrac12$, and $\log n$ minus the log odds tends to $+\infty$.
+Hence, within this regime and for $\lambda_C \ne 0$, if $(n/d)\lambda_C^2$ grows faster than $\log n$, that is $(n/d)/\log n \to \infty$, the false configuration with two causal variants is on average favoured, while if $d$ grows proportionally to $n$ the evidence for the true configuration grows like $\log n$. At zero reference error ($\tilde\rho=\rho$), the log posterior odds divided by $\log n$ tend to $\tfrac12$, and $\log n$ minus the log odds tends to $+\infty$.
 
 ## Remarks
 
