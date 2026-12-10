@@ -21,8 +21,9 @@ nondegenerate Lucas pair with $Q = \pm 1$ and $D = P^2 - 4Q$, then every strong 
 $N$ with parameters $P, Q$ and $\gcd(N, PD) = 1$ is a Frobenius pseudoprime with parameters
 $P, Q$.
 
-The proof first shows, in private lemmas, that every strong Lucas pseudoprime is an Euler–Lucas
-pseudoprime (the statement of the source's Theorem 3.12). For an odd prime $p$ not dividing $QD$
+The proof first shows that every strong Lucas pseudoprime is an Euler–Lucas pseudoprime
+(`isEulerLucasPseudoprime_of_isStrongLucasPseudoprime`, the source's Theorem 3.12).
+For an odd prime $p$ not dividing $QD$
 and $2k = p - (D/p)$, a computation in $\mathbb{F}_p[\sqrt{D}]$ with the Frobenius map and
 Euler's criterion gives $p \mid U_k$ when $(Q/p) = 1$ and $p \mid V_k$ when $(Q/p) = -1$.
 Write $N - (D/N) = 2^s d$ with $d$ odd. If $N \mid U_d$, the rank of appearance of every prime
@@ -328,9 +329,15 @@ private theorem prime_modEq_of_dvd_lucasV (L : LucasSequenceParams) (p : ℕ) [F
     · rw [hδ] at hk ⊢
       exact ⟨-i - 1, by linear_combination hk - 2 * hkj⟩
 
-/-- Every strong Lucas pseudoprime is an Euler–Lucas pseudoprime. -/
-private theorem isEulerLucasPseudoprime_of_strong (L : LucasSequenceParams) (N : ℕ)
-    (h : IsStrongLucasPseudoprime L N) : IsEulerLucasPseudoprime L N := by
+/-- **Strong Lucas pseudoprimes are Euler–Lucas pseudoprimes.** Let $P$ and $Q \ne 0$ be
+integers. Every strong Lucas pseudoprime with parameters $P$ and $Q$ is an Euler–Lucas
+pseudoprime with parameters $P$ and $Q$.
+
+Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
+INTEGERS 25 (2025), Article A107, Theorem 3.12 (`integers-2025-A107-thm-3-12`). -/
+public theorem isEulerLucasPseudoprime_of_isStrongLucasPseudoprime
+    (L : LucasSequenceParams) (N : ℕ) (h : IsStrongLucasPseudoprime L N) :
+    IsEulerLucasPseudoprime L N := by
   obtain ⟨hNodd, hN1, hNprime, hgcd, s, d, hd, hsd, hcase⟩ := h
   refine ⟨hNodd, hN1, hNprime, hgcd, ?_⟩
   have hgcd_of_dvd {a b : ℤ} (hab : a ∣ b) {n : ℕ} (hn : n ∣ N)
@@ -461,7 +468,7 @@ public theorem isLucasFrobeniusPseudoprime_of_isStrongLucasPseudoprime
     (N : ℕ)
     (hcop : Int.gcd N (L.p * (L.p ^ 2 - 4 * L.q)) = 1) (h : IsStrongLucasPseudoprime L N) :
     IsLucasFrobeniusPseudoprime L N := by
-  have hEL := isEulerLucasPseudoprime_of_strong L N h
+  have hEL := isEulerLucasPseudoprime_of_isStrongLucasPseudoprime L N h
   obtain ⟨hNodd, hN1, hNprime, -⟩ := h
   have hE : IsEulerPseudoprime L.q N := by
     refine ⟨hNodd, hN1, hNprime, ?_, ?_⟩ <;> rcases hQ with hq | hq <;> rw [hq]
