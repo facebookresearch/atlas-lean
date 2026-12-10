@@ -666,9 +666,9 @@ end Halving
 
 /-! ### The four results together -/
 
-/-- **Shared recombination endpoints in coalescent IBD simulation** (Temple, Browning and
-Thompson 2025, Eqs. (6)–(8), Proposition 1 and Theorem 1). Time is measured in units of `N`
-generations for a population of `N` haploids. The statement has four parts.
+/-- **Segment lengths, endpoint merging and comparison counts on Kingman genealogies.** (Temple,
+Browning and Thompson 2025, Eqs. (6)–(8), Proposition 1 and Theorem 1). Time is measured in units of
+`N` generations for a population of `N` haploids. The statement has four parts.
 
 1. **Segment lengths.** Let a lineage descend from an ancestor `m = N t ≥ 1` generations ago. In
    meiosis `i`, the first crossover to the right of the focal position is at distance `D i` and the
