@@ -26,7 +26,7 @@ $2p+1$ divides $2^p-1$ if and only if $2p+1$ is prime. For $p>3$ this gives a pr
 whenever $2p+1$ is prime.
 
 Source: [PrimePages, *Mersenne Primes: History, Theorems and Lists*](https://t5k.org/mersenne/index.html),
-§2, Theorem Four. The proper-divisor conclusion is derived here from $2p+1<2^p-1$ for $p>3$. -/
+§2, Theorem Four (the equivalence). The nonprimality conclusion for $p>3$ is proved here. -/
 public theorem sophie_germain_factor_of_mersenne {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 3) :
     (2 * p + 1 ∣ mersenne p ↔ (2 * p + 1).Prime) ∧
     (3 < p → (2 * p + 1).Prime → ¬(mersenne p).Prime) := by
