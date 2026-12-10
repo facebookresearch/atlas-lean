@@ -1,6 +1,6 @@
 # Formula for the stereographic projection and its inverse
 
-The [stereographic projection](stereographic-projection.md) $\varphi : S^2 \to \hat{\mathbb{C}}$ from the north pole $N = (0, 0, 1)$ is given by
+The stereographic projection $\varphi : S^2 \to \hat{\mathbb{C}}$ from the north pole $N = (0, 0, 1)$ is given by
 
 $$\varphi(x, y, z) = \left(\frac{x}{1 - z}, \frac{y}{1 - z}, 0\right) \ \text{ if } z \neq 1, \qquad \varphi(0, 0, 1) = \infty.$$
 
@@ -11,6 +11,8 @@ $$\varphi^{-1}(p, q, 0) = \left(\frac{2p}{p^2 + q^2 + 1}, \frac{2q}{p^2 + q^2 + 
 ## Depends on
 
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
+- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
+- [Extended complex plane](extended-complex-plane.md)
 
 ## Sources
 

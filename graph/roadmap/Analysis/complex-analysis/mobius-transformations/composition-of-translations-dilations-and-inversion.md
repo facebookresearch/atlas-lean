@@ -1,6 +1,6 @@
 # Linear fractional transformations as compositions of translations, dilations and inversion
 
-Let $f(z) = (az + b)/(cz + d)$ be a [linear fractional transformation](linear-fractional-transformation.md), with $d \neq 0$ when $c = 0$; its domain is $\mathbb{C}$ if $c = 0$ and $\mathbb{C} \setminus \{-d/c\}$ if $c \neq 0$. On that domain:
+Let $f(z) = (az + b)/(cz + d)$ be a linear fractional transformation, with $d \neq 0$ when $c = 0$; its domain is $\mathbb{C}$ if $c = 0$ and $\mathbb{C} \setminus \{-d/c\}$ if $c \neq 0$. On that domain:
 
 - if $c = 0$, then $f(z) = \frac{a}{d}\, z + \frac{b}{d}$;
 - if $c \neq 0$, then

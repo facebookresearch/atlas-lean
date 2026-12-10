@@ -1,11 +1,15 @@
 # Stereographic projection maps circles on the sphere to circles in the extended plane
 
-Call a **circle in $S^2$** a circle of positive radius that is the intersection of the unit sphere $S^2 \subset \mathbb{R}^3$ with a plane, and a **circle in $\hat{\mathbb{C}}$** either a circle of positive radius in $\mathbb{C}$ or a set $L \cup \{\infty\}$ with $L$ a straight line in $\mathbb{C}$. The [stereographic projection](stereographic-projection.md) $\varphi : S^2 \to \hat{\mathbb{C}}$ from the north pole $N$ induces a bijection $\gamma \mapsto \varphi(\gamma)$ from the set of circles in $S^2$ onto the set of circles in $\hat{\mathbb{C}}$. For a circle $\gamma$ in $S^2$, the image $\varphi(\gamma)$ contains $\infty$, that is, it is a line together with $\infty$, if and only if $N \in \gamma$.
+Call a **circle in $S^2$** a circle of positive radius that is the intersection of the unit sphere $S^2 \subset \mathbb{R}^3$ with a plane, and a **circle in $\hat{\mathbb{C}}$** either a circle of positive radius in $\mathbb{C}$ or a set $L \cup \{\infty\}$ with $L$ a straight line in $\mathbb{C}$. The stereographic projection $\varphi : S^2 \to \hat{\mathbb{C}}$ from the north pole $N$ induces a bijection $\gamma \mapsto \varphi(\gamma)$ from the set of circles in $S^2$ onto the set of circles in $\hat{\mathbb{C}}$. For a circle $\gamma$ in $S^2$, the image $\varphi(\gamma)$ contains $\infty$, that is, it is a line together with $\infty$, if and only if $N \in \gamma$.
 
 ## Depends on
 
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
 - [Extended complex plane](extended-complex-plane.md)
+- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
+- [Circle in the plane](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md)
+- [Hyperplane](../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/hyperplane.md)
+- [Is Generalized Sphere](../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/is-generalized-sphere.md)
 
 ## Proof depends on
 

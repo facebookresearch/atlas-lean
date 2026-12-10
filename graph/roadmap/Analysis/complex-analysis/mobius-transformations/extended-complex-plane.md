@@ -7,7 +7,7 @@ The **extended complex plane** is the set $\hat{\mathbb{C}} = \mathbb{C} \cup \{
 - $a / \infty = 0$;
 - $a / 0 = \infty$ if $a \neq 0$.
 
-Expressions not covered by these rules, such as $\infty + \infty$, are left undefined. The extended complex plane is also called the Riemann sphere or the complex projective line $\mathbb{CP}^1$.
+These rules assign no value to any other operation involving $\infty$. The names Riemann sphere and complex projective line ($\mathbb{CP}^1$) are also used for this space.
 
 ## Sources
 

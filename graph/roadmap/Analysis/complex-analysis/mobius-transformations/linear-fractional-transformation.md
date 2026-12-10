@@ -1,6 +1,6 @@
 # Linear fractional and Möbius transformations
 
-For complex numbers $a, b, c, d$, the **linear fractional transformation** with these coefficients is the function
+Given $a, b, c, d \in \mathbb{C}$, the associated **linear fractional transformation** is defined for $z \in \mathbb{C}$ with $cz + d \neq 0$ by
 
 $$f(z) = \frac{az + b}{cz + d}.$$
 

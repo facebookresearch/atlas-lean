@@ -1,11 +1,11 @@
 # A Möbius transformation is a bijection of the extended complex plane
 
-Let $a, b, c, d \in \mathbb{C}$ with $ad - bc \neq 0$, and let $\hat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$ be the [extended complex plane](extended-complex-plane.md).
+Let $a, b, c, d \in \mathbb{C}$ with $ad - bc \neq 0$, and let $\hat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$ be the extended complex plane.
 
 - If $c \neq 0$, define $f : \hat{\mathbb{C}} \to \hat{\mathbb{C}}$ by $f(z) = (az + b)/(cz + d)$ for $z \in \mathbb{C} \setminus \{-d/c\}$, $f(-d/c) = \infty$ and $f(\infty) = a/c$.
 - If $c = 0$, define $f(z) = (az + b)/d$ for $z \in \mathbb{C}$ and $f(\infty) = \infty$.
 
-In both cases $f$ is a bijection of $\hat{\mathbb{C}}$ onto itself. This extension of a [Möbius transformation](linear-fractional-transformation.md) to $\hat{\mathbb{C}}$ is again called a Möbius transformation.
+In both cases $f$ is a bijection of $\hat{\mathbb{C}}$ onto itself. This extension of a Möbius transformation to $\hat{\mathbb{C}}$ is again called a Möbius transformation.
 
 ## Depends on
 
