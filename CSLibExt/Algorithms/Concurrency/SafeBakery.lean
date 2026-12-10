@@ -107,16 +107,17 @@ variable {N : ℕ}
 
 /-! ### The model -/
 
-/-- **Program counter of a bakery process over safe registers.** `raise`, `writeTicket n`,
-`lower` and `release`: writing `choosing[i] := 1`, `number[i] := n`, `choosing[i] := 0` and
-`number[i] := 0`; `doorway U m`: choosing, with the entries `U` still to read and running maximum
-`m`; `readNumber U m r c w`, `readChoosing j c w` and `readL3 j c w`: reading `number[r]` in the
-doorway, `choosing[j]` at L2 and `number[j]` at L3, the read having started after `c` writes of the
-register, with one in progress when `w`; `afterTicket`: between the ticket and resetting
-`choosing[i]`; `l2 j`, `l3 j`: at L2 and L3 for index `j`; `crashed`: failed, with the reset of
-its registers in progress.
+/-- **Program counter of a bakery process over safe registers.** For process $i$, `raise`,
+`writeTicket n`, `lower` and `release`: writing $\mathit{choosing}[i]\gets 1$,
+$\mathit{number}[i]\gets n$, $\mathit{choosing}[i]\gets 0$ and $\mathit{number}[i]\gets 0$;
+`doorway U m`: choosing, with the entries $U$ still to read and running maximum $m$;
+`readNumber U m r c w`, `readChoosing j c w` and `readL3 j c w`: reading $\mathit{number}[r]$ in the
+doorway, $\mathit{choosing}[j]$ at L2 and $\mathit{number}[j]$ at L3, the read having started after
+$c$ writes of the register had begun, with a write in progress at that instant if $w$ is true;
+`afterTicket`: between the ticket and resetting $\mathit{choosing}[i]$; `l2 j`, `l3 j`: at L2 and L3
+for index `j`; `crashed`: failed, with the reset of its registers in progress.
 
-Source: introduced here, for the program of processor `i` of L. Lamport, *A New Solution of
+Source: introduced here, for the program of processor $i$ of L. Lamport, *A New Solution of
 Dijkstra's Concurrent Programming Problem*, Comm. ACM 17(8), 1974, 453–455, p. 454, which is
 stated there for reads that may return any value when they overlap a write, and for failures. -/
 inductive SafeBakeryPC (N : ℕ)
@@ -138,9 +139,9 @@ inductive SafeBakeryPC (N : ℕ)
 /-- **State of the bakery algorithm over safe registers**: program counters, the stored values of
 the registers, and the number of writes of each register started so far.
 
-Source: introduced here, for the common store `choosing[1:N]`, `number[1:N]` of L. Lamport,
-*A New Solution of Dijkstra's Concurrent Programming Problem*, Comm. ACM 17(8), 1974, 453–455,
-p. 454, which is stated there with the entries of processor `i` in its own memory. -/
+Source: introduced here, for the common store $\mathit{choosing}[1:N]$, $\mathit{number}[1:N]$ of L.
+Lamport, *A New Solution of Dijkstra's Concurrent Programming Problem*, Comm. ACM 17(8), 1974,
+453–455, p. 454, which is stated there with the entries of processor $i$ in its own memory. -/
 structure SafeBakeryState (N : ℕ) where
   /-- The program counter of each process. -/
   pc : Fin N → SafeBakeryPC N
@@ -166,8 +167,8 @@ structure SafeBakeryLocal (N : ℕ) where
   /-- The number of writes of `number` started so far. -/
   numberWrites : ℕ
 
-/-- **Label of a step of the bakery algorithm over safe registers**: process `i` leaving its
-noncritical section (`request i`), another step of `i` (`step i`), or a failure of `i`
+/-- **Label of a step of the bakery algorithm over safe registers**: process $i$ leaving its
+noncritical section (`request i`), another step of $i$ (`step i`), or a failure of $i$
 (`fail i`).
 
 Source: introduced here, for the steps of the processors of L. Lamport, *A New Solution of
@@ -208,8 +209,8 @@ end SafeBakeryState
 
 open SafeBakeryState
 
-/-- **One step of the bakery algorithm over safe registers**: in state `s`, the step with label
-`ℓ` gives the process `ℓ.proc` the new local part. The read steps `readEnd`, `l2Busy`,
+/-- **One step of the bakery algorithm over safe registers**: in state $s$, the step with label
+$\ell$ gives the process `ℓ.proc` the new local part. The read steps `readEnd`, `l2Busy`,
 `l2Free`, `l3Wait` and `l3Pass` return the stored value when the read overlapped no write, and any
 value otherwise. A failure (`fail`) starts writes of zero to both registers of the process, and
 its recovery (`recover`) ends them and returns the process to its noncritical section.
@@ -282,9 +283,13 @@ inductive SafeBakeryStep (s : SafeBakeryState N) : SafeBakeryLabel N → SafeBak
 
 /-- **The bakery algorithm over safe registers as a CSLib labelled transition system.**
 
+A transition has a source state, a label and a target state. It exists exactly when a local
+bakery step from the source with that label produces a new local state for the process named by
+the label, and the target replaces just that process's local state with the result.
+
 Source: introduced here, for the algorithm of L. Lamport, *A New Solution of Dijkstra's
 Concurrent Programming Problem*, Comm. ACM 17(8), 1974, 453–455, p. 454, which is stated there
-for `N` asynchronous processors communicating only through shared memory. -/
+for $N$ asynchronous processors communicating only through shared memory. -/
 def safeBakeryLTS : Cslib.LTS (SafeBakeryState N) (SafeBakeryLabel N) :=
   ⟨fun s ℓ s' => ∃ l, SafeBakeryStep s ℓ l ∧ s' = s.setLocal ℓ.proc l⟩
 
@@ -391,10 +396,10 @@ def Choosing : SafeBakeryPC N → Prop
 /-- **Waiting process of the bakery algorithm over safe registers**: the process is in its loop
 L2–L3.
 
-Source: introduced here, for a processor in the bakery and not in its critical section of
-L. Lamport, *A New Solution of Dijkstra's Concurrent Programming Problem*, Comm. ACM 17(8), 1974,
-453–455, p. 454, which is stated there from the time the processor resets `choosing[i]` to zero
-until it fails or leaves its critical section. -/
+Source: introduced here, for a processor in the bakery and not in its critical section of L.
+Lamport, *A New Solution of Dijkstra's Concurrent Programming Problem*, Comm. ACM 17(8), 1974,
+453–455, p. 454, which is stated there from the time the processor resets $\mathit{choosing}[i]$ to
+zero until it fails or leaves its critical section. -/
 def Waiting : SafeBakeryPC N → Prop
   | .l2 _ | .readChoosing _ _ _ | .l3 _ | .readL3 _ _ _ => True
   | _ => False
