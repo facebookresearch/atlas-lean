@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Calculus/ArcsinDivSinIntegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e480d75a787af692a43a7fb03a62677c1759f6e7c69100fc8bca9c7a5a76335", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor log-tan derivative and sine-term lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "38b123b55109c12557c4df181e3703fd3c7416bac291620242ee360d2baa8089"}
+  ]
+}
