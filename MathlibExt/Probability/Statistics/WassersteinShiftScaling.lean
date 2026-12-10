@@ -35,10 +35,10 @@ in `[0, ∞]`, so no moment assumption is needed.
 
 ## Implementation notes
 
-The second item of `wasserstein_indep_shift_scaling_le` quantifies over probability spaces
-`Ω : Type u`, so a use of its first item alone leaves the universe `u` undetermined:
+The second bound of `wasserstein_indep_shift_scaling_le` quantifies over probability spaces
+`Ω : Type u`, so a use of its first bound alone leaves the universe `u` undetermined:
 `(wasserstein_indep_shift_scaling_le hp γ ρ ν μ).1` is rejected for containing universe level
-metavariables. The two items are therefore also stated on their own, as theorems without
+metavariables. The two bounds are therefore also stated on their own, as theorems without
 docstrings: `wasserstein_conv_map_mul_le` for laws, and `wasserstein_map_add_mul_le` for random
 variables with any laws.
 -/
@@ -90,33 +90,35 @@ theorem wasserstein_map_add_mul_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) {Ω : Typ
   exact wasserstein_conv_map_mul_le hp γ (P.map R) (P.map U) (P.map V)
 
 /-- **Independent shift and scaling by `γ` multiply the Wasserstein distance by at most `|γ|`.**
-Let `p ≥ 1` and `γ` be real numbers and `ρ, ν, μ` Borel probability measures on `ℝ`. Write
-`S_γ(t) = γ t`, `(S_γ)_# ν = ν.map (γ * ·)` for the law of `γ U` when `U ∼ ν`, `∗` for the
-convolution `conv` of probability measures and `W_p` for the Wasserstein distance
-`wasserstein p` of order `p`, which takes values in `[0, ∞]`. Then:
+Let $p \ge 1$ and $\gamma$ be real numbers and $\rho, \nu, \mu$ Borel probability measures on
+$\mathbb{R}$. Write $S_\gamma(t) = \gamma t$, $(S_\gamma)_\# \nu$ for the law of $\gamma U$ when
+$U \sim \nu$, $*$ for the convolution of probability measures and $W_p$ for the Wasserstein
+distance of order $p$, which takes values in $[0, \infty]$. Then
+$W_p(\rho * (S_\gamma)_\# \nu, \rho * (S_\gamma)_\# \mu) \le |\gamma| \, W_p(\nu, \mu)$; and, for
+every probability space $(\Omega, P)$ and almost everywhere measurable
+$R, U, V : \Omega \to \mathbb{R}$ with laws $\rho$, $\nu$ and $\mu$ such that $R$ is independent of
+$U$ and $R$ is independent of $V$,
+$W_p(\mathrm{Law}(R + \gamma U), \mathrm{Law}(R + \gamma V)) \le |\gamma| \, W_p(\nu, \mu)$.
 
-* `W_p(ρ ∗ (S_γ)_# ν, ρ ∗ (S_γ)_# μ) ≤ |γ| · W_p(ν, μ)`;
-* for every probability space `(Ω, P)` and almost everywhere measurable `R, U, V : Ω → ℝ` with
-  laws `P.map R = ρ`, `P.map U = ν` and `P.map V = μ`, such that `R` is independent of `U` and
-  `R` is independent of `V`, `W_p(P.map (R + γ U), P.map (R + γ V)) ≤ |γ| · W_p(ν, μ)`.
-
-No moment assumption is made; on laws with finite `p`-th moments both sides are finite. The
-product is that of `[0, ∞]`, where `0 · ∞ = 0`. For `0 ≤ γ ≤ 1` the factor `|γ|` is `γ`. The first
-item is also the theorem `wasserstein_conv_map_mul_le`; the second holds whatever the law of `R`,
-as the theorem `wasserstein_map_add_mul_le` states for random variables with any laws.
+In Lean, $(S_\gamma)_\# \nu$ is `ν.map (γ * ·)`, the convolution is `conv`, $W_p$ is
+`wasserstein p` and the law of $R + \gamma U$ is `P.map (fun ω ↦ R ω + γ * U ω)`. No moment
+assumption is made. The product is that of $[0, \infty]$, where $0 \cdot \infty = 0$. For
+$0 \le \gamma \le 1$ the factor $|\gamma|$ is $\gamma$. The first bound is also the theorem
+`wasserstein_conv_map_mul_le`; the second holds whatever the law of $R$, as the theorem
+`wasserstein_map_add_mul_le` states for random variables with any laws.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017 (arXiv:1707.06887v1). Their Section 3.2 states properties (P1),
 `d_p(aU, aV) ≤ |a| d_p(U, V)` for a scalar `a`, and (P2), `d_p(A + U, A + V) ≤ d_p(U, V)` for `A`
-independent of `U, V`; the first step of their proof of Lemma 3 (Appendix B) displays the bound of
-the second item, `d_p(R + γU, R + γV) ≤ γ d_p(U, V)`, for a reward `R` and next-state values in
-their space of value distributions with bounded moments, with a discount `γ ∈ [0, 1]`.
+independent of `U, V`; the first step of their proof of Lemma 3 (Appendix B) displays the second
+bound, `d_p(R + γU, R + γV) ≤ γ d_p(U, V)`, for a reward `R` and next-state values in their space
+of value distributions with bounded moments, with a discount `γ ∈ [0, 1]`.
 J. Gerstenberg, R. Neininger and D. Spiegel, *On solutions of the distributional Bellman
 equation*, Electron. Res. Arch. 31(8) (2023) 4459–4483. Their Remark 3 records, attributing it to
 Bellemare, Dabney and Munos, that for `p ≥ 1`, `γ ∈ (0, 1)` and rewards with finite `p`-th
 moments the operator of their Section 1.2, eq. (1.5), is a `γ`-contraction on `d`-tuples of laws
 with finite `p`-th moments for the maximum of the coordinate distances `W_p`. With `d = 1` the
-operator is `η ↦ ρ ∗ (S_γ)_# η`, so this is the first item for such laws and `0 < γ < 1`.
+operator is `η ↦ ρ ∗ (S_γ)_# η`, so this is the first bound for such laws and `0 < γ < 1`.
 Neither source states the bound for laws without finite `p`-th moments or for `γ` outside
 `[0, 1]`. -/
 theorem wasserstein_indep_shift_scaling_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ)

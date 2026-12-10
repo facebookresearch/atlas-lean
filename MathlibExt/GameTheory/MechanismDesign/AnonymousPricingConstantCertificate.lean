@@ -48,7 +48,7 @@ rational arithmetic (`decide +kernel`); no floating-point value enters a proof.
 The integral, the function `Q` and the constant `C*` are those of Theorem 1 of Jin, Lu, Qi, Tang
 and Xiao (arXiv:1811.00763), as defined in `AnonymousPricingConstant`. The enclosure and its
 comparison with `e` and `ρ` answer Problem 12.1 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-12-tight-optimal-auction-gap.md`); the
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-12-tight-optimal-auction-gap.md)); the
 rational bounds are derived here, not quoted from a paper.
 -/
 

@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.Extr
+public import Domains.Economics.ProfessionalManager
 
 @[expose] public section
 
@@ -24,20 +25,6 @@ def familyPayoff (α vF φ : ℝ) : ℝ :=
 /-- Family welfare, including the fair-value share sale and the amenity `B`. -/
 def familyWelfare (α vF B φ : ℝ) : ℝ :=
   familyPayoff α vF φ + (1 - α) * (1 - φ) * vF + B
-
-/-- The professional manager's wage and private benefits, net of monitoring. -/
-def managerPayoff (vM w φ m : ℝ) : ℝ :=
-  w * vM + (φ - m) * vM
-
-/-- Date-1 acceptance at the legal diversion cap, for outside utility `c`. -/
-def managerParticipates (vM c w φbar m : ℝ) : Prop :=
-  c ≤ managerPayoff vM w φbar m
-
-/-- The founder's welfare under professional management at diversion cap `φbar`: shareholders'
-revenue `(1 - w - φbar + m) * vM` (retained dividends plus fair sale proceeds) less the
-monitoring cost `k * m ^ 2 / 2`. -/
-noncomputable def professionalWelfare (vM k w φbar m : ℝ) : ℝ :=
-  (1 - w - φbar + m) * vM - k * m ^ 2 / 2
 
 /-- The founder's date-2 objective: his share `α` of the dividends `(1 - w - φbar + m) * vM`,
 less the monitoring cost `k * m ^ 2 / 2` (defined for every real `m`; the model uses
@@ -91,10 +78,10 @@ theorem_wanted founderManagement_payoffs_and_monitoring
       familyWelfare α vF B φ =
         α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B ∧
       familyWelfare α vF B φ = vF + B) ∧
-    (∀ φ ∈ Set.Icc 0 φbar, ∀ m ∈ Set.Icc 0 1,
+    (∀ φ ∈ Set.Icc 0 φbar, ∀ m ∈ Set.Icc 0 1, m ≤ φ → 0 ≤ vM →
       managerPayoff vM w φ m = w * vM + φ * vM - m * vM) ∧
     (∀ m ∈ Set.Icc 0 φbar,
-      (managerParticipates vM c w φbar m ↔ c ≤ (w + φbar - m) * vM) ∧
+      (0 ≤ vM → (managerParticipates vM c w φbar m ↔ c ≤ (w + φbar - m) * vM)) ∧
       (managerParticipates vM c w φbar m →
         professionalWelfare vM k w φbar m =
           α * (1 - w - φbar + m) * vM +

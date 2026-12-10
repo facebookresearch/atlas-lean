@@ -152,33 +152,50 @@ noncomputable def survivingLineageLaw {k : ℕ} (S : Skyline k) (t : ℝ) :
     Measure SkylineNoise :=
   cond noiseLaw {u | 1 ≤ speciesCount (reconstructedTree S t u)}
 
-/-- **Clade sizes enter the higher-level phylogeny likelihood only through total richness.**
-For a finite birth–death skyline started from one lineage at stem age `x₀`, there are
-functions `p₀` and `q` taking values in `[0,1)` at every age `0 ≤ t ≤ x₀`. Here `p₀ t`
-is the actual extinction probability, and the unconditional positive descendant probabilities
-are `(1-p₀ t) * (1-q t) * (q t)^(j-1)`. Conditional on survival they are geometric.
-When rates are constant on `[0,t]` with `λ ≠ μ`, writing `r = λ-μ`,
-`p₀ t = μ * (1-exp(-r*t)) / (λ-μ*exp(-r*t))` and
-`q t = λ * (1-exp(-r*t)) / (λ-μ*exp(-r*t))`. The constant-rate premise uses `[0,t)`:
-an instantaneous rate change at the initial age does not alter the descendant law.
+set_option linter.style.longLine false in
+/--
+**Clade sizes enter the higher-level phylogeny likelihood only through total richness, as a statement to prove.**
+**Setting (birth–death–skyline process).** A single lineage starts at stem age $x_0$ before the
+present. Time before the present is split as $0 = t_0 < t_1 < \dots < t_k < x_0$; on each interval
+the speciation and extinction rates are constants $\lambda_i > 0$ and $\mu_i \ge 0$, and they may
+differ arbitrarily between intervals. The process stops at the present, and extinct lineages are
+pruned to give the reconstructed tree of extant species. A *higher-level phylogeny* with cut time
+$x_{\mathrm{cut}} \in (0, x_0)$ keeps the reconstructed tree above $x_{\mathrm{cut}}$: the $n$
+lineages alive at $x_{\mathrm{cut}}$ that have extant descendants, their resolved topology and
+branching times $x_1 > \dots > x_{n-1} > x_{\mathrm{cut}}$, and, for each such lineage $i$, only the
+number $n_i \ge 1$ of extant species descending from it, with $m = \sum_i n_i$ the total species
+richness.
 
-For `0 < xcut < x₀` and each positive number `n` of surviving cut lineages,
-the actual upper-tree marginal and the measures for specified clade-size vectors have
-nonnegative measurable density versions `g` and `f`. For every resolved upper tree and
-positive vector `v`, writing `m = ∑ i, v i`,
-`f(t,v) = g(t) * ∏ i, ((1-q xcut) * (q xcut)^(v i-1))
-        = g(t) * (1-q xcut)^n * (q xcut)^(m-n)`.
-Thus equal total richness gives equal likelihood at fixed upper tree and rates.
-The upper density includes survival and has no clade-size argument. Densities are extended
-by zero outside the admissible upper-tree domain; planar consecutive-leaf coordinates retain
-both resolved topology and ordered branching ages. No exact branching-time event is conditioned
-on. The general skyline assertions include equal birth and death rates.
+**Lemma (geometric clade sizes).** For a lineage alive at time $t \in [0, x_0]$ before the present,
+let $K(t)$ be its number of extant descendants. Then there are $p_0(t), q(t) \in [0,1)$ such that
+$\Pr\big(K(t) = 0\big) = p_0(t)$ and
 
-Sources: T. Stadler and J. Smrckova, "Estimating shifts in diversification rates based on
-higher-level phylogenies", Biology Letters (2016), Sections 2(a–b) and 3(a), Eq. (3.1),
-https://doi.org/10.1098/rsbl.2016.0273; D. G. Kendall, "On some modes of population growth
-leading to R. A. Fisher's logarithmic series distribution", Biometrika 35 (1948), 6–15,
-https://doi.org/10.1093/biomet/35.1-2.6. -/
+$$\Pr\big(K(t) = k\big) = \big(1 - p_0(t)\big)\big(1 - q(t)\big)\,q(t)^{k-1}, \qquad k \ge 1,$$
+
+that is, $K(t)$ conditioned on $K(t) \ge 1$ is geometric. For constant rates $\lambda \ne \mu$ on
+$[0, t)$, with $r = \lambda - \mu$,
+
+$$p_0(t) = \frac{\mu\,(1 - e^{-rt})}{\lambda - \mu e^{-rt}}, \qquad q(t) = \frac{\lambda\,(1 -
+e^{-rt})}{\lambda - \mu e^{-rt}}.$$
+
+**Proposition.** The probability density of a higher-level phylogeny factorizes as
+
+$$f(\mathcal T \mid \lambda, \mu) = g\big(\text{tree above } x_{\mathrm{cut}} \mid \lambda,
+\mu\big)\,\prod_{i=1}^{n} \big(1 - q(x_{\mathrm{cut}})\big)\,q(x_{\mathrm{cut}})^{n_i - 1} =
+g(\cdot)\,\big(1 - q(x_{\mathrm{cut}})\big)^{n}\,q(x_{\mathrm{cut}})^{m - n},$$
+
+where $g$, the density of the resolved part with each of the $n$ lineages surviving to the present,
+vanishes unless the $n - 1$ branching times are distinct and lie in $(x_{\mathrm{cut}}, x_0)$, and
+does not involve the $n_i$. Hence, for fixed tree above the cut, the likelihood depends on the clade
+sizes $(n_1, \dots, n_n)$ only through $m$: it suffices to know the total number of species.
+
+Source: T. Stadler and J. Smrckova, "Estimating shifts in diversification rates based on
+higher-level phylogenies", *Biology Letters* (2016), Sections 2(a)–(b) and 3(a), Eq. (3.1) and its
+total-richness form (proofs in the electronic supplementary material).
+<https://doi.org/10.1098/rsbl.2016.0273> (PMC5095187)
+
+Source: D. G. Kendall, "On some modes of population growth leading to R. A. Fisher's logarithmic
+series distribution", *Biometrika* 35 (1948) 6–15. <https://doi.org/10.1093/biomet/35.1-2.6> -/
 public theorem_wanted higherLevelPhylogeny_likelihood_richness {k : ℕ} (S : Skyline k)
     (x₀ xcut : ℝ) (hS : ValidSkyline S x₀) (hcut : 0 < xcut) (hstem : xcut < x₀) :
     ∃ p₀ q : ℝ → ℝ,
