@@ -25,9 +25,10 @@ natural numbers with productive complement: a partial computable function, on an
 $e$ with $W_e$ disjoint from $P$, halts and returns a number outside both sets. Then every
 recursively enumerable set $Q$ of natural numbers many-one reduces to $P$.
 
-Source: A. Miller, *Lecture notes in Recursion Theory* (2008), §14, Definitions 14.1–14.2
-and Theorem 14.3, pp. 33–34 (total productive witness). The passage from a partial witness
-to a total one is derived here. -/
+Source: A. W. Miller, [*Lecture Notes in Recursion
+Theory*](https://people.math.wisc.edu/~awmille1/old/m773-07/recthy.pdf), December 3, 2008,
+§14, Definitions 14.1–14.2 and Theorem 14.3, pp. 33–34, for a total productive witness; the
+partial-witness version is proved here. -/
 theorem creative_complete :
     ∀ {P : ℕ → Prop}, Creative P → ∀ {Q : ℕ → Prop}, REPred Q → ManyOneReducible Q P := by
   rintro P ⟨hP, f, hf, hprod⟩ Q hQ
