@@ -23,7 +23,7 @@ These are the definitions that the `theorem_wanted` statement
 moved here from that module so that its proof can import them from
 `MathlibExt`: the weak derivative on an interval and membership in
 `W^{1,2}(0, L)`, built directly on the standard test-function
-characterization since Mathlib has no Sobolev spaces.
+characterization.
 -/
 
 @[expose] public section
