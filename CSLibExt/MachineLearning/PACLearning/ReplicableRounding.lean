@@ -81,26 +81,26 @@ open MeasureTheory ProbabilityTheory Set
 
 namespace Cslib.MachineLearning.PACLearning.ReplicableRounding
 
-/-- **Threshold bit.** For a threshold `θ` and a real `x`, the bit `[x ≥ θ]`: true exactly when
-`θ ≤ x`.
+/-- **Threshold bit.** For a real threshold $\theta$ and a real input $x$, the bit is true
+exactly when $x \ge \theta$.
 
-Source: introduced here, for the threshold test in R. Impagliazzo, R. Lei, T. Pitassi and
+Source: introduced here for the threshold test in R. Impagliazzo, R. Lei, T. Pitassi and
 J. Sorrell, "Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on
-Theory of Computing (STOC 2022) (read at arXiv, 2201.08430v2), Algorithm 2 and the proof of
-Lemma 3.3 (p. 8), which is stated there for an estimated probability `p̂_x`, kept when
-`p̂_x ≥ v'`, for a threshold `v'` uniform in `[v - ε, v + ε]`. -/
+Theory of Computing (STOC 2022), arXiv:2201.08430v2, Algorithm 2 and proof of Lemma 3.3 (p. 8).
+The test keeps the estimated probability $\hat p_x$ when $\hat p_x \ge v'$, with the threshold
+$v'$ uniform on $[v-\varepsilon,v+\varepsilon]$. -/
 noncomputable def thresholdBit (θ x : ℝ) : Bool :=
   decide (θ ≤ x)
 
-/-- **Random-grid rounding.** For a width `w > 0`, an offset `u` and a real `x`, the midpoint
-`u + (k + 1/2) w` of the cell `[u + k w, u + (k + 1) w)` of the grid `u + wℤ` that contains `x`,
-where `k = ⌊(x - u) / w⌋`.
+/-- **Random-grid rounding.** For width $w>0$, offset $u$ and real input $x$, let
+$k=\lfloor(x-u)/w\rfloor$. The cell containing $x$ is $[u+kw,u+(k+1)w)$; rounding returns
+its midpoint $u+(k+1/2)w$.
 
-Source: introduced here, for the output "the midpoint of region `r_v`" of R. Impagliazzo,
-R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in learning", Proceedings of the 54th Annual
-ACM SIGACT Symposium on Theory of Computing (STOC 2022) (read at arXiv, 2201.08430v2),
-Algorithm 1 (p. 6), which is stated there for the regions `[α_off + i α, α_off + (i + 1) α)` of
-`[0, 1]`, cut at `0` and `1`, with an offset `α_off` uniform in `[0, α]`. -/
+Source: introduced here for the midpoint output in R. Impagliazzo, R. Lei, T. Pitassi and
+J. Sorrell, "Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on
+Theory of Computing (STOC 2022), arXiv:2201.08430v2, Algorithm 1 (p. 6). Its grid regions
+$[\alpha_{\rm off}+i\alpha,\alpha_{\rm off}+(i+1)\alpha)$ are clipped to $[0,1]$, with offset
+$\alpha_{\rm off}$ uniform on $[0,\alpha]$. -/
 noncomputable def gridRound (w u x : ℝ) : ℝ :=
   u + ((⌊(x - u) / w⌋ : ℝ) + 1 / 2) * w
 
@@ -264,6 +264,7 @@ theorem measureReal_floor_sub_div_ne_le {w : ℝ} (hw : 0 < w) (x₁ x₂ : ℝ)
   gcongr
   exact ENNReal.toReal_le_of_le_ofReal (abs_nonneg _) hle
 
+-- Assume a < b.
 -- At most `N |x₁ - x₂| / (b - a) + 1` of the thresholds `a + (b - a) i / N`, `0 ≤ i < N`,
 -- separate `x₁` and `x₂` (derived here; the source draws its thresholds from an interval).
 theorem card_thresholdBit_grid_ne_le {a b : ℝ} (hab : a < b) (N : ℕ) (x₁ x₂ : ℝ) :
@@ -317,6 +318,7 @@ theorem card_thresholdBit_grid_ne_le {a b : ℝ} (hab : a < b) (N : ℕ) (x₁ x
     _ ≤ β - α + 1 := hfloor
     _ = N * |x₁ - x₂| / (b - a) + 1 := by rw [hβα]
 
+-- Assume a < b and 0 < N.
 -- A threshold `a + (b - a) i / N` with `i` uniform in `{0, …, N - 1}` separates `x₁` and `x₂`
 -- with probability at most `|x₁ - x₂| / (b - a) + 1 / N` (derived here).
 theorem measureReal_thresholdBit_grid_ne_le {a b : ℝ} (hab : a < b) {N : ℕ} (hN : 0 < N)
@@ -357,6 +359,7 @@ private lemma sum_floor_sub_div (y : ℝ) {N : ℕ} (hN : 0 < N) :
     field_simp
   rw [hmul, Int.floor_sub_intCast]
 
+-- Assume 0 < w.
 -- At most `N |x₁ - x₂| / w + 1` of the shifts `u = i w / N`, `0 ≤ i < N`, put `x₁` and `x₂` in
 -- different cells of the grid `u + wℤ`; the proof sums the differences of the cell indices with
 -- Hermite's identity (derived here; the source draws its offset from an interval).
@@ -406,6 +409,7 @@ theorem card_floor_sub_shift_ne_le {w : ℝ} (hw : 0 < w) (N : ℕ) (x₁ x₂ :
         exact_mod_cast hsum
     _ ≤ N * |x₁ - x₂| / w + 1 := hfloor
 
+-- Assume 0 < w and 0 < N.
 -- A shift `u = i w / N` with `i` uniform in `{0, …, N - 1}` puts `x₁` and `x₂` in different
 -- cells of the grid `u + wℤ` with probability at most `|x₁ - x₂| / w + 1 / N` (derived here).
 theorem measureReal_floor_sub_shift_ne_le {w : ℝ} (hw : 0 < w) {N : ℕ} (hN : 0 < N)
