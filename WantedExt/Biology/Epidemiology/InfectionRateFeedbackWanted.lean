@@ -10,16 +10,18 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.InfectionRateFeedback
+public import Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos
 
 /-!
 # Stability of restriction feedback on infections and hospital occupancy
 
 The models, their equilibria and the characteristic-equation statements are in
 `Domains.Biology.Epidemiology.InfectionRateFeedback` or among the existing declarations named in its
-overview. This file records the stability statements for the nonlinear controlled systems of
-Galante, Ravazzi, Garetto and Leonardi, which rest on the principles of linearized stability for
-delay and ordinary differential equations, and the instability half of the shifted-exponential
-critical delay.
+overview. `shiftedExpDelay_exists_root_re_pos` is proved in
+`Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos`. This file
+records the stability statements for the nonlinear controlled systems of Galante, Ravazzi, Garetto
+and Leonardi, which rest on the principles of linearized stability for delay and ordinary
+differential equations.
 
 * `delayedFeedback_locallyStable`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0`, `d > 0` and
   `γ d < π / 2`, the equilibrium `Ĩ⋆ = R₀ λ_C / σ` of the delayed feedback equation is locally
@@ -27,8 +29,6 @@ critical delay.
   `Domains.Biology.Epidemiology.InfectionRateFeedback.delayedFeedback_locallyStable_of_mul_lt`.
 * `delayedFeedback_unstable`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0` and `γ d > π / 2`, it is
   unstable.
-* `shiftedExpDelay_exists_root_re_pos`: for `γ, δ > 0` and `d > d⋆`, the shifted-exponential
-  characteristic equation has a root with positive real part.
 * `hospitalFeedback_locallyStable`: for `σ, γ, φ, τ > 0`, nonnegative `f` and `r` with
   `E[r], E[r²] > 0`, `p^{IH}, p^{HT}` in `[0, 1]`, and controllers satisfying Assumption 1
   (`C¹`, value `1` at `0`, value `ρ_max` at the capacity thresholds, derivatives at least some
@@ -73,17 +73,6 @@ theorem_wanted delayedFeedback_unstable {γ R0 σ lamC d : ℝ} (hγ : 0 < γ) (
     ∃ ε > 0, ∀ η > 0, ∃ φ I : ℝ → ℝ, IsDelayedFeedbackSolution γ R0 σ lamC d φ I ∧
       (∀ s ∈ Icc (-d) 0, |φ s - feedbackEquilibrium R0 σ lamC| ≤ η) ∧
       ∃ t, 0 ≤ t ∧ ε < |I t - feedbackEquilibrium R0 σ lamC|
-
-/-- **A root in the right half-plane beyond the critical delay (Corollary 3).** Let `γ > 0`,
-`δ > 0` and `d > d⋆ = MetaMathlibExt.ShiftedExponentialDelay.criticalDelay γ δ`. Then
-`z ^ 2 + δ z + γ δ e^{-z d} = 0` has a root with positive real part.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Corollary 3, and
-Appendix G, Eqs. (27)–(29). -/
-theorem_wanted shiftedExpDelay_exists_root_re_pos {γ δ d : ℝ} (hγ : 0 < γ) (hδ : 0 < δ)
-    (hd : MetaMathlibExt.ShiftedExponentialDelay.criticalDelay γ δ < d) :
-    ∃ z : ℂ, MetaMathlibExt.ShiftedExponentialDelay.charFun γ δ d z = 0 ∧ 0 < z.re
 
 /-- **Local asymptotic stability of hospital-based feedback (Theorem 3).** Let `σ, γ, φ, τ > 0`,
 let the type fractions `f` and activities `r` be nonnegative with `E[r] > 0` and `E[r²] > 0`,

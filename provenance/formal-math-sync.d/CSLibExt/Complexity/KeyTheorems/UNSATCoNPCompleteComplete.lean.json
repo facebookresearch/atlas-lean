@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/KeyTheorems/UNSATCoNPCompleteComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7acb3696c63b38412f523120235df082fd700c041c6c8b61117672ef26993fc9", "rationale": "Proved unsat_conp_complete (Cook-Levin: UNSAT is coNP-complete), retiring WantedExt/Complexity/KeyTheorems/UNSATCoNPCompleteWanted.lean"}
-  ]
-}
