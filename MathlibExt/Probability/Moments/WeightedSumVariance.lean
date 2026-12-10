@@ -36,14 +36,13 @@ namespace ProbabilityTheory
 /-- **Variance of a weighted sum of independent shocks.** Let $\mu$ be a probability measure, let
 $\iota$ be a finite index set, let $\varepsilon_i$, $i \in \iota$, be pairwise independent real
 random variables in $L^2(\mu)$, and let $a_i \in \mathbb{R}$ for $i \in \iota$. Then
+
 $$
 \operatorname{Var}\Bigl(\sum_{i \in \iota} a_i \varepsilon_i\Bigr)
   = \sum_{i \in \iota} a_i^2 \operatorname{Var}(\varepsilon_i).
 $$
-That $\mu$ is a probability measure is the source's hypothesis, which the identity does not need:
-it holds for a single index, or when every $\varepsilon_i$ vanishes almost everywhere, and
-otherwise a function in $L^2(\mu)$ that is not almost everywhere zero and is independent of
-another one already makes $\mu$ a probability measure.
+
+The theorem retains the source's probability-measure assumption. The proof does not use it.
 
 Source's version: the source states
 $(\operatorname{var} y_n)^{1/2} = \bigl(\sum_i \sigma_{in}^2 v_{in}^2\bigr)^{1/2}$ for aggregate
