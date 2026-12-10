@@ -33045,6 +33045,7 @@
   "WantedExt/Economics/WangTransformWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/GameTheory/DynamicExchangeWanted": {"to": "GameTheory/matching-markets", "title": "Dynamic matching markets"},
   "MathlibExt/GameTheory/Matching/SlotSpecificPriorities/Basic": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
+  "WantedExt/Biology/RegionalMarginalSamplingWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Geometry/IncircleTouchChordMedianWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Incircle and excircles"},
   "WantedExt/Geometry/SignedPrefixesWanted": {"to": "Geometry/discrete-geometry", "title": "Signed prefixes imply bounded orderings"},
   "WantedExt/Geometry/SilhouetteEdgesWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
