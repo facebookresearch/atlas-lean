@@ -10,10 +10,8 @@ Fix a finite set $P$ of distinct planar points and an integer $m\ge6$. Use a com
 ## Proof depends on
 
 - The six-cone Theta stretch bound of $2$ used in Bauer and Damian's Theorem 1, including its use for a closest Theta edge in the induction base case.
-- Bauer and Damian's Lemmas 3–6 bound the lengths of the Theta detours around the surviving Yao edge and ensure their individual Theta edges are strictly shorter than the original $ab$.
+- Bauer and Damian's Lemmas 3–6 bound the lengths of the Theta detours around the surviving Yao edge; Lemmas 3, 5 and 6, and the proof of Theorem 7 in the cases of Lemma 4, show that their individual Theta edges are strictly shorter than the original $ab$.
 - The four geometric cases in their proof of Theorem 7 bound the concatenated replacement by the stated factor for $m\ge6$.
-
-For the edge $a\to b$, let $a\to b'$ be the first-pass Yao edge in the fine sector at $a$ containing $b$, and let $a'\to b'$ be the edge left by the incoming pruning in the sector at $b'$ containing $a$. Then $\|a'-b'\|\le\|a-b'\|\le\|a-b\|$. In the general case the proof finds Theta detours from $a$ to $a'$ and from $b'$ to $b$ using individual edges shorter than $ab$. Induction replaces those edges by Yao–Yao paths. Joining these two paths to the retained edge $a'b'$ gives the required route; when a choice was already the desired edge, the corresponding detour is unnecessary. Bounding the retained edge alone would not control the whole path, and the proof does not require $ab$ to survive pruning.
 
 ## Expansion
 
