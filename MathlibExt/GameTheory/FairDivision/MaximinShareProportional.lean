@@ -143,11 +143,13 @@ Kurokawa, Procaccia and Wang take valuations with values in $\mathbb{R}_+$ (Sect
 
 Source: J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*, Artificial
 Intelligence 300 (2021), 103547, with the numbering of arXiv:1903.00029v3, the version read:
-Lemmas 2.3 and 2.4, p. 4, for 1 and 2. Statement 3 is derived here from 1 and 2: Garg and Taki
+Lemmas 2.3 and 2.4, p. 4, for 1 and 2. Statement 3 is derived here from 1 and 2. Garg and Taki
 normalize the valuations so that $\mu_i = 1$ (Section 3, p. 5) or $v_i(M) = n$ (Definition 4.1,
-p. 16), and D. Kurokawa, A. D. Procaccia and J. Wang, *Fair enough: Guaranteeing approximate
-maximin shares*, Journal of the ACM 65(2) (2018), Article 8, normalize a player's maximin share
-to $1$ (Section 3.1, p. 8:14). -/
+p. 16).
+
+Source: D. Kurokawa, A. D. Procaccia and J. Wang, *Fair enough: Guaranteeing approximate maximin
+shares*, Journal of the ACM 65(2) (2018), Article 8. In the proof of Theorem 3.1 they normalize
+one player's maximin share to $1$ (Section 3.1, p. 8:14). -/
 theorem maximinShare_le_proportional_and_scaling (v : ι → γ → ℝ) :
     (∀ i, maximinShare v i ≤ (∑ g, v i g) / Fintype.card ι) ∧
       (∀ (w : ι → γ → ℝ) (i : ι) (c : ℝ), 0 < c → (∀ g, w i g = c * v i g) →
