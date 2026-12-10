@@ -4948,6 +4948,7 @@
   "CSLibExt/Computability/Circuit/Arithmetic/RippleCarry": {"to": "TheoryOfComputation/circuit-complexity", "title": "Ripple-carry adder"},
   "CSLibExt/Computability/Circuit/Arithmetic/TwosComplement": {"to": "TheoryOfComputation/circuit-complexity", "title": "Two's complement subtraction and overflow"},
   "CSLibExt/Computability/Circuit/Boolean": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
+  "CSLibExt/Computability/Circuit/CircuitClass": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "CSLibExt/Computability/Circuit/Snoc": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
   "CSLibExt/Computability/Complexity/ACGateBridge": {"to": "TheoryOfComputation/circuit-complexity", "title": "Unbounded fan-in circuits"},
   "CSLibExt/Computability/Complexity/Adleman": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Adleman's theorem"},
