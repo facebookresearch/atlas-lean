@@ -368,7 +368,8 @@ The source assumes
 mutually absolutely continuous arm laws and permits almost surely finite stopping times.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Exercise 15.7 (p. 205) states the measurable-output form in a finite-horizon experiment.
+Exercise 15.7 (authors' online edition, p. 205) states the measurable-output form in a
+finite-horizon experiment.
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem binaryRelativeEntropy_le_stoppedPullCount_of_bounded
     (hτ : IsStoppingTime (observationFiltration k) τ) {n : ℕ} (hcap : ∀ ω, τ ω ≤ n)

@@ -16,7 +16,7 @@ public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 # Infinite histories of a stochastic bandit
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf).
 -/
 
@@ -34,7 +34,7 @@ with arms indexed from zero and coordinate $j$ recording the observation in roun
 This space represents the sequence of arm and reward observations, not the policy’s private coins.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Exercise 15.7 (p. 205).
+Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 abbrev Trajectory (k : ℕ) := ℕ → Fin k × ℝ
 
@@ -42,7 +42,7 @@ abbrev Trajectory (k : ℕ) := ℕ → Fin k × ℝ
 projection represents the observed $n$-round history, with empty history at $n=0$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 def Trajectory.prefix (n : ℕ) (ω : Trajectory k) : History k n := fun j ↦ ω j
 
@@ -50,7 +50,7 @@ def Trajectory.prefix (n : ℕ) (ω : Trajectory k) : History k n := fun j ↦ �
 infinite sequences of arm–reward pairs to their finite observed history is product-measurable.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 @[fun_prop] theorem Trajectory.measurable_prefix (n : ℕ) :
     Measurable (Trajectory.prefix (k := k) n) :=
@@ -60,7 +60,7 @@ DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/boo
 preimages under restriction to the first $n$ arm–reward pairs. Time zero precedes all pulls.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Exercise 15.7 (p. 205).
+Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 def observationFiltration (k : ℕ) :
     Filtration ℕ (inferInstance : MeasurableSpace (Trajectory k)) where
@@ -101,7 +101,7 @@ policy there is a measure on infinite arm–reward sequences whose restriction t
 $n$ rounds has the canonical $n$-round law for every natural number $n$, including zero.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem exists_trajectoryLaw : ∃ μ : Measure (Trajectory k),
     ∀ n, μ.map (Trajectory.prefix n) = canonicalLaw ν π n := by
@@ -127,7 +127,7 @@ law of the infinite sequence of selected arms and rewards. Its finite marginals 
 this law: for every natural number $n$, the first $n$ observations have the canonical $n$-round law.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 noncomputable def trajectoryLaw : Measure (Trajectory k) :=
   (exists_trajectoryLaw ν π).choose
@@ -136,7 +136,7 @@ noncomputable def trajectoryLaw : Measure (Trajectory k) :=
 infinite trajectory law gives mass one to the space of all arm–reward sequences.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 instance instIsProbabilityMeasureTrajectoryLaw : IsProbabilityMeasure (trajectoryLaw ν π) := by
   apply (Measure.isProbabilityMeasure_map_iff (Trajectory.measurable_prefix 0).aemeasurable).1
@@ -148,7 +148,7 @@ infinite sequence to its first $n$ rounds has the canonical $n$-round law of the
 and the same policy. This includes the empty observation at $n=0$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+Theorem 3.3 (authors' online edition, p. 48) and Exercise 15.7 (authors' online edition, p. 205).
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem map_prefix_trajectoryLaw (n : ℕ) :
     (trajectoryLaw ν π).map (Trajectory.prefix n) = canonicalLaw ν π n := by
@@ -159,7 +159,8 @@ A probability measure on the infinite sequence of arm–reward pairs is their tr
 if its first $n$ observations have their canonical $n$-round law for every natural number $n$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
-Theorem 3.3 (p. 48) constructs joint laws by kernels; it does not state this uniqueness separately.
+Theorem 3.3 (authors' online edition, p. 48) constructs joint laws by kernels; it does not state
+this uniqueness separately.
 DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem trajectoryLaw_unique (P : Measure (Trajectory k)) [IsProbabilityMeasure P]
     (hp : ∀ n, P.map (Trajectory.prefix n) = canonicalLaw ν π n) : P = trajectoryLaw ν π := by
