@@ -75,6 +75,15 @@ private def cubeCount (e : F × F × F) : ℕ := (univ.filter fun a : F => cube 
 
 private def rootlessCount (e : F × F × F) : ℕ := if rootCount e = 0 then 1 else 0
 
+omit [Fintype F] [DecidableEq F] in
+/-- If the first two components of `mulLin (a, b₁, b₂)` are `t` and `s`, then
+`(a, b₁, b₂) = (a, t - a, s - a * (t - a))`. -/
+private theorem eq_of_mulLin {a b₁ b₂ t s : F} (h1 : a + b₁ = t) (h2 : b₂ + a * b₁ = s) :
+    (a, t - a, s - a * (t - a)) = (a, b₁, b₂) := by
+  subst h1 h2
+  simp only [Prod.mk.injEq, true_and]
+  constructor <;> ring
+
 private theorem card_mulLin_fibre (e : F × F × F) :
     (univ.filter fun p : F × F × F => mulLin p = e).card = rootCount e := by
   unfold rootCount
@@ -95,11 +104,7 @@ private theorem card_mulLin_fibre (e : F × F × F) :
     linear_combination ha'
   · rintro ⟨a, b₁, b₂⟩ hp
     simp only [mem_filter, mem_univ, true_and, mulLin, Prod.ext_iff] at hp
-    obtain ⟨h1, h2, -⟩ := hp
-    simp only [Prod.ext_iff]
-    refine ⟨by first | trivial | rfl, ?_, ?_⟩
-    · rw [← h1]; ring
-    · rw [← h2, ← h1]; ring
+    exact eq_of_mulLin hp.1 hp.2.1
   · intro a _
     rfl
 
@@ -248,21 +253,13 @@ private theorem tripleCount_eq (e : F × F × F) :
   rfl
 
 private theorem rootCount_le_three (e : F × F × F) : rootCount e ≤ 3 := by
-  unfold rootCount
   by_cases h : ∃ α : F, IsRoot e α
   · obtain ⟨α, hα⟩ := h
-    calc (univ.filter fun a : F => IsRoot e a).card
-        ≤ (insert α (univ.filter fun β : F => β ^ 2 - (cofactor e α).1 * β + (cofactor e α).2 =
-            0)).card := by
-          apply Finset.card_le_card
-          intro b hb
-          simp only [mem_filter, mem_univ, true_and] at hb
-          simp only [mem_insert, mem_filter, mem_univ, true_and]
-          exact (isRoot_iff_of_isRoot hα b).mp hb
-      _ ≤ (univ.filter fun β : F => β ^ 2 - (cofactor e α).1 * β + (cofactor e α).2 = 0).card + 1 :=
-          Finset.card_insert_le _ _
-      _ ≤ 2 + 1 := by have := card_quadratic_roots_le_two (cofactor e α); omega
-  · rw [Finset.filter_eq_empty_iff.mpr fun a _ ha => h ⟨a, ha⟩]
+    have hcard := card_cofactor_roots hα
+    have hle := card_quadratic_roots_le_two (cofactor e α)
+    split_ifs at hcard <;> omega
+  · unfold rootCount
+    rw [Finset.filter_eq_empty_iff.mpr fun a _ ha => h ⟨a, ha⟩]
     simp
 
 private theorem isRoot_sigma3_iff (α β γ x : F) : IsRoot (sigma3 (α, β, γ)) x ↔ x = α ∨ x = β ∨ x
@@ -392,6 +389,19 @@ private theorem card_multiple_roots_sigma3 (α β γ : F) :
         intro x _ hx
         first | tauto | aesop
 
+private theorem cubeCount_eq_zero_of_rootCount_eq_zero {e : F × F × F} (h : rootCount e = 0) :
+    cubeCount e = 0 := by
+  have hno : ∀ a : F, ¬ IsRoot e a := by
+    intro a ha
+    have := Finset.card_pos.mpr ⟨a, (mem_filter.mpr ⟨mem_univ a, ha⟩ : a ∈ univ.filter fun a : F
+        => IsRoot e a)⟩
+    unfold rootCount at h
+    omega
+  unfold cubeCount
+  have hempty : (univ.filter fun a : F => cube a = e) = ∅ :=
+    Finset.filter_eq_empty_iff.mpr fun a _ (ha : cube a = e) => hno a (ha ▸ isRoot_cube_self a)
+  rw [hempty, Finset.card_empty]
+
 private theorem card_multiple_roots (e : F × F × F) :
     (univ.filter fun α : F => IsRoot e α ∧ α ^ 2 - (cofactor e α).1 * α + (cofactor e α).2 = 0).card
       = if rootCount e = 2 then 1 else cubeCount e := by
@@ -433,17 +443,8 @@ private theorem card_multiple_roots (e : F × F × F) :
       unfold rootCount
       rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
       exact fun a _ ha => hex ⟨a, ha⟩
-    have hcc : cubeCount e = 0 := by
-      unfold cubeCount
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro c _ hc
-      apply hex
-      refine ⟨c, ?_⟩
-      rw [← hc]
-      unfold IsRoot cube
-      simp only
-      ring
-    rw [hrc, ite_eq_right (by omega), hcc, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    rw [hrc, ite_eq_right (by omega), cubeCount_eq_zero_of_rootCount_eq_zero hrc,
+      Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro x - ⟨hx, -⟩
     exact hex ⟨x, hx⟩
 
@@ -465,41 +466,24 @@ private theorem rootCount_eq_one_of_cubeCount {e : F × F × F} (h : cubeCount e
   simp only [mem_filter, mem_univ, true_and, mem_singleton]
   exact ⟨fun hb => eq_of_isRoot_of_cube_eq ha hb, fun hb => hb ▸ ha ▸ isRoot_cube_self a⟩
 
-private theorem cubeCount_eq_zero_of_rootCount_eq_zero {e : F × F × F} (h : rootCount e = 0) :
-    cubeCount e = 0 := by
-  have hno : ∀ a : F, ¬ IsRoot e a := by
-    intro a ha
-    have := Finset.card_pos.mpr ⟨a, (mem_filter.mpr ⟨mem_univ a, ha⟩ : a ∈ univ.filter fun a : F
-        => IsRoot e a)⟩
-    unfold rootCount at h
-    omega
-  unfold cubeCount
-  have hempty : (univ.filter fun a : F => cube a = e) = ∅ :=
-    Finset.filter_eq_empty_iff.mpr fun a _ (ha : cube a = e) => hno a (ha ▸ isRoot_cube_self a)
-  rw [hempty, Finset.card_empty]
-
 private theorem count_identity (e : F × F × F) :
     3 * rootlessCount e + cubeCount e + 3 * rootCount e = tripleCount e + 3 := by
   rw [tripleCount_eq, card_multiple_roots]
   unfold rootlessCount
   have h3 := rootCount_le_three e
   have hc := cubeCount_le_one e
+  have hc0 : 1 < rootCount e → cubeCount e = 0 := by
+    intro hr
+    by_contra hne
+    have h1 : cubeCount e = 1 := by omega
+    have := rootCount_eq_one_of_cubeCount h1
+    omega
   rcases Nat.lt_or_ge (rootCount e) 4 with h | h
   · interval_cases hr : rootCount e
     · rw [cubeCount_eq_zero_of_rootCount_eq_zero hr]; simp
     · simp
-    · have : cubeCount e = 0 := by
-        by_contra hne
-        have h1 : cubeCount e = 1 := by omega
-        have := rootCount_eq_one_of_cubeCount h1
-        omega
-      simp [this]
-    · have : cubeCount e = 0 := by
-        by_contra hne
-        have h1 : cubeCount e = 1 := by omega
-        have := rootCount_eq_one_of_cubeCount h1
-        omega
-      simp [this]
+    · simp [hc0 (by omega)]
+    · simp [hc0 (by omega)]
   · omega
 
 variable {R : Type*} [CommSemiring R]
@@ -574,11 +558,8 @@ private theorem elemTriple_snd
 private theorem eval_eq_of_natDegree_eq_three {p : Polynomial F} (hp : p.Monic) (hdeg :
     p.natDegree = 3) (a : F) :
     p.eval a = a ^ 3 + p.coeff 2 * a ^ 2 + p.coeff 1 * a + p.coeff 0 := by
-  have hlead : p.coeff 3 = 1 := by
-    have h := hp.leadingCoeff
-    rwa [Polynomial.leadingCoeff, hdeg] at h
-  rw [Polynomial.eval_eq_sum_range, hdeg]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, hlead]
+  conv_lhs => rw [hp.as_sum, hdeg]
+  simp [Finset.sum_range_succ]
   ring
 
 private theorem rootCount_elemTriple_eq_zero (h3 : Module.finrank F F' = 3) {y : F'}
@@ -645,13 +626,8 @@ private theorem charpoly_eq_cubicPoly (h3 : Module.finrank F F' = 3) (y : F') :
     LinearMap.charpoly (Algebra.lmul F F' y) = cubicPoly (elemTriple F y) := by
   have hdeg : (LinearMap.charpoly (Algebra.lmul F F' y)).natDegree = 3 := by
     rw [LinearMap.charpoly_natDegree, h3]
-  have hlead : (LinearMap.charpoly (Algebra.lmul F F' y)).coeff 3 = 1 := by
-    have h := (LinearMap.charpoly_monic (Algebra.lmul F F' y)).leadingCoeff
-    rwa [Polynomial.leadingCoeff, hdeg] at h
-  conv_lhs => rw [Polynomial.as_sum_range_C_mul_X_pow (LinearMap.charpoly (Algebra.lmul F F' y)),
-      hdeg]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, hlead, cubicPoly, elemTriple, map_neg,
-      map_one]
+  conv_lhs => rw [(LinearMap.charpoly_monic (Algebra.lmul F F' y)).as_sum, hdeg]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cubicPoly, elemTriple, map_neg]
   ring
 
 private theorem elemTriple_eq_iff (h3 : Module.finrank F F' = 3) (y : F') (e : F × F × F) :
@@ -773,13 +749,7 @@ private theorem card_mulLin_pair (t s : F) :
       show s - a * (t - a) + a * (t - a) = s; ring⟩
   · rintro ⟨a, b₁, b₂⟩ hp
     rw [Finset.mem_filter] at hp
-    obtain ⟨h1, h2⟩ := hp.2
-    change a + b₁ = t at h1
-    change b₂ + a * b₁ = s at h2
-    simp only [Prod.ext_iff]
-    refine ⟨by first | trivial | rfl, ?_, ?_⟩
-    · rw [← h1]; ring
-    · rw [← h2, ← h1]; ring
+    exact eq_of_mulLin hp.2.1 hp.2.2
   · intro a _; rfl
 
 private theorem card_pair
