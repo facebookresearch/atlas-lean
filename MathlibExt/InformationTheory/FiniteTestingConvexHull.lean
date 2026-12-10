@@ -17,10 +17,10 @@ namespace InformationTheory
 
 open Set Finset
 
-/-- **Randomized versus deterministic binary tests.** On a finite alphabet, all pairs of
-acceptance probabilities of one randomized test form the closed convex hull of the pairs
-obtained by accepting on a deterministic event. The convex hull is already closed, and its
-extreme points number at most $2^{|A|}$.
+/-- **Randomized versus deterministic binary tests.** Let $P$ and $Q$ be probability laws on a
+finite alphabet $A$. As the acceptance function $t : A \to [0,1]$ varies, the pairs
+$(\mathbb E_P[t],\mathbb E_Q[t])$ form the convex hull of the event points
+$(P(S),Q(S))$ for $S \subseteq A$. This hull is closed and has at most $2^{|A|}$ extreme points.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.1, Theorem 14.3 and (14.4), pp. 279–280, finite-alphabet case.
