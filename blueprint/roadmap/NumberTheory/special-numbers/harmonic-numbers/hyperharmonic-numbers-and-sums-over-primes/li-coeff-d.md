@@ -7,4 +7,4 @@ $j > m + 1$), where $B_i$ denotes the Bernoulli numbers with the convention $B_1
 
 ## Sources
 
-- Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024), Article 24.4.1, Definition 4.
+- Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024), Article 24.4.1, Definition 4 for $j \ge 1$. At $j=0$ the sum follows the nonnegative-index convention of Lemma 3 and omits the $k=-1$ term $B_{m+1}/(m+1)$.
