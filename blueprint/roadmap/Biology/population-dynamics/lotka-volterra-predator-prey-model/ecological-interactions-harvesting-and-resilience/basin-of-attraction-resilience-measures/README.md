@@ -1,3 +1,5 @@
 # Basin-of-attraction resilience measures
 
-- [Latitude, precariousness and resistance of an equilibrium](latitude-precariousness-and-resistance-of-an-equilibrium.md)
+- [Latitude of an equilibrium](latitude-of-an-equilibrium.md)
+- [Precariousness of an equilibrium](precariousness-of-an-equilibrium.md)
+- [Resistance of an equilibrium](resistance-of-an-equilibrium.md)
