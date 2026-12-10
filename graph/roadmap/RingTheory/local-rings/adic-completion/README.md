@@ -1,5 +1,6 @@
 # Adic completion
 
+- [Artin–Rees and Krull intersection](artin-rees-and-krull-intersection/README.md)
 - [Fontaine's lemma on log(1 - β)](fontaine-s-lemma-on-log-1/README.md)
 - [Functoriality of adic completions](functoriality-of-adic-completions/README.md)
 - [Kernels of evaluation maps out of adic completions](kernels-of-evaluation-maps-out-of-adic-completio/README.md)
