@@ -1,6 +1,6 @@
 # Commutators near translations
 
-A translation has identity linear part. Estimates for isometries whose linear parts are close to the identity help determine when their conjugates commute.
+The articles examine isometries with linear part close to the identity. They estimate the effect of conjugation and study the commutators of such isometries.
 
 - [Linear Isometry Equiv apply eq of const VAdd mem](linear-isometry-equiv-apply-eq-of-const.md)
 - [Commute of commute linear Isometry Equiv](commute-of-commute-linear-isometry-equiv.md)

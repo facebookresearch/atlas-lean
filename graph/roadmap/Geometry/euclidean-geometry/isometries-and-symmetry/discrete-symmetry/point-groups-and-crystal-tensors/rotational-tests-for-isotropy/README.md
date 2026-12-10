@@ -1,6 +1,6 @@
 # Rotational tests for isotropy
 
-For a cubic stiffness tensor, invariance under a forty-five-degree rotation tests the additional relation required for isotropy. An isotropic tensor is invariant under every orthogonal change of coordinates.
+These articles test cubic stiffness matrices under rotation about a coordinate axis and compare that test with invariance under general orthogonal changes of coordinates.
 
 - [Rotation by forty-five degrees about z](rz45.md)
 - [The forty-five-degree rotation is orthogonal](rz45-orthogonal.md)

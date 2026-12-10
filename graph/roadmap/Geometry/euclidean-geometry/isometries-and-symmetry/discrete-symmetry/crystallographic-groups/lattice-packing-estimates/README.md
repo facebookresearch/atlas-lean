@@ -1,6 +1,6 @@
 # Packing estimates for full-scale lattices
 
-In a lattice with a lower bound on the spacing of points, a packing estimate bounds how many vectors can lie in a ball. These estimates also give bounds on lattice coordinates.
+These articles study the number of short vectors in a lattice with a prescribed minimum spacing. They also give estimates for coordinates and denominators.
 
 - [Is Full Scale](is-full-scale.md)
 - [Packing Bound](packing-bound.md)

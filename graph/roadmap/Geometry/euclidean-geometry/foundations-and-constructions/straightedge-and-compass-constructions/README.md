@@ -1,5 +1,7 @@
 # Straightedge-and-compass constructions
 
+These articles describe seed points, intersections of lines and circles, closure under the permitted operations and induction on constructions.
+
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md)
 - [Is Straightedge And Compass Closed](is-straightedge-and-compass-closed.md)
 - [Seed points](mem-constructible-points-of-mem.md)

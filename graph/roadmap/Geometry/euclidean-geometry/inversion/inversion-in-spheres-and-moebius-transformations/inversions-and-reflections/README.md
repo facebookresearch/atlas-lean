@@ -1,6 +1,6 @@
 # Inversions and hyperplane reflections
 
-Inversion in a sphere and reflection in a hyperplane are basic transformations of Euclidean space with a point at infinity adjoined. Their fixed points and their action on infinity distinguish the two constructions.
+The articles define inversion in a sphere and reflection in a hyperplane, examine their fixed points, and describe their extensions to Euclidean space with a point at infinity.
 
 - [Hyperplane](hyperplane.md)
 - [Plane Reflection](plane-reflection.md)

@@ -1,9 +1,9 @@
 # Geometry on the sphere
 
-On the unit sphere, distance is measured along great circles and angles are measured between tangent directions. This intrinsic geometry leads from the spherical metric to triangle laws, spherical excess and stereographic coordinates.
+Start with spherical distance and the isometries of the sphere. The later articles treat spherical triangles, their trigonometry and area, and distances under stereographic projection.
 
 - [Spherical metric and its isometries](spherical-metric-and-its-isometries/README.md)
 - [Spherical trigonometry](spherical-trigonometry/README.md)
-- [Spherical law of cosines](spherical-law-of-cosines/README.md)
+- [Side lengths and the spherical cosine law](spherical-law-of-cosines/README.md)
 - [Area of spherical triangles (Girard's theorem)](area-of-spherical-triangles-girard-s-theorem/README.md)
 - [Distances under stereographic projection](distances-under-stereographic-projection/README.md)

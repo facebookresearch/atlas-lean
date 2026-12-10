@@ -1,6 +1,6 @@
 # Rigidity of convex polyhedra
 
-Cauchy's theorem that a convex polyhedron is determined up to congruence by its faces and how they are assembled, the lemmas of its classical proof, and Alexandrov's theorems characterizing the intrinsic metrics of convex polyhedral surfaces.
+The articles treat Cauchy’s rigidity theorem and the spherical and combinatorial lemmas in its proof. They also cover Alexandrov’s existence and uniqueness theorems for intrinsic metrics of convex polyhedral surfaces.
 
 - [Is Convex Spherical Polygon](is-convex-spherical-polygon.md)
 - [Cauchy's arm lemma on the sphere](cauchy-arm-lemma.md)

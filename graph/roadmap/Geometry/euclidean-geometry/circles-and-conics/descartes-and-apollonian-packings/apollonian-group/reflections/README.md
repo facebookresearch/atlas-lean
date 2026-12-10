@@ -1,6 +1,6 @@
 # Apollonian reflections
 
-With three curvatures fixed, the Descartes relation is a quadratic equation for the fourth. Exchanging its two roots is a reflection that preserves the Descartes form.
+The articles give the curvature swap in a Descartes configuration, its reflection formula and its action on curvature quadruples and on the Descartes form.
 
 - [Apollonian flip](apollonian-flip.md)
 - [The two roots of the Descartes relation](eq-or-eq-flip-of-descartes-form-update-e.md)

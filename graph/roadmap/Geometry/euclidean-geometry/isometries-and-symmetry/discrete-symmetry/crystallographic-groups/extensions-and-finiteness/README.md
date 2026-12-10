@@ -1,6 +1,6 @@
 # Lattice extensions and finiteness
 
-A crystallographic group is an extension of its finite point group by its translation lattice. The action on the lattice and the possible extensions enter Bieberbach’s finiteness theorem.
+Start with the action of a point group on a translation lattice. The later articles study group extensions and Bieberbach’s finiteness theorem.
 
 - [Apply mem translation Lattice](apply-mem-translation-lattice.md)
 - [Linear Isometry Equiv mem point Group](linear-isometry-equiv-mem-point-group.md)

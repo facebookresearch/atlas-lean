@@ -1,6 +1,6 @@
 # The spherical sine and cosine laws
 
-The spherical cosine laws relate the length of each side to the other sides and the opposite vertex angle. The sine law gives a common ratio, and spherical excess measures how far the angle sum exceeds a half-turn.
+The articles give the sine and cosine laws for spherical triangles. They also examine the angle sum and spherical excess.
 
 - [Spherical law of cosines](cos-a-eq-cos-mul-cos-add.md)
 - [Spherical law of cosines](cos-b-eq-cos-mul-cos-add.md)

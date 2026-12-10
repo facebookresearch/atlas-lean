@@ -1,6 +1,6 @@
 # Cross ratios
 
-A distance cross ratio compares products of distances among four points. When a point is at infinity the formula needs its own convention; the cancellation of scale factors explains its behaviour under inversion and similarities.
+Start with distances on Euclidean space with a point at infinity, then read the definition of the distance cross ratio. The remaining articles treat repeated points, infinity and transformations of the cross ratio.
 
 - [Extended Euclidean Distance](extended-euclidean-distance.md)
 - [Extended Euclidean Distance self](extended-euclidean-distance-self.md)

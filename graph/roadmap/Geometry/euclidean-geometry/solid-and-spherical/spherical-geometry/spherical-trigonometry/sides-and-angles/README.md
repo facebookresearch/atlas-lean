@@ -1,6 +1,6 @@
 # Sides and vertex angles
 
-Each side of a spherical triangle is a great-circle arc opposite one of its vertices. The angle at a vertex is the angle between the tangent directions to the two adjoining arcs.
+The articles assign names to the sides and vertex angles of a spherical triangle and examine the tangent directions used to measure its angles.
 
 - [Cycle](cycle.md)
 - [A](a.md)

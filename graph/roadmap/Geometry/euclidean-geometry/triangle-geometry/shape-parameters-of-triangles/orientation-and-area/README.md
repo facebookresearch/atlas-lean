@@ -1,6 +1,6 @@
 # Orientation and signed area
 
-The sign of the oriented area distinguishes the two orientations of a nondegenerate plane triangle. In complex coordinates it determines which half-plane contains the triangle’s shape parameter.
+The articles use signed area to study the orientation of a plane triangle, cyclic ordering of its vertices and the imaginary part of its complex shape parameter.
 
 - [Signed Area2](signed-area2.md)
 - [Is CCW](is-ccw.md)

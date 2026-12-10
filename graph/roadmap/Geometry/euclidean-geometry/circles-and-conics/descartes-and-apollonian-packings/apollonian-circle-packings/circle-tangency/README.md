@@ -1,6 +1,6 @@
 # Tangency of circles and spheres
 
-Two circles can touch externally or internally. The distance between their centres distinguishes these cases and locates the common point, both for circles and for spheres.
+Compare internal and external tangency, their centre-distance conditions and their points of contact. The articles treat both plane circles and Euclidean spheres.
 
 - [Tangency of two circles at a point](tangent-at.md)
 - [Tangency is symmetric](symm.md)

@@ -1,4 +1,6 @@
-# Solid angles
+# Solid angles of cones and wedges
+
+The articles introduce normalised solid angle using directions on a sphere, then examine formulas for cones and examples from planar and dihedral wedges.
 
 - [Sphere Directions](sphere-directions.md)
 - [Solid Angle](solid-angle.md)

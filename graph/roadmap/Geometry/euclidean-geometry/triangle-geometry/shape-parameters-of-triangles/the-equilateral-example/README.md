@@ -1,6 +1,6 @@
-# The equilateral shape
+# Shape parameters for equilateral triangles
 
-For a positively oriented equilateral triangle, the complex shape parameter has modulus one and argument one sixth of a full turn. Its real and imaginary parts give convenient tests for this shape.
+The equilateral triangle provides a worked example of the complex shape parameter. The articles compute its polynomial, imaginary part and norms.
 
 - [Equilateral Shape](equilateral-shape.md)
 - [Equilateral Shape sq sub](equilateral-shape-sq-sub.md)

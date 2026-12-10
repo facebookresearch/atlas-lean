@@ -1,6 +1,6 @@
 # Cyclic shape parameters and similarity
 
-A complex shape parameter records the position of a triangle’s third vertex relative to its first two. Cyclic relabelling changes the parameter by explicit formulas, while direct similarity preserves it.
+Start with the shape parameter at a vertex. The articles study cyclic relabelling, direct similarity and the reconstruction of a triangle from shape data.
 
 - [Triangle Shape similarity](triangle-shape-similarity.md)
 - [Angle eq arg triangle Shape](angle-eq-arg-triangle-shape.md)

@@ -1,5 +1,7 @@
 # Crystallographic groups
 
+Begin with crystallographic actions, translation lattices and point groups. The subsequent articles cover affine rigidity, lattice estimates, extensions and the classification of wallpaper and space groups.
+
 - [Is Crystallographic](is-crystallographic.md)
 - [Translation Subgroup](translation-subgroup.md)
 - [Translation Lattice](translation-lattice.md)

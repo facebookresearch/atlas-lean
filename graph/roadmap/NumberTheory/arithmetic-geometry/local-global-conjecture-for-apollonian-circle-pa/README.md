@@ -1,5 +1,7 @@
 # Local-global conjecture for Apollonian circle packings
 
+The articles introduce primitive integral Descartes quadruples and the Apollonian group action. They examine curvature sets, missing curvatures and bounds for their counts.
+
 - [General linear group action on primitive vectors](general-linear-group-action.md)
 - [Descartes matrix](descartes-matrix.md)
 - [Descartes orthogonal group](descartes-orthogonal-group.md)

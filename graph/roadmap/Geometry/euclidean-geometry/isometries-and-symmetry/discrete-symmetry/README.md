@@ -1,6 +1,6 @@
 # Discrete groups and crystallography
 
-A discrete group of Euclidean isometries may contain both translations and point symmetries. Translation lattices lead to the classification of crystallographic groups, and point groups constrain tensors describing crystals.
+Begin with discrete groups of Euclidean isometries and their planar examples. The later articles treat translation lattices, the Bieberbach theorems and the role of point groups in crystal elasticity.
 
 - [Discrete groups of Euclidean isometries](discrete-groups-of-euclidean-isometries/README.md)
 - [Discrete groups of plane isometries](discrete-groups-of-plane-isometries/README.md)

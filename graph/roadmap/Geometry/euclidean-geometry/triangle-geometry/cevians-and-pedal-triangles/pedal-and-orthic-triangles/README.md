@@ -1,6 +1,6 @@
 # Pedal and orthic triangles
 
-Feet of perpendiculars from a point to the side lines: the Simson line, the orthic triangle and its minimal perimeter.
+The articles study perpendicular feet on the sidelines of a triangle, the Simson line, the orthic triangle and Fagnano’s minimum-perimeter problem.
 
 - [Orthic Triangle](orthic-triangle.md)
 - [The orthocenter of an acute triangle is the incenter of its orthic triangle](orthocenter-is-incenter-of-orthic-triangle.md)

@@ -1,6 +1,6 @@
 # Möbius transformations fixing infinity
 
-A Möbius transformation fixing infinity restricts to a bijection of finite Euclidean points. This restriction is a similarity, so its effect on distances is given by a single scale factor.
+For a Möbius transformation fixing infinity, the articles study its restriction to finite points, its effect on distance and its relation to Euclidean similarities.
 
 - [Finite image exists](finite-image-exists.md)
 - [Finite Restriction](finite-restriction.md)

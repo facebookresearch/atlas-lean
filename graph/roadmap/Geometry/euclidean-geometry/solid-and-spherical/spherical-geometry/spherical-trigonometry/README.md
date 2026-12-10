@@ -1,5 +1,7 @@
 # Spherical trigonometry
 
+Begin with great-circle sides and angles between tangent directions. The later articles cover the spherical sine and cosine laws, polar triangles, right triangles and congruence.
+
 ## Inner Product Geometry
 
 - [Sphere Tangent](sphere-tangent.md)

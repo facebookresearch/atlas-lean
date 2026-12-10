@@ -1,5 +1,7 @@
 # Lune of Hippocrates
 
+The articles construct the relevant semicircles and lunes on a right triangle in the coordinate plane and then treat Hippocrates’ area theorem.
+
 - [Coordinate plane for Hippocrates' lunes](plane.md)
 - [Displacement vector between two points of the plane](vec.md)
 - [Midpoint of two points in the plane](midpoint.md)

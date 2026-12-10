@@ -1,5 +1,7 @@
 # Inversion in spheres and Möbius transformations
 
+Begin with inversions and hyperplane reflections, then study similarities, cross ratios, generalised spheres and Möbius transformations fixing infinity.
+
 - [Inversions and hyperplane reflections](inversions-and-reflections/README.md)
 - [Möbius transformations](is-mobius.md)
 - [Bijective](bijective.md)

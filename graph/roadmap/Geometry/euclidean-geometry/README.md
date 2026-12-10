@@ -1,8 +1,6 @@
 # Euclidean geometry
 
-Classical synthetic and metric geometry of the Euclidean plane and space: triangles, circles, conics, polygons, isometries and the foundations of geometry.
-
-Start with the [reading path from elementary to olympiad geometry](olympiad-reading-path.md). It connects the classical results below with exact Mathlib references, synthetic techniques and coordinate methods. Each result has one canonical home: a link to a theorem in Mathlib or another subject is not a request to reproduce it here.
+The [reading path from elementary to olympiad geometry](olympiad-reading-path.md) connects synthetic and coordinate methods with the classical figures. The folders below range from constructions, distances and angles to simplices, spheres and Euclidean symmetries.
 
 - [Elementary-to-olympiad reading path](olympiad-reading-path.md)
 

@@ -1,6 +1,6 @@
 # Planar and dihedral wedges
 
-Two rays from a point bound a planar wedge. Taking its preimage under an orthogonal projection gives a dihedral wedge and relates its solid angle to the planar angle.
+The articles examine planar wedges spanned by rays and dihedral wedges obtained by taking preimages. Their examples compare the corresponding normalised solid angles.
 
 - [Mem hull pair iff](mem-hull-pair-iff.md)
 - [Coe hull pair](coe-hull-pair.md)

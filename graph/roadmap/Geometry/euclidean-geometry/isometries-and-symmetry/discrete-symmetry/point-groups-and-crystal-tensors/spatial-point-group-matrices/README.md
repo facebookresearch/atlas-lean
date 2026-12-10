@@ -1,6 +1,6 @@
 # Spatial point-group matrices
 
-Quarter-turns about the coordinate axes permute the coordinate vectors up to sign. Their matrices give examples of signed permutation matrices in three dimensions.
+The articles examine quarter-turns about the coordinate axes, their orders and traces, and their relation to signed permutation matrices.
 
 - [Signed permutation matrix](is-signed-perm.md)
 - [The quarter-turn about x matrix](rx90.md)

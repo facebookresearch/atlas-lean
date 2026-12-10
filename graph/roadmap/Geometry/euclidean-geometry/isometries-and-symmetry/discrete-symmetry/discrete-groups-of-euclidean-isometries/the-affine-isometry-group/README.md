@@ -1,6 +1,6 @@
 # The affine isometry group
 
-A Euclidean isometry has a translation part and an orthogonal linear part once an origin is chosen. These descriptions give the translation subgroup, the linear-part homomorphism and a way to study the topology of the isometry group.
+Begin with the translation and linear parts of an affine isometry. The articles then study homomorphisms and the topology of the affine isometry group.
 
 - [Apply eq add](apply-eq-add.md)
 - [Const VAdd Hom](const-vadd-hom.md)

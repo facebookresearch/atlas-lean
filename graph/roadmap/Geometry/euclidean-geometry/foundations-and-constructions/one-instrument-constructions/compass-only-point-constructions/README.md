@@ -1,6 +1,6 @@
-# Compass-only point constructions
+# Points and circles in compass constructions
 
-A compass construction starts from given points and obtains further points as intersections of circles. Following the points and radii available after each move describes what a finite sequence of moves can construct.
+Follow the points and circles available at each stage of a compass construction, from the given points through a finite sequence of moves.
 
 - [Compass-only point constructions](compass-only-point-constructions.md)
 - [Constructible of mem](constructible-of-mem.md)
