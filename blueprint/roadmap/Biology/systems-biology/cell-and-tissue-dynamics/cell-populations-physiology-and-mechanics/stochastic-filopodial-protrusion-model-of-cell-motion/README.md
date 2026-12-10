@@ -1,3 +1,4 @@
 # Stochastic filopodial protrusion model of cell motion
 
-- [Measure-valued birth–death–mutation process of filopodia driving cell motion](measure-valued-birth-death-mutation-process-of-filopodia.md)
+- [Filopodia SDE existence, uniqueness, size bound](filopodia-sde-existence-uniqueness-size-bound.md)
+- [Filopodia SDE Markov property and generator](filopodia-sde-markov-property-and-generator.md)
