@@ -203923,6 +203923,7 @@
 "WantedExt.Chemistry.molarMassAverages": "d12992e71b96a97e",
 "WantedExt.Chemistry.molarReaction_gibbsEnergy": "a72e2471124e3e9a",
 "WantedExt.Chemistry.pariserParrPopleModel": "0377edae162dacd6",
+"WantedExt.Chemistry.penalizedPartitionObjective": "46a334b757ae6f29",
 "WantedExt.Chemistry.rachford_rice_monotonicity": "4436c5af44aebcb0",
 "WantedExt.Chemistry.radiativeLifetime": "70b327eceda885ad",
 "WantedExt.Chemistry.reactionQuotient": "fe018e59bdfef3ec",
