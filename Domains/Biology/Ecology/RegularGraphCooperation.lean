@@ -493,15 +493,15 @@ private theorem sum_ind (S : Finset V) : ∑ y, ind S y = S.card := by
 
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- **Payoffs in the donation game with all neighbours.** On a finite graph `G` with adjacency
-matrix `A`, when the cooperators are the vertices of `S`, the payoff of the player at `u` is
-`∑_y A_{uy} (b [y ∈ S] - c [u ∈ S])`: `b` for each cooperating neighbour, minus, if `u` cooperates,
-`c` for each neighbour.
+/-- **Payoffs in the donation game with all neighbours.** On a finite graph $G$ with adjacency
+matrix $A$, when the cooperators are the vertices of $S$, the payoff of the player at $u$ is
+$\sum_y A_{uy} (b [y \in S] - c [u \in S])$: $b$ for each cooperating neighbour, minus, if $u$
+cooperates, $c$ for each neighbour.
 
 Source: introduced here, for the payoffs of Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation
 probabilities for any configuration of two strategies on regular graphs", Scientific Reports 6
 (2016), 39181, Methods, Eqs. (13) and (19)–(20) (the donation game and the payoffs), which are
-stated there for a connected `k`-regular graph. -/
+stated there for a connected $k$-regular graph. -/
 noncomputable def payoff (b c : ℝ) (S : Finset V) (u : V) : ℝ :=
   ∑ y, G.adjMatrix ℝ u y * (b * (if y ∈ S then 1 else 0) - c * (if u ∈ S then 1 else 0))
 
@@ -517,91 +517,91 @@ noncomputable def bdGameWeight (b c w : ℝ) (S : Finset V) (u v : V) : ℝ :=
   (1 + w * payoff G b c S u) / (∑ x, (1 + w * payoff G b c S x)) *
     (G.adjMatrix ℝ u v / ∑ y, G.adjMatrix ℝ u y)
 
-/-- **Death-birth updating of the donation game on a graph.** The matrix, on the sets `S` of
-cooperators of a finite graph `G` on `N` vertices with adjacency matrix `A`, of the death-birth
-process with selection intensity `w`: the pair `(u, v)` has the weight
-`(1/N) · A_{vu} F(u) / ∑_x A_{vx} F(x)`, where `F = 1 + w π` is the fitness and `π` the payoff
-(`payoff`), and the offspring of `u` takes the place of `v`, so that the next state is `S ∪ {v}`
-if `u ∈ S` and `S \ {v}` otherwise (`BdDbMoran.replacementMatrix`). The entry at `(S, T)` is the
-sum of the weights of the pairs whose next state is `T`. The formula is defined for every `w`,
-with `x / 0` read as `0`; when every fitness is positive and every vertex has a neighbour, the
-weights are the probabilities of the step in which a uniformly random player `v` dies and a
-neighbour `u`, chosen with probability proportional to its fitness, places an offspring with its
-strategy at `v`.
+/-- **Death-birth updating of the donation game on a graph.** The matrix, on the sets $S$ of
+cooperators of a finite graph $G$ on $N$ vertices with adjacency matrix $A$, of the death-birth
+process with selection intensity $w$: the pair $(u, v)$ has the weight
+$(1/N) \cdot A_{vu} F(u) / \sum_x A_{vx} F(x)$, where $F = 1 + w \pi$ is the fitness and $\pi$ the
+payoff (`payoff`), and the offspring of $u$ takes the place of $v$, so that the next state is
+$S \cup \{v\}$ if $u \in S$ and $S \setminus \{v\}$ otherwise (`BdDbMoran.replacementMatrix`). The
+entry at $(S, T)$ is the sum of the weights of the pairs whose next state is $T$. The formula is
+defined for every $w$, with $x / 0$ read as $0$; when every fitness is positive and every vertex
+has a neighbour, the weights are the probabilities of the step in which a uniformly random player
+$v$ dies and a neighbour $u$, chosen with probability proportional to its fitness, places an
+offspring with its strategy at $v$.
 
 Source: introduced here, for the death-birth process of Y.-T. Chen, A. McAvoy and M. A. Nowak,
 "Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
-Reports 6 (2016), 39181, Methods, "DB updating", Eq. (21) (the jump probabilities of its rate-`N`
-chain), which is stated there for a connected `k`-regular graph. -/
+Reports 6 (2016), 39181, Methods, "DB updating", Eq. (21) (the jump probabilities of its rate-$N$
+chain), which is stated there for a connected $k$-regular graph. -/
 noncomputable def dbGameMatrix (b c w : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (dbGameWeight G b c w)
 
-/-- **Birth-death updating of the donation game on a graph.** The matrix, on the sets `S` of
-cooperators of a finite graph `G` with adjacency matrix `A`, of the birth-death process with
-selection intensity `w`: the pair `(u, v)` has the weight
-`F(u) / ∑_x F(x) · A_{uv} / ∑_y A_{uy}`, where `F = 1 + w π` is the fitness and `π` the payoff
-(`payoff`), and the offspring of `u` takes the place of `v`, so that the next state is `S ∪ {v}`
-if `u ∈ S` and `S \ {v}` otherwise (`BdDbMoran.replacementMatrix`). The entry at `(S, T)` is the
-sum of the weights of the pairs whose next state is `T`. The formula is defined for every `w`,
-with `x / 0` read as `0`; when every fitness is positive and every vertex has a neighbour, the
-weights are the probabilities of the step in which a player `u`, chosen with probability
-proportional to its fitness, places an offspring with its strategy at a uniformly random neighbour
-`v` of `u`.
+/-- **Birth-death updating of the donation game on a graph.** The matrix, on the sets $S$ of
+cooperators of a finite graph $G$ with adjacency matrix $A$, of the birth-death process with
+selection intensity $w$: the pair $(u, v)$ has the weight
+$F(u) / \sum_x F(x) \cdot A_{uv} / \sum_y A_{uy}$, where $F = 1 + w \pi$ is the fitness and $\pi$
+the payoff (`payoff`), and the offspring of $u$ takes the place of $v$, so that the next state is
+$S \cup \{v\}$ if $u \in S$ and $S \setminus \{v\}$ otherwise (`BdDbMoran.replacementMatrix`). The
+entry at $(S, T)$ is the sum of the weights of the pairs whose next state is $T$. The formula is
+defined for every $w$, with $x / 0$ read as $0$; when every fitness is positive and every vertex
+has a neighbour, the weights are the probabilities of the step in which a player $u$, chosen with
+probability proportional to its fitness, places an offspring with its strategy at a uniformly
+random neighbour $v$ of $u$.
 
 Source: introduced here, for the birth-death process of Y.-T. Chen, A. McAvoy and M. A. Nowak,
 "Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
 Reports 6 (2016), 39181, Methods, "BD updating", Eq. (55) (the jump probabilities of its chain),
-which is stated there for a connected `k`-regular graph. -/
+which is stated there for a connected $k$-regular graph. -/
 noncomputable def bdGameMatrix (b c w : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (bdGameWeight G b c w)
 
-/-- **Local frequency of cooperators.** `f₁(x, S)`, the fraction of the neighbours of `x` that
-cooperate when the cooperators are the vertices of `S`: `∑_y A_{xy} [y ∈ S]` divided by the degree
-of `x`, with `x / 0` read as `0` at a vertex without neighbours.
+/-- **Local frequency of cooperators.** $f_1(x, S)$, the fraction of the neighbours of $x$ that
+cooperate when the cooperators are the vertices of $S$: $\sum_y A_{xy} [y \in S]$ divided by the
+degree of $x$, with $x / 0$ read as $0$ at a vertex without neighbours.
 
-Source: introduced here, for the local frequency `f₁` of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+Source: introduced here, for the local frequency $f_1$ of Y.-T. Chen, A. McAvoy and M. A. Nowak,
 "Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
-Reports 6 (2016), 39181, Methods, Eq. (14), which is stated there for a connected `k`-regular
+Reports 6 (2016), 39181, Methods, Eq. (14), which is stated there for a connected $k$-regular
 graph. -/
 noncomputable def coopFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, G.adjMatrix ℝ x y * (if y ∈ S then 1 else 0)) / G.degree x
 
-/-- **Local frequency of defectors.** `f₀(x, S)`, the fraction of the neighbours of `x` that
-defect when the cooperators are the vertices of `S`: `∑_y A_{xy} [y ∉ S]` divided by the degree of
-`x`, with `x / 0` read as `0` at a vertex without neighbours.
+/-- **Local frequency of defectors.** $f_0(x, S)$, the fraction of the neighbours of $x$ that
+defect when the cooperators are the vertices of $S$: $\sum_y A_{xy} [y \notin S]$ divided by the
+degree of $x$, with $x / 0$ read as $0$ at a vertex without neighbours.
 
-Source: introduced here, for the local frequency `f₀` of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+Source: introduced here, for the local frequency $f_0$ of Y.-T. Chen, A. McAvoy and M. A. Nowak,
 "Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
-Reports 6 (2016), 39181, Methods, Eq. (14), which is stated there for a connected `k`-regular
+Reports 6 (2016), 39181, Methods, Eq. (14), which is stated there for a connected $k$-regular
 graph. -/
 noncomputable def defectFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, G.adjMatrix ℝ x y * (if y ∈ S then 0 else 1)) / G.degree x
 
-/-- **Local frequency of cooperator-defector paths.** `f₁₀(x, S)`, the number of paths
-`x ~ y ~ z` with `y` a cooperator and `z` a defector when the cooperators are the vertices of `S`,
-`∑_{y,z} A_{xy} A_{yz} [y ∈ S] [z ∉ S]`, divided by the square of the degree of `x`, with `x / 0`
-read as `0` at a vertex without neighbours.
+/-- **Local frequency of cooperator-defector paths.** $f_{10}(x, S)$, the number of paths
+$x \sim y \sim z$ with $y$ a cooperator and $z$ a defector when the cooperators are the vertices of
+$S$, $\sum_{y,z} A_{xy} A_{yz} [y \in S] [z \notin S]$, divided by the square of the degree of
+$x$, with $x / 0$ read as $0$ at a vertex without neighbours.
 
-Source: introduced here, for the local frequency `f₁₀` of Y.-T. Chen, A. McAvoy and M. A. Nowak,
-"Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
-Reports 6 (2016), 39181, Methods, Eq. (15), which is stated there for a connected `k`-regular
-graph. -/
+Source: introduced here, for the local frequency $f_{10}$ of Y.-T. Chen, A. McAvoy and
+M. A. Nowak, "Fixation probabilities for any configuration of two strategies on regular graphs",
+Scientific Reports 6 (2016), 39181, Methods, Eq. (15), which is stated there for a connected
+$k$-regular graph. -/
 noncomputable def coopDefectFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, ∑ z, G.adjMatrix ℝ x y * G.adjMatrix ℝ y z * (if y ∈ S then 1 else 0) *
     (if z ∈ S then 0 else 1)) / (G.degree x : ℝ) ^ 2
 
 open scoped ENNReal in
-/-- **Critical benefit-to-cost ratio of a configuration.** For a graph `G` on `N` vertices, a
-number `k` and a set `S` of cooperators, put `f̄₁`, `f̄₀`, `f̄₁₀` and `\overline{f₁ f₀}` for the
-averages over the vertices of `coopFreq`, `defectFreq`, `coopDefectFreq` and of the product of the
-first two, with `x / 0` read as `0` (so all four are `0` when `N = 0`). With
-`D = N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}`, the critical ratio is `k (N f̄₁ f̄₀ - f̄₁₀) / D` when
-`D > 0`, and `∞` otherwise.
+/-- **Critical benefit-to-cost ratio of a configuration.** For a graph $G$ on $N$ vertices, a
+number $k$ and a set $S$ of cooperators, put $\bar f_1$, $\bar f_0$, $\bar f_{10}$ and
+$\overline{f_1 f_0}$ for the averages over the vertices of `coopFreq`, `defectFreq`,
+`coopDefectFreq` and of the product of the first two, with $x / 0$ read as $0$ (so all four are $0$
+when $N = 0$). With $D = N \bar f_1 \bar f_0 - k \bar f_{10} - k \overline{f_1 f_0}$, the critical
+ratio is $k (N \bar f_1 \bar f_0 - \bar f_{10}) / D$ when $D > 0$, and $\infty$ otherwise.
 
 Source: introduced here, for the critical benefit-to-cost ratio of Y.-T. Chen, A. McAvoy and
 M. A. Nowak, "Fixation probabilities for any configuration of two strategies on regular graphs",
 Scientific Reports 6 (2016), 39181, Results, "Critical benefit-to-cost ratios", Eqs. (3)–(7),
-which is stated there for a connected `k`-regular graph. -/
+which is stated there for a connected $k$-regular graph. -/
 noncomputable def criticalRatio (k : ℕ) (S : Finset V) : ℝ≥0∞ :=
   let N : ℝ := Fintype.card V
   let f₁ := (∑ x, coopFreq G S x) / N
@@ -1736,45 +1736,46 @@ private theorem criticalRatio_bound (hreg : G.IsRegularOfDegree k) (hk : 1 ≤ k
 /-! ### Main results -/
 
 open scoped ENNReal in
-/-- **Weak selection for cooperation from any configuration on a regular graph.** Let `G` be a
-connected `k`-regular graph on `N` vertices, `k ≥ 1`, whose players play the donation game with
-all neighbours (`payoff`), with benefit `b` and cost `c`, `b > c > 0`, and fitness `1 + w π` at
-selection intensity `w`. For a set `S` of cooperators write `f̄₁`, `f̄₀`, `f̄₁₀` and
-`\overline{f₁ f₀}` for the averages over the vertices of `coopFreq`, `defectFreq`,
-`coopDefectFreq` and of the product of the first two, and `ρ_S(w)` for the probability that
-cooperators take over from `S` (`BdDbMoran.fixationProbFrom`). Then:
-1. under birth-death updating (`bdGameMatrix`), for no `S` is `ρ_S(w) > |S| / N` for all
-   sufficiently small `w > 0`, and `w ↦ ρ_S(w)` has the derivative
-   `-(k/2) (b f̄₁₀ + c N f̄₁ f̄₀)` at `w = 0`;
-2. under death-birth updating (`dbGameMatrix`), `w ↦ ρ_S(w)` has the derivative
-   `(b (N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}) - c k (N f̄₁ f̄₀ - f̄₁₀)) / 2` at `w = 0`; and for
-   every `S` with `0 < |S| < N` the critical ratio `(b/c)*(S) = criticalRatio G k S` is positive;
-   if `b/c > (b/c)*(S)` then `ρ_S(w) > |S| / N` for all sufficiently small `w > 0`; if
-   `b/c < (b/c)*(S)` then it is not the case that `ρ_S(w) > |S| / N` for all sufficiently small
-   `w > 0`; and, when moreover `k ≥ 2`, if `b/c < (b/c)*(S)` then `ρ_S(w) < |S| / N` for all
-   sufficiently small `w > 0`;
-3. `S` and its complement have the same critical ratio;
-4. a single cooperator has the critical ratio `(N - 2) / (N/k - 2)` if `N > 2k`, and `∞`
-   otherwise; and for `0 < n < N`, with `R_N` this value, the average `ρ̄_n(w)` of `ρ_S(w)` over
-   the sets `S` of `n` cooperators satisfies `ρ̄_n(w) > n / N` for all sufficiently small `w > 0`
-   if `b/c > R_N`; if `b/c < R_N` it is not the case that `ρ̄_n(w) > n / N` for all sufficiently
-   small `w > 0`; and, when moreover `k ≥ 2`, `ρ̄_n(w) < n / N` for all sufficiently small `w > 0`
-   if `b/c < R_N`.
+/-- **Weak selection for cooperation from any configuration on a regular graph.** Let $G$ be a
+connected $k$-regular graph on $N$ vertices, $k \ge 1$, whose players play the donation game with
+all neighbours (`payoff`), with benefit $b$ and cost $c$, $b > c > 0$, and fitness $1 + w \pi$ at
+selection intensity $w$. For a set $S$ of cooperators write $\bar f_1$, $\bar f_0$, $\bar f_{10}$
+and $\overline{f_1 f_0}$ for the averages over the vertices of `coopFreq`, `defectFreq`,
+`coopDefectFreq` and of the product of the first two, and $\rho_S(w)$ for the probability that
+cooperators take over from $S$ (`BdDbMoran.fixationProbFrom`). Then:
+1. under birth-death updating (`bdGameMatrix`), for no $S$ is $\rho_S(w) > |S| / N$ for all
+   sufficiently small $w > 0$, and $w \mapsto \rho_S(w)$ has the derivative
+   $-(k/2) (b \bar f_{10} + c N \bar f_1 \bar f_0)$ at $w = 0$;
+2. under death-birth updating (`dbGameMatrix`), $w \mapsto \rho_S(w)$ has the derivative
+   $(b (N \bar f_1 \bar f_0 - k \bar f_{10} - k \overline{f_1 f_0}) - c k (N \bar f_1 \bar f_0 -
+   \bar f_{10})) / 2$ at $w = 0$; and for every $S$ with $0 < |S| < N$ the critical ratio
+   $(b/c)^{\ast}(S)$ (`criticalRatio G k S`) is positive; if $b/c > (b/c)^{\ast}(S)$ then
+   $\rho_S(w) > |S| / N$ for all sufficiently small $w > 0$; if $b/c < (b/c)^{\ast}(S)$ then it is
+   not the case that $\rho_S(w) > |S| / N$ for all sufficiently small $w > 0$; and, when moreover
+   $k \ge 2$, if $b/c < (b/c)^{\ast}(S)$ then $\rho_S(w) < |S| / N$ for all sufficiently small
+   $w > 0$;
+3. $S$ and its complement have the same critical ratio;
+4. a single cooperator has the critical ratio $(N - 2) / (N/k - 2)$ if $N > 2k$, and $\infty$
+   otherwise; and for $0 < n < N$, with $R_N$ this value, the average $\bar\rho_n(w)$ of
+   $\rho_S(w)$ over the sets $S$ of $n$ cooperators satisfies $\bar\rho_n(w) > n / N$ for all
+   sufficiently small $w > 0$ if $b/c > R_N$; if $b/c < R_N$ it is not the case that
+   $\bar\rho_n(w) > n / N$ for all sufficiently small $w > 0$; and, when moreover $k \ge 2$,
+   $\bar\rho_n(w) < n / N$ for all sufficiently small $w > 0$ if $b/c < R_N$.
 
-Source's version: Chen, McAvoy and Nowak assume `k ≥ 2` throughout. Under death-birth updating
-they state that, for small `w > 0`, `ρ_{ξ,C}(w) > ρ_{ξ,C}(0)` if and only if `b/c` exceeds the
-critical ratio of their Eq. (7) when its denominator is positive, the ratio being `∞` otherwise
-(Eq. (44)); the case `b/c = (b/c)*(S)` is excluded here, and the positivity of `(b/c)*(S)` and
-the case `k = 1` are derived here. Under birth-death updating they state that
-`ρ_{ξ,C}(w) < ρ_{ξ,C}(0)` for all sufficiently small `w > 0` from every mixed configuration. Their
-first-order terms are Theorems 3 and 6 (Eqs. (42) and (59)). Conjugate configurations and the
-single-cooperator ratio, their Eq. (2), are in their Results, and the ratio for uniformly random
-configurations is their Proposition 10.
+Source's version: Chen, McAvoy and Nowak assume $k \ge 2$ throughout. Under death-birth updating
+they state that, for small $w > 0$, $\rho_{\xi,C}(w) > \rho_{\xi,C}(0)$ if and only if $b/c$
+exceeds the critical ratio of their Eq. (7) when its denominator is positive, the ratio being
+$\infty$ otherwise (Eq. (44)); the case $b/c = (b/c)^{\ast}(S)$ is excluded here, and the
+positivity of $(b/c)^{\ast}(S)$ and the case $k = 1$ are derived here. Under birth-death updating
+they state that $\rho_{\xi,C}(w) < \rho_{\xi,C}(0)$ for all sufficiently small $w > 0$ from every
+mixed configuration. Their first-order terms are Theorems 3 and 6 (Eqs. (42) and (59)). Conjugate
+configurations are in their Results; the single-cooperator ratio is their Eq. (2), in their
+Introduction, and the ratio for uniformly random configurations is their Proposition 10.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Results, "Critical
-benefit-to-cost ratios", Eqs. (2) and (7), and Methods, Theorems 3 and 6, Eqs. (42), (44) and
-(59), and Proposition 10. -/
+Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of two
+strategies on regular graphs", Scientific Reports 6 (2016), 39181, Introduction, Eq. (2), Results,
+"Critical benefit-to-cost ratios", Eq. (7), and Methods, Theorems 3 and 6, Eqs. (42), (44) and (59),
+and Proposition 10. -/
 theorem weak_selection_cooperation_regular_graph (hconn : G.Connected) (k : ℕ) (hk : 1 ≤ k)
     (hreg : G.IsRegularOfDegree k) (b c : ℝ) (hc : 0 < c) (hcb : c < b) :
     let N : ℝ := Fintype.card V
@@ -1834,16 +1835,17 @@ theorem weak_selection_cooperation_regular_graph (hconn : G.Connected) (k : ℕ)
     field_simp
 
 open scoped ENNReal in
-/-- **The critical ratio tends to `k` uniformly.** Fix `k ≥ 1`. For every `k`-regular graph `G`
-on `N > 4k` vertices and every set `S` of cooperators with `0 < |S| < N`, the critical ratio
-`(b/c)*(S) = criticalRatio G k S` is finite and `|(b/c)*(S) - k| ≤ 2k (2k - 1) / (N - 4k)`. So,
-for every `ε > 0`, there is `N₀` such that `|(b/c)*(S) - k| < ε` for every `k`-regular graph with
-at least `N₀` vertices and every such `S`.
+/-- **The critical ratio tends to $k$ uniformly.** Fix $k \ge 1$. For every $k$-regular graph $G$
+on $N > 4k$ vertices and every set $S$ of cooperators with $0 < |S| < N$, the critical ratio
+$(b/c)^{\ast}(S)$ (`criticalRatio G k S`) is finite and
+$|(b/c)^{\ast}(S) - k| \le 2k (2k - 1) / (N - 4k)$. So, for every $\varepsilon > 0$, there is
+$N_0$ such that $|(b/c)^{\ast}(S) - k| < \varepsilon$ for every $k$-regular graph with at least
+$N_0$ vertices and every such $S$.
 
-Source's version: Chen, McAvoy and Nowak state, for fixed `k ≥ 2`, that the critical ratio
-converges uniformly to `k` over all `k`-regular graphs of size `N` and all configurations as
-`N → ∞` (Proposition 8), and derive it from a bound valid for `N > 4k² + 1` (Lemma 9); the bound
-`2k (2k - 1) / (N - 4k)` for `N > 4k` is derived here.
+Source's version: Chen, McAvoy and Nowak state, for fixed $k \ge 2$, that the critical ratio
+converges uniformly to $k$ over all $k$-regular graphs of size $N$ and all configurations as
+$N \to \infty$ (Proposition 8), and derive it from a bound valid for $N > 4k^2 + 1$ (Lemma 9); the
+bound $2k (2k - 1) / (N - 4k)$ for $N > 4k$ is derived here.
 
 Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
 two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, "Strategic
@@ -1959,17 +1961,17 @@ private theorem criticalRatio_rook_transversal :
   norm_num
 
 /-- **Single cooperators and larger configurations can disagree.** Let `gridGraph n` be the graph
-on the vertices `0, …, n - 1`, listed row by row in rows of three, in which two distinct vertices
-are adjacent when they lie in the same row or the same column. Under death-birth updating, with
-`b > c > 0`, and with `ρ_S(w)` the probability that cooperators take over from `S`
-(`BdDbMoran.fixationProbFrom` of `dbGameMatrix`):
-1. the triangular prism `gridGraph 6` is connected and `3`-regular; on it no single cooperator is
-   favoured: for no vertex `x` is `ρ_{x}(w) > 1/6` for all sufficiently small `w > 0`; but the
-   three cooperators of the triangle `{0, 1, 2}` are favoured whenever `b/c > 12`:
-   `ρ_{0,1,2}(w) > 3/6` for all sufficiently small `w > 0`;
-2. the `3 × 3` rook's graph `gridGraph 9` is connected and `4`-regular; on it every single
-   cooperator is favoured whenever `b/c > 28`; but for no ratio `b/c` is
-   `ρ_{2,4,6}(w) > 3/9` for all sufficiently small `w > 0`, where `2`, `4` and `6` lie in
+on the vertices $0, \dots, n - 1$, listed row by row in rows of three, in which two distinct
+vertices are adjacent when they lie in the same row or the same column. Under death-birth
+updating, with $b > c > 0$, and with $\rho_S(w)$ the probability that cooperators take over from
+$S$ (`BdDbMoran.fixationProbFrom` of `dbGameMatrix`):
+1. the triangular prism `gridGraph 6` is connected and $3$-regular; on it no single cooperator is
+   favoured: for no vertex $x$ is $\rho_{\{x\}}(w) > 1/6$ for all sufficiently small $w > 0$; but
+   the three cooperators of the triangle $\{0, 1, 2\}$ are favoured whenever $b/c > 12$:
+   $\rho_{\{0, 1, 2\}}(w) > 3/6$ for all sufficiently small $w > 0$;
+2. the $3 \times 3$ rook's graph `gridGraph 9` is connected and $4$-regular; on it every single
+   cooperator is favoured whenever $b/c > 28$; but for no ratio $b/c$ is
+   $\rho_{\{2, 4, 6\}}(w) > 3/9$ for all sufficiently small $w > 0$, where $2$, $4$ and $6$ lie in
    distinct rows and columns.
 
 The prism and its triangle are derived here.
@@ -1978,8 +1980,9 @@ Source's version: Chen, McAvoy and Nowak note that there are graphs on which the
 is infinite for every single cooperator but finite for some configuration with several
 cooperators, with an example in their Fig. 2(a), and graphs on which it is finite for single
 cooperators but infinite for some configuration with several cooperators; their example of the
-second kind, in Fig. 2(b), is the `3 × 3` rook's graph with three cooperators in distinct rows and
-columns, of critical ratio `∞`, on which every single cooperator has critical ratio `28`.
+second kind, in Fig. 2(b), is the $3 \times 3$ rook's graph with three cooperators in distinct
+rows and columns, of critical ratio $\infty$, on which every single cooperator has critical ratio
+$28$.
 
 Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
 two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Results, "Strategic
@@ -2094,17 +2097,17 @@ noncomputable def ratioOfCounts (N k sc sd scc : ℕ) : ℝ≥0∞ :=
 
 open scoped ENNReal in
 /-- **An algorithm for the critical ratio.** For a graph on the vertices `Fin N` given by
-adjacency lists `adj`, a number `k` and a configuration `ξ` (with `ξ x` true for a cooperator),
-the computation in `TimeM ℕ` that reads the list of every vertex `x`, counting its cooperating
-neighbours `c_x`, and the list of every neighbour `y` of `x`, counting the paths `x ~ y ~ z` with
-`y` cooperating and `z` defecting; adds up `c_x`, these path counts and the natural numbers
-`c_x (k - c_x)` over the vertices, where `k - c_x` is `0` when `c_x > k`; and returns
-`k (N f̄₁ f̄₀ - f̄₁₀) / D` if `D > 0` and `∞` otherwise, with `f̄₁ = ∑ c_x / (kN)`,
-`f̄₀ = (Nk - ∑ c_x) / (kN)`, `f̄₁₀` the total path count over `k² N`,
-`\overline{f₁ f₀} = ∑ c_x (k - c_x) / (k² N)` and `D = N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}`, the
-divisions by `kN` and `k² N` reading `x / 0` as `0`. Cost model: reading one entry of an adjacency
-list costs one unit, and nothing else costs anything (the arithmetic, the recursion and building
-the results are free).
+adjacency lists `adj`, a number $k$ and a configuration $\xi$ (with `ξ x` true for a cooperator),
+the computation in `TimeM ℕ` that reads the list of every vertex $x$, counting its cooperating
+neighbours $c_x$, and the list of every neighbour $y$ of $x$, counting the paths $x \sim y \sim z$
+with $y$ cooperating and $z$ defecting; adds up $c_x$, these path counts and the natural numbers
+$c_x (k - c_x)$ over the vertices, where $k - c_x$ is $0$ when $c_x > k$; and returns
+$k (N \bar f_1 \bar f_0 - \bar f_{10}) / D$ if $D > 0$ and $\infty$ otherwise, with
+$\bar f_1 = \sum_x c_x / (kN)$, $\bar f_0 = (Nk - \sum_x c_x) / (kN)$, $\bar f_{10}$ the total
+path count over $k^2 N$, $\overline{f_1 f_0} = \sum_x c_x (k - c_x) / (k^2 N)$ and
+$D = N \bar f_1 \bar f_0 - k \bar f_{10} - k \overline{f_1 f_0}$, the divisions by $kN$ and
+$k^2 N$ reading $x / 0$ as $0$. Cost model: reading one entry of an adjacency list costs one unit,
+and nothing else costs anything (the arithmetic, the recursion and building the results are free).
 
 Source: introduced here. -/
 noncomputable def criticalRatioAlg (k : ℕ) (adj : Fin N → List (Fin N)) (ξ : Fin N → Bool) :
@@ -2178,18 +2181,18 @@ private theorem length_adj (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] {k : �
   simp [hadj]
 
 open scoped ENNReal in
-/-- **The algorithm computes the critical ratio with `N (k + k²)` list reads.** Let `G` be a
-`k`-regular graph on the vertices `Fin N`, given by adjacency lists `adj` without repetitions
-(`y ∈ adj x` exactly when `x` and `y` are adjacent), and let `ξ` be a configuration, with
-cooperators `S = {x | ξ x}`. Then `criticalRatioAlg k adj ξ` returns the critical ratio
-`criticalRatio G k S`, and costs exactly `N (k + k²)` in the cost model in which reading one entry
-of an adjacency list costs one unit and nothing else costs anything.
+/-- **The algorithm computes the critical ratio with $N (k + k^2)$ list reads.** Let $G$ be a
+$k$-regular graph on the vertices `Fin N`, given by adjacency lists `adj` without repetitions
+(`y ∈ adj x` exactly when $x$ and $y$ are adjacent), and let $\xi$ be a configuration, with
+cooperators $S = \{x \mid \xi(x)\}$. Then `criticalRatioAlg k adj ξ` returns the critical ratio
+`criticalRatio G k S`, and costs exactly $N (k + k^2)$ in the cost model in which reading one
+entry of an adjacency list costs one unit and nothing else costs anything.
 
 The algorithm and its exact cost are derived here.
 
 Source's version: Chen, McAvoy and Nowak state that the averaged local frequencies other than
-`f̄₁₀` can be computed with `O(kN)` operations and `f̄₁₀` with `O(k² N)`, so that the critical
-ratio can be computed with `O(k² N)` operations.
+$\bar f_{10}$ can be computed with $O(kN)$ operations and $\bar f_{10}$ with $O(k^2 N)$, so that
+the critical ratio can be computed with $O(k^2 N)$ operations.
 
 Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
 two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Results, "Critical
