@@ -1,6 +1,6 @@
 # Transfer of a homomorphism to an abelian group
 
-Let $H$ be a subgroup of finite index in a group $G$, and let $\theta:H\to A$ be a homomorphism to an abelian group. The *transfer* of $\theta$ is the homomorphism $V_\theta:G\to A$ given as follows. Fix a representative $t_C\in C$ of each left coset $C$ of $H$. For $g\in G$, let $gC$ denote the left coset obtained by multiplying $C$ by $g$. Then
+Let $H$ be a subgroup of finite index in a group $G$, and let $\theta:H\to A$ be a homomorphism to an abelian group. The *transfer* of $\theta$ is the homomorphism $V_\theta:G\to A$ given as follows. For each left coset $C$ of $H$, write $t_C\in C$ for its distinguished representative in the fixed transversal used to define $V_\theta$. For $g\in G$, let $gC$ denote the left coset obtained by multiplying $C$ by $g$. Then
 
 $$
 V_\theta(g)=\prod_{C\in G/H}\theta\!\left(t_{gC}^{-1}g\,t_C\right).

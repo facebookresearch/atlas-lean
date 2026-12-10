@@ -1,9 +1,9 @@
 # Transfer on a Sylow subgroup central in its normalizer
 
-Let $p$ be prime and $P$ a Sylow $p$-subgroup of a finite group $G$, with $P\subseteq Z(N_G(P))$. Let $V:G\to P$ be the transfer of the identity of the abelian group $P$. For each $u\in P$,
+Let $p$ be prime and $P$ a Sylow $p$-subgroup of a finite group $G$, with $P\subseteq Z(N_G(P))$. Let $V:G\to P$ be the transfer of the identity of the abelian group $P$. For each $u\in P\setminus\{1\}$,
 
 $$
-V(u)=u^{[G:P]}.
+V(u)=u^{[G:P]}\ne 1.
 $$
 
 ## Depends on
@@ -18,6 +18,7 @@ $$
 
 - [Computing transfer by coset cycles](coset-cycle-formula-for-transfer.md), for the transfer product
 - [Fusion in the center of a Sylow subgroup](fusion-in-the-center-of-a-sylow-subgroup.md), to identify the conjugate powers occurring in the product
+- [The integer powers of a group element that equal the identity are the multiples of its order](../../orders-and-spectra/element-order-divides-exponent.md), to exclude a nonidentity element of $p$-power order being killed by an exponent prime to $p$
 
 ## Remarks
 
