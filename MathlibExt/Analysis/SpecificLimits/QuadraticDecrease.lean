@@ -31,11 +31,12 @@ functions that decrease quadratically along the orbits of a discrete-time system
 open Filter
 open scoped Topology
 
-/-- **A nonnegative sequence that drops by a multiple of its square tends to zero.** Let `c > 0`
-and let `s : ℕ → ℝ` be a sequence with `s k ≥ 0` and `s (k + 1) ≤ s k - c (s k)²` for every `k`.
-Then `s k` tends to `0`.
+/-- **A nonnegative sequence that drops by a multiple of its square tends to zero.** Let $c > 0$
+and let $s : \mathbb{N} \to \mathbb{R}$ be a sequence with $s(k) \ge 0$ and
+$s(k + 1) \le s(k) - c \, s(k)^2$ for every $k$. Then $s(k)$ tends to $0$.
 
-Source: derived here: as long as `s k ≥ ε > 0`, each step lowers `s` by at least `c ε²`. -/
+Source: derived here: as long as $s(k) \ge \varepsilon > 0$, each step lowers $s$ by at least
+$c \varepsilon^2$. -/
 theorem tendsto_zero_of_le_sub_mul_sq {s : ℕ → ℝ} {c : ℝ} (hc : 0 < c) (h0 : ∀ k, 0 ≤ s k)
     (hs : ∀ k, s (k + 1) ≤ s k - c * s k ^ 2) : Tendsto s atTop (𝓝 0) := by
   have hanti : Antitone s := antitone_nat_of_succ_le fun k => by
