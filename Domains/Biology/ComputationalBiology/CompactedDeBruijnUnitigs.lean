@@ -39,7 +39,7 @@ and offset correspondence use `Cslib.Bioinformatics.Assembly.CompactedDeBruijn`.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.CompactedDeBruijnUnitigs
+namespace Domains.Biology.ComputationalBiology.CompactedDeBruijnUnitigs
 
 open Cslib.Bioinformatics.Assembly.DeBruijn
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn
@@ -113,16 +113,27 @@ private theorem shrinks_iff_forced (K : Finset (List (Fin 4))) :
         · simpa using hf
       exact False.elim (((mem_compactedVertices.mp hP).1.2 v hf.1.2.1).2 hpair)
 
-/-- For a finite set `K` of DNA words all of length `k ≥ 1`, every member lies in a unique
-compacted vertex (circular unitigs cut at their least k-mer); each maximal non-branching path
-`P` spells `k + P.length - 1` bases and its windows recover `P`. The compacted count is at most
-`K.card`, with exact saving the sum of `P.length - 1` over the compacted vertices. It is strictly
-smaller exactly when some edge between distinct k-mers has source out-degree and target
-in-degree both one.
+/-- **Unitig compaction of a set of DNA $k$-mers: partition, spelling and vertex savings.**
+Let $K$ be a finite set of DNA words over $\{A, C, G, T\}$, all of length $k \ge 1$. In the de
+Bruijn graph of $K$ there is an edge $u \to v$ between $u, v \in K$ when the last $k - 1$ letters
+of $u$ are the first $k - 1$ letters of $v$; the edge is forced when $u$ has out-degree $1$ and
+$v$ has in-degree $1$. A non-branching path is a nonempty list of pairwise distinct elements of
+$K$ in which each element and the next form a forced edge, and a unitig is a non-branching path
+that no element of $K$ extends, at either end, to a longer non-branching path. A unitig is
+circular when its last and first elements also form a forced edge. The compacted vertices are
+the unitigs, a circular one taken once, as its rotation that starts at its lexicographically
+least element (with $A < C < G < T$). Then every element of $K$ lies in exactly one compacted
+vertex; a unitig $P$ of $\ell$ elements spells (its first element followed by the last letter of
+each later one) a string of $k + \ell - 1$ letters whose length-$k$ windows, in order, are $P$;
+the number $V$ of compacted vertices satisfies $V \le |K|$ and $V + \sum_P (\ell_P - 1) = |K|$,
+the sum running over the compacted vertices $P$, with $\ell_P$ the number of elements of $P$;
+and $V < |K|$ exactly when some forced edge joins two distinct elements of $K$.
 
-Source: Chikhi, Limasset and Medvedev (2016), §3 (definitions), §5, Lemma 2 (partition in the
-absence of circular unitigs). Spelling and partition including cycles use `CompactedDeBruijn`;
-the savings identity and strictness criterion are derived here. -/
+Source: R. Chikhi, A. Limasset and P. Medvedev (2016), §3 (de Bruijn graph, unitigs, maximal
+unitigs, compactable strings) and §5, Lemma 2 (the maximal unitigs partition $K$, there for
+inputs without circular unitigs). The spelling and the partition with circular unitigs come from
+`compactedDeBruijn_properties`; the savings identity and the strictness criterion are derived
+here. -/
 theorem dnaUnitigAccounting {k : ℕ} (hk : 1 ≤ k) (K : Finset (List (Fin 4)))
     (hK : ∀ w ∈ K, w.length = k) :
     (∀ w ∈ K, ∃! P, P ∈ compactedVertices K ∧ w ∈ P) ∧
@@ -137,13 +148,17 @@ private theorem flank_adj {K : Finset (List (Fin 4))} {p : List (Fin 4)} {a b : 
     (ha : a :: p ∈ K) (hb : p ++ [b] ∈ K) : deBruijnAdj K (a :: p) (p ++ [b]) :=
   ⟨ha, hb, by simp [kmerEdge]⟩
 
-/-- For a finite set `K` of DNA words all of the same length `k ≥ 1`, an overlap word `p`
-(any length), and nucleotides `a, b`, the step from `a :: p` to `p ++ [b]` is forced exactly
-when the only left base extending `p` into `K` is `a` and the only right base is `b`.
-The four possible extensions on each side are `A, C, G, T` in that order.
+/-- **A forced edge is one whose overlap has a unique left and a unique right extension.**
+Let $K$ be a finite set of DNA words over $\{A, C, G, T\}$, all of length $k \ge 1$, with an
+edge $u \to v$ between $u, v \in K$ when the last $k - 1$ letters of $u$ are the first $k - 1$
+letters of $v$; the edge is forced when $u$ has out-degree $1$ and $v$ has in-degree $1$. For
+every word $p$ (of any length) and letters $a$ and $b$, write $a p$ for $p$ preceded by $a$ and
+$p b$ for $p$ followed by $b$. Then $a p \to p b$ is a forced edge if and only if $a$ is the
+only letter $x$ with $x p \in K$ and $b$ is the only letter $y$ with $p y \in K$.
 
-Source: Chikhi, Limasset and Medvedev (2016), §3 (compactable k-mers); the nucleotide-extension
-criterion for the oriented graph is derived here. -/
+Source: R. Chikhi, A. Limasset and P. Medvedev (2016), §3 (compactable strings: $u \to v$, with
+$u$ the only in-neighbour of $v$ and $v$ the only out-neighbour of $u$). The criterion by
+letters is derived here. -/
 theorem forced_iff_unique_extensions {k : ℕ} (hk : 1 ≤ k) {K : Finset (List (Fin 4))}
     (hK : ∀ w ∈ K, w.length = k) (p : List (Fin 4)) (a b : Fin 4) :
     Forced K (a :: p) (p ++ [b]) ↔
@@ -184,14 +199,29 @@ theorem forced_iff_unique_extensions {k : ℕ} (hk : 1 ≤ k) {K : Finset (List 
       · rintro rfl
         exact ⟨e.1, e⟩
 
-/-- For a finite set `K` of DNA words all of length `k ≥ 1` and any DNA string `s`, there is
-exactly one compacted walk with valid start and end offsets spelling `s` at k-mer resolution
-if and only if `s` has at least `k` bases and all its length-`k` windows belong to `K`.
-The offsets count k-mers omitted from the first and last unitigs, respectively.
+/-- **Strings spelled by the compacted graph, each by exactly one walk with offsets.**
+Let $K$ be a finite set of DNA words over $\{A, C, G, T\}$, all of length $k \ge 1$. In the de
+Bruijn graph of $K$ there is an edge $u \to v$ between $u, v \in K$ when the last $k - 1$ letters
+of $u$ are the first $k - 1$ letters of $v$, forced when $u$ has out-degree $1$ and $v$ has
+in-degree $1$. The compacted vertices are the unitigs, the nonempty lists of pairwise distinct
+elements of $K$, each element and the next forming a forced edge, that no element of $K$
+extends, at either end, to a longer such list; a circular unitig (whose last and first elements
+also form a forced edge) is taken once, as its rotation that starts at its lexicographically
+least element (with $A < C < G < T$). Compacted vertices $P$ and $Q$ are joined by an edge
+$P \to Q$ when the last element of $P$ and the first element of $Q$ form an edge. A compacted
+walk with offsets is a nonempty list $P_1, \dots, P_m$ of compacted vertices, each joined by an
+edge to the next, with natural numbers $a$ and $b$ such that $a$ is less than the number of
+elements of $P_1$, $b$ less than that of $P_m$, and $a + b$ less than that of $P_1$ when
+$m = 1$. It spells the following string: list the elements of $P_1, \dots, P_m$ in order,
+remove the first $a$ and the last $b$ of them, and take the first remaining element followed by
+the last letter of each later one. For every DNA string $s$, exactly one compacted walk with
+offsets spells $s$ if and only if $s$ has at least $k$ letters and each of its substrings of
+length $k$ lies in $K$.
 
-Source: Chikhi, Limasset and Medvedev (2016), §3 (overlap and unitig definitions). Uniqueness
-from the DNA spelling, including partial-unitig and circular walks, is derived here from the
-walk correspondence of `CompactedDeBruijn`. -/
+Source: R. Chikhi, A. Limasset and P. Medvedev (2016), §3 (the relation $u \to v$ and
+unitigs). The existence and uniqueness of the walk with offsets, for walks that start or end
+inside a unitig and for circular unitigs, are derived here from the walk correspondence of
+`compactedDeBruijn_properties`. -/
 theorem unique_compacted_spelling_iff {k : ℕ} (hk : 1 ≤ k) (K : Finset (List (Fin 4)))
     (hK : ∀ w ∈ K, w.length = k) (s : List (Fin 4)) :
     (∃! t : List (List (List (Fin 4))) × ℕ × ℕ,
@@ -215,13 +245,17 @@ theorem unique_compacted_spelling_iff {k : ℕ} (hk : 1 ≤ k) (K : Finset (List
     rfl
 
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn in
-/-- For any two DNA words `u` and `v`, their unsigned bidirected vertex representatives (the
-word components of `signed`, without the strand bits) agree if and only if `u = v` or `u`
-is the Watson–Crick reverse complement of `v`. No odd-length assumption is needed.
+/-- **Two DNA words have the same canonical form iff they are equal or reverse complements.**
+For DNA words $u$ and $v$ over $\{A, C, G, T\}$, the reverse complement of a word reverses it and
+replaces each letter by its Watson–Crick complement ($A \leftrightarrow T$,
+$C \leftrightarrow G$), and the canonical form of a word, its unsigned vertex in the bidirected
+de Bruijn graph, is the lexicographically smaller (with $A < C < G < T$) of the word and its
+reverse complement. Then $u$ and $v$ have the same canonical form if and only if $u = v$ or $u$
+is the reverse complement of $v$. No assumption on the lengths is needed.
 
-Source: A. Rahman and P. Medvedev, Genome Research 32 (2022), 1746–1753, Methods,
-Preliminaries (canonical k-mers and vertex sides); the equivalence for unsigned representatives
-is derived here. -/
+Source: A. Rahman and P. Medvedev, Genome Research 32 (2022), 1746–1753, Methods, Preliminaries
+(canonical $k$-mers, the lexicographically smaller of a $k$-mer and its reverse complement, and
+vertex sides). The equivalence is derived here. -/
 theorem same_bidirected_vertex_iff (u v : List (Fin 4)) :
     (ofLex (signed dnaComplement u)).1 = (ofLex (signed dnaComplement v)).1 ↔
       u = v ∨ u = rc dnaComplement v := by
@@ -245,4 +279,4 @@ theorem same_bidirected_vertex_iff (u v : List (Fin 4)) :
     · rfl
     · rw [rc_rc dnaComplement_involutive, min_comm]
 
-end Domains.Biology.Bioinformatics.CompactedDeBruijnUnitigs
+end Domains.Biology.ComputationalBiology.CompactedDeBruijnUnitigs
