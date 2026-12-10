@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LocallyFinitelyStableRealizationKourovka2Problem58Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3b4d2d9c1b3a2b743a9cf79bd37c68250acf4b99e9f145ecf3a1b91305ad45b0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9c252b3615de75f1f9dcfbff42e6b4dc79c6013c0c20d9ee2fbe77367dc38b7d"}
-  ]
-}

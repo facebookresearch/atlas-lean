@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/KeyTheorems/KarpLiptonWanted.lean", "disposition": "retired", "line_fingerprint": ["00740a0b161e", "0625df273ec6", "19d096e791c6", "21f29224bb65", "2c19716dc344", "37485032282d", "38ef1f9abecf", "3dff840b8298", "4135384715ac", "4adaa8d66a2c", "5bf9604ba0f9", "6db1e68a575f", "79f1593fb323", "826863ccab82", "961244a5f53d", "a640b6d4d991", "b0161de26c1c", "b2be74d8bc8e", "b953941ecce8", "ba303f288525", "bd3923d0408f", "c295154ea7d3", "d58f8e08e7b2", "d81305e525f8", "ea9b0e6574e7", "f28184b95557", "f9ce24a98fe5", "fe0549f915b0", "fffb81d52439"], "published_sha256": "d76e6c58bc0c250712dbd633ff971c8f63767d5e79d99cd747ef5a1983da4e55", "upstream_sha256": "7285a1e2ab1530f5fafc40eef6d39b6b1ad9ce21a99ac340bd0652e9f156bed1"}
-  ]
-}

@@ -356,8 +356,9 @@ private theorem truth (a : Formula) (x : Theory) :
     · intro h y z hr hy
       exact (hb z).2 (hr a b h ((ha y).1 hy))
 
-/-- For B⁺, validity on *all* Routley–Meyer frames implies derivability from the basic
-schemes and rules. No TWJ⁺ relational laws are assumed. -/
+/-- **Completeness of B⁺ for all Routley–Meyer frames.**
+For B⁺, validity on *all* Routley–Meyer frames implies derivability from the basic schemes and
+rules. No TWJ⁺ relational laws are assumed. -/
 public theorem basic_complete :
     classLogic.{0} (fun _ => True) ⊆ {a | BasicDerives a} := by
   intro a ha

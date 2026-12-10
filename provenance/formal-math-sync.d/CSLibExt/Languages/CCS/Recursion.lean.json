@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Languages/CCS/Recursion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "81f4b4f237cc1e2dc0993fa87836042184fa6b6d71c2b3cee20137ba39aa9e9f", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 503e47fbb (Port weak bisimulation and CCS layers to upstream Cslib.LTS API). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b4183f2d8a1e50de9cb872e45a30b281c0e1981b85847ad606fe74a5fcb86b28"}
-  ]
-}
