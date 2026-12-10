@@ -1,0 +1,27 @@
+# Rooted topology from pairwise leaf distributions
+
+Which parts of a rooted phylogeny can be read off from data on pairs of leaves? This page considers a non-stationary, strand-symmetric Markov model of nucleotide substitution on a rooted tree. It asks whether the rooted tree shape, including the position of the root, is determined by the joint distributions of states at pairs of leaves.
+
+**Setting.** A Markov model on a tree has root distribution $\pi$ and edge transition matrices $P^{uv}$ (child $v$ further from the root than $u$); the root may have degree $1$, $2$ or $3$ and all other internal nodes have degree $3$. Each node $s$ carries a state $X_s$ in $\{\mathrm A,\mathrm C,\mathrm G,\mathrm T\}$, with the states ordered as $(\mathrm A,\mathrm C,\mathrm G,\mathrm T)$. The distribution of the state at node $m$ is $\pi^m$, with $\pi^m(i)=\Pr(X_m=i)$, so $\pi=\pi^r$ at the root $r$, and $P^{uv}(i,j)=\Pr(X_v=j\mid X_u=i)$. The pairwise joint distribution of two leaves $a$ and $b$ is the joint distribution of $(X_a,X_b)$. A permutation matrix is a matrix with exactly one entry $1$ in each row and each column and all other entries $0$.
+
+A $4\times4$ matrix $M$ is *strand-symmetric* if it has the form
+$$M=\begin{pmatrix}\delta&\alpha&\beta&\gamma\\ \zeta&\phi&\eta&\theta\\ \theta&\eta&\phi&\zeta\\ \gamma&\beta&\alpha&\delta\end{pmatrix}.$$
+A probability vector $\pi$ with four entries is *compositionally asymmetric* if all its entries are non-zero and $\pi(1)\ne\pi(4)$, $\pi(2)\ne\pi(3)$, $\pi(1)/\pi(4)\ne\pi(2)/\pi(3)$ and $\pi(1)/\pi(4)\ne\pi(3)/\pi(2)$. The rooted topology is *identifiable* from the pairwise distributions if any two models that satisfy the assumptions and induce the same pairwise joint distributions at the leaves have the same rooted topology, up to a relabelling of internal nodes.
+
+**Theorem.** Assume (A) every internal node distribution $\pi^m$ is compositionally asymmetric and, for each edge, (B) $P^{uv}$ is invertible, (C) not a permutation matrix, and (D) strand-symmetric. Then the *rooted* topology is identifiable from the pairwise joint distributions of states at the leaves.
+
+## Expansion
+
+Standard reversible models such as GTR, and even the general Markov model, cannot place the root: reversibility makes the likelihood invariant under moving the root. Here every cherry is identifiable up to $8$ relabellings by the two-taxon lemma, pairwise leaf distributions then give the unrooted topology (invertible non-permutation edges), and non-stationary composition orients it.
+
+## Depends on
+
+- [Two-taxon identifiability of non-stationary strand-symmetric Markov models](two-taxon-identifiability-of-non-stationary-strand-symmetric-markov-models.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- Benjamin D. Kaehler, "Full Reconstruction of Non-Stationary Strand-Symmetric Models on Rooted Phylogenies", arXiv:1610.05057 (2016), Section 3, Corollary 3.1, <https://doi.org/10.48550/arXiv.1610.05057>.

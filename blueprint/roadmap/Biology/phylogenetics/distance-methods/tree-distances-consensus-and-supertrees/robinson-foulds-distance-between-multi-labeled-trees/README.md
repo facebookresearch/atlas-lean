@@ -17,4 +17,5 @@ The Robinson–Foulds distance generalized to multi-labeled trees (gene family t
 - [Threshold](threshold.md)
 - [Mul Tree RFDec](mul-tree-rfdec.md)
 - [NP-completeness of the Robinson–Foulds distance between mul-trees](np-completeness-of-the-robinson-foulds-distance-between-mul-trees.md)
-- [Labeling invariance and SPR search for mul-tree Robinson–Foulds supertrees](labeling-invariance-and-spr-search-for-mul-tree-robinson-foulds-supertrees.md)
+- [Labeling invariance of mul-tree RF distance](labeling-invariance-of-mul-tree-rf-distance.md)
+- [SPR search for MulRF in Θ(nmk) time](spr-search-for-mulrf-in-nmk-time.md)
