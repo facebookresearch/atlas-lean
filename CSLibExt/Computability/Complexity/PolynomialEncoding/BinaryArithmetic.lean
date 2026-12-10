@@ -39,11 +39,9 @@ namespace Cslib.Complexity.PolynomialEncoding
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open StreamScan Computability
 
-theorem bitEncode_nat (n : ℕ) : bitEncode n = encodeNat n := rfl
+private theorem length_bitEncode_nat (n : ℕ) : (bitEncode n).length = (encodeNat n).length := rfl
 
-theorem length_bitEncode_nat (n : ℕ) : (bitEncode n).length = (encodeNat n).length := rfl
-
-theorem length_bitEncode_bool (b : Bool) : (bitEncode b).length = 1 := rfl
+private theorem length_bitEncode_bool (b : Bool) : (bitEncode b).length = 1 := rfl
 
 theorem length_encodeNat_le_of_lt {n k : ℕ} (h : n < 2 ^ k) : (encodeNat n).length ≤ k := by
   rw [← length_bitEncode_nat, BinaryNatEncoding.length_bitEncode]
@@ -111,7 +109,7 @@ private theorem scan_incStep (c : Bool) (u : List Bool) :
 theorem isPolyTime_fun_succ {f : α → ℕ} (hf : IsPolyTime f) : IsPolyTime fun a => f a + 1 := by
   have base : IsPolyTime fun n : ℕ => n + 1 :=
     polyEncoded (polyScan incStep (fun c => if c then [true] else []) true) (fun n => by
-      rw [bitEncode_nat, bitEncode_nat, scan_incStep,
+      rw [BinaryNatEncoding.bitEncode_nat, BinaryNatEncoding.bitEncode_nat, scan_incStep,
         Cslib.Complexity.Karp.SSVerify.incB_encodeNat]
       rfl)
   exact hf.comp base

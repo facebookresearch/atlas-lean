@@ -135,7 +135,7 @@ variable {α γ δ : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
   [BitstringEncoding δ] [Inhabited δ] [PolyDecode δ]
 
 omit [Inhabited γ] [PolyDecode γ] [Inhabited δ] [PolyDecode δ] in
-theorem length_encode_flatten_le (L : List (List δ)) (M : ℕ)
+private theorem length_encode_flatten_le (L : List (List δ)) (M : ℕ)
     (hM : ∀ l ∈ L, (bitEncode l).length ≤ M) :
     (bitEncode L.flatten).length ≤ L.length * M := by
   induction L with
@@ -149,15 +149,7 @@ theorem length_encode_flatten_le (L : List (List δ)) (M : ℕ)
 
 omit [BitstringEncoding α] [Inhabited α] [PolyDecode α] [BitstringEncoding γ] [Inhabited γ]
   [PolyDecode γ] [BitstringEncoding δ] [Inhabited δ] [PolyDecode δ] in
-theorem flatMap_eq_flatten_map (l : List γ) (g : γ → List δ) :
-    l.flatMap g = (l.map g).flatten := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => simp [List.flatMap_cons, ih]
-
-omit [BitstringEncoding α] [Inhabited α] [PolyDecode α] [BitstringEncoding γ] [Inhabited γ]
-  [PolyDecode γ] [BitstringEncoding δ] [Inhabited δ] [PolyDecode δ] in
-theorem foldl_append_eq_flatMap (l : List γ) (g : γ → List δ) (t : List δ) :
+private theorem foldl_append_eq_flatMap (l : List γ) (g : γ → List δ) (t : List δ) :
     l.foldl (fun t x => t ++ g x) t = t ++ l.flatMap g := by
   induction l generalizing t with
   | nil => simp
@@ -179,7 +171,7 @@ theorem isPolyTime_flatMap {l : α → List γ} {g : α → γ → List δ} (hl 
     (step := fun a acc x => acc ++ g a x) hl (isPolyTime_fun_const []) hs
     (ql * qg.comp (Polynomial.C 2 * Polynomial.X + Polynomial.C 1 + ql)) (fun a k => ?_))
     (fun a => by simp only [foldl_append_eq_flatMap, List.nil_append])
-  rw [foldl_append_eq_flatMap, List.nil_append, flatMap_eq_flatten_map]
+  rw [foldl_append_eq_flatMap, List.nil_append, List.flatMap_def]
   have hM : ∀ m ∈ ((l a).take k).map (g a), (bitEncode m).length ≤
       qg.eval (2 * (bitEncode a).length + 1 + ql.eval (bitEncode a).length) := by
     intro m hm
@@ -268,7 +260,7 @@ section iterate
 variable {β : Type} [BitstringEncoding β] [Inhabited β] [PolyDecode β]
 
 omit [BitstringEncoding β] [Inhabited β] [PolyDecode β] in
-theorem iterate_pad_snd (step : β → β) (u : List Bool) (b : β) (i : ℕ) :
+private theorem iterate_pad_snd (step : β → β) (u : List Bool) (b : β) (i : ℕ) :
     (fun p : List Bool × β => (p.1, step p.2))^[i] (u, b) = (u, step^[i] b) := by
   induction i with
   | zero => rfl
