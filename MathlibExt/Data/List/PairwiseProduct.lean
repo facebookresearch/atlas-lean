@@ -17,8 +17,10 @@ https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361
 The source spells out the lexicographic relation; this module uses the canonical `Prod.Lex`
 relation and otherwise retains the source theorem's full generality.
 
-Attribution notice: eth, a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section

@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.ThreeIsospectralSimpleGroupsKourovka16Problem25
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.25 (A. V.
-Vasil'ev). UnsolvedMath record UM-00701217 (`KOU-16.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Vasil'ev). UnsolvedMath record UM-00701217 (`KOU-16.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The spectrum `ω(G)` is the set of element orders, `Set.range orderOf`. Groups are finite and in
 `Type`; non-isomorphic means that no `MulEquiv` exists.

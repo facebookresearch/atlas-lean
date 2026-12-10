@@ -92,22 +92,9 @@ private theorem alleleFreqFst_recombine_of_eq {ι κ : Type*} [Fintype ι] [Fint
     (x : ι × κ → ℝ) (hx : ∑ g, x g = 1) (i : ι) :
     ∑ l, R x (i, l) = ∑ l, x (i, l) := by
   have hsum : (∑ l : κ, ∑ k : ι, x (k, l)) = 1 := by
-    rw [Finset.sum_comm]
-    have h := hx
-    rw [Fintype.sum_prod_type] at h
-    exact h
+    rwa [Fintype.sum_prod_type_right] at hx
   simp only [hR]
-  rw [Finset.sum_add_distrib]
-  have h1 : (∑ l : κ, (1 - r) * x (i, l)) = (1 - r) * (∑ l : κ, x (i, l)) := by
-    rw [Finset.mul_sum]
-  rw [h1]
-  have hfactor : ∀ l : κ, r * ((∑ l', x (i, l')) * (∑ k, x (k, l))) =
-      (r * (∑ l', x (i, l'))) * (∑ k, x (k, l)) := fun l => by ring
-  simp only [hfactor]
-  rw [← Finset.mul_sum]
-  have h2 : (r * (∑ l', x (i, l'))) * (∑ l : κ, ∑ k : ι, x (k, l)) =
-      r * ((∑ l', x (i, l')) * (∑ l : κ, ∑ k : ι, x (k, l))) := by ring
-  rw [h2, hsum]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hsum]
   ring
 
 /-- Random mating with recombination fraction `r` conserves the allele frequencies at the second
@@ -118,19 +105,9 @@ private theorem alleleFreqSnd_recombine_of_eq {ι κ : Type*} [Fintype ι] [Fint
     (x : ι × κ → ℝ) (hx : ∑ g, x g = 1) (j : κ) :
     ∑ k, R x (k, j) = ∑ k, x (k, j) := by
   have hsum : (∑ k : ι, ∑ l : κ, x (k, l)) = 1 := by
-    have h := hx
-    rw [Fintype.sum_prod_type] at h
-    exact h
+    rwa [Fintype.sum_prod_type] at hx
   simp only [hR]
-  rw [Finset.sum_add_distrib]
-  have h1 : (∑ k : ι, (1 - r) * x (k, j)) = (1 - r) * (∑ k : ι, x (k, j)) := by
-    rw [Finset.mul_sum]
-  rw [h1]
-  have hfactor : ∀ k : ι, r * ((∑ l, x (k, l)) * (∑ k', x (k', j))) =
-      (r * (∑ k', x (k', j))) * (∑ l, x (k, l)) := fun k => by ring
-  simp only [hfactor]
-  rw [← Finset.mul_sum]
-  rw [hsum]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.sum_mul, hsum]
   ring
 
 /-- **Multiallelic linkage disequilibrium decays by the factor `1 - r`.** For every pair of
@@ -155,14 +132,8 @@ private theorem sum_linkageDiseq_fst_unfolded {ι κ : Type*} [Fintype ι] [Fint
     (hx : ∑ g, x g = 1) (j : κ) :
     ∑ i, (x (i, j) - (∑ l, x (i, l)) * (∑ k, x (k, j))) = 0 := by
   have hsum : (∑ i : ι, ∑ l : κ, x (i, l)) = 1 := by
-    have h := hx
-    rw [Fintype.sum_prod_type] at h
-    exact h
-  rw [Finset.sum_sub_distrib]
-  have hfactor : (∑ i : ι, (∑ l, x (i, l)) * (∑ k, x (k, j))) =
-      (∑ i : ι, ∑ l : κ, x (i, l)) * (∑ k, x (k, j)) := by
-    rw [Finset.sum_mul]
-  rw [hfactor, hsum]
+    rwa [Fintype.sum_prod_type] at hx
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hsum]
   simp
 
 /-- For each first-locus allele `i`, the multiallelic disequilibria sum to zero over the
@@ -172,15 +143,8 @@ private theorem sum_linkageDiseq_snd_unfolded {ι κ : Type*} [Fintype ι] [Fint
     (hx : ∑ g, x g = 1) (i : ι) :
     ∑ j, (x (i, j) - (∑ l, x (i, l)) * (∑ k, x (k, j))) = 0 := by
   have hsum : (∑ j : κ, ∑ k : ι, x (k, j)) = 1 := by
-    rw [Finset.sum_comm]
-    have h := hx
-    rw [Fintype.sum_prod_type] at h
-    exact h
-  rw [Finset.sum_sub_distrib]
-  have hfactor : (∑ j : κ, (∑ l, x (i, l)) * (∑ k, x (k, j))) =
-      (∑ l, x (i, l)) * (∑ j : κ, ∑ k : ι, x (k, j)) := by
-    rw [Finset.mul_sum]
-  rw [hfactor, hsum]
+    rwa [Fintype.sum_prod_type_right] at hx
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hsum]
   simp
 
 /-- After `t` generations of random mating `R` (setting of `alleleFreqFst_recombine_of_eq`),
@@ -197,9 +161,7 @@ private theorem linkageDiseq_iterate_of_eq {ι κ : Type*} [Fintype ι] [Fintype
     have hall : ∀ a : ι, (∑ l, R y (a, l)) = ∑ l, y (a, l) :=
       fun a => alleleFreqFst_recombine_of_eq r R hR y hy a
     simp only [hall]
-    have h := hy
-    rw [Fintype.sum_prod_type] at h
-    exact h
+    rwa [Fintype.sum_prod_type] at hy
   have htot : ∀ t : ℕ, ∑ g, R^[t] x g = 1 := by
     intro t
     induction t with
@@ -251,10 +213,8 @@ private theorem linkageDiseq_true_true_unfolded (x : Bool × Bool → ℝ) (hx :
     x (true, true) - (∑ l, x (true, l)) * (∑ k, x (k, true)) =
       x (true, true) * x (false, false) - x (true, false) * x (false, true) := by
   have hx' : x (true, true) + x (true, false) + x (false, true) + x (false, false) = 1 := by
-    have h := hx
-    rw [Fintype.sum_prod_type] at h
-    simp only [Fintype.sum_bool] at h
-    linear_combination h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool] at hx
+    linear_combination hx
   have e1 : (∑ l : Bool, x (true, l)) = x (true, true) + x (true, false) :=
     Fintype.sum_bool _
   have e2 : (∑ k : Bool, x (k, true)) = x (true, true) + x (false, true) :=
