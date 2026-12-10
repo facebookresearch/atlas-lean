@@ -1,0 +1,32 @@
+# Compact limit sets without equilibria on a planar domain
+
+Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vector field. For $x\in M$ choose either the forward or the backward limit set $L=\omega_\sigma(x)$. Suppose that $L$ is compact and nonempty, and that $f(y)\ne0$ for every $y\in L$. Then $L$ is the image of a single nonconstant periodic solution of $u'=f(u)$.
+
+## Depends on
+
+- [The Euclidean plane](plane.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+
+## Proof depends on
+
+- [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
+- [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
+- [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
+
+## Expansion
+
+Attach invariance of limit sets and nonemptiness of the limit set of a half-orbit confined to a compact set (§6.3, Lemmas 6.5–6.6, pp. 193–194).
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §7.3, Lemma 7.13, p. 222.
+
+## Related topics
+
+- [Poincaré–Bendixson theorem](poincare-bendixson.md)

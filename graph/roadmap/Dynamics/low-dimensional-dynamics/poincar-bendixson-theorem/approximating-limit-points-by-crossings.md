@@ -1,0 +1,24 @@
+# Approximating a limit point on a transversal arc by crossings
+
+Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vector field. Let $x\in M$, choose $\sigma\in\{+,-\}$, and let $y$ belong both to $\omega_\sigma(x)$ and to an arc $\Sigma$ transversal to $f$. For the solution $u_x$ starting at $x$ there are times $s_j$ tending to infinity in direction $\sigma$ such that $u_x(s_j)\in\Sigma$ for every $j$ and $u_x(s_j)\to y$.
+
+## Depends on
+
+- [The Euclidean plane](plane.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Transversal arcs for a planar vector field](transversal-arcs.md)
+- [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
+
+## Proof depends on
+
+- [The flow is continuous](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/continuous-on-maximal-mflow.md)
+
+## Expansion
+
+Attach the local hitting-time lemma for a transverse hypersurface (§6.4, Lemma 6.9, p. 197).
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §7.3, observation immediately preceding Corollary 7.10, p. 222.

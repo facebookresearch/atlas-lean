@@ -2,3 +2,26 @@
 
 - [The Euclidean plane](plane.md)
 - [Poincaré–Bendixson theorem](poincare-bendixson.md)
+
+## Orbits, limit sets and transversal arcs
+
+- [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
+- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Minimal compact invariant sets in one time direction](minimal-compact-invariant-sets.md)
+- [Transversal arcs for a planar vector field](transversal-arcs.md)
+- [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
+
+## Limit sets of planar trajectories
+
+- [Monotonicity of successive crossings of a transversal arc](monotonicity-of-successive-crossings.md)
+- [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
+- [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
+- [Periodicity of a half-orbit meeting its limit set](half-orbit-meeting-its-limit-set.md)
+- [Minimal compact invariant sets of a planar vector field are periodic orbits](minimal-compact-sets-are-periodic-orbits.md)
+- [Compact limit sets without equilibria on a planar domain](compact-limit-sets-without-equilibria.md)
+- [A connected planar limit set containing a regular periodic orbit](connected-limit-set-containing-a-periodic-orbit.md)
+- [Uniqueness of an orbit joining two distinct equilibria in a planar limit set](uniqueness-of-a-connecting-orbit.md)
+- [Generalized Poincaré–Bendixson theorem](generalized-poincare-bendixson-theorem.md)
+- [An equilibrium inside a planar periodic orbit](equilibrium-inside-a-periodic-orbit.md)
+- [Limit sets near an isolated planar periodic orbit](limit-sets-near-an-isolated-periodic-orbit.md)

@@ -1,0 +1,28 @@
+# Limit sets near an isolated planar periodic orbit
+
+Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vector field. Suppose $P$ is a regular periodic orbit isolated among periodic orbits: some neighborhood of $P$ contains no other periodic orbit. There is a neighborhood $U$ of $P$ such that for each $x\in U$ at least one of the equalities $\omega_+(x)=P$ and $\omega_-(x)=P$ holds.
+
+## Depends on
+
+- [The Euclidean plane](plane.md)
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
+- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Has No Isolated Periodic Orbits](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/has-no-isolated-periodic-orbits.md)
+
+## Proof depends on
+
+- [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
+- [Monotonicity of successive crossings of a transversal arc](monotonicity-of-successive-crossings.md)
+- [Jordan Curve](../../../Topology/not-yet-classified/jordan-curve-separation.md)
+- [Compact limit sets without equilibria on a planar domain](compact-limit-sets-without-equilibria.md)
+
+## Expansion
+
+Attach the local hitting-time result (§6.4, Lemma 6.9, p. 197) and compact confinement of the half-orbit with its limit set (§6.3, Lemmas 6.5–6.6, pp. 193–194).
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §7.3, Lemma 7.18, p. 226.
