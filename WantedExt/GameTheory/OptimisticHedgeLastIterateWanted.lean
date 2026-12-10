@@ -42,36 +42,26 @@ open MathlibExt.GameTheory.OptimisticHedge
 open MathlibExt.GameTheory.CorrelatedEquilibrium (pureCost)
 open MathlibExt.GameTheory.LemkeHowsonWanted (IsBimatrixNash)
 
-/-- **Last-iterate convergence of optimistic multiplicative weights in zero-sum games.** Let
-`A` be a matrix with entries in `[0, 1]` on `n 0 ≥ 1` rows and `n 1 ≥ 1` columns, and view it as
-the two-player constant-sum game in which the row player maximizes `xᵀ A y` and the column
-player minimizes it: in the cost form of optimistic Hedge, the row player's cost at a pure
-profile `s` is `1 - A (s 0) (s 1)` and the column player's cost is `A (s 0) (s 1)`. Assume the
-game has a unique Nash equilibrium `(x*, y*)` (`IsBimatrixNash A (1 - A) x* y*`, with payoffs
-`1 - cost`), not necessarily fully mixed. Then there is `η₀ > 0` such that for every step size
-`η ∈ (0, η₀)` there are a round `T` and a second step size `η' > 0` for which the following
-two-phase run converges to `(x*, y*)`: up to round `T` the players run optimistic Hedge with step
-size `η` from the uniform strategies (`optimisticHedge`), and from round `T` on they continue the
-same optimistic update, with the previous round's loss as the prediction, with step size `η'`.
+/-- **Last-iterate convergence for optimistic Hedge with zero previous loss.** Let $A$ be a
+matrix with entries in $[0,1]$ and nonempty finite row and column sets. At a pure profile
+$(i,j)$ the row cost is $1-A_{ij}$ and the column cost is $A_{ij}$. Thus the row player
+maximizes $x^\top A y$ and the column player minimizes it. Assume there is a unique Nash
+equilibrium $(x^\star,y^\star)$, not necessarily fully mixed.
 
-Daskalakis and Panageas state the theorem for `min_y max_x xᵀ A y` with a unique solution, and a
-step size "sufficiently small (depends on n, m, A)" that is "constant, i.e., does not vanish with
-time"; they add that OMWU "has two phases ... where the stepsize is constant but it might change
-when we move from phase one to phase two", and in the proof the step size changes from `η` to an
-"appropriate choice of `η'`" once the first phase has reached the round `T`. The first version of
-the article (arXiv:1807.04252v1) states the theorem with one constant step size throughout.
+The target is the following: there is $\eta_0>0$ such that for every $0<\eta<\eta_0$ there
+are a round $T\ge0$ and a rate $\eta'>0$ for which every run described below converges in
+its last iterate to $(x^\star,y^\star)$. Through round $T$, both the profiles and the losses
+agree with `optimisticHedge` at rate $\eta$, which starts with uniform play and zero previous
+loss. From round $T$ onward, compute each action's expected cost against the current opposing
+strategy. If its current and previous costs are $u$ and $v$, multiply its current weight by
+$\exp(-\eta'(2u-v))$, then normalize each player's weights.
 
-The source does not prove the convergence of this run. Optimistic Hedge starts its previous
-losses at zero, so its first update uses twice the first loss, where Daskalakis and Panageas
-start from `x⁰ = x¹` uniform; from the second round on both follow the same optimistic update.
-Their footnote 5 says that their proof also works if the two starting points are in the interior,
-"however the choice of η depends on the initial distributions as well and not only on n, m,
-A".
-
-Source: C. Daskalakis and I. Panageas, "Last-Iterate Convergence: Zero-Sum Games and
-Constrained Min-Max Optimization", ITCS 2019, arXiv:1807.04252v5 (the version read):
-Theorem 2.7, the remark after it and its proof in Sect. 3, for the run from `x⁰ = x¹` uniform,
-and footnote 5 for starting points in the interior. -/
+Source for comparison: Daskalakis and Panageas, *Last-Iterate Convergence: Zero-Sum Games
+and Constrained Min-Max Optimization*, ITCS 2019, Theorems 1 and 5; see also
+arXiv:1807.04252v5, Theorem 2.7. Their uniform initialization repeats the initial profile.
+The source does not prove convergence for the initialization stated here: the zero previous
+loss doubles the first loss in the exponent. Their extension to interior starting profiles
+allows the permissible rate to depend on those profiles. -/
 public theorem_wanted optimisticHedge_tendsto_of_unique (n : Fin 2 → ℕ) [∀ i, NeZero (n i)]
     (A : Fin (n 0) → Fin (n 1) → ℝ) (cost : Fin 2 → (∀ i, Fin (n i)) → ℝ)
     (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1)
