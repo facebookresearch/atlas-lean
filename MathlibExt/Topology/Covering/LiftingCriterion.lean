@@ -25,8 +25,9 @@ taking `a₀` to `e₀` when `f_* π₁(A, a₀) ⊆ p_* π₁(E, e₀)`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 1.3,
-  Proposition 1.33 (pp. 61–62).
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Section 1.3,
+  Proposition 1.33 (pp. 61–62). Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -46,8 +47,8 @@ open FundamentalGroup in
 covering map and $f : A \to X$ a continuous map with a continuous lift $\tilde f : A \to E$,
 $p \circ \tilde f = f$, taking $a_0$ to a point $e_0$ over $f(a_0)$. Then
 $f_*\pi_1(A, a_0) \subseteq p_*\pi_1(E, e_0)$ in $\pi_1(X, f(a_0))$. This is the "only if" part of
-A. Hatcher, *Algebraic Topology*, Proposition 1.33, p. 61, there stated for path-connected,
-locally path-connected $A$. -/
+A. Hatcher, *Algebraic Topology* (online edition), Proposition 1.33, p. 61, there stated for
+path-connected, locally path-connected $A$. -/
 theorem range_map_le_of_lift {f : C(A, X)} {a₀ : A} {e₀ : E} (he : p e₀ = f a₀)
     {F : C(A, E)} (hF₀ : F a₀ = e₀) (hF : p ∘ F = f) :
     (map f a₀).range ≤ (mapOfEq ⟨p, hp.continuous⟩ he).range := by
@@ -68,7 +69,8 @@ theorem range_map_le_of_lift {f : C(A, X)} {a₀ : A} {e₀ : E} (he : p e₀ = 
 from a path-connected, locally path-connected space $A$, and $e_0$ a point of $E$ with
 $p(e_0) = f(a_0)$. Then $f$ has a continuous lift $\tilde f : A \to E$, $p \circ \tilde f = f$,
 with $\tilde f(a_0) = e_0$ if and only if $f_*\pi_1(A, a_0) \subseteq p_*\pi_1(E, e_0)$ in
-$\pi_1(X, f(a_0))$. A. Hatcher, *Algebraic Topology*, Proposition 1.33, p. 61. -/
+$\pi_1(X, f(a_0))$. A. Hatcher, *Algebraic Topology* (online edition), Proposition 1.33,
+p. 61. -/
 theorem exists_lift_iff_range_map_le [PathConnectedSpace A] [LocallyPathConnectedSpace A]
     {f : C(A, X)} {a₀ : A} {e₀ : E} (he : p e₀ = f a₀) :
     (∃ F : C(A, E), F a₀ = e₀ ∧ p ∘ F = f) ↔
