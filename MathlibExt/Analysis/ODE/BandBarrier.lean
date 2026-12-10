@@ -67,9 +67,9 @@ private theorem le_of_deriv_nonneg {y y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤
       rw [interior_Icc] at ht
       exact h t ht) ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
 
-/-- **A barrier on a band below a level.** Let `y y' : ℝ → ℝ`, `t₀ ≤ T` and `a < m`, with `y`
-having derivative `y' t` at every `t ∈ [t₀, T]`. If `0 < y' t` at every `t ∈ [t₀, T]` with
-`a < y t < m`, and `m ≤ y t₀`, then `m ≤ y T`.
+/-- **A barrier on a band below a level.** Let $y, y' : \mathbb{R} \to \mathbb{R}$, $t_0 \le T$
+and $a < m$, with $y$ having derivative $y'(t)$ at every $t \in [t_0, T]$. If $0 < y'(t)$ at
+every $t \in [t_0, T]$ with $a < y(t) < m$, and $m \le y(t_0)$, then $m \le y(T)$.
 
 Source: derived here. -/
 theorem le_of_band_deriv_pos {y y' : ℝ → ℝ} {t₀ T a m : ℝ} (hT : t₀ ≤ T) (ham : a < m)
@@ -108,9 +108,9 @@ theorem le_of_band_deriv_pos {y y' : ℝ → ℝ} {t₀ T a m : ℝ} (hT : t₀ 
         (hbelow t ⟨ht.1, ht.2.le.trans ht₁T⟩)).le)
   linarith [hbelow t₁ ⟨hσt₁, ht₁T⟩, hσS.2]
 
-/-- **A barrier on a band above a level.** Let `y y' : ℝ → ℝ`, `t₀ ≤ T` and `M < A`, with `y`
-having derivative `y' t` at every `t ∈ [t₀, T]`. If `y' t < 0` at every `t ∈ [t₀, T]` with
-`M < y t < A`, and `y t₀ ≤ M`, then `y T ≤ M`.
+/-- **A barrier on a band above a level.** Let $y, y' : \mathbb{R} \to \mathbb{R}$, $t_0 \le T$
+and $M < A$, with $y$ having derivative $y'(t)$ at every $t \in [t_0, T]$. If $y'(t) < 0$ at
+every $t \in [t_0, T]$ with $M < y(t) < A$, and $y(t_0) \le M$, then $y(T) \le M$.
 
 Source: derived here. -/
 theorem le_of_band_deriv_neg {y y' : ℝ → ℝ} {t₀ T M A : ℝ} (hT : t₀ ≤ T) (hMA : M < A)
@@ -122,8 +122,9 @@ theorem le_of_band_deriv_neg {y y' : ℝ → ℝ} {t₀ T M A : ℝ} (hT : t₀ 
     (fun t ht h1 h2 => by have := hneg t ht (by linarith) (by linarith); linarith) (by linarith)
   linarith
 
-/-- **The derivative at a first hitting time.** Let `y : ℝ → ℝ` have derivative `d` at `τ`, and let
-`t₀ < τ` and `v : ℝ`. If `y t < v` at every `t ∈ [t₀, τ)` and `y τ = v`, then `0 ≤ d`.
+/-- **The derivative at a first hitting time.** Let $y : \mathbb{R} \to \mathbb{R}$ have
+derivative $d$ at $\tau$, and let $t_0 < \tau$ and $v \in \mathbb{R}$. If $y(t) < v$ at every
+$t \in [t_0, \tau)$ and $y(\tau) = v$, then $0 \le d$.
 
 Source: derived here. -/
 theorem deriv_nonneg_of_first_hit {y : ℝ → ℝ} {d t₀ τ v : ℝ} (hτ : t₀ < τ)
@@ -140,10 +141,11 @@ theorem deriv_nonneg_of_first_hit {y : ℝ → ℝ} {d t₀ τ v : ℝ} (hτ : t
     exact mul_nonneg_of_nonpos_of_nonpos (inv_nonpos.2 h2'.le) (by linarith)
   simpa [smul_eq_mul] using this
 
-/-- **A barrier for finitely many functions.** Let `ι` be finite, `F F' : ι → ℝ → ℝ` and
-`T₀ v : ℝ`, with each `F i` having derivative `F' i t` at every `t ≥ T₀`. If `F i T₀ < v` for every
-`i`, and `F' i t < 0` at every `t ≥ T₀` with `F i t = v` and `F k t ≤ v` for every `k`, then
-`F i t < v` for every `i` and every `t ≥ T₀`.
+/-- **A barrier for finitely many functions.** Let $\iota$ be finite,
+$F, F' : \iota \to \mathbb{R} \to \mathbb{R}$ and $T_0, v \in \mathbb{R}$, with each $F_i$ having
+derivative $F'_i(t)$ at every $t \ge T_0$. If $F_i(T_0) < v$ for every $i$, and $F'_i(t) < 0$ at
+every $t \ge T_0$ with $F_i(t) = v$ and $F_k(t) \le v$ for every $k$, then $F_i(t) < v$ for every
+$i$ and every $t \ge T_0$.
 
 Source: derived here. -/
 theorem forall_lt_of_deriv_neg_at_max {ι : Type*} [Finite ι] {F F' : ι → ℝ → ℝ} {T₀ v : ℝ}
