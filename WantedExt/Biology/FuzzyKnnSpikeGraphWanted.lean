@@ -25,7 +25,7 @@ otherwise) are symmetrized by the probabilistic union `B = A + Aᵀ - A ∘ Aᵀ
 neighbour at positive distance, by an edge of weight `1`.
 
 `exists_unique_localScale_and_fuzzyGraph` is proved in
-`Domains.Biology.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph`.
+`Domains.Biology.Neuroscience.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph`.
 `localScale_properties_and_fuzzyGraph_bounds` states the properties derived here:
 the existence and uniqueness of `σᵢ` with the monotonicity, continuity and limits behind it, the
 entries of `B` in `[0, 1]`, and `b_{ij} ≥ max(a_{ij}, a_{ji})`.
@@ -55,7 +55,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.LinearAlgebra.Matrix.Defs
 public import Mathlib.Topology.MetricSpace.Basic
-public import Domains.Biology.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph
+public import Domains.Biology.Neuroscience.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph
 
 @[expose] public section
 

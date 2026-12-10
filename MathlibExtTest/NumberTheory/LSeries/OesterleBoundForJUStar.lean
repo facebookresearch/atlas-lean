@@ -17,3 +17,5 @@ public import MathlibExt.NumberTheory.LSeries.OesterleBoundForJUStar
 @[expose] public section
 
 #check @MetaMathlibExt.norm_oesterleIntegral_le_bound
+
+#check @MetaMathlibExt.exists_norm_oesterleIntegral_le_bound_of_fundamental
