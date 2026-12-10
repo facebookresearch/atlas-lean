@@ -1935,6 +1935,15 @@
       "upstream_sha256": "15f68a2a7a75cc01ec59caba79be672d339bd7459445254f2aeb2d2b717a4b0e"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/ExtComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d418c965d6f0734901963afc8c7c21334437b1b635f6537972a359f98ff28b7d",
+      "rationale": "Retain the canonical projective-resolution comparison computing CE cochain homology as Ext, including the independent Ext lift world.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "cdfb35a029ca57c42852c7564e1536cb58b52103940fa73567186d420825a5d4"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/FilteredDifferential.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -1962,6 +1971,42 @@
       "upstream_sha256": "746e1585f0546ab7b549af8a8594df714f007ba1b6361109e038f6b2c2d58c01"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/GroundCoordinates.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "902e0848a534d9d2783aac5b406697a2c056faa28e0aa3b1d393080f513c959c",
+      "rationale": "Retain the scalar-restricted regular coefficients and exterior-generator coordinates, including all independent carrier worlds.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1e79d0d3a7d0fdb2d5b936c0bf78b9ddf39325b46e0f35aa88092bb318162d47"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/LeftCochain.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "8d77754dfe76defdabf5c1fc8ac2bafc1fffbc58742d622f9751c82c27324adb",
+      "rationale": "Retain the coefficient and bracket signs in the comparison with the native contravariant Hom differential.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3e72525766d45c1256452e3fb16277b814b5749927db2fb03ceeb9e77fb70ff2"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/LeftHom.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "21340149b95705f3c42c79bbd647e77c40c98a666fbbe8fd63a9331f5b876049",
+      "rationale": "Retain the comparison between enveloping-linear Hom and scalar-linear Hom of the ground CE terms, with the original maps and module worlds.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "41ad69322f66a96278c006dc3c1b0d9295c003b0e1913d6fe0ff839f4d2d5ed0"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/ProjectiveRetract.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "64e5c6c6a8d3b5a325a298f388ddceb0247dd9800ffe042bccd2910a70987698",
+      "rationale": "Retain the free-cover retract that earns augmentation quasi-isomorphism from Module.Projective R L, using faithful exact scalar restriction without a projectivity-preservation assumption.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "207befd1bc26f07b7cfa40115c04fe1ef2b02431c8522ed3c735e8b22d7e1298"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/Resolution.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -1978,6 +2023,33 @@
       "rationale": "Retain the right enveloping-module coefficient structure and its comparison with the original coefficient differential, including action order and independent worlds; restore author attribution.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "90ad6ed5fc063e334186d5e4ace9b35692c1ca4ae5205d78c0a02fe07b57074e"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/RightDerivedComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "fa86e45941bd29f40d82e9c374ac7c1c68652624d69ea75ca7cda8e3dd785ab1",
+      "rationale": "Import the general Hochschild, Eulerian, and Chevalley–Eilenberg API with Atlas mathematical documentation, preserving its original hypotheses, signs, and source attribution. Give enveloping/CE and normalized Hochschild prerequisites exact mathematical docstrings, distinguishing coefficient signs, integral degree factors, rational-only normalization, working heights and independent Ext lifts. Preserve every code, declaration, privacy, import, option and legal token.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3ba6517ee621f16e2ebec9c2b6d84077ff09b25b3742c8a676ac7757b248012b"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/RightTensor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ff776715e38573d45c8d68f7d98634a06869091da0580f7b09a1101223d8331b",
+      "rationale": "Retain the balanced right-coefficient tensor comparison and the signed CE differential, with all original ring and carrier hypotheses.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "488a8da6451167560f8c31555cabda5bf22584c5cef0cbebfb2292dd7ac29723"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/UniversalEnveloping/Variance.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "da36e6b2b12f45ac9549625a9301ce18faf3a328292e1a82d6e2a0e13e6bd607",
+      "rationale": "Retain the Lie and coefficient naturality, semilinear ground maps and scalar-restricted augmentation squares, with their original source and target worlds.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "69d6cd02d520dbac5cfbe3ef12a7dfb476f457e5c1e94f318a4273c90679d112"
     },
     {
       "path": "MathlibExt/Algebra/Homology/CochainChainGradedPairing.lean",
