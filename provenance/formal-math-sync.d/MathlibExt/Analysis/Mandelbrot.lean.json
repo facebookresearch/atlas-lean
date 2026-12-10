@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Mandelbrot.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d9d48bd8fd2d728b9bc74d1f5da3160bed91d8152c65e40e31c775d41a00ba2f", "rationale": "Moved from WantedExt/Analysis/MandelbrotWanted.lean when the Mandelbrot connectedness theorem was proved, preserving declaration names, definitions and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/MandelbrotWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Import the complex C-star-algebra instance used by the original connectedness statement. Also: proof refactor — factor out escape-radius parameter bound in Mandelbrot (quality pass); no statement or docstring changes."}
+  ]
+}
