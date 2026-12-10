@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Distributed/TwoPhaseCommit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "573412d5936bfbf69c0431c5f24bfd1d5dbf536c544004b97cad693babf35b9b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proof refactor — factor setPart invariant step out of two-phase commit proof (quality pass); no statement or docstring changes.", "upstream_sha256": "e2428cc451423283d87459dbf89eec88349b490109da3819d220dcb02cbe2d28"}
+  ]
+}
