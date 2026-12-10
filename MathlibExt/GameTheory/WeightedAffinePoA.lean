@@ -529,7 +529,8 @@ demands and pure strategies, with the same network. The second source's Theorem 
 bound $(3 + \sqrt5)/2$ for atomic instances with affine cost functions, in which each player routes
 its own amount of traffic; its Example 18.6 is the unweighted instance, and its Exercise 18.2(a)
 asks to modify the players' weights there so that the price of anarchy is $(3 + \sqrt5)/2$. The
-smoothness parameters, and the bound for coarse correlated equilibria, are derived here.
+smoothness parameters, the bounds for coarse correlated equilibria, and the bound $5/2$ for mixed
+Nash equilibria with unit weights are derived here.
 
 Source: Baruch Awerbuch, Yossi Azar and Amir Epstein, "The Price of Routing Unsplittable Flow",
 *SIAM Journal on Computing* 42(1) (2013), 160–177 (preliminary version in STOC 2005), Theorems 3.1
