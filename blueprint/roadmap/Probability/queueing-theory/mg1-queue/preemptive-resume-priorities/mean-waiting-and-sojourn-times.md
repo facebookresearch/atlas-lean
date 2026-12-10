@@ -10,7 +10,9 @@ E[W_i]=\frac{\tfrac12\sum_{j=1}^i\lambda_j E[B_j^2]}
 E[S_i]=E[W_i]+\frac{E[B_i]}{1-\sigma_{i-1}}.
 $$
 
-To see why the numerator stops at $i$, discard the lower classes. All work present just before the tagged arrival must finish before its first service, as must the higher-priority work that arrives while it waits. The initial workload is unchanged by switching the cutoff queue to non-preemptive priorities. The same higher-priority arrivals then prolong the wait in either queue, so Cobham's waiting-time formula applies with only classes $1,\ldots,i$. After first service, a fresh interval begins: the additional time is the tagged service extended by its interruptions, not another copy of the initial wait.
+## Remarks
+
+Adan and Resing's argument (§9.2, p. 92), paraphrased: To see why the numerator stops at $i$, discard the lower classes. All work present just before the tagged arrival must finish before its first service, as must the higher-priority work that arrives while it waits. The initial workload is unchanged by switching the cutoff queue to non-preemptive priorities. The same higher-priority arrivals then prolong the wait in either queue, so Cobham's waiting-time formula applies with only classes $1,\ldots,i$. After first service, a fresh interval begins: the additional time is the tagged service extended by its interruptions, not another copy of the initial wait.
 
 ## Depends on
 
