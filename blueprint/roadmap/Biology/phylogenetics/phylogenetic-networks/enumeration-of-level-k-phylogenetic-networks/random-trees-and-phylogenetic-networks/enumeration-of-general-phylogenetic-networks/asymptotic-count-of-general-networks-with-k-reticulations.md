@@ -12,7 +12,11 @@ $$G_{k,n}\sim d_k\bigl(1-(-1)^n\bigr)\Bigl(\frac{\sqrt2}{e}\Bigr)^n n^{\,n+2k-1}
 
 $$\tilde G_{k,\ell}\sim2^{3k-1}d_k\Bigl(\frac2e\Bigr)^{\ell}\ell^{\,\ell+2k-1}.$$
 
-These are the same first- and second-order asymptotics as for tree-child networks with $k$ reticulations: for fixed $k$, networks violating the tree-child condition (or containing multiple edges) are asymptotically negligible. The factor $1-(-1)^n$ reflects the parity constraint on the total number of vertices of a binary network with $k$ reticulations.
+These are the same leading terms as for tree-child networks with $k$ reticulations: for fixed $k$, networks violating the tree-child condition (or containing multiple edges) are asymptotically negligible. The factor $1-(-1)^n$ reflects the parity constraint on the total number of vertices of a binary network with $k$ reticulations.
+
+## Remarks
+
+The source's claims beyond the statement above. "The result reveals that the first and second order asymptotics are the same as the once for vertex-labeled tree-child networks (see [13])." (Mansouri, arXiv:2005.14547, Section 1, after Theorem 1.)
 
 ## Expansion
 

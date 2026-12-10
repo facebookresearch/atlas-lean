@@ -61,6 +61,13 @@ noncomputable def quasilinearSqrtDemand (p : Fin 2 → ℝ) (w : ℝ) : Fin 2 �
   if p 1 ^ 2 / p 0 ≤ w then ![(p 1 / p 0) ^ 2, (w - p 1 ^ 2 / p 0) / p 1]
   else ![w / p 0, 0]
 
+/-- For `t ≥ 0` and `s ≠ 0`, `2 √t - t / s` equals `s - (s - √t)² / s`. -/
+private lemma two_sqrt_sub_div_eq {t s : ℝ} (ht : 0 ≤ t) (hs : s ≠ 0) :
+    2 * Real.sqrt t - t / s = s - (s - Real.sqrt t) ^ 2 / s := by
+  rw [sub_sq, Real.sq_sqrt ht]
+  field_simp
+  ring
+
 /-- **Quasilinear demand.** With positive prices and nonnegative wealth, the piecewise
 interior/corner bundle maximizes `quasilinearSqrt` over the budget set in the nonnegative
 orthant. -/
@@ -75,15 +82,9 @@ theorem isMarshallianDemand_quasilinearSqrt {w : ℝ} {p : Fin 2 → ℝ} (hp : 
   have hsne : p 1 / p 0 ≠ 0 := div_ne_zero hp1ne hp0ne
   have amgm : ∀ t : ℝ, 0 ≤ t → ∀ s : ℝ, 0 < s → 2 * Real.sqrt t ≤ t / s + s := by
     intro t ht s hs'
-    have hsq : (0:ℝ) ≤ (Real.sqrt t - s) ^ 2 := sq_nonneg _
-    rw [sub_sq, Real.sq_sqrt ht] at hsq
-    have h2 : 2 * Real.sqrt t * s ≤ t + s ^ 2 := by linarith
-    have hsne' : s ≠ 0 := ne_of_gt hs'
-    calc 2 * Real.sqrt t = (2 * Real.sqrt t * s) / s := by field_simp
-      _ ≤ (t + s ^ 2) / s := by
-          rw [div_le_iff₀ hs', div_mul_cancel₀ _ hsne']
-          exact h2
-      _ = t / s + s := by field_simp
+    have e := two_sqrt_sub_div_eq ht hs'.ne'
+    have hdiv := div_nonneg (sq_nonneg (s - Real.sqrt t)) hs'.le
+    linarith
   unfold quasilinearSqrtDemand
   split_ifs with h
   · refine ⟨?_, ?_⟩
@@ -169,25 +170,11 @@ theorem isMarshallianDemand_quasilinearSqrt {w : ℝ} {p : Fin 2 → ℝ} (hp : 
         sq_le_sq' (by linarith [hab, hbs]) (by linarith [hab])
       have hkey : 2 * Real.sqrt (y 0) + (w / p 0 - y 0) / (p 1 / p 0)
           ≤ 2 * Real.sqrt (w / p 0) := by
-        have hsq2 : (0:ℝ) ≤ (p 1 / p 0 - Real.sqrt (y 0)) ^ 2
-            - (p 1 / p 0 - Real.sqrt (w / p 0)) ^ 2 := by linarith [hsq]
-        rw [sub_sq, sub_sq, Real.sq_sqrt hy0, Real.sq_sqrt hW] at hsq2
-        have hmul : 2 * Real.sqrt (y 0) * (p 1 / p 0) + (w / p 0 - y 0)
-            ≤ 2 * Real.sqrt (w / p 0) * (p 1 / p 0) := by linarith [hsq2]
-        have hdiv2 : (2 * Real.sqrt (y 0) * (p 1 / p 0) + (w / p 0 - y 0))
-            / (p 1 / p 0)
-            ≤ (2 * Real.sqrt (w / p 0) * (p 1 / p 0)) / (p 1 / p 0) := by
-          rw [div_le_iff₀ hs, div_mul_cancel₀ _ hsne]
-          exact hmul
-        have e1 : (2 * Real.sqrt (y 0) * (p 1 / p 0) + (w / p 0 - y 0))
-            / (p 1 / p 0)
-            = 2 * Real.sqrt (y 0) + (w / p 0 - y 0) / (p 1 / p 0) := by
-          field_simp
-        have e2 : (2 * Real.sqrt (w / p 0) * (p 1 / p 0)) / (p 1 / p 0)
-            = 2 * Real.sqrt (w / p 0) := by
-          field_simp
-        rw [e1, e2] at hdiv2
-        exact hdiv2
+        have e1 := two_sqrt_sub_div_eq hy0 hsne
+        have e2 := two_sqrt_sub_div_eq hW hsne
+        have hdiv := div_le_div_of_nonneg_right hsq hs.le
+        rw [sub_div]
+        linarith
       have hux0 : quasilinearSqrt ![w / p 0, 0] = 2 * Real.sqrt (w / p 0) := by
         simp only [quasilinearSqrt, Matrix.cons_val_zero, Matrix.cons_val_one]
         ring

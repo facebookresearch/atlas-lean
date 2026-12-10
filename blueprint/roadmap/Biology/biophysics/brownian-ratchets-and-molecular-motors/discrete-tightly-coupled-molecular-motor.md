@@ -8,28 +8,31 @@ $$\prod_{j=0}^{N-1} \frac{u_j(F)}{w_j(F)} = \exp\!\bigl(\beta(\Delta\mu - F d)\b
 
 where $\Delta\mu > 0$ is the chemical free energy consumed per forward step of length $d$.
 
-**Theorem (Fisher–Kolomeisky–Derrida stepping motor).**
-
-1. **Exact drift velocity:** Defining the state resistance weights (indices modulo $N$)
+**Theorem (Fisher–Kolomeisky–Derrida stepping motor).** For every load $F$ the internal state has a stationary law: $p = (p_0, \dots, p_{N-1})$ with $p_j \ge 0$, $\sum_j p_j = 1$ and $p_{j-1} u_{j-1}(F) + p_{j+1} w_{j+1}(F) = p_j \bigl(u_j(F) + w_j(F)\bigr)$ for every $j$ (indices modulo $N$; both jump directions count even when their targets coincide modulo $N$). Define the state resistance weights (indices modulo $N$)
 
 $$r_j(F) = \frac{1}{u_j(F)} \left(1 + \sum_{k=1}^{N-1} \prod_{i=1}^{k} \frac{w_{j+i}(F)}{u_{j+i}(F)}\right),$$
 
-the steady-state velocity is
+their partition function $Z(F) = \sum_{j=0}^{N-1} e^{-E_j}$ for the auxiliary energies $E_j = -\log r_j(F)$ at inverse temperature $1$, and the velocity of a law $p$ as the $p$-mean $v = \sum_{j=0}^{N-1} p_j \bigl[u_j(F)\,(x_{j+1} - x_j) + w_j(F)\,(x_{j-1} - x_j)\bigr]$ of the generator applied to the position $x_z = d z / N$ of lattice site $z$. Every stationary law $p$ satisfies:
+
+1. **Stationary law:** $r_j(F) > 0$ for every $j$, $Z(F) = \sum_{j=0}^{N-1} r_j(F) > 0$, and $p_j = r_j(F) / Z(F)$ for every $j$.
+2. **Exact drift velocity:**
 
 $$v(F) = \frac{d\,\bigl(1 - e^{-\beta(\Delta\mu - F d)}\bigr)}{\sum_{j=0}^{N-1} r_j(F)}.$$
 
-2. **Stall force:** Since $\sum_{j=0}^{N-1} r_j(F) > 0$, one has $v(F) > 0$ if and only if $F < F_{\mathrm{stall}} := \Delta\mu / d$, $v(F_{\mathrm{stall}}) = 0$, and $v(F) < 0$ for $F > F_{\mathrm{stall}}$.
-3. **Single-state randomness and efficiency:** For $N = 1$ (with $u_0(F)/w_0(F) = e^{\beta(\Delta\mu - Fd)}$), $v(F) = d(u_0 - w_0)$ and effective diffusivity $D_{\mathrm{eff}}(F) = \frac{1}{2} d^2 (u_0 + w_0)$, so for every $F < F_{\mathrm{stall}}$ the **randomness parameter** satisfies
+3. **Stall force:** $v(F) > 0$ if and only if $F < F_{\mathrm{stall}} := \Delta\mu / d$, $v(F) = 0$ if and only if $F = F_{\mathrm{stall}}$, and $v(F) < 0$ if and only if $F > F_{\mathrm{stall}}$.
+4. **Single-state randomness and efficiency:** For $N = 1$ (with $u_0(F)/w_0(F) = e^{\beta(\Delta\mu - Fd)}$), $v(F) = d(u_0 - w_0)$, and the effective diffusivity $D_{\mathrm{eff}}(F) = \frac{1}{2} \Lambda''(0)$, half the second derivative at $q = 0$ of the displacement cumulant generating rate $\Lambda(q) = u_0(F)\,(e^{dq} - 1) + w_0(F)\,(e^{-dq} - 1)$, is $\frac{1}{2} d^2 (u_0 + w_0)$; for every $F < F_{\mathrm{stall}}$ the **randomness parameter** satisfies
 
 $$r(F) = \frac{2 D_{\mathrm{eff}}(F)}{d\, v(F)} = \coth\!\left(\frac{\beta(\Delta\mu - F d)}{2}\right) > 1,$$
 
 and for $0 < F < F_{\mathrm{stall}}$ the thermodynamic mechanical efficiency is $\eta(F) = F v(F) / (\Delta\mu\, v(F) / d) = F d / \Delta\mu < 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
 

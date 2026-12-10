@@ -17,6 +17,7 @@ Let $(Q_k)_{k \ge 0}$ be Q-functions and $(\varepsilon_k)_{k \ge 0}$ a non-incre
 
 - [Increasingly greedy sequence of policies](increasingly-greedy-policies.md)
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
+- [Two forms of the state–action transition operator of a stochastic policy](../../state-action-kernel-mul-vec-apply.md)
 
 ## Expansion
 
