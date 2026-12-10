@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/AlternatingSeriesContinuedFraction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "03f27bfd2dfe8b18e15e33d2c837599f7a4c37361f8b61af4154fc6a8183f8cf", "rationale": "Moved the denominator sequences and the three-step alternating series statement from WantedExt/NumberTheory/AlternatingSeriesContinuedFractionWanted.lean when the statement was proved, preserving names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/AlternatingSeriesContinuedFractionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add the proved `twoStepPattern_alternatingSeries_contFract` from WantedExt/NumberTheory/AlternatingSeriesContinuedFractionWanted.lean to this module after the three-step theorem, reusing its helper lemmas. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
