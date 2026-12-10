@@ -114,38 +114,33 @@ private theorem cm_append (l₁ l₂ : List ℕ) :
     convergentMatrix (l₁ ++ l₂) = convergentMatrix l₁ * convergentMatrix l₂ := by
   simp [convergentMatrix, List.map_append, List.prod_append]
 
+/-- Appending a digit $s$ multiplies the convergent matrix on the right:
+$C(l, s) = C(l) \begin{pmatrix} 0 & 1 \\ 1 & s \end{pmatrix}$. -/
+private theorem cm_append_singleton (l : List ℕ) (s : ℕ) :
+    convergentMatrix (l ++ [s]) = convergentMatrix l * !![0, 1; 1, (s : ℤ)] := by
+  rw [cm_append]
+  simp [convergentMatrix_cons, convergentMatrix_nil]
+
 private theorem cm_append_00 (l : List ℕ) (s : ℕ) :
     convergentMatrix (l ++ [s]) 0 0 = convergentMatrix l 0 1 := by
-  rw [cm_append]
-  have : convergentMatrix [s] = !![0, 1; 1, (s : ℤ)] := by
-    simp [convergentMatrix_cons, convergentMatrix_nil]
-  rw [this]
+  rw [cm_append_singleton]
   simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 private theorem cm_append_01 (l : List ℕ) (s : ℕ) :
     convergentMatrix (l ++ [s]) 0 1 =
       convergentMatrix l 0 0 + s * convergentMatrix l 0 1 := by
-  rw [cm_append]
-  have : convergentMatrix [s] = !![0, 1; 1, (s : ℤ)] := by
-    simp [convergentMatrix_cons, convergentMatrix_nil]
-  rw [this]
+  rw [cm_append_singleton]
   simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
 private theorem cm_append_10 (l : List ℕ) (s : ℕ) :
     convergentMatrix (l ++ [s]) 1 0 = convergentMatrix l 1 1 := by
-  rw [cm_append]
-  have : convergentMatrix [s] = !![0, 1; 1, (s : ℤ)] := by
-    simp [convergentMatrix_cons, convergentMatrix_nil]
-  rw [this]
+  rw [cm_append_singleton]
   simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 private theorem cm_append_11 (l : List ℕ) (s : ℕ) :
     convergentMatrix (l ++ [s]) 1 1 =
       convergentMatrix l 1 0 + s * convergentMatrix l 1 1 := by
-  rw [cm_append]
-  have : convergentMatrix [s] = !![0, 1; 1, (s : ℤ)] := by
-    simp [convergentMatrix_cons, convergentMatrix_nil]
-  rw [this]
+  rw [cm_append_singleton]
   simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
 private theorem entries_nonneg (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
@@ -306,6 +301,15 @@ private theorem mass_cons_formula (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (t : 
   change |Real.log _| / Real.log 2 = |Real.log _ / Real.log 2|
   rw [abs_div, abs_of_pos hlog2]
 
+/-- For a string $a$ of positive integers, the convergent matrix of the reversed string is the
+transpose of $C(a)$, written here entry by entry. -/
+private theorem cm_reverse_entries (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
+    convergentMatrix a.reverse 0 0 = convergentMatrix a 0 0 ∧
+      convergentMatrix a.reverse 0 1 = convergentMatrix a 1 0 ∧
+      convergentMatrix a.reverse 1 0 = convergentMatrix a 0 1 ∧
+      convergentMatrix a.reverse 1 1 = convergentMatrix a 1 1 := by
+  simp [(convergentMatrix_reverse_append_cons a ha 1 le_rfl).1]
+
 /-- **Explicit Gauss–Kuzmin mass of a string.** Let $a$ be a string of $n$ positive integers, let
 $p$, $q'$ and $q$ be the upper-right, lower-left and lower-right entries of its convergent matrix
 $C(a)$, and let $\overleftarrow{a}$ be the reverse of $a$. Then the Gauss–Kuzmin masses satisfy
@@ -333,10 +337,7 @@ public theorem gaussKuzminMass_eq_abs_logb (a : List ℕ) (ha : (∀ x ∈ a, 0 
     | cons t b =>
       exact mass_cons_formula b (fun x hx => hb x (List.mem_cons_of_mem t hx)) t
         (hb t List.mem_cons_self)
-  have hrev := (convergentMatrix_reverse_append_cons a ha 1 le_rfl).1
-  have e01 : convergentMatrix a.reverse 0 1 = convergentMatrix a 1 0 := by rw [hrev]; simp
-  have e10 : convergentMatrix a.reverse 1 0 = convergentMatrix a 0 1 := by rw [hrev]; simp
-  have e11 : convergentMatrix a.reverse 1 1 = convergentMatrix a 1 1 := by rw [hrev]; simp
+  obtain ⟨-, e01, e10, e11⟩ := cm_reverse_entries a ha
   have hχ : characteristicNumber a.reverse = characteristicNumber a := by
     simp only [characteristicNumber, e01, e10, e11]
     ring
@@ -355,19 +356,10 @@ private theorem mass_aux (L : List ℕ) (c : ℕ) (hc : 0 < c) (hL : ∀ x ∈ L
     (hstL : convergentMatrix (L ++ [c]) 0 1 = 2 * convergentMatrix (L ++ [c]) 1 0) :
     gaussKuzminMass (2 :: (c + 1) :: (L.reverse ++ [1])) =
       gaussKuzminMass (2 :: 1 :: (L ++ [c + 1])) := by
-  have hc1 : 1 ≤ c := hc
   have hLstab : convergentMatrix L 0 0 + c * convergentMatrix L 0 1 =
       2 * convergentMatrix L 1 1 := by
     simpa [cm_append_01, cm_append_10] using hstL
-  have hrev := (convergentMatrix_reverse_append_cons L hL c hc1).1
-  have er00 : convergentMatrix L.reverse 0 0 = convergentMatrix L 0 0 := by
-    rw [hrev]; simp
-  have er01 : convergentMatrix L.reverse 0 1 = convergentMatrix L 1 0 := by
-    rw [hrev]; simp
-  have er10 : convergentMatrix L.reverse 1 0 = convergentMatrix L 0 1 := by
-    rw [hrev]; simp
-  have er11 : convergentMatrix L.reverse 1 1 = convergentMatrix L 1 1 := by
-    rw [hrev]; simp
+  obtain ⟨er00, er01, er10, er11⟩ := cm_reverse_entries L hL
   have cross1 : convergentMatrix (2 :: 1 :: (L ++ [c + 1])) 0 1 +
       convergentMatrix (2 :: 1 :: (L ++ [c + 1])) 1 1 =
       convergentMatrix (2 :: (c + 1) :: (L.reverse ++ [1])) 1 0 +
