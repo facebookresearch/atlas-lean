@@ -150,8 +150,11 @@ private theorem exists_infinite_of_unbounded (v : AbsoluteValue K ℝ) (hv : v.I
 /-- **Absolute value of a place.** For a place of a number field $K$, its absolute value is
 $x\mapsto|\sigma(x)|$ at the infinite place of an embedding $\sigma:K\hookrightarrow\mathbb C$,
 and $x\mapsto N(\mathfrak p)^{-\operatorname{ord}_{\mathfrak p}(x)}$ for $x\ne0$, with value
-zero at zero, at the finite place of a prime $\mathfrak p$. Conrad, *Ostrowski for number
-fields*, §2, pp. 1–3 (the finite normalization here uses the reciprocal residue field size). -/
+zero at zero, at the finite place of a prime $\mathfrak p$. The finite normalization here uses
+the reciprocal of the residue-field size.
+
+Source: Keith Conrad, *Ostrowski for number fields*, §2, pp. 1–3
+([PDF](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskinumbfield.pdf)). -/
 @[expose] def Place.absoluteValue (w : Place K) : AbsoluteValue K ℝ :=
   Sum.elim Subtype.val Subtype.val w
 
@@ -195,7 +198,9 @@ private theorem place_eq_of_isEquiv (v w : Place K) (h : v.absoluteValue.IsEquiv
 a number field $K$ is equivalent to that of exactly one place: either a nonzero prime ideal of
 $\mathcal O_K$ or an embedding $K\hookrightarrow\mathbb C$ taken up to complex conjugation.
 Equivalence means that the two absolute values induce the same comparisons of sizes.
-Keith Conrad, *Ostrowski for number fields*, §2 and Theorem 3.2, pp. 1–5. -/
+
+Source: Keith Conrad, *Ostrowski for number fields*, §2 and Theorem 3.2, pp. 1–5
+([PDF](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskinumbfield.pdf)). -/
 theorem existsUnique_place_isEquiv (v : AbsoluteValue K ℝ) (hv : v.IsNontrivial) :
     ∃! w : Place K, v.IsEquiv w.absoluteValue := by
   suffices ∃ w : Place K, v.IsEquiv w.absoluteValue by
