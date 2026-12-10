@@ -7,10 +7,6 @@ Given a finite promise template $(\mathbb A,\mathbb B)$ with $|A|\le 3$, let $W$
 3. Are there only finitely many integers $k\ge 3$ outside $W$?
 4. Is $W$ infinite?
 
-## Proof
-
-Simulate a given computation by a machine that starts on a blank tape and enters its accepting state precisely when that computation halts. Its grid template has WNUs at every arity $k\ge 3$ exactly when the machine never halts, so negating the first answer would decide halting. Its slice template has no WNUs in this range if the machine never halts, and has WNUs at every sufficiently large arity if it halts. The first case makes questions 2–4 all false; the second makes them all true. Thus a decider for even one of these questions would decide halting.
-
 ## Depends on
 
 - [Weak near-unanimity polymorphisms](weak-near-unanimity-polymorphism.md)
