@@ -7,11 +7,14 @@ A finite group $G$ is solvable if and only if, for each prime $p$ dividing $|G|$
 - [Solvable group](../../soluble-finite-groups/solvable-group.md)
 - [Hall π-subgroups](../hall-subgroups/is-hall-pi-subgroup-4.md)
 - [Sylow systems of complements](system.md)
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
 
 ## Proof depends on
 
 - [Hall's theorem: soluble groups have Hall π-subgroups](../hall-subgroups/hall-subgroups-exist-in-soluble-groups.md)
 - [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md)
+- [Sylow p-subgroups are conjugate](../sylow-theorems/sylow-subgroups-are-conjugate.md)
+- [A group that embeds in a solvable group is solvable](../../soluble-finite-groups/derived-series-and-solvability/a-group-embedding-in-a-solvable-group-is-solvable.md)
 
 ## Expansion
 

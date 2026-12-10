@@ -15,10 +15,15 @@ An intersection with no factors is taken in $G$, so its value is $G$.
 - [Sylow p-subgroup: a maximal p-subgroup](../sylow-theorems/sylow-subgroup.md)
 - [Hall π-subgroups](../hall-subgroups/is-hall-pi-subgroup-4.md)
 
+## Proof depends on
+
+- [Hall’s solvability criterion using Sylow complements](complement-criterion.md)
+
 ## Expansion
 
-The correspondence is Proposition B.8 in the cited source.
+Gerhards gives the intersection formula for solvable groups; Rosenbaum states the bijectivity of the correspondence.
 
 ## Sources
 
-- D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6 (extended version of the SODA 2013 paper), Appendix B.1, Proposition B.8, p. 31, with the convention of Definition B.3 on p. 30.
+- L. Gerhards, [*Group-theoretical investigations on computers II*](https://www.numdam.org/item/AST_1976__38-39__91_0.pdf), Astérisque 38–39 (1976), §1.5.1, p. 95 (the intersection formula).
+- D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6, Appendix B.1, Definition B.3, p. 30, and Proposition B.8, p. 31 (bijectivity; the displayed intersection there prints $Q_i$ for $Q_j$).

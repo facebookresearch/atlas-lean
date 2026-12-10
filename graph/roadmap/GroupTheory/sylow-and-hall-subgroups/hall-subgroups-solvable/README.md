@@ -25,3 +25,4 @@ There are two ways to keep track of the primes simultaneously. A **system** in t
 - D. A. Craven, [*Finite Group Theory*](https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf), Hilary Term 2012, §2.2, Definition 2.7, Proposition 2.9 and Theorem 2.10, pp. 28–29.
 - D. J. Rosenbaum, [*Beating the Generator-Enumeration Bound for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1412.0639v1), arXiv:1412.0639v1, §2, Definition 2.2 and Theorems 2.3–2.4, pp. 3–4.
 - D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6 (extended version of the SODA 2013 paper), §7, p. 15, and Appendix B.1, pp. 30–31.
+- L. Gerhards, [*Group-theoretical investigations on computers II*](https://www.numdam.org/item/AST_1976__38-39__91_0.pdf), Astérisque 38–39 (1976), §1.5.1, p. 95 (the intersection formula).
