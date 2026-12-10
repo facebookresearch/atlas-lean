@@ -10,10 +10,6 @@ $$
 
 Then $Z_M(\beta) \to Z(\beta) = \operatorname{Tr}(e^{-\beta H})$ as $M \to \infty$. Whenever every slice matrix element $\langle z' | e^{-(\beta/M) H_a} | z \rangle$ is real and nonnegative, each worldline $\mathbf{z}$ carries a nonnegative Boltzmann weight $w_M(\mathbf{z}) \ge 0$, defining a classical $(d+1)$-dimensional probability distribution $p_M(\mathbf{z}) = w_M(\mathbf{z}) / Z_M(\beta)$.
 
-## Proof sketch
-
-By the multi-term Lie–Trotter product formula in the finite-dimensional Banach algebra $\mathcal{L}(\mathcal{H})$, $\bigl(\prod_{a=K}^1 e^{-(\beta/M) H_a}\bigr)^M \to e^{-\beta H}$ in operator norm as $M \to \infty$. Continuity of the trace yields $Z_M(\beta) \to Z(\beta)$, and inserting $\sum_{z \in \Omega} |z\rangle\langle z| = I$ between consecutive right-to-left factors produces the stated worldline sum.
-
 ## Depends on
 
 - [Finite-dimensional quantum partition function and thermal expectations](quantum-partition-function-and-thermal-expectations.md)

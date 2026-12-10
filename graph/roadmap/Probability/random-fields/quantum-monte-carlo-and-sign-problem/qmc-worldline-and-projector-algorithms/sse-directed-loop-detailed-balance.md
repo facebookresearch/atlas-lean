@@ -10,10 +10,6 @@ $$
 
 Then the Markov chain that chooses a random starting leg uniformly on the SSE vertex graph and propagates the defect until the loop closes satisfies exact detailed balance with respect to the SSE Boltzmann distribution $W(\alpha, S_L) / Z(\beta)$. Moreover, whenever no single vertex weight exceeds the sum of the remaining compatible weights ($W_{\max} \le \sum_{j \ne \max} W_j$), a **bounce-free** solution with $a(s, e \to e) = 0$ exists.
 
-## Proof sketch
-
-For any closed directed loop $\ell$ transforming configuration $C$ into $C'$, the ratio of forward and reverse path probabilities telescopes along the visited vertices as $\prod_{v \in \ell} \frac{P(s_v, e_v \to x_v)}{P(s'_v, x_v \to e_v)} = \prod_{v \in \ell} \frac{a(s_v, e_v \to x_v)/W(s_v)}{a(s'_v, x_v \to e_v)/W(s'_v)} = \frac{W(C')}{W(C)}$ by symmetry $a(s, e \to x) = a(s', x \to e)$. Thus detailed balance holds on the extended configuration-plus-worm space and preserves the closed-loop SSE marginals. Existence of a bounce-free symmetric matrix with prescribed row sums $(W_1, \dots, W_k)$ follows from the triangle inequality $W_{\max} \le \sum_{j \ne \max} W_j$.
-
 ## Depends on
 
 - [Stochastic series expansion (SSE) representation](stochastic-series-expansion-representation.md)

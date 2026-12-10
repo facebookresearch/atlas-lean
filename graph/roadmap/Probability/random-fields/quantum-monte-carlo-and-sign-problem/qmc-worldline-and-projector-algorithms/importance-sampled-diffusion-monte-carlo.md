@@ -14,11 +14,7 @@ $$
 \partial_\tau f(x, \tau) = \frac{1}{2} \Delta f(x, \tau) - \nabla \cdot \bigl(v_D(x) f(x, \tau)\bigr) - \bigl(E_L(x) - E_T\bigr) f(x, \tau).
 $$
 
-Because the branching rate depends only on $E_L(x) - E_T$, singularities of $V(x)$ that are canceled by $\psi_T$ (e.g., Kato cusp conditions) vanish from $E_L$, and when $\psi_T$ is an exact eigenstate with eigenvalue $E_0$, $E_L(x) \equiv E_0$ is constant and branching fluctuations vanish.
-
-## Proof sketch
-
-Compute $\frac{1}{2}\Delta(\psi_T \psi) - \nabla \cdot ((\nabla \log \psi_T) \psi_T \psi) = \frac{1}{2}(\psi \Delta \psi_T + 2 \nabla \psi_T \cdot \nabla \psi + \psi_T \Delta \psi) - (\psi \Delta \psi_T + \nabla \psi_T \cdot \nabla \psi) = \frac{1}{2} \psi_T \Delta \psi - \frac{1}{2} \psi \Delta \psi_T$. Adding $-(E_L - E_T)\psi_T \psi = (\frac{1}{2}\Delta \psi_T - V\psi_T + E_T \psi_T)\psi$ cancels $\frac{1}{2}\psi\Delta\psi_T$ and leaves $\psi_T(\frac{1}{2}\Delta - V + E_T)\psi = \psi_T \partial_\tau \psi = \partial_\tau f$.
+Because the branching rate depends only on $E_L(x) - E_T$, when $\psi_T$ is an exact eigenstate with eigenvalue $E_0$, $E_L(x) \equiv E_0$ is constant and branching fluctuations vanish.
 
 ## Depends on
 

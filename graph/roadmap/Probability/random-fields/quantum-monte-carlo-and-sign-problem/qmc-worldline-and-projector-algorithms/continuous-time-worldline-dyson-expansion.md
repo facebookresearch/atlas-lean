@@ -10,10 +10,6 @@ $$
 
 with conventions $z_n := z_0$, $\tau_0 := 0$, $\tau_{n+1} := \beta$, and the $n = 0$ term equal to $\sum_{z_0 \in \Omega} e^{-\beta E_0(z_0)}$. Each term corresponds to a piecewise-constant periodic worldline $z : [0, \beta) \to \Omega$ with $n$ jumps at imaginary times $\tau_1 < \dots < \tau_n$.
 
-## Proof sketch
-
-Define $U(\tau) = e^{\tau H_0} e^{-\tau(H_0 + V)}$, which satisfies the linear Volterra equation $U(\beta) = I - \int_0^\beta V_I(\tau) U(\tau) \, d\tau$ with $V_I(\tau) = e^{\tau H_0} V e^{-\tau H_0}$. Iterating the Volterra equation yields the norm-convergent Dyson series $e^{-\beta H} = e^{-\beta H_0} \sum_{n=0}^\infty (-1)^n \int_{0 < \tau_1 < \dots < \tau_n < \beta} V_I(\tau_n) \cdots V_I(\tau_1) \, d\tau_1 \cdots d\tau_n$; taking the trace in the eigenbasis of $H_0$ gives the stated formula.
-
 ## Depends on
 
 - [Finite-dimensional quantum partition function and thermal expectations](quantum-partition-function-and-thermal-expectations.md)

@@ -12,10 +12,6 @@ $$
 
 2. (Population-control bias) For an interacting $N_w$-walker normalized Feynman–Kac particle system with multinomial resampling at fixed walker count $N_w$, under bounded positive potential ratios and uniform mixing of the underlying Markov transition kernel, the normalized empirical estimator $\widehat{E}_{N_w, n}$ of the time-$n$ Feynman–Kac expectation has bias $O(1 / N_w)$ uniformly in the propagation time $n$ (and hence $O(1/N_w)$ stationary population-control bias as $n \to \infty$).
 
-## Proof sketch
-
-Part 1 follows directly from self-adjointness of $H$: $\langle H\psi_T | \psi_0 \rangle = \langle \psi_T | H \psi_0 \rangle = E_0 \langle \psi_T | \psi_0 \rangle$, and dividing by $\langle \psi_T | \psi_0 \rangle > 0$ yields $E_0$. Part 2 follows from Del Moral's uniform-in-time $L^p$ and bias estimates for normalized interacting Feynman–Kac particle measures (while the unnormalized particle measure is unbiased at every $N_w$, normalization introduces a leading $O(1/N_w)$ ratio covariance bias).
-
 ## Depends on
 
 - [Importance-sampled diffusion Monte Carlo transformation](importance-sampled-diffusion-monte-carlo.md)

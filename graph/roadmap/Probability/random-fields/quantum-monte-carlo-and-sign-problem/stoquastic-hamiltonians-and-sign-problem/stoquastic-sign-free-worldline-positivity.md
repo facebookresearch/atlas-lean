@@ -8,10 +8,6 @@ Let $H = \sum_{a=1}^K H_a$ be a termwise stoquastic Hamiltonian on a finite-dime
 2. (SSE positivity) Choosing constants $c_a \ge \max_{z \in \Omega} \langle z | H_a | z \rangle$ and writing $\tilde{H}_a := c_a I - H_a$, every matrix element $\langle z' | \tilde{H}_a | z \rangle$ is nonnegative. Hence every operator-string weight in the SSE expansion of $\operatorname{Tr}(e^{\beta \sum_a \tilde{H}_a}) = e^{\beta \sum_a c_a} Z(\beta)$ is nonnegative.
 3. (Unit average sign) In both representations, the absolute-value reference partition function equals the physical partition function ($Z_{\mathrm{bos}}(\beta) = Z(\beta)$) and the QMC average sign is identically $\langle S \rangle = 1$.
 
-## Proof sketch
-
-By the Perron–Frobenius Gibbs positivity lemma applied to each term $H_a$, the exponential $e^{-(\beta/M) H_a}$ is entrywise nonnegative in $\mathcal{B}$, so every product of slice matrix elements along a worldline is nonnegative. Likewise, shifting each diagonal entry by $c_a$ makes $\tilde{H}_a = c_a I - H_a$ entrywise nonnegative because off-diagonal entries of $-H_a$ are nonnegative by stoquasticity, so every product of entries in an SSE operator string is nonnegative and equals its own absolute value.
-
 ## Depends on
 
 - [Perron–Frobenius nonnegativity of stoquastic ground states](stoquastic-perron-frobenius-ground-state.md)

@@ -14,12 +14,6 @@ $$
 \langle S \rangle = \frac{Z(\beta)}{Z_{\mathrm{bos}}(\beta)} = \exp\bigl(-\beta N \Delta f\bigr) \in (0, 1].
 $$
 
-For continuous-time Dyson worldlines of a real symmetric Hamiltonian $H$ (or bond-decomposed SSE when distinct bond operators have disjoint off-diagonal supports), the bosonic reference partition function equals $Z_{\mathrm{bos}}(\beta) = \operatorname{Tr}(e^{-\beta H_{\mathrm{bos}}})$ where $H_{\mathrm{bos}}$ has the same diagonal as $H$ and off-diagonal entries $-|H_{xy}|$ (more generally, $-\sum_b |(H_b)_{xy}|$ for overlapping bond decompositions).
-
-## Proof sketch
-
-By definition, $\langle S \rangle = \sum_{c \in \mathcal{C}} s(c) \frac{|w(c)|}{Z_{\mathrm{bos}}} = \frac{1}{Z_{\mathrm{bos}}} \sum_{c \in \mathcal{C}} w(c) = \frac{Z}{Z_{\mathrm{bos}}}$. The triangle inequality $Z = \sum_c w(c) \le \sum_c |w(c)| = Z_{\mathrm{bos}}$ implies $\langle S \rangle \le 1$ and $\Delta f = -\frac{1}{\beta N} \log(Z / Z_{\mathrm{bos}}) \ge 0$, whence $Z / Z_{\mathrm{bos}} = \exp(-\beta N \Delta f)$. In the Dyson/SSE series of a real symmetric $H$, taking $|w(c)|$ replaces every off-diagonal factor $-H_{xy}$ by $|H_{xy}| = -(H_{\mathrm{bos}})_{xy}$.
-
 ## Depends on
 
 - [Finite-dimensional quantum partition function and thermal expectations](../qmc-worldline-and-projector-algorithms/quantum-partition-function-and-thermal-expectations.md)
@@ -34,4 +28,4 @@ By definition, $\langle S \rangle = \sum_{c \in \mathcal{C}} s(c) \frac{|w(c)|}{
 
 ## Sources
 
-- M. Troyer and U.-J. Wiese, *Computational complexity and fundamental limitations to fermionic quantum Monte Carlo simulations*, Physical Review Letters 94(17) (2005), 170201, Eq. (6)–(8), [DOI:10.1103/PhysRevLett.94.170201](https://doi.org/10.1103/PhysRevLett.94.170201).
+- M. Troyer and U.-J. Wiese, *Computational complexity and fundamental limitations to fermionic quantum Monte Carlo simulations*, Physical Review Letters 94(17) (2005), 170201, Eqs. (6)–(7), [DOI:10.1103/PhysRevLett.94.170201](https://doi.org/10.1103/PhysRevLett.94.170201), [arXiv:cond-mat/0408370](https://arxiv.org/abs/cond-mat/0408370).

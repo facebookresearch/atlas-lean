@@ -18,10 +18,6 @@ $$
 
 Moreover, $\Delta H \psi_T = 0$ holds for every nowhere-vanishing $\psi_T$ (because $\phi = \psi_T$ annihilates every pair term in $\Delta H$), so whenever $\psi_T$ is an exact ground state of $H$, $H_{\mathrm{FN}}(\psi_T) \psi_T = H \psi_T = E_0 \psi_T$ and $E_0^{\mathrm{FN}}(\psi_T) = E_0$.
 
-## Proof sketch
-
-For each unordered sign-violating pair $\{x, y\}$ with $s_{xy} = \psi_T(x) H_{xy} \psi_T(y) > 0$, the $2 \times 2$ contribution to $\Delta H = H_{\mathrm{FN}} - H$ is $(1 + \gamma) H_{xy} \begin{pmatrix} \psi_T(y)/\psi_T(x) & -1 \\ -1 & \psi_T(x)/\psi_T(y) \end{pmatrix}$. Since $\psi_T(x) H_{xy} \psi_T(y) > 0$, the matrix is rank-$1$ positive semidefinite and annihilates $(\psi_T(x), \psi_T(y))^\top$. Summing over all sign-violating pairs yields $\Delta H \succeq 0$ and $\Delta H \psi_T = 0$. Therefore $E_0 \le \langle \phi_0^{\mathrm{FN}} | H | \phi_0^{\mathrm{FN}} \rangle \le E_0^{\mathrm{FN}} \le \frac{\langle \psi_T | H_{\mathrm{FN}} | \psi_T \rangle}{\|\psi_T\|_2^2} = \frac{\langle \psi_T | H | \psi_T \rangle}{\|\psi_T\|_2^2}$.
-
 ## Depends on
 
 - [Lattice fixed-node effective Hamiltonian for QMC](fixed-node-effective-hamiltonian.md)

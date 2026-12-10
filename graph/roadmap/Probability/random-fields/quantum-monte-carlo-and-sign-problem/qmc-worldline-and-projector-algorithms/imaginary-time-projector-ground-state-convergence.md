@@ -14,10 +14,6 @@ $$
 \|(I - \Pi_0)|\psi(\tau)\rangle\|_2 \le \frac{\sqrt{1 - c_0^2}}{c_0} \, e^{-\tau \Delta}, \qquad 0 \le \langle \psi(\tau) | H | \psi(\tau) \rangle - E_0 \le \frac{1 - c_0^2}{c_0^2} (\|H\| + |E_0|) \, e^{-2\tau \Delta}.
 $$
 
-## Proof sketch
-
-Expand $|\psi_T\rangle = c_0 |\psi_0\rangle + \sum_{j \ge 1} c_j |\phi_j\rangle$ in an eigenbasis of $H$. Since $e^{-\tau(H - E_T)} |\psi_T\rangle = e^{-\tau(E_0 - E_T)} \bigl(c_0 |\psi_0\rangle + \sum_{j \ge 1} c_j e^{-\tau(E_j - E_0)} |\phi_j\rangle\bigr)$, the overall positive factor $e^{-\tau(E_0 - E_T)}$ cancels upon normalization. Using $E_j - E_0 \ge \Delta$ for every $j \ge 1$ and $\|e^{-\tau(H - E_0)} |\psi_T\rangle\|_2 \ge c_0 > 0$ yields both the amplitude and Rayleigh-quotient bounds immediately.
-
 ## Depends on
 
 - [Finite-dimensional quantum partition function and thermal expectations](quantum-partition-function-and-thermal-expectations.md)

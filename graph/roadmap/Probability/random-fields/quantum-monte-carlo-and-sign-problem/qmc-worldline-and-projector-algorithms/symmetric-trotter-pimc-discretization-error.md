@@ -14,14 +14,11 @@ $$
 \bigl|Z_M^{\mathrm{sym}}(\beta) - Z(\beta)\bigr| \le \frac{C \, \beta^3}{M^2} \, e^{\beta(\|H_1\| + \|H_2\|)} \dim(\mathcal{H}),
 $$
 
-and the Helmholtz free energy approximation satisfies $|F_M^{\mathrm{sym}}(\beta) - F(\beta)| = O(\beta^2 / M^2)$ as $M \to \infty$.
-
-## Proof sketch
-
-Symmetry $S_2(-\Delta\tau) = S_2(\Delta\tau)^{-1}$ cancels every even power in the Baker–Campbell–Hausdorff expansion, leaving leading third-order residual $\bigl(\frac{1}{24}[H_1, [H_1, H_2]] - \frac{1}{12}[H_2, [H_2, H_1]]\bigr)\Delta\tau^3$, so $\|S_2(\Delta\tau) - e^{-\Delta\tau H}\| \le C \Delta\tau^3 e^{\Delta\tau(\|H_1\|+\|H_2\|)}$. Telescoping $S_2(\Delta\tau)^M - e^{-\beta H}$ into $M$ terms and taking the trace yields the $\beta^3 / M^2$ partition-function bound. Dividing $|\log Z_M^{\mathrm{sym}} - \log Z| \le |Z_M^{\mathrm{sym}} - Z| / \min(Z_M^{\mathrm{sym}}, Z)$ by $\beta$ gives $|F_M^{\mathrm{sym}}(\beta) - F(\beta)| = O(\beta^2 / M^2)$.
+and the Helmholtz free-energy approximation $F_M^{\mathrm{sym}}(\beta) := -\frac{1}{\beta} \log Z_M^{\mathrm{sym}}(\beta)$ satisfies $|F_M^{\mathrm{sym}}(\beta) - F(\beta)| = O(\beta^2 / M^2)$ as $M \to \infty$.
 
 ## Depends on
 
+- [Local error of Lie and Strang splitting](../../../../Analysis/numerical-analysis/operator-splitting/local-error-of-lie-and-strang-splitting.md)
 - [Suzuki–Trotter path-integral QMC worldline mapping](suzuki-trotter-path-integral-worldline-mapping.md)
 - [Error bound for the r-step Lie–Trotter product](../../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/lie-trotter-error-bounds/norm-trotter-step-pow-sub-exp-le.md)
 

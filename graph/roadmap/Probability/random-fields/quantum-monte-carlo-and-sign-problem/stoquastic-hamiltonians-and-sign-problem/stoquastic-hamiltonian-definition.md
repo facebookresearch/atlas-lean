@@ -22,5 +22,5 @@ Because $H$ is Hermitian, all diagonal entries $\langle x | H | x \rangle$ are a
 
 ## Sources
 
-- S. Bravyi, D. P. DiVincenzo, R. I. Oliveira, and B. M. Terhal, *The complexity of stoquastic local Hamiltonian problems*, Quantum Information & Computation 8(5) (2008), 361–385, Definition 1, [QIC](https://dl.acm.org/doi/10.5555/2011772.2011773).
+- S. Bravyi, D. P. DiVincenzo, R. I. Oliveira, and B. M. Terhal, *The complexity of stoquastic local Hamiltonian problems*, Quantum Information & Computation 8(5) (2008), 361–385, §2, [QIC](https://dl.acm.org/doi/10.5555/2011772.2011773), [arXiv:quant-ph/0606140](https://arxiv.org/abs/quant-ph/0606140).
 - S. Bravyi and B. Terhal, *Complexity of stoquastic frustration-free Hamiltonians*, SIAM Journal on Computing 39(4) (2009), 1462–1485, §2, [DOI:10.1137/08072689X](https://doi.org/10.1137/08072689X).

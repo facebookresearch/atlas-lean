@@ -8,11 +8,7 @@ $$
 Z(\beta) = \sum_{n=0}^{\infty} \frac{\beta^n}{n!} \sum_{\alpha \in \Omega} \sum_{S_n} \left\langle \alpha \middle| \prod_{p=1}^{n} H_{a_p, b_p} \middle| \alpha \right\rangle,
 $$
 
-where $S_n = ((a_1, b_1), \dots, (a_n, b_n)) \in (\{1, 2\} \times \{1, \dots, N_b\})^n$ runs over all operator strings of length $n$. Introducing a cutoff $L \ge n$ by inserting $L - n$ identity operators $H_{0, 0} = I$ gives the equivalent fixed-length representation with combinatorial weight $\frac{\beta^n (L - n)!}{L!}$ for every valid configuration $(\alpha, S_L)$, with truncation error decaying super-exponentially in $L$ once $L > \beta \bigl\|\sum_{a, b} H_{a, b}\bigr\|$. The exact internal energy satisfies $\langle H \rangle_\beta = -\langle n \rangle / \beta$ (up to the constant diagonal shift).
-
-## Proof sketch
-
-Expand $e^{-\beta H} = \sum_{n=0}^\infty \frac{(-\beta)^n}{n!} H^n$ (absolutely convergent in operator norm on finite-dimensional $\mathcal{H}$), substitute $-H = \sum_{a \in \{1,2\}} \sum_{b=1}^{N_b} H_{a, b}$, and expand the $n$-fold product into operator strings $S_n$. Taking the trace in $\{|\alpha\rangle\}$ gives the series. Inserting $L - n$ identity slots multiplies each string by $\binom{L}{n} = \frac{L!}{n!(L-n)!}$, converting $\frac{\beta^n}{n!}$ to $\frac{\beta^n (L-n)!}{L!}$, and differentiating $\log Z(\beta)$ with respect to $\beta$ gives $-\langle H \rangle_\beta = \langle n \rangle / \beta$.
+where $S_n = ((a_1, b_1), \dots, (a_n, b_n)) \in (\{1, 2\} \times \{1, \dots, N_b\})^n$ runs over all operator strings of length $n$. Introducing a cutoff $L \ge n$ by inserting $L - n$ identity operators $H_{0, 0} = I$ gives the equivalent fixed-length representation with combinatorial weight $\frac{\beta^n (L - n)!}{L!}$ for every valid configuration $(\alpha, S_L)$ (choosing $L$ larger than the maximum expansion order $n$ reached in the simulation, Sandvik 1999, §II). The exact internal energy satisfies $\langle H \rangle_\beta = -\langle n \rangle / \beta$ (up to the constant diagonal shift).
 
 ## Depends on
 
