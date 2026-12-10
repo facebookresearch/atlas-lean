@@ -105,13 +105,14 @@ open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (add_smul_sub_mem_simp
 
 namespace Domains.Biology.Ecology.NoisyPatchSelection
 
-/-- **Patch landscape with environmental noise.** Patches `i : ι` with intrinsic growth rates `μ i`,
-strengths of intraspecific competition `κ i` and the covariance matrix `σ` of the patch noise. Any
-real values are allowed.
+/-- **Patch landscape with environmental noise.** Patches $i \in \iota$ with intrinsic growth rates
+$\mu_i$, strengths of intraspecific competition $\kappa_i$ and the covariance matrix $\sigma$
+of the patch noise. Any real values are allowed.
 
 Source: introduced here, for the landscape of S. N. Evans, A. Hening and S. J. Schreiber
 (J. Math. Biol. 71(2) (2015) 325–359; numbering of arXiv:1404.6759v2, the version read:
-Section 2), which is stated there for `n` patches with `κ i > 0` and a covariance matrix `Σ`. -/
+Section 2), which is stated there for $n$ patches with $\kappa_i > 0$ and a covariance matrix
+$\Sigma$. -/
 structure NoisyPatchModel (ι : Type*) where
   /-- The intrinsic growth rate of each patch. -/
   μ : ι → ℝ
@@ -132,27 +133,36 @@ noncomputable def stochasticGrowthRate (α : ι → ℝ) : ℝ :=
 def competitionInner (α β : ι → ℝ) : ℝ :=
   ∑ i, L.κ i * α i * β i
 
-/-- **Invasion rate of a patch-selection strategy.** The invasion rate of `β` into the resident `α`:
-`I(α, β) = β · (μ - σ β / 2) - ⟨α, β⟩_κ / ⟨α, α⟩_κ · α · (μ - σ α / 2)` when
-`α · (μ - σ α / 2) > 0`, with `x / 0` read as `0`, and `I(α, β) = β · (μ - σ β / 2)` otherwise.
+/-- **Invasion rate of a patch-selection strategy.** The invasion rate of $\beta$ into the resident
+$\alpha$, when $\alpha \cdot (\mu - \sigma \alpha / 2) > 0$, is
+
+$$
+I(\alpha, \beta) = \beta \cdot (\mu - \sigma \beta / 2)
+  - \frac{\langle \alpha, \beta \rangle_\kappa}{\langle \alpha, \alpha \rangle_\kappa}
+  \, \alpha \cdot (\mu - \sigma \alpha / 2),
+$$
+
+with $\langle \alpha, \beta \rangle_\kappa = \sum_i \kappa_i \alpha_i \beta_i$ and $x / 0$
+read as $0$; otherwise $I(\alpha, \beta) = \beta \cdot (\mu - \sigma \beta / 2)$.
 
 Source: introduced here, for the invasion rate of S. N. Evans, A. Hening and S. J. Schreiber
 (J. Math. Biol. 71(2) (2015) 325–359; numbering of arXiv:1404.6759v2, the version read:
-Proposition 3.1, (3.4) and (3.5)), which is stated there for patch-selection strategies `α` and
-`β`. -/
+Proposition 3.1, (3.4) and (3.5)), which is stated there for patch-selection strategies $\alpha$
+and $\beta$. -/
 noncomputable def invasionRate (α β : ι → ℝ) : ℝ :=
   if 0 < L.stochasticGrowthRate α then
     L.stochasticGrowthRate β -
       L.competitionInner α β / L.competitionInner α α * L.stochasticGrowthRate α
   else L.stochasticGrowthRate β
 
-/-- **Evolutionarily stable patch-selection strategy.** A strategy `α`, a probability vector, is an
-ESS if it persists, `α · (μ - σ α / 2) > 0`, and `I(α, β) < 0` for every strategy `β ≠ α`.
+/-- **Evolutionarily stable patch-selection strategy.** A strategy $\alpha$, a probability vector,
+is an ESS if it persists, $\alpha \cdot (\mu - \sigma \alpha / 2) > 0$, and $I(\alpha, \beta) < 0$
+for every strategy $\beta \ne \alpha$.
 
 Source: introduced here, for the evolutionarily stable strategies of S. N. Evans, A. Hening and
 S. J. Schreiber (J. Math. Biol. 71(2) (2015) 325–359; numbering of arXiv:1404.6759v2, the version
-read: Section 5), which are defined there as the strategies `α` with `I(α, β) < 0` for every
-strategy `β ≠ α`. -/
+read: Section 5), which are defined there as the strategies $\alpha$ with $I(\alpha, \beta) < 0$
+for every strategy $\beta \ne \alpha$. -/
 def IsESS (α : ι → ℝ) : Prop :=
   IsMixed α ∧ 0 < L.stochasticGrowthRate α ∧ ∀ β, IsMixed β → β ≠ α → L.invasionRate α β < 0
 
