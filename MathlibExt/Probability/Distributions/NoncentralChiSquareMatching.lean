@@ -27,13 +27,13 @@ that for a centered form the matching equations have no solution with $\delta > 
 
 ## Main results
 
-- `littlewood_sum_rpow`: for weights $\lambda_i \ge 0$ and $0 < a < b < c$,
+- `littlewood_sum_rpow`: for real weights $\lambda_i \ge 0$ and $0 < a < b < c$,
   $S_b^{c-a} \le S_a^{c-b} S_c^{b-a}$, with equality exactly when all nonzero $\lambda_i$ are
   equal.
-- `exists_ltz_solution_iff`: for $u, v > 0$, the equations
+- `exists_ltz_solution_iff`: for real $u, v > 0$, the equations
   $(d + 3\delta)/(d + 2\delta)^{3/2} = u$ and $(d + 4\delta)/(d + 2\delta)^2 = v$ have a solution
   with $d + 2\delta > 0$ and $\delta > 0$ exactly when $v < u^2$.
-- `not_exists_ltz_solution_of_weights`: for weights $\lambda_i \ge 0$, not all zero, these
+- `not_exists_ltz_solution_of_weights`: for real weights $\lambda_i \ge 0$, not all zero, these
   equations with $u = S_3/S_2^{3/2}$ and $v = S_4/S_2^2$ have no such solution.
 
 ## Notes
@@ -43,14 +43,20 @@ kurtosis are $\sqrt8\,(d + 3\delta)/(d + 2\delta)^{3/2}$ and $12\,(d + 4\delta)/
 Those of $Q$, whose cumulants are $2^{k-1}(k-1)!\,S_k$, are $\sqrt8\,S_3/S_2^{3/2}$ and
 $12\,S_4/S_2^2$. Matching both is the pair of equations of `exists_ltz_solution_iff` with
 $u = S_3/S_2^{3/2}$ and $v = S_4/S_2^2$, and $v < u^2$ is the source's condition
-$S_3^2 > S_2 S_4$ for a centered form. These cumulant formulas are not proved here (on `main`
-they are part of `WantedExt.Biology.MomentRatioGammaWanted.moment_ratio_gamma`), so the matching
-statements are written as these equations.
+$S_3^2 > S_2 S_4$ for a centered form. These cumulant formulas are not proved here, so the
+matching statements are written as these equations.
 
 With $r = \sqrt{d + 2\delta}$ the equations say $v r^2 - 2ur + 1 = 0$ and $\delta = r^2 (ur - 1)$,
 and $u^2 - v = (ur - 1)^2 / r^2$. The degrees of freedom $d = r^2 (3 - 2ur)$ need not be
 positive: for $u = 1$ and $v = 1/2$ the only solution with $\delta > 0$ has $r = 2 + \sqrt2$, so
-$d = -22 - 16\sqrt2$ and $\delta = 14 + 10\sqrt2$.
+$d = -22 - 16\sqrt2$ and $\delta = 14 + 10\sqrt2$. Such $u$ and $v$ are not the ratios of a
+Gaussian quadratic form $Q = X^\top A X$, $X \sim \mathcal N(\mu, \Sigma)$, $A$ positive
+semidefinite, $Q$ not almost surely constant: there $u = t_3/t_2^{3/2}$ and $v = t_4/t_2^2$ for
+$t_k = \operatorname{tr}((A\Sigma)^k) + k\,\mu^\top(A\Sigma)^{k-1}A\mu$, the $k$-th cumulant of $Q$
+divided by $2^{k-1}(k-1)!$, which is $\sum_j \nu_j^k (1 + k\beta_j)$ for $k \ge 2$ with some
+$\nu_j > 0$ and $\beta_j \ge 0$. The Cauchy–Schwarz inequality and
+$8(1 + 3\beta)^2 < 9(1 + 2\beta)(1 + 4\beta)$ give $t_3^2 < \frac98 t_2 t_4$, that is
+$v > \frac89 u^2$, and for $\frac89 u^2 < v < u^2$ the solution has $d > 0$.
 
 Littlewood's inequality follows from Hölder's inequality in its geometric-mean form
 (`MathlibExt.InformationTheory.GallagerExponent.sum_rpow_mul_rpow_le`), applied to $\lambda_i^a$
@@ -66,8 +72,10 @@ Not stated here: the law and cumulants of $Q$, that the method then matches the 
 
 - H. Zhang, J. Shen and Z. Wu, "A fast and accurate approximation to the distributions of
   quadratic forms of Gaussian variables", Journal of Computational and Graphical Statistics
-  31(1) (2022), 304–311, doi:10.1080/10618600.2021.2000423 (not read); numbering of
-  arXiv:2005.00905v2 (the version read): Section 2.3 and Lemma 2.2 (pp. 7–8).
+  31(1) (2022), 304–311, doi:10.1080/10618600.2021.2000423 (not read); numbering of the
+  preprint "An efficient and accurate approximation to the distributions of quadratic forms of
+  Gaussian variables", arXiv:2005.00905v2 (the version read): eq. (4) (p. 4), Section 2.3 and
+  Lemma 2.2 (pp. 7–8).
 - H. Liu, Y. Tang and H. H. Zhang, "A new chi-square approximation to the distribution of
   non-negative definite quadratic forms in non-central normal variables", Computational
   Statistics & Data Analysis 53(4) (2009), 853–856 (not read).
@@ -102,10 +110,10 @@ private theorem eq_of_geom_mean_eq_arith_mean2 {k p q : ℝ} (hk0 : 0 < k) (hk1 
     Matrix.cons_val_fin_one] at h0 h1
   linarith
 
-/-- **Littlewood's inequality for power sums.** Let $\lambda_i \ge 0$ for $i$ in a finite set,
-let $S_x = \sum_i \lambda_i^x$ for real $x > 0$, and let $0 < a < b < c$ be real. Then
-$S_b^{c-a} \le S_a^{c-b} S_c^{b-a}$, and equality holds if and only if all nonzero $\lambda_i$
-are equal.
+/-- **Littlewood's inequality for power sums.** Let $\lambda_i$ be nonnegative real numbers, for
+$i$ in a finite set, let $S_x = \sum_i \lambda_i^x$ for real $x > 0$, and let $0 < a < b < c$ be
+real. Then $S_b^{c-a} \le S_a^{c-b} S_c^{b-a}$, and equality holds if and only if all nonzero
+$\lambda_i$ are equal.
 
 Source: Zhang, Shen and Wu (2022), Lemma 2.2 (pp. 7–8 of arXiv:2005.00905v2), which they credit to
 Hardy, Littlewood and Pólya (1934), p. 28, Th. 18, and prove from Hölder's inequality; there
@@ -267,7 +275,12 @@ $v < u^2$.
 
 Source: Zhang, Shen and Wu (2022), Section 2.3 (p. 7 of arXiv:2005.00905v2), which credits to
 Liu, Tang and Zhang (2009) the condition $c_3^2 > c_4 c_2$ as necessary and sufficient for the
-skewness and kurtosis matching to have a solution $(d, \delta)$; this form of the equations, with
+skewness and kurtosis matching to have a solution $(d, \delta)$. There
+$c_k = \operatorname{tr}((A\Sigma)^k) + k\,\mu^\top (A\Sigma)^{k-1} A \mu$ for $Q = X^\top A X$
+with $X \sim \mathcal N(\mu, \Sigma)$, the $k$-th cumulant of $Q$ divided by $2^{k-1}(k-1)!$: the
+source's eq. (4) (p. 4) writes $c_k$ for the cumulant itself, but only with these $c_k$ does the
+condition become the source's form of it for centered variables. With $u = c_3/c_2^{3/2}$ and
+$v = c_4/c_2^2$ the condition reads $v < u^2$. This form of the equations, with
 $d + 2\delta > 0$ and $\delta > 0$, and its proof are given here. -/
 theorem exists_ltz_solution_iff {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     (∃ d δ : ℝ, 0 < d + 2 * δ ∧ 0 < δ ∧
@@ -330,8 +343,9 @@ theorem exists_ltz_solution_iff {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
       field_simp
       nlinarith [hquad]
 
-/-- **For nonnegative weights, the matching equations have no solution with positive δ.**
-Let $\lambda_i \ge 0$ for $i$ in a finite set, not all zero, and let $S_k = \sum_i \lambda_i^k$.
+/-- **For nonnegative weights, the matching equations have no solution with $\delta > 0$.**
+Let $\lambda_i$ be nonnegative real numbers, for $i$ in a finite set, not all zero, and let
+$S_k = \sum_i \lambda_i^k$.
 There are no real $d$ and $\delta$ with $d + 2\delta > 0$, $\delta > 0$,
 $(d + 3\delta)/(d + 2\delta)^{3/2} = S_3/S_2^{3/2}$ and $(d + 4\delta)/(d + 2\delta)^2 = S_4/S_2^2$.
 
