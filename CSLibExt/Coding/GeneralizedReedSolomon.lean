@@ -30,8 +30,9 @@ variable {F : Type*} [Field F] {n k : ℕ}
 private abbrev scale (v : Fin n → Fˣ) : (Fin n → F) ≃ₗ[F] (Fin n → F) :=
   LinearEquiv.piCongrRight fun i ↦ LinearEquiv.smulOfUnit (v i)
 
-/-- **Generalized Reed–Solomon code.** A polynomial $p$ of degree below $k$ contributes the word
-whose $i$-th symbol is $v_i p(\alpha_i)$. Each multiplier $v_i$ is a field unit.
+/-- **Generalized Reed–Solomon code.** Fix evaluation points $\alpha_1,\ldots,\alpha_n$ in $F$. A
+polynomial $p$ of degree below $k$ contributes the word whose $i$-th symbol is $v_i p(\alpha_i)$.
+Each multiplier $v_i$ is a field unit.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
