@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GolodGroupTrivialCentreKourovka11Problem101Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01d018517dd6ae65b1ca07b6ef85ff8466e4a31c7900fa6a08ce126b8b36cb76", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b78c65b191a3431c1bb7e8f68669e9af22fbfccfc2aa9ad397a0d8e89c60baaf"}
-  ]
-}

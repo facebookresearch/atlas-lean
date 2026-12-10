@@ -1,0 +1,18 @@
+# Proportional stochastic rounding
+
+For an input with greatest and least representable
+neighbors, rounding selects the upper neighbor with probability `(x - lower) / (upper - lower)`
+and the lower neighbor with complementary probability. Representable inputs round exactly,
+and the expectation is the input. `seeds n` provides independent uniform coordinates for use by
+a computation.
+
+For binary precision `t ≥ 1`, every endpoint satisfies `r = x * (1 + δ)` with
+`|δ| ≤ 2 * 2^(-t)` for unbounded exponents, and within the normal range of a bounded format.
+At half the smallest positive subnormal, both outcomes have relative error magnitude one
+(exceeding that bound when `t ≥ 2`). Equal-probability endpoint rounding is unbiased precisely
+at the midpoint of a nontrivial gap. Neighbor existence is explicit for arbitrary sets;
+bounded formats have `qmin ≤ qmax`, with last-place exponents as in `IsFloatIn`.
+
+## Sources
+
+- generalising M. P. Connolly, N. J. Higham and T. Mary, *Stochastic rounding and its probabilistic backward error analysis*, SIAM J. Sci. Comput. 43(1):A566–A585 (2021), §1, (1.1)–(1.2) (proportional mode 2), and §2, (2.4a)–(2.4b), stated there for a binary floating-point system; the subnormal example and the midpoint criterion are not in the source, https://eprints.maths.manchester.ac.uk/2763/1/paper.pdf.

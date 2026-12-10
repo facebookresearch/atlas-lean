@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/TrigonometricAbelLimitCyclesAMR46Problem0006Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3d7b42a03b92cfe68e7df546c1c5afcbba075491e5a31357ea0289b74a5780f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "52ea42061dd2e6150d36b844f651918ea53cde64acddd0787675cfc1d66f532f"}
-  ]
-}
