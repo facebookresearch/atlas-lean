@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/SymmetricGroupRandomWalkShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a706cf6510dfba5b6eb35f13dcd3399d660da17cc64c5ee8f559645e27e88e77", "rationale": "Moved from WantedExt/Probability/SymmetricGroupRandomWalkShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.Probability.SymmetricGroupRandomWalkShared. Statements are unchanged."}
+  ]
+}

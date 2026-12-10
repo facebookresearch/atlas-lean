@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/SymmetricGroupRandomWalkShared.lean", "disposition": "retired", "line_fingerprint": ["06933317ce28", "0a6b557d45ea", "140d310724fd", "21f29224bb65", "234ffbdd4a72", "28913eb2a630", "2ee9f18fbdbf", "38ef1f9abecf", "3da256d3decb", "3dff840b8298", "471a6c93af01", "47f74f4d3230", "4bde13c73141", "4c0d80f8c235", "6db1e68a575f", "72ea9db34a21", "826cdd4aa6ec", "8e03a55bb4ec", "917341754114", "97c4b17ed86b", "9a46509c0baf", "aecdc6d58c7a", "c22cbbc7232b", "c250d2db1004", "d6965c95b09c", "d7b086417370", "e1022fa35293", "e9dbe196511a", "f28184b95557", "f2cad8aa2562", "f4961f46fc23"], "published_sha256": "a706cf6510dfba5b6eb35f13dcd3399d660da17cc64c5ee8f559645e27e88e77", "upstream_sha256": "9cfad0fd5d11297fd7e97f8d0d3a571a8b8224f320aa7dcb6a8c4f99d21940ab"}
+  ]
+}
