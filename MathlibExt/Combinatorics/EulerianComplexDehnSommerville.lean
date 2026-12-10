@@ -239,8 +239,7 @@ Source: R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed. (version o
 §3.16, equation (3.73), stated there, as an identity in a variable $m$, for an Eulerian poset $P$
 of rank $d + 1$ such that $P$ minus its top element is simplicial, $W_i$ being the number of
 elements of $P$ of rank $i$.
-The case stated here is that of the poset of members of $K$, ordered by inclusion, with a top
-element adjoined; for nonempty $K$ the hypotheses above say exactly that it is such a poset. -/
+The form stated here, for simplicial complexes, is not in the source. -/
 theorem sum_card_facesOfCard_mul_X_sub_one_pow {K : Finset (Finset ℕ)} {d : ℕ}
     (hK : IsSimplicialComplex K) (hE : IsEulerian K d) :
     ∑ i ∈ range (d + 1), C ((facesOfCard K i).card : ℤ) * (X - 1) ^ i =
@@ -276,9 +275,8 @@ Source: R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed. (version o
 §3.16, Theorem 3.16.9 with equation (3.77), stated there for an Eulerian poset $P$ of rank $d + 1$
 such that $P$ minus its top element is simplicial: there $W_i$ is the number of elements of $P$ of
 rank $i$, and the $h_i$ are defined by
-$\sum_{i=0}^{d} W_i (x-1)^{d-i} = \sum_{i=0}^{d} h_i x^{d-i}$, which expands to the formula above.
-The case stated here is that of the poset of members of $K$, ordered by inclusion, with a top
-element adjoined; for nonempty $K$ the hypotheses above say exactly that it is such a poset. -/
+$\sum_{i=0}^{d} W_i (x-1)^{d-i} = \sum_{i=0}^{d} h_i x^{d-i}$.
+The form stated here, for simplicial complexes, is not in the source. -/
 theorem hVector_eq_hVector_sub {K : Finset (Finset ℕ)} {d j : ℕ}
     (hK : IsSimplicialComplex K) (hE : IsEulerian K d) (hj : j ≤ d) :
     hVector K d j = hVector K d (d - j) := by
