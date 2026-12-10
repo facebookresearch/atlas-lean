@@ -16,7 +16,7 @@ the right it is formed in $S$ at $Q$.
 - [The symbolic power of a prime ideal](symbolic-power.md)
 - [Ideal of a ring](../../ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Flat modules and exact tensor products](../../../modules/flat-modules-and-exact-tensor-products/README.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-ideal-criterion.md)
 
 ## Proof depends on
 
