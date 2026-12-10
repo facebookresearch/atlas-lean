@@ -92,9 +92,9 @@ open MathlibExt.Biology.Ecology
 
 /-! ### The model -/
 
-/-- **Reproduction number of an SIS contagion.** `R = σ p / γ` for the social contact rate `σ`,
-the per-contact transmission probability `p` and the recovery rate `γ`, with `x / 0 = 0`, so
-`R = 0` when `γ = 0`.
+/-- **Reproduction number of an SIS contagion.** $R = \sigma p / \gamma$ for the social contact rate
+$\sigma$, the per-contact transmission probability $p$ and the recovery rate $\gamma$, with
+$x / 0 = 0$, so $R = 0$ when $\gamma = 0$.
 
 Source: introduced here, for the reproduction numbers of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -102,9 +102,9 @@ contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (2), which is stated
 good and the bad contagion, with positive rates. -/
 noncomputable def reproductionNumber (σ p γ : ℝ) : ℝ := σ * p / γ
 
-/-- **Relative transmissibility of the bad contagion.** `c = p_b γ_g / (p_g γ_b)` for the
-per-contact transmission probabilities `p_g`, `p_b` and the recovery rates `γ_g`, `γ_b` of the
-good and the bad contagion, with `x / 0 = 0`, so `c = 0` when `p_g γ_b = 0`.
+/-- **Relative transmissibility of the bad contagion.** $c = p_b \gamma_g / (p_g \gamma_b)$ for the
+per-contact transmission probabilities $p_g$, $p_b$ and the recovery rates $\gamma_g$, $\gamma_b$ of
+the good and the bad contagion, with $x / 0 = 0$, so $c = 0$ when $p_g \gamma_b = 0$.
 
 Source: introduced here, for the relative transmissibility of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
@@ -122,8 +122,8 @@ theorem reproductionNumber_bad {σ pg pb γg γb : ℝ} (hpg : pg ≠ 0) (hγg :
 -- The SIS field `I' = γ (R (1 - I) I - I)` of a monomorphic population.
 noncomputable def sisField (γ R I : ℝ) : ℝ := γ * (R * (1 - I) * I - I)
 
-/-- **Monomorphic SIS prevalence.** `(1 - 1/R)_+ = max(1 - 1/R, 0)` for a reproduction number `R`,
-with `1 / 0 = 0`, so the value is `1` at `R = 0`.
+/-- **Monomorphic SIS prevalence.** $(1 - 1/R)_+ = \max(1 - 1/R, 0)$ for a reproduction number $R$,
+with $1 / 0 = 0$, so the value is $1$ at $R = 0$.
 
 Source: introduced here, for the equilibrium prevalence of an SIS contagion in a monomorphic
 population of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
@@ -209,35 +209,36 @@ theorem isGloballyStable_monomorphicPrevalence {γ R : ℝ} (hγ : 0 < γ) (hR :
 
 /-! ### Utility and the social optimum -/
 
-/-- **Cobb–Douglas utility.** `U(I, S) = I^α S^{1 - α}`, with weight `α` on the first argument.
-Powers are real powers: `x^y = |x|^y cos(π y)` for `x < 0`, `0^0 = 1` and `0^y = 0` for `y ≠ 0`.
+/-- **Cobb–Douglas utility.** $U(I, S) = I^{\alpha} S^{1 - \alpha}$, with weight $\alpha$ on the
+first argument. Powers are real powers: $x^y = |x|^y \cos(\pi y)$ for $x < 0$, $0^0 = 1$ and
+$0^y = 0$ for $y \ne 0$.
 
 Source: introduced here, for the Cobb–Douglas utility of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
 contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (6), which is stated there for
-`α ∈ [0, 1]`, the prevalence `I` of the good contagion and the fraction `S` susceptible to the bad
-contagion. -/
+$\alpha \in [0, 1]$, the prevalence $I$ of the good contagion and the fraction $S$ susceptible to
+the bad contagion. -/
 noncomputable def cobbDouglasUtility (α I S : ℝ) : ℝ := I ^ α * S ^ (1 - α)
 
-/-- **Monomorphic utility.** The Cobb–Douglas utility `(Î_g)^α (Ŝ_b)^{1 - α}`, where
-`Î_g = (1 - 1/R)_+` and `Ŝ_b = 1 - (1 - 1/(c R))_+` (`monomorphicPrevalence`, with `1 / 0 = 0`)
-for a good-contagion reproduction number `R` and a relative transmissibility `c`.
+/-- **Monomorphic utility.** The Cobb–Douglas utility $(\hat I_g)^{\alpha} (\hat S_b)^{1 - \alpha}$,
+where $\hat I_g = (1 - 1/R)_+$ and $\hat S_b = 1 - (1 - 1/(c R))_+$ (`monomorphicPrevalence`, with
+$1 / 0 = 0$) for a good-contagion reproduction number $R$ and a relative transmissibility $c$.
 
-Source: introduced here, for the utility `U(R)` of a monomorphic population of D. B. Cooney,
+Source: introduced here, for the utility $U(R)$ of a monomorphic population of D. B. Cooney,
 D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to
 beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (7), which is
-stated there for nonnegative reproduction numbers and `c > 0`. -/
+stated there for nonnegative reproduction numbers and $c > 0$. -/
 noncomputable def monomorphicUtility (α c R : ℝ) : ℝ :=
   cobbDouglasUtility α (monomorphicPrevalence R) (1 - monomorphicPrevalence (c * R))
 
-/-- **Socially optimal sociality.** `R_opt = max(1/c, 1/(1 - α))` for the weight `α` of the good
-contagion and the relative transmissibility `c` of the bad contagion, with `x / 0 = 0`, so `1/c`
-is `0` at `c = 0` and `1/(1 - α)` is `0` at `α = 1`.
+/-- **Socially optimal sociality.** $R_{\mathrm{opt}} = \max(1/c, 1/(1 - \alpha))$ for the weight
+$\alpha$ of the good contagion and the relative transmissibility $c$ of the bad contagion, with
+$x / 0 = 0$, so $1/c$ is $0$ at $c = 0$ and $1/(1 - \alpha)$ is $0$ at $\alpha = 1$.
 
 Source: introduced here, for the socially optimal reproduction number of D. B. Cooney,
 D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to
 beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (8), which is
-stated there for the Cobb–Douglas utility with `α < 1` and `c > 0`. -/
+stated there for the Cobb–Douglas utility with $\alpha < 1$ and $c > 0$. -/
 noncomputable def optimalSociality (α c : ℝ) : ℝ := max (1 / c) (1 / (1 - α))
 
 -- The log of the monomorphic utility where both contagions spread, up to the constant
@@ -382,59 +383,60 @@ theorem monomorphicUtility_lt_of_ne_optimalSociality {α c R : ℝ} (hα0 : 0 < 
 
 /-! ### Rare mutants and adaptive dynamics -/
 
-/-- **Prevalence of a rare mutant.** `R_m Λ / (1 + R_m Λ)` for `Λ = (1 - 1/R_r)_+`
-(`monomorphicPrevalence`), with `x / 0 = 0`.
+/-- **Prevalence of a rare mutant.** $R_m \Lambda / (1 + R_m \Lambda)$ for $\Lambda = (1 - 1/R_r)_+$
+(`monomorphicPrevalence`), with $x / 0 = 0$.
 
 Source: introduced here, for the equilibrium prevalence of the good contagion among rare mutants
-with reproduction number `R_m` in a resident population with reproduction number `R_r` of
+with reproduction number $R_m$ in a resident population with reproduction number $R_r$ of
 D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
 sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
-Eq. (14), which is stated there for nonnegative reproduction numbers with `R_r ≥ 1`. -/
+Eq. (14), which is stated there for nonnegative reproduction numbers with $R_r > 1$. -/
 noncomputable def rareMutantPrevalence (Rm Rr : ℝ) : ℝ :=
   Rm * monomorphicPrevalence Rr / (1 + Rm * monomorphicPrevalence Rr)
 
-/-- **Susceptible fraction of a rare mutant.** `1 / (1 + c R_m Λ)` for
-`Λ = (1 - 1/(c R_r))_+` (`monomorphicPrevalence`), with `x / 0 = 0`.
+/-- **Susceptible fraction of a rare mutant.** $1 / (1 + c R_m \Lambda)$ for
+$\Lambda = (1 - 1/(c R_r))_+$ (`monomorphicPrevalence`), with $x / 0 = 0$.
 
 Source: introduced here, for the equilibrium fraction susceptible to the bad contagion among rare
-mutants with good-contagion reproduction number `R_m` in a resident population with reproduction
-number `R_r`, for the relative transmissibility `c`, of D. B. Cooney, D. H. Morris, S. A. Levin,
+mutants with good-contagion reproduction number $R_m$ in a resident population with reproduction
+number $R_r$, for the relative transmissibility $c$, of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
 contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (16), which is stated there for
-nonnegative reproduction numbers and `c > 0`. -/
+nonnegative reproduction numbers and $c > 0$. -/
 noncomputable def rareMutantSusceptible (c Rm Rr : ℝ) : ℝ :=
   1 / (1 + c * Rm * monomorphicPrevalence (c * Rr))
 
 /-- **Utility of a rare mutant.** The Cobb–Douglas utility of `rareMutantPrevalence R_m R_r` and
 `rareMutantSusceptible c R_m R_r`.
 
-Source: introduced here, for the utility of rare mutants with reproduction number `R_m` in a
-resident population with reproduction number `R_r` of D. B. Cooney, D. H. Morris, S. A. Levin,
+Source: introduced here, for the utility of rare mutants with reproduction number $R_m$ in a
+resident population with reproduction number $R_r$ of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
 contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (19), which is stated there for
 nonnegative reproduction numbers. -/
 noncomputable def rareMutantUtility (α c Rm Rr : ℝ) : ℝ :=
   cobbDouglasUtility α (rareMutantPrevalence Rm Rr) (rareMutantSusceptible c Rm Rr)
 
-/-- **Selection gradient of sociality.** The derivative at `R_m = R_r` of
-`R_m ↦ log (rareMutantUtility α c R_m R_r)`, read as `0` where that derivative does not exist, with
-`log 0 = 0`.
+/-- **Selection gradient of sociality.** The derivative at $R_m = R_r$ of the logarithm of
+`rareMutantUtility α c R_m R_r` as a function of $R_m$, read as $0$ where that derivative does not
+exist, with $\log 0 = 0$.
 
 Source: introduced here, for the local selection gradient of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
 costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (22), which is stated there for
-residents with `R_r > 1`. -/
+residents with $R_r > 1$. -/
 noncomputable def selectionGradient (α c Rr : ℝ) : ℝ :=
   deriv (fun Rm => log (rareMutantUtility α c Rm Rr)) Rr
 
-/-- **Evolutionarily stable sociality.** `R_ESS = max(1, 1/c + α/(1 - α))` for the weight `α` of
-the good contagion and the relative transmissibility `c` of the bad contagion, with `x / 0 = 0`, so
-`1/c` is `0` at `c = 0` and `α/(1 - α)` is `0` at `α = 1`.
+/-- **Evolutionarily stable sociality.** $R_{\mathrm{ESS}} = \max(1, 1/c + \alpha/(1 - \alpha))$ for
+the weight $\alpha$ of the good contagion and the relative transmissibility $c$ of the bad
+contagion, with $x / 0 = 0$, so $1/c$ is $0$ at $c = 0$ and $\alpha/(1 - \alpha)$ is $0$ at
+$\alpha = 1$.
 
 Source: introduced here, for the evolutionarily stable reproduction number of D. B. Cooney,
 D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to
 beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (27), which is
-stated there for the Cobb–Douglas utility with `α < 1` and `c > 0`. -/
+stated there for the Cobb–Douglas utility with $\alpha < 1$ and $c > 0$. -/
 noncomputable def essSociality (α c : ℝ) : ℝ := max 1 (1 / c + α / (1 - α))
 
 -- The resident's utility: a mutant with the resident's strategy has the monomorphic utility.
