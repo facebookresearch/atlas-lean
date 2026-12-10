@@ -37,9 +37,10 @@ A symmetry (`SelectionProcess.IsSymmetry`) is a permutation `σ` of the sites wi
 transition probabilities: `P_{x → y} = P_{x_σ → y_σ}` (`SelectionProcess.transition_comp_perm`),
 and so the `m`-step ones (`SelectionProcess.transitionMatrix_pow_comp_perm`). Sites `g ∼ h` are
 equivalent if some symmetry sends `g` to `h` (`SelectionProcess.Equivalent`); the classes are the
-orbits of `Sym(G, p)` on `G`, and a transitive action makes all sites equivalent. The fixation
-probability `ρ_x = lim_{m → ∞} P^{(m)}_{x → 1}` (`SelectionProcess.fixationProb`) satisfies
-`ρ_x = ρ_{x_σ}`, so a single mutant has the same fixation probability at two equivalent sites.
+orbits of `Sym(G, p)` on `G`, and a transitive action makes all sites equivalent. The totalized
+all-one occupation limit `ρ_x = lim_{m → ∞} P^{(m)}_{x → 1}`, when the limit exists
+(`SelectionProcess.allOneOccupancyLim`), satisfies `ρ_x = ρ_{x_σ}`, so a single mutant has the
+same all-one occupation limit at two equivalent sites.
 
 ## Main definitions
 
@@ -49,7 +50,7 @@ probability `ρ_x = lim_{m → ∞} P^{(m)}_{x → 1}` (`SelectionProcess.fixati
 * `SelectionProcess.IsSymmetry`, `SelectionProcess.symmetryGroup`: symmetries and the group
   `Sym(G, p)` they form.
 * `SelectionProcess.Equivalent`: equivalent sites.
-* `SelectionProcess.fixationProb`: the fixation probability `ρ_x`.
+* `SelectionProcess.allOneOccupancyLim`: the all-one occupation limit `ρ_x`.
 
 ## Main results
 
@@ -58,16 +59,17 @@ probability `ρ_x = lim_{m → ∞} P^{(m)}_{x → 1}` (`SelectionProcess.fixati
 * `SelectionProcess.equivalence_equivalent`, `SelectionProcess.equivalent_iff_mem_orbit`:
   equivalence of sites is an equivalence relation whose classes are the orbits of `Sym(G, p)`.
 * `SelectionProcess.equivalent_of_isPretransitive`: a transitive action makes all sites equivalent.
-* `SelectionProcess.fixationProb_comp_perm`: `ρ_x = ρ_{x_σ}`.
-* `SelectionProcess.fixationProb_single_eq_of_equivalent`: equal fixation probabilities of single
-  mutants at equivalent sites.
+* `SelectionProcess.allOneOccupancyLim_comp_perm`: `ρ_x = ρ_{x_σ}`.
+* `SelectionProcess.allOneOccupancyLim_single_eq_of_equivalent`: equal all-one occupation limits
+  of single mutants at equivalent sites.
 
 ## Implementation notes
 
 Alleles are the elements of `Fin 2`, so the switched allele `1 - x g` is computed in `Fin 2`;
 mutation sets are finsets of sites, and `σ⁻¹ U` is the image of `U` under `σ⁻¹`. The composite
 `α₁ ∘ ⋯ ∘ αₘ` of the fixation axiom is the right fold of composition over a list of parentage
-maps. The fixation probability is `limUnder atTop` of `P^{(m)}_{x → 1}`, the limit when it exists.
+maps. The all-one occupation limit is `limUnder atTop` of `P^{(m)}_{x → 1}`, the limit when it
+exists.
 The source introduces `ρ_x` for selection processes without mutation, where the states `0` and
 `1` are absorbing and `ρ_x` is the probability of eventual absorption in `1`; since symmetries
 preserve every `m`-step transition probability, the statements about `ρ` here hold for every
@@ -308,21 +310,21 @@ theorem equivalent_of_isPretransitive [MulAction.IsPretransitive P.symmetryGroup
   obtain ⟨σ, hσ⟩ := MulAction.exists_smul_eq P.symmetryGroup g h
   exact ⟨σ, σ.2, hσ⟩
 
-/-- **Fixation probability.** The fixation probability of the selection process `P` from the
-state `x` is `ρ_x = lim_{m → ∞} P^{(m)}_{x → 1}`, the limit of the `m`-step transition
-probabilities from `x` to the state `1` with allele `1` at every site; when that limit does not
-exist, `ρ_x` is an unspecified real number.
+/-- **All-one occupation limit.** For a selection process and initial state, this is the limit, when
+it exists, of the probability of occupying the all-one state after `m` steps as `m` tends to
+infinity. Otherwise it is an unspecified real. This definition does not assert convergence or
+absorption.
 
 Source: introduced here, for the fixation probability of B. Allen (Symmetry in models of natural
 selection, Journal of the Royal Society Interface 20 (2023), 20230306; numbering of
 arXiv:2307.06495v1, the version read: Section 4, p. 10), which is stated there for selection
 processes without mutation, as the probability of eventual absorption in the state `1`. -/
-noncomputable def fixationProb (x : G → Fin 2) : ℝ :=
+noncomputable def allOneOccupancyLim (x : G → Fin 2) : ℝ :=
   limUnder atTop fun m => (P.transitionMatrix ^ m) x fun _ => 1
 
-/-- **Symmetries preserve fixation probabilities.** For every symmetry `σ` of the selection
-process `P` and every state `x`, `ρ_{x_σ} = ρ_x`; moreover, for every real `ρ`,
-`P^{(m)}_{x_σ → 1} → ρ` as `m → ∞` exactly when `P^{(m)}_{x → 1} → ρ`.
+/-- **Symmetry of the all-one occupation limit.** States related by a site symmetry have equal
+totalized all-one occupation limits. For each real number, the occupation probabilities from one
+state converge to it if and only if those from the other do.
 
 Source's version: Allen writes `ρ_x = ρ_{x_σ}` for a selection process without mutation
 (`p x α U = 0` unless `U = ∅`), for the state `x` with allele `1` at a site `h` only and a symmetry
@@ -331,19 +333,18 @@ Source's version: Allen writes `ρ_x = ρ_{x_σ}` for a selection process withou
 Source: B. Allen, Symmetry in models of natural selection, Journal of the Royal Society
 Interface 20 (2023), 20230306; numbering of arXiv:2307.06495v1 (the version read): Section 4,
 pp. 9–10. -/
-theorem fixationProb_comp_perm {σ : Equiv.Perm G} (hσ : σ ∈ P.symmetryGroup) (x : G → Fin 2) :
-    P.fixationProb (x ∘ σ) = P.fixationProb x ∧
+theorem allOneOccupancyLim_comp_perm {σ : Equiv.Perm G} (hσ : σ ∈ P.symmetryGroup) (x : G → Fin 2) :
+    P.allOneOccupancyLim (x ∘ σ) = P.allOneOccupancyLim x ∧
       ∀ ρ : ℝ, Tendsto (fun m => (P.transitionMatrix ^ m) (x ∘ σ) fun _ => 1) atTop (𝓝 ρ) ↔
         Tendsto (fun m => (P.transitionMatrix ^ m) x fun _ => 1) atTop (𝓝 ρ) := by
   have h : (fun m => (P.transitionMatrix ^ m) (x ∘ σ) fun _ => 1) =
       fun m => (P.transitionMatrix ^ m) x fun _ => 1 :=
     funext fun m => P.transitionMatrix_pow_comp_perm hσ m x fun _ => 1
   refine ⟨?_, fun ρ => by rw [h]⟩
-  simp only [fixationProb, h]
+  simp only [allOneOccupancyLim, h]
 
-/-- **Single mutants at equivalent sites have equal fixation probabilities.** If sites `g` and `h`
-of the selection process `P` are equivalent, the fixation probability from the state with allele
-`1` at `g` only equals the fixation probability from the state with allele `1` at `h` only.
+/-- **Single mutants at equivalent sites.** Starting a single mutant at either of two equivalent
+sites gives the same totalized all-one occupation limit.
 
 Source's version: Allen states this for selection processes without mutation, where the fixation
 probability is the probability of eventual absorption in the state `1`.
@@ -351,16 +352,16 @@ probability is the probability of eventual absorption in the state `1`.
 Source: B. Allen, Symmetry in models of natural selection, Journal of the Royal Society
 Interface 20 (2023), 20230306; numbering of arXiv:2307.06495v1 (the version read): Section 4,
 pp. 9–10. -/
-theorem fixationProb_single_eq_of_equivalent {g h : G} (hgh : P.Equivalent g h) :
-    P.fixationProb (fun l => if l = g then 1 else 0) =
-      P.fixationProb (fun l => if l = h then 1 else 0) := by
+theorem allOneOccupancyLim_single_eq_of_equivalent {g h : G} (hgh : P.Equivalent g h) :
+    P.allOneOccupancyLim (fun l => if l = g then 1 else 0) =
+      P.allOneOccupancyLim (fun l => if l = h then 1 else 0) := by
   obtain ⟨σ, hσ, rfl⟩ := hgh
   have e : ((fun l => if l = σ g then 1 else 0) ∘ σ : G → Fin 2) =
       fun l => if l = g then 1 else 0 := by
     ext l
     simp [σ.injective.eq_iff]
   rw [← e]
-  exact (P.fixationProb_comp_perm hσ _).1
+  exact (P.allOneOccupancyLim_comp_perm hσ _).1
 
 end SelectionProcess
 
