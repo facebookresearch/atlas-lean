@@ -245,8 +245,7 @@ $(X_i)_{i \ge 0}$ real random variables with each $X_i$ measurable with respect 
 $\mathcal{F}_i$, and $m$ a real number. Assume each $X_{i+1} - m$ is conditionally
 $1$-sub-Gaussian given $\mathcal{F}_i$: $\exp(t (X_{i+1} - m))$ is integrable for every real $t$,
 and almost surely the regular conditional distribution of $X_{i+1} - m$ given $\mathcal{F}_i$ has
-moment generating function at most $\exp(t^2 / 2)$ at every real $t$; in particular $m$ is the
-conditional mean of each $X_{i+1}$. For real numbers
+moment generating function at most $\exp(t^2 / 2)$ at every real $t$. For real numbers
 $\rho > 0$ and $\alpha > 0$, let $u(v) = \sqrt{(v + \rho) \log ((v + \rho) / (\rho \alpha^2))}$,
 $\bar{X}_n = (X_1 + \dots + X_n) / n$ and $I_n = (\bar{X}_n - u(n) / n, \bar{X}_n + u(n) / n)$.
 Then

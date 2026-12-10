@@ -424,7 +424,7 @@ $\mathcal{F}_n = \sigma((X_1, Y_1), \dots, (X_n, Y_n))$ (`observationFiltration`
 probability measure $H$ on $\mathbb{R}$, the mixture likelihood ratio
 $\Lambda_n = \int \prod_{i=1}^{n} f_\theta(X_i, Y_i)/f_0(X_i, Y_i)\, dH(\theta)$
 (`pairedMixtureLR`), where $f_\theta(x, y)$ is the density of $N(\theta, 2v)$ at $y - x$, is a
-nonnegative supermartingale for $(\mathcal{F}_n)$ with $\mathbb{E}[\Lambda_0] = 1$
+nonnegative supermartingale for $(\mathcal{F}_n)$ with $\mathbb{E}[\Lambda_0] \le 1$
 (`IsTestSupermartingale`).
 
 In Lean, the pairs are the coordinates of `ω : ℕ → ℝ × ℝ`, `ω i` being $(X_{i+1}, Y_{i+1})$.
