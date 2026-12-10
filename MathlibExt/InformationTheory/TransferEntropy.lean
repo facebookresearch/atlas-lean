@@ -64,46 +64,47 @@ private theorem map_apply_of_injective {δ ε : Type*} (r : PMF δ) {g : δ → 
   rw [PMF.map_apply, tsum_eq_single z fun a ha ↦ by simp [(hg.ne ha).symm]]
   simp
 
-/-- **Transfer entropy.** Let `α` and `β` be finite types, `k` a natural number, and `p` a
-probability mass function on `α × (Fin k → α) × (Fin k → β)`, with marginals `p(x, y)`,
-`p(a, x)` and `p(x)`, and with `p(a | x, y) = p(a, x, y) / p(x, y)` and `p(a | x) = p(a, x) / p(x)`.
-Then, in bits,
+/-- **Transfer entropy of a finite joint law.** Let $I$ and $J$ take values in finite sets
+$A$ and $B$. For a history length $k\ge 0$, let $p$ be any probability mass function on
+$A\times A^k\times B^k$. Write $a$ for the next target value and $x,y$ for the target and source
+histories, respectively, listed newest first. Use $p(x,y)$, $p(a,x)$ and $p(x)$ for the marginals.
+Put $r(a\mid x,y)=p(a,x,y)/p(x,y)$ and $s(a\mid x)=p(a,x)/p(x)$, taking division by zero as zero.
+The transfer entropy from $J$ to $I$, in bits, is
 
-`transferEntropy p = ∑_{a, x, y} p(a, x, y) log₂ (p(a | x, y) / p(a | x))`.
+$$T_{J\to I}(p)=\sum_{a,x,y}p(a,x,y)\log_2\!\frac{r(a\mid x,y)}{s(a\mid x)}.$$
 
-A term with `p(a, x, y) = 0` is `0`.
+An atom with zero joint mass contributes zero. No stationarity assumption is made on $p$.
 
-Source: introduced here, for the transfer entropy of T. Schreiber, Phys. Rev. Lett. 85 (2000)
-461–464 (Eq. (4) in the numbering of arXiv:nlin/0001042v1, the version read) and of O. Stetter,
-D. Battaglia, J. Soriano and T. Geisel,
-PLoS Comput. Biol. 8 (2012) e1002653 (Materials and Methods, Eq. (9)), which is stated there for
-two discrete processes `I` and `J`, of Markov order `k` in Stetter et al. and approximated by
-stationary Markov processes of order `k` in Schreiber (whose source history has a length `l`),
-with `p` the joint law of `(i_{n+1}, i^{(k)}_n, j^{(k)}_n)`, a history `x` listing `x m = i_{n-m}`,
-as the transfer entropy from `J` to `I`. -/
+Source: T. Schreiber, *Measuring Information Transfer*, Phys. Rev. Lett. 85 (2000), 461–464;
+Eq. (4) of arXiv:nlin/0001042v1 uses a stationary Markov approximation and permits different
+history lengths. Here both lengths are $k$.
+
+Source: O. Stetter, D. Battaglia, J. Soriano and T. Geisel, PLoS Comput. Biol. 8 (2012),
+e1002653, Methods, “Generalized Transfer Entropy”, Eq. (9), for equal Markov orders. -/
 noncomputable def transferEntropy {k : ℕ} (p : PMF (α × (Fin k → α) × (Fin k → β))) : ℝ :=
   ∑ t, (p t).toReal * logb 2 ((p t).toReal / ((p.map fun s ↦ s.2) t.2).toReal /
     (((p.map fun s ↦ (s.1, s.2.1)) (t.1, t.2.1)).toReal / ((p.map fun s ↦ s.2.1) t.2.1).toReal))
 
-/-- **Transfer entropy is a conditional mutual information.** Let `α` and `β` be finite types and
-`p` a probability mass function on `α × (Fin k → α) × (Fin k → β)`, the joint law of
-`(i_{n+1}, i^{(k)}_n, j^{(k)}_n)`, with `p(x, y)`, `p(a, x)`, `p(x)`, `p(a | x, y)` and
-`p(a | x)` as in `transferEntropy`. Then:
+/-- **Transfer entropy is conditional mutual information.** Let $U$ be the next target value,
+$X$ the target history and $Y$ the source history. Let $p$ be any joint law of $(U,X,Y)$ on
+$A\times A^k\times B^k$, for finite $A,B$ and a history length $k\ge 0$.
+Write $T$ for its transfer entropy in bits, $r=p(\cdot\mid x,y)$ and $s=p(\cdot\mid x)$.
 
-1. `TE_{J→I}(p) = ∑_{x, y} p(x, y) ∑_a p(a | x, y) log₂ (p(a | x, y) / p(a | x))`, the mean over
-   `(x, y)` of the Kullback–Leibler divergence, in bits, of `p(· | x)` from `p(· | x, y)`;
-2. `TE_{J→I}(p) = I(I_{n+1}; J^{(k)}_n | I^{(k)}_n)`, the `finiteConditionalMutualInformation` of
-   the law of `(i_{n+1}, j^{(k)}_n, i^{(k)}_n)`;
-3. `0 ≤ TE_{J→I}(p)`;
-4. `TE_{J→I}(p) = 0` if and only if `p(a, x, y) p(x) = p(a, x) p(x, y)` for all `a`, `x` and
-   `y`: `i_{n+1}` and `j^{(k)}_n` are conditionally independent given `i^{(k)}_n`.
+1. $T=\sum_{x,y}p(x,y)\sum_a r(a)\log_2(r(a)/s(a))$: the two-history law is the first
+   argument of the divergence, the target-history law the second. Zero-weight terms contribute zero.
+2. $T=I(U;Y\mid X)$, computed by `finiteConditionalMutualInformation` on the law of $(U,Y,X)$.
+3. $T\ge 0$.
+4. $T=0$ exactly when $p(a,x,y)p(x)=p(a,x)p(x,y)$ for every $a,x,y$; equivalently,
+   $U$ and $Y$ are conditionally independent given $X$.
 
-Source: O. Stetter, D. Battaglia, J. Soriano and T. Geisel, PLoS Comput. Biol. 8 (2012)
-e1002653, Materials and Methods, "Generalized Transfer Entropy", the text after Eq. (9), for
-items 1, 3 and 4; T. Schreiber, Phys. Rev. Lett. 85 (2000) 461–464, in the numbering of
-arXiv:nlin/0001042v1 (the version read), Eqs. (1) and (4), for item 1. Derived here: item 2, and
-items 3 and 4 from it through `finiteConditionalMutualInformation_nonneg` and
-`finiteConditionalMutualInformation_eq_zero_iff`. -/
+The second identity is proved here; the last two claims then follow from the corresponding
+results for finite conditional mutual information.
+
+Source: T. Schreiber, *Measuring Information Transfer*, Phys. Rev. Lett. 85 (2000), 461–464;
+Eqs. (1) and (4) of arXiv:nlin/0001042v1 give the conditional divergence in item 1.
+
+Source: O. Stetter, D. Battaglia, J. Soriano and T. Geisel, PLoS Comput. Biol. 8 (2012),
+e1002653, Methods, text after Eq. (9), for the transition-law comparison and its zero criterion. -/
 theorem transferEntropy_eq_cmi {k : ℕ} (p : PMF (α × (Fin k → α) × (Fin k → β))) :
     transferEntropy p = ∑ x, ∑ y, ((p.map fun t ↦ t.2) (x, y)).toReal *
       ∑ a, (p (a, x, y)).toReal / ((p.map fun t ↦ t.2) (x, y)).toReal *
@@ -227,30 +228,24 @@ private theorem shannonEntropy_map_snd_const_const {τ γ δ ε : Type*} [Fintyp
     shannonEntropy_map_of_injective _ _ (Function.injective_id.prodMap
       (Function.const_injective.prodMap Function.const_injective))]
 
-/-- **Transfer entropy is directed and detects non-linear coupling.** There is a probability mass
-function `w` on `Fin 2 → Bool × Bool`, the joint law of the values `(i_n, j_n)` and
-`(i_{n+1}, j_{n+1})` of two binary processes at the times `0 = n` and `1 = n + 1`, with the same
-law at both times, such that, for histories of length `1` and the values `false = 0` and
-`true = 1`:
+/-- **Transfer entropy detects a direction that one-lag affine prediction misses.** There is a
+joint law of two binary pairs $(I_0,J_0)$ and $(I_1,J_1)$ with identical one-time marginal laws.
+Use histories of length one, encode the bits by zero and one, and measure transfer entropy in bits.
 
-1. `TE_{J→I} = 1` and `TE_{I→J} = 0`, the `transferEntropy` of the laws of `(i_{n+1}, i_n, j_n)`
-   and of `(j_{n+1}, j_n, i_n)`;
-2. `i_u` and `j_v` are uncorrelated for all `u` and `v` in `{0, 1}`;
-3. some affine predictor `a₀ + b₀ i_n` of `i_{n+1}` has a mean squared error at most that of
-   every affine predictor `a + b i_n + c j_n`; equivalently, the least mean squared errors of
-   affine prediction of `i_{n+1}` from `i_n` and from `(i_n, j_n)` agree, which linear Granger
-   causality from `J` to `I` compares.
+1. $T_{J\to I}=1$ and $T_{I\to J}=0$.
+2. $\operatorname{Cov}(I_u,J_v)=0$ for all $u,v\in\{0,1\}$.
+3. Some affine predictor of $I_1$ from $I_0$ has mean squared error at most that of every affine
+   predictor of $I_1$ from $(I_0,J_0)$. Thus adding $J_0$ does not reduce the minimum error.
 
-The proof takes for `w` the two-time window of the jointly stationary processes `i_t = b_t` and
-`j_t = b_t xor b_{t+1}` for independent fair bits `b_t`.
+The witness constructed here uses three independent fair bits $B_0,B_1,B_2$:
+$(I_0,J_0)=(B_0,B_0\oplus B_1)$ and $(I_1,J_1)=(B_1,B_1\oplus B_2)$, where $\oplus$ is XOR.
 
-Source: derived here, with `w` the law of `i_n = b₀`, `j_n = b₀ xor b₁`, `i_{n+1} = b₁` and
-`j_{n+1} = b₁ xor b₂` for three fair bits `b₀`, `b₁`, `b₂`, so that `i_{n+1} = i_n xor j_n`.
-T. Schreiber, Phys. Rev. Lett. 85 (2000) 461–464 (in the numbering of arXiv:nlin/0001042v1, the
-version read), notes after Eq. (4) that
-the transfer entropy is not symmetric, and O. Stetter, D. Battaglia, J. Soriano and T. Geisel,
-PLoS Comput. Biol. 8 (2012) e1002653 (Abstract and Figure 6) contrast it, as a non-linear measure,
-with cross-correlation and Granger causality. -/
+Source: T. Schreiber, *Measuring Information Transfer*, Phys. Rev. Lett. 85 (2000), 461–464;
+the text after Eq. (4) of arXiv:nlin/0001042v1 identifies the asymmetry.
+
+Source: O. Stetter, D. Battaglia, J. Soriano and T. Geisel, PLoS Comput. Biol. 8 (2012),
+e1002653, Abstract and Fig. 6, compare transfer entropy with cross-correlation and Granger
+causality in simulations; the binary witness above is not taken from that study. -/
 theorem exists_transferEntropy_directed_nonlinear :
     ∃ w : PMF (Fin 2 → Bool × Bool), w.map (· 0) = w.map (· 1) ∧
       transferEntropy (w.map fun x ↦ ((x 1).1, fun _ : Fin 1 ↦ (x 0).1, fun _ : Fin 1 ↦ (x 0).2)) =
