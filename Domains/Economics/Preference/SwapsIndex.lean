@@ -14,18 +14,18 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import MathlibExt.Order.StrictTotalOrder
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Finite.Prod
 import Mathlib.Data.Fintype.Lattice
-import Mathlib.Data.Fintype.Sets
 import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 import Mathlib.Tactic.Linarith
+import MathlibExt.GameTheory.SocialChoice.ArrowArbitraryAlternatives
+import MathlibExt.GameTheory.SocialChoice.CondorcetDomainBounds
 
 /-!
 # The swaps index recovers a monotone preference
 
 Choice data on a finite set `X` of alternatives are a collection of observations
 (`Collection`): for each menu `A` and alternative `a ∈ A`, the relative frequency `f.freq A a` of
-facing `A` and choosing `a`. A preference is a strict linear order on `X`, main's
+facing `A` and choosing `a`. A preference is a strict linear order on `X`, a
 `MathlibExt.Order.StrictTotalOrder`, with `P.lt x y` read as `x` preferred to `y`. Each
 preference `P` is charged the weighted number of swaps `f.swaps P`: for every observation, the
 alternatives of the menu that `P` ranks above the chosen one, weighted by the frequency of the
@@ -71,19 +71,6 @@ structure Collection (X : Type*) [Fintype X] where
   /-- The frequencies of the observations add up to one. -/
   sum_freq : ∑ A : Finset X, ∑ a ∈ A, freq A a = 1
 
--- A finite type has a strict total order: the order of an enumeration of its elements.
-private theorem nonempty_strictTotalOrder (X : Type*) [Finite X] :
-    Nonempty (StrictTotalOrder X) := by
-  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin X
-  exact ⟨{ lt := fun x y => e x < e y
-           irrefl := fun x => lt_irrefl (e x)
-           trans := fun h1 h2 => lt_trans h1 h2
-           total := fun h => lt_or_gt_of_ne (e.injective.ne h) }⟩
-
--- A finite type has finitely many strict total orders.
-private theorem finite_strictTotalOrder (X : Type*) [Finite X] : Finite (StrictTotalOrder X) :=
-  Finite.of_injective StrictTotalOrder.lt fun _ _ h => StrictTotalOrder.ext h
-
 namespace Collection
 
 variable {X : Type*} [Fintype X]
@@ -127,8 +114,7 @@ noncomputable def swapsIndex (f : Collection X) : ℝ :=
 
 -- Every collection has a swaps preference.
 theorem exists_isSwapsPreference (f : Collection X) : ∃ P, f.IsSwapsPreference P := by
-  have := nonempty_strictTotalOrder X
-  have := finite_strictTotalOrder X
+  have := GameTheory.SocialChoice.ArrowArbitraryAlternatives.nonempty_strictTotalOrder X
   exact Finite.exists_min f.swaps
 
 -- The swaps preferences are the preferences whose weighted number of swaps is the swaps index.
@@ -136,7 +122,7 @@ theorem isSwapsPreference_iff_swaps_eq_swapsIndex (f : Collection X) (P : Strict
     f.IsSwapsPreference P ↔ f.swaps P = f.swapsIndex := by
   obtain ⟨P₀, hP₀⟩ := exists_isSwapsPreference f
   have hbdd : BddBelow (Set.range f.swaps) := ⟨f.swaps P₀, by rintro _ ⟨Q, rfl⟩; exact hP₀ Q⟩
-  have := nonempty_strictTotalOrder X
+  have := GameTheory.SocialChoice.ArrowArbitraryAlternatives.nonempty_strictTotalOrder X
   have hidx : f.swapsIndex = f.swaps P₀ := le_antisymm (ciInf_le hbdd P₀) (le_ciInf hP₀)
   rw [hidx]
   exact ⟨fun h => le_antisymm (h P₀) (hP₀ P), fun h Q => h ▸ hP₀ Q⟩
