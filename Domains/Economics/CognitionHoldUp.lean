@@ -556,7 +556,8 @@ private theorem isEquilibrium_of (hT : IsCognitionCost P T T' T'') {b : ℝ}
 end Params
 
 open Params in
-/-- **Costly cognition and hold-up in contract design.** A buyer and a seller contract on a good.
+/-- **Costly cognition with positive seller bargaining power.**
+A buyer and a seller contract on a good.
 A common-knowledge design $A$ costs the seller $c$ to produce; with probability $1 - \rho$ it is
 appropriate and gives the buyer utility $v$. With probability $\rho \in (0, 1)$ another design
 $A'$ gives utility $v$ while $A$ gives only $v - \Delta$, with $\Delta > 0$; converting a delivered
@@ -598,11 +599,10 @@ implicitly.
 Source's version: Tirole states 1 as the price (1) and the first-order conditions (3) and (4) of
 the buyer's problem (2), which assumes that the buyer trades when he learns nothing, and shows
 that (4) has a unique solution, which lies in $(0, 1)$, from Assumption 1, $T_B(0) = 0$ and
-$T_B(1) = +\infty$. He states 2 as condition (5), against the deviation to not trading when
-unaware, and 3 as condition (6), from $T_B'(b^*) = \rho (a - \Delta U_S)$ with the seller's gain
-$\Delta U_S = \sigma a - (1 - \hat\rho(b^*)) \sigma \Delta$ from the specification of $A'$, with
-the case $a = 0$. He takes $T_B$ smooth, increasing and convex on $[0, 1]$, and Assumption 1 for
-all $b \in [0, 1]$. The maximizer $b'$, an argmax in the source, is shown to exist here.
+$T_B(1) = +\infty$. He states 2 as condition (5), against the deviation to not trading when unaware,
+and 3 as condition (6), including the case $a = 0$. He takes $T_B$ smooth, increasing and convex on
+$[0, 1]$, and Assumption 1 for all $b \in [0, 1]$. The maximizer $b'$, an argmax in the source, is
+shown to exist here.
 
 Source: J. Tirole, "Cognition and incomplete contracts", American Economic Review 99(1) (2009),
 265–294 (not read); numbering of the author's manuscript of March 25, 2008, marked "Forthcoming,
