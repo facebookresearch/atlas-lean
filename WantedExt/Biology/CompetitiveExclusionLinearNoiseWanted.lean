@@ -31,12 +31,14 @@ def populationAtInfinity (n : ℕ) : Filter (Fin n → ℝ) :=
   Filter.comap (fun x : Fin n → ℝ => ‖x‖) atTop ⊓
     Filter.principal (nonnegativePopulation n)
 
-/-- The correlated environmental process `E = Γᵀ B`. -/
+/-- The correlated environmental process $E = \Gamma^{\top} B$. -/
 noncomputable def environment (n : ℕ) {Ω : Type*} (Γ : Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ≥0 → Ω → Fin n → ℝ) (t : ℝ≥0) (ω : Ω) (i : Fin n) : ℝ :=
   ∑ k, Γ k i * B t ω k
 
-/-- The corrected drift in a resource-null direction. -/
+/-- The corrected drift of a direction $c$: the weighted sum
+$\sum_i c_i \left(\alpha_i + \sigma_{ii}/2\right)$ of the death rates $\alpha_i$ plus half the
+diagonal entries $\sigma_{ii}$ of the matrix $\sigma$. -/
 noncomputable def correctedDrift (n : ℕ) (α : Fin n → ℝ) (σ : Matrix (Fin n) (Fin n) ℝ)
     (c : Fin n → ℝ) : ℝ := ∑ i, c i * (α i + σ i i / 2)
 
@@ -54,10 +56,15 @@ noncomputable def positiveMass (n : ℕ) (c : Fin n → ℝ) : ℝ := by
 noncomputable def minimumDensity (n : ℕ) [NeZero n] (x : Fin n → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty x
 
-/-- A global positive solution of the linear-noise population SDE, in logarithmic
-integral form. Itô's correction is `σᵢᵢ / 2`; the stochastic term in logarithmic
-coordinates is the additive process `Γᵀ B`. The drift is integrable on every finite
-time interval, and the paths are continuous and adapted. -/
+/-- Logarithmic integral form of the linear-noise population model driven by $B$: the
+process $X$ is adapted to the filtration and, almost surely, its paths are continuous,
+$X(0) = x_0$, $X_i(t) > 0$ for every time $t \ge 0$ and species $i$, the drift
+$s \mapsto -\alpha_i + \sum_j b_{ij} R_j(X(s)) - \sigma_{ii}/2$ is integrable on $[0, t]$
+for every $t$, and
+$\ln X_i(t) = \ln x_{0,i} +
+\int_0^t \left(-\alpha_i + \sum_j b_{ij} R_j(X(s)) - \sigma_{ii}/2\right) ds + E_i(t) - E_i(0)$,
+where $E = \Gamma^{\top} B$ is the environmental process. The definition does not require
+$B$ to be a Brownian motion or $\sigma$ to equal $\Gamma^{\top} \Gamma$. -/
 def IsLinearNoiseSolution (n m : ℕ) {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (P : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (Γ σ : Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ≥0 → Ω → Fin n → ℝ) (α : Fin n → ℝ) (b : Matrix (Fin n) (Fin m) ℝ)
@@ -76,26 +83,32 @@ def IsLinearNoiseSolution (n m : ℕ) {Ω : Type*} [mΩ : MeasurableSpace Ω]
           -α i + (∑ j, b i j * R j (X s.toNNReal ω)) - σ i i / 2) +
         environment n Γ B t ω i - environment n Γ B 0 ω i
 
-/-- **Competitive exclusion under linear environmental white noise.** If there are
-more species than resources and the corrected drift in a nonzero resource-null
-direction is nonzero, orient that direction so its drift is `K > 0`. Its positive
-mass `S` is positive, and for each positive initial population the minimum density
-has almost-sure upper exponential rate at most `-K / S`, with `K / S > 0` independent
-of the initial population. No fixed extinct species is selected.
-
-Resources and their limits are restricted to nonnegative populations. Comparability
-bounds the extended-real liminf, without imposing an eventual upper bound. The
-extinction rate uses an extended-real limsup, allowing the value `-∞`.
-
-The stochastic setup includes independent standard Brownian coordinates, adaptation,
-and independence of vector increments from the past. Global positive solutions are
-specified by the logarithmic integral form of equation (4.3), with continuous paths
-and locally integrable drift. This statement concerns those solutions and does not
-assert their existence or uniqueness.
+/-- **Competitive exclusion under linear environmental white noise.** Let $m \ge 1$
+resources and $n > m$ species be given, with real death rates $\alpha_i$, a probability
+measure $P$, a filtration, and $n$ independent standard real Brownian motions
+$B_1, \dots, B_n$, adapted to the filtration, whose vector increments $B(t) - B(s)$,
+$s \le t$, are independent of the past at time $s$; let $\Gamma^{\top} \Gamma = \sigma$.
+Suppose $b_{ij} \ge 0$ and $\sum_j b_{ij} > 0$ for every species $i$, and the resources
+are $R_j = \bar R_j - F_j$ with $F_j \ge 0$ on nonnegative populations, $F_j(0) = 0$,
+$F_j$ unbounded above on nonnegative populations, and $R_j(x) \to -\infty$ as
+$\|x\| \to \infty$ within nonnegative populations. Suppose further that for reals
+$r_{\min} > 0$ and $r_{\max}$, every resource $j$ satisfies
+$r_{\min} \le \liminf |R_j(x)| / |R_1(x)| \le r_{\max}$ along the same limit
+(an extended-real liminf; no eventual upper bound on the ratio is imposed). Let
+$c \ne 0$ satisfy $\sum_i c_i b_{ij} = 0$ for every resource $j$, and suppose
+$K = \left|\sum_i c_i (\alpha_i + \sigma_{ii}/2)\right| > 0$. For each initial
+population $x_0$ with positive entries, let $X(x_0)$ be a global positive solution of
+equation (4.3) with $g_i \equiv 1$ in logarithmic integral form, with continuous
+adapted paths and locally integrable drift. Replace $c$ by $-c$ if needed so that
+$\sum_i c_i (\alpha_i + \sigma_{ii}/2) = K$, and let $S$ be the sum of its positive
+coordinates. Then $S > 0$, $K / S > 0$, and for each such $x_0$, almost surely
+$\limsup_{t \to \infty} \ln(\min_i X_i(t)) / t \le -K / S$, an extended-real limsup
+that may equal $-\infty$. No fixed extinct species is selected. This statement
+concerns those solutions and does not assert their existence or uniqueness.
 
 Source: A. Hening and D. H. Nguyen, "The competitive exclusion principle in stochastic
 environments", Journal of Mathematical Biology 80 (2020), 1323–1351,
-https://doi.org/10.1007/s00285-019-01464-y; arXiv:1810.00954, Definition 3.1,
+https://doi.org/10.1007/s00285-019-01464-y; arXiv:1810.00954v2, Definition 3.1,
 equation (4.3), Theorem 4.1, and Appendix A, Theorem A.1. -/
 public theorem_wanted competitive_exclusion_linear_noise
     (n m : ℕ) [NeZero n] [NeZero m] (hmore : m < n)
