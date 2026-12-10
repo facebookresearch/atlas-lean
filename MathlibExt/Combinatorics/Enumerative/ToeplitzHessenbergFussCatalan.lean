@@ -23,7 +23,6 @@ written multiplicatively.
 -/
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.RingTheory.Binomial
 public import Mathlib.RingTheory.PowerSeries.Basic

@@ -26,14 +26,12 @@ The map `arndtU`, its values and the theorem that it permutes compositions are i
 -/
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.ArndtU
 public import MathlibExt.Combinatorics.Enumerative.ArndtUFixed
 public import MathlibExt.Combinatorics.Enumerative.ArndtVFixed
 public import MathlibExt.Combinatorics.Enumerative.ParityRestrictedCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtOddCompositions
 public import MathlibExt.NumberTheory.PadovanSequence
-public import WantedExt.Combinatorics.Enumerative.ArndtCompositionsGeneratingFunctionsWanted
 
 namespace MetaMathlibExt
 

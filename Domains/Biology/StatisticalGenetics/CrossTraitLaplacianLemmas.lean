@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.Regression.LeastSquares
 public import MathlibExt.Probability.Statistics.GaussianGraphicalModel
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic

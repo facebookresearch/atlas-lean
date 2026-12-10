@@ -8,11 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.NielsenBound
 public import MathlibExt.NumberTheory.UnitarySpoofLehmer
 public import MathlibExt.NumberTheory.UnitarySpoofLehmerReplicate
-public import WantedExt.NumberTheory.SpoofLehmerFactorizationWanted
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Set.Card
+public import MathlibExt.NumberTheory.LehmerBoundsFormula
+public import MathlibExt.NumberTheory.LehmerBoundsMonotonicity
+public import MathlibExt.NumberTheory.SpoofLehmerFactorization
+public import MathlibExt.NumberTheory.SpoofLehmerResidues
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOnePrime
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsFinite
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerExponentsEqOne
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount
 public import MathlibExt.NumberTheory.UnitarySpoofLehmerSpoofEvalLeOfIsSpoofLehmerSpoofOfBases
 
 /-!

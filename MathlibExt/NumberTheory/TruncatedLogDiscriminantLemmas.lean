@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.TruncatedLogDiscriminantPrimePower
 public import MathlibExt.NumberTheory.TruncatedLogResultantPos
 public import MathlibExt.NumberTheory.TruncatedLogResultantPrimePower

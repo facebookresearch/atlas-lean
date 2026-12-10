@@ -30,7 +30,6 @@ observational studies", Biometrika 74 (1987) 13–26; P. R. Rosenbaum, *Observat
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import MathlibExt.Probability.Distributions.PoissonBinomial
 public import MathlibExt.Probability.Statistics.RosenbaumSensitivity
