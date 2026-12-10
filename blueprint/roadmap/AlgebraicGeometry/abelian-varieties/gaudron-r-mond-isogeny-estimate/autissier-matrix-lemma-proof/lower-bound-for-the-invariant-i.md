@@ -8,7 +8,8 @@ $I(A; L)$ [Autissier's invariant](invariant-i.md), and put $\rho = \min\bigl(\rh
 $$2 I(A; L) \ge \frac{\pi}{6 \rho^2} + g \log \rho + \frac{g}{2} \log \frac{3g}{\pi e}.$$
 
 This is the bound that Autissier proves in §3.2 (pp. 5–6) for every principally polarized complex
-abelian variety, before applying his Lemme 3.2.
+abelian variety, using his Lemme 3.2 to replace the truncated first minimum by the truncated
+injectivity diameter.
 
 The proof fixes a period matrix $\Omega$ in Siegel's fundamental domain with $A(\mathbb{C}) \simeq
 \mathbb{C}^g / (\mathbb{Z}^g + \Omega \mathbb{Z}^g)$ and $L$ induced by the divisor of the theta
