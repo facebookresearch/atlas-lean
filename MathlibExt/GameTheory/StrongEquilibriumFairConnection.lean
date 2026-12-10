@@ -19,6 +19,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Strong equilibria of fair connection games cost at most `H_k` times the optimum
 
+The bounds below are for finitely many players and finitely many edges; the vertex set need not be
+finite.
+
 In a fair connection game with `k` players, every strong equilibrium builds a network of cost at
 most `H_k = 1 + 1/2 + ⋯ + 1/k` times the cost of the network of any profile. Strong equilibria
 need not exist: a two-player fair connection game on a directed network with six edges has none.
@@ -386,16 +389,15 @@ theorem not_exists_isStrongEquilibrium : ¬∃ s, IsStrongEquilibrium congestion
 
 end NoStrongEquilibrium
 
-/-- **Strong equilibria of fair connection games cost at most $H_k$ times the optimum.** Let $G$
-be a fair connection game with $k$ players on a directed graph with nonnegative edge costs, and let
-$H_k = \sum_{j=1}^k 1/j$. Every strong equilibrium $s$ of $G$ satisfies
+/-- **Strong equilibria of fair connection games cost at most $H_k$ times the optimum.** Let $G$ be
+a fair connection game with $k$ players on a directed graph with finitely many edges, all of
+nonnegative cost, and let $H_k = \sum_{j=1}^k 1/j$. Every strong equilibrium $s$ of $G$ satisfies
 $C(s) \le H_k \cdot C(s^*)$ for every profile $s^*$, where $C$ denotes the total cost of the edges
-in use. The proof does not use the hypothesis that the edges are directed, which the theorem
-keeps as the source states it. Strong equilibria need not exist: consider the two-player fair
-connection game on the directed edges $a : s_1 \to s_2$, $e : s_1 \to m$, $b : s_2 \to m$,
-$c : m \to t_1$, $f : m \to t_2$ and $d : t_1 \to t_2$ of costs $1, 2, 3, 3, 2, 1$, in which one
-player connects $s_1$ to $t_1$ and the other connects $s_2$ to $t_2$; it has no strong
-equilibrium.
+in use. The proof does not use the hypothesis that the edges are directed, which the theorem keeps
+as the source states it. Strong equilibria need not exist: consider the two-player fair connection
+game on the directed edges $a : s_1 \to s_2$, $e : s_1 \to m$, $b : s_2 \to m$, $c : m \to t_1$,
+$f : m \to t_2$ and $d : t_1 \to t_2$ of costs $1, 2, 3, 3, 2, 1$, in which one player connects
+$s_1$ to $t_1$ and the other connects $s_2$ to $t_2$; it has no strong equilibrium.
 
 Here a strong equilibrium is a profile from which no nonempty coalition of players has a joint
 deviation lowering the cost of each of its members.

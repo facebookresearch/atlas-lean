@@ -103,4 +103,14 @@ example : IsPureNash congestion.cost first := by
 example : ¬IsStrongEquilibrium congestion.cost first :=
   fun h => not_exists_isStrongEquilibrium ⟨first, h⟩
 
+private def sharedEdge : FairCostSharing Bool Unit (fun _ => Unit) where
+  uses _ _ := {()}
+  edgeCost _ := 2
+  edgeCost_nonneg _ := by norm_num
+
+example :
+    coalitionPotential sharedEdge ({false} : Finset Bool) (fun _ => ()) = 2 ∧
+    coalitionPotential sharedEdge ({false, true} : Finset Bool) (fun _ => ()) = 3 := by
+  norm_num [coalitionPotential, sharedEdge, harmonic, Finset.sum_range_succ]
+
 end MathlibExtTest.GameTheory.StrongEquilibriumFairConnection
