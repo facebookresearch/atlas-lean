@@ -5,11 +5,13 @@ For $n \ge 3$ binary inputs $X_1, \dots, X_n$, the dendrite-AND function is $f(X
 1. If an LTU with integer weights and threshold, whose smallest weight is one resolution unit $w_{\min} = 1$, implements the dendrite-AND, then $w_1 \ge n - 1$; the bound is attained by $w_1 = n - 1$, $w_2 = \dots = w_n = 1$, $\Theta = n$. (With real weights the same argument gives $w_1 > (n - 2)\,w_{\min}$.)
 2. An SLTU with two dendrites and binary weights implements it: one dendrite receives $X_1$, the other receives $X_2, \dots, X_n$, and $\Theta = 2$.
 
-Thus saturating dendrites let a neuron compute this linearly separable function with synaptic weights of the lowest possible resolution, which a point neuron cannot do.
+## Remarks
+
+The source's claims beyond the statement above. Cazé and Stimberg, after Proposition 1: "In contrast, Figure 3B provides a constructive proof that an SLTU can implement the D-AND with equal synaptic weights."
 
 ## Expansion
 
-The LTU must stay silent when $X_2, \dots, X_n$ are all active but $X_1$ is not, so $\Theta > w_2 + \dots + w_n \ge (n - 1)w_{\min}$, hence $\Theta \ge n$ for integer parameters with $w_{\min} = 1$; it must fire when $X_1$ and the weakest other input are active, so $w_1 + w_{\min} \ge \Theta$, giving $w_1 \ge n - 1$. For the SLTU, the second dendrite saturates at $1$ as soon as any of $X_2, \dots, X_n$ is active, so the somatic sum reaches $2$ exactly when $X_1$ and some other input are active. This complements the result that two-stage neurons compute exactly the positive Boolean functions, which concerns expressiveness rather than weight resolution.
+The LTU must stay silent when $X_2, \dots, X_n$ are all active but $X_1$ is not, so $\Theta > w_2 + \dots + w_n \ge (n - 1)w_{\min}$, hence $\Theta \ge n$ for integer parameters with $w_{\min} = 1$; it must fire when $X_1$ and the weakest other input are active, so $w_1 + w_{\min} \ge \Theta$, giving $w_1 \ge n - 1$. For the SLTU, the second dendrite saturates at $1$ as soon as any of $X_2, \dots, X_n$ is active, so the somatic sum reaches $2$ exactly when $X_1$ and some other input are active. This complements the result that two-stage neurons compute exactly the positive Boolean functions, which concerns expressiveness rather than weight resolution. (The two LTU steps are the source's proof of Proposition 1, and the SLTU is its Figure 3B; the rest of this paragraph is derived, not stated in the source.)
 
 ## Sources
 
