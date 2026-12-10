@@ -21,3 +21,10 @@ example (n : ℕ) : FamilySpace n = EuclideanSpace ℝ (Fin (n + 4)) :=
 example (n : ℕ) (h2 t : ℝ) (c : StatusConfiguration n) :
     posteriorTable n h2 t c = ∫ x, x 1 ∂cond (familyLaw n h2) (statusEvent n t c) :=
   rfl
+
+-- Sibling `i` is family coordinate `i + 4`, and individual `i ≥ 1` has liability coordinate `i + 1`.
+example (n : ℕ) (i : Fin n) : (i.addNat 4 : Fin (n + 4)).val = i.val + 4 :=
+  rfl
+
+example (n : ℕ) (i : Fin (n + 3)) : (i.succ : Fin (n + 4)).val = i.val + 1 :=
+  rfl

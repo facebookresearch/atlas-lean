@@ -56,7 +56,7 @@ individual `i` for a family vector `x` is `x 0 + x 1` (environment plus genetics
 offspring (`i = 0`), and the coordinate `x (i + 1)` for parent 1, parent 2 and the full
 siblings. -/
 def familyLiability (n : ℕ) (i : Fin (n + 3)) (x : FamilySpace n) : ℝ :=
-  if i.val = 0 then x 0 + x 1 else x ⟨i.val + 1, by omega⟩
+  if i.val = 0 then x 0 + x 1 else x i.succ
 
 abbrev StatusConfiguration (n : ℕ) := (Fin (n + 3) → Option Bool) × Option Bool
 
@@ -73,16 +73,16 @@ noncomputable def statusEvent (n : ℕ) (t : ℝ) (c : StatusConfiguration n) :
       | some false => caseInd (familyLiability n i) t x = 0) ∧
     (match c.2 with
       | none => True
-      | some true => ∃ i : Fin n, t ≤ x ⟨i.val + 4, by omega⟩
-      | some false => ∀ i : Fin n, x ⟨i.val + 4, by omega⟩ < t)}
+      | some true => ∃ i : Fin n, t ≤ x (i.addNat 4)
+      | some false => ∀ i : Fin n, x (i.addNat 4) < t)}
 
+open Classical in
 noncomputable def observedStatuses (n : ℕ) (t : ℝ) (observed : Fin (n + 3) → Bool)
-    (observeSiblingAggregate : Bool) (x : FamilySpace n) : StatusConfiguration n := by
-  classical
-  exact (fun i => if observed i then
+    (observeSiblingAggregate : Bool) (x : FamilySpace n) : StatusConfiguration n :=
+  (fun i => if observed i then
       some (decide (caseInd (familyLiability n i) t x = 1)) else none,
     if observeSiblingAggregate then
-      some (decide (∃ i : Fin n, t ≤ x ⟨i.val + 4, by omega⟩)) else none)
+      some (decide (∃ i : Fin n, t ≤ x (i.addNat 4))) else none)
 
 /-- The lookup table integrates offspring genetics against the truncated family Gaussian law.
 Entries for zero-probability events have no posterior interpretation. -/
