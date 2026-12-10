@@ -114,7 +114,7 @@ the original language.** Here $a,b$ are letters and $x,y$ are words, possibly em
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, Lecture 4, Exercise 6(s), printed p. 19 (PDF p. 78),
-for the finite-alphabet split characterization. -/
+for the finite-alphabet split characterization; the case of an arbitrary alphabet is proved here. -/
 theorem mem_oneSwap_iff {L : Language α} {w : List α} :
     w ∈ oneSwap L ↔ ∃ x a b y, x ++ a :: b :: y ∈ L ∧ w = x ++ b :: a :: y := by
   constructor
