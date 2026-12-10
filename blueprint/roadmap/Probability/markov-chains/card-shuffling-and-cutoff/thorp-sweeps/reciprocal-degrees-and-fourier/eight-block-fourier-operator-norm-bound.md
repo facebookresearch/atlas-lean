@@ -15,6 +15,12 @@ $$
 
 Here $D_\lambda$ is the dimension of the tabloid Specht module, the span of the translates of the column-alternating base row tabloid for $\lambda$ under $S_n$. The Fourier sum is unnormalized and the cap is on each left coset $gH_i$.
 
+## Remarks
+
+Pointers to the OpenAI formalization: [Claimed statement: `ThorpFirstReciprocal` challenge](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpFirstReciprocal.lean#L205-L226) and [scope of the formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md); [Claimed statement: the second conjunct of `OAI.Thorp.Current.first_reciprocal_main`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpShuffle/FirstMain.lean#L13-L33), supplied by [`OAI.Thorp.Current.eight_block_fourier_bound`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpShuffle/FirstFourier.lean#L95-L115). The Lean statement is the binary-position form above, not the manuscript's claim for arbitrary positive multiples of eight.
+
+The source is an unrefereed preprint.
+
 ## Depends on
 
 - [Complementary permutation coset caps](../complementary-permutation-coset-caps.md)
@@ -28,11 +34,9 @@ Here $D_\lambda$ is the dimension of the tabloid Specht module, the span of the 
 
 ## Expansion
 
-Record the comparison between the two constants using the regular-representation indexing, then the specialization of the squared bound at $b=8$, $B=4$ and $u=1$, including the square-root step.
+Derived here, not stated by the cited sources: record the comparison between the two constants using the regular-representation indexing, then the specialization of the squared bound at $b=8$, $B=4$ and $u=1$, including the square-root step.
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpFirstReciprocal.lean#L205-L226)
-- [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md)
 - [Accompanying manuscript: Optimal-order mixing of the Thorp shuffle](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf), September 26, 2026, Proposition 6.1, equation (6.3) (p. 10). The source is an unrefereed preprint.
-- Checked Lean statement: the second conjunct of [`OAI.Thorp.Current.first_reciprocal_main`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpShuffle/FirstMain.lean#L13-L33), supplied by [`OAI.Thorp.Current.eight_block_fourier_bound`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpShuffle/FirstFourier.lean#L95-L115). The [comparator and kernel record for `ThorpFirstReciprocal`](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json#L15262) certifies the Lean statement only in the binary-position form, not the manuscript's claim for arbitrary positive multiples of eight.
+- [Comparator and kernel record for `ThorpFirstReciprocal`](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json#L15262)
