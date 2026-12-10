@@ -12,13 +12,11 @@ $$
 
 **Boundary.** Vertex weights, rest-pose binding, and joint selection are modeling inputs; this definition makes no claim about visual quality or mesh rendering.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Homogeneous transformation matrices represent rigid motions](../../../../Physics/classical-mechanics/robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
