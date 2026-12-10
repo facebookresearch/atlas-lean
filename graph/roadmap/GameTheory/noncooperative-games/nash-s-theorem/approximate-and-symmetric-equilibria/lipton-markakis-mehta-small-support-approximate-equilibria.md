@@ -17,11 +17,13 @@ Sample $k$ pure strategies independently from $x^*$ and from $y^*$. By Hoeffding
 - [Additive approximate Nash equilibrium](additive-approximate-nash-equilibrium.md)
 - [Nash equilibrium of a bimatrix game](../../bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash.md)
 
-## Proof depends on
+## Informally uses
 
 - [Chernoff bound for the empirical mean of real-valued i.i.d. variables](../../../../Probability/large-deviations/cram-r-s-theorem/measure-empirical-mean-le-of-threshold.md)
 
 ## Sources
 
 - Richard J. Lipton, Evangelos Markakis and Aranyak Mehta, "Playing Large Games Using Simple Strategies", Proceedings of the 4th ACM Conference on Electronic Commerce (EC 2003), 2003, Theorem 1 (for every Nash equilibrium of an $n \times n$ game with payoffs in $[0, 1]$ and every $k \ge 12 \ln n/\varepsilon^2$ there is a pair of $k$-uniform strategies forming an $\varepsilon$-Nash equilibrium).
-- Eva Tardos and Vijay V. Vazirani, "Basic Solution Concepts and Computational Issues", Algorithmic Game Theory, Cambridge University Press, 2007.
+- Eva Tardos and Vijay V. Vazirani, "Basic Solution Concepts and Computational Issues", Algorithmic Game Theory, Cambridge University Press, 2007, Exercise 1.6 (p. 27) (supports of size $O(\log n)$, the constant depending on $\varepsilon$, stated without proof).
+- Tim Roughgarden, "Complexity Theory, Game Theory, and Economics: The Barbados Lectures", Foundations and Trends in Theoretical Computer Science 14(3–4), 2020, 222–407 (arXiv:1801.00734v3), Theorem 1.15 and its proof idea (pp. 20–21) (every $\varepsilon > 0$ and $n \times n$ bimatrix game has an $\varepsilon$-Nash equilibrium that is uniform on multisets of $O((\log n)/\varepsilon^2)$ pure strategies).
+- Yishay Mansour, "Computational Game Theory", Tel Aviv University, Spring 2003/04, Lecture 5 (scribe notes by N. Sharkov and I. Nabriski), Theorem 5.1 (p. 6) (supports of size $(12/\varepsilon^2)\log n$).
