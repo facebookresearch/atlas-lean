@@ -2,7 +2,7 @@
 
 A cutoff window $(w_n)$ and the Peres product condition $t_{\mathrm{rel}}^{(n)} = o(t_{\mathrm{mix}}^{(n)})$ are defined to quantify the sharpness of total-variation cutoff for finite Markov chains.
 
-Let $(P_n)_{n \ge 1}$ be a sequence of finite irreducible aperiodic Markov chains with stationary distributions $\pi_n$, worst-case total-variation distances $d_n(t) = \max_x \|P_n^t(x, \cdot) - \pi_n\|_{\mathrm{TV}}$, and mixing times $t_{\mathrm{mix}}^{(n)}(\varepsilon)$ (first time $d_n(t) \le \varepsilon$) (with $t_{\mathrm{mix}}^{(n)} := t_{\mathrm{mix}}^{(n)}(1/4)$). The sequence has **cutoff with window** $(w_n)_{n \ge 1}$ around $(t_n)_{n \ge 1}$ if $w_n = o(t_n)$ and
+Let $(P_n)_{n \ge 1}$ be a sequence of finite irreducible aperiodic Markov chains with stationary distributions $\pi_n$, worst-case total-variation distances $d_n(t) = \max_x \|P_n^t(x, \cdot) - \pi_n\|_{\mathrm{TV}}$, and mixing times $t_{\mathrm{mix}}^{(n)}(\varepsilon)$ (first time $d_n(t) \le \varepsilon$) (with $t_{\mathrm{mix}}^{(n)} := t_{\mathrm{mix}}^{(n)}(1/4)$). The sequence has **cutoff with window** $(w_n)_{n \ge 1}$ around $(t_n)_{n \ge 1}$ if $t_n \to \infty$, $w_n = o(t_n)$ and
 
 $$
 \lim_{c \to +\infty} \limsup_{n \to \infty} d_n\bigl(\lceil t_n + c w_n \rceil\bigr) = 0, \qquad \lim_{c \to -\infty} \liminf_{n \to \infty} d_n\bigl(\lfloor t_n + c w_n \rfloor\bigr) = 1.
