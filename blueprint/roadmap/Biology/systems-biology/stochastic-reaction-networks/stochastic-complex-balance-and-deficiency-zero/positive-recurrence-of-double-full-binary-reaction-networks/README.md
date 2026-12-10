@@ -1,3 +1,4 @@
 # Positive recurrence of double full binary reaction networks
 
-- [Positive recurrence of double-full binary reaction networks](double-full-binary-reaction-networks-are-positive-recurrent.md)
+- [Positive recurrence for double-full networks](positive-recurrence-for-double-full-networks.md)
+- [Recurrence via weakly reversible linkage classes](recurrence-via-weakly-reversible-linkage-classes.md)

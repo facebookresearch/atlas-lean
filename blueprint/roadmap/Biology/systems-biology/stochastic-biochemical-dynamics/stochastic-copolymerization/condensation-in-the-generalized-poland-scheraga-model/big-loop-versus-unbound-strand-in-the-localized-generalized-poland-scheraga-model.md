@@ -31,7 +31,8 @@ The free partition function splits into two leading contributions. One is the co
 
 ## Depends on
 
-- [Big-jump asymptotics of the constrained generalized Poland–Scheraga partition function](big-jump-asymptotics-of-the-constrained-generalized-poland-scheraga-partition-function.md)
+- [Big-jump target probability of the gPS renewal](big-jump-target-probability-of-the-gps-renewal.md)
+- [One big loop under the constrained gPS measure](one-big-loop-under-the-constrained-gps-measure.md)
 
 ## Sources
 
