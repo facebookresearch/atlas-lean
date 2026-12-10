@@ -387,12 +387,12 @@ private theorem daughterFraction_eq_sum (i : Colony n) (g : Genotype) :
   refine Finset.sum_congr rfl fun s _ => ?_
   split_ifs <;> simp
 
-/-- **The daughters of an `AA,m` colony.** For `n ≥ 1` matings, a fraction `(n - m)/n` of them
-are `AA`, a fraction `m/n` are `Aa`, and none are `aa`.
+/-- **The daughters of an AA,m colony.** For $n \ge 1$ matings, a fraction $(n - m)/n$ of them
+are $AA$, a fraction $m/n$ are $Aa$, and none are $aa$.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model and
-Figure 1B: the queen produces `n - m` type `AA` females for every `m` type `Aa` females; the
+Figure 1B: the queen produces $n - m$ type $AA$ females for every $m$ type $Aa$ females; the
 proof is derived here from `daughterLaw`. -/
 theorem daughterFraction_wildTypeQueen (m : Fin (n + 1)) :
     daughterFraction n (.AA, m) .AA = (n - m) / n ∧ daughterFraction n (.AA, m) .Aa = m / n ∧
@@ -401,13 +401,13 @@ theorem daughterFraction_wildTypeQueen (m : Fin (n + 1)) :
     spermLaw_a m, spermLaw_A m, Genotype.ofAlleles]
   refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
-/-- **The daughters of an `Aa,m` colony.** For `n ≥ 1` matings, a fraction `(n - m)/(2n)` of
-them are `AA`, a fraction `1/2` are `Aa`, and a fraction `m/(2n)` are `aa`.
+/-- **The daughters of an Aa,m colony.** For $n \ge 1$ matings, a fraction $(n - m)/(2n)$ of
+them are $AA$, a fraction $1/2$ are $Aa$, and a fraction $m/(2n)$ are $aa$.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, "Reproductives with a recessive sterility allele": the queen produces `n - m` type
-`AA` females, `n` type `Aa` females and `m` type `aa` females out of every `2n` females; the
+methods, "Reproductives with a recessive sterility allele": the queen produces $n - m$ type
+$AA$ females, $n$ type $Aa$ females and $m$ type $aa$ females out of every $2n$ females; the
 proof is derived here from `daughterLaw`. -/
 theorem daughterFraction_heterozygousQueen (m : Fin (n + 1)) :
     daughterFraction n (.Aa, m) .AA = (n - m) / (2 * n) ∧
@@ -425,12 +425,12 @@ theorem daughterFraction_heterozygousQueen (m : Fin (n + 1)) :
   · norm_num
     field_simp
 
-/-- **The daughters of an `aa,m` colony.** For `n ≥ 1` matings, none of them are `AA`, a
-fraction `(n - m)/n` are `Aa`, and a fraction `m/n` are `aa`.
+/-- **The daughters of an aa,m colony.** For $n \ge 1$ matings, none of them are $AA$, a
+fraction $(n - m)/n$ are $Aa$, and a fraction $m/n$ are $aa$.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model: the queen
-of an `aam` colony produces `n - m` type `Aa` females for every `m` type `aa` females; the proof
+of an $aam$ colony produces $n - m$ type $Aa$ females for every $m$ type $aa$ females; the proof
 is derived here from `daughterLaw`. -/
 theorem daughterFraction_mutantQueen (m : Fin (n + 1)) :
     daughterFraction n (.aa, m) .AA = 0 ∧ daughterFraction n (.aa, m) .Aa = (n - m) / n ∧
@@ -447,13 +447,13 @@ private theorem sterileFraction_eq (D : Dominance) (i : Colony n) :
       (if D.IsSterile .aa then daughterFraction n i .aa else 0) := by
   rw [sterileFraction, Finset.sum_filter, Genotype.sum_eq]
 
-/-- **The sterile fraction under recessive sterility.** For `n ≥ 1` matings, `z = 0` in `AA,m`
-colonies, `z = m/(2n)` in `Aa,m` colonies and `z = m/n` in `aa,m` colonies.
+/-- **The sterile fraction under recessive sterility.** For $n \ge 1$ matings, $z = 0$ in $AA,m$
+colonies, $z = m/(2n)$ in $Aa,m$ colonies and $z = m/n$ in $aa,m$ colonies.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, Eq. (9), where these fractions are the subscripts of the rates `r_0`, `r_{m/(2n)}` and
-`r_{m/n}`; the proof is derived here. -/
+methods, Eq. (9), where these fractions are the subscripts of the rates $r_0$, $r_{m/(2n)}$ and
+$r_{m/n}$; the proof is derived here. -/
 theorem sterileFraction_recessive (m : Fin (n + 1)) :
     sterileFraction .recessive n (.AA, m) = 0 ∧
       sterileFraction .recessive n (.Aa, m) = m / (2 * n) ∧
@@ -462,14 +462,14 @@ theorem sterileFraction_recessive (m : Fin (n + 1)) :
     (daughterFraction_heterozygousQueen m).2.2, (daughterFraction_mutantQueen m).2.2]
   refine ⟨?_, ?_, ?_⟩ <;> simp
 
-/-- **The sterile fraction under dominant sterility.** For `n ≥ 1` matings, only `AA` workers
-are reproductive, so `z = m/n` in `AA,m` colonies, `z = (n + m)/(2n)` in `Aa,m` colonies and
-`z = 1` in `aa,m` colonies.
+/-- **The sterile fraction under dominant sterility.** For $n \ge 1$ matings, only $AA$ workers
+are reproductive, so $z = m/n$ in $AA,m$ colonies, $z = (n + m)/(2n)$ in $Aa,m$ colonies and
+$z = 1$ in $aa,m$ colonies.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, Eq. (8), where these fractions are the subscripts of the rates `r_{m/n}`,
-`r_{(m+n)/(2n)}` and `r_1`; the proof is derived here. -/
+methods, Eq. (8), where these fractions are the subscripts of the rates $r_{m/n}$,
+$r_{(m+n)/(2n)}$ and $r_1$; the proof is derived here. -/
 theorem sterileFraction_dominant (m : Fin (n + 1)) :
     sterileFraction .dominant n (.AA, m) = m / n ∧
       sterileFraction .dominant n (.Aa, m) = (n + m) / (2 * n) ∧
@@ -492,17 +492,31 @@ private theorem sum_colony {M : Type*} [AddCommMonoid M] (f : Colony n → M) :
     ∑ i, f i = ∑ m : Fin (n + 1), (f (.AA, m) + f (.Aa, m) + f (.aa, m)) := by
   rw [Fintype.sum_prod_type, Genotype.sum_eq, Finset.sum_add_distrib, Finset.sum_add_distrib]
 
-/-- **The numbers of gynes under recessive sterility.** For `n ≥ 1` matings, every rate `r`
-and colony numbers `X`,
-`x_AA = ∑ m, ((n - m)/n r_0 X_{AA,m} + (n - m)/(2n) r_{m/(2n)} X_{Aa,m})`,
-`x_Aa = ∑ m, (m/n r_0 X_{AA,m} + 1/2 r_{m/(2n)} X_{Aa,m} + (n - m)/n r_{m/n} X_{aa,m})` and
-`x_aa = ∑ m, (m/(2n) r_{m/(2n)} X_{Aa,m} + m/n r_{m/n} X_{aa,m})`.
+/-- **The numbers of gynes under recessive sterility.** For $n \ge 1$ matings, every rate $r$
+and colony numbers $X$,
+
+$$
+x_{AA} = \sum_{m=0}^{n} \left(\frac{n - m}{n} r_0 X_{AA,m}
+  + \frac{n - m}{2n} r_{m/(2n)} X_{Aa,m}\right),
+$$
+
+$$
+x_{Aa} = \sum_{m=0}^{n} \left(\frac{m}{n} r_0 X_{AA,m} + \frac{1}{2} r_{m/(2n)} X_{Aa,m}
+  + \frac{n - m}{n} r_{m/n} X_{aa,m}\right)
+$$
+
+and
+
+$$
+x_{aa} = \sum_{m=0}^{n} \left(\frac{m}{2n} r_{m/(2n)} X_{Aa,m}
+  + \frac{m}{n} r_{m/n} X_{aa,m}\right).
+$$
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, Eq. (15), the rescaled numbers of gynes for a recessive sterility allele (Eq. (9) with
-`g = 1`), stated there for numbers of colonies and a colony efficiency `r_z` with `r_0 = 1`;
-derived here, from `daughterLaw`, for every `r` and every `X`. -/
+$g = 1$), stated there for numbers of colonies and a colony efficiency $r_z$ with $r_0 = 1$;
+derived here, from `daughterLaw`, for every $r$ and every $X$. -/
 theorem gyneNumber_recessive (r : ℝ → ℝ) (X : Colony n → ℝ) :
     gyneNumber .recessive r n X .AA = ∑ m : Fin (n + 1),
         ((n - m) / n * r 0 * X (.AA, m) + (n - m) / (2 * n) * r (m / (2 * n)) * X (.Aa, m)) ∧
@@ -531,14 +545,14 @@ private theorem workerSonFraction_eq (D : Dominance) (i : Colony n) (s : Allele)
   rw [workerSonFraction, Finset.sum_filter, Finset.sum_filter, Genotype.sum_eq, Genotype.sum_eq]
   cases s <;> simp [transmit_toReal, Genotype.alleles] <;> norm_num
 
-/-- **The sons of the reproductive workers under recessive sterility.** For `n ≥ 1` matings,
-the fraction of `A` among them is `(2n - m)/(2n)` in `AA,m` colonies, `(3n - 2m)/(2(2n - m))`
-in `Aa,m` colonies and, for `m < n`, `1/2` in `aa,m` colonies.
+/-- **The sons of the reproductive workers under recessive sterility.** For $n \ge 1$ matings,
+the fraction of $A$ among them is $(2n - m)/(2n)$ in $AA,m$ colonies, $(3n - 2m)/(2(2n - m))$
+in $Aa,m$ colonies and, for $m < n$, $1/2$ in $aa,m$ colonies.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Model and
 Materials and methods, "Reproductives with a recessive sterility allele": workers produce a
-fraction `(2n - m)/(2n)`, `(3n - 2m)/(4n - 2m)` and `1/2` of type `A` males; the proof is
+fraction $(2n - m)/(2n)$, $(3n - 2m)/(4n - 2m)$ and $1/2$ of type $A$ males; the proof is
 derived here. -/
 theorem workerSonFraction_recessive (m : Fin (n + 1)) :
     workerSonFraction .recessive n (.AA, m) .A = (2 * n - m) / (2 * n) ∧
@@ -572,16 +586,16 @@ theorem workerSonFraction_recessive (m : Fin (n + 1)) :
     simp
     field_simp
 
-/-- **The drones under recessive sterility.** For `n ≥ 1` matings and every `p`, the fraction
-of `A` drones is `(2n - m + m p_0)/(2n)` in `AA,m` colonies,
-`(n(3 - p) - m(2 - p))/(2(2n - m))` with `p = p_{m/(2n)}` in `Aa,m` colonies, and, if
-`p_1 = 1`, `(1 - p_{m/n})/2` in `aa,m` colonies.
+/-- **The drones under recessive sterility.** For $n \ge 1$ matings and every $p$, the fraction
+of $A$ drones is $(2n - m + m p_0)/(2n)$ in $AA,m$ colonies,
+$(n(3 - p) - m(2 - p))/(2(2n - m))$ with $p = p_{m/(2n)}$ in $Aa,m$ colonies, and, if
+$p_1 = 1$, $(1 - p_{m/n})/2$ in $aa,m$ colonies.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, Eq. (15), where these fractions multiply `r_z X_{G,m}` in `y_A` (Eq. (9) with `k = 1`),
-stated there for a fraction `p_z ∈ [0, 1]` with `p_1 = 1` (Model); derived here for every `p`,
-with `p_1 = 1` assumed only in `aa,m` colonies. -/
+methods, Eq. (15), where these fractions multiply $r_z X_{G,m}$ in $y_A$ (Eq. (9) with $k = 1$),
+stated there for a fraction $p_z \in [0, 1]$ with $p_1 = 1$ (Model); derived here for every $p$,
+with $p_1 = 1$ assumed only in $aa,m$ colonies. -/
 theorem droneFraction_recessive (p : ℝ → ℝ) (m : Fin (n + 1)) :
     droneFraction .recessive p n (.AA, m) .A = (2 * n - m + m * p 0) / (2 * n) ∧
       droneFraction .recessive p n (.Aa, m) .A =
@@ -615,18 +629,19 @@ theorem droneFraction_recessive (p : ℝ → ℝ) (m : Fin (n + 1)) :
 /-! ### Mating and the total number of colonies -/
 
 omit [NeZero n] in
-/-- **The founding of colonies is binomial.** If `y_A + y_a > 0` and `q = y_a/(y_A + y_a)` is
-the fraction of drones that carry `a`, the rate `(n choose m) x_G y_A^(n-m) y_a^m` at which
-gynes of genotype `G` found `G,m` colonies is `x_G (y_A + y_a)^n` times the mass
-`Bin(n, q){m}` of the binomial law (`binomialProbMeasure n q`) at `m`:
-`colonyField n c x y X (G, m) = x_G (y_A + y_a)^n Bin(n, q){m} - deathRate n c x y * X (G, m)`.
+/-- **The founding of colonies is binomial.** If $y_A + y_a > 0$ and $q = y_a/(y_A + y_a)$ is
+the fraction of drones that carry $a$, the rate $\binom{n}{m} x_G y_A^{n-m} y_a^m$ at which
+gynes of genotype $G$ found $G,m$ colonies is $x_G (y_A + y_a)^n$ times the mass that the
+binomial law $\mathrm{Bin}(n, q)$ (`binomialProbMeasure n q`) gives to $m$: that is,
+`colonyField n c x y X (G, m)` equals $x_G (y_A + y_a)^n$ times that mass, minus
+`deathRate n c x y * X (G, m)`.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, "Description of the model", Eq. (5) and the remark that the binomial coefficient
-counts the orders in which a female can mate with `m` males carrying `a` out of `n` matings,
+counts the orders in which a female can mate with $m$ males carrying $a$ out of $n$ matings,
 stated there for numbers of gynes and drones; the binomial reading is derived here, for all real
-`c`, `x` and `X` and drone numbers with `y_A + y_a > 0` and `y_a/(y_A + y_a) ∈ [0, 1]`. -/
+$c$, $x$ and $X$ and drone numbers with $y_A + y_a > 0$ and $y_a/(y_A + y_a) \in [0, 1]$. -/
 theorem colonyField_eq_binomialProbMeasure (c : ℝ) (x : Genotype → ℝ) (y : Allele → ℝ)
     (X : Colony n → ℝ) (i : Colony n) (hy : 0 < y .A + y .a) (q : unitInterval)
     (hq : (q : ℝ) = y .a / (y .A + y .a)) :
@@ -669,28 +684,29 @@ private theorem sum_colonyField (c : ℝ) (x : Genotype → ℝ) (y : Allele →
   ring
 
 omit [NeZero n] in
-/-- **The death rate keeps the total number of colonies at `c`.** If `c ≠ 0` and
-`∑ i, X i = c`, the colony vector field sums to `0`, for every `x` and `y`.
+/-- **The death rate keeps the total number of colonies at c.** If $c \ne 0$ and
+$\sum_i X_i = c$, the colony vector field sums to $0$, for every $x$ and $y$.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
-methods, "Description of the model", Eqs. (5)–(7): `φ` is set to enforce the density constraint
-`∑ X = c`, for numbers of colonies, gynes and drones and a total `c > 0`; derived here for all
-real `x`, `y` and `X` and every `c ≠ 0`. -/
+methods, "Description of the model", Eqs. (5)–(7): $\phi$ is set to enforce the density
+constraint $\sum X = c$, for numbers of colonies, gynes and drones and a total $c > 0$; derived
+here for all real $x$, $y$ and $X$ and every $c \ne 0$. -/
 theorem sum_colonyField_eq_zero {c : ℝ} (hc : c ≠ 0) (x : Genotype → ℝ) (y : Allele → ℝ)
     {X : Colony n → ℝ} (hX : ∑ i, X i = c) : ∑ i, colonyField n c x y X i = 0 := by
   rw [sum_colonyField, hX, div_self hc, sub_self, mul_zero]
 
-/-- **The total number of colonies stays at `c`.** For `n ≥ 1` matings, either dominance `D`,
-all `r` and `p`, and `c ≠ 0`: if `X : ℝ → Colony n → ℝ` solves `Ẋ = modelField D r p n c X` at
-all times, and `∑ i, X t₀ i = c` at one time `t₀`, then `∑ i, X t i = c` at every time `t`.
+/-- **The total number of colonies stays at c.** For $n \ge 1$ matings, either dominance $D$,
+all $r$ and $p$, and $c \ne 0$: if `X : ℝ → Colony n → ℝ` solves $\dot X(t) = F(X(t))$ at all
+times, where $F$ is `modelField D r p n c`, and $\sum_i X_i(t_0) = c$ at one time $t_0$, then
+$\sum_i X_i(t) = c$ at every time $t$.
 
 Source: J. W. Olejarz, B. Allen, C. Veller and M. A. Nowak, *The evolution of non-reproductive
 workers in insect colonies with haplodiploid genetics*, eLife 4 (2015) e08918, Materials and
 methods, "Description of the model", Eqs. (5)–(7): the total number of colonies is required to
-be `c` at all times, and `φ` is set to enforce it, for a total `c > 0`, a colony efficiency `r_z`
-with `r_0 = 1` and a fraction `p_z ∈ [0, 1]` with `p_1 = 1`; derived here for every `r`, `p`
-and `c ≠ 0`, and every solution defined at all times. -/
+be $c$ at all times, and $\phi$ is set to enforce it, for a total $c > 0$, a colony efficiency
+$r_z$ with $r_0 = 1$ and a fraction $p_z \in [0, 1]$ with $p_1 = 1$; derived here for every $r$,
+$p$ and $c \ne 0$, and every solution defined at all times. -/
 theorem sum_eq_of_hasDerivAt_modelField (D : Dominance) (r p : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0)
     {X : ℝ → Colony n → ℝ} (hX : ∀ t, HasDerivAt X (modelField D r p n c (X t)) t) {t₀ : ℝ}
     (h₀ : ∑ i, X t₀ i = c) (t : ℝ) : ∑ i, X t i = c := by
