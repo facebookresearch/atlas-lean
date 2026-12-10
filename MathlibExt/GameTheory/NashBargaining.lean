@@ -115,7 +115,7 @@ Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ 
 December 13, 2016, Definition 12.4.3. -/
 abbrev Rule := (P : Problem) → P.feasible
 
-/-- **Nash bargaining solution.** Select the feasible payoff pair maximizing the product of the
+/-- **Nash bargaining solution.** Select a feasible payoff pair maximizing the product of the
 two players' gains over their disagreement payoffs.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory,
