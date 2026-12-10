@@ -41,8 +41,8 @@ local notation "U" => (univ : Set X)
 
 /-- **Cell labels for a subcomplex collapse.** Given a subcomplex $A$, in each dimension $n$
 take a label for each original $n$-cell not in $A$, and in dimension zero take one additional
-label. This indexing family can be formed even when $A$ is empty; it describes the quotient
-cell structure when $A$ is nonempty.
+label. This indexing family can be formed even when $A$ is empty. For a Hausdorff ambient space
+and nonempty $A$, `exists_quotientCWComplex` identifies it with the cells of the quotient.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Chapter 0, “Quotients”, p. 8, for the cells of a collapse of a nonempty subcomplex.
