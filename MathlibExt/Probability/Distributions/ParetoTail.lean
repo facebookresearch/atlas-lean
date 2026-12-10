@@ -21,7 +21,7 @@ to `1` over `(t, ∞)`.
 ## Main results
 
 * `ProbabilityTheory.integral_Ioi_paretoPDFReal`: the tail `(y / t)^(-r)` beyond `y ≥ t`.
-* `ProbabilityTheory.integrableOn_Ioi_paretoPDFReal`: the density is integrable on `(y, ∞)`.
+* `ProbabilityTheory.integrable_paretoPDFReal`: the density is integrable.
 -/
 
 @[expose] public section
@@ -37,24 +37,29 @@ private theorem paretoPDFReal_eqOn (hy : t ≤ y) :
     EqOn (paretoPDFReal t r) (fun x => r * t ^ r * x ^ (-(r + 1))) (Ioi y) := fun x hx => by
   simp [paretoPDFReal, hy.trans (le_of_lt hx)]
 
-/-- **Integrability of the Pareto tail.** For a scale $t > 0$, a shape $r > 0$ and $y \ge t$, the
-Pareto density $x \mapsto r t^r x^{-(r + 1)}$ (Mathlib's `paretoPDFReal`) is integrable on
-$(y, \infty)$.
+/-- **Integrability of the Pareto density.** For a scale $t > 0$ and a shape $r > 0$, the Pareto
+density, $x \mapsto r t^r x^{-(r + 1)}$ on $[t, \infty)$ and $0$ below $t$, is integrable on
+$\mathbb{R}$.
 
-Source: derived here, from the density of the Pareto distribution in Mathlib. -/
-theorem integrableOn_Ioi_paretoPDFReal (ht : 0 < t) (hr : 0 < r) (hy : t ≤ y) :
-    IntegrableOn (paretoPDFReal t r) (Ioi y) := by
-  have hint : IntegrableOn (fun x : ℝ => x ^ (-(r + 1))) (Ioi y) :=
-    integrableOn_Ioi_rpow_of_lt (by linarith) (ht.trans_le hy)
-  exact IntegrableOn.congr_fun (hint.const_mul (r * t ^ r)) (paretoPDFReal_eqOn hy).symm
-    measurableSet_Ioi
+Source: derived here. -/
+theorem integrable_paretoPDFReal (ht : 0 < t) (hr : 0 < r) : Integrable (paretoPDFReal t r) := by
+  have hIoi : IntegrableOn (paretoPDFReal t r) (Ioi t) := by
+    have hint : IntegrableOn (fun x : ℝ => x ^ (-(r + 1))) (Ioi t) :=
+      integrableOn_Ioi_rpow_of_lt (by linarith) ht
+    exact IntegrableOn.congr_fun (hint.const_mul (r * t ^ r)) (paretoPDFReal_eqOn le_rfl).symm
+      measurableSet_Ioi
+  have hIio : IntegrableOn (paretoPDFReal t r) (Iio t) :=
+    IntegrableOn.congr_fun integrableOn_zero
+      (fun x hx => by simp [paretoPDFReal, not_le.2 (show x < t from hx)]) measurableSet_Iio
+  rw [← integrableOn_univ, ← Iic_union_Ioi (a := t)]
+  exact ((integrableOn_Iic_iff_integrableOn_Iio (f := paretoPDFReal t r) (b := t)).2 hIio).union
+    hIoi
 
 /-- **Tail of the Pareto distribution.** For a scale $t > 0$, a shape $r > 0$ and $y \ge t$, the
-Pareto density $x \mapsto r t^r x^{-(r + 1)}$ on $[t, \infty)$ (Mathlib's `paretoPDFReal`) has the
-tail
+Pareto density $x \mapsto r t^r x^{-(r + 1)}$ on $[t, \infty)$ has the tail
 $$\int_y^\infty r t^r x^{-(r + 1)} \, dx = \Bigl(\frac{y}{t}\Bigr)^{-r}.$$
 
-Source: derived here, from the density of the Pareto distribution in Mathlib. -/
+Source: derived here. -/
 theorem integral_Ioi_paretoPDFReal (ht : 0 < t) (hr : 0 < r) (hy : t ≤ y) :
     ∫ x in Ioi y, paretoPDFReal t r x = (y / t) ^ (-r) := by
   have hy0 : 0 < y := ht.trans_le hy
