@@ -171,9 +171,10 @@ private theorem risk_balance (Q : H → PMF Y) :
   intro y _
   simp only [← mul_assoc, ← Finset.sum_mul, factor_predictive, yh_apply]
 
-/-- **Attained Bayes risk.** Under conditional independence of the fresh draw and the observed
-history given the parameter, the infimum over all predictive PMFs is $I(\theta;Y\mid H)$ in
-bits. It is attained by the posterior predictive law, without any common-support assumption.
+/-- **Attained Bayes risk.** Let the parameter, history and observation sets be finite. Under
+conditional independence of the fresh draw and the observed history given the parameter, the
+infimum over all predictive PMFs is $I(\theta;Y\mid H)$ in bits. It is attained by the posterior
+predictive law, without any common-support assumption.
 
 Source: Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
