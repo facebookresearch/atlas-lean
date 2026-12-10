@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MinAbelianNormalFiniteIndexKourovka6Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b719be538525d7cfd0ec0914a135d386c05667c49717513fab9b067233a375d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5f53c7b0e79b25298044c041af369096e12fffdf0363e31e512d0ba12ecb1b12"}
-  ]
-}
