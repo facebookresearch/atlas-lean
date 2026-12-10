@@ -17,7 +17,8 @@ Two selection processes on two sites without mutation. In the Moran process of a
 haploid population, a uniformly chosen site is replaced by a copy of a uniformly chosen site
 (possibly itself): the parentage map is the identity with probability `1/2` and each constant map
 with probability `1/4`. Swapping the two sites is a symmetry, so every permutation is one, the two
-sites are equivalent, and single mutants at either site have the same fixation probability. In
+sites are equivalent, and single mutants at either site have the same totalized all-one occupation
+limit. In
 the second process every site copies site `0` at every step; swapping the sites is not a
 symmetry, so the definition is not vacuous, and the two sites are not equivalent.
 -/
@@ -82,10 +83,11 @@ example (x y : Fin 2 → Fin 2) : moran.transition x y = moran.transition (x ∘
 example : moran.Equivalent 0 1 :=
   ⟨sw, moran_isSymmetry_sw, rfl⟩
 
-/-- Single mutants at the two sites of the Moran process have the same fixation probability. -/
-example : moran.fixationProb (fun l => if l = 0 then 1 else 0) =
-    moran.fixationProb (fun l => if l = 1 then 1 else 0) :=
-  moran.fixationProb_single_eq_of_equivalent ⟨sw, moran_isSymmetry_sw, rfl⟩
+/-- Single mutants at the two sites of the Moran process have the same totalized all-one occupation
+limit. -/
+example : moran.allOneOccupancyLim (fun l => if l = 0 then 1 else 0) =
+    moran.allOneOccupancyLim (fun l => if l = 1 then 1 else 0) :=
+  moran.allOneOccupancyLim_single_eq_of_equivalent ⟨sw, moran_isSymmetry_sw, rfl⟩
 
 /-- Every site copies site `0` at every step, without mutation. -/
 private noncomputable def copyZero : SelectionProcess (Fin 2) where
