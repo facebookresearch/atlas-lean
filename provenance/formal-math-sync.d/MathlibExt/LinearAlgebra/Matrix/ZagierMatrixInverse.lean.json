@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/Matrix/ZagierMatrixInverse.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe4c0590fa1d0089b18b0ccd1941c0fe29426c09b586d61376aedb2eb90590b8", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 019b366fd (Drop the 1 < K hypothesis from the remaining Zagier lemmas); Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proof refactor — factor homogenised Bernoulli sum out of key_identity (quality pass); no statement or docstring changes.", "upstream_sha256": "c85518089b498a1352229ca375f56ea00387edbd0fdc3e088c74dc1f6e530eb1"}
+  ]
+}
