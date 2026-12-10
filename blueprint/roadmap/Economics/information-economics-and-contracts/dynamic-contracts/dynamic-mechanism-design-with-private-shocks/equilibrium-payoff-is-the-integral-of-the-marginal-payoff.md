@@ -1,4 +1,4 @@
-# The equilibrium payoff is the integral of the marginal payoff along the diagonal
+# The payoff increment from type zero is the integral of the diagonal marginal payoff
 
 Let $U : [0,1] \times [0,1] \to \mathbb{R}$ and $P : [0,1] \to \mathbb{R}$, and let $W(e, \hat e) = U(e, \hat e) - P(\hat e)$: an agent whose type is $e$ and who reports $\hat e$ gets gross payoff $U(e, \hat e)$ and pays $P(\hat e)$. Suppose:
 
