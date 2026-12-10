@@ -139,6 +139,15 @@ private theorem integrable_comp_of_finite {α : Type*} [MeasurableSpace α] [Fin
     (hZ : Measurable Z) (F : α → ℝ) : Integrable (fun ω => F (Z ω)) ν :=
   (Integrable.of_finite (μ := ν.map Z)).comp_measurable hZ
 
+/-- If, under a measure `Q`, an allele `T` has law `transmit g`, then `T` counted `0` or `1` is
+integrable under `Q` and has integral `alleleCount g / 2`. -/
+private theorem integrable_integral_toNat_of_hasLaw {Q : Measure Ω} {T : Ω → Bool}
+    {g : Bool × Bool} (hT : HasLaw T (transmit g).toMeasure Q) :
+    Integrable (fun ω => ((T ω).toNat : ℝ)) Q ∧ ∫ ω, ((T ω).toNat : ℝ) ∂Q = alleleCount g / 2 := by
+  have h : Integrable (fun a : Bool => (a.toNat : ℝ)) (transmit g).toMeasure := .of_finite
+  exact ⟨hT.integrable_comp h,
+    (hT.integral_comp h.aestronglyMeasurable).trans (integral_toNat_transmit g)⟩
+
 -- If, under a measure `Q`, the alleles `T^m_j` and `T^f_j` transmitted at each locus have the laws
 -- `transmit (x j)` and `transmit (y j)`, the child's score has mean the mid-parent score under `Q`.
 theorem integral_offspringScore {Q : Measure Ω} {M : ℕ}
@@ -146,26 +155,15 @@ theorem integral_offspringScore {Q : Measure Ω} {M : ℕ}
     (hTm : ∀ j, HasLaw (fun ω => Tm ω j) (transmit (x j)).toMeasure Q)
     (hTf : ∀ j, HasLaw (fun ω => Tf ω j) (transmit (y j)).toMeasure Q) :
     ∫ ω, polygenicScore β (fun j => (Tm ω j, Tf ω j)) ∂Q = midParentScore β x y := by
-  have hm : ∀ j, ∫ ω, ((Tm ω j).toNat : ℝ) ∂Q = alleleCount (x j) / 2 := fun j => by
-    rw [← integral_toNat_transmit]
-    exact (hTm j).integral_comp (f := fun a : Bool => (a.toNat : ℝ))
-      (measurable_of_countable _).aestronglyMeasurable
-  have hf : ∀ j, ∫ ω, ((Tf ω j).toNat : ℝ) ∂Q = alleleCount (y j) / 2 := fun j => by
-    rw [← integral_toNat_transmit]
-    exact (hTf j).integral_comp (f := fun a : Bool => (a.toNat : ℝ))
-      (measurable_of_countable _).aestronglyMeasurable
-  have im : ∀ j, Integrable (fun ω => ((Tm ω j).toNat : ℝ)) Q := fun j =>
-    (hTm j).integrable_comp (f := fun a : Bool => (a.toNat : ℝ)) Integrable.of_finite
-  have imf : ∀ j, Integrable (fun ω => ((Tf ω j).toNat : ℝ)) Q := fun j =>
-    (hTf j).integrable_comp (f := fun a : Bool => (a.toNat : ℝ)) Integrable.of_finite
+  have hm := fun j => integrable_integral_toNat_of_hasLaw (hTm j)
+  have hf := fun j => integrable_integral_toNat_of_hasLaw (hTf j)
   simp only [polygenicScore, alleleCount, Nat.cast_add]
   rw [integral_finsetSum _ fun j _ => ?_]
-  · simp only [integral_const_mul, integral_add (im _) (imf _), hm, hf, midParentScore,
-      polygenicScore, alleleCount, Nat.cast_add]
+  · simp only [integral_const_mul, integral_add (hm _).1 (hf _).1, (hm _).2, (hf _).2,
+      midParentScore, polygenicScore, alleleCount, Nat.cast_add]
     rw [← Finset.sum_add_distrib, Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    ring
-  · exact ((im j).add (imf j)).const_mul (β j)
+    exact Finset.sum_congr rfl (fun j _ => by ring)
+  · exact ((hm j).1.add (hf j).1).const_mul (β j)
 
 -- If moreover the `2M` transmitted alleles are mutually independent under `Q`, the child's score
 -- has variance `(1/4) * ∑_j β_j ^ 2 * (H^m_j + H^f_j)`.

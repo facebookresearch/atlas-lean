@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-13.42`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-13.42`), CC BY 4.0.
 # Non-nilpotent tensor completions of free nilpotent groups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 13.42 (A. G. Myasnikov, V. N. Remeslennikov).

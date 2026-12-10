@@ -30,7 +30,7 @@ The answer is yes (Beck). The property is the proposition `boundedDiscrepancyInf
 `boundedDiscrepancyInfiniteFamily_holds` proves it.
 
 Source: T. F. Bloom, Erdős Problems, Problem #178, https://www.erdosproblems.com/178 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006751 (`EP-178`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006751 (`EP-178`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sets are subsets of `ℕ` (the domain of `f`), given by strictly increasing enumerations `a i`;
 indices start at `0`, so `1 ≤ i ≤ d` becomes `i < d`. `≪_d 1` is a bound `C` depending only on `d`,
