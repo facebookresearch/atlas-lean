@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PolygonalSumModPrimePow.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "470e0e52dcb08067122a9bf8ea068053e3c7591f83145bcf8783cc4d506b68b4", "rationale": "Moved `exists_prime_polygonal_add_polygonal_modEq_prime_pow` from WantedExt/NumberTheory/PracticalPolygonalSumsWanted.lean when it was proved, preserving its name, statement, and docstring. Its proof reuses the proved `exists_sq_add_sq_modEq_prime_pow`. Also: proof refactor — use isUnit_natCast_iff_not_dvd_pow in polygonal sums (quality pass); no statement or docstring changes."}
+  ]
+}
