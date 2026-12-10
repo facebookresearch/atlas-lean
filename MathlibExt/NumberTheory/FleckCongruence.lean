@@ -78,6 +78,9 @@ end Ring
 $p^{\lfloor(n-1)/(p-1)\rfloor}$ divides the sum of $(-1)^k\binom nk$ over the integers
 $0\le k\le n$ with $k\equiv j\pmod p$.
 
+The bound $j<p$ selects the standard representative of the residue class; the proof does not use
+this bound.
+
 Source: A. Granville, [*Binomial coefficients modulo prime powers*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/granville-ocr.pdf), §1, p. 5, equation (12). -/
 public theorem fleck_dvd_sum_choose {p : ℕ} (hp : p.Prime) {j n : ℕ} (_hj : j < p)
     (hn : p - 1 < n) : (p : ℤ)^((n-1)/(p-1)) ∣
