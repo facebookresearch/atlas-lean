@@ -16,6 +16,11 @@ Carathéodory's criterion or approximation from outside by open sets.
 
 - [Lebesgue measure on the real line](lebesgue-measure.md)
 - [Lebesgue measure of a half-open interval](lebesgue-measure-of-a-half-open-interval.md): its value on intervals of the form $(a, b]$
+- [Countable sets for measures vanishing on singletons](countable-null.md): why countable sets have zero length.
+- [Lebesgue measure of a closed interval](closed-interval.md): includes both endpoints and the singleton case.
+- [Lebesgue measure of an open interval](open-interval.md): computes length with both endpoints excluded.
+- [Lebesgue measure with the left endpoint included](left-closed-interval.md): complements the right-closed interval formula.
+- [Uncountability of intervals containing distinct points](uncountable-interval.md): uses positive interval length to rule out countability.
 
 ## Background
 
