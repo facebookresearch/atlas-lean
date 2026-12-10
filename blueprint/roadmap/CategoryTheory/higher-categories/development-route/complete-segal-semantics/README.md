@@ -16,6 +16,7 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
+- [Cocartesian lifts detect the Beck–Chevalley mate of a pullback](cocartesian-lift-beck-chevalley-mate.md)
 - [Duals predicates on higher categorical cells](target-duals-predicate.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
 - [Relative lifting of full-dualizability witnesses](relative-witness-lifting.md)
