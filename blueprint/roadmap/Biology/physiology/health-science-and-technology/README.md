@@ -30,3 +30,9 @@ Use the worked first-reading comparison to check your method: subject 1 gives (5
 - [Forced expiratory volumes from a volume–time trace](forced-expiratory-volumes.md)
 
 - [A difference-versus-mean plot for two clinical devices](paired-device-differences.md)
+
+- [The reflectance vanishes exactly at an impedance match](intensity-reflectance-eq-zero-iff.md)
+
+- [The reflectance of positive impedances is a fraction below one](intensity-reflectance-mem-ico.md)
+
+- [Matched impedances reflect nothing](intensity-reflectance-self.md)

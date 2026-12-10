@@ -12,7 +12,7 @@ Each label keeps its own radius; the disks need not be congruent. There is no as
 ## Depends on
 
 - [Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md).
-- [Euclidean volume](../../../not-yet-classified/symmetric-mahler-volume-bound/euclidean-volume.md) in dimension two.
+- [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md) in dimension two.
 
 ## Proof depends on
 

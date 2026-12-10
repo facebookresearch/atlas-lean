@@ -15,6 +15,8 @@ coefficients $A_w$, $A_s$, $c_w$, $c_s$, $\gamma_w$, $\gamma_s$, $\beta_0$, $\be
 and $r_s > 0$; and the system is considered only where $[\mathrm{Ca}^{2+}]_{T50}(t) > 0$ and
 $\mathrm{CaTRPN} \in (0, 1]$.
 
+The formal definition consists of a dynamic relation evaluated at a supplied real time $t$ and a steady-state duty-ratio calibration relation. The input inequalities, stretch differentiability, and differential equations in the dynamic relation are conditions at that time. Differentiability and each differential equation are expressed using `HasDerivAt`; the powers have real exponents.
+
 The unblocked fraction without bound crossbridges is $U = (1 - B) - S - W$. Thin-filament activation follows
 
 $$\frac{d\,\mathrm{CaTRPN}}{dt} = k_{\mathrm{TRPN}} \Bigl( \Bigl( \frac{[\mathrm{Ca}^{2+}]_i}{[\mathrm{Ca}^{2+}]_{T50}} \Bigr)^{n_{\mathrm{TRPN}}} (1 - \mathrm{CaTRPN}) - \mathrm{CaTRPN} \Bigr), \qquad \frac{dB}{dt} = k_b \, \mathrm{CaTRPN}^{-n_{\mathrm{Tm}}/2} \, U - k_u \, \mathrm{CaTRPN}^{n_{\mathrm{Tm}}/2} \, B .$$
@@ -34,6 +36,8 @@ $[\mathrm{Ca}^{2+}]_{T50} = [\mathrm{Ca}^{2+}]_{T50}^{\mathrm{ref}} + \beta_1 (\
 
 $$h(\lambda) = \max\bigl( 0, h'(\min(\lambda, 1.2)) \bigr), \qquad h'(\lambda) = 1 + \beta_0 \bigl( \lambda + \min(\lambda, 0.87) - 1.87 \bigr).$$
 
+Here $h'$ names an auxiliary function, not a derivative.
+
 The active tension is
 
 $$T_a = h(\lambda) \, \frac{T_{\mathrm{ref}}}{r_s} \bigl( (\zeta_s + 1) S + \zeta_w W \bigr),$$
@@ -41,9 +45,7 @@ $$T_a = h(\lambda) \, \frac{T_{\mathrm{ref}}}{r_s} \bigl( (\zeta_s + 1) S + \zet
 where $T_{\mathrm{ref}}$ is the maximal active tension at resting length and $r_s$ is the steady-state duty ratio,
 $S / (U + W + S)$ at a steady state with $U + W + S > 0$.
 
-## Depends on
-
-## Proof depends on
+The calibration relation is evaluated on supplied fixed stretch, calcium, and state values satisfying the same admissibility conditions. A steady state means that all six right-hand sides vanish with $\frac{d\lambda}{dt} = 0$. This relation requires $U + W + S > 0$ and $r_s = S / (U + W + S)$; the dynamic relation does not impose that identity. The definition asserts neither the existence of a trajectory nor the existence of a calibration steady state.
 
 ## Sources
 

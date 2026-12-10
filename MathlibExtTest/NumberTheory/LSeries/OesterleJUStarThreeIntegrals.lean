@@ -32,3 +32,5 @@ example := norm_oesterleIntegral_le_threeIntegrals {(1, 1, 1)} (d := 3) (by norm
       add_nonneg (Finset.sum_nonneg fun _ _ => by split_ifs <;> norm_num)
         (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)
     exact Finset.sum_nonneg fun _ _ => mul_nonneg (hb _) (hb _))
+
+#check @MetaMathlibExt.norm_oesterleIntegral_le_threeIntegrals_of_reducedForms

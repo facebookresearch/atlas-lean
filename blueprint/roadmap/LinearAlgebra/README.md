@@ -27,4 +27,6 @@ The accuracy and cost of these algorithms are analysed in three steps. [Perturba
 - [Bilinear and quadratic forms](bilinear-and-quadratic-forms/README.md)
 - [Tensor products and multilinear algebra](multilinear-algebra/README.md)
 - [Special matrices](special-matrices/README.md)
+- [Affine spaces](affine-spaces/README.md)
+- [Projective spaces](projective-spaces/README.md)
 - [Not yet classified](not-yet-classified/README.md)

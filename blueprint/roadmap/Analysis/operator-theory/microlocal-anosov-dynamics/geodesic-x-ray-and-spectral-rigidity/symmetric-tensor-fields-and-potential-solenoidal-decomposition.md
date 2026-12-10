@@ -21,12 +21,12 @@ where $f^s \in H^k(M; S^m T^*M)$ satisfies $\delta f^s = 0$ (solenoidal) and $p 
 ## Depends on
 
 - [Canonical contact structure on the unit tangent bundle](../anosov-and-contact-flows/canonical-contact-structure-on-unit-tangent-bundle.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
+- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 
 ## Proof depends on
 
 - [Canonical contact structure on the unit tangent bundle](../anosov-and-contact-flows/canonical-contact-structure-on-unit-tangent-bundle.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
+- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 - [Atkinson's compact-parametrix characterization](../../compact-and-fredholm/atkinson-compact-parametrix.md)
 
 ## Sources

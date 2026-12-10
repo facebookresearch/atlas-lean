@@ -13,6 +13,7 @@ so $\mathcal{T}^\pi$ is a $\gamma$-contraction of the metric space $(\mathscr{P}
 - [Distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md)
 - [Maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md)
 - [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on
 

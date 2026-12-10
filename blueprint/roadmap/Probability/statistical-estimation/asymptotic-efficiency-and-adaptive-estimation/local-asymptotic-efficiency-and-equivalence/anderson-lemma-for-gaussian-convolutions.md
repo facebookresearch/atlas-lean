@@ -47,8 +47,8 @@ using (1) on every centrally symmetric closed convex sublevel set $C_c$.
 
 ## Proof depends on
 
-- [Prékopa–Leindler inequality](../../../../Geometry/convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/prekopa-leindler.md)
-- [Brunn–Minkowski inequality](../../../../Geometry/convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/brunn-minkowski.md)
+- [Prékopa–Leindler inequality](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/prekopa-leindler.md)
+- [Brunn–Minkowski inequality](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/brunn-minkowski.md)
 
 ## Sources
 

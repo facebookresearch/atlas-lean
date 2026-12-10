@@ -27,7 +27,7 @@ $$
 \sin\big((1 - t)\theta\big) = \sin\theta\cos(t\theta) - \cos\theta\sin(t\theta)
 $$
 
-gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 and 3 follow immediately since $q_0 \cdot w = 0$ and $\|q_0\| = \|w\| = 1$ (matching the constant-speed property in [Great Circle Curve speed](../../../../Geometry/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)). For part 2, $\bar{q}_0 q_1$ has unit norm and real part $q_0 \cdot q_1 = \cos\theta \in (-1, 1)$, so its imaginary part has norm $\sin\theta > 0$ and defines the unique unit pure quaternion $u$; then $q_1 = q_0(\cos\theta + u\sin\theta)$ forces $q_0 u = w$, giving $\gamma(t) = q_0(\cos t\theta + u\sin t\theta)$. Part 4 follows because $R$ is a group homomorphism and $R(\cos\beta + u\sin\beta) = \mathrm{Rot}(u, 2\beta)$. Part 5 follows from $(-q_1) \cdot q_0 = -\cos\theta = \cos(\pi - \theta)$.
+gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 and 3 follow immediately since $q_0 \cdot w = 0$ and $\|q_0\| = \|w\| = 1$ (matching the constant-speed property in [Great Circle Curve speed](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)). For part 2, $\bar{q}_0 q_1$ has unit norm and real part $q_0 \cdot q_1 = \cos\theta \in (-1, 1)$, so its imaginary part has norm $\sin\theta > 0$ and defines the unique unit pure quaternion $u$; then $q_1 = q_0(\cos\theta + u\sin\theta)$ forces $q_0 u = w$, giving $\gamma(t) = q_0(\cos t\theta + u\sin t\theta)$. Part 4 follows because $R$ is a group homomorphism and $R(\cos\beta + u\sin\beta) = \mathrm{Rot}(u, 2\beta)$. Part 5 follows from $(-q_1) \cdot q_0 = -\cos\theta = \cos(\pi - \theta)$.
 
 ## Depends on
 
@@ -40,7 +40,7 @@ gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 an
 - [Spherical linear interpolation (slerp) of unit quaternions](spherical-linear-interpolation-of-unit-quaternions.md)
 - [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
 - [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md)
-- [Great Circle Curve speed](../../../../Geometry/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)
+- [Great Circle Curve speed](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)
 
 ## Expansion
 

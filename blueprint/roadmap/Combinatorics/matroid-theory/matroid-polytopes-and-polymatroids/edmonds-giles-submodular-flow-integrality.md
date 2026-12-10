@@ -21,12 +21,12 @@ For any integral cost vector $c \in \mathbb{Z}^A$ with finite minimum, choose an
 ## Depends on
 
 - [Polymatroid sums and submodular flow models](polymatroid-union-and-submodular-flow-model.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
 - [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
+- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources
 

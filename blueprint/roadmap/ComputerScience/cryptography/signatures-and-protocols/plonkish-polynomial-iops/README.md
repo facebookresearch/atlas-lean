@@ -17,3 +17,8 @@
 - [Univariate grand-product check over a multiplicative subgroup](univariate-grand-product-argument.md)
 - [PLONK copy-constraint permutation argument soundness](plonk-copy-constraint-permutation-argument.md)
 - [Quadratic Arithmetic Programs and Groth16](groth16-and-qap/README.md)
+- [Tabulating the equality polynomial in $O(2^s)$ operations](eq-table-spec.md)
+- [The equality polynomial is multilinear](degree-of-eq-polynomial-le-one.md)
+- [The equality polynomial on Boolean points](eval-eq-polynomial-eq-ite.md)
+- [Existence and uniqueness of the multilinear extension](exists-unique-degree-of-le-one-eval-eq.md)
+- [Multilinear extensions through the equality polynomial](eval-eq-sum-eval-eq-polynomial-mul.md)

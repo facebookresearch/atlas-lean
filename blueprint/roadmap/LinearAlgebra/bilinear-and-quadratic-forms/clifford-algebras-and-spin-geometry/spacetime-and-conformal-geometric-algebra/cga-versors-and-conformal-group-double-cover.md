@@ -33,14 +33,14 @@ inducing isotropic dilation $x \mapsto \lambda x$ on $\mathbb{P}(\mathcal{N})$.
 ## Depends on
 
 - [Euclidean motors and rigid-body kinematics in Cl(4, 1)](cga-euclidean-motors-and-rigid-body-kinematics.md)
-- [Conformal group](../../../../Geometry/riemannian-geometry/conformal-group/conformal-group.md)
+- [Conformal group](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/conformal-group.md)
 - [O24 Act](../../../../Physics/relativity-and-mathematical-physics/conformal-compactification-of-minkowski-space/o24-act.md)
 
 ## Proof depends on
 
 - [Euclidean motors and rigid-body kinematics in Cl(4, 1)](cga-euclidean-motors-and-rigid-body-kinematics.md)
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
-- [Conformal group](../../../../Geometry/riemannian-geometry/conformal-group/conformal-group.md)
+- [Conformal group](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/conformal-group.md)
 - [O24 Act](../../../../Physics/relativity-and-mathematical-physics/conformal-compactification-of-minkowski-space/o24-act.md)
 
 ## Sources

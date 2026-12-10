@@ -2,7 +2,7 @@
 
 - [Gaussian Function](gaussian-function.md)
 - [Gaussian Mass](gaussian-mass.md)
-- [Gaussian Mass zero](gaussian-mass-zero.md)
+- [Zero-centered Gaussian mass equals the real lattice mass](gaussian-mass-zero.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](discrete-gaussian-on-a-lattice.md)
 - [Expected squared norm of a linear combination of independent random vectors](independent-sum-squared-norm.md)
 - [Shortest vector, independent vectors and guaranteed distance decoding problems](svp-sivp-givp-and-gdd.md)

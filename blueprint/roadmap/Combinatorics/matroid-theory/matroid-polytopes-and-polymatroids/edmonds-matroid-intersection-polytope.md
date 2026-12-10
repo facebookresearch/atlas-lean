@@ -26,13 +26,13 @@ Since $\mathcal{I}_1 \cap \mathcal{I}_2$ is hereditary, any element $e$ with $w_
 
 - [Matroid independence and base polytopes](matroid-independence-and-base-polytopes.md)
 - [Edmonds' matroid intersection theorem](../matroid-intersection-theorem/edmonds-matroid-intersection.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
 - [Edmonds' matroid polytope theorem](edmonds-matroid-polytope-theorem.md)
 - [Edmonds' matroid intersection theorem](../matroid-intersection-theorem/edmonds-matroid-intersection.md)
-- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
+- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources
 

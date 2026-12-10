@@ -34,7 +34,7 @@ $$
 \tau_c \le \frac{1}{d_{\min}(1 - \varepsilon_G)}.
 $$
 
-Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$. The bracket need not be tight, even for regular graphs and large $N$: on the cycle $C_N$ ($d_{\min} = \lambda_1 = 2$) the SIS process is the one-dimensional contact process, whose threshold is not $1/2$, so $\varepsilon_G$ does not vanish there and the upper bound does not approach $1/d_{\min}$.
+Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$.
 
 ## Depends on
 
@@ -42,9 +42,8 @@ Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1
 
 ## Expansion
 
-Summing the node equations over $j$ and splitting $\Pr[Y_j = S, Y_k = I] = \Pr[Y_k = I] - \Pr[Y_j = I, Y_k = I] - \Pr[Y_j = R, Y_k = I]$, the three contributions become $\mathbb{E}[w_I^{T}\Delta w_I]$ (each infected node counted with its degree), $-\mathbb{E}[w_I^{T}Aw_I]$ and $-\mathbb{E}[w_I^{T}Aw_R]$. Combining the first two with $\Delta - A = Q$ gives Theorem 1. For Theorem 2, set $d\tilde y_I/dt^* = 0$ in the SIS identity, which gives $\tau^{-1} = \mathbb{E}[\tilde w_I^{T}Q\tilde w_I]/(N\tilde y_I)$. The Laplacian property $w^{T}Qw = \sum_{l\in\mathcal{L}}(w_{l^+} - w_{l^-})^2$ turns the numerator into $\sum_i\Pr[X_i = I]\sum_ja_{ij}\Pr[X_j = S \mid X_i = I]$. The mediant inequality $\min_k a_k/q_k \le \sum a_k/\sum q_k$ then gives $\tau^{-1} \ge \min_i\sum_ja_{ij}\Pr[X_j = S \mid X_i = I] \ge d_{\min}\min_{(k,l)\in\mathcal{L}}\Pr[X_k = S \mid X_l = I]$. Letting the prevalence tend to $0$ (the threshold regime) turns the last factor into $1 - \varepsilon_G$, and inverting gives the bound.
+- Prove Theorems 1 and 2 (Van Mieghem, arXiv:1402.1731v1).
 
 ## Sources
 
 - Piet Van Mieghem, "Exact Markovian SIR and SIS epidemics on networks and an upper bound for the epidemic threshold", arXiv:1402.1731 (2014), Section 2 (governing equations), Section 4 (lower bound, Theorem 1 and Theorem 2), Appendix (proofs of Theorems 1–2), <https://doi.org/10.48550/arXiv.1402.1731>. Published version: Piet Van Mieghem, Faryad Darabi Sahneh, Caterina Scoglio, "An upper bound for the epidemic threshold in exact Markovian SIR and SIS epidemics on networks", 53rd IEEE Conference on Decision and Control (CDC 2014), 6228–6233, <https://doi.org/10.1109/CDC.2014.7040365>; locators above refer to the arXiv version.
-- Romualdo Pastor-Satorras, Claudio Castellano, Piet Van Mieghem, Alessandro Vespignani, "Epidemic processes in complex networks", Reviews of Modern Physics 87 (2015), 925–979, Section II.C (threshold of the one-dimensional contact process), <https://doi.org/10.1103/RevModPhys.87.925>.

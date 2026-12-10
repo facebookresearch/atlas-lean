@@ -27,14 +27,14 @@ A proof requires establishing the following topological and Lie-theoretic prereq
 ## Depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](pin-and-spin-double-cover-exact-sequences.md)
-- [A simply connected smooth covering of a Lie group is a Lie group](../../../../Geometry/differential-topology/lie-groups-as-smooth-manifolds/lie-group-covering-group.md)
+- [A simply connected smooth covering of a Lie group is a Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-groups-as-smooth-manifolds/lie-group-covering-group.md)
 
 ## Proof depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](pin-and-spin-double-cover-exact-sequences.md)
 - [Low-dimensional isomorphism Spin(3) ≅ SU(2)](low-dimensional-isomorphism-spin3-su2.md)
-- [A simply connected smooth covering of a Lie group is a Lie group](../../../../Geometry/differential-topology/lie-groups-as-smooth-manifolds/lie-group-covering-group.md)
-- [Uniqueness of simply connected covering groups](../../../../Geometry/differential-topology/lie-groups-as-smooth-manifolds/exists-unique-mul-equiv.md)
+- [A simply connected smooth covering of a Lie group is a Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-groups-as-smooth-manifolds/lie-group-covering-group.md)
+- [Uniqueness of simply connected covering groups](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-groups-as-smooth-manifolds/exists-unique-mul-equiv.md)
 
 ## Sources
 

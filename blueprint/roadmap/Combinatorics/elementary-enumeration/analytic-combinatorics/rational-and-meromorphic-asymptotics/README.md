@@ -2,6 +2,10 @@
 
 Coefficient estimates from poles, including the role of dominant poles, periodic behaviour and transfer matrices.
 
+- [Poles and periodicity](poles-and-periodicity/README.md)
+
+- [Walks and transfer matrices](walks-and-transfer-matrices/README.md)
+
 ## Related topics
 
 - [Laurent expansion](../../../../Analysis/complex-analysis/cauchy-theory/laurent-expansion.md)

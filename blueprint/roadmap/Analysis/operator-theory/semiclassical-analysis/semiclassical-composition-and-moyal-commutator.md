@@ -36,7 +36,7 @@ $$
 
 - [Semiclassical Weyl quantization and $h$-pseudodifferential operators](semiclassical-weyl-quantization.md)
 - [Composition symbol expansion and Poisson bracket commutator](../pseudodifferential-calculus/composition-symbol-expansion.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
 
 ## Proof depends on
 

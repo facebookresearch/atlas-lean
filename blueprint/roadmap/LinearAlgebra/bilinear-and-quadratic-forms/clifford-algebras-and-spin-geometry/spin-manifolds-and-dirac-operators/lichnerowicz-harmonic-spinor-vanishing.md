@@ -19,7 +19,7 @@ Consequently, every harmonic spinor ($D\psi = 0$) is **parallel** ($\nabla^\Sigm
 ## Depends on
 
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
-- [Scalar curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
+- [Scalar curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
 
 ## Proof depends on
 

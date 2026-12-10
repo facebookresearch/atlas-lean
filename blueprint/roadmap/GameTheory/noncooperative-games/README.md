@@ -15,6 +15,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Singleton congestion games](singleton-congestion-games/README.md)
 - [Stackelberg commitment](stackelberg-commitment/README.md)
 - [Support enumeration](support-enumeration/README.md)
+- [Verification of Nash equilibria](verification-of-nash-equilibria/README.md)
 - [Atomic congestion games with affine delays](atomic-congestion-games-with-affine-delays/README.md)
 - [Best responses to the history of play](best-responses-to-the-history-of-play/README.md)
 - [No-regret dynamics](no-regret-dynamics/README.md)
@@ -22,6 +23,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Regret and empirical equilibria](regret-and-empirical-equilibria/README.md)
 - [Regrets and cycling in matrix games](regrets-and-cycling-in-matrix-games/README.md)
 - [Payoff computations for perfect-information trees](payoff-computations-for-perfect-information-tree/README.md)
+- [Population contests](population-contests/README.md)
 - [Correlated equilibria](correlated-equilibria/README.md)
 - [Empirical joint laws of repeated play](empirical-joint-laws-of-repeated-play/README.md)
 - [Evolutionarily stable strategies in asymmetric games](evolutionarily-stable-strategies-in-asymmetric-g/README.md)
@@ -45,7 +47,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 ## Related topics
 
 - [Cooperative game theory](../cooperative-games/README.md): games with binding agreements, the core and the Shapley value.
-- [Linear programming](../../Geometry/convex-geometry/linear-programming/README.md): LP duality, equivalent to the minimax theorem and behind the Bondareva–Shapley theorem.
+- [Linear programming](../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): LP duality, equivalent to the minimax theorem and behind the Bondareva–Shapley theorem.
 - [Online learning and boosting](../../ComputerScience/machine-learning/online-learning-and-boosting/README.md): Hedge and weighted majority, the no-regret algorithms used in repeated games.
 - [Matchings and flows](../../GraphTheory/matchings-and-flows/README.md): network flows, the combinatorial model behind routing games.
 - [Mechanism design](../mechanism-design/README.md): designing the game so that its equilibria, in dominant strategies or Bayesian Nash, achieve a given outcome.

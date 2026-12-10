@@ -83,3 +83,9 @@ A splitting $A = M - N$ turns $Ax = b$ into the fixed-point iteration $x_{k+1} =
 - [Support irreducibility passes to the transpose](transpose.md)
 
 - [Support irreducibility of the transpose](is-support-irreducible-transpose-iff.md)
+
+- [Is Petrov Galerkin Approximation](is-petrov-galerkin-approximation.md)
+
+- [Petrov Galerkin iff eq of is Unit det](petrov-galerkin-iff-eq-of-is-unit-det.md)
+
+- [Reduced Petrov–Galerkin system](petrov-galerkin-iff-exists.md)

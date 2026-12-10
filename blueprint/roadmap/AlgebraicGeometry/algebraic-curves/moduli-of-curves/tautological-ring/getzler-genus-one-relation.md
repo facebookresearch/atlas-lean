@@ -2,15 +2,15 @@
 
 In codimension $2$ on $\overline{\mathcal{M}}_{1,4}$, seven of the nine $S_4$-invariant codimension-$2$ boundary stratum classes satisfy Getzler's linear relation, the first non-trivial tautological relation beyond genus $0$ and the divisor relation $12\lambda_1 = \delta_{\mathrm{irr}}$ on $\overline{\mathcal{M}}_{1,1}$.
 
-There are $9$ $S_4$-orbits of two-edge stable graphs in $G_{1,4}$ (of sizes $3, 4, 6, 12, 3, 4, 1, 4, 6$). Getzler's relation involves the following $7$ $S_4$-symmetrized reduced boundary stratum classes (each $\delta_* = \sum_{\Gamma} [\overline{\mathcal{S}}_\Gamma] = \sum_{\Gamma} \frac{1}{|\operatorname{Aut}(\Gamma)|}(\xi_\Gamma)_*(1)$ over its $S_4$-orbit, leaving out the $4$-graph two-cycle orbit $\{1,3\}$ and the $1$-graph loop orbit $\delta_{0,2}$):
+There are $9$ $S_4$-orbits of two-edge stable graphs in $G_{1,4}$ (of sizes $3, 12, 6, 4, 3, 4, 1, 4, 6$). Getzler's relation involves the following $7$ $S_4$-symmetrized reduced boundary stratum classes (each $\delta_* = \sum_{\Gamma} [\overline{\mathcal{S}}_\Gamma] = \sum_{\Gamma} \frac{1}{|\operatorname{Aut}(\Gamma)|}(\xi_\Gamma)_*(1)$ over its $S_4$-orbit, leaving out the $4$-graph two-cycle orbit $\delta_\alpha$ with $\{1, 3\}$ markings and the $6$-graph loop orbit $\delta_{0,2}$ with $\{2, 2\}$ markings):
 
 - $\delta_{2,2}$: a $g=1$ vertex attached to two $g=0$ vertices each carrying $2$ markings ($3$ graphs, $|\operatorname{Aut}| = 1$);
-- $\delta_{2,3}$: a chain of $g=1$ ($0$ markings), $g=0$ ($1$ marking), and $g=0$ ($3$ markings) ($4$ graphs, $|\operatorname{Aut}| = 1$);
+- $\delta_{2,3}$: a chain of $g=1$ ($1$ marking), $g=0$ ($1$ marking), and $g=0$ ($2$ markings) ($12$ graphs, $|\operatorname{Aut}| = 1$);
 - $\delta_{2,4}$: a chain of $g=1$ ($0$ markings), $g=0$ ($2$ markings), and $g=0$ ($2$ markings) ($6$ graphs, $|\operatorname{Aut}| = 1$);
-- $\delta_{3,4}$: a chain of $g=1$ ($1$ marking), $g=0$ ($1$ marking), and $g=0$ ($2$ markings) ($12$ graphs, $|\operatorname{Aut}| = 1$);
+- $\delta_{3,4}$: a chain of $g=1$ ($0$ markings), $g=0$ ($1$ marking), and $g=0$ ($3$ markings) ($4$ graphs, $|\operatorname{Aut}| = 1$);
 - $\delta_\beta$: two $g=0$ vertices joined by $2$ parallel edges, carrying $2$ markings each ($3$ graphs, $|\operatorname{Aut}| = 2$);
 - $\delta_{0,3}$: a $g=0$ vertex with a self-loop and $1$ marking attached to a $g=0$ vertex with $3$ markings ($4$ graphs, $|\operatorname{Aut}| = 2$);
-- $\delta_{0,4}$: a $g=0$ vertex with a self-loop and $2$ markings attached to a $g=0$ vertex with $2$ markings ($6$ graphs, $|\operatorname{Aut}| = 2$).
+- $\delta_{0,4}$: a $g=0$ vertex with a self-loop and $0$ markings attached to a $g=0$ vertex with all $4$ markings ($1$ graph, $|\operatorname{Aut}| = 2$).
 
 Getzler's theorem establishes the exact identity in $R^2(\overline{\mathcal{M}}_{1,4})$ (both in cohomology and, by Pandharipande 1999, in Chow):
 

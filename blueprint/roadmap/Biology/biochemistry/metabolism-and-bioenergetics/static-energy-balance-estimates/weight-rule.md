@@ -12,6 +12,6 @@ totalized integral returns zero.
 
 ## Sources
 
-- K. D. Hall and C. C. Chow, "Why is the 3500 kcal per pound weight loss rule wrong?", International Journal of Obesity 37(12) (2013), https://doi.org/10.1038/ijo.2013.112 (the integral of the energy balance is the cumulative deficit).
-- K. D. Hall, "What is the required energy deficit per unit weight loss?", International Journal of Obesity 32(3) (2008), https://doi.org/10.1038/sj.ijo.0803720 (3,500 kcal per pound of weight loss).
-- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, Lippincott Illustrated Reviews: Biochemistry, 9th ed., Wolters Kluwer, 2025, Chapter 26, "Obesity", Section VII.A, "Caloric restriction" (1 lb of adipose tissue holds about 3,500 kcal).
+- K. D. Hall and C. C. Chow, "Why is the 3500 kcal per pound weight loss rule wrong?", *International Journal of Obesity* 37(12) (2013), https://doi.org/10.1038/ijo.2013.112 (the integral of the energy balance is the cumulative deficit).
+- K. D. Hall, "What is the required energy deficit per unit weight loss?", *International Journal of Obesity* 32(3) (2008), https://doi.org/10.1038/sj.ijo.0803720 (3,500 kcal per pound of weight loss).
+- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 26, "Obesity", Section VII.A, "Caloric restriction" (1 lb of adipose tissue holds about 3,500 kcal).

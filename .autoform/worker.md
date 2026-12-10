@@ -17,7 +17,8 @@ rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIB
 [docs/contributing/working.md](../docs/contributing/working.md),
 [docs/contributing/graph-in-pull-requests.md](../docs/contributing/graph-in-pull-requests.md),
 [docs/contributing/reviewing.md](../docs/contributing/reviewing.md),
-[docs/BLUEPRINT.md](../docs/BLUEPRINT.md),
+[docs/graph/rules.md](../docs/graph/rules.md),
+[docs/graph/maintaining.md](../docs/graph/maintaining.md),
 [WantedExt/README.md](../WantedExt/README.md) and the skills in
 `.agents/skills/`. In a review, read the copies your prompt holds, never the
 pull request's. This file adds only what working under the worker changes.
@@ -41,7 +42,6 @@ particular, these rules apply:
 (the `Graph:` and `Place:` lines) and its details in
 [Lean and graph pull requests in detail](../docs/contributing/graph-in-pull-requests.md),
 [Copyright headers](../docs/contributing/code-style.md#copyright-headers),
-[provenance/README.md](../provenance/README.md),
 [Library roles](../docs/contributing/reviewing.md#library-roles),
 [Tests and repository integrity](../docs/contributing/reviewing.md#tests-and-repository-integrity)
 and atlas-merge-queue's [Declarations](../.agents/skills/atlas-merge-queue/SKILL.md#declarations).

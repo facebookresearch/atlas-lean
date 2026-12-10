@@ -19,3 +19,11 @@ For climate context, use the existing [global mean solar input](../../../atmosph
 ## Where the observations stop
 
 The exercise supplies representative band estimates and complete, simultaneous readings. It does not determine a balance profile from a sparse network, reconstruct missing seasons, model firn densification or refreezing, or measure basal or calving losses. [O’Neel et al., §§4.1, 4.3 and 4.5.2](https://doi.org/10.1017/jog.2019.66) show how field programs compare extrapolations and check them against independent geodetic measurements.
+
+- [Snow, firn, ice and water equivalent](layer-water-equivalent.md)
+
+- [Water Density](water-density.md)
+
+- [Characterisation of water-equivalent depth by equal mass per area](water-equivalent-depth-2.md)
+
+- [Measuring surface balance at a stake](stake-surface-balance.md)

@@ -1,28 +1,14 @@
 # Entrainment map of a forced circadian oscillator
 
-The entrainment map of a circadian oscillator forced by a 24-hour light–dark cycle approximates the phase of light at successive crossings of a fixed section of phase space. The source uses its stable fixed points to estimate phases of one-to-one entrainment.
+Let $\dot u=F\bigl(u,f(t)\bigr)$, $u\in\mathbb R^n$, be a circadian oscillator model forced by a light stimulus $f$ for an $N{:}(24-N)$ light–dark cycle: $f$ is smooth, $24$-periodic and $[0,1]$-valued, and for some $\delta>0$ with $2\delta<N$ and $2\delta<24-N$ it equals the rectangular wave on the light plateau and the dark plateau, that is, $f(t)=1$ when the phase of $t$ (its hours after light onset, in $[0,24)$) lies in $[\delta,N-\delta]$, and $f(t)=0$ when it lies in $[N+\delta,24-\delta]$. Suppose the forced model has an LD-entrained periodic solution, and choose a Poincaré section $\mathcal P$, a piece of a hyperplane $u_i=c$ crossed in a prescribed direction, that this solution crosses at exactly one point $u^*$ per period. For $x\in[0,24]$, start the model at the state $u^*$ at a time $x$ hours after the most recent onset of light, and let $\rho(x)>0$ be the time until this trajectory next crosses $\mathcal P$ (supposing that it does). Then the *entrainment map* $\Pi(x)=x+\rho(x)$ on the circle $[0,24]$ with $0$ and $24$ identified satisfies
 
-**Definition.** Let $\dot u=F\bigl(u,f(t)\bigr)$, $u\in\mathbb R^n$, be a circadian oscillator model forced by a light stimulus $f(t)\in[0,1]$, with $f\equiv0$ in darkness, $f\equiv1$ in light, and, for an $N{:}(24-N)$ light–dark cycle, $f$ a $24$-hour periodic smooth approximation of the rectangular wave equal to $1$ for $N$ hours and $0$ for $24-N$ hours. Suppose the forced model has an LD-entrained periodic solution, and choose a Poincaré section $\mathcal P$, a piece of a hyperplane $u_i=c$ crossed in a prescribed direction, that this solution crosses at exactly one point $u^*$ per period. For $x\in[0,24]$, start the model at the state $u^*$ at a time $x$ hours after the most recent onset of light, and let $\rho(x)>0$ be the time until this trajectory next crosses $\mathcal P$ (supposing that it does). The *entrainment map* is
+$$\Pi(x)=\bigl(x+\rho(x)\bigr)\bmod 24\ \text{in phase hours},\qquad \Pi(x)=x+\rho(x)-24k\ \ \text{when}\ \ 24k<x+\rho(x)<24(k+1),\ k=0,1,2,\dots,$$
 
-$$\Pi(x)=\bigl(x+\rho(x)\bigr)\bmod 24,\qquad\text{that is}\qquad \Pi(x)=x+\rho(x)-24k\ \ \text{when}\ \ 24k<x+\rho(x)<24(k+1),\ k=0,1,2,\dots,$$
+for $x\in[0,24]$.
 
-on the periodic domain $[0,24]$ with $0$ and $24$ identified. Every evaluation of $\Pi$ starts from the same state $u^*$, so the iteration $x_{j+1}=\Pi(x_j)$ approximates, as the source explains, the phase of light at successive crossings of $\mathcal P$ by one trajectory. A fixed point $x_s=\Pi(x_s)$ at which $\Pi$ is differentiable with $|\Pi'(x_s)|<1$ is a *stable fixed point*; the source reads it as the phase of locking of a one-to-one entrained solution.
+## Remarks
 
-## Context
-
-The map is one-dimensional whatever the dimension of the model, which lets it be computed for high-dimensional clock models and used to find the range of entrainment and the time to entrain, and, unlike a phase response curve, it applies to photoperiods with long stretches of both light and dark. The map is computed numerically from simulations; the properties of $\rho$ the source describes, such as continuity and periodicity at the endpoints, are stated for its models.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This page is a definition. The starting state and the approximate character of the iteration are the source's: "for each $x$, we start with an initial condition that lies on the intersection of $P$ and the LD-entrained solution", and the ensuing trajectory "will lie close to the LD-entrained solution for a finite amount of time" and crosses $P$ "in a neighborhood of the crossing point of the entrained solution". The uniqueness of the crossing point $u^*$ and the existence of the return time are assumed here; the source states that $\rho$ is continuous and periodic at the endpoints of its domain.
+**The source's claims beyond the statement above.** Diekman and Bose write: "for each $x$, we start with an initial condition that lies on the intersection of $P$ and the LD-entrained solution", the ensuing trajectory "will lie close to the LD-entrained solution for a finite amount of time", and it crosses $P$ "in a neighborhood of the crossing point of the entrained solution" (Materials and Methods, "The Entrainment Map $\Pi(x)$").
 
 ## Sources
 

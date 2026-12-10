@@ -12,7 +12,7 @@
 FOLDER is a folder below blueprint/roadmap/, given from the repository's root (`blueprint/roadmap/A/b`) or from the
 roadmap (`A/b`); an ENTRY is one of its pages (`x.md`) or subfolders (`x` or `x/`).
 
-The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPRINT.md, "Moving a page"):
+The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/rules.md, "Moving a page"):
 
 - it writes G/README.md, titled, and G's row in the subject's links file (blueprint/links/<Subject>.jsonl), with a
   fresh article id (sync_wiki.new_article_id) and, when the mode gives one, `extensions["org.autoform"]["navigation"]`;
@@ -21,11 +21,11 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
 - it checks that each moved page's and folder page's row names its new path, keeping its id, and rewrites a subject
   `autoform move` left (it rewrites them itself at the pinned Autoform);
 - it writes the move ledger's rows, one per moved page and per moved folder, every page and folder inside a moved
-  folder included, as docs/cards.md "Move ledger" asks (a folder row moves the folder alone), in a new fragment made
+  folder included, as docs/graph/cards.md "Move ledger" asks (a folder row moves the folder alone), in a new fragment made
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
   for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
-  publication); a remote without a main branch makes adding to a fragment refuse. One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run
+  publication); a remote without a main branch makes adding to a fragment refuse. One fragment holds a pull request's rows (docs/graph/rules.md), so a run
   without --fragment refuses while the branch already has a fragment BASE lacks (one that a main branch or an
   operation in progress brought in excepted); the choice is made again just before the fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
@@ -40,7 +40,7 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   modules, so a nest that would move one while FOLDER keeps a page it places is refused, naming those pages: nest
   them too;
 - after it writes, it runs `card_moves.py check --base BASE` and `autoform check blueprint --lean-root .` (the
-  latter as CI runs it, from a checkout without v1/ and Atlas/) and reports both, unless --skip-checks; the ledger
+  latter as CI runs it, from a checkout without v1/) and reports both, unless --skip-checks; the ledger
   check compares with the newest commit of origin/main the branch holds instead of BASE when BASE is older, as CI
   compares a pull request with main.
 
@@ -1948,7 +1948,7 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
     """Where this run's ledger rows go, and why they can go nowhere, or None. Read without writing anything.
 
     A run writes its own new fragment; it adds to an existing one only when the editor names it (*named*, --fragment
-    NAME). One fragment holds a pull request's rows (docs/BLUEPRINT.md), so a run without --fragment refuses, naming
+    NAME). One fragment holds a pull request's rows (docs/graph/rules.md), so a run without --fragment refuses, naming
     them, while the checkout holds a fragment that *base* lacks and that none of the *published* commits
     (published_commits: the main branches and any operation in progress) has; those commits only spare a refusal for
     fragments a main branch or an operation brought in, and never pick a fragment to write to. While a remote has no
@@ -1977,7 +1977,7 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                               f"{'it' if len(own) == 1 else 'them'}")
             if own:
                 return None, (f"the branch already has fragments that {shown} lacks: {listed(own)}. One fragment holds "
-                              "a pull request's rows (docs/BLUEPRINT.md), and a run writes a new one only while there "
+                              "a pull request's rows (docs/graph/rules.md), and a run writes a new one only while there "
                               "is none: pass --fragment NAME to add the rows to the branch's own, or, if they came "
                               "from main, pass a --base that has them")
             return None, None
@@ -2363,8 +2363,8 @@ def main(argv: list[str]) -> int:
         if options.skip_checks:
             writing = False
             return 0
-        if any((wiki.ROOT / name).exists() for name in ("v1", "Atlas")):
-            log("note: v1/ or Atlas/ is checked out; CI runs autoform check without them")
+        if (wiki.ROOT / "v1").exists():
+            log("note: v1/ is checked out; CI runs autoform check without it")
         # The rollback stays armed through the checks: an interrupt or error while they run undoes the apply. A check
         # that runs and fails leaves the regroup in place for its report to be read, and exits 1.
         against = check_base(plan_.base, plan_.published)

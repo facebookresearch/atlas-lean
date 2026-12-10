@@ -27,17 +27,17 @@ $$
 ## Depends on
 
 - [Levi-Civita spin connection on the spinor bundle](levi-civita-spin-connection.md)
-- [Riemann curvature endomorphism](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
-- [Ricci curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
-- [Scalar curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
+- [Riemann curvature endomorphism](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
+- [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
+- [Scalar curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
 
 ## Proof depends on
 
 - [Levi-Civita spin connection on the spinor bundle](levi-civita-spin-connection.md)
-- [Riemann curvature endomorphism](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
-- [Curvature two-form and Bianchi identity of a bundle connection](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
-- [Ricci curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
-- [Scalar curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
+- [Riemann curvature endomorphism](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
+- [Curvature two-form and Bianchi identity of a bundle connection](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
+- [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
+- [Scalar curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
 
 ## Sources
 

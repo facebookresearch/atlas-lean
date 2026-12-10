@@ -1,8 +1,8 @@
-# Positive derivative at a point: `f` is below `f x₀` just left and above it just right
+# Positive derivative at a point: $f$ is below $f(x_0)$ just left and above it just right
 
-If
-`f : ℝ → ℝ` has derivative `f' > 0` at `x₀`, then `f x₀ < f x` for every `x > x₀` close enough to
-`x₀`, and `f x < f x₀` for every `x < x₀` close enough to `x₀`.
+If $f : \mathbb{R} \to \mathbb{R}$ has derivative $f' > 0$ at $x_0$, then $f(x_0) < f(x)$ for
+every $x > x_0$ close enough to $x_0$, and $f(x) < f(x_0)$ for every $x < x_0$ close enough to
+$x_0$.
 
 ## Sources
 

@@ -7,3 +7,5 @@ General processes indexed by time: filtrations, adapted, progressively measurabl
 - [Stochastic heat equation and KPZ universality](stochastic-heat-equation-and-kpz/README.md)
 - [Multiscale SDE averaging, homogenization, and periodic diffusion](multiscale-sde-homogenization/README.md)
 - [Singular SPDEs, mild and variational foundations, and regularity structures](singular-spdes/README.md)
+- [Critical stochastic Burgers, critical 2D SHE, and anomalous superdiffusivity](critical-stochastic-burgers-and-2d-she/README.md)
+- [Stochastic resetting, Brownian search capstone, and active particles](stochastic-resetting-and-active-particles/README.md)

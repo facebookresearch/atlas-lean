@@ -17,7 +17,7 @@ Let $\mathrm{PSL}_2(\mathbb{R}) = \mathrm{SL}_2(\mathbb{R}) / \{\pm I\}$ act on 
 ## Depends on
 
 - [Subgroup](../../../group-basics/subgroup.md)
-- [Ideal Polygon](../../../../Geometry/metric-geometry/hyperbolic-metric-and-area-on-the-upper-half-pla/ideal-polygon.md)
+- [Ideal Polygon](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-metric-and-area-on-the-upper-half-pla/ideal-polygon.md)
 
 ## Proof depends on
 

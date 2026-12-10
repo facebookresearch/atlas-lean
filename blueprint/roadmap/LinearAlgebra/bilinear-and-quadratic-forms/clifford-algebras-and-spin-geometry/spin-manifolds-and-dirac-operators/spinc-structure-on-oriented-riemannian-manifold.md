@@ -16,12 +16,12 @@ $$
 ## Depends on
 
 - [Exact sequences and unitary lift for Spin^c(n)](../pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle and connection one-form](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
 
 ## Proof depends on
 
 - [Exact sequences and unitary lift for Spin^c(n)](../pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle and connection one-form](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
 
 ## Sources
 

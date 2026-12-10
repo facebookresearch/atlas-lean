@@ -12,7 +12,7 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Products of linear orders and difference frames](products-of-linear-orders-and-difference-frames.md)
 - [Satisfiability over finite linear orders times difference frames is undecidable](finite-linear-orders-times-difference.md)
 - [Satisfiability over products of ω with difference frames is Σ¹₁-complete](omega-times-difference-satisfiability-is-sigma.md)
-- [Every modal logic between Kⁿ and S5ⁿ is undecidable and not finitely axiomatizable for n ≥ 3](modal-logics-between-k-cubed-and-s5-cubed-are.md)
+- [Modal logics between K × K × K and S5 × S5 × S5](modal-logics-between-k-k-k-and-s5-s5-s5/README.md)
 - [Global consequence for bimodal logics and frame classes](global-consequence-for-bimodal-logics.md)
 - [Global satisfiability over bimodal product frames](global-satisfiability-over-product-frames.md)
 - [Global satisfiability is non-entailment of falsity](global-satisfiability-iff-not-entails-falsity.md)

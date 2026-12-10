@@ -107,7 +107,7 @@ A graph PR changes the ATLAS wiki: `blueprint/roadmap/`, `blueprint/links/`,
 `scripts/mathgraph-map.jsonl`, except for a Lean PR's edits for the
 declarations it renames, moves, removes or restates, and a graph-sync batch
 (below).
-Hold it against the [graph rules](../BLUEPRINT.md#graph-rules) and the
+Hold it against the [graph rules](../graph/rules.md) and the
 [graph PR requirements](working.md#graph-prs). The required
 `check the graph` job's move-ledger step checks the ledger from its rows (and,
 against the base, its unchanged frozen file and published fragments, new
@@ -119,17 +119,17 @@ receipt the site serves); whether every move since the base has its row is
 checked only by `check the cards`. Neither gates the merge, so read their
 results on a PR that moves pages. Beyond the required
 `check the graph` job
-([What the tools own](../BLUEPRINT.md#what-the-tools-own)), check what it
+([What the tools own](../graph/rules.md#what-the-tools-own)), check what it
 only warns about, what `autoform audit` reports, and what only a reader can:
 
 | Aspect | Question | What to check |
 | --- | --- | --- |
 | **Faithful statements** | Does each changed page state what its declaration states? | Compare it with the Lean clause by clause ([Mathematical faithfulness](#mathematical-faithfulness)); a page that adds, drops or strengthens a hypothesis is a mathematical finding. |
 | **Planned pages** | Is the result unambiguous, and are its prerequisites complete? | Check the statement against its cited source as you would against a declaration ([Mathematical faithfulness](#mathematical-faithfulness)), and that its `## Depends on` and `## Proof depends on` leave no gap. |
-| **Expansions** | Do the new pages cover the node at a sensible granularity? | Each wanted statement is faithful to its source, and each step of [Expanding a node](../BLUEPRINT.md#expanding-a-node) was followed: the order among new planned pages is right, no link still points at the node, and no page became a wanted statement too early. |
+| **Expansions** | Do the new pages cover the node at a sensible granularity? | Each wanted statement is faithful to its source, and each step of [Expanding a node](../graph/rules.md#expanding-a-node) was followed: the order among new planned pages is right, no link still points at the node, and no page became a wanted statement too early. |
 | **Duplicates** | Is this result already a page or a declaration? | Search before accepting a new page; two pages for one declaration are a finding. |
-| **Prose and citations** | Will the page stay true, and are its sources real? | No prose about the library's state ("the Lean proof", "not formalized"); a dated status line that says how a result is known, with its sources at fixed versions, is not such prose, a quote that calls a question open may stay as dated history, and so may a neutral title. Each citation is checked against the cited edition, including theorem numbers. A planned page, a statement page with no Lean link (held pages included; folder pages are outside the rule, and a card's follows [cards.md](../cards.md)), follows [Rest on settled sources](../BLUEPRINT.md#writing-pages): a new one stays out of the pull request until sources settle its statement, and any clause whose mathematics a pull request adds or changes on one rests on a settling source; a clause whose mathematics a pull request leaves as it is, and the restatement that a hold or an unlink needs, are not held up; any other clause added or changed on such a page rests on a settling source. A complete, checked Lean proof settles exactly what it proves (no `sorry`, no axioms beyond `propext`, `Classical.choice` and `Quot.sound`, as the required build's axiom check shows in this repository; outside it, in a public library at a fixed version with a documented check, a comparator or kernel check, that it proves a named Lean statement): a narrower Lean form is solved in that form only, a refutation settles only the form it refutes, a statement proved in another form than the page's or the library's is named on the page unless the two are shown equivalent in Lean or by a settling source, and a consequence, such as a statement refuted through a refuted special case, is settled only by a source that settles the implication or a Lean proof of its own. A pull request already approved is not held up for a status update, which comes in a follow-up. |
-| **Cards** | Is each card one idea a reader would look for? | Its main statement is that idea stated exactly, its opening states it faithfully, its `## Idea` helps a learner, and its importance and level are right. A stronger, weaker or special form of the main statement belongs in the card only with a reason in its `## Statements` item. Links to other cards are teaching links under `## Background` ([Cards](../BLUEPRINT.md#cards)); a card never carries dependency sections. |
+| **Prose and citations** | Will the page stay true, and are its sources real? | No prose about the library's state ("the Lean proof", "not formalized"); a dated status line that says how a result is known, with its sources at fixed versions, is not such prose, a quote that calls a question open may stay as dated history, and so may a neutral title. Each citation is checked against the cited edition, including theorem numbers. A planned page, a statement page with no Lean link (held pages included; folder pages are outside the rule, and a card's follows [cards.md](../graph/cards.md)), follows [Rest on settled sources](../graph/rules.md#writing-pages): a new one stays out of the pull request until sources settle its statement, and any clause whose mathematics a pull request adds or changes on one rests on a settling source; a clause whose mathematics a pull request leaves as it is, and the restatement that a hold or an unlink needs, are not held up; any other clause added or changed on such a page rests on a settling source. A complete, checked Lean proof settles exactly what it proves (no `sorry`, no axioms beyond `propext`, `Classical.choice` and `Quot.sound`, as the required build's axiom check shows in this repository; outside it, in a public library at a fixed version with a documented check, a comparator or kernel check, that it proves a named Lean statement): a narrower Lean form is solved in that form only, a refutation settles only the form it refutes, a statement proved in another form than the page's or the library's is named on the page unless the two are shown equivalent in Lean or by a settling source, and a consequence, such as a statement refuted through a refuted special case, is settled only by a source that settles the implication or a Lean proof of its own. A pull request already approved is not held up for a status update, which comes in a follow-up. |
+| **Cards** | Is each card one idea a reader would look for? | Its main statement is that idea stated exactly, its opening states it faithfully, its `## Idea` helps a learner, and its importance and level are right. A stronger, weaker or special form of the main statement belongs in the card only with a reason in its `## Statements` item. Links to other cards are teaching links under `## Background` ([Cards](../graph/rules.md#cards)); a card never carries dependency sections. |
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 
 A Lean pull request leaves its new declarations' pages, annotation rows and
@@ -152,7 +152,7 @@ It carries what the batch cannot write, so check:
   counted against `main`;
 - that for each page linked to a declaration whose statement it changes, or
   whose link it points at a successor that states something else, it fixes the
-  page as [Writing pages](../BLUEPRINT.md#writing-pages) says for a linked
+  page as [Writing pages](../graph/rules.md#writing-pages) says for a linked
   page, and its item on its folder page if the fix changes its title. A
   declaration that would no longer state its page's main result changes only in
   a graph pull request that unlinks the page
@@ -172,7 +172,7 @@ Review a graph-sync batch by running `python3 scripts/graph_batch.py verify`
 on its exact head, from an up-to-date checkout of `main`, then reading what it
 prints, not the PR's description, which its opener can edit: its placements,
 the notes it leaves for an editor and the pages to check
-([Graph-sync batches](../BLUEPRINT.md#graph-sync-batches)). A PR whose
+([Graph-sync batches](../graph/maintaining.md#graph-sync-batches)). A PR whose
 commits carry `Graph-sync-base:` or `Graph-sync-through:` trailers is a batch,
 whatever its description says: review it as one. Its pages are the sync's,
 made from docstrings reviewed with their Lean: a docstring that misstates its

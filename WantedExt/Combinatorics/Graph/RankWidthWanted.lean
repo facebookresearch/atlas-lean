@@ -13,14 +13,17 @@ public import MathlibExt.Combinatorics.SimpleGraph.RankWidthCliqueWidth
 public import MathlibExt.Combinatorics.SimpleGraph.RankWidthVertexMinor
 public import MathlibExt.Combinatorics.SimpleGraph.TreeDecomposition
 public import MathlibExt.Combinatorics.Graph.RankWidthHasRankWidthAtMost
+public import MathlibExt.Combinatorics.Graph.RankWidthHasRankWidthAtMostSucc
 
 /-!
 # Rank-width: wanted theorems
 
-Central theorems on rank-width whose proofs are deferred: the bound of rank-width by tree-width,
-and the excluded vertex-minor theorem. The upper bound on rank-width in terms of clique-width
-(Oum–Seymour) is in `MathlibExt.Combinatorics.Graph.RankWidthHasRankWidthAtMost`, and
-vertex-minor monotonicity is in `MathlibExt.Combinatorics.SimpleGraph.RankWidthVertexMinor`.
+Central theorem on rank-width whose proof is deferred: the excluded vertex-minor theorem. The bound
+of rank-width by tree-width is proved in
+`MathlibExt.Combinatorics.Graph.RankWidthHasRankWidthAtMostSucc`, the upper bound on rank-width in
+terms of clique-width (Oum–Seymour) is in
+`MathlibExt.Combinatorics.Graph.RankWidthHasRankWidthAtMost`,
+and vertex-minor monotonicity is in `MathlibExt.Combinatorics.SimpleGraph.RankWidthVertexMinor`.
 
 ## References
 
@@ -37,15 +40,6 @@ vertex-minor monotonicity is in `MathlibExt.Combinatorics.SimpleGraph.RankWidthV
 namespace SimpleGraph
 
 variable {V : Type*} [Fintype V]
-
-/-- **Rank-width is at most tree-width plus one.** A finite graph of tree-width at most `k` has
-rank-width at most `k + 1` (Oum, *Rank-width: algorithmic and structural results*,
-arXiv:1601.03800v2, Section 4.2, citing S. Oum, *Rank-width is less than or equal to
-branch-width*, J. Graph Theory, 2008). The converse fails: complete graphs have rank-width at
-most one (`SimpleGraph.cutRank_top_le_one`) but unbounded tree-width
-(`SimpleGraph.hasTreewidthAtMost_top_iff`). -/
-theorem_wanted HasTreewidthAtMost.hasRankWidthAtMost_succ {G : SimpleGraph V} {k : ℕ}
-    (h : G.HasTreewidthAtMost k) : G.HasRankWidthAtMost (k + 1)
 
 /-- **Excluded vertex-minors for bounded rank-width (Oum).** For `k ≥ 1`, a finite graph `G` has
 rank-width at most `k` if and only if every vertex-minor of `G` with at most `(6 ^ (k + 1) - 1) / 5`

@@ -28,7 +28,7 @@ With a cosmological constant $\Lambda$, matter energy density $\mu = T(u, u)$, a
 ## Proof depends on
 
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
+- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 
 ## Sources
 

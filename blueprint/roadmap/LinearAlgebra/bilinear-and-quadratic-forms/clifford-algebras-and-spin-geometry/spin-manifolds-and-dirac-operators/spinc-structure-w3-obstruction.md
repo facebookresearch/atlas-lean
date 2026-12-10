@@ -32,7 +32,7 @@ A proof requires establishing the following algebraic-topology prerequisites bef
 
 - [Spin-c structure on an oriented Riemannian manifold](spinc-structure-on-oriented-riemannian-manifold.md)
 - [Stiefel–Whitney obstruction and classification of Spin structures](stiefel-whitney-obstruction-to-spin-structures.md)
-- [Chern classes via Chern–Weil theory](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
+- [Chern classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
 
 ## Sources
 

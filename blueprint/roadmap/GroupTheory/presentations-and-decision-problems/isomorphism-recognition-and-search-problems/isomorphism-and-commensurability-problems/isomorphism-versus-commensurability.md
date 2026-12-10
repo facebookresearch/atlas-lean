@@ -13,7 +13,7 @@ Within the class of all finite presentations, both problems are unsolvable, as a
 
 - [Group](../../../group-basics/group.md)
 - [Solvable word problem](../../word-problem-for-groups/word-problem-solvable.md)
-- [Quasi-isometric spaces](../../../../Geometry/metric-geometry/quasi-isometries/quasi-isometric.md)
+- [Quasi-isometric spaces](../../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/quasi-isometric.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 

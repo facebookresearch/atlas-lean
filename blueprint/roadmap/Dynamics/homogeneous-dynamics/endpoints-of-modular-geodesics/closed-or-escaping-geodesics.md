@@ -24,7 +24,7 @@ Relate the ordered endpoint pair to its primitive hyperbolic conjugacy class, an
 
 ## Depends on
 
-- [The geodesic flow on unit vectors, applied upstairs](../../../Geometry/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
+- [The geodesic flow on unit vectors, applied upstairs](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
 - [Real quadratic irrationals](../../../NumberTheory/continued-fractions-expansions/part-01/periodic-continued-fractions/is-real-quadratic-irrational.md)
 
 ## Proof depends on

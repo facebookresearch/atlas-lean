@@ -8,11 +8,7 @@ Let $\rho$ and $\sigma$ be the characteristic polynomials of a linear multistep 
 
 $$\|Z_{n+1}\|_G^2 - \|Z_n\|_G^2 \le \frac{2\, \langle \rho(E) z_n,\ \sigma(E) z_n \rangle}{\sigma(1)^2}$$
 
-for every sequence $(z_n)$ in $\mathbb{R}^m$ and every $n$. The condition does not change when $\rho$ and $\sigma$ are multiplied by a common nonzero constant.
-
-## Depends on
-
-- [One-leg twin of a linear multistep method](one-leg-twin.md)
+for every sequence $(z_n)$ in $\mathbb{R}^m$ and every $n$.
 
 ## Sources
 

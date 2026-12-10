@@ -10,7 +10,7 @@ import Lean
 
 /-! Declaration/module provenance for generated Mathlib declarations.
 
-`scripts/quality_eval.py prepare --compile-declaration-index` runs this against the
+`scripts/llm_metrics.py tau-ceti prepare --compile-declaration-index` runs this against the
 built, manifest-pinned dependencies with `QUALITY_SYMBOLS_OUTPUT` set to a new file.
 The output is an array of [declaration name, originating module] pairs.
 -/
