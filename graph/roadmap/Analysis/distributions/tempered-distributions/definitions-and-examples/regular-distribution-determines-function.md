@@ -5,6 +5,14 @@ Let $f_1,f_2\colon\mathbb R^n\to\mathbb C$ each satisfy the hypotheses of [Regul
 ## Depends on
 
 - [Regular tempered distributions of polynomially weighted integrable functions](regular-tempered-distribution.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Schwartz space](schwartz-space.md)
+- [Tempered distribution](tempered-distribution.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+
+## Expansion
+
+Attach the almost-everywhere recovery of the function by convolution with a Schwartz approximate identity used in Hunter–Nachtergaele, Example 11.6, p. 292.
 
 ## Sources
 
