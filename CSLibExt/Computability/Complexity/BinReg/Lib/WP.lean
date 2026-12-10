@@ -10,6 +10,9 @@ module
 
 public import CSLibExt.Computability.Complexity.BinReg.Defs
 public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Budgeted total-correctness specifications for binary register programs
@@ -193,7 +196,7 @@ theorem forLoop {α : Type*} {z o k : Fin R} (hzk : z ≠ k) (hok : o ≠ k)
     (h0 : rep a σ) (hk : σ k = n) (hz : σ z = 0) (ho : σ o = 1) :
     WP (BinReg.forLoop z o k body) σ ((n + 1) * (Tb + 2))
       fun σ' => rep (F^[n] a) σ' ∧ σ' k = 0 ∧ σ' z = 0 ∧ σ' o = 1 :=
-  forLoopI hzk hok rep F Tb n hrep (fun i _ σ => hbody _ σ) h0 hk hz ho
+  forLoopI hzk hok rep F Tb n hrep (fun _ _ σ => hbody _ σ) h0 hk hz ho
 
 /-- **Counting-loop rule, with a bound and a consequence.** `forLoop` with the iteration count
 bounded by `N` in the budget and a weakening of the postcondition. -/

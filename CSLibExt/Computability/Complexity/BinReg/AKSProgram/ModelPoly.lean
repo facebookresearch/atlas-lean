@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.NumberTheory.AKS.Ref
 public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Tactic.Ring
 
 /-!
 # The packed polynomial arithmetic of the AKS test as iterations

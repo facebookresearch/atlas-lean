@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Algorithms.Lean.NumberTheory.AKS.Ref
 public import Mathlib.Data.Nat.Size
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Size bounds for the AKS program
@@ -100,7 +102,8 @@ theorem pr_sq_add_lt (hr : r ≤ Nat.size n ^ 5 + 4) :
     rw [← pow_mul, ← pow_add]
     ring_nf
   rw [e]
-  have h1 : 2 ^ (2 * (width n r * r)) < 2 ^ (M - 1) := Nat.pow_lt_pow_right (by omega) (by omega)
+  have h1 : 2 ^ (2 * (width n r * r)) < 2 ^ (M - 1) :=
+    Nat.pow_lt_pow_right (by omega) (by omega)
   have h2 : M ≤ 2 ^ (M - 1) := by
     have h3 : M - 1 < 2 ^ (M - 1) := Nat.lt_two_pow_self
     omega

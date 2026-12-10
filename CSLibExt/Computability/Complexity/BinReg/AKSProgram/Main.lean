@@ -192,7 +192,8 @@ theorem modulusPart_spec {n : ℕ} {σ : Rg} (hc : Consts σ) (h64 : σ 64 = n)
     WP modulusPart σ (2500 * (bitBudget n + 1) ^ 4) fun σ' =>
       decide (σ' 65 ≠ 0) = (if smallFactorRef n (aksRRef n) then false
         else if n ≤ aksRRef n then true
-        else (List.range' 1 (congBound n (aksRRef n))).all fun a => polyCheckRef n (aksRRef n) a) := by
+        else (List.range' 1 (congBound n (aksRRef n))).all fun a =>
+          polyCheckRef n (aksRRef n) a) := by
   set M := bitBudget n with hM
   have hSM : Nat.size n ≤ M := size_le_bitBudget' n
   have hS5 := size_le_bitBudget n

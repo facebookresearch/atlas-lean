@@ -163,7 +163,7 @@ theorem findStep_iterate_le (n : ℕ) (k : ℕ) (p : Bool × ℕ) :
     rw [iterate_succ_apply']
     have h1 : ∀ q : Bool × ℕ, (findStep n q).2 ≤ q.2 + 1 := fun q => by
       unfold findStep
-      split_ifs <;> (try simp)
+      split_ifs <;> simp
     have := h1 ((findStep n)^[k] p)
     omega
 
