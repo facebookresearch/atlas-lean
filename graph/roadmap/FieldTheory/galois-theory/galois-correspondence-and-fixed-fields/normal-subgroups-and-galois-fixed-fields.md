@@ -11,7 +11,7 @@ $$
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Four equivalent characterizations of finite Galois extensions](../galois-extension-characterization.md)
 - [Normal field extension](normal-field-extension.md)
-- [Fixed field of a group of automorphisms](fixed-field-of-automorphisms.md)
+- [Fixed subfield of a monoid action](fixed-field-of-automorphisms.md)
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
 - [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)

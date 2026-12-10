@@ -1,6 +1,6 @@
 # Galois correspondence and fixed fields
 
-- [Fixed field of a group of automorphisms](fixed-field-of-automorphisms.md)
+- [Fixed subfield of a monoid action](fixed-field-of-automorphisms.md)
 - [Dedekind's independence of characters](dedekind-independence-of-characters.md)
 - [Artin's degree formula for a fixed field](artin-fixed-field-degree.md)
 - [Normal field extension](normal-field-extension.md)
