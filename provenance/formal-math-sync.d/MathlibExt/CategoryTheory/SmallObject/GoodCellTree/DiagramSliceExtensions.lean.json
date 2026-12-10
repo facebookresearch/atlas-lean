@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/GoodCellTree/DiagramSliceExtensions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "159158e38540fc70626fa73154963110dda5413f7f00944e9f08d0e863216a62", "rationale": "Documentation only: the module documentation says that the main results assume an uncountable regular rank (Cardinal.aleph0 < chi), as their statements do. Also: proof refactor — share the extended action-square proof in slice extensions (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "9e9a0fa424bbb5d0b309b6a82478223b3441b23cde3531af6d8eba176715dead"}
+  ]
+}
