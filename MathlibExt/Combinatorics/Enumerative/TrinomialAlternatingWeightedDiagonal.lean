@@ -116,6 +116,27 @@ private theorem sum_weighted_coeff (p : Polynomial ℚ) (hp : p.natDegree ≤ 3)
     _ = ∑ j ∈ Finset.range n, F j := Finset.sum_range_reflect F n
     _ = _ := by simp [F, Finset.mul_sum]
 
+/-- For `p = a * X * (1 + a * r * X + (a * r * X) ^ 2)` and `n > 0`, the weighted diagonal sum
+`a ^ n * ∑_{k=0}^{⌊2n/3⌋} T(n - k, k) * n / (n - k) * r ^ k` of trinomial coefficients is the
+coefficient of `X ^ n` in `X * p' * ∑_{j<n} p ^ j`. -/
+private theorem sum_weighted_trinomial_eq_coeff (a r : ℚ) (p : Polynomial ℚ)
+    (hp : p = C a * X * (1 + C (a * r) * X + (C (a * r) * X) ^ 2)) (n : ℕ) (hn : 0 < n) :
+    a ^ n * ∑ k ∈ Finset.range (2 * n / 3 + 1),
+      (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * r ^ k =
+      (X * derivative p * ∑ j ∈ Finset.range n, p ^ j).coeff n := by
+  have hX (c : ℚ) : (C c * X).natDegree ≤ 1 := (natDegree_C_mul_le _ _).trans natDegree_X_le
+  have hdeg : p.natDegree ≤ 3 := hp ▸ natDegree_mul_le_of_le (hX a)
+    (natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le (by simp)
+      ((hX (a * r)).trans one_le_two)) (natDegree_pow_le_of_le 2 (hX (a * r))))
+  rw [← sum_weighted_coeff p hdeg n hn, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkn := Finset.mem_range.mp hk
+  have hc := coeff_shifted_trinomial_pow a (a * r) (n - k) k p hp
+  rw [show k + (n - k) = n by omega] at hc
+  rw [hc, mul_pow, ← pow_sub_mul_pow a (show k ≤ n by omega)]
+  ring
+
 -- Multiplying by `1 - p` determines the series. The omitted geometric tail starts
 -- above degree `n` because both `p` and the series on the right are divisible by `X`.
 private theorem coeff_weighted_geom (p : Polynomial ℚ) (H : ℚ⟦X⟧)
@@ -216,21 +237,11 @@ public theorem sum_trinomialCoefficient_diagonal_alternating (n : ℕ) (hn : 0 <
     let S := ∑ k ∈ Finset.range (2 * n / 3 + 1),
       (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * (-1) ^ k
     (n % 4 = 1 ∨ n % 4 = 3 → S = 1) ∧ (n % 4 = 2 → S = -1) ∧ (n % 4 = 0 → S = 3) := by
-  have hp : diagonalPoly.natDegree ≤ 3 := by
-    unfold diagonalPoly
-    exact natDegree_add_le_of_degree_le ((natDegree_sub_le _ _).trans (by simp)) (by simp)
   have heq : (∑ k ∈ Finset.range (2 * n / 3 + 1),
       (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * (-1) ^ k) =
       1 - 2 * (if 2 ≤ n then evenGeomCoeff (n - 2) else 0) := by
-    rw [← coeff_diagonalGeom n hn, ← sum_weighted_coeff diagonalPoly hp n hn]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn := Finset.mem_range.mp hk
-    have hc := coeff_shifted_trinomial_pow 1 (-1) (n - k) k diagonalPoly
-      (by simp only [diagonalPoly, map_one, one_mul, map_neg]; ring)
-    rw [show k + (n - k) = n by omega, one_pow, mul_one] at hc
-    rw [hc, ← div_mul_eq_mul_div₀]
-    ring
+    rw [← coeff_diagonalGeom n hn, ← sum_weighted_trinomial_eq_coeff 1 (-1) diagonalPoly
+      (by simp only [diagonalPoly, map_one, one_mul, map_neg]; ring) n hn, one_pow, one_mul]
   dsimp only
   rw [heq]
   refine ⟨?_, ?_, ?_⟩
@@ -340,24 +351,10 @@ public theorem two_pow_mul_sum_trinomialCoefficient_diagonal_weighted (l : ℕ �
     (hl : ∀ n, l (n + 3) = 2 * l (n + 2) - 2 * l (n + 1) + 2 * l n) (n : ℕ) (hn : 0 < n) :
     2 ^ n * ∑ k ∈ Finset.range (2 * n / 3 + 1),
         (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) = l (3 * n) := by
-  have hp : doubledDiagonalPoly.natDegree ≤ 3 := by
-    unfold doubledDiagonalPoly
-    apply natDegree_add_le_of_degree_le
-    · apply natDegree_add_le_of_degree_le
-      · exact (natDegree_C_mul_le _ _).trans (by simp)
-      · exact (natDegree_C_mul_le _ _).trans (by simp)
-    · exact (natDegree_C_mul_le _ _).trans (by simp)
   rw [← coeff_doubledDiagonalGeom l hl0 hl1 hl2 hl n hn,
-    ← sum_weighted_coeff doubledDiagonalPoly hp n hn, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkn := Finset.mem_range.mp hk
-  have hc := coeff_shifted_trinomial_pow 2 2 (n - k) k doubledDiagonalPoly
-    (by simp only [doubledDiagonalPoly, map_ofNat]; ring)
-  rw [show k + (n - k) = n by omega, mul_assoc, ← pow_add,
-    show n - k + k = n by omega] at hc
-  rw [hc, ← mul_div_assoc]
-  ring
+    ← sum_weighted_trinomial_eq_coeff 2 1 doubledDiagonalPoly
+      (by simp only [doubledDiagonalPoly, mul_one, map_ofNat]; ring) n hn]
+  simp only [one_pow, mul_one]
 
 end
 
