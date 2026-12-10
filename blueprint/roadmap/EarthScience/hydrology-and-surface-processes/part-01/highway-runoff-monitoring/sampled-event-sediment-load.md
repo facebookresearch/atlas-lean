@@ -18,7 +18,7 @@ To evaluate this extension, start with mass and volume zero. For each row add $v
 
 ## When does the estimate equal the integral?
 
-Under a rectangular model, $Q=q_i$ and $C=c_i$ almost everywhere on each wet interval and $Q=0$ almost everywhere on dry intervals. The observation intervals partition the event interval up to endpoints, which have measure zero, so the event load is the sum of the integrals over the intervals. The integral of each constant product is its value times the duration. The sum is also exact if all row volumes are exact and each wet-row concentration is the true volume-weighted interval mean. A grab sample, or the product of separately averaged concentration and discharge, does not guarantee either condition.
+Under a rectangular model, $Q=q_i$ and $C=c_i$ almost everywhere on each wet interval and $Q=0$ almost everywhere on dry intervals. The observation intervals partition the event interval up to its endpoints, which have measure zero, so $CQ\,\mathbf 1_{[a,b]}=\sum_i CQ\,\mathbf 1_{I_i}$ almost everywhere, and the event load is the sum of the integrals over the intervals. The integral of each constant product is its value times the duration. The sum is also exact if all row volumes are exact and each wet-row concentration is the true volume-weighted interval mean. A grab sample, or the product of separately averaged concentration and discharge, does not guarantee either condition.
 
 For an illustrative two-row record, take durations 10 s and 30 s, discharges 0.2 and 0.1 m³/s, and concentrations 0.10 and 0.02 kg/m³. The accumulator passes through (2 m³, 0.20 kg) and ends at (5 m³, 0.26 kg). The estimated concentration is 0.052 kg/m³, or 52 mg/L, not the unweighted sample mean of 60 mg/L.
 
