@@ -170,6 +170,26 @@ private theorem sum_range_D₁_eq (f : ℕ → ℂ) {i : ℕ} (hi : D₁.natDegr
   rw [Polynomial.coeff_eq_zero_of_natDegree_lt this, zero_mul]
 
 
+/-- Assume `D₂.coeff 0 ≠ 0`, `a m k = 0` whenever `m < 0` or `k < 0`, and
+`e₁₂ m k = 0` whenever `0 ≤ m`, `0 ≤ k` and (`M ≤ m` or `M ≤ k`). If
+`D₁.natDegree ≤ n` and `M ≤ x`, then for every `c : ℂ` and `k : ℤ`,
+`∑ p ∈ range (n + 1), D₁.coeff p * (c * e₂ (x - p) k) = 0`. -/
+private theorem sum_D₁_mul_e₂_eq_zero (hD₂ : D₂.coeff 0 ≠ 0)
+    (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
+    (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
+        D₂ m k = 0)
+    (c : ℂ) {n : ℕ} (hn : D₁.natDegree ≤ n) {x : ℤ} (hx : (M : ℤ) ≤ x) (k : ℤ) :
+    ∑ p ∈ range (n + 1), D₁.coeff p * (c * e₂ A N₁ D₂ (x - p) k) = 0 := by
+  have : ∑ p ∈ range (n + 1), D₁.coeff p * (c * e₂ A N₁ D₂ (x - p) k) =
+      c * e₁₂ A N₁ D₁ D₂ x k := by
+    rw [sum_range_D₁_eq _ hn, e₁₂_eq_sum_e₂, mul_sum]
+    refine sum_congr rfl fun p _ => ?_
+    ring
+  rw [this, e₁₂_eq_sum_e₁]
+  refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun l _ => ?_)
+  rw [e₁_eq_zero hD₂ hsupp hrec hx, mul_zero]
+
+
 private theorem q_eq_zero (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠ 0)
     (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
     (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
@@ -191,54 +211,20 @@ private theorem q_eq_zero (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠
     rw [hq, sum_comm]
     refine Finset.sum_eq_zero fun r hr => ?_
     have hr' : r ≤ j := Nat.lt_succ_iff.mp (mem_range.mp hr)
-    have : ∑ p ∈ range (i + 1), D₁.coeff p * D₁.coeff r * e₂ A N₁ D₂ ((i : ℤ) +
-        j - p - r) k =
-        D₁.coeff r * e₁₂ A N₁ D₁ D₂ ((i : ℤ) + j - r) k := by
-      calc ∑ p ∈ range (i + 1), D₁.coeff p * D₁.coeff r * e₂ A N₁ D₂ ((i : ℤ) +
-          j - p - r) k
-          = ∑ p ∈ range (i + 1), D₁.coeff p * (D₁.coeff r * e₂ A N₁ D₂ ((i : ℤ)
-              + j - r - p) k) :=
-              by
-            refine sum_congr rfl fun p _ => ?_
-            rw [show (i : ℤ) + j - p - r = (i : ℤ) + j - r - p by ring]
-            ring
-        _ = ∑ p ∈ range (D₁.natDegree + 1), D₁.coeff p * (D₁.coeff r * e₂ A N₁
-            D₂ ((i : ℤ) + j - r
-            - p) k) :=
-            sum_range_D₁_eq _ hid
-        _ = D₁.coeff r * e₁₂ A N₁ D₁ D₂ ((i : ℤ) + j - r) k := by
-            rw [e₁₂_eq_sum_e₂, mul_sum]
-            refine sum_congr rfl fun p _ => ?_
-            ring
-    rw [this, e₁₂_eq_sum_e₁]
-    refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun l _ => ?_)
-    rw [e₁_eq_zero hD₂ hsupp hrec (by omega), mul_zero]
+    have hx : (M : ℤ) ≤ (i : ℤ) + j - r := by omega
+    refine Eq.trans (sum_congr rfl fun p _ => ?_)
+      (sum_D₁_mul_e₂_eq_zero hD₂ hsupp hrec (D₁.coeff r) hid hx k)
+    rw [show (i : ℤ) + j - p - r = (i : ℤ) + j - r - p by ring]
+    ring
   · have hjM : M ≤ j := (le_max_left _ _).trans hj
     have hjd : D₁.natDegree ≤ j := (le_max_right _ _).trans hj
     rw [hq]
     refine Finset.sum_eq_zero fun p hp => ?_
     have hp' : p ≤ i := Nat.lt_succ_iff.mp (mem_range.mp hp)
-    have : ∑ r ∈ range (j + 1), D₁.coeff p * D₁.coeff r * e₂ A N₁ D₂ ((i : ℤ) +
-        j - p - r) k =
-        D₁.coeff p * e₁₂ A N₁ D₁ D₂ ((i : ℤ) + j - p) k := by
-      calc ∑ r ∈ range (j + 1), D₁.coeff p * D₁.coeff r * e₂ A N₁ D₂ ((i : ℤ) +
-          j - p - r) k
-          = ∑ r ∈ range (j + 1), D₁.coeff r * (D₁.coeff p * e₂ A N₁ D₂ ((i : ℤ)
-              + j - p - r) k) :=
-              by
-            refine sum_congr rfl fun r _ => ?_
-            ring
-        _ = ∑ r ∈ range (D₁.natDegree + 1), D₁.coeff r * (D₁.coeff p * e₂ A N₁
-            D₂ ((i : ℤ) + j - p
-            - r) k) :=
-            sum_range_D₁_eq _ hjd
-        _ = D₁.coeff p * e₁₂ A N₁ D₁ D₂ ((i : ℤ) + j - p) k := by
-            rw [e₁₂_eq_sum_e₂, mul_sum]
-            refine sum_congr rfl fun r _ => ?_
-            ring
-    rw [this, e₁₂_eq_sum_e₁]
-    refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun l _ => ?_)
-    rw [e₁_eq_zero hD₂ hsupp hrec (by omega), mul_zero]
+    have hx : (M : ℤ) ≤ (i : ℤ) + j - p := by omega
+    refine Eq.trans (sum_congr rfl fun r _ => ?_)
+      (sum_D₁_mul_e₂_eq_zero hD₂ hsupp hrec (D₁.coeff p) hjd hx k)
+    ring
   · rw [hq]
     refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun r _ => ?_
     rw [e₂_eq_zero hD₁ hsupp hrec (by exact_mod_cast hk), mul_zero]
@@ -439,44 +425,24 @@ private theorem summable_norm_box (K C : ℝ) (hK : 0 ≤ K) (hC : 1 ≤ C)
     _ = K * ((m + 1) * ρ₁ ^ m) * ρ₂ ^ k := by
         rw [hρ₁, hρ₂, pow_add, mul_pow, mul_pow, mul_pow]; ring
 
-private theorem tsum_mul_monomial_eq_tsum_shift
-    (u : ℕ → ℕ → ℂ) (X Y : ℂ) (s t : ℕ) :
-    (∑' mk : ℕ × ℕ, u mk.1 mk.2 * X ^ mk.1 * Y ^ mk.2) * (X ^ s * Y ^ t) =
-      ∑' mk : ℕ × ℕ, (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 - t) * X ^
-          mk.1 * Y ^ mk.2
-          else 0) := by
-  rw [← tsum_mul_right]
-  have hinj : Function.Injective (fun mk : ℕ × ℕ => (mk.1 + s, mk.2 + t)) := by
-    intro x y hxy
-    simp only [Prod.mk.injEq] at hxy
-    exact Prod.ext (by omega) (by omega)
-  rw [← hinj.tsum_eq (f := fun mk : ℕ × ℕ =>
+/-- For `u : ℕ → ℕ → ℂ`, `X, Y : ℂ` and `s, t : ℕ`, the double series whose
+`(m, k)` term is `u (m - s) (k - t) * X ^ m * Y ^ k` when `s ≤ m` and `t ≤ k`,
+and `0` otherwise, has sum `σ` if and only if the series with `(m, k)` term
+`u m k * X ^ m * Y ^ k * (X ^ s * Y ^ t)` has sum `σ`. -/
+private theorem hasSum_shift_iff (u : ℕ → ℕ → ℂ) (X Y : ℂ) (s t : ℕ) {σ : ℂ} :
+    HasSum (fun mk : ℕ × ℕ =>
       (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 - t) * X ^ mk.1 * Y ^ mk.2
-          else 0))]
-  · refine tsum_congr fun mk => ?_
-    simp only [le_add_iff_nonneg_left, zero_le, and_self, ite_true,
-        Nat.add_sub_cancel, pow_add]
+          else 0)) σ ↔
+      HasSum (fun mk : ℕ × ℕ =>
+        u mk.1 mk.2 * X ^ mk.1 * Y ^ mk.2 * (X ^ s * Y ^ t)) σ := by
+  have hinj : Function.Injective (fun mk : ℕ × ℕ => (mk.1 + s, mk.2 + t)) :=
+    Function.Injective.prodMap (fun _ _ h => Nat.add_right_cancel h)
+      (fun _ _ h => Nat.add_right_cancel h)
+  rw [← hinj.hasSum_iff]
+  · refine Iff.of_eq (congrArg (HasSum · σ) (funext fun mk => ?_))
+    simp only [Function.comp_apply, le_add_iff_nonneg_left, zero_le, and_self,
+        ite_true, Nat.add_sub_cancel, pow_add]
     ring
-  · intro mk hmk
-    simp only [Function.mem_support, ne_eq, ite_eq_right_iff, not_forall,
-        exists_prop] at hmk
-    obtain ⟨⟨h1, h2⟩, _⟩ := hmk
-    exact ⟨(mk.1 - s, mk.2 - t), by simp only [Nat.sub_add_cancel h1,
-        Nat.sub_add_cancel h2]⟩
-
-private theorem summable_shift (u : ℕ → ℕ → ℂ) (X Y : ℂ) (s t : ℕ)
-    (hs : Summable (fun mk : ℕ × ℕ => u mk.1 mk.2 * X ^ mk.1 * Y ^ mk.2)) :
-    Summable (fun mk : ℕ × ℕ =>
-      (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 - t) * X ^ mk.1 * Y ^ mk.2
-          else 0)) := by
-  have hinj : Function.Injective (fun mk : ℕ × ℕ => (mk.1 + s, mk.2 + t)) := by
-    intro x y hxy
-    simp only [Prod.mk.injEq] at hxy
-    exact Prod.ext (by omega) (by omega)
-  refine (hinj.summable_iff (f := fun mk : ℕ × ℕ =>
-      (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 - t) * X ^ mk.1 * Y ^ mk.2
-          else 0)) ?_).mp
-          ?_
   · intro mk hmk
     simp only [Set.mem_range, not_exists] at hmk
     by_cases h : s ≤ mk.1 ∧ t ≤ mk.2
@@ -484,19 +450,22 @@ private theorem summable_shift (u : ℕ → ℕ → ℂ) (X Y : ℂ) (s t : ℕ)
         h.1,
         Nat.sub_add_cancel h.2, not_true_eq_false, not_false_eq_true])
     · simp only [ite_eq_right h]
-  · have : (fun mk : ℕ × ℕ => (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 -
-      t) * X ^ mk.1 * Y
-      ^ mk.2 else 0)) ∘
-        (fun mk : ℕ × ℕ => (mk.1 + s, mk.2 + t)) = fun mk : ℕ × ℕ => (u mk.1
-            mk.2 * X ^ mk.1 * Y ^
-            mk.2) * (X ^ s * Y ^ t) := by
-      funext mk
-      simp only [Function.comp_apply, le_add_iff_nonneg_left, zero_le, and_self,
-          ite_true,
-          Nat.add_sub_cancel, pow_add]
-      ring
-    rw [this]
-    exact hs.mul_right _
+
+private theorem tsum_mul_monomial_eq_tsum_shift
+    (u : ℕ → ℕ → ℂ) (X Y : ℂ) (s t : ℕ) :
+    (∑' mk : ℕ × ℕ, u mk.1 mk.2 * X ^ mk.1 * Y ^ mk.2) * (X ^ s * Y ^ t) =
+      ∑' mk : ℕ × ℕ, (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 - t) * X ^
+          mk.1 * Y ^ mk.2
+          else 0) := by
+  rw [← tsum_mul_right]
+  exact (tsum_eq_tsum_of_hasSum_iff_hasSum (hasSum_shift_iff u X Y s t)).symm
+
+private theorem summable_shift (u : ℕ → ℕ → ℂ) (X Y : ℂ) (s t : ℕ)
+    (hs : Summable (fun mk : ℕ × ℕ => u mk.1 mk.2 * X ^ mk.1 * Y ^ mk.2)) :
+    Summable (fun mk : ℕ × ℕ =>
+      (if s ≤ mk.1 ∧ t ≤ mk.2 then u (mk.1 - s) (mk.2 - t) * X ^ mk.1 * Y ^ mk.2
+          else 0)) :=
+  ((hasSum_shift_iff u X Y s t).mpr (hs.mul_right (X ^ s * Y ^ t)).hasSum).summable
 
 private theorem pow_mul_pow_mul_h (b₁ b₂ : ℂ) (p r n : ℕ) :
     b₁ ^ p * b₂ ^ r * h b₁ b₂ n =
