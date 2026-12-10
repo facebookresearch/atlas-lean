@@ -35,7 +35,8 @@ For $a_q = q_2$ the linear term vanishes, and the resulting quadratic in $u = \l
 
 ## Depends on
 
-- [Stability of coexistence in a smooth prey-switching model](stability-of-coexistence-in-a-smooth-prey-switching-model.md)
+- [Stable coexistence under a steep tradeoff](stable-coexistence-under-a-steep-tradeoff.md)
+- [Stability window under a shallow tradeoff](stability-window-under-a-shallow-tradeoff.md)
 
 ## Sources
 
