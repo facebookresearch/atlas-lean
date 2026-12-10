@@ -29941,6 +29941,7 @@
   "MathlibExt/GroupTheory/MaximalSubgroupsSpecial": {"to": "GroupTheory/finite-p-groups", "title": "p-groups with special maximal subgroups"},
   "MathlibExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Decision problems in free abelianized extensions"},
   "MathlibExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122": {"to": "GroupTheory/subgroup-embedding", "title": "Intersections of conjugate nilpotent subgroups"},
+  "MathlibExt/GroupTheory/MinimalNormal": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Centralizer dimension of locally finite groups"},
   "WantedExt/GroupTheory/McKayConjectureWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "McKay conjecture"},
   "WantedExt/GroupTheory/MetabelianHomologyFiniteRankKourovka10Problem37Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Homology of finitely generated metabelian groups"},
   "WantedExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Decision problems in free abelianized extensions"},
