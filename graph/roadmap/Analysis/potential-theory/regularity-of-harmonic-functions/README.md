@@ -7,7 +7,6 @@ estimates make harmonic functions rigid: bounded harmonic functions on $\mathbb{
 polynomial growth are polynomials, a harmonic function on a connected open set is determined by its derivatives at
 one point, and sequences bounded in $L^1$ on compact sets have subsequences converging with all their derivatives.
 
-- [Harmonic functions on open subsets of $\mathbb{R}^n$](harmonic-function.md)
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
@@ -20,8 +19,9 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 
 ## Related topics
 
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): classical harmonicity on the open sets considered here.
 - [Maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/README.md): the
-  mean-value property, the maximum principles and Harnack's inequality, on which these results rest.
+  mean-value property used here, as well as the maximum principles and Harnack's inequality.
 - [Liouville-type theorems](../../complex-analysis/entire-functions/liouville-type-theorems/README.md): the
   corresponding rigidity results for entire functions.
 - [Weak solutions of elliptic equations](../../partial-differential-equations/weak-solutions-of-elliptic-equations/README.md):

@@ -7,12 +7,15 @@ case $\alpha = 0$ included). Then $u = v$ on $\Omega$.
 
 ## Depends on
 
-- [Harmonic functions on open subsets of $\mathbb{R}^n$](harmonic-function.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md): the partial derivatives of every order exist.
+- [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the coordinate derivatives iterated in $\partial^\alpha$.
+- [Connected space](../../../Topology/general-topology/connectedness/connected-space.md): the open domain with its subspace topology.
 
 ## Proof depends on
 
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md): the set of points where all derivatives agree is open.
+- [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md): the common zero set of the differences of the derivatives is relatively closed.
 
 ## Related topics
 

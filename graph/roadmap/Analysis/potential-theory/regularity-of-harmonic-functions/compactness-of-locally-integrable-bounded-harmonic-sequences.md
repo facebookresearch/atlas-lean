@@ -11,14 +11,21 @@ $\partial^\alpha v_j \to \partial^\alpha u$ uniformly on every compact subset of
 
 ## Depends on
 
-- [Harmonic functions on open subsets of $\mathbb{R}^n$](harmonic-function.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md): the partial derivatives of every order exist.
+- [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the coordinate derivatives iterated in $\partial^\alpha$.
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Proof depends on
 
-- [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md): with the mean-value property, they bound the derivatives uniformly on compact sets.
 - [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md)
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md): the limit is harmonic.
+- [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md): on compact neighborhoods, the extracted limit is continuous.
+
+## Related topics
+
+- [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md): estimates in terms of the supremum on a ball.
 
 ## Sources
 

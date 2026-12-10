@@ -12,6 +12,12 @@ $$\sum_{|\alpha| \le k} c_\alpha (x - x_0)^\alpha \longrightarrow u(x) \qquad \t
 
 The set of real-analytic functions on $\Omega$ is written $C^\omega(\Omega)$.
 
+## Depends on
+
+- [Multi-index monomial](../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Euclidean space $\mathbb{R}^n$](../../function-spaces/sobolev-embedding-theorem/e.md)
+
 ## Sources
 
 - J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), §1.8, the paragraph defining real-analytic functions and $C^\omega(\Omega)$, p. 11, [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
