@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedMarkovUniquenessMulEMul.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a9f9d3e9066530cff2705bcda94931d48ad46b2a200e8c3f696ec3c4f2527a78", "rationale": "Moved `IsGenMarkovNumber`, `IsGenCohnMatrix` from WantedExt/NumberTheory/GeneralizedMarkovUniquenessWanted.lean when `mul_E_mul` was proved, preserving their names, definitions and statements. Also: Add a public coprime-triple witness characterization for generalized Markov numbers. Also: Expose the determinant-one property of generalized Cohn matrices for use in the index comparison. Also: proof refactor — factor the N * E * N identity out of IsGenCohnMatrix.mul_E_mul (quality pass); no statement or docstring changes."}
+  ]
+}
