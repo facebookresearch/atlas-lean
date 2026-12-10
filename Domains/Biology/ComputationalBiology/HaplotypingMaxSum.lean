@@ -33,7 +33,7 @@ for the first `k` sites. Sets of reads encode the origins equal to `true`.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.HaplotypingMaxSum
+namespace Domains.Biology.ComputationalBiology.HaplotypingMaxSum
 
 open Finset Cslib.Bioinformatics.Haplotyping
 
@@ -321,4 +321,4 @@ theorem eq_root_iff_isMEC {q : ℝ} (hq₀ : 0 < q) (hq : q < 1 / 2)
   exact ⟨fun he a b => (hle a b).trans he.ge, fun hmax =>
     le_antisymm (hle h r) (Finset.sup_le fun p _ => hmax p.1 p.2)⟩
 
-end Domains.Biology.Bioinformatics.HaplotypingMaxSum
+end Domains.Biology.ComputationalBiology.HaplotypingMaxSum
