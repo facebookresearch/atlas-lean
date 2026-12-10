@@ -94,7 +94,9 @@ jointly independent, not just pairwise independent.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.14, p. 46. -/
+version of August 26, 2025, §2.7, Exercise 2.14, p. 46. The exercise states the result at
+strength $d(C^\perp)-1$. It does not state the zero-dual case, included here with the convention
+$d(\{0\})=\infty$. -/
 theorem map_uniform_restrict_of_lt_dual_minDist [DecidableEq ι] [Fintype F]
     (C : LinearCode F ι) [Fintype C]
     (I : Finset ι) (hI : (I.card : ℕ∞) < (dual C).minDist) :
