@@ -229,9 +229,10 @@ private theorem iInf_expectedRowKL_eq_mutualInfoNats (P : ProbabilityMeasure X) 
     rw [expectedRowKL, lintegral_klDiv_eq_mutualInfoNats_add]
     exact le_self_add
 
-/-- **The actual output minimizes expected row divergence.** For an input distribution $P$ and
-channel $W$, the expected divergence from a row to the induced output law $WP$ equals
-$I(P,W)$ in nats. No other output reference law gives a smaller value.
+/-- **The actual output minimizes expected row divergence.** Let $W$ be a channel from a standard
+Borel input space $X$ to an output space $Y$, where $X$ is countable or $Y$ is countably
+generated. For an input distribution $P$, the expected divergence from a row to the induced
+output law $WP$ equals $I(P,W)$ in nats. No other output reference law gives a smaller value.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
