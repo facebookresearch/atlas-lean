@@ -54,7 +54,7 @@ def ready (M : TM0.Machine Γ Q) (v : Q × Option Γ) : Option (Label Γ Q) :=
     | .move .left => .shift q false
     | .move .right => .shift q true
 
-/-- **Stack-free dispatch instruction.** Branch on the pending label in finite control,
+/-- **Stack-free dispatch instruction.** Branch on the pending label using only the register,
 without peeking at or changing either stack.
 
 Source: construction for Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6,
@@ -77,14 +77,17 @@ def program (M : TM0.Machine Γ Q) : Label Γ Q →
   | .shift q right => .push (!right) (fun v => v.2.getD default) (.goto fun _ => .fetch q right)
   | .fetch q right => .pop right (fun _ x => (q, x)) (dispatch M)
 
-/-- **Two stacks suffice for tape execution.** This finite TM2 program compiles a TM0 transition
-table. Its stack alphabet is the source alphabet on both sides. During simulation stack `false`
-represents the left of the head and `true` the right, nearest cell on top. An empty pop supplies
-the source blank without removing a bottom marker. The register retains the source control state.
+/-- **Two stacks suffice for tape execution.** For a TM0 machine with a finite alphabet and a finite
+set of states, this finite TM2 program compiles its transition table. Its stack alphabet is the
+source alphabet on both sides. During simulation stack `false` represents the left of the head and
+`true` the right, nearest cell on top. An empty pop supplies the source blank without removing a
+bottom marker. The register retains the source control state.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 4,
 printed p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-We represent the protected bottom by the empty list; a stored blank is distinct from bottom. -/
+The exercise asks for a simulation by two protected stacks; this compiler and its register
+encoding are constructed here. We represent the protected bottom by the empty list; a stored blank
+is distinct from bottom. -/
 abbrev twoStackSimulator [Fintype Γ] [Fintype Q] (M : TM0.Machine Γ Q) : FinTM2 where
   K := Bool
   k₀ := false
@@ -120,7 +123,8 @@ head-relative tape.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 4,
 printed p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The readback is an observation of configurations, not an operation available to the program. -/
+The exercise does not define a readback; it is defined here. The readback is an observation of
+configurations, not an operation available to the program. -/
 def readback [Fintype Γ] [Fintype Q] (M : TM0.Machine Γ Q) (d : (twoStackSimulator M).Cfg) :
     TM0.Cfg Γ Q :=
   ⟨d.var.1, d.var.2.getD default, ListBlank.mk (d.stk false), ListBlank.mk (d.stk true)⟩
@@ -217,7 +221,9 @@ source states therefore gives the same verdict on both runs.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 4,
 printed p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The target's list order is top first, so `w.reverse` places the last letter of `w` on top. -/
+Erickson, Lecture 6, Exercise 4 asks for preservation of acceptance and rejection. Equality
+after reading back the final state and tape is proved here. The target receives the input in
+reverse order, with the last symbol on top for a nonempty word. -/
 theorem twoStackSimulator_eval (M : TM0.Machine Γ Q) (w : List Γ) :
     (eval (twoStackSimulator M).step (initList (twoStackSimulator M) w.reverse)).map (readback M) =
       eval (TM0.step M) (TM0.init w) := by
@@ -241,7 +247,9 @@ its saved source state satisfying the same test; this also applies to a rejectio
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 4,
 printed p. 17 (PDF p. 118), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The test is applied only to a terminal state, not to intermediate register values. -/
+Erickson, Lecture 6, Exercise 4 asks for preservation of acceptance and rejection; preservation
+of arbitrary terminal-state predicates is proved here. The test is applied only to a terminal
+state, not to intermediate register values. -/
 theorem twoStackSimulator_verdict_iff (M : TM0.Machine Γ Q) (w : List Γ) (P : Q → Prop) :
     (∃ d ∈ eval (twoStackSimulator M).step (initList (twoStackSimulator M) w.reverse), P d.var.1) ↔
       ∃ c ∈ eval (TM0.step M) (TM0.init w), P c.q := by
