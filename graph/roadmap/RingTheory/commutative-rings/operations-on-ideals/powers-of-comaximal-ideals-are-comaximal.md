@@ -8,15 +8,6 @@ Let $R$ be a ring, let $\mathfrak a$ and $\mathfrak b$ be comaximal ideals of $R
 
 Mathlib states this for all natural numbers $m$ and $n$, zero included (where $\mathfrak a^0 = R$), for left ideals of a unital semiring, possibly noncommutative, provided the first ideal is two-sided, as [Ideal.pow_sup_pow_eq_top](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L500 "Ideal.pow_sup_pow_eq_top").
 
-## Depends on
-
-- [Comaximal ideals](comaximal-ideals.md)
-- [Sum, intersection and product of two ideals](sum-intersection-product-of-ideals.md)
-
-## Proof depends on
-
-- [An ideal comaximal to two ideals is comaximal to their product](comaximal-with-product.md)
-
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of 1 September 2013 (13Ed1), author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf, Section 1, Exercise (1.14) (Chinese Remainder Theorem), part (3), p. 5, with its solution on p. 163.
