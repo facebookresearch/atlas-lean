@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/StringMatching/BoyerMoore/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe5814be10da47859b8a474ae977d168099a917e2c845a0bf4f5a81306218fb5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proof refactor — factor out Boyer-Moore match shift and main-case unfolding (quality pass); no statement or docstring changes.", "upstream_sha256": "9db7303693aec093228261e42c5cde876571864832e5857f02b9d050aa3a33ca"}
+  ]
+}
