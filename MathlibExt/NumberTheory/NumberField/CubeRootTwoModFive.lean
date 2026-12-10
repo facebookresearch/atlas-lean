@@ -28,7 +28,7 @@ open Polynomial Ideal
 /-- **Residue degrees $1$ and $2$ above five in the cube-root-of-two order.** Modulo $5$, the
 order $\mathbb Z[T]/(T^3-2)$ is the product of $\mathbb F_5$ and the quadratic field obtained
 by adjoining a root of $T^2+3T+4$ to $\mathbb F_5$. Thus the two residue fields have different
-degrees. The first factor corresponds to the root $3=-2$.
+degrees.
 
 Source: W. Stein, [*Algebraic Number Theory: A Computational Approach*](https://wstein.org/books/ant/ant.pdf), §9.2.2, p. 103, factorization modulo five. -/
 public theorem cubeRootTwo_mod_five :
