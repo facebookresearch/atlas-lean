@@ -6,6 +6,7 @@ $$c_\lambda^2 = \frac{n!}{|P_\lambda|\, |Q_\lambda|\, \dim V_\lambda}\, c_\lambd
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Row and column subgroups of a Young tableau](row-and-column-subgroups.md)
 - [Young projectors](young-projectors.md)
 - [Specht module $V_\lambda$](specht-module.md)

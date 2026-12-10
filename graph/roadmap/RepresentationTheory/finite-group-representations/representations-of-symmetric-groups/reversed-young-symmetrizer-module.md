@@ -8,6 +8,7 @@ with $S_n$ acting by left multiplication, is isomorphic as a representation of $
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Young projectors](young-projectors.md)
 - [Specht module $V_\lambda$](specht-module.md)
 

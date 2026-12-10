@@ -6,6 +6,7 @@ $$\dim V_\lambda = \frac{n!}{l_1!\, l_2! \cdots l_N!} \prod_{1 \le i < j \le N} 
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Specht module $V_\lambda$](specht-module.md)
 
 ## Proof depends on

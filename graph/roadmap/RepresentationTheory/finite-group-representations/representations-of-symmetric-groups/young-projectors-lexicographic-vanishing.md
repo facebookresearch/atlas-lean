@@ -8,6 +8,7 @@ that is, $a_\lambda\, \mathbb{C}[S_n]\, b_\mu = 0$.
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Young projectors](young-projectors.md)
 
 ## Sources

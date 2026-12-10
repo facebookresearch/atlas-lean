@@ -13,6 +13,7 @@ the sum running over the partitions $\mu$ of $n$ with $\mu \ge \lambda$, where $
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Permutation module $U_\lambda$](permutation-module.md)
 - [Specht module $V_\lambda$](specht-module.md)
 

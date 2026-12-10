@@ -8,6 +8,7 @@ of $\mathbb{C}[S_n]$, a complex representation of $S_n$ in which $g \in S_n$ act
 
 ## Depends on
 
+- [Partitions, Young diagrams and Young tableaux](young-diagrams-and-tableaux.md)
 - [Young projectors](young-projectors.md)
 
 ## Sources
