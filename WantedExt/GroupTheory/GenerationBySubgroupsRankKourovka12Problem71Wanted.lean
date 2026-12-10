@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.GenerationBySubgroupsRankKourovka12Problem71Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.71 (L.
-Ribes). UnsolvedMath record UM-00700889 (`KOU-12.71`), dataset ulamai/UnsolvedMath v1.8.0.
+Ribes). UnsolvedMath record UM-00700889 (`KOU-12.71`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `d` is `Group.rank` (the minimal number of generators); `A, B ≤ G` means subgroups of `G` isomorphic
 to `A` and `B`, which together generate `G`. The question is for all finite `A`, `B`; since `d(⟨A,

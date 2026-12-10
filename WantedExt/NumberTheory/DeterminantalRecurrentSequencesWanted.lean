@@ -25,8 +25,10 @@ public import MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo
 public import MathlibExt.NumberTheory.FibonacciPellCompositionSums
 public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesFibJacobsthalPellCompositionSums
 public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesOresmeToeplitzHessenbergDetFormulas
+public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesGibonacciMulAddEqCompositionSum
 public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesFibMulAddEqToeplitzHessenbergDetIff
 public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesFibLucasAddEqCompositionSum
+public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesGibonacciMulAddEqToeplitzHessenbergDetIff
 
 namespace MetaMathlibExt
 
@@ -53,74 +55,6 @@ public theorem_wanted composition_sum_succ_mul_two_zpow (n : ℕ) (hn : 1 ≤ n)
       if Odd n then 5 ^ ((n - 1) / 2) * (Nat.fib (n + 1) : ℚ)
       else 5 ^ ((n - 2) / 2) * (lucasNumber (n + 1) : ℚ)
 
-
-/-- **Multiples of a shifted Gibonacci sequence that are Toeplitz–Hessenberg determinants.** Let
-$y$ and $z$ be non-negative integers, not both zero, and let $(G_k)$ be the Gibonacci sequence
-with $G_0 = y$ and $G_1 = z$. For complex numbers $a, b, c, d$ and $n \ge 1$, let
-$u_n(a, b, c, d)$ be the determinant of the $n \times n$ matrix whose entry in row $i$ and column
-$j$ is $a$ if $j = i + 1$, is $(bp + c) d^p$ with $p = i - j + 1$ if $j \le i$, and is $0$ if
-$j > i + 1$. Let $m \ge 3$ and let $k$ be a nonzero complex number. There are complex numbers
-$a, b, c, d$ with $k G_{n+m} = u_n(a, b, c, d)$ for every $n \ge 1$ if and only if there is a
-complex number $D$ with $D^2 = (-1)^m (y^2 + yz - z^2)$ and
-$k = (G_{m+2} + G_m + 2D) / G_{m+1}^2$.
-
-This is the uniqueness part of Theorem 2 of the source. The case $k = 0$ is excluded: there any
-$a, b, c$ with $d = 0$ work trivially, since $u_n(a, b, c, 0) = 0$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 2 (`integers-2025-A97-thm-2`). -/
-public theorem_wanted gibonacci_mul_add_eq_toeplitzHessenberg_det_iff (y z : ℤ) (hy : 0 ≤ y)
-    (hz : 0 ≤ z) (hyz : y ≠ 0 ∨ z ≠ 0) (m : ℕ) (hm : 3 ≤ m) (k : ℂ) (hk : k ≠ 0) :
-    (∃ a b c d : ℂ, ∀ n : ℕ, 1 ≤ n →
-      k * (gibonacciNumber y z (n + m) : ℂ) =
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then
-            (if (i : ℕ) + 1 - (j : ℕ) = 0 then a
-              else (b * (((i : ℕ) + 1 - (j : ℕ) : ℕ) : ℂ) + c) * d ^ ((i : ℕ) + 1 - (j : ℕ)))
-          else 0)) ↔
-      ∃ D : ℂ, D ^ 2 = (-1) ^ m * ((y : ℂ) ^ 2 + y * z - z ^ 2) ∧
-        k = ((gibonacciNumber y z (m + 2) : ℂ) + gibonacciNumber y z m + 2 * D) /
-          (gibonacciNumber y z (m + 1) : ℂ) ^ 2
-
-/-- **Subsequences $G_{\ell n + m}$ of a Gibonacci sequence as composition sums.** Let $y$ and $z$
-be non-negative integers, not both zero, let $(G_k)$ be the Gibonacci sequence with $G_0 = y$
-and $G_1 = z$, and let $L_k$ be the Lucas numbers. Let $\ell \ge 1$, $m \ge 0$ and $n \ge 1$, and
-let $E$ be a complex number with $E^2 = (-1)^\ell G_\ell (G_\ell - L_\ell y) + y^2$ if $m$ is
-even and $E^2 = (-1)^\ell G_{\ell+1} (G_{\ell+1} - L_\ell z) + z^2$ if $m$ is odd. Write
-$A = L_\ell G_{\ell+m} - 2(-1)^\ell G_m + 2E$ and $B = (-1)^{\ell+1} G_m + E$, and assume that
-$m \ge \ell + 2$ or $G_{\ell+m} B \ne 0$. Then
-$$G_{\ell n + m} = \frac{A^{n-1}}{G_{\ell+m}^{n-2} B^n} \sum_c \left(-\frac{B^2}{A}\right)^{n-r}
-\prod_{i=1}^{r} (E c_i - (-1)^\ell G_m),$$
-where the sum runs over all compositions $c = (c_1, \dots, c_r)$ of $n$ (tuples of positive
-integers with $c_1 + \dots + c_r = n$) and $r$ is the number of parts of $c$.
-
-This is identity (35) of the source; for $0 \le m \le \ell + 1$ the condition $G_{\ell+m} B \ne 0$
-is the source's sufficient condition.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 3 (`integers-2025-A97-thm-3`). -/
-public theorem_wanted gibonacci_mul_add_eq_composition_sum (y z : ℤ) (hy : 0 ≤ y) (hz : 0 ≤ z)
-    (hyz : y ≠ 0 ∨ z ≠ 0) (ℓ m : ℕ) (hℓ : 1 ≤ ℓ) (E : ℂ)
-    (hE : E ^ 2 = if Even m then
-        (-1) ^ ℓ * (gibonacciNumber y z ℓ : ℂ) *
-          ((gibonacciNumber y z ℓ : ℂ) - lucasNumber ℓ * y) + (y : ℂ) ^ 2
-      else
-        (-1) ^ ℓ * (gibonacciNumber y z (ℓ + 1) : ℂ) *
-          ((gibonacciNumber y z (ℓ + 1) : ℂ) - lucasNumber ℓ * z) + (z : ℂ) ^ 2)
-    (hm : ℓ + 2 ≤ m ∨
-      (gibonacciNumber y z (ℓ + m) : ℂ) * ((-1) ^ (ℓ + 1) * gibonacciNumber y z m + E) ≠ 0)
-    (n : ℕ) (hn : 1 ≤ n) :
-    (gibonacciNumber y z (ℓ * n + m) : ℂ) =
-      ((lucasNumber ℓ : ℂ) * gibonacciNumber y z (ℓ + m) -
-          2 * (-1) ^ ℓ * gibonacciNumber y z m + 2 * E) ^ (n - 1) /
-        ((gibonacciNumber y z (ℓ + m) : ℂ) ^ ((n : ℤ) - 2) *
-          ((-1) ^ (ℓ + 1) * (gibonacciNumber y z m : ℂ) + E) ^ n) *
-      ∑ c : Composition n,
-        (-((-1) ^ (ℓ + 1) * (gibonacciNumber y z m : ℂ) + E) ^ 2 /
-          ((lucasNumber ℓ : ℂ) * gibonacciNumber y z (ℓ + m) -
-            2 * (-1) ^ ℓ * gibonacciNumber y z m + 2 * E)) ^ (n - c.length) *
-        ∏ i : Fin c.length,
-          (E * (c.blocksFun i : ℂ) - (-1) ^ ℓ * gibonacciNumber y z m)
 
 
 end

@@ -11,7 +11,8 @@ Portions of this file are adapted from:
 
 `lean/ComparatorChallenges/SubsphereCurrent.lean` (OpenAI, openai/math at
 3344da59991ed94f9ba711217b29c1d760badfa6):
-Copyright (c) OpenAI. Licensed under the Apache License, Version 2.0
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
 Adapted portions: the spherical normalization, affine and weighted test definitions,
 and the fixed-stream data, row law, recursion, terminal mixture, Borel rules and suffix.

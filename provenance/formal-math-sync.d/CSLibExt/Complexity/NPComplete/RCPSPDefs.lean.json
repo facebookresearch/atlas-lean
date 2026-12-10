@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/RCPSPDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "104d26aa4d1b53b6fdf6a7dc924206166138fe643474c077fd6a9ff76e1458f8", "rationale": "Moved `RCPSPInstance`, `WellFormed`, `RCPSPFeasible`, `rcpspDec` from WantedExt/Complexity/NPComplete/RCPSPWanted.lean, preserving their names and definitions."}
-  ]
-}

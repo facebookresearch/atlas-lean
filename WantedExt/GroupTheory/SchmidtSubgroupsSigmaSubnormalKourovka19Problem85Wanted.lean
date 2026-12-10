@@ -17,7 +17,7 @@ then there is a normal `σ`-nilpotent subgroup `N ≤ G` such that `G / N` is cy
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 public import WantedExt.GroupTheory.SchmidtSubgroupsPrimeSubnormalKourovka18Problem30Wanted
 
 @[expose] public section
@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SchmidtSubgroupsSigmaSubnormalKourovka19Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.85 (A. N.
-Skiba). UnsolvedMath record UM-00701633 (`KOU-19.85`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701633 (`KOU-19.85`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A partition `σ` of the primes is a family `σ : I → Set ℕ` of nonempty, pairwise disjoint sets of
 primes covering all primes; a positive integer (a finite group) is `σ`-primary when its prime
@@ -38,7 +39,7 @@ nilpotent (`IsSchmidtSubgroup` of the Kourovka 18.30 entry, reused here); a fini
 `σ`-nilpotent when it is a direct product of `σ`-primary groups (an internal direct product of
 finitely many normal `σ`-primary subgroups). `G / N` cyclic is written as `G = ⋃ₖ gᵏ N` for some
 `g`. Every partition `σ` is quantified. The `σ`-definitions are the shared ones in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
