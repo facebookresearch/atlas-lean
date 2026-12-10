@@ -368,7 +368,8 @@ theorem finrank_periods_hodgeTateAction_eq_finsum :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hdB, ← hdC, Module.finrank_mul_finrank]
 
-/-- **`Σᵢ hᵢ ≤ dim_{ℚ_p} V`**, for `K` finite over `ℚ_p` and a finite-dimensional `V`. -/
+/-- **$\sum_i h_i \le \dim_{\mathbb{Q}_p} V$**, for $K$ finite over $\mathbb{Q}_p$ and a
+finite-dimensional $V$. -/
 theorem finsum_hodgeTateNumber_le : ∑ᶠ i, ρ.hodgeTateNumber K i ≤ Module.finrank ℚ_[p] V := by
   rw [← finrank_periods_hodgeTateAction_eq_finsum K ρ]
   exact finrank_periods_hodgeTateAction_le K ρ
