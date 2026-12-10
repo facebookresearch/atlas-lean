@@ -28,6 +28,9 @@ the set of Lorentzian polynomials (Brändén and Huh, *Lorentzian polynomials*, 
 * `IsRayleigh c f`: the `c`-Rayleigh property (Brändén and Huh, Definition 2.18), stated for
   iterated directional derivatives in nonnegative directions;
 * `posCone`: the nonzero vectors with nonnegative entries.
+
+It also equips `H n d` with the additive group and real vector space structures of the
+homogeneous submodule.
 -/
 
 @[expose] public section
@@ -37,6 +40,16 @@ namespace MathlibExt.Combinatorics.Lorentzian
 set_option autoImplicit false
 
 open MvPolynomial Matrix
+
+open MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials
+
+/-- The additive group structure of `H n d`, inherited from the homogeneous submodule. -/
+noncomputable instance H.instAddCommGroup (n d : ℕ) : AddCommGroup (H n d) :=
+  inferInstanceAs (AddCommGroup (homogeneousSubmodule (Fin n) ℝ d))
+
+/-- The real vector space structure of `H n d`, inherited from the homogeneous submodule. -/
+noncomputable instance H.instModule (n d : ℕ) : Module ℝ (H n d) :=
+  inferInstanceAs (Module ℝ (homogeneousSubmodule (Fin n) ℝ d))
 
 variable {σ : Type*}
 

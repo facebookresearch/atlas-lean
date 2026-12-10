@@ -290,14 +290,6 @@ theorem isHomogeneous_shiftOp {f : MvPolynomial σ ℝ} {d : ℕ} (hf : f.IsHomo
   rw [Lorentzian.shiftOp, smul_eq_C_mul]
   exact hf.add ((isHomogeneous_X_mul_pderiv hf i j).C_mul θ)
 
-/-- The additive group structure of `H n d`, inherited from the homogeneous submodule. -/
-noncomputable instance H.instAddCommGroup (n d : ℕ) : AddCommGroup (H n d) :=
-  inferInstanceAs (AddCommGroup (homogeneousSubmodule (Fin n) ℝ d))
-
-/-- The real vector space structure of `H n d`, inherited from the homogeneous submodule. -/
-noncomputable instance H.instModule (n d : ℕ) : Module ℝ (H n d) :=
-  inferInstanceAs (Module ℝ (homogeneousSubmodule (Fin n) ℝ d))
-
 /-- The operator `1 + θ wᵢ ∂ⱼ` as a linear endomorphism of `H n d` (Brändén and Huh,
 *Lorentzian polynomials*, Ann. of Math. 192 (2020), Lemma 2.8 and Proposition 2.7). -/
 noncomputable def shiftOpH {n d : ℕ} (θ : ℝ) (i j : Fin n) : H n d →ₗ[ℝ] H n d where
