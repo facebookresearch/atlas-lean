@@ -25,9 +25,9 @@ quantifier over a `Πₙ` relation, `Πₙ₊₁` adds one universal quantifier 
 a `Σₙ` relation, and `Δₙ = Σₙ ∩ Πₙ`. This file defines the hierarchy,
 proves closure under computable precomposition, the interleaving inclusions
 (`Σₙ ⊆ Πₙ₊₁`, `Πₙ ⊆ Σₙ₊₁`, hence `Σₙ ⊆ Σₙ₊₁` and `Πₙ ⊆ Πₙ₊₁`), and
-`Σ₁ = RE`. The hard parts — strictness of the hierarchy and Post's jump
-characterisation — are registered as wanted theorems in
-`WantedExt/TheoryOfComputation/HierarchyStrictness.lean` and
+`Σ₁ = RE`. Strictness of the hierarchy is proved in
+`CSLibExt/TheoryOfComputation/HierarchyStrictness.lean`; Post's jump
+characterisation is registered as a wanted theorem in
 `WantedExt/TheoryOfComputation/PostJumpCharacterisation.lean`.
 -/
 
