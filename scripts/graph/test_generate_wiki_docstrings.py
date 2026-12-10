@@ -447,6 +447,28 @@ class Citations(unittest.TestCase):
         page = self._page(["[O. Gorodetsky, *Rigidity of averages*](https://arxiv.org/abs/2608.05191)."])
         self.assertIn("origin: cited\n", page)
 
+    def test_a_bibliography_citation_keeps_the_locator_and_links_the_cited_edition(self) -> None:
+        doc = ("A result.\n\n"
+               "Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a survey*\n"
+               "(§1.1, (1.2), p. 3)][toth2021menon].")
+        statement, citations = wiki.split_docstring(doc)
+        self.assertEqual(statement, "A result.")
+        page = self._page(citations)
+        self.assertIn("origin: cited\n", page)
+        self.assertIn("(§1.1, (1.2), p. 3)](<https://arxiv.org/pdf/2110.07271v1>)", page)
+        self.assertNotIn("[toth2021menon]", page)
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        self.assertIn('<a href="https://arxiv.org/pdf/2110.07271v1">', parser.convert(page))
+
+    def test_unknown_key_is_reported(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Unknown citation key nonexistent2026"):
+            self._page(["[N. Author, *A work*][nonexistent2026]."])
+
+    def test_citation_syntax_in_code_is_left_alone(self) -> None:
+        example = "Use `[label][nonexistent2026]` in a docstring."
+        self.assertEqual(wiki.resolve_citation(example), example)
+
     def test_link_syntax_in_code_is_no_link(self) -> None:
         self.assertNotIn("origin:", self._page(["INTEGERS 25 (2025), Section 1 (definition of `S^[m](n)`)."]))
 
