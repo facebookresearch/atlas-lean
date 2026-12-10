@@ -29,7 +29,7 @@ progressions. Both theorems of Green–Tao assert infinitely many progressions o
 prove that conclusion as well, both with unbounded starting points and as the infinitude of the
 set of pairs `(a, d)`.
 
-Following Section 9 of Conlon–Fox–Zhao, we combine
+Following Section 8 of Conlon–Fox–Zhao (Section 10 for the relative density form), we combine
 
 * the relative Szemerédi theorem on `ZMod N` (`RelativeSzemeredi.relative_szemeredi`);
 * the pseudorandom majorant of the `W`-tricked primes (`exists_prime_majorant`);
