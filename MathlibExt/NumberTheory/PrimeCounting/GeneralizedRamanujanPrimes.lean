@@ -77,6 +77,7 @@ private lemma eventually_gap (m : ℕ) : ∀ c : ℝ, 0 < c → c < 1 →
 /-- **Generalized Ramanujan primes.** For $0<c<1$ and every positive integer $n$, there is a
 least natural number $R$ such that $(cx,x]$ contains at least $n$ primes for all real $x\ge R$.
 This $R$ is prime, and $\pi(R)-\pi(cR)=n$, where $\pi(y)$ counts primes at most $y$.
+
 Source: Amersi, Beckwith, Miller, Ronan and Sondow, *Generalized Ramanujan Primes*, §1 and
 Theorem 2.2. -/
 public theorem exists_isVPRamanujanNumber_prime_eq (c : ℝ) (hc : 0 < c) (hc₁ : c < 1)
