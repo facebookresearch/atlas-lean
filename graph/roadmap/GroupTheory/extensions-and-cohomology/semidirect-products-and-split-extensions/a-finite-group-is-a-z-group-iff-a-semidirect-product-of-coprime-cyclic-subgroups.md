@@ -2,10 +2,6 @@
 
 Let $G$ be a finite group. Then $G$ is a Z-group (every Sylow subgroup of $G$ is cyclic) if and only if there exist subgroups $N$ and $H$ of $G$ and a homomorphism $\varphi\colon H \to \operatorname{Aut}(N)$ such that $N$ and $H$ are cyclic, their orders $|N|$ and $|H|$ are coprime, and $G$ is isomorphic to the semidirect product $N \rtimes_\varphi H$.
 
-## Remarks
-
-The source's claims beyond the statement above. Conrad gives the factors as “$G\cong G'\rtimes(G/G')$ where $G'$ and $G/G'$ are both cyclic with relatively prime orders” (*Semidirect products*, Remark 10.3, p. 23, citing Isaacs).
-
 ## Sources
 
 - K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Remark 10.3, p. 23.
