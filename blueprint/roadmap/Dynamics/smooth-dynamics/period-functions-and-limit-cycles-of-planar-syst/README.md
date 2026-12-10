@@ -1,5 +1,6 @@
 # Period functions and limit cycles of planar systems
 
+- [A curve turning at angular speed bounded away from zero returns to its initial ray](exists-pos-mul-eq-of-le-abs-im-div.md)
 - [The equivariant vector field iz + (z z̄)^n z^(k+1)](field.md)
 - [Global solutions of the equivariant planar vector field](is-solution.md)
 - [Periodic orbits of minimal period for the equivariant planar field](has-period.md)
@@ -14,6 +15,6 @@
 - [Gasull’s question on limit cycles of trigonometric Abel equations](max-three-limit-cycles.md)
 - [Trigonometric Abel equations with linear coefficients have at most three limit cycles](max-three-limit-cycles-holds.md)
 
-- [At most two limit cycles in the quintic Liénard model](quintic-lienard-at-most-two-limit-cycles.md)
+- [At most two limit cycles in the quintic Liénard model, as a statement](quintic-lienard-at-most-two-limit-cycles.md)
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)

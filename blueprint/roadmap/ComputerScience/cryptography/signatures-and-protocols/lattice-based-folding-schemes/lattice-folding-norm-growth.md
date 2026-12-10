@@ -1,19 +1,22 @@
 # Worst-case norm bounds for folding lattice witnesses without norm reduction
 
-Let witnesses satisfy $\|w_1\|_\infty,\|w_2\|_\infty\le B$ and fold as $w=w_1+rw_2$ with $r\in\mathcal{C}$, $\|r\|_{\mathrm{op}}\le\gamma$. Then $\|w\|_\infty\le(1+\gamma)B$. Without norm reduction, folding two previously folded witnesses at each of $k$ levels keeps the norm at most $(1+\gamma)^{k}B$, and folding a running witness with fresh witnesses of norm at most $B$ for $k$ steps keeps it at most $(1+k\gamma)B$. Ajtai commitments are binding, under Module-SIS, only for openings whose norm is below a bound $\beta$ fixed by the parameters, so these inequalities give a sufficient condition: if $(1+\gamma)^{k}B<\beta$, respectively $(1+k\gamma)B<\beta$, every folded witness is guaranteed to stay in the binding range for that many levels or steps. They are worst-case upper bounds, not limits on how far folding can actually go: the norms reached can be much smaller (folding zero witnesses never increases the norm), but beyond these budgets no norm guarantee follows from the folding alone. This is why LatticeFold precedes each fold by a base-$b$ decomposition of the witnesses together with a range proof, keeping the folded witness below the same bound at every step.
+Let $q,j,m$ be natural numbers with $q>0$, put $R_q=(\mathbb Z/q\mathbb Z)[X]/(X^{2^j}+1)$, and let
+$\mathcal C$ be a finite strong sampling set in $R_q$. Write $\|w\|_\infty$ for the largest absolute
+centered coefficient among the entries of a witness $w\in R_q^m$, taking it to be zero for an empty
+vector. Let $B,\gamma\ge 0$ and suppose multiplication by the centered integral lift of each
+challenge in $\mathcal C$ has coefficient operator norm at most $\gamma$.
 
-## Proof sketch
+A fold of two witnesses $u,v$ of norm at most $B$ has $\|u+rv\|_\infty\le (1+\gamma)B$ for every
+$r\in\mathcal C$. In a binary tree with leaves of norm at most $B$, where each parent folds its
+children with a challenge from $\mathcal C$, every node at level $k$ has norm at most
+$(1+\gamma)^k B$, counting the leaves as level zero. If a running witness starts with norm at most
+$B$ and each step folds in a fresh witness of norm at most $B$ using a challenge from $\mathcal C$,
+its norm after $k$ steps is at most $(1+k\gamma)B$.
 
-Apply $\|w_1+rw_2\|_\infty\le\|w_1\|_\infty+\|r\|_{\mathrm{op}}\|w_2\|_\infty$ inductively. Separately, extraction of earlier witnesses from later ones multiplies by inverses of challenge differences, whose norms can be large, so a norm bound on the final witness alone does not bound the extracted witnesses; this is why LatticeFold proves the range of the inputs directly.
-
-## Depends on
-
-- [Strong sampling sets of short challenges in power-of-two cyclotomic rings](short-challenge-sets.md)
-
-## Proof depends on
-
-- [Relaxed binding of Ajtai commitments with challenge-difference openings](ajtai-relaxed-binding.md)
+For any real threshold $\beta$, if $(1+\gamma)^k B<\beta$, every node through level $k$ has norm
+strictly below $\beta$. If $(1+k\gamma)B<\beta$, every running witness through step $k$ has norm
+strictly below $\beta$.
 
 ## Sources
 
-- Dan Boneh, Binyi Chen, "LatticeFold: A Lattice-based Folding Scheme and its Applications to Succinct Proof Systems", ASIACRYPT (2025), IACR ePrint 2024/257, Section 1 (contributions).
+- Dan Boneh, Binyi Chen, "LatticeFold: A Lattice-based Folding Scheme and its Applications to Succinct Proof Systems", ASIACRYPT (2025), IACR ePrint 2024/257, Section 1 (contributions); the explicit bounds are derived; the source states the growth qualitatively.

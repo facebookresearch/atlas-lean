@@ -72,25 +72,8 @@ theorem homGroupModule_smul_apply (B : ModuleCat.{v} R) (C : AddCommGrpCat.{v})
     (r • f).hom x = f.hom (r.unop • x) := by
   let := homGroupModule R B C
   let : Module R ((forget₂ (ModuleCat R) AddCommGrpCat).obj B) := B.isModule
-  let : Module Rᵈᵐᵃ
-      (((forget₂ (ModuleCat R) AddCommGrpCat).obj B) →+ C) := inferInstance
-  let ρ : Rᵐᵒᵖ →+* Rᵈᵐᵃ :=
-    { toFun := fun r => show Rᵈᵐᵃ from r
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-  let : Module Rᵐᵒᵖ
-      (((forget₂ (ModuleCat R) AddCommGrpCat).obj B) →+ C) :=
-    Module.compHom _ ρ
-  let e := AddCommGrpCat.homAddEquiv
-    (M := (forget₂ (ModuleCat R) AddCommGrpCat).obj B) (N := C)
-  have hs : (r • f).hom = (ρ r) • f.hom := by
-    change e (e.symm ((ρ r) • f.hom)) = (ρ r) • f.hom
-    exact e.apply_symm_apply ((ρ r) • f.hom)
-  exact (congrArg (fun g :
-      (((forget₂ (ModuleCat R) AddCommGrpCat).obj B) →+ C) => g x) hs).trans
-    (DomMulAct.smul_addMonoidHom_apply (ρ r) f.hom x)
+  change ((show Rᵈᵐᵃ from r) • f.hom) x = _
+  exact DomMulAct.smul_addMonoidHom_apply (show Rᵈᵐᵃ from r) f.hom x
 
 /-- The Hom products carry the right-R precomposition action. -/
 def homCochainModule (n : ℤ) :
@@ -108,10 +91,7 @@ theorem homCochainModule_smul_v (n : ℤ) (r : Rᵐᵒᵖ)
     (p q : ℤ) (hpq : p + n = q) (x : Q.X (-p)) :
     letI := homCochainModule R Q I n
     ((r • z).v p q hpq).hom x = (z.v p q hpq).hom (r.unop • x) := by
-  let := homCochainModule R Q I n
-  let : Module R ((moduleHomDomainCochain R Q).X p) := (Q.X (-p)).isModule
-  change ((show Rᵈᵐᵃ from r) • (z.v p q hpq).hom) x = _
-  exact DomMulAct.smul_addMonoidHom_apply (show Rᵈᵐᵃ from r) (z.v p q hpq).hom x
+  exact homGroupModule_smul_apply R (Q.X (-p)) (I.X q) r (z.v p q hpq) x
 
 /-- The product component, with its right-R linearity. -/
 def homCochainEval (n p q : ℤ) (hpq : p + n = q) :
@@ -139,6 +119,32 @@ theorem homCochainEval_apply (n p q : ℤ) (hpq : p + n = q)
       homGroupModule R (Q.X (-p)) (I.X q)
     homCochainEval R Q I n p q hpq z = z.v p q hpq := rfl
 
+/-- Let `z` be a Hom cochain of degree `n`, `r : Rᵐᵒᵖ`, and `hpq : p + n = q`. For an
+`R`-linear map `u : A ⟶ Q.X (-p)` and `x : A`, evaluating `(r • z).v p q hpq` at `u x`
+equals evaluating `z.v p q hpq` at `u (r.unop • x)`. -/
+private theorem homCochainModule_smul_v_comp (n : ℤ) (r : Rᵐᵒᵖ)
+    (z : CochainComplex.HomComplex.Cochain (moduleHomDomainCochain R Q) I n)
+    (p q : ℤ) (hpq : p + n = q) {A : ModuleCat.{v} R} (u : A ⟶ Q.X (-p)) (x : A) :
+    letI := homCochainModule R Q I n
+    ((r • z).v p q hpq).hom (u.hom x) = (z.v p q hpq).hom (u.hom (r.unop • x)) := by
+  rw [u.hom.map_smul]
+  exact homCochainModule_smul_v R Q I n r z p q hpq (u.hom x)
+
+/-- A cochain `w` equals `r • w'` when, for all `p q` with `p + n = q` and all `x`,
+the component `w.v p q` at `x` equals the component `w'.v p q` at `r.unop • x`. -/
+private theorem homCochain_eq_smul_of_v (n : ℤ) (r : Rᵐᵒᵖ)
+    (w w' : CochainComplex.HomComplex.Cochain (moduleHomDomainCochain R Q) I n)
+    (h : ∀ (p q : ℤ) (hpq : p + n = q) (x : Q.X (-p)),
+      (w.v p q hpq).hom x = (w'.v p q hpq).hom (r.unop • x)) :
+    letI := homCochainModule R Q I n
+    w = r • w' := by
+  apply CochainComplex.HomComplex.Cochain.ext
+  intro p q hpq
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro x
+  exact (h p q hpq x).trans (homCochainModule_smul_v R Q I n r w' p q hpq x).symm
+
 /-- Linearity of the original-group total Hom differential. -/
 theorem homCochainDifferential_smul (n m : ℤ) (r : Rᵐᵒᵖ)
     (z : CochainComplex.HomComplex.Cochain (moduleHomDomainCochain R Q) I n) :
@@ -153,24 +159,13 @@ theorem homCochainDifferential_smul (n m : ℤ) (r : Rᵐᵒᵖ)
       ((homCochainComplex (moduleHomUnderlyingChain R Q) I).X m) :=
     homCochainModule R Q I m
   by_cases hnm : n + 1 = m
-  · apply CochainComplex.HomComplex.Cochain.ext
-    intro p q hpq
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro x
+  · apply homCochain_eq_smul_of_v R Q I m r
+    intro p q hpq (x : (moduleHomDomainCochain R Q).X p)
     let : Module R ((moduleHomDomainCochain R Q).X p) := (Q.X (-p)).isModule
-    let : Module R ((moduleHomDomainCochain R Q).X (p + 1)) := (Q.X (-(p + 1))).isModule
     have hL := congrArg (fun a : (moduleHomDomainCochain R Q).X p ⟶ I.X q => a.hom x)
       (homCochainComplex_d_v (moduleHomUnderlyingChain R Q) I n m hnm (r • z) p q hpq)
     have hR := congrArg (fun a : (moduleHomDomainCochain R Q).X p ⟶ I.X q => a.hom (r.unop • x))
       (homCochainComplex_d_v (moduleHomUnderlyingChain R Q) I n m hnm z p q hpq)
-    have hA := homCochainModule_smul_v R Q I m r
-      (((homCochainComplex (moduleHomUnderlyingChain R Q) I).d n m).hom z) p q hpq x
-    have hQ : ((moduleHomDomainCochain R Q).d p (p + 1)).hom (r.unop • x) =
-        r.unop • ((moduleHomDomainCochain R Q).d p (p + 1)).hom x := by
-      change (Q.d (-p) (-(p + 1))).hom (r.unop • x) =
-        r.unop • (Q.d (-p) (-(p + 1))).hom x
-      exact (Q.d (-p) (-(p + 1))).hom.map_smul r.unop x
     have hc :
         ((moduleHomDomainCochain R Q).d p (p + 1) ≫ (r • z).v (p + 1) q (by omega) +
           m.negOnePow • ((r • z).v p (q - 1) (by omega) ≫ I.d (q - 1) q)).hom x =
@@ -179,19 +174,14 @@ theorem homCochainDifferential_smul (n m : ℤ) (r : Rᵐᵒᵖ)
       simp only [AddCommGrpCat.hom_add, AddMonoidHom.add_apply, AddCommGrpCat.hom_comp,
         AddMonoidHom.comp_apply, Units.smul_def, AddCommGrpCat.hom_zsmul,
         AddMonoidHom.zsmul_apply]
-      let dx : Q.X (-(p + 1)) :=
-        ((moduleHomDomainCochain R Q).d p (p + 1)).hom x
-      have hPre := homCochainModule_smul_v R Q I n r z
-        (p + 1) q (by omega) dx
-      have hFirst := hPre.trans
-        (congrArg (fun y : Q.X (-(p + 1)) =>
-          (z.v (p + 1) q (by omega)).hom y) hQ.symm)
+      have hFirst := homCochainModule_smul_v_comp R Q I n r z
+        (p + 1) q (by omega) (Q.d (-p) (-(p + 1))) x
       have hComponent := homCochainModule_smul_v R Q I n r z
         p (q - 1) (by omega) (show Q.X (-p) from x)
       have hSecond := congrArg (fun y : I.X (q - 1) =>
         m.negOnePow • (I.d (q - 1) q).hom y) hComponent
       exact congrArg₂ (fun a b : I.X q => a + b) hFirst hSecond
-    exact hL.trans (hc.trans (hR.symm.trans hA.symm))
+    exact hL.trans (hc.trans hR.symm)
   · have hd := (homCochainComplex (moduleHomUnderlyingChain R Q) I).shape n m hnm
     rw [hd]
     let := homCochainModule R Q I m
@@ -309,15 +299,9 @@ theorem homCochainMap_smul (f : Q' ⟶ Q) (g : I ⟶ I') (n : ℤ) (r : Rᵐᵒ�
   let f₀ := ((forget₂ (ModuleCat R) AddCommGrpCat).mapHomologicalComplex
     (ComplexShape.down ℤ)).map f
   let f₁ := (cochainComplexEquivalence AddCommGrpCat).functor.map f₀
-  apply CochainComplex.HomComplex.Cochain.ext
-  intro p q hpq
-  apply AddCommGrpCat.hom_ext
-  apply AddMonoidHom.ext
-  intro x
-  let : Module R
-      (((cochainComplexEquivalence AddCommGrpCat).functor.obj
-        (((forget₂ (ModuleCat R) AddCommGrpCat).mapHomologicalComplex
-          (ComplexShape.down ℤ)).obj Q')).X p) := (Q'.X (-p)).isModule
+  apply homCochain_eq_smul_of_v R Q' I' n r
+  intro p q hpq (x : (moduleHomDomainCochain R Q').X p)
+  let : Module R ((moduleHomDomainCochain R Q').X p) := (Q'.X (-p)).isModule
   let : Module R ((moduleHomDomainCochain R Q).X p) := (Q.X (-p)).isModule
   have hL := congrArg (fun a :
       ((cochainComplexEquivalence AddCommGrpCat).functor.obj
@@ -329,19 +313,11 @@ theorem homCochainMap_smul (f : Q' ⟶ Q) (g : I ⟶ I') (n : ℤ) (r : Rᵐᵒ�
         (((forget₂ (ModuleCat R) AddCommGrpCat).mapHomologicalComplex
           (ComplexShape.down ℤ)).obj Q')).X p ⟶ I'.X q => a.hom (r.unop • x))
     (homCochainComplexMap_v f₀ g n p q hpq z)
-  have hA := homCochainModule_smul_v R Q' I' n r
-    (((homCochainComplexMap f₀ g).f n).hom z) p q hpq x
-  have hf : (f₁.f p).hom (r.unop • x) = r.unop • (f₁.f p).hom x := by
-    change (f.f (-p)).hom (r.unop • x) = r.unop • (f.f (-p)).hom x
-    exact (f.f (-p)).hom.map_smul r.unop x
   have hc : (f₁.f p ≫ (r • z).v p q hpq ≫ g.f q).hom x =
       (f₁.f p ≫ z.v p q hpq ≫ g.f q).hom (r.unop • x) := by
     simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply]
-    let y : Q.X (-p) := (f₁.f p).hom x
-    have hComponent := homCochainModule_smul_v R Q I n r z p q hpq y
-    have hInput := congrArg (fun t : Q.X (-p) => (z.v p q hpq).hom t) hf.symm
-    exact congrArg (g.f q).hom (hComponent.trans hInput)
-  exact hL.trans (hc.trans (hR.symm.trans hA.symm))
+    exact congrArg (g.f q).hom (homCochainModule_smul_v_comp R Q I n r z p q hpq (f.f (-p)) x)
+  exact hL.trans (hc.trans hR.symm)
 
 /-- The Hom component with its right-R linearity. -/
 def homCochainMapLinear (f : Q' ⟶ Q) (g : I ⟶ I') (n : ℤ) :

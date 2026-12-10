@@ -5,7 +5,7 @@ Let $G$ and $H$ be finitely generated groups with finite generating sets $S$ and
 ## Depends on
 
 - [Word-hyperbolic groups](is-hyperbolic.md)
-- [Quasi-isometric embedding](../../../Geometry/metric-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
+- [Quasi-isometric embedding](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
 - [Quasi-isometric finitely generated groups](../word-metrics-and-quasi-isometries/quasi-isometric-finitely-generated-groups.md)
 - [Finitely generated group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 
@@ -19,7 +19,7 @@ Separate the stability of quasi-geodesics in hyperbolic geodesic spaces (Löh, T
 
 ## Background
 
-- [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md): the metric notion.
+- [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md): the metric notion.
 
 ## Sources
 

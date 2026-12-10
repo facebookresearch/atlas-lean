@@ -19,6 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.Nilpotent
+public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 
 @[expose] public section
 
@@ -27,7 +28,8 @@ namespace MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.53 (D. M.
-Smirnov). UnsolvedMath record UM-00700202 (`KOU-3.53`), dataset ulamai/UnsolvedMath v1.8.0.
+Smirnov). UnsolvedMath record UM-00700202 (`KOU-3.53`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A subvariety of `𝔑₄` is determined by its laws, a fully invariant subgroup of the free group `F_ω =
 FreeGroup ℕ` of countable rank containing `γ₅(F_ω)` (Mathlib's `(⊤ : Subgroup _).lowerCentralSeries
@@ -37,25 +39,6 @@ Chapter 1). Fully invariant subgroups are closed under the subgroup lattice oper
 to `L(𝔑₄)`. Distributivity is self-dual, so the target states it on the fully invariant subgroups:
 `U ⊓ (V ⊔ W) = (U ⊓ V) ⊔ (U ⊓ W)`.
 -/
-
-/-- `H` is a fully invariant subgroup of `G`: every endomorphism of `G` maps `H` into `H`. -/
-def IsFullyInvariant {G : Type*} [Group G] (H : Subgroup G) : Prop :=
-  ∀ φ : G →* G, H.map φ ≤ H
-
-/-- `H` is the subgroup of laws of a subvariety of `𝔑₄`: a fully invariant subgroup of the free
-group `F_ω = FreeGroup ℕ` of countable rank containing `γ₅(F_ω)`, the fifth term of the lower
-central series (Mathlib's `lowerCentralSeries` is indexed from `γ₁ = ⊤`). -/
-def IsNilpotentClassFourLawSubgroup (H : Subgroup (FreeGroup ℕ)) : Prop :=
-  IsFullyInvariant H ∧ (⊤ : Subgroup (FreeGroup ℕ)).lowerCentralSeries 4 ≤ H
-
-/-- Kourovka 3.53 (D. M. Smirnov): the lattice `L(𝔑₄)` of subvarieties of the variety of nilpotent
-groups of class at most `4` is distributive. Stated on the dually isomorphic lattice of fully
-invariant subgroups of `F_ω` containing `γ₅(F_ω)` (a sublattice of the subgroup lattice), where
-distributivity reads `U ⊓ (V ⊔ W) = (U ⊓ V) ⊔ (U ⊓ W)`. -/
-def nilpotentClassFourVarietyLatticeDistributive : Prop :=
-  ∀ U V W : Subgroup (FreeGroup ℕ), IsNilpotentClassFourLawSubgroup U →
-    IsNilpotentClassFourLawSubgroup V → IsNilpotentClassFourLawSubgroup W →
-    U ⊓ (V ⊔ W) = (U ⊓ V) ⊔ (U ⊓ W)
 
 /--
 Resolved false: Belov shows that the lattice of subvarieties of the variety of nilpotent groups of

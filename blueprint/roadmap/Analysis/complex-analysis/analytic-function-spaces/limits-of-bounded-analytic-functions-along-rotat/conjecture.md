@@ -1,11 +1,20 @@
-# Bounded analytic functions without limits along all rotated non-tangential arcs (original formulation)
+# Bounded analytic functions without limits along all rotated non-tangential arcs
 
-The statement, in the original formulation of Problem 5.76 as described in Update 5.76: for every non-tangential arc $\gamma$ at $1$ there is a bounded analytic function $g$ on the unit disc such that, for every real angle $\theta$, the limit $\lim g(w)$ as $w \to e^{i\theta}$ with $w \in e^{i\theta}\gamma \setminus \{e^{i\theta}\}$ does not exist in $\mathbb{C}$.
+For every non-tangential arc $\gamma$ at $1$ there is a bounded analytic function $g$ on the unit
+disc whose limit along $e^{i\theta}\gamma$ at $e^{i\theta}$ fails to exist for every real $\theta$:
+the answer "yes" to Problem 5.76 for every non-tangential arc.
 
-A non-tangential arc at $1$ is an injective continuous image of $[0,1]$ starting at $1$, otherwise inside the open unit disc, and contained in a Stolz angle $|1 - z| \le K(1 - |z|)$.
-
-Fatou's theorem refutes this original formulation: [every bounded analytic function has a limit along some rotation of a non-tangential arc](fatou-obstruction-holds.md). The corrected Problem 5.76, for arcs that fail to be non-tangential, is a different question and is not stated here.
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 112. Problem 5.76: "Let $\gamma$ be a
+non-tangential arc that lies in $\mathbb{D}$ except for one endpoint at $z = 1$, and define
+$\gamma_\theta = e^{i\theta}\gamma$, $\theta \in [0, 2\pi)$. Does there exist a function
+$g \in H^\infty$ such that $\lim_{z \to e^{i\theta},\, z \in \gamma_\theta} g(z)$ exists for no
+value of $\theta$? (See Rudin [684].) If $\gamma$ is tangential, the answer is 'yes', see
+Collingwood and Lohwater [172, p. 43]. (W. Rudin; communicated by K. F. Barth)" Update 5.76: "No
+progress on this problem has been reported to us. We note that this problem is not clearly
+formulated, as the general form of Fatou's theorem says that the angular limit exists for almost all
+point on $\mathbb{T}$, see Collingwood and Lohwater [172, p. 21]."
 
 ## Sources
 
-W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary Edition, Springer (2019), Update 5.76, which says that the original formulation of Problem 5.76 erroneously assumed a non-tangential arc (in that edition Problem 5.76 assumes an arc that fails to be non-tangential); E. F. Collingwood and A. J. Lohwater, *The Theory of Cluster Sets*, Cambridge Univ. Press (1966).
+- W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary Edition (2019), arXiv:1809.07200v2, Problem 5.76 and Update 5.76, p. 112.

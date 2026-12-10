@@ -6,6 +6,7 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 - [Dirichlet process](dirichlet-process/README.md)
 - [Blackwell–MacQueen urn](blackwell-macqueen-urn/README.md)
 - [Infinite mixture models](infinite-mixture-models/README.md)
+- [MAP EM for categorical data observed as sets](map-em-for-categorical-data-observed-as-sets/README.md)
 - [Predictive values of diagnostic tests](predictive-values-of-diagnostic-tests/README.md)
 - [Indian buffet process](indian-buffet-process/README.md)
 - [Bayes updating and posterior consistency for finite models](bayes-updating-and-posterior-consistency-for-fin/README.md)
@@ -19,5 +20,6 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 - [The GEM and Poisson–Dirichlet laws on sequences](the-gem-and-poisson-dirichlet-laws-on-sequences/README.md)
 
 - [The posterior predictive distribution](posterior-predictive-distribution.md)
+- [Posterior predictive tail area](posterior-predictive-tail-area.md)
 - [Bayesian filtering equations](bayesian-filtering-equations.md)
 - [Karhunen–Loève expansion of a Gaussian random series](karhunen-loeve-expansion-of-a-gaussian-random-series.md)

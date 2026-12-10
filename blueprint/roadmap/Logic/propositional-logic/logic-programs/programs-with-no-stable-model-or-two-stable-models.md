@@ -1,19 +1,20 @@
-# Programs with no stable model or two stable models
+# Self-negation can leave a normal program with no stable model
 
-1. The program $\{p \leftarrow \mathrm{not}\ p\}$ has no [stable model](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md).
-2. The program $\{p \leftarrow \mathrm{not}\ q,\ q \leftarrow \mathrm{not}\ p\}$ has exactly the two stable models $\{p\}$ and $\{q\}$.
+Over the atom set $\{p\}$, the finite ground normal program with its only rule $p\leftarrow\mathit{not}\ p$ has no stable model. The empty candidate has reduct consisting of the fact $p\leftarrow$, whose least model is $\{p\}$. The candidate $\{p\}$ has empty reduct with empty least model. Neither candidate is the least model of its own reduct.
 
-So a normal program may have no stable model or several.
+## Expansion
 
-**Proof.** Check the two interpretations of the first program and the four of the second. For part 1, the [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md) with respect to $\emptyset$ is $\{p \leftarrow\}$, whose least model is $\{p\} \ne \emptyset$, and the reduct with respect to $\{p\}$ is empty, whose least model is $\emptyset \ne \{p\}$. For part 2, the reduct with respect to $\{p\}$ is $\{p \leftarrow\}$, with least model $\{p\}$, and symmetrically for $\{q\}$; the reduct with respect to $\emptyset$ is $\{p \leftarrow,\ q \leftarrow\}$ and the one with respect to $\{p, q\}$ is empty, so neither set is stable.
+Statement prerequisites:
 
-## Depends on
+- [Stable model of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
 
-- [Stable models of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
+Proof prerequisites:
 
-## Proof depends on
+- [Gelfond–Lifschitz reduct and least model test](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
 
-- [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
+## Remarks
+
+A different two-atom program has [exactly two stable models](two-stable-models-for-mutual-default-negation.md).
 
 ## Sources
 

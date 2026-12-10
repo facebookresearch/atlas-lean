@@ -1,48 +1,53 @@
 # Goldman–Hodgkin–Katz voltage equation
 
-The membrane potential at which the constant-field currents of $\mathrm K^+$, $\mathrm{Na}^+$ and $\mathrm{Cl}^-$ cancel is $V_r=\frac{RT}{F}\ln\frac{P_K[K]_{\mathrm{out}}+P_{Na}[Na]_{\mathrm{out}}+P_{Cl}[Cl]_{\mathrm{in}}}{P_K[K]_{\mathrm{in}}+P_{Na}[Na]_{\mathrm{in}}+P_{Cl}[Cl]_{\mathrm{out}}}$, a permeability-weighted generalization of the Nernst potential.
+The membrane potential at which the constant-field currents of $\mathrm{K}^+$, $\mathrm{Na}^+$, and $\mathrm{Cl}^-$ sum to zero is a unique permeability-weighted generalization of the Nernst potential, $V_r = \frac{R T}{F}\ln(A/B)$.
 
-**Setting.** Monovalent ions $\mathrm K^+$, $\mathrm{Na}^+$ ($z=+1$) and $\mathrm{Cl}^-$ ($z=-1$) each obey the [GHK current equation](goldman-hodgkin-katz-current-equation.md) through the same membrane at the same voltage $V$ (inside minus outside), with fixed (voltage-independent) permeabilities $P_K,P_{Na},P_{Cl}\ge0$ (a species with zero permeability contributes identically zero current) and nonnegative concentrations, and no other current flows. Write
+**Setting.** Consider monovalent ions $\mathrm{K}^+$ ($z = +1$), $\mathrm{Na}^+$ ($z = +1$), and $\mathrm{Cl}^-$ ($z = -1$) crossing the same membrane at common voltage $V \in \mathbb{R}$ and temperature $T > 0$ ($R, F > 0$), with voltage-independent permeabilities $P_{\mathrm{K}}, P_{\mathrm{Na}}, P_{\mathrm{Cl}} \ge 0$ and nonnegative bulk concentrations: each species with positive permeability obeys the [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md), while any impermeant species ($P = 0$) is omitted (contributes zero current). Define
 
-$$A=P_K[\mathrm K]_{\mathrm{out}}+P_{Na}[\mathrm{Na}]_{\mathrm{out}}+P_{Cl}[\mathrm{Cl}]_{\mathrm{in}},\qquad B=P_K[\mathrm K]_{\mathrm{in}}+P_{Na}[\mathrm{Na}]_{\mathrm{in}}+P_{Cl}[\mathrm{Cl}]_{\mathrm{out}},$$
+$$
+A = P_{\mathrm{K}}[\mathrm{K}]_{\mathrm{out}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\mathrm{out}} + P_{\mathrm{Cl}}[\mathrm{Cl}]_{\mathrm{in}}, \qquad B = P_{\mathrm{K}}[\mathrm{K}]_{\mathrm{in}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\mathrm{in}} + P_{\mathrm{Cl}}[\mathrm{Cl}]_{\mathrm{out}},
+$$
 
-and assume $A>0$ and $B>0$.
+and assume $A > 0$ and $B > 0$. Write $w = F V / (R T)$, let $I_{\mathrm{tot}}$ denote the sum of $I_{\mathrm{K}}$, $I_{\mathrm{Na}}$, and $I_{\mathrm{Cl}}$, and let $\psi(w) = w / (e^w - 1)$ ($\psi(0) = 1$) be the Bernoulli factor from the [constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md).
 
-**Statement.** With $w=FV/RT$, the total current is
+**Theorem.**
 
-$$I_{\mathrm{tot}}=I_K+I_{Na}+I_{Cl}=F\cdot\frac{w}{e^{w}-1}\cdot\big(B\,e^{w}-A\big),$$
+1. *Factored total current.* For every $V \in \mathbb{R}$, the total outward current density equals
 
-with the middle factor positive for all $w$ (extended by $1$ at $w=0$). Hence $I_{\mathrm{tot}}=0$ if and only if $V=V_r$, where
+    $$
+    I_{\mathrm{tot}}(V) = F\,\psi(w)\big(B\,e^w - A\big).
+    $$
 
-$$V_r=\frac{RT}{F}\ln\frac{A}{B};$$
+2. *Unique reversal potential.* $I_{\mathrm{tot}}(V) = 0$ holds for a unique $V \in \mathbb{R}$, namely
 
-the zero is unique, and $V_r=0$ exactly when $A=B$. This is zero net charge current, not zero flux of each ion.
+    $$
+    V_r = \frac{R T}{F}\ln\frac{A}{B} = \frac{R T}{F}\ln\frac{P_{\mathrm{K}}[\mathrm{K}]_{\mathrm{out}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\mathrm{out}} + P_{\mathrm{Cl}}[\mathrm{Cl}]_{\mathrm{in}}}{P_{\mathrm{K}}[\mathrm{K}]_{\mathrm{in}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\mathrm{in}} + P_{\mathrm{Cl}}[\mathrm{Cl}]_{\mathrm{out}}}.
+    $$
 
-Special cases: if only one species has positive permeability, $V_r$ is its [Nernst potential](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md) (for $\mathrm{Cl}^-$ the inside and outside concentrations exchange places, as $z=-1$ requires). In a bi-ionic arrangement with a permeant cation $X$ only outside and a permeant cation $Y$ only inside (sharing an impermeant anion), with $P_X[X]_{\mathrm{out}}>0$ and $P_Y[Y]_{\mathrm{in}}>0$ and all other terms zero,
+    In particular, $V_r = 0$ if and only if $A = B$.
 
-$$V_r=\frac{RT}{F}\ln\frac{P_X[X]_{\mathrm{out}}}{P_Y[Y]_{\mathrm{in}}},$$
+3. *Single-ion and bi-ionic reductions.* If only one of the three species has positive permeability (with positive inside and outside concentrations), $V_r$ equals its [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md). In a bi-ionic configuration with two distinct permeant monovalent cations $X^+, Y^+$ (for instance, $\{X, Y\} = \{\mathrm{K}, \mathrm{Na}\}$ with $P_{\mathrm{Cl}} = 0$) where $X^+$ is present only outside ($P_X [X]_{\mathrm{out}} > 0$) and $Y^+$ is present only inside ($P_Y [Y]_{\mathrm{in}} > 0$), with all other permeant terms zero,
 
-so the zero-current potential determines the permeability ratio $P_X/P_Y$. The formula is for monovalent ions; mixtures with divalent ions give a different expression.
-
-## Context
-
-Graduate physiology and biophysics. Hodgkin and Katz used the equation to show that the squid-axon membrane at rest is far more permeable to $\mathrm K^+$ than to $\mathrm{Na}^+$ and that the ratio reverses at the peak of the action potential; the fitted ratios ($P_K:P_{Na}:P_{Cl}=1:0.04:0.45$ at rest and $1:20:0.45$ at the peak) are empirical findings for that preparation, not consequences of the equation, and with voltage-dependent permeabilities the uniqueness statement above does not apply. The bi-ionic form is the standard way to measure channel selectivity.
+    $$
+    V_r = \frac{R T}{F}\ln\frac{P_X [X]_{\mathrm{out}}}{P_Y [Y]_{\mathrm{in}}}.
+    $$
 
 ## Depends on
 
 - [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md)
+- [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
 - [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
 ## Proof depends on
 
-None.
+- [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md)
+- [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
+- [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
 ## Expansion
 
-Proof: by the GHK current page, a cation contributes $P\,F\cdot\frac{w}{e^w-1}\cdot(C_{\mathrm{in}}e^w-C_{\mathrm{out}})$, and chloride (with $z=-1$, so its own variable is $-w$) contributes $-P\,F\cdot\frac{-w}{e^{-w}-1}\cdot(C_{\mathrm{in}}e^{-w}-C_{\mathrm{out}})=P\,F\cdot\frac{w}{e^w-1}\cdot(C_{\mathrm{out}}e^w-C_{\mathrm{in}})$. Summing gives the factored form. Since $w/(e^w-1)>0$ and $Be^w-A$ is strictly increasing in $w$ with a single zero at $w=\ln(A/B)$, the reversal potential exists and is unique; no separate monotonicity lemma is needed.
-
-Remaining decomposition before the page can be marked ready: the identity $\frac{-w}{e^{-w}-1}=\frac{w\,e^{w}}{e^{w}-1}$ used for the anion term as a lemma, and the GHK current page's own decomposition (see its Expansion).
+Remaining decomposition before the page can be marked ready: one page each for the factored total current, the unique reversal potential, and the single-ion and bi-ionic reductions, each resting on a source whose text states it.
 
 ## Sources
 
-- O. Alvarez and R. Latorre, "The enduring legacy of the 'constant-field equation' in membrane ion transport", *Journal of General Physiology* 149(10) (2017), 911–920; open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC5688357/), Introduction, Eq. 2 (GHK voltage equation, formally equivalent to Eq. 18 of Goldman 1943); section "The Goldman equation for zero-current potential", Eqs. 14–16; section "Monovalent cation selectivity measured in bi-ionic potential experiments", Eq. 18; section "Squid axon resting and action potential" (the empirical permeability ratios); section on mixtures of monovalent and divalent cations.
+- O. Alvarez and R. Latorre, "The enduring legacy of the 'constant-field equation' in membrane ion transport", *Journal of General Physiology* 149(10) (2017), 911–920, <https://doi.org/10.1085/jgp.201711839> (PMC5688357): Introduction, Eq. (2); section "The Goldman current equation", Eqs. (13a)–(14); section "The Goldman equation for zero-current potential", Eqs. (15)–(16); and section "Monovalent cation selectivity measured in bi-ionic potential experiments", Eq. (18).

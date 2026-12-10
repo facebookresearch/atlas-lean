@@ -12,12 +12,14 @@ in the sense that if either limit exists then so does the other and they are equ
 
 - [Poisson process](../point-processes/poisson-processes/is-poisson-process.md): Poisson processes.
 
-## Expansion
+## Proof depends on
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- Integrals of bounded predictable processes against the compensated Poisson process are martingales, with the strong law along the arrival times needed here.
+- [Predictable integrals against a compensated Poisson process](compensated-poisson-integral.md)
+- [Strong law for a compensated Poisson integral](compensated-poisson-integral-strong-law.md)
+- [Elementary renewal theorem](../point-processes/renewal-processes/elementary-renewal-theorem.md)
+- [Functional law of large numbers for the unit Poisson process](../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
 
 ## Sources
 
-- K. Sigman, *Continuous-time Markov chains*, lecture notes, Columbia University, 2009, <http://www.columbia.edu/~ks20/stochastic-I/stochastic-I-CTMC.pdf>, §1.15, the lack-of-anticipation condition and Theorem 1.3 (proof omitted there)
+- K. Sigman, [*Continuous-time Markov chains*](https://www.columbia.edu/~ks20/stochastic-I/stochastic-I-CTMC.pdf), Columbia University, 2009, §1.15, Theorem 1.3, pp. 22–24 (lack of anticipation and the bounded-observable PASTA statement; proof omitted there).
+- O. Kella and O. Boxma, [*Useful martingales for stochastic storage processes with Lévy-type input*](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FEA409971092AE26F7D4EC674888E3F8/S0021900200119631a.pdf/useful-martingales-for-stochastic-storage-processes-with-levy-type-input.pdf), *Journal of Applied Probability* 50 (2013), §4, Lemma 4, (5), and Remark 2, pp. 447–448 (the change of normalization for bounded càdlàg observables).
