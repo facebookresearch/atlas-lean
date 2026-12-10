@@ -198,9 +198,9 @@ A card is a folder that groups a concept or a named result with its statements.
 [cards.md](cards.md) holds the rules: the card record, links between cards,
 counterparts, and the move ledger. Every move that retires an address goes in a
 new fragment of the move ledger, which
-`python scripts/card_moves.py new-moves <slug>` starts; never edit
+`python scripts/graph/card_moves.py new-moves <slug>` starts; never edit
 `scripts/card-moves.jsonl` or a merged fragment
-([Move ledger](cards.md#move-ledger)). `scripts/cards.py check` must pass.
+([Move ledger](cards.md#move-ledger)). `scripts/graph/cards.py check` must pass.
 
 ## What the tools own
 
@@ -246,7 +246,7 @@ annotation to the new subject's links file. A folder that a placement names
 with `"folder"` keeps that name: moving, renaming or deleting it changes the
 key in the same PR.
 
-To regroup an overfull folder, use `scripts/regroup_folder.py` (`nest`,
+To regroup an overfull folder, use `scripts/graph/regroup_folder.py` (`nest`,
 `parts` or `by-module`; `--dry-run` previews, `--help` gives the rest). It
 moves the entries, writes the folder pages, the ledger rows and the taxonomy
 changes, and runs the checks. Merge its `--base` (`origin/main`) first; run it

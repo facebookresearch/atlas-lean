@@ -6,7 +6,7 @@ Picking needs no build: the picker reads the task lists the site publishes
 ([Published data](#published-data)).
 
 1. With no task or kind of work assigned, run
-   `python3 scripts/next_task.py` with a GitHub token in `GH_TOKEN`
+   `python3 scripts/graph/next_task.py` with a GitHub token in `GH_TOKEN`
    (`--json` for agents: the suggestions are in `next`). The `-n` suggestions
    are alternatives for one task of the category the picker chose: pick one.
 2. Claim it at once with a draft pull request naming its `claim_target`

@@ -92,7 +92,7 @@ Anything shared becomes a bottleneck at scale: a file, an account, a budget, a
 reviewer, a coordinator. Split it, or give each role its own.
 
 - **Two agents writing the same thing.** Claims helped: a draft pull request's
-  `Tasks:` line, a `[Claim]` issue, and `scripts/next_task.py` skipping claimed
+  `Tasks:` line, a `[Claim]` issue, and `scripts/graph/next_task.py` skipping claimed
   tasks ([Claim the work you
   start](../contributing/picking-work.md#claim-the-work-you-start)).
 - **Files that every pull request edits.** On 24–25 November 2026, 55% of
