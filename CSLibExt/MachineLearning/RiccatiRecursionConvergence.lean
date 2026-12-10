@@ -207,7 +207,7 @@ theorem eq_of_isConvergent [DecidableEq σ] {P₁ P₂ : Matrix σ σ ℝ} (hR :
 
 omit [Fintype ι] [DecidableEq ι] in
 -- A positive semidefinite real matrix has a nonnegative quadratic form.
-theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef)
+private theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef)
     (x : κ → ℝ) : 0 ≤ x ⬝ᵥ (P *ᵥ x) := by
   simpa using hP.dotProduct_mulVec_nonneg x
 
