@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry4.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f04d5a04eb5daea0ba8212299247cb411a7344e5e7260923bbcfc8ac504d3940", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3b8c2c9fa48f35f0f3d19c4559f2c83fe1201b85061545dc6ada83403dec17ea"}
-  ]
-}

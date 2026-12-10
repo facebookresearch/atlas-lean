@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/KeyTheorems/RazborovMonotoneCliqueComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ad205e9b9025f64a5af317edb06c497deabf85d7a3ec9721909c15156e8b40b", "rationale": "Proved alon_boppana_monotone_clique (Alon-Boppana 1987 exponential monotone circuit lower bound for CLIQUE) and retired WantedExt/Complexity/KeyTheorems/RazborovMonotoneCliqueWanted.lean."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Topology/ClosedSubgroupSpaceNonDyadicKourovka9Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "37d31cf77f6237b56ea3046492918483cf3be53db4c412f05b2966607dde76d7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion); remove review-process wording from the module docstring (comment-only)", "upstream_sha256": "344e910b0e9b992e9800de633eb5034268e6707d54c7b578fc67d446dae1de27"}
-  ]
-}

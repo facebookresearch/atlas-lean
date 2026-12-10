@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AutomorphismsFixingOnlyIdentityClassKourovka3Problem51Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "56407ff944012b690c8d6ca34c8685a9c2eb443592c5d1dbc7880864111c3476", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3d400ffe61af8259c2c4c4f3b181d383a1a1c4c76fb78f5f7504a58165083a28"}
-  ]
-}

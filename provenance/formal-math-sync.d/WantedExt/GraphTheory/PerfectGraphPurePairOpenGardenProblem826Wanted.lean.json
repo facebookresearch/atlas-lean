@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/PerfectGraphPurePairOpenGardenProblem826Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2226f875617e885c28b94e0b2a9f4e6873f704196baac7f5fe717cad5d28c357", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5d7f915cbfc78f36004381c69c792410e0c9319f41bb885aebfb89e8915c1d92"}
-  ]
-}
