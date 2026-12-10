@@ -28,9 +28,13 @@ open MvPolynomial Matrix
 
 variable {F σ τ : Type*} [Field F] [Fintype σ] [DecidableEq σ]
 
-/-- **Affine substitution.** For an affine map $A(x)=Mx+b$ with matrix of shape $m\times s$,
-replace the $i$-th variable by $\sum_j M_{ij}X_j+b_i$. This is a substitution of formal
-polynomials, not an interpolation of the composed function.
+/-- **Affine substitution.** Let $F$ be a field, $\sigma$ a finite index type, $\tau$ an index
+type, and $A : F^\sigma \to F^\tau$ an $F$-affine map, written $A(x) = Mx + b$ with
+$M = (M_{ij})_{i \in \tau,\, j \in \sigma}$ the matrix of its linear part and $b = A(0)$. The affine
+substitution along $A$ is the $F$-algebra homomorphism from $F[X_i : i \in \tau]$ to
+$F[X_j : j \in \sigma]$ that replaces each variable $X_i$, $i \in \tau$, by
+$\sum_{j \in \sigma} M_{ij} X_j + b_i$. This is a substitution of formal polynomials, not an
+interpolation of the composed function.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -40,12 +44,14 @@ noncomputable def affinePullback (A : (σ → F) →ᵃ[F] (τ → F)) :
     MvPolynomial τ F →ₐ[F] MvPolynomial σ F :=
   aeval fun i ↦ (∑ j, C (LinearMap.toMatrix' A.linear i j) * X j) + C (A 0 i)
 
-/-- **Evaluation of the pullback.** Evaluating the polynomial obtained by affine substitution
-at $x$ gives $P(A(x))$.
+/-- **Evaluation of the pullback.** Let $F$ be a field, $\sigma$ a finite index type, $\tau$ an
+index type, $A : F^\sigma \to F^\tau$ an $F$-affine map and $P \in F[X_i : i \in \tau]$. For every
+$x \in F^\sigma$, evaluating at $x$ the polynomial obtained from $P$ by affine substitution along
+$A$ gives $P(A(x))$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Proposition 13.1.3, p. 272, for the composition of a
+version of August 26, 2025, §13.1, Definition 13.1.2, p. 272, for the composition of a
 finite-field polynomial with affine coordinate forms; evaluation compatibility is made explicit
 here. -/
 theorem eval_affinePullback (A : (σ → F) →ᵃ[F] (τ → F)) (P : MvPolynomial τ F) (x : σ → F) :
@@ -59,13 +65,15 @@ theorem eval_affinePullback (A : (σ → F) →ᵃ[F] (τ → F)) (P : MvPolynom
   rw [LinearMap.toMatrix'_mulVec]
   exact congrFun (congrFun A.decomp x) i |>.symm
 
-/-- **Total degree under affine substitution.** Pullback along any affine map $A$ satisfies
-$\deg(P\circ A)\leq\deg(P)$.
+/-- **Total degree under affine substitution.** Let $F$ be a field, $\sigma$ a finite index type,
+$\tau$ an index type, $A : F^\sigma \to F^\tau$ an $F$-affine map and $P \in F[X_i : i \in \tau]$.
+The polynomial $P \circ A \in F[X_j : j \in \sigma]$ obtained from $P$ by affine substitution
+along $A$ satisfies $\deg(P \circ A) \leq \deg(P)$, where $\deg$ is the total degree.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §13.1, Proposition 13.1.3, p. 272, for finite fields; the statement
-here permits any field. -/
+version of August 26, 2025, §13.1, Proposition 13.1.3, p. 272, for finite fields and finitely
+many variables; the statement here permits any field and any index type $\tau$. -/
 theorem totalDegree_affinePullback_le (A : (σ → F) →ᵃ[F] (τ → F)) (P : MvPolynomial τ F) :
     (affinePullback A P).totalDegree ≤ P.totalDegree := by
   classical
@@ -84,9 +92,12 @@ theorem totalDegree_affinePullback_le (A : (σ → F) →ᵃ[F] (τ → F)) (P :
     (Nat.mul_le_mul_left _ (hcoord j))).trans (by simpa [Finsupp.sum] using le_totalDegree hd)
 
 omit [Fintype σ] [DecidableEq σ] in
-/-- **Affine restriction of a Reed–Muller codeword.** If $w$ is an evaluation table of order
-$d$, then $w\circ A$ is an evaluation table of order $d$ on the new grid. The source and
-target dimensions may differ; $A$ need not be injective.
+/-- **Affine restriction of a Reed–Muller codeword.** Let $F$ be a field, $\sigma$ a finite index
+type, $\tau$ an index type, $d$ a natural number and $A : F^\sigma \to F^\tau$ an $F$-affine map.
+If $w : F^\tau \to F$ belongs to the Reed–Muller code of order $d$, that is, $w$ is the evaluation
+table of a polynomial in $F[X_i : i \in \tau]$ of total degree at most $d$, then
+$w \circ A : F^\sigma \to F$ belongs to the Reed–Muller code of order $d$ on $F^\sigma$. The sizes
+of $\sigma$ and $\tau$ may differ, and $A$ need not be injective.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
