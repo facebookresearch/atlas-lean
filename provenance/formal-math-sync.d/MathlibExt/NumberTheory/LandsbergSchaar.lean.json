@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LandsbergSchaar.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab075a1680e3b797f43d7935cf6485d2f25268ade98534b06f12e0ae1a9a2c2a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — share real-part positivity facts in LandsbergSchaar (quality pass); no statement or docstring changes.", "upstream_sha256": "75a3cb32b24722be9679b5b09802f6e9182dece49ec017ca14a3df2a9d98a22b"}
+  ]
+}
