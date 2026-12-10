@@ -67,7 +67,8 @@ variable {V C : Type*} {G : SimpleGraph V} {D : Digraph V}
 
 -- The induction uses only the lists on T. Coloring its subtype avoids assuming the palette
 -- has a default color, even in the base case.
-private lemma color_subset [DecidableRel D.Adj] (hD : G.IsOrientation D.Adj)
+private lemma color_subset [DecidableRel D.Adj]
+    (hD : ∀ ⦃x y⦄, G.Adj x y → D.Adj x y ∨ D.Adj y x)
     (hk : D.IsKernelPerfect) (T : Finset V) (L : V → Finset C)
     (hL : ∀ v ∈ T, (T.filter (D.Adj v)).card < (L v).card) :
     ∃ c : T → C, (∀ v : T, c v ∈ L v.val) ∧ ∀ v w, G.Adj v.val w.val → c v ≠ c w := by
@@ -110,17 +111,18 @@ private lemma color_subset [DecidableRel D.Adj] (hD : G.IsOrientation D.Adj)
         · simpa [f, hv] using (hsv (hU.mp hv)).2
         · simpa [f, hv] using (mem_erase.mp (hc ⟨v.val, memR hv⟩)).2
       · by_cases hv : v.val ∈ U <;> by_cases hw : w.val ∈ U
-        · rcases hD.2 _ _ hvw with h | h
-          · exact (hind _ (hU.mp hv) _ (hU.mp hw) h.1).elim
-          · exact (hind _ (hU.mp hw) _ (hU.mp hv) h.1).elim
+        · rcases hD hvw with h | h
+          · exact (hind _ (hU.mp hv) _ (hU.mp hw) h).elim
+          · exact (hind _ (hU.mp hw) _ (hU.mp hv) h).elim
         · simpa [f, hv, hw] using (mem_erase.mp (hc ⟨w.val, memR hw⟩)).1.symm
         · simpa [f, hv, hw] using (mem_erase.mp (hc ⟨v.val, memR hv⟩)).1
         · simpa [f, hv, hw] using hp ⟨v.val, memR hv⟩ ⟨w.val, memR hw⟩ hvw
     · exact ⟨fun v => (hT ⟨v.val, v.property⟩).elim, fun v => (hT ⟨v.val, v.property⟩).elim,
         fun v => (hT ⟨v.val, v.property⟩).elim⟩
 
+-- It suffices that the arcs cover the edges; parallel incidences may give opposite arcs.
 private lemma color_from_finsets [Finite V]
-    (hD : G.IsOrientation D.Adj) (hk : D.IsKernelPerfect) (L : V → Finset C)
+    (hD : ∀ ⦃x y⦄, G.Adj x y → D.Adj x y ∨ D.Adj y x) (hk : D.IsKernelPerfect) (L : V → Finset C)
     (hL : ∀ v, outDegree D v < (L v).card) : ∃ c : G.Coloring C, ∀ v, c v ∈ L v := by
   classical
   let := Fintype.ofFinite V
@@ -153,7 +155,8 @@ public theorem IsOrientation.exists_listColoring_of_kernelPerfect [Finite V]
     rw [hf.encard_eq_coe_toFinset_card] at hcard
     exact (Nat.lt_succ_self _).trans_eq (Nat.cast_injective hcard).symm
   choose F hsub hsize using small
-  obtain ⟨c, hc⟩ := color_from_finsets hD hk F hsize
+  obtain ⟨c, hc⟩ := color_from_finsets (G := G)
+    (fun {_ _} h => (hD.2 _ _ h).imp And.left And.left) hk F hsize
   exact ⟨c, fun v => hsub v (hc v)⟩
 
 /-- **Choosability under an outdegree bound.** Suppose a finite simple graph $G$ admits a
@@ -166,6 +169,7 @@ specialized to the uniform bound. -/
 public theorem IsOrientation.isListColorable_of_kernelPerfect [Finite V] {k : ℕ}
     (hD : G.IsOrientation D.Adj) (hk : D.IsKernelPerfect) (hd : ∀ v, outDegree D v < k) :
     G.IsListColorable k := fun _ _ L hL =>
-  color_from_finsets hD hk L (fun v => (hd v).trans_le (hL v))
+  color_from_finsets (G := G) (fun {_ _} h => (hD.2 _ _ h).imp And.left And.left) hk L
+    (fun v => (hd v).trans_le (hL v))
 
 end SimpleGraph
