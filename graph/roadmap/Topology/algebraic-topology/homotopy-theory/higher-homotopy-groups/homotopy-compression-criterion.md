@@ -8,10 +8,6 @@ Let $X$ be a topological space, $A \subseteq X$ a subspace, $x_0 \in A$ and $n \
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Topological space](../../../topological-spaces/topological-space.md)
 
-## Expansion
-
-Hatcher proves it as follows (Section 4.1, p. 343; its mathematics typeset here): "For if we have such a homotopy to a map $g$, then $[f] = [g]$ in $\pi_n(X, A, x_0)$, and $[g] = 0$ via the homotopy obtained by composing $g$ with a deformation retraction of $D^n$ onto $s_0$. Conversely, if $[f] = 0$ via a homotopy $F\colon D^n \times I \to X$, then by restricting $F$ to a family of $n$ disks in $D^n \times I$ starting with $D^n \times \{0\}$ and ending with the disk $D^n \times \{1\} \cup S^{n-1} \times I$, all the disks in the family having the same boundary, then we get a homotopy from $f$ to a map into $A$, stationary on $S^{n-1}$."
-
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 4.1, p. 343 (the compression criterion and its proof); read in the author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>.
