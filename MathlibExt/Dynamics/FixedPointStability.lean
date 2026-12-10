@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Dynamics.FixedPoints.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # Stability of a fixed point of a map
@@ -43,6 +45,14 @@ states in `S` count; the orbits themselves may leave `S`.
   stable relative to `S`.
 * `isLocallyAsymptoticallyStableOn_of_hasDerivAt`: a fixed point `c` of a real function `g` with
   `|g'(c)| < 1` is locally asymptotically stable relative to every set that `g` maps into itself.
+* Maps of `[0, 1]`, with local attraction relative to `[0, 1]`:
+  `isLocallyAttractingOn_one_and_not_zero_of_lt` (if `g` is continuous on `[0, 1]`, maps `(0, 1)`
+  into itself, fixes `1` and raises every point of `(0, 1)`, then `1` is locally attracting and
+  `0` is not), `isLocallyAttractingOn_reflect_iff` (for every `g`, the reflection
+  `φ ↦ 1 - g (1 - φ)` preserves local attraction) and
+  `exists_isFixedPt_of_isLocallyAttractingOn_iff` (if `g` is continuous on `[0, 1]`, maps `(0, 1)`
+  into itself and fixes `0` and `1`, and these are both locally attracting or both not, then `g`
+  has a fixed point in `(0, 1)`).
 
 Related notions: equilibria of differential equations in
 `MathlibExt.Analysis.ODE.LocalExponentialStability` and `MathlibExt.Dynamics.EquilibriumStability`,
@@ -242,5 +252,161 @@ theorem isLocallyAsymptoticallyStableOn_of_hasDerivAt {g : ℝ → ℝ} {S : Set
     _ ≤ |g y - c - (y - c) * g'| + |(y - c) * g'| := abs_add_le _ _
     _ ≤ (1 - |g'|) / 2 * |y - c| + |y - c| * |g'| := by rw [habs]; linarith
     _ = (1 + |g'|) / 2 * |y - c| := by ring
+
+/-! ### Maps of `[0, 1]` -/
+
+section UnitInterval
+
+variable {g : ℝ → ℝ}
+
+/-- **A map of the closed unit interval that raises every interior point attracts to `1`.**
+Let `g : ℝ → ℝ` be continuous on `[0, 1]`, with `g 1 = 1`, mapping `(0, 1)` into itself and with
+`φ < g φ` for every `φ ∈ (0, 1)`. Then `1` is locally attracting for `g` relative to `[0, 1]`, and
+`0` is not.
+
+Source: derived here: every orbit from `(0, 1)` increases and stays below `1`, so it converges,
+by continuity to a fixed point of `g` in `(0, 1]`, which can only be `1`. -/
+theorem isLocallyAttractingOn_one_and_not_zero_of_lt (hg : ContinuousOn g (Icc 0 1)) (h1 : g 1 = 1)
+    (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1) (hlt : ∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) :
+    IsLocallyAttractingOn g (Icc 0 1) 1 ∧ ¬ IsLocallyAttractingOn g (Icc 0 1) 0 := by
+  have horb : ∀ φ ∈ Ioo (0 : ℝ) 1, ∀ n, g^[n] φ ∈ Ioo (0 : ℝ) 1 := by
+    intro φ hφ n
+    induction n with
+    | zero => simpa using hφ
+    | succ n ih => rw [Function.iterate_succ_apply']; exact hmaps _ ih
+  have hmono : ∀ φ ∈ Ioo (0 : ℝ) 1, Monotone (fun n => g^[n] φ) := by
+    intro φ hφ
+    refine monotone_nat_of_le_succ fun n => ?_
+    rw [Function.iterate_succ_apply']
+    exact (hlt _ (horb φ hφ n)).le
+  refine ⟨⟨1, one_pos, fun φ hφ hφ1 => ?_⟩, ?_⟩
+  · have hφ0 : 0 < φ := by
+      rw [Real.dist_eq] at hφ1
+      have := (abs_sub_lt_iff.1 hφ1).2
+      linarith
+    rcases hφ.2.eq_or_lt with h | h
+    · subst h
+      simp only [Function.iterate_fixed h1]
+      exact tendsto_const_nhds
+    · have hφ' : φ ∈ Ioo (0 : ℝ) 1 := ⟨hφ0, h⟩
+      have hbdd : BddAbove (Set.range fun n => g^[n] φ) :=
+        ⟨1, by rintro _ ⟨n, rfl⟩; exact (horb φ hφ' n).2.le⟩
+      have hlim := tendsto_atTop_ciSup (hmono φ hφ') hbdd
+      set L := ⨆ n, g^[n] φ with hLdef
+      have hL1 : L ≤ 1 := ciSup_le fun n => (horb φ hφ' n).2.le
+      have hLφ : φ ≤ L := le_ciSup hbdd 0
+      have hL0 : 0 < L := lt_of_lt_of_le hφ0 hLφ
+      have hgL : g L = L := by
+        have hin : Tendsto (fun n => g^[n] φ) atTop (𝓝[Icc 0 1] L) :=
+          tendsto_nhdsWithin_iff.2 ⟨hlim, Eventually.of_forall fun n =>
+            Ioo_subset_Icc_self (horb φ hφ' n)⟩
+        have h1' : Tendsto (fun n => g (g^[n] φ)) atTop (𝓝 (g L)) :=
+          (hg L ⟨hL0.le, hL1⟩).tendsto.comp hin
+        have h2' : Tendsto (fun n => g (g^[n] φ)) atTop (𝓝 L) := by
+          have e : (fun n => g (g^[n] φ)) = fun n => g^[n + 1] φ :=
+            funext fun n => (Function.iterate_succ_apply' g n φ).symm
+          rw [e]
+          exact hlim.comp (tendsto_add_atTop_nat 1)
+        exact tendsto_nhds_unique h1' h2'
+      have hL : L = 1 := by
+        by_contra hne
+        have := hlt L ⟨hL0, lt_of_le_of_ne hL1 hne⟩
+        linarith
+      rw [← hL]
+      exact hlim
+  · rintro ⟨ε, hε, hconv⟩
+    set φ := min (ε / 2) (1 / 2) with hφdef
+    have hφ0 : 0 < φ := lt_min (half_pos hε) one_half_pos
+    have hφ1 : φ < 1 := lt_of_le_of_lt (min_le_right _ _) one_half_lt_one
+    have hφ' : φ ∈ Ioo (0 : ℝ) 1 := ⟨hφ0, hφ1⟩
+    have hlim := hconv φ (Ioo_subset_Icc_self hφ')
+      (by
+        rw [Real.dist_eq, sub_zero, abs_of_pos hφ0]
+        exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε))
+    have hge : ∀ n, φ ≤ g^[n] φ := fun n => hmono φ hφ' (Nat.zero_le n)
+    have := ge_of_tendsto hlim (Eventually.of_forall hge)
+    linarith
+
+private theorem iterate_reflect (g : ℝ → ℝ) (n : ℕ) (φ : ℝ) :
+    (fun φ => 1 - g (1 - φ))^[n] φ = 1 - g^[n] (1 - φ) := by
+  induction n generalizing φ with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply, ih, sub_sub_cancel, ← Function.iterate_succ_apply]
+
+/-- **Reflecting the closed unit interval preserves local attraction.** For `g : ℝ → ℝ` and
+`p : ℝ`, the point `1 - p` is locally attracting relative to `[0, 1]` for the reflected map
+`φ ↦ 1 - g (1 - φ)` exactly when `p` is locally attracting relative to `[0, 1]` for `g`.
+
+Source: derived here: the reflection `φ ↦ 1 - φ` maps `[0, 1]` onto itself, preserves distances
+and conjugates the two maps. -/
+theorem isLocallyAttractingOn_reflect_iff (g : ℝ → ℝ) (p : ℝ) :
+    IsLocallyAttractingOn (fun φ => 1 - g (1 - φ)) (Icc 0 1) (1 - p) ↔
+      IsLocallyAttractingOn g (Icc 0 1) p := by
+  unfold IsLocallyAttractingOn
+  simp only [Real.dist_eq, iterate_reflect]
+  refine exists_congr fun ε => and_congr_right fun _ => ?_
+  constructor
+  · intro h ψ hψ hψp
+    have hmem : 1 - ψ ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hψ.2], by linarith [hψ.1]⟩
+    have h' := h (1 - ψ) hmem (by rw [show 1 - ψ - (1 - p) = -(ψ - p) by ring, abs_neg]; exact hψp)
+    simp only [sub_sub_cancel] at h'
+    have := (tendsto_const_nhds (x := (1 : ℝ))).sub h'
+    simpa using this
+  · intro h φ hφ hφp
+    have hmem : 1 - φ ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
+    have h' := h (1 - φ) hmem (by rw [show 1 - φ - p = -(φ - (1 - p)) by ring, abs_neg]; exact hφp)
+    exact (tendsto_const_nhds (x := (1 : ℝ))).sub h'
+
+/-- **Endpoints of equal stability force an interior fixed point.** Let `g : ℝ → ℝ` be
+continuous on `[0, 1]`, fix `0` and `1`, and map `(0, 1)` into itself. If `0` and `1` are both
+locally attracting for `g` relative to `[0, 1]`, or both not, then `g` has a fixed point in
+`(0, 1)`.
+
+Source: derived here: otherwise `g φ - φ` has one sign on `(0, 1)`, by the intermediate value
+theorem; then every orbit from `(0, 1)` moves monotonically toward one endpoint (after the
+reflection `φ ↦ 1 - g (1 - φ)` in the second case), so exactly one of the endpoints is locally
+attracting. -/
+theorem exists_isFixedPt_of_isLocallyAttractingOn_iff (hg : ContinuousOn g (Icc 0 1))
+    (h0 : g 0 = 0) (h1 : g 1 = 1) (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1)
+    (hsame : IsLocallyAttractingOn g (Icc 0 1) 0 ↔ IsLocallyAttractingOn g (Icc 0 1) 1) :
+    ∃ φ ∈ Ioo (0 : ℝ) 1, IsFixedPt g φ := by
+  by_contra hno
+  push Not at hno
+  have hsign : (∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) ∨ (∀ φ ∈ Ioo (0 : ℝ) 1, g φ < φ) := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨⟨a, ha, hga⟩, ⟨b, hb, hgb⟩⟩ := hcon
+    have hd : ContinuousOn (fun φ => g φ - φ) (Ioo 0 1) :=
+      (hg.mono Ioo_subset_Icc_self).sub continuousOn_id
+    obtain ⟨c, hc, hdc⟩ := isPreconnected_Ioo.intermediate_value ha hb hd
+      (show (0 : ℝ) ∈ Icc (g a - a) (g b - b) from ⟨by linarith, by linarith⟩)
+    exact hno c hc (sub_eq_zero.1 hdc)
+  rcases hsign with hlt | hgt
+  · obtain ⟨hs1, hns0⟩ := isLocallyAttractingOn_one_and_not_zero_of_lt hg h1 hmaps hlt
+    exact hns0 (hsame.2 hs1)
+  · set m : ℝ → ℝ := fun φ => 1 - g (1 - φ) with hm
+    have hmc : ContinuousOn m (Icc 0 1) := by
+      refine continuousOn_const.sub (hg.comp (continuousOn_const.sub continuousOn_id) ?_)
+      intro φ hφ
+      exact ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
+    have hm1 : m 1 = 1 := by simp [hm, h0]
+    have hmmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, m φ ∈ Ioo (0 : ℝ) 1 := by
+      intro φ hφ
+      have := hmaps (1 - φ) ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
+      exact ⟨by simp only [hm]; linarith [this.2], by simp only [hm]; linarith [this.1]⟩
+    have hmlt : ∀ φ ∈ Ioo (0 : ℝ) 1, φ < m φ := by
+      intro φ hφ
+      have := hgt (1 - φ) ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
+      simp only [hm]
+      linarith
+    obtain ⟨hs1, hns0⟩ := isLocallyAttractingOn_one_and_not_zero_of_lt hmc hm1 hmmaps hmlt
+    have e1 := isLocallyAttractingOn_reflect_iff g 0
+    have e0 := isLocallyAttractingOn_reflect_iff g 1
+    rw [sub_zero] at e1
+    rw [sub_self] at e0
+    exact hns0 (e0.2 (hsame.1 (e1.1 hs1)))
+
+end UnitInterval
 
 end MathlibExt.Dynamics.FixedPointStability
