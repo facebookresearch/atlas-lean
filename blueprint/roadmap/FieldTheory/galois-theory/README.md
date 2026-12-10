@@ -11,6 +11,7 @@ Galois theory relates a field extension to its group of automorphisms, covering 
 - [Galois extensions of the real numbers](galois-extensions-of-the-real-numbers/README.md)
 - [Adic Galois representations](galois-rep-adic/README.md)
 - [Gauss–Wantzel theorem on constructible polygons](gauss-wantzel-theorem-on-constructible-polygons/README.md)
+- [Infinite Galois theory](infinite-galois-theory/README.md)
 - [Residual Galois representations](residual-galois-rep/README.md)
 - [Solvability by radicals](solvability-by-radicals/README.md)
 - [Countable embedding complex](nonempty-ring-hom-complex-of-countable.md)

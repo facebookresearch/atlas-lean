@@ -8,6 +8,7 @@
 - [Proper colorings of unordered pairs restrict to proper edge colorings](is-proper-edge-coloring-of-is-proper-sym.md)
 - [Proper colorings of unordered pairs pass to subgraphs](mono.md)
 - [Vizing's theorem](vizing.md)
+- [Chromatic Index](chromatic-index.md)
 - [Simple loopless triangulation as an oriented map](is-simple-triangulation.md)
 - [Dual 3-edge-colouring test for an oriented map](dual-three-edge-colorable.md)
 - [Grünbaum's conjecture](grunbaum-conjecture.md)
@@ -19,4 +20,4 @@
 - [Every $r$-graph has chromatic index at most $r + 1$](r-graph-chromatic-index-le-succ-holds.md)
 - [Chromatic index of a loopless multigraph](multigraph-chromatic-index.md)
 - [List chromatic index of a loopless multigraph](multigraph-list-chromatic-index.md)
-- [List-edge-colouring conjecture for loopless multigraphs](list-edge-coloring-conjecture.md)
+- [List edge coloring](list-edge-coloring/README.md)

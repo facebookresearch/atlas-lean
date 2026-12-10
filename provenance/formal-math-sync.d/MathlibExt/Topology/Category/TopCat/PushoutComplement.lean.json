@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/Category/TopCat/PushoutComplement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4a3816e74118de3644126d1014cc31355acc5f26edfe1f5fd57d0d03498b2c6", "rationale": "Relative to the recorded immutable body of MathlibExt/AlgebraicTopology/SimplicialSet/MinimalFibration/Realization/OneCellOpenComplement.lean at 9a495da20622876d4a72852b4de7e0921e976bc0: Relocate general TopCat pushout complements out of MinimalFibration/Realization. Replace closed embedding with sufficient closedness of the leg range, use descriptive names, and keep elementary wrappers private. The historical source fingerprint is kept; the published hash records these adapted bytes. Also: the complement-range subset needs only the commuting square, so rename it to preimage_compl_range_subset_of_commSq and let the two genuine pushout callers pass their underlying CommSq.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "bec5984717dd76f485662de730bf0879388dae8d3e864d6ccbf0c53e91c0497b"}
-  ]
-}
