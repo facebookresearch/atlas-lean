@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.SetTheory.Cardinal.Finite
-public import WantedExt.GroupTheory.AbnormalSupersolubleFactorizationKourovka19Problem100Wanted
+public import MathlibExt.GroupTheory.SupersolubleCyclicSeries
 
 @[expose] public section
 

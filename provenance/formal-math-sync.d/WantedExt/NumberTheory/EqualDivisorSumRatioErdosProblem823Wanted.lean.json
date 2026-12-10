@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EqualDivisorSumRatioErdosProblem823Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1cb7bf6eef700a22d966c7fd137c8395169dd62a11721089d6287ca49ef36737", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fdcc03ebf28b352b8ba5d26903a0416c0277830dae3e04742c06fb50f7c897cc"}
-  ]
-}
