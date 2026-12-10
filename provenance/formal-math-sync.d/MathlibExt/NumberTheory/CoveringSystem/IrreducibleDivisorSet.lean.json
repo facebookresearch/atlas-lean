@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CoveringSystem/IrreducibleDivisorSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "704f3e2b88203d98bfef929284913ed48c90bb983cf2de121c84acc94c05732a", "rationale": "Prove the infinitude theorem and preserve its statement, docstring, and three predicates moved from WantedExt/NumberTheory/DivisorIrreducibleCoveringSetErdosProblem1189Wanted.lean. Also: Reuse the integer Chinese remainder lemma from KleinCoveringSystems and correct two literature locators. Also: Add a criterion for irreducible covers from obstructions to every single deletion. Also: Expose Sun’s odd-prime divisor family and use public covering and single-deletion equivalences. Also: proof refactor — use isCoveringSet_iff in the irreducible divisor-cover proofs (quality pass); no statement or docstring changes."}
+  ]
+}
