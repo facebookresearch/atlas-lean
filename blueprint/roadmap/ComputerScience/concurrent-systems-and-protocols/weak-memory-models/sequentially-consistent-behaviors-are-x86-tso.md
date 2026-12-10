@@ -2,7 +2,9 @@
 
 For every program, every final-state outcome of the sequentially consistent machine is also an outcome of the x86-TSO machine, obtained by flushing each store from the store buffer to memory immediately after it is executed.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The x86-TSO abstract machine](the-x86-tso-abstract-machine.md)
 
