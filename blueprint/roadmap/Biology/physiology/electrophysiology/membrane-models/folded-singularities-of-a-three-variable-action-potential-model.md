@@ -24,7 +24,7 @@ $F = \{h = 0,\ \partial h/\partial V = 0,\ \partial^2 h/\partial V^2 \ne 0\}$.
 
 **Reduced and desingularized systems.** On $C_0$ the slow flow is $0 = h$, $df/dt = g_1$, $dx/dt = g_2$. The
 analysis below uses the chart $\{V \ne E_{Ca}\}$, in which $C_0$ is the graph $f = f(V, x)$ and $(V, x)$ are
-coordinates on it; all functions of $(V, f, x)$ are evaluated at $f = f(V, x)$. Differentiating $h = 0$ along solutions, the slow flow in this chart reads
+coordinates on it; all functions of $(V, f, x)$ are evaluated at $f = f(V, x)$. In this chart the slow flow is written as
 
 $$-\frac{\partial h}{\partial V}\frac{dV}{dt} = \frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2, \qquad \frac{dx}{dt} = g_2,$$
 
@@ -36,8 +36,8 @@ $$\frac{dV}{dt_d} = \frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partia
 defined on the chart, fold curves included.
 
 **Folded singularities.** Two types of equilibria considered here in the chart $\{V \ne E_{Ca}\}$ are ordinary
-and folded singularities; no exhaustive classification of degenerate points is asserted. The ordinary singularities,
-with $h = g_1 = g_2 = 0$, are equilibria of the full model. The folded singularities lie on a fold curve and satisfy
+and folded singularities; no exhaustive classification of degenerate points is asserted. The ordinary singularities
+are the points of the chart with $h = g_1 = g_2 = 0$. The folded singularities lie on a fold curve and satisfy
 $\frac{\partial h}{\partial f}g_1 + \frac{\partial h}{\partial x}g_2 = 0$. A folded singularity $p_* = (V_*, x_*)$
 is a *folded node*, *folded saddle* or *folded focus* when the eigenvalues $\lambda_1, \lambda_2$ of the Jacobian of
 the desingularized system at $p_*$ are, respectively, real with $\lambda_1\lambda_2 > 0$, real with
@@ -47,6 +47,9 @@ $\bar\lambda_1 = \lambda_2$; this page reads the focus case as nonreal, so that 
 ## Remarks
 
 Background from the source, not part of the definition.
+
+The source obtains the slow-flow form by differentiating $h = 0$ along solutions, and notes that the ordinary
+singularities are also equilibria of the full model.
 
 The default parameter values are
 $C_m = 1$, $E_{Ca} = 100$, $G_{Ca} = 0.025$, $E_K = -80$, $G_K = 0.04$, $VT_f = -20$, $k_f = 8.6$, $\tau_f = 80$,

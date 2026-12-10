@@ -8,7 +8,7 @@ $$s_j(y;\beta,\gamma_j) = \nabla_\beta\log f(y;\beta,\gamma_j) - I^{(j)}_{\beta\
 
 which satisfies $E\{\nabla_\gamma s_j\} = 0$; the target is the combined efficient score $S(\beta,\Gamma) = (Kn)^{-1}\sum_{j,i}s_j(y_{ij};\beta,\gamma_j)$.
 
-**Density ratio tilting (eq. 2.1).** The site-1 function
+**Density ratio tilting (eq. 2.1).** The page assumes that each site's true law is absolutely continuous with respect to site 1's: for every $j$, $f(y;\beta^*,\gamma_j^*) = 0$ for almost every $y$ with $f(y;\beta^*,\gamma_1^*) = 0$. The site-1 function
 
 $$g^*(y;\beta) = \frac1K\sum_{j=1}^K\frac{f(y;\beta^*,\gamma_j^*)}{f(y;\beta^*,\gamma_1^*)}\,s_j(y;\beta,\gamma_j^*)$$
 
@@ -24,10 +24,15 @@ $$\tilde U(\beta;\bar\beta,\bar\Gamma) = U_1(\beta;\bar\beta,\bar\Gamma) + \frac
 
 for $\tilde\beta$. Algorithm 1 iterates: broadcast $\bar\beta^{(t)} = \tilde\beta^{(t-1)}$, refit $\bar\gamma_j^{(t)} = \arg\max_\gamma L_j(\bar\beta^{(t)},\gamma)$, retransmit $S_j$, re-solve. Each round costs $O(Kd)$ numbers of communication.
 
+## Remarks
+
+**The source's version.** Duan, Ning and Chen write: "It can be shown that $E_{\theta_{1}^{*}}\{\nabla_{\beta}^{k}g^{*}(Y_{i1};\beta)\}=E\{\nabla_{\beta}^{k}S(\beta,\Gamma^{*})\}$ holds for any $k\geq 0$ and observation $Y_{i1}$ in the first local site (see Supplementary Material for details)." (Section 2, after the definition of $g^{*}$). They leave the support condition implicit: it appears neither in this sentence nor in Lemma S.11 of their Supplementary Material, the change of measure behind the identity.
+
 ## Expansion
 
 $\tilde U$ is a first-order-corrected surrogate: at $\beta = \bar\beta$ it equals the exact pooled efficient score built from transmitted gradients, while its dependence on $\beta$ (all higher derivatives) is taken from site-1 data reweighted by the density ratio, so that site 1 mimics the mixture of all sites. Using the efficient score rather than the full score projects out the $\gamma_j$ directions, so errors in the many site-specific nuisance estimates enter only at second order. A one-step variant (Remark 2) is $\tilde\beta^O = \bar\beta - \{\nabla_\beta U_1(\bar\beta)\}^{-1}S(\bar\beta,\bar\Gamma)$. The convergence and efficiency guarantees are in [the companion article](surrogate-efficient-score-convergence-and-efficiency.md).
 
 ## Sources
 
-- R. Duan, Y. Ning and Y. Chen, *Heterogeneity-aware and communication-efficient distributed statistical inference*, Biometrika (2022). <https://doi.org/10.1093/biomet/asab007>
+- R. Duan, Y. Ning and Y. Chen, *Heterogeneity-aware and communication-efficient distributed statistical inference*, Biometrika 109(1) (2022) 67–83. The refereed version of the preprint cited next; locators and quotations are those of arXiv:1912.09623v2. <https://doi.org/10.1093/biomet/asab007>
+- R. Duan, Y. Ning and Y. Chen, *Heterogeneity-aware and communication-efficient distributed statistical inference*, arXiv:1912.09623v2 (2021), Section 2 and Supplementary Material, Lemma S.11. <https://arxiv.org/abs/1912.09623v2>

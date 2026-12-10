@@ -15,3 +15,6 @@ Encoding sizes of linear programs with integer data, the size bounds on vertices
 - [Bounding the objective maximum](encoding-sizes-c-max-le-iff.md)
 - [Equality-form feasibility](encoding-sizes-mem-feasible-iff.md)
 - [Negated objective](encoding-sizes-objective.md)
+- [Magnitude bound](exists-rat-nonneg-mul-vec-eq-abs-le.md)
+- [Factorial mul pow le two pow](factorial-mul-pow-le-two-pow.md)
+- [Polynomial bit length](exists-rat-nonneg-mul-vec-eq-size-le.md)

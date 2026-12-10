@@ -6,7 +6,7 @@
 - [Kourovka Problem 14.23, rank-dependent form](fixed-subgroup-basis-recursive-bound-eac.md)
 - [Kourovka Problem 14.23, rank-uniform form](fixed-subgroup-basis-recursive-bound-uni.md)
 - [Kourovka Problem 14.23 holds for each rank](fixed-subgroup-basis-recursive-bound-eac-2.md)
-- [Kourovka Problem 14.23 fails uniformly in the rank](fixed-subgroup-basis-recursive-bound-uni-2.md)
+- [Negation of Kourovka Problem 14.23 in its rank-uniform form, as a statement](fixed-subgroup-basis-recursive-bound-uni-2.md)
 - [Encoded words in a free group of finite rank](word.md)
 - [Endomorphism of a free group given by generator images](endo.md)
 - [Decidability of fixed points of free group automorphisms (Kourovka 10.25)](automorphism-fixed-point-decidable.md)

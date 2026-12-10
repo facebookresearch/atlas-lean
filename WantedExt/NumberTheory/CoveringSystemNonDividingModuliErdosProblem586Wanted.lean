@@ -24,7 +24,8 @@ namespace MathlibExt.NumberTheory.CoveringSystemNonDividingModuliErdosProblem586
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #586, https://www.erdosproblems.com/586 (status
-DISPROVED). UnsolvedMath record UM-30006942 (`EP-586`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006942 (`EP-586`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A covering system is a finite family of congruence classes `a i mod m i` with every `m i ≥ 2` whose
 union is `ℤ` (a class modulo `1` would cover `ℤ` alone); the covering condition is MathlibExt's

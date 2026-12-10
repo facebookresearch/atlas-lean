@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Combinatorics/ConvexPositionHigherDimensionsErdosProblem651Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7019930bac0055aaeb5c16424f61dc0481490d65da51d7c317e330e996ecc96", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: Credit Pohoata and Zakharov for the refutation and attribute the status to the Erdős problem database.", "upstream_sha256": "39f9201996bb66738304b545b8975301fb82d503030b240d960e4ffc9573cddb"}
+    {"path": "WantedExt/Combinatorics/ConvexPositionHigherDimensionsErdosProblem651Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "106dcd8e2cbddd6bdeb88d0f7c4066c6771ffb9791b97d30fd65615a4ae7697d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: Credit Pohoata and Zakharov for the refutation and attribute the status to the Erdős problem database. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "39f9201996bb66738304b545b8975301fb82d503030b240d960e4ffc9573cddb"}
   ]
 }

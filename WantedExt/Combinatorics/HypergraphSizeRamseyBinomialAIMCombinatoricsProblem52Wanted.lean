@@ -32,7 +32,7 @@ Source: AimPL: Graph Ramsey Theory, Problem 1.08 [Andrzej Dudek] (Dudek–Rödl)
 http://aimpl.org/graphramsey/1/; the same question is Question 2.2 of A. Dudek, S. La Fleur,
 D. Mubayi and V. Rödl, On the size-Ramsey number of hypergraphs, J. Graph Theory 86 (2017),
 arXiv:1503.06304. UnsolvedMath record UM-20000927 (`AIM-COMBINATORICS-0052`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A 3-graph is a finite family of 3-subsets of `Fin N` (any `N`); a copy of `K_n^{(3)}` in it is an
 `n`-set all of whose triples are edges, monochromatic when all those triples get one colour. Both

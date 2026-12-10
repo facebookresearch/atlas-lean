@@ -10,3 +10,5 @@ Linear algebra of recent methods for adapting and running transformer layers: lo
 - [Multi-head latent attention (MLA)](multi-head-latent-attention.md)
 - [Softmax attention basics](softmax-attention-basics/README.md)
 - [The online normalizer computes the softmax normalizer](online-normalizer-computes-the-softmax-normalizer.md)
+- [Attention Lipschitz bounds and rank collapse](attention-lipschitz-and-rank-collapse/README.md)
+- [In-context learning theory](in-context-learning-theory/README.md)

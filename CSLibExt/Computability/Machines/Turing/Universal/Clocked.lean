@@ -424,109 +424,119 @@ private theorem state_run (c : Code) (t : ℕ) (k : Code.Cfg) (q' s : ℕ) (v : 
   rw [hS] at h₂
   exact h₁.trans h₂
 
+/-- Read the number on top of `a` into the empty counter `b`, dropping its marker. -/
+private theorem readTo_run {x y z : Lab} {a b : K} (hab : a ≠ b)
+    (hx : prog x = moveB a b dU (fun _ ↦ true) x y) (hy : prog y = decr a z z) (n : ℕ)
+    (rest : List Bool) (v : Bool) (S : ∀ j, List (Γ j)) (ha : S a = cell n ++ rest)
+    (hb : S b = []) :
+    ∃ v', Run prog (n + 2) ⟨some x, v, S⟩
+      ⟨some z, v', update (update S a rest) b (cnt true n)⟩ := by
+  obtain ⟨v₁, S₁, h₁, h1a, h1b, h1k⟩ := moveB_run hx hab (cnt true n) (cnt true n)
+    (false :: rest) v S (by simp [ha, cell]) (isBitBlock_cnt n) (by simp [EndsBitBlock, dU])
+  have h₂ := decr_run_pos hy v₁ (S := S₁) h1a
+  have hlen : (cnt true n).length + 1 = n + 1 := by simp
+  rw [hlen] at h₁
+  have hS : update S₁ a rest = update (update S a rest) b (cnt true n) := by
+    funext j
+    by_cases h1 : j = a
+    · subst h1; simp [update_of_ne hab]
+    by_cases h2 : j = b
+    · subst h2; simp [update_of_ne hab.symm, h1b, hb]
+    · simp [update_of_ne h1, update_of_ne h2, h1k j h1 h2]
+  rw [hS] at h₂
+  exact ⟨_, h₁.trans h₂⟩
+
+/-- Pop the first cell of the cells on `a` into the empty counter `b`; an empty stack gives a
+blank cell. -/
+private theorem popCell_run {x y z : Lab} {a b : K} (hab : a ≠ b)
+    (hx : prog x = moveB a b dU (fun _ ↦ true) x y) (hy : prog y = decr a z z) (l : List ℕ)
+    (v : Bool) (S : ∀ j, List (Γ j)) (ha : S a = cells l) (hb : S b = []) :
+    ∃ v', Run prog (l.headI + 2) ⟨some x, v, S⟩
+      ⟨some z, v', update (update S a (cells l.tail)) b (cnt true l.headI)⟩ := by
+  cases l with
+  | nil =>
+    obtain ⟨v₁, S₁, h₁, h1a, h1b, h1k⟩ := moveB_run hx hab [] [] [] v S (by simp [ha, cells])
+      (by simp [IsBitBlock]) (by simp [EndsBitBlock])
+    have h₂ := decr_run_zero hy v₁ (S := S₁) h1a
+    have hS : S₁ = update (update S a (cells [].tail)) b (cnt true ([] : List ℕ).headI) := by
+      funext j
+      by_cases h1 : j = a
+      · subst h1; simp [update_of_ne hab, h1a, cells]
+      by_cases h2 : j = b
+      · subst h2; simp [h1b, hb]
+      · simp [update_of_ne h1, update_of_ne h2, h1k j h1 h2]
+    have h := h₁.trans h₂
+    rw [hS] at h
+    exact ⟨_, h.of_eq (by simp)⟩
+  | cons n l =>
+    exact readTo_run hab hx hy n (cells l) v S (by simp [ha, cells]) hb
+
+/-- The simulated head moves one cell toward `near`. The stacks `near`, `far` and `H` are pairwise
+distinct. Suppose `prog x₀ = incr far false x₁`,
+`prog x₁ = xfer .H [⟨far, true⟩] x₁ x₂`, `prog x₂ = moveB near .H dU (fun _ ↦ true) x₂ x₃` and
+`prog x₃ = decr near .fin .fin`. From `x₀`, with the cells of `ln` on `near` and the counter `h` on
+`H`, the program pushes the cell of `h` onto `far` and pops the first cell of `ln` into `H` (a
+blank cell if `ln` is empty). It reaches `fin` in `h + ln.headI + 4` steps, and no other stack
+changes. -/
+private theorem mv_run {x₀ x₁ x₂ x₃ : Lab} {near far : K} (hnf : near ≠ far) (hnH : near ≠ .H)
+    (hfH : far ≠ .H) (h₀ : prog x₀ = incr far false x₁)
+    (h₁ : prog x₁ = xfer .H [⟨far, true⟩] x₁ x₂)
+    (h₂ : prog x₂ = moveB near .H dU (fun _ ↦ true) x₂ x₃) (h₃ : prog x₃ = decr near .fin .fin)
+    (ln : List ℕ) (h : ℕ) (v : Bool) (S : ∀ j, List (Γ j)) (hn : S near = cells ln)
+    (hH : S .H = cnt true h) :
+    ∃ v', Run prog (1 + (h + 1) + (ln.headI + 1) + 1) ⟨some x₀, v, S⟩
+      ⟨some .fin, v', update (update (update S near (cells ln.tail)) .H (cnt true ln.headI)) far
+        (cell h ++ S far)⟩ := by
+  have r₀ := incr_run h₀ v S
+  have r₁ := xfer_run h₁ (single_nodupKeys _) (by simpa using hfH.symm) true h v
+    (update S far (false :: S far)) (by rw [update_of_ne hfH.symm]; exact hH)
+  set S₁ := addU [⟨far, true⟩] h (update (update S far (false :: S far)) .H [])
+  obtain ⟨v₂, r₂⟩ := popCell_run hnH h₂ h₃ ln (Flag.tag false) S₁
+    (by simp [S₁, addU_single_ne _ _ _ hnf, update_of_ne hnH, update_of_ne hnf, hn])
+    (by simp [S₁, addU_single_ne _ _ _ hfH.symm])
+  have hS : update (update S₁ near (cells ln.tail)) .H (cnt true ln.headI) =
+      update (update (update S near (cells ln.tail)) .H (cnt true ln.headI)) far
+        (cell h ++ S far) := by
+    funext j
+    by_cases hj : j = far
+    · subst hj; simp [S₁, update_of_ne hnf.symm, update_of_ne hfH, addU_single_self, cell]
+    by_cases hj' : j = .H
+    · subst hj'; simp [update_of_ne hfH.symm]
+    by_cases hj'' : j = near
+    · subst hj''; simp [update_of_ne hj, update_of_ne hj']
+    · simp [S₁, update_of_ne hj, update_of_ne hj', update_of_ne hj'', addU_single_ne _ _ _ hj]
+  rw [hS] at r₂
+  exact ⟨v₂, (r₀.trans r₁).trans r₂⟩
+
 /-- Moving left: `head + headI + 4` steps from `mvL0` to `fin`. -/
 private theorem mvL_run (c : Code) (t : ℕ) (k : Code.Cfg) (v : Bool) :
     ∃ v', Run prog (1 + (k.head + 1) + (k.left.headI + 1) + 1) ⟨some .mvL0, v, stk c t k 0 0⟩
       ⟨some .fin, v', stk c t ⟨k.q, k.left.tail, k.left.headI, k.head :: k.right⟩ 0 0⟩ := by
-  have h₁ := incr_run (M := prog) (self := .mvL0) (next := .mvL1) (k := .R) (u := false) rfl v
-    (stk c t k 0 0)
-  set S₁ := update (stk c t k 0 0) .R (false :: stk c t k 0 0 .R) with hS₁
-  have h₂ := xfer_run (M := prog) (self := .mvL1) (next := .mvL2) (k := .H)
-    (ps := [⟨.R, true⟩]) rfl (single_nodupKeys _) (by simp) true k.head v S₁ (by simp [hS₁, stk])
-  set S₂ := addU [⟨.R, true⟩] k.head (update S₁ .H []) with hS₂
-  have hL : S₂ .L = cnt true k.left.headI ++
-      (if k.left = [] then [] else false :: cells k.left.tail) := by
-    rw [← cells_eq]; simp [hS₂, hS₁, addU, update, stk]
-  obtain ⟨v₃, S₃, h₃, h3L, h3H, h3k⟩ := moveB_run (M := prog) (self := .mvL2) (next := .mvL3)
-    (a := .L) (b := .H) (d := dU) (g := fun _ ↦ true) rfl (by decide) (cnt true k.left.headI) _ _
-    (Flag.tag false) S₂ hL (isBitBlock_cnt _) (endsBitBlock_rest _)
-  have h3H' : S₃ .H = cnt true k.left.headI := by
-    rw [h3H]; simp [hS₂, hS₁, addU, update]
-  have h3R : S₃ .R = cells (k.head :: k.right) := by
-    rw [h3k _ (by decide) (by decide)]
-    simp [hS₂, hS₁, addU, update, stk, cells, cell, List.dlookup_cons_eq]
-  have h3o : ∀ j, j ≠ .L → j ≠ .H → j ≠ .R → S₃ j = stk c t k 0 0 j := by
-    intro j h1 h2 h3
-    rw [h3k j h1 h2]
-    cases j <;> simp_all [addU, update, stk]
-  have hlen : (cnt true k.left.headI).length + 1 = k.left.headI + 1 := by simp
-  rw [hlen] at h₃
-  by_cases hl : k.left = []
-  · have h₄ := decr_run_zero (M := prog) (self := .mvL3) (ifZero := .fin) (ifPos := .fin)
-      (k := .L) rfl v₃ (S := S₃) (by rw [h3L]; simp [hl])
-    have hfin : S₃ = stk c t ⟨k.q, k.left.tail, k.left.headI, k.head :: k.right⟩ 0 0 := by
-      funext j
-      cases j
-      all_goals first
-        | exact h3o _ (by decide) (by decide) (by decide)
-        | simp [stk, cells, hl, h3L, h3H', h3R]
-    have h := ((h₁.trans h₂).trans h₃).trans h₄
-    rw [hfin] at h
-    exact ⟨_, h⟩
-  · have h₄ := decr_run_pos (M := prog) (self := .mvL3) (ifZero := .fin) (ifPos := .fin)
-      (k := .L) rfl v₃ (S := S₃) (x := false) (r := cells k.left.tail) (by rw [h3L]; simp [hl])
-    have hfin : update S₃ .L (cells k.left.tail) =
-        stk c t ⟨k.q, k.left.tail, k.left.headI, k.head :: k.right⟩ 0 0 := by
-      funext j
-      cases j
-      all_goals first
-        | exact (update_of_ne (by decide) _ _).trans (h3o _ (by decide) (by decide) (by decide))
-        | simp [stk, update, h3H', h3R]
-    have h := ((h₁.trans h₂).trans h₃).trans h₄
-    rw [hfin] at h
-    exact ⟨_, h⟩
+  obtain ⟨v', h⟩ := mv_run (x₀ := .mvL0) (x₁ := .mvL1) (x₂ := .mvL2) (x₃ := .mvL3) (near := .L)
+    (far := .R) (by decide) (by decide) (by decide) rfl rfl rfl rfl k.left k.head v
+    (stk c t k 0 0) rfl rfl
+  have hS : update (update (update (stk c t k 0 0) .L (cells k.left.tail)) .H
+      (cnt true k.left.headI)) .R (cell k.head ++ stk c t k 0 0 .R) =
+      stk c t ⟨k.q, k.left.tail, k.left.headI, k.head :: k.right⟩ 0 0 := by
+    funext j
+    cases j <;> simp [stk, update, cells]
+  rw [hS] at h
+  exact ⟨v', h⟩
 
 /-- Moving right: `head + headI + 4` steps from `mvR0` to `fin`. -/
 private theorem mvR_run (c : Code) (t : ℕ) (k : Code.Cfg) (v : Bool) :
     ∃ v', Run prog (1 + (k.head + 1) + (k.right.headI + 1) + 1) ⟨some .mvR0, v, stk c t k 0 0⟩
       ⟨some .fin, v', stk c t ⟨k.q, k.head :: k.left, k.right.headI, k.right.tail⟩ 0 0⟩ := by
-  have h₁ := incr_run (M := prog) (self := .mvR0) (next := .mvR1) (k := .L) (u := false) rfl v
-    (stk c t k 0 0)
-  set S₁ := update (stk c t k 0 0) .L (false :: stk c t k 0 0 .L) with hS₁
-  have h₂ := xfer_run (M := prog) (self := .mvR1) (next := .mvR2) (k := .H)
-    (ps := [⟨.L, true⟩]) rfl (single_nodupKeys _) (by simp) true k.head v S₁ (by simp [hS₁, stk])
-  set S₂ := addU [⟨.L, true⟩] k.head (update S₁ .H []) with hS₂
-  have hL : S₂ .R = cnt true k.right.headI ++
-      (if k.right = [] then [] else false :: cells k.right.tail) := by
-    rw [← cells_eq]; simp [hS₂, hS₁, addU, update, stk]
-  obtain ⟨v₃, S₃, h₃, h3X, h3H, h3k⟩ := moveB_run (M := prog) (self := .mvR2) (next := .mvR3)
-    (a := .R) (b := .H) (d := dU) (g := fun _ ↦ true) rfl (by decide) (cnt true k.right.headI) _ _
-    (Flag.tag false) S₂ hL (isBitBlock_cnt _) (endsBitBlock_rest _)
-  have h3H' : S₃ .H = cnt true k.right.headI := by
-    rw [h3H]; simp [hS₂, hS₁, addU, update]
-  have h3Y : S₃ .L = cells (k.head :: k.left) := by
-    rw [h3k _ (by decide) (by decide)]
-    simp [hS₂, hS₁, addU, update, stk, cells, cell, List.dlookup_cons_eq]
-  have h3o : ∀ j, j ≠ .R → j ≠ .H → j ≠ .L → S₃ j = stk c t k 0 0 j := by
-    intro j h1 h2 h3
-    rw [h3k j h1 h2]
-    cases j <;> simp_all [addU, update, stk]
-  have hlen : (cnt true k.right.headI).length + 1 = k.right.headI + 1 := by simp
-  rw [hlen] at h₃
-  by_cases hl : k.right = []
-  · have h₄ := decr_run_zero (M := prog) (self := .mvR3) (ifZero := .fin) (ifPos := .fin)
-      (k := .R) rfl v₃ (S := S₃) (by rw [h3X]; simp [hl])
-    have hfin : S₃ = stk c t ⟨k.q, k.head :: k.left, k.right.headI, k.right.tail⟩ 0 0 := by
-      funext j
-      cases j
-      all_goals first
-        | exact h3o _ (by decide) (by decide) (by decide)
-        | simp [stk, cells, hl, h3X, h3H', h3Y]
-    have h := ((h₁.trans h₂).trans h₃).trans h₄
-    rw [hfin] at h
-    exact ⟨_, h⟩
-  · have h₄ := decr_run_pos (M := prog) (self := .mvR3) (ifZero := .fin) (ifPos := .fin)
-      (k := .R) rfl v₃ (S := S₃) (x := false) (r := cells k.right.tail) (by rw [h3X]; simp [hl])
-    have hfin : update S₃ .R (cells k.right.tail) =
-        stk c t ⟨k.q, k.head :: k.left, k.right.headI, k.right.tail⟩ 0 0 := by
-      funext j
-      cases j
-      all_goals first
-        | exact (update_of_ne (by decide) _ _).trans (h3o _ (by decide) (by decide) (by decide))
-        | simp [stk, update, h3H', h3Y]
-    have h := ((h₁.trans h₂).trans h₃).trans h₄
-    rw [hfin] at h
-    exact ⟨_, h⟩
+  obtain ⟨v', h⟩ := mv_run (x₀ := .mvR0) (x₁ := .mvR1) (x₂ := .mvR2) (x₃ := .mvR3) (near := .R)
+    (far := .L) (by decide) (by decide) (by decide) rfl rfl rfl rfl k.right k.head v
+    (stk c t k 0 0) rfl rfl
+  have hS : update (update (update (stk c t k 0 0) .R (cells k.right.tail)) .H
+      (cnt true k.right.headI)) .L (cell k.head ++ stk c t k 0 0 .L) =
+      stk c t ⟨k.q, k.head :: k.left, k.right.headI, k.right.tail⟩ 0 0 := by
+    funext j
+    cases j <;> simp [stk, update, cells]
+  rw [hS] at h
+  exact ⟨v', h⟩
 
 /-- Writing `a`: `head + a + 2` steps from `wr0` to `fin`. -/
 private theorem wr_run (c : Code) (t : ℕ) (k : Code.Cfg) (a : ℕ) (v : Bool) :
@@ -604,21 +614,8 @@ private theorem read_run {x y z : Lab} (hx : prog x = moveB .C .T dU (fun _ ↦ 
     (hy : prog y = decr .C z z) (n : ℕ) (rest : List Bool) (v : Bool) (S : ∀ j, List (Γ j))
     (hC : S .C = cell n ++ rest) (hT : S .T = []) :
     ∃ v', Run prog (n + 2) ⟨some x, v, S⟩
-      ⟨some z, v', update (update S .C rest) .T (cnt true n)⟩ := by
-  obtain ⟨v₁, S₁, h₁, h1C, h1T, h1k⟩ := moveB_run hx (by decide) (cnt true n) (cnt true n)
-    (false :: rest) v S (by simp [hC, cell]) (isBitBlock_cnt n) (by simp [EndsBitBlock, dU])
-  have h₂ := decr_run_pos hy v₁ (S := S₁) h1C
-  have hlen : (cnt true n).length + 1 = n + 1 := by simp
-  rw [hlen] at h₁
-  have hS : update S₁ .C rest = update (update S .C rest) .T (cnt true n) := by
-    funext j
-    by_cases h1 : j = .C
-    · subst h1; simp
-    by_cases h2 : j = .T
-    · subst h2; simp [h1T, hT]
-    · simp [update_of_ne h1, update_of_ne h2, h1k j h1 h2]
-  rw [hS] at h₂
-  exact ⟨_, h₁.trans h₂⟩
+      ⟨some z, v', update (update S .C rest) .T (cnt true n)⟩ :=
+  readTo_run (by decide) hx hy n rest v S hC hT
 
 /-- Move the number on top of `C`, with its marker, onto `B`. -/
 private theorem skip_run {x y z : Lab} (hx : prog x = moveB .C .B dU (fun _ ↦ true) x y)
@@ -937,6 +934,33 @@ private theorem scan_stk (c : Code) (t : ℕ) (k : Code.Cfg) (v : Bool) :
   exact ⟨v', S', hr.mono (by have := sum_entryCost_le (entries c); simp only [codeCells]; omega),
     by simpa [stk] using hinv, hN, hA, hfr⟩
 
+/-- Restoring the code stack after the scan. Suppose `prog x = moveB .B .C some id x y`, and let
+`S` be stacks on which `B` reversed followed by `C` spells the code stack of `c`, `N` holds `q'`,
+`A` holds `s`, and every stack other than `B`, `C`, `N` and `A` is as in `stk c t k 0 0`. Then
+moving all of `B` back onto `C` runs in `|B| + 1` steps from `x` to `y` and ends on
+`stk c t k q' s`; moreover `|B|` is at most the length of the code stack of `c`. -/
+private theorem scan_restore {x y : Lab} (hx : prog x = moveB .B .C some id x y) (c : Code)
+    (t : ℕ) (k : Code.Cfg) (q' s : ℕ) (v : Bool) (S : ∀ j, List (Γ j))
+    (hinv : (S .B).reverse ++ S .C = codeCells c) (hN : S .N = cnt true q')
+    (hA : S .A = cnt true s)
+    (hfr : ∀ j, j ≠ .B → j ≠ .C → j ≠ .N → j ≠ .A → S j = stk c t k 0 0 j) :
+    ∃ v', Run prog ((S .B).length + 1) ⟨some x, v, S⟩ ⟨some y, v', stk c t k q' s⟩ ∧
+      (S .B).length ≤ (codeCells c).length := by
+  obtain ⟨v', h⟩ := moveAll_run (a := .B) (b := .C) (by decide) hx v S
+  have hS : update (update S .B []) .C ((S .B).reverse ++ S .C) = stk c t k q' s := by
+    funext j
+    cases j
+    case B => simp [stk]
+    case C => simp [hinv, stk]
+    case N => simp [hN, stk]
+    case A => simp [hA, stk]
+    all_goals
+      rw [update_of_ne (by decide), update_of_ne (by decide)]
+      exact hfr _ (by decide) (by decide) (by decide) (by decide)
+  rw [hS] at h
+  refine ⟨v', h, ?_⟩
+  rw [← hinv]; simp
+
 /-- **One simulated step, running case.** Let $c$ be a code, $k$ and $k'$ configurations such that
 one step of $c$ from $k$ gives $k'$, $t$ a natural number, $v$ a bit, and $b$ the step bound of
 $c$ at $k$. Started at the label $\mathsf{sc0}$ with state bit $v$ and the stacks of the code $c$,
@@ -950,21 +974,8 @@ theorem step_run_of_step_eq_some {c : Code} {k k' : Code.Cfg} (h : c.step k = so
   obtain ⟨⟨q', s⟩, hl, rfl⟩ := Option.map_eq_some_iff.1 h
   obtain ⟨v₁, S₁, h₁, hinv, hN, hA, hfr⟩ := scan_stk c t k v
   rw [hl] at h₁ hN hA
-  obtain ⟨v₂, h₂⟩ := moveAll_run (x := .rs) (y := .act0) (a := .B) (b := .C) (by decide) rfl v₁ S₁
-  have hS : update (update S₁ .B []) .C ((S₁ .B).reverse ++ S₁ .C) = stk c t k q' s := by
-    funext j
-    cases j
-    case B => simp [stk]
-    case C => simp [hinv, stk]
-    case N => simp [hN, stk]
-    case A => simp [hA, stk]
-    all_goals
-      rw [update_of_ne (by decide), update_of_ne (by decide)]
-      exact hfr _ (by decide) (by decide) (by decide) (by decide)
-  rw [hS] at h₂
+  obtain ⟨v₂, h₂, hB⟩ := scan_restore (x := .rs) (y := .act0) rfl c t k q' s v₁ S₁ hinv hN hA hfr
   obtain ⟨v₃, h₃⟩ := act_run c t k q' s v₂
-  have hB : (S₁ .B).length ≤ (codeCells c).length := by
-    rw [← hinv]; simp
   have hqs := le_length_of_mem (mem_entries.2 hl)
   refine ⟨v₃, (h₁.trans ((h₂.le le_rfl).trans h₃)).mono ?_⟩
   simp only [stepTime, actTime, codeCells] at hB hqs ⊢
@@ -983,20 +994,7 @@ theorem step_run_of_step_eq_none {c : Code} {k : Code.Cfg} (h : c.step k = none)
   have hl : c.lookup k.q k.head = none := Option.map_eq_none_iff.1 h
   obtain ⟨v₁, S₁, h₁, hinv, hN, hA, hfr⟩ := scan_stk c t k v
   rw [hl] at h₁ hN hA
-  obtain ⟨v₂, h₂⟩ := moveAll_run (x := .nf) (y := .hlt) (a := .B) (b := .C) (by decide) rfl v₁ S₁
-  have hS : update (update S₁ .B []) .C ((S₁ .B).reverse ++ S₁ .C) = stk c t k 0 0 := by
-    funext j
-    cases j
-    case B => simp [stk]
-    case C => simp [hinv, stk]
-    case N => simp [hN, stk]
-    case A => simp [hA, stk]
-    all_goals
-      rw [update_of_ne (by decide), update_of_ne (by decide)]
-      exact hfr _ (by decide) (by decide) (by decide) (by decide)
-  rw [hS] at h₂
-  have hB : (S₁ .B).length ≤ (codeCells c).length := by
-    rw [← hinv]; simp
+  obtain ⟨v₂, h₂, hB⟩ := scan_restore (x := .nf) (y := .hlt) rfl c t k 0 0 v₁ S₁ hinv hN hA hfr
   refine ⟨v₂, (h₁.trans (h₂.le le_rfl)).mono ?_⟩
   simp only [stepTime] at hB ⊢
   omega
@@ -1170,53 +1168,6 @@ theorem clocked_run (c : Code) (x : List Bool) (T : ℕ) (v : Bool) :
     exact ⟨v', k'', hr⟩
 
 /-! ### Reading the input and writing the output -/
-
-/-- Read the number on top of `a` into the empty counter `b`, dropping its marker. -/
-private theorem readTo_run {x y z : Lab} {a b : K} (hab : a ≠ b)
-    (hx : prog x = moveB a b dU (fun _ ↦ true) x y) (hy : prog y = decr a z z) (n : ℕ)
-    (rest : List Bool) (v : Bool) (S : ∀ j, List (Γ j)) (ha : S a = cell n ++ rest)
-    (hb : S b = []) :
-    ∃ v', Run prog (n + 2) ⟨some x, v, S⟩
-      ⟨some z, v', update (update S a rest) b (cnt true n)⟩ := by
-  obtain ⟨v₁, S₁, h₁, h1a, h1b, h1k⟩ := moveB_run hx hab (cnt true n) (cnt true n)
-    (false :: rest) v S (by simp [ha, cell]) (isBitBlock_cnt n) (by simp [EndsBitBlock, dU])
-  have h₂ := decr_run_pos hy v₁ (S := S₁) h1a
-  have hlen : (cnt true n).length + 1 = n + 1 := by simp
-  rw [hlen] at h₁
-  have hS : update S₁ a rest = update (update S a rest) b (cnt true n) := by
-    funext j
-    by_cases h1 : j = a
-    · subst h1; simp [update_of_ne hab]
-    by_cases h2 : j = b
-    · subst h2; simp [update_of_ne hab.symm, h1b, hb]
-    · simp [update_of_ne h1, update_of_ne h2, h1k j h1 h2]
-  rw [hS] at h₂
-  exact ⟨_, h₁.trans h₂⟩
-
-/-- Pop the first cell of the cells on `a` into the empty counter `b`; an empty stack gives a
-blank cell. -/
-private theorem popCell_run {x y z : Lab} {a b : K} (hab : a ≠ b)
-    (hx : prog x = moveB a b dU (fun _ ↦ true) x y) (hy : prog y = decr a z z) (l : List ℕ)
-    (v : Bool) (S : ∀ j, List (Γ j)) (ha : S a = cells l) (hb : S b = []) :
-    ∃ v', Run prog (l.headI + 2) ⟨some x, v, S⟩
-      ⟨some z, v', update (update S a (cells l.tail)) b (cnt true l.headI)⟩ := by
-  cases l with
-  | nil =>
-    obtain ⟨v₁, S₁, h₁, h1a, h1b, h1k⟩ := moveB_run hx hab [] [] [] v S (by simp [ha, cells])
-      (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-    have h₂ := decr_run_zero hy v₁ (S := S₁) h1a
-    have hS : S₁ = update (update S a (cells [].tail)) b (cnt true ([] : List ℕ).headI) := by
-      funext j
-      by_cases h1 : j = a
-      · subst h1; simp [update_of_ne hab, h1a, cells]
-      by_cases h2 : j = b
-      · subst h2; simp [h1b, hb]
-      · simp [update_of_ne h1, update_of_ne h2, h1k j h1 h2]
-    have h := h₁.trans h₂
-    rw [hS] at h
-    exact ⟨_, h.of_eq (by simp)⟩
-  | cons n l =>
-    exact readTo_run hab hx hy n (cells l) v S (by simp [ha, cells]) hb
 
 /-- Reading the input symbols: their cells move to `P`, reversed, up to the blank cell. -/
 private theorem xloop_run : ∀ (l : List ℕ), (∀ n ∈ l, 1 ≤ n) → ∀ (rest : List Bool) (v : Bool)

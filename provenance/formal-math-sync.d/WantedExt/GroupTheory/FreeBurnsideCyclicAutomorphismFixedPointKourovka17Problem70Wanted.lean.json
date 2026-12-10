@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeBurnsideCyclicAutomorphismFixedPointKourovka17Problem70Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9dd55348c8cd3c1b8410fd233ee335e53c6ac1fa455177aabbed6392d12a9d6e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "18b1e1d12ee4ce26343b3e035d36dbbc70c0a213fd9d2cdba3817fd31246edcb"}
+  ]
+}

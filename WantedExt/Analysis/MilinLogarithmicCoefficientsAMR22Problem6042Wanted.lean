@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.MilinLogarithmicCoefficientsAMR22Problem6042Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.42 (P. L. Duren). UnsolvedMath record UM-02306042
-(`AMR-022-6042`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-6042`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The class `S` is `IsNormalizedUnivalent` (`WantedExt.Analysis.UnivalentClassSShared`, shared with
 Problem 6.78): `f` holomorphic and injective on the open unit disc with `f 0 = 0` and `f' 0 = 1`.

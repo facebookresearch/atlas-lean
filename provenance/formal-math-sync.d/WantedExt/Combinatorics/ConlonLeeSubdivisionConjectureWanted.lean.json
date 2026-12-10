@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/ConlonLeeSubdivisionConjectureWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "32ca794d18a8e02fc61f4dab34eb0cef1561fe1cb60e0cc93b483d6255ac5e00", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "33145479e7b181aa88e6afdceec66b4815ecfb19af4f4968cfe9a4eb90bd279d"}
+  ]
+}

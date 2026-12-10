@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ShiftedZetaMomentsAMR117Problem0006Wanted.lean", "backport": "https://github.com/fairinternal/formal-math/pull/11846", "disposition": "diverged", "published_sha256": "544aa64be6ce47b89d7fac78807f6f4f3b602ec77cd6963ea781df2b824e1b68", "rationale": "The docstrings cite the Moments of L-functions Problem List as numbered in arXiv:2405.17800v1, p. 6: the shifted-moments problem is Problem (5), not Problem 7. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Add dated status lines for the Riemann hypothesis to the docstrings (Lean proof in Alpöge's library, certified by the Lean FRO and the Mathlib Initiative on 21 November 2026).", "upstream_sha256": "7f9f0c718bd8b70cbab3dd24260a18e0ca53f0a898d12d613ad5ec4f19dbe00e"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/RootPosetRowmotionHomomesy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4c617d10eb4a31b67a7dde039d32329ac2b2af9e2cb1014c099e4a07fe1a364", "rationale": "Moved from WantedExt/Combinatorics/RootPosetRowmotionHomomesyWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/RootPosetRowmotionHomomesyWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
+  ]
+}

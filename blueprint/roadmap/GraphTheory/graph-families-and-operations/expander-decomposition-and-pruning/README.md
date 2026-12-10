@@ -10,3 +10,8 @@
 - [Cut-matching step: certify expansion, find a balanced sparse cut, or isolate a nearly expanding side](cut-matching-step-trichotomy.md)
 - [Deterministic almost-linear-time balanced cut with high-conductance certificates](deterministic-balanced-cut-theorem.md)
 - [Saranurak-Wang near-linear-time strong expander decomposition](saranurak-wang-expander-decomposition.md)
+- [Matching](matching.md)
+- [State](state.md)
+- [Edge Expansion](edge-expansion.md)
+- [Routing](routing.md)
+- [Load](load.md)

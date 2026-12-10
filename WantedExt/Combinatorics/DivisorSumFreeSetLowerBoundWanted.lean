@@ -23,7 +23,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.DivisorSumFreeSetLowerBoundWanted
 
-/-! Source record `EP-131`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-131`), CC BY 4.0. -/
 
 /-- **Divisor-sum-free sets.** A finite set $S$ of natural numbers is divisor-sum-free if no
 element $x \in S$ divides the sum of the elements of any nonempty subset of $S \setminus \{x\}$. -/

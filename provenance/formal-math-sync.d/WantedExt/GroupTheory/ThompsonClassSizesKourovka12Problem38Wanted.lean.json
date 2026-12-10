@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ThompsonClassSizesKourovka12Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be137331cc5e4748f85284877411e5aa8c29ace9decdb57e3502be3b37e91db7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: quote the Kourovka Notebook's answer to Problem 12.38 (arXiv:1401.0300v48) and cite Gorshkov's paper with its DOI. Drop the internal record tag from the module doc. Restore the UnsolvedMath dataset credit (CC BY 4.0) without status. Use the agreed one-line UnsolvedMath dataset credit format.", "upstream_sha256": "2012ae73838773733ef41730651ae33cdc549d5d7a9c06bfcab55398c1bfb396"}
+  ]
+}

@@ -63,7 +63,8 @@ theorem standardDeonticLogic_subset_iff (S : Set (Formula Atom))
     | mp _ _ ih₁ ih₂ => exact mp ih₁ ih₂
     | nec _ ih => exact nec ih
 
-/-- A conjunction is a local consequence exactly when both conjuncts are local consequences. -/
+/-- A conjunction $\varphi \wedge \psi$ is deducible in $\mathbf{K} \oplus \Lambda$ from $\Gamma$
+exactly when both $\varphi$ and $\psi$ are. -/
 theorem deduces_and_iff : Deduces Λ Γ (φ.and ψ) ↔ Deduces Λ Γ φ ∧ Deduces Λ Γ ψ := by
   constructor
   · intro h

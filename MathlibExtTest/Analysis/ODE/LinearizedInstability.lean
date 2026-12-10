@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.LinearizedInstability
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -19,7 +21,8 @@ The saddle `x' = x`, `y' = -y` (Jacobian `diag(1, -1)`, a real eigenvalue `1 > 0
 unstable focus `x' = x - y`, `y' = x + y` (Jacobian with the non-real eigenvalues `1 ± i`) have an
 unstable equilibrium at the origin: arbitrarily close to it, some solution segment ends at a fixed
 positive distance from it. So does the origin for the nonlinear scalar field `x' = x - x³`, whose
-Jacobian there is `1`. -/
+Jacobian there is `1`. Every initial point of the saddle has a forward solution, so its origin is
+not Lyapunov stable either. -/
 
 @[expose] public section
 
@@ -121,5 +124,21 @@ example : ∃ ε > 0, ∀ δ > 0, ∃ x₀ : Fin 1 → ℝ, ‖x₀ - 0‖ < δ 
       ε ≤ ‖x T - 0‖ :=
   exists_unstable_of_hasFDerivAt (by funext i; simp [cubic]) cubic_contDiff cubic_hasFDerivAt
     ⟨1, one_mem_spectrum_one, by norm_num⟩
+
+-- Every initial point `(a, b)` has the forward solution `t ↦ (e^t a, e^{-t} b)` of the saddle, so
+-- its origin is not Lyapunov stable.
+example : ¬ MathlibExt.Analysis.ODE.IsLyapunovStable (fun v : Fin 2 → ℝ => saddle *ᵥ v) 0 := by
+  obtain ⟨h0, hC, hD⟩ := linear_hyps saddle
+  refine not_isLyapunovStable_of_hasFDerivAt h0 hC hD ⟨1, one_mem_spectrum_saddle, by norm_num⟩
+    (Filter.Eventually.of_forall fun y =>
+      ⟨fun t => ![Real.exp t * y 0, Real.exp (-t) * y 1], ?_, fun t _ => ?_⟩)
+  · ext i
+    fin_cases i <;> simp
+  · refine hasDerivAt_pi.2 fun i => ?_
+    fin_cases i
+    · simpa [saddle, mulVec, dotProduct, Fin.sum_univ_two, diagonal] using
+        (Real.hasDerivAt_exp t).mul_const (y 0)
+    · simpa [saddle, mulVec, dotProduct, Fin.sum_univ_two, diagonal] using
+        ((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_neg t)).mul_const (y 1)
 
 end MathlibExtTest.Analysis.ODE.LinearizedInstability
