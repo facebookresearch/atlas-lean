@@ -38,10 +38,10 @@ and net inflow `-a i` at source `i` and `d j` at destination `j`. Shipments are 
 of this network, so feasibility is Hoffman's theorem with prescribed net inflows
 (`ArcNetwork.exists_boundedFlow_iff`), whose cut condition reduces to Gale's: a cut entered by an
 allowed pair holds trivially, and any other cut contains the neighbours of its destinations.
-The integral form `ArcNetwork.exists_int_boundedFlow` rounds every shipment `x` to an integral
-shipment `g` with `⌊x⌋ ≤ g ≤ ⌈x⌉`. A shipment `x` of least cost exists by compactness, and
-`x - t (g - x)` is still a shipment for a small `t > 0`, so the cost of `g` is at most that of
-`x`.
+When the supplies and demands are integers, `ArcNetwork.exists_int_boundedFlow` rounds each
+shipment $x$ to an integral shipment $g$ between its coordinatewise floor and ceiling.
+If a shipment exists, compactness gives a least-cost shipment $x$. With the same integral
+margins, $x-t(g-x)$ is feasible for some $t>0$, so the rounded shipment $g$ also has least cost.
 
 ## References
 
@@ -357,25 +357,24 @@ private theorem exists_int_le_cost {E : Finset (I × J)} {a : I → ℝ} {d : J 
 
 /-! ### Gale's theorem -/
 
-/-- **Gale's feasibility condition for transportation problems.** Let finitely many sources `i`
-have supplies `a i ≥ 0` and finitely many destinations `j` have demands `d j ≥ 0`, with
-`∑ᵢ a i = ∑ⱼ d j`, and let `E` be a set of allowed source–destination pairs. Call `x` a shipment
-if `x i j ≥ 0` for all `i` and `j`, `x i j = 0` for `(i, j) ∉ E`, `∑ⱼ x i j = a i` for every
-source `i` and `∑ᵢ x i j = d j` for every destination `j`. Then:
-1. a shipment exists if and only if every set `D` of destinations satisfies
-   `∑_{j ∈ D} d j ≤ ∑_{i ∈ N(D)} a i`, where `N(D)` is the set of sources with an allowed pair
-   into `D`;
-2. if these inequalities hold and every supply and demand is an integer, there is a shipment with
-   integer values, and for any real costs `c i j` the minimum of `∑ᵢ ∑ⱼ c i j * x i j` over the
-   shipments `x` is attained at a shipment with integer values.
+/-- **Gale's feasibility condition for transportation problems.** Let $I$ and $J$ be finite sets
+of sources and destinations, with supplies $a_i\ge 0$ and demands $d_j\ge 0$ of equal total.
+Let $E\subseteq I\times J$ be the allowed pairs. A shipment is a nonnegative real matrix $x$
+that vanishes off $E$, with row sums $a_i$ and column sums $d_j$.
+
+1. A shipment exists if and only if every destination set $D\subseteq J$ satisfies
+   $\sum_{j\in D}d_j\le\sum_{i\in N(D)}a_i$, where $N(D)$ consists of the sources with an
+   allowed pair into $D$.
+2. If these inequalities hold and all supplies and demands are integers, an integral shipment
+   exists. For every real cost matrix $c$, the minimum of $\sum_{i,j}c_{ij}x_{ij}$ over all
+   shipments is attained at an integral shipment.
 
 Source: D. Gale, *A theorem on flows in networks*, Pacific Journal of Mathematics 7 (1957),
-1073–1082, Section 2, the Feasibility Theorem and the remark after its proof (integral demands
-and capacities give an integral flow), for the network of allowed pairs with unbounded
-capacities (item 1 and the integral shipment of item 2); A. Schrijver, *A Course in Combinatorial
-Optimization*, lecture notes, CWI and University of Amsterdam (2017), Section 8.2,
-Corollary 8.1a, with Section 8.4, Theorem 8.4 (the integral minimum of item 2); derived here: the
-condition over sets of destinations. -/
+1073–1082, §2, Feasibility Theorem and the integrality remark following its proof. The condition
+on destination sets is derived here by specialising the network cut condition to the allowed pairs.
+
+Source: A. Schrijver, *A Course in Combinatorial Optimization*, lecture notes, CWI and University
+of Amsterdam (2017), §8.2, Corollary 8.1a, and §8.4, Theorem 8.4, for the integral minimum. -/
 theorem gale_transportation (E : Finset (I × J)) (a : I → ℝ) (d : J → ℝ) (ha : ∀ i, 0 ≤ a i)
     (hd : ∀ j, 0 ≤ d j) (hsum : ∑ i, a i = ∑ j, d j) :
     ((∃ x, IsShipment E a d x) ↔
