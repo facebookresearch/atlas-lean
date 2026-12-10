@@ -33,9 +33,11 @@ variable {X E : Type*} [SeminormedAddCommGroup E] {S : Set X}
 $X$, let $E$ be a seminormed abelian group, and let $F_i,f:X\to E$ be functions indexed by $i$
 along a filter $p$. Uniform convergence of $F_i$ to $f$ on $S$ along $p$ is equivalent to
 $\sup_{x\in S}\|F_i(x)-f(x)\|\to 0$ along $p$. The supremum is taken in $[0,\infty]$, with
-empty supremum zero. This filter version, allowing unbounded functions, is derived here; Lebl,
-*Basic Analysis I*, v6.3, §6.1, Proposition 6.1.10, p. 231, treats bounded real sequences of
-functions. -/
+empty supremum zero.
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §6.1, Proposition 6.1.10,
+p. 231, treats sequences of bounded real-valued functions; the filter version allowing unbounded
+group-valued functions is derived here. -/
 theorem tendstoUniformlyOn_iff_tendsto_supNormOn_sub {ι : Type*} {p : Filter ι}
     {F : ι → X → E} {f : X → E} : TendstoUniformlyOn F f p S ↔
     Tendsto (fun i => supNormOn (F i - f) S) p (𝓝 0) := by
@@ -56,8 +58,11 @@ theorem tendstoUniformlyOn_iff_tendsto_supNormOn_sub {ι : Type*} {p : Filter ι
 of functions into a seminormed abelian group and let $S\subseteq X$. The sequence is uniformly
 Cauchy on $S$ exactly when $\sup_{x\in S}\|F_m(x)-F_n(x)\|$ tends to zero as both $m$ and $n$
 tend independently to infinity. The supremum may be infinite and is zero on the empty set.
-Derived here for unbounded functions from Lebl, *Basic Analysis I*, v6.3, §6.1, Definition 6.1.12
-and Proposition 6.1.13, p. 231 (bounded real functions). -/
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §6.1, Definition 6.1.12,
+p. 231, and [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §11.2, p. 145, the definition
+of uniformly Cauchy before Proposition 11.2.3 and the remark there identifying the real-valued
+notion with Definition 6.1.12; the version for unbounded group-valued functions is derived here. -/
 theorem uniformCauchySeqOn_iff_tendsto_supNormOn_sub {F : ℕ → X → E} :
     UniformCauchySeqOn F atTop S ↔
       Tendsto (fun p : ℕ × ℕ => supNormOn (F p.2 - F p.1) S) (atTop ×ˢ atTop) (𝓝 0) := by
@@ -70,9 +75,12 @@ theorem uniformCauchySeqOn_iff_tendsto_supNormOn_sub {F : ℕ → X → E} :
 values in a complete seminormed abelian group, and a set $S\subseteq X$, there exists a function
 $f:X\to E$ to which $F_n$ converges uniformly on $S$ if and only if the extended supremum
 $\sup_{x\in S}\|F_m(x)-F_n(x)\|$ tends to zero as $m,n\to\infty$ independently (zero if $S$ is
-empty). Derived here for unbounded functions and complete seminormed groups; Lebl, *Basic Analysis
-I*, v6.3, §6.1, Proposition 6.1.13, pp. 231–232, gives the bounded real version, and *Basic
-Analysis II*, v6.3, §11.2, Proposition 11.2.3, p. 145, treats complete metric targets. -/
+empty).
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §6.1, Proposition 6.1.13,
+pp. 231–232 (bounded real functions), and [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§11.2, Proposition 11.2.3, p. 145 (complete metric targets); the extended-norm formulation for
+unbounded functions into complete seminormed groups is derived here. -/
 theorem exists_uniformLimit_iff_tendsto_supNormOn_sub [CompleteSpace E] {F : ℕ → X → E} :
     (∃ f, TendstoUniformlyOn F f atTop S) ↔
       Tendsto (fun p : ℕ × ℕ => supNormOn (F p.2 - F p.1) S) (atTop ×ˢ atTop) (𝓝 0) := by
