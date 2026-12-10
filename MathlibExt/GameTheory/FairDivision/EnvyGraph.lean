@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
-import MathlibExt.GameTheory.FairDivision.Indivisible
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.GroupTheory.Perm.List
@@ -41,7 +40,6 @@ graph is acyclic.
 * `rotate_spec`: rotating an EFX allocation along a directed cycle of its envy graph gives an EFX
   allocation in which every agent is weakly better off, every agent on the cycle strictly, with
   the same multiset of bundles and the same pool.
-* `exists_cycle_of_not_isAcyclic`: an envy graph that is not acyclic has a directed cycle.
 * `exists_reflTransGen_isRotationStep`: from an EFX allocation, repeated rotation reaches an EFX
   allocation whose envy graph is acyclic, without decreasing any agent's value.
 
@@ -58,10 +56,9 @@ graph is acyclic.
 * **Cycles.** A directed cycle `i₁ → ⋯ → iₖ → i₁` is the list `[i₁, …, iₖ]` of distinct agents
   with an arc from each `i` in it to `c.formPerm i` (Mathlib's `List.formPerm` sends `iₗ` to
   `iₗ₊₁` and `iₖ` to `i₁`). The envy graph has no loops, so its directed cycles have length at
-  least `2`. Acyclicity is main's `Digraph.IsAcyclic`: no agent reaches itself by a directed walk
-  of positive length. A closed walk is reduced to a directed cycle by main's
-  `Indivisible.walk_contains_cycle`, applied to the valuation matrix `w i j = v i (X j)` and the
-  identity allocation, as main's `EnvyCycleElimination.exists_source_or_cycle` does.
+  least `2`. Acyclicity is `Digraph.IsAcyclic`: no agent reaches itself by a directed walk of
+  positive length. A closed walk is reduced to a directed cycle by
+  `Digraph.exists_cycle_of_not_isAcyclic`, which holds for any digraph.
 * **Main's envy-cycle rotations.** Main's `Indivisible.rotateAlloc` rotates complete allocations
   for additive valuations, preserving EF1 (`Indivisible.rotate_isEF1`). Main's
   `MathlibExt.GameTheory.FairDivision.EnvyCycleElimination` has envy cycles (`Cycle`, indexed by
@@ -215,11 +212,12 @@ private theorem biUnion_rotate [Fintype ι] [DecidableEq γ] (X : PartialAllocat
 /-- **Envy-cycle rotation preserves EFX and weakly improves every agent.** Let `X` be an EFX
 partial allocation for valuations `v`, that is, `v i ((X j).erase g) ≤ v i (X i)` for all agents
 `i`, `j` and every `g ∈ X j`, and let `c = [i₁, …, iₖ]` be a directed cycle
-`i₁ → ⋯ → iₖ → i₁` of its envy graph: distinct agents with an arc from each `i` in `c` to
-`c.formPerm i`, the next agent of `c` (the last wrapping to the first). Let `rotate X c` give each
-`iₗ` the bundle of `iₗ₊₁` (indices modulo `k`) and keep all other bundles. Then `rotate X c` is
-EFX, `v i (X i) ≤ v i (rotate X c i)` for every agent `i`, with strict inequality for the agents
-of `c`, the multiset of bundles is unchanged, and so is the pool of unallocated goods.
+`i₁ → ⋯ → iₖ → i₁` of its envy graph, possibly empty: distinct agents with an arc from each `i`
+in `c` to `c.formPerm i`, the next agent of `c` (the last wrapping to the first). Let
+`rotate X c` give each `iₗ` the bundle of `iₗ₊₁` (indices modulo `k`) and keep all other bundles.
+Then `rotate X c` is EFX, `v i (X i) ≤ v i (rotate X c i)` for every agent `i`, with strict
+inequality for the agents of `c`, the multiset of bundles is unchanged, and so is the pool of
+unallocated goods.
 
 Source's version: Chaudhury, Kavitha, Mehlhorn and Sgouritsa state that the rotated allocation is
 EFX and has a larger social welfare $\sum_i v_i(X_i)$; their proof shows that every agent weakly
@@ -245,76 +243,6 @@ theorem rotate_spec [Fintype ι] [Fintype γ] [DecidableEq γ] {v : ValuationPro
     rw [← Multiset.map_map, Multiset.map_univ_val_equiv]
   · rw [unallocatedPool, unallocatedPool, biUnion_rotate]
 
--- The values `v i (X j)`, as the valuation matrix of main's envy graph of the identity
--- allocation, whose envy relation is the envy graph of `X`.
-private noncomputable def envyMatrix (v : ValuationProfile ι γ) (X : PartialAllocation ι γ) :
-    ι → ι → ℝ := fun i j => v.val i (X.val j)
-
-private theorem envy_envyMatrix_iff [Fintype ι] {v : ValuationProfile ι γ}
-    {X : PartialAllocation ι γ} {i j : ι} :
-    Indivisible.Envy (envyMatrix v X) id i j ↔ (envyGraph v X).Adj i j := by
-  have hb : ∀ k : ι, Indivisible.bundle (id : ι → ι) k = {k} := fun k => by
-    ext l
-    simp [Indivisible.bundle]
-  simp only [Indivisible.Envy, Indivisible.value, hb, Indivisible.bundleValue_singleton,
-    envyMatrix]
-  exact NNReal.coe_lt_coe
-
-/-- **A directed cycle from a closed walk.** For finitely many agents, if the envy graph of a
-partial allocation `X` is not acyclic, that is, some agent reaches itself by a directed walk of
-positive length, then it has a directed cycle: a nonempty list `c` of distinct agents with an arc
-from each `i` in `c` to `c.formPerm i`, the next agent of `c` (the last wrapping to the first).
-
-The proof applies main's `Indivisible.walk_contains_cycle` to the valuation matrix
-`w i j = v i (X j)` and the identity allocation, whose envy relation is the envy graph of `X`. -/
-theorem exists_cycle_of_not_isAcyclic [Finite ι] {v : ValuationProfile ι γ}
-    {X : PartialAllocation ι γ} (h : ¬ (envyGraph v X).IsAcyclic) :
-    ∃ c : List ι, c ≠ [] ∧ c.Nodup ∧ ∀ i ∈ c, (envyGraph v X).Adj i (c.formPerm i) := by
-  have := Fintype.ofFinite ι
-  simp only [Digraph.IsAcyclic, not_forall, not_not] at h
-  obtain ⟨a, ha⟩ := h
-  -- The closed walk `a → b → ⋯ → a`, as a list.
-  obtain ⟨b, hab, hba⟩ := Relation.TransGen.head'_iff.1 ha
-  obtain ⟨l, hl, hlast⟩ := List.exists_isChain_cons_of_relationReflTransGen hba
-  have hwc : List.IsChain (envyGraph v X).Adj (a :: b :: l) := List.IsChain.cons_cons hab hl
-  have hlen : 2 ≤ (a :: b :: l).length := by simp
-  have hclose : (a :: b :: l)[0]'(by omega) =
-      (a :: b :: l)[(a :: b :: l).length - 1]'(by omega) := by
-    have h1 := List.getLast_eq_getElem (l := a :: b :: l) (by simp)
-    rw [List.getLast_cons (by simp), hlast] at h1
-    rw [← h1]
-    rfl
-  let p : ℕ → ι := fun k => (a :: b :: l).getD k a
-  have hp : ∀ k (hk : k < (a :: b :: l).length), p k = (a :: b :: l)[k] := fun k hk => by
-    simp only [p, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  obtain ⟨m, cz, hm, hinj, henvy⟩ := Indivisible.walk_contains_cycle (envyMatrix v X) id
-    ((a :: b :: l).length - 1) p
-    (fun k hk => by
-      rw [hp k (by omega), hp (k + 1) (by omega)]
-      exact envy_envyMatrix_iff.2 (hwc.getElem k (by omega)))
-    (by rw [hp _ (by omega), hp 0 (by omega)]; exact hclose.symm) (by omega)
-  -- The cycle `cz : ZMod m → ι`, as a list.
-  have hcast : ∀ k : Fin m, ((k.val : ZMod m)).val = k.val := fun k =>
-    ZMod.val_natCast_of_lt k.isLt
-  have hf : Function.Injective fun k : Fin m => cz (k.val : ZMod m) := fun x y hxy => by
-    have h1 := congrArg ZMod.val (hinj hxy)
-    rw [hcast, hcast] at h1
-    exact Fin.ext h1
-  refine ⟨List.ofFn fun k : Fin m => cz (k.val : ZMod m), by simp [List.ofFn_eq_nil_iff]; omega,
-    List.nodup_ofFn.2 hf, fun x hx => ?_⟩
-  obtain ⟨k, rfl⟩ := (List.mem_ofFn' _ _).1 hx
-  have hlen' : (List.ofFn fun k : Fin m => cz (k.val : ZMod m)).length = m := List.length_ofFn
-  have hk : k.val < (List.ofFn fun k : Fin m => cz (k.val : ZMod m)).length := by
-    rw [hlen']
-    exact k.isLt
-  have hget := List.formPerm_apply_getElem _ (List.nodup_ofFn.2 hf) k.val hk
-  simp only [List.getElem_ofFn, hlen'] at hget
-  rw [hget]
-  have hnext : (((k.val + 1) % m : ℕ) : ZMod m) = (k.val : ZMod m) + 1 := by
-    rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_one]
-  rw [hnext]
-  exact envy_envyMatrix_iff.1 (henvy _)
-
 -- The sum of the agents' values for their bundles.
 private noncomputable def welfare [Fintype ι] (v : ValuationProfile ι γ)
     (Y : ι → Finset γ) : NNReal :=
@@ -331,8 +259,8 @@ private theorem welfare_lt_rotate [Fintype ι] {v : ValuationProfile ι γ}
 /-- **Envy-cycle elimination reaches an acyclic envy graph.** For valuations `v` and an EFX partial
 allocation `X`, there is a partial allocation `Y` reached from `X` by finitely many rotations
 along directed cycles of the envy graph (`IsRotationStep`), such that `Y` is EFX, the envy graph
-of `Y` is acyclic (main's `Digraph.IsAcyclic`: no agent reaches itself by a directed walk of
-positive length), and `v i (X i) ≤ v i (Y i)` for every agent `i`.
+of `Y` is acyclic (`Digraph.IsAcyclic`: no agent reaches itself by a directed walk of positive
+length), and `v i (X i) ≤ v i (Y i)` for every agent `i`.
 
 Source's version: Chaudhury, Kavitha, Mehlhorn and Sgouritsa note after their Definition 1 that
 cycles can be removed from the envy graph without losing the EFX property (by their Lemma 2), so
@@ -362,7 +290,7 @@ theorem exists_reflTransGen_isRotationStep [Fintype ι] [Fintype γ] [DecidableE
   intro Y hn ⟨τ, hτ⟩ hY hXY
   by_cases hacyc : (envyGraph v Y).IsAcyclic
   · exact ⟨Y, Relation.ReflTransGen.refl, hY, hacyc, hXY⟩
-  · obtain ⟨c, hne, hc⟩ := exists_cycle_of_not_isAcyclic hacyc
+  · obtain ⟨c, hne, hc⟩ := (envyGraph v Y).exists_cycle_of_not_isAcyclic hacyc
     obtain ⟨hY', hle, -, -, -⟩ := rotate_spec hY hc
     have hlt := welfare_lt_rotate hne hc.2
     have hτ' : (rotate Y c).val = X.val ∘ (τ * c.formPerm) := by
