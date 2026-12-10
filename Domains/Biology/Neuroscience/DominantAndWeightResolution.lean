@@ -65,34 +65,38 @@ open Finset
 
 namespace Domains.Biology.Neuroscience.DominantAndWeightResolution
 
-/-- **Dominant AND.** For a dominant input `i₀ : Fin n` and binary inputs `X : Fin n → Bool`,
-`dominantAnd i₀ X` is true if and only if `X i₀` is true and `X j` is true for some `j ≠ i₀`.
+/-- **Dominant AND.** For a dominant input $i_0$ among $n$ inputs (`i₀ : Fin n`) and binary inputs
+$X = (X_i)_{i < n}$ (`X : Fin n → Bool`), `dominantAnd i₀ X` is true if and only if $X_{i_0}$ is
+true and $X_j$ is true for some $j \ne i_0$.
 
-Source: introduced here, for the dominant AND `fₙ(X) = X₁ ∧ (X₂ ∨ ⋯ ∨ Xₙ)` of R. D. Cazé,
-M. Stimberg, F1000Research 9 (2020) 1174, equation (5) (version 3, the version read), which is
-stated there with the dominant input `X₁`. -/
+Source: introduced here, for the dominant AND $f_n(X) = X_1 \wedge (X_2 \vee \dots \vee X_n)$ of
+R. D. Cazé, M. Stimberg, F1000Research 9 (2020) 1174, equation (5) (version 3, the version read),
+which is stated there with the dominant input $X_1$. -/
 def dominantAnd {n : ℕ} (i₀ : Fin n) (X : Fin n → Bool) : Bool :=
   X i₀ && decide (∃ j, j ≠ i₀ ∧ X j = true)
 
-/-- **Linear threshold unit.** For weights `w : Fin n → ℝ`, a threshold `Θ : ℝ` and binary inputs
-`X : Fin n → Bool`, `ltu w Θ X` is true if and only if `Θ ≤ ∑ i, w i X i`, where `X i` counts as
-`1` when true and `0` when false.
+/-- **Linear threshold unit.** For real weights $w = (w_i)_{i < n}$ (`w : Fin n → ℝ`), a threshold
+$\Theta \in \mathbb{R}$ and binary inputs $X = (X_i)_{i < n}$ (`X : Fin n → Bool`), `ltu w Θ X` is
+true if and only if $\Theta \le \sum_i w_i X_i$, where $X_i$ counts as $1$ when true and $0$ when
+false.
 
 Source: introduced here, for the linear threshold unit of R. D. Cazé, M. Stimberg, F1000Research 9
 (2020) 1174, Definition 3 (version 3, the version read), which is stated there for weights and a
-threshold in given sets `𝒲` and `𝒯` of possible values, chosen from a finite set of numbers, and
-used there with "integer-valued and non-negative parameters" (Methods, after Definition 5). -/
+threshold in given sets $\mathcal{W}$ and $\mathcal{T}$ of possible values, chosen from a finite set
+of numbers, and used there with "integer-valued and non-negative parameters" (Methods, after
+Definition 5). -/
 noncomputable def ltu {n : ℕ} (w : Fin n → ℝ) (Θ : ℝ) (X : Fin n → Bool) : Bool :=
   decide (Θ ≤ ∑ i, if X i then w i else 0)
 
-/-- **Sub-linear threshold unit.** For binary weights `w : Fin d → Fin n → Bool` of `d` dendrites,
-a threshold `Θ : ℝ` and binary inputs `X : Fin n → Bool`, `sltu w Θ X` is true if and only if
-`Θ ≤ ∑ k, min (∑ j, w k j X j) 1`, where `w k j` and `X j` count as `1` when true and `0` when
-false.
+/-- **Sub-linear threshold unit.** For binary weights $w_{k,j}$ of $d$ dendrites $k < d$ on $n$
+inputs $j < n$ (`w : Fin d → Fin n → Bool`), a threshold $\Theta \in \mathbb{R}$ and binary inputs
+$X = (X_j)_{j < n}$ (`X : Fin n → Bool`), `sltu w Θ X` is true if and only if
+$\Theta \le \sum_k \min\bigl(\sum_j w_{k,j} X_j, 1\bigr)$, where $w_{k,j}$ and $X_j$ count as $1$
+when true and $0$ when false.
 
 Source: introduced here, for the sub-linear threshold unit of R. D. Cazé, M. Stimberg,
 F1000Research 9 (2020) 1174, Definition 5 (version 3, the version read), which is stated there for
-binary weights and a threshold in a given set `𝒯` of possible values. -/
+binary weights and a threshold in a given set $\mathcal{T}$ of possible values. -/
 noncomputable def sltu {d n : ℕ} (w : Fin d → Fin n → Bool) (Θ : ℝ) (X : Fin n → Bool) : Bool :=
   decide (Θ ≤ ∑ k, min (∑ j, if w k j && X j then (1 : ℝ) else 0) 1)
 
@@ -197,19 +201,20 @@ let `i₀ : Fin n` be the dominant input. Then:
 
 The source's version: Proposition 1 states that "to implement the D-AND, an LTU requires that an
 input has a synaptic weight `n − 1` times bigger than the smallest synaptic weight", and its proof
-concludes `w₁ ≥ w_min (n − 1)` from a threshold of at least `n × w_min`; this holds for
-`w_min = 1`, as in part 3, but not for every smallest weight: for `n = 3`, the weights `3, 2, 2`
-with threshold `5` compute the D-AND. Figure 3 shows the LTU with weights `n − 1, 1, …, 1` and
-threshold `n`, and the SLTU whose two saturating dendrites receive `X₂, …, Xₙ` and `X₁`, each with
-weight `1`, and whose threshold is `2`.
+concludes `w₁ ≥ w_min (n − 1)` from a threshold of at least `n × w_min`; this holds when the
+smallest weight is $w_{\min} = 1$, the case of part 3 that the source covers, but not for every
+smallest weight: for `n = 3`, the weights `3, 2, 2` with threshold `5` compute the D-AND. Figure 3
+shows the LTU with weights `n − 1, 1, …, 1` and threshold `n`, and the SLTU whose two saturating
+dendrites receive `X₂, …, Xₙ` and `X₁`, each with weight `1`, and whose threshold is `2`.
 
-Source: R. D. Cazé, M. Stimberg, *Neurons with dendrites can perform linearly separable
-computations with low resolution synaptic weights*, F1000Research 9 (2020) 1174 (version 3, the
-version read): Methods, Definitions 2–5; Results, "Implementation of computations with three input
-variables" and Table 2, for `n = 3`, which list the D-AND among the positive threshold functions
-and, with the D-OR, among "the remaining classes" that "require heterogeneous synaptic weights";
-Results, "Implementing the D-AND for an arbitrary number of input variables", equation (5),
-Figure 3 and Proposition 1. Part 1 for `n ≥ 4`, and parts 5 and 7, are derived here. -/
+Source: R. D. Cazé, M. Stimberg, *Neurons with dendrites can perform linearly separable computations
+with low resolution synaptic weights*, F1000Research 9 (2020) 1174 (version 3, the version read):
+Methods, Definitions 2–5; Results, "Implementation of computations with three input variables" and
+Table 2, for `n = 3`, which list the D-AND among the positive threshold functions and, with the
+D-OR, among "the remaining classes" that "require heterogeneous synaptic weights"; Results,
+"Implementing the D-AND for an arbitrary number of input variables", equation (5), Figure 3 and
+Proposition 1. Part 1 for $n \ge 4$, part 3 when the smallest weight exceeds $1$, and parts 5 and 7
+are derived here. -/
 theorem dominantAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
     Monotone (dominantAnd i₀) ∧
     (∃ (w : Fin n → ℝ) (Θ : ℝ), ltu w Θ = dominantAnd i₀) ∧
