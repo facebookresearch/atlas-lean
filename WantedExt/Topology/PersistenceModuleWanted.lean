@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Topology.TDA.PersistenceModule
+public import MathlibExt.Topology.TDA.PersistenceRealDecomposition
 public import MathlibExt.Topology.TDA.PersistenceConverseStability
 public import MathlibExt.Topology.TDA.PersistenceBarcodeUnique
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
@@ -21,7 +22,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 # Wanted: structure and stability of persistence modules
 
 The central theorems of the algebraic theory of persistence, stated with the definitions of
-`MathlibExt.Topology.TDA.PersistenceModule`; their proofs are deferred.
+`MathlibExt.Topology.TDA.PersistenceModule`. The real-index decomposition theorem is re-exported
+from `MathlibExt.Topology.TDA.PersistenceRealDecomposition`; the remaining statements are wanted.
 
 * Interval decomposition of pointwise finite-dimensional modules over `ℝ`
   (Crawley-Boevey 2015, Thm. 1.1) and of tame modules over `ℕ` into finitely many bars
@@ -38,17 +40,6 @@ universe u
 namespace MathlibExt.Topology.PersistenceModuleWanted
 
 variable (k : Type u) [Field k]
-
-/-- **Crawley-Boevey's decomposition theorem.** Every pointwise finite-dimensional persistence
-module `V : ℝ ⥤ ModuleCat k` (each `V t` finite-dimensional) is isomorphic to a direct sum of
-interval modules `k_I`, `I` ranging over a family of nonempty order-connected subsets of `ℝ`
-(W. Crawley-Boevey, *Decomposition of pointwise finite-dimensional persistence modules*,
-J. Algebra Appl. 14 (2015), arXiv:1210.0819, Thm. 1.1, for any totally ordered index set with a
-countable dense subset; here the index set is `ℝ`). The family of intervals is the barcode. -/
-theorem_wanted exists_iso_sigma_intervalModule (V : ℝ ⥤ ModuleCat.{u} k)
-    (hV : ∀ t, FiniteDimensional k (V.obj t)) :
-    ∃ (ι : Type u) (I : ι → Set ℝ) (hI : ∀ i, (I i).Nonempty ∧ (I i).OrdConnected),
-      Nonempty (V ≅ ∐ fun i => intervalModule k (I i) (hI i).2)
 
 /-- **Barcodes of tame `ℕ`-persistence modules (Zomorodian–Carlsson).** A tame `ℕ`-persistence
 module (every `V n` finite-dimensional and the structure maps `V n ⟶ V (n + 1)` isomorphisms for
