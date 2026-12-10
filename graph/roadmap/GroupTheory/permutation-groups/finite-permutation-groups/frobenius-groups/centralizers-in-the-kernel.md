@@ -5,11 +5,11 @@ Let $K$ be the kernel of a finite Frobenius group $G$. For every $x\in K$ other 
 ## Depends on
 
 - [Frobenius permutation action](frobenius-permutation-action.md)
-- [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [Centralizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 
 ## Proof depends on
 
+- [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [Frobenius group with given kernel and complement](../../../periodic-and-locally-finite-groups/periodic-frobenius-groups/is-frobenius-group.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)
 

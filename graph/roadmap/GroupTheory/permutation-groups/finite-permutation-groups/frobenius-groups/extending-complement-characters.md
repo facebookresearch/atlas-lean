@@ -13,6 +13,7 @@ is an irreducible character of $G$ whose restriction to $H$ is $\varphi$.
 - [Frobenius permutation action](frobenius-permutation-action.md)
 - [Stabilizer of a point under a group action](../../group-actions/stabilizer-group-action.md)
 - [Character of an isomorphism class](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md)
+- [Class function](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/is-class-fun.md)
 - [Character of the trivial representation](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun-triv.md)
 - [Character value at the identity](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun-one.md)
 - [Induced class function](../../../characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md)

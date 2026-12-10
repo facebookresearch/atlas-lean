@@ -6,12 +6,12 @@ Let $q\ge 3$ be a prime power. In the group of affine transformations $x\mapsto 
 
 - [Frobenius permutation action](frobenius-permutation-action.md)
 - [Frobenius group with given kernel and complement](../../../periodic-and-locally-finite-groups/periodic-frobenius-groups/is-frobenius-group.md)
-- [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
 
 ## Proof depends on
 
+- [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)
 
 ## Sources

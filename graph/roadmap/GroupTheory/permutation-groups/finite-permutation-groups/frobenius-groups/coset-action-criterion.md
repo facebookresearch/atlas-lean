@@ -23,4 +23,4 @@ In a Frobenius action one may take $H$ to be any point stabilizer. Conversely, f
 ## Sources
 
 - P. Perumal, [*On the Theory of the Frobenius Groups*](https://hdl.handle.net/10413/8853), MSc thesis, University of KwaZulu-Natal, 2012, §2.2, Proposition 2.2.1 and its proof, pp. 23–24.
-- D. A. Craven, [*Finite Group Theory*](https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf), Hilary Term 2012, Exercise 5.3, p. 72 (coset criterion); the nontrivial-stabilizer convention here is that of Perumal’s Definition 2.2.1.
+- D. A. Craven, [*Finite Group Theory*](https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf), Hilary Term 2012, Exercise 5.3, p. 72 (the subgroup-intersection condition; the transitive, nonregular action on left cosets is in Perumal’s proof).
