@@ -62,8 +62,7 @@ For every nonnegative integer $n$, the sum of the reciprocals of the first $n$ t
 $1/(s_n-1)$ equals one. At $n=0$ the sum is empty.
 
 Source: K. Soundararajan, *Approximating 1 from below using n Egyptian fractions*,
-[arXiv:math/0502247v1](https://arxiv.org/abs/math/0502247v1), p. 1, observation after (1).
-This passage states the finite identity, not the infinite sum. -/
+[arXiv:math/0502247v1](https://arxiv.org/abs/math/0502247v1), p. 1, observation after (1). -/
 public theorem sum_range_inv_sylvesterNumber (n : ℕ) :
     (∑ i ∈ range n, (1 : ℚ) / sylvesterNumber i) + 1 / (sylvesterNumber n - 1 : ℚ) = 1 := by
   induction n with
@@ -82,9 +81,9 @@ public theorem sum_range_inv_sylvesterNumber (n : ℕ) :
 /-- **Sylvester's reciprocal series.** The series of the reciprocals of the Sylvester numbers
 converges to one.
 
-Source: K. Soundararajan, *Approximating 1 from below using n Egyptian fractions*, p. 1,
-finite remainder identity after (1); its limit gives the series evaluation,
-[arXiv:math/0502247v1](https://arxiv.org/abs/math/0502247v1). -/
+Source: K. Soundararajan, *Approximating 1 from below using n Egyptian fractions*,
+[arXiv:math/0502247v1](https://arxiv.org/abs/math/0502247v1), p. 1, observation after (1).
+This passage states the finite identity, not the infinite sum. -/
 public theorem hasSum_inv_sylvesterNumber : HasSum (fun i ↦ (1 : ℝ) / sylvesterNumber i) 1 := by
   apply (hasSum_iff_tendsto_nat_of_nonneg (fun _ ↦ by positivity) _).mpr
   have hg : Tendsto (fun n : ℕ ↦ (sylvesterNumber n : ℝ) - 1) atTop atTop := by
