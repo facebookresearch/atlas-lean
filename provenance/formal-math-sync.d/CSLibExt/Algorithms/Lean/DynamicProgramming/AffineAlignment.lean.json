@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/AffineAlignment.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bfb57f2cb79a8bb2f9777cde6041a9c4e766c2d7eaa3555912b4c581af4a0f09", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — Prove valid-alignment cons lemmas from one characterization (quality pass); no statement or docstring changes.", "upstream_commit": "488bfb3563f27644c9fedd01b93319c8247023ea", "upstream_sha256": "e8f331dff35855428b39d3d5efaff33eadac9940d9b1760b54f973cc35ce6429"}
+  ]
+}
