@@ -8,7 +8,7 @@ an $(\mathcal F_t)$-martingale by the [exponential martingale lemma](exponential
 
 $$L^gf=Lf+a\,\frac{g'}g\,f',\qquad f\in C^2(E),$$
 
-with the same initial law. The same holds on a simplex for $Lf=\tfrac12\sum_{i,j}a_{ij}\partial_i\partial_jf+\sum_ib_i\partial_if$, with $L^gf=Lf+\sum_{i,j}a_{ij}\frac{\partial_ig}g\,\partial_jf$.
+with the same initial law. The same holds on a simplex for $Lf=\tfrac12\sum_{i,j}a_{ij}\partial_i\partial_jf+\sum_ib_i\partial_if$, with $L^gf=Lf+\sum_{i,j}a_{ij}\frac{\partial_ig}g\,\partial_jf$, where in both formulas $(a_{ij})$ is the symmetric representative of the second-order coefficient matrix.
 
 Examples on $E=[0,1]$ with $a(x)=x(1-x)$: for $g(x)=e^{\alpha x}$, $L^g$ has drift $b(x)+\alpha x(1-x)$. So tilting the neutral Wright–Fisher generator ($b=0$) gives genic selection with coefficient $\alpha$, and tilting a Wright–Fisher generator with mutation drift $b$ adds the same selection term to it. Tilting $L^g$ by $1/g$ returns $L$.
 
@@ -26,9 +26,23 @@ Examples on $E=[0,1]$ with $a(x)=x(1-x)$: for $g(x)=e^{\alpha x}$, $L^g$ has dri
 
 A full proof page must establish:
 
-- The identity $L(fg)=g\,Lf+f\,Lg+a\,f'g'$ for $f,g\in C^2(E)$, so $L^gf=\bigl(L(fg)-f\,Lg\bigr)/g$.
-- The [product rule](product-rule-for-mp-martingales-and-continuous-f.md) applied to $fg$ and $k=Lg/g$: $f(X_t)Z_t-f(X_0)-\int_0^tZ_s\,L^gf(X_s)\,ds$ is a $\mathbb P$-martingale (no semimartingale product rule is needed).
-- The change of measure: a process $Y$ with $YZ$ a $\mathbb P$-martingale is a $\mathbb Q$-martingale on $[0,t_0]$, applied to $f(X_t)-f(X_0)-\int_0^tL^gf(X_s)\,ds$ via Fubini; the initial law is unchanged since $Z_0=1$.
+**Use the product rule under $\mathbb P$.** The interval identity is $L(fg)=g\,Lf+f\,Lg+a\,f'g'$, so $L(fg)-f\,Lg=gL^gf$. Write $k=Lg/g$ and $V_t=\exp(-\int_0^t k(X_r)\,dr)$. On $[0,t_0]$, $k$ is bounded and $Z_t=g(X_t)V_t/g(X_0)$ is positive and bounded. By the linked exponential martingale lemma, $Z_0=1$ and $\mathbb E_{\mathbb P}Z_t=1$, so the terminal density defines a probability measure. The linked product rule for $fg$ and $k$ gives the compensated product with drift $V_r(L(fg)-kfg)(X_r)$. Dividing by $g(X_0)$, which is $\mathcal F_0$-measurable and bounded away from zero, preserves the martingale property. The resulting $\mathbb P$-martingale is
+
+$$
+f(X_t)Z_t-f(X_0)-\int_0^t Z_r L^gf(X_r)\,dr.
+$$
+
+**Test increments under $\mathbb Q$.** Fix $0\le s\le t\le t_0$ and $B\in\mathcal F_s$. For each $r\in[s,t]$, $\mathbb E_{\mathbb P}[Z_{t_0}\mid\mathcal F_r]=Z_r$ and $\mathbf 1_BL^gf(X_r)$ is $\mathcal F_r$-measurable. Joint measurability of the adapted continuous process on the fixed time interval, followed by composition with the bounded measurable $L^gf$, gives a jointly measurable integrand; boundedness justifies Fubini. Hence
+
+$$
+\mathbb E_{\mathbb Q}\Bigl[\mathbf 1_B\int_s^t L^gf(X_r)\,dr\Bigr]
+=\mathbb E_{\mathbb P}\Bigl[\mathbf 1_B\int_s^t Z_r L^gf(X_r)\,dr\Bigr].
+$$
+
+In $\mathbb E_{\mathbb Q}[\mathbf 1_Bf(X_t)]$ and $\mathbb E_{\mathbb Q}[\mathbf 1_Bf(X_s)]$, conditioning similarly replaces the terminal density by $Z_t$ and $Z_s$, respectively. The preceding $\mathbb P$-martingale identity then gives zero expectation for the compensated increment tested against $\mathbf 1_B$ under $\mathbb Q$. This proves the $\mathbb Q$-martingale on the same filtration. Also $\mathbb E_{\mathbb P}[Z_{t_0}\mid\mathcal F_0]=1$, so the law of $X_0$ is unchanged.
+
+**Check the coefficient convention.** On the simplex the second-order term uses only the symmetric part of the matrix, since its antisymmetric part contracts to zero against the symmetric Hessian. In the product rule the two mixed-derivative terms then combine to $\sum_{i,j}a_{ij}\,\partial_i g\,\partial_j f$ with that symmetric representative. The inverse tilt cancels the additional first-order term because the derivative of $1/g$ divided by $1/g$ is the negative of the derivative of $g$ divided by $g$.
+
 - The examples and the inverse tilt.
 
 ## Sources
