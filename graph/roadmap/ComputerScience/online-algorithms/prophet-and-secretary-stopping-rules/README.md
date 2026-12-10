@@ -1,0 +1,16 @@
+# Prophet and Secretary Stopping Rules
+
+- [Samuel-Cahn's median-threshold prophet inequality and optimality of 1/2](samuel-cahn-median-prophet-inequality.md)
+- [Non-asymptotic 1/e bounds for the secretary problem](secretary-nonasymptotic-bounds.md)
+- [I.i.d. prophet inequality with one randomized threshold: 1 - 1/e](iid-prophet-inequality-one-threshold.md)
+- [Single-sample prophet inequality](single-sample-prophet-inequality.md)
+- [Integral single Threshold Reward eq geom](integral-single-threshold-reward-eq-geom.md)
+- [Iid threshold prophet inequality of calibrated](iid-threshold-prophet-inequality-of-cali.md)
+- [Iid Quantile Acceptance Set](iid-quantile-acceptance-set.md)
+- [Measure Real iid Quantile Acceptance Set](measure-real-iid-quantile-acceptance-set.md)
+- [Fixed-quantile i.i.d. prophet inequality](iid-threshold-prophet-inequality.md)
+- [Iid threshold prophet inequality exp](iid-threshold-prophet-inequality-exp.md)
+- [The finite `1/e` bound for the floor cutoff](floor-div-exp-one-threshold-bound.md)
+- [Monotonicity of the optimal secretary win probability](win-prob-optimal-threshold-le-of-le.md)
+- [The optimal threshold wins with probability at least `1/e`](exp-neg-one-le-win-prob-optimal-threshol.md)
+- [Finite upper bound for secretary threshold rules](win-prob-le-exp-neg-one-add-one-div.md)

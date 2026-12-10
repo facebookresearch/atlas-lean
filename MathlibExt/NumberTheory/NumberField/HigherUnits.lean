@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source file at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -57,5 +57,31 @@ theorem mem_higherUnitsAt_iff {n : ℕ} {u : (v.adicCompletion K)ˣ} :
     u ∈ higherUnitsAt K v n ↔ Valued.v (u : v.adicCompletion K) = 1 ∧
       (n = 0 ∨ Valued.v ((u : v.adicCompletion K) - 1) ≤ WithZero.exp (-(n : ℤ))) :=
   Iff.rfl
+
+variable (K : Type) [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
+
+theorem mem_higherUnitsAt_zero_iff {u : (v.adicCompletion K)ˣ} :
+    u ∈ higherUnitsAt K v 0 ↔ Valued.v (u : v.adicCompletion K) = 1 := by
+  simp [mem_higherUnitsAt_iff]
+
+theorem one_mem_higherUnitsAt (n : ℕ) :
+    (1 : (v.adicCompletion K)ˣ) ∈ higherUnitsAt K v n := by
+  refine ⟨by simp, ?_⟩
+  rcases Nat.eq_zero_or_pos n with h | h
+  · exact Or.inl h
+  · right
+    simp only [Units.val_one, sub_self, map_zero]
+    exact zero_le
+
+theorem higherUnitsAt_antitone : Antitone (higherUnitsAt K v) := by
+  intro m n hmn u hu
+  obtain ⟨hval, hball⟩ := hu
+  refine ⟨hval, ?_⟩
+  rcases Nat.eq_zero_or_pos m with hm | hm
+  · exact Or.inl hm
+  · right
+    rcases hball with hn0 | hle
+    · omega
+    · exact hle.trans (WithZero.exp_le_exp.mpr (by omega))
 
 end LanglandsTunnell.TateLocal

@@ -34,9 +34,15 @@ namespace MathlibExt.InformationTheory.HammingBallVolume
 
 open Finset Real
 
-/-- The unfolding of Mathlib's `Real.qaryEntropy`, whose body is not exposed: the only use of
-`import all Mathlib.Analysis.SpecialFunctions.BinaryEntropy` in this file. -/
-private theorem qaryEntropy_eq (q : ℕ) (p : ℝ) :
+/-- **Unfolding of Mathlib's q-ary entropy function.**
+For every natural number `q` and real number `p`, the value
+`Real.qaryEntropy q p` is `p` times the logarithm of `q - 1`,
+minus `p` times the logarithm of `p`, minus `1 - p` times the
+logarithm of `1 - p`, with `q` cast to the reals in the first
+logarithm as in the statement.
+This theorem is the only use of the file's implementation import
+`import all Mathlib.Analysis.SpecialFunctions.BinaryEntropy`. -/
+theorem qaryEntropy_eq (q : ℕ) (p : ℝ) :
     qaryEntropy q p = p * log ((q : ℝ) - 1) + (-(p * log p) - (1 - p) * log (1 - p)) := by
   rw [qaryEntropy, binEntropy, log_inv, log_inv]
   push_cast

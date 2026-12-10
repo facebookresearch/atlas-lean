@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -122,20 +122,24 @@ private theorem spectralMulAlgNorm_multiset_prod_eq_pow (s : Multiset L) {ρ : �
     a).trans (hρ a ha)),
     Multiset.map_const', Multiset.prod_replicate]
 
+/-- Vieta in norm form: let `K` be a complete ultrametric field with a nontrivial norm and `L/K`
+an algebraic extension. For monic `f : K[X]` splitting over `L` and `k ≤ f.natDegree`,
+`‖f.coeff k‖` is the spectral norm of `esymm (f.natDegree - k)` of the roots of `f` in `L`. -/
+private theorem norm_coeff_eq_spectralMulAlgNorm_esymm_roots (f : K[X]) (hf : f.Monic)
+    (hs : (f.map (algebraMap K L)).Splits) (k : ℕ) (hk : k ≤ f.natDegree) :
+    ‖f.coeff k‖ =
+      spectralMulAlgNorm K L ((f.map (algebraMap K L)).roots.esymm (f.natDegree - k)) := by
+  rw [← (spectralMulAlgNorm K L).extends_norm (f.coeff k), ← coeff_map,
+    coeff_eq_esymm_roots_of_splits hs (by rwa [hf.natDegree_map])]
+  simp [(hf.map (algebraMap K L)).leadingCoeff, hf.natDegree_map, map_mul, map_pow,
+    map_neg_eq_map]
+
 private theorem norm_coeff_le_of_spectralNorm_roots_eq (f : K[X]) (hf : f.Monic)
     (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     (hρ : ∀ α ∈ (f.map (algebraMap K L)).roots,
       spectralNorm K L α = ρ) (k : ℕ) (hk : k ≤ f.natDegree) :
     ‖f.coeff k‖ ≤ ρ ^ (f.natDegree - k) := by
-  set fL := f.map (algebraMap K L) with hfLdef
-  have hfL : fL.Monic := hf.map _
-  have hdeg : fL.natDegree = f.natDegree := hf.natDegree_map _
-  have hcard : fL.roots.card = fL.natDegree := splits_iff_card_roots.mp hs
-  have hcoef := coeff_eq_esymm_roots_of_card hcard (k := k) (by omega)
-  rw [hfL.leadingCoeff, one_mul] at hcoef
-  have e1 : ‖f.coeff k‖ = spectralMulAlgNorm K L (fL.coeff k) := by
-    rw [coeff_map, spectralMulAlgNorm_def, spectralNorm_extends]
-  rw [e1, hcoef, map_mul, map_pow, map_neg_eq_map, map_one, one_pow, one_mul, hdeg, Multiset.esymm]
+  rw [norm_coeff_eq_spectralMulAlgNorm_esymm_roots f hf hs k hk, Multiset.esymm]
   refine apply_multiset_sum_le_of_isNonarchimedean (g := spectralMulAlgNorm K L)
     (fun x y => isNonarchimedean_spectralNorm x y) (by rw [map_zero]; positivity) _ ?_
   intro x hx
@@ -148,15 +152,10 @@ private theorem norm_coeff_zero_eq_of_spectralNorm_roots_eq (f : K[X]) (hf : f.M
     (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ}
     (hρ : ∀ α ∈ (f.map (algebraMap K L)).roots, spectralNorm K L α = ρ) :
     ‖f.coeff 0‖ = ρ ^ f.natDegree := by
-  set fL := f.map (algebraMap K L) with hfLdef
-  have hfL : fL.Monic := hf.map _
-  have hdeg : fL.natDegree = f.natDegree := hf.natDegree_map _
-  have hcard : fL.roots.card = fL.natDegree := splits_iff_card_roots.mp hs
-  have e1 : ‖f.coeff 0‖ = spectralMulAlgNorm K L (fL.coeff 0) := by
-    rw [coeff_map, spectralMulAlgNorm_def, spectralNorm_extends]
-  rw [e1, hs.coeff_zero_eq_prod_roots_of_monic hfL, map_mul, map_pow, map_neg_eq_map, map_one,
-    one_pow,
-    one_mul, spectralMulAlgNorm_multiset_prod_eq_pow _ hρ, hcard, hdeg]
+  have hcard : f.natDegree = (f.map (algebraMap K L)).roots.card := by
+    rw [← hs.natDegree_eq_card_roots, hf.natDegree_map]
+  rw [norm_coeff_eq_spectralMulAlgNorm_esymm_roots f hf hs 0 (Nat.zero_le _), Nat.sub_zero, hcard]
+  simp [Multiset.esymm, spectralMulAlgNorm_multiset_prod_eq_pow _ hρ]
 
 private theorem norm_coeff_pow_le_of_spectralNorm_roots_eq (f : K[X]) (hf : f.Monic)
     (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
@@ -269,7 +268,7 @@ private theorem completeSpace_fractionRing [IsAdicComplete (maximalIdeal W) W] :
       (mt (Valuation.restrict_eq_zero_iff _).mp (hvπ0 k))) trivial
     refine ⟨N, fun m hm n hn => ?_⟩
     have h := hN m hm n hn
-    simp only [Set.mem_setOf_eq, Units.val_mk0] at h
+    simp only [Set.mem_ofPred_eq, Units.val_mk0] at h
     rwa [Valuation.restrict_lt_iff] at h
   choose N hN using hu'
   let M : ℕ → ℕ := fun k => (Finset.range (k + 1)).sup N
@@ -297,7 +296,7 @@ private theorem completeSpace_fractionRing [IsAdicComplete (maximalIdeal W) W] :
   obtain ⟨k, hk⟩ := exists_pow_lt_withZero ((Valuation.ne_zero_iff _).mpr hπ0) hvπ1 hγ0
   rw [mem_atTop_sets]
   refine ⟨M k, fun n hn => hγ ?_⟩
-  simp only [Set.mem_setOf_eq, Valuation.restrict_lt_iff_lt_embedding]
+  simp only [Set.mem_ofPred_eq, Valuation.restrict_lt_iff_lt_embedding]
   have e1 : u n - (u (M 0) + algebraMap W (FractionRing W) Lim) =
       (u n - u (M k)) + algebraMap W (FractionRing W) (y k - Lim) := by
     rw [map_sub, hy]; ring
@@ -399,10 +398,14 @@ private theorem _root_.P1Arch.charpoly_mulLeft_isPureSlope_of_isDomain [IsAdicCo
 
 end P1Arch
 
-/-- The characteristic polynomial of multiplication by an element of a finite
-free domain over an adically complete discrete valuation ring has a single
-Newton slope: its coefficients satisfy the valuation bounds determined by the
-norm, with equality at the constant coefficient. -/
+/-- **Single-slope bounds for characteristic polynomials over a complete DVR.** Let `W` be a
+discrete valuation ring, complete for its maximal-ideal adic topology, with additive valuation `v`
+taking values in `ℕ∞` (so `v 0 = ⊤`). Let `O` be a domain which is a `W`-algebra, free of finite
+rank `n` as a `W`-module, and let `a ∈ O`. Let `χ` be the characteristic polynomial of
+multiplication by `a` on `O`, with coefficients `χ_i`, and let `N(a)` be the norm of `a`.
+
+Then `χ` is monic of degree `n`; for every `i ≤ n` one has `(n - i) · v(N(a)) ≤ n · v(χ_i)` in `ℕ∞`;
+and `n · v(N(a)) = n · v(χ_0)`. -/
 theorem IsDiscreteValuationRing.charpoly_mulLeft_single_slope_of_isAdicComplete
     {W : Type u} [CommRing W] [IsDomain W] [IsDiscreteValuationRing W]
     [IsAdicComplete (IsLocalRing.maximalIdeal W) W]

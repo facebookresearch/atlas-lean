@@ -1,0 +1,20 @@
+# SLH-DSA internal key generation, signing and verification
+
+SLH-DSA combines a [FORS](fors-few-time-signatures.md) key, selected by the message digest, with a [hypertree](hypertree-signatures.md) signature on that FORS key. The parameters are those of FORS ($n, k, a$), of WOTS+ ($\mathrm{len}$) and of the hypertree ($h, d, h' = h/d$), together with the message-digest length $m = \lceil k a / 8 \rceil + \lceil (h - h') / 8 \rceil + \lceil h' / 8 \rceil$ bytes; it uses the message functions $\mathrm{PRF}_{msg}$ (with $n$-byte output) and $H_{msg}$ (with $m$-byte output) besides the functions FORS and the hypertree use. Messages are byte strings of any length, and $\mathrm{toInt}(X, \ell)$ is the integer with big-endian bytes $X$ of length $\ell$.
+
+- **Key generation** (slh_keygen_internal, Algorithm 18). From $n$-byte strings $\mathrm{SK.seed}$, $\mathrm{SK.prf}$ and $\mathrm{PK.seed}$, compute the hypertree public key $\mathrm{PK.root} = \mathrm{root}(d-1, 0)$ and return the secret key $\mathrm{SK} = (\mathrm{SK.seed}, \mathrm{SK.prf}, \mathrm{PK.seed}, \mathrm{PK.root})$ and the public key $\mathrm{PK} = (\mathrm{PK.seed}, \mathrm{PK.root})$.
+- **Digest splitting.** From an $m$-byte digest, $md$ is the first $\lceil k a / 8 \rceil$ bytes, $\mathit{idx}_{tree} = \mathrm{toInt}(\text{next } \lceil (h - h')/8 \rceil \text{ bytes}) \bmod 2^{h - h'}$ and $\mathit{idx}_{leaf} = \mathrm{toInt}(\text{next } \lceil h'/8 \rceil \text{ bytes}) \bmod 2^{h'}$. The FORS address for the digest has layer address $0$, tree address $\mathit{idx}_{tree}$, type FORS_TREE and key-pair address $\mathit{idx}_{leaf}$.
+- **Signing** (slh_sign_internal, Algorithm 19). On a message $M$, with $\mathit{opt} = \mathit{addrnd}$, an $n$-byte string, in the hedged variant and $\mathit{opt} = \mathrm{PK.seed}$ in the deterministic variant: $R = \mathrm{PRF}_{msg}(\mathrm{SK.prf}, \mathit{opt}, M)$; split $H_{msg}(R, \mathrm{PK.seed}, \mathrm{PK.root}, M)$ as above; $\mathrm{SIG}_{\mathrm{FORS}} = \mathrm{fors\_sign}(md, \mathrm{SK.seed}, \mathrm{PK.seed}, \mathrm{ADRS})$ for the FORS address $\mathrm{ADRS}$; $\mathrm{PK}_{\mathrm{FORS}} = \mathrm{fors\_pkFromSig}(\mathrm{SIG}_{\mathrm{FORS}}, md, \mathrm{PK.seed}, \mathrm{ADRS})$; $\mathrm{SIG}_{\mathrm{HT}} = \mathrm{ht\_sign}(\mathrm{PK}_{\mathrm{FORS}}, \mathrm{SK.seed}, \mathrm{PK.seed}, \mathit{idx}_{tree}, \mathit{idx}_{leaf})$. The signature is $R \Vert \mathrm{SIG}_{\mathrm{FORS}} \Vert \mathrm{SIG}_{\mathrm{HT}}$.
+- **Verification** (slh_verify_internal, Algorithm 20). On $M$, a byte string $\mathrm{SIG}$ and $\mathrm{PK}$: reject unless $|\mathrm{SIG}| = (1 + k(1 + a) + h + d \cdot \mathrm{len}) n$; split $\mathrm{SIG}$ into $R$ ($n$ bytes), $\mathrm{SIG}_{\mathrm{FORS}}$ ($k(1+a)n$ bytes) and $\mathrm{SIG}_{\mathrm{HT}}$ (the rest); split $H_{msg}(R, \mathrm{PK.seed}, \mathrm{PK.root}, M)$ as above; compute $\mathrm{PK}_{\mathrm{FORS}} = \mathrm{fors\_pkFromSig}(\mathrm{SIG}_{\mathrm{FORS}}, md, \mathrm{PK.seed}, \mathrm{ADRS})$ for the FORS address $\mathrm{ADRS}$; return $\mathrm{ht\_verify}(\mathrm{PK}_{\mathrm{FORS}}, \mathrm{SIG}_{\mathrm{HT}}, \mathrm{PK.seed}, \mathit{idx}_{tree}, \mathit{idx}_{leaf}, \mathrm{PK.root})$.
+
+These are the deterministic functions the external interface wraps; the randomness ($\mathrm{SK.seed}$, $\mathrm{SK.prf}$, $\mathrm{PK.seed}$ and $\mathit{addrnd}$) is an input. The source fixes the twelve parameter sets of its Table 2 and the instantiations of the hash functions in Section 11.
+
+## Depends on
+
+- [SLH-DSA addresses and tweakable hash calls](slh-dsa-addresses-and-hash-calls.md)
+- [FORS few-time signatures](fors-few-time-signatures.md)
+- [SLH-DSA hypertree signatures](hypertree-signatures.md)
+
+## Sources
+
+- National Institute of Standards and Technology, "Stateless Hash-Based Digital Signature Standard", Federal Information Processing Standards Publication 205, 2024, doi:10.6028/NIST.FIPS.205, <https://doi.org/10.6028/NIST.FIPS.205>: Section 4.4 (Algorithm 2), Section 9 (Algorithms 18–20), Section 11 (Table 2).

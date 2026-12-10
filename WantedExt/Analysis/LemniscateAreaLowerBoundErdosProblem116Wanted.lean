@@ -26,7 +26,7 @@ namespace MathlibExt.Analysis.LemniscateAreaLowerBoundErdosProblem116Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #116, https://www.erdosproblems.com/116 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006729 (`EP-116`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006729 (`EP-116`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Area is Lebesgue measure on `ℂ`. `> n^{-O(1)}` is read as `≥ c n^{-C}` for all `n ≥ 1` with
 constants `c > 0` and `C`, and the parenthetical form as `≥ c (log n)^{-C}` for `n ≥ 2`; each is a

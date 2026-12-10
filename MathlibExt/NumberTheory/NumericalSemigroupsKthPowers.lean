@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Submonoid.Membership
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.NumberTheory.FrobeniusNumber
 public import Mathlib.Order.Interval.Set.Nat
 public import Mathlib.Order.Lattice.Nat
 import Mathlib.Algebra.Order.Ring.Int
@@ -24,7 +25,9 @@ the tail semigroup `⟨x n, x (n + 1), …⟩` exactly when `r_k ≤ n ≤ k`, w
 embedding dimension of the `n`-th tail counts the indices `j ≥ 1` with `r_j ≤ n ≤ j`. A linear
 lower bound on first appearances bounds the number of minimal generators of each tail.
 For tails of the sequence of `k`-th powers, the Dutch–Rickett recursion bounds the conductor
-in terms of the conductor at half the starting index rounded up.
+in terms of the conductor at half the starting index rounded up. The Dutch–Rickett inequality
+for a union of generating sets bounds the conductor of `⟨A ∪ B⟩` in terms of the conductors of
+`⟨C ∪ B⟩` and `⟨B ∪ {t}⟩`, where `C` divides the elements of `A` by their common divisor `t`.
 -/
 
 namespace MetaMathlibExt
@@ -36,6 +39,27 @@ private lemma exists_generator_add {A : Set ℕ} {s : ℕ} (hs : s ∈ AddSubmon
   induction hs using AddSubmonoid.closure_induction_left with
   | zero => exact (hs₀ rfl).elim
   | add_left a ha b hb _ => exact ⟨a, ha, b, hb, rfl⟩
+
+/-- For strictly increasing `x`, every nonzero `s ∈ ⟨x m, x (m + 1), …⟩` satisfies `x m ≤ s`. -/
+private lemma le_of_mem {x : ℕ → ℕ} (hx : StrictMono x) {m s : ℕ}
+    (hs : s ∈ AddSubmonoid.closure (x '' Set.Ici m)) (hs₀ : s ≠ 0) : x m ≤ s := by
+  obtain ⟨_, ⟨j, hj, rfl⟩, b, -, rfl⟩ := exists_generator_add hs hs₀
+  exact (hx.monotone hj).trans (Nat.le_add_right _ _)
+
+/-- For strictly increasing `x` and `j ≥ 1`, `x j` is a minimal generator of
+`⟨x j, x (j + 1), …⟩`: it is nonzero and not the sum of two nonzero elements of that submonoid. -/
+private lemma first_term_mem_minimalGenerators {x : ℕ → ℕ} (hx : StrictMono x) {j : ℕ}
+    (hj : 1 ≤ j) :
+    x j ∈ {s | s ∈ AddSubmonoid.closure (x '' Set.Ici j) ∧ s ≠ 0 ∧
+      ∀ a ∈ AddSubmonoid.closure (x '' Set.Ici j), ∀ b ∈ AddSubmonoid.closure (x '' Set.Ici j),
+        a + b = s → a = 0 ∨ b = 0} := by
+  refine ⟨AddSubmonoid.subset_closure ⟨j, le_refl j, rfl⟩,
+    ((Nat.zero_le (x 0)).trans_lt (hx hj)).ne', ?_⟩
+  intro a ha b hb hab
+  by_contra! h
+  have := le_of_mem hx ha h.1
+  have := le_of_mem hx hb h.2
+  omega
 
 end embeddingDimension_le_of_firstAppearance_ge
 
@@ -75,29 +99,16 @@ public theorem mem_minimalGenerators_iff_firstAppearance_le (x : ℕ → ℕ) (h
   change (x k ∈ β n ↔ sInf {m : ℕ | 1 ≤ m ∧ x k ∈ β m} ≤ n ∧ n ≤ k) ∧
     (β n).ncard = {j : ℕ | 1 ≤ j ∧ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j}.ncard
   have hpos {j : ℕ} (hj : 1 ≤ j) : 0 < x j := (Nat.zero_le (x 0)).trans_lt (hx hj)
-  -- Every nonzero element of `S_m` is at least `x_m`.
-  have le_of_mem {m s : ℕ} (hs : s ∈ AddSubmonoid.closure (x '' Set.Ici m)) (hs₀ : s ≠ 0) :
-      x m ≤ s := by
-    obtain ⟨_, ⟨j, hj, rfl⟩, b, -, rfl⟩ := exists_generator_add hs hs₀
-    exact (hx.monotone hj).trans (Nat.le_add_right _ _)
-  -- So `x_j` is the least nonzero element of `S_j`, hence a minimal generator of `S_j`.
-  have mem_self {j : ℕ} (hj : 1 ≤ j) : x j ∈ β j := by
-    refine ⟨AddSubmonoid.subset_closure ⟨j, le_refl j, rfl⟩, (hpos hj).ne', ?_⟩
-    intro a ha b hb hab
-    by_contra! h
-    have := le_of_mem ha h.1
-    have := le_of_mem hb h.2
-    have := hpos hj
-    omega
   have key {j : ℕ} (hj : 1 ≤ j) :
       x j ∈ β n ↔ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j := by
     constructor
     · -- `x_j` lies in `S_n`, so `x_n ≤ x_j`.
       intro h
-      exact ⟨Nat.sInf_le ⟨hn, h⟩, hx.le_iff_le.mp (le_of_mem h.1 h.2.1)⟩
+      exact ⟨Nat.sInf_le ⟨hn, h⟩, hx.le_iff_le.mp (le_of_mem hx h.1 h.2.1)⟩
     · -- `x_j` is minimal in `S_{r_j}`, which contains `S_n`.
       rintro ⟨hr, hnj⟩
-      have hne : {m : ℕ | 1 ≤ m ∧ x j ∈ β m}.Nonempty := ⟨j, hj, mem_self hj⟩
+      have hne : {m : ℕ | 1 ≤ m ∧ x j ∈ β m}.Nonempty :=
+        ⟨j, hj, first_term_mem_minimalGenerators hx hj⟩
       obtain ⟨-, -, -, hmin⟩ := Nat.sInf_mem hne
       have hsub := AddSubmonoid.closure_mono (Set.image_mono (f := x) (Set.Ici_subset_Ici.mpr hr))
       exact ⟨AddSubmonoid.subset_closure ⟨j, hnj, rfl⟩, (hpos hj).ne',
@@ -145,34 +156,23 @@ public theorem embeddingDimension_le_of_firstAppearance_ge (x : ℕ → ℕ) (hx
   let β (m : ℕ) : Set ℕ := {s | s ∈ AddSubmonoid.closure (x '' Set.Ici m) ∧ s ≠ 0 ∧
     ∀ a ∈ AddSubmonoid.closure (x '' Set.Ici m), ∀ b ∈ AddSubmonoid.closure (x '' Set.Ici m),
       a + b = s → a = 0 ∨ b = 0}
-  change ((β n).ncard : ℤ) ≤ _
-  have index_le {k : ℕ} (hk : n ≤ k) (hs : x k ∈ β n) : k ≤ ⌊(n : ℝ) / α⌋₊ := by
-    have hfirst : sInf {m : ℕ | 1 ≤ m ∧ x k ∈ β m} ≤ n := csInf_le' ⟨hn, hs⟩
+  -- By the previous theorem, `e(S_n)` counts the indices `j ≥ 1` with `r_j ≤ n ≤ j`.
+  rw [(mem_minimalGenerators_iff_firstAppearance_le x hx n n hn hn).2]
+  change ({j : ℕ | 1 ≤ j ∧ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j}.ncard : ℤ) ≤ _
+  have index_le {k : ℕ} (hk : 1 ≤ k) (hfirst : sInf {m : ℕ | 1 ≤ m ∧ x k ∈ β m} ≤ n) :
+      k ≤ ⌊(n : ℝ) / α⌋₊ := by
     apply Nat.le_floor
     apply (le_div_iff₀ hα).mpr
     rw [mul_comm]
-    exact (hr k (hn.trans hk)).trans (Nat.cast_le.mpr hfirst)
-  -- The first term of the tail is its smallest positive element, hence a minimal generator.
-  have hpos : 0 < x n := (Nat.zero_le (x 0)).trans_lt (hx hn)
-  have hmin : x n ∈ β n := by
-    refine ⟨AddSubmonoid.subset_closure ⟨n, le_refl n, rfl⟩, hpos.ne', ?_⟩
-    intro a ha b _ hab
-    by_cases ha₀ : a = 0
-    · exact Or.inl ha₀
-    obtain ⟨_, ⟨k, hk, rfl⟩, c, _, hc⟩ := exists_generator_add ha ha₀
-    have hnk : x n ≤ x k := hx.monotone hk
-    exact Or.inr (by omega)
-  have hsub : β n ⊆ x '' Set.Icc n ⌊(n : ℝ) / α⌋₊ := by
-    intro s hs
-    obtain ⟨_, ⟨k, hk, rfl⟩, b, hb, hsum⟩ := exists_generator_add hs.1 hs.2.1
-    have hdecomp := hs.2.2 _ (AddSubmonoid.subset_closure ⟨k, hk, rfl⟩) b hb hsum
-    have hpos_k := hpos.trans_le (hx.monotone hk)
-    obtain rfl := hdecomp.resolve_left hpos_k.ne'
-    rw [add_zero] at hsum
-    exact ⟨k, ⟨hk, index_le hk (hsum ▸ hs)⟩, hsum⟩
-  have hcard := Set.ncard_le_ncard hsub ((Set.finite_Icc ..).image x)
-  rw [Set.ncard_image_of_injective _ hx.injective, Set.ncard_Icc_nat] at hcard
-  have hn_floor := index_le le_rfl hmin
+    exact (hr k hk).trans (Nat.cast_le.mpr hfirst)
+  -- These indices `j` with `r_j ≤ n ≤ j` lie in `[n, n / α]`.
+  have hsub : {j : ℕ | 1 ≤ j ∧ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j} ⊆
+      Set.Icc n ⌊(n : ℝ) / α⌋₊ :=
+    fun j hj => ⟨hj.2.2, index_le hj.1 hj.2.1⟩
+  have hcard := Set.ncard_le_ncard hsub (Set.finite_Icc ..)
+  rw [Set.ncard_Icc_nat] at hcard
+  -- The first term of the tail is a minimal generator, so `r_n ≤ n`.
+  have hn_floor := index_le hn (csInf_le' ⟨hn, first_term_mem_minimalGenerators hx hn⟩)
   rw [← Int.natCast_floor_eq_floor (div_nonneg (Nat.cast_nonneg n) hα.le)]
   omega
 
@@ -246,5 +246,114 @@ public theorem conductor_powers_le (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
   rw [← hab, ← Nat.add_assoc, Nat.mul_comm a, ← Nat.mul_add]
   exact add_mem (double_mem (hc (c + a) (Nat.le_add_right c a)))
     ((powerTail n k).nsmul_mem (pow_mem (show n ≤ q by dsimp [q]; omega)) b)
+
+namespace conductor_union_le
+
+private lemma setGcd_eq_one {X : Set ℕ}
+    (hgcd : ∀ g : ℕ, (∀ a ∈ X, g ∣ a) → g = 1) : Nat.setGcd X = 1 :=
+  hgcd _ fun _ ha => Nat.setGcd_dvd_of_mem ha
+
+private lemma threshold {X : Set ℕ}
+    (hgcd : ∀ g : ℕ, (∀ a ∈ X, g ∣ a) → g = 1) :
+    ∀ j ≥ sInf {m : ℕ | ∀ k ≥ m, k ∈ AddSubmonoid.closure X},
+      j ∈ AddSubmonoid.closure X := by
+  obtain ⟨n, hn⟩ := Nat.exists_mem_closure_of_ge X
+  have hne : {m : ℕ | ∀ k ≥ m, k ∈ AddSubmonoid.closure X}.Nonempty :=
+    ⟨n, fun j hj => hn j hj (by rw [setGcd_eq_one hgcd]; exact one_dvd j)⟩
+  intro j hj
+  exact Nat.sInf_mem hne j hj
+
+private lemma gcd_div_union {A B : Set ℕ} (t : ℕ)
+    (hgcd : ∀ g : ℕ, (∀ a ∈ A ∪ B, g ∣ a) → g = 1)
+    (ht : ∀ a ∈ A, t ∣ a) :
+    ∀ g : ℕ, (∀ a ∈ (fun a => a / t) '' A ∪ B, g ∣ a) → g = 1 := by
+  intro g hg
+  apply hgcd g
+  intro a ha
+  rcases ha with haA | haB
+  · have h1 := hg (a / t) (Or.inl ⟨a, haA, rfl⟩)
+    have h2 : a / t ∣ a := ⟨t, (Nat.div_mul_cancel (ht a haA)).symm⟩
+    exact h1.trans h2
+  · exact hg a (Or.inr haB)
+
+private lemma gcd_insert {A B : Set ℕ} (t : ℕ)
+    (hgcd : ∀ g : ℕ, (∀ a ∈ A ∪ B, g ∣ a) → g = 1)
+    (ht : ∀ a ∈ A, t ∣ a) :
+    ∀ g : ℕ, (∀ a ∈ B ∪ {t}, g ∣ a) → g = 1 := by
+  intro g hg
+  apply hgcd g
+  intro a ha
+  rcases ha with haA | haB
+  · exact (hg t (Or.inr rfl)).trans (ht a haA)
+  · exact hg a (Or.inl haB)
+
+private lemma mul_mem {A B : Set ℕ} {t : ℕ} (ht : ∀ a ∈ A, t ∣ a)
+    {u : ℕ} (hu : u ∈ AddSubmonoid.closure ((fun a => a / t) '' A ∪ B)) :
+    t * u ∈ AddSubmonoid.closure (A ∪ B) := by
+  induction hu using AddSubmonoid.closure_induction with
+  | mem x hx =>
+    rcases hx with ⟨a, haA, rfl⟩ | hxB
+    · rw [Nat.mul_div_cancel' (ht a haA)]
+      exact AddSubmonoid.subset_closure (Or.inl haA)
+    · simpa [nsmul_eq_mul] using
+        (AddSubmonoid.closure (A ∪ B)).nsmul_mem
+          (AddSubmonoid.subset_closure (Or.inr hxB)) t
+  | zero => simp
+  | add _ _ _ _ hx hy => rw [Nat.mul_add]; exact add_mem hx hy
+
+private lemma exists_add_mul {B : Set ℕ} {t y : ℕ}
+    (hy : y ∈ AddSubmonoid.closure (B ∪ {t})) :
+    ∃ b ∈ AddSubmonoid.closure B, ∃ k : ℕ, y = b + k * t := by
+  induction hy using AddSubmonoid.closure_induction with
+  | mem x hx =>
+    rcases hx with hxB | hxT
+    · exact ⟨x, AddSubmonoid.subset_closure hxB, 0, by simp⟩
+    · rw [Set.mem_singleton_iff] at hxT
+      subst hxT
+      exact ⟨0, zero_mem _, 1, by simp⟩
+  | zero => exact ⟨0, zero_mem _, 0, by simp⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨b₁, hb₁, k₁, h₁⟩ := hx
+    obtain ⟨b₂, hb₂, k₂, h₂⟩ := hy
+    exact ⟨b₁ + b₂, add_mem hb₁ hb₂, k₁ + k₂, by rw [h₁, h₂, Nat.add_mul]; ring⟩
+
+end conductor_union_le
+
+open conductor_union_le
+
+set_option linter.unusedVariables false in
+/-- **Dutch–Rickett conductor inequality for a union of generating sets.** For a set $X$ of
+natural numbers, let $\tau(X)$ be the conductor of the additive submonoid $\langle X \rangle$ of
+$\mathbb{N}$ generated by $X$, the least natural number $c$ such that every $j \ge c$ lies in
+$\langle X \rangle$. Let $A$ and $B$ be nonempty sets of natural numbers such that $1$ is the only
+natural number dividing every element of $A \cup B$, let $t$ be a natural number dividing every
+element of $A$, and let $C = \{a / t : a \in A\}$ (with $a / 0 = 0$). Then
+$$\tau(A \cup B) \le t \, \tau(C \cup B) + \tau(B \cup \{t\}).$$
+
+Source: Fabián Arias, Jerson Borja and Jaider Terán, *A Note on Numerical Semigroups Generated
+by k-th Powers*, INTEGERS 25 (2025), Article A11, Lemma 3, quoting K. Dutch and C. Rickett
+(`integers-2025-A11-lem-3`). -/
+public theorem conductor_union_le (A B : Set ℕ) (hA : A.Nonempty) (hB : B.Nonempty)
+    (hgcd : ∀ g : ℕ, (∀ a ∈ A ∪ B, g ∣ a) → g = 1) (t : ℕ) (ht : ∀ a ∈ A, t ∣ a) :
+    sInf {m : ℕ | ∀ j ≥ m, j ∈ AddSubmonoid.closure (A ∪ B)} ≤
+      t * sInf {m : ℕ | ∀ j ≥ m, j ∈ AddSubmonoid.closure ((fun a => a / t) '' A ∪ B)} +
+        sInf {m : ℕ | ∀ j ≥ m, j ∈ AddSubmonoid.closure (B ∪ {t})} := by
+  let c₁ := sInf {m : ℕ | ∀ j ≥ m,
+    j ∈ AddSubmonoid.closure ((fun a => a / t) '' A ∪ B)}
+  let c₂ := sInf {m : ℕ | ∀ j ≥ m, j ∈ AddSubmonoid.closure (B ∪ {t})}
+  have h₁ := threshold (gcd_div_union t hgcd ht)
+  have h₂ := threshold (gcd_insert t hgcd ht)
+  change sInf {m : ℕ | ∀ j ≥ m, j ∈ AddSubmonoid.closure (A ∪ B)} ≤ t * c₁ + c₂
+  refine Nat.sInf_le ?_
+  intro j hj
+  obtain ⟨b, hb, k, hk⟩ := exists_add_mul (h₂ (j - t * c₁) (by omega))
+  have hck : c₁ + k ∈ AddSubmonoid.closure ((fun a => a / t) '' A ∪ B) :=
+    h₁ _ (Nat.le_add_right _ _)
+  have hscale := mul_mem ht hck
+  have hj_eq : j = t * (c₁ + k) + b := by
+    rw [Nat.mul_add, Nat.mul_comm k t] at *
+    omega
+  rw [hj_eq]
+  exact add_mem hscale (AddSubmonoid.closure_mono Set.subset_union_right hb)
 
 end MetaMathlibExt

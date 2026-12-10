@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.SelfPowerEquationErdosProblem674Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #674, https://www.erdosproblems.com/674 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006978 (`EP-674`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006978 (`EP-674`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The target states the stronger fact recorded on the problem page, that there are infinitely many
 solutions: a single solution is a finite check of the explicit example. Compared with the

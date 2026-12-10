@@ -17,7 +17,7 @@ and `Definitions/Def_AlgebraicCurve_RelCartier.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -79,7 +79,8 @@ end AlgebraicGeometry.Scheme.IdealSheafData
 namespace AlgebraicGeometry
 
 /-- If the closed point of a local ring maps under a closed immersion
-outside the support of an ideal sheaf `J`, then the kernel of the immersion
+outside the support `J.support` of an ideal sheaf `J`, its vanishing locus (the closed
+subscheme cut out by `J`), then the kernel of the immersion
 pulled back to the subscheme cut out by `J` is the top ideal sheaf. It is
 therefore invertible, the resulting closed immersion composed with any map
 to a spectrum is finite, and its rank vanishes at every point. -/

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Int.ModEq
+public import MathlibExt.NumberTheory.GeneralizedTau
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.RingTheory.PowerSeries.Expand
@@ -22,7 +23,24 @@ import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 # Iterated congruences for 9-regular partitions
 
 The eighth power of Euler's product gives the 9-regular partition counts modulo three.
-Its odd coefficients give the recurrence iterated in `card_nine_regular_iterate_modEq`.
+Its odd coefficients give the recurrence iterated in `card_nine_regular_iterate_modEq`:
+for every positive integer `n`, the 9-regular partition counts at `4 * n + 1` and `n`
+are congruent modulo `3`.
+For positive `n`, the Frobenius map gives `τ(n + 1) ≡ R₉(n / 3) (mod 3)` when `3 ∣ n`
+and `τ(n + 1) ≡ 0 (mod 3)` otherwise, where `τ` is Ramanujan's tau function.
+
+## References
+
+- S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+  Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+  Article A39, pp. 1–30, Theorem 6 (equation (15), p. 11; proof on pp. 11–12),
+  Theorem 19 and Corollary 5. https://math.colgate.edu/~integers/y39/y39.pdf
+- The coefficient reduction via Frobenius follows `generalizedTau_two_mul_prime_succ_modEq_zero`
+  in `MathlibExt.NumberTheory.GeneralizedTau`.
+- J. A. Ewell, *New representations of Ramanujan’s tau function*, Proc. Amer. Math. Soc. 128(3)
+  (2000), pp. 723–726. The proof of Theorem 19 in Sriram and Christopher cites Ewell's
+  congruence $\tau(4n) \equiv \tau(n) \pmod 3$. The Lean proof instead uses the existing
+  Euler-product argument `card_nine_regular_iterate_modEq.step` in this module.
 -/
 
 namespace MetaMathlibExt
@@ -207,6 +225,19 @@ private theorem small_counts : count 1 = 1 ∧ count 2 = 2 ∧ count 3 = 3 := by
 
 end card_nine_regular_iterate_modEq
 
+/-- **A congruence for 9-regular partitions at $4n + 1$.** Let $R_9(m)$ denote the number of
+partitions of $m$ in which no part is divisible by $9$. For every positive integer $n$,
+$R_9(4n + 1) \equiv R_9(n) \pmod 3$.
+
+Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+Article A39, Theorem 19 (`integers-2024-A39-thm-19`). -/
+public theorem card_nine_regular_four_mul_add_one_modEq (n : ℕ) (hn : 0 < n) :
+    ((Nat.Partition.restricted (4 * n + 1) (¬ 9 ∣ ·)).card : ℤ)
+    ≡ ((Nat.Partition.restricted (n) (¬ 9 ∣ ·)).card : ℤ) [ZMOD 3] := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  exact card_nine_regular_iterate_modEq.step (m + 1)
+
 open card_nine_regular_iterate_modEq in
 /-- **Iterated congruences for 9-regular partitions modulo 3.** Let $R_9(m)$ denote the number of
 partitions of $m$ in which no part is divisible by $9$, and let $N_s = (4^s - 1)/3$. For all
@@ -232,5 +263,31 @@ public theorem card_nine_regular_iterate_modEq (r s : ℕ) (hr : 0 < r) (hs : 0 
   · simpa [h₁] using iterate 0 s
   · simpa [h₂] using iterate 1 s
   · simpa [h₃, Int.ModEq] using iterate 2 s
+
+open PowerSeries card_nine_regular_iterate_modEq in
+/-- **Ramanujan's $\tau$ modulo $3$ via $9$-regular partitions.** Let $\tau = \tau_{24}$ be
+Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let $R_9(m)$ be
+the number of partitions of $m$ with no part divisible by $9$. For every integer $n \ge 1$,
+$\tau(n + 1) \equiv R_9(n/3) \pmod 3$ if $3$ divides $n$, and $\tau(n + 1) \equiv 0 \pmod 3$
+otherwise.
+
+Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+Article A39, Theorem 6 (`integers-2024-A39-thm-6`). -/
+public theorem ramanujanTau_succ_modEq_nine_regular (n : ℕ) (hn : 0 < n) :
+    generalizedTau 24 (n + 1) ≡
+      (if 3 ∣ n then ((Nat.Partition.restricted (n / 3) (¬ 9 ∣ ·)).card : ℤ) else 0) [ZMOD 3] := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  apply (ZMod.intCast_eq_intCast_iff _ _ 3).mp
+  rw [show (24 : ℤ) = ((24 : ℕ) : ℤ) from rfl, generalizedTau_natCast,
+    coeff_succ_X_mul, ← qEulerProduct_one, show (24 : ℕ) = 8 * 3 from rfl, pow_mul]
+  change Int.castRingHom (ZMod 3) (coeff (m + 1) ((qEulerProduct 1 ^ 8) ^ 3)) =
+    (↑(if 3 ∣ m + 1 then (count ((m + 1) / 3) : ℤ) else 0) : ZMod 3)
+  rw [← coeff_map, map_pow, ← map_frobenius_expand 3 (by decide), coeff_map, coeff_expand,
+    show ∀ a : ZMod 3, frobenius (ZMod 3) 3 a = a by decide]
+  split_ifs
+  · rw [coeff_map]
+    exact (count_eq_coeff _).symm
+  · simp
 
 end MetaMathlibExt

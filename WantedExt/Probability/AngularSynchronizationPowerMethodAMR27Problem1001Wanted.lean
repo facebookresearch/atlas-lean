@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem10
 Source: A. S. Bandeira, Ten Lectures and Forty-Two Open Problems in the Mathematics of Data Science
 (2015-2016), Section 10.2, Open Problem 10.1,
 https://afonsobandeira.wordpress.com/2015/12/09/42l10psynchronization/. UnsolvedMath record
-UM-02801001 (`AMR-027-1001`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02801001 (`AMR-027-1001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The noise model, problem (P) and uniqueness up to a global phase are those of
 `WantedExt/Probability/AngularSynchronizationShared.lean` (Zhong-Boumal, Section 1). The method is
@@ -56,8 +56,11 @@ noncomputable def powerIterate {n : ℕ} (C : Matrix (Fin n) (Fin n) ℂ) (x₀ 
   | 0 => x₀
   | t + 1 => phaseProjection (C *ᵥ powerIterate C x₀ t)
 
-/-- `x₀` is a leading eigenvector of the Hermitian matrix `C`, scaled to `‖x₀‖₂ = √n`: it maximizes
-the Rayleigh quotient `x* C x` over the vectors with `‖x‖₂² = n`. -/
+/-- `x₀` satisfies `‖x₀‖₂² = n` and maximizes `Re(x* C x)` (`quadForm`; `x* C x` is real when `C`
+is Hermitian) over the vectors with `‖x‖₂² = n`. For `n > 0` and Hermitian `C` this says that `x₀`
+is a leading eigenvector of `C` scaled to `‖x₀‖₂ = √n` (the maximizers of the Rayleigh quotient on
+that sphere; not proved here); for `n = 0` the empty vector satisfies it, although a space of
+dimension `0` has no eigenvector. -/
 def IsScaledLeadingEigenvector {n : ℕ} (C : Matrix (Fin n) (Fin n) ℂ) (x₀ : Fin n → ℂ) : Prop :=
   ∑ k, ‖x₀ k‖ ^ 2 = n ∧ ∀ y : Fin n → ℂ, ∑ k, ‖y k‖ ^ 2 = n → quadForm C y ≤ quadForm C x₀
 

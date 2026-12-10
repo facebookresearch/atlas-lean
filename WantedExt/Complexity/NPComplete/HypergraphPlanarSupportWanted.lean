@@ -25,11 +25,9 @@ has a planar support.").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import CSLibExt.Complexity.NPComplete.HypergraphPlanarSupportDefs
 
 @[expose] public section
 
@@ -56,46 +54,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hypergraphPlanarSupportDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hypergraphPlanarSupportDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`) and the list of hyperedges, each a list of
-vertex numbers. -/
-abbrev HypergraphPlanarSupportInstance := ℕ × List (List ℕ)
+/-- **PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hypergraphPlanarSupport_mem_NP :
+    hypergraphPlanarSupportDec ∈ Cslib.Complexity.NP
 
-/-- The vertex set of a hyperedge. -/
-def hyperedgeSet (n : ℕ) (c : List ℕ) : Set (Fin n) :=
-  {v | (v : ℕ) ∈ c}
+/-- **SAT reduces to PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: every hyperedge is nonempty and lists only vertices
-`0, …, n - 1`. -/
-def WellFormed (i : HypergraphPlanarSupportInstance) : Prop :=
-  ∀ c ∈ i.2, c ≠ [] ∧ ∀ v ∈ c, v < i.1
-
-/-- Some planar graph on the vertices induces a connected subgraph on every hyperedge. -/
-def HypergraphPlanarSupportFeasible (i : HypergraphPlanarSupportInstance) : Prop :=
-  ∃ G : SimpleGraph (Fin i.1), G.IsPlanar ∧
-    ∀ c ∈ i.2, (G.induce (hyperedgeSet i.1 c)).Connected
-
-open Classical in
-/-- PLANAR SUPPORT OF A HYPERGRAPH as a decision problem over bitstrings. -/
-noncomputable def hypergraphPlanarSupportDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HypergraphPlanarSupportInstance) x with
-  | some i => decide (WellFormed i ∧ HypergraphPlanarSupportFeasible i)
-  | none => false
-
-/-- **PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) is NP-complete.** Source: Johnson
-and Pollak (1987); Buchin et al. (2011). -/
-public theorem_wanted hypergraphPlanarSupport_npComplete :
-    hypergraphPlanarSupportDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hypergraphPlanarSupportDec
+For the underlying NP-hardness result: Johnson and Pollak (1987); Buchin et al. (2011). -/
+public theorem_wanted satDec_polyManyOneRed_hypergraphPlanarSupport :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hypergraphPlanarSupportDec
 
 end MetaMathlibExt.Complexity.NPComplete.HypergraphPlanarSupport
