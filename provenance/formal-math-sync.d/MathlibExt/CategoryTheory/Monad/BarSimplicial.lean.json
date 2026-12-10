@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monad/BarSimplicial.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "18baa542d6d632e4c411d9f8fbbe81fc6bf281e17fbb7da1f2ba399c369b116c", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proof refactor — factor interior bar face index decomposition into one lemma (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2c341745ae4f46b3c031487d8a58b55de55209e666a4d5dc5e8efa68fb1d5470"}
+  ]
+}
