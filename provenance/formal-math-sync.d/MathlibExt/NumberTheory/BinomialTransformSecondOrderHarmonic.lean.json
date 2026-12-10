@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BinomialTransformSecondOrderHarmonic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eeafcaddd7b122359554e1cd3da57d7630a89c8949b7896e831663dc69e7e1e4", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — share degree bound for scaled products of linear factors (quality pass); no statement or docstring changes.", "upstream_sha256": "7db77817e697745001d4de9169e706626a6bfda8b07802f441f53df802e70b6c"}
+  ]
+}

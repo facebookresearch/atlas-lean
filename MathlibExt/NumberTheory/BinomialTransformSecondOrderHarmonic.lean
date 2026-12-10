@@ -656,96 +656,26 @@ private theorem Presid_eval (n : ℕ) (s : ℂ) :
     Polynomial.eval_finsetSum, Polynomial.eval_finsetSum, Polynomial.eval_X,
     Polynomial.eval_C, Finset.sum_congr rfl eQ, Finset.sum_congr rfl eR]
 
+/-- A polynomial `C a * ((∏ i ∈ range m, (X + C (c i))) * C d)` over `ℂ` has natural degree at
+most `m`, for any scalars `a`, `d` and any constants `c i`. -/
+private theorem natDegree_C_mul_prod_X_add_C_mul_C_le (a d : ℂ) (c : ℕ → ℂ) (m : ℕ) :
+    (Polynomial.C a * ((Finset.range m).prod (fun i => Polynomial.X + Polynomial.C (c i))
+      * Polynomial.C d)).natDegree ≤ m :=
+  calc _ ≤ ((Finset.range m).prod (fun i => Polynomial.X + Polynomial.C (c i))
+        * Polynomial.C d).natDegree := Polynomial.natDegree_C_mul_le _ _
+    _ ≤ ((Finset.range m).prod (fun i => Polynomial.X + Polynomial.C (c i))).natDegree :=
+        Polynomial.natDegree_mul_C_le _ _
+    _ ≤ ∑ i ∈ Finset.range m, (Polynomial.X + Polynomial.C (c i)).natDegree :=
+        Polynomial.natDegree_prod_le _ _
+    _ = m := by simp
+
 private theorem qdeg (n j : ℕ) : (Qpoly n j).natDegree ≤ j := by
   unfold Qpoly
-  have h1 : (Polynomial.C (((-1 : ℂ) ^ (j - 1)) / (j : ℂ))
-      * ((Finset.range j).prod (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ)))
-        * Polynomial.C ((((Nat.factorial j : ℕ)) : ℂ)⁻¹))).natDegree
-      ≤ (((Finset.range j).prod (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ)))
-        * Polynomial.C ((((Nat.factorial j : ℕ)) : ℂ)⁻¹))).natDegree :=
-    Polynomial.natDegree_C_mul_le _ _
-  have h2 : (((Finset.range j).prod
-      (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ)))
-      * Polynomial.C ((((Nat.factorial j : ℕ)) : ℂ)⁻¹))).natDegree
-      ≤ ((Finset.range j).prod
-        (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ)))).natDegree := by
-    have h := Polynomial.natDegree_mul_le
-      (p := (Finset.range j).prod (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ))))
-      (q := Polynomial.C ((((Nat.factorial j : ℕ)) : ℂ)⁻¹))
-    rw [Polynomial.natDegree_C] at h
-    omega
-  have h3 : ((Finset.range j).prod
-      (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ)))).natDegree ≤ j := by
-    have hle : ((Finset.range j).prod
-        (fun i => Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ)))).natDegree
-        ≤ (∑ i ∈ Finset.range j,
-          (Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ))).natDegree) :=
-      Polynomial.natDegree_prod_le _ _
-    have hsum : (∑ i ∈ Finset.range j,
-        (Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ))).natDegree) ≤ j := by
-      have each : ∀ i ∈ Finset.range j,
-          (Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ))).natDegree ≤ 1 := by
-        intro i _
-        have h := Polynomial.natDegree_add_le Polynomial.X
-          (Polynomial.C ((n : ℂ) - (i : ℂ)))
-        rw [Polynomial.natDegree_X, Polynomial.natDegree_C] at h
-        omega
-      have hle1 : (∑ i ∈ Finset.range j,
-            (Polynomial.X + Polynomial.C ((n : ℂ) - (i : ℂ))).natDegree)
-          ≤ ∑ _i ∈ Finset.range j, 1 := by
-        apply Finset.sum_le_sum
-        exact each
-      have hle2 : (∑ _i ∈ Finset.range j, (1 : ℕ)) = j := by simp
-      omega
-    exact le_trans hle hsum
-  omega
+  exact natDegree_C_mul_prod_X_add_C_mul_C_le _ _ (fun i => (n : ℂ) - (i : ℂ)) j
 
 private theorem rdeg (n k : ℕ) : (Rpoly n k).natDegree ≤ k - 1 := by
   unfold Rpoly
-  have h1 : (Polynomial.C (((-1 : ℂ) ^ k) / ((k : ℂ) ^ 2 * ((((n.choose k : ℕ))) : ℂ)))
-      * ((Finset.range (k - 1)).prod
-          (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))
-        * Polynomial.C ((((Nat.factorial (k - 1) : ℕ)) : ℂ)⁻¹))).natDegree
-      ≤ (((Finset.range (k - 1)).prod
-          (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))
-        * Polynomial.C ((((Nat.factorial (k - 1) : ℕ)) : ℂ)⁻¹))).natDegree :=
-    Polynomial.natDegree_C_mul_le _ _
-  have h2 : (((Finset.range (k - 1)).prod
-      (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))
-      * Polynomial.C ((((Nat.factorial (k - 1) : ℕ)) : ℂ)⁻¹))).natDegree
-      ≤ ((Finset.range (k - 1)).prod
-        (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))).natDegree := by
-    have h := Polynomial.natDegree_mul_le
-      (p := (Finset.range (k - 1)).prod
-        (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ))))
-      (q := Polynomial.C ((((Nat.factorial (k - 1) : ℕ)) : ℂ)⁻¹))
-    rw [Polynomial.natDegree_C] at h
-    omega
-  have h3 : ((Finset.range (k - 1)).prod
-      (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))).natDegree ≤ k - 1 := by
-    have hle : ((Finset.range (k - 1)).prod
-        (fun i => Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))).natDegree
-        ≤ (∑ i ∈ Finset.range (k - 1),
-          (Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ))).natDegree) :=
-      Polynomial.natDegree_prod_le _ _
-    have hsum : (∑ i ∈ Finset.range (k - 1),
-        (Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ))).natDegree) ≤ k - 1 := by
-      have each : ∀ i ∈ Finset.range (k - 1),
-          (Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ))).natDegree ≤ 1 := by
-        intro i _
-        have h := Polynomial.natDegree_add_le Polynomial.X
-          (Polynomial.C ((k : ℂ) - 1 - (i : ℂ)))
-        rw [Polynomial.natDegree_X, Polynomial.natDegree_C] at h
-        omega
-      have hle1 : (∑ i ∈ Finset.range (k - 1),
-            (Polynomial.X + Polynomial.C ((k : ℂ) - 1 - (i : ℂ))).natDegree)
-          ≤ ∑ _i ∈ Finset.range (k - 1), 1 := by
-        apply Finset.sum_le_sum
-        exact each
-      have hle2 : (∑ _i ∈ Finset.range (k - 1), (1 : ℕ)) = k - 1 := by simp
-      omega
-    exact le_trans hle hsum
-  omega
+  exact natDegree_C_mul_prod_X_add_C_mul_C_le _ _ (fun i => (k : ℂ) - 1 - (i : ℂ)) (k - 1)
 
 private theorem Presid_natDegree_le (n : ℕ) (_hn : 1 ≤ n) : (Presid n).natDegree ≤ n := by
   have hQ : ∀ j ∈ Finset.Icc 1 n, (Qpoly n j).natDegree ≤ n := by
