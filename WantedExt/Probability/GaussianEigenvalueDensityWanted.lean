@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Probability.WignerMatrixMomentsWanted
-public import WantedExt.Probability.BenArousGuionnetWanted
+public import MathlibExt.Probability.GaussianBetaEnsemble
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
