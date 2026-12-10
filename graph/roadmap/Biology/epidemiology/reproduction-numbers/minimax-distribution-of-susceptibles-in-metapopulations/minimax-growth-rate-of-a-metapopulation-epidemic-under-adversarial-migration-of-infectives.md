@@ -33,7 +33,7 @@ The condition in item 1 holds automatically when recovery rates are equal across
 
 ## Remarks
 
-**The source's version.** McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2 (its mathematics typeset here): "Suppose $\chi(\beta,\gamma) < 0$. Then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$." The source states that "the recovery rates are all nonnegative" (Section 2.1, just before Corollary 2.2). As printed, the corollary fails when a recovery rate is zero.
+**The source's version.** McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2 (its mathematics typeset here): "Suppose $\chi(\beta,\gamma) < 0$. Then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$." As printed, the source's statement omits the hypothesis that every recovery rate is positive, without which it does not hold; the statement above includes it. The source states that "the recovery rates are all nonnegative" (Section 2.1, just before Corollary 2.2).
 
 ## Expansion
 
