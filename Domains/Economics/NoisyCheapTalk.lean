@@ -38,13 +38,15 @@ it is the Crawford–Sobel model.
 * `unif`: the uniform distribution on `[0, 1]`.
 * `law ε σ`: the joint distribution of the type and the received message.
 * `payoffR`, `payoffS`: the receiver's and the sender's ex ante expected payoffs.
-* `IsEquilibrium b ε σ ρ`: a perfect Bayesian equilibrium.
+* `IsEquilibrium`: sender optimality almost surely for each type, and a conditional-mean condition
+  for the receiver.
 
 ## Main results
 
-* `noisyTalk_paretoSuperior`: the sender's payoff is the receiver's minus `b²` in every
-  equilibrium, and a small noise level allows an equilibrium better for both players than every
-  equilibrium of the Crawford–Sobel model, for every `b < 1/2` other than the `1/(2N²)`.
+* `noisyTalk_paretoSuperior`: for positive bias, the sender's expected payoff is the receiver's
+  minus $b^2$ in every equilibrium at noise levels $0 \leq \varepsilon < 1$. If $0 < b < 1/2$
+  and $b \ne 1/(2N^2)$ for every integer $N > 1$, every sufficiently small positive noise level
+  admits an equilibrium strictly better for both players than every noiseless equilibrium.
 
 ## Implementation notes
 
@@ -56,8 +58,8 @@ it is the Crawford–Sobel model.
 * The Crawford–Sobel side is derived here, without disintegrating the joint distribution. Almost
   every type sends a message whose action is closest to `θ + b`; Bayes' rule on the event that the
   action lies within `2b` below another available action shows that event to be null, so the
-  actions induced with positive probability are finitely many and `2b` apart. They cut `[0, 1]`
-  into cells with midpoint actions and lengths growing by `4b` (`cs_payoff`).
+  actions induced with positive probability are finitely many and at least $2b$ apart. They cut
+  `[0, 1]` into cells with midpoint actions and lengths growing by `4b` (`cs_payoff`).
 * The noise side is the source's `N`-step front-loading profile for
   `1/(2N²) < b < 1/(2(N - 1)²)` (`sender`, `receiver`): it is an equilibrium (`Valid`) and its
   receiver payoff is `noiseValue`. Its noise level is `epsOf b N θ₁`, the source's (12), and the
@@ -102,10 +104,10 @@ noncomputable def payoffR (ε : ℝ) (σ : Kernel ℝ ℝ) (ρ : ℝ → ℝ) : 
 noncomputable def payoffS (b ε : ℝ) (σ : Kernel ℝ ℝ) (ρ : ℝ → ℝ) : ℝ :=
   ∫ p, -(p.1 + b - ρ p.2) ^ 2 ∂law ε σ
 
--- A perfect Bayesian equilibrium of the noise model with bias `b` and error probability `ε` in the
--- uniform–quadratic case: a behavior strategy `σ` of the sender, a Markov kernel sending each type
--- to a distribution of messages in `[0, 1]`, and a measurable pure strategy `ρ` of the receiver
--- with actions in `[0, 1]`, such that almost every message a type sends maximizes
+-- Equilibrium in the uniform–quadratic noise model with bias `b` and error probability `ε`, using
+-- the following conditions: a behavior strategy `σ` of the sender, a Markov kernel sending each
+-- type to a distribution of messages in `[0, 1]`, and a measurable pure strategy `ρ` of the
+-- receiver with actions in `[0, 1]`, such that almost every message a type sends maximizes
 -- `-(θ + b - ρ m')²` over the messages `m'`, and `ρ m` is the receiver's posterior mean of the type
 -- after receiving `m`: `∫ (θ - ρ m) = 0` over the event that the received message lies in `B`, for
 -- every measurable `B`.
@@ -1521,7 +1523,7 @@ private theorem exists_noise (hb : 0 < b) (hb2 : b < 1 / 2)
 
 end Noise
 
-/-- **Noisy cheap talk can Pareto-improve on every Crawford–Sobel equilibrium.** A sender
+/-- **Noisy cheap talk can improve both payoffs under almost-sure sender optimality.** A sender
 privately observes her type $\theta$, uniform on $[0, 1]$, and sends a message in $[0, 1]$; a
 receiver then takes an action $a$. The sender's payoff is $-(\theta + b - a)^2$ and the receiver's
 $-(\theta - a)^2$, with bias $b > 0$. In the noise model with error probability $\varepsilon$, the
@@ -1547,24 +1549,8 @@ messages have atoms; it determines the receiver's action up to a null set of mes
 actions in $[0, 1]$ stand for beliefs about the types. The sender's optimality is required of
 almost every message she sends rather than of every message in the support.
 
-Source's version: Blume, Board and Kawamura state 2 as Proposition 9, for equilibria as in their
-Definition 1: perfect Bayesian equilibria in which every message in the support of the sender's
-strategy maximizes $U^S(\rho(m'), \theta, b)$, the receiver's belief after every message follows
-Bayes' rule, and his action maximizes his expected payoff given it. They prove it for
-$1/(2N^2) < b < 1/(2(N - 1)^2)$ by constructing an $N$-step front-loading equilibrium, in which
-the types of $[0, \theta_1]$ randomize uniformly over the messages other than $m_2, \dots, m_N$
-and the types of each later interval send one of these, and by comparing its payoff with that of
-the Pareto optimal equilibrium of the Crawford–Sobel model, of $N - 1$ or $N$ steps, which they
-take from Crawford and Sobel. With the support read as the closed support, their front-loading
-strategy fails Definition 1: the types below $\theta_1$ randomize over a set whose closure contains
-$m_2, \dots, m_N$, which induce actions worse for them. They state 1 in Section 4 without proof.
-Derived here: that every equilibrium of the Crawford–Sobel model is a partition of $[0, 1]$ into
-$K$ intervals with $2bK(K - 1) < 1$ and receiver payoff $-1/(12K^2) - b^2(K^2 - 1)/3$, and the
-boundary $\theta_1$ for each small $\varepsilon$, by the intermediate value theorem.
-
-Source: A. Blume, O. J. Board and K. Kawamura, "Noisy talk", *Theoretical Economics* 2(4) (2007),
-395–440 (the published version, the version read): Section 2.1, Definition 1, the
-uniform–quadratic case of Section 3, Section 4 and Proposition 9 with its proof in the Appendix. -/
+Source: A. Blume, O. J. Board and K. Kawamura, “Noisy talk”, *Theoretical Economics* 2(4) (2007),
+395–440, Definition 1, Sections 3–4 and Proposition 9 (Appendix proof). -/
 theorem noisyTalk_paretoSuperior {b : ℝ} (hb : 0 < b) :
     (∀ ε ∈ Ico (0 : ℝ) 1, ∀ σ ρ, IsEquilibrium b ε σ ρ →
       payoffS b ε σ ρ = payoffR ε σ ρ - b ^ 2) ∧
