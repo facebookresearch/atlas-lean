@@ -1,4 +1,6 @@
-# Vector-competence threshold for pathogen persistence
+# Global stability of the disease-free equilibrium
+
+This page concerns the within-vector predator–prey model of dengue, in which susceptible vectors are the prey and the pathogen is the predator. It asks how large vector competence must be for the pathogen to persist, by asking when the pathogen-free state attracts the solutions.
 
 **Model.** Let $S_v$ be the susceptible vector population and $P$ the pathogen population, with vector competence $v_c>0$, vector growth rate $\mu_v$, carrying capacity $K$, attack rate $\beta_v$, handling time $E_p$, conversion efficiency $\alpha$ and pathogen inactivation rate $\delta$:
 
@@ -6,7 +8,9 @@ $$\frac{dS_v}{dt}=v_c\mu_vS_v\Big(1-\frac{S_v}{v_cK}\Big)-\frac{\beta_vv_cS_vP}{
 
 This is a Rosenzweig–MacArthur predator–prey system with the pathogen as predator.
 
-**Results.** Solutions with $S_v(0),P(0)>0$ stay positive, and there is no vector-free equilibrium with positive pathogen. The disease-free equilibrium $(v_cK,0)$ is globally stable when
+The disease-free equilibrium is the point $(v_cK,0)$, where the vectors are at their carrying capacity $v_cK$ and the pathogen is absent. An equilibrium is globally stable if it is stable for almost all initial conditions, not just those close to it. Pathogen persistence (endemicity) means that the pathogen population $P$ does not tend to zero.
+
+**Theorem.** The disease-free equilibrium $(v_cK,0)$ is globally stable when
 
 $$v_c^2<\frac{\delta}{\beta_vK(\alpha-\delta E_p)}\qquad(\alpha>\delta E_p),$$
 
@@ -18,4 +22,4 @@ At $(v_cK,0)$ the pathogen's per-capita growth rate is $\alpha\beta_vv_c\cdot v_
 
 ## Sources
 
-- P. Chathurangika, T. Peiris, L. S. Premadasa, S. S. N. Perera, "Vector Traits Shape Disease Persistence: A Predator Prey Approach to Dengue", *Bulletin of Mathematical Biology* 88(10) (2026), 191, model (2a)–(2b), Theorems 3.1, 3.2 and 3.4, <https://doi.org/10.1007/s11538-026-01764-7> (preprint arXiv:2511.04276).
+- P. Chathurangika, T. Peiris, L. S. Premadasa, S. S. N. Perera, "Vector Traits Shape Disease Persistence: A Predator Prey Approach to Dengue", *Bulletin of Mathematical Biology* 88(10) (2026), 191, Theorem 3.4, <https://doi.org/10.1007/s11538-026-01764-7> (preprint arXiv:2511.04276).

@@ -1,6 +1,6 @@
 # Optimal social-distancing and vaccination control in the SVIR model
 
-In the [SVIR model](threshold-dynamics-of-the-svir-model-with-continuous-vaccination.md), let the vaccination rate $u_1(t) \in [0, \bar u_1]$ and a social-restriction level $u_0(t) \in [0, \bar u_0]$ be controls. Restrictions lower transmission through a decreasing function $\beta(u_0)$, and vaccinated individuals are infected at the reduced rate $\varepsilon\beta(u_0)$:
+In the [SVIR model](local-stability-and-endemic-equilibrium-of-the-s.md), let the vaccination rate $u_1(t) \in [0, \bar u_1]$ and a social-restriction level $u_0(t) \in [0, \bar u_0]$ be controls. Restrictions lower transmission through a decreasing function $\beta(u_0)$, and vaccinated individuals are infected at the reduced rate $\varepsilon\beta(u_0)$:
 
 $$
 \begin{aligned}
@@ -33,7 +33,8 @@ Hence $u_0^* \to 0$ as $b \to \infty$ and $u_1^* \to 0$ as $c_2 \to \infty$. At 
 
 ## Depends on
 
-- [Threshold dynamics of the SVIR model with continuous vaccination](threshold-dynamics-of-the-svir-model-with-continuous-vaccination.md)
+- [Local stability and endemic equilibrium of the SVIR model with continuous vaccination](local-stability-and-endemic-equilibrium-of-the-s.md)
+- [Global stability of the SVIR model with continuous vaccination](global-stability-of-the-svir-model-with-continuo.md)
 
 ## Expansion
 

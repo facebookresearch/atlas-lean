@@ -1,6 +1,6 @@
 # Global stability of the infected equilibrium in the activation-status structured HIV model
 
-In the [activation-status structured HIV model](reproduction-number-threshold-of-the-activation-status-structured-hiv-model.md) with cell-free and cell-to-cell transmission and status switching kernel $\gamma(y, x)$ satisfying $\gamma(x, x) > 0$, suppose $R_0 = \rho(L) > 1$. Then the infected equilibrium $E^* = (H^*, I^*(\cdot), V^*)$ is **unique and globally asymptotically stable** in the interior of the state space $X_+ = \mathbb{R}_+ \times C_+([0, 1]) \times \mathbb{R}_+$.
+In the [activation-status structured HIV model](existence-of-an-infected-equilibrium-for-r0-1.md) with cell-free and cell-to-cell transmission and status switching kernel $\gamma(y, x)$ satisfying $\gamma(x, x) > 0$, suppose $R_0 = \rho(L) > 1$. Then the infected equilibrium $E^* = (H^*, I^*(\cdot), V^*)$ is **unique and globally asymptotically stable** in the interior of the state space $X_+ = \mathbb{R}_+ \times C_+([0, 1]) \times \mathbb{R}_+$.
 
 **Lyapunov functional.** Let $\kappa(a) = a - 1 - \ln a \ge 0$, with equality only at $a = 1$, and set
 
@@ -18,7 +18,10 @@ satisfies $\dot{\mathcal G} \le 0$ along solutions, with equality only at $E^*$.
 
 ## Depends on
 
-- [Reproduction number threshold of the activation-status structured HIV model](reproduction-number-threshold-of-the-activation-status-structured-hiv-model.md)
+- [Existence of an infected equilibrium for R0 > 1](existence-of-an-infected-equilibrium-for-r0-1.md)
+- [Sign of the spectral bound at E0 matches R0 - 1](sign-of-the-spectral-bound-at-e0-matches-r0-1.md)
+- [E0 is locally stable for R0 < 1, unstable for R0 > 1](e0-is-locally-stable-for-r0-1-unstable-for-r0-1.md)
+- [Global asymptotic stability of E0 for R0 < 1](global-asymptotic-stability-of-e0-for-r0-1.md)
 
 ## Proof depends on
 
