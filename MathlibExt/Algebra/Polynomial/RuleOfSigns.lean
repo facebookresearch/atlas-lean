@@ -142,10 +142,10 @@ private theorem sign_mul_sign_eq_neg_one_pow_signVariations {P : R[X]} (hP : P �
 private theorem neg_one_pow_eq_one_iff_even' (n : ℕ) : ((-1 : SignType) ^ n = 1 ↔ Even n) :=
   neg_one_pow_eq_one_iff_even (by decide)
 
-/-- **The parity of the number of sign changes.** For a nonzero polynomial `P` over a linearly
-ordered ring, the number of sign changes of the coefficients of `P` is even exactly when the
-leading and the trailing coefficient of `P`, its highest and its lowest nonzero coefficient, have
-the same sign: `Even P.signVariations ↔ 0 < P.leadingCoeff * P.trailingCoeff`.
+/-- **The parity of the number of sign changes.** For a nonzero polynomial $P$ over a linearly
+ordered ring, the number of sign changes of the coefficients of $P$ is even exactly when the
+leading and the trailing coefficient of $P$, its highest and its lowest nonzero coefficient, have
+the same sign, that is, when their product is positive.
 
 Source: derived here. -/
 theorem even_signVariations_iff {P : R[X]} (hP : P ≠ 0) :
@@ -233,10 +233,10 @@ private theorem sign_mul_sign_eq_neg_one_pow_roots_countP {P : ℝ[X]} (hP : P �
       ← ih hQ hcount, sign_mul, Left.sign_neg, sign_pos hηpos]
     simp only [neg_mul, one_mul, mul_neg, mul_one]
 
-/-- **The parity of the number of positive roots.** For a nonzero real polynomial `P`, the number
-of positive roots of `P` counted with multiplicity is even exactly when the leading and the
-trailing coefficient of `P`, its highest and its lowest nonzero coefficient, have the same sign:
-`Even (P.roots.countP (0 < ·)) ↔ 0 < P.leadingCoeff * P.trailingCoeff`.
+/-- **The parity of the number of positive roots.** For a nonzero real polynomial $P$, the number
+of positive roots of $P$ counted with multiplicity is even exactly when the leading and the
+trailing coefficient of $P$, its highest and its lowest nonzero coefficient, have the same sign,
+that is, when their product is positive.
 
 Source: derived here. -/
 theorem even_roots_countP_pos_iff {P : ℝ[X]} (hP : P ≠ 0) :
@@ -244,10 +244,9 @@ theorem even_roots_countP_pos_iff {P : ℝ[X]} (hP : P ≠ 0) :
   rw [← neg_one_pow_eq_one_iff_even', ← sign_mul_sign_eq_neg_one_pow_roots_countP hP,
     ← sign_mul, sign_eq_one_iff]
 
-/-- **Descartes' rule of signs with parity.** For a nonzero real polynomial `P`, the number of
-sign changes of the coefficients of `P`, zero coefficients disregarded, equals the number of
-positive roots of `P` counted with multiplicity plus an even number:
-`P.signVariations = P.roots.countP (0 < ·) + 2 * m` for some natural number `m`.
+/-- **Descartes' rule of signs with parity.** For a nonzero real polynomial $P$, the number of
+sign changes of the coefficients of $P$, zero coefficients disregarded, equals the number of
+positive roots of $P$ counted with multiplicity plus $2m$ for some natural number $m$.
 
 Source: derived here. M. H. Duong and T. A. Han, *On equilibrium properties of the
 replicator–mutator equation in deterministic and random games*, Dynamic Games and Applications 10
@@ -374,15 +373,15 @@ private theorem signVariations_cons_map_range_le (c d : ℕ → R) (hd0 : d 0 = 
     have := signVariations_cons_map_range_le c d hd0 hd (N + 1) s'
     rwa [hrange c N] at this
 
-/-- **Multiplying by `X + 1` does not increase the number of sign changes.** For a polynomial `P`
-over a linearly ordered ring, the coefficients of `(X + 1) * P` have at most as many sign changes
-as those of `P`, zero coefficients disregarded: `((X + 1) * P).signVariations ≤ P.signVariations`.
+/-- **Multiplying by $X + 1$ does not increase the number of sign changes.** For a polynomial $P$
+over a linearly ordered ring, the coefficients of $(X + 1) P$ have at most as many sign changes as
+those of $P$, zero coefficients disregarded.
 
 Source: derived here. It is the step behind the monotonicity in M. H. Duong and T. A. Han, *On
 equilibrium properties of the replicator–mutator equation in deterministic and random games*,
 Dynamic Games and Applications 10 (2020) 641–663, Theorem 2.7(ii) in the numbering of
-arXiv:1904.09805v2, which states that the number of sign changes of `(X + 1) ^ n * P` is monotone
-decreasing in `n` for a nonzero real polynomial `P` and credits M. Avendaño, *Descartes' rule of
+arXiv:1904.09805v2, which states that the number of sign changes of $(X + 1)^n P$ is monotone
+decreasing in $n$ for a nonzero real polynomial $P$ and credits M. Avendaño, *Descartes' rule of
 signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, for it. -/
 theorem signVariations_X_add_one_mul_le (P : R[X]) :
     ((X + 1) * P).signVariations ≤ P.signVariations := by
@@ -407,13 +406,14 @@ theorem signVariations_X_add_one_mul_le (P : R[X]) :
     simp [List.range_succ]
   rw [hrange, coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), List.signVariations_zero_cons]
 
-/-- **The sign changes of `(X + 1) ^ n * P` are non-increasing in `n`.** For a polynomial `P`
-over a linearly ordered ring, `n ↦ ((X + 1) ^ n * P).signVariations` is antitone.
+/-- **The sign changes of $(X + 1)^n P$ are non-increasing in $n$.** For a polynomial $P$ over a
+linearly ordered ring, the number of sign changes of the coefficients of $(X + 1)^n P$ is a
+non-increasing function of the natural number $n$.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation
 in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Theorem 2.7(ii) in the numbering of arXiv:1904.09805v2, which states that this sequence is
-monotone decreasing for a nonzero real polynomial `P` and credits M. Avendaño, *Descartes' rule of
+monotone decreasing for a nonzero real polynomial $P$ and credits M. Avendaño, *Descartes' rule of
 signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, for it; the proof is derived here. -/
 theorem antitone_signVariations_X_add_one_pow_mul (P : R[X]) :
     Antitone fun n : ℕ => (((X : R[X]) + 1) ^ n * P).signVariations :=
