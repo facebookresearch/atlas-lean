@@ -255,7 +255,7 @@ $p_t = -\mu p_x - \delta p$, with initial condition $p(x, 0) = p_0(x)$. Derived 
 equivalence with the transport condition, and the reading of the reset flow.
 
 Source: X. Gabaix, J.-M. Lasry, P.-L. Lions and B. Moll, "The dynamics of inequality",
-*Econometrica* 84(6) (2016), 2071–2111 (the published version, the version read): Section 3.2,
+*Econometrica* 84(6) (2016), 2071–2111 (the published version, the version read): Section 4,
 equation (5), and Section 4.2.3. -/
 theorem transport_iff_forwardEquation {μ δ : ℝ} (hμ : 0 < μ)
     (hc : ContinuousOn (Function.uncurry p) (Ici 0 ×ˢ Ici 0))
