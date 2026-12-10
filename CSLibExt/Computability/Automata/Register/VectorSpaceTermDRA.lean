@@ -55,10 +55,13 @@ open scoped Pointwise
 
 /-! ### Nominal deterministic collapse (`OrbitFiniteDA`) for `NRA ∩ co-NRA` over `(𝔽₂^(ℕ), +, 0)` -/
 
-/-- **Orbit-finite deterministic nominal collapse for `NRA ∩ co-NRA` over `(𝔽₂^(ℕ), +, 0)`.** Every
-data language `L` over `vecF2Structure` such that both `L` and `Lᶜ` are
-`IsNRARecognizable vecF2Structure` is recognized by an orbit-finite deterministic nominal automaton
-(`OrbitFiniteDA VecF2Aut VecF2 S Q`). -/
+/-- **Orbit-finite deterministic automata for $\mathrm{NRA} \cap \mathrm{coNRA}$ over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** If a data language $L$ over `vecF2Structure` and its
+complement are both NRA-recognizable (`IsNRARecognizable`), then $L$ is accepted by an orbit-finite
+deterministic nominal automaton (`OrbitFiniteDA VecF2Aut VecF2 S Q`). Klin, Lasota and Toruńczyk
+(FoSSaCS 2021, §9) conjecture $\mathrm{NRA} \cap \mathrm{coNRA} = \mathrm{DRA}$ for all oligomorphic
+$\omega$-stable atoms; this theorem concerns orbit-finite deterministic automata, not deterministic
+register automata. -/
 theorem exists_orbitFiniteDA_of_nra_and_coNra_vecF2.{u} {S : Type u}
     {L : Language (S × VecF2)}
     (hL : IsNRARecognizable vecF2Structure L)
@@ -106,8 +109,8 @@ end QFFormula
 
 /-! ### Linear-term register automata (`LinearTermRA`) over `(𝔽₂^(ℕ), +, 0)` -/
 
-/-- Quantifier-free affine-step expression updating a single register over `VecF2`: clear (`⊥`),
-copy old register `j`, store the current input `x`, or store `r_j + x`. -/
+/-- A register-update expression over `VecF2`: clear the register ($\bot$), copy register $j$, store
+the current input $x$, or store $r_j + x$. -/
 inductive StepExpr (r : ℕ)
   | clear
   | keep (j : Fin r)
@@ -117,7 +120,8 @@ inductive StepExpr (r : ℕ)
 
 namespace StepExpr
 
-/-- Encode `StepExpr r` injectively into `Option (Bool × Fin r) ⊕ Bool` for `Finite`. -/
+/-- Injective encoding of `StepExpr r` into `Bool ⊕ (Bool × Fin r)`, used for the `Finite` instance.
+-/
 def toSum {r : ℕ} : StepExpr r → Bool ⊕ (Bool × Fin r)
   | .clear => .inl false
   | .input => .inl true
@@ -550,8 +554,8 @@ theorem IsNRARecognizable.toLinearTermNRA {S : Type*} {L : Language (S × VecF2)
 
 /-! ### Forward direction & Split theorem for `LinearTermRA` -/
 
-/-- Every `LinearTermDRA`-recognizable language over `(𝔽₂^(ℕ), +, 0)` is equivariant and has an
-orbit-finite Myhill–Nerode quotient. -/
+/-- Every `LinearTermDRA`-recognizable data language over $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ is
+equivariant and has an orbit-finite Myhill–Nerode quotient. -/
 theorem orbitFinite_nerodeClass_of_linearTermDRA_vecF2 {S : Type*}
     {L : Language (S × VecF2)} (hDRA : IsLinearTermDRARecognizable L) :
     ∃ hEqv : IsEquivariantLang VecF2Aut L,
@@ -737,8 +741,11 @@ private theorem card_clSupp_configLinearTermFSSet_le {S Q : Type*} {r : ℕ}
     _ ≤ 2 ^ c.atoms.card := VecF2.card_addSpan_le c.atoms
     _ ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) c.card_atoms_le
 
-/-- Explicit orbit bound on the Myhill–Nerode quotient of complementary `LinearTermRA`s over
-`vecF2Structure`. -/
+/-- Let $A$ and $B$ be `LinearTermRA`s with finite state types $Q_1$, $Q_2$ and $r_1$, $r_2$
+registers, such that the language of $B$ is the complement of the language of $A$. Then the
+Myhill–Nerode quotient of the language of $A$ has at most
+$\mathrm{vecF2NerodeOrbitBound}(|Q_1|, r_1, |Q_2|, r_2)$ orbits under
+$\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 theorem hasAtMostOrbits_nerodeClass_of_complementary_linearTermNras_vecF2
     {S Q₁ Q₂ : Type*} [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ}
     (A : LinearTermRA S Q₁ r₁) (B : LinearTermRA S Q₂ r₂)
@@ -894,9 +901,9 @@ instance instDclNominalSetDataNerodeClassVecF2 {S : Type*} {L : Language (S × V
       change DataNerodeClass.mkClass (actWord g v) = DataNerodeClass.mkClass v
       rw [actWord_eq_self_of_fix_wordAtoms fun a ha => hg (Finset.mem_coe.mpr ha)]⟩)
 
-/-- Every equivariant language over `(𝔽₂^(ℕ), +, 0)` with finite label alphabet `S` and
-orbit-finite Myhill–Nerode quotient is recognized by an explicit syntactic deterministic
-`LinearTermRA`. -/
+/-- For a finite label set $S$, every equivariant data language over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ whose Myhill–Nerode quotient is orbit-finite is recognized by
+a deterministic `LinearTermRA` (`IsLinearTermDRARecognizable`). -/
 theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
     {L : Language (S × VecF2)} (hL : IsEquivariantLang VecF2Aut L)
     (hOF : OrbitFinite VecF2Aut VecF2 (Set.univ : Set (DataNerodeClass L hL))) :
@@ -1386,10 +1393,10 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
 /-! ### Orbit-finite Nerode characterization and
 `LinearTermDRA = LinearTermNRA ∩ co-LinearTermNRA` -/
 
-/-- **Orbit-finite Nerode characterization for `LinearTermDRA` over `(𝔽₂^(ℕ), +, 0)`.** For finite
-label alphabet `S`, an equivariant data language `L` over `vecF2Structure` is recognized by a
-syntactic deterministic `LinearTermRA` if and only if its Myhill–Nerode quotient is orbit-finite
-under `Aut(𝔽₂^(ℕ), +, 0)`. -/
+/-- **Myhill–Nerode characterization of `LinearTermDRA` over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$ and an equivariant data language
+$L$ over `vecF2Structure`, $L$ is recognized by a deterministic `LinearTermRA` if and only if its
+Myhill–Nerode quotient is orbit-finite under $\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 theorem linearTermDRA_iff_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
     {L : Language (S × VecF2)} (hL : IsEquivariantLang VecF2Aut L) :
     IsLinearTermDRARecognizable L ↔
@@ -1398,8 +1405,8 @@ theorem linearTermDRA_iff_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
   obtain ⟨_, hOF⟩ := orbitFinite_nerodeClass_of_linearTermDRA_vecF2 hDRA
   exact hOF
 
-/-- Complement closure of `IsLinearTermDRARecognizable` (via Myhill–Nerode orbit-finiteness, or
-equivalently via total deterministic completion). -/
+/-- For a finite label set $S$, the complement of a `LinearTermDRA`-recognizable data language over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ is `LinearTermDRA`-recognizable. -/
 theorem IsLinearTermDRARecognizable.compl {S : Type*} [Finite S] {L : Language (S × VecF2)}
     (h : IsLinearTermDRARecognizable L) : IsLinearTermDRARecognizable Lᶜ := by
   obtain ⟨hEqv, hOF⟩ := orbitFinite_nerodeClass_of_linearTermDRA_vecF2 h
@@ -1428,12 +1435,14 @@ theorem IsLinearTermDRARecognizable.compl {S : Type*} [Finite S] {L : Language (
   exact linearTermDRA_of_orbitFinite_nerodeClass_vecF2 hEqv_c
     ((orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨M, hMc⟩)
 
-/-- **`LinearTermDRA = LinearTermNRA ∩ co-LinearTermNRA` over `(𝔽₂^(ℕ), +, 0)`.** As a partial
-result on deterministic collapse over `ω`-stable domains (using parallel step-sum updates `StepExpr`
-on `(𝔽₂^(ℕ), +, 0)`), for finite label alphabet `S`, a data language `L` over `(𝔽₂^(ℕ), +, 0)` is
-recognized by a syntactic deterministic `LinearTermRA` if and only if both `L` and `Lᶜ` are
-recognized by nondeterministic `LinearTermRA`s (with arbitrary numbers of registers, without
-guessing). -/
+/-- **$\mathrm{LinearTermDRA} = \mathrm{LinearTermNRA} \cap \mathrm{coLinearTermNRA}$ over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$, a data language $L$ over
+`vecF2Structure` is recognized by a deterministic `LinearTermRA` if and only if $L$ and its
+complement are both recognized by `LinearTermRA`s with a positive number of registers and finitely
+many control states. Klin, Lasota and Toruńczyk (FoSSaCS 2021, §9) conjecture
+$\mathrm{NRA} \cap \mathrm{coNRA} = \mathrm{DRA}$ for all oligomorphic $\omega$-stable atoms; a
+`LinearTermRA` may store $r_j + x$ in a register, whereas a `RegisterAutomaton` stores only input
+letters. -/
 theorem linearTermDRA_iff_linearTermNra_and_coNra_vecF2 {S : Type*} [Finite S]
     {L : Language (S × VecF2)} :
     IsLinearTermDRARecognizable L ↔
@@ -1442,10 +1451,11 @@ theorem linearTermDRA_iff_linearTermNra_and_coNra_vecF2 {S : Type*} [Finite S]
   obtain ⟨hEqv, hOF⟩ := orbitFinite_nerodeClass_of_linearTermNra_and_coNra_vecF2 hL hLc
   exact linearTermDRA_of_orbitFinite_nerodeClass_vecF2 hEqv hOF
 
-/-- **Corollary: Store-only `NRA ∩ co-NRA ⊆ LinearTermDRA` over `(𝔽₂^(ℕ), +, 0)`.** Every data
-language `L` over `vecF2Structure` (with finite `S`) such that both `L` and `Lᶜ` are recognized by
-standard store-only `RegisterAutomaton vecF2Structure`s is recognized (along with `Lᶜ`) by an
-explicit syntactic deterministic `LinearTermRA`. -/
+/-- **$\mathrm{NRA} \cap \mathrm{coNRA} \subseteq \mathrm{LinearTermDRA}$ over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$, if a data language $L$ over
+`vecF2Structure` and its complement are both NRA-recognizable (`IsNRARecognizable`), then $L$ and
+its complement are both recognized by deterministic `LinearTermRA`s. The deterministic automaton may
+store $r_j + x$ in a register, whereas a `RegisterAutomaton` stores only input letters. -/
 theorem exists_linearTermDRA_of_nra_and_coNra_vecF2 {S : Type*} [Finite S]
     {L : Language (S × VecF2)}
     (hL : IsNRARecognizable vecF2Structure L)
@@ -1510,11 +1520,9 @@ private theorem s3Vec_ne_zero : s3Vec ≠ 0 := fun h => by
 private theorem e3Vec_ne_zero : eVec 3 ≠ 0 := fun h => by
   have := congrArg (· 3) h; simp [eVec, VecF2.stdBasis] at this
 
-/-- **`vecF2Structure` is NOT relationally homogeneous (`¬ Homogeneous vecF2Structure`)** in the
-arbitrary-tuple sense over `{zero, add}`: the 4-tuples `(e₀, e₁, e₂, e₀ + e₁ + e₂)` and
-`(e₀, e₁, e₂, e₃)` have identical quantifier-free `{=, zero, add}` diagrams yet lie in distinct
-`Aut(𝔽₂^(ℕ), +, 0)`-orbits (even though `VecF2.exists_relAut_extending` extends every partial
-isomorphism between finite **subspaces**). -/
+/-- **`vecF2Structure` is not homogeneous.** Some partial isomorphism of
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ defined on a finite set does not extend to an automorphism
+(`¬ Homogeneous vecF2Structure`). -/
 theorem not_homogeneous_vecF2Structure : ¬ Homogeneous vecF2Structure := by
   intro hHom
   let u : Fin 4 → VecF2 := ![eVec 0, eVec 1, eVec 2, s3Vec]
@@ -1616,8 +1624,8 @@ theorem not_homogeneous_vecF2Structure : ¬ Homogeneous vecF2Structure := by
   have hc := congrArg (· 3) hbad
   simp [s3Vec_apply_3, eVec, VecF2.stdBasis] at hc
 
-/-- The four-letter sum-zero data language over `(Unit × VecF2)`: words of length `4` whose four
-input vectors sum to `0` (`v₁ + v₂ + v₃ + v₄ = 0`, equivalently `v₄ = v₁ + v₂ + v₃`). -/
+/-- The data language over `Unit × VecF2` of the words of length $4$ whose input vectors
+$v_1, v_2, v_3, v_4$ satisfy $v_1 + v_2 + v_3 + v_4 = 0$. -/
 def fourSumZeroLang : Language (Unit × VecF2) :=
   {w | ∃ v₁ v₂ v₃ v₄ : VecF2,
     w = [((), v₁), ((), v₂), ((), v₃), ((), v₄)] ∧ v₁ + v₂ + v₃ + v₄ = 0}
@@ -1769,16 +1777,17 @@ theorem fourSumZeroDRA_language : fourSumZeroDRA.language = fourSumZeroLang := b
         ⟨fun _ _ => rfl, hv4⟩, rfl⟩
     exact .cons hs1 (.cons hs2 (.cons hs3 (.cons hs4 (.nil _))))
 
-/-- `fourSumZeroLang` IS recognized by a 1-register syntactic `LinearTermDRA`. -/
+/-- `fourSumZeroLang` is recognized by a deterministic `LinearTermRA`
+(`IsLinearTermDRARecognizable`). -/
 theorem isLinearTermDRARecognizable_fourSumZeroLang :
     IsLinearTermDRARecognizable fourSumZeroLang := by
   rw [← fourSumZeroDRA_language]
   exact isLinearTermDRARecognizable_of_finite (by decide)
     fourSumZeroDRA fourSumZeroDRA_isDeterministic
 
-/-- **`fourSumZeroLang` is NOT recognized by ANY store-only `RegisterAutomaton vecF2Structure`**
-(with any number of registers `r` and any state set `Q`), separating `LinearTermDRA` strictly from
-store-only `NRA` over `vecF2Structure`. -/
+/-- `fourSumZeroLang` is not recognized by any register automaton over `vecF2Structure` with a
+positive number of registers and finitely many control states
+(`¬ IsNRARecognizable vecF2Structure fourSumZeroLang`). -/
 theorem not_isNRARecognizable_fourSumZeroLang :
     ¬ IsNRARecognizable vecF2Structure fourSumZeroLang := by
   rintro ⟨r, _, Q, _, A, hAL⟩

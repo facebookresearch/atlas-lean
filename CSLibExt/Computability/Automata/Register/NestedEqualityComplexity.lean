@@ -66,9 +66,8 @@ private theorem tri_step (j : ℕ) : (j + 1) + j * (j + 1) / 2 = (j + 1) * (j + 
   have h2 : (j + 1) * (j + 2) = 2 * (j + 1 + q) := by linarith
   rw [hq, h2, Nat.mul_div_right _ (by decide : 0 < 2), Nat.mul_div_right _ (by decide : 0 < 2)]
 
-/-- **Exact closed-form summation for `splitSupportBound`.** Unrolling the recurrence
-`splitSupportBound (k + 1) m s = m * (s + splitSupportBound k (m * (s + 1) ^ s) s)` yields a finite
-sum of `k` monomials in `m` and `c = (s + 1) ^ s`. -/
+/-- **Exact closed form of `splitSupportBound`.** For all $k, m, s \in \mathbb{N}$,
+$\mathrm{splitSupportBound}(k, m, s) = s \sum_{j=0}^{k-1} m^{j+1} \big((s+1)^s\big)^{j(j+1)/2}$. -/
 theorem splitSupportBound_eq_sum (k m s : ℕ) :
     splitSupportBound k m s =
       s * ∑ j ∈ Finset.range k, m ^ (j + 1) * ((s + 1) ^ s) ^ (j * (j + 1) / 2) := by
@@ -89,37 +88,42 @@ theorem splitSupportBound_eq_sum (k m s : ℕ) :
 
 /-! ### Singly exponential register and width bounds, and doubly exponential state bound -/
 
-/-- Polynomial exponent `4 * n * (n + 2 * n * n + 4 * n * (n * (2 * n)) + n)` bounding
-`nestedDetRegisterBound q₁ r₁ q₂ r₂ ≤ 2 ^ nestedRegExponent n` for
-`n = pairDimension q₁ r₁ q₂ r₂`. -/
+/-- The polynomial
+$\mathrm{nestedRegExponent}(n) = 4n\,\big(n + 2n^2 + 4n \cdot (n \cdot 2n) + n\big)$;
+`nestedDetRegisterBound_le_singlyExp` shows that $2^{\mathrm{nestedRegExponent}(n)}$ bounds
+`nestedDetRegisterBound` for $n = \mathrm{pairDimension}(q_1, r_1, q_2, r_2)$. -/
 def nestedRegExponent (n : ℕ) : ℕ :=
   4 * n * (n + 2 * n * n + 4 * n * (n * (2 * n)) + n)
 
-/-- Polynomial exponent bounding `nestedUniversalBoundNum nQ r ≤ 2 ^ nestedWidthExponent n` for
-`n = nQ + r + 1`. -/
+/-- The polynomial $\mathrm{nestedWidthExponent}(n) = 3 + n + 2n^2 + 2n(2R + 2) + 2R + n$, where
+$R = \mathrm{nestedRegExponent}(n)$; `nestedUniversalBoundNum_le_singlyExp` shows that
+$2^{\mathrm{nestedWidthExponent}(n_Q + r + 1)}$ bounds `nestedUniversalBoundNum` $n_Q\,r$. -/
 def nestedWidthExponent (n : ℕ) : ℕ :=
   let regExp := nestedRegExponent n
   3 + n + 2 * n * n + 2 * n * (2 * regExp + 2) + 2 * regExp + n
 
-/-- Polynomial second-level exponent bounding
-`nestedDetStateBound q₁ r₁ q₂ r₂ ≤ 2 ^ (2 ^ nestedStateExponent n)` for
-`n = pairDimension q₁ r₁ q₂ r₂`. -/
+/-- The polynomial $\mathrm{nestedStateExponent}(n) = n + 2n^2 + 2n(2R + 2) + 2R + 2(R + 2) + 4$,
+where $R = \mathrm{nestedRegExponent}(n)$; `nestedDetStateBound_le_doublyExp` shows that
+$2^{2^{\mathrm{nestedStateExponent}(n)}}$ bounds `nestedDetStateBound` for
+$n = \mathrm{pairDimension}(q_1, r_1, q_2, r_2)$. -/
 def nestedStateExponent (n : ℕ) : ℕ :=
   let regExp := nestedRegExponent n
   n + 2 * n * n + 2 * n * (2 * regExp + 2) + 2 * regExp + 2 * (regExp + 2) + 4
 
-/-- Expanded polynomial form of `nestedRegExponent`. -/
+/-- For every $n \in \mathbb{N}$, $\mathrm{nestedRegExponent}(n) = 4n\,(2n + 2n^2 + 8n^3)$. -/
 theorem nestedRegExponent_eq (n : ℕ) :
     nestedRegExponent n = 4 * n * (2 * n + 2 * n ^ 2 + 8 * n ^ 3) := by
   dsimp [nestedRegExponent]; ring
 
-/-- Expanded polynomial form of `nestedWidthExponent` in terms of `R = nestedRegExponent n`. -/
+/-- For every $n \in \mathbb{N}$, with $R = \mathrm{nestedRegExponent}(n)$,
+$\mathrm{nestedWidthExponent}(n) = 3 + 6n + 2n^2 + (4n + 2)R$. -/
 theorem nestedWidthExponent_eq (n : ℕ) :
     let R := nestedRegExponent n
     nestedWidthExponent n = 3 + 6 * n + 2 * n ^ 2 + (4 * n + 2) * R := by
   dsimp [nestedWidthExponent]; ring
 
-/-- Expanded polynomial form of `nestedStateExponent` in terms of `R = nestedRegExponent n`. -/
+/-- For every $n \in \mathbb{N}$, with $R = \mathrm{nestedRegExponent}(n)$,
+$\mathrm{nestedStateExponent}(n) = 8 + 5n + 2n^2 + (4n + 4)R$. -/
 theorem nestedStateExponent_eq (n : ℕ) :
     let R := nestedRegExponent n
     nestedStateExponent n = 8 + 5 * n + 2 * n ^ 2 + (4 * n + 4) * R := by
@@ -164,9 +168,9 @@ private theorem two_max_succ_le_pow (r₁ r₂ n : ℕ) (h1 : r₁ + 1 ≤ n) (h
         _ = 2 ^ (m' + 2) := (pow_succ' 2 (m' + 1)).symm
   exact hlt.trans h2n
 
-/-- **Singly exponential register bound for nested-equality determinization.** For
-`n = pairDimension q₁ r₁ q₂ r₂ = q₁ + r₁ + q₂ + r₂ + 1`, the synthesized deterministic register
-count is at most `2 ^ nestedRegExponent n`. -/
+/-- **Singly exponential register bound for nested-equality determinization.** For all
+$q_1, r_1, q_2, r_2 \in \mathbb{N}$, with $n = q_1 + r_1 + q_2 + r_2 + 1$ (`pairDimension`),
+`nestedDetRegisterBound` $q_1\,r_1\,q_2\,r_2 \le 2^{\mathrm{nestedRegExponent}(n)}$. -/
 theorem nestedDetRegisterBound_le_singlyExp (q₁ r₁ q₂ r₂ : ℕ) :
     nestedDetRegisterBound q₁ r₁ q₂ r₂ ≤ 2 ^ nestedRegExponent (pairDimension q₁ r₁ q₂ r₂) := by
   let n := pairDimension q₁ r₁ q₂ r₂
@@ -201,7 +205,8 @@ private theorem container_succ_le_pow {k E : ℕ} (hk : k ≤ 2 ^ E) :
     _ = 2 ^ (2 * E + 2) := by rw [show (4 : ℕ) = 2 ^ 2 from rfl, ← pow_add, add_comm]
 
 /-- **Singly exponential per-word width bound for universal URAs over nested equality atoms.** For
-`n = nQ + r + 1`, `nestedUniversalBoundNum nQ r ≤ 2 ^ nestedWidthExponent n`. -/
+all $n_Q, r \in \mathbb{N}$, `nestedUniversalBoundNum`
+$n_Q\,r \le 2^{\mathrm{nestedWidthExponent}(n_Q + r + 1)}$. -/
 theorem nestedUniversalBoundNum_le_singlyExp (nQ r : ℕ) :
     nestedUniversalBoundNum nQ r ≤ 2 ^ nestedWidthExponent (nQ + r + 1) := by
   let n := nQ + r + 1
@@ -251,9 +256,9 @@ theorem nestedUniversalBoundNum_le_singlyExp (nQ r : ℕ) :
     _ = 2 ^ nestedWidthExponent n := by
         congr 1; dsimp [Mexp, nestedWidthExponent, E]; omega
 
-/-- **Doubly exponential control-state bound for nested-equality determinization.** For
-`n = pairDimension q₁ r₁ q₂ r₂ = q₁ + r₁ + q₂ + r₂ + 1`, the synthesized deterministic state count
-is at most `2 ^ (2 ^ nestedStateExponent n)`. -/
+/-- **Doubly exponential control-state bound for nested-equality determinization.** For all
+$q_1, r_1, q_2, r_2 \in \mathbb{N}$, with $n = q_1 + r_1 + q_2 + r_2 + 1$ (`pairDimension`),
+`nestedDetStateBound` $q_1\,r_1\,q_2\,r_2 \le 2^{2^{\mathrm{nestedStateExponent}(n)}}$. -/
 theorem nestedDetStateBound_le_doublyExp (q₁ r₁ q₂ r₂ : ℕ) :
     nestedDetStateBound q₁ r₁ q₂ r₂ ≤
       2 ^ (2 ^ nestedStateExponent (pairDimension q₁ r₁ q₂ r₂)) := by
@@ -318,12 +323,13 @@ theorem nestedDetStateBound_le_doublyExp (q₁ r₁ q₂ r₂ : ℕ) :
     _ = 2 ^ (l * ((k + k * k) + 1) ^ d + (2 * r) * (2 * E + 3)) := (pow_add 2 _ _).symm
     _ ≤ 2 ^ (2 ^ Sexp) := Nat.pow_le_pow_right (by decide) hsum_exp
 
-/-- **Quantitative determinization with singly exponential register and doubly exponential state
-bounds over `(Atom₁ × Atom₂, =₁, =)`.** Given complementary NRAs `A` (`r₁` registers, finite state
-type `Q₁`) and `B` (`r₂` registers, finite state type `Q₂`) over infinite `Atom₁`, `Atom₂` and
-finite label set `S`, with `N = Nat.card Q₁ + r₁ + Nat.card Q₂ + r₂ + 1`, some syntactic
-deterministic register automaton recognizes `L` using `r ≤ 2 ^ nestedRegExponent N` registers and
-`n ≤ 2 ^ (2 ^ nestedStateExponent N)` control states. -/
+/-- **Determinization over nested equality atoms with singly exponential registers and doubly
+exponential states.** Let $\mathrm{Atom}_1$ and $\mathrm{Atom}_2$ be infinite and let $S$, $Q_1$,
+$Q_2$ be finite. If register automata $A$ (states $Q_1$, $r_1$ registers) and $B$ (states $Q_2$,
+$r_2$ registers) over $(\mathrm{Atom}_1 \times \mathrm{Atom}_2, =_1, =)$ recognize $L$ and its
+complement, then, with $N = |Q_1| + r_1 + |Q_2| + r_2 + 1$, some deterministic register automaton
+with $r \le 2^{\mathrm{nestedRegExponent}(N)}$ registers and
+$n \le 2^{2^{\mathrm{nestedStateExponent}(N)}}$ control states recognizes $L$. -/
 theorem exists_singlyExp_dra_nestedEq
     {Atom₁ Atom₂ S Q₁ Q₂ : Type*} [Infinite Atom₁] [Infinite Atom₂] [Finite S]
     [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ} {L : Language (S × (Atom₁ × Atom₂))}
