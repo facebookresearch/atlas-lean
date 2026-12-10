@@ -1,8 +1,6 @@
 # Bilateral shift
 
-The bilateral shift moves the basis vector at $j$ to the one at $j+1$ on $\ell^2(\mathbb Z)$. Unlike a shift on the nonnegative integers, it has an inverse translation. Over the complex numbers its spectrum is the unit circle: on longer and longer intervals a truncated wave can approximate an eigenvector without giving a square-summable eigenvector on the whole line.
-
-Weighting the steps changes that picture. When positive weights tend to two distinct positive limits, the spectrum fills the annulus between the two limiting radii. Which end has the larger weights decides whether the interior consists of eigenvalues or has none. When the weights instead decay at both ends, the shift is compact; Paulin’s alternating geometric weights illustrate how a norm-one shift can then have only zero in its spectrum and no nonzero eigenvalue.
+On the standard basis of $\ell^2(\mathbb Z)$, the unweighted forward shift sends $e_j$ to $e_{j+1}$ and the backward shift reverses that translation. The entries below treat the two operators, truncated waves and their unit-circle spectrum before turning to weighted shifts. The weighted case distinguishes eigenvalues from other points of the spectrum and includes Paulin’s compact example.
 
 ## Translation and its coordinates
 
