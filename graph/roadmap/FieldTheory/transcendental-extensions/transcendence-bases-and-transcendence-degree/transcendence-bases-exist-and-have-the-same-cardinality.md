@@ -14,8 +14,6 @@ over $F$ have the same cardinality, whether they are finite or infinite.
 
 ## Remarks
 
-- The existence clause is also the last sentence of
-  [Every algebraically independent set extends to a transcendence basis](algebraically-independent-set-extends-to-a-transcendence-basis.md).
 - Mathlib's [`IsTranscendenceBasis.lift_cardinalMk_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/TranscendenceBasis.lean#L428 "IsTranscendenceBasis.lift_cardinalMk_eq")
   proves the equality of cardinalities for an algebra without zero divisors over a nontrivial commutative ring,
   with transcendence bases defined as maximal algebraically independent families.
