@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.CoordinationEquilibriumCount
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 import Mathlib.Tactic.NormNum
 
 open Convexity MathlibExt.GameTheory.LemkeHowsonWanted MathlibExt.GameTheory.IdentityCoordination
@@ -17,12 +18,12 @@ namespace MathlibExtTest.GameTheory.CoordinationEquilibriumCount
 
 -- A genuinely mixed equilibrium on a proper subset of three actions.
 private def pair : Finset (Fin 3) := {0, 2}
-private noncomputable def play := uniform pair (by decide)
+private noncomputable def play := StdSimplex.subBarycenter (K := ℝ) pair (by decide)
 
 example : play.weights 0 = 1 / 2 ∧ play.weights 1 = 0 ∧ play.weights 2 = 1 / 2 ∧
     IsBimatrixNash payoff payoff play play := by
   refine ⟨?_, ?_, ?_, (nash_iff_uniform ..).mpr ⟨pair, by decide, rfl, rfl⟩⟩ <;>
-    norm_num [play, uniform, pair]
+    norm_num [play, StdSimplex.subBarycenter, pair, Finsupp.single_apply]
 
 -- Matching each other's pure move is necessary for a pure equilibrium.
 example : ¬ IsBimatrixNash payoff payoff (StdSimplex.single (0 : Fin 2))
