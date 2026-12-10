@@ -45,8 +45,8 @@ time `t`, that is, when `∑_{j ≠ c} F_j(t) = 0`.
   `1 - F_c(t) = S(t) + ∑_{j ≠ c} F_j(t)`.
 * `hasCauseSpecificHazardAt_of_hasDerivWithinAt`: `λ_c(t) = f / S(t)` when `F_c` has right
   derivative `f` at `t`.
-* `hasDerivAt_neg_log_one_sub_cif`: `-log (1 - F_c)` has derivative `F_c'(t) / (1 - F_c(t))`,
-  the subdistribution hazard of `FineGray.hasSubdistHazardAt_of_hasDerivWithinAt`.
+* `hasDerivWithinAt_neg_log_one_sub_cif`: the chain rule for $-\log(1-F_c)$, including its
+  right derivative. The separate subdistribution-hazard formula requires its own hypotheses.
 * `subdistHazard_eq_div_one_sub_cif_mul`, `subdistHazard_eq_div_survival_add_sum_mul`: **the
   identity** in its two forms.
 * `subdistHazard_nonneg`, `subdistHazard_le_causeSpecificHazard`,
@@ -60,12 +60,12 @@ The cause-specific hazard is defined, like `FineGray.subdistHazard`, as a right 
 conditional probabilities rather than as `F_c'(t) / S(t)`; the derivative form is
 `hasCauseSpecificHazardAt_of_hasDerivWithinAt`. The conditional probability given `T > t` is
 Mathlib's conditional measure `P[|{T > t}]`, which is `0` when `P(T > t) = 0`. The results at a
-time `t` assume only that `F_c` is continuous on a right neighbourhood of `t` and has a right
-derivative at `t`, not that every `F_j` is differentiable; the last theorem derives these from
-`T > 0` and the differentiability of `F_c` on `[0, ∞)`, with a one-sided derivative at `0`. The
-first form of the identity and the bounds hold for any type of causes; the competing-incidence form
-and the equality case sum over the other causes, so they assume finitely many. With a single cause
-the two hazards are equal.
+time `t` assume only that `F_c` is continuous from both sides at every point of $[t,t+\varepsilon)$
+for some $\varepsilon>0$ and has a right derivative at `t`, not that every `F_j` is differentiable;
+the last theorem derives these from `T > 0` and the differentiability of `F_c` on `[0, ∞)`, with a
+one-sided derivative at `0`. The first form of the identity and the bounds hold for any type of
+causes; the competing-incidence form and the equality case sum over the other causes, so they assume
+finitely many. With a single cause the two hazards are equal.
 
 ## References
 
@@ -99,7 +99,8 @@ section CauseSpecific
 variable {Ω ι : Type*} [MeasurableSpace Ω]
 
 /-- **Survival function of a failure time.** For a failure time `T : Ω → ℝ` under a measure `P`,
-`S(t) = P(T > t)`, the probability of being event-free at time `t`.
+$S(t)$ is the real mass of $\{T>t\}$ (zero for infinite mass). For a probability law,
+it is the probability of being event-free at time $t$.
 
 Source: introduced here, for the probability `S(t) = P(Z(t) = 0)` of being event-free at time `t` of
 H. Putter, M. Schumacher and H. C. van Houwelingen, "On the relation between the cause-specific
@@ -208,7 +209,7 @@ theorem one_sub_cif_eq_survival_add_sum [Fintype ι] [DecidableEq ι] [IsProbabi
   linarith
 
 /-- **The cause-specific hazard quotient in terms of `F_c` and `S`.** For a measurable failure time
-`T`, a measurable level set `{J = c}` and `h ≥ 0`,
+$T$ under a finite measure $P$, a measurable cause event $\{J=c\}$, and $h\ge 0$,
 `P(t < T ≤ t + h, J = c | T > t) / h = (F_c(t + h) - F_c(t)) / h / S(t)`.
 
 Source: derived here. -/
@@ -235,8 +236,9 @@ theorem causeSpecificHazardQuotient_eq [IsFiniteMeasure P] (hT : Measurable T)
     measureReal_sdiff hle ((measurableSet_le hT measurable_const).inter hJc)]
   ring
 
-/-- **The cause-specific hazard of a differentiable cumulative incidence.** If `F_c` has right
-derivative `f` at `t`, then the cause-specific hazard of cause `c` at time `t` exists and equals
+/-- **The cause-specific hazard of a differentiable cumulative incidence.** Let $P$ be a finite
+measure, $T$ a measurable failure time, and $\{J=c\}$ a measurable cause event. If the cumulative
+incidence $F_c$ has right derivative $f$ at $t$, the cause-specific hazard exists and equals
 `f / S(t)`. When `S(t) = 0`, both sides are `0`, with the conditional probability given `T > t` and
 the quotient by `S(t)` read as `0`.
 
@@ -256,20 +258,19 @@ theorem hasCauseSpecificHazardAt_of_hasDerivWithinAt [IsFiniteMeasure P] (hT : M
   simp only [Function.comp_apply, slope_def_field, add_sub_cancel_left,
     causeSpecificHazardQuotient_eq hT hJc hh.le]
 
-/-- **The subdistribution hazard as a logarithmic derivative.** If `F_c` has derivative `f` at `t`
-and `F_c(t) < 1`, then `s ↦ -log (1 - F_c(s))` has derivative `f / (1 - F_c(t))` at `t`, which is
-the subdistribution hazard of `hasSubdistHazardAt_of_hasDerivWithinAt`:
-`λ*_c(t) = -(d/dt) log (1 - F_c(t))`.
+/-- **Logarithmic derivative of one minus a cumulative incidence.** Write $F_c$ for the cumulative
+incidence of cause $c$. If $F_c$ has derivative $f$ within a set $A$ at $t$ and $F_c(t)<1$, then
+$-\log(1-F_c)$ has derivative $f/(1-F_c(t))$ within $A$ at $t$.
 
 Source: derived here, for the expression `λ(t) = -d log{1 - F_1(t)} / dt` of the subdistribution
 hazard in H. Putter, M. Schumacher and H. C. van Houwelingen, "On the relation between the
 cause-specific hazard and the subdistribution rate for competing risks data: The Fine–Gray model
 revisited", Biom. J. 62(3) (2020), 790–807 (read at PubMed Central, PMC7216972), Sect. 2.1, which is
 stated there for two competing risks. -/
-theorem hasDerivAt_neg_log_one_sub_cif {t f : ℝ} (hd : HasDerivAt (cif P T J c) f t)
-    (hlt : cif P T J c t < 1) :
-    HasDerivAt (fun s => -Real.log (1 - cif P T J c s)) (f / (1 - cif P T J c t)) t := by
-  have h := ((hasDerivAt_const t (1 : ℝ)).sub hd).log (sub_pos.2 hlt).ne'
+theorem hasDerivWithinAt_neg_log_one_sub_cif {A : Set ℝ} {t f : ℝ}
+    (hd : HasDerivWithinAt (cif P T J c) f A t) (hlt : cif P T J c t < 1) :
+    HasDerivWithinAt (fun s => -Real.log (1 - cif P T J c s)) (f / (1 - cif P T J c t)) A t := by
+  have h := ((hasDerivAt_const t (1 : ℝ)).hasDerivWithinAt.sub hd).log (sub_pos.2 hlt).ne'
   exact h.neg.congr_deriv (by simp only [Pi.sub_apply]; ring)
 
 /-- A monotone cumulative incidence has a nonnegative right derivative. -/
@@ -291,8 +292,9 @@ private lemma survival_le_one_sub_cif [IsProbabilityMeasure P] (hT : Measurable 
 
 /-- **Subdistribution hazard from the cause-specific hazard.** For a measurable failure time `T`, a
 cause `J` with measurable level set `{J = c}` under a probability measure `P`, and a time `t` with
-`S(t) > 0` such that the cumulative incidence function `F_c` of cause `c` is continuous on a right
-neighbourhood of `t` and has right derivative at `t`, `λ*_c(t) = S(t) / (1 - F_c(t)) · λ_c(t)`.
+$S(t)>0$ such that the cumulative incidence function $F_c$ of cause $c$ is continuous from both
+sides at every point of $[t,t+\varepsilon)$ for some $\varepsilon>0$ and has right derivative at
+$t$, $\lambda_c^{*}(t)=\frac{S(t)}{1-F_c(t)}\,\lambda_c(t)$.
 
 Source's version: `λ(t) = r(t) α_1(t)` with the reduction factor `r(t) = S(t) / (1 - F_1(t))`, for
 two competing risks, the second the union of all other risks.
@@ -336,8 +338,8 @@ theorem subdistHazard_eq_div_survival_add_sum_mul [Fintype ι] [DecidableEq ι]
 
 /-- **The subdistribution hazard is nonnegative.** For a measurable failure time `T` and a
 measurable level set `{J = c}` under a probability measure `P`, if the cumulative incidence function
-`F_c` is continuous on a right neighbourhood of `t` and has right derivative at `t`, then
-`0 ≤ λ*_c(t)`.
+$F_c$ is continuous from both sides at every point of $[t,t+\varepsilon)$ for some $\varepsilon>0$
+and has right derivative at $t$, then $0\le\lambda_c^{*}(t)$.
 
 Source's version: the reduction factor satisfies `0 ≤ r(t) ≤ 1`, so `λ(t) = r(t) α_1(t) ≥ 0`, for
 two competing risks.
