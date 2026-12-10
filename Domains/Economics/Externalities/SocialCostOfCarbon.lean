@@ -69,53 +69,54 @@ namespace MathlibExt.Economics.SocialCostOfCarbon
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Global social cost of carbon.** For marginal damages `α i` of global emissions to the
-countries `i`, the global social cost of carbon is `A = ∑ᵢ α i`; the domestic social cost of
-carbon of country `i` is `α i` itself.
+/-- **Global social cost of carbon.** For marginal damages $\alpha_i$ of global emissions to the
+countries $i$, the global social cost of carbon is $A = \sum_i \alpha_i$; the domestic social cost
+of carbon of country $i$ is $\alpha_i$ itself.
 
 Source: introduced here, for the global and domestic social costs of carbon of M. J. Kotchen,
 "Which social cost of carbon? A theoretical perspective", *Journal of the Association of
 Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the published
 article, on the author's page), Section 1, Definitions 1 and 2, which are stated there for
-`n ≥ 2` countries with marginal damages `αᵢ > 0`. -/
+$n \ge 2$ countries with marginal damages $\alpha_i > 0$. -/
 def globalSocialCostOfCarbon (α : ι → ℝ) : ℝ :=
   ∑ i, α i
 
-/-- **Aggregate surplus of emissions.** For benefits `B i` of emissions and marginal damages
-`α i`, the aggregate surplus of the emissions `x` is `∑ᵢ B i (x i) - A * X`, where
-`A = ∑ᵢ α i` is the global social cost of carbon and `X = ∑ᵢ x i` the global emissions.
+/-- **Aggregate surplus of emissions.** For benefits $B_i$ of emissions and marginal damages
+$\alpha_i$, the aggregate surplus of the emissions $x$ is $\sum_i B_i(x_i) - A \cdot X$, where
+$A = \sum_i \alpha_i$ is the global social cost of carbon and $X = \sum_i x_i$ the global
+emissions.
 
 Source: introduced here, for the objective of problem (1) of M. J. Kotchen, "Which social cost
 of carbon? A theoretical perspective", *Journal of the Association of Environmental and Resource
 Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
-Section 2, which is stated there in the shadow values `sᵢ`, with `xᵢ = xᵢ(sᵢ)`, for `n ≥ 2`
-countries with `αᵢ > 0` and benefits with `Bᵢ' > 0` and `Bᵢ'' < 0` (Section 1). -/
+Section 2, which is stated there in the shadow values $s_i$, with $x_i = x_i(s_i)$, for $n \ge 2$
+countries with $\alpha_i > 0$ and benefits with $B_i' > 0$ and $B_i'' < 0$ (Section 1). -/
 def surplus (B : ι → ℝ → ℝ) (α : ι → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i, B i (x i) - globalSocialCostOfCarbon α * ∑ i, x i
 
-/-- **Net benefit of a country.** For benefits `B j` of emissions and marginal damages `α j`, the
-net benefit of country `i` at the emissions `x` is `B i (x i) - α i * X`, where `X = ∑ⱼ x j` is
-the global emissions.
+/-- **Net benefit of a country.** For benefits $B_j$ of emissions and marginal damages $\alpha_j$,
+the net benefit of country $i$ at the emissions $x$ is $B_i(x_i) - \alpha_i \cdot X$, where
+$X = \sum_j x_j$ is the global emissions.
 
 Source: introduced here, for the objective of problem (3) of M. J. Kotchen, "Which social cost
 of carbon? A theoretical perspective", *Journal of the Association of Environmental and Resource
 Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
-Section 2, and for its values `v̂ᵢ` and `vᵢ*` at the Nash and the efficient emissions in
-Section 3, which are stated there in the shadow value `sᵢ`, with `xᵢ = xᵢ(sᵢ)`, for `n ≥ 2`
-countries with `αᵢ > 0` and benefits with `Bᵢ' > 0` and `Bᵢ'' < 0` (Section 1). -/
+Section 2, and for its values $\hat v_i$ and $v_i^\ast$ at the Nash and the efficient emissions in
+Section 3, which are stated there in the shadow value $s_i$, with $x_i = x_i(s_i)$, for $n \ge 2$
+countries with $\alpha_i > 0$ and benefits with $B_i' > 0$ and $B_i'' < 0$ (Section 1). -/
 def netBenefit (B : ι → ℝ → ℝ) (α : ι → ℝ) (i : ι) (x : ι → ℝ) : ℝ :=
   B i (x i) - α i * ∑ j, x j
 
-/-- **Emissions game.** Each country `i` chooses its emissions in a nonempty set `U i` of real
-numbers, and its payoff is its net benefit `B i (x i) - α i * X`, where `X` is the global
+/-- **Emissions game.** Each country $i$ chooses its emissions in a nonempty set $U_i$ of real
+numbers, and its payoff is its net benefit $B_i(x_i) - \alpha_i \cdot X$, where $X$ is the global
 emissions.
 
 Source: introduced here, for the Nash problem (3) of M. J. Kotchen, "Which social cost of carbon?
 A theoretical perspective", *Journal of the Association of Environmental and Resource
 Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
-Section 2, which is stated there for `n ≥ 2` countries with `αᵢ > 0` and benefits with `Bᵢ' > 0`
-and `Bᵢ'' < 0` (Section 1), each choosing a shadow value `sᵢ` on emissions, with emissions
-`xᵢ(sᵢ)`, and taking the others' emissions as given. -/
+Section 2, which is stated there for $n \ge 2$ countries with $\alpha_i > 0$ and benefits with
+$B_i' > 0$ and $B_i'' < 0$ (Section 1), each choosing a shadow value $s_i$ on emissions, with
+emissions $x_i(s_i)$, and taking the others' emissions as given. -/
 def emissionsGame (B : ι → ℝ → ℝ) (α : ι → ℝ) (U : ι → Set ℝ) (hU : ∀ i, (U i).Nonempty) :
     StrategicGame ι (fun i => U i) where
   payoff i σ := netBenefit B α i fun j => σ j
@@ -292,16 +293,17 @@ theorem efficient_and_nash_emissions [DecidableEq ι] {B : ι → ℝ → ℝ} {
 
 /-! ### The emissions demand -/
 
-/-- **Emissions demand.** For a benefit `B` of emissions and a set `U` of emissions, the emissions
-demand at the shadow value `s` is a point `x ∈ U` with marginal benefit `B'(x) = s`, one chosen
+/-- **Emissions demand.** For a benefit $B$ of emissions and a set $U$ of emissions, the emissions
+demand at the shadow value $s$ is a point $x \in U$ with marginal benefit $B'(x) = s$, one chosen
 among them if there are several, when such a point exists, and an unspecified value otherwise;
-here `B'(x)` is read as `0` at a point where `B` is not differentiable.
+here $B'(x)$ is read as $0$ at a point where $B$ is not differentiable.
 
-Source: introduced here, for the demand for emissions `xᵢ(pᵢ) = {xᵢ : Bᵢ'(xᵢ) = pᵢ}` of
-M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
-Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-published article, on the author's page), Section 1, which is stated there for benefits with
-`Bᵢ' > 0` and `Bᵢ'' < 0` and is evaluated at the shadow values `sᵢ` in Section 2. -/
+Source: introduced here, for the demand for emissions
+$x_i(p_i) = \lbrace x_i : B_i'(x_i) = p_i \rbrace$ of M. J. Kotchen, "Which social cost of carbon?
+A theoretical perspective", *Journal of the Association of Environmental and Resource
+Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
+Section 1, which is stated there for benefits with $B_i' > 0$ and $B_i'' < 0$ and is evaluated at
+the shadow values $s_i$ in Section 2. -/
 noncomputable def emissionsDemand (B : ℝ → ℝ) (U : Set ℝ) (s : ℝ) : ℝ :=
   Function.invFunOn (deriv B) U s
 
