@@ -1,0 +1,23 @@
+# Vanishing reciprocal Specht degree sum away from a row and a column
+
+For each positive integer $n$ and partition $\lambda\vdash n$, let $D_\lambda$ be the complex dimension of the span of the translates of the column-alternating base row tabloid of shape $\lambda$ under $S_n$. Write $\lambda_1$ and $\lambda'_1$ for the longest row and column lengths. Then
+
+$$
+\sum_{\substack{\lambda\vdash n\\ \lambda_1<n,\ \lambda'_1<n}}D_\lambda^{-1}\longrightarrow 0
+\qquad(n\to\infty).
+$$
+
+## Depends on
+
+- [Tabloid Specht modules and all-copy subgroups on occupied boards](occupied-board-specht-model.md)
+- [Conjugate partition](../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/partition-conjugate.md)
+
+## Expansion
+
+Record the equality of the tabloid and irreducible character degrees, with the identification of the two excluded diagrams. Give the estimate for the remaining characters stated in the proof of Liebeck–Shalev's Theorem 2.6 its own page, and record the prerequisites needed to obtain the limit from that estimate.
+
+## Sources
+
+- M. W. Liebeck and A. Shalev, [authors’ copy](https://www.ma.imperial.ac.uk/~mwl/fuchs.pdf#page=16), Theorem 2.6, proof (p. 16), for the estimate excluding the trivial and sign characters.
+- OpenAI, the `Tendsto exceptionalFirst atTop (nhds 0)` clause of [`OAI.Thorp.Current.first_reciprocal_main`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpShuffle/FirstMain.lean#L13-L33), checked in the [comparator and kernel record](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json#L15262). The [pinned challenge](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpFirstReciprocal.lean#L185-L208) uses a positive defect to filter shapes at natural-number sizes. [`exceptionalFirst_exact_nonrow_noncolumn`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpShuffle/ExceptionalShapes.lean#L41-L64) identifies the filter as excluding the single row and the single column.
+- OpenAI, [*Optimal-order mixing of the Thorp shuffle*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf), September 26, 2026, Lemma 5.1, equation (5.1) (p. 9). The source is an unrefereed preprint.
