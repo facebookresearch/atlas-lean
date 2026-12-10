@@ -26098,6 +26098,7 @@
   "WantedExt/Biology/MultivariateMixedModelAssociationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/MuscleRedundancyWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
+  "WantedExt/Biology/MutationWeightedReproductiveValueWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics on graphs"},
   "WantedExt/Biology/NIMFASpectralThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/NJMergeWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/NNIDiameterWanted": {"to": "Biology/phylogenetics/algorithms-on-phylogenetic-networks", "title": "NNI diameter of unrooted phylogenetic network space", "folder": "nni-diameter-of-unrooted-phylogenetic-network-space"},

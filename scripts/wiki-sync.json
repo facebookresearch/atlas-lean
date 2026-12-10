@@ -200527,6 +200527,7 @@
 "WantedExt.Biology.MutantImmuneTravellingWavesWanted.upperMinSpeed": "d519abb7f5cb17fe",
 "WantedExt.Biology.MutantImmuneTravellingWavesWanted.upperMinSpeedPhys": "aa20bb6d338d62e8",
 "WantedExt.Biology.MutationGeneratorMonomialsWanted.mutationGenerator_monomials": "989fd1fad2de38c3",
+"WantedExt.Biology.MutationWeightedReproductiveValueWanted.mutation_weighted_reproductive_value": "3a7e0fb40f3a0ead",
 "WantedExt.Biology.NIMFASpectralThresholdWanted.nimfa_equations": "f0e17f2edbeeb7ed",
 "WantedExt.Biology.NIMFASpectralThresholdWanted.nimfa_spectral_threshold": "6eacca4f82f5b658",
 "WantedExt.Biology.NJMergeWanted.Admissible": "4f53f4be084edfc5",
