@@ -1,0 +1,37 @@
+# Boundedness of a semibounded form and of its associated operator
+
+Let $q$ be a densely defined semibounded Hermitian quadratic form on a separable complex Hilbert space $H$, and let $A$ be its associated self-adjoint operator. Thus the domain of $q$ is the form domain of $A$, and $q$ is the continuous extension of $u\mapsto\langle u,Au\rangle$ from $D(A)$ in the shifted form norm.
+
+The form $q$ is bounded in the ambient norm if and only if $A$ is bounded on $H$. In that case the two norms agree:
+
+$$
+\|q\|=\|A\|.
+$$
+
+## Depends on
+
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
+- [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
+- [Closability and closure of a semibounded quadratic form](closure-of-a-semibounded-form.md)
+- [The form completion of a nonnegative operator embeds in the Hilbert space](embedding-of-the-operator-form-completion.md)
+- [Bounded Hermitian quadratic form and its norm](ambient-norm-bound-for-a-hermitian-form.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+
+## Proof depends on
+
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+
+## Expansion
+
+Attach the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76) and the polarization and parallelogram identities (§0.3, Problem 0.22, (0.54)–(0.55), p. 25) used in the boundedness and norm comparison on p. 82.
+
+## Related topics
+
+- [Representation of a densely defined closed nonnegative form](../../closed-nonnegative-form-representation.md)
+- [Numerical radius of a self-adjoint operator](../../numerical-range-and-numerical-radius/numerical-radius-eq-norm-of-is-self-adjo.md)
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §2.3, Lemma 2.15, (2.66)–(2.67), p. 82; the paragraph following Theorem 2.13, p. 80, and Theorem 2.14, (2.63), p. 81 (form domain and form–operator correspondence); §1.2, p. 48 (standing separability convention).
