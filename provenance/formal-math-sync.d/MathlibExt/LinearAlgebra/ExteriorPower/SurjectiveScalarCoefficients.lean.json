@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/SurjectiveScalarCoefficients.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "a77c5294c5b165219c26fc49f6da2c731dd4e5b95bd53348d21dcbc08c63e772", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proof refactor — use IsScalarTower.to_smulCommClass for local instances (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "6e0e400d815ed7fc390f7b936942af183add0a85e1d200e700d72ff70f0292f3"}
+  ]
+}
