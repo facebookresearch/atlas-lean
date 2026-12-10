@@ -34,7 +34,7 @@ example : Bijective (fun x : ℝ => 2 * x + 1) := by
     simpa using ((hasDerivAt_id x).const_mul 2).add_const 1
   exact hd.deriv.ge
 
--- Without a uniform lower bound the range can miss an actual real value.
+-- Without a strictly positive uniform lower bound the range can miss an actual real value.
 example : ∃ f : ℝ → ℝ, Differentiable ℝ f ∧ (∀ x, 0 < deriv f x) ∧
     ∃ y, ∀ x, f x ≠ y := by
   obtain ⟨f, hf, hpos, hns⟩ := exists_contDiff_deriv_pos_not_surjective

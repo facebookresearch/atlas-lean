@@ -15,7 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Global inversion from a positive lower derivative bound
 
-A uniform lower bound on the derivative bounds all secants from below. In particular the function
+A strictly positive uniform lower bound on the derivative bounds all secants from below.
+In particular the function
 reaches every real value, which is not guaranteed by strict positivity of the derivative alone.
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.4, Exercise 4.4.7, p. 179.
 -/
