@@ -6,7 +6,7 @@ If two different vertices of $Y$ belonged to the ball, paths from them to $v$ wo
 
 ## Depends on
 
-- [Distance independence and flip-flatness](flip-flatness.md)
+- [Flip-flat graph classes](flip-flatness.md)
 
 ## Sources
 
