@@ -17,10 +17,6 @@ Every vertex is therefore either *flanking* (an endpoint of its maximal unitig) 
 
 Khan and Patro (2021, Section 4.2) state that an endpoint $v$ of a maximal unitig is flanking "as it is not possible to extend $p$ through $s_v^{out}$ while retaining itself a unitig, due to one of the following cases": multiple edges incident to $s_v^{out}$, or exactly one edge $(v, s_v^{out}, u, s_u)$ incident to $s_v^{out}$ with multiple edges incident to $s_u$.
 
-## Expansion
-
-A non-trivial unitig requires every internal step to leave a side with a single edge and enter a side with a single edge; condition 1 breaks the first requirement at $v$, condition 2 breaks the second at $u$, and for a single-$k$-mer unitig either condition prevents growth. Because the state set is finite and transitions only move toward "multi", the order in which occurrences are processed does not affect the final state, so the pass parallelizes over sequences with a sparse collection of access-locks guarding a per-vertex state table indexed by a minimal perfect hash of the $k$-mer set. The memory cost is a constant number of bits per distinct $k$-mer (five bits suffice for 26 states), independent of the number of edges, which is what lets the method compact graphs built from thousands of reference genomes.
-
 ## Sources
 
 - J. Khan, R. Patro, "Cuttlefish: fast, parallel and low-memory compaction of de Bruijn graphs from large-scale genome collections", Bioinformatics 37 (Supplement 1) (2021) i177–i186, Sections 4.2 ("Flanking vertices of the maximal unitigs"), 4.3 ("A deterministic finite-state automaton model for vertices"), 4.5 and 4.7, <https://doi.org/10.1093/bioinformatics/btab309> (PMC8275350).
