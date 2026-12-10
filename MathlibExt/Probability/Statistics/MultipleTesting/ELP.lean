@@ -72,7 +72,7 @@ open MeasureTheory
 
 variable {n p : ℕ}
 
-/-- **e-value linear program.** Let $n$ and $p$ be natural numbers, let
+/-- **The e-value linear program.** Let $n$ and $p$ be natural numbers, let
 $A_1, \dots, A_n \subseteq \{1, \dots, p\}$ be groups of individual hypotheses, not necessarily
 distinct, and let $w_1, \dots, w_n$ (the weights), $e_1, \dots, e_n$ (the e-values of the groups)
 and $\alpha$ (the level) be real numbers. For a set $R \subseteq \{1, \dots, n\}$ of rejected
