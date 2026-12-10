@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalIntegrability
+import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalKernelLowerBound
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -169,15 +170,9 @@ lemma ons_freeEnergyIntegral_secondDifference_ge :
   have hc : (1 / 2 : ℝ) ≤ Real.sinh (2 * ons_betaC) ∧ Real.sinh (2 * ons_betaC) ≤ 2 := by
     rw [ons_betaC_sinh]
     norm_num
-  have hden : ∀ k1 k2 : ℝ, 0 < 2 - Real.cos k1 - Real.cos k2 + 2 * t ^ 2 := by
-    intro k1 k2
-    have := Real.cos_le_one k1
-    have := Real.cos_le_one k2
-    have : 0 < t ^ 2 := by positivity
-    linarith
   have hKcont : Continuous (Function.uncurry fun k1 k2 : ℝ =>
       2 * t ^ 2 / (2 - Real.cos k1 - Real.cos k2 + 2 * t ^ 2)) :=
-    continuous_const.div (by fun_prop) (fun p => (hden p.1 p.2).ne')
+    ons_criticalKernel_continuous (2 * t ^ 2) (by positivity)
   have hGcont : Continuous (fun k1 : ℝ => ∫ k2 in (-π)..π,
       2 * t ^ 2 / (2 - Real.cos k1 - Real.cos k2 + 2 * t ^ 2)) :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hKcont _ _
