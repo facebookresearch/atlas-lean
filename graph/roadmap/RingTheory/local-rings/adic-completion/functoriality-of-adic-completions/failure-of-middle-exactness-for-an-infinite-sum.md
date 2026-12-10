@@ -1,0 +1,35 @@
+# Failure of middle exactness for a direct sum of cyclic groups
+
+Fix a prime integer $p$. Form the direct sums of abelian groups
+
+$$
+A=\bigoplus_{n\ge1}\mathbb Z/p\mathbb Z,
+\qquad B=\bigoplus_{n\ge1}\mathbb Z/p^n\mathbb Z.
+$$
+
+Let $i:A\to B$ send the class of $1$ in the $n$th summand to the class of $p^{n-1}$ in the $n$th summand of $B$, and let $q:B\to B/i(A)$ be the quotient map. With the intrinsic $p$-adic completion on each group, the pair $\widehat A\xrightarrow{\widehat i}\widehat B\xrightarrow{\widehat q}\widehat{B/i(A)}$ is not exact at $\widehat B$.
+
+## Depends on
+
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient module](../../../../Algebra/modules/quotient-module.md)
+- [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+- [Linear map](../../../../Algebra/modules/linear-map.md)
+- [The adic completion of a module as compatible residues](completed-module-as-compatible-residues.md)
+- [The map on completions induced by a linear map](completion-of-a-linear-map.md)
+
+## Proof depends on
+
+- [The adic completion of a module as compatible residues](completed-module-as-compatible-residues.md)
+- [Quotient module](../../../../Algebra/modules/quotient-module.md)
+- [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md)
+
+## Expansion
+
+The construction uses the indexed direct sum of modules (Altman–Kleiman, (4.15)). The proof compares its intrinsic completion with the completion for the filtration induced from the ambient group, using the infinite product calculation in the solution to (22.19)(1)–(3), p. 235.
+
+## Sources
+
+- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Exercise (22.19)(1)–(3), pp. 134–135, and solution p. 235, for the indicated groups, maps and failure of exactness.
