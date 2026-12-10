@@ -10,15 +10,13 @@ $$
 
 where $[A,B]=AB-BA$ and $\delta_{kj}$ is one for $k=j$ and zero otherwise. In particular any enumeration of the modes makes these concrete shifts an instance of the bosonic ladder relations, rather than imposing those relations as axioms.
 
-## Proof on a basis
+## Expansion
 
-For $k=j$, $a_ka_k^\dagger|n\rangle=(n_k+1)|n\rangle$ and $a_k^\dagger a_k|n\rangle=n_k|n\rangle$. The second equality also holds for $n_k=0$, since then the first operation is zero. For $k\ne j$, neither shift changes the coordinate read by the other. In either order the same zero case or the same final occupation and scalar product of weights results. Two copies of the same operator commute with themselves. Extend the equalities by linearity over a finite superposition. Compressing the shifts to occupations at most $M$ destroys the first calculation on $|M\rangle$; such a compression is not this representation.
-
-## Depends on
+Statement prerequisites:
 
 - [Occupation kets and ladder maps](occupation-domain-ladders.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Occupation kets and ladder maps](occupation-domain-ladders.md)
 
