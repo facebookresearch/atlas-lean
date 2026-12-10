@@ -12,7 +12,7 @@ with fast phase coordinate $Y^\varepsilon_t := X^\varepsilon_t / \delta \bmod \m
 
 The asymptotic ratio $\lim_{\varepsilon \downarrow 0} \varepsilon / \delta(\varepsilon)$ classifies three **multiscale large-deviation regimes**:
 
-1. **Regime 1 ($\varepsilon / \delta \to \infty$, homogenization before large deviations):** the fast diffusion averages out faster than the noise vanishes; under the centering condition $\int_{\mathbb{T}^d} b(x, y)\,\mu_x(dy) = 0$, the large deviations match those of the homogenized diffusion.
+1. **Regime 1 ($\varepsilon / \delta \to \infty$, homogenization before large deviations):** the fast diffusion averages out faster than the noise vanishes; under the centering condition $\int_{\mathbb{T}^d} b(x, y)\,\mu_x(dy) = 0$ (where $\mu_x$ is the unique invariant measure of $\mathcal{L}_x^1$ on $\mathbb{T}^d$), the large deviations match those of the homogenized diffusion.
 2. **Regime 2 ($\varepsilon / \delta \to \gamma \in (0, \infty)$, balanced interaction):** small-noise control and fast oscillations interact at the same order, producing a nonlinear ergodic-control Hamiltonian.
 3. **Regime 3 ($\varepsilon / \delta \to 0$, large deviations before homogenization):** the noise vanishes faster than the fast scale homogenizes, reducing the fast invariant-measure constraint to the first-order controlled transport operator $(c + \sigma z)\cdot \nabla_y$.
 
