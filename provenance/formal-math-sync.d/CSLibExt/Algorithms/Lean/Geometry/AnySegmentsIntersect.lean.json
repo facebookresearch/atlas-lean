@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Geometry/AnySegmentsIntersect.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1ffd07bc8fbf0fa74f9a712103d6f846563fc993f737a7d619c9cd537bdc27de", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — share dropWhile bound and event-prefix facts in segment sweep (quality pass); no statement or docstring changes.", "upstream_sha256": "3916ec682ad49b153dd0e73835d6101c5f66165974c7e9bec4e9e4c2e5ff2429"}
+  ]
+}
