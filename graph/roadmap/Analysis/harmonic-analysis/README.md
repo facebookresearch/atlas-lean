@@ -20,7 +20,3 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Gabor frames and density theorems](gabor-frames/README.md)
 - [Mathematical phase retrieval and stability](phase-retrieval/README.md)
 - [Phase-retrieval recovery algorithms](phase-retrieval-algorithms/README.md)
-
-## Sources
-
-For **Spherical harmonics on the round sphere**: [Tau Ceti Riemannian Geometry roadmap, R8.1–2: harmonic restrictions and spectral completeness](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L4791-L4890).
