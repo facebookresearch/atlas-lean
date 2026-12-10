@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/Hochschild/SimplexCoordinates.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0cbe86ee1f877650a1784c541d63bc5346223ede125937b98b360b40e8de0907", "rationale": "Atlas copyright header and standalone mathematical documentation for the same contravariant Hochschild simplex maps and surjective tensor-word formula, preserving the original algebra, bimodule compatibility and independent universes. Use a theorem-local let binder for the epi instance earned from surjectivity.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c039b35989d23bc8496db41bee4c2f1ff8aa030fa55c31361f96c640e185c231"}
-  ]
-}

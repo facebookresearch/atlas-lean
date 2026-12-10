@@ -28,7 +28,7 @@ namespace MathlibExt.Geometry.SpherePackingEightTwentyFourAIMGeometryProblem280W
 Source: AIM workshop Sphere packings, lattices, groups and infinite dimensional algebra, problems
 compiled by L. Carbone, Question 1 (contributed by S. Miller and H. Cohn),
 https://aimath.org/WWN/spherepacking/spherepacking.pdf. UnsolvedMath record UM-20001942
-(`AIM-GEOMETRY-0280`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-GEOMETRY-0280`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Densities are those of `MathlibExt.Geometry.KeplerPackingComparison`: a packing is a set of centres
 whose open unit balls are pairwise disjoint, its density is the limit superior of the covered

@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.MinimaxFiniteImagesKourovka12Problem90Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.90 (J. S.
-Wilson). UnsolvedMath record UM-00700907 (`KOU-12.90`), dataset ulamai/UnsolvedMath v1.8.0.
+Wilson). UnsolvedMath record UM-00700907 (`KOU-12.90`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Minimax means a finite subnormal series whose factors satisfy the maximal or the minimal condition
 on subgroups. The same finite images means that the same finite groups are homomorphic images of `G`

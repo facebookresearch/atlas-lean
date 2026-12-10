@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.CliquesMinorFreeOpenGardenProblem37081Wanted
 /-!
 Source: Open Problem Garden, Number of Cliques in Minor-Closed Classes (node 37081; D. R. Wood),
 http://www.openproblemgarden.org/op/number_of_cliques_in_minor_closed_classes. UnsolvedMath record
-UM-00003107 (`OPG-37081`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003107 (`OPG-37081`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A clique is a (not necessarily maximal) set of pairwise adjacent vertices, as the source says; the
 empty set is not counted (Lee and Oum count it, which only weakens the bound by `1`). Graphs are

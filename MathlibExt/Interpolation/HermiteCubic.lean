@@ -82,19 +82,24 @@ theorem hermite_end_values {L : ℝ} (hL : L ≠ 0) (v1 t1 v2 t2 : ℝ) :
     simp only [hermite, hLL, one_pow]
     ring
 
+/-- For `L ≠ 0`, the Hermite cubic in monomial form: its cubic and quadratic
+coefficients are `(2 v1 - 2 v2 + L t1 + L t2) / L ^ 3` and
+`(-3 v1 + 3 v2 - 2 L t1 - L t2) / L ^ 2`, its linear coefficient is `t1` and
+its constant term is `v1`. -/
+private theorem hermite_eq_cubic {L : ℝ} (hL : L ≠ 0) (v1 t1 v2 t2 x : ℝ) :
+    hermite L v1 t1 v2 t2 x
+      = ((2 * v1 - 2 * v2 + L * t1 + L * t2) / L ^ 3) * x ^ 3
+        + ((-3 * v1 + 3 * v2 - 2 * L * t1 - L * t2) / L ^ 2) * x ^ 2
+        + t1 * x + v1 := by
+  simp only [hermite]
+  field_simp
+  ring
+
 /-- The Hermite cubic takes the prescribed end slopes. -/
 theorem hermite_end_slopes {L : ℝ} (hL : L ≠ 0) (v1 t1 v2 t2 : ℝ) :
     deriv (hermite L v1 t1 v2 t2) 0 = t1
       ∧ deriv (hermite L v1 t1 v2 t2) L = t2 := by
-  have hfun : hermite L v1 t1 v2 t2
-      = fun x : ℝ => ((2 * v1 - 2 * v2 + L * t1 + L * t2) / L ^ 3) * x ^ 3
-        + (((-3 * v1 + 3 * v2 - 2 * L * t1 - L * t2) / L ^ 2)) * x ^ 2
-        + t1 * x + v1 := by
-    funext x
-    simp only [hermite]
-    field_simp
-    ring
-  rw [hfun]
+  rw [funext (hermite_eq_cubic hL v1 t1 v2 t2)]
   simp only [deriv_cubic]
   constructor
   · simp
@@ -114,22 +119,12 @@ theorem hermite_unique {L : ℝ} (hL : 0 < L) (v1 t1 v2 t2 a b c d : ℝ)
   have hd : d = v1 := by linear_combination h0
   have hc : c = t1 := by linear_combination hd0
   simp only [hd, hc] at hL0 hdL ⊢
-  have ha : a * L ^ 3 = (t1 + t2) * L + 2 * (v1 - v2) := by
+  have ha : a = (2 * v1 - 2 * v2 + L * t1 + L * t2) / L ^ 3 := by
+    rw [eq_div_iff (pow_ne_zero 3 hLne)]
     linear_combination L * hdL - 2 * hL0
-  have hb : b * L ^ 3
-      = -2 * t1 * L ^ 2 - 3 * v1 * L + 3 * v2 * L - t2 * L ^ 2 := by
-    linear_combination 3 * L * hL0 - L ^ 2 * hdL
-  have hL3 : L ^ 3 ≠ 0 := pow_ne_zero 3 hLne
-  have ha' : a = ((t1 + t2) * L + 2 * (v1 - v2)) / L ^ 3 := by
-    rw [eq_div_iff hL3]
-    exact ha
-  have hb' : b
-      = (-2 * t1 * L ^ 2 - 3 * v1 * L + 3 * v2 * L - t2 * L ^ 2) / L ^ 3 := by
-    rw [eq_div_iff hL3]
-    exact hb
-  rw [ha', hb']
-  simp only [hermite]
-  field_simp
-  ring
+  have hb : b = (-3 * v1 + 3 * v2 - 2 * L * t1 - L * t2) / L ^ 2 := by
+    rw [eq_div_iff (pow_ne_zero 2 hLne)]
+    linear_combination 3 * hL0 - L * hdL
+  rw [hermite_eq_cubic hLne, ha, hb]
 
 end HermiteCubic

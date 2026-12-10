@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.BoundedUnipotentGroupStableKourovka2Problem63Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.63 (B. I.
-Plotkin). UnsolvedMath record UM-00700133 (`KOU-2.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Plotkin). UnsolvedMath record UM-00700133 (`KOU-2.63`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A set of linear automorphisms is stable when some finite chain of subspaces `0 = W₀ ≤ W₁ ≤ ⋯ ≤ W_m =
 V` satisfies `g w - w ∈ W_i` for every element `g` of the set and every `w ∈ W_{i+1}` (a chain of
