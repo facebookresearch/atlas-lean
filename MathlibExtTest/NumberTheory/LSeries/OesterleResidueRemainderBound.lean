@@ -53,4 +53,6 @@ example {α β α' β' : ℕ → ℂ}
         sSup ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') :=
   (norm_residueRemainder_le_sSup hC2 U hd hM hη hη4 hη' hsub hΔ hΨ' hdec).2.2.2.2.2.2
 
+#check @MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le_sSup_of_fundamental
+
 end OesterleResidueRemainderBoundTest

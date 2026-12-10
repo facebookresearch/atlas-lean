@@ -8,6 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.ElementaryModes
+public import Domains.Biology.Dynamics.ElementaryModes
 
 /-! # Elementary modes and extreme rays after splitting reversible reactions -/
