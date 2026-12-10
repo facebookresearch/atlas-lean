@@ -1405,7 +1405,8 @@ def field_topics(placements: dict, named: dict) -> dict[str, frozenset[tuple[str
 def folder_headings(commit: str):
     """The title each folder's page gives at *commit*, by the folder's path from the roadmap (the title of its
     first `# ` heading, sync_wiki.heading_title), or None for a folder with no page or no such heading, or for a
-    field's or a subfield's folder: what in_topic matches a topic's title against."""
+    field's or a subfield's folder: what in_topic matches a topic's title against. The pages are read as every page of
+    a commit is (blob): in the checkout's folder, graph/ or blueprint/, whichever folder *commit* has its wiki in."""
     taxonomy = json.loads(blob(commit, TAXONOMY_PATH) or b"{}")
     subjects = fields_of(taxonomy) if isinstance(taxonomy.get("subjects"), dict) else set()
 
@@ -1414,7 +1415,7 @@ def folder_headings(commit: str):
         if folder in subjects:
             # A field's or a subfield's folder is no topic's, whatever its page's title (as topic_folders has it).
             return None
-        text = (blob(commit, f"blueprint/roadmap/{folder}/README.md") or b"").decode("utf-8", "replace")
+        text = (blob(commit, roadmap_path(f"{folder}/README.md")) or b"").decode("utf-8", "replace")
         return next((sync.heading_title(line) for line in text.splitlines() if line.startswith("# ")), None)
     return heading
 
