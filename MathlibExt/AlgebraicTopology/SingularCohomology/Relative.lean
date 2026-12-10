@@ -108,9 +108,10 @@ lemma relativeSingularCochainKernelIso_hom_val (G : AddCommGrpCat.{u}) (P : TopP
       (relativeSingularChainQuotient _ singularIntegralCoefficients P).f n ≫ φ := rfl
 
 open Simplicial in
-/-- **Testing relative cochains on singular simplices.** For $n\ge 0$, a $G$-valued cochain
-on $X$ vanishes on the singular chains from $A$ if and only if it vanishes on the summand
-corresponding to every singular $n$-simplex of $A$ mapped into $X$.
+/-- **Testing relative cochains on singular simplices.** Let $(X,A)$ be a topological pair,
+$G$ an abelian group, $n$ a nonnegative integer, and $\varphi:C_n(X;\mathbb Z)\to G$ a cochain.
+Its restriction to $C_n(A;\mathbb Z)$ is zero if and only if $\varphi$ sends the image in $X$
+of each singular $n$-simplex of $A$ to zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, p. 199. -/
