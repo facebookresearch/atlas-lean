@@ -4,12 +4,13 @@ Let $G \subseteq \mathbb{C}$ and $f : G \to \mathbb{C}$, write $f(x + iy) = f(x,
 
 $$\frac{\partial f}{\partial x}(z_0) = -i \, \frac{\partial f}{\partial y}(z_0),$$
 
-then $f$ is [differentiable](complex-derivative.md) at $z_0$.
+then $f$ is differentiable at $z_0$.
 
 ## Depends on
 
 - [Complex derivative at a point](complex-derivative.md)
 - [Complex differentiability implies the Cauchy–Riemann equations](cauchy-riemann-equations-at-a-point.md): the partial derivatives and the Cauchy–Riemann equation.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
