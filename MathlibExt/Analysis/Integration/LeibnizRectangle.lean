@@ -31,8 +31,11 @@ variable {a b c d : ℝ} {f p : ℝ → ℝ → ℝ}
 /-- **Continuity after integrating one coordinate.** Let $a\le b$, let $S\subseteq\mathbb R$,
 and let $f$ be real-valued and continuous on $[a,b]\times S$. Then
 $y\mapsto\int_a^b f(x,y)\,dx$ is continuous on $S$. The integral is taken with respect to
-Lebesgue length. Lebl, *Basic Analysis I*, v6.3, §7.5, Proposition 7.5.12, p. 292, uses a closed
-parameter interval and the Riemann integral; the arbitrary parameter set is derived here. -/
+Lebesgue length.
+
+Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §7.5, Proposition 7.5.12,
+p. 292, uses a closed parameter interval and the Riemann integral; the arbitrary parameter set is
+derived here. -/
 theorem continuousOn_integral_on_rectangle {s : Set ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f.uncurry (Icc a b ×ˢ s)) :
     ContinuousOn (fun y => ∫ x in a..b, f x y) s := by
@@ -82,8 +85,10 @@ $y\mapsto f(x,y)$ has derivative $p(x,y)$ relative to $[c,d]$ at every point of 
 At each $y\in[c,d]$ the derivative relative to $[c,d]$ of $y\mapsto\int_a^b f(x,y)\,dx$ is
 $\int_a^b p(x,y)\,dx$, meaning this value satisfies the derivative remainder condition even
 when the interval is a singleton and the derivative value is not unique. Integrals here use
-Lebesgue length. Lebl, *Basic Analysis II*, v6.3, §9.1, Theorem 9.1.1, pp. 65–66, gives the
-Riemann integral formulation; the singleton convention is included here. -/
+Lebesgue length.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Theorem 9.1.1, pp.
+65–66, gives the Riemann integral formulation; the singleton convention is included here. -/
 theorem hasDerivWithinAt_integral_on_rectangle (hab : a ≤ b)
     (hf : ContinuousOn f.uncurry (Icc a b ×ˢ Icc c d))
     (hp : ContinuousOn p.uncurry (Icc a b ×ˢ Icc c d))
@@ -113,8 +118,10 @@ Let $f,p$ be real-valued continuous functions on $[a,b]\times[c,d]$ such that, f
 $x\in[a,b]$, the function $y\mapsto f(x,y)$ has derivative $p(x,y)$ relative to $[c,d]$
 throughout that interval. Then $y\mapsto\int_a^b f(x,y)\,dx$, integrated with respect to
 Lebesgue length, is continuously differentiable on $[c,d]$, including the singleton case.
-Lebl, *Basic Analysis II*, v6.3, §9.1, Theorem 9.1.1, pp. 65–66, uses Riemann integrals.
-The case $c=d$, with differentiability relative to a singleton, is derived here. -/
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Theorem 9.1.1, pp.
+65–66, uses Riemann integrals. The case $c=d$, with differentiability relative to a singleton, is
+derived here. -/
 theorem contDiffOn_one_integral_on_rectangle (hab : a ≤ b) (hcd : c ≤ d)
     (hf : ContinuousOn f.uncurry (Icc a b ×ˢ Icc c d))
     (hp : ContinuousOn p.uncurry (Icc a b ×ˢ Icc c d))
