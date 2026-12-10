@@ -1,14 +1,17 @@
-# Möbius transformations map circles and lines into circles and lines
+# Images of plane circles and lines under Möbius transformations
 
-Let $f(z) = (az + b)/(cz + d)$ be a [Möbius transformation](linear-fractional-transformation.md), so $ad - bc \neq 0$, defined on $\mathbb{C}$ if $c = 0$ and on $\mathbb{C} \setminus \{-d/c\}$ if $c \neq 0$. For every circle of positive radius and every straight line $L$ in $\mathbb{C}$, the image under $f$ of the points of $L$ in the domain of $f$ is contained in a circle or a straight line.
+Let $f(z) = (az + b)/(cz + d)$ be a Möbius transformation, with $a, b, c, d \in \mathbb{C}$ and $ad - bc \neq 0$, and let $D = \{z \in \mathbb{C} : cz + d \neq 0\}$ be its domain. If $S \subset \mathbb{C}$ is a circle of positive radius or a straight line, then $f(S \cap D)$ is contained in a circle of positive radius or in a straight line.
 
 ## Depends on
 
 - [Linear fractional and Möbius transformations](linear-fractional-transformation.md)
+- [Circle in the plane](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md)
+- [Hyperplane](../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/hyperplane.md)
 
 ## Proof depends on
 
 - [Linear fractional transformations as compositions of translations, dilations and inversion](composition-of-translations-dilations-and-inversion.md)
+- [Sphere Equation](../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/sphere-equation.md)
 
 ## Sources
 
