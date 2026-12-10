@@ -977,7 +977,7 @@ def bin : ℕ → ℕ → List Bool
   | 0, _ => []
   | w + 1, v => (v % 2 == 1) :: bin w (v / 2)
 
-theorem length_bin : ∀ w v, (bin w v).length = w
+@[simp] theorem length_bin : ∀ w v, (bin w v).length = w
   | 0, _ => rfl
   | w + 1, v => by simp [bin, length_bin w]
 

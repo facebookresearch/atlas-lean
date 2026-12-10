@@ -75,14 +75,24 @@ the message oracle on the current prefix, clears the flag `OK` unless the answer
 extends the prefix by $m$ and by the following reply. -/
 def consBody : Cm := consA ;; consB ;; consC
 
+/-- **Preparing the consistency check.** Sets the flag `OK`, starts the encoded verifier input
+in `WR` with the input and the coin string, and moves the transcript from `T` to `T2`, first
+entry on top. -/
+def visA : Cm :=
+  .push OK true ;; mv X E ;; pushEnc E WR Y1 ;; mv E X ;; pushEnc C WR Y1 ;; moveBlocks T T2 E Y1
+
+/-- **Asking the decision oracle.** Leaves the verifier's decision on the encoded input in `WR`
+in `O`. -/
+def visB : Cm := cp WR WR2 Y1 ;; mv WR2 W ;; .call false W O ;; clr W
+
+/-- **Counting.** Increments `CNT` when both `OK` and `O` hold `true`, then clears the flags and
+the encoded input. -/
+def visD : Cm :=
+  .ifh OK .skip .skip (.ifh O .skip .skip (addB CNT ONE CY Y1 Y2)) ;; clr O ;; clr OK ;; clr WR
+
 /-- **Visiting a coin string.** Checks the consistency of the coin string in `C` with the
 transcript, asks the decision oracle, and increments the counter `CNT` when both succeed. -/
-def visitC : Cm :=
-  .push OK true ;; mv X E ;; pushEnc E WR Y1 ;; mv E X ;; pushEnc C WR Y1 ;;
-  moveBlocks T T2 E Y1 ;; .whl T2 true true consBody ;;
-  cp WR WR2 Y1 ;; mv WR2 W ;; .call false W O ;; clr W ;;
-  .ifh OK .skip .skip (.ifh O .skip .skip (addB CNT ONE CY Y1 Y2)) ;;
-  clr O ;; clr OK ;; clr WR
+def visitC : Cm := visA ;; .whl T2 true true consBody ;; visB ;; visD
 
 /-- **The leaf of the recursion.** Counts the consistent accepting coin strings into `VAL`. -/
 def leaf : Cm :=

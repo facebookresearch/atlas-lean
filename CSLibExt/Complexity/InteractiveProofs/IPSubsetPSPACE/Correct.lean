@@ -55,7 +55,7 @@ theorem wr_nil (x w : List Bool) :
   change (delimit (bitEncode x) ++ (delimit (bitEncode w) ++ [])).reverse = _
   simp [bitEncode_listBool]
 
-theorem length_encL (l : List Bool) : (encL l).length = 3 * l.length := by
+@[simp] theorem length_encL (l : List Bool) : (encL l).length = 3 * l.length := by
   induction l with
   | nil => rfl
   | cons b l ih => simp [encL] at ih ⊢; omega
@@ -283,5 +283,93 @@ theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × Lis
     refine .whlT (by rw [hT2]; simp [tr]; cases m <;> rfl) hb (ih.cast ?_)
     funext r
     cases r <;> simp [Function.update_apply, consP, tr_append, Bool.and_assoc]
+
+theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List (List Bool × List Bool)}
+    (hX : u .X = x.reverse) (hC : u .C = w) (hT : u .T = rep ps) (hOK : u .OK = [])
+    (hE : u .E = []) (hWR : u .WR = []) (hT2 : u .T2 = []) (hY1 : u .Y1 = [])
+    (hn : n + 20 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u)
+    (hWRL : (wr x w []).length ≤ L) :
+    Exec body Ω.Ret B n visA u
+      (update (update (update (update u .OK [true]) .WR (wr x w [])) .T []) .T2
+        ((tr ps).map delimit).flatten) := by
+  rw [wr_nil] at hWRL
+  simp only [List.length_append, List.length_reverse, length_delimit, length_encL] at hWRL
+  have hx := hs .X
+  rw [hX, List.length_reverse] at hx
+  have hrep := hs .T
+  rw [hT] at hrep
+  refine Exec.seq (exec_push (B := B) _ _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_mv (B := B) (by decide) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_pushEnc (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_mv (B := B) (by decide) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_pushEnc (B := B) (by decide) (by decide) (by decide)
+    (by simp [Function.update_apply, *]) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine (exec_moveBlocks (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by omega) (by omega) (tr ps).reverse _
+    (by simp [Function.update_apply, hT, rep]) (by simp [Function.update_apply, hE])
+    (by simp [Function.update_apply, hY1]) (by bdt)
+    (by simp [Function.update_apply, hT, hT2]; omega)).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, wr_nil, *]
+
+theorem bitEncode_bool (b : Bool) : bitEncode b = [b] := rfl
+
+include hdec in
+theorem exec_visB {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
+    (hWR : u .WR = wr x w p) (hWR2 : u .WR2 = []) (hW : u .W = []) (hO : u .O = [])
+    (hY1 : u .Y1 = []) (hn : n + 10 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u) :
+    Exec body Ω.Ret B n visB u (update u .O [Vdec (x, w, p)]) := by
+  have hWp := hs .WR
+  rw [hWR] at hWp
+  have hret := hdec (x, w, p)
+  rw [← reverse_wr, bitEncode_bool] at hret
+  refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide) (by simp [hY1])
+    (by omega) (Bd.mono (by bdt) (by omega)) (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_mv (B := B) (by decide) (by omega) (Bd.mono (by bdt) (by omega))
+    (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (Exec.call (by simpa [Function.update_apply, hWR, hWR2, hW] using hret)
+    ⟨by omega, Bd.mono (by bdt) (by omega)⟩) ?_
+  refine (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, *]
+
+theorem exec_visD {n L Wd c : ℕ} {u : Regs Reg} {cs d : Bool} (hOK : u .OK = [cs])
+    (hO : u .O = [d]) (hCNT : u .CNT = bin Wd c) (hONE : u .ONE = bin Wd 1) (hCY : u .CY = [])
+    (hY1 : u .Y1 = []) (hY2 : u .Y2 = []) (hn : n + 12 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L)
+    (hs : Bd L u) :
+    Exec body Ω.Ret B n visD u
+      (update (update (update (update u .CNT (bin Wd (c + if cs && d then 1 else 0))) .O [])
+        .OK []) .WR []) := by
+  have hc := hs .CNT
+  rw [hCNT, length_bin] at hc
+  have hadd : addAux false (bin Wd c) (bin Wd 1) = bin Wd (c + 1) := by
+    rw [addAux_bin]; rfl
+  have h1 : Exec body Ω.Ret B (n + 1)
+      (.ifh .OK .skip .skip (.ifh .O .skip .skip (addB .CNT .ONE .CY .Y1 .Y2))) u
+      (update u .CNT (bin Wd (c + if cs && d then 1 else 0))) := by
+    refine Exec.ifh ?_
+    rw [hOK]
+    cases cs
+    · exact (exec_skip (by omega) (Bd.mono hs (by omega))).cast (by
+        funext r; cases r <;> simp [Function.update_apply, hCNT])
+    · refine Exec.ifh ?_
+      rw [hO]
+      cases d
+      · exact (exec_skip (by omega) (Bd.mono hs (by omega))).cast (by
+          funext r; cases r <;> simp [Function.update_apply, hCNT])
+      · refine (exec_addB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide) (by decide) hCY hY1 hY2
+          (by rw [hCNT, hONE, length_bin, length_bin]) (by omega) (by omega) h1L hs).cast ?_
+        rw [hCNT, hONE, hadd]
+        rfl
+  refine Exec.seq h1 ?_
+  refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
+  exact exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))
 
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
