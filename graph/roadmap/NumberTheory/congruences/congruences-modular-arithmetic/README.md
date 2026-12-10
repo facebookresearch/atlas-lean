@@ -20,3 +20,4 @@ Congruences for factorials, quotients and power sums (Wilson, Wolstenholme, Ferm
 - [Inverting doubling modulo an odd modulus](two-mul-mod-eq-iff-of-odd.md)
 - [Order of a coprime residue](mul-ord-mod-eq-order-of-nat-cast.md)
 - [Power sums vanish modulo a prime](power-sum-vanishing-mod-prime.md)
+- [Supercongruences](supercongruences/README.md)
