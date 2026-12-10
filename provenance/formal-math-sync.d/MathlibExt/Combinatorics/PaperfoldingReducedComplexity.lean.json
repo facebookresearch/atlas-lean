@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/PaperfoldingReducedComplexity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ffd17f497f0a540ca4b65fb8f2b5a822f2a8faf9f1beaa46602a8b06c82c0421", "rationale": "Moved the even-length paperfolding theorem from WantedExt/Combinatorics/ReducedComplexitiesWanted.lean when it was proved, preserving its name and statement. Also: Prove and move `redWord_length_alternating_even` here, sharing the private three-letter reduction lemma. Also: Prove `rhoAbRed_paperfolding_even` here using the existing classification of reduced words of positive even-length factors. Also: Prove the length-one-modulo-four case of Theorem 3 and move it here, preserving its name, statement and docstring. Also: Prove Lemma 6 for lengths congruent to one modulo eight, preserving the wanted name, statement and docstring."}
-  ]
-}

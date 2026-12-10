@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f059719d8139e3b3517505c32d3724978026fa063e9190a360da65c5a76608c7", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "59ec2f7c9015c99d557af3a33f90440a9a15e9f32a4d4b0416f97d52d0b63349"}
-  ]
-}

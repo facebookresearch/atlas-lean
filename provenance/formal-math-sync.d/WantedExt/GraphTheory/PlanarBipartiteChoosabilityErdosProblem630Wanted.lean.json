@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/PlanarBipartiteChoosabilityErdosProblem630Wanted.lean", "disposition": "retired", "line_fingerprint": ["0810d774d213", "11fbd6132490", "14af9a6d2952", "21f29224bb65", "237a19374eab", "28ab3d0daa64", "2d9e60dcbfea", "37e468875a3f", "38ef1f9abecf", "3dff840b8298", "3e630841c263", "46e57ab84022", "4cebfb693ac3", "68702aa287ca", "6db1e68a575f", "6de170f8372f", "71a7bd7e583d", "780b874c7f45", "80e0bef99dc2", "84bf6a22291d", "9992ab62bc99", "a3eae7750b1b", "a4acc28d4425", "cbab83585150", "f0ef67f7ffb3", "f28184b95557", "f2df10551011", "f8f9333cd787", "fd63a8ccd00b", "fe7708a9bb29", "ff77a20441dd", "fffb81d52439"], "published_sha256": "cab3d031c017291529a74aff16d360ae4a6ba66eb15c80d6640d6fd95a7da527", "upstream_sha256": "dbd02cbf2b8c17b119624b642ed7b05a298960453fb3c8cccd37b86968b969b5"}
-  ]
-}
