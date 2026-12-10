@@ -144,6 +144,6 @@ private noncomputable def game : RepeatedPublicGoodGame (Fin 3) where
 example : game.liability 2 [![0, 1, 1]] = ![7 / 3, 1 / 3, 1 / 3] := by
   funext i
   fin_cases i <;>
-    norm_num [RepeatedPublicGoodGame.liability, shortfall, meanShortfall, Fin.sum_univ_three, game]
+    norm_num [RepeatedPublicGoodGame.liability, meanShortfall, Fin.sum_univ_three, game]
 
 end LinearCompensationTest
