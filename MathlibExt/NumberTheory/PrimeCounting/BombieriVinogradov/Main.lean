@@ -229,16 +229,6 @@ private theorem sum_range_succ_eq_sum_Ioc (f : ℕ → ℂ) (hf : f 0 = 0) (y : 
     ext n; simp only [mem_Ioc, mem_erase, mem_range]; omega
   rw [this, sum_erase _ hf]
 
-private theorem sum_vonMangoldt_Ioc_le (y : ℕ) :
-    ∑ n ∈ Ioc 0 y, Λ n ≤ 7 * y := by
-  have h := Chebyshev.psi_le_const_mul_self (x := (y : ℝ)) (Nat.cast_nonneg y)
-  have hl : Real.log 4 ≤ 3 := by
-    have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4); linarith
-  have hpsi : Chebyshev.psi (y : ℝ) = ∑ n ∈ Ioc 0 y, Λ n := by
-    simp [Chebyshev.psi]
-  rw [hpsi] at h
-  nlinarith [Nat.cast_nonneg (α := ℝ) y]
-
 private theorem log_half_pos {x : ℕ} (hx : 3 ≤ x) : 0 < Real.log x / 2 := by
   have : 1 < (x : ℝ) := by exact_mod_cast (by omega : 1 < x)
   have := Real.log_pos this; positivity
@@ -294,7 +284,12 @@ private theorem piErr_le (x : ℕ) {A C X₀ : ℝ} (hA : 0 < A) (hC : 0 < C)
     exact h.trans ((div_log_rpow_le hA hC hx3 hys hyx).trans
       (le_add_of_nonneg_right (by positivity)))
   · push Not at hys
-    have h7 := sum_vonMangoldt_Ioc_le y
+    have h7 : ∑ n ∈ Ioc 0 y, Λ n ≤ 7 * y := by
+      have h := Chebyshev.psi_le_const_mul_self (x := (y : ℝ)) (Nat.cast_nonneg y)
+      simp only [Chebyshev.psi, Nat.floor_natCast] at h
+      have hl : Real.log 4 ≤ 3 := by
+        linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
+      nlinarith [Nat.cast_nonneg (α := ℝ) y]
     have h0 : 0 ≤ ∑ n ∈ Ioc 0 y, Λ n := sum_nonneg fun _ _ => vonMangoldt_nonneg
     have : |∑ n ∈ Ioc 0 y, Λ n - y| ≤ 8 * Real.sqrt x := by
       rw [abs_le]; constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) y]
@@ -330,7 +325,12 @@ private theorem charMax_le_of_small (x d : ℕ) (ψ : DirichletCharacter ℂ d) 
     exact h.trans ((div_log_rpow_le hA hC hx3 hys hyx).trans
       (le_add_of_nonneg_right (by positivity)))
   · push Not at hys
-    have h7 := sum_vonMangoldt_Ioc_le y
+    have h7 : ∑ n ∈ Ioc 0 y, Λ n ≤ 7 * y := by
+      have h := Chebyshev.psi_le_const_mul_self (x := (y : ℝ)) (Nat.cast_nonneg y)
+      simp only [Chebyshev.psi, Nat.floor_natCast] at h
+      have hl : Real.log 4 ≤ 3 := by
+        linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
+      nlinarith [Nat.cast_nonneg (α := ℝ) y]
     calc ‖∑ n ∈ Ioc (0 : ℕ) y, ψ (n : ZMod d) * (Λ n : ℂ)‖
         ≤ ∑ n ∈ Ioc (0 : ℕ) y, Λ n := by
           refine (norm_sum_le _ _).trans (sum_le_sum fun n _ => ?_)

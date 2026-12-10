@@ -21,6 +21,14 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 Vaughan's identity for the von Mangoldt function twisted by a completely multiplicative
 function, and the elementary bounds on its coefficients.
 
+The pointwise identity `MetaMathlibExt.vaughan_identity_general` in
+`MathlibExt.NumberTheory.VaughanIdentity` is stated for $n > V$ over divisor-filtered ranges in an
+abstract ring. The summed, twisted form needed here is instead derived from the Dirichlet
+convolution identity
+$\Lambda = \Lambda_{\le W} + \mu_{\le W} * \log - \mu_{\le W} * \Lambda_{\le W} * 1
++ (\mu_{> W} * 1) * \Lambda_{> W}$, which holds for every $n \ge 1$ and takes a few lines in the
+ring of arithmetic functions.
+
 Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 24;
 R. C. Vaughan, *Sommes trigonométriques sur les nombres premiers*, C. R. Acad. Sci. Paris Sér. A
 285 (1977), 981–983.
@@ -175,13 +183,14 @@ private lemma muGt_mul_zeta (W m : ℕ) :
 /-- **Vaughan's identity.** Let $f$ be a completely multiplicative arithmetic function and let
 $W \ge 1$ and $y$ be natural numbers. Then
 $$\sum_{n \le y} f(n) \Lambda(n) = \sum_{n \le \min(W, y)} f(n) \Lambda(n)
-+ \sum_{\substack{b \le W,\ c \ bc \le y}} \mu(b) f(b) f(c) \log c
-- \sum_{\substack{t \le W^2,\ r \ tr \le y}} a_W(t) f(t) f(r)
-+ \sum_{\substack{m > W,\ n > W \ mn \le y}} c_W(m) \Lambda(n) f(m) f(n),$$
++ \sum_{\substack{b \le W,\ c \\ bc \le y}} \mu(b) f(b) f(c) \log c
+- \sum_{\substack{t \le W^2,\ r \\ tr \le y}} a_W(t) f(t) f(r)
++ \sum_{\substack{m > W,\ n > W \\ mn \le y}} c_W(m) \Lambda(n) f(m) f(n),$$
 with $a_W$ and $c_W$ the coefficients `vaughanTypeICoeff` and `vaughanTypeIICoeff`.
 
 Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 24, display (4). -/
-theorem vaughan_identity (f : ℕ → ℂ) (hf : ∀ m n, f (m * n) = f m * f n) {W : ℕ} (hW : 1 ≤ W)
+theorem sum_mul_vonMangoldt_eq_vaughan (f : ℕ → ℂ) (hf : ∀ m n, f (m * n) = f m * f n) {W : ℕ}
+    (hW : 1 ≤ W)
     (y : ℕ) :
     ∑ n ∈ Finset.Ioc 0 y, f n * (Λ n : ℂ) =
       ∑ n ∈ Finset.Ioc 0 (min W y), f n * (Λ n : ℂ) +

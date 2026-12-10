@@ -68,6 +68,16 @@ private lemma weighted_double_cauchySchwarz {ι : Type*} {κ : ι → Type*} (S 
   rw [e1, e2 f, e2 g]
   exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
 
+/-- **Size of $n^{-s}$.** For a natural number $n \ge 1$ and real numbers $c \ge 0$ and $t$, the
+complex power $n^{-(c+it)}$ has norm $n^{-c} \le 1$. -/
+private theorem norm_natCast_cpow_neg_le_one {n : ℕ} (hn : 1 ≤ n) {c : ℝ} (hc : 0 ≤ c) (t : ℝ) :
+    ‖(n : ℂ) ^ (-((c : ℂ) + t * Complex.I))‖ ≤ 1 := by
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  rw [show (n : ℂ) = ((n : ℝ) : ℂ) by push_cast; rfl,
+    Complex.norm_cpow_eq_rpow_re_of_pos (by linarith)]
+  apply Real.rpow_le_one_of_one_le_of_nonpos hn'
+  simp [hc]
+
 /-- A numerical bound: `exp 2 < 8`. -/
 private lemma exp_two_lt_eight : Real.exp 2 < 8 := by
   have h := Real.exp_one_lt_d9
@@ -76,13 +86,38 @@ private lemma exp_two_lt_eight : Real.exp 2 < 8 := by
   nlinarith
 
 open Classical in
+/-- **The maximal bilinear large-sieve inequality with constant $C$.** For a real number $C$,
+this is the statement that for all natural numbers $1 \le Q \le x$ with $x \ge 2$, all
+$M_1, M, N_1, N$ with $M_1 + M \le x$ and $N_1 + N \le x$, all complex numbers $a_m, b_n$ and all
+cut-offs $Y(q, \chi) \le x$,
+$$\sum_{q \le Q} \frac{q}{\varphi(q)} \sideset{}{^*}\sum_{\chi \bmod q}
+\Bigl|\sum_{\substack{M_1 < m \le M_1 + M \\ N_1 < n \le N_1 + N \\ mn \le Y(q, \chi)}}
+a_m b_n \chi(mn)\Bigr| \le C \log x
+\Bigl((M + 2Q^2)(N + 2Q^2) \sum_m |a_m|^2 \sum_n |b_n|^2\Bigr)^{1/2}
++ \frac{1}{x} \sum_m |a_m| \sum_n |b_n|,$$
+where $\sum^*$ runs over the primitive characters modulo $q$.
+
+Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+def BilinearMaximalBound (C : ℝ) : Prop :=
+  ∀ (Q x M₁ M N₁ N : ℕ), 1 ≤ Q → Q ≤ x → 2 ≤ x → M₁ + M ≤ x → N₁ + N ≤ x →
+  ∀ (a b : ℕ → ℂ) (Y : (q : ℕ) → DirichletCharacter ℂ q → ℕ), (∀ q χ, Y q χ ≤ x) →
+    ∑ q ∈ Finset.Icc 1 Q, ((q : ℝ) / (q.totient : ℝ)) *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+        ‖∑ m ∈ Finset.Ioc M₁ (M₁ + M), ∑ n ∈ Finset.Ioc N₁ (N₁ + N),
+          if m * n ≤ Y q χ then a m * b n * χ (m * n) else 0‖ ≤
+      C * Real.log x * Real.sqrt (((M : ℝ) + 2 * (Q : ℝ) ^ 2) * ((N : ℝ) + 2 * (Q : ℝ) ^ 2) *
+        (∑ m ∈ Finset.Ioc M₁ (M₁ + M), ‖a m‖ ^ 2) *
+        (∑ n ∈ Finset.Ioc N₁ (N₁ + N), ‖b n‖ ^ 2)) +
+      (∑ m ∈ Finset.Ioc M₁ (M₁ + M), ‖a m‖) * (∑ n ∈ Finset.Ioc N₁ (N₁ + N), ‖b n‖) / x
+
+open Classical in
 /-- **Maximal bilinear large sieve.** There is an absolute constant $C > 0$ with the following
 property. Let $1 \le Q \le x$ with $x \ge 2$, let $M_1, M, N_1, N$ be natural numbers with
 $M_1 + M \le x$ and $N_1 + N \le x$, let $a_m, b_n$ be complex numbers, and for each
 modulus $q$ and character $\chi$ modulo $q$ let $Y(q, \chi) \le x$ be a natural number.
 Then
 $$\sum_{q \le Q} \frac{q}{\varphi(q)} \sideset{}{^*}\sum_{\chi \bmod q}
-\Bigl|\sum_{\substack{M_1 < m \le M_1 + M \ N_1 < n \le N_1 + N \ mn \le Y(q, \chi)}}
+\Bigl|\sum_{\substack{M_1 < m \le M_1 + M \\ N_1 < n \le N_1 + N \\ mn \le Y(q, \chi)}}
 a_m b_n \chi(mn)\Bigr| \le C \log x
 \Bigl((M + 2Q^2)(N + 2Q^2) \sum_m |a_m|^2 \sum_n |b_n|^2\Bigr)^{1/2}
 + \frac{1}{x} \sum_m |a_m| \sum_n |b_n|,$$
@@ -90,18 +125,9 @@ where $\sum^*$ runs over the primitive characters modulo $q$.
 
 Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28, the estimate of the
 bilinear sum $S_4$ via the lemma on $\int_{-T}^{T} e^{i \alpha t} \sin(\beta t)\,dt/(\pi t)$. -/
-theorem bilinear_maximal_largeSieve : ∃ C : ℝ, 0 < C ∧
-    ∀ (Q x M₁ M N₁ N : ℕ), 1 ≤ Q → Q ≤ x → 2 ≤ x → M₁ + M ≤ x → N₁ + N ≤ x →
-    ∀ (a b : ℕ → ℂ) (Y : (q : ℕ) → DirichletCharacter ℂ q → ℕ), (∀ q χ, Y q χ ≤ x) →
-      ∑ q ∈ Finset.Icc 1 Q, ((q : ℝ) / (q.totient : ℝ)) *
-        ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
-          ‖∑ m ∈ Finset.Ioc M₁ (M₁ + M), ∑ n ∈ Finset.Ioc N₁ (N₁ + N),
-            if m * n ≤ Y q χ then a m * b n * χ (m * n) else 0‖ ≤
-        C * Real.log x * Real.sqrt (((M : ℝ) + 2 * (Q : ℝ) ^ 2) * ((N : ℝ) + 2 * (Q : ℝ) ^ 2) *
-          (∑ m ∈ Finset.Ioc M₁ (M₁ + M), ‖a m‖ ^ 2) *
-          (∑ n ∈ Finset.Ioc N₁ (N₁ + N), ‖b n‖ ^ 2)) +
-        (∑ m ∈ Finset.Ioc M₁ (M₁ + M), ‖a m‖) * (∑ n ∈ Finset.Ioc N₁ (N₁ + N), ‖b n‖) / x := by
+theorem bilinear_maximal_largeSieve : ∃ C : ℝ, 0 < C ∧ BilinearMaximalBound C := by
   refine ⟨11 * Real.exp 2 / Real.pi, by positivity, ?_⟩
+  unfold BilinearMaximalBound
   intro Q x M₁ M N₁ N hQ hQx hx hM hN a b Y hY
   set IM := Finset.Ioc M₁ (M₁ + M) with hIM
   set IN := Finset.Ioc N₁ (N₁ + N) with hIN

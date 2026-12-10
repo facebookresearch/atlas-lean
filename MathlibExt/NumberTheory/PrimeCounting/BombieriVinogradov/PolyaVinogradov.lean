@@ -162,7 +162,9 @@ end Fourier
 character modulo $q$. For all natural numbers $M$ and $N$,
 $$\Bigl|\sum_{M < n \le N} \chi(n)\Bigr| \le \sqrt{q}\,(1 + \log q).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 23, display (1). -/
+Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 23, display (1), which
+states the bound as $\ll \sqrt{q} \log q$ with an unspecified constant; the explicit constant
+$\sqrt{q}\,(1 + \log q)$ here comes from the same Gauss sum argument with Jordan's inequality. -/
 theorem norm_sum_Ioc_le_of_isPrimitive {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (M N : ℕ) :
     ‖∑ n ∈ Finset.Ioc M N, χ n‖ ≤ Real.sqrt q * (1 + Real.log q) := by

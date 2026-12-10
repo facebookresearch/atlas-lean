@@ -41,7 +41,7 @@ where `τ(χ⁻¹)` is the Gauss sum of `χ⁻¹` against the standard additive 
 `n` both sides vanish because `χ` is primitive.
 
 Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 9. -/
-theorem primitive_char_mul_gaussSum_inv {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+private theorem primitive_char_mul_gaussSum_inv {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hχ : χ.IsPrimitive) (n : ZMod q) :
     χ n * gaussSum χ⁻¹ ZMod.stdAddChar = ∑ b, χ⁻¹ b * ZMod.stdAddChar (n * b) := by
   have h := gaussSum_mulShift_of_isPrimitive (ZMod.stdAddChar (N := q)) hχ.inv n
