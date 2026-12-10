@@ -851,18 +851,6 @@ private theorem sum_eq_card_mul_sum_fiber (f : Equiv.Perm (Fin (n + 1)) → ℚ)
   rw [sum_congr rfl fun c _ => this c, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   push_cast; ring
 
--- There are `n!` arrangements with `σ 0 = 0`.
-theorem card_perm_apply_zero :
-    #(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) = n.factorial := by
-  have h := sum_eq_card_mul_sum_fiber (n := n) (fun _ => (1 : ℚ)) (fun _ => rfl)
-  simp only [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul,
-    mul_one] at h
-  have : ((n + 1).factorial : ℚ) = (n + 1) * n.factorial := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  rw [this] at h
-  have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
-  exact_mod_cast (mul_left_cancel₀ hn h).symm
-
 -- With distinct identifiers, the average over the arrangements with `σ 0 = 0`, one per cyclic
 -- arrangement.
 theorem average_sum_hops_cyclic {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) :
@@ -948,12 +936,29 @@ theorem changRoberts_message_complexity (id : Fin (n + 1) → ℕ) :
     (Function.Injective id →
       (∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0),
         ∑ j, (hops (id ∘ σ) j : ℚ)) / n.factorial = (n + 1) * harmonic (n + 1)) := by
+  -- The arrangements with `σ 0 = 0` are the permutations that move only points of
+  -- `univ.erase 0`, which Mathlib counts.
+  have hcount : #(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) = n.factorial := by
+    have hs : (univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) =
+        permsOfFinset (univ.erase 0) := by
+      ext σ
+      simp only [mem_filter, mem_univ, true_and, mem_perms_of_finset_iff, mem_erase, ne_eq,
+        and_true]
+      constructor
+      · intro h x hx hx0
+        subst hx0
+        exact hx h
+      · intro h
+        by_contra h0
+        exact h h0 rfl
+    rw [hs, card_perms_of_finset, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin,
+      Nat.add_sub_cancel]
   refine ⟨fun s => ⟨fun h k => deliver_eq_none_iff.mp (h k),
       fun h k => deliver_eq_none_iff.mpr (h k)⟩,
     fun ks t hm => ?_, fun s hs => exists_mtr_empty (inv_reachable hs),
     fun ks t hm => ?_, fun hid ks t hm he => ?_, sum_hops_le id, sum_hops_decreasing,
     fun hid => average_sum_hops hid, sum_hops_comp_succ id, existsUnique_rotation,
-    card_perm_apply_zero, fun hid => average_sum_hops_cyclic hid⟩
+    hcount, fun hid => average_sum_hops_cyclic hid⟩
   · have := (counts_mtr hm (inv_initial id)).1
     rw [potential_initial] at this
     omega
