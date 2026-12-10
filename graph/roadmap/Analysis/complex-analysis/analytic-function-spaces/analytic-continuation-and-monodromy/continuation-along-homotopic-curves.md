@@ -1,13 +1,12 @@
 # Analytic continuation along homotopic curves
 
-Let $U$ be a plane region. Let $\gamma_0$ and $\gamma_1$ be curves in $U$ from $a$ to $b$, joined by a homotopy in $U$ that fixes $a$ and $b$. Suppose a function element $A$ at $a$ admits continuation along every curve in $U$ starting at $a$. If continuation along $\gamma_i$ gives $(g_i,D_i)$ for $i=0,1$, then $g_0$ and $g_1$ agree throughout $D_0\cap D_1$. The two terminal elements are direct continuations of each other.
+Let $U$ be a plane region. Let $\gamma_0$ and $\gamma_1$ be curves in $U$ from $a$ to $b$, joined by a homotopy in $U$ that fixes $a$ and $b$. Suppose $A$ is a function element in $U$ whose disc contains $a$, and that $A$ admits continuation along every curve in $U$ starting at $a$. If continuation along $\gamma_i$ gives $(g_i,D_i)$ for $i=0,1$, then $g_0$ and $g_1$ agree throughout $D_0\cap D_1$. The two terminal elements are direct continuations of each other.
 
 ## Depends on
 
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
-- [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md)
-- [The fundamental groupoid](../../../../Topology/algebraic-topology/homotopy-theory/fundamental-groupoid.md): paths are identified by homotopies fixing both endpoints.
+- [Homotopy of plane curves with fixed endpoints](homotopy-of-plane-curves-with-fixed-endpoints.md)
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
 - [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
@@ -20,7 +19,6 @@ Let $U$ be a plane region. Let $\gamma_0$ and $\gamma_1$ be curves in $U$ from $
 - [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): the minimum distance from such an image to the complement of its disc.
 - [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md)
 - [The distance to a nonempty set vanishes exactly on its closure](../../../../Topology/metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md): positivity of that distance at each point of the image.
-- [Uniform continuity of a function on a subset](../../../../Topology/uniform-spaces/uniform-continuity-real.md): uniform continuity of the homotopy in its two variables.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): the finite cover of the homotopy parameter interval.
 - [Identity theorem on open sets for one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-eq-on-of-is-open-2.md): identity on a nonempty open subset of the intersection of two discs.
 

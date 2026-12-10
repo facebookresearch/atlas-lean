@@ -1,11 +1,13 @@
 # Direct analytic continuation on overlapping discs
 
-Two function elements $(f,D)$ and $(g,E)$ in $U\subseteq\mathbb C$ are direct analytic continuations of one another in $U$ if $D\cap E$ is nonempty and $f(z)=g(z)$ for every $z\in D\cap E$.
+Two function elements $(f,D)$ and $(g,E)$ in an open set $U\subseteq\mathbb C$ are direct analytic continuations of one another in $U$ if $D\cap E$ is nonempty and $f(z)=g(z)$ for every $z\in D\cap E$.
 
 ## Depends on
 
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open subsets.
 - [Holomorphic function element](holomorphic-function-element.md)
 
 ## Sources
 
 - Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 4, §4.9, Definitions 4.9.6, first paragraph, p. 41. [Original chapter on Robert Ash’s faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003075635id_/https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf).
+- Ash and Novinger, same edition, [chapter 1](https://faculty.math.illinois.edu/~r-ash/CV/CV1.pdf), §1.4, Convention, p. 6 (ambient open set). [Archived copy read, 3 October 2022](https://web.archive.org/web/20221003092452id_/https://faculty.math.illinois.edu/~r-ash/CV/CV1.pdf).

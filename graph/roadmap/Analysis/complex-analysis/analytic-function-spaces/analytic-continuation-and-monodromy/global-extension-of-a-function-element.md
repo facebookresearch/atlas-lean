@@ -1,6 +1,6 @@
 # Global extension of a continuable function element
 
-Suppose $U\subseteq\mathbb C$ is a simply connected plane region and $(f,D)$ is a function element in $U$. If $(f,D)$ admits continuation along every curve in $U$ that starts anywhere in $D$, there exists a holomorphic $G:U\to\mathbb C$ whose restriction to $D$ equals $f$.
+Suppose $U\subseteq\mathbb C$ is a simply connected plane region and $(f,D)$ is a function element in $U$. If $(f,D)$ admits continuation along every curve in $U$ that starts anywhere in $D$, there exists a function $G:U\to\mathbb C$ that has a complex derivative at every point of $U$ and agrees with $f$ on $D$.
 
 ## Depends on
 
@@ -9,7 +9,7 @@ Suppose $U\subseteq\mathbb C$ is a simply connected plane region and $(f,D)$ is 
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 - [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy on an open set means having a complex derivative at each of its points.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the scalar field to be $\mathbb C$.
 
 ## Proof depends on
 
