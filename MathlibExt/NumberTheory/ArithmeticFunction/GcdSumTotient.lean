@@ -144,7 +144,7 @@ theorem gcd_sum_eq_totient_sum
 /-- **Incomplete gcd sum.** For positive $k$ and any integer cutoff $N\ge0$, the sum of
 $\gcd(a,k)$ over $1\le a\le N$ equals $\sum_{d\mid k}\varphi(d)\lfloor N/d\rfloor$.
 
-Source: L. Tóth, [*A Survey of Gcd-Sum Functions*](https://cs.uwaterloo.ca/journals/JIS/VOL13/Toth/toth10.pdf), §1, (1)–(3), p. 1, for a full period. The incomplete formula is derived here by expanding each gcd as a totient sum before counting multiples. -/
+Source: L. Tóth, [*A Survey of Gcd-Sum Functions*](https://cs.uwaterloo.ca/journals/JIS/VOL13/Toth/toth10.pdf), §1, (1)–(3), p. 1, for a full period. Equations (1)–(3) concern the full period, not an arbitrary cutoff. -/
 public theorem sum_gcd_Icc_eq_totient_floor (N k : ℕ) (hk : k ≠ 0) :
     ∑ a ∈ Finset.Icc 1 N, a.gcd k = ∑ d ∈ k.divisors, d.totient * (N / d) := by
   have hterm (a : ℕ) : a.gcd k = ∑ d ∈ k.divisors, if d ∣ a then d.totient else 0 := by
@@ -159,8 +159,8 @@ public theorem sum_gcd_Icc_eq_totient_floor (N k : ℕ) (hk : k ≠ 0) :
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, Nat.cast_id,
     card_filter_dvd_Icc N d (Nat.pos_of_mem_divisors hd), mul_comm]
 
-/-- **Uniform remainder for the fixed-modulus gcd sum.** For $k>0$ and $N\ge0$, subtracting
-$\sum_{a\le N}\gcd(a,k)$ from $N\sum_{d\mid k}\varphi(d)/d$ gives a number in $[0,k]$.
+/-- **Uniform remainder for the fixed-modulus gcd sum.** For integers $k\ge 1$ and $N\ge 0$,
+subtracting $\sum_{a=1}^{N}\gcd(a,k)$ from $N\sum_{d\mid k}\varphi(d)/d$ gives a number in $[0,k]$.
 Thus for fixed $k$ the remainder is bounded independently of $N$.
 
 Source: L. Tóth, [*A Survey of Gcd-Sum Functions*](https://cs.uwaterloo.ca/journals/JIS/VOL13/Toth/toth10.pdf), §1, (3), p. 1, for the period mean. The incomplete-sum bound is derived here by estimating the floor errors. -/
