@@ -13,7 +13,7 @@ $$
 
 ## Expansion
 
-The splitting into a representation and its complex conjugate, and the identification of that conjugate with the dual, remain to be attached.
+Prerequisites to attach: conjugate representations and their identification with dual representations for finite groups over $\mathbb C$ (Etingof et al., §4.6, pp. 71–72).
 
 ## Sources
 

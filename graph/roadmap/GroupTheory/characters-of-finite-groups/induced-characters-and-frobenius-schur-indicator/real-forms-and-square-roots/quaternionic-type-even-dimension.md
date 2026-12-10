@@ -6,6 +6,7 @@ If an irreducible finite-dimensional complex representation $V$ of a finite grou
 
 - [Frobenius–Schur indicator](../frobenius-schur-indicator.md)
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
+- [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Proof depends on
 

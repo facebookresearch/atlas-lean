@@ -8,7 +8,7 @@ Let $n\geq 1$. Among the irreducible complex representations of $\mathbb Z/n\mat
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
 - [The trivial irreducible class](../../burnside-s-p-a-q-b-theorem/triv.md)
-- [Character of a representation](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
+- [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Proof depends on
 
