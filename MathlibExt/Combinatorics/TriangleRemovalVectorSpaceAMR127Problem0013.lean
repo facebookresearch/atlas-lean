@@ -1351,6 +1351,22 @@ private theorem card_tri_ge {n : ℕ} (X Y Z : Finset (Fin n → ZMod 2))
     exact_mod_cast this
   exact false_of_degS_lt X Y Z hXY hXZ hYZ hX0 hY0 S' ht' hS'deg
 
+/-- If the vertex sets `verts p` of distinct `p ∈ M` are disjoint, `f p, g p ∈ verts p` for every
+`p`, and `f p ≠ g p` for `p ∈ M`, then `M.image f` and `M.image g` are disjoint. -/
+private lemma disjoint_image_of_verts {n : ℕ} (M : Finset ((Fin n → ZMod 2) × (Fin n → ZMod 2)))
+    {f g : ((Fin n → ZMod 2) × (Fin n → ZMod 2)) → Fin n → ZMod 2}
+    (hf : ∀ p, f p ∈ verts p) (hg : ∀ p, g p ∈ verts p)
+    (hdisj : ∀ p ∈ M, ∀ q ∈ M, p ≠ q → Disjoint (verts p) (verts q))
+    (hne : ∀ p ∈ M, f p ≠ g p) : Disjoint (M.image f) (M.image g) := by
+  rw [disjoint_left]
+  intro v hvf hvg
+  obtain ⟨p, hp, rfl⟩ := mem_image.mp hvf
+  obtain ⟨q, hq, hqp⟩ := mem_image.mp hvg
+  by_cases hpq : p = q
+  · subst hpq
+    exact hne p hp hqp.symm
+  · exact disjoint_left.mp (hdisj p hp q hq hpq) (hf p) (hqp ▸ hg q)
+
 /-- **Polynomial triangle removal in 𝔽₂ⁿ, as a statement.** There are real constants $c > 0$ and
 $C > 0$ such that for every natural number $n$, every finite set $A \subseteq \mathbb{F}_2^n$ and
 every real number $\varepsilon$ with $0 < \varepsilon \le 1$ the following holds: if every
@@ -1438,33 +1454,12 @@ theorem polynomialTriangleRemoval_holds : polynomialTriangleRemoval := by
       intro p; simp [verts]
     have hv3 : ∀ p : (Fin n → ZMod 2) × (Fin n → ZMod 2), p.1 + p.2 ∈ verts p := by
       intro p; simp [verts]
-    have hXY : Disjoint X Y := by
-      rw [disjoint_left]
-      intro v hvX hvY
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hvX
-      obtain ⟨q, hq, hqp⟩ := mem_image.mp hvY
-      by_cases hpq : p = q
-      · subst hpq
-        exact (hMnd p hp).2.2 hqp.symm
-      · exact disjoint_left.mp (hMdisj p hp q hq hpq) (hv1 p) (hqp ▸ hv2 q)
-    have hXZ : Disjoint X Z := by
-      rw [disjoint_left]
-      intro v hvX hvZ
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hvX
-      obtain ⟨q, hq, hqp⟩ := mem_image.mp hvZ
-      by_cases hpq : p = q
-      · subst hpq
-        exact (hMnd p hp).2.1 (add_eq_left.mp hqp)
-      · exact disjoint_left.mp (hMdisj p hp q hq hpq) (hv1 p) (hqp ▸ hv3 q)
-    have hYZ : Disjoint Y Z := by
-      rw [disjoint_left]
-      intro v hvY hvZ
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hvY
-      obtain ⟨q, hq, hqp⟩ := mem_image.mp hvZ
-      by_cases hpq : p = q
-      · subst hpq
-        exact (hMnd p hp).1 (add_eq_right.mp hqp)
-      · exact disjoint_left.mp (hMdisj p hp q hq hpq) (hv2 p) (hqp ▸ hv3 q)
+    have hXY : Disjoint X Y :=
+      disjoint_image_of_verts M hv1 hv2 hMdisj fun p hp => (hMnd p hp).2.2
+    have hXZ : Disjoint X Z := disjoint_image_of_verts M hv1 hv3 hMdisj
+      fun p hp h => (hMnd p hp).2.1 (add_eq_left.mp h.symm)
+    have hYZ : Disjoint Y Z := disjoint_image_of_verts M hv2 hv3 hMdisj
+      fun p hp h => (hMnd p hp).1 (add_eq_right.mp h.symm)
     have hX0 : (0 : Fin n → ZMod 2) ∉ X := by
       intro h
       obtain ⟨p, hp, hp0⟩ := mem_image.mp h
