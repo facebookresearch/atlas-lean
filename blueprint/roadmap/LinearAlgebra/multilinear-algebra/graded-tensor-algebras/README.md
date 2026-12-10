@@ -32,6 +32,7 @@
 ## Augmentation filtrations on native Koszul tensors
 
 - [Augmentation Ideal Filtration parity mem](augmentation-ideal-filtration-parity-mem.md)
+- [Apply eq zero of mem parity Piece one](apply-eq-zero-of-mem-parity-piece-one.md)
 - [Augmentation Ideal Filtration is Homogeneous](augmentation-ideal-filtration-is-homogen.md)
 - [Tensor Submodule](tensor-submodule.md)
 - [Tmul mem tensor Submodule](tmul-mem-tensor-submodule.md)
@@ -81,3 +82,37 @@
 - [Parity Include Right](parity-include-right.md)
 - [Parity Hom Equiv](parity-hom-equiv.md)
 - [Parity tmul of eigenspace](parity-tmul-of-eigenspace.md)
+
+## Exterior algebras as finite super-Weil algebras
+
+- [Algebra Map Inv eq zero of mem even Odd one](algebra-map-inv-eq-zero-of-mem-even-odd.md)
+- [Ker algebra Map Inv pow eq bot](ker-algebra-map-inv-pow-eq-bot.md)
+- [Super Weil Algebra](super-weil-algebra.md)
+
+## The total augmentation filtration of a Koszul tensor product
+
+- [Tensor Submodule mono](tensor-submodule-mono.md)
+- [Tensor Submodule bot left](tensor-submodule-bot-left.md)
+- [Tensor Submodule bot right](tensor-submodule-bot-right.md)
+- [Tensor Filtration](tensor-filtration.md)
+- [Tensor Submodule le tensor Filtration](tensor-submodule-le-tensor-filtration.md)
+- [Tensor Filtration mul le](tensor-filtration-mul-le.md)
+- [Tensor Filtration eq bot](tensor-filtration-eq-bot.md)
+- [Tensor Filtration one](tensor-filtration-one.md)
+- [Tensor Filtration one pow le](tensor-filtration-one-pow-le.md)
+- [Ker pow eq bot](ker-pow-eq-bot.md)
+
+## Functoriality of the graded tensor product
+
+- [Map](map.md)
+- [Map tmul](map-tmul.md)
+- [Map id](map-id.md)
+- [Map comp](map-comp.md)
+
+## Koszul tensor products of super-Weil algebras
+
+- [Tensor Augmentation parity](tensor-augmentation-parity.md)
+- [Tensor Product](tensor-product.md)
+- [Tensor Product augmentation tmul](tensor-product-augmentation-tmul.md)
+- [Tensor Product parity tmul](tensor-product-parity-tmul.md)
+- [Tensor Product order](tensor-product-order.md)

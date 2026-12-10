@@ -1,23 +1,12 @@
-# The Solovay–Kitaev theorem
+# Solovay–Kitaev compilation of bounded-width circuits
 
-Let $\mathcal{G}$ be an [instruction set](instruction-set.md) for $SU(d)$. There is a constant $c$ such that for every
-$U \in SU(d)$ and every $\varepsilon > 0$ there is a finite sequence $g_1, \dots, g_m$ of
-elements of $\mathcal{G}$ with
+Let $\mathcal{G}$ be an [instruction set](instruction-set.md) for $SU(d)$, with $d$ fixed, and let $c = \ln 5 / \ln(3/2) \approx 3.97$ be the exponent given by
+Dawson and Nielsen's proof. For a circuit of $N$ gates $U_1, \dots, U_N \in SU(d)$ and every $\varepsilon > 0$, approximating each $U_j$ within
+$\varepsilon / N$ gives a finite sequence $g_1, \dots, g_m$ of elements of $\mathcal{G}$ with
 
-$$m = O\big(\log^{c} (1/\varepsilon)\big) \qquad\text{and}\qquad \| U - g_1 \cdots g_m \| < \varepsilon ,$$
+$$m = O\big(N \log^{c}(N/\varepsilon)\big) \qquad\text{and}\qquad \| U_N \cdots U_1 - g_1 \cdots g_m \| < \varepsilon ,$$
 
-the implied constant depending on $\mathcal{G}$ only (the bound concerns $\varepsilon \to 0$). The Dawson–Nielsen proof gives $c = \ln 5 / \ln (3/2) \approx 3.97$.
-Their algorithm finds the sequence classically in time $O(\log^{\ln 3/\ln(3/2)} (1/\varepsilon)) \approx O(\log^{2.71}(1/\varepsilon))$
-when the output is a compressed representation with pointers to repeated subsequences, and in time
-$O(\log^{3.97}(1/\varepsilon))$ when the gate list is written out; both count arithmetic operations on exactly specified
-matrices, not the cost of finite-precision arithmetic. For a circuit of $N$ gates, each acting on at most a fixed number
-$m$ of qubits, write each gate as a phase times a gate of determinant one, $G_i = e^{i\theta_i} G_i'$ with $G_i' \in SU(2^m)$,
-and approximate each $G_i'$ within $\varepsilon/N$ by an instruction set for $SU(2^m)$. This gives a circuit of
-$O(N \log^{c}(N/\varepsilon))$ instructions within $\varepsilon$ of the original up to the global phase
-$e^{i(\theta_1 + \cdots + \theta_N)}$, the constant depending on $m$ and the instruction set. The phases cannot be dropped:
-for $U = iI$ on one qubit, every product of elements of $SU(2)$ has eigenvalues $e^{\pm it}$ and so is at distance at
-least $\sqrt 2$ from $U$. No bound of this form holds uniformly in the gate width, since a single gate on $n$ qubits can be an
-arbitrary $n$-qubit unitary.
+the implied constant depending on $\mathcal{G}$ only (the bound concerns $\varepsilon \to 0$).
 
 ## Depends on
 
@@ -25,6 +14,7 @@ arbitrary $n$-qubit unitary.
 
 ## Proof depends on
 
+- [Solovay-Kitaev theorem](../../quantum-operations/solovay-kitaev-gate-compilation/solovay-kitaev-theorem.md)
 - [Approximating a group commutator](approximating-a-group-commutator.md)
 - [Finite nets from an instruction set](epsilon-nets-from-an-instruction-set.md)
 - [The Solovay–Kitaev recursion step](solovay-kitaev-recursion-step.md)
@@ -35,11 +25,7 @@ arbitrary $n$-qubit unitary.
 
 - [Clifford plus $T$ is universal](clifford-plus-t-is-universal.md)
 
-## Related topics
-
-- [Solovay-Kitaev theorem](../../quantum-operations/solovay-kitaev-gate-compilation/solovay-kitaev-theorem.md): the single-unitary statement and running time
-
 ## Sources
 
-- C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, Quantum Inf. Comput. 6 (2006), 81–95, arXiv:quant-ph/0505030, Section 2, Theorem 1 and the discussion after it (running time with and without compressed output, compilation of an $m$-gate circuit), Section 3 (the algorithm, its recurrences and equation (9)), Section 4 and Section 5.
+- C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, Quantum Inf. Comput. 6 (2006), 81–95, arXiv:quant-ph/0505030, Section 2, Theorem 1 and the discussion after it (compilation of an $m$-gate circuit: each gate to accuracy $\epsilon/m$, $O(m \log^{3.97}(m/\epsilon))$ instructions), and Section 3, equations (8)–(9) and the sentence after them (the exponent $\ln 5/\ln(3/2) \approx 3.97$ for qubits), and Section 5.1 (the same exponent for $SU(d)$).
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 4.5 (polylog$(1/\epsilon)$ gates suffice).

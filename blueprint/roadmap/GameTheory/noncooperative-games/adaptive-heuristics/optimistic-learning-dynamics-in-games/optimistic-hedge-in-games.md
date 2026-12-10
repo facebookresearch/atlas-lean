@@ -8,7 +8,9 @@ $$
 
 with $\ell_i^{0} = 0$; that is, it plays Hedge on the cumulative losses plus a recency prediction that the next loss equals the last one. Player $i$'s regret after $T$ rounds is $\max_{a} \sum_{t \le T} \langle \ell_i^t, x_i^t - e_a\rangle$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Loss of the Hedge algorithm](../../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/alg-loss.md)
 - [Regret against a fixed strategy](../../no-regret-dynamics/regret.md)
