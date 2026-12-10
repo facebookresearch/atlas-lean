@@ -402,7 +402,9 @@ Source: introduced here, for the variance `σ²_{m;λ}` of S. Wellek and A. Zieg
 goodness rather than lack of fit of an X-chromosomal SNP to the Hardy-Weinberg model*, PLoS ONE
 14(2) (2019) e0212344 (Materials and methods, Proposition 1, Eq. (14)), which is stated there for
 the genotype frequencies `π₁, π₂, π₃` among females, the frequency `p_Y` of `A` among males and the
-limit `λ ∈ (0, 1)` of the proportion of females among the sampled individuals. -/
+limit `λ ∈ (0, 1)` of the proportion of females among the sampled individuals. The source
+prints Eq. (14) with the factor `(1 + π₂/2)²` in the denominator of its last term; `sexVar` has
+`p₁² = (π₁ + π₂/2)²` there, the variance that the delta method gives. -/
 noncomputable def sexVar (π : Fin 3 → ℝ) (pY lam : ℝ) : ℝ :=
   (π 0 + π 1 / 4 - femaleAlleleFreq π ^ 2) /
       (lam * femaleAlleleFreq π ^ 2 * (1 - femaleAlleleFreq π) ^ 2) +
