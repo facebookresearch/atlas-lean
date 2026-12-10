@@ -10,9 +10,10 @@ module
 
 public import CSLibExt.Complexity.InteractiveProofs.TQBFProtocolField
 public import CSLibExt.Complexity.InteractiveProofs.TQBFProtocolBits
-public import CSLibExt.Complexity.InteractiveProofs.Basic
+public import CSLibExt.Complexity.InteractiveProofs.Closure
 public import CSLibExt.Complexity.KeyTheorems.TQBFDefs
 
+import CSLibExt.Complexity.InteractiveProofs.OptimalProver
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Ring
@@ -234,7 +235,7 @@ theorem vdec_runT_of_IPGame (cap : ℕ) : ∀ (k : ℕ) (t : List (List Bool)),
     IPGame cap Vmsg Vdec P x coins k t = true → Vdec (x, coins, runT Vmsg P x coins k t) = true
   | 0, _, h => h
   | k + 1, t, h => by
-    rw [Cslib.Complexity.InteractiveProofs.IPGame_succ] at h
+    rw [Cslib.Complexity.InteractiveProofs.ipGame_succ] at h
     by_cases hc : (Vmsg (x, coins, t)).length ≤ cap ∧ (P (t ++ [Vmsg (x, coins, t)])).length ≤ cap
     · rw [ite_eq_left hc] at h
       exact vdec_runT_of_IPGame cap k _ h
@@ -246,7 +247,7 @@ theorem IPGame_eq_vdec_runT {cap : ℕ} (hm : ∀ t, (Vmsg (x, coins, t)).length
     IPGame cap Vmsg Vdec P x coins k t = Vdec (x, coins, runT Vmsg P x coins k t)
   | 0, _ => rfl
   | k + 1, t => by
-    rw [Cslib.Complexity.InteractiveProofs.IPGame_succ, ite_eq_left ⟨hm t, hp _⟩]
+    rw [Cslib.Complexity.InteractiveProofs.ipGame_succ, ite_eq_left ⟨hm t, hp _⟩]
     exact IPGame_eq_vdec_runT hm hp k _
 
 theorem runT_add : ∀ (a b : ℕ) (t : List (List Bool)),
