@@ -2,6 +2,7 @@
 
 Which periodic orbits of a planar system survive a small autonomous perturbation? Integrating the transverse perturbation over one unperturbed orbit gives the first variation of its return displacement. A zero with nonzero transverse derivative identifies a periodic orbit that persists.
 
+- [Return time to a transversal hypersurface](return-time-to-a-transversal-hypersurface.md)
 - [Period annulus of a planar system](period-annulus-of-a-planar-system.md)
 - [Transverse coefficient of the planar variational equation](transverse-coefficient-of-the-variational-equation.md)
 - [Divergence formula for transverse transport](divergence-formula-for-transverse-transport.md)
