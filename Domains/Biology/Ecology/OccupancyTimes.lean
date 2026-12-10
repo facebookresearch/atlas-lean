@@ -74,9 +74,6 @@ the moments of $\tau_R$.
   stage-structured models*, Journal of Mathematical Biology 84(3) (2022), 16,
   https://doi.org/10.1007/s00285-022-01713-7, read in its copy on PubMed Central (PMC8810466):
   Section 2, Propositions 1–3, Definition 1 and Theorem 1.
-* G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent
-  stage-structured models*, arXiv:2012.00196 (2020), https://doi.org/10.48550/arXiv.2012.00196,
-  the preprint.
 -/
 
 @[expose] public section

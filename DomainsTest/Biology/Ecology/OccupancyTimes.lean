@@ -19,6 +19,10 @@ public import Domains.Biology.Ecology.OccupancyTimes
   recursions give the expected values, and the counterexample of the implementation notes: with
   `R = ∅` the individual never visits `R`, and the law of the lifetime occupancy time gives
   `P{τ_R = 0} = 0`, as `τ_R = ∞`.
+* The dying chain: one stage, `B(n) = 0`, and an individual that is in its stage at time `0` and
+  dead from time `1` on, on a one-point space. It satisfies `IsStageChain`, checked from the
+  definition. On it, the lifetime law gives `P{N = 1} = 1`, death is certain, the lifetime
+  occupancy time of `R = {0}` is `1`, and the moment formula gives `E(τ_R^k) = 1` for every `k`.
 * For any chain with one stage and `B(n) = 1/2`, the lifetime law gives `P{N = 1} = 1/2` and
   `P{N = 2} = 1/4`.
 -/
@@ -150,6 +154,94 @@ example (k : ℕ) :
     ext ω
     simp [immortal_lifetime]
   rw [this, Measure.restrict_empty, lintegral_zero_measure]
+
+/-! ### The dying chain -/
+
+/-- The transition matrices of the dying chain. -/
+def dyingB : ℕ → Matrix (Fin 1) (Fin 1) ℝ := fun _ => 0
+
+/-- The dying chain on a one-point space: in stage `0` at time `0`, dead afterwards. -/
+def dying : ℕ → Unit → Option (Fin 1) := fun n _ => if n = 0 then some 0 else none
+
+private lemma dying_deathProb (n : ℕ) (j : Fin 1) : deathProb dyingB n j = 1 := by
+  simp [deathProb, dyingB]
+
+theorem dying_isStageChain : IsStageChain dyingB ![1] (Measure.dirac ()) dying where
+  isProbabilityMeasure := inferInstance
+  nonneg n i j := by simp [dyingB]
+  sum_le_one n j := by simp [dyingB]
+  v_nonneg j := by simp
+  sum_v := by simp
+  measurableSet _ _ := MeasurableSet.of_discrete
+  real_path n x := by
+    classical
+    by_cases h : ∀ k : Fin (n + 1), x k = dying k ()
+    · have hset : {ω : Unit | ∀ k : Fin (n + 1), dying k ω = x k} = Set.univ := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+        exact fun k => (h k).symm
+      rw [hset]
+      have h0 : x 0 = some 0 := by simpa [dying] using h 0
+      have hstep : ∀ k : Fin n, stepProb dyingB k (x k.succ) (x k.castSucc) = 1 := fun k => by
+        have hs : x k.succ = none := by simpa [dying] using h k.succ
+        have hc : x k.castSucc = dying k () := h k.castSucc
+        rw [hs, hc]
+        by_cases hk : (k : ℕ) = 0
+        · simp [dying, hk, stepProb, dying_deathProb]
+        · simp [dying, hk, stepProb]
+      rw [h0, Finset.prod_eq_one fun k _ => hstep k]
+      simp [initProb, measureReal_def]
+    · have hset : {ω : Unit | ∀ k : Fin (n + 1), dying k ω = x k} = ∅ := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall]
+        simp only [not_forall] at h
+        obtain ⟨k, hk⟩ := h
+        exact ⟨k, fun h' => hk h'.symm⟩
+      rw [hset, measureReal_empty]
+      by_cases h0 : x 0 = some 0
+      · simp only [not_forall] at h
+        obtain ⟨k, hk⟩ := h
+        have hk0 : k ≠ 0 := by
+          rintro rfl
+          exact hk (by simpa [dying] using h0)
+        obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr hk0
+        have hd : dying (j.succ : ℕ) () = none := by simp [dying]
+        have hcur : x j.succ = some 0 := (option_fin_one _).resolve_left (hd ▸ hk)
+        refine (mul_eq_zero.mpr (Or.inr ?_)).symm
+        refine prod_eq_zero (mem_univ j) ?_
+        rw [hcur]
+        rcases option_fin_one (x j.castSucc) with hp | hp
+        · rw [hp]
+          rfl
+        · rw [hp]
+          simp [stepProb, dyingB]
+      · have hx0 : x 0 = none := (option_fin_one _).resolve_right h0
+        simp [hx0, initProb]
+
+private lemma dying_lifetimeOccupancy (ω : Unit) : lifetimeOccupancy {0} dying ω = 1 := by
+  classical
+  have hex : ∃ n, dying n ω = none := ⟨1, rfl⟩
+  have h1 : Nat.find hex = 1 := by
+    rw [Nat.find_eq_iff]
+    simp [dying]
+  simp only [lifetimeOccupancy, hex, ↓reduceDIte, h1]
+  simp [occupancy, dying]
+
+-- The dying chain dies at time `1`, as the lifetime law says.
+example : (Measure.dirac ()).real {ω | lifetime dying ω = ((0 + 1 : ℕ) : ℕ∞)} = 1 := by
+  rw [real_lifetime_eq dying_isStageChain]
+  simp [dying_deathProb, transitionOperator]
+
+-- Death is certain, so the moment formula gives `E(τ_R^k)`; with `R = {0}`, `τ_R = 1` and the
+-- series of the moment formula is `1` for every `k`.
+example (k : ℕ) :
+    ∑' n, ENNReal.ofReal (∑ j, deathProb dyingB n j * (occupancyMoment {0} dying
+      (Measure.dirac ()) k n j + if j ∈ ({0} : Finset (Fin 1)) then ∑ i ∈ Icc 1 k,
+        (k.choose i : ℝ) * occupancyMoment {0} dying (Measure.dirac ()) (k - i) n j else 0)) =
+      1 := by
+  rw [← (lintegral_lifetimeOccupancy_pow dying_isStageChain {0} k).2
+    (Filter.Eventually.of_forall fun _ => ⟨1, rfl⟩)]
+  simp [dying_lifetimeOccupancy]
 
 /-! ### A chain with one stage and survival probability `1/2` -/
 
