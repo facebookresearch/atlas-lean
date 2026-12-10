@@ -33,8 +33,9 @@ open Set Filter Topology
 $\mathbb R^2$. Every feasible payoff is at least the disagreement payoff $d$ in both coordinates,
 and some feasible payoff is strictly greater in both. The disagreement payoff need not be in $S$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Definition 12.4.2. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Definition 12.4.2. -/
 structure Problem where
   feasible : Set (ℝ × ℝ)
   disagreement : ℝ × ℝ
@@ -107,13 +108,19 @@ private theorem max_unique (P : Problem) {a x : ℝ × ℝ} (ha : a ∈ P.feasib
   exact Prod.ext (sub_left_inj.mp hXA) (sub_left_inj.mp hYB)
 
 /-- **Bargaining solution rule.** A rule chooses a feasible utility pair for every two-person
-bargaining problem. Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Definition 12.4.3. -/
+bargaining problem.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Definition 12.4.3. -/
 abbrev Rule := (P : Problem) → P.feasible
 
 /-- **Nash bargaining solution.** Select the feasible payoff pair maximizing the product of the
-two players' gains over their disagreement payoffs. Source: Karlin and Peres,
-[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), Definition 12.4.4. -/
+two players' gains over their disagreement payoffs.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Definition 12.4.4. -/
 @[no_expose] noncomputable def nash : Rule := fun P => ⟨_, (exists_max P).choose_spec.1⟩
 
 private theorem nash_max (P : Problem) : IsMaxOn P.product P.feasible (nash P).1 :=
@@ -145,8 +152,9 @@ one strict improvement. If disagreement payoffs coincide and the feasible set is
 under swapping players, the chosen payoffs coincide. Finally, restricting the feasible set
 without changing disagreement leaves the choice unchanged if the old choice is still feasible.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-§12.4, axioms between Definitions 12.4.3 and 12.4.4. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, §12.4, axioms between Definitions 12.4.3 and 12.4.4. -/
 structure Axioms (F : Rule) : Prop where
   covariance : ∀ P u v hu, (F (P.transform u v hu)).1 = rescale u v (F P).1
   pareto : ∀ P y, y ∈ P.feasible → (F P).1 ≤ y → (F P).1 = y
@@ -160,8 +168,9 @@ feasible utility pair maximizes the product of the two gains over disagreement i
 it is the Nash bargaining solution. The feasible set is compact and convex, every feasible pair
 is individually rational, and some pair improves strictly on both disagreement utilities.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Definition 12.4.4 and Remark 12.4.5. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Definition 12.4.4 and Remark 12.4.5. -/
 theorem isMaxOn_product_iff (P : Problem) {x : ℝ × ℝ} (hx : x ∈ P.feasible) :
     IsMaxOn P.product P.feasible x ↔ x = (nash P).1 := by
   refine ⟨fun hm => max_unique P (nash P).2 (nash_max P) hx ?_, ?_⟩
@@ -242,8 +251,9 @@ Pareto optimality, symmetry and independence of irrelevant alternatives. Every f
 rule satisfying all four axioms is this rule. The feasible sets are compact and convex, are
 coordinatewise above disagreement, and admit a strict joint improvement.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Theorem 12.4.6. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Theorem 12.4.6. -/
 theorem nash_unique : Axioms nash ∧ ∀ F, Axioms F → F = nash := by
   refine ⟨nash_axioms, fun F hf => funext fun P => Subtype.ext ?_⟩
   let a := (nash P).1
