@@ -393,15 +393,22 @@ private theorem isZeroAtImInfty_mul_disc_of_coeff_le {N : ℕ} (hN : N ≠ 0) {F
     (isBigO_iff_div_isBoundedUnder (.of_forall fun τ h ↦ absurd h (hq_ne τ))).mpr hbnd
   exact hFDO.trans_tendsto (qParam_tendsto_atImInfty hN')
 
-open ModularForm in
-private lemma qExpansion_discPow_coeff_eq_zero_of_lt [NeZero N] (k : ℕ) {j : ℕ} (hj : j < N * k) :
-    (qExpansion N (⇑CuspForm.discriminant ^ k : ℍ → ℂ)).coeff j = 0 := by
+/-- For `N ≠ 0`, the `n`-th width-`N` q-coefficient of `Δ ^ k` is the `(n / N)`-th coefficient
+of the `k`-th power of the width-`1` q-expansion of `Δ` if `N ∣ n`, and `0` otherwise. -/
+private lemma qExpansion_discPow_coeff [NeZero N] (k n : ℕ) :
+    (qExpansion N (⇑CuspForm.discriminant ^ k : ℍ → ℂ)).coeff n =
+      if N ∣ n then ((qExpansion 1 ModularForm.discriminant) ^ k).coeff (n / N) else 0 := by
   have hper : Function.Periodic
       ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) (1 : ℂ) := by
     have h := periodic_discPow_comp_ofComplex k 1
     simpa only [Nat.cast_one] using h
   rw [qExpansion_coeff_width _ (NeZero.ne N) hper
     (mdiff_discPow k) (isBoundedAtImInfty_discPow k), qExpansion_one_discPow]
+
+open ModularForm in
+private lemma qExpansion_discPow_coeff_eq_zero_of_lt [NeZero N] (k : ℕ) {j : ℕ} (hj : j < N * k) :
+    (qExpansion N (⇑CuspForm.discriminant ^ k : ℍ → ℂ)).coeff j = 0 := by
+  rw [qExpansion_discPow_coeff]
   split_ifs with hN
   · exact coeff_pow_eq_zero_of_lt discriminant_qExpansion_coeff_zero
       (Nat.div_lt_of_lt_mul (Nat.mul_comm N k ▸ hj))
@@ -552,12 +559,7 @@ private def KPole (K : IntermediateField ℚ ℂ) (N : ℕ) (f : ℍ → ℂ) : 
 
 private lemma qExpansion_discPow_coeff_mem (K : IntermediateField ℚ ℂ) [NeZero N] (k n : ℕ) :
     (qExpansion N (⇑CuspForm.discriminant ^ k : ℍ → ℂ)).coeff n ∈ K := by
-  have hper : Function.Periodic
-      ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) (1 : ℂ) := by
-    have h := periodic_discPow_comp_ofComplex k 1
-    simpa only [Nat.cast_one] using h
-  rw [qExpansion_coeff_width _ (NeZero.ne N) hper (mdiff_discPow k)
-    (isBoundedAtImInfty_discPow k), qExpansion_one_discPow]
+  rw [qExpansion_discPow_coeff]
   split
   · exact mem_of_rat K (ratCoeff_pow ratCoeff_discriminant k _)
   · exact zero_mem _
@@ -751,47 +753,28 @@ private def precompSmul (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
   map_add' _ _ := rfl
   commutes' _ := rfl
 
+/-- For `N ≠ 0`, the functions `f : ℍ → ℂ` with `KPole K N f` form a `K`-subalgebra of
+`ℍ → ℂ`. -/
+private def kPoleSubalgebra (K : IntermediateField ℚ ℂ) (N : ℕ) [NeZero N] :
+    Subalgebra ↥K (ℍ → ℂ) where
+  carrier := {f | KPole K N f}
+  mul_mem' := KPole.mul
+  add_mem' := KPole.add
+  algebraMap_mem' := kPole_algebraMap
+
 private lemma KPole.pow {K : IntermediateField ℚ ℂ} [NeZero N] {g : ℍ → ℂ}
-    (hg : KPole K N g) (e : ℕ) : KPole K N (g ^ e) := by
-  induction e with
-  | zero =>
-    have h1 : (g ^ 0 : ℍ → ℂ) = algebraMap ↥K (ℍ → ℂ) 1 := by
-      funext τ; simp
-    rw [h1]
-    exact kPole_algebraMap 1
-  | succ k ih =>
-    rw [pow_succ]
-    exact ih.mul hg
+    (hg : KPole K N g) (e : ℕ) : KPole K N (g ^ e) :=
+  pow_mem (show g ∈ kPoleSubalgebra K N from hg) e
 
 private lemma KPole.finsetSum {K : IntermediateField ℚ ℂ} [NeZero N] {ι : Type*}
     (s : Finset ι) {f : ι → ℍ → ℂ} (hf : ∀ i ∈ s, KPole K N (f i)) :
-    KPole K N (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.sum_empty]
-    have h0 : (0 : ℍ → ℂ) = algebraMap ↥K (ℍ → ℂ) 0 := by funext τ; simp
-    rw [h0]
-    exact kPole_algebraMap 0
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    KPole K N (∑ i ∈ s, f i) :=
+  Subalgebra.sum_mem (kPoleSubalgebra K N) hf
 
 private lemma KPole.finsetProd {K : IntermediateField ℚ ℂ} [NeZero N] {ι : Type*}
     (s : Finset ι) {f : ι → ℍ → ℂ} (hf : ∀ i ∈ s, KPole K N (f i)) :
-    KPole K N (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.prod_empty]
-    have h1 : (1 : ℍ → ℂ) = algebraMap ↥K (ℍ → ℂ) 1 := by funext τ; simp
-    rw [h1]
-    exact kPole_algebraMap 1
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    KPole K N (∏ i ∈ s, f i) :=
+  Subalgebra.prod_mem (kPoleSubalgebra K N) hf
 
 private lemma kPole_polyEval {K : IntermediateField ℚ ℂ} [NeZero N] {g : ℍ → ℂ}
     (hg : KPole K N g) {P : Polynomial ℂ} (hP : ∀ n, P.coeff n ∈ K) :
