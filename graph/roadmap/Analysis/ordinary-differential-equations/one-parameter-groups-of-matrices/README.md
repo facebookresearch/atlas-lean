@@ -6,3 +6,10 @@
 - [Underlying matrix of the lift of a one-parameter group](coe-to-gl.md)
 - [One-parameter groups of matrices are exponentials](one-param-subgroup-form.md)
 - [Exponential curves are one-parameter groups](is-one-parameter-group-exp-smul.md)
+
+## Trajectories of a constant matrix flow
+
+- [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
+- [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
+- [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
+- [General solution of a three-dimensional system with a two-vector chain](three-dimensional-system-with-a-defective-double-eigenvalue.md)
