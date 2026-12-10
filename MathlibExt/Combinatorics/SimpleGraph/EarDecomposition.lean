@@ -24,8 +24,10 @@ namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V}
 
-/-- **Open ear of a subgraph.** An $H$-path has distinct ends in $H$, visits each vertex at most
-once, and has no other vertices in $H$. If it consists of a single edge, that edge is not in $H$.
+/-- **Open ear of a subgraph.** Let $H$ be a subgraph of a simple graph $G$. An open ear of $H$ is
+a path in $G$ with no repeated vertex, whose two distinct endpoints belong to $H$ and whose
+internal vertices lie outside $H$. A path of length one qualifies only if its edge is not already
+in $H$.
 
 Source: Reinhard Diestel, *Graph Theory*, 6th ed., §1.3, p. 7
 ([Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf)). -/
