@@ -1,5 +1,5 @@
 // Opens the pages that the GitHub Pages copy of the site stores gzipped: the pages under mathlib/ and roadmap/
-// (scripts/pack_pages_site.py, docs/BLUEPRINT.md), and inflates the data of the map and the explorer, and the
+// (scripts/pack_pages_site.py, docs/infra/website.md), and inflates the data of the map and the explorer, and the
 // explorer's catalog, that it stores gzipped. GitHub Pages serves a stored .gz file as application/gzip, without
 // Content-Encoding, so the browser does not inflate it. The site serves this script as javascripts/pages-packing.js.
 //

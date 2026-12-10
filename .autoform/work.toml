@@ -40,7 +40,8 @@ claim = "draft"
 # cannot run. The atlas-review-pr skill gives the steps of a review.
 guide = ["docs/contributing/reviewing.md", ".agents/skills/atlas-review-pr/SKILL.md",
          ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md",
-         "docs/contributing/working.md", "docs/contributing/graph-in-pull-requests.md", "docs/BLUEPRINT.md", "WantedExt/README.md"]
+         "docs/contributing/working.md", "docs/contributing/graph-in-pull-requests.md", "docs/graph/rules.md",
+         "docs/graph/maintaining.md", "WantedExt/README.md"]
 claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
 skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/AGENTS.md", "/CLAUDE.md", "/.agents/", "/.claude/",
               "/.autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]

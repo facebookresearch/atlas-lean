@@ -1,4 +1,4 @@
-# Cards: the wiki's reading level
+# Cards: the graph's reading level
 
 A statement page states one precise result, usually one Lean declaration. Readers navigate by larger
 units: the concepts a textbook gives a paragraph to and the theorems worth naming. A **card** is that
@@ -8,7 +8,7 @@ the formal layer: their annotations, the sync, readiness, work dispatch and stat
 every edge between cards is derived from the edges between their statements.
 
 `scripts/cards.py` checks the cards and derives their data. This page gives the format, the identity
-rules, the derived data and the commands. The graph rules' [Cards](BLUEPRINT.md#cards) section points
+rules, the derived data and the commands. The graph rules' [Cards](rules.md#cards) section points
 here.
 
 Below, a *statement page* (or *leaf*) is any page of `blueprint/roadmap/` that is not a folder page.
@@ -37,7 +37,7 @@ and are recorded in the move ledger below. A page without an `id` gets one befor
 
 | Field | Required | Meaning |
 |---|---|---|
-| row `id` | yes | The card's identity ([What the tools own](BLUEPRINT.md#what-the-tools-own)). A folder that becomes a card keeps its id; a missing one is minted fresh. |
+| row `id` | yes | The card's identity ([What the tools own](rules.md#what-the-tools-own)). A folder that becomes a card keeps its id; a missing one is minted fresh. |
 | `kind` | yes | `concept` or `result`. |
 | `main_article_id` | yes | The `id` of the card's main statement. |
 | `importance` | yes | `landmark`, `key` or `supporting`, as reviewed. |
@@ -56,12 +56,12 @@ comments):
 
 - `# Title`: the concept's or the result's name.
 - The opening, before the first `##`: the main statement in words, with every hypothesis that changes
-  its meaning ([Writing pages](BLUEPRINT.md#writing-pages), against the main statement), or the
+  its meaning ([Writing pages](rules.md#writing-pages), against the main statement), or the
   definition in words.
 - `## Idea`: a short explanation for a learner: why it matters, the intuition, a proof idea or an example.
 - `## Statements`: each page of the folder exactly once, main statement first, one top-level list item
-  each that opens with its link, `- [title](page.md)`, with a title a reader can see; text after the link
-  may say why the page is there ("a stronger form", "used in the proof"). The list is read as the site
+  each that opens with its link, `- [title](../page.md)`, with a title a reader can see; text after the link
+  may say why the page is there ("a stronger form", "used in the proof"). The list is read as the website
   renders it: a link outside such an item, or lines run into the paragraph before them, list nothing.
 - The page is plain Markdown that Autoform publishes as such: raw HTML, which makes Autoform publish the
   page as typed text with no live link, is an error.
@@ -76,8 +76,8 @@ comments):
   the declaration on that line is for review, since the build has no index of Mathlib's sources.
 - `## Sources` (optional): literature, at the precision that has been checked.
 - Never `## Depends on`, `## Proof depends on` or `## Informally uses`: a card's edges come from its
-  statements, and what a proof cites belongs to the statement it proves ([Writing pages](BLUEPRINT.md#writing-pages)
-  and [What the tools own](BLUEPRINT.md#what-the-tools-own)).
+  statements, and what a proof cites belongs to the statement it proves ([Writing pages](rules.md#writing-pages)
+  and [What the tools own](rules.md#what-the-tools-own)).
 
 ## Identity and membership
 
@@ -144,10 +144,10 @@ in the links folder's defaults is an error.
 
 ## Derived data
 
-`scripts/cards.py rollup` writes `build/cards.json` (schema `atlas-cards/v1`), a build output that is
-never committed ([What the tools own](BLUEPRINT.md#what-the-tools-own)). It reads the build's checkout after `sync_wiki.py lean-facts`, the
-annotations as committed, and the extraction lean-facts used, which it requires: it runs only after the
-strict check below passed. Identical inputs give identical bytes.
+`scripts/cards.py rollup` writes `build/cards.json` (schema `atlas-cards/v1`), a build output that is never committed
+([What the tools own](rules.md#what-the-tools-own)). It reads the build's checkout after `sync_wiki.py lean-facts`, the
+annotations as committed, and the extraction lean-facts used, which it requires: it runs only after the strict check
+below passed. Identical inputs give identical bytes.
 
 - `commit` and `pages`: the source commit, and each statement page the file mentions (in a card, a
   witness, a walk, `supports` or `unassigned`), by path, with its `article_id` (or null), credit,
@@ -156,10 +156,10 @@ strict check below passed. Identical inputs give identical bytes.
   the Lean index finds for it; otherwise its page is stale.
 - Each dependency has an **origin**: `compiled` between two ATLAS-credited pages, an edge the strict check
   matched against the extraction, or `planned` from a page-only page (written by hand, as
-  [Writing pages](BLUEPRINT.md#writing-pages) says),
+  [Writing pages](rules.md#writing-pages) says),
   whatever its target, a Mathlib-credited page included; `bridge` from an ATLAS-credited page to a
   Mathlib-credited one, and `mathlib` between two Mathlib-credited pages, which the strict check matched
-  against the build's Mathlib registry ([Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages)). The registry
+  against the build's Mathlib registry ([Mathlib-credited pages](maintaining.md#mathlib-credited-pages)). The registry
   follows uses through declarations of the project and of Mathlib that no page credits, by the rule the
   extraction applies to the project's own constants, but a bridge comes only from what a statement or a
   proof names itself: one that reaches a Mathlib-credited page only through other declarations gives no
@@ -226,17 +226,17 @@ module-and-name row lean-facts gave no Lean link (the Lean index resolves it to 
 The workflow tests the card scripts and runs `rollup`, which checks first, in their own read-only job,
 `check the cards`, after `build the wiki` and from its `blueprint-dependencies` artifact; on a pull
 request it passes the base commit's ledger (its frozen file and fragments) and annotations and Git's renames since
-that commit. A pull request runs it only when the site's build runs, as when the PR changes the wiki, either ledger
-or what builds and checks the site, and a merge group never does
-([GitHub Actions and publication](BLUEPRINT.md#github-actions-and-publication)). It keeps
+that commit. A pull request runs it only when the website's build runs, as when the PR changes the graph, either ledger
+or what builds and checks the website, and a merge group never does
+([GitHub Actions and publication](../infra/website.md#github-actions-and-publication)). It keeps
 `build/cards.json` as the `cards` artifact. CI's required `check the graph` job checks the move ledger's integrity on
 every pull request and merge group, with `scripts/card_moves.py check`, and only `check the cards` reconciles the
-moves since the base with it ([Move ledger](#move-ledger)). The wiki job
-runs the site hook's tests (`scripts/test_card_pages.py`) with its other tests and leaves
+moves since the base with it ([Move ledger](#move-ledger)). The `build the wiki` job
+runs the website hook's tests (`scripts/test_card_pages.py`) with its other tests and leaves
 `scripts/test_cards.py` and the strict check of the content and its history to the card job; it runs
-`moves` once, for the moved addresses its site keeps, and `rollup` once, for the card data its site shows, each in
-a step of its own that fails closed and cannot fail the job ([Reading](#reading)). The site's deployment needs
-only the wiki job.
+`moves` once, for the moved addresses its website keeps, and `rollup` once, for the card data its website shows, each in
+a step of its own that fails closed and cannot fail the job ([Reading](#reading)). The website's deployment needs
+only the `build the wiki` job.
 
 ```sh
 python scripts/sync_wiki.py lean-facts build/lean-dependencies.json --registry build/mathlib-registry.json
@@ -280,7 +280,7 @@ when both append to the end of one file:
 The logical ledger is the frozen file's rows, then each fragment's, in byte order of their names, each file's rows
 in their order; each file is read on its own, line by line, so one with no final newline joins no rows. Every reader
 reads it so: `scripts/card_moves.py` for the scripts, which prints a revision's logical ledger one row a line
-(`python scripts/card_moves.py <revision>`), and a copy in the site hook. `python scripts/card_moves.py new-moves
+(`python scripts/card_moves.py <revision>`), and a copy in the website hook. `python scripts/card_moves.py new-moves
 <slug>` writes an empty fragment named with the UTC time it was made, or one second after the latest fragment the
 checkout and base (`--base`, `origin/main` by default) hold, if that is later, so that it never starts out sorting
 before a fragment it knows: a change's rows go in it in the order they happened. Each helper refuses a base it
@@ -293,17 +293,18 @@ is that checkout's own `scripts/card_moves.py`, or when `scripts/` or `scripts/c
 or the fragment's name, or the frozen file it restores, is a link.
 
 A fragment may sort anywhere: its stamp orders it, and nothing forces it after the fragments of its base. A row
-comes after the rows it builds on: a move or retirement of an article builds on the move that put it at that
+comes after the rows it builds on: a move or retirement of an entry (a page or a
+folder) builds on the move that put it at that
 address; a retirement in place builds on the retirement there that named it as the replacement; a move out of an
-address builds on the retirement there whose replacements lead to the article moving out; and a move into an
-address builds on the retirement there of an earlier occupant whose replacements lead to the article moving in,
+address builds on the retirement there whose replacements lead to the entry moving out; and a move into an
+address builds on the retirement there of an earlier occupant whose replacements lead to the entry moving in,
 which freed the address for it, page or folder alike, since a page and a folder of one name share an address
 (retirements there of later occupants, which it handed the address to, are none of its prerequisites). A row before
 one it builds on is an error that names the fragment sorting after its own and how to order the two. Where nothing
 vouches for their order, two fragments must be independent: each new fragment (one the base commit lacks) and each
 fragment of the base that sorts after it, and each two new fragments. Neither may write what the other writes or
 reads. A fragment writes every address whose resolution its rows set (a move's old and new address, a retirement's
-last one), every id they move or retire, and every folder above an address they leave that the site's replay could
+last one), every id they move or retire, and every folder above an address they leave that the website's replay could
 find gone at that point and lead where its nearest enclosing folder leads: up to the first one that is live, that no
 folder row moves into, and whose address no page row or statement retirement names. It reads every folder above an
 address it writes, so that two moves under one folder are independent. A retirement's replacement is neither: it is
@@ -334,39 +335,39 @@ whose ledger cannot be read is an error, never an empty ledger. The new fragment
 by their paths, never by a count of rows.
 
 The check follows every chain to its final live destination: the old path is gone; every hop keeps the id the chain
-started with, so an old address always leads, through the ledger, to its own article (the site has to serve these
+started with, so an old address always leads, through the ledger, to its own entry (the website has to serve these
 rows as redirects before a card change that moves a page is published); a page ends at a live statement page and a
 folder at a live folder page with that id (a card's or not), or at the card a retirement row records at that path; a
 card is retired once, its id is no card's or statement page's any more, and what replaces it is a live card; a
 statement is retired once, at the address its page rows leave it at, its page gone and its id no live page's or
 folder's any more, and what replaces it is a live statement page or folder page, reached through any statement or
-card retired on the way; nothing goes round. An article moves into an address once, as a page or as a folder: a
+card retired on the way; nothing goes round. An entry moves into an address once, as a page or as a folder: a
 second move of it there, from another old address, would give it two histories, as it could not leave the address in
 between. An address has one owner: it moves once, as a page or as a folder, or is the last address of retired cards or
 of retired statements, each replaced in place by the next in the ledger's
 order (two retirements there that are not are two owners, whatever their order), and no live page or folder of
-another article takes it (the final replacement may live at its address, and move away from it once, by a row after
-the retirement, and a declassified folder keeps its own); a page or folder page with no `id` is another article; a
+another entry takes it (the final replacement may live at its address, and move away from it once, by a row after
+the retirement, and a declassified folder keeps its own); a page or folder page with no `id` is another entry; a
 page `b.md` and a folder `b/` would share one address, so no change leaves both.
 
 `python scripts/card_moves.py check [--base <commit>]` runs the part of these checks that needs no other file: each
-row's shape and the rules among the rows (an address moves once, as a page or as a folder, and is no retirement's
-once it moved; an article moves into an address once; the retirements at an address hand it on in place; no chain of
-moves or of replacements goes round, and every hop of a move keeps its article; each article has one history, its
-moves ending where its retirement says, as the kind it is retired as, or at one address if it is retired as neither;
-a card's replacements end at no retired statement and no page; what ends at a retired address is its final
-replacement; no two articles' moves end at one address, nor at one another moved away from, page and folder alike;
-every row comes after the rows it builds on), and, with `--base`, the base's frozen file and fragments unchanged,
-the stamp bound and the independence of the new fragments. It reads the ledger's files and, for the independence of
-the new fragments, which folders of `blueprint/roadmap/` the commit checked out has a folder page in, a regular
-file, from Git's tree entries alone, their names, modes and types: no file of the roadmap, and nothing else; it
-needs no package and writes nothing. CI's required `check the graph` job runs it on every pull request, with
-`--base` the merge commit's first parent, and on every merge group, with `--base` the group's base commit, and stops
-when that base cannot be read; a push to main and a manual run check the combined ledger alone, since a push carries
-fragments that merge groups checked, which may build on one another. What needs the rest of the tree is not
-required: `scripts/cards.py moves`, which the wiki job runs for the moved addresses its site keeps, also checks
-where each chain ends, what holds a moved or retired address and that an id names one article, and writes the
-receipt; `check the cards` also checks that every move since the base has its row; neither job gates a merge.
+row's shape and the rules among the rows (an address moves once, as a page or as a folder, and is no retirement's once
+it moved; an entry moves into an address once; the retirements at an address hand it on in place; no chain of moves or
+of replacements goes round, and every hop of a move keeps its entry; each entry has one history, its moves ending where
+its retirement says, as the kind it is retired as, or at one address if it is retired as neither; a card's replacements
+end at no retired statement and no page; what ends at a retired address is its final replacement; no two entries' moves
+end at one address, nor at one another moved away from, page and folder alike; every row comes after the rows it builds
+on), and, with `--base`, the base's frozen file and fragments unchanged, the stamp bound and the independence of the new
+fragments. It reads the ledger's files and, for the independence of the new fragments, which folders of
+`blueprint/roadmap/` the commit checked out has a folder page in, a regular file, from Git's tree entries alone, their
+names, modes and types: no file of the roadmap, and nothing else; it needs no package and writes nothing. CI's required
+`check the graph` job runs it on every pull request, with `--base` the merge commit's first parent, and on every merge
+group, with `--base` the group's base commit, and stops when that base cannot be read; a push to main and a manual run
+check the combined ledger alone, since a push carries fragments that merge groups checked, which may build on one
+another. What needs the rest of the tree is not required: `scripts/cards.py moves`, which the `build the wiki` job runs
+for the moved addresses its website keeps, also checks where each chain ends, what holds a moved or retired address and
+that an id names one entry, and writes the receipt; `check the cards` also checks that every move since the base has its
+row; neither job gates a merge.
 
 `python scripts/cards.py moves OUTPUT.json` checks the ledger alone, as above: the required check's rules, then each
 chain against the annotations and the roadmap as checked out, with no card or dependency check. Without `--base` it
@@ -375,16 +376,16 @@ file and the commit's fragments unchanged, and the new fragments independent, as
 from Git's trees alone, the checkout's identical files standing for the base's. It does not replay the changes since
 that commit against the new fragments' rows: that reconciliation, below, is the strict check's alone. A missing
 frozen file is an error, and so is a checkout with no commit to name; an empty ledger has no row. An id the ledger
-names must be the id of one article. Reading each input file once, it removes its output first and, only when the
+names must be the id of one entry. Reading each input file once, it removes its output first and, only when the
 ledger is valid, writes its receipt, the same with `--base` or without, schema `atlas-card-moves/v3`, through a
 temporary file: `commit`, the commit checked; `ledger_sha256`, a digest of the ledger's files it read, sha256 over
 each in logical order as its path in the repository, a NUL, its length in bytes in decimal, a NUL and its bytes;
 `annotations_sha256`, a digest of the bytes of `blueprint/links/` it read, sha256 over each `*.jsonl` file and
 `_defaults.json`, in sorted order of name, as its name, a NUL, its length in bytes (`-` for a defaults file that is
 no regular file), a NUL and its bytes; `cards`, each card by id with its folder, listing only a card whose id is an
-article id no other article has and whose folder is an address as the ledger writes one (a path below `roadmap/`
+article id no other entry has and whose folder is an address as the ledger writes one (a path below `roadmap/`
 without `.md`, `.` or `..` parts), which the hook requires too, and `cards_complete`, whether that lists every card;
-and `replacements`, the live article each retirement's replacements end at, by id, with its kind (`page` or
+and `replacements`, the live entry each retirement's replacements end at, by id, with its kind (`page` or
 `folder`) and node, each at such an address, or there is no receipt. The digests bind the receipt to the inputs it
 checked, so that a receipt of other inputs is not taken for this one; they do not vouch for its contents, which come
 from the job that makes it.
@@ -394,62 +395,60 @@ with the base's `card-moves.jsonl` and `card-moves.d/`, `--base-links` and `--re
 gives the strict check on a pull request), the check also reconciles every change since the base with one map of who
 owns what, the base's rows being published history:
 
-- an article of the base is found in the checkout by its `id`; one without an `id` by its address (an
+- an entry of the base is found in the checkout by its `id`; one without an `id` by its address (an
   `id` given in place), else by its declaration when exactly one page credits it on each side, else by
-  Git's rename of its file, which never overrides a known `id` or declaration; two articles never become
+  Git's rename of its file, which never overrides a known `id` or declaration; two entries never become
   one;
 - the rows of the new fragments are replayed in the ledger's order from the base: each moves what its old address
-  holds at that point, with that article's `id`, or, for an article that had none, an `id` no article of the base or
+  holds at that point, with that entry's `id`, or, for an entry that had none, an `id` no entry of the base or
   of the ledger ever had, and a folder row moves the folder alone; a retirement names the card's or the statement's
   address at that point, and a statement it retires was a statement page of the base; once retired, the address is
   free, so that the replacement may move in by a later row, never by an earlier one;
-- afterwards every article stands where the rows leave it and keeps its `id`: an article of the base that
+- afterwards every entry stands where the rows leave it and keeps its `id`: an entry of the base that
   is gone, with no row moving or retiring it, is an error, since its old address would lead nowhere (a page that
   moved with its folder but has no row of its own included); a statement a row retires is matched by Git's rename
   to nothing, since its replacements may take its prose; an address that changed hands is a retired card's or
-  statement's, held by its final replacement; a new article takes an `id` no article ever had;
+  statement's, held by its final replacement; a new entry takes an `id` no entry ever had;
 - but the folder page of an emptied plain folder, one that holds no page at any depth once the change is made (no
   file a page row can name, whatever folder pages are left below it; hidden files and directories, which render
   leaves out, hold none), may go with no row of its own when the file itself is removed, not its annotation row
-  alone; no other article, page or folder, nor any file holds its address; a row of the ledger, the frozen file's
-  or a fragment's, published or new, leaves an address below it; and the site keeps a route for its old address,
-  which the check finds by replaying the ledger with the site hook's own resolution on render's index of the
+  alone; no other entry, page or folder, nor any file holds its address; a row of the ledger, the frozen file's
+  or a fragment's, published or new, leaves an address below it; and the website keeps a route for its old address,
+  which the check finds by replaying the ledger with the website hook's own resolution on render's index of the
   checkout, built from Autoform's graph of it as render builds it (a folder whose folder page says
-  `published: false`, which render leaves out of the site, is left out with all it holds). A warning then says
+  `published: false`, which render leaves out of the website, is left out with all it holds). A warning then says
   where that route leads, as a row says it (a folder row, or the retirement of the card the folder was) or as the
-  hook infers it, in the ledger's order. Otherwise its folder page stays: another article holding its address is
-  said, and with no row below it the check says its old address would lead nowhere only when the site would keep
+  hook infers it, in the ledger's order. Otherwise its folder page stays: another entry holding its address is
+  said, and with no row below it the check says its old address would lead nowhere only when the website would keep
   no route for it either;
 - every card of the base that is no card any more, gone or declassified, has its retirement (a
   declassified folder may keep its `id` as a plain folder).
 
 ## Reading
 
-The site shows each card on its folder page. `build the wiki` derives the card data itself: after
-`lean-facts` and before render, it runs `scripts/cards.py rollup build/cards.json` on its own checkout with
-the extraction and the Mathlib registry it has just made, the inputs of `check the cards` but for the moves
-since the base commit, which only that job checks. The rollup removes its output first and writes it only once the strict check
-passes, whole, through a temporary file; an output inside `blueprint/` or the `--base-links` folder, one that
-is one of its inputs, a symbolic link or no regular file is refused before anything is touched. A card error
-cannot fail the job, which the step delays by at most
-its ten-minute timeout: it leaves
-no card data, the site shows no card but keeps every moved address, and `check the cards` reports the error.
-In a step of its own beside it, independent of the strict check, the job runs `scripts/cards.py moves
-build/card-moves.json` after removing any earlier receipt ([Move ledger](#move-ledger)). The hook itself is site
-code: its tests (`scripts/test_card_pages.py`) run with the wiki job's other tests, so a regression in it fails
-that job, as a change to any other part of the site does.
+The website shows each card on its folder page. `build the wiki` derives the card data itself: after `lean-facts` and
+before render, it runs `scripts/cards.py rollup build/cards.json` on its own checkout with the extraction and the
+Mathlib registry it has just made, the inputs of `check the cards` but for the moves since the base commit, which only
+that job checks. The rollup removes its output first and writes it only once the strict check passes, whole, through a
+temporary file; an output inside `blueprint/` or the `--base-links` folder, one that is one of its inputs, a symbolic
+link or no regular file is refused before anything is touched. A card error cannot fail the job, which the step delays
+by at most its ten-minute timeout: it leaves no card data, the website shows no card but keeps every moved address, and
+`check the cards` reports the error. In a step of its own beside it, independent of the strict check, the job runs
+`scripts/cards.py moves build/card-moves.json` after removing any earlier receipt ([Move ledger](#move-ledger)). The
+hook itself is website code: its tests (`scripts/test_card_pages.py`) run with the `build the wiki` job's other tests,
+so a regression in it fails that job, as a change to any other part of the website does.
 
 `website/hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
 receipt of the commit being built whose digests are those of the ledger's files it reads (the frozen file must
 exist, and every entry of `scripts/card-moves.d/` be a fragment) and of `blueprint/links/` as it is now, which shows the receipt refers to the current inputs, and only when every address
-resolves to a page the site publishes, a retired card's folder or statement's page that is gone leading to the
+resolves to a page the website publishes, a retired card's folder or statement's page that is gone leading to the
 folder or page the receipt gives its last replacement.
 They need no card data. The hook shows card data only when `build/cards.json` is an `atlas-cards/v1` rollup of the
-commit being built that names only pages the site publishes and whose parts agree where they restate one another:
+commit being built that names only pages the website publishes and whose parts agree where they restate one another:
 each status with its statement's row in the `pages` table, each count with what it counts, and the clusters
 with the strongly connected parts of `uses`; only with the moved addresses; and only when its cards are, folder
 for folder, the receipt's, and the receipt lists them all. These checks catch a rollup that contradicts itself,
-the site or the ledger check; they cannot tell a consistent rollup from the true one, which is the strict check's
+the website or the ledger check; they cannot tell a consistent rollup from the true one, which is the strict check's
 work. So a card error never costs a moved address, and card data never changes where one leads.
 
 When the hook shows neither, or has nothing to show, as on a commit with no card and no moved address, every page
@@ -458,7 +457,7 @@ log says what is not shown and why, at INFO since `mkdocs build --strict` fails 
 Actions so do a workflow annotation (a warning for card data, an error for moved addresses) and a line of the job
 summary. Blueprint Pages nonetheless publishes nothing when the moved addresses
 are not kept: a later step then fails `build the wiki`, on a pull request too,
-before the site is kept or uploaded, so the last published site stays.
+before the website is kept or uploaded, so the last published website stays.
 
 A card's folder page shows, before its first section, a block with:
 
@@ -479,7 +478,7 @@ The block is plain HTML, styled by `website/theme/stylesheets/atlas-cards.css`: 
 as it is, and the explorer shows it in the page's reading.
 
 Every address the move ledger retired keeps leading to its page. The hook resolves them all at once, by replaying
-the ledger backwards from the pages the site publishes: each row's old address takes the place of its new one, so
+the ledger backwards from the pages the website publishes: each row's old address takes the place of its new one, so
 every address a statement or a folder ever had is followed through every row after it, in order. A folder row moves
 the folder alone, as the move ledger says, so no address is inferred from what a folder holds, and a page added to a
 folder after it moved gets no old address. A retired card's folder that is gone leads to the live card its
@@ -491,7 +490,7 @@ plain or transparent alike, and its page keeps its address, with the old anchors
 while its old explorer page, which render no longer writes, leads to that page, which loads the explorer's rewrite
 table; what is bound to it leads to it, and
 a retirement may be replaced by it. Such a folder holds its own address but not those above it: a folder gone above
-it still gets its fallback. A folder page the site source has though render does not index it is kept as well, and
+it still gets its fallback. A folder page the website source has though render does not index it is kept as well, and
 what is bound to it leads to the nearest folder above it whose page render publishes, since the explorer cannot
 select it. No explorer link to an address render publishes, whatever holds it, is rewritten.
 The replay keeps apart what held each folder address at each
@@ -499,7 +498,7 @@ point of the history and the route each old folder address keeps. What a folder 
 folder is its route, whatever their order in the ledger, and no fallback replaces it; a folder that no row speaks of
 keeps the fallback taken first in the history. A fallback stays bound to what held the address above it when it was
 taken. A card's retirement says what the fallback in place at its folder leads to, and every fallback bound to that
-one, at any depth, follows, unless a folder that a row said or the site had at that point lies between. A folder
+one, at any depth, follows, unless a folder that a row said or the website had at that point lies between. A folder
 row changes what holds its two addresses: a fallback taken below them after the change keeps what held the address
 then, and a gone folder below them that is used before the change takes its fallback again, from what held the
 address before it. So a fallback never follows a later or earlier holder of its parent's path. The same resolution

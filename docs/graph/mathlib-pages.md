@@ -1,36 +1,36 @@
 # Mathlib pages
 
-The full site, which the workflow keeps as the `blueprint-site-full` artifact
+The full website, which the workflow keeps as the `blueprint-site-full` artifact
 for hosting outside GitHub Pages, has a page for every Mathlib module of the
-graph's Mathlib layer ([`mathlib-layer.md`](mathlib-layer.md)), grouped by the
-topics of `scripts/taxonomy.json`, and links the ATLAS statements to the
+graph's Mathlib layer ([`mathlib-layer.md`](../mathlib-layer.md)), grouped by
+the topics of `scripts/taxonomy.json`, and links the ATLAS statements to the
 Mathlib declarations they use. `scripts/build_mathlib_pages.py` writes it from
-the built site and the layer's `mathlib-graph` artifact of the same revision.
-Like the layer, these pages are build outputs and are never committed: they
-are about 1 GB of generated HTML. GitHub Pages, which publishes sites of up to
-1 GB, gets the full site with its pages and the project map's data stored
-gzipped ([BLUEPRINT.md](BLUEPRINT.md#the-github-pages-copy)).
+the built website and the layer's `mathlib-graph` artifact of the same revision.
+Like the layer, these pages are build outputs and are never committed: they are
+about 1 GB of generated HTML. GitHub Pages, which publishes sites of up to 1 GB,
+gets the full website with its pages and the project map's data stored gzipped
+([The GitHub Pages copy](../infra/website.md#the-github-pages-copy)).
 
 ## What a page shows
 
 Each declaration of a module gets one block, in source order: its kind, its
 name, a link to its source line at the pinned Mathlib revision, its signature,
 its docstring, the declarations its statement uses and those its proof uses,
-the declarations that use it, the ATLAS articles that use it (the layer's
-bridge edges), and the ATLAS article that restates it, if one credits it with
+the declarations that use it, the ATLAS pages that use it (the layer's
+bridge edges), and the ATLAS page that restates it, if one credits it with
 `mathlib: true`. Uses are the layer's edges. As a display choice, used
 instances are listed by name without links, after the other uses; instances
 are nodes like any other and have their own blocks. The declarations and
-articles that use a declaration are counted by whether they use it in their
+pages that use a declaration are counted by whether they use it in their
 statement or only in their proof, and up to 20 of each list are shown. A
 declaration that a build has no page for is still named, and its name links to
 its pinned source line.
 
-Docstrings are rendered as Markdown with code blocks and the site's formulas,
+Docstrings are rendered as Markdown with code blocks and the website's formulas,
 without raw HTML, and keep only `http`, `https` and `mailto` links; a name in
 code that is a declaration with a page links to it.
 
-Pages, by site path:
+Pages, by website path:
 
 | Path | Page |
 |---|---|
@@ -62,7 +62,7 @@ exact name: the `name` of a row of the layer's `nodes.jsonl.gz`. Data that
 names one stores the name in a field named `mathlib` and the revision in
 `mathlib_rev`; there is no other identifier, and no URL is stored.
 
-Article prose links to a declaration's source line at the pinned revision, with
+Page prose links to a declaration's source line at the pinned revision, with
 its exact name as the link's title:
 
 ```markdown
@@ -71,7 +71,7 @@ its exact name as the link's title:
 
 `python scripts/mathlib_link.py GRAPH NAME...` prints such links from the
 `mathlib-graph` artifact and refuses a name that is not a node. The address
-works on every site, with or without Mathlib pages. Do not link with a custom
+works on every website, with or without Mathlib pages. Do not link with a custom
 `mathlib:` scheme, which Autoform refuses to publish, or with the Mathlib
 documentation's lookup address, which fails for declarations renamed upstream
 since the pin.
@@ -81,13 +81,14 @@ since the pin.
 - A link whose title is a declaration and whose address is written exactly as
   that declaration's source line at the pinned revision points to its Mathlib
   page. One that disagrees with its title is reported and left as written;
-  `--strict-links`, as a pull request's build runs it, fails the build on it.
-  A pull request builds the site when it changes the wiki, among others
-  ([GitHub Actions and publication](BLUEPRINT.md#github-actions-and-publication)).
+  `--strict-links`, as a pull request's build runs it, fails the build on it. A
+  pull request builds the website when it changes the graph, among others
+  ([GitHub Actions and
+  publication](../infra/website.md#github-actions-and-publication)).
 - The links that Autoform's Lean code blocks make to Mathlib's documentation
   point to the Mathlib page when they name a declaration that has one, and stay
   as written otherwise. Links to the documentation elsewhere are left alone.
-- A statement box whose article credits a Mathlib declaration (status
+- A statement box whose page credits a Mathlib declaration (status
   `mathlib`) links the credited name to its page; a credited name that is not a
   node is reported.
 - A statement box lists the Mathlib declarations its Lean statement and proof
@@ -96,13 +97,13 @@ since the pin.
 - The home page links to the Mathlib pages, and the search index gets one entry
   per Mathlib page.
 
-Everything about ATLAS that the build shows comes from the built site itself.
-An article counts only where the site publishes it: its catalog entry
+Everything about ATLAS that the build shows comes from the built website itself.
+A page counts only where the website publishes it: its catalog entry
 (`dependencies/index.json`) must lead to a page that has exactly one statement
-box with the article's id whose heading carries the entry's anchor, or, for an
-article that is its own page, to that page. Its title, address and Lean names
-come from that entry; nothing is read from the blueprint sources, so an article
-the site does not publish is never named, credited or counted.
+box with the page's id whose heading carries the entry's anchor, or, for a
+page that is its own page, to that page. Its title, address and Lean names
+come from that entry; nothing is read from `blueprint/`, so a page
+the website does not publish is never named, credited or counted.
 
 `check` restores each changed ATLAS page from the built one, by removing what
 the build added and putting back the links it changed, and requires the
@@ -119,7 +120,7 @@ module, at its scope path, and a topic's page when the topic has at least two
 modules, at `<to>/<slugify(title)>`. A route is local to `mathlib/`, and
 `mathlib/<route>/` and `mathlib/<route>/index.html` serve the same page or
 notice; `outside` is never a route. The record in `scripts/mathlib-moves.d/`
-says where some index pages went, and the full site keeps a notice at each
+says where some index pages went, and the full website keeps a notice at each
 recorded route that no page holds. The record is small and reviewed, and its
 completeness is advisory: a move without a row gets no notice.
 
@@ -222,7 +223,7 @@ universe inputs, the check also prints, as advice that never fails: the index
 routes that vanish without a row, the routes whose owner changes, and topics
 of one scope that share a folder name.
 
-A pull request that changes the record alone does not build the site, so it
+A pull request that changes the record alone does not build the website, so it
 carries in its text the receipt of `python scripts/build_mathlib_pages.py
 check-moves --base <base> --graph <graph>` for its exact head, which reviewers
 check against the pull request and the CI artifact; the daily build judges its
@@ -273,11 +274,11 @@ redirects only when that page shares a module with what the route held:
   index enclosing the last route reached, with a warning.
 
 A notice is never indexed and is out of the search index, the navigation and
-the counts; it counts in the site's size and files. The GitHub Pages copy
+the counts; it counts in the website's size and files. The GitHub Pages copy
 stores it gzipped like any page, so there it redirects only with JavaScript,
 once inflated. `build` writes the notices and lists under `moves` in its
 report the honoured and refused rows with their reasons and what each route
-shows in the built site, the head, the base and the graph; `check` judges
+shows in the built website, the head, the base and the graph; `check` judges
 the record again and requires a notice, exactly as its row gives it, at each
 honoured route no page holds and no other notice, each notice's link, refresh,
 canonical and script naming one address. On a pull request, with
@@ -288,7 +289,7 @@ record never fails `build`.
 
 ## Building
 
-After the site and the layer are built:
+After the website and the layer are built:
 
 ```sh
 python -m unittest scripts.test_build_mathlib_pages
@@ -296,19 +297,13 @@ python scripts/build_mathlib_pages.py build site mathlib-graph site-full
 python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 ```
 
-`build` needs the site's MkDocs environment, since MkDocs renders each page's
-chrome with the site's theme, and refuses a layer of another ATLAS revision
-than the site's. The workflow's `build the Mathlib pages` job runs the tests,
-builds and checks the full site, keeping `main`'s for three days as the
+`build` needs the website's MkDocs environment, since MkDocs renders each page's
+chrome with the website's theme, and refuses a layer of another ATLAS revision
+than the website's. The workflow's `build the Mathlib pages` job runs the tests,
+builds and checks the full website, keeping `main`'s for three days as the
 `blueprint-site-full` artifact, then packs and checks the GitHub Pages copy
-([BLUEPRINT.md](BLUEPRINT.md#the-github-pages-copy)) and uploads it as a second
-Pages artifact, `github-pages-full`, once `scripts/pages_size.sh` has measured
-it as the upload packs it: at most 950 MB. Deployment publishes the wiki job's
-site, packed the same way, as soon as it is built; then, if the Mathlib pages
-job succeeded, the `publish the full site` job publishes the packed full site
-in its place. The two come from the same run, and each publishes only over a
-site of the run's commit or of one of its ancestors, failing otherwise, so a
-later run's site is never replaced by an earlier one's. Runs of the workflow
-from before that check have no such guard: do not re-run their deployment. A
-failed, cancelled or timed-out Mathlib pages job leaves the wiki job's site
+([The GitHub Pages copy](../infra/website.md#the-github-pages-copy)) and uploads
+it as a second Pages artifact, `github-pages-full`, once `scripts/pages_size.sh`
+has measured it as the upload packs it: at most 950 MB. [GitHub Actions and
+publication](../infra/website.md#github-actions-and-publication) says when it is
 published.
