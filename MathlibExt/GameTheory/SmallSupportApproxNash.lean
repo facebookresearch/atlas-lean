@@ -16,6 +16,8 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import MathlibExt.Analysis.Convex.StdSimplexWeights
+import MathlibExt.GameTheory.StackelbergCommitment
 
 /-!
 # Small-support approximate Nash equilibria
@@ -50,6 +52,9 @@ profile, which is a Nash equilibrium.
   arXiv:1801.00734v3 (the version read): §1.4.1, Theorem 1.15 and its proof idea.
 * Y. Mansour, *Computational game theory*, Tel Aviv University, Spring 2003/04, Lecture 5 (scribe
   notes by N. Sharkov and I. Nabriski) (the version read): Theorem 5.1.
+* É. Tardos and V. V. Vazirani, *Basic solution concepts and computational issues*, in
+  *Algorithmic Game Theory*, Cambridge University Press (2007), 3–28 (the version read: the chapter
+  as posted by Tardos): Exercise 1.6, which poses an $O(\log n)$ form without proof.
 * R. J. Lipton, E. Markakis and A. Mehta, *Playing large games using simple strategies*, EC 2003
   (not read).
 -/
@@ -212,23 +217,6 @@ private theorem bilinPayoff_single_left (C : K → L → ℝ) (k : K) (y : StdSi
   classical
   simp [bilinPayoff, Finsupp.single_apply]
 
--- The payoff of a mixed row against a pure column.
-private theorem bilinPayoff_single_right (C : K → L → ℝ) (x : StdSimplex ℝ K) (l : L) :
-    bilinPayoff C x (StdSimplex.single l) = ∑ k, x.weights k * C k l := by
-  classical
-  simp [bilinPayoff, Finsupp.single_apply]
-
--- The strategy with the given weights.
-private noncomputable def ofWeights (f : K → ℝ) (hf : ∀ k, 0 ≤ f k) (hs : ∑ k, f k = 1) :
-    StdSimplex ℝ K where
-  weights := Finsupp.equivFunOnFinite.symm f
-  nonneg k := by simpa using hf k
-  total := by simpa [Finsupp.sum_fintype] using hs
-
-private theorem ofWeights_weights (f : K → ℝ) (hf : ∀ k, 0 ≤ f k) (hs : ∑ k, f k = 1) (k : K) :
-    (ofWeights f hf hs).weights k = f k := by
-  simp [ofWeights]
-
 -- Summing against the multiplicities of a sample is summing over the sample.
 private theorem sum_mul_count [DecidableEq L] {k : ℕ} (s : Fin k → L) (f : L → ℝ) :
     ∑ l, f l * ((univ.val.map s).count l : ℝ) = ∑ t, f (s t) := by
@@ -279,16 +267,6 @@ private theorem col_eq_of_pos {M N : Type*} [Fintype M] [Fintype N] {A B : M →
   rw [← sum_mul, y.total_of_fintype, one_mul] at hsum
   exact lt_irrefl _ hsum
 
-omit [Fintype K] [Fintype L] in
--- A strategy has a pure strategy of positive weight.
-private theorem exists_weights_pos [Finite K] (x : StdSimplex ℝ K) : ∃ k, 0 < x.weights k := by
-  have := Fintype.ofFinite K
-  by_contra h
-  push Not at h
-  have := x.total_of_fintype
-  have : ∑ k, x.weights k ≤ 0 := sum_nonpos fun k _ => h k
-  linarith
-
 -- On at most one pure strategy, the weight of the support is everything.
 private theorem sum_eq_of_card_le_one (x : StdSimplex ℝ K) (hK : Fintype.card K ≤ 1) {k : K}
     (f : K → ℝ) : ∑ k', x.weights k' * f k' = f k := by
@@ -314,7 +292,9 @@ private theorem exists_good_samples (C : M → N → ℝ) (hC : ∀ i j, C i j �
       ∀ i, |∑ t, C i (s t) - k * ∑ j, C i j * y.weights j| ≤ k * ε / 2 := by
   rcases le_or_gt n 1 with hn | hn
   · -- One column: the sample repeats it.
-    obtain ⟨j₀, hj₀⟩ := exists_weights_pos y
+    obtain ⟨j₀, hj₀⟩ := y.support_weights_nonempty
+    replace hj₀ : 0 < y.weights j₀ :=
+      (y.weights_nonneg j₀).lt_of_ne' (Finsupp.mem_support_iff.1 hj₀)
     refine ⟨fun _ => j₀, fun _ => hj₀, fun i => ?_⟩
     have h := sum_eq_of_card_le_one y (hN.trans hn) (k := j₀) (fun j => C i j)
     have h' : ∑ j, C i j * y.weights j = C i j₀ := by
@@ -363,21 +343,29 @@ Here approximate equilibria are additive (`IsAdditiveApproxBimatrixNash`), and N
 `IsBimatrixNash`.
 
 Source's version: Roughgarden states it for $n \times n$ games with $O((\log n)/\varepsilon^2)$
-samples and proves it by sampling from an exact Nash equilibrium, by Chernoff bounds for the payoff
-of each pure strategy against the sampled strategy of the other player, within $\varepsilon/2$, and
-by the best-response property of the strategies in the support. Mansour's notes state it with
-supports of size $(12/\varepsilon^2) \log n$ and prove it by Chernoff bounds and a union bound,
-bounding the payoff of the sampled pair as well. Both attribute it to Lipton, Markakis and Mehta
-(EC 2003), not read. Here the bound comes from Hoeffding's inequality for the $2n$ events of each
-player; this derivation, the strategy sets of different sizes and the case $n \le 1$ are derived
-here.
+samples, notes that padding reduces strategy sets of different sizes to this case (footnote 27),
+and proves it by sampling from an exact Nash equilibrium, by Chernoff bounds for the payoff of each
+pure strategy against the sampled strategy of the other player, within $\varepsilon/2$, and by the
+best-response property of the strategies in the support. Mansour's notes state it with supports
+of size $(12/\varepsilon^2) \log n$ and prove it with the Hoeffding bound for variables in
+$[0, 1]$, which they call a Chernoff bound, and a union bound, bounding the payoff of the sampled
+pair as well. Tardos and Vazirani pose a form with supports of size $O(\log n)$, the constant
+depending on $\varepsilon$, as an exercise, without proof. Roughgarden attributes the theorem to
+Lipton, Markakis and Mehta (EC 2003, not read), whose paper Mansour's course page lists as the
+lecture's reading. Here the proof follows Roughgarden's route, with Hoeffding's inequality at
+accuracy $\varepsilon/2$ and a union bound over the $2n$ tail events of each player; the case
+$n \le 1$ is derived here.
 
 Source: T. Roughgarden, *Complexity theory, game theory, and economics: the Barbados lectures*,
 Foundations and Trends in Theoretical Computer Science 14(3–4) (2020), 222–407; numbering of
 arXiv:1801.00734v3 (the version read), <https://arxiv.org/abs/1801.00734>: §1.4.1, Theorem 1.15
 and its proof idea (pp. 20–21). Y. Mansour, *Computational game theory*, Tel Aviv University,
 Spring 2003/04, Lecture 5, scribe notes by N. Sharkov and I. Nabriski (the version read),
-<https://www.cs.tau.ac.il/~mansour/course_games/scribe/lecture5.pdf>: Theorem 5.1 (p. 6). -/
+<https://www.cs.tau.ac.il/~mansour/course_games/scribe/lecture5.pdf>: Theorem 5.1 (p. 6).
+É. Tardos and V. V. Vazirani, *Basic solution concepts and computational issues*, in N. Nisan,
+T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
+University Press (2007), 3–28 (the version read: the chapter as posted by Tardos,
+<https://www.cs.cornell.edu/~eva/agtchap1.pdf>): Exercise 1.6 (p. 27). -/
 public theorem exists_multiset_isAdditiveApproxBimatrixNash [DecidableEq M] [DecidableEq N]
     (A B : M → N → ℝ)
     (hA : ∀ i j, A i j ∈ Set.Icc (0 : ℝ) 1) (hB : ∀ i j, B i j ∈ Set.Icc (0 : ℝ) 1)
@@ -407,10 +395,10 @@ public theorem exists_multiset_isAdditiveApproxBimatrixNash [DecidableEq M] [Dec
     have := sum_mul_count s₂ (fun _ => (1 : ℝ))
     simp only [one_mul, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at this
     rw [← sum_div, hm₂, this, div_self hkR.ne']
-  set x' := ofWeights (fun i => (m₁.count i : ℝ) / k) (fun i => by positivity) hcount₁
-  set y' := ofWeights (fun j => (m₂.count j : ℝ) / k) (fun j => by positivity) hcount₂
-  have hx' : ∀ i, x'.weights i = m₁.count i / k := ofWeights_weights _ _ _
-  have hy' : ∀ j, y'.weights j = m₂.count j / k := ofWeights_weights _ _ _
+  set x' := StdSimplex.ofWeights (fun i => (m₁.count i : ℝ) / k) (fun i => by positivity) hcount₁
+  set y' := StdSimplex.ofWeights (fun j => (m₂.count j : ℝ) / k) (fun j => by positivity) hcount₂
+  have hx' : ∀ i, x'.weights i = m₁.count i / k := StdSimplex.ofWeights_weights _ _ _
+  have hy' : ∀ j, y'.weights j = m₂.count j / k := StdSimplex.ofWeights_weights _ _ _
   refine ⟨m₁, m₂, hcard₁, hcard₂, fun i hi => ?_, fun j hj => ?_, x', y', hx', hy', ?_⟩
   · obtain ⟨t, -, rfl⟩ := Multiset.mem_map.1 hi
     exact hs₁ t
