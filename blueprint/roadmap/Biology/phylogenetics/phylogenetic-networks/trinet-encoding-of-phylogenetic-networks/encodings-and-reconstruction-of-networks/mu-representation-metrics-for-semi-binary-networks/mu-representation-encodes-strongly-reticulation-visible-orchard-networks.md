@@ -17,7 +17,8 @@ is a metric on semi-binary strongly reticulation-visible orchard networks.
 ## Depends on
 
 - [Orchard networks and cherry picking](../../../orchard-phylogenetic-networks/orchard-networks-and-cherry-picking.md)
-- [Modified μ-representation encodes semi-binary stack-free orchard networks](modified-mu-representation-encodes-semi-binary-stack-free-orchard-networks.md)
+- [Semi-binary stack-free orchard networks: μ* encoding](semi-binary-stack-free-orchard-networks-encoding.md)
+- [Non-binary stack-free orchards: μ* encoding fails](non-binary-stack-free-orchards-encoding-fails.md)
 
 ## Expansion
 

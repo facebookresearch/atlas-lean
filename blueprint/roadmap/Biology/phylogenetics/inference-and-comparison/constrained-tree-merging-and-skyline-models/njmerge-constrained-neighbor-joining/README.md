@@ -13,4 +13,5 @@ Neighbor joining run under constraint trees on pairwise disjoint leaf subsets, u
 - [Initial State](initial-state.md)
 - [Run](run.md)
 - [NJMerge returns the true tree on nearly additive input](njmerge-returns-the-true-tree-on-nearly-additive-input.md)
-- [Statistical consistency of NJMerge divide-and-conquer pipelines](statistical-consistency-of-njmerge-divide-and-conquer-pipelines.md)
+- [NJMerge pipelines are consistent under GTR](njmerge-pipelines-are-consistent-under-gtr.md)
+- [NJMerge pipelines are consistent under the MSC](njmerge-pipelines-are-consistent-under-the-msc.md)
