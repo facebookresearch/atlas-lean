@@ -148,17 +148,23 @@ theorem tnse_site_ne_of_col {x y x' y' : ℤ} (h : x ≠ x') : (![x, y] : Site 2
 theorem tnse_site_ne_of_row {x y x' y' : ℤ} (h : y ≠ y') : (![x, y] : Site 2) ≠ ![x', y'] := by
   intro he; exact h (by have := congrFun he 1; simpa using this)
 
-theorem tnse_horizEdge_nonbridge {R : ℕ} {x y : ℤ}
+/-- If all four corners `(x, y)`, `(x + 1, y)`, `(x, y + 1)`, `(x + 1, y + 1)` of a unit square lie
+in the box `[-R, R]²`, then they give a three-step detour
+`(x, y), (x, y + 1), (x + 1, y + 1), (x + 1, y)` in `boxInduce R` for the horizontal edge
+`{(x, y), (x + 1, y)}`: that edge lies in the box graph, the three detour steps are adjacencies,
+and none of them equals the edge. -/
+private theorem tnse_unitSquare_detour {R : ℕ} {x y : ℤ}
     (hx : x.natAbs ≤ R) (hx1 : (x + 1).natAbs ≤ R) (hy : y.natAbs ≤ R) (hy1 : (y + 1).natAbs ≤ R) :
-    tnse_IsNonBridgeEdge (boxInduce R)
-      s((⟨![x, y], mem_box2 hx hy⟩ : ↥(box 2 R)),
-        (⟨![x + 1, y], mem_box2 hx1 hy⟩ : ↥(box 2 R))) := by
-  refine tnse_grid_edge_nonbridge_of_detour (boxInduce R)
-    (a' := ⟨![x, y + 1], mem_box2 hx hy1⟩) (b' := ⟨![x + 1, y + 1], mem_box2 hx1 hy1⟩)
-    (by rw [SimpleGraph.mem_edgeSet]; exact boxInduce_adj _ _ (hadj_step x y))
-    (boxInduce_adj _ _ (vadj_step x y))
-    (boxInduce_adj _ _ (hadj_step x (y + 1)))
-    (boxInduce_adj _ _ (vadj_step (x + 1) y).symm) ?_ ?_ ?_
+    let p00 : ↥(box 2 R) := ⟨![x, y], mem_box2 hx hy⟩
+    let p10 : ↥(box 2 R) := ⟨![x + 1, y], mem_box2 hx1 hy⟩
+    let p01 : ↥(box 2 R) := ⟨![x, y + 1], mem_box2 hx hy1⟩
+    let p11 : ↥(box 2 R) := ⟨![x + 1, y + 1], mem_box2 hx1 hy1⟩
+    s(p00, p10) ∈ (boxInduce R).edgeSet ∧
+      (boxInduce R).Adj p00 p01 ∧ (boxInduce R).Adj p01 p11 ∧ (boxInduce R).Adj p11 p10 ∧
+      s(p00, p01) ≠ s(p00, p10) ∧ s(p01, p11) ≠ s(p00, p10) ∧ s(p11, p10) ≠ s(p00, p10) := by
+  refine ⟨by rw [SimpleGraph.mem_edgeSet]; exact boxInduce_adj _ _ (hadj_step x y),
+    boxInduce_adj _ _ (vadj_step x y), boxInduce_adj _ _ (hadj_step x (y + 1)),
+    boxInduce_adj _ _ (vadj_step (x + 1) y).symm, ?_, ?_, ?_⟩
   · rw [Ne, Sym2.eq_iff, not_or]
     refine ⟨fun ⟨_, h2⟩ => ?_, fun ⟨h1, _⟩ => ?_⟩
     · exact tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h2)
@@ -171,6 +177,14 @@ theorem tnse_horizEdge_nonbridge {R : ℕ} {x y : ℤ}
     refine ⟨fun ⟨h1, _⟩ => ?_, fun ⟨_, h2⟩ => ?_⟩
     · exact tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h1)
     · exact tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h2)
+
+theorem tnse_horizEdge_nonbridge {R : ℕ} {x y : ℤ}
+    (hx : x.natAbs ≤ R) (hx1 : (x + 1).natAbs ≤ R) (hy : y.natAbs ≤ R) (hy1 : (y + 1).natAbs ≤ R) :
+    tnse_IsNonBridgeEdge (boxInduce R)
+      s((⟨![x, y], mem_box2 hx hy⟩ : ↥(box 2 R)),
+        (⟨![x + 1, y], mem_box2 hx1 hy⟩ : ↥(box 2 R))) := by
+  obtain ⟨hab, h1, h2, h3, hne1, hne2, hne3⟩ := tnse_unitSquare_detour hx hx1 hy hy1
+  exact tnse_grid_edge_nonbridge_of_detour (boxInduce R) hab h1 h2 h3 hne1 hne2 hne3
 
 omit [DecidableEq V] in
 theorem tnse_deleteList_adj_of_notMem {A : SimpleGraph V} {c d : V} (h : A.Adj c d) :
@@ -268,30 +282,12 @@ theorem tnse_singleHorizEdge_treeFreeDetour {R : ℕ} {x y : ℤ}
   intro e he
   rw [List.mem_singleton] at he
   subst he
-  obtain ⟨a, b, _, hab, hr⟩ := tnse_horizEdge_nonbridge hx hx1 hy hy1
-  refine ⟨⟨![x, y], mem_box2 hx hy⟩, ⟨![x + 1, y], mem_box2 hx1 hy⟩,
+  obtain ⟨hab, h1, h2, h3, hne1, hne2, hne3⟩ := tnse_unitSquare_detour hx hx1 hy hy1
+  exact ⟨⟨![x, y], mem_box2 hx hy⟩, ⟨![x + 1, y], mem_box2 hx1 hy⟩,
     ⟨![x, y + 1], mem_box2 hx hy1⟩, ⟨![x + 1, y + 1], mem_box2 hx1 hy1⟩, rfl,
-    by rw [SimpleGraph.mem_edgeSet]; exact boxInduce_adj _ _ (hadj_step x y),
-    boxInduce_adj _ _ (vadj_step x y), boxInduce_adj _ _ (hadj_step x (y + 1)),
-    boxInduce_adj _ _ (vadj_step (x + 1) y).symm, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Ne, Sym2.eq_iff, not_or]
-    exact ⟨fun ⟨_, h2⟩ => tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h2),
-      fun ⟨h1, _⟩ => tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h1)⟩
-  · rw [Ne, Sym2.eq_iff, not_or]
-    exact ⟨fun ⟨h1, _⟩ => tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h1),
-      fun ⟨h1, _⟩ => tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h1)⟩
-  · rw [Ne, Sym2.eq_iff, not_or]
-    exact ⟨fun ⟨h1, _⟩ => tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h1),
-      fun ⟨_, h2⟩ => tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h2)⟩
-  · rw [List.mem_singleton, Sym2.eq_iff, not_or]
-    exact ⟨fun ⟨_, h2⟩ => tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h2),
-      fun ⟨h1, _⟩ => tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h1)⟩
-  · rw [List.mem_singleton, Sym2.eq_iff, not_or]
-    exact ⟨fun ⟨h1, _⟩ => tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h1),
-      fun ⟨h1, _⟩ => tnse_site_ne_of_row (by omega) (Subtype.ext_iff.mp h1)⟩
-  · rw [List.mem_singleton, Sym2.eq_iff, not_or]
-    exact ⟨fun ⟨h1, _⟩ => tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h1),
-      fun ⟨_, h2⟩ => tnse_site_ne_of_col (by omega) (Subtype.ext_iff.mp h2)⟩
+    hab, h1, h2, h3, hne1, hne2, hne3,
+    fun h => hne1 (List.mem_singleton.mp h), fun h => hne2 (List.mem_singleton.mp h),
+    fun h => hne3 (List.mem_singleton.mp h)⟩
 
 theorem tnse_box_minus_singleHorizEdge_connected_orderFree {R : ℕ} {x y : ℤ}
     (hx : x.natAbs ≤ R) (hx1 : (x + 1).natAbs ≤ R) (hy : y.natAbs ≤ R) (hy1 : (y + 1).natAbs ≤ R) :
