@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.GameTheory.SimpleGame
 public import MathlibExt.GameTheory.SocialChoice.Arrow
+public import MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014LocalToGlobalColouringHolds
 public import Mathlib.Probability.Distributions.SetBernoulli
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Defs.Filter
@@ -20,9 +21,13 @@ A simple game on a set `N` of voters is a cooperative game `v : CoopGame N` with
 `MathlibExt.GameTheory.SimpleGame`: every coalition is worth `0` or `1`, the empty coalition `0`
 and the grand coalition `1`, and a coalition is winning (`IsWinning`) if it is worth `1`. Following
 Kalai, this module defines strong games, the probability `P_p` that a random coalition wins, the
-social preference of a game on profiles of strict total orders, tournaments, the image of the
-social welfare function of a game, and two properties of sequences of games on varying sets of
-voters: asymptotically complete aggregation of information and complete social indeterminacy.
+social preference of a game on profiles of strict total orders, the image of the social welfare
+function of a game, and two properties of sequences of games on varying sets of voters:
+asymptotically complete aggregation of information and complete social indeterminacy. Tournaments
+are those of the graph library,
+`MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted.IsTournament`, a predicate on a
+digraph `G` (`G.Adj` irreflexive and, for distinct vertices, exactly one of the two edges); a
+relation `T` on a type `A` is read as the digraph `⟨T⟩ : Digraph A`, whose adjacency is `T`.
 
 ## Main definitions
 
@@ -30,8 +35,6 @@ voters: asymptotically complete aggregation of information and complete social i
 * `winProb v p`: `P_p(v)`, for finitely many voters and `p ∈ [0, 1]`, the probability that
   `v(S) = 1` when the random coalition `S` contains each voter independently with probability
   `p`, under Mathlib's `setBernoulli`.
-* `IsTournament T`: `T` is irreflexive and, for distinct `a` and `b`, exactly one of `T a b` and
-  `T b a` holds.
 * `socialPreference v R`: the social preference `F_v(R)` of the profile `R`, in which `a` is
   preferred to `b` exactly when the coalition of the voters who prefer `a` to `b` is winning.
 * `socialWelfareImage v A`: the image of `F_v`, the relations `F_v(R)` on `A` over all profiles.
@@ -41,7 +44,8 @@ voters: asymptotically complete aggregation of information and complete social i
 
 ## Main results
 
-* `isTournament_socialPreference`: the social preference of a strong simple game is a tournament.
+* `isTournament_socialPreference`: the social preference of a strong simple game, read as a
+  digraph, is a tournament.
 * `winProb_eq_sum`: on a finite set of voters and for a game whose coalitions are worth `0` or
   `1`, `P_p(v) = ∑_S p^|S| (1 - p)^(|N| - |S|) v(S)`.
 
@@ -69,8 +73,10 @@ empty coalition loses.
 
 Profiles are `MathlibExt.GameTheory.SocialChoice.ArrowWanted.Profile`, a strict total order for
 each voter, read as in `MathlibExt.GameTheory.SocialChoice.Arrow`: `(R i).lt a b` means that
-voter `i` prefers `a` to `b`. The existing `IsTournament` of
-`MathlibExt.Combinatorics.Digraph.TransitiveSubtournament` is stated on `Fin n` only.
+voter `i` prefers `a` to `b`. Tournaments reuse the graph library's
+`MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted.IsTournament`, stated for a
+digraph on any type of vertices, rather than the `IsTournament` of
+`MathlibExt.Combinatorics.Digraph.TransitiveSubtournament`, which is stated on `Fin n` only.
 
 ## References
 
@@ -89,6 +95,7 @@ namespace MathlibExt.GameTheory.SocialChoice.SocialIndeterminacy
 
 open MathlibExt.GameTheory.ShapleyValue MathlibExt.GameTheory.SimpleGame
 open MathlibExt.GameTheory.SocialChoice.ArrowWanted
+open MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted (IsTournament)
 open MeasureTheory ProbabilityTheory unitInterval Filter Topology
 
 variable {N : Type*}
@@ -120,17 +127,6 @@ candidates, as the probability that the first candidate is elected when each vot
 candidate with probability $p$ and for the other with probability $1 - p$, independently. -/
 noncomputable def winProb [Finite N] (v : CoopGame N) (p : I) : ℝ :=
   setBer((Set.univ : Set N), p).real {S | IsWinning v S}
-
-/-- **Tournament.** A relation $T$ on a type $A$ is a tournament if $T(a, a)$ holds for no
-$a \in A$ and, for any two distinct $a, b \in A$, exactly one of $T(a, b)$ and $T(b, a)$ holds.
-
-Source: introduced here, for the asymmetric relations of G. Kalai, *Social Indeterminacy*,
-Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version, Center for the Study of
-Rationality, Hebrew University, Discussion Paper 362 (June 2004), p. 3, where they are stated on a
-finite set $X$, as the binary relations $R$ such that every pair of elements $x, y$ of $X$ is
-ascribed one and only one of $x R y$ and $y R x$. -/
-def IsTournament {A : Type*} (T : A → A → Prop) : Prop :=
-  (∀ a, ¬ T a a) ∧ ∀ a b, a ≠ b → (T a b ↔ ¬ T b a)
 
 /-- **Social preference of a game.** Let $N$ be a set of voters, $v$ a cooperative game on $N$,
 which assigns a real number $v(S)$ to each coalition $S \subseteq N$, with $v(\emptyset) = 0$,
@@ -197,7 +193,7 @@ Definition 1.4, p. 7, where they are stated for sequences of strong simple games
 $k(m)$ for each number $m$ of alternatives and each asymmetric relation on a set of $m$
 alternatives. -/
 def LeadsToCompleteSocialIndeterminacy {N : ℕ → Type*} (v : ∀ k, CoopGame (N k)) : Prop :=
-  ∀ (A : Type) [Finite A] (T : A → A → Prop), IsTournament T →
+  ∀ (A : Type) [Finite A] (T : A → A → Prop), IsTournament (⟨T⟩ : Digraph A) →
     ∃ k₀, ∀ k ≥ k₀, T ∈ socialWelfareImage (v k) A
 
 /-- **The social preference of a strong simple game is a tournament.** Let $N$ be a set of
@@ -214,7 +210,8 @@ profile, and this rule describes such a function by a strong simple game, in G. 
 Indeterminacy*, Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version, Center
 for the Study of Rationality, Hebrew University, Discussion Paper 362 (June 2004), p. 7. -/
 theorem isTournament_socialPreference {A : Type*} {v : CoopGame N} (hv : IsSimple v)
-    (hs : IsStrong v) (R : Profile A N) : IsTournament (socialPreference v R) := by
+    (hs : IsStrong v) (R : Profile A N) :
+    IsTournament (⟨socialPreference v R⟩ : Digraph A) := by
   refine ⟨fun a => ?_, fun a b hab => ?_⟩
   · simp only [socialPreference, IsWinning, (R _).irrefl, Set.ofPred_false, v.empty]
     norm_num
