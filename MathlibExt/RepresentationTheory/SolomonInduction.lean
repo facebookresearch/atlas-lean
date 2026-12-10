@@ -320,15 +320,8 @@ omit hq in
 private theorem mem_of_orderOf_coprime {H C : Subgroup G} (hpow : ∀ h ∈ H, ∃ n : ℕ, h ^ q ^ n ∈ C)
     {y : G} (hy : y ∈ H) (hcop : (orderOf y).Coprime q) : y ∈ C := by
   obtain ⟨n, hn⟩ := hpow y hy
-  have hcop' : (orderOf y).Coprime (q ^ n) := Nat.Coprime.pow_right n hcop
-  obtain ⟨u, v, huv⟩ := (Nat.isCoprime_iff_coprime.2 hcop'.symm)
-  have : y = (y ^ q ^ n) ^ u := by
-    rw [← zpow_natCast, ← zpow_mul]
-    have e : ((q ^ n : ℕ) : ℤ) * u = 1 - v * orderOf y := by push_cast at huv ⊢; linarith
-    rw [e, zpow_sub, zpow_one, zpow_mul, zpow_natCast]
-    simp []
-  rw [this]
-  exact C.zpow_mem hn u
+  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime (Nat.Coprime.pow_right n hcop).symm
+  exact hk ▸ C.pow_mem hn k
 
 omit [Fintype G] in
 private theorem orderOf_conj' (y z : G) : orderOf (y⁻¹ * z * y) = orderOf z := by
@@ -480,10 +473,8 @@ private theorem exists_isHyper_not_dvd [Finite G] (x : G) :
   set c₀ : G := xr ^ v with hc₀
   have hc₀C : c₀ ∈ C := by rw [hC]; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) v
   have hxdec : x = gq * c₀ := by
-    rw [hgq, hc₀, hxr, ← zpow_natCast x m', ← zpow_natCast x qa, ← zpow_mul, ← zpow_mul,
-      ← zpow_add]
-    have : (m' : ℤ) * u + (qa : ℤ) * v = 1 := by linarith [huv]
-    rw [this, zpow_one]
+    rw [hgq, hc₀, hxr, ← zpow_natCast x m', ← zpow_natCast x qa, ← zpow_mul' x u (m' : ℤ),
+      ← zpow_mul' x v (qa : ℤ), ← zpow_add, huv, zpow_one]
   have hgq_pow : gq ^ qa = 1 := by
     rw [← zpow_natCast gq, hgq, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← pow_mul,
       Nat.mul_comm, hmm, hm, pow_orderOf_eq_one, one_zpow]
