@@ -136,7 +136,7 @@ theorem coefficientDiagonal_proj (e : FramedSquareZeroExtension S M)
       ((e.pushout φ).baerSumRep (e.pushout ψ)).proj = e.proj :=
   (e.coefficientDiagonal φ ψ).comm
 
-/-- The actual mapped kernel element has coefficient coordinate `φ(m) + ψ(m)`. -/
+/-- The mapped kernel element has coefficient coordinate $\varphi(m) + \psi(m)$, where $m$ is the framed coordinate of the source kernel element. -/
 theorem coefficientDiagonal_frame (e : FramedSquareZeroExtension S M)
     (φ ψ : M.carrier →ₗ[↥S] N.carrier) (x : ↥e.ker)
     (hx : (e.coefficientDiagonal φ ψ).hom x.val ∈

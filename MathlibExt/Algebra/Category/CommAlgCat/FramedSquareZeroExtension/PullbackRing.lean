@@ -15,7 +15,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
 # Pullback algebras of framed square-zero extensions
 
 For a framed extension E→S and a k-algebra map f : S′→S, the pullback algebra
-consists of pairs `(a, s′)` satisfying `proj(a) = f(s′)`. Its projection to S′
+consists of pairs $(a, s')$ satisfying $\operatorname{proj}(a) = f(s')$. Its projection to S′
 is surjective because the original projection is surjective. Its kernel has
 zero second coordinate and first coordinate in the original square-zero kernel.
 
@@ -131,7 +131,7 @@ theorem basePullbackHom_ext (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
   · exact congrArg (fun q : Z ⟶ e.E => q.hom z) h₁
   · exact congrArg (fun q : Z ⟶ S' => q.hom z) h₂
 
-/-- Compatible algebra maps define the unique map into the literal pullback algebra. -/
+/-- Compatible algebra maps define a map into the literal pullback algebra. -/
 def basePullbackLift (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
     {Z : CommAlgCat.{u} k} (a : Z ⟶ e.E) (b : Z ⟶ S')
     (h : a ≫ e.proj = b ≫ f) : Z ⟶ e.basePullbackRing f :=
