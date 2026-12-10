@@ -16,8 +16,9 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 
 The distance distribution counts ordered pairs of codewords at each Hamming distance, normalized
 by the size of the code. It applies to arbitrary finite binary codes, not only linear codes. For a
-linear code, subtraction identifies the fiber over each codeword with the codewords of the
-specified weight.
+linear code, the bijection `(x, y) ↦ (y, x - y)` identifies the fiber over each codeword with
+codewords of the specified weight. Only diagonal pairs contribute at distance zero. The pairwise
+condition in the minimum-distance criterion is vacuous for an empty or singleton code.
 
 ## References
 
@@ -35,13 +36,21 @@ open scoped BigOperators
 
 variable {n : ℕ}
 
-/-- For a finite binary code `C`, its distance distribution at `i` is the rational count of ordered
-pairs of codewords of `C` at Hamming distance `i`, divided by `C.card`. For the empty code every
-coefficient is zero, since division by zero is defined to be zero in `ℚ`. -/
+/-- The distance distribution of a finite binary code `C` at `i` is the rational count of
+ordered codeword pairs at Hamming distance `i`, divided by `C.card`. Every coefficient of the
+empty code is zero.
+
+Source: P. Delsarte, *An algebraic approach to the association schemes of coding theory* (1973),
+inner distribution in the Hamming scheme; J. I. Hall, *Notes on Coding Theory*, §9.1, distance
+enumerator. The empty-code clause is derived here from division by zero in `ℚ`. -/
 def distanceDistribution (C : Finset (Fin n → ZMod 2)) (i : ℕ) : ℚ :=
   (((C ×ˢ C).filter fun p => hammingDist p.1 p.2 = i).card : ℚ) / C.card
 
-/-- Every coefficient of the distance distribution of `C` is nonnegative. -/
+/-- Every coefficient of the distance distribution of a finite binary code `C` is nonnegative.
+
+Source: P. Delsarte, *An algebraic approach to the association schemes of coding theory* (1973),
+inner distribution; see the normalized count in J. I. Hall, *Notes on Coding Theory*, §9.1.
+The empty-code case is derived here. -/
 theorem distanceDistribution_nonneg (C : Finset (Fin n → ZMod 2)) (i : ℕ) :
     0 ≤ distanceDistribution C i :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
@@ -50,15 +59,21 @@ private theorem card_dist_zero (C : Finset (Fin n → ZMod 2)) :
     ((C ×ˢ C).filter fun p => hammingDist p.1 p.2 = 0).card = C.card := by
   simpa only [hammingDist_eq_zero, ← Finset.diag_eq_filter] using (Finset.diag_card C)
 
-/-- In a nonempty code `C`, the distance distribution at zero is one: only diagonal pairs
-contribute. -/
+/-- For a nonempty finite binary code `C`, the distance distribution at zero is one.
+
+Source: P. Delsarte, *An algebraic approach to the association schemes of coding theory* (1973),
+inner distribution; see the normalized count in J. I. Hall, *Notes on Coding Theory*, §9.1. -/
 theorem distanceDistribution_zero (C : Finset (Fin n → ZMod 2)) (hC : C.Nonempty) :
     distanceDistribution C 0 = 1 := by
   have hn : (C.card : ℚ) ≠ 0 := by exact_mod_cast ne_of_gt hC.card_pos
   rw [distanceDistribution, card_dist_zero, div_self hn]
 
-/-- For a binary code `C` of length `n`, the distance distribution summed over distances
-`0, …, n` equals the number of codewords. This includes the empty code. -/
+/-- For a finite binary code `C` of length `n`, the distance distribution summed over
+`0, …, n` equals the number of codewords, including when `C` is empty.
+
+Source: P. Delsarte, *An algebraic approach to the association schemes of coding theory* (1973),
+inner distribution; see the distance enumerator in J. I. Hall, *Notes on Coding Theory*, §9.1.
+The empty-code case is derived here. -/
 theorem sum_distanceDistribution (C : Finset (Fin n → ZMod 2)) :
     ∑ i ∈ Finset.range (n + 1), distanceDistribution C i = (C.card : ℚ) := by
   have h : (C ×ˢ C).card = ∑ i ∈ Finset.range (n + 1),
@@ -80,9 +95,12 @@ private theorem distanceDistribution_eq_zero_iff (C : Finset (Fin n → ZMod 2))
       simp [he]
   · exact Or.inl
 
-/-- Every pair of distinct codewords of `C` is at Hamming distance at least `d` precisely when
-its distance distribution vanishes at every positive distance less than `d`. The pairwise
-condition is vacuous for an empty or singleton code. -/
+/-- The distance distribution of a finite binary code `C` vanishes at every positive distance
+below `d` if and only if every pair of distinct codewords has Hamming distance at least `d`.
+
+Source: P. Delsarte, *An algebraic approach to the association schemes of coding theory* (1973),
+inner distribution; see the distance enumerator in J. I. Hall, *Notes on Coding Theory*, §9.1.
+The empty-code case is derived here. -/
 theorem distanceDistribution_vanish_iff (C : Finset (Fin n → ZMod 2)) (d : ℕ) :
     (∀ i, 0 < i → i < d → distanceDistribution C i = 0) ↔
       ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y := by
@@ -99,9 +117,12 @@ theorem distanceDistribution_vanish_iff (C : Finset (Fin n → ZMod 2)) (d : ℕ
     have hne : p.1 ≠ p.2 := fun he => hi.ne' (hd.symm.trans (hammingDist_eq_zero.mpr he))
     exact (not_le_of_gt hid) (hd ▸ h p.1 hp'.1 p.2 hp'.2 hne)
 
-/-- If `S` enumerates the codewords of a binary linear code, its distance distribution at `i`
-is the number of elements of `S` of Hamming weight `i`. The bijection sends `(x, y)` to
-`(y, x - y)`. -/
+/-- If the finite set `S` consists of exactly the codewords of a binary linear code `C`, the
+distance distribution of `S` at `i` is the number of codewords in `S` of Hamming weight `i`.
+
+Source: F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes* (1977),
+"Dual Codes and Their Weight Distribution"; J. I. Hall, *Notes on Coding Theory*, §9.1, equality
+of the distance and weight enumerators for linear codes. -/
 theorem distanceDistribution_eq_weightCount (C : LinearCode (ZMod 2) (Fin n))
     (S : Finset (Fin n → ZMod 2)) (hS : ∀ x, x ∈ S ↔ x ∈ C) (i : ℕ) :
     distanceDistribution S i = ((S.filter fun x => hammingNorm x = i).card : ℚ) := by
