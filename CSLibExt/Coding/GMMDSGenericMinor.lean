@@ -27,7 +27,9 @@ over $F$ in each remaining position. Every minor on $k$ distinct columns is a no
 The size assumptions retain the usual MDS setting: selecting the columns already forces $k\le n$,
 and the determinant of the empty minor is $1$.
 
-Source: S. Lovett, [*MDS matrices over small fields: a proof of the GM-MDS conjecture*](https://arxiv.org/abs/1803.02523), §1, p. 2, condition $(\star)$ and the paragraph following it. -/
+Source: S. Lovett, [*MDS matrices over small fields: A proof of the GM-MDS
+conjecture*](https://arxiv.org/pdf/1803.02523v2), arXiv:1803.02523v2 (March 2018), §1, p. 2,
+condition $(\star)$ and the following paragraph. -/
 theorem det_generic_submatrix_ne_zero (F : Type*) [Field F] {k n : ℕ}
     (_hk : 0 < k) (_hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) (hZ : IsAdmissible Z)
     (cols : Fin k ↪ Fin n) :
