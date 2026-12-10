@@ -9,6 +9,8 @@ Then the Rado number of $\sum_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c$, the least 
 
 $$(a' + 3)(a' - c) + 1.$$
 
+## Remarks
+
 The number $a(a-3)$ is even, so $a(a-3)/2$ is an integer; the value $(a' + 3)(a' - c) + 1$ is positive under either hypothesis.
 
 ## Sources
