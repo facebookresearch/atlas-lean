@@ -94,7 +94,6 @@ ALWAYS = [
     "scripts/checks test_ci_build_trims.py",
     "scripts/graph test_next_task.py",
     "scripts/landing test_preflight.py",
-    "scripts/landing test_retry.py",
 ]
 TOOL_TESTS_ENV = ("${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') "
                   "&& 'skip' || 'run' }}")

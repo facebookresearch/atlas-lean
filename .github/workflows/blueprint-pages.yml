@@ -304,7 +304,6 @@ jobs:
           sparse-checkout: |
             /*
             !/v1/
-            !/Atlas/
           sparse-checkout-cone-mode: false
 
       # On a pull request, the commit this job tests, as a notice that can be read where the job's
@@ -405,7 +404,6 @@ jobs:
           sparse-checkout: |
             /*
             !/v1/
-            !/Atlas/
           sparse-checkout-cone-mode: false
 
       # On a pull request, the commit this job tests, as a notice that can be read where the job's
@@ -859,7 +857,6 @@ jobs:
           sparse-checkout: |
             /*
             !/v1/
-            !/Atlas/
           sparse-checkout-cone-mode: false
 
       - name: Read the reviewed Autoform pin
@@ -1089,7 +1086,6 @@ jobs:
           sparse-checkout: |
             /*
             !/v1/
-            !/Atlas/
           sparse-checkout-cone-mode: false
 
       - name: Install uv
@@ -1186,7 +1182,6 @@ jobs:
           sparse-checkout: |
             /*
             !/v1/
-            !/Atlas/
           sparse-checkout-cone-mode: false
 
       # On a pull request, the commit this job tests, as a notice that can be read where the job's

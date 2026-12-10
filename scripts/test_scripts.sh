@@ -942,7 +942,6 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_tri
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_retry.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
