@@ -22,7 +22,7 @@ import MathlibExt.GameTheory.FairCostSharingComputations
 player `i : Fin k`, straight to the sink, or its own feeder, of cost `0`, to a hub and then the
 trunk, of cost `1 + ε`, from the hub to the sink. The edge costs are shared equally among the
 players using them. In the directed network the unique pure Nash equilibrium, for `ε > 0`, has
-every player on its bypass and costs the harmonic number `H_k`, while the optimum costs
+every player on its bypass and costs the harmonic number `H_k`, while the all-trunk profile costs
 `1 + ε`, so the bound `H_k` on the price of stability of fair connection games is tight. In the
 undirected network every player can reach the cheapest bypass through the hub, and the price of
 stability is `1`.
@@ -569,8 +569,8 @@ are `i : Fin k`, and `i` is the player $i + 1$ of this description.
    optimal social cost, and the pure Nash price of stability is $1$.
 
 Source's version: Roughgarden and Tardos give the directed network for arbitrarily small
-$\varepsilon > 0$ and show that its unique Nash equilibrium is all bypasses, of cost $H_k$, while
-the optimum is $1 + \varepsilon$; they ask for the price of stability of the undirected network,
+$\varepsilon > 0$ and show that its unique Nash equilibrium is all bypasses, of cost $H_k$; they ask
+for the price of stability of the undirected network,
 and Tardos and Wexler note that it falls to $1$ when the edges are undirected. The case
 $\varepsilon = 0$ and the socially optimal equilibrium of the undirected network are derived here.
 
