@@ -26,6 +26,13 @@ rewards are `1`-subgaussian.
 * `regret_etc_two_le`: with two arms of gap `Δ = |μ_0 - μ_1| > 0` and the exploration budget
   `m = tunedBudget n Δ`, `R_n ≤ min (n Δ, Δ + (4 / Δ) (1 + max (0, log (n Δ² / 4))))` for every
   horizon `n` (equation (6.6)).
+
+## References
+
+* T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+  DOI 10.1017/9781108571401; authors' online edition
+  <https://tor-lattimore.com/downloads/book/book.pdf>, Section 6.1: Algorithm 1 and Theorem 6.1
+  with (6.1)–(6.2), p. 92, and (6.3)–(6.6), p. 93.
 -/
 
 @[expose] public section
@@ -241,9 +248,10 @@ the horizon $n = 0$. Explore-then-commit commits here to the least arm of larges
 exploration rounds (`etcArm`), where the source breaks ties arbitrarily. In Lean, the arms are
 `Fin k`, the source's arm $i$ being `i - 1`, and $e^x$ is `Real.exp x`.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, free online edition
-<https://tor-lattimore.com/downloads/book/book.pdf>, Section 6.1, Theorem 6.1 (states it for
-$1 \le m \le n / k$). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401; authors' online edition
+<https://tor-lattimore.com/downloads/book/book.pdf>, Section 6.1, Theorem 6.1, p. 92 (states it
+for $1 \le m \le n / k$, for explore-then-commit as in Algorithm 1, p. 92). -/
 theorem regret_etc_le [NeZero k] {ν : StochasticBandit k}
     (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i)) {m n : ℕ}
     (hn : m * k ≤ n) :
@@ -274,9 +282,11 @@ The source states it with the first arm optimal; here either arm may be optimal.
 $\log 0 = 0$ is Lean's convention, so that $m = 1$. In Lean, the arms are `Fin 2`, the source's
 arm $i$ being `i - 1`, $\lceil x \rceil_+$ is `Nat.ceil` and $\log$ is `Real.log`.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, free online edition
-<https://tor-lattimore.com/downloads/book/book.pdf>, Section 6.1, equations (6.5) and (6.6) (state
-the bound for every $n$, for $k = 2$ with the first arm optimal and $m$ chosen as in (6.5)). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401; authors' online edition
+<https://tor-lattimore.com/downloads/book/book.pdf>, Section 6.1, equations (6.5) and (6.6),
+p. 93 (state the bound for every $n$, for $k = 2$ with the first arm optimal and $m$ chosen as in
+(6.5)). -/
 theorem regret_etc_two_le {ν : StochasticBandit 2}
     (hν : ∀ i, HasSubgaussianMGF (fun x ↦ x - ν.mean i) 1 (ν.law i))
     (hΔ : 0 < |ν.mean 0 - ν.mean 1|) (n : ℕ) :

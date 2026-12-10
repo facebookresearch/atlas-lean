@@ -25,8 +25,9 @@ stack of an arm `a` is at most that of an arm `i` with `μ_i ≤ μ_a`.
 ## References
 
 * T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
-  Section 6.1, the proof of Theorem 6.1, equation (6.3); numbering as in the authors' copy,
-  <https://tor-lattimore.com/downloads/book/book.pdf>.
+  DOI 10.1017/9781108571401; free online edition by the authors,
+  <https://tor-lattimore.com/downloads/book/book.pdf>: Section 6.1, Theorem 6.1 (p. 92) and
+  equation (6.3) in its proof (p. 93), page numbers of the free online edition.
 -/
 
 @[expose] public section
@@ -62,8 +63,11 @@ are `Fin k`, the source's arm $j$ being `j - 1`, a stack is `x : ℕ → Fin k �
 entry $X_{s+1, j+1}$, the law of the stacks is `Measure.infinitePi fun _ ↦ Measure.pi ν.law`, the
 probability is `Measure.real`, and $\hat\mu_j(0) = 0$ is Lean's `0 / 0 = 0`.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Section 6.1, the proof of
-Theorem 6.1, equation (6.3) (the authors' copy). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401; free online edition by the authors,
+<https://tor-lattimore.com/downloads/book/book.pdf>, Section 6.1: Theorem 6.1 (p. 92) and
+equation (6.3) in its proof (p. 93), page numbers of the free online edition (states the bound
+for a $1$-subgaussian bandit, an optimal arm $a$ and $1 \le m \le n / k$). -/
 theorem measureReal_empMean_le_empMean_le_exp
     (hν : ∀ j, HasSubgaussianMGF (fun x ↦ x - ν.mean j) 1 (ν.law j)) {a i : Fin k}
     (hΔ : 0 ≤ ν.mean a - ν.mean i) (m : ℕ) :

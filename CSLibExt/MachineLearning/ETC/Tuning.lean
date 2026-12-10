@@ -15,8 +15,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 For two arms with suboptimality gap `Δ` and horizon `n`, Lattimore and Szepesvári (*Bandit
 Algorithms*, §6.1, Eq. (6.5)) choose the number `m` of explorations of each arm of the
-explore-then-commit policy as the maximum of `1` and `(4 / Δ²) log (n Δ² / 4)`, up to rounding.
-This module defines that choice, rounded up to a natural number, and proves bounds on `m Δ` and on
+explore-then-commit policy as `max 1 ⌈(4 / Δ²) log (n Δ² / 4)⌉`. This module defines that choice
+as a natural number for every natural `n` and real `Δ`, and proves bounds on `m Δ` and on
 `n Δ exp (-m Δ² / 4)` for it. It defines no bandit, policy or regret.
 
 ## Main results
@@ -45,11 +45,11 @@ $x \le 0$), $\log$ is the natural logarithm with $\log 0 = 0$, and $4 / \Delta^2
 $\Delta = 0$. For $n = 0$ or $\Delta = 0$ this gives $m = 1$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
-free online edition, §6.1, Eq. (6.5) (states this choice of $m$, the maximum of $1$ and
-$\frac{4}{\Delta^2} \log \frac{n \Delta^2}{4}$, for two arms with gap $\Delta$ and horizon $n$, as
-minimising the right-hand side of Eq. (6.4) for large $n$ up to a possible rounding error); the
-rounding up to a natural number is the convention of this definition, and the source does not
-state the cases $n = 0$ and $\Delta = 0$. -/
+DOI 10.1017/9781108571401; pages of the authors' online edition,
+https://tor-lattimore.com/downloads/book/book.pdf: §6.1, Eq. (6.5), p. 93 (states the choice
+$m = \max\{1, \lceil \frac{4}{\Delta^2} \log \frac{n \Delta^2}{4} \rceil\}$ for two arms with gap
+$\Delta$ and horizon $n$); here the ceiling is taken in the natural numbers, and the formula is
+extended to $n = 0$ and $\Delta = 0$ by the conventions above. -/
 noncomputable def tunedBudget (n : ℕ) (Δ : ℝ) : ℕ :=
   max 1 ⌈4 / Δ ^ 2 * log (n * Δ ^ 2 / 4)⌉₊
 
@@ -59,7 +59,9 @@ where $\lceil x \rceil_+$ is the least natural number $k$ with $x \le k$, $\log$
 logarithm with $\log 0 = 0$, and $4 / \Delta^2 = 0$ for $\Delta = 0$. Then $1 \le m$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
-free online edition, §6.1, Eq. (6.5) (states the choice of $m$, a maximum with $1$). -/
+DOI 10.1017/9781108571401; pages of the authors' online edition,
+https://tor-lattimore.com/downloads/book/book.pdf: §6.1, Eq. (6.5), p. 93 (states the
+choice of $m$ as a maximum with $1$). -/
 theorem one_le_tunedBudget (n : ℕ) (Δ : ℝ) : 1 ≤ tunedBudget n Δ :=
   le_max_left _ _
 
@@ -86,8 +88,10 @@ natural logarithm with $\log 0 = 0$. Then
 $$m \Delta \le \Delta + \frac{4}{\Delta} \max\{0, \log \frac{n \Delta^2}{4}\}.$$
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
-free online edition, §6.1, Eqs. (6.4)–(6.6) (state the regret bound (6.6) for the choice (6.5) of
-$m$); the source does not state this inequality. -/
+DOI 10.1017/9781108571401; pages of the authors' online edition,
+https://tor-lattimore.com/downloads/book/book.pdf: §6.1, Eq. (6.4), p. 93, Eq. (6.5), p. 93,
+and Eq. (6.6), p. 93 (state the bound (6.4), the choice (6.5) of $m$ and, for it, the regret
+bound (6.6)); the source does not state this inequality separately. -/
 theorem tunedBudget_mul_le {Δ : ℝ} (hΔ : 0 < Δ) (n : ℕ) :
     (tunedBudget n Δ : ℝ) * Δ ≤ Δ + 4 / Δ * max 0 (log (n * Δ ^ 2 / 4)) := by
   have hc : (0 : ℝ) ≤ 4 / Δ ^ 2 := by positivity
@@ -119,8 +123,10 @@ $$n \Delta \exp(-\frac{m \Delta^2}{4}) \le \frac{4}{\Delta},$$
 including the case $n = 0$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
-free online edition, §6.1, Eqs. (6.4)–(6.6) (state the regret bound (6.6) for the choice (6.5) of
-$m$); the source does not state this inequality. -/
+DOI 10.1017/9781108571401; pages of the authors' online edition,
+https://tor-lattimore.com/downloads/book/book.pdf: §6.1, Eq. (6.4), p. 93, Eq. (6.5), p. 93,
+and Eq. (6.6), p. 93 (state the bound (6.4), the choice (6.5) of $m$ and, for it, the regret
+bound (6.6)); the source does not state this inequality separately. -/
 theorem mul_exp_neg_tunedBudget_le {Δ : ℝ} (hΔ : 0 < Δ) (n : ℕ) :
     n * Δ * exp (-(tunedBudget n Δ : ℝ) * Δ ^ 2 / 4) ≤ 4 / Δ := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -158,9 +164,11 @@ $k$ with $x \le k$ and $\log$ is the natural logarithm with $\log 0 = 0$. Then
 $$m \Delta + n \Delta \exp(-\frac{m \Delta^2}{4}) \le \Delta + \frac{4}{\Delta} (1 + L).$$
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
-free online edition, §6.1, Eqs. (6.4)–(6.6) (state, for the choice (6.5) of $m$, the regret bound
-(6.6), the minimum of $n \Delta$ and the right-hand side here); the source does not state this
-inequality separately. -/
+DOI 10.1017/9781108571401; pages of the authors' online edition,
+https://tor-lattimore.com/downloads/book/book.pdf: §6.1, Eq. (6.4), p. 93, Eq. (6.5), p. 93,
+and Eq. (6.6), p. 93 (state the bound (6.4), the choice (6.5) of $m$ and, for it, the regret
+bound (6.6), the minimum of $n \Delta$ and the right-hand side here); the source does not state
+this inequality separately. -/
 theorem tunedBudget_mul_add_mul_exp_le {Δ : ℝ} (hΔ : 0 < Δ) (n : ℕ) :
     (tunedBudget n Δ : ℝ) * Δ + n * Δ * exp (-(tunedBudget n Δ : ℝ) * Δ ^ 2 / 4) ≤
       Δ + 4 / Δ * (1 + max 0 (log (n * Δ ^ 2 / 4))) := by
