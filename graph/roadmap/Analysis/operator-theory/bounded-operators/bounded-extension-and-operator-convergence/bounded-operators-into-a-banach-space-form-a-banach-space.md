@@ -9,7 +9,7 @@ Then $\mathcal{B}(X, Y)$ is a Banach space for the operator norm: every sequence
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): completeness for the distance induced by the norm.
-- [Uniform and strong convergence of bounded operators](uniform-and-strong-convergence-of-operators.md): the operator norm topology.
+- [Uniform convergence of bounded operators](uniform-convergence-of-operators.md): the operator norm topology.
 
 ## Sources
 
