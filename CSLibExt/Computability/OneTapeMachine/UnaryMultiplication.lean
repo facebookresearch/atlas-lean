@@ -23,13 +23,14 @@ writing the corresponding bits from cell zero and erasing all work symbols.
 
 namespace CSLibExt.Computability.OneTapeMachine
 
-/-- **Unary multiplier with in-place output.** Symbols `3`, `4`, and `5` denote spent space,
-a tally visited in the current addition, and an accumulated product tally, respectively.
-States `0,3` select a summand, `4–7` add it, and `8–12` compact the result and clean up.
+/-- **Unary multiplier with in-place output.** Symbols $3$, $4$ and $5$ mark spent space, a tally
+visited in the current addition, and a product tally, respectively. States $0$ and $3$ select a
+summand, states $4$ through $7$ add it, and states $8$ through $12$ compact the result and erase the
+work symbols.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(b),
 printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-Our table uses symbol `0` for blank and symbols `1,2` for the bits zero and one. -/
+Symbol $0$ is blank; symbols $1$ and $2$ encode the input bits zero and one, respectively. -/
 def unaryMultiplier : Machine where
   extraSymbols := 3
   extraStates := 10
@@ -248,9 +249,10 @@ private theorem rows {w} (n m k p : ℕ)
     simpa [Nat.succ_mul, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
       ih (k + 1) (p + m) select
 
-/-- **Unary multiplication on a blank-padded tape.** Given two tally strings separated by a zero,
-the machine halts in its accepting state with the head at the origin. Only the first `n * m`
-cells are nonblank, and each contains the one bit. This includes either operand being zero.
+/-- **Unary multiplication on a blank-padded tape.** For natural numbers $n$ and $m$, start the
+machine on $n$ ones, a single zero, and $m$ ones. It halts in the accepting state with the head at
+the origin. For each integer position $i$, the cell contains a one if $0 \le i < nm$ and is blank
+otherwise. If either block is empty, the entire final tape is blank.
 
 Source: Jeff Erickson, *Models of Computation* (Fall 2016), Lecture 6, Exercise 2(b),
 printed p. 16 (PDF p. 117), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
