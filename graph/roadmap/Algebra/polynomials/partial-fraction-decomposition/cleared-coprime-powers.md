@@ -10,6 +10,6 @@ Empty products are $1$, empty sums are $0$, and $\deg 0=-\infty$.
 
 ## Sources
 
-- Guoce Xin, [*A Fast Algorithm for Partial Fraction Decompositions*](https://arxiv.org/pdf/math/0408189v1), arXiv:math/0408189v1, §2, Lemma 2.3, p. 3, and the paragraph before Lemma 2.5, p. 5, for the expansion and its uniqueness over a field with powers of monic irreducibles. The pinned statement allows monic factors that are merely pairwise coprime over a commutative ring.
+- Guoce Xin, [*A Fast Algorithm for Partial Fraction Decompositions*](https://arxiv.org/pdf/math/0408189v1), arXiv:math/0408189v1, §2, Lemma 2.3, p. 3, and the paragraph before Lemma 2.5, p. 5, for existence of the expansion over a field with positive powers of monic irreducibles. The pinned statement allows monic factors that are merely pairwise coprime over a commutative ring.
 - Joel Feldman, Andrew Rechnitzer and Elyse Yeager, [*CLP-2 Integral Calculus*](https://personal.math.ubc.ca/~CLP/CLP2/clp_2_ic_text.pdf), 16 August 2024, §1.10.2, equation (1.10.8), p. 160, and the regrouping on p. 161, for repeated real linear factors and a proper fraction; not the general coefficient-ring statement.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.eq_quo_mul_prod_pow_add_sum_rem_mul_prod_pow](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/PartialFractions.lean#L263 "Polynomial.eq_quo_mul_prod_pow_add_sum_rem_mul_prod_pow").
