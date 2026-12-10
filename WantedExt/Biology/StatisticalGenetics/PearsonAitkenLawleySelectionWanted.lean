@@ -42,6 +42,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Covariance
 public import MathlibExt.LinearAlgebra.Matrix.AitkenBlockIdentity
 public import MathlibExt.Probability.Statistics.PearsonAitkenLawleySelection
+public import Domains.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionDefs
 
 @[expose] public section
 
@@ -52,11 +53,6 @@ open scoped ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω] {p q : ℕ}
 
-
-/-- The response vector `Y = a + B X + E` of the linear regression model. -/
-def response (a : Fin q → ℝ) (B : Matrix (Fin q) (Fin p) ℝ) (X : Ω → Fin p → ℝ)
-    (E : Ω → Fin q → ℝ) (ω : Ω) : Fin q → ℝ :=
-  a + B *ᵥ X ω + E ω
 
 
 end WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted

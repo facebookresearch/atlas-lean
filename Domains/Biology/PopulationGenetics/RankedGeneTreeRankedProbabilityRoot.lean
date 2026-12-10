@@ -256,11 +256,11 @@ private theorem boundaryMass_eq_zero_of_lt {n : ℕ} (S : DatedTree n) (G : Rank
     exact refine_blocksAfter S.history (by have := e'.isLt; omega) (by omega) W hW
   · exact fits_blocksAfter_zero G S.history hn (by omega)
 
-/-- For $n\ge2$ leaves the ranked probability is
-$P(G\mid S)=\sum_{\ell=g_{n-2}}^n B_{n-2}(\ell)/H_\ell$ (Theorem 1), where $B$ is the
-mass of the prescribed prefix at the root boundary and $g$ its minimum-lineage cutoff.
-The divisor $H_\ell$ counts complete pair-merger histories of
-$\ell$ surviving lineages, not unranked topologies. -/
+/-- **Ranked gene tree probability summed from the minimum lineage count.**
+For $n\ge2$ leaves the ranked probability is $P(G\mid S)=\sum_{\ell=g_{n-2}}^n B_{n-2}(\ell)/H_\ell$
+(Theorem 1), where $B$ is the mass of the prescribed prefix at the root boundary and $g$ its
+minimum-lineage cutoff. The divisor $H_\ell$ counts complete pair-merger histories of $\ell$
+surviving lineages, not unranked topologies. -/
 public theorem rankedProbability_root {n : ℕ} (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
     rankedProbability S G = ∑ ℓ ∈ Icc (minimumLineages S G (n - 2)) n,
       boundaryMass S G (n - 2) ℓ / (Fintype.card (RankedHistory ℓ) : ℝ) := by
