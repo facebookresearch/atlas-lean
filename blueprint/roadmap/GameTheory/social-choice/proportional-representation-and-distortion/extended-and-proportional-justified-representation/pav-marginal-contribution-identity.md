@@ -12,11 +12,7 @@ and for every candidate $c \notin W$, $\mathrm{PAV}(W \cup \{c\}) - \mathrm{PAV}
 
 Removing $w$ lowers voter $i$'s term by $1/\lvert A_i \cap W\rvert$ exactly when $w \in A_i$. Summing over $w \in W$, voter $i$ contributes $\lvert A_i \cap W\rvert \cdot 1/\lvert A_i \cap W\rvert = 1$ if $A_i \cap W \ne \emptyset$ and $0$ otherwise. The formula for adding $c$ is the same computation for one candidate.
 
-## Depends on
-
-- [Approval-based committee elections](../../computational-social-choice/approval-based-committee-elections.md)
-
 ## Sources
 
-- H. Aziz, M. Brill, V. Conitzer, E. Elkind, R. Freeman, T. Walsh, "Justified Representation in Approval-Based Committee Voting", Social Choice and Welfare 48(2) (2017), arXiv:1407.8269.
-- M. Lackner, P. Skowron, "Multi-Winner Voting with Approval Preferences", SpringerBriefs in Intelligent Systems (2023), arXiv:2007.01795.
+- H. Aziz, M. Brill, V. Conitzer, E. Elkind, R. Freeman, T. Walsh, "Justified Representation in Approval-Based Committee Voting", Social Choice and Welfare 48(2) (2017) 461–485, Theorem 6 and its proof, p. 471 (the removal contributions); also arXiv:1407.8269v4, pp. 10–11.
+- M. Lackner, P. Skowron, "Multi-Winner Voting with Approval Preferences", SpringerBriefs in Intelligent Systems (2023), Section 4.2, proof of Theorem 4.3 (the addition formula), arXiv:2007.01795v5, p. 61.

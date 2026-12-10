@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/SquareWeightedOddTwoValuation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "265f9c36b20f32514af03ef2452c2d955c73ac0b1e255fd220e9f290cd13a1a5", "rationale": "Move the statement of the square-weighted constants at odd two-adic valuation from WantedExt/Combinatorics/Additive/SquareWeightedZeroSumWanted.lean and prove it using the nonzero square weight given by half the modulus. Also: Use the public weighted zero-sum witness characterization to prove both Davenport bounds."}
-  ]
-}

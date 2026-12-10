@@ -13,7 +13,7 @@
 
 - [Naive Bayes classifier](classify.md)
 - [The naive Bayes classifier maximizes the posterior](posterior-le-classify.md)
-- [Accuracy of a naive Bayes classifier](accuracy.md)
+- [Classifier accuracy under a naive Bayes model](accuracy.md)
 - [Risk of a naive Bayes classifier](risk.md)
 - [The naive Bayes classifier has maximal accuracy](accuracy-le-classify.md)
 - [The naive Bayes classifier minimizes the 0-1 risk](risk-classify-le.md)
@@ -30,14 +30,14 @@
 
 - [Feature weight in the Bernoulli naive Bayes log-odds](bernoulli-weight.md)
 - [Bias of the Bernoulli naive Bayes log-odds](bernoulli-bias.md)
-- [Log posterior odds of Bernoulli naive Bayes are affine](log-joint-sub.md)
-- [Naive Bayes with positive probabilities is logistic in its posterior](posterior-true-eq-sigmoid.md)
+- [Log joint odds of Bernoulli naive Bayes are affine](log-joint-sub.md)
+- [Logistic form of the naive Bayes posterior](posterior-true-eq-sigmoid.md)
 
 ## The multinomial model
 
 - [Parameters of a multinomial naive Bayes model](mult-params.md)
-- [Joint mass of a class and a document](joint-2.md)
-- [The log joint is linear in the word counts](log-joint-2.md)
+- [Joint mass kernel of a class and a document](joint-2.md)
+- [The log joint kernel is affine in the word counts](log-joint-2.md)
 - [Likelihood of labelled documents](likelihood-2.md)
 - [Word count in a class](word-count.md)
 - [Maximum likelihood parameters of multinomial naive Bayes](mle-2.md)

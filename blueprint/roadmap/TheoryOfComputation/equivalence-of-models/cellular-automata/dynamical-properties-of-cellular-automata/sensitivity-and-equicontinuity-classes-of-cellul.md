@@ -9,7 +9,7 @@ Let $\mathcal{E}_{qu}$, $\mathcal{S}_{ens}$ and $\mathcal{N}$ be the classes of 
 1. each of $\mathcal{E}_{qu}$, $\mathcal{S}_{ens}$ and $\mathcal{N}$ is neither recursively enumerable nor co-recursively enumerable;
 2. any two of them are recursively inseparable.
 
-For the complexity of sensitivity in dimensions one and three see the page on [sensitivity of three-dimensional cellular automata](sensitivity-of-three-dimensional-cellular-automa.md) for the jump in complexity with the dimension.
+For the complexity of sensitivity in dimensions one and three see the page on [sensitivity of three-dimensional cellular automata](sensitivity-of-three-dimensional-cellular-automa.md).
 
 ## Depends on
 
@@ -25,7 +25,11 @@ For the complexity of sensitivity in dimensions one and three see the page on [s
 
 ## Remarks
 
-The core construction turns a two-dimensional tile set $\tau$ into cellular automata whose dynamics are governed by whether $\tau$ tiles the plane: a solid phase that erodes along tiling errors spreads through a liquid phase, so that valid tilings yield configurations that block information flow. The paper builds three recursive maps: one whose image has no equicontinuous point and is sensitive exactly when $\tau$ does not tile the plane; one ("onion" construction) that is sensitive when $\tau$ does not tile and has equicontinuous points when it does; and a combination that is never sensitive and has equicontinuous points exactly when $\tau$ tiles. Since the tile sets that tile the plane form a co-recursively enumerable set that is not recursive, hence not recursively enumerable, each map transfers non-enumerability and inseparability to the corresponding pair of classes. The canonical lift of a $d$-dimensional automaton to dimension $d + 1$ preserves both properties, which extends the result from $d = 2$ to all $d \ge 2$.
+The source's version.
+
+Sablik and Theyssier, Section 5 ("Topological Classification Revisited"), Theorem 1: "For any dimension strictly greater than 1, we have the following: each of the classes $E_{qu}$, $S_{ens}$ and $N$ is neither recursively enumerable nor co-recursively enumerable; any pair of them is recursively inseparable." (list set inline) Its proof for $A = N$ and $B = S_{ens}$: "this follows by Berger's theorem [10] (the set of tile sets which can tile the plane is not recursively enumerable) and Proposition 4".
+
+Section 2 ("Definitions"), Proposition 1: "Let $F$ be a CA of dimension $d$ and let $F^{\uparrow}$ be its canonical lift to dimension $d+1$. Then we have the following: $F$ has equicontinuous points if and only if $F^{\uparrow}$ has equicontinuous points; $F$ is sensitive to initial conditions if and only if $F^{\uparrow}$ is sensitive to initial conditions." (list set inline)
 
 ## Sources
 

@@ -64,11 +64,11 @@ In two coordinates, the test module [MathlibExtTest/Analysis/Convex/StdSimplexHu
 
 ### Prerequisites
 
-This week uses the convention of `MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.LinearProgram` ([source](../../../MathlibExt/Geometry/LinearProgramming.lean), [page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/linear-program.md)): a program with $m$ variables and $n$ constraints has objective $c \in \mathbb{R}^m$, right-hand side $b \in \mathbb{R}^n$ and an $n \times m$ matrix $A$. (The namespace name is historical; the statements below are proved.)
+This week uses the convention of `MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.LinearProgram` ([source](../../../MathlibExt/Geometry/LinearProgramming.lean), [page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)): a program with $m$ variables and $n$ constraints has objective $c \in \mathbb{R}^m$, right-hand side $b \in \mathbb{R}^n$ and an $n \times m$ matrix $A$. (The namespace name is historical; the statements below are proved.)
 
-- `.feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/feasible.md)) $= \{x : Ax \le b,\ x \ge 0\}$; `.mem_feasible_iff`; `.objective` $x = c \cdot x$.
-- `.convex_feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/convex-feasible.md)), `.isClosed_feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/is-closed-feasible.md)) and `.isCompact_feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/is-compact-feasible.md)), which assumes `Bornology.IsBounded lp.feasible`.
-- `MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.simplex_algorithm` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/simplex-algorithm.md)): if the feasible region is nonempty and bounded, some feasible point maximizes the objective and is an extreme point. Despite its name, it states existence of an optimal vertex and nothing about pivoting.
+- `.feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/feasible.md)) $= \{x : Ax \le b,\ x \ge 0\}$; `.mem_feasible_iff`; `.objective` $x = c \cdot x$.
+- `.convex_feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/convex-feasible.md)), `.isClosed_feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/is-closed-feasible.md)) and `.isCompact_feasible` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/is-compact-feasible.md)), which assumes `Bornology.IsBounded lp.feasible`.
+- `MathlibExt.Geometry.LinearProgrammingWanted.ConvexGeometry.simplex_algorithm` ([page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/simplex-algorithm.md)): if the feasible region is nonempty and bounded, some feasible point maximizes the objective and is an extreme point. Despite its name, it states existence of an optimal vertex and nothing about pivoting.
 - In the same `LinearProgram` namespace ([source](../../../MathlibExt/Geometry/LinearProgramming/FreeVariables.lean)): `feasible_eq_inter_orthant`, `feasible_eq_stacked`, `splitVar`, `splitFree`, `image_splitVar_feasible_splitFree`, `isOptimal_splitFree_iff` and `isOptimal_posNegSplit`, and the objective-comparison lemma `isMaxOn_splitFree_iff`.
 
 ### Lesson
@@ -115,7 +115,7 @@ From this week on, the convention is that of `MathlibExt.Analysis.Convex.LPWeakD
 
 $$\text{(P)}\ \max\{c \cdot x : x \ge 0,\ Ax \le b\}, \qquad \text{(D)}\ \min\{b \cdot y : y \ge 0,\ A^{\mathsf T} y \ge c\}.$$
 
-- `MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality` ([source](../../../MathlibExt/Analysis/Convex/LinearProgrammingWeakDuality.lean), [page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/weak-linear-programming-duality.md)): for feasible $x$ and $y$, $c \cdot x \le b \cdot y$.
+- `MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality` ([source](../../../MathlibExt/Analysis/Convex/LinearProgrammingWeakDuality.lean), [page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)): for feasible $x$ and $y$, $c \cdot x \le b \cdot y$.
 
 ### Lesson
 
@@ -157,7 +157,7 @@ The workshop program is the test module of week 9 (`welfare_le_nine` and `reject
 
 ### Prerequisites
 
-- `MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality` ([source](../../../MathlibExt/Analysis/Convex/LinearProgrammingDuality.lean), [page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)): if some $x \ge 0$ has $Ax \le b$ and $c \cdot x$ is bounded above over all such $x$, there are a primal-feasible $x$ and a dual-feasible $y$ with $c \cdot x = b \cdot y$.
+- `MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality` ([source](../../../MathlibExt/Analysis/Convex/LinearProgrammingDuality.lean), [page](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)): if some $x \ge 0$ has $Ax \le b$ and $c \cdot x$ is bounded above over all such $x$, there are a primal-feasible $x$ and a dual-feasible $y$ with $c \cdot x = b \cdot y$.
 - `MathlibExt.Analysis.Convex.LPCertificate.feasible_pair_equal_objectives_optimal` ([source](../../../MathlibExt/Analysis/Convex/LinearProgrammingCertificate.lean), [page](../../../blueprint/roadmap/Analysis/not-yet-classified/feasible-pair-equal-objectives-optimal.md)): a feasible pair with equal objectives is optimal for both problems.
 - `MathlibExt.Analysis.Convex.LPDuality.dualityGap_eq_slackProducts` and `MathlibExt.Analysis.Convex.LPDuality.objectives_eq_iff_complementarySlackness` ([source](../../../MathlibExt/Analysis/Convex/LinearProgrammingSlackness.lean)): the gap identity below, and the equivalence of equal objectives with complementary slackness for a feasible pair.
 
@@ -185,7 +185,7 @@ using optimality of $x^*$, the equal pair, optimality of $y^*$ (a minimization),
 
 *Where the hypotheses fail.* (i) *Unbounded primal:* one variable, $A = (-1)$, $b = 1$, $c = 1$. Every $x \ge 0$ is feasible and $c \cdot x = x$ is unbounded, so the boundedness hypothesis of strong duality fails. The dual asks for $y \ge 0$ with $-y \ge 1$, which is impossible; weak duality already predicted this, since a dual-feasible $y$ would bound the primal. (ii) *Both infeasible:* $A = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, $b = (-1, -1)$, $c = (1, 1)$. Adding the primal constraints gives $0 \le -2$, and adding the dual constraints $y_1 - y_2 \ge 1$, $-y_1 + y_2 \ge 1$ gives $0 \ge 2$. Strong duality's feasibility hypothesis fails and the theorem says nothing.
 
-*What is and is not credited.* The roadmap page [Complementary slackness and the feasibility–boundedness trichotomy](../../../blueprint/roadmap/Geometry/convex-geometry/linear-programming/complementary-slackness-and-the-lp-trichotomy.md) states four parts. The lemmas of this week prove part (i), complementary slackness. Part (ii) follows from weak duality, part (iii) is the attainment of strong duality, and part (iv) needs the Farkas alternative, which this course does not formalize. The compound page remains a planned page; these lemmas are not a proof of it.
+*What is and is not credited.* The roadmap page [Complementary slackness and the feasibility–boundedness trichotomy](../../../blueprint/roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/complementary-slackness-and-the-lp-trichotomy.md) states four parts. The lemmas of this week prove part (i), complementary slackness. Part (ii) follows from weak duality, part (iii) is the attainment of strong duality, and part (iv) needs the Farkas alternative, which this course does not formalize. The compound page remains a planned page; these lemmas are not a proof of it.
 
 ### Warm-up
 
