@@ -4,6 +4,7 @@ Let $k$ be an algebraically closed field, $n$ a natural number, $\mathfrak a$ an
 
 ## Depends on
 
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Remarks

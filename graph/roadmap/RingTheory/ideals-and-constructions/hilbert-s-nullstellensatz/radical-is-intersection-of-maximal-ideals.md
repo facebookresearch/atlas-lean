@@ -10,6 +10,7 @@ where $\mathfrak m$ runs through all maximal ideals of $R$ containing $\mathfrak
 
 ## Depends on
 
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 

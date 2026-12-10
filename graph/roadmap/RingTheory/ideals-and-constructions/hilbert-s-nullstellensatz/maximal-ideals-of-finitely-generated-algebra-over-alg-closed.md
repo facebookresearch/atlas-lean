@@ -4,6 +4,7 @@ Let $k$ be an algebraically closed field and let $R = k[x_1, \dots, x_n]$ be a $
 
 ## Depends on
 
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
 
 ## Proof depends on
