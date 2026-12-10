@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DiophantineApproximation/ThreeGap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cad7b6bffea63b53c308e92b8ff1127efbddcd32c93046c7a3a58f3e0ab2ac2e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: Expose the positivity and two fractional-part subtraction lemmas with the existing statements expressed using Int.fract and the existing proofs. Also: State the fractional-part difference lemmas for arbitrary real operands and the irrational-multiple positivity lemma with implicit determined arguments, under descriptive names in Int. Also: proof refactor — reuse Mathlib fract addition lemmas in ThreeGap (quality pass); no statement or docstring changes.", "upstream_sha256": "9b0b41e0cfe4a50a5aec08f7a11d0bb35f1939e220d8c79fc2a01155e68d31ac"}
+  ]
+}
