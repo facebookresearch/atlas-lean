@@ -26067,6 +26067,7 @@
   "WantedExt/Biology/ModalTablesWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Upstream regulator inference on causal graphs"},
   "WantedExt/Biology/ModularityWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/MoietyVectorsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Conserved moieties from atom transitions"},
+  "WantedExt/Biology/MultitypeResistanceWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/MomentRatioGammaWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "SKAT variance-component test"},
   "Domains/Biology/Dynamics/MonomolecularNetworks": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/MonomorphicInvasionFrontsWanted": {"to": "Biology/population-dynamics", "title": "Phenotype-structured population models"},
