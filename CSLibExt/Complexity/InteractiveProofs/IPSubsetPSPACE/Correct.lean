@@ -488,4 +488,88 @@ theorem exec_ENC {L Wd : ℕ} {x : List Bool} {ps : List (List Bool × List Bool
       List.replicate_succ, *]
 
 
+/-- **Valid transcripts.** At most `rnd` message–reply pairs, every entry of length at most
+`cap`. -/
+def Valid (cap rnd : ℕ) (ps : List (List Bool × List Bool)) : Prop :=
+  ps.length ≤ rnd ∧ ∀ e ∈ tr ps, e.length ≤ cap
+
+/-- **Size of the saved locals of one level.** `sblk cap Wd = 4 * cap + 4 * Wd + 12`. -/
+def sblk (cap Wd : ℕ) : ℕ := 4 * cap + 4 * Wd + 12
+
+/-- **Global bounds of a run.** The register bound $L$ dominates every encoded transcript, every
+encoded verifier input, every message the verifier sends on a valid transcript, and the saved
+locals of all levels. -/
+structure GB (Vmsg : List Bool × List Bool × List (List Bool) → List Bool) (x : List Bool)
+    (sv cap rnd Wd L : ℕ) : Prop where
+  h1L : 1 ≤ L
+  hWd : Wd = sv + 2
+  hWdL : Wd + cap + sv + rnd + x.length ≤ L
+  hrep : ∀ ps, Valid cap rnd ps → (rep ps).length ≤ L
+  hwr : ∀ ps, Valid cap rnd ps → ∀ w : List Bool, w.length = sv → (wr x w (tr ps)).length ≤ L
+  hV : ∀ ps, Valid cap rnd ps → ∀ w : List Bool, w.length = sv → ∀ p,
+    (wr x w p).length ≤ (wr x w (tr ps)).length → (encL (Vmsg (x, w, p))).length ≤ L
+  hSV : rnd * sblk cap Wd ≤ L
+
+/-- **Registers left empty at the entry of `OPT`.** -/
+def scratchO : Reg → Bool
+  | .X | .NN | .S | .CAP | .RND | .WID | .ONE | .K | .T | .SV => false
+  | _ => true
+
+/-- **State at the entry of `OPT`.** The input, the unary parameters, the numeral $1$, the
+remaining rounds $k$ in unary, the transcript $ps$ and the saved locals of the levels above;
+every other register empty. -/
+structure OptSt (x : List Bool) (sv cap rnd Wd L : ℕ) (u : Regs Reg)
+    (ps : List (List Bool × List Bool)) (k : ℕ) : Prop where
+  hX : u .X = x.reverse
+  hS : u .S = List.replicate sv true
+  hCAP : u .CAP = List.replicate cap true
+  hWID : u .WID = List.replicate Wd true
+  hONE : u .ONE = bin Wd 1
+  hK : u .K = List.replicate k true
+  hT : u .T = rep ps
+  hSVl : (u .SV).length ≤ ps.length * sblk cap Wd
+  hz : ∀ r, scratchO r = true → u r = []
+  hs : Bd L u
+  hlen : ps.length + k ≤ rnd
+  hent : ∀ e ∈ tr ps, e.length ≤ cap
+
+theorem bin_zero : ∀ w, bin w 0 = List.replicate w false
+  | 0 => rfl
+  | w + 1 => by simp [bin, bin_zero w, List.replicate_succ]
+
+include hmsg hdec in
+theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
+    {ps : List (List Bool × List Bool)} (g : GB Vmsg x sv cap rnd Wd L) (hu : OptSt x sv cap rnd Wd L u ps 0)
+    (hn : n + 4 * sv + 50 ≤ B) (hL : L + 20 ≤ B) :
+    Exec body Ω.Ret B n leaf u (update u .VAL (bin Wd (optC cap sv Vmsg Vdec x ps 0))) := by
+  obtain ⟨hX, hS, hCAP, hWID, hONE, hK, hT, hSVl, hz, hs, hlen, hent⟩ := hu
+  have h1L := g.h1L
+  have hWdL := g.hWdL
+  have hval : Valid cap rnd ps := ⟨by omega, hent⟩
+  have hCNT := hz .CNT rfl
+  have hDC := hz .DC rfl
+  have hVAL := hz .VAL rfl
+  have hY1 := hz .Y1 rfl
+  have hC := hz .C rfl
+  refine Exec.seq (exec_fill (B := B) false (by decide) (by decide) (by decide) hY1 (by omega)
+    (Bd.mono hs (by omega)) (Bd.mono (by bdt) (by omega))) ?_
+  refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide) (by simp [hY1])
+    (by omega) (Bd.mono (by bdt) (by omega)) (Bd.mono (by bdt) (by omega))) ?_
+  have hz' : ∀ r, scratchC r = true → (update (update u .CNT (List.replicate (u .WID).length false
+      ++ u .CNT)) .DC (u .S ++ u .DC)) r = [] := by
+    intro r hr
+    cases r <;> simp [scratchC] at hr <;> simp [Function.update_apply] <;> exact hz _ rfl
+  refine Exec.seq (exec_ENC hmsg hdec (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L sv (n + 1)
+    0 _ [] (by simp [Function.update_apply, hS, hDC]) (by simp [Function.update_apply, hC])
+    (by simp [Function.update_apply, hWID, hCNT, bin_zero])
+    (by simp [Function.update_apply, hX]) (by simp [Function.update_apply, hT])
+    (by simp [Function.update_apply, hONE]) hz' (by omega) (by bdt) (by simp; omega)
+    (fun w hw => g.hV ps hval w (by simpa using (mem_enumC sv [] w).1 hw))
+    (fun w hw => g.hwr ps hval w (by simpa using (mem_enumC sv [] w).1 hw))) ?_
+  refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))) ?_
+  refine (exec_mvo (B := B) (by decide) (by decide) (by decide) (by simp [hY1]) (by omega)
+    (Bd.mono (by bdt) (by omega)) (Bd.mono (by bdt) (by omega))).cast ?_
+  funext r
+  cases r <;> simp [Function.update_apply, optC, *]
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
