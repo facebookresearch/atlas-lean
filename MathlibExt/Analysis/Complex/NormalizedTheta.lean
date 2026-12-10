@@ -112,11 +112,15 @@ theorem isUnit_det_im {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfS
     IsUnit (τ.map im).det :=
   isUnit_iff_ne_zero.mpr hτ.2.det_pos.ne'
 
+/-- For `τ ∈ 𝔖_g`, `Im z = y p`, with `y = Im τ` and `p = Siegel.coordP τ z`. -/
+private theorem im_comp_eq_mulVec_coordP {τ : Matrix (Fin g) (Fin g) ℂ}
+    (hτ : τ ∈ upperHalfSpace g) (z : Fin g → ℂ) : im ∘ z = (τ.map im) *ᵥ coordP τ z := by
+  rw [coordP, mulVec_mulVec, mul_nonsing_inv _ (isUnit_det_im hτ), one_mulVec]
+
 /-- **Existence of the real coordinates**: for `τ ∈ 𝔖_g` and `z ∈ ℂ^g`, `z = τ p + q` with
 `p = Siegel.coordP τ z` and `q = Siegel.coordQ τ z`. -/
 theorem mulVec_coordP_add_coordQ {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g)
     (z : Fin g → ℂ) : τ *ᵥ (ofReal ∘ coordP τ z) + ofReal ∘ coordQ τ z = z := by
-  have hy := mul_nonsing_inv _ (isUnit_det_im hτ)
   ext i
   apply Complex.ext
   · have := congrFun (re_comp_mulVec_ofReal τ (coordP τ z)) i
@@ -125,7 +129,7 @@ theorem mulVec_coordP_add_coordQ {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈
   · have := congrFun (im_comp_mulVec_ofReal τ (coordP τ z)) i
     simp only [Function.comp_apply] at this
     simp only [Pi.add_apply, add_im, Function.comp_apply, ofReal_im, add_zero]
-    rw [this, coordP, mulVec_mulVec, hy, one_mulVec]
+    rw [this, ← im_comp_eq_mulVec_coordP hτ z]
     rfl
 
 /-- **Uniqueness of the real coordinates**: for `τ ∈ 𝔖_g`, if `z = τ p + q` with
@@ -211,10 +215,8 @@ theorem normalizedThetaTerm_eq (τ : Matrix (Fin g) (Fin g) ℂ) (hτ : τ.IsSym
   set b : Fin g → ℂ := ofReal ∘ p
   have hab : (ofReal ∘ fun i ↦ (n i : ℝ) + p i) = a + b := by
     ext i; simp [a, b]
-  have hsym : b ⬝ᵥ τ *ᵥ a = a ⬝ᵥ τ *ᵥ b := by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hτ.eq, dotProduct_comm]
   simp only [hab, mulVec_add, dotProduct_add, add_dotProduct]
-  rw [hsym]
+  rw [hτ.dotProduct_mulVec_comm (x := b) (y := a)]
   ring
 
 /-- **The normalized theta function through the Riemann theta function**: for `τ ∈ 𝔖_g`,
@@ -414,10 +416,8 @@ theorem appellHumbertForm_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upp
     apply Complex.ext <;> simp
     ring
   have him : ofReal ∘ (im ∘ w) = ((τ.map im).map ofReal) *ᵥ (ofReal ∘ coordP τ w) := by
-    have h : im ∘ w = (τ.map im) *ᵥ coordP τ w := by
-      rw [coordP, mulVec_mulVec, mul_nonsing_inv _ (isUnit_det_im hτ), one_mulVec]
     ext i
-    rw [h]
+    rw [im_comp_eq_mulVec_coordP hτ w]
     exact RingHom.map_mulVec ofRealHom _ _ i
   have hmul : ((τ.map im).map ofReal)ᵀ * (τ.map im)⁻¹.map ofReal = 1 := by
     rw [((hτ.1.map im).map ofReal).eq]
@@ -431,8 +431,7 @@ theorem appellHumbertForm_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upp
 `H(z, w) = ᵗz̄ y⁻¹ w = ᵗw y⁻¹ z̄ = Siegel.riemannForm τ w z`, as `y⁻¹` is symmetric. -/
 theorem appellHumbertForm_eq_riemannForm {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ.IsSymm)
     (z w : Fin g → ℂ) : appellHumbertForm τ z w = riemannForm τ w z := by
-  rw [appellHumbertForm, riemannForm, dotProduct_mulVec, ← mulVec_transpose,
-    ((hτ.map im).inv.map ofReal).eq, dotProduct_comm]
+  rw [appellHumbertForm, riemannForm, ((hτ.map im).inv.map ofReal).dotProduct_mulVec_comm]
 
 /-- `H(z, z)` is real, for `τ ∈ 𝔖_g`: it is `Siegel.riemannForm τ z z`, which is its own conjugate
 (`Siegel.riemannForm_swap`). -/
@@ -542,17 +541,13 @@ theorem appellHumbertTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ}
   set M : Fin g → ℂ := fun i ↦ (m i : ℂ) with hM
   set N : Fin g → ℂ := fun i ↦ (n i : ℂ) with hN
   set ω := τ *ᵥ M + N with hω
-  have hsymY : ∀ u v : Fin g → ℂ, u ⬝ᵥ Y *ᵥ v = v ⬝ᵥ Y *ᵥ u := fun u v ↦ by
-    rw [dotProduct_mulVec, ← mulVec_transpose, ((hτ.1.map im).inv.map ofReal).eq,
-      dotProduct_comm]
-  have hsymτ : ∀ u v : Fin g → ℂ, u ⬝ᵥ τ *ᵥ v = v ⬝ᵥ τ *ᵥ u := fun u v ↦ by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hτ.1.eq, dotProduct_comm]
   have hMω : M ⬝ᵥ ω = M ⬝ᵥ τ *ᵥ M + M ⬝ᵥ N := by
     rw [hω, dotProduct_add]
   have hMz := dotProduct_eq_coord hτ M z
   rw [← hP] at hMz
   simp only [add_dotProduct, dotProduct_add, mulVec_add]
-  rw [hsymY z ω, hsymτ P M, hMz, hMω]
+  rw [((hτ.1.map im).inv.map ofReal).dotProduct_mulVec_comm (x := z) (y := ω),
+    hτ.1.dotProduct_mulVec_comm (x := P) (y := M), hMz, hMω]
   ring
 
 /-! ### The `L²` normalization -/
@@ -848,11 +843,6 @@ theorem integral_norm_sq_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ}
   exact mul_inv_cancel₀ (Real.rpow_pos_of_pos hdet _).ne'
 
 /-! ### The norm of the theta function and its `L²` normalization -/
-
-/-- For `τ ∈ 𝔖_g`, `Im z = y p`, with `y = Im τ` and `p = Siegel.coordP τ z`. -/
-private theorem im_comp_eq_mulVec_coordP {τ : Matrix (Fin g) (Fin g) ℂ}
-    (hτ : τ ∈ upperHalfSpace g) (z : Fin g → ℂ) : im ∘ z = (τ.map im) *ᵥ coordP τ z := by
-  rw [coordP, mulVec_mulVec, mul_nonsing_inv _ (isUnit_det_im hτ), one_mulVec]
 
 /-- **The norm of the theta function through the normalized theta function**: for `τ ∈ 𝔖_g` and
 `z ∈ ℂ^g`, `‖θ‖(τ, z) = 2^{-g/4} |F_τ(z)|`. With `y = Im τ` and `z = τ p + q`, `Im z = y p`, so
