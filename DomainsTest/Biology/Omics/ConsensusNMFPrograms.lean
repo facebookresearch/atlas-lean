@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.ConsensusNMFPrograms
+public import Domains.Biology.Omics.ConsensusNMFPrograms
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -30,9 +30,9 @@ set_option linter.mathlibStandardSet true
 
 noncomputable section
 
-namespace DomainsTest.Biology.Bioinformatics.ConsensusNMFPrograms
+namespace DomainsTest.Biology.Omics.ConsensusNMFPrograms
 
-open Domains.Biology.Bioinformatics.ConsensusNMFPrograms
+open Domains.Biology.Omics.ConsensusNMFPrograms
 open Domains.Biology.Omics.ConsensusNMF
 open Cslib.Bioinformatics.MutationalSignatures.ARDNMF (recon)
 open Cslib.MachineLearning.Clustering (localDensity retained meanSilhouette)
@@ -181,4 +181,4 @@ example :
   · norm_num [normalizeWeightsOrZero_eq_div, Fintype.sum_bool]
   · norm_num [normalizeWeightsOrZero_eq_div, Fintype.sum_bool]
 
-end DomainsTest.Biology.Bioinformatics.ConsensusNMFPrograms
+end DomainsTest.Biology.Omics.ConsensusNMFPrograms
