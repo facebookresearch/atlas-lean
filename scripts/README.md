@@ -60,7 +60,7 @@ diagnostics workflow; and `check_public_references.py`, the advisory Public refe
   move ledger.
 - `extract_v2_lean_dependencies.py`, with `dump_v2_dependencies.lean`, extracts the Lean facts the wiki is built from.
 - `check_mathgraph_map.py` checks the map of the pages imported from mathgraph
-  ([mathgraph-import.md](../docs/mathgraph-import.md)).
+  ([The map](../docs/graph/maintaining.md#the-map)).
 - `next_task.py` is the task picker, AutoformBot's too (`.autoform/work.toml`).
 - `graph_folder.py` decides the wiki's folder, `graph/` or, before the move, `blueprint/`, of a commit (`at`, and
   `laid_out` to read one commit in another's folder) or of a checkout (`checkout`, and `consistent`, which also holds it
@@ -79,7 +79,7 @@ graph's data stays at the root of `scripts/` (below).
 `extract_mathlib_graph.py` and `dump_mathlib_dependencies.lean` extract; `check_blueprint_site.py` checks the built
 site; `pack_pages_site.py` and `pages_packing.js` pack it for GitHub Pages, and `pages_size.sh` checks its size. Blueprint
 Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages](../docs/graph/mathlib-pages.md) and
-[the Mathlib layer](../docs/mathlib-layer.md).
+[the Mathlib layer](../docs/graph/mathlib-layer.md).
 
 ## `landing/`: landing pull requests
 
