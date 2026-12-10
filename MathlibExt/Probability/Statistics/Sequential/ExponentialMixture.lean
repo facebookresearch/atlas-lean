@@ -21,7 +21,8 @@ For a probability measure `H` on `ℝ`, the exponential mixture
 `S_n = X_1 + ⋯ + X_n` of increments that are conditionally `1`-sub-Gaussian given the past and at
 `v = n`, is a nonnegative supermartingale that starts at `1`: the method of mixtures of
 S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, Section 3.2, Lemma 2, in the sub-Gaussian case.
+confidence sequences*, Ann. Statist. 49(2) (2021), Section 3.2, pp. 1064–1065, in the sub-Gaussian
+case.
 
 ## Main definitions
 
@@ -40,6 +41,15 @@ confidence sequences*, Section 3.2, Lemma 2, in the sub-Gaussian case.
 The increments are `X (i + 1)`, `i : ℕ`, so that `S_n = ∑ i ∈ range n, X (i + 1)` and `S_0 = 0`;
 the increment `X (i + 1)` is conditionally sub-Gaussian with respect to `ℱ i`
 (`HasCondSubgaussianMGF`), and `X` is strongly adapted to `ℱ`. The value `X 0` is not used.
+
+## References
+
+* S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+  nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+  doi:10.1214/20-AOS1991, publisher's copy
+  <https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf>:
+  Definition 1, (2.2) and (2.3), p. 1059; Section 3.2 and Lemma 2, (3.6), pp. 1064–1065. Also
+  arXiv:1810.08240v9, whose numbering differs.
 -/
 
 @[expose] public section
@@ -58,22 +68,71 @@ $$\int_{\mathbb R} \exp\left(\lambda s - \frac{\lambda^2 v}{2}\right) dH(\lambda
 
 which is $0$ when the integrand is not $H$-integrable.
 
+This is the integral of the method of mixtures in the sub-Gaussian case
+$\psi(\lambda) = \lambda^2 / 2$, mixing over all of $\mathbb R$.
+
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, arXiv:1810.08240v9, Section 3.2, the integral $m(s, v)$ of
-(13) (states it as $\int \exp\{\lambda s - \psi(\lambda) v\}\, dF(\lambda)$ for a probability
-distribution $F$ on $[0, \lambda_{\max})$ and a function $\psi$); taken here with
-$\psi(\lambda) = \lambda^2 / 2$ and any measure on $\mathbb R$. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+doi:10.1214/20-AOS1991 (also arXiv:1810.08240v9, numbered differently), read in the
+publisher's copy
+<https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf>
+whose numbering and pages are given: Section 3.2,
+Lemma 2, the integral $m(s, v)$ in (3.6), p. 1064 (states it as
+$\int \exp\{\lambda s - \psi(\lambda) v\}\, dF(\lambda)$ for a probability distribution $F$ on
+$[0, \lambda_{\max})$ and a function $\psi$, and notes on p. 1065 that mixing over all of
+$\mathbb R$ gives two-sided bounds); taken here with $\psi(\lambda) = \lambda^2 / 2$ and any
+measure on $\mathbb R$. -/
 noncomputable def expTiltMixture (H : Measure ℝ) (v s : ℝ) : ℝ :=
   ∫ t, exp (t * s - t ^ 2 * v / 2) ∂H
 
+/-- **Exponential mixtures are nonnegative.** Let $H$ be a measure on $\mathbb R$ and let $v$ and
+$s$ be real numbers. Then the exponential mixture of $H$ at $(v, s)$ (`expTiltMixture`) is
+nonnegative:
+
+$$\int_{\mathbb R} \exp\left(\lambda s - \frac{\lambda^2 v}{2}\right) dH(\lambda) \ge 0.$$
+
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+doi:10.1214/20-AOS1991 (also arXiv:1810.08240v9, numbered differently), read in the
+publisher's copy
+<https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf>
+whose numbering and pages are given: Section 3.2,
+Lemma 2, (3.6), p. 1064 (defines the mixture as an integral of exponentials against a probability
+distribution); the source does not state its nonnegativity. -/
 theorem expTiltMixture_nonneg (H : Measure ℝ) (v s : ℝ) : 0 ≤ expTiltMixture H v s :=
   integral_nonneg fun _ ↦ (exp_pos _).le
 
+/-- **Exponential mixtures start at one.** Let $H$ be a probability measure on $\mathbb R$. Then the
+exponential mixture of $H$ at $(v, s) = (0, 0)$ (`expTiltMixture`) is
+$\int_{\mathbb R} 1 \, dH(\lambda) = 1$. Along partial sums $S_n$ with $S_0 = 0$ and time
+$v = n$, the mixture process thus starts at $1$.
+
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+doi:10.1214/20-AOS1991 (also arXiv:1810.08240v9, numbered differently), read in the
+publisher's copy
+<https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf>
+whose numbering and pages are given: Definition 1,
+p. 1059 (takes $S_0 = V_0 = 0$), and Section 3.2, Lemma 2, (3.6), p. 1064 (the mixture against a
+probability distribution); the source does not state the value at $(0, 0)$. -/
 @[simp]
 theorem expTiltMixture_zero_zero (H : Measure ℝ) [IsProbabilityMeasure H] :
     expTiltMixture H 0 0 = 1 := by
   simp [expTiltMixture]
 
+/-- **Exponential mixtures are measurable in the sum.** Let $H$ be an s-finite measure on
+$\mathbb R$ and let $v$ be a real number. Then the map
+$s \mapsto \int_{\mathbb R} \exp(\lambda s - \lambda^2 v / 2)\, dH(\lambda)$ (`expTiltMixture`) is
+Borel measurable on $\mathbb R$.
+
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+doi:10.1214/20-AOS1991 (also arXiv:1810.08240v9, numbered differently), read in the
+publisher's copy
+<https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf>
+whose numbering and pages are given: Section 3.2,
+Lemma 2, p. 1064 (requires the product measurability of the supermartingales $L_t$ in the mixing
+parameter and the outcome); the source does not state the measurability of the mixture in $s$. -/
 theorem measurable_expTiltMixture (H : Measure ℝ) [SFinite H] (v : ℝ) :
     Measurable (expTiltMixture H v) := by
   have hf : StronglyMeasurable fun p : ℝ × ℝ ↦ exp (p.2 * p.1 - p.2 ^ 2 * v / 2) :=
@@ -247,12 +306,18 @@ expectation kernel `condExpKernel μ (ℱ i)` as $\kappa_i$, which is why $\Omeg
 Borel.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, arXiv:1810.08240v9, Section 3.2, Lemma 2, and Appendix A.3,
-the proof of Lemma 2, (49) (states it for mixtures over a probability distribution $F$ on
-$[0, \lambda_{\max})$ of the supermartingales $L_t(\lambda)$ of the sub-$\psi$ condition,
-Definition 1, and notes that mixing over all of $\mathbb R$ gives two-sided bounds); proved here
-for $\psi(\lambda) = \lambda^2 / 2$, $V_n = n$, $L_n(\lambda) = \exp(\lambda S_n - \lambda^2 n / 2)$
-and every probability measure on $\mathbb R$. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+doi:10.1214/20-AOS1991 (also arXiv:1810.08240v9, numbered differently), read in the
+publisher's copy
+<https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf>
+whose numbering and pages are given: Definition 1,
+(2.2), p. 1059, and Section 3.2, p. 1064, before Lemma 2 (states that under the sub-$\psi$
+condition the mixture $\int \exp\{\lambda S_t - \psi(\lambda) V_t\}\, dF(\lambda)$ is bounded by
+the mixture supermartingale $\int L_t(\lambda)\, dF(\lambda)$, for a probability distribution $F$
+on $[0, \lambda_{\max})$), with Lemma 2, (3.6), pp. 1064–1065 (notes on p. 1065 that mixing over
+all of $\mathbb R$ gives two-sided bounds); proved here for $\psi(\lambda) = \lambda^2 / 2$,
+$V_n = n$, $L_n(\lambda) = \exp(\lambda S_n - \lambda^2 n / 2)$ and every probability measure on
+$\mathbb R$. -/
 theorem supermartingale_expTiltMixture (H : Measure ℝ) [IsProbabilityMeasure H]
     (hX : StronglyAdapted ℱ X)
     (hSG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (X (i + 1)) 1 μ) :

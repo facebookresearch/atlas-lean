@@ -35,9 +35,13 @@ $\exp(\lambda s - \lambda^2 v / 2)$ is
 $$\sqrt{\frac{\rho}{v + \rho}} \exp\left(\frac{s^2}{2 (v + \rho)}\right).$$
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, §3.2, Lemma 2
-and Eq. (14), and Appendix A.3, Proposition 5 (state the two-sided normal mixture boundary, for
-the centred normal mixing distribution with variance $1 / \rho$). -/
+nonasymptotic confidence sequences*, The Annals of Statistics 49(2) (2021), 1055–1080,
+DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf:
+§3.2, Lemma 2 and Eq. (3.6), pp. 1064–1065, and Eq. (3.7), p. 1065 (state the mixture
+$m(s, v) = \int \exp(\lambda s - \psi(\lambda) v) \, dF(\lambda)$ of Eq. (3.6), with
+$\psi_N(\lambda) = \lambda^2 / 2$ from p. 1060, and the closed form (3.7) of the two-sided normal
+mixture boundary); the source does not state this integral. -/
 theorem integral_exp_mul_sub_sq_mul_div_two_gaussianReal {ρ : ℝ≥0} (hρ : 0 < ρ) {v : ℝ}
     (hv : 0 ≤ v) (s : ℝ) :
     ∫ l, exp (l * s - l ^ 2 * v / 2) ∂(gaussianReal 0 ρ⁻¹) =
