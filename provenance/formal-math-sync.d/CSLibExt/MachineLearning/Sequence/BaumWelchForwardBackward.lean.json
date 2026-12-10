@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/MachineLearning/Sequence/BaumWelchForwardBackward.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff5c01642964e73252a39d68d5c7e32852aa5330a9789365eab21c8d14d69d54", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proof refactor — use ite_and to sum out path endpoints in Baum-Welch proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "d6c06aacc5b31b3d61b91deda8bd43a5a66b5c1f8adfee984faa9e1b03c84ee6"}
+  ]
+}
