@@ -14,9 +14,10 @@ namespace InformationTheory
 
 open MeasureTheory Set Real
 
-/-- **Achievability by a likelihood threshold.** For probability densities $p,q$ with a
-common dominating measure, accept precisely on $p>e^t q$. The resulting acceptance
-probabilities satisfy $\beta\le e^{-t}\alpha\le e^{-t}$ for every real threshold $t$.
+/-- **Achievability by a likelihood threshold.** For probability densities $p,q$ with respect
+to a common dominating measure $\mu$, accept precisely on $S=\{p>e^t q\}$, and let
+$\alpha=\int_S p\,d\mu$ and $\beta=\int_S q\,d\mu$ be the acceptance probabilities under $p$ and
+$q$. Then $S$ is measurable and $\beta\le e^{-t}\alpha\le e^{-t}$ for every real threshold $t$.
 This deterministic test does not include ties and needs no mutual absolute continuity.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, authors'
