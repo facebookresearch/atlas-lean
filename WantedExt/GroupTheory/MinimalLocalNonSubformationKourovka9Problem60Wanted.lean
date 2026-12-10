@@ -17,7 +17,7 @@ Kourovka Notebook, Archive of Solved Problems, Problem 9.60 (A. N. Skiba and L. 
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.FiniteGroupFormationShared
+public import MathlibExt.GroupTheory.FiniteGroupFormationShared
 
 @[expose] public section
 

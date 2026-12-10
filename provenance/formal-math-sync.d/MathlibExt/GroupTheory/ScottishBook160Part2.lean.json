@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/ScottishBook160Part2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3564e33d63d6acd09a34223a93bc15c754300a709b0fd8017be349aba8fc4d7", "rationale": "Moved from WantedExt/GroupTheory/ScottishBook160Part2Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: the docstring's bold lead is a neutral title."}
-  ]
-}

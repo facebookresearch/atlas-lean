@@ -11,6 +11,8 @@ LICENSE file in the root directory of this source tree.
 
 Statements from Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
 Nörlund*, INTEGERS 25 (2025), Article A18 (primary text: arXiv:2410.22343).
+`tsum_odd_mul_catalan_mul_harmonic_div_four_pow_mul_binom` is proved in
+`MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicDivFourPowMulBinom`.
 
 Harmonic numbers of complex argument enter through `H_α = ψ(α + 1) + γ` (the paper's relation
 (4)), written with `Complex.digamma`. Where a statement uses only differences of harmonic
@@ -38,9 +40,11 @@ public import MathlibExt.Analysis.HalfIntegerHarmonic
 public import MathlibExt.Analysis.OddWeightedCatalanSeries
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.HalfIntegerShifts
 public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicSpecial
+public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomDivChooseMulCentralBinomMulSq
 public import MathlibExt.Analysis.NorlundSeriesTsumOddHarmonicDivAndCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicSpecial
-public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomDivChooseMulCentralBinomMulSq
+public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicDivFourPowMulBinom
+public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicDivFourPowMulBinom
 
 namespace MetaMathlibExt
 
@@ -80,51 +84,6 @@ public theorem_wanted tsum_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
       2 * (Complex.digamma z - Complex.digamma (z + 1 / 2)) *
           (1 - z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant)) +
         2 * z * ∑' j : ℕ, (1 / ((j : ℂ) + z) ^ 2 - 1 / ((j : ℂ) + z + 1 / 2) ^ 2)
-
-/-- **Adegoke–Frontczak series with odd weights, Catalan numbers and harmonic numbers.** Let $z$
-be a complex number with $\operatorname{Re} z > \frac12$. Write $C_n$ for the $n$-th Catalan
-number, $\psi$ for the digamma function, $\gamma$ for the Euler–Mascheroni constant,
-$H_\alpha = \psi(\alpha + 1) + \gamma$ for complex $\alpha$, and
-$\binom{n+z}{n} = \prod_{j=1}^{n} \frac{z+j}{j}$. Then
-$$
-\sum_{n \ge 0} \frac{(2n+1)\, C_n\, H_{n+z}}{4^n \binom{n+z}{n}} =
-2\,(z H_z - 1)\bigl(\psi(z) - \psi(z - \tfrac12)\bigr) +
-2z \sum_{j \ge 0} \Bigl(\frac{1}{(j + z - \frac12)^2} - \frac{1}{(j + z)^2}\Bigr).
-$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 6, identity (13)
-(`integers-2025-A18-thm-6`). -/
-public theorem_wanted tsum_odd_mul_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
-    (hz : 1 / 2 < z.re) :
-    ∑' n : ℕ, (2 * (n : ℂ) + 1) * catalan n *
-        (Complex.digamma (n + z + 1) + Real.eulerMascheroniConstant) /
-        (4 ^ n * ∏ j ∈ Finset.Icc 1 n, (z + j) / j) =
-      2 * (z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant) - 1) *
-          (Complex.digamma z - Complex.digamma (z - 1 / 2)) +
-        2 * z * ∑' j : ℕ, (1 / ((j : ℂ) + z - 1 / 2) ^ 2 - 1 / ((j : ℂ) + z) ^ 2)
-
-/-- **Digamma evaluation of the $n$-weighted Catalan–harmonic series with binomial
-denominators.** Let $C_n$ be the $n$-th Catalan number, $\psi$ the digamma function and $\gamma$
-the Euler–Mascheroni constant; for complex $w$ write $H_w = \psi(w + 1) + \gamma$, and for complex
-$z$ write $\binom{n+z}{n} = \prod_{j=1}^{n} (z+j)/j$. For every complex number $z$ with
-$\operatorname{Re} z > 1/2$,
-$$\sum_{n=0}^{\infty} \frac{n\,C_n H_{n+z}}{4^n \binom{n+z}{n}} =
-(z H_z - 1)\bigl(2\psi(z) - \psi(z + \tfrac12) - \psi(z - \tfrac12)\bigr) +
-z \sum_{j=0}^{\infty} \Bigl(\frac{1}{(j + z + \frac12)^2} + \frac{1}{(j + z - \frac12)^2} -
-\frac{2}{(j + z)^2}\Bigr).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 7, identity (15)
-(`integers-2025-A18-thm-7`). -/
-public theorem_wanted tsum_nat_mul_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
-    (hz : 1 / 2 < z.re) :
-    ∑' n : ℕ, (n : ℂ) * catalan n * (Complex.digamma (n + z + 1) + Real.eulerMascheroniConstant) /
-        (4 ^ n * ∏ j ∈ Finset.Icc 1 n, (z + j) / j) =
-      (z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant) - 1) *
-          (2 * Complex.digamma z - Complex.digamma (z + 1 / 2) - Complex.digamma (z - 1 / 2)) +
-        z * ∑' j : ℕ, (1 / ((j : ℂ) + z + 1 / 2) ^ 2 + 1 / ((j : ℂ) + z - 1 / 2) ^ 2 -
-          2 / ((j : ℂ) + z) ^ 2)
 
 /-- **A shifted central binomial series with odd harmonic numbers.** For every natural number $h$,
 write $H_h = \sum_{j=1}^{h} \frac{1}{j}$, $H^{(2)}_h = \sum_{j=1}^{h} \frac{1}{j^2}$ and

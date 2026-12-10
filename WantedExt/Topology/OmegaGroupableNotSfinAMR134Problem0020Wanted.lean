@@ -17,7 +17,7 @@ equivalent to `(Ω Ω^gp)`?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Topology.SelectionPrinciplesShared
+public import MathlibExt.Topology.SelectionPrinciplesShared
 
 @[expose] public section
 
