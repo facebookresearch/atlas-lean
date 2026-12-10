@@ -773,15 +773,15 @@ class QuotedArticles(unittest.TestCase):
             root = Path(directory)
             (root / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
             # The checkout's wiki, whose folder the v2 extraction checks first (graph_folder.consistent).
-            (root / "blueprint" / "roadmap").mkdir(parents=True)
-            (root / "blueprint" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
+            (root / "graph" / "roadmap").mkdir(parents=True)
+            (root / "graph" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
             for path, source in (self.SOURCE if lean_sources is None else lean_sources).items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text(source, encoding="utf-8")
             project = {r["name"] for r in atlas}
             for module in (v2, graph.v2):  # the test's import of the v2 extractor, and the bridge's own
                 stack.enter_context(patch.object(module, "ROOT", root))
-                stack.enter_context(patch.object(module, "BLUEPRINT", root / "blueprint"))
+                stack.enter_context(patch.object(module, "BLUEPRINT", root / "graph"))
                 stack.enter_context(patch.object(module, "article_manifest", lambda: set(articles)))
                 stack.enter_context(patch.object(module, "article_aliases", lambda: dict(aliases)))
             if explicit:
