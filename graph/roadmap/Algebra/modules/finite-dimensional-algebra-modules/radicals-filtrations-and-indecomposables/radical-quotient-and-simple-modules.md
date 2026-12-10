@@ -11,7 +11,6 @@ $$
 - [Simple module over a ring](../../simple-module.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Linear map](../../linear-map.md)
-- [The radical of a finite-dimensional algebra is its largest nilpotent ideal](largest-nilpotent-ideal.md)
 
 ## Expansion
 

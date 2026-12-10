@@ -1,6 +1,6 @@
 # The centralizer of a semisimple action is a product of simple algebras
 
-Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a unital $F$-subalgebra of $\operatorname{End}_F(V)$. If $V$ is a direct sum of simple left $A$-modules, then the centralizer of $A$ in $\operatorname{End}_F(V)$ is isomorphic as an $F$-algebra to a finite product of simple $F$-algebras and is semisimple.
+Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a unital $F$-subalgebra of $\operatorname{End}_F(V)$. If $V$ is a direct sum of simple left $A$-modules, then the centralizer of $A$ in $\operatorname{End}_F(V)$ is isomorphic as an $F$-algebra to a finite product of simple $F$-algebras (nonzero finite-dimensional $F$-algebras whose only two-sided ideals are $0$ and the whole algebra) and is semisimple (each of its modules of finite dimension over $F$ is a direct sum of simple modules).
 
 ## Depends on
 

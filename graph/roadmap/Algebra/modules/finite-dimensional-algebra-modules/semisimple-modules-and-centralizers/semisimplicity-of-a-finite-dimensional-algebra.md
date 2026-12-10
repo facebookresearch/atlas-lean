@@ -1,6 +1,6 @@
 # The sum-of-squares criterion for semisimplicity
 
-Let $A$ be a finite-dimensional unital associative algebra over an algebraically closed field $k$. Choose one simple left $A$-module $S_i$ in each isomorphism class. Then $A$ is semisimple, meaning its radical is zero, if and only if
+Let $A$ be a finite-dimensional unital associative algebra over an algebraically closed field $k$. Choose one simple left $A$-module $S_i$ in each isomorphism class. Then $A$ is semisimple, meaning that $0$ is the only element of $A$ acting as zero on every simple left $A$-module, if and only if
 
 $$
  \dim_k A=\sum_i (\dim_k S_i)^2.
@@ -11,7 +11,6 @@ $$
 - [Simple module over a ring](../../simple-module.md)
 - [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 - [Module over a semiring](../../module.md)
-- [The radical of a finite-dimensional algebra is its largest nilpotent ideal](../radicals-filtrations-and-indecomposables/largest-nilpotent-ideal.md)
 
 ## Proof depends on
 

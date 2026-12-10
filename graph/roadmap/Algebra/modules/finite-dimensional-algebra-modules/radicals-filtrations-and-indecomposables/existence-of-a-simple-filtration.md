@@ -3,7 +3,7 @@
 Let $A$ be a unital associative algebra over an algebraically closed field and let $V$ be a left $A$-module of finite dimension over that field. There is a finite chain of $A$-submodules
 
 $$
-0=V_0\subsetneq V_1\subsetneq\cdots\subsetneq V_n=V
+0=V_0\subseteq V_1\subseteq\cdots\subseteq V_n=V
 $$
 
 in which every quotient $V_i/V_{i-1}$, $1\le i\le n$, is simple.

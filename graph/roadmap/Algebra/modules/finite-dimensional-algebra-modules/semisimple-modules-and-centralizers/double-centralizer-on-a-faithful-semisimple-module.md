@@ -1,6 +1,6 @@
 # The double centralizer on a faithful semisimple module
 
-Let $A$ be a finite-dimensional unital algebra over a field $F$, and let $V$ be a finite-dimensional faithful semisimple left $A$-module. Regard $A$ as its image in $E=\operatorname{End}_F(V)$. If $C_E(B)$ consists of the endomorphisms commuting with every member of $B$, then
+Let $A$ be a finite-dimensional unital algebra over a field $F$, and let $V$ be a left $A$-module of finite dimension over $F$ that is faithful (only $0\in A$ acts on $V$ as zero) and semisimple (isomorphic to a direct sum of simple left $A$-modules). Regard $A$ as its image in $E=\operatorname{End}_F(V)$. If $C_E(B)$ consists of the endomorphisms commuting with every member of $B$, then
 
 $$C_E(C_E(A))=A.$$
 
