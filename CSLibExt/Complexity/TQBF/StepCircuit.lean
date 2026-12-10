@@ -35,15 +35,15 @@ open Cslib.Turing.MultiTapeTM
 $k$ work tapes, an input $x$, a state bound $N$ and a window radius $R$. -/
 structure Prm where
   /-- The number of work tapes. -/
-  k : ℕ
+  tapes : ℕ
   /-- The code. -/
-  c : Code k
+  code : Code tapes
   /-- The input. -/
-  x : List Bool
+  input : List Bool
   /-- The state bound. -/
-  N : ℕ
+  states : ℕ
   /-- The window radius. -/
-  R : ℕ
+  radius : ℕ
 
 /-- **Signals of an action.** For an action $a$: the input head moves left (coded move $0$) or right
 (a coded move other than $0, 1$); work head $i$ moves left or right; work tape $i$ writes $w$;
@@ -65,52 +65,52 @@ namespace Prm
 variable (P : Prm)
 
 /-- The number of table entries. -/
-abbrev E : ℕ := P.c.table.length
+abbrev entries : ℕ := P.code.table.length
 
 /-- The number of input-head positions, $|x| + 2$. -/
-abbrev m : ℕ := P.x.length + 2
+abbrev positions : ℕ := P.input.length + 2
 
 /-- The window size, $2R + 1$. -/
-abbrev D : ℕ := 2 * P.R + 1
+abbrev window : ℕ := 2 * P.radius + 1
 
 /-- The bits of a block. -/
-abbrev B : Type := Bit P.N P.m P.k P.D
+abbrev BlockBit : Type := Bit P.states P.positions P.tapes P.window
 
 /-- The internal wires. -/
-abbrev Nm' : Type := Nm P.E P.m P.k P.D
+abbrev Nm' : Type := Nm P.entries P.positions P.tapes P.window
 
 /-- The number of bit positions of a block. -/
-abbrev W : ℕ := bitW P.N P.m P.k P.D
+abbrev width : ℕ := bitW P.states P.positions P.tapes P.window
 
 /-- The number of internal wire codes. -/
-abbrev G : ℕ := nmG P.E P.m P.k P.D
+abbrev codes : ℕ := nmG P.entries P.positions P.tapes P.window
 
 /-- The wires of the step circuit: block positions and internal wires. -/
-abbrev Wire : Type := Fin P.W ⊕ P.Nm'
+abbrev Wire : Type := Fin P.width ⊕ P.Nm'
 
 /-- **The head cell of the window.** Window cell $R$, at offset $0$ from the head. -/
-def head : Fin P.D := ⟨P.R, show P.R < 2 * P.R + 1 by omega⟩
+def head : Fin P.window := ⟨P.radius, show P.radius < 2 * P.radius + 1 by omega⟩
 
 /-- **A literal on a block bit.** The literal $(\mathrm{idx}(b), \mathrm{pol})$. -/
-def bitL (b : P.B) (pol : Bool) : P.Wire × Bool := (Sum.inl b.idx, pol)
+def bitL (b : P.BlockBit) (pol : Bool) : P.Wire × Bool := (Sum.inl b.idx, pol)
 
 /-- **A literal on an internal wire.** The literal $(a, \mathrm{pol})$. -/
 def nmL (a : P.Nm') (pol : Bool) : P.Wire × Bool := (Sum.inr a, pol)
 
 /-- **Literals reading a head symbol.** For tape $i$: the head cell is blank (no symbol), or is
 nonblank with value $b$ (symbol $b$). -/
-def readLits (i : Fin P.k) : Option Bool → List (P.Wire × Bool)
+def readLits (i : Fin P.tapes) : Option Bool → List (P.Wire × Bool)
   | none => [P.bitL (.cell i P.head false) false]
   | some b => [P.bitL (.cell i P.head false) true, P.bitL (.cell i P.head true) b]
 
 /-- **A literal on a cell after writing.** Bit $b$ of window cell $v$ of tape $i$ after the write:
 the wire $\mathrm{hc}(i, b)$ for the head cell $v = R$, the block bit $\mathrm{cell}(i, v, b)$
 otherwise. -/
-def oldL (i : Fin P.k) (v : Fin P.D) (b : Bool) : P.Wire × Bool :=
-  if (v : ℕ) = P.R then P.nmL (.hc i b) true else P.bitL (.cell i v b) true
+def oldL (i : Fin P.tapes) (v : Fin P.window) (b : Bool) : P.Wire × Bool :=
+  if (v : ℕ) = P.radius then P.nmL (.hc i b) true else P.bitL (.cell i v b) true
 
 /-- **Effective table entries.** Entry $t$ is effective when no earlier entry has the same key. -/
-def Effective (t : Fin P.E) : Prop := ∀ t' : Fin P.E, t' < t → (P.c.table[t']).1 ≠ (P.c.table[t]).1
+def Effective (t : Fin P.entries) : Prop := ∀ t' : Fin P.entries, t' < t → (P.code.table[t']).1 ≠ (P.code.table[t]).1
 
 open Classical in
 /-- **Gates of the step circuit.**
@@ -131,14 +131,14 @@ open Classical in
 * $\mathrm{oK}$: AND of the two output bits; $\mathrm{oN}$: AND of "no output written" and "outputs
   true". -/
 noncomputable def gate : P.Nm' → Gate P.Wire
-  | .inS a => (false, ((List.finRange P.m).filter
-      fun p : Fin P.m => Code.Config.inputSym P.x (p : ℕ) = a).map fun p => P.bitL (.ip p) true)
+  | .inS a => (false, ((List.finRange P.positions).filter
+      fun p : Fin P.positions => Code.Config.inputSym P.input (p : ℕ) = a).map fun p => P.bitL (.ip p) true)
   | .sit t =>
-    if h : (P.c.table[t]).1.1 < P.N ∧ P.Effective t then
-      (true, [P.bitL (.st ⟨_, h.1⟩) true, P.nmL (.inS (P.c.table[t]).1.2.1) true] ++
-        (List.finRange P.k).flatMap fun i => P.readLits i ((P.c.table[t]).1.2.2 i))
+    if h : (P.code.table[t]).1.1 < P.states ∧ P.Effective t then
+      (true, [P.bitL (.st ⟨_, h.1⟩) true, P.nmL (.inS (P.code.table[t]).1.2.1) true] ++
+        (List.finRange P.tapes).flatMap fun i => P.readLits i ((P.code.table[t]).1.2.2 i))
     else (false, [])
-  | .sig s => (false, ((List.finRange P.E).filter fun t => sigB s (P.c.table[t]).2).map
+  | .sig s => (false, ((List.finRange P.entries).filter fun t => sigB s (P.code.table[t]).2).map
       fun t => P.nmL (.sit t) true)
   | .keep i b => (true, [P.nmL (.sig (.wrAny i)) false, P.bitL (.cell i P.head b) true])
   | .hc i false => (false, [P.nmL (.sig (.wr i (some false))) true,
@@ -151,7 +151,7 @@ noncomputable def gate : P.Nm' → Gate P.Wire
     if hu : (u : ℕ) = 0 then (false, [])
     else (true, [P.nmL (.sig (.tL i)) true, P.oldL i ⟨u - 1, by have := u.isLt; omega⟩ b])
   | .cR i u b =>
-    if hu : (u : ℕ) + 1 = P.D then (false, [])
+    if hu : (u : ℕ) + 1 = P.window then (false, [])
     else (true, [P.nmL (.sig (.tR i)) true, P.oldL i ⟨u + 1, by have := u.isLt; omega⟩ b])
   | .cS i u b => (true, [P.nmL (.sig (.tL i)) false, P.nmL (.sig (.tR i)) false, P.oldL i u b])
   | .oK => (true, [P.bitL .ow true, P.bitL .ov true])
@@ -175,14 +175,14 @@ def rank : P.Nm' → ℕ
   | .oK => 0
   | .oN => 3
 
-theorem oldL_inr {i : Fin P.k} {v : Fin P.D} {b : Bool} {a : P.Nm'}
+theorem oldL_inr {i : Fin P.tapes} {v : Fin P.window} {b : Bool} {a : P.Nm'}
     (h : (P.oldL i v b).1 = Sum.inr a) : a = .hc i b := by
   unfold oldL at h
   split at h
   · simpa [nmL] using h.symm
   · simp [bitL] at h
 
-theorem readLits_inr {i : Fin P.k} {w : Option Bool} {l : P.Wire × Bool}
+theorem readLits_inr {i : Fin P.tapes} {w : Option Bool} {l : P.Wire × Bool}
     (hl : l ∈ P.readLits i w) {a : P.Nm'} (h : l.1 = Sum.inr a) : False := by
   cases w with
   | none =>
@@ -296,7 +296,7 @@ theorem rank_lt (a : P.Nm') (l : P.Wire × Bool) (hl : l ∈ (P.gate a).2) (b : 
 
 /-- **The step circuit.** The ranked circuit with input wires the block positions, internal wires
 `Nm'`, gates `gate` and ranks `rank`. -/
-noncomputable def circ : Circuit (Fin P.W) P.Nm' where
+noncomputable def circ : Circuit (Fin P.width) P.Nm' where
   gate := P.gate
   rank := P.rank
   rank_lt := P.rank_lt
@@ -309,13 +309,13 @@ noncomputable def circ : Circuit (Fin P.W) P.Nm' where
   $\mathrm{cS}(i, u, b)$.
 * Output written: OR of "written before", "outputs $0$", "outputs $1$"; first output bit true: OR
   of $\mathrm{oK}$ and $\mathrm{oN}$. -/
-noncomputable def outGate : P.B → Gate P.Wire
-  | .st q => (false, ((List.finRange P.E).filter
-      fun t => decide ((P.c.table[t]).2.next = some (q : ℕ))).map fun t => P.nmL (.sit t) true)
-  | .ip p => (false, (List.finRange P.m).flatMap fun q : Fin P.m =>
-      (if Code.Config.moveInput P.x.length (q : ℕ) 0 = (p : ℕ) then [P.nmL (.aL q) true]
+noncomputable def outGate : P.BlockBit → Gate P.Wire
+  | .st q => (false, ((List.finRange P.entries).filter
+      fun t => decide ((P.code.table[t]).2.next = some (q : ℕ))).map fun t => P.nmL (.sit t) true)
+  | .ip p => (false, (List.finRange P.positions).flatMap fun q : Fin P.positions =>
+      (if Code.Config.moveInput P.input.length (q : ℕ) 0 = (p : ℕ) then [P.nmL (.aL q) true]
         else []) ++
-      (if Code.Config.moveInput P.x.length (q : ℕ) 2 = (p : ℕ) then [P.nmL (.aR q) true]
+      (if Code.Config.moveInput P.input.length (q : ℕ) 2 = (p : ℕ) then [P.nmL (.aR q) true]
         else []) ++
       (if (q : ℕ) = (p : ℕ) then [P.nmL (.aS q) true] else []))
   | .cell i u b => (false, [P.nmL (.cL i u b) true, P.nmL (.cR i u b) true,
@@ -327,8 +327,8 @@ noncomputable def outGate : P.B → Gate P.Wire
 open Classical in
 /-- **Output gates on block positions.** The output gate of the bit at position $j$, if some bit
 sits at $j$, and constant false otherwise. -/
-noncomputable def outG (j : Fin P.W) : Gate P.Wire :=
-  if h : ∃ b : P.B, b.idx = j then P.outGate h.choose else (false, [])
+noncomputable def outG (j : Fin P.width) : Gate P.Wire :=
+  if h : ∃ b : P.BlockBit, b.idx = j then P.outGate h.choose else (false, [])
 
 end Prm
 
