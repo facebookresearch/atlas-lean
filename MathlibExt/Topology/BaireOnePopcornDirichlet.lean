@@ -249,8 +249,8 @@ private theorem isBaireOne_indicator_factorialMultiples (m : ℕ) :
     exact tendsto_pow_atTop_nhds_zero_of_lt_one
       (by linarith [sin_sq_le_one (π * ((m.factorial : ℝ) * x))]) (by linarith)
 
-/-- **The Dirichlet function is a pointwise limit of pointwise limits of continuous
-functions.** Let $f:\mathbb R\to\mathbb R$ be $1$ at rational and $0$ at irrational points.
+/-- **The Dirichlet function is an iterated pointwise limit of continuous functions.**
+Let $f:\mathbb R\to\mathbb R$ be $1$ at rational and $0$ at irrational points.
 There are functions $g_m:\mathbb R\to\mathbb R$, each a pointwise limit of continuous functions
 on $\mathbb R$, with $g_m(x)\to f(x)$ for every $x$.
 
