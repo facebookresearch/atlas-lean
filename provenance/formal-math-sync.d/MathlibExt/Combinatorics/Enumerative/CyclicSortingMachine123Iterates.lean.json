@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CyclicSortingMachine123Iterates.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee5c857194d0fb416ae24b5c7f6e10ede00a264da781e31f8984f5cecd6513b4", "rationale": "Move cyclicSortingMachine_123_iterate_sorts from WantedExt/Combinatorics/Enumerative/CyclicPatternAvoidingStacksWanted.lean unchanged in name, statement and docstring, and prove the sharp iteration bound by induction on reduced length and by tracing the parity-split witnesses. Also: proof refactor — factor stride push and West block steps in 123 iterates (quality pass); no statement or docstring changes."}
+  ]
+}
