@@ -11,9 +11,7 @@ LICENSE file in the root directory of this source tree.
 
 Shared by the Kourovka Notebook entries on decidability of elementary theories (Problems 1.29 and
 16.71). Sentences are coded in prenex form, a quantifier prefix over `x₀, x₁, …` followed by a
-conjunctive normal form over literals `w = 1` and `w ≠ 1`, so that codes form a `Primcodable` type;
-every first-order sentence of the language of groups is effectively equivalent to such a code and
-conversely.
+conjunctive normal form over literals `w = 1` and `w ≠ 1`, so that codes form a `Primcodable` type.
 -/
 
 module
