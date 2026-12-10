@@ -148,6 +148,14 @@ theorem norm_fockKernel (z : ℂ) :
     rw [← hsq, Real.sqrt_sq (norm_nonneg _)]
   rw [hnorm, ← Real.exp_half]
 
+/-- Pairing the `n`th Fock kernel coefficient with `c` gives the Taylor term:
+`⟪(k_z)ₙ, c⟫ = c * zⁿ / √(n!)`. -/
+private theorem inner_fockKernel_apply (z : ℂ) (n : ℕ) (c : ℂ) :
+    ⟪fockKernel z n, c⟫_ℂ = c * z ^ n / (Real.sqrt (Nat.factorial n : ℝ) : ℂ) := by
+  rw [fockKernel_apply, RCLike.inner_apply', map_div₀, map_pow, RCLike.conj_conj,
+    Complex.conj_ofReal]
+  ring
+
 /-- Point evaluation on the Fock space: the inner product with the
 Fock kernel. -/
 noncomputable def fockEval (z : ℂ) (a : ℓ²(ℕ, ℂ)) : ℂ :=
@@ -158,22 +166,14 @@ theorem fockEval_eq_tsum (z : ℂ) (a : ℓ²(ℕ, ℂ)) :
     fockEval z a = ∑' n, a n * z ^ n / (Real.sqrt (Nat.factorial n : ℝ) : ℂ) := by
   unfold fockEval
   rw [lp.inner_eq_tsum]
-  apply tsum_congr
-  intro n
-  rw [fockKernel_apply, RCLike.inner_apply', map_div₀, map_pow, RCLike.conj_conj,
-    Complex.conj_ofReal]
-  ring
+  exact tsum_congr fun n => inner_fockKernel_apply z n (a n)
 
 /-- The Taylor series of a Fock-space function converges absolutely at
 every point of `ℂ`. -/
 theorem summable_fockEval_terms (z : ℂ) (a : ℓ²(ℕ, ℂ)) :
     Summable (fun n => a n * z ^ n / (Real.sqrt (Nat.factorial n : ℝ) : ℂ)) := by
   have hs := (lp.hasSum_inner (𝕜 := ℂ) (fockKernel z) a).summable
-  apply hs.congr
-  intro n
-  rw [fockKernel_apply, RCLike.inner_apply', map_div₀, map_pow, RCLike.conj_conj,
-    Complex.conj_ofReal]
-  ring
+  exact hs.congr fun n => inner_fockKernel_apply z n (a n)
 
 /-- Point evaluation as a bounded linear functional on the Fock space. -/
 noncomputable def fockEvalCLM (z : ℂ) : ℓ²(ℕ, ℂ) →L[ℂ] ℂ :=
@@ -211,9 +211,8 @@ coefficient). -/
 theorem fockEval_single (z : ℂ) (n : ℕ) (c : ℂ) :
     fockEval z (lp.single 2 n c) = c * z ^ n / (Real.sqrt (Nat.factorial n : ℝ) : ℂ) := by
   unfold fockEval
-  rw [lp.inner_single_right, RCLike.inner_apply', fockKernel_apply,
-    map_div₀, map_pow, RCLike.conj_conj, Complex.conj_ofReal]
-  ring
+  rw [lp.inner_single_right]
+  exact inner_fockKernel_apply z n c
 
 /-- The reproducing property in the other order: `⟪a, k_z⟫ = conj (f(z))`. -/
 theorem inner_fockKernel_right (z : ℂ) (a : ℓ²(ℕ, ℂ)) :
@@ -230,11 +229,9 @@ theorem inner_fockKernel_fockKernel (z w : ℂ) :
       ⟪fockKernel z n, fockKernel w n⟫_ℂ =
         (z * (starRingEnd ℂ w)) ^ n / (Nat.factorial n : ℂ) := by
     intro n
-    rw [fockKernel_apply, fockKernel_apply, RCLike.inner_apply', map_div₀, map_pow,
-      RCLike.conj_conj, Complex.conj_ofReal, div_mul_div_comm, ← mul_pow]
-    congr 1
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _)]
-    norm_cast
+    rw [inner_fockKernel_apply, fockKernel_apply, div_mul_eq_mul_div, div_div, ← mul_pow,
+      mul_comm (starRingEnd ℂ w) z, ← Complex.ofReal_mul,
+      Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_natCast]
   simp only [hterm]
   have hsum := NormedSpace.expSeries_div_hasSum_exp (z * (starRingEnd ℂ w))
   rw [hsum.tsum_eq, ← Complex.exp_eq_exp_ℂ]
