@@ -1,26 +1,16 @@
 # The Galois group of the $n$-th cyclotomic field over $\mathbb{Q}$ is $(\mathbb{Z}/n\mathbb{Z})^\times$
 
 Let $n \ge 1$ be an integer and let $E$ be a
-[splitting field](../../extensions-and-closure/splitting-field-existence.md) of $X^n - 1$ over $\mathbb{Q}$, so that
+splitting field of $X^n - 1$ over $\mathbb{Q}$, so that
 $E = \mathbb{Q}(\zeta)$ for every primitive $n$-th root of unity $\zeta \in E$. Then the injective homomorphism
 
 $$\mathrm{Gal}(E/\mathbb{Q}) \to (\mathbb{Z}/n\mathbb{Z})^\times, \qquad \sigma \mapsto i \text{ where } \sigma(\xi) = \xi^i \text{ whenever } \xi^n = 1,$$
 
-of [the embedding of the Galois group of $X^n - 1$](galois-group-of-x-pow-sub-one-embeds-in-units.md) is an
-[isomorphism](../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md) of groups.
+is an isomorphism of groups.
 
-## Depends on
+## Remarks
 
-- [The Galois group of $X^n - 1$ embeds in the unit group of $\mathbb{Z}/n\mathbb{Z}$](galois-group-of-x-pow-sub-one-embeds-in-units.md), for $E = \mathbb{Q}(\zeta)$ and the homomorphism
-- [Every polynomial over a field has a splitting field](../../extensions-and-closure/splitting-field-existence.md)
-- [Isomorphism of groups](../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-
-## Proof depends on
-
-- [Irreducibility of the cyclotomic polynomials over the rationals](cyclotomic-irreducible-over-rationals.md), so that $\Phi_n$ is the minimal polynomial of $\zeta$ over $\mathbb{Q}$
-- [The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients](cyclotomic-polynomial-monic-integer-coefficients.md), for $[\mathbb{Q}(\zeta) : \mathbb{Q}] = \varphi(n)$
-- [Four equivalent characterizations of finite Galois extensions](../galois-extension-characterization.md), for $\lvert \mathrm{Gal}(E/\mathbb{Q}) \rvert = [E : \mathbb{Q}]$
-- [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md), as $\varphi(n)$ is the order of $(\mathbb{Z}/n\mathbb{Z})^\times$
+The [cyclotomic Galois equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Cyclotomic/Gal.lean#L75 "IsCyclotomicExtension.autEquivPow") holds over a field for a positive index and a cyclotomic extension when its cyclotomic polynomial is irreducible over the base. Over the rationals that irreducibility is [the rational irreducibility theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean#L190 "Polynomial.cyclotomic.irreducible_rat"). The equivalence acts by the [indicated power on each root](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Cyclotomic/Gal.lean#L118 "IsCyclotomicExtension.autEquivPow_apply_of_pow_eq_one").
 
 ## Sources
 
@@ -31,4 +21,4 @@ of [the embedding of the Galois group of $X^n - 1$](galois-group-of-x-pow-sub-on
   Chapter 5, section "Cyclotomic extensions", pp. 65–66: Lemma 5.9 (for a field $F$ of characteristic not dividing $n$,
   $\Phi_n$ is irreducible over $F$ if and only if $[F[\zeta] : F] = \varphi(n)$, if and only if
   $\mathrm{Gal}(F[\zeta]/F) \to (\mathbb{Z}/n\mathbb{Z})^\times$ is an isomorphism) with Theorem 5.10, and the
-  sentence before them announcing surjectivity for all $n$ when $F = \mathbb{Q}$; this is the proof cited above.
+  sentence before them announcing surjectivity for all $n$ when $F = \mathbb{Q}$.

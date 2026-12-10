@@ -1,6 +1,6 @@
 # The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients
 
-For every integer $n \ge 1$, the [$n$-th cyclotomic polynomial](cyclotomic-polynomial.md) $\Phi_n$ is monic of
+For every integer $n \ge 1$, the $n$-th cyclotomic polynomial $\Phi_n$ is monic of
 degree $\varphi(n)$, where $\varphi$ is [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md),
 and all of its coefficients are integers: $\Phi_n \in \mathbb{Z}[X]$.
 
@@ -20,5 +20,5 @@ and all of its coefficients are integers: $\Phi_n \in \mathbb{Z}[X]$.
   Chapter 5, section "Cyclotomic extensions", p. 65: $\Phi_n$ has degree $\varphi(n)$, and the cyclotomic
   polynomials lie in $\mathbb{Z}[X]$ by Proposition 1.14, as monic factors of $X^n - 1$ in $\mathbb{Q}[X]$.
 - Keith Conrad, *Cyclotomic extensions*, expository notes, PDF of 12 November 2025,
-  <https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf>, §5, p. 9 ("monic of degree $\varphi(n)$")
+  <https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf>, §5, p. 9 (degree and monicity)
   and Theorem 5.2 ($\Phi_n(T) \in \mathbb{Z}[T]$ for all $n \ge 1$).
