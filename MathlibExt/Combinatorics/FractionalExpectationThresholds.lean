@@ -95,24 +95,23 @@ noncomputable def l {X : Type*} (𝓕 : Set (Set X)) : ℕ :=
   ⨆ (A : 𝓕) (_ : IsMin A), (A : Set X).ncard
 
 /-- **The coefficient $K = 12/\ln 2$.** The real number $K = 12/\ln 2$, where $\ln$ is the natural
-logarithm. It is chosen here for the reduction from the integral estimate of Park and Vondrák; no
-cited source states it.
+logarithm.
 
 Source: B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
-arXiv:2306.12576v1, §2.3, pp. 5–6 (the integral estimate with $L = 6$). -/
+[arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §2.3, pp. 5–6. The paper gives the
+integral estimate with $L=6$; the coefficient $12/\ln 2$ is chosen for the reduction here. -/
 noncomputable def K : ℝ := 12 / Real.log 2
 
 /-- **The integral expectation-threshold $q_c(\mathcal F)$.** Let $\mathcal F$ be a family of
 subsets of a finite set $X$. A family $G$ of subsets of $X$ covers $\mathcal F$ if every member of
 $\mathcal F$ contains a member of $G$. Then $q_c(\mathcal F)$ is the supremum in $[0,1]$ of the
 parameters $q\in(0,1)$ for which some cover $G$ has cost $\sum_{S\in G} q^{|S|}\le 1/2$, and it
-is $0$ if there is no such parameter. In particular, derived here: the empty family has
-$q_c = 1$, and a family containing $\varnothing$ has $q_c = 0$. The finiteness of $X$ is the
-source's setting; the definition does not use it.
+is $0$ if there is no such parameter.
 
 Source: B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
-arXiv:2306.12576v1, §1, Definitions 2 and 3 and the uniform setting, p. 1, for nontrivial
-increasing families; the definition is extended here to all families. -/
+[arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §1, Definitions 2–3 and the uniform
+threshold on p. 1. The source takes a finite ground set and a nontrivial increasing family.
+Finiteness is retained for that setting; the definition extends to all families. -/
 noncomputable def q_c {X : Type*} [_instX : Fintype X] (𝓕 : Set (Set X)) : I :=
   sSup {p | p ∈ Ioo (0 : I) 1 ∧ ∃ G : Finset (Set X),
     (∀ T ∈ 𝓕, ∃ S ∈ G, S ⊆ T) ∧ ∑ S ∈ G, (p : ℝ) ^ S.ncard ≤ 2⁻¹}
@@ -121,8 +120,9 @@ noncomputable def q_c {X : Type*} [_instX : Fintype X] (𝓕 : Set (Set X)) : I 
 $\mathcal F$ of subsets of a finite set, $q_c(\mathcal F)\le q_f(\mathcal F)$.
 
 Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
-expectation-thresholds*, arXiv:1910.13433v2, §1, the first inequality in (3), p. 2, for nontrivial
-increasing families; the inequality for all families is derived here. -/
+expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1, (3), p. 2.
+The first inequality is stated for nontrivial increasing families; the extension here is to all
+families. -/
 theorem q_c_le_q_f {X : Type*} [Fintype X] (𝓕 : Set (Set X)) : q_c 𝓕 ≤ q_f 𝓕 := by
   classical
   apply sSup_le_sSup
@@ -149,12 +149,12 @@ elements, with $\varnothing\notin H$, the supremum in $[0,1]$ of the $p\in(0,1)$
 $\mu_p(\langle H\rangle)\le 1/2$ is at most $6q_c(\langle H\rangle)\log_2(2r)$, where $\mu_p$ is the
 $p$-biased product measure and $\langle H\rangle$ the upward closure of $H$. Then every increasing
 family $\mathcal F$ of subsets of $X$ with $\ell(\mathcal F)\ge2$ satisfies
-$p_c(\mathcal F)\le K q_f(\mathcal F)\ln\ell(\mathcal F)$, where $K=12/\ln 2$. The implication is
-derived here: the source states the assumed estimate, not this reduction.
+$p_c(\mathcal F)\le K q_f(\mathcal F)\ln\ell(\mathcal F)$, where $K=12/\ln 2$.
 
 Source: B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
-arXiv:2306.12576v1, §2.3, pp. 5–6 (the bound $p_c\le 6q_c\log(2\ell)$ for $\ell$-bounded families,
-logarithms to base 2). -/
+[arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §2.3, pp. 5–6; footnote 1 on p. 1
+fixes the logarithm to base two. The source gives the assumed integral estimate with $L=6$,
+not the conditional reduction to the fractional bound. -/
 theorem threshold_le_of_integral_bound {X : Type*} [Fintype X]
     (hPV : ∀ (H : Set (Set X)) (r : ℕ), H.Nonempty → ∅ ∉ H → 1 ≤ r →
       (∀ S ∈ H, S.ncard ≤ r) →

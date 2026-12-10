@@ -67,13 +67,12 @@ for every finite set $X$ and every increasing family $\mathcal F$ of subsets of 
 inclusion-minimal member has size $\ell(\mathcal F)\ge 2$,
 $$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell(\mathcal F),$$
 where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
-logarithm. The source states this for every increasing family; the hypothesis
-$\ell(\mathcal F)\ge 2$ is added here, since for $\ell(\mathcal F)=1$ the logarithm vanishes while
-the threshold of a nontrivial increasing family is positive.
+logarithm.
 
 Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
-expectation-thresholds*, arXiv:1910.13433v2, Theorem 1.1, p. 1; published in Ann. of Math. 194(2)
-(2021). -/
+expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1, Theorem 1.1,
+p. 1. The source states the bound for every increasing family; this statement uses the restriction
+$\ell(\mathcal F)\ge 2$. -/
 public theorem_wanted theorem_1_1 : ∃ C : ℝ, ∀ (X : Type u) [Fintype X] (𝓕 : Set (Set X)),
     IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕)
 
