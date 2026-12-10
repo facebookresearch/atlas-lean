@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/GoodCellTree/DiagramSliceIntersection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c12477d099677ca4d4e142c73ad89e4fee12885b8c4af1d2ab357a61fab199ef", "rationale": "Documentation only: the module documentation says that the main results assume an uncountable regular rank (Cardinal.aleph0 < chi), as their statements do. Also: proof refactor — factor out restricted-slice endpoint lemma (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "6e2832ea8028f4fe603f143e1de8e10022748c6e6396c6fada6a941e530f8887"}
+  ]
+}
