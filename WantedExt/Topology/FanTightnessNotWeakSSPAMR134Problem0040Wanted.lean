@@ -21,5 +21,5 @@ This module re-exports the proved statement, and any definitions that moved with
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Topology.SelectionPrinciplesShared
+public import MathlibExt.Topology.SelectionPrinciplesShared
 public import MathlibExt.Topology.FanTightnessNotWeakSSPAMR134Problem0040
