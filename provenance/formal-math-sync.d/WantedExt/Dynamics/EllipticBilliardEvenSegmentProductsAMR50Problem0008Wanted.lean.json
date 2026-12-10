@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Dynamics/EllipticBilliardEvenSegmentProductsAMR50Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8bc55bbc740e2a0b69dfd158782be511451e5d314b94c173782f2ff680c90ef6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "981da9ee9b407cb1b5acc22db2b0d69821f17e978949331e0cd4939c7b4c2d69"}
+    {"path": "WantedExt/Dynamics/EllipticBilliardEvenSegmentProductsAMR50Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "22ac625715024c35240c351fbe3b81343ab2a68fee981a4db2b26657ce3e183d", "rationale": "Moved from WantedExt/Dynamics/EllipticBilliardPonceletShared.lean to the proved library, keeping every name, definition and docstring; the two importers now import MathlibExt.Dynamics.EllipticBilliardPonceletShared, and their module comments point at the new path. Statements are unchanged.", "upstream_sha256": "981da9ee9b407cb1b5acc22db2b0d69821f17e978949331e0cd4939c7b4c2d69"}
   ]
 }
