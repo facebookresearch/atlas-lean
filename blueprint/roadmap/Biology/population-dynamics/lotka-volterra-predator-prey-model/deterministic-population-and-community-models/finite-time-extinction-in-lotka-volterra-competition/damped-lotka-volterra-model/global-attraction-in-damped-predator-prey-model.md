@@ -1,16 +1,18 @@
-# Global attraction in the damped predator–prey model
+# Global attraction in damped predator–prey model
+
+This page is about the long-time behaviour of the "damped" Lotka–Volterra predator–prey system with positive parameters. When the coexistence equilibrium lies in the open positive quadrant, which state do trajectories that start with both populations positive approach?
 
 **Model.** The "damped" Lotka–Volterra predator–prey system
 
 $$\frac{dx}{dt} = \delta - \alpha x - \beta xy, \qquad \frac{dy}{dt} = \gamma xy - \sigma y,$$
 
-with $\alpha, \beta, \gamma, \delta, \sigma > 0$, replaces the prey growth term $ax$ ($a > 0$) of the classical Lotka–Volterra model by a constant prey inflow $\delta$ and a linear prey loss $\alpha x$; with $\delta = \alpha = 0$ and $\beta = \gamma$ it is the SIR model. (The source writes "When $\beta=\gamma$ and $\delta=0$ this is the classical Lotka-Volterra model, and when also $\alpha=0$, it becomes the SIR model"; its classical case needs $\alpha = -a < 0$, outside the positive parameters assumed here.) The same equations describe target cells $x$ and infected cells $y$ in basic virus dynamics, susceptibles and infectives in SIR models with demography (Soper's model is $\alpha = 0$), and nutrient–hormone interactions in plant growth. The positive quadrant is invariant; the predator-free equilibrium is $(\delta/\alpha, 0)$.
+with $\alpha, \beta, \gamma, \delta, \sigma > 0$, replaces the prey growth term $ax$ ($a > 0$) of the classical Lotka–Volterra model by a constant prey inflow $\delta$ and a linear prey loss $\alpha x$. Here $x$ is the prey and $y$ is the predator. The same equations describe target cells $x$ and infected cells $y$ in basic virus dynamics, susceptibles and infectives in SIR models with demography, and nutrient–hormone interactions in plant growth. The positive quadrant is invariant. A trajectory starts at $(x_0, y_0)$ when $(x(0), y(0)) = (x_0, y_0)$.
 
 **Theorem.** Suppose $\gamma\delta > \alpha\sigma$ (equivalently $\mathcal{R} = \frac{\gamma\delta}{\alpha\sigma} > 1$) and put $a = \frac{\gamma}{\sigma}\delta - \alpha > 0$. Then the coexistence equilibrium
 
 $$p_* = \Big(\frac{\sigma}{\gamma},\ \frac{a}{\beta}\Big)$$
 
-attracts every trajectory starting at $x_0, y_0 > 0$. As $\gamma\delta$ decreases through $\alpha\sigma$, $p_*$ merges with the predator-free equilibrium $(\delta/\alpha, 0)$ and leaves the positive quadrant: a transcritical bifurcation to predator extinction.
+attracts every trajectory starting at $x_0, y_0 > 0$.
 
 ## Proof sketch
 
@@ -26,4 +28,4 @@ because the choice of $a$ makes $\frac{\delta}{a+\alpha} = \frac{\sigma}{\gamma}
 
 ## Sources
 
-- Sergiy Koshkin and Isaiah Meyers, "Harmonic Oscillators of Mathematical Biology: Many Faces of a Predator-Prey Model", *Mathematics Magazine* 95 (2022), 172–187, <https://doi.org/10.1080/0025570x.2022.2055424>. Preprint version: arXiv:2206.09561 (2022), the damped model, Theorems 1–2 (Lyapunov function and global attraction) and the sections on predator extinction and virus dynamics, <https://doi.org/10.48550/arXiv.2206.09561>.
+- Sergiy Koshkin and Isaiah Meyers, "Harmonic Oscillators of Mathematical Biology: Many Faces of a Predator-Prey Model", *Mathematics Magazine* 95 (2022), 172–187, <https://doi.org/10.1080/0025570x.2022.2055424>. Preprint version: arXiv:2206.09561 (2022), Theorem 2 (section "Global attraction"), <https://doi.org/10.48550/arXiv.2206.09561>.

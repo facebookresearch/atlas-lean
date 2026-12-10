@@ -18,7 +18,8 @@ is increasing in $r_0$ on $r_0 > -d_y$, where it takes every positive value, and
 
 ## Depends on
 
-- [Basic reproductive ratio with gamma-distributed maturation](basic-reproductive-ratio-with-gamma-distributed-maturation.md)
+- [R0 with Erlang-distributed maturation](r0-with-erlang-distributed-maturation.md)
+- [R0 threshold under constant drug levels](r0-threshold-under-constant-drug-levels.md)
 
 ## Remarks
 
