@@ -13,7 +13,7 @@ In practice $\chi_s$ is the law of $\bar s \bmod q$ for an integer vector $\bar 
 - *rounded Gaussian* $N(\sigma)$: each coordinate a centred normal of standard deviation $\sigma$ rounded to the nearest integer;
 - *fixed weight $h$*: one of the above conditioned on the event that the integer vector $\bar s$ has exactly $h$ nonzero coordinates, defined when that event has positive probability (for binary and ternary, $0\le h\le n$; for sign vectors only $h=n$). The weight is that of $\bar s$ at the sampling stage; after reduction modulo a small $q$ it can differ (for $q=2$ the sign vector $\bar s$ reduces to the all-ones residue vector). For binary secrets $h$ is the Hamming weight and $h/n$ the sparsity. Gupte, Vafa and Vaikuntanathan write $S_{n,h}$ for the uniform distribution on vectors of $\{-1,0,1\}^n$ with exactly $h$ nonzero entries.
 
-**Recovering the integer vector.** If the support of $\chi$ lies in a set of integer vectors on which reduction modulo $q$ is injective, for instance $(-q/2,q/2]^n$, then $s$ determines $\bar s$, so search for $s$ also recovers $\bar s$. This holds for binary secrets when $q\ge2$, for sign and ternary secrets when $q\ge3$, and for $B_\eta$ when $q>2\eta$; it fails for the rounded Gaussian, whose support is all of $\mathbb{Z}$.
+**Recovering the integer vector.** If the support of $\chi$ lies in a set of integer vectors on which reduction modulo $q$ is injective, for instance $(-q/2,q/2]^n$, then $s$ determines $\bar s$, so search for $s$ also recovers $\bar s$. This holds for binary secrets when $q\ge2$, for sign and ternary secrets when $q\ge3$, and for $B_\eta$ when $q>2\eta$. For the rounded Gaussian with $\sigma>0$ the support of $\chi$ is all of $\mathbb{Z}^n$, and $s$ does not determine $\bar s$.
 
 Binary, ternary and sparse secrets are used for efficiency in homomorphic encryption and centered binomial secrets in Kyber. The Homomorphic Encryption Standard tabulates parameters for uniform, error-distributed and ternary secrets and none for sparse secrets, whose security implications it describes as not yet well understood.
 
@@ -21,14 +21,12 @@ Binary, ternary and sparse secrets are used for efficiency in homomorphic encryp
 
 This page fixes notation; hardness results are separate pages. Their hypotheses differ from family to family: Micciancio's theorem for sign secrets needs $n+1\ge(k+1)(\log_2q+1)$ for an underlying standard LWE dimension $k$, and the sparse-secret theorem of Gupte, Vafa and Vaikuntanathan needs $h\log_2(n/h)$ to exceed $(\ell+1)\log_2q$ by $\omega(\log\lambda)$; Micciancio's theorem concerns full-weight sign secrets, and for $h=64$, $n=2^{14}$ the sparse-secret theorem's left side is $64\log_2256=512$, so it derives hardness only from standard LWE of dimension $\ell<512/\log_2q-1$. These are limits of the cited reductions, not hardness or easiness statements for such instances.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [The centered binomial distribution](../module-lattice-encryption/centered-binomial-distribution.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

@@ -49,11 +49,11 @@ private theorem bishopGraph_adj_iff {n m : ℕ} {x y : Fin n × Fin m} :
   change (x ≠ y ∧ (R x y ∨ R y x)) ↔ x ≠ y ∧ R x y
   rw [hsymm, or_self]
 
-private theorem intCast_finRev {n : ℕ} (x : Fin n) :
+public theorem intCast_finRev {n : ℕ} (x : Fin n) :
     (x.rev : ℤ) = (n : ℤ) - ((x : ℤ) + 1) := by
   simp only [Fin.val_rev, Nat.cast_sub (Nat.succ_le_of_lt x.isLt), Nat.cast_succ]
 
-private theorem abs_finRev_sub_finRev {n : ℕ} (x y : Fin n) :
+public theorem abs_finRev_sub_finRev {n : ℕ} (x y : Fin n) :
     |(x.rev : ℤ) - y.rev| = |(x : ℤ) - y| := by
   calc
     |(x.rev : ℤ) - y.rev| = |(y : ℤ) - x| := by
@@ -62,14 +62,14 @@ private theorem abs_finRev_sub_finRev {n : ℕ} (x y : Fin n) :
       omega
     _ = _ := abs_sub_comm _ _
 
-private theorem finRev_ne_self_of_even {n : ℕ} (hn : Even n) (x : Fin n) : x.rev ≠ x := by
+public theorem finRev_ne_self_of_even {n : ℕ} (hn : Even n) (x : Fin n) : x.rev ≠ x := by
   intro h
   have hx := intCast_finRev x
   rw [h] at hx
   obtain ⟨k, hk⟩ := hn
   omega
 
-private theorem finRev_eq_self_iff_of_odd {n : ℕ} (hn : Odd n) (x : Fin n) :
+public theorem finRev_eq_self_iff_of_odd {n : ℕ} (hn : Odd n) (x : Fin n) :
     x.rev = x ↔ (x : ℕ) = n / 2 := by
   rw [← Fin.val_inj]
   have hx := intCast_finRev x
@@ -77,7 +77,7 @@ private theorem finRev_eq_self_iff_of_odd {n : ℕ} (hn : Odd n) (x : Fin n) :
   omega
 
 -- A reflected square is twice as far from the original square as the centre is.
-private theorem abs_sub_finRev_of_center {n : ℕ} {c : Fin n} (hc : c.rev = c) (x : Fin n) :
+public theorem abs_sub_finRev_of_center {n : ℕ} {c : Fin n} (hc : c.rev = c) (x : Fin n) :
     |(x : ℤ) - x.rev| = 2 * |(x : ℤ) - c| := by
   have h := intCast_finRev c
   rw [hc] at h

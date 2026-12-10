@@ -19,7 +19,7 @@ Item 1 multiplies the solution inequalities by $y$, $x$ and $t$ and uses skew-sy
 ## Proof depends on
 
 - [Every symmetric zero-sum game has a solution](every-symmetric-game-has-a-solution.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 
