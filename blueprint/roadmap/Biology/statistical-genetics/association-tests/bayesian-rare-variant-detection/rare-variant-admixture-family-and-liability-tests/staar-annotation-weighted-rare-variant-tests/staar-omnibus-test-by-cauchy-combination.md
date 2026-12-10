@@ -1,6 +1,6 @@
 # STAAR omnibus test by Cauchy combination
 
-Given the p-values $p_{\mathrm{Burden},k}, p_{\mathrm{SKAT},k}, p_{\mathrm{ACAT\text{-}V},k}$ ($k = 0, \dots, K$) of the [annotation-weighted statistics](annotation-weighted-burden-skat-and-acat-v-statistics.md), define for each test type, e.g. burden,
+Given the p-values $p_{\mathrm{Burden},k}, p_{\mathrm{SKAT},k}, p_{\mathrm{ACAT\text{-}V},k}$ ($k = 0, \dots, K$) of the [annotation-weighted statistics](annotation-weighted-burden-test-statistic.md), define for each test type, e.g. burden,
 
 $$T_{\mathrm{STAAR\text{-}B}} = \frac{1}{K+1} \sum_{k=0}^{K} \tan\big((0.5 - p_{\mathrm{Burden},k})\pi\big), \qquad p_{\mathrm{STAAR\text{-}B}} \approx \frac12 - \frac{\arctan(T_{\mathrm{STAAR\text{-}B}})}{\pi},$$
 
@@ -12,7 +12,9 @@ with $p_{\mathrm{STAAR\text{-}O}} \approx \tfrac12 - \arctan(T_{\mathrm{STAAR\te
 
 ## Depends on
 
-- [Annotation-weighted burden, SKAT and ACAT-V statistics](annotation-weighted-burden-skat-and-acat-v-statistics.md)
+- [Annotation-weighted burden test statistic](annotation-weighted-burden-test-statistic.md)
+- [Annotation-weighted SKAT statistic](annotation-weighted-skat-statistic.md)
+- [Annotation-weighted ACAT-V statistic](annotation-weighted-acat-v-statistic.md)
 
 ## Expansion
 
