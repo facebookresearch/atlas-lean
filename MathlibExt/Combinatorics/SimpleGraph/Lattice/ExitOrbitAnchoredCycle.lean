@@ -115,6 +115,15 @@ theorem acc_rayCount_exitFaceLoop (hfin : (cluster 2 ω (origin 2)).Finite) (z :
   rw [SimpleGraph.Walk.edges_mapLe_eq_edges, SimpleGraph.Walk.edges_mapLe_eq_edges]
   exact SimpleGraph.Walk.edges_copy _ _ _
 
+/-- If the origin has odd ray count with respect to a closed walk in the square lattice, the walk
+visits a site with first coordinate at most `-1`. -/
+private theorem acc_oddOrigin_mem_support {u : Site 2} (c : (hypercubicLattice 2).Walk u u)
+    (hodd : ¬ Even (jec_rayCount (origin 2) c)) :
+    ∃ f ∈ c.support, f 0 ≤ -1 := by
+  obtain ⟨f, hf, hcol⟩ := acc_oddRay_mem_support c (Nat.not_even_iff_odd.mp hodd).pos
+  have horig0 : (origin 2) 0 = 0 := rfl
+  exact ⟨f, hf, by rw [horig0] at hcol; omega⟩
+
 /-- If the exit face loop is a cycle and the origin has odd ray count, the loop is a cycle based at
 the upper exit face visiting a face with first coordinate at most zero (`CycleHasLeftFace`). -/
 theorem acc_cycleHasLeftFace_of_oddOrigin (hfin : (cluster 2 ω (origin 2)).Finite)
@@ -122,22 +131,12 @@ theorem acc_cycleHasLeftFace_of_oddOrigin (hfin : (cluster 2 ω (origin 2)).Fini
     (hodd : ¬ Even (jec_rayCount (origin 2)
       (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)))) :
     CycleHasLeftFace ω hfin := by
-  classical
-  have hpos0 : 0 < jec_rayCount (origin 2)
-      (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin)) := by
-    rcases Nat.eq_zero_or_pos
-        (jec_rayCount (origin 2)
-          (mpl_orbitLoop (cluster 2 ω (origin 2)) (exitBaseSub (ω := ω) hfin))) with h | h
-    · exact absurd (by rw [h]; exact Nat.even_iff.mpr rfl) hodd
-    · exact h
-  have hpos : 0 < jec_rayCount (origin 2)
-      ((acc_exitFaceLoop (ω := ω) hfin).mapLe (faceBoundaryGraph_le _)) := by
-    rw [acc_rayCount_exitFaceLoop (ω := ω) hfin]; exact hpos0
   obtain ⟨f, hf, hcol⟩ :=
-    acc_oddRay_mem_support_subgraph (faceBoundaryGraph_le _) (acc_exitFaceLoop (ω := ω) hfin) hpos
-  have horig0 : (origin 2) 0 = 0 := rfl
-  have hf0 : f 0 ≤ 0 := by rw [horig0] at hcol; omega
-  exact ⟨acc_exitFaceLoop (ω := ω) hfin, acc_exitFaceLoop_isCycle (ω := ω) hfin hcyc, f, hf, hf0⟩
+    acc_oddOrigin_mem_support ((acc_exitFaceLoop (ω := ω) hfin).mapLe (faceBoundaryGraph_le _))
+      (by rwa [acc_rayCount_exitFaceLoop (ω := ω) hfin])
+  rw [SimpleGraph.Walk.support_mapLe_eq_support] at hf
+  exact ⟨acc_exitFaceLoop (ω := ω) hfin, acc_exitFaceLoop_isCycle (ω := ω) hfin hcyc, f, hf,
+    by omega⟩
 
 /-- Under the same hypotheses as `acc_cycleHasLeftFace_of_oddOrigin`, an anchored cycle exists. -/
 theorem acc_anchoredCycleExists_of_oddOrigin (hfin : (cluster 2 ω (origin 2)).Finite)
@@ -277,15 +276,8 @@ theorem acc_unitCell_winds :
 
 /-- The unit cell loop visits a face with first coordinate at most `-1`. -/
 theorem acc_unitCell_hasLeftSupportFace :
-    ∃ f ∈ (mpl_orbitLoop unitCell ucBase).support, f 0 ≤ -1 := by
-  have hodd := acc_unitCell_winds.2
-  have hpos : 0 < jec_rayCount (origin 2) (mpl_orbitLoop unitCell ucBase) := by
-    rcases Nat.eq_zero_or_pos (jec_rayCount (origin 2) (mpl_orbitLoop unitCell ucBase)) with h | h
-    · exact absurd (by rw [h]; exact Nat.even_iff.mpr rfl) hodd
-    · exact h
-  obtain ⟨f, hf, hcol⟩ := acc_oddRay_mem_support (mpl_orbitLoop unitCell ucBase) hpos
-  have horig0 : (origin 2) 0 = 0 := rfl
-  exact ⟨f, hf, by rw [horig0] at hcol; omega⟩
+    ∃ f ∈ (mpl_orbitLoop unitCell ucBase).support, f 0 ≤ -1 :=
+  acc_oddOrigin_mem_support (mpl_orbitLoop unitCell ucBase) acc_unitCell_winds.2
 
 end Lattice
 
