@@ -8,7 +8,7 @@ $$\pi_k(S_0)\le\frac{1}{2^k\,k!}\qquad\text{for }k=1,2,\dots,i_0,$$
 
 and $\pi_k(S_0)=0$ for $k>i_0$.
 
-In particular, the case $k = 1$ gives the bound $1/2$, and the probability of sharing many splits decays faster than exponentially in $k$, uniformly in $n$.
+In particular, the case $k = 1$ gives the bound $1/2$.
 
 ## Sources
 
