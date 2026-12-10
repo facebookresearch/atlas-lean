@@ -12,6 +12,7 @@
 - [Flip-width is invariant under complementation](flip-width-complement.md)
 - [Flip-width does not increase on induced subgraphs](flip-width-induced-subgraphs.md)
 - [Classes of bounded expansion, clique-width or twin-width have bounded flip-width](bounded-flip-width-contains-bounded-expansion-and-twin-width.md)
+- [Flip-width containments](flip-width-containments/README.md)
 - [Bounded flip-width is preserved by first-order transductions](bounded-flip-width-is-closed-under-transductions.md)
 - [Merge-width](merge-width.md)
 - [Bounded merge-width: bounded expansion and twin-width classes, and bounded flip-width](bounded-merge-width-contains-bounded-expansion-and-twin-width.md)
