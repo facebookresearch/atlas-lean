@@ -3,7 +3,7 @@
 Let $K$ be a number field and $(A, L)$ a principally [polarized](../../polarization.md)
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
 $g \ge 1$ over $K$. For each embedding $\sigma \colon K \hookrightarrow \mathbb{C}$, let
-$I(A_\sigma; L_\sigma)$ be [Autissier's invariant](invariant-i.md) of the principally polarized
+$I(A_\sigma; L_\sigma)$ be [Autissier's invariant](invariant-i-of-a-principal-polarization.md) of the principally polarized
 complex abelian variety $(A_\sigma, L_\sigma)$,
 
 $$I(A_\sigma; L_\sigma) = -\int_{A_\sigma(\mathbb{C})} \log \lVert s \rVert \, d\nu_1 + \frac{1}{2}
@@ -52,7 +52,7 @@ Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-boun
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $K$
-- [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
+- [Autissier's invariant of a principally polarized complex abelian variety](invariant-i-of-a-principal-polarization.md)
 
 ## Proof depends on
 

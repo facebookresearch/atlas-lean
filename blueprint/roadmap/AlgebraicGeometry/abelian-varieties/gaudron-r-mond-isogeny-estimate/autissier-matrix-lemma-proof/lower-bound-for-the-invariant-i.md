@@ -2,7 +2,7 @@
 
 Let $(A; L)$ be a principally polarized complex abelian variety of dimension $g \ge 1$, let
 $\rho(A; L)$ be its [injectivity diameter](injectivity-diameter-of-a-polarization.md) and
-$I(A; L)$ [Autissier's invariant](invariant-i.md), and put $\rho = \min\bigl(\rho(A; L),
+$I(A; L)$ [Autissier's invariant](invariant-i-of-a-principal-polarization.md), and put $\rho = \min\bigl(\rho(A; L),
 \sqrt{\pi/(3g)}\bigr)$. Then
 
 $$2 I(A; L) \ge \frac{\pi}{6 \rho^2} + g \log \rho + \frac{g}{2} \log \frac{3g}{\pi e}.$$
@@ -39,7 +39,7 @@ The normalization step gets a dependency link once the page of
 
 ## Depends on
 
-- [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
+- [Autissier's invariant of a principally polarized complex abelian variety](invariant-i-of-a-principal-polarization.md)
 - [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md),
   for $\rho(A; L)$
 
