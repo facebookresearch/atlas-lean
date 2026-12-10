@@ -265,12 +265,8 @@ private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (hF : F.natD
     natDegree_le_iff_coeff_eq_zero.mpr fun j hj => hwt k j (by exact_mod_cast hj)
 
   have hxroot : ∑ k ∈ range (n + 1), (F.coeff k).eval t * x ^ k = 0 := by
-    have h : (F.map (evalRingHom t)).eval x = 0 := hx
-    rw [eval_map_eval] at h
-    rw [← h]
-    symm
-    refine sum_subset (range_subset_range.mpr (by lia)) fun k _ hk' => ?_
-    rw [coeff_eq_zero_of_natDegree_lt (by simp at hk'; lia), eval_zero, zero_mul]
+    simpa only [eval_map, eval₂_eq_sum_range' (evalRingHom t) (Nat.lt_succ_of_le hF) x,
+      coe_evalRingHom] using hx.eq_zero
   have hxbd : ‖x‖ ≤ Λ * ‖t‖ ^ w := by
     have key := root_bound hn hc (fun k => (F.coeff k).eval t) (by simp [hlead])
       (M := L * ‖t‖ ^ w) (by positivity) ?_ hxroot
@@ -287,12 +283,8 @@ private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (hF : F.natD
             rw [mul_pow, ← pow_mul, mul_comm w (n - k)]; ring
 
   have hRx : ‖(R.map (evalRingHom t)).eval x‖ ≤ C₂ * ‖t‖ ^ (n * w - w - 1) := by
-    rw [eval_map_eval]
-    have hext : ∑ k ∈ range (R.natDegree + 1), (R.coeff k).eval t * x ^ k =
-        ∑ k ∈ range n, (R.coeff k).eval t * x ^ k := by
-      refine sum_subset (range_subset_range.mpr (by lia)) fun k _ hk' => ?_
-      rw [coeff_eq_zero_of_natDegree_lt (by simp at hk'; lia), eval_zero, zero_mul]
-    rw [hext, hC₂, sum_mul]
+    rw [eval_map, eval₂_eq_sum_range' (evalRingHom t) hRnat x, hC₂, sum_mul]
+    simp only [coe_evalRingHom]
     refine (norm_sum_le _ _).trans (sum_le_sum fun k hk => ?_)
     have hkn := mem_range.mp hk
     rcases Nat.lt_or_ge k (n - 1) with hk2 | hk2
