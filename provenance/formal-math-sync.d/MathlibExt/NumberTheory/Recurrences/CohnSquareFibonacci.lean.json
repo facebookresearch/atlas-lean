@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/CohnSquareFibonacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ba651a1a2feadc9f0d4f8940cf4c923f4760746701523b4849a77e655bf0909", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039); Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — Share Lucas divisibility step in Cohn square Fibonacci proof (quality pass); no statement or docstring changes.", "upstream_sha256": "f3e7842499701749a910dcac67e6b2f4b3571f8685b8a39f391d60e2219b5606"}
+  ]
+}
