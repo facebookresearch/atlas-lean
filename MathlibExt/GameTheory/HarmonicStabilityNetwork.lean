@@ -53,14 +53,14 @@ and the network costs `1 / k`, the least possible.
 ## References
 
 * T. Roughgarden and É. Tardos, *Introduction to the Inefficiency of Equilibria*, in
-  *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 17: Example 17.3 and
-  Exercise 17.2.
+  *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 17, read as posted by
+  É. Tardos at Cornell University: Example 17.3 and Exercise 17.2.
 * É. Tardos and T. Wexler, *Network Formation Games and the Potential Function Method*, in
-  *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 19: §19.3.1 and
-  Figure 19.3(b).
+  *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 19, read as posted by
+  É. Tardos at Cornell University: §19.3.1, Figure 19.3(b) and Open Problems.
 * E. Anshelevich, A. Dasgupta, J. Kleinberg, É. Tardos, T. Wexler and T. Roughgarden, *The Price
   of Stability for Network Design with Fair Cost Allocation*, SIAM Journal on Computing 38(4)
-  (2008), 1602–1623.
+  (2008), 1602–1623 (not read).
 -/
 
 @[expose] public section
@@ -90,7 +90,8 @@ def vertexEquiv (k : ℕ) : Vertex k ≃ Fin k ⊕ Fin 2 where
   right_inv x := by rcases x with i | i <;> [rfl; fin_cases i <;> rfl]
 
 -- There are finitely many vertices.
-instance (k : ℕ) : Fintype (Vertex k) := Fintype.ofEquiv _ (vertexEquiv k).symm
+instance instFintypeVertex (k : ℕ) : Fintype (Vertex k) :=
+  Fintype.ofEquiv _ (vertexEquiv k).symm
 
 -- The edges: the players' feeders to the hub, their bypasses to the sink, and the trunk.
 inductive Edge (k : ℕ)
@@ -113,7 +114,7 @@ def edgeEquiv (k : ℕ) : Edge k ≃ Fin k ⊕ Fin k ⊕ Unit where
   right_inv x := by rcases x with i | i | ⟨⟩ <;> rfl
 
 -- There are finitely many edges.
-instance (k : ℕ) : Fintype (Edge k) := Fintype.ofEquiv _ (edgeEquiv k).symm
+instance instFintypeEdge (k : ℕ) : Fintype (Edge k) := Fintype.ofEquiv _ (edgeEquiv k).symm
 
 -- The network of `k` players: the feeder of player `i` goes from its source to the hub and costs
 -- `0`, its bypass goes from its source to the sink and costs `1 / (i + 1)`, and the trunk goes
@@ -147,12 +148,12 @@ noncomputable abbrev cost (k : ℕ) (ε : ℝ≥0) (bidir : Bool) :
   (game k ε bidir).toFairCostSharing.toCongestionGame.cost
 
 -- There are finitely many routes.
-noncomputable instance (k : ℕ) (ε : ℝ≥0) (bidir : Bool) (i : Fin k) :
+noncomputable instance instFintypeStrategy (k : ℕ) (ε : ℝ≥0) (bidir : Bool) (i : Fin k) :
     Fintype ((game k ε bidir).Strategy i) :=
   Fintype.ofFinite _
 
 -- Routes can be compared.
-instance (k : ℕ) (ε : ℝ≥0) (bidir : Bool) (i : Fin k) :
+instance instDecidableEqStrategy (k : ℕ) (ε : ℝ≥0) (bidir : Bool) (i : Fin k) :
     DecidableEq ((game k ε bidir).Strategy i) :=
   fun p q => decidable_of_iff (p.val = q.val) Subtype.ext_iff.symm
 
@@ -569,15 +570,16 @@ are `i : Fin k`, and `i` is the player $i + 1$ of this description.
 
 Source's version: Roughgarden and Tardos give the directed network for arbitrarily small
 $\varepsilon > 0$ and show that its unique Nash equilibrium is all bypasses, of cost $H_k$, while
-the optimum is $1 + \varepsilon$; they ask for the price of stability of the undirected network.
-The case $\varepsilon = 0$ and the undirected network are derived here.
+the optimum is $1 + \varepsilon$; they ask for the price of stability of the undirected network,
+and Tardos and Wexler note that it falls to $1$ when the edges are undirected. The case
+$\varepsilon = 0$ and the socially optimal equilibrium of the undirected network are derived here.
 
 Source: T. Roughgarden and É. Tardos, *Introduction to the Inefficiency of Equilibria*, and
 É. Tardos and T. Wexler, *Network Formation Games and the Potential Function Method*, in
 N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
 Cambridge University Press, 2007, Chapters 17 and 19, read as posted by É. Tardos at Cornell
-University: Example 17.3 and Figure 17.3 (pp. 447–448), Exercise 17.2 (p. 457), and §19.3.1
-with Figure 19.3(b) (pp. 492–494).
+University: Example 17.3 and Figure 17.3 (pp. 447–448), Exercise 17.2 (p. 457), §19.3.1 with
+Figure 19.3(b) (pp. 492–494), and Open Problems (p. 508).
 
 Source: E. Anshelevich, A. Dasgupta, J. Kleinberg, É. Tardos, T. Wexler and T. Roughgarden,
 *The Price of Stability for Network Design with Fair Cost Allocation*, SIAM Journal on Computing
