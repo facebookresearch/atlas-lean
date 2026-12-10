@@ -9,12 +9,12 @@ module
 
 public import Domains.Biology.StatisticalGenetics.GenomicPrediction
 public import MathlibExt.Probability.Distributions.GaussianConditioning
-public import Mathlib.Probability.Independence.CharacteristicFunction
+public import MathlibExt.Probability.Distributions.GaussianDifference
 
 /-! # Multivariate normal laws of LD-correlated association statistics
 
 In a fine-mapping study, $n$ individuals are typed at the $m$ SNPs of a region, with a genotype
-matrix $X$ whose columns $x_1, \dots, x_m \in \mathbb R^n$ are standardized so that
+matrix $X$ whose columns $x_1, \dots, x_m \in \mathbb R^n$ are standardized,
 $\mathbf 1^\top x_i = 0$ and $x_i^\top x_i = n$, and a quantitative phenotype $y \in \mathbb R^n$
 follows the linear model $y = \mu \mathbf 1 + X \beta + e$ with residual
 $e \sim N(0, \sigma^2 I_n)$. The marginal association statistic of SNP $i$ is
@@ -39,11 +39,13 @@ when the noncentralities are drawn from a centred normal law independent of $e$.
 ## Notes
 
 The laws are exact for every $n \ge 1$, since $S$ divides by the residual standard deviation
-$\sigma$ itself. The source divides by an estimate of $\sigma$, which gives a noncentral $t$
-statistic, and approximates it by $N(\lambda_c, 1)$ for large $n$; that statistic is not treated
-here. The source takes $\Sigma_c$ diagonal, with the prior variance of the noncentrality of a
-causal SNP on the causal SNPs and a small constant $\epsilon > 0$ on the others; the theorem holds
-for every positive semidefinite $\Sigma_c$.
+$\sigma$ itself; the source states the marginal laws of $\sqrt n\, \hat\beta_c / \sigma$ and
+$\sqrt n\, \hat\beta_i / \sigma$, and their covariance, this way. Its association statistic
+divides by an estimate of $\sigma$, which gives a noncentral $t$ statistic, approximated by
+$N(\lambda_c, 1)$ for large $n$, and its joint laws are stated for that statistic; that statistic
+is not treated here. The source takes $\Sigma_c$ diagonal, with the prior variance of the
+noncentrality of a causal SNP on the causal SNPs and a small constant $\epsilon > 0$ on the others;
+the theorem holds for every positive semidefinite $\Sigma_c$.
 
 The genotype matrix is standardized in the sense of `IsStandardized`, the LD matrix is `ldCorr`,
 and the estimate $\hat\beta_i$ is the marginal least-squares estimate `marginalEstimate`,
@@ -264,7 +266,7 @@ private theorem hasLaw_associationStatistics_aux [IsProbabilityMeasure P] [Nonem
     rw [hy]
   · intro Λ Rc μ y hRc hΛ hind hy
     have hRmeas : Measurable (toEuclideanLin R) := (continuous_toEuclideanLin R).measurable
-    have hAmeas : Measurable (toEuclideanLin A) := (continuous_toEuclideanLin A).measurable
+    have hAmeas : Measurable (toEuclideanLin (-A)) := (continuous_toEuclideanLin (-A)).measurable
     have hRRc : (R * Rc * R).PosSemidef := by
       simpa [conjTranspose_eq_transpose_of_trivial, hRT] using hRc.mul_mul_conjTranspose_same R
     have h1 : HasLaw (fun ω => toEuclideanLin R (Λ ω)) (multivariateGaussian 0 (R * Rc * R)) P := by
@@ -273,20 +275,20 @@ private theorem hasLaw_associationStatistics_aux [IsProbabilityMeasure P] [Nonem
         refine ⟨hRmeas.aemeasurable, ?_⟩
         rw [map_toEuclideanLin_multivariateGaussian R 0 hRc, map_zero, hRT]
       exact hm.comp hΛ
-    have h2 : HasLaw (fun ω => toEuclideanLin A (e ω)) (multivariateGaussian 0 R) P := by
-      have h := hgen 0 0
-      have h0 : (toLp 2 fun i => ∑ j, R i j * (√(Fintype.card ι) * (0 : κ → ℝ) j / σ)) =
-          (0 : EuclideanSpace ℝ κ) := by
-        ext i
-        simp
-      rw [h0] at h
-      convert h using 3 with ω
-      simp [hSA]
+    -- `-A e` has the law `N(0, Σ)` of `A e`
+    have h2 : HasLaw (fun ω => toEuclideanLin (-A) (e ω)) (multivariateGaussian 0 R) P := by
+      have hm : HasLaw (toEuclideanLin (-A)) (multivariateGaussian 0 R)
+          (multivariateGaussian 0 (σ ^ 2 • (1 : Matrix ι ι ℝ))) := by
+        refine ⟨hAmeas.aemeasurable, ?_⟩
+        rw [map_toEuclideanLin_multivariateGaussian (-A) 0 hPSD, map_zero, hRA]
+        simp [Matrix.transpose_neg]
+      exact hm.comp he
     refine ⟨h1, ?_⟩
     have hsplit : (fun ω => S (y ω)) =
-        fun ω => toEuclideanLin R (Λ ω) + toEuclideanLin A (e ω) := by
+        fun ω => toEuclideanLin R (Λ ω) - toEuclideanLin (-A) (e ω) := by
       funext ω
-      rw [hy, hSA, map_add, toEuclideanLin_scoreMatrix_mean x hx₁ σ μ]
+      rw [hy, hSA, map_add, toEuclideanLin_scoreMatrix_mean x hx₁ σ μ, map_neg, LinearMap.neg_apply,
+        sub_neg_eq_add]
       congr 1
       ext i
       simp only [toLpLin_apply, PiLp.toLp_apply, mulVec, dotProduct, hR]
@@ -294,19 +296,10 @@ private theorem hasLaw_associationStatistics_aux [IsProbabilityMeasure P] [Nonem
       field_simp
       rw [hs2]
       ring
-    have hind' : (fun ω => toEuclideanLin R (Λ ω)) ⟂ᵢ[P] (fun ω => toEuclideanLin A (e ω)) :=
-      hind.comp hRmeas hAmeas
+    have h := (hind.comp hRmeas hAmeas).hasLaw_sub_multivariateGaussian hRRc hRpsd h1 h2
+    rw [sub_zero, add_comm] at h
     rw [hsplit]
-    refine ⟨h1.aemeasurable.add h2.aemeasurable, ?_⟩
-    refine Measure.ext_of_charFun (funext fun t => ?_)
-    rw [hind'.charFun_map_fun_add_eq_mul h1.aemeasurable h2.aemeasurable, Pi.mul_apply, h1.map_eq,
-      h2.map_eq, charFun_multivariateGaussian hRRc, charFun_multivariateGaussian hRpsd,
-      charFun_multivariateGaussian (hRpsd.add hRRc), ← Complex.exp_add]
-    congr 1
-    simp only [inner_zero_right, Complex.ofReal_zero, zero_mul, zero_sub, Matrix.add_mulVec,
-      dotProduct_add]
-    push_cast
-    ring
+    exact h
 
 /-- **LD-correlated association statistics are multivariate normal.** Let $n \ge 1$ individuals
 be typed at $m$ SNPs, with an $n \times m$ genotype matrix $X$ whose columns
@@ -323,27 +316,32 @@ $\mu \in \mathbb R$.
    $S_c \sim N(\lambda_c, 1)$, and for all SNPs $i$ and $j$,
    $\operatorname{Cov}(S_i, S_j) = \Sigma_{ij}$ and $(S_i, S_j)^\top$ has the bivariate normal law
    with means $\Sigma_{ic} \lambda_c$ and $\Sigma_{jc} \lambda_c$, variances $1$ and covariance
-   $\Sigma_{ij}$. The noncentrality $\Sigma_{jc} \lambda_c$ of SNP $j$ is $\Sigma_{cj}$
-   times the noncentrality $\Sigma_{cc} \lambda_c$ of the causal SNP.
+   $\Sigma_{ij}$, a degenerate law when $i = j$. The noncentrality $\Sigma_{jc} \lambda_c$ of SNP
+   $j$ is $\Sigma_{cj}$ times the noncentrality $\Sigma_{cc} \lambda_c$ of the causal SNP.
 2. **Causal configurations.** Let $c \in \{-1, 0, 1\}^m$ record, for each SNP, a positive effect,
    no effect or a negative effect, let $\lambda \in \mathbb R$, and let
-   $y = \mu \mathbf 1 + X \beta + e$ with $\beta_i = \lambda \sigma c_i / \sqrt n$, so
-   that the causal SNPs have the common noncentrality $\lambda$, signed by $c$:
-   $\sqrt n\, \beta_i / \sigma = \lambda c_i$. Then $S \sim N(\lambda \Sigma c, \Sigma)$.
+   $y = \mu \mathbf 1 + X \beta + e$ with $\beta_i = \lambda \sigma c_i / \sqrt n$, that is,
+   $\sqrt n\, \beta_i / \sigma = \lambda c_i$ (the common noncentrality $\lambda$ of the causal
+   SNPs, signed by $c$). Then $S \sim N(\lambda \Sigma c, \Sigma)$.
 3. **Random effect sizes.** Let $\Sigma_c$ be a positive semidefinite $m \times m$ matrix, let
    $\Lambda$ be a random vector in $\mathbb R^m$ with law $N(0, \Sigma_c)$, independent of $e$, and
-   let $y = \mu \mathbf 1 + X \beta + e$ with $\beta_i = \sigma \Lambda_i / \sqrt n$, so
-   that $\Lambda$ is the vector of noncentralities. Then the induced noncentrality $\Sigma \Lambda$
-   has law $N(0, \Sigma \Sigma_c \Sigma)$, and $S \sim N(0, \Sigma + \Sigma \Sigma_c \Sigma)$.
+   let $y = \mu \mathbf 1 + X \beta + e$ with $\beta_i = \sigma \Lambda_i / \sqrt n$ ($\Lambda$
+   is the vector of noncentralities). Then the induced noncentrality $\Sigma \Lambda$ has law
+   $N(0, \Sigma \Sigma_c \Sigma)$, and $S \sim N(0, \Sigma + \Sigma \Sigma_c \Sigma)$.
 
 Source: F. Hormozdiari, E. Kostem, E. Y. Kang, B. Pasaniuc and E. Eskin, Genetics 198(2) (2014),
 497–508, read in its copy on PubMed Central (PMC4196608), Materials and Methods: "Data-generating
 model for fine-mapping studies" (item 1), Equation (1) (item 2) and the display after Equation (3)
-(item 3). The source's version: its statistic divides by an estimate of $\sigma$, a noncentral $t$
-statistic that it approximates by $N(\lambda_c, 1)$ for large $n$, and its $\Sigma_c$ is diagonal,
-with the prior variance of the noncentrality of a causal SNP on the causal SNPs and a small
-constant $\epsilon > 0$ on the others. The exact laws, with $\sigma$ itself, for every $n \ge 1$ and
-every positive semidefinite $\Sigma_c$, are derived here. -/
+(item 3). The source's version: with $\sigma$ itself, it states that
+$\sqrt n\, \hat\beta_c / \sigma \sim N(\lambda_c, 1)$ and
+$\sqrt n\, \hat\beta_i / \sigma \sim N(r \lambda_c, 1)$, for the correlation $r$ of SNP $i$ with the
+causal SNP $c$, and that their covariance is $r$. It states the pair law, Equation (1) and the
+display after Equation (3) for its association statistic, which divides by an estimate of
+$\sigma$, a noncentral $t$ statistic that it approximates by $N(\lambda_c, 1)$ for large $n$, and
+its $\Sigma_c$ is diagonal, with the prior variance of the noncentrality of a causal SNP on the
+causal SNPs and a small constant $\epsilon > 0$ on the others. The covariance of every pair of
+statistics, the joint laws (the pair law and items 2 and 3) with $\sigma$ itself for every
+$n \ge 1$, and item 3 for every positive semidefinite $\Sigma_c$ are derived here. -/
 theorem hasLaw_associationStatistics [IsProbabilityMeasure P] {N M : ℕ} (hN : 0 < N)
     {X : Matrix (Fin N) (Fin M) ℝ} (hX : IsStandardized X)
     (R : Matrix (Fin M) (Fin M) ℝ) (hR : ∀ i j, R i j = ldCorr X i j)

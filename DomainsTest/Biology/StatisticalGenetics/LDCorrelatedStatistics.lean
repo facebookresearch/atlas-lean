@@ -18,6 +18,9 @@ public import Domains.Biology.StatisticalGenetics.LDCorrelatedStatistics
   $1/3$, and the pair is bivariate normal with means $\sqrt 6\, b$ and $\sqrt 6\, b / 3$.
 * With both SNPs causal, of opposite signs, and the common noncentrality $\lambda$, the statistics
   have law $N((2 \lambda / 3, -2 \lambda / 3), \Sigma)$.
+* With noncentralities $\Lambda \sim N(0, I_2)$ independent of $e$, the two factors of the product
+  of $N(0, I_2)$ and $N(0, I_6)$, the statistics have law $N(0, \Sigma + \Sigma^2)$, with
+  $\Sigma + \Sigma^2 = \begin{pmatrix} 19/9 & 1 \\ 1 & 19/9 \end{pmatrix}$.
 -/
 
 @[expose] public section
@@ -89,6 +92,26 @@ example (μ l : ℝ) :
       ℝ)) = !₂[2 * l / 3, -(2 * l / 3)] := by
     ext k
     fin_cases k <;> simp [ld, toLpLin_apply, dotProduct, Fin.sum_univ_succ] <;> ring
+  rw [hm] at h
+  exact h
+
+example (μ : ℝ) :
+    HasLaw (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 6) =>
+        stat (μ • toLp 2 (fun _ => 1) +
+          toLp 2 (geno *ᵥ fun i => 1 / √((6 : ℕ) : ℝ) * p.1 i) + p.2))
+      (multivariateGaussian 0 !![19 / 9, 1; 1, 19 / 9])
+      ((multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1).prod
+        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 6)) ((1 : ℝ) ^ 2 • 1))) := by
+  have main := hasLaw_associationStatistics
+    (P := (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1).prod
+      (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 6)) ((1 : ℝ) ^ 2 • 1)))
+    (by norm_num) geno_standardized ld ld_eq one_pos stat (fun _ _ => rfl) (e := Prod.snd)
+    ⟨by fun_prop, measurePreserving_snd.map_eq⟩
+  have h := (main.2.2 Prod.fst 1 μ _ PosSemidef.one ⟨by fun_prop, measurePreserving_fst.map_eq⟩
+    (indepFun_prod (X := id) (Y := id) measurable_id measurable_id) (fun _ => rfl)).2
+  have hm : ld + ld * 1 * ld = !![19 / 9, 1; 1, 19 / 9] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [ld] <;> norm_num
   rw [hm] at h
   exact h
 
