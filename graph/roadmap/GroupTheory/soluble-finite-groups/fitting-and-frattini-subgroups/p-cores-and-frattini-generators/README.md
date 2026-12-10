@@ -1,6 +1,6 @@
 # Prime cores and generation modulo the Frattini subgroup
 
-The two subgroups answer different questions. Which parts of a finite group come from normal $p$-subgroups? Which elements can be omitted from a generating set? Start with the definitions: [Fitting subgroup](../../../subgroup-embedding/intersections-of-conjugate-nilpotent-subgroups/fitting-subgroup.md) and [Frattini subgroup](../../../finite-p-groups/frattini-quotients-of-p-groups/frattini-subgroup.md).
+The two subgroups answer different questions. Which parts of a finite group come from normal $p$-subgroups? Which elements can be removed from every generating set that contains them? Start with the definitions: [Fitting subgroup](../../../subgroup-embedding/intersections-of-conjugate-nilpotent-subgroups/fitting-subgroup.md) and [Frattini subgroup](../../../finite-p-groups/frattini-quotients-of-p-groups/frattini-subgroup.md).
 
 ## Sylow intersections and prime cores
 

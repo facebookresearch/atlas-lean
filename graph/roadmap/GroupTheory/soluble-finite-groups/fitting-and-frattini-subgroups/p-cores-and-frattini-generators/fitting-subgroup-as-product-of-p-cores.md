@@ -1,6 +1,6 @@
 # The Fitting subgroup is the internal direct product of the $p$-cores
 
-Let $F(G)$ be the Fitting subgroup of a finite group $G$. For each prime $p$ dividing $|G|$, let $O_p(G)$ be the largest normal $p$-subgroup of $G$. Multiplication inside $G$ gives an isomorphism $\prod_{p\mid |G|} O_p(G)\longrightarrow F(G)$: the factors form an internal direct product.
+Let $F(G)$ be the Fitting subgroup of a finite group $G$. For each prime $p$ dividing $|G|$, let $O_p(G)$ be the largest normal $p$-subgroup of $G$. Multiplication inside $G$ gives an isomorphism $\prod_{p\mid |G|} O_p(G)\longrightarrow F(G)$: the domain is the [group of families with coordinatewise multiplication](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Pi/Basic.lean#L115 "Pi.group").
 
 ## Depends on
 
@@ -9,10 +9,9 @@ Let $F(G)$ be the Fitting subgroup of a finite group $G$. For each prime $p$ div
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
-- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+## Related results
 
 - [The $p$-core as the intersection of the Sylow $p$-subgroups](p-core-as-sylow-intersection.md)
 - [Sylow subgroups of the Fitting subgroup](sylow-subgroups-of-the-fitting-subgroup.md)

@@ -10,11 +10,11 @@ Fix a prime $p$ and a finite group $G$. The Fitting subgroup $F(G)$ has a unique
 
 ## Proof depends on
 
-- [The $p$-core as the intersection of the Sylow $p$-subgroups](p-core-as-sylow-intersection.md)
+- [The $p$-core as the intersection of the Sylow $p$-subgroups](p-core-as-sylow-intersection.md) — Conrad’s proof of Theorem 3.3 uses the normality of the Sylow intersection and the fact that it contains the normal $p$-subgroups of $G$.
 
 ## Expansion
 
-The proof also needs the normality in $G$ of the unique Sylow $p$-subgroup of $F(G)$ and the nilpotence of finite $p$-groups (Conrad, proof of Theorem 3.3).
+Prerequisites to attach: normality in $G$ of the Sylow factor of $F(G)$ and [nilpotence of finite $p$-groups](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1077 "IsPGroup.isNilpotent") (Conrad, Theorem 3.3, p. 5).
 
 ## Sources
 

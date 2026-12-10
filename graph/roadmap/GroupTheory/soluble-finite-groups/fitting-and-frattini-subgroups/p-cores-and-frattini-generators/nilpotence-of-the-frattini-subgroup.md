@@ -1,6 +1,6 @@
 # Nilpotence of the Frattini subgroup
 
-For any finite group $G$, its [Frattini subgroup](../../../finite-p-groups/frattini-quotients-of-p-groups/frattini-subgroup.md) $\Phi(G)$ is [nilpotent](../../../commutators-and-engel-conditions/nilpotent-group.md).
+If $G$ is a finite group, then $\Phi(G)$ is nilpotent. Definitions: [Frattini subgroup](../../../finite-p-groups/frattini-quotients-of-p-groups/frattini-subgroup.md) and [Nilpotent group](../../../commutators-and-engel-conditions/nilpotent-group.md).
 
 ## Sources
 
