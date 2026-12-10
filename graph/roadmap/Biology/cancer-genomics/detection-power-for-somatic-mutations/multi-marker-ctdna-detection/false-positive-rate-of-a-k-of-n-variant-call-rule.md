@@ -4,23 +4,9 @@ At a given time point, $n$ patient-specific single-nucleotide variant assays are
 
 $$\mathrm{FPR}(k, n, p) \;=\; \sum_{i=k}^{n} \binom{n}{i} p^{i} (1-p)^{n-i} .$$
 
-Properties, for $1 \le k \le n$ and $p \in (0,1)$: $\mathrm{FPR}(k,n,p)$ is strictly decreasing in $k$ (for $1 \le k \le n$), strictly increasing in $n$ (for $n \ge k - 1$ with fixed $k \ge 1$), and strictly increasing in $p$ (for $1 \le k \le n$). Consequently, holding the sample-level false-positive rate at a target $\alpha$ while enlarging the panel requires decreasing $p$, that is tightening the per-assay threshold, or increasing $k$.
+Properties, for $p \in (0,1)$: $\mathrm{FPR}(k,n,p)$ is strictly decreasing in $k$ for $1 \le k \le n$, strictly increasing in $n$ for $n \ge k - 1$ with fixed $k \ge 1$, and strictly increasing in $p$ for $1 \le k \le n$.
 
-Worked values from a panel of $n = 103$ assays with per-assay rate $p = 0.0011$:
-
-$$\mathrm{FPR}(1) = 1 - (1-p)^{n} = 0.1072, \qquad \mathrm{FPR}(2) = 1 - (1-p)^{n} - np(1-p)^{n-1} = 0.0059 .$$
-
-So, for a sample with no tumour DNA, at least one assay of the panel is positive with probability about $10.7\%$ at each time point, and at least two with probability below $1\%$. These are panel-level rates under the null hypothesis. They are not the probability that an observed positive call is spurious, which also depends on the prevalence of residual disease and on the sensitivity of the assays.
-
-## Depends on
-
-- [Binomial upper tail probability](../upper-tail.md)
-
-## Proof depends on
-
-- [Recursion for the binomial upper tail](../upper-tail-eq-add.md)
-- [Positivity of binomial probabilities](../binom-pmf-pos.md)
-- [The binomial upper tail is strictly increasing in the success probability](../../../phylogenetics/likelihood-and-parsimony/evolutionary-conservation-scores/strict-mono-on-binom-tail.md)
+This is the sample-level rate under the null hypothesis. It is not the probability that an observed positive call is spurious, which also depends on the prevalence of residual disease and on the sensitivity of the assays.
 
 ## Proof sketch
 
@@ -29,6 +15,10 @@ Independence across assays is the modelling assumption that makes the tail exact
 Monotonicity in $k$ is immediate from dropping nonnegative terms. Monotonicity in $n$ follows from the coupling that adds one further independent assay: the event "at least $k$ positives among the first $n$" implies the same event among $n+1$ assays, and for $n \ge k - 1$ the inclusion is strict with positive probability (since $\mathrm{FPR}(k,n+1,p) - \mathrm{FPR}(k,n,p) = \binom{n}{k-1} p^k (1-p)^{n-k+1} > 0$). This is why the design that was adequate for a panel of about twenty variants required a tightened per-assay threshold when the panel grew to one hundred: the threshold was raised until the expected number of false calls, measured by applying the current threshold to negative samples and extrapolating that rate to the eligible positions of the positive samples, fell below the design target.
 
 The same tail controls sensitivity in the other direction. A rule demanding $k$ positives cannot detect a tumour whose variants are present at allele fractions where fewer than $k$ assays are expected to fire, so raising $k$ to buy specificity costs detection of the lowest-burden samples: with per-assay sensitivity above $99\%$ at variant allele fractions above $0.1\%$, the two-variant rule remains sensitive for samples carrying at least two trackable clonal variants, which is why clonal variants dominate panel design and subclonal clusters are tracked with several variants each.
+
+## Remarks
+
+**The source's claims beyond the statement above.** Abbosh et al. (2017), section "ctDNA profiling in the metastatic setting": "Since 103 variants per time-point were profiled, SNV detection thresholds were increased to maintain platform specificity (see Methods). This resulted in a predicted false positive rate (FPR) of 0.0011 translating to a 10.7% risk of a single false-positive SNV at each time point and a 0.5% risk of 2 false-positive SNVs at each time point when testing 103 SNVs."
 
 ## Sources
 
