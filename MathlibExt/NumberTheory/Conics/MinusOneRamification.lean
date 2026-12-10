@@ -42,9 +42,10 @@ private theorem dyadic {b : ℚ} (hb : b ≠ 0) : (⟨2,Nat.prime_two⟩ : Nat.P
   simp only [Int.natAbs_zero, zero_mul, add_zero, Nat.reduceSub, Nat.reduceDiv, Nat.reducePow]
   rw [Nat.odd_iff]; have := (residueUnitPartModEight b).val_lt; omega
 
-/-- **Ramification of $(-1,b)$ over the rationals.** At an odd prime $p$, ramification is
-equivalent to $p\equiv3\pmod4$ and $v_p(b)$ odd. At $2$ it is equivalent to the odd part of
-$b$ being $3\pmod4$; the real place ramifies exactly when $b<0$.
+/-- **Ramification of $(-1,b)$ over the rationals.** Let $b$ be a nonzero rational number.
+An odd prime $p$ ramifies exactly when $p\equiv3\pmod4$ and $v_p(b)$ is odd.
+Write $u=b/2^{v_2(b)}$ for the $2$-adic unit part of $b$. The prime $2$ ramifies exactly when
+$u\equiv3\pmod4$, and the real place ramifies exactly when $b<0$.
 
 Source: J. Voight, [*Quaternion algebras*](https://quatalg.org/), v1.0.7u, §12.4,
 equations (12.4.10), (12.4.14)–(12.4.16), pp. 189–190; K. Conrad,
