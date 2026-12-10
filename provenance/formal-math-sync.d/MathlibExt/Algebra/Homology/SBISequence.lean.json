@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/SBISequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b60a8e0c4d1b8f73d28eaa99519213af479badcfc7134296ba43c252879e01ff", "rationale": "Import the general SBI constructions with Atlas documentation; use Lean 4.36 induction alternatives and ordinary local-instance declarations in propositional proofs, preserving all maps and theorem statements. Also: proof refactor — apply diagram lemmas directly in SBI comparisons (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "33249b51c0c7d44dcc6be2067bb1359f2b69ad362a9ddb0e7f3fe1ef973e7c49"}
+  ]
+}
