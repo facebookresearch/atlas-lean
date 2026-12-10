@@ -13,5 +13,5 @@ import MathlibExt.NumberTheory.NivenRationalTangent
 -- A line of slope 2 cannot make a rational multiple of π with the positive horizontal axis.
 example (r : ℚ) (hc : Real.cos (r * Real.pi) ≠ 0) : Real.tan (r * Real.pi) ≠ 2 := by
   intro h
-  have H := Real.rational_tan_rat_mul_pi (t := 2) hc (by simpa using h)
+  have H := Real.niven_tan (t := 2) hc (by simpa using h)
   norm_num at H
