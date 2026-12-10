@@ -8858,10 +8858,10 @@ $\mathrm{ex}(n;H)\gg n^{3/2+c}$ for some constant $c>0$." The construction is cl
 Erdős on extremal numbers of $r$-degenerate graphs", Chapter 10, p. 236).
 
 The formal proof is adapted from OpenAI's formal development of the chapter. This library's
-maintainers checked the formal proof independently on 10 December 2026: its statement matches the
-challenge's exactly (compared constant by constant), it uses only the three standard axioms, a
-kernel replay of every module in its closure accepted it, and so did a second independent kernel
-(nanoda).
+maintainers checked the formal proof independently on 10 December 2026: the proved theorem states
+exactly the library's formal statement of the negation above (compared constant by constant, up to
+the names of bound variables), it uses only the three standard axioms, a kernel replay of every
+module in its closure accepted it, and so did a second independent kernel (nanoda).
 
 Source: T. F. Bloom, Erdős Problem #146, erdosproblems.com (live page, LaTeX source and forum
 threads read 2026-10-22; the page as last edited on 31 August 2026, read in a stored copy of 29
