@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch6Entry17Stirlingcoeffs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b78948af33d25b16d6e9f9c83ea050b386b06bb312124ba7a1cb3999663d670e", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — share summand norm bound in Entry 17 summability proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "05d0d09ecefd61a880048fa2faba17c08a66b1911f50acd4d09428e1f9a205f3"}
+  ]
+}
