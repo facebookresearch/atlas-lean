@@ -795,7 +795,7 @@ theorem integral_pi_Ico_norm_sq_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ
   push_cast
   rfl
 
-/-- **The `L²` normalization of `F_τ`**: for `τ ∈ 𝔖_g`,
+/-- **The $L^2$ normalization of $F_\tau$**: for `τ ∈ 𝔖_g`,
 `∫_{[0, 1)^g × [0, 1)^g} |F_τ(τ p + q)|² dp dq = 1`, the cube `[0, 1)^g` standing for the torus
 `ℝ^g / ℤ^g`. The proof integrates in `q` (`Siegel.integral_pi_Ico_norm_sq_normalizedTheta`),
 unfolds the sum over `ℤ^g` into an integral over `ℝ^g`, and uses
@@ -909,7 +909,7 @@ theorem thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta {τ : Matrix (Fin g
   push_cast
   ring
 
-/-- **The `L²` normalization of the norm of the theta function**: for `τ ∈ 𝔖_g`,
+/-- **The $L^2$ normalization of the norm of the theta function**: for `τ ∈ 𝔖_g`,
 `∫_{[0, 1)^g × [0, 1)^g} ‖θ‖(τ, τ p + q)² dp dq = 2^{-g/2}`, the cube `[0, 1)^g × [0, 1)^g`
 standing for the torus `ℂ^g / (ℤ^g + τ ℤ^g)` with its Haar measure of total mass `1`, through
 `(p, q) ↦ τ p + q`. This is the analytic content of the normalization in F. Pazuki's Lemma 5.4:

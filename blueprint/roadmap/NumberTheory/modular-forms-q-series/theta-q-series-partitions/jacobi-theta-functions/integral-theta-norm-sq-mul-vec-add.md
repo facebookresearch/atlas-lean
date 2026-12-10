@@ -1,4 +1,4 @@
-# The `L²` normalization of the norm of the theta function
+# The $L^2$ normalization of the norm of the theta function
 
 For `τ ∈ 𝔖_g`,
 `∫_{[0, 1)^g × [0, 1)^g} ‖θ‖(τ, τ p + q)² dp dq = 2^{-g/2}`, the cube `[0, 1)^g × [0, 1)^g`
