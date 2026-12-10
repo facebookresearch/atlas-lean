@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PowersOfTwoAdditiveComplementErdosProblem221Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df6a1c0c1b4e09f28a22d44993d38f01984abff5cc04ddcdaf0fb8954b4c911e", "rationale": "Move the proposition and the proved theorem to MathlibExt and re-export them from the original module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7bed7f9fd93c57643ec4ddf520878b5c409595a0763f9ea6d2fcd3b3f6e0ddb5"}
-  ]
-}
