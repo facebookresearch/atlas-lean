@@ -50,9 +50,9 @@ namespace MetaMathlibExt.Matrix
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Diagonal entries are at most the Perron root.** Let `W` be a real square matrix on a finite
-index type whose off-diagonal entries are nonnegative, and let `u` be a vector with positive
-entries and `uᵀ W = r uᵀ`. Then `W k k ≤ r` for every index `k`.
+/-- **Diagonal entries are at most the Perron root.** Let $W$ be a real square matrix on a finite
+index type whose off-diagonal entries are nonnegative, let $u$ be a vector with positive entries
+and let $r$ be a real number with $u^{T} W = r\,u^{T}$. Then $W_{kk} \le r$ for every index $k$.
 
 Source: derived here. -/
 theorem diag_le_of_vecMul_eq_smul {W : Matrix ι ι ℝ} (hW : ∀ i j, i ≠ j → 0 ≤ W i j) {r : ℝ}
@@ -68,11 +68,11 @@ theorem diag_le_of_vecMul_eq_smul {W : Matrix ι ι ℝ} (hW : ∀ i j, i ≠ j 
   have hpos := hu k
   nlinarith
 
-/-- **A stationary average bounds the Perron root below.** Let `Q` be a real square matrix on a
+/-- **A stationary average bounds the Perron root below.** Let $Q$ be a real square matrix on a
 finite index type whose off-diagonal entries are nonnegative and whose rows sum to zero, let
-`s` be a vector with nonnegative entries and `sᵀ Q = 0`, and let `d` be a real vector. If
-`(diag(d) + Q) v = r v` for some vector `v` with positive entries, then
-`∑ i, s i * d i ≤ r * ∑ i, s i`.
+$s$ be a vector with nonnegative entries and $s^{T} Q = 0$, and let $d$ be a real vector. If
+$(\mathrm{diag}(d) + Q)\,v = r\,v$ for some real number $r$ and some vector $v$ with positive
+entries, then $\sum_i s_i d_i \le r \sum_i s_i$.
 
 Source: derived here. -/
 theorem sum_mul_le_mul_sum_of_mulVec_eq_smul [DecidableEq ι] {Q : Matrix ι ι ℝ}
