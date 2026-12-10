@@ -48,3 +48,17 @@ treat cohomological dimension and duality.
 - J. Bellaïche, *An introduction to the conjecture of Bloch and Kato*, Clay Mathematics Institute summer school,
   2009, <http://virtualmath1.stanford.edu/~conrad/BSDseminar/refs/BKintro.pdf>: §2.1.1, Proposition 2.1 and
   Lemmas 2.1–2.4, pp. 14–16.
+
+- [The order of a finite group kills its continuous cohomology in positive degrees](card-nsmul-eq-zero.md)
+
+- [Continuous cohomology of a discrete group is group cohomology](discrete-iso.md)
+
+- [Positive-degree continuous cohomology of a profinite group with discrete coefficients is torsion](exists-nsmul-eq-zero-of-discrete-topolog.md)
+
+- [The connecting map of continuous cohomology of a discrete group is that of group cohomology](comp-discrete-iso-hom.md)
+
+- [Short Exact map to Rep Functor](short-exact-map-to-rep-functor.md)
+
+- [Homogeneous Cochains Iso](homogeneous-cochains-iso.md)
+
+- [To Rep Functor](to-rep-functor.md)

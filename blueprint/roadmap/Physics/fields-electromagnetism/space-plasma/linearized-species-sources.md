@@ -2,13 +2,13 @@
 
 An electron density perturbation changes charge at first order. At a resting equilibrium it does not multiply the first-order velocity in the linear current: that product is second order.
 
-**Model inputs.** Use SI units, with time `$t\in\mathbb R$` in s and position `$x\in\mathbb R^3$` in m; `$\partial_t$` is the partial derivative in `$t$` at fixed `$x$`, and `$\nabla\cdot$` is the divergence in `$x$` at fixed `$t$`. In the formal statement, position is real Euclidean three-space, divergence is the sum of the three diagonal spatial derivatives, and SI units are conventions rather than dimensional types. Let electrons have charge `$-e$` with `$e>0$`, in C. Take a fixed, uniform background with charge density `$+en_0$`, a constant `$n_0>0$` in m`$^{-3}$`, and zero current. At equilibrium the electron density is `$n_0$` and the bulk velocity is zero. For smooth (infinitely differentiable) perturbations `$n_1:\mathbb R\times\mathbb R^3\to\mathbb R$`, in m`$^{-3}$`, and `$u_1:\mathbb R\times\mathbb R^3\to\mathbb R^3$`, in m s`$^{-1}$`, write
+**Model inputs.** Use SI units, with time $t\in\mathbb R$ in s and position $x\in\mathbb R^3$ in m; $\partial_t$ is the partial derivative in $t$ at fixed $x$, and $\nabla\cdot$ is the divergence in $x$ at fixed $t$. In the formal statement, position is real Euclidean three-space, divergence is the sum of the three diagonal spatial derivatives, and SI units are conventions rather than dimensional types. Let electrons have charge $-e$ with $e>0$, in C. Take a fixed, uniform background with charge density $+en_0$, a constant $n_0>0$ in m$^{-3}$, and zero current. At equilibrium the electron density is $n_0$ and the bulk velocity is zero. For smooth (infinitely differentiable) perturbations $n_1:\mathbb R\times\mathbb R^3\to\mathbb R$, in m$^{-3}$, and $u_1:\mathbb R\times\mathbb R^3\to\mathbb R^3$, in m s$^{-1}$, write
 
 $$
 n(\eta)=n_0+\eta\,n_1,\qquad v(\eta)=\eta\,u_1,
 $$
 
-where `$\eta\in\mathbb R$` is a dimensionless amplitude. Here `$n(\eta)$` and `$v(\eta)$` are polynomial extensions. These describe an electron density with its bulk velocity only where `$n(\eta)>0$`: a density is never negative, and where it is zero the bulk velocity is undefined. The physical bulk velocity is `$u(\eta)=v(\eta)$` only with a proof that `$n(\eta)>0$`. Using the species charge and particle flux `$n(\eta)v(\eta)$`, the net charge density, in C m`$^{-3}$`, and current density, in A m`$^{-2}$`, are
+where $\eta\in\mathbb R$ is a dimensionless amplitude. Here $n(\eta)$ and $v(\eta)$ are polynomial extensions. These describe an electron density with its bulk velocity only where $n(\eta)>0$: a density is never negative, and where it is zero the bulk velocity is undefined. The physical bulk velocity is $u(\eta)=v(\eta)$ only with a proof that $n(\eta)>0$. Using the species charge and particle flux $n(\eta)v(\eta)$, the net charge density, in C m$^{-3}$, and current density, in A m$^{-2}$, are
 
 $$
 \rho(\eta)=en_0-e\,n(\eta),\qquad J(\eta)=-e\,n(\eta)\,v(\eta).
@@ -23,17 +23,17 @@ $$
 
 At equilibrium, both net charge density and current density vanish.
 
-For a quantity that is a polynomial in `$\eta$` at each `$(t,x)$`, its first-order coefficient, written with subscript `$1$`, is its coefficient of `$\eta$`, that is its derivative in `$\eta$` at `$\eta=0$`, taken pointwise. The formal statement also asserts existence of these amplitude derivatives.
+For a quantity that is a polynomial in $\eta$ at each $(t,x)$, its first-order coefficient, written with subscript $1$, is its coefficient of $\eta$, that is its derivative in $\eta$ at $\eta=0$, taken pointwise. The formal statement also asserts existence of these amplitude derivatives.
 
-**Charge and current.** The coefficients of `$\eta$` in the net charge density and current density are
+**Charge and current.** The coefficients of $\eta$ in the net charge density and current density are
 
 $$
 \rho_1=-e\,n_1,\qquad J_1=-e\,n_0\,u_1.
 $$
 
-Neutrality of the equilibrium does not impose `$n_1=0$` on every perturbation.
+Neutrality of the equilibrium does not impose $n_1=0$ on every perturbation.
 
-**Continuity.** If the electrons satisfy the source-free number balance `$\partial_t n+\nabla\cdot(nu)=0$` to first order in `$\eta$`, its linearization is `$\partial_t n_1+n_0\nabla\cdot u_1=0$`. Here “to first order” means that the derivative in `$\eta$` at `$\eta=0$` of the polynomial-extension residual `$\partial_t n(\eta)+\nabla\cdot(n(\eta)v(\eta))$` exists and is zero at every `$(t,x)$`. Hence `$\partial_t\rho_1+\nabla\cdot J_1=0$`.
+**Continuity.** If the electrons satisfy the source-free number balance $\partial_t n+\nabla\cdot(nu)=0$ to first order in $\eta$, its linearization is $\partial_t n_1+n_0\nabla\cdot u_1=0$. Here “to first order” means that the derivative in $\eta$ at $\eta=0$ of the polynomial-extension residual $\partial_t n(\eta)+\nabla\cdot(n(\eta)v(\eta))$ exists and is zero at every $(t,x)$. Hence $\partial_t\rho_1+\nabla\cdot J_1=0$.
 
 ## Sources
 

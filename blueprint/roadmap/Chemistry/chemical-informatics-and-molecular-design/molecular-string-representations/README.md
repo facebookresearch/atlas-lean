@@ -46,3 +46,8 @@ Valence-constrained molecular graphs and molecular string encodings, including b
 - [Stopped](stopped.md)
 - [Output Language](output-language.md)
 - [Selfies chain grammar wanted](selfies-chain-grammar-wanted.md)
+- [State](state.md)
+- [Neighbor Allowed](neighbor-allowed.md)
+- [Label Allowed](label-allowed.md)
+- [Step](step.md)
+- [Valence masking in sequential graph generation](is-admissible-iff-all-reachable.md)

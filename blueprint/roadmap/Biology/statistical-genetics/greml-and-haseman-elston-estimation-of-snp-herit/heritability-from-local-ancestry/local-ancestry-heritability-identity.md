@@ -30,18 +30,6 @@ The source's claims beyond the statement above.
 - "We included genome-wide ancestry proportion $\theta$ and the top five principal components as fixed effects when fitting the mixed model (see Online Methods). The heritability explained by local ancestry is given by $h_\gamma^2 = \sigma_\gamma^2/(\sigma_\gamma^2+\sigma_\varepsilon^2)$." (main text, paragraph introducing the mixed model)
 - "We then find the parameters $\sigma_\gamma^2$ and $\sigma_\varepsilon^2$ which maximize the likelihood of the mixed model $Y \sim N(0, K_\gamma\sigma_\gamma^2 + I\sigma_\varepsilon^2)$. […] Finally, we use the formula $h_\gamma^2 = h^2\, 2F_{STC}\,\theta(1-\theta)$ to estimate $h^2$." (Online Methods, first paragraph)
 
-## Expansion
-
-Under constant global ancestry, writing $\gamma_{i,s,M} - \theta$ for the centred local ancestry and $\bar\gamma_{i,s} = (\gamma_{i,s} - 2\theta)/\sigma_\gamma$, each haplotype allele decomposes as $(\gamma_{i,s,M} - \theta)(Z_{i,s,1} - Z_{i,s,0}) + \big[\theta(Z_{i,s,1} - p_{s,1}) + (1-\theta)(Z_{i,s,0} - p_{s,0})\big] + \text{const}$, so
-
-$$\bar g_{i,s} = \frac{\sigma_\gamma}{\sigma_{g,s}} \bar\gamma_{i,s} (Z_{i,s,1} - Z_{i,s,0}) + \delta_{i,s},$$
-
-where $\delta_{i,s}$ does not depend on local ancestry. Conditioning on all local ancestries replaces $Z_{i,s,1} - Z_{i,s,0}$ by $p_{s,1} - p_{s,0}$, giving $\mathbb{E}[y_i \mid \gamma] = \sum_s \beta_s (\sigma_\gamma/\sigma_{g,s}) \bar\gamma_{i,s} (p_{s,1} - p_{s,0})$; the source approximates its variance by $2\theta(1-\theta)\sum_s \beta_s^2 (p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2$ (Eq. (8)). Local ancestry segments span megabases and tag every causal variant inside them, rare or poorly genotyped ones included, so $h_\gamma^2$ carries information on total narrow-sense $h^2$ rather than on SNP heritability; because the individuals are unrelated, the estimate is not inflated by shared environment or by epistasis as twin estimates can be. Restricting $K_\gamma$ to segments of one chromosome partitions $h^2$ along the genome.
-
-Statement prerequisites:
-
-- [GREML covariance matrix](../greml-cov.md)
-
 ## Sources
 
 - N. Zaitlen, B. Pasaniuc, S. Sankararaman et al., "Leveraging population admixture to characterize the heritability of complex traits", Nature Genetics 46 (2014), <https://doi.org/10.1038/ng.3139> (PMC4244251). Online Methods, Equations (1)-(15), and Discussion; Eq. (4) is stated there as an approximation, with the variance of local ancestry estimated empirically. The source does not prove the variance formulas for varying global ancestry, and states Eqs. (8) and (10) as approximations without the hypothesis of uncorrelated local ancestries.

@@ -13,6 +13,8 @@ public import MathlibExt.NumberTheory.LSeries.OesterleKernelIntegralComparison
 public import MathlibExt.NumberTheory.LSeries.SquaresMeasureComparison
 public import MathlibExt.NumberTheory.QuadraticForms.ReducedFormMeasuresTransforms
 public import MathlibExt.NumberTheory.QuadraticForms.ReducedFormValuesMeasureComparison
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
 
 /-!
 # The three integrals bound the dominating integral of `J(U*)`
@@ -389,5 +391,63 @@ theorem dominatingIntegral_le_threeIntegrals (R : Finset (ℤ × ℤ × ℤ)) {d
   refine hbound.trans (le_of_eq ?_)
   rw [hsum, eA, eB, eC]
   ring
+
+/-- **The three integrals bound the dominating integral of `J(U*)`.** Let `-d` be a fundamental
+discriminant with `d > 4`, let `Q_d^{réd}` be the finite set of Gauss-reduced forms `q = (a, b, c)`
+with `b² - 4ac = -d`, `h = |Q_d^{réd}|` and `a(q) = a`, let `φ` be the series of the expansion of
+the
+dominating series (`MetaMathlibExt.LSeries_oesterleDominatingSeries_eq`) for `R = Q_d^{réd}` and
+`U > 0`, let `M > 0`, put `γ(s) = M^s Γ(s)²`, and let `σ > 1`. Then
+$$\int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \varphi(s)
+  (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i} \le J_1 + J_2 + J_3,$$
+where `J₁`, `J₂` and `J₃` are Oesterlé's (3.4.4)–(3.4.6), written out in the statement, all
+integrals being on `Re s = σ`.
+
+Here `φ(s) = Σ φ_n n^{-s}` is the `LSeries` of the cast coefficients, the line integrals are
+`(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, `ζ` is Mathlib's `riemannZeta`, and `≤` is the order of
+`ComplexOrder`. This is `dominatingIntegral_le_threeIntegrals` at `R = Q_d^{réd}`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.3)–(3.4.6) (p. 317). -/
+theorem dominatingIntegral_le_threeIntegrals_of_reducedForms {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    {M : ℝ} (hM : 0 < M) {U : ℝ} (hU : 0 < U) {σ : ℝ} (hσ : 1 < σ) :
+    (1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          L (fun n => (((zetaTwoSqCoeffs ⍟ fun m =>
+            (reducedFormsCoeffs (reducedFormsOfDiscriminant (-d)) ⍟
+              reducedFormsCoeffs (reducedFormsOfDiscriminant (-d))) m -
+              if (m : ℝ) < U then
+                (reducedFormsFirstCoeffs (reducedFormsOfDiscriminant (-d)) ⍟
+                reducedFormsFirstCoeffs (reducedFormsOfDiscriminant (-d))) m else 0) n : ℝ) : ℂ))
+            ((σ : ℂ) + t * I) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹ ≤
+      ((reducedFormsOfDiscriminant (-d)).card : ℂ) ^ 2 * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (U : ℂ) ^ (-((σ : ℂ) + t * I)) * ((σ : ℂ) + t * I) ^ 2 *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 5)⁻¹) +
+      Real.pi * (reducedFormsOfDiscriminant (-d)).card * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+        (2 : ℂ) ^ ((σ : ℂ) + t * I) * ((d : ℝ) : ℂ) ^ (((σ : ℂ) + t * I - 1) / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (((σ : ℂ) + t * I) / ((σ : ℂ) + t * I - 1)) *
+          (∑ q ∈ reducedFormsOfDiscriminant (-d), (q.1 : ℂ) ^ (-((σ : ℂ) + t * I))) *
+              riemannZeta (2 * ((σ : ℂ) + t * I)) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) +
+      Real.pi ^ 2 / 4 * ((reducedFormsOfDiscriminant (-d)).card : ℂ) ^ 2 / (√(d : ℝ) : ℝ) * ((1 /
+          (2 * Real.pi)) • ∫ t : ℝ,
+        (2 : ℂ) ^ (2 * ((σ : ℂ) + t * I)) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (((σ : ℂ) + t * I) / ((σ : ℂ) + t * I - 1)) ^ 2 *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) := by
+  have hR : ∀ q ∈ reducedFormsOfDiscriminant (-d), 0 < q.1 ∧ |q.2.1| ≤ q.1 ∧ q.1 ≤ q.2.2 ∧
+      q.2.1 ^ 2 - 4 * q.1 * q.2.2 = -d := by
+    intro q hq
+    obtain ⟨hr, hdisc⟩ := GaussClassNumberTotient.mem_reducedForms.1 hq
+    obtain ⟨ha, -, hb, hac, -⟩ := hr
+    exact ⟨ha, hb, hac, hdisc⟩
+  exact dominatingIntegral_le_threeIntegrals _ (by omega) hR hM hU hσ
 
 end MetaMathlibExt

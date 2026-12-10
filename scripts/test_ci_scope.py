@@ -28,7 +28,6 @@ import ci_scope  # noqa: E402
 SKIPPED = [
     "blueprint/roadmap/Algebra/README.md",
     "blueprint/links/Algebra.jsonl",
-    "blueprint/migrations/AlgebraNotes.json",
     "scripts/taxonomy.json",
     "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
@@ -37,17 +36,15 @@ SKIPPED = [
     "README.md",
     "docs/contributing/reviewing.md",
     "CONTRIBUTING.md",
-    "docs/BLUEPRINT.md",
-    "docs/teaching/README.md",
-    "provenance/README.md",
+    "docs/graph/rules.md",
+    "docs/README.md",
     ".agents/skills/atlas-merge-queue/SKILL.md",
     ".claude/skills/atlas-merge-queue",
 ]
 BUILT = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
-    "provenance/formal-math-sync.json",
-    "docs/teaching/examples/BoundedCodec.lean",
+    "docs/Example.lean",
     "scripts/check_axioms.sh",
     "scripts/ci_scope.py",
     "scripts/README.md",
@@ -71,24 +68,17 @@ BUILT = [
 ]
 
 
-# Lean sources of the libraries and provenance: the build reads them, the tool tests do not.
+# Lean sources of the libraries: the build reads them, the tool tests do not.
 LEAN = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
     "DomainsTest/Biology/X.lean",
-    "provenance/formal-math-sync.json",
-    "provenance/formal-math-sync.d/MathlibExt/Algebra.json",
-    "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
-    "scripts/import_optimizer test_*.py",
-    "scripts test_quality_eval.py",
-    "scripts test_quality_review.py",
     "scripts test_llm_metrics_tau_ceti.py",
     "scripts test_llm_metrics_statement_quality.py",
     "scripts test_audit_parallel.py",
-    "scripts test_formal_math_sync.py",
     "scripts test_remerge_bookkeeping.py",
     "scripts test_public_references.py",
     "scripts test_public_reference_workflow.py",
@@ -134,8 +124,8 @@ class NeedsBuildTests(unittest.TestCase):
         for path in [p for p in BUILT if p not in LEAN]:
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + [path]))
-        # Lean files outside the libraries: the lessons, v1, the scripts' own Lean.
-        for path in ("docs/teaching/examples/BoundedCodec.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
+        # Lean files outside the libraries: one in docs/, v1, the scripts' own Lean.
+        for path in ("docs/Example.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
                      "MathlibExt.lean"):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
@@ -199,8 +189,8 @@ def decide_step(name: str = "changes", step_name: str = "Decide", workflow: str 
 
 
 class NeedsSiteTestsTests(unittest.TestCase):
-    def test_lean_provenance_and_documentation_skip_the_site_tests(self):
-        for path in LEAN + ["README.md", "docs/BLUEPRINT.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
+    def test_lean_and_documentation_skip_the_site_tests(self):
+        for path in LEAN + ["README.md", "docs/graph/rules.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_site_tests([path]))
         self.assertTrue(ci_scope.needs_site_tests([]))

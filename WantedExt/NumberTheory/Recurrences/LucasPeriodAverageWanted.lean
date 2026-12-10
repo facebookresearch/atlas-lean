@@ -45,6 +45,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasP
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetEqLucasIndexDivisibleSet
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -86,6 +87,8 @@ where the definitions `LucasPeriodOrbitCloses`, `lucasPeriodOrbitIndex` and
 `lucasPeriodOrbitLcm` are defined.
 The theorem `lucasUPeriod_of_q_eq_neg_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne`.
+The theorem `isLeast_lucasAverageSet_of_odd` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -299,29 +302,6 @@ public theorem_wanted lucasU_sum_two_mul_prime_pow_dvd (params : LucasSequencePa
     ∀ m i : ℕ, 1 ≤ m → 1 ≤ i →
       (ℓ : ℤ) ^ i ∣ ∑ k ∈ Finset.Icc 1 (2 * m * ℓ ^ i), lucasU params k
 
-/-- **Odd moduli in the average set when $P \equiv 2$ and $Q \equiv 1$.** Let $(P, Q)$ be a
-nondegenerate Lucas pair with $P - Q - 1 \ne 0$, Lucas sequence $U$, period set $S(U)$ and average
-set $S'(U)$. Let $n \ge 1$ be odd, and suppose that $P \equiv 2$ and $Q \equiv 1 \pmod{\ell}$ for
-every prime $\ell$ dividing $n$. Then every prime dividing $n$ divides $P^2 - 4Q$, $n$ is the
-least element of $S'(U)$ divisible by $n$ and the least element of $S(U)$ divisible by $n$, and
-$n$ divides $w_1 + \dots + w_n$ for every integer sequence $w$ with
-$w_{j+2} = P w_{j+1} - Q w_j$ for all $j$.
-
-In the paper's notation $a = P$ and $b = -Q$: the hypotheses read $a + b - 1 \ne 0$, $a \equiv 2$
-and $b \equiv -1 \pmod{\operatorname{rad}(n)}$, and $P^2 - 4Q$ is the discriminant $D = a^2 + 4b$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.19
-(`integers-2024-A36-thm-2-19`). -/
-public theorem_wanted isLeast_lucasAverageSet_of_odd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hab : params.p - params.q - 1 ≠
-        0) (n : ℕ) (hn : 0 < n)
-    (hodd : Odd n)
-    (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ 2 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
-    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → (ℓ : ℤ) ∣ params.p ^ 2 - 4 * params.q) ∧
-    IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
-    IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
-
 /-- **Multiples of $6$ in the average set when $P \equiv 1$ and $Q \equiv 1$.** Let $(P, Q)$ be a
 nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
 $n \ge 1$ be divisible by $6$, and suppose that $P \equiv 1$ and $Q \equiv 1 \pmod{\ell}$ for
@@ -340,7 +320,6 @@ public theorem_wanted isLeast_lucasAverageSet_of_six_dvd (params : LucasSequence
     (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ 1 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
     IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
     IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
-
 
 /-- **The period orbit of $1$ closes at step $0$.** For every Lucas sequence $U = U(P, Q)$, let
 $\pi_U(m)$ be the period of $U$ modulo $m$ and $\pi_U^i$ its $i$-th iterate, with

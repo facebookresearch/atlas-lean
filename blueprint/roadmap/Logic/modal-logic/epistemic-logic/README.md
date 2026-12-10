@@ -60,6 +60,10 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [Realize](realize.md)
 - [Valid](valid-2.md)
 
+## Derived connectives and the basic sublanguage of the announcement language
+
+- [Basic formulas of the announcement language](is-basic.md)
+
 ## Related topics
 
 - [Common knowledge and the agreement theorem](../../../GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/README.md): the semantic, event-based model of knowledge with information partitions, common knowledge as the meet of the partitions, and Aumann's agreement theorem.

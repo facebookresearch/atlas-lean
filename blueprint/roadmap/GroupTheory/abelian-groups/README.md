@@ -35,3 +35,5 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [A finite abelian `p`-group with at most `p` elements of order dividing `p` is cyclic](is-add-cyclic-of-nat-card-torsion-by-pri.md)
 
 - [Divisible elements and divisible subgroups](divisible-elements-and-divisible-subgroups/README.md)
+
+- [The kernels of a pairing into ℚ/ℤ, by counting](the-kernels-of-a-pairing-into-by-counting/README.md)

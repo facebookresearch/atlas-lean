@@ -8,4 +8,4 @@ Here the binomial coefficient is zero when $n>|s|$.
 
 ## Sources
 
-- Mathlib, [`Finset.card_powersetCard`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Powerset.lean#L195-L213).
+- Mathlib, [`Finset.card_powersetCard`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Powerset.lean#L211 "Finset.card_powersetCard").

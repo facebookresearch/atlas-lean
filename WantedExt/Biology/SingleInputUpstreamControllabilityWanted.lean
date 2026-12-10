@@ -20,7 +20,7 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Analysis.Control.DiscreteReachabilityMatrix
-public import WantedExt.Biology.SingleInputStructuralControllabilityWanted
+public import MathlibExt.Analysis.Control.SingleInputStructuralControllability
 
 /-!
 # Single-input structural controllability through a minimal upstream set

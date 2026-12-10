@@ -8,14 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Combinatorics.Enumerative.Partition.Basic
-public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
-public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
-public import Mathlib.Data.Int.Interval
-public import Mathlib.Data.Int.ModEq
-public import Mathlib.NumberTheory.ArithmeticFunction.Misc
-public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.NumberTheory.ChooseAddModEqPrime
 public import MathlibExt.NumberTheory.FourRegularPartitionParity
 public import MathlibExt.NumberTheory.GeneralizedTau
@@ -39,11 +31,15 @@ public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionPartitionCom
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardTwentyfiveRegularModEqMulSigma
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardNineRegularModEqSigma
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionGeneralizedTauFourteenSixOddIndexModTwo
+public import MathlibExt.NumberTheory.GeneralizedTauRegularPartition
 
 /-!
 # Regular partition functions and a generalized tau function
 
-Statements from S. Sriram and A. David Christopher, *Congruences Relating Regular Partition
+This module re-exports the proved statement `MetaMathlibExt.ramanujanTau_modEq_divisors_twentyfour`,
+and any definitions that moved with it, from
+`MathlibExt.NumberTheory.GeneralizedTauRegularPartition`, along with its other imports. The
+source is S. Sriram and A. David Christopher, *Congruences Relating Regular Partition
 Functions, a Generalized Tau Function, and Partition Function Weighted Composition Sums*,
 INTEGERS 24 (2024), Article A39 (arXiv:2509.26559).
 
@@ -53,39 +49,3 @@ negative `k` make sense. Ramanujan's `τ` is `generalizedTau 24`. The `t`-regula
 `R_t(n)` is `#(Nat.Partition.restricted n (¬ t ∣ ·))`, `p(n)` is `Fintype.card (Nat.Partition n)`,
 and the generalized pentagonal numbers `(3r² ± r)/2` are Mathlib's `pentagonal r`, `r ∈ ℤ`.
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-
-
-
-
-/-- **Ramanujan's tau function modulo divisors of $24$.** Let $\tau(n) = \tau_{24}(n)$ be
-Ramanujan's tau function, the generalized tau function with $k = 24$. For every integer
-$m \ge 0$: $\tau(24m + r + 1) \equiv 0 \pmod{24}$ for $r \in \{1, 5, 7, 11, 13, 17, 19, 23\}$;
-$\tau(24m + r + 1) \equiv 0 \pmod 6$ for $r \in \{4, 20\}$;
-$\tau(24m + r + 1) \equiv 0 \pmod 8$ for $r \in \{3, 6, 9, 15\}$;
-$\tau(24m + r + 1) \equiv 0 \pmod 3$ for $r \in \{8, 16\}$; and
-$\tau(24m + 13) \equiv 0 \pmod 2$.
-
-The paper prints the moduli of the second, fourth and fifth congruences as $12$, $6$ and $4$,
-which is false (for instance $\tau(5) = 4830$ is not divisible by $12$); the moduli used for
-these three are $24/\gcd(r, 24)$, which the paper's Proposition 2.4 at $k = 24$ gives. The first
-and third congruences are as printed.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Proposition 4 (`integers-2024-A39-prop-4`). -/
-public theorem_wanted ramanujanTau_modEq_divisors_twentyfour (m : ℕ) :
-    (∀ r ∈ ({1, 5, 7, 11, 13, 17, 19, 23} : Finset ℕ),
-        generalizedTau 24 (24 * m + r + 1) ≡ 0 [ZMOD 24]) ∧
-      (∀ r ∈ ({4, 20} : Finset ℕ), generalizedTau 24 (24 * m + r + 1) ≡ 0 [ZMOD 6]) ∧
-      (∀ r ∈ ({3, 9, 6, 15} : Finset ℕ), generalizedTau 24 (24 * m + r + 1) ≡ 0 [ZMOD 8]) ∧
-      (∀ r ∈ ({8, 16} : Finset ℕ), generalizedTau 24 (24 * m + r + 1) ≡ 0 [ZMOD 3]) ∧
-      generalizedTau 24 (24 * m + 13) ≡ 0 [ZMOD 2]
-
-end
-
-end MetaMathlibExt

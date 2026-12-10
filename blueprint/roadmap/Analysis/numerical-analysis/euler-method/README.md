@@ -25,6 +25,12 @@
 - [Global error bound for the θ-method](global-error-bound-for-the-theta-method.md)
 - [Stability threshold of explicit Euler for the complex test equation](scalar-euler-complex-tendsto-zero-iff.md)
 - [Stability threshold of explicit Euler for real decay](scalar-euler-real-tendsto-zero-iff.md)
+- [Is Theta Step](is-theta-step.md)
+- [Is Theta Step zero iff](is-theta-step-zero-iff.md)
+- [Is Theta Step one iff](is-theta-step-one-iff.md)
+- [Is Theta Step half iff](is-theta-step-half-iff.md)
+- [Theta Method uniform Grid iff](theta-method-uniform-grid-iff.md)
+- [Is Theta Method Run](is-theta-method-run.md)
 
 ## Related topics
 

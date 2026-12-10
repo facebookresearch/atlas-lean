@@ -4,24 +4,16 @@ A non-Archimedean Banach algebra over a complete non-Archimedean valued field $(
 
 Let $(k, |\cdot|)$ be a complete non-Archimedean valued field, meaning a field equipped with a multiplicative absolute value $|\cdot| : k \to \mathbb{R}_{\ge 0}$ obeying the ultrametric inequality $|a + b| \le \max(|a|, |b|)$ for all $a, b \in k$ (including the trivially valued case $|a| = 1$ for $a \neq 0$) that is complete for the metric $d(a, b) = |a - b|$.
 
-A **non-Archimedean $k$-Banach algebra** is a commutative unital $k$-algebra $A$ together with a function $\|\cdot\| : A \to \mathbb{R}_{\ge 0}$ such that for all $f, g \in A$ and $a \in k$:
+A **non-Archimedean** $k$-**Banach algebra** is a commutative unital $k$-algebra $A$ together with a function $\|\cdot\| : A \to \mathbb{R}$ taking values in $\mathbb{R}_{\ge 0}$ such that for all $f, g \in A$ and $a \in k$:
 
 1. $\|f\| = 0$ if and only if $f = 0$;
 2. $\|f + g\| \le \max(\|f\|, \|g\|)$;
 3. $\|fg\| \le \|f\| \|g\|$;
-4. $\|1\| = 1$ whenever $A \neq 0$ (and $\|1\| = 0$ when $A = 0$);
+4. $\|1\| = 1$ whenever $A \neq 0$;
 5. $\|af\| = |a| \|f\|$;
-6. $A$ is complete with respect to the metric $d(f, g) = \|f - g\|$.
+6. $A$ is complete with respect to the metric $d(f, g) = \|f - g\|$, i.e. every Cauchy sequence converges.
 
-A $k$-algebra homomorphism $\varphi : A \to B$ between $k$-Banach algebras is **bounded** if there exists $C > 0$ such that $\|\varphi(f)\|_B \le C \|f\|_A$ for all $f \in A$, **contractive** if one may take $C = 1$, and **admissible** (when surjective) if the norm on $B$ is equivalent to the quotient norm induced from $A$ via $\varphi$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+A $k$-algebra homomorphism $\varphi : A \to B$ between $k$-Banach algebras is **bounded** if there exists $C > 0$ such that $\|\varphi(f)\|_B \le C \|f\|_A$ for all $f \in A$, **contractive** if one may take $C = 1$, and **an admissible surjection** if it is surjective and the norm on $B$ is equivalent to the quotient norm induced from $A$ via $\varphi$, i.e. with the quotient norm $\|g\|_{\mathrm{quot}} = \inf\{\|f\|_A : \varphi(f) = g\}$ there exist $C_1, C_2 > 0$ with $\|g\|_B \le C_1 \|g\|_{\mathrm{quot}}$ and $\|g\|_{\mathrm{quot}} \le C_2 \|g\|_B$ for all $g \in B$.
 
 ## Sources
 

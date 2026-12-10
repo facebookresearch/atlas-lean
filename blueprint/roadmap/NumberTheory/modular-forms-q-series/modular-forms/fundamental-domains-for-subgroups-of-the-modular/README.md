@@ -8,3 +8,5 @@
 - [Distinct translates of `𝒟` are almost everywhere disjoint](aedisjoint-smul-fd.md)
 - [Unfolding integrals over a fundamental set](integral-gamma-fundamental-set-eq-finsum.md)
 - [Integrals over the fundamental set of a finite-index subgroup scale by the index](set-integral-gamma-fundamental-set-of-le.md)
+- [Eff](eff.md)
+- [Moving an integral between fundamental sets of conjugate subgroups](set-integral-gamma-fundamental-set-comp.md)

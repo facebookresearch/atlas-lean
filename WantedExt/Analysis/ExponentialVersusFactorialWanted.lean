@@ -8,9 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.FactorialTetration
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.IterateRpow
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.MulLogUpperBound
@@ -19,34 +16,4 @@ public import MathlibExt.Analysis.SpecialFunctions.Gamma.TetrationIterateGamma
 public import MathlibExt.Data.Nat.Factorial.Iterate
 public import MathlibExt.Analysis.ExponentialVersusFactorialExistsIterateFactorialEqIterateRpowTen
 public import MathlibExt.Analysis.ExponentialVersusFactorialExistsIterateGammaEqIterateRpow
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-open Real Filter Topology
-
-
-/-- **Normalization of power towers.** Let $a, b > e^{1/e}$ be real numbers with $a \ne b$. For
-a real number $c$ and $m \ge 0$ let $E_m(b, c)$ be the $m$-fold iterate of $x \mapsto b^x$
-starting at $c$ (the tower $b^{b^{\cdots^{c}}}$ with $m$ copies of $b$), and let
-$a \uparrow\uparrow n$ be the $n$-fold iterate of $x \mapsto a^x$ starting at $1$. Then there
-are a natural number $N$, an integer $k$ and a convergent sequence $(c_n)$ of real numbers such
-that for every $n \ge N$ we have $n + k \ge 0$, $1 < c_n < b$ and
-$a \uparrow\uparrow n = E_{n+k}(b, c_n)$.
-
-The paper leaves the condition $n + k \ge 0$ implicit.
-
-Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of Integer
-Sequences 28 (2025), Article 25.2.8, Theorem 1 (`jis-2025-25.2.8-thm-1`), quoted from the
-author's earlier paper. -/
-public theorem_wanted exists_tetration_eq_iterate_rpow_eventually {a b : ℝ}
-    (ha : Real.exp (1 / Real.exp 1) < a) (hb : Real.exp (1 / Real.exp 1) < b) (hab : a ≠ b) :
-    ∃ N : ℕ, ∃ k : ℤ, ∃ c : ℕ → ℝ, (∃ L : ℝ, Tendsto c atTop (𝓝 L)) ∧
-      ∀ n ≥ N, 0 ≤ (n : ℤ) + k ∧ 1 < c n ∧ c n < b ∧
-        (fun x : ℝ => a ^ x)^[n] 1 = (fun x : ℝ => b ^ x)^[((n : ℤ) + k).toNat] (c n)
-
-
-end
-
-end MetaMathlibExt
+public import MathlibExt.Analysis.ExponentialVersusFactorial

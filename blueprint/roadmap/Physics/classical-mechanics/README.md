@@ -21,3 +21,4 @@ energy budget of exercise. Elastic structures are under Elasticity and structura
 - [Grasping and contact](grasping-and-contact/README.md)
 - [Hamiltonian and Lagrangian mechanics](hamiltonian-and-lagrangian-mechanics/README.md)
 - [Special relativity](special-relativity/README.md)
+- [Free-floating space manipulators](free-floating-space-manipulators/README.md)

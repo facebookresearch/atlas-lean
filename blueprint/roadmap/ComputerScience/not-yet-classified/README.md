@@ -8,6 +8,7 @@ Topics added since this subject's fields were last revised.
 - [Digits](digits/README.md)
 - [Div Pow2 Round Even](div-pow2-round-even/README.md)
 - [Eratosthenes Sieve](eratosthenes-sieve/README.md)
+- [Fixed Point FIRWord Refinement](fixed-point-firword-refinement/README.md)
 - [Float Interval](float-interval/README.md)
 - [Hopfield](hopfield/README.md)
 - [Succ Above](val-succ-above.md)

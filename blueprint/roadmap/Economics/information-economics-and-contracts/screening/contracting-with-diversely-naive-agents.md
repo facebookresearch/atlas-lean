@@ -8,4 +8,4 @@ Facing $t$, an agent chooses $a^v \in \arg\max_a [v(a) - t(a)]$ if his period-2 
 
 ## Sources
 
-- K. Eliaz and R. Spiegler, "Contracting with diversely naive agents", *Review of Economic Studies* 73(3) (2006), 689–714, <https://doi.org/10.1111/j.1467-937x.2006.00392.x>: Section 2 (model), Section 3 (constraints, Observation 1, Definition 1) and Proposition 1 with its proof. Read in the published version.
+- K. Eliaz and R. Spiegler, "Contracting with diversely naive agents", *Review of Economic Studies* 73(3) (2006), 689–714, <https://doi.org/10.1111/j.1467-937x.2006.00392.x>: Section 3 (model, pp. 692–694), Section 4.1 (Observation 1 with IR/IC/UR/VR and $t = \infty$ off $\{a^u_\theta, a^v_\theta\}$, pp. 694–695; Definition 1 and Proposition 1, p. 695), proof of Proposition 1 in the Appendix (pp. 708–709). Read in the published version.

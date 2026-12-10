@@ -1,16 +1,16 @@
 # Algebraic and logarithmic model functions
 
-On the slit plane $\mathbb C\setminus[1,\infty)$, set $L(w)=-\operatorname{Log}(1-w)$, with $\operatorname{Log}$ the principal complex logarithm. Set $H(w)=L(w)/w$ for $w\ne0$ and $H(0)=1$, the removable value. The standard family consists of the functions
+On the slit plane $\mathbb C\setminus[1,\infty)$, set $L(w)=-\operatorname{Log}(1-w)$, with $\operatorname{Log}$ the principal complex logarithm. Set $H(w)=L(w)/w$ for $w\ne0$ and $H(0)=1$. The standard family consists of the functions
 
 $$
 M_{a,b}(w)=\exp(-a\operatorname{Log}(1-w))\,H(w)^b,\qquad a,b\in\mathbb C.
 $$
 
-Take $H^b=\exp(b\operatorname{Log}H)$ with the principal logarithm; this gives value $1$ at $0$. Division by $w$ gives a holomorphic model at the origin even for nonintegral $b$.
+Take $H^b=\exp(b\operatorname{Log}H)$ with the principal logarithm; this gives value $1$ at $0$.
 
-## Depends on
+## Remarks
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+Flajolet and Sedgewick explain that dividing the logarithmic factor by $w$ allows its nonintegral powers to have a power series at the origin (*Analytic Combinatorics*, §VI.2, p. 385, footnote 3).
 
 ## Sources
 

@@ -10,24 +10,6 @@ where $V^{\perp}$ is the orthogonal complement of $V$ for the [symplectic produc
 a subspace of dimension $n + k$ containing $V$. Consequently $|S| = 2^{n-k}$, $|N(S)| = 4 \cdot 2^{n+k}$ and
 $|N(S)/S| = 4^{k+1}$.
 
-Proof: by the [commutation criterion](pauli-operators-commute-iff-symplectic-product-vanishes.md), $c\, X^a Z^b$
-commutes with every generator exactly when $(a, b) \in V^{\perp}$; nondegeneracy of $\omega$ gives
-$\dim V^{\perp} = 2n - (n - k)$, and $V \subseteq V^{\perp}$ because the generators commute. The group $S$ has
-$2^{n-k}$ elements since no nonempty product of generators is a scalar.
-
-## Depends on
-
-- [The normalizer of a stabilizer group is its centralizer](normalizer-of-a-stabilizer-group-equals-its-centralizer.md)
-- [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
-- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
-
-## Proof depends on
-
-- [Pauli operators commute exactly when their symplectic product vanishes](pauli-operators-commute-iff-symplectic-product-vanishes.md)
-- [The normalizer of a stabilizer group is its centralizer](normalizer-of-a-stabilizer-group-equals-its-centralizer.md): the normalizer is the centralizer
-- [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md): nondegeneracy gives the dimension of the complement
-
 ## Sources
 
 - D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Section 3.2 ("$N(S)$ contains $4 \cdot 2^{n+k}$ elements").

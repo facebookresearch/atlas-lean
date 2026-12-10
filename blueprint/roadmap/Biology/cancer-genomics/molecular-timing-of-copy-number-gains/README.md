@@ -207,3 +207,7 @@
 ## Copy Number Gain Timing
 
 - [Copy-number gain timing for singular and mixed-length histories](copy-number-gain-timing-bounds.md)
+
+## Hard-assignment fitting of SNVMix1
+
+- [Nonnegative Beta exponents of a hard M-step](powers-indicators-outcomes-nonneg.md)

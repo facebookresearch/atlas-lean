@@ -8,4 +8,4 @@ where the sum is the topological sum in that coefficient topology.
 
 ## Sources
 
-- Mathlib, [`PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/PiTopology.lean#L167-L180).
+- Mathlib, [`PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/PiTopology.lean#L178 "PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero").

@@ -3,6 +3,8 @@
 Least-squares approximation of a biallelic $L$-locus fitness landscape by keeping a subset of its Fourier–Walsh epistatic coefficients.
 
 - [Best m-term Walsh approximation of a fitness landscape](best-m-term-walsh-approximation-of-a-fitness-landscape.md)
+- [Epistatic coefficient of a fitness landscape](epistatic-coeff.md)
+- [Subsetting approximation of a fitness landscape](subsetting-approx.md)
 
 ## Related topics
 

@@ -34,6 +34,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.Notation
 public import Domains.Biology.Biophysics.WormLikeChainIntegralIntegralExpAbs
+public import Domains.Biology.Biophysics.WormLikeChainTendstoMeanSquareEndToEnd
 
 @[expose] public section
 
@@ -56,14 +57,5 @@ theorem_wanted integral_norm_endToEnd_sq {Ω : Type*} [MeasurableSpace Ω] (P : 
     (hcorr : ∀ s ∈ Set.Icc 0 L, ∀ s' ∈ Set.Icc 0 L,
       ∫ ω, ⟪u ω s, u ω s'⟫ ∂P = Real.exp (-|s - s'| / ℓp)) :
     ∫ ω, ‖∫ s in (0 : ℝ)..L, u ω s‖ ^ 2 ∂P = meanSquareEndToEnd ℓp L
-
-/-- **Rod and coil limits** (Kratky and Porod 1949). For `ℓ_p > 0`:
-`⟨R²⟩ / L² → 1` as `L → 0⁺` (rigid rod), and `⟨R²⟩ / (2 ℓ_p L) → 1` as `L → ∞`
-(random coil), where `⟨R²⟩ = meanSquareEndToEnd ℓ_p L`.
-
-Source: Kratky and Porod (1949); Tokmakoff, Section 9.2. -/
-theorem_wanted tendsto_meanSquareEndToEnd (ℓp : ℝ) (hℓp : 0 < ℓp) :
-    Tendsto (fun L => meanSquareEndToEnd ℓp L / L ^ 2) (𝓝[>] 0) (𝓝 1) ∧
-      Tendsto (fun L => meanSquareEndToEnd ℓp L / (2 * ℓp * L)) atTop (𝓝 1)
 
 end WantedExt.Biology.Biophysics.WormLikeChainWanted

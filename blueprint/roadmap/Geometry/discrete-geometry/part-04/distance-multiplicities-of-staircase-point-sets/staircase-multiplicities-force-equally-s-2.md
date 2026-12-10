@@ -1,8 +1,16 @@
-# Erdős problem 958: multiplicities $n-1, \dots, 1$ do not force equal spacing
+# Erdős problem 958: multiplicities $n-1, \dots, 1$ without equal spacing, as a statement
 
-This result refutes the proposition stated as [Erdős problem 958: distance multiplicities $n-1, \dots, 1$](staircase-multiplicities-force-equally-s.md). The conjecture is false: for every $N$ there is a finite set $A \subseteq \mathbb{R}^2$ with $n = |A| \ge N$ that determines exactly $n - 1$ distinct distances, whose multiplicities (numbers of unordered pairs of distinct points at that distance) are exactly $1, 2, \dots, n - 1$, and which is neither a set of equally spaced points $a, a + v, \dots, a + (n-1)v$ on a line ($v \ne 0$) nor a set of equally spaced points $c + r(\cos(\theta + i\alpha), \sin(\theta + i\alpha))$, $0 \le i < n$, along an arc of a circle ($r > 0$, $\alpha \ne 0$).
+This is the statement that the forward direction of Erdős Problem 958 fails for arbitrarily large
+sets: for every $N$ there are $n \ge N$ and a set of $n$ points of the plane that determines $n - 1$
+distances with multiplicities $n - 1, \dots, 1$ (counting unordered pairs) and is neither a set of
+equally spaced points on a line nor a set of equally spaced points along an arc of a circle. Clemen,
+Dumitrescu and Liu give, for every $n$, a set of $n$ points of the plane, not all collinear or
+cocircular, with these multiplicities (abstract, result (4)); Bloom's record describes it as
+equidistant points on a short circular arc on a circle of radius $1$, together with the centre. That
+such a set is not equally spaced on a line or along an arc, in the explicit forms used here, and the
+restriction to the forward direction are derived here.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #958, https://www.erdosproblems.com/958
-- F. Clemen, A. Dumitrescu and D. Liu, "On multiplicities of interpoint distances", arXiv:2505.04283 (2025), https://arxiv.org/abs/2505.04283
+- T. F. Bloom, Erdős Problems, Problem #958, https://www.erdosproblems.com/958 (the problem record; Bloom counts ordered pairs, and here multiplicities count unordered pairs).
+- F. C. Clemen, A. Dumitrescu and D. Liu, *On multiplicities of interpoint distances*, Acta Mathematica Hungarica 177 (2025), no. 1, 231–245, https://doi.org/10.1007/s10474-025-01562-y, §1 (multiplicity) and abstract, result (4) (the counterexamples); arXiv:2505.04283v5 (3 February 2026).

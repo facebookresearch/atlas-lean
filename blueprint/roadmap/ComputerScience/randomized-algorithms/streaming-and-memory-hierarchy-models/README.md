@@ -41,3 +41,7 @@
 - [Exact Counter val](exact-counter-val.md)
 - [Exact Counter card le](exact-counter-card-le.md)
 - [Sample](sample.md)
+- [Candidates](candidates.md)
+- [Recount](recount.md)
+- [Recount With Length](recount-with-length.md)
+- [Frequent Items](frequent-items.md)

@@ -135,7 +135,7 @@ multimer counts. -/
 noncomputable def proteinMarginal {N L : ℕ} (p : State N L → ℝ) (x : Fin N → ℕ) : ℝ :=
   ∑ d, ∑' u : Fin N → ℕ, p (d, Sum.elim x u)
 
-/-- **Poisson-mixture limit under slow promoter kinetics.** For finitely many genes and
+/-- **Poisson-mixture limit under slow promoter kinetics.** For at least one gene and
 nonempty promoter configurations, monomer production is nonnegative, degradation and both
 multimerization rates are positive, and multimer sizes are positive integers. Slow reactions
 change promoter configuration, bind or release one transcription-factor multimer, and have
@@ -144,12 +144,8 @@ nonnegative rates. Zero production is allowed, giving degenerate Poisson compone
 Assume a unique stationary CME law for every sufficiently small positive `ε` and the
 first-order expansion of Eq. (8). Here that expansion is explicitly interpreted in
 rate-weighted ℓ¹: its coefficients and stationary laws have summable rate-weighted absolute
-mass, and the remainder is `o(ε)` in that mass. This integrability condition justifies the
-infinite marginal and generator-averaging sums; pointwise asymptotics alone would not do so.
-The existence of the expansion is a hypothesis, not a stochastic-stability result proved by
-the source. Frozen-network non-explosion is the prerequisite recorded in
-`ComplexBalancedNonExplosionWanted.ae_tendsto_jumpTime_of_isComplexBalanced` for positive
-complex-balanced equilibria; no replacement of that prerequisite is declared here.
+mass, and the remainder is `o(ε)` in that mass. The existence of the expansion is a
+hypothesis.
 
 The frozen law is the product of independent monomer and multimer Poisson laws. The joint
 stationary law converges in ℓ¹, and its monomer marginal converges pointwise, to the mixture
