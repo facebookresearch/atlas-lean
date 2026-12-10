@@ -4,15 +4,13 @@ For a finite [TBox](../../alc-description-logic/tbox.md) $T=\{C_i\sqsubseteq D_i
 
 **Proof idea.** Inclusion is tested at every domain element: at each element the inclusion $C_i\sqsubseteq D_i$ requires the condition $\neg C_i\sqcup D_i$. A terminological equality $C\doteq D$ is the pair of inclusions $C\sqsubseteq D$ and $D\sqsubseteq C$; the two conjuncts for that pair are exactly the ones used in the survey's equality presentation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Concept](../../alc-description-logic/concept.md)
 - [TBox](../../alc-description-logic/tbox.md)
 - [Models TBox](../../alc-description-logic/models-tbox.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

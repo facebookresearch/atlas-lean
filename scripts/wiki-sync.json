@@ -52570,6 +52570,8 @@
 "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.SetTerm": "f31505aa1a58c6e4",
 "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.SetTerm.eval": "d33d28ebfeff380a",
 "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.semantics": "43087030400ce66e",
+"Cslib.Logic.Modal.ALCTBoxGlobalConceptWanted.globalConcept": "f2fcedaacc5ba211",
+"Cslib.Logic.Modal.ALCTBoxGlobalConceptWanted.modelsTBox_iff_globalConcept": "b8d05f14ed3a18d3",
 "Cslib.Logic.MonadicOrder.Formula": "8985343ced1ea8a4",
 "Cslib.Logic.MonadicOrder.Formula.ex": "c13f411f8e603688",
 "Cslib.Logic.MonadicOrder.Formula.exSet": "70b19cda758c0ed2",
