@@ -6,6 +6,11 @@ Let $z_0 \in \mathbb{C}$ and let $f$ be a complex-valued function. For $R > 0$ w
 - a *pole* if $|f(z)| \to \infty$ as $z \to z_0$ with $z \neq z_0$;
 - *essential* if it is neither removable nor a pole.
 
+## Depends on
+
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+
 ## Related topics
 
 - [Essential isolated singularity](../great-picard-theorem/is-essential-isolated-singularity-at.md)

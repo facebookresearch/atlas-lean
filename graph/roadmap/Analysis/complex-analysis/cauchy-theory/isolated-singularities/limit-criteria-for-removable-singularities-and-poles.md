@@ -12,6 +12,8 @@ Let $z_0$ be an [isolated singularity](isolated-singularity-and-its-types.md) of
 ## Proof depends on
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Local normal form, nonconstant case](../local-normal-form-of-holomorphic-functions/exists-eq-add-pow.md)
+- [The divided differences of a holomorphic function are holomorphic](differentiable-on-iterate-dslope.md)
 
 ## Sources
 
