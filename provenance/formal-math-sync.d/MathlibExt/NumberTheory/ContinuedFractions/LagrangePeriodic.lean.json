@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ContinuedFractions/LagrangePeriodic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc90bd1de9b71f52be21d407c77be4d062c62087a7dfae08ff519667310834c3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: Prove that the conjugate continued fraction is not purely periodic beside the complete-quotient and convergent helpers it reuses. Also: proof refactor — extract natAbs ceiling bound and cfDen_pos lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "ec8eac5c1f78199e55181b10fc9d87d2b66ccf74e2e732cee1f6ea8deddd1109"}
+  ]
+}
