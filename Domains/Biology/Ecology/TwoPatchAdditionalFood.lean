@@ -42,11 +42,12 @@ rate `q₂`; additional food of quantity `ξ` and quality `1 / α` is supplied o
   of `Domains.Biology.Ecology.AdditionalFoodPredatorPest`, so for `ε₁ > δ₁`, `ε₁ > α δ₁` and
   `ξ > δ₁ / (ε₁ - α δ₁)` the predator density `y₁` of every solution with positive initial
   densities in `Ω₁` tends to infinity.
-* With drift, if `ε₁ ξ / (1 + α ξ) < δ₁ + q₁`, both predator densities of every solution with
-  positive initial densities stay positive and bounded for all time, whatever the arrival rate
+* With drift, if `ε₁ ξ / (1 + α ξ) < δ₁ + q₁`, the predator density `y₁` of every solution with
+  positive initial densities `x₁(0), y₁(0)` stays bounded for all time, whatever the arrival rate
   `q₂ ≥ 0`.
 
-Both are `drift_prevents_blowUp`.
+Both are `drift_prevents_blowUp`. That both predator densities stay positive, and that `y₂` stays
+bounded too, is `drift_keeps_predators_positive_and_bounded`.
 
 ## Main definitions
 
@@ -57,8 +58,10 @@ Both are `drift_prevents_blowUp`.
 
 * `drift_prevents_blowUp`: **drift prevents predator blow-up**. (1) If `q₁ = 0`, `ε₁ > δ₁`,
   `ε₁ > α δ₁` and `ξ > δ₁ / (ε₁ - α δ₁)`, then `y₁(t) → ∞` along every solution with
-  `x₁(0), y₁(0) > 0`. (2) If `ε₁ ξ / (1 + α ξ) < δ₁ + q₁`, then every solution with positive
-  initial densities has `y₁` and `y₂` positive and bounded on `[0, ∞)`.
+  `x₁(0), y₁(0) > 0`. (2) If `ε₁ ξ / (1 + α ξ) < δ₁ + q₁`, then every solution with
+  `x₁(0), y₁(0) > 0` has `y₁` bounded on `[0, ∞)`.
+* `drift_keeps_predators_positive_and_bounded`: under the hypothesis of (2), both predator
+  densities `y₁` and `y₂` stay positive and bounded on `[0, ∞)`.
 
 ## Implementation notes
 
@@ -69,7 +72,8 @@ Part (1): for `q₁ = 0`, the curve `(x₁, y₁)` solves the single-patch model
 (`IsSolution.isSolution_patchOne`), and part 1 of
 `Domains.Biology.Ecology.AdditionalFoodPredatorPest.infiniteTime_blowUp` applies.
 
-Part (2): the densities stay positive (`IsSolution.pos`, from
+Part (2): the densities stay positive (`IsSolution.pos_patchOne` for `x₁` and `y₁`, from
+`x₁(0), y₁(0) > 0` alone, and `IsSolution.pos` for all four, from
 `MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul` for `x₁`, `y₁` and `x₂`,
 and from `y₂' ≥ -δ₂ y₂` by `MathlibExt.Analysis.ODE.mul_exp_le_of_hasDerivAt` for `y₂`). With
 `c = δ₁ + q₁ - ε₁ ξ / (1 + α ξ) > 0`, the total `W₁ = ε₁ x₁ + y₁` has
@@ -82,14 +86,15 @@ bounded too (`IsSolution.weightedTwo_le`); both bounds come from
 `1 < δ₁ + q₁` of the source is not needed.
 
 Supporting public lemmas: `Params.patchOne` (the single-patch model of `Ω₁` without drift),
-`IsSolution.hasDerivAt_apply`, `IsSolution.isSolution_patchOne`, `IsSolution.pos`,
-`IsSolution.weightedOne_le` and `IsSolution.weightedTwo_le`.
+`IsSolution.hasDerivAt_apply`, `IsSolution.isSolution_patchOne`, `IsSolution.pos_patchOne`,
+`IsSolution.pos`, `IsSolution.weightedOne_le` and `IsSolution.weightedTwo_le`.
 
 ## References
 
 * U. Verma, A. Banerjee and R. D. Parshad, *T(w)o patch or not T(w)o patch: a novel biocontrol
-  model*, Math. Methods Appl. Sci. 49 (2026) 14697–14743, <https://doi.org/10.1002/mma.70800>;
-  numbering as in arXiv:2310.17003: system (2.1) and Theorem 1 (Section 2.1).
+  model*, Math. Methods Appl. Sci. 49 (2026), no. 13, 14697–14743,
+  <https://doi.org/10.1002/mma.70800>: Section 2, model (3), and Section 2.1, Theorem 1 (preprint
+  arXiv:2310.17003).
 -/
 
 @[expose] public section
@@ -105,12 +110,14 @@ and the quantity `ξ ≥ 0` of the additional food supplied in `Ω₁`, the conv
 the predators' drift out of `Ω₁` and the rate `q₂ ≥ 0` at which they arrive in `Ω₂`, with
 `k_p, k_c > 0`.
 
-The source's version: the same parameters with `α > 0` (food quality `1 / α`), `εᵢ > δᵢ`, and
-drift rates with `q₁ > q₂`.
+The source's version: the same parameters, with food quality `1 / α`, `εᵢ > δᵢ`, and drift rates
+with `q₁ > q₂`.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, "T(w)o patch or not T(w)o patch: a novel
-biocontrol model", Math. Methods Appl. Sci. 49 (2026) 14697–14743, arXiv:2310.17003, Section 2,
-system (2.1). -/
+biocontrol model", Math. Methods Appl. Sci. 49 (2026), no. 13, 14697–14743, Section 2, model (3);
+numbering of arXiv:2310.17003v2 (the version read): Section 2, pp. 4–5, model (2.1), and
+Section 2.1, Theorem 1.
+-/
 structure Params where
   /-- Pest carrying capacity in the additional-food patch. -/
   kp : ℝ
@@ -163,9 +170,10 @@ vector with components `x₁ (1 - x₁ / k_p) - x₁ y₁ / (1 + x₁ + α ξ)`,
 `ε₂ x₂ / (1 + x₂) · y₂ - δ₂ y₂ + q₂ y₁`, for all real `x₁, y₁, x₂, y₂`, with a quotient by `0`
 read as `0`.
 
-The source's version: the right-hand side of system (2.1), at densities `x₁, y₁, x₂, y₂ ≥ 0`.
+The source's version: the right-hand side of model (3).
 
-Source: Verma, Banerjee and Parshad (2026), arXiv:2310.17003, Section 2, system (2.1). -/
+Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), Section 2, model (3);
+numbering of arXiv:2310.17003v2 (the version read): Section 2, model (2.1), p. 5. -/
 noncomputable def field (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![x 0 * (1 - x 0 / p.kp) - x 0 * x 1 / (1 + x 0 + p.α * p.ξ),
     p.ε₁ * (x 0 + p.ξ) / (1 + x 0 + p.α * p.ξ) * x 1 - p.δ₁ * x 1 - p.q₁ * x 1,
@@ -176,10 +184,10 @@ noncomputable def field (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
 `z'(t) = field (z t)` for every `t ≥ 0`, the derivative at `t = 0` being two-sided, from any
 initial state `z(0)`.
 
-The source's version: the solutions of system (2.1) for `t ≥ 0`.
+The source's version: the solutions of model (3) for `t ≥ 0`.
 
-Source: Verma, Banerjee and Parshad (2026), arXiv:2310.17003, Section 2, system (2.1), and
-Theorem 1. -/
+Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), Section 2, model (3),
+and Section 2.1, Theorem 1. -/
 def IsSolution (z : ℝ → Fin 4 → ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → HasDerivAt z (p.field (z t)) t
 
 -- The single-patch additional-food model of the patch `Ω₁` without drift: carrying capacity
@@ -215,9 +223,10 @@ theorem IsSolution.isSolution_patchOne (hz : p.IsSolution z) (hq : p.q₁ = 0) :
     Matrix.cons_val_zero, Matrix.cons_val_one, Prod.mk.injEq]
   constructor <;> ring
 
--- A solution with positive initial densities keeps them positive on `[0, ∞)`.
-theorem IsSolution.pos (hz : p.IsSolution z) (h0 : ∀ i, 0 < z 0 i) {t : ℝ} (ht : 0 ≤ t)
-    (i : Fin 4) : 0 < z t i := by
+-- A solution with positive initial densities `x₁(0), y₁(0)` in `Ω₁` keeps them positive on
+-- `[0, ∞)`.
+theorem IsSolution.pos_patchOne (hz : p.IsSolution z) (h₀₀ : 0 < z 0 0) (h₀₁ : 0 < z 0 1)
+    {t : ℝ} (ht : 0 ≤ t) : 0 < z t 0 ∧ 0 < z t 1 := by
   have hc : ∀ i : Fin 4, ∀ s, 0 ≤ s → ContinuousAt (fun s => z s i) s := fun i s hs =>
     (hz.hasDerivAt_apply i hs).continuousAt
   have hαξ := mul_nonneg p.α_nonneg p.ξ_nonneg
@@ -234,7 +243,7 @@ theorem IsSolution.pos (hz : p.IsSolution z) (h0 : ∀ i, 0 < z 0 i) {t : ℝ} (
           (show 0 < 1 + z s 0 + p.α * p.ξ by
             have : (0 : ℝ) ≤ z s 0 := hnn
             linarith).ne')).continuousWithinAt)
-      (h0 0) hs
+      h₀₀ hs
   -- the predator in `Ω₁`
   have hy₁ : ∀ s, 0 ≤ s → 0 < z s 1 := fun s hs =>
     MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul (d := fun s => z s 1)
@@ -247,7 +256,16 @@ theorem IsSolution.pos (hz : p.IsSolution z) (h0 : ∀ i, 0 < z 0 i) {t : ℝ} (
         ((continuousAt_const.add (hc 0 s hs)).add continuousAt_const)
           (show 0 < 1 + z s 0 + p.α * p.ξ by linarith [hx₁ s hs]).ne').sub continuousAt_const).sub
             continuousAt_const).continuousWithinAt)
-      (h0 1) hs
+      h₀₁ hs
+  exact ⟨hx₁ t ht, hy₁ t ht⟩
+
+-- A solution with positive initial densities keeps them positive on `[0, ∞)`.
+theorem IsSolution.pos (hz : p.IsSolution z) (h0 : ∀ i, 0 < z 0 i) {t : ℝ} (ht : 0 ≤ t)
+    (i : Fin 4) : 0 < z t i := by
+  have hc : ∀ i : Fin 4, ∀ s, 0 ≤ s → ContinuousAt (fun s => z s i) s := fun i s hs =>
+    (hz.hasDerivAt_apply i hs).continuousAt
+  have hx₁ : ∀ s, 0 ≤ s → 0 < z s 0 := fun s hs => (hz.pos_patchOne (h0 0) (h0 1) hs).1
+  have hy₁ : ∀ s, 0 ≤ s → 0 < z s 1 := fun s hs => (hz.pos_patchOne (h0 0) (h0 1) hs).2
   -- the pest in `Ω₂`
   have hx₂ : ∀ s, 0 ≤ s → 0 < z s 2 := fun s hs =>
     MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul (d := fun s => z s 2)
@@ -281,9 +299,10 @@ theorem IsSolution.pos (hz : p.IsSolution z) (h0 : ∀ i, 0 < z 0 i) {t : ℝ} (
   · exact hy₂ t ht
 
 -- If `ε₁ ξ / (1 + α ξ) < δ₁ + q₁`, the total `W₁ = ε₁ x₁ + y₁` of a solution with positive initial
--- densities stays below `max (W₁(0), ε₁ k_p (1 + c)² / (4 c))`, `c = δ₁ + q₁ - ε₁ ξ / (1 + α ξ)`.
+-- densities `x₁(0), y₁(0)` stays below `max (W₁(0), ε₁ k_p (1 + c)² / (4 c))`, where
+-- `c = δ₁ + q₁ - ε₁ ξ / (1 + α ξ)`.
 theorem IsSolution.weightedOne_le (hd : p.ε₁ * p.ξ / (1 + p.α * p.ξ) < p.δ₁ + p.q₁)
-    (hz : p.IsSolution z) (h0 : ∀ i, 0 < z 0 i) {t : ℝ} (ht : 0 ≤ t) :
+    (hz : p.IsSolution z) (h₀₀ : 0 < z 0 0) (h₀₁ : 0 < z 0 1) {t : ℝ} (ht : 0 ≤ t) :
     p.ε₁ * z t 0 + z t 1 ≤ max (p.ε₁ * z 0 0 + z 0 1)
       (p.ε₁ * p.kp * (1 + (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ))) ^ 2 /
         (4 * (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ)))) := by
@@ -298,8 +317,8 @@ theorem IsSolution.weightedOne_le (hd : p.ε₁ * p.ξ / (1 + p.α * p.ξ) < p.�
     ((hz.hasDerivAt_apply 0 hs).const_mul p.ε₁).add (hz.hasDerivAt_apply 1 hs)
   refine MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (L := -c) hW
     (le_max_left _ _) (fun s hs hlt _ => ?_) t ht
-  have hx := hz.pos h0 hs 0
-  have hy := hz.pos h0 hs 1
+  have hx := (hz.pos_patchOne h₀₀ h₀₁ hs).1
+  have hy := (hz.pos_patchOne h₀₀ h₀₁ hs).2
   have hε := p.ε₁_pos
   have hkp := p.kp_pos
   have hξ := p.ξ_nonneg
@@ -373,33 +392,81 @@ end Solution
 
 end Params
 
-/-- **Drift prevents predator blow-up in the two-patch additional-food model.**
+/-- **With drift, both predator densities of the two-patch additional-food model stay positive
+and bounded.** If `ε₁ ξ / (1 + α ξ) < δ₁ + q₁`, then for every arrival rate `q₂ ≥ 0`, every
+solution `(x₁, y₁, x₂, y₂)` on `[0, ∞)` with positive initial densities has predator densities that
+stay positive and bounded: there is `M` with `0 < y₁(t) ≤ M` and `0 < y₂(t) ≤ M` for every
+`t ≥ 0`.
 
-1. Without drift out of the additional-food patch (`q₁ = 0`), if `ε₁ > δ₁`, `ε₁ > α δ₁` and
-   `ξ > ξ_critical = δ₁ / (ε₁ - α δ₁)`, then every solution `(x₁, y₁, x₂, y₂)` on `[0, ∞)` with
-   `x₁(0), y₁(0) > 0` has `y₁(t) → ∞` as `t → ∞`: the predator population of `Ω₁` blows up in
-   infinite time.
+Derived here, not stated in the source: U. Verma, A. Banerjee and R. D. Parshad, "T(w)o patch or
+not T(w)o patch: a novel biocontrol model", Math. Methods Appl. Sci. 49 (2026), no. 13,
+14697–14743, Section 2.1, Theorem 1, state that "the predator population remains bounded for all
+time" under `q₁, q₂ > 0` and `max (1, ε₁ ξ / (1 + α ξ)) < δ₁ + q₁`, and their proof bounds `y₁`
+only; they state no positivity of solutions, which their proofs presuppose. The bounds here come
+from the weighted totals `ε₁ x₁ + y₁` and `ε₂ x₂ + y₂`. -/
+theorem drift_keeps_predators_positive_and_bounded :
+    ∀ p : Params, p.ε₁ * p.ξ / (1 + p.α * p.ξ) < p.δ₁ + p.q₁ →
+      ∀ z : ℝ → Fin 4 → ℝ, p.IsSolution z → (∀ i, 0 < z 0 i) →
+        ∃ M : ℝ, ∀ t, 0 ≤ t → 0 < z t 1 ∧ z t 1 ≤ M ∧ 0 < z t 3 ∧ z t 3 ≤ M := by
+  intro p hd z hz h0
+  set C₁ := max (p.ε₁ * z 0 0 + z 0 1)
+    (p.ε₁ * p.kp * (1 + (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ))) ^ 2 /
+      (4 * (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ)))) with hC₁
+  have hW₁ : ∀ t, 0 ≤ t → p.ε₁ * z t 0 + z t 1 ≤ C₁ := fun t ht =>
+    hz.weightedOne_le hd (h0 0) (h0 1) ht
+  refine ⟨max C₁ (max (p.ε₂ * z 0 2 + z 0 3)
+    ((p.ε₂ * p.kc * (1 + p.δ₂) ^ 2 / 4 + p.q₂ * C₁) / p.δ₂)), fun t ht => ?_⟩
+  have hx₁ := hz.pos h0 ht 0
+  have hx₂ := hz.pos h0 ht 2
+  have h1 := hW₁ t ht
+  have h2 := hz.weightedTwo_le h0 hW₁ ht
+  have hε₁ := p.ε₁_pos
+  have hε₂ := p.ε₂_pos
+  refine ⟨hz.pos h0 ht 1, ?_, hz.pos h0 ht 3, ?_⟩
+  · have : z t 1 ≤ C₁ := by nlinarith
+    exact this.trans (le_max_left _ _)
+  · have : z t 3 ≤ max (p.ε₂ * z 0 2 + z 0 3)
+        ((p.ε₂ * p.kc * (1 + p.δ₂) ^ 2 / 4 + p.q₂ * C₁) / p.δ₂) := by nlinarith
+    exact this.trans (le_max_right _ _)
+
+/-- **Drift prevents predator blow-up in the two-patch additional-food model.** An additional-food
+patch `Ω₁` (pest `x₁`, predator `y₁`) and a crop field `Ω₂` (pest `x₂`, predator `y₂`) are coupled
+by a one-way drift of predators at rate `q₁` out of `Ω₁`, arriving in `Ω₂` at rate `q₂`:
+`x₁' = x₁ (1 - x₁ / k_p) - x₁ y₁ / (1 + x₁ + α ξ)`,
+`y₁' = ε₁ (x₁ + ξ) / (1 + x₁ + α ξ) · y₁ - δ₁ y₁ - q₁ y₁`,
+`x₂' = x₂ (1 - x₂ / k_c) - x₂ y₂ / (1 + x₂)` and `y₂' = ε₂ x₂ / (1 + x₂) · y₂ - δ₂ y₂ + q₂ y₁`,
+with `k_p, k_c > 0`, `δ₁, δ₂ > 0`, `ε₁, ε₂ > 0` and `α, ξ, q₁, q₂ ≥ 0` (positive carrying
+capacities, death rates and conversion efficiencies, nonnegative food parameters and drift rates),
+where additional food of quantity `ξ` and, for `α > 0`, quality `1 / α` is supplied only in `Ω₁`.
+The solutions are taken on `[0, ∞)`. Let `ξ_critical = δ₁ / (ε₁ - α δ₁)`.
+
+1. Without drift out of `Ω₁` (`q₁ = 0`, any `q₂ ≥ 0`), if `ε₁ > δ₁`, `ε₁ > α δ₁` and
+   `ξ > ξ_critical`, then every solution with `x₁(0), y₁(0) > 0` has `y₁(t) → ∞` as `t → ∞`: the
+   predator population `y₁` blows up in infinite time.
 2. With drift, if `ε₁ ξ / (1 + α ξ) < δ₁ + q₁` (in particular if
-   `max (1, ε₁ ξ / (1 + α ξ)) < δ₁ + q₁`), then for every arrival rate `q₂ ≥ 0`, every solution on
-   `[0, ∞)` with positive initial densities has predator densities `y₁` and `y₂` that stay
-   positive and bounded: there is `M` with `0 < y₁(t) ≤ M` and `0 < y₂(t) ≤ M` for every `t ≥ 0`.
+   `max (1, ε₁ ξ / (1 + α ξ)) < δ₁ + q₁`), then for every arrival rate `q₂ ≥ 0`, the predator
+   population `y₁` of every solution with `x₁(0), y₁(0) > 0` remains bounded for all time: there
+   is `M` with `|y₁(t)| ≤ M` for every `t ≥ 0`.
 
-The source's version: Verma, Banerjee and Parshad state both parts for `εᵢ > δᵢ`, part 1 with
-`q₁ = q₂ = 0`, and part 2 for `q₁, q₂ > 0` with `max (1, ε₁ ξ / (1 + α ξ)) < δ₁ + q₁`.
+Neither part assumes `ε₂ > δ₂`; part 2 needs neither the `1` in the maximum, nor `q₁, q₂ > 0`, nor
+any condition on the initial densities `x₂(0), y₂(0)` of the crop field.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, "T(w)o patch or not T(w)o patch: a novel
-biocontrol model", Math. Methods Appl. Sci. 49 (2026) 14697–14743, arXiv:2310.17003, Theorem 1;
-part 1 is obtained here from part 1 of
+biocontrol model", Math. Methods Appl. Sci. 49 (2026), no. 13, 14697–14743, Section 2.1,
+Theorem 1, for model (3) with `ε₁ > δ₁` and `ε₂ > δ₂`: part 1 with `q₁ = q₂ = 0`, its threshold
+`ξ_critical` presupposing `ε₁ > α δ₁`, and part 2 for `q₁, q₂ > 0` with
+`max (1, ε₁ ξ / (1 + α ξ)) < δ₁ + q₁`, where "the predator population remains bounded for all
+time"; its proof of part 2 bounds `y₁`. Part 1 is obtained here from part 1 of
 `Domains.Biology.Ecology.AdditionalFoodPredatorPest.infiniteTime_blowUp`, and the proof of part 2,
-through the weighted totals `ε₁ x₁ + y₁` and `ε₂ x₂ + y₂`, is derived here. -/
+through the weighted total `ε₁ x₁ + y₁`, is derived here. -/
 theorem drift_prevents_blowUp :
     (∀ p : Params, p.q₁ = 0 → p.δ₁ < p.ε₁ → p.α * p.δ₁ < p.ε₁ →
       p.δ₁ / (p.ε₁ - p.α * p.δ₁) < p.ξ → ∀ z : ℝ → Fin 4 → ℝ, p.IsSolution z →
         0 < z 0 0 → 0 < z 0 1 → Tendsto (fun t => z t 1) atTop atTop) ∧
     (∀ p : Params, p.ε₁ * p.ξ / (1 + p.α * p.ξ) < p.δ₁ + p.q₁ →
-      ∀ z : ℝ → Fin 4 → ℝ, p.IsSolution z → (∀ i, 0 < z 0 i) →
-        ∃ M : ℝ, ∀ t, 0 ≤ t → 0 < z t 1 ∧ z t 1 ≤ M ∧ 0 < z t 3 ∧ z t 3 ≤ M) := by
-  refine ⟨fun p hq hδ hα hξ z hz h₀₁ h₀₂ => ?_, fun p hd z hz h0 => ?_⟩
+      ∀ z : ℝ → Fin 4 → ℝ, p.IsSolution z → 0 < z 0 0 → 0 < z 0 1 →
+        ∃ M : ℝ, ∀ t, 0 ≤ t → |z t 1| ≤ M) := by
+  refine ⟨fun p hq hδ hα hξ z hz h₀₁ h₀₂ => ?_, fun p hd z hz h₀₀ h₀₁ => ?_⟩
   · have h₁ : 0 < p.patchOne.β - p.patchOne.δ * p.patchOne.α := by
       simp only [Params.patchOne]
       linarith
@@ -408,24 +475,13 @@ theorem drift_prevents_blowUp :
       rwa [mul_comm p.δ₁ p.α]
     exact (AdditionalFoodPredatorPest.infiniteTime_blowUp.1 p.patchOne h₁ h₂ hδ _
       (hz.isSolution_patchOne hq) h₀₁ h₀₂).2.2
-  · set C₁ := max (p.ε₁ * z 0 0 + z 0 1)
+  · refine ⟨max (p.ε₁ * z 0 0 + z 0 1)
       (p.ε₁ * p.kp * (1 + (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ))) ^ 2 /
-        (4 * (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ)))) with hC₁
-    have hW₁ : ∀ t, 0 ≤ t → p.ε₁ * z t 0 + z t 1 ≤ C₁ := fun t ht =>
-      hz.weightedOne_le hd h0 ht
-    refine ⟨max C₁ (max (p.ε₂ * z 0 2 + z 0 3)
-      ((p.ε₂ * p.kc * (1 + p.δ₂) ^ 2 / 4 + p.q₂ * C₁) / p.δ₂)), fun t ht => ?_⟩
-    have hx₁ := hz.pos h0 ht 0
-    have hx₂ := hz.pos h0 ht 2
-    have h1 := hW₁ t ht
-    have h2 := hz.weightedTwo_le h0 hW₁ ht
-    have hε₁ := p.ε₁_pos
-    have hε₂ := p.ε₂_pos
-    refine ⟨hz.pos h0 ht 1, ?_, hz.pos h0 ht 3, ?_⟩
-    · have : z t 1 ≤ C₁ := by nlinarith
-      exact this.trans (le_max_left _ _)
-    · have : z t 3 ≤ max (p.ε₂ * z 0 2 + z 0 3)
-          ((p.ε₂ * p.kc * (1 + p.δ₂) ^ 2 / 4 + p.q₂ * C₁) / p.δ₂) := by nlinarith
-      exact this.trans (le_max_right _ _)
+        (4 * (p.δ₁ + p.q₁ - p.ε₁ * p.ξ / (1 + p.α * p.ξ)))), fun t ht => ?_⟩
+    have hW := hz.weightedOne_le hd h₀₀ h₀₁ ht
+    obtain ⟨hx, hy⟩ := hz.pos_patchOne h₀₀ h₀₁ ht
+    have hε := p.ε₁_pos
+    rw [abs_of_pos hy]
+    nlinarith
 
 end Domains.Biology.Ecology.TwoPatchAdditionalFood

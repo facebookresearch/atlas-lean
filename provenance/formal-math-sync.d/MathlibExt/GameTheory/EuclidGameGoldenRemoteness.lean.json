@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/EuclidGameGoldenRemoteness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6940e6ff56fe037646bd827dd1a355d740edbb3a358822a1c7f2a46f1aef873c", "rationale": "Move and prove golden_bounds_of_max_remoteness_N from WantedExt/GameTheory/EuclidGameCalkinWilfWanted.lean, preserving its name, statement and docstring. Also: Clarify that only a winning move that skips a row yields the shorter-remoteness bound. Also: Prove the nonterminal maximal-remoteness P-position bounds and the remoteness rule for nearby piles; share the parent-reply argument with the existing N-position bound. Also: Prove max_remoteness_path_alternates with its original statement and docstring. Also: Use the pair-coordinate move and remoteness interface in the nearby-pile and maximal-remoteness path arguments. Also: Use the game move projection and the pair-coordinate membership lemma instead of the duplicate characterization."}
-  ]
-}

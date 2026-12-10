@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.ConsecutiveLcmCountErdosProblem440Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #440, https://www.erdosproblems.com/440 (status
-SOLVED). UnsolvedMath record UM-30006871 (`EP-440`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006871 (`EP-440`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is given by a strictly increasing sequence of positive integers and `x` runs over the naturals;
 `A(x)` is finite. The answer to the second question, `1`, is stated without `liminf`: for every `A`

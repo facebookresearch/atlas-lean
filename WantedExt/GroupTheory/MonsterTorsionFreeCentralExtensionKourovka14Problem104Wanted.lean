@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.MonsterTorsionFreeCentralExtensionKourovka14Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.104 (V. P.
-Shunkov). UnsolvedMath record UM-00701088 (`KOU-14.104`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00701088 (`KOU-14.104`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Elements of infinite order count as having order `> 2` (`orderOf a = 0` in Mathlib); the monsters
 relevant to the resolution (infinite groups all of whose proper subgroups are finite, Archive 6.63)

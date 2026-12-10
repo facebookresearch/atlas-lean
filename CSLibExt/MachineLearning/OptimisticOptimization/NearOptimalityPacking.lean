@@ -56,8 +56,8 @@ these declarations.
 ## References
 
 * S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine
-  Learning Research 12 (2011), 1655–1695, Section 4.2, Definition 5 and Example 3, and the second
-  step of the proof of Theorem 6 (Appendix A.1).
+  Learning Research 12 (2011), 1655–1695, Section 4.2, Definition 5 and Example 3 (p. 1669), and
+  the second step of the proof of Theorem 6 (Appendix A.1, p. 1682).
 -/
 
 @[expose] public section
@@ -69,14 +69,13 @@ namespace Cslib.MachineLearning.OptimisticOptimization
 variable {X : Type*} [Nonempty X]
 
 /-- **Near-optimality dimension through packing numbers.** Let $\ell$ be a dissimilarity on a
-nonempty set $\mathcal X$ and $f$ the mean-payoff function of a family
-$(\nu_x)_{x \in \mathcal X}$ of measures on $[0, 1]$, such as the laws of the rewards at the
-points of $\mathcal X$, with best mean payoff $f^* = \sup_{\mathcal X} f$, the supremum in
-$\mathbb R$, taken to be $0$ when $f$ is not bounded above (for probability measures $f$ takes
-values in $[0, 1]$), and, for $\varepsilon > 0$,
-$\mathcal X_\varepsilon = \{x \in \mathcal X : f(x) \ge f^* - \varepsilon\}$. Let $c > 0$.
-Whenever the packing numbers $N(\mathcal X_{c\varepsilon}, \ell, \varepsilon)$ are defined for
-all small $\varepsilon > 0$, the *$c$-near-optimality dimension* of $f$ with respect to $\ell$ is
+nonempty set $\mathcal X$ and $f$ the mean-payoff function of a family $(\nu_x)_{x \in \mathcal X}$
+of measures on $[0, 1]$, such as the laws of the rewards at the points of $\mathcal X$, with best
+mean payoff $f^* = \sup_{\mathcal X} f$, the supremum in $\mathbb R$, taken to be $0$ when $f$ is
+not bounded above (for probability measures $f$ takes values in $[0, 1]$), and, for a real number
+$t$, $\mathcal X_t = \{x \in \mathcal X : f(x) \ge f^* - t\}$. Let $c$ be a real number. Whenever
+the packing numbers $N(\mathcal X_{c\varepsilon}, \ell, \varepsilon)$ are defined for all small
+$\varepsilon > 0$, the *$c$-near-optimality dimension* of $f$ with respect to $\ell$ is
 
 $$d = \max\Big\{0, \
   \limsup_{\varepsilon \to 0^+}
@@ -105,12 +104,13 @@ quotients where `N ε = 0`, and keeps them nonpositive, which the maximum with `
 the quotients `q`, and `max 0 q` does not depend on the value of `log 0`. As the packing numbers are
 unique, so is `d` (`IsPackingNearOptimalityDimension.unique`); the property of the second paragraph
 is `IsPackingNearOptimalityDimension.le_rpow_neg`, for which `d < d'` with `d'` real implies
-`d < ∞`. The dimension is defined for `c > 0`; this definition is stated for every real `c`, as an
-extension.
+`d < ∞`. The source defines the dimension for `c > 0`: "For $c > 0$ the $c$–near-optimality
+dimension of $f$ w.r.t. $\ell$ equals" (Definition 5, p. 1669); the definition here takes every real
+`c`.
 
 The source defines the dimension for the mean-payoff function of its reward laws, probability laws
-supported in $[0, 1]$ at the arms of a measurable space (Section 2, p. 1659; Definition 5,
-Section 4.2). The definition accepts any family of measures on $[0, 1]$ indexed by a set. The case
+supported in $[0, 1]$ at the arms of a measurable space (Section 2, p. 1659; Definition 5, Section
+4.2, p. 1669). The definition accepts any family of measures on $[0, 1]$ indexed by a set. The case
 of a Markov kernel from a nonempty measurable space, the noisy evaluations `NoisyEvaluations X`, is
 this definition through their coercion to the family $x \mapsto \nu_x$.
 
@@ -182,6 +182,12 @@ alias NoisyEvaluations.IsNearOptimalityDimension := IsPackingNearOptimalityDimen
 
 @[deprecated IsPackingNearOptimalityDimension.unique (since := "2026-12-05")]
 alias NoisyEvaluations.IsNearOptimalityDimension.unique := IsPackingNearOptimalityDimension.unique
+
+/- The near-optimality dimension through packing numbers is nonnegative. -/
+theorem IsPackingNearOptimalityDimension.nonneg {d : EReal}
+    (h : IsPackingNearOptimalityDimension ν ℓ c d) : 0 ≤ d := by
+  obtain ⟨_, _, _, _, rfl⟩ := h
+  exact le_max_left _ _
 
 @[deprecated IsPackingNearOptimalityDimension.le_rpow_neg (since := "2026-12-05")]
 alias NoisyEvaluations.IsNearOptimalityDimension.le_rpow_neg :=
