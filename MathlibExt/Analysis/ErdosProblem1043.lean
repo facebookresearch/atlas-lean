@@ -104,12 +104,16 @@ private lemma octagon_bound {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a)
     mul_nonneg hb (sub_nonneg.mpr hs)]
 
 /--
-**Negative form of Erdős problem #1043.** This is the statement that some monic polynomial `f` of
-degree at least `1` is such that, for every unit complex number `u`, the orthogonal projection of
-`{z : ‖f z‖ ≤ 1}` onto the real line spanned by `u` has one-dimensional Hausdorff measure greater
-than `2`. Erdős Problems, Problem #1043, records the problem as disproved. Source: Pommerenke
-[Po61], per erdosproblems.com/1043, https://www.erdosproblems.com/1043. Moved from
-`OpenConjectures/Analysis/ErdosProblem1043`.
+There exists a monic polynomial $f\in\mathbb C[X]$ of degree at least $1$ such that, for every
+$u\in\mathbb C$ with $|u|=1$, the orthogonal projection of $\{z\in\mathbb C:|f(z)|\le 1\}$ onto
+$\mathbb R u$ has one-dimensional Hausdorff measure strictly greater than $2$.
+
+This answers the question of Erdős, Herzog and Piranian in
+[Erdős Problem 1043](https://www.erdosproblems.com/1043). The record (page read 10 December 2026)
+credits Pommerenke with a stronger result: some monic polynomial has a closed unit sublevel set
+whose projection onto each line has measure at least $2.386$.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1043, https://www.erdosproblems.com/1043.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
