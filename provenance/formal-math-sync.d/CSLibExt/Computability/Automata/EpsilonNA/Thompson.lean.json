@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Automata/EpsilonNA/Thompson.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d865fff13fdb3f81a0a5851b138100d7f1299477f5956bc0e727e19cda1ce9b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #965). Also: proof refactor — Prove Thompson embedded-path lemmas from one shared lemma (quality pass); no statement or docstring changes.", "upstream_commit": "2545dc5d86e261cbe8452ec08306157ab67dc04b", "upstream_sha256": "4ec4013aa4c72787d124267e7c850448a339b385e138938bd0495d3e3fbbfd2e"}
+  ]
+}
