@@ -50,12 +50,14 @@ lemma seriesBits_length (S : K → List Bool) (ks : List K) :
   induction ks with
   | nil => rfl
   | cons k ks ih =>
-    simp only [seriesBits,List.flatMap_cons,List.length_append,length_delimit,List.map_cons,List.sum_cons]
+    simp only [seriesBits,List.flatMap_cons,List.length_append,length_delimit,List.map_cons,
+      List.sum_cons]
     exact congrArg (fun n => 2*(S k).length+1+n) ih
 
 /- Consume the field tapes, prepend their reversal to the accumulator, and frame everything else. -/
 theorem FrameSeries.run {M : L → TM2.Stmt (fun _ : K => Bool) L Bool} {rev : K}
-    {first last : L} {ks : List K} (h : FrameSeries M rev first last ks) (S : K → List Bool) (v : Bool) :
+    {first last : L} {ks : List K} (h : FrameSeries M rev first last ks) (S : K → List Bool) (v :
+      Bool) :
     ∃ w T, RunLe M (seriesTime S ks) ⟨some first,v,S⟩ ⟨some last,w,T⟩ ∧
       T rev = (seriesBits S ks).reverse ++ S rev ∧
       (∀ k ∈ ks, T k = []) ∧ (∀ k, k ≠ rev → k ∉ ks → T k = S k) := by

@@ -197,7 +197,8 @@ lemma permWord_mul_makeMove {n : ℕ} (p : Perm (Fin n)) (i : ℕ) (k : Kind)
 
 private lemma mem_short_no_gap {x y : List ℕ} :
     y ∈ neighbors .shortBlock x ↔
-      ∃ (i : ℕ) (k : Kind), i + k.first + k.second ≤ x.length ∧ y = shortCut x i k.first k.second := by
+      ∃ (i : ℕ) (k : Kind), i + k.first + k.second ≤ x.length ∧ y = shortCut x i k.first k.second
+        := by
   simp only [neighbors, List.bind_eq_flatMap, List.mem_flatMap, List.mem_range,
     List.mem_range'_1, List.pure_def, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   have hsingle (z : List ℕ) (P : Prop) [Decidable P] :

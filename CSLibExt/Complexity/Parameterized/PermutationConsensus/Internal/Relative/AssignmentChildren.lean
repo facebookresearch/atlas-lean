@@ -30,7 +30,8 @@ set_option autoImplicit false
 inductive Copy | slots | marker | labels
   deriving DecidableEq
 
-instance : Fintype Copy := Fintype.ofList [.slots, .marker, .labels] (by intro c; cases c <;> decide)
+instance : Fintype Copy := Fintype.ofList [.slots, .marker, .labels] (by intro c; cases c <;>
+  decide)
 
 /- Physical scratch plus the three reused workspaces for replacement, framing and prefixing. -/
 inductive K | rep (k : CanonicalIndexedReplace.K) | frame (k : ClosestChildFrame.K)
@@ -73,7 +74,8 @@ def splitDst : Bool → K := fun slot => if slot then .cmp .a else valueStack
 def splitNext : Bool → Lab := fun slot => if slot then .copy .marker else .rep .copyRow
 
 def keys (b : Bool) : SplitKeys K :=
-  ⟨splitSrc b, splitDst b, .tmp, by cases b <;> decide, by cases b <;> decide, by cases b <;> decide⟩
+  ⟨splitSrc b, splitDst b, .tmp, by cases b <;> decide, by cases b <;> decide, by cases b <;>
+    decide⟩
 
 def splitLabel (b : Bool) : PairSplit.Lab → Lab
   | .good => splitNext b
@@ -206,10 +208,12 @@ def payloads (rows : List (List ℕ)) (r : ℕ) : List (List Bool) :=
   rows.map (ClosestShortChildren.payload r)
 
 /- Exact ordered contextual child payloads, before the outer worklist delimiter. -/
-def children (slots : List ℕ) (marker : ℕ) (vs : List ℕ) (ctx : List Bool) (r : ℕ) : List (List Bool) :=
+def children (slots : List ℕ) (marker : ℕ) (vs : List ℕ) (ctx : List Bool) (r : ℕ) : List (List
+  Bool) :=
   (payloads (rowsFrom slots marker vs 0 slots) r).map (ctx ++ ·)
 
-private lemma code_cons (v : ℕ) (vs : List ℕ) : bitEncode (v :: vs) = delimit (bitEncode v) ++ bitEncode vs := rfl
+private lemma code_cons (v : ℕ) (vs : List ℕ) : bitEncode (v :: vs) = delimit (bitEncode v) ++
+  bitEncode vs := rfl
 
 lemma encode_set_le (row : List ℕ) (i v : ℕ) :
     (bitEncode (row.set i v)).length ≤ (bitEncode row).length + (delimit (bitEncode v)).length := by
@@ -255,7 +259,8 @@ private lemma split_phase (b : Bool) (I : Input) (s : State) (v r : List Bool) (
   change RunLe prog _ _ ⟨some (splitNext b), x',
     update (update (st I s) (splitSrc b) r) (splitDst b) (v ++ st I s (splitDst b))⟩ at h
   rw [hd, List.append_nil] at h
-  have he : update (update (st I s) (splitSrc b) r) (splitDst b) v = st I (splitResult b s v r) := by
+  have he : update (update (st I s) (splitSrc b) r) (splitDst b) v = st I (splitResult b s v r) :=
+    by
     funext k
     cases b <;> cases k with
     | cmp j => cases j <;> rfl
@@ -267,7 +272,8 @@ private lemma compare_phase (I : Input) (s : State) (a b : ℕ) (x : Bool)
     (ha : s.left = bitEncode a) (hb : s.right = bitEncode b) :
     ∃ x', RunLe prog ((bitEncode a).length + (bitEncode b).length + 1)
       ⟨some (.cmp (.scan .eq)), x, st I s⟩
-      ⟨some (if a = b then .copy .labels else .bump), x', st I {s with left := [], right := []}⟩ := by
+      ⟨some (if a = b then .copy .labels else .bump), x', st I {s with left := [], right :=
+        []}⟩ := by
   obtain ⟨x', hr⟩ := BinaryOrder.run_encodeNat a b x
   have h := embed_to embeds_cmp hr
     (s := st I s) (q := st I {s with left := [], right := []})
@@ -275,7 +281,8 @@ private lemma compare_phase (I : Input) (s : State) (a b : ℕ) (x : Bool)
     (by intro j; cases j <;> rfl)
     (by intro k hk; cases k with | cmp j => exact (hk j rfl).elim | _ => rfl)
   refine ⟨x', ?_⟩
-  simpa only [cmpLabel, Nat.compare_eq_eq, MetaMathlibExt.BinaryNatEncoding.length_bitEncode] using h
+  simpa only [cmpLabel, Nat.compare_eq_eq, MetaMathlibExt.BinaryNatEncoding.length_bitEncode]
+    using h
 
 private lemma replacement_phase (I : Input) (s : State) (orig : List ℕ) (v : ℕ) (x : Bool)
     (hrow : I.slots = bitEncode orig) (hv : s.value = bitEncode v) (hm : s.moved = [])
@@ -298,7 +305,8 @@ private lemma frame_phase (I : Input) (s : State) (v : Bool) :
   obtain ⟨v', hr⟩ := ClosestChildFrame.run s.moved I.fuel s.acc v
   refine ⟨v', embed_to embeds_frame hr
     (by intro j; cases j <;> simp [frameEmb, st, ClosestChildFrame.st, CanonicalIndexedReplace.st])
-    (by intro j; cases j <;> simp [frameEmb, st, ClosestChildFrame.st, CanonicalIndexedReplace.st]) ?_⟩
+    (by intro j; cases j <;> simp [frameEmb, st, ClosestChildFrame.st,
+      CanonicalIndexedReplace.st]) ?_⟩
   intro k hk
   cases k with
   | rep j => cases j <;> first | rfl | exact (hk .moved rfl).elim
@@ -323,7 +331,8 @@ lemma choice_loop (orig vs : List ℕ) (I : Input) (s : State) (x : Bool) (W : �
     RunLe prog (100 * W * vs.length + 1) ⟨some .choiceLoop, x, st I s⟩
       ⟨some .bump, false, st I {s with
         choiceScan := []
-        acc := (DepthFirst.frames (payloads (atSlot orig s.index vs) I.fuel)).reverse ++ s.acc}⟩ := by
+        acc := (DepthFirst.frames (payloads (atSlot orig s.index vs) I.fuel)).reverse ++
+          s.acc}⟩ := by
   induction vs generalizing s x with
   | nil =>
     have hnil : s.choiceScan = [] := hs
@@ -392,13 +401,15 @@ private lemma bump_phase (I : Input) (s : State) (v : Bool) :
 /- The slot loop emits exactly the children of its unprocessed suffix in slot-major order. -/
 lemma slot_loop (orig vs : List ℕ) (marker : ℕ) (I : Input) (tail : List ℕ) (i : ℕ)
     (a o : List Bool) (v : Bool) (W : ℕ) (hpos : i + tail.length = orig.length)
-    (hrow : I.slots = bitEncode orig) (hvs : I.labels = bitEncode vs) (hm : I.marker = bitEncode marker)
+    (hrow : I.slots = bitEncode orig) (hvs : I.labels = bitEncode vs) (hm : I.marker =
+      bitEncode marker)
     (hW : 1 ≤ W) (hslot : I.slots.length ≤ W) (hchoices : I.labels.length ≤ W)
     (hmark : I.marker.length ≤ W) (hf : I.fuel ≤ W) (htail : (bitEncode tail).length ≤ W) :
     RunLe prog (120 * W * (vs.length+1) * tail.length + 1)
       ⟨some .slotLoop, v, st I (scanning tail i a o)⟩
       ⟨some .finish, false, st I (scanning [] (i+tail.length)
-        ((DepthFirst.frames (payloads (rowsFrom orig marker vs i tail) I.fuel)).reverse ++ a) o)⟩ := by
+        ((DepthFirst.frames (payloads (rowsFrom orig marker vs i tail) I.fuel)).reverse ++
+          a) o)⟩ := by
   induction tail generalizing i a v with
   | nil =>
     simp only [List.length_nil, Nat.mul_zero, Nat.zero_add, Nat.add_zero, rowsFrom, payloads,
@@ -435,7 +446,8 @@ lemma slot_loop (orig vs : List ℕ) (marker : ℕ) (I : Input) (tail : List ℕ
             ((DepthFirst.frames (payloads (atSlot orig i vs) I.fuel)).reverse ++ a) o)⟩ := by
       simp only [hEq, ite_true] at hpre
       let ready := {scanning tail i a o with choiceScan := I.labels}
-      have hc : RunLe prog (2 * I.labels.length + 2) ⟨some (.copy .labels), x₂, st I (scanning tail i a o)⟩
+      have hc : RunLe prog (2 * I.labels.length + 2) ⟨some (.copy .labels), x₂, st I (scanning
+        tail i a o)⟩
           ⟨some .choiceLoop, false, st I ready⟩ := copy_phase .labels I (scanning tail i a o) x₂ rfl
       have hvs' : (bitEncode vs).length ≤ W := hvs ▸ hchoices
       have hg := choice_loop orig vs I ready false W hidx hrow hvs rfl rfl hW hslot hvs' hf
@@ -449,7 +461,8 @@ lemma slot_loop (orig vs : List ℕ) (marker : ℕ) (I : Input) (tail : List ℕ
     · have hfirst := hprefix hEq
       have hnext := ih (i+1) ((DepthFirst.frames (payloads (atSlot orig i vs) I.fuel)).reverse ++ a)
         false hrestpos htail'
-      have wall := (hfirst.trans hnext).mono (B' := 120 * W * (vs.length+1) * (b :: tail).length + 1)
+      have wall := (hfirst.trans hnext).mono (B' := 120 * W * (vs.length+1) * (b :: tail).length +
+        1)
         (by rw [List.length_cons, Nat.mul_succ (120 * W * (vs.length + 1)) tail.length]; omega)
       simpa only [s, List.length_cons, Nat.add_assoc, Nat.add_comm 1 tail.length,
         rowsFrom, hEq, ite_true, payloads, List.map_append, DepthFirst.frames_append,
@@ -463,7 +476,8 @@ lemma slot_loop (orig vs : List ℕ) (marker : ℕ) (I : Input) (tail : List ℕ
         have hl : (bitEncode b).length = z.length := rfl
         omega
       have hnext := ih (i+1) a x₂ hrestpos htail'
-      have wall := (hfirst.trans hnext).mono (B' := 120 * W * (vs.length+1) * (b :: tail).length + 1)
+      have wall := (hfirst.trans hnext).mono (B' := 120 * W * (vs.length+1) * (b :: tail).length +
+        1)
         (by rw [List.length_cons, Nat.mul_succ (120 * W * (vs.length + 1)) tail.length]; omega)
       simpa only [s, List.length_cons, Nat.add_assoc, Nat.add_comm 1 tail.length,
         rowsFrom, hEq, ite_false, List.nil_append] using wall
@@ -475,7 +489,8 @@ private lemma finish_phase (I : Input) (i : ℕ) (a o : List Bool) (v : Bool) :
   let t : State := {unprefixed := a.reverse, index := i, out := o}
   obtain ⟨v₁, h₁⟩ := move_run (M := prog) (a := K.frame .acc) (b := K.pref .input)
     (self := .finish) (next := .clearIndex) rfl (by decide) (st I s) v
-  have he : update (update (st I s) (.frame .acc) []) (.pref .input) (a.reverse ++ []) = st I t := by
+  have he : update (update (st I s) (.frame .acc) []) (.pref .input) (a.reverse ++ []) = st I t :=
+    by
     funext k
     cases k with
     | frame j => cases j <;> rfl
@@ -495,11 +510,13 @@ private lemma finish_phase (I : Input) (i : ℕ) (a o : List Bool) (v : Bool) :
   exact (h₁.trans h₂).mono (by omega)
 
 private lemma prefix_phase (I : Input) (ps : List (List Bool)) (o : List Bool) :
-    ∃ v', RunLe prog (4 * (DepthFirst.frames ps).length + (5 * I.context.length + 3) * ps.length + 2)
+    ∃ v', RunLe prog (4 * (DepthFirst.frames ps).length + (5 * I.context.length + 3) * ps.length +
+      2)
       ⟨some (.pref .loop), false, st I {unprefixed := DepthFirst.frames ps, out := o}⟩
       ⟨some .done, v', initial I (DepthFirst.frames (ps.map (I.context ++ ·)) ++ o)⟩ := by
   obtain ⟨v', hr⟩ := ClosestPrefixFrames.run ps I.context o false
-  exact ⟨v', embed_to embeds_pref hr (by intro k; simp [prefEmb, st]) (by intro k; simp [prefEmb, st])
+  exact ⟨v', embed_to embeds_pref hr (by intro k; simp [prefEmb, st]) (by intro k; simp [prefEmb,
+    st])
     (by intro k h; cases k with | pref j => exact (h j rfl).elim | _ => rfl)⟩
 
 lemma rowsFrom_length_le (orig vs tail : List ℕ) (marker i : ℕ) :
@@ -547,18 +564,21 @@ private lemma raw_length_le (orig vs tail : List ℕ) (marker i r W : ℕ)
     have hset := encode_set_le orig j v
     rw [length_delimit] at hset
     have hv₁ := (encoded_mem_len hmem).trans hv
-    simp only [ClosestShortChildren.payload, List.length_append, length_delimit, List.length_replicate]
+    simp only [ClosestShortChildren.payload, List.length_append, length_delimit,
+      List.length_replicate]
     omega
   have h := DepthFirst.Typed.frames_length_le ps (11 * W) hp
   have hcount : ps.length ≤ tail.length * vs.length := by
     simpa only [ps, payloads, List.length_map, rows] using rowsFrom_length_le orig vs tail marker i
-  exact h.trans ((Nat.mul_le_mul hcount (show 2 * (11*W) + 1 ≤ 24 * W by omega)).trans (by rw [Nat.mul_comm]))
+  exact h.trans ((Nat.mul_le_mul hcount (show 2 * (11*W) + 1 ≤ 24 * W by omega)).trans (by rw
+    [Nat.mul_comm]))
 
 /- Input bit envelope; the unary budget is counted as physically present input. -/
 def wireSize (I : Input) : ℕ :=
   I.slots.length + I.labels.length + I.marker.length + I.context.length + I.fuel + 1
 
-/- Polynomial machine clock. It is cubic in wire size since each list length is at most its code size. -/
+/- Polynomial machine clock. It is cubic in wire size since each list length is at most its code
+  size. -/
 def clock (W k l : ℕ) : ℕ := 120 * W * (l+1) * k + 130 * W * (k*l) + 10 * W + 10
 
 /- The complete exact generator. The context and all caller inputs are preserved, contents are
@@ -580,7 +600,8 @@ theorem run (slots vs : List ℕ) (marker r : ℕ) (ctx o : List Bool) (v : Bool
   have hf : r ≤ W := by dsimp [W, wireSize, I]; omega
   have h₁ : RunLe prog (2 * I.slots.length + 2) ⟨some start, v, initial I o⟩
       ⟨some .slotLoop, false, st I (scanning slots 0 [] o)⟩ := copy_phase .slots I {out := o} v rfl
-  have h₂ := slot_loop slots vs marker I slots 0 [] o false W (by simp) rfl rfl rfl hW hx hv hm hf hx
+  have h₂ := slot_loop slots vs marker I slots 0 [] o false W (by simp) rfl rfl rfl hW hx hv hm hf
+    hx
   have h₃ := finish_phase I slots.length (DepthFirst.frames ps).reverse o false
   have h₂' : RunLe prog (120 * W * (vs.length+1) * slots.length + 1)
       ⟨some .slotLoop, false, st I (scanning slots 0 [] o)⟩
@@ -589,7 +610,8 @@ theorem run (slots vs : List ℕ) (marker r : ℕ) (ctx o : List Bool) (v : Bool
   rw [List.reverse_reverse, List.length_reverse] at h₃
   obtain ⟨v', h₄⟩ := prefix_phase I ps o
   refine ⟨v', (((h₁.trans h₂').trans h₃).trans h₄).mono ?_⟩
-  have hL : L ≤ 24 * W * (slots.length * vs.length) := raw_length_le slots vs slots marker 0 r W hW hx hv hf
+  have hL : L ≤ 24 * W * (slots.length * vs.length) := raw_length_le slots vs slots marker 0 r W
+    hW hx hv hf
   have hP : ps.length ≤ slots.length * vs.length := by
     simpa only [ps, payloads, List.length_map] using rowsFrom_length_le slots vs slots marker 0
   have hi : slots.length ≤ W := (decoded_list_length_le (bitDecode_bitEncode slots)).trans hx

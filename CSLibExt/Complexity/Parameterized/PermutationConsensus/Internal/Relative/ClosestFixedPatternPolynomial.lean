@@ -57,7 +57,7 @@ variable {n k : ℕ}
 
 /- Callable fixed-pattern result in the monomial-times-visit-cap form. -/
 theorem run_prepared_return_monomial (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (hk : k ≤ 2*rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2*rad) :
+    (hk : k ≤ 2 * rad) (hqs : ∀ q ∈ qs, moveCount q ≤ 2 * rad) :
     RunLe callable (hostCoefficient*(wireSize a rad qs+1)^10 * (8*rad^2+1)^k)
       (returnCfg none (initList component.machine (preparedRoot a rad qs)))
       ⟨some none, false, Function.update (fun _ => []) .output

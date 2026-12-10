@@ -41,7 +41,7 @@ def enumSearch (leaf : Partial k k → Bool) : ℕ → Partial k k → Bool
   | f+1,p => (enumChoices p).any fun (i,v) => enumSearch leaf f (update p i (some v))
 
 /- The number of as yet unset cells is reduced by exactly one at any expansion. -/
-lemma enumChoices_size (p : Partial k k) (i v : Fin k) (hi : (i,v) ∈ enumChoices p) :
+lemma enumChoices_size (p : Partial k k) (i v : Fin k) (hi : (i, v) ∈ enumChoices p) :
     (freeSlots (update p i (some v))).card = (freeSlots p).card-1 := by
   rw [freeSlots_update,Finset.card_erase_of_mem]
   exact (mem_freeSlots p i).mpr ((mem_enumChoices p i v).mp hi)
@@ -49,7 +49,8 @@ lemma enumChoices_size (p : Partial k k) (i v : Fin k) (hi : (i,v) ∈ enumChoic
 lemma enumSearch_correct (leaf : Partial k k → Bool) (good : Perm (Fin k) → Bool)
     (hLeaf : ∀ p, leaf p = true ↔ ∃ a : Perm (Fin k), p = full a.toEmbedding ∧ good a = true)
     (f : ℕ) (p : Partial k k) (hFuel : (freeSlots p).card = f) :
-    enumSearch leaf f p = true ↔ ∃ a : Perm (Fin k), Compatible p a.toEmbedding ∧ good a = true := by
+    enumSearch leaf f p = true ↔ ∃ a : Perm (Fin k), Compatible p a.toEmbedding ∧ good a = true :=
+      by
   induction f generalizing p with
   | zero =>
     rw [enumSearch,hLeaf]
@@ -68,7 +69,9 @@ lemma enumSearch_correct (leaf : Partial k k → Bool) (good : Perm (Fin k) → 
     rw [enumSearch,List.any_eq_true]
     constructor
     · rintro ⟨⟨i,v⟩,hi,hz⟩
-      have hsize : (freeSlots (update p i (some v))).card = f := by rw [enumChoices_size _ _ _ hi,hFuel]; omega
+      have hsize : (freeSlots (update p i (some v))).card = f := by
+        rw [enumChoices_size _ _ _ hi, hFuel]
+        omega
       obtain ⟨a,ha,hg⟩ := (ih _ hsize).mp hz
       refine ⟨a,?_,hg⟩
       intro j b hj
@@ -103,9 +106,11 @@ lemma enum_visits (leaf : Partial k k → Bool) (p : Partial k k) (f : ℕ) :
     | .children cs => enumSearch leaf x.1 x.2 = cs.any (fun z => enumSearch leaf z.1 z.2) := by
     rcases x with ⟨f,p⟩
     cases f with
-    | zero => cases h : leaf p <;> simp only [enumClassify,enumSearch,h,ite_true,Bool.false_eq_true,ite_false]
+    | zero => cases h : leaf p <;> simp only [enumClassify,enumSearch,h,ite_true,
+      Bool.false_eq_true,ite_false]
     | succ f => simp only [enumClassify,enumSearch,List.any_map,Function.comp_def]
-  have hb (x : PatternNode k k) (cs : List (PatternNode k k)) (h : enumClassify leaf x = .children cs) :
+  have hb (x : PatternNode k k) (cs : List (PatternNode k k)) (h : enumClassify leaf x =
+    .children cs) :
       cs.length ≤ k*k ∧ ∀ y ∈ cs, y.1 < x.1 := by
     rcases x with ⟨f,p⟩
     cases f with
@@ -121,7 +126,8 @@ lemma enum_visits (leaf : Partial k k → Bool) (p : Partial k k) (f : ℕ) :
         obtain ⟨⟨i,v⟩,_,rfl⟩ := List.mem_map.mp hy
         exact Nat.lt_succ_self f
   obtain ⟨log,hv,hl⟩ := exists_visits (enumClassify leaf) (fun z => enumSearch leaf z.1 z.2)
-    Prod.fst (k*k) (fun x => by cases hx : enumClassify leaf x <;> simpa only [hx] using he x) hb [(f,p)]
+    Prod.fst (k*k) (fun x => by cases hx : enumClassify leaf x <;> simpa only [hx] using he x) hb
+      [(f,p)]
   exact ⟨log,by simpa only [List.any_cons,List.any_nil,Bool.or_false] using hv,
     by simpa only [potential_cons,potential_nil,Prod.fst,Nat.add_zero] using hl⟩
 

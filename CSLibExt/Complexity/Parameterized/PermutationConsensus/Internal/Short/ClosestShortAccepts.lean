@@ -51,7 +51,8 @@ lemma exists_canonical_short_solver (x : List ℕ) (xs : List (List ℕ)) (d : �
     (h : wellFormed (x :: xs) = true) :
     ∃ (first : Perm (Fin x.length)) (rest : List (Perm (Fin x.length))),
       (first :: rest).map permWord = x :: xs ∧
-        (solve first rest d = true ↔ accepts (.moves .shortBlock) .closest none (x :: xs, d) = true) := by
+        (solve first rest d = true ↔ accepts (.moves .shortBlock) .closest none (x :: xs, d) =
+          true) := by
   have hw : ∀ y ∈ x :: xs, y.Perm (List.range' 1 x.length) := by
     simpa only [wellFormed, List.all_eq_true, decide_eq_true_eq] using h
   obtain ⟨p, hp⟩ := exists_permWord (hw x List.mem_cons_self)

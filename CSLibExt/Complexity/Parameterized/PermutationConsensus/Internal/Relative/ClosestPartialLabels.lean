@@ -96,10 +96,12 @@ def mount {α : Type} (base : α → K) (hbase : Injective base)
     | none =>
       cases hy : p y with
       | none => exact hbase (by simpa only [hx, hy, Option.elim_none] using h)
-      | some w => exact (hsep x w (by simpa only [hx, hy, Option.elim_none, Option.elim_some] using h)).elim
+      | some w => exact (hsep x w (by simpa only [hx, hy, Option.elim_none, Option.elim_some]
+        using h)).elim
     | some w =>
       cases hy : p y with
-      | none => exact (hsep y w (by simpa only [hx, hy, Option.elim_none, Option.elim_some] using h.symm)).elim
+      | none => exact (hsep y w (by simpa only [hx, hy, Option.elim_none, Option.elim_some] using
+        h.symm)).elim
       | some u =>
         have he : w = u := K.wire.inj (by simpa only [hx, hy, Option.elim_some] using h)
         subst u
@@ -281,7 +283,8 @@ noncomputable def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .gap l => mapS gapE gapLabel (ClosestGapCheck.prog l)
   | .dummy l => mapS dummyE dummyLabel (ClosestDummyLabels.prog l)
   | .sparse l => mapS sparseE sparseLabel (SparsePermutationExtension.prog l)
-  | .scan l => mapS scanE scanLabel (ClosestOuterRowScan.prog (PermutationPaddedDistanceScan.inner 0 0) l)
+  | .scan l => mapS scanE scanLabel (ClosestOuterRowScan.prog (PermutationPaddedDistanceScan.inner
+    0 0) l)
   | .support l => mapS supportE supportLabel (PermutationSupportList.prog l)
   | .gen l => mapS genE genLabel (AssignmentChildren.prog l)
   | .fuel => .peek .input (fun _ p => p.isSome) <| .branch id
@@ -294,7 +297,8 @@ noncomputable def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .clean ok => cleanS cleanup (.clean ok) (if ok then .children else .skip)
   | .yes | .skip | .children => .halt
 
-private lemma parseEmbeds (f : Field) : Embeds (fieldsKeys f).emb (parseLabel f) PairSplit.prog prog := by
+private lemma parseEmbeds (f : Field) : Embeds (fieldsKeys f).emb (parseLabel f) PairSplit.prog
+  prog := by
   intro j; cases j with | good | bad => exact Or.inr rfl | _ => exact Or.inl rfl
 private lemma gapEmbeds : Embeds gapE gapLabel ClosestGapCheck.prog prog := by
   intro j; cases j with | done b => cases b <;> exact Or.inr rfl | _ => exact Or.inl rfl
@@ -303,7 +307,8 @@ private lemma dummyEmbeds : Embeds dummyE dummyLabel ClosestDummyLabels.prog pro
 private lemma sparseEmbeds : Embeds sparseE sparseLabel SparsePermutationExtension.prog prog := by
   intro j; cases j with | done | bad => exact Or.inr rfl | _ => exact Or.inl rfl
 private lemma scanEmbeds (n k : ℕ) :
-    Embeds scanE scanLabel (ClosestOuterRowScan.prog (PermutationPaddedDistanceScan.inner n k)) prog := by
+    Embeds scanE scanLabel (ClosestOuterRowScan.prog (PermutationPaddedDistanceScan.inner n k))
+      prog := by
   intro j; cases j with | all | firstFail => exact Or.inr rfl | _ => exact Or.inl rfl
 private lemma supportEmbeds : Embeds supportE supportLabel PermutationSupportList.prog prog := by
   intro j; cases j with | done | bad => exact Or.inr rfl | _ => exact Or.inl rfl
@@ -333,7 +338,8 @@ private lemma parseOne (f : Field) (D : Wire → List Bool) (x r : List Bool) (v
     (phase D (delimit x ++ r)) v rfl rfl
   change RunLe prog _ _ ⟨some (next f), v', update (update (phase D (delimit x ++ r)) .input r)
     (.wire (.field f)) (x ++ D (.field f))⟩ at h
-  have hd : update (update (phase D (delimit x ++ r)) .input r) (.wire (.field f)) (x ++ D (.field f)) =
+  have hd : update (update (phase D (delimit x ++ r)) .input r) (.wire (.field f)) (x ++
+    D (.field f)) =
       phase (update D (.field f) x) r := by
     funext j
     cases j with
@@ -343,7 +349,8 @@ private lemma parseOne (f : Field) (D : Wire → List Bool) (x r : List Bool) (v
 
 inductive Schedule : List Field → Lab → Prop
   | endGap : Schedule [] (.gap .copy)
-  | advance {f : Field} {fs : List Field} : Schedule fs (next f) → Schedule (f :: fs) (.parse f .read)
+  | advance {f : Field} {fs : List Field} : Schedule fs (next f) → Schedule (f :: fs) (.parse f
+    .read)
 
 private lemma orderedSchedule : Schedule (contextFields ++ [Field.slots]) entry :=
   .advance (.advance (.advance (.advance (.advance (.advance (.advance (.advance .endGap)))))))
@@ -355,10 +362,12 @@ def parseTime (fs : List Field) (w : Field → List Bool) : ℕ :=
 private lemma parseSchedule {fs : List Field} {l : Lab} (hs : Schedule fs l)
     (w : Field → List Bool) (r : List Bool) (v : Bool) (D : Wire → List Bool)
     (hn : fs.Nodup) (he : ∀ f ∈ fs, D (.field f) = []) :
-    ∃ v', RunLe prog (parseTime fs w) ⟨some l, v, phase D (fs.flatMap (fun f => delimit (w f)) ++ r)⟩
+    ∃ v', RunLe prog (parseTime fs w) ⟨some l, v, phase D (fs.flatMap (fun f => delimit (w f)) ++
+      r)⟩
       ⟨some (.gap .copy), v', phase (install fs w D) r⟩ := by
   induction hs generalizing v D with
-  | endGap => exact ⟨v, by rw [show install [] w D = D by funext j; cases j <;> rfl]; exact ⟨0, le_rfl, rfl⟩⟩
+  | endGap => exact ⟨v, by rw [show install [] w D = D by funext j; cases j <;> rfl]; exact ⟨0,
+    le_rfl, rfl⟩⟩
   | @advance f fs _ ih =>
     let tail := fs.flatMap (fun f => delimit (w f)) ++ r
     obtain ⟨v₁, h₁⟩ := parseOne f D (w f) tail v (he f List.mem_cons_self)
@@ -370,7 +379,8 @@ private lemma parseSchedule {fs : List Field} {l : Lab} (hs : Schedule fs l)
     have hk : install fs w (update D (.field f) (w f)) = install (f :: fs) w D := by
       funext j
       cases j with
-      | field a => by_cases ha : a = f <;> by_cases hb : a ∈ fs <;> simp [install, ha, hb, update_of_ne]
+      | field a => by_cases ha : a = f <;> by_cases hb : a ∈ fs <;> simp [install, ha, hb,
+        update_of_ne]
       | _ => rfl
     refine ⟨v₂, ?_⟩
     simpa only [tail, List.flatMap_cons, List.append_assoc, hk, parseTime, List.map_cons,
@@ -388,7 +398,8 @@ theorem parse_run {n k : ℕ} (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (F
     let fs := contextFields ++ [Field.slots]
     ∃ v', RunLe prog (parseTime fs (fieldBits a rad qs node.2))
       ⟨some entry, v, phase (fun _ => []) (wireNode a rad qs node)⟩
-      ⟨some (.gap .copy), v', phase (fieldsState a rad qs node.2) (List.replicate node.1 true)⟩ := by
+      ⟨some (.gap .copy), v', phase (fieldsState a rad qs node.2) (List.replicate node.1 true)⟩ :=
+        by
   obtain ⟨v', h⟩ := parseSchedule orderedSchedule (fieldBits a rad qs node.2)
     (List.replicate node.1 true) v (fun _ => []) (by decide) (by simp)
   have he : install (contextFields ++ [Field.slots]) (fieldBits a rad qs node.2) (fun _ => []) =
@@ -423,39 +434,49 @@ private lemma updateFrame {α : Type} (E : SEmb (fun _ : α => Bool) (fun _ : K 
 variable {n k : ℕ}
 
 /- Run the actual increasing-completion test on the decoded slot word. -/
-lemma gap_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node : PatternNode n k) (v : Bool) :
+lemma gap_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node : PatternNode n k) (v
+  : Bool) :
     let D := fieldsState a rad qs node.2
     ∃ v', RunLe prog (ClosestGapCheck.time n (packedSlots node.2))
       ⟨some (.gap .copy), v, phase D (unary node.1)⟩
-      ⟨some (if (fillIncreasing n (partialValues node.2) 0).isSome then .dummy .copyRows else .clean false),
+      ⟨some (if (fillIncreasing n (partialValues node.2) 0).isSome then .dummy .copyRows else
+        .clean false),
         v', phase D (unary node.1)⟩ := by
   let D := fieldsState a rad qs node.2
-  have ha : Agree gapE (ClosestGapCheck.initial n (packedSlots node.2)) (phase D (unary node.1)) := by
+  have ha : Agree gapE (ClosestGapCheck.initial n (packedSlots node.2)) (phase D (unary node.1))
+    := by
     intro j
     cases j <;> simp [gapE, mount, gapPort, st, D, fieldsState, fieldBits,
-      ClosestGapCheck.initial, ClosestGapCheck.layout, MetaMathlibExt.BinaryNatEncoding.bitEncode_nat]
-  obtain ⟨T, hr, hb, hf⟩ := ClosestGapCheck.run_embedded gapE gapLabel gapEmbeds n (packedSlots node.2) v
+      ClosestGapCheck.initial, ClosestGapCheck.layout,
+        MetaMathlibExt.BinaryNatEncoding.bitEncode_nat]
+  obtain ⟨T, hr, hb, hf⟩ := ClosestGapCheck.run_embedded gapE gapLabel gapEmbeds n (packedSlots
+    node.2) v
     (phase D (unary node.1)) ha
   have he := resolve gapE hf (fun _ _ => rfl) hb ha
   rw [he, gap_eq] at hr
-  cases h : (fillIncreasing n (partialValues node.2) 0).isSome <;> exact ⟨false, by simpa [h, gapLabel] using hr⟩
+  cases h : (fillIncreasing n (partialValues node.2) 0).isSome <;> exact ⟨false, by simpa [h,
+    gapLabel] using hr⟩
 
 /- The slot labels are concretely expanded after the successful completion test. -/
-lemma dummy_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node : PatternNode n k) (v : Bool) :
+lemma dummy_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node : PatternNode n k)
+  (v : Bool) :
     let D := fieldsState a rad qs node.2
     ∃ v', RunLe prog (ClosestDummyLabels.time n (packedSlots node.2))
       ⟨some (.dummy .copyRows), v, phase D (unary node.1)⟩
-      ⟨some (.sparse .init), v', phase (update D .injection (bitEncode (dummyFill n 0 (packedSlots node.2))))
+      ⟨some (.sparse .init), v', phase (update D .injection (bitEncode (dummyFill n 0 (packedSlots
+        node.2))))
         (unary node.1)⟩ := by
   let D := fieldsState a rad qs node.2
   let F := update D .injection (bitEncode (dummyFill n 0 (packedSlots node.2)))
   have agree (o : List Bool) : Agree dummyE (ClosestDummyLabels.st (bitEncode (packedSlots node.2))
-      (Computability.encodeNat n) [] [] [] [] [] o) (phase (update D .injection o) (unary node.1)) := by
+      (Computability.encodeNat n) [] [] [] [] [] o) (phase (update D .injection o) (unary node.1))
+        := by
     intro j
     cases j with
     | compare z =>
       cases z with
-      | word s => cases s <;> simp [dummyE, mount, dummyPort, D, st, fieldsState, fieldBits, ClosestDummyLabels.st,
+      | word s => cases s <;> simp [dummyE, mount, dummyPort, D, st, fieldsState, fieldBits,
+        ClosestDummyLabels.st,
           DensestKSubgraph.Internal.KeepOrder.st, MetaMathlibExt.BinaryNatEncoding.bitEncode_nat]
       | work s => cases s <;> rfl
       | temp => rfl
@@ -479,9 +500,11 @@ lemma sparse_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node
     ∃ v', RunLe prog (SparsePermutationExtension.time k (n+k) (table a).length
       (PermutationTableInverse.FindPosition.injectionTable i).length)
       ⟨some (.sparse .init), v, phase D (unary node.1)⟩
-      ⟨some (.scan .copy), v', phase (update D .candidate (table (candidate a node.2 e h))) (unary node.1)⟩ := by
+      ⟨some (.scan .copy), v', phase (update D .candidate (table (candidate a node.2 e h))) (unary
+        node.1)⟩ := by
   let i := injection node.2 e h
-  let D := update (fieldsState a rad qs node.2) .injection (bitEncode (dummyFill n 0 (packedSlots node.2)))
+  let D := update (fieldsState a rad qs node.2) .injection (bitEncode (dummyFill n 0 (packedSlots
+    node.2)))
   have agree (o : List Bool) : Agree sparseE (SparsePermutationExtension.boundary a i o)
       (phase (update D .candidate o) (unary node.1)) := by
     intro j
@@ -493,20 +516,25 @@ lemma sparse_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node
           | _ => rfl
         | source =>
           simpa [sparseE, mount, sparsePort, st, D, SparsePermutationExtension.boundary,
-            SparsePermutationExtension.st, SparsePermutationEntry.st, PermutationTableInverse.FindPosition.st, i]
+            SparsePermutationExtension.st, SparsePermutationEntry.st,
+              PermutationTableInverse.FindPosition.st, i]
             using injection_code node.2 e h
         | _ => rfl
-      | _ => simp [sparseE, mount, sparsePort, st, D, fieldsState, fieldBits, SparsePermutationExtension.boundary,
+      | _ => simp [sparseE, mount, sparsePort, st, D, fieldsState, fieldBits,
+        SparsePermutationExtension.boundary,
           SparsePermutationExtension.st, SparsePermutationEntry.st]
-    | _ => simp [sparseE, mount, sparsePort, st, D, fieldsState, fieldBits, SparsePermutationExtension.boundary,
+    | _ => simp [sparseE, mount, sparsePort, st, D, fieldsState, fieldBits,
+      SparsePermutationExtension.boundary,
         SparsePermutationExtension.st]
   have h0 : update D .candidate [] = D := by funext j; cases j <;> rfl
   have hi := agree []
   rw [h0] at hi
-  obtain ⟨v', T, hr, ha, hf⟩ := SparsePermutationExtension.run_embedded sparseE sparseLabel sparseEmbeds
+  obtain ⟨v', T, hr, ha, hf⟩ := SparsePermutationExtension.run_embedded sparseE sparseLabel
+    sparseEmbeds
     a i [] v (phase D (unary node.1)) hi
   simp only [List.append_nil] at ha
-  have he := resolve sparseE hf (updateFrame sparseE D (unary node.1) .candidate _ ⟨.output, rfl⟩) ha
+  have he := resolve sparseE hf (updateFrame sparseE D (unary node.1) .candidate _ ⟨.output,
+    rfl⟩) ha
     (agree (table (candidate a node.2 e h)))
   exact ⟨v', he ▸ hr⟩
 
@@ -534,15 +562,18 @@ lemma scan_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node :
     cases j with
     | inner z => cases z with
       | wire w => cases w <;> simp [scanE, mount, scanPort, st, D, fieldsState, fieldBits, P,
-          PermutationPaddedDistanceScan.inner, ClosestOuterRowScan.st, ClosestOuterRowScan.callStacks]
+          PermutationPaddedDistanceScan.inner, ClosestOuterRowScan.st,
+            ClosestOuterRowScan.callStacks]
       | _ => rfl
-    | _ => simp [scanE, mount, scanPort, st, D, fieldsState, fieldBits, ClosestOuterRowScan.st, rows]
+    | _ => simp [scanE, mount, scanPort, st, D, fieldsState, fieldBits, ClosestOuterRowScan.st,
+      rows]
   have h0 : update D .failed [] = D := by funext j; cases j <;> rfl
   have hi := agree []
   rw [h0] at hi
   obtain ⟨T, hr, ha, hf⟩ := PermutationPaddedDistanceScan.run_embedded scanE scanLabel k c qs rad v
     (scanEmbeds n k) (phase D (unary node.1)) hi
-  have he := resolve scanE hf (updateFrame scanE D (unary node.1) .failed _ ⟨.inner (.wire .tested), rfl⟩)
+  have he := resolve scanE hf (updateFrame scanE D (unary node.1) .failed _ ⟨.inner (.wire
+    .tested), rfl⟩)
     ha (agree ((bad.map table).getD []))
   rw [he] at hr
   change RunLe prog _ _ ⟨some (scanLabel (if bad.isSome then .firstFail else .all)), false,
@@ -583,7 +614,8 @@ lemma support_run (D : Wire → List Bool) (q : Perm (Fin n)) (r : ℕ)
     funext w; by_cases h : w = .choices <;> simp [h, hempty, update_of_ne]
   have hi := hag []
   rw [hzero] at hi
-  obtain ⟨v', T, hr, ha, hf⟩ := PermutationSupportList.run_embedded supportE supportLabel supportEmbeds
+  obtain ⟨v', T, hr, ha, hf⟩ := PermutationSupportList.run_embedded supportE supportLabel
+    supportEmbeds
     q [] false (phase D (unary r)) hi
   simp only [List.append_nil] at ha
   have he := resolve supportE hf (updateFrame supportE D (unary r) .choices _ ⟨.output, rfl⟩) ha
@@ -600,7 +632,8 @@ private lemma frameOne (D : Wire → List Bool) (f : Field) (fuel a : List Bool)
     (by simp) (by simp) (by decide) (st D fuel [] a []) v rfl
   have e₁ : update (st D fuel [] a []) .payload (p ++ []) = st D fuel p a [] := by
     funext j; cases j <;> simp [st]
-  change RunLe prog (2*p.length+2) _ ⟨some (.emit f), false, update (st D fuel [] a []) .payload (p ++ [])⟩ at h₁
+  change RunLe prog (2*p.length+2) _ ⟨some (.emit f), false, update (st D fuel [] a []) .payload
+    (p ++ [])⟩ at h₁
   rw [e₁] at h₁
   have h₂ := StackFrames.emit_word (M := prog) (a := K.payload) (b := K.acc)
     (self := .emit f) (next := afterFrame f) rfl (by decide) (st D fuel p a []) false
@@ -624,7 +657,8 @@ def contextCost (fs : List Field) (D : Wire → List Bool) : ℕ :=
 private lemma frameSchedule {fs : List Field} {l : Lab} (h : Framing fs l)
     (D : Wire → List Bool) (fuel a : List Bool) (v : Bool) :
     ∃ v', RunLe prog (contextCost fs D) ⟨some l, v, st D fuel [] a []⟩
-      ⟨some .join, v', st D fuel [] ((fs.flatMap fun f => delimit (D (.field f))).reverse ++ a) []⟩ := by
+      ⟨some .join, v', st D fuel [] ((fs.flatMap fun f => delimit (D (.field f))).reverse ++
+        a) []⟩ := by
   induction h generalizing a v with
   | done => exact ⟨v, ⟨0, le_rfl, rfl⟩⟩
   | @cons f fs _ ih =>
@@ -643,15 +677,18 @@ lemma context_run (D : Wire → List Bool) (fuel : List Bool) (v : Bool) (hctx :
   obtain ⟨v₁, h₁⟩ := frameSchedule contextFraming D fuel [] v
   simp only [List.append_nil] at h₁
   obtain ⟨v', h₂⟩ := move_run (M := prog) (a := K.acc) (b := K.wire .context)
-    (self := .join) (next := .gen AssignmentChildren.start) rfl (by decide) (st D fuel [] ctx.reverse []) v₁
-  have he : update (update (st D fuel [] ctx.reverse []) .acc []) (.wire .context) (ctx ++ D .context) =
+    (self := .join) (next := .gen AssignmentChildren.start) rfl (by decide) (st D fuel []
+      ctx.reverse []) v₁
+  have he : update (update (st D fuel [] ctx.reverse []) .acc []) (.wire .context) (ctx ++
+    D .context) =
       phase (update D .context ctx) fuel := by
     funext j
     cases j with
     | wire w => by_cases hw : w = .context <;> simp [st, hw, hctx, update_of_ne]
     | _ => rfl
   change RunLe prog (ctx.reverse.length + 1) _ ⟨some (.gen AssignmentChildren.start), v',
-    update (update (st D fuel [] ctx.reverse []) .acc []) (.wire .context) (ctx.reverse.reverse ++ D .context)⟩ at h₂
+    update (update (st D fuel [] ctx.reverse []) .acc []) (.wire .context) (ctx.reverse.reverse ++
+      D .context)⟩ at h₂
   rw [List.reverse_reverse, List.length_reverse, he] at h₂
   exact ⟨v', by simpa only [ctx, Nat.add_assoc] using h₁.trans h₂⟩
 
@@ -661,17 +698,21 @@ lemma gen_run (D : Wire → List Bool) (slots vs : List ℕ) (marker r : ℕ) (c
     (hm : D (.field .marker) = bitEncode marker) (hc : D .context = ctx) :
     let I : AssignmentChildren.Input := ⟨bitEncode slots, bitEncode vs, bitEncode marker, ctx, r⟩
     let out := DepthFirst.frames (AssignmentChildren.children slots marker vs ctx r)
-    ∃ v', RunLe prog (AssignmentChildren.clock (AssignmentChildren.wireSize I) slots.length vs.length)
+    ∃ v', RunLe prog (AssignmentChildren.clock (AssignmentChildren.wireSize I) slots.length
+      vs.length)
       ⟨some (.gen AssignmentChildren.start), v, phase D (unary r)⟩
       ⟨some (.clean true), v', st D (unary r) [] [] out⟩ := by
   let I : AssignmentChildren.Input := ⟨bitEncode slots, bitEncode vs, bitEncode marker, ctx, r⟩
   let out := DepthFirst.frames (AssignmentChildren.children slots marker vs ctx r)
-  have ha (o : List Bool) : Agree genE (AssignmentChildren.initial I o) (st D (unary r) [] [] o) := by
+  have ha (o : List Bool) : Agree genE (AssignmentChildren.initial I o) (st D (unary r) [] [] o)
+    := by
     intro j
     cases j with
-    | rep j => cases j <;> simp [genE, genKey, st, AssignmentChildren.st, CanonicalIndexedReplace.st, I, hs]
+    | rep j => cases j <;> simp [genE, genKey, st, AssignmentChildren.st,
+      CanonicalIndexedReplace.st, I, hs]
     | frame j => cases j <;> simp [genE, genKey, st, AssignmentChildren.st, ClosestChildFrame.st, I]
-    | pref j => cases j <;> simp [genE, genKey, st, AssignmentChildren.st, ClosestPrefixFrames.st, I, hc]
+    | pref j => cases j <;> simp [genE, genKey, st, AssignmentChildren.st, ClosestPrefixFrames.st,
+      I, hc]
     | cmp j => cases j <;> rfl
     | _ => simp [genE, genKey, st, AssignmentChildren.st, I, hv, hm]
   obtain ⟨v', T, hr, hf, hT⟩ := AssignmentChildren.run_embedded genE genLabel genEmbeds
@@ -695,12 +736,14 @@ private lemma clean_run_exact (D : Wire → List Bool) (fuel out : List Bool) (o
   have hin (j : K) (h : j ∈ cleanup) : (st D fuel [] [] out j).length ≤ cleanupBound D fuel := by
     cases j with
     | input => exact le_max_left ..
-    | wire w => exact (Finset.le_sup (f := fun j => (D j).length) (Finset.mem_univ w)).trans (le_max_right ..)
+    | wire w =>
+      exact (Finset.le_sup (f := fun j => (D j).length) (Finset.mem_univ w)).trans (le_max_right ..)
     | _ => simp [cleanup, contextFields] at h
   have h := MetaMathlibExt.TM2Program.clean_run (M := prog) (ks := cleanup)
     (self := .clean ok) (next := if ok then .children else .skip) rfl (by decide)
     (cleanupBound D fuel) v (st D fuel [] [] out) hin
-  have he : (fun j => if j ∈ cleanup then [] else st D fuel [] [] out j) = update (fun _ => []) .output out := by
+  have he : (fun j => if j ∈ cleanup then [] else st D fuel [] [] out j) = update (fun _ =>
+    []) .output out := by
     funext j
     cases j with
     | wire w => simp [hk w]
@@ -732,7 +775,8 @@ def outcome (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (node : Pa
     DepthFirst.Outcome :=
   DepthFirst.Typed.encodeOutcome (wireNode a rad qs) (patternClassify a rad qs node)
 
-private lemma entry_eq (bits : List Bool) : phase (fun _ => []) bits = update (fun _ => []) .input bits := by
+private lemma entry_eq (bits : List Bool) : phase (fun _ => []) bits = update (fun _ => []) .input
+  bits := by
   funext j
   cases j <;> rfl
 
@@ -745,14 +789,16 @@ private lemma runYes {L : ℕ} {bits : List Bool} {v : Bool} {S : K → List Boo
     component.LocalRun L bits .yes := by
   exact ⟨v, S, by simpa only [component, DepthFirst.Component.exit, entry_eq] using hr, trivial⟩
 
-private lemma runSkip {L : ℕ} {bits : List Bool} {v : Bool} {D : Wire → List Bool} {fuel : List Bool}
+private lemma runSkip {L : ℕ} {bits : List Bool} {v : Bool} {D : Wire → List Bool} {fuel : List
+  Bool}
     (hr : RunLe prog L ⟨some entry, false, phase (fun _ => []) bits⟩
       ⟨some (.clean false), v, phase D fuel⟩) :
     component.LocalRun (L + (cleanupBound D fuel + 1)) bits .skip := by
   refine ⟨false, fun _ => [], ?_, rfl⟩
   have hc := clean_run_exact D fuel [] false v
   rw [output_nil] at hc
-  simpa only [component, DepthFirst.Component.exit, entry_eq, Bool.false_eq_true, ite_false] using hr.trans hc
+  simpa only [component, DepthFirst.Component.exit, entry_eq, Bool.false_eq_true, ite_false] using
+    hr.trans hc
 
 private lemma runChildren {L : ℕ} {bits : List Bool} {v : Bool} {D : Wire → List Bool}
     {fuel : List Bool} {cs : List (List Bool)}
@@ -771,7 +817,8 @@ def expansionTime (D : Wire → List Bool) (q : Perm (Fin n)) (slots : List ℕ)
   let vs := AssignmentChildren.supportValues (extendTarget q : Perm (Fin n ⊕ Fin slots.length))
   let I : AssignmentChildren.Input := ⟨bitEncode slots, bitEncode vs, bitEncode n, ctx, r⟩
   1 + PermutationSupportList.time n (table q).length +
-    (contextCost contextFields (update D .choices (bitEncode (PermutationSupportList.supportValues q))) + ctx.length + 1) +
+    (contextCost contextFields (update D .choices (bitEncode (PermutationSupportList.supportValues
+      q))) + ctx.length + 1) +
     AssignmentChildren.clock (AssignmentChildren.wireSize I) slots.length vs.length
 
 /- From a failed real row and positive fuel, form all typed children with the original context. -/
@@ -784,7 +831,8 @@ lemma run_expansion_exact (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n
     let ctx := context a rad qs
     ∃ v, RunLe prog (expansionTime D q (packedSlots p) ctx r)
       ⟨some .fuel, false, phase D (unary (r+1))⟩
-      ⟨some (.clean true), v, st (expansionState D q ctx) (unary r) [] [] (DepthFirst.frames cs)⟩ := by
+      ⟨some (.clean true), v, st (expansionState D q ctx) (unary r) [] [] (DepthFirst.frames cs)⟩
+        := by
   let labels := PermutationSupportList.supportValues q
   let D₁ := update D .choices (bitEncode labels)
   let D₂ := update D₁ .context (context a rad qs)
@@ -796,7 +844,8 @@ lemma run_expansion_exact (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n
     exact hD f
   have h₀ := spendFuel D r
   obtain ⟨v₁, h₁⟩ := support_run D q r hq (hD .realSize) hch
-  obtain ⟨v₂, h₂⟩ := context_run D₁ (unary r) v₁ (by simpa only [D₁, update_of_ne (show Wire.context ≠ .choices by decide)] using hc)
+  obtain ⟨v₂, h₂⟩ := context_run D₁ (unary r) v₁ (by simpa only [D₁, update_of_ne (show
+    Wire.context ≠ .choices by decide)] using hc)
   rw [hCtx] at h₂
   obtain ⟨v₃, h₃⟩ := gen_run D₂ (packedSlots p) labels n r (context a rad qs) v₂
     (hD .slots) (by simp [D₂, D₁]) (hD .marker) (by simp [D₂])
@@ -843,11 +892,13 @@ theorem local_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (nod
     | none =>
       simp only [outcome, patternClassify, hg, ite_true, hfind, c, hb, Option.map_none,
         DepthFirst.Typed.encodeOutcome]
-      have hN : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs rad = none := hb
+      have hN : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs
+        rad = none := hb
       simp only [hN, Option.isSome_none, Bool.false_eq_true, ite_false] at hprefix
       exact ⟨_, runYes hprefix⟩
     | some q =>
-      have hQ : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs rad = some q := hb
+      have hQ : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs
+        rad = some q := hb
       simp only [hQ, Option.isSome_some, ite_true, Option.map_some, Option.getD_some] at hprefix
       let DF := update (update (update D .injection (bitEncode (dummyFill n 0 (packedSlots p))))
         .candidate (table c)) .failed (table q)
@@ -864,7 +915,8 @@ theorem local_run (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (nod
   · simp only [outcome, patternClassify, hg, DepthFirst.Typed.encodeOutcome]
     have h₂' : RunLe prog (ClosestGapCheck.time n (packedSlots p))
         ⟨some (.gap .copy), v₁, phase D (unary fuel)⟩
-        ⟨some (.clean false), v₂, phase D (unary fuel)⟩ := by simpa only [hg, Bool.false_eq_true, ite_false] using h₂
+        ⟨some (.clean false), v₂, phase D (unary fuel)⟩ := by simpa only [hg, Bool.false_eq_true,
+          ite_false] using h₂
     exact ⟨_, runSkip (h₁.trans h₂')⟩
 
 def Bounded (A : ℕ) (D : Wire → List Bool) : Prop := ∀ w, (D w).length ≤ A
@@ -920,7 +972,8 @@ private lemma bounded_expansion (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm 
     simpa only [packedSlots, List.length_ofFn] using hk.trans hWA
   have hm : (bitEncode n).length ≤ A := by
     simpa only [MetaMathlibExt.BinaryNatEncoding.length_bitEncode] using hnsize.trans hWA
-  let I : AssignmentChildren.Input := ⟨bitEncode (packedSlots p), bitEncode vs, bitEncode n, context a rad qs, r⟩
+  let I : AssignmentChildren.Input := ⟨bitEncode (packedSlots p), bitEncode vs, bitEncode n,
+    context a rad qs, r⟩
   have hg := generator_time_le I (packedSlots p).length vs.length A hA hs hv hm hc
     (hr.trans (hk.trans hWA)) hi ((support_count_le q).trans (hn.trans hWA))
   have hsup := support_time_le (hn.trans hWA) (real_table_le a rad qs q)
@@ -979,21 +1032,28 @@ theorem local_run_uniform (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n
     have hdClock := dummy_time_le n (packedSlots p) A (hn.trans hWA) (hns.trans hWA) hslots hcount
     have htClock := field_length_le a rad qs p .pattern
     have hrows := field_length_le a rad qs p .targets
-    have hsClock := sparse_time_le (hk.trans hWA) (hnk.trans hWA) htClock (injection_length_le a rad qs i)
+    have hsClock := sparse_time_le (hk.trans hWA) (hnk.trans hWA) htClock (injection_length_le a
+      rad qs i)
     have hscanClock := scan_time_le (hn.trans hWA) (hnk.trans hWA) (ambient_table_le a rad qs c)
       hrows (hrad.trans hWA)
     have hprefix := (((((h₁.trans h₂').trans h₃).trans h₄).trans h₅)).mono (B' := baseClock A)
-      (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hp hgClock) hdClock) hsClock) hscanClock)
+      (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hp hgClock) hdClock)
+        hsClock) hscanClock)
     have hfind := firstFailing_eq_find a p e.toEmbedding he qs rad
     cases hb : PermutationPaddedDistanceScan.firstFailing k c qs rad with
     | none =>
       simp only [outcome, patternClassify, hg, ite_true, hfind, c, hb, Option.map_none,
         DepthFirst.Typed.encodeOutcome]
-      have hN : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs rad = none := hb
+      have hN : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs
+        rad = none := hb
       simp only [hN, Option.isSome_none, Bool.false_eq_true, ite_false] at hprefix
-      exact local_mono (runYes hprefix) (by change baseClock A ≤ localClock A; unfold baseClock localClock; omega)
+      exact local_mono (runYes hprefix) (by
+        change baseClock A ≤ localClock A
+        unfold baseClock localClock
+        omega)
     | some q =>
-      have hQ : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs rad = some q := hb
+      have hQ : PermutationPaddedDistanceScan.firstFailing k (candidate a p e.toEmbedding he) qs
+        rad = some q := hb
       simp only [hQ, Option.isSome_some, ite_true, Option.map_some, Option.getD_some] at hprefix
       let DF := update DC .failed (table q)
       have hDF : Bounded A DF := bounded_update hDC .failed (real_table_le a rad qs q)
@@ -1011,16 +1071,19 @@ theorem local_run_uniform (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n
           DepthFirst.Typed.encodeOutcome]
         obtain ⟨v, htail⟩ := run_expansion_exact a rad qs p q r DF (by intro f; rfl) rfl rfl rfl
         obtain ⟨hbound, hafter⟩ := bounded_expansion a rad qs p q r DF (by omega) hDF
-        have hcl := cleanupBound_le (f := unary r) hafter (by simpa [unary] using (show r ≤ A by omega))
+        have hcl := cleanupBound_le (f := unary r) hafter (by simpa [unary] using (show r ≤
+          A by omega))
         refine local_mono (runChildren (hprefix.trans (htail.mono hbound))) ?_
-        change baseClock A + expandClock A + (cleanupBound (expansionState DF q (context a rad qs)) (unary r) + 1) ≤
+        change baseClock A + expandClock A + (cleanupBound (expansionState DF q (context a rad
+          qs)) (unary r) + 1) ≤
           localClock A
         unfold baseClock expandClock localClock
         omega
   · simp only [outcome, patternClassify, hg, DepthFirst.Typed.encodeOutcome]
     have h₂' : RunLe prog (ClosestGapCheck.time n (packedSlots p))
         ⟨some (.gap .copy), v₁, phase D (unary fuel)⟩
-        ⟨some (.clean false), v₂, phase D (unary fuel)⟩ := by simpa only [hg, Bool.false_eq_true, ite_false] using h₂
+        ⟨some (.clean false), v₂, phase D (unary fuel)⟩ := by simpa only [hg, Bool.false_eq_true,
+          ite_false] using h₂
     have hcl := cleanupBound_le (f := unary fuel) hD (by simpa [unary] using hf)
     refine local_mono (runSkip ((h₁.mono hp).trans (h₂'.mono hgClock))) ?_
     change 8 * (2*A+2) + gapClock A + (cleanupBound D (unary fuel)+1) ≤ localClock A

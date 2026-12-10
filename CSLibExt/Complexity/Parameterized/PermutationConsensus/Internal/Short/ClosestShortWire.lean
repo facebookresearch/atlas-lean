@@ -56,7 +56,8 @@ lemma wireNode_length {n : ℕ} (ctx : List Bool) (node : SearchNode n) (x : Per
   omega
 
 lemma innerContext_length {n : ℕ} (target : Perm (Fin n)) (mask : List Bool) :
-    (innerContext target mask).length = 2 * (bitEncode (permWord target)).length + 2 * mask.length + 2 := by
+    (innerContext target mask).length = 2 * (bitEncode (permWord target)).length + 2 * mask.length
+      + 2 := by
   simp only [innerContext,List.length_append,length_delimit]
   omega
 

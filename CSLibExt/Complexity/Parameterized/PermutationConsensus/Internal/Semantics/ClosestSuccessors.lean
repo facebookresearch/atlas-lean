@@ -36,7 +36,7 @@ def anchored {n : ℕ} (p : Perm (Fin n)) : Perm (Fin (n+1)) :=
 def successor {n : ℕ} (p : Perm (Fin n)) : Perm (Fin (n+1)) :=
   (anchored p).permCongr (finRotate (n+1))
 
-private lemma rotate_val {n : ℕ} (i : Fin (n+1)) :
+private lemma rotate_val {n : ℕ} (i : Fin (n + 1)) :
     (finRotate (n+1) i).val = (i.val+1) % (n+1) := by
   rw [coe_finRotate]
   split
@@ -45,7 +45,7 @@ private lemma rotate_val {n : ℕ} (i : Fin (n+1)) :
   · rename_i hi
     exact (Nat.mod_eq_of_lt (Nat.succ_lt_succ (Fin.val_lt_last hi))).symm
 
-lemma formPerm_ofFn_equiv {n : ℕ} (e : Perm (Fin (n+1))) :
+lemma formPerm_ofFn_equiv {n : ℕ} (e : Perm (Fin (n + 1))) :
     (List.ofFn e).formPerm = e.permCongr (finRotate (n+1)) := by
   apply Equiv.ext
   intro x
@@ -79,7 +79,7 @@ lemma successor_isFull {n : ℕ} (p : Perm (Fin n)) : (successor p).IsCycleOn Se
   rw [permCongr_apply,symm_apply_apply]
   exact congrArg e ht
 
-lemma successor_of_orbit {n : ℕ} (P : Perm (Fin (n+1))) (hp : P.IsCycleOn Set.univ) :
+lemma successor_of_orbit {n : ℕ} (P : Perm (Fin (n + 1))) (hp : P.IsCycleOn Set.univ) :
     ∃ p : Perm (Fin n), successor p = P := by
   let f (i : Fin (n+1)) := (P^i.val) 0
   have hsur : Function.Surjective f := by
@@ -117,7 +117,8 @@ lemma successor_of_orbit {n : ℕ} (P : Perm (Fin (n+1))) (hp : P.IsCycleOn Set.
   change (P^((finRotate (n+1) i).val)) 0 = P ((P^i.val) 0)
   by_cases hlast : i = Fin.last n
   · subst i
-    rw [finRotate_last,Fin.val_zero,Fin.val_last,pow_zero,Perm.one_apply,← Perm.mul_apply,← pow_succ']
+    rw [finRotate_last,Fin.val_zero,Fin.val_last,pow_zero,Perm.one_apply,← Perm.mul_apply,←
+      pow_succ']
     have hfull : P.IsCycleOn ((Finset.univ : Finset (Fin (n+1))) : Set (Fin (n+1))) := by
       simpa only [Finset.coe_univ] using hp
     have hper := (hfull.pow_apply_eq (Finset.mem_univ (0 : Fin (n+1))) (n := n+1)).mpr (by simp)

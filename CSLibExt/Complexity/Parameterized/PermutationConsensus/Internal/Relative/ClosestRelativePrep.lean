@@ -47,7 +47,8 @@ abbrev trialCount : K := .cap .output
 abbrev threshold : K := .clock ClosestBudgetClock.keyStack
 
 def familyKey (j : PermutationRelativeFamily.K) : K :=
-  if j = .output then targets else if j = PermutationRelativeFamily.degreeStack then degree else .family j
+  if j = .output then targets else if j = PermutationRelativeFamily.degreeStack then degree else
+    .family j
 
 def familyEmb : SEmb (fun _ : PermutationRelativeFamily.K => Bool) (fun _ : K => Bool) where
   e := familyKey
@@ -156,7 +157,8 @@ def sharedCtx (rowBits : List Bool) (n r : ℕ) : List Bool :=
     delimit (List.replicate r true)
 
 private lemma frameSpec (block : Bool) :
-    FrameSeries (prog block) K.reversed .frameTargets .flushContext [targets,marker,degree,radius] := by
+    FrameSeries (prog block) K.reversed .frameTargets .flushContext [targets,marker,degree,
+      radius] := by
   refine .cons rfl (by decide) (by decide) (.cons rfl (by decide) (by decide) ?_)
   refine .cons rfl (by decide) (by decide) (.cons rfl (by decide) (by decide) (.nil _))
 
@@ -173,7 +175,8 @@ private lemma scale_run (block : Bool) (d : ℕ) (S : K → List Bool) (v : Bool
     exact ⟨w,h.mono (by omega)⟩
   | true =>
     let T := update S radius (List.replicate d true)
-    have hc := ClosestValidityTools.copy_run (M := prog true) (a := unaryD) (b := radius) (t := K.temp)
+    have hc := ClosestValidityTools.copy_run (M := prog true) (a := unaryD) (b := radius) (t :=
+      K.temp)
       (first := .copyRad) (second := .restoreRad) (next := .moveRad)
       rfl rfl (by decide) (by decide) (by decide) S v ht
     rw [hd,hr,List.append_nil,List.length_replicate] at hc
@@ -194,11 +197,13 @@ private lemma scale_run (block : Bool) (d : ℕ) (S : K → List Bool) (v : Bool
 def beforeFilterTime (b : Bool) (n R N d : ℕ) : ℕ :=
   PermutationRelativeFamily.time b n R N + ClosestBudgetClock.time d + 3*d+3
 
-def filterFamily {n : ℕ} (b : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) : List (Perm (Fin (n+1))) :=
+def filterFamily {n : ℕ} (b : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) : List (Perm
+  (Fin (n+1))) :=
   qs.map (PermutationRelativeFamily.relative b p)
 
 lemma targetBits_eq {n : ℕ} (b : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) :
-    PermutationRelativeFamily.resultBits b p qs = PermutationTwoRadiusFilter.family (filterFamily b p qs) := by
+    PermutationRelativeFamily.resultBits b p qs = PermutationTwoRadiusFilter.family (filterFamily
+      b p qs) := by
   rw [PermutationRelativeFamily.resultBits_eq_encode]
   unfold PermutationTwoRadiusFilter.family filterFamily
   rw [List.map_map]
@@ -219,7 +224,8 @@ private lemma family_clock_filter {n : ℕ} (b : Bool) (p : Perm (Fin n)) (qs : 
     let rowBits := PermutationTwoRadiusFilter.family fs
     let r := rad b d
     ∃ T, RunLe (prog b)
-      (beforeFilterTime b (n+1) input.length qs.length d + PermutationTwoRadiusFilter.time (n+1) rowBits.length r)
+      (beforeFilterTime b (n+1) input.length qs.length d + PermutationTwoRadiusFilter.time (n+1)
+        rowBits.length r)
       ⟨some (.family .copy),v,initial input d⟩
       ⟨some (filterLab (.done (PermutationTwoRadiusFilter.passes fs r))),false,T⟩ ∧
       Agree filterEmb (PermutationTwoRadiusFilter.result true rowBits (n+1) r) T ∧
@@ -289,7 +295,8 @@ private lemma family_clock_filter {n : ℕ} (b : Bool) (p : Perm (Fin n)) (qs : 
       | _ => rfl
     | identity s => cases s <;> rfl
     | _ => rfl
-  obtain ⟨T,hr,ha,hf⟩ := PermutationTwoRadiusFilter.run_embedded filterEmb filterLab (filter_embeds b)
+  obtain ⟨T,hr,ha,hf⟩ := PermutationTwoRadiusFilter.run_embedded filterEmb filterLab
+    (filter_embeds b)
     fs r w3 S3 hFilter
   refine ⟨T,((R1.trans R2).trans R3).trans hr,ha,?_⟩
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
@@ -297,7 +304,7 @@ private lemma family_clock_filter {n : ℕ} (b : Bool) (p : Perm (Fin n)) (qs : 
 
 private lemma package_run (b : Bool) (R : List Bool) (m r : ℕ) (S : K → List Bool) (v : Bool)
     (hT : S targets = R) (hD : S degree = List.replicate m true)
-    (hR : S radius = List.replicate r true) (h2R : S doubled = List.replicate (2*r) true)
+    (hR : S radius = List.replicate r true) (h2R : S doubled = List.replicate (2 * r) true)
     (hb : S marker = []) (hf : S (.numeral .fuel) = []) (hq : S (.numeral .temp) = [])
     (hl : S (.cap .left) = []) (ho : S trialCount = []) (ht : S .temp = [])
     (hv : S .reversed = []) (hc : S .context = []) :
@@ -307,7 +314,8 @@ private lemma package_run (b : Bool) (R : List Bool) (m r : ℕ) (S : K → List
   let U := update S marker (encodeNat m)
   have hU1 : Agree numeralEmb (CountUnaryNat.st m 0 0) S := by
     intro j
-    cases j <;> simp [numeralEmb,numeralKey,CountUnaryNat.st,hD,hb,hf,hq,show encodeNat 0=[] from rfl]
+    cases j <;> simp [numeralEmb,numeralKey,CountUnaryNat.st,hD,hb,hf,hq,show encodeNat 0=[] from
+      rfl]
   have hU2 : Agree numeralEmb (CountUnaryNat.st m 0 m) U := by
     intro j
     cases j <;> simp [U,numeralEmb,numeralKey,CountUnaryNat.st,hD,hf,hq]
@@ -317,7 +325,8 @@ private lemma package_run (b : Bool) (R : List Bool) (m r : ℕ) (S : K → List
     simp [U,he]
   have R1 := ClosestValidityTools.embed_to (numeral_embeds b) (CountUnaryNat.run m v) hU1 hU2 hUf
   let V := update U (.cap .left) (List.replicate m true)
-  have R2 := ClosestValidityTools.copy_run (M := prog b) (a := degree) (b := K.cap .left) (t := K.temp)
+  have R2 := ClosestValidityTools.copy_run (M := prog b) (a := degree) (b := K.cap .left) (t :=
+    K.temp)
     (first := .copyDegree) (second := .restoreDegree) (next := .seedCap)
     rfl rfl (by decide) (by decide) (by decide) U false (by simp [U,ht])
   rw [show U degree = List.replicate m true by simp [U,hD],
@@ -328,7 +337,8 @@ private lemma package_run (b : Bool) (R : List Bool) (m r : ℕ) (S : K → List
     have he : V trialCount = [] := by simp [V,U,ho]
     simp [prog,TM2.stepAux,W,he]
   let cap := min m (2*r)+1
-  let X := update (update (update W (.cap .left) []) doubled []) trialCount (List.replicate cap true)
+  let X := update (update (update W (.cap .left) []) doubled []) trialCount (List.replicate cap
+    true)
   have hcap₁ : Agree capEmb (UnaryMin.st m (2*r) [true]) W := by
     intro j
     cases j <;> simp [capEmb,capKey,UnaryMin.st,W,V,U,h2R]
@@ -343,7 +353,8 @@ private lemma package_run (b : Bool) (R : List Bool) (m r : ℕ) (S : K → List
     have hR' : j≠doubled := fun hh => hj .right (by rw [hh]; rfl)
     have hO : j≠trialCount := fun hh => hj .output (by rw [hh]; rfl)
     simp [X,hL,hR',hO]
-  have R4 := ClosestValidityTools.embed_to (cap_embeds b) (UnaryMin.run m (2*r) [true] false) hcap₁ hcap₂ hcapf
+  have R4 := ClosestValidityTools.embed_to (cap_embeds b) (UnaryMin.run m (2*r) [true] false)
+    hcap₁ hcap₂ hcapf
   obtain ⟨w5,Y,R5,hY,_,hFr⟩ := (frameSpec b).run X false
   have hXT : X targets = R := by simp [X,W,V,U,hT]
   have hXB : X marker = encodeNat m := by simp [X,W,V,U]

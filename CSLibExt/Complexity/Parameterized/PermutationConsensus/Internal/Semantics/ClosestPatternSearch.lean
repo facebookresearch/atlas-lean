@@ -93,9 +93,10 @@ def patternSearch (choices : (β → Option α) → Perm (α ⊕ β) → List (�
           patternSearch choices canComplete costAbove n (update p i (some v))
     else false
 
+omit [DecidableEq α] in
 lemma patternSearch_eq_true_iff
     (choices : (β → Option α) → Perm (α ⊕ β) → List (β × α))
-    (hchoices : ∀ p B i v, (i,v) ∈ choices p B ↔ p i = none ∧ B (Sum.inl v) ≠ Sum.inl v)
+    (hchoices : ∀ p B i v, (i, v) ∈ choices p B ↔ p i = none ∧ B (Sum.inl v) ≠ Sum.inl v)
     (canComplete : (β → Option α) → Bool)
     (costAbove : (β → Option α) → Perm (α ⊕ β) → Bool)
     (hC : ∀ p, canComplete p = true ↔ ∃ r, Compatible p r ∧ good r)
@@ -106,6 +107,7 @@ lemma patternSearch_eq_true_iff
     patternSearch targets choices canComplete costAbove fuel p = true ↔
       ∃ r, Compatible p r ∧ good r ∧
         ∀ B ∈ targets, assignmentCost a B (full r) r (compatible_full r) ≤ rad := by
+  classical
   induction fuel generalizing p with
   | zero =>
     by_cases h : canComplete p = true

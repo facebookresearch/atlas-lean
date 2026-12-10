@@ -62,7 +62,7 @@ lemma lazyRelative_correct {n : ℕ} (b : Bool) (r : ℕ) (qs : List (Perm (Fin 
     simpa only [goodPattern,Bool.and_eq_true] using ha
 
 /- Root count times a uniform bound for all candidate-enumeration and labeling subtrees. -/
-lemma lazyRelative_nodes_le (n d r : ℕ) (hr : r ≤ 2*d) :
+lemma lazyRelative_nodes_le (n d r : ℕ) (hr : r ≤ 2 * d) :
     (min n (2*r)+1) * ((2*r)*(2*r)+1)^(2*r) * (8*r^2+1)^(2*r) ≤ (d+2)^(64*(d+1)) := by
   have hK : 2*r ≤ 4*d := by omega
   have h1 : min n (2*r)+1 ≤ 4*d+1 := Nat.succ_le_succ ((min_le_right _ _).trans hK)

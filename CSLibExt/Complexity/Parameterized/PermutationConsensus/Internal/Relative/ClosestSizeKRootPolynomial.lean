@@ -80,8 +80,10 @@ theorem run_embedded_quadratic {J A : Type} [DecidableEq J] {Γ : J → Type}
     (E : SEmb (fun _ : K => Bool) Γ) (φ : Lab → A) {M : A → TM2.Stmt Γ A Bool}
     (he : Embeds E φ prog M) (target : List Bool) (n k rad : ℕ) (out : List Bool) (v : Bool)
     (S : ∀ j, List (Γ j)) (hS : Agree E (initial (sharedContext target n rad) k out) S) :
-    ∃ v' T, RunLe M (350*(wireSize target n k rad)^2) ⟨some (φ start), v, S⟩ ⟨some (φ .done), v', T⟩ ∧
-      Agree E (initial (sharedContext target n rad) k (root target n k rad ++ out)) T ∧ Frame E S T := by
+    ∃ v' T, RunLe M (350*(wireSize target n k rad)^2) ⟨some (φ start), v, S⟩ ⟨some (φ .done), v',
+      T⟩ ∧
+      Agree E (initial (sharedContext target n rad) k (root target n k rad ++ out)) T ∧
+        Frame E S T := by
   obtain ⟨v', T, hr, ha, hf⟩ := run_embedded E φ he target n k rad out v S hS
   exact ⟨v', T, hr.mono (clock_le_quadratic target n k rad), ha, hf⟩
 

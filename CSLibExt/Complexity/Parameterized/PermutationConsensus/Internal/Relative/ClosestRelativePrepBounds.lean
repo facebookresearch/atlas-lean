@@ -76,11 +76,13 @@ lemma result_length_le_cubic (block : Bool) (p : Perm (Fin n)) (qs : List (Perm 
     _ = 7*V^3 := by ring
 
 /- Shared-context bytes supplied to each size trial, including all four delimiters. -/
-lemma shared_context_length_le (block : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d : ℕ) :
+lemma shared_context_length_le (block : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d :
+  ℕ) :
     let L := (PermutationRelativeFamily.familyBits (p :: qs)).length
     let U := L+d+1
     let r := relativeRadius block d
-    (ClosestSizeKRoot.sharedContext (PermutationRelativeFamily.resultBits block p qs) (n+1) r).length ≤ 30*U^3 := by
+    (ClosestSizeKRoot.sharedContext (PermutationRelativeFamily.resultBits block p qs) (n+1)
+      r).length ≤ 30*U^3 := by
   let L := (PermutationRelativeFamily.familyBits (p :: qs)).length
   let U := L+d+1
   let r := relativeRadius block d
@@ -93,9 +95,14 @@ lemma shared_context_length_le (block : Bool) (p : Perm (Fin n)) (qs : List (Per
   have hB : B ≤ 7*U^3 := (result_length_le_cubic block p qs).trans
     (Nat.mul_le_mul_left 7 (Nat.pow_le_pow_left hL 3))
   have hm : n+1 ≤ U := (anchored_input_bounds p qs).1.trans hL
-  have hs : (n+1).size ≤ U := (BoundedBinaryCursor.size_le_of_le (show n+1 ≤ n+1 from le_rfl)).trans hm
-  have hr : r ≤ 2*U := (relativeRadius_le block d).trans (Nat.mul_le_mul_left 2 (by dsimp only [U]; omega))
-  have he : (ClosestSizeKRoot.sharedContext (PermutationRelativeFamily.resultBits block p qs) (n+1) r).length =
+  have hs : (n+1).size ≤ U := (BoundedBinaryCursor.size_le_of_le (show n+1 ≤
+    n+1 from le_rfl)).trans hm
+  have hr : r ≤ 2 * U := by
+    refine (relativeRadius_le block d).trans (Nat.mul_le_mul_left 2 ?_)
+    dsimp only [U]
+    omega
+  have he : (ClosestSizeKRoot.sharedContext (PermutationRelativeFamily.resultBits block p qs)
+    (n+1) r).length =
       2*B+2*(n+1).size+2*(n+1)+2*r+4 := by
     simp only [ClosestSizeKRoot.sharedContext, List.length_append, length_delimit, length_encodeNat,
       List.length_replicate, B]
@@ -139,13 +146,16 @@ private lemma familyClock_mono {m L N U : ℕ} (hm : m ≤ U) (hL : L ≤ U) (hN
   unfold familyClock cap PermutationTableInverse.time PermutationTableInverse.roundTime
     PermutationTableInverse.FindPosition.time PermutationTableInverse.FindPosition.roundTime
     PermutationSuccessorSeed.Rotation.time PermutationIdentityTable.time
-    PermutationTableCompose.time PermutationTableCompose.roundTime BoundedBinaryCursor.time BoundedBinaryCursor.roundTime
+    PermutationTableCompose.time PermutationTableCompose.roundTime BoundedBinaryCursor.time
+      BoundedBinaryCursor.roundTime
   gcongr
 
-private lemma filter_mono {m B r U : ℕ} (hm : m ≤ U) (hB : B ≤ 7*U^3) (hr : r ≤ 2*U) :
+private lemma filter_mono {m B r U : ℕ} (hm : m ≤ U) (hB : B ≤ 7 * U ^ 3) (hr : r ≤ 2 * U) :
     PermutationTwoRadiusFilter.time m B r ≤ PermutationTwoRadiusFilter.time U (7*U^3) (2*U) := by
-  unfold PermutationTwoRadiusFilter.time PermutationPaddedDistanceScan.time PermutationPaddedDistance.time
-    PermutationPaddedDistance.sizedTime PermutationFixedPadding.time PermutationRelativeDistance.time
+  unfold PermutationTwoRadiusFilter.time PermutationPaddedDistanceScan.time
+    PermutationPaddedDistance.time
+    PermutationPaddedDistance.sizedTime PermutationFixedPadding.time
+      PermutationRelativeDistance.time
     PermutationIdentityTable.time PermutationTableInverse.time PermutationTableInverse.roundTime
     PermutationTableInverse.FindPosition.time PermutationTableInverse.FindPosition.roundTime
     PermutationTableCompose.time PermutationTableCompose.roundTime PermutationMoveCount.time
@@ -159,7 +169,7 @@ def envelope (U : ℕ) : ℕ := familyClock U U U + ClosestBudgetClock.time U + 
   PermutationTwoRadiusFilter.time U (7*U^3) (2*U) + CountUnaryNat.time U + 100*(7*U^3 + U + 2*U + 1)
 
 lemma preprocessing_le_envelope (block : Bool) {m L N B d U : ℕ}
-    (hm : m ≤ U) (hL : L ≤ U) (hN : N ≤ U) (hB : B ≤ 7*U^3) (hd : d ≤ U) :
+    (hm : m ≤ U) (hL : L ≤ U) (hN : N ≤ U) (hB : B ≤ 7 * U ^ 3) (hd : d ≤ U) :
     preprocessingTime block m L N B d ≤ envelope U := by
   have hF := (family_le_clock block m L N).trans (familyClock_mono hm hL hN)
   have hc : ClosestBudgetClock.time d ≤ ClosestBudgetClock.time U := by
@@ -168,7 +178,8 @@ lemma preprocessing_le_envelope (block : Bool) {m L N B d U : ℕ}
   have hn : CountUnaryNat.time m ≤ CountUnaryNat.time U := by
     unfold CountUnaryNat.time
     gcongr
-  have hr : relativeRadius block d ≤ 2*U := (relativeRadius_le block d).trans (Nat.mul_le_mul_left 2 hd)
+  have hr : relativeRadius block d ≤ 2*U := (relativeRadius_le block d).trans (Nat.mul_le_mul_left
+    2 hd)
   have hfil := filter_mono hm hB hr
   have hOver : 100*(B+m+relativeRadius block d+1) ≤ 100*(7*U^3+U+2*U+1) := by
     apply Nat.mul_le_mul_left
@@ -181,8 +192,10 @@ lemma preprocessing_le_envelope (block : Bool) {m L N B d U : ℕ}
 lemma envelope_formula (U : ℕ) : envelope U =
     126*U^7 + 812*U^6 + 714*U^5 + 662*U^4 + 1211*U^3 + 146*U^2 + 416*U + 140 := by
   unfold envelope familyClock cap ClosestBudgetClock.time CountUnaryNat.time
-    PermutationTwoRadiusFilter.time PermutationPaddedDistanceScan.time PermutationPaddedDistance.time
-    PermutationPaddedDistance.sizedTime PermutationFixedPadding.time PermutationRelativeDistance.time
+    PermutationTwoRadiusFilter.time PermutationPaddedDistanceScan.time
+      PermutationPaddedDistance.time
+    PermutationPaddedDistance.sizedTime PermutationFixedPadding.time
+      PermutationRelativeDistance.time
     PermutationSuccessorSeed.Rotation.time PermutationIdentityTable.time
     PermutationTableInverse.time PermutationTableInverse.roundTime
     PermutationTableInverse.FindPosition.time PermutationTableInverse.FindPosition.roundTime

@@ -31,7 +31,7 @@ noncomputable def finalSizeSolver (b : Bool) :=
   concreteSolver b CompletePatternCall.majorantCoefficient 20 (completeLeafBound b)
 
 /- The fixed relative search meets the exact raw statement whenever its metric is correct. -/
-lemma relative_mode_time (b : Bool) (hMetric : ∀ n d, b=true → BlockPairMetricAt n d) :
+lemma relative_mode_time (b : Bool) (hMetric : ∀ n d, b = true → BlockPairMetricAt n d) :
     ∃ (k states c : ℕ) (p : Polynomial ℕ) (tm : _root_.Turing.MultiTapeTM k Bool (Fin states)),
       ∀ w, let d := ((bitDecode (α := Instance) w).map Prod.snd).getD 0
         tm.Computes w [language (.moves (selectedRelativeMove b)) .closest none w] ∧

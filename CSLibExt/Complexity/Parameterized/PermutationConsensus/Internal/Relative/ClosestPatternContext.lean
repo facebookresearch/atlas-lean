@@ -40,14 +40,16 @@ def bits (F : Fields) : List Bool :=
 def size (F : Fields) : ℕ := F.pattern.length + F.targets.length + F.marker.length +
   F.realDegree.length + F.slots.length + F.ambientDegree.length + F.radius.length
 
-inductive K | pattern | targets | marker | realDegree | slots | ambientDegree | radius | rev | output
+inductive K | pattern | targets | marker | realDegree | slots | ambientDegree | radius | rev |
+  output
   deriving DecidableEq
 
 instance : Fintype K := Fintype.ofList
   [.pattern,.targets,.marker,.realDegree,.slots,.ambientDegree,.radius,.rev,.output]
   (by intro k; cases k <;> decide)
 
-inductive Lab | pattern | targets | marker | realDegree | slots | ambientDegree | radius | flush | done
+inductive Lab | pattern | targets | marker | realDegree | slots | ambientDegree | radius | flush |
+  done
   deriving DecidableEq
 
 instance : Fintype Lab := Fintype.ofList
@@ -89,7 +91,8 @@ def initial (F : Fields) (suffix : List Bool) : K → List Bool
   | .output => suffix
   | .rev => []
 
-def result (F : Fields) (suffix : List Bool) : K → List Bool := update (fun _ => []) .output (bits F ++ suffix)
+def result (F : Fields) (suffix : List Bool) : K → List Bool := update (fun _ => []) .output (bits
+  F ++ suffix)
 
 def time (F : Fields) : ℕ := 3 * size F + 15
 
@@ -109,7 +112,8 @@ theorem run (F : Fields) (suffix : List Bool) (v : Bool) :
   have hO : U K.output = suffix := hrest _ (by decide) (by decide)
   obtain ⟨z,hf⟩ := ClosestValidityTools.move_run (M := prog) (a := K.rev) (b := K.output)
     (self := .flush) (next := .done) rfl (by decide) U w
-  have he : update (update U K.rev []) K.output ((U K.rev).reverse++U K.output) = result F suffix := by
+  have he : update (update U K.rev []) K.output ((U K.rev).reverse++U K.output) = result F suffix
+    := by
     funext q
     cases q with
     | rev => rfl

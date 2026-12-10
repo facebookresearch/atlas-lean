@@ -31,6 +31,7 @@ theorem closest_shortBlock_time :
       ∀ w, let d := ((bitDecode (α := Instance) w).map Prod.snd).getD 0
         tm.Computes w [language (.moves .shortBlock) .closest none w] ∧
           tm.RunsInTime w (p.eval w.length * (d+2)^(c*(d+1))) :=
-  Cslib.Complexity.ClosestAssembly.closest_time_of_search .shortBlock (namedSearch completeShort).toSearch
+  Cslib.Complexity.ClosestAssembly.closest_time_of_search .shortBlock (namedSearch
+    completeShort).toSearch
 
 end Cslib.Complexity.PermutationConsensus.ClosestSearch

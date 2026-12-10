@@ -33,7 +33,8 @@ lemma read_top {xs : List Bool} {head : ℤ} {tape : ℤ → Option Bool} (h : H
   rw [show head - ((0 : ℕ) : ℤ) - 1 = head - 1 from by omega] at h₀
   cases xs <;> exact h₀
 
-lemma push {xs : List Bool} {head : ℤ} {tape : ℤ → Option Bool} (h : Holds xs head tape) (b : Bool) :
+lemma push {xs : List Bool} {head : ℤ} {tape : ℤ → Option Bool} (h : Holds xs head tape) (b :
+  Bool) :
     Holds (b :: xs) (head + 1) (update tape head (some b)) := by
   constructor
   · intro i

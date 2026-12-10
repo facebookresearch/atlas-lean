@@ -30,8 +30,10 @@ def sizeAnswer {n : ℕ} (block : Bool) (r : ℕ) (qs : List (Perm (Fin n))) (k 
 
 lemma sizes_test_correct {n : ℕ} (b : Bool) (r : ℕ) (qs : List (Perm (Fin n))) :
     (if PermutationTwoRadiusFilter.passes qs r then
-      (List.range' 0 (min n (2*r)+1)).any (sizeAnswer b r qs) else false) = solveRelative b r qs := by
-  have hsize (k : ℕ) : sizeAnswer b r qs k = true ↔ ∃ a : Perm (Fin k), goodPattern b r qs a = true := by
+      (List.range' 0 (min n (2*r)+1)).any (sizeAnswer b r qs) else false) = solveRelative b r qs
+        := by
+  have hsize (k : ℕ) : sizeAnswer b r qs k = true ↔ ∃ a : Perm (Fin k), goodPattern b r qs a =
+    true := by
     simp only [sizeAnswer,List.any_eq_true]
     exact ⟨fun ⟨a,_,ha⟩ => ⟨a,ha⟩,fun ⟨a,ha⟩ => ⟨a,mem_permTables a,ha⟩⟩
   have hpre : PermutationTwoRadiusFilter.passes qs r =
@@ -70,7 +72,8 @@ structure SizeSolver (block : Bool) (J A : Type) [DecidableEq J] where
     RunLe trial.prog (cost ctx.length rad k) ⟨some trial.entry,trial.initial,trial.input ctx k⟩
       ⟨some (trial.exit (sizeAnswer block rad qs k)),false,trial.input ctx k⟩
 
-inductive K (J : Type) | prep (k : ClosestRelativePrep.K) | loop (k : ClosestSizeLoop.K J) | degree | output
+inductive K (J : Type) | prep (k : ClosestRelativePrep.K) | loop (k : ClosestSizeLoop.K J) |
+  degree | output
   deriving DecidableEq, Fintype
 
 inductive Lab (A : Type) | prep (l : ClosestRelativePrep.Lab) | loop (l : ClosestSizeLoop.Lab A)
@@ -128,8 +131,8 @@ def initial (bits : List Bool) (d n : ℕ) : K J → List Bool
 
 /- The exact machine run: preprocess once, run only permitted sizes, and emit the pinned bit. -/
 theorem run {n : ℕ} (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d t : ℕ)
-    (ht : ∀ k ≤ min (n+1) (2*ClosestRelativePrep.rad b d),
-      P.cost (ClosestRelativePrep.sharedCtx (PermutationRelativeFamily.resultBits b p qs) (n+1)
+    (ht : ∀ k ≤ min (n + 1) (2 * ClosestRelativePrep.rad b d),
+      P.cost (ClosestRelativePrep.sharedCtx (PermutationRelativeFamily.resultBits b p qs) (n + 1)
         (ClosestRelativePrep.rad b d)).length (ClosestRelativePrep.rad b d) k ≤ t) :
     let input := PermutationRelativeFamily.familyBits (p::qs)
     let rs := ClosestRelativePrep.filterFamily b p qs
@@ -155,10 +158,12 @@ theorem run {n : ℕ} (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d t : ℕ)
   obtain ⟨T,hT,ha,hf⟩ := runLe_embed prepLab (prep_embeds P) hs hI
   have hOut : T .output = [] := by
     have hn (j : ClosestRelativePrep.K) : (prepEmb P).e j ≠ .output := by
-      show prepKey P j ≠ .output
-      by_cases h : j=.context <;> by_cases hk : j=ClosestRelativePrep.trialCount <;> simp [prepKey,h,hk]
+      change prepKey P j ≠ .output
+      by_cases h : j = .context <;> by_cases hk : j = ClosestRelativePrep.trialCount <;>
+        simp [prepKey, h, hk]
     exact (hf .output hn).trans rfl
-  have scope : (if pass then ((List.range' 0 k).any (sizeAnswer b r rs)) else false) = solveRelative b r rs :=
+  have scope : (if pass then ((List.range' 0 k).any (sizeAnswer b r rs)) else false) =
+    solveRelative b r rs :=
     sizes_test_correct b r rs
   change RunLe (prog P) _ _ ⟨some (prepLab (if pass then .ready else .reject)),w,T⟩ at hT
   cases hp : pass with
@@ -190,14 +195,16 @@ theorem run {n : ℕ} (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d t : ℕ)
       cases j with
       | fuel => exact hTF
       | scratch =>
-        rw [hf _ (by intro l; by_cases h : l=.context <;> by_cases hh : l=ClosestRelativePrep.trialCount <;>
+        rw [hf _ (by intro l; by_cases h : l=.context <;> by_cases hh :
+          l=ClosestRelativePrep.trialCount <;>
           simp [prepEmb,prepKey,h,hh])]
         rfl
       | trial a =>
         by_cases h : a=P.trial.context
         · subst a
           simpa only [ClosestSizeLoop.initial,ClosestSizeLoop.st,ite_true] using hTC
-        · rw [hf _ (by intro l; by_cases h' : l=.context <;> by_cases hh : l=ClosestRelativePrep.trialCount <;>
+        · rw [hf _ (by intro l; by_cases h' : l=.context <;> by_cases hh :
+          l=ClosestRelativePrep.trialCount <;>
             simp [prepEmb,prepKey,h',hh,Ne.symm h])]
           simp [I,initial,ClosestSizeLoop.initial,ClosestSizeLoop.st,h,show encodeNat 0=[] from rfl]
     have hBound : ∀ q ∈ rs, moveCount q ≤ 2*r := by

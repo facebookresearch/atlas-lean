@@ -30,7 +30,7 @@ private lemma width_choice (k : Kind) : width (choiceOf k) = k.first+k.second :=
   cases k <;> rfl
 
 private lemma moveAt_shortCut (k : Kind) (row : List ℕ) (i : ℕ)
-    (h : i+k.first+k.second ≤ row.length) :
+    (h : i + k.first + k.second ≤ row.length) :
     moveAt (choiceOf k) i row = some (shortCut row i k.first k.second) := by
   let tail := row.drop i
   have hlen : k.first+k.second ≤ tail.length := by simp only [tail,List.length_drop]; omega
@@ -55,14 +55,17 @@ private lemma window_iff {n : ℕ} (S : Finset (Fin n)) (i w : ℕ) (hw : 0 < w)
   constructor
   · intro h
     have hl := congrArg List.length h
-    simp only [maskWord,List.length_take,List.length_drop,List.length_ofFn,List.length_replicate] at hl
+    simp only [maskWord,List.length_take,List.length_drop,List.length_ofFn,
+      List.length_replicate] at hl
     have hlen : i+w≤n := by omega
     refine ⟨hlen,?_⟩
     intro j hj hj'
     let u := j.val-i
     have hu : u < w := by dsimp [u]; omega
     have he := congrArg (fun a : List Bool => a[u]?) h
-    have hidx : u < (((maskWord S).drop i).take w).length := by rw [h,List.length_replicate]; exact hu
+    have hidx : u < (((maskWord S).drop i).take w).length := by
+      rw [h, List.length_replicate]
+      exact hu
     have hidx' : u < (List.replicate w true).length := by rw [List.length_replicate]; exact hu
     rw [List.getElem?_eq_getElem hidx, List.getElem?_eq_getElem hidx', Option.some.injEq,
       List.getElem_take,List.getElem_drop,List.getElem_replicate] at he
@@ -80,7 +83,7 @@ private lemma window_iff {n : ℕ} (S : Finset (Fin n)) (i w : ℕ) (hw : 0 < w)
     exact hS ⟨i+j,by omega⟩ (by simp) (by simp; omega)
 
 private lemma window_move_iff {n : ℕ} (S : Finset (Fin n)) (i : ℕ) (k : Kind)
-    (h : i+k.first+k.second≤n) :
+    (h : i + k.first + k.second ≤ n) :
     ((maskWord S).drop i).take (width (choiceOf k)) = List.replicate (width (choiceOf k)) true ↔
       (makeMove i k h).span ⊆ S := by
   rw [width_choice, window_iff S i (k.first+k.second) (by have := k.first_pos; omega)]
@@ -189,7 +192,8 @@ lemma rowsFrom_eq_movesNear {n : ℕ} (x : Perm (Fin n)) (t : ℕ) (s : Finset (
   rw [rowsFrom_range]
   simp only [maskWord,List.length_ofFn,Nat.zero_add]
   rw [← map_finRange_val n, List.flatMap_map]
-  change (List.finRange n).flatMap (fun i => rowsAt (permWord x) i.val ((maskWord S).drop i.val)) = _
+  change (List.finRange n).flatMap (fun i => rowsAt (permWord x) i.val ((maskWord S).drop i.val))
+    = _
   unfold movesNear
   change _ = (((List.finRange n).filter fun i => decide (i ∈ S)).flatMap
     (fun i => (atStart n i.val).filter fun m => decide (m.span ⊆ S))).map _

@@ -68,7 +68,8 @@ lemma solveRelative_correct {n : ℕ} (block : Bool) (rad : ℕ) (qs : List (Per
         (block = true → (finRotate n * s).IsCycleOn Set.univ) ∧
         ∀ q ∈ qs, moveCount (s⁻¹*q) ≤ rad := by
   have hf (k : ℕ) : (freeSlots (β := Fin k) (α := Fin n) (fun _ => none)).card ≤ k := by
-    simpa only [Fintype.card_fin] using Finset.card_le_univ (freeSlots (fun _ : Fin k => (none : Option (Fin n))))
+    simpa only [Fintype.card_fin] using Finset.card_le_univ (freeSlots (fun _ : Fin k =>
+      (none : Option (Fin n))))
   simp only [solveRelative, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
     executableMoveCount_eq]
   constructor

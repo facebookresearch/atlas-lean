@@ -147,8 +147,9 @@ private lemma act_commute_of_disjoint_spans (p : ShortLocalMove n) (ms : List (S
       _ = (q.perm * p.perm) * act ms := by rw [htail, mul_assoc]
       _ = p.perm * act (q :: ms) := by rw [hcomm, mul_assoc, act_cons]
 
-private lemma exists_first_where {α : Type*} (P : α → Prop) [DecidablePred P] (ms : List α)
+private lemma exists_first_where {α : Type*} (P : α → Prop) (ms : List α)
     (h : ∃ m ∈ ms, P m) : ∃ pre m post, ms = pre ++ m :: post ∧ P m ∧ ∀ a ∈ pre, ¬ P a := by
+  classical
   induction ms with
   | nil => simp at h
   | cons a ms ih =>
@@ -180,10 +181,9 @@ lemma exists_local_first_move (ms : List (ShortLocalMove n)) {i : Fin n}
     (hi : i ∈ touched ms) : ∃ m post, (m :: post).Perm ms ∧ act (m :: post) = act ms ∧
       ∀ j ∈ m.span, Close (3 * ms.length) j i := by
   let P := fun m : ShortLocalMove n => Connected (touched ms) m.lo i
-  have hdec : DecidablePred P := fun _ => inferInstanceAs (Decidable (Connected _ _ _))
   obtain ⟨q, hq, hiq⟩ := mem_touched.mp hi
   have hex : ∃ m ∈ ms, P m := ⟨q, hq, connected_of_mem_span hq q.lo_mem_span hiq⟩
-  obtain ⟨pre, m, post, he, hm, hpre⟩ := @exists_first_where _ P hdec ms hex
+  obtain ⟨pre, m, post, he, hm, hpre⟩ := exists_first_where P ms hex
   have hm' : m ∈ ms := by rw [he]; exact List.mem_append_right _ List.mem_cons_self
   have hmcon : Connected (touched ms) m.lo i := hm
   have hcomm : act pre * m.perm = m.perm * act pre := by

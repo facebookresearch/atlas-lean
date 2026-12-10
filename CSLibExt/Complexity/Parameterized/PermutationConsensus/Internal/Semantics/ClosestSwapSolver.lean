@@ -18,8 +18,9 @@ namespace Cslib.Complexity.PermutationConsensus.ClosestSearch
 
 open Equiv Equiv.Perm
 
-lemma moveCount_inv {α : Type*} [Fintype α] [DecidableEq α] (p : Perm α) :
+lemma moveCount_inv {α : Type*} [Fintype α] (p : Perm α) :
     moveCount p⁻¹ = moveCount p := by
+  classical
   simp only [moveCount_eq_cycleType,cycleType_inv]
 
 lemma wellFormed_permWords {n : ℕ} (p : Perm (Fin n)) (ps : List (Perm (Fin n))) :

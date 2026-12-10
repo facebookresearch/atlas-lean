@@ -33,7 +33,8 @@ inductive K | rows | tail | first | budget | rev | payload | pending | temp
 
 inductive Lab | clock (l : ClosestBudgetClock.Lab) | copyRows | restoreRows
   | split (l : PairSplit.Lab) | clearTail | copyBudget | restoreBudget
-  | emitRows | emitBudget | emitRow | appendClock | reversePayload | emitRoot | installRoot | done | bad
+  | emitRows | emitBudget | emitRow | appendClock | reversePayload | emitRoot | installRoot | done
+    | bad
   deriving DecidableEq, Fintype
 
 abbrev rawBudget : K := .clock .out
@@ -95,7 +96,8 @@ def rootPayload (rows : List (List ℕ)) (first : List ℕ) (d : ℕ) : List Boo
 
 /- The checked endpoint preserves the canonical binary threshold and emits exactly one node. -/
 def result (rows : List (List ℕ)) (first : List ℕ) (d : ℕ) : K → List Bool :=
-  update (update (fun _ => []) threshold (encodeNat d)) .pending (delimit (rootPayload rows first d))
+  update (update (fun _ => []) threshold (encodeNat d)) .pending (delimit (rootPayload rows first
+    d))
 
 private lemma first_frame (x : List ℕ) (xs : List (List ℕ)) :
     bitEncode (x::xs) = delimit (bitEncode x) ++ bitEncode xs := rfl
@@ -156,9 +158,11 @@ theorem run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ) (v : Bool) :
     rfl rfl (by decide) (by decide) (by decide) S1 false hTmp
   rw [hR,hTail,List.append_nil] at h1
   let S3 := update (update S2 .tail (bitEncode xs)) .first X
-  obtain ⟨w2,h2⟩ := ClosestValidityTools.split_run splitKeys splitLabel embeds_split X (bitEncode xs)
+  obtain ⟨w2,h2⟩ := ClosestValidityTools.split_run splitKeys splitLabel embeds_split X (bitEncode
+    xs)
     S2 false (by change R = delimit X ++ bitEncode xs; exact first_frame x xs) rfl
-  have he2 : update (update S2 splitKeys.src (bitEncode xs)) splitKeys.dst (X ++ S2 splitKeys.dst) = S3 := by
+  have he2 : update (update S2 splitKeys.src (bitEncode xs)) splitKeys.dst (X ++ S2 splitKeys.dst)
+    = S3 := by
     change update (update S2 .tail (bitEncode xs)) .first (X++[]) = S3
     simp only [List.append_nil,S3]
   rw [he2] at h2
@@ -168,7 +172,8 @@ theorem run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ) (v : Bool) :
   have hTail' : S3 .tail = bitEncode xs := rfl
   rw [hTail'] at h3
   let S5 := update S4 .budget U
-  have h4 := ClosestValidityTools.copy_run (M := prog) (a := rawBudget) (b := K.budget) (t := K.temp)
+  have h4 := ClosestValidityTools.copy_run (M := prog) (a := rawBudget) (b := K.budget) (t :=
+    K.temp)
     (first := .copyBudget) (second := .restoreBudget) (next := .emitRows)
     rfl rfl (by decide) (by decide) (by decide) S4 false rfl
   rw [show S4 rawBudget = U from rfl, show S4 .budget = [] from rfl,List.append_nil] at h4
@@ -199,7 +204,8 @@ theorem run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ) (v : Bool) :
     rwa [List.append_nil]
   rw [hP'] at h9
   let S11 := update (update S10 .payload []) .rev (delimit P).reverse
-  have h10 := emit_run (a := K.payload) (l := .emitRoot) (next := .installRoot) (by decide) rfl S10 w9
+  have h10 := emit_run (a := K.payload) (l := .emitRoot) (next := .installRoot) (by decide) rfl
+    S10 w9
   rw [show S10 .payload = P from rfl,show S10 .rev = [] from rfl,List.append_nil] at h10
   obtain ⟨w,T⟩ := ClosestValidityTools.move_run (M := prog) (a := K.rev) (b := K.pending)
     (self := .installRoot) (next := .done) rfl (by decide) S11 false
@@ -208,13 +214,15 @@ theorem run (x : List ℕ) (xs : List (List ℕ)) (d : ℕ) (v : Bool) :
     simp
   rw [hPending] at T
   refine ⟨w,update (update S11 .rev []) .pending (delimit P),?_,by rw [update_self]⟩
-  have hr := ((((((((((h0.trans h1).trans h2).trans h3).trans h4).trans h5).trans h6).trans h7).trans h8).trans h9).trans h10).trans T
+  have hr := ((((((((((h0.trans h1).trans h2).trans h3).trans h4).trans h5).trans h6).trans
+    h7).trans h8).trans h9).trans h10).trans T
   refine hr.mono ?_
   have hLen : R.length = 2*X.length+1+(bitEncode xs).length := by
     dsimp only [R,X]
     rw [first_frame,List.length_append,length_delimit]
   have hRootLen : P.length = 2*R.length+2*X.length+3*d+3 := by
-    simp only [P,rootPayload,outerContext,R,X,List.length_append,length_delimit,List.length_replicate]
+    simp only [P,rootPayload,outerContext,R,X,List.length_append,length_delimit,
+      List.length_replicate]
     omega
   have hBudget : U.length = d := List.length_replicate
   change _ ≤ ClosestBudgetClock.time d + 40*(R.length+d+1)

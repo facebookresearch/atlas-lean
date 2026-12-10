@@ -42,7 +42,8 @@ lemma swapTable_eq_anchored (p q : Perm (Fin n)) :
 theorem solveRelative_normalized_swap (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d : ℕ) :
     solveRelative false d (qs.map (PermutationRelativeFamily.relative false p)) =
       accepts (.moves .swap) .closest none ((p :: qs).map permWord, d) := by
-  have hrows : qs.map (PermutationRelativeFamily.relative false p) = (qs.map (fun q => p⁻¹*q)).map anchored := by
+  have hrows : qs.map (PermutationRelativeFamily.relative false p) = (qs.map (fun q => p⁻¹*q)).map
+    anchored := by
     rw [List.map_map]
     apply List.map_congr_left
     intro q _
@@ -57,13 +58,16 @@ theorem solveRelative_normalized_block (p : Perm (Fin n)) (qs : List (Perm (Fin 
       accepts (.moves .blockInterchange) .closest none ((p :: qs).map permWord, d) := by
   apply Bool.eq_iff_iff.mpr
   change solveRelative true (2*d) (qs.map (relativeBlockTable p)) = true ↔ _
-  exact (solveRelative_block_iff p qs d hMetric).trans (accepts_permWord_family_iff .blockInterchange d p qs).symm
+  exact (solveRelative_block_iff p qs d hMetric).trans (accepts_permWord_family_iff
+    .blockInterchange d p qs).symm
 
 /- Uniform semantic normalization for the actual relative-family encoding. The pair metric is
 required only when `block = true`; swap mode is unconditional. -/
-theorem solveRelative_normalized (block : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d : ℕ)
+theorem solveRelative_normalized (block : Bool) (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d :
+  ℕ)
     (hMetric : block = true → BlockPairMetricAt n d) :
-    solveRelative block (if block then 2*d else d) (qs.map (PermutationRelativeFamily.relative block p)) =
+    solveRelative block (if block then 2*d else d) (qs.map (PermutationRelativeFamily.relative
+      block p)) =
       accepts (.moves (selectedRelativeMove block)) .closest none ((p :: qs).map permWord, d) := by
   cases block
   · exact solveRelative_normalized_swap p qs d

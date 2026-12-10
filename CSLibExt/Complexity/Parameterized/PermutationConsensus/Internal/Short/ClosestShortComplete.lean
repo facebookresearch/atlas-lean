@@ -39,11 +39,13 @@ noncomputable def actualTime (x : List ℕ) (xs : List (List ℕ)) (d : ℕ) : �
 
 lemma rootWord_eq (x : List ℕ) (xs : List (List ℕ)) (d : ℕ) :
     rootWord x xs d = delimit (rootPayload (x::xs) x d) := by
-  simp only [rootWord,DepthFirst.frames,List.flatMap_cons,List.flatMap_nil,List.append_nil,rootPayload]
+  simp only [rootWord,DepthFirst.frames,List.flatMap_cons,List.flatMap_nil,List.append_nil,
+    rootPayload]
 
 /- Supply the concrete outer search under a uniform polynomial envelope. -/
 noncomputable def returnContract (C k : ℕ)
-    (hBound : ∀ x xs d, actualTime x xs d ≤ C*((bitEncode (x::xs)).length+d+1)^k*factor 20 d) :
+    (hBound : ∀ x xs d, actualTime x xs d ≤
+      C * ((bitEncode (x :: xs)).length + d + 1) ^ k * factor 20 d) :
     OuterReturn Workspace Labels where
   input := .pending
   output := .output
@@ -62,7 +64,8 @@ noncomputable def returnContract (C k : ℕ)
       (returnCfg none (initList concrete.machine (rootWord x xs d)))
       ⟨some none,false,update (fun _ => []) .output [a]⟩ at h
     have hInit : returnCfg none (initList concrete.machine (rootWord x xs d)) =
-        ⟨some (some .next),false,update (fun _ => []) .pending (delimit (rootPayload (x::xs) x d))⟩ := by
+        ⟨some (some .next),false,update (fun _ => []) .pending (delimit (rootPayload (x::xs) x
+          d))⟩ := by
       erw [Host.initList_eq]
       rw [rootWord_eq]
       rfl

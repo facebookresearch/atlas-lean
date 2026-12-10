@@ -66,7 +66,7 @@ lemma relativeBlockTable_isFull {n : ℕ} (p q : Perm (Fin n)) :
   change ((anchored p).symm.permCongr (successor q)).IsCycleOn Set.univ
   exact (permCongr_isFull_iff _ _).mpr (successor_isFull q)
 
-lemma relativeBlockTable_exists {n : ℕ} (p : Perm (Fin n)) (s : Perm (Fin (n+1)))
+lemma relativeBlockTable_exists {n : ℕ} (p : Perm (Fin n)) (s : Perm (Fin (n + 1)))
     (hs : (referenceCycle n * s).IsCycleOn Set.univ) : ∃ v, relativeBlockTable p v = s := by
   let P := (referenceOrder p).symm (referenceCycle n*s)
   have hP : P.IsCycleOn Set.univ := by
@@ -81,8 +81,9 @@ lemma relativeBlockTable_exists {n : ℕ} (p : Perm (Fin n)) (s : Perm (Fin (n+1
   rw [MulEquiv.apply_symm_apply,inv_mul_cancel_left]
 
 private lemma moveCount_permCongr {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (e : α ≃ β) (P : Perm α) :
+    (e : α ≃ β) (P : Perm α) :
     moveCount (e.permCongr P) = moveCount P := by
+  classical
   have he : e.permCongr P = P.viaEmbedding e.toEmbedding := by
     apply Equiv.ext
     intro x

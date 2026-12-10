@@ -124,7 +124,8 @@ lemma hits_viaEmbedding_of_full [Finite α] {p : Perm α} {e : β ↪ α} {a : P
     | succ m ih =>
       rw [pow_succ',pow_succ',Equiv.Perm.mul_apply,Equiv.Perm.mul_apply,
         ih (Nat.le_of_succ_le hm)]
-      exact congrArg p (viaEmbedding_apply_of_notMem _ _ _ (Nat.find_min hex (Nat.lt_of_succ_le hm)))
+      exact congrArg p (viaEmbedding_apply_of_notMem _ _ _ (Nat.find_min hex (Nat.lt_of_succ_le
+        hm)))
   exact ⟨i, (t : ℤ), by rw [zpow_natCast, step t le_rfl]; exact hi.symm⟩
 
 end Cslib.Complexity.PermutationConsensus.ClosestSearch

@@ -157,7 +157,8 @@ theorem run (a : List Bool) (n : ℕ) (out : List Bool) (v : Bool) :
 /- The fragment can be called with a remapped stop label. -/
 theorem run_embedded {J A : Type} [DecidableEq J] {Γ : J → Type}
     (E : SEmb (fun _ : K => Bool) Γ) (φ : Lab → A) {M : A → TM2.Stmt Γ A Bool}
-    (he : Embeds E φ prog M) (a : List Bool) (n : ℕ) (out : List Bool) (v : Bool) (S : ∀ j, List (Γ j))
+    (he : Embeds E φ prog M) (a : List Bool) (n : ℕ) (out : List Bool) (v : Bool) (S : ∀ j,
+      List (Γ j))
     (hS : Agree E (initial a n out) S) :
     ∃ w T, RunLe M (time a.length n) ⟨some (φ .copyFuel),v,S⟩ ⟨some (φ .done),w,T⟩ ∧
       Agree E (result a n out) T ∧ Frame E S T := by

@@ -19,7 +19,7 @@ namespace Cslib.Complexity.PermutationConsensus.ClosestSearch
 
 open Equiv Equiv.Perm
 
-private lemma rotate_pow_val {n : ℕ} (x : Fin (n+1)) (t : ℕ) :
+private lemma rotate_pow_val {n : ℕ} (x : Fin (n + 1)) (t : ℕ) :
     ((finRotate (n+1) ^ t) x).val = (x.val+t) % (n+1) := by
   induction t with
   | zero => simp only [pow_zero, one_apply, Nat.add_zero, Nat.mod_eq_of_lt x.isLt]
@@ -46,7 +46,7 @@ lemma finRotate_isCycleOn_univ (n : ℕ) : (finRotate n).IsCycleOn Set.univ := b
     apply Fin.ext
     rw [rotate_pow_val,hsum,Nat.add_mod_right,Nat.mod_eq_of_lt j.isLt]
 
-private lemma ordered_cycle_firstReturn {n k : ℕ} (e : Fin (k+1) ↪o Fin (n+1)) :
+private lemma ordered_cycle_firstReturn {n k : ℕ} (e : Fin (k + 1) ↪o Fin (n + 1)) :
     HasFirstReturn (finRotate (n+1)) e.toEmbedding (finRotate (k+1)) := by
   intro i
   let f := (fun x : Fin (k+1) => (e x).val)
@@ -75,12 +75,15 @@ private lemma ordered_cycle_firstReturn {n k : ℕ} (e : Fin (k+1) ↪o Fin (n+1
       by_cases hu : L+t < n+1
       · rw [Nat.mod_eq_of_lt hu] at h
         omega
-      · rw [Nat.mod_eq_sub_mod (Nat.le_of_not_gt hu), Nat.mod_eq_of_lt (by dsimp [m] at hm; omega)] at h
+      · rw [Nat.mod_eq_sub_mod (Nat.le_of_not_gt hu),
+          Nat.mod_eq_of_lt (by
+            dsimp [m] at hm
+            omega)] at h
         dsimp [m] at hm
         omega
   · let j := finRotate (k+1) i
     have hj : j.val = i.val+1 := coe_finRotate_of_ne_last hlast
-    have hm : f i < f j := e.strictMono (by show i.val < j.val; omega)
+    have hm : f i < f j := e.strictMono (by change i.val < j.val; omega)
     have hb : f j < n+1 := (e j).isLt
     refine ⟨f j - f i, by omega, ?_, ?_⟩
     · apply Fin.ext
@@ -99,8 +102,8 @@ private lemma ordered_cycle_firstReturn {n k : ℕ} (e : Fin (k+1) ↪o Fin (n+1
       change u.val < j.val at huj
       omega
 
-lemma full_cycle_of_ordered_pattern_iff {n k : ℕ} (a : Perm (Fin (k+1)))
-    (e : Fin (k+1) ↪o Fin (n+1)) :
+lemma full_cycle_of_ordered_pattern_iff {n k : ℕ} (a : Perm (Fin (k + 1)))
+    (e : Fin (k + 1) ↪o Fin (n + 1)) :
     (finRotate (n+1) * a.viaEmbedding e.toEmbedding).IsCycleOn Set.univ ↔
       (finRotate (k+1) * a).IsCycleOn Set.univ :=
   isCycleOn_univ_iff_firstReturn (hasFirstReturn_mul_viaEmbedding (ordered_cycle_firstReturn e))

@@ -25,7 +25,8 @@ variable {n k : ℕ}
 
 /- Static context measure, counting the physically represented unary quantities. -/
 def wireSize (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) : ℕ :=
-  (table a).length + (bitEncode (qs.map PermutationPaddedDistance.values)).length + n.size + n + k + rad + 1
+  (table a).length + (bitEncode (qs.map PermutationPaddedDistance.values)).length + n.size + n +
+    k + rad + 1
 
 /- A bound on each tape at every phase boundary, except the accumulated child output. -/
 def tapeBound (W : ℕ) : ℕ := 10 * (W+1)^2
@@ -72,7 +73,8 @@ lemma field_length_le (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) 
     simp only [fieldBits, wireSize, length_bitEncode, List.length_replicate]
     omega
 
-lemma ambient_table_le (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (c : Perm (Fin (n+k))) :
+lemma ambient_table_le (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (c : Perm (Fin (n +
+  k))) :
     (table c).length ≤ tapeBound (wireSize a rad qs) := by
   have h := (type_sizes_le a rad qs).2.2.1
   exact (PermutationSuccessorSeed.table_length_le c).trans
@@ -85,21 +87,24 @@ lemma real_table_le (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (q
     ((Nat.mul_le_mul h (by omega)).trans (quadratic_le_tape _))
 
 lemma injection_length_le (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n)))
-    (e : Fin k ↪ Fin (n+k)) : (FindPosition.injectionTable e).length ≤ tapeBound (wireSize a rad qs) := by
+    (e : Fin k ↪ Fin (n + k)) : (FindPosition.injectionTable e).length ≤ tapeBound (wireSize a rad
+      qs) := by
   have h := PermutationTableCompose.encodeRow_length_le (List.ofFn e)
   rw [← FindPosition.injectionTable, List.length_ofFn] at h
   obtain ⟨_, hk, hm, _⟩ := type_sizes_le a rad qs
   exact h.trans ((Nat.mul_le_mul hk (by omega)).trans (quadratic_le_tape _))
 
 lemma support_length_le (a : Perm (Fin k)) (rad : ℕ) (qs : List (Perm (Fin n))) (q : Perm (Fin n)) :
-    (bitEncode (PermutationSupportList.supportValues q)).length ≤ tapeBound (wireSize a rad qs) := by
+    (bitEncode (PermutationSupportList.supportValues q)).length ≤ tapeBound (wireSize a rad qs) :=
+      by
   let l := (List.finRange n).filter (fun i => decide (q i ≠ i))
   have h := PermutationTableCompose.encodeRow_length_le l
   have hl : l.length ≤ n := (List.length_filter_le _ _).trans_eq List.length_finRange
   have hn := (type_sizes_le a rad qs).1
   exact h.trans ((Nat.mul_le_mul (hl.trans hn) (by omega)).trans (quadratic_le_tape _))
 
-lemma support_count_le (q : Perm (Fin n)) : (PermutationSupportList.supportValues q).length ≤ n := by
+lemma support_count_le (q : Perm (Fin n)) : (PermutationSupportList.supportValues q).length ≤ n :=
+  by
   unfold PermutationSupportList.supportValues
   rw [List.length_map]
   exact (List.length_filter_le _ _).trans_eq List.length_finRange
@@ -148,16 +153,22 @@ def unfoldedSparse (k m a b : ℕ) : ℕ :=
 lemma sparse_time_le {k m a b A : ℕ} (hk : k ≤ A) (hm : m ≤ A) (ha : a ≤ A) (hb : b ≤ A) :
     SparsePermutationExtension.time k m a b ≤ sparseClock A := by
   change unfoldedSparse k m a b ≤ unfoldedSparse A A A A
-  unfold unfoldedSparse FindPosition.time FindPosition.roundTime BoundedBinaryCursor.time BoundedBinaryCursor.roundTime
+  unfold unfoldedSparse FindPosition.time FindPosition.roundTime BoundedBinaryCursor.time
+    BoundedBinaryCursor.roundTime
   gcongr
 
-lemma scan_time_le {n m x y r A : ℕ} (hn : n ≤ A) (hm : m ≤ A) (hx : x ≤ A) (hy : y ≤ A) (hr : r ≤ A) :
+lemma scan_time_le {n m x y r A : ℕ} (hn : n ≤ A) (hm : m ≤ A) (hx : x ≤ A) (hy : y ≤ A) (hr : r ≤
+  A) :
     PermutationPaddedDistanceScan.time n m x y r ≤ scanClock A := by
-  unfold scanClock PermutationPaddedDistanceScan.time PermutationPaddedDistance.time PermutationPaddedDistance.sizedTime
+  unfold scanClock PermutationPaddedDistanceScan.time PermutationPaddedDistance.time
+    PermutationPaddedDistance.sizedTime
     PermutationFixedPadding.time PermutationRelativeDistance.time PermutationIdentityTable.time
-    PermutationTableInverse.time PermutationTableInverse.roundTime PermutationTableInverse.FindPosition.time
-    PermutationTableInverse.FindPosition.roundTime PermutationTableCompose.time PermutationTableCompose.roundTime
-    PermutationMoveCount.time PermutationMoveCount.roundTime PermutationOrbitMinimum.time PermutationOrbitMinimum.roundTime
+    PermutationTableInverse.time PermutationTableInverse.roundTime
+      PermutationTableInverse.FindPosition.time
+    PermutationTableInverse.FindPosition.roundTime PermutationTableCompose.time
+      PermutationTableCompose.roundTime
+    PermutationMoveCount.time PermutationMoveCount.roundTime PermutationOrbitMinimum.time
+      PermutationOrbitMinimum.roundTime
     BoundedBinaryCursor.time BoundedBinaryCursor.roundTime
   dsimp only
   gcongr
@@ -181,11 +192,15 @@ lemma localClock_formula (A : ℕ) : localClock A =
   unfold localClock gapClock dummyClock sparseClock scanClock supportClock genClock
   rw [show SparsePermutationExtension.time A A A A = unfoldedSparse A A A A from rfl]
   unfold unfoldedSparse PermutationPaddedDistanceScan.time PermutationPaddedDistance.time
-    PermutationPaddedDistance.sizedTime PermutationFixedPadding.time PermutationRelativeDistance.time
+    PermutationPaddedDistance.sizedTime PermutationFixedPadding.time
+      PermutationRelativeDistance.time
     PermutationIdentityTable.time PermutationTableInverse.time PermutationTableInverse.roundTime
-    FindPosition.time FindPosition.roundTime PermutationTableCompose.time PermutationTableCompose.roundTime
-    PermutationMoveCount.time PermutationMoveCount.roundTime PermutationOrbitMinimum.time PermutationOrbitMinimum.roundTime
-    BoundedBinaryCursor.time BoundedBinaryCursor.roundTime PermutationSupportList.time PermutationSupportList.roundTime
+    FindPosition.time FindPosition.roundTime PermutationTableCompose.time
+      PermutationTableCompose.roundTime
+    PermutationMoveCount.time PermutationMoveCount.roundTime PermutationOrbitMinimum.time
+      PermutationOrbitMinimum.roundTime
+    BoundedBinaryCursor.time BoundedBinaryCursor.roundTime PermutationSupportList.time
+      PermutationSupportList.roundTime
     AssignmentChildren.clock
   ring
 

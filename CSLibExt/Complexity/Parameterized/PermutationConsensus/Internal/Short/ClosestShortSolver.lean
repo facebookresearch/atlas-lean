@@ -94,9 +94,11 @@ lemma length_movesNear_le (t : ℕ) (s : Finset (Fin n)) :
     | cons i is ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
       have hi := (List.length_filter_le (fun m : ShortLocalMove n =>
-        decide (m.span ⊆ neighborhood t s)) (atStart n i.val)).trans (length_atStart_le_three n i.val)
+        decide (m.span ⊆ neighborhood t s)) (atStart n i.val)).trans (length_atStart_le_three n
+          i.val)
       omega
-  exact (h _).trans (by rw [length_startsNear]; exact Nat.mul_le_mul_left 3 (card_neighborhood_le t s))
+  exact (h _).trans (by rw [length_startsNear]; exact Nat.mul_le_mul_left 3 (card_neighborhood_le
+    t s))
 
 /- Uniform fanout for both searches. Use `b = d` in the radius check and `b = d+r`
 in the center search; the disagreement cutoff supplies the assumption on `s.card`. -/

@@ -36,18 +36,21 @@ set_option maxHeartbeats 1000000 in
 /- If a concrete size solver has the two verified search factors, the complete canonical
 relative driver has the required times on its actual relative tables. -/
 theorem run_input_envelope (P : SizeSolver b J A) (C e : ℕ)
-    (hCost : ∀ c r k, P.cost c r k ≤ C*(c+r+k+1)^e * (k*k+1)^k * (8*r^2+1)^k)
+    (hCost : ∀ c r k, P.cost c r k ≤
+      C * (c + r + k + 1) ^ e * (k * k + 1) ^ k * (8 * r ^ 2 + 1) ^ k)
     {n : ℕ} (p : Perm (Fin n)) (qs : List (Perm (Fin n))) (d : ℕ) :
     let L := (PermutationRelativeFamily.familyBits (p::qs)).length
     let rs := ClosestRelativePrep.filterFamily b p qs
     let r := ClosestRelativePrep.rad b d
     ∃ v S, RunLe (prog P) (coeff C e*(L+1)^(power e)*factor (64+power e) d)
-      ⟨some (.prep (.family .copy)),false,initial (PermutationRelativeFamily.familyBits (p::qs)) d n⟩
+      ⟨some (.prep (.family .copy)),false,initial (PermutationRelativeFamily.familyBits (p::qs)) d
+        n⟩
       ⟨some .done,v,S⟩ ∧ S .output = [solveRelative b r rs] := by
   intro L rs r
   let U := L+d+1
   let R := (PermutationRelativeFamily.resultBits b p qs).length
-  let c := (ClosestRelativePrep.sharedCtx (PermutationRelativeFamily.resultBits b p qs) (n+1) r).length
+  let c := (ClosestRelativePrep.sharedCtx (PermutationRelativeFamily.resultBits b p qs) (n+1)
+    r).length
   let m := min (n+1) (2*r)+1
   let X := ((2*r)*(2*r)+1)^(2*r)
   let Y := (8*r^2+1)^(2*r)
