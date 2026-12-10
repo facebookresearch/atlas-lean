@@ -40,6 +40,7 @@ operation of S. Yancopoulos, O. Attie and R. Friedberg, Bioinformatics 21(16):33
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.ComputationalBiology.DCJAdjacencyGraph
 public import WantedExt.Complexity.NPComplete.DCJMedianWanted
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.SetTheory.Cardinal.Finite
@@ -51,26 +52,6 @@ namespace WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
 open MetaMathlibExt.Complexity.NPComplete.DCJMedian
 
 variable {N : ℕ}
-
-/-- The component `K` of `A ⊔ B` corresponds to a cycle of the adjacency graph: every extremity
-in `K` lies in an adjacency of `A` and in an adjacency of `B`. -/
-def IsCycleComponent (A B : SimpleGraph (Fin (2 * N))) (K : (A ⊔ B).ConnectedComponent) :
-    Prop :=
-  ∀ v, (A ⊔ B).connectedComponentMk v = K → (∃ w, A.Adj v w) ∧ ∃ w, B.Adj v w
-
-/-- The component `K` of `A ⊔ B` corresponds to an odd path of the adjacency graph: it is not a
-cycle and has an odd number of extremities (the edges of its path). -/
-def IsOddPathComponent (A B : SimpleGraph (Fin (2 * N))) (K : (A ⊔ B).ConnectedComponent) :
-    Prop :=
-  ¬ IsCycleComponent A B K ∧ Odd (Nat.card {v // (A ⊔ B).connectedComponentMk v = K})
-
-/-- The number `C` of cycles of the adjacency graph. -/
-noncomputable def numCycles (A B : SimpleGraph (Fin (2 * N))) : ℕ :=
-  Nat.card {K : (A ⊔ B).ConnectedComponent // IsCycleComponent A B K}
-
-/-- The number `I` of odd paths of the adjacency graph. -/
-noncomputable def numOddPaths (A B : SimpleGraph (Fin (2 * N))) : ℕ :=
-  Nat.card {K : (A ⊔ B).ConnectedComponent // IsOddPathComponent A B K}
 
 /-- **The DCJ distance formula** (Bergeron–Mixtacki–Stoye 2006, Theorem 1). For genomes `A`
 and `B` on the same `N` genes (simple graphs on the extremities `Fin (2N)` in which each
