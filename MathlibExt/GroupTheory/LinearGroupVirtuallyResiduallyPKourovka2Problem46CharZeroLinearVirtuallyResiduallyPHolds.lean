@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+Adapted portions: the definitions `IsVirtuallyResiduallyFiniteP` and
+`charZeroLinearVirtuallyResiduallyP` and their docstrings, moved verbatim from
+`WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted.lean`.
+-/
+
 module
 
 public import Mathlib.GroupTheory.PGroup
@@ -28,7 +37,7 @@ field of a finite-type ℤ-algebra in characteristic `p` is finite. Kernels of r
 index; reduction modulo ideal powers separates their elements into finite `p`-groups.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
+Notebook, 21st issue, arXiv:1401.0300v48 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
 Merzlyakov).
 -/
 
@@ -309,10 +318,11 @@ some $k \ge 0$. This is the characteristic-zero part of the answer to Kourovka P
 extra condition is needed.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
-Merzlyakov); resolution: M. I. Kargapolov, Algebra i Logika 6 (1967), no. 5, 17-20; Yu. I.
-Merzlyakov, Soviet Math. Dokl. 8 (1967), 1538-1541; V. P. Platonov, Dokl. Akad. Nauk Belarus. SSR 12
-(1968), no. 6, 492-494; A. I. Tokarenko, Proc. Riga Algebr. Sem., 1969, 280-281. -/
+Notebook, 21st issue, arXiv:1401.0300v48 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
+Merzlyakov). Characteristic-zero resolution: M. I. Kargapolov, Algebra i Logika 6 (1967), no. 5,
+17-20; Yu. I. Merzlyakov, Soviet Math. Dokl. 8 (1967), 1538-1541; V. P. Platonov, Dokl. Akad. Nauk
+Belarus. SSR 12 (1968), no. 6, 492-494, as recorded in the Kourovka Notebook's Archive of Solved
+Problems (21st issue, arXiv:1401.0300v48). -/
 public theorem charZeroLinearVirtuallyResiduallyP_holds : charZeroLinearVirtuallyResiduallyP := by
   intro K _ _ n G hFG
   obtain ⟨B, hB, ρ, hρ⟩ := coefficient_ring G hFG
