@@ -7,9 +7,6 @@ $$
 M=0\quad\Longleftrightarrow\quad M\otimes_A k=0.
 $$
 
-The module on the right identifies with $M/\mathfrak mM$, so vanishing means that
-$\mathfrak mM=M$.
-
 ## Remarks
 
 In [IsLocalRing.subsingleton_tensorProduct](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalRing/Module.lean#L91 "IsLocalRing.subsingleton_tensorProduct") the residue field is written on the left of the tensor product. Over the

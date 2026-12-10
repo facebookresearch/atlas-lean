@@ -14,8 +14,7 @@ such that $a_j\in I^j$ for $1\leq j\leq n$ and $p(u)=0$ on $M$.
 
 The pinned theorem [LinearMap.exists_monic_and_natDegree_eq_and_coeff_mem_pow_and_aeval_eq_zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Charpoly/LinearMap.lean#L206 "LinearMap.exists_monic_and_natDegree_eq_and_coeff_mem_pow_and_aeval_eq_zero") also specifies the degree: $n$ can be the least number
 of generators of $M$. Its coefficient bound at $T^k$ uses the natural-number exponent
-$\max(n-k,0)$ and thus imposes no extra condition above degree $n$. The ring may be the
-zero ring (where the zero polynomial is monic and has natural degree zero).
+$\max(n-k,0)$ and thus imposes no extra condition above degree $n$. The ring may be the zero ring.
 
 ## Sources
 
