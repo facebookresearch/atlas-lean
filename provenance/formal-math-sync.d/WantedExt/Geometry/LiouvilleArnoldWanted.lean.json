@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/LiouvilleArnoldWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "14276a832ab6d6eb41f037d3f336a35dc29a7d1a1686c64aec60494ddf159df8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993) Also: Move the definitions to MathlibExt/Geometry/LiouvilleArnold.lean (`E`, `idxP`, `idxQ`, `poissonBracket`, `IsLiouvilleIntegrable`, `levelSet`) and import them from there.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "0b28556816635a1195fcd3f0113274b91238e17333097776272f376aa0fc2ecf"}
+  ]
+}
