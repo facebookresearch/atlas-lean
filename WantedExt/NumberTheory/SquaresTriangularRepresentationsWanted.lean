@@ -83,7 +83,7 @@ public theorem triangularLogCoeff_small :
     triangularLogCoeff 1 = 1 ∧ triangularLogCoeff 2 = -1 / 2 ∧ triangularLogCoeff 3 = 4 / 3 := by
   refine ⟨?_, ?_, ?_⟩ <;>
   · rw [triangularLogCoeff]
-    decide +kernel
+    with_unfolding_all decide
 
 /-- **Composition formula for triangular representation numbers.** For an integer $k$, let $t_k(n)$
 be the coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. For
