@@ -39,13 +39,7 @@ $\mu_i$ be agent $i$'s maximin share, and let maximum Nash welfare allocations b
    which every maximum Nash welfare allocation gives some agent $i$ less than $c\,\mu_i$: maximum
    Nash welfare is not $c$-MMS for any constant $c > 0$ independent of $n$.
 
-The source proves 1 with $2n - 1$ goods $x, h_2, l_2, \dots, h_n, l_n$. With
-$\pi_n = 2/(1 + \sqrt{4n - 3})$ and a small $\varepsilon' > 0$, agent $1$ values $x$ at $1$, every
-$h_j$ at $1/\pi_n - \varepsilon'$ and every $l_j$ at $\pi_n - \varepsilon'$, and agent $j \ge 2$
-values $h_j$ at $1/(\pi_n + 1)$, $l_j$ at $\pi_n/(\pi_n + 1)$ and the other goods at $0$. The
-only maximum Nash welfare allocation gives $x$ to agent $1$ and $h_j$ and $l_j$ to agent $j$, and
-agent $1$'s maximin share is at least $1/\pi_n - (n - 1)\varepsilon'$. Item 2 follows from 1, as
-$2/(1 + \sqrt{4n - 3})$ tends to $0$.
+For the construction witnessing tightness, see the proof of Theorem 4.1 in the source below.
 
 Source's version: the source states 1 for its maximum Nash welfare solution, which first chooses a
 largest set of agents that some allocation makes simultaneously positive and then the largest
