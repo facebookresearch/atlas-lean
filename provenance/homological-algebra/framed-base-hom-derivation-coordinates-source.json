@@ -1,0 +1,119 @@
+{
+  "kind": "Actual BaseHom spaces and native derivation coordinates",
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomAffineComposition.lean",
+      "blob": "b322cbc4d5c9dcd990a7036974c60ba012f6b5d9",
+      "sha256": "49f7da4f529730416d7b841a97b68c9d1c92426cdc8cc25f62fb9acf73afd92d",
+      "bytes": 6312,
+      "lines": 137,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomAffineCoordinates.lean",
+      "blob": "553d0ba332df7bcb4dfdaf4770bbc405040f791f",
+      "sha256": "0c02be6088fa9c01622065957479e0de53e389505fee46fdf35ff81820d25d1c",
+      "bytes": 6789,
+      "lines": 140,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomBaseNaturality.lean",
+      "blob": "90aac222f340c8a02f03ddd109258fe24f9ef06c",
+      "sha256": "5043b84e018f91e2fe3d898a7bae8e8cb9d884c13c96263ce195190b740c4415",
+      "bytes": 7231,
+      "lines": 153,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomCoefficientNaturality.lean",
+      "blob": "0414fb1b31c481cc5b3ca76be06bf13e27e81554",
+      "sha256": "2bd0e29545a9afa4e5dbaf0a030aaab44a81e5fba02c997a4e3e5f822c2cd17e",
+      "bytes": 9828,
+      "lines": 197,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomDerivationEvaluation.lean",
+      "blob": "534bf07ab44520f7a60739bd6197d6d656334615",
+      "sha256": "23aa06b1c2902a0c4d5c9f1e16cd42ea119ef58e4b8c32d341adabbb83209e0a",
+      "bytes": 8215,
+      "lines": 165,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomDerivationTransport.lean",
+      "blob": "67aeca9215c7a3e3c6544c79d43ad78a5ebe4e5b",
+      "sha256": "893e04b13f6fc1daad6aa2e43ba5b6fde609343eec8e9e69b29c2a22cc7fafbd",
+      "bytes": 5532,
+      "lines": 117,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomFramedNaturality.lean",
+      "blob": "245bfc87bc29f3f006648a038a35d6313251abeb",
+      "sha256": "c09b4c0605c7ae28c42e5c1c7c515371d97c0895a4604a666de5d3d5ef840b18",
+      "bytes": 6636,
+      "lines": 147,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomIdentityComparison.lean",
+      "blob": "6992a26ea90202717f9c88d3ebdaaf7a86ae2c14",
+      "sha256": "1a399ec5e8f23f9d026a590892f305c7e5bd6edd7ffe959538244121f0c9d61f",
+      "bytes": 5041,
+      "lines": 122,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomTorsor.lean",
+      "blob": "b7c99a94bd4b9dd1123abb8eddde8744e487f0e3",
+      "sha256": "0368dd9148edc4b769e87c0f3ec3f2a1a2e218d54404405a40005ee8c0feb483",
+      "bytes": 9281,
+      "lines": 188,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomTorsorComposition.lean",
+      "blob": "dd19a69a307fc3a4f91a3cfd213727029e9e99a6",
+      "sha256": "a5cecab10d5ef73000f46ee08e54bf214f916c33505e015e6bc1e91fc2353ca9",
+      "bytes": 7440,
+      "lines": 138,
+      "producer": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/BaseHomUniversalMaps.lean",
+      "blob": "48a20b9bb73b788c489a9fdf56824eda9c617afc",
+      "sha256": "d1d3304467b0fbb804708f9771aaa2db572a4eca601c50a5b4662031a47f93d2",
+      "bytes": 4886,
+      "lines": 102,
+      "producer": true
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedBaseHomDerivationCoordinates.lean",
+      "blob": "94850e1204996aa9647eec94c6a2b59e2476f249",
+      "sha256": "971d06ad19b58b73123ae391bc47fca7a37c6a60fc78bcdc86fc995e80e8e52b",
+      "bytes": 14245,
+      "lines": 267,
+      "producer": false
+    }
+  ],
+  "all_new_API_files": 11,
+  "regression_client_files": 1,
+  "Lean_lines": 1873,
+  "independent_ground_ring_universe": true,
+  "arbitrary_base_and_coefficient_maps": true,
+  "actual_universal_comparison": "Existing basePullbackRelativeHomEquiv at public PullbackUniversal171, followed by existing pushoutHomEquiv.",
+  "existence_statement": "Actual maps exist iff the coefficient-pushout source and base-pullback target classes in Exalcomm agree.",
+  "no_D1_comparison_or_oracle_assumption": true,
+  "client": "Published native nonsplit ZMod4->ZMod2; polynomial base pullback has nonflat coefficients; noninjective reference translates to kernel2 and mixed composition retains both vectors.",
+  "public_provider_anchors": {
+    "Main37": "37b550938ca511bfa6eb51bc8715f532bc6cfa80",
+    "29213": "2a5f2ebad9ce1bb52ec16a52e6020a7cf4b225a4",
+    "29509": "160275fd4eb54fcf1727b36e67c9b45a448b4151",
+    "29524": "28a90d13929a15557634d89d23c99ca4b5815aa7",
+    "29745": "c4fed7f00d974f36658701526fc2ac2c6c5a1a6c",
+    "29863": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+  },
+  "Native": "New1873 source is uncompiled; published source-only torsor/Baer scope is not promoted."
+}
