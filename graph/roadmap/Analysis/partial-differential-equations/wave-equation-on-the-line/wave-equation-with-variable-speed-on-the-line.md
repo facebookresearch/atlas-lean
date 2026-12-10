@@ -21,6 +21,21 @@ $$
 ## Depends on
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the maximal solutions $\varphi_\cdot(x)$ and their intervals $J_x$.
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
+- [Maximal MFlow Domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-domain.md)
+
+## Proof depends on
+
+- [Composition of flow maps](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+
+## Expansion
+
+Attach transport along an autonomous flow and its inhomogeneous formula, Driver, Lemma 37.1 and Theorems 37.2 and 37.7(1), as used in Theorem 37.11.
 
 ## Sources
 
