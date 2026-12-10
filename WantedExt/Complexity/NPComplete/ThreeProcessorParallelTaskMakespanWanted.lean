@@ -24,9 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorParallelTaskMakespanDefs
 
 @[expose] public section
 
@@ -67,31 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the tasks `(pᵢ, sizeᵢ)` (processing time and size), one per entry, and the
-bound `K`. -/
-abbrev ThreeProcessorParallelTaskMakespanInstance := List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness: every task has a positive processing time and size `1`, `2` or `3`. -/
-def WellFormed (i : ThreeProcessorParallelTaskMakespanInstance) : Prop :=
-  ∀ t ∈ i.1, 0 < t.1 ∧ 1 ≤ t.2 ∧ t.2 ≤ 3
-
-/-- There are start times `s` such that every task completes by `K`, and at every time `t` the
-tasks running at `t` (`s j ≤ t < s j + p_j`) have total size at most `3`. -/
-def ThreeProcessorParallelTaskMakespanFeasible
-    (i : ThreeProcessorParallelTaskMakespanInstance) : Prop :=
-  ∃ s : Fin i.1.length → ℕ, (∀ j, s j + (i.1.get j).1 ≤ i.2) ∧
-    ∀ t : ℕ, ∑ j ∈ Finset.univ.filter (fun j => s j ≤ t ∧ t < s j + (i.1.get j).1),
-      (i.1.get j).2 ≤ 3
-
-open Classical in
-/-- `P3|size_i|Cmax` as a decision problem over bitstrings. -/
-noncomputable def threeProcessorParallelTaskMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeProcessorParallelTaskMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeProcessorParallelTaskMakespanFeasible i)
-  | none => false
 
 /-- **THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax` belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

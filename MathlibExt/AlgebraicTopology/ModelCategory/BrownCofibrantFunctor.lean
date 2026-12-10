@@ -91,9 +91,9 @@ theorem functor_weakEquivalence_of_copairFactorization (F : C ⥤ D)
   functor_weakEquivalence_of_trivialCofibrations_of_brownFactorization F hF
     (CofibrantBrownFactorization.mk' f d)
 
-/-- **Brown's lemma for a covariant functor.** If `F` sends every trivial cofibration
-with cofibrant source to a weak equivalence, then `F.map f` is a weak equivalence for each
-weak equivalence `f` between cofibrant objects. This uses Mathlib's chosen factorization. -/
+/-- **Brown's lemma for a covariant functor.** If `F` sends every trivial cofibration with cofibrant
+source to a weak equivalence, then `F.map f` is a weak equivalence for each weak equivalence `f`
+between cofibrant objects. -/
 theorem functor_weakEquivalence_of_trivialCofibrations (F : C ⥤ D)
     (hF : ∀ ⦃A B : C⦄ (j : A ⟶ B), IsCofibrant A → trivialCofibrations C j →
       weakEquivalences D (F.map j))

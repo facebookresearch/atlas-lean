@@ -1,5 +1,5 @@
 /-
-Copyright 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0.
 
 Adapted from Fermat's Last Theorem in Lean 4, revision
