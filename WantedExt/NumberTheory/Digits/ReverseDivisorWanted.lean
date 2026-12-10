@@ -25,10 +25,9 @@ claims below were checked numerically (all reverse
 divisors below `2 * 10^6`, and `P*` for the divisors
 of `99` against all multiples below `3 * 10^5`).
 
-Lemma 3, which uses the paper's Notation 1: `S_r = 10 9^r 89`
-(the basic quotient-9 reverse divisor `11 (10^{r+2} - 1)`), is proved in
+The quotient-nine case of Lemma 3, as used in the proof of Proposition 4, is proved in
 `MathlibExt.NumberTheory.Digits.ReverseDivisorReverseDivisorNineNonbasicBlocks`,
-which this module publicly imports.
+which this module publicly imports. The block is the paper's $S_r$ (Notation 1).
 Not stated (see the source audit table): Theorem 2 (the
 block structure of non-basic quotient-9 reverse
 divisors), whose printed form is not symmetric and
