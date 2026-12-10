@@ -21,6 +21,8 @@ Bellemare, Dabney and Munos's witness has states $x_1, x_2$ and actions $a_1, a_
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Greedy policies for a return-distribution function](../distributional-control/greedy-policies-for-return-distributions.md)
+- [Has Finite Moment](../has-finite-moment.md)
+- [Mean](../mean.md)
 
 ## Proof depends on
 

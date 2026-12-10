@@ -4,6 +4,10 @@ Let $G = (X, Y, A, B, \mu, V)$ be a two-prover one-round game. A finite-dimensio
 
 ## Depends on
 
+None.
+
+## Proof depends on
+
 - [Two-prover one-round game and its value](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 
 ## Sources

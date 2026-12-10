@@ -13,8 +13,6 @@ $$|J(U^*)| \le c_4 \frac{h^2}{\sqrt U}\Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bi
 
 with a constant $c_4$ depending only on $M$, $c_5 = \frac{2\pi^4}{3} M^{3/2}$ and $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
 
-Oesterlé's $J_1$ in (3.4.4) is not the $J_1(U)$ of [the evaluation of $J(U)$](residue-evaluation-of-j-proof/residue-evaluation-of-j.md).
-
 ## Remarks
 
 The source's claims beyond the statement above. Oesterlé's Proposition 1 (§3.4, p. 317) gives the value $c_4 = M/96$.

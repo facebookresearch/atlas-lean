@@ -8,3 +8,4 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Consistency, best string, equivalence and minimization of RNN language models are undecidable](undecidable-problems-for-rnn-language-models.md)
 - [Emptiness of two-layer transformers without positional encodings is undecidable](emptiness-of-two-layer-nope-transformers.md)
 - [Satisfiability of transformer encoders with hardmax attention is undecidable](satisfiability-of-hardmax-transformer-encoders.md)
+- [Mechanistic interpretability](mechanistic-interpretability/README.md)

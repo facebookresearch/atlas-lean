@@ -31,4 +31,4 @@ Word-hyperbolic groups (Gromov, *Hyperbolic groups*, 1987, §2): examples, and t
 
 - [Cannon’s spherical-boundary geometric action conclusion](cannon-geometric-action.md)
 
-- [A word-hyperbolic group with no geometric CAT(0) action](hyperbolic-group-without-geometric-cat-zero-action.md)
+- [A word-hyperbolic group with no geometric CAT(0) action, as a statement](hyperbolic-group-without-geometric-cat-zero-action.md)
