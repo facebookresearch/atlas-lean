@@ -1095,9 +1095,6 @@ of the predictors `f` of a class, with expected risks `R(i) = ∫ F i dP` and em
 an empty class, is a measurable function of the sample, then for every `δ ∈ (0, 1]`, with
 probability at least `1 - δ`, `H ≤ E[H] + L √(log (1 / δ) / (2 n))`.
 
-Source's version: Bach writes this bound with probability greater than `1 - δ`, for
-`δ ∈ (0, 1)` and a loss with values in `[0, ℓ∞]` on the support of the data.
-
 Source: F. Bach, *Learning Theory from First Principles*, MIT Press (2024), Section 4.4.1, p. 87
 of the author's PDF dated 26 May 2025 (the version read), applying McDiarmid's inequality
 (Section 1.2.2, Proposition 1.3, p. 13). Derived here: the bound with probability at least
@@ -1123,9 +1120,6 @@ the uniform deviations `H = sup_i (R(i) - R̂(i))` and `H' = sup_i (R̂(i) - R(i
 for an empty class, are measurable functions of the sample, then for every `δ ∈ (0, 1]`, with
 probability at least `1 - δ`, both `H ≤ E[H] + L √(log (2 / δ) / (2 n))` and
 `H' ≤ E[H'] + L √(log (2 / δ) / (2 n))`.
-
-Source's version: Bach writes this bound with probability greater than `1 - δ`, for
-`δ ∈ (0, 1)` and a loss with values in `[0, ℓ∞]` on the support of the data.
 
 Source: F. Bach, *Learning Theory from First Principles*, MIT Press (2024), Section 4.4.1, p. 87
 and its footnote 7 (the union bound over the two deviations), of the author's PDF dated
