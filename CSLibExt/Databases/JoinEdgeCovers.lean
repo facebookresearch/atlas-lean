@@ -41,19 +41,33 @@ variable {N A D : Type*}
 
 /-- **Named join hypergraph.** A finite set of relation names, with a finite heading (set of
 attributes) for each of those names. Relations are the edge labels: distinct names may have
-identical headings. The vertices are the attributes in at least one heading. -/
+identical headings. The vertices are the attributes in at least one heading.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §2, p. 1741 (relation names with finite sets of attributes, and
+schemas). -/
 structure JoinHypergraph (N A : Type*) where
   /-- Relation names occurring in the join. -/
   relations : Finset N
   /-- Attributes incident to a relation. -/
   heading : relations → Finset A
 
-/-- The vertex set of a named join hypergraph is the union of its relations' headings. -/
+/-- **Vertices of a join hypergraph.** The vertex set of a named join hypergraph is the union of
+its relations' headings.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §2, p. 1741 ($A_\sigma$, the union of the attribute sets of a
+schema $\sigma$). -/
 def JoinHypergraph.vertices [DecidableEq A] (H : JoinHypergraph N A) : Finset A :=
   H.relations.attach.biUnion H.heading
 
-/-- The distinct relation names of an expression built only from base relations and natural
-joins; for all other expressions the result is undefined. -/
+/-- **Relation names of a full natural join.** The distinct relation names of an expression built
+only from base relations and natural joins: a base relation $R$ gives $\{R\}$, and a join gives
+the union of the names of its two operands. Every other expression gives no set of names.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §2, pp. 1741–1742 (the schema $\{R_1,\dots,R_m\}$ of a join
+query, and join plans as terms built from relation names and binary joins). -/
 def Expr.fullJoinRelations? [DecidableEq N] : Expr N A D → Option (Finset N)
   | .rel r => some {r}
   | .join p q => return (← p.fullJoinRelations?) ∪ (← q.fullJoinRelations?)
@@ -62,7 +76,10 @@ def Expr.fullJoinRelations? [DecidableEq N] : Expr N A D → Option (Finset N)
 /-- **Hypergraph of a full natural join.** Given a database schema, a relational expression made
 only of named relations and binary natural joins yields the family of headings of its distinct
 relation names. Repeated uses of one name count once; different names remain separate even when
-their headings agree. Any other operator, including a projection, yields no hypergraph. -/
+their headings agree. Any other operator, including a projection, yields no hypergraph.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §2, p. 1741 (the hypergraph $H(Q)$ of a join query $Q$). -/
 def Expr.joinHypergraph? [DecidableEq N] (sch : N → Finset A) (q : Expr N A D) :
     Option (JoinHypergraph N A) := q.fullJoinRelations?.map fun rs => ⟨rs, fun r => sch r⟩
 
@@ -79,8 +96,13 @@ private theorem Expr.schema_of_joinNames [DecidableEq N] [DecidableEq A] (sch : 
     simp [schema, ihp hs, ihq ht, Finset.union_biUnion]
   | _ => simp [fullJoinRelations?] at hq
 
-/-- Whenever a full natural join yields a hypergraph, its inferred output schema is precisely
-the vertex set. In particular an unused ambient attribute imposes no cover constraint. -/
+/-- **The output heading is the vertex set.** Whenever a full natural join yields a hypergraph,
+its inferred output schema is precisely the vertex set. In particular an unused ambient attribute
+imposes no cover constraint.
+
+Source: Derived here. In A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for
+Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §2, p. 1741, the answer of a join query
+$Q$ is an $A_Q$-relation, and $A_Q$ is the vertex set of $H(Q)$. -/
 theorem Expr.schema_of_joinHypergraph? [DecidableEq N] [DecidableEq A] {sch : N → Finset A}
     {q : Expr N A D} {H : JoinHypergraph N A} (hq : q.joinHypergraph? sch = some H) :
     q.schema sch = some H.vertices := by
@@ -91,29 +113,48 @@ namespace JoinHypergraph
 
 variable [DecidableEq A] (H : JoinHypergraph N A)
 
-/-- An integral edge cover is a set of relation names whose headings cover every vertex of the
-join hypergraph. -/
+/-- **Integral edge covers of a join.** An integral edge cover is a set of relation names whose
+headings cover every vertex of the join hypergraph.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §1, p. 1739 (edge covers of a hypergraph). -/
 def IsEdgeCover (C : Finset H.relations) : Prop := H.vertices ⊆ C.biUnion H.heading
 
-/-- The integral edge cover number is the minimum cardinality of a set of relations covering
-all attributes of the join. -/
+/-- **Integral edge cover number of a join.** The integral edge cover number is the minimum
+cardinality of a set of relations covering all attributes of the join.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §1, p. 1739 (the edge cover number $\rho(H)$, and
+$\rho(Q)=\rho(H(Q))$). -/
 noncomputable def edgeCoverNumber : ℕ := sInf (Finset.card '' {C | H.IsEdgeCover C})
 
-/-- The integral edge cover number is attained, and no edge cover uses fewer relations. -/
+/-- **Attainment of the integral edge cover number.** The integral edge cover number is attained,
+and no edge cover uses fewer relations.
+
+Source: Derived from the definition of the edge cover number in A. Atserias, M. Grohe and D. Marx,
+*Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §1,
+p. 1739. -/
 theorem isLeast_edgeCoverNumber :
     IsLeast (Finset.card '' {C | H.IsEdgeCover C}) H.edgeCoverNumber := by
   have h : (Finset.card '' {C | H.IsEdgeCover C}).Nonempty :=
     ⟨_, H.relations.attach, fun _ ha => ha, rfl⟩
   exact ⟨Nat.sInf_mem h, fun _ => Nat.sInf_le⟩
 
-/-- A fractional edge cover assigns a nonnegative real weight to each relation. For every
-attribute in the union of the headings, the weights of the incident relations must sum to at
-least one. -/
+/-- **Fractional edge covers of a join.** A fractional edge cover assigns a nonnegative real
+weight to each relation. For every attribute in the union of the headings, the weights of the
+incident relations must sum to at least one.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §3.1, LP (3.1); revised manuscript, 29 June 2013, p. 6. -/
 def IsFractionalEdgeCover (w : H.relations → ℝ) : Prop :=
   0 ≤ w ∧ ∀ a ∈ H.vertices, 1 ≤ ∑ r with a ∈ H.heading r, w r
 
-/-- The fractional edge cover number is the minimum total weight of a fractional edge cover of
-the named join hypergraph. -/
+/-- **Fractional edge cover number of a join.** The fractional edge cover number is the minimum
+total weight of a fractional edge cover of the named join hypergraph.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §3.1, p. 1742 ($\rho^*(Q)$, the cost of an optimal solution of
+LP (3.1)). -/
 noncomputable def fractionalEdgeCoverNumber : ℝ :=
   sInf ((fun w => ∑ r, w r) '' {w | H.IsFractionalEdgeCover w})
 
@@ -137,9 +178,13 @@ private theorem clip_feasible {w : H.relations → ℝ} (hw : H.IsFractionalEdge
       _ = ∑ r ∈ I, min (w r) 1 := Finset.sum_congr rfl fun r hr =>
         (min_eq_left (le_of_not_ge fun hwr => h ⟨r, hr, hwr⟩)).symm
 
-/-- The fractional edge cover number is attained by nonnegative real relation weights, and
-bounds the cost of every feasible assignment from below. No nonempty-heading or nonempty-query
-hypothesis is required. -/
+/-- **Attainment of the fractional edge cover number.** The fractional edge cover number is
+attained by nonnegative real relation weights, and bounds the cost of every feasible assignment
+from below. No nonempty-heading or nonempty-query hypothesis is required.
+
+Source: Derived from the definition of the fractional edge cover number in A. Atserias, M. Grohe and
+D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013),
+1737–1767, §3.1, p. 1742. -/
 theorem isLeast_fractionalEdgeCoverNumber :
     IsLeast ((fun w => ∑ r, w r) '' {w | H.IsFractionalEdgeCover w})
       H.fractionalEdgeCoverNumber := by
@@ -162,15 +207,23 @@ theorem isLeast_fractionalEdgeCoverNumber :
       (Finset.sum_le_sum fun _ _ => min_le_left ..)
   rwa [fractionalEdgeCoverNumber, least.csInf_eq]
 
-/-- The triangle join has relations $R[A,B]$, $S[B,C]$, $T[C,A]$. Numbering the names and
-attributes cyclically from zero, relation $i$ has heading $\{i,i+1\}$ modulo three. -/
+/-- **The triangle join.** The triangle join has relations $R[A,B]$, $S[B,C]$, $T[C,A]$.
+Numbering the names and attributes cyclically from zero, relation $i$ has heading $\{i,i+1\}$
+modulo three.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §1, p. 1738 (the query $R(a,b)\bowtie S(b,c)\bowtie T(c,a)$). -/
 def triangle : JoinHypergraph (Fin 3) (Fin 3) where
   relations := Finset.univ
   heading r := {r.val, r.val + 1}
 
-/-- The triangle join has integral edge cover number two and fractional edge cover number
-three halves. Two relations suffice but no one does. Half weight on every relation is feasible;
-summing the three attribute inequalities counts every relation twice. -/
+/-- **Edge cover numbers of the triangle join.** The triangle join has integral edge cover number
+$2$ and fractional edge cover number $3/2$. Two relations suffice but no one does. Half weight on
+every relation is feasible; summing the three attribute inequalities counts every relation twice.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §1 (triangle example and fractional covers); revised manuscript,
+29 June 2013, pp. 2–3. -/
 theorem triangle_coverNumbers : triangle.edgeCoverNumber = 2 ∧
     triangle.fractionalEdgeCoverNumber = 3 / 2 := by
   let r : triangle.relations := ⟨0, by decide⟩
@@ -211,9 +264,13 @@ theorem triangle_coverNumbers : triangle.edgeCoverNumber = 2 ∧
 
 end JoinHypergraph
 
-/-- For a full natural join, the pair consisting of the minimum integral cover size and the
-minimum fractional cover weight of its named hypergraph. Expressions outside the fragment of
-base relations and natural joins have no such pair. -/
+/-- **Edge cover numbers of a full natural join.** For a full natural join, the pair
+$(\rho,\rho^*)$ of the integral and fractional edge cover numbers of its named hypergraph.
+Expressions outside the fragment of base relations and natural joins have no such pair.
+
+Source: A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM
+J. Comput. 42(4) (2013), 1737–1767, §1, p. 1739 ($\rho(Q)=\rho(H(Q))$ and
+$\rho^*(Q)=\rho^*(H(Q))$). -/
 noncomputable def Expr.edgeCoverNumbers? [DecidableEq N] [DecidableEq A] (sch : N → Finset A)
     (q : Expr N A D) : Option (ℕ × ℝ) :=
   (q.joinHypergraph? sch).map fun H => (H.edgeCoverNumber, H.fractionalEdgeCoverNumber)
