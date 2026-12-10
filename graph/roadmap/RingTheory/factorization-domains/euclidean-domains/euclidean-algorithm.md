@@ -1,8 +1,6 @@
 # The Euclidean algorithm for a pair of elements
 
-Let $R$ be a Euclidean domain with decidable equality and chosen remainder operation
-$r(b,a)$ for division of $b$ by $a$. The Euclidean algorithm selects a greatest common
-divisor by the recursion
+In a classical Euclidean domain, choose quotients and remainders for nonzero divisors. Write $r(b,a)$ for the chosen remainder when dividing $b$ by $a$. The Euclidean algorithm is given by the following recursion:
 
 $$
 G(a,b)=
@@ -12,9 +10,11 @@ G(r(b,a),a),&a\ne0.
 \end{cases}
 $$
 
-The first argument decreases in the well-founded remainder relation in the recursive
-case. The stopping value is the element returned, with no further normalization by a unit;
-in particular $G(0,0)=0$.
+The zero first argument is the stopping test, and the algorithm returns the current second argument without unit normalization.
+
+## Remarks
+
+In [EuclideanDomain.gcd](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Defs.lean#L180 "EuclideanDomain.gcd") equality is decidable and recursive calls decrease for the structure's well-founded remainder relation. The divisor properties of the result are given by [EuclideanDomain.gcd_dvd](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Basic.lean#L136 "EuclideanDomain.gcd_dvd") and [EuclideanDomain.dvd_gcd](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Basic.lean#L156 "EuclideanDomain.dvd_gcd").
 
 ## Sources
 

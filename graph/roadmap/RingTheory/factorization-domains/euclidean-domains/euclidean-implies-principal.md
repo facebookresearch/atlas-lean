@@ -1,13 +1,16 @@
 # Euclidean division makes all ideals principal
 
-Let $R$ be a Euclidean domain, with remainder decrease measured by its well-founded
-relation. For every ideal $I$ of $R$ there is an element $d\in R$ such that
+Let $R$ be a classical Euclidean domain in the sense of [A natural-number Euclidean function on an integral domain](euclidean-division.md). Every ideal $I$ of $R$ has a generator $d\in R$, so
 
 $$
 I=(d)=\{rd:r\in R\}.
 $$
 
 This includes $I=(0)$.
+
+## Remarks
+
+In [EuclideanDomain.instIsPrincipalIdealRing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PrincipalIdealDomain.lean#L286 "EuclideanDomain.instIsPrincipalIdealRing") the division structure may use a well-founded relation rather than a natural-number function.
 
 ## Sources
 
