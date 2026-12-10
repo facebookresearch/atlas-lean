@@ -23,6 +23,7 @@ Builds on [Kapranov's theorem](../../varieties-and-projective-geometry/tropical-
 - [Worked capstone: tropicalization of the plane line $x + y + 1 = 0$](plane-line-tropicalization-capstone.md)
 - [Worked capstone: exact balancing of the tropical plane line](plane-line-exact-balancing-verification.md)
 - [Worked capstone: Berkovich skeleton of the plane line and the Gauss point](plane-line-berkovich-skeleton-and-gauss-point.md)
-- [Archimedean amoeba of a complex Laurent polynomial](complex-amoeba-of-a-laurent-polynomial.md)
+- [Archimedean amoeba of a Laurent polynomial](archimedean-amoeba-of-a-laurent-polynomial.md)
+- [Convexity of amoeba complement components](convexity-of-amoeba-complement-components.md)
 - [Hypothesis-removal check: nonempty interior of the Archimedean amoeba of $x + y + 1 = 0$](plane-line-amoeba-nonempty-interior-check.md)
 - [Bergman's logarithmic limit-set theorem (amoeba-to-tropicalization bridge)](bergman-maslov-logarithmic-limit-set-theorem.md)

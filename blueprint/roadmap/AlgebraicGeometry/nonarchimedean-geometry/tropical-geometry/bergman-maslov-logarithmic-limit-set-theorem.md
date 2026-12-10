@@ -13,13 +13,15 @@ $$\mathcal{A}_\infty(X) = \lim_{t \to \infty} \frac{1}{\log t}\, \mathcal{A}(X) 
 ## Depends on
 
 - [Berkovich formulation of the Fundamental Theorem of Tropical Geometry](surjectivity-and-berkovich-fundamental-theorem.md)
-- [Archimedean amoeba of a complex Laurent polynomial](complex-amoeba-of-a-laurent-polynomial.md)
+- [Archimedean amoeba of a Laurent polynomial](archimedean-amoeba-of-a-laurent-polynomial.md)
+- [Convexity of amoeba complement components](convexity-of-amoeba-complement-components.md)
 
 ## Proof depends on
 
 - [Bieri–Groves theorem](bieri-groves-theorem.md)
 - [Berkovich formulation of the Fundamental Theorem of Tropical Geometry](surjectivity-and-berkovich-fundamental-theorem.md)
-- [Archimedean amoeba of a complex Laurent polynomial](complex-amoeba-of-a-laurent-polynomial.md)
+- [Archimedean amoeba of a Laurent polynomial](archimedean-amoeba-of-a-laurent-polynomial.md)
+- [Convexity of amoeba complement components](convexity-of-amoeba-complement-components.md)
 
 ## Sources
 

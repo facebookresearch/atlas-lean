@@ -13,12 +13,14 @@ $$\mathcal{A}(x + y + 1) = \left\{ (u, w) \in \mathbb{R}^2 : e^u + e^w \ge 1,\; 
 
 ## Depends on
 
-- [Archimedean amoeba of a complex Laurent polynomial](complex-amoeba-of-a-laurent-polynomial.md)
+- [Archimedean amoeba of a Laurent polynomial](archimedean-amoeba-of-a-laurent-polynomial.md)
+- [Convexity of amoeba complement components](convexity-of-amoeba-complement-components.md)
 - [Worked capstone: tropicalization of the plane line $x + y + 1 = 0$](plane-line-tropicalization-capstone.md)
 
 ## Proof depends on
 
-- [Archimedean amoeba of a complex Laurent polynomial](complex-amoeba-of-a-laurent-polynomial.md)
+- [Archimedean amoeba of a Laurent polynomial](archimedean-amoeba-of-a-laurent-polynomial.md)
+- [Convexity of amoeba complement components](convexity-of-amoeba-complement-components.md)
 - [Worked capstone: exact balancing of the tropical plane line](plane-line-exact-balancing-verification.md)
 
 ## Sources
