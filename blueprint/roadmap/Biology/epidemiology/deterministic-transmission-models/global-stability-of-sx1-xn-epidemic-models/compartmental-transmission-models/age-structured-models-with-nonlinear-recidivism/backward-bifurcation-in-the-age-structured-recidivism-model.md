@@ -1,6 +1,6 @@
 # Backward bifurcation in the age-structured recidivism model
 
-**Setting.** Take the age-structured susceptible–infectious–temporarily-recovered model with nonlinear recidivism ([threshold stability of the infection-free state](threshold-stability-of-the-infection-free-state-with-recidivism.md)): infection at rate $\beta(a)B$, removal from the infectious class at rate $\phi(a)+\gamma(a)$, and relapse of recovered individuals at rate $\rho(a)B$, where $B$ is the force of infection.
+**Setting.** Take the age-structured susceptible–infectious–temporarily-recovered model with nonlinear recidivism ([threshold stability of the infection-free state](local-stability-of-the-infection-free-state.md)): infection at rate $\beta(a)B$, removal from the infectious class at rate $\phi(a)+\gamma(a)$, and relapse of recovered individuals at rate $\rho(a)B$, where $B$ is the force of infection.
 
 **Theorem (existence).** If $\mathcal R_0>1$, the model has an endemic (non-uniform in age) steady-state distribution.
 
@@ -27,7 +27,8 @@ These conditions force $\mathcal R_C>1$ and $\rho>\phi+\gamma$: relapse must be 
 
 ## Depends on
 
-- [Threshold stability of the infection-free state in an age-structured recidivism model](threshold-stability-of-the-infection-free-state-with-recidivism.md)
+- [Local stability of the infection-free state](local-stability-of-the-infection-free-state.md)
+- [Global stability of the infection-free state](global-stability-of-the-infection-free-state.md)
 
 ## Expansion
 
