@@ -21,6 +21,10 @@ In particular, if $\gamma$ is closed, that is $\gamma(a) = \gamma(b)$, then $\in
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the maximum distance from the centre along the path (Theorem A.0.1).
 
+## Expansion
+
+Attach the interchange of uniform limits and path integrals (Beck et al., Proposition 7.3.6, pp. 109–110) and the vanishing of closed-path integrals of the monomials $(z - z_0)^k$ cited from Exercise 4.5.15, p. 77, used in the proof of Corollary 7.4.10.
+
 ## Sources
 
 - M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.10 (§7.4, p. 114); piecewise smooth paths and integrals along them as in Definition 1.4.11 (§1.4, pp. 13–14) and Definition 4.1.1 (§4.1, pp. 60–61), with the endpoint footnotes on pp. 14 and 61, <https://matthbeck.github.io/papers/complex.pdf>.

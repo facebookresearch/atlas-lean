@@ -13,6 +13,10 @@ Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \
 - [The sum of a power series is continuous on its disc of convergence](continuity-of-the-sum-of-a-power-series.md)
 - [Termwise integration of a power series along a path](termwise-integration-of-a-power-series-along-a-path.md): the closed-path conclusion.
 
+## Expansion
+
+Attach Morera's theorem in the form of Beck et al., Corollary 5.2.1, §5.2, p. 84, used in the proof of Theorem 8.1.1.
+
 ## Sources
 
 - M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.1 (§8.1, p. 120), <https://matthbeck.github.io/papers/complex.pdf>.

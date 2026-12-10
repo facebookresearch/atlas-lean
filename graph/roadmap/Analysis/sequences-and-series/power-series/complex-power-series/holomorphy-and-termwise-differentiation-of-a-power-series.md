@@ -22,6 +22,10 @@ Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \
 - [Termwise integration of a power series along a path](termwise-integration-of-a-power-series-along-a-path.md): interchange on an interior circle.
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md): for the comparison of radii.
 
+## Expansion
+
+Attach Cauchy's integral formula for the first derivative, Beck et al., Theorem 5.1.1, §5.1, p. 81, used twice in the proof of Theorem 8.1.2.
+
 ## Sources
 
 - M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.2 (§8.1, p. 121), <https://matthbeck.github.io/papers/complex.pdf>.

@@ -19,6 +19,10 @@ When $R = \infty$, the conditions $|z - z_0| < R$ and $r < R$ hold for every $z$
 - [Convergence at one point gives absolute convergence on the smaller disc](absolute-convergence-inside-a-point-of-convergence.md)
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
 
+## Expansion
+
+Attach the least-upper-bound property of $\mathbb{R}$ and absolute convergence implying convergence (Beck et al., Theorem 7.2.16), used in the proof of Theorem 7.4.3 on p. 112.
+
 ## Sources
 
 - M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 7.4.3 (§7.4, pp. 111–112), <https://matthbeck.github.io/papers/complex.pdf>.
