@@ -245,8 +245,7 @@ Source: introduced here, for the trading-cycles mechanisms of M. Pycia and M. U.
 Section 3.3, Definitions 2 and 3, requirements R1–R6 and the trading-cycles algorithm
 (pp. 296–298), which assume more houses than agents. The source states R6 without the condition
 `i' ≠ i`, which its account of R6 implies ("when an agent `i` is matched with a house controlled by
-`i'`") and without which no structure would be consistent with two agents or more and more houses
-than agents. -/
+`i'`"). -/
 def IsTradingCyclesMechanism [Fintype I] [DecidableEq I]
     (φ : (I → StrictTotalOrder H) → I ↪ H) : Prop :=
   ∃ cr : ControlRights I H, cr.IsConsistent ∧
