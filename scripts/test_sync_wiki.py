@@ -3910,7 +3910,7 @@ class ScopedRows(Vault):
         self.assertEqual(path.read_text(), json.dumps(self.about("Algebra/a.md")) + "\n" + last)
 
     def test_inserted_gives_the_bytes_insert_rows_writes_without_touching_the_links_file(self) -> None:
-        # The placement as a function of the text, for a tool that stages its writes (import_mathgraph): insert_rows
+        # The placement as a function of the text, for a tool that stages its writes (regroup_folder): insert_rows
         # writes exactly what it gives, for every kind of file, a file that is not there being the empty text. It
         # neither reads nor writes the links file, which here holds other bytes, nor changes the rows it is given.
         sync.LINKS.mkdir(parents=True)

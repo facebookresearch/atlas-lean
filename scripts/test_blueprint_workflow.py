@@ -121,8 +121,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # Where the build writes or fetches its outputs.
             *OUTPUTS,
             # The scripts the jobs run or import, and the files they read beside the wiki.
-            "scripts/generate_wiki.py", "scripts/sync_wiki.py", "scripts/import_mathgraph.py",
-            "scripts/check_public_references.py", "scripts/extract_v2_lean_dependencies.py",
+            "scripts/generate_wiki.py", "scripts/sync_wiki.py", "scripts/check_mathgraph_map.py",
+            "scripts/extract_v2_lean_dependencies.py",
             "scripts/dump_v2_dependencies.lean", "scripts/list_v2_modules.sh", "scripts/extract_mathlib_graph.py",
             "scripts/dump_mathlib_dependencies.lean", "scripts/check_blueprint_site.py", "scripts/next_task.py",
             "scripts/build_mathlib_pages.py", "scripts/mathlib_link.py", "scripts/mathlib_pages.css",
@@ -130,15 +130,14 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/card_moves.py",
             # Their tests.
             "scripts/test_generate_wiki_navigation.py", "scripts/test_generate_wiki_docstrings.py",
-            "scripts/test_sync_wiki.py", "scripts/test_graph_batch.py", "scripts/test_import_mathgraph.py",
+            "scripts/test_sync_wiki.py", "scripts/test_graph_batch.py", "scripts/test_check_mathgraph_map.py",
             "scripts/test_extract_v2_lean_dependencies.py", "scripts/test_extract_mathlib_graph.py",
             "scripts/test_check_blueprint_site_navigation.py", "scripts/test_site_chrome.py",
             "scripts/test_blueprint_workflow.py", "scripts/test_blueprint_taxonomy.py",
             "scripts/test_build_mathlib_pages.py", "scripts/test_pack_pages_site.py", "scripts/test_cards.py",
             "scripts/test_card_pages.py", "scripts/test_check_pages.py",
-            # The documents the build reads: the importer's tests compare the JSON schemas of the first with the
-            # importer's, and the Mathlib layer job copies the second into its artifact.
-            "docs/mathgraph-import.md", "docs/mathlib-layer.md",
+            # The document the build reads: the Mathlib layer job copies it into its artifact.
+            "docs/mathlib-layer.md",
             # The wiki, and what only a PR's build can check: the two ledgers, which its checks compare with the base
             # commit's, the wiki's moves and card retirements since the base, which the card check compares with the
             # move ledger, and its Mathlib source links, which it checks strictly.
@@ -154,11 +153,11 @@ class BlueprintWorkflowTests(unittest.TestCase):
         tests = self.step("Test the wiki scripts")["run"]
         for module in re.findall(r"scripts\.(test_\w+)", tests):
             self.assertIn(f"scripts/{module}.py", paths)
-        # So is every module of scripts/ the importer imports, whose tests run in this job (and, on a PR that skips the
-        # build, in the test job).
-        importer = (ROOT / "scripts" / "import_mathgraph.py").read_text()
-        modules = re.findall(r"(?m)^    from \. import (\w+)", importer)
-        self.assertIn("check_public_references", modules)
+        # So is every module of scripts/ the map check imports, whose tests run in this job (and, on a PR that skips
+        # the build, in the test job).
+        checker = (ROOT / "scripts" / "check_mathgraph_map.py").read_text()
+        modules = re.findall(r"(?m)^    from \. import (\w+)", checker)
+        self.assertIn("sync_wiki", modules)
         for module in modules:
             self.assertIn(f"scripts/{module}.py", paths)
         # A path that no longer exists would silently stop building the site. The card job's own test checks its files;
@@ -564,7 +563,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         self.assertEqual(step["env"], {"BASE_SHA": "${{ github.event.pull_request.base.sha || '' }}"})
         self.assertNotIn("merge_group", step["env"]["BASE_SHA"])
         self.assertNotIn("${{", step["run"])
-        # The importer imports Autoform: the step runs with the wiki tests' packages.
+        # The check imports Autoform: the step runs with the wiki tests' packages.
         def packages(script):
             return re.findall(r"--with (\S+)", script)
 
@@ -585,7 +584,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     calls = (root / "calls.txt").read_text().splitlines()
-                    command = "python scripts/import_mathgraph.py --check-map"
+                    command = "python scripts/check_mathgraph_map.py"
                     if base:
                         self.assertEqual(calls[0], f"git fetch --no-tags --depth=1 origin {base}")
                         self.assertTrue(calls[1].startswith("uv run --no-project"))

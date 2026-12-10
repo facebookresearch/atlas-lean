@@ -14,7 +14,7 @@ python -m unittest \
   scripts.test_generate_wiki_docstrings \
   scripts.test_sync_wiki \
   scripts.test_graph_batch \
-  scripts.test_import_mathgraph \
+  scripts.test_check_mathgraph_map \
   scripts.test_extract_v2_lean_dependencies \
   scripts.test_extract_mathlib_graph \
   scripts.test_check_blueprint_site_navigation \

@@ -2438,7 +2438,7 @@ def inserted(text: str, rows: list[dict]) -> str:
     comes last before its own (see row_order), wherever that row stands, as a links file need not be in path order, or
     ahead of every row if none does; every other character of *text* stays as it is, and an empty *text* gives the rows
     alone. It does not read or write the links file *text* comes from, nor change *text* or *rows*, so that a tool that
-    stages its writes, as import_mathgraph does, places rows as insert_rows does. Like insert_rows, it reads each row's
+    stages its writes, as regroup_folder does, places rows as insert_rows does. Like insert_rows, it reads each row's
     page with the links folder's current defaults (`_defaults.json`, see effective), from which a row may take its
     subject: the same *text* and *rows* are placed otherwise under other defaults."""
     lines, ends = records(text)

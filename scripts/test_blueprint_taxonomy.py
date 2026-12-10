@@ -39,9 +39,9 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         self.assertEqual(wrong, [])
 
     def test_every_subject_field_and_subfield_names_a_path_of_the_site_and_describes_itself(self):
-        # Each names a folder of the wiki and a page of the site, in the grammar of docs/mathgraph-import.md's page
-        # folders (a subject's capital also keeps it apart from the Mathlib pages' own `outside` page), and the
-        # generator reads its `description` (subject_tree), which may be empty.
+        # Each names a folder of the wiki and a page of the site, in the grammar of the import map's page folders
+        # (check_mathgraph_map.PAGE_DIR; a subject's capital also keeps it apart from the Mathlib pages' own `outside`
+        # page), and the generator reads its `description` (subject_tree), which may be empty.
         taxonomy = wiki.load_taxonomy()
 
         def named(component, grammar, spec, suffix=""):

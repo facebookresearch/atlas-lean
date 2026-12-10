@@ -335,7 +335,7 @@ lines count for nothing.
 
 A page may state a Mathlib declaration instead of an ATLAS one when the graph
 needs a result or concept only Mathlib proves: for a card, as a prerequisite of
-a planned page, or as an entry of a reviewed mathgraph manifest
+a planned page, or, formerly, as an entry of a reviewed mathgraph manifest
 ([mathgraph-import.md](../mathgraph-import.md)). Its row, in its subject's links
 file ([Placing pages](rules.md#placing-pages)), names Mathlib's repository in
 its Lean link and sets Autoform's `mathlib` flag:
@@ -377,8 +377,8 @@ names the new module: the bump updates the row in the same change.
 
 ## Pages imported from mathgraph
 
-`scripts/import_mathgraph.py` adds pages adapted from mathgraph, Jack McCarthy's
-graph of textbook results, from a manifest reviewed row by row
+`scripts/import_mathgraph.py`, now retired, added pages adapted from mathgraph,
+Jack McCarthy's graph of textbook results, from a manifest reviewed row by row
 ([mathgraph-import.md](../mathgraph-import.md)): planned pages, and
 [Mathlib-credited pages](#mathlib-credited-pages). Such a row records its origin
 under `org.atlas-wiki`, and a planned page also lists there each prerequisite
@@ -395,7 +395,7 @@ entries is a [node still to expand](rules.md#nodes-still-to-expand): it carries
 links. A Mathlib-credited page has no pending entries, `not_ready` or
 `## Expansion`.
 
-The importer never edits a page it imported again. An editor who links a
+The importer never edited a page it had imported. An editor who links a
 prerequisite under `## Depends on` or `## Proof depends on` removes its pending
 entry in the same change, and `## Expansion` and `not_ready` with the last one;
 no tool makes or checks that edit. After the import a page is edited like any
