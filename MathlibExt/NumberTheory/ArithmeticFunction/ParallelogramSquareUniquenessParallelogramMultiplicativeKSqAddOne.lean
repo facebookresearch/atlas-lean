@@ -56,6 +56,16 @@ private theorem aux_sq_of_small_prime_factors (f : ArithmeticFunction ℂ)
       fun q hq hqb => hall q hq (hqb.trans (dvd_mul_left b a))
     rw [hf.map_mul_of_coprime hab, iha ha', ihb hb', Nat.cast_mul, mul_pow]
 
+/-- If `f` is multiplicative and squares every positive power of each prime below the prime `p`,
+then `f (m ^ 2) = (m ^ 2) ^ 2` for `0 < m < p`. -/
+private theorem sq_at_sq_of_base_lt (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
+    {p : ℕ} (hp : p.Prime)
+    (hind : ∀ q s : ℕ, q.Prime → q < p → 1 ≤ s → f (q ^ s) = (q : ℂ) ^ (2 * s))
+    {m : ℕ} (hm0 : 0 < m) (hmp : m < p) :
+    f (m ^ 2) = ((m ^ 2 : ℕ) : ℂ) ^ 2 :=
+  aux_sq_of_small_prime_factors f hf hp hind (m ^ 2) fun _ hq hdiv =>
+    (Nat.le_of_dvd hm0 (hq.dvd_of_dvd_pow hdiv)).trans_lt hmp
+
 /-- **Parallelogram induction: the values at k² + 1 and 4k² + 1.**
 Let $f$ be a complex-valued multiplicative arithmetic function
 (so $f(0) = 0$) such that $f(m^2 + n^2) + f(m^2 - n^2) = 2f(m^2) + 2f(n^2)$ for all integers
@@ -109,12 +119,7 @@ public theorem parallelogram_multiplicative_k_sq_add_one (f : ArithmeticFunction
         omega
       · have hle : q ≤ 1 + j - 1 := Nat.le_of_dvd (by omega) h
         omega
-    have hksq : f ((1 + j) ^ 2) = ((((1 + j) ^ 2 : ℕ)) : ℂ) ^ 2 := by
-      apply aux_sq_of_small_prime_factors f hf hp hind
-      intro q hq hdiv
-      have hqk : q ∣ 1 + j := hq.dvd_of_dvd_pow hdiv
-      have hle : q ≤ 1 + j := Nat.le_of_dvd (by omega) hqk
-      omega
+    have hksq := sq_at_sq_of_base_lt f hf hp hind (m := 1 + j) (by omega) (by omega)
     rw [hkm1, hksq, hf.map_one] at hsum1
     have hle1 : 1 ≤ (1 + j) ^ 2 := Nat.one_le_pow 2 (1 + j) (by omega)
     rw [Nat.cast_sub hle1] at hsum1
@@ -147,18 +152,8 @@ public theorem parallelogram_multiplicative_k_sq_add_one (f : ArithmeticFunction
         omega
       · have hle : q ≤ 1 + j := Nat.le_of_dvd (by omega) h
         omega
-    have hsq2a : f ((2 * (1 + j) + 1) ^ 2) = ((((2 * (1 + j) + 1) ^ 2 : ℕ)) : ℂ) ^ 2 := by
-      apply aux_sq_of_small_prime_factors f hf hp hind
-      intro q hq hdiv
-      have hqd : q ∣ 2 * (1 + j) + 1 := hq.dvd_of_dvd_pow hdiv
-      have hle : q ≤ 2 * (1 + j) + 1 := Nat.le_of_dvd (by omega) hqd
-      omega
-    have hsq2b : f ((2 * j + 1) ^ 2) = ((((2 * j + 1) ^ 2 : ℕ)) : ℂ) ^ 2 := by
-      apply aux_sq_of_small_prime_factors f hf hp hind
-      intro q hq hdiv
-      have hqd : q ∣ 2 * j + 1 := hq.dvd_of_dvd_pow hdiv
-      have hle : q ≤ 2 * j + 1 := Nat.le_of_dvd (by omega) hqd
-      omega
+    have hsq2a := sq_at_sq_of_base_lt f hf hp hind (m := 2 * (1 + j) + 1) (by omega) (by omega)
+    have hsq2b := sq_at_sq_of_base_lt f hf hp hind (m := 2 * j + 1) (by omega) (by omega)
     rw [h8k, hsq2a, hsq2b] at hsum2
     have claim2 : f (4 * (1 + j) ^ 2 + 1) = ((4 * (1 + j) ^ 2 + 1 : ℕ) : ℂ) ^ 2 := by
       push_cast at hsum2 ⊢
