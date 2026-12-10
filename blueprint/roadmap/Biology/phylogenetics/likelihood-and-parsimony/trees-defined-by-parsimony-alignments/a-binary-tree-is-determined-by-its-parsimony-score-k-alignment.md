@@ -1,6 +1,6 @@
 # A binary tree is determined by its parsimony-score-k alignment
 
-**Setting.** For a binary phylogenetic $X$-tree $T$ with $n$ leaves and $k \ge 1$, let $A_k(T)$ be the set of binary characters on $X$ whose parsimony score on $T$ equals $k$, as defined in [the count of binary characters with parsimony score k](number-of-binary-characters-with-parsimony-score-k.md).
+**Setting.** For a binary phylogenetic $X$-tree $T$ with $n$ leaves and $k \ge 1$, let $A_k(T)$ be the set of binary characters on $X$ whose parsimony score on $T$ equals $k$, as defined in [the count of binary characters with parsimony score k](count-of-binary-characters-of-parsimony-score-k.md).
 
 **Theorem.** Let $k \ge 1$ and $n \ge 20k$. For binary phylogenetic $X$-trees $T, \widetilde T$ with $|X| = n$,
 
@@ -10,7 +10,8 @@ $$T = \widetilde T \iff A_k(T) = A_k(\widetilde T).$$
 
 ## Depends on
 
-- [Number of binary characters with parsimony score k on a binary tree](number-of-binary-characters-with-parsimony-score-k.md)
+- [Count of binary characters of parsimony score k](count-of-binary-characters-of-parsimony-score-k.md)
+- [Menger characterization of parsimony score](menger-characterization-of-parsimony-score.md)
 
 ## Proof sketch
 
