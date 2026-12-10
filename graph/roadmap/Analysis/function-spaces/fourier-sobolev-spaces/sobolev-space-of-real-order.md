@@ -1,12 +1,12 @@
 # The Fourier Sobolev space $H^s(\mathbb R^n)$
 
-Fix a real order $s$. Let $u$ be a continuous complex-linear functional on the Schwartz space $\mathcal S(\mathbb R^n)$. Then $u$ belongs to $H^s(\mathbb R^n)$ when its Fourier transform is represented by a function $g$ with the following weighted square integral finite:
+Fix $s\in\mathbb R$. The space $H^s(\mathbb R^n)$ consists of the continuous complex-linear functionals $u$ on $\mathcal S(\mathbb R^n)$ for which there is a measurable $g:\mathbb R^n\to\mathbb C$ satisfying both conditions below.
 
 $$
 \int_{\mathbb R^n}(1+|\xi|^2)^s |g(\xi)|^2\,d\xi < \infty.
 $$
 
-Here representation means that for every Schwartz test function $\varphi$,
+The second condition is that, for every $\varphi\in\mathcal S(\mathbb R^n)$,
 
 $$
 u(\widehat\varphi)=\int_{\mathbb R^n}g(\xi)\varphi(\xi)\,d\xi,
@@ -22,10 +22,7 @@ $$
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-
-## Expansion
-
-Attach the regular tempered distribution and distributional Fourier transform of Hunter–Nachtergaele, §11.2, Example 11.6, p. 292, and §11.6, Definition 11.30, p. 306.
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Sources
 

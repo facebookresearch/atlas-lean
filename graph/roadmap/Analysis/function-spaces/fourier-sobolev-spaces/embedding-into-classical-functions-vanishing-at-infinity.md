@@ -1,6 +1,6 @@
-# Embedding of $H^s(\mathbb R^n)$ into $C_0^k(\mathbb R^n)$
+# Embedding of $H^s(\mathbb R^n)$ into $C_\infty^k(\mathbb R^n)$
 
-Let $k\ge 0$ be an integer and let $s>k+n/2$. Every element $u$ of $H^s(\mathbb R^n)$ has a representative $v\in C_0^k(\mathbb R^n)$, and this embedding is continuous. There is a constant $C_{n,s}$ such that for every such $u$ and every multi-index $\alpha$ with $|\alpha|\le k$,
+Let $k\ge 0$ be an integer and let $s>k+n/2$. Every element $u$ of $H^s(\mathbb R^n)$ has a representative $v\in C_\infty^k(\mathbb R^n)$, and this embedding is continuous. There is a constant $C_{n,s}$ such that for every such $u$ and every multi-index $\alpha$ with $|\alpha|\le k$,
 
 $$
 \|\partial^\alpha v\|_\infty\le C_{n,s}\|u\|_{H^s}.
@@ -10,8 +10,8 @@ $$
 
 - [The Fourier Sobolev space $H^s(\mathbb R^n)$](sobolev-space-of-real-order.md)
 - [Weighted $L^2$ realization of $H^s(\mathbb R^n)$](weighted-fourier-realization.md)
-- [The spaces $C_0^k(\mathbb R^n)$](derivatives-vanishing-at-infinity.md)
-- [Mixed partial derivative](../sobolev-embedding-theorem/mixed-deriv.md)
+- [The spaces $C_\infty^k(\mathbb R^n)$](derivatives-vanishing-at-infinity.md)
+- [Mixed Partial](../../distributions/spaces-of-test-functions/mixed-partial.md)
 
 ## Proof depends on
 
