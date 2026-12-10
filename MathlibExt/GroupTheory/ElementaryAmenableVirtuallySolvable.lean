@@ -534,7 +534,7 @@ private theorem not_isSolvable_of_finiteIndex (N : Subgroup action.range) [N.Fin
     omega
 
 /--
-**Finitely presented elementary amenable groups need not be virtually solvable.** There is a
+**Negation of Kourovka Problem 16.52 (Linnell–Schick), as a statement.** There is a
 finitely presented elementary amenable group $G$ that is not solvable-by-finite: no subgroup of
 finite index in $G$ is solvable. This answers Kourovka Problem 16.52 (P. Linnell, T. Schick) in
 the negative.

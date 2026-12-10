@@ -214,7 +214,7 @@ private theorem minimal_le_diagonal {M : Subgroup Affine} (hM : IsMinimalNonNilp
   exact hne (Subtype.ext (SemidirectProduct.ext hv ht))
 
 /--
-**Permutability with minimal non-nilpotent subgroups does not force a nilpotent core quotient.**
+**Negation of Kourovka 17.56 on permuting minimal non-nilpotent subgroups, as a statement.**
 There exist a finite group $G$ and a subgroup $H$ of $G$ with $HM = MH$ (as sets of products) for
 every minimal non-nilpotent subgroup $M$ of $G$ such that the quotient $H/H_G$ is not nilpotent,
 where the normal core $H_G$ is the largest normal subgroup of $G$ contained in $H$.

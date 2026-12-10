@@ -240,8 +240,8 @@ private theorem dihedral_not_abelian : ¬ ∀ a b : DihedralGroup 4, a * b = b *
       DihedralGroup.sr 0 * DihedralGroup.r 1 := by decide
   exact hne (h _ _)
 
-/-- **Negative answer to Timoshenko's test rank question, part (a).** There is a set $W$ of laws
-in the free group $F_\mathbb{N}$ on countably many generators such that for every $r \ge 1$ the
+/-- **Negation of Timoshenko's test rank question, part (a), as a statement.** There is a set $W$ of
+laws in the free group $F_\mathbb{N}$ on countably many generators such that for every $r \ge 1$ the
 free $r$-generator group $G_r$ of the variety defined by $W$ has test rank $r$, but the variety is
 not abelian: some group in `Type` satisfying the laws $W$ is not abelian.
 
@@ -264,9 +264,9 @@ theorem testRankVarietyAbelian_refuted : ¬ testRankVarietyAbelian := by
   exact dihedral_not_abelian (h laws (fun r _ => free_hasTestRank r) (DihedralGroup 4)
     dihedral_satisfies)
 
-/-- **Negative answer to Timoshenko's test rank question, part (b).** There is a set of laws
-on countably many generators whose relatively free group of rank $r$ has test rank $r$ for every
-$r \ge 1$. No single positive exponent holds in every group of this variety, yet its groups
+/-- **Negation of Timoshenko's test rank question, part (b), as a statement.** There is a set of
+laws on countably many generators whose relatively free group of rank $r$ has test rank $r$ for
+every $r \ge 1$. No single positive exponent holds in every group of this variety, yet its groups
 are not exactly the abelian groups.
 
 The witness variety is defined by $[[x, y], z] = 1$ and $[x, y]^2 = 1$. The infinite cyclic group
