@@ -1,15 +1,8 @@
-# Real and complex measures on a measurable space
+# Vector measures, including real and complex measures
 
-Fix a set $X$ with σ-algebra $\mathcal S$ and take $\mathbb F$ to be $\mathbb R$ or $\mathbb C$. A scalar measure with these values is a function $\nu:\mathcal S\to\mathbb F$ such that for every sequence $(E_j)_{j\ge1}$ of pairwise disjoint members of $\mathcal S$ the scalar series converges and has the indicated sum:
-
-$$\sum_{j=1}^{\infty}\nu(E_j)=\nu\!\left(\bigcup_{j=1}^{\infty} E_j\right).$$
-
-The two choices of $\mathbb F$ define real and complex measures, respectively.
-
-## Depends on
-
-- [σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+Let $(X,\mathcal S)$ be a measurable space and let $V$ be an additive commutative monoid equipped with a topology. A $V$-valued vector measure is a function $\nu:\mathcal P(X)\to V$ with $\nu(\varnothing)=0$ and $\nu(A)=0$ for $A\notin\mathcal S$. For every sequence $(A_j)_{j\ge1}$ of pairwise disjoint measurable sets the sum of the values $\nu(A_j)$ converges unconditionally to $\nu(\bigcup_{j\ge1}A_j)$: the net of sums over finite sets of indices tends to this value.
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, definition 9.1, p. 256.
+- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, definition 9.1, p. 256 (real and complex measures on the σ-algebra).
+- The mathlib Community, [`MeasureTheory.VectorMeasure` at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Defs.lean#L49).

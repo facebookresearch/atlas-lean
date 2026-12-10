@@ -12,8 +12,7 @@ For every measurable space $(X,\mathcal S)$ and either scalar field $\mathbb F\i
 ## Proof depends on
 
 - [Absolute summability of a complex measure on disjoint sets](absolute-sum.md)
-- [Total variation on a measurable set](variation.md)
-- [Countable additivity of total variation](variation-is-measure.md)
+- [Total variation of a vector measure](variation.md)
 - [Is Finite Measure variation](../regular-total-variation-of-vector-signed-and-com/is-finite-measure-variation.md)
 - [Finite total variation of a complex measure](../regular-total-variation-of-vector-signed-and-com/is-finite-measure-variation-2.md)
 - [Monotonicity of a measure](../../measures/measures-and-countable-additivity/measures/measure-mono.md)

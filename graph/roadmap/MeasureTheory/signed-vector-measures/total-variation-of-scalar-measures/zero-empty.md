@@ -5,4 +5,4 @@ Let $X$ carry a σ-algebra and let $V$ be an additive commutative monoid equippe
 ## Sources
 
 - Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), Springer GTM 282 (2020), §9A, result 9.3(a), p. 257 (scalar case).
-- The mathlib Community, [the general statement at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Basic.lean#L49).
+- The mathlib Community, [`MeasureTheory.VectorMeasure.empty` at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Basic.lean#L49).

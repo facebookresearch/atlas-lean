@@ -6,7 +6,7 @@ $$(\nu+\eta)(E)=\nu(E)+\eta(E),\qquad (a\nu)(E)=a\nu(E).$$
 
 ## Depends on
 
-- [Real and complex measures on a measurable space](scalar-measure.md)
+- [Vector measures, including real and complex measures](scalar-measure.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Sources
