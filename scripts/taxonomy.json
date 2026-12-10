@@ -28440,6 +28440,7 @@
   "WantedExt/ComputerScience/StringAttractorsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures", "folder": "string-attractors-and-repetitiveness-measures"},
   "WantedExt/ComputerScience/StrongMonadWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
+  "WantedExt/ComputerScience/SubmodularityWanted": {"to": "ComputerScience/greedy-algorithms-and-matroids", "title": "Submodular Maximization and Oracle Complexity"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "CSLibExt/Algorithms/Lean/DataStructures/UnmarkedSuffixTree": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "CSLibExt/Algorithms/Lean/MDP/AverageReward": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Markov decision processes"},
