@@ -20,9 +20,9 @@ import Mathlib.Tactic.Linarith
 # Some sets of positive density lack vanishing signed unit fraction sums
 
 The second question of Erdős Problem 318 asks whether every set of positive integers with positive
-natural density has property `P₁`. It does not: the odd numbers together with `2` have density
-`1/2`, and with `f(2) = -1` and `f = 1` on the odd numbers, a sum containing `1/2` has an even
-reduced denominator while every other sum is positive.
+natural density has property $P_1$. The odd numbers together with $2$ have density $1/2$. Give $2$
+sign $-1$ and every odd number sign $1$. For a finite nonempty subset containing $2$, the signed sum
+has even reduced denominator; if the subset omits $2$, all its terms are positive.
 
 ## Main results
 
@@ -31,9 +31,10 @@ reduced denominator while every other sum is positive.
 
 ## References
 
-* T. F. Bloom, Erdős Problems, Problem #318, https://www.erdosproblems.com/318 (the observation
-  that the property fails for any set containing exactly one even number, credited there to
-  Erdős by Sattler).
+* T. F. Bloom, Erdős Problems, Problem #318, https://www.erdosproblems.com/318. The Erdős Problems
+  record (page read 10 December 2026) notes that the claim fails for some sets of positive density,
+  indeed for any such set containing exactly one even number, an observation credited there to Erdős
+  via Sattler [Sa82].
 -/
 
 @[expose] public section
