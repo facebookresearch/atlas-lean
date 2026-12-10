@@ -28,7 +28,7 @@ example {n : ℕ} (hn : 3 ≤ n) :
     classes n .eventuallyPerfect ⊂ classes n .eventuallyQ ∧
     classes n .eventuallyStrong ⊂ classes n .eventuallyWeak := by
   have hpos : 0 < n := by omega
-  simp [classes, ssubset_iff_subset_not_subset, detectors_subset_iff hpos,
+  simp [classes, ssubset_iff_subset_not_superset, detectors_subset_iff hpos,
     allObservers, allTargets, perpetual, hn]
 
 -- All eight accuracy arrows are already proper at two, without an upper bound on n.
@@ -39,11 +39,11 @@ example {n : ℕ} (hn : 2 ≤ n) :
     classes n .q ⊂ classes n .weak ∧ classes n .q ⊂ classes n .eventuallyQ ∧
     classes n .weak ⊂ classes n .eventuallyWeak ∧ classes n .eventuallyQ ⊂ classes n .eventuallyWeak := by
   have hpos : 0 < n := by omega
-  simp [classes, ssubset_iff_subset_not_subset, detectors_subset_iff hpos,
+  simp [classes, ssubset_iff_subset_not_superset, detectors_subset_iff hpos,
     allObservers, allTargets, perpetual, hn]
 
 example : classes 1 .perfect ⊂ classes 1 .eventuallyPerfect := by
-  simp [classes, ssubset_iff_subset_not_subset, detectors_subset_iff (by decide : 0 < 1),
+  simp [classes, ssubset_iff_subset_not_superset, detectors_subset_iff (by decide : 0 < 1),
     allObservers, allTargets, perpetual]
 
 -- Suspect process 0 only at tick 0, and process 1 only at tick 1. This history leaves a
