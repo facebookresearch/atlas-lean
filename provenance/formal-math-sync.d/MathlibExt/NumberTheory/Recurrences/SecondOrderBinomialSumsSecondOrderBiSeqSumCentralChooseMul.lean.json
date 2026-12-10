@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/SecondOrderBinomialSumsSecondOrderBiSeqSumCentralChooseMul.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "664dd6f9f26d31dda4dc6e617534fc996e18c2fb4884334a938c9bfe4f23f13e", "rationale": "Move and prove the weighted two-sided binomial identities from WantedExt/NumberTheory/Recurrences/SecondOrderBinomialSumsWanted.lean, reusing the central-binomial machinery. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

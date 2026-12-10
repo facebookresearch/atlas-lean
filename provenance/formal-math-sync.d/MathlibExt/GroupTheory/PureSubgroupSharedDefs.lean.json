@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/PureSubgroupSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7434049e498ecdfdf7c8a0eef762d0ef5da237e0a67527df8ca6b85f6e271bf7", "rationale": "Moved `IsPureSubgroup` from WantedExt/GroupTheory/PureSubgroupShared.lean, preserving their names and definitions."}
-  ]
-}

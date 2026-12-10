@@ -22,7 +22,8 @@ set_option autoImplicit false
 
 open scoped ENNReal
 
-/-- For summable weights, zero-centered mass agrees with the existing real lattice mass. -/
+/-- **Zero-centered Gaussian mass equals the real lattice mass.**
+For summable weights, zero-centered mass agrees with the real lattice mass. -/
 theorem gaussianMass_zero {n : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (Fin n))) (s : ℝ)
     (h : Summable (fun x : L => gaussianFunction s 0 (x : EuclideanSpace ℝ (Fin n)))) :
     gaussianMass s 0 (L : Set (EuclideanSpace ℝ (Fin n))) =

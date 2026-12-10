@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/DiameterPairsCountErdosProblem223HighDimDiameterPairsAsymptoticHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f08bfa932602dc8c9c8f0f73608834eed555abf2d8836c9de62cd33c6826ce6", "rationale": "Moved `unitPairCount`, `highDimDiameterPairsAsymptotic` from WantedExt/Geometry/DiameterPairsCountErdosProblem223Wanted.lean when `highDimDiameterPairsAsymptotic_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

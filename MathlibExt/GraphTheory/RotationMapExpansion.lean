@@ -69,7 +69,8 @@ private theorem abs_eigenvalue_le_bound {V L : Type*} [Fintype V] [Fintype L]
   have hs : t ^ 2 ≤ c ^ 2 := (mul_le_mul_iff_left₀ hp).mp hb
   simpa only [abs_of_nonneg hc.1] using (sq_le_sq).mp hs
 
-/-- For a regular multigraph on at least two vertices with positive degree, the absolute
+/-- **Absolute spectral expansion as the largest eigenvalue modulus on mean-zero functions.**
+For a regular multigraph on at least two vertices with positive degree, the absolute
 spectral expansion is the largest modulus of an eigenvalue of the normalized walk restricted
 to the functions of uniform mean zero.
 

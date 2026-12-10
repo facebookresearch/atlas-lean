@@ -19,21 +19,21 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import WantedExt.Dynamics.CremerCriticalPointAccessibleAMR52Problem0030Wanted
+public import MathlibExt.Dynamics.QuadraticCremerShared
 
 @[expose] public section
 
 namespace MathlibExt.Dynamics.SiegelJuliaLocallyConnectedAMR52Problem0034Wanted
 
 /-!
-Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
-Problems on local connectivity, Problem 9,
+Source: J. Milnor, Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems
+in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209, Problem 9,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300034
 (`AMR-052-0034`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `P_α`, its filled Julia set, its Julia set (the boundary of the filled Julia set) and Cremer
 parameters are imported from
-`WantedExt/Dynamics/CremerCriticalPointAccessibleAMR52Problem0030Wanted.lean`. As in the source,
+`MathlibExt/Dynamics/QuadraticCremerShared.lean`. As in the source,
 `P_α` is a Siegel polynomial when `α` is irrational and `P_α` is holomorphically linearizable at
 `0`, i.e. `0` is not a Cremer point. Local connectivity is that of the Julia set as a subspace of
 `ℂ`; 'almost every `α`' is for Lebesgue measure on `ℝ` (`P_α` depends only on `α mod 1`). The
@@ -60,13 +60,14 @@ def juliaSetLocallyConnectedAlmostEvery : Prop :=
 
 /--
 Resolved true: Petersen proves that for every `α` of bounded type (for instance the golden mean)
-`P_α` is a Siegel polynomial whose Julia set is locally connected. Source: J. Milnor (ed.), Problems
-in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209, Problems on local connectivity,
-Problem 9, https://www.math.stonybrook.edu/open-problems-dynamical-systems; resolution: C. L.
-Petersen, Local connectivity of some Julia sets containing a circle with an irrational rotation,
-Acta Math. 177 (1996), 163-224, main theorem (Zbl 0884.30020): for θ of constant (bounded) type, the
-Julia set of P_θ(z) = e^{2πiθ} z + z², which has a Siegel disc around 0, is locally connected and
-has Lebesgue measure zero; e.g. θ = (√5 - 1)/2, https://doi.org/10.1007/BF02392621.
+`P_α` is a Siegel polynomial whose Julia set is locally connected. Source: J. Milnor, Problems on
+local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems in holomorphic dynamics (Stony
+Brook, 1992), arXiv:math/9205209, Problem 9,
+https://www.math.stonybrook.edu/open-problems-dynamical-systems; resolution: C. L. Petersen, Local
+connectivity of some Julia sets containing a circle with an irrational rotation, Acta Math. 177
+(1996), 163-224, main theorem (Zbl 0884.30020): for θ of constant (bounded) type, the Julia set of
+P_θ(z) = e^{2πiθ} z + z², which has a Siegel disc around 0, is locally connected and has Lebesgue
+measure zero; e.g. θ = (√5 - 1)/2, https://doi.org/10.1007/BF02392621.
 -/
 public theorem_wanted siegelJuliaSetLocallyConnectedExample_holds :
     siegelJuliaSetLocallyConnectedExample
@@ -74,13 +75,14 @@ public theorem_wanted siegelJuliaSetLocallyConnectedExample_holds :
 /--
 Resolved true: Petersen and Zakeri prove that the Julia set of `P_α` is locally connected (and of
 measure zero) whenever the continued fraction digits of `α` satisfy `log a_n = O(√n)`, which holds
-for Lebesgue almost every `α`. Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony
-Brook, 1992), arXiv:math/9205209, Problems on local connectivity, Problem 9,
-https://www.math.stonybrook.edu/open-problems-dynamical-systems; resolution: C. L. Petersen and S.
-Zakeri, On the Julia set of a typical quadratic polynomial with a Siegel disk, Ann. of Math. 159
-(2004), 1-52, main theorem (Zbl 1069.37038): if the continued fraction digits a_n of θ satisfy log
-a_n = O(√n), a condition satisfied by a set of θ of full measure, the Julia set of z² + e^{2πiθ} z
-is locally connected and has Lebesgue measure zero, https://doi.org/10.4007/annals.2004.159.1.
+for Lebesgue almost every `α`. Source: J. Milnor, Problems on local connectivity, in B. Bielefeld
+and M. Lyubich (eds.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
+Problem 9, https://www.math.stonybrook.edu/open-problems-dynamical-systems; resolution: C. L.
+Petersen and S. Zakeri, On the Julia set of a typical quadratic polynomial with a Siegel disk, Ann.
+of Math. 159 (2004), 1-52, main theorem (Zbl 1069.37038): if the continued fraction digits a_n of θ
+satisfy log a_n = O(√n), a condition satisfied by a set of θ of full measure, the Julia set of z² +
+e^{2πiθ} z is locally connected and has Lebesgue measure zero,
+https://doi.org/10.4007/annals.2004.159.1.
 -/
 public theorem_wanted juliaSetLocallyConnectedAlmostEvery_holds :
     juliaSetLocallyConnectedAlmostEvery

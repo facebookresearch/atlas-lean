@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InvariantRingPoincareSeriesKourovka12Problem36Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d5309ec1b9ed08b93cdc29169f8a525c62dd35b8944a3183255508294933381", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "03b347c182e1de553a5fa7fb890bd754b89c40886088bc86be18e411c3bb31b3"}
-  ]
-}

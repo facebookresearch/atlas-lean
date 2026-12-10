@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/HypersequenceElementarySymmetric.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "189900027aba57ecf56d4800d68d47f8caddf33a2acd7545a316f4c94c1b2016", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/HypersequenceElementarySymmetricWanted.lean, which keeps its other wanted statements and imports this module, when its theorem_wanted factorial_mul_hypersequence_eq_sum_esymm was proved: same name, statement and docstring. The moved docstring keeps the Atlas wiki audit restatement recorded for that wanted file, still pending backport. Also: Moved `hyperseq_esymm_recurrence_closed_form_row_sums` from WantedExt/Combinatorics/Enumerative/HypersequenceElementarySymmetricWanted.lean when proved, with the same names and statements. Generalized the two private helpers both proofs share from ℂ to commutative semirings. Also: Prove `hyperseq_esymm_zero_recurrence_stirling` here, retaining its name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
