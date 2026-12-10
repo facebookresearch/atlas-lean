@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Beatty/UspenskyBeattyPartition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fa6e96d2b6214c9f53d756802c9598407d7966074975adc93db947bb681166c6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — factor out strict bound on sum of ceiling excesses (quality pass); no statement or docstring changes.", "upstream_commit": "0eb47f0e628601ab8d9668a6ca8538049d747f8d", "upstream_sha256": "7650b73073945a57082e9d3536098de039263e7a1997c75e0006257c5bf0043c"}
+  ]
+}
