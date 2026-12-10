@@ -44,7 +44,8 @@ public import Mathlib.GroupTheory.PresentedGroup
 /-!
 # One-relator groups
 
-A group is one-relator when it has a presentation with a single relation.
+A group is one-relator when it has a presentation with finitely many generators and a single
+relation.
 
 ## References
 
