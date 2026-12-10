@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/CTLStar/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "951917b7ff61551e6d22652ea08129a89a05379cbe9d90615cad3770b7bc2d8e", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 3ed201421 (feat(CTLStar): port CTL* over canonical LTS). Also: proof refactor — simplify the CTL* embedding proof (quality pass); no statement or docstring changes.", "upstream_sha256": "b436bc77340314d7c64e01d89d47a6845baf3ae1cbccfa6401ba5bc2dd6711e8"}
+  ]
+}
