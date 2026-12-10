@@ -10,6 +10,7 @@ provide Hilbert-module constructions used in operator K-theory.
 
 - [Spatial and maximal C-star tensor products](cstar-tensor-products.md).
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
+- [The classical Toeplitz extension](classical-toeplitz-extension.md).
 - [Stable idempotents and relative K0](stable-idempotents-and-relative-k0.md).
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
 - [Kasparov stabilization](kasparov-stabilization.md).
