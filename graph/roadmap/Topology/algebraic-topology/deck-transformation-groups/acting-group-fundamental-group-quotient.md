@@ -20,8 +20,8 @@ $$
 - [The orbit projection is a normal covering map](orbit-projection-normal-covering.md)
 - [Deck transformations of the orbit projection](deck-group-of-orbit-projection.md)
 - [Normality of the image subgroup for a normal covering](forall-exists-deck-smul-eq-iff-normal.md)
-- [The fundamental group quotient for a normal covering](quotient-range-mul-equiv-deck.md)
+- [The fundamental group quotient is isomorphic to the opposite deck group](quotient-range-mul-equiv-deck.md); inversion identifies the deck group with its opposite.
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), Cambridge University Press, 2002, §1.3, Proposition 1.40(c), p. 72, applying the normal-covering case of Proposition 1.39(b), p. 71.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), the author's online edition, §1.3, Proposition 1.40(c), p. 72, applying the normal-covering case of Proposition 1.39(b), p. 71.

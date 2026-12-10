@@ -15,4 +15,4 @@ Suppose a group $G$ acts on a space $Y$ by a covering space action. Give the set
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), Cambridge University Press, 2002, §1.3, p. 72, the orbit space and Proposition 1.40(a).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=81), the author's online edition, §1.3, p. 72, the orbit space and Proposition 1.40(a).
