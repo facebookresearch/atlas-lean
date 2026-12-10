@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/KeyTheorems/MASubsetAM.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef474a96780fc1bc2a1d3532f1be6da2968a725cfeb352dadaa483018780adeb", "rationale": "Moved from WantedExt/Complexity/KeyTheorems/MASubsetAMWanted.lean when the wanted statement was proved. The declaration name and statement are unchanged. Also: The moved docstring keeps ATLAS-side text from WantedExt/Complexity/KeyTheorems/MASubsetAMWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proof refactor — factor majority-vote bridge out of MA ⊆ AM amplification (quality pass); no statement or docstring changes."}
+  ]
+}
