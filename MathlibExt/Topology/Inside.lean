@@ -38,7 +38,7 @@ Written for the rubric-guided revision of v1 ComplexVariables target 23 (`rouche
 `v1/Atlas/ComplexVariables/code/Lecture14.lean` at commit
 `6191bf1ba03d204784385ef5be2472be88035b93`), whose archived formalization restricted the curve to
 a circle; with `Set.inside` the curve can be any simple closed curve. The archived formalization
-and its original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+and its original license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

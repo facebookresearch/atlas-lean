@@ -1,15 +1,13 @@
 # Constructive circuits versus logical correctness
 
-A cyclic Boolean circuit, or the cyclic program it compiles, can have exactly one consistent behaviour and still be rejected: the constructive semantics accepts only behaviours that can be computed by propagating known values, never by guessing.
+A cyclic Boolean circuit, or a cyclic program translated into such a circuit, can have exactly one consistent behaviour and still be rejected: the constructive semantics accepts only behaviours that can be computed by propagating known values, never by guessing.
 
 A **circuit** $C$ is a system of equations $X = e$, one per variable, where $e$ is built from input names, variables, $\mathtt{not}$ and $\mathtt{or}$ ($x \mathbin{\mathtt{and}} y$ abbreviates $\mathtt{not}(\mathtt{not}\,x \mathbin{\mathtt{or}} \mathtt{not}\,y)$); equations may be cyclic. Fix an input assignment $I$ of $0$ or $1$ to each input.
 
 - $C$ is **logically correct** for $I$ if its equations have exactly one Boolean solution: existence is *reactivity*, uniqueness *determinism*.
 - $C$ is **constructive** for $I$ if every variable gets a Boolean value by the rules: an input has its value under $I$; $X$ has value $b$ if its defining expression does; $\mathtt{not}\,e$ has value $\bar b$ if $e$ has value $b$; $e \mathbin{\mathtt{or}} e'$ has value $1$ if $e$ or $e'$ has value $1$, and value $0$ if both have value $0$.
 
-Equivalently, $C$ is constructive for $I$ if each variable rewrites to a constant using the oriented equations and constant folding ($\mathtt{not}\,0 \to 1$, $\mathtt{not}\,1 \to 0$, $1 \mathbin{\mathtt{or}} x \to 1$, $x \mathbin{\mathtt{or}} 1 \to 1$, $0 \mathbin{\mathtt{or}} 0 \to 0$); or if, interpreting variables in the Scott Booleans $\{\bot, 0, 1\}$ ordered by information ($\bot$ below $0$ and below $1$, and $0$, $1$ incomparable), the least fixed point of the monotone map $C_I$ on variable assignments has no $\bot$ component. Here $\mathtt{not}$ and $\mathtt{or}$ are the least monotone functions on $\{\bot, 0, 1\}$ satisfying the constant-folding equations, read for every $x \in \{\bot, 0, 1\}$: $\mathtt{not}\,0 = 1$, $\mathtt{not}\,1 = 0$, $1 \mathbin{\mathtt{or}} x = 1$, $x \mathbin{\mathtt{or}} 1 = 1$ and $0 \mathbin{\mathtt{or}} 0 = 0$. So $\mathtt{not}\,\bot = \bot$, and $\mathtt{or}$ is the parallel or: $1 \mathbin{\mathtt{or}} \bot = \bot \mathbin{\mathtt{or}} 1 = 1$, $0 \mathbin{\mathtt{or}} \bot = \bot \mathbin{\mathtt{or}} 0 = \bot \mathbin{\mathtt{or}} \bot = \bot$. It is the greatest monotone extension of the Boolean $\mathtt{or}$, not the least one, which is the strict or with $1 \mathbin{\mathtt{or}} \bot = \bot$. The three formulations agree.
-
-For example, $X = I \mathbin{\mathtt{or}} X$ with $I = 1$ is constructive under all three: the rule for $\mathtt{or}$ derives $X = 1$ from $I = 1$; the term $1 \mathbin{\mathtt{or}} X$ folds to $1$; and the least fixed point is $X = 1 \mathbin{\mathtt{or}} \bot = 1$. With the strict or the least fixed point would be $X = \bot$, which is why the parallel or is the right reading.
+Equivalently, $C$ is constructive for $I$ if each variable rewrites to a constant using the oriented equations and constant folding ($\mathtt{not}\,0 \to 1$, $\mathtt{not}\,1 \to 0$, $1 \mathbin{\mathtt{or}} x \to 1$, $x \mathbin{\mathtt{or}} 1 \to 1$, $0 \mathbin{\mathtt{or}} 0 \to 0$); or if, interpreting variables in the Scott Booleans $\{\bot, 0, 1\}$ ordered by information ($\bot$ below $0$ and below $1$, and $0$, $1$ incomparable), the least fixed point of the monotone map $C_I$ on variable assignments has no $\bot$ component. Here $\mathtt{not}$ and $\mathtt{or}$ are the least monotone functions on $\{\bot, 0, 1\}$ satisfying the constant-folding equations, read for every $x \in \{\bot, 0, 1\}$: $\mathtt{not}\,0 = 1$, $\mathtt{not}\,1 = 0$, $1 \mathbin{\mathtt{or}} x = 1$, $x \mathbin{\mathtt{or}} 1 = 1$ and $0 \mathbin{\mathtt{or}} 0 = 0$. So $\mathtt{not}\,\bot = \bot$, and $\mathtt{or}$ is the parallel or: $1 \mathbin{\mathtt{or}} \bot = \bot \mathbin{\mathtt{or}} 1 = 1$, $0 \mathbin{\mathtt{or}} \bot = \bot \mathbin{\mathtt{or}} 0 = \bot \mathbin{\mathtt{or}} \bot = \bot$. The three formulations agree.
 
 Constructiveness implies logical correctness: the derived values form the unique solution. The converse fails:
 
@@ -28,6 +26,10 @@ In Esterel the same notions apply to reactions. With output $X$, $\mathtt{presen
 ## Proof depends on
 
 None.
+
+## Expansion
+
+- Check (derived, not stated in the cited sources) that the parallel $\mathtt{or}$ is the greatest monotone extension of the Boolean $\mathtt{or}$ to $\{\bot, 0, 1\}$ and the strict or the least one, and that $X = I \mathbin{\mathtt{or}} X$ with $I = 1$ is constructive under all three formulations, while with the strict or the least fixed point would be $X = \bot$.
 
 ## Sources
 

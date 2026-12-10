@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/ErdosProblem1043Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de2b94d938a68446b650fb48874bbf58c07569ef0749706b2ba15bc5c07e4b8b", "rationale": "Adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1043.lean` (commit f87fce5f938c694fd9bae38ce737f8d16415a1f5) after the Meta header. Also: the statement docstrings no longer end with \"(established)\"; each names its statement neutrally. Also: the module overview quotes what Erdős Problems records instead of calling its targets established. Also: the conjecture and companion-target docstrings carry no status narrative; the negations attribute the disproof to Erdős Problems.", "upstream_sha256": "1bfe18a6c52be97e61aeb0b0b4f816d1c44ca965b3265ee9ae67450a79d1f849"}
-  ]
-}

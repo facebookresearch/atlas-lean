@@ -17,5 +17,6 @@ claims, not consequences of normalization alone.
 - [Staffing a loss system with a blocking target](staffing-a-loss-system-with-a-blocking-target.md)
 - [The Erlang-C delay probability and the mean wait in the M/M/s queue](erlang-c-delay-probability-and-mean-wait.md)
 - [Staffing an M/M/c queue for a waiting-time target](staffing-for-a-waiting-time-target.md)
+- [Laplace limit of the Erlang C integral](erlang-c-integral-laplace-limit.md)
 - [The Erlang C formula for a real number of servers](erlang-c-for-real-server-numbers.md)
 - [The Halfin–Whitt limit for integer and rounded server numbers](halfin-whitt-limit-for-integer-server-numbers.md)
