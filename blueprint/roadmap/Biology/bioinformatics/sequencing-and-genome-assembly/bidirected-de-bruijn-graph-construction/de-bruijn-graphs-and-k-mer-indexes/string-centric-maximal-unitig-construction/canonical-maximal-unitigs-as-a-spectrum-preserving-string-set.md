@@ -11,7 +11,7 @@
 
     $$\sum_{c \in \Sigma} \mathrm{app}_{cn}(q \cdot c, U) \ne 1 \quad \text{or} \quad \sum_{c \in \Sigma} \mathrm{app}_{cn}(c \cdot q, U) \ne 1.$$
 
-Without reverse complements and with $a = 1$ these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, edges are the $k$-mers of $R$): unitigs are paths whose internal nodes have in- and out-degree one, and the maximal ones partition the $k$-mers of $R$.
+Without reverse complements and with $a = 1$, these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, one edge per distinct $k$-mer of $R$) when no connected component of that graph is a cycle whose nodes all have in- and out-degree one: a unitig is a path containing at least one edge, with no repeated node except possibly its first and last, whose internal nodes have in-degree and out-degree one, and the maximal unitigs partition the $k$-mers of $R$. The page assumes that no connected component of the graph is a cycle whose nodes all have in- and out-degree one.
 
 ## Depends on
 
@@ -20,6 +20,10 @@ Without reverse complements and with $a = 1$ these conditions describe exactly t
 ## Expansion
 
 Condition 1 makes $U$ a spectrum-preserving string set for the solid $k$-mers. Condition 2 forbids merging across a $(k-1)$-mer that occurs more than once in $U$, which is precisely a branching node, and also excludes two cyclic shifts of the same cycle. Condition 3 says an end of a unitig must be a source, a sink or a branching node, since otherwise the string could be extended by its unique neighbour. The string-centric form avoids bidirected-graph formalism and matches bottom-up algorithms that grow unitigs by $k$-mer membership queries.
+
+## Remarks
+
+The source introduces the conditions without reverse complements as "an equivalent string-centric definition of the set U of maximal unitigs", imposing maximality by stating "that a (k − 1)-mer is a prefix or a suffix of a unitig if and only if it is either branching, a sink, or a source" (Methods, "Preliminaries", before Definition 1).
 
 ## Sources
 
