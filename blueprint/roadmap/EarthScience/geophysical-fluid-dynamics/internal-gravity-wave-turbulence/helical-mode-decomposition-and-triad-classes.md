@@ -29,4 +29,4 @@ $$
 ## Sources
 
 - F. Waleffe, *The nature of triad interactions in homogeneous turbulence*, Phys. Fluids A 4(2) (1992), 350–363, Sections II–III, [DOI:10.1063/1.858309](https://doi.org/10.1063/1.858309).
-- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 2.2, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).
+- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 4.1, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).

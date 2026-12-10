@@ -16,7 +16,7 @@ $$
 c_p(k) = \frac{\omega(k)}{|k|} = \sqrt{\frac{g}{|k|}}, \qquad \mathbf{v}_g(k) = \nabla_k \omega(k) = \frac{1}{2}\sqrt{\frac{g}{|k|}}\,\frac{k}{|k|} = \frac{1}{2} c_p(k) \frac{k}{|k|}.
 $$
 
-In particular, $|\mathbf{v}_g(k)| = \frac{1}{2} c_p(k)$ for all $k \ne 0$, and the radial second derivative $\frac{d^2 \omega}{d|k|^2} = -\frac{1}{4} g^{1/2} |k|^{-3/2}$ is strictly negative.
+In particular, $|\mathbf{v}_g(k)| = \frac{1}{2} c_p(k)$ for all $k \ne 0$.
 
 ## Depends on
 

@@ -10,13 +10,13 @@ $$
 
 Then:
 
-1. **General sink-region inequalities:** Using $P_- \ge 0$ and $Q_- \le Q_f$,
+1. **General sink-region inequalities:**
 
 $$
 \frac{Q_+}{Q_f} \le \frac{\omega(k_f)}{\omega(k_+)}, \qquad \frac{P_-}{P_f} \le \frac{\omega(k_-)}{\omega(k_f)}.
 $$
 
-2. **Monochromatic-sink equalities:** If dissipation acts purely at the single shells $k_-$ and $k_+$ ($P_- = \omega(k_-) Q_-$ and $P_+ = \omega(k_+) Q_+$), then solving the $2 \times 2$ balance gives
+2. **Monochromatic-sink equalities:** If dissipation acts purely at the single shells $k_-$ and $k_+$ ($P_- = \omega(k_-) Q_-$ and $P_+ = \omega(k_+) Q_+$), then
 
 $$
 \frac{Q_+}{Q_f} = \frac{\omega(k_f) - \omega(k_-)}{\omega(k_+) - \omega(k_-)}, \qquad \frac{P_-}{P_f} = \frac{\omega(k_-)}{\omega(k_f)} \cdot \frac{\omega(k_+) - \omega(k_f)}{\omega(k_+) - \omega(k_-)}.
@@ -35,4 +35,4 @@ In either setting, in the wide inertial-range limit $\omega(k_-) / \omega(k_f) \
 ## Sources
 
 - S. Nazarenko, *Wave Turbulence*, Lecture Notes in Physics 825, Springer-Verlag (2011), Chapter 9, Section 9.5, pp. 161–165, [DOI:10.1007/978-3-642-15942-8](https://doi.org/10.1007/978-3-642-15942-8).
-- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 2.4, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).
+- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Sections 3.2.1 and 3.5, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).

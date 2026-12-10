@@ -24,7 +24,7 @@ $$
 \mathbf{v}_g(k) = \frac{N}{|k|^3 |k_h|} \left( k_z^2 k_h, \; -|k_h|^2 k_z \right), \qquad k \cdot \mathbf{v}_g(k) = 0,
 $$
 
-so energy propagates perpendicular to the wave crests, with vertical group velocity opposite in sign to the vertical phase velocity whenever $k_z \ne 0$.
+so energy propagates along the wave crests (perpendicular to the wavevector), with vertical group velocity opposite in sign to the vertical phase velocity whenever $k_z \ne 0$.
 
 ## Depends on
 

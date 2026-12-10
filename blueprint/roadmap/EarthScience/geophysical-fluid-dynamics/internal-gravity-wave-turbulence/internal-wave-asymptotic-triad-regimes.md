@@ -8,10 +8,6 @@ Consider resonant triads for the rotating Boussinesq dispersion $\omega(k) = \sq
 2. **Parametric subharmonic instability (PSI):** A triad $(k_1, k_2, k_3) \in \mathcal{R}_3(\omega)$ (so $k_1 + k_2 = k_3$ and $\omega_1 + \omega_2 = \omega_3$) in which a low-wavenumber pump wave $(k_3, \omega_3)$ decays into two high-wavenumber daughters with nearly opposite wavevectors $k_1 \approx -k_2$ ($|k_1|, |k_2| \gg |k_3|$) and nearly half frequency $\omega_1 \approx \omega_2 \approx \omega_3 / 2$.
 3. **Induced diffusion (ID):** A triad $(k_2, k_3, k_1) \in \mathcal{R}_3(\omega)$ (so $k_1 = k_2 + k_3$ and $\omega_1 = \omega_2 + \omega_3$) in which two high-frequency, high-wavenumber waves have nearly identical wavevectors $k_1 \approx k_2$ ($\omega_1 \approx \omega_2 \gg |f|$) and interact with a low-frequency, low-wavenumber near-inertial shear wave satisfying $\omega_3 \ll \omega_1$ and $|k_3| \ll |k_1|$.
 
-## Remarks
-
-In the scale-separated induced-diffusion limit, McComas and Bretherton (1977, Section 5) show formally that the three-wave collision integral reduces to a Fokker–Planck diffusion equation $\partial_t n = \partial_{k_z}(D(k_h, k_z) \partial_{k_z} n)$ in vertical wavenumber $k_z$, while elastic scattering drives upward- and downward-propagating spectra toward vertical symmetry.
-
 ## Depends on
 
 - [Internal gravity-wave dispersion relation and orthogonal group velocity](boussinesq-internal-gravity-wave-dispersion.md)

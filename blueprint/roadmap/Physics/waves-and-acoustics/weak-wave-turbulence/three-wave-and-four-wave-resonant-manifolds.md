@@ -20,10 +20,6 @@ $$
 
 A quadruple $(k_1, k_2, k_3, k_4) \in \mathcal{R}_4(\omega)$ is **trivial** if $\{k_1, k_2\} = \{k_3, k_4\}$ as multisets, and **nontrivial** otherwise.
 
-## Remarks
-
-In weakly nonlinear wave systems of non-decay type, non-resonant cubic terms can be eliminated by a canonical normal-form transformation, leaving nontrivial quartets in $\mathcal{R}_4(\omega)$ as the leading resonant interaction channel (Zakharov, L'vov, and Falkovich 1992, Section 1.3).
-
 ## Depends on
 
 - [Canonical Hamiltonian wave system and interaction kernels](canonical-hamiltonian-wave-system.md)

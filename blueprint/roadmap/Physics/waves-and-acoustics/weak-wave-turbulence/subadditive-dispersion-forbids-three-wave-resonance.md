@@ -10,14 +10,6 @@ $$
 
 Consequently, the three-wave resonant manifold $\mathcal{R}_3(\omega)$ is empty: the system $k_1 + k_2 = k_3$, $\omega(k_1) + \omega(k_2) = \omega(k_3)$ has no solution in $(\mathbb{R}^d \setminus \{0\})^3$.
 
-In particular, for deep-water surface gravity waves ($c = \sqrt{g} > 0$, $\alpha = 1/2$), squaring yields
-
-$$
-\left(\sqrt{|k_1|} + \sqrt{|k_2|}\right)^2 = |k_1| + |k_2| + 2\sqrt{|k_1||k_2|} > |k_1| + |k_2| \ge |k_1 + k_2|
-$$
-
-since $2\sqrt{|k_1||k_2|} > 0$, giving $\sqrt{|k_1|} + \sqrt{|k_2|} > \sqrt{|k_1| + |k_2|} \ge \sqrt{|k_1 + k_2|}$. For general $0 < \alpha < 1$, writing $s = |k_1|/(|k_1|+|k_2|) \in (0, 1)$ gives $s^\alpha + (1-s)^\alpha > s + (1-s) = 1$, which scales by $c(|k_1|+|k_2|)^\alpha$ and combines with the triangle inequality $|k_1 + k_2| \le |k_1| + |k_2|$.
-
 ## Depends on
 
 - [Three-wave and four-wave resonant manifolds](three-wave-and-four-wave-resonant-manifolds.md)

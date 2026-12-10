@@ -20,7 +20,7 @@ $$
 H_4 = \frac{1}{2} \int_{\Omega^4} T^{k k_1}_{k_2 k_3} a_k^* a_{k_1}^* a_{k_2} a_{k_3} \, \delta(k + k_1 - k_2 - k_3) \, dk \, dk_1 \, dk_2 \, dk_3.
 $$
 
-Reality of $H$ and index relabeling impose the kernel symmetries $V^k_{12} = V^k_{21}$, complete permutation symmetry of $U_{k12}$, and $T^{k k_1}_{k_2 k_3} = T^{k_1 k}_{k_2 k_3} = T^{k k_1}_{k_3 k_2} = (T^{k_2 k_3}_{k k_1})^*$. Here $\delta$ denotes the Dirac delta distribution on $\mathbb{R}^d$ (or Kronecker delta on a discrete lattice).
+Reality of $H$ imposes the conjugate symmetry, and index relabeling permits choosing symmetric kernels satisfying $V^k_{12} = V^k_{21}$, complete permutation symmetry of $U_{k12}$, and $T^{k k_1}_{k_2 k_3} = T^{k_1 k}_{k_2 k_3} = T^{k k_1}_{k_3 k_2} = (T^{k_2 k_3}_{k k_1})^*$. Here $\delta$ denotes the Dirac delta distribution on $\mathbb{R}^d$ (or Kronecker delta on a discrete lattice).
 
 ## Depends on
 

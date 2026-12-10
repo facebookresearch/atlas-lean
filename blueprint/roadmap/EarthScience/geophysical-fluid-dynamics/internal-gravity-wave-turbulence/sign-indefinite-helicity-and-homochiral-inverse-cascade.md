@@ -13,10 +13,6 @@ $$
 so $P_- / P_f \to 1$ and $H_+ / H_f \to 1$ in the wide-range limit $k_- / k_f \to 0$, $k_f / k_+ \to 0$. Moreover, in an isolated homochiral three-mode Euler triad, the intermediate wavenumber mode $p$ is the unique linearly unstable single-mode steady state, transferring energy simultaneously to both $k < p$ and $q > p$.
 2. **Heterochiral direct-cascade channel:** In a heterochiral triad with $s_k = s_p = -s_q$ (or $s_p = -s_k = -s_q$), the sign-indefinite helicity conservation relation $s_k|k|\Delta E_k + s_p|p|\Delta E_p + s_q|q|\Delta E_q = 0$ admits direct transfer of energy out of the smallest wavenumber $k$ simultaneously into both larger wavenumbers $p$ and $q$.
 
-## Remarks
-
-Direct numerical simulations of homochiral three-dimensional Navier–Stokes turbulence by Biferale, Musacchio, and Toschi (2012) confirm an inverse energy cascade when heterochiral triads are removed.
-
 ## Depends on
 
 - [Waleffe helical mode decomposition and triadic conservation](helical-mode-decomposition-and-triad-classes.md)
@@ -31,4 +27,4 @@ Direct numerical simulations of homochiral three-dimensional Navier–Stokes tur
 
 - F. Waleffe, *The nature of triad interactions in homogeneous turbulence*, Phys. Fluids A 4(2) (1992), 350–363, Section IV, [DOI:10.1063/1.858309](https://doi.org/10.1063/1.858309).
 - L. Biferale, S. Musacchio, and F. Toschi, *Inverse energy cascade in three-dimensional isotropic turbulence*, Phys. Rev. Lett. 108 (2012), 164501, [DOI:10.1103/physrevlett.108.164501](https://doi.org/10.1103/physrevlett.108.164501).
-- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Sections 2.3 and 4.3, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).
+- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 4.1.2, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).

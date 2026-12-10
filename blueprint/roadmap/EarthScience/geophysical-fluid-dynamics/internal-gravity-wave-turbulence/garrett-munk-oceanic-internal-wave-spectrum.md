@@ -14,11 +14,7 @@ $$
 B(\omega) = \frac{2}{\pi} \frac{|f|}{\omega \sqrt{\omega^2 - f^2}}, \qquad H(m) = \frac{2}{\pi} \frac{m_*}{m^2 + m_*^2} \quad \text{(or } H_{\mathrm{GM75}}(m) = \frac{m_*}{(m + m_*)^2}\text{)},
 $$
 
-where $\int_{|f|}^\infty B(\omega) \, d\omega = 1$ (so $\int_{|f|}^N B(\omega) \, d\omega = \frac{2}{\pi}\arccos(|f|/N)$, approaching $1$ for $|f| \ll N$) and $\int_0^\infty H(m) \, dm = \int_0^\infty H_{\mathrm{GM75}}(m) \, dm = 1$.
-
-## Remarks
-
-In the hydrostatic, non-rotating asymptotic range $|f| \ll \omega \ll N$ and $m \gg m_*$, the dispersion $\omega \approx N k_h / m$ (with $m = |k_z|$ and Jacobian $|\partial(\omega, m)/\partial(k_h, k_z)| = N/m$) maps $E_{\mathrm{GM}}(\omega, m) \propto \omega^{-2} m^{-2}$ to the three-dimensional energy and wave-action densities $E_{3\mathrm{D}}(k_h, k_z) \propto k_h^{-3} |k_z|^{-1}$ and $n_{\mathrm{GM}}(k_h, k_z) = E_{3\mathrm{D}} / \omega \propto k_h^{-4} |k_z|^0$. Because $\partial_{k_z} n_{\mathrm{GM}} = 0$, the high-wavenumber Garrett–Munk scaling is a zero-flux stationary state of the induced-diffusion Fokker–Planck operator (Lvov, Polzin, Tabak, and Yokoyama 2010, Section 2).
+where $\int_{|f|}^\infty B(\omega) \, d\omega = 1$ and $\int_0^\infty H(m) \, dm = \int_0^\infty H_{\mathrm{GM75}}(m) \, dm = 1$.
 
 ## Depends on
 

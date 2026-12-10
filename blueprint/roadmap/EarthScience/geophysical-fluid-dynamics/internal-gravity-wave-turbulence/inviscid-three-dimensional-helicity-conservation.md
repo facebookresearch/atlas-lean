@@ -16,7 +16,7 @@ $$
 \frac{\partial}{\partial t}(\mathbf{u} \cdot \boldsymbol{\omega}) + \nabla \cdot \left[ \mathbf{u}(\mathbf{u} \cdot \boldsymbol{\omega}) + \boldsymbol{\omega}\left(p + \phi - \frac{1}{2}|\mathbf{u}|^2\right) \right] = 0.
 $$
 
-2. **Global invariance and sign-indefiniteness:** Integrating over $M$ yields $\frac{d\mathcal{H}}{dt} = 0$ for all $t \in I$. Moreover, under spatial reflection $\mathbf{u}(x) \mapsto -\mathbf{u}(-x)$ one has $\boldsymbol{\omega}(x) \mapsto \boldsymbol{\omega}(-x)$ and $\mathcal{H} \mapsto -\mathcal{H}$. Since nonzero-helicity divergence-free fields exist (for instance, the periodic Beltrami field $\mathbf{u}(x) = (\sin x_3, \cos x_3, 0)$ on $\mathbb{T}^3$ obeys $\nabla \times \mathbf{u} = \mathbf{u}$ and has $\mathcal{H} = (2\pi)^3 > 0$, while its reflection has $\mathcal{H} = -(2\pi)^3 < 0$), $\mathcal{H}$ is a sign-indefinite quadratic invariant.
+2. **Global invariance and sign-indefiniteness:** Integrating over $M$ yields $\frac{d\mathcal{H}}{dt} = 0$ for all $t \in I$. Unlike the energy, $\mathcal{H}$ is not sign-definite (Alexakis and Biferale 2018, §1).
 
 ## Depends on
 
@@ -29,4 +29,4 @@ $$
 ## Sources
 
 - H. K. Moffatt, *The degree of knottedness of tangled vortex lines*, J. Fluid Mech. 35(1) (1969), 117–129, Section 2, [DOI:10.1017/s0022112069000991](https://doi.org/10.1017/s0022112069000991).
-- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 2.1, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).
+- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 1 and Section 2.2, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).

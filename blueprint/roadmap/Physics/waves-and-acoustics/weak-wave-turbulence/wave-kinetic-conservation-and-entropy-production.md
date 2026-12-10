@@ -2,7 +2,7 @@
 
 Positive decaying classical solutions of the three-wave kinetic equation conserve total energy and momentum, while four-wave kinetic solutions additionally conserve total wave action; both obey a wave-kinetic H-theorem whose equilibria are Rayleigh–Jeans distributions.
 
-**Theorem.** Let $n : (\mathbb{R}^d \setminus \{0\}) \times [0, T) \to (0, \infty)$ be a strictly positive classical solution of either the three-wave or four-wave kinetic equation whose collision integral and weighted moments $\int \phi(k) \mathrm{St}[n]\,(k) \, dk$ converge absolutely for $\phi \in \{1, \omega(k), k_j, n_k^{-1}\}$ so that Fubini's theorem and index permutation on the resonant manifold are justified.
+**Theorem.** Let $n : (\mathbb{R}^d \setminus \{0\}) \times [0, T) \to (0, \infty)$ be a strictly positive classical solution of either the three-wave or four-wave kinetic equation whose collision integral and weighted moments $\int \phi(k) \mathrm{St}[n]\,(k) \, dk$ converge absolutely for $\phi \in \{1, \omega(k), k_j, n_k^{-1}\}$ so that Fubini's theorem and index permutation on the resonant manifold are justified. The page assumes that $N[n]$, $E[n]$, $P[n]$ and $S[n]$ are finite for each $t$ and differentiable in $t$, with derivatives $\int \partial_t n_k \, dk$, $\int \omega_k \partial_t n_k \, dk$, $\int k \, \partial_t n_k \, dk$ and $\int n_k^{-1} \partial_t n_k \, dk$.
 
 1. **Three-wave conservation and entropy:** For $\partial_t n_k = \mathrm{St}_3[n]\,(k)$, the total energy $E[n] = \int \omega_k n_k \, dk$ and total momentum $P[n] = \int k n_k \, dk$ are invariant in time, while the wave entropy $S[n] = \int \ln n_k \, dk$ satisfies
 
@@ -15,7 +15,7 @@ with $\frac{dS}{dt} = 0$ on the support of $|V^k_{12}| > 0$ when $n_k = T / (\om
 2. **Four-wave conservation and entropy:** For $\partial_t n_k = \mathrm{St}_4[n]\,(k)$, total wave action $N[n] = \int n_k \, dk$, total energy $E[n]$, and total momentum $P[n]$ are all invariant in time, and the wave entropy satisfies
 
 $$
-\frac{dS}{dt} = \pi \int |T^{k1}_{23}|^2 \, \delta(k + k_1 - k_2 - k_3) \, \delta(\omega_k + \omega_1 - \omega_2 - \omega_3) \, n_k n_1 n_2 n_3 \left( \frac{1}{n_k} + \frac{1}{n_1} - \frac{1}{n_2} - \frac{1}{n_3} \right)^2 dk \, dk_1 \, dk_2 \, dk_3 \ge 0,
+\frac{dS}{dt} = \pi \int |T^{k k_1}_{k_2 k_3}|^2 \, \delta(k + k_1 - k_2 - k_3) \, \delta(\omega_k + \omega_1 - \omega_2 - \omega_3) \, n_k n_1 n_2 n_3 \left( \frac{1}{n_k} + \frac{1}{n_1} - \frac{1}{n_2} - \frac{1}{n_3} \right)^2 dk \, dk_1 \, dk_2 \, dk_3 \ge 0,
 $$
 
 with equality on Rayleigh–Jeans equilibria $n_k = T / (\omega_k + \mu + v \cdot k)$ where $\omega_k + \mu + v \cdot k > 0$.
