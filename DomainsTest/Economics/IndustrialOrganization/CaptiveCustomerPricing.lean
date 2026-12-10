@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.CaptiveCustomerPricing
+import Domains.Economics.IndustrialOrganization.CaptiveCustomerPricing
 import Mathlib.Tactic
 
 open MathlibExt.GameTheory.CaptiveCustomerPricing MeasureTheory

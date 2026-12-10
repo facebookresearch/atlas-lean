@@ -18,18 +18,19 @@ namespace MathlibExt.GameTheory.CaptiveCustomerPricing
 
 open Set MeasureTheory
 
-/-- **Revenue with a captive clientele.** Normalize each buyer group's size to one. A seller
-quoting $p$ always collects $p$ from its own customers. It collects another $p$ if it beats
-the rival quote $q$, with equality sufficient only for the seller favored by the tie rule.
+/-- **Revenue with a captive clientele.** Both sellers choose prices in $[0,1]$. With each buyer
+group of unit size, a seller charging $p$ receives $p$ from its captive group and a further $p$
+if its price is below its rival's price $q$, or if $p=q$ and it wins ties.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91. -/
 noncomputable def revenue (favored : Bool) (p q : unitInterval) : ℝ :=
   if p < q ∨ (favored = true ∧ p = q) then 2 * (p : ℝ) else (p : ℝ)
 
-/-- **No deterministic pair of prices is stable.** At every pair of quotes, at least one
-seller has a strictly more profitable unilateral quote, even though each has customers who
-do not compare prices.
+/-- **No deterministic pair of prices is stable.** Each seller chooses a price in $[0,1]$ and keeps
+one captive buyer group. A third group chooses the cheaper seller, favouring the first seller
+at a tie. At every pair of prices, one of the sellers can earn strictly more by changing its
+price alone.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91. -/
@@ -73,8 +74,9 @@ private theorem ge_half (u : unitInterval) : 1/2 ≤ (quote u : ℝ) := by
   change 1/2 ≤ 1/(2 - (u:ℝ)); apply (le_div_iff₀ (by linarith [u.2.2])).2
   linarith [u.2.1]
 
-/-- **Expected revenue at a fixed quote.** When the rival draws its quote using the given
-uniform-seed strategy, the revenue from quoting $p$ has mean $\min(2p,1)$ for either seller.
+/-- **Expected revenue at a fixed quote.** For either seller, a price $p\in[0,1]$ earns normalized
+expected revenue $\min(2p,1)$ against a rival charging $1/(2-U)$, where $U$ is uniform on
+$[0,1]$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §4.5, Example 4.5.2, p. 91, equation (4.13), for
@@ -114,9 +116,10 @@ theorem expected_revenue (fav : Bool) (p : unitInterval) :
       one_smul, smul_eq_mul]
     change (p:ℝ)+(1-(2-1/(p:ℝ)))*(p:ℝ) = 1; field_simp; ring
 
-/-- **Symmetric random pricing is a Nash equilibrium.** When both sellers independently
-use the uniform-seed quote, their normalized expected revenues equal one. Either seller's
-expected revenue from an arbitrary alternative Borel price law is at most one.
+/-- **Symmetric random pricing is a Nash equilibrium.** If each seller independently charges
+$1/(2-U)$ using its own uniform draw $U$ on $[0,1]$, each earns normalized expected revenue
+one. Against that rival strategy, neither seller can earn more by independently drawing its
+price from any Borel probability law on $[0,1]$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §4.5, Example 4.5.2 and (4.13), p. 91. -/
