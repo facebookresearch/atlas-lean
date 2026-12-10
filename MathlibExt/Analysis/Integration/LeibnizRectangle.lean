@@ -113,7 +113,8 @@ Let $f,p$ be real-valued continuous functions on $[a,b]\times[c,d]$ such that, f
 $x\in[a,b]$, the function $y\mapsto f(x,y)$ has derivative $p(x,y)$ relative to $[c,d]$
 throughout that interval. Then $y\mapsto\int_a^b f(x,y)\,dx$, integrated with respect to
 Lebesgue length, is continuously differentiable on $[c,d]$, including the singleton case.
-Lebl, *Basic Analysis II*, v6.3, §9.1, Theorem 9.1.1, pp. 65–66, uses Riemann integrals. -/
+Lebl, *Basic Analysis II*, v6.3, §9.1, Theorem 9.1.1, pp. 65–66, uses Riemann integrals.
+The case $c=d$, with differentiability relative to a singleton, is derived here. -/
 theorem contDiffOn_one_integral_on_rectangle (hab : a ≤ b) (hcd : c ≤ d)
     (hf : ContinuousOn f.uncurry (Icc a b ×ˢ Icc c d))
     (hp : ContinuousOn p.uncurry (Icc a b ×ˢ Icc c d))
