@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.LongestRunSubsequenceScaffolding
+public import Domains.Biology.ComputationalBiology.LongestRunSubsequenceScaffolding
 
 /-!
 # Tests for contig-bin scaffolds
@@ -23,10 +23,10 @@ the strict residual bound and check maximality on the selected sequence.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.LongestRunSubsequenceScaffolding
+namespace DomainsTest.Biology.ComputationalBiology.LongestRunSubsequenceScaffolding
 
 open Cslib.Bioinformatics.LongestRunSubsequence
-open Domains.Biology.Bioinformatics.LongestRunSubsequenceScaffolding
+open Domains.Biology.ComputationalBiology.LongestRunSubsequenceScaffolding
 
 private abbrev paperMap : ContigBinMap Char := ⟨100, 10, fun i => exampleString[i.val]'(i.isLt)⟩
 private def kept : List (Fin paperMap.binCount) := [0, 2, 4, 5, 6, 7, 9]
@@ -110,4 +110,4 @@ example : let s := scattered.binSequence
         (order.flatMap (List.replicate scattered.binCount))).time
     work.sum ≤ 54 := scattered.orderSearch_transition_bound
 
-end DomainsTest.Biology.Bioinformatics.LongestRunSubsequenceScaffolding
+end DomainsTest.Biology.ComputationalBiology.LongestRunSubsequenceScaffolding
