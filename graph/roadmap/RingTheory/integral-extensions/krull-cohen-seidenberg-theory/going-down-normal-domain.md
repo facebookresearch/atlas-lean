@@ -2,18 +2,9 @@
 
 Let $R \subseteq S$ be an inclusion of integral domains, with $R$ a subring of $S$ containing its identity. Assume that $R$ is a normal domain, containing every element of its field of fractions that is integral over it, and that $S$ is integral over $R$: every element of $S$ is a root of a monic polynomial with coefficients in $R$. Let $\mathfrak p \subseteq \mathfrak p'$ be prime ideals of $R$, and let $\mathfrak q'$ be a prime ideal of $S$ with $\mathfrak q' \cap R = \mathfrak p'$. Then there is a prime ideal $\mathfrak q$ of $S$ with $\mathfrak q \subseteq \mathfrak q'$ and $\mathfrak q \cap R = \mathfrak p$.
 
-## Depends on
+## Remarks
 
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
-- [Normal domain](normal-domain.md)
-- [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../integral-extension.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-
-## Proof depends on
-
-- [A finite-type integral commutative algebra over a commutative ring is module-finite](../integral-algebra-finite.md)
-- [Integrality via the coefficients of the minimal polynomial](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+Mathlib's [Ideal.exists_ideal_le_liesOver_of_le](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/GoingDown.lean#L49 "Ideal.exists_ideal_le_liesOver_of_le") lifts the smaller prime below the specified upstairs prime, including when the two base primes are equal. The [going-down instance for integral extensions of integrally closed domains](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/GoingDown.lean#L47) supplies the going-down hypothesis: the upper ring is a domain, the inclusion gives a faithful scalar action, the extension is integral, and the base is integrally closed.
 
 ## Sources
 
