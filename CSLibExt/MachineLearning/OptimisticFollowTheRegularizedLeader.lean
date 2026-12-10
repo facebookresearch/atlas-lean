@@ -54,18 +54,19 @@ open Finset MathlibExt.Analysis.Convex.StrongConvexMinimizer
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **Optimistic follow-the-regularized-leader run.** For a set `K` in a real normed space `E`, a
-regularizer `R : E → ℝ`, a step size `η` and linear losses `ℓ t : E →L[ℝ] ℝ`, the sequence `x` is a
-run of optimistic follow the regularized leader with the previous loss as its prediction when
-`x 0 ∈ K` minimizes `R` over `K` and, for every `t`, the play `x (t + 1)` of round `t + 1` lies in
-`K` and minimizes `y ↦ η (∑_{s=1}^{t} ℓ s y + ℓ t y) + R y` over `K`: the losses `ℓ 1, …, ℓ t` of
-the rounds played so far, plus the loss `ℓ t` of the last round as the prediction of the next
-(`ℓ 0` is the prediction for round `1`).
+/-- **Optimistic follow-the-regularized-leader run.** For a set $K$ in a real normed space $E$, a
+regularizer $R : E \to \mathbb{R}$, a step size $\eta$ and continuous linear losses
+$\ell_t : E \to \mathbb{R}$, the sequence $x$ is a run of optimistic follow the regularized leader
+with the previous loss as its prediction when $x_0 \in K$ minimizes $R$ over $K$ and, for every
+$t$, the play $x_{t+1}$ of round $t + 1$ lies in $K$ and minimizes
+$y \mapsto \eta \bigl(\sum_{s=1}^{t} \ell_s(y) + \ell_t(y)\bigr) + R(y)$ over $K$: the losses
+$\ell_1, \dots, \ell_t$ of the rounds played so far, plus the loss $\ell_t$ of the last round as
+the prediction of the next ($\ell_0$ is the prediction for round $1$).
 
 Source: introduced here, for the optimistic follow the regularized leader with recency bias of
 V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized Learning in
 Games*, NeurIPS 2015, arXiv:1507.00407v5, §3.1.2, which is stated there on the simplex for
-utilities, from `w⁰ = argmin R`. -/
+utilities, from $w^0 = \operatorname{argmin} R$. -/
 def IsOptimisticFTRLRun (K : Set E) (R : E → ℝ) (η : ℝ) (ℓ : ℕ → E →L[ℝ] ℝ) (x : ℕ → E) :
     Prop :=
   (x 0 ∈ K ∧ IsMinOn R K (x 0)) ∧
