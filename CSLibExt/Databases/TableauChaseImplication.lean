@@ -112,6 +112,18 @@ private theorem joinProjections_empty_of_ne_nil {l : List (Finset A)} (hl : l �
     ext t
     simp [mem_join]
 
+omit [Fintype A] [LinearOrder V] [DecidableEq D] in
+/-- For an attribute type `A` with decidable equality, a join dependency `j`, a scheme index
+`i : Fin j.schemes.length`, labels `x : A → V` and `y : Fin j.schemes.length → A → V`, and a
+valuation `ν : V → D`, the valuation of the row `fun b => if b ∈ j.schemes[i] then x b else y i b`
+has the same restriction to `j.schemes[i]` as the valuation of `x`. -/
+private theorem valuate_jdRow_restrict {j : JD A} (x : A → V) (y : Fin j.schemes.length → A → V)
+    (ν : V → D) (i : Fin j.schemes.length) :
+    (valuate ν fun b => if b ∈ j.schemes[i] then x b else y i b).restrict j.schemes[i] =
+      (valuate ν x).restrict j.schemes[i] := by
+  funext b
+  by_cases hb : b ∈ j.schemes[i] <;> simp only [Tuple.restrict_apply, valuate, hb, ↓reduceIte]
+
 /-- **The chase test is sufficient for implication.** Over a finite attribute type `A` with
 decidable equality, linearly ordered variables and values `D` with decidable equality, let `F`
 be a finite set of functional dependencies and `J` a finite set of join dependencies, let every
@@ -166,28 +178,27 @@ theorem impliesJD_of_summary_mem (hJ : ∀ j' ∈ J, j'.IsOver Finset.univ) {j :
         exact congrArg gv (hxy (Classical.choose_spec hex))
       have hνx : ∀ b, ν (x b) = f b := fun b => hν (Sum.inl b)
       have hνy : ∀ i b, ν (y i b) = g i b := fun i b => hν (Sum.inr (i, b))
+      have hνt : valuate ν x = t := by
+        funext b
+        change some (ν (x b)) = t b
+        rw [hνx, hf b]
       have hmemTb : t ∈ (jdTableau j hj x y).answers r := by
-        refine ⟨ν, ?_, ?_⟩
+        refine ⟨ν, ?_, hνt.symm⟩
         · intro u hu
           obtain ⟨i, -, heq⟩ := Finset.mem_image.mp hu
           have hEq : valuate ν
               ((fun i b => if b ∈ j.schemes[i] then x b else y i b) i) = s i := by
             funext b
             by_cases hb : b ∈ j.schemes[i]
-            · change some (ν (if b ∈ j.schemes[i] then x b else y i b)) = s i b
-              rw [ite_eq_left hb, hνx, ← hf b]
-              have hseqb := congrFun (hseq i) b
-              simp only [Tuple.restrict_apply, hb, ↓reduceIte] at hseqb
-              exact hseqb.symm
+            · have hrow := congrFun (valuate_jdRow_restrict x y ν i) b
+              rw [hνt, ← hseq i] at hrow
+              simpa only [Tuple.restrict_apply, hb, ↓reduceIte] using hrow
             · change some (ν (if b ∈ j.schemes[i] then x b else y i b)) = s i b
               rw [ite_eq_right hb, hνy, ← hg i b]
           rw [← heq]
           change valuate ν ((fun i b => if b ∈ j.schemes[i] then x b else y i b) i) ∈ r
           rw [hEq]
           exact hsr i
-        · funext b
-          change t b = some (ν (x b))
-          rw [hνx, hf b]
       have hans := answers_eq_of_reflTransGen hq hr hF hJr
       rw [← hans] at hmemTb
       obtain ⟨ν', hrows', rfl⟩ := hmemTb
@@ -424,21 +435,7 @@ theorem impliesJD_iff_summary_mem (e : V ↪ D) (hJ : ∀ j' ∈ J, j'.IsOver Fi
             (jdTableau j hj x y).rows :=
           Finset.mem_image_of_mem _ (Finset.mem_univ i)
         have hrowmem := hrows' _ hrow
-        have heqR : (valuate ν' x).restrict j.schemes[i] =
-            (valuate ν' ((fun i b => if b ∈ j.schemes[i] then x b else y i b)
-              i)).restrict j.schemes[i] := by
-          funext b
-          by_cases hb : b ∈ j.schemes[i]
-          · simp only [Tuple.restrict_apply, hb, ↓reduceIte]
-            change some (ν' (x b)) =
-              some (ν' (((fun i b => if b ∈ j.schemes[i] then x b else y i b) i) b))
-            have hpt : x b =
-                (((fun i b => if b ∈ j.schemes[i] then x b else y i b) i) b) := by
-              change x b = (if b ∈ j.schemes[i] then x b else y i b)
-              rw [ite_eq_left hb]
-            rw [hpt]
-          · simp only [Tuple.restrict_apply, hb, ↓reduceIte]
-        rw [heqR]
+        rw [← valuate_jdRow_restrict x y ν' i]
         exact Finset.mem_image_of_mem _ hrowmem
     have hmainJ' : valuate ν' x ∈ r := by
       have h2 : joinProjections j.schemes r = r := hmainJ

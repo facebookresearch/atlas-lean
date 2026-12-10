@@ -27,7 +27,14 @@ Use one shape convention to read the support of a limit. In the worked capstone,
 Return to the exponential example: above a fixed threshold its excess law is exact, but its finite block maximum is not Gumbel. Interpret a return level in units of blocks, not observations.
 
 - [Block maxima or threshold excesses?](threshold-excesses.md)
+- [Extracting block maxima and strict threshold excesses](threshold-scan.md)
+- [Generalized Pareto distribution function](threshold-gpd.md)
+- [Exact threshold stability of a generalized Pareto law](threshold-stability.md)
+- [From an excess CDF to an exact block tail](threshold-to-block.md)
+- [Computing a return level from a GEV block model](gev-return-level.md)
 
 ## Scope and further reading
 
 [McGill's Winter 2019 course outline](https://horizon.mcgill.ca/pban1/bwckschd.p_disp_syllabus?crn_in=18898&term_in=201901), Target Syllabus, Parts I–II, pairs block maxima with threshold exceedances before discussing return levels. This module takes that univariate route. [Southern Denmark's ST803](https://odin.sdu.dk/sitecore/index.php?a=fagbesk&id=139128&lang=en&listid=), Expected learning outcome and Content, goes further into second-order tail conditions, estimation and regression. Those topics, multivariate extremes and a proof of the classification theorem are not prerequisites or assignments here. Each lesson cites the mathematical reading separately.
+
+- [Exact law of threshold excesses](threshold-excess-cdf.md)

@@ -12,19 +12,6 @@ $F_{\bar x} \colon \mathrm{F\acute{E}t}_X \to \mathrm{FinSet}$ to finite sets, M
 `FintypeCat`, whose composite with the inclusion of finite sets into sets is the
 [fibre functor](../../../not-yet-classified/etale-fibre-frobenius/fibre-functor.md).
 
-The set $F_{\bar x}(Y)$ is the set of $\Omega$-points over $\operatorname{Spec} \Omega$ of the
-base change $Y \times_X \operatorname{Spec} \Omega$, which is finite étale over
-$\operatorname{Spec} \Omega$; so $F_{\bar x}$ is the base change along $\bar x$ followed by the
-equivalence of
-[Finite étale schemes over a separably closed field](finite-etale-schemes-over-a-separably-closed-field.md).
-
-## Depends on
-
-- [Fibre Functor](../../../not-yet-classified/etale-fibre-frobenius/fibre-functor.md), for the
-  functor of geometric points over $\bar x$, with values in sets
-- [Finite étale schemes over a separably closed field](finite-etale-schemes-over-a-separably-closed-field.md),
-  for the finiteness of $F_{\bar x}(Y)$
-
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit

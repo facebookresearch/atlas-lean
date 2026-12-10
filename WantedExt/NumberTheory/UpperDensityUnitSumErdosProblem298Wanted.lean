@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.UpperDensityUnitSumErdosProblem298Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #298, https://www.erdosproblems.com/298 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980). UnsolvedMath record UM-30006813 (`EP-298`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980). UnsolvedMath record UM-30006813 (`EP-298`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Positive density is read as positive upper density (`δ N ≤ |A ∩ [1, N]|` for infinitely many `N`),
 the weaker hypothesis that Bloom proves, so the statement is the strongest form; `A` is a set of

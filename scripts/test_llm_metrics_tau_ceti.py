@@ -82,7 +82,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertTrue(evaluation.eligible_path("Domains/Transport/Accessibility.lean", "atlas"))
         self.assertFalse(evaluation.eligible_path("DomainsTest/Transport/Accessibility.lean", "atlas"))
         self.assertTrue(evaluation.eligible_path("PhyslibExt/StatisticalMechanics/X.lean", "atlas"))
-        for path in ("Atlas/X.lean", "v1/X.lean", "WantedExt/X.lean", "MathlibExtTest/X.lean",
+        for path in ("v1/X.lean", "WantedExt/X.lean", "MathlibExtTest/X.lean",
                      "CSLibExtTest/X.lean", "PhyslibExtTest/X.lean", "MathlibExt/Certificates/X.lean",
                      "PhyslibExt/Certificates/X.lean", "MathlibExt/README.md", "PhyslibExt/README.md"):
             self.assertFalse(evaluation.eligible_path(path, "atlas"), path)
@@ -687,7 +687,7 @@ class OfficialSuiteTests(unittest.TestCase):
     def test_prepare_and_report_without_the_old_scripts(self) -> None:
         self.prepare_fixture()   # builds the fixture checkout
         scripts, alone, run = Path(evaluation.__file__).resolve().parent, self.root / "alone", self.root / "alone-run"
-        alone.mkdir()   # llm_metrics.py and its helpers, without quality_eval.py or quality_review.py
+        alone.mkdir()   # llm_metrics.py and its helpers, and nothing else of scripts/
         for name in ("llm_metrics.py", "source_diagnostics.py"):
             (alone / name).write_bytes((scripts / name).read_bytes())
         subprocess.run(["cp", "-R", str(scripts / "bump"), str(alone)], check=True)

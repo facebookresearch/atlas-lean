@@ -17,9 +17,11 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Differentiation under the integral sign](differentiation-under-the-integral-sign/README.md)
 - [Counting measure on \[0, 1\] is not s-finite](fubini-tonelli-theorem/README.md)
 - [Integrals of periodic functions](integrals-of-periodic-functions/README.md)
+- [Interval integrals](interval-integrals/README.md)
 - [Jensen's inequality for integrals](jensen-s-inequality-for-integrals/README.md)
 - [Products of measures with densities](products-of-measures-with-densities/README.md)
 - [Scheffé's lemma](scheff-s-lemma/README.md)
+- [Two-point mixtures and the signs of two means](two-point-mixtures-and-the-signs-of-two-means/README.md)
 - [Oriented interval integral](oriented-interval-integral.md)
 - [Integral of a product of coordinate functions over Euclidean space](integral-prod-coord.md)
 - [Circle integrals of functions of the square vanish](circle-integral-comp-sq-eq-zero.md)
@@ -28,6 +30,7 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Egorov's theorem on the real line under integrable domination](egorov-s-theorem/README.md)
 - [Lusin's theorem](lusin-s-theorem/README.md)
 - [Monotonicity of Lorentzian integrals in the width](lorentzian-width-monotonicity/README.md)
+- [Swapping an interval integral with the integral against a finite measure](integral-interval-integral-swap-of-conti.md)
 
 ## Sources
 
