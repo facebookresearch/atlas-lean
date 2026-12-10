@@ -315,18 +315,16 @@ private theorem qExpansion_coeff_width (f : ℍ → ℂ) {N : ℕ} (hN : N ≠ 0
       if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 :=
   (r2_package hN).2.2.2.1 f hper hhol hbd n
 
+/-- For every `N : ℕ`, the product `E₄ E₆`, composed with `ofComplex`, is `N`-periodic. -/
+private lemma periodic_E4E6 (N : ℕ) :
+    Function.Periodic ((⇑E₄ * ⇑E₆ : ℍ → ℂ) ∘ ofComplex) N := by
+  simpa using ((SlashInvariantFormClass.periodic_comp_ofComplex E₄ one_mem_strictPeriods_SL).mul
+    (SlashInvariantFormClass.periodic_comp_ofComplex E₆ one_mem_strictPeriods_SL)).nat_mul N
+
 private theorem periodic_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨
     a₂ ≠ 0) :
-    Function.Periodic (frickeH N a₁ a₂ ∘ ofComplex) N := by
-  have h4 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₄
-    one_mem_strictPeriods_SL).nat_mul N
-  have h6 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₆
-    one_mem_strictPeriods_SL).nat_mul N
-  have hw := periodic_wpNorm ha₁ ha₂ h0
-  intro τ
-  have e4 := h4 τ; have e6 := h6 τ; have ew := hw τ
-  simp only [Complex.ofReal_one, mul_one, Function.comp_apply] at e4 e6 ew
-  simp only [Function.comp_apply, frickeH, Pi.mul_apply, e4, e6, ew]
+    Function.Periodic (frickeH N a₁ a₂ ∘ ofComplex) N :=
+  (periodic_E4E6 N).mul (periodic_wpNorm ha₁ ha₂ h0)
 
 private theorem mdifferentiable_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (frickeH N a₁ a₂) :=
@@ -796,15 +794,7 @@ private theorem isBoundedAtImInfty_frickeF_mul_discriminant {N : ℕ} [NeZero N]
 private lemma qExpansion_E4E6_coeff_zero {N : ℕ} (hN : N ≠ 0) :
     (qExpansion N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ)).coeff 0 = 1 := by
   have hper : Function.Periodic ((⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) ∘ ofComplex) 1 := by
-    have h4 := SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₄
-      one_mem_strictPeriods_SL
-    have h6 := SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₆
-      one_mem_strictPeriods_SL
-    intro τ
-    have e4 := h4 τ
-    have e6 := h6 τ
-    simp only [Function.comp_apply, Pi.mul_apply, Complex.ofReal_one] at e4 e6 ⊢
-    rw [e4, e6]
+    simpa using periodic_E4E6 1
   rw [qExpansion_coeff_width _ hN hper (ModularForm.E₄.holo'.mul ModularForm.E₆.holo')
     ((ModularFormClass.bdd_at_infty ModularForm.E₄).mul
       (ModularFormClass.bdd_at_infty ModularForm.E₆)) 0,
@@ -814,33 +804,31 @@ private lemma qExpansion_E4E6_coeff_zero {N : ℕ} (hN : N ≠ 0) :
     EisensteinSeries.E_qExpansion_coeff_zero (by norm_num) (by decide),
     EisensteinSeries.E_qExpansion_coeff_zero (by norm_num) (by decide), mul_one]
 
+/-- For `a₁, a₂ < N` not both zero, the width-`N` `q`-expansion of `frickeH N a₁ a₂` is the
+product of the width-`N` `q`-expansions of `E₄ E₆` and of `wpNorm N a₁ a₂`. -/
+private lemma qExpansion_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
+    (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) :
+    qExpansion N (frickeH N a₁ a₂) =
+      qExpansion N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) *
+        qExpansion N (wpNorm N a₁ a₂) := by
+  have hN' : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hE : AnalyticAt ℂ (cuspFunction N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ)) 0 :=
+    analyticAt_cuspFunction_zero hN' (periodic_E4E6 N)
+      (ModularForm.E₄.holo'.mul ModularForm.E₆.holo')
+      ((ModularFormClass.bdd_at_infty ModularForm.E₄).mul
+        (ModularFormClass.bdd_at_infty ModularForm.E₆))
+  have hW : AnalyticAt ℂ (cuspFunction N (wpNorm N a₁ a₂)) 0 :=
+    analyticAt_cuspFunction_zero hN' (periodic_wpNorm ha₁ ha₂ h0)
+      (mdifferentiable_wpNorm ha₁ ha₂ h0) (isBoundedAtImInfty_wpNorm ha₁ ha₂ h0)
+  rw [frickeH, qExpansion_mul hE hW]
+
 private lemma qExpansion_wpNorm_eq_of_frickeH_eq {N a₁ a₂ b₁ b₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (ha0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (hb₁ : b₁ < N) (hb₂ : b₂ < N) (hb0 : b₁ ≠ 0 ∨ b₂ ≠ 0)
     (h : frickeH N a₁ a₂ = frickeH N b₁ b₂) :
     qExpansion N (wpNorm N a₁ a₂) = qExpansion N (wpNorm N b₁ b₂) := by
   have hN : N ≠ 0 := by omega
-  have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hperE : Function.Periodic ((⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) ∘ ofComplex) N := by
-    have h4 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₄
-      one_mem_strictPeriods_SL).nat_mul N
-    have h6 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₆
-      one_mem_strictPeriods_SL).nat_mul N
-    intro τ
-    have e4 := h4 τ; have e6 := h6 τ
-    simp only [Complex.ofReal_one, mul_one, Function.comp_apply] at e4 e6
-    simp only [Function.comp_apply, Pi.mul_apply, e4, e6]
-  have hE : AnalyticAt ℂ (cuspFunction N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ)) 0 :=
-    analyticAt_cuspFunction_zero hN' hperE (ModularForm.E₄.holo'.mul ModularForm.E₆.holo')
-      ((ModularFormClass.bdd_at_infty ModularForm.E₄).mul
-        (ModularFormClass.bdd_at_infty ModularForm.E₆))
-  have hWa : AnalyticAt ℂ (cuspFunction N (wpNorm N a₁ a₂)) 0 :=
-    analyticAt_cuspFunction_zero hN' (periodic_wpNorm ha₁ ha₂ ha0)
-      (mdifferentiable_wpNorm ha₁ ha₂ ha0) (isBoundedAtImInfty_wpNorm ha₁ ha₂ ha0)
-  have hWb : AnalyticAt ℂ (cuspFunction N (wpNorm N b₁ b₂)) 0 :=
-    analyticAt_cuspFunction_zero hN' (periodic_wpNorm hb₁ hb₂ hb0)
-      (mdifferentiable_wpNorm hb₁ hb₂ hb0) (isBoundedAtImInfty_wpNorm hb₁ hb₂ hb0)
   have hq := congrArg (qExpansion (N : ℝ)) h
-  rw [frickeH, frickeH, qExpansion_mul hE hWa, qExpansion_mul hE hWb] at hq
+  rw [qExpansion_frickeH ha₁ ha₂ ha0, qExpansion_frickeH hb₁ hb₂ hb0] at hq
   have hne : qExpansion N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) ≠ 0 := by
     intro h0
     have := qExpansion_E4E6_coeff_zero hN
@@ -851,15 +839,7 @@ private lemma qExpansion_wpNorm_eq_of_frickeH_eq {N a₁ a₂ b₁ b₂ : ℕ} (
 private lemma qExpansion_E4E6_rat {N : ℕ} (hN : N ≠ 0) (n : ℕ) :
     ∃ q : ℚ, (qExpansion N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ)).coeff n = (q : ℂ) := by
   have hper : Function.Periodic ((⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) ∘ ofComplex) 1 := by
-    have h4 := SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₄
-      one_mem_strictPeriods_SL
-    have h6 := SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₆
-      one_mem_strictPeriods_SL
-    intro τ
-    have e4 := h4 τ
-    have e6 := h6 τ
-    simp only [Function.comp_apply, Pi.mul_apply, Complex.ofReal_one] at e4 e6 ⊢
-    rw [e4, e6]
+    simpa using periodic_E4E6 1
   rw [qExpansion_coeff_width _ hN hper (ModularForm.E₄.holo'.mul ModularForm.E₆.holo')
     ((ModularFormClass.bdd_at_infty ModularForm.E₄).mul
       (ModularFormClass.bdd_at_infty ModularForm.E₆)) n]
@@ -878,25 +858,7 @@ private theorem qExpansion_frickeH_coeff_mem_kN {N a₁ a₂ : ℕ} (ha₁ : a�
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (n : ℕ) :
     (qExpansion N (frickeH N a₁ a₂)).coeff n ∈ kN N := by
   have hN : N ≠ 0 := by omega
-  have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hperE : Function.Periodic ((⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) ∘ ofComplex) N := by
-    have h4 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₄
-      one_mem_strictPeriods_SL).nat_mul N
-    have h6 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₆
-      one_mem_strictPeriods_SL).nat_mul N
-    intro τ
-    have e4 := h4 τ
-    have e6 := h6 τ
-    simp only [Complex.ofReal_one, mul_one, Function.comp_apply] at e4 e6
-    simp only [Function.comp_apply, Pi.mul_apply, e4, e6]
-  have hE : AnalyticAt ℂ (cuspFunction N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ)) 0 :=
-    analyticAt_cuspFunction_zero hN' hperE (ModularForm.E₄.holo'.mul ModularForm.E₆.holo')
-      ((ModularFormClass.bdd_at_infty ModularForm.E₄).mul
-        (ModularFormClass.bdd_at_infty ModularForm.E₆))
-  have hW : AnalyticAt ℂ (cuspFunction N (wpNorm N a₁ a₂)) 0 :=
-    analyticAt_cuspFunction_zero hN' (periodic_wpNorm ha₁ ha₂ h0)
-      (mdifferentiable_wpNorm ha₁ ha₂ h0) (isBoundedAtImInfty_wpNorm ha₁ ha₂ h0)
-  rw [frickeH, qExpansion_mul hE hW, PowerSeries.coeff_mul]
+  rw [qExpansion_frickeH ha₁ ha₂ h0, PowerSeries.coeff_mul]
   refine sum_mem fun ij _ ↦ mul_mem ?_ (qExpansion_wpNorm_coeff_mem_kN ha₁ ha₂ h0 _)
   obtain ⟨q, hq⟩ := qExpansion_E4E6_rat hN ij.1
   rw [hq, ← SubfieldClass.coe_ratCast (kN N) q]
@@ -908,7 +870,6 @@ private lemma qExpansion_frickeH_conj {N : ℕ} [NeZero N] {s : ℕ} (hs : s.Cop
     (z : ↑(kN N)) (hz : (z : ℂ) = (qExpansion N (frickeH N a₁ a₂)).coeff n) :
     (qExpansion N (frickeH N a₁ (s * a₂ % N))).coeff n = φ z := by
   have hN : N ≠ 0 := NeZero.ne N
-  have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
   have h2' : s * a₂ % N < N := Nat.mod_lt _ (Nat.pos_of_ne_zero hN)
   have h0' : a₁ ≠ 0 ∨ s * a₂ % N ≠ 0 := by
     rcases h0 with h | h
@@ -929,33 +890,13 @@ private lemma qExpansion_frickeH_conj {N : ℕ} [NeZero N] {s : ℕ} (hs : s.Cop
     ext m
     rw [PowerSeries.coeff_map, PowerSeries.coeff_mk, map_ratCast]
     exact ((hESm m).choose_spec).symm
-  have hperE : Function.Periodic ((⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ) ∘ ofComplex) N := by
-    have h4 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₄
-      one_mem_strictPeriods_SL).nat_mul N
-    have h6 := (SlashInvariantFormClass.periodic_comp_ofComplex ModularForm.E₆
-      one_mem_strictPeriods_SL).nat_mul N
-    intro τ
-    have e4 := h4 τ
-    have e6 := h6 τ
-    simp only [Complex.ofReal_one, mul_one, Function.comp_apply] at e4 e6
-    simp only [Function.comp_apply, Pi.mul_apply, e4, e6]
-  have hE : AnalyticAt ℂ (cuspFunction N (⇑ModularForm.E₄ * ⇑ModularForm.E₆ : ℍ → ℂ)) 0 :=
-    analyticAt_cuspFunction_zero hN' hperE (ModularForm.E₄.holo'.mul ModularForm.E₆.holo')
-      ((ModularFormClass.bdd_at_infty ModularForm.E₄).mul
-        (ModularFormClass.bdd_at_infty ModularForm.E₆))
-  have hWa : AnalyticAt ℂ (cuspFunction N (wpNorm N a₁ a₂)) 0 :=
-    analyticAt_cuspFunction_zero hN' (periodic_wpNorm h1 h2 h0)
-      (mdifferentiable_wpNorm h1 h2 h0) (isBoundedAtImInfty_wpNorm h1 h2 h0)
-  have hWa' : AnalyticAt ℂ (cuspFunction N (wpNorm N a₁ (s * a₂ % N))) 0 :=
-    analyticAt_cuspFunction_zero hN' (periodic_wpNorm h1 h2' h0')
-      (mdifferentiable_wpNorm h1 h2' h0') (isBoundedAtImInfty_wpNorm h1 h2' h0')
   have hHa : qExpansion N (frickeH N a₁ a₂) =
       ((PowerSeries.mk fun m => (((hESm m).choose : ℚ) : ↑(kN N))) * S a₁ a₂).map
         (algebraMap ↑(kN N) ℂ) := by
-    rw [frickeH, qExpansion_mul hE hWa, map_mul, hESmap, hSmap a₁ a₂ h1 h2 h0]
+    rw [qExpansion_frickeH h1 h2 h0, map_mul, hESmap, hSmap a₁ a₂ h1 h2 h0]
   have hHa' : qExpansion N (frickeH N a₁ (s * a₂ % N)) =
       ((PowerSeries.mk fun m => (((hESm m).choose : ℚ) : ↑(kN N))) * S a₁ a₂).map φ := by
-    rw [frickeH, qExpansion_mul hE hWa', map_mul, hESφ, hSconj s hs φ hφ a₁ a₂ h1 h2 h0]
+    rw [qExpansion_frickeH h1 h2' h0', map_mul, hESφ, hSconj s hs φ hφ a₁ a₂ h1 h2 h0]
   have hz2 : z = ((PowerSeries.mk fun m => (((hESm m).choose : ℚ) : ↑(kN N))) * S a₁ a₂).coeff n :=
       by
     have hinj : Function.Injective (algebraMap ↑(kN N) ℂ) := (algebraMap ↑(kN N) ℂ).injective
