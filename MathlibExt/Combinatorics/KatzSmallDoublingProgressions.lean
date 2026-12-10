@@ -23,6 +23,7 @@ import MathlibExt.Combinatorics.Additive.Szemeredi
 
 Katz's small-doubling conjecture follows by counting progressions in a prime cyclic model
 and lifting the resulting progression pairs to the integers.
+UnsolvedMath record `AIM-COMBINATORICS-0211`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

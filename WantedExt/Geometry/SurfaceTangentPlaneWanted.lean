@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.FaryMilnorWanted
+public import MathlibExt.Geometry.FaryMilnorShared
 public import Mathlib
 
 @[expose] public section
