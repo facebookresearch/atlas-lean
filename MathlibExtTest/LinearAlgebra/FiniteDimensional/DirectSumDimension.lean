@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.LinearAlgebra.Dual.DirectSumDimension
+public import MathlibExt.LinearAlgebra.FiniteDimensional.DirectSumDimension
 
-namespace MathlibExtTest.LinearAlgebra.Dual.DirectSumDimension
+namespace MathlibExtTest.LinearAlgebra.FiniteDimensional.DirectSumDimension
 
 open Module Submodule
 
@@ -32,4 +32,4 @@ example (U : Submodule ℚ (ℕ → ℚ)) [FiniteDimensional ℚ U] :
   rw [iSupIndep_iff_finrank_iSup_eq_sum, iSup_const]
   simp
 
-end MathlibExtTest.LinearAlgebra.Dual.DirectSumDimension
+end MathlibExtTest.LinearAlgebra.FiniteDimensional.DirectSumDimension
