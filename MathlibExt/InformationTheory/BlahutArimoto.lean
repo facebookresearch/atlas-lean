@@ -183,9 +183,9 @@ private lemma normalizer_pos (W : X → PMF Y) (p : PMF X) : 0 < ∑ x, weight W
   exact sum_pos' (fun i _ ↦ mul_nonneg ENNReal.toReal_nonneg (exp_pos _).le)
     ⟨x, mem_univ _, mul_pos (mass_pos ((PMF.mem_support_iff _ _).mp hx)) (exp_pos _)⟩
 
-/-- **Blahut–Arimoto input update.** Multiply each input mass by the exponential of its row
-score, then normalize. On inputs with positive mass at every symbol, these are the row KL
-divergences in nats.
+/-- **Blahut–Arimoto input update.** For finite input and output alphabets, multiply each input
+mass by the exponential of its row score, then normalize. On inputs with positive mass at every
+symbol, these are the row KL divergences in nats.
 
 Source: Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
@@ -277,8 +277,9 @@ variable [MeasurableSpace X] [MeasurableSingletonClass X]
   [MeasurableSpace Y] [MeasurableSingletonClass Y]
 variable (W : X → PMF Y) (p₀ : PMF X) (h₀ : ∀ x, p₀ x ≠ 0)
 
-/-- **Blahut–Arimoto input iterates.** Start with the supplied input law at time zero and
-apply the normalized exponential update once at each subsequent time.
+/-- **Blahut–Arimoto input iterates.** For finite input and output alphabets, start with the
+supplied input law at time zero and apply the normalized exponential update once at each
+subsequent time.
 
 Source: Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
