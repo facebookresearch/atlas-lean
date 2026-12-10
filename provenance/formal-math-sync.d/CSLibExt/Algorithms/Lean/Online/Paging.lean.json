@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Online/Paging.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bd37033f8cf2eff511197fac8eb0f49b537aa6807e7b070866354ee95f8e12d7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: add the resource-augmented competitiveness of LRU (Sleator and Tarjan, Theorem 6) and generalize the phase argument to an offline cache of h <= k pages. Also: proof refactor — factor out the LRU phase-step invariant for repeated pages (quality pass); no statement or docstring changes.", "upstream_sha256": "6101d958e6a99e703ef10928bea5025ff7366a81d49facb427dc820079925090"}
+  ]
+}
