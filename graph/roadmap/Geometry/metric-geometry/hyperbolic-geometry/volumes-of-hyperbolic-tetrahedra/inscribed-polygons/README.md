@@ -1,6 +1,6 @@
 # Angles of inscribed polygons
 
-For a polygon inscribed in the unit circle, the successive angles at the centre locate its vertices and determine its sides. Regular polygons and inscribed triangles give bases for hyperbolic volume calculations.
+Once the first vertex is fixed at \(1\) and the vertices are read anticlockwise, the successive central angles determine the remaining vertices. Regular polygons and inscribed triangles give bases for hyperbolic volume calculations.
 
 - [Vertex Angle](vertex-angle.md)
 - [Side Angle](side-angle.md)
