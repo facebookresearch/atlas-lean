@@ -3,7 +3,7 @@
 - [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 - [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
-- [The Flipper game characterizes monadically stable graph classes](flipper-game-characterizes-monadic-stability.md)
+- [The Flipper game and monadic stability](flipper-game-stability/README.md)
 - [Flip-breakability characterizes monadically dependent graph classes](flip-breakability-characterizes-monadic-dependence.md)
 - [Partition flips of a graph](flip-width-partition-flips.md)
 - [Flip-width](flip-width.md)
