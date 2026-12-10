@@ -16,7 +16,7 @@ open Finset KahnKalai ProbabilityTheory
 
 namespace MathlibExtTest.Combinatorics.SetFamily.KahnKalai
 
-/-- A family containing the empty set has `q`-cost `1`: every cover must contain `∅`. -/
+/-- For `q ≥ 0`, the family `{∅}` has `q`-cost `1`: every cover must contain `∅`. -/
 theorem cost_singleton_empty {q : ℝ} (hq : 0 ≤ q) :
     cost q ({∅} : Finset (Finset (Fin 3))) = 1 := by
   apply le_antisymm
