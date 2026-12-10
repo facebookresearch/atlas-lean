@@ -101,9 +101,8 @@ private lemma card_submodule_mul_frameProduct (K V : Type*) [Field K] [Fintype K
 over a field with $q$ elements. For every nonnegative integer $k$, the number of
 $k$-dimensional subspaces of $V$ is the Gaussian binomial coefficient $\binom{n}{k}_q$.
 
-Stanley states the formula for the coordinate space $\mathbb{F}_q^n$. Choosing a basis of $V$
-gives a dimension-preserving bijection between its subspaces and those of $\mathbb{F}_q^n$.
-For $k>n$, both sides are zero.
+Stanley states the formula for the coordinate space $\mathbb{F}_q^n$; the statement for an
+arbitrary $n$-dimensional space is not in the source.
 
 Richard P. Stanley, [*Enumerative Combinatorics*, vol. 1](https://math.mit.edu/~rstan/ec/ec1.pdf),
 2nd ed., Proposition 1.7.2, p. 64. -/
