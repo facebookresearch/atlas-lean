@@ -37,8 +37,7 @@ commit `62f56e8e4dab933a720f649721875c478b0ecf1c`:
 
 Local changes combine the selected APIs into one module, place them under
 `MetaMathlibExt`, provide an empty `Unit` encoding and self-delimiting `Bool`, product, and list
-encodings,
-and omit unrelated source instances and lemmas.
+encodings, and omit unrelated source instances and lemmas.
 -/
 
 open Computability
