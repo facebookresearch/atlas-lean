@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/Geometry/UniformBody.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b33a4163a52ac44aa31bc494c6931598f63bf5c19ff9610eec0fd2b9f17873b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d1e772c26cc48c8d0886b78f467f8f28c734009c2b04d3954a2d8bd8f535d369"}
-  ]
-}

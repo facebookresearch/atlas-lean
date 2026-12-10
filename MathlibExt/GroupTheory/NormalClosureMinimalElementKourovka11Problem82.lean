@@ -26,7 +26,8 @@ to the wreath product of cyclic groups of orders four and three, separates the c
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.82 (V. N.
-Remeslennikov). UnsolvedMath record UM-00700774 (`KOU-11.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Remeslennikov). UnsolvedMath record UM-00700774 (`KOU-11.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The length is the reduced word length `FreeGroup.norm`. "Minimal length in `R`" is among the
 nontrivial elements of `R` (the identity has length 0 and is `[r, 1]`), and `r ≠ 1`. Commutators
@@ -188,10 +189,10 @@ private theorem exclusions :
     exact (values i _).2.2.2
 
 /--
-**Negative answer to Kourovka 11.82 on shortest elements of normal closures.** There are a free
-group $F$, an element $r \ne 1$ of $F$, and a nontrivial element $s$ of the normal closure $R$ of
-$r$ in $F$ whose reduced word length is minimal among the nontrivial elements of $R$, such that $s$
-is conjugate neither to $r$ nor to $r^{-1}$, nor, for any $f \in F$, to
+**Negation of Kourovka 11.82 on shortest elements of normal closures, as a statement.** There are a
+free group $F$, an element $r \ne 1$ of $F$, and a nontrivial element $s$ of the normal closure $R$
+of $r$ in $F$ whose reduced word length is minimal among the nontrivial elements of $R$, such that
+$s$ is conjugate neither to $r$ nor to $r^{-1}$, nor, for any $f \in F$, to
 $[r, f] = r^{-1} f^{-1} r f$ or to $[r^{-1}, f] = r f^{-1} r^{-1} f$.
 
 The Kourovka Archive answers 11.82 "No, not always" (McCool).

@@ -201,6 +201,28 @@ private theorem chapter8_term_split (y : ℝ) (j : ℕ)
   field_simp
   ring
 
+/-- For `y : ℝ` and `j : ℕ` satisfying `2 * |y| ≤ j + 1`: `(j+1)/2 ≤ (j+1) + y`,
+`0 < (j+1) + y` and `0 < 1 + y/(j+1)`. -/
+private theorem chapter8_threshold_facts (y : ℝ) (j : ℕ)
+    (hj : 2 * |y| ≤ (j : ℝ) + 1) :
+    ((j : ℝ) + 1) / 2 ≤ ((j : ℝ) + 1) + y ∧ (0 : ℝ) < ((j : ℝ) + 1) + y ∧
+      (0 : ℝ) < 1 + y / ((j : ℝ) + 1) := by
+  have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+  have hk_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith
+  have hky_ge : ((j : ℝ) + 1) / 2 ≤ ((j : ℝ) + 1) + y := by
+    have h1 : |y| ≤ ((j : ℝ) + 1) / 2 := by linarith
+    have h2 : -|y| ≤ y := neg_abs_le y
+    linarith
+  have hky_pos : (0 : ℝ) < ((j : ℝ) + 1) + y := by
+    have hhalf : (0 : ℝ) < ((j : ℝ) + 1) / 2 := by linarith
+    linarith
+  have h1yk_eq : 1 + y / ((j : ℝ) + 1) = (((j : ℝ) + 1) + y) / ((j : ℝ) + 1) := by
+    have hk_ne : ((j : ℝ) + 1) ≠ 0 := ne_of_gt hk_pos
+    field_simp
+  refine ⟨hky_ge, hky_pos, ?_⟩
+  rw [h1yk_eq]
+  exact div_pos hky_pos hk_pos
+
 /-- Bound for the first part `|log k * y / (k*(k+y))| ≤ 4*|y|*(k^(3/2))⁻¹`. -/
 private theorem chapter8_first_bound (y : ℝ) (j : ℕ)
     (hj : 2 * |y| ≤ (j : ℝ) + 1) :
@@ -210,13 +232,7 @@ private theorem chapter8_first_bound (y : ℝ) (j : ℕ)
   have hk1 : (1 : ℝ) ≤ (j : ℝ) + 1 := by linarith
   have hk_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith
   have hk_ne : ((j : ℝ) + 1) ≠ 0 := ne_of_gt hk_pos
-  have hky_ge : ((j : ℝ) + 1) / 2 ≤ ((j : ℝ) + 1) + y := by
-    have h1 : |y| ≤ ((j : ℝ) + 1) / 2 := by linarith
-    have h2 : -|y| ≤ y := neg_abs_le y
-    linarith
-  have hky_pos : (0 : ℝ) < ((j : ℝ) + 1) + y := by
-    have hhalf : (0 : ℝ) < ((j : ℝ) + 1) / 2 := by linarith
-    linarith
+  obtain ⟨hky_ge, hky_pos, -⟩ := chapter8_threshold_facts y j hj
   have hden_pos : (0 : ℝ) < ((j : ℝ) + 1) * (((j : ℝ) + 1) + y) :=
     mul_pos hk_pos hky_pos
   have hlog_nonneg : 0 ≤ Real.log ((j : ℝ) + 1) := Real.log_nonneg hk1
@@ -261,23 +277,11 @@ private theorem chapter8_second_bound (y : ℝ) (j : ℕ)
   have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
   have hk1 : (1 : ℝ) ≤ (j : ℝ) + 1 := by linarith
   have hk_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith
-  have hk_ne : ((j : ℝ) + 1) ≠ 0 := ne_of_gt hk_pos
-  have hky_ge : ((j : ℝ) + 1) / 2 ≤ ((j : ℝ) + 1) + y := by
-    have h1 : |y| ≤ ((j : ℝ) + 1) / 2 := by linarith
-    have h2 : -|y| ≤ y := neg_abs_le y
-    linarith
-  have hky_pos : (0 : ℝ) < ((j : ℝ) + 1) + y := by
-    have hhalf : (0 : ℝ) < ((j : ℝ) + 1) / 2 := by linarith
-    linarith
+  obtain ⟨hky_ge, hky_pos, h1yk_pos⟩ := chapter8_threshold_facts y j hj
   have hk_half_pos : (0 : ℝ) < ((j : ℝ) + 1) / 2 := by linarith
   have ht_abs : |y / ((j : ℝ) + 1)| ≤ 1 / 2 := by
     rw [abs_div, abs_of_pos hk_pos, div_le_iff₀ hk_pos]
     linarith
-  have h1yk_eq : 1 + y / ((j : ℝ) + 1) = (((j : ℝ) + 1) + y) / ((j : ℝ) + 1) := by
-    field_simp
-  have h1yk_pos : (0 : ℝ) < 1 + y / ((j : ℝ) + 1) := by
-    rw [h1yk_eq]
-    exact div_pos hky_pos hk_pos
   have hlog_bound : |Real.log (1 + y / ((j : ℝ) + 1))| ≤
       2 * |y / ((j : ℝ) + 1)| :=
     chapter8_log_one_add_bound ht_abs h1yk_pos
@@ -314,19 +318,7 @@ private theorem chapter8_term_bound (y : ℝ) (j : ℕ)
     |chapter8Entry17Term y j| ≤ 8 * |y| * ((((j : ℝ) + 1) ^ (3 / 2 : ℝ))⁻¹) := by
   have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
   have hk_pos : (0 : ℝ) < (j : ℝ) + 1 := by linarith
-  have hky_ge : ((j : ℝ) + 1) / 2 ≤ ((j : ℝ) + 1) + y := by
-    have h1 : |y| ≤ ((j : ℝ) + 1) / 2 := by linarith
-    have h2 : -|y| ≤ y := neg_abs_le y
-    linarith
-  have hky_pos : (0 : ℝ) < ((j : ℝ) + 1) + y := by
-    have hhalf : (0 : ℝ) < ((j : ℝ) + 1) / 2 := by linarith
-    linarith
-  have h1yk_eq : 1 + y / ((j : ℝ) + 1) = (((j : ℝ) + 1) + y) / ((j : ℝ) + 1) := by
-    have hk_ne : ((j : ℝ) + 1) ≠ 0 := ne_of_gt hk_pos
-    field_simp
-  have h1yk_pos : (0 : ℝ) < 1 + y / ((j : ℝ) + 1) := by
-    rw [h1yk_eq]
-    exact div_pos hky_pos hk_pos
+  obtain ⟨-, hky_pos, h1yk_pos⟩ := chapter8_threshold_facts y j hj
   have hsplit := chapter8_term_split y j hk_pos hky_pos h1yk_pos
   have hfirst := chapter8_first_bound y j hj
   have hsecond := chapter8_second_bound y j hj
@@ -546,6 +538,21 @@ private theorem chapter8_digamma_add_one {y : ℝ} (hy : 0 < y) :
   field_simp
   ring
 
+/-- For `t > 0`, the slope of `log ∘ Gamma` between `t` and `t + 1` is `log t`. -/
+private theorem chapter8_slope_logGamma {t : ℝ} (ht : 0 < t) :
+    slope (Real.log ∘ Real.Gamma) t (t + 1) = Real.log t := by
+  rw [slope_def_field]
+  have hden : (t + 1) - t = 1 := by ring
+  rw [hden, div_one]
+  have hG : Real.Gamma (t + 1) = t * Real.Gamma t :=
+    Real.Gamma_add_one (ne_of_gt ht)
+  have hlog : Real.log (t * Real.Gamma t) =
+      Real.log t + Real.log (Real.Gamma t) :=
+    Real.log_mul (ne_of_gt ht) (ne_of_gt (Real.Gamma_pos_of_pos ht))
+  simp only [Function.comp_apply]
+  rw [hG, hlog]
+  ring
+
 /-- (Step 3c) `log y ≤ psi (y+1) ≤ log (y+1)` for `y > 0`, from convexity. -/
 private theorem chapter8_digamma_bounds {y : ℝ} (hy : 0 < y) :
     Real.log y ≤ chapter8RealDigamma (y + 1) ∧
@@ -562,33 +569,8 @@ private theorem chapter8_digamma_bounds {y : ℝ} (hy : 0 < y) :
     hderiv_y1
   have hle2 := Real.convexOn_log_Gamma.le_slope_of_hasDerivAt hy1_mem hy2_mem hxy2
     hderiv_y1
-  have hslope1 : slope (Real.log ∘ Real.Gamma) y (y + 1) = Real.log y := by
-    rw [slope_def_field]
-    have hden : (y + 1) - y = 1 := by ring
-    rw [hden, div_one]
-    have hG : Real.Gamma (y + 1) = y * Real.Gamma y :=
-      Real.Gamma_add_one (ne_of_gt hy)
-    have hlog : Real.log (y * Real.Gamma y) =
-        Real.log y + Real.log (Real.Gamma y) :=
-      Real.log_mul (ne_of_gt hy) (ne_of_gt (Real.Gamma_pos_of_pos hy))
-    simp only [Function.comp_apply]
-    rw [hG, hlog]
-    ring
-  have hslope2 : slope (Real.log ∘ Real.Gamma) (y + 1) ((y + 1) + 1) =
-      Real.log (y + 1) := by
-    rw [slope_def_field]
-    have hden : ((y + 1) + 1) - (y + 1) = 1 := by ring
-    rw [hden, div_one]
-    have hG : Real.Gamma ((y + 1) + 1) = (y + 1) * Real.Gamma (y + 1) :=
-      Real.Gamma_add_one (ne_of_gt hy1_pos)
-    have hlog : Real.log ((y + 1) * Real.Gamma (y + 1)) =
-        Real.log (y + 1) + Real.log (Real.Gamma (y + 1)) :=
-      Real.log_mul (ne_of_gt hy1_pos) (ne_of_gt (Real.Gamma_pos_of_pos hy1_pos))
-    simp only [Function.comp_apply]
-    rw [hG, hlog]
-    ring
-  rw [hslope1] at hle1
-  rw [hslope2] at hle2
+  rw [chapter8_slope_logGamma hy] at hle1
+  rw [chapter8_slope_logGamma hy1_pos] at hle2
   exact ⟨hle1, hle2⟩
 
 /-- Iterated recurrence: `psi (x+1+M) = psi (x+1) + H_M`. -/

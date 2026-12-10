@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.FreeSolubleNormalClosureConjugacyKourovka1Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.89 (A. L.
-Shmel'kin). UnsolvedMath record UM-00700078 (`KOU-1.89`), dataset ulamai/UnsolvedMath v1.8.0.
+Shmel'kin). UnsolvedMath record UM-00700078 (`KOU-1.89`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The free soluble groups are `F_r / F_r^{(l)}` for `F_r` free of finite rank `r` and derived length
 bound `l`. The assertion is quantified over all `r` and `l`, so its refutation says that it fails in

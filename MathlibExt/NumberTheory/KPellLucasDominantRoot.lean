@@ -117,6 +117,28 @@ private theorem dominantRoot_denominator {k : ℕ} {α E T : ℝ} (hα₂ : 2 < 
   rw [hD_eq]
   nlinarith only [hkE, hα₂, sq_nonneg (α - 2)]
 
+/-- Error bounds at the dominant root. Let $k \ge 50$ and let $\alpha > 0$ satisfy
+$\alpha^k = 2\alpha^{k-1} + \sum_{i=0}^{k-2} \alpha^i$. Write $E = 1 / \alpha^{k-1}$,
+$T = \varphi^{k/2}$, $\delta = \varphi + 1 - \alpha$ and $D = (k + 1)\alpha^2 - 3k\alpha + k - 1$.
+Then $2 < \alpha$, $0 < E$, $0 < 1 \le T$, $k \le 5T$, $E T^2 \le 1/16$, $0 < \delta \le E$,
+$D = \alpha^2 - 1 - kE$ and $0 < 1 < D$. -/
+private theorem dominantRoot_error_bounds {k : ℕ} (hk : 50 ≤ k) {α : ℝ} (hα : 0 < α)
+    (hroot : α ^ k = 2 * α ^ (k - 1) + ∑ i ∈ Finset.range (k - 1), α ^ i) :
+    let E : ℝ := 1 / α ^ (k - 1)
+    let T : ℝ := φ ^ ((k : ℝ) / 2)
+    let δ : ℝ := φ + 1 - α
+    let D : ℝ := (k + 1) * α ^ 2 - 3 * k * α + k - 1
+    2 < α ∧ 0 < E ∧ 1 ≤ T ∧ 0 < T ∧ (k : ℝ) ≤ 5 * T ∧ E * T ^ 2 ≤ 1 / 16 ∧ (0 < δ ∧ δ ≤ E) ∧
+      D = α ^ 2 - 1 - (k : ℝ) * E ∧ 1 < D ∧ 0 < D := by
+  dsimp only
+  obtain ⟨hα₂, hres⟩ := kPellLucas_dominantRoot_main_term.root_residual (by omega) hα hroot
+  have hE : 0 < 1 / α ^ (k - 1) := by positivity
+  have hT : 1 ≤ φ ^ ((k : ℝ) / 2) := Real.one_le_rpow one_lt_goldenRatio.le (by positivity)
+  obtain ⟨hkT, hET⟩ := kPellLucas_dominantRoot_main_term.scale_bounds hk hα₂
+  obtain ⟨hD_eq, hD⟩ := dominantRoot_denominator hα₂ hE hres hT hkT hET
+  exact ⟨hα₂, hE, hT, zero_lt_one.trans_le hT, hkT, hET, dominantRoot_gap hα₂ hE hres, hD_eq, hD,
+    zero_lt_one.trans hD⟩
+
 /-- **Main term of the dominant root (Lemma 3).** Let $\varphi$ be the golden ratio, let $k$ and
 $n$ be natural numbers with $k \ge 50$ and $n < \varphi^{k/2}$, and let $\alpha > 0$ be a real
 number with $\alpha^k = 2\alpha^{k-1} + \sum_{i=0}^{k-2} \alpha^i$. Write
@@ -132,23 +154,12 @@ public theorem kPellLucas_dominantRoot_main_term (k n : ℕ) (hk : 50 ≤ k)
     ∃ ξ : ℝ, (2 * α - 2) * ((α - 1) / ((k + 1) * α ^ 2 - 3 * k * α + k - 1)) * α ^ n =
         2 * goldenRatio ^ (2 * n + 1) / (goldenRatio + 2) * (1 + ξ) ∧
       |ξ| < 1.25 / goldenRatio ^ ((k : ℝ) / 2) := by
-  obtain ⟨hα₂, hres⟩ := kPellLucas_dominantRoot_main_term.root_residual (by omega) hα hroot
-  let T : ℝ := φ ^ ((k : ℝ) / 2)
-  let E : ℝ := 1 / α ^ (k - 1)
-  let δ : ℝ := φ + 1 - α
-  change (n : ℝ) < T at hnk
-  have hT : 1 ≤ T := Real.one_le_rpow one_lt_goldenRatio.le (by positivity)
-  have hTpos : 0 < T := zero_lt_one.trans_le hT
-  have hE : 0 < E := by dsimp [E]; positivity
-  obtain ⟨hkT, hET⟩ := kPellLucas_dominantRoot_main_term.scale_bounds hk hα₂
-  change (k : ℝ) ≤ 5 * T at hkT
-  change E * T ^ 2 ≤ 1 / 16 at hET
-  have hres' : α ^ 2 - 3 * α + 1 = -E := hres
-  obtain ⟨hδ, hδE⟩ : 0 < δ ∧ δ ≤ E := dominantRoot_gap hα₂ hE hres'
-  let D : ℝ := (k + 1) * α ^ 2 - 3 * k * α + k - 1
-  obtain ⟨hD_eq, hD⟩ : D = α ^ 2 - 1 - (k : ℝ) * E ∧ 1 < D :=
-    dominantRoot_denominator hα₂ hE hres' hT hkT hET
-  have hDpos : 0 < D := zero_lt_one.trans hD
+  obtain ⟨hα₂, hE, hT, hTpos, hkT, hET, ⟨hδ, hδE⟩, hD_eq, hD, hDpos⟩ :=
+    dominantRoot_error_bounds hk hα hroot
+  set T : ℝ := φ ^ ((k : ℝ) / 2)
+  set E : ℝ := 1 / α ^ (k - 1)
+  set δ : ℝ := φ + 1 - α
+  set D : ℝ := (k + 1) * α ^ 2 - 3 * k * α + k - 1
   -- Normalize the coefficient and the power separately.
   let C : ℝ := (α - 1) ^ 2 * (φ + 2) / (φ * D)
   let q : ℝ := α / (φ + 1)
@@ -157,8 +168,7 @@ public theorem kPellLucas_dominantRoot_main_term (k n : ℕ) (hk : 50 ≤ k)
   have hq₁ : q ≤ 1 := (div_le_one hA).2 (sub_nonneg.mp hδ.le)
   have hqerr : 1 - q ≤ E := calc
     1 - q = δ / (φ + 1) := by dsimp [q, δ]; field_simp
-    _ ≤ δ := (div_le_iff₀ hA).2 (by
-      nlinarith only [mul_nonneg hδ.le goldenRatio_pos.le])
+    _ ≤ δ := div_le_self hδ.le (by linarith only [goldenRatio_pos])
     _ ≤ E := hδE
   have hqpow : |q ^ n - 1| ≤ (n : ℝ) * E := by
     rw [abs_of_nonpos (sub_nonpos.mpr (pow_le_one₀ hq₀ hq₁))]
@@ -186,18 +196,15 @@ public theorem kPellLucas_dominantRoot_main_term (k n : ℕ) (hk : 50 ≤ k)
       rw [abs_le]
       constructor <;> linarith only [hmul, hmul₀, hkE₀, hE]
     rw [hC_eq, abs_div, abs_of_pos hDpos]
-    exact (div_le_iff₀ hDpos).2
-      (hnum.trans (le_mul_of_one_le_right (by positivity) hD.le))
+    exact (div_le_self (abs_nonneg _) hD.le).trans hnum
   refine ⟨C * q ^ n - 1, ?_, ?_⟩
-  · change (2 * α - 2) * ((α - 1) / D) * α ^ n = _
-    rw [pow_succ, pow_mul, goldenRatio_sq]
+  · rw [pow_succ, pow_mul, goldenRatio_sq]
     dsimp [C, q]
     rw [div_pow]
     have hφ₂ : 0 < φ + 2 := by positivity
     field_simp [hA.ne', hφ₂.ne', hDpos.ne', goldenRatio_ne_zero]
     ring
-  · change |C * q ^ n - 1| < 1.25 / T
-    calc
+  · calc
       |C * q ^ n - 1| = |(C - 1) * q ^ n + (q ^ n - 1)| := by
         congr 1
         ring
@@ -228,19 +235,13 @@ public theorem kPellLucas_dominantRoot_golden_approx (k n : ℕ) (hk : 50 ≤ k)
           (goldenRatio ^ 2 - 1) /
             ((k + 1) * (goldenRatio ^ 2) ^ 2 - 3 * k * goldenRatio ^ 2 + k - 1)| <
         4 * k / goldenRatio ^ k := by
-  obtain ⟨hα₂, hres⟩ := kPellLucas_dominantRoot_main_term.root_residual (by omega) hα hroot
-  let β : ℝ := φ + 1
-  let T : ℝ := φ ^ ((k : ℝ) / 2)
-  let E : ℝ := 1 / α ^ (k - 1)
-  let δ : ℝ := β - α
-  change (n : ℝ) < T at hnk
-  change α ^ 2 - 3 * α + 1 = -E at hres
-  have hT : 1 ≤ T := Real.one_le_rpow one_lt_goldenRatio.le (by positivity)
-  have hTpos : 0 < T := zero_lt_one.trans_le hT
-  have hE : 0 < E := by dsimp [E]; positivity
-  obtain ⟨hkT, hET⟩ : (k : ℝ) ≤ 5 * T ∧ E * T ^ 2 ≤ 1 / 16 :=
-    kPellLucas_dominantRoot_main_term.scale_bounds hk hα₂
-  obtain ⟨hδ, hδE⟩ : 0 < δ ∧ δ ≤ E := dominantRoot_gap hα₂ hE hres
+  obtain ⟨hα₂, hE, hT, hTpos, hkT, hET, ⟨hδ, hδE⟩, hD_eq, hD, hDpos⟩ :=
+    dominantRoot_error_bounds hk hα hroot
+  set β : ℝ := φ + 1
+  set T : ℝ := φ ^ ((k : ℝ) / 2)
+  set E : ℝ := 1 / α ^ (k - 1)
+  set δ : ℝ := β - α
+  set D : ℝ := (k + 1) * α ^ 2 - 3 * k * α + k - 1
   have hαβ : α < β := sub_pos.mp hδ
   have hβ₂ : 2 < β := hα₂.trans hαβ
   have hβ : 0 < β := by linarith only [hβ₂]
@@ -292,11 +293,7 @@ public theorem kPellLucas_dominantRoot_golden_approx (k n : ℕ) (hk : 50 ≤ k)
         calc
           (4 * T) * E * β ^ n * T = (4 * (E * T ^ 2)) * β ^ n := by ring
           _ < 4 * β ^ n := by gcongr; linarith only [hET]
-  · let D : ℝ := (k + 1) * α ^ 2 - 3 * k * α + k - 1
-    obtain ⟨hD_eq, hD⟩ : D = α ^ 2 - 1 - (k : ℝ) * E ∧ 1 < D :=
-      dominantRoot_denominator hα₂ hE hres hT hkT hET
-    have hDpos : 0 < D := zero_lt_one.trans hD
-    have hβplus : 0 < β + 1 := by positivity
+  · have hβplus : 0 < β + 1 := by positivity
     have hgβ : (β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1) = 1 / (β + 1) := by
       have hβres : β ^ 2 - 3 * β + 1 = 0 := by dsimp [β]; linear_combination goldenRatio_sq
       have hden : (k + 1) * β ^ 2 - 3 * k * β + k - 1 = β ^ 2 - 1 := by
@@ -325,8 +322,7 @@ public theorem kPellLucas_dominantRoot_golden_approx (k n : ℕ) (hk : 50 ≤ k)
     rw [hgβ, hdiff, abs_of_nonneg (by positivity)]
     calc
       ((α - 1) * δ + (k : ℝ) * E) / (D * (β + 1)) ≤ ((k : ℝ) + 2) * E :=
-        (div_le_iff₀ (mul_pos hDpos hβplus)).2
-          (hnum.trans (le_mul_of_one_le_right (by positivity) hden))
+        (div_le_self (by positivity) hden).trans hnum
       _ < 4 * k / φ ^ k := by
         apply (lt_div_iff₀ (pow_pos goldenRatio_pos k)).2
         calc

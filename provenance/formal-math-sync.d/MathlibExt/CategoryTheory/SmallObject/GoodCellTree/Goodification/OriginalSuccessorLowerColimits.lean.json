@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/SmallObject/GoodCellTree/Goodification/OriginalSuccessorLowerColimits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77bc27daabaa43a967f59cce7d845c2134a27e253ed47ff06a608e8bcdb8e6ce", "rationale": "Use toWellOrderExtension_strictMono after the removal of its A04 restatement labels_strictMono. Also: builds the two lower colimits directly with Mathlib's IsColimit.ofWhiskerEquivalence and drops the now unused ActualCoconeColimitTransport import (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "3c2d08a3520437afab87adfbdbd6a8bdf2f2638fb03dbfe616ab78597ce438cf"}
-  ]
-}
