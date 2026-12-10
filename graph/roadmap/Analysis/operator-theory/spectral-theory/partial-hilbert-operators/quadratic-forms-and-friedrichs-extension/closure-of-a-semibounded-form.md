@@ -13,6 +13,8 @@ For a closable form, identify its form-norm completion $H_{q,m}$ with a subspace
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
+- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Related topics
 

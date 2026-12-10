@@ -16,12 +16,18 @@ Then $B$ extends $T$, its diagonal $\langle u,Bu\rangle$ is nonnegative througho
 - [The adjoint of a partial linear map](../adjoint-of-a-partial-linear-map.md)
 - [The form completion of a nonnegative operator embeds in the Hilbert space](embedding-of-the-operator-form-completion.md)
 - [Range of a linear map as a subspace of its target](../../../../../Algebra/modules/range-linear-map.md)
+- [Dom Restrict](../../../../../LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/dom-restrict.md)
 
 ## Proof depends on
 
 - [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
+- [Vectors with the same inner product against every vector are equal](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/inner-product-nondegenerate.md)
+
+## Expansion
+
+Attach the operator-sum definition for the unit shift in Teschl, §2.3, Lemma 2.11, p. 78.
 
 ## Sources
 

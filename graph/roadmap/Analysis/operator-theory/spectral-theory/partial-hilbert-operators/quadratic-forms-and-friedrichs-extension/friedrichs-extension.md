@@ -16,6 +16,7 @@ identified with its image in $H$. The restriction $A_F$ of $A^*$ to $D(A^*)\cap 
 - [The adjoint of a partial linear map](../adjoint-of-a-partial-linear-map.md)
 - [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
 - [The form completion of a nonnegative operator embeds in the Hilbert space](embedding-of-the-operator-form-completion.md)
+- [Dom Restrict](../../../../../LinearAlgebra/linear-maps-and-duality/partial-semilinear-maps/dom-restrict.md)
 
 ## Proof depends on
 
@@ -24,7 +25,7 @@ identified with its image in $H$. The restriction $A_F$ of $A^*$ to $D(A^*)\cap 
 
 ## Expansion
 
-Attach the maximality of self-adjoint operators among symmetric extensions (§2.2, Corollary 2.2, p. 69), used in the uniqueness part of Theorem 2.13.
+Attach the real-diagonal symmetry criterion, the surjective-shift criterion for self-adjointness, and maximality among symmetric extensions (Teschl, §2.2, Lemmas 2.1 and 2.3 and Corollary 2.2, pp. 67, 71 and 69, respectively).
 
 ## Related topics
 

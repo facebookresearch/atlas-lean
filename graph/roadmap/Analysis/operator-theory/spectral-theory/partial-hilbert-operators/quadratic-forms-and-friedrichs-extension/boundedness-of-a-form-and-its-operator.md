@@ -1,6 +1,6 @@
 # Boundedness of a semibounded form and of its associated operator
 
-Let $q$ be a densely defined semibounded Hermitian quadratic form on a separable complex Hilbert space $H$, and let $A$ be its associated self-adjoint operator. Thus the domain of $q$ is the form domain of $A$, and $q$ is the continuous extension of $u\mapsto\langle u,Au\rangle$ from $D(A)$ in the shifted form norm.
+Let $q$ be a densely defined, closed, semibounded Hermitian quadratic form on a separable complex Hilbert space $H$. Let $A$ be the self-adjoint operator representing $q$: the domain of $q$ is the form domain of $A$, and on that domain $q$ is the extension, continuous in the shifted form norm, of $u\mapsto\langle u,Au\rangle$ from $D(A)$.
 
 The form $q$ is bounded in the ambient norm if and only if $A$ is bounded on $H$. In that case the two norms agree:
 
@@ -18,6 +18,7 @@ $$
 - [The form completion of a nonnegative operator embeds in the Hilbert space](embedding-of-the-operator-form-completion.md)
 - [Bounded Hermitian quadratic form and its norm](ambient-norm-bound-for-a-hermitian-form.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
@@ -25,7 +26,7 @@ $$
 
 ## Expansion
 
-Attach the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76) and the polarization and parallelogram identities (§0.3, Problem 0.22, (0.54)–(0.55), p. 25) used in the boundedness and norm comparison on p. 82.
+Attach the bounded-case equivalence of the shifted and ambient vector norms and the identification of their completions (§2.3, p. 82), the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76), and the polarization and parallelogram identities (§0.3, Problem 0.22, p. 25).
 
 ## Related topics
 
