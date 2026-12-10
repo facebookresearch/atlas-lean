@@ -4,8 +4,6 @@
 
 $$P=\mathcal L(G)-\Delta,\qquad \Delta=\operatorname{diag}(\delta_1,\dots,\delta_n),\ \delta_i\ge0 .$$
 
-If $G$ is strongly connected and $\Delta\ne0$, then $P$ is non-singular; for general $G$ it may be singular.
-
 **Theorem.** Every non-singular perturbed Laplacian has an entrywise non-positive inverse:
 
 $$\big(P^{-1}\big)_{ij}\le0\qquad\text{for all } i,j .$$
@@ -14,7 +12,7 @@ If $G$ is strongly connected the inequality is strict and explicit:
 
 $$\big(P^{-1}\big)_{ij}=-\frac{\big(\boldsymbol\rho^{G^{ji}}\big)_i}{\big(\boldsymbol\rho^{G^{n+1}}\big)_{n+1}}<0,$$
 
-where $\boldsymbol\rho^{H}$ denotes the Matrix-Tree kernel vector of a strongly connected digraph $H$ (entry $k$ is the total weight of spanning trees rooted at $k$), $G^{ji}$ is a strongly connected digraph whose Laplacian agrees with $P$ outside its $j$-th row and $i$-th column (the value does not depend on the choice: up to sign it is the minor of $P$ obtained by deleting row $j$ and column $i$), and $G^{n+1}$ is the strongly connected digraph obtained by adding a vertex $n+1$ that absorbs the perturbation edges, so that $\det P$ is a minor of $\mathcal L(G^{n+1})$. The source's display (Section 4.1, (4.2)) transposes the indices: it rebuilds the $i$-th row and $j$-th column and uses $(\boldsymbol\rho^{G^{ij}})_i$, which is not determined by $P$.
+where $\boldsymbol\rho^{H}$ denotes the Matrix-Tree kernel vector of a strongly connected digraph $H$ (entry $k$ is the total weight of spanning trees rooted at $k$), $G^{ji}$ is a strongly connected digraph whose Laplacian agrees with $P$ outside its $j$-th row and $i$-th column (the value does not depend on the choice: up to sign it is the minor of $P$ obtained by deleting row $j$ and column $i$), and $G^{n+1}$ is the strongly connected digraph obtained by adding a vertex $n+1$ that absorbs the perturbation edges, so that $\det P$ is a minor of $\mathcal L(G^{n+1})$. The source (Section 4.1) builds $G^{ij}$ in the text before Eq. (33) by subtracting $\mathbb 1^T P$ from the $i$-th row of $P$, and its display after Eq. (34) uses $(\boldsymbol\rho^{G^{ij}})_i$; the formula above instead rebuilds the $j$-th row, the row that the minor of $(P^{-1})_{ij}$ deletes.
 
 ## Expansion
 
@@ -26,4 +24,5 @@ The statement and proof occupy the section on the inverse of non-singular pertur
 
 ## Sources
 
+- I. Mirzaev, D. M. Bortz, *Laplacian Dynamics with Synthesis and Degradation*, Bulletin of Mathematical Biology 77(6) (2015), 1013–1045, <https://doi.org/10.1007/s11538-015-0075-7>. Section 4.1, Eqs. (32)–(34) and the display after (34) (strongly connected case), and Section 4.2, Eq. (35) (general case); author manuscript PMC4474804. Published version of arXiv:1404.6477, cited next.
 - I. Mirzaev, D. M. Bortz, *Analytical Equilibrium Solutions of Biochemical Systems with Synthesis and Degradation*, arXiv:1404.6477 (2014). <https://doi.org/10.48550/arXiv.1404.6477>

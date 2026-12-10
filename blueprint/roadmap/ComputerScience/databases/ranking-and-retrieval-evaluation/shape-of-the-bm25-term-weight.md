@@ -14,7 +14,9 @@ In the source (Robertson and Zaragoza), the BM25 weight is (3.15), $w_i^{BM25}(t
 
 The Robertson–Spärck Jones weight is negative for a term that occurs in more than half of the documents (Manning, Raghavan and Schütze, Section 11.4.3, after Equation (85) of the online edition; [Negative RSJ boundary](rsj-neg-iff.md)), so the statement asks for $w > 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [BM25 term score](bm25-term-scoring/bm25-term-score.md)
 - [BM25 length-normalization factor](bm25-term-scoring/bm25-length-norm.md)
