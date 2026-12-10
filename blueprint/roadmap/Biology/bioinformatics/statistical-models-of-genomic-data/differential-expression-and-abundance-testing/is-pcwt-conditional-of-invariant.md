@@ -1,7 +1,17 @@
 # Is PCWT conditional of invariant
 
-Conditional clause of Peña et al., Theorem 5, for positive finite tables. Suppose the
-conditional law of the **entire complement** of `T` has the same conditional independencies
-at all assignments of `T`. Then at each assignment the conditional law is PCWT. Each
-assignment has positive mass in this discrete setting. Further coordinates can subsequently
-be omitted by the marginal clause. Context invariance is a sufficient hypothesis.
+Let $V$ be a finite set and let $E_i$, $i\in V$, be finite nonempty sets, each with all subsets measurable. Let $\mu$ be a probability measure on $\prod_{i\in V}E_i$ that is [PCWT](../../../../Probability/hypothesis-testing/recursive-independence-testing/is-pcwt.md) with respect to counting measure on each $E_i$: every cell has positive mass, and $\mu$ satisfies composition and weak transitivity. Let $T\subseteq V$ and $K=V\setminus T$. Every assignment $t$ of the coordinates in $T$ has positive mass; let $\kappa_t$ be the conditional law of the coordinates in $K$ given that those in $T$ equal $t$. Suppose that the laws $\kappa_t$ have the same conditional independencies: for all assignments $t,u$ of $T$ and all pairwise disjoint $A,B,C\subseteq K$, the blocks $A$ and $B$ are [conditionally independent given](../../../../Probability/hypothesis-testing/recursive-independence-testing/block-ci.md) $C$ under $\kappa_t$ if and only if they are under $\kappa_u$. Then, for every assignment $t$ of $T$, $\kappa_t$ is PCWT with respect to counting measure on the coordinates in $K$.
+
+## Remarks
+
+**The source's version.** Peña, Nilsson, Björkegren and Tegnér state: "Let $p$ be a probability distribution satisfying composition and weak transitivity. Then, $p(\mathbf{U} \setminus \mathbf{W})$ satisfies composition and weak transitivity. Moreover, if $p(\mathbf{U} \setminus \mathbf{W}|\mathbf{W} = \mathbf{w})$ has the same independencies for all $\mathbf{w}$, then $p(\mathbf{U} \setminus \mathbf{W}|\mathbf{W} = \mathbf{w})$ for any $\mathbf{w}$ satisfies composition and weak transitivity." (Section 4, Theorem 5). The statement is the second claim, with $\mathbf{W}$ the coordinates in $T$. Theorem 5 assumes no positivity; the statement adds it, so that every assignment of $T$ has positive mass, and concludes that the conditional laws are positive as well.
+
+Of the assumption on the conditional laws, the source writes: "Without the assumption, there can exist context-specific independencies that violate composition or weak transitivity" (Section 4, after Theorem 5), with a four-node example in which $p(X, Y, Z|W = 0)$ does not satisfy composition.
+
+## Expansion
+
+The following is derived here, not stated in the source. The hypothesis that $\mu$ satisfies composition and weak transitivity cannot be dropped, even for a positive law. Let $X,Y,Z$ be three binary coordinates and let $\mu$ give mass $3/16$ to each of the four triples with an even number of ones and $1/16$ to each of the four others. Every cell has positive mass, and every pairwise marginal is uniform, so $X$ and $Y$ are independent and so are $X$ and $Z$; but $X$ and $(Y,Z)$ are not, as $\mu(X=0,Y=0,Z=0)=3/16$ while $\mu(X=0)\,\mu(Y=0,Z=0)=1/8$. So $\mu$ violates composition. With $T=\emptyset$ there is a single assignment and $\kappa=\mu$, so the hypothesis on the conditional laws holds while the conclusion fails. Adding a fourth binary coordinate $W$, uniform and independent of $(X,Y,Z)$, and taking $T=\{W\}$, gives the same failure with two assignments: $\kappa_0=\kappa_1$ is the law above.
+
+## Sources
+
+- J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, "Identifying the relevant nodes without learning the model", Proceedings of the Twenty-Second Conference on Uncertainty in Artificial Intelligence (UAI 2006), read as arXiv:1206.6847v1: Section 4, Theorem 5 and the discussion after it (p. 5). <https://arxiv.org/abs/1206.6847v1>
