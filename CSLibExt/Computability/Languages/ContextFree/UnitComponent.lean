@@ -124,7 +124,8 @@ specified representatives. A path need not retain its length.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Chomsky normal
 form construction, step 4, printed p. 17 (PDF p. 98),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the
+component construction. The path equivalence for the specified representatives is proved here. -/
 theorem unitSteps_unitComponentGrammar_iff {A B : g.NT} :
     UnitSteps (unitComponentGrammar g) (unitComponent g A) (unitComponent g B) ↔
       UnitSteps g A B := by
@@ -158,7 +159,9 @@ its component grammar generate equal languages, whether or not the grammar has e
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Chomsky normal
 form construction, step 4, printed p. 17 (PDF p. 98),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the
+component construction. Language preservation without first eliminating erasing rules is proved
+here. -/
 theorem unitComponentGrammar_language : (unitComponentGrammar g).language = g.language := by
   classical
   apply le_antisymm
