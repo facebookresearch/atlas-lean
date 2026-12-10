@@ -28,8 +28,11 @@ $\omega$ are to be estimated. Under the Gaussian clock model $b_i = \omega (t_i 
 \varepsilon_i$ with independent $\varepsilon_i \sim \mathcal N(0, \sigma_i^2)$ and the smoothed
 variance estimate $\hat\sigma_i^2 = (b_i + c/s)/s$, the estimates minimize the weighted
 least-squares criterion `wlsDatingCriterion`,
-$$\varphi(\omega, t_1, \dots, t_{n-1}) = \sum_{i=2}^{2n-1} w_i \bigl(b_i - \omega (t_i -
-t_{a(i)})\bigr)^2, \qquad w_i = 1/\hat\sigma_i^2.$$
+
+$$
+\varphi(\omega, t_1, \dots, t_{n-1}) = \sum_{i=2}^{2n-1} w_i \bigl(b_i - \omega (t_i -
+  t_{a(i)})\bigr)^2, \qquad w_i = 1/\hat\sigma_i^2.
+$$
 
 ## Main results
 
@@ -95,9 +98,12 @@ $1, \dots, 2n - 1$, with internal nodes $1, \dots, n - 1$, tips $n, \dots, 2n - 
 $a(i)$ of node $i \ge 2$, branch lengths $b_i$ estimated from $s$ sites, tip dates
 $t_n, \dots, t_{2n-1}$ (`tip`), a constant $c$, a rate $\omega$ and internal dates
 $t_1, \dots, t_{n-1}$ (`t`, with $t_i$ at index $i - 1$), it is
-$$\varphi(\omega, t_1, \dots, t_{n-1}) = \sum_{i=2}^{2n-1} w_i \bigl(b_i - \omega (t_i -
-t_{a(i)})\bigr)^2, \qquad w_i = \frac{1}{\hat\sigma_i^2}, \quad \hat\sigma_i^2 =
-\frac{b_i + c/s}{s}.$$
+
+$$
+\varphi(\omega, t_1, \dots, t_{n-1}) = \sum_{i=2}^{2n-1} w_i \bigl(b_i - \omega (t_i -
+  t_{a(i)})\bigr)^2, \qquad w_i = \frac{1}{\hat\sigma_i^2}, \quad \hat\sigma_i^2 =
+  \frac{b_i + c/s}{s}.
+$$
 
 Source: T.-H. To, M. Jung, S. Lycett and O. Gascuel, Systematic Biology 65 (2016) 82–97,
 Eqs. (2) and (4). -/
