@@ -1,0 +1,22 @@
+# The derived algebra of a solvable Lie algebra in characteristic zero is nilpotent
+
+Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional [solvable](../solvable-lie-algebra.md) [Lie algebra](lie-algebra.md) over $k$. Then the derived algebra $[\mathfrak g, \mathfrak g]$, the subspace spanned by the brackets $[x, y]$ with $x, y \in \mathfrak g$ (the first term $\mathfrak g^{(1)}$ of the derived series), with the restricted bracket, is a [nilpotent](nilpotent-lie-algebra.md) Lie algebra. The field $k$ need not be algebraically closed.
+
+## Depends on
+
+- [Lie algebra](lie-algebra.md)
+- [Field](../../rings-and-fields/field.md)
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Solvable Lie algebra](../solvable-lie-algebra.md), for the derived series
+- [Nilpotent Lie algebra](nilpotent-lie-algebra.md)
+
+## Proof depends on
+
+- [Lie's theorem: a solvable Lie algebra acts by upper triangular matrices](lie-theorem-upper-triangular.md), applied to the adjoint representation after extending scalars to an algebraic closure
+- [Center of a Lie algebra](lie-algebra-center.md), the kernel of the adjoint representation
+- [A central extension of a nilpotent Lie algebra is nilpotent](nilpotent-central-extension.md)
+- [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md), for subalgebras of the strictly upper triangular matrices
+
+## Sources
+
+- J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>, Chapter I, §3, Corollary 3.11, pp. 35–36, with the convention at the start of §3 that all Lie algebras are finite-dimensional over $k$; the proof uses Proposition 3.3 to extend scalars.
