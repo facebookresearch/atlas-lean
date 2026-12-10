@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 /-
 The proof of `LinearMap.finrank_ker_dualMap` generalizes the proof of
-`LinearMap.finrank_ker_dualMap_eq_finrank_ker` in `MathlibExt/LinearAlgebra/LinearMapInvariants.lean`,
-adapted from:
+`LinearMap.finrank_ker_dualMap_eq_finrank_ker` in
+`MathlibExt/LinearAlgebra/LinearMapInvariants.lean`, adapted from:
 
 `Theorems/Thm_LinearMap_finrank_ker_dualMap_eq_finrank_ker.lean` and
 `P2M/Sol/S_LinearMap_finrank_ker_dualMap_eq_finrank_ker.lean`
