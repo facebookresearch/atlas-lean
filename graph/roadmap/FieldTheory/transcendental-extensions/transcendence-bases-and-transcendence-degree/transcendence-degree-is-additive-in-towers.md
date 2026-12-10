@@ -8,15 +8,6 @@ $$
 
 an equality of cardinals, with the sum of cardinals on the right.
 
-## Depends on
-
-- [Transcendence degree](transcendence-degree.md)
-
-## Proof depends on
-
-- [Transcendence basis](transcendence-basis.md)
-- [Transcendence bases exist and any two have the same cardinality](transcendence-bases-exist-and-have-the-same-cardinality.md)
-
 ## Remarks
 
 - Mathlib's [`trdeg_add_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/TranscendenceBasis.lean#L544 "trdeg_add_eq")
