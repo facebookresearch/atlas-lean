@@ -172,8 +172,8 @@ complex eigenvalue has negative real part), let $j$ be an index, and let $A_J$ b
 submatrix of $A$ on $J = \{1, \dots, n\} \setminus \{j\}$. Assume that $\det A_J$ has the
 sign $(-1)^n$: $(-1)^n \det A_J > 0$ (for $n = 1$, $A_J$ is the empty matrix, of determinant
 $1$, and the assumption fails; for $n = 2$ it says that the diagonal entry $a_{ii}$ of the other
-index $i \ne j$ is positive). For real $\varepsilon$ and $\delta$ let $D(\varepsilon, \delta)$ be the diagonal
-matrix with entries $D_i = \varepsilon$ for $i \ne j$ and $D_j = \delta$. Then
+index $i \ne j$ is positive). For real $\varepsilon$ and $\delta$ let $D(\varepsilon, \delta)$ be
+the diagonal matrix with entries $D_i = \varepsilon$ for $i \ne j$ and $D_j = \delta$. Then
 
 * $A_J$ has a positive real eigenvalue;
 * for every real $k \ne 0$ there is $\varepsilon_0 > 0$ such that for every real
