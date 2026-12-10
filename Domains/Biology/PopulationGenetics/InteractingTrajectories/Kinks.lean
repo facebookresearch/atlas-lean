@@ -139,9 +139,9 @@ private theorem b_le_envSlope_birth_add (ht : IsOrderedInput n t a) {k : ℝ} (h
   · linarith
   · have := hk j (by omega) hj; linarith
 
-/-- **Slopes of interacting trajectories with initial slopes at most `k`.** Let the input of size
-`n` be ordered, and let `k > 0` with `a_i ≤ k` for every `1 ≤ i ≤ n`. Then `-2k < v_i(s) ≤ k` for
-every `i ≤ n` and every `s ≥ 0`.
+/-- **Slopes of interacting trajectories with initial slopes at most $k$.** Let the input of size
+$n$ be ordered, and let $k > 0$ with $a_i \le k$ for every $1 \le i \le n$. Then
+$-2k < v_i(s) \le k$ for every $i \le n$ and every $s \ge 0$.
 
 The source states this for non-degenerate ordered inputs; here every ordered input is covered
 (derived here).
@@ -275,9 +275,10 @@ private theorem birth_lt_of_height_pos (ht : IsOrderedInput n t a) {i : ℕ} (hi
         fun _ => le_rfl] at h
       simp at h
 
-/-- **At most `3k - 1` kinks for each interacting trajectory.** Let the input of size `n` be ordered
-with every initial slope `a_i`, `1 ≤ i ≤ n`, an integer in `{1, …, k}`. For every `i ≤ n`, every
-finite set of resident change times `r` with `h_i(r) > 0` has at most `3k - 1` elements.
+/-- **At most $3k - 1$ kinks for each interacting trajectory.** Let the input of size $n$ be ordered
+with every initial slope $a_i$, $1 \le i \le n$, an integer in $\{1, \ldots, k\}$. For every
+$i \le n$, every finite set of resident change times $r$ with $h_i(r) > 0$ has at most $3k - 1$
+elements.
 
 The source states this for non-degenerate ordered inputs; here every ordered input is covered
 (derived here).
@@ -356,13 +357,13 @@ theorem card_kinks_le (ht : IsOrderedInput n t a) {k : ℕ}
   rw [Int.card_Ioo] at this
   omega
 
-/-- **At most `(3k - 1)(n + 1)` kinks of interacting trajectories.** Let the input of size `n` be
-ordered with every initial slope `a_i`, `1 ≤ i ≤ n`, an integer in `{1, …, k}`. Then the number
-`k_n` of kinks at resident change times is at most `(3k - 1)(n + 1)`.
+/-- **At most $(3k - 1)(n + 1)$ kinks of interacting trajectories.** Let the input of size $n$ be
+ordered with every initial slope $a_i$, $1 \le i \le n$, an integer in $\{1, \ldots, k\}$. Then the
+number $k_n$ of kinks at resident change times is at most $(3k - 1)(n + 1)$.
 
 Source: derived here, for the kinks of Friedl, Nemkin and Tóbiás (Random Structures & Algorithms 69
 (2026) e70087, https://doi.org/10.1002/rsa.70087, proof of Corollary 3.4; numbering of
-arXiv:2502.11561v4 (the version read)), which bounds there the kinks of each trajectory by `3k - 1`.
+arXiv:2502.11561v4 (the version read)), which bounds there the kinks of each trajectory by $3k - 1$.
 -/
 theorem kinkCount_le (ht : IsOrderedInput n t a) {k : ℕ}
     (hk : ∀ i, 1 ≤ i → i ≤ n → ∃ m : ℕ, 1 ≤ m ∧ m ≤ k ∧ a i = m) :

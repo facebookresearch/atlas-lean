@@ -60,12 +60,13 @@ open Set Finset
 
 namespace Domains.Biology.PopulationGenetics.InteractingTrajectories
 
-/-- **Ordered input of interacting trajectories.** The input of size `n` with birth times
-`t 1, …, t n` and initial slopes `a 1, …, a n` is ordered: `0 ≤ t 1 < t 2 < ⋯ < t n` and `a i > 0`
-for every `1 ≤ i ≤ n`. Only the values of `t` and `a` at `1, …, n` enter the condition.
+/-- **Ordered input of interacting trajectories.** The input of size $n$ with birth times
+$t_1, \ldots, t_n$ and initial slopes $a_1, \ldots, a_n$ is ordered:
+$0 \le t_1 < t_2 < \cdots < t_n$ and $a_i > 0$ for every $1 \le i \le n$. Only the values of $t$ and
+$a$ at $1, \ldots, n$ enter the condition.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, Equation (2) for finite `n` and Theorem 3.3 ("ordered");
+https://doi.org/10.1002/rsa.70087, Equation (2) for finite $n$ and Theorem 3.3 ("ordered");
 numbering of arXiv:2502.11561v4 (the version read). -/
 def IsOrderedInput (n : ℕ) (t a : ℕ → ℝ) : Prop :=
   (1 ≤ n → 0 ≤ t 1) ∧ (∀ i j, 1 ≤ i → i < j → j ≤ n → t i < t j) ∧ ∀ i, 1 ≤ i → i ≤ n → 0 < a i
@@ -148,19 +149,20 @@ noncomputable def vstar (S : State) (τ' : ℝ) : ℝ :=
 noncomputable def dies (S : State) (τ' : ℝ) : Finset ℕ :=
   S.aliveSet.filter fun i => S.slope i < 0 ∧ movedHeight S τ' i = 0
 
-/-- **Step of the event-driven system of interacting trajectories.** From a state at the time `τ`,
-in which the indices `1, …, b` are born, move every alive index `i` (born and not dead) linearly to
-the height `x_i = h_i + v_i (τ' - τ)` at the time `τ'`, and keep the height of every other index.
-The state at `τ'` is then:
+/-- **Step of the event-driven system of interacting trajectories.** From a state at the time
+$\tau$, in which the indices $1, \ldots, b$ are born, move every alive index $i$ (born and not dead)
+linearly to the height $x_i = h_i + v_i (\tau' - \tau)$ at the time $\tau'$, and keep the height of
+every other index. The state at $\tau'$ is then:
 
-* if `b < n` and `max(τ, t_{b+1}) = τ'`, the index `b + 1` is born, with height `0` and slope
-  `a_{b+1}`;
-* the alive indices with a negative slope and `x_i = 0` die, with slope `0`;
-* if some alive index with a positive slope has `x_i = 1`, let `v*` be the largest slope of the
-  alive indices with `x_i = 1`; every alive index with `0 < x_i ≤ 1` has its slope reduced by `v*`;
-* every other height is `x_i`, and every other slope is unchanged.
+* if $b < n$ and $\max(\tau, t_{b+1}) = \tau'$, the index $b + 1$ is born, with height $0$ and slope
+  $a_{b+1}$;
+* the alive indices with a negative slope and $x_i = 0$ die, with slope $0$;
+* if some alive index with a positive slope has $x_i = 1$, let $v^*$ be the largest slope of the
+  alive indices with $x_i = 1$; every alive index with $0 < x_i \le 1$ has its slope reduced by
+  $v^*$;
+* every other height is $x_i$, and every other slope is unchanged.
 
-The step is meant at the next event time but is defined at every `τ'`.
+The step is meant at the next event time but is defined at every $\tau'$.
 
 Source: introduced here, for the dynamics of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.1 and Equation (4);
@@ -184,12 +186,12 @@ noncomputable def advance (S : State) : State :=
   | some τ' => step n t a S τ'
   | none => S
 
-/-- **Run of the event-driven system of interacting trajectories.** The state after `m` steps from
-the initial state, at the time `0`, in which the index `0` has height `1`, every other index height
-`0`, every slope is `0`, nothing is born and nothing is dead. Each step goes to the least of: the
-next birth time `max(τ, t_{b+1})` when the indices `1, …, b` are born and `b < n`; the times
-`τ + (1 - h_i) / v_i` of the alive indices with `v_i > 0`; the times `τ + h_i / (-v_i)` of the alive
-indices with `v_i < 0`. When there is no such time, the state is left unchanged.
+/-- **Run of the event-driven system of interacting trajectories.** The state after $m$ steps from
+the initial state, at the time $0$, in which the index $0$ has height $1$, every other index height
+$0$, every slope is $0$, nothing is born and nothing is dead. Each step goes to the least of: the
+next birth time $\max(\tau, t_{b+1})$ when the indices $1, \ldots, b$ are born and $b < n$; the
+times $\tau + (1 - h_i) / v_i$ of the alive indices with $v_i > 0$; the times $\tau + h_i / (-v_i)$
+of the alive indices with $v_i < 0$. When there is no such time, the state is left unchanged.
 
 Source: introduced here, for the system of interacting trajectories of Friedl, Nemkin and Tóbiás
 (Random Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.1;
@@ -203,23 +205,23 @@ def fuel : ℕ := 3 * n + 2
 noncomputable def stateIndex (s : ℝ) : ℕ :=
   Nat.findGreatest (fun m => (state n t a m).time ≤ s) (fuel n)
 
-/-- **Heights of interacting trajectories.** The height `h_i(s)` of the index `i` at the time `s`:
-with `S` the last of the states `0, …, 3 n + 2` of the run whose time is at most `s` (the initial
-state if there is none), `h_i(s) = h_i^S + v_i^S (s - τ^S)`, its height and slope in `S` extended
-linearly from the time `τ^S` of `S`.
+/-- **Heights of interacting trajectories.** The height $h_i(s)$ of the index $i$ at the time $s$:
+with $S$ the last of the states $0, \ldots, 3 n + 2$ of the run whose time is at most $s$ (the
+initial state if there is none), $h_i(s) = h_i^S + v_i^S (s - \tau^S)$, its height and slope in $S$
+extended linearly from the time $\tau^S$ of $S$.
 
-Source: introduced here, for the trajectories `h_i` of Friedl, Nemkin and Tóbiás (Random Structures
+Source: introduced here, for the trajectories $h_i$ of Friedl, Nemkin and Tóbiás (Random Structures
 & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.1, Equation (3);
 numbering of arXiv:2502.11561v4 (the version read)), which are stated there for an ordered input. -/
 noncomputable def height (i : ℕ) (s : ℝ) : ℝ :=
   let S := state n t a (stateIndex n t a s)
   S.height i + S.slope i * (s - S.time)
 
-/-- **Right slopes of interacting trajectories.** The right slope `v_i(s)` of the index `i` at the
-time `s`: its slope in the last of the states `0, …, 3 n + 2` of the run whose time is at most `s`,
-and in the initial state if there is none.
+/-- **Right slopes of interacting trajectories.** The right slope $v_i(s)$ of the index $i$ at the
+time $s$: its slope in the last of the states $0, \ldots, 3 n + 2$ of the run whose time is at most
+$s$, and in the initial state if there is none.
 
-Source: introduced here, for the right slopes `v_i` of Friedl, Nemkin and Tóbiás (Random Structures
+Source: introduced here, for the right slopes $v_i$ of Friedl, Nemkin and Tóbiás (Random Structures
 & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.1, Equation (1);
 numbering of arXiv:2502.11561v4 (the version read)), which are stated there for the trajectories of
 an ordered input. -/
@@ -230,25 +232,25 @@ noncomputable def slope (i : ℕ) (s : ℝ) : ℝ :=
 noncomputable def leftStateIndex (s : ℝ) : ℕ :=
   Nat.findGreatest (fun m => (state n t a m).time < s) (fuel n)
 
-/-- **Left slopes of interacting trajectories.** The left slope `v_i(s-)` of the index `i` at the
-time `s`: its slope in the last of the states `0, …, 3 n + 2` of the run whose time is less than
-`s`, and in the initial state if there is none.
+/-- **Left slopes of interacting trajectories.** The left slope $v_i(s-)$ of the index $i$ at the
+time $s$: its slope in the last of the states $0, \ldots, 3 n + 2$ of the run whose time is less
+than $s$, and in the initial state if there is none.
 
-Source: introduced here, for the left limits `v_i(t-)` of Friedl, Nemkin and Tóbiás (Random
+Source: introduced here, for the left limits $v_i(t-)$ of Friedl, Nemkin and Tóbiás (Random
 Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.2;
 numbering of arXiv:2502.11561v4 (the version read)), which are stated there for the trajectories of
 an ordered input. -/
 noncomputable def leftSlope (i : ℕ) (s : ℝ) : ℝ :=
   (state n t a (leftStateIndex n t a s)).slope i
 
-/-- **Resident change times of interacting trajectories.** The time `s` is a resident change time:
-some index `1 ≤ i ≤ n` has `h_i(s) = 1` and `h_i(u) < 1` for all `u` in an interval `(s - δ, s)`,
-`δ > 0`.
+/-- **Resident change times of interacting trajectories.** The time $s$ is a resident change time:
+some index $1 \le i \le n$ has $h_i(s) = 1$ and $h_i(u) < 1$ for all $u$ in an interval
+$(s - \delta, s)$, $\delta > 0$.
 
 Source: introduced here, for the resident change times of Friedl, Nemkin and Tóbiás (Random
 Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.2;
 numbering of arXiv:2502.11561v4 (the version read)), which are stated there as the times at which
-one of the trajectories `h_i`, `i > 0`, of an ordered input reaches height `1` from below. -/
+one of the trajectories $h_i$, $i > 0$, of an ordered input reaches height $1$ from below. -/
 def IsResidentChangeTime (s : ℝ) : Prop :=
   ∃ i, 1 ≤ i ∧ i ≤ n ∧ height n t a i s = 1 ∧
     ∃ δ, 0 < δ ∧ ∀ u ∈ Ioo (s - δ) s, height n t a i u < 1
@@ -263,15 +265,15 @@ theorem exists_max_leftSlope (s : ℝ) (h : (atOne n t a s).Nonempty) :
   obtain ⟨i, hi, hmax⟩ := exists_max_image (atOne n t a s) (fun j => leftSlope n t a j s) h
   exact ⟨i, mem_filter.2 ⟨hi, hmax⟩⟩
 
-/-- **Resident type of interacting trajectories.** The resident type `ϱ(s)`: `0` for `s ≤ 0`; for
-`s > 0`, among the indices `i ≤ n` with `h_i(s) = 1`, the least index with the largest left slope
-`v_i(s-)`, and `0` if no index has height `1` at `s`.
+/-- **Resident type of interacting trajectories.** The resident type $\varrho(s)$: $0$ for
+$s \le 0$; for $s > 0$, among the indices $i \le n$ with $h_i(s) = 1$, the least index with the
+largest left slope $v_i(s-)$, and $0$ if no index has height $1$ at $s$.
 
 Source: introduced here, for the resident type of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.2, Equation (5);
 numbering of arXiv:2502.11561v4 (the version read)), which is stated there as
-`arg max{v_i(t-) : h_i(t) = 1}` for `t > 0` and `ϱ(0) = 0`, for the trajectories of an ordered
-input. -/
+$\arg\max\{v_i(t-) : h_i(t) = 1\}$ for $t > 0$ and $\varrho(0) = 0$, for the trajectories of an
+ordered input. -/
 noncomputable def residentType (s : ℝ) : ℕ :=
   if s ≤ 0 then 0
   else if h : (atOne n t a s).Nonempty then
@@ -287,24 +289,24 @@ noncomputable def changeJump (m : ℕ) : ℝ :=
   | some τ' => if IsChangeAt (state n t a m) τ' then vstar (state n t a m) τ' else 0
   | none => 0
 
-/-- **Resident fitness of interacting trajectories.** The resident fitness `f(s)`: the sum, over the
-steps of the run up to the last of the states `0, …, 3 n + 2` whose time is at most `s`, of the
-reduction `v*` of each step at which some alive index with a positive slope reaches height `1`, and
-`0` for the other steps.
+/-- **Resident fitness of interacting trajectories.** The resident fitness $f(s)$: the sum, over the
+steps of the run up to the last of the states $0, \ldots, 3 n + 2$ whose time is at most $s$, of the
+reduction $v^*$ of each step at which some alive index with a positive slope reaches height $1$, and
+$0$ for the other steps.
 
 Source: introduced here, for the resident fitness of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.2, Equation (6);
-numbering of arXiv:2502.11561v4 (the version read)), which is stated there as `f(0) = 0`, an upward
-jump `max{v_i(r-) : h_i(r) = 1}` at each resident change time `r` and constancy in between, for the
-trajectories of an ordered input. -/
+numbering of arXiv:2502.11561v4 (the version read)), which is stated there as $f(0) = 0$, an upward
+jump $\max\{v_i(r-) : h_i(r) = 1\}$ at each resident change time $r$ and constancy in between, for
+the trajectories of an ordered input. -/
 noncomputable def residentFitness (s : ℝ) : ℝ :=
   ∑ m ∈ range (stateIndex n t a s), changeJump n t a m
 
-/-- **Number of kinks of interacting trajectories.** The number `k_n` of kinks at resident change
-times: the sum, over the resident change times `s`, of the number of indices `i ≤ n` with
-`h_i(s) > 0` and `v_i(s-) ≠ v_i(s)`, and `0` if there are infinitely many resident change times.
+/-- **Number of kinks of interacting trajectories.** The number $k_n$ of kinks at resident change
+times: the sum, over the resident change times $s$, of the number of indices $i \le n$ with
+$h_i(s) > 0$ and $v_i(s-) \ne v_i(s)$, and $0$ if there are infinitely many resident change times.
 
-Source: introduced here, for the number `k_n` of Friedl, Nemkin and Tóbiás (Random Structures &
+Source: introduced here, for the number $k_n$ of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Equation (8); numbering of
 arXiv:2502.11561v4 (the version read)), which is stated there for the trajectories of a
 non-degenerate input. -/
@@ -320,11 +322,11 @@ def IsExtinctionTime (j : ℕ) (e : ℝ) : Prop :=
     ∀ u ∈ Ioo (if j = 0 then 0 else t j) e, height n t a j u ≠ 0
 
 /-- **Degenerate inputs of interacting trajectories.** The input is degenerate if at least one of
-the following holds: three pairwise distinct indices `i, j, k ≤ n` have height `1` at some time
-`s > 0`; for some index `j ≤ n`, an extinction time `e` of `j` (a time after its birth time `b_j`,
-`0` for `j = 0` and `t j` otherwise, with `h_j(e) = 0` and `h_j(u) ≠ 0` for `b_j < u < e`) is a
-resident change time or equals a birth time `t i`, `1 ≤ i ≤ n`; some birth time `t i`, `1 ≤ i ≤ n`,
-is a resident change time.
+the following holds: three pairwise distinct indices $i, j, k \le n$ have height $1$ at some time
+$s > 0$; for some index $j \le n$, an extinction time $e$ of $j$ (a time after its birth time $b_j$,
+$0$ for $j = 0$ and $t_j$ otherwise, with $h_j(e) = 0$ and $h_j(u) \ne 0$ for $b_j < u < e$) is a
+resident change time or equals a birth time $t_i$, $1 \le i \le n$; some birth time $t_i$,
+$1 \le i \le n$, is a resident change time.
 
 Source: introduced here, for degenerate inputs of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.4; numbering of

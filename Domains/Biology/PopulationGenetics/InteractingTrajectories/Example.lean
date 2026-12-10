@@ -477,12 +477,12 @@ theorem not_isDegenerate_example (hn : 1 ≤ n) : ¬IsDegenerate n (exampleT n) 
     have := exampleSwitch_ge_one (n := n) (Finset.mem_Icc.1 hk).1
     linarith
 
-/-- **Interacting trajectories with `n (n + 1)` kinks.** For every `n ≥ 1`, the input of size `n`
-with the birth times `t_k = 1 - 1/k + (k - 1)/n²` and the initial slopes `a_k = k` is ordered and
-non-degenerate, and its number of kinks at resident change times is `k_n = n (n + 1)`.
+/-- **Interacting trajectories with $n (n + 1)$ kinks.** For every $n \ge 1$, the input of size $n$
+with the birth times $t_k = 1 - 1/k + (k - 1)/n^2$ and the initial slopes $a_k = k$ is ordered and
+non-degenerate, and its number of kinks at resident change times is $k_n = n (n + 1)$.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, Proposition 3.1, whose proof gives `k_n = n (n + 1)` for this
+https://doi.org/10.1002/rsa.70087, Proposition 3.1, whose proof gives $k_n = n (n + 1)$ for this
 input; numbering of arXiv:2502.11561v4 (the version read). -/
 theorem kinkCount_eq_quadratic (hn : 1 ≤ n) :
     IsOrderedInput n (exampleT n) exampleA ∧ ¬IsDegenerate n (exampleT n) exampleA ∧
