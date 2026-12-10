@@ -1,29 +1,22 @@
 # Summarized-data allele score estimator
 
-Let $G_1,\dots,G_K$ be genetic instruments for a risk factor $X$ and an outcome $Y$, measured in one sample. Let $\hat\beta_{Xk}=\operatorname{cov}(X,G_k)/\operatorname{var}(G_k)$ and $\hat\beta_{Yk}=\operatorname{cov}(Y,G_k)/\operatorname{var}(G_k)$ be the per-variant regression estimates, with standard errors $\sigma_{Xk}$ and $\sigma_{Yk}$ treated as known. For pre-specified weights $w_1,\dots,w_K$ (for example external variant–risk-factor associations), the instrumental-variable estimate based on the weighted score $Z=\sum_k w_kG_k$ is exactly
-
-$$\frac{\operatorname{cov}(Y,Z)}{\operatorname{cov}(X,Z)}=\frac{\sum_k w_k\hat\beta_{Yk}\operatorname{var}(G_k)}{\sum_k w_k\hat\beta_{Xk}\operatorname{var}(G_k)},$$
-
-whether or not the $G_k$ are correlated. If the instruments explain a small fraction of the outcome variance, $\operatorname{var}(G_k)$ is approximately proportional to $\sigma_{Yk}^{-2}$, which gives the summarized-data allele score estimator
+Let $G_1,\dots,G_K$ be genetic variants used as instruments for a risk factor $X$ and an outcome $Y$. For each variant $k$ let $\hat\beta_{Xk}$ and $\hat\beta_{Yk}$ be estimates of its associations with $X$ and with $Y$, let $\sigma_{Yk}$ be the standard error of $\hat\beta_{Yk}$, treated as known, and let $w_k$ be a weight specified in advance. The summarized-data allele score estimate is
 
 $$\hat\beta_{SSw}=\frac{\sum_k w_k\hat\beta_{Yk}\sigma_{Yk}^{-2}}{\sum_k w_k\hat\beta_{Xk}\sigma_{Yk}^{-2}}.$$
 
-For uncorrelated instruments its leading-order (first delta-method term) standard error is $\bigl(\sum_k w_k^2\sigma_{Yk}^{-2}\bigr)^{1/2}/\bigl|\sum_k w_k\hat\beta_{Xk}\sigma_{Yk}^{-2}\bigr|$.
+Here a quotient by $0$ is $0$: a variant with $\sigma_{Yk} = 0$ adds $0$ to both sums, and the estimate is $0$ when the denominator is $0$.
 
-**Equivalence with inverse-variance weighting.** With $w_k=\hat\beta_{Xk}$, the estimator $\hat\beta_{SSw}$ equals the [inverse-variance-weighted estimator](ivw.md)
+## Remarks
 
-$$\hat\beta_{SSt}=\frac{\sum_k\hat\beta_{Xk}\hat\beta_{Yk}\sigma_{Yk}^{-2}}{\sum_k\hat\beta_{Xk}^2\sigma_{Yk}^{-2}},$$
+The source's claims beyond the statement above. Burgess, Dudbridge and Thompson (2016), Section 3.2: "With the weighted allele score ($Z=\sum_k w_kG_k$) used as a single IV, and writing cov for the sample covariance and var for the sample variance, the IV estimate is
 
-and the leading-order standard error above reduces to $\bigl(\sum_k\hat\beta_{Xk}^2\sigma_{Yk}^{-2}\bigr)^{-1/2}$, the usual IVW standard error. With equal weights, $\hat\beta_{SSw}$ is approximately the ratio of two inverse-variance-weighted meta-analyses, of the variant–outcome and the variant–risk-factor associations, since $\sigma_{Xk}^{-2}$ is then approximately proportional to $\sigma_{Yk}^{-2}$; the identity is exact only when $\sigma_{Xk}^{-2} \propto \sigma_{Yk}^{-2}$. The source, too, gives the proportionality as an approximation: "as the $\sigma_{Xk}^{-2}$ parameters are approximately proportional to $\sigma_{Yk}^{-2}$".
+$$\frac{\operatorname{cov}(Y,Z)}{\operatorname{cov}(X,Z)}=\frac{\operatorname{cov}(Y,\sum_k w_kG_k)}{\operatorname{cov}(X,\sum_k w_kG_k)}=\frac{\sum_k w_k\operatorname{cov}(Y,G_k)}{\sum_k w_k\operatorname{cov}(X,G_k)}=\frac{\sum_k w_k\hat\beta_{Yk}\operatorname{var}(G_k)}{\sum_k w_k\hat\beta_{Xk}\operatorname{var}(G_k)}\qquad(1)$$
 
-## Depends on
+as the association estimates are calculated as $\hat\beta_{Yk}=\operatorname{cov}(Y,G_k)/\operatorname{var}(G_k)$ for each $k = 1,\dots,K$ (similarly for each $\hat\beta_{Xk}$). [...] If the IVs explain a small proportion of variance in the outcome, then $\operatorname{var}(G_k)$ is approximately proportional to $\sigma_{Yk}^{-2}$, and so the allele score estimate based on summarized data ($\hat\beta_{SSw}$) is [equation (2)]. We note that at no point in this calculation have we made use of the fact that the genetic variants are uncorrelated. With equal weights, this is equivalent to performing separate inverse-variance weighted meta-analyses of the genetic associations with the outcome and of the genetic associations with the risk factor (as the $\sigma_{Xk}^{-2}$ parameters are approximately proportional to $\sigma_{Yk}^{-2}$) and then taking the ratio of the pooled estimates." Section 3.3: "the summary statistic estimate $\hat\beta_{SSt}$ can be calculated as
 
-- [Ratio estimate of a single SNP](ratio-estimate.md)
-- [Inverse-variance-weighted estimator](ivw.md)
+$$\hat\beta_{SSt}=\frac{\sum_k\hat\beta_{Xk}\hat\beta_{Yk}\sigma_{Yk}^{-2}}{\sum_k\hat\beta_{Xk}^2\sigma_{Yk}^{-2}}\qquad(4)$$
 
-## Expansion
-
-Bilinearity of the sample covariance gives $\operatorname{cov}(Y,\sum_kw_kG_k)=\sum_kw_k\operatorname{cov}(Y,G_k)=\sum_kw_k\hat\beta_{Yk}\operatorname{var}(G_k)$, and likewise for $X$; no independence between variants is used. The approximation $\operatorname{var}(G_k)\propto\sigma_{Yk}^{-2}$ follows from $\sigma_{Yk}^2\approx\operatorname{var}(Y)/(n\operatorname{var}(G_k))$ when $G_k$ explains little of $\operatorname{var}(Y)$. Substituting $w_k=\hat\beta_{Xk}$ turns the numerator and denominator into those of the IVW formula. If the weights are estimated in the same data, the score reproduces two-stage least squares and inherits its weak-instrument bias, which is why the weights should be external, cross-validated, or equal.
+[...] If the weights $w_k$ in equation (2) are set to $\hat\beta_{Xk}$, then the summary statistic estimate $\hat\beta_{SSt}$ equals the allele score estimate using summarized data $\hat\beta_{SSw}$ [...]. In this case, the standard error in equation (5) equals the first term in equation (3)."
 
 ## Sources
 
