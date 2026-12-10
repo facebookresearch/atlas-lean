@@ -10,6 +10,8 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Sublevel sets of real-rooted polynomials (Erdos problem 1038)](sublevel-sets-of-real-rooted-polynomials-erdos-p/README.md)
 - [Unimodular polynomials](unimodular-polynomials/README.md)
 - [Zeros of random sign polynomials](zeros-of-random-sign-polynomials/README.md)
+- [Two-sided growth bound for a complex polynomial](two-sided-growth-bound.md)
+- [Factorization of a complex polynomial into linear factors](linear-factorization.md)
 - [Complementary polynomial on the unit circle](exists-complementary-polynomial-on-unit.md)
 - [Eneström–Kakeya theorem](enestrom-kakeya-zero-localization.md)
 - [Eneström–Kakeya bound for nonnegative nondecreasing coefficients](norm-le-one-of-aeval-eq-zero-of-monotone.md)
