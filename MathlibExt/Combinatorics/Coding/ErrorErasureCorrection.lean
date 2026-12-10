@@ -31,21 +31,34 @@ variable {α : Type*} [DecidableEq α] {n : ℕ}
 
 /-- **Detection of symbol errors.** A code detects up to $t$ substitutions if a test accepts
 exactly the unchanged transmissions among words differing from the sent word in at most $t$
-positions. See Guruswami, Rudra and Sudan, *Essential Coding Theory*, Definition 1.3.6. -/
+positions.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Definition 1.3.6; the definition here also permits a zero error
+budget. -/
 def DetectsErrors (C : Finset (Fin n → α)) (t : ℕ) : Prop :=
   ∃ accept : (Fin n → α) → Bool, ∀ (c : C) y, hammingDist c.val y ≤ t →
     (accept y = true ↔ y = c.val)
 
 /-- **Correction of symbol errors.** A code corrects up to $t$ substitutions if a single decoder
 recovers every transmitted codeword from every received word within Hamming distance $t$ of it.
-See Guruswami, Rudra and Sudan, *Essential Coding Theory*, Definition 1.3.5. -/
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Definition 1.3.5; the definition here also permits a zero error
+budget. -/
 def CorrectsErrors (C : Finset (Fin n → α)) (t : ℕ) : Prop :=
   ∃ decode : (Fin n → α) → C, ∀ (c : C) y, hammingDist c.val y ≤ t → decode y = c
 
 /-- **Correction of erasures.** A code corrects up to $t$ erasures if a single decoder recovers
 every transmitted codeword from any observation in which at most $t$ coordinates are marked
-missing and all other coordinates are unchanged. See Guruswami, Rudra and Sudan,
-*Essential Coding Theory*, Definitions 1.3.7–1.3.8. -/
+missing and all other coordinates are unchanged.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Definitions 1.3.7–1.3.8; the definition here also permits a zero
+error budget. -/
 def CorrectsErasures (C : Finset (Fin n → α)) (t : ℕ) : Prop :=
   ∃ decode : (Fin n → Option α) → C, ∀ (c : C) y,
     #{i | y i = none} ≤ t ∧ (∀ i, y i = none ∨ y i = some (c.val i)) → decode y = c
@@ -133,8 +146,11 @@ private theorem correctsErrors_iff (C : Finset (Fin n → α)) [Nonempty C] (t :
 with minimum Hamming distance $d\ge2$, detection of up to $t$ substitutions and correction
 of up to $t$ erasures are each possible exactly when $t\le d-1$. Correction of up to $t$
 substitutions is possible exactly when $t\le\lfloor(d-1)/2\rfloor$.
-The alphabet is finite as in the source; the proof does not use this. See Guruswami, Rudra and
-Sudan, *Essential Coding Theory*, Proposition 1.4.2 and Remark 1.4.3. -/
+The alphabet is finite as in the source; the proof does not use this.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Proposition 1.4.2 and Remark 1.4.3. -/
 theorem error_erasure_thresholds [_hα : Finite α] (C : Finset (Fin n → α)) {d : ℕ} (hd : 2 ≤ d)
     (hmin : IsLeast {k : ℕ | ∃ a b : C, a ≠ b ∧ hammingDist a.val b.val = k} d) (t : ℕ) :
     (DetectsErrors C t ↔ t ≤ d - 1) ∧ (CorrectsErasures C t ↔ t ≤ d - 1) ∧
