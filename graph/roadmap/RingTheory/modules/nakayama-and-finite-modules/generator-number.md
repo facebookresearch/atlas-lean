@@ -8,7 +8,7 @@ $$
 \mu_A(M)=\dim_k(M/\mathfrak m M).
 $$
 
-The convention includes $M=0$: the empty family generates it.
+No nonzero-module assumption is required.
 
 ## Remarks
 
