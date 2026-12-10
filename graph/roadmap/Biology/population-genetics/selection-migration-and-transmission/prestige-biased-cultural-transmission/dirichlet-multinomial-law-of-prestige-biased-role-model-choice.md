@@ -28,7 +28,7 @@ None.
 
 ## Expansion
 
-The source's Corollary 3.2 states that "the number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2, "Numerical validation").
+The source's Corollary 3.2 states that "The number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2, "Numerical validation").
 
 ## Sources
 

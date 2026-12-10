@@ -20,7 +20,7 @@ Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time.
 
 ## Expansion
 
-The source's proof of Lemma 1 (Haiminen, Mannila and Terzi, Methods) reads: $H(P\mid Q)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)+\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\sum_{i=1}^{k_P}\Pr(\bar p_i,\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\Pr(\bar q_j)=H(U)-H(Q)$. The same section states that the algorithm runs in time $O(k_P+k_Q)$, and gives the two extreme examples.
+The source's proof of Lemma 1 (Haiminen, Mannila and Terzi, Methods) reads (its mathematics typeset here): $H(P\mid Q)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i\mid\bar q_j)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)+\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\sum_{i=1}^{k_P}\Pr(\bar p_i,\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\Pr(\bar q_j)=H(U)-H(Q)$. The same section states that the algorithm runs in time $O(k_P+k_Q)$, and gives the two extreme examples.
 
 ## Sources
 
