@@ -24,8 +24,8 @@ variable {k t : ℕ}
 /-- **Bernoulli reward environment.** At a parameter vector $q$, arm $i$ has real reward $1$
 with probability $q_i$ clipped to $[0,1]$, and reward $0$ otherwise.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, §1.2
-(parameters in the unit interval). -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
+corrected author copy, §1.2 (parameters in the unit interval). -/
 noncomputable def bernoulliEnvironment (q : Fin k → ℝ) : StochasticBandit k where
   law i := ((Bayesian.binomialKernel 1) (q i)).map Nat.cast
   isProbabilityMeasure_law _ := (Measure.isProbabilityMeasure_map_iff
@@ -128,14 +128,15 @@ private theorem draw_update (h : History k t) (a : Fin k) (b : ℕ) (hb : b ≤ 
   rw [Measure.pi_pi, Finset.prod_mul_distrib]
   simp
 
-/-- **Posterior of a binary history sampled by an adaptive policy.** Fix independent
+/-- **Bernoulli parameter posterior after an adaptive history.** Fix independent
 $\mathrm{Beta}(1,1)$ priors for the parameters of finitely many Bernoulli arms, and any common
 history-dependent policy. For a binary history $h$ with positive prior predictive mass, the
 prior weighted by its canonical likelihood and divided by its evidence is the product of the
 $\mathrm{Beta}(1+s_i,1+f_i)$ laws, where $s_i,f_i$ are its per-arm success and failure counts.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, §1.2
-(Bernoulli likelihood and Beta updates). -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
+corrected author copy, §1.2 (Bernoulli likelihood and Beta updates; the source does not state
+the normalization identity for every common adaptive policy). -/
 theorem bernoulli_history_posterior (π : Policy k) (h : History k t)
     (hb : ∀ s, (h s).2 = 0 ∨ (h s).2 = 1) :
     let prior := Measure.pi (fun _ : Fin k ↦ betaMeasure 1 1)

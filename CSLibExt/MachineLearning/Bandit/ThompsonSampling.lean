@@ -26,7 +26,7 @@ variable {k t : ℕ}
 arm $i$ was played and the observed reward was $1$.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-§1.2, Algorithm 1. -/
+corrected author copy, §1.2, Algorithm 1. -/
 noncomputable def successCount (i : Fin k) (h : History k t) : ℕ :=
   (univ.filter fun s ↦ (h s).1 = i ∧ (h s).2 = 1).card
 
@@ -51,7 +51,7 @@ The joint sampling measure is the product of the laws $\mathrm{Beta}(1+s_i,1+n_i
 The policy counts every reward other than $1$ as a failure on nonbinary histories.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-§1.2, Algorithm 1 (binary rewards). -/
+corrected author copy, §1.2, Algorithm 1 (binary rewards). -/
 noncomputable def thompsonDraw (h : History k t) : Measure (Fin k → ℝ) :=
   Measure.pi fun i ↦ betaMeasure (1 + successCount i h) (1 + (pullCount i h - successCount i h : ℕ))
 
@@ -79,12 +79,6 @@ theorem thompsonDraw_eq_pi_posterior (h : History k t) :
   simp only [Bayesian.posterior_binomialKernel_betaMeasure zero_lt_one zero_lt_one
     (successCount_le_pullCount _ _), thompsonDraw]
 
-/-- **Predictive success probability of a Thompson arm.** For an arm with $s$ successes in $n$
-plays, a Bernoulli trial mixed over its sampled parameter succeeds with probability
-$(1+s)/(2+n)$.
-
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-§1.2 (Beta update). -/
 theorem thompsonDraw_predictive (h : History k t) (i : Fin k) :
     (Bayesian.binomialKernel 1 ∘ₘ (thompsonDraw h).map (Function.eval i)) {1} =
       ENNReal.ofReal ((1 + successCount i h) / (2 + pullCount i h)) := by
@@ -97,7 +91,7 @@ theorem thompsonDraw_predictive (h : History k t) (i : Fin k) :
 for each arm, select a maximizing arm using a fixed choice among tied maximizers.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-§1.2, Algorithm 1 (maximization). -/
+corrected author copy, §1.2, Algorithm 1 (maximization). -/
 noncomputable def thompsonWinner [NeZero k] (q : Fin k → ℝ) : Fin k :=
   let b := fun i ↦ if ∀ j, q j ≤ q i then true else false
   if h : ∃ i, b i = true then h.choose else 0
@@ -125,7 +119,7 @@ $\mathrm{Beta}(1,1)$ priors. Play a maximizer of the sampled values, with a fixe
 For each arm, observed rewards equal to $1$ are successes and all others are counted as failures.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-§1.2, Algorithm 1 (binary rewards). -/
+corrected author copy, §1.2, Algorithm 1 (binary rewards). -/
 noncomputable def thompsonSampling [NeZero k] : Policy k where
   kernel t := ⟨fun h : History k t ↦ (thompsonDraw h).map thompsonWinner,
     (Measure.measurable_map _ measurable_thompsonWinner).comp measurable_thompsonDraw⟩
@@ -138,7 +132,8 @@ Beta parameters of distinct arms are almost surely different, including when the
 identical success and failure counts.
 
 Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-§1.2, Algorithm 1 (independent Beta draws). -/
+corrected author copy, §1.2, Algorithm 1 (independent Beta draws and maximization); the source
+does not state that ties have probability zero. -/
 theorem thompsonDraw_ae_injective (h : History k t) :
     ∀ᵐ q ∂thompsonDraw h, Function.Injective q := by
   let μ (i : Fin k) := betaMeasure (1 + successCount i h)
@@ -167,10 +162,11 @@ theorem thompsonDraw_ae_injective (h : History k t) :
 /-- **Probability matching in Bernoulli Thompson allocation.** At any history on a nonempty
 finite set of arms, the probability of assigning the next observation to arm $i$ equals the
 product Beta law's probability that its parameter is strictly greater than every other arm's.
-An arm with $s$ successes and $f$ failures has parameter law $\mathrm{Beta}(1+s,1+f)$.
+An arm with $s$ successes and $f$ failures has parameter law $\mathrm{Beta}(1+s,1+f)$; every
+reward other than $1$ counts as a failure.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, §1.2.
--/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
+corrected author copy, §1.2. -/
 theorem thompsonSampling_probability_matching [NeZero k] (h : History k t) (i : Fin k) :
     (thompsonSampling.kernel t h) {i} = (thompsonDraw h) {q | ∀ j, j ≠ i → q j < q i} := by
   change (thompsonDraw h).map thompsonWinner {i} = _
@@ -189,9 +185,12 @@ theorem thompsonSampling_probability_matching [NeZero k] (h : History k t) (i : 
 any stochastic environment with a nonempty finite set of arms and the Bernoulli Thompson policy,
 the conditional chance of assigning arm $i$ in a given round, given the preceding history, is
 almost surely the probability under the independent Beta draws that arm $i$ is strictly best.
+For each arm the shape parameters are one plus its success and failure counts, respectively;
+rewards other than $1$ count as failures.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, §1.2
-(probability matching for the Bernoulli model). -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
+corrected author copy, §1.2 (probability matching in the Bernoulli model; the source does not
+state the conditional-law formulation for arbitrary reward laws). -/
 theorem condDistrib_thompsonSampling [NeZero k] (ν : StochasticBandit k) {n : ℕ} (u : Fin n)
     (i : Fin k) :
     let P := canonicalLaw ν thompsonSampling n
