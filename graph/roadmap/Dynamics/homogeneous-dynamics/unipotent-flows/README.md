@@ -16,6 +16,6 @@ and 1.2).
 
 ## Related topics
 
-- [Apollonian circle packings](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/README.md):
+- [Apollonian circle packings](../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/README.md):
   circle counting through the dynamics of a geometrically finite Kleinian group of infinite covolume.
 - [Mixing](../../ergodic-theory/mixing/README.md)

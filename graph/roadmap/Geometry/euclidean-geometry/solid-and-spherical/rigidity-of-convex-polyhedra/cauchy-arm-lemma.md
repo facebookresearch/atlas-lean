@@ -20,7 +20,7 @@ None. Convex spherical polygons, spherical distances and interior angles are the
 
 Proof prerequisites:
 
-- [Spherical law of cosines, general form](../spherical-law-of-cosines/spherical-law-of-cosines-general.md): the case $n = 3$.
+- [Spherical law of cosines, general form](../spherical-geometry/spherical-law-of-cosines/spherical-law-of-cosines-general.md): the case $n = 3$.
 
 ## Remarks
 

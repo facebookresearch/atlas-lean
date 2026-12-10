@@ -22,7 +22,7 @@
 
 ## Related topics
 
-- [Apollonian group](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-group/README.md): the flips
+- [Apollonian group](../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-group/README.md): the flips
   $S_i$ as reflections of the Descartes form, and integrality of Apollonian packings.
-- [Apollonian circle packings](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/README.md):
+- [Apollonian circle packings](../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/README.md):
   the circle-level definitions and the Kontorovich–Oh count of circles of bounded curvature.
