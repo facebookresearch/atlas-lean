@@ -5,7 +5,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-LIBRARIES=(CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt)
+LIBRARIES=(CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt OpenConjectures OpenConjecturesTest)
 
 check_build_surface() {
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/check_lake_surface.py
@@ -31,7 +31,7 @@ check_declared_libraries() {
 
 check_no_symlinks() {
   local hits
-  if ! hits="$(find CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
+  if ! hits="$(find CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt OpenConjectures OpenConjecturesTest \
     -type l -print | LC_ALL=C sort)"; then
     echo "FAIL [symlinks]: could not enumerate symlinked paths in the audited libraries." >&2
     return 1

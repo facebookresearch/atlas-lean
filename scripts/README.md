@@ -3,12 +3,13 @@
 Run `scripts/check.sh` from the repository root. With no argument it performs
 the deterministic preflight checks, enforces the library trust and dependency
 policies, and builds `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains`, `WantedExt`,
-`MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, and `DomainsTest`.
+`OpenConjectures`, `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest`, and
+`OpenConjecturesTest`.
 
 Use `scripts/check.sh preflight` for the fast structure and shell checks, or
 `scripts/check.sh build` to build the libraries and inspect compiler diagnostics,
 axiom dependencies, unsafe declarations, direct imports, and library layering.
-The build checks also import every module of the nine libraries that the compiled audit
+The build checks also import every module of the eleven libraries that the compiled audit
 checks into one environment, running their initializers
 (`scripts/check_declaration_collisions.sh`); the blueprint's dependency dump imports
 every module of `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`
@@ -20,19 +21,28 @@ module where the other was used, or make a declaration that only its own test fi
 `private`. The check also rejects a module whose directory or file name is not a Lean
 identifier, since Lean tools cannot import such a module by name, and a source path that
 Git tracks but the audit's directory walk does not find, or the reverse.
-The build checks run in this order: the build with its compiler diagnostics, this
+The build checks run in this order: the build with its compiler diagnostics, the
+OpenConjectures statement inventory (`scripts/check_open_conjectures_provenance.py --compiled`), this
 collision check, then the compiled audit of trust and dependency policies, which takes
 longer than the collision check. Every check runs and every failure is reported, unless
 `ATLAS_CHECK_FAIL_FAST=1`, which CI sets for merge groups: `scripts/check.sh` then stops
 at the first failing check.
 With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the tool test suites at
 its end, whose tests read only scripts, workflows and the pins. CI sets it only on a pull request
-whose every changed path is graph data, documentation, a Lean file of the nine libraries or under
+whose every changed path is graph data, documentation, a Lean file of the eleven libraries or under
 `provenance/` (`scripts/ci_scope.py`); every other run, merge groups and pushes included, runs
 them.
 The compiled audit runs its batches in parallel, as many as the available memory
 holds at 6 GiB each; on a shared machine, `ATLAS_AUDIT_WORKERS=N` sets the count
 (`1` runs them one after another).
+Preflight runs `scripts/check_open_conjectures_provenance.py`, which fails unless every Lean file
+under `OpenConjectures/` has exactly one record in `provenance/open-conjectures.json` pinning its
+SHA-256, its immutable public upstream code, license file and kept notice, and a source review of every
+explicit `: Prop` definition it states (read with `source_diagnostics.py`); `scripts/check.sh build` then
+compares each module's compiled definitions of type `Prop` with its record (`--compiled`), which also catches
+inferred or parenthesized `Prop` types, wrong namespaces and other modules' names; `scripts/test_open_conjectures_provenance.py` holds its corruption tests and
+checks that `OpenConjectures` stays out of the default targets, the wiki's module list and the
+Autoform index.
 Preflight also validates the semantic Lake target graph so the archived `v1/`
 package cannot enter the root build through a glob, dependency, or extra target.
 The approved `theorem_wanted` and `def_wanted` source forms are enforced in

@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARIES = (
     "CSLibExt", "CSLibExtTest", "MathlibExt", "MathlibExtTest", "PhyslibExt", "PhyslibExtTest",
-    "Domains", "DomainsTest", "WantedExt",
+    "Domains", "DomainsTest", "WantedExt", "OpenConjectures", "OpenConjecturesTest",
 )
 
 
@@ -26,7 +26,7 @@ class HealthEnumerationTests(unittest.TestCase):
         find = self.root / "bin/find"
         find.write_text(
             '#!/bin/bash\n'
-            '[[ "$#" = 12 && "$1" = CSLibExt && "${10}" = -type && "${11}" = l && "${12}" = -print ]] || exit 97\n'
+            '[[ "$#" = 14 && "$1" = CSLibExt && "${12}" = -type && "${13}" = l && "${14}" = -print ]] || exit 97\n'
             'if [[ "$FIND_OUTPUT" != "" ]]; then printf "%s\\n" "$FIND_OUTPUT"; fi\n'
             'exit "$FIND_STATUS"\n', encoding="utf-8",
         )

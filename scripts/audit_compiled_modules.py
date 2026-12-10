@@ -17,7 +17,8 @@ import threading
 import time
 
 ROOTS = ('CSLibExt', 'CSLibExtTest', 'MathlibExt', 'MathlibExtTest',
-         'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt')
+         'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt',
+         'OpenConjectures', 'OpenConjecturesTest')
 BATCH_SIZE = 1024
 # Memory allowed per parallel batch. An initial group of 1,024 modules peaks at
 # 5-8 GB resident, nearly all of it mapped .olean pages that parallel batches
@@ -425,6 +426,67 @@ class Admission:
             for process in list(self.running):
                 self.kill_batch(process)
             self.condition.notify_all()
+
+
+OPEN_CONJECTURES_INVENTORY_DONE = "open-conjectures statement inventory: {} modules checked"
+OPEN_CONJECTURES_INVENTORY_PROGRAM = """import Lean
+
+open Lean Elab Command
+
+/-- Each recorded module with the statements its record lists. -/
+private def openConjectureRecords : Array (Name × Array Name) := #[
+{records}
+]
+
+run_cmd do
+  let env ← getEnv
+  let mut failed := false
+  let mut checked : Nat := 0
+  for (moduleName, expected) in openConjectureRecords do
+    let mut index : Option Nat := none
+    for i in [0:env.header.moduleNames.size] do
+      if env.header.moduleNames[i]! == moduleName then
+        index := some i
+    match index with
+    | none =>
+      logError m!"{{moduleName}} is not an imported module"
+      failed := true
+    | some i =>
+      -- The closed propositions compiled into this module: definitions whose type is `Prop`.
+      -- Reduce aliases in the stored types, without instantiating their universe parameters.
+      let mut found : Array Name := #[]
+      for name in env.header.moduleData[i]!.constNames do
+        let some info := env.find? name | continue
+        let definition := match info with
+          | .defnInfo _ | .opaqueInfo _ => true
+          | _ => false
+        let type ← liftTermElabM do
+          Meta.withTransparency .all <| Meta.whnf info.type
+        if definition && type.isProp then
+          found := found.push name
+      for name in expected do
+        unless found.contains name do
+          logError m!"{{name}} is not a definition of type Prop in {{moduleName}}"
+          failed := true
+      for name in found do
+        unless expected.contains name do
+          logError m!"{{moduleName}} defines the closed proposition {{name}}, which its record does not list"
+          failed := true
+      checked := checked + 1
+  if failed then
+    throwError "OpenConjectures statements do not match their provenance records"
+  logInfo m!"open-conjectures statement inventory: {{checked}} modules checked"
+"""
+
+
+def open_conjectures_inventory(records: list[tuple[str, list[str]]]) -> str:
+    """Lean source whose run fails unless each module's compiled definitions of type `Prop` are exactly
+    the names its OpenConjectures provenance record lists (scripts/check_open_conjectures_provenance.py
+    --compiled). The types are read as stored, so universe-polymorphic statements need no instantiation."""
+    entries = ",\n".join(
+        "  (`{}, #[{}])".format(module, ", ".join("`" + name for name in names)) for module, names in records)
+    return "".join(f"import {module}\n" for module, _ in records) + OPEN_CONJECTURES_INVENTORY_PROGRAM.format(
+        records=entries)
 
 
 def audit(root: Path, modules: list[str], checker: str, *, batch_size: int = BATCH_SIZE,

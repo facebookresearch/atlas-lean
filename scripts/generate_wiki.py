@@ -1903,7 +1903,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     # The archived v1 release is not part of the wiki, and it declares many v2
     # names again. Autoform selects neither declaration of a name declared twice,
     # so indexing it would leave those articles unlinked.
-    index = index or index_project(ROOT, exclude_roots=("v1",))
+    # Unproved conjectures and their tests must not receive wiki proof credit.
+    index = index or index_project(ROOT, exclude_roots=("v1", "OpenConjectures", "OpenConjecturesTest"))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}

@@ -100,6 +100,8 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+| [`OpenConjectures/`](OpenConjectures/README.md) | Source-reviewed open conjectures, each a `def` of type `Prop`; outside the graph, and only its tests import it |
+| [`OpenConjecturesTest/`](OpenConjecturesTest/README.md) | Tests and diagnostics for `OpenConjectures` |
 
 The standalone developments that once sat beside the root libraries are retired:
 the [CPython listsort](docs/provenance/cpython-listsort-migration.md),
