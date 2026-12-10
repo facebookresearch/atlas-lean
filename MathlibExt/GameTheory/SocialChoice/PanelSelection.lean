@@ -61,25 +61,25 @@ open Finset
 
 /-! ### Instances and panels -/
 
-/-- **Panel selection instance.** A panel selection instance with pool `Person` and features
-`Feature` consists of a panel size `k`, the set `N_f ⊆ Person` of the people having feature `f`
-(`featureSet f`) for each feature `f`, and a lower quota `ℓ_f` (`lower f`) and an upper quota `u_f`
-(`upper f`), natural numbers, for each feature `f`. It is required to have
-at least one panel: a set `P` of `k` people with `ℓ_f ≤ |P ∩ N_f| ≤ u_f` for every feature `f`.
+/-- **Panel selection instance.** Fix a finite pool $N$ and a finite set of features.
+An instance specifies a panel size $k$ and, for each feature $f$, its set of members
+$N_f\subseteq N$ and natural-number quotas $\ell_f$ and $u_f$. It requires at least one
+subset $P$ of size $k$ satisfying $\ell_f\leq |P\cap N_f|\leq u_f$ for every feature $f$.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
 Central), "Algorithmic framework", "Definitions", and Supplementary Information, Section 2 (the
 version read: the Supplementary Information file of the published article), where the pool is
-`N = {1, …, n}` and the features form a finite set. -/
-structure PanelInstance (Person Feature : Type*) [DecidableEq Person] where
-  /-- The panel size `k`. -/
+$N=\{1,\ldots,n\}$ and the features form a finite set. -/
+structure PanelInstance (Person Feature : Type*) [Fintype Person] [DecidableEq Person]
+    [Fintype Feature] where
+  /-- The number of people required on a panel. -/
   k : ℕ
-  /-- The set `N_f` of the people having feature `f`. -/
+  /-- The set of people having a given feature. -/
   featureSet : Feature → Finset Person
-  /-- The lower quota `ℓ_f` of feature `f`. -/
+  /-- The lower quota for a given feature. -/
   lower : Feature → ℕ
-  /-- The upper quota `u_f` of feature `f`. -/
+  /-- The upper quota for a given feature. -/
   upper : Feature → ℕ
   /-- The instance has at least one panel. -/
   exists_panel : ∃ P : Finset Person, #P = k ∧
@@ -87,10 +87,11 @@ structure PanelInstance (Person Feature : Type*) [DecidableEq Person] where
 
 namespace PanelInstance
 
-variable {Person Feature : Type*} [DecidableEq Person]
+variable {Person Feature : Type*} [Fintype Person] [DecidableEq Person] [Fintype Feature]
 
-/-- **Panel.** A panel of a panel selection instance `I` is a set `P` of people with `|P| = k`
-that is quota-compliant: `ℓ_f ≤ |P ∩ N_f| ≤ u_f` for every feature `f`.
+/-- **Panel.** In a panel selection instance with panel size $k$, a panel is a subset $P$ of
+size $k$ such that, for each feature, the number of its members in $P$ lies between that
+feature's lower and upper quotas, inclusive.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
@@ -103,7 +104,7 @@ def IsPanel (I : PanelInstance Person Feature) (P : Finset Person) : Prop :=
 abbrev Panel (I : PanelInstance Person Feature) : Type _ :=
   {P : Finset Person // I.IsPanel P}
 
-instance [Fintype Feature] (I : PanelInstance Person Feature) : DecidablePred I.IsPanel :=
+instance (I : PanelInstance Person Feature) : DecidablePred I.IsPanel :=
   fun _ => inferInstanceAs (Decidable (_ ∧ _))
 
 -- An instance has at least one panel.
@@ -122,24 +123,22 @@ variable {Person Feature : Type*} [Fintype Person] [DecidableEq Person] [Fintype
 
 /-! ### Selection algorithms and probability allocations -/
 
-/-- **Selection algorithm.** A selection algorithm outputs a random panel on every instance; it is
-represented by its output distributions: for every panel selection instance `I` with pool
-`Person` and features `Feature`, a probability distribution `A I` on the panels of `I`, the
-distribution of the panel that the algorithm outputs on `I`.
+/-- **Selection algorithm.** Fix a finite pool and a finite set of features. A selection
+algorithm is represented by a family of output distributions: for every panel selection
+instance on that pool and those features, it assigns a probability distribution on its panels.
 
 Source: introduced here, for the selection algorithms of B. Flanigan, P. Gölz, A. Gupta, B. Hennig
 and A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596 (2021)
 548–552 (the version read: the copy in PubMed Central), "Algorithmic framework", "Definitions", and
 Supplementary Information, Section 2 (the version read: the Supplementary Information file of the
 published article), which are stated there as algorithms that take every instance as input. -/
-def SelectionAlgorithm (Person Feature : Type*) [DecidableEq Person] : Type _ :=
+def SelectionAlgorithm (Person Feature : Type*) [Fintype Person] [DecidableEq Person]
+    [Fintype Feature] : Type _ :=
   (I : PanelInstance Person Feature) → PMF I.Panel
 
-/-- **Selection probability.** For a probability distribution `D` on the panels of a panel
-selection instance, the selection probability of a person `i` is the probability that `i`
-belongs to a panel drawn from `D`. For a selection algorithm `A` and an instance `I`, the
-selection probability of `i` is that of the output distribution `A I`, and these probabilities,
-one for each person, form the probability allocation of `A` on `I`.
+/-- **Selection probability.** For a distribution on the panels of an instance, a person's
+selection probability is the probability that a panel drawn from the distribution contains
+that person.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
@@ -149,11 +148,9 @@ noncomputable def selectionProbability {I : PanelInstance Person Feature} (D : P
     (i : Person) : ℝ :=
   (D.toOuterMeasure {P | i ∈ (P : Finset Person)}).toReal
 
-/-- **Probability allocation.** A function `p : Person → ℝ` is a probability allocation of a panel
-selection instance `I` if it maps each person to their selection probability under some
-probability distribution on the panels of `I`. The output distribution `A I` of a selection
-algorithm `A` is such a distribution, and the selection probabilities under it form the
-probability allocation of `A` on `I`.
+/-- **Probability allocation.** A real-valued function on the people in an instance is a
+probability allocation if there is one distribution on its panels under which each person's
+selection probability equals the value of the function at that person.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
@@ -169,25 +166,24 @@ noncomputable def SelectionAlgorithm.allocation (A : SelectionAlgorithm Person F
 
 /-! ### Fairness measures and optimality -/
 
-/-- **Fairness measure.** A fairness measure assigns to each panel selection instance `I` with pool
-`Person` and features `Feature` a function from the probability allocations of `I` to
-`ℝ ∪ {-∞}`; larger values mean fairer allocations.
+/-- **Fairness measure.** Fix a finite pool and a finite set of features. A fairness measure
+assigns to every instance on them a function from its attainable probability allocations to
+$\mathbb{R}\cup\{-\infty\}$, with larger scores preferred.
 
 Source: introduced here, for functions on the probability allocations of each instance, after
 B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for selecting
 citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed Central),
 "Algorithmic framework", "Definitions", and Supplementary Information, Section 2 (the version
 read: the Supplementary Information file of the published article), which is stated there for a
-family of functions `[0, 1]^n → ℝ ∪ {-∞}`, one for each instance, applied to the probability
-allocations of that instance. -/
+family of functions $[0,1]^n\to\mathbb{R}\cup\{-\infty\}$, where $n$ is the pool size, one for each
+instance, applied to the probability allocations of that instance. -/
 def FairnessMeasure (Person Feature : Type*) [Fintype Person] [DecidableEq Person]
     [Fintype Feature] : Type _ :=
   (I : PanelInstance Person Feature) → {p : Person → ℝ // IsProbabilityAllocation I p} → WithBot ℝ
 
-/-- **Optimal selection algorithm.** A selection algorithm `A` is optimal for a fairness measure
-`F` if on every panel selection instance `I` with pool `Person` and features `Feature`, the
-probability allocation of `A` scores, under the function `F I`, at least as high as the
-probability allocation of any other selection algorithm.
+/-- **Optimal selection algorithm.** Fix a finite pool, a finite set of features and a fairness
+measure. A selection algorithm is optimal if, on each instance on those types, the score of
+its allocation is at least the score of every other algorithm's allocation on the same instance.
 
 Source: introduced here, for the optimal selection algorithms of B. Flanigan, P. Gölz, A. Gupta,
 B. Hennig and A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596
@@ -200,8 +196,8 @@ def IsOptimal (F : FairnessMeasure Person Feature) (A : SelectionAlgorithm Perso
 
 /-! ### The leximin order -/
 
-/-- **Sorted allocation.** The sorted allocation of `p : Person → ℝ` is the list of the values
-`p i`, one for each person `i`, sorted in increasing order, with repetitions.
+/-- **Sorted allocation.** Given a real-valued score function on a finite pool, list one score
+per person in nondecreasing order, retaining repetitions.
 
 Source: introduced here, for the sorted allocations of B. Flanigan, P. Gölz, A. Gupta, B. Hennig
 and A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596 (2021)
@@ -210,9 +206,9 @@ file of the published article), which are stated there for probability allocatio
 noncomputable def sortedAllocation (p : Person → ℝ) : List ℝ :=
   (univ.val.map p).sort (· ≤ ·)
 
-/-- **Leximin order.** For `p q : Person → ℝ`, `LeximinLE p q` says that `q` is at least as fair as
-`p` in the leximin order: the sorted allocation of `p` (the values `p i` sorted in increasing
-order) equals that of `q` or precedes it in the lexicographic order of lists.
+/-- **Leximin order.** For two real-valued score functions on the same finite pool, the first
+is no fairer than the second if their nondecreasing lists of scores are equal or the first
+list precedes the second in strict lexicographic order.
 
 Source: introduced here, for the leximin order of B. Flanigan, P. Gölz, A. Gupta, B. Hennig and
 A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596 (2021) 548–552
@@ -223,10 +219,9 @@ def LeximinLE (p q : Person → ℝ) : Prop :=
   sortedAllocation p = sortedAllocation q ∨
     List.Lex (· < ·) (sortedAllocation p) (sortedAllocation q)
 
-/-- **Leximin-optimal allocation.** A probability allocation `p` of a panel selection instance `I`
-is leximin-optimal if every probability allocation `q` of `I` satisfies `LeximinLE q p`: no
-probability allocation of `I` is fairer in the leximin order. Read in steps, `p` maximizes the
-smallest selection probability, then the second smallest, and so on.
+/-- **Leximin-optimal allocation.** A real-valued function on the people in an instance is
+leximin-optimal if it is an attainable probability allocation and the nondecreasing list of
+its values is lexicographically at least that of every attainable allocation of the instance.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
