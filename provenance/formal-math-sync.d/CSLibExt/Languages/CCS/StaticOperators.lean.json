@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/CCS/StaticOperators.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8091aecce6fa6d8394353e756e7ba9b32277bec51228a7845d411d145e04e4d3", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change af1c59475 (Use upstream HasOutLabel/outgoingLabels; add CCS language tests). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proof refactor — prove CCS static-operator congruences via one lift lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "25df88bcb01a4b971c500e6dcff8c84970092603f7d22d84aec5e675572a49ea"}
+  ]
+}
