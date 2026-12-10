@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OnPropertyTWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df3bd1a974dc2b2b8176a561e6d08655a8abfcb5f5b801ff10d8c012907408ad", "rationale": "Move the property (T) definitions Laplacian, groupRingInvolution and PropertyT, unchanged, to MathlibExt/GroupTheory/OnPropertyT.lean and import them from there.", "upstream_commit": "a68ea880e419d885fdeddaf120cb62a2c163049b", "upstream_sha256": "12a7e1c6f2d8830a01c4dc90b3ae734a609f205d4a62eab876e20187de092947"}
+  ]
+}
