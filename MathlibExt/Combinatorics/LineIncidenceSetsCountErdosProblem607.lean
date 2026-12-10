@@ -32,7 +32,7 @@ namespace MathlibExt.Combinatorics.LineIncidenceSetsCountErdosProblem607Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #607, https://www.erdosproblems.com/607 (status
-PROVED). UnsolvedMath record UM-30006949 (`EP-607`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006949 (`EP-607`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The lines determined by `P` are the lines `line[ℝ, p, q]` through two distinct points of `P`. Every
 `A(P)` is a subset of `{0, …, n}`, so `F(n)` is counted inside that powerset. `exp(O(√n))` is `∃ C,

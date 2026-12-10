@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GlobalBoundedDeterminantModels
+public import MathlibExt.AlgebraicGeometry.BoundedDeterminantBaseChange
 
 /-!
 # Source-normalized bounded determinant and global Deligne construction requests
@@ -34,12 +35,6 @@ open MathlibExt.AlgebraicGeometry.BoundedDeterminantTransportModels
 open MathlibExt.AlgebraicGeometry.DeterminantScalarTensorModels
 open MathlibExt.AlgebraicGeometry.GlobalBoundedDeterminantModels
 open MathlibExt.AlgebraicGeometry.RelativeDeterminantPairings
-
-/-- The actual bounded source target includes the full scalar complex
-and exact zero-support trim. -/
-public def_wanted scalarPresentation {R S : CommRingCat.{0}} (g : R ⟶ S)
-    (C : MathlibExt.AlgebraicGeometry.BoundedProjectiveDeterminants.Complex R) :
-    ScalarPresentation g C
 
 /-- Normalize the completed projective exterior and dual scalar sources in every degree. -/
 public def_wanted scalarTermSources {R S : CommRingCat.{0}} (g : R ⟶ S)

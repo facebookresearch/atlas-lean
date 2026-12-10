@@ -105,6 +105,16 @@ private lemma sum_moebius_div_floor_eq_one {N : ℕ} (hN : 1 ≤ N) :
   rw [Finset.sum_congr rfl hdiv]
   simp [hN]
 
+/-- For natural numbers `a` and `n` with `0 < n`, the real quotient `(a : ℝ) / n` lies between
+the cast of the natural-number quotient `a / n` and that cast plus one. -/
+private lemma natDiv_cast_bounds {a n : ℕ} (hn : 0 < n) :
+    ((a / n : ℕ) : ℝ) ≤ (a : ℝ) / n ∧ (a : ℝ) / n ≤ ((a / n : ℕ) : ℝ) + 1 := by
+  refine ⟨Nat.cast_div_le, ?_⟩
+  rw [div_le_iff₀ (by exact_mod_cast hn)]
+  have h : a < (a / n + 1) * n := by
+    rw [add_one_mul]; exact Nat.lt_div_mul_add hn
+  exact_mod_cast h.le
+
 /-- **Elementary bound $|\sum_{1 \le n \le N} \mu(n)/n| \le 1$.** For every natural number $N$,
 the weighted Möbius partial sum satisfies $|\sum_{1 \le n \le N} \mu(n) / n| \le 1$. -/
 public theorem abs_sum_moebius_div_le_one (N : ℕ) :
@@ -136,19 +146,7 @@ public theorem abs_sum_moebius_div_le_one (N : ℕ) :
           have hμ : |(μ n : ℝ)| ≤ 1 := by
             exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
           have hfrac : |(N : ℝ) / n - ((N / n : ℕ) : ℝ)| ≤ 1 := by
-            have hnr : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn0
-            have hle : ((N / n : ℕ) : ℝ) ≤ (N : ℝ) / n := by
-              rw [le_div_iff₀ hnr]
-              exact_mod_cast Nat.div_mul_le_self N n
-            have hlt : (N : ℝ) / n ≤ ((N / n : ℕ) : ℝ) + 1 := by
-              rw [div_le_iff₀ hnr]
-              have h1 : N < (N / n + 1) * n := by
-                have hdm := Nat.div_add_mod N n
-                have hmod := Nat.mod_lt N hn0
-                nlinarith
-              have h2 : (N : ℝ) ≤ ((N / n + 1 : ℕ) : ℝ) * n := by exact_mod_cast h1.le
-              push_cast at h2
-              linarith
+            obtain ⟨hle, hlt⟩ := natDiv_cast_bounds (a := N) hn0
             rw [abs_of_nonneg (sub_nonneg.mpr hle)]
             linarith
           rw [abs_mul]
@@ -344,20 +342,13 @@ private lemma stepBound_sound {n : ℕ} {lo hi : ℤ} (hn1 : 1 ≤ n) (hnlt : n 
     have heq : n = (n - 1) + 1 := (Nat.sub_add_cancel hn1).symm
     conv_lhs => rw [heq]
     rw [mNat_succ, ← heq]
+  obtain ⟨hq_le, hq_ge⟩ := natDiv_cast_bounds (a := scale) hn0
   have hq_lo : ((scale / n : ℕ) : ℝ) / scale ≤ 1 / (n : ℝ) := by
     rw [div_le_div_iff₀ hSpos hnr, one_mul]
-    have hmul : (scale / n) * n ≤ scale := Nat.div_mul_le_self scale n
-    exact_mod_cast hmul
+    exact (le_div_iff₀ hnr).mp hq_le
   have hq_hi : (1 : ℝ) / (n : ℝ) ≤ (((scale / n : ℕ) : ℝ) + 1) / scale := by
     rw [div_le_div_iff₀ hnr hSpos, one_mul]
-    have hlt : scale < (scale / n + 1) * n := by
-      have hdm := Nat.div_add_mod scale n
-      have hmod := Nat.mod_lt scale hn0
-      nlinarith
-    have hle : (scale : ℝ) ≤ ((scale / n + 1 : ℕ) : ℝ) * n := by
-      exact_mod_cast hlt.le
-    push_cast at hle
-    linarith
+    exact (div_le_iff₀ hnr).mp hq_ge
   have hμ_eq : muFast n = (μ n : ℤ) := muFast_eq hn1 hnlt
   have hμ_cases : μ n = 1 ∨ μ n = -1 ∨ μ n = 0 := by
     rcases ArithmeticFunction.moebius_eq_or (n := n) with h0 | h1 | hm1

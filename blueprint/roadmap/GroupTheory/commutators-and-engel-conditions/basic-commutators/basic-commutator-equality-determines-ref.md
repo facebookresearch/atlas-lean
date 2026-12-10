@@ -1,8 +1,6 @@
-# Equal commutators of basic commutators do not determine their entries
+# Negation of the Gaglione–Spellman basic commutator claim (Kourovka 11.20), as a statement
 
-The Gaglione–Spellman
-claim on equal commutators of basic commutators (Kourovka Problem 11.20) is false: writing
-$[x, y] = x^{-1} y^{-1} x y$, there are a linearly ordered type $\alpha$, a linear order $<$ on the
+Writing $[x, y] = x^{-1} y^{-1} x y$, there are a linearly ordered type $\alpha$, a linear order $<$ on the
 formal commutators in the letters $\alpha$ that orders the letters as in $\alpha$ and puts formal
 commutators of smaller weight first, formal commutators $a$ and $b$ such that the formal commutator
 $[a, b]$ is basic for $<$, and elements $c$ and $d$ of the free group $F(\alpha)$, each of the form

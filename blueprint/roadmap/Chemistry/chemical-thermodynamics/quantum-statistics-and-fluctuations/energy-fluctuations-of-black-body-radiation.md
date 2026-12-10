@@ -16,23 +16,9 @@ $$\langle E_B\rangle=V\int_a^b\rho(f,T)\,df,\qquad \operatorname{Var}(E_B)=V\int
 
 For $B=[\nu,\nu+\delta]$ the mean and variance per $V\delta$ tend to the two respective integrands at $\nu$ as $\delta\downarrow0$. Multiplying an integrand at the left endpoint by the bandwidth is a narrow-band approximation, not an identity at positive bandwidth. A finite cavity has discrete modes; the continuum expressions are not exact counts or sums over its spectrum.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Informally uses
 
 - [Heat capacity as energy variance over kT²](../canonical-ensemble-of-a-finite-system/heat-capacity-eq-energy-variance-div.md), which rewrites the variance definition of canonical heat capacity in terms of $T$. Identifying it with $\partial_T\langle E\rangle$ uses the canonical fluctuation formula.
-
-## Expansion
-
-At frequency $f$ write $x=hf/(kT)$ and $\bar n=(e^x-1)^{-1}$. Then $\rho=g(f)hf\,\bar n$ and $kT^2\partial_T\bar n=hf\,\bar n(1+\bar n)$, giving the two Planck terms. The Wien and Rayleigh–Jeans identities follow by differentiating their displayed densities.
-
-A single mode has occupation variance $\bar n+\bar n^2$. Multiplying its energy variance by $Vg(f)\,df$ gives the differential-band formula: the first term has the variance of independent quanta, the second the wave-like contribution. Independent modes contribute additively. Integrating gives the finite-band expression, equivalently $kT^2\partial_T\langle E_B\rangle$: for fixed positive endpoints the spectral density and its temperature derivative are continuous on the band, locally uniformly in $T>0$. The continuum number of modes in the band is $V\int_a^b g(f)\,df$, not $Vg(a)(b-a)$.
 
 ## Sources
 
