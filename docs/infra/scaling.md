@@ -72,10 +72,10 @@ too, and checking a sample of approved pull requests to keep reviews honest.
 ## Where pull requests wait
 
 A change goes as fast as its slowest step
-([How work moves through ATLAS](../how-atlas-works.md)), and speeding up one
-step reveals the next. So count where pull requests wait, and add capacity
-there. On 1 December 2026 at about 15:51 UTC, of 941 pull requests ready for
-review:
+([A typical workflow](../../CONTRIBUTING.md#a-typical-workflow)), and
+speeding up one step reveals the next. So count where pull requests wait, and
+add capacity there. On 1 December 2026 at about 15:51 UTC, of 941 pull
+requests ready for review:
 
 | State | Pull requests | Waiting on |
 | --- | --- | --- |

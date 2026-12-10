@@ -2,7 +2,7 @@
 
 With $\gamma < 1$ and finite reward moments of order $p$, the return distribution is the unique fixed point of the distributional Bellman operator among return-distribution functions with finite $p$-th moments. Then the iterates converge to it geometrically in $\bar d_p$.
 
-Let $1 \le p < \infty$, $\gamma \in [0,1)$, let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with $M_p < \infty$ and $\pi$ a stochastic policy, with [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md) $\mathcal{T}^\pi$ and [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) $\eta_\pi$. Then $\eta_\pi \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, it is the only $\eta \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ with $\mathcal{T}^\pi \eta = \eta$, and for every $\eta \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ and $k \ge 0$, with $\bar d_p$ the [maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md),
+Let $1 \le p < \infty$, $\gamma \in [0,1)$, let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and whose [reward moment](../reward-moment.md) of order $p$ satisfies $M_p < \infty$, and $\pi$ a stochastic policy, with [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md) $\mathcal{T}^\pi$ and [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) $\eta_\pi$. Then $\eta_\pi \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, it is the only $\eta \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ with $\mathcal{T}^\pi \eta = \eta$, and for every $\eta \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ and $k \ge 0$, with $\bar d_p$ the [maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md),
 
 $$\bar d_p\bigl((\mathcal{T}^\pi)^k \eta, \eta_\pi\bigr) \le \gamma^k \, \bar d_p(\eta, \eta_\pi) < \infty,$$
 
@@ -13,7 +13,9 @@ so $(\mathcal{T}^\pi)^k \eta \to \eta_\pi$ in $\bar d_p$ as $k \to \infty$.
 - [Distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md)
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
 - [Maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md)
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on

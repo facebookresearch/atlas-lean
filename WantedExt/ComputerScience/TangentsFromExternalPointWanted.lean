@@ -21,7 +21,7 @@ namespace Cslib.Algorithms.Lean.Geometry.TangentSearch
 
 /-- The closed polygon determined by its vertex array. -/
 def carrier (v : Array (ℝ × ℝ)) : Set (ℝ × ℝ) :=
-  convexHull ℝ (Set.range fun i : Fin v.size => v[i])
+  convexHull ℝ (Set.range fun i : Fin v.size => v[i]'i.isLt)
 
 /-- The successor index includes the closing edge of the array. -/
 def cyclicNext {m : Nat} (i : Fin m) : Fin m :=
@@ -29,9 +29,10 @@ def cyclicNext {m : Nat} (i : Fin m) : Fin m :=
 
 /-- Genuine vertices in boundary order, with either traversal orientation. -/
 def CyclicConvex (v : Array (ℝ × ℝ)) : Prop :=
-  ConvexIndependent ℝ (fun i : Fin v.size => v[i]) ∧
+  ConvexIndependent ℝ (fun i : Fin v.size => v[i]'i.isLt) ∧
     ∃ s : ℝ, (s = 1 ∨ s = -1) ∧
-      ∀ i j : Fin v.size, 0 ≤ s * direction v[i] v[cyclicNext i] v[j]
+      ∀ i j : Fin v.size,
+        0 ≤ s * direction (v[i]'i.isLt) (v[cyclicNext i]'(cyclicNext i).isLt) (v[j]'j.isLt)
 
 /-- The line through the query point and a contact vertex. -/
 def contactLine (v : Array (ℝ × ℝ)) (p : ℝ × ℝ) (i : Fin v.size) : Set (ℝ × ℝ) :=

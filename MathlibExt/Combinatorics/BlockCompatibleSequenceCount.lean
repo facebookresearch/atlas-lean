@@ -25,6 +25,7 @@ import Mathlib.Order.Interval.Finset.Fin
 `conjecture_holds` gives an exponential lower bound for the number of block-size sequences
 of pairwise balanced designs. Truncating lines of each slope to a different size lets us
 recover the number of chosen lines of that slope from the sequence.
+UnsolvedMath record `OWR-14299518-002`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

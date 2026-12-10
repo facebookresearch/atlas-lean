@@ -1,6 +1,6 @@
 # The transition operator does not increase the maximal ∞-Wasserstein distance
 
-Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions, let $P(x' \mid x, a)$ be the transition probabilities of a [reward–transition kernel](reward-and-transition-kernel-mdp.md), let $\pi$ be a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) with [transition operator](transition-operator.md) $P^\pi$, and let $d_\infty$ and $\bar d_\infty$ be the $\infty$-Wasserstein distance and the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md). Then for any two [value distributions](return-distribution-function.md) $Z_1$ and $Z_2$ and every $(x, a) \in \mathcal{X} \times \mathcal{A}$,
+Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions, $\mathcal{X}$ carrying the $\sigma$-algebra of all its subsets, let $P(x' \mid x, a)$ be the [transition probabilities](../transition-prob.md) of a [reward–transition kernel](reward-and-transition-kernel-mdp.md), let $\pi$ be a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) with [transition operator](transition-operator.md) $P^\pi$, and let $d_\infty$ and $\bar d_\infty$ be the $\infty$-Wasserstein distance and the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md). Then for any two [value distributions](return-distribution-function.md) $Z_1$ and $Z_2$ and every $(x, a) \in \mathcal{X} \times \mathcal{A}$,
 
 $$d_\infty\bigl(P^\pi Z_1(x, a), P^\pi Z_2(x, a)\bigr) \le \bar d_\infty(Z_1, Z_2),$$
 
@@ -12,7 +12,8 @@ an inequality in $[0, \infty]$.
 
 ## Depends on
 
-- [Finite MDP with a joint reward and next-state kernel](reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](reward-and-transition-kernel-mdp.md)
+- [Next-state masses of a reward–transition kernel](../transition-prob.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Transition operator on value distributions](transition-operator.md)
 - [Maximal ∞-Wasserstein distance](maximal-infinity-wasserstein-distance.md)

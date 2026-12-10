@@ -38,7 +38,7 @@ noncomputable def candidate (n : ℕ) : PMF ℕ := by
 noncomputable def bases (n p : ℕ) : PMF (List ℕ) := by
   classical
   exact if h : 1 < p then
-    letI : NeZero (p - 1) := ⟨by omega⟩
+    letI : NeZero (p - 1) := ⟨Nat.sub_ne_zero_of_lt h⟩
     (Cslib.Probability.PMF.uniformOfFintype (Fin n → Fin (p - 1))).map
       (fun a => List.ofFn (fun i => (a i).val + 1))
   else PMF.pure []
