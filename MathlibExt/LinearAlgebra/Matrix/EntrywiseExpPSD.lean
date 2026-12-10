@@ -51,13 +51,14 @@ symmetric and $\sum_{i, j} x_i a_{ij} x_j \ge 0$ for every real family $(x_i)_{i
 finitely many nonzero terms. Then the matrix $(e^{a_{ij}})_{i, j \in I}$, obtained by applying
 the exponential function to each entry of $A$, is positive semidefinite in the same sense.
 
-Source: for a finite nonempty index set, this is the case of the exponential function, whose
-power series has nonnegative coefficients and converges on all of $\mathbb{R}$, of the
-observation of Pólya and Szegő recalled in A. Khare, *Smooth entrywise positivity preservers, a
-Horn–Loewner master theorem, and symmetric function identities*, Trans. Amer. Math. Soc. 375
-(2022), 2217–2236, §1.1 (arXiv:1809.01823v4, p. 2), for $n \times n$ matrices with $n \ge 1$. The
-extension to an arbitrary index set, the empty set included, is derived here, from the finite
-principal submatrices. -/
+Source: A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
+symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1
+(arXiv:1809.01823v4, p. 2), recalling an observation of Pólya and Szegő (states, for every
+$n \ge 1$, that a power series with nonnegative coefficients, applied entrywise, preserves positive
+semidefiniteness of $n \times n$ matrices with entries in a domain $I = (a, b)$ or $[a, b)$,
+$0 \le a < b \le \infty$, on which it converges; for the exponential function, the case of
+nonnegative entries). The source does not state the case of matrices with negative entries, nor of
+an empty or infinite index set. -/
 public theorem map_exp {n : Type*} {A : Matrix n n ℝ} (hA : A.PosSemidef) :
     (A.map Real.exp).PosSemidef := by
   -- It suffices to treat the finite principal submatrices.
@@ -119,11 +120,14 @@ square matrix whose rows and columns are indexed by a finite set, and suppose th
 semidefinite. Then the matrix $(e^{a_{ij}})$, obtained by applying the exponential function to
 each entry of $A$, is positive semidefinite.
 
-Source: the case of the exponential function, whose power series has nonnegative coefficients and
-converges on all of $\mathbb{R}$, of the observation of Pólya and Szegő recalled in A. Khare,
-*Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and symmetric function
-identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1 (arXiv:1809.01823v4, p. 2), for
-$n \times n$ matrices with $n \ge 1$; the case of the empty index set is derived here. -/
+Source: A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
+symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1
+(arXiv:1809.01823v4, p. 2), recalling an observation of Pólya and Szegő (states, for every
+$n \ge 1$, that a power series with nonnegative coefficients, applied entrywise, preserves positive
+semidefiniteness of $n \times n$ matrices with entries in a domain $I = (a, b)$ or $[a, b)$,
+$0 \le a < b \le \infty$, on which it converges; for the exponential function, the case of
+nonnegative entries). The source does not state the case of matrices with negative entries, nor of
+the empty index set. -/
 @[nolint unusedArguments]
 public theorem posSemidef_map_exp
     {n : Type*} [Fintype n] [DecidableEq n]
