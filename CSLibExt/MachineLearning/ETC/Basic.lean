@@ -13,8 +13,8 @@ public import CSLibExt.MachineLearning.UCB.Basic
 # The explore-then-commit policy
 
 Explore-then-commit with parameter `m` (T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*,
-Section 6.1, Algorithm 1, p. 92) plays the `k` arms in turn in its first `m k` rounds, and in
-every later round the arm whose mean reward over those rounds is largest.
+Section 6.1, Algorithm 1, authors' online edition, p. 92) plays the `k` arms in turn in its first
+`m k` rounds, and in every later round the arm whose mean reward over those rounds is largest.
 
 ## Main definitions
 
