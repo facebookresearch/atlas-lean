@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.SoftThresholdedTOM
+public import Domains.Biology.Omics.SoftThresholdedTOM
 import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -23,9 +23,9 @@ The fourth has zero correlation with each of the other three.
 
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.SoftThresholdedTOM
+namespace DomainsTest.Biology.Omics.SoftThresholdedTOM
 
-open WeightedTopologicalOverlap Domains.Biology.Bioinformatics.SoftThresholdedTOM
+open WeightedTopologicalOverlap Domains.Biology.Omics.SoftThresholdedTOM
 open MathlibExt.Probability.Statistics.PCA (center colMean)
 
 noncomputable section
@@ -84,4 +84,4 @@ example : adjacency genes 2 0 2 / adjacency genes 2 1 2 = 1 / 4 ∧
 
 end
 
-end DomainsTest.Biology.Bioinformatics.SoftThresholdedTOM
+end DomainsTest.Biology.Omics.SoftThresholdedTOM
