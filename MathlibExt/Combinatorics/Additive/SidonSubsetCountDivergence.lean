@@ -42,10 +42,9 @@ private theorem sidonSubsetsUpTo_mono : Monotone sidonSubsetsUpTo := by
     (Finset.mem_powerset.mp hsub).trans (Finset.Icc_subset_Icc_right h), hSidon⟩
 
 /--
-**Erdős Problem 861, first question: positive answer.** Let $A(N)$ be the number of Sidon
-subsets of $\{1, \dots, N\}$, including the empty set and the singletons, and let $f(N)$ be the
-largest size of a Sidon subset of $\{1, \dots, N\}$. Then $A(N) / 2^{f(N)} \to \infty$ as
-$N \to \infty$.
+**Erdős Problem 861, first question, as a statement.** Let $A(N)$ be the number of Sidon subsets of
+$\{1, \dots, N\}$, including the empty set and the singletons, and let $f(N)$ be the largest size of
+a Sidon subset of $\{1, \dots, N\}$. Then $A(N) / 2^{f(N)} \to \infty$ as $N \to \infty$.
 
 Saxton and Thomason proved $A(N) \ge 2^{(1.16 + o(1)) \sqrt{N}}$ (Theorem 2.11), and
 $f(N) \sim \sqrt{N}$, so $A(N) / 2^{f(N)} \ge 2^{(0.16 + o(1)) \sqrt{N}} \to \infty$.
