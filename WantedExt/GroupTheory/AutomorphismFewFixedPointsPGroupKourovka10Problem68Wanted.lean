@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.AutomorphismFewFixedPointsPGroupKourovka10Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.68 (E. I.
-Khukhro). UnsolvedMath record UM-00700683 (`KOU-10.68`), dataset ulamai/UnsolvedMath v1.8.0.
+Khukhro). UnsolvedMath record UM-00700683 (`KOU-10.68`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The bounding functions are quantified before `p`, `m` and `G`. Nilpotency class at most `c` for a
 subgroup `H` is `H.lowerCentralSeries c = ⊥` (`γ_{c+1}(H) = 1`); fixed points are counted with
