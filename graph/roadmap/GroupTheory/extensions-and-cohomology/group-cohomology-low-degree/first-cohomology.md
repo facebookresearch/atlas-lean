@@ -12,6 +12,10 @@ $$
 H^1(G,A)\cong Z^1(G,A)/B^1(G,A).
 $$
 
+## Remarks
+
+For an abelian group $A$ with a $G$-action by automorphisms, Milne gives the quotient description as an isomorphism of abelian groups (*Class Field Theory*, II §1, Example 1.18(a), p. 65).
+
 ## Sources
 
 - J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Chapter II, §1, Example 1.18(a), p. 65 (abelian-group coefficients).

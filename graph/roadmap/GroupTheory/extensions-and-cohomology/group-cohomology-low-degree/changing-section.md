@@ -17,6 +17,7 @@ In particular, $s$ and $s'$ determine the same class in $H^2(Q,A)$. Neither sect
 
 ## Proof depends on
 
+- [Apply mul inl](../finiteness-of-extensions-by-lattices/apply-mul-inl.md)
 - [Cocycle mul cocycle](../finiteness-of-extensions-by-lattices/cocycle-mul-cocycle.md)
 
 ## Sources

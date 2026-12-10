@@ -1,6 +1,6 @@
 # Building an extension from a two-cocycle
 
-Let $Q$ act by automorphisms on an additive abelian group $A$, and let $c:Q\times Q\to A$ be a two-cocycle, not necessarily normalized. Put $u=-c(1,1)$. The set $A\times Q$ becomes a group $E_c$ with identity $(u,1)$ and multiplication
+Let a group $Q$ act by automorphisms on an additive abelian group $A$, and let $c:Q\times Q\to A$ be a two-cocycle, not necessarily normalized. Put $u=-c(1,1)$. The set $A\times Q$ becomes a group $E_c$ with identity $(u,1)$ and multiplication
 
 $$
 (a,q)(b,r)=(a+q\cdot b+c(q,r),qr).
@@ -13,6 +13,7 @@ The maps $a\mapsto(a+u,1)$ and $(a,q)\mapsto q$ give an extension of $Q$ by $A$ 
 - [Group extension](../semidirect-products-and-split-extensions/group-extension.md)
 - [Abelian group](../../group-basics/abelian-group.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
+- [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 - [Second cohomology as a quotient of two-cocycles](second-cohomology.md)
 - [The quotient action on an abelian kernel](quotient-action.md)
 

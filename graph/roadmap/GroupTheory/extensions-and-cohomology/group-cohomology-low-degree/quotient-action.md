@@ -13,6 +13,7 @@ This does not depend on the lift $e$. Equivalent extensions induce the same acti
 - [Group extension](../semidirect-products-and-split-extensions/group-extension.md)
 - [Abelian group](../../group-basics/abelian-group.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
+- [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 - [Equivalence of group extensions](extension-equivalence.md)
 
 ## Sources
