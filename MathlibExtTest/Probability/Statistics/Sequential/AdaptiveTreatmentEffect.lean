@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.Statistics.Sequential.AdaptiveTreatmentEffect
+import Mathlib.Probability.Distributions.Bernoulli
 
 /-! # Tests for the running average treatment effect under adaptive randomization -/
 
@@ -98,3 +99,41 @@ example {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMe
     hY₀ hY₁ hŶ₀ hŶ₁ hŶ₀b hŶ₁b
     (isSubExponentialBoundary_linear (c := 2 / (1 / 2)) (l := 1 / 8) (α := δ / 2)
       (by norm_num) (by norm_num) (half_pos hδ))
+
+open MeasureTheory ProbabilityTheory
+
+-- The deviation bound is attained: a treated success, zero predictions and propensity 1/4.
+example : |Causality.aipwScore Set.univ id (fun _ : Unit => (1 : ℝ)) (fun _ => 1 / 4)
+    (fun _ => 0) (fun _ => 0) () - (0 - 0)| ≤ 4 := by
+  convert abs_aipwScore_sub_le (T := Set.univ) (X := id) (Y := fun _ : Unit => (1 : ℝ))
+    (e := fun _ => 1 / 4) (m₀ := fun _ => 0) (m₁ := fun _ => 0) (ω := ()) (ε := 1 / 4)
+    (by norm_num) (by constructor <;> norm_num) (by norm_num) (by norm_num) using 1
+  norm_num
+
+-- The observed outcome depends on a nonconstant treatment event. Use the measurability theorem
+-- for the centered score itself, rather than dispatching the example by discreteness.
+example : Measurable (fun x : Bool => Causality.aipwScore {true} id
+    (Causality.observed {true} (fun _ => (0 : ℝ)) (fun _ => 1)) (fun _ => 1 / 2)
+    (fun _ => 1 / 4) (fun _ => 3 / 4) x - (3 / 4 - 1 / 4)) :=
+  measurable_aipwScore_id_observed_sub (measurableSet_singleton true) measurable_const
+    measurable_const measurable_const 0 1
+
+-- Under a fair assignment, with potential outcomes (0, 1) and predictions (1/4, 3/4), the
+-- centered score has conditional mean 1/2 given the trivial past. Verify the propensity.
+example : let μ := bernoulliMeasure true false (⟨1 / 2, by constructor <;> norm_num⟩ : unitInterval)
+  μ[(fun x : Bool => Causality.aipwScore {true} id
+    (Causality.observed {true} (fun _ => (0 : ℝ)) (fun _ => 1)) (fun _ => 1 / 2)
+    (fun _ => 1 / 4) (fun _ => 3 / 4) x - (3 / 4 - 1 / 4)) | ⊥] =ᵐ[μ] fun _ => (1 / 2 : ℝ) := by
+  intro μ
+  have hprop : (fun _ : Bool => (1 / 2 : ℝ)) =ᵐ[μ] μ[({true} : Set Bool).indicator 1 | ⊥] := by
+    rw [condExp_bot']
+    apply Filter.Eventually.of_forall
+    intro _
+    simp [μ, integral_bernoulliMeasure, Set.indicator_apply]
+  have h := condExp_aipwScore_id_observed_sub (μ := μ) (m := ⊥) bot_le
+    (measurableSet_singleton true) (e := fun _ => 1 / 2) (ŷ₀ := fun _ => 1 / 4)
+    (ŷ₁ := fun _ => 3 / 4) stronglyMeasurable_const stronglyMeasurable_const
+    stronglyMeasurable_const (integrable_const _) (integrable_const _) hprop (ε := 1 / 2)
+    (by norm_num) (Filter.Eventually.of_forall fun _ => by constructor <;> norm_num) 0 1
+  convert h using 1
+  norm_num

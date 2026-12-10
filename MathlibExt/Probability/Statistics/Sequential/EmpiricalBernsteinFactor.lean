@@ -25,8 +25,10 @@ $\psi_{E,c}(\lambda)=(-\log(1-c\lambda)-c\lambda)/c^2$.
 At zero scale its value is the Gaussian cumulant $\lambda^2/2$. At nonzero scale the formula
 uses the total real logarithm: for $x<0$, $\log x=\log|x|$, and $\log 0=0$.
 
-Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §2. -/
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§2, the list of cumulants after Definition 2. -/
 noncomputable def empiricalBernsteinPsi (c l : ℝ) : ℝ :=
   if c = 0 then l ^ 2 / 2 else (-Real.log (1 - c * l) - c * l) / c ^ 2
 
@@ -34,8 +36,10 @@ noncomputable def empiricalBernsteinPsi (c l : ℝ) : ℝ :=
 and residual $x\geq-c$, let $\psi=(-\log(1-c\lambda)-c\lambda)/c^2$. Then
 $\exp(\lambda x-\psi x^2)\leq 1+\lambda x$.
 
-Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), Appendix A.8
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+Appendix A.8, proof of Theorem 4
 (the unit-scale inequality preceding (89), attributed there to Fan, Grama and Liu);
 the source does not state the general scale-$c$ form separately. -/
 theorem empiricalBernstein_factor_le {c l x : ℝ} (hc : 0 < c) (hl : 0 < l)
