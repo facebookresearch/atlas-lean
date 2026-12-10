@@ -105,14 +105,14 @@ instance : DecidableRel lGraphClassAdj := fun c c' => by
 theorem lGraphClassAdj_comm (c c' : Fin 2 ⊕ Fin 2) : lGraphClassAdj c c' ↔ lGraphClassAdj c' c := by
   rcases c with i | i <;> rcases c' with j | j <;> simp [lGraphClassAdj, eq_comm]
 
-/-- **ℓ-graph.** The graph `ℓ_{2n+2}` on the vertices `(i, k)`, `i ∈ {0, 1}`, `k < n`, and two
-further vertices `u_0` and `u_1` (`Sum.inr 0` and `Sum.inr 1`): the vertices `(i, k)` form a
-complete graph `K_{2n}` with the halves `H_0` (`i = 0`) and `H_1` (`i = 1`), each `u_i` is joined to
-every vertex of `H_i`, and `u_0` is joined to `u_1`.
+/-- **ℓ-graph.** The graph $\ell_{2n+2}$ on the vertices $(i, k)$, $i \in \{0, 1\}$, $k < n$,
+and two further vertices $u_0$ and $u_1$ (`Sum.inr 0` and `Sum.inr 1`): the vertices $(i, k)$
+form a complete graph $K_{2n}$ with the halves $H_0$ ($i = 0$) and $H_1$ ($i = 1$), each $u_i$ is
+joined to every vertex of $H_i$, and $u_0$ is joined to $u_1$.
 
 Source: introduced here, for the ℓ-graphs of F. Alcalde Cuesta, P. González Sequeiros and
 Á. Lozano Rojo (PLoS ONE 12(7) (2017) e0180549, Results, Fig 2), which are defined there for
-`n ≥ 2`. -/
+$n \ge 2$. -/
 def lGraph (n : ℕ) : SimpleGraph (Fin 2 × Fin n ⊕ Fin 2) where
   Adj x y := x ≠ y ∧ lGraphClassAdj (lGraphClass n x) (lGraphClass n y)
   symm := ⟨fun _ _ h => ⟨Ne.symm h.1, (lGraphClassAdj_comm _ _).1 h.2⟩⟩
