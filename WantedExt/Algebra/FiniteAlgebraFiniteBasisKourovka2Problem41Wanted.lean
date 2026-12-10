@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
-public import WantedExt.Algebra.VarietyIdentitiesShared
+public import MathlibExt.Algebra.VarietyIdentitiesSharedDefs
 
 @[expose] public section
 
@@ -36,15 +36,15 @@ A variety is represented through the identities of an algebra: the variety gener
 is finitely based exactly when finitely many of its identities imply all of them in every algebra of
 the signature (all algebras in `Type`), and a variety is finitely based exactly when the algebra
 generating it (its free algebra of countable rank) has this property. Group words are elements of
-`FreeGroup ℕ`; ring identities are elements of the free non-unital associative ring `MonoidAlgebra ℤ
-(FreeSemigroup ℕ)` (associative rings are not assumed unital, the convention of the Mal'cev school
-and of the Specht problem); Lie ring identities are elements of the free Lie ring `FreeLieAlgebra ℤ
-ℕ`. These definitions are shared with the other varieties entries in
-`WantedExt.Algebra.VarietyIdentitiesShared`. Quasigroups are equational quasigroups in the signature
-`(·, \, /)`, with terms over `x₀, x₁, …` given by the inductive type `QTerm`; semigroup identities
-are pairs of words in `FreeSemigroup ℕ`. Part (d) is stated as `6` being the least cardinality of a
-finite semigroup (the empty one included, which is finitely based) whose variety is not finitely
-based.
+`FreeGroup ℕ`; ring identities are elements of the free non-unital associative ring
+`MonoidAlgebra ℤ (FreeSemigroup ℕ)` (associative rings are not assumed unital, the convention of the
+Mal'cev school and of the Specht problem); Lie ring identities are elements of the free Lie ring
+`FreeLieAlgebra ℤ ℕ`. These definitions are shared with the other varieties entries in
+`MathlibExt.Algebra.VarietyIdentitiesSharedDefs`. Quasigroups are equational quasigroups in the
+signature `(·, \, /)`, with terms over `x₀, x₁, …` given by the inductive type `QTerm`; semigroup
+identities are pairs of words in `FreeSemigroup ℕ`. Part (d) is stated as `6` being the least
+cardinality of a finite semigroup (the empty one included, which is finitely based) whose variety is
+not finitely based.
 -/
 
 open MathlibExt.Algebra.VarietyIdentitiesShared
