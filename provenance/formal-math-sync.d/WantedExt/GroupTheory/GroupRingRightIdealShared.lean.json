@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GroupRingRightIdealShared.lean", "disposition": "retired", "line_fingerprint": ["0f10d8f4fec9", "1a70eca288c7", "1e7bde93859a", "21f29224bb65", "2e1f82b8fd2e", "3024e769d458", "31cc4e641b07", "38ef1f9abecf", "3c37001f86ee", "3dff840b8298", "42aae05fc1a4", "444ebfa8f697", "50ed51157433", "5c3f9f867e0a", "6db1e68a575f", "6de7089c2be0", "9c0ac9031582", "9dc405293f1e", "9f88a152faa8", "a70e3dd1542d", "be49f6193330", "c03241e6c9d3", "ccf20c4b04f9", "cf07e91b3bd9", "e080b072e43d", "f019e927a2a1", "f158bb5f2ef7", "f28184b95557"], "published_sha256": "2bb853b33533a2ee2c86fdb03c113043a76546b20c235d95d977076593543079", "upstream_sha256": "ca16de2b2ac9770c7a40bc6c9932059ab0519456a164fa74e862ba0ced89280f"}
+  ]
+}

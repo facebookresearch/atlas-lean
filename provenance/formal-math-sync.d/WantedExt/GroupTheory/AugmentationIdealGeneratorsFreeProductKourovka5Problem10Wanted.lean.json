@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/AugmentationIdealGeneratorsFreeProductKourovka5Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a7f3cd8798b8f0ad8098d3db63d31d1c2903f651e9fd750582e743a1afd1d4e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "caaffdd13b5a10044137a0a1963d83ac25889bca47a84eed920b6e8ad82c9f6e"}
+    {"path": "WantedExt/GroupTheory/AugmentationIdealGeneratorsFreeProductKourovka5Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a66a8c470fbc1c7682a81708e6987c032c71dc5454b5a665b72393e6fa395e76", "rationale": "Import augmentationRightIdeal from MathlibExt/GroupTheory/GroupRingRightIdealShared.lean, its new home in the proved library.", "upstream_sha256": "caaffdd13b5a10044137a0a1963d83ac25889bca47a84eed920b6e8ad82c9f6e"}
   ]
 }

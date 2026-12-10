@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/GroupRingRightIdealShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2bb853b33533a2ee2c86fdb03c113043a76546b20c235d95d977076593543079", "rationale": "Moved unchanged from WantedExt/GroupTheory/GroupRingRightIdealShared.lean to the proved library, so that statements can use augmentationRightIdeal from it."}
+  ]
+}
