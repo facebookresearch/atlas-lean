@@ -1,4 +1,4 @@
-# Integrating `|F_τ|²` in `q`
+# Integrating $|F_\tau|^2$ in $q$
 
 For `τ ∈ 𝔖_g` and `p ∈ ℝ^g`,
 `∫_{[0, 1)^g} |F_τ(τ p + q)|² dq = det(2y)^{1/2} ∑_{n ∈ ℤ^g} exp(-2π ᵗ(p + n) y (p + n))`, with
