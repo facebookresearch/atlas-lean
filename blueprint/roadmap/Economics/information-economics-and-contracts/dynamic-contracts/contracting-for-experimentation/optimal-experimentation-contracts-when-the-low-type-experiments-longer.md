@@ -20,7 +20,8 @@ In the setting of [the optimal penalty contracts when the high type's efficient 
 
 ## Proof depends on
 
-- [Contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md)
+- [First best when effort or ability is observable](first-best-when-effort-or-ability-is-observable.md)
+- [Second-best stopping times in experimentation](second-best-stopping-times-in-experimentation.md)
 - [Every experimentation contract has equivalent penalty and bonus forms](experimentation-contracts-have-equivalent-penalty-and-bonus-forms.md)
 
 ## Sources
