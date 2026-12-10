@@ -84,7 +84,7 @@ $p$ and an index $k>1$ not divisible by $p-1$, the rational number $B_k/k$ has $
 at most one.
 
 Source: B. C. Kellner, [*On irregular prime power divisors of the Bernoulli numbers*](https://arxiv.org/abs/math/0409223v4),
-§1, paragraph before (1.5), p. 2; odd indices greater than one vanish. -/
+§1, paragraph before (1.5), p. 2 (background). The norm bound here includes odd indices. -/
 public theorem divided_bernoulli_padicNorm_le_one {p k : ℕ} [Fact p.Prime] (hk : 1 < k)
     (h : ¬p - 1 ∣ k) : padicNorm p (bernoulli k / k) ≤ 1 := integral hk h
 
@@ -92,7 +92,8 @@ public theorem divided_bernoulli_padicNorm_le_one {p k : ℕ} [Fact p.Prime] (hk
 such that $p - 1$ does not divide $k$. For every $e\ge0$ with $p^e$ dividing $k$, the power
 $p^e$ divides the reduced numerator of $B_k$.
 
-Source: [NIST DLMF, §24.10(iv)](https://dlmf.nist.gov/24.10#E8), (24.10.8). -/
+Source: [NIST DLMF, §24.10(iv)](https://dlmf.nist.gov/24.10#E8), (24.10.8), for $e\ge1$; the
+statement here also includes $e=0$. -/
 public theorem adams_prime_pow_dvd_bernoulli_num {p k e : ℕ} (hp : p.Prime) (hk : 0 < k)
     (he : Even k) (hkd : ¬p - 1 ∣ k) (hd : p ^ e ∣ k) : ((p^e : ℕ) : ℤ) ∣ (bernoulli k).num := by
   let _ : Fact p.Prime := ⟨hp⟩
@@ -109,7 +110,8 @@ public theorem adams_prime_pow_dvd_bernoulli_num {p k e : ℕ} (hp : p.Prime) (h
         (padicNorm.of_nat _) (padicNorm.nonneg _) (by simp [padicNorm.nonneg])
     _ ≤ _ := by simpa using H
 
-/-- **Kummer's prime congruence without Euler factors.** If $m,n$ are positive even indices
+/-- **Kummer's prime congruence without Euler factors.** Let $p$ be prime and let $B_j$ denote
+the $j$-th Bernoulli number, with $B_1=-1/2$. If $m,n$ are positive even indices
 congruent modulo $p - 1$ in a nonzero residue class, then $p$ divides the reduced numerator
 of $B_m/m-B_n/n$. This includes indices divisible by $p$.
 
