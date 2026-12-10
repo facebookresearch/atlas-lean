@@ -83,4 +83,14 @@ example : (p_c both : ℝ) ≤ K * q_f both * Real.log (l both) := by
     _ ≤ 12 * (q_f both : ℝ) := by linarith
     _ = _ := by field_simp [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
 
+-- The theorem at the universe of `Fin n`, with the constant `K`, which is positive.
+example (n : ℕ) (𝓕 : Set (Set (Fin n))) (h𝓕 : IsUpperSet 𝓕) (hl : 2 ≤ l 𝓕) :
+    (p_c 𝓕 : ℝ) ≤ K * q_f 𝓕 * Real.log (l 𝓕) ∧ 0 < K :=
+  ⟨p_c_le_K_mul_q_f_mul_log 𝓕 h𝓕 hl, by unfold K; positivity⟩
+
+-- The existential statement holds for families on types in `Type`.
+example : ∃ C : ℝ, ∀ (X : Type) [Fintype X] (𝓕 : Set (Set X)),
+    IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕) :=
+  theorem_1_1
+
 end MathlibExtTest.Combinatorics.FractionalExpectationThresholds
