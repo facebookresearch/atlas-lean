@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Calculus/EulerMaclaurinFormula.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4b7955e5eca3ad02fb868fbf36f6d7565f9c3a767766462e0512cb2e827892fe", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 61a182540 (Share bernoulliKernel through EulerMaclaurinFormula). Also #1039 pilot (#1977): merge private copies of the same lemma into one shared declaration. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proof refactor — share unit-interval continuity and integral-sum steps (quality pass); no statement or docstring changes.", "upstream_sha256": "416309196db5b139be26af421ec8d67f521f059ec31d29dc445bd468add92961"}
+  ]
+}
