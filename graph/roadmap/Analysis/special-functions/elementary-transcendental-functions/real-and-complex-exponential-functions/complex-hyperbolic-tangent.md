@@ -12,6 +12,12 @@ $$
 - [Complex hyperbolic sine](complex-hyperbolic-sine.md)
 - [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
 
+## Proof depends on
+
+- [Addition law for the complex exponential](addition-law-for-the-complex-exponential.md)
+- [Reciprocal of the complex exponential](reciprocal-of-the-complex-exponential.md)
+- [Value of the complex exponential at zero](value-of-the-complex-exponential-at-zero.md)
+
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.4, Definition 3.4.6, p. 50.
