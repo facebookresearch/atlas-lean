@@ -176,7 +176,10 @@ variable (X : TopCat.{w})
 topological space $X$, an abelian group $R$ and $n \ge 0$, the group
 $H_n(X; R)$, with the maps $H_n(X_c; R) \to H_n(X; R)$ induced by the
 inclusions of the path components $X_c$ of $X$, is a coproduct of the groups
-$H_n(X_c; R)$. -/
+$H_n(X_c; R)$.
+
+For $R = \mathbb{Z}$ this is Proposition 2.6 of Allen Hatcher, *Algebraic
+Topology*, Cambridge University Press, 2002, p. 109. -/
 noncomputable def singularHomologyPathComponentCofanIsColimit
     (R : AddCommGrpCat.{w}) (n : ℕ) :
     IsColimit (Cofan.mk (((singularHomologyFunctor AddCommGrpCat.{w} n).obj R).obj X)
