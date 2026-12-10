@@ -122,8 +122,9 @@ theorem isGreatest_positiveSubspaceDims_of_diagonalization (P : Matrix n n ℂ) 
 /-- **Extremal dimensions from the Hermitian spectrum.** For a complex Hermitian matrix $A$,
 the largest dimensions of complex subspaces on which $x^*Ax$ is positive or negative for
 every nonzero $x$ are the counts, with multiplicity, of its positive or negative eigenvalues,
-respectively. This is the spectral diagonalization case of Treil, *Linear Algebra Done Wrong*
-(2017), Ch. 7, Theorem 3.1, p. 207; the empty matrix case is derived here. -/
+respectively. The eigenvalue count is derived here from Treil, *Linear Algebra Done Wrong*
+(2017), Ch. 7, §3, Theorem 3.1, p. 207, using the unitary diagonalization in §2.1, p. 200.
+The empty matrix case is also derived here. -/
 theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
     IsGreatest A.positiveSubspaceDims {i | 0 < hA.eigenvalues i}.ncard ∧
       IsGreatest (-A).positiveSubspaceDims {i | hA.eigenvalues i < 0}.ncard := by
@@ -134,9 +135,10 @@ theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
 
 /-- **Congruence preserves Hermitian inertia.** If $A$ is a complex Hermitian matrix and $P$ is
 invertible, the counts of positive, negative and zero eigenvalues agree for $P^* A P$ and $A$,
-with multiplicity in each count. This is the eigenvalue formulation of Treil, *Linear Algebra
-Done Wrong* (2017), Ch. 7, §3, pp. 206–208, Theorem 3.1 on p. 207; the empty matrix case is
-derived here. -/
+with multiplicity in each count. Derived here from the diagonal-entry law in Treil, *Linear
+Algebra Done Wrong* (2017), Ch. 7, §3, p. 206, using spectral diagonalization. Theorem 3.1 on
+p. 207 characterizes the positive and negative indices; the zero eigenvalue count here follows
+from rank invariance. The empty matrix case is also derived here. -/
 theorem IsHermitian.card_eigenvalues_sign_congr (hA : A.IsHermitian) (P : Matrix n n ℂ)
     (hP : IsUnit P.det) :
     let hB := isHermitian_conjTranspose_mul_mul P hA
