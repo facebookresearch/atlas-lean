@@ -12,9 +12,9 @@ public import Mathlib.Data.EReal.Operations
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerron
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
-public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.Convex.Jensen
+import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
 
 /-!
 # The growth rate of a source–sink metapopulation as a variational formula
@@ -69,8 +69,9 @@ which forces $fQ = f$; then $(f_i / w_i)_i$ is an eigenvector of $A$ for $\rho$,
 $x$, which gives uniqueness. The case $m = 1$ shows $I(u) = 0$.
 
 The source states that $\varphi$ coincides with $u$ only if $m_1 = \dots = m_K$; that direction
-fails, already for an aperiodic $D$: the tests give three patches with $m = (1, 2, 1/2)$ and
-$\varphi = u$.
+fails, already for an irreducible aperiodic $D$: three patches with $d_{12} = d_{23} = 1$,
+$d_{31} = d_{32} = 1/2$, all other $d_{ij} = 0$, and $m = (1, 2, 1/2)$ have $\rho = 1$ and
+$\varphi = u = (1/5, 2/5, 2/5)$, as the tests check.
 
 Not stated here: the convergence in probability, conditionally on survival, of the occupancy
 frequencies of the ancestral line of a randomly chosen survivor to $\varphi$ (the second claim of
@@ -98,22 +99,18 @@ open MetaMathlibExt.Matrix (IsSupportIrreducible)
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Donsker–Varadhan rate function of a finite Markov chain.** Let $D = (d_{ij})$ be a real
-square matrix indexed by a finite set, the transition matrix of a Markov chain, and $f$ a real
-vector indexed by the same set, the occupancy frequencies. The rate function of the chain at $f$
-is
+/-- **Donsker–Varadhan rate function.** Let $D = (d_{ij})$ be a real square matrix and $f$ a real
+vector, both indexed by a finite set. The Donsker–Varadhan rate function of $D$ at $f$ is
 
 $$I(f) = \sup_{v} \sum_i f_i \log\frac{v_i}{(vD)_i} \in [-\infty, \infty],$$
 
 the supremum over row vectors $v$ with positive entries, where $(vD)_i = \sum_j v_j d_{ji}$. Here
-the logarithm of a real $x$ is $\log|x|$, with $\log 0 = 0$, and a quotient by $0$ is $0$; when
-$D$ has nonnegative entries and a positive entry in every column, as an irreducible $D$ does,
-every $(vD)_i$ is positive.
+the logarithm of a real $x$ is $\log|x|$, with $\log 0 = 0$, and a quotient by $0$ is $0$; these
+conventions enter only where some $(vD)_i \le 0$.
 
 Source: introduced here, for the rate function $I$ of V. Bansaye and A. Lambert, "New approaches of
 source-sink metapopulations decoupling the roles of demography and dispersal", arXiv:1210.4641v1
-(2012), Section 4.1, equation (2), where $f$ ranges over the simplex of occupancy frequencies and
-$D$ is the transition matrix of the random disperser. -/
+(2012), Section 4.1, equation (2), which takes $D$ stochastic and $f$ in the simplex. -/
 noncomputable def rateFunction (D : Matrix ι ι ℝ) (f : ι → ℝ) : EReal :=
   ⨆ (v : ι → ℝ) (_ : ∀ i, 0 < v i), ((∑ i, f i * Real.log (v i / (v ᵥ* D) i) : ℝ) : EReal)
 
@@ -475,26 +472,6 @@ private theorem isIrreducible_diagonal_mul (hD : D.IsIrreducible) (hm : ∀ i, 0
   obtain ⟨k, hk, hkpos⟩ := (Matrix.isIrreducible_iff_exists_pow_pos hD.nonneg).1 hD i j
   exact ⟨k, hk, key k i j hkpos⟩
 
-/-- The eigenvalue `ρ` of a positive eigenvector of `diag(m) D` is its spectral radius. -/
-private theorem spectralRadius_eq [Nonempty ι] (hD : D.IsIrreducible) (hm : ∀ i, 0 < m i)
-    {w x : ι → ℝ} (hw : ∀ i, 0 < w i) (hx : ∀ i, 0 < x i) {ρ : ℝ} (hρ : 0 < ρ)
-    (hwA : w ᵥ* (diagonal m * D) = ρ • w) (hAx : (diagonal m * D) *ᵥ x = ρ • x) :
-    spectralRadius ℂ ((diagonal m * D).map (algebraMap ℝ ℂ)) = ENNReal.ofReal ρ := by
-  apply le_antisymm
-  · refine iSup₂_le fun μ hμ => ?_
-    rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hμ
-    rcases hμ with hμ | rfl
-    · have h := (MetaMathlibExt.Matrix.norm_le_of_mem_spectrum_of_vecMul_eq_smul
-        (isIrreducible_diagonal_mul hD hm) hw hwA).2 μ hμ
-      have h1 : ‖μ‖₊ ≤ ρ.toNNReal := by
-        rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hρ.le, coe_nnNorm]
-        exact h
-      exact ENNReal.coe_le_coe.2 h1
-    · simp
-  · obtain ⟨i₀⟩ := ‹Nonempty ι›
-    exact Matrix.le_spectralRadius_of_smul_le_mulVec (diagonal_mul_nonneg hD hm)
-      (fun i => (hx i).le) (fun h0 => (hx i₀).ne' (by simp [h0])) hρ.le hAx.ge
-
 /-- A maximizer of `R - I` on the simplex is the normalized product of the Perron vectors. -/
 private theorem eq_of_value_eq [Nonempty ι] (hD : D.IsIrreducible) (hm : ∀ i, 0 < m i)
     {w x : ι → ℝ} (hw : ∀ i, 0 < w i) (hx : ∀ i, 0 < x i) {ρ : ℝ} (hρ : 0 < ρ)
@@ -548,7 +525,11 @@ theorem isGreatest_reward_sub_rateFunction [Nonempty ι] [DecidableEq ι] {D : M
         {f : ι → ℝ | (∀ i, 0 ≤ f i) ∧ ∑ i, f i = 1}) (Real.log ρ) := by
   have hρ := rho_pos hD hm hx hAx
   obtain ⟨w, hw, hwA⟩ := exists_left hD hm hx hAx
-  refine ⟨spectralRadius_eq hD hm hw hx hρ hwA hAx, ?_⟩
+  refine ⟨?_, ?_⟩
+  · obtain ⟨r, v, hr, hv, hAv, hbound⟩ := (isIrreducible_diagonal_mul hD hm).perron_frobenius
+    obtain rfl : r = ρ := MetaMathlibExt.Matrix.eigenvalue_eq_of_dotProduct_ne_zero
+      (Finset.sum_pos (fun i _ => mul_pos (hw i) (hv i)) Finset.univ_nonempty).ne' hAv hwA
+    exact Matrix.spectralRadius_eq_of_perron (diagonal_mul_nonneg hD hm) hr hv hAv hbound
   have hS : 0 < ∑ k, w k * x k :=
     Finset.sum_pos (fun i _ => mul_pos (hw i) (hx i)) Finset.univ_nonempty
   have hφ : (fun i => w i * x i / ∑ k, w k * x k) ∈ {f : ι → ℝ | (∀ i, 0 ≤ f i) ∧ ∑ i, f i = 1} :=
@@ -601,8 +582,8 @@ $\sum_i u_i \log m_i = \log\rho$; and $\varphi = u$ if $m_i = m_j$ for all $i$ a
 Source: derived here, for the last claim of Theorem 4.1 of V. Bansaye and A. Lambert, "New
 approaches of source-sink metapopulations decoupling the roles of demography and dispersal",
 arXiv:1210.4641v1 (2012), which states that $\varphi$ coincides with $u$ if and only if all $m_i$
-are equal, the "if" in parentheses; the "only if" direction fails, as a counterexample in this
-module's tests shows. -/
+are equal, the "if" in parentheses; its "only if" direction fails in general, even for an
+irreducible aperiodic $D$. -/
 theorem eq_stationary_iff [Nonempty ι] [DecidableEq ι] {D : Matrix ι ι ℝ}
     (hD : D.IsIrreducible) (hD1 : ∀ i, ∑ j, D i j = 1) {m : ι → ℝ} (hm : ∀ i, 0 < m i)
     {ρ : ℝ} {x : ι → ℝ} (hx : ∀ i, 0 < x i) (hAx : (diagonal m * D) *ᵥ x = ρ • x)
