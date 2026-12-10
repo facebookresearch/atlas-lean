@@ -29829,6 +29829,7 @@
   "WantedExt/GroupTheory/BrauerSplittingFieldWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Brauer's splitting field theorem"},
   "WantedExt/GroupTheory/BrauerSuzukiWanted": {"to": "GroupTheory/finite-simple-groups", "title": "Brauer–Suzuki theorem"},
   "WantedExt/GroupTheory/BreuillardGreenTaoSmallDoublingWanted": {"to": "GroupTheory/combinatorics-in-groups", "title": "Approximate subgroups"},
+  "MathlibExt/GroupTheory/BurnsidePresented": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Higman embedding in Burnside varieties"},
   "WantedExt/GroupTheory/BurnsideHigmanEmbeddingKourovka12Problem32Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Higman embedding in Burnside varieties"},
   "WantedExt/GroupTheory/CentralizerDimensionSocleQuotientKourovka19Problem101Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Centralizer dimension of locally finite groups"},
   "WantedExt/GroupTheory/CentralizerLatticeModularKourovka11Problem4Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Lattices of centralizers"},
