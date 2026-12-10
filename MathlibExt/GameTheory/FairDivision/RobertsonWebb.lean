@@ -11,6 +11,7 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Probability.CDF
+import MathlibExt.Probability.CdfContinuityPoints
 
 /-!
 # Robertson–Webb valuation queries on the unit interval
@@ -57,37 +58,18 @@ theorem RWValuation.existsUnique_isLeast_cut (V : RWValuation) {x α : ℝ}
   have := V.nullSingleton
   set F := ⇑(ProbabilityTheory.cdf V.measure)
   have hmono : Monotone F := (ProbabilityTheory.cdf V.measure).mono
-  have hcont : Continuous F := by
-    refine continuous_iff_continuousAt.mpr fun z => ?_
-    have hsing : V.measure {z} = 0 := NullSingletonClass.measure_singleton z
-    have hmeas : (ProbabilityTheory.cdf V.measure).measure {z}
-        = ENNReal.ofReal (F z - Function.leftLim F z) :=
-      StieltjesFunction.measure_singleton _ z
-    rw [ProbabilityTheory.measure_cdf, hsing] at hmeas
-    have hle : F z - Function.leftLim F z ≤ 0 := ENNReal.ofReal_eq_zero.mp hmeas.symm
-    have hge : Function.leftLim F z ≤ F z := hmono.leftLim_le le_rfl
-    have hleftLim : Function.leftLim F z = F z := by linarith
-    have hleft : ContinuousWithinAt F (Iio z) z :=
-      (hmono.continuousWithinAt_Iio_iff_leftLim_eq).mpr hleftLim
-    have hright : ContinuousWithinAt F (Ici z) z :=
-      (ProbabilityTheory.cdf V.measure).right_continuous z
-    exact continuousAt_iff_continuous_left'_right'.mpr
-      ⟨hleft, continuousWithinAt_Ioi_iff_Ici.mpr hright⟩
+  have hcont : Continuous F := continuous_iff_continuousAt.mpr fun z =>
+    (MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero
+      V.measure z).mpr (NullSingletonClass.measure_singleton z)
   have hx1 : x ≤ 1 := hx.2
   set g : ℝ → ℝ := fun z => F z - F x
   have hgconst : Continuous (fun _ : ℝ => F x) := continuous_const
   have hgcont : Continuous g := hcont.sub hgconst
   have heval : ∀ z ∈ Icc x 1, V.eval x z = g z := by
     intro z hz
-    have hIoc : (ProbabilityTheory.cdf V.measure).measure (Ioc x z)
-        = ENNReal.ofReal (F z - F x) :=
-      StieltjesFunction.measure_Ioc _ x z
-    rw [ProbabilityTheory.measure_cdf] at hIoc
     change (V.measure (Ioc x z)).toReal = F z - F x
-    rw [hIoc]
-    apply ENNReal.toReal_ofReal
-    have hxz : F x ≤ F z := hmono hz.1
-    linarith
+    rw [MathlibExt.Probability.CdfContinuityPoints.measure_Ioc_eq_ofReal_cdf V.measure x z]
+    exact ENNReal.toReal_ofReal (sub_nonneg.mpr (hmono hz.1))
   have hgx : g x = 0 := sub_self _
   have h1mem : (1 : ℝ) ∈ Icc x 1 := ⟨hx1, le_rfl⟩
   have hg1 : g 1 = V.eval x 1 := (heval 1 h1mem).symm

@@ -6,3 +6,8 @@ An experiment describes what a source of information reveals about the state; a 
 - [Strong Blackwell dominance is reveal-or-refine](strong-blackwell-dominance-is-reveal-or-refine.md)
 - [Strengthened sufficiency, martingale and Lehmann comparisons coincide](strengthened-sufficiency-martingale-and-lehmann-comparisons-coincide.md)
 - [Strong Blackwell dominance in type spaces](strong-blackwell-dominance-in-type-spaces.md)
+- [Signal on a finite state space](signal.md)
+- [Realizations of the join of two signals](join-realizations.md)
+- [Join of two signals](join.md)
+- [Trivial signal](trivial.md)
+- [Strengthening of a relation on signals](strengthening.md)

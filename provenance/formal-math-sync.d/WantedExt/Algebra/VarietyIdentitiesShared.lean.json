@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/VarietyIdentitiesShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "222f311c64ac4815a68caad174d53c00d126c7220024ce241670884ab0d03fb2", "rationale": "Also: Move the definitions `IsGroupLaw`, `InVariety`, `GroupLawsFinitelyBased`, `RingWord`, `IsRingIdentity`, `RingIdentitiesFinitelyBased`, `IsLieIdentity`, `LieIdentitiesFinitelyBased` to MathlibExt/Algebra/VarietyIdentitiesSharedDefs.lean and import them here.", "upstream_sha256": "352b6de4315de8ff013b47c8fe9ad14c1bdf9e71a1b72cbe4004e19821035550"}
+  ]
+}

@@ -12,13 +12,11 @@ A group action $G \curvearrowright X$ on a nonempty set $X$ is paradoxical if $X
 
 2. A group $G$ is **paradoxical** if its left-translation action on $X = G$ is paradoxical.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
