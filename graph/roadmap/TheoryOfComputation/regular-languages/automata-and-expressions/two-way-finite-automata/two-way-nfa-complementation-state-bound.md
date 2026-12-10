@@ -18,5 +18,5 @@ Keep the same alphabet for the witness and complement and preserve the natural f
 
 ## Sources
 
-- [Comparator statement: `OAI.TwoWayComplementation.complementation_lower_bound_finite`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TwoWayComplementation.lean#L36-L42)
+- [Claimed statement: `OAI.TwoWayComplementation.complementation_lower_bound_finite`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TwoWayComplementation.lean#L36-L42)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/129.md)
