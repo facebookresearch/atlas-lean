@@ -16,10 +16,9 @@ import Mathlib.Topology.Algebra.Module.LocallyConvex
 /-!
 # Local path-connectedness of classical CW complexes
 
-The characteristic disks, together with the base in the relative case, present the complex
-as a quotient. Since the disks are locally path-connected, so is the complex when its base is
-locally path-connected. For an absolute CW complex in a Hausdorff space this shows that
-connectedness and path-connectedness coincide.
+Let $C$ be a CW complex relative to $D$ in a Hausdorff ambient space. The disjoint union of $D$
+and the characteristic disks maps onto $C$ by a quotient map. If $D$ is locally path-connected,
+then so is $C$. In the absolute case, connectedness and path-connectedness coincide.
 
 ## References
 
