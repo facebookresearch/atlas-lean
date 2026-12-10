@@ -1,0 +1,136 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+name: AutoformBot
+
+# AutoformBot's own tests, autoform/tests, on the pull requests and the pushes to main that change autoform/ or
+# this file (scripts/ci_scope.py decides), and on manual runs. Its tests read only autoform/. It is not a required
+# check, and it reads the repository only. The MathJax read-back tests run against the pinned MathJax tarball, as in
+# autoform-bot's own CI; the tests that need a Lean toolchain or a browser skip.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: test autoform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # Two commits deep: a pull request's merge commit and its first parent, the base it merges into.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            /autoform/
+            /scripts/ci_scope.py
+          sparse-checkout-cone-mode: false
+
+      # Whether the change reaches autoform/: a pull request's merge commit against its base, a push against the
+      # commit main had before it. A manual run, a push that names no earlier commit, or a failure here runs the
+      # tests.
+      - name: Decide whether to run the tests
+        id: scope
+        continue-on-error: true
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request) base="$(git rev-parse --verify 'HEAD^1')" ;;
+            push)
+              if [[ ! "$BEFORE" =~ ^[0-9a-f]{40}$ || "$BEFORE" =~ ^0+$ ]]; then
+                echo "autoform_tests=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              git cat-file -e "$BEFORE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$BEFORE"
+              base="$BEFORE"
+              ;;
+            *)
+              echo "autoform_tests=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+          # `--` ends the revisions: a file named HEAD must not make them ambiguous.
+          git diff-tree -r -z --no-commit-id --name-only "$base" HEAD -- > "$RUNNER_TEMP/changed-paths"
+          python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" | grep -x 'autoform_tests=\(true\|false\)' \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Install Node
+        if: steps.scope.outputs.autoform_tests != 'false'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.23.2"
+
+      # The pinned compiler of the explorer script, from autoform/package-lock.json, to check that the committed
+      # script is the one its sources compile to.
+      - name: Check the compiled explorer
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 3m npm ci --ignore-scripts --no-audit --no-fund --prefer-offline \
+            --fetch-timeout=30000 --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000
+          npm run check:explorer
+
+      - name: Install uv
+        if: steps.scope.outputs.autoform_tests != 'false'
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+          python-version: "3.13"
+
+      - name: Install the locked environment
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: uv sync --locked --extra dev
+
+      - name: Lint
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: uv run --frozen ruff check autoform_cli tests
+
+      - name: Test
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        env:
+          AUTOFORM_REQUIRE_NODE_TESTS: "1"
+        run: uv run --frozen pytest -q -n auto
+
+      # The npm tarball of the MathJax release the site loads, checked against the sha256 of the one whose sha1 and
+      # sha512 npm publishes, as autoform-bot's CI did.
+      - name: Install pinned MathJax 3.2.2
+        if: steps.scope.outputs.autoform_tests != 'false'
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=15s 5m curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
+            https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz -o "$RUNNER_TEMP/mathjax.tgz"
+          echo "1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09  $RUNNER_TEMP/mathjax.tgz" \
+            | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/mathjax"
+          tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
+          echo "AUTOFORM_MATHJAX_DIR=$RUNNER_TEMP/mathjax/package" >> "$GITHUB_ENV"
+
+      - name: Typeset the read-back cards, titles and the site check's formulas with MathJax
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        env:
+          AUTOFORM_REQUIRE_MATHJAX_TESTS: "1"
+        run: >-
+          uv run --frozen pytest -q
+          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py tests/ui/test_site_check.py

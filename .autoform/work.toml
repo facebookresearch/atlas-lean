@@ -44,7 +44,7 @@ guide = ["docs/contributing/reviewing.md", ".agents/skills/atlas-review-pr/SKILL
          "docs/graph/maintaining.md", "docs/contributing/code-style.md", "WantedExt/README.md"]
 claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
 skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/AGENTS.md", "/CLAUDE.md", "/.agents/", "/.claude/",
-              "/.autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]
+              "/.autoform/", "/autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]
 skip_trailers = ["Graph-sync-base", "Graph-sync-through"]
 max_lines = 2000
 

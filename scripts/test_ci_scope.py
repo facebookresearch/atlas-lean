@@ -72,6 +72,17 @@ BUILT = [
     "Graph/links/Algebra.jsonl",
     "scripts/graph/graph_folder.py",
     "v1/Atlas.lean",
+    "autoformx/x.py",
+    "Autoform/x.py",
+]
+# AutoformBot's tree: the build and the tool tests never read it; the site-script tests and its own tests do.
+ENGINE = [
+    "autoform/autoform_cli/graph.py",
+    "autoform/README.md",
+    "autoform/skills/formalize/SKILL.md",
+    "autoform/tests/fixtures/skeleton-project/Skel.lean",
+    "autoform/uv.lock",
+    "autoform",
 ]
 
 
@@ -140,6 +151,26 @@ class NeedsBuildTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
 
+    def test_autoform_needs_no_build_nor_tool_tests_but_the_site_tests(self):
+        for path in ENGINE:
+            with self.subTest(path=path):
+                self.assertFalse(ci_scope.needs_build([path]))
+                self.assertFalse(ci_scope.needs_tool_tests([path]))
+                self.assertTrue(ci_scope.needs_site_tests([path]))
+                self.assertFalse(ci_scope.documentation(path))
+        self.assertFalse(ci_scope.needs_build(SKIPPED + ENGINE))
+        self.assertFalse(ci_scope.needs_tool_tests(SKIPPED + LEAN + ENGINE))
+
+    def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
+        self.assertTrue(ci_scope.needs_autoform_tests([]))
+        for path in ENGINE + [".github/workflows/autoform.yml"]:
+            with self.subTest(path=path):
+                self.assertTrue(ci_scope.needs_autoform_tests([path]))
+                self.assertTrue(ci_scope.needs_autoform_tests(SKIPPED + BUILT + [path]))
+        for path in SKIPPED + BUILT + LEAN:
+            with self.subTest(path=path):
+                self.assertFalse(ci_scope.needs_autoform_tests([path]))
+
     def test_paths_are_read_whole_between_nul_bytes(self):
         with tempfile.TemporaryDirectory() as temp:
             listing = Path(temp) / "paths"
@@ -151,22 +182,25 @@ class NeedsBuildTests(unittest.TestCase):
                 return result.stdout
 
             self.assertEqual(decide(b"docs/a\nMathlibExt/B.lean.md", b"graph/\xff.md"),
-                             "build=false\ntool_tests=false\nsite_tests=true\n")
+                             "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide(b"docs/a.md", b"MathlibExt/B.lean"),
-                             "build=true\ntool_tests=false\nsite_tests=false\n")
-            self.assertEqual(decide(b"docs/a.md", b"scripts/x.py"), "build=true\ntool_tests=true\nsite_tests=true\n")
-            self.assertEqual(decide(), "build=true\ntool_tests=true\nsite_tests=true\n")
+                             "build=true\ntool_tests=false\nsite_tests=false\nautoform_tests=false\n")
+            self.assertEqual(decide(b"docs/a.md", b"scripts/x.py"),
+                             "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=false\n")
+            self.assertEqual(decide(), "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=true\n")
             # A pull request that only moves pages: its roadmap files, its annotations and its fragment of the move
             # ledger are graph data, which the site-script tests read and the build and the tool tests do not.
             self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", b"graph/roadmap/Algebra/groups/old.md",
                                     b"graph/links/Algebra.jsonl",
                                     b"scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl"),
-                             "build=false\ntool_tests=false\nsite_tests=true\n")
+                             "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=false\n")
             # Anything else below the folder of fragments is no fragment: nested, or not a .jsonl file.
             for other in (b"scripts/card-moves.d/nested/20261126T000000Z-moved-pages.jsonl",
                           b"scripts/card-moves.d/20261126T000000Z-moved-pages.json"):
                 self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", other),
-                                 "build=true\ntool_tests=true\nsite_tests=true\n")
+                                 "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=false\n")
+            self.assertEqual(decide(b"autoform/autoform_cli/graph.py", b"docs/a.md"),
+                             "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=true\n")
             result = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/ci_scope.py")],
                                     capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))
@@ -333,13 +367,14 @@ class WorkflowTests(unittest.TestCase):
                 return output.read_text(encoding="utf-8")
 
             self.assertEqual(decide({"graph/roadmap/A.md": "b\n", "HEAD": "x\n", "docs/B.md": "c\n"}),
-                             "build=true\ntool_tests=true\nsite_tests=true\n")  # a file named HEAD is a path like any other
+                             # A file named HEAD is a path like any other.
+                             "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide({"graph/roadmap/A.md": "c\n", "docs/C.md": "d\n"}),
-                             "build=false\ntool_tests=false\nsite_tests=true\n")
+                             "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide({"graph/roadmap/A.md": "d\n", "MathlibExt/A.lean": "def a : Nat := 2\n"}),
-                             "build=true\ntool_tests=false\nsite_tests=true\n")
+                             "build=true\ntool_tests=false\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide({"MathlibExt/A.lean": "def a : Nat := 3\n", "docs/D.md": "e\n"}),
-                             "build=true\ntool_tests=false\nsite_tests=false\n")
+                             "build=true\ntool_tests=false\nsite_tests=false\nautoform_tests=false\n")
 
     def test_the_jobs_that_test_the_merge_commit_name_it_in_a_notice(self):
         # `changes` and `build`, whose logs say which merge each tested, both say it in a notice too, with one step

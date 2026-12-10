@@ -67,11 +67,13 @@
 #
 # CI: .github/, the toolchain pins at the root (lake-manifest.json,
 # lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
-# instead of lakefile.toml), every script that main's required checks run, and
+# instead of lakefile.toml), every script that main's required checks run,
+# AutoformBot in autoform/, which the checks, the site and the worker run, and
 # the guidance that steers agents and reviews, the worker's in .autoform/
 # included. This section comes last, so that its owners apply to any of its
 # paths that a line above also matches.
 /.github/                                         @akiezun @VivienCabannes @CharlesArnal
+/autoform/                                        @akiezun @VivienCabannes @CharlesArnal
 /lake-manifest.json                               @akiezun @VivienCabannes @CharlesArnal
 /lakefile.lean                                    @akiezun @VivienCabannes @CharlesArnal
 /lakefile.toml                                    @akiezun @VivienCabannes @CharlesArnal

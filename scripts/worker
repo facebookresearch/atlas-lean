@@ -5,8 +5,8 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
-# Run AutoformBot's worker loop (`autoform work`) on this checkout, at the AutoformBot commit that
-# .autoform/ref pins, with the profile .autoform/work.toml:
+# Run AutoformBot's worker loop (`autoform work`) on this checkout, with the engine in autoform/ as upstream main
+# has it, and the profile .autoform/work.toml:
 #
 #   scripts/worker doctor                  check gh, git, the agents, Lean, the profile and your fork
 #   scripts/worker                         what each job would do now, then the loop's status (reads only)
@@ -14,51 +14,70 @@
 #   scripts/worker --loop --only review    review only; --skip author looks after PRs and reviews
 #   scripts/worker status                  the loop's pull requests, attempts and spend
 #
-# Other arguments go to `autoform work run`. Each pinned commit gets its own AutoformBot checkout and
-# environment under ${XDG_CACHE_HOME:-~/.cache}/atlas-worker/, made once from the pinned uv.lock and never
-# changed, so a new pin never alters a worker that is running. It needs git, and uv to set up a new pin.
+# Other arguments go to `autoform work run`. The engine never comes from the working tree, which may hold
+# unreviewed changes, nor from origin, which may be a fork: each launch fetches upstream main into
+# refs/atlas-worker/main and runs autoform/ as that commit has it, or as ATLAS_WORKER_COMMIT, a commit of upstream
+# main, has it. Each autoform/ tree gets its own copy, exported with git archive, and its own environment under
+# ${XDG_CACHE_HOME:-~/.cache}/atlas-worker/, made once from its uv.lock and never changed, so a new commit of main
+# never alters a worker that is running. It needs git, and uv to set up a new tree.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REF="$(tr -d '[:space:]' <"$REPO_ROOT/.autoform/ref")"
-if [[ ! "$REF" =~ ^[0-9a-f]{40}$ ]]; then
-  echo "scripts/worker: .autoform/ref must hold a full AutoformBot commit SHA" >&2
+UPSTREAM="https://github.com/facebookresearch/atlas-lean.git"
+if ! git -C "$REPO_ROOT" fetch --quiet --no-tags "$UPSTREAM" "+refs/heads/main:refs/atlas-worker/main"; then
+  echo "scripts/worker: cannot fetch main from $UPSTREAM" >&2
+  exit 2
+fi
+MAIN="$(git -C "$REPO_ROOT" rev-parse --verify 'refs/atlas-worker/main^{commit}')"
+COMMIT="${ATLAS_WORKER_COMMIT:-$MAIN}"
+if [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || ! git -C "$REPO_ROOT" merge-base --is-ancestor "$COMMIT" "$MAIN" 2>/dev/null; then
+  echo "scripts/worker: ATLAS_WORKER_COMMIT must be the full SHA of a commit of upstream main" >&2
+  exit 2
+fi
+TREE="$(git -C "$REPO_ROOT" rev-parse --verify --quiet "$COMMIT:autoform" || true)"
+if [[ ! "$TREE" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "scripts/worker: $COMMIT has no autoform/ folder" >&2
   exit 2
 fi
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/atlas-worker"
-AUTOFORM="$CACHE/autoform-bot-$REF"
+AUTOFORM="$CACHE/autoform-$TREE"
 if [[ ! -d "$AUTOFORM" ]]; then
   mkdir -p "$CACHE"
-  staging="$(mktemp -d "$CACHE/.autoform-bot-$REF.XXXXXX")"
-  git clone --quiet --filter=blob:none --no-checkout https://github.com/facebookresearch/autoform-bot.git "$staging"
-  git -C "$staging" cat-file -e "$REF^{commit}" 2>/dev/null || git -C "$staging" fetch --quiet origin "$REF"
-  git -C "$staging" -c advice.detachedHead=false checkout --quiet --detach "$REF"
-  # One rename puts the whole checkout in place; a launcher that loses the race uses the winner's.
+  staging="$(mktemp -d "$CACHE/.autoform-$TREE.XXXXXX")"
+  git -C "$REPO_ROOT" archive --format=tar "$TREE" | tar -x -C "$staging"
+  # One rename puts the whole copy in place; a launcher that loses the race uses the winner's.
   python3 -I -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$staging" "$AUTOFORM" 2>/dev/null \
     || rm -rf "$staging"
 fi
-if [[ "$(git -C "$AUTOFORM" rev-parse HEAD 2>/dev/null || true)" != "$REF" ]] \
-  || ! git -C "$AUTOFORM" diff --quiet HEAD --; then
-  echo "scripts/worker: $AUTOFORM is not AutoformBot at $REF unchanged; remove it and run again" >&2
+# The copy must still be that tree, byte for byte: hashed in a scratch repository, so this checkout gains nothing.
+scratch="$(mktemp -d)"
+git init --quiet --bare "$scratch/hash.git"
+hash_git() {
+  GIT_DIR="$scratch/hash.git" GIT_WORK_TREE="$AUTOFORM" GIT_INDEX_FILE="$scratch/index" \
+    git -c core.autocrlf=false -c core.excludesFile=/dev/null -c core.fileMode=true -C "$AUTOFORM" "$@"
+}
+actual="$(hash_git add --all . && hash_git write-tree)" || actual=""
+rm -rf "$scratch"
+if [[ "$actual" != "$TREE" ]]; then
+  echo "scripts/worker: $AUTOFORM is not autoform/ at $COMMIT unchanged; remove it and run again" >&2
   exit 2
 fi
-# Its environment, one per pinned commit too: installed once from the pinned uv.lock as it stands, resolving and
-# building nothing, so a package index only supplies wheels whose hashes the lock pins, then put in place by one
-# rename. A dependency the lock pins to a Git commit, like AutoformBot itself, is a checkout at that commit on the
-# environment's import path.
-ENVIRONMENT="$CACHE/env-$REF"
+# Its environment, one per tree too: installed once from its uv.lock as it stands, resolving and building nothing,
+# so a package index only supplies wheels whose hashes the lock pins, then put in place by one rename. A dependency
+# the lock pins to a Git commit is a checkout at that commit on the environment's import path, as AutoformBot is.
+ENVIRONMENT="$CACHE/env-$TREE"
 if [[ ! -d "$ENVIRONMENT" ]]; then
   if ! command -v uv >/dev/null; then
-    echo "scripts/worker: install uv (https://docs.astral.sh/uv/) to set up AutoformBot $REF" >&2
+    echo "scripts/worker: install uv (https://docs.astral.sh/uv/) to set up AutoformBot from autoform/ at $COMMIT" >&2
     exit 2
   fi
-  staging="$(mktemp -d "$CACHE/.env-$REF.XXXXXX")"
+  staging="$(mktemp -d "$CACHE/.env-$TREE.XXXXXX")"
   trap 'rm -rf "$staging"' EXIT
   (cd "$AUTOFORM" && uv export --quiet --frozen --no-dev --no-emit-project --format requirements.txt) >"$staging/pinned.txt"
   grep -E '^[A-Za-z0-9._-]+ @ ' "$staging/pinned.txt" >"$staging/commits.txt" || true
   grep -vE '^[A-Za-z0-9._-]+ @ ' "$staging/pinned.txt" >"$staging/hashed.txt"
   if grep -vqE '^[A-Za-z0-9._-]+ @ git\+https://[^ @]+@[0-9a-f]{40}( ;.*)?$' "$staging/commits.txt"; then
-    echo "scripts/worker: AutoformBot's uv.lock has a dependency pinned neither by hash nor by Git commit" >&2
+    echo "scripts/worker: autoform/uv.lock has a dependency pinned neither by hash nor by Git commit" >&2
     exit 2
   fi
   (cd "$AUTOFORM" && uv venv --quiet --relocatable "$staging/env")
@@ -98,6 +117,6 @@ esac
 command="$1"
 shift
 if [[ "$command" == doctor ]]; then
-  echo "scripts/worker: AutoformBot $REF at $AUTOFORM, environment $ENVIRONMENT" >&2
+  echo "scripts/worker: AutoformBot from autoform/ at $COMMIT, copied to $AUTOFORM, environment $ENVIRONMENT" >&2
 fi
 exec "$ENVIRONMENT/bin/autoform" work "$command" --checkout "$REPO_ROOT" "$@"

@@ -4,19 +4,23 @@
     git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > PATHS
     python3 -I scripts/ci_scope.py PATHS >> "$GITHUB_OUTPUT"
 
-.github/workflows/ci.yml and blueprint-pages.yml run it on pull requests only: merge groups, pushes,
-scheduled and manual runs run every check without asking. It prints one line per check it can skip:
+.github/workflows/ci.yml, blueprint-pages.yml and autoform.yml run it on pull requests only: merge groups,
+pushes, scheduled and manual runs run every check without asking. It prints one line per check it can skip:
 
 - `build=false` when every changed path is one that the build never reads: graph data (the wiki's
   folder, blueprint/ or graph/, the graph's data files in scripts/ and the card move ledger's
-  fragments, the .jsonl files directly in scripts/card-moves.d/), or documentation (Markdown outside
-  the wiki's folder, scripts/ and .github/, and the agent guidance in .agents/ and .claude/);
-- `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the
-  nine libraries: the tool tests of scripts/test_scripts.sh read only scripts, workflows and the
-  pins;
+  fragments, the .jsonl files directly in scripts/card-moves.d/), documentation (Markdown outside
+  the wiki's folder, scripts/, .github/ and autoform/, and the agent guidance in .agents/ and
+  .claude/), or AutoformBot's tree, autoform/;
+- `tool_tests=false` when every changed path is graph data, documentation, autoform/ or a Lean
+  source of the nine libraries: the tool tests of scripts/test_scripts.sh read only scripts,
+  workflows and the pins;
 - `site_tests=false` when every changed path is documentation or a Lean source of the nine
   libraries, and none of the files in SITE_TEST_READS: the site-script tests of
-  .github/workflows/blueprint-pages.yml read the graph's data, their own code and those files.
+  .github/workflows/blueprint-pages.yml read the graph's data, their own code, AutoformBot and those
+  files;
+- `autoform_tests=false` when no changed path is in autoform/ or the workflow that tests it,
+  .github/workflows/autoform.yml: AutoformBot's own tests read only its tree.
 
 Any other path, or no path at all, prints `true`. The workflow skips a check only on `false`, so a
 failure here, or of its step, runs everything as before. Changed paths are never printed.
@@ -35,6 +39,16 @@ GRAPH_FILES = frozenset({
     "scripts/card-moves.jsonl",
     "scripts/mathgraph-map.jsonl",
 })
+
+
+# AutoformBot, which ATLAS keeps in its own tree: its tests read only this folder, and the Lean build never reads it.
+ENGINE = "autoform"
+# What AutoformBot's tests read or run them: its tree, and the workflow that runs them.
+ENGINE_TEST_INPUTS = (".github/workflows/autoform.yml",)
+
+
+def engine(path: str) -> bool:
+    return path == ENGINE or path.startswith(ENGINE + "/")
 
 
 # The folder of the card move ledger's fragments: each fragment, a .jsonl file directly in it, is graph data, as the
@@ -76,20 +90,25 @@ SITE_TEST_READS = frozenset({
 def documentation(path: str) -> bool:
     if path.startswith((".agents/", ".claude/")):
         return True
-    return path.endswith(".md") and not path.startswith((*WIKI_FOLDERS, "scripts/", ".github/"))
+    return path.endswith(".md") and not path.startswith((*WIKI_FOLDERS, "scripts/", ".github/", ENGINE + "/"))
 
 
 def needs_build(paths: list[str]) -> bool:
-    return not paths or not all(graph(path) or documentation(path) for path in paths)
+    return not paths or not all(graph(path) or documentation(path) or engine(path) for path in paths)
 
 
 def needs_tool_tests(paths: list[str]) -> bool:
-    return not paths or not all(graph(path) or documentation(path) or library_source(path) for path in paths)
+    return not paths or not all(graph(path) or documentation(path) or engine(path) or library_source(path)
+                                for path in paths)
 
 
 def needs_site_tests(paths: list[str]) -> bool:
     return not paths or not all((documentation(path) or library_source(path)) and path not in SITE_TEST_READS
                                 for path in paths)
+
+
+def needs_autoform_tests(paths: list[str]) -> bool:
+    return not paths or any(engine(path) or path in ENGINE_TEST_INPUTS for path in paths)
 
 
 def main(argv: list[str]) -> int:
@@ -99,12 +118,15 @@ def main(argv: list[str]) -> int:
     with open(argv[1], "rb") as listing:
         paths = [path.decode("utf-8", "surrogateescape") for path in listing.read().split(b"\0") if path]
     build, tool_tests, site_tests = needs_build(paths), needs_tool_tests(paths), needs_site_tests(paths)
+    autoform_tests = needs_autoform_tests(paths)
     print(f"build={'true' if build else 'false'}")
     print(f"tool_tests={'true' if tool_tests else 'false'}")
     print(f"site_tests={'true' if site_tests else 'false'}")
+    print(f"autoform_tests={'true' if autoform_tests else 'false'}")
     print(f"Changed paths: {len(paths)}. build: {'runs' if build else 'skipped'}; "
           f"tool tests: {'run' if tool_tests else 'skipped'}; "
-          f"site-script tests: {'run' if site_tests else 'skipped'}.", file=sys.stderr)
+          f"site-script tests: {'run' if site_tests else 'skipped'}; "
+          f"AutoformBot's tests: {'run' if autoform_tests else 'skipped'}.", file=sys.stderr)
     return 0
 
 
