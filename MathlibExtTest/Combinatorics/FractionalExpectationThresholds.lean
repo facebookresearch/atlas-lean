@@ -93,4 +93,10 @@ example : ∃ C : ℝ, ∀ (X : Type) [Fintype X] (𝓕 : Set (Set X)),
     IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕) :=
   theorem_1_1
 
+-- The explicit bound at the family `both`, whose hypotheses hold: it is an upper set of rank two.
+example : (p_c both : ℝ) ≤ K * q_f both * Real.log (l both) :=
+  p_c_le_K_mul_q_f_mul_log both (fun A B hAB hA => by
+    rw [show A = univ from hA] at hAB
+    exact (show B = univ from univ_subset_iff.mp hAB)) (by rw [rank_both])
+
 end MathlibExtTest.Combinatorics.FractionalExpectationThresholds

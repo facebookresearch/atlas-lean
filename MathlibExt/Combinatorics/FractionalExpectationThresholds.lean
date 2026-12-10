@@ -17,9 +17,11 @@ Copyright (c) 2026 David Ledvinka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Ledvinka
 
-The definitions `IsWeaklySmall`, `p_c`, `q_f` and `l` have been moved here from
-`WantedExt.Combinatorics.FractionalExpectationThresholdsWanted`; the choice of constant
-and the reduction from the integral estimate are new. lean-eval ships no NOTICE file.
+The definitions `IsWeaklySmall`, `p_c`, `q_f` and `l` and the statement of `theorem_1_1` have
+been moved here from `WantedExt.Combinatorics.FractionalExpectationThresholdsWanted`; the
+benchmark's single constant is expressed by the existential statement of `theorem_1_1`. The
+choice of constant, the reduction from the integral estimate and the proofs are new. lean-eval
+ships no NOTICE file.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -231,10 +233,13 @@ $$p_c(\mathcal F) \le K\,q_f(\mathcal F)\ln\ell(\mathcal F), \qquad K = 12/\ln 2
 where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
 logarithm.
 
-Source: B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
-[arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §2.3, pp. 5–6, for the integral
-estimate with $L = 6$; the passage to $q_f$ and the coefficient are those of
-`threshold_le_of_integral_bound`. -/
+Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
+expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1,
+Theorem 1.1, p. 1, for the form of the bound, with an unspecified constant and for every
+increasing family. The constant $12/\ln 2$ and the passage from the integral estimate of
+B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
+[arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §2.3, pp. 5–6 ($L = 6$), to $q_f$ are
+derived here (`threshold_le_of_integral_bound`). -/
 theorem p_c_le_K_mul_q_f_mul_log {X : Type*} [Fintype X] (𝓕 : Set (Set X)) (h𝓕 : IsUpperSet 𝓕)
     (hl : 2 ≤ l 𝓕) : (p_c 𝓕 : ℝ) ≤ K * q_f 𝓕 * Real.log (l 𝓕) :=
   threshold_le_of_integral_bound
