@@ -27,10 +27,11 @@ namespace InformationTheory
 
 open scoped BigOperators ENNReal
 
-private noncomputable def channelJoint {α β : Type*} (W : α → PMF β) (p : PMF α) :
+-- Joint input-output law of a discrete memoryless channel.
+@[expose] public noncomputable def channelJoint {α β : Type*} (W : α → PMF β) (p : PMF α) :
     PMF (α × β) := p.bind fun x => (W x).map (Prod.mk x)
 
-private theorem channelJoint_apply {α β : Type*} (W : α → PMF β) (p : PMF α)
+public theorem channelJoint_apply {α β : Type*} (W : α → PMF β) (p : PMF α)
     (x : α) (y : β) : channelJoint W p (x, y) = p x * W x y := by
   classical
   rw [channelJoint, PMF.bind_apply, tsum_eq_single x]
@@ -42,7 +43,7 @@ private theorem channelJoint_apply {α β : Type*} (W : α → PMF β) (p : PMF 
   · intro a ha
     simp [PMF.map_apply, Ne.symm ha]
 
-private theorem channelJoint_fst {α β : Type*} (W : α → PMF β) (p : PMF α) :
+public theorem channelJoint_fst {α β : Type*} (W : α → PMF β) (p : PMF α) :
     (channelJoint W p).map Prod.fst = p := by
   rw [channelJoint, PMF.map_bind]
   calc
