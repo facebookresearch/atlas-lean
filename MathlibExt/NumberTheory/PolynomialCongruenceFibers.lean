@@ -27,7 +27,10 @@ $a$, and coprime moduli $m,n$, the number of solutions of $f(x)=a$ modulo $mn$ i
 the product of the corresponding counts modulo $m$ and $n$. At modulus zero the statement
 uses $\mathbb Z$ and `Nat.card` (zero for an infinite fiber).
 
-Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf), §4, Theorem 4.13, p. 8, applied to $f-a$. -/
+Source: K. Conrad,
+[*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf),
+§4, Theorem 4.13, p. 8, states the prime-power count for roots modulo a positive integer.
+The two-modulus formula for the fiber at $a$, including modulus zero, is proved here. -/
 public theorem card_congruence_fiber_mul (f : ℤ[X]) (a : ℤ) {m n : ℕ} (h : m.Coprime n) :
     Nat.card {x : ZMod (m*n) // f.aeval x = a} =
       Nat.card {x : ZMod m // f.aeval x = a} * Nat.card {x : ZMod n // f.aeval x = a} := by
@@ -42,11 +45,15 @@ public theorem card_congruence_fiber_mul (f : ℤ[X]) (a : ℤ) {m n : ℕ} (h :
   rw [← e.injective.eq_iff, ← aeval_algHom_apply, aeval_prod_apply, map_intCast, Prod.ext_iff]
   rfl
 
-/-- **Prime-power product for polynomial congruences.** For $m>0$, the number of solutions of
-$f(x)=a$ modulo $m$ equals the product of the numbers modulo the exact prime powers in $m$.
-The empty product gives one solution class modulo one.
+/-- **Prime-power product for polynomial congruences.** Let $f\in\mathbb Z[X]$, $a\in\mathbb Z$,
+and let $m$ be a positive integer. For each prime divisor $p$ of $m$, let $q_p$ be the largest
+power of $p$ dividing $m$. The number of classes $x$ modulo $m$ satisfying $f(x)\equiv a\pmod m$
+is the product, over those primes, of the corresponding counts modulo $q_p$. For $m=1$ the empty
+product is one, the number of solution classes modulo one.
 
-Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf), §4, Theorem 4.13, p. 8, applied to $f-a$. -/
+Source: K. Conrad,
+[*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf),
+§4, Theorem 4.13, p. 8, applied to $f-a$. The source does not single out $m=1$. -/
 public theorem card_congruence_fiber_prime_powers (f : ℤ[X]) (a : ℤ) {m : ℕ} (hm : m ≠ 0) :
     Nat.card {x : ZMod m // f.aeval x = a} =
       ∏ p : m.primeFactors, Nat.card {x : ZMod (p ^ m.factorization p) // f.aeval x = a} := by
