@@ -60,7 +60,7 @@ Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for ea
 - [Centraliser of a subset of a group](../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 - [Flat triangle equality](when-a-comparison-triangle-is-flat.md)
 - [Shortest geodesics in a free homotopy class](../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md)
-- [Centralisers in word-hyperbolic groups](../../../GroupTheory/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
+- [Centralisers in word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
 
 ## Sources
 

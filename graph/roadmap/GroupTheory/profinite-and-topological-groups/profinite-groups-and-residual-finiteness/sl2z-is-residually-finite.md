@@ -14,7 +14,7 @@ Proof prerequisites:
 
 ## Background
 
-- [A free subgroup of rank two in SL(2, Z)](../../geometric-group-theory/ping-pong-and-free-subgroups/free-subgroup-of-sl2z.md): the free subgroup used to pass to free groups.
+- [A free subgroup of rank two in SL(2, Z)](../../../Geometry/geometric-group-theory/ping-pong-and-free-subgroups/free-subgroup-of-sl2z.md): the free subgroup used to pass to free groups.
 - [Free groups are residually finite](../../free-groups/residual-properties-of-free-groups/free-groups-residually-finite.md): free groups are residually finite.
 
 ## Sources

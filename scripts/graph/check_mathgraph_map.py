@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check scripts/mathgraph-map.jsonl, the record of the pages imported from mathgraph (docs/mathgraph-import.md).
+"""Check scripts/mathgraph-map.jsonl, the record of the pages imported from mathgraph (docs/graph/maintaining.md, The map).
 
     python scripts/graph/check_mathgraph_map.py [--base REV]
 
@@ -571,7 +571,7 @@ def check_map(rev: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check scripts/mathgraph-map.jsonl (docs/mathgraph-import.md); write "
+    parser = argparse.ArgumentParser(description="Check scripts/mathgraph-map.jsonl (docs/graph/maintaining.md); write "
                                                  "nothing.")
     parser.add_argument("--base", metavar="REV", help="the commit whose map must be the map's start; each line "
                                                       "appended since must record a page the change adds")

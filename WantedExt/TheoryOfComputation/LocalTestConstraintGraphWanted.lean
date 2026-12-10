@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.TheoryOfComputation.LocalTestWanted
+public import CSLibExt.Complexity.PCP.LocalTest
 public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 @[expose] public section
