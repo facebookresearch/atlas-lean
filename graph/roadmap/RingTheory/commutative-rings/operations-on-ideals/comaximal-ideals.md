@@ -2,7 +2,7 @@
 
 Throughout, as in Altman–Kleiman (1.1), rings are commutative with an identity element $1$, the zero ring (where $1 = 0$) is allowed, and ring maps preserve sums, products and $1$.
 
-Let $R$ be a ring. Two ideals $\mathfrak a$ and $\mathfrak b$ of $R$ are *comaximal* if their [sum](sum-intersection-product-of-ideals.md) is the whole ring: $\mathfrak a + \mathfrak b = R$. Ideals $\mathfrak a_1, \dots, \mathfrak a_n$ are *pairwise comaximal* if $\mathfrak a_i$ and $\mathfrak a_j$ are comaximal whenever $i \neq j$.
+Let $R$ be a ring. Two ideals $\mathfrak a$ and $\mathfrak b$ of $R$ are *comaximal* if their sum is the whole ring: $\mathfrak a + \mathfrak b = R$. Ideals $\mathfrak a_1, \dots, \mathfrak a_n$ are *pairwise comaximal* if $\mathfrak a_i$ and $\mathfrak a_j$ are comaximal whenever $i \neq j$.
 
 ## Remarks
 

@@ -8,11 +8,11 @@ $$
 I = J\,(I : J),
 $$
 
-where $(I : J)$ is the [colon](colon-ideal.md) $\{x \in R : xJ \subseteq I\}$ and $J\,(I : J)$ is the [product of ideals](sum-intersection-product-of-ideals.md).
+where $(I : J)$ is the colon $\{x \in R : xJ \subseteq I\}$ and $J\,(I : J)$ is the product of ideals.
 
 ## Depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../ideal.md)
 - [Colon of two ideals](colon-ideal.md)
 - [Sum, intersection and product of two ideals](sum-intersection-product-of-ideals.md)
 
