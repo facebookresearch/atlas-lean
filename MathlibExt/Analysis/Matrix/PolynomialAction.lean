@@ -31,9 +31,11 @@ $\|p(A)v\|_2\le (\max_i |p(\lambda_i)|)\|v\|_2$, where $p(A)$ denotes matrix pol
 evaluation and the vector norms are Euclidean.
 
 Source: Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003, §6.11.4,
-proof of Proposition 6.32, pp. 216–217 (https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf),
-for the diagonalization estimate and the norm of a diagonal polynomial in the normalized GMRES
-setting. The statement for arbitrary polynomials and vectors is derived here. -/
+proof of Proposition 6.32, pp. 216–217
+(https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf), for the bound
+$\|p(A)v\|_2\le\kappa_2(X)\max_i|p(\lambda_i)|\,\|v\|_2$ when $A=X\Lambda X^{-1}$ is
+diagonalizable and $p(0)=1$. The case of a real symmetric matrix, where an orthonormal
+eigenbasis gives $\kappa_2(X)=1$, and the extension to all polynomials are derived here. -/
 theorem IsHermitian.norm_aeval_mulVec_le {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (p : ℝ[X]) (v : EuclideanSpace ℝ ι) :
     ‖toLp 2 (aeval A p *ᵥ v)‖ ≤

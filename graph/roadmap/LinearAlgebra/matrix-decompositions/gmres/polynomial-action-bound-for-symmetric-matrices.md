@@ -12,4 +12,4 @@ Here the vector norm is Euclidean, and $p(A)$ is evaluated using matrix multipli
 
 ## Sources
 
-- Y. Saad, [*Iterative Methods for Sparse Linear Systems*](https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf), 2nd ed., SIAM, 2003, §6.11.4, proof of Proposition 6.32, pp. 216–217, for the diagonalization estimate and the norm of a diagonal polynomial in the normalized GMRES setting. The statement for arbitrary polynomials and vectors is derived here.
+- Y. Saad, [*Iterative Methods for Sparse Linear Systems*](https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf), 2nd ed., SIAM, 2003, §6.11.4, proof of Proposition 6.32, pp. 216–217, for the bound $\|p(A)v\|_2\le\kappa_2(X)\max_i|p(\lambda_i)|\,\|v\|_2$ when $A=X\Lambda X^{-1}$ is diagonalizable and $p(0)=1$. The case of a real symmetric matrix, where an orthonormal eigenbasis gives $\kappa_2(X)=1$, and the extension to all polynomials are derived here.
