@@ -23,7 +23,7 @@ Pointers to the OpenAI formalization: [Claimed statement: the boundedness and su
 
 ## Expansion
 
-Derived here, not stated by the cited sources: record the passage from the $s=1$ asymptotic to boundedness for all positive sizes, including the finitely many initial sizes, and record the supremum comparison.
+The source's proof of Lemma 5.1 (p. 9) gives this: record the passage from the $s=1$ asymptotic to boundedness for all positive sizes, including the finitely many initial sizes. Derived here, not stated by the cited sources: record the supremum comparison.
 
 ## Sources
 

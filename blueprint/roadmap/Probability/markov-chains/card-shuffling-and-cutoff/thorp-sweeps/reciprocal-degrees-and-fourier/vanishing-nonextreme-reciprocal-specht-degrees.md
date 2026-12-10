@@ -23,7 +23,7 @@ Pointers to the OpenAI formalization: [Claimed statement: the `Tendsto exception
 
 ## Expansion
 
-Derived here, not stated by the cited sources: record the passage from the $s=1$ asymptotic to the restricted limit after excluding the trivial and sign characters. Distinguish the coincident one-row and one-column shapes at $n=1$ from the two distinct shapes at $n\ge 2$.
+The source's proof of Lemma 5.1 (p. 9) gives this: record the passage from the $s=1$ asymptotic to the restricted limit after excluding the trivial and sign characters. Distinguish the coincident one-row and one-column shapes at $n=1$ from the two distinct shapes at $n\ge 2$.
 
 ## Sources
 
