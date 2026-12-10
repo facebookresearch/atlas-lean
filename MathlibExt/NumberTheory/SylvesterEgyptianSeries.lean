@@ -57,11 +57,13 @@ public theorem prod_range_sylvesterNumber (n : ℕ) :
   | zero => rfl
   | succ n ih => rw [prod_range_succ, ih, step, Nat.add_sub_cancel, Nat.mul_comm]
 
-/-- **Remainder after a Sylvester prefix.** The sum of the first $n$ reciprocals of Sylvester
-numbers, together with $1/(s_n-1)$, equals one, including the empty prefix at $n=0$.
+/-- **Remainder after a Sylvester prefix.** Let $s_0=2,s_1=3,\ldots$ be the Sylvester numbers.
+For every nonnegative integer $n$, the sum of the reciprocals of the first $n$ terms plus
+$1/(s_n-1)$ equals one. At $n=0$ the sum is empty.
 
-Source: K. Soundararajan, *Approximating 1 from below using n Egyptian fractions*, p. 1,
-observation after (1), [arXiv:math/0502247v1](https://arxiv.org/abs/math/0502247v1). -/
+Source: K. Soundararajan, *Approximating 1 from below using n Egyptian fractions*,
+[arXiv:math/0502247v1](https://arxiv.org/abs/math/0502247v1), p. 1, observation after (1).
+This passage states the finite identity, not the infinite sum. -/
 public theorem sum_range_inv_sylvesterNumber (n : ℕ) :
     (∑ i ∈ range n, (1 : ℚ) / sylvesterNumber i) + 1 / (sylvesterNumber n - 1 : ℚ) = 1 := by
   induction n with
