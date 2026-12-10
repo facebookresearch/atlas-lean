@@ -139,10 +139,11 @@ private theorem map_error_le [Fintype Z] (J : PMF (Z × Bool)) :
     ENNReal.toReal_nonneg (mapBit J z ≠ b) (by cases b <;> simp [mapBit]; grind)
   cases b <;> simpa [E, Set.indicator, add_comm, apply_ite] using term
 
-/-- **Word error bound on true-prefix entropies.** The probability of incorrect decompression is
-at most $\sum_{i\notin S} H(W_i\mid W_{<i})$, hence at most $n\tau$ if each omitted coordinate
-has conditional entropy at most $\tau$ bits. The transform can be any bijection: Bernoulli product
-sources and invertible binary matrices are special cases.
+/-- **Word error bound on true-prefix entropies.** Let $W$ be the transformed bit word of a source
+draw. The probability of incorrect decompression is at most $\sum_{i\notin S} H(W_i\mid W_{<i})$,
+hence at most $n\tau$ if each omitted coordinate has conditional entropy at most $\tau$ bits. The
+transform can be any bijection: Bernoulli product sources and invertible binary matrices are
+special cases.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
