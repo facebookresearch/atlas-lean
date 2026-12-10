@@ -256,11 +256,11 @@ end RootStates
 
 variable {X S : Type} [Fintype S]
 
-/-- **Theorem 6** (Tuffley and Steel 1997): under the fully symmetric model, at every root of a
-rooted phylogenetic tree (a leaf included), the maximum-likelihood and maximum-parsimony
-estimates of the root state agree.
+/-- **Maximum-likelihood and maximum-parsimony root states coincide**: under the fully symmetric
+model with at least two states, at every root of a rooted phylogenetic tree (a leaf included), the
+maximum-likelihood and maximum-parsimony estimates of the root state agree.
 
-Source: Tuffley and Steel (1997), Theorem 6. -/
+Source: Tuffley and Steel (1997). -/
 public theorem mlRootStates_eq_mpRootStates (hS : 2 ≤ Fintype.card S)
     (T : RootedPhyloTree X) (χ : X → S) :
     mlRootStates T.G T.label T.root χ = mpRootStates T.G T.label T.root χ := by
