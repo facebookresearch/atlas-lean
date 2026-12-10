@@ -9,6 +9,7 @@ Let $G$ be a finite group, $A$ an abelian normal subgroup, and $k$ an algebraica
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 

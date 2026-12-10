@@ -8,12 +8,9 @@ Let $k$ be a field, $G$ a finite group and $N$ a normal subgroup of $G$. If $U$ 
 - [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 - [Restriction of a group representation to a subgroup](restriction-to-a-subgroup.md)
-- [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 
 ## Proof depends on
 
-- [A translate realizes the conjugate normal-subgroup module](translate-realizes-conjugate-module.md)
-- [Conjugate representation on a conjugate subgroup](conjugate-representation.md)
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 
 ## Sources

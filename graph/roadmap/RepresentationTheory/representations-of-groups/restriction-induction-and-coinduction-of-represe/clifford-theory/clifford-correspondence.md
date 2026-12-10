@@ -18,12 +18,13 @@ It sends $S$ to $k[G]\otimes_{k[T]}S$. Its inverse sends $U$ to the $W$-homogene
 - [Homogeneous component of a simple module type](homogeneous-component.md)
 - [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-scalars.md)
 - [Balanced](../../../../LinearAlgebra/multilinear-algebra/balanced-tensor-products-over-a-possibly-noncomm/balanced.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
-- [An irreducible module is induced from the stabilizer of a homogeneous component](clifford-induction-from-a-component.md)
+- [Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md)
 - [Induction of a simple inertia-group module lying over a fixed constituent](inertia-induction-is-irreducible.md)
 
 ## Sources
 
-- Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), arXiv:1504.07319v3, §3, Theorem 3.5, p. 5, and §1, first paragraph, p. 1.
+- Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), [Communications in Algebra 45 (2017), 943–953](https://doi.org/10.1080/00927872.2016.1172604), author’s version arXiv:1504.07319v3, §3, Theorem 3.5, p. 5, and §1, first paragraph, p. 1.
