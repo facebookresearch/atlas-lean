@@ -36,8 +36,9 @@ and the singular homology split in the same way.
 
 ## References
 
-* Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002,
-  Proposition 2.6, p. 109.
+* Allen Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Proposition 2.6,
+  p. 109. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -95,8 +96,9 @@ simplicial sets of the path components of $X$, with the maps induced by their
 inclusions as coproduct inclusions: every singular simplex of $X$ is the image
 of a unique singular simplex of a unique path component.
 
-This is the first step of the proof of Proposition 2.6 in Allen Hatcher,
-*Algebraic Topology*, Cambridge University Press, 2002, p. 109. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.6, p. 109, for the fact that each singular
+simplex lies in one path component. -/
 noncomputable def toSSetPathComponentCofanIsColimit :
     IsColimit (Cofan.mk (toSSet.obj X)
       (fun c => toSSet.map (pathComponentι X c))) := by
@@ -156,9 +158,9 @@ chain complex $C_\bullet(X; R)$ is the coproduct of the singular chain complexes
 $C_\bullet(X_c; R)$ of the path components $X_c$ of $X$, with the chain maps
 induced by the inclusions $X_c \to X$ as coproduct inclusions.
 
-For $R = \mathbb{Z}$ this is the splitting $C_n(X) = \bigoplus_c C_n(X_c)$,
-compatible with the boundary maps, in the proof of Proposition 2.6 in Allen
-Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, p. 109. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.6, p. 109, for the integral chain-group
+splitting and its compatibility with the boundary maps. -/
 noncomputable def singularChainComplexPathComponentCofanIsColimit (R : C) :
     IsColimit (Cofan.mk (((singularChainComplexFunctor C).obj R).obj X)
       (fun c => ((singularChainComplexFunctor C).obj R).map (TopCat.pathComponentι X c))) :=
@@ -178,8 +180,8 @@ $H_n(X; R)$, with the maps $H_n(X_c; R) \to H_n(X; R)$ induced by the
 inclusions of the path components $X_c$ of $X$, is a coproduct of the groups
 $H_n(X_c; R)$.
 
-For $R = \mathbb{Z}$ this is Proposition 2.6 of Allen Hatcher, *Algebraic
-Topology*, Cambridge University Press, 2002, p. 109. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.6, p. 109, for the case of integer coefficients. -/
 noncomputable def singularHomologyPathComponentCofanIsColimit
     (R : AddCommGrpCat.{w}) (n : ℕ) :
     IsColimit (Cofan.mk (((singularHomologyFunctor AddCommGrpCat.{w} n).obj R).obj X)
@@ -191,13 +193,13 @@ noncomputable def singularHomologyPathComponentCofanIsColimit
       (HomologicalComplex.homologyFunctor AddCommGrpCat.{w} (ComplexShape.down ℕ) n)
       (singularChainComplexPathComponentCofanIsColimit X R))
 
-/-- **Singular homology is the direct sum over path components.** For a
+/-- **The splitting isomorphism for singular homology over path components.** For a
 topological space $X$ with path components $X_c$, an abelian group $R$ and
 $n \ge 0$, the inclusions $X_c \to X$ induce an isomorphism
 $\bigoplus_c H_n(X_c; R) \cong H_n(X; R)$.
 
-For $R = \mathbb{Z}$ this is Proposition 2.6 of Allen Hatcher, *Algebraic
-Topology*, Cambridge University Press, 2002, p. 109. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.6, p. 109, for the case of integer coefficients. -/
 noncomputable def singularHomologyPathComponentsIso (R : AddCommGrpCat.{w}) (n : ℕ) :
     (∐ fun c : ZerothHomotopy X => ((singularHomologyFunctor AddCommGrpCat.{w} n).obj R).obj
         (TopCat.pathComponentSubspace X c)) ≅
@@ -212,14 +214,14 @@ lemma ι_singularHomologyPathComponentsIso_hom (R : AddCommGrpCat.{w}) (n : ℕ)
       ((singularHomologyFunctor AddCommGrpCat.{w} n).obj R).map (TopCat.pathComponentι X c) :=
   colimit.comp_coconePointUniqueUpToIso_hom _ (Discrete.mk c)
 
-/-- **Singular homology is the direct sum over path components.** For a
+/-- **The summand inclusions induce an isomorphism on singular homology.** For a
 topological space $X$ with path components $X_c$, an abelian group $R$ and
 $n \ge 0$, the homomorphism $\bigoplus_c H_n(X_c; R) \to H_n(X; R)$ whose
 restriction to each summand is induced by the inclusion $X_c \to X$ is an
 isomorphism.
 
-For $R = \mathbb{Z}$ this is Proposition 2.6 of Allen Hatcher, *Algebraic
-Topology*, Cambridge University Press, 2002, p. 109. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.6, p. 109, for the case of integer coefficients. -/
 theorem isIso_sigmaDesc_singularHomology_pathComponents (R : AddCommGrpCat.{w}) (n : ℕ) :
     IsIso (Sigma.desc fun c : ZerothHomotopy X =>
       ((singularHomologyFunctor AddCommGrpCat.{w} n).obj R).map
@@ -238,8 +240,8 @@ homomorphism $\bigoplus_c H_n(X_c; \mathbb{Z}) \to H_n(X; \mathbb{Z})$ whose
 restriction to each summand is induced by the inclusion $X_c \to X$ is an
 isomorphism.
 
-This is Proposition 2.6 of Allen Hatcher, *Algebraic Topology*, Cambridge
-University Press, 2002, p. 109. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.6, p. 109. -/
 theorem isIso_sigmaDesc_singularHomologyℤ_pathComponents (X : TopCat.{0}) (n : ℕ) :
     IsIso (Sigma.desc fun c : ZerothHomotopy X =>
       (singularHomologyℤFunctor n).map (TopCat.pathComponentι X c)) :=
