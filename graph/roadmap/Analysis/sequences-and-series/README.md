@@ -10,4 +10,3 @@ Convergence of numerical sequences and series and of series of functions, summab
 - [Multisection of series by index factorization](multisection-of-series-by-index-factorization/README.md)
 - [Ramanujan's extension of partial sums](ramanujan-s-extension-of-partial-sums/README.md)
 - [Series of the form Σ rᵏ/(1 − a xᵏ)](series-of-the-form-r-1-a-x/README.md)
-- [Cardinalities of real intervals](cardinalities-of-real-intervals/README.md)
