@@ -72,7 +72,9 @@ instance with unique winner, the completed allocation agrees with the supplied i
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
 29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
 Proposition 6, p. 6 of the publisher PDF.
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source states continuity for $w^*(\mu)$, not this agreement for a general allocation $W$.
+The completion of $W$ on all real mean vectors is introduced here. -/
 lemma completeAllocation_mean (W : BernoulliIdentificationInstance k → PMF (Fin k))
     (μ : BernoulliIdentificationInstance k) : completeAllocation W μ.bandit.mean = W μ := by
   have h : μ.bandit.mean = paramMean μ := funext fun a ↦ μ.mean_bandit a
@@ -106,7 +108,9 @@ every coordinate of its completion is measurable on the entire real mean-vector 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
 29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
 Proposition 6, p. 6 of the publisher PDF.
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source states continuity for $w^*(\mu)$, not measurability of a general completed
+allocation $W$. The completion of $W$ on all real mean vectors is introduced here. -/
 lemma measurable_completeAllocation (W : BernoulliIdentificationInstance k → PMF (Fin k))
     (hc : ∀ μ a, Tendsto (fun v ↦ (W v a).toReal)
       (comap (fun v i ↦ (v.prob i : ℝ)) (𝓝 (fun i ↦ (μ.prob i : ℝ))))
@@ -231,7 +235,9 @@ $\mu$. Empirical means at ties or at the boundary use the provisional target on 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
 29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
 Proposition 9 (PDF p. 8) and its proof in Appendix B.3 (PDF p. 24).
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+This is the specialization of the D-tracking result to Bernoulli arms. The source does not
+specify a fallback allocation for irregular empirical means. -/
 theorem ae_proportions_tendsto_optimalAllocation (μ : BernoulliIdentificationInstance k) :
     ∀ᵐ ω ∂trajectoryLaw μ.bandit (optimalTrackingPolicy k), ∀ a,
       Tendsto (fun t ↦ (pullCount a (Trajectory.prefix t ω) : ℝ) / t) atTop
