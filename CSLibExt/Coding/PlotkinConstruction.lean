@@ -26,8 +26,9 @@ namespace Cslib.CodingTheory.LinearCode
 open Module
 variable {F ι : Type*} [Field F] (C D : LinearCode F ι)
 
-/-- **Two-block Plotkin encoder.** For input codewords $u\in C$ and $v\in D$, the first
-block is $u$ and the second is $u+v$.
+/-- **Two-block Plotkin encoder.** Let $C$ and $D$ be linear codes over a field $F$ with the
+same coordinates. For input codewords $u\in C$ and $v\in D$, the first block is $u$ and the
+second is $u+v$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -38,8 +39,9 @@ def plotkinEncoder : (C × D) →ₗ[F] (ι ⊕ ι → F) where
   map_add' p q := by ext (i | i) <;> simp [add_add_add_comm]
   map_smul' a p := by ext (i | i) <;> simp [mul_add]
 
-/-- **Plotkin code.** The new code is the image of the linear map sending constituent words
-$u\in C$, $v\in D$ to $(u,u+v)$.
+/-- **Plotkin code.** For linear codes $C$ and $D$ over a field $F$ with the same coordinates,
+the new code is the image of the linear map sending constituent words $u\in C$, $v\in D$ to
+$(u,u+v)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -54,8 +56,8 @@ private theorem encoder_injective : Function.Injective (plotkinEncoder C D) := b
   exact Prod.ext (Subtype.ext (funext hl)) (Subtype.ext (funext fun i ↦
     add_left_cancel (by simpa only [hl i] using hr i)))
 
-/-- **Plotkin length and dimension.** For constituent codes of length $n$ and dimensions
-$k_1,k_2$, the two-block code has length $2n$ and dimension $k_1+k_2$.
+/-- **Plotkin length and dimension.** For linear constituent codes over a field, of length $n$
+and dimensions $k_1,k_2$, the two-block code has length $2n$ and dimension $k_1+k_2$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -73,8 +75,9 @@ private lemma weight_halves [Fintype ι] [DecidableEq F] (u v : ι → F) :
   rw [← Finset.card_disjSum]
   congr 1; ext (i | i) <;> simp
 
-/-- **Plotkin minimum distance.** If the two constituent distances are $d_1,d_2$, then the
-two-block code has distance $\min(2d_1,d_2)$. A code with only the zero word is assigned
+/-- **Plotkin minimum distance.** For linear constituent codes over a field, of finite length,
+with distances $d_1,d_2$, the two-block code has distance $\min(2d_1,d_2)$. A code with only the
+zero word is assigned
 distance $\infty$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
