@@ -39,6 +39,7 @@ public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingProgression
 public import MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleTrinomialCoefficientEqCoeffSqrt
+public import MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleImplicitRiordanSumInverse
 
 /-!
 # The 2-Pascal triangle (Otmani)
@@ -61,29 +62,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Inversion of an implicit Riordan array sum.** Write $[t^m]F$ for the coefficient of $t^m$
-in a power series $F$ and $F'$ for its formal derivative. Let $K$ be a field and let $f$,
-$\psi$, $g$, $b$ be power series over $K$ with $f(0) \ne 0$, $\psi(0) \ne 0$ and $g(0) \ne 0$.
-Put $h(t) = t\,g(t)$ and, for $m \in \mathbb{N}$, $a_m = [t^m]\,f(t)\,\psi(t)^m\,b(h(t))$. Then
-for every $n \in \mathbb{N}$,
-
-$$[t^n]\,b = \sum_{k=0}^{n} \left([t^{n-k}]\,
-\frac{(\psi - t\psi')\,h'}{f\,\psi^{k+1}\,g^{n+1}}\right) a_k.$$
-
-The paper writes the factor $1/g^{n+1}$ as $t^{n+1}/h(t)^{n+1}$ and does not state the
-hypothesis $f(0) \ne 0$, which $1/f$ needs.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 47 (`jis-2025-25.3.5-thm-47`). -/
-public theorem_wanted implicit_riordan_sum_inverse {K : Type*} [Field K]
-    (f ψ g b : PowerSeries K) (hf : constantCoeff f ≠ 0) (hψ : constantCoeff ψ ≠ 0)
-    (hg : constantCoeff g ≠ 0) (n : ℕ) :
-    let h := X * g
-    let a : ℕ → K := fun m => coeff m (f * ψ ^ m * b.subst h)
-    coeff n b = ∑ k ∈ Finset.range (n + 1),
-      coeff (n - k) ((ψ - X * derivative ψ) * derivative h * (f * ψ ^ (k + 1))⁻¹ *
-        g⁻¹ ^ (n + 1)) * a k
 
 
 

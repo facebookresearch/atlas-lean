@@ -1,0 +1,8 @@
+# Top Disk Projection
+
+Let E be preadditive with a zero object and binary biproducts,
+and K a bounded integer cochain complex. t=b is a supplied integer.
+Let S_t be the single complex on K^t, D_t=Cofib(1_{S_t}),
+and ℓ:K^t ≅ D_t^{t−1}, u:K^t ≅ D_t^t the lower and upper charts.
+
+The chain map π:K → D_t is the cone lift formed from f₀ and h=−∂f₀.
