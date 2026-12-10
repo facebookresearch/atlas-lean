@@ -62,7 +62,7 @@ def IsEndemicEquilibrium (L dS dI Λ : ℝ) (β γ η S I : ℝ → ℝ) : Prop 
       -dI * deriv (deriv I) x = β x * S x * I x - (γ x + η x) * I x) ∧
     ∀ x ∈ Set.Icc (0 : ℝ) L, 0 < S x ∧ 0 < I x
 
-/-- Weak solution of the free-boundary problem: `Ŝ` has a weak derivative `DŜ`
+/-- Weak solution of the free-boundary problem: `Ŝ` has a weak derivative `DŜ ∈ L²(0, L)`
 and `dS ∫ DŜ Dζ = ∫ (Λ - Ŝ) ζ - ∫ η ζ dμ` for every continuous
 `ζ ∈ W^{1,2}(0, L)` with weak derivative `Dζ`, where the last integral is over
 `[0, L]` against `μ`. The test functions are the continuous representatives of
