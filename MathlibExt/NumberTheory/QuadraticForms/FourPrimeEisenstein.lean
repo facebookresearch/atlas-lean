@@ -47,9 +47,12 @@ private lemma eisenstein_coordinates {ζ z : ℂ} (hζ : ζ ^ 2 + ζ + 1 = 0)
     push_cast
     linear_combination (b : ℂ) * d * hζ
 
-/-- **Representation of $4p$ by $L^2+27M^2$.** For every prime $p\equiv1\pmod3$, there exist
-integers $L,M$ with $4p=L^2+27M^2$ and $L\equiv1\pmod3$. Chen, §4.2, Corollary 4.19,
-pp. 24–25. -/
+/-- **Representation of $4p$ by $L^2+27M^2$.** For every prime $p\equiv 1\pmod 3$, there exist
+integers $L,M$ with $4p=L^2+27M^2$ and $L\equiv 1\pmod 3$.
+
+Source: Chaofan Chen, *Rings of Integers, Gauss-Jacobi Sums, and Their Applications*,
+[University of Chicago REU paper](https://math.uchicago.edu/~may/REU2012/REUPapers/ChenC.pdf)
+(2012), §4.2, Corollary 4.19, pp. 24–25. -/
 public theorem four_mul_eq_sq_add_twentySeven_mul_sq {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1) :
     ∃ L M : ℤ, 4 * (p : ℤ) = L ^ 2 + 27 * M ^ 2 ∧ L ≡ 1 [ZMOD 3] := by
   have : Fact p.Prime := ⟨hp⟩
