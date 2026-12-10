@@ -154,8 +154,17 @@ representatives `r` with `r g r⁻¹ ∈ S`. When `|S|` is invertible in `k`, it
 `|S|⁻¹ ∑_{x ∈ G, x⁻¹ g x ∈ S} χ_W(x⁻¹ g x)`, the induced class function
 `ClassFunction.induced` (the Frobenius formula).
 
-Etingof et al., *Introduction to representation theory*, arXiv:0901.0827v5, Remark 4.30 and
-Theorem 4.32 with the remark after it (p. 55). -/
+Source: E. Kowalski, *An Introduction to the Representation Theory of Groups*, Graduate Studies in
+Mathematics 155 (American Mathematical Society, 2014); in the author's 2025 notes, the function
+model (2.22), Propositions 2.3.11 and 2.3.15, and Proposition 2.7.43 with formula (2.49), over any
+field.
+
+Source: P. Webb, *A Course in Finite Group Representation Theory* (Cambridge University Press,
+2016), Proposition 4.3.1, the structure of $RG \otimes_{RH} V$ over any commutative ring $R$.
+
+Source: P. Etingof et al., *Introduction to representation theory*, arXiv:0901.0827v5, Remark 4.30
+and Theorem 4.32 with the remark after it (p. 55), for an algebraically closed field, its standing
+assumption (§1.2). -/
 theorem _root_.Representation.finrank_ind_and_character [Fintype G] [DecidablePred (· ∈ S)]
     [Fintype (RightCosets S)] [FiniteDimensional k W] :
     FiniteDimensional k (IndV S.subtype ρ) ∧
