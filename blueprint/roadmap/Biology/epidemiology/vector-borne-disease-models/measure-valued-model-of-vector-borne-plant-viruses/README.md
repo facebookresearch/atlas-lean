@@ -2,4 +2,6 @@
 
 Individual-based models of virus populations on host plants with trait mutation, carried between plants by diffusing insect vectors.
 
-- [Large-population limit and local persistence of vector-borne virus traits](large-population-limit-and-local-persistence-of-vector-borne-virus-traits.md)
+- [Almost-sure extinction of vector-borne viruses](almost-sure-extinction-of-vector-borne-viruses.md)
+- [Large-population limit for vector-borne viruses](large-population-limit-for-vector-borne-viruses.md)
+- [Linear instability of the virus-free state](linear-instability-of-the-virus-free-state.md)
