@@ -8,7 +8,7 @@ $$\pi_k(S_0)\le\frac{1}{2^k\,k!}\qquad\text{for }k=1,2,\dots,i_0,$$
 
 and $\pi_k(S_0)=0$ for $k>i_0$.
 
-In particular, a uniformly random binary tree shares even one non-trivial split with a fixed tree with probability at most $1/2$.
+In particular, the case $k = 1$ gives the bound $1/2$.
 
 ## Sources
 
