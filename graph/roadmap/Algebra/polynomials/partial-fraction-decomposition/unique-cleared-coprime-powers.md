@@ -11,5 +11,5 @@ then $q=q'$ and $r_{ij}=r'_{ij}$ for all $i\in S$, $0\le j<n_i$. Empty products 
 
 ## Sources
 
-- Guoce Xin, [*A Fast Algorithm for Partial Fraction Decompositions*](https://arxiv.org/pdf/math/0408189v1), arXiv:math/0408189v1, §2, Lemma 2.3, p. 3, and the paragraph before Lemma 2.5, p. 5, for the expansion and its uniqueness over a field with powers of monic irreducibles. The pinned statement allows monic factors that are merely pairwise coprime over a commutative ring.
+- Guoce Xin, [*A Fast Algorithm for Partial Fraction Decompositions*](https://arxiv.org/pdf/math/0408189v1), arXiv:math/0408189v1, §2, Lemma 2.3, p. 3, and the paragraph before Lemma 2.5, p. 5, for uniqueness of the expansion over a field with positive powers of monic irreducibles. The pinned statement allows monic factors that are merely pairwise coprime over a commutative ring.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.quo_mul_prod_pow_add_sum_rem_mul_prod_pow_unique](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/PartialFractions.lean#L293 "Polynomial.quo_mul_prod_pow_add_sum_rem_mul_prod_pow_unique").
