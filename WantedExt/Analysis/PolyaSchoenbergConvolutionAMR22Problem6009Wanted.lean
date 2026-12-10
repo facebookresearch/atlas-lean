@@ -19,6 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import MathlibExt.Analysis.UnivalentClassSSharedDefs
+public import MathlibExt.Analysis.TaylorCoeffAtZero
 
 @[expose] public section
 
@@ -41,10 +42,6 @@ open MathlibExt.Analysis.UnivalentClassSShared
 /-- A convex function in `S`: `f ∈ S` maps the unit disc onto a convex domain. -/
 def IsConvexUnivalent (f : ℂ → ℂ) : Prop :=
   IsNormalizedUnivalent f ∧ Convex ℝ (f '' Metric.ball 0 1)
-
-/-- The `n`-th Taylor coefficient of `f` at `0`. -/
-noncomputable def taylorCoeff (f : ℂ → ℂ) (n : ℕ) : ℂ :=
-  iteratedDeriv n f 0 / n.factorial
 
 /-- The Hadamard product `f ∗ g = ∑ aₙ bₙ zⁿ` of the Taylor series of `f` and `g` at `0`. -/
 noncomputable def hadamardProduct (f g : ℂ → ℂ) (z : ℂ) : ℂ :=
