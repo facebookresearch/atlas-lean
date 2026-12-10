@@ -14,7 +14,7 @@ Let $n \ge 5$ and let $N$ be a [normal subgroup](../../group-basics/normal-subgr
 
 ## Remarks
 
-Mathlib's [`alternatingGroup.normal_subgroup_eq_bot_or_eq_top`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean#L191 "alternatingGroup.normal_subgroup_eq_bot_or_eq_top") states that for a finite set $X$ with at least $5$ elements every normal subgroup of the alternating group of $X$ is trivial or the whole group, which implies this result; with the nontriviality of that group it is the page [The alternating group on a finite set with at least five elements is simple](alternating-group-simple.md).
+Mathlib's [`alternatingGroup.normal_subgroup_eq_bot_or_eq_top`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean#L191 "alternatingGroup.normal_subgroup_eq_bot_or_eq_top") states that for a finite set $X$ with at least $5$ elements every normal subgroup of the alternating group of $X$ is trivial or the whole group. The declaration does not mention 3-cycles. For the dichotomy together with nontriviality, see [The alternating group on a finite set with at least five elements is simple](alternating-group-simple.md).
 
 ## Sources
 
