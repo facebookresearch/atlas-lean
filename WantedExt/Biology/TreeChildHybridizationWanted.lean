@@ -192,7 +192,7 @@ def encodeCertificates (S : Sequence) (N : Network) : List ℕ :=
 
 /-- Register zero stores output length, followed by the output words. -/
 def Outputs (s : RAMState) (words : List ℕ) : Prop :=
-  s.regs 0 = words.length ∧ ∀ i : Fin words.length, s.regs (i.val + 1) = words[i]
+  s.regs 0 = words.length ∧ ∀ i : Fin words.length, s.regs (i.val + 1) = words.get i
 
 /-- The time bound `1 + (8k)^k · n · t · ⌊log₂ t⌋ + n · t · ⌊log₂ (n t)⌋` in natural
 numbers, with integer binary logarithms (`Nat.log 2`) and `0 ^ 0 = 1`; the additive `1`

@@ -25,17 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanWanted
+public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMakespanDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMakespan
-
-open MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespan
-  (SingleServerTwoMachinesEqualSetupMakespanInstance
-    SingleServerTwoMachinesEqualSetupMakespanFeasible)
 
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan, is NP-complete
@@ -65,20 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is a well-formed `P2;S1|s_i=s|C_max` instance whose
-common setup time is `s = 1`. -/
-def WellFormed (i : SingleServerTwoMachinesEqualSetupMakespanInstance) : Prop :=
-  SingleServerTwoMachinesEqualSetupMakespan.WellFormed i ∧ i.1 = 1
-
-open Classical in
-/-- `P2;S1|s_i=1|Cmax` as a decision problem over bitstrings. -/
-noncomputable def singleServerTwoMachinesUnitSetupMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SingleServerTwoMachinesEqualSetupMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ SingleServerTwoMachinesEqualSetupMakespanFeasible i)
-  | none => false
 
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan (`P2;S1|s_i=1|Cmax`)
 belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial

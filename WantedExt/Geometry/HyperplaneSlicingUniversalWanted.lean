@@ -24,6 +24,7 @@ Formalization of the hyperplane slicing conjecture collected from Oberwolfach Re
 Source report: Mini-Workshop: Stochastic Analysis for Poisson Point Processes
 (2013), Oberwolfach Reports, DOI 10.4171/owr/2013/09, pp. 483--520.
 Stable identifier: [OWR-12337-001].
+UnsolvedMath record `OWR-12337-001`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 ## Clause list
 

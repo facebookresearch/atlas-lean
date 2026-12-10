@@ -26,6 +26,7 @@ public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylor
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeZpowValuation
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCbar
+public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCprime
 
 /-!
 # Extensions of Wolstenholme's theorem by binomial coefficients
@@ -46,7 +47,9 @@ out with a strict inner range. Where the modulus is `p^{s + v_p(B)}` with an int
 `ringChoose_mul_prime_sub_congr_pow_six` is proved in
 `MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix`. The
 theorem `ringChoose_mul_prime_sub_congr_cbar` is proved in
-`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCbar`.
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCbar`. The
+theorem `ringChoose_mul_prime_sub_congr_cprime` is proved in
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCprime`.
 -/
 
 namespace MetaMathlibExt
@@ -56,52 +59,6 @@ open Polynomial
 @[expose] public section
 
 /-! ### Higher `p`-adic mean value theorem -/
-
-/-! ### The general congruence for `binom(np, kp)` -/
-
-/-- **The congruence for $\binom{np}{kp}$ with symmetrized coefficients.** Let $p$ be a prime,
-let $m$ and $k$ be natural numbers with $m + 1 < p$, and let $n$ be an integer. For an integer
-$x$ and a natural number $r$ write $\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, for a rational
-number $x$ write $(x)_r = x(x-1)\cdots(x-r+1)$ for the falling factorial, and let $v_p$ be the
-$p$-adic valuation on $\mathbb{Q}$. Put
-$$
-C'_{00} = \left(\binom{m-k}{m} + \binom{k+m-n}{m} + (-1)^{m+1} \binom{n-1}{m} - 1\right)
-\binom{n}{k}
-$$
-and, for $2 \le j \le m$ and $1 \le i \le \lfloor j/2 \rfloor$,
-$$
-C'_{ji} = \varepsilon_{ji} \, \frac{(n-k)_{j-i} \, (k)_i + (n-k)_i \, (k)_{j-i}}{j!}
-\binom{m-n}{m-j} \binom{n}{k},
-$$
-where $\varepsilon_{ji} = 1/2$ if $j = 2i$ and $\varepsilon_{ji} = 1$ otherwise. Let
-$$
-X = \binom{np}{kp} - \binom{n}{k} - C'_{00} -
-\sum_{j=2}^{m} \sum_{i=1}^{\lfloor j/2 \rfloor} C'_{ji} \binom{jp}{ip}.
-$$
-Then either $X = 0$, or $\binom{n}{m+1} \ne 0$ and
-$v_p(X) \ge m + 1 + v_p\big(\binom{n}{m+1}\big)$. That is, $\binom{np}{kp} - \binom{n}{k}$ is
-congruent to $C'_{00} + \sum_{j, i} C'_{ji} \binom{jp}{ip}$ modulo
-$p^{m+1+v_p(\binom{n}{m+1})}$, and equal to it when $\binom{n}{m+1} = 0$.
-
-The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Theorem 4
-(`integers-2026-A32-thm-4`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_cprime (p m k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hmp : m + 1 < p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let ff : ℚ → ℕ → ℚ := fun x i => ∏ t ∈ Finset.range i, (x - t)
-    let C00 : ℚ :=
-      (C ((m : ℤ) - k) m + C ((k : ℤ) + m - n) m + (-1) ^ (m + 1) * C (n - 1) m - 1) * C n k
-    let Cp : ℕ → ℕ → ℚ := fun j i =>
-      (if j = 2 * i then (1 / 2 : ℚ) else 1) *
-        ((ff ((n : ℚ) - k) (j - i) * ff k i + ff ((n : ℚ) - k) i * ff k (j - i)) / j.factorial *
-          C ((m : ℤ) - n) (m - j) * C n k)
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      (C00 + ∑ j ∈ Finset.Icc 2 m, ∑ i ∈ Finset.Icc 1 (j / 2), Cp j i * C ((j * p : ℕ) : ℤ) (i * p))
-    X = 0 ∨ (C n (m + 1) ≠ 0 ∧
-      ((m + 1 : ℕ) : ℤ) + padicValRat p (C n (m + 1)) ≤ padicValRat p X)
 
 /-! ### Explicit congruences modulo `p^3`, ..., `p^7` -/
 

@@ -37,9 +37,10 @@ open Filter Topology
 
 namespace MathlibExt.Analysis.Calculus
 
-/-- **Positive derivative at a point: `f` is below `f x₀` just left and above it just right.** If
-`f : ℝ → ℝ` has derivative `f' > 0` at `x₀`, then `f x₀ < f x` for every `x > x₀` close enough to
-`x₀`, and `f x < f x₀` for every `x < x₀` close enough to `x₀`.
+/-- **Positive derivative at a point: $f$ is below $f(x_0)$ just left and above it just right.**
+If $f : \mathbb{R} \to \mathbb{R}$ has derivative $f' > 0$ at $x_0$, then $f(x_0) < f(x)$ for
+every $x > x_0$ close enough to $x_0$, and $f(x) < f(x_0)$ for every $x < x_0$ close enough to
+$x_0$.
 
 Source: derived here from `hasDerivAt_iff_tendsto_slope` and `slope_pos_iff`. -/
 theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : HasDerivAt f f' x₀)
@@ -52,11 +53,12 @@ theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : 
   · filter_upwards [nhdsLT_le_nhdsNE x₀ hs, self_mem_nhdsWithin] with x hx hx0
     exact (slope_pos_iff_gt hx0).1 hx
 
-/-- **Negative derivative at a point: `f` is above `f x₀` just left and below it just right.** If
-`f : ℝ → ℝ` has derivative `f' < 0` at `x₀`, then `f x < f x₀` for every `x > x₀` close enough to
-`x₀`, and `f x₀ < f x` for every `x < x₀` close enough to `x₀`.
+/-- **Negative derivative at a point: $f$ is above $f(x_0)$ just left and below it just right.**
+If $f : \mathbb{R} \to \mathbb{R}$ has derivative $f' < 0$ at $x_0$, then $f(x) < f(x_0)$ for
+every $x > x_0$ close enough to $x_0$, and $f(x_0) < f(x)$ for every $x < x_0$ close enough to
+$x_0$.
 
-Source: derived here from `eventually_lt_of_hasDerivAt_pos` applied to `-f`. -/
+Source: derived here from `eventually_lt_of_hasDerivAt_pos` applied to $-f$. -/
 theorem eventually_lt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : HasDerivAt f f' x₀)
     (hneg : f' < 0) : (∀ᶠ x in 𝓝[>] x₀, f x < f x₀) ∧ ∀ᶠ x in 𝓝[<] x₀, f x₀ < f x := by
   obtain ⟨h1, h2⟩ := eventually_lt_of_hasDerivAt_pos hf.neg (neg_pos.2 hneg)

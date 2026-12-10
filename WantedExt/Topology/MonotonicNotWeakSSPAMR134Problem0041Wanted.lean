@@ -17,5 +17,5 @@ sequence selection property?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Topology.SelectionPrinciplesShared
 public import MathlibExt.Topology.MonotonicNotWeakSSPAMR134Problem0041
-public import WantedExt.Topology.SelectionPrinciplesShared
