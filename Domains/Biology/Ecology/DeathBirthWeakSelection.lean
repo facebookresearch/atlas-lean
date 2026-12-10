@@ -164,8 +164,8 @@ private theorem exists_pos_weight (hN : 2 ≤ N) (hsymm : W.IsSymm)
   | cons h _ => exact ⟨_, pos_of_adj hsymm h⟩
 
 /-- **The weighted degrees of a connected graph are positive.** For a symmetric nonnegative
-weight matrix `W` on `N ≥ 2` vertices whose graph is connected, `w_i = ∑_j w_ij > 0` for every
-vertex `i`.
+weight matrix $W$ on $N \ge 2$ vertices whose graph is connected, $w_i = \sum_j w_{ij} > 0$ for
+every vertex $i$.
 
 Source: derived here. -/
 theorem vertexWeight_pos (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
@@ -209,20 +209,20 @@ private theorem statDist_mul_transProb (hpos : ∀ i, 0 < vertexWeight W i) (i j
   field_simp
 
 /-- **Reversibility of the random walk.** For a symmetric weight matrix with positive weighted
-degrees, the random walk `p_ij = w_ij / w_i` is reversible with respect to `π_i = w_i / ∑_k w_k`:
-`π_i p_ij = π_j p_ji`.
+degrees, the random walk $p_{ij} = w_{ij} / w_i$ is reversible with respect to
+$\pi_i = w_i / \sum_k w_k$: $\pi_i p_{ij} = \pi_j p_{ji}$.
 
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
 fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
-https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with `n = 1`. -/
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with $n = 1$. -/
 theorem statDist_mul_transProb_comm (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight W i)
     (i j : Fin N) : statDist W i * transProb W i j = statDist W j * transProb W j i := by
   rw [statDist_mul_transProb hpos, statDist_mul_transProb hpos, hsymm.apply i j]
 
 /-- **Stationarity of the relative weighted degrees.** For a symmetric weight matrix with positive
-weighted degrees, `π_i = w_i / ∑_k w_k` is stationary for the random walk `p_ij = w_ij / w_i`:
-`∑_i π_i p_ij = π_j`.
+weighted degrees, $\pi_i = w_i / \sum_k w_k$ is stationary for the random walk
+$p_{ij} = w_{ij} / w_i$: $\sum_i \pi_i p_{ij} = \pi_j$.
 
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
@@ -268,9 +268,10 @@ private theorem transitionMatrix_insert_pos (hW : ∀ i j, 0 ≤ W i j)
   exact div_pos (mul_pos huv (fitness_pos hr S u)) (sum_mul_fitness_pos hW hr (hin v) S)
 
 /-- **The death-Birth chain reaches fixation from every nonempty state.** For a symmetric
-nonnegative weight matrix on `N ≥ 2` vertices whose graph is connected and every fitness `r > 0`,
-the chain started at any nonempty mutant set `S` is at the all-mutant state after some number `n`
-of steps with positive probability, `(Pⁿ)(S, V) > 0`.
+nonnegative weight matrix on $N \ge 2$ vertices whose graph is connected and every fitness
+$r > 0$, the chain started at any nonempty mutant set $S$ is at the all-mutant state $V$ after some
+number $n$ of steps with positive probability: $P^n(S, V) > 0$, where $P$ is the death-Birth
+transition matrix with mutant fitness $r$.
 
 Source: derived here. -/
 theorem exists_pow_transitionMatrix_pos (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
@@ -406,14 +407,15 @@ private theorem phi_harmonic (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight 
   · field_simp
 
 /-- **Neutral fixation probabilities under death-Birth updating.** For a symmetric nonnegative
-weight matrix on `N ≥ 2` vertices with a connected graph, the neutral (`r = 1`) death-Birth chain
-started from the mutant set `S` fixates with probability `∑_{i ∈ S} π_i`.
+weight matrix on $N \ge 2$ vertices with a connected graph, the neutral ($r = 1$) death-Birth chain
+started from the mutant set $S$ fixates with probability $\sum_{i \in S} \pi_i$, where
+$\pi_i = w_i / \sum_j w_j$ and $w_i = \sum_j w_{ij}$.
 
 Source: derived here. B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela,
 J. Kolodny, D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and
 reducers of fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
-https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1, give `N π_i` as the
-reproductive value of vertex `i`. -/
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1, give $N \pi_i$ as the
+reproductive value of vertex $i$. -/
 theorem fixationProbFrom_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) (S : Finset (Fin N)) :
     fixationProbFrom W 1 S = ∑ i ∈ S, statDist W i := by
@@ -431,8 +433,8 @@ theorem fixationProbFrom_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm :
     · exact absurd rfl hb
 
 /-- **Neutral fixation probability of a single mutant under death-Birth updating.** For a
-symmetric nonnegative weight matrix on `N ≥ 2` vertices with a connected graph, a neutral mutant
-placed at a uniformly random vertex fixates with probability `1/N`.
+symmetric nonnegative weight matrix on $N \ge 2$ vertices with a connected graph, a neutral mutant
+placed at a uniformly random vertex fixates with probability $1/N$.
 
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
@@ -713,9 +715,10 @@ private theorem le_of_isCoalescenceTime (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i 
   simp only [hd] at this
   linarith
 
-/-- **Uniqueness of coalescence times.** For a symmetric nonnegative weight matrix on `N ≥ 2`
-vertices whose graph is connected, the coalescence-time equations have at most one solution: two
-solutions `τ`, `τ'` are equal.
+/-- **Uniqueness of coalescence times.** For a symmetric nonnegative weight matrix on $N \ge 2$
+vertices whose graph is connected, the coalescence-time equations ($\tau_{ii} = 0$, and
+$\tau_{ij} = 1 + \tfrac12 \sum_k (p_{ik} \tau_{jk} + p_{jk} \tau_{ik})$ for $i \ne j$, with
+$p_{ij} = w_{ij} / w_i$) have at most one solution: two solutions $\tau$, $\tau'$ are equal.
 
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
@@ -729,14 +732,19 @@ theorem isCoalescenceTime_unique (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsy
     (le_of_isCoalescenceTime hN hW hsymm hconn hτ' hτ i j)
 
 /-- **The coalescence times at the two ends of a two-step walk.** For a symmetric nonnegative
-weight matrix on `N ≥ 2` vertices with no self-loops and a connected graph, and a solution `τ` of
-the coalescence-time equations, `∑_v π_v ∑_i ∑_j p_vi p_vj τ_ij = N_eff - 2`.
+weight matrix on $N \ge 2$ vertices with no self-loops and a connected graph, and a solution
+$\tau$ of the coalescence-time equations,
+$\sum_v \pi_v \sum_i \sum_j p_{vi} p_{vj} \tau_{ij} = N_{\mathrm{eff}} - 2$, where
+$p_{ij} = w_{ij} / w_i$, $\pi_i = w_i / \sum_j w_j$ and $N_{\mathrm{eff}} = \sum_i \pi_i \tau_i$
+with
+the remeeting times $\tau_i = 1 + \sum_j p_{ij} \tau_{ij}$.
 
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
 fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
 https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (20), where the left side is written
-`τ⁽²⁾ = ∑_i ∑_j π_i p⁽²⁾_ij τ_ij` (Eq. (13), with `p⁽²⁾` the two-step walk). -/
+$\tau^{(2)} = \sum_i \sum_j \pi_i p^{(2)}_{ij} \tau_{ij}$ (Eq. (13), with $p^{(2)}$ the two-step
+walk). -/
 theorem sum_statDist_mul_sum_sum_transProb_mul (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j)
     (hsymm : W.IsSymm) (hloop : ∀ i, W i i = 0)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) {τ : Fin N → Fin N → ℝ}
@@ -1051,14 +1059,19 @@ private theorem isBigO_completeFixationSmooth (hN : 2 ≤ N) :
   field_simp
 
 /-- **Coalescence-time formula for weak-selection fixation under death-Birth updating**
-(Allen et al. 2020, Eqs. (4)–(10)). Let `G` be a connected weighted undirected graph on
-`N ≥ 2` vertices with symmetric nonnegative weights and no self-loops, and let `τ` solve the
-coalescence-time equations. Then with `r = 1 + δ`, the death-Birth fixation probability of a
-uniformly placed single mutant satisfies
-`ρ_G(1 + δ) = 1 / N + δ (N_eff - 2) / (2N) + O(δ²)`. Hence, if `N_eff > N` then `G` beats the
-complete graph on both sides of neutrality (`ρ_G < ρ_{K_N}` for `r < 1` and
-`ρ_G > ρ_{K_N}` for `r > 1` on some interval `(a, 1) ∪ (1, b)`), and if `N_eff < N` the reverse
-holds: `G` amplifies weak selection in the first case and suppresses it in the second.
+(Allen et al. 2020, Eqs. (4)–(10)). Let $G$ be a connected weighted undirected graph on
+$N \ge 2$ vertices with symmetric nonnegative weights and no self-loops, and let $\tau$ solve the
+coalescence-time equations. Then with $r = 1 + \delta$, the death-Birth fixation probability
+$\rho_G$ of a uniformly placed single mutant satisfies
+$\rho_G(1 + \delta) = 1 / N + \delta (N_{\mathrm{eff}} - 2) / (2N) + O(\delta^2)$ as $\delta \to 0$,
+where $N_{\mathrm{eff}} = \sum_i \pi_i \tau_i$ is the effective population size. Let
+$c_N(r) = ((N - 1) / N) (1 - r^{-1}) / (1 - r^{-(N-1)})$ be the complete-graph closed form
+(`completeFixation`). If $N_{\mathrm{eff}} > N$, there are $a < 1 < b$ with $\rho_G(r) < c_N(r)$ for
+$a < r < 1$ and $\rho_G(r) > c_N(r)$ for $1 < r < b$; if $N_{\mathrm{eff}} < N$, there are
+$a < 1 < b$ with $\rho_G(r) > c_N(r)$ for $a < r < 1$ and $\rho_G(r) < c_N(r)$ for $1 < r < b$.
+In the source's terms, $G$ is an amplifier of weak selection in the first case and a suppressor
+of weak selection in the second. That $c_N(r)$ is the death-Birth fixation probability
+$\rho_{K_N}(r)$ of the complete graph for $r \ne 1$ (the source's Eq. (1)) is not proved here.
 
 Source: Allen et al. (2020), Eqs. (4)–(10) and S1 Appendix. -/
 theorem fixationProb_weakSelection {N : ℕ} (hN : 2 ≤ N)

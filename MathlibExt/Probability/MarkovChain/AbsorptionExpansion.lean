@@ -70,11 +70,12 @@ namespace Matrix
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- **Poisson equations with a reachable boundary.** Let `P` be a stochastic matrix on a finite
-state space `X` and `B` a set of states such that every state outside `B` reaches `B`
-(`Pⁿ(x, b) > 0` for some `n ∈ ℕ` and `b ∈ B`). Then for every source `s : X → ℝ` and boundary values
-`g : X → ℝ` there is exactly one `M : X → ℝ` with `M(x) = s(x) + ∑_y P(x, y) M(y)` for every
-`x ∉ B` and `M(b) = g(b)` for every `b ∈ B`.
+/-- **Poisson equations with a reachable boundary.** Let $P$ be a stochastic matrix on a finite
+state space $X$ and $B$ a set of states such that every state outside $B$ reaches $B$
+($P^n(x, b) > 0$ for some $n \in \mathbb{N}$ and $b \in B$). Then for every source
+$s : X \to \mathbb{R}$ and boundary values $g : X \to \mathbb{R}$ there is exactly one
+$M : X \to \mathbb{R}$ with $M(x) = s(x) + \sum_y P(x, y) M(y)$ for every $x \notin B$ and
+$M(b) = g(b)$ for every $b \in B$.
 
 Source: derived here. -/
 theorem existsUnique_poisson {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ X) {B : Set X}
@@ -133,15 +134,16 @@ theorem existsUnique_poisson {P : Matrix X X ℝ} (hP : P ∈ rowStochastic ℝ 
   obtain ⟨M, hM⟩ := (LinearMap.injective_iff_surjective.1 hinj) fun x => if x ∈ B then g x else s x
   exact ⟨M, (hsol M).2 hM, fun M' hM' => hinj (((hsol M').1 hM').trans hM.symm)⟩
 
-/-- **Second-order expansion of absorption probabilities in a parameter.** Let
-`P : ℝ → Matrix X X ℝ` be a family of matrices on a finite state space `X`, `B` a set of states,
-`z ∈ B` and `t₀ : ℝ`, such that for every `t` near `t₀` the matrix `P t` is stochastic, every
-`b ∈ B` is absorbing (`P t b b = 1`), and every state `x ∉ B` reaches `B` (`(P t)ⁿ(x, b) > 0` for
-some `n ∈ ℕ` and `b ∈ B`). Let `h_t(x) = lim_{n → ∞} (P t)ⁿ(x, z)`, and suppose that every entry
-has the expansion `P t x y = P t₀ x y + (t - t₀) P'(x, y) + O((t - t₀)²)` at `t₀`. Let
-`h' : X → ℝ` vanish on `B` and satisfy `h'(x) = ∑_y P'(x, y) h_{t₀}(y) + ∑_y P_{t₀}(x, y) h'(y)` for
-every `x ∉ B`. Then `h_t(x) = h_{t₀}(x) + (t - t₀) h'(x) + O((t - t₀)²)` at `t₀`, for every state
-`x`.
+/-- **Second-order expansion of absorption probabilities in a parameter.** Let $t \mapsto P_t$ be
+a family of real matrices indexed by a finite state space $X$, $B$ a set of states, $z \in B$ and
+$t_0 \in \mathbb{R}$, such that for every $t$ near $t_0$ the matrix $P_t$ is stochastic, every
+$b \in B$ is absorbing ($P_t(b, b) = 1$), and every state $x \notin B$ reaches $B$
+($P_t^n(x, b) > 0$ for some $n \in \mathbb{N}$ and $b \in B$). Let
+$h_t(x) = \lim_{n \to \infty} P_t^n(x, z)$, and suppose that every entry has the expansion
+$P_t(x, y) = P_{t_0}(x, y) + (t - t_0) P'(x, y) + O((t - t_0)^2)$ as $t \to t_0$. Let
+$h' : X \to \mathbb{R}$ vanish on $B$ and satisfy
+$h'(x) = \sum_y P'(x, y) h_{t_0}(y) + \sum_y P_{t_0}(x, y) h'(y)$ for every $x \notin B$. Then
+$h_t(x) = h_{t_0}(x) + (t - t_0) h'(x) + O((t - t_0)^2)$ as $t \to t_0$, for every state $x$.
 
 Source: derived here. -/
 theorem isBigO_limUnder_pow_apply_sub_sub {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} {B : Set X} {z : X}
