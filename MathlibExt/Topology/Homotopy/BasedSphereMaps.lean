@@ -20,7 +20,9 @@ homotopies of sphere maps with homotopies of cube maps relative to the boundary.
 
 ## References
 
-* Allen Hatcher, *Algebraic Topology*, §4.1, pp. 340–341.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  §4.1, pp. 340–341. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -34,7 +36,9 @@ variable {S X N : Type*} [TopologicalSpace S] [TopologicalSpace X]
 
 /-- **Based homotopy classes.** For pointed spaces $(S,s)$ and $(X,x)$, take continuous maps
 $g:S\to X$ with $g(s)=x$, identifying maps joined by a homotopy fixed at $s$.
-(Hatcher, *Algebraic Topology*, §4.1, pp. 340–341, for a sphere as domain.) -/
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+§4.1, pp. 340–341, for a sphere as domain. -/
 def BasedHomotopyClass (s : S) (x : X) := Quotient
   (Setoid.comap (fun g : {g : C(S, X) // g s = x} ↦ g.1)
     ⟨_, HomotopicRel.equivalence (S := {s})⟩)
@@ -42,7 +46,10 @@ def BasedHomotopyClass (s : S) (x : X) := Quotient
 namespace BasedHomotopyClass
 
 /-- **Class of a based map.** A continuous map $g:S\to X$ taking $s$ to $x$ determines its
-homotopy class relative to $s$. (Hatcher, *Algebraic Topology*, §4.1, pp. 340–341.) -/
+homotopy class relative to $s$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+§4.1, pp. 340–341. -/
 def mk {s : S} {x : X} (g : C(S, X)) (hg : g s = x) : BasedHomotopyClass s x :=
   Quotient.mk _ ⟨g, hg⟩
 
@@ -50,8 +57,10 @@ def mk {s : S} {x : X} (g : C(S, X)) (hg : g s = x) : BasedHomotopyClass s x :=
 with $q(u)=s$ whenever some coordinate of $u$ equals $0$ or $1$. For each $x\in X$,
 precomposition with $q$ sends a based class $[g]$ to $[g\circ q]$ in the cubical homotopy set
 $\pi_N(X,x)$ (maps and homotopies fixed at $x$ on these boundary points).
-Hatcher, *Algebraic Topology*, §4.1, pp. 340–341, uses the boundary quotient to the sphere for
-finite cubes; the formulation for arbitrary $q$ and $N$ is derived here. -/
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+§4.1, pp. 340–341, uses the boundary quotient to the sphere for finite cubes; the formulation for
+arbitrary $q$ and $N$ is derived here. -/
 def precompCube {s : S} (x : X) (q : C(I^N, S)) (hb : ∀ u ∈ Cube.boundary N, q u = s) :
     BasedHomotopyClass s x → HomotopyGroup N X x :=
   Quotient.map (fun g ↦ (⟨g.1.comp q, fun u hu ↦ (congrArg g.1 (hb u hu)).trans g.2⟩ :
@@ -70,7 +79,9 @@ continuous surjection taking the boundary to $s$, with no other identifications:
 with the same image are equal or both on the boundary. Here $S^k$ is the unit sphere in
 $\mathbb R^{k+1}$. For every pointed space $(X,x)$, precomposition with $q$ gives a bijection
 from based homotopy classes of maps $(S^k,s)\to(X,x)$ to $\pi_k(X,x)$.
-(Hatcher, *Algebraic Topology*, §4.1, pp. 340–341.) -/
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+§4.1, pp. 340–341. -/
 theorem precompCube_bijective_sphere (n : ℕ) (x : X)
     {s : Metric.sphere (0 : EuclideanSpace ℝ (Fin ((n + 1) + 1))) 1}
     (q : C(I^(Fin (n + 1)), Metric.sphere (0 : EuclideanSpace ℝ (Fin ((n + 1) + 1))) 1))
