@@ -96,6 +96,17 @@ def fband (p : List G.Dart) (x : G.Dart) : Prop := ∃ y ∈ p, G.cface x y
 /-- The kernel of `p`: the darts outside the face band of `p`, `¬ fband p x`. -/
 def kernel (p : List G.Dart) (x : G.Dart) : Prop := ¬ G.fband p x
 
+/-- A canonical dart of the face of `x` (Gonthier's `froot face x`): the chosen representative
+of the class of `x` for `cface`. -/
+noncomputable def faceRoot (x : G.Dart) : G.Dart :=
+  (⟦x⟧ : Quotient (Equiv.Perm.SameCycle.setoid G.facePerm)).out
+
+open Classical in
+/-- Gonthier's `fproj p x`: the first dart of `p` in the face of `x`, or `faceRoot x` if there
+is none. -/
+noncomputable def fproj (p : List G.Dart) (x : G.Dart) : G.Dart :=
+  (p.find? fun y => decide (G.cface x y)).getD (G.faceRoot x)
+
 /-- `p` is face-simple when no two of its entries lie in the same face:
 `List.Pairwise (fun x y => ¬ cface x y) p` (Gonthier's `simple`, the uniqueness of the face
 roots of `p`). -/
