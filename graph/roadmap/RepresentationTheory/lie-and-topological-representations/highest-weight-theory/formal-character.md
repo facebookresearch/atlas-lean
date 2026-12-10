@@ -11,7 +11,7 @@ $$
 - [Weights and weight spaces for a Cartan subalgebra](cartan-weight-spaces.md)
 - [Integral and dominant integral weights](integral-and-dominant-integral-weights.md)
 - [Finite-dimensional modules decompose into integral weight spaces](finite-dimensional-weight-decomposition.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md), for the complex dimensions
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Proof depends on
 

@@ -6,7 +6,7 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 - [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
 - [Cartan's criterion for a zero solvable radical in characteristic zero](../../../Algebra/nonassociative-algebras/semisimplicity-criterion-killing.md)
-- [Chevalley–Demazure classification of split connected reductive groups by root data](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/root-datum-of-a-split-reductive-group.md), for the root–coroot pairing
+- [Chevalley–Demazure classification of split connected reductive groups by root data](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/root-datum-of-a-split-reductive-group.md)
 
 ## Proof depends on
 

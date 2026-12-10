@@ -11,8 +11,7 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Proof depends on
 
-- [Quotient module](../../../Algebra/modules/quotient-module.md), for the map induced from the left regular module
-- [First isomorphism theorem for modules](../../../Algebra/modules/first-isomorphism-theorem-modules.md), for factorization through a quotient
+- [Quotient module](../../../Algebra/modules/quotient-module.md) — in the proof of Proposition 25.10(i), Etingof descends the action map through the quotient by $I_\lambda$.
 
 ## Sources
 

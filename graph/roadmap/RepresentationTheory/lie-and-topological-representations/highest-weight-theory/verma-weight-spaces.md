@@ -7,7 +7,7 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 - [Weights and weight spaces for a Cartan subalgebra](cartan-weight-spaces.md)
 - [Verma module of a weight](verma-module.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md), for the complex dimensions
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Proof depends on
 

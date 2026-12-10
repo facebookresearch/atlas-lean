@@ -6,14 +6,14 @@ $$
 V[\lambda]=\{v\in V : h\cdot v=\lambda(h)v\text{ for every }h\in\mathfrak h\}.
 $$
 
-Its elements are the vectors of weight $\lambda$. The functional $\lambda$ is called a weight of $V$ only when $V[\lambda]\ne 0$.
+Its elements are the vectors of weight $\lambda$. The functional $\lambda$ is called a weight of $V$ exactly when $V[\lambda]\ne 0$.
 
 ## Depends on
 
 - [Cartan's criterion for a zero solvable radical in characteristic zero](../../../Algebra/nonassociative-algebras/semisimplicity-criterion-killing.md)
 - [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
 - [Lie Module Cat](../the-linear-category-of-lie-modules/lie-module-cat.md)
-- [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md), for the simultaneous eigenspace
+- [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 
 ## Proof depends on
 

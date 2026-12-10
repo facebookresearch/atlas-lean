@@ -12,7 +12,8 @@ $$
 - [The irreducible quotient of a Verma module](irreducible-quotient-of-a-verma-module.md)
 - [Weights and weight spaces for a Cartan subalgebra](cartan-weight-spaces.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Chevalley–Demazure classification of split connected reductive groups by root data](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/root-datum-of-a-split-reductive-group.md), for the root–coroot pairing and the reflection action
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [Chevalley–Demazure classification of split connected reductive groups by root data](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/root-datum-of-a-split-reductive-group.md)
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ $$
 
 ## Expansion
 
-Proof inputs still to attach: the simple-root lowering relation, Weyl symmetry for modules locally finite over each simple-root $\mathfrak{sl}_2$, and finiteness of the resulting weight support (Lemmas 25.15–16 and the proof of Theorem 25.17).
+Proof inputs still to attach: the lowering relation for a dominant integral highest weight (Lemma 25.15, p. 129); Weyl invariance of multiplicities for a module with a weight decomposition into finite-dimensional spaces that is a sum of finite-dimensional modules for each simple-root $\mathfrak{sl}_2$ (Lemma 25.16, pp. 129–130); the finite-support bound in the proof of Theorem 25.17 (p. 130).
 
 ## Sources
 

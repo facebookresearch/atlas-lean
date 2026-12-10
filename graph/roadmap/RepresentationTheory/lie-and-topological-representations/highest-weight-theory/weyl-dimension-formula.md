@@ -11,12 +11,12 @@ $$
 - [Integral and dominant integral weights](integral-and-dominant-integral-weights.md)
 - [The irreducible quotient of a Verma module](irreducible-quotient-of-a-verma-module.md)
 - [Classification by dominant integral highest weights](finite-dimensional-highest-weight-classification.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md), for the complex dimensions
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Proof depends on
 
 - [Weyl character formula](weyl-character-formula.md)
-- [Weyl denominator formula](weyl-denominator-formula.md), also for the dual root system
+- [Weyl denominator formula](weyl-denominator-formula.md) — Etingof applies the identity for the dual root system in §26.5 (p. 135).
 - [Formal character of a finite-dimensional Lie algebra module](formal-character.md)
 
 ## Sources

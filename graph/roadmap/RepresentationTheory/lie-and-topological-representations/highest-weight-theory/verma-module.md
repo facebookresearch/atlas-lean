@@ -6,7 +6,7 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 - [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
 - [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md)
-- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md), for left ideals in the noncommutative case
+- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)
 - [Highest-weight vectors and the modules they generate](highest-weight-vector-and-module.md)
 
