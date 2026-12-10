@@ -28,7 +28,7 @@ Prove leaf sums positive and finite at admissible exponents and identify the wei
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SphericalField.lean#L553-L554)
+- [Claimed statement: `SphericalField.lean`, lines 553–554](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SphericalField.lean#L553-L554)
 - [Shifted mark update and leaf coordinate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SphericalField.lean#L187-L236)
 - [Reversed coefficient array and finite field value](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SphericalField.lean#L268-L277)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/222.md)
