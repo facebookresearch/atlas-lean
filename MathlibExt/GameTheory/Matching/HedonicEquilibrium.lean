@@ -49,8 +49,17 @@ agent chooses optimally.
   `Z = {nullZ}`, since `u nullX z = -∞` for `z ≠ nullZ`, and when `Z = {nullZ}` (6) holds with zero
   functions; read as "`u` is not bounded above or `v` not bounded below", (6) holds whenever
   `u ≤ C` and `v ≥ -C`, with `q = r = C` and the extensions `min ū C` and `max v̄ (-C)`. Either
-  way the class of models is the same. The extensions in (6) are any semicontinuous extensions of
-  `u` and `v`, chosen with `q` and `r`; the same field states the existence of such extensions.
+  way the class of models is the same. The extensions in (6) are some semicontinuous extensions of
+  `u` and `v`, with values in `EReal`, chosen with `q` and `r`; the same field states the existence
+  of such extensions.
+* **Maximizers.** The source assumes that the set of maximizers of the surplus is compact and
+  depends upper hemicontinuously on `(x, y)` only when `u` or `v` is discontinuous or `Z` is not
+  compact. These are fields here without that condition, which gives the same models: when `u` and
+  `v` are continuous and `Z` is compact, `u - v` is continuous, as `EReal` addition is continuous
+  away from `(⊤, ⊥)` and `(⊥, ⊤)` and `u < ⊤`, `-v < ⊤`; the maximizers then form a closed, hence
+  compact, set that depends upper hemicontinuously on `(x, y)` by Berge's maximum theorem (main's
+  `MathlibExt.Topology.BergeMaximum.berge_maximum_upperHemicontinuous_argmax`, after an increasing
+  homeomorphism of `EReal` onto an interval of `ℝ`).
 
 ## References
 
@@ -86,18 +95,23 @@ their defining equations). The standing hypotheses are:
 * for every pair $(x, y)$ the surplus $\sup_z \big(u(x, z) - v(y, z)\big)$ is attained, and the
   set of maximizers is compact and depends upper hemicontinuously on $(x, y)$;
 * there are an upper semicontinuous extension $\bar u$ of $u$ and a lower semicontinuous
-  extension $\bar v$ of $v$ to the products of the completions, $\overline X \times \overline Z$
-  and $\overline Y \times \overline Z$, and real-valued lower semicontinuous functions $q$ on
-  $\overline X$ and $r$ on $\overline Y$, integrable on $X$ for $\mu$ and on $Y$ for $\nu$, with
+  extension $\bar v$ of $v$, with values in $[-\infty, \infty]$, to the products of the
+  completions, $\overline X \times \overline Z$ and $\overline Y \times \overline Z$, and
+  real-valued lower semicontinuous functions $q$ on $\overline X$ and $r$ on $\overline Y$,
+  integrable on $X$ for $\mu$ and on $Y$ for $\nu$, with
   $\sup_{x \in \overline X} \big(\bar u(x, z) - q(x)\big) \le
   \inf_{y \in \overline Y} \big(\bar v(y, z) + r(y)\big)$ for every $z \in Z$.
 
 Source's version: Chiappori, McCann and Nesheim take the types in subsets of complete separable
-metric spaces, each augmented by an isolated point, and state the integrability hypothesis (the last
-one) only when $u$ or $-v$ is unbounded, without saying which semicontinuous extensions it uses.
-The encoding by separable metric spaces with open singletons, the extensions chosen with $q$ and
-$r$, the completion of a product as the product of the completions, and the unconditional form of
-the last hypothesis, which gives the same models, are chosen here.
+metric spaces, each augmented by an isolated point; state the compactness and upper
+hemicontinuity of the maximizers only in case $u$ or $v$ is discontinuous or $Z$ is not compact;
+and state the integrability hypothesis (the last one) only when $u$ or $-v$ is unbounded, without
+saying which semicontinuous extensions it uses or whether their values must stay below $\infty$
+(for $\bar u$) and above $-\infty$ (for $\bar v$). The encoding by separable metric spaces with
+open singletons, the extensions chosen with $q$ and $r$ with their values left unrestricted, the
+completion of a product as the product of the completions, and the unconditional forms of the
+compactness and upper hemicontinuity of the maximizers and of the last hypothesis, which give the
+same models, are chosen here.
 
 Source: P.-A. Chiappori, R. J. McCann and L. P. Nesheim, *Hedonic price equilibria, stable
 matching, and optimal transport: equivalence, topology, and uniqueness*, Economic Theory 42 (2010),
