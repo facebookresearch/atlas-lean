@@ -1,0 +1,540 @@
+{
+  "schema": "homological-algebra-native-api-source/v1",
+  "scope": "Graded cohomology and native Ext endomorphism rings, coefficient actions and projective comparison",
+  "public_parent": {
+    "pull_request": 30151,
+    "head": "b3fba29cc9f94469df9434fdda2ae97a52580ada",
+    "tree": "25490c888be7150b2706eb8b42ca182c2d4018e0"
+  },
+  "source_credit": {
+    "native_API": "Mathlib Hom-complex cohomology, DirectSum graded rings, End and Ext",
+    "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "composition_comparison": "Published projective cocycle and augmentation APIs in #30151",
+    "license": {
+      "file": "LICENSE",
+      "git_blob": "010649b7a667d0a6ac6ae9ad56e45102a51a86dd",
+      "notices": "All Meta source headers and the full public parent license/notice history retained unchanged"
+    },
+    "derivation": "Derived here using the native APIs and actual supplied projective resolutions; no external source snapshot is claimed"
+  },
+  "native_sources": [
+    {
+      "module": "Mathlib.Algebra.Category.ModuleCat.Abelian",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Abelian.lean",
+      "git_blob": "10818b2b0308c8b5e49449b55c6af71523b43a92",
+      "sha256": "07f306d853e8901a64ee26144f1778662e48d4845b0195c9c7eb431e53894571",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Category.ModuleCat.Biproducts",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Biproducts.lean",
+      "git_blob": "2cbaa155049ea84e4d88e9b3110f4cc7e8302640",
+      "sha256": "79feb837b40d60529c9806dee7abfa445ec59db2508b1cc3eabba5474dd2f6b6",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Category.ModuleCat.Ext.HasExt",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Ext/HasExt.lean",
+      "git_blob": "c0bb3450addbfc20af1dfd482ce60a24f4608f58",
+      "sha256": "6965132f02643fd81a7c466e2aeeda16dbcd21f8cfb8e42d21834f927d11f68b",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Monoidal/Closed.lean",
+      "git_blob": "380b40c8bb411800c0cdcc042c09f854ead8bb56",
+      "sha256": "0a6d45af39f0a9ce0008036663c25db15ee24a3b4c1b9b05e8f043b8355735d4",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Monoidal/Symmetric.lean",
+      "git_blob": "73f230cd7c801c464b05038c1cc9650f52e7679e",
+      "sha256": "aeecc9fde8ea70d79c5706d7b6e0367323115eb8a67f84b4c3a757bcf8f8d737",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Category.ModuleCat.Projective",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Projective.lean",
+      "git_blob": "fe34d3216a120ea38400798b26abcd4af41b644e",
+      "sha256": "b5f49e6fcaa3b315df490e1395b420948290ef0876555609e161e7c5643d3cea",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.DirectSum.Module",
+      "path": "Mathlib/Algebra/DirectSum/Module.lean",
+      "git_blob": "6c4e60481d6dcbd700e015ef8c5749788ecc5853",
+      "sha256": "e0525bd342a7b9c6ebf2adb5556274b9914162440ad97df622c0509a00c99ef2",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.DirectSum.Ring",
+      "path": "Mathlib/Algebra/DirectSum/Ring.lean",
+      "git_blob": "28cb4d340f5ce436f63c46e3a88228f82ec73066",
+      "sha256": "6b174daaf633d841d7b2019a692e1f6e86d79b6c2ea32136584a912d9a50def9",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.Additive",
+      "path": "Mathlib/Algebra/Homology/Additive.lean",
+      "git_blob": "a7448272f539013845670f9ab8b36e16827380a0",
+      "sha256": "7924138af634254f86ffb87c993a85647f76b04c9c5d1b8ec96721f063a095fb",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.BifunctorHomotopy",
+      "path": "Mathlib/Algebra/Homology/BifunctorHomotopy.lean",
+      "git_blob": "d1b20c9144b585da3ee27efc61ed16edae177a06",
+      "sha256": "e2a5893989a8955f4b5fe0620d4a1d7086592cadfed90292916f124c3b701990",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.DerivedCategory.Basic",
+      "path": "Mathlib/Algebra/Homology/DerivedCategory/Basic.lean",
+      "git_blob": "580537adf976219175d7308173b9b301fb752274",
+      "sha256": "1437c0f387a30c77365af4150ab1b31a19fc81ae53f4ddef19c85029f97e8121",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear",
+      "path": "Mathlib/Algebra/Homology/DerivedCategory/Ext/Linear.lean",
+      "git_blob": "044c42b232ed703f5cb5a711b8d2672657a59d33",
+      "sha256": "9ccf1f761a828415b594cac1e5a26979202b73be310f8af674ad913d378f881a",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.DerivedCategory.HomologySequence",
+      "path": "Mathlib/Algebra/Homology/DerivedCategory/HomologySequence.lean",
+      "git_blob": "43ef5e74507189a0ec317001da89beb9070de4e7",
+      "sha256": "68f01ab17419ff7881e08b77cf4a5e73ecf562f289ed75e21f87b6d9abd41c1b",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.DerivedCategory.KProjective",
+      "path": "Mathlib/Algebra/Homology/DerivedCategory/KProjective.lean",
+      "git_blob": "562f170771ae7f1e07f2e27db342d5fdd93a1dcb",
+      "sha256": "5aa6f075fa92b21085214962c4f336b56bdc8b699650049cac9c1c65929ba573",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.Embedding.Extend",
+      "path": "Mathlib/Algebra/Homology/Embedding/Extend.lean",
+      "git_blob": "e6fb055787ef9883749f1eb1003fa0f6ea6e5b35",
+      "sha256": "0d442344ae326d7a85803bbb71cf4e022394c4e35f84cf1c4c23d6b818d9cacf",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.Embedding.ExtendHomology",
+      "path": "Mathlib/Algebra/Homology/Embedding/ExtendHomology.lean",
+      "git_blob": "514e57688db9442b6b0f4d2c8b9669adc40d0e8d",
+      "sha256": "e2afb908158520bf5a62185e54a5b01e517b53e3f7abba52ac4f67f1698de47f",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology",
+      "path": "Mathlib/Algebra/Homology/HomotopyCategory/HomComplexCohomology.lean",
+      "git_blob": "62ae58605ea7fd89a9ac24f87081799d3315ee96",
+      "sha256": "b06ed5b6e53076696eaa3f25572e1d706c83839ab930fad9332adb4ec7c6cf35",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.Monoidal",
+      "path": "Mathlib/Algebra/Homology/Monoidal.lean",
+      "git_blob": "7caf2c9f04f65a12ce235257fe3828f53375c778",
+      "sha256": "84da2831798de1d4136a94430cb2f1220df03002926e46ac67dbfd7fa56a07f3",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.QuasiIso",
+      "path": "Mathlib/Algebra/Homology/QuasiIso.lean",
+      "git_blob": "ebc4ac40e3b6b2ca20e3816c7e1c4e4b0a681d1f",
+      "sha256": "71fc6b0409d2e0d8e5958620144ee406049b3dd570e8d1b57bbcecd187a69031",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex",
+      "path": "Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean",
+      "git_blob": "ea15957f26a785353eea7dc8b23652fb74d39891",
+      "sha256": "dcd75b4625bbae288f5a1238034cb108543463ab851794da353d76ab2a13dec6",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.ShortComplex.ModuleCat",
+      "path": "Mathlib/Algebra/Homology/ShortComplex/ModuleCat.lean",
+      "git_blob": "bcfa0837afb31f7c6bf0150a309fe257b746ecf3",
+      "sha256": "696f7e62c6132de4366daa894c6e5df622024cebc3134b9607eaa332b4abab8c",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.Single",
+      "path": "Mathlib/Algebra/Homology/Single.lean",
+      "git_blob": "24c1f281716ba732ba97c9b46f9c2e1f627732f8",
+      "sha256": "a507d7151069c0c4f7e6c351b4891502666ee594896d9cd520c12c9decdd1c44",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Homology.SingleHomology",
+      "path": "Mathlib/Algebra/Homology/SingleHomology.lean",
+      "git_blob": "d72898fb181b193b0ba68661b0962d3d5767e62a",
+      "sha256": "e55738b63f1d471c8318c822745511c184509f91526437a74b26806d2d4b08de",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Algebra.Module.Hom",
+      "path": "Mathlib/Algebra/Module/Hom.lean",
+      "git_blob": "e9c6be36de06bce83bb5c17e420c14b1bc19b134",
+      "sha256": "2ef24db3a7f010522809315bc5bb743e61d26267c488eb6d22f6f40156e59282",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.CategoryTheory.Abelian.LeftDerived",
+      "path": "Mathlib/CategoryTheory/Abelian/LeftDerived.lean",
+      "git_blob": "a5c9bb8eff09f5670ceeb0d706ab2a9aa7268d93",
+      "sha256": "ef95c3939559b90325d019e14b3bb00d5a1ffd355f66dac80b0aefed2a85345e",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.CategoryTheory.Abelian.Projective.Ext",
+      "path": "Mathlib/CategoryTheory/Abelian/Projective/Ext.lean",
+      "git_blob": "922ef48d604c7d7b44e1a76ceb50617ff11f1aaf",
+      "sha256": "d1fa134b4c71f306b1efabf8bfe99add749d711c3493cd628020b96768e9b0af",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.CategoryTheory.Functor.Currying",
+      "path": "Mathlib/CategoryTheory/Functor/Currying.lean",
+      "git_blob": "72cd0de6e40220676561ec61b994a647615ca59b",
+      "sha256": "df8317137d462085e37ad4e6bc9e7a999674ee408ca1a7afc635b5a1927c6e16",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.CategoryTheory.MorphismProperty.Retract",
+      "path": "Mathlib/CategoryTheory/MorphismProperty/Retract.lean",
+      "git_blob": "7e0defa2cd71e7954170b89d9459ac167fa67334",
+      "sha256": "dd971233a8c26c619e30ce8e3b9cb41db346a1ffdafc306b8c973138f376f3f3",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.CategoryTheory.Preadditive.AdditiveFunctor",
+      "path": "Mathlib/CategoryTheory/Preadditive/AdditiveFunctor.lean",
+      "git_blob": "1508636609b7d0495374cab42894ef166a125673",
+      "sha256": "256c5417e1fa897579a6a135a910e5553cd1707bcf2b6504eea69f850792f0d6",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Data.Int.Cast.Lemmas",
+      "path": "Mathlib/Data/Int/Cast/Lemmas.lean",
+      "git_blob": "b1001d9996c992e03aead4f323de24d7029132f6",
+      "sha256": "aadf0092604482b7ba777fa8da63222210edc65f3ba8d4a27e461f836d49c5cf",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Data.ZMod.Basic",
+      "path": "Mathlib/Data/ZMod/Basic.lean",
+      "git_blob": "c8dc97b08461ce24c9e07f431d69e5eaa1032b29",
+      "sha256": "715c2a3da8194820b30cf9f0619be3bc63ac4d9e1fb8226a8931f9a1aa1d51de",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.RingTheory.Flat.EquationalCriterion",
+      "path": "Mathlib/RingTheory/Flat/EquationalCriterion.lean",
+      "git_blob": "39120f86a2b7beaa58db7d8ec8fd4bb251b94a86",
+      "sha256": "00062dc10f4dfb540bc05dfb4f10271adcc832d47c9066ab8e23c70d6fb51d92",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    {
+      "module": "Mathlib.Tactic.NormNum",
+      "path": "Mathlib/Tactic/NormNum.lean",
+      "git_blob": "160c73ae742daff621c34d2f721f1e8cb306c154",
+      "sha256": "e8518656033db0bf6ad08bcde2b251dcfbb6a0c77f6e51ba67ef93232f29b51c",
+      "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    }
+  ],
+  "public_project_sources": [
+    {
+      "module": "MathlibExt.Algebra.Homology.HomComplex.CohomologyComposition",
+      "path": "MathlibExt/Algebra/Homology/HomComplex/CohomologyComposition.lean",
+      "git_blob": "cfcf6c991ae7387007ccbb100132301bbeb0e732",
+      "sha256": "555bfc1910c7e3cb9e95cfff07f829fc1fdc33167de655ba06ec38d4860ed6fd",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.HomComplex.LocalizedComposition",
+      "path": "MathlibExt/Algebra/Homology/HomComplex/LocalizedComposition.lean",
+      "git_blob": "8130ef2b58c6c985e83d5578358040530b669193",
+      "sha256": "18b00ec4f6fd31f5bee786860113cc8627c9558f63ca3db9a7e27c87f444e6e2",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveCocycleLift",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleLift.lean",
+      "git_blob": "b2186cae197bd9fc656dbefac322b0e5e2b1b5f5",
+      "sha256": "4ed0e196e25fab9a864e68b90a84ce2a09882e2ad60f80cb9694130d452da94b",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveCocycleComposition",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleComposition.lean",
+      "git_blob": "24aace06659f51a88818b802a70daba2a883d929",
+      "sha256": "fa272cf2d7f8a7b7c9abd0228a20e28f8035a4bf2bd89767a2bbd0e43e8ca690",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveCocycleNaturality",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleNaturality.lean",
+      "git_blob": "6d929c9fbb216fed53d7fbf9a52f4fbf9ac15629",
+      "sha256": "723f0799588db1536a84c971121bba13c36e94eb2f99648cd7ea85e896978e88",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveTailComposition",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveTailComposition.lean",
+      "git_blob": "ad8b0021cb9029806b3473f2c6f7f01ec5ea014b",
+      "sha256": "5752284b7d3cd801b9ffb337b327b8e61e14898d4432c95467bdc642e4653b07",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.ChainComplexAugmentation",
+      "path": "MathlibExt/Algebra/Homology/ChainComplexAugmentation.lean",
+      "git_blob": "874c9f767b67c6787b72e3e9760beb21e521d579",
+      "sha256": "f917fb48712a0325d7a2f0b710e21489851844f1d3bb06bdec796fdb35e5bc3b",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.KFlat",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/KFlat.lean",
+      "git_blob": "f891ff60f198f2de52635d0bb2e13fdd26281514",
+      "sha256": "45f5b08f7433714a793bfe7e8998857c6bcaba8ee2f8b76a85f80219708ee472",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.Model",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Model.lean",
+      "git_blob": "cf1ea9c71b92c4ac9456ad03cbba7a01744f3bff",
+      "sha256": "cc6814b19e0f156d32ef8ae3fbe2028a76be06273f672f3e22bf691573554f4a",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.Projective",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Projective.lean",
+      "git_blob": "3c1f2b1dd7605fe0f1b382ef43483b88df109fe7",
+      "sha256": "1a4b5111adae901ded87e1d659ee34577417ae314fa7b9f62c616cc95dec4dc7",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.TensorSingle",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/TensorSingle.lean",
+      "git_blob": "d922e20cda17c8e012910ab8c2be0f5939b5c174",
+      "sha256": "633b024e2f917637d078cbd924ad84b89ff15080788a9efb7f936ba1438b1dd8",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.Computation",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Computation.lean",
+      "git_blob": "1c3bfe126c9c9e0419b1f874fb2e0088f33d67d7",
+      "sha256": "3069f183a5e10e6d2e46a915a05b7bfbdb4ae21f51880dad7c4ba4248863c150",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.Naturality",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Naturality.lean",
+      "git_blob": "953cb2f636dc806ef6a3c9d497a0e75ea01363ae",
+      "sha256": "079abae50c40b08701700cceb12348ba8d8819fdc7259265b5f856c897db8693",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.ModelComparison",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ModelComparison.lean",
+      "git_blob": "65b8135ce52bcca54e174cbb6440e4f3008a6d2e",
+      "sha256": "ee2809232a9a86e629d68f4ddca784159007d44d552360a94273d77beeb140e8",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.Homology",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/Homology.lean",
+      "git_blob": "c21f22a7805fa5f7b640099f8d6e771e1d00e2db",
+      "sha256": "5f19fb0f0c063ea912c5da1f1ffb0956f748ef45ace168f1305963f3a2366897",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.LeftDerived.Additive",
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Additive.lean",
+      "git_blob": "337f08d7ff71bf0fbb3d80fd003f9c091d0dd0d3",
+      "sha256": "f6f49efb3d79c5bf5a389807b1272478f7645f64fec3cc80d4f6a9a85855edea",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.LeftDerivedBifunctor",
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerivedBifunctor.lean",
+      "git_blob": "4dbfee29e0c859f4a1c64a23ae8a041fe669fbb6",
+      "sha256": "1eaa71d84eed892b47cdab3164a4f0e899fe7221cdc598387ae65d860cae77e0",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.ProjectiveComputation",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveComputation.lean",
+      "git_blob": "f12a937cdfddada48a53a7b0d2c3b72a9595bc5f",
+      "sha256": "5597f1ae30da70aa6626b7237a9866b441c63e6d263daaae651f9614941fe0cd",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.Embedding.MapExtend",
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtend.lean",
+      "git_blob": "2ef42fec51d5134324fae5e1f3e261797d635660",
+      "sha256": "01c195bf4180a9566576baca6025ab405d6218f9e9c4092b40211afa71f757b3",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.Embedding.MapExtendCoefficients",
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendCoefficients.lean",
+      "git_blob": "e00d67d1c0fcb304039345085f1e4e196919687a",
+      "sha256": "0dfa7f71453cfecd4b89fe0e70319d939bcfe4d6e4c5bbba6d6c5f542eaa5154",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.ExtendCoefficients",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ExtendCoefficients.lean",
+      "git_blob": "2bc89f28a5de7224c3a75fcf6d45a2742c0c4278",
+      "sha256": "93b47c2984e647ee81e297696a71312844974a48534e8d585239bc899cc055a2",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.ProjectiveTor",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTor.lean",
+      "git_blob": "9b53a4350fdbe65dbd090d88617420ff5695ee01",
+      "sha256": "9efa93e7f809aab541c136e80493e62842ed241e475394bd46ef427e12c07716",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.ZeroDifferentialHomology",
+      "path": "MathlibExt/Algebra/Homology/ZeroDifferentialHomology.lean",
+      "git_blob": "ad70f86e3883b7bd363c791a2bf097c330e22d8f",
+      "sha256": "311968a4265dabce4374de37a0acb83ee80f6685ea15cc5fefcc85b73ce0b20b",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.DerivedTensor.ScalarPeriodicResolution",
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ScalarPeriodicResolution.lean",
+      "git_blob": "51715c1e99c28090ef86312d1468ef29926bfc58",
+      "sha256": "9d776a5b08aeec34c9d17abe0df25020592e886b974363120699fa72e8f0888c",
+      "actual_public_head": "b3fba29cc9f94469df9434fdda2ae97a52580ada"
+    }
+  ],
+  "new_sources": [
+    {
+      "module": "MathlibExt.Algebra.Homology.HomComplex.GradedCoefficientActions",
+      "path": "MathlibExt/Algebra/Homology/HomComplex/GradedCoefficientActions.lean",
+      "git_blob": "b54cec468989ff6ab1b078f291eeb68244cb2c50",
+      "sha256": "bde8a1e3a53729d908024f8e1cc3a1c14ada984a1acf0826febd912a528cab79",
+      "lines": 165,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.HomComplex.GradedComposition",
+      "path": "MathlibExt/Algebra/Homology/HomComplex/GradedComposition.lean",
+      "git_blob": "d493e3ad999375c3c30554dafed3538cdb79845b",
+      "sha256": "d8f557af426c59311effba9d1eb4b7aa425c035bd60ce2e74b48df029a802f02",
+      "lines": 255,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.HomComplex.GradedEnd",
+      "path": "MathlibExt/Algebra/Homology/HomComplex/GradedEnd.lean",
+      "git_blob": "ec7c07fb93171d5a6195faf1a771d863b922f7d3",
+      "sha256": "2d04f0860244f850580a8bd29f645eb33b9375915c4c5dc6c35f32d37d12bd1c",
+      "lines": 135,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.Algebra.Homology.HomComplex.GradedTransport",
+      "path": "MathlibExt/Algebra/Homology/HomComplex/GradedTransport.lean",
+      "git_blob": "96e868e2f336a1f739544e9e8606e7c5af10c369",
+      "sha256": "79f214a8c829c94bbedda33a2523fd71882bb129667a064966d3db8a21a878c1",
+      "lines": 152,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.GradedCoefficientActions",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/GradedCoefficientActions.lean",
+      "git_blob": "7a892ffe3fdc969ba1d3dd35eb1317c597889b84",
+      "sha256": "1581696a94032d032878bf8d4197708166b88d2c2f1c0a48e7d2494739e02c53",
+      "lines": 133,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.GradedComposition",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/GradedComposition.lean",
+      "git_blob": "b9f6b5a0307b5958a0157df777e2b2089ed7d512",
+      "sha256": "0b76b3176b34319da30cecba18c55f5d7e7f18f3205b2960dfaa0812b04ab04d",
+      "lines": 262,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.GradedTransport",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/GradedTransport.lean",
+      "git_blob": "35b3ec1d2c0324e5ae869ca38fbd738ca5e3c7ad",
+      "sha256": "687084174f49f408159ec9ab52bb14ba2bc229162dc5867fb077aa76d430bf41",
+      "lines": 158,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveGradedEnd",
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveGradedEnd.lean",
+      "git_blob": "ba52f5505e24269bfe5c863d7839f5ff03fa17e3",
+      "sha256": "f09d7d90887c5469387d56656270277e6580d80380e86c295beabe7c07a2ccf8",
+      "lines": 239,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "module": "MathlibExtTest.Algebra.Homology.HomComplex.GradedEndIntegerControl",
+      "path": "MathlibExtTest/Algebra/Homology/HomComplex/GradedEndIntegerControl.lean",
+      "git_blob": "32dcb2693f5f9a11012da7abffa350034417ca6f",
+      "sha256": "f8572c94c5d0578cb3a0b62d1bccfdb2a679e84c67ed8a995be25b26257eee63",
+      "lines": 238,
+      "cases": 8,
+      "role": "client"
+    },
+    {
+      "module": "MathlibExtTest.CategoryTheory.Abelian.Ext.GradedEndPeriodicCoefficients",
+      "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/GradedEndPeriodicCoefficients.lean",
+      "git_blob": "f35115d00469128d9fdaf23a890bcfd44535ed53",
+      "sha256": "cff55bcfa672458ae49c459067b18a2c9bdfd105c4cccbdd741bdfda1f52ac32",
+      "lines": 224,
+      "cases": 8,
+      "role": "client"
+    }
+  ],
+  "mathematical_scope": {
+    "grading": "Any additive map from an additive commutative grading monoid to the integers",
+    "ring_multiplication": "Ordinary End order; the right factor is composed first",
+    "coefficient_actions": "Target ring on the left and source opposite ring on the left, forming a right source action",
+    "projective_comparison": "Actual augmentation equivalence and proved native Ext composition comparison",
+    "universes": "Grading, category, morphism, Ext-smallness and scalar worlds independent",
+    "scalars": "Ring except the native bundled bilinear composition, which uses CommRing",
+    "clients": "Integer odd unit and distinct negative square; actual R4 transport; nonflat periodic R4/R2 graded actions"
+  },
+  "proof_state": "SOURCE_ONLY_UNCOMPILED; independent review and Native qualification pending",
+  "source_and_case_counts": {
+    "Lean_files": 10,
+    "Lean_lines": 1961,
+    "mathematical_cases": 16
+  },
+  "old_public_sources_and_cases": "Unchanged public #30151, #29833 and #29751 owners; no source overwrite",
+  "source_origin": "derived_here",
+  "source_history": {
+    "repository": "facebookresearch/atlas-lean",
+    "source_commit": "0abb8bad5eda0dcf373c17a4d3210e2ed05caf71",
+    "source_parent": "b3fba29cc9f94469df9434fdda2ae97a52580ada",
+    "source_tree": "566c70aeeab613cfacc6d97c37478ffd7a82f917",
+    "source_role": "Corrected mathematical source retained as the metadata successor's actual parent"
+  },
+  "source_review_state": "Independent corrected-source readback found no concrete mathematical defect; Native proof integrity remains unverified"
+}
