@@ -197,7 +197,7 @@ website tests run in Blueprint Pages' "Test the wiki scripts" step, with Autofor
 `python3 -m unittest discover -s scripts/<folder> -p test_<name>.py`.
 
 The scripts that use AutoformBot import its package, `autoform_cli`, from the checkout's `autoform/`, which
-`graph/generate_wiki.py` puts first on `sys.path`; its dependencies come from its locked environment, as the workflows
+`graph/generate_wiki.py` puts second on `sys.path`; its dependencies come from its locked environment, as the workflows
 run the scripts (`uv run --locked --project autoform`), with the site's packages beside it
 ([Local environment and tests](../docs/infra/website.md#local-environment-and-tests) sets one up).
 
