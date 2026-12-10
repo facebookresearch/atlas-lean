@@ -8,17 +8,17 @@ stochastic when $0 \le a, b \le 1$ (the binary-symmetric model is $a = b$). The 
 
 **Results.**
 
-(1) $\mathcal G^0 = \{M \in \mathcal G : \det M > 0\}$, and $\mathcal G$ is the disjoint union of $\mathcal G^0$ and one coset $P\mathcal G^0$ ($\mathcal G/\mathcal G^0 \cong \mathbb Z_2$), each diffeomorphic to the other; both are connected.
+(1) $\mathcal G^0 = \{M \in \mathcal G : \det M > 0\}$, and $\mathcal G$ is the disjoint union of $\mathcal G^0$ and one coset $P\mathcal G^0$ ($\mathcal G/\mathcal G^0 \cong \mathbb Z_2$), homeomorphic to each other by left multiplication by $P$; both are connected.
 
 (2) Every element of $\mathcal G^0$ is an exponential of a rate matrix:
 
 $$\mathcal G^0 = \Big\{ e^{Q} : Q = \begin{pmatrix} -\alpha & \beta \\ \alpha & -\beta \end{pmatrix},\ \alpha, \beta \in \mathbb R \Big\}.$$
 
-(3) The Lie algebra $T_{\mathrm{id}}(\mathcal G^0)$, spanned by the elementary rate generators $L_1$ (state $1 \to 2$) and $L_2$ (state $2 \to 1$), has exactly one proper ideal, the line spanned by $L_1 - L_2$. It is the tangent space of the one-parameter normal subgroup
+(3) The Lie algebra of $\mathcal G^0$ is the span of the elementary rate generators $L_1$ (state $1 \to 2$) and $L_2$ (state $2 \to 1$), the matrices whose columns sum to $0$. It has exactly one nonzero proper ideal, the line spanned by $L_1 - L_2$, which is spanned by the derivative at $s = 0$ of $s \mapsto h_s$ in the one-parameter normal subgroup
 
 $$\mathcal H = \Big\{ h_s = \begin{pmatrix} 1-s & -s \\ s & 1+s \end{pmatrix} : s \in \mathbb R \Big\},$$
 
-which is the kernel of $\det : \mathcal G^0 \to \mathbb R_{>0}$, so $\mathcal G^0/\mathcal H \cong \mathbb R_{>0}$.
+where $\mathcal H$ is the kernel of $\det : \mathcal G^0 \to \mathbb R_{>0}$, so $\mathcal G^0/\mathcal H \cong \mathbb R_{>0}$.
 
 (4) Every $M \in \mathcal G^0$ factors uniquely as a binary-symmetric evolution followed by an $\mathcal H$-perturbation:
 
@@ -26,11 +26,9 @@ $$M = e^{Qt}h_s = \frac12\begin{pmatrix} 1+\lambda & 1-\lambda \\ 1-\lambda & 1+
 
 $M$ is stochastic exactly when $|s| \le \tfrac12(e^t - 1)$.
 
-So, in the two-state case, a Markov matrix with positive determinant is embeddable in a (possibly non-stochastic) continuous-time chain, the determinant measures elapsed time, and the single parameter $s$ measures departure from the binary-symmetric model; the leaves $e^{Qt}\mathcal H$ stratify the model by $\det M$.
-
 ## Expansion
 
-$\det$ is a homomorphism $\mathcal G \to \mathbb R^\times$ whose sign separates the two components; the matrices with negative determinant form the coset of any reflection-like element. A $2\times2$ Markov generator $Q$ has eigenvalues $0$ and $-(\alpha + \beta)$, so $\det e^Q = e^{-(\alpha+\beta)} > 0$, and conversely solving $e^Q = M$ by diagonalization works whenever $\det M > 0$. For a path-connected matrix group with discrete centre, non-discrete normal subgroups correspond to nonzero ideals of the Lie algebra; computing the bracket $[L_1, L_2]$ in the two-dimensional algebra shows that $\langle L_1 - L_2 \rangle$ is the only proper ideal, and exponentiating it gives $\mathcal H$. The factorization picks, in each coset of $\mathcal H$, the unique symmetric representative with the same determinant.
+$\det$ is a homomorphism $\mathcal G \to \mathbb R^\times$ whose sign separates the two components; the matrices with negative determinant form the coset of any reflection-like element. A $2\times2$ Markov generator $Q$ has eigenvalues $0$ and $-(\alpha + \beta)$, so $\det e^Q = e^{-(\alpha+\beta)} > 0$, and conversely solving $e^Q = M$ by diagonalization works whenever $\det M > 0$. For a path-connected matrix group with discrete centre, non-discrete normal subgroups correspond to nonzero ideals of the Lie algebra; computing the bracket $[L_1, L_2]$ in the two-dimensional algebra shows that $\langle L_1 - L_2 \rangle$ is the only nonzero proper ideal, and exponentiating it gives $\mathcal H$. The factorization picks, in each coset of $\mathcal H$, the unique symmetric representative with the same determinant.
 
 ## Sources
 
