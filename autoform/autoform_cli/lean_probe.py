@@ -226,15 +226,16 @@ def project_control_snapshot(root: Path) -> tuple[tuple[str, tuple[int, str] | N
 
 
 def _load_process_helpers() -> types.ModuleType:
-    """Load servers/_process.py from beside this package, never as ``servers``.
+    """Load _process.py from beside this module, by path, never by a name ``sys.path`` resolves.
 
     Under ``python -m autoform_cli`` the working directory comes first on
-    ``sys.path``, so ``import servers`` could run a consumer's package. Tests
-    patch ``os``, ``psutil`` or ``lean_probe._process_helpers``; patching
-    ``servers._process`` does not reach this copy.
+    ``sys.path``, so a top-level import could run a consumer's module of the
+    same name; loading by path also keeps this module importing nothing from
+    ``autoform_cli``. Tests patch ``os``, ``psutil`` or
+    ``lean_probe._process_helpers``.
     """
 
-    path = Path(__file__).resolve().parent.parent / "servers" / "_process.py"
+    path = Path(__file__).resolve().parent / "_process.py"
     spec = importlib.util.spec_from_file_location("autoform_cli._process_helpers", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -244,7 +245,7 @@ def _load_process_helpers() -> types.ModuleType:
 
 
 _process_helpers = _load_process_helpers()
-#: What a servers/_process.py check raises when it cannot rule a process out.
+#: What a _process.py check raises when it cannot rule a process out.
 _INSPECTION_ERRORS = (RuntimeError, OSError, SystemError, psutil.Error)
 
 

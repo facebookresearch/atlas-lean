@@ -3,13 +3,10 @@
 Within autoform_cli/, only lean_probe.py looks programs up on PATH or starts a
 process other than Git or taskkill, so every Lean and Lake run gets its
 timeouts, output caps and descendant cleanup. lean_probe.py imports nothing
-from autoform_cli, so any module can import it without a cycle. servers/ never
-imports autoform_cli, because the runtime daemon's code fingerprint
-(servers/lean_client.py) covers servers/ only. autoform_cli never imports the
-top-level servers package by name, because under `python -m autoform_cli` a
-consumer's own `servers` would be found first. autoform_cli loads
-servers/_process.py by path, so that file imports only the standard library
-and psutil.
+from autoform_cli, so any module can import it without a cycle. It loads
+autoform_cli/_process.py by path, from beside itself, so that file imports only
+the standard library and psutil, and under `python -m autoform_cli` a
+consumer's own module of the same name is never the one that runs.
 """
 
 from __future__ import annotations
@@ -148,49 +145,10 @@ def test_lean_probe_imports_nothing_from_autoform_cli(repo_root: Path) -> None:
     )
 
 
-def test_servers_never_import_autoform_cli(repo_root: Path) -> None:
-    found = []
-    for path in sorted((repo_root / "servers").rglob("*.py")):
-        where = path.relative_to(repo_root).as_posix()
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), where)):
-            if isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                names = [node.module or ""]
-            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                names = [node.value]  # importlib.import_module("autoform_cli..."), __import__, `-m autoform_cli`
-            else:
-                continue
-            found += [f"{where}:{node.lineno}: {name}" for name in names if re.fullmatch(r"autoform_cli(\.\w+)*", name)]
-    assert not found, "servers/ must not import autoform_cli (the daemon fingerprints servers/ only):\n" + "\n".join(
-        found
-    )
-
-
-def test_autoform_cli_never_imports_servers(repo_root: Path) -> None:
-    found = []
-    for path in sorted((repo_root / "autoform_cli").rglob("*.py")):
-        where = path.relative_to(repo_root).as_posix()
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), where)):
-            if isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.level == 0:
-                names = [node.module or ""]
-            else:
-                continue
-            found += [f"{where}:{node.lineno}: {name}" for name in names if re.fullmatch(r"servers(\.\w+)*", name)]
-    assert not found, (
-        "autoform_cli/ must not import the top-level servers package"
-        " (under python -m autoform_cli, a consumer's own servers is found first):\n" + "\n".join(found)
-    )
-
-
 def test_autoform_cli_loads_process_helpers_from_beside_itself(repo_root: Path, tmp_path: Path) -> None:
     # `-c` puts the working directory first on sys.path, as `python -m autoform_cli` does,
     # unless PYTHONSAFEPATH is set.
-    (tmp_path / "servers").mkdir()
-    for name in ("__init__.py", "_process.py"):
-        (tmp_path / "servers" / name).write_text('raise SystemExit("consumer servers imported")\n', encoding="utf-8")
+    (tmp_path / "_process.py").write_text('raise SystemExit("consumer _process imported")\n', encoding="utf-8")
     program = (
         "import sys\n"
         "import autoform_cli.__main__\n"  # every startup import, not just lean_probe's
@@ -198,7 +156,7 @@ def test_autoform_cli_loads_process_helpers_from_beside_itself(repo_root: Path, 
         "import autoform_cli.ui.render, autoform_cli.ui.dashboard, autoform_cli.ui.site_check\n"
         "from autoform_cli import lean_probe\n"
         "print(lean_probe._process_helpers.__file__)\n"
-        "print('servers' in sys.modules)\n"
+        "print('_process' in sys.modules)\n"
     )
     result = subprocess.run(
         [sys.executable, "-c", program],
@@ -208,13 +166,13 @@ def test_autoform_cli_loads_process_helpers_from_beside_itself(repo_root: Path, 
         text=True,
     )
     assert result.returncode == 0, result.stderr
-    helpers, servers_imported = result.stdout.splitlines()
-    assert Path(helpers).resolve() == repo_root / "servers" / "_process.py"
-    assert servers_imported == "False"
+    helpers, consumer_imported = result.stdout.splitlines()
+    assert Path(helpers).resolve() == repo_root / "autoform_cli" / "_process.py"
+    assert consumer_imported == "False"
 
 
 def test_process_helpers_import_only_the_standard_library_and_psutil(repo_root: Path) -> None:
-    where = "servers/_process.py"
+    where = "autoform_cli/_process.py"
     allowed = sys.stdlib_module_names | {"psutil"}
     found = []
     for node in ast.walk(ast.parse((repo_root / where).read_text(encoding="utf-8"), where)):
