@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/PCPBinary.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb7a502c1532f0e5c52567a60cd25cd96b92f4099eea1e23a0ceee43eda6551b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proof refactor — prove PCP top/bottom flatMap lemmas from flatMap_map (quality pass); no statement or docstring changes.", "upstream_sha256": "68450117a7f0eb2d26cd41bfc15e48fccc321c28d5b5bbc20b8c30304145c061"}
+  ]
+}
