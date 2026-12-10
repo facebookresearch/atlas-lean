@@ -42,7 +42,7 @@ of $u$ instead of raising $u$ to the power $p - 1$.
 
 * K. Conrad, *Hensel's lemma*, expository notes,
   <https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf>: Example 2.8.
-* K. Conrad, *The only automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, expository notes,
+* K. Conrad, *Field automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, expository notes,
   <https://kconrad.math.uconn.edu/blurbs/gradnumthy/autRandQp.pdf>: Theorem 4.1,
   Corollary 4.2, Theorem 6.1 and Corollary 6.2.
 -/
@@ -56,7 +56,8 @@ namespace PadicInt
 variable {p : ℕ} [hp : Fact p.Prime]
 
 open Polynomial in
-/-- **Principal units are $n$-th powers.** Let $n$ be a natural number not divisible by $p$.
+/-- **Principal units are $n$-th powers.** Let $p$ be a prime and let $n$ be a natural number not
+divisible by $p$.
 Every $v \in \mathbb{Z}_p$ with $v \equiv 1 \pmod p$ is an $n$-th power in $\mathbb{Z}_p$.
 
 Source: K. Conrad, *Hensel's lemma*, Example 2.8. -/
@@ -146,10 +147,10 @@ theorem norm_map_eq_norm (f : ℚ_[p] →+* ℚ_[p]) (x : ℚ_[p]) : ‖f x‖ =
   rw [hxu, map_mul, map_zpow₀, map_natCast, norm_mul, norm_mul,
     norm_map_eq_one_of_norm_eq_one f hu, hu]
 
-/-- **Field endomorphisms of $\mathbb{Q}_p$.** Every ring homomorphism
+/-- **Field endomorphisms of $\mathbb{Q}_p$.** Let $p$ be a prime. Every ring homomorphism
 $f \colon \mathbb{Q}_p \to \mathbb{Q}_p$ is the identity.
 
-Source: K. Conrad, *The only automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Corollary 4.2. -/
+Source: K. Conrad, *Field automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Corollary 4.2. -/
 theorem ringHom_eq_id (f : ℚ_[p] →+* ℚ_[p]) : f = RingHom.id ℚ_[p] := by
   have hcont : Continuous f :=
     AddMonoidHomClass.continuous_of_bound f 1 fun x => by rw [norm_map_eq_norm, one_mul]
@@ -158,10 +159,10 @@ theorem ringHom_eq_id (f : ℚ_[p] →+* ℚ_[p]) : f = RingHom.id ℚ_[p] := by
   ext x
   exact congrFun hfun x
 
-/-- **Field automorphisms of $\mathbb{Q}_p$.** Every ring automorphism of $\mathbb{Q}_p$ is the
-identity.
+/-- **Field automorphisms of $\mathbb{Q}_p$.** Let $p$ be a prime. Every ring automorphism of
+$\mathbb{Q}_p$ is the identity.
 
-Source: K. Conrad, *The only automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Theorem 4.1. -/
+Source: K. Conrad, *Field automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Theorem 4.1. -/
 theorem ringEquiv_eq_refl (e : ℚ_[p] ≃+* ℚ_[p]) : e = RingEquiv.refl ℚ_[p] := by
   ext x
   exact congrArg (fun g : ℚ_[p] →+* ℚ_[p] => g x) (ringHom_eq_id e.toRingHom)
@@ -169,7 +170,7 @@ theorem ringEquiv_eq_refl (e : ℚ_[p] ≃+* ℚ_[p]) : e = RingEquiv.refl ℚ_[
 /-- **No homomorphisms between $p$-adic fields of different primes.** If there is a ring
 homomorphism $\mathbb{Q}_p \to \mathbb{Q}_q$ for primes $p$ and $q$, then $p = q$.
 
-Source: K. Conrad, *The only automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Theorem 6.1 (the
+Source: K. Conrad, *Field automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Theorem 6.1 (the
 case $K = \mathbb{Q}_p$, $L = \mathbb{Q}_q$, conclusion $p = q$). -/
 theorem eq_of_ringHom (f : ℚ_[p] →+* ℚ_[q]) : p = q := by
   by_contra hpq
@@ -193,7 +194,7 @@ theorem eq_of_ringHom (f : ℚ_[p] →+* ℚ_[q]) : p = q := by
 /-- **$p$-adic fields of different primes are not isomorphic.** For distinct primes $p$ and $q$
 there is no ring isomorphism $\mathbb{Q}_p \to \mathbb{Q}_q$.
 
-Source: K. Conrad, *The only automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Corollary 6.2
+Source: K. Conrad, *Field automorphisms of $\mathbb{R}$ and $\mathbb{Q}_p$*, Corollary 6.2
 (the case of $\mathbb{Q}_p$ and $\mathbb{Q}_q$). -/
 theorem isEmpty_ringEquiv (hpq : p ≠ q) : IsEmpty (ℚ_[p] ≃+* ℚ_[q]) :=
   ⟨fun e => hpq (eq_of_ringHom e.toRingHom)⟩
