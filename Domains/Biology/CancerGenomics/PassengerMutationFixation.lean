@@ -39,12 +39,12 @@ open MeasureTheory ProbabilityTheory Set
 open Domains.Biology.CancerGenomics.PassengerMutationFraction
 open Domains.Biology.CancerGenomics.SurvivingPassengerFixation
 
-namespace Domains.Biology.Bioinformatics.PassengerMutationFixation
+namespace Domains.Biology.CancerGenomics.PassengerMutationFixation
 
 /-- In the large-time model for a surviving neutral passenger during a clonal expansion,
-condition on a natural number `i` of surviving competitor lineages. For any common exponential
-rate `r > 0`, almost surely under `conditionalFractionLaw r i`, the passenger's cell fraction
-is one if and only if `i = 0`. This event characterization is derived here from the conditional
+condition on a natural number $i$ of surviving competitor lineages. For any common exponential
+rate $r > 0$, almost surely under `conditionalFractionLaw r i`, the passenger's cell fraction
+is one if and only if $i = 0$. This event characterization is derived here from the conditional
 fraction law of Bozic, Gerold and Nowak (2016), Methods, Eqs. (8)–(10). -/
 theorem ae_fixation_iff_no_surviving_competitors {r : ℝ} (hr : 0 < r) (i : ℕ) :
     ∀ᵐ x ∂conditionalFractionLaw r i, x = 1 ↔ i = 0 := by
@@ -58,10 +58,11 @@ theorem ae_fixation_iff_no_surviving_competitors {r : ℝ} (hr : 0 < r) (i : ℕ
     rw [betaMeasure_one_nat_eq_withDensity hi']
     exact withDensity_absolutelyContinuous _ _ (by simp)
 
-/-- For every natural rank `k ≥ 1` and real passenger rate `u > 0`, the probability that the
-`k`-th surviving passenger fixes in a clonal expansion is strictly increasing in the
-turnover ratio `δ = d / b` on `(0, 1)`. Derived here from the fixation probability in the
-Poisson approximation of Bozic, Gerold and Nowak (2016), Eq. (1). -/
+/-- For every natural rank $k \ge 1$ and real passenger rate $u > 0$, the fixation probability
+of the $k$-th surviving passenger in the Poisson approximation of Bozic, Gerold and Nowak (2016),
+the atom at one of `kthFractionLaw k u δ`, is strictly increasing in the turnover ratio
+$\delta = d / b$ on $(0, 1)$. Derived here from the fixation probability in that approximation,
+Eq. (1); the source notes after Eq. (1) that it increases with $\delta$. -/
 theorem fixation_strictMonoOn_turnover {k : ℕ} (hk : 1 ≤ k) {u : ℝ} (hu : 0 < u) :
     StrictMonoOn (fun δ ↦ (kthFractionLaw k u δ).real {1}) (Ioo 0 1) := by
   intro δ hδ ε hε hδε
@@ -87,10 +88,10 @@ private lemma log_mem_of_pow_bracket {a b x : ℝ} (n : ℕ) (ha : 0 < a) (hb : 
   exact ⟨(mul_le_mul_of_nonneg_left lower n.cast_nonneg).trans_lt hl,
     hr.trans_le (mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hb) n.cast_nonneg)⟩
 
-/-- At exome passenger rate `u = 0.015` and for every natural rank `k ≥ 1`, the fixation
-probability of the `k`-th surviving passenger in the Poisson approximation lies strictly
-between `0.043 ^ k` and `0.044 ^ k` at turnover `δ = 0.72`, and strictly between `0.598 ^ k`
-and `0.599 ^ k` at `δ = 0.99`. Bozic, Gerold and Nowak (2016), Results, Eq. (1), give the
+/-- At exome passenger rate $u = 0.015$ and for every natural rank $k \ge 1$, the fixation
+probability of the $k$-th surviving passenger in the Poisson approximation lies strictly
+between $0.043^k$ and $0.044^k$ at turnover $\delta = 0.72$, and strictly between $0.598^k$
+and $0.599^k$ at $\delta = 0.99$. Bozic, Gerold and Nowak (2016), Results, Eq. (1), give the
 rounded first-passenger comparison. These rational bounds for all ranks are derived here. -/
 theorem exome_fixation_bounds {k : ℕ} (hk : 1 ≤ k) :
     (kthFractionLaw k 0.015 0.72).real {1} ∈ Ioo (0.043 ^ k) (0.044 ^ k) ∧
@@ -114,4 +115,4 @@ theorem exome_fixation_bounds {k : ℕ} (hk : 1 ≤ k) :
       (log_mem_of_pow_bracket (a := 0.9996859) (b := 0.9996860) 32 (by norm_num) (by norm_num)
         (by norm_num) (by norm_num)) <;> norm_num
 
-end Domains.Biology.Bioinformatics.PassengerMutationFixation
+end Domains.Biology.CancerGenomics.PassengerMutationFixation
