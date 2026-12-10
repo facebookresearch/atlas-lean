@@ -6,8 +6,6 @@ $$
 R\otimes_R M\longrightarrow M,\qquad r\otimes m\longmapsto rm.
 $$
 
-It is the unique linear map with these values on elementary tensors.
-
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 1 September 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>, Proposition (8.6)(2) and its proof, p. 49.

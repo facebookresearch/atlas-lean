@@ -1,6 +1,6 @@
 # Tensoring distributes over an indexed direct sum
 
-Let $R$ be a commutative ring with identity. Fix an $R$-module $M$ and a family $(N_i)_{i\in I}$ of $R$-modules, indexed by any set $I$. The following is the unique $R$-linear isomorphism with the indicated action:
+Let $R$ be a commutative ring with identity. Fix an $R$-module $M$ and a family $(N_i)_{i\in I}$ of $R$-modules, indexed by any set $I$. There is an $R$-linear isomorphism with the indicated action:
 
 $$
 M\otimes_R\left(\bigoplus_{i\in I} N_i\right)\longrightarrow

@@ -1,6 +1,6 @@
 # Reassociating a tensor product of three modules
 
-Let $R$ be a commutative ring with identity. Suppose $L,M,N$ are $R$-modules. There is exactly one $R$-linear isomorphism
+Let $R$ be a commutative ring with identity. Suppose $L,M,N$ are $R$-modules. There is an $R$-linear isomorphism
 
 $$
 (L\otimes_R M)\otimes_R N \longrightarrow L\otimes_R(M\otimes_R N)
