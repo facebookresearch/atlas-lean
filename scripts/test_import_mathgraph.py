@@ -2220,7 +2220,7 @@ def credited(key: str, declaration: str = "irrational_sqrt_two", module: str = "
 
 
 class MathlibRows(MapFixture):
-    """A `mathlib` row writes a page credited to one Mathlib declaration, in the format sync_wiki reads (docs/BLUEPRINT.md,
+    """A `mathlib` row writes a page credited to one Mathlib declaration, in the format sync_wiki reads (docs/graph/maintaining.md,
     "Mathlib-credited pages"), here beside a page the wiki already credits to Mathlib, and with Mathlib pinned in
     lake-manifest.json."""
 
@@ -2339,7 +2339,7 @@ class MathlibRows(MapFixture):
                          "--base", base)
 
     def test_a_mathlib_link_without_the_flag_is_a_reference_not_a_claim(self) -> None:
-        # A Mathlib link on a row without the `mathlib` flag, and with no role `states`, is a reference (docs/BLUEPRINT.md,
+        # A Mathlib link on a row without the `mathlib` flag, and with no role `states`, is a reference (docs/graph/maintaining.md,
         # "Mathlib-credited pages"): it credits nothing, so the declaration may still have its page.
         self.write("blueprint/roadmap/Algebra/groups/notes.md", "# Notes\n\nThe square root of 2 is irrational.\n")
         self.annotate("Algebra/groups/notes.md", id="af_" + "f" * 24, object=[

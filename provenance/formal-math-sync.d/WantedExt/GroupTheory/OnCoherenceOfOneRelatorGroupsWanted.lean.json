@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OnCoherenceOfOneRelatorGroupsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9c066bb6165abaccbb2bf40949608abd524dcdc45e50e4dd6ac7e3c01f01adfb", "rationale": "Move the definition Group.OneRelator, which another wanted statement uses, with its name and docstring, to the proved module MathlibExt/GroupTheory/OneRelatorGroup.lean and import it here; rewrap the attribution notice to 100 columns.", "upstream_commit": "a68ea880e419d885fdeddaf120cb62a2c163049b", "upstream_sha256": "41bb266943e2273c1a54c8af0da601afa08ae05447aa71b9e1f133caf5591785"}
-  ]
-}
