@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SocialChoice/ArrowImpossibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eafb1ebd2cb31904862c695b13d504ae5f8ea8de6b2cb74e9b75c0fc48ac713f", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0) Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — factor out ballot/preference agreement in Arrow's proof (quality pass); no statement or docstring changes.", "upstream_sha256": "90753c0bd09f3c652b8d9c00d1e40bd61ea3c29d0399b24e2317e76a9d77309d"}
+  ]
+}
