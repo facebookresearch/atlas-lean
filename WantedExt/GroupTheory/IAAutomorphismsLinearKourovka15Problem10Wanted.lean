@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.IAAutomorphismsLinearKourovka15Problem10Wanted
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.10 (Yu. I.
 Merzlyakov; V. G. Bardakov). UnsolvedMath record UM-00701098 (`KOU-15.10`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Linear means a faithful representation in `GLₘ(K)` for some field `K` and some `m`; fields are taken
 in `Type`, which suffices because `IA(Fₙ)` is finitely generated, so the entries of a faithful

@@ -475,33 +475,31 @@ private theorem trace_inv_smul_one {c : ℝ} (hc : c ≠ 0) :
   · rw [trace_smul, trace_one, smul_eq_mul, div_eq_inv_mul]
   · rw [smul_mul_smul_comm, mul_inv_cancel₀ hc, one_smul, Matrix.mul_one]
 
+/-- A positive definite matrix `M` whose inverse has trace at most `ε` satisfies
+`ε⁻¹ • 1 ≼ M`, that is, `M - ε⁻¹ • 1` is positive semidefinite. -/
+private theorem posSemidef_sub_inv_of_trace_inv_le {M : Matrix ι ι ℝ} (hM : M.PosDef) {ε : ℝ}
+    (hε : (M⁻¹).trace ≤ ε) : (M - ε⁻¹ • (1 : Matrix ι ι ℝ)).PosSemidef := by
+  have hH : M.IsHermitian := hM.isHermitian
+  have hspec : M = specMat hH hH.eigenvalues := eq_specMat hH 1 0 (by module) (fun j => by ring)
+  have hpos := (posDef_specMat_iff hH _).1 (hspec ▸ hM)
+  have hε' : ((specMat hH hH.eigenvalues)⁻¹).trace ≤ ε := by rwa [← hspec]
+  rw [eq_specMat hH (M := M - ε⁻¹ • 1) 1 (-ε⁻¹) (by module) (fun j => rfl),
+    posSemidef_specMat_iff]
+  intro j
+  have := inv_le_of_trace_inv_le hH hpos hε' j
+  linarith
+
 /-- A bounded upper potential keeps the eigenvalues at distance `1 / ε` below the barrier. -/
 private theorem posSemidef_of_upper {A : Matrix ι ι ℝ} {u ε : ℝ} (hu : (u • 1 - A).PosDef)
     (hε : ((u • 1 - A)⁻¹).trace ≤ ε) : ((u - ε⁻¹) • 1 - A).PosSemidef := by
-  have hA : A.IsHermitian := isHermitian_of_posDef_smul_sub hu
-  have hU : u • (1 : Matrix ι ι ℝ) - A = specMat hA (fun j => u - hA.eigenvalues j) :=
-    eq_specMat hA (-1) u (by module) (fun j => by ring)
-  have hpos := (posDef_specMat_iff hA _).1 (hU ▸ hu)
-  rw [hU] at hε
-  rw [eq_specMat hA (M := (u - ε⁻¹) • 1 - A) (-1) (u - ε⁻¹) (by module) (fun j => rfl),
-    posSemidef_specMat_iff]
-  intro j
-  have := inv_le_of_trace_inv_le hA hpos hε j
-  linarith
+  convert posSemidef_sub_inv_of_trace_inv_le hu hε using 1
+  module
 
 /-- A bounded lower potential keeps the eigenvalues at distance `1 / ε` above the barrier. -/
 private theorem posSemidef_of_lower {A : Matrix ι ι ℝ} {l ε : ℝ} (hl : (A - l • 1).PosDef)
     (hε : ((A - l • 1)⁻¹).trace ≤ ε) : (A - (l + ε⁻¹) • 1).PosSemidef := by
-  have hA : A.IsHermitian := isHermitian_of_posDef_sub hl
-  have hL : A - l • (1 : Matrix ι ι ℝ) = specMat hA (fun j => hA.eigenvalues j - l) :=
-    eq_specMat hA 1 (-l) (by module) (fun j => by ring)
-  have hpos := (posDef_specMat_iff hA _).1 (hL ▸ hl)
-  rw [hL] at hε
-  rw [eq_specMat hA (M := A - (l + ε⁻¹) • 1) 1 (-(l + ε⁻¹)) (by module) (fun j => rfl),
-    posSemidef_specMat_iff]
-  intro j
-  have := inv_le_of_trace_inv_le hA hpos hε j
-  linarith
+  convert posSemidef_sub_inv_of_trace_inv_le hl hε using 1
+  module
 
 end Barrier
 
