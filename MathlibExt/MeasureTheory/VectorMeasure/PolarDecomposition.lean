@@ -38,9 +38,11 @@ variable {X : Type*} [MeasurableSpace X]
  a complex measure and $μ$ a σ-finite positive measure on the same measurable space. If $c$
  vanishes on every measurable $μ$-null set, its density with respect to $μ$ is the complex
  function formed from the Radon–Nikodym derivatives of its real and imaginary parts: integrating
- that function on each measurable set gives the value of $c$ there. Axler, *Measure,
- Integration & Real Analysis*, §9B, result 9.36, p. 272 (the coordinate choice of density is
- the one in the proof, p. 274). -/
+ that function on each measurable set gives the value of $c$ there.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.36, p.
+272, https://measure.axler.net/. The coordinate choice of density is the one in the proof, p.
+274. -/
 theorem ComplexMeasure.withDensityᵥ_rnDeriv_eq (c : ComplexMeasure X) (μ : Measure X)
     [SigmaFinite μ] (hc : c ≪ᵥ μ.toENNRealVectorMeasure) : μ.withDensityᵥ (c.rnDeriv μ) = c := by
   have hr : c.re ≪ᵥ μ.toENNRealVectorMeasure := fun {_} hs ↦ congrArg Complex.re (hc hs)
@@ -81,7 +83,9 @@ private theorem exists_unit_density {E : Type*} [NormedAddCommGroup E] [NormedSp
 /-- **Sign density of a real measure.** On any measurable space, a real-valued signed
  measure $s$ has a measurable real density $h$ with respect to its total variation:
  $s(A)=\int_A h\,d|s|$ for each measurable $A$, and $|h(x)|=1$ at every point.
- Axler, *Measure, Integration & Real Analysis*, §9B, result 9.41(a), p. 274. -/
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.41(a), p.
+274, https://measure.axler.net/. -/
 theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
     ∃ h : X → ℝ, Measurable h ∧ (∀ x, |h x| = 1) ∧ s.variation.withDensityᵥ h = s := by
   let : IsFiniteMeasure s.variation := s.isFiniteMeasure_variation
@@ -91,8 +95,10 @@ theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
 /-- **Unit-circle density of a complex measure.** On any measurable space, a complex measure
  $c$ has a measurable complex density $h$ with respect to its total variation:
  $c(A)=\int_A h\,d|c|$ for each measurable $A$. The values $h(x)$ lie on the unit circle
- for every $x$, including on exceptional null sets. Axler, *Measure, Integration & Real
- Analysis*, §9B, result 9.41(b), p. 274. -/
+ for every $x$, including on exceptional null sets.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.41(b), p.
+274, https://measure.axler.net/. -/
 theorem ComplexMeasure.exists_unit_density_variation (c : ComplexMeasure X) :
     ∃ h : X → ℂ, Measurable h ∧ (∀ x, ‖h x‖ = 1) ∧ c.variation.withDensityᵥ h = c := by
   let : IsFiniteMeasure c.variation := c.isFiniteMeasure_variation
