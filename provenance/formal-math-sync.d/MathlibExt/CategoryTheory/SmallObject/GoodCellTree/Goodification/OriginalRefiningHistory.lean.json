@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/GoodCellTree/Goodification/OriginalRefiningHistory.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad13dfe3705b4a4f55378e94ec5449c014423d137ce3524eba7d64b5f1686f98", "rationale": "Documentation-only repair: State that the input is a compatible section on actual strictly earlier AFTER supports, assembled to BEFORE j with working-size colimits, not arbitrary predecessor data. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged. Also: proof refactor — share full AFTER prefix induction and preservation proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "8756610d0e87d052df8fd37c9999cd6da8222e99503eba6bd27aeacdd9385409"}
+  ]
+}
