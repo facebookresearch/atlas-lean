@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeInterval/Breusch/Upper.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33f4b32dd2d02ab8117c5b45c305ed22bd67f935185a832b679f0ba7583cb378", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor shared threshold and floor arguments in Breusch upper (quality pass); no statement or docstring changes.", "upstream_sha256": "2c94e8cc1ee7287fbdbe444982f8305d8fa0a4b1760e3d175d4795a3dc8ee36c"}
+  ]
+}
