@@ -414,8 +414,8 @@ theorem _root_.MathlibExt.Analysis.Gleason.euclidean_sum_single (v : EuclideanSp
     simp [Ne.symm hb]
   · simp
 
-/-- **`sesq` is the sesquilinear form of `polarMatrix`:** `sesq q u v = ⟨u, R v⟩`. Expand both
-slots in the standard basis. -/
+/-- **`sesq` is the sesquilinear form of `polarMatrix`:** `sesq q u v = ⟨u, polarMatrix q v⟩`.
+Expand both slots in the standard basis. -/
 theorem sesq_eq_dotProduct (u v : EuclideanSpace ℂ (Fin N)) :
     sesq q u v = star (⇑u) ⬝ᵥ (polarMatrix q *ᵥ (⇑v)) := by
   conv_lhs => rw [← euclidean_sum_single u, ← euclidean_sum_single v]

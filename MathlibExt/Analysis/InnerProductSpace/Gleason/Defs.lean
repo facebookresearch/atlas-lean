@@ -32,25 +32,12 @@ namespace MathlibExt.Analysis.GleasonWanted
 namespace Analysis
 
 /-!
-Gleason's theorem (1957).
+# Definitions for Gleason's theorem
 
-Let `H` be a complex Hilbert space of dimension at least `3`. Every non-negative function
-on the orthogonal projections of `H` that is countably additive on orthogonal families and
-sends the identity to `1` is given by `P ↦ Tr(ρ P)` for a unique density operator `ρ`
-(positive trace-class operator with trace `1`).
-
-This file states two versions:
-
-1. `gleason_theorem_finite`: `H` is finite-dimensional. The trace-class condition is
-   automatic, additivity on orthogonal pairs already implies countable additivity, and
-   the conclusion uses the standard finite trace `LinearMap.trace`.
-
-2. `gleason_theorem_separable`: `H` is separable. Stated in Gleason's original "frame
-   function on the unit sphere" form: a non-negative function on the unit sphere that
-   sums to `1` along every Hilbert basis is given by `x ↦ re ⟨x, ρ x⟩` for some positive
-   bounded operator `ρ`. (The Lean conclusion does not assert that `ρ` is trace-class
-   with `Tr ρ = 1`; stating that would require trace-class infrastructure not yet at
-   this Mathlib pin. It is recoverable by combining the conclusion with `f.basis_sum`.)
+The notions in the statements of Gleason's theorem (`Gleason/Finite.lean`,
+`Gleason/Separable.lean`): orthogonal projections, frame functions on the projections and on the
+unit sphere of a complex Hilbert space, and the real part of the trace of an operator on a
+finite-dimensional space.
 -/
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

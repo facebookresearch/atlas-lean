@@ -24,7 +24,7 @@ quadratic form of a positive operator on `M`.
 ## Main declarations
 
 * `SphereFrameFunction.quad`: the quadratic extension of `f`.
-* `range_add_of_isOrthProj`: the range of the sum of two orthogonal projections with `P Q = 0`
+* `IsOrthProj.range_add`: the range of the sum of two orthogonal projections with `P Q = 0`
   is the sum of their ranges.
 * `SphereFrameFunction.exists_isPositive_subspace`: the quadratic extension of `f` is the
   quadratic form of a positive operator on every finite-dimensional subspace of dimension at
@@ -47,8 +47,9 @@ open Submodule
 open scoped InnerProductSpace
 
 /-- The range of the rank-one projection onto a unit vector `u` is the line through `u`. -/
-theorem range_rankOne_self {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {u : E}
-    (hu : ‖u‖ = 1) : LinearMap.range (InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E) = ℂ ∙ u := by
+private theorem range_rankOne_self {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {u : E} (hu : ‖u‖ = 1) :
+    LinearMap.range (InnerProductSpace.rankOne ℂ u u : E →ₗ[ℂ] E) = ℂ ∙ u := by
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
     simpa [InnerProductSpace.rankOne_apply] using smul_mem _ (⟪u, x⟫_ℂ) (mem_span_singleton_self u)
@@ -64,7 +65,7 @@ open scoped InnerProductSpace ComplexOrder
 
 /-- If `P` and `Q` are orthogonal projections with `P Q = 0`, then the range of `P + Q` is the
 sum of the ranges of `P` and `Q`. -/
-theorem range_add_of_isOrthProj {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+theorem IsOrthProj.range_add {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] {P Q : E →L[ℂ] E} (hP : IsOrthProj P) (hQ : IsOrthProj Q)
     (hPQ : P * Q = 0) :
     LinearMap.range ((P + Q : E →L[ℂ] E) : E →ₗ[ℂ] E) =
@@ -99,7 +100,7 @@ theorem range_add_of_isOrthProj {E : Type*} [NormedAddCommGroup E] [InnerProduct
       simp [h1, h2]
 
 /-- If `P` and `Q` are orthogonal projections with `P Q = 0`, then `⟪P x, Q y⟫ = 0`. -/
-theorem inner_apply_eq_zero_of_isOrthProj {E : Type*} [NormedAddCommGroup E]
+theorem IsOrthProj.inner_apply_eq_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] {P Q : E →L[ℂ] E} (hP : IsOrthProj P)
     (hPQ : P * Q = 0) (x y : E) : ⟪P x, Q y⟫_ℂ = 0 := by
   have h := hP.2.isSymmetric x (Q y)
@@ -182,8 +183,8 @@ noncomputable def frameFunctionOn (M : Submodule ℂ H) [FiniteDimensional ℂ M
         (LinearMap.range (Q : M →ₗ[ℂ] M)).map M.subtype := by
       rw [isOrtho_iff_inner_eq]
       rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩ _ ⟨_, ⟨y, rfl⟩, rfl⟩
-      simpa [Submodule.coe_inner] using inner_apply_eq_zero_of_isOrthProj hP hPQ x y
-    rw [range_add_of_isOrthProj hP hQ hPQ, Submodule.map_sup, f.weight_sup hortho, add_div]
+      simpa [Submodule.coe_inner] using hP.inner_apply_eq_zero hPQ x y
+    rw [hP.range_add hQ hPQ, Submodule.map_sup, f.weight_sup hortho, add_div]
   normalized := by
     have : LinearMap.range ((1 : M →L[ℂ] M) : M →ₗ[ℂ] M) = ⊤ :=
       LinearMap.range_eq_top.mpr fun x => ⟨x, rfl⟩

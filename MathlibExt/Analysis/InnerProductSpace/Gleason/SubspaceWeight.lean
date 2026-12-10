@@ -191,8 +191,8 @@ theorem sum_eq_sum_of_span_eq {ι ι' : Type*} [Fintype ι] [Fintype ι'] {e : �
   linarith
 
 /-- **The weight of a subspace.** If `K` is spanned by a finite orthonormal family, `f.weight K`
-is the sum of `f` over such a family (by `sum_eq_sum_of_span_eq` it does not depend on the
-family); otherwise it is `0`. -/
+is the sum of `f` over such a family (in a separable space it does not depend on the family, by
+`sum_eq_sum_of_span_eq`); otherwise it is `0`. -/
 @[no_expose] noncomputable def weight (K : Submodule ℂ H) : ℝ :=
   open Classical in
   if h : ∃ (n : ℕ) (e : Fin n → H), Orthonormal ℂ e ∧ span ℂ (Set.range e) = K then

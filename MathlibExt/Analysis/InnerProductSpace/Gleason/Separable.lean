@@ -10,8 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `LeanEval/Analysis/Gleason.lean` (leanprover/lean-eval, https://github.com/leanprover/lean-eval),
-revision `38361be884302c7edce1908c4aef8296eb2cb27e`, problems `gleason_theorem_finite` and
-`gleason_theorem_separable` (submitter Kim Morrison).
+revision `38361be884302c7edce1908c4aef8296eb2cb27e`, problem `gleason_theorem_separable` (submitter
+Kim Morrison).
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 lean-eval ships no `NOTICE` file.
 Changes made: the statement and docstring of `gleason_theorem_separable` are moved here from
@@ -79,7 +79,7 @@ theorem exists_finiteDimensional_superset {V : Type*} [AddCommGroup V] [Module �
 
 /-- The norm of `a - b - I c + I d` is at most `a + b + c + d` for nonnegative reals
 `a, b, c, d`. -/
-theorem norm_polarization_le {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+private theorem norm_polarization_le {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hd : 0 ≤ d) :
     ‖(a : ℂ) - b - Complex.I * c + Complex.I * d‖ ≤ a + b + c + d := by
   calc ‖(a : ℂ) - b - Complex.I * c + Complex.I * d‖

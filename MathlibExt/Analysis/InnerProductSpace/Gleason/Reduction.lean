@@ -30,8 +30,8 @@ theorem.
   lemma:** for `N ≥ 3`, every projection package on `ℂᴺ` is `P ↦ Re Tr(ρ P)` for a unique density
   matrix `ρ`. The chain: A2 restricts the frame function to every completely real `3`-space
   (`isFrameFunction_realRestrict`); the core lemma makes each restriction a quadratic form;
-  `isRealPlaneRegular_of_triples` transports that to every completely real plane; A3
-  (`exists_isHermitian_of_isRealPlaneRegular`) produces the Hermitian matrix; the descent
+  `isRealPlaneRegular_of_triples` transports that to every completely real plane;
+  `exists_isHermitian_of_isRealPlaneRegular` produces the Hermitian matrix; the descent
   (`existsUnique_density_of_frame_quadratic`) makes it the unique density matrix.
 
 This file on its own claims nothing: the theorem's only hypothesis beyond `N ≥ 3` is `CoreLemma`,

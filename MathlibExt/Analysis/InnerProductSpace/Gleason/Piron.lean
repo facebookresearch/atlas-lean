@@ -64,7 +64,8 @@ namespace MathlibExt.Analysis.Gleason
 
 /-! ### The pole, latitudes, the coldest vector, descents -/
 
-/-- The latitude of `s` seen from the pole `p`: `cos² θ(p, s) = ⟪p, s⟫²`. -/
+/-- The latitude of `s` seen from the pole `p`: `⟪p, s⟫²`, which is `cos² θ(p, s)` for unit `p`
+and `s`. -/
 noncomputable def latitude (p s : EuclideanSpace ℝ (Fin 3)) : ℝ := ⟪p, s⟫_ℝ ^ 2
 
 /-- The closed northern hemisphere. -/

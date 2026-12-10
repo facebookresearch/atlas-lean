@@ -5,7 +5,8 @@ Authors: Zayn Blore
 
 Adapted from `CsdLean4/Mathlib/Analysis/InnerProductSpace/Gleason/Descent.lean` of
 https://github.com/zblore/csd-lean4 at revision 1cd5cbe8aa660f1611cf5705a19b37bd3596df2c.
-Changes: module paths and the namespace moved under `MathlibExt`; documentation edited.
+Changes: module paths and the namespace moved under `MathlibExt`; documentation edited;
+`eq_sum_eigenvalues_smul_rankOne` moved out of the `Matrix.IsHermitian` namespace.
 -/
 module
 
@@ -164,7 +165,7 @@ theorem quadraticForm_on_sphere_to_density {A : Matrix (Fin N) (Fin N) ℂ} (hA 
 
 /-- **Spectral resolution as a sum of rank-ones:** `A = ∑ᵢ λᵢ |bᵢ⟩⟨bᵢ|` over the eigenvector
 basis of a Hermitian matrix. -/
-theorem _root_.Matrix.IsHermitian.eq_sum_eigenvalues_smul_rankOne {A : Matrix (Fin N) (Fin N) ℂ}
+theorem eq_sum_eigenvalues_smul_rankOne {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) :
     A = ∑ i, hA.eigenvalues i • rankOne (hA.eigenvectorBasis i) := by
   calc A = A * ∑ i, rankOne (hA.eigenvectorBasis i) := by
@@ -225,7 +226,7 @@ theorem p_eq_re_trace {A : Matrix (Fin N) (Fin N) ℂ}
     exact hP.isSelfAdjoint.star_eq
   set b := hPh.eigenvectorBasis with hb
   set l := hPh.eigenvalues with hl
-  have hspec : P = ∑ i, l i • rankOne (b i) := hPh.eq_sum_eigenvalues_smul_rankOne
+  have hspec : P = ∑ i, l i • rankOne (b i) := eq_sum_eigenvalues_smul_rankOne hPh
   have hl01 : ∀ i, l i = 0 ∨ l i = 1 := eigenvalues_eq_zero_or_one hP hPh
   have hunit : ∀ i, ‖b i‖ = 1 := b.orthonormal.norm_eq_one
   have hsum : OP.p P = ∑ i, l i * OP.frame (b i) := by

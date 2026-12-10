@@ -38,7 +38,7 @@ For a projection package `OP` with frame function `f = OP.frame`:
 * `ProjectionPackage.isQuadraticLike_ext` — the degree-2 extension `ext f v = ‖v‖² f (v/‖v‖)`
   satisfies the parallelogram law on all of `ℂᴺ` (any two vectors lie in a complex plane), so
   the Jordan–von Neumann engine (`Gleason/Polarization.lean`) applies;
-* `ProjectionPackage.exists_isHermitian_of_isRealPlaneRegular` — **A3**: a Hermitian `A` with
+* `ProjectionPackage.exists_isHermitian_of_isRealPlaneRegular` — a Hermitian `A` with
   `f v = Re ⟪v, A v⟫` on the unit sphere;
 * `ProjectionPackage.isRealPlaneRegular_of_triples` — the bridge from what Gleason's core lemma
   delivers through A2 (a symmetric `3 × 3` form on every completely real `3`-space, `N ≥ 3`) to
@@ -508,7 +508,7 @@ theorem ext_parallelogram (hreg : IsRealPlaneRegular OP.frame) (u v : EuclideanS
 theorem isQuadraticLike_ext (hreg : IsRealPlaneRegular OP.frame) : IsQuadraticLike OP.ext :=
   ⟨OP.ext_smul, OP.ext_parallelogram hreg, OP.ext_nonneg, OP.ext_le_normSq⟩
 
-/-- **A3 — the complex reduction.** A frame function that is regular on every completely
+/-- **The complex reduction.** A frame function that is regular on every completely
 real plane is the quadratic form of a Hermitian matrix on the unit sphere. -/
 theorem exists_isHermitian_of_isRealPlaneRegular (hreg : IsRealPlaneRegular OP.frame) :
     ∃ A : Matrix (Fin N) (Fin N) ℂ, A.IsHermitian ∧

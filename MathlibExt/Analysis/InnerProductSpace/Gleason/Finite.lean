@@ -10,8 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `LeanEval/Analysis/Gleason.lean` (leanprover/lean-eval, https://github.com/leanprover/lean-eval),
-revision `38361be884302c7edce1908c4aef8296eb2cb27e`, problems `gleason_theorem_finite` and
-`gleason_theorem_separable` (submitter Kim Morrison).
+revision `38361be884302c7edce1908c4aef8296eb2cb27e`, problem `gleason_theorem_finite` (submitter
+Kim Morrison).
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 lean-eval ships no `NOTICE` file.
 Changes made: the statement and docstring of `gleason_theorem_finite` are moved here from
