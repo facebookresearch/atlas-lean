@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MinimumConditionCountableKourovka9Problem79Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4baf2df703c89dcdc7d03069394c526b7edde1cc6e3c64bc807be2023197dfa5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "54835780df057ef935b055015b89d7fc18d7e7542558980ca0dbac054c7bdcfe"}
-  ]
-}

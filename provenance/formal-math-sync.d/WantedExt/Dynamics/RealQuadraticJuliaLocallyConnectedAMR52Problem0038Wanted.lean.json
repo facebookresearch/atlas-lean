@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/RealQuadraticJuliaLocallyConnectedAMR52Problem0038Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ca0984988b96af73164fd582439b1560d1ddcbf4f51d8ce3efbde60f5e3c87f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5a4667051b886613a911725286fc23632170fb154792ef28590ab45cb8ccc093"}
-  ]
-}
