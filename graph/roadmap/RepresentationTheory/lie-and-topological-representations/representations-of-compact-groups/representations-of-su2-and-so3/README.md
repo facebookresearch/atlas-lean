@@ -1,6 +1,6 @@
 # Continuous representations of SU(2) and SO(3)
 
-Finite-dimensional continuous complex representations of either group are completely reducible, as in [Unitary representations of locally compact groups and representations of compact groups](../../unitary-representations-and-representations-of-compact-groups.md). The nonnegative index $n$ labels the degree of a symmetric power for $\mathrm{SU}(2)$. On passing to the rotation group only $n=2\ell$ survives. The two angle parameters below distinguish a diagonal eigenangle from the rotation angle in three dimensions.
+Throughout, $V$ is a finite-dimensional complex vector space, and a representation of $G$ on $V$ is a continuous homomorphism $G\to\mathrm{GL}(V)$ (Teleman, Definition 19.1, p. 43). For both groups, every such representation decomposes into irreducibles (Etingof, Corollary 35.2, p. 176). The nonnegative index $n$ labels the degree of a symmetric power for $\mathrm{SU}(2)$. On passing to the rotation group only $n=2\ell$ survives. The two angle parameters below distinguish a diagonal eigenangle from the rotation angle in three dimensions.
 
 - [From continuous SU(2) representations to complex sl₂-modules](differentiation.md)
 - [The irreducible continuous representations of SU(2)](su2-classification.md)

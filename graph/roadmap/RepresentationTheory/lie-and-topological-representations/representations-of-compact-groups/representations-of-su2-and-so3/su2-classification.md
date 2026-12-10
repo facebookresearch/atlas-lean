@@ -10,17 +10,18 @@ For $n\ge0$, let $V_n=\operatorname{Sym}^n(\mathbb C^2)$ for the defining action
 - [Binary forms of degree n](../../../../NumberTheory/modular-forms-q-series/modular-forms/eichler-integrals/binary-form.md)
 - [Irreducible representations into $\mathrm{GL}_n(\mathbb{C})$](../../groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md)
 - [Equivalent representations into $\mathrm{GL}_n(\mathbb{C})$](../../groups-with-one-irreducible-representation-in-ea/is-equivalent-rep.md)
-- [Continuous semilinear representation](../../is-continuous-semilinear-representation.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
-- [From continuous SU(2) representations to complex sl₂-modules](differentiation.md)
+- [The SU(2) character at eigenangle θ](su2-character.md)
 - [Unitary representations of locally compact groups and representations of compact groups](../../unitary-representations-and-representations-of-compact-groups.md)
 - [The special unitary group is compact](../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-unitary-group.md)
 
 ## Expansion
 
-Attach the classification of the irreducible complex $\mathfrak{sl}_2$-modules by homogeneous degree (Etingof, Theorem 11.16(i,iii)).
+Attach the Weyl integration formula for $\mathrm{SU}(2)$ and the character-norm criterion for irreducibility (Teleman, Theorem 20.9, pp. 49–50, and Corollary 19.6, p. 44).
 
 ## Sources
 
