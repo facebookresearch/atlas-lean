@@ -463,8 +463,8 @@ private theorem transfer {m : ℕ} {φ ψ : ℝ × (Fin m → ℝ) → ℝ}
 
 end Proofs
 
-/-- **The weighted least-squares dating criterion has at most one minimizer** (To, Jung, Lycett
-and Gascuel 2016). Let $n \ge 2$, $s \ge 1$ and $c > 0$, let $b_i \ge 0$ for
+/-- **The weighted least-squares dating criterion has at most one minimizer with a positive rate**
+(To, Jung, Lycett and Gascuel 2016). Let $n \ge 2$, $s \ge 1$ and $c > 0$, let $b_i \ge 0$ for
 $2 \le i \le 2n - 1$, let every node $i \in \{2, \dots, 2n - 1\}$ have its parent $a(i)$ among the
 internal nodes $1, \dots, n - 1$, let every internal node reach the root $1$ by iterating $a$, and
 let two tip dates differ. Write $\varphi(\omega, t)$ for `wlsDatingCriterion`, $\psi(\omega, \beta)$
