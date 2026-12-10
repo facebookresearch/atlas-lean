@@ -19,6 +19,7 @@ import Mathlib.Geometry.Euclidean.Projection
 
 We prove the constancy of the product of the focal pedal distances over all periodic orbits
 with a fixed confocal elliptic caustic.
+UnsolvedMath record `AMR-050-0031`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

@@ -26,6 +26,10 @@ Laguerre expression is `-x⁴ - 11 * x² - 4`, which is everywhere negative.
 * O. Katkova, M. Tyaglov, and A. Vishnyakova, *Some generalizations of the Hawaii conjecture
   and beyond*, Complex Anal. Oper. Theory 19 (2025), Proposition 2.11 and Section 3.
   <https://doi.org/10.1007/s11785-025-01664-z>
+
+Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
+1 (2015), arXiv:1503.05295, Conjecture 12 (B. Shapiro). UnsolvedMath record UM-02200019
+(`AMR-021-0019`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

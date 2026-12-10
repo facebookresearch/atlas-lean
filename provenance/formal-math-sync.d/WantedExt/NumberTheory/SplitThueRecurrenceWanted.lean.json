@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SplitThueRecurrenceWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "66953ceb91d0cdf8bf28c3cf923690836a474e1a0f619612a1cc04f9197d2b72", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #987); require half-unit proximity in the root growth statement so adjacent integer centres cannot admit swapped labels. Apply the same half-unit matching condition to the asymptotic labelling in Lemma 1 and the determinant bound in Lemma 3, excluding swaps of roots near adjacent centres. Also: State the positive dominant-root hypothesis for the auxiliary estimates in Hilgart’s Lemmas 1–3, without changing the family or the main theorem. Also: Move the proved `splitThue_recurrence_roots_growth` to MathlibExt/NumberTheory/SplitThueRecurrenceSplitThueRecurrenceRootsGrowth.lean and re-export it here.", "upstream_sha256": "67dafa4b1c608665b36298a846b7973eee44b6b572b874645efdf0af97137ca6"}
-  ]
-}
