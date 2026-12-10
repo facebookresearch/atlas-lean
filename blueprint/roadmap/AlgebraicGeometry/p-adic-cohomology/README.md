@@ -5,3 +5,5 @@ Cohomology of schemes and p-adic formal schemes in characteristic p and mixed ch
 - [Transition maps of finite tensor products of Breuil–Kisin lines](finite-tensor-transition.md)
 - [Crystalline Dieudonné modules of p-divisible groups](crystalline-dieudonn-modules-of-p-divisible-grou/README.md)
 - [Composition law for Galois operators on the pro-étale cohomology of the geometric fibre](etale-galois-mul.md)
+- [Global differentials of an abelian variety embed into the Hodge–Tate periods of its Tate module](injection-of-differentials-into-hodge-tate-periods.md)
+- [Hodge–Tate dimensions of the Tate module of an abelian variety](hodge-tate-dimensions-of-the-tate-module-of-an-abelian-variety.md)
