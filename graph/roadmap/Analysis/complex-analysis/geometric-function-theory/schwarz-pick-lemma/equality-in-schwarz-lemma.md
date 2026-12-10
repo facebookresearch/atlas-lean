@@ -13,6 +13,7 @@ Let $D=\{z\in\mathbb C:|z|<1\}$. Let $f:D\to\mathbb C$ have a complex derivative
 ## Proof depends on
 
 - [The divided differences of a holomorphic function are holomorphic](../../cauchy-theory/isolated-singularities/differentiable-on-iterate-dslope.md): the first divided difference at zero is $f(z)/z$ away from zero and $f'(0)$ at zero.
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../cauchy-theory/isolated-singularities/riemann-removable-singularity.md): the quotient tends to $f'(0)$ at zero; Ash and Novinger apply the continuous-extension form, Corollary 2.2.13, p. 14.
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../cauchy-theory/maximum-modulus-principle.md): applied to the extended quotient at a point where its modulus is one.
 
 ## Expansion
