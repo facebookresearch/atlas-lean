@@ -4,6 +4,8 @@ Distributions of statistics of random discrete objects, including quasi-powers, 
 
 - [Gaussian and discrete schemas](gaussian-and-discrete-schemas/README.md)
 
+- [Large deviations and fractional profiles](large-deviations-and-fractional-profiles/README.md)
+
 ## Related topics
 
 - [Local de Moivre–Laplace theorem for a fair coin](../../../../Probability/central-limit-theorems/local-de-moivre-laplace-theorem/README.md)
