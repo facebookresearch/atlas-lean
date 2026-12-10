@@ -27,3 +27,5 @@ example : ∀ q ∈ ({(1, 1, 1)} : Finset (ℤ × ℤ × ℤ)),
 
 example := dominatingIntegral_le_threeIntegrals {(1, 1, 1)} (d := 3) (by norm_num) (by simp)
   (M := 1) one_pos (U := 1) one_pos (σ := 2) one_lt_two
+
+#check @MetaMathlibExt.dominatingIntegral_le_threeIntegrals_of_reducedForms

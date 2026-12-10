@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BraidDerivedNotCommutatorKourovka6Problem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b283ab7cbbe9ab59677ce9a44cf53000a25821ff18fee000d30f5ee9ee5b70eb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "833395f8c5c80829c72d96becbd538c66f3e7461541bd9adfa1b39bf3a140ccd"}
-  ]
-}

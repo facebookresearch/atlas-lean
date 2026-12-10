@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SimpleFinitelyGeneratedRightOrderableKourovka16Problem50Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a42a2fde8a386679c41a001991bebbbf93d15a7ecb4108fe7de450ba48a2ca1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6923bdc68516f0f3a9d345956bbcd2dd1f77d5fe928372cff9b4323b8185f814"}
-  ]
-}

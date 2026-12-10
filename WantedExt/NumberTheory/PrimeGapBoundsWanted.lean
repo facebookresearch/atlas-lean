@@ -11,7 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.HardyLittlewoodPrimeTuple
 public import MathlibExt.NumberTheory.PrimeGapLiminf
-public import WantedExt.NumberTheory.PrimeGapBoundsHypotheses
+public import MathlibExt.NumberTheory.PrimeGapBoundsHypothesesDefs
 
 /-!
 # Bounded prime-gap literature requests

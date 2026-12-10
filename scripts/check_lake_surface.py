@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep the archived v1 package outside the root Lake build graph."""
+"""Keep the root Lake build graph to its libraries, globs and pins."""
 
 from __future__ import annotations
 
@@ -252,7 +252,7 @@ def main() -> None:
             fail(f"{name} must use only its matching source glob")
 
     check_manifest()
-    print("ok [build surface]: archived v1 is outside the root Lake build graph.")
+    print("ok [build surface]: the root Lake build graph is the approved one.")
 
 
 if __name__ == "__main__":
