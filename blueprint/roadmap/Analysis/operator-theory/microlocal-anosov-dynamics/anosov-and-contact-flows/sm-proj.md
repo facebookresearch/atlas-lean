@@ -1,3 +1,4 @@
-# Sm Proj
+# Projection of the unit tangent bundle
 
-Projection `π : SM → M` from the unit tangent bundle to its base manifold.
+The projection $\pi : SM \to M$ from the unit
+tangent bundle $SM$ to its base manifold $M$.

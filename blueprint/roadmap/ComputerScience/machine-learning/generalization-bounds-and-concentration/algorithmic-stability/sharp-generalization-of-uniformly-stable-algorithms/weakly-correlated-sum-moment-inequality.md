@@ -8,12 +8,6 @@ $$
 
 where $\|Y\|_p = (\mathbb{E}|Y|^p)^{1/p}$ is allowed to take the value $+\infty$, so the bound also asserts finiteness. For $n=0$, the sum is empty and $\lceil\log_2 n\rceil$ is defined to be zero.
 
-## Expansion
-
-Proof prerequisites:
-
-- [Moment form of the bounded differences inequality](bounded-differences-moment-inequality.md)
-
 ## Sources
 
 - O. Bousquet, Y. Klochkov, N. Zhivotovskiy, "Sharper Bounds for Uniformly Stable Algorithms", COLT (2020), arXiv:1910.07833, Theorem 4.

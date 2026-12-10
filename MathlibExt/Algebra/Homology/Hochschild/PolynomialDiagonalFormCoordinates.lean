@@ -12,6 +12,7 @@ module
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialDifferentialFormComplexComparison
 public import MathlibExt.RingTheory.MvPolynomial.EnvelopingDiagonalCotangentLifts
 public import MathlibExt.LinearAlgebra.ExteriorPower.Semilinear
+public import MathlibExt.Algebra.Module.CommutingOpposite
 
 /-!
 # Cotangent coordinates of polynomial diagonal Koszul wedges
@@ -55,7 +56,8 @@ def diagonalCotangentSemilinearSingle (i : σ) :
 multiplication map. The semilinear map C : ⊕ᵢ∈σ E·eᵢ → Ω¹_{A/k} sends a finitely supported
 family x to ∑ᵢ μ(xᵢ)·dXᵢ. Its scalar map is μ : E → A. -/
 def diagonalCotangentSemilinearMap :
-    (σ →₀ MvPolynomial.PolynomialEnveloping k σ) →ₛₗ[(MvPolynomial.diagonalMultiplication k σ).toRingHom]
+    (σ →₀ MvPolynomial.PolynomialEnveloping k σ) →ₛₗ[(MvPolynomial.diagonalMultiplication k
+      σ).toRingHom]
       KaehlerDifferential k (MvPolynomial σ k) :=
   Finsupp.lsum ℕ (diagonalCotangentSemilinearSingle k σ)
 
@@ -183,10 +185,10 @@ A-bimodule. The degree-n coefficient-form equivalence sends m ⊗_E(e·(e_{a(0)}
 (μ(e)·m) ⊗_A(dX_{a(0)}∧…∧dX_{a(n−1)}), for m ∈ M, e ∈ E and a : Fin n → σ. -/
 theorem symmetricCoefficientFormDegreeEquiv_mk_smul_basis
     (n : ℕ) (m : M) (e : MvPolynomial.PolynomialEnveloping k σ) (a : Fin n → σ) :
-    letI := Symmetric.opModule (MvPolynomial σ k) M
-    letI := Symmetric.actionsComm (MvPolynomial σ k) M
-    letI := Symmetric.kOpComm k (MvPolynomial σ k) M
-    letI := Symmetric.kOpTower k (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -199,10 +201,10 @@ theorem symmetricCoefficientFormDegreeEquiv_mk_smul_basis
       (MvPolynomial.diagonalMultiplication k σ e • m) ⊗ₜ[MvPolynomial σ k]
         exteriorPower.ιMulti (MvPolynomial σ k) n
           (fun j => KaehlerDifferential.D k (MvPolynomial σ k) (MvPolynomial.X (a j))) := by
-  letI := Symmetric.opModule (MvPolynomial σ k) M
-  letI := Symmetric.actionsComm (MvPolynomial σ k) M
-  letI := Symmetric.kOpComm k (MvPolynomial σ k) M
-  letI := Symmetric.kOpTower k (MvPolynomial σ k) M
+  letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
+  letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
+  letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
   letI : Module k
       (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -221,10 +223,10 @@ A-bimodule. For m ∈ M and a : Fin n → σ, the degree-n coefficient-form equi
 ⊗_E(e_{a(0)}∧…∧e_{a(n−1)}) to m ⊗_A(dX_{a(0)}∧…∧dX_{a(n−1)}). -/
 theorem symmetricCoefficientFormDegreeEquiv_mk_basis
     (n : ℕ) (m : M) (a : Fin n → σ) :
-    letI := Symmetric.opModule (MvPolynomial σ k) M
-    letI := Symmetric.actionsComm (MvPolynomial σ k) M
-    letI := Symmetric.kOpComm k (MvPolynomial σ k) M
-    letI := Symmetric.kOpTower k (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -247,26 +249,27 @@ m ⊗_A ∧ⁿC(x), where C is the μ-semilinear cotangent coordinate map. -/
 theorem symmetricCoefficientFormDegreeEquiv_mk
     (n : ℕ) (m : M)
     (x : ⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :
-    letI := Symmetric.opModule (MvPolynomial σ k) M
-    letI := Symmetric.actionsComm (MvPolynomial σ k) M
-    letI := Symmetric.kOpComm k (MvPolynomial σ k) M
-    letI := Symmetric.kOpTower k (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
       Module.compHom _ (algebraMap k (MvPolynomial.PolynomialEnveloping k σ))
     symmetricCoefficientFormDegreeEquiv k σ M n
       (TensorProduct.Balanced.mk k (MvPolynomial.PolynomialEnveloping k σ) M
-        (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) m x) =
+        (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k
+          σ)) m x) =
       m ⊗ₜ[MvPolynomial σ k]
         exteriorPower.mapSemilinear (MvPolynomial.diagonalMultiplication k σ).toRingHom
           (diagonalCotangentSemilinearMap k σ) n x := by
   classical
   letI : LinearOrder σ := linearOrderOfSTO WellOrderingRel
-  letI := Symmetric.opModule (MvPolynomial σ k) M
-  letI := Symmetric.actionsComm (MvPolynomial σ k) M
-  letI := Symmetric.kOpComm k (MvPolynomial σ k) M
-  letI := Symmetric.kOpTower k (MvPolynomial σ k) M
+  letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
+  letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
+  letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
   letI : Module k
       (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -281,12 +284,14 @@ theorem symmetricCoefficientFormDegreeEquiv_mk
   let L :
       (⋀[MvPolynomial.PolynomialEnveloping k σ]^n
         (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) →ₗ[k]
-          M ⊗[MvPolynomial σ k] (⋀[MvPolynomial σ k]^n (KaehlerDifferential k (MvPolynomial σ k))) :=
+          M ⊗[MvPolynomial σ k] (⋀[MvPolynomial σ k]^n (KaehlerDifferential k (MvPolynomial σ
+            k))) :=
     S.toLinearMap.comp q
   let T :
       (⋀[MvPolynomial.PolynomialEnveloping k σ]^n
         (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) →ₗ[k]
-          M ⊗[MvPolynomial σ k] (⋀[MvPolynomial σ k]^n (KaehlerDifferential k (MvPolynomial σ k))) :=
+          M ⊗[MvPolynomial σ k] (⋀[MvPolynomial σ k]^n (KaehlerDifferential k (MvPolynomial σ
+            k))) :=
     t.comp G
   have hSourceValue
       (y : ⋀[MvPolynomial.PolynomialEnveloping k σ]^n
@@ -323,7 +328,8 @@ theorem symmetricCoefficientFormDegreeEquiv_mk
       | add a a' ha ha' => simp only [map_add, ha, ha']
       | single s e =>
           rw [Finsupp.linearCombination_single]
-          simp only [b, exteriorPower.coe_basis, exteriorPower.ιMulti_family, Finsupp.coe_basisSingleOne]
+          simp only [b, exteriorPower.coe_basis, exteriorPower.ιMulti_family,
+            Finsupp.coe_basisSingleOne]
           let a : Fin n → σ := fun j => Set.powersetCard.ofFinEmbEquiv.symm s j
           let w : ⋀[MvPolynomial.PolynomialEnveloping k σ]^n
               (σ →₀ MvPolynomial.PolynomialEnveloping k σ) :=
@@ -374,10 +380,10 @@ A-bimodule. For a : Fin n → (⊕ᵢE·eᵢ) and m ∈ M, the coefficient-form 
 ⊗_E(a₀∧…∧aₙ₋₁) to m ⊗_A(C(a₀)∧…∧C(aₙ₋₁)), where C(x) = ∑ᵢ μ(xᵢ)·dXᵢ. -/
 theorem symmetricCoefficientFormDegreeEquiv_mk_ιMulti
     (n : ℕ) (m : M) (a : Fin n → (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :
-    letI := Symmetric.opModule (MvPolynomial σ k) M
-    letI := Symmetric.actionsComm (MvPolynomial σ k) M
-    letI := Symmetric.kOpComm k (MvPolynomial σ k) M
-    letI := Symmetric.kOpTower k (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=

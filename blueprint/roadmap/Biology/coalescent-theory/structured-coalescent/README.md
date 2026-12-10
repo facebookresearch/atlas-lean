@@ -65,3 +65,11 @@
 - [Scattering and collecting phases of the many-demes coalescent](many-demes-scattering-collecting-phases.md)
 - [Isolation with migration: piecewise structured histories and gene-tree likelihoods](isolation-with-migration-and-population-splits.md)
 - [Exact structured-coalescent likelihood and its approximations](exact-versus-approximate-structured-likelihood.md)
+
+## A weak law for lengths of coalescing Brownian paths
+
+- [Proper Length regular](proper-length-regular.md)
+- [Interior branch mean](interior-branch-mean.md)
+- [Edge branch mean](edge-branch-mean.md)
+- [Edge Length negligible](edge-length-negligible.md)
+- [Weak law for the site frequency spectrum of coalescing Brownian motion](total-length-weak-law.md)

@@ -10,6 +10,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.SymmetricNaturality
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public import MathlibExt.AlgebraicTopology.SimplicialObject.HomOfComponents
 public import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 
@@ -70,16 +72,18 @@ Here δᵢ are the coefficient-bar faces, including both endpoint actions and th
 multiplications. -/
 theorem coefficientBarMapComponent_face (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) (n : ℕ) (i : Fin (n + 2)) :
-    coefficientBarMapComponent.{u, v, v', z} g f (n + 1) ≫ (coefficientBar.{u, v', max u v v' z} k B N).δ i =
-      (coefficientBar.{u, v, max u v v' z} k A M).δ i ≫ coefficientBarMapComponent.{u, v, v', z} g f n := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
-  let := opModule B N
-  let := actionsComm B N
-  let := kOpComm k B N
-  let := kOpTower k B N
+    coefficientBarMapComponent.{u, v, v', z} g f (n + 1) ≫ (coefficientBar.{u, v', max u v v' z} k B
+        N).δ i =
+      (coefficientBar.{u, v, max u v v' z} k A M).δ i ≫ coefficientBarMapComponent.{u, v, v', z} g f
+          n := by
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   have h : ModuleCat.ofHom
         (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f (n + 1)) ≫
       rawFace k B N n i = rawFace k A M n i ≫ ModuleCat.ofHom
@@ -93,26 +97,26 @@ theorem coefficientBarMapComponent_face (g : A →ₐ[k] B) (f : M →ₗ[k] N)
 
 private theorem linearMap_degeneracy_comm (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (n : ℕ) (i : Fin (n + 1)) :
-    letI := opModule A M
-    letI := actionsComm A M
-    letI := kOpComm k A M
-    letI := kOpTower k A M
-    letI := opModule B N
-    letI := actionsComm B N
-    letI := kOpComm k B N
-    letI := kOpTower k B N
+    letI := Module.oppositeOfCommutingAction A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+    letI := Module.oppositeOfCommutingAction B N
+    letI := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+    letI := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
     (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f (n + 1)).comp
         (ModuleCat.Algebra.Hochschild.degeneracy k A M n i).hom =
       (ModuleCat.Algebra.Hochschild.degeneracy k B N n i).hom.comp
         (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n) := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
-  let := opModule B N
-  let := actionsComm B N
-  let := kOpComm k B N
-  let := kOpTower k B N
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a
   simp only [LinearMap.comp_apply]
@@ -138,16 +142,18 @@ the algebra tail, so unitality g(1)=1 proves this square without a coefficient a
 premise. -/
 theorem coefficientBarMapComponent_degeneracy (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (n : ℕ) (i : Fin (n + 1)) :
-    coefficientBarMapComponent.{u, v, v', z} g f n ≫ (coefficientBar.{u, v', max u v v' z} k B N).σ i =
-      (coefficientBar.{u, v, max u v v' z} k A M).σ i ≫ coefficientBarMapComponent.{u, v, v', z} g f (n + 1) := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
-  let := opModule B N
-  let := actionsComm B N
-  let := kOpComm k B N
-  let := kOpTower k B N
+    coefficientBarMapComponent.{u, v, v', z} g f n ≫ (coefficientBar.{u, v', max u v v' z} k B N).σ
+        i =
+      (coefficientBar.{u, v, max u v v' z} k A M).σ i ≫ coefficientBarMapComponent.{u, v, v', z} g f
+          (n + 1) := by
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   have h : ModuleCat.ofHom
         (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n) ≫
       ModuleCat.Algebra.Hochschild.degeneracy k B N n i =
@@ -182,7 +188,8 @@ coordinates. -/
 @[simp]
 theorem coefficientBarMap_app_mk (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) (n : ℕ) :
-    (coefficientBarMap.{u, v, v', z} g f hf).app (op ⦋n⦌) = coefficientBarMapComponent.{u, v, v', z} g f n :=
+    (coefficientBarMap.{u, v, v', z} g f hf).app (op ⦋n⦌) = coefficientBarMapComponent.{u, v, v', z}
+        g f n :=
   SimplicialObject.homOfComponents_app_mk (coefficientBarMapComponent.{u, v, v', z} g f)
     (fun {n} i => coefficientBarMapComponent_face.{u, v, v', z} g f hf n i)
     (fun {n} i => coefficientBarMapComponent_degeneracy.{u, v, v', z} g f n i) n
@@ -195,14 +202,14 @@ C(B,N) of ℕ-indexed Hochschild chain complexes. Symmetry supplies the right-ac
 from the stated left-action law. -/
 def coefficientChainMap (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) : chainComplex k A M ⟶ chainComplex k B N := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
-  let := opModule B N
-  let := actionsComm B N
-  let := kOpComm k B N
-  let := kOpTower k B N
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   exact ModuleCat.Algebra.Hochschild.map.{u, v, v', z} g.toNonUnitalAlgHom f hf
     (rightAction_compatibility g.toNonUnitalAlgHom f hf)
 
@@ -229,11 +236,14 @@ theorem coefficientChainMap_comp_chainComplexIso (g : A →ₐ[k] B) (f : M →�
     (hf : ∀ a m, f (a • m) = g a • f m) :
     coefficientChainMap.{u, v, v', z} g f hf ≫ (chainComplexIso.{u, v', max u v v' z} k B N).hom =
       (chainComplexIso.{u, v, max u v v' z} k A M).hom ≫
-        (AlgebraicTopology.alternatingFaceMapComplex _).map (coefficientBarMap.{u, v, v', z} g f hf) := by
+        (AlgebraicTopology.alternatingFaceMapComplex _).map (coefficientBarMap.{u, v, v', z} g f hf)
+            := by
   apply HomologicalComplex.hom_ext
   intro n
-  change (coefficientChainMap.{u, v, v', z} g f hf).f n ≫ (coefficientBarObjIso.{u, v', max u v v' z} k B N n).inv =
-    (coefficientBarObjIso.{u, v, max u v v' z} k A M n).inv ≫ (coefficientBarMap.{u, v, v', z} g f hf).app (op ⦋n⦌)
+  change (coefficientChainMap.{u, v, v', z} g f hf).f n ≫ (coefficientBarObjIso.{u, v', max u v v'
+      z} k B N n).inv =
+    (coefficientBarObjIso.{u, v, max u v v' z} k A M n).inv ≫ (coefficientBarMap.{u, v, v', z} g f
+        hf).app (op ⦋n⦌)
   rw [coefficientChainMap_f.{u, v, v', z}, coefficientBarMap_app_mk.{u, v, v', z}]
   change ModuleCat.ofHom (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n) ≫
       (coefficientBarObjIso.{u, v', max u v v' z} k B N n).inv =
@@ -254,14 +264,14 @@ normalizedCoefficientMap : C̄(A,M) → C̄(B,N). -/
 def normalizedCoefficientMap (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) :
     normalizedChainComplex k A M ⟶ normalizedChainComplex k B N := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
-  let := opModule B N
-  let := actionsComm B N
-  let := kOpComm k B N
-  let := kOpTower k B N
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   exact (ModuleCat.Algebra.Hochschild.normalizationIso k A M).inv ≫
     AlgebraicTopology.NormalizedQuotient.map (coefficientBarMap.{u, v, v', z} g f hf) ≫
       (ModuleCat.Algebra.Hochschild.normalizationIso k B N).hom
@@ -274,16 +284,18 @@ normalizedCoefficientMap, then π_A ≫ F̄ = F ≫ π_B as chain maps. -/
 @[reassoc]
 theorem normalizationProjection_coefficientMap (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) :
-    normalizationProjection.{u, v, max u v v' z} k A M ≫ normalizedCoefficientMap.{u, v, v', z} g f hf =
-      coefficientChainMap.{u, v, v', z} g f hf ≫ normalizationProjection.{u, v', max u v v' z} k B N := by
-  let := opModule A M
-  let := actionsComm A M
-  let := kOpComm k A M
-  let := kOpTower k A M
-  let := opModule B N
-  let := actionsComm B N
-  let := kOpComm k B N
-  let := kOpTower k B N
+    normalizationProjection.{u, v, max u v v' z} k A M ≫ normalizedCoefficientMap.{u, v, v', z} g f
+        hf =
+      coefficientChainMap.{u, v, v', z} g f hf ≫ normalizationProjection.{u, v', max u v v' z} k B N
+          := by
+  let := Module.oppositeOfCommutingAction A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   let F := AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v v' z} k)
   let X : SimplicialObject (ModuleCat.{max u v v' z} k) :=
     coefficientBar.{u, v, max u v v' z} k A M
@@ -361,7 +373,8 @@ theorem diagonalChainMap_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
         ULift.{max u v v' z} A →ₗ[k] ULift.{max u v v' z} B)
       (regularCoefficientMap_smul.{u, v, v', max u v v' z, max u v v' z}
           g.toNonUnitalAlgHom)).app (op ⦋n⦌) ⊗ₘ
-      (coefficientBarMap.{u, v, v', z} g f hf).app (op ⦋n⦌)) ≫ diagonalComponent.{u, v', max u v v' z} k B N n =
+      (coefficientBarMap.{u, v, v', z} g f hf).app (op ⦋n⦌)) ≫ diagonalComponent.{u, v', max u v v'
+          z} k B N n =
     diagonalComponent.{u, v, max u v v' z} k A M n ≫ ModuleCat.ofHom
       (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n)
   have h :
@@ -469,11 +482,13 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
         (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
           (coefficientBar.{u, v', max u v v' z} k B N) =
     AlgebraicTopology.EilenbergZilber.alternatingPairing
-      (coefficientBar.{u, v, max u v v' z} k A (ULift.{max u v v' z} A)) (coefficientBar.{u, v, max u v v' z} k A M) ≫
+      (coefficientBar.{u, v, max u v v' z} k A (ULift.{max u v v' z} A)) (coefficientBar.{u, v, max
+          u v v' z} k A M) ≫
         F.map (bR ⊗ₘ bM) :=
     AlgebraicTopology.EilenbergZilber.alternatingPairing_naturality bR bM
   have hDiagonal : F.map (bR ⊗ₘ bM) ≫ diagonalChainMap.{u, v', max u v v' z} k B N =
-      diagonalChainMap.{u, v, max u v v' z} k A M ≫ fM := diagonalChainMap_naturality.{u, v, v', z} g f hf
+      diagonalChainMap.{u, v, max u v v' z} k A M ≫ fM := diagonalChainMap_naturality.{u, v, v', z}
+          g f hf
   change HomologicalComplex.tensorHom fR fM ≫
       (HomologicalComplex.tensorHom dR.hom dM.hom ≫
         AlgebraicTopology.EilenbergZilber.alternatingPairing
@@ -482,7 +497,8 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
             diagonalChainMap.{u, v', max u v v' z} k B N) =
     (HomologicalComplex.tensorHom cR.hom cM.hom ≫
       AlgebraicTopology.EilenbergZilber.alternatingPairing
-        (coefficientBar.{u, v, max u v v' z} k A (ULift.{max u v v' z} A)) (coefficientBar.{u, v, max u v v' z} k A M) ≫
+        (coefficientBar.{u, v, max u v v' z} k A (ULift.{max u v v' z} A)) (coefficientBar.{u, v,
+            max u v v' z} k A M) ≫
           diagonalChainMap.{u, v, max u v v' z} k A M) ≫ fM
   calc
     _ = (HomologicalComplex.tensorHom fR fM ≫
@@ -495,7 +511,8 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
         AlgebraicTopology.EilenbergZilber.alternatingPairing
           (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
             (coefficientBar.{u, v', max u v v' z} k B N) ≫
-            diagonalChainMap.{u, v', max u v v' z} k B N := by rw [HomologicalComplex.tensorHom_comp_tensorHom]
+            diagonalChainMap.{u, v', max u v v' z} k B N := by rw
+                [← HomologicalComplex.mapBifunctorMap_comp]
     _ = HomologicalComplex.tensorHom (cR.hom ≫ F.map bR) (cM.hom ≫ F.map bM) ≫
         AlgebraicTopology.EilenbergZilber.alternatingPairing
           (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
@@ -507,7 +524,8 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
             (coefficientBar.{u, v', max u v v' z} k B (ULift.{max u v v' z} B))
               (coefficientBar.{u, v', max u v v' z} k B N)) ≫
           diagonalChainMap.{u, v', max u v v' z} k B N := by
-            rw [← HomologicalComplex.tensorHom_comp_tensorHom]
+            unfold HomologicalComplex.tensorHom
+            rw [HomologicalComplex.mapBifunctorMap_comp]
             simp only [Category.assoc]
     _ = HomologicalComplex.tensorHom cR.hom cM.hom ≫
         (AlgebraicTopology.EilenbergZilber.alternatingPairing
@@ -518,7 +536,8 @@ theorem pairing_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
         AlgebraicTopology.EilenbergZilber.alternatingPairing
           (coefficientBar.{u, v, max u v v' z} k A (ULift.{max u v v' z} A))
             (coefficientBar.{u, v, max u v v' z} k A M) ≫
-            (F.map (bR ⊗ₘ bM) ≫ diagonalChainMap.{u, v', max u v v' z} k B N) := by simp only [Category.assoc]
+            (F.map (bR ⊗ₘ bM) ≫ diagonalChainMap.{u, v', max u v v' z} k B N) := by simp only
+                [Category.assoc]
     _ = _ := by rw [hDiagonal]; simp only [Category.assoc]
 
 /-- Let k be a commutative ring, A,B commutative k-algebras and M,N compatible coefficient modules
@@ -548,7 +567,8 @@ theorem pairing_normalizationProjection_naturality (g : A →ₐ[k] B) (f : M �
     (pairing.{u, v', max u v v' z} k B N).postcomp
       (normalizationProjection.{u, v', max u v v' z} k B N) =
   (pairing.{u, v, max u v v' z} k A M).postcomp
-      (normalizationProjection.{u, v, max u v v' z} k A M) ≫ normalizedCoefficientMap.{u, v, v', z} g f hf := by
+      (normalizationProjection.{u, v, max u v v' z} k A M) ≫ normalizedCoefficientMap.{u, v, v', z}
+          g f hf := by
   let : MonoidalCategoryStruct (ModuleCat.{max u v v' z} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max u v v' z} (R := k)
   let : MonoidalCategory (ModuleCat.{max u v v' z} k) :=
@@ -558,7 +578,8 @@ theorem pairing_normalizationProjection_naturality (g : A →ₐ[k] B) (f : M �
   let : MonoidalLinear k (ModuleCat.{max u v v' z} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max u v v' z} (R := k)
   rw [HomologicalComplex.ChainGradedPairing.postcomp,
-    HomologicalComplex.ChainGradedPairing.postcomp, ← Category.assoc, pairing_naturality.{u, v, v', z}]
+    HomologicalComplex.ChainGradedPairing.postcomp, ← Category.assoc, pairing_naturality.{u, v, v',
+        z}]
   rw [Category.assoc, ← normalizationProjection_coefficientMap.{u, v, v', z}]
   simp only [Category.assoc]
 

@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialCoefficientAlgebraComparison
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialDiagonalFormCoordinates
+public import MathlibExt.Algebra.Module.CommutingOpposite
 
 /-!
 # Algebra naturality of polynomial coefficient-form homology
@@ -62,49 +63,49 @@ their compatible k-actions. M becomes a symmetric A-bimodule by letting aᵐᵒ�
 This defines its module structure over Aᵐᵒᵖ. -/
 local instance polynomialFormNaturalitySourceOpModule :
     Module ASᵐᵒᵖ M :=
-  Symmetric.opModule AS M
+  Module.oppositeOfCommutingAction AS M
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. With the symmetric right action aᵐᵒᵖ·m = a·m, the A- and
 Aᵐᵒᵖ-actions on M commute: a·(bᵐᵒᵖ·m) = bᵐᵒᵖ·(a·m). -/
 local instance polynomialFormNaturalitySourceActionsComm :
     SMulCommClass AS ASᵐᵒᵖ M :=
-  Symmetric.actionsComm AS M
+  Module.oppositeOfCommutingAction_smulComm AS M (R := AS)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The k-action on M commutes with its symmetric Aᵐᵒᵖ-action:
 r·(aᵐᵒᵖ·m) = aᵐᵒᵖ·(r·m). -/
 local instance polynomialFormNaturalitySourceGroundOpComm :
     SMulCommClass k ASᵐᵒᵖ M :=
-  Symmetric.kOpComm k AS M
+  Module.oppositeOfCommutingAction_smulComm AS M (R := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The symmetric Aᵐᵒᵖ-action on M is compatible with k → Aᵐᵒᵖ:
 (r·aᵐᵒᵖ)·m = r·(aᵐᵒᵖ·m). -/
 local instance polynomialFormNaturalitySourceGroundOpTower :
     IsScalarTower k ASᵐᵒᵖ M :=
-  Symmetric.kOpTower k AS M
+  Module.oppositeOfCommutingAction_scalarTower AS M (R := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. N becomes a symmetric B-bimodule by letting bᵐᵒᵖ act on n as b·n.
 This defines its module structure over Bᵐᵒᵖ. -/
 local instance polynomialFormNaturalityTargetOpModule :
     Module ATᵐᵒᵖ N :=
-  Symmetric.opModule AT N
+  Module.oppositeOfCommutingAction AT N
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The B- and symmetric Bᵐᵒᵖ-actions on N commute: b·(cᵐᵒᵖ·n) =
 cᵐᵒᵖ·(b·n). -/
 local instance polynomialFormNaturalityTargetActionsComm :
     SMulCommClass AT ATᵐᵒᵖ N :=
-  Symmetric.actionsComm AT N
+  Module.oppositeOfCommutingAction_smulComm AT N (R := AT)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The k-action on N commutes with its symmetric Bᵐᵒᵖ-action:
 r·(bᵐᵒᵖ·n) = bᵐᵒᵖ·(r·n). -/
 local instance polynomialFormNaturalityTargetGroundOpComm :
     SMulCommClass k ATᵐᵒᵖ N :=
-  Symmetric.kOpComm k AT N
+  Module.oppositeOfCommutingAction_smulComm AT N (R := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The symmetric Bᵐᵒᵖ-action on N is compatible with k → Bᵐᵒᵖ:
 (r·bᵐᵒᵖ)·n = r·(bᵐᵒᵖ·n). -/
 local instance polynomialFormNaturalityTargetGroundOpTower :
     IsScalarTower k ATᵐᵒᵖ N :=
-  Symmetric.kOpTower k AT N
+  Module.oppositeOfCommutingAction_scalarTower AT N (R := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. M has the right module structure over E_A = A ⊗[k] Aᵐᵒᵖ defined by
 m·(a ⊗ bᵐᵒᵖ) = b·(a·m). Symmetry identifies this action with multiplication by ab on M. -/
@@ -221,7 +222,8 @@ F_{g,f} the coefficient-form map, the inverse-coordinate square is S_A.inv ≫ D
 S_B.inv. -/
 @[reassoc]
 theorem polynomialCoefficientDiagonalAlgebraMap_forms_inv :
-    (symmetricCoefficientFormChainIso k σ M).inv ≫ polynomialCoefficientDiagonalAlgebraMap k g f hf =
+    (symmetricCoefficientFormChainIso k σ M).inv ≫ polynomialCoefficientDiagonalAlgebraMap k
+      g f hf =
       Symmetric.coefficientFormAlgebraComplexMap k g f hf ≫
         (symmetricCoefficientFormChainIso k τ N).inv := by
   let eS := symmetricCoefficientFormChainIso k σ M
@@ -250,7 +252,8 @@ theorem polynomialDifferentialFormHomologyIso_inv_algebra (n : ℕ) :
     (Symmetric.coefficientFormAlgebraComplexMap k g f hf).f n ≫
         (polynomialDifferentialFormHomologyIso k τ N n).inv =
       (polynomialDifferentialFormHomologyIso k σ M n).inv ≫
-        HomologicalComplex.homologyMap (Symmetric.originalAlgebraCoefficientChainMap k g f hf) n := by
+        HomologicalComplex.homologyMap (Symmetric.originalAlgebraCoefficientChainMap k g f
+          hf) n := by
   let eS := symmetricCoefficientFormChainIso k σ M
   let eT := symmetricCoefficientFormChainIso k τ N
   let d := polynomialCoefficientDiagonalAlgebraMap k g f hf

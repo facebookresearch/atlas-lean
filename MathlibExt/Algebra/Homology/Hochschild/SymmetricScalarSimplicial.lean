@@ -87,10 +87,10 @@ Sₙ satisfy Sₙ₊₁ ≫ δᵢ = δᵢ ≫ Sₙ, including the endpoint actio
 theorem scalarBarMapComponent_face (a : A) (n : ℕ) (i : Fin (n + 2)) :
     scalarBarMapComponent k A M a (n + 1) ≫ (coefficientBar k A M).δ i =
       (coefficientBar k A M).δ i ≫ scalarBarMapComponent k A M a n := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have h : ModuleCat.ofHom (scalarTensorMap k A M a (n + 1)) ≫
       ModuleCat.Algebra.Hochschild.face k A M n i =
     ModuleCat.Algebra.Hochschild.face k A M n i ≫
@@ -115,10 +115,10 @@ coefficient scalar action unchanged. -/
 theorem scalarBarMapComponent_degeneracy (a : A) (n : ℕ) (i : Fin (n + 1)) :
     scalarBarMapComponent k A M a n ≫ (coefficientBar k A M).σ i =
       (coefficientBar k A M).σ i ≫ scalarBarMapComponent k A M a (n + 1) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have h : ModuleCat.ofHom (scalarTensorMap k A M a n) ≫
       ModuleCat.Algebra.Hochschild.degeneracy k A M n i =
     ModuleCat.Algebra.Hochschild.degeneracy k A M n i ≫
@@ -134,7 +134,8 @@ theorem scalarBarMapComponent_degeneracy (a : A) (n : ℕ) (i : Fin (n + 1)) :
     have h₁ := ModuleCat.Algebra.Hochschild.degeneracy_tprod k A M n i (a • m) x
     have h₀ := ModuleCat.Algebra.Hochschild.degeneracy_tprod k A M n i m x
     have h₁' : d ((a • m) ⊗ₜ[k] PiTensorProduct.tprod k x) =
-        (a • m) ⊗ₜ[k] PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildInsertOne i x) := h₁
+        (a • m) ⊗ₜ[k] PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildInsertOne i x)
+            := h₁
     have h₀' : d (m ⊗ₜ[k] PiTensorProduct.tprod k x) =
         m ⊗ₜ[k] PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildInsertOne i x) := h₀
     have hs : scalarTensorMap k A M a (n + 1)
@@ -198,7 +199,8 @@ normalization projector Pₙ satisfies Pₙ(a·x) = a·Pₙ(x). Naturality of P�
 scalar endomorphism supplies this A-linearity law. -/
 theorem rawNativeNormalizationProjector_smul (n : ℕ) (a : A)
     (x : M ⊗[k] TensorPower k n A) :
-    rawNativeNormalizationProjector k A M n (a • x) = a • rawNativeNormalizationProjector k A M n x := by
+    rawNativeNormalizationProjector k A M n (a • x) = a • rawNativeNormalizationProjector k A M n x
+        := by
   have h := AlgebraicTopology.DoldKan.PInfty_f_naturality n (scalarBarMap k A M a)
   rw [scalarBarMap_app] at h
   have hc := congrArg (fun f => (coefficientBarObjIso k A M n).inv ≫ f ≫
@@ -256,7 +258,8 @@ the identity of C(A,M). -/
 def rawNativeNormalizationHomotopy :
     Homotopy (rawNativeNormalizationProjectorComplex k A M) (𝟙 (chainComplex k A M)) := by
   let c := chainComplexIso k A M
-  let h := ((AlgebraicTopology.DoldKan.homotopyPInftyToId (coefficientBar k A M)).compRightId c.inv).compLeft c.hom
+  let h := ((AlgebraicTopology.DoldKan.homotopyPInftyToId (coefficientBar k A M)).compRightId
+      c.inv).compLeft c.hom
   exact h.trans (Homotopy.ofEq c.hom_inv_id)
 
 omit [SMulCommClass k A M] in

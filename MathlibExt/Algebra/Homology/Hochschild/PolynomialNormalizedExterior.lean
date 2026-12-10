@@ -51,10 +51,11 @@ local notation "A" => MvPolynomial σ k
 local notation "V" => σ →₀ k
 local notation "Ω" => KaehlerDifferential k A
 
-local instance : Module Aᵐᵒᵖ M := Symmetric.opModule A M
-local instance : SMulCommClass A Aᵐᵒᵖ M := Symmetric.actionsComm A M
-local instance : SMulCommClass k Aᵐᵒᵖ M := Symmetric.kOpComm k A M
-local instance : IsScalarTower k Aᵐᵒᵖ M := Symmetric.kOpTower k A M
+local instance : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
+local instance : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+local instance : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+local instance : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_scalarTower A M (R :=
+    k)
 
 /-- Let k be a commutative ring, σ any variable set and A = k[σ]. Let M be an A-module with
 compatible k-action and symmetric right action, and put V = ⊕ᵢ∈σ k·eᵢ. For n : ℕ and x ∈ M ⊗[k]
@@ -93,7 +94,8 @@ theorem polynomialAntisymmetricExteriorClass_eq_cycle
     (n : ℕ) (x : M ⊗[k] (⋀[k]^n V)) :
     polynomialAntisymmetricExteriorClass k σ M n x =
       HomologicalComplex.moduleCatCycleClass (Symmetric.chainComplex k A M) n
-        (polynomialSignedRepresentative k σ M n x) (polynomialSignedRepresentative_cycle k σ M n x) := by
+        (polynomialSignedRepresentative k σ M n x) (polynomialSignedRepresentative_cycle k σ M n x)
+            := by
   let C := symmetricCoefficientComplex k σ M
   let H := Symmetric.chainComplex k A M
   let ε : C ⟶ H := polynomialAntisymmetricCoefficientMap k σ M

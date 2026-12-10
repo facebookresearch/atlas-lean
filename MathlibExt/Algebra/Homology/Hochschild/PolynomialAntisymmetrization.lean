@@ -481,18 +481,21 @@ theorem polynomialAntisymmetricCoefficientMap_free_coordinates (n : ℕ) :
       (fun j => Finsupp.single (f j) (1 : k)) = F z :=
     (LinearMap.compAlternatingMap_apply (TensorProduct.curry F m) (exteriorPower.ιMulti k n)
       (fun j => Finsupp.single (f j) (1 : k))).trans
-        (TensorProduct.curry_apply F m (exteriorPower.ιMulti k n (fun j => Finsupp.single (f j) (1 : k))))
+        (TensorProduct.curry_apply F m (exteriorPower.ιMulti k n (fun j => Finsupp.single (f j) (1 :
+            k))))
   have hTval : ((TensorProduct.curry T m).compAlternatingMap (exteriorPower.ιMulti k n))
       (fun j => Finsupp.single (f j) (1 : k)) = T z :=
     (LinearMap.compAlternatingMap_apply (TensorProduct.curry T m) (exteriorPower.ιMulti k n)
       (fun j => Finsupp.single (f j) (1 : k))).trans
-        (TensorProduct.curry_apply T m (exteriorPower.ιMulti k n (fun j => Finsupp.single (f j) (1 : k))))
+        (TensorProduct.curry_apply T m (exteriorPower.ιMulti k n (fun j => Finsupp.single (f j) (1 :
+            k))))
   have hF : F z = ∑ π : Equiv.Perm (Fin n), (π.sign : ℤ) •
       (m ⊗ₜ[k] PiTensorProduct.tprod k (fun j => MvPolynomial.X (f (π j)))) :=
     (LinearMap.comp_apply ((polynomialAntisymmetricCoefficientMap k σ M).f n).hom
       (coefficientFreeExteriorEquiv k σ M n).symm.toLinearMap z).trans
         ((congrArg ((polynomialAntisymmetricCoefficientMap k σ M).f n).hom
-          (congrFun (LinearEquiv.coe_toLinearMap (coefficientFreeExteriorEquiv k σ M n).symm) z)).trans
+          (congrFun (LinearEquiv.coe_toLinearMap (coefficientFreeExteriorEquiv k σ M n).symm)
+              z)).trans
             (polynomialAntisymmetricCoefficientMap_free_basis k σ M n m f))
   have hT : T z = ∑ π : Equiv.Perm (Fin n), (π.sign : ℤ) •
       (m ⊗ₜ[k] PiTensorProduct.tprod k (fun j => MvPolynomial.X (f (π j)))) := by
@@ -522,10 +525,10 @@ The coefficient diagonal differential is zero. Taking its cycle classes and appl
 antisymmetric coefficient map defines a k-linear map M ⊗[k] ∧ⁿₖV → HHₙ(A,M) for every n : ℕ. -/
 def polynomialAntisymmetricExteriorClass (n : ℕ) :
     M ⊗[k] (⋀[k]^n V) →ₗ[k] (Symmetric.chainComplex k A M).homology n := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact (HomologicalComplex.zeroDifferentialClassMap (symmetricCoefficientComplex k σ M) n
       (symmetricCoefficientComplex_d_eq_zero k σ M) ≫
     HomologicalComplex.homologyMap (polynomialAntisymmetricCoefficientMap k σ M) n).hom.comp
@@ -537,11 +540,12 @@ degree n : ℕ, polynomialAntisymmetricExteriorClass equals symmetricHochschildF
 Thus the signed chain construction and the diagonal resolution comparison define the same
 Hochschild classes. -/
 theorem polynomialAntisymmetricExteriorClass_eq_diagonal (n : ℕ) :
-    polynomialAntisymmetricExteriorClass k σ M n = symmetricHochschildFreeExteriorClass k σ M n := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+    polynomialAntisymmetricExteriorClass k σ M n = symmetricHochschildFreeExteriorClass k σ M n :=
+        by
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   unfold polynomialAntisymmetricExteriorClass symmetricHochschildFreeExteriorClass
   rw [polynomialAntisymmetricCoefficientMap_homology]
   rfl
@@ -566,7 +570,8 @@ def polynomialAntisymmetrizationHomology (n : ℕ) :
     M ⊗[A] (⋀[A]^n (KaehlerDifferential k A)) →ₗ[k]
       (Symmetric.chainComplex k A M).homology n :=
   (polynomialAntisymmetricExteriorClass k σ M n).comp
-    ((KaehlerDifferential.mvPolynomialCoefficientExteriorEquiv k σ M n).symm.restrictScalars k).toLinearMap
+    ((KaehlerDifferential.mvPolynomialCoefficientExteriorEquiv k σ M n).symm.restrictScalars
+        k).toLinearMap
 
 /-- Let k be a commutative ring and σ any set of variables. Put A = k[σ], E = A ⊗[k] Aᵐᵒᵖ and V =
 ⊕ᵢ∈σ k·eᵢ. Let M be an A-module with compatible k-action, regarded as a symmetric A-bimodule.
@@ -586,7 +591,8 @@ theorem polynomialAntisymmetrizationHomology_basis
     (congrFun (LinearEquiv.coe_toLinearMap (e.restrictScalars k)) z).trans
       (LinearEquiv.restrictScalars_apply k e z)
   exact congrArg (polynomialAntisymmetricExteriorClass k σ M n)
-    (hc.trans (KaehlerDifferential.mvPolynomialCoefficientExteriorEquiv_symm_tmul_basis k σ M n m f))
+    (hc.trans (KaehlerDifferential.mvPolynomialCoefficientExteriorEquiv_symm_tmul_basis k σ M n m
+        f))
 
 /-- Let k be a commutative ring and σ any set of variables. Put A = k[σ], E = A ⊗[k] Aᵐᵒᵖ and V =
 ⊕ᵢ∈σ k·eᵢ. Let M be an A-module with compatible k-action, regarded as a symmetric A-bimodule.

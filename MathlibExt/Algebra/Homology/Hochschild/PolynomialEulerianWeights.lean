@@ -50,20 +50,20 @@ local notation "V" => σ →₀ k
 
 For a module over the commutative polynomial algebra, the opposite algebra acts through the
 same scalar action. -/
-local instance polynomialEulerianWeightsOpModule : Module Aᵐᵒᵖ M := Symmetric.opModule A M
+local instance polynomialEulerianWeightsOpModule : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
 /-- Commutation of polynomial coefficient actions.
 
 The left and opposite actions on a symmetric polynomial coefficient module commute. -/
-local instance polynomialEulerianWeightsActionsComm : SMulCommClass A Aᵐᵒᵖ M := Symmetric.actionsComm A M
+local instance polynomialEulerianWeightsActionsComm : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := A)
 /-- Commutation of ground scalars with opposite polynomial coefficients.
 
 The ground `k`-action commutes with the induced opposite-polynomial action. -/
-local instance polynomialEulerianWeightsKOpComm : SMulCommClass k Aᵐᵒᵖ M := Symmetric.kOpComm k A M
+local instance polynomialEulerianWeightsKOpComm : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
 /-- The ground-to-opposite-polynomial coefficient tower.
 
 The ground and opposite-polynomial actions on the coefficient module form the scalar tower
 used in its symmetric Hochschild complex. -/
-local instance polynomialEulerianWeightsKOpTower : IsScalarTower k Aᵐᵒᵖ M := Symmetric.kOpTower k A M
+local instance polynomialEulerianWeightsKOpTower : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
 
 private theorem nativeCycleClass_congr
     {C : ChainComplex (ModuleCat.{max u v w} k) ℕ} (n : ℕ)

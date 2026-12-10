@@ -66,7 +66,8 @@ M).X n ≅ M ⊗[k] ∧ⁿₖV in every n : ℕ. -/
 def coefficientFreeExteriorEquiv (n : ℕ) :
     (coefficientComplex k σ M).X n ≃ₗ[k] M ⊗[k] (⋀[k]^n V) := by
   letI nativeRight : Module Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingModule k A M
-  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A M
+  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A
+      M
   letI nativeComm : SMulCommClass k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarComm k A M
   letI groundSource : Module k (⋀[E]^n VE) := Module.compHom _ (algebraMap k E)
   letI groundTarget : Module k (⋀[E]^n (E ⊗[k] V)) := Module.compHom _ (algebraMap k E)
@@ -97,7 +98,8 @@ theorem coefficientFreeExteriorEquiv_mk_smul_basis
         (e • exteriorPower.ιMulti E n (fun j => Finsupp.single (f j) (1 : E)))) =
       (op e • m) ⊗ₜ[k] exteriorPower.ιMulti k n (fun j => Finsupp.single (f j) (1 : k)) := by
   letI nativeRight : Module Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingModule k A M
-  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A M
+  letI nativeTower : IsScalarTower k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarTower k A
+      M
   letI nativeComm : SMulCommClass k Eᵐᵒᵖ M := EnvelopingCoefficient.rightEnvelopingScalarComm k A M
   letI groundSource : Module k (⋀[E]^n VE) := Module.compHom _ (algebraMap k E)
   letI groundTarget : Module k (⋀[E]^n (E ⊗[k] V)) := Module.compHom _ (algebraMap k E)
@@ -136,7 +138,8 @@ theorem coefficientFreeExteriorEquiv_mk_smul_basis
     exact Finsupp.scalarExtensionCoordinates_symm_single k E σ (f j) (1 : E)
   have hp : g a = p a := rfl
   have ha : g a = a' :=
-    hp.trans ((p.map_smul e (exteriorPower.ιMulti E n (fun j => Finsupp.single (f j) (1 : E)))).trans
+    hp.trans ((p.map_smul e (exteriorPower.ιMulti E n (fun j => Finsupp.single (f j) (1 :
+        E)))).trans
       (congrArg (fun z : ⋀[E]^n (E ⊗[k] V) => e • z) hw))
   have hmk := congrArg (TensorProduct.Balanced.mk k E M (⋀[E]^n (E ⊗[k] V)) m) ha
   have hT : T (TensorProduct.Balanced.mk k E M (⋀[E]^n (E ⊗[k] V)) m a') =
@@ -254,10 +257,10 @@ the degree-n symmetric diagonal coefficient term is k-linearly equivalent to M �
 is the balanced exterior base-change equivalence with the symmetric right action on M. -/
 def symmetricFreeExteriorEquiv (n : ℕ) :
     (symmetricCoefficientComplex k σ M).X n ≃ₗ[k] M ⊗[k] (⋀[k]^n V) := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact coefficientFreeExteriorEquiv k σ M n
 
 /-- Let k be a commutative ring, σ any variable set, A = k[σ], E = A ⊗[k] Aᵐᵒᵖ and V = ⊕ᵢ∈σ k·eᵢ.
@@ -303,7 +306,8 @@ theorem symmetricHochschildFreeExteriorClass_coordinates (n : ℕ)
       ((symmetricHochschildClassFromDiagonal k σ M n).hom z) = z :=
     (ModuleCat.comp_apply (symmetricHochschildClassFromDiagonal k σ M n)
       (symmetricCoefficientHomologyIsoDegree k σ M n).hom z).symm.trans
-        ((ConcreteCategory.congr_hom (symmetricHochschildClassFromDiagonal_coordinates k σ M n) z).trans
+        ((ConcreteCategory.congr_hom (symmetricHochschildClassFromDiagonal_coordinates k σ M n)
+            z).trans
           (ModuleCat.id_apply ((symmetricCoefficientComplex k σ M).X n) z))
   have he : symmetricHochschildFreeExteriorEquiv k σ M n
       (symmetricHochschildFreeExteriorClass k σ M n x) =

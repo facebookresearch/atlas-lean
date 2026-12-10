@@ -123,7 +123,8 @@ private lemma dropFirst_pivotWord {p q : ℕ} (x : Fin p → A) (c : A) (y : Fin
   · rw [Fin.append_left]
     change Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y)
-      (Fin.castLE (by omega : p + 1 ≤ p + (q + 1)) i.succ) = Fin.snoc (n := p) (α := fun _ => A) x c i.succ
+      (Fin.castLE (by omega : p + 1 ≤ p + (q + 1)) i.succ) = Fin.snoc (n := p) (α := fun _ => A) x c
+          i.succ
     exact pivotWord_left x c y i.succ
   · rw [Fin.append_right]
     change Fin.append (m := p) (n := q + 1) x
@@ -152,7 +153,8 @@ private lemma mulAdjacent_pivotWord_left {p q : ℕ} (x : Fin p → A) (c : A) (
     (i : Fin p) :
     hochschildMulAdjacent (n := p + q) (Fin.castAdd q i) (Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y)) =
-      Fin.append (hochschildMulAdjacent (n := p) i (Fin.snoc (n := p) (α := fun _ => A) x c)) y := by
+      Fin.append (hochschildMulAdjacent (n := p) i (Fin.snoc (n := p) (α := fun _ => A) x c)) y :=
+          by
   ext j
   refine Fin.addCases (fun j => ?_) (fun j => ?_) j
   · rw [Fin.append_left]
@@ -161,7 +163,8 @@ private lemma mulAdjacent_pivotWord_left {p q : ℕ} (x : Fin p → A) (c : A) (
         mulAdjacent_lt i j _ h]
       change Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y)
-        (Fin.castLE (by omega : p + 1 ≤ p + (q + 1)) j.castSucc) = Fin.snoc (n := p) (α := fun _ => A) x c j.castSucc
+        (Fin.castLE (by omega : p + 1 ≤ p + (q + 1)) j.castSucc) = Fin.snoc (n := p) (α := fun _ =>
+            A) x c j.castSucc
       exact pivotWord_left x c y j.castSucc
     · subst j
       rw [mulAdjacent_eq, mulAdjacent_eq]
@@ -176,7 +179,8 @@ private lemma mulAdjacent_pivotWord_left {p q : ℕ} (x : Fin p → A) (c : A) (
         mulAdjacent_gt i j _ h]
       change Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y)
-        (Fin.castLE (by omega : p + 1 ≤ p + (q + 1)) j.succ) = Fin.snoc (n := p) (α := fun _ => A) x c j.succ
+        (Fin.castLE (by omega : p + 1 ≤ p + (q + 1)) j.succ) = Fin.snoc (n := p) (α := fun _ => A) x
+            c j.succ
       exact pivotWord_left x c y j.succ
   · rw [Fin.append_right]
     have h : Fin.castAdd q i < Fin.natAdd p j := by
@@ -192,7 +196,8 @@ private lemma mulAdjacent_pivotWord_right {p q : ℕ} (x : Fin p → A) (c : A) 
     (i : Fin q) :
     hochschildMulAdjacent (n := p + q) (Fin.natAdd p i) (Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y)) =
-      Fin.append x (hochschildMulAdjacent (n := q) i (Fin.cons (n := q) (α := fun _ => A) c y)) := by
+      Fin.append x (hochschildMulAdjacent (n := q) i (Fin.cons (n := q) (α := fun _ => A) c y)) :=
+          by
   ext j
   refine Fin.addCases (fun j => ?_) (fun j => ?_) j
   · rw [Fin.append_left]
@@ -225,19 +230,22 @@ private lemma mulAdjacent_pivotWord_right {p q : ℕ} (x : Fin p → A) (c : A) 
           exact Nat.add_lt_add_left h p),
         mulAdjacent_gt i j _ h]
       change Fin.append (m := p) (n := q + 1) x
-        (Fin.cons (n := q) (α := fun _ => A) c y) (Fin.natAdd p j.succ) = Fin.cons (n := q) (α := fun _ => A) c y j.succ
+        (Fin.cons (n := q) (α := fun _ => A) c y) (Fin.natAdd p j.succ) = Fin.cons (n := q) (α :=
+            fun _ => A) c y j.succ
       exact Fin.append_right x (Fin.cons (n := q) (α := fun _ => A) c y) j.succ
 
 private lemma pivotWord_first {p q : ℕ} (x : Fin p → A) (c : A) (y : Fin q → A) :
     Fin.append (m := p) (n := q + 1) x
-        (Fin.cons (n := q) (α := fun _ => A) c y) 0 = Fin.snoc (n := p) (α := fun _ => A) x c 0 := by
+        (Fin.cons (n := q) (α := fun _ => A) c y) 0 = Fin.snoc (n := p) (α := fun _ => A) x c 0 :=
+            by
   simpa only [Fin.castLE_zero] using pivotWord_left x c y (0 : Fin (p + 1))
 
 private lemma pivotWord_last {p q : ℕ} (x : Fin p → A) (c : A) (y : Fin q → A) :
     Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y) (Fin.last (p + q)) = Fin.cons (n := q) (α := fun
           _ => A) c y (Fin.last q) := by
-  simpa only [Fin.natAdd_last] using Fin.append_right x (Fin.cons (n := q) (α := fun _ => A) c y) (Fin.last q)
+  simpa only [Fin.natAdd_last] using Fin.append_right x (Fin.cons (n := q) (α := fun _ => A) c y)
+      (Fin.last q)
 
 private lemma dropLast_snoc {p : ℕ} (x : Fin p → A) (c : A) :
     hochschildDropLast (n := p) (Fin.snoc (n := p) (α := fun _ => A) x c) = x := by
@@ -275,15 +283,16 @@ lemma algebraBoundary_tprod_endpoints (n : ℕ) (m : M) (a : Fin (n + 1) → A) 
         (m ⊗ₜ[k] PiTensorProduct.tprod k (hochschildMulAdjacent i a))) +
       (-1 : ℤ) ^ (n + 1) •
         ((a (Fin.last n) • m) ⊗ₜ[k] PiTensorProduct.tprod k (hochschildDropLast a)) := by
-  letI := opModule A M
-  letI := actionsComm A M
-  letI := kOpComm k A M
-  letI := kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have hboundary := ModuleCat.Algebra.Hochschild.boundary_tprod k A M n m a
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc] at hboundary
   simp only [ModuleCat.Algebra.Hochschild.faceValue, Fin.cases_zero, Fin.cases_succ,
     Fin.lastCases_castSucc, Fin.lastCases_last, Fin.val_zero, pow_zero, one_smul,
-    Fin.val_succ, Fin.val_castSucc, Fin.val_last, opModule_smul, MulOpposite.unop_op, add_assoc] at hboundary
+    Fin.val_succ, Fin.val_castSucc, Fin.val_last, Module.oppositeOfCommutingAction_smul,
+        MulOpposite.unop_op, add_assoc] at hboundary
   have hd := ModuleCat.Algebra.Hochschild.chainComplex_d k A M n
   have hvalue := congrArg
     (fun f : ModuleCat.Algebra.Hochschild.chainLevel k A M (n + 1) ⟶
@@ -322,7 +331,8 @@ private lemma algebraDeconcatCutAt_pivot_left (p q : ℕ) (m : M)
     algebraDeconcatCutAt k A M (p + 1) q (p + q + 1) (by omega)
         (m ⊗ₜ[k] PiTensorProduct.tprod k (Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y))) =
-      (ULift.up (1 : A) ⊗ₜ[k] PiTensorProduct.tprod k (Fin.snoc (n := p) (α := fun _ => A) x c)) ⊗ₜ[A]
+      (ULift.up (1 : A) ⊗ₜ[k] PiTensorProduct.tprod k (Fin.snoc (n := p) (α := fun _ => A) x c))
+          ⊗ₜ[A]
         (m ⊗ₜ[k] PiTensorProduct.tprod k y) := by
   have ht : Fin.append (m := p) (n := q + 1) x
         (Fin.cons (n := q) (α := fun _ => A) c y) =
@@ -330,7 +340,8 @@ private lemma algebraDeconcatCutAt_pivot_left (p q : ℕ) (m : M)
         1 by omega).symm := by
     simpa only using Fin.append_right_cons x c y
   rw [ht]
-  exact algebraDeconcatCutAt_tprod k A M (p + 1) q (p + q + 1) (by omega) m (Fin.snoc (n := p) (α := fun _ => A) x c) y
+  exact algebraDeconcatCutAt_tprod k A M (p + 1) q (p + q + 1) (by omega) m (Fin.snoc (n := p) (α :=
+      fun _ => A) x c) y
 
 private lemma algebraDeconcatCutAt_pivot_right (p q : ℕ) (m : M)
     (x : Fin p → A) (c : A) (y : Fin q → A) :
@@ -347,7 +358,8 @@ private lemma algebraDeconcatCutAt_pivot_right (p q : ℕ) (m : M)
         (Fin.cons (n := q) (α := fun _ => A) c y)))).trans
     (algebraDeconcatCut_tprod k A M p (q + 1) m x (Fin.cons (n := q) (α := fun _ => A) c y))
 
-/-- Deconcatenating the full boundary of the pivot word partitions its endpoint and interior faces. -/
+/-- Deconcatenating the full boundary of the pivot word partitions its endpoint and interior faces.
+-/
 private lemma algebraDeconcatCut_boundary_pivot (p q : ℕ) (m : M)
     (x : Fin p → A) (c : A) (y : Fin q → A) :
     algebraDeconcatCut k A M p q
@@ -368,7 +380,8 @@ private lemma algebraDeconcatCut_boundary_pivot (p q : ℕ) (m : M)
       (-1 : ℤ) ^ (p + q + 1) •
         ((ULift.up (1 : A) ⊗ₜ[k] PiTensorProduct.tprod k x) ⊗ₜ[A]
           (((Fin.cons (n := q) (α := fun _ => A) c y (Fin.last q)) • m) ⊗ₜ[k]
-            PiTensorProduct.tprod k (hochschildDropLast (n := q) (Fin.cons (n := q) (α := fun _ => A) c y)))) := by
+            PiTensorProduct.tprod k (hochschildDropLast (n := q) (Fin.cons (n := q) (α := fun _ =>
+                A) c y)))) := by
   rw [algebraBoundary_tprod_endpoints]
   simp only [map_add, map_sum, map_zsmul]
   rw [dropFirst_pivotWord, dropLast_pivotWord, pivotWord_first, pivotWord_last,

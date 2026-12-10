@@ -572,37 +572,4 @@ theorem face_eq_unital (n : ℕ) (i : Fin (n + 2)) :
 
 end Unital
 
-/-- The left unitized module action commutes with the ground scalar action. -/
-theorem leftGroundComm (l : A →ₙₐ[k] Module.End k M) :
-    letI := leftModule l
-    SMulCommClass k (Unitization k A) M :=
-  smulCommClass_leftModule l
-
-/-- The right unitized module action commutes with the ground scalar action. -/
-theorem rightGroundComm (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
-    letI := rightModule r
-    SMulCommClass k (Unitization k A)ᵐᵒᵖ M :=
-  smulCommClass_rightModule r
-
-/-- The unitized left action is a scalar tower over the ground ring. -/
-theorem leftTower (l : A →ₙₐ[k] Module.End k M) :
-    letI := leftModule l
-    IsScalarTower k (Unitization k A) M :=
-  isScalarTower_leftModule l
-
-/-- The unitized right action is a scalar tower over the ground ring. -/
-theorem rightTower (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
-    letI := rightModule r
-    IsScalarTower k (Unitization k A)ᵐᵒᵖ M :=
-  isScalarTower_rightModule r
-
-/-- Commuting nonunital representations give commuting left and right unitized actions. -/
-theorem actionsComm (l : A →ₙₐ[k] Module.End k M)
-    (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M)
-    (h : ∀ a b m, l a (r b m) = r b (l a m)) :
-    letI := leftModule l
-    letI := rightModule r
-    SMulCommClass (Unitization k A) (Unitization k A)ᵐᵒᵖ M :=
-  smulCommClass_leftModule_rightModule l r h
-
 end ModuleCat.Algebra.Hochschild.NonUnital

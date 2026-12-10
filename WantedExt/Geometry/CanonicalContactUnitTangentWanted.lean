@@ -43,30 +43,36 @@ variable {E_SM : Type*} [NormedAddCommGroup E_SM] [NormedSpace ℝ E_SM]
   [ChartedSpace H_SM ↥(Manifold.unitTangentBundle I M)]
   [IsManifold I_SM ∞ ↥(Manifold.unitTangentBundle I M)]
 
-/-- Projection `π : SM → M` from the unit tangent bundle to its base manifold. -/
+/-- **Projection of the unit tangent bundle.** The projection $\pi : SM \to M$ from the unit
+tangent bundle $SM$ to its base manifold $M$. -/
 def smProj : ↥(Manifold.unitTangentBundle I M) → M :=
   fun p ↦ (p : TangentBundle I M).proj
 
-/-- The unit vector at a point of `SM`: the fiber component `v` of `(x, v) ∈ SM`. -/
+/-- **Unit vector of a point of the unit tangent bundle.** The fiber component $v$ of a point
+$(x, v)$ of the unit tangent bundle $SM$. -/
 def smVec (p : ↥(Manifold.unitTangentBundle I M)) :
     TangentSpace I (smProj p) :=
   (p : TangentBundle I M).snd
 
-/-- Inclusion of the unit tangent bundle `SM` into the tangent bundle `TM`. -/
+/-- **Inclusion of the unit tangent bundle into the tangent bundle.** The inclusion of the unit
+tangent bundle $SM$ into the tangent bundle $TM$. -/
 def smIncl : ↥(Manifold.unitTangentBundle I M) → TangentBundle I M :=
   Subtype.val
 
-/-- Differential `dπ : T SM → TM` of the projection `π : SM → M`. -/
+/-- **Differential of the unit tangent bundle projection.** The differential
+$d\pi : T\,SM \to TM$ of the projection $\pi : SM \to M$. -/
 def smDProj (p : ↥(Manifold.unitTangentBundle I M)) :
     TangentSpace I_SM p →L[ℝ] TangentSpace I (smProj p) :=
   mfderiv I_SM I smProj p
 
-/-- Vertical space at `q ∈ SM`: `𝒱(q) = ker dπ_q`. -/
+/-- **Vertical space of the unit tangent bundle.** The vertical space at $q \in SM$ is
+$\mathcal{V}(q) = \ker d\pi_q$, for the projection $\pi : SM \to M$. -/
 def smVert (q : ↥(Manifold.unitTangentBundle I M)) :
     Submodule ℝ (TangentSpace I_SM q) :=
   LinearMap.ker (smDProj (I_SM := I_SM) q).toLinearMap
 
-/-- Horizontal space at `q ∈ SM` for a connection map `K`: `ℋ(q) = ker K_q`. -/
+/-- **Horizontal space of the unit tangent bundle.** For a connection map $K$, the horizontal
+space at $q \in SM$ is $\mathcal{H}(q) = \ker K_q$. -/
 def smHoriz (K : ∀ q : ↥(Manifold.unitTangentBundle I M),
       TangentSpace I_SM q →L[ℝ] TangentSpace I (smProj q))
     (q : ↥(Manifold.unitTangentBundle I M)) :
@@ -93,7 +99,7 @@ orthogonally for $G$.
 
 Sources: G. P. Paternain, *Geodesic Flows*, Progress in Mathematics 180, Birkhäuser, 1999, §1.3,
 https://doi.org/10.1007/978-1-4612-1600-1; G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric
-Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.5,
+Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6,
 https://doi.org/10.1017/9781009039901. -/
 public def_wanted canonicalContactStructure
     [I.Boundaryless] [T2Space M] [I_SM.Boundaryless]

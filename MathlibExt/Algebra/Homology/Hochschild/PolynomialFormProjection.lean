@@ -189,10 +189,10 @@ theorem coefficientFormHomologyMap_signed_class
     Symmetric.coefficientDifferentialFormHomologyLinearMap k A M n
       (polynomialAntisymmetricExteriorClass k σ M n x) =
         freeExteriorFormProjection k σ M n x := by
-  letI := Symmetric.opModule A M
-  letI := Symmetric.actionsComm A M
-  letI := Symmetric.kOpComm k A M
-  letI := Symmetric.kOpTower k A M
+  letI := Module.oppositeOfCommutingAction A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let C : ChainComplex (ModuleCat.{max u v w} k) ℕ := symmetricCoefficientComplex k σ M
   let H : ChainComplex (ModuleCat.{max u v w} k) ℕ := Symmetric.chainComplex k A M
   let D : ChainComplex (ModuleCat.{max u v w} k) ℕ := Symmetric.coefficientDifferentialFormComplex k A M

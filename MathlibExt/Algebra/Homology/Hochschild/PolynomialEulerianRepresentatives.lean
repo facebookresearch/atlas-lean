@@ -12,6 +12,7 @@ module
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialNormalizedExterior
 public import MathlibExt.Algebra.Homology.Hochschild.SymmetricEulerianOperators
 public import MathlibExt.LinearAlgebra.TensorPower.EulerianAntisymmetrization
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 
 /-!
 # Eulerian weights of polynomial antisymmetric representatives
@@ -43,8 +44,8 @@ local notation "A" => MvPolynomial σ k
 local notation "V" => σ →₀ k
 
 -- Use the canonical symmetric opposite-action dictionaries locally.
-attribute [local instance] Symmetric.opModule Symmetric.actionsComm
-  Symmetric.kOpComm Symmetric.kOpTower
+attribute [local instance] Module.oppositeOfCommutingAction
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 
 /-- Let k be a commutative ℚ-algebra, A = k[σ] and M a compatible A-module with its symmetric right
 action. For n,i : ℕ and x ∈ M ⊗[k] ∧ⁿₖ(⊕ᵢ∈σ k·eᵢ), write sₙ(x) for
@@ -53,19 +54,20 @@ is zero otherwise. -/
 theorem polynomialSignedRepresentative_eulerian (n i : ℕ) (x : M ⊗[k] (⋀[k]^n V)) :
     Symmetric.coefficientEulerianOperator k A M n i (polynomialSignedRepresentative k σ M n x) =
       if i = n then polynomialSignedRepresentative k σ M n x else 0 := by
-  let F := TensorProduct.map (LinearMap.id : M →ₗ[k] M) (TensorPower.exteriorAntisymmetrization k A n)
+  let F := TensorProduct.map (LinearMap.id : M →ₗ[k] M) (exteriorPower.toTensorPower k A
+      n)
   let L := TensorProduct.map (LinearMap.id : M →ₗ[k] M)
     (exteriorPower.map n (polynomialGeneratorLinear k σ))
   have hF : ((polynomialAntisymmetricCoefficientMap k σ M).f n).hom.comp
       (coefficientFreeExteriorEquiv k σ M n).symm.toLinearMap = F.comp L := by
     rw [polynomialAntisymmetricCoefficientMap_free_coordinates,
       AdjacentBar.exteriorAntisymmetrizationAlong,
-      TensorPower.exteriorAntisymmetrization_naturality]
+      exteriorPower.toTensorPower_naturality]
     change TensorProduct.map (LinearMap.id : M →ₗ[k] M)
-        ((TensorPower.exteriorAntisymmetrization k A n).comp
+        ((exteriorPower.toTensorPower k A n).comp
           (exteriorPower.map n (polynomialGeneratorLinear k σ))) =
       (TensorProduct.map (LinearMap.id : M →ₗ[k] M)
-        (TensorPower.exteriorAntisymmetrization k A n)).comp
+        (exteriorPower.toTensorPower k A n)).comp
           (TensorProduct.map (LinearMap.id : M →ₗ[k] M)
             (exteriorPower.map n (polynomialGeneratorLinear k σ)))
     rw [← TensorProduct.map_comp, LinearMap.id_comp]
