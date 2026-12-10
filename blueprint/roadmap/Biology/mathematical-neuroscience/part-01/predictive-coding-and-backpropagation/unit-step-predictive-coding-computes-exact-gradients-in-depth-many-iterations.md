@@ -20,7 +20,10 @@ With $\eta = 1$, $\epsilon^{i+1}_\ell = \hat v_\ell - v^i_\ell = \epsilon^i_\ell
 
 ## Depends on
 
-- [Fixed points of predictive coding and the fixed prediction assumption](fixed-points-of-predictive-coding-under-the-fixed-prediction-assumption.md)
+- [Strict predictive coding is not backpropagation](strict-predictive-coding-is-not-backpropagation.md)
+- [Fixed prediction fixed points equal gradients](fixed-prediction-fixed-points-equal-gradients.md)
+- [Hidden-layer precisions do not change learning](hidden-layer-precisions-do-not-change-learning.md)
+- [Output precision re-weights the gradient](output-precision-re-weights-the-gradient.md)
 
 ## Sources
 
