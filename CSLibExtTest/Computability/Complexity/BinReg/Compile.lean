@@ -11,7 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.BinReg.Compile
 
 /-!
-# Example: parity of a binary input is in `P`
+# Tests for the polynomial-time simulation of binary register programs
 
 The two-register program `if odd r₀ then r₁ := r₁ + 1 else r₁ := 0` decides whether its input is
 odd in two steps, so `mem_P_of_exec` puts parity of binary-encoded inputs in `P`.
@@ -19,7 +19,9 @@ odd in two steps, so `mem_P_of_exec` puts parity of binary-encoded inputs in `P`
 
 public section
 
-namespace Cslib.Complexity.BinReg.Compile
+namespace CSLibExtTest.Computability.Complexity.BinReg
+
+open Cslib.Complexity.BinReg
 
 /-- **Parity program.** On input `n` in register `0`, set register `1` to `1` if `n` is odd and
 to `0` otherwise. -/
@@ -38,4 +40,4 @@ theorem parity_mem_P :
   · refine ⟨_, _, Exec.iteFalse (by simp [Cond.eval, initRegs, hn]) (Exec.zero 1 _), by simp, ?_⟩
     simp [hn]
 
-end Cslib.Complexity.BinReg.Compile
+end CSLibExtTest.Computability.Complexity.BinReg

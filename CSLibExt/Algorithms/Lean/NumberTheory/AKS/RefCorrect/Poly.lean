@@ -160,7 +160,7 @@ theorem packs_polyPowLoop [Fact (1 < n)] (hr : 0 < r) (hpw : r * ((n - 1) * (n -
 
 /-- **Equal packed forms.** If $n \le pw$, two packed forms are equal exactly when their
 polynomials have equal remainders modulo $X^r - 1$. -/
-theorem packs_eq_iff [Fact (1 < n)] (hpw : n ≤ pw) {s t : ℕ} {f g : (ZMod n)[X]}
+theorem packs_eq_iff (hpw : n ≤ pw) {s t : ℕ} {f g : (ZMod n)[X]}
     (hs : Packs n r pw s f) (ht : Packs n r pw t g) :
     s = t ↔ f %ₘ (X ^ r - 1) = g %ₘ (X ^ r - 1) := by
   obtain ⟨c, hc, rfl, hf⟩ := hs
