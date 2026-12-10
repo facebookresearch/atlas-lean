@@ -47,8 +47,8 @@ players.
 * `probInternalEquilibria_le_of_iid_symmetric`: for $d \ge 2$ and independent $\beta_k$ with a
   common symmetric law that gives every point measure $0$,
   $p_m \le 2^{-(d-1)} \sum_{j \ge m,\, j - m \text{ even}} \binom{d-1}{j}
-  = 2^{-d} \bigl[\sum_{j=0}^{d-1-m} \binom{d-1}{j} + \binom{d-2}{m-1}\bigr]$, $0 \le p_m \le \frac12$,
-  $p_{d-1} \le 2^{-(d-1)}$ and $p_{d-2} \le (d-1)\,2^{-(d-1)}$;
+  = 2^{-d} \bigl[\sum_{j=0}^{d-1-m} \binom{d-1}{j} + \binom{d-2}{m-1}\bigr]$,
+  $0 \le p_m \le \frac12$, $p_{d-1} \le 2^{-(d-1)}$ and $p_{d-2} \le (d-1)\,2^{-(d-1)}$;
 * `tendsto_probInternalEquilibria_of_iid_symmetric`: for a sequence of such $\beta_k$, $p_{d-1}$
   and $p_{d-2}$ tend to $0$ as $d \to \infty$;
 * `probInternalEquilibria_sign_biased`: for $d \ge 2$ and independent $\beta_k$ whose laws give
