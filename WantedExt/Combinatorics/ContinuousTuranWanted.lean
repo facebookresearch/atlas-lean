@@ -39,6 +39,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
+public import MathlibExt.Combinatorics.ContinuousTuranExistsOpxIsBigORpow
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -194,17 +195,6 @@ public theorem_wanted opx_permutation_pattern_le :
       (∀ p ∈ P, ∀ q ∈ P, p.1 < q.1 → (∀ r ∈ P, ¬ (p.1 < r.1 ∧ r.1 < q.1)) → q.1 - p.1 ≤ c) →
       (∀ p ∈ P, ∀ q ∈ P, p.2 < q.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < q.2)) → q.2 - p.2 ≤ c) →
       ∀ n : ℕ, opx n P ≤ K * (2 : ℝ) ^ (C * P.card) * n
-
-/-- **Power saving for continuous Turán numbers of finite planar patterns.** Let
-$P \subseteq \mathbb{R}^2$ be finite. Then there is a real number $\varepsilon > 0$ such that the
-continuous Turán number satisfies $\operatorname{opx}(n, P) = O(n^{2 - \varepsilon})$ as the
-natural number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.6
-(`integers-2024-A1-cor-3-6`). -/
-public theorem_wanted exists_opx_isBigO_rpow {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    ∃ ε : ℝ, 0 < ε ∧
-      (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (2 - ε))
 
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
