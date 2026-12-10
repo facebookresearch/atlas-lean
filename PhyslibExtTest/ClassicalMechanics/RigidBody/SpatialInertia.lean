@@ -8,21 +8,25 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Physics.SpatialInertia
+public import PhyslibExt.ClassicalMechanics.RigidBody.SpatialInertia
 import Mathlib.Algebra.Order.Star.Real
 import PhyslibExt.Mechanics.RigidMotionPorts
 
 /-!
 # Tests of spatial inertia and rigid-body kinetic energy
 
-`DomainsTest.Physics.SpatialInertia.body` has six unit point masses at the opposite points
-on the three axes with radii `1`, `2`, and `3`. `DomainsTest.Physics.SpatialInertia.body_data`
-checks mass `6`, centre of mass `0`, and inertia `diag(26, 20, 10)`.
-`DomainsTest.Physics.SpatialInertia.motion` translates with inertial velocity `(1, 2, 3)` and
-has a constant quarter-turn orientation. `DomainsTest.Physics.SpatialInertia.motion_hypotheses`
-checks positive mass and positive-definite inertia; `DomainsTest.Physics.SpatialInertia.G`
-is its spatial inertia. `DomainsTest.Physics.SpatialInertia.trajectory_differentiable` and
-`DomainsTest.Physics.SpatialInertia.motion_velocity` check the trajectory and its velocity.
+`PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.body` has six unit point masses at the
+opposite points on the three axes with radii `1`, `2`, and `3`.
+`PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.body_data` checks mass `6`, centre of
+mass `0`, and inertia `diag(26, 20, 10)`.
+`PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.motion` translates with inertial
+velocity `(1, 2, 3)` and has a constant quarter-turn orientation.
+`PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.motion_hypotheses` checks positive mass
+and positive-definite inertia; `PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.G` is its
+spatial inertia.
+`PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.trajectory_differentiable` and
+`PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.motion_velocity` check the trajectory
+and its velocity.
 
 ## Main results
 
@@ -46,7 +50,7 @@ public section
 open scoped Matrix
 open Units.EngineeringFrames Mechanics.RigidMotionPorts
 
-namespace DomainsTest.Physics.SpatialInertia
+namespace PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia
 
 private noncomputable def body : RigidBody 3 where
   ρ :=
@@ -201,9 +205,10 @@ example (t : Time) : (fixedAxisMotion body 1 0).kineticEnergy t = 5 := by
     Matrix.mulVec_diagonal, dotProduct, Fin.sum_univ_three] at he
   exact he
 
-/-- `DomainsTest.Physics.SpatialInertia.kineticEnergy_pos_of_nonzero_twist` gives positive kinetic
-energy for positive mass, positive-definite inertia, a body frame centered at the centre of mass,
-differentiable orientation and centre-of-mass trajectory, and a nonzero physical twist. -/
+/-- `PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia.kineticEnergy_pos_of_nonzero_twist`
+gives positive kinetic energy for positive mass, positive-definite inertia, a body frame centered at
+the centre of mass, differentiable orientation and centre-of-mass trajectory, and a nonzero physical
+twist. -/
 private theorem kineticEnergy_pos_of_nonzero_twist (M : RigidBodyMotion 3) (hm : 0 < M.mass)
     (hc : M.centerOfMass = 0) (hI : (M.inertiaTensorAbout M.centerOfMass).PosDef) (t : Time)
     (hR : DifferentiableAt ℝ (fun s => (M.orientation s).1) t)
@@ -216,4 +221,4 @@ private theorem kineticEnergy_pos_of_nonzero_twist (M : RigidBodyMotion 3) (hm :
   rw [(h.2.2.2 t hR hcom).2]
   exact mul_pos (by norm_num) (by simpa using hp)
 
-end DomainsTest.Physics.SpatialInertia
+end PhyslibExtTest.ClassicalMechanics.RigidBody.SpatialInertia
