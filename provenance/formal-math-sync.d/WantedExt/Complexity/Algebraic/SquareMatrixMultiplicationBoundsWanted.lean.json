@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/Algebraic/SquareMatrixMultiplicationBoundsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4912ea011a9a09f313af04dc93b0f3a85b38678e63bdd3c9cdfa8b3336adb088", "rationale": "Make the square and dual matrix-multiplication wanted statements public, and state the operation/rank bridges and characteristic invariance for infinite fields only. Restate docstrings to match the Lean statements (Atlas wiki audit, #980) Also: Move the proved Strassen circuit bound to CSLibExt and re-export it here. Also: Move the proved `squareOperationRankBridge` to CSLibExt/Complexity/Algebraic/SquareMatrixMultiplicationBounds.lean and re-export it here. Also: Sort the imports and wrap the module docstring. Also: Retire only the naiveUpperThree proof request and preserve the existing legacy import by re-exporting its proof from CSLibExt.", "upstream_sha256": "8b0af25f13dfc4b62c993110b7ecd850f9106304d77028a8b431a8794454741c"}
-  ]
-}

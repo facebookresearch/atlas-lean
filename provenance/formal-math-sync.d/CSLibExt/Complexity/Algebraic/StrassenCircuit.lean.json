@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/Algebraic/StrassenCircuit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4543af5b93217b6d32f0a681699f530b9f0dd312b9d1d783b1dc95f045158af9", "rationale": "Move the Strassen circuit bound from WantedExt/Complexity/Algebraic/SquareMatrixMultiplicationBoundsWanted.lean when proving it, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Complexity/Algebraic/SquareMatrixMultiplicationBoundsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove naiveUpperThree over every field by weakening strassen1969Upper on the same circuit exponent via log₂ 7 ≤ 3. Also: Correct the proof-request docstring to describe the weakening of the Strassen bound using 7 ≤ 2³, without claiming a naive circuit construction."}
-  ]
-}

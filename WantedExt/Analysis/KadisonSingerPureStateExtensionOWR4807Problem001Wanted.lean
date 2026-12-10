@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import MathlibExt.Analysis.StatesOnEll2
 
 @[expose] public section
 
@@ -40,9 +41,6 @@ is not in the repository.
 
 open scoped ComplexOrder
 
-/-- The Hilbert space `ℓ²(ℕ)`. -/
-abbrev Ell2 : Type := lp (fun _ : ℕ => ℂ) 2
-
 /-- The `i`-th standard basis vector of `ℓ²(ℕ)`. -/
 noncomputable def basisVec (i : ℕ) : Ell2 := lp.single 2 i 1
 
@@ -50,10 +48,6 @@ noncomputable def basisVec (i : ℕ) : Ell2 := lp.single 2 i 1
 atomic masa `ℓ^∞ ⊆ B(ℓ²)`. -/
 def IsDiagonal (T : Ell2 →L[ℂ] Ell2) : Prop :=
   ∀ i j, i ≠ j → inner ℂ (basisVec i) (T (basisVec j)) = 0
-
-/-- A state on `B(ℓ²)`: a linear functional `ψ` with `ψ 1 = 1` and `ψ (T* T) ≥ 0` for all `T`. -/
-def IsState (ψ : (Ell2 →L[ℂ] Ell2) →ₗ[ℂ] ℂ) : Prop :=
-  ψ 1 = 1 ∧ ∀ T, 0 ≤ ψ (star T * T)
 
 /-- A state on the diagonal operators, given by its values on them: `φ` is additive and
 `ℂ`-homogeneous on diagonal operators, `φ 1 = 1` and `φ (T* T) ≥ 0` for diagonal `T`. -/

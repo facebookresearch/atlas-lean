@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodPowersOfTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75e7b1d35f15a2327ee78a61ba0d193e1aa90975c72fd2ee49b7a4a0292f05d0", "rationale": "Move and prove `lucasU_sum_odd_of_even_p` from WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean, preserving its statement and docstring. Also: Factor the doubling of Lucas returns into a documented lemma shared by the two proofs at powers of two."}
-  ]
-}
