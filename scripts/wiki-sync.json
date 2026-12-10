@@ -85723,6 +85723,7 @@
 "LinearMap.exists_secondWongSeq_eq_succ": "c8885ad825a2d37c",
 "LinearMap.exists_secondWongSeq_escape_chain": "0aefbcdff6584739",
 "LinearMap.exists_shrunkSpace_iff_secondWongLimit_le_range": "28c9eeb64e5c389e",
+"LinearMap.finiteDimensional_range_and_finrank_eq_finrank_ker_add_finrank_range": "cfdb867b2c8e8cbe",
 "LinearMap.finrank_ker_dualMap_eq_finrank_ker": "cbee376cca126c38",
 "LinearMap.finrank_range_add_le_of_shrunkSpace": "a598607c753043e0",
 "LinearMap.finrank_range_le_of_secondWongLimit_le_range": "c632d8b16b2572c5",
