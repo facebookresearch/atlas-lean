@@ -1,4 +1,4 @@
-# The norm of a theta constant with characteristic is a value of the norm of `θ`
+# The norm of a theta constant with characteristic is a value of the norm of $\theta$
 
 For
 `τ ∈ 𝔖_g` and `m₁, m₂ ∈ ℝ^g`, `‖θ_{(m₁, m₂)}‖(τ, 0) = ‖θ‖(τ, τ m₁ + m₂)`. With `Y = Im τ`,

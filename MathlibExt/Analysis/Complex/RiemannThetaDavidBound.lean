@@ -69,8 +69,9 @@ namespace Siegel
 
 variable {g : ℕ}
 
-/-- **Condition S. 3 says that `Im τ` is reduced in the sense of Minkowski**: the first clause of
-`Siegel.SiegelS3` is `Matrix.IsMinkowskiReduced` for `Im τ`, written as a double sum.
+/-- **Condition S. 3 says that $\operatorname{Im} \tau$ is reduced in the sense of Minkowski**: the
+first clause of `Siegel.SiegelS3` is `Matrix.IsMinkowskiReduced` for `Im τ`, written as a double
+sum.
 
 Source: S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio
 Math. 78 (1991), 121–160, §6, p. 157 (the conditions (S. 3) on `Im τ`). -/
@@ -224,7 +225,7 @@ theorem thetaCharNorm_sq_le_pow_mul_det_rpow {τ : Matrix (Fin g) (Fin g) ℂ}
   exact thetaNorm_sq_le_pow_mul_det_rpow hτ _
 
 /-- **On Siegel's fundamental domain the theta norm is at most a genus-dependent constant times
-`(det Im τ)^{1/4}`**: there is `C > 0`, depending only on `g`, with
+$(\det \operatorname{Im} \tau)^{1/4}$**: there is `C > 0`, depending only on `g`, with
 `‖θ‖²(τ, z) ≤ C (det Y)^{1/2}` for every `τ ∈ 𝔉_g`, with `Y = Im τ`, and every `z ∈ ℂ^g`;
 `C = c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`) works
 (`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`).

@@ -23,7 +23,7 @@ Separate the generator estimate, semigroup contraction, nats identity, soft-coor
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SoftChannel204.lean#L114-L116)
+- [Claimed statement: `SoftChannel204.lean`, lines 114–116](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SoftChannel204.lean#L114-L116)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/119.md)
 - [Accompanying manuscript: Sharp binary-information contraction on the discrete cube](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-binary-information-contraction-on-the-discrete-cube-September-24-2026/main.pdf)
 - [Background: Courtade and Kumar, *Which Boolean Functions Maximize Mutual Information on Noisy Inputs?* (2014)](https://doi.org/10.1109/TIT.2014.2326877)
