@@ -1,6 +1,6 @@
 # Reachability of lateral-inhibition patterns
 
-In the setting of [Delta–Notch fixed points are minimal vertex covers](delta-notch-fixed-points-are-minimal-vertex-covers.md), let $AD_N$ and $AD_F$ be the asynchronous state transition graphs of the reduced and full Boolean Delta–Notch systems.
+In the setting of [Delta–Notch fixed points are minimal vertex covers](elimination-lemma-for-boolean-networks.md), let $AD_N$ and $AD_F$ be the asynchronous state transition graphs of the reduced and full Boolean Delta–Notch systems.
 
 **Theorem.**
 1. From every non-fixed state of $N$ (resp. $F$) there is a path in $AD_N$ (resp. $AD_F$) to a fixed point; in particular the asynchronous dynamics has no cyclic attractors.
@@ -14,7 +14,9 @@ From $\mathbf 1$, switch off one at a time the cells of the target's zero set, w
 
 ## Depends on
 
-- [Delta–Notch fixed points are minimal vertex covers](delta-notch-fixed-points-are-minimal-vertex-covers.md)
+- [Elimination lemma for Boolean networks](elimination-lemma-for-boolean-networks.md)
+- [Delta–Notch fixed points: minimal vertex covers](delta-notch-fixed-points-minimal-vertex-covers.md)
+- [Threshold Delta–Notch: k-minimal transversals](threshold-delta-notch-k-minimal-transversals.md)
 
 ## Sources
 

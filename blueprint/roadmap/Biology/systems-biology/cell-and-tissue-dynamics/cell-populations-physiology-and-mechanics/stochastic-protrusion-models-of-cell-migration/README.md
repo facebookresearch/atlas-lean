@@ -1,3 +1,4 @@
 # Stochastic protrusion models of cell migration
 
-- [Measure-valued filopodia process for chemotactic crawling migration](measure-valued-filopodia-process-for-chemotactic-crawling-migration.md)
+- [Well-posedness of the filopodia population SDE](well-posedness-of-the-filopodia-population-sde.md)
+- [Markov property of the filopodia process](markov-property-of-the-filopodia-process.md)
