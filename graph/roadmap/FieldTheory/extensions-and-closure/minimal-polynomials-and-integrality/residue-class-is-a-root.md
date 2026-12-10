@@ -1,6 +1,6 @@
 # The residue class of the variable is a root
 
-Let $F$ be a field and $f\in F[X]$ irreducible. Form the quotient $E=F[X]/(f)$, a field containing $F$ through the constant classes. If $a=X+(f)$ is the class of the variable, then $f(a)=0$ in $E$.
+Let $F$ be a field and $f\in F[X]$ irreducible. In the quotient ring $E=F[X]/(f)$, write $a$ for the residue class of $X$, and map coefficients from $F$ to $E$ by taking their constant classes. Then $f(a)=0$ in $E$.
 
 ## Remarks
 
