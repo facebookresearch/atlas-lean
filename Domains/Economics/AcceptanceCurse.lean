@@ -33,6 +33,18 @@ log-supermodular tail for the signal; the integral identity
 `MathlibExt.Economics.IntegralIdentityWanted.integral_identity_products_of_integrals` compares the
 payoffs; and the man's functional equation reduces to
 `(1 - β) Ψ(y) = ∫ a (γ - β Ψ(y))⁺ m`, whose right side increases with `y`.
+
+## Helpers
+
+Facts about the model, public for other results on it, each with a `--` comment:
+`Population.types_compact`, `Population.signals_compact`,
+`Population.signalDensity_continuousOn_snd`, `Population.signalDensity_continuousOn_fst`,
+`Population.marginal_pos`, `Population.integral_marginal`, `Population.posterior_pos`,
+`Population.posterior_continuousOn`, `Population.posterior_integrableOn`,
+`Population.integral_posterior`, `Population.mlr_le`, `Population.mlr_setIntegral`,
+`measurable_partnerAcceptance`, `partnerAcceptance_nonneg`, `partnerAcceptance_le_one`,
+`integrableOn_acceptance`, `integrableOn_acceptance'`, `acceptanceProbability_nonneg`,
+`acceptedPayoff_nonneg`, `marriagePayoff_eq` and `marriagePayoff_nonneg`.
 -/
 
 @[expose] public section
@@ -49,29 +61,33 @@ section Densities
 
 variable (P : Population)
 
-private theorem types_compact : IsCompact P.types := isCompact_Icc
+-- The type interval is compact.
+theorem Population.types_compact : IsCompact P.types := isCompact_Icc
 
-private theorem signals_compact : IsCompact P.signals := isCompact_Icc
+-- The signal interval is compact.
+theorem Population.signals_compact : IsCompact P.signals := isCompact_Icc
 
-private theorem signalDensity_continuousOn_snd {s : ℝ} (hs : s ∈ P.signals) :
+-- The signal density is continuous in the type, for a signal in its range.
+theorem Population.signalDensity_continuousOn_snd {s : ℝ} (hs : s ∈ P.signals) :
     ContinuousOn (fun x => P.signalDensity s x) P.types :=
   P.signal_continuous.comp (continuousOn_const.prodMk continuousOn_id) fun _ hx => ⟨hs, hx⟩
 
-private theorem signalDensity_continuousOn_fst {x : ℝ} (hx : x ∈ P.types) :
+-- The signal density is continuous in the signal, for a type in its range.
+theorem Population.signalDensity_continuousOn_fst {x : ℝ} (hx : x ∈ P.types) :
     ContinuousOn (fun s => P.signalDensity s x) P.signals :=
   P.signal_continuous.comp (continuousOn_id.prodMk continuousOn_const) fun _ hs => ⟨hs, hx⟩
 
 -- The marginal density of the signal is positive on the signals.
-private theorem marginal_pos {s : ℝ} (hs : s ∈ P.signals) : 0 < P.marginal s := by
+theorem Population.marginal_pos {s : ℝ} (hs : s ∈ P.signals) : 0 < P.marginal s := by
   have hcont : ContinuousOn (fun x => P.signalDensity s x * P.density x) P.types :=
-    (signalDensity_continuousOn_snd P hs).mul P.density_continuous
-  obtain ⟨x₀, hx₀, hmin⟩ := (types_compact P).exists_isMinOn
+    (Population.signalDensity_continuousOn_snd P hs).mul P.density_continuous
+  obtain ⟨x₀, hx₀, hmin⟩ := (Population.types_compact P).exists_isMinOn
     (nonempty_Icc.2 P.type_lt.le) hcont
   have hpos : 0 < P.signalDensity s x₀ * P.density x₀ :=
     mul_pos (P.signal_pos s hs x₀ hx₀) (P.density_pos x₀ hx₀)
   have hle : ∫ _ in P.types, P.signalDensity s x₀ * P.density x₀ ≤ P.marginal s :=
     setIntegral_mono_on (integrableOn_const (measure_Icc_lt_top (a := P.typeLower)
-      (b := P.typeUpper)).ne) (hcont.integrableOn_compact (types_compact P)) measurableSet_Icc
+      (b := P.typeUpper)).ne) (hcont.integrableOn_compact (Population.types_compact P)) measurableSet_Icc
       fun x hx => hmin hx
   have hvol : 0 < (volume P.types).toReal := by
     simp only [Population.types, Real.volume_Icc]
@@ -82,24 +98,27 @@ private theorem marginal_pos {s : ℝ} (hs : s ∈ P.signals) : 0 < P.marginal s
     exact mul_pos hvol hpos
   linarith
 
-private theorem posterior_pos {x s : ℝ} (hx : x ∈ P.types) (hs : s ∈ P.signals) :
+-- The posterior density of the type is positive.
+theorem Population.posterior_pos {x s : ℝ} (hx : x ∈ P.types) (hs : s ∈ P.signals) :
     0 < P.posterior x s :=
-  div_pos (mul_pos (P.signal_pos s hs x hx) (P.density_pos x hx)) (marginal_pos P hs)
+  div_pos (mul_pos (P.signal_pos s hs x hx) (P.density_pos x hx)) (Population.marginal_pos P hs)
 
-private theorem posterior_continuousOn {s : ℝ} (hs : s ∈ P.signals) :
+-- The posterior density is continuous in the type.
+theorem Population.posterior_continuousOn {s : ℝ} (hs : s ∈ P.signals) :
     ContinuousOn (fun x => P.posterior x s) P.types :=
-  ((signalDensity_continuousOn_snd P hs).mul P.density_continuous).div_const _
+  ((Population.signalDensity_continuousOn_snd P hs).mul P.density_continuous).div_const _
 
-private theorem posterior_integrableOn {s : ℝ} (hs : s ∈ P.signals) :
+-- The posterior density is integrable over the types.
+theorem Population.posterior_integrableOn {s : ℝ} (hs : s ∈ P.signals) :
     IntegrableOn (fun x => P.posterior x s) P.types :=
-  (posterior_continuousOn P hs).integrableOn_compact (types_compact P)
+  (Population.posterior_continuousOn P hs).integrableOn_compact (Population.types_compact P)
 
 -- The posterior is a probability density on the types.
-private theorem integral_posterior {s : ℝ} (hs : s ∈ P.signals) :
+theorem Population.integral_posterior {s : ℝ} (hs : s ∈ P.signals) :
     ∫ x in P.types, P.posterior x s = 1 := by
   unfold Population.posterior
   rw [integral_div]
-  exact div_self (marginal_pos P hs).ne'
+  exact div_self (Population.marginal_pos P hs).ne'
 
 end Densities
 
@@ -110,7 +129,7 @@ section MLR
 variable (P : Population)
 
 -- The likelihood ratio inequality, weakly, for `c ≤ a` and `x ≤ x'`.
-private theorem mlr_le {a c x x' : ℝ} (ha : a ∈ P.signals) (hc : c ∈ P.signals)
+theorem Population.mlr_le {a c x x' : ℝ} (ha : a ∈ P.signals) (hc : c ∈ P.signals)
     (hx : x ∈ P.types) (hx' : x' ∈ P.types) (hca : c ≤ a) (hxx' : x ≤ x') :
     P.signalDensity a x * P.signalDensity c x' ≤ P.signalDensity a x' * P.signalDensity c x := by
   rcases eq_or_lt_of_le hca with rfl | hca'
@@ -122,7 +141,7 @@ private theorem mlr_le {a c x x' : ℝ} (ha : a ∈ P.signals) (hc : c ∈ P.sig
 
 -- Integrated over a set `A` of signals above a set `C`: the likelihood ratio inequality for
 -- the probabilities of `A` and `C`.
-private theorem mlr_setIntegral {A C : Set ℝ} (hA : MeasurableSet A) (hC : MeasurableSet C)
+theorem Population.mlr_setIntegral {A C : Set ℝ} (hA : MeasurableSet A) (hC : MeasurableSet C)
     (hAs : A ⊆ P.signals) (hCs : C ⊆ P.signals) (hCA : ∀ a ∈ A, ∀ c ∈ C, c ≤ a)
     {x x' : ℝ} (hx : x ∈ P.types) (hx' : x' ∈ P.types) (hxx' : x ≤ x') :
     (∫ a in A, P.signalDensity a x) * (∫ c in C, P.signalDensity c x') ≤
@@ -130,14 +149,14 @@ private theorem mlr_setIntegral {A C : Set ℝ} (hA : MeasurableSet A) (hC : Mea
   have hcont : ∀ x ∈ P.types, ∀ x' ∈ P.types,
       ContinuousOn (fun z : ℝ × ℝ => P.signalDensity z.1 x * P.signalDensity z.2 x')
         (P.signals ×ˢ P.signals) := fun x hx x' hx' =>
-    ((signalDensity_continuousOn_fst P hx).comp continuousOn_fst
+    ((Population.signalDensity_continuousOn_fst P hx).comp continuousOn_fst
       fun z (hz : z ∈ P.signals ×ˢ P.signals) => hz.1).mul
-      ((signalDensity_continuousOn_fst P hx').comp continuousOn_snd
+      ((Population.signalDensity_continuousOn_fst P hx').comp continuousOn_snd
         fun z (hz : z ∈ P.signals ×ˢ P.signals) => hz.2)
   have hint : ∀ x ∈ P.types, ∀ x' ∈ P.types,
       IntegrableOn (fun z : ℝ × ℝ => P.signalDensity z.1 x * P.signalDensity z.2 x') (A ×ˢ C) :=
     fun x hx x' hx' => ((hcont x hx x' hx').integrableOn_compact
-      ((signals_compact P).prod (signals_compact P))).mono_set (prod_mono hAs hCs)
+      ((Population.signals_compact P).prod (Population.signals_compact P))).mono_set (prod_mono hAs hCs)
   have e : ∀ x x', (∫ a in A, P.signalDensity a x) * (∫ c in C, P.signalDensity c x') =
       ∫ z in A ×ˢ C, P.signalDensity z.1 x * P.signalDensity z.2 x' := fun x x' => by
     rw [Measure.volume_eq_prod]
@@ -145,7 +164,7 @@ private theorem mlr_setIntegral {A C : Set ℝ} (hA : MeasurableSet A) (hC : Mea
       A C).symm
   rw [e, e]
   exact setIntegral_mono_on (hint x hx x' hx') (hint x' hx' x hx) (hA.prod hC) fun z hz =>
-    mlr_le P (hAs hz.1) (hCs hz.2) hx hx' (hCA _ hz.1 _ hz.2) hxx'
+    Population.mlr_le P (hAs hz.1) (hCs hz.2) hx hx' (hCA _ hz.1 _ hz.2) hxx'
 
 end MLR
 
@@ -161,7 +180,7 @@ private def tail (w y : ℝ) : ℝ := ∫ r in Icc w P.signalUpper, P.signalDens
 
 private theorem signalDensity_integrableOn {y : ℝ} (hy : y ∈ P.types) {A : Set ℝ}
     (hA : A ⊆ P.signals) : IntegrableOn (fun r => P.signalDensity r y) A :=
-  ((signalDensity_continuousOn_fst P hy).integrableOn_compact (signals_compact P)).mono_set hA
+  ((Population.signalDensity_continuousOn_fst P hy).integrableOn_compact (Population.signals_compact P)).mono_set hA
 
 private theorem tail_add {w y : ℝ} (hw : w ∈ P.signals) (hy : y ∈ P.types) :
     tail P w y + ∫ r in Ico P.signalLower w, P.signalDensity r y = 1 := by
@@ -186,7 +205,7 @@ private theorem tail_add {w y : ℝ} (hw : w ∈ P.signals) (hy : y ∈ P.types)
 -- First-order dominance: the tail above `w` grows with the type.
 private theorem tail_mono_right {w y y' : ℝ} (hw : w ∈ P.signals) (hy : y ∈ P.types)
     (hy' : y' ∈ P.types) (hyy' : y ≤ y') : tail P w y ≤ tail P w y' := by
-  have h := mlr_setIntegral P measurableSet_Icc measurableSet_Ico
+  have h := Population.mlr_setIntegral P measurableSet_Icc measurableSet_Ico
     (fun r hr => ⟨hw.1.trans hr.1, hr.2⟩) (fun r hr => ⟨hr.1, hr.2.le.trans hw.2⟩)
     (fun a ha c hc => hc.2.le.trans ha.1) hy hy' hyy'
   change tail P w y * _ ≤ tail P w y' * _ at h
@@ -232,7 +251,7 @@ private theorem tail_logspm {w w' y y' : ℝ} (hw : w ∈ P.signals) (hww' : w �
       (signalDensity_integrableOn P hy fun r hr => ⟨hw'.1.trans hr.1, hr.2⟩)
       (signalDensity_integrableOn P hy fun r hr => ⟨hw.1.trans hr.1, hr.2.le.trans hw'.2⟩)]
     rfl
-  have h := mlr_setIntegral P measurableSet_Icc measurableSet_Ico
+  have h := Population.mlr_setIntegral P measurableSet_Icc measurableSet_Ico
     (A := Icc w' P.signalUpper) (C := Ico w w')
     (fun r hr => ⟨hw'.1.trans hr.1, hr.2⟩) (fun r hr => ⟨hw.1.trans hr.1, hr.2.le.trans hw'.2⟩)
     (fun a ha c hc => hc.2.le.trans ha.1) hy hy' hyy'
@@ -264,11 +283,12 @@ private theorem partnerAcceptance_eq_tail {own seen : Population} {σ : Stationa
   rw [partnerAcceptance, acceptanceSet_eq_Icc hσ hx]
   rfl
 
-private theorem measurable_partnerAcceptance (own : Population) (σ : StationaryProfile) {y : ℝ}
+-- The probability that the partner accepts is measurable in the partner's type.
+theorem measurable_partnerAcceptance (own : Population) (σ : StationaryProfile) {y : ℝ}
     (hy : y ∈ own.types) : Measurable fun x => partnerAcceptance own σ x y := by
   classical
   set g : ℝ → ℝ := own.signals.piecewise (fun r => own.signalDensity r y) 0 with hg
-  have hgm : Measurable g := (signalDensity_continuousOn_fst own hy).measurable_piecewise
+  have hgm : Measurable g := (Population.signalDensity_continuousOn_fst own hy).measurable_piecewise
     continuousOn_const measurableSet_Icc
   set E : Set (ℝ × ℝ) := {z | σ.strategy z.1 z.2 = true} with hE
   have hEm : MeasurableSet E := σ.measurable (measurableSet_singleton true)
@@ -287,14 +307,16 @@ private theorem measurable_partnerAcceptance (own : Population) (σ : Stationary
   rw [heq]
   exact hFm.integral_prod_right.measurable
 
-private theorem partnerAcceptance_nonneg (own : Population) (σ : StationaryProfile) {y : ℝ}
+-- The probability that the partner accepts is nonnegative.
+theorem partnerAcceptance_nonneg (own : Population) (σ : StationaryProfile) {y : ℝ}
     (hy : y ∈ own.types) (x : ℝ) : 0 ≤ partnerAcceptance own σ x y :=
   setIntegral_nonneg_of_ae_restrict (ae_restrict_of_forall_mem
     (measurableSet_Icc.inter
       ((σ.measurable (measurableSet_singleton true)).preimage measurable_prodMk_left))
     fun r hr => (own.signal_pos r hr.1 y hy).le)
 
-private theorem partnerAcceptance_le_one (own : Population) (σ : StationaryProfile) {y : ℝ}
+-- The probability that the partner accepts is at most one.
+theorem partnerAcceptance_le_one (own : Population) (σ : StationaryProfile) {y : ℝ}
     (hy : y ∈ own.types) (x : ℝ) : partnerAcceptance own σ x y ≤ 1 := by
   rw [← own.signal_integral y hy]
   exact setIntegral_mono_set (signalDensity_integrableOn own hy subset_rfl)
@@ -302,7 +324,7 @@ private theorem partnerAcceptance_le_one (own : Population) (σ : StationaryProf
     (Filter.Eventually.of_forall fun r hr => hr.1)
 
 -- With a continuous weight `c`, the acceptance integrands are integrable over the types.
-private theorem integrableOn_acceptance (partner own : Population) (σ : StationaryProfile)
+theorem integrableOn_acceptance (partner own : Population) (σ : StationaryProfile)
     {y s : ℝ} (hy : y ∈ own.types) (hs : s ∈ partner.signals) {c : ℝ → ℝ}
     (hc : ContinuousOn c partner.types) :
     IntegrableOn (fun x => c x * (partnerAcceptance own σ x y * partner.posterior x s))
@@ -313,8 +335,8 @@ private theorem integrableOn_acceptance (partner own : Population) (σ : Station
       (ae_of_all _ fun x => by
         rw [Real.norm_eq_abs, abs_of_nonneg (partnerAcceptance_nonneg own σ hy x)]
         exact partnerAcceptance_le_one own σ hy x)
-  refine (hP.mul_continuousOn (hc.mul (posterior_continuousOn partner hs))
-    (types_compact partner)).congr_fun (fun x _ => by simp only [Pi.mul_apply]; ring)
+  refine (hP.mul_continuousOn (hc.mul (Population.posterior_continuousOn partner hs))
+    (Population.types_compact partner)).congr_fun (fun x _ => by simp only [Pi.mul_apply]; ring)
     measurableSet_Icc
 
 end Acceptance
@@ -347,20 +369,23 @@ section Payoff
 
 variable {p : Market} {W : StationaryProfile} {ωhat : ℝ → ℝ}
 
-private theorem acceptanceProbability_nonneg (partner own : Population) (σ : StationaryProfile)
+-- The acceptance probability is nonnegative.
+theorem acceptanceProbability_nonneg (partner own : Population) (σ : StationaryProfile)
     {s y : ℝ} (hs : s ∈ partner.signals) (hy : y ∈ own.types) :
     0 ≤ acceptanceProbability partner own σ s y :=
   setIntegral_nonneg measurableSet_Icc fun x hx =>
-    mul_nonneg (partnerAcceptance_nonneg own σ hy x) (posterior_pos partner hx hs).le
+    mul_nonneg (partnerAcceptance_nonneg own σ hy x) (Population.posterior_pos partner hx hs).le
 
-private theorem acceptedPayoff_nonneg (partner own : Population) {β : ℝ} (hβ : β < 1)
+-- The expected payoff of an accepted match is nonnegative.
+theorem acceptedPayoff_nonneg (partner own : Population) {β : ℝ} (hβ : β < 1)
     (σ : StationaryProfile) {s y : ℝ} (hs : s ∈ partner.signals) (hy : y ∈ own.types) :
     0 ≤ acceptedPayoff partner own β σ s y :=
   setIntegral_nonneg measurableSet_Icc fun x hx =>
     mul_nonneg (div_nonneg (partner.type_pos.le.trans hx.1) (by linarith))
-      (mul_nonneg (partnerAcceptance_nonneg own σ hy x) (posterior_pos partner hx hs).le)
+      (mul_nonneg (partnerAcceptance_nonneg own σ hy x) (Population.posterior_pos partner hx hs).le)
 
-private theorem marriagePayoff_eq (partner own : Population) (β : ℝ) (σ : StationaryProfile)
+-- The marriage payoff is the accepted payoff divided by the acceptance probability.
+theorem marriagePayoff_eq (partner own : Population) (β : ℝ) (σ : StationaryProfile)
     (s y : ℝ) : marriagePayoff partner own β σ s y =
       if acceptanceProbability partner own σ s y = 0 then 0 else
         acceptedPayoff partner own β σ s y / acceptanceProbability partner own σ s y := by
@@ -372,7 +397,8 @@ private theorem marriagePayoff_eq (partner own : Population) (β : ℝ) (σ : St
     funext x
     ring
 
-private theorem marriagePayoff_nonneg (partner own : Population) {β : ℝ} (hβ : β < 1)
+-- The marriage payoff is nonnegative.
+theorem marriagePayoff_nonneg (partner own : Population) {β : ℝ} (hβ : β < 1)
     (σ : StationaryProfile) {s y : ℝ} (hs : s ∈ partner.signals) (hy : y ∈ own.types) :
     0 ≤ marriagePayoff partner own β σ s y := by
   rw [marriagePayoff_eq]
@@ -381,7 +407,8 @@ private theorem marriagePayoff_nonneg (partner own : Population) {β : ℝ} (hβ
   · exact div_nonneg (acceptedPayoff_nonneg partner own hβ σ hs hy)
       (acceptanceProbability_nonneg partner own σ hs hy)
 
-private theorem integrableOn_acceptance' (partner own : Population) (σ : StationaryProfile)
+-- The acceptance integrand is integrable over the types.
+theorem integrableOn_acceptance' (partner own : Population) (σ : StationaryProfile)
     {y s : ℝ} (hy : y ∈ own.types) (hs : s ∈ partner.signals) :
     IntegrableOn (fun x => partnerAcceptance own σ x y * partner.posterior x s) partner.types :=
   (integrableOn_acceptance partner own σ hy hs (c := fun _ => 1) continuousOn_const).congr_fun
@@ -396,7 +423,7 @@ private theorem acceptanceProbability_mono (hW : IsReservationProfile p.women p.
     (integrableOn_acceptance' _ _ W hy' hθ) measurableSet_Icc fun x hx => ?_
   rw [partnerAcceptance_eq_tail hW hx, partnerAcceptance_eq_tail hW hx]
   exact mul_le_mul_of_nonneg_right (tail_mono_right p.men (hW x hx).1 hy hy' hyy')
-    (posterior_pos p.women hx hθ).le
+    (Population.posterior_pos p.women hx hθ).le
 
 private theorem div_one_sub_continuous (β : ℝ) : Continuous fun x : ℝ => x / (1 - β) :=
   continuous_id.div_const _
@@ -437,8 +464,8 @@ private theorem acceptedPayoff_mul_le (hW : IsReservationProfile p.women p.men W
     have hlog := tail_logspm p.men (hW s hs).1 (hmono hs ht hst.le) (hW t ht).1 hy hy' hyy'
     rw [← partnerAcceptance_eq_tail hW hs, ← partnerAcceptance_eq_tail hW hs,
       ← partnerAcceptance_eq_tail hW ht, ← partnerAcceptance_eq_tail hW ht] at hlog
-    have hks := (posterior_pos p.women hs hθ).le
-    have hkt := (posterior_pos p.women ht hθ).le
+    have hks := (Population.posterior_pos p.women hs hθ).le
+    have hkt := (Population.posterior_pos p.women ht hθ).le
     refine mul_nonneg_of_nonpos_of_nonpos ?_ ?_
     · have : s / (1 - β) ≤ t / (1 - β) := div_le_div_of_nonneg_right hst.le hβ.le
       simp only [mul_one]
@@ -463,13 +490,13 @@ private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωh
   have h := identity_le (a := p.women.typeLower) (b := p.women.typeUpper)
     (f := fun x => x / (1 - β)) (g := k) (h := fun x => P y x * k x)
     (z := fun _ => 1) ((div_one_sub_continuous β).integrableOn_Icc)
-    (posterior_integrableOn p.women hθ) (integrableOn_acceptance' _ _ W hy hθ)
+    (Population.posterior_integrableOn p.women hθ) (integrableOn_acceptance' _ _ W hy hθ)
     (integrableOn_const measure_Icc_lt_top.ne)
     (((div_one_sub_continuous β).continuousOn.mul
-      (posterior_continuousOn p.women hθ)).integrableOn_compact (types_compact p.women))
+      (Population.posterior_continuousOn p.women hθ)).integrableOn_compact (Population.types_compact p.women))
     (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
     (integrableOn_acceptance _ _ W hy hθ (div_one_sub_continuous β).continuousOn)
-    ((posterior_integrableOn p.women hθ).congr_fun (fun x _ => (mul_one _).symm)
+    ((Population.posterior_integrableOn p.women hθ).congr_fun (fun x _ => (mul_one _).symm)
       measurableSet_Icc) ?_
   · have e1 : ∫ x in Icc p.women.typeLower p.women.typeUpper, (fun _ => (1 : ℝ)) x * (P y x * k x)
         = acceptanceProbability p.women p.men W θ y := by
@@ -477,7 +504,7 @@ private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωh
       rfl
     have e2 : ∫ x in Icc p.women.typeLower p.women.typeUpper, k x * (fun _ => (1 : ℝ)) x = 1 := by
       simp only [mul_one]
-      exact integral_posterior p.women hθ
+      exact Population.integral_posterior p.women hθ
     rw [e1, e2, mul_one] at h
     exact h
   · intro s hs t ht hst
@@ -485,8 +512,8 @@ private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωh
       simp only [P]
       rw [partnerAcceptance_eq_tail hW hs, partnerAcceptance_eq_tail hW ht]
       exact tail_anti_left p.men (hW s hs).1.1 (hmono hs ht hst.le) hy
-    have hks := (posterior_pos p.women hs hθ).le
-    have hkt := (posterior_pos p.women ht hθ).le
+    have hks := (Population.posterior_pos p.women hs hθ).le
+    have hkt := (Population.posterior_pos p.women ht hθ).le
     refine mul_nonneg_of_nonpos_of_nonpos ?_ ?_
     · have : s / (1 - β) ≤ t / (1 - β) := div_le_div_of_nonneg_right hst.le hβ.le
       simp only [mul_one]
@@ -522,7 +549,7 @@ private theorem marriagePayoff_le (hW : IsReservationProfile p.women p.men W ωh
   split_ifs with h0
   · exact setIntegral_nonneg measurableSet_Icc fun x hx =>
       mul_nonneg (div_nonneg (p.women.type_pos.le.trans hx.1) (by linarith [p.discount_lt_one]))
-        (posterior_pos p.women hx hθ).le
+        (Population.posterior_pos p.women hx hθ).le
   · have ha0 : 0 < acceptanceProbability p.women p.men W θ y :=
       lt_of_le_of_ne (acceptanceProbability_nonneg p.women p.men W hθ hy) (Ne.symm h0)
     rw [div_le_iff₀ ha0]
@@ -533,14 +560,14 @@ end Payoff
 /-! ### The man's functional equation -/
 
 -- The marginal density of the signal integrates to one over the signals.
-private theorem integral_marginal (P : Population) : ∫ s in P.signals, P.marginal s = 1 := by
+theorem Population.integral_marginal (P : Population) : ∫ s in P.signals, P.marginal s = 1 := by
   have hcont : ContinuousOn (fun z : ℝ × ℝ => P.signalDensity z.1 z.2 * P.density z.2)
       (P.signals ×ˢ P.types) :=
     P.signal_continuous.mul (P.density_continuous.comp continuousOn_snd fun z hz => hz.2)
   have hint : Integrable (Function.uncurry fun s x => P.signalDensity s x * P.density x)
       ((volume.restrict P.signals).prod (volume.restrict P.types)) := by
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
-    exact hcont.integrableOn_compact ((signals_compact P).prod (types_compact P))
+    exact hcont.integrableOn_compact ((Population.signals_compact P).prod (Population.types_compact P))
   unfold Population.marginal
   rw [integral_integral_swap hint]
   calc ∫ x in P.types, ∫ s in P.signals, P.signalDensity s x * P.density x
@@ -584,7 +611,7 @@ private theorem continuation_mono {p : Market} {W : StationaryProfile} {ωhat : 
       · nlinarith
   have hm : IntegrableOn m p.women.signals := by
     by_contra hne
-    have := integral_marginal p.women
+    have := Population.integral_marginal p.women
     rw [integral_undef hne] at this
     exact zero_ne_one this
   have hφint : ∀ y ∈ p.men.types, IntegrableOn (fun s => φ y s * m s) p.women.signals := by
@@ -602,14 +629,14 @@ private theorem continuation_mono {p : Market} {W : StationaryProfile} {ωhat : 
         ring
     have := hcont y hy
     rw [e, integral_add (hm.const_mul _) (hφint y hy), integral_const_mul,
-      integral_marginal] at this
+      Population.integral_marginal] at this
     linarith
   intro y hy y' hy' hyy'
   by_contra hlt
   push Not at hlt
   have hle : ∫ s in p.women.signals, φ y s * m s ≤ ∫ s in p.women.signals, φ y' s * m s := by
     refine setIntegral_mono_on (hφint y hy) (hφint y' hy') measurableSet_Icc fun s hs => ?_
-    have hms : 0 ≤ m s := (marginal_pos p.women hs).le
+    have hms : 0 ≤ m s := (Population.marginal_pos p.women hs).le
     refine mul_le_mul_of_nonneg_right ?_ hms
     have ha := acceptanceProbability_nonneg p.women p.men W hs hy
     have haa : a s y ≤ a s y' := acceptanceProbability_mono hW hs hy hy' hyy'
