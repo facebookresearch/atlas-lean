@@ -26,7 +26,9 @@ At an interior equilibrium of Model II, $P=F(P)e^{-aH}$ and $H=F(P)(1-e^{-aH})$ 
 
 ## Depends on
 
-- [Herbivore extinction and persistence thresholds in monotone plant–herbivore maps](herbivore-extinction-and-persistence-thresholds-in-monotone-plant-herbivore-maps.md)
+- [Dissipativity of monotone plant–herbivore maps](dissipativity-of-monotone-plant-herbivore-maps.md)
+- [Herbivore extinction in plant–herbivore maps](herbivore-extinction-in-plant-herbivore-maps.md)
+- [Uniform persistence of plant–herbivore maps](uniform-persistence-of-plant-herbivore-maps.md)
 
 ## Sources
 
