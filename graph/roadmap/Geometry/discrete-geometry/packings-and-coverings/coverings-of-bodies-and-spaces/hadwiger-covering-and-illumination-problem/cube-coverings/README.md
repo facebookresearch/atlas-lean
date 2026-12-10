@@ -1,6 +1,6 @@
 # The cube and its covering obstruction
 
-A translate of the interior of a coordinate cube cannot cover two of its vertices. The vertices therefore give a lower bound on the number of translates, and in dimension three eight translates suffice for the cube.
+The coordinate cube and its coverings by translates of its interior: at least $2^n$ translates are needed, and in dimension three eight translates suffice and are needed.
 
 - [Coordinate cube](coordinate-cube.md)
 - [The coordinate cube as an absolute-value box](coordinate-cube-eq-abs-set.md)
