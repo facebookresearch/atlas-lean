@@ -19,6 +19,7 @@ If moreover $x$ lies in none of the minimal prime ideals of $R$, for example if 
 
 - [Dimension theorem for Noetherian local rings](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
 - [Every element of a minimal prime ideal is a zero divisor](minimal-prime-consists-of-zero-divisors.md)
+- [Quotient of a local ring by a proper ideal is local](../local-rings-and-residue-fields/quotient-of-ne-top.md)
 
 ## Remarks
 

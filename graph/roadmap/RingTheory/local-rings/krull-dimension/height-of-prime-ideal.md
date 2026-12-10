@@ -6,7 +6,7 @@ $$
 \mathfrak p_0 \subsetneq \mathfrak p_1 \subsetneq \cdots \subsetneq \mathfrak p_r = \mathfrak p
 $$
 
-ending at $\mathfrak p$. The chain consisting of $\mathfrak p$ alone has length $0$, so $\operatorname{ht}(\mathfrak p) \ge 0$, and $\operatorname{ht}(\mathfrak p) = \infty$ when such chains exist of every length. A prime ideal of height $h$ is called a height-$h$ prime.
+ending at $\mathfrak p$. Length counts strict inclusions, so a one-term chain has length $0$. The supremum is taken in $\{0,1,2,\ldots,\infty\}$, with value $\infty$ for unbounded lengths. A height-$h$ prime means one whose height is $h$.
 
 ## Depends on
 

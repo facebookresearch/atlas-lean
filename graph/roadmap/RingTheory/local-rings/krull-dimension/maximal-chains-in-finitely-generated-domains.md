@@ -12,13 +12,13 @@ Let $K$ be a field and let $R$ be a finitely generated $K$-algebra that is an in
 ## Proof depends on
 
 - [A polynomial ring in n variables over a field has dimension n](dimension-of-polynomial-ring-over-field.md)
-- [Rings in which all maximal chains of prime ideals have the same length](equicodimensional-rings-and-prime-ideals.md)
+- [Quotients and local dimensions when maximal prime chains have uniform length](equicodimensional-rings-and-prime-ideals.md)
 
 ## Remarks
 
-- Altman and Kleiman prove this through Noether normalization, in the form that a chain of prime ideals of $R$ has length at most the transcendence degree $d$ over $K$ of the fraction field of $R$, with equality exactly for maximal chains: Lemma (15.9). The dimension of $R$ equals $d$ by [Krull dimension equals transcendence degree](../units-residues-dimension-and-depth-of-local-ring/ring-krull-dim-eq-to-enat-trdeg-of-finit.md).
+- Altman and Kleiman prove this through Noether normalization, in the form that a chain of prime ideals of $R$ has length at most the transcendence degree $d$ over $K$ of the fraction field of $R$, with equality exactly for maximal chains: Lemma (15.9). Their Theorem (15.13) identifies this $d$ with $\dim R$. For the formulation using the algebra itself, see [Krull dimension equals transcendence degree](../units-residues-dimension-and-depth-of-local-ring/ring-krull-dim-eq-to-enat-trdeg-of-finit.md).
 
 ## Sources
 
 - Andreas Gathmann, *Commutative Algebra*, class notes, TU Kaiserslautern, 2013/14, https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf, Chapter 11 (Dimension), Corollary 11.12 and its proof.
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, author-hosted at https://web.mit.edu/18.705/www/13Ed.pdf, Section 15 (Noether Normalization), Lemma (15.9).
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, author-hosted at https://web.mit.edu/18.705/www/13Ed.pdf, Section 15 (Noether Normalization), Lemma (15.9), p. 91, and Theorem (15.13), p. 92.

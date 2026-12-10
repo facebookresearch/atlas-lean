@@ -1,6 +1,6 @@
 # A prime minimal over a nonzerodivisor of a Noetherian ring has height one
 
-Let $R$ be a commutative Noetherian ring with identity, let $x \in R$ be a nonzerodivisor, meaning that $xy = 0$ with $y \in R$ forces $y = 0$, and let $\mathfrak p$ be a prime ideal of $R$ that is minimal among the prime ideals containing $x$. Then $\mathfrak p$ has [height](height-of-prime-ideal.md) exactly $1$.
+Let $R$ be a commutative Noetherian ring with identity, let $x \in R$ be a nonzerodivisor, meaning that $xy = 0$ with $y \in R$ forces $y = 0$, and let $\mathfrak p$ be a prime ideal of $R$ that is minimal among the prime ideals containing $x$. Then $\mathfrak p$ has height exactly $1$.
 
 ## Depends on
 
