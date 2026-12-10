@@ -7,10 +7,9 @@ $\{x : f(x) = t\}$ for a nonzero linear functional $f$ on $\mathbb{R}^n$ and som
 $t \in \mathbb{R}$) and an isometry $\varphi \colon \mathbb{R}^{n-1} \to \mathbb{R}^n$ with image
 $H$ such that the $(n-1)$-dimensional Lebesgue volume of $\varphi^{-1}(K \cap H)$ is at least $c$.
 
-This is Bourgain's slicing conjecture, proved by Klartag and Lehec building on Guan's bound
-(Theorem 1.1); equivalently, the isotropic constant of convex bodies is bounded by a universal
-constant.
+This is Bourgain's slicing problem, recorded as a proposition in
+[Hyperplane slicing conjecture](conjecture.md).
 
 ## Sources
 
-- B. Klartag, J. Lehec, Affirmative resolution of Bourgain's slicing problem using Guan's bound, Geometric and Functional Analysis (2025), arXiv:2412.15044, https://arxiv.org/abs/2412.15044.
+- B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168, <https://doi.org/10.1007/s00039-025-00718-w> (proves this as Theorem 1.1, building on Guan's bound, an unrefereed preprint (arXiv:2412.09075v1); Theorem 1.2 states that the isotropic constants are bounded).
