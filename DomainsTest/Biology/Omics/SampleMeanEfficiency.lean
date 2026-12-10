@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.MultiplicativeMeasurement
+public import Domains.Biology.Omics.SampleMeanEfficiency
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -20,11 +20,11 @@ import Mathlib.Tactic.NormNum
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.MultiplicativeMeasurement
+namespace DomainsTest.Biology.Omics.SampleMeanEfficiency
 
 open MathlibExt.Biology.Omics.Normalization MathlibExt.Biology.Omics.CompositionalCoherence
 open Domains.Biology.Omics.MultiplicativeMeasurement
-open Domains.Biology.Bioinformatics.MultiplicativeMeasurement
+open Domains.Biology.Omics.SampleMeanEfficiency
 
 private def profile (x y : ℝ) (hx : 0 < x) (hy : 0 < y) : PosComposition (Fin 2) :=
   ⟨![x, y], fun i => by fin_cases i <;> assumption⟩
@@ -72,4 +72,4 @@ example : ¬ ∃ a a' : PosComposition (Fin 2),
 example : ∃ a a' : PosComposition (Fin 2), meanEfficiency a protocol ≠ meanEfficiency a' protocol :=
   (exists_meanEfficiency_ne_iff protocol).2 ⟨0, 1, by norm_num [protocol, profile]⟩
 
-end DomainsTest.Biology.Bioinformatics.MultiplicativeMeasurement
+end DomainsTest.Biology.Omics.SampleMeanEfficiency
