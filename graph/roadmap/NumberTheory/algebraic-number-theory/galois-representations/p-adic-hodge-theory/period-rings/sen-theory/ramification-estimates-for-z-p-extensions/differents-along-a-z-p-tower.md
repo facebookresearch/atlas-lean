@@ -4,11 +4,7 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 
 For a $1$-dimensional $p$-adic representation $\psi \colon G_K \to \mathbb{Q}_p^\times$ of $G_K = \operatorname{Gal}(\bar K/K)$ with $\psi(I_K)$ infinite, $I_K$ the inertia subgroup, the image $\psi(G_K)$ is an open subgroup of $\mathbb{Z}_p^\times$, and the fields $K_n$ cut out by the kernels of $\psi \bmod p^n$ form such a tower.
 
-Brinon and Conrad's proof: after replacing $K$ by some $K_n$, $K_\infty = \bigcup_n K_n$ is a totally ramified $\mathbb{Z}_p$-extension of $K$ and $L$ is linearly disjoint from $K_\infty$ over $K$, so that $\operatorname{Gal}(L_n/K) \cong \operatorname{Gal}(K_n/K) \times \operatorname{Gal}(L/K)$. With $h \ge 0$ such that $\operatorname{Gal}(L/K)^y = 1$ for $y \ge h$, the transitivity of the different and its integral formula through the upper numbering give
-
-$$v(\mathfrak{D}_{L_n/K_n}) = \frac{1}{e} \int_{-1}^{h} \left( \frac{1}{\# \operatorname{Gal}(K_n/K)^y} - \frac{1}{\# \operatorname{Gal}(L_n/K)^y} \right) dy \le \frac{1}{e} \int_{-1}^{h} \frac{dy}{\# \operatorname{Gal}(K_n/K)^y},$$
-
-where $e$ is the absolute ramification index of $K$; with the jumps $y_m$ of the upper-numbering filtration of $\operatorname{Gal}(K_\infty/K)$ and $N$ such that $y_N > h$, the last integral is at most $\frac{p^{-n}}{e} \sum_{m=0}^{N} (y_m - y_{m-1}) p^m$.
+The steps of the proof are in [Proof of the bound for differents along a Z_p-tower](differents-along-a-z-p-tower-proof/README.md).
 
 ## Depends on
 
@@ -16,10 +12,11 @@ where $e$ is the absolute ramification index of $K$; with the jumps $y_m$ of the
 
 ## Proof depends on
 
-- [The different in a tower through the upper numbering](different-in-a-tower-through-the-upper-numbering.md), for (1.55) applied to $L_n \supseteq K_n \supseteq K$, which is the first equality above, as $v_K = e\,v$ (Brinon–Conrad, Lemma 13.1.8 for $L_n/K$ and $K_n/K$, with the transitivity of the different)
-- [The upper numbering is compatible with quotients](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-and-quotients.md), for $\operatorname{Gal}(L_n/K)^y \cong \operatorname{Gal}(K_n/K)^y$ for $y \ge h$
-- [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), for $\# \operatorname{Gal}(K_n/K)^y$ through the jumps of $\operatorname{Gal}(K_\infty/K)$ ((1.68); Brinon–Conrad, (13.1.1)) and for the growth of the jumps by $e$ for large index (Brinon–Conrad, Lemma 13.1.6), which gives $N$ with $y_N > h$
-- the reduction, after replacing $K$ by some $K_n$, to $K_\infty/K$ a totally ramified $\mathbb{Z}_p$-extension and $L$ linearly disjoint from $K_\infty$ over $K$ (Galois theory of finite extensions; Brinon–Conrad, Example 13.1.4)
+- [Base change of a tower that is a Z_p-extension above a finite layer](differents-along-a-z-p-tower-proof/base-change-of-a-z-p-tower.md), for the reduction, after replacing $K$ by $K_{n_0(L)}$ and $L$ by $L_{n_0(L)}$, to $K_\infty = \bigcup_n K_n$ a totally ramified $\mathbb{Z}_p$-extension of $K$ and $L$ linearly disjoint from $K_\infty$ over $K$ (Brinon–Conrad, Example 13.1.4 and p. 200)
+- [The different in a tower through the upper numbering](different-in-a-tower-through-the-upper-numbering.md), for (1.55) applied to $L_n \supseteq K_n \supseteq K$, which, as $v_K = e\,v$ with $e$ the absolute ramification index of $K$, writes $v(\mathfrak{D}_{L_n/K_n})$ as $\frac{1}{e}\int_{-1}^{\infty} \bigl(\frac{1}{\# \operatorname{Gal}(K_n/K)^y} - \frac{1}{\# \operatorname{Gal}(L_n/K)^y}\bigr)\,dy$ (Brinon–Conrad, Lemma 13.1.8 for $L_n/K$ and $K_n/K$, with the transitivity of the different)
+- [Upper ramification groups of a linearly disjoint compositum above the breaks of its finite factor](differents-along-a-z-p-tower-proof/upper-ramification-of-a-disjoint-compositum.md), for $\operatorname{Gal}(L_n/K)^y \cong \operatorname{Gal}(K_n/K)^y$ for $y \ge h$, where $\operatorname{Gal}(L/K)^y = 1$ for $y \ge h$, so that the integrand vanishes for $y \ge h$
+- [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), for the growth of the jumps of the upper-numbering filtration of $\operatorname{Gal}(K_\infty/K)$ by $e$ for large index (Brinon–Conrad, Lemma 13.1.6), which gives $N$ with $y_N > h$
+- [Bound for the upper-numbering integral of a totally ramified Z_p-extension through its jumps](differents-along-a-z-p-tower-proof/integral-bound-through-the-jumps.md), for $\int_{-1}^{h} \frac{dy}{\# \operatorname{Gal}(K_n/K)^y} \le p^{-n} \sum_{m=0}^{N} (y_m - y_{m-1}) p^m$
 
 ## Sources
 
