@@ -109,8 +109,9 @@ right side or a chain of adjacent yellow cells from the bottom to the top. The f
 represent the precoloured boundary segments in cyclic order. This is an existence statement;
 it neither assumes a move order nor asserts a first-player strategy.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Theorem 1.2.6. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Theorem 1.2.6. -/
 theorem filled_board_has_crossing (n : ℕ) (color : Cell → Bool) :
     Crossing n color true ∨ Crossing n color false := by
   classical
