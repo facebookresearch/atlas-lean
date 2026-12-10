@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/AMR22Problem4015Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8528f13b94844dfe50ecb352cdb5d38d0e9f09e8d9405008bc978976a4b0a273", "rationale": "ATLAS-side docstring edit not in formal-math: the conjecture docstring names the sign polynomials sum_{k=1}^n eps_k z^k (eps_k = +1 or -1) and counts their zeros with multiplicity in the open unit disc (#12038). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "ad77e3299e1b0f574fb81901b0e1cad52eda092bcc995e72847f0a9c27f1ad5b"}
-  ]
-}

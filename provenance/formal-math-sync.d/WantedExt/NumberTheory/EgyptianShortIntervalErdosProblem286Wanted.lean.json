@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EgyptianShortIntervalErdosProblem286Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f74a80572d5f73bf2577363502d15544478e97fe81f7cc3543abe573330e801c", "rationale": "ATLAS-side docstring edit not in formal-math: the unitFractionsInShortInterval_holds docstring and the module note now derive the statement for all large k from Martin's Theorem 1 (Acta Arith. 95 (2000)) and say that Croot's Main Theorem gives the sharper (1 + o(1)) k form for infinitely many k. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "56dedfa9eb4c5c2476579e3ab65eb8798e066fd3e943dd02a93d736baac3806e"}
-  ]
-}

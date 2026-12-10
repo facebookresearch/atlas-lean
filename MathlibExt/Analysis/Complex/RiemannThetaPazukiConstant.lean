@@ -110,11 +110,10 @@ private theorem one_le_minkowskiReducedConst (hg : 1 ≤ g) : 1 ≤ minkowskiRed
   exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by exact_mod_cast hg))
     (one_le_pow₀ (by norm_num))
 
-/-- **The constant of the unconditional bound is at most Pazuki's for `g ≥ 7`**:
-`(2 / (1 - exp(-π c₀ √3/2)))^{2g} ≤ (2 + (2/3^{1/4}) 2^{g³/4})^g` for `g ≥ 7`, with
-`c₀ = (g μ_g)⁻¹` (`Siegel.davidC₀`). With `x = π c₀ √3/2`, which lies in `(0, 1]`,
-`2 / (1 - e^{-x}) ≤ 2 (1 + 1/x)` (`Javanpeykar.tsum_exp_neg_pi_mul_add_sq_le`) gives
-`2 / (1 - e^{-x}) ≤ 4/x ≤ 4 g μ_g`, and
+/-- **The constant of the unconditional bound is at most Pazuki's for $g \ge 7$**:
+`(2 / (1 - exp(-π c₀ √3/2)))^{2g} ≤ (2 + (2/3^{1/4}) 2^{g³/4})^g` for `g ≥ 7`, with `c₀ = (g μ_g)⁻¹`
+(`Siegel.davidC₀`). With `x = π c₀ √3/2`, which lies in `(0, 1]`, `2 / (1 - e^{-x}) ≤ 2 (1 + 1/x)`
+(`Javanpeykar.tsum_exp_neg_pi_mul_add_sq_le`) gives `2 / (1 - e^{-x}) ≤ 4/x ≤ 4 g μ_g`, and
 `(4 g μ_g)² ≤ 2^{g³/4}` for `g ≥ 7`.
 
 The comparison is derived here. Source of the constant `c(g)`: F. Pazuki, *Theta height and
@@ -178,7 +177,7 @@ theorem davidThetaConst_le (hg : 7 ≤ g) :
   exact pow_le_pow_left₀ (by positivity)
     ((pow_le_pow_left₀ hB0 hB 2).trans hC) g
 
-/-- **Pazuki's upper bound for the theta norm with his constant, for `g ≥ 7`**: for `g ≥ 7`,
+/-- **Pazuki's upper bound for the theta norm with his constant, for $g \ge 7$**: for `g ≥ 7`,
 `τ ∈ 𝔉_g` and `z ∈ ℂ^g`, `‖θ‖²(τ, z) ≤ c(g) (det Im τ)^{1/2}` with
 `c(g) = (2 + (2/3^{1/4}) 2^{g³/4})^g`. It follows from the unconditional bound
 `Siegel.thetaNorm_sq_le_pow_mul_det_rpow` and `Siegel.davidThetaConst_le`.
