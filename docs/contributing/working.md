@@ -6,7 +6,7 @@
   [next section](#say-how-a-pull-request-touches-the-graph) asks. It runs no
   sync: the next graph-sync batch writes its new declarations' pages,
   annotation rows, folder-list items, digests and placements.
-- **A graph pull request** changes the wiki: `blueprint/`,
+- **A graph pull request** changes the wiki: `graph/`,
   `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger
   (`scripts/card-moves.jsonl`, `scripts/card-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. It changes Lean only as the
