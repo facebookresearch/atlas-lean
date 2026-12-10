@@ -30,10 +30,6 @@ Every group $G$ acting without inversions on a tree $X$ is isomorphic to the fun
 
 **Proof outline.** For $e \in E^+$ and $a \in G_e = \operatorname{Stab}_G(j(e))$, $a$ fixes $t(j(e)) = \gamma_e \cdot j(t(e))$, so $\gamma_e^{-1} a \gamma_e$ fixes $j(t(e))$ and lies in $G_{t(e)}$, making $\alpha_e$ well-defined and satisfying $\gamma_e \alpha_e(a) \gamma_e^{-1} = \alpha_{\bar{e}}(a)$. Hence $\Phi$ is a well-defined homomorphism and $\Psi$ is a $\Phi$-equivariant graph morphism between trees (using Theorem I.12 for $\widetilde{X}$). For every vertex $v \in V(Y)$, $\Psi$ induces a bijection on the stars of edges incident to $j(v)$ (via the orbit-stabilizer correspondence between cosets $G_v / \alpha_{\bar{e}}(G_e)$ and edges projecting to $e$ with origin $j(v)$). A locally bijective morphism from a connected graph to a tree is a covering map, hence an isomorphism of trees because $X$ is simply connected; equivariance and matching vertex stabilizers then force $\Phi$ to be a group isomorphism.
 
-## Background
-
-- [Structure theorem of Bass–Serre theory](../../free-groups/free-groups-and-actions-on-trees/bass-serre-structure-theorem.md): companion summary page in the free-groups module; this page provides the full constructive quotient graph of groups and universal covering isomorphism.
-
 ## Depends on
 
 - [Graph of groups](graph-of-groups.md)
@@ -49,3 +45,5 @@ Every group $G$ acting without inversions on a tree $X$ is isomorphic to the fun
 ## Sources
 
 - Jean-Pierre Serre, *Trees*, Springer Monographs in Mathematics, Springer, 2003, [DOI 10.1007/978-3-642-61856-7](https://doi.org/10.1007/978-3-642-61856-7), Chapter I, Section 3.1 (Proposition 14) and Section 5.4 (Theorem 13).
+- Lawk Mineh, *Geometric group theory*, Lecture 14 (January 2026), [lecture notes](https://lawk-mineh.github.io/files/course/Lecture_14.pdf), Section 1, Definition 1.9 (the quotient graph of groups of an action on a tree without edge inversions) and Theorem 1.10 (the group is the fundamental group of that graph of groups, and the tree is its Bass–Serre tree).
+- Clara Löh, *Geometric Group Theory*, lecture notes, Universität Regensburg, summer semester 2022 (version of July 29, 2022), [author-hosted notes](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Outlook 1.3.11 and Outlook 3.2.6.

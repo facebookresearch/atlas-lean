@@ -27,3 +27,4 @@ A group $G$ splits as an amalgamated free product $G \cong G_u *_{G_e} G_v$ (whe
 ## Sources
 
 - Jean-Pierre Serre, *Trees*, Springer Monographs in Mathematics, Springer, 2003, [DOI 10.1007/978-3-642-61856-7](https://doi.org/10.1007/978-3-642-61856-7), Chapter I, Section 4.1, Theorems 6 and 7.
+- Lawk Mineh, *Geometric group theory*, Lecture 14 (January 2026), [lecture notes](https://lawk-mineh.github.io/files/course/Lecture_14.pdf), Section 1, Example 1.3 (on a single edge with distinct endpoints the fundamental group is an amalgamated free product) and the proof of Theorem 1.14 (a free product as the fundamental group of a single-edge graph of groups with trivial edge group).

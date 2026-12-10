@@ -35,3 +35,4 @@ None.
 ## Sources
 
 - Jean-Pierre Serre, *Trees*, Springer Monographs in Mathematics, Springer, 2003, [DOI 10.1007/978-3-642-61856-7](https://doi.org/10.1007/978-3-642-61856-7), Chapter I, Section 5.3.
+- Lawk Mineh, *Geometric group theory*, Lecture 14 (January 2026), [lecture notes](https://lawk-mineh.github.io/files/course/Lecture_14.pdf), Section 1, Definition 1.8 (the Bass–Serre tree of a graph of groups, whose vertex and edge stabilizers are the conjugates of the vertex and edge groups and whose quotient is the underlying graph).
