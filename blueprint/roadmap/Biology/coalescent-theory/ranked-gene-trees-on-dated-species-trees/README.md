@@ -37,7 +37,7 @@
 - [Input](input.md)
 - [Slot](slot.md)
 - [Outputs](outputs.md)
-- [Boundary Mass pos iff](boundary-mass-pos-iff.md)
+- [Positivity of the boundary mass of a ranked history](boundary-mass-pos-iff.md)
 - [Ranked gene tree probability summed from the minimum lineage count](ranked-probability-root.md)
 - [Boundary Mass condition](boundary-mass-condition.md)
 - [Total Rate strict Anti](total-rate-strict-anti.md)

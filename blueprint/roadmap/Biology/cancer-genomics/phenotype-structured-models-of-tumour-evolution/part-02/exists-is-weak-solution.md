@@ -15,4 +15,4 @@ with values in the closed state set (`IsWeakSolution`).
 
 ## Sources
 
-- P. Kumar, C. Surulescu, A. Zhigun, *Multiphase modelling of glioma pseudopalisading under acidosis*, arXiv:2106.15241 (2021), Theorem 4.3 with conditions (4.3)–(4.4) and (4.12a)–(4.12c) and solution notion (4.13)–(4.14), in the case `K_cn = K_cm`, for the system (3.51a)–(3.51d), (3.11).
+- P. Kumar, C. Surulescu, A. Zhigun, *Multiphase modelling of glioma pseudopalisading under acidosis*, arXiv:2106.15241 (2021), Theorem 4.3 with conditions (4.3)–(4.4) and (4.12a)–(4.12c) and solution notion (4.13)–(4.14), in the case $K_{cn} = K_{cm}$, for the system (3.51a)–(3.51c), (3.11); the theorem takes any total flux in $L^2_{\mathrm{loc}}([0, \infty); L^2(\Omega)^n)$ and does not assume (3.51d).

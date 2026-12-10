@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59e4c7f0c345c3c67c6883d71d3d7cba05197dbf6c790e0008818069719006d8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f6876f4ea33e195fea1c1687802e4111285893bd6d24b3d5d8dae3c921308d79"}
+    {"path": "WantedExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "876820a544e1b42eb6d5ad3b43824d60d2081da10d1ced2b4783ff7e774191d9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `denseSetHasPrimeMultipleTriple_refuted` to MathlibExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537.lean and re-export it here.", "upstream_sha256": "f6876f4ea33e195fea1c1687802e4111285893bd6d24b3d5d8dae3c921308d79"}
   ]
 }

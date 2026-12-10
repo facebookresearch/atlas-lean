@@ -101,6 +101,14 @@ The root Lake package is organized into the following libraries:
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
+The standalone developments that once sat beside the root libraries are retired:
+the [CPython listsort](docs/provenance/cpython-listsort-migration.md),
+[CDIS probability](docs/provenance/cdis-probability-migration.md) and
+[statistical mechanics](docs/provenance/statistical-mechanics-migration.md)
+migration records map each ported source file to its root module, account for
+the files that were not ported, and link each development as archived at a
+fixed revision.
+
 ## Contributing
 
 Writing Lean is only one way to help: you can also check a page against its

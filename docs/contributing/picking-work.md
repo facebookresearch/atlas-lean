@@ -157,11 +157,12 @@ the graph so that ATLAS and [Tau Ceti](https://github.com/TauCetiProject/TauCeti
 complement each other: 2 for an area ATLAS takes first, where Tau Ceti has
 few or no roadmaps (applications, computer science, discrete mathematics,
 probability), 1 as usual, and 0.5 for one it leaves for later, as Tau Ceti's
-roadmaps already cover it. A weight belongs to a subject (`Combinatorics`) or
-a field (`NumberTheory/zeta-l-functions`) of `scripts/taxonomy.json`, named as
-its folder under `blueprint/roadmap/`, which starts the node ids of the tasks
-under it; a field's weight overrides its subject's, and `default` gives the
-others theirs.
+roadmaps already cover it. A weight belongs to a subject (`Combinatorics`), a
+field (`NumberTheory/zeta-l-functions`) or a subfield at any depth
+(`Geometry/differential-geometry/differentiable-manifolds`) of
+`scripts/taxonomy.json`, named as its folder under `blueprint/roadmap/`, which
+starts the node ids of the tasks under it; the weight of the deepest folder
+that has one overrides those above it, and `default` gives the others theirs.
 The allocation chooses the work category first. Within formalization,
 `next_task.py` lists the statements to write first, then the proofs; within
 each phase, free tasks of higher weight come first, with ties in
@@ -252,9 +253,9 @@ fetched.
 
 The site publishes
 [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
-[`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
+[`dependencies/index.json.gz`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json.gz):
 the ready tasks, and every node of the dependency explorer with its status
-and its relations. Both are public; their formats can still change. The
-explorer's scope and chapter files, which the index's `data_url` values
-name, are gzipped (`.json.gz`), and so is Autoform's manifest of the render,
-published as `publication.json.gz`.
+and its relations, gzipped. Both are public; their formats can still change.
+The explorer's scope and chapter files, which the index's `data_url` values
+name, are gzipped (`.json.gz`) too, and so is Autoform's manifest of the
+render, published as `publication.json.gz`.

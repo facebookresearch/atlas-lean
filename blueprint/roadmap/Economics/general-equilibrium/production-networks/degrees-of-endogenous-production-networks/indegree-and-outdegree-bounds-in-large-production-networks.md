@@ -24,14 +24,6 @@ and $I_i(n) = O_j(n) = 0$ for $i, j > n$.
 
 These bounds hold for every realization of the productivities. The random part of the source's theorem is a lower bound on outdegrees: [outdegrees of large endogenous production networks](outdegrees-of-large-endogenous-production-networks.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Acemoglu and P. D. Azar, "Endogenous production networks", *Econometrica* 88(1):33–82, 2020, <https://doi.org/10.3982/ECTA15899>: Section 6.2, the normalized indegrees and outdegrees, Assumption 5′ and Theorem 10, parts 1 and 2, pp. 61–62, and their proofs in Appendix A, pp. 79–80.

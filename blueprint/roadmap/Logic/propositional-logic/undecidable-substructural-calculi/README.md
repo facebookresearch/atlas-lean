@@ -13,7 +13,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Derivation](derivation.md)
 - [Is Relevant Lambek Calculus](is-relevant-lambek-calculus.md)
 - [Lambek calculus with a relevant modality](lambek-calculus-with-a-relevant-modality.md)
-- [The Lambek calculus with a relevant modality is undecidable](lambek-calculus-with-a-relevant-modality-is.md)
+- [Undecidability via Buszkowski rules](relevant-lambek-undecidability/README.md)
 - [The Lambek calculus with an exponential under Lambek's restriction is undecidable](lambek-calculus-with-exponential-under-lambek.md)
 - [Morrill's calculi with brackets and a subexponential](morrill-s-calculi-with-brackets-and-a.md)
 - [Derivability in Morrill's bracketed calculi with a subexponential is undecidable](derivability-in-morrill-s-bracketed-calculi.md)

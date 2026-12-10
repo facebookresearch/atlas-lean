@@ -66,7 +66,7 @@ all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's mkdocs.yml, as the
+It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
 graph-sync check does. Run it with a Python that has Autoform installed at .github/autoform-ref and the site's
 Markdown extensions (see blueprint-pages.yml).
 """
@@ -1018,7 +1018,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        hooks/card_pages.py keeps on its page."""
+        website/hooks/card_pages.py keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:

@@ -25,7 +25,12 @@ merged. Each removal restarts every build behind it. The checks, in order:
 
 1. State: the pull request is open, targets main, is not a draft, is not queued already, and GitHub
    has found it mergeable.
-2. Codex: the latest formal Codex review of the exact head approves it.
+2. Codex: the latest formal Codex review of the exact head approves it. Codex review is retired
+   (docs/infra/merging.md, "Codex review retired"): a NOT READY whose only failure is a missing
+   Codex verdict does not hold the pull request back, but --enqueue refuses it, and a maintainer, or
+   an agent a maintainer runs, queues it by hand as that paragraph says. A Codex change request still
+   blocks: the latest formal Codex review, of any head, may not request changes, and a dismissed
+   Codex review of the exact head still blocks.
    - Codex posts that review as github-actions on the commit, a login that every workflow shares. So
      the Codex run that posted it must also print the review's id in its codex-verdict job, as
      codex.yml has it do.
@@ -46,7 +51,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
    merged the head into. That commit must contain the newest main commit to change lean-toolchain,
    lake-manifest.json or lakefile.toml. No queued pull request ahead may change those files, and the
    run must be less than --max-age-hours old (6 by default). Otherwise, merge main into the branch,
-   wait for CI, and request a new `@codex` review.
+   wait for CI, and ask for an approval of the new head.
 5. Conflicts: main, then the head of every queued pull request in queue order, then this one,
    merged with `git merge-tree --write-tree` the way the queue builds its merge groups. A queued
    pull request that conflicts with the entries ahead of it is left out, as the queue removes it.
@@ -117,7 +122,7 @@ Why 6 hours. Of the 322 pull requests that landed on 23 November 2026 between 06
 - 72 were last queued more than 6 hours after it, nearly all of them work pushed overnight;
 - main took about 140 merges in 6 hours (23 an hour that day);
 - one head was queued behind the v4.36.0 bump with CI from the day before.
-Refreshing a head costs a CI run of 10 to 15 minutes and a Codex review. An entry that breaks the
+Refreshing a head costs a CI run of 10 to 15 minutes and a new approval. An entry that breaks the
 build in the queue makes every merge group behind it fail until it is removed.
 
 GitHub is read with GH_TOKEN or GITHUB_TOKEN. Without them it uses `gh auth token`, else the active
@@ -225,7 +230,7 @@ HEAVY_MODULES = (
     "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
     "MathlibExt/NumberTheory/Digits/HappySixMin",
 )
-REFRESH = "merge main into the branch, push, wait for CI, and request a new `@codex` review"
+REFRESH = "merge main into the branch, push, wait for CI, and ask for an approval of the new head"
 
 
 class Failure(Exception):
@@ -3600,7 +3605,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("state", False, "it is a draft", "mark it ready for review when it is done")
     elif facts["mergeable"] is False:
         check("state", False, f"GitHub finds a conflict with main ({facts['mergeable_state']})",
-              "merge main into the branch, resolve the conflicts, push, wait for CI, and request a new `@codex` review")
+              "merge main into the branch, resolve the conflicts, push, wait for CI, and ask for an approval of the new head")
     elif facts["mergeable"] is None:
         local = "" if not simulation else \
             f" (a local merge with main is {'clean' if simulation['main']['clean'] else 'in conflict'})"
@@ -3619,6 +3624,16 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("codex", False, "changes requested by " + ", ".join(
             f"{r['login']} (on {short(r['commit'])})" for r in reviews["change_requests"]),
             "address the requested changes, then ask the reviewer to review again")
+    elif latest and latest["state"] == "CHANGES_REQUESTED" and latest.get("commit") != head:
+        check("codex", False, f"Codex requested changes on {short(latest['commit'])}, an earlier head, and a Codex "
+              "change request still blocks (docs/infra/merging.md#codex-review-retired)",
+              f"say in the approval of {short(head)} how each of its findings was addressed; a maintainer may then "
+              "dismiss it with a note that lists them, and once dismissed it no longer blocks")
+    elif codex and codex["state"] == "DISMISSED":
+        check("codex", False, f"Codex's formal review of {short(head)} was dismissed, and a Codex change request at "
+              "the exact head still blocks once dismissed (docs/infra/merging.md#codex-review-retired)",
+              "fix Codex's findings, push, wait for CI, and ask for an approval of the new head that says how each "
+              "of them was addressed")
     elif codex and codex["state"] == "APPROVED" and not codex.get("attested_by"):
         where = ("on the head" if codex["kind"] == "automatic"
                  else "in the Codex runs that comments started before it")
@@ -3640,17 +3655,18 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("codex", True, f"Codex approved {short(head)} at {codex['submitted_at']}{how}")
     elif codex and codex["state"] == "CHANGES_REQUESTED":
         check("codex", False, f"Codex requested changes on {short(head)}",
-              "fix Codex's findings, push, wait for CI, and comment `@codex` in the pull request's "
-              "conversation for a new review")
+              "fix Codex's findings, push, wait for CI, and ask for an approval of the new head that says how each "
+              "of them was addressed (docs/infra/merging.md#codex-review-retired)")
     else:
         older = f"; its latest formal review is of {short(latest['commit'])}" if latest else ""
-        step = ("comment `@codex` in the pull request's conversation to request a formal review of the head; "
-                "automatic reviews are disabled while the review budget is out. A missing verdict alone is not "
-                "a blanket merge blocker under the temporary review rule in docs/infra/merging.md (How PRs merge)")
+        step = ("Codex review is retired: --enqueue refuses this, and a maintainer, or an agent a maintainer runs, "
+                "queues it by hand once every other item passes (docs/infra/merging.md#codex-review-retired)")
         if facts.get("fork"):
             step = ("ask a maintainer: Codex reviews a fork's pull request formally only for the authors and "
                     "head owners that codex.yml trusts, and an advisory review does not count")
-        check("codex", False, f"no formal Codex verdict on {short(head)} yet{older}", step)
+        check("codex", False, f"no formal Codex verdict on {short(head)}{older}; Codex review is retired", step,
+              hand_check=f"that an approval at {short(head)} stands in for Codex's review and why its reviewer is "
+              "eligible, and that no change request stands (docs/infra/merging.md#codex-review-retired)")
 
     # 3. Required checks
     required = (facts.get("checks") or {}).get("required") or []
@@ -3659,8 +3675,8 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     unknown = [c for c in required if c.get("provenance") == "unknown" or c["status"] == "unknown"]
     pending = [c for c in required if c["status"] not in ("completed", "unknown")]
     untied = (None if facts.get("fork") else  # the fork check says what to do
-              "re-run those checks on this pull request (or merge main, push, wait for CI, and request a new "
-              "`@codex` review), then "
+              "re-run those checks on this pull request (or merge main, push, wait for CI, and ask for an approval "
+              "of the new head), then "
               "run preflight again")
     if not wanted("checks"):
         pass
@@ -3672,7 +3688,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             fix = "wait for the required checks; advisory checks such as Blueprint Pages need no waiting"
         if failed:
             details.append(f"failed on {short(head)}: " + ", ".join(f"{c['name']} ({c['conclusion']})" for c in failed))
-            fix = "read the failing step, fix it, push, wait for CI, and request a new `@codex` review"
+            fix = "read the failing step, fix it, push, wait for CI, and ask for an approval of the new head"
             if all(c["conclusion"] in ("cancelled", "stale", "startup_failure") for c in failed):
                 fix = "re-run the cancelled workflow; if it fails again, " + fix
             details.insert(0, details.pop())  # the known failure first
@@ -3785,15 +3801,15 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         numbers = " and ".join(f"#{n}" for n in facts["contains_queued"])
         check("conflicts", False, f"it contains the commits of {numbers}, which the queue holds, so the queue would "
               "remove it (invalid merge commit)", f"wait for {numbers} to land, then merge main into the branch, "
-              "push, wait for CI, and request a new `@codex` review")
+              "push, wait for CI, and ask for an approval of the new head")
     elif not simulation["main"]["clean"]:
         check("conflicts", False, "conflicts with main", "merge main into the branch, resolve the conflicts, "
-              "push, wait for CI, and request a new `@codex` review", simulation["main"]["files"][:10])
+              "push, wait for CI, and ask for an approval of the new head", simulation["main"]["files"][:10])
     elif not candidate["clean"] and candidate["conflicts_with"]:
         other = candidate["conflicts_with"]
         check("conflicts", False, f"merges cleanly with main but conflicts with #{other['number']}, queued at "
               f"position {other['position']}", f"wait for #{other['number']} to land, then merge main, "
-              "resolve the conflicts, push, wait for CI, and request a new `@codex` review", other["files"][:10])
+              "resolve the conflicts, push, wait for CI, and ask for an approval of the new head", other["files"][:10])
     elif not candidate["clean"]:
         check("conflicts", False, "conflicts with the queued pull requests taken together",
               "wait for the queue to drain, then merge main, resolve the conflicts, and push",
@@ -3836,18 +3852,18 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             items.append(f"{d['name']} ({d['path']}:{d['line']}) may get the same generated name as one that "
                          f"{where} adds in {d['other_path']}:{d['other_line']}")
             step = step or ("give the instance an explicit name (`instance instName : ...`), push, wait for CI, "
-                            "and request a new `@codex` review")
+                            "and ask for an approval of the new head")
         else:
             items.append(f"{d['name']} ({d['path']}:{d['line']}) is also declared on {where} in "
                          f"{d['other_path']}:{d['other_line']}")
             step = step or (f"{REFRESH}; import main's declaration instead of declaring the name again"
                             if d["source"] == "main" else
                             f"wait for {d['source']} to land, then merge main, import its declaration instead of "
-                            "declaring the name again, push, wait for CI, and request a new `@codex` review")
+                            "declaring the name again, push, wait for CI, and ask for an approval of the new head")
     if unavailable:
         conflicting = not (simulation.get("main") or {}).get("clean", True)
         items.append(f"not checked: {unavailable}" + (", since it conflicts with main" if conflicting else ""))
-        step = step or ("merge main, resolve the conflicts, push, wait for CI, and request a new `@codex` review" if conflicting
+        step = step or ("merge main, resolve the conflicts, push, wait for CI, and ask for an approval of the new head" if conflicting
                         else "run preflight again")
     # Conflicting with a queued entry, it read only the merge onto the entries ahead of that one: what that entry
     # and the entries behind it add was not compared, and they meet it if that entry leaves first.
@@ -3858,7 +3874,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
                      f"with #{other['number']} (see conflicts)" if other else
                      "not compared with the whole queue, which it conflicts with (see conflicts)")
         step = step or (f"wait for #{other['number']} to land, then merge main, resolve the conflicts, push, "
-                        "wait for CI, and request a new `@codex` review" if other else
+                        "wait for CI, and ask for an approval of the new head" if other else
                         "wait for the queue to drain, then merge main, resolve the conflicts, and push")
     if duplicates.get("incomplete"):
         items.append(f"not compared with main: {duplicates['incomplete']}")

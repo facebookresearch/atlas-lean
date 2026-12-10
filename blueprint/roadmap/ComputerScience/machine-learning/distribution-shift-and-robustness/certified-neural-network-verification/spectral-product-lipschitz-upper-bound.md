@@ -12,9 +12,9 @@ $$
 
 where $\|W_\ell\|_2 = \sup_{\|v\|_2 = 1} \|W_\ell v\|_2$ is the Euclidean spectral (operator) norm.
 
-**Proof.** Coordinatewise 1-Lipschitzness gives $\|\phi(u) - \phi(v)\|_2^2 = \sum_i |\phi(u_i) - \phi(v_i)|^2 \le \|u - v\|_2^2$, and the definition of the operator norm yields $\|W_\ell(u - v)\|_2 \le \|W_\ell\|_2 \|u - v\|_2$; iterating over $\ell = 1, \dots, L$ gives the product bound.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Feedforward network](../../supervised-learning/backpropagation/net.md)
 

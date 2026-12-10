@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/VarietyJoinFiniteSectionKourovka8Problem22Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "bd15a7c64c201c79279029fd13071bece2910f2c632d1d9aeb224d32a4173ed9", "rationale": "Update the import and the source path for the group laws. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "54c96e71f776b99ae5b3f306dbf35fb39ae27c1afbcc2b9ff470a02055376a9e"}
+    {"path": "WantedExt/GroupTheory/VarietyJoinFiniteSectionKourovka8Problem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00c07b6da9aa0666db61f9badf6296f02a6a128a3101cc5daeadca3c8c24b242", "rationale": "Update the import and the source path for the group laws. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "54c96e71f776b99ae5b3f306dbf35fb39ae27c1afbcc2b9ff470a02055376a9e"}
   ]
 }

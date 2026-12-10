@@ -11,16 +11,14 @@ $$
 $$
 
 1. A **nonnegative chip configuration** is a function $c : \tilde{V} \to \mathbb{Z}_{\ge 0}$.
-2. A non-sink vertex $v \in \tilde{V}$ is **unstable** in $c$ if $c(v) \ge \deg_G(v)$, and $c$ is **stable** if $0 \le c(v) < \deg_G(v)$ for every $v \in \tilde{V}$. The **maximal stable configuration** is $c_{\max}(v) = \deg_G(v) - 1$.
-3. **Toppling** an unstable vertex $v \in \tilde{V}$ replaces $c$ by $T_v(c) = c - \Delta_s e_v$, where $e_v \in \mathbb{Z}^{\tilde{V}}$ is the standard basis vector at $v$: vertex $v$ loses $\deg_G(v)$ chips, each non-sink neighbor $u \in N_G(v) \cap \tilde{V}$ gains $1$ chip, and if $\{v, s\} \in E$ then $1$ chip exits into the sink $s$. A sequence of topplings $(v_1, \dots, v_k)$ is **legal** from $c$ if each $v_r$ is unstable immediately before step $r$.
+2. A non-sink vertex $v\in\tilde V$ is **unstable** in $c$ if $c(v)\geq\deg_G(v)$.
+3. **Toppling** an unstable vertex $v \in \tilde{V}$ replaces $c$ by $T_v(c) = c - \Delta_s e_v$, where $e_v \in \mathbb{Z}^{\tilde{V}}$ is the standard basis vector at $v$: vertex $v$ loses $\deg_G(v)$ chips, each non-sink neighbor $u \in N_G(v) \cap \tilde{V}$ gains $1$ chip, and if $\{v, s\} \in E$ then $1$ chip exits into the sink $s$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reduced Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/reduced-laplacian.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
