@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.MidpointMedian
 public import Mathlib.Algebra.Order.Round
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-! # The midpoint median of a real sample in which one value holds a strict majority -/
 
