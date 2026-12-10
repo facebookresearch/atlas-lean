@@ -4,7 +4,7 @@ For every $k \ge 2$, emptiness, finiteness, infiniteness, universality, inclusio
 context-freeness are not even semi-decidable for $k$-head finite automata, already for deterministic one-way ones.
 
 Let $k \ge 2$ and let $X$ be one of the classes $\mathrm{1DFA}(k)$, $\mathrm{1NFA}(k)$, $\mathrm{2DFA}(k)$, $\mathrm{2NFA}(k)$
-of [multi-head finite automata](multi-head-finite-automata.md). For automata of class $X$ given as input, none of the following
+of [multi-head finite automata](definition-of-multi-head-finite-automata.md). For automata of class $X$ given as input, none of the following
 problems is semi-decidable (recursively enumerable): emptiness of $L(M)$, finiteness, infiniteness, universality, inclusion
 $L(M_1) \subseteq L(M_2)$, equivalence $L(M_1) = L(M_2)$, regularity of $L(M)$, and context-freeness of $L(M)$. In particular
 all of them are undecidable.
@@ -17,7 +17,10 @@ equivalence stay undecidable on arbitrary languages and become decidable for let
 
 ## Depends on
 
-- [Multi-head finite automata](multi-head-finite-automata.md)
+- [Definition of multi-head finite automata](definition-of-multi-head-finite-automata.md)
+- [One-head automata accept the regular languages](one-head-automata-accept-the-regular-languages.md)
+- [One-way head hierarchy for multi-head automata](one-way-head-hierarchy-for-multi-head-automata.md)
+- [Two-way multi-head automata capture L and NL](two-way-multi-head-automata-capture-l-and-nl.md)
 - [Context-free languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
