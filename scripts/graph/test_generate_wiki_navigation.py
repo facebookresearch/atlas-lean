@@ -24,7 +24,7 @@ def _target(index: int, sections: tuple[str, str, str] = ("", "", ""), module: s
 
 @contextlib.contextmanager
 def _committed(folder: str, pages: dict[Path, str], labels: dict[Path, str] | None = None):
-    """blueprint/pages.json as generating these pages under folder/roadmap writes it, read back by the generator."""
+    """graph/pages.json as generating these pages under folder/roadmap writes it, read back by the generator."""
     roadmap, page_map = Path(folder) / "roadmap", Path(folder) / "pages.json"
     with patch.object(wiki, "ROADMAP", roadmap), patch.object(wiki, "PAGE_MAP", page_map):
         page_map.write_text(wiki.render_page_map(pages, labels))
@@ -620,7 +620,7 @@ class LibraryNavigationTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            vault = root / "blueprint"
+            vault = root / "graph"
             coverage = vault / "coverage" / "README.md"
             coverage.parent.mkdir(parents=True)
             with patch.object(wiki, "ROOT", root), patch.object(wiki, "VAULT", vault), \

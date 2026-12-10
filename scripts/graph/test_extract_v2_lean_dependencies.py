@@ -1099,8 +1099,8 @@ class QuotedArticleNames(unittest.TestCase):
             root = Path(directory)
             if roadmap:
                 # The checkout's wiki, whose folder the run checks first (graph_folder.consistent).
-                (root / "blueprint" / "roadmap").mkdir(parents=True)
-                (root / "blueprint" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
+                (root / "graph" / "roadmap").mkdir(parents=True)
+                (root / "graph" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
             if toolchain is not None:
                 (root / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
             for path, source in lean_sources.items():
@@ -1121,7 +1121,7 @@ class QuotedArticleNames(unittest.TestCase):
                     patch.object(extract, "article_aliases", return_value=duplicates or {}), \
                     patch.object(extract, "mathlib_revision", return_value=PIN), \
                     patch.object(extract, "ROOT", root), \
-                    patch.object(extract, "BLUEPRINT", root / "blueprint"), \
+                    patch.object(extract, "BLUEPRINT", root / "graph"), \
                     patch.object(extract, "lean_index", wraps=index, side_effect=index_error) as source_index, \
                     patch.object(extract, "join_missing_quoted_articles",
                                  wraps=extract.join_missing_quoted_articles) as join, \

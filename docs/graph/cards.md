@@ -8,7 +8,7 @@ statement pages keep their annotations, readiness, tasks and status, and every
 edge between cards is derived from the edges between their statements.
 `scripts/graph/cards.py` checks the cards and derives their data.
 
-Below, a *statement page* (or *leaf*) is any page of `blueprint/roadmap/` that
+Below, a *statement page* (or *leaf*) is any page of `graph/roadmap/` that
 is not a folder page. It is *credited* when its annotation names a declaration,
 of ATLAS or, through Autoform's Mathlib end, of Mathlib, and *page-only*
 (planned) otherwise.
@@ -187,7 +187,7 @@ python scripts/graph/cards.py moves build/card-moves.json
 python scripts/graph/cards.py rollup build/cards.json --dependencies build/lean-dependencies.json \
   --registry build/mathlib-registry.json \
   [--base-ledger <a folder with the base commit's card-moves.jsonl and card-moves.d/> \
-   --base-links <its blueprint/links/> --renames <git diff --name-status -M BASE HEAD -- blueprint/roadmap>]
+   --base-links <its graph/links/> --renames <git diff --name-status -M BASE HEAD -- graph/roadmap>]
 ```
 
 In CI:
@@ -287,7 +287,7 @@ names one entry. Only when the ledger is valid does it write its receipt, schema
 - `ledger_sha256`: sha256 over each ledger file in logical order, as its path in
   the repository, a NUL, its length in bytes in decimal, a NUL and its bytes;
 - `annotations_sha256`: sha256 over each `*.jsonl` file and `_defaults.json` of
-  `blueprint/links/`, in sorted order of name, as its name, a NUL, its length in
+  `graph/links/`, in sorted order of name, as its name, a NUL, its length in
   bytes (`-` for a defaults file that is no regular file), a NUL and its bytes;
 - `cards`, each card by id with its folder, and `cards_complete`, whether that
   lists every card;
@@ -309,7 +309,7 @@ published.
 
 `website/hooks/card_pages.py` keeps the moved addresses only with an
 `atlas-card-moves/v3` receipt of the commit being built whose digests match the
-ledger and `blueprint/links/` as they are, and only when every address resolves
+ledger and `graph/links/` as they are, and only when every address resolves
 to a page the website publishes. It shows card data only from an
 `atlas-cards/v1` rollup of that commit that agrees with itself, the website and
 the receipt. When it shows neither, every page is byte for byte the page of a

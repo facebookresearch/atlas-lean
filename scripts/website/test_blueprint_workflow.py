@@ -242,9 +242,9 @@ class BlueprintWorkflowTests(unittest.TestCase):
         row = '{"subject": [{"type": "generic", "uri": "../roadmap/%s/README.md"}], "id": "af_%s"%s}\n'
         card = ', "extensions": {"org.atlas-wiki": {"card": {}}}'
         base = {"README.md": "x\n", "scripts/graph/sync_wiki.py": "x\n", "scripts/card-moves.jsonl": "{}\n",
-                "scripts/taxonomy.json": "{}\n", "blueprint/roadmap/a.md": "x\n", "MathlibExt/Old.lean": "x\n",
-                "blueprint/roadmap/T/README.md": "x\n", "blueprint/javascripts/mathjax.js": "x\n",
-                "blueprint/links/T.jsonl": row % ("T", "1" * 24, card),
+                "scripts/taxonomy.json": "{}\n", "graph/roadmap/a.md": "x\n", "MathlibExt/Old.lean": "x\n",
+                "graph/roadmap/T/README.md": "x\n", "graph/javascripts/mathjax.js": "x\n",
+                "graph/links/T.jsonl": row % ("T", "1" * 24, card),
                 # A file named like the revision the job compares, which `--` keeps from being ambiguous.
                 "HEAD": "x\n"}
         skipped = [
@@ -287,12 +287,12 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # roadmap, the files the sync makes from the taxonomy, and the MathJax inputs autoform render reads (a
             # macros file the vault did not have, and the old copy of the script). Every published page's Mathlib
             # source links are checked strictly.
-            {"blueprint/README.md": "y\n"},
-            {"blueprint/supplement.md": "y\n"},
-            {"blueprint/coverage/README.md": "y\n"},
-            {"blueprint/atlas.json": "{}\n"},
-            {"blueprint/tex-macros.json": "{}\n"},
-            {"blueprint/javascripts/mathjax.js": None},
+            {"graph/README.md": "y\n"},
+            {"graph/supplement.md": "y\n"},
+            {"graph/coverage/README.md": "y\n"},
+            {"graph/atlas.json": "{}\n"},
+            {"graph/tex-macros.json": "{}\n"},
+            {"graph/javascripts/mathjax.js": None},
             {"lean-toolchain": "leanprover/lean4:v0\n"},
             # A Lake configuration Lake would prefer to lakefile.toml.
             {"lakefile.lean": "import Lake\n"},
@@ -336,17 +336,17 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {".autoform-publication-backup-site-src/notes.txt": "x\n"},
             # Pages edited or added: only a PR's build fails on a Mathlib source link that disagrees with its
             # declaration's title (docs/graph/mathlib-pages.md).
-            {"blueprint/roadmap/a.md": "y\n", "blueprint/roadmap/b.md": "y\n"},
+            {"graph/roadmap/a.md": "y\n", "graph/roadmap/b.md": "y\n"},
             # A page removed or moved, with no annotation changed: the card job's strict check refuses a move with no
             # row in the move ledger, even of a page with no id that Git sees renamed
             # (scripts/graph/test_cards.py, test_a_page_git_saw_renamed_needs_its_row_even_without_an_id).
-            {"blueprint/roadmap/a.md": None},
-            {"blueprint/roadmap/a.md": None, "blueprint/roadmap/moved/a.md": "x\n"},
+            {"graph/roadmap/a.md": None},
+            {"graph/roadmap/a.md": None, "graph/roadmap/moved/a.md": "x\n"},
             # A card that stops being one, its folder page and id left in place: the strict check refuses it with no
             # retirement row (docs/graph/cards.md#move-ledger). Any annotation change builds, a new row's too.
-            {"blueprint/links/T.jsonl": row % ("T", "1" * 24, "")},
-            {"blueprint/links/T.jsonl": row % ("T", "1" * 24, card) + row % ("U", "2" * 24, "")},
-            {"blueprint/links/U.jsonl": row % ("U", "2" * 24, "")},
+            {"graph/links/T.jsonl": row % ("T", "1" * 24, "")},
+            {"graph/links/T.jsonl": row % ("T", "1" * 24, card) + row % ("U", "2" * 24, "")},
+            {"graph/links/U.jsonl": row % ("U", "2" * 24, "")},
         ]
         for head in skipped + built:
             with self.subTest(head=sorted(head)[:3]):
@@ -360,8 +360,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
                     if path not in names:
                         self.assertNotIn(path, summary)
         # A path beneath a listed directory is named by the directory's entry alone.
-        _, summary, _ = self.decide("pull_request", base, [{"blueprint/roadmap/private-name.md": "y\n"}])
-        self.assertEqual(summary, "The PR changes `blueprint/**`: the site is built.\n")
+        _, summary, _ = self.decide("pull_request", base, [{"graph/roadmap/private-name.md": "y\n"}])
+        self.assertEqual(summary, "The PR changes `graph/**`: the site is built.\n")
         # Each reason is given once, a listed entry by its name, the others with no path.
         _, summary, _ = self.decide("pull_request", base,
                                     [{"docs/mathlib-layer.md": "y\n", "docs/.gitattributes": "* -text\n",
@@ -1474,8 +1474,8 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
         when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
         *existing* and *removed* name; with a git that fails when *changed* is None. *step* names the step run. The
-        graph's folder is blueprint/ (GRAPH_DIR, and BASE_TREE the base); when *moved*, HEAD also moves blueprint/
-        to graph/, and the step that finds the graph's folder runs first, as in the workflow.
+        graph's folder is graph/ (GRAPH_DIR, and BASE_TREE the base); when *moved*, the base has blueprint/ and
+        HEAD moves it to graph/, and the step that finds the graph's folder runs first, as in the workflow.
         Returns the result, the job summary and the arguments uv got."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -1514,7 +1514,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                                         f'[ -f report.json ] && cp report.json "$out"\nexit {status}\n')
         (root / "bin" / "uv").chmod(0o755)
         summary = root / "summary.md"
-        folders = {"GRAPH_DIR": "blueprint", "BASE_TREE": base}
+        folders = {"GRAPH_DIR": "graph", "BASE_TREE": base}
         if moved:
             # The workflow's own step, on the helper it runs (untracked here: it reads the commits alone).
             (root / "scripts" / "graph").mkdir(parents=True)
@@ -1592,12 +1592,12 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         # It may also edit pages the base has, as when it fixes the linked page of a declaration it restates and that
         # page's item on its folder page: an edit of pages the base has, and of no other graph file, keeps it a Lean
         # pull request.
-        page, folder = "blueprint/roadmap/Algebra/edited.md", "blueprint/roadmap/Algebra/README.md"
-        for changed, event, existing in (("", "pull_request", ""), ("blueprint/links/Algebra.jsonl", "pull_request", ""),
-                                         ("blueprint/roadmap/Algebra/fresh.md", "merge_group", ""),
+        page, folder = "graph/roadmap/Algebra/edited.md", "graph/roadmap/Algebra/README.md"
+        for changed, event, existing in (("", "pull_request", ""), ("graph/links/Algebra.jsonl", "pull_request", ""),
+                                         ("graph/roadmap/Algebra/fresh.md", "merge_group", ""),
                                          (page, "pull_request", page),
                                          (f"{page} {folder}", "pull_request", f"{page} {folder}"),
-                                         (f"blueprint/links/Algebra.jsonl {page}", "pull_request", page)):
+                                         (f"graph/links/Algebra.jsonl {page}", "pull_request", page)):
             with self.subTest(changed=changed, event=event):
                 result, summary, _ = self.run_check(1, pages, changed=changed, event=event, existing=existing)
                 self.assertEqual(result.returncode, 0)
@@ -1609,7 +1609,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
         # What the errors name is the change's to fix, by hand: the summary shows them alone, with no command that
         # would write the sync's output.
-        errors = ('{"in_step": false, "errors": ["blueprint/links/Algebra.jsonl:3 links Ext.gone", "two\\n```"], '
+        errors = ('{"in_step": false, "errors": ["graph/links/Algebra.jsonl:3 links Ext.gone", "two\\n```"], '
                   '"changed": ["Ext.edited (Algebra/edited.md)"]}')
         for event in ("pull_request", "merge_group"):
             with self.subTest(event=event):
@@ -1617,7 +1617,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("::warning title=Graph sync::This change's Lean leaves links or markers behind",
                               result.stdout)
-                self.assertIn("\n    blueprint/links/Algebra.jsonl:3 links Ext.gone\n    two\n    ```\n", summary)
+                self.assertIn("\n    graph/links/Algebra.jsonl:3 links Ext.gone\n    two\n    ```\n", summary)
                 self.assertIn("A Lean pull request runs no sync", summary)
                 self.assertIn("by hand the linked pages of the\ndeclarations it restates", summary)
                 self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
@@ -1627,12 +1627,12 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         # A graph pull request, which changes other graph files (the links' defaults, a page count, or the move
         # ledger, its frozen file or a fragment) or links files with no Lean, or a change git cannot read, is held to
         # the sync.
-        for changed, lean in (("blueprint/links/Algebra.jsonl scripts/taxonomy.json", True),
-                              ("blueprint/links/_defaults.json", True), ("blueprint/roadmap/Algebra/fresh.md", True),
-                              ("blueprint/links/Algebra.jsonl scripts/card-moves.jsonl", True),
-                              ("blueprint/links/Algebra.jsonl scripts/card-moves.d/20261126T000000Z-retire.jsonl",
+        for changed, lean in (("graph/links/Algebra.jsonl scripts/taxonomy.json", True),
+                              ("graph/links/_defaults.json", True), ("graph/roadmap/Algebra/fresh.md", True),
+                              ("graph/links/Algebra.jsonl scripts/card-moves.jsonl", True),
+                              ("graph/links/Algebra.jsonl scripts/card-moves.d/20261126T000000Z-retire.jsonl",
                                True),
-                              ("blueprint/links/Algebra.jsonl", False), (None, True)):
+                              ("graph/links/Algebra.jsonl", False), (None, True)):
             with self.subTest(changed=changed, lean=lean):
                 result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean)
                 self.assertEqual(result.returncode, 1)
@@ -1642,10 +1642,10 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         # beside an addition, with no renames), and an edited file of the roadmap that is no page are a graph pull
         # request's.
         for changed, existing, removed, lean in ((page, page, "", False),
-                                                 (f"{page} blueprint/roadmap/Algebra/fresh.md", page, "", True),
+                                                 (f"{page} graph/roadmap/Algebra/fresh.md", page, "", True),
                                                  ("", "", page, True),
-                                                 ("blueprint/roadmap/Algebra/moved/edited.md", "", page, True),
-                                                 ("blueprint/roadmap/Algebra/figure.svg", "blueprint/roadmap/Algebra/"
+                                                 ("graph/roadmap/Algebra/moved/edited.md", "", page, True),
+                                                 ("graph/roadmap/Algebra/figure.svg", "graph/roadmap/Algebra/"
                                                   "figure.svg", "", True)):
             with self.subTest(changed=changed, removed=removed, lean=lean):
                 result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean, existing=existing,
@@ -1724,7 +1724,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
 
     def test_the_graph_files_it_reads_are_the_syncs(self):
         # Whether a pull request is a graph pull request turns on the graph files it changes: the step names them as
-        # sync_wiki.py does (graph_file), blueprint/ and its GRAPH_FILES and GRAPH_FOLDERS, so that a new place for the
+        # sync_wiki.py does (graph_file), graph/ and its GRAPH_FILES and GRAPH_FOLDERS, so that a new place for the
         # graph's data, as the move ledger's fragments were, cannot be left out of the one and not the other.
         tree = ast.parse((ROOT / "scripts" / "graph" / "sync_wiki.py").read_text())
         names = {target.id: ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
@@ -1844,9 +1844,9 @@ class MoveLedgerGateTests(unittest.TestCase):
         for name in ("card_moves.py", "graph_folder.py"):
             shutil.copyfile(ROOT / "scripts" / "graph" / name, root / "scripts" / "graph" / name)
         shutil.copyfile(ROOT / "scripts" / "card_moves.py", root / "scripts" / "card_moves.py")
-        files = {"blueprint/roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
-                 "blueprint/roadmap/A/README.md": "# A\n",
-                 "blueprint/links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
+        files = {"graph/roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
+                 "graph/roadmap/A/README.md": "# A\n",
+                 "graph/links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
                  "MathlibExt/Basic.lean": "theorem t : True := trivial\n",
                  "scripts/card-moves.jsonl": json.dumps({"page": "A/older", "to": "A/p", "article_id": f"af_{20:024x}"})
                  + "\n",
@@ -1854,9 +1854,9 @@ class MoveLedgerGateTests(unittest.TestCase):
                      {"page": "A/old", "to": "A/q", "article_id": f"af_{21:024x}"}) + "\n"}
         rows = ""
         for number, name in ((20, "p"), (21, "q"), (22, "r")):
-            files[f"blueprint/roadmap/A/{name}.md"] = f"# {name}\n"
+            files[f"graph/roadmap/A/{name}.md"] = f"# {name}\n"
             rows += self.ROW % (f"A/{name}.md", number)
-        files["blueprint/links/A.jsonl"] = self.ROW % ("A/README.md", 10) + rows
+        files["graph/links/A.jsonl"] = self.ROW % ("A/README.md", 10) + rows
         for path, text in files.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_text(text)
@@ -1915,15 +1915,15 @@ class MoveLedgerGateTests(unittest.TestCase):
             "Lean only": {"MathlibExt/Basic.lean": "theorem t : True := by trivial\n",
                           "MathlibExt/New.lean": "theorem u : True := trivial\n"},
             "a blueprint change touching no ledger endpoint": {
-                "blueprint/roadmap/A/s.md": "# s\n", "blueprint/roadmap/A/r.md": "# r, edited\n",
-                "blueprint/links/A.jsonl": None},
+                "graph/roadmap/A/s.md": "# s\n", "graph/roadmap/A/r.md": "# r, edited\n",
+                "graph/links/A.jsonl": None},
             "a move in a fragment of its own": {
-                "blueprint/roadmap/A/r.md": None, "blueprint/roadmap/A/r2.md": "# r\n",
+                "graph/roadmap/A/r.md": None, "graph/roadmap/A/r2.md": "# r\n",
                 "scripts/card-moves.d/20260102T000000Z-r.jsonl": json.dumps(
                     {"page": "A/r", "to": "A/r2", "article_id": f"af_{22:024x}"}) + "\n"},
             # The moves since the base are `check the cards`'s to hold to the ledger, not this step's.
-            "a move with no row": {"blueprint/roadmap/A/r.md": None, "blueprint/roadmap/A/r2.md": "# r\n"},
-            "a page deleted with no row": {"blueprint/roadmap/A/r.md": None},
+            "a move with no row": {"graph/roadmap/A/r.md": None, "graph/roadmap/A/r2.md": "# r\n"},
+            "a page deleted with no row": {"graph/roadmap/A/r.md": None},
             # Whether a move ends at a live page of its article needs the pages: the card script's, in the site build.
             "a move ending at no live page": {"scripts/card-moves.d/20260102T000000Z-r.jsonl": json.dumps(
                 {"page": "A/r-old", "to": "A/nowhere", "article_id": f"af_{22:024x}"}) + "\n"},
@@ -1931,13 +1931,13 @@ class MoveLedgerGateTests(unittest.TestCase):
         for name, files in unrelated.items():
             with self.subTest(name):
                 root = self.repository()
-                links = (root / "blueprint/links/A.jsonl").read_text()
+                links = (root / "graph/links/A.jsonl").read_text()
                 if name.startswith("a blueprint"):
-                    files = {**files, "blueprint/links/A.jsonl": links + self.ROW % ("A/s.md", 23)}
+                    files = {**files, "graph/links/A.jsonl": links + self.ROW % ("A/s.md", 23)}
                 if name.startswith("a move"):
-                    files = {**files, "blueprint/links/A.jsonl": links.replace("A/r.md", "A/r2.md")}
+                    files = {**files, "graph/links/A.jsonl": links.replace("A/r.md", "A/r2.md")}
                 if name.startswith("a page deleted"):
-                    files = {**files, "blueprint/links/A.jsonl": links.replace(self.ROW % ("A/r.md", 22), "")}
+                    files = {**files, "graph/links/A.jsonl": links.replace(self.ROW % ("A/r.md", 22), "")}
                 self.pull_request(root, files)
                 status, errors, arguments = self.run_gate(root, "pull_request")
                 self.assertEqual((status, errors), (0, ""))
@@ -1981,8 +1981,8 @@ class MoveLedgerGateTests(unittest.TestCase):
         root = self.repository()
         base = self.git(root, "rev-parse", "HEAD").strip()
         self.git(root, "checkout", "-q", "-b", "entry")
-        self.change(root, {"blueprint/roadmap/A/r.md": None, "blueprint/roadmap/A/r2.md": "# r\n",
-                           "blueprint/links/A.jsonl": (root / "blueprint/links/A.jsonl").read_text().replace(
+        self.change(root, {"graph/roadmap/A/r.md": None, "graph/roadmap/A/r2.md": "# r\n",
+                           "graph/links/A.jsonl": (root / "graph/links/A.jsonl").read_text().replace(
                                "A/r.md", "A/r2.md"),
                            "scripts/card-moves.d/20260102T000000Z-r.jsonl": json.dumps(
                                {"page": "A/r", "to": "A/r2", "article_id": f"af_{22:024x}"}) + "\n"})
@@ -2005,14 +2005,14 @@ class MoveLedgerGateTests(unittest.TestCase):
         # interact. The push checks the combined ledger alone and passes; held to that commit, they would be refused.
         root = self.repository()
         before = self.git(root, "rev-parse", "HEAD").strip()
-        links = (root / "blueprint/links/A.jsonl").read_text()
-        self.change(root, {"blueprint/roadmap/A/r.md": None, "blueprint/roadmap/A/r2.md": "# r\n",
-                           "blueprint/links/A.jsonl": links.replace("A/r.md", "A/r2.md"),
+        links = (root / "graph/links/A.jsonl").read_text()
+        self.change(root, {"graph/roadmap/A/r.md": None, "graph/roadmap/A/r2.md": "# r\n",
+                           "graph/links/A.jsonl": links.replace("A/r.md", "A/r2.md"),
                            "scripts/card-moves.d/20260102T000000Z-first.jsonl": json.dumps(
                                {"page": "A/r", "to": "A/r2", "article_id": f"af_{22:024x}"}) + "\n"}, "first entry")
         first = self.git(root, "rev-parse", "HEAD").strip()
-        self.change(root, {"blueprint/roadmap/A/r2.md": None, "blueprint/roadmap/A/r3.md": "# r\n",
-                           "blueprint/links/A.jsonl": links.replace("A/r.md", "A/r3.md"),
+        self.change(root, {"graph/roadmap/A/r2.md": None, "graph/roadmap/A/r3.md": "# r\n",
+                           "graph/links/A.jsonl": links.replace("A/r.md", "A/r3.md"),
                            "scripts/card-moves.d/20260103T000000Z-second.jsonl": json.dumps(
                                {"page": "A/r2", "to": "A/r3", "article_id": f"af_{22:024x}"}) + "\n"}, "second entry")
         # Each entry passed against the entry before it, as its merge group checked it.

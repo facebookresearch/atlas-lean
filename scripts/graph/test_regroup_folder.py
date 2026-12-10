@@ -177,7 +177,7 @@ class Fixture:
             self.write(path, text)
         rows: dict[str, list[dict]] = {}
         for number, (page, text) in enumerate(sorted(PAGES.items()), 1):
-            self.write(f"blueprint/roadmap/{page}", text)
+            self.write(f"graph/roadmap/{page}", text)
             row: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
             if page in DECLARATIONS:
                 row["object"] = [{"location": {"declaration": DECLARATIONS[page]}}]
@@ -186,9 +186,9 @@ class Fixture:
                 row["extensions"] = {"org.autoform": {"navigation": NAVIGATION[page]}}
             rows.setdefault("roadmap" if "/" not in page else page.split("/")[0], []).append(row)
         for subject, subject_rows in rows.items():
-            self.write(f"blueprint/links/{subject}.jsonl",
+            self.write(f"graph/links/{subject}.jsonl",
                        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in subject_rows))
-        self.write("blueprint/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
+        self.write("graph/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
         self.git("init", "-q", "-b", "main")
         self.base = self.commit("base")
 
@@ -225,21 +225,21 @@ class Fixture:
 
     def add_page(self, page: str, text: str, declaration: str | None = None, subject: str = "Algebra") -> str:
         """A page below the roadmap and its row, with a fresh id; the id."""
-        self.write(f"blueprint/roadmap/{page}", text)
+        self.write(f"graph/roadmap/{page}", text)
         rows = self.rows(subject)
         article = f"af_{0xa00 + len(rows):024x}"
         row: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": article}
         if declaration:
             row["object"] = [{"location": {"declaration": declaration}}]
         rows.append(row)
-        self.write(f"blueprint/links/{subject}.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        self.write(f"graph/links/{subject}.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
         return article
 
     def status(self) -> str:
         return self.git("status", "--porcelain", "--untracked-files=all")
 
     def rows(self, subject: str = "Algebra") -> list[dict]:
-        return [json.loads(line) for line in self.read(f"blueprint/links/{subject}.jsonl").splitlines() if line]
+        return [json.loads(line) for line in self.read(f"graph/links/{subject}.jsonl").splitlines() if line]
 
     def fragment(self) -> list[dict]:
         names = sorted((self.root / "scripts" / "card-moves.d").glob("*.jsonl"))
@@ -254,11 +254,11 @@ class Fixture:
         (base / "ledger" / "card-moves.jsonl").write_text(self.git("show", f"{self.base}:scripts/card-moves.jsonl"))
         links = base / "links"
         links.mkdir()
-        for name in self.git("ls-tree", "--name-only", f"{self.base}:blueprint/links").splitlines():
-            (links / name).write_text(self.git("show", f"{self.base}:blueprint/links/{name}") + "\n")
+        for name in self.git("ls-tree", "--name-only", f"{self.base}:graph/links").splitlines():
+            (links / name).write_text(self.git("show", f"{self.base}:graph/links/{name}") + "\n")
         self.git("add", "-A")
         renames = base / "renames.txt"
-        renames.write_text(self.git("diff", "--cached", "--name-status", "-M", self.base, "--", "blueprint/roadmap") + "\n")
+        renames.write_text(self.git("diff", "--cached", "--name-status", "-M", self.base, "--", "graph/roadmap") + "\n")
         try:
             return subprocess.run([sys.executable, "scripts/graph/cards.py", "check", "--base-ledger", str(base / "ledger"),
                                    "--base-links", str(links), "--renames", str(renames)],
@@ -281,7 +281,7 @@ class Parts(unittest.TestCase):
 
     def setUp(self) -> None:
         self.fixture = Fixture(self)
-        self.relocated = sync.relocated(root=self.fixture.root, vault=self.fixture.root / "blueprint")
+        self.relocated = sync.relocated(root=self.fixture.root, vault=self.fixture.root / "graph")
         self.relocated.__enter__()
         self.addCleanup(self.relocated.__exit__, None, None, None)
         saved = wiki.TAXONOMY
@@ -289,7 +289,7 @@ class Parts(unittest.TestCase):
         self.addCleanup(setattr, wiki, "TAXONOMY", saved)
 
     def test_folder_arguments_are_read_from_the_root_or_the_roadmap(self) -> None:
-        self.assertEqual(regroup.roadmap_id("blueprint/roadmap/Algebra/groups/"), "Algebra/groups")
+        self.assertEqual(regroup.roadmap_id("graph/roadmap/Algebra/groups/"), "Algebra/groups")
         self.assertEqual(regroup.roadmap_id("Algebra/groups"), "Algebra/groups")
 
     def test_levels_follow_the_taxonomy(self) -> None:
@@ -460,18 +460,18 @@ class Parts(unittest.TestCase):
         self.assertIn("records that address as left", str(raised.exception))
 
     def test_a_page_without_an_id_has_no_ledger_row(self) -> None:
-        path = self.fixture.root / "blueprint/links/Algebra.jsonl"
+        path = self.fixture.root / "graph/links/Algebra.jsonl"
         path.write_text(re.sub(r'(big-topic/first-1\.md"\}\]), "id": "af_[0-9a-f]+"', r"\1", path.read_text()))
         with self.assertRaises(regroup.Refused) as raised:
             regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Nested"))
         self.assertIn("no article id", str(raised.exception))
 
     def test_folders_split_into_parts_and_cards_are_refused(self) -> None:
-        self.fixture.write("blueprint/roadmap/Algebra/groups/big-topic/part-01/README.md", "# Part 1 of 1\n")
+        self.fixture.write("graph/roadmap/Algebra/groups/big-topic/part-01/README.md", "# Part 1 of 1\n")
         with self.assertRaises(regroup.Refused) as raised:
             regroup.plan("parts", "Algebra/groups/big-topic", options())
         self.assertIn("split into parts already", str(raised.exception))
-        path = self.fixture.root / "blueprint/links/Algebra.jsonl"
+        path = self.fixture.root / "graph/links/Algebra.jsonl"
         rows = self.fixture.rows()
         for row in rows:
             if row["subject"][0]["uri"].endswith("topic-a/README.md"):
@@ -528,10 +528,10 @@ class EndToEnd(unittest.TestCase):
     def assert_moved_rows(self, fixture: Fixture) -> None:
         """Every row names a page that exists, and every page has its row, with the id it had."""
         before = {row["id"]: row for subject in ("Algebra",) for row in
-                  (json.loads(line) for line in fixture.git("show", f"{fixture.base}:blueprint/links/Algebra.jsonl")
+                  (json.loads(line) for line in fixture.git("show", f"{fixture.base}:graph/links/Algebra.jsonl")
                    .splitlines())}
-        pages = {path.relative_to(fixture.root / "blueprint/roadmap").as_posix()
-                 for path in (fixture.root / "blueprint/roadmap/Algebra").rglob("*.md")}
+        pages = {path.relative_to(fixture.root / "graph/roadmap").as_posix()
+                 for path in (fixture.root / "graph/roadmap/Algebra").rglob("*.md")}
         named = {}
         for row in fixture.rows():
             page = row["subject"][0]["uri"].removeprefix("../roadmap/")
@@ -541,8 +541,8 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue(set(before) <= set(named.values()))
 
     def test_parts(self) -> None:
-        fixture = self.apply("parts", "blueprint/roadmap/Algebra/groups/big-topic")
-        folder = "blueprint/roadmap/Algebra/groups/big-topic"
+        fixture = self.apply("parts", "graph/roadmap/Algebra/groups/big-topic")
+        folder = "graph/roadmap/Algebra/groups/big-topic"
         self.assertTrue((fixture.root / folder / "part-01/first-1.md").is_file())
         self.assertTrue((fixture.root / folder / "part-02/sub/inner-two.md").is_file())
         self.assertFalse((fixture.root / folder / "first-1.md").exists())
@@ -551,12 +551,12 @@ class EndToEnd(unittest.TestCase):
         part = rows["../roadmap/Algebra/groups/big-topic/part-01/README.md"]
         self.assertEqual(part["extensions"], {"org.autoform": {"navigation": "transparent"}})
         # Links into the moved pages were rewritten, inside and outside the folder.
-        self.assertIn("- [Second 3](../big-topic/part-01/second-3.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
-        self.assertIn("(../big-topic/part-02/sub/inner-one.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
+        self.assertIn("- [Second 3](../big-topic/part-01/second-3.md)", fixture.read("graph/roadmap/Algebra/groups/finite-groups/far.md"))
+        self.assertIn("(../big-topic/part-02/sub/inner-one.md)", fixture.read("graph/roadmap/Algebra/groups/finite-groups/far.md"))
         self.assertIn("[First 1](first-1.md)", fixture.read(f"{folder}/part-01/first-2.md"))
         # The folder page's copies of the parts' lists are what sync_wiki would refresh them to.
         readme = fixture.root / folder / "README.md"
-        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+        with sync.relocated(root=fixture.root, vault=fixture.root / "graph"):
             text, unrefreshed, dropped = sync.with_part_lists(readme, readme.read_text())
         self.assertEqual((text, unrefreshed, dropped), (readme.read_text(), [], []))
         ledger = fixture.fragment()
@@ -568,7 +568,7 @@ class EndToEnd(unittest.TestCase):
 
     def test_by_module(self) -> None:
         fixture = self.apply("by-module", "Algebra/groups/big-topic")
-        folder = fixture.root / "blueprint/roadmap/Algebra/groups/big-topic"
+        folder = fixture.root / "graph/roadmap/Algebra/groups/big-topic"
         self.assertEqual(sorted(path.name for path in folder.iterdir()),
                          ["README.md", "planned.md", "results-of-the-first-module", "second", "stray.md", "sub"])
         self.assert_moved_rows(fixture)
@@ -583,18 +583,18 @@ class EndToEnd(unittest.TestCase):
                              "--description", "Polynomials in several variables.")
         self.assert_moved_rows(fixture)
         self.assertIn("(../several-variables/topic-a/poly-a1.md)",
-                      fixture.read("blueprint/roadmap/Algebra/polynomials/planned-topic/wish.md"))
+                      fixture.read("graph/roadmap/Algebra/polynomials/planned-topic/wish.md"))
         taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
         self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Single"]["to"], "Algebra/polynomials/several-variables")
-        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/polynomials/README.md"),
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/README.md"),
                          "# Polynomials\n\nPolynomials.\n\n- [Several variables](several-variables/README.md)\n"
                          "- [Topic B](topic-b/README.md)\n- [Planned topic](planned-topic/README.md)\n")
-        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/polynomials/several-variables/README.md"),
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/several-variables/README.md"),
                          "# Several variables\n\nPolynomials in several variables.\n\n- [Topic A](topic-a/README.md)\n"
                          "- [Single](single.md)\n")
         self.assertEqual(len(fixture.fragment()), 4)
         # The generator places the moved topics in the new subfield.
-        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+        with sync.relocated(root=fixture.root, vault=fixture.root / "graph"):
             saved = wiki.TAXONOMY
             wiki.TAXONOMY = fixture.root / "scripts" / "taxonomy.json"
             try:
@@ -608,7 +608,7 @@ class EndToEnd(unittest.TestCase):
         fixture = self.apply("nest", "Algebra/groups/finite-groups", "far.md", "--title", "Sylow theory",
                              "--description", "Sylow subgroups.")
         self.assert_moved_rows(fixture)
-        self.assertTrue((fixture.root / "blueprint/roadmap/Algebra/groups/finite-groups/sylow-theory/far.md").is_file())
+        self.assertTrue((fixture.root / "graph/roadmap/Algebra/groups/finite-groups/sylow-theory/far.md").is_file())
         # The same pull request: its second run adds to its fragment.
         (fragment,) = (fixture.root / "scripts" / "card-moves.d").glob("*.jsonl")
         result = fixture.tool("nest", "Algebra/groups/finite-groups/sylow-theory", "far.md", "--title", "p-subgroups",
@@ -618,13 +618,13 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("autoform check: exit 0", result.stdout)
         cards = fixture.cards_check()
         self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
-        far = "blueprint/roadmap/Algebra/groups/finite-groups/sylow-theory/p-subgroups/far.md"
+        far = "graph/roadmap/Algebra/groups/finite-groups/sylow-theory/p-subgroups/far.md"
         self.assertIn("(../../../big-topic/second-3.md)", fixture.read(far))
         taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
         levels = dict(wiki.taxonomy_folders(taxonomy["subjects"]["Algebra"]["fields"]))
         self.assertEqual(levels["groups/finite-groups/sylow-theory/p-subgroups"],
                          {"slug": "p-subgroups", "title": "p-subgroups", "description": ""})
-        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/sylow-theory/README.md"),
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/groups/finite-groups/sylow-theory/README.md"),
                          "# Sylow theory\n\nSylow subgroups.\n\n- [p-subgroups](p-subgroups/README.md)\n")
 
     def test_dry_run_writes_nothing(self) -> None:
@@ -645,7 +645,7 @@ class EndToEnd(unittest.TestCase):
 
         def tree(fixture: Fixture) -> dict[str, str]:
             files = {}
-            for path in sorted((fixture.root / "blueprint").rglob("*")):
+            for path in sorted((fixture.root / "graph").rglob("*")):
                 if path.is_file():
                     files[path.relative_to(fixture.root).as_posix()] = path.read_text()
             new = [row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md")]
@@ -656,7 +656,7 @@ class EndToEnd(unittest.TestCase):
 
 
 FIRST_1 = "Algebra/groups/big-topic/first-1"
-FAR = "blueprint/roadmap/Algebra/groups/finite-groups/far.md"
+FAR = "graph/roadmap/Algebra/groups/finite-groups/far.md"
 NEST = ("nest", "Algebra/groups/big-topic", "first-1.md", "--title", "Nested")
 
 
@@ -683,8 +683,8 @@ class PlanningAndMoves(unittest.TestCase):
         fixture.write(FAR, fixture.read(FAR).replace(
             "## Depends on", "Compare [the first result](../big-topic/%66irst-1.md) and [again](./../big-topic/"
             "first\\-1.md).\n\n## Depends on") + "- [First 1](../big-topic/%66irst%2D1.md)\n")
-        fixture.write(f"blueprint/.implementation-notes/{FIRST_1}.md", "# Working note\n\nHandoff text.\n")
-        fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n\nRecorded text.\n")
+        fixture.write(f"graph/.implementation-notes/{FIRST_1}.md", "# Working note\n\nHandoff text.\n")
+        fixture.write(f"graph/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n\nRecorded text.\n")
         fixture.base = fixture.commit("referrers")
 
     def test_links_in_any_spelling_and_files_named_by_id_move_as_autoform_moves_them(self) -> None:
@@ -698,13 +698,13 @@ class PlanningAndMoves(unittest.TestCase):
         self.assertNotIn("../big-topic/%66irst", far)
         self.assertEqual(far.count("../big-topic/nested/first-1.md"), 3, far)
         for prefix, suffix in ((".implementation-notes", ".md"), ("readbacks", "/Ext.first_1.md")):
-            self.assertFalse((narrowed.root / f"blueprint/{prefix}/{FIRST_1}{suffix}").exists())
-            self.assertTrue((narrowed.root / f"blueprint/{prefix}/Algebra/groups/big-topic/nested/first-1{suffix}").is_file())
+            self.assertFalse((narrowed.root / f"graph/{prefix}/{FIRST_1}{suffix}").exists())
+            self.assertTrue((narrowed.root / f"graph/{prefix}/Algebra/groups/big-topic/nested/first-1{suffix}").is_file())
 
         def tree(fixture: Fixture) -> dict[str, str]:
             new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
             return {path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
-                    for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()}
+                    for path in sorted((fixture.root / "graph").rglob("*")) if path.is_file()}
 
         self.assertEqual(tree(narrowed), tree(whole))
         self.assertEqual(narrowed.fragment(), whole.fragment())
@@ -714,8 +714,8 @@ class PlanningAndMoves(unittest.TestCase):
         fixture.write("MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
         fixture.add_page("Algebra/polynomials/single-two.md", "# Single two\n\nThe statement single_two.\n",
                          "Ext.single_two")
-        fixture.write("blueprint/roadmap/Algebra/polynomials/README.md",
-                      fixture.read("blueprint/roadmap/Algebra/polynomials/README.md") + "- [Single two](single-two.md)\n")
+        fixture.write("graph/roadmap/Algebra/polynomials/README.md",
+                      fixture.read("graph/roadmap/Algebra/polynomials/README.md") + "- [Single two](single-two.md)\n")
         fixture.base = fixture.commit("a second page of the module Single")
         result = fixture.tool("nest", "Algebra/polynomials", "single.md", "--title", "Alone", "--plan-only")
         self.assertEqual(result.returncode, 1, result.stdout)
@@ -731,7 +731,7 @@ class PlanningAndMoves(unittest.TestCase):
         # An editor adds a blank line to the links file while the copy is busy.
         setup = ("from pathlib import Path\ncopy = r.copy_back\n"
                  "def editor_then_copy(*args):\n"
-                 "    p = Path('blueprint/links/Algebra.jsonl'); p.write_text('\\n' + p.read_text()); copy(*args)\n"
+                 "    p = Path('graph/links/Algebra.jsonl'); p.write_text('\\n' + p.read_text()); copy(*args)\n"
                  "r.copy_back = editor_then_copy")
         result = fixture.hooked(setup, *NEST)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -743,14 +743,14 @@ class PlanningAndMoves(unittest.TestCase):
         fixture = Fixture(self)
         setup = ("from pathlib import Path\ncopy = r.copy_back\n"
                  "def editor_then_copy(*args):\n"
-                 "    p = Path('blueprint/links/Algebra.jsonl')\n"
+                 "    p = Path('graph/links/Algebra.jsonl')\n"
                  "    p.write_text(p.read_text().replace('big-topic/first-1.md\"}]', 'big-topic/first-1.md\", \"location\": {}}]'))\n"
                  "    copy(*args)\n"
                  "r.copy_back = editor_then_copy")
         result = fixture.hooked(setup, *NEST)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("changed in the checkout", result.stderr)
-        self.assertEqual(fixture.status().split(), ["M", "blueprint/links/Algebra.jsonl"])
+        self.assertEqual(fixture.status().split(), ["M", "graph/links/Algebra.jsonl"])
 
     def test_a_folder_page_below_a_folder_without_one_gets_a_folder_row(self) -> None:
         fixture = Fixture(self)
@@ -786,7 +786,7 @@ class PlanningAndMoves(unittest.TestCase):
 
     def test_parts_refuses_a_list_that_holds_other_lines(self) -> None:
         fixture = Fixture(self)
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         fixture.write(readme, fixture.read(readme).replace(
             "- [First 1](first-1.md)\n", "- [First 1](first-1.md)\n- [Companion](../finite-groups/far.md)\n"))
         fixture.base = fixture.commit("a companion link in the list")
@@ -797,13 +797,13 @@ class PlanningAndMoves(unittest.TestCase):
 
     def test_list_text_keeps_its_code(self) -> None:
         fixture = Fixture(self)
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         fixture.write(readme, fixture.read(readme).replace("- [First 1](first-1.md)",
                                                            "- [The `foo` lemma](first-1.md) about `bar`."))
         fixture.base = fixture.commit("code in the list")
         result = fixture.tool("parts", "Algebra/groups/big-topic", "--skip-checks")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        part = fixture.read("blueprint/roadmap/Algebra/groups/big-topic/part-01/README.md")
+        part = fixture.read("graph/roadmap/Algebra/groups/big-topic/part-01/README.md")
         self.assertIn("- [The `foo` lemma](first-1.md) about `bar`.", part)
         self.assertIn("- [The `foo` lemma](part-01/first-1.md) about `bar`.",
                       fixture.read(readme))
@@ -812,7 +812,7 @@ class PlanningAndMoves(unittest.TestCase):
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 122)]
         fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         body = fixture.read(readme)
         for name in names[len(FIRST):]:
             slug = name.replace("_", "-")
@@ -855,7 +855,7 @@ class PlanningAndMoves(unittest.TestCase):
                 self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
 
 
-NOTES = "blueprint/.implementation-notes"
+NOTES = "graph/.implementation-notes"
 NESTED_1 = "Algebra/groups/big-topic/nested/first-1"
 
 
@@ -886,13 +886,13 @@ class CarriedFilesAndPlacements(unittest.TestCase):
             with self.subTest(extra=extra, at=at, dirty=dirty):
                 fixture = Fixture(self)
                 fixture.git("config", "status.showUntrackedFiles", "no")
-                draft = fixture.root / "blueprint/roadmap/Algebra/unrelated-editor-draft.txt"
+                draft = fixture.root / "graph/roadmap/Algebra/unrelated-editor-draft.txt"
                 draft.write_text("An editor's draft, never committed.\n")
                 # An uncommitted edit of a page the move rewrites, which the rollback must keep as the editor left it.
                 if dirty:
-                    planned = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+                    planned = "graph/roadmap/Algebra/groups/big-topic/planned.md"
                     fixture.write(planned, fixture.read(planned) + "\nAn uncommitted line.\n")
-                before = {path: path.read_bytes() for path in (fixture.root / "blueprint").rglob("*") if path.is_file()}
+                before = {path: path.read_bytes() for path in (fixture.root / "graph").rglob("*") if path.is_file()}
                 if at is None:
                     fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
                     result = fixture.tool(*NEST, *extra)
@@ -901,16 +901,16 @@ class CarriedFilesAndPlacements(unittest.TestCase):
                     result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
                                             *NEST, *extra)
                 self.assertNotEqual(result.returncode, 0)
-                after = {path: path.read_bytes() for path in (fixture.root / "blueprint").rglob("*") if path.is_file()}
+                after = {path: path.read_bytes() for path in (fixture.root / "graph").rglob("*") if path.is_file()}
                 self.assertEqual(after, before)
                 self.assertEqual(sorted(path.name for path in (fixture.root / "scripts").glob("card-moves.d/*")), [])
-                self.assertFalse((fixture.root / "blueprint/roadmap/Algebra/groups/big-topic/nested").exists())
+                self.assertFalse((fixture.root / "graph/roadmap/Algebra/groups/big-topic/nested").exists())
 
     def test_links_to_the_notes_and_cards_a_move_carries_are_rewritten(self) -> None:
         narrowed, whole = Fixture(self), Fixture(self)
         for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
             fixture.write(f"{NOTES}/{FIRST_1}.md", "# Working note\n")
-            fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n")
+            fixture.write(f"graph/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n")
             fixture.write(FAR, fixture.read(FAR).replace(
                 "## Depends on", "See [the note](../../../../.implementation-notes/Algebra/groups/big-topic/first-1.md) "
                 "and [the reading](../../../../readbacks/Algebra/groups/big-topic/first-1/Ext.first_1.md).\n\n"
@@ -935,7 +935,7 @@ class CarriedFilesAndPlacements(unittest.TestCase):
                 slug = name.replace("_", "-")
                 fixture.add_page(f"Algebra/polynomials/{folder}/README.md", f"# {folder}\n\n- [{title(name)}]({slug}.md)\n")
                 fixture.add_page(f"Algebra/polynomials/{folder}/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
-            readme = "blueprint/roadmap/Algebra/polynomials/README.md"
+            readme = "graph/roadmap/Algebra/polynomials/README.md"
             fixture.write(readme, fixture.read(readme) + "- [Row-sum bounds](row-sum-bounds/README.md)\n"
                           "- [Other card](other-card/README.md)\n")
             fixture.base = fixture.commit("a module placed under a title no folder has")
@@ -989,7 +989,7 @@ class WholeVaultAndFragment(unittest.TestCase):
         # An editor changes a file the plan changes, after the plan read it: refused before the move writes anything,
         # and the editor's change stays.
         fixture = Fixture(self)
-        planned = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+        planned = "graph/roadmap/Algebra/groups/big-topic/planned.md"
         before = self.snapshot(fixture)
         setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
                  "def plan_then_edit(*args, **kwargs):\n"
@@ -1074,7 +1074,7 @@ class WholeVaultAndFragment(unittest.TestCase):
         self.assertEqual(fixture.status(), "")
 
 
-PLANNED = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+PLANNED = "graph/roadmap/Algebra/groups/big-topic/planned.md"
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
@@ -1116,7 +1116,7 @@ class SavesDuringTheRun(unittest.TestCase):
         result = fixture.hooked(setup, *NEST)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("changed during the run by someone else and were not restored", result.stderr)
-        self.assertIn(PLANNED.split("blueprint/", 1)[1], result.stderr)
+        self.assertIn(PLANNED.split("graph/", 1)[1], result.stderr)
         self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
         after = self.snapshot(fixture)
         edited = after.pop(PLANNED)
@@ -1146,7 +1146,7 @@ class SavesDuringTheRun(unittest.TestCase):
         self.assertFalse((root / "new").exists())
 
     def test_a_read_back_card_linking_to_a_moved_page_is_reported_not_refused(self) -> None:
-        card = "blueprint/readbacks/Algebra/groups/finite-groups/far/Ext.far.md"
+        card = "graph/readbacks/Algebra/groups/finite-groups/far/Ext.far.md"
         text = "# Reading\n\nIt reads [First 1](../../../../../roadmap/Algebra/groups/big-topic/first-1.md).\n"
         trees = []
         for extra in ((), ("--whole-vault",)):
@@ -1160,7 +1160,7 @@ class SavesDuringTheRun(unittest.TestCase):
                 self.assertEqual(fixture.read(card), text)
                 new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
                 trees.append({path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
-                              for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()})
+                              for path in sorted((fixture.root / "graph").rglob("*")) if path.is_file()})
         self.assertEqual(trees[0], trees[1])
 
 
@@ -1198,7 +1198,7 @@ class WholeWrites(unittest.TestCase):
                 result = fixture.hooked(setup, *NEST, *extra)
                 self.assertIn("File too large", result.stderr)
                 self.assert_restored(fixture, before, result)
-                self.assertFalse(list((fixture.root / "blueprint/links").glob(".*partial")))
+                self.assertFalse(list((fixture.root / "graph/links").glob(".*partial")))
 
     def test_a_stop_right_after_any_write_is_undone(self) -> None:
         # Right after apply_move succeeded, before anything else of the run.
@@ -1257,8 +1257,8 @@ class RefusedMoves(unittest.TestCase):
     """Autoform refuses a move because an editor deleted its source or made its destination: the rollback leaves the
     editor's change."""
 
-    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
-    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    SOURCE = f"graph/roadmap/{FIRST_1}.md"
+    DESTINATION = f"graph/roadmap/{NESTED_1}.md"
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
@@ -1313,7 +1313,7 @@ class KeptCopies(unittest.TestCase):
     def test_a_copy_autoform_keeps_when_its_undo_cannot_put_the_source_back_is_rolled_back(self) -> None:
         # As in Autoform's test: the read-back fails, and the source's old path cannot take it back, as on a full disk,
         # so apply_move keeps the new copy and names the source in MoveError.left.
-        source = f"blueprint/roadmap/{FIRST_1}.md"
+        source = f"graph/roadmap/{FIRST_1}.md"
         setup = ("from pathlib import Path\nimport autoform_cli.move as m\nimport autoform_cli.annotation_writer as w\n"
                  f"m._read_back = lambda *args, **kwargs: [{NESTED_1!r} + ': reads back otherwise']\n"
                  "real = w.atomic_write\n"
@@ -1337,8 +1337,8 @@ class KeptCopies(unittest.TestCase):
 class OnlyCopies(unittest.TestCase):
     """A rollback never deletes the only copy left of a file's bytes from before the run."""
 
-    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
-    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    SOURCE = f"graph/roadmap/{FIRST_1}.md"
+    DESTINATION = f"graph/roadmap/{NESTED_1}.md"
     EDITOR = b"# First 1\n\nAn editor's version, saved at the old path.\n"
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
@@ -1429,8 +1429,8 @@ class LiveJudgement(unittest.TestCase):
     """Every step of the rollback judges a file on its live bytes: a save to a file the rollback has not yet removed,
     made while it puts back another file, stays."""
 
-    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
-    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    SOURCE = f"graph/roadmap/{FIRST_1}.md"
+    DESTINATION = f"graph/roadmap/{NESTED_1}.md"
     SENTENCE = b"An editor's sentence, saved during the rollback.\n"
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
@@ -1481,7 +1481,7 @@ class LiveJudgement(unittest.TestCase):
                     continue
                 self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
                 self.assertIn("changed during the run by someone else and were not restored", result.stderr)
-                self.assertIn(self.DESTINATION.removeprefix("blueprint/"), result.stderr)
+                self.assertIn(self.DESTINATION.removeprefix("graph/"), result.stderr)
                 self.assertTrue(after.pop(self.DESTINATION).endswith(self.SENTENCE))
                 self.assertEqual(after, before)
 
@@ -1529,7 +1529,7 @@ class WritesOverTheVersionRead(unittest.TestCase):
     def test_a_save_to_a_later_source_while_the_moves_are_written_stays(self) -> None:
         # Nest two pages; right after the first one's new copy appears in the checkout, the editor saves new prose in the
         # second page, still at its old path.
-        second = "blueprint/roadmap/Algebra/groups/big-topic/first-2.md"
+        second = "graph/roadmap/Algebra/groups/big-topic/first-2.md"
         prose = b"New prose, saved while the regroup ran.\n"
         setup = ("import os\nfrom pathlib import Path\nreal = os.replace\nsaved = []\n"
                  "def replace_then_edit(source, target, *args, **kwargs):\n"
@@ -1605,8 +1605,8 @@ class FolderPageAbsorbedEditsAndChecks(unittest.TestCase):
     """The folder page edited only as the plan read it, a write that took in someone else's change never put back
     whole, and the rollback armed through the final checks."""
 
-    README = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
-    LINKS = "blueprint/links/Algebra.jsonl"
+    README = "graph/roadmap/Algebra/groups/big-topic/README.md"
+    LINKS = "graph/links/Algebra.jsonl"
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
@@ -1684,7 +1684,7 @@ class FolderPageAbsorbedEditsAndChecks(unittest.TestCase):
 class AbsorbedEditMarks(unittest.TestCase):
     """A real SIGINT right after a write that took in someone else's change, before anything else of the run."""
 
-    LINKS = "blueprint/links/Algebra.jsonl"
+    LINKS = "graph/links/Algebra.jsonl"
 
     def test_a_sigint_right_after_a_write_that_took_in_a_change_never_undoes_that_change(self) -> None:
         # The editor sets navigation on the row of finite-groups, which the regroup does not touch, just before the new
@@ -1718,14 +1718,14 @@ class AbsorbedEditMarks(unittest.TestCase):
                 self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
                 self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
                 self.assertIn('"navigation": "topic"', fixture.read(self.LINKS))
-                self.assertEqual(fixture.status(), "M blueprint/links/Algebra.jsonl")
+                self.assertEqual(fixture.status(), "M graph/links/Algebra.jsonl")
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")
 class LinksSignalsAndLedger(unittest.TestCase):
     """Symbolic links, SIGTERM and SIGHUP, the ledger fragment and its base, the shared files, and the plan's notes."""
 
-    TOPIC = "blueprint/roadmap/Algebra/groups/big-topic"
+    TOPIC = "graph/roadmap/Algebra/groups/big-topic"
 
     def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
         return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
@@ -2276,7 +2276,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
 
     def test_a_section_holding_only_an_emptied_subsection_loses_its_heading(self) -> None:
         # The independent review's fixture: "## Late" holds only "### Its only subsection", whose one item moves.
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra=extra):
                 fixture = Fixture(self)
@@ -2926,7 +2926,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 31)]
         fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         body = fixture.read(readme)
         for name in names[len(FIRST):]:
             slug = name.replace("_", "-")
@@ -2949,7 +2949,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
                                  in result.stdout, warned)
 
     def test_a_links_or_taxonomy_file_that_is_a_symbolic_link_is_refused(self) -> None:
-        for shared in ("blueprint/links/Algebra.jsonl", "scripts/taxonomy.json"):
+        for shared in ("graph/links/Algebra.jsonl", "scripts/taxonomy.json"):
             with self.subTest(shared=shared):
                 fixture = Fixture(self)
                 path = fixture.root / shared
@@ -3008,7 +3008,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(self.snapshot(fixture), before)
 
     def test_a_section_the_nest_empties_loses_its_heading(self) -> None:
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra=extra):
                 fixture = Fixture(self)
@@ -3031,7 +3031,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
     def test_a_section_left_holding_only_emptied_subsections_loses_its_heading_too(self) -> None:
         # "## Late" holds only "### Its only subsection", whose one item moves: both headings go, to a fixed point of
         # the sync's rule, at every level; "## Rest", with its own "### Kept" subsection, stays.
-        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra=extra):
                 fixture = Fixture(self)
