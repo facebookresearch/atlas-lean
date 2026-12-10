@@ -18,12 +18,12 @@ import Mathlib.Tactic.Ring
 
 /-! # Non-central chi-square matching of a centered Gaussian quadratic form
 
-A centered Gaussian quadratic form $Q$ has the law of $\sum_i \lambda_i Z_i^2$ for weights
-$\lambda_i \ge 0$ and independent standard normal $Z_i$, and its standardized third and fourth
-cumulants are ratios of the power sums $S_k = \sum_i \lambda_i^k$. The Liu–Tang–Zhang method
-approximates $Q$ by a shifted and scaled non-central chi-square $\chi^2_d(\delta)$ with the same
-skewness and kurtosis. This module proves Littlewood's inequality for power sums and, from it,
-that for a centered form the matching equations have no solution with $\delta > 0$.
+Let $Q=X^\top A X$, where $X$ is a centered Gaussian vector, $A$ is positive semidefinite, and $Q$
+has positive variance. Then $Q$ has the law of $\sum_i\lambda_i Z_i^2$ for independent standard
+normal $Z_i$ and nonnegative weights $\lambda_i$, at least one positive. The Liu–Tang–Zhang method
+seeks to match the skewness and kurtosis of $Q$ using a shifted and scaled noncentral chi-square.
+This module proves Littlewood's inequality for the power sums $S_k=\sum_i\lambda_i^k$ and uses it to
+rule out a solution of the two matching equations with positive noncentrality.
 
 ## Main results
 
