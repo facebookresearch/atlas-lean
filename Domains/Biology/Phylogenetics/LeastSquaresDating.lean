@@ -38,7 +38,7 @@ $$
 
 * `wlsDatingCriterion_weight_pos`: for $s \ge 1$, $c > 0$ and $b_i \ge 0$, every weight
   $w_i = 1/\hat\sigma_i^2$ is positive.
-* `wlsDatingCriterion_minimizer`: for $n \ge 2$, $s \ge 1$, $c > 0$, $b_i \ge 0$, a tree in which
+* `wlsDatingCriterion_minimizer`: for $s \ge 1$, $c > 0$, $b_i \ge 0$, a tree in which
   every parent is an internal node and every internal node descends from the root, and tip dates
   that are not all equal: in the variables $\beta_i = \omega t_i$ the criterion is the function
   $\psi(\omega, \beta)$ given by the same sum with rate $1$, internal dates $\beta$ and tip dates
@@ -208,11 +208,16 @@ private theorem node_eq_root (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n
       exact ih (a j) (ha j hj2) (by rwa [Function.iterate_succ_apply] at hk)
 
 /-- The linear part of the rescaled criterion is injective when two tip dates differ. -/
-private theorem eq_zero_of_links (hn : 2 ≤ n) (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
+private theorem eq_zero_of_links (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
     (hroot : ∀ i ∈ Icc 1 (n - 1), ∃ k, a^[k] i = 1)
     (htip : ∃ i ∈ Icc n (2 * n - 1), ∃ j ∈ Icc n (2 * n - 1), tip i ≠ tip j)
     {d : ℝ × (Fin (n - 1) → ℝ)}
     (hd : ∀ i ∈ Icc 2 (2 * n - 1), node n tip d i = node n tip d (a i)) : d = 0 := by
+  have hn : 2 ≤ n := by
+    obtain ⟨i, hi, j, hj, hij⟩ := htip
+    have hne : i ≠ j := fun h => hij (h ▸ rfl)
+    simp only [mem_Icc] at hi hj
+    omega
   have hint : ∀ j ∈ Icc 1 (n - 1), node n tip d j = node n tip d 1 := fun j hj => by
     obtain ⟨k, hk⟩ := hroot j hj
     exact node_eq_root ha hd k j hj hk
@@ -245,7 +250,7 @@ private theorem eq_zero_of_links (hn : 2 ≤ n) (ha : ∀ i ∈ Icc 2 (2 * n - 1
   have hc : 1 ≤ (m : ℕ) + 1 ∧ (m : ℕ) + 1 < n := by omega
   simpa [node, dateOf, hc] using h
 
-private theorem strictConvexOn_rescaled (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c)
+private theorem strictConvexOn_rescaled (hs : 0 < s) (hc : 0 < c)
     (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i) (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
     (hroot : ∀ i ∈ Icc 1 (n - 1), ∃ k, a^[k] i = 1)
     (htip : ∃ i ∈ Icc n (2 * n - 1), ∃ j ∈ Icc n (2 * n - 1), tip i ≠ tip j) :
@@ -276,7 +281,7 @@ private theorem strictConvexOn_rescaled (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c)
       by_contra hcon
       push Not at hcon
       apply hxy
-      have h0 := eq_zero_of_links hn ha hroot htip (d := x - y) fun i hi => by
+      have h0 := eq_zero_of_links ha hroot htip (d := x - y) fun i hi => by
         rw [node_sub, node_sub]
         linarith [hcon i hi]
       exact sub_eq_zero.1 h0
@@ -292,7 +297,7 @@ private theorem strictConvexOn_rescaled (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c)
       positivity
   linarith
 
-private theorem exists_isMinOn_rescaled (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c)
+private theorem exists_isMinOn_rescaled (hs : 0 < s) (hc : 0 < c)
     (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i) (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
     (hroot : ∀ i ∈ Icc 1 (n - 1), ∃ k, a^[k] i = 1)
     (htip : ∃ i ∈ Icc n (2 * n - 1), ∃ j ∈ Icc n (2 * n - 1), tip i ≠ tip j) :
@@ -316,7 +321,7 @@ private theorem exists_isMinOn_rescaled (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c)
     obtain ⟨i, hi, hne⟩ : ∃ i ∈ Icc 2 (2 * n - 1), L p i ≠ 0 := by
       by_contra hcon
       push Not at hcon
-      exact hp (eq_zero_of_links hn ha hroot htip fun i hi => sub_eq_zero.1 (hcon i hi))
+      exact hp (eq_zero_of_links ha hroot htip fun i hi => sub_eq_zero.1 (hcon i hi))
     refine sum_pos' (fun j hj => ?_) ⟨i, hi, ?_⟩
     · have := hwpos j hj
       positivity
@@ -471,12 +476,12 @@ theorem wlsDatingCriterion_weight_pos {n s : ℕ} {c : ℝ} {b : ℕ → ℝ} (h
   fun i hi => weight_pos hs hc (hb i hi)
 
 /-- **The weighted least-squares dating criterion has at most one minimizer with a positive
-rate.** Let $n \ge 2$ and $s \ge 1$ be natural numbers, $s$ the number of sites, let $c > 0$ be
-real, and let the real branch lengths satisfy $b_i \ge 0$ for $2 \le i \le 2n - 1$. Let every
-node $i \in \{2, \dots, 2n - 1\}$ have its parent $a(i)$ among the internal nodes
-$1, \dots, n - 1$, let every internal node reach the root $1$ by iterating $a$, and let two tip
-dates differ. Let $\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i (b_i - \omega (t_i - t_{a(i)}))^2$,
-with $w_i = 1/\hat\sigma_i^2$ and $\hat\sigma_i^2 = (b_i + c/s)/s$, be the criterion
+rate.** Let $n$ and $s \ge 1$ be natural numbers, $s$ the number of sites, let $c > 0$ be real,
+and let the real branch lengths satisfy $b_i \ge 0$ for $2 \le i \le 2n - 1$. Let every node
+$i \in \{2, \dots, 2n - 1\}$ have its parent $a(i)$ among the internal nodes $1, \dots, n - 1$,
+let every internal node reach the root $1$ by iterating $a$, and let two tip dates differ. Let
+$\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i (b_i - \omega (t_i - t_{a(i)}))^2$, with
+$w_i = 1/\hat\sigma_i^2$ and $\hat\sigma_i^2 = (b_i + c/s)/s$, be the criterion
 `wlsDatingCriterion` at the real rate $\omega$ and the real internal dates
 $t = (t_1, \dots, t_{n-1})$; let $\psi(\omega, \beta)$ be the same criterion with rate $1$,
 internal dates $\beta$ and tip dates $\omega t_i$; and let
@@ -495,7 +500,7 @@ Eq. (2b), which states that $\psi$ is a convex quadratic form with a unique mini
 criterion therefore has a unique minimum. The conditions that two tip dates differ and that
 $\omega^* > 0$ are derived here. -/
 theorem wlsDatingCriterion_minimizer {n s : ℕ} {c : ℝ} {a : ℕ → ℕ} {b tip : ℕ → ℝ}
-    (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c) (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i)
+    (hs : 0 < s) (hc : 0 < c) (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i)
     (ha : ∀ i ∈ Icc 2 (2 * n - 1), a i ∈ Icc 1 (n - 1))
     (hroot : ∀ i ∈ Icc 1 (n - 1), ∃ k, a^[k] i = 1)
     (htip : ∃ i ∈ Icc n (2 * n - 1), ∃ j ∈ Icc n (2 * n - 1), tip i ≠ tip j) :
@@ -512,8 +517,8 @@ theorem wlsDatingCriterion_minimizer {n s : ℕ} {c : ℝ} {a : ℕ → ℕ} {b 
           (0 < p.1 → ∀ q ∈ D, (IsMinOn φ D q ↔ q = (p.1, p.1⁻¹ • p.2))) := by
   intro φ ψ D
   have hφ : ∀ q, φ q = ψ (q.1, q.1 • q.2) := fun q => criterion_eq_rescaled q.1 q.2
-  have hconv : StrictConvexOn ℝ Set.univ ψ := strictConvexOn_rescaled hn hs hc hb ha hroot htip
-  obtain ⟨p, hp⟩ := exists_isMinOn_rescaled (c := c) (b := b) hn hs hc hb ha hroot htip
+  have hconv : StrictConvexOn ℝ Set.univ ψ := strictConvexOn_rescaled hs hc hb ha hroot htip
+  obtain ⟨p, hp⟩ := exists_isMinOn_rescaled (c := c) (b := b) hs hc hb ha hroot htip
   refine ⟨hφ, hconv, ⟨p, hp, fun q hq => hconv.eq_of_isMinOn hq hp (Set.mem_univ _)
     (Set.mem_univ _)⟩, ?_, fun p' hp' => transfer hφ hconv hp'⟩
   refine ⟨fun q hq => ?_, fun q hq q' hq' h => ?_, fun z hz => ?_⟩

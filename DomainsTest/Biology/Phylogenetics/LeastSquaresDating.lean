@@ -70,7 +70,7 @@ example : ∀ q ∈ Set.Ioi (0 : ℝ) ×ˢ (Set.univ : Set (Fin 1 → ℝ)),
         wlsDatingCriterion 2 1 1 (fun _ => 1) (fun i => if i = 2 then 1 else 2) tip q.1 q.2)
       (Set.Ioi 0 ×ˢ Set.univ) q ↔ q = (1, fun _ => -1) := by
   have h := wlsDatingCriterion_minimizer (n := 2) (s := 1) (c := 1) (a := fun _ => 1)
-    (b := fun i => if i = 2 then 1 else 2) (tip := tip) le_rfl one_pos one_pos
+    (b := fun i => if i = 2 then 1 else 2) (tip := tip) one_pos one_pos
     (fun i _ => by split_ifs <;> norm_num) hyps_ha hyps_hroot hyps_htip
   obtain ⟨-, -, -, -, htransfer⟩ := h
   have hmin : IsMinOn (fun p : ℝ × (Fin (2 - 1) → ℝ) => wlsDatingCriterion 2 1 1 (fun _ => 1)
@@ -96,7 +96,7 @@ example : ¬∃ q ∈ Set.Ioi (0 : ℝ) ×ˢ (Set.univ : Set (Fin 1 → ℝ)),
         wlsDatingCriterion 2 1 1 (fun _ => 1) (fun _ => 2) tip q.1 q.2)
       (Set.Ioi 0 ×ˢ Set.univ) q := by
   have h := wlsDatingCriterion_minimizer (n := 2) (s := 1) (c := 1) (a := fun _ => 1)
-    (b := fun _ => 2) (tip := tip) le_rfl one_pos one_pos (fun _ _ => by norm_num) hyps_ha
+    (b := fun _ => 2) (tip := tip) one_pos one_pos (fun _ _ => by norm_num) hyps_ha
     hyps_hroot hyps_htip
   obtain ⟨-, -, -, -, htransfer⟩ := h
   have hmin : IsMinOn (fun p : ℝ × (Fin (2 - 1) → ℝ) => wlsDatingCriterion 2 1 1 (fun _ => 1)
