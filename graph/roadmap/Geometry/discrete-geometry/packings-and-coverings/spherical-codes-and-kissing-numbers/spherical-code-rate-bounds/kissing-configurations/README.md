@@ -7,4 +7,4 @@ When congruent balls with disjoint interiors touch a central ball of the same ra
 - [Is the five-dimensional kissing number forty?](five-dimensional-kissing-number-question.md)
 - [Forty points in a five-dimensional kissing configuration](forty-le-spherical-code-maximum-five-hal.md)
 - [Upper bound for the five-dimensional kissing number](spherical-code-maximum-five-half-le-fort.md)
-- [Eventual kissing number upper bound with exponent 0.39661](eventual-kissing-number-upper-bound.md)
+- [Eventual kissing number upper bound with exponent 0.39661, as a statement](eventual-kissing-number-upper-bound.md)

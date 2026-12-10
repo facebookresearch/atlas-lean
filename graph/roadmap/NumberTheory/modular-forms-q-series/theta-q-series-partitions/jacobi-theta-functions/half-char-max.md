@@ -1,4 +1,4 @@
-# Pazuki's `F(τ)`
+# Pazuki's $F(\tau)$
 
 The maximum of `|θ_{(m₁, m₂)}(τ, 0)|` over the `2^{2g}` half-integral
 characteristics `(m₁, m₂) ∈ {0, 1/2}^g × {0, 1/2}^g`.
