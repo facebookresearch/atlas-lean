@@ -28,7 +28,7 @@ broken, on what the change touches:
   wiki keeps only its text on the site, as render publishes it;
 - a page the head keeps that links to a page the change deletes or moves, or to a heading anchor it removes
   (found with `git grep -F` over the head, then resolved as above);
-- annotation rows (blueprint/links/): a `_defaults.json` that Autoform cannot use or that sets `kind` or `status`; a
+- annotation rows (graph/links/): a `_defaults.json` that Autoform cannot use or that sets `kind` or `status`; a
   line that is no JSON object, or, among the rows the change adds, no strict JSON (a key given twice, NaN or
   Infinity); a row that carries `kind` or `status`, which only lean-facts writes; an id missing, malformed or on two
   rows; a page with no row or with two, or whose id changes; a row of a page that is gone, or about no one page; two

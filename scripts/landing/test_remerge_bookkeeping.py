@@ -34,7 +34,7 @@ import remerge_bookkeeping as rb  # noqa: E402
 
 HERE = Path(__file__).resolve().parent  # scripts/landing/
 SCRIPTS = HERE.parent  # scripts/
-LINKS = "blueprint/links/Algebra.jsonl"
+LINKS = "graph/links/Algebra.jsonl"
 
 # A stand-in for the repository's sync: `declarations --base REV` writes the digest of each docstring of the Lean files
 # changed since REV into scripts/wiki-sync.json, and its folder-page helpers list an item after its neighbours.
@@ -357,7 +357,7 @@ class RemergeTests(unittest.TestCase):
 
     def test_a_folder_page_and_the_baseline_together(self) -> None:
         # Each step is judged by the files it writes: the baseline's regeneration runs on the regenerated folder page.
-        page = "blueprint/roadmap/Algebra/README.md"
+        page = "graph/roadmap/Algebra/README.md"
         start = "# Algebra\n\n- [A](a.md)\n"
         self.repo.write("scripts/graph/sync_wiki.py", FAKE_SYNC)
         for number, branch in enumerate(("base", "pr", "main")):
@@ -436,7 +436,7 @@ class RemergeTests(unittest.TestCase):
         def row(page: str, number: int) -> str:
             return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/{page}"}],
                                "id": f"af_{number:024x}"})
-        path = "blueprint/links/Algebra.jsonl"
+        path = "graph/links/Algebra.jsonl"
         self.repo.write(path, row("README.md", 1) + "\n" + row("a.md", 2) + "\n" + row("d.md", 5) + "\n")
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -459,7 +459,7 @@ class RemergeTests(unittest.TestCase):
         def row(page: str, number: int) -> str:
             return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/{page}"}],
                                "id": f"af_{number:024x}"})
-        path = "blueprint/links/Algebra.jsonl"
+        path = "graph/links/Algebra.jsonl"
         self.repo.write(path, "\n".join([row("a.md", 1), row("c.md", 3), row("e.md", 5)]) + "\n")
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -476,7 +476,7 @@ class RemergeTests(unittest.TestCase):
                          [row("a.md", 1), row("b.md", 2), row("f.md", 3), row("g.md", 7), row("e.md", 5)])
 
     def test_links_rows_both_sides_changed_are_refused(self) -> None:
-        path = "blueprint/links/Algebra.jsonl"
+        path = "graph/links/Algebra.jsonl"
         self.repo.write(path, '{"id": "af_1", "subject": [{"uri": "../roadmap/Algebra/a.md"}]}\n')
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -588,8 +588,8 @@ class RemergeTests(unittest.TestCase):
         system.write_text(f'[filter "spysystem"]\n\tsmudge = {spy} system-smudge\n\tclean = {spy} system-clean\n'
                           '\trequired = true\n[filter "lfs"]\n'
                           f'\tsmudge = {spy} lfs-smudge\n\tclean = {spy} lfs-clean\n\trequired = true\n')
-        path = "blueprint/links/Algebra.jsonl"
-        self.repo.write(".gitattributes", "blueprint/links/*.jsonl filter=spylocal\n*.txt filter=spysystem\n"
+        path = "graph/links/Algebra.jsonl"
+        self.repo.write(".gitattributes", "graph/links/*.jsonl filter=spylocal\n*.txt filter=spysystem\n"
                                           "*.bin filter=lfs\n*.md filter=spyglobal\n*.cfg filter=spyworktree\n")
         self.repo.write("settings.cfg", "settings\n")
         self.repo.write("notes.md", "notes\n")
@@ -762,7 +762,7 @@ class RemergeTests(unittest.TestCase):
                 self.assertEqual(repo.git("status", "--porcelain"), "")
 
     def test_a_folder_page_lists_the_heads_items_again_with_the_merged_trees_sync(self) -> None:
-        page = "blueprint/roadmap/Algebra/README.md"
+        page = "graph/roadmap/Algebra/README.md"
         self.repo.write("scripts/graph/sync_wiki.py", FAKE_SYNC)
         self.repo.write(page, "# Algebra\n\nIntro.\n\n- [A](a.md)\n- [D](d.md)\n")
         self.repo.commit("base")
@@ -784,8 +784,8 @@ class RemergeTests(unittest.TestCase):
     def folder_page_case(self, name: str, base: str = "", head: str = "", main: str = "", *,
                          pages: dict[str, tuple[str, str, str]] | None = None,
                          real: bool = False) -> tuple[int, dict, Fixture]:
-        """A throwaway repository whose folder pages conflict: blueprint/roadmap/Algebra/README.md as *base*, *head* and
-        *main* have it, or each of *pages* (by its path under blueprint/roadmap/Algebra/) as its three versions have
+        """A throwaway repository whose folder pages conflict: graph/roadmap/Algebra/README.md as *base*, *head* and
+        *main* have it, or each of *pages* (by its path under graph/roadmap/Algebra/) as its three versions have
         it. They are resolved through the stand-in sync, or, with *real*, through this repository's own sync."""
         repo = Fixture(self.temp / name)
         if real:
@@ -804,7 +804,7 @@ class RemergeTests(unittest.TestCase):
             elif branch == "main":
                 repo.checkout("main")
             for path, texts in versions.items():
-                repo.write(f"blueprint/roadmap/Algebra/{path}", texts[number])
+                repo.write(f"graph/roadmap/Algebra/{path}", texts[number])
             repo.commit(branch)
         with mock.patch.object(rb, "autoform_available", return_value=True):
             status, report = self.run_script(*(("--skip-checks",) if real else ()), repo=repo)
@@ -853,7 +853,7 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual((pages["README.md"]["parts"], pages["README.md"]["items"]), (["part-2/README.md"], [
             {"line": "- [Q](part-2/q.md)", "result": "regenerated as a part list"}]))
         self.assertEqual(pages["part-2/README.md"]["items"], [{"line": "- [Q](q.md)", "result": "listed"}])
-        parent = repo.blob(report["result_tree"], "blueprint/roadmap/Algebra/README.md")
+        parent = repo.blob(report["result_tree"], "graph/roadmap/Algebra/README.md")
         self.assertTrue(parent.endswith("## [Part 2 of 2](part-2/README.md)\n\n- [P](part-2/p.md)\n"
                                         "- [Q](part-2/q.md)\n- [R](part-2/r.md)"), parent)
         self.assertIn("## [Part 1 of 2](part-1/README.md)\n\n- [A](part-1/a.md)\n\n## [Part 2", parent)
@@ -868,7 +868,7 @@ class RemergeTests(unittest.TestCase):
     def test_a_part_item_with_the_repositorys_own_sync(self) -> None:
         status, report, repo = self.folder_page_case("real-parts", pages=self.split_pages(), real=True)
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        parent = repo.blob(report["result_tree"], "blueprint/roadmap/Algebra/README.md")
+        parent = repo.blob(report["result_tree"], "graph/roadmap/Algebra/README.md")
         part2 = parent.split("## [Part 2 of 2](part-2/README.md)", 1)[1]
         self.assertIn("- [Q](part-2/q.md)", part2)
         self.assertIn("- [R](part-2/r.md)", part2)
@@ -894,7 +894,7 @@ class RemergeTests(unittest.TestCase):
                                 self.SECTIONED + "\n## Restrict\n\n- [Restrict Scalars](restrict-scalars.md)\n")}
 
     def assert_sections(self, name: str, report: dict, repo: Fixture) -> None:
-        page = repo.blob(report["result_tree"], "blueprint/roadmap/Algebra/README.md")
+        page = repo.blob(report["result_tree"], "graph/roadmap/Algebra/README.md")
         sections = {chunk.split("\n", 1)[0]: chunk for chunk in page.split("\n## ")[1:]}
         if name == "top":
             self.assertIn("- [Alpha](alpha.md)", sections["Module Cat"])
@@ -936,7 +936,7 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(repo.git("status", "--porcelain"), "")
 
     def test_a_folder_page_hunk_with_prose_is_refused(self) -> None:
-        page = "blueprint/roadmap/Algebra/README.md"
+        page = "graph/roadmap/Algebra/README.md"
         self.repo.write(page, "# Algebra\n\n- [A](a.md)\n")
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -1010,7 +1010,7 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(repo.git("status", "--porcelain"), "")
 
     def test_the_proof_catches_a_change_outside_the_resolved_files(self) -> None:
-        links = "blueprint/links/Algebra.jsonl"
+        links = "graph/links/Algebra.jsonl"
         merge = rb.Merge("t0", {links: {}})
         repo = mock.Mock()
         repo.entries.return_value = {}
@@ -1136,11 +1136,11 @@ class UnitTests(unittest.TestCase):
                     repo.blobs(oids)
 
     def test_kinds(self) -> None:
-        self.assertEqual(rb.kind_of("blueprint/links/Algebra.jsonl"), "links")
+        self.assertEqual(rb.kind_of("graph/links/Algebra.jsonl"), "links")
         self.assertEqual(rb.kind_of("scripts/taxonomy.json"), "taxonomy")
         self.assertEqual(rb.kind_of("scripts/wiki-sync.json"), "wiki-sync")
-        self.assertEqual(rb.kind_of("blueprint/roadmap/Algebra/rings/README.md"), "folder-page")
-        for path in ("MathlibExt/Algebra/X.lean", "blueprint/roadmap/Algebra/page.md", "blueprint/coverage/README.md",
+        self.assertEqual(rb.kind_of("graph/roadmap/Algebra/rings/README.md"), "folder-page")
+        for path in ("MathlibExt/Algebra/X.lean", "graph/roadmap/Algebra/page.md", "graph/coverage/README.md",
                      "scripts/check.sh"):
             with self.subTest(path=path):
                 self.assertIsNone(rb.kind_of(path))

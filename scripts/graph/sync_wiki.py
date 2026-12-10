@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep the ATLAS wiki's committed pages and the Lean in step.
 
-    python scripts/graph/sync_wiki.py import TITLES.jsonl DEPENDENCIES.json   seed blueprint/ once from the Lean docstrings
+    python scripts/graph/sync_wiki.py import TITLES.jsonl DEPENDENCIES.json   seed graph/ once from the Lean docstrings
     python scripts/graph/sync_wiki.py lean-facts DEPENDENCIES.json [--registry REGISTRY.json]
                                                                         the Lean's facts, at build; never committed
     python scripts/graph/sync_wiki.py mathlib-names OUTPUT.txt                the Mathlib declarations pages credit, for the dump
@@ -10,7 +10,7 @@
     python scripts/graph/sync_wiki.py ids                                     an article id for each annotation without one
 
 The wiki owns every page's text: titles, statements, sources, prose and the page
-tree under blueprint/roadmap/. Each article's annotation in blueprint/links/
+tree under graph/roadmap/. Each article's annotation in graph/links/
 (literature-links, read by Autoform) ties it to its Lean declaration and holds its
 article id and origin. The Lean owns what lean-facts adds on the build's checkout:
 an article's `## Depends on` and `## Proof depends on`, from the dependency dump,
@@ -21,7 +21,7 @@ unlinked_kind), so that no topic reads fully proved while it remains.
 
 Every command reads a row as Autoform's loader reads it (read_subject and
 page_owner, with Autoform's own helpers): merged over the folder defaults of
-blueprint/links/ (`_defaults.json`), so that a link with no uri is a Lean link to
+graph/links/ (`_defaults.json`), so that a link with no uri is a Lean link to
 this project, while one with a uri and no type is no Lean link at all; about the
 one page its subject names whole, percent-decoded; and crediting its Lean link to
 this project with role `states`, or its only one when none has a role, unless a
@@ -30,7 +30,7 @@ Autoform does not know, states the page. A link of another type (PDF, HTML, ...)
 is a reference, whatever its role. A row Autoform would read otherwise, or not at
 all (one about part of a page, several pages or none, a second row for a page, a
 flagged row as below that is ambiguous, or an annotation file other than
-blueprint/links/*.jsonl), stops mathlib-names, lean-facts and declarations before
+graph/links/*.jsonl), stops mathlib-names, lean-facts and declarations before
 they write anything (credit_problems); so does a declaration two pages stand
 for, a row an earlier sync wrote with a module and a name only counting as the
 declaration the Lean index gives it (owner_problems, in lean-facts and
@@ -610,13 +610,13 @@ def mathlib_name(annotation: dict) -> str | None:
 
 
 def links_problems() -> list[str]:
-    """What blueprint/links/ holds that Autoform and the sync would read differently: a defaults file Autoform cannot
+    """What graph/links/ holds that Autoform and the sync would read differently: a defaults file Autoform cannot
     use, as it then reads no row of the folder, or one that sets a page's `kind` or `status`, which lean-facts derives
     from the Lean and would not mask; an annotation file Autoform reads that the sync does not (in a
     subfolder, or named `.json`, `.ndjson` or in capitals), or one the sync reads that Autoform does not (hidden, a
     symbolic link or not a regular file); and what Autoform's reader leaves out as it reads the files (reader_warnings),
     such as a line literature-links does not read as one JSON object, which the sync would read. The sync reads
-    blueprint/links/*.jsonl; Autoform, as its reader walks the folder (autoform_cli.annotations._walk)."""
+    graph/links/*.jsonl; Autoform, as its reader walks the folder (autoform_cli.annotations._walk)."""
     autoform = reader()
     if not LINKS.is_dir():
         return []
@@ -1557,7 +1557,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         # Without it every page would build with no dependencies, which looks like a site and isn't one.
         print(f"error: {dependency_file} is missing; the Pages build's dependency dump writes it", file=sys.stderr)
         return 1
-    # Its writes are derived from the authored rows and pages: it runs on blueprint/ as committed, never on its own
+    # Its writes are derived from the authored rows and pages: it runs on graph/ as committed, never on its own
     # output, whose derived links, sections and unlinked rows would read as authored.
     problem = checkout_problem()
     if problem:
@@ -3880,7 +3880,7 @@ def read_by_sync(path: str) -> bool:
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
     """The links the sync could read or write through, by their path in the repository, as the working tree has
-    them: among the wiki's files (all of blueprint/: pages, links files, sources and the rest), at the baseline, the
+    them: among the wiki's files (all of graph/: pages, links files, sources and the rest), at the baseline, the
     taxonomy, the card move ledger, its folder of fragments and every entry of it, and the site configuration, in the
     theme, the hooks and the Lean libraries the pages are generated from (see wiki.LIBRARIES), or the folders they are
     reached through; and the files of *changed*, the changes' own, that a run reads (see read_by_sync). A read through
