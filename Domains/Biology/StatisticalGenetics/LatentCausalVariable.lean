@@ -123,33 +123,31 @@ def alpha2 (ω : Ω) : ℝ := D.q2 * D.pi ω + D.g2 ω
 /-- The excess kurtosis `κ_π = E(π⁴) - 3` of the effect on the latent variable. -/
 noncomputable def kurtosis : ℝ := ∫ ω, D.pi ω ^ 4 ∂P - 3
 
+/-- If `X` and `Y` are identically distributed under `P`, `f` is measurable and
+`f (Y ω) = -f (X ω)` for every `ω`, then `∫ f (X ω) dP = 0`. -/
+private theorem integral_eq_zero_of_identDistrib_odd
+    {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α] {P : Measure Ω} {X Y : Ω → α}
+    (hXY : IdentDistrib X Y P P) {f : α → ℝ} (hf : Measurable f)
+    (hodd : ∀ ω, f (Y ω) = -f (X ω)) :
+    ∫ ω, f (X ω) ∂P = 0 := by
+  have h := (hXY.comp hf).integral_eq
+  change (∫ ω, f (X ω) ∂P) = ∫ ω, f (Y ω) ∂P at h
+  rw [funext hodd, integral_neg] at h
+  linarith
+
 private theorem integral_odd_left
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (D : Model P)
     {f : ℝ × ℝ → ℝ} (hf : Measurable f)
     (hodd : ∀ x : ℝ × ℝ, f (-x.1, x.2) = -f x) :
-    ∫ ω, f (D.g1 ω, D.g2 ω) ∂P = 0 := by
-  have h := (D.symm_left.comp hf).integral_eq
-  change (∫ ω, f (D.g1 ω, D.g2 ω) ∂P) =
-    ∫ ω, f (-D.g1 ω, D.g2 ω) ∂P at h
-  have he : (fun ω => f (-D.g1 ω, D.g2 ω)) =
-      fun ω => -f (D.g1 ω, D.g2 ω) := funext fun ω => hodd (D.g1 ω, D.g2 ω)
-  rw [he] at h
-  rw [integral_neg] at h
-  linarith
+    ∫ ω, f (D.g1 ω, D.g2 ω) ∂P = 0 :=
+  integral_eq_zero_of_identDistrib_odd D.symm_left hf fun ω => hodd (D.g1 ω, D.g2 ω)
 
 private theorem integral_odd_right
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (D : Model P)
     {f : ℝ × ℝ → ℝ} (hf : Measurable f)
     (hodd : ∀ x : ℝ × ℝ, f (x.1, -x.2) = -f x) :
-    ∫ ω, f (D.g1 ω, D.g2 ω) ∂P = 0 := by
-  have h := (D.symm_right.comp hf).integral_eq
-  change (∫ ω, f (D.g1 ω, D.g2 ω) ∂P) =
-    ∫ ω, f (D.g1 ω, -D.g2 ω) ∂P at h
-  have he : (fun ω => f (D.g1 ω, -D.g2 ω)) =
-      fun ω => -f (D.g1 ω, D.g2 ω) := funext fun ω => hodd (D.g1 ω, D.g2 ω)
-  rw [he] at h
-  rw [integral_neg] at h
-  linarith
+    ∫ ω, f (D.g1 ω, D.g2 ω) ∂P = 0 :=
+  integral_eq_zero_of_identDistrib_odd D.symm_right hf fun ω => hodd (D.g1 ω, D.g2 ω)
 
 private theorem integral_factor
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -187,11 +185,9 @@ private theorem residual_second_moment
     (D : Model P) {g : Ω → ℝ} (hg : MemLp g 4 P) (hi : IndepFun D.pi g P)
     (q : ℝ) (hα : ∫ ω, (q * D.pi ω + g ω) ^ 2 ∂P = 1) :
     ∫ ω, g ω ^ 2 ∂P = 1 - q ^ 2 := by
-  have hp : Integrable (fun ω => D.pi ω ^ 2) P := by
-    simpa [pow_two] using integrable_two D.memLp_pi D.memLp_pi
+  have hp := (D.memLp_pi.mono_exponent (by norm_num)).integrable_sq
   have hpg := integrable_two D.memLp_pi hg
-  have hgg : Integrable (fun ω => g ω ^ 2) P := by
-    simpa [pow_two] using integrable_two hg hg
+  have hgg := (hg.mono_exponent (by norm_num)).integrable_sq
   have hz : ∫ ω, D.pi ω * g ω ∂P = 0 := by
     rw [hi.integral_fun_mul_eq_mul_integral D.memLp_pi.aestronglyMeasurable
       hg.aestronglyMeasurable, D.integral_pi, zero_mul]
@@ -225,8 +221,7 @@ private def swap
 
 /-- The genetic correlation is `E(α₁ α₂) = q₁ q₂` (O'Connor and Price 2018, after Equation 1). -/
 theorem integral_alpha1_mul_alpha2 : ∫ ω, D.alpha1 ω * D.alpha2 ω ∂P = D.q1 * D.q2 := by
-  have hp : Integrable (fun ω => D.pi ω ^ 2) P := by
-    simpa [pow_two] using integrable_two D.memLp_pi D.memLp_pi
+  have hp := (D.memLp_pi.mono_exponent (by norm_num)).integrable_sq
   have h1 := integrable_two D.memLp_pi D.memLp_g1
   have h2 := integrable_two D.memLp_pi D.memLp_g2
   have hg := integrable_two D.memLp_g1 D.memLp_g2
@@ -254,6 +249,12 @@ theorem integral_alpha1_mul_alpha2 : ∫ ω, D.alpha1 ω * D.alpha2 ω ∂P = D.
     integral_const_mul, integral_const_mul, D.integral_pi_sq, hz1, hz2, hzg]
   ring
 
+
+/-- For an LCV model `D` on a probability space with measure `P`, the non-mediated effect on
+trait 1 has second moment `E_P(γ₁²) = 1 - q₁²`. -/
+private theorem integral_g1_sq : ∫ ω, D.g1 ω ^ 2 ∂P = 1 - D.q1 ^ 2 :=
+  residual_second_moment D D.memLp_g1 (D.indep.comp measurable_id measurable_fst) D.q1
+    D.integral_alpha1_sq
 
 /-- **Mixed fourth moment** (O'Connor and Price 2018, Equation 2):
 `E(α₁³ α₂) = κ_π q₁³ q₂ + 3 q₁ q₂`. -/
@@ -303,11 +304,9 @@ theorem integral_alpha1_pow_three_mul_alpha2 :
     simpa only [id_eq, D.integral_pi, zero_mul] using
       integral_factor D measurable_id (measurable_fst.pow_const 3)
   have m4 : ∫ ω, D.pi ω ^ 2 * D.g1 ω ^ 2 ∂P = 1 - D.q1 ^ 2 := by
-    have hs := residual_second_moment D hg
-      (D.indep.comp measurable_id measurable_fst) D.q1 D.integral_alpha1_sq
     have hf := integral_factor D (measurable_id.pow_const 2) (measurable_fst.pow_const 2)
     simp only [id_eq] at hf
-    rw [D.integral_pi_sq, hs, one_mul] at hf
+    rw [D.integral_pi_sq, D.integral_g1_sq, one_mul] at hf
     exact hf
   have he : (fun ω => D.alpha1 ω ^ 3 * D.alpha2 ω) = fun ω =>
       (D.q1 ^ 3 * D.q2) * D.pi ω ^ 4 +
@@ -341,24 +340,19 @@ theorem integral_alpha1_mul_alpha2_pow_three :
 
 /-- Unit variance of `α₁` forces `q₁² ≤ 1` (the non-mediated part has variance `1 - q₁²`). -/
 theorem q1_sq_le_one : D.q1 ^ 2 ≤ 1 := by
-  have h := residual_second_moment D D.memLp_g1
-    (D.indep.comp measurable_id measurable_fst) D.q1 D.integral_alpha1_sq
+  have h := D.integral_g1_sq
   have hn : 0 ≤ ∫ ω, D.g1 ω ^ 2 ∂P := integral_nonneg (fun ω => sq_nonneg _)
   linarith
 
 
 /-- Unit variance of `α₂` forces `q₂² ≤ 1`. -/
-theorem q2_sq_le_one : D.q2 ^ 2 ≤ 1 := by
-  have h := residual_second_moment D D.memLp_g2
-    (D.indep.comp measurable_id measurable_snd) D.q2 D.integral_alpha2_sq
-  have hn : 0 ≤ ∫ ω, D.g2 ω ^ 2 ∂P := integral_nonneg (fun ω => sq_nonneg _)
-  linarith
+theorem q2_sq_le_one : D.q2 ^ 2 ≤ 1 :=
+  q1_sq_le_one (swap D)
 
 
 /-- `E(π⁴) ≥ (E π²)² = 1`, so the excess kurtosis is at least `-2`. -/
 theorem one_le_integral_pi_pow_four : 1 ≤ ∫ ω, D.pi ω ^ 4 ∂P := by
-  have hp : Integrable (fun ω => D.pi ω ^ 2) P := by
-    simpa [pow_two] using integrable_two D.memLp_pi D.memLp_pi
+  have hp := (D.memLp_pi.mono_exponent (by norm_num)).integrable_sq
   have h4 : Integrable (fun ω => D.pi ω ^ 4) P :=
     (integrable_four D.memLp_pi D.memLp_pi D.memLp_pi D.memLp_pi).congr
       (Filter.Eventually.of_forall fun ω => by ring)
