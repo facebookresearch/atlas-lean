@@ -18,10 +18,14 @@ A family $\{T(t) : t \in \mathbb{R}\}$ of bounded linear operators with these th
 
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
 - [The bounded operators into a Banach space form a Banach space](bounded-operators-into-a-banach-space-form-a-banach-space.md): the series defining $e^{B}$ converges in $\mathcal{B}(X)$.
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): completeness for the distance induced by the norm.
+- [Uniform and strong convergence of bounded operators](uniform-and-strong-convergence-of-operators.md): the operator norm topology.
+- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 
 ## Proof depends on
 
 - [The operator norm is submultiplicative](../operator-norm-submultiplicative.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the scalar series at $\|B\|$ bounds the sum of the operator norms of the terms.
 
 ## Sources
 

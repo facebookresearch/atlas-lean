@@ -8,11 +8,15 @@ Then there is exactly one bounded linear map $\overline{T} \colon X \to Y$ such 
 
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): completeness for the distance induced by the norm.
+- [Submodule](../../../../Algebra/modules/submodule.md): a subspace over the scalar field.
+- [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md): density of the domain in the norm topology.
 
 ## Proof depends on
 
 - [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../bounded-iff-continuous.md): uniqueness compares two bounded extensions through their continuity.
+- [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.19 (bounded linear transformation), §5.2, p. 100, with the definition of a Banach space, Definition 5.1, §5.1, p. 91, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.19 (bounded linear transformation), §5.2, pp. 100–101, the closed-unit-ball formula (5.3) for the operator norm, §5.2, p. 95, with the definition of a Banach space, Definition 5.1, §5.1, p. 91, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
