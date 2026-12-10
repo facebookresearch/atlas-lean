@@ -1,8 +1,9 @@
 # Ideals, localization and ring constructions
 
-Ideals and submodules under localization, Hilbert's Nullstellensatz, Gröbner bases, toric ideals and Markov bases, zero divisors, products of rings and fields, and ring constructions such as Witt vectors.
+Operations on ideals and the isomorphism theorems for rings, ideals and submodules under localization, Hilbert's Nullstellensatz, Gröbner bases, toric ideals and Markov bases, zero divisors, products of rings and fields, and ring constructions such as Witt vectors.
 
 - [Reading route: core graduate commutative algebra](core-commutative-algebra-reading-route.md)
+- [Operations on ideals](operations-on-ideals/README.md)
 - [Chinese remainder theorem for polynomial quotients](chinese-remainder-theorem-for-polynomial-quotien/README.md)
 - [Coefficient norms in integral polynomial quotients](coefficient-norms-in-integral-polynomial-quotien/README.md)
 - [Gröbner bases](gr-bner-bases/README.md)
