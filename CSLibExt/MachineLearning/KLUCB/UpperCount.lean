@@ -20,9 +20,9 @@ into a bound on the expected number of plays under the canonical bandit model, t
 
 ## Main statements
 
-* `pullCount_klRun_le`: on any reward stacks, the number of plays of an arm `i` in the first `n`
-  rounds of KL-UCB, bounded in terms of an arm `a` and two levels `η < θ < 1`.
-* `integral_pullCount_klucb_le`: the corresponding bound on the expected number of plays of `i`
+* `pullCount_klRun_le`: on any reward stacks, the number of plays of an arm $i$ in the first $n$
+  rounds of KL-UCB, bounded in terms of an arm $a$ and two levels $\eta < \theta < 1$.
+* `integral_pullCount_klucb_le`: the corresponding bound on the expected number of plays of $i$
   under the canonical bandit model, for any reward laws.
 
 ## References
@@ -428,10 +428,13 @@ $n$.
 
 Source: A. Garivier and O. Cappé, *The KL-UCB Algorithm for Bounded Stochastic Bandits and
 Beyond*, Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
-Section 6, the proof of Theorem 2 (pp. 370–372), which bounds $\mathbb{E}[N_n(a)]$ for rewards in
-$[0, 1]$ by the probabilities that the upper confidence bound of the optimal arm is below its mean
-and the expected number of $s \le n$ with $s \, d^+(\hat\mu_{a,s}, \mu_1) < \log n + 3 \log \log n$.
-The source does not state this bound, which uses two levels $\eta < \theta$ and is derived here.
+Section 6, the proof of Theorem 2 (pp. 370–372). For rewards in $[0, 1]$ that proof bounds the
+expected number of plays of a suboptimal arm by the probabilities that the upper confidence bound
+of the optimal arm is below the optimal mean $\mu^*$, plus the expected number of $s \le n$ with
+$s \, d^+(\hat\mu_s, \mu^*) < \log n + 3 \log \log n$. Here $\hat\mu_s$ is the mean of the first $s$
+rewards of the suboptimal arm and $d^+(x, y) = d(x, y)$ for $x < y$, $0$ otherwise. The source
+calls the suboptimal arm $a$ and the optimal mean $\mu_1$. It does not state the bound above, which
+uses two levels $\eta < \theta$ and is derived here.
 <https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf> -/
 theorem integral_pullCount_klucb_le [NeZero k] (ν : StochasticBandit k)
     (a i : Fin k) {η θ : I} (hηθ : η < θ) (hθ1 : θ < 1) (n : ℕ) :

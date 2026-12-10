@@ -16,18 +16,18 @@ import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
 /-!
 # Tail sums on Bernoulli reward stacks
 
-On the reward stacks of a Bernoulli bandit, the first `s` entries of an arm's stack are
+On the reward stacks of a Bernoulli bandit, the first $s$ entries of an arm's stack are
 independent trials with the arm's success probability, so the number of successes among them has
 the binomial law (`measureReal_stackHits_eq`), and the expectation of any function of it is a
 finite sum (`integral_comp_stackHits`).
 
-Two sums over the stack length `s` are bounded uniformly in the horizon. Below the success
-probability `p_i` of an arm, at a level `θ < p_i`, the expectations of `exp (s d(p̂_s, θ))` on the
-event `p̂_s ≤ θ` have bounded partial sums
-(`exists_sum_integral_exp_binaryRelativeEntropy_stackRate_le`), where `p̂_s` is the
-proportion of successes among the first `s` entries (`stackRate`) and `d` the binary relative
-entropy. Above it, at a level `η > p_i`, the probabilities of `η < p̂_s` have bounded partial sums
-(`exists_sum_measureReal_lt_stackRate_le`).
+Two sums over the stack length $s$ are bounded uniformly in the horizon. Below the success
+probability $p_i$ of an arm, at a level $\theta < p_i$, the expectations of
+$\exp(s \, d(\hat p_s, \theta))$ on the event $\hat p_s \le \theta$ have bounded partial sums
+(`exists_sum_integral_exp_binaryRelativeEntropy_stackRate_le`), where $\hat p_s$ is the
+proportion of successes among the first $s$ entries (`stackRate`) and $d$ the binary relative
+entropy. Above it, at a level $\eta > p_i$, the probabilities of $\eta < \hat p_s$ have bounded
+partial sums (`exists_sum_measureReal_lt_stackRate_le`).
 -/
 
 @[expose] public section

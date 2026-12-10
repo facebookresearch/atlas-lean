@@ -138,7 +138,8 @@ private lemma toReal_eq_klReal (x : unitInterval) {q : unitInterval} (hq0 : q �
 
 /-! ### Finiteness and the real formula -/
 
-/-- For success probabilities $x \le q$ in $[0,1]$ with $q \ne 1$, the binary relative entropy
+/-- **Finiteness of binary relative entropy against an equal or larger reference below $1$.**
+For success probabilities $x \le q$ in $[0,1]$ with $q \ne 1$, the binary relative entropy
 $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats is finite.
 
 Source: A. Garivier and O. Cappé, *The KL-UCB algorithm for bounded stochastic bandits and beyond*,
@@ -153,9 +154,10 @@ theorem binaryRelativeEntropy_ne_top_of_le {x q : unitInterval} (hxq : x ≤ q) 
   · exact hx (le_antisymm hxq unitInterval.nonneg')
   · exact hq1 rfl
 
-/-- For a success probability $x \in [0,1]$ and a reference parameter $q \in (0, 1)$, the real
-value of the binary relative entropy $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\,
-\mathrm{Ber}(q))$ in nats (the value $\infty$ read as $0$) is
+/-- **Explicit formula for binary relative entropy with an interior second argument.**
+For a success probability $x \in [0,1]$ and a reference parameter $q \in (0, 1)$, the real
+value of the binary relative entropy $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$
+in nats (the value $\infty$ read as $0$) is
 $x \log(x/q) + (1 - x) \log((1 - x)/(1 - q))$, where a term with zero coefficient is $0$ (the
 first when $x = 0$, the second when $x = 1$).
 
@@ -170,7 +172,8 @@ theorem toReal_binaryRelativeEntropy {x q : unitInterval} (hq0 : q ≠ 0) (hq1 :
 
 /-! ### Three-point inequality and monotonicity -/
 
-/-- Reflecting both success probabilities through $1/2$ leaves binary relative entropy
+/-- **Reflection symmetry of binary relative entropy.**
+Reflecting both success probabilities through $1/2$ leaves binary relative entropy
 unchanged: for $x, q \in [0,1]$, $d(1 - x, 1 - q) = d(x, q)$, where
 $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats with values in
 $[0, \infty]$.
@@ -198,9 +201,11 @@ theorem binaryRelativeEntropy_symm_symm (x q : unitInterval) :
       tauto
     rw [hxq, hσ]
 
-/-- **Three-point inequality.** For success probabilities $x \le y \le q$ in $[0,1]$,
-$d(x, y) + d(y, q) \le d(x, q)$, where $d(a, b) = \mathrm{KL}(\mathrm{Ber}(a) \,\|\,
-\mathrm{Ber}(b))$ in nats takes values in $[0, \infty]$ and the sum is taken there.
+/-- **Additive three-point bound in $[0, \infty]$ for increasing success probabilities.**
+For success probabilities $x \le y \le q$ in $[0,1]$,
+$d(x, y) + d(y, q) \le d(x, q)$, where
+$d(a, b) = \mathrm{KL}(\mathrm{Ber}(a) \,\|\, \mathrm{Ber}(b))$ in nats takes values in
+$[0, \infty]$ and the sum is taken there.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
 DOI 10.1017/9781108571401, authors’ online edition
@@ -227,9 +232,11 @@ theorem binaryRelativeEntropy_add_le_of_le_of_le {x y q : unitInterval} (hxy : x
   exact ENNReal.ofReal_le_ofReal (klReal_add_le (Subtype.coe_le_coe.2 hxy)
     (coe_pos_of_ne_zero hy0) (Subtype.coe_le_coe.2 hyq) (coe_lt_one_of_ne_one hq1))
 
-/-- **Three-point inequality, reflected.** For success probabilities $x \ge y \ge q$ in
-$[0,1]$, $d(x, y) + d(y, q) \le d(x, q)$, where $d(a, b) = \mathrm{KL}(\mathrm{Ber}(a) \,\|\,
-\mathrm{Ber}(b))$ in nats takes values in $[0, \infty]$ and the sum is taken there.
+/-- **Additive three-point bound in $[0, \infty]$ for decreasing success probabilities.**
+For success probabilities $x \ge y \ge q$ in
+$[0,1]$, $d(x, y) + d(y, q) \le d(x, q)$, where
+$d(a, b) = \mathrm{KL}(\mathrm{Ber}(a) \,\|\, \mathrm{Ber}(b))$ in nats takes values in
+$[0, \infty]$ and the sum is taken there.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
 DOI 10.1017/9781108571401, authors’ online edition
@@ -243,7 +250,8 @@ theorem binaryRelativeEntropy_add_le_of_ge_of_ge {x y q : unitInterval} (hyx : y
     (unitInterval.symm_le_symm.2 hqy)
   simpa only [binaryRelativeEntropy_symm_symm] using h
 
-/-- For a reference parameter $q \in [0,1]$, the binary relative entropy $x \mapsto d(x, q)$,
+/-- **Binary relative entropy is antitone in its first argument below the second.**
+For a reference parameter $q \in [0,1]$, the binary relative entropy $x \mapsto d(x, q)$,
 with $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats and values in
 $[0, \infty]$, is antitone on $[0, q]$.
 
@@ -255,7 +263,8 @@ theorem binaryRelativeEntropy_antitoneOn_left (q : unitInterval) :
     AntitoneOn (binaryRelativeEntropy · q) (Set.Iic q) := fun _ _ _ hy hxy =>
   le_add_self.trans (binaryRelativeEntropy_add_le_of_le_of_le hxy hy)
 
-/-- For a reference parameter $q \in [0,1]$, the binary relative entropy $x \mapsto d(x, q)$,
+/-- **Binary relative entropy is monotone in its first argument above the second.**
+For a reference parameter $q \in [0,1]$, the binary relative entropy $x \mapsto d(x, q)$,
 with $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats and values in
 $[0, \infty]$, is monotone on $[q, 1]$.
 
@@ -267,7 +276,8 @@ theorem binaryRelativeEntropy_monotoneOn_left (q : unitInterval) :
     MonotoneOn (binaryRelativeEntropy · q) (Set.Ici q) := fun _ hx _ _ hxy =>
   le_add_self.trans (binaryRelativeEntropy_add_le_of_ge_of_ge hxy hx)
 
-/-- For a success probability $x \in [0,1]$, the binary relative entropy $q \mapsto d(x, q)$,
+/-- **Binary relative entropy is monotone in its second argument above the first.**
+For a success probability $x \in [0,1]$, the binary relative entropy $q \mapsto d(x, q)$,
 with $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats and values in
 $[0, \infty]$, is monotone on the closed interval $[x, 1]$, the endpoint $q = 1$ included.
 
@@ -280,7 +290,8 @@ theorem binaryRelativeEntropy_monotoneOn_right (x : unitInterval) :
     MonotoneOn (binaryRelativeEntropy x) (Set.Ici x) := fun _ hy _ _ hyq =>
   le_self_add.trans (binaryRelativeEntropy_add_le_of_le_of_le hy hyq)
 
-/-- For a success probability $x \in [0,1]$, the binary relative entropy $q \mapsto d(x, q)$,
+/-- **Binary relative entropy is antitone in its second argument below the first.**
+For a success probability $x \in [0,1]$, the binary relative entropy $q \mapsto d(x, q)$,
 with $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats and values in
 $[0, \infty]$, is antitone on the closed interval $[0, x]$, the endpoint $q = 0$ included.
 
@@ -294,8 +305,10 @@ theorem binaryRelativeEntropy_antitoneOn_right (x : unitInterval) :
 
 /-! ### Semicontinuity and continuity -/
 
-/-- Binary relative entropy $(x, q) \mapsto d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\,
-\mathrm{Ber}(q))$ in nats, with values in $[0, \infty]$, is lower semicontinuous on the closed
+/-- **Joint lower semicontinuity of binary relative entropy on the closed unit square.**
+Binary relative entropy
+$(x, q) \mapsto d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats, with values
+in $[0, \infty]$, is lower semicontinuous on the closed
 unit square $[0,1] \times [0,1]$, endpoints included.
 
 Source: A. Garivier and O. Cappé, *The KL-UCB algorithm for bounded stochastic bandits and beyond*,
@@ -323,7 +336,8 @@ theorem lowerSemicontinuous_binaryRelativeEntropy :
   intro z
   exact (mix_pos z.2 _ _).ne'
 
-/-- For a success probability $x \in [0,1]$, the binary relative entropy $q \mapsto d(x, q)$,
+/-- **Lower semicontinuity of binary relative entropy in its second argument.**
+For a success probability $x \in [0,1]$, the binary relative entropy $q \mapsto d(x, q)$,
 with $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats and values in
 $[0, \infty]$, is lower semicontinuous on $[0, 1]$, including $q = 0$ and $q = 1$.
 
@@ -361,8 +375,10 @@ private lemma continuousAt_expand {x q : unitInterval} (hq0 : q ≠ 0) (hq1 : q 
         (sub_ne_zero.2 (coe_lt_one_of_ne_one hq1).ne'))
   exact (h1.continuousAt.sub h2).add (h3.continuousAt.sub h4)
 
-/-- Binary relative entropy $(x, q) \mapsto d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\,
-\mathrm{Ber}(q))$ in nats, with values in $[0, \infty]$, is jointly continuous at every point
+/-- **Joint continuity of binary relative entropy with an interior second argument.**
+Binary relative entropy
+$(x, q) \mapsto d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats, with values
+in $[0, \infty]$, is jointly continuous at every point
 $(x, q)$ with $x \in [0, 1]$ (endpoints included) and $q \in (0, 1)$.
 
 Source: A. Garivier and O. Cappé, *The KL-UCB algorithm for bounded stochastic bandits and beyond*,
@@ -383,7 +399,8 @@ theorem continuousAt_binaryRelativeEntropy {x q : unitInterval} (hq0 : q ≠ 0) 
   rw [eq_ofReal_klReal z.1 hz0 hz1,
     klReal_eq (coe_pos_of_ne_zero hz0).ne' (sub_ne_zero.2 (coe_lt_one_of_ne_one hz1).ne')]
 
-/-- The real value of binary relative entropy, $(x, q) \mapsto d(x, q)$ with
+/-- **Joint continuity of real-valued binary relative entropy with an interior second argument.**
+The real value of binary relative entropy, $(x, q) \mapsto d(x, q)$ with
 $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats and the value $\infty$
 read as $0$, is jointly continuous at every point $(x, q)$ with $x \in [0, 1]$ (endpoints
 included) and $q \in (0, 1)$.
@@ -399,7 +416,8 @@ theorem continuousAt_toReal_binaryRelativeEntropy {x q : unitInterval} (hq0 : q 
   (ENNReal.continuousAt_toReal (ne_top_of_ne x hq0 hq1)).comp_of_eq
     (continuousAt_binaryRelativeEntropy (x := x) hq0 hq1) rfl
 
-/-- For every success probability $x \in [0, 1]$, endpoints included, the real value of
+/-- **Continuity of real-valued binary relative entropy in an interior second argument.**
+For every success probability $x \in [0, 1]$, endpoints included, the real value of
 $q \mapsto d(x, q)$, with $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in
 nats and the value $\infty$ read as $0$, is continuous at every $q \in (0, 1)$.
 
@@ -420,14 +438,16 @@ theorem continuousAt_toReal_binaryRelativeEntropy_right (x : unitInterval) {q : 
 
 /-- **Threshold form of the largest admissible parameter.** Let $a, c \in [0, \infty]$ with
 $a \ne \infty$, let $x \in [0, 1]$, and let $u$ be the supremum in $[0, 1]$ of the set of
-$q \in [0, 1]$ with $a \, d(x, q) \le c$, where $d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\,
-\mathrm{Ber}(q))$ in nats takes values in $[0, \infty]$ and products follow $0 \cdot \infty = 0$.
+$q \in [0, 1]$ with $a \, d(x, q) \le c$, where
+$d(x, q) = \mathrm{KL}(\mathrm{Ber}(x) \,\|\, \mathrm{Ber}(q))$ in nats takes values in
+$[0, \infty]$ and products follow $0 \cdot \infty = 0$.
 Then for every $\theta \in [x, 1]$, $\theta \le u$ if and only if $a \, d(x, \theta) \le c$.
 
 Source: A. Garivier and O. Cappé, *The KL-UCB algorithm for bounded stochastic bandits and beyond*,
 Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
 https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Algorithm 1, p. 363 (indexes each arm
-by the largest $q \in [0, 1]$ with $N \, d(\hat{\mu}, q) \le \log t + c \log \log t$); the source
+by the largest $q \in [0, 1]$ with $N \, d(\hat{\mu}, q) \le \log t + 3 \log \log t$ when its
+exploration constant, a parameter unrelated to the threshold $c$ above, is $3$); the source
 does not state this equivalence. -/
 theorem le_sSup_mul_binaryRelativeEntropy_le_iff {a c : ℝ≥0∞} (ha : a ≠ ∞) {x θ : unitInterval}
     (hxθ : x ≤ θ) :
@@ -498,7 +518,8 @@ theorem toReal_binaryRelativeEntropy_le_sub {x θ p : unitInterval} (hxθ : x �
   rw [ENNReal.toReal_add hxθ' hθp'] at h'
   linarith
 
-/-- For distinct success probabilities $\theta \ne p$ in $[0, 1]$ with $p \in (0, 1)$, the real
+/-- **Positive binary relative entropy at unequal arguments with an interior reference.**
+For distinct success probabilities $\theta \ne p$ in $[0, 1]$ with $p \in (0, 1)$, the real
 value of $d(\theta, p) = \mathrm{KL}(\mathrm{Ber}(\theta) \,\|\, \mathrm{Ber}(p))$ in nats,
 with the value $\infty$ read as $0$, is positive.
 
