@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/LocallyConstant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4982c0c8ba9305803fa5049d352f7a4a174f30ffa0aaca68d478f7711ca83ac", "rationale": "Move the upstream-derived proposition and prove the Kourovka Notebook Problem 2.36 theorem here under their existing qualified names. Also: the Anthropic copyright line of the adapted anthropics/fermats-last-theorem material now quotes that repository's NOTICE verbatim (\"Copyright 2026 Anthropic, PBC\")."}
-  ]
-}

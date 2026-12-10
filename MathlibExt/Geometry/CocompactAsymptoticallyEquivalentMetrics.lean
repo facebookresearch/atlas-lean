@@ -39,6 +39,7 @@ The unrestricted bounded-difference question has the following hypotheses and co
 (f) the action is cocompact (some compact set meets every `Γ`-orbit).
 (g) asymptotic equivalence: `d₁ x y / d₂ x y → 1` as `d₁ x y → ∞`.
 (h) question: whether `|d₁ - d₂|` is uniformly bounded over all pairs.
+UnsolvedMath record `OWR-1319-022`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

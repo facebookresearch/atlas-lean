@@ -58,7 +58,8 @@ open Set
 
 namespace isGreatest_planeRegionCount_threeArmedV
 
-private def regions {X : Type*} [TopologicalSpace X] (U : Set X) : Set (Set X) :=
+-- The regions of an open set `U`: its connected components.
+@[expose] public def regions {X : Type*} [TopologicalSpace X] (U : Set X) : Set (Set X) :=
   { C | ∃ x ∈ U, C = connectedComponentIn U x }
 
 private theorem region_at {X : Type*} [TopologicalSpace X] {U : Set X} {x : X} (hx : x ∈ U) :
@@ -458,10 +459,12 @@ private theorem regions_encard_image {X Y : Type*} [TopologicalSpace X] [Topolog
     (e : X ≃ₜ Y) (U : Set X) : (regions (e '' U)).encard = (regions U).encard := by
   rw [regions_image, e.injective.image_injective.encard_image]
 
-private def ray (c u : ℝ × ℝ) : Set (ℝ × ℝ) :=
+-- The closed ray from `c` in the direction `u`.
+@[expose] public def ray (c u : ℝ × ℝ) : Set (ℝ × ℝ) :=
   (fun s : ℝ => c + s • u) '' Ici 0
 
-private theorem tip_mem_ray (c u : ℝ × ℝ) : c ∈ ray c u :=
+-- A ray contains its tip.
+public theorem tip_mem_ray (c u : ℝ × ℝ) : c ∈ ray c u :=
   ⟨0, mem_Ici.2 le_rfl, by simp⟩
 
 private theorem coe_ray_lineMap (c u : ℝ × ℝ) :
@@ -469,7 +472,8 @@ private theorem coe_ray_lineMap (c u : ℝ × ℝ) :
   funext t
   rw [AffineMap.lineMap_apply_module', add_sub_cancel_right, add_comm]
 
-private theorem ray_convex (c u : ℝ × ℝ) : Convex ℝ (ray c u) := by
+-- Rays are convex.
+public theorem ray_convex (c u : ℝ × ℝ) : Convex ℝ (ray c u) := by
   have h := (convex_Ici (0 : ℝ)).affine_image (AffineMap.lineMap c (u + c))
   rwa [coe_ray_lineMap] at h
 
@@ -510,7 +514,8 @@ private theorem ray_image_axisCut (c u : ℝ × ℝ) (e : (ℝ × ℝ) ≃ₜ (�
   rw [h, image_image]
   simp only [ray, he]
 
-private theorem ray_closed (c u : ℝ × ℝ) (hu : u ≠ 0) : IsClosed (ray c u) := by
+-- A ray with a nonzero direction is closed.
+public theorem ray_closed (c u : ℝ × ℝ) (hu : u ≠ 0) : IsClosed (ray c u) := by
   obtain ⟨e, he⟩ := exists_ray_homeomorph c u hu
   rw [← ray_image_axisCut c u e he]
   exact e.isClosedMap _ (closed_axisCut isClosed_univ)
@@ -521,7 +526,9 @@ private theorem ray_trace_ordConnected (c u p v : ℝ × ℝ) :
   rw [← convex_iff_ordConnected]
   rwa [coe_ray_lineMap] at h
 
-private theorem ray_union_bound {ι : Type*} [Fintype ι] {U : Set (ℝ × ℝ)}
+-- Cutting an open set along a ray adds at most one region per set in a cover of its complement
+-- by sets that meet the ray's line in intervals.
+public theorem ray_union_bound {ι : Type*} [Fintype ι] {U : Set (ℝ × ℝ)}
     (hU : IsOpen U) (c u : ℝ × ℝ) (hu : u ≠ 0) (B : ι → Set (ℝ × ℝ))
     (hB : ∀ i, ((fun t : ℝ => c + t • u) ⁻¹' B i).OrdConnected)
     (hBeq : Uᶜ = ⋃ i, B i) :
@@ -603,7 +610,8 @@ private theorem added_fan_bound {ι : Type*} [Fintype ι] {p v : ι → ℝ × �
   simp only [Fintype.card_option, Nat.cast_add, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat]
   ring
 
-private theorem max_count_nat (n : ℕ) : 1 + 2 * n + 9 * n.choose 2 =
+-- The closed form of the maximum region count `1 + 2 n + 9 (n choose 2)`.
+public theorem max_count_nat (n : ℕ) : 1 + 2 * n + 9 * n.choose 2 =
     (9 * n ^ 2 - 5 * n + 2) / 2 := by
   have h : 2 * n.choose 2 + n = n ^ 2 := by
     induction n with
@@ -650,7 +658,8 @@ private theorem all_fans_bound {n : ℕ} (c : Fin n → ℝ × ℝ)
 
 /-! ## Regions between upward rays -/
 
-private def lineAt {α : Type*} (b m : α → ℝ) (a : α) (t : ℝ) : ℝ :=
+-- The abscissa at height `t` of line `a` of the family `x = b a + y * m a`.
+@[expose] public def lineAt {α : Type*} (b m : α → ℝ) (a : α) (t : ℝ) : ℝ :=
   b a + t * m a
 
 private def upwardRay {α : Type*} (b m : α → ℝ) (a : α) : Set (ℝ × ℝ) :=

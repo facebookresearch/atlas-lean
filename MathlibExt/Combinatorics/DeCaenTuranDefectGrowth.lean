@@ -28,6 +28,7 @@ import Mathlib.Tactic.Ring
 Source: [AIM-COMBINATORICS-0149], aim-combinatorics-notes.json notes[148],
 Source item 11.3, Section Complete hypergraphs, Workshop Hypergraph Turan problem,
 Source collection AIM Problem Lists, Source URL http://aimpl.org/hypergraphturan/1/.
+UnsolvedMath record `AIM-COMBINATORICS-0149`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Clause list from the source; every item appears in the formal text below:
 1. Uniformity parameter `k : ℕ` with `k → ∞` via `Filter.atTop`.
