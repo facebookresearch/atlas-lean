@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Topology/VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca5394758d3041150ed65dd65b8bd7a64de39c93a1c2b9e34f3e3fe7a97d550d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "aebaf4507a3db29fcf0bdf9b750adc8c5309e8dc94c7c8bc1cdab090439e43d5"}
+    {"path": "WantedExt/Topology/VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "96e3c77de575bcde7afb11bc1346a228ec18c668d04443f48b8ae550944c3020", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: Move the finished vietorisTopology definition to MathlibExt/Topology/VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63.lean, with the same name, namespace and docstring, and import it here; the wanted statement is unchanged.", "upstream_sha256": "aebaf4507a3db29fcf0bdf9b750adc8c5309e8dc94c7c8bc1cdab090439e43d5"}
   ]
 }
