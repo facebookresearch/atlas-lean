@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.WaveInstability
+import Domains.Biology.Dynamics.WaveInstability
 import Domains.Biology.Dynamics.PlanarStability
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Tactic.FinCases
@@ -34,11 +34,11 @@ and Proposition 1, doi:10.1007/s00285-023-01870-3.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.WaveInstability
+namespace DomainsTest.Biology.Dynamics.WaveInstability
 
 open Matrix
 open WantedExt.Biology.WaveInstabilityWanted (HasImaginaryPair HasUnstableNonrealPair)
-open Domains.Biology.WaveInstability
+open Domains.Biology.Dynamics.WaveInstability
 
 private def J₂ : Matrix (Fin 2) (Fin 2) ℝ := !![-1, -1; 1, -1]
 
@@ -85,4 +85,4 @@ example :
         HasImaginaryPair (J - μ • diagonal d) := fun h =>
   absurd (waveNeutralMode_needs_three_components.2.2.2 h) (by norm_num)
 
-end DomainsTest.Biology.WaveInstability
+end DomainsTest.Biology.Dynamics.WaveInstability
