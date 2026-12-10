@@ -78,13 +78,27 @@ example : exampleInstance.allocationRate (PMF.pure 0) ≠ ⨆ w, exampleInstance
   rw [← exampleInstance.eq_optimalAllocation h] at h1
   simp at h1
 
--- `eq_optimalAllocation`: with one arm every sampling proportion is the optimal one.
+/-- **One-arm allocation check.** In a one-arm Bernoulli instance, every probability vector
+on the arms equals the chosen optimal allocation. This tests the empty-alternative convention.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027, equation (1)
+(publisher-PDF p. 4); the paper does not state this one-arm test separately.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 theorem oneArm_eq_optimalAllocation (μ : BernoulliIdentificationInstance 1)
     (w : PMF (Fin 1)) : w = μ.optimalAllocation :=
   μ.eq_optimalAllocation (by
     have : IsEmpty {a : Fin 1 // a ≠ μ.best} := ⟨fun a => a.2 (Subsingleton.elim _ _)⟩
     have : Nonempty (PMF (Fin 1)) := ⟨w⟩
     simp only [μ.allocationRate_eq_iInf_pooledMean, iInf_of_empty, iSup_const])
+
+-- A singleton reward model with success probability one third checks the named theorem.
+example :
+    let μ : BernoulliIdentificationInstance 1 :=
+      ⟨fun _ ↦ ⟨1 / 3, by constructor <;> norm_num⟩, fun _ ↦ by norm_num, 0,
+        fun a ha ↦ (ha (Subsingleton.elim a 0)).elim⟩
+    PMF.pure (0 : Fin 1) = μ.optimalAllocation := by
+  intro μ; exact oneArm_eq_optimalAllocation μ (PMF.pure 0)
 
 -- `optimalAllocation_pos`: all three arms of the three-arm instance are sampled.
 example (a : Fin 3) : 0 < threeArm.optimalAllocation a := threeArm.optimalAllocation_pos a
