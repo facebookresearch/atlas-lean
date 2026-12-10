@@ -1084,7 +1084,8 @@ such that
 
 Source's version: Amanatidis, Markakis and Ntokos give a polynomial-time algorithm,
 Draft-and-Eliminate, and prove that its output has these three properties; the running time is
-not stated here.
+not stated here. Derived here: the case of fewer goods than agents, where the algorithm needs a
+good for each agent; there the goods go to distinct agents.
 
 Source: G. Amanatidis, E. Markakis and A. Ntokos, *Multiple birds with one stone: beating 1/2 for
 EFX and GMMS via envy cycle elimination*, Proceedings of the AAAI Conference on Artificial
