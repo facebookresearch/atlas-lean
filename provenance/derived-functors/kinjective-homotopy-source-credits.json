@@ -1,0 +1,124 @@
+{
+  "bibliography": [
+    "N. Spaltenstein, Resolutions of unbounded complexes, Compositio Math. 65 (1988).",
+    "C. Serp\u00e9, Resolution of unbounded complexes in Grothendieck categories, J. Pure Appl. Algebra 177 (2003), 103\u2013112.",
+    "Mathlib localization derivability structures and K-injective homotopy categories."
+  ],
+  "description": "K-injective homotopy resolutions, localization and triangulated derivation, with general singleton-unit and augmentation comparisons.",
+  "factory_provider": {
+    "binding_kind": "exact current Main source dependency; no receiver build acceptance claimed",
+    "blob": "d69f461ba584fdabba5e830c258854b30936e5b9",
+    "commit": "fa4d5f056bd2b77bc77c17525b987f51a42d1cdb",
+    "published_sha256": "97834e572e0c7188f1a46fac92415177342e6f5fce784a8a3698138c42c28648",
+    "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/17111",
+    "retained_provider_notices": "Unchanged provider Apache/AxiomMath source notices and authentic provenance remain in the parent tree.",
+    "source": "MathlibExt/Algebra/Homology/KInjective/FunctorialResolution.lean"
+  },
+  "files": [
+    {
+      "classification": "general comparison API or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
+      "published_sha256": "59f835295d05d44843e313237425e58755ee7d8371797336d701459c891eb2d7",
+      "retained_received_source": {
+        "authors_and_legal_notices": "All received source author/license/adaptation notices are retained.",
+        "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
+        "sha256": "a46a62f80d2ca315a63b6345d0f6827d97bffaebf6e037c17dcfbedaecacb83e",
+        "source_body_in_receiving_history": "dcb6c88fa0e51b0349f48e4593c295ce07b740fe"
+      }
+    },
+    {
+      "classification": "general comparison API or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
+      "published_sha256": "ebcd93f81645eb46bcfce41fb4347ad668ca74445eb0b3940c752eb6117b71dd",
+      "retained_received_source": {
+        "authors_and_legal_notices": "All received source author/license/adaptation notices are retained.",
+        "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
+        "sha256": "ebcd93f81645eb46bcfce41fb4347ad668ca74445eb0b3940c752eb6117b71dd",
+        "source_body_in_receiving_history": "dcb6c88fa0e51b0349f48e4593c295ce07b740fe"
+      }
+    },
+    {
+      "classification": "general comparison API or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
+      "published_sha256": "8938bbadd9bd5002d0a288a1cbadb7e3fb441d850d3b875db7f76b06b1766bce",
+      "retained_received_source": {
+        "authors_and_legal_notices": "All received source author/license/adaptation notices are retained.",
+        "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
+        "sha256": "8938bbadd9bd5002d0a288a1cbadb7e3fb441d850d3b875db7f76b06b1766bce",
+        "source_body_in_receiving_history": "dcb6c88fa0e51b0349f48e4593c295ce07b740fe"
+      }
+    },
+    {
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyDerivability.lean",
+      "published_sha256": "6f9b0da8e3ff7a604cb66f3a80593e9ac0110961a4f6259cf108aac9592d61a9"
+    },
+    {
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyResolution.lean",
+      "published_sha256": "f299125e3ce26f99ceca2f3be850618f6abc22f6e807a0679d9bab69a1e411bc"
+    },
+    {
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyRightDerivedTriangulated.lean",
+      "published_sha256": "c5b4851fdd1e4edbd0a229ca3c3526bf1441e942659677ed81a2fe1bd66be3d3"
+    },
+    {
+      "classification": "general comparison API or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingleGeneralUnitTests.lean",
+      "published_sha256": "5c484f819b4c774504004680430d6a7a4ad9f53880294490c9a8ef9d2b1c629a",
+      "retained_received_source": {
+        "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingleZeroUnitTests.lean",
+        "received_case_indices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "remaining_spectral_case_indices_retained_separately": [
+          7,
+          8
+        ],
+        "sha256": "b4b5991acd55a5b55a1465e447867a5c3ea54347af71d4ee4efd9a63d866d2ac"
+      }
+    },
+    {
+      "classification": "authored native API glue or importing mathematical client",
+      "has_imported_legacy_origin_row": false,
+      "path": "MathlibExtTest/Algebra/Homology/KInjective/HomotopyDerivedDiagonalTests.lean",
+      "published_sha256": "0a20e9b0201bd460a51510bfb8747e9ec87ca1557a271709b3f9f263bfe15b37"
+    }
+  ],
+  "mathlib": {
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/leanprover-community/mathlib4"
+  },
+  "retained_public_source_history": {
+    "Main_receiver": "dcb6c88fa0e51b0349f48e4593c295ce07b740fe",
+    "comparison_data_adapted_from": {
+      "authors": [
+        "Jo\u00ebl Riou"
+      ],
+      "license": "Apache-2.0",
+      "path": "Mathlib/CategoryTheory/Localization/DerivabilityStructure/OfFunctorialResolutions.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    },
+    "previous_PR_head": "2a81a296930955f56356af9a99b57a4e1029b833"
+  },
+  "schema_version": 1,
+  "source_only_validation": {
+    "ABI": "UNPERFORMED",
+    "Native": "UNPERFORMED",
+    "axioms": "UNPERFORMED"
+  }
+}

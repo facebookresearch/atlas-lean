@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for first Ext computed through independent bounded and unbounded injective-model readers, with a nonexact integral Hom importing client.",
+  "authors": [
+    "@toskua",
+    "Codex"
+  ],
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "existing_general_provider": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "pull_request": 17197,
+    "source_commit": "763622788fcf8286b5051a7e819e52897567c9ad",
+    "scope": "K-injective pointwise existence and unit-compatible bounded-to-unbounded comparison; retained unchanged"
+  },
+  "canonical_existing_owners": [
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementResolution.lean",
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementExt.lean",
+    "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyoneda.lean"
+  ],
+  "native_interfaces": [
+    "InjectiveResolution.cochainComplex",
+    "InjectiveResolution.\u03b9'",
+    "HomologicalComplex.liftObjectProperty",
+    "HomologicalComplex.isoSc'",
+    "ShortComplex.homologyMapIso",
+    "Functor.rightDerivedFunctorPlusUnit",
+    "Functor.isIso_rightDerivedUnit_app_of_isKInjective"
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/BoundedUnboundedExtOne.lean",
+      "source_sha256": "8dc4f3cbd650230d0eb3daca095c587188961872c57d80a3b4605ca5e5b94444",
+      "classification": "authored general Ext-one computing comparison"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/BoundedUnboundedNonexactTests.lean",
+      "source_sha256": "385bc15f6d8c374689c244b93d83c79cc7accb0e5cf41c9db4d417a4e6dbf89f",
+      "classification": "authored integral nonexact-Hom/noninjective-single importing client"
+    }
+  ]
+}
