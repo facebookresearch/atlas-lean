@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "04981cb4e9659d1813c4d1483e6ad1e256bae69cf18d5ac63ce840828a953576", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "85135b3452dd7c49f83565e0288bd6fc2ae868a2505a1a20125d8007bced16ee"}
+  ]
+}

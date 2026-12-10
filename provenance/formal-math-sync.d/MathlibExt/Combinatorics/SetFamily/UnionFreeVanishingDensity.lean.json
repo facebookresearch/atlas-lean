@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/UnionFreeVanishingDensity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69a98031b6adf895cb8af9792aa4d232ee28fb9539e97e82444f6f8a394b1e5f", "rationale": "Moved IsUnionFree, maxUnionFreeSize, maxUnionFreeSizeLittleO and maxUnionFreeSizeLittleO_holds from WantedExt/Combinatorics/UnionFreeFamiliesErdosProblem447Wanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/UnionFreeFamiliesErdosProblem447Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `maxUnionFreeSizeLittleO_holds` a neutral bold title naming the statement."}
+  ]
+}

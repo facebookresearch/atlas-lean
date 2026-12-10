@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/LemniscateAreaLowerBoundErdosProblem116Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c7e856ddf5a83ca29f9bb4cd010d06153ff2ed1128bee769da9c9cdcb3d603eb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e90e7f69a0abb75f4d1b4f97cf4480b3c9012d3c4b4e15f312eb5cf74cb09a85"}
+  ]
+}

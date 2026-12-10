@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeSevenLower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b018edaad41188bc7939643db9061f9348cf1ee6d4b2e4f3fc480b6802b4870", "rationale": "Move the seven-cube lower bound from WantedExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeWanted.lean when proving it, preserving its name and statement. Its docstring retains the source clarification pending backport from the wanted module. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}

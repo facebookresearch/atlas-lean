@@ -782,6 +782,30 @@ private lemma aggregate_identity (a T K Fc : ℕ) (X Cm : Polynomial ℕ)
         + (Fc : Polynomial ℕ) * (((a + 1 : ℕ) : Polynomial ℕ) * X) from by ring, e1]
   ring
 
+/-- Let `M` be an additive commutative monoid, `a ≤ t`, and `f : Perm (Fin (t + 1)) → M`,
+`g : ℕ → M`. If `f τ = g (maxPos t τ)` for every permutation `τ` whose maximum sits at a
+position `≤ a`, then the sum of `f` over these permutations is
+`t! • ∑ u ∈ range (a + 1), g u`, since for each `u ≤ a` exactly `t!` permutations have their
+maximum at position `u`. -/
+private lemma sum_low_fibers {M : Type*} [AddCommMonoid M] (t a : ℕ) (h : a ≤ t)
+    (f : Equiv.Perm (Fin (t.succ)) → M) (g : ℕ → M)
+    (hg : ∀ τ, (maxPos t τ).val ≤ a → f τ = g (maxPos t τ).val) :
+    ∑ τ ∈ Finset.univ.filter
+        (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a), f τ
+      = Nat.factorial t • ∑ u ∈ Finset.range (a + 1), g u := by
+  have hfilt : Finset.univ.filter
+      (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)
+      = Finset.univ.filter
+      (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ∈ Finset.range (a + 1)) := by
+    ext τ
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_range, Nat.lt_succ_iff]
+  rw [Finset.sum_congr rfl (fun τ hτ => hg τ (Finset.mem_filter.mp hτ).2), hfilt,
+    ← Finset.sum_fiberwise_eq_sum_filter' Finset.univ (Finset.range (a + 1))
+      (fun τ => (maxPos t τ).val) g, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun u hu => ?_
+  have hut : u < t.succ := by have := Finset.mem_range.mp hu; omega
+  rw [Finset.sum_const, fiber_card t u hut]
+
 /-- The Stirling-type recursion for the counting polynomial (main step). -/
 private lemma poly_rec (t a : ℕ) (h : a ≤ t) : PolyN (t.succ.succ) (a + 2)
     = (Polynomial.X + Polynomial.C (t.succ)) * PolyN (t.succ) (a + 2) := by
@@ -821,36 +845,6 @@ private lemma poly_rec (t a : ℕ) (h : a ≤ t) : PolyN (t.succ.succ) (a + 2)
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       omega
     rw [hLowEq]
-    have hmaps : ∀ τ ∈ Finset.univ.filter
-        (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a),
-        (maxPos t τ).val ∈ Finset.range (a + 1) := by
-      intro τ hτ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.mem_range] at hτ ⊢
-      omega
-    have hfibS := Finset.sum_fiberwise_of_maps_to hmaps
-      (fun τ : Equiv.Perm (Fin (t.succ)) => ∑ p : Fin ((t.succ).succ),
-        (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) (Phi (t.succ) p τ))
-    have hfibR := Finset.sum_fiberwise_of_maps_to hmaps
-      (fun τ : Equiv.Perm (Fin (t.succ)) =>
-        (Polynomial.X + Polynomial.C (t.succ))
-          * (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) τ)
-    have hred : ∀ u ∈ Finset.range (a + 1),
-        (Finset.univ.filter
-          (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)).filter
-          (fun τ => (maxPos t τ).val = u)
-        = Finset.univ.filter
-          (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val = u) := by
-      intro u hu
-      ext τ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨-, h2⟩
-        exact h2
-      · intro h2
-        refine ⟨?_, h2⟩
-        simp only [Finset.mem_range] at hu
-        omega
     have hTotS : (∑ τ ∈ Finset.univ.filter
           (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a),
           ∑ p : Fin ((t.succ).succ),
@@ -862,95 +856,30 @@ private lemma poly_rec (t a : ℕ) (h : a ≤ t) : PolyN (t.succ.succ) (a + 2)
               + (Finset.univ.filter
                 (fun p : Fin ((t.succ).succ) => ¬ p.val ≤ a)).card
                 • (1 : Polynomial ℕ)) := by
-      rw [← hfibS]
-      show (∑ u ∈ Finset.range (a + 1), ∑ τ ∈ (Finset.univ.filter
-        (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)).filter
-        (fun τ => (maxPos t τ).val = u),
-        ∑ p : Fin ((t.succ).succ),
-        (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) (Phi (t.succ) p τ)) = _
-      rw [Finset.sum_range_succ]
-      congr 1
-      · have hconst : ∀ u ∈ Finset.range a,
-            (∑ τ ∈ (Finset.univ.filter
-              (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)).filter
-              (fun τ => (maxPos t τ).val = u),
-              ∑ p : Fin ((t.succ).succ),
-              (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) (Phi (t.succ) p τ))
-            = (Nat.factorial t) • ((((t.succ).succ : ℕ)) • (1 : Polynomial ℕ)) := by
-          intro u hu
-          have hu' : u ∈ Finset.range (a + 1) := by
-            simp only [Finset.mem_range] at hu ⊢
-            omega
-          rw [hred u hu']
-          have hterm : ∀ τ ∈ Finset.univ.filter
-              (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val = u),
-              (∑ p : Fin ((t.succ).succ),
-                (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) (Phi (t.succ) p τ))
-              = ((((t.succ).succ : ℕ)) • (1 : Polynomial ℕ)) := by
-            intro τ hτ
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hτ
-            simp only [Finset.mem_range] at hu
-            have hlt : (maxPos t τ).val < a := by omega
-            exact low_inner t a τ hlt
-          rw [Finset.sum_congr rfl hterm, Finset.sum_const,
-            fiber_card t u (by simp only [Finset.mem_range] at hu; omega)]
-        rw [Finset.sum_eq_card_nsmul hconst, Finset.card_range]
-      · show (∑ τ ∈ (Finset.univ.filter
-          (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)).filter
-          (fun τ => (maxPos t τ).val = a),
-          ∑ p : Fin ((t.succ).succ),
-          (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) (Phi (t.succ) p τ)) = _
-        rw [hred a (by simp only [Finset.mem_range]; omega)]
-        have htermM : ∀ τ ∈ Finset.univ.filter
-            (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val = a),
-            (∑ p : Fin ((t.succ).succ),
-              (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) (Phi (t.succ) p τ))
-            = ((Finset.univ.filter (fun p : Fin ((t.succ).succ) => p.val ≤ a)).card)
-                • (Polynomial.X : Polynomial ℕ)
-              + ((Finset.univ.filter
-                (fun p : Fin ((t.succ).succ) => ¬ p.val ≤ a)).card)
-                • (1 : Polynomial ℕ) := by
-          intro τ hτ
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hτ
-          exact mid_inner t a τ hτ
-        rw [Finset.sum_congr rfl htermM, Finset.sum_const,
-          fiber_card t a (by omega), filter_le_card t a h]
+      rw [sum_low_fibers t a h _
+        (fun u => if u < a then ((t.succ).succ) • (1 : Polynomial ℕ)
+          else (Finset.univ.filter (fun p : Fin ((t.succ).succ) => p.val ≤ a)).card
+              • (Polynomial.X : Polynomial ℕ)
+            + (Finset.univ.filter (fun p : Fin ((t.succ).succ) => ¬ p.val ≤ a)).card
+              • (1 : Polynomial ℕ)) ?_]
+      · rw [Finset.sum_range_succ, ite_eq_right (lt_irrefl a),
+          Finset.sum_congr rfl (fun u hu => ite_eq_left (Finset.mem_range.mp hu)),
+          Finset.sum_const, Finset.card_range, filter_le_card t a h, smul_add,
+          smul_comm (Nat.factorial t) a]
+      · intro τ hτ
+        by_cases hlt : (maxPos t τ).val < a
+        · rw [ite_eq_left hlt, low_inner t a τ hlt]
+        · rw [ite_eq_right hlt, mid_inner t a τ (by omega)]
     have hTotR : (∑ τ ∈ Finset.univ.filter
           (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a),
           (Polynomial.X + Polynomial.C (t.succ))
             * (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) τ)
         = ((a + 1) * Nat.factorial t)
           • ((Polynomial.X + Polynomial.C (t.succ))) := by
-      rw [← hfibR]
-      show (∑ u ∈ Finset.range (a + 1), ∑ τ ∈ (Finset.univ.filter
-        (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)).filter
-        (fun τ => (maxPos t τ).val = u),
-        (Polynomial.X + Polynomial.C (t.succ))
-          * (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) τ) = _
-      have hconstR : ∀ u ∈ Finset.range (a + 1),
-          (∑ τ ∈ (Finset.univ.filter
-            (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val ≤ a)).filter
-            (fun τ => (maxPos t τ).val = u),
-            (Polynomial.X + Polynomial.C (t.succ))
-              * (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) τ)
-          = (Nat.factorial t) • (Polynomial.X + Polynomial.C (t.succ)) := by
-        intro u hu
-        rw [hred u hu]
-        have htermR : ∀ τ ∈ Finset.univ.filter
-            (fun τ : Equiv.Perm (Fin (t.succ)) => (maxPos t τ).val = u),
-            (Polynomial.X + Polynomial.C (t.succ))
-              * (Polynomial.X : Polynomial ℕ) ^ meshN (a + 2) τ
-            = (Polynomial.X + Polynomial.C (t.succ)) := by
-          intro τ hτ
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hτ
-          simp only [Finset.mem_range] at hu
-          have hc0 : meshN (a + 2) τ = 0 :=
-            vanish_meshN _ _ _ _ (maxPos_max t τ) (by omega)
-          rw [hc0, pow_zero, mul_one]
-        rw [Finset.sum_congr rfl htermR, Finset.sum_const,
-          fiber_card t u (by simp only [Finset.mem_range] at hu; omega)]
-      rw [Finset.sum_eq_card_nsmul hconstR, Finset.card_range]
-      simp only [nsmul_eq_mul, Nat.cast_mul, mul_assoc]
+      rw [sum_low_fibers t a h _ (fun _ => Polynomial.X + Polynomial.C (t.succ)) ?_,
+        Finset.sum_const, Finset.card_range, smul_smul, Nat.mul_comm (Nat.factorial t) (a + 1)]
+      intro τ hτ
+      rw [vanish_meshN _ _ _ _ (maxPos_max t τ) (by omega), pow_zero, mul_one]
     rw [hTotS, hTotR]
     have hC : ((t.succ : ℕ) : Polynomial ℕ) = Polynomial.C (t.succ) := by
       rw [← map_natCast Polynomial.C (t.succ), Nat.cast_id]

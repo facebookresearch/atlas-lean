@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MetabelianConjugacyProblemKourovka4Problem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8c93aeff18c29259e7f61a6a8698fe31e02afa141b4a62eba6ae1f26b8d22709", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "73951e6eececbac90812ce9f9666079c27eaafe11b1ef3dc6d86ef2c3151679b"}
+  ]
+}

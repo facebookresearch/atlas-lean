@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ccee108845c3a0d6ab29c929bba3fb8e1db56ba61591c2fea4559e2267d8754", "rationale": "State the hypotheses of three private orbit lemmas in their docstrings: 0 < n for the two positivity lemmas, and the index bound and U(L + 1) - 1 for the divisibility lemma."}
+  ]
+}

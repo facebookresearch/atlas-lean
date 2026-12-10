@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SqrtDenseSubcompleteErdosProblem344Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f26ed83448d9e16da8702d8e817dc7a673bf2409b6810120ddeec8fc02e8ed4b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b2bd943243e29ce063c8a41162dc537cb24359676b417689758269f1b87ce5ed"}
+  ]
+}

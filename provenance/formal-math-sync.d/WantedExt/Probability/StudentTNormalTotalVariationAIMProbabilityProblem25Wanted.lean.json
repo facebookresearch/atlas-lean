@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/StudentTNormalTotalVariationAIMProbabilityProblem25Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dafaa66d52544112aac06bb48d024b225ecf11ece09d922a9de1421ab03d58c1", "rationale": "ATLAS-side docstring edit not in formal-math: the tvStudentNormal docstring says that it is a distance between the Student and normal laws only for r > 0; for r <= 0 the density is 0 and the value is 1/2. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ce3b305ad5e1ed428f77275d825b714b636c174b3f6cbc43d38490608c3f8a8b"}
+  ]
+}

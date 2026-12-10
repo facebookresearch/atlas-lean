@@ -510,7 +510,9 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
     move into an address builds on the retirement there of an earlier occupant whose replacements lead to the article
     moving in, page or folder alike, since a page and a folder of one name share an address: that retirement freed the
     address for it. Retirements there of later occupants, which it handed the address to, are none of its
-    prerequisites. ``fresh``, the new fragments when the base is known, chooses the fix (ordering_fix)."""
+    prerequisites. A move out of an address builds on the retirement there whose replacements lead to the article
+    moving out: that retirement freed the address for it. ``fresh``, the new fragments when the base is known, chooses
+    the fix (ordering_fix)."""
     shape = {"card": "folder", "statement": "page"}
     replaced = {row.article: row.fields["replaced_by"] for row in rows if row.kind in ("card", "statement")}
 
@@ -539,6 +541,7 @@ def order_problems(rows: list[LedgerRow], fresh: set[str] | None) -> list[str]:
     for position, row in enumerate(rows):
         if row.kind in ("page", "folder"):
             bases = moved_in[(row.kind, row.left, row.article)] + [
+                at for at, retired in retired_at[row.left] if leads_to(retired, row.article)] + [
                 at for at, retired in retired_at[row.fields["to"]]
                 if retired != row.article and leads_to(retired, row.article)]
         else:
@@ -579,8 +582,9 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
     """The errors of the move ledger ``files`` (read_ledger's: the frozen file, then the fragments) that need no other
     file, each row named by its file and line, and what was read of it. A row is one of the four kinds (ROW_KEYS), its
     ids article ids and its addresses paths below the roadmap. An address has one owner: it moves once, as a page or as
-    a folder, never as both; one that moved is no retired card's or statement's last address; and the retirements at an
-    address, of cards and of statements apart, are one history, each replaced in place by the next. An article moves
+    a folder, never as both; one that moved is no retired card's last address, nor a retired statement's unless what
+    moved away from it is that statement's final replacement, after the retirement; and the retirements at an address,
+    of cards and of statements apart, are one history, each replaced in place by the next. An article moves
     into an address once, or its history would branch. Every hop of a chain of moves keeps the article id it started
     with, so that an old address always leads to its own article; no chain of moves, and no chain of replacements,
     through the cards and statements retired on the way, goes round; nothing is retired both as a card and as a
@@ -709,6 +713,8 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
         for old in sorted(chain):
             seen, at, article_id = {old}, *chain[old]
             while at in chain:
+                if kind == "page" and article_id in statements and statements[article_id][1] == at:
+                    break
                 if at in seen:
                     errors.append(f"{MOVES}: the moves of {old} go round")
                     break
@@ -808,7 +814,9 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
                 break
             seen.add(at)
             at = (statements if at in statements else retired)[at][0]
-        if address in chains["page"] or address in chains["folder"] or address in folders:
+        page_move = chains["page"].get(address)
+        page_conflict = page_move is not None and (at is None or page_move[1] != at)
+        if page_conflict or address in chains["folder"] or address in folders:
             errors.append(f"{MOVES}: {address} is the last address of the retired statement {statement} and moved or "
                           "was a retired card's too; an address has one owner")
         for kind, old, article in holders.get(address, []):

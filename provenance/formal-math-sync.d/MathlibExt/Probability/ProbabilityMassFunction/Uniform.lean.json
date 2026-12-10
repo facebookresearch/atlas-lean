@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/ProbabilityMassFunction/Uniform.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c779615c00b0286937bad82af6cd911f22ef758b7e5505028a1bf9a31ce6dc4d", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change f5b8e15d6 (Relax normalization to canonical order; document PMF backport necessity); Restate docstrings to match the Lean statements (Atlas wiki audit, #974). The module docstring's note on the pinned Mathlib is updated for the v4.36.0 toolchain bump. Also: use the successors of the deprecated if_pos, if_neg, dif_pos, dif_neg, if_true and if_false. Also: link the backport list at its new path, MathlibExt/BACKPORTS.md. Also: the module docstring names the renamed PMF.uniformFinset and the retained counting formulas, which the backport list no longer records.", "upstream_sha256": "90a20879526683f05351d2f5d8560e2abf8c2d498d092941252138342af6e192"}
+  ]
+}

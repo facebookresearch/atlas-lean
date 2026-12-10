@@ -12,7 +12,7 @@ The space of $\pi$ in each measure is the maximum over its configurations, and t
 
 ## Remarks
 
-See also [variable space and total space of a configuration](../variable-space-le-total-space.md), which states that the number of distinct variables of a configuration never exceeds its number of literal occurrences, the first inequality of the Expansion.
+See also [variable space and total space of a configuration](../variable-and-total-space-of-resolution-refutatio/variable-space-le-total-space.md), which states that the number of distinct variables of a configuration never exceeds its number of literal occurrences, the first inequality of the Expansion.
 
 ## Expansion
 

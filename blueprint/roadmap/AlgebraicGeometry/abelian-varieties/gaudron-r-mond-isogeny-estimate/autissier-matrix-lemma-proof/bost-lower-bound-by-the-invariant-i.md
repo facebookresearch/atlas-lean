@@ -57,7 +57,7 @@ Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-boun
 ## Proof depends on
 
 - [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
-- [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
+- [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for the period matrix $\tau_\sigma$ in Siegel's fundamental domain
 
 ## Sources

@@ -22,3 +22,6 @@
 - [Attainment of the spherical code maximum](exists-card-eq-spherical-code-maximum.md)
 - [Positivity in positive dimension](spherical-code-maximum-pos.md)
 - [Rate of a convergent normalized size sequence](spherical-code-rate-eq-of-tendsto.md)
+- [Forty points in a five-dimensional kissing configuration](forty-le-spherical-code-maximum-five-hal.md)
+- [Upper bound for the five-dimensional kissing number](spherical-code-maximum-five-half-le-fort.md)
+- [The kissing number in dimension three is twelve](spherical-code-maximum-three-half.md)

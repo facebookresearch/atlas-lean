@@ -7,6 +7,7 @@ Borel's lemma prescribes the derivatives at a single point. In contrast, [the ge
 - [Functions with zero fourth derivative on an interval](functions-with-zero-fourth-derivative-on-an-inte/README.md)
 - [Interchange of limits and derivatives](interchange-of-limits-and-derivatives/README.md)
 - [Local extrema and the second-derivative test](local-extrema-and-the-second-derivative-test/README.md)
+- [Smooth functions on the closed unit interval](smooth-functions-on-the-closed-unit-interval/README.md)
 - [Taylor remainder bounds](taylor-remainder-bounds/README.md)
 - [A monotone differentiable function with discontinuous derivative](exists-monotone-differentiable-not-conti.md)
 - [A smooth function on the unit interval with some vanishing derivative at each point is a polynomial there](exists-polynomial-eq-of-forall-exists-it.md)
@@ -21,3 +22,5 @@ Borel's lemma prescribes the derivatives at a single point. In contrast, [the ge
 - [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](monotone-differentiable-almost-everywhere.md)
 - [Rolle's theorem](rolle-theorem.md)
 - [Taylor's theorem with the Lagrange remainder](taylor-theorem-with-lagrange-remainder.md)
+- [Envelope theorems for arbitrary choice sets](envelope-theorems-for-arbitrary-choice-sets/README.md)
+- [Kemperman's inequality and monotonicity](kemperman-s-inequality-and-monotonicity/README.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/NoDivisorOfLargerSumErdosProblem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb750164c38a3a52c12f094f8b394afd50c0c54a7791b6a83789110d2c2b628d", "rationale": "ATLAS-side docstring edit not in formal-math: the noDivisorOfLargerSumCardBound_holds docstring states the proposition and cites B. Bedert's preprint arXiv:2301.07065 as claiming a proof, with its bound ⌊N/3⌋ + 1, instead of stating the resolution as established. No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "470a55dea573ad5289a5965b0213efc37b3b3761d1de7b213d099036a1b1d57f"}
+  ]
+}

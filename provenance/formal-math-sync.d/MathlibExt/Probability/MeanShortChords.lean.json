@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/MeanShortChords.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c30bd1aaf5febd36438b1ca9d93a6990187bfa86b5f337ae9f6c40f19bae5b9c", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 6383ccbd7 (MeanShortChords: use Finset.map_injective instead of a private copy); Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6e5d5c123f4552500c1b35f4dc70af49c2c50eeeb55d1a0780863ff43cc6dc03"}
+  ]
+}

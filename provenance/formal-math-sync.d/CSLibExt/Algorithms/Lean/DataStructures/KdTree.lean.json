@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/KdTree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7cacbbb879dade56404eb28179bc0be3253e6df50e3f11086efa9753143f056f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "15bd6600705f4610299c7fd184f7a06e5edc0cba", "upstream_sha256": "05634b055b468f21836d1817e1bde9e4f82cb34631a25150e5bc42dad4961c99"}
+  ]
+}

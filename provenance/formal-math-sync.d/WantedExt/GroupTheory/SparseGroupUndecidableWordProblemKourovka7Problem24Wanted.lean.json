@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SparseGroupUndecidableWordProblemKourovka7Problem24Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8807d3c03d1f2fe5f4910fc1f9c493893a167a736ac57f63f72d87331fc19a53", "rationale": "Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "7b7a90005e25536adfe4cc9bb699af7e5cd6ecdb52628ccdfa768f659fdae9cf"}
+  ]
+}

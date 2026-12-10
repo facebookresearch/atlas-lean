@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CoprimeAutomorphismCentralizerKourovka4Problem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6462964ebf26cc066e07dfb29a85be40dc3c37f68da9b05c2b443e03fc905163", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fe654b3f2f84631c3e1d678aa30dc6ea33825f3ec5d42ed79d5db977b38ca22b"}
+  ]
+}

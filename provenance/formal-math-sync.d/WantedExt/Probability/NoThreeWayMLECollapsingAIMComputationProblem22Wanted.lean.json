@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/NoThreeWayMLECollapsingAIMComputationProblem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e89e1cbe26709d9624d29fb35a1581c98fb9c3cc02ede0f9311bc79970294b8e", "rationale": "Also: Move the proved `mleNonexistenceDetectedByCollapsing333_refuted` to MathlibExt/Probability/NoThreeWayMLECollapsingAIMComputationProblem22.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3408e52d10243c8bd07ad87130c8544ceb49cb9a4610e90cb76a3359bc1d53cc"}
+  ]
+}

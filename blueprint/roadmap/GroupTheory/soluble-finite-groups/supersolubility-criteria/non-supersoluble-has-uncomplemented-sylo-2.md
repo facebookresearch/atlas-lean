@@ -1,10 +1,9 @@
-# Finite non-supersoluble groups have uncomplemented maximal subgroups of Sylow subgroups
+# Kourovka 15.81 on uncomplemented maximal subgroups of Sylow subgroups, as a statement
 
 For
 every finite group $G$ that is not supersoluble, there are a prime $p$ and a non-cyclic Sylow
 $p$-subgroup $P$ of $G$ with a maximal subgroup $M$ of $P$ that has no proper complement in $G$:
-there is no subgroup $K \ne G$ with $MK = G$ and $M \cap K = 1$. This answers Kourovka
-Problem 15.81 in the affirmative.
+there is no subgroup $K \ne G$ with $MK = G$ and $M \cap K = 1$.
 
 The Kourovka Archive answers 15.81 "Yes, it is" (Wang and Wei).
 

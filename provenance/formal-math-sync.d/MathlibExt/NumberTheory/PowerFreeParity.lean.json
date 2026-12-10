@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PowerFreeParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eef4ffef39f8a42a0728af5b7968a7acb5152d4eac4fc5353c01eaf1ed5bc872", "rationale": "Moved from WantedExt/NumberTheory/KFullOddEvenWanted.lean when the odd-to-even ratio for power-free integers was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/KFullOddEvenWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

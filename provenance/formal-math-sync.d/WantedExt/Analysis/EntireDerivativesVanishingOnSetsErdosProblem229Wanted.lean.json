@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/EntireDerivativesVanishingOnSetsErdosProblem229Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab5fccb17d1a391aab78322bc5fc8982c4394758d8008b6d70dc3c242c7f4802", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "130f9f4f5821a7770d4d0baf3e3911c51c75ec78e67212b144ac21c8b938a5a0"}
+  ]
+}

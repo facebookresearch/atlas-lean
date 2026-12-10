@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OutFreeGroupAbelianizationAIMGeometricGroupTheoryProblem153Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5252e6d1f9e8d6f7159a6d4b34488ed19c3a27e68a30694daef12ed0d3bef108", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 49bf630ff (Address Codex review: Kourovka 5.9 over G, shared Out(F_n) API). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/OutFreeGroupShared.lean from MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean.", "upstream_sha256": "92435b80240c562233b8fa0e41ef8df39c716dfafdaec72b5919cc26f1b8882f"}
+  ]
+}

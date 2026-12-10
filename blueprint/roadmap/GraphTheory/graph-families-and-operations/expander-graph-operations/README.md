@@ -1,7 +1,6 @@
 # Operations on expander graphs
 
 - [Balanced replacement product of rotation maps](balanced-replacement-product.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
 - [The balanced replacement product of two expanders is an expander](balanced-replacement-product-spectral-bound.md)
 - [Bipartite expander mixing lemma for regular bipartite multigraphs](bipartite-expander-mixing-lemma.md)
 - [The lazy graph: spectral expansion from the second eigenvalue and from edge expansion](lazy-graph-spectral-bounds.md)
@@ -27,4 +26,9 @@
 - [Walk Lambda is Least](walk-lambda-is-least.md)
 - [Walk Rayleigh bounds of is Walk Bound](walk-rayleigh-bounds-of-is-walk-bound.md)
 - [Lambda Two bounds](lambda-two-bounds.md)
+- [Normalized Walk](walk-operator.md)
+- [Walk Lambda](spectral-expansion.md)
+- [Lambda Two](second-eigenvalue.md)
+- [Crossing Darts](boundary-darts.md)
+- [Cheeger Constant](edge-expansion.md)
 - [Expander graph operations](walk-lambda-is-greatest-abs-eigenvalue.md)

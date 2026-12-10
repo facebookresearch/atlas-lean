@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/FinslerProjectiveRigidityHyperbolicSurfaceAIMGeometryProblem268Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c64350e9f198b9b4b653a6790298d32601b3d655229f1d5938874bd090099a7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c023764aee8acac76de88b5be77013dcd6221a054430e988baf79dcd68e3ea48"}
+  ]
+}

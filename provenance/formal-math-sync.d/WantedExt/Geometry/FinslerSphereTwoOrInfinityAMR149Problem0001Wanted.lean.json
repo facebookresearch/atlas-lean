@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/FinslerSphereTwoOrInfinityAMR149Problem0001Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "312864899151ab2f6d687dc64eed5c0c5a58d43a17e9a3a0ae61070289568d04", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "036c7315a0838351516c861cf1bb19fe8a891d316b986df553d6692ba8314714"}
+  ]
+}
