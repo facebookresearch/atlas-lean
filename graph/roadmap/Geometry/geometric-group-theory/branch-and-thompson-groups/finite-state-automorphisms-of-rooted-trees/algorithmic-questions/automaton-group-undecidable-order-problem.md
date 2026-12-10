@@ -8,14 +8,14 @@ Automaton groups have decidable word problem, so by Higman's embedding theorem a
 
 ## Depends on
 
-- [Automaton group](automaton-group.md)
-- [Order problem and torsion problem of a finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
-- [Group](../../../../GroupTheory/group-basics/group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Automaton group](../automaton-actions/automaton-group.md)
+- [Order problem and torsion problem of a finitely generated group](../../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
+- [Group](../../../../../GroupTheory/group-basics/group.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The halting problem for single-tape machines is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 

@@ -1,5 +1,7 @@
 # Golden-ratio Thompson group
 
+The pages cover piecewise linear groups defined by breakpoints and slopes and an embedding question relating Cleary’s group to Thompson’s group F.
+
 - [Dyadic rationals](is-dyadic.md)
 - [Golden integers](is-golden-integer.md)
 - [Piecewise-linear maps with prescribed breakpoints and slopes](is-plhomeo-with.md)
