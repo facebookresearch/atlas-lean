@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Calculus/LandauKolmogorov.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28655590af990a665dde731bf517413899021971b76bac26bcc2750f71aaa6d2", "rationale": "Proved completion of WantedExt/Analysis/Calculus/LandauKolmogorovSecondOrderWanted.lean (retired row): same declaration name, namespace and statement, with the proof; the wanted copy was retired so the full name is declared once (fixes #5058); upstream_sha256 is that of the old path. Also: proof refactor — factor real/imaginary-part Landau bound through a CLM lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "5b335845e8e4c19271528665faa99ee3d4ffc8c8695ba48de6c678e9ab81ccb4"}
+  ]
+}
