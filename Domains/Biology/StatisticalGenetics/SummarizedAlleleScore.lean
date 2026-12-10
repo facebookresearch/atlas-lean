@@ -297,8 +297,8 @@ $0$, so both identities hold for all such data.
 Source: S. Burgess, F. Dudbridge and S. G. Thompson, "Combining information on multiple
 instrumental variables in Mendelian randomization: comparison of allele score and summarized data
 methods", Statistics in Medicine 35(11) (2016), 1880–1906, Section 3.3, equations (4) and (5) and
-the paragraph after them: with the weights $w_k = \hat\beta_{Xk}$ the two estimates are equal, and
-the standard error (5) equals the first term of equation (3). -/
+the second paragraph after them: with the weights $w_k = \hat\beta_{Xk}$ the two estimates are
+equal, and the standard error (5) equals the first term of equation (3). -/
 theorem alleleScoreEstimate_self (bX bY seY : ι → ℝ) :
     alleleScoreEstimate bX bX bY seY = ivw bX bY seY ∧
       Real.sqrt (∑ k, bX k ^ 2 / seY k ^ 2) / |∑ k, bX k * bX k / seY k ^ 2| =
