@@ -13,6 +13,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import MathlibExt.Geometry.IntegerProgrammingBranchAndBound
 import Mathlib.Tactic
 
 /-!
@@ -70,11 +71,7 @@ namespace Domains.Economics.DemandTypes
 
 variable {n : ℕ}
 
--- An integer vector, a bundle or a direction, as a real vector.
-def toReal (x : Fin n → ℤ) : Fin n → ℝ := fun i => (x i : ℝ)
-
--- The coordinates of `toReal x`.
-@[simp] theorem toReal_apply (x : Fin n → ℤ) (i : Fin n) : toReal x i = (x i : ℝ) := rfl
+open MathlibExt.Geometry.IntegerProgramming (toReal toReal_apply)
 
 -- `toReal` preserves zero.
 @[simp] theorem toReal_zero : toReal (0 : Fin n → ℤ) = 0 := by
