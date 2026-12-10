@@ -35,7 +35,7 @@ nonnegative confidence weights, not an assertion about measured alignments.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.ConflictHypergraphRounding
+namespace Domains.Biology.ComputationalBiology.ConflictHypergraphRounding
 
 open Cslib.Algorithms.Lean.Approximation.HypergraphThresholdVertexCover
 open scoped BigOperators
@@ -184,4 +184,4 @@ theorem four_tight_after_pruning :
 
 end Sharpness
 
-end Domains.Biology.Bioinformatics.ConflictHypergraphRounding
+end Domains.Biology.ComputationalBiology.ConflictHypergraphRounding
