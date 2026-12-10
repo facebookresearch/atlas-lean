@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/BrousseauFibonacciReciprocal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ce6fb9006e5d28cd6ef4a29d3575631c7e25de9876266eb5ffe47b4be2b53aa7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — derive tendsto_d_zero from summable_d in Brousseau file (quality pass); no statement or docstring changes.", "upstream_commit": "516d94bc92aeeb312933ab8fdcdaa65e4ad93248", "upstream_sha256": "85cd0a717c852c1ccd9f7d13caf448041a12173d1d3eebfb384a8327792bc7a2"}
+  ]
+}
