@@ -10,7 +10,7 @@ $$
 f(\theta,t)=((1+t^2)\cos\theta,\sin\theta,t)
 $$
 
-is a smooth immersion whose image is a submanifold $M$ diffeomorphic to a cylinder. Indeed $\partial f/\partial\theta=(-(1+t^2)\sin\theta,\cos\theta,0)$ and $\partial f/\partial t=(2t\cos\theta,0,1)$ are linearly independent at every point. The map $f$ induces an immersion of $\mathbb R\times\mathbb R/2\pi\mathbb Z$ that is injective, since the last coordinate recovers $t$ and then the first two recover $\theta$ modulo $2\pi$, and proper, since $\|f\|\to\infty$ as $|t|\to\infty$.
+is a smooth immersion whose image is a submanifold $M$ diffeomorphic to a cylinder. Indeed $\partial f/\partial\theta=(-(1+t^2)\sin\theta,\cos\theta,0)$ and $\partial f/\partial t=(2t\cos\theta,0,1)$ are linearly independent at every point. Passing to $(\mathbb R/(2\pi\mathbb Z))\times\mathbb R$ in the coordinates $(\theta,t)$ gives an immersion that is injective, since the last coordinate recovers $t$ and then the first two recover $\theta$ modulo $2\pi$, and proper, since $\|f\|\to\infty$ as $|t|\to\infty$.
 
 Give $M$ the metric induced from $\mathbb R^3$. At a point of the circular waist $t=0$, the coordinate vectors $A=(-\sin\theta,\cos\theta,0)$ and $B=(0,0,1)$ form an orthonormal basis of the tangent plane, the orthogonal of $n=(\cos\theta,\sin\theta,0)$. There $f_{\theta\theta}=-n$, $f_{\theta t}=0$ and $f_{tt}=(2\cos\theta,0,0)$. Projecting these three vectors onto the tangent plane gives, **at the waist**,
 
@@ -29,11 +29,6 @@ Thus the waist $\theta\mapsto f(\theta,0)$ is a geodesic of $M$, and the height 
 - In a regular defining equation $F=0$, a geodesic satisfies $c''=-D^2F(c)[c',c']\,\nabla F(c)/|\nabla F(c)|^2$. Differentiating $F(c)=0$ twice determines the normal component of acceleration for *every* surface curve; on a geodesic it determines the entire vector.
 - The speed on a connected geodesic interval is constant, since $(|c'|^2)'=2\langle c'',c'\rangle=0$. Zero speed at one time gives the constant path; there is no need to divide by speed.
 - For a $C^2$ change of clock $t=h(s)$ on a geodesic, the new tangential acceleration is $h''(s)c'(h(s))$. Exactly the affine clocks preserve the equation on a nonconstant geodesic; a constant path satisfies it for every clock.
-
-Derived here, not stated by the cited sources: two further properties of the cylinder $M$ of the section above.
-
-- Its horizontal sections are ellipses with semiaxes $1+t^2$ and $1$, so $M$ is not a surface of revolution about the vertical axis. The waist is a closed geodesic of unit speed, since $\|A\|=1$. Following the height coordinate through a waist point, with the same initial vector $B$, usually gives a curve with nonzero tangential acceleration: at $\theta=\pi/4$ it is $-A$, perpendicular to $B$. A regular change of clock $t=h(s)$ turns it into $h'(s)^2(-A)+h''(s)B$, whose $A$-component is nonzero, so no reparametrisation makes that coordinate curve a geodesic there.
-- The shorter waist arc between two waist points is shortest on $M$. Every point of $M$ has horizontal polar radius $\rho\ge1$. Project to the horizontal plane and then radially onto the unit circle. Along any piecewise smooth competitor, the projected angular speed $|\dot\varphi|$ is at most the surface speed, since the latter has square $\dot\rho^2+\rho^2\dot\varphi^2+\dot t^2$. The map fixes the waist, so the shorter waist arc realises the surface distance. Equality forces $\dot t=0$ on each smooth piece: between waist endpoints a minimiser cannot leave the waist. Opposite points have two shortest arcs; a full traversal is still a geodesic, but it is not shortest between its endpoints.
 
 ## Depends on
 
