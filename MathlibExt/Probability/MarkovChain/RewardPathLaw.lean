@@ -128,13 +128,15 @@ theorem consStep_preimage_singleton_prod_pi [DecidableEq S] (s : S) {n : ℕ} (x
     tauto
   · simp [h]
 
-/-- **Finite-horizon law of a Markov chain with transition rewards.** For a real matrix `P` on a
-finite set `S` of states (`P s' s` for a move from `s` to `s'`, read as `0` where it is negative),
-measures `q s' s` on the rewards of the transitions, a horizon `n` and a starting state `s`, the
-measure on `(Fin (n + 1) → S) × (Fin n → ℝ)` (the states `x₀, …, xₙ` and the rewards
-`r₀, …, r_{n-1}`) defined by recursion on `n`: the point mass at the path `(s)` for `n = 0`, and
-for `n + 1` the sum over `s'` of `P s' s` times the image of `q s' s ⊗ pathLaw P q n s'` under
-putting `s` in front of the states and the first reward in front of the rewards.
+/-- **Finite-horizon law of a Markov chain with transition rewards.** For a real matrix $P$
+on a finite set $S$ of states ($P(s', s)$, the entry `P s' s`, for a move from $s$ to $s'$,
+read as $0$ where it is negative), measures $q(s', s)$ (`q s' s`) on the rewards of the
+transitions, a horizon $n$ and a starting state $s$, the measure on
+`(Fin (n + 1) → S) × (Fin n → ℝ)` (the states $x_0, \dots, x_n$ and the rewards
+$r_0, \dots, r_{n-1}$) defined by recursion on $n$: the point mass at the one-state path $(s)$
+for $n = 0$, and for $n + 1$ the sum over $s'$ of $P(s', s)$ times the image of the product of
+$q(s', s)$ and `pathLaw P q n s'` under putting $s$ in front of the states and the first reward
+in front of the rewards.
 
 Source: introduced here. -/
 noncomputable def pathLaw [Fintype S] (P : Matrix S S ℝ) (q : S → S → Measure ℝ) :
@@ -177,14 +179,15 @@ theorem isProbabilityMeasure_pathLaw [∀ i j, IsProbabilityMeasure (q i j)]
     rw [pathLaw, FunLike.coe_sum, Finset.sum_apply, Finset.sum_congr rfl fun s' _ => h1 s',
       ← ENNReal.ofReal_sum_of_nonneg fun s' _ => hP s' s, hcol s, ENNReal.ofReal_one]
 
-/-- **Cylinder probabilities of the finite-horizon law.** Let the reward measures `q s' s` be
-finite. For every horizon `n`, starting state `s`, states `x₀, …, xₙ` and measurable sets
-`B₀, …, B_{n-1}` of rewards, the `pathLaw P q n s`-measure of the paths whose states are
-`x₀, …, xₙ` and whose rewards satisfy `r_t ∈ B_t` is
-`[x₀ = s] ∏_{t<n} P(x_{t+1}, x_t) q(x_{t+1}, x_t)(B_t)`, with `P(x_{t+1}, x_t)` read as `0` when it
-is negative.
+/-- **Cylinder probabilities of the finite-horizon law.** Let the set $S$ of states be finite,
+with the discrete σ-algebra, and let the reward measures $q(s', s)$ be finite. For every
+horizon $n$, starting state $s$, states $x_0, \dots, x_n$ and measurable sets
+$B_0, \dots, B_{n-1}$ of rewards, the `pathLaw P q n s`-measure of the paths whose states are
+$x_0, \dots, x_n$ and whose rewards satisfy $r_t \in B_t$ is
+$[x_0 = s] \prod_{t<n} P(x_{t+1}, x_t) \, q(x_{t+1}, x_t)(B_t)$, with $P(x_{t+1}, x_t)$ read as
+$0$ when it is negative.
 
-Source: derived here, by induction on `n`. -/
+Source: derived here, by induction on $n$. -/
 theorem pathLaw_singleton_prod_pi [DecidableEq S] [DiscreteMeasurableSpace S]
     [∀ i j, IsFiniteMeasure (q i j)] (n : ℕ) (s : S)
     (x : Fin (n + 1) → S) {B : Fin n → Set ℝ} (hB : ∀ t, MeasurableSet (B t)) :
@@ -251,12 +254,14 @@ private theorem measure_prod_eq_sum [DiscreteMeasurableSpace S] {n : ℕ} {Y : T
       rw [← (mem_singleton_iff.1 (mem_prod.1 hz).1), (mem_singleton_iff.1 (mem_prod.1 hz').1)])
   · exact fun x _ => (measurableSet_singleton x).prod hE
 
-/-- **Uniqueness of the finite-horizon laws.** Let the reward measures `q s' s` be finite and `μ`
-a finite measure on paths `ℕ → S × ℝ` whose cylinder sets have the measures of the chain started
-at `s`: for every `n`, states `x₀, …, xₙ` and measurable sets `B₀, …, B_{n-1}`, the `μ`-measure
-of the paths that visit `x₀, …, xₙ` with each reward `r_t` in `B_t` is
-`[x₀ = s] ∏_{t<n} P(x_{t+1}, x_t) q(x_{t+1}, x_t)(B_t)`. Then for every `n` the law of the states
-`x₀, …, xₙ` and the rewards `r₀, …, r_{n-1}` under `μ` is `pathLaw P q n s`.
+/-- **Uniqueness of the finite-horizon laws.** Let the set $S$ of states be finite, with the
+discrete σ-algebra, let the reward measures $q(s', s)$ be finite, and let $\mu$ be a finite
+measure on paths `ℕ → S × ℝ` whose cylinder sets have the measures of the chain started
+at $s$: for every $n$, states $x_0, \dots, x_n$ and measurable sets $B_0, \dots, B_{n-1}$, the
+measure under $\mu$ of the paths that visit $x_0, \dots, x_n$ with each reward $r_t$ in $B_t$
+is $[x_0 = s] \prod_{t<n} P(x_{t+1}, x_t) \, q(x_{t+1}, x_t)(B_t)$, with $P(x_{t+1}, x_t)$
+read as $0$ when it is negative. Then for every $n$ the law of the states $x_0, \dots, x_n$
+and the rewards $r_0, \dots, r_{n-1}$ under $\mu$ is `pathLaw P q n s`.
 
 Source: derived here, from the uniqueness of finite measures that agree on a π-system generating
 the σ-algebra. -/
@@ -299,13 +304,14 @@ theorem map_pathPrefix_eq_pathLaw [DecidableEq S] [DiscreteMeasurableSpace S]
   rw [hu]
   exact hC _ ⟨univ, by simp, _, ⟨fun _ => univ, fun _ _ => by simp, rfl⟩, rfl⟩
 
-/-- **First-step formula for the finite-horizon law, nonnegative integrands.** Let the reward laws
-`q s' s` be finite measures. For every horizon `n`, starting state `s` and measurable function `F`
-of the states `x₀, …, x_{n+1}` and the rewards `r₀, …, rₙ`, the integral of `F` against
-`pathLaw P q (n + 1) s` is `∑_{s'} P(s', s)` times the integral, against the product of `q s' s`
-(the first reward `r`) and `pathLaw P q n s'` (the states and rewards of the rest of the path), of
-`F` at the path that starts at `s`, pays `r` and continues as the rest; `P(s', s)` is read as `0`
-when it is negative.
+/-- **First-step formula for the finite-horizon law, nonnegative integrands.** Let the set
+$S$ of states be finite and the reward laws $q(s', s)$ be finite measures. For every horizon
+$n$, starting state $s$ and measurable function $F$, with values in $[0, \infty]$, of the states
+$x_0, \dots, x_{n+1}$ and the rewards $r_0, \dots, r_n$, the integral of $F$ against
+`pathLaw P q (n + 1) s` is the sum over $s'$ of $P(s', s)$ times the integral, against the
+product of $q(s', s)$ (the first reward $r$) and `pathLaw P q n s'` (the states and rewards of
+the rest of the path), of $F$ at the path that starts at $s$, pays $r$ and continues as the
+rest; $P(s', s)$ is read as $0$ when it is negative.
 
 Source: derived here. -/
 theorem lintegral_pathLaw_succ [∀ i j, IsFiniteMeasure (q i j)] (n : ℕ) (s : S)
@@ -332,11 +338,12 @@ theorem integral_pathLaw_succ [∀ i j, IsFiniteMeasure (q i j)] (hP : ∀ i j, 
   rw [integral_smul_measure, ENNReal.toReal_ofReal (hP s' s), smul_eq_mul,
     integral_map (measurable_consStep s n).aemeasurable hF.aestronglyMeasurable]
 
-/-- **Law of the state at time `n`.** Let `P` have nonnegative entries and the reward laws `q s' s`
-be probability measures. For every horizon `n` and states `s`, `s''`, the `pathLaw P q n s`-measure
-of the paths whose state at time `n` is `s''` is the entry `(Pⁿ)(s'', s)`.
+/-- **Law of the state at time $n$.** Let the set $S$ of states be finite, with the discrete
+σ-algebra, let $P$ have nonnegative entries and let the reward laws $q(s', s)$ be probability
+measures. For every horizon $n$ and states $s$, $s''$, the `pathLaw P q n s`-measure of the
+paths whose state at time $n$ is $s''$ is the entry $(P^n)(s'', s)$.
 
-Source: derived here, by induction on `n`. -/
+Source: derived here, by induction on $n$. -/
 theorem pathLaw_state_last [DecidableEq S] [DiscreteMeasurableSpace S]
     [∀ i j, IsProbabilityMeasure (q i j)]
     (hP : ∀ i j, 0 ≤ P i j) (n : ℕ) (s s'' : S) :
@@ -366,11 +373,12 @@ theorem pathLaw_state_last [DecidableEq S] [DiscreteMeasurableSpace S]
     exact Finset.sum_congr rfl fun s' _ => by
       rw [ENNReal.ofReal_mul (Matrix.pow_apply_nonneg hP n s'' s'), mul_comm]
 
-/-- **Law from an absorbing state.** Let `s` be absorbing (`P s' s = 1` for `s' = s` and `0`
-otherwise) and pay nothing (`q s s` is the point mass at `0`). Then for every horizon `n`,
-`pathLaw P q n s` is the point mass at the path that stays at `s` with rewards `0`.
+/-- **Law from an absorbing state.** Let the set $S$ of states be finite, and let $s$ be
+absorbing ($P(s', s) = 1$ for $s' = s$ and $0$ otherwise) and pay nothing ($q(s, s)$ is the
+point mass at $0$). Then for every horizon $n$, `pathLaw P q n s` is the point mass at the path
+that stays at $s$ with rewards $0$.
 
-Source: derived here, by induction on `n`. -/
+Source: derived here, by induction on $n$. -/
 theorem pathLaw_of_absorbing [DecidableEq S] (s : S)
     (hs : ∀ s', P s' s = if s' = s then 1 else 0)
     (hqs : q s s = Measure.dirac 0) (n : ℕ) :
