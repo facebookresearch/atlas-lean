@@ -30,8 +30,9 @@ namespace MathlibExt.GroupTheory.TotallyTwoClosedInsolubleKourovka20Problem1Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.1 (M. Arezoomand, M. A. Iranmanesh, C.
-E. Praeger, G. Tracey). UnsolvedMath record UM-00701660 (`KOU-20.1`), dataset ulamai/UnsolvedMath
-v1.8.0.
+E. Praeger, G. Tracey). UnsolvedMath record UM-00701660 (`KOU-20.1`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A permutation leaves each orbit on `Ω²` invariant exactly when, for all `α, β`, some element of `G`
 agrees with it at `α` and at `β`; `Ω` is an arbitrary type (for finite groups total `2`-closure on

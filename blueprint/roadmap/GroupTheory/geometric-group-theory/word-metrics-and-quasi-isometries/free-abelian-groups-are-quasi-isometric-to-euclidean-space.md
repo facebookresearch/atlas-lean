@@ -5,7 +5,7 @@ For every natural number $n$, the group $\mathbb{Z}^n$ with the word metric of a
 ## Depends on
 
 - [Quasi-isometric finitely generated groups](quasi-isometric-finitely-generated-groups.md)
-- [Quasi-isometry](../../../Geometry/metric-geometry/quasi-isometries/is-quasi-isometry.md)
+- [Quasi-isometry](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometry.md)
 
 ## Proof depends on
 

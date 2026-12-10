@@ -315,29 +315,22 @@ private lemma left_mero (phi : ℂ → ℂ → ℂ)
     MeromorphicOn (chapter7Entry10CorollaryLeft phi n) Set.univ :=
   (left_analytic phi hphi_entire n).meromorphicOn
 
+/-- For a positive natural number $n$, the function $r \mapsto n - n^{-r}$ is analytic on all
+of $\mathbb{C}$. -/
+private lemma analyticOnNhd_natCast_sub_cpow_neg (n : ℕ) (hn : 0 < n) :
+    AnalyticOnNhd ℂ (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) Set.univ := by
+  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast (ne_of_gt hn)
+  have hdiff : Differentiable ℂ
+      (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) := by
+    apply Differentiable.sub (differentiable_const _)
+    exact differentiable_id.neg.const_cpow (Or.inl hn0)
+  exact hdiff.differentiableOn.analyticOnNhd isOpen_univ
+
 private lemma right_mero (n : ℕ) (hn : 0 < n) :
     MeromorphicOn (chapter7Entry10CorollaryRight n) Set.univ := by
   unfold chapter7Entry10CorollaryRight
-  have hfac : AnalyticOnNhd ℂ
-      (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) Set.univ := by
-    have hdiff : Differentiable ℂ
-        (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) := by
-      apply Differentiable.sub (differentiable_const _)
-      apply Differentiable.cpow (differentiable_const _)
-      · exact differentiable_id.neg
-      · intro x
-        have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-        have h : (((n : ℝ) : ℂ)) ∈ Complex.slitPlane :=
-          Complex.ofReal_mem_slitPlane.mpr hnR
-        have heq : ((n : ℂ)) = (((n : ℝ) : ℂ)) := by
-          push_cast
-          ring
-        rw [heq]
-        exact h
-    exact hdiff.differentiableOn.analyticOnNhd isOpen_univ
-  have hneg : AnalyticOnNhd ℂ (fun r : ℂ => -r) Set.univ := by
-    have hdiff : Differentiable ℂ (fun r : ℂ => -r) := differentiable_id.neg
-    exact hdiff.differentiableOn.analyticOnNhd isOpen_univ
+  have hfac := analyticOnNhd_natCast_sub_cpow_neg n hn
+  have hneg : AnalyticOnNhd ℂ (fun r : ℂ => -r) Set.univ := analyticOnNhd_id.neg
   have hzeta : MeromorphicOn (riemannZeta ∘ (fun r : ℂ => -r)) Set.univ := by
     have hmero : Meromorphic riemannZeta :=
       meromorphicOn_univ.mp meromorphicOn_riemannZeta
@@ -349,30 +342,9 @@ private lemma right_analytic_U (n : ℕ) (hn : 0 < n) :
     AnalyticOnNhd ℂ (chapter7Entry10CorollaryRight n) ({(-1 : ℂ)}ᶜ) := by
   unfold chapter7Entry10CorollaryRight
   have hfacU : AnalyticOnNhd ℂ
-      (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) ({(-1 : ℂ)}ᶜ) := by
-    have hdiff : Differentiable ℂ
-        (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) := by
-      apply Differentiable.sub (differentiable_const _)
-      apply Differentiable.cpow (differentiable_const _)
-      · exact differentiable_id.neg
-      · intro x
-        have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-        have h : (((n : ℝ) : ℂ)) ∈ Complex.slitPlane :=
-          Complex.ofReal_mem_slitPlane.mpr hnR
-        have heq : ((n : ℂ)) = (((n : ℝ) : ℂ)) := by
-          push_cast
-          ring
-        rw [heq]
-        exact h
-    have hU : AnalyticOnNhd ℂ
-        (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) Set.univ :=
-      hdiff.differentiableOn.analyticOnNhd isOpen_univ
-    exact hU.mono (Set.subset_univ _)
-  have hnegU : AnalyticOnNhd ℂ (fun r : ℂ => -r) ({(-1 : ℂ)}ᶜ) := by
-    have hdiff : Differentiable ℂ (fun r : ℂ => -r) := differentiable_id.neg
-    have hU : AnalyticOnNhd ℂ (fun r : ℂ => -r) Set.univ :=
-      hdiff.differentiableOn.analyticOnNhd isOpen_univ
-    exact hU.mono (Set.subset_univ _)
+      (fun r : ℂ => ((n : ℂ) - Complex.cpow (n : ℂ) (-r))) ({(-1 : ℂ)}ᶜ) :=
+    (analyticOnNhd_natCast_sub_cpow_neg n hn).mono (Set.subset_univ _)
+  have hnegU : AnalyticOnNhd ℂ (fun r : ℂ => -r) ({(-1 : ℂ)}ᶜ) := analyticOnNhd_id.neg
   have hmaps : Set.MapsTo (fun r : ℂ => -r) ({(-1 : ℂ)}ᶜ) ({(1 : ℂ)}ᶜ) := by
     intro r hr
     simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hr ⊢

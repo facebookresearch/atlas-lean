@@ -1,4 +1,4 @@
-# No superlinear threshold for triangle-good graphs (Erdős Problem 1182)
+# Negation of the last question of Erdős Problem 1182, as a statement
 
 It is not true
 that for every real number $C$, for all sufficiently large natural numbers $n$, every connected
@@ -11,9 +11,8 @@ $G$, and $0$ if there is no such $N$.
 
 Brandt proved $F(n) \le 84n$, where $F(n)$ is the largest $m$ such that every connected graph on
 $n$ vertices with at most $m$ edges has $R(K_3, G) = 2n - 1$. So for all large $n$ some connected
-graph on $n$ vertices with at most $84n + 1$ edges has $R(K_3, G) \ne 2n - 1$, and the statement
-fails for $C = 85$. Brandt's 1996 preprint is unrefereed; erdosproblems.com/1182 accepts it.
+graph on $n$ vertices with at most $84n + 1$ edges has $R(K_3, G) \ne 2n - 1$. Brandt's 1996 preprint is unrefereed.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #1182, https://www.erdosproblems.com/1182 (status OPEN); resolution: S. Brandt, Expanding graphs and Ramsey numbers, preprint, Serie A Mathematik, Freie Universität Berlin, 1996 (unrefereed; accepted on erdosproblems.com/1182), F(n) ≤ 84n, as recorded on erdosproblems.com/1182: 'The upper bound was improved to F(n) ≤ 84n by Brandt ... (This resolves the final question in the negative.)', https://ftp.math.fu-berlin.de/pub/math/publ/pre/1996/pr-a-96-24.ps.
+- T. F. Bloom, Erdős Problems, Problem #1182, https://www.erdosproblems.com/1182 (listed as "open (Lean)" in teorth/erdosproblems, data/problems.yaml at commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 7 December 2026); resolution: S. Brandt, Expanding graphs and Ramsey numbers, preprint, Serie A Mathematik, Freie Universität Berlin, 1996 (unrefereed), F(n) ≤ 84n, as recorded on erdosproblems.com/1182: 'The upper bound was improved to F(n) ≤ 84n by Brandt ... (This resolves the final question in the negative.)', https://ftp.math.fu-berlin.de/pub/math/publ/pre/1996/pr-a-96-24.ps.

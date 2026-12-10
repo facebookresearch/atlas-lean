@@ -1,6 +1,6 @@
 # Flux coupling relations and their feasibility tests
 
-**Setting.** Use the network $(S, \mathrm{Irr})$, its steady-state flux cone $C$, the coupling relations $\xrightarrow{=0}$, $\xleftrightarrow{=0}$, $\backsim$ and the reversibility classes of [flux coupling relations](flux-coupling-relations-and-kernel-test-for-full-coupling.md): $i \xrightarrow{=0} j$ means $v_i = 0 \Rightarrow v_j = 0$ for all $v \in C$. Assume blocked reactions have been deleted and every reversible reaction whose flux has constant sign on $C$ has been made irreversible (flipping its column if needed), so that $\mathrm{Irev}$ is the set of irreversible reactions, every reaction of $\mathrm{Prev}$ (pseudo-irreversible) takes both signs on $C$, and $\mathrm{Frev}$ is the set of fully reversible reactions.
+**Setting.** Use the network $(S, \mathrm{Irr})$, its steady-state flux cone $C$, the coupling relations $\xrightarrow{=0}$ ([directional coupling](directional-coupling.md)), $\xleftrightarrow{=0}$ ([partial coupling](partial-coupling.md)) and $\backsim$ ([full coupling](flux-coupling-relations-and-kernel-test-for-full-coupling.md)), and the [reversibility classes](reversibility-classes-of-reactions.md): $i \xrightarrow{=0} j$ means $v_i = 0 \Rightarrow v_j = 0$ for all $v \in C$. Assume blocked reactions have been deleted and every reversible reaction whose flux has constant sign on $C$ has been made irreversible (flipping its column if needed), so that $\mathrm{Irev}$ is the set of irreversible reactions, every reaction of $\mathrm{Prev}$ (pseudo-irreversible) takes both signs on $C$, and $\mathrm{Frev}$ is the set of fully reversible reactions.
 
 **Proposition (feasibility characterization).** Consider the linear systems, each including $Sv = 0$:
 
@@ -24,6 +24,9 @@ For $i\in\mathrm{Irev}$, $j \xrightarrow{=0} i$ fails iff some $v \in C$ has $v_
 ## Depends on
 
 - [Flux coupling relations and the kernel test for full coupling](flux-coupling-relations-and-kernel-test-for-full-coupling.md)
+- [Directional Coupling](directional-coupling.md)
+- [Partial Coupling](partial-coupling.md)
+- [Reversibility classes of reactions](reversibility-classes-of-reactions.md)
 
 ## Proof depends on
 
