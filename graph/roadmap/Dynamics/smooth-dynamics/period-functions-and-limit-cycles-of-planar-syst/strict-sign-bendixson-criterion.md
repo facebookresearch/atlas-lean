@@ -10,10 +10,10 @@ If $\partial f/\partial x+\partial g/\partial y$ is strictly positive at every p
 
 ## Depends on
 
-- [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): the hypothesis on the region $R$.
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): first-order regularity on $R$.
-- [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): the sum of the indicated partial derivatives.
-- [Is Periodic Orbit](../is-periodic-orbit.md): the trajectory being excluded is nonconstant.
+- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): the hypothesis on the region $R$.
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): first-order regularity on $R$.
+- [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): the sum of the indicated partial derivatives.
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): the trajectory being excluded is nonconstant.
 
 ## Sources
 

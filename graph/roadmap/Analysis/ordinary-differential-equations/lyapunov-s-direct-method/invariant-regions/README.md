@@ -18,9 +18,3 @@
 
 - [Scalar exponential solution](scalar-exp-solution.md)
 - [Diagonal linear system](diagonal-exp-solution.md)
-
-## Divergence and closed trajectories in planar regions
-
-- [Strict-sign Bendixson criterion for planar systems](strict-sign-bendixson-criterion.md)
-- [Periodic solutions of $x'=y+y^2 e^x$, $y'=x$](periodic-solutions-of-a-system-with-exponential-drift.md)
-- [A periodic orbit in a region of positive divergence](periodic-orbit-in-a-region-of-positive-divergence.md)
