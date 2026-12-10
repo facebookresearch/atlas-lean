@@ -16,7 +16,7 @@ $$\operatorname{rank}(A) = \tfrac12 k(k+1) + 1$$
 
 (Theorem 1).
 
-**Example.** With $k = 3$ grid points and every subject observed exactly at the grid times, $p_i = I_3$ and $\operatorname{rank}(A) = 6 < 7$: $\sigma^2$ is confounded with the diagonal of $D$. One additional measurement off the grid raises the rank to $7$ and restores identifiability; alternatively one sets $\sigma^2 = 0$ and models $D$ directly.
+**Example** (the source's toy example). With $k = 3$ grid points and the phenotypes of all individuals observed exactly at the grid points, $p_i = I_3$ and $\operatorname{rank}(A) = 6 < 7$, so the model is not identifiable. If one additional individual has one phenotype measured off the grid points, the rank of $A$ increases to $7$ and the model becomes identifiable; with no additional individual, the issue is avoided by setting $\sigma^2 = 0$ and modelling $D$ directly.
 
 ## Expansion
 
@@ -24,4 +24,4 @@ Two parameter values give the same marginal law of all $y_i$ iff their covarianc
 
 ## Sources
 
-- W. Chung and Y. Cho, *Bayesian mixed models for longitudinal genetic data: theory, concepts, and simulation studies*, Genomics & Informatics 20(1) (2022), e8, Eqs. (1)–(2), Lemma 1 and Theorem 1. <https://doi.org/10.5808/gi.21080> (PMCID: PMC9001998)
+- W. Chung and Y. Cho, *Bayesian mixed models for longitudinal genetic data: theory, concepts, and simulation studies*, Genomics & Informatics 20(1) (2022), e8, Eqs. (1)–(2), Lemma 1, Theorem 1 and the toy example after it ("Model identifiability"). <https://doi.org/10.5808/gi.21080> (PMCID: PMC9001998)
