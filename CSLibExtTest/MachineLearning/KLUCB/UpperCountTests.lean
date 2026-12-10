@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.KLUCB.UpperCount
+import all CSLibExtTest.MachineLearning.KLUCB.BasicTests
 
 /-!
 # KL-UCB pull-count bound tests
@@ -31,25 +32,22 @@ open scoped ENNReal unitInterval
 
 /-! ## The levels -/
 
-/-- The level `1/2` in `[0, 1]`. -/
-noncomputable def half : I := ⟨1 / 2, by norm_num, by norm_num⟩
+theorem zero_lt_half : (0 : I) < pHalf := by
+  change ((0 : I) : ℝ) < (pHalf : ℝ)
+  norm_num [pHalf]
 
-theorem zero_lt_half : (0 : I) < half := by
-  change ((0 : I) : ℝ) < (half : ℝ)
-  norm_num [half]
-
-theorem half_lt_one : half < 1 := by
-  change (half : ℝ) < ((1 : I) : ℝ)
-  norm_num [half]
+theorem half_lt_one : pHalf < 1 := by
+  change (pHalf : ℝ) < ((1 : I) : ℝ)
+  norm_num [pHalf]
 
 /-- The relative entropy of the Bernoulli law of parameter `0` with respect to that of parameter
 `1/2` is `log 2`. -/
 theorem toReal_binaryRelativeEntropy_zero_half :
-    (binaryRelativeEntropy 0 half).toReal = Real.log 2 := by
-  have h0 : half ≠ 0 := ne_of_gt zero_lt_half
-  have h1 : half ≠ 1 := ne_of_lt half_lt_one
-  rw [binaryRelativeEntropy_eq_ofReal 0 half (fun h ↦ absurd h h0) (fun h ↦ absurd h h1)]
-  have hv : (half : ℝ) = 1 / 2 := rfl
+    (binaryRelativeEntropy 0 pHalf).toReal = Real.log 2 := by
+  have h0 : pHalf ≠ 0 := ne_of_gt zero_lt_half
+  have h1 : pHalf ≠ 1 := ne_of_lt half_lt_one
+  rw [binaryRelativeEntropy_eq_ofReal 0 pHalf (fun h ↦ absurd h h0) (fun h ↦ absurd h h1)]
+  have hv : (pHalf : ℝ) = 1 / 2 := rfl
   have hz : ((0 : I) : ℝ) = 0 := rfl
   rw [hv, hz, ENNReal.toReal_ofReal (by norm_num [Real.log_nonneg])]
   norm_num
@@ -79,8 +77,8 @@ example (n : ℕ) : (pullCount 0 (klRun xs n) : ℝ) ≤ 2 + max (budget n) 0 / 
     intro s _ hlt
     rw [stackRate_xs_zero] at hlt
     exact lt_irrefl _ hlt
-  have h2 : (∑ s ∈ Ico 1 n, if stackRate 1 s xs < half then
-      Real.exp (s * (binaryRelativeEntropy (stackRate 1 s xs) half).toReal) else 0) = 0 := by
+  have h2 : (∑ s ∈ Ico 1 n, if stackRate 1 s xs < pHalf then
+      Real.exp (s * (binaryRelativeEntropy (stackRate 1 s xs) pHalf).toReal) else 0) = 0 := by
     refine sum_eq_zero fun s hs ↦ ?_
     simp [stackRate_xs_one (mem_Ico.1 hs).1, not_lt.2 half_lt_one.le]
   rw [h1, h2, toReal_binaryRelativeEntropy_zero_half] at h
@@ -129,8 +127,8 @@ example (n : ℕ) :
       apply Subtype.ext
       simp [stackRate, hh, ofCounts]
     simp [hr]
-  have hB : ∀ s ∈ Icc 1 n, (∫ x, (if stackRate 1 s x ≤ half then
-      Real.exp (s * (binaryRelativeEntropy (stackRate 1 s x) half).toReal) else 0)
+  have hB : ∀ s ∈ Icc 1 n, (∫ x, (if stackRate 1 s x ≤ pHalf then
+      Real.exp (s * (binaryRelativeEntropy (stackRate 1 s x) pHalf).toReal) else 0)
         ∂UCB.stackLaw (bernoulliBandit p01)) = 0 := by
     intro s hs
     refine integral_eq_zero_of_ae ?_

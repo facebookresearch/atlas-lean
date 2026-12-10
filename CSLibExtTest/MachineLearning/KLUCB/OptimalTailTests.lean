@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.KLUCB.OptimalTail
+import all CSLibExtTest.MachineLearning.KLUCB.BasicTests
 
 /-!
 # Tail sums on Bernoulli reward stacks: tests
@@ -28,19 +29,16 @@ open MeasureTheory Finset
 open Cslib.MachineLearning.KLUCB
 open MathlibExt.InformationTheory (binaryRelativeEntropy)
 
-/-- The probability `1/2`. -/
-noncomputable def half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
-
 /-- A single fair arm. -/
-noncomputable def fairArm : Fin 1 → unitInterval := fun _ ↦ half
+noncomputable def fairArm : Fin 1 → unitInterval := fun _ ↦ pHalf
 
 /-- A single arm with success probability `3/4`. -/
-noncomputable def threeQuarters : Fin 1 → unitInterval :=
-  fun _ ↦ ⟨3 / 4, by norm_num, by norm_num⟩
+noncomputable def threeQuarterArm : Fin 1 → unitInterval :=
+  fun _ ↦ pB
 
 /-- A single arm with success probability `1/4`. -/
 noncomputable def quarterArm : Fin 1 → unitInterval :=
-  fun _ ↦ ⟨1 / 4, by norm_num, by norm_num⟩
+  fun _ ↦ pA
 
 /-! ## The number of successes: `measureReal_stackHits_eq`, `integral_comp_stackHits` -/
 
@@ -48,65 +46,65 @@ noncomputable def quarterArm : Fin 1 → unitInterval :=
 example : (Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit fairArm)).real
     {x | stackHits 0 2 x = 1} = 1 / 2 := by
   rw [measureReal_stackHits_eq]
-  norm_num [fairArm, half]
+  norm_num [fairArm, pHalf]
 
 /-- Fair coin, two entries: the expected number of successes is `1`. -/
 example : ∫ x, (stackHits 0 2 x : ℝ)
     ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit fairArm) = 1 := by
   rw [integral_comp_stackHits _ 0 2 fun m ↦ (m : ℝ)]
-  norm_num [sum_range_succ, fairArm, half]
+  norm_num [sum_range_succ, fairArm, pHalf]
 
 /-! ## Below the success probability -/
 
 /-- The weight `1{p̂_s ≤ 1/2} e^{s d(p̂_s, 1/2)}` on the stack of arm `0`. -/
 noncomputable def weight (s : ℕ) (x : ℕ → Fin 1 → ℝ) : ℝ :=
-  if stackRate 0 s x ≤ half then
-    Real.exp (s * (binaryRelativeEntropy (stackRate 0 s x) half).toReal) else 0
+  if stackRate 0 s x ≤ pHalf then
+    Real.exp (s * (binaryRelativeEntropy (stackRate 0 s x) pHalf).toReal) else 0
 
-theorem half_lt_threeQuarters : half < threeQuarters 0 :=
-  Subtype.coe_lt_coe.mp (by norm_num [half, threeQuarters])
+theorem half_lt_threeQuarters : pHalf < threeQuarterArm 0 :=
+  Subtype.coe_lt_coe.mp (by norm_num [pHalf, threeQuarterArm, pB])
 
-theorem threeQuarters_ne_one : threeQuarters 0 ≠ 1 := fun h ↦ by
+theorem threeQuarters_ne_one : threeQuarterArm 0 ≠ 1 := fun h ↦ by
   have := congrArg Subtype.val h
-  norm_num [threeQuarters] at this
+  norm_num [threeQuarterArm, pB] at this
 
 /-- `integrable_exp_binaryRelativeEntropy_stackRate`: the weights at lengths `1` and `2` are
 integrable, so the expectation of their sum is the sum of their expectations. -/
 example : ∫ x, (weight 1 x + weight 2 x)
-      ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) =
-    ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) +
-      ∫ x, weight 2 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) :=
-  integral_add (integrable_exp_binaryRelativeEntropy_stackRate threeQuarters 0 half 1)
-    (integrable_exp_binaryRelativeEntropy_stackRate threeQuarters 0 half 2)
+      ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) =
+    ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) +
+      ∫ x, weight 2 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) :=
+  integral_add (integrable_exp_binaryRelativeEntropy_stackRate threeQuarterArm 0 pHalf 1)
+    (integrable_exp_binaryRelativeEntropy_stackRate threeQuarterArm 0 pHalf 2)
 
 /-- At length `1` the weight has positive expectation: the first entry fails with probability
 `1/4`, and then `p̂_1 = 0 ≤ 1/2`. -/
 theorem integral_weight_one_pos :
-    0 < ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) := by
-  have h := integral_comp_stackHits threeQuarters 0 1 fun m ↦ if ofCounts m 1 ≤ half then
-    Real.exp ((1 : ℕ) * (binaryRelativeEntropy (ofCounts m 1) half).toReal) else 0
-  have h0 : ofCounts 0 1 ≤ half := by
+    0 < ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) := by
+  have h := integral_comp_stackHits threeQuarterArm 0 1 fun m ↦ if ofCounts m 1 ≤ pHalf then
+    Real.exp ((1 : ℕ) * (binaryRelativeEntropy (ofCounts m 1) pHalf).toReal) else 0
+  have h0 : ofCounts 0 1 ≤ pHalf := by
     rw [← Subtype.coe_le_coe, coe_ofCounts (Nat.zero_le 1)]
-    norm_num [half]
+    norm_num [pHalf]
   refine lt_of_lt_of_le ?_ (le_of_eq h.symm)
   simp only [sum_range_succ, sum_range_zero]
   rw [ite_eq_left h0]
-  norm_num [threeQuarters]
+  norm_num [threeQuarterArm, pB]
   positivity
 
 /-- `integral_exp_binaryRelativeEntropy_stackRate_le` at length `1`: the expectation is positive
 and at most `2 e^{-d(1/2, 3/4)}`. -/
 example :
-    0 < ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) ∧
-      ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) ≤
-        ((1 : ℕ) + 1) * Real.exp (-(binaryRelativeEntropy half (threeQuarters 0)).toReal) ^ 1 :=
+    0 < ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) ∧
+      ∫ x, weight 1 x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) ≤
+        ((1 : ℕ) + 1) * Real.exp (-(binaryRelativeEntropy pHalf (threeQuarterArm 0)).toReal) ^ 1 :=
   ⟨integral_weight_one_pos, integral_exp_binaryRelativeEntropy_stackRate_le
     half_lt_threeQuarters threeQuarters_ne_one le_rfl⟩
 
 /-- `exists_sum_integral_exp_binaryRelativeEntropy_stackRate_le`: the partial sums of the
 expected weights are bounded, and every bound is positive. -/
 example : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∑ s ∈ Icc 1 n,
-    ∫ x, weight s x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarters) ≤ C := by
+    ∫ x, weight s x ∂Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit threeQuarterArm) ≤ C := by
   obtain ⟨C, hC⟩ :=
     exists_sum_integral_exp_binaryRelativeEntropy_stackRate_le half_lt_threeQuarters
       threeQuarters_ne_one
@@ -124,18 +122,18 @@ example : (Real.exp (1 / 2) + Real.exp (-(1 / 2))) / 2 ≤ Real.exp (1 / 8) := b
   rw [ProbabilityTheory.mgf, law_bernoulliBandit, mean_bernoulliBandit,
     ProbabilityTheory.integral_bernoulliMeasure] at h
   push_cast at h
-  norm_num [fairArm, half] at h ⊢
+  norm_num [fairArm, pHalf] at h ⊢
   linarith
 
-theorem quarter_lt_half : quarterArm 0 < half :=
-  Subtype.coe_lt_coe.mp (by norm_num [half, quarterArm])
+theorem quarter_lt_half : quarterArm 0 < pHalf :=
+  Subtype.coe_lt_coe.mp (by norm_num [pHalf, quarterArm, pA])
 
 /-- Arm with success probability `1/4`, two entries: `p̂_2 > 1/2` exactly when both entries are
 successes, which has probability `1/16`. -/
 theorem measureReal_half_lt_stackRate_two :
     (Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit quarterArm)).real
-      {x | half < stackRate 0 2 x} = 1 / 16 := by
-  have key : {x : ℕ → Fin 1 → ℝ | half < stackRate 0 2 x} = {x | stackHits 0 2 x = 2} := by
+      {x | pHalf < stackRate 0 2 x} = 1 / 16 := by
+  have key : {x : ℕ → Fin 1 → ℝ | pHalf < stackRate 0 2 x} = {x | stackHits 0 2 x = 2} := by
     ext x
     simp only [Set.mem_ofPred_eq]
     have hS := stackHits_le 0 2 x
@@ -152,12 +150,12 @@ theorem measureReal_half_lt_stackRate_two :
       rw [h]
       norm_num
   rw [key, measureReal_stackHits_eq]
-  norm_num [quarterArm]
+  norm_num [quarterArm, pA]
 
 /-- `measureReal_lt_stackRate_le` at length `2`: the overshoot probability `1/16` is at most
 `e^{-2 · 2 · (1/2 - 1/4)^2} = e^{-1/4}`. -/
 example : (1 : ℝ) / 16 ≤
-    Real.exp (-(2 * (((half : unitInterval) : ℝ) - (quarterArm 0 : ℝ)) ^ 2)) ^ 2 :=
+    Real.exp (-(2 * (((pHalf : unitInterval) : ℝ) - (quarterArm 0 : ℝ)) ^ 2)) ^ 2 :=
   measureReal_half_lt_stackRate_two.symm.le.trans
     (measureReal_lt_stackRate_le quarterArm 0 quarter_lt_half (by norm_num))
 
@@ -165,12 +163,12 @@ example : (1 : ℝ) / 16 ≤
 bounded, and every bound is at least `1/16`. -/
 example : ∃ C : ℝ, 1 / 16 ≤ C ∧ ∀ n : ℕ, ∑ s ∈ Icc 1 n,
     (Cslib.MachineLearning.UCB.stackLaw (bernoulliBandit quarterArm)).real
-      {x | half < stackRate 0 s x} ≤ C := by
+      {x | pHalf < stackRate 0 s x} ≤ C := by
   obtain ⟨C, hC⟩ := exists_sum_measureReal_lt_stackRate_le quarterArm 0 quarter_lt_half
   refine ⟨C, le_trans ?_ (hC 2), hC⟩
   rw [← measureReal_half_lt_stackRate_two]
   exact single_le_sum (f := fun s ↦ (Cslib.MachineLearning.UCB.stackLaw
-      (bernoulliBandit quarterArm)).real {x | half < stackRate 0 s x})
+      (bernoulliBandit quarterArm)).real {x | pHalf < stackRate 0 s x})
     (fun _ _ ↦ measureReal_nonneg) (by simp)
 
 /-! ## Axioms (beside the examples above) -/

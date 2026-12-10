@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.KLUCB.Policy
+import all CSLibExtTest.MachineLearning.KLUCB.BasicTests
 
 /-!
 # KL-UCB policy tests
@@ -35,47 +36,41 @@ open scoped ENNReal
 
 /-! ## The index -/
 
-/-- The success probability `1/2`. -/
-noncomputable def half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+theorem zero_le_half : (0 : unitInterval) ≤ pHalf := Subtype.coe_le_coe.1 (by norm_num [pHalf])
 
-/-- The success probability `3/4`. -/
-noncomputable def threeQuarters : unitInterval := ⟨3 / 4, by norm_num, by norm_num⟩
-
-theorem zero_le_half : (0 : unitInterval) ≤ half := Subtype.coe_le_coe.1 (by norm_num [half])
-
-theorem zero_le_threeQuarters : (0 : unitInterval) ≤ threeQuarters :=
-  Subtype.coe_le_coe.1 (by norm_num [threeQuarters])
+theorem zero_le_threeQuarters : (0 : unitInterval) ≤ pB :=
+  Subtype.coe_le_coe.1 (by norm_num [pB])
 
 theorem zero_ne_one' : (0 : unitInterval) ≠ 1 :=
   fun h ↦ absurd (congrArg Subtype.val h) (by norm_num)
 
 /-- `d(0, 1/2) = log 2`. -/
 theorem binaryRelativeEntropy_zero_half :
-    binaryRelativeEntropy 0 half = ENNReal.ofReal (Real.log 2) := by
-  rw [binaryRelativeEntropy_eq_ofReal 0 half (fun _ ↦ rfl)
-    (fun h ↦ absurd (congrArg Subtype.val h) (by norm_num [half]))]
+    binaryRelativeEntropy 0 pHalf = ENNReal.ofReal (Real.log 2) := by
+  rw [binaryRelativeEntropy_eq_ofReal 0 pHalf (fun _ ↦ rfl)
+    (fun h ↦ absurd (congrArg Subtype.val h) (by norm_num [pHalf]))]
   congr 1
-  norm_num [half]
+  norm_num [pHalf]
 
 /-- `d(0, 3/4) = log 4`. -/
 theorem binaryRelativeEntropy_zero_threeQuarters :
-    binaryRelativeEntropy 0 threeQuarters = ENNReal.ofReal (Real.log 4) := by
-  rw [binaryRelativeEntropy_eq_ofReal 0 threeQuarters (fun _ ↦ rfl)
-    (fun h ↦ absurd (congrArg Subtype.val h) (by norm_num [threeQuarters]))]
+    binaryRelativeEntropy 0 pB = ENNReal.ofReal (Real.log 4) := by
+  rw [binaryRelativeEntropy_eq_ofReal 0 pB (fun _ ↦ rfl)
+    (fun h ↦ absurd (congrArg Subtype.val h) (by norm_num [pB]))]
   congr 1
-  norm_num [threeQuarters]
+  norm_num [pB]
 
 theorem log_two_lt_log_four : Real.log 2 < Real.log 4 := Real.log_lt_log (by norm_num) (by norm_num)
 
 /-- `le_klIndex_of`: a tie at the threshold is included. With mean `0`, one sample and budget
 `log 2`, the point `1/2`, where `d(0, 1/2) = log 2`, is at most the index. -/
-example : half ≤ klIndex 0 1 (Real.log 2) :=
+example : pHalf ≤ klIndex 0 1 (Real.log 2) :=
   le_klIndex_of (by rw [binaryRelativeEntropy_zero_half, Nat.cast_one, one_mul])
 
 /-- `le_klIndex_iff`, both directions: `3/4` is at most the index for the budget `log 4`, and not
 for the budget `log 2`. -/
-example : threeQuarters ≤ klIndex 0 1 (Real.log 4) ∧
-    ¬ threeQuarters ≤ klIndex 0 1 (Real.log 2) := by
+example : pB ≤ klIndex 0 1 (Real.log 4) ∧
+    ¬ pB ≤ klIndex 0 1 (Real.log 2) := by
   refine ⟨(le_klIndex_iff zero_le_threeQuarters).2 ?_, fun h ↦ ?_⟩
   · rw [binaryRelativeEntropy_zero_threeQuarters, Nat.cast_one, one_mul]
   · have h' := (le_klIndex_iff zero_le_threeQuarters).1 h
@@ -85,7 +80,7 @@ example : threeQuarters ≤ klIndex 0 1 (Real.log 4) ∧
 
 /-- `klIndex_lt_iff`: above the threshold, `d(0, 3/4) = log 4 > log 2`, so the index for the budget
 `log 2` is below `3/4`. -/
-example : klIndex 0 1 (Real.log 2) < threeQuarters := by
+example : klIndex 0 1 (Real.log 2) < pB := by
   refine (klIndex_lt_iff zero_le_threeQuarters).2 ?_
   rw [binaryRelativeEntropy_zero_threeQuarters, Nat.cast_one, one_mul,
     ENNReal.ofReal_lt_ofReal_iff (Real.log_pos (by norm_num))]
@@ -108,12 +103,12 @@ example : klIndex (ofCounts 5 5) 5 (Real.log 2) = 1 := by
   rw [h, klIndex_one]
 
 /-- `klIndex_zero_samples`: with no sample the index is `1`, even for a negative budget. -/
-example : klIndex half 0 (-1) = 1 := klIndex_zero_samples half (-1)
+example : klIndex pHalf 0 (-1) = 1 := klIndex_zero_samples pHalf (-1)
 
 /-- `le_klIndex` and `klIndex_le_of_forall`: with one sample and a negative budget, only the mean
 itself is within the budget, and the index is the mean `1/2`. -/
-example : klIndex half 1 (-1) = half := by
-  refine le_antisymm (klIndex_le_of_forall fun q hq ↦ ?_) (le_klIndex half 1 (-1))
+example : klIndex pHalf 1 (-1) = pHalf := by
+  refine le_antisymm (klIndex_le_of_forall fun q hq ↦ ?_) (le_klIndex pHalf 1 (-1))
   rw [Nat.cast_one, one_mul, ENNReal.ofReal_of_nonpos (by norm_num), nonpos_iff_eq_zero,
     binaryRelativeEntropy_eq_zero_iff] at hq
   exact hq.symm.le

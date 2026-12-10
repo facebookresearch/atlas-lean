@@ -28,6 +28,9 @@ namespace CSLibExtTest.MachineLearning.KLUCB
 
 /-! ### Counts and rates -/
 
+/-- A fair conversion probability, shared by the numerical examples. -/
+noncomputable def pHalf : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+
 /-- `ofCounts`: no samples give rate `0`. -/
 example : ofCounts 0 0 = 0 := by ext; norm_num [ofCounts]
 
