@@ -1,14 +1,14 @@
 # Kramers–Kronig dispersion relations
 
-For a causal real-response susceptibility $\hat\chi(\omega)$ holomorphic on $\operatorname{Im}\omega > 0$ with algebraic decay at infinity and Hölder continuity on $\mathbb{R}$, the real and imaginary parts form a Hilbert-transform pair determining dispersion completely from absorption and vice versa.
+For a causal real-response susceptibility `$\hat\chi(\omega)$` holomorphic on `$\operatorname{Im}\omega > 0$` with algebraic decay at infinity and Hölder continuity on `$\mathbb{R}$`, the real and imaginary parts form a Hilbert-transform pair determining dispersion completely from absorption and vice versa.
 
-**Theorem (Kramers–Kronig).** Let $\hat\chi : \overline{\mathbb{C}}_+ \to \mathbb{C}$ be holomorphic on $\mathbb{C}_+ = \{\operatorname{Im}\omega > 0\}$, continuous on $\overline{\mathbb{C}}_+$, and satisfy:
+**Theorem (Kramers–Kronig).** Let `$\hat\chi : \overline{\mathbb{C}}_+ \to \mathbb{C}$` be holomorphic on `$\mathbb{C}_+ = \{\operatorname{Im}\omega > 0\}$`, continuous on `$\overline{\mathbb{C}}_+$`, and satisfy:
 
-- crossing symmetry $\hat\chi(-\bar\omega) = \overline{\hat\chi(\omega)}$ on $\overline{\mathbb{C}}_+$;
-- power-law decay $|\hat\chi(\omega)| \le C(1 + |\omega|)^{-\alpha}$ on $\overline{\mathbb{C}}_+$ for some constants $C > 0$ and $\alpha > 0$; and
-- local Hölder continuity of $\hat\chi|_{\mathbb{R}}$ near $\omega \in \mathbb{R}$ (with exponent $\beta \in (0, 1]$).
+- crossing symmetry `$\hat\chi(-\bar\omega) = \overline{\hat\chi(\omega)}$` on `$\overline{\mathbb{C}}_+$`;
+- power-law decay `$|\hat\chi(\omega)| \le C(1 + |\omega|)^{-\alpha}$` on `$\overline{\mathbb{C}}_+$` for some constants `$C > 0$` and `$\alpha > 0$`; and
+- local Hölder continuity of `$\hat\chi|_{\mathbb{R}}$` near each `$\omega \in \mathbb{R}$` (with an exponent `$\beta \in (0, 1]$` that may depend on `$\omega$`).
 
-Then at every real frequency $\omega \in \mathbb{R}$, the Cauchy principal-value integrals in the next two displays converge and satisfy the **Kramers–Kronig relations**:
+Then at every real frequency `$\omega \in \mathbb{R}$`, the Cauchy principal-value integrals in the next two displays converge and satisfy the **Kramers–Kronig relations**. Each `$\mathrm{P.V.}$` integral is the joint limit as `$\varepsilon \to 0^+$` and `$R \to \infty$` with the singularity excluded; the half-line integrals exclude `$(|\omega|-\varepsilon, |\omega|+\varepsilon)$` from `$[0, R]$` (at `$\omega = 0$`, the improper integral over `$[\varepsilon, R]$`):
 
 $$
 \operatorname{Re}\hat\chi(\omega) = \frac{1}{\pi}\,\mathrm{P.V.}\int_{-\infty}^{\infty} \frac{\operatorname{Im}\hat\chi(\omega')}{\omega' - \omega}\,d\omega' = \frac{2}{\pi}\,\mathrm{P.V.}\int_0^{\infty} \frac{\omega'\,\operatorname{Im}\hat\chi(\omega')}{\omega'^2 - \omega^2}\,d\omega',
@@ -18,27 +18,25 @@ $$
 \operatorname{Im}\hat\chi(\omega) = -\frac{1}{\pi}\,\mathrm{P.V.}\int_{-\infty}^{\infty} \frac{\operatorname{Re}\hat\chi(\omega')}{\omega' - \omega}\,d\omega'.
 $$
 
-For $\omega \neq 0$ the principal-value integral in the half-line form of the second relation also converges, and
+For `$\omega \neq 0$` the principal-value integral in the half-line form of the second relation also converges, and
 
 $$
 \operatorname{Im}\hat\chi(\omega) = -\frac{2\omega}{\pi}\,\mathrm{P.V.}\int_0^{\infty} \frac{\operatorname{Re}\hat\chi(\omega')}{\omega'^2 - \omega^2}\,d\omega'.
 $$
 
-In particular, in any passive medium with $\operatorname{Im}\hat\chi(\omega') \ge 0$ for $\omega' > 0$, setting $\omega = 0$ yields the static-susceptibility sum rule (assuming integrability near $0$):
+In particular, in any passive medium with `$\operatorname{Im}\hat\chi(\omega') \ge 0$` for `$\omega' > 0$`, setting `$\omega = 0$` yields the static-susceptibility sum rule (assuming integrability near `$0$`):
 
 $$
 \hat\chi(0) = \frac{2}{\pi}\int_0^\infty \frac{\operatorname{Im}\hat\chi(\omega')}{\omega'}\,d\omega' \ge 0.
 $$
 
-## Context
+## Expansion
 
-Universal consequence of causality in optics, electrodynamics, acoustics, and condensed-matter response theory: frequency-dependent dispersion ($\operatorname{Re}\hat\chi$) and absorption ($\operatorname{Im}\hat\chi$) cannot be prescribed independently.
-
-## Depends on
+Statement prerequisites:
 
 - [Upper-half-plane analyticity of a causal linear susceptibility](causal-linear-susceptibility-analyticity.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Upper-half-plane analyticity of a causal linear susceptibility](causal-linear-susceptibility-analyticity.md)
 

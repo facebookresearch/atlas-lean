@@ -32987,6 +32987,7 @@
   "WantedExt/Physics/FieldFeynmanHardScatteringWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/Physics/FirstOrderTransitionProbabilityWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FreezingSuperhorizonModesWanted": {"to": "Physics/physical-cosmology", "title": "The expanding universe", "folder": "expanding-universe"},
+  "WantedExt/Physics/KramersKronigWanted": {"to": "Physics/fields-electromagnetism", "title": "Causality, dispersion relations and electromagnetic scattering", "folder": "causality-and-dispersion-relations"},
   "WantedExt/Physics/LocalEntropyBalanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Linear irreversible transport and Onsager reciprocal relations", "folder": "linear-irreversible-transport-and-onsager"},
   "WantedExt/Physics/MinimumImageCutoffWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Interatomic pair potentials"},
   "WantedExt/Physics/PoinsotPolhodeWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control", "folder": "spacecraft-attitude-dynamics-and-control"},
