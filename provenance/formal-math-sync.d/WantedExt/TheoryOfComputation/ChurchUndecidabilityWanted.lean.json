@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de48eb3266e4496914d2b397ce71a45efca1df1c0b99f2eed9a820fcf2402ecc", "rationale": "Import the definitions from their new proved module after their move out of the wanted module; the statements are unchanged.", "upstream_sha256": "62f6bd71296a23e0b9446d53dd7e7a9377f9d889c96a099c63260ff57cb716eb"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/GodelSecondIncompletenessWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75bbec56403e46e147d07c3ea1d3511b65a35cfd63fd0144c7082d9af102bafb", "rationale": "Import the definitions from their new proved module after their move out of the wanted module; the statements are unchanged.", "upstream_sha256": "4ae290156d01eb46c166b25532b95e9bf5c2456454dc11d1eb786c37d28450ab"}
+  ]
+}

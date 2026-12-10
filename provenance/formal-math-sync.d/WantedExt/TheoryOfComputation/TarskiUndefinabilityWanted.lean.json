@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/TarskiUndefinabilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77b45c8dee7f110cdbee5bcabf2203b4d65270dfa26b68c8b91b4b2037e4e056", "rationale": "Import the definitions from their new proved module after their move out of the wanted module; the statements are unchanged.", "upstream_sha256": "fff916c126a128a90ece3388976e61f552da6ddf088da0ccc33573115ba15a53"}
+  ]
+}
