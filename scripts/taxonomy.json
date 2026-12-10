@@ -26264,6 +26264,7 @@
   "WantedExt/Biology/ShortestPathCountWanted": {"to": "Biology/bioinformatics", "title": "Shortest-path counting in probabilistic networks"},
   "WantedExt/Biology/SibPairHasemanElstonWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/SignChangingDiffusionWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
+  "WantedExt/Biology/SignConstrainedSegmentationWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Breakpoint refinement and conflict-free synteny blocks"},
   "WantedExt/Biology/SignCriterionToricSteadyStatesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
   "WantedExt/Biology/SingleMarkerIBDLodWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/SinglePeakSIRWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
