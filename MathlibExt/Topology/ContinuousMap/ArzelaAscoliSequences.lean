@@ -67,7 +67,7 @@ bounded: for every $x \in X$ there is a real $M_x$ with $\|f_n(x)\| \le M_x$ for
 there are indices $n_1 < n_2 < \cdots$ and a function $g \colon X \to E$ such that
 $f_{n_k}(x) \to g(x)$ as $k \to \infty$ for every $x \in X$.
 
-Lebl, Basic Analysis II, v6.3, Proposition 11.6.5, §11.6, p. 172, for $E = \mathbb{C}$; the
+Source: Lebl, Basic Analysis II, v6.3, Proposition 11.6.5, §11.6, p. 172, for $E = \mathbb{C}$; the
 statement for a general $E$ with compact closed balls is derived here. -/
 theorem exists_subseq_tendsto_of_countable [Countable X] [NormedAddCommGroup E] [ProperSpace E]
     (f : ℕ → X → E) (hf : ∀ x, ∃ M : ℝ, ∀ n, ‖f n x‖ ≤ M) :
@@ -90,8 +90,8 @@ $d(g(x), f_n(x)) < \varepsilon$ for all $n \ge N$ and all $x \in X$. Then the se
 uniformly equicontinuous: for every $\varepsilon > 0$ there is $\delta > 0$ such that
 $d(f_n(x), f_n(y)) < \varepsilon$ for all $n$ and all $x, y \in X$ with $d(x, y) < \delta$.
 
-Lebl, Basic Analysis II, v6.3, Proposition 11.6.7, §11.6, p. 173, for $X$ a compact metric space
-and $E = \mathbb{C}$; the statement for pseudometric $X$ and $E$ is derived here. -/
+Source: Lebl, Basic Analysis II, v6.3, Proposition 11.6.7, §11.6, p. 173, for $X$ a compact metric
+space and $E = \mathbb{C}$; the statement for pseudometric $X$ and $E$ is derived here. -/
 theorem uniformEquicontinuous_of_tendstoUniformly [PseudoMetricSpace X] [CompactSpace X]
     [PseudoMetricSpace E] (f : ℕ → X → E) (hf : ∀ n, Continuous (f n)) (g : X → E)
     (hfg : TendstoUniformly f g atTop) : UniformEquicontinuous f := by
@@ -139,10 +139,9 @@ such that
 Then the sequence is uniformly bounded: there is a real $M$ with $\|f_n(x)\| \le M$ for all $n$
 and all $x \in X$.
 
-This is the first assertion of Lebl, Basic Analysis II, v6.3, Theorem 11.6.9 (Arzelà–Ascoli),
-§11.6, p. 174, stated there for continuous $f_n \colon X \to \mathbb{C}$ on a compact metric
-space $X$. Each $f_n$ is continuous by uniform equicontinuity, so continuity is not assumed
-separately; the statement for pseudometric $X$ and seminormed $E$ is derived here. -/
+Source: Lebl, Basic Analysis II, v6.3, Theorem 11.6.9 (Arzelà–Ascoli), first assertion, §11.6, p.
+174, stated there for continuous $f_n \colon X \to \mathbb{C}$ on a compact metric space $X$; the
+statement for pseudometric $X$ and seminormed $E$ is derived here. -/
 theorem exists_norm_le_of_uniformEquicontinuous [PseudoMetricSpace X] [CompactSpace X]
     [SeminormedAddCommGroup E] (f : ℕ → X → E) (hb : ∀ x, ∃ M : ℝ, ∀ n, ‖f n x‖ ≤ M)
     (he : UniformEquicontinuous f) : ∃ M : ℝ, ∀ n x, ‖f n x‖ ≤ M := by
@@ -175,9 +174,8 @@ for all $n$ and all $x \in X$, and it has a uniformly convergent subsequence: th
 $n_1 < n_2 < \cdots$ and a function $g \colon X \to E$ such that for every $\varepsilon > 0$
 there is $K$ with $\|g(x) - f_{n_k}(x)\| < \varepsilon$ for all $k \ge K$ and all $x \in X$.
 
-Lebl, Basic Analysis II, v6.3, Theorem 11.6.9 (Arzelà–Ascoli), §11.6, p. 174, stated there for
-continuous $f_n \colon X \to \mathbb{C}$ on a compact metric space $X$. Each $f_n$ is continuous
-by uniform equicontinuity, so continuity is not assumed separately; the statement for
+Source: Lebl, Basic Analysis II, v6.3, Theorem 11.6.9 (Arzelà–Ascoli), §11.6, p. 174, stated there
+for continuous $f_n \colon X \to \mathbb{C}$ on a compact metric space $X$; the statement for
 pseudometric $X$ and general $E$ with compact closed balls is derived here. -/
 theorem arzela_ascoli_seq [PseudoMetricSpace X] [CompactSpace X] [NormedAddCommGroup E]
     [ProperSpace E] (f : ℕ → X → E) (hb : ∀ x, ∃ M : ℝ, ∀ n, ‖f n x‖ ≤ M)
@@ -221,9 +219,9 @@ equicontinuous: for every $\varepsilon > 0$ there is $\delta > 0$ with
 $\|f(x) - f(y)\| < \varepsilon$ for all $f \in S$ and all $x, y \in X$ with $d(x, y) < \delta$.
 Then $S$ is compact.
 
-Lebl, Basic Analysis II, v6.3, Corollary 11.6.10, §11.6, p. 175, for $X$ a compact metric space
-and $E = \mathbb{C}$; the statement for pseudometric $X$ and general $E$ with compact closed balls
-is derived here. -/
+Source: Lebl, Basic Analysis II, v6.3, Corollary 11.6.10, §11.6, p. 175, for $X$ a compact metric
+space and $E = \mathbb{C}$; the statement for pseudometric $X$ and general $E$ with compact closed
+balls is derived here. -/
 theorem isCompact_of_isClosed_of_isBounded_of_uniformEquicontinuous [PseudoMetricSpace X]
     [CompactSpace X] [NormedAddCommGroup E] [ProperSpace E] (S : Set C(X, E)) (hc : IsClosed S)
     (hb : Bornology.IsBounded S) (he : UniformEquicontinuous ((↑) : S → X → E)) :
@@ -272,9 +270,9 @@ of the functions on $[a, b]$ matter. When $a = b$ the differentiability conditio
 choice of the $f'_n$, and when $a > b$ there is no point $x_0 \in [a, b]$, so the hypotheses
 cannot all hold.
 
-Lebl, Basic Analysis II, v6.3, Corollary 11.6.11, §11.6, p. 175, for differentiable
-$f_n \colon [a, b] \to \mathbb{C}$; the statement for a general $E$ with compact closed balls is
-derived here. -/
+Source: Lebl, Basic Analysis II, v6.3, Corollary 11.6.11, §11.6, p. 175, for differentiable $f_n
+\colon [a, b] \to \mathbb{C}$; the statement for a general $E$ with compact closed balls is derived
+here. -/
 theorem exists_subseq_tendstoUniformlyOn_of_hasDerivWithinAt [NormedAddCommGroup E]
     [NormedSpace ℝ E] [ProperSpace E] {a b : ℝ} (f f' : ℕ → ℝ → E)
     (hf : ∀ n, ∀ x ∈ Icc a b, HasDerivWithinAt (f n) (f' n x) (Icc a b) x)
