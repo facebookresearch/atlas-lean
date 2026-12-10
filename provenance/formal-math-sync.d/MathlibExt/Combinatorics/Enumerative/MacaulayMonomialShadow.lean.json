@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/MacaulayMonomialShadow.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a38ed53247dbf01caeeb40a495bb2d5dc4c0e2db2f93da84806e6acbe0cefcc3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also makes the binomial-cascade existence lemma public as exists_strictMono_eq_sum_choose (formerly the private mms_exists_rep), so that MathlibExt/RingTheory/ProjectiveHilbertGrowth.lean reuses it instead of restating the proof (#2194 follow-up). Also: proof refactor — factor strict-cascade bound in Macaulay monomial shadow (quality pass); no statement or docstring changes.", "upstream_sha256": "81c7d18850d287da87138e58d96abb8dcc01606f8056223cf7ac0dfb3819cea8"}
+  ]
+}
