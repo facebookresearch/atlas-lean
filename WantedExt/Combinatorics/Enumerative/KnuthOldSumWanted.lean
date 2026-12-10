@@ -38,6 +38,7 @@ public import MathlibExt.Combinatorics.Enumerative.KnuthTwoParameterGammaBinomia
 public import MathlibExt.Combinatorics.Enumerative.KnuthReciprocalGammaBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformOddLeft
 public import MathlibExt.Combinatorics.Enumerative.ShiftedCentralBinomialTransform
+public import MathlibExt.Combinatorics.Enumerative.KnuthOldSumSumGammaBinomShiftOfBinomialPolyIdentity
 
 /-!
 # Knuth's old sum, generalizations and related sums
@@ -105,41 +106,6 @@ public theorem_wanted sum_neg_one_pow_choose_gammaBinom_complement (n : ℕ) (v 
 
 /-! ## Identities attached to a polynomial identity
 `∑_{k=s}^n f(k) (1+t)^{p(k)} = ∑_{k=m}^r g(k) t^{q(k)}` (equation (28)) -/
-
-/-- **Shifted central binomial transform of a polynomial identity, dual form.** Let
-$s, n, m, r$ be natural numbers, $f, g : \mathbb{N} \to \mathbb{C}$ and
-$p, q : \mathbb{N} \to \mathbb{N}$ such that
-$\sum_{k=s}^{n} f(k) (1+t)^{p(k)} = \sum_{k=m}^{r} g(k) t^{q(k)}$ for every complex $t$, and
-let $u, v$ be complex numbers with $\operatorname{Re} v > -1$,
-$\operatorname{Re}(2(u-p(j))+v) > -1$ for $s \le j \le n$ and
-$\operatorname{Re}(2(u-q(j))+v) > -1$ for $m \le j \le r$. Then
-
-$$
-\sum_{k=m}^{r} (-1)^{q(k)} g(k)\, 2^{2q(k)} \binom{2(u-q(k))+v}{(2(u-q(k))+v)/2}
-\binom{u-q(k)+v}{v/2}^{-1}
-= \binom{v}{v/2}^{-1} \sum_{k=s}^{n} (-1)^{p(k)} f(k) \binom{2(u-p(k))+v}{(2(u-p(k))+v)/2}
-\binom{2p(k)+v}{(2p(k)+v)/2} \binom{u+v}{(2p(k)+v)/2}^{-1},
-$$
-
-where $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$ is the generalized binomial
-coefficient of complex numbers $a, b$.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 8 (`integers-2026-A19-thm-8`). -/
-public theorem_wanted sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r : ℕ)
-    (f g : ℕ → ℂ) (p q : ℕ → ℕ)
-    (hP : ∀ t : ℂ, ∑ k ∈ Icc s n, f k * (1 + t) ^ p k = ∑ k ∈ Icc m r, g k * t ^ q k)
-    (u v : ℂ) (hv : -1 < v.re) (hp : ∀ j ∈ Icc s n, -1 < (2 * (u - p j) + v).re)
-    (hq : ∀ j ∈ Icc m r, -1 < (2 * (u - q j) + v).re) :
-    ∑ k ∈ Icc m r,
-        (-1) ^ q k * g k * 2 ^ (2 * q k) *
-          gammaBinom (2 * (u - q k) + v) ((2 * (u - q k) + v) / 2) *
-          (gammaBinom (u - q k + v) (v / 2))⁻¹ =
-      (gammaBinom v (v / 2))⁻¹ *
-        ∑ k ∈ Icc s n,
-          (-1) ^ p k * f k * gammaBinom (2 * (u - p k) + v) ((2 * (u - p k) + v) / 2) *
-            gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
-            (gammaBinom (u + v) ((2 * p k + v) / 2))⁻¹
 
 /-! ## Polynomial identities -/
 
