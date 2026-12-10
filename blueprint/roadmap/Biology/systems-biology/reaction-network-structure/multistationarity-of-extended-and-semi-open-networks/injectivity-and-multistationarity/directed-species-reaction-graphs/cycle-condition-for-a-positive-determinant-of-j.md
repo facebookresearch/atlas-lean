@@ -1,0 +1,19 @@
+# Cycle condition for a positive determinant of -J
+
+This page is about the determinant of the negated Jacobian of a reaction system with non-autocatalytic kinetics. It asks which conditions on the cycles of the directed species-reaction graph of the negated Jacobian, and on its stoichiometric terms, fix the sign of this determinant at all positive concentrations.
+
+**Setting.** A reaction system $\dot{\vec x}=\vec N\vec v(\vec x)$ has $n$ species, $r$ reactions, stoichiometric matrix $\vec N$ and rate laws $\vec v$. Here $x_i$ is the concentration of species $S_i$, and $\vec x>0$ means that all concentrations are positive. Throughout, all reactions are irreversible and each species occurs on at most one side of each reaction (reactions such as $A+B\to2A$ are excluded). Kinetics is *non-autocatalytic* (NAC) if $\partial v_j/\partial x_i>0$ when species $S_i$ is a substrate of reaction $R_j$ and all concentrations are positive, and $\partial v_j/\partial x_i\equiv0$ otherwise (mass action and Michaelis-Menten are NAC). The Jacobian is $\vec J=\vec N\,\partial\vec v/\partial\vec x$.
+
+**DSR graph.** The *directed species-reaction graph* $G$ is bipartite on species vertices $V_S$ and reaction vertices $V_R$ with *rate edges* $S_i\to R_j$ labelled $\partial v_j/\partial x_i$ (when not identically zero) and *stoichiometric edges* $R_j\to S_i$ labelled $N_{ij}$ (when nonzero). Let $G(-\vec J)$ be the DSR graph of $-\vec J = (-\vec N)\,\partial\vec v/\partial\vec x$, i.e. $G$ with every stoichiometric label $N_{ij}$ replaced by $-N_{ij}$, and take all weights, signs and stoichiometric terms in $G(-\vec J)$. For a sub-graph $H$, the weight $\lambda(H)$ is the product of the labels of all its edges and $\lambda_{RS}(H)$ is the product of the labels of its stoichiometric edges. A *species-line-graph* $L$ is a union of vertex-disjoint cycles of $G(-\vec J)$ covering every species vertex once, and $\sigma(L)=(-1)^{\#\text{even cycles}}$, where a cycle is even if it has an even number of species vertices. Two species-line-graphs are *compatible* if they use the same rate edges; for a compatibility class $[L]$ the *stoichiometric term* is the constant $\Lambda([L])=\sum_{L'\in[L]}\sigma(L')\lambda_{RS}(L')$.
+
+**Cycles.** For a cycle $C$ of $G(-\vec J)$, $\sigma(C) = -1$ if $C$ has an even number of species vertices and $+1$ otherwise; $C$ is a *positive cycle* if $\sigma(C)\lambda(C) > 0$ and a *negative cycle* if $\sigma(C)\lambda(C) < 0$ (for NAC kinetics this sign does not depend on $\vec x > 0$, by [Sign-definite sub-graphs of the DSR graph](sign-definite-sub-graphs-of-the-dsr-graph.md)). Let $L_C$ be the sub-graph obtained from $C$ by replacing each 2-path $S \to R \to S'$ of $C$ by $S \to R \to S$; then $C$ is *dominated* by $L_C$ if $\lambda_{RS}(L_C) \ge |\lambda_{RS}(C)|$.
+
+**Theorem.** Then, for NAC kinetics, $\det(-\vec J)>0$ for all $\vec x>0$ provided (a) at least one stoichiometric term is positive, (b) every cycle $C$ is either a positive cycle or dominated by $L_C$, and (c) no two negative cycles intersect along a path starting in $V_S$ and ending in $V_R$.
+
+## Expansion
+
+When, in every species-line-graph of a class, every negative cycle $C$ is dominated by $L_C$ (as condition (b) guarantees), a negative stoichiometric term requires two negative cycles, in species-line-graphs of that class, whose intersection consists of paths from $V_S$ to $V_R$ (Theorem 6.13); so (b) and (c) together make every stoichiometric term non-negative, and (a) makes one of them positive.
+
+## Sources
+
+- Hans-Michael Kaltenbach, "A Unified View on Bipartite Species-reaction Graphs and Their Relation to Interaction Graphs and Qualitative Dynamics of Chemical Reaction Networks", Electronic Notes in Theoretical Computer Science 350 (2020), 73–90, <https://doi.org/10.1016/j.entcs.2020.06.005>; numbering as in arXiv:1210.0320: Corollary 6.14.
