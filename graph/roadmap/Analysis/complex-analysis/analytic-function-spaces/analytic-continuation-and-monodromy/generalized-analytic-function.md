@@ -1,12 +1,13 @@
 # Generalized analytic function on a plane region
 
-Let $U$ be an open connected subset of $\mathbb C$. Declare two function elements in $U$ equivalent when they can be joined by a chain of direct analytic continuations in $U$. A generalized analytic function on $U$ is an entire equivalence class $\Phi$ for this relation whose discs cover $U$: for every $z\in U$ there is some $(f,D)\in\Phi$ with $z\in D$.
+Let $U$ be a plane region. A *generalized analytic function* on $U$ is an equivalence class $\Phi$ of function elements for analytic continuation by chains in $U$, with the additional requirement that the discs of its members cover $U$.
 
 ## Depends on
 
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Holomorphic function element](holomorphic-function-element.md)
 - [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
+- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
 - [Quotient set: the set of equivalence classes](../../../../SetTheory/sets-functions-relations/quotient-set.md)
 
 ## Sources
