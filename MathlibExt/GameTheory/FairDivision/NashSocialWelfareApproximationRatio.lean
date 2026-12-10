@@ -19,18 +19,22 @@ namespace MathlibExt.GameTheory.FairDivision.Indivisible
 
 /-- **Nash social welfare for additive valuations.** For $n>0$ agents and finitely many goods,
 raise the product of the sums of the item values in the agents' respective bundles to the
-real power $1/n$. For nonnegative item values this is their geometric-mean welfare
-(E. Lee, *APX-hardness of maximizing Nash social welfare with indivisible items*,
-arXiv:1507.01159v1, §1). -/
+real power $1/n$.
+For nonnegative item values this is the geometric mean of the agents' bundle values.
+
+Source: E. Lee, *APX-hardness of maximizing Nash social welfare with indivisible items*,
+arXiv:1507.01159v1, §1 (additive objective). -/
 noncomputable def nashSocialWelfare {ι γ : Type*} [Fintype ι] [Nonempty ι]
     [Fintype γ] [DecidableEq ι] (v : ι → γ → ℝ) (A : γ → ι) : ℝ :=
   Real.rpow (nashWelfare v A) (1 / (Fintype.card ι : ℝ))
 
 /-- **Nash social welfare for bundle valuations.** For $n>0$ agents, finitely many goods,
 and bundles $X_i$ partitioning the goods, raise the product of the values $v_i(X_i)$ to
-the real power $1/n$. For nonnegative values this is the geometric mean of the agents'
-bundle values (W. Li and J. Vondrák, *A constant-factor approximation algorithm for Nash
-Social Welfare with submodular valuations*, arXiv:2103.10536v2, §2). -/
+the real power $1/n$.
+For nonnegative values this is the geometric mean of the agents' bundle values.
+
+Source: W. Li and J. Vondrák, *A constant-factor approximation algorithm for Nash Social Welfare
+with submodular valuations*, arXiv:2103.10536v2, §2 (bundle objective). -/
 noncomputable def bundleNashSocialWelfare {ι γ : Type*} [Fintype ι] [Nonempty ι]
     [Fintype γ] [DecidableEq ι] (v : ι → Finset γ → ℝ) (A : γ → ι) : ℝ :=
   Real.rpow (∏ i, v i (bundle A i)) (1 / (Fintype.card ι : ℝ))
