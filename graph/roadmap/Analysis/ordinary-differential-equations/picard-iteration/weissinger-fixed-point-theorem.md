@@ -8,6 +8,12 @@ where $(\theta_n)_{n \ge 1}$ are nonnegative real numbers with $\sum_{n=1}^{\inf
 
 $$\|K^n(x) - \bar x\| \le \Big( \sum_{j=n}^{\infty} \theta_j \Big) \|K(x) - x\|.$$
 
+## Depends on
+
+- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
+- [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
+- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+
 ## Related topics
 
 - [Banach contraction principle](../../fixed-point-theory/banach-contraction-principle/README.md)

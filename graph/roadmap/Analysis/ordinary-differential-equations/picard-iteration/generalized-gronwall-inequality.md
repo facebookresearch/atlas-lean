@@ -1,6 +1,6 @@
 # Generalized Gronwall inequality
 
-Let $T > 0$ and let $\psi, \alpha, \beta : [0, T] \to \mathbb{R}$ be continuous with $\beta(t) \ge 0$ for all $t$. Suppose that
+Let $T \ge 0$ and $\psi, \alpha, \beta : [0, T] \to \mathbb{R}$, with $\beta \ge 0$, and suppose the integrals below exist as finite integrals. Assume that
 
 $$\psi(t) \le \alpha(t) + \int_0^t \beta(s) \psi(s) \, ds \qquad \text{for all } t \in [0, T].$$
 
@@ -11,6 +11,15 @@ $$\psi(t) \le \alpha(t) + \int_0^t \alpha(s) \beta(s) \exp\Big( \int_s^t \beta(r
 If moreover $\alpha$ is nondecreasing ($\alpha(s) \le \alpha(t)$ for $s \le t$), then
 
 $$\psi(t) \le \alpha(t) \exp\Big( \int_0^t \beta(s) \, ds \Big) \qquad \text{for all } t \in [0, T].$$
+
+## Depends on
+
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 
 ## Related topics
 
