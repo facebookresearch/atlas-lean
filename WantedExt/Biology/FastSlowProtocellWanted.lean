@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Dynamics.FastSlowProtocell
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -32,11 +33,6 @@ selection relative to the Hölder exponent of the initial data near the all-slow
 namespace WantedExt.Biology.FastSlowProtocellWanted
 
 open Filter MeasureTheory Set
-
-/-- Protocell-level reproduction rate for the fast–slow model:
-`G_FS(x) = x - η * x ^ 2`, where `x ∈ [0, 1]` is the slow-gene fraction of a protocell
-and `η ∈ [0, 1]` tunes complementarity between the gene types. -/
-def fastSlowFitness (η x : ℝ) : ℝ := x - η * x ^ 2
 
 /-- Hölder exponent of the initial measure `μ₀` near the all-slow composition `x = 1`:
 `θ = inf {Θ ≥ 0 : lim_{x → 0⁺} μ₀([1 - x, 1]) / x ^ Θ = C_Θ for some C_Θ ∈ (0, ∞)}`,
@@ -62,12 +58,6 @@ def IsProtocellSolution (s η lam : ℝ) (μ₀ : Measure ℝ) (μ : ℝ → Mea
       (∫ x, (-s * x * (1 - x) * deriv φ x +
         lam * (fastSlowFitness η x - ∫ y, fastSlowFitness η y ∂μ t) * φ x) ∂μ t)
       (Set.Ici 0) t
-
-/-- Unnormalized steady-state density for the fast–slow protocell PDE:
-`x ^ ((λ / s) * (1 - η) - θ - 1) * (1 - x) ^ (θ - 1) * exp(-λ * η * x / s)`. -/
-noncomputable def protocellSteadyDensity (s η lam θ x : ℝ) : ℝ :=
-  Real.rpow x ((lam / s) * (1 - η) - θ - 1) *
-    Real.rpow (1 - x) (θ - 1) * Real.exp (-(lam * η * x / s))
 
 /-- Normalizing constant
 `Z̃ = ∫₀¹ x ^ ((λ / s) * (1 - η) - θ - 1) * (1 - x) ^ (θ - 1) * exp(-λ * η * x / s) dx`,
