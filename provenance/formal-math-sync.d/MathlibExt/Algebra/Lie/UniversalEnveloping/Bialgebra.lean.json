@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Lie/UniversalEnveloping/Bialgebra.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb16ec7c84b600dc82f00e023040acf68ca40ec2b5c49180bb9ba0c7e7e82818", "rationale": "Retain the general tensor, enveloping bialgebra or comonoid API with mathematical Atlas documentation and original author/license notices. Arbitrary-ring hypotheses, coefficient and diagram universes, and actual tensor and functor maps are preserved; this packet changes only the documented set-image and typed client proof boundaries."}
-  ]
-}

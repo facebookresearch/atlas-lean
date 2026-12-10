@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Monoidal/PointedComonFunctor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "714f6e2e3e3a8d24478059d9e1e41cbd7db1c06a8cdb0de82a1361987e8e5ade", "rationale": "Retain the general tensor, enveloping bialgebra or comonoid API with mathematical Atlas documentation and original author/license notices. Arbitrary-ring hypotheses, coefficient and diagram universes, and actual tensor and functor maps are preserved; this packet changes only the documented set-image and typed client proof boundaries.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "02bb58ddfb44528e62878d5532cf7946c81f3c50d49d87a78574bee3cd9bc69e"}
-  ]
-}

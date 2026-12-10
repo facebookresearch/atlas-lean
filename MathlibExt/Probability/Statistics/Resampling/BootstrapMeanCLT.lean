@@ -327,6 +327,22 @@ private lemma abs_bootstrapRow_point_le (x : ℕ → ℝ) {n : ℕ} (hn : 0 < n)
   have habs := sq_le_sq.1 hsq
   rwa [abs_of_pos hε] at habs
 
+/-- For `0 < n` and any `ε`, the Lindeberg tail integral of the bootstrap entry
+`Yₙₖ = bootstrapRow x n k`, namely `∫ Yₙₖ ^ 2 * 1{ε < |Yₙₖ|}`, is the average over `i < n` of
+`t ^ 2 * 1{ε < |t|}` at the centred, scaled data points `t = (x i - x̄ₙ) / √n`. -/
+private lemma integral_bootstrapRow_tail (x : ℕ → ℝ) {n : ℕ} (hn : 0 < n) (k : ℕ) {ε : ℝ} :
+    ∫ ω, (bootstrapRow x n k ω) ^ 2 *
+        Set.indicator {ω' | ε < |bootstrapRow x n k ω'|} 1 ω ∂(bootstrapMeasure x) =
+      (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, ((x i - empiricalMean x n) / Real.sqrt n) ^ 2 *
+        Set.indicator {t : ℝ | ε < |t|} 1 ((x i - empiricalMean x n) / Real.sqrt n) := by
+  have hmeas : Measurable (fun t : ℝ => t ^ 2 * Set.indicator {t : ℝ | ε < |t|} 1 t) :=
+    (measurable_id.pow_const 2).mul
+      (measurable_const.indicator (measurableSet_lt measurable_const continuous_abs.measurable))
+  -- The integrand is, by definition, `g (bootstrapRow x n k ω)` with `g t = t ^ 2 * 1{ε < |t|}`.
+  have h := integral_bootstrapRow_comp x n k hmeas
+  rw [max_eq_left hn, integral_empiricalLaw] at h
+  exact h
+
 theorem lindebergConditionTriangular_bootstrapRow (x : ℕ → ℝ) {c : ℝ}
     (hsq : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, x i ^ 2) atTop (𝓝 c)) :
     LindebergConditionTriangular (bootstrapRow x) (bootstrapMeasure x) := by
@@ -335,15 +351,7 @@ theorem lindebergConditionTriangular_bootstrapRow (x : ℕ → ℝ) {c : ℝ}
   filter_upwards [eventually_sq_le_mul x hsq (δ := ε ^ 2 / 4) (by positivity),
     eventually_gt_atTop 0] with n hn hn0
   refine (Finset.sum_eq_zero fun k _ => ?_).symm
-  have hind : ∀ ω, Set.indicator {ω' | ε < |bootstrapRow x n k ω'|}
-      (1 : (ℕ → ℕ → ℝ) → ℝ) ω = Set.indicator {t : ℝ | ε < |t|} 1 (bootstrapRow x n k ω) := by
-    intro ω
-    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply]
-  simp_rw [hind]
-  have hmeas : Measurable (fun t : ℝ => t ^ 2 * Set.indicator {t : ℝ | ε < |t|} 1 t) :=
-    (measurable_id.pow_const 2).mul
-      (measurable_const.indicator (measurableSet_lt measurable_const continuous_abs.measurable))
-  rw [integral_bootstrapRow_comp x n k hmeas, max_eq_left hn0, integral_empiricalLaw]
+  rw [integral_bootstrapRow_tail x hn0 k]
   refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun i hi => ?_)
   have hle := abs_bootstrapRow_point_le x hn0 hε hn hi
   simp [not_lt.2 hle]
@@ -360,19 +368,8 @@ theorem lindebergConditionTriangular_bootstrapRow_of_data (x : ℕ → ℝ)
   have hn' : (n : ℝ) ≠ 0 := by positivity
   have hs : 0 < Real.sqrt n := by positivity
   have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt (by positivity)
-  have hfun : ∀ k, (fun ω => (bootstrapRow x n k ω) ^ 2 *
-      Set.indicator {ω' | ε < |bootstrapRow x n k ω'|} 1 ω) =
-      fun ω => (fun t : ℝ => t ^ 2 * Set.indicator {t | ε < |t|} 1 t)
-        (bootstrapRow x n k ω) := by
-    intro k
-    funext ω
-    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply]
-  have hm : Measurable fun t : ℝ => t ^ 2 * Set.indicator {t | ε < |t|} 1 t :=
-    (measurable_id.pow_const 2).mul
-      (measurable_const.indicator (measurableSet_lt measurable_const continuous_abs.measurable))
-  simp_rw [hfun, integral_bootstrapRow_comp x n _ hm,
-    max_eq_left (show (1 : ℕ) ≤ n from hn), integral_empiricalLaw,
-    Finset.sum_const, card_range, nsmul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
+  simp_rw [integral_bootstrapRow_tail x hn, Finset.sum_const, card_range, nsmul_eq_mul,
+    ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Set.indicator_apply, Set.mem_ofPred_eq, abs_div, abs_of_pos hs,

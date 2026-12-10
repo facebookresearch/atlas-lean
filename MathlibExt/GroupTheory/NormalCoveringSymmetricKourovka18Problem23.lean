@@ -37,7 +37,7 @@ namespace MathlibExt.GroupTheory.NormalCoveringSymmetricKourovka18Problem23Wante
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.23 (D.
 Bubboloni, C. E. Praeger, P. Spiga). UnsolvedMath record UM-00701452 (`KOU-18.23`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The conjectured value is `(n/2)(1 - 1/p₁)` (`r = 1`, `α₁ = 1`), `(n/2)(1 - 1/p₁) + 1` (`r = 1`, `α₁
 ≥ 2`), `(n/2)(1 - 1/p₁)(1 - 1/p₂) + 1` (`r = 2`, `α₁ + α₂ = 2`) and `(n/2)(1 - 1/p₁)(1 - 1/p₂) + 2`
@@ -458,10 +458,10 @@ private theorem exists_counterexample (N : ℕ) :
     _ ≤ _ := conjecturedValue_lower_bound hn hmn hprime
 
 /--
-**Refutation of the Bubboloni–Praeger–Spiga normal covering conjecture.** It is not the case
-that there is a natural number $N$ such that, for every $n \ge N$, the normal covering number
-$\gamma(S_n)$ of the symmetric group $S_n$ equals the Bubboloni–Praeger–Spiga conjectured value
-of $n$. In other words, the conjecture fails for arbitrarily large $n$.
+**Negation of the Bubboloni–Praeger–Spiga normal covering conjecture, as a statement.** It is not
+the case that there is a natural number $N$ such that, for every $n \ge N$, the normal covering
+number $\gamma(S_n)$ of the symmetric group $S_n$ equals the Bubboloni–Praeger–Spiga conjectured
+value of $n$. In other words, the conjecture fails for arbitrarily large $n$.
 
 The Kourovka Archive records that A. Maróti showed the conjecture incorrect for odd $n$. His
 covering, given in Section 2 of Bubboloni–Praeger–Spiga (2020), yields
