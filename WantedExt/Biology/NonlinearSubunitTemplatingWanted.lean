@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.PrionCompetitiveExclusionWanted
+public import Domains.Biology.Dynamics.PrionStrainParams
+public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-! # Local stability under nonlinear subunit templating -/

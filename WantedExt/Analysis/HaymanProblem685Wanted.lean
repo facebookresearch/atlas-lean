@@ -42,7 +42,8 @@ maximality of `Re` of the Taylor coefficient over all normalized analytic inject
 competitors `g`; conclusion that `Λₙ(f^3) / Λₙ(f^2)^2` is real, with `Λₙ` as the
 Taylor coefficient `iteratedDeriv n _ 0 / n!`. General continuous linear functionals
 and slit-arc geometry have no Mathlib counterpart and are specialized to this grounded
-coefficient form. Recorded source status: verified for n = 2, 3, 4, 5, 6. -/
+coefficient form. Recorded source status: verified for n = 2, 3, 4, 5, 6.
+UnsolvedMath record `AMR-022-6085`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 def conjecture : Prop :=
   ∀ (n : ℕ), 2 ≤ n →
     ∀ (f : ℂ → ℂ),
