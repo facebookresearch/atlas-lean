@@ -10,6 +10,8 @@ In the sampling construction each tagged vertex is retained independently with p
 
 ## Sources
 
+- Claimed by OpenAI (unrefereed): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), version updated August 6, 2026, Chapter 10 ("Compactness and degeneracy conjectures for extremal numbers"), and its formal development in openai/ten-proofs at commit 94bc0feb, linked below.
+- Claimed statement: as adapted in this repository, the definitions `HammingWord`, `hammingHost`, `retainedHammingHost`, `hammingRetentionProbability` and `hammingRetentionMeasure`, the lemma `hammingRetentionMeasure_real_contains_finset` and the radius `manuscriptHammingRadius` of `MathlibExt/Combinatorics/ErdosProblem146.lean` at commit 27f7c26a (lines 2975, 6410-6418, 7204-7206, 5111-5112, 5245-5248, 5367-5373 and 8048-8049).
 - [Binary words](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L12525-L12529)
 - [Retention probability](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L14661-L14678)
 - [Set Bernoulli law on both sides](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L14790-L14804)
