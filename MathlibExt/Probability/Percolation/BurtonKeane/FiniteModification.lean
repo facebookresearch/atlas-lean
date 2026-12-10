@@ -300,6 +300,23 @@ theorem factor_ac (p : ℝ≥0) (hp : p ≤ 1) (hp0 : 0 < p) (e : Sym2 (Site d))
     have he : (fun b : Bool => b) = id := rfl
     rw [he, Measure.map_id]
 
+/-- Let `μ i` be probability measures on measurable spaces `X i` and `f i` measurable maps that
+are the identity for `i ∉ F`, where `F` is finite, and satisfy `(μ i).map (f i) ≪ μ i` for
+`i ∈ F`. Then pushing `Measure.infinitePi μ` forward under the coordinatewise map
+`ω ↦ (i ↦ f i (ω i))` gives a measure absolutely continuous with respect to
+`Measure.infinitePi μ`. -/
+private theorem infinitePi_map_pi_ac_of_finite_diff
+    (μ : (i : ι) → Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)]
+    {f : (i : ι) → X i → X i} (hf : ∀ i, Measurable (f i)) (F : Finset ι)
+    (hid : ∀ i ∉ F, f i = id) (hac : ∀ i ∈ F, (μ i).map (f i) ≪ μ i) :
+    (Measure.infinitePi μ).map (fun ω i => f i (ω i)) ≪ Measure.infinitePi μ := by
+  have hdiff : ∀ i ∉ F, (μ i).map (f i) = μ i := fun i hi => by rw [hid i hi, Measure.map_id]
+  rw [Measure.infinitePi_map_pi μ hf]
+  refine infinitePi_ac_of_finite_diff _ _ F hdiff fun i => ?_
+  by_cases hi : i ∈ F
+  · exact hac i hi
+  · rw [hdiff i hi]
+
 /-- At positive density, opening any finite set of edges preserves null events. -/
 public theorem bernoulli_finiteEnergyMerge (p : ℝ≥0) (hp : p ≤ 1) (hp0 : 0 < p) :
     HasFiniteEnergyMerge (d := d) (bernoulliProductMeasure (E := Sym2 (Site d)) p hp) := by
@@ -308,26 +325,10 @@ public theorem bernoulli_finiteEnergyMerge (p : ℝ≥0) (hp : p ≤ 1) (hp0 : 0
       = (fun (ω : ConfigSpace (Sym2 (Site d))) e =>
           (fun b => if e ∈ F then true else b) (ω e)) := by
     funext ω e; unfold forceOpenFinset; by_cases h : e ∈ F <;> simp [h]
-  have hpush : (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).map
-        (fun ω => forceOpenFinset F ω)
-      = Measure.infinitePi
-          (fun e => (bernoulliMeasure p hp).map (fun b => if e ∈ F then true else b)) := by
-    rw [hmap]
-    unfold bernoulliProductMeasure
-    refine Measure.infinitePi_map_pi (μ := fun _ : Sym2 (Site d) => bernoulliMeasure p hp)
-      (f := fun e (b : Bool) => if e ∈ F then true else b) (fun e => ?_)
-    by_cases h : e ∈ F <;> simp only [h, ite_true, ite_false]
-    · exact measurable_const
-    · exact measurable_id
-  rw [hpush]
-  have hμ : bernoulliProductMeasure (E := Sym2 (Site d)) p hp
-      = Measure.infinitePi (fun _ : Sym2 (Site d) => bernoulliMeasure p hp) := rfl
-  rw [hμ]
-  refine infinitePi_ac_of_finite_diff _ _ F (fun e he => ?_)
-    (fun e => factor_ac p hp hp0 e F)
-  simp only [he, ite_false]
-  have he2 : (fun b : Bool => b) = id := rfl
-  rw [he2, Measure.map_id]
+  rw [hmap]
+  exact infinitePi_map_pi_ac_of_finite_diff (fun _ => bernoulliMeasure p hp)
+    (fun _ => Measurable.of_discrete) F (fun e he => by funext b; simp [he])
+    (fun e _ => factor_ac p hp hp0 e F)
 
 theorem smul_sym2_injective (a : Sym2 (Site d)) :
     Function.Injective (fun g : Multiplicative (Site d) => g • a) := by
@@ -409,22 +410,17 @@ public theorem map_setPattern_absolutelyContinuous {d : ℕ} {p : ℝ≥0} (hp0 
   classical
   let f (e : Sym2 (Site d)) (b : Bool) := if h : e ∈ F then η ⟨e, h⟩ else b
   let μ := bernoulliMeasure p hp1.le
-  have hm (e) : Measurable (f e) := Measurable.of_discrete
   change (Measure.infinitePi (fun _ => μ)).map (fun ω e => f e (ω e)) ≪ _
-  rw [Measure.infinitePi_map_pi _ hm]
-  apply infinitePi_ac_of_finite_diff _ _ F
-  · intro i hi
-    have h : f i = id := by ext b; simp [f, hi]
-    rw [h, Measure.map_id]
-  · intro i s hs
-    have hmass (b : Bool) : μ {b} ≠ 0 := by
-      cases b
-      · simpa only [μ, bernoulliMeasure_apply_false, ENNReal.coe_ne_zero] using
-          (tsub_pos_of_lt hp1).ne'
-      · simpa [μ] using hp0.ne'
-    have hempty : s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun b hb =>
-      hmass b (measure_mono_null (Set.singleton_subset_iff.mpr hb) hs)
-    simp [hempty]
+  refine infinitePi_map_pi_ac_of_finite_diff _ (fun _ => Measurable.of_discrete) F
+    (fun i hi => by ext b; simp [f, hi]) fun i _ s hs => ?_
+  have hmass (b : Bool) : μ {b} ≠ 0 := by
+    cases b
+    · simpa only [μ, bernoulliMeasure_apply_false, ENNReal.coe_ne_zero] using
+        (tsub_pos_of_lt hp1).ne'
+    · simpa [μ] using hp0.ne'
+  have hempty : s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun b hb =>
+    hmass b (measure_mono_null (Set.singleton_subset_iff.mpr hb) hs)
+  simp [hempty]
 
 end
 
