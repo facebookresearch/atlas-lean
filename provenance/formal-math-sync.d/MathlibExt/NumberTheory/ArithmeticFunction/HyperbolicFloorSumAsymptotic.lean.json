@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/HyperbolicFloorSumAsymptotic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "edf0fea33d27444b5dcd1f0ae7f9c5198ec010f1ae5e53ff508f0d53d034be84", "rationale": "Move `hyperbolic_floor_sum_asymptotic` from WantedExt/NumberTheory/ArithmeticFunction/HyperbolicFloorSumWanted.lean to MathlibExt with the same name, statement, and docstring, supply its proof via the shared linear-remainder theorem `hyperbolic_floor_sum_asymptotic_isBigO_id`. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ArithmeticFunction/HyperbolicFloorSumWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proof refactor — factor out injectivity of coordinates on pairs as pair_ext (quality pass); no statement or docstring changes."}
+  ]
+}
