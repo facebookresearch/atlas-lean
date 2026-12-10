@@ -12,7 +12,7 @@ $$
 G_n(z,r)=\int_0^\infty (4\pi t)^{-n/2}\exp\!\left(tz-\frac{r^2}{4t}\right)dt.
 $$
 
-On the whole resolvent set, write $a=\sqrt{-z}$ with $\operatorname{Re}a>0$, and $\nu=n/2-1$. Then
+For every $z\in\mathbb C\setminus[0,\infty)$, write $a=\sqrt{-z}$ with $\operatorname{Re}a>0$, and $\nu=n/2-1$. Then
 
 $$
 G_n(z,r)=\frac{1}{2\pi}\left(\frac{a}{2\pi r}\right)^\nu K_\nu(ar),
@@ -28,7 +28,6 @@ $$
 ## Depends on
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
-- [Spectrum and spectral density of the free Laplacian](spectrum-and-spectral-density-of-the-free-laplacian.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [The free resolvent as a Laplace transform](laplace-transform-formula-for-the-free-resolvent.md)
 - [Fundamental solution of the heat equation](../../../partial-differential-equations/heat-equation/heat-kernel.md)

@@ -1,10 +1,10 @@
 # The free Laplacian as a Fourier multiplier
 
-The Fourier transform represents the negative Laplacian on Euclidean space by multiplication by the squared frequency. The pages below describe its domain, spectral measures, evolution and resolvent kernels.
+The Fourier transform represents the negative Laplacian on Euclidean space by multiplication by the squared frequency. The pages below describe its domain, self-adjointness, evolution and resolvent kernels.
 
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
-- [Spectrum and spectral density of the free Laplacian](spectrum-and-spectral-density-of-the-free-laplacian.md)
+- [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Smooth compactly supported functions are a core for the free Laplacian](test-functions-are-a-core-for-the-free-laplacian.md)
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)

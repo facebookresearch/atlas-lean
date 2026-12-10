@@ -25,6 +25,7 @@ The transform is understood by truncating the $s$-integral and taking its limit 
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
+- [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Bessel function of the first kind](../../../special-functions/bessel-functions/bessel-j.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
