@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Neuroscience.BayesianMissingInformation
+import MathlibExt.InformationTheory.BayesianMissingInformation
 
 open MeasureTheory
 open WantedExt.Biology.BayesianMissingInformationWanted
