@@ -35,8 +35,13 @@ formation when it is a formation, contains the trivial group, and is saturated: 
 belongs to $\mathfrak{F}$ whenever $G/\Phi(G)$ does, where $\Phi(G)$ is the Frattini subgroup of
 $G$.
 
-By the Gaschütz-Lubeseder-Schmid theorem a nonempty formation of finite groups is local (defined
-by a formation function) iff it is saturated. -/
+Remark, not stated by this definition: by the Gaschütz–Lubeseder–Schmid theorem, a nonempty
+formation of finite groups is local, that is, defined by a formation function (a local
+satellite), if and only if it is saturated.
+
+Source: L. A. Shemetkov, "Local definitions of formations of finite groups", arXiv:1103.6259 (the
+version read), Section 3, Theorem 3.2, which cites K. Doerk and T. Hawkes, *Finite Soluble
+Groups*, de Gruyter, 1992, Theorem IV.4.6 (not read here). -/
 def IsLocalFormation (𝔉 : FiniteGroupClass) : Prop :=
   IsFormation 𝔉 ∧ 𝔉 Unit ∧ ∀ (G : Type) [Group G] [Finite G], 𝔉 (G ⧸ frattini G) → 𝔉 G
 
@@ -44,7 +49,12 @@ def IsLocalFormation (𝔉 : FiniteGroupClass) : Prop :=
 groups and a finite group $G$, the $\mathfrak{F}$-residual $G^{\mathfrak{F}}$ is the intersection
 of all normal subgroups $N$ of $G$ with $G/N \in \mathfrak{F}$.
 
-For a formation containing the trivial group it is the smallest such $N$. -/
+Remark, not stated by this definition: when $\mathfrak{F}$ is a formation containing the trivial
+group, $G/G^{\mathfrak{F}} \in \mathfrak{F}$, so $G^{\mathfrak{F}}$ is the smallest such $N$.
+
+Source: L. A. Shemetkov, "Local definitions of formations of finite groups", arXiv:1103.6259 (the
+version read), Section 2, where, following Gaschütz, the $\mathfrak{F}$-residual is the least
+normal subgroup with quotient in $\mathfrak{F}$. -/
 def residual (𝔉 : FiniteGroupClass) (G : Type) [Group G] [Finite G] : Subgroup G :=
   ⨅ (N : Subgroup G) (_ : N.Normal) (_ : 𝔉 (G ⧸ N)), N
 
