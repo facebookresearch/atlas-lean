@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/PartsNotTwoModFourTriangularSumEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "63349b0b35eb9f5a5e413bc26b636d5a4f50ad31702c9d858cd04ac8e7b576c6", "rationale": "Moved `partsNotTwoModFour_triangular_sum_even` and the `partsNotTwoModFourCount` definition from WantedExt/Combinatorics/Enumerative/OverpartitionsOddPartsWanted.lean when the wanted statement was proved, preserving their names, statements and docstrings. Also: Reused Jacobi’s cube identity modulo two, simplified the coefficient reindexing and imports, and updated the module docstring to describe the proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

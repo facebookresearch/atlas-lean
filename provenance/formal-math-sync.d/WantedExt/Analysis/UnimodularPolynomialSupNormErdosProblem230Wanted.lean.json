@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/UnimodularPolynomialSupNormErdosProblem230Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7773ca9bf39a31c208dff0182b6d763f7061c844836aa200c876da426f0cc89", "rationale": "ATLAS-side docstring edit not in formal-math: the circleSupNorm docstring introduces n and the complex coefficients a_1, ..., a_n and names the value a supremum over the unit circle (#12038). Also: Credit Kahane (1980) for the refutation and attribute the status to the Erdős problem database. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8fce5cdcfb49207c2a9d50700cf1bc335622e32c347426f9709cdb678a481a36"}
-  ]
-}

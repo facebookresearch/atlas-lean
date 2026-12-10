@@ -4,12 +4,12 @@ name: Graph sync
 # graph: a declaration its Lean renames or removes leaves no link or held
 # marker behind, and, in a graph pull request, the documented declarations its
 # Lean adds get their pages and a docstring it edits gets its digest; a Lean
-# pull request leaves those to the next graph-sync batch (docs/BLUEPRINT.md,
-# Maintaining articles). The check reads the Lean sources only, with no Lean build, and
+# pull request leaves those to the next graph-sync batch (docs/graph/maintaining.md).
+# The check reads the Lean sources only, with no Lean build, and
 # writes nothing. It only reports for now (#4273, step 4): its step cannot
 # fail the job, and it is not a required check. A second step checks the pages,
 # annotation rows and move-ledger fragments the change touches as the site's
-# build would (scripts/check_pages.py), and only reports too.
+# build would (scripts/graph/check_pages.py), and only reports too.
 on:
   pull_request:
   merge_group:
@@ -82,13 +82,28 @@ jobs:
           echo "BASE=$base" >> "$GITHUB_ENV"
           echo "FIX_FETCH=$fetch" >> "$GITHUB_ENV"
 
+      # The graph's folder of the commit checked out, graph/ once the wiki has moved there and blueprint/
+      # before (scripts/graph/graph_folder.py), as GRAPH_DIR; and the base commit read in that folder, as
+      # BASE_TREE. The base's own folder is worked out apart: the move's base has blueprint/ where its head
+      # has graph/, and the base is read as its tree with its folder renamed (graph_folder.py --as), so that
+      # the move itself changes no file. A commit with both folders, or neither roadmap, stops the job.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          base_folder="$(python3 -I scripts/graph/graph_folder.py "$BASE")"
+          tree="$(python3 -I scripts/graph/graph_folder.py --as "$folder" "$BASE")"
+          echo "The base commit's graph folder is $base_folder/, this commit's $folder/."
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+          echo "BASE_TREE=$tree" >> "$GITHUB_ENV"
+
       # The verdicts come first: whether the pull request is in step, with the
       # command that fixes it, and whether its wiki changes are only what that
       # command writes. They go to the job summary and the graph-sync artifact.
       # A Lean pull request, which changes Lean and, of the graph files, at most links files and
       # pages it edits (not adds, moves or deletes), and a merge group are held only to the
-      # check's errors: their missing pages are the next graph-sync batch's (docs/BLUEPRINT.md,
-      # Maintaining articles), and a Lean pull request fixes by hand the linked pages of the
+      # check's errors: their missing pages are the next graph-sync batch's (docs/graph/maintaining.md),
+      # and a Lean pull request fixes by hand the linked pages of the
       # declarations it restates (CONTRIBUTING.md, Say how a pull request touches the graph).
       - name: Check that the graph is in step with the Lean
         continue-on-error: true
@@ -106,7 +121,7 @@ jobs:
             --with mkdocs-literate-nav==0.6.2 \
             --with pymdown-extensions==11.0.1 \
             --with markdown==3.10.3 \
-            python scripts/sync_wiki.py declarations --base "$BASE" --check \
+            python scripts/graph/sync_wiki.py declarations --base "$BASE" --check \
             --report build/graph-sync.json > build/graph-sync.txt 2>&1 || status=$?
           # The output names the pull request's files: replayed with workflow commands stopped, and shown in the
           # summary as an indented code block, it can neither issue a command nor end the block.
@@ -128,18 +143,19 @@ jobs:
           # the base has that it edits (status M: not added, deleted, renamed or made another kind of file), such
           # as the linked page of a declaration it restates and that page's folder page; any other change, links
           # files or pages alone included, and one git cannot read, is held to the sync, as a graph pull request.
-          # The graph files are blueprint/ and scripts/sync_wiki.py's GRAPH_FILES and GRAPH_FOLDERS.
+          # The graph files are the graph's folder (GRAPH_DIR) and scripts/graph/sync_wiki.py's GRAPH_FILES and
+          # GRAPH_FOLDERS; the base is read in that folder (BASE_TREE), so the move from blueprint/ changes none.
           graph=yes
           if [[ "${EVENT:-}" == merge_group ]]; then
             graph=no
-          elif changed="$(git diff --name-only --no-renames "$BASE" HEAD -- blueprint scripts/taxonomy.json \
+          elif changed="$(git diff --name-only --no-renames "$BASE_TREE" HEAD -- "$GRAPH_DIR" scripts/taxonomy.json \
                             scripts/wiki-sync.json scripts/card-moves.jsonl scripts/card-moves.d \
                             scripts/mathgraph-map.jsonl)" \
-               && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE" HEAD -- \
-                              'blueprint/roadmap/*.md')" \
-               && lean="$(git diff --name-only --no-renames "$BASE" HEAD -- '*.lean')"; then
+               && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE_TREE" HEAD -- \
+                              "$GRAPH_DIR/roadmap/*.md")" \
+               && lean="$(git diff --name-only --no-renames "$BASE_TREE" HEAD -- '*.lean')"; then
             # The graph files it changes, but the links files and the pages it edits.
-            other="$(grep -vxE 'blueprint/links/[^/]+[.]jsonl' <<< "$changed" \
+            other="$(grep -vxE "$GRAPH_DIR/links/[^/]+[.]jsonl" <<< "$changed" \
                        | grep -vxF -f <(printf '%s\n' "$edited") || true)"
             if [[ -n "$lean" && -z "$other" ]]; then
               graph=no
@@ -157,7 +173,7 @@ jobs:
             echo
             if [[ "$deferred" == yes ]]; then
               echo "Nothing to do here: this change's Lean leaves no link or marker behind, and the next graph-sync"
-              echo "batch writes its new declarations' pages (docs/BLUEPRINT.md, Graph-sync batches). A Lean pull"
+              echo "batch writes its new declarations' pages (docs/graph/maintaining.md, Graph-sync batches). A Lean pull"
               echo "request runs no sync. The log has the check's full report."
             elif [[ "$failed" == no && "$status" -ne 0 && "$graph" == no ]]; then
               echo "This change's Lean leaves links or markers behind. A Lean pull request runs no sync: fix in it"
@@ -190,10 +206,10 @@ jobs:
               if [[ -n "${FIX_FETCH:-}" ]]; then
                 fetch="git fetch https://github.com/facebookresearch/atlas-lean.git $FIX_FETCH"
                 # shellcheck disable=SC2016 # The command is shown, not run.
-                sync='python3 scripts/sync_wiki.py declarations --base "$(git merge-base FETCH_HEAD HEAD)"'
+                sync='python3 scripts/graph/sync_wiki.py declarations --base "$(git merge-base FETCH_HEAD HEAD)"'
               else
                 fetch="git fetch https://github.com/facebookresearch/atlas-lean.git $BASE"
-                sync="python3 scripts/sync_wiki.py declarations --base $BASE"
+                sync="python3 scripts/graph/sync_wiki.py declarations --base $BASE"
               fi
               # shellcheck disable=SC2016 # The backquotes are Markdown's.
               printf '\nThe check ran on the change merged into its base. On its branch, run the sync as:\n\n```sh\n%s\n%s\n```\n' \
@@ -210,7 +226,7 @@ jobs:
           exit "$status"
 
       # What the change does to the pages, annotation rows, move-ledger fragments and linked Lean
-      # declarations it touches, as the site's build would find it (docs/BLUEPRINT.md, Checking a pull
+      # declarations it touches, as the site's build would find it (docs/infra/website.md, Checking a pull
       # request's pages), in seconds rather than the hours of that build. It reads the merge commit and
       # its base from Git's objects alone, runs nothing of the change, and only reports: its step cannot
       # fail the job. Its findings go to the log, the job summary and the graph-sync artifact.
@@ -230,7 +246,7 @@ jobs:
             --with mkdocs-literate-nav==0.6.2 \
             --with pymdown-extensions==11.0.1 \
             --with markdown==3.10.3 \
-            python scripts/check_pages.py --base "$BASE" --head HEAD \
+            python scripts/graph/check_pages.py --base "$BASE" --head HEAD \
             --report build/check-pages.json > build/check-pages.txt 2>&1 || status=$?
           # The output names the change's files: replayed with workflow commands stopped, and shown in the
           # summary as an indented code block, it can neither issue a command nor end the block.

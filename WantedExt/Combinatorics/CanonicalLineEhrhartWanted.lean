@@ -24,6 +24,7 @@ import Mathlib
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartSortedClParametersAreSnn
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartClParameterBoundedByPBasisRoot
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClspanSubsetClspanPBasisZero
 
 namespace MetaMathlibExt
 
@@ -297,16 +298,6 @@ INTEGERS 25 (2025), Article A68, Section 2.2 (definition of `Δᵈ_sr`).
 public theorem neg_one_mem_standardReflexiveSimplexVertices (d : ℕ) :
     (fun _ => -1) ∈ standardReflexiveSimplexVertices d := by
   simp [standardReflexiveSimplexVertices]
-
-/-- **CL-span bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$ that
-is both a CL-polynomial and an SNN polynomial. Then the CL-span of $f$ is contained in the
-CL-span of the symmetric basis polynomial $p^d_0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 4.
--/
-public theorem_wanted clspan_subset_clspan_pBasis_zero (f : Polynomial ℂ) (hcl : IsCL f)
-    (hsnn : IsSNN f) : clspan f ⊆ clspan (pBasis f.natDegree 0)
 
 /-- **Ehrhart CL-spans of reflexive polytopes in dimension at most 9.** Let $d \le 9$, let
 $P \subseteq \mathbb{R}^d$ be the convex hull of a finite set of integer points, and suppose

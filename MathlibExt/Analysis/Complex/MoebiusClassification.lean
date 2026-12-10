@@ -81,8 +81,7 @@ strictly hyperbolic and elliptic clauses and the normal form (12) with its multi
 missing. It also used a parallel `MoebiusTrans` structure (duplicating the project's
 `Lecture6.MoebiusTransformation`) whose `eval` returns a junk value at the pole, with an ad hoc
 `IsFixedPointAtInfty` predicate and `c * z + d ≠ 0` guards; here Mathlib's `GL (Fin 2) ℂ` action
-on `OnePoint ℂ` treats `∞` as an ordinary point. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+on `OnePoint ℂ` treats `∞` as an ordinary point.
 -/
 
 set_option autoImplicit false
