@@ -11,29 +11,47 @@ module
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Tactic.Ring
 
 /-!
-# Quasi-shuffle product for Bradley–Zhao q-multiple zeta values
+# Quasi-shuffle products for general and Bradley–Zhao q-multiple zeta values
+
+For two words in letters $(k, Q)$ with $k$ a natural number, $Q$ a rational polynomial,
+$\deg Q \le k$ in each letter and $Q(0) = 0$ in each nonempty word's first letter, the product
+of their general q-multiple zeta values is the sum over the quasi-shuffle with letter product
+$(k,Q) \diamond (l,R) = (k+l, QR)$. The degree bounds specify the alphabet; coefficient
+stabilization uses only the vanishing at zero of the first numerator. The positive-weight
+case is Brindle's Proposition 2; the formal identity also allows zero weights with the same
+degree and vanishing conditions.
 
 For two lists of positive integers whose first entry, when present, is at least $2$,
 the product of their Bradley–Zhao q-multiple zeta values is the sum over the
 quasi-shuffle with letter product $z_a \diamond z_b = z_{a+b} + z_{a+b-1}$.
 
-At a finite cutoff, raising the cutoff by one adds exactly the summands with the
+For both products, raising the cutoff by one adds exactly the summands with the
 new largest index. In the product, that index can occur on either side alone or on
-both sides. The last case uses the two-term letter product. For an admissible list,
-terms beyond the cutoff vanish in any fixed degree once the cutoff exceeds that degree.
+both sides. The last case uses the product of the two letters, expressed as two terms in the
+Bradley–Zhao case. For an admissible word, terms beyond the cutoff vanish in any fixed degree
+once the cutoff exceeds that degree.
 
 ## References
 
 * Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-  pp. 1–41, Definitions 1, 9 and 10, and Proposition 5.
+  pp. 1–41, Definitions 1, 3, 9 and 10, and Propositions 2 and 5.
   <https://math.colgate.edu/~integers/y6/y6.pdf>
+* Henrik Bachmann and Ulf Kühn, *A Dimension Conjecture for q-Analogues of Multiple Zeta Values*,
+  in *Periods in Quantum Field Theory and Arithmetic*, Springer Proceedings in Mathematics &
+  Statistics 314 (2020), pp. 237–258, Equation (1) (general qMZV evaluation).
+* Michael E. Hoffman, *Quasi-shuffle products*, Journal of Algebraic Combinatorics 11 (2000),
+  pp. 49–68, Section 2 (quasi-shuffle recursion).
 * David M. Bradley, *Multiple q-zeta values*, Journal of Algebra 283 (2005),
   pp. 752–798, Section 2 (q-stuffle multiplication).
 * Jianqiang Zhao, *Multiple q-zeta functions and multiple q-polylogarithms*,
   The Ramanujan Journal 14 (2007), pp. 189–221 (Bradley–Zhao model).
+
+The proof of the general product adapts the finite-cutoff argument of
+`bzQMZV_mul_eq_sum_quasiShuffle` in this module.
 -/
 
 open PowerSeries
@@ -56,6 +74,16 @@ public noncomputable def qMZVPartial : List (ℕ × Polynomial ℚ) → ℕ → 
   | [], _ => 1
   | (k, Q) :: kQ, M => ∑ m ∈ Finset.Ioo 0 M,
       Polynomial.aeval (X ^ m : ℚ⟦X⟧) Q * ((1 - X ^ m)⁻¹) ^ k * qMZVPartial kQ m
+
+/-- **Empty partial qMZV sum.** At any natural cutoff $M$, the partial qMZV sum of the empty
+index is the constant series $1$. -/
+public theorem qMZVPartial_nil (M : ℕ) : qMZVPartial [] M = 1 := rfl
+
+/-- **Partial qMZV sum with a first letter.** At cutoff $M$, sum over $0<m<M$, multiplying the
+partial sum of the tail at cutoff $m$ by the first letter's weight $Q(q^m)/(1-q^m)^k$. -/
+public theorem qMZVPartial_cons (k : ℕ) (Q : Polynomial ℚ) (w : List (ℕ × Polynomial ℚ))
+    (M : ℕ) : qMZVPartial ((k, Q) :: w) M = ∑ m ∈ Finset.Ioo 0 M,
+      Polynomial.aeval (X ^ m : ℚ⟦X⟧) Q * ((1 - X ^ m)⁻¹) ^ k * qMZVPartial w m := rfl
 
 /-- **General q-multiple zeta values.** For natural numbers $k_1, \dots, k_r$ and polynomials
 $Q_1, \dots, Q_r \in \mathbb{Q}[X]$, the general qMZV $\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$
@@ -115,6 +143,41 @@ termination_by u v => u.length + v.length
 
 open Finset
 
+local notation "weight" => (fun (a : ℕ × Polynomial ℚ) (m : ℕ) =>
+  Polynomial.aeval (X ^ m : ℚ⟦X⟧) (Prod.snd a) * ((1 - X ^ m)⁻¹) ^ Prod.fst a)
+
+-- Raising the cutoff adds exactly the term with largest index `m`.
+private lemma qMZVPartial_cons_succ {m : ℕ} (hm : 0 < m) (a : ℕ × Polynomial ℚ)
+    (u : List (ℕ × Polynomial ℚ)) :
+    qMZVPartial (a :: u) (m + 1) = qMZVPartial (a :: u) m + weight a m * qMZVPartial u m := by
+  rcases a with ⟨k, Q⟩
+  simp only [qMZVPartial.eq_2, ← Ico_add_one_left_eq_Ioo, zero_add]
+  exact sum_Ico_succ_top (a := 1) (b := m) hm (fun i => weight (k, Q) i * qMZVPartial u i)
+
+/-- **Coefficients of general qMZVs at a finite cutoff.** If the first numerator of a word `w`,
+ when present, has zero constant coefficient, then for $N < M$ the coefficient of $q^N$ in
+ $\zeta_q(w)$ equals the coefficient of $q^N$ in the partial sum with all indices below $M$. -/
+public theorem coeff_qMZV_eq_coeff_partial (w : List (ℕ × Polynomial ℚ))
+    (h : ∀ p ∈ w.head?, p.2.coeff 0 = 0) {N M : ℕ} (hNM : N < M) :
+    coeff N (qMZV w) = coeff N (qMZVPartial w M) := by
+  rcases w with _ | ⟨⟨k, Q⟩, u⟩
+  · rfl
+  have hQ : Q.coeff 0 = 0 := h (k, Q) (by simp)
+  clear h
+  obtain ⟨R, hR⟩ := Polynomial.X_dvd_iff.mpr hQ
+  have hstart : coeff N (qMZV ((k, Q) :: u)) = coeff N (qMZVPartial ((k, Q) :: u) (N + 1)) := by
+    simp only [qMZV, qMZVPartial.eq_2, coeff_mk]
+  rw [hstart]
+  induction M, hNM using Nat.le_induction with
+  | base => rfl
+  | succ m hm ih =>
+    rw [qMZVPartial_cons_succ (m := m) (by omega) (k, Q) u, map_add, ← ih]
+    have hz : coeff N (weight (k, Q) m * qMZVPartial u m) = 0 := by
+      dsimp only
+      rw [hR, map_mul (Polynomial.aeval (X ^ m : ℚ⟦X⟧)), Polynomial.aeval_X,
+        mul_assoc, mul_assoc, coeff_X_pow_mul', ite_eq_right (by omega)]
+    rw [hz, add_zero]
+
 local notation "T" => (fun (w : List ℕ) (M : ℕ) =>
   qMZVPartial (List.map (fun k => (k, Polynomial.X ^ (k - 1))) w) M)
 
@@ -126,9 +189,9 @@ local notation "shuffleBZ" => (quasiShuffle fun (a b : ℕ) => [a + b, a + b - 1
 -- The difference between successive cutoffs is the term with largest index `m`.
 private lemma partial_succ {m : ℕ} (hm : 0 < m) (a : ℕ) (u : List ℕ) :
     T (a :: u) (m + 1) = T (a :: u) m + W a m * T u m := by
-  simp only [List.map_cons, qMZVPartial, map_pow, Polynomial.aeval_X,
-    ← Ico_add_one_left_eq_Ioo, zero_add]
-  exact sum_Ico_succ_top (a := 1) (b := m) hm (fun i => W a i * T u i)
+  simpa only [List.map_cons, map_pow, Polynomial.aeval_X] using
+    qMZVPartial_cons_succ hm (a, Polynomial.X ^ (a - 1))
+      (u.map fun k => (k, Polynomial.X ^ (k - 1)))
 
 private lemma sum_partial_succ {m : ℕ} (hm : 0 < m) (a : ℕ) (l : List (List ℕ)) :
     (l.map fun w => T (a :: w) (m + 1)).sum =
@@ -215,26 +278,13 @@ public theorem coeff_bzQMZV_eq_coeff_partial (w : List ℕ) (h : ∀ k ∈ w.hea
     {N M : ℕ} (hNM : N < M) :
     coeff N (bzQMZV w) =
       coeff N (qMZVPartial (w.map fun k => (k, Polynomial.X ^ (k - 1))) M) := by
+  refine coeff_qMZV_eq_coeff_partial _ ?_ hNM
   cases w with
-  | nil => rfl
-  | cons a u =>
-    have ha : 2 ≤ a := h a (by simp)
-    have hstart : coeff N (bzQMZV (a :: u)) = coeff N (T (a :: u) (N + 1)) := by
-      simp only [bzQMZV, List.map_cons, qMZV, qMZVPartial, coeff_mk]
-    rw [hstart]
-    have hle : N + 1 ≤ M := hNM
-    clear hNM
-    induction M, hle using Nat.le_induction with
-    | base => rfl
-    | succ m hm ih =>
-      have hm' : m ≤ m * (a - 1) := Nat.le_mul_of_pos_right _ (by omega)
-      have hz : coeff N (W a m * T u m) = 0 := by
-        dsimp only
-        rw [← pow_mul, mul_assoc, coeff_X_pow_mul', ite_eq_right (by omega)]
-      calc
-        _ = coeff N (T (a :: u) m) := ih
-        _ = coeff N (T (a :: u) (m + 1)) := by
-          rw [partial_succ (m := m) (by omega) a u, map_add, hz, add_zero]
+  | nil => simp
+  | cons k t =>
+    have hk : 2 ≤ k := h k (by simp)
+    have hne : 0 ≠ k - 1 := by omega
+    simp [Polynomial.coeff_X_pow, hne]
 
 /-- **Quasi-shuffle relations for Bradley–Zhao qMZVs.** Identify an index $(k_1, \dots, k_r)$
 with the word $z_{k_1} \cdots z_{k_r}$, and let $u$ and $v$ be admissible indices: finite,
@@ -266,6 +316,139 @@ public theorem bzQMZV_mul_eq_sum_quasiShuffle (u v : List ℕ)
   intro w hw
   exact (coeff_bzQMZV_eq_coeff_partial w (head_ge_two_of_mem_shuffleBZ hu₁ hv₁ hw)
     (Nat.lt_succ_self N)).symm
+
+section GeneralQuasiShuffle
+
+local notation "shuffleQ" =>
+  (quasiShuffle fun (a b : ℕ × Polynomial ℚ) =>
+    [(Prod.fst a + Prod.fst b, Prod.snd a * Prod.snd b)])
+
+private lemma sum_qMZVPartial_cons_succ {m : ℕ} (hm : 0 < m) (a : ℕ × Polynomial ℚ)
+    (l : List (List (ℕ × Polynomial ℚ))) :
+    (l.map fun w => qMZVPartial (a :: w) (m + 1)).sum =
+      (l.map fun w => qMZVPartial (a :: w) m).sum + weight a m * (l.map (qMZVPartial · m)).sum := by
+  simp only [qMZVPartial_cons_succ hm, List.sum_map_add, List.sum_map_mul_left]
+
+private lemma weight_mul_weight (m : ℕ) (a b : ℕ × Polynomial ℚ) :
+    weight a m * weight b m = weight (a.1 + b.1, a.2 * b.2) m := by
+  dsimp only
+  rw [mul_mul_mul_comm, ← map_mul, ← pow_add]
+
+-- At a finite cutoff all tails are allowed, whether or not their first numerator vanishes at zero.
+private lemma qMZVPartial_mul (M : ℕ) (u v : List (ℕ × Polynomial ℚ)) :
+    qMZVPartial u (M + 1) * qMZVPartial v (M + 1) =
+      ((shuffleQ u v).map (qMZVPartial · (M + 1))).sum := by
+  induction M generalizing u v with
+  | zero =>
+    have hempty : Ioo 0 1 = ∅ := by decide
+    rcases u with _ | ⟨⟨k, Q⟩, u⟩ <;> rcases v with _ | ⟨⟨l, R⟩, v⟩ <;>
+      simp [quasiShuffle, qMZVPartial, hempty, Function.comp_def]
+  | succ M ih =>
+    rcases u with _ | ⟨a, u⟩
+    · simp [quasiShuffle, qMZVPartial]
+    rcases v with _ | ⟨b, v⟩
+    · simp [quasiShuffle, qMZVPartial]
+    have hm : 0 < M + 1 := Nat.succ_pos _
+    rw [qMZVPartial_cons_succ hm a u, qMZVPartial_cons_succ hm b v]
+    calc
+      _ = qMZVPartial (a :: u) (M + 1) * qMZVPartial (b :: v) (M + 1) +
+          weight a (M + 1) * (qMZVPartial u (M + 1) * qMZVPartial (b :: v) (M + 1)) +
+          weight b (M + 1) * (qMZVPartial (a :: u) (M + 1) * qMZVPartial v (M + 1)) +
+          weight (a.1 + b.1, a.2 * b.2) (M + 1) *
+            (qMZVPartial u (M + 1) * qMZVPartial v (M + 1)) := by
+        rw [← weight_mul_weight]
+        ring
+      _ = _ := by
+        rw [ih (a :: u) (b :: v), ih u (b :: v), ih (a :: u) v, ih u v]
+        simp only [quasiShuffle.eq_3, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+          List.map_append, List.sum_append, List.map_map, Function.comp_def,
+          sum_qMZVPartial_cons_succ hm]
+        ring
+
+-- The output letters remain in the same degree-bounded alphabet as the input letters.
+private lemma degree_le_of_mem_shuffleQ {u v w : List (ℕ × Polynomial ℚ)}
+    (hu : ∀ p ∈ u, p.2.natDegree ≤ p.1) (hv : ∀ p ∈ v, p.2.natDegree ≤ p.1)
+    (hw : w ∈ shuffleQ u v) : ∀ p ∈ w, p.2.natDegree ≤ p.1 := by
+  induction u generalizing v w with
+  | nil =>
+    have h : w = v := by simpa [quasiShuffle] using hw
+    subst w
+    exact hv
+  | cons a u ihu =>
+    induction v generalizing w with
+    | nil =>
+      have h : w = a :: u := by simpa [quasiShuffle] using hw
+      subst w
+      exact hu
+    | cons b v ihv =>
+      obtain ⟨ha, hu'⟩ := List.forall_mem_cons.mp hu
+      obtain ⟨hb, hv'⟩ := List.forall_mem_cons.mp hv
+      simp only [quasiShuffle.eq_3, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+        List.mem_append, List.mem_map] at hw
+      rcases hw with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩ <;>
+        simp only [List.forall_mem_cons]
+      · exact ⟨ha, ihu hu' hv ht⟩
+      · exact ⟨hb, ihv hv' ht⟩
+      · exact ⟨Polynomial.natDegree_mul_le.trans (Nat.add_le_add ha hb), ihu hu' hv' ht⟩
+
+private lemma head_coeff_zero_of_mem_shuffleQ {u v w : List (ℕ × Polynomial ℚ)}
+    (hu : ∀ p ∈ u.head?, p.2.coeff 0 = 0) (hv : ∀ p ∈ v.head?, p.2.coeff 0 = 0)
+    (hw : w ∈ shuffleQ u v) : ∀ p ∈ w.head?, p.2.coeff 0 = 0 := by
+  rcases u with _ | ⟨a, u⟩
+  · have h : w = v := by simpa [quasiShuffle] using hw
+    subst w
+    exact hv
+  rcases v with _ | ⟨b, v⟩
+  · have h : w = a :: u := by simpa [quasiShuffle] using hw
+    subst w
+    exact hu
+  have ha : a.2.coeff 0 = 0 := hu a (by simp)
+  simp only [quasiShuffle.eq_3, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+    List.mem_append, List.mem_map] at hw
+  rcases hw with (⟨t, _, rfl⟩ | ⟨t, _, rfl⟩) | ⟨t, _, rfl⟩
+  · exact hu
+  · exact hv
+  · simp [Polynomial.mul_coeff_zero, ha]
+
+/-- **Quasi-shuffle relations for general qMZVs.** Consider words in letters $(k, Q)$ with
+$k \in \mathbb{N}$ and $Q \in \mathbb{Q}[X]$, and let $u$ and $v$ be words in which every letter
+satisfies $\deg Q \le k$ and the first letter, if any, satisfies $Q(0) = 0$. Let $u \ast v$ be
+the quasi-shuffle product of $u$ and $v$ with letter product
+$(k_1, Q_1) \diamond (k_2, Q_2) = (k_1 + k_2, Q_1 Q_2)$, a formal sum of words. Then
+$\zeta_q(u)\,\zeta_q(v) = \zeta_q(u \ast v)$, where $\zeta_q$ sends a word
+$(k_1, Q_1) \cdots (k_r, Q_r)$ to the general qMZV $\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$
+and is extended linearly to formal sums of words.
+
+Brindle's Proposition 2 uses the positive weights of Definition 3. The formal identity here
+also allows $k = 0$: such a letter has a constant numerator, which must be zero if the letter
+is first but may be nonzero later, as in $[(1, X), (0, 1)]$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
+Article A6, Proposition 2 (`integers-2024-A6-prop-2`). -/
+public theorem qMZV_mul_eq_sum_quasiShuffle (u v : List (ℕ × Polynomial ℚ))
+    (hu : ∀ p ∈ u, p.2.natDegree ≤ p.1) (hu0 : ∀ p ∈ u.head?, p.2.coeff 0 = 0)
+    (hv : ∀ p ∈ v, p.2.natDegree ≤ p.1) (hv0 : ∀ p ∈ v.head?, p.2.coeff 0 = 0) :
+    qMZV u * qMZV v =
+      ((quasiShuffle (fun a b => [(a.1 + b.1, a.2 * b.2)]) u v).map qMZV).sum := by
+  ext N
+  have hprod : coeff N (qMZV u * qMZV v) =
+      coeff N (qMZVPartial u (N + 1) * qMZVPartial v (N + 1)) := by
+    rw [coeff_mul, coeff_mul]
+    refine sum_congr rfl ?_
+    rintro ⟨i, j⟩ hij
+    have hij' := mem_antidiagonal.mp hij
+    rw [coeff_qMZV_eq_coeff_partial u hu0 (by omega : i < N + 1),
+      coeff_qMZV_eq_coeff_partial v hv0 (by omega : j < N + 1)]
+  rw [hprod, qMZVPartial_mul N u v]
+  simp only [map_list_sum, List.map_map, Function.comp_def]
+  congr 1
+  apply List.map_congr_left
+  intro w hw
+  have hadmissible : (∀ p ∈ w, p.2.natDegree ≤ p.1) ∧ (∀ p ∈ w.head?, p.2.coeff 0 = 0) :=
+    ⟨degree_le_of_mem_shuffleQ hu hv hw, head_coeff_zero_of_mem_shuffleQ hu0 hv0 hw⟩
+  exact (coeff_qMZV_eq_coeff_partial w hadmissible.2 (Nat.lt_succ_self N)).symm
+
+end GeneralQuasiShuffle
 
 end
 

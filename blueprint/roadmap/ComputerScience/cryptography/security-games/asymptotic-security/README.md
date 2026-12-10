@@ -48,7 +48,7 @@
 - [Probabilistic polynomial-time Turing machines](probabilistic-polynomial-time-turing-machines.md)
 - [Finite random-tape machines](random-tape-tm.md)
 - [Loading the random tape](load-tape.md)
-- [Running a machine with a fixed random tape](run.md)
+- [Running a machine with a fixed random tape](run-2.md)
 - [Iterating the transition table](run-eq-iterate.md)
 - [Worst-case running time](runs-in-time.md)
 - [The law of the random tape](tape-law.md)
@@ -58,6 +58,16 @@
 
 ## Interactive running time and interfaces
 
+- [Message](message.md)
+- [Environment](environment.md)
+- [Machine](machine.md)
+- [Execution](execution.md)
+- [Initial](initial.md)
+- [Advance](advance.md)
+- [Run](run.md)
+- [Halting Probability](halting-probability.md)
+- [Almost Surely Halts](almost-surely-halts.md)
+- [Overrun Probability](overrun-probability.md)
 - [Efficient interactive machines](efficient-interactive-machines.md)
 - [Efficient interfaces](efficient-interfaces.md)
 - [Elementary wrappers](elementary-wrappers.md)

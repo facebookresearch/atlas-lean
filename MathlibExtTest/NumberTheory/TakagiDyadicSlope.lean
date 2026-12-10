@@ -11,7 +11,7 @@ module
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.TakagiDyadicSlope
 
-/-! # Tests for the Hamming weight formula from consecutive Takagi values -/
+/-! # Tests for consecutive dyadic Takagi values and the Hamming weight formula -/
 
 open Finset MetaMathlibExt
 
@@ -74,3 +74,19 @@ example :
       2 ^ 2 / 2 * (takagiNewdef 3 ((2 : ℤ) - 1) - takagiNewdef (3 + 1) ((2 : ℤ) - 1)) +
         ((2 : ℝ) + 2) / 2 :=
   hammingWeight_eq_takagi_diff 2 3 (by decide)
+
+-- Check the successor formula independently on a rise, a flat step, and a fall to 1.
+example :
+    takagiNewdef 1 1 = takagiNewdef 0 1 + ((2 : ℝ) - 2 * (Nat.digits 2 4).sum + 2) / 4 ∧
+      takagiNewdef 2 1 = takagiNewdef 1 1 + ((2 : ℝ) - 2 * (Nat.digits 2 5).sum + 2) / 4 ∧
+      takagiNewdef 4 1 = takagiNewdef 3 1 + ((2 : ℝ) - 2 * (Nat.digits 2 7).sum + 2) / 4 := by
+  have h4 : (Nat.digits 2 4).sum = 1 := by decide
+  have h5 : (Nat.digits 2 5).sum = 2 := by decide
+  have h7 : (Nat.digits 2 7).sum = 3 := by decide
+  norm_num [h4, h5, h7, takagi_quarters, takagiEll_succ, takagiBit_eq,
+    Nat.testBit_eq_decide_div_mod_eq, sum_range_succ]
+
+-- A client can apply the public theorem at level zero.
+example : takagiNewdef 1 (-1) = takagiNewdef 0 (-1) := by
+  have hw : (Nat.digits 2 1).sum = 1 := by decide
+  simpa [hw] using takagi_dyadic_succ 0 0 (by decide)

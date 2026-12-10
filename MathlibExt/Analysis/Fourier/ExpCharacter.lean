@@ -37,9 +37,7 @@ namespace MetaMathlibExt
 noncomputable def expChar {d : ℕ} (lam x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   Complex.exp (Complex.I * ↑(2 * Real.pi * @inner ℝ _ _ lam x))
 
-/-- Let Ω⊆ ℝᵈ have finite Lebesgue measure and λ ∈ ℝᵈ, then the function e^{2π i⟨λ,x ⟩} is in Lᵖ(Ω)
-for all finite p> 0.
--/
+/-- For `λ ∈ ℝᵈ`, the exponential character `x ↦ e^{2π i⟨λ, x⟩}` is continuous on `ℝᵈ`. -/
 lemma expChar_continuous {d : ℕ} (lam : EuclideanSpace ℝ (Fin d)) :
     Continuous (expChar lam) := by
   unfold expChar
@@ -60,7 +58,7 @@ lemma expChar_memLp {d : ℕ} (Omega : Set (EuclideanSpace ℝ (Fin d)))
     (p : ℝ≥0∞) (hp0 : p ≠ 0) (hp_top : p ≠ ⊤) :
     MemLp (fun x => expChar lam x) p (volume.restrict Omega) := by
   have h_enorm_one : ∀ x, ‖expChar (lam:=lam) x‖ₑ = 1 := by
-    intro x; rw [enorm_eq_nnnorm]
+    intro x; rw [eNorm_eq_nnNorm]
     have hnn : ‖expChar lam x‖₊ = 1 := by
       rw [← NNReal.coe_inj]; simp [expChar_norm]
     rw [hnn, ENNReal.coe_one]

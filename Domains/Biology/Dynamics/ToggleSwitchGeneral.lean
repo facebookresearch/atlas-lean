@@ -144,11 +144,15 @@ theorem eval_equilibriumPolyOne_two (a b u : ℝ) :
   unfold cubic
   ring
 
+/-- For `a > 0`, the `β = 1` equilibrium polynomial is negative at `0`. -/
+private theorem eval_zero_equilibriumPolyOne_neg (ha : 0 < a) (b : ℝ) (γ : ℕ) :
+    (equilibriumPolyOne a b γ).eval 0 < 0 := by
+  rw [eval_equilibriumPolyOne, zero_pow (Nat.succ_ne_zero γ)]
+  nlinarith [mul_nonneg ha.le (pow_nonneg (le_refl (0 : ℝ)) γ)]
+
 theorem equilibriumPolyOne_ne_zero (ha : 0 < a) (b : ℝ) (γ : ℕ) : equilibriumPolyOne a b γ ≠ 0 := by
   intro h
-  have := congrArg (eval 0) h
-  rw [eval_equilibriumPolyOne, zero_pow (Nat.succ_ne_zero γ), eval_zero] at this
-  nlinarith [mul_nonneg ha.le (pow_nonneg (le_refl (0 : ℝ)) γ)]
+  simpa [h] using eval_zero_equilibriumPolyOne_neg ha b γ
 
 theorem natDegree_equilibriumPolyOne_sub_le (a b : ℝ) (hγ : 0 < γ) :
     (C a * X ^ γ - C (1 + b) * X + C a : ℝ[X]).natDegree ≤ γ := by
@@ -228,12 +232,7 @@ theorem equilibria_one_eq_image (ha : 0 < a) (hb : 0 < b) :
     equilibria a b 1 γ =
       (fun u ↦ (u, b / (1 + u ^ γ))) '' {u | 0 < u ∧ (equilibriumPolyOne a b γ).IsRoot u} := by
   ext ⟨u, v⟩
-  simp only [equilibria, mem_ofPred_eq, isEquilibrium_one_iff ha hb, mem_image, Prod.mk.injEq]
-  constructor
-  · rintro ⟨hu, hr, rfl⟩
-    exact ⟨u, ⟨hu, hr⟩, rfl, rfl⟩
-  · rintro ⟨w, ⟨hw, hr⟩, rfl, rfl⟩
-    exact ⟨hw, hr, rfl⟩
+  simp [equilibria, isEquilibrium_one_iff ha hb, and_assoc, eq_comm]
 
 /-- For `a, b > 0`, the number of equilibria of the `β = 1` toggle switch is the number of
 positive roots of `equilibriumPolyOne a b γ`. -/
@@ -260,20 +259,13 @@ theorem ncard_equilibria_one_le_three (ha : 0 < a) (hb : 0 < b) :
 
 theorem exists_pos_isRoot_equilibriumPolyOne (ha : 0 < a) (hb : 0 < b) :
     ∃ u, 0 < u ∧ (equilibriumPolyOne a b γ).IsRoot u := by
-  have h0 : (equilibriumPolyOne a b γ).eval 0 ≤ 0 := by
-    rw [eval_equilibriumPolyOne, zero_pow (Nat.succ_ne_zero γ)]
-    nlinarith [mul_nonneg ha.le (pow_nonneg (le_refl (0 : ℝ)) γ)]
   have h1 : 0 ≤ (equilibriumPolyOne a b γ).eval (a + 1) := by
     rw [eval_equilibriumPolyOne, pow_succ]
     have : 0 ≤ (a + 1) ^ γ := by positivity
     nlinarith
-  obtain ⟨u, hmem, hu⟩ := intermediate_value_Icc (by linarith : (0 : ℝ) ≤ a + 1)
-    (equilibriumPolyOne a b γ).continuous.continuousOn ⟨h0, h1⟩
-  refine ⟨u, hmem.1.lt_of_ne ?_, hu⟩
-  rintro rfl
-  change (equilibriumPolyOne a b γ).eval 0 = 0 at hu
-  rw [eval_equilibriumPolyOne, zero_pow (Nat.succ_ne_zero γ)] at hu
-  nlinarith [mul_nonneg ha.le (pow_nonneg (le_refl (0 : ℝ)) γ)]
+  obtain ⟨u, hmem, hu⟩ := intermediate_value_Ioc (by linarith : (0 : ℝ) ≤ a + 1)
+    (equilibriumPolyOne a b γ).continuous.continuousOn ⟨eval_zero_equilibriumPolyOne_neg ha b γ, h1⟩
+  exact ⟨u, hmem.1, hu⟩
 
 /-- **At least one equilibrium** for `a, b > 0`, `β = 1` and every `γ`: as `Set.ncard` is `0` for
 an infinite set, the set of equilibria is finite and nonempty. -/
@@ -376,12 +368,7 @@ theorem equilibria_two_eq_image (ha : 0 < a) (hb : 0 < b) :
     equilibria a b 2 2 =
       (fun u ↦ (u, b / (1 + u ^ 2))) '' {u | (equilibriumPolyTwo a b).IsRoot u} := by
   ext ⟨u, v⟩
-  simp only [equilibria, mem_ofPred_eq, isEquilibrium_two_iff ha hb, mem_image, Prod.mk.injEq]
-  constructor
-  · rintro ⟨hr, rfl⟩
-    exact ⟨u, hr, rfl, rfl⟩
-  · rintro ⟨w, hr, rfl, rfl⟩
-    exact ⟨hr, rfl⟩
+  simp [equilibria, isEquilibrium_two_iff ha hb, eq_comm]
 
 /-- For `a, b > 0`, the number of equilibria of the `β = γ = 2` toggle switch is the number of
 positive roots of `equilibriumPolyTwo a b` (all of its real roots are positive). -/
@@ -406,16 +393,16 @@ theorem one_le_ncard_equilibria_two (ha : 0 < a) (hb : 0 < b) :
     1 ≤ (equilibria a b 2 2).ncard := by
   rw [ncard_equilibria_two ha hb, Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero,
     ncard_pos (finite_setOf_pos_isRoot (equilibriumPolyTwo_ne_zero a b))]
-  have h0 : (equilibriumPolyTwo a b).eval 0 ≤ 0 := by
+  have h0 : (equilibriumPolyTwo a b).eval 0 < 0 := by
     simp [eval_equilibriumPolyTwo]; linarith
   have h1 : 0 ≤ (equilibriumPolyTwo a b).eval (a + 1) := by
     rw [eval_equilibriumPolyTwo]
     have : 0 ≤ (a + 1) ^ 2 := by positivity
     have : 0 ≤ (a + 1) ^ 4 := by positivity
     nlinarith [sq_nonneg b]
-  obtain ⟨u, -, hu⟩ := intermediate_value_Icc (by linarith : (0 : ℝ) ≤ a + 1)
+  obtain ⟨u, hmem, hu⟩ := intermediate_value_Ioc (by linarith : (0 : ℝ) ≤ a + 1)
     (equilibriumPolyTwo a b).continuous.continuousOn ⟨h0, h1⟩
-  exact ⟨u, pos_of_isRoot_equilibriumPolyTwo ha hu, hu⟩
+  exact ⟨u, hmem.1, hu⟩
 
 end BetaGammaTwo
 

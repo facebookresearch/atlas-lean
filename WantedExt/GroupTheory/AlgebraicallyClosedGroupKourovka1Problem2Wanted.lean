@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.AlgebraicallyClosedGroupKourovka1Problem2Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.2 (L. A.
-Bokut'). UnsolvedMath record UM-00700002 (`KOU-1.2`), dataset ulamai/UnsolvedMath v1.8.0.
+Bokut'). UnsolvedMath record UM-00700002 (`KOU-1.2`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The free product is `Monoid.Coprod G (FreeGroup (Fin n))` and a solution `x : Fin n → G` is
 evaluated by the homomorphism that is the identity on `G`; the definition quantifies over every

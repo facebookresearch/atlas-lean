@@ -16,10 +16,9 @@ I. Elias, "Settling the intractability of multiple alignment", Journal of Comput
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TreeAlignmentUnitMetricDefs
 
 @[expose] public section
 
@@ -54,63 +53,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the alphabet size `|Σ|`, the parent list of the tree, the leaf labels as
-(vertex, string) pairs, and the bound `K`. -/
-abbrev TreeAlignmentUnitMetricInstance := ℕ × List ℕ × List (ℕ × List ℕ) × ℕ
+/-- **TREE ALIGNMENT (given phylogeny, unit metric) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted treeAlignmentUnitMetric_mem_NP :
+    treeAlignmentUnitMetricDec ∈ Cslib.Complexity.NP
 
-/-- The number of vertices `n = p.length + 1`. -/
-abbrev numVertices (i : TreeAlignmentUnitMetricInstance) : ℕ := i.2.1.length + 1
+/-- **SAT reduces to TREE ALIGNMENT (given phylogeny, unit metric).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The number of children of vertex `v`. -/
-def children (i : TreeAlignmentUnitMetricInstance) (v : ℕ) : ℕ := i.2.1.count v
-
-/-- Well-formedness of an instance: the alphabet has at least two letters (the source's binary or
-larger alphabets), the parent of vertex `v + 1` is at most `v` (so the parent list is a rooted
-tree), every vertex has zero or two children (a binary phylogeny), the leaf
-labels name distinct vertices, a vertex is named iff it is a leaf (has no children), and the
-labels are strings over `Σ`. -/
-def WellFormed (i : TreeAlignmentUnitMetricInstance) : Prop :=
-  2 ≤ i.1 ∧ (∀ v : Fin i.2.1.length, i.2.1.get v ≤ (v : ℕ)) ∧
-    (∀ v < numVertices i, children i v = 0 ∨ children i v = 2) ∧
-    (i.2.2.1.map Prod.fst).Nodup ∧
-    (∀ v < numVertices i, v ∈ i.2.2.1.map Prod.fst ↔ children i v = 0) ∧
-    (∀ q ∈ i.2.2.1, q.1 < numVertices i ∧ ∀ a ∈ q.2, a < i.1)
-
-/-- The edit (Levenshtein) distance. -/
-def editDist (x y : List ℕ) : ℕ := (Cslib.Algorithms.Lean.editDistance x y).ret.distance
-
-/-- The cost of a labelling `lab` of the vertices: the sum over the edges `{v + 1, p[v]}` of
-the edit distance between the labels of their ends. -/
-def cost (i : TreeAlignmentUnitMetricInstance) (lab : ℕ → List ℕ) : ℕ :=
-  ((List.range i.2.1.length).map fun v => editDist (lab (v + 1)) (lab (i.2.1.getD v 0))).sum
-
-/-- Some labelling of the vertices by strings over `Σ` that agrees with the given labels on the
-leaves has cost at most `K`. -/
-def TreeAlignmentUnitMetricFeasible (i : TreeAlignmentUnitMetricInstance) : Prop :=
-  ∃ lab : ℕ → List ℕ, (∀ v < numVertices i, ∀ a ∈ lab v, a < i.1) ∧
-    (∀ q ∈ i.2.2.1, lab q.1 = q.2) ∧ cost i lab ≤ i.2.2.2
-
-open Classical in
-/-- TREE ALIGNMENT (given phylogeny, unit metric) as a decision problem over bitstrings. -/
-noncomputable def treeAlignmentUnitMetricDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TreeAlignmentUnitMetricInstance) x with
-  | some i => decide (WellFormed i ∧ TreeAlignmentUnitMetricFeasible i)
-  | none => false
-
-/-- **TREE ALIGNMENT (given phylogeny, unit metric) is NP-complete.** Source: Elias (2006). -/
-public theorem_wanted treeAlignmentUnitMetric_npComplete :
-    treeAlignmentUnitMetricDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L treeAlignmentUnitMetricDec
+For the underlying NP-hardness result: Elias (2006). -/
+public theorem_wanted satDec_polyManyOneRed_treeAlignmentUnitMetric :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec treeAlignmentUnitMetricDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreeAlignmentUnitMetric
