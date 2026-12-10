@@ -34,14 +34,19 @@ variable {X : Type*}
 
 /-- **Region below an extended nonnegative function.** For $f:X\to[0,\infty]$ on a set $X$,
 the region below its graph consists of the pairs $(x,t)\in X\times(0,\infty)$ satisfying
-$t<f(x)$. See Axler, *Measure, Integration & Real Analysis*, §5B, 5.34, p. 133. -/
+$t<f(x)$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, Definition 5.34, p.
+133, https://measure.axler.net/. -/
 def positiveSubgraph (f : X → ℝ≥0∞) : Set (X × Ioi (0 : ℝ)) :=
   {z | ENNReal.ofReal (z.2 : ℝ) < f z.1}
 
 /-- **Measurability of the region below a function.** If $X$ is a measurable space and
 $f:X\to[0,\infty]$ is measurable, its region $\{(x,t)\in X\times(0,\infty):t<f(x)\}$ belongs
-to the product $\sigma$-algebra with the Borel sets on the positive half-line. This part of
-Axler, *Measure, Integration & Real Analysis*, §5B, 5.35, p. 134, needs no measure on $X$. -/
+to the product $\sigma$-algebra with the Borel sets on the positive half-line.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, result 5.35, p.
+134, https://measure.axler.net/; measurability without a measure on the base is derived here. -/
 theorem measurableSet_positiveSubgraph [MeasurableSpace X] {f : X → ℝ≥0∞} (hf : Measurable f) :
     MeasurableSet (positiveSubgraph f) :=
   measurableSet_lt (measurable_subtype_coe.comp measurable_snd).ennreal_ofReal
@@ -81,8 +86,11 @@ private instance : SigmaFinite (volume : Measure (Ioi (0 : ℝ))) := by
 /-- **Product measure of a positive subgraph.** Let $\mu$ be a measure on a measurable space
 $X$ and $f:X\to[0,\infty]$ be measurable. The product of $\mu$ and Lebesgue measure on
 $(0,\infty)$ gives $\{(x,t):0<t<f(x)\}$ measure $\int_X f\,d\mu$, with infinite values
-allowed. Axler, *Measure, Integration & Real Analysis*, §5B, 5.35, p. 134, assumes
-$\sigma$-finiteness; the one-directional formula for general $\mu$ is derived here. -/
+allowed.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, result 5.35, p.
+134, https://measure.axler.net/; the formula for an arbitrary base measure is derived here from
+the $\sigma$-finite setting. -/
 theorem measure_positiveSubgraph [MeasurableSpace X] (μ : Measure X) {f : X → ℝ≥0∞}
     (hf : Measurable f) : (μ.prod volume) (positiveSubgraph f) = ∫⁻ x, f x ∂μ := by
   rw [Measure.prod_apply (measurableSet_positiveSubgraph hf)]
@@ -91,8 +99,11 @@ theorem measure_positiveSubgraph [MeasurableSpace X] (μ : Measure X) {f : X →
 /-- **Layer formula with possibly infinite heights.** Suppose $\mu$ is an s-finite measure
 (a countable sum of finite measures) on a measurable space $X$ and $f:X\to[0,\infty]$ is
 measurable. Then $\int_X f\,d\mu=\int_{(0,\infty)}\mu\{x:f(x)>t\}\,dt$, where the latter
-integral uses Lebesgue measure on the positive half-line. Axler, *Measure, Integration & Real
-Analysis*, §5B, 5.35, p. 134, states the $\sigma$-finite case; s-finiteness is derived here. -/
+integral uses Lebesgue measure on the positive half-line.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5B, result 5.35, p.
+134, https://measure.axler.net/; the source takes a $\sigma$-finite base measure and the
+s-finite statement is derived here. -/
 theorem lintegral_eq_lintegral_positive_levels [MeasurableSpace X] (μ : Measure X) [SFinite μ]
     {f : X → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x ∂μ = ∫⁻ t : Ioi (0 : ℝ), μ {x | ENNReal.ofReal (t : ℝ) < f x} := by
