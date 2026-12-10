@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SeveralComplexVariablesShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28559046f4c0912a5c310fcae83ed392d336bf0850d5cf662f36a0be05248428", "rationale": "Move the finished definitions IsFatouBieberbachDomain, IsPseudoconvexDomain and fatouSet unchanged from WantedExt/Analysis/SeveralComplexVariablesShared.lean to MathlibExt/Analysis/SeveralComplexVariablesShared.lean, where proofs can import them; the wanted modules import the new path and a module comment names it."}
+  ]
+}
