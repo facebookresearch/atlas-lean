@@ -43,7 +43,7 @@ structural alignment”, BMC Bioinformatics 8 (2007), 306, Results and Methods.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.LOVOStructuralAlignment
+namespace Domains.Biology.ComputationalBiology.LOVOStructuralAlignment
 
 open Cslib.Algorithms.Lean Domains.Biology.ComputationalBiology.ProteinStructuralAlignment
 open MathlibExt.Analysis.Optimization.LowOrderValue
@@ -426,7 +426,8 @@ theorem structalDP_monotone (ha : ∀ k, ν k ∈ activeMax (dpScores a b ρ) (x
 steps selects a maximizing correspondence, strictly improves its STRUCTAL score and attains its
 maximum over all parameters at the new displacement. These `N` correspondences are distinct, so
 `N` is at most the number of monotone correspondences between the two index sequences. Derived
-here for exact fits, not for the line search of Martínez, Andreani and Martínez (2007), Results. -/
+here for exact fits, not for the line search of Martínez, Andreani and Martínez (2007),
+Algorithms. -/
 theorem structal_exact_ascent_bound (N : ℕ) (ha : ∀ k < N, ν k ∈ activeMax (dpScores a b ρ) (x k))
     (hs : ∀ k < N, dpScores a b ρ (ν k) (x k) < dpScores a b ρ (ν k) (x (k + 1)))
     (hfit : ∀ k < N, ∀ y, dpScores a b ρ (ν k) y ≤ dpScores a b ρ (ν k) (x (k + 1))) :
@@ -438,7 +439,7 @@ theorem structal_exact_ascent_bound (N : ℕ) (ha : ∀ k < N, ν k ∈ activeMa
 correspondence is maximizing and the next displacement attains its best STRUCTAL score over
 all parameters. If switching at that displacement requires a strict score gain over the old
 correspondence, only finitely many iterations switch. Derived here for exact fits and strict
-reselection; Martínez, Andreani and Martínez (2007), Results, use a line search instead. -/
+reselection; Martínez, Andreani and Martínez (2007), Algorithms, use a line search instead. -/
 theorem structal_finite_switches (ha : ∀ k, ν k ∈ activeMax (dpScores a b ρ) (x k))
     (hfit : ∀ k y, dpScores a b ρ (ν k) y ≤ dpScores a b ρ (ν k) (x (k + 1)))
     (hs : ∀ k, ν (k + 1) ≠ ν k →
@@ -503,9 +504,9 @@ private theorem cycle_values : structalDP fixed moving (shift 0) = 14 ∧
     shift_axis, axis_dist, pairScore]
 
 /-- There exist four fixed and two moving atom positions, two correspondences and a rigid-motion
-family such that one correspondence is active at parameter `0` and the other at `2.24`.
+family such that one correspondence is active at parameter $0$ and the other at $2.24$.
 A least-squares fit for each takes it to the other parameter and lowers its own STRUCTAL score
-from `14` to `10`. Derived here as an explicit two-cycle illustrating the Procrustes oscillation
+from $14$ to $10$. Derived here as an explicit two-cycle illustrating the Procrustes oscillation
 described by Martínez, Andreani and Martínez (2007), Results, “The STRUCTAL algorithm”. -/
 theorem exists_procrustes_cycle : ∃ (a b : List Position) (A B : Correspondence a.length b.length)
     (ρ : ℝ → Position ≃ᵃⁱ[ℝ] Position), a.length = 4 ∧ b.length = 2 ∧
@@ -521,4 +522,4 @@ theorem exists_procrustes_cycle : ∃ (a b : List Position) (A B : Correspondenc
   · change dpScores fixed moving shift front 2.24 = _
     rw [← structalDP_eq_lovoMax, cycle_values.2, hF₁]
 
-end Domains.Biology.Bioinformatics.LOVOStructuralAlignment
+end Domains.Biology.ComputationalBiology.LOVOStructuralAlignment

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.LOVOStructuralAlignment
+public import Domains.Biology.ComputationalBiology.LOVOStructuralAlignment
 
 /-!
 # Tests for LOVO structural alignment
@@ -23,9 +23,9 @@ with bounded smooth scores distinguishes strict ascent from finite switching.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.LOVOStructuralAlignment
+namespace DomainsTest.Biology.ComputationalBiology.LOVOStructuralAlignment
 
-open Domains.Biology.Bioinformatics.LOVOStructuralAlignment
+open Domains.Biology.ComputationalBiology.LOVOStructuralAlignment
 open Domains.Biology.ComputationalBiology.ProteinStructuralAlignment
 open MathlibExt.Analysis.Optimization.LowOrderValue
 open Filter Topology
@@ -182,4 +182,4 @@ example : IsTwoStepAscent score distances turn ∧
   · rw [unique_active]; rfl
   · intro k; simp [turn]
 
-end DomainsTest.Biology.Bioinformatics.LOVOStructuralAlignment
+end DomainsTest.Biology.ComputationalBiology.LOVOStructuralAlignment
