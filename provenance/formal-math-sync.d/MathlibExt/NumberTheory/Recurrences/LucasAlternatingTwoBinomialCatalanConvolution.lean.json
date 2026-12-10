@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasAlternatingTwoBinomialCatalanConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "562d052226a02b191c96f0718305da407f63660503f3f83b5858765d9c9d7879", "rationale": "Move and prove lucasU_lucasV_sum_choose_sq_catalan_alternating from WantedExt/NumberTheory/Recurrences/SecondOrderBinomialSumsWanted.lean, preserving its name, statement and docstring. The moved docstring retains editorial changes whose backport remains pending. Also: Reuse the public symmetric-weight Lucas convolution and the unrestricted inverse-factorial Dixon sum. Also: Credit Kruchinin and Perminova's symmetric-weight theorem, used through the public Lucas convolution lemma. Also: proof refactor — factor Catalan factorial formula out of Catalan convolution (quality pass); no statement or docstring changes."}
+  ]
+}
