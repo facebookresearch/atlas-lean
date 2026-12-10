@@ -97,16 +97,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The matrix measure -/
 
-/-- **Matrix measure.** The matrix measure (logarithmic norm) of a continuous linear operator `A`
-on a real normed space `E`, for the operator norm induced by the norm of `E`: the infimum over
-`h > 0` of `(‖1 + h A‖ - 1) / h`. On the zero space, where these quotients are unbounded below,
-it is read as `0`.
+/-- **Matrix measure.** The matrix measure (logarithmic norm) of a continuous linear operator $A$
+on a real normed space $E$, for the operator norm induced by the norm of $E$: the infimum over
+$h > 0$ of $(\|1 + hA\| - 1)/h$. On the zero space, where these quotients are unbounded below,
+it is read as $0$.
 
 Source: introduced here, for the matrix measure of G. Russo, M. di Bernardo and E. D. Sontag,
 "Global entrainment of transcriptional systems to periodic inputs", PLoS Comput. Biol. 6(4)
 (2010), e1000739, Introduction, "Mathematical tools", which is stated there as the limit of
-`(‖I + h A‖ - 1) / h` as `h ↓ 0`, for real square matrices and the matrix norm induced by a
-vector norm on `ℝⁿ`. -/
+$(\|I + hA\| - 1)/h$ as $h \downarrow 0$, for real square matrices and the matrix norm induced by
+a vector norm on $\mathbb{R}^n$. -/
 noncomputable def matrixMeasure (A : E →L[ℝ] E) : ℝ :=
   ⨅ h : Ioi (0 : ℝ), (‖1 + (h : ℝ) • A‖ - 1) / h
 
@@ -173,7 +173,7 @@ theorem exists_quotient_lt_of_matrixMeasure_lt {A : E →L[ℝ] E} {r : ℝ}
   exact ⟨h, hh, hlt⟩
 
 /-- **Matrix measure as a limit.** On a nonzero real normed space, the matrix measure of a
-continuous linear operator `A` is the limit of `(‖1 + h A‖ - 1) / h` as `h` tends to `0` from
+continuous linear operator $A$ is the limit of $(\|1 + hA\| - 1)/h$ as $h$ tends to $0$ from
 above.
 
 Source: G. Russo, M. di Bernardo and E. D. Sontag, "Global entrainment of transcriptional systems
@@ -224,27 +224,30 @@ theorem matrixMeasure_smul_one [Nontrivial E] (a : ℝ) :
 def IsSolutionFrom (f : E → ℝ → E) (t₀ : ℝ) (x : ℝ → E) : Prop :=
   ∀ t, t₀ ≤ t → HasDerivWithinAt x (f (x t) t) (Ici t₀) t
 
-/-- **Contracting system with a given rate.** The system `ẋ = f(x, t)` on a real normed space `E`
-is contracting with rate `c` and gain `K` if any two of its solutions `x`, `y` on `[0, ∞)` satisfy
-`‖x(t) - y(t)‖ ≤ K e^{-c t} ‖x(0) - y(0)‖` for every `t ≥ 0`. A solution on `[0, ∞)` is a curve
-with derivative `f(x(t), t)` at every `t > 0` and right derivative `f(x(0), 0)` at `0`.
+/-- **Contracting system with a given rate.** The system $\dot x = f(x, t)$ on a real normed space
+$E$ is contracting with rate $c$ and gain $K$ if any two of its solutions $x$, $y$ on
+$[0, \infty)$ satisfy $\|x(t) - y(t)\| \le K e^{-ct} \|x(0) - y(0)\|$ for every $t \ge 0$. A
+solution on $[0, \infty)$ is a curve with derivative $f(x(t), t)$ at every $t > 0$ and right
+derivative $f(x(0), 0)$ at $0$.
 
 Source: introduced here, for the contracting systems of G. Russo and J.-J. E. Slotine, "Global
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
 arXiv:1003.5704v2 (the version read), §2.1, Theorem 1, which are stated there as the smooth
-systems on `ℝᵐ` whose trajectories converge exponentially to each other, at the rate `λ`. -/
+systems on $\mathbb{R}^m$ whose trajectories converge exponentially to each other, at the rate
+$\lambda$. -/
 def IsContractingSystemWith (f : E → ℝ → E) (c K : ℝ) : Prop :=
   ∀ x y : ℝ → E, IsSolutionFrom f 0 x → IsSolutionFrom f 0 y → ∀ t, 0 ≤ t →
     ‖x t - y t‖ ≤ K * Real.exp (-(c * t)) * ‖x 0 - y 0‖
 
-/-- **Contracting system.** The system `ẋ = f(x, t)` on a real normed space `E` is contracting if
-it is contracting with some rate `c > 0` and some gain `K` (`IsContractingSystemWith`): any two of
-its solutions on `[0, ∞)` converge to each other exponentially.
+/-- **Contracting system.** The system $\dot x = f(x, t)$ on a real normed space $E$ is
+contracting if it is contracting with some rate $c > 0$ and some gain $K$
+(`IsContractingSystemWith`): any two of its solutions on $[0, \infty)$ converge to each other
+exponentially.
 
 Source: introduced here, for the contracting systems of G. Russo and J.-J. E. Slotine, "Global
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
 arXiv:1003.5704v2 (the version read), §2.1, Theorem 1, which are stated there as the smooth
-systems on `ℝᵐ` whose trajectories converge exponentially to each other. -/
+systems on $\mathbb{R}^m$ whose trajectories converge exponentially to each other. -/
 def IsContractingSystem (f : E → ℝ → E) : Prop :=
   ∃ c > 0, ∃ K, IsContractingSystemWith f c K
 
@@ -469,24 +472,26 @@ private theorem normDeriv_le_of_matrixMeasure_le {f : E → E} {J : E → E →L
     _ ≤ -c * ‖w‖ := mul_le_mul_of_nonneg_right (hμ z (hseg ξ (Ioo_subset_Icc_self hξ)))
         (norm_nonneg w)
 
-/-- **Contraction from a negative matrix measure.** Let `s` be a convex set in a real normed
-space `E`, and let `ẋ = f(x, t)` be a system whose field `f(·, t)` has, for every `t ≥ t₀`, a
-derivative `J(x, t)` at every `x ∈ s`. If, for some continuous linear
-automorphism `Θ` of `E` and every `x ∈ s` and `t ≥ t₀`, the matrix measure of the generalized
-Jacobian `Θ J(x, t) Θ⁻¹` is at most `-c`, then any two solutions `x`, `y` on `[t₀, ∞)` that stay
-in `s` satisfy `‖Θ (x(t) - y(t))‖ ≤ e^{-c (t - t₀)} ‖Θ (x(t₀) - y(t₀))‖` for every `t ≥ t₀`.
+/-- **Contraction from a negative matrix measure.** Let $s$ be a convex set in a real normed
+space $E$, and let $\dot x = f(x, t)$ be a system whose field $f(\cdot, t)$ has, for every
+$t \ge t_0$, a derivative $J(x, t)$ at every $x \in s$. If, for some continuous linear
+automorphism $\Theta$ of $E$ and every $x \in s$ and $t \ge t_0$, the matrix measure of the
+generalized Jacobian $\Theta J(x, t) \Theta^{-1}$ is at most $-c$, then any two solutions $x$,
+$y$ on $[t_0, \infty)$ that stay in $s$ satisfy
+$\|\Theta (x(t) - y(t))\| \le e^{-c (t - t_0)} \|\Theta (x(t_0) - y(t_0))\|$ for every
+$t \ge t_0$.
 
-Source's version: for `Θ = I`, `t₀ = 0`, a convex set `s` of `ℝⁿ` invariant for the flow, a field
-continuous in `(t, x)` and differentiable in `x` with Jacobian continuous in `(t, x)`, and the
-matrix measure of some vector norm, infinitesimal contraction with rate `c²` gives
-`|x(t) - y(t)| ≤ e^{-c² t} |x(0) - y(0)|` for every `t ≥ 0`.
+Source's version: for $\Theta = I$, $t_0 = 0$, a convex set $s$ of $\mathbb{R}^n$ invariant for
+the flow, a field continuous in $(t, x)$ and differentiable in $x$ with Jacobian continuous in
+$(t, x)$, and the matrix measure of some vector norm, infinitesimal contraction with rate $c^2$
+gives $|x(t) - y(t)| \le e^{-c^2 t} |x(0) - y(0)|$ for every $t \ge 0$.
 
 Source: G. Russo, M. di Bernardo and E. D. Sontag, "Global entrainment of transcriptional systems
 to periodic inputs", PLoS Comput. Biol. 6(4) (2010), e1000739, Introduction, "Mathematical tools",
 Theorem 1; G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks",
 Phys. Rev. E 82 (2010), 041919, numbering of arXiv:1003.5704v2 (the version read), §2.1,
 Theorem 1 (the generalized Jacobian); the extension to real normed spaces, to any start time, to
-a set that holds just the two solutions and to fields with only a derivative in `x` is derived
+a set that holds just the two solutions and to fields with only a derivative in $x$ is derived
 here. -/
 theorem norm_sub_le_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E} {s : Set E}
     (hs : Convex ℝ s) {t₀ c : ℝ}
@@ -570,19 +575,19 @@ theorem isContractingSystemWith_of_matrixMeasure_le {f : E → ℝ → E} {J : E
     _ = ‖(Θ.symm : E →L[ℝ] E)‖ * ‖(Θ : E →L[ℝ] E)‖ * Real.exp (-(c * t)) * ‖x 0 - y 0‖ := by
         ring
 
-/-- **Contraction criterion.** Let `ẋ = f(x, t)` be a system on a real normed space `E`
-whose field `f(·, t)` has, for every `t ≥ 0`, a derivative `J(x, t)` at every `x`. If, for some
-continuous linear automorphism `Θ` of `E` and some `c > 0`, the matrix measure
-of the generalized Jacobian `Θ J(x, t) Θ⁻¹` is at most `-c` for every `x` and `t ≥ 0`, then the
-system is contracting.
+/-- **Contraction criterion.** Let $\dot x = f(x, t)$ be a system on a real normed space $E$
+whose field $f(\cdot, t)$ has, for every $t \ge 0$, a derivative $J(x, t)$ at every $x$. If, for
+some continuous linear automorphism $\Theta$ of $E$ and some $c > 0$, the matrix measure of the
+generalized Jacobian $\Theta J(x, t) \Theta^{-1}$ is at most $-c$ for every $x$ and $t \ge 0$,
+then the system is contracting.
 
-Source's version: for a smooth field on `ℝᵐ` and the matrix measures of the norms `|·|₁`, `|·|₂`
-and `|·|∞`.
+Source's version: for a smooth field on $\mathbb{R}^m$ and the matrix measures of the norms
+$|\cdot|_1$, $|\cdot|_2$ and $|\cdot|_\infty$.
 
 Source: G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks", Phys.
 Rev. E 82 (2010), 041919, numbering of arXiv:1003.5704v2 (the version read), §2.1, Theorem 1 and
-Table 1; the extension to real normed spaces and to fields with only a derivative in `x` is derived
-here. -/
+Table 1; the extension to real normed spaces and to fields with only a derivative in $x$ is
+derived here. -/
 theorem isContractingSystem_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E}
     (hJ : ∀ t, 0 ≤ t → ∀ x, HasFDerivAt (fun y => f y t) (J x t) x) (Θ : E ≃L[ℝ] E) {c : ℝ}
     (hc : 0 < c)

@@ -67,48 +67,51 @@ variable {ι : Type*} {E D P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The networks -/
 
-/-- **Quorum-sensing network.** Nodes `i ∈ ι` with states `x i t ∈ E` that do not interact
-directly but through a shared medium with state `z t ∈ D`: on `[0, ∞)`, every node solves
-`ẋᵢ = f(xᵢ, z, t)` and the medium solves `ż = g(z, Ψ(x₁, …), t)`, each with its derivative
-within `[0, ∞)`.
+/-- **Quorum-sensing network.** Nodes $i \in \iota$ with states $x_i(t) \in E$ that do not
+interact directly but through a shared medium with state $z(t) \in D$: on $[0, \infty)$, every
+node solves $\dot x_i = f(x_i, z, t)$ and the medium solves $\dot z = g(z, \Psi(x_1, \dots), t)$,
+each with its derivative within $[0, \infty)$.
 
 Source: introduced here, for the network (7) of G. Russo and J.-J. E. Slotine, "Global
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
-arXiv:1003.5704v2 (the version read), §3.1, which is stated there for `N` nodes with states in
-`ℝⁿ`, a medium in `ℝᵈ`, smooth `f` and `g`, and a coupling `Ψ : ℝᴺⁿ → ℝᵈ`. -/
+arXiv:1003.5704v2 (the version read), §3.1, which is stated there for $N$ nodes with states in
+$\mathbb{R}^n$, a medium in $\mathbb{R}^d$, smooth $f$ and $g$, and a coupling
+$\Psi : \mathbb{R}^{Nn} \to \mathbb{R}^d$. -/
 def IsQuorumNetworkSolution (f : E → D → ℝ → E) (g : D → P → ℝ → D) (Ψ : (ι → E) → P)
     (x : ι → ℝ → E) (z : ℝ → D) : Prop :=
   (∀ i t, 0 ≤ t → HasDerivWithinAt (x i) (f (x i t) (z t) t) (Ici 0) t) ∧
     ∀ t, 0 ≤ t → HasDerivWithinAt z (g (z t) (Ψ fun i => x i t) t) (Ici 0) t
 
-/-- **Quorum-sensing network with node types.** Nodes `i ∈ ι` of types `γ i` with states
-`x i t ∈ E` and a shared medium with state `z t ∈ D`: on `[0, ∞)`, every node solves
-`ẋᵢ = f_{γ(i)}(xᵢ, z, t)` and the medium solves `ż = g(z, Ψ(x₁, …), t)`, each with its
-derivative within `[0, ∞)`.
+/-- **Quorum-sensing network with node types.** Nodes $i \in \iota$ of types $\gamma(i)$ with
+states $x_i(t) \in E$ and a shared medium with state $z(t) \in D$: on $[0, \infty)$, every node
+solves $\dot x_i = f_{\gamma(i)}(x_i, z, t)$ and the medium solves
+$\dot z = g(z, \Psi(x_1, \dots), t)$, each with its derivative within $[0, \infty)$.
 
 Source: introduced here, for the network (10) of G. Russo and J.-J. E. Slotine, "Global
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
-arXiv:1003.5704v2 (the version read), §3.2, which is stated there for `N` nodes of `s` types
-with states in `ℝ^{n_{γ(i)}}`, a medium in `ℝᵈ`, smooth `f_γ` and `g`, and a coupling
-`Ψ` into `ℝᵈ`. -/
+arXiv:1003.5704v2 (the version read), §3.2, which is stated there for $N$ nodes of $s$ types
+with states in $\mathbb{R}^{n_{\gamma(i)}}$, a medium in $\mathbb{R}^d$, smooth $f_\gamma$ and
+$g$, and a coupling $\Psi$ into $\mathbb{R}^d$. -/
 def IsTypedQuorumNetworkSolution {T : Type*} (γ : ι → T) (f : T → E → D → ℝ → E)
     (g : D → P → ℝ → D) (Ψ : (ι → E) → P) (x : ι → ℝ → E) (z : ℝ → D) : Prop :=
   (∀ i t, 0 ≤ t → HasDerivWithinAt (x i) (f (γ i) (x i t) (z t) t) (Ici 0) t) ∧
     ∀ t, 0 ≤ t → HasDerivWithinAt z (g (z t) (Ψ fun i => x i t) t) (Ici 0) t
 
-/-- **Quorum-sensing network with local media.** Nodes `i ∈ ι` in groups `grp i` with states
-`x i t ∈ E`, and one medium per group `p` with state `z p t ∈ D`, coupled to the media of the
-neighbouring groups `N p`: on `[0, ∞)`, every node solves `ẋᵢ = f_p(xᵢ, z_p, t)` for its group
-`p`, and every medium solves `ż_p = g_p(z_p, Ψ_p(X_p), t) + ∑_{j ∈ N_p} (φ_p(z_j) - φ_p(z_p))`,
-where `X_p` collects the states of the nodes of group `p`, each with its derivative within
-`[0, ∞)`.
+/-- **Quorum-sensing network with local media.** Nodes $i \in \iota$ in groups
+$\mathrm{grp}(i)$ with states $x_i(t) \in E$, and one medium per group $p$ with state
+$z_p(t) \in D$, coupled to the media of the neighbouring groups $N_p$: on $[0, \infty)$, every
+node solves $\dot x_i = f_p(x_i, z_p, t)$ for its group $p$, and every medium solves
+$\dot z_p = g_p(z_p, \Psi_p(X_p), t) + \sum_{j \in N_p} (\varphi_p(z_j) - \varphi_p(z_p))$,
+where $X_p$ collects the states of the nodes of group $p$, each with its derivative within
+$[0, \infty)$.
 
 Source: introduced here, for the network (12) of G. Russo and J.-J. E. Slotine, "Global
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
-arXiv:1003.5704v2 (the version read), §3.3, which is stated there for `s` groups of nodes with
-states in a space of each group's dimension, media in `ℝᵈ`, one coupling `Ψ` applied to the stack
-`X_p` of each group's states, continuous couplings `φ_p : ℝᵈ → ℝᵈ` with diagonal Jacobians
-whose entries are nonnegative and bounded, and bounded partial derivatives `∂f_p/∂z`. -/
+arXiv:1003.5704v2 (the version read), §3.3, which is stated there for $s$ groups of nodes with
+states in a space of each group's dimension, media in $\mathbb{R}^d$, one coupling $\Psi$
+applied to the stack $X_p$ of each group's states, continuous couplings
+$\varphi_p : \mathbb{R}^d \to \mathbb{R}^d$ with diagonal Jacobians whose entries are
+nonnegative and bounded, and bounded partial derivatives $\partial f_p / \partial z$. -/
 def IsGroupQuorumNetworkSolution {G : Type*} (grp : ι → G) (f : G → E → D → ℝ → E)
     (g : G → D → P → ℝ → D) (Ψ : ∀ p : G, ({i // grp i = p} → E) → P) (N : G → Finset G)
     (φ : G → D → D) (x : ι → ℝ → E) (z : G → ℝ → D) : Prop :=
@@ -135,26 +138,29 @@ private theorem converge_of_isContractingSystemWith {F : E → ℝ → E} {c K :
 
 /-- **Synchronization of quorum-sensing networks.**
 1. (Homogeneous nodes) In a quorum-sensing network (`IsQuorumNetworkSolution`) whose node
-   dynamics `x ↦ f(x, v(t), t)` is contracting with rate `c > 0` and gain `K` for every input
-   `v : ℝ → D` (`IsContractingSystemWith`), any two nodes satisfy
-   `‖xᵢ(t) - xⱼ(t)‖ ≤ K e^{-c t} ‖xᵢ(0) - xⱼ(0)‖` for every `t ≥ 0`, so `‖xᵢ(t) - xⱼ(t)‖ → 0`,
-   whatever the medium dynamics `g` and the coupling `Ψ`.
-2. (Heterogeneous nodes) In a quorum-sensing network with node types `γ`
-   (`IsTypedQuorumNetworkSolution`) whose dynamics `x ↦ f_p(x, v(t), t)` of each type `p` is
-   contracting for every input `v` (`IsContractingSystem`), any two nodes `i`, `j` of the same type
-   satisfy `‖xᵢ(t) - xⱼ(t)‖ ≤ K e^{-c t} ‖xᵢ(0) - xⱼ(0)‖` for every `t ≥ 0`, for some `c > 0` and
-   `K`, so `‖xᵢ(t) - xⱼ(t)‖ → 0`, whatever `g` and `Ψ`.
+   dynamics $x \mapsto f(x, v(t), t)$ is contracting with rate $c > 0$ and gain $K$ for every
+   input $v : \mathbb{R} \to D$ (`IsContractingSystemWith`), any two nodes satisfy
+   $\|x_i(t) - x_j(t)\| \le K e^{-ct} \|x_i(0) - x_j(0)\|$ for every $t \ge 0$, so
+   $\|x_i(t) - x_j(t)\| \to 0$, whatever the medium dynamics $g$ and the coupling $\Psi$.
+2. (Heterogeneous nodes) In a quorum-sensing network with node types $\gamma$
+   (`IsTypedQuorumNetworkSolution`) whose dynamics $x \mapsto f_p(x, v(t), t)$ of each type $p$
+   is contracting for every input $v$ (`IsContractingSystem`), any two nodes $i$, $j$ of the
+   same type satisfy $\|x_i(t) - x_j(t)\| \le K e^{-ct} \|x_i(0) - x_j(0)\|$ for every
+   $t \ge 0$, for some $c > 0$ and $K$, so $\|x_i(t) - x_j(t)\| \to 0$, whatever $g$ and
+   $\Psi$.
 3. (Groups with local media) In a quorum-sensing network with local media
-   (`IsGroupQuorumNetworkSolution`) whose dynamics `x ↦ f_p(x, v(t), t)` of each group `p` is
-   contracting with rate `c_p > 0` and gain `K_p` for every input, any two nodes `i`, `j` of the
-   same group `p` satisfy `‖xᵢ(t) - xⱼ(t)‖ ≤ K_p e^{-c_p t} ‖xᵢ(0) - xⱼ(0)‖` for every `t ≥ 0`,
-   so `‖xᵢ(t) - xⱼ(t)‖ → 0`, whatever the medium dynamics `g_p`, the couplings `Ψ_p` and `φ_p`
-   and the neighbourhoods `N_p`.
+   (`IsGroupQuorumNetworkSolution`) whose dynamics $x \mapsto f_p(x, v(t), t)$ of each group $p$
+   is contracting with rate $c_p > 0$ and gain $K_p$ for every input, any two nodes $i$, $j$ of
+   the same group $p$ satisfy $\|x_i(t) - x_j(t)\| \le K_p e^{-c_p t} \|x_i(0) - x_j(0)\|$ for
+   every $t \ge 0$, so $\|x_i(t) - x_j(t)\| \to 0$, whatever the medium dynamics $g_p$, the
+   couplings $\Psi_p$ and $\varphi_p$ and the neighbourhoods $N_p$.
 
-Source's version: for smooth fields on spaces `ℝⁿ`, the source assumes for each input `v` a
-constant invertible matrix `Θ` and a `λ > 0` with `μ(Θ ∂f/∂x Θ⁻¹) ≤ -λ` for all `x` and `t ≥ 0`,
-for a matrix measure `μ` of one of the norms `|·|₁`, `|·|₂`, `|·|∞`, with no uniformity in `v`;
-the node types of its network (10) may have state spaces of different dimensions.
+Source's version: for smooth fields on spaces $\mathbb{R}^n$, the source assumes for each input
+$v$ a constant invertible matrix $\Theta$ and a $\lambda > 0$ with
+$\mu(\Theta \, \partial f / \partial x \, \Theta^{-1}) \le -\lambda$ for all $x$ and $t \ge 0$,
+for a matrix measure $\mu$ of one of the norms $|\cdot|_1$, $|\cdot|_2$, $|\cdot|_\infty$, with
+no uniformity in $v$; the node types of its network (10) may have state spaces of different
+dimensions.
 
 Source: G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks", Phys.
 Rev. E 82 (2010), 041919; numbering of arXiv:1003.5704v2 (the version read), §3, Theorem 4
