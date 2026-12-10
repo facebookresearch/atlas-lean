@@ -52,50 +52,6 @@ open MeasureTheory Set Filter Finset
 
 open MeasureTheory Set Filter Finset
 
-/-- Parallel survival under mutual independence: one minus the
-product of component failure probabilities. -/
-theorem parallel_survival_eq {Ω : Type*} [MeasurableSpace Ω]
-    {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
-    {T : ℕ → Ω → ℝ} (hT : ProbabilityTheory.iIndepFun T P)
-    (hmeas : ∀ i, Measurable (T i)) (n : ℕ) (x : ℝ) :
-    P.real {ω | ∃ i < n, x < T i ω}
-      = 1 - ∏ i ∈ Finset.range n, (1 - P.real {ω | x < T i ω}) := by
-  have hcompl : {ω | ∃ i < n, x < T i ω} = {ω | ∀ i < n, T i ω ≤ x}ᶜ := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, not_forall, not_le, exists_prop]
-  have hset : {ω | ∀ i < n, T i ω ≤ x}
-      = ⋂ i ∈ Finset.range n, T i ⁻¹' Set.Iic x := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage, Set.mem_Iic,
-      Finset.mem_range]
-  have hmeas_fail : MeasurableSet {ω | ∀ i < n, T i ω ≤ x} := by
-    rw [hset]
-    exact Finset.measurableSet_biInter _ (fun i _ => (hmeas i) measurableSet_Iic)
-  rw [hcompl, MeasureTheory.probReal_compl_eq_one_sub hmeas_fail]
-  congr 1
-  rw [hset, measureReal_def, hT.measure_inter_preimage_eq_mul (Finset.range n)
-    (sets := fun _ => Set.Iic x) (fun _ _ => measurableSet_Iic), ENNReal.toReal_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have hi : T i ⁻¹' Set.Iic x = {ω | x < T i ω}ᶜ := by
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt]
-  have hmeas_i : MeasurableSet {ω | x < T i ω} := (hmeas i) measurableSet_Ioi
-  rw [hi, ← measureReal_def,
-    MeasureTheory.probReal_compl_eq_one_sub hmeas_i]
-
-/-- Union bound, with no independence hypothesis: parallel
-survival is at most the sum of component survivals. -/
-theorem parallel_survival_le_sum {Ω : Type*} [MeasurableSpace Ω]
-    {P : MeasureTheory.Measure Ω} {T : ℕ → Ω → ℝ} (n : ℕ) (x : ℝ) :
-    P.real {ω | ∃ i < n, x < T i ω}
-      ≤ ∑ i ∈ Finset.range n, P.real {ω | x < T i ω} := by
-  have hset : {ω | ∃ i < n, x < T i ω}
-      = ⋃ i ∈ Finset.range n, {ω | x < T i ω} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_range, exists_prop]
-  rw [hset]
-  exact MeasureTheory.measureReal_biUnion_finset_le _ _
-
 /-- Parallel survival under mutual independence over a finite
 component set: one minus the product of component failure
 probabilities. This is the finite-set form of
@@ -146,5 +102,25 @@ theorem parallel_survival_le_sum_finset {Ω ι : Type*} [MeasurableSpace Ω]
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
   rw [hset]
   exact MeasureTheory.measureReal_biUnion_finset_le _ _
+
+/-- Parallel survival under mutual independence: one minus the
+product of component failure probabilities. -/
+theorem parallel_survival_eq {Ω : Type*} [MeasurableSpace Ω]
+    {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
+    {T : ℕ → Ω → ℝ} (hT : ProbabilityTheory.iIndepFun T P)
+    (hmeas : ∀ i, Measurable (T i)) (n : ℕ) (x : ℝ) :
+    P.real {ω | ∃ i < n, x < T i ω}
+      = 1 - ∏ i ∈ Finset.range n, (1 - P.real {ω | x < T i ω}) := by
+  simpa only [Finset.mem_range] using
+    parallel_survival_eq_finset hT hmeas (Finset.range n) x
+
+/-- Union bound, with no independence hypothesis: parallel
+survival is at most the sum of component survivals. -/
+theorem parallel_survival_le_sum {Ω : Type*} [MeasurableSpace Ω]
+    {P : MeasureTheory.Measure Ω} {T : ℕ → Ω → ℝ} (n : ℕ) (x : ℝ) :
+    P.real {ω | ∃ i < n, x < T i ω}
+      ≤ ∑ i ∈ Finset.range n, P.real {ω | x < T i ω} := by
+  simpa only [Finset.mem_range] using
+    parallel_survival_le_sum_finset (P := P) (T := T) (Finset.range n) x
 
 end Reliability
