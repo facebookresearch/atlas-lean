@@ -36,12 +36,6 @@ exactly the maximum-parsimony trees; the family generalizes the source's implici
 the root-state comparison (at every root vertex, leaves included, the maximum-likelihood and
 maximum-parsimony estimates of the root state agree).
 
-The first of these concerns a single character: the paper notes that it "applies only to a single
-character, and not to a set of characters"; with one common parameter vector for `k` characters
-the product is only bounded by `r ^ (-(l(X, T) + k))`, and equality need not be
-attained. A printed formula of the paper fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left
-side `0`); the root-state comparison still holds there, since both estimates are `{χ(ρ)}`.
-
 The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
 rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
 in the repository.
