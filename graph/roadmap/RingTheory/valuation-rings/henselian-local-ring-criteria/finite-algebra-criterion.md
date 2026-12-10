@@ -9,7 +9,6 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
-- [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
 
 ## Proof depends on
 
