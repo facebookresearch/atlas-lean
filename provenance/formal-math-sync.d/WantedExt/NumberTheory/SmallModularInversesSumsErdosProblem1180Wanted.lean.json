@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SmallModularInversesSumsErdosProblem1180Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e572cf07b2fcd2e0cd44178945d46ad0d690a8926f051569b3243bc42956241", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d814ef7a049337a14c4c1a6c33c85ef46b26c9d87b658423da2f4f4fcb337d93"}
-  ]
-}

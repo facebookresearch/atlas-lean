@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/CentralBinomialReciprocalMultisectionComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "65702552ca175cc6a81dddf08799df90de8d4e7ac1f8c14a62e449a88c6bb8ba", "rationale": "Proved Lemmas 5 and 6 of Zurita (JIS 27, 24.6.8) from retired WantedExt/Combinatorics/Enumerative/CentralBinomialReciprocalMultisectionWanted.lean, preserving all existing declarations, statements, and docstrings."}
-  ]
-}

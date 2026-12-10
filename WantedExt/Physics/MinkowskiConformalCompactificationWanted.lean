@@ -148,7 +148,7 @@ public noncomputable def antipodalSetoid : Setoid S1xS3 where
 public abbrev AntipodalQuot := Quotient antipodalSetoid
 
 /-- A pointwise bilinear form on the tangent spaces of a 4-manifold. -/
-public noncomputable def TangentBilin (Q' : Type) [TopologicalSpace Q']
+@[expose] public noncomputable def TangentBilin (Q' : Type) [TopologicalSpace Q']
     [ChartedSpace (EuclideanSpace ℝ (Fin 4)) Q'] :=
   (p : Q') → (TangentSpace (𝓡 4) p →ₗ[ℝ] TangentSpace (𝓡 4) p →ₗ[ℝ] ℝ)
 

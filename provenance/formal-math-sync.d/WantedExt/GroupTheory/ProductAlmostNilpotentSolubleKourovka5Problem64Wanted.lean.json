@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ProductAlmostNilpotentSolubleKourovka5Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64a410476ccc767ba4949f621605bbb87758a5e3ec7e0aeedc8aba389b8a6553", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1cd1d81aeea7f111079afe385e2870adb8fd40171070cc304836afa1f5590aef"}
-  ]
-}
