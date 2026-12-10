@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/RandomSignSequenceShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "14fae34938ab8c9a726fc57ea69bf37285a9f9668b45dcfbb80038eb13bcf0d8", "rationale": "Moved from WantedExt/Probability/RandomSignSequenceShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.Probability.RandomSignSequenceShared. Statements are unchanged."}
+  ]
+}
