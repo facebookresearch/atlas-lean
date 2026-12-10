@@ -8,13 +8,13 @@ More generally, let $\mathcal C$ be a monotone class over a fixed finite relatio
 
 For graphs, follow the cycle: nowhere density implies stability, stability implies dependence, and dependence implies nowhere density by subgraph closure. Following the cycle from any one condition gives both of the others.
 
-For coloured digraphs, nowhere density of the underlying graphs is equivalent to superflatness. It gives stability of both classes by the forward implication, hence dependence of both. Conversely, in the finite signature, adjacency of distinct vertices in an underlying graph is defined by the disjunction of $R(x,y)$ and $R(y,x)$ over all binary symbols $R$ (false if there are none). Replacing adjacency by this formula translates every independence pattern in $\overline{\mathcal C}$ into one in $\mathcal C$. Thus dependence of $\mathcal C$ implies dependence of $\overline{\mathcal C}$.
+For coloured digraphs, nowhere density of the underlying graphs is equivalent to superflatness. It gives stability of both classes by the forward implication, hence dependence of both. Conversely, replace each underlying-graph atom $E(x,y)$ by $x\ne y \wedge \bigvee_R (R(x,y)\vee R(y,x))$, where $R$ ranges over the binary relation symbols of the finite signature. The empty disjunction is false, and the inequality excludes loops even when $R(x,x)$ holds. This substitution translates every independence pattern in $\overline{\mathcal C}$ into one in $\mathcal C$. Thus dependence of $\mathcal C$ implies dependence of $\overline{\mathcal C}$.
 
 Finally $\overline{\mathcal C}$ is subgraph-closed: to realize a subgraph, restrict to its vertices and erase the binary tuples on pairs whose edges were deleted. The resulting structure injects homomorphically into the original, so monotonicity puts it in $\mathcal C$. The reverse implication for graphs now gives nowhere density of $\overline{\mathcal C}$.
 
 ## Remarks
 
-Closure under arbitrary subgraphs is essential: the class of all complete graphs is stable but contains cliques of every finite order already at depth zero.
+Closure under arbitrary subgraphs is essential: the class of all complete graphs is stable but contains cliques of every finite order already at depth zero. Adler and Adler give two further examples immediately after Theorem 9. Without subgraph closure, linear orders can be coded in a dependent but unstable class of graphs. The relational-signature hypothesis matters too: linear orders represented by the single binary function $\min$ form a dependent but unstable class, with $x\le y$ definable by $\min(x,y)=x$.
 
 ## Depends on
 

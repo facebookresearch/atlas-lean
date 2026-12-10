@@ -16,6 +16,7 @@ Conversely, if nowhere density fails, the shallow-minor comparison gives a fixed
 ## Proof depends on
 
 - [Shallow clique minors and shallow topological clique minors](shallow-minors-and-topological-minors.md)
+- [Finite Ramsey theorem for pairs](../../../../Combinatorics/ramsey-theory/structural-ramsey/ramsey-two-uniform.md)
 
 ## Sources
 
