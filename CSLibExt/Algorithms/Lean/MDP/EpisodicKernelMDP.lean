@@ -93,7 +93,8 @@ of stage $h + 1$ integrated against $\mathbb{P}_h(\cdot \mid x, \pi_h(x))$, unde
 $(x, (y_0, \dots, y_k)) \mapsto (x, y_0, \dots, y_k)$. For Markov kernels it is the law of the
 states $(x_h, \dots, x_H)$ that $\pi$ generates from $x_h = x$, where
 $x_{h'+1} \sim \mathbb{P}_{h'}(\cdot \mid x_{h'}, \pi_{h'}(x_{h'}))$ for $h \le h' < H$; for other
-kernels the construction is still defined but need not be a probability law. Stages are numbered
+kernels the construction is still defined but need not be a probability law (the product of two
+kernels is taken to be $0$ unless both are s-finite). Stages are numbered
 from $0$: stage $h$ here is step $h + 1$ of the source.
 
 Source: introduced here, for the episodes of C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably
@@ -143,9 +144,9 @@ V^\pi_h(x) = \mathbb{E}\Big[\sum_{h'=h}^{H-1} r_{h'}(x_{h'}, \pi_{h'}(x_{h'}))
   \,\Big|\, x_h = x\Big].
 $$
 
-The integral is $0$ when the return is not integrable, which bounded measurable rewards rule out.
-At $h = H$ the sum is empty. Stages are numbered from $0$: $V^\pi_h$ here is $V^\pi_{h+1}$ of the
-source, and $V^\pi_H$ is its $V^\pi_{H+1}$.
+The integral is $0$ when the return is not integrable, which Markov kernels and bounded measurable
+rewards rule out. At $h = H$ the sum is empty. Stages are numbered from $0$: $V^\pi_h$ here is
+$V^\pi_{h+1}$ of the source, and $V^\pi_H$ is its $V^\pi_{H+1}$.
 
 Source: introduced here, for the value functions of C. Jin, Z. Yang, Z. Wang and M. I. Jordan,
 *Provably Efficient Reinforcement Learning with Linear Function Approximation*, Mathematics of
