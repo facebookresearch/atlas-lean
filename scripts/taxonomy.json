@@ -15457,6 +15457,7 @@
   "MathlibExt/Analysis/SpecificLimits/SumSinSqDivSq": {"to": "Analysis/sequences-and-series/trigonometric-and-harmonic-series", "title": "Sum of sin²(nδ)/n²"},
   "MathlibExt/Analysis/SpectralProjectors": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
   "MathlibExt/Analysis/SupremumOfSelectorProcesses": {"to": "Probability/high-dimensional-probability", "title": "Suprema of selector and empirical processes"},
+  "MathlibExt/Analysis/TaylorCoeffAtZero": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "MathlibExt/Analysis/TuranPowerSumLowerBound": {"to": "Analysis/inequalities", "title": "Turán's power sum method"},
   "MathlibExt/Analysis/TuranThreeValueBoundedDistribution": {"to": "Analysis/complex-analysis/entire-functions", "title": "Turán's three-value problem"},
   "MathlibExt/Analysis/UniformlyParabolicMaximumPrinciple": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
