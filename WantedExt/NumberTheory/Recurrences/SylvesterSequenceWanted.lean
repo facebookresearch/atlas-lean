@@ -37,6 +37,7 @@ public import Mathlib.Data.Nat.GCD.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.Recurrences.SylvesterModuloFour
+public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceAlternatingDivisibility
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequence
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceMersenneSylvesterValuesEq
 public import MathlibExt.NumberTheory.Recurrences.SylvesterSequenceModTen
@@ -47,18 +48,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
-
-/-- **Alternating divisibility for Sylvester numbers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
-sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For all natural numbers $k$ and $n$ with
-$1 \le k \le n$, the integer $S_k^2 + 1$ divides the integer $S_n - (-1)^{n-k} S_k$.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 2, divisibility
-(8). -/
-theorem_wanted sylvester_sq_add_one_dvd_sub
-    (k n : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) :
-    (sylvesterNumber k : ℤ) ^ 2 + 1 ∣
-      (sylvesterNumber n : ℤ) -
-        (-1 : ℤ) ^ (n - k) * (sylvesterNumber k : ℤ)
 
 /-- **Sylvester numbers are not perfect powers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
 sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $n$ there are no natural numbers
