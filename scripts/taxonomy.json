@@ -25839,6 +25839,7 @@
   "Domains/Biology/StatisticalGenetics/CorrelatedUnaffectedTraitPower": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
   "WantedExt/Biology/CountMatrixCoordinateStorageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/CoupledLimitCycleSynchronizationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
+  "WantedExt/Biology/CoupledMigrationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics on graphs"},
   "WantedExt/Biology/CoupledPopulationGrowthRateWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CoverageMECWanted": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
   "WantedExt/Biology/CredibleSetPriorPredictiveWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Simulation-based validation of Bayesian models"},
