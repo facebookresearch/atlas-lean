@@ -33,7 +33,7 @@ with true" as acceptance. `tqbfDec_reduce` proves `tqbfDec (reduce c b x) = indi
 
 namespace Cslib.Complexity.TQBF.Machine
 
-open Cslib.Turing.MultiTapeTM Cslib.Complexity.TQBF.Reach Turing
+open Cslib.Turing.MultiTapeTM Cslib.Complexity.TQBF.Reach _root_.Turing
 open MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete Cslib.Logic.LegacyPL
 
 /-! ### Lists of all internal wires -/

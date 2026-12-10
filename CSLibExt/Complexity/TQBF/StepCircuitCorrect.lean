@@ -330,7 +330,7 @@ theorem val_cL (he : P.Valid e) (i : Fin P.k) (u : Fin P.D) (b : Bool) :
     simp only [Gate.eval, ↓reduceIte, List.all_cons, List.all_nil, Bool.and_true, fv_nmL,
       nmL_snd, beq_true, val_sig he, oldL_snd, sigB]
     rw [fv_oldL' he i _ b ((u : ℤ) - P.R - 1) ?_]
-    simp only [Fin.val_mk]
+    dsimp only
     omega
 
 theorem val_cR (he : P.Valid e) (i : Fin P.k) (u : Fin P.D) (b : Bool) :
@@ -348,7 +348,7 @@ theorem val_cR (he : P.Valid e) (i : Fin P.k) (u : Fin P.D) (b : Bool) :
     simp only [Gate.eval, ↓reduceIte, List.all_cons, List.all_nil, Bool.and_true, fv_nmL,
       nmL_snd, beq_true, val_sig he, oldL_snd, sigB]
     rw [fv_oldL' he i _ b ((u : ℤ) - P.R + 1) ?_]
-    simp only [Fin.val_mk]
+    dsimp only
     omega
 
 theorem val_cS (he : P.Valid e) (i : Fin P.k) (u : Fin P.D) (b : Bool) :
@@ -367,7 +367,11 @@ theorem out_cell (he : P.Valid e) (i : Fin P.k) (u : Fin P.D) (b : Bool) :
     Bool.or_false, fv_nmL, nmL_snd, beq_true, val_cL he, val_cR he, val_cS he, enc,
     Code.Config.apply, Code.Tape.cell_move, decodeMove]
   by_cases h0 : ((P.effAct e).work i).2 = 0 <;> by_cases h1 : ((P.effAct e).work i).2 = 1 <;>
-    simp only [h0, h1, ↓reduceIte] <;> simp_all <;> (try simp only [sub_eq_add_neg])
+    simp only [h0, h1, ↓reduceIte] <;>
+    simp_all only [decide_true, decide_false, Bool.true_and, Bool.false_and,
+      Bool.or_false, Bool.false_or, Bool.or_self, ne_eq, not_true_eq_false, not_false_eq_true,
+      zero_ne_one, one_ne_zero, and_true, and_false, and_self, SignType.coe_neg,
+      SignType.coe_one, SignType.coe_zero, Int.reduceNeg, add_zero, sub_eq_add_neg, ↓reduceIte]
 
 theorem val_aL (i : Fin P.m) : V (.aL i) = (V (.sig .inL) && decide (e.inputPos = (i : ℕ))) := by
   rw [val_eq]
@@ -416,8 +420,10 @@ theorem out_ip (he : P.Valid e) (p : Fin P.m) :
     let q : Fin P.m := ⟨e.inputPos, he.inputPos_lt⟩
     by_cases h0 : (P.effAct e).inputMove = 0
     · refine ⟨P.nmL (.aL q) true, ⟨q, Or.inl (Or.inl ?_)⟩, ?_⟩
-      · rw [if_pos (by rw [← h0]; exact h)]
-        simp
+      · have hc : Code.Config.moveInput P.x.length (q : ℕ) 0 = (p : ℕ) := by
+          rw [← h0]
+          exact h
+        simp [hc]
       · rw [fv_nmL, nmL_snd, val_aL, val_sig he]
         simp [sigB, h0, q]
     · by_cases h1 : (P.effAct e).inputMove = 1
@@ -425,13 +431,14 @@ theorem out_ip (he : P.Valid e) (p : Fin P.m) :
         · have : (q : ℕ) = (p : ℕ) := by
             rw [← h, h1]
             simp [Code.Config.moveInput, q]
-          rw [if_pos this]
-          simp
+          simp [this]
         · rw [fv_nmL, nmL_snd, val_aS, val_sig he, val_sig he]
-          simp [sigB, h0, h1, q]
+          simp [sigB, h1, q]
       · refine ⟨P.nmL (.aR q) true, ⟨q, Or.inl (Or.inr ?_)⟩, ?_⟩
-        · rw [if_pos (by rw [← hmv _ _ h0 h1]; exact h)]
-          simp
+        · have hc : Code.Config.moveInput P.x.length (q : ℕ) 2 = (p : ℕ) := by
+            rw [← hmv _ _ h0 h1]
+            exact h
+          simp [hc]
         · rw [fv_nmL, nmL_snd, val_aR, val_sig he]
           simp [sigB, h0, h1, q]
 
