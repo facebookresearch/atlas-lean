@@ -2,4 +2,6 @@
 
 Max-plus (tropical) reduction of mass-action kinetics with well-separated rate and concentration scales.
 
-- [Tropical equilibrations of mass-action networks](tropical-equilibrations-of-mass-action-networks.md)
+- [Equilibrations lie on tropical hypersurfaces](equilibrations-lie-on-tropical-hypersurfaces.md)
+- [Permanence forces opposite-sign dominant terms](permanence-forces-opposite-sign-dominant-terms.md)
+- [Tropicalization approximates permanent networks](tropicalization-approximates-permanent-networks.md)
