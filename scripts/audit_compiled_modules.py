@@ -48,11 +48,17 @@ class AuditFailure(RuntimeError):
 
 
 def inventory(root: Path) -> list[str]:
+    def scandir_failed(error: OSError) -> None:
+        raise AuditFailure(f'cannot enumerate audited sources: {error}') from error
+
     modules = []
     for library in ROOTS:
         if not (root / library).is_dir() or (root / library).is_symlink():
             raise AuditFailure(f'audited library directory is missing or symlinked: {library}')
-        for path in sorted((root / library).rglob('*.lean')):
+        paths = [Path(folder) / name
+                 for folder, dirs, files in os.walk(root / library, onerror=scandir_failed, followlinks=False)
+                 for names in (dirs, files) for name in names if name.endswith('.lean')]
+        for path in sorted(paths):
             if path.is_symlink():
                 raise AuditFailure(f'audited source is symlinked: {path}')
             module = path.relative_to(root).as_posix().removesuffix('.lean').replace('/', '.')
