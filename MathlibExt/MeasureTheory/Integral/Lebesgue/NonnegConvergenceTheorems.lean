@@ -44,29 +44,24 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- **Monotone convergence theorem.** Let $(X, \mathcal{M}, \mu)$ be a measure space and let
 $f_1, f_2, \ldots \colon X \to [0, \infty]$ be measurable functions with
-$f_1(x) \le f_2(x) \le \cdots$ for every $x \in X$. Let $f \colon X \to [0, \infty]$ be the
-pointwise limit, $f(x) = \lim_{k \to \infty} f_k(x)$ for every $x \in X$. Then
-$f(x) = \sup_k f_k(x)$ for every $x \in X$, the function $f$ is measurable, and
+$f_1(x) \le f_2(x) \le \cdots$ for every $x \in X$. Define $f(x)=\sup_k f_k(x)$.
+Then $f_k(x)\to f(x)$ for every $x\in X$, the function $f$ is measurable, and
 
 $$\int f \, d\mu = \lim_{k \to \infty} \int f_k \, d\mu,$$
 
 where the limit exists in $[0, \infty]$.
 
 S. Axler, *Measure, Integration & Real Analysis*, results 3.11 and 2.53. -/
-theorem monotone_convergence (μ : Measure X) {f : ℕ → X → ℝ≥0∞} {F : X → ℝ≥0∞}
-    (hf : ∀ k, Measurable (f k)) (hmono : Monotone f)
-    (hF : ∀ x, Tendsto (fun k => f k x) atTop (𝓝 (F x))) :
-    (∀ x, F x = ⨆ k, f k x) ∧ Measurable F ∧
-      Tendsto (fun k => ∫⁻ x, f k x ∂μ) atTop (𝓝 (∫⁻ x, F x ∂μ)) := by
-  have hsup : ∀ x, F x = ⨆ k, f k x := fun x =>
-    tendsto_nhds_unique (hF x) (tendsto_atTop_iSup fun _ _ hij => hmono hij x)
-  have hmeas : Measurable F := by
-    have hF_eq : F = fun x => ⨆ k, f k x := funext hsup
-    rw [hF_eq]
-    exact Measurable.iSup hf
-  exact ⟨hsup, hmeas,
+theorem monotone_convergence (μ : Measure X) {f : ℕ → X → ℝ≥0∞}
+    (hf : ∀ k, Measurable (f k)) (hmono : Monotone f) :
+    (∀ x, Tendsto (fun k => f k x) atTop (𝓝 (⨆ k, f k x))) ∧
+      Measurable (fun x => ⨆ k, f k x) ∧
+      Tendsto (fun k => ∫⁻ x, f k x ∂μ) atTop (𝓝 (∫⁻ x, (⨆ k, f k x) ∂μ)) := by
+  have hlim : ∀ x, Tendsto (fun k => f k x) atTop (𝓝 (⨆ k, f k x)) :=
+    fun x => tendsto_atTop_iSup fun _ _ hij => hmono hij x
+  exact ⟨hlim, Measurable.iSup hf,
     lintegral_tendsto_of_tendsto_of_monotone (fun k => (hf k).aemeasurable)
-      (Eventually.of_forall fun x _ _ hij => hmono hij x) (Eventually.of_forall hF)⟩
+      (Eventually.of_forall fun x _ _ hij => hmono hij x) (Eventually.of_forall hlim)⟩
 
 /-- **Fatou's lemma.** Let $(X, \mathcal{M}, \mu)$ be a measure space and let
 $f_1, f_2, \ldots \colon X \to [0, \infty]$ be measurable functions. Define
