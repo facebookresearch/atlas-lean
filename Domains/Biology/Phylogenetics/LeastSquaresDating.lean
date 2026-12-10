@@ -476,9 +476,9 @@ theorem wlsDatingCriterion_weight_pos {n s : ℕ} {c : ℝ} {b : ℕ → ℝ} (h
     ∀ i ∈ Icc 2 (2 * n - 1), 0 < ((b i + c / s) / s)⁻¹ :=
   fun i hi => weight_pos hs hc (hb i hi)
 
-/-- **The weighted least-squares dating criterion has at most one minimizer with a positive
-rate.** Let $n$ and $s \ge 1$ be natural numbers, $s$ the number of sites, let $c > 0$ be real,
-and let the real branch lengths satisfy $b_i \ge 0$ for $2 \le i \le 2n - 1$. Let every node
+/-- **The weighted least-squares dating criterion has at most one minimizer with a positive rate.**
+Let $n$ and $s \ge 1$ be natural numbers, $s$ the number of sites, let $c > 0$ be real, and let
+the real branch lengths satisfy $b_i \ge 0$ for $2 \le i \le 2n - 1$. Let every node
 $i \in \{2, \dots, 2n - 1\}$ have its parent $a(i)$ among the internal nodes $1, \dots, n - 1$,
 let every internal node reach the root $1$ by iterating $a$, and let two tip dates differ, which
 can happen only when $n \ge 2$. Let
