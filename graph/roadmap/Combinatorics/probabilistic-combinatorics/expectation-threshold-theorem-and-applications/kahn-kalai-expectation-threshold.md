@@ -20,14 +20,21 @@ Derived here, not stated by the cited sources: the definition for every family, 
 define it for nontrivial increasing families. The empty family has threshold one, since the empty
 cover works for every parameter $0<p<1$. If $\varnothing\in\mathcal F$, every cover includes
 $\varnothing$, which alone costs one, so the threshold is zero. A family and its upward closure have
-exactly the same covers. For a nontrivial increasing family this supremum agrees with the maximum in
-the usual definition of $p$-smallness: the singleton subsets of $X$ cover every member, so a small
-positive parameter works; each cover has continuous cost and costs at least one at $p=1$; and since
-there are only finitely many covers, the largest feasible parameter is attained in $(0,1)$.
+exactly the same covers.
+
+For a nontrivial increasing family, Park and Pham define the expectation threshold as the **maximum**
+$p$ for which the family is $p$-small (that is, some cover has cost at most $1/2$). This maximum
+agrees with the supremum above. The singleton subsets of $X$ cover every member, so a small positive
+parameter works. Each cover has continuous cost and costs at least one at $p=1$. Since there are
+only finitely many covers, the largest feasible parameter is attained in $(0,1)$.
+
+Kahn and Kalai instead take the supremum of the parameters for which some cover has cost **strictly
+below** $1/2$. This gives the same threshold: a cover attaining the maximum is nonempty and cannot
+contain $\varnothing$, so decreasing the parameter strictly decreases its cost.
 
 ## Sources
 
-- Jeff Kahn, Gil Kalai, "Thresholds and expectation thresholds", Combinatorics, Probability and Computing 16(3) (2007).
+- Jeff Kahn and Gil Kalai, [*Thresholds and expectation thresholds*](https://math.huji.ac.il/~kalai/030406.pdf), authors’ version, p. 1, Conjecture 1(a)–(b) and the paragraph following it (strict budget and supremum); published in *Combinatorics, Probability and Computing* 16(3) (2007).
 - Michel Talagrand, "Are many small sets explicitly small?", STOC (2010).
-- Jinyoung Park, Huy Tuan Pham, "A proof of the Kahn-Kalai conjecture", Journal of the AMS 37(1) (2024); arXiv:2203.17207.
+- Jinyoung Park and Huy Tuan Pham, [*A proof of the Kahn–Kalai conjecture*](https://arxiv.org/abs/2203.17207v2), §1, p. 1, immediately after (1)–(2) (maximum with cost at most $1/2$); published in *Journal of the AMS* 37(1) (2024).
 - Bryan Park and Jan Vondrák, [*A simple proof of the non-uniform Kahn–Kalai conjecture*](https://arxiv.org/abs/2306.12576v1), arXiv:2306.12576v1, §1, Definitions 2 and 3 and the uniform setting, p. 1, for nontrivial increasing families.
