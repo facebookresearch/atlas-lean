@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.GaussianUnitVarianceCylinderAIMConvexGeometryPr
 /-!
 Source: Problems from the AIM Workshop on Algorithmic Convex Geometry (compiled by N. Goyal),
 Problem 4 (R. O'Donnell), https://aimath.org/WWN/convexgeometry/convexgeometry.pdf. UnsolvedMath
-record UM-20001291 (`AIM-CONVEX_GEOMETRY-0023`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20001291 (`AIM-CONVEX_GEOMETRY-0023`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `X` is the standard Gaussian of `ℝⁿ` (Mathlib's `stdGaussian`) conditioned on `K` (`cond`), which
 needs positive Gaussian measure, `θ` is a unit vector and `X_θ = ⟪X, θ⟫`; a cylinder in direction

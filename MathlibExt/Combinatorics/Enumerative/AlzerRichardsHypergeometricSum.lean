@@ -85,7 +85,40 @@ private lemma rising_ne_zero {z : ℂ} {k N : ℕ} (hk : k ≤ N)
 
 end sum_choose_mul_choose_div_choose_eq_hypergeometric3F2
 
-open sum_choose_mul_choose_div_choose_eq_hypergeometric3F2 in
+section
+
+open sum_choose_mul_choose_div_choose_eq_hypergeometric3F2
+
+/-- `Ring.choose (k + p) k` is nonzero exactly when the rising factorial `(p + 1)_k` is. -/
+private lemma choose_add_self_ne_zero_iff (p : ℂ) (k : ℕ) :
+    Ring.choose ((k : ℂ) + p) k ≠ 0 ↔ (ascPochhammer ℂ k).eval (p + 1) ≠ 0 := by
+  rw [choose_eq_rising_div, show (k : ℂ) + p - k + 1 = p + 1 by ring, div_ne_zero_iff]
+  exact and_iff_left (by exact_mod_cast Nat.factorial_ne_zero k)
+
+-- A form of the summand that cancels factorials, but does not divide by `(x + 1)_k`.
+private noncomputable def binomialTerm (m : ℕ) (x p : ℂ) (k : ℕ) : ℂ :=
+  ((m - k).choose k : ℂ) * Ring.choose ((m : ℂ) + x) (m - k) /
+    (2 ^ (2 * k) * Ring.choose ((k : ℂ) + p) k)
+
+private lemma binomialTerm_eq {m k : ℕ} (hk : k ≤ m / 2) {x p : ℂ}
+    (hp : Ring.choose ((k : ℂ) + p) k ≠ 0) :
+    binomialTerm m x p k =
+      (ascPochhammer ℂ (m - k)).eval (x + 1 + k) *
+        ((ascPochhammer ℂ k).eval (-(m : ℂ) / 2) *
+          (ascPochhammer ℂ k).eval ((1 - (m : ℂ)) / 2)) /
+        ((m.factorial : ℂ) * (ascPochhammer ℂ k).eval (p + 1)) := by
+  have hkm : k ≤ m := by omega
+  have hp' : (ascPochhammer ℂ k).eval (p + 1) ≠ 0 := by
+    rw [choose_eq_rising_div, show (k : ℂ) + p - k + 1 = p + 1 by ring] at hp
+    exact fun h => hp (by rw [h, zero_div])
+  rw [binomialTerm, Nat.cast_choose ℂ (show k ≤ m - k by omega),
+    choose_eq_rising_div, choose_eq_rising_div, Nat.cast_sub hkm,
+    show (m : ℂ) + x - (m - k) + 1 = x + 1 + k by ring,
+    show (k : ℂ) + p - k + 1 = p + 1 by ring, half_product (by omega : 2 * k ≤ m),
+    show m - k - k = m - 2 * k by omega]
+  have hf (j : ℕ) : (j.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
+  field_simp [hf, hp']
+
 /-- **The Alzer–Richards binomial sum as a ${}_3F_2$ series.** Let $m \ge 1$ be an integer and
 let $p, x$ be complex numbers with $p \ne -j$ and $x \ne -j$ for every integer $j$ with
 $1 \le j \le \lfloor m/2 \rfloor$. Write $\binom{z}{k} = z(z-1)\cdots(z-k+1)/k!$ for complex $z$
@@ -118,16 +151,11 @@ public theorem sum_choose_mul_choose_div_choose_eq_hypergeometric3F2 {m : ℕ} (
   have hkm : k ≤ m := (hk.trans_lt (Nat.div_lt_self hm (by decide))).le
   have hsplit := congrArg (eval (x + 1)) (ascPochhammer_mul ℂ k (m - k))
   simp only [eval_mul, eval_comp, eval_add, eval_X, eval_natCast, Nat.add_sub_of_le hkm] at hsplit
-  rw [Nat.cast_choose ℂ (show k ≤ m - k by omega), choose_eq_rising_div, choose_eq_rising_div,
-    Nat.cast_sub hkm, show (m : ℂ) + x - (m - k) + 1 = x + 1 + k by ring,
-    show (k : ℂ) + p - k + 1 = p + 1 by ring, ← hsplit, half_product (by omega : 2 * k ≤ m),
-    show m - k - k = m - 2 * k by omega]
-  have hf (r : ℕ) : (r.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero r
-  field_simp [hf, rising_ne_zero hk hp, rising_ne_zero hk hx]
-
-section
-
-open sum_choose_mul_choose_div_choose_eq_hypergeometric3F2
+  have hpk := rising_ne_zero hk hp
+  change binomialTerm m x p k = _
+  rw [binomialTerm_eq hk ((choose_add_self_ne_zero_iff p k).2 hpk), ← hsplit]
+  have hf : (m.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero m
+  field_simp [hf, hpk, rising_ne_zero hk hx]
 
 /-- **A binomial sum as a terminating ${}_2F_1$ series.** Write
 $x^{\overline{n}} = x(x+1)\cdots(x+n-1)$ for the rising factorial of a complex number $x$, and
@@ -200,30 +228,6 @@ public theorem sum_choose_mul_choose_div_choose_eq_hypergeometric2F1 {m ν : ℕ
   field_simp [hf, hpν, hpn]
 
 
--- A form of the summand that cancels factorials, but does not divide by `(x + 1)_k`.
-private noncomputable def binomialTerm (m : ℕ) (x p : ℂ) (k : ℕ) : ℂ :=
-  ((m - k).choose k : ℂ) * Ring.choose ((m : ℂ) + x) (m - k) /
-    (2 ^ (2 * k) * Ring.choose ((k : ℂ) + p) k)
-
-private lemma binomialTerm_eq {m k : ℕ} (hk : k ≤ m / 2) {x p : ℂ}
-    (hp : Ring.choose ((k : ℂ) + p) k ≠ 0) :
-    binomialTerm m x p k =
-      (ascPochhammer ℂ (m - k)).eval (x + 1 + k) *
-        ((ascPochhammer ℂ k).eval (-(m : ℂ) / 2) *
-          (ascPochhammer ℂ k).eval ((1 - (m : ℂ)) / 2)) /
-        ((m.factorial : ℂ) * (ascPochhammer ℂ k).eval (p + 1)) := by
-  have hkm : k ≤ m := by omega
-  have hp' : (ascPochhammer ℂ k).eval (p + 1) ≠ 0 := by
-    rw [choose_eq_rising_div, show (k : ℂ) + p - k + 1 = p + 1 by ring] at hp
-    exact fun h => hp (by rw [h, zero_div])
-  rw [binomialTerm, Nat.cast_choose ℂ (show k ≤ m - k by omega),
-    choose_eq_rising_div, choose_eq_rising_div, Nat.cast_sub hkm,
-    show (m : ℂ) + x - (m - k) + 1 = x + 1 + k by ring,
-    show (k : ℂ) + p - k + 1 = p + 1 by ring, half_product (by omega : 2 * k ≤ m),
-    show m - k - k = m - 2 * k by omega]
-  have hf (j : ℕ) : (j.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  field_simp [hf, hp']
-
 -- The cross-multiplied recurrence does not require `x + k + 1` to be nonzero.
 private lemma binomialTerm_step {m k : ℕ} (hk : k < m / 2) {x p : ℂ}
     (hp : ∀ j ≤ m / 2, Ring.choose ((j : ℂ) + p) j ≠ 0) :
@@ -236,15 +240,9 @@ private lemma binomialTerm_step {m k : ℕ} (hk : k < m / 2) {x p : ℂ}
     conv_lhs => rw [show m - k = m - (k + 1) + 1 by omega, ascPochhammer_succ_left,
       eval_mul, eval_X, eval_comp, eval_add, eval_X, eval_one]
     simp [Nat.cast_add, add_assoc]
-  have hd : (ascPochhammer ℂ k).eval (p + 1) ≠ 0 := by
-    have h := hp k hk.le
-    rw [choose_eq_rising_div, show (k : ℂ) + p - k + 1 = p + 1 by ring] at h
-    exact fun he => h (by rw [he, zero_div])
-  have hd' : p + 1 + k ≠ 0 := by
-    have h := hp (k + 1) (by omega)
-    rw [choose_eq_rising_div, show ((k + 1 : ℕ) : ℂ) + p - (k + 1 : ℕ) + 1 = p + 1 by ring,
-      ascPochhammer_succ_eval] at h
-    exact fun he => h (by rw [he, mul_zero, zero_div])
+  have h := (choose_add_self_ne_zero_iff p (k + 1)).1 (hp (k + 1) (by omega))
+  rw [ascPochhammer_succ_eval] at h
+  obtain ⟨hd, hd'⟩ := ne_zero_and_ne_zero_of_mul h
   rw [hsplit, ascPochhammer_succ_eval, ascPochhammer_succ_eval, ascPochhammer_succ_eval]
   have hf : (m.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero m
   field_simp [hd, hd', hf]

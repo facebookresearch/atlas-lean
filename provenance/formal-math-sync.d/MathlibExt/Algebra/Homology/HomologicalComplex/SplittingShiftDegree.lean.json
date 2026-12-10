@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingShiftDegree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e540eb4d5b4de5071cde5f9cb46d122a275b712171c8176e14ffcb4916f4096", "rationale": "Retains the canonical shifted cycles, homology, boundary and outgoing-coordinate comparison maps and degree-decomposition equations, with their original hypotheses and universes; replaces proof-local propositional instance lets with ordinary lets. Reuse Main SplitDegree canonical cyclesRetraction_homologyπ_homologyInclusionComponent and cokernel_π_outgoingCokernelSection_eq_dNext in every degree and shift proof call, retaining all public equations and hypotheses.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e92394d44ba9134fb938ea7507d467470103d28dc2819fc52d4ab4efc901056c"}
-  ]
-}

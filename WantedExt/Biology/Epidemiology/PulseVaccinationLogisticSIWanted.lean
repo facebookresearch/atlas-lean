@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSI
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSITendstoEndemicOfPEqZero
 
 /-!
 # Global dynamics of the pulse-vaccinated SI model with logistic susceptibles
@@ -25,11 +26,10 @@ nonnegative on `[0, ∞)`:
   the same for all such solutions with `S(0) > 0` and `I(0) > 0`, with
   `c₁ ≤ S(t) ≤ C₁` and `c₂ ≤ I(t) ≤ C₂` for all large `t` (the permanence in Theorem A (4)).
   The time from which the bounds hold may depend on the solution.
-* `tendsto_endemic_of_p_eq_zero`: for `p = 0`, every such solution with `S(0) > 0` and
-  `I(0) > 0` tends to the endemic equilibrium `(S_c, (A - S_c) / β₀)` (Theorem A (5)).
 
 The proved part of Theorem A, Lemmas 3 and 5–8 and the Floquet computations of Proposition 3 are
-in `Domains.Biology.Epidemiology.PulseVaccinationLogisticSI`.
+in `Domains.Biology.Epidemiology.PulseVaccinationLogisticSI`, and `tendsto_endemic_of_p_eq_zero`
+is proved in `Domains.Biology.Epidemiology.PulseVaccinationLogisticSITendstoEndemicOfPEqZero`.
 
 ## References
 
@@ -73,20 +73,5 @@ theorem_wanted permanent_of_lt_p₂ (P : Params) {T p : ℝ} (hA : 0 < P.A) (hβ
     ∃ c₁ c₂ C₁ C₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ S I : ℝ → ℝ, P.IsSolution T p S I →
       (∀ t, 0 ≤ t → 0 ≤ S t) → (∀ t, 0 ≤ t → 0 ≤ I t) → 0 < S 0 → 0 < I 0 →
         ∀ᶠ t in atTop, c₁ ≤ S t ∧ S t ≤ C₁ ∧ c₂ ≤ I t ∧ I t ≤ C₂
-
-/-- **Theorem A (5): convergence to the endemic equilibrium without vaccination.** For
-`A, β₀, σ + g, T > 0`, `S_c < A` and `p = 0`, every solution `(S, I)` that is nonnegative on
-`[0, ∞)` and has `S(0) > 0` and `I(0) > 0` tends to the endemic equilibrium `(S_c, (A - S_c) / β₀)`
-of Eq. (7).
-
-Source: J. P. S. Maurício de Carvalho and A. A. Rodrigues, "Pulse vaccination in a SIR model: global
-dynamics, bifurcations and seasonality", arXiv:2312.02306v2 (2024), Section 3.3, Eq. (7), and
-Section 3.4, Theorem A (5). -/
-theorem_wanted tendsto_endemic_of_p_eq_zero (P : Params) {T : ℝ} (hA : 0 < P.A)
-    (hβ : 0 < P.β₀) (hσg : 0 < P.σ + P.g) (hc : P.criticalLevel < P.A) (hT : 0 < T)
-    {S I : ℝ → ℝ} (h : P.IsSolution T 0 S I) (hS : ∀ t, 0 ≤ t → 0 ≤ S t)
-    (hI : ∀ t, 0 ≤ t → 0 ≤ I t) (hS0 : 0 < S 0) (hI0 : 0 < I 0) :
-    Tendsto S atTop (𝓝 P.criticalLevel) ∧
-      Tendsto I atTop (𝓝 ((P.A - P.criticalLevel) / P.β₀))
 
 end WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted
