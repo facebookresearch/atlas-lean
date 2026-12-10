@@ -216,8 +216,9 @@ $r$ consists of the evaluations on the binary $m$-cube of multilinear polynomial
 degree at most $r$. Its length is $2^m$, its dimension is $\sum_{i=0}^r \binom{m}{i}$, and
 its minimum Hamming distance is $2^{m-r}$. This includes $m=r=0$.
 
-Source: Guruswami, Rudra and Sudan, *Essential Coding Theory*, draft of August 26, 2025,
-Definition 9.1.3 and Theorem 9.3.3. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Definition 9.1.3 and Theorem 9.3.3. -/
 theorem binary_parameters (m r : ℕ) (hr : r ≤ m) :
     Fintype.card (Fin m → ZMod 2) = 2 ^ m ∧
     (∀ w : (Fin m → ZMod 2) → ZMod 2, w ∈ code (ZMod 2) (Fin m) r ↔
