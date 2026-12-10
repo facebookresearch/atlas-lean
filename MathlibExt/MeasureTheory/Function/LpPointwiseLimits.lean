@@ -37,9 +37,11 @@ variable {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E] {μ : Measure 
 /-- **Identification of a pointwise limit from convergence in $L^p$.** Let $0<p\le\infty$ and
 let $f_n,f$ be $L^p$ functions on a measure space with values in a normed abelian group.
 If $\|f_n-f\|_p\to0$ and $f_n(x)\to g(x)$ almost everywhere, then $g=f$ almost everywhere.
-Derived here for this range and codomain from the subsequence principle. Axler, *Measure,
-Integration & Real Analysis*, §7B, exercise 13, p. 209, asks for the scalar case $p\ge1$;
-exercise 10, p. 208, extends the subsequence principle to $0<p<1$. -/
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7B, exercise 13, p.
+209, https://measure.axler.net/. The book asks for the scalar case $p\ge1$; exercise 10, p. 208,
+extends the subsequence principle to $0<p<1$. The stated range and codomain are derived here
+from the subsequence principle. -/
 theorem ae_eq_of_tendsto_lpNorm_sub_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0)
     {F : ℕ → X → E} {f g : X → E} (hF : ∀ n, MemLp (F n) p μ) (hf : MemLp f p μ)
     (h : Tendsto (fun n ↦ lpNorm (F n - f) p μ) atTop (𝓝 0))
@@ -54,9 +56,11 @@ theorem ae_eq_of_tendsto_lpNorm_sub_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0
 /-- **Uniform convergence off one null set at the infinite exponent.** Suppose $f_n,f$ are
 functions into a normed abelian group on a measure space, and each $f_n-f$ is essentially
 bounded and almost everywhere strongly measurable. If $\|f_n-f\|_\infty\to0$, there is
-a measurable null set outside which $f_n$ tends uniformly to $f$. Derived here as an
-endpoint refinement of Axler, *Measure, Integration & Real Analysis*, §7B, result 7.23,
-p. 205, which gives almost-everywhere convergence of a subsequence for scalar $L^p$ functions. -/
+a measurable null set outside which $f_n$ tends uniformly to $f$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7B, result 7.23, p.
+205, https://measure.axler.net/. The source gives almost-everywhere convergence of a subsequence
+for scalar $L^p$ functions. The endpoint refinement is derived here. -/
 theorem exists_null_tendstoUniformlyOn_of_tendsto_lpNorm_top {F : ℕ → X → E} {f : X → E}
     (hF : ∀ n, MemLp (F n - f) ∞ μ)
     (h : Tendsto (fun n ↦ lpNorm (F n - f) ∞ μ) atTop (𝓝 0)) :
@@ -100,8 +104,10 @@ private theorem spike_bound (n j : ℕ) :
 /-- **A null sequence in $L^1[0,1]$ unbounded at every point.** For Lebesgue measure
 restricted to $[0,1]$ there is a sequence of integrable real functions whose $L^1$ norms
 converge to zero although at every $x\in[0,1]$ their values are unbounded above. The
-functions are represented on the real line with the restricted measure. Axler, *Measure,
-Integration & Real Analysis*, §7B, exercise 12, p. 209. -/
+functions are represented on the real line with the restricted measure.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §7B, exercise 12, p.
+209, https://measure.axler.net/. -/
 theorem exists_integrable_tendsto_lpNorm_zero_unbounded_everywhere :
     ∃ F : ℕ → ℝ → ℝ, (∀ n, Integrable (F n) (volume.restrict (Icc (0 : ℝ) 1))) ∧
       Tendsto (fun n ↦ lpNorm (F n) 1 (volume.restrict (Icc (0 : ℝ) 1))) atTop (𝓝 0) ∧
