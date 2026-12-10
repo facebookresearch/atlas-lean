@@ -48,9 +48,10 @@ generators.
 Matrices are real, indexed by `Fin d`, and `NormedSpace.exp` is the matrix exponential. A spectrum
 is that of the complexified matrix (`Matrix.map` by `Complex.ofReal`), as a subset of $\mathbb{C}$,
 and the algebraic multiplicity of a real eigenvalue is its multiplicity as a root of the
-characteristic polynomial. The matrix logarithm of $M_C$ is the sum of the logarithm series
-$\sum_{k \ge 1} (-1)^{k+1} (M_C - \mathbb{1})^k / k$, as in Eq. (10) of the source, in the
-entrywise topology of matrices. An equal-input generator is a matrix $B - b\,\mathbb{1}$, where
+characteristic polynomial. For $0 < c < 1$, the logarithm series
+$\sum_{k \ge 1} (-1)^{k+1}(M_C-\mathbb{1})^k/k$ converges entrywise to the equal-input generator
+in Eq. (10). For $c=0$ and nonnegative row parameters, $M_C=\mathbb{1}$ and the generator is zero.
+An equal-input generator is a matrix $B - b\,\mathbb{1}$, where
 $B$ has equal rows $(b_1, \dots, b_d)$ with $b_i \ge 0$ and $b = b_1 + \dots + b_d$. A Markov
 matrix is a row-stochastic matrix (`Matrix.rowStochastic`).
 
