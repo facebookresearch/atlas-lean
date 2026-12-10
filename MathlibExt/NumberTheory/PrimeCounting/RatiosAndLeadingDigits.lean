@@ -39,7 +39,10 @@ private lemma eventually_prime_between_dilates {a b : ℝ} (ha : 0 < a) (hab : a
   exact ⟨p, hp, hlo, hhi.trans_lt (by rw [← mul_assoc]; exact mul_lt_mul_of_pos_right he ht)⟩
 
 /-- **Density of prime ratios.** Every positive real number belongs to the closure in $\mathbb R$
-of the set of ratios $p/q$ of two primes. Hildebrand, §3.3, Theorem 3.7(iv), pp. 93–94. -/
+of the set of ratios $p/q$ of two primes.
+
+Source: A. J. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes,
+Fall 2005, version 2013.01.07, §3.3, Theorem 3.7(iv), pp. 93–94. -/
 public theorem Ioi_subset_closure_prime_ratios :
     Ioi (0 : ℝ) ⊆ closure {r : ℝ | ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ r = (p : ℝ) / q} := by
   intro a ha
@@ -57,7 +60,10 @@ public theorem Ioi_subset_closure_prime_ratios :
 
 /-- **Primes with prescribed leading digits.** For every positive integer $A$, some prime begins
 with the decimal digits of $A$: there are a nonnegative integer $k$ and a prime $p$ such that
-$10^k A\le p<10^k(A+1)$. Hildebrand, §3.3, Theorem 3.7(v), pp. 93–94. -/
+$10^k A\le p<10^k(A+1)$.
+
+Source: A. J. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes,
+Fall 2005, version 2013.01.07, §3.3, Theorem 3.7(v), pp. 93–94. -/
 public theorem exists_prime_with_leading_digits {A : ℕ} (hA : 0 < A) :
     ∃ k p : ℕ, p.Prime ∧ 10 ^ k * A ≤ p ∧ p < 10 ^ k * (A + 1) := by
   have h := (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 10)).eventually
