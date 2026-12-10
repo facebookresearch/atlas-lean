@@ -144,7 +144,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/graph/test_check_pages.py", "scripts/graph/regroup_folder.py", "scripts/graph/test_regroup_folder.py",
             "scripts/graph/test_graph_folder.py",
             # The document the build reads: the Mathlib layer job copies it into its artifact.
-            "docs/mathlib-layer.md",
+            "docs/graph/mathlib-layer.md",
             # The wiki, and what only a PR's build can check: the two ledgers, which its checks compare with the base
             # commit's, the wiki's moves and card retirements since the base, which the card check compares with the
             # move ledger, and its Mathlib source links, which it checks strictly. The wiki in either folder, before
@@ -154,7 +154,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             MATHLIB_MOVES,
         ))
         extract = next(step for step in jobs["mathlib"]["steps"] if step.get("name") == "Extract the Mathlib layer")
-        self.assertIn("cp docs/mathlib-layer.md mathlib-graph/SCHEMA.md", extract["run"])
+        self.assertIn("cp docs/graph/mathlib-layer.md mathlib-graph/SCHEMA.md", extract["run"])
         # The reader of the list the job writes: changing it runs the tests that hold the two to one format.
         self.assertIn("scripts/graph/next_task.py", paths)
         # Every test module the job runs is in the list, so changing a test runs it.
@@ -364,10 +364,10 @@ class BlueprintWorkflowTests(unittest.TestCase):
         self.assertEqual(summary, "The PR changes `graph/**`: the site is built.\n")
         # Each reason is given once, a listed entry by its name, the others with no path.
         _, summary, _ = self.decide("pull_request", base,
-                                    [{"docs/mathlib-layer.md": "y\n", "docs/.gitattributes": "* -text\n",
+                                    [{"docs/graph/mathlib-layer.md": "y\n", "docs/.gitattributes": "* -text\n",
                                       "MathlibExt/x/manifest.json": "{}\n"}])
         self.assertEqual(summary.splitlines(), [
-            "The PR changes `docs/mathlib-layer.md`: the site is built.",
+            "The PR changes `docs/graph/mathlib-layer.md`: the site is built.",
             "The PR changes Git attributes: the site is built.",
             "The PR changes a file with the name of an Autoform output marker: the site is built."])
         # Past the first 300 changed paths, all a `paths` filter reads: the ledger sorts after the Lean files.
