@@ -12,21 +12,12 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+public import MathlibExt.Probability.LogarithmicPotential
 
 open MeasureTheory
 open scoped ENNReal
 
 namespace WantedExt.Probability.LogarithmicPotential
-
-/-- The logarithmic potential `Uμ(z) = -∫ log |z - w| dμ(w)`, as an extended integral.
-For `ℓ(w) = log |z - w|`, this is `∫ ℓ⁻ - ∫ ℓ⁺`, with `log 0 = -∞`.
-This is defined for every measure `μ`: when both `∫ ℓ⁻` and `∫ ℓ⁺` are infinite,
-the value is `-∞` (`⊥`) by the `EReal` subtraction convention `⊤ - ⊤ = ⊥`
-(`EReal.sub_top`). See `logarithmicPotential_locallyIntegrable` for probability measures
-with finite logarithmic moment. -/
-public noncomputable def logarithmicPotential (μ : Measure ℂ) (z : ℂ) : EReal :=
-  let ℓ : ℂ → EReal := fun w => ENNReal.log (ENNReal.ofReal ‖z - w‖)
-  ((∫⁻ w, (-ℓ w).toENNReal ∂μ) : EReal) - ((∫⁻ w, (ℓ w).toENNReal ∂μ) : EReal)
 
 /-- **Local integrability of the logarithmic potential.** A probability measure on the
 complex plane with finite logarithmic moment `∫ log (1 + |w|) dμ(w) < ∞` has logarithmic potential
