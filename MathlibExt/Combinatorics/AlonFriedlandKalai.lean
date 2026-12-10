@@ -21,9 +21,9 @@ public import Mathlib.Data.Sym.Sym2
 /-!
 # The Alon–Friedland–Kalai conjecture is false for `k = 6`
 
-Alon, Friedland and Kalai (1984, Conjecture 3.7) conjectured that for every positive integer `k`, every
-loopless multigraph with `n ≥ 3` vertices and more than `(k - 1) * n` edges has a nonempty
-subgraph in which every degree is divisible by `k`.
+Alon, Friedland and Kalai (1984, Conjecture 3.7) conjectured that for each positive
+integer `k`, every loopless multigraph with `n ≥ 3` vertices and more than
+`(k - 1) * n` edges has a nonempty subgraph in which every degree is divisible by `k`.
 Bo Ning (arXiv:2612.06621v1, Theorem 3(i)) shows that it fails for `k = 6`. His
 counterexample at `t = 6` has `265` vertices and `1326 = 5 * 265 + 1` edges. It uses a 76-term
 zero-sumfree sequence in `(ℤ/6)^15` obtained from the construction of Gao, Geroldinger, Wang
@@ -56,23 +56,23 @@ namespace MathlibExt.Combinatorics.AlonFriedlandKalai
 
 /-! ### Digit codes and reachability masks -/
 
-/-- Digitwise (base 6, four digits) addition of codes. -/
+/- Digitwise (base 6, four digits) addition of codes. -/
 def addc (a b : ℕ) : ℕ :=
   (a % 6 + b % 6) % 6 + 6 * ((a / 6 % 6 + b / 6 % 6) % 6) +
     36 * ((a / 36 % 6 + b / 36 % 6) % 6) + 216 * ((a / 216 % 6 + b / 216 % 6) % 6)
 
-/-- Reading the four base-6 digits of a code built from digits. -/
+/- Reading the four base-6 digits of a code built from digits. -/
 lemma comb_dig (u0 u1 u2 u3 : ℕ) (h0 : u0 < 6) (h1 : u1 < 6) (h2 : u2 < 6) (h3 : u3 < 6) :
     (u0 + 6 * u1 + 36 * u2 + 216 * u3) % 6 = u0 ∧
     (u0 + 6 * u1 + 36 * u2 + 216 * u3) / 6 % 6 = u1 ∧
     (u0 + 6 * u1 + 36 * u2 + 216 * u3) / 36 % 6 = u2 ∧
     (u0 + 6 * u1 + 36 * u2 + 216 * u3) / 216 % 6 = u3 := by omega
 
-/-- Every code below `6 ^ 4` is the sum of its four base-6 digits. -/
+/- Every code below `6 ^ 4` is the sum of its four base-6 digits. -/
 lemma repr1296 (b : ℕ) (hb : b < 1296) :
     b = b % 6 + 6 * (b / 6 % 6) + 36 * (b / 36 % 6) + 216 * (b / 216 % 6) := by omega
 
-/-- Digitwise sums of codes stay below `6 ^ 4`. -/
+/- Digitwise sums of codes stay below `6 ^ 4`. -/
 lemma addc_lt (a b : ℕ) : addc a b < 1296 := by
   have h0 : (a % 6 + b % 6) % 6 < 6 := Nat.mod_lt _ (by decide)
   have h1 : (a / 6 % 6 + b / 6 % 6) % 6 < 6 := Nat.mod_lt _ (by decide)
@@ -85,7 +85,7 @@ lemma addc_lt (a b : ℕ) : addc a b < 1296 := by
   generalize (a / 216 % 6 + b / 216 % 6) % 6 = u3 at *
   omega
 
-/-- The four digits of `addc a b`. -/
+/- The four digits of `addc a b`. -/
 lemma addc_dig (a b : ℕ) :
     addc a b % 6 = (a % 6 + b % 6) % 6 ∧
     addc a b / 6 % 6 = (a / 6 % 6 + b / 6 % 6) % 6 ∧
@@ -94,7 +94,7 @@ lemma addc_dig (a b : ℕ) :
   comb_dig _ _ _ _ (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide))
     (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide))
 
-/-- The zero code is a left identity for `addc` on codes below `6 ^ 4`. -/
+/- The zero code is a left identity for `addc` on codes below `6 ^ 4`. -/
 lemma addc_zero_left (b : ℕ) (hb : b < 1296) : addc 0 b = b := by
   have e := repr1296 b hb
   unfold addc
@@ -105,11 +105,11 @@ lemma addc_zero_left (b : ℕ) (hb : b < 1296) : addc 0 b = b := by
   rw [h0, h1, h2, h3]
   exact e.symm
 
-/-- One DP step on reachable-set bitmasks. -/
+/- One DP step on reachable-set bitmasks. -/
 def stepMask (m c : ℕ) : ℕ :=
   (List.range 1296).foldl (fun acc b => if m.testBit b then acc ||| 2 ^ addc b c else acc) m
 
-/-- Folding `stepMask` only ever adds bits to the mask. -/
+/- Folding `stepMask` only ever adds bits to the mask. -/
 lemma foldl_mono (m c : ℕ) (l : List ℕ) (acc z : ℕ) (h : acc.testBit z = true) :
     (l.foldl (fun acc b => if m.testBit b then acc ||| 2 ^ addc b c else acc) acc).testBit z
       = true := by
@@ -122,7 +122,7 @@ lemma foldl_mono (m c : ℕ) (l : List ℕ) (acc z : ℕ) (h : acc.testBit z = t
     · simp [Nat.testBit_or, h]
     · exact h
 
-/-- The bit `addc b c` is set at the end of the fold whenever the bit `b` is set in `m`. -/
+/- The bit `addc b c` is set at the end of the fold whenever the bit `b` is set in `m`. -/
 lemma foldl_hit (m c : ℕ) (l : List ℕ) (acc b : ℕ) (hb : b ∈ l) (hm : m.testBit b = true) :
     (l.foldl (fun acc b => if m.testBit b then acc ||| 2 ^ addc b c else acc) acc).testBit
       (addc b c) = true := by
@@ -136,31 +136,31 @@ lemma foldl_hit (m c : ℕ) (l : List ℕ) (acc b : ℕ) (hb : b ∈ l) (hm : m.
       simp [hm, Nat.testBit_or]
     · exact ih _ h
 
-/-- `stepMask` keeps every bit already present. -/
+/- `stepMask` keeps every bit already present. -/
 lemma stepMask_keep (m c b : ℕ) (h : m.testBit b = true) : (stepMask m c).testBit b = true :=
   foldl_mono m c _ _ _ h
 
-/-- `stepMask` sets the bit of `addc b c` whenever the bit `b` is set. -/
+/- `stepMask` sets the bit of `addc b c` whenever the bit `b` is set. -/
 lemma stepMask_hit (m c b : ℕ) (hb : b < 1296) (h : m.testBit b = true) :
     (stepMask m c).testBit (addc b c) = true :=
   foldl_hit m c _ _ _ (List.mem_range.mpr hb) h
 
-/-- The bitmask of codes reachable as a sum over a subset of the first `n` terms. -/
+/- The bitmask of codes reachable as a sum over a subset of the first `n` terms. -/
 def rmask (t : ℕ → ℕ) : ℕ → ℕ
   | 0 => 1
   | k + 1 => stepMask (rmask t k) (t k)
 
-/-- The bitmask of codes reachable as a sum over a nonempty subset of the first `n` terms. -/
+/- The bitmask of codes reachable as a sum over a nonempty subset of the first `n` terms. -/
 def nmask (t : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | k + 1 => stepMask (nmask t k) (t k) ||| 2 ^ addc 0 (t k)
 
-/-- The code of the sum of the chosen terms among the first `n`. -/
+/- The code of the sum of the chosen terms among the first `n`. -/
 def sumc (t : ℕ → ℕ) (x : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | k + 1 => if x k then addc (sumc t x k) (t k) else sumc t x k
 
-/-- Sums of codes stay below `6 ^ 4`. -/
+/- Sums of codes stay below `6 ^ 4`. -/
 lemma sumc_lt (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) : sumc t x k < 1296 := by
   induction k with
   | zero => simp [sumc]
@@ -170,7 +170,7 @@ lemma sumc_lt (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) : sumc t x k < 1296
     · exact addc_lt _ _
     · exact ih
 
-/-- Every subset sum of the terms is a set bit of `rmask`. -/
+/- Every subset sum of the terms is a set bit of `rmask`. -/
 lemma rmask_sound (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) :
     (rmask t k).testBit (sumc t x k) = true := by
   induction k with
@@ -181,7 +181,7 @@ lemma rmask_sound (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) :
     · exact stepMask_hit _ _ _ (sumc_lt t x k) ih
     · exact stepMask_keep _ _ _ ih
 
-/-- A subset with no chosen term sums to the zero code. -/
+/- A subset with no chosen term sums to the zero code. -/
 lemma sumc_zero (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) (h : ∀ j < k, x j = false) :
     sumc t x k = 0 := by
   induction k with
@@ -191,7 +191,7 @@ lemma sumc_zero (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) (h : ∀ j < k, x
     rw [h k (Nat.lt_succ_self k)]
     simp [ih (fun j hj => h j (Nat.lt_succ_of_lt hj))]
 
-/-- Every nonempty subset sum of the terms is a set bit of `nmask`. -/
+/- Every nonempty subset sum of the terms is a set bit of `nmask`. -/
 lemma nmask_sound (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) (hne : ∃ j < k, x j = true)
     (ht : ∀ j < k, t j < 1296) :
     (nmask t k).testBit (sumc t x k) = true := by
@@ -310,81 +310,81 @@ def Sp : List (List ℕ) :=
   [0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0, 0, 0, 0, 1],
   [0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1, 0, 0, 0, 1]]
 
-/-- Coordinate `i` of the term `j` of `Sp`. -/
+/- Coordinate `i` of the term `j` of `Sp`. -/
 def sp (j i : ℕ) : ℕ := (Sp.getD j []).getD i 0
 
-/-- The base-6 code of the four coordinates of block `b` of the term `j`. -/
+/- The base-6 code of the four coordinates of block `b` of the term `j`. -/
 def bcode (b j : ℕ) : ℕ :=
   sp j (4 * b) + 6 * sp j (4 * b + 1) + 36 * sp j (4 * b + 2) + 216 * sp j (4 * b + 3)
 
-/-- The code of the `k`th term of the first block, the pattern shared by the three blocks. -/
+/- The code of the `k`th term of the first block, the pattern shared by the three blocks. -/
 def wt (k : ℕ) : ℕ := bcode 0 k
 
-/-- The digitwise negative of a code. -/
+/- The digitwise negative of a code. -/
 def negc (c : ℕ) : ℕ :=
   (6 - c % 6) % 6 + 6 * ((6 - c / 6 % 6) % 6) + 36 * ((6 - c / 36 % 6) % 6) +
     216 * ((6 - c / 216 % 6) % 6)
 
-/-- The code of block `b` of the subset `m` of the eleven final terms. -/
+/- The code of block `b` of the subset `m` of the eleven final terms. -/
 def usum (b m : ℕ) : ℕ := sumc (fun k => bcode b (65 + k)) (fun k => m.testBit k) 11
 
-/-- The sum of coordinate `12 + j` over the subset `m` of the eleven final terms. -/
+/- The sum of coordinate `12 + j` over the subset `m` of the eleven final terms. -/
 def ufs (j m : ℕ) : ℕ := ∑ k ∈ Finset.range 11, if m.testBit k then sp (65 + k) (12 + j) else 0
 
-/-- The number of final terms in the subset `m`. -/
+/- The number of final terms in the subset `m`. -/
 def popc (m : ℕ) : ℕ := ∑ k ∈ Finset.range 11, if m.testBit k then 1 else 0
 
-/-- The reach mask of the block pattern `wt`. -/
+/- The reach mask of the block pattern `wt`. -/
 def Rw : ℕ := rmask wt 19
 
-/-- A subset `m` of the eleven final terms passes if the negative of each block code of its sum is
+/- A subset `m` of the eleven final terms passes if the negative of each block code of its sum is
 reachable by the block pattern `wt`, and the sums on coordinates `12` and `13` are not `1` mod 6. -/
 def okm (m : ℕ) : Bool :=
   Rw.testBit (negc (usum 0 m)) && Rw.testBit (negc (usum 1 m)) &&
     Rw.testBit (negc (usum 2 m)) && decide (ufs 0 m % 6 ≠ 1) && decide (ufs 1 m % 6 ≠ 1)
 
-/-- All entries of `Sp` are residues mod 6. -/
+/- All entries of `Sp` are residues mod 6. -/
 theorem sp_lt : ∀ j < 76, ∀ i < 15, sp j i < 6 := by decide +kernel
 
-/-- `Sp` has 76 terms. -/
+/- `Sp` has 76 terms. -/
 theorem Sp_len : Sp.length = 76 := by decide +kernel
 
-/-- The three blocks of 19 terms carry the same pattern `wt`. -/
+/- The three blocks of 19 terms carry the same pattern `wt`. -/
 theorem wt_block : ∀ b < 3, ∀ k < 19, bcode b (19 * b + k) = wt k := by decide +kernel
 
-/-- Block terms vanish outside their own four coordinates. -/
+/- Block terms vanish outside their own four coordinates. -/
 theorem wt_zero : ∀ b < 3, ∀ k < 19, ∀ i < 15, (i < 4 * b ∨ 4 * b + 4 ≤ i) →
     sp (19 * b + k) i = 0 := by decide +kernel
 
-/-- The terms `57` to `60` are unit vectors on coordinate `12`. -/
+/- The terms `57` to `60` are unit vectors on coordinate `12`. -/
 theorem f1_row : ∀ k < 4, ∀ i < 15, sp (57 + k) i = if i = 12 then 1 else 0 := by decide +kernel
 
-/-- The terms `61` to `64` are unit vectors on coordinate `13`. -/
+/- The terms `61` to `64` are unit vectors on coordinate `13`. -/
 theorem f2_row : ∀ k < 4, ∀ i < 15, sp (61 + k) i = if i = 13 then 1 else 0 := by decide +kernel
 
-/-- The eleven final terms have coordinate `14` equal to one. -/
+/- The eleven final terms have coordinate `14` equal to one. -/
 theorem u_one : ∀ k < 11, sp (65 + k) 14 = 1 := by decide +kernel
 
-/-- All earlier terms have coordinate `14` equal to zero. -/
+/- All earlier terms have coordinate `14` equal to zero. -/
 theorem u_zero : ∀ j < 65, sp j 14 = 0 := by decide +kernel
 
-/-- No nonempty subset of the block pattern sums to zero. -/
+/- No nonempty subset of the block pattern sums to zero. -/
 theorem wt_nz : (nmask wt 19).testBit 0 = false := by decide +kernel
 
-/-- No six-element subset of the final terms passes the completion check. -/
+/- No six-element subset of the final terms passes the completion check. -/
 theorem ucheck : ∀ m < 2048, popc m = 6 → okm m = false := by decide +kernel
 
 /-! ### Digit arithmetic for the main sum -/
 
-/-- The contribution of term `j` to coordinate `i` when it is selected by `x`. -/
+/- The contribution of term `j` to coordinate `i` when it is selected by `x`. -/
 def fx (x : ℕ → Bool) (i j : ℕ) : ℕ := if x j then sp j i else 0
 
-/-- One digit step of the code arithmetic: `P = (p + q) % 6` and `p = A % 6` give
+/- One digit step of the code arithmetic: `P = (p + q) % 6` and `p = A % 6` give
 `P = (A + q) % 6`. -/
 lemma dstep (P p q A : ℕ) (a : P = (p + q) % 6) (h : p = A % 6) : P = (A + q) % 6 := by
   subst h; omega
 
-/-- The digits of `sumc` are the digitwise sums of the chosen terms. -/
+/- The digits of `sumc` are the digitwise sums of the chosen terms. -/
 lemma sumc_dig (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) :
     sumc t x k % 6 = (∑ j ∈ Finset.range k, if x j then t j % 6 else 0) % 6 ∧
     sumc t x k / 6 % 6 = (∑ j ∈ Finset.range k, if x j then t j / 6 % 6 else 0) % 6 ∧
@@ -402,7 +402,7 @@ lemma sumc_dig (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) :
     · simp only [ite_true]
       exact ⟨dstep _ _ _ _ a0 h0, dstep _ _ _ _ a1 h1, dstep _ _ _ _ a2 h2, dstep _ _ _ _ a3 h3⟩
 
-/-- The index range `[0, 76)` splits into the three blocks of 19 terms, the four terms on
+/- The index range `[0, 76)` splits into the three blocks of 19 terms, the four terms on
 coordinate `12`, the four terms on coordinate `13` and the eleven final terms. -/
 lemma split76 (f : ℕ → ℕ) : ∑ j ∈ Finset.range 76, f j =
     ∑ b ∈ Finset.range 3, ∑ k ∈ Finset.range 19, f (19 * b + k) +
@@ -411,7 +411,7 @@ lemma split76 (f : ℕ → ℕ) : ∑ j ∈ Finset.range 76, f j =
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.reduceAdd, Nat.reduceMul]
   omega
 
-/-- The digits of `bcode`. -/
+/- The digits of `bcode`. -/
 lemma bcode_dig (b j : ℕ) (hb : b < 3) (hj : j < 76) :
     bcode b j % 6 = sp j (4 * b) ∧ bcode b j / 6 % 6 = sp j (4 * b + 1) ∧
     bcode b j / 36 % 6 = sp j (4 * b + 2) ∧ bcode b j / 216 % 6 = sp j (4 * b + 3) := by
@@ -422,7 +422,7 @@ lemma bcode_dig (b j : ℕ) (hb : b < 3) (hj : j < 76) :
   unfold bcode
   omega
 
-/-- The digits of the code of a segment of block `b` are the coordinate sums of the selected
+/- The digits of the code of a segment of block `b` are the coordinate sums of the selected
 terms. -/
 lemma seg_dig (b a n : ℕ) (hb : b < 3) (hn : a + n ≤ 76) (y x : ℕ → Bool) (t : ℕ → ℕ)
     (ht : ∀ k < n, t k = bcode b (a + k)) (hy : ∀ k < n, y k = x (a + k)) :
@@ -450,17 +450,17 @@ lemma seg_dig (b a n : ℕ) (hb : b < 3) (hn : a + n ≤ 76) (y x : ℕ → Bool
     have := (bcode_dig b (a + k) hb (by omega)).2.2.2
     simp only [fx, hy k hk, ht k hk, this]
 
-/-- A segment on which the coordinate `i` of every term vanishes contributes zero to that sum. -/
+/- A segment on which the coordinate `i` of every term vanishes contributes zero to that sum. -/
 lemma seg_zero (x : ℕ → Bool) (i a n : ℕ) (h : ∀ k < n, sp (a + k) i = 0) :
     ∑ k ∈ Finset.range n, fx x i (a + k) = 0 :=
   Finset.sum_eq_zero (fun k hk => by simp [fx, h k (Finset.mem_range.mp hk)])
 
-/-- Bit mask of a selection of the first `n` positions. -/
+/- Bit mask of a selection of the first `n` positions. -/
 def mk (y : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | n + 1 => mk y n ||| (if y n then 2 ^ n else 0)
 
-/-- Reading a bit of `mk`. -/
+/- Reading a bit of `mk`. -/
 lemma mk_testBit (y : ℕ → Bool) (n k : ℕ) :
     (mk y n).testBit k = (decide (k < n) && y k) := by
   induction n with
@@ -474,7 +474,7 @@ lemma mk_testBit (y : ℕ → Bool) (n k : ℕ) :
       have h3 : (k < n + 1) ↔ (k < n) := by omega
       cases hy : y n <;> simp [h2, h3]
 
-/-- `mk` is below `2 ^ 11`. -/
+/- `mk` is below `2 ^ 11`. -/
 lemma mk_lt (y : ℕ → Bool) (n : ℕ) : mk y n < 2 ^ n := by
   apply Nat.lt_pow_two_of_testBit
   intro i hi
@@ -483,22 +483,22 @@ lemma mk_lt (y : ℕ → Bool) (n : ℕ) : mk y n < 2 ^ n := by
 
 /-! ### Zero-sumfreeness of the sequence -/
 
-/-- Block pattern codes are below `6 ^ 4`. -/
+/- Block pattern codes are below `6 ^ 4`. -/
 theorem wt_lt : ∀ k < 19, wt k < 1296 := by decide +kernel
 
-/-- The negative of the zero code is the zero code. -/
+/- The negative of the zero code is the zero code. -/
 lemma negc_zero : negc 0 = 0 := by decide
 
-/-- Digit helper: if `p` and `q` are residues of `A` and `B` and `A + B` is divisible by `6`
+/- Digit helper: if `p` and `q` are residues of `A` and `B` and `A + B` is divisible by `6`
 then so is `p + q`. -/
 lemma dd (p q A B : ℕ) (ha : p = A % 6) (hb : q = B % 6) (e : (A + B) % 6 = 0) :
     (p + q) % 6 = 0 := by omega
 
-/-- Digit helper for `negc_eq`. -/
+/- Digit helper for `negc_eq`. -/
 lemma dneg (s u : ℕ) (hs : s < 6) (hu : u < 6) (h : (s + u) % 6 = 0) : s = (6 - u) % 6 := by
   omega
 
-/-- If `s < 6 ^ 4` and `s` and `u` add to zero digitwise then `s` is `negc u`. -/
+/- If `s < 6 ^ 4` and `s` and `u` add to zero digitwise then `s` is `negc u`. -/
 lemma negc_eq (s u : ℕ) (hs : s < 1296) (d0 : (s % 6 + u % 6) % 6 = 0)
     (d1 : (s / 6 % 6 + u / 6 % 6) % 6 = 0) (d2 : (s / 36 % 6 + u / 36 % 6) % 6 = 0)
     (d3 : (s / 216 % 6 + u / 216 % 6) % 6 = 0) : s = negc u := by
@@ -513,13 +513,13 @@ lemma negc_eq (s u : ℕ) (hs : s < 1296) (d0 : (s % 6 + u % 6) % 6 = 0)
   exact rs
 
 
-/-- A sum of at most four unit terms cannot cancel a coordinate sum that is `1` mod 6. -/
+/- A sum of at most four unit terms cannot cancel a coordinate sum that is `1` mod 6. -/
 lemma ufs_ne (S V : ℕ) (hS : S ≤ 4) (h : (S + V) % 6 = 0) : V % 6 ≠ 1 := by omega
 
-/-- A count of at most 11 that is divisible by 6 is 0 or 6. -/
+/- A count of at most 11 that is divisible by 6 is 0 or 6. -/
 lemma pc6 (p : ℕ) (hp : p ≤ 11) (h : p % 6 = 0) : p = 0 ∨ p = 6 := by omega
 
-/-- A sum of at most four unit terms that cancels a zero residue is itself zero. -/
+/- A sum of at most four unit terms that cancels a zero residue is itself zero. -/
 lemma zero_of (S V : ℕ) (hS : S ≤ 4) (hV : V = 0) (h : (S + V) % 6 = 0) : S = 0 := by omega
 
 /-- The sequence `Sp` is zero-sumfree: a selection whose coordinate sums are all divisible by
@@ -704,7 +704,7 @@ theorem zsf (x : ℕ → Bool)
 
 /-! ### The gadgets -/
 
-/-- The 76 gadgets, one per term of `Sp`, as lists of edges on 45 base vertices. Vertices
+/- The 76 gadgets, one per term of `Sp`, as lists of edges on 45 base vertices. Vertices
 `0`–`14` are the coordinate vertices, `15` is the shared padding vertex, and `16`–`44` are the
 inner vertices (every inner vertex has degree 6 in the 6 copies together). -/
 def baseGad : List (List (ℕ × ℕ)) :=
@@ -795,99 +795,99 @@ def baseGad : List (List (ℕ × ℕ)) :=
    [(43, 3), (43, 7), (43, 9), (43, 9), (43, 9), (43, 44), (44, 9), (44, 9), (44, 10),
     (44, 14), (44, 15)]]
 
-/-- Embedding of a base vertex into copy `c`: coordinate vertices and inner vertices are private
+/- Embedding of a base vertex into copy `c`: coordinate vertices and inner vertices are private
 to the copy, vertex `15` is shared by all copies. -/
 def emb (c v : ℕ) : ℕ :=
   if v < 15 then 15 * c + v else if v = 15 then 90 else 91 + 29 * c + (v - 16)
 
-/-- The gadget of the term `j`. -/
+/- The gadget of the term `j`. -/
 def bg (j : ℕ) : List (ℕ × ℕ) := baseGad.getD j []
 
-/-- The number of edges of the gadget of the term `j`. -/
+/- The number of edges of the gadget of the term `j`. -/
 def gsz (j : ℕ) : ℕ := (bg j).length
-/-- First endpoint of the `t`th edge of the gadget `j` in copy `c`. -/
+/- First endpoint of the `t`th edge of the gadget `j` in copy `c`. -/
 def EA (c j t : ℕ) : ℕ := emb c ((bg j).getD t (0, 0)).1
-/-- Second endpoint of the `t`th edge of the gadget `j` in copy `c`. -/
+/- Second endpoint of the `t`th edge of the gadget `j` in copy `c`. -/
 def EB (c j t : ℕ) : ℕ := emb c ((bg j).getD t (0, 0)).2
 
-/-- The sum of `f` over `[0, n)` by recursion, suitable for kernel evaluation. -/
+/- The sum of `f` over `[0, n)` by recursion, suitable for kernel evaluation. -/
 def sumR (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | n + 1 => sumR f n + f n
 
-/-- `sumR` is the finite sum over `Finset.range`. -/
+/- `sumR` is the finite sum over `Finset.range`. -/
 lemma sumR_eq (f : ℕ → ℕ) (n : ℕ) : sumR f n = ∑ t ∈ Finset.range n, f t := by
   induction n with
   | zero => simp [sumR]
   | succ n ih => simp [sumR, Finset.sum_range_succ, ih]
 
-/-- Whether vertex `v` is an endpoint of the `t`th edge of gadget `j` in copy `c`. -/
+/- Whether vertex `v` is an endpoint of the `t`th edge of gadget `j` in copy `c`. -/
 def inc (v c j t : ℕ) : ℕ := if v = EA c j t ∨ v = EB c j t then 1 else 0
-/-- The number of edges of gadget `j` in copy `c` meeting `v`. -/
+/- The number of edges of gadget `j` in copy `c` meeting `v`. -/
 def cnt (c j v : ℕ) : ℕ := sumR (fun t => inc v c j t) (gsz j)
-/-- The degree of `v` in the whole graph. -/
+/- The degree of `v` in the whole graph. -/
 def deg (v : ℕ) : ℕ := sumR (fun c => sumR (fun j => cnt c j v) 76) 6
 
-/-- Number of gadget edges meeting the base vertex `v`. -/
+/- Number of gadget edges meeting the base vertex `v`. -/
 def bcnt (v : ℕ) (g : List (ℕ × ℕ)) : ℕ := g.countP (fun e => decide (v = e.1 ∨ v = e.2))
 
 set_option maxRecDepth 100000
 
-/-- There are 76 gadgets. -/
+/- There are 76 gadgets. -/
 theorem bg_len : baseGad.length = 76 := by decide +kernel
 
-/-- Gadget edges are between distinct base vertices below 45. -/
+/- Gadget edges are between distinct base vertices below 45. -/
 theorem bf_valid : ∀ g ∈ baseGad, ∀ e ∈ g, e.1 < 45 ∧ e.2 < 45 ∧ e.1 ≠ e.2 := by decide +kernel
 
-/-- Every gadget has an edge. -/
+/- Every gadget has an edge. -/
 theorem bf_pos : ∀ g ∈ baseGad, 0 < g.length := by decide +kernel
 
-/-- Consecutive edges of a gadget share an inner vertex. -/
+/- Consecutive edges of a gadget share an inner vertex. -/
 theorem bf_chain : ∀ g ∈ baseGad, ∀ t < g.length, t + 1 < g.length →
     ∃ v < 45, 16 ≤ v ∧ (v = (g.getD t (0, 0)).1 ∨ v = (g.getD t (0, 0)).2) ∧
       (v = (g.getD (t + 1) (0, 0)).1 ∨ v = (g.getD (t + 1) (0, 0)).2) := by decide +kernel
 
-/-- Every inner base vertex has degree 6 over the 76 gadgets. -/
+/- Every inner base vertex has degree 6 over the 76 gadgets. -/
 theorem bf_deg : ∀ v < 45, 16 ≤ v → sumR (fun j => bcnt v (bg j)) 76 = 6 := by decide +kernel
 
-/-- The degree of a coordinate vertex in a gadget is the corresponding coordinate of `Sp` mod 6. -/
+/- The degree of a coordinate vertex in a gadget is the corresponding coordinate of `Sp` mod 6. -/
 theorem bf_self : ∀ j < 76, ∀ i < 15, bcnt i (bg j) % 6 = sp j i := by decide +kernel
 
-/-- The 76 gadgets have 221 edges together. -/
+/- The 76 gadgets have 221 edges together. -/
 theorem bf_size : sumR gsz 76 = 221 := by decide +kernel
 
-/-- `List.getD` stays in the list inside the length. -/
+/- `List.getD` stays in the list inside the length. -/
 lemma getD_mem' {α : Type} (l : List α) (d : α) (t : ℕ) (h : t < l.length) : l.getD t d ∈ l := by
   rw [List.getD_eq_getElem _ _ h]
   exact List.getElem_mem h
 
-/-- Gadgets are members of `baseGad`. -/
+/- Gadgets are members of `baseGad`. -/
 lemma bg_mem (j : ℕ) (hj : j < 76) : bg j ∈ baseGad := by
   have h : j < baseGad.length := by rw [bg_len]; exact hj
   unfold bg
   rw [List.getD_eq_getElem _ _ h]
   exact List.getElem_mem h
 
-/-- `emb` lands below 265. -/
+/- `emb` lands below 265. -/
 lemma emb_lt (c a : ℕ) (hc : c < 6) (ha : a < 45) : emb c a < 265 := by
   unfold emb; split_ifs <;> omega
 
-/-- `emb c` is injective on the base vertices. -/
+/- `emb c` is injective on the base vertices. -/
 lemma emb_inj (c a b : ℕ) (hc : c < 6) (ha : a < 45) (hb : b < 45) (h : emb c a = emb c b) :
     a = b := by
   unfold emb at h; split_ifs at h <;> omega
 
-/-- The preimage of an inner vertex under the embeddings: its copy and its base vertex. -/
+/- The preimage of an inner vertex under the embeddings: its copy and its base vertex. -/
 lemma emb_inner (p c a : ℕ) (hp : 91 ≤ p) (hp2 : p < 265) (hc : c < 6) (ha : a < 45) :
     p = emb c a ↔ (c = (p - 91) / 29 ∧ a = 16 + (p - 91) % 29) := by
   unfold emb; split_ifs <;> omega
 
-/-- The preimage of a coordinate vertex under the embeddings: its copy and its coordinate. -/
+/- The preimage of a coordinate vertex under the embeddings: its copy and its coordinate. -/
 lemma emb_coord (c c' i a : ℕ) (hc : c < 6) (hc' : c' < 6) (hi : i < 15) (ha : a < 45) :
     15 * c + i = emb c' a ↔ (c' = c ∧ a = i) := by
   unfold emb; split_ifs <;> omega
 
-/-- `List.countP` as a finite sum over positions. -/
+/- `List.countP` as a finite sum over positions. -/
 lemma countP_sum {α : Type} (l : List α) (d : α) (p : α → Bool) :
     l.countP p = ∑ t ∈ Finset.range l.length, if p (l.getD t d) = true then 1 else 0 := by
   induction l with
@@ -896,32 +896,32 @@ lemma countP_sum {α : Type} (l : List α) (d : α) (p : α → Bool) :
     rw [List.countP_cons, ih, List.length_cons, Finset.sum_range_succ']
     simp
 
-/-- `cnt` as a count over the base gadget. -/
+/- `cnt` as a count over the base gadget. -/
 lemma cnt_eq (c j v : ℕ) :
     cnt c j v = (bg j).countP (fun e => decide (v = emb c e.1 ∨ v = emb c e.2)) := by
   unfold cnt inc EA EB gsz
   rw [sumR_eq, countP_sum (bg j) (0, 0)]
   simp only [decide_eq_true_eq]
 
-/-- Validity of the base gadgets. -/
+/- Validity of the base gadgets. -/
 lemma bg_valid (j : ℕ) (hj : j < 76) : ∀ e ∈ bg j, e.1 < 45 ∧ e.2 < 45 ∧ e.1 ≠ e.2 :=
   bf_valid _ (bg_mem j hj)
 
-/-- Edge endpoints are distinct vertices below 265. -/
+/- Edge endpoints are distinct vertices below 265. -/
 theorem k_valid : ∀ c < 6, ∀ j < 76, ∀ t < gsz j,
     EA c j t < 265 ∧ EB c j t < 265 ∧ EA c j t ≠ EB c j t := by
   intro c hc j hj t ht
   have hv := bg_valid j hj _ (getD_mem' (bg j) (0, 0) t ht)
   exact ⟨emb_lt c _ hc hv.1, emb_lt c _ hc hv.2.1, fun h => hv.2.2 (emb_inj c _ _ hc hv.1 hv.2.1 h)⟩
 
-/-- All gadgets are nonempty. -/
+/- All gadgets are nonempty. -/
 theorem k_pos : ∀ j < 76, 0 < gsz j := fun j hj => bf_pos _ (bg_mem j hj)
 
-/-- The graph has `1326 = 5 * 265 + 1` edges. -/
+/- The graph has `1326 = 5 * 265 + 1` edges. -/
 theorem k_size : sumR (fun _ => sumR gsz 76) 6 = 1326 := by
   rw [bf_size]; decide
 
-/-- Along a gadget, consecutive edges share an inner vertex. -/
+/- Along a gadget, consecutive edges share an inner vertex. -/
 theorem k_chain : ∀ c < 6, ∀ j < 76, ∀ t < gsz j, t + 1 < gsz j →
     ∃ p < 265, 91 ≤ p ∧ (p = EA c j t ∨ p = EB c j t) ∧
       (p = EA c j (t + 1) ∨ p = EB c j (t + 1)) := by
@@ -934,7 +934,7 @@ theorem k_chain : ∀ c < 6, ∀ j < 76, ∀ t < gsz j, t + 1 < gsz j →
   · unfold EA EB
     rcases hvb with h | h <;> rw [h] <;> simp
 
-/-- The degree of a coordinate vertex in a gadget is the term coordinate mod 6. -/
+/- The degree of a coordinate vertex in a gadget is the term coordinate mod 6. -/
 theorem k_cnt_self : ∀ c < 6, ∀ j < 76, ∀ i < 15, cnt c j (15 * c + i) % 6 = sp j i := by
   intro c hc j hj i hi
   rw [← bf_self j hj i hi, cnt_eq]
@@ -955,7 +955,7 @@ theorem k_cnt_self : ∀ c < 6, ∀ j < 76, ∀ i < 15, cnt c j (15 * c + i) % 6
     · exact Or.inl ⟨rfl, h.symm⟩
     · exact Or.inr ⟨rfl, h.symm⟩
 
-/-- Edges of a different copy do not meet the coordinate vertices of copy `c`. -/
+/- Edges of a different copy do not meet the coordinate vertices of copy `c`. -/
 theorem k_cnt_other : ∀ c < 6, ∀ c' < 6, c' ≠ c → ∀ j < 76, ∀ i < 15,
     cnt c' j (15 * c + i) = 0 := by
   intro c hc c' hc' hne j hj i hi
@@ -968,7 +968,7 @@ theorem k_cnt_other : ∀ c < 6, ∀ c' < 6, c' ≠ c → ∀ j < 76, ∀ i < 15
   rw [h1, h2]
   rintro (⟨h', _⟩ | ⟨h', _⟩) <;> exact hne h'
 
-/-- Every inner vertex has degree 6. -/
+/- Every inner vertex has degree 6. -/
 theorem k_deg : ∀ p < 265, 91 ≤ p → deg p = 6 := by
   intro p hp hp91
   have hc0 : (p - 91) / 29 < 6 := by omega
@@ -1026,39 +1026,39 @@ theorem k_deg : ∀ p < 265, 91 ≤ p → deg p = 6 := by
 /-- The edges of the graph: a copy, a gadget and an edge of that gadget. -/
 abbrev Edge : Type := Σ _ : Fin 6, Σ j : Fin 76, Fin (gsz j.val)
 
-/-- The first endpoint of an edge as a natural number. -/
+/- The first endpoint of an edge as a natural number. -/
 def endA (e : Edge) : ℕ := EA e.1.val e.2.1.val e.2.2.val
-/-- The second endpoint of an edge as a natural number. -/
+/- The second endpoint of an edge as a natural number. -/
 def endB (e : Edge) : ℕ := EB e.1.val e.2.1.val e.2.2.val
 
-/-- The first endpoint is below 265. -/
+/- The first endpoint is below 265. -/
 lemma endA_lt (e : Edge) : endA e < 265 :=
   (k_valid e.1.val e.1.2 e.2.1.val e.2.1.2 e.2.2.val e.2.2.2).1
 
-/-- The second endpoint is below 265. -/
+/- The second endpoint is below 265. -/
 lemma endB_lt (e : Edge) : endB e < 265 :=
   (k_valid e.1.val e.1.2 e.2.1.val e.2.1.2 e.2.2.val e.2.2.2).2.1
 
-/-- The endpoints of an edge differ. -/
+/- The endpoints of an edge differ. -/
 lemma endA_ne (e : Edge) : endA e ≠ endB e :=
   (k_valid e.1.val e.1.2 e.2.1.val e.2.1.2 e.2.2.val e.2.2.2).2.2
 
 /-- The two endpoints of an edge of the gadget graph. -/
 def ends (e : Edge) : Sym2 (Fin 265) := s(⟨endA e, endA_lt e⟩, ⟨endB e, endB_lt e⟩)
 
-/-- The graph has no loops. -/
+/- The graph has no loops. -/
 lemma ends_loopless (e : Edge) : ¬ (ends e).IsDiag := by
   unfold ends
   rw [Sym2.mk_isDiag_iff]
   intro h
   exact endA_ne e (congrArg Fin.val h)
 
-/-- A vertex lies on an edge iff it is one of its endpoints. -/
+/- A vertex lies on an edge iff it is one of its endpoints. -/
 lemma mem_ends (e : Edge) (v : Fin 265) : v ∈ ends e ↔ v.val = endA e ∨ v.val = endB e := by
   unfold ends
   rw [Sym2.mem_iff, Fin.ext_iff, Fin.ext_iff]
 
-/-- Sums over `Edge` as nested sums over copy, gadget and position. -/
+/- Sums over `Edge` as nested sums over copy, gadget and position. -/
 lemma sum_edge (g : ℕ → ℕ → ℕ → ℕ) :
     ∑ e : Edge, g e.1.val e.2.1.val e.2.2.val =
       sumR (fun c => sumR (fun j => sumR (fun t => g c j t) (gsz j)) 76) 6 := by
@@ -1076,13 +1076,13 @@ lemma sum_edge (g : ℕ → ℕ → ℕ → ℕ) :
   rw [sumR_eq]
   exact Fin.sum_univ_eq_sum_range (fun c => sumR (fun j => sumR (fun t => g c j t) (gsz j)) 76) 6
 
-/-- The graph has 1326 edges. -/
+/- The graph has 1326 edges. -/
 theorem card_edge : Fintype.card Edge = 1326 := by
   rw [Fintype.card_eq_sum_ones]
   refine (sum_edge (fun _ _ _ => 1)).trans ?_
   decide +kernel
 
-/-- The number of edges meeting `p` is `deg p`. -/
+/- The number of edges meeting `p` is `deg p`. -/
 lemma card_inc (p : Fin 265) :
     (Finset.univ.filter fun e : Edge => p ∈ ends e).card = deg p.val := by
   rw [Finset.card_filter]
@@ -1090,14 +1090,14 @@ lemma card_inc (p : Fin 265) :
   simp only [mem_ends]
   exact h
 
-/-- Sums of termwise congruent functions are congruent mod 6. -/
+/- Sums of termwise congruent functions are congruent mod 6. -/
 lemma sum_mod_congr {ι : Type*} (s : Finset ι) (f g : ι → ℕ)
     (h : ∀ i ∈ s, f i % 6 = g i % 6) : (∑ i ∈ s, f i) % 6 = (∑ i ∈ s, g i) % 6 := by
   rw [Finset.sum_nat_mod s 6 f, Finset.sum_nat_mod s 6 g]
   congr 1
   exact Finset.sum_congr rfl h
 
-/-- The degree of `v` in a union of whole gadgets is a sum of `cnt`. -/
+/- The degree of `v` in a union of whole gadgets is a sum of `cnt`. -/
 lemma deg_T_eq (selb : Fin 6 → Fin 76 → Bool) (T : Finset Edge)
     (hmem : ∀ e : Edge, e ∈ T ↔ selb e.1 e.2.1 = true) (v : Fin 265) :
     (T.filter (fun e => v ∈ ends e)).card =
