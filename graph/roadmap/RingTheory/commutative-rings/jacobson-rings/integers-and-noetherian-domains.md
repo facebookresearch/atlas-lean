@@ -10,7 +10,7 @@ The ring $\mathbb Z$ is Jacobson. More generally, suppose $R$ is a Noetherian in
 - [Ideal of a ring](../ideal.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../products-and-powers-of-ideals/radical-intersection-primes.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
-- [Testing a Jacobson ring on prime ideals](prime-intersection-criterion.md)
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Jacobson ring](jacobson-ring.md)
 
 ## Proof depends on
@@ -18,6 +18,8 @@ The ring $\mathbb Z$ is Jacobson. More generally, suppose $R$ is a Noetherian in
 - [Testing a Jacobson ring on prime ideals](prime-intersection-criterion.md)
 - [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
 - [In a principal ideal domain every nonzero prime ideal is maximal](../../factorization-domains/pid-nonzero-prime-ideal-maximal.md)
+- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../algebras-and-differentials/finitely-generated-algebra-noetherian.md)
+- [Principal ideal ring and principal ideal domain](../../factorization-domains/principal-ideal-ring.md)
 
 ## Sources
 
