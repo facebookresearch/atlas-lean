@@ -92,19 +92,11 @@ noncomputable def flipToBCF (G : C₀(X, T →ᵇ B)) : T →ᵇ C₀(X, B) := b
       exact (ht (G x) (mem_insert_of_mem 0 (mem_range_self x))).le
     exact hsup.trans_lt (half_lt_self hε)
   have hbound (t : T) : dist (slice t) 0 ≤ dist G 0 := by
-    rw [← dist_toBCF_eq_dist]
-    refine (BoundedContinuousFunction.dist_le dist_nonneg).2 ?_
-    intro x
-    change dist (slice t x) (0 : B) ≤ dist G 0
-    rw [hslice_apply]
-    calc
-      dist (G x t) 0 = dist (G x t) ((0 : T →ᵇ B) t) := rfl
-      _ ≤ dist (G x) (0 : T →ᵇ B) :=
-        BoundedContinuousFunction.dist_coe_le_dist t
-      _ = dist (G.toBCF x) ((0 : C₀(X, T →ᵇ B)).toBCF x) := rfl
-      _ ≤ dist G.toBCF (0 : C₀(X, T →ᵇ B)).toBCF :=
-        BoundedContinuousFunction.dist_coe_le_dist x
-      _ = dist G 0 := dist_toBCF_eq_dist
+    rw [← dist_toBCF_eq_dist, ← dist_toBCF_eq_dist]
+    simpa only [NNReal.coe_one, one_mul] using!
+      (BoundedContinuousFunction.lipschitz_comp
+        (BoundedContinuousFunction.lipschitz_eval_const t)).dist_le_mul
+        G.toBCF (0 : C₀(X, T →ᵇ B)).toBCF
   exact
     { toFun := slice
       continuous_toFun := hcontinuous
@@ -141,18 +133,10 @@ theorem isometry_flipToBCF :
   refine Isometry.of_dist_eq fun G H => le_antisymm ?_ ?_
   · refine (BoundedContinuousFunction.dist_le dist_nonneg).2 ?_
     intro t
-    rw [← dist_toBCF_eq_dist]
-    refine (BoundedContinuousFunction.dist_le dist_nonneg).2 ?_
-    intro x
-    change dist (flipToBCF G t x) (flipToBCF H t x) ≤ dist G H
-    rw [flipToBCF_apply, flipToBCF_apply]
-    calc
-      dist (G x t) (H x t) ≤ dist (G x) (H x) :=
-        BoundedContinuousFunction.dist_coe_le_dist t
-      _ = dist (G.toBCF x) (H.toBCF x) := rfl
-      _ ≤ dist G.toBCF H.toBCF :=
-        BoundedContinuousFunction.dist_coe_le_dist x
-      _ = dist G H := dist_toBCF_eq_dist
+    rw [← dist_toBCF_eq_dist, ← dist_toBCF_eq_dist]
+    simpa only [NNReal.coe_one, one_mul] using!
+      (BoundedContinuousFunction.lipschitz_comp
+        (BoundedContinuousFunction.lipschitz_eval_const t)).dist_le_mul G.toBCF H.toBCF
   · rw [← dist_toBCF_eq_dist]
     refine (BoundedContinuousFunction.dist_le dist_nonneg).2 ?_
     intro x
