@@ -42,7 +42,7 @@ revision changed can still be told, which a page whose text was adapted does
 not hide. A line keeps its snapshot when its page is edited later: lines are
 never edited, removed or moved.
 
-`scripts/check_mathgraph_map.py` holds the schema of a line (`MAP_SCHEMA`) and
+`scripts/graph/check_mathgraph_map.py` holds the schema of a line (`MAP_SCHEMA`) and
 checks the map: every line valid and in the form the importer wrote it, and,
 with `--base <commit>`, the map at that commit unchanged at its start and each
 line appended since recording a page the same change adds, with its annotation
