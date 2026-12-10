@@ -10,7 +10,13 @@ so $|\bar\phi_i| > \pi/2$: the losers are strongly incoherent with the CO.
 
 ## Depends on
 
-- [Stability of synchronization and winner-take-all equilibria](stability-of-synchronization-and-winner-take-all-equilibria.md)
+- [Stability of full in-phase synchronization](stability-of-full-in-phase-synchronization.md)
+- [Stability of the winner-take-all points](stability-of-the-winner-take-all-points.md)
+- [Neutral stability of the no-winner point](neutral-stability-of-the-no-winner-point.md)
+- [Intermediate cluster equilibria are saddles](intermediate-cluster-equilibria-are-saddles.md)
+- [Coupling range for stable WTA points](coupling-range-for-stable-wta-points.md)
+- [Andronov-Hopf bifurcation condition for P_k](andronov-hopf-bifurcation-condition-for-p-k.md)
+- [Asymptotic bounds on the adaptive amplitudes](asymptotic-bounds-on-the-adaptive-amplitudes.md)
 
 ## Expansion
 
