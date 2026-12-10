@@ -4,14 +4,14 @@ Let $R$ be a commutative ring with identity and $P=R[X_1,\ldots,X_r]$. Suppose $
 
 ## Depends on
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../rings-and-fields/commutative-ring-with-identity.md)
-- [Polynomials in finitely many variables over a commutative ring](finite-variable-polynomials.md)
-- [Nonzero zero divisors](../../../RingTheory/ideals-and-constructions/zero-divisor-graph/vertex.md), for the nonzero elements satisfying the annihilator condition.
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../rings-and-fields/commutative-ring-with-identity.md)
+- [Multivariate polynomials over a commutative semiring](polynomials-with-an-arbitrary-variable-set.md)
+- [Nonzero zero divisors](../../../../RingTheory/ideals-and-constructions/zero-divisor-graph/vertex.md), for the nonzero elements satisfying the annihilator condition.
 
 ## Proof depends on
 
-- [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [A scalar annihilator for a polynomial zero divisor in one variable](mccoy-in-one-variable.md)
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomial and scalar annihilators in one variable](mccoy-in-one-variable.md)
 
 ## Expansion
 
