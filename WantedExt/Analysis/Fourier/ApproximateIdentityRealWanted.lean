@@ -36,9 +36,17 @@ namespace MathlibExt.Analysis.Fourier.ApproximateIdentityRealWanted
 open MeasureTheory Filter Topology Real
 open scoped Convolution
 
-/-- **Fejér means of the Fourier integral in `L¹(ℝ)`** (FourierAnalysis notes, Section 1,
-Theorem 3). For `f ∈ L¹(ℝ)` with `f̂(ξ) = ∫ f(y) e^{-iyξ} dy`, the means
-`σ_N(x) = (1/2π) ∫_{-N}^{N} (1 - |ξ/N|)⁺ f̂(ξ) e^{ixξ} dξ` converge to `f` in `L¹` as `N → ∞`. -/
+/--
+**Fejér means of the Fourier integral converge in $L^1(\mathbb{R})$.**
+For complex-valued $f \in L^1(\mathbb{R})$ with Fourier transform
+$\hat f(\xi) = \int f(y) e^{-iy\xi}\,dy$, the Fejér means
+$\sigma_N(x) = \frac{1}{2\pi}\int_{-N}^{N} (1 - |\xi/N|)^+ \hat f(\xi) e^{ix\xi}\,d\xi$ converge to
+$f$ in $L^1(\mathbb{R})$ as $N \to \infty$.
+
+Source: D. Jerison, MIT 18.103 (Fall 2013), Fourier Integrals on $L^2(\mathbb{R})$ and
+$L^1(\mathbb{R})$, §1, equation (1) and Theorem 3,
+<https://math.mit.edu/~jerison/103/handouts/fourierint1.13.pdf>.
+-/
 public theorem_wanted tendsto_eLpNorm_sub_fejerMean {f : ℝ → ℂ} (hf : Integrable f) :
     Tendsto (fun N : ℝ => eLpNorm (fun x : ℝ => f x - (1 / (2 * π) : ℂ) *
         ∫ ξ in -N..N, ((max (1 - |ξ / N|) 0 : ℝ) : ℂ) *

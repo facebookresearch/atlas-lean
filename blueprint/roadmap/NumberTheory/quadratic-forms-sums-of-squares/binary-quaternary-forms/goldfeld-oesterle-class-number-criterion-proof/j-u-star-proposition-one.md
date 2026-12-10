@@ -9,21 +9,9 @@ b) $J_2 \le c_5 h \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1}$ with $c_5 = 16\pi 
 
 c) $J_3 \le c_6 \frac{h^2}{\sqrt d}$ with $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
 
-Oesterlé, §3.4, Proposition 1 (p. 317), gives the value $c_4 = M/96$ in a).
+## Remarks
 
-The argument: a), b) and c) are [the bound for $J_1$](proposition-one-bound-for-j-one.md), [the bound for $J_2$](proposition-one-bound-for-j-two.md) and
-[the bound for $J_3$](proposition-one-bound-for-j-three.md), which use the residue bounds [(3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md), [(3.4.8)](residue-bound-three-four-eight.md) and
-[(3.4.9)](residue-bound-three-four-nine.md).
-
-## Proof depends on
-
-- [Oesterlé's Proposition 1 a): the bound for $J_1$](proposition-one-bound-for-j-one.md)
-- [Oesterlé's Proposition 1 b): the bound for $J_2$](proposition-one-bound-for-j-two.md)
-- [Oesterlé's Proposition 1 c): the bound for $J_3$](proposition-one-bound-for-j-three.md)
-
-## Depends on
-
-- [Oesterlé's (3.4.3): $|J(U^*)| \le J_1 + J_2 + J_3$](j-u-star-three-integrals.md), for $J_1$, $J_2$, $J_3$
+The source's claims beyond the statement above. Oesterlé, §3.4, Proposition 1 (p. 317), gives the value $c_4 = M/96$ in a).
 
 ## Sources
 

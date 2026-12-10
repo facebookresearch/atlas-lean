@@ -14,7 +14,7 @@ Use the [fixed labelled ground-rule family](labelled-ground-rule-family-for-rigi
 
 ## Proof depends on
 
-- Lemma 1 of the source, due to Gurevich and Veanes: it is undecidable, given $t_{id}$, whether there are terms $s$ accepted by $A_{mv}$ and $t$ accepted by $A_{id}$ with $s \to^*_{\Pi_1} t$ and $t_{id} \blacksquare s \to^*_{\Pi_2} t$. Not yet a page.
+- Lemma 1 of the source, due to Gurevich and Veanes: it is undecidable, given $t_{id}$, whether there are terms $s$ accepted by $A_{mv}$ and $t$ accepted by $A_{id}$ with $s \to^*_{\Pi_1} t$ and $t_{id} \bullet s \to^*_{\Pi_2} t$. Not yet a page.
 
 ## Expansion
 

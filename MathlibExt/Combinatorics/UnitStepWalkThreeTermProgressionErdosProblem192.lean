@@ -34,7 +34,7 @@ namespace MathlibExt.Combinatorics.UnitStepWalkThreeTermProgressionErdosProblem1
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #192, https://www.erdosproblems.com/192 (status SOLVED
-(LEAN)). UnsolvedMath record UM-30006758 (`EP-192`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006758 (`EP-192`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points of `ℝ^d` are functions `Fin d → ℝ`, a step is `Pi.single j 1`, and a three-term progression
 is `x, y, z` among the points with `x ≠ y` and `x + z = 2 y` (points of the walk are distinct since
@@ -1069,10 +1069,10 @@ private theorem certificate_passes : finiteTemplates.all check = true := by
 
 
 /--
-**Solution of Erdős Problem 192 on three-term progressions in unit-step walks.** For every
+**Erdős Problem 192 on three-term progressions in unit-step walks, as a statement.** For every
 natural number $d$, every sequence $a_0, a_1, a_2, \dots$ of points of $\mathbb{R}^d$ whose steps
-$a_{i+1} - a_i$ are all standard unit vectors contains a three-term arithmetic progression
-(indices $i$, $j$, $k$ with $a_i \ne a_j$ and $a_i + a_k = 2 a_j$) if and only if $d \le 3$.
+$a_{i+1} - a_i$ are all standard unit vectors contains a three-term arithmetic progression (indices
+$i$, $j$, $k$ with $a_i \ne a_j$ and $a_i + a_k = 2 a_j$) if and only if $d \le 3$.
 
 Points $a_i, a_j, a_k$ form a progression exactly when the step words from $i$ to $j$ and from
 $j$ to $k$ are permutations of each other (an abelian square). Over at most three letters every

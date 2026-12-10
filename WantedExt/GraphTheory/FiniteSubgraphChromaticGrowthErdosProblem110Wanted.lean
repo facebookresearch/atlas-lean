@@ -28,7 +28,8 @@ namespace MathlibExt.GraphTheory.FiniteSubgraphChromaticGrowthErdosProblem110Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #110, https://www.erdosproblems.com/110 (status
-DISPROVED). UnsolvedMath record UM-30006726 (`EP-110`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006726 (`EP-110`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Chromatic number `ℵ₁` is `MathlibExt`'s `SimpleGraph.chromaticCardinal G = ℵ₁` (the least
 cardinality of a color type of a proper coloring); the finite subgraphs use Mathlib's

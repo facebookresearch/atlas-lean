@@ -1,12 +1,10 @@
 # Borodin: NC(poly) = PSPACE
 
-$\mathrm{NC}(\mathrm{poly}) = \mathrm{PSPACE}$. More generally, for space-constructible $s(n) \ge \log n$, space-uniform bounded fan-in circuits of depth $O(s(n))$ can be evaluated in space $O(s(n))$, and $\mathrm{NSPACE}(s(n)) \subseteq$ uniform depth $O(s(n)^2)$.
+A decision problem with yes-language $L$ belongs to $\mathrm{PSPACE}$ if and only if the total promise problem $(L,L^c)$ belongs to $\mathrm{NC}(\mathrm{poly})$. For every space-constructible $s$ with $s(n)\ge\lfloor\log_2(n+1)\rfloor$ for all $n$, consider $O(s(n))$-space-uniform bounded-fan-in Boolean circuit families of size at most $2^{O(s(n))}$. Every language decided by such a family of depth $O(s(n))$ is in $\mathrm{DSPACE}(s(n))$, and every language in $\mathrm{NSPACE}(s(n))$ is decided by such a family of depth $O(s(n)^2)$.
 
-## Proof sketch
+## Expansion
 
-A depth-$d$ circuit is evaluated by a depth-first recursion of depth $d$ storing $O(1)$ bits per level plus gate names, using space $O(d + \log \mathrm{size})$. Conversely the configuration graph of a space-$s$ machine has $2^{O(s)}$ nodes, and reachability is computed by repeated Boolean matrix squaring in depth $O(s^2)$.
-
-## Depends on
+Statement prerequisites:
 
 - [The class NC(poly) of polynomial-depth bounded fan-in circuit families](polynomial-depth-circuit-class-nc-poly.md)
 - [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
