@@ -1,6 +1,6 @@
 # The primary subgroups give an internal direct product
 
-Let $G$ be a finite abelian group and write $|G|=\prod_{i=1}^k p_i^{a_i}$ with distinct primes $p_i$ and positive exponents $a_i$. For each $i$, let $G_i$ consist of the elements of $G$ of order $p_i^r$ for some $r\ge0$. Then the $G_i$ are subgroups and $G$ is their internal direct product.
+Suppose the finite abelian group $G$ has order $\prod_{i=1}^k p_i^{a_i}$, where the $p_i$ are distinct primes and the $a_i$ are positive integers. For each $i$, take $G_i$ to be the set of elements of $G$ whose order is $p_i^r$ for some nonnegative integer $r$. These sets are subgroups of $G$, and $G$ is their internal direct product.
 
 ## Depends on
 
@@ -8,7 +8,6 @@ Let $G$ be a finite abelian group and write $|G|=\prod_{i=1}^k p_i^{a_i}$ with d
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Order of an element of a group](../../../orders-and-spectra/element-orders/order-of-an-element.md)
 - [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
-- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 
 ## Proof depends on
 

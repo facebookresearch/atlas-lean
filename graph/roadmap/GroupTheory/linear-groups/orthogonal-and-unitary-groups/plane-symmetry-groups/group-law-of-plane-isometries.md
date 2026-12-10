@@ -18,7 +18,7 @@ $$
 
 - [Isometries of Euclidean space fixing the origin are linear](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/isometries-of-euclidean-space/isometry-is-linear-map-of-map-zero.md)
 - [Five equivalent conditions for a real matrix to be orthogonal](criteria-for-a-real-orthogonal-matrix.md)
-- [Apply eq add](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/apply-eq-add.md)
+- [Isometries of Euclidean space are affine](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/isometries-of-euclidean-space/isometry-apply-eq-linear-apply-add-map-z.md)
 
 ## Sources
 

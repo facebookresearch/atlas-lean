@@ -13,12 +13,17 @@ Let $G$ be a subgroup of the Euclidean group of the plane, and let $T$ be its tr
 
 ## Proof depends on
 
-- [Linear Isometry Equiv Hom](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/linear-isometry-equiv-hom.md)
-- [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md)
+Judson gives no proof at the cited locators.
 
 ## Expansion
 
-The kernel identification for the linear-part homomorphism remains to be attached (§12.4, Exercise 8).
+A source giving the proof for arbitrary subgroups of the plane Euclidean group remains to be attached.
+
+## Related pages
+
+- [Linear Isometry Equiv Hom](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/linear-isometry-equiv-hom.md)
+- [Linear Isometry Equiv eq refl iff](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/linear-isometry-equiv-eq-refl-iff.md)
+- [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md)
 
 ## Sources
 
