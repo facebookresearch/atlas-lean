@@ -642,12 +642,11 @@ quasi-shuffle products of Section 2 (with `ℚ`-valued letter product, as for bi
 public noncomputable def weightedQuasiShuffle {α : Type*} (d : α → α → (α →₀ ℚ)) :
     List α → List α → (List α →₀ ℚ)
   | [], v => Finsupp.single v 1
-  | a :: u, [] => Finsupp.single (a :: u) 1
-  | a :: u, b :: v =>
-      (weightedQuasiShuffle d u (b :: v)).mapDomain (a :: ·) +
-        (weightedQuasiShuffle d (a :: u) v).mapDomain (b :: ·) +
-        (d a b).sum fun c x => x • (weightedQuasiShuffle d u v).mapDomain (c :: ·)
-termination_by u v => u.length + v.length
+  | a :: u, v =>
+      v.rec (Finsupp.single (a :: u) 1) fun b v rest =>
+        (weightedQuasiShuffle d u (b :: v)).mapDomain (a :: ·) +
+          rest.mapDomain (b :: ·) +
+          (d a b).sum fun c x => x • (weightedQuasiShuffle d u v).mapDomain (c :: ·)
 
 /-- **The empty word is a left unit for the weighted quasi-shuffle.** For every alphabet $A$,
 every weighted letter product $d$ on $A$ (assigning to two letters a finite formal

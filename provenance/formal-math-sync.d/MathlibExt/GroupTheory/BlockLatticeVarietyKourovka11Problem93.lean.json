@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/BlockLatticeVarietyKourovka11Problem93.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a311eed425bc2375506dea98e47ebeedb45922713ac04034b7b2d81787516c05", "rationale": "Moved from WantedExt/GroupTheory/BlockLatticeVarietyKourovka11Problem93Wanted.lean when the wanted statement was proved, retaining the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/BlockLatticeVarietyKourovka11Problem93Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the first refutation for Kourovka Problem 9.62 using the existing block identity and five-point partition witness. Also: Keep the precise archive locator in the module references. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstrings of blockLatticesGenerateAllLattices_refuted and blockLatticeVarietyContainsFiniteLattices_refuted a neutral bold title naming the statement. Also: Define the block lattice in the docstring of blockLatticeVarietyContainsFiniteLattices_refuted."}
-  ]
-}

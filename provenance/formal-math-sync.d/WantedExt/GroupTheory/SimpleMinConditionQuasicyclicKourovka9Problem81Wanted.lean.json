@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SimpleMinConditionQuasicyclicKourovka9Problem81Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "4ff7a12ca5338afeae7e40cac80c68c14349ced03739f639e5c38ab3b39dea8e", "rationale": "Import the quasicyclic group definition from MathlibExt/GroupTheory/Quasicyclic.lean, its module after the 11.116 wanted statement was proved. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8d6c8aa9fe04a0b62ce960cf6054af66f702f9028dfde3d1fcad8d3de19ab60b"}
-  ]
-}

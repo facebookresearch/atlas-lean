@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ReducedAntiPalindromicGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "429bf291a095dfdf3434ea77e7953187ee3e918f9355d4c626f473f2f8cdffc4", "rationale": "Moved the statement and docstring of Corollary 3 from WantedExt/Combinatorics/Enumerative/ArndtCompositionsGeneratingFunctionsWanted.lean and proved it using the equinumerosity in Theorem 7 and the two-part block specialization of Theorem 12."}
-  ]
-}

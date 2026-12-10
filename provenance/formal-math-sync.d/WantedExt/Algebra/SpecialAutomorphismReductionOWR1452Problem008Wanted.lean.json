@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/SpecialAutomorphismReductionOWR1452Problem008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f719a301ad6a33af58f554c31ed09ee974c3aaeb57d0d53e5de259c968e8d7c8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d9f2d24c788734b0ee2ae0f8826a5d5f527fea958803ad81e774fcad8838789c"}
-  ]
-}
