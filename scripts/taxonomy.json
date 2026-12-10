@@ -2634,6 +2634,7 @@
   "WantedExt/TheoryOfComputation/EqualityDiagonalFoolingSetWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Equality Lower Bounds and Randomized Separation"},
   "WantedExt/TheoryOfComputation/ExactBooleanLearningWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Learning under the uniform distribution"},
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
+  "WantedExt/TheoryOfComputation/FGLSSGraphWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
   "WantedExt/TheoryOfComputation/FOPlusMonotoneWanted": {"to": "TheoryOfComputation/regular-languages", "title": "Positive first-order definability"},
   "WantedExt/TheoryOfComputation/FischerRabinRealAdditionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
