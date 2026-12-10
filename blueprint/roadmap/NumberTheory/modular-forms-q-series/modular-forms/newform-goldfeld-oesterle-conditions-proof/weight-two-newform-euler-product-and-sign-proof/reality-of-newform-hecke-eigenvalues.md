@@ -4,9 +4,11 @@ Let $N \ge 1$ and let $f = \sum_{n \ge 1} a_n q^n$ be a cusp form of weight $2$ 
 [normalized eigenform](../../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md): $a_1 = 1$, $T_p f = a_p f$ for the primes $p \nmid N$ and $U_p f = a_p f$ for the primes $p \mid N$.
 Then $a_p$ is a real number for every prime $p \nmid N$.
 
-## Depends on
+## Remarks
 
-- [Is Normalized Eigenform iff hecke T](../../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md), for normalized eigenforms of weight $2$ on $\Gamma_0(N)$
+The source's claims beyond the statement above.
+
+- Oesterlé, §2.1 (pp. 312–313), for a normalised newform $f = \sum a_n q^n$ of weight $2$ and level $N$ on $\Gamma_0(N)$: "Lorsque $p^2$ divise $N$, $a_p$ est nul ; lorsque $N$ est multiple de $p$ mais pas de $p^2$, $a_p$ est égal à $1$ ou à $-1$."
 
 ## Sources
 
