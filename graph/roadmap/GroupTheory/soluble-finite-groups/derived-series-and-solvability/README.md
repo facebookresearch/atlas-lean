@@ -14,7 +14,7 @@ Criteria for solvability: abelian subnormal series, composition factors of finit
 - [A group is metabelian exactly when it has an abelian normal subgroup with abelian quotient](metabelian-exactly-when-an-abelian-extension-of-an-abelian-group.md)
 - [A group is solvable exactly when it has a subnormal series with abelian factors](a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md)
 - [A nontrivial normal subgroup of a solvable group contains a nontrivial abelian normal subgroup](nontrivial-normal-subgroup-of-solvable-group-contains-abelian-normal-subgroup.md)
-- [A finite group is solvable exactly when each nontrivial quotient has a nontrivial abelian normal subgroup](finite-solvable-iff-nontrivial-quotients-have-abelian-normal-subgroups.md)
+- [A nontrivial finite group is solvable exactly when each nontrivial quotient has a nontrivial abelian normal subgroup](finite-solvable-iff-nontrivial-quotients-have-abelian-normal-subgroups.md)
 - [Minimal normal subgroups of finite solvable groups are elementary abelian](minimal-normal-subgroups-of-finite-solvable-groups-are-elementary-abelian.md)
 - [A finite group is solvable exactly when its composition factors are cyclic of prime order](a-finite-group-is-solvable-exactly-when-its-composition-factors-have-prime-order.md)
 - [A simple group is solvable exactly when it is abelian](a-simple-group-is-solvable-exactly-when-it-is-abelian.md)

@@ -9,5 +9,5 @@ Let $G$ be a [solvable group](../solvable-group.md), with [derived series](deriv
 
 ## Sources
 
-- K. Conrad, *Subgroup series I*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>, Section 5, p. 14 (solvable length, or derived length).
+- K. Conrad, *Subgroup series I*, author’s PDF generated 18 June 2025, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>, Section 5, p. 14 (solvable length, or derived length).
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Chapter 6, "Solvable groups", p. 93 (solvable length).
