@@ -15,4 +15,4 @@ Let $n\ge2$. For $n\ge3$ let $x$ denote the standard generator of order $2^{n-1}
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §3, convention following Theorem 3.2, p. 3; §4, Corollary 4.3 and proof, p. 6.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §3, convention following Theorem 3.2, p. 3; §4, Corollary 4.3 and proof, p. 6.

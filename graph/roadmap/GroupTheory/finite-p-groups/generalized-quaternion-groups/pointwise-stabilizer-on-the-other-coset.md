@@ -18,4 +18,4 @@ The cases $Q_4$ and $Q_8$ are outside the range of the full automorphism-group d
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §4, Corollary 4.8 and proof, pp. 7–8; §3, p. 3, for $Q_4$.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Corollary 4.8 and proof, pp. 7–8; §3, p. 3, for $Q_4$.

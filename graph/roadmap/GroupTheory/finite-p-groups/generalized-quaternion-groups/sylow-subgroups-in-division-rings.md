@@ -8,16 +8,16 @@ Let $D$ be a division ring, and let $H$ be a finite subgroup of the multiplicati
 - [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Generalized quaternion group](../is-generalized-quaternion.md)
+- [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
 
 - [Recognizing cyclic and generalized quaternion p-groups](recognition-by-prime-order-subgroups.md)
-- [A finite subgroup of the units of an integral domain is cyclic](../../group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
 
 ## Expansion
 
-Proof input to attach: the root-count bound in a finite abelian subgroup of the multiplicative group of a division ring (proof of Corollary 4.12, p. 8).
+Conrad’s proof of Corollary 4.12 (p. 8) uses a bound on the number of solutions to $u^d=1$ within a finite abelian subgroup of $D^\times$, and the cyclicity criterion from those bounds.
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), §4, Corollary 4.12 and proof, p. 8.
+Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Corollary 4.12 and proof, p. 8.
