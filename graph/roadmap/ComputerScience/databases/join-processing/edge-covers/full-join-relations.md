@@ -4,4 +4,4 @@ A base relation with name $R$ contributes the singleton $\{R\}$. A binary natura
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §2, pp. 1741–1742 (the schema $\{R_1,\dots,R_m\}$ of a join query, and join plans as terms built from relation names and binary joins).
+- Atserias, Grohe and Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42 (2013), [§2, pp. 1741–1742](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf#page=5). Query schemas and join-only plans; rejection of other operators is a convention of this partial operation.

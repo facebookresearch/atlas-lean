@@ -4,4 +4,4 @@ If a relational expression $Q$ yields a [join hypergraph](join-hypergraph-2.md) 
 
 ## Sources
 
-- Derived here. In A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §2, p. 1741, the answer of a join query $Q$ is an $A_Q$-relation, and $A_Q$ is the vertex set of $H(Q)$.
+- Atserias, Grohe and Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42 (2013), [§2, p. 1741](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf#page=5). The query output and its hypergraph use the same attributes. The schema-inference identity is proved here.

@@ -10,4 +10,4 @@ Different relations with identical headings have separate weights. There is no r
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §3.1, LP (3.1); revised manuscript, 29 June 2013, p. 6.
+- Atserias, Grohe and Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42 (2013), [§3.1, LP (3.1), p. 1742](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf#page=6). Feasibility constraints.

@@ -7,4 +7,4 @@ their headings agree. Any other operator, including a projection, yields no hype
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §2, p. 1741 (the hypergraph $H(Q)$ of a join query $Q$).
+- Atserias, Grohe and Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42 (2013), [§2, p. 1741](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf#page=5). The hypergraph attached to a full join. The partial operation is defined here on relational expressions.

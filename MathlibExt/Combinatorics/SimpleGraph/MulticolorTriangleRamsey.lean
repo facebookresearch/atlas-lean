@@ -7,9 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Definition adapted from OpenAI, Ten Advances in Mathematics and Theoretical
-Computer Science, ComparatorChallenges/I_MulticolorTriangleRamsey.lean (Apache-2.0).
+Portions of this file are adapted from:
+
+`ComparatorChallenges/I_MulticolorTriangleRamsey.lean`, lines 8–16 (OpenAI, `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
+Adapted portion: `triangleRamseyNumber`, with `TriangleFree` and `ForcesMonochromaticTriangle`
+inlined, as `multicolorTriangleRamseyNumber`.
 -/
+
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique

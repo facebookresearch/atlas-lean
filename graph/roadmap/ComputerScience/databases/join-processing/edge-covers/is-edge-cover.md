@@ -4,4 +4,4 @@ Let $\sigma$ be the finite set of relation names, $A_R$ the heading of relation 
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §1, p. 1739 (edge covers of a hypergraph).
+- Atserias, Grohe and Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42 (2013), [§1, p. 1739](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf#page=3). Integral covers.

@@ -5,4 +5,4 @@ attributes cyclically from zero, relation $i$ has heading $\{i,i+1\}$ modulo thr
 
 ## Sources
 
-- A. Atserias, M. Grohe and D. Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42(4) (2013), 1737–1767, §1, p. 1738 (the query $R(a,b)\bowtie S(b,c)\bowtie T(c,a)$).
+- Atserias, Grohe and Marx, *Size Bounds and Query Plans for Relational Joins*, SIAM J. Comput. 42 (2013), [§1, example on p. 1738](http://www.cs.bme.hu/~dmarx/papers/atserias-sicomp2013-joins.pdf#page=2). The three-relation query.
