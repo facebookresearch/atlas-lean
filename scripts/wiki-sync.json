@@ -46282,6 +46282,7 @@
 "Cslib.GameTheory.UtilityGame.IsBasic": "bdc096930066c471",
 "Cslib.GameTheory.UtilityGame.IsMonotone": "887b0f4451621163",
 "Cslib.GameTheory.UtilityGame.IsValid": "5cf5e2a799e2c508",
+"Cslib.GameTheory.UtilityGame.Predicates": "07d24d1eab843cdf",
 "Cslib.GameTheory.UtilityGame.Profile": "d71ebfa67ff3044b",
 "Cslib.GameTheory.UtilityGame.availableValue": "378e3d3bdbb9a1c5",
 "Cslib.GameTheory.UtilityGame.chosen": "44ecf4b5a7108c81",
