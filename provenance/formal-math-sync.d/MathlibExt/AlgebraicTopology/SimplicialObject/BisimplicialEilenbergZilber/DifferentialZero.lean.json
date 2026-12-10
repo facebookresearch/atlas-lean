@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/BisimplicialEilenbergZilber/DifferentialZero.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f664b420b020db0cdbc0f84d6a2b096e62bebea7707a8f7f2a9bfb6bc833ae87", "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. The statements and proofs are otherwise unchanged. Also: proof refactor — factor out the face-then-shuffle Hom equality (quality pass); no statement or docstring changes.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "28f290ff645858e841836b6ee4b72152c683c8cc080ba40564ebcc84b19e08e4"}
+  ]
+}
