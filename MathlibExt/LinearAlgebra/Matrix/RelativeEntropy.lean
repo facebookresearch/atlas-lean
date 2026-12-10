@@ -339,6 +339,19 @@ private lemma re_trace_star_mul_right (hX : X.IsHermitian) (hY : Y.IsHermitian)
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.star_apply, Function.comp_apply, mul_comm, RCLike.re_ofReal_mul]
 
+/-- For square matrices `M` over `𝕜` with `[RCLike 𝕜]`, a finite index type `n` with
+`[DecidableEq n]`, and real weights `d`, `re tr (M* diag(d) M) = ∑ᵢ ∑ⱼ dᵢ |Mᵢⱼ|²`. -/
+private lemma re_trace_star_mul_diagonal_mul (d : n → ℝ) (M : Matrix n n 𝕜) :
+    RCLike.re (star M * Matrix.diagonal (RCLike.ofReal ∘ d) * M).trace =
+      ∑ i, ∑ j, d i * ‖M i j‖ ^ 2 := by
+  rw [Matrix.trace, map_sum, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Matrix.diag_apply, Matrix.mul_apply, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Matrix.mul_diagonal, Matrix.star_apply, Function.comp_apply, RCLike.star_def,
+    mul_comm (starRingEnd 𝕜 (M i j)), mul_assoc, RCLike.conj_mul, RCLike.re_ofReal_mul]
+  norm_cast
+
 private lemma re_trace_star_mul_left_mul (hX : X.IsHermitian) (hY : Y.IsHermitian)
     (W' : Matrix n n 𝕜) :
     RCLike.re (star ((hX.eigenvectorUnitary : Matrix n n 𝕜) * W' *
@@ -348,23 +361,12 @@ private lemma re_trace_star_mul_left_mul (hX : X.IsHermitian) (hY : Y.IsHermitia
       ∑ i, ∑ j, hX.eigenvalues i * ‖W' i j‖ ^ 2 := by
   set U : Matrix n n 𝕜 := ↑hX.eigenvectorUnitary
   set V : Matrix n n 𝕜 := ↑hY.eigenvectorUnitary
-  have hU : ∀ M : Matrix n n 𝕜, star U * (U * M) = M := fun M => by
-    rw [← Matrix.mul_assoc, Unitary.coe_star_mul_self, Matrix.one_mul]
-  have hV : star V * V = 1 := Unitary.coe_star_mul_self _
-  set Dx : Matrix n n 𝕜 := Matrix.diagonal (RCLike.ofReal ∘ hX.eigenvalues)
-  have hX' : X = U * Dx * star U := by
-    conv_lhs => rw [hX.spectral_theorem]
-    rfl
-  have e : star (U * W' * star V) * X * (U * W' * star V) = V * (star W' * Dx * W') * star V := by
-    rw [hX', star_mul, star_mul, star_star]
-    simp only [Matrix.mul_assoc, hU]
-  rw [e, trace_conj_unitary hV, Matrix.trace, map_sum, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Matrix.diag_apply, Matrix.mul_apply, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.mul_diagonal, Matrix.star_apply, Function.comp_apply, RCLike.star_def,
-    mul_comm (starRingEnd 𝕜 (W' i j)), mul_assoc, RCLike.conj_mul, RCLike.re_ofReal_mul]
-  norm_cast
+  have e : star (U * W' * star V) * X * (U * W' * star V) =
+      V * (star W' * Unitary.conjStarAlgAut 𝕜 _ (star hX.eigenvectorUnitary) X * W') * star V := by
+    simp only [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_mul, star_star,
+      Matrix.mul_assoc, U]
+  rw [e, trace_conj_unitary (Unitary.coe_star_mul_self _),
+    hX.conjStarAlgAut_star_eigenvectorUnitary, re_trace_star_mul_diagonal_mul]
 
 private lemma re_trace_mul_right_mul_star (hX : X.IsHermitian) (hY : Y.IsHermitian)
     (W' : Matrix n n 𝕜) :
@@ -375,23 +377,14 @@ private lemma re_trace_mul_right_mul_star (hX : X.IsHermitian) (hY : Y.IsHermiti
       ∑ i, ∑ j, hY.eigenvalues j * ‖W' i j‖ ^ 2 := by
   set U : Matrix n n 𝕜 := ↑hX.eigenvectorUnitary
   set V : Matrix n n 𝕜 := ↑hY.eigenvectorUnitary
-  have hU : star U * U = 1 := Unitary.coe_star_mul_self _
-  have hV : ∀ M : Matrix n n 𝕜, star V * (V * M) = M := fun M => by
-    rw [← Matrix.mul_assoc, Unitary.coe_star_mul_self, Matrix.one_mul]
-  set Dy : Matrix n n 𝕜 := Matrix.diagonal (RCLike.ofReal ∘ hY.eigenvalues)
-  have hY' : Y = V * Dy * star V := by
-    conv_lhs => rw [hY.spectral_theorem]
-    rfl
-  have e : U * W' * star V * Y * star (U * W' * star V) = U * (W' * Dy * star W') * star U := by
-    rw [hY', star_mul, star_mul, star_star]
-    simp only [Matrix.mul_assoc, hV]
-  rw [e, trace_conj_unitary hU, Matrix.trace, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.diag_apply, Matrix.mul_apply, map_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Matrix.mul_diagonal, Matrix.star_apply, Function.comp_apply, RCLike.star_def,
-    mul_comm (W' i j), mul_assoc, RCLike.mul_conj, RCLike.re_ofReal_mul]
-  norm_cast
+  have e : U * W' * star V * Y * star (U * W' * star V) =
+      U * (star (star W') * Unitary.conjStarAlgAut 𝕜 _ (star hY.eigenvectorUnitary) Y *
+        star W') * star U := by
+    simp only [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_mul, star_star,
+      Matrix.mul_assoc, V]
+  rw [e, trace_conj_unitary (Unitary.coe_star_mul_self _),
+    hY.conjStarAlgAut_star_eigenvectorUnitary, re_trace_star_mul_diagonal_mul, Finset.sum_comm]
+  simp only [Matrix.star_apply, norm_star]
 
 end CoordinatesW
 
