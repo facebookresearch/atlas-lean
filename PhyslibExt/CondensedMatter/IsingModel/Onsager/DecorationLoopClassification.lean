@@ -59,6 +59,17 @@ open Finset SimpleGraph
 
 /-! ## A. Uniqueness of cycles with a given edge set -/
 
+/-- For lists `l₁ l₂` over a type with decidable equality, if `e :: l₁` and `e :: l₂` have no
+duplicates and the same underlying finset, then `l₁` and `l₂` have the same underlying finset. -/
+private lemma ons_toFinset_eq_of_cons_toFinset_eq
+    {α : Type*} [DecidableEq α] {e : α} {l₁ l₂ : List α}
+    (hn₁ : (e :: l₁).Nodup) (hn₂ : (e :: l₂).Nodup)
+    (h : (e :: l₁).toFinset = (e :: l₂).toFinset) :
+    l₁.toFinset = l₂.toFinset := by
+  rw [List.toFinset_cons, List.toFinset_cons] at h
+  exact (Finset.insert_right_inj (mt List.mem_toFinset.mp hn₁.notMem)
+    (mt List.mem_toFinset.mp hn₂.notMem)).mp h
+
 lemma ons_isPath_eq_of_edges_toFinset_eq
     {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     {u v : V} (p q : G.Walk u v) (hp : p.IsPath) (hq : q.IsPath)
@@ -93,24 +104,9 @@ lemma ons_isPath_eq_of_edges_toFinset_eq
             simpa using hp.tail
           have hqTail : q.IsPath := by
             simpa using hq.tail
-          have hpnList : s(u, w) ∉ p.edges := by
-            have hnodup := hp.isTrail.edges_nodup
-            rw [SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnodup
-            exact hnodup.1
-          have hqnList : s(u, w) ∉ q.edges := by
-            have hnodup := hq.isTrail.edges_nodup
-            rw [SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnodup
-            exact hnodup.1
-          have htailEdges : p.edges.toFinset = q.edges.toFinset := by
-            have herase := congrArg
-              (Finset.erase · s(u, w)) hedges
-            simp only [SimpleGraph.Walk.edges_cons,
-              List.toFinset_cons] at herase
-            rw [Finset.erase_insert
-                (mt List.mem_toFinset.mp hpnList),
-              Finset.erase_insert
-                (mt List.mem_toFinset.mp hqnList)] at herase
-            exact herase
+          have htailEdges : p.edges.toFinset = q.edges.toFinset :=
+            ons_toFinset_eq_of_cons_toFinset_eq hp.isTrail.edges_nodup
+              hq.isTrail.edges_nodup hedges
           have hpq : p = q := ih q hpTail hqTail htailEdges
           subst q
           rfl
@@ -125,32 +121,16 @@ lemma ons_rooted_isCycle_eq_of_snd_edges_eq
   have hqne : ¬q.Nil := hq.not_nil
   let edge : Sym2 V := s(u, p.snd)
   let qtail : G.Walk p.snd u := q.tail.copy hsnd.symm rfl
-  have hpNot : edge ∉ p.tail.edges := by
-    have hnodup := hp.edges_nodup
-    rw [← p.cons_tail_eq hpne,
-      SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnodup
-    exact hnodup.1
-  have hqNot : edge ∉ q.tail.edges := by
-    have hnodup := hq.edges_nodup
-    rw [← q.cons_tail_eq hqne,
-      SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnodup
-    simpa [edge, hsnd] using hnodup.1
   have htailEdges : p.tail.edges.toFinset = qtail.edges.toFinset := by
+    have hpnodup := hp.edges_nodup
+    have hqnodup := hq.edges_nodup
     have hedges' := hedges
-    rw [← p.cons_tail_eq hpne, ← q.cons_tail_eq hqne,
-      SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_cons,
-      List.toFinset_cons, List.toFinset_cons] at hedges'
     have hedgeSnd : s(u, q.snd) = edge := by
       rw [← hsnd]
-    rw [hedgeSnd] at hedges'
-    change insert edge p.tail.edges.toFinset =
-      insert edge q.tail.edges.toFinset at hedges'
-    have herase := congrArg (Finset.erase · edge) hedges'
-    change (insert edge p.tail.edges.toFinset).erase edge =
-      (insert edge q.tail.edges.toFinset).erase edge at herase
-    rw [Finset.erase_insert (mt List.mem_toFinset.mp hpNot),
-      Finset.erase_insert (mt List.mem_toFinset.mp hqNot)] at herase
-    simpa [qtail, SimpleGraph.Walk.edges_copy] using herase
+    rw [← p.cons_tail_eq hpne, SimpleGraph.Walk.edges_cons] at hpnodup hedges'
+    rw [← q.cons_tail_eq hqne, SimpleGraph.Walk.edges_cons, hedgeSnd] at hqnodup hedges'
+    simpa [qtail, SimpleGraph.Walk.edges_copy] using
+      ons_toFinset_eq_of_cons_toFinset_eq hpnodup hqnodup hedges'
   have hqtailPath : qtail.IsPath := by
     exact (SimpleGraph.Walk.isPath_copy q.tail hsnd.symm rfl).mpr
       hq.isPath_tail
@@ -830,6 +810,26 @@ lemma ons_decSquarefreeLoop_scalar_eq
         (ons_spinPhase L a) (ons_spinPhase L b) e := by
       simpa only [hevalid] using hescalar.symm
 
+/-- For `2 < L`, `n ≠ 0`, spin indices `a b : Fin 2`, an edge finset `S`, and a dart sequence
+`e : Fin n → ons_Dart L`, selecting the scalar by exponent `ons_finsetExponent S` gives the same
+summand as selecting it by membership in `ons_decSquarefreeLoopFinset L a b S`, with zero in
+either false branch. -/
+private lemma ons_decSquarefree_summand_eq
+    (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
+    {n : ℕ} [NeZero n] (S : Finset (ons_DecEdge L))
+    (e : Fin n → ons_Dart L) :
+    (if ons_decLoopExponent L e = ons_finsetExponent S then
+        ons_decLoopScalar L ons_turnRoot
+          (ons_spinPhase L a) (ons_spinPhase L b) e
+      else 0) =
+      if e ∈ ons_decSquarefreeLoopFinset L a b S then
+        ons_decLoopScalar L ons_turnRoot
+          (ons_spinPhase L a) (ons_spinPhase L b) e
+      else 0 := by
+  by_cases hscalar : ons_decLoopScalar L ons_turnRoot
+      (ons_spinPhase L a) (ons_spinPhase L b) e = 0 <;>
+    simp [ons_mem_decSquarefreeLoopFinset, hscalar]
+
 lemma ons_decSquarefreeLoop_bucket_sum
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
     {n : ℕ} [NeZero n] (S : Finset (ons_DecEdge L))
@@ -854,18 +854,8 @@ lemma ons_decSquarefreeLoop_bucket_sum
         ∑ e ∈ loops,
           ons_decLoopScalar L ons_turnRoot
             (ons_spinPhase L a) (ons_spinPhase L b) e := by
-      rw [← Finset.sum_filter]
-      symm
-      apply Finset.sum_subset
-      · intro e he
-        simp only [loops, ons_decSquarefreeLoopFinset,
-          Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
-        exact he.1
-      · intro e heExp heNot
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at heExp
-        by_contra hscalar
-        apply heNot
-        simp [loops, ons_decSquarefreeLoopFinset, heExp, hscalar]
+      rw [Finset.sum_congr rfl fun e _ ↦ ons_decSquarefree_summand_eq L a b S e,
+        Finset.sum_ite_mem, Finset.univ_inter]
     _ = ∑ _e ∈ loops,
           ons_decLoopScalar L ons_turnRoot
             (ons_spinPhase L a) (ons_spinPhase L b) d := by
@@ -945,18 +935,11 @@ lemma ons_decFormalLogCoeff_squarefree_of_mem
     left
     apply Finset.sum_eq_zero
     intro e he
-    by_cases hexp : ons_decLoopExponent L e = ons_finsetExponent S
-    · by_cases hscalar : ons_decLoopScalar L ons_turnRoot
-          (ons_spinPhase L a) (ons_spinPhase L b) e = 0
-      · simp [hexp, hscalar]
-      · exfalso
-        have heMem : e ∈ ons_decSquarefreeLoopFinset L a b S :=
-          (ons_mem_decSquarefreeLoopFinset L a b S e).mpr
-            ⟨hexp, hscalar⟩
-        have hlen := ons_decSquarefreeLoop_length_unique
-          L a b S hd heMem
-        omega
-    · simp [hexp]
+    rw [ons_decSquarefree_summand_eq, ite_eq_right_iff]
+    intro heMem
+    have hlen := ons_decSquarefreeLoop_length_unique
+      L a b S hd heMem
+    omega
   · intro hnot
     exact (hnot hrange).elim
 
@@ -979,16 +962,9 @@ lemma ons_decFormalLogCoeff_squarefree_eq_zero_of_empty
   intro r
   apply Finset.sum_eq_zero
   intro d hd
-  by_cases hexp : ons_decLoopExponent L d = ons_finsetExponent S
-  · by_cases hscalar : ons_decLoopScalar L ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b) d = 0
-    · simp [hexp, hscalar]
-    · exfalso
-      apply hempty r
-      refine ⟨d, ?_⟩
-      exact (ons_mem_decSquarefreeLoopFinset L a b S d).mpr
-        ⟨hexp, hscalar⟩
-  · simp [hexp]
+  rw [ons_decSquarefree_summand_eq, ite_eq_right_iff]
+  intro hmem
+  exact (hempty r ⟨d, hmem⟩).elim
 
 lemma ons_decFormalLogCoeff_squarefree_cases
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)

@@ -1,23 +1,16 @@
-# Heteroscedastic Gaussian likelihood for measured binding affinity
+# Joint loss for affinity and observed presentation labels
 
-Let $x$ be an input pair (a peptide and an MHC allele) and let the measured binding affinity $a(x)$ be the true affinity plus zero-mean noise whose scale may depend on $x$:
+For a parameter $\theta$, a finite sample of inputs $x_i$ (peptide and MHC allele pairs), each with an optional affinity label $a_i$ (a measurement, an upper bound or a lower bound) and an optional binary presentation label $y_i$, and a model giving each input a predicted mean $\mu_\theta(x)$, a variance $\sigma^2_\theta(x) \ge 0$ and a presentation law $p_\theta(x)$ on $\{\mathrm{true}, \mathrm{false}\}$, the joint affinity and presentation loss is the extended real
 
-$$a(x) \mid x \ \sim\ \mathcal N\big(\mu_\theta(x),\ \sigma^2_\theta(x)\big),$$
+$$\mathcal L(\theta) = \mathcal L_{\mathrm{aff}}(\theta) + \sum_{i:\ y_i\ \text{observed}} \mathrm{CE}\big(y_i, p_\theta(x_i)\big).$$
 
-with a model predicting both the mean $\mu_\theta$ and the variance $\sigma^2_\theta > 0$. Maximising the likelihood over a training set of pairs $(x_i, a_i)$ means minimising
-
-$$\mathcal L_{\mathrm{aff}}(\theta) = \frac12 \sum_i \left( \frac{(a_i - \mu_\theta(x_i))^2}{\sigma^2_\theta(x_i)} + \log \sigma^2_\theta(x_i) \right) + \text{const},$$
-
-so each example is weighted by its predicted precision and the $\log \sigma^2$ term penalises inflating the variance to escape a hard example. When some examples carry only an inequality constraint ($a_i \le c$ or $a_i \ge c$), their contribution is included only when the predicted mean violates the constraint. If the same model also predicts, from a binary presentation label $y_i$, a probability $p_\theta(x_i)$ of being a naturally presented ligand, the two parts are trained jointly against
-
-$$\mathcal L(\theta) = \mathcal L_{\mathrm{aff}}(\theta) + \sum_i \mathrm{CE}\big(y_i, p_\theta(x_i)\big),$$
-
-with each sum taken over the examples whose corresponding label is observed, so measured-affinity data and mass-spectrometry ligand data train one model.
+Here $\mathcal L_{\mathrm{aff}}$ is the real heteroscedastic affinity loss (`Domains.Biology.Immunology.HeteroscedasticAffinity.affinityLoss`), summed over the examples whose affinity label is observed. Each [presentation term](presentation-term.md) is the binary cross-entropy $\mathrm{CE}(y, p) = -\log p(y)$ in natural-log units, and it is $+\infty$ at an observed label of probability $0$.
+For an exact measurement at positive variance, the affinity term is the negative log-density; at zero variance it contributes zero by convention.
 
 ## Remarks
 
-With constant variance the first term reduces to ordinary least squares; letting the variance depend on the input makes the loss a heteroscedastic (negative log) Gaussian likelihood, in which the predicted $\sigma^2_\theta(x)$ reports how noisy the assay is believed to be for that input and automatically downweights unreliable measurements. The stationary point in $\sigma^2$ for fixed mean is $\sigma^2_\theta(x_i) = (a_i - \mu_\theta(x_i))^2$, which is why the two terms balance rather than drive the variance to zero or infinity. The censored treatment of inequality-labelled affinities is a one-sided hinge: within the stated bound the measurement carries no information about the mean. Zeng and Gifford (DeepLigand) combine this affinity head with a contextual peptide embedding and a ligand-presentation classifier, and report improved identification of MHC class I ligands over models trained on affinity alone.
+The source's claims beyond the statement above. Zeng and Gifford (2019, §2.2, “Model structure”) describe the affinity component as “the log probability of the observed affinity under the predicted Gaussian affinity distribution”.
 
 ## Sources
 
-- H. Zeng, D. K. Gifford, "DeepLigand: accurate prediction of MHC class I ligands using peptide embedding", Bioinformatics 35 (2019), i278–i283, <https://doi.org/10.1093/bioinformatics/btz330> (PMC6612839), Section 2.2, "Model architecture and training".
+- H. Zeng, D. K. Gifford, "DeepLigand: accurate prediction of MHC class I ligands using peptide embedding", Bioinformatics 35 (2019), i278–i283, <https://doi.org/10.1093/bioinformatics/btz330> (PMC6612839), Section 2.2, "Model structure".

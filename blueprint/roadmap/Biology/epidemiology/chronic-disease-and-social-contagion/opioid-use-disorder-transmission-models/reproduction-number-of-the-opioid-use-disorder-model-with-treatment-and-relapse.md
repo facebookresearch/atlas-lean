@@ -23,13 +23,13 @@ $$\mathcal R_0 = \frac{\beta(\kappa + \rho + \mu)(\alpha_1 + \mu)}{(\kappa + \rh
 
 $\mathcal R_0$ does not depend on the contact-driven rates $\eta_2$ and $\alpha_2$ or on the saturation constant $\epsilon$. It decreases in $\eta_1$, $\eta_3$, $\omega$ and $\delta$, and increases in $\beta$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 Heuristically, a person with OUD spends mean time $1/D$ in $I$ per visit, causing $\beta/D$ new cases per visit. On leaving, they return to $I$ via treatment (probability $r_1$), via recovery and relapse ($r_2$), or via treatment, completion and relapse ($r_3$). The expected number of visits to $I$ is the geometric series $\sum_k (r_1 + r_2 + r_3)^k = 1/(1 - r_1 - r_2 - r_3)$. Formally, at the disorder-free state $S/N = 1$ and $R = T = 0$, so the terms in $\eta_2$, $\alpha_2$ and $\epsilon$ vanish from the Jacobian. Then $F$ has the single nonzero entry $\beta$, and $V$ is the $3 \times 3$ transfer matrix on $(I, R, T)$, so $\rho(FV^{-1}) = \beta\, (V^{-1})_{11}$. Expanding $(V^{-1})_{11}$ reproduces the cycle formula and its polynomial form, the denominator being $\det V$.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 

@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.GolodGroupTrivialCentreKourovka11Problem101Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.101 (A. V.
-Timofeenko). UnsolvedMath record UM-00700793 (`KOU-11.101`), dataset ulamai/UnsolvedMath v1.8.0.
+Timofeenko). UnsolvedMath record UM-00700793 (`KOU-11.101`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A Golod group (Problem 9.76) is `⟨1 + x₁ + I, …, 1 + x_r + I⟩`, `r ≥ 2`, in the adjoint group of
 `F/I`, where `F` is the free associative algebra without constant term on `x₁, …, x_r` over a field

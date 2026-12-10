@@ -32,7 +32,8 @@ namespace MathlibExt.Topology.ChabautySpaceConnectedRealSubgroupKourovka8Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.61 (I. V.
-Protasov). UnsolvedMath record UM-00700510 (`KOU-8.61`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700510 (`KOU-8.61`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is a Hausdorff locally compact topological group. The Chabauty topology on the closed subgroups
 has the subbase `{H | H ∩ K = ∅}`, `K` compact, and `{H | H ∩ U ≠ ∅}`, `U` open (Protasov's survey,

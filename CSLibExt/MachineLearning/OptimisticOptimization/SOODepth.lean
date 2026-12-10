@@ -70,50 +70,6 @@ open Node
 
 variable {f : X → ℝ} {n : ℕ} {e : ℕ → Node K}
 
-/- A node of depth `0` is the root. -/
-theorem _root_.Cslib.MachineLearning.OptimisticOptimization.Node.eq_root_of_fst_eq_zero
-    {m : Node K} (h : m.1 = 0) : m = Node.root := by
-  obtain ⟨d, i⟩ := m
-  simp only at h
-  subst h
-  have := i.2
-  simp only [pow_zero, Nat.lt_one_iff] at this
-  exact Node.ext_iff'.2 ⟨rfl, this⟩
-
-/- A node lies in the tree `expansionTrees e s` iff it is the root or a child of one of
-`e 0, …, e (s - 1)`. -/
-theorem mem_expansionTrees {s : ℕ} {m : Node K} :
-    m ∈ expansionTrees e s ↔ m = Node.root ∨ ∃ s' < s, ∃ k, (e s').child k = m := by
-  induction s with
-  | zero => simp [expansionTrees_zero]
-  | succ s ih =>
-    rw [expansionTrees_succ, mem_expand, ih]
-    constructor
-    · rintro ((h | ⟨s', hs', k, hk⟩) | ⟨k, hk⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨s', by omega, k, hk⟩
-      · exact Or.inr ⟨s, by omega, k, hk⟩
-    · rintro (h | ⟨s', hs', k, hk⟩)
-      · exact Or.inl (Or.inl h)
-      · rcases Nat.lt_succ_iff_lt_or_eq.1 hs' with hs' | rfl
-        · exact Or.inl (Or.inr ⟨s', hs', k, hk⟩)
-        · exact Or.inr ⟨k, hk⟩
-
-/- For `0 < K`, a node is a leaf of `expansionTrees e s` iff it lies in it and is none of
-`e 0, …, e (s - 1)`. -/
-theorem isLeaf_expansionTrees_iff (hK : 0 < K) {s : ℕ} {m : Node K} :
-    IsLeaf (expansionTrees e s) m ↔ m ∈ expansionTrees e s ∧ ∀ s' < s, e s' ≠ m := by
-  constructor
-  · rintro ⟨hm, hleaf⟩
-    refine ⟨hm, fun s' hs' he ↦ hleaf ⟨0, hK⟩ ?_⟩
-    rw [← he]
-    exact expansionTrees_mono e (Nat.succ_le_of_lt hs') (child_mem_expand _ _ _)
-  · rintro ⟨hm, hne⟩
-    refine ⟨hm, fun k hk ↦ ?_⟩
-    rcases mem_expansionTrees.1 hk with h | ⟨s', hs', k', hk'⟩
-    · exact child_ne_root _ _ h
-    · exact hne s' hs' (child_inj.1 hk').1
-
 /- For `0 < K`, if each `e s`, `s < n`, is a leaf of `expansionTrees e s`, then `e` is injective
 on the times `s < n`. -/
 theorem injOn_of_isLeaf (hK : 0 < K) (hleaf : ∀ s < n, IsLeaf (expansionTrees e s) (e s)) :
@@ -299,22 +255,23 @@ private theorem sweep_le_and_good_or_le {ℓ : SemiMetric X} {xstar : X}
     exact ⟨s₀, h₁, hrest.le, hts, by omega, by omega, by linarith⟩
 
 /-- **Depth reached by SOO along an optimal branch.** Let `(X_{h,i}, x_{h,i})` be a hierarchical
-partition `P` of a set `X` with branching factor `K`, let `ℓ` be a semi-metric on `X`, let
-`f : X → ℝ` be locally smooth around a maximizer `x*` with respect to `ℓ`, with maximum
-`f* = f x*`, and let `δ` bound the diameters of the cells (`BoundsDiameters`). For `l ≥ 0` let
-`I_l = {i : 0 ≤ i ≤ K ^ l - 1, f (x_{l,i}) + δ l ≥ f*}`. Let `H ≥ 1` and `t ≥ 1` be integers, and
-consider a run of SOO (`IsSOORun`) with budget `n ≥ t` and the constant depth function equal to
-`H`. Let `h*_t` be the largest depth of a node whose cell contains `x*` among the first `t` nodes
-that the run expands (the first is the root). Then, for every integer `h` with `0 ≤ h ≤ H`,
-`t ≥ H ∑_{l=0}^{h} |I_l|` implies `h*_t ≥ h`.
+partition `P` of a set `X` with branching factor `K`, let `ℓ` be a semi-metric on `X`, and let
+`f : X → ℝ` be locally smooth around a maximizer `x* ∈ X` with respect to `ℓ`, the condition of
+`IsLocallySmoothAroundMax` at the point `x*`: `f x ≤ f x*` and `f x* - f x ≤ ℓ x x*` for every
+`x ∈ X`. Let `f* = f x*`, and let `δ` bound the diameters of the cells (`BoundsDiameters`). For
+`l ≥ 0` let `I_l = {i : 0 ≤ i ≤ K ^ l - 1, f (x_{l,i}) + δ l ≥ f*}`. Let `H ≥ 1` and `t ≥ 1` be
+integers, and consider a run of SOO (`IsSOORun`) with budget `n ≥ t` and the constant depth
+function equal to `H`, which expands the nodes `e 0, e 1, …` in this order (the first is the
+root). Then, for every integer `h` with `0 ≤ h ≤ H`, if `t ≥ H ∑_{l=0}^{h} |I_l|`, one of the first
+`t` nodes `e 0, …, e (t - 1)` that the run expands has a cell that contains `x*` and a depth at
+least `h`.
 
-In Lean, `f` is locally smooth around `x*` as in `IsLocallySmoothAroundMax` with the maximizer
-named: the hypothesis `hf` says `f x ≤ f x*` and `f x* - f x ≤ ℓ x x*` for every `x`. `I_l` is
-the finite set of the indices `i : Fin (K ^ l)` with `f x* ≤ f (P.center l i) + δ l`, and `|I_l|`
-its cardinality. The run expands the nodes
-`e 0, e 1, …` and returns the node `r`, so the first `t` nodes that it expands are
-`e 0, …, e (t - 1)`, and the conclusion `h*_t ≥ h` reads: some `s < t` has
-`x* ∈ P.cell (e s).1 (e s).2` and `h ≤ (e s).1`.
+In Lean, `hf` is the local smoothness around `x*`, `I_l` is the finite set of the indices
+`i : Fin (K ^ l)` with `f x* ≤ f (P.center l i) + δ l`, and `|I_l|` its cardinality. The run
+returns the node `r`, and the conclusion reads: some `s < t` has `x* ∈ P.cell (e s).1 (e s).2` and
+`h ≤ (e s).1`. With `h*_t` the largest depth of a node whose cell contains `x*` among
+`e 0, …, e (t - 1)`, which exists as `e 0` is the root, the conclusion is `h*_t ≥ h`, the form in
+which the sources state it.
 
 The sources state this for any depth function, with `h_max(t)` in place of `H`. For a depth
 function that varies along the run, that statement can fail, and the statement here is restricted

@@ -16,3 +16,4 @@ Reconciling gene trees with species trees under duplication, loss and transfer: 
 - [Space of maximum parsimony DTL reconciliations](space-of-maximum-parsimony-dtl-reconciliations/README.md)
 - [Temporal feasibility of DTL reconciliations](temporal-feasibility-of-dtl-reconciliations/README.md)
 - [Unrooted gene tree reconciliation](unrooted-gene-tree-reconciliation/README.md)
+- [LCAReconciliation](lcareconciliation/README.md)

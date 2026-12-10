@@ -8,6 +8,7 @@ Collisions and the birthday bound, and the Merkle–Damgård transform with leng
 - [Merkle trees](merkle-trees/README.md)
 - [Merkle–Damgård construction](merkle-damg-rd-construction/README.md)
 - [Merkle–Damgård padding](merkle-damg-rd-padding/README.md)
+- [Polynomial Universal Hashing](polynomial-universal-hashing/README.md)
 
 - [Bounded universal hash functions](bounded-universal-hash-functions.md)
 - [Collision probability under a uniform key](collision-probability.md)
@@ -15,3 +16,4 @@ Collisions and the birthday bound, and the Merkle–Damgård transform with leng
 - [Hash Constructions and Idealized-Model Analyses](hash-constructions-and-idealized-models/README.md)
 - [Lattice-Based Collision-Resistant Hashing](lattice-based-hashing/README.md)
 - [Second-Preimage and Target Collision Resistance](second-preimage-and-target-collision-resistance/README.md)
+- [Algebraic Cryptanalysis of Symmetric and ZK-Friendly Primitives](algebraic-cryptanalysis-and-zk-hashes/README.md)

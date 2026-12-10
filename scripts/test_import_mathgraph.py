@@ -125,6 +125,23 @@ def map_row(key: str, page: str | None = None, **fields) -> dict:
     return row
 
 
+class NestedFields(unittest.TestCase):
+    def test_fields_and_subfields_at_any_depth(self) -> None:
+        taxonomy = {"subjects": {"Geometry": {"fields": [{"slug": "differential", "title": "D", "subfields": [
+            {"slug": "manifolds", "title": "M", "subfields": [{"slug": "riemannian", "title": "R", "subfields": [
+                {"slug": "spectral", "title": "S"}]}]}]}]}}}
+        folders = importer.field_folders(taxonomy)
+        self.assertEqual(sorted(folders), ["Geometry/differential", "Geometry/differential/manifolds",
+                                           "Geometry/differential/manifolds/riemannian",
+                                           "Geometry/differential/manifolds/riemannian/spectral"])
+        self.assertEqual([importer.field_kind(folder) for folder in sorted(folders)],
+                         ["field", "subfield", "subfield", "subfield"])
+        # A subfield's subfields come first among its children, as subject_tree orders them.
+        spectral, topic = wiki.Container("Spectral geometry", "spectral", []), wiki.Container("A topic", "a-topic", [])
+        self.assertEqual(importer.generator_order("Geometry/differential/manifolds/riemannian", "R", [topic, spectral],
+                                                  folders), [spectral, topic])
+
+
 class Fixture(unittest.TestCase):
     """A small wiki the module's paths point into: a subject with a field folder, which holds a linked page at the
     folder path of the Cosets topic, a planned page and a topic folder; a second field with no folder yet."""
@@ -320,6 +337,16 @@ class Pages(Fixture):
 
 
 class Placement(Fixture):
+    def test_a_topic_s_named_folder_is_the_folder_it_defines(self) -> None:
+        title = "Inaccessible entropy and universal one-way hashing"
+        whole = "inaccessible-entropy-and-universal-one-way-hashing"
+        taxonomy = {"placements": {"MathlibExt/A": {"to": "Algebra/groups", "title": title, "folder": whole},
+                                   "MathlibExt/B": {"to": "Algebra/groups", "title": title},
+                                   "MathlibExt/C": {"to": "Algebra/groups", "title": "Cosets"}}}
+        self.assertEqual(importer.topic_folders(taxonomy),
+                         {f"Algebra/groups/{whole}": ("Algebra/groups", title, "MathlibExt/A"),
+                          "Algebra/groups/cosets": ("Algebra/groups", "Cosets", "MathlibExt/C")})
+
     def test_an_existing_page_at_the_topic_path_puts_new_pages_beside_it(self) -> None:
         out = self.applied([planned(key, page_dir="blueprint/roadmap/Algebra/groups/cosets")
                             for key in ("double-cosets", "coset-count")])

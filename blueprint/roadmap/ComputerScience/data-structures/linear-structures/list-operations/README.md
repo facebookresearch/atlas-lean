@@ -1,5 +1,6 @@
 # List operations
 
+- [List operations](lookup-eq-some-of-mem-of-nodup.md)
 - [List positions agree with values of an increasing map](idx-of-lt-iff.md)
 - [Pairwise relations on list products in lexicographic order](product-lex.md)
 - [Start position of a chunk in a split list](get-d-split-lengths.md)
@@ -9,6 +10,10 @@
 - [Length of a concatenation of equal-length lists](length-flat-map-range.md)
 - [Extracting a member from a uniform-width concatenation](extract-flat-map-range.md)
 - [Every equal-length list family is realized by its concatenation](exists-length-eq-and-extract-eq.md)
+- [Sublist sums of a mapped duplicate-free list](exists-sublist-map-sum-eq-iff.md)
+- [The entries at the other positions](map-get-filter-ne-fin-range.md)
+- [Sublist sums after erasing a position](exists-sublist-erase-idx-sum-eq-iff.md)
+- [A set of positions sums to at most the whole list](sum-get-elem-le-sum.md)
 - [Inclusive first-hit prefix of a list](take-through.md)
 - [Inclusive first-hit prefix of the empty list](take-through-nil.md)
 - [Inclusive first-hit prefix when the head is a hit](take-through-cons-of-pos.md)

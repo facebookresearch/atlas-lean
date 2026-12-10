@@ -26,8 +26,9 @@ namespace MathlibExt.Algebra.LinearDeterminantalSquarefreeInitialOWR824Problem00
 /-!
 Source: A. Conca, Products of linear spaces, polymatroids and integral posets, in Kommutative
 Algebra, Oberwolfach Reports 2 (2005), no. 19, pp. 1087-1090, Conjecture, p. 1089, DOI
-10.4171/OWR/2005/19. UnsolvedMath record UM-30000219 (`OWR-824-003`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2005/19. UnsolvedMath record UM-30000219 (`OWR-824-003`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Variables `t_{ik}` are indexed by `Fin m × Fin n`, so the entries of row `i` are linear forms in the
 variables of row `i` (degree `e_i` for the `ℤ^m`-grading); the matrix is row graded in the sense of

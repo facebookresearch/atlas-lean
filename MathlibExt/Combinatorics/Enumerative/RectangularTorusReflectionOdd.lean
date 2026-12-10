@@ -21,6 +21,7 @@ For positive dimensions `n` and `m` with `n` odd and a tile design permutation s
 A vertical shift of order `c` gives orbits of length `c` in the fixed column and length
 `lcm 2 c` in each pair of exchanged columns. The paired-column orbits have even length,
 so their representatives accept every design. Summing over shift orders gives the fixed-tiling sum.
+The per-shift count also applies to even widths, with a different number of fixed columns.
 
 ## References
 
@@ -153,23 +154,33 @@ public theorem torusShiftSum_cellF_eq_sum_card {T : Type*} [Fintype T] [Decidabl
   rw [hshift]
   rfl
 
--- A fixed column contributes one translation count. Every other column
--- belongs to a pair, with a translation by (1,b) in pair coordinates.
-private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
+/-- **Fixed tilings for a single reflected torus shift.** Let $n$ and $m$ be positive integers, let
+$T$ be a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^2 = 1$. Let $(a,
+b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, let $d$ be the additive order of $b$, and suppose that the
+map $x \mapsto -1 - x - a$ of $\mathbb{Z}/n$ fixes exactly $k$ points. Then the number of tilings $F
+: \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(-1 - x - a, y + b) = \sigma(F(x, y))$ for every
+cell $(x, y)$ is $|T|^{(n-k)m/\operatorname{lcm}(2, d)} \, t_d^{km/d}$, where $t_d$ is the number of
+tiles fixed by $\sigma^d$.
+
+If the horizontal map
+`x ↦ -1 - x - a` fixes `k` columns and the vertical shift `b` has order `d`, the fixed columns
+contribute `k * m / d` cycles of length `d`, whose design must be fixed by `σ ^ d`.
+The remaining columns are exchanged in pairs, giving `(n - k) * m / lcm 2 d` cycles of even
+length, on which any design can be chosen when `σ ^ 2 = 1`.
+This is the per-shift count in Kagey and Keehn, Theorem 36. -/
+public theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hn : Odd n) (a : ZMod n) (b : ZMod m) :
+    (a : ZMod n) (b : ZMod m) (k : ℕ)
+    (hk : Nat.card {x : ZMod n // x = -1 - x - a} = k) :
     Fintype.card {F : ZMod n × ZMod m → T //
       ∀ c, F (-1 - c.1 - a, c.2 + b) = σ (F c)} =
-      Fintype.card T ^ ((n - 1) * m / Nat.lcm 2 (addOrderOf b)) *
-        tileFixedCount σ (addOrderOf b) ^ (m / addOrderOf b) := by
+      Fintype.card T ^ ((n - k) * m / Nat.lcm 2 (addOrderOf b)) *
+        tileFixedCount σ (addOrderOf b) ^ (k * m / addOrderOf b) := by
   classical
   let r (x : ZMod n) := -1 - x - a
   have hrr (x : ZMod n) : r (r x) = x := by dsimp [r]; ring
-  let x₀ : ZMod n := (((n + 1) / 2 : ℕ) : ZMod n) * (-1 - a)
-  have hfix (x : ZMod n) : r x = x ↔ x = x₀ :=
-    eq_comm.trans (by simpa only [Set.mem_ofPred_eq, Set.mem_singleton_iff, r, x₀]
-      using Set.ext_iff.mp (reflection_shift_solutions_odd n a hn) x)
-  have hr₀ : r x₀ = x₀ := (hfix x₀).2 rfl
+  let C := {x : ZMod n // x = r x}
+  have hC : Fintype.card C = k := (Nat.card_eq_fintype_card (α := C)).symm.trans hk
   let P := {x : ZMod n // x.val < (r x).val}
   have hp (p : P) : r p.val ≠ p.val := by
     intro h
@@ -181,10 +192,10 @@ private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
     rw [hrr]
     have hne' : (r x).val ≠ x.val := fun h => hne (ZMod.val_injective n h)
     omega
-  let toCol : Unit ⊕ (P × ZMod 2) → ZMod n :=
-    Sum.elim (fun _ => x₀) (fun p => if p.2 = 0 then p.1.val else r p.1.val)
-  let fromCol (x : ZMod n) : Unit ⊕ (P × ZMod 2) :=
-    if hf : r x = x then Sum.inl ()
+  let toCol : C ⊕ (P × ZMod 2) → ZMod n :=
+    Sum.elim Subtype.val (fun p => if p.2 = 0 then p.1.val else r p.1.val)
+  let fromCol (x : ZMod n) : C ⊕ (P × ZMod 2) :=
+    if hf : r x = x then Sum.inl ⟨x, hf.symm⟩
     else if hl : x.val < (r x).val then Sum.inr (⟨x, hl⟩, 0)
     else Sum.inr (⟨r x, hlt x hf hl⟩, 1)
   have hb0 : (0 : ZMod 2) + 1 = 1 := zero_add _
@@ -194,12 +205,12 @@ private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
     fin_cases i
     · exact Or.inl rfl
     · exact Or.inr rfl
-  let cols : Unit ⊕ (P × ZMod 2) ≃ ZMod n :=
+  let cols : C ⊕ (P × ZMod 2) ≃ ZMod n :=
     { toFun := toCol
       invFun := fromCol
       left_inv := by
         rintro (u | ⟨p, i⟩)
-        · cases u; simp [toCol, fromCol, hr₀]
+        · simp [toCol, fromCol, u.property.symm]
         · have hh : ¬ (r p.val).val < p.val.val := not_lt_of_gt p.property
           have hne : p.val ≠ r p.val := (hp p).symm
           rcases hbits i with rfl | rfl
@@ -208,43 +219,42 @@ private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
       right_inv := by
         intro x
         by_cases h : r x = x
-        · simpa [fromCol, h, toCol] using ((hfix x).1 h).symm
+        · simp [fromCol, h, toCol]
         · by_cases hl : x.val < (r x).val
           · simp [fromCol, toCol, h, hl]
           · simp [fromCol, toCol, h, hl, hrr, hbne] }
-  have hcol0 : cols (.inl ()) = x₀ := rfl
+  have hcol0 (u : C) : r (cols (.inl u)) = cols (.inl u) := u.property.symm
   have hcol (p : P) (i : ZMod 2) : r (cols (.inr (p, i))) = cols (.inr (p, i + 1)) := by
     change r (toCol (.inr (p, i))) = toCol (.inr (p, i + 1))
     rcases hbits i with rfl | rfl <;> simp [toCol, hb0, hb1, hbne, hrr]
-  have hpCard : n - 1 = Fintype.card P * 2 := by
+  have hpCard : n - k = Fintype.card P * 2 := by
     have h := Fintype.card_congr cols
-    rw [Fintype.card_sum, Fintype.card_unit, Fintype.card_prod, ZMod.card, ZMod.card] at h
+    rw [Fintype.card_sum, hC, Fintype.card_prod, ZMod.card, ZMod.card] at h
     omega
   let U := {F : ZMod m → T // ∀ y, F (y + b) = σ (F y)}
   let V := {F : ZMod 2 × ZMod m → T // ∀ c, F (c + (1, b)) = σ (F c)}
-  let ext (g : U × (P → V)) (c : ZMod n × ZMod m) : T :=
-    (cols.symm c.1).elim (fun _ => g.1.val c.2) (fun p => (g.2 p.1).val (p.2, c.2))
-  have hext0 (g : U × (P → V)) (y : ZMod m) : ext g (cols (.inl ()), y) = g.1.val y := by
+  let ext (g : (C → U) × (P → V)) (c : ZMod n × ZMod m) : T :=
+    (cols.symm c.1).elim (fun u => (g.1 u).val c.2) (fun p => (g.2 p.1).val (p.2, c.2))
+  have hext0 (g : (C → U) × (P → V)) (u : C) (y : ZMod m) :
+      ext g (cols (.inl u), y) = (g.1 u).val y := by
     simp only [ext, cols.symm_apply_apply, Sum.elim_inl]
-  have hextP (g : U × (P → V)) (p : P) (i : ZMod 2) (y : ZMod m) :
+  have hextP (g : (C → U) × (P → V)) (p : P) (i : ZMod 2) (y : ZMod m) :
       ext g (cols (.inr (p, i)), y) = (g.2 p).val (i, y) := by
     simp only [ext, cols.symm_apply_apply, Sum.elim_inr]
-  let e : {F : ZMod n × ZMod m → T // ∀ c, F (r c.1, c.2 + b) = σ (F c)} ≃ U × (P → V) :=
+  let e : {F : ZMod n × ZMod m → T // ∀ c, F (r c.1, c.2 + b) = σ (F c)} ≃
+      (C → U) × (P → V) :=
     { toFun := fun F =>
-        (⟨fun y => F.val (cols (.inl ()), y), fun y => by
-          have h := F.property (cols (.inl ()), y)
-          simpa only [hcol0, hr₀] using h⟩,
+        (fun u => ⟨fun y => F.val (cols (.inl u), y), fun y => by
+          simpa only [hcol0] using F.property (cols (.inl u), y)⟩,
         fun p => ⟨fun c => F.val (cols (.inr (p, c.1)), c.2), fun c => by
           simpa only [hcol, Prod.fst_add, Prod.snd_add] using
             F.property (cols (.inr (p, c.1)), c.2)⟩)
       invFun := fun g => ⟨ext g, by
         rintro ⟨x, y⟩
         obtain ⟨u | ⟨p, i⟩, rfl⟩ := cols.surjective x
-        · cases u
-          have h : r (cols (.inl ())) = cols (.inl ()) := by rw [hcol0, hr₀]
-          change ext g (r (cols (.inl ())), y + b) = σ (ext g (cols (.inl ()), y))
-          rw [h, hext0, hext0]
-          exact g.1.property y
+        · change ext g (r (cols (.inl u)), y + b) = σ (ext g (cols (.inl u), y))
+          rw [hcol0, hext0, hext0]
+          exact (g.1 u).property y
         · change ext g (r (cols (.inr (p, i))), y + b) = σ (ext g (cols (.inr (p, i)), y))
           rw [hcol, hextP, hextP]
           exact (g.2 p).property (i, y)⟩
@@ -253,12 +263,12 @@ private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
         apply Subtype.ext
         funext ⟨x, y⟩
         obtain ⟨u | ⟨p, i⟩, rfl⟩ := cols.surjective x
-        · cases u; simp only [hext0]
+        · simp only [hext0]
         · simp only [hextP]
       right_inv := by
         intro g
         apply Prod.ext
-        · apply Subtype.ext; funext y; exact hext0 g y
+        · funext u; apply Subtype.ext; funext y; exact hext0 g u y
         · funext p; apply Subtype.ext; funext ⟨i, y⟩; exact hextP g p i y }
   have hU : Fintype.card U = tileFixedCount σ (addOrderOf b) ^ (m / addOrderOf b) := by
     simpa only [U, fixedTilingCount, ZMod.card] using translation_count b σ
@@ -278,9 +288,23 @@ private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
     simpa only [V, fixedTilingCount, horder, hD, Fintype.card_prod, ZMod.card] using
       translation_count ((1 : ZMod 2), b) σ
   change Fintype.card {F : ZMod n × ZMod m → T // ∀ c, F (r c.1, c.2 + b) = σ (F c)} = _
-  rw [Fintype.card_congr e, Fintype.card_prod, Fintype.card_fun, hU, hV, ← pow_mul, mul_comm]
+  have hbdiv : addOrderOf b ∣ m := by simpa only [ZMod.card] using addOrderOf_dvd_card (x := b)
+  rw [Fintype.card_congr e, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, hU, hV, hC,
+    ← pow_mul, ← pow_mul, mul_comm, mul_comm (m / addOrderOf b) k, ← Nat.mul_div_assoc _ hbdiv]
   congr 1
   rw [hpCard, mul_comm (2 * m / _) (Fintype.card P), ← Nat.mul_div_assoc _ hdiv, Nat.mul_assoc]
+
+private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
+    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
+    (hn : Odd n) (a : ZMod n) (b : ZMod m) :
+    Fintype.card {F : ZMod n × ZMod m → T //
+      ∀ c, F (-1 - c.1 - a, c.2 + b) = σ (F c)} =
+      Fintype.card T ^ ((n - 1) * m / Nat.lcm 2 (addOrderOf b)) *
+        tileFixedCount σ (addOrderOf b) ^ (m / addOrderOf b) := by
+  have hk : Nat.card {x : ZMod n // x = -1 - x - a} = 1 := by
+    change Nat.card ↥{x : ZMod n | x = -1 - x - a} = 1
+    rw [Nat.card_coe_set_eq, reflection_shift_solutions_odd n a hn, Set.ncard_singleton]
+  simpa only [one_mul] using torusReflection_shift_card n m σ hσ a b 1 hk
 
 /-- **Torus fixed-tiling sum for the reflection $f$, $n$ odd.** Let $n$ and $m$ be positive
 integers with $n$ odd, let $T$ be a finite set of tiles, let $\sigma$ be a permutation of $T$ with

@@ -1,16 +1,7 @@
 # Counter-stateful MACs from nonce-based MACs
 
-Let a nonce-based MAC be secure against adversaries that never repeat a nonce in signing queries. The stateful MAC that keeps a counter $i$, tags the $i$-th message $m$ as $(i, S(k, m, i))$ and increments $i$, and verifies $(i, t)$ by $V(k, m, t, i)$, is a secure (stateful) MAC.
-
-## Proof sketch
-
-The counter never repeats, so the signing queries of the stateful scheme are nonce-respecting queries of the nonce-based scheme, and a forgery for the stateful scheme is one for the nonce-based scheme.
-
-## Depends on
-
-- [Message authentication code](../../security-games/generic-security-games/macscheme.md)
-- [MAC forgery experiment](../../security-games/generic-security-games/mac-game.md)
+Let a nonce-based MAC $(S, V)$, whose tagging and verification take the nonce as an extra input, have forgery probability at most $\varepsilon$ against every admissible adversary that makes at most $q$ signing queries and never repeats a nonce, for some class of admissible adversaries, where a forgery $(m, N, t)$ wins when $V(k, m, t, N)$ accepts and $(m, N)$ was never a signing query. The stateful MAC that keeps a counter $i$, starting at $0$, tags the $i$-th message $m$ as $(i, S(k, m, i))$ and increments $i$, and verifies $(i, t)$ by $V(k, m, t, i)$, then has forgery probability at most $\varepsilon$ against every adversary that makes at most $q$ signing queries and whose reduction to the nonce-based MAC, answering its signing queries at the successive counter values, is admissible, where a forgery $(m, (i, t))$ wins when $V(k, m, t, i)$ accepts and $m$ was never signed.
 
 ## Sources
 
-- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.
+- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023, Section 7.5 (nonce-based MACs, pp. 273–274).

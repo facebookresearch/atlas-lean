@@ -116,6 +116,13 @@ private theorem not_dvd_of_primitive {p : ℤ} (hp : ¬ IsUnit p) {a b c : ℤ}
   rw [hprim, Nat.cast_one] at h1
   exact hp (isUnit_of_dvd_one h1)
 
+/-- Completing the square modulo a divisor of the discriminant: if $p$ divides
+$D = b^2 - 4ac$, then $p$ divides $4a(ax^2 + bxy + cy^2) - (2ax + by)^2 = -Dy^2$. -/
+private theorem dvd_four_mul_value_sub_sq {p a b c : ℤ} (hpD : p ∣ discrim a b c) (x y : ℤ) :
+    p ∣ 4 * a * (a * x ^ 2 + b * x * y + c * y ^ 2) - (2 * a * x + b * y) ^ 2 := by
+  convert (dvd_mul_of_dvd_left hpD (y ^ 2)).neg_right using 1
+  simp only [discrim]; ring
+
 /-- **The odd genus characters are constant on the values of a form.** Let $p$ be an odd prime
 dividing the discriminant $D$ of a primitive form $f = (a, b, c)$. Then all the values of $f$ at
 integer points that are prime to $p$ have the same Legendre symbol modulo $p$.
@@ -139,22 +146,13 @@ theorem jacobiSym_eq_of_values {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a b c :
         rw [this]
         exact dvd_add hpD (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right ha _) _)
       exact not_dvd_of_primitive hpp.not_isUnit hprim ha (hpp.dvd_of_dvd_pow hb2) hc
-    refine jacobiSym_eq_of_sq_congr hp hc hr hr' (U := 2 * c * y + b * x)
-      (U' := 2 * c * y' + b * x') ?_ ?_ hp2
-    · have : 4 * c * (a * x ^ 2 + b * x * y + c * y ^ 2) - (2 * c * y + b * x) ^ 2 =
-          -(discrim a b c * x ^ 2) := by simp only [discrim]; ring
-      rw [this]; exact (dvd_mul_of_dvd_left hpD _).neg_right
-    · have : 4 * c * (a * x' ^ 2 + b * x' * y' + c * y' ^ 2) - (2 * c * y' + b * x') ^ 2 =
-          -(discrim a b c * x' ^ 2) := by simp only [discrim]; ring
-      rw [this]; exact (dvd_mul_of_dvd_left hpD _).neg_right
-  · refine jacobiSym_eq_of_sq_congr hp ha hr hr' (U := 2 * a * x + b * y)
-      (U' := 2 * a * x' + b * y') ?_ ?_ hp2
-    · have : 4 * a * (a * x ^ 2 + b * x * y + c * y ^ 2) - (2 * a * x + b * y) ^ 2 =
-          -(discrim a b c * y ^ 2) := by simp only [discrim]; ring
-      rw [this]; exact (dvd_mul_of_dvd_left hpD _).neg_right
-    · have : 4 * a * (a * x' ^ 2 + b * x' * y' + c * y' ^ 2) - (2 * a * x' + b * y') ^ 2 =
-          -(discrim a b c * y' ^ 2) := by simp only [discrim]; ring
-      rw [this]; exact (dvd_mul_of_dvd_left hpD _).neg_right
+    have hpD' : (p : ℤ) ∣ discrim c b a := by simpa only [discrim, mul_right_comm 4 c a] using hpD
+    have hcU : ∀ u v : ℤ,
+        (p : ℤ) ∣ 4 * c * (a * u ^ 2 + b * u * v + c * v ^ 2) - (2 * c * v + b * u) ^ 2 :=
+      fun u v => by convert dvd_four_mul_value_sub_sq hpD' v u using 3; ring
+    exact jacobiSym_eq_of_sq_congr hp hc hr hr' (hcU x y) (hcU x' y') hp2
+  · exact jacobiSym_eq_of_sq_congr hp ha hr hr' (dvd_four_mul_value_sub_sq hpD x y)
+      (dvd_four_mul_value_sub_sq hpD x' y') hp2
 
 private theorem chi4_sq_sub_three : ∀ u v : ZMod 4, ZMod.χ₄ (u ^ 2 - 3 * v ^ 2) ≠ -1 := by
   decide

@@ -14,3 +14,13 @@ definition of $T_q$ are finitely many. The normalization of $[\Gamma \alpha \Gam
 - [The double coset operator $[\Gamma \alpha \Gamma]_2$ on weight-two cusp forms](double-coset-operator-on-weight-two-cusp-forms.md)
 - [The translate of a cusp form](translate-of-a-cusp-form.md)
 - [Finitely many double cosets in the Hecke operator $T_q$](finitely-many-double-cosets-in-the-hecke-operator-tq.md)
+
+- [Finitely many double cosets of integral matrices of given determinant](finite-set-of-double-coset.md)
+
+- [Finitely many cosets of integral matrices of given determinant](finite-set-of-mul-singleton.md)
+
+- [Mul singleton mul eq](mul-singleton-mul-eq.md)
+
+- [Reduction of integral matrices](exists-smul-mem-reps.md)
+
+- [The double coset operator $\[\Gamma \alpha \Gamma\]_2$ on weight-two cusp forms](double-coset-operator-on-weight-two-cusp-forms.md)

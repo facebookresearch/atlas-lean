@@ -45,11 +45,11 @@ On $T^3=(\mathbb R/\mathbb Z)^3$ take $f(x)=-\sum_{j=1}^3\cos(2\pi x_j)$. A crit
 
 - [The closed three-manifold input](../linearity-of-3-manifold-groups/closed3-manifold.md), with orientability required here.
 - [Triangulability](../triangulation-conjecture/triangulable.md); the construction uses a particular triangulation with manifold links.
-- [The Morse condition](../../../Geometry/differential-topology/morse-theory/is-morse-function.md), with the cut hypothesis above.
+- [The Morse condition](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/morse-theory/is-morse-function.md), with the cut hypothesis above.
 
 ## Proof depends on
 
-- [Local quadratic form at a nondegenerate critical point](../../../Geometry/differential-topology/morse-theory/morse-lemma.md), used in a coordinate chart for the handle argument.
+- [Local quadratic form at a nondegenerate critical point](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md), used in a coordinate chart for the handle argument.
 
 ## Sources
 

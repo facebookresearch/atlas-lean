@@ -6,6 +6,7 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Conjugate gradient method](conjugate-gradient-method/README.md)
 - [Gaussian elimination and reduced row echelon form](gaussian-elimination-and-row-echelon-form/README.md)
 - [LU decomposition](lu-decomposition/README.md)
+- [Nonsingular matrix splittings](nonsingular-matrix-splittings/README.md)
 - [Cholesky factorization](cholesky-factorization/README.md)
 - [Randomized range finder](randomized-range-finder/README.md)
 - [Randomized numerical linear algebra](randomized-numerical-linear-algebra/README.md)
@@ -26,6 +27,12 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Singular values](singular-values/README.md)
 - [Pseudoinverse](pseudoinverse/README.md)
 - [Complex iwasawa](complex-iwasawa/README.md)
+- [Optimal spectral polynomial factor for GMRES](spectral-polynomial-factor.md)
+- [Gram–Schmidt diagonal identity](inner-gram-schmidt-eq-norm-sq.md)
+- [Rank-sized orthonormal row factorization](exists-orthonormal-row-factorization.md)
+- [Householder Matrix](householder-matrix.md)
+- [Is Householder Run](is-householder-run.md)
+- [Householder Update Cost](householder-update-cost.md)
 
 ## Related topics
 

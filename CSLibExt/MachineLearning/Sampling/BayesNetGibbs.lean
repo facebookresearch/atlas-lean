@@ -268,6 +268,24 @@ theorem blanketFactor_update_congr (b : BayesNet α n) {i : Fin n} {x x' : Fin n
   congr 1
   exact Finset.prod_congr rfl hchild
 
+/-- Extending the evidence commutes with updating a non-evidence coordinate:
+`extendEvidence E e (update z i a) = update (extendEvidence E e z) i.1 a`. -/
+private theorem extendEvidence_update (E : Finset (Fin n)) (e : Fin n → α)
+    (z : {i : Fin n // i ∉ E} → α) (i : {i : Fin n // i ∉ E}) (a : α) :
+    extendEvidence E e (Function.update z i a) =
+      Function.update (extendEvidence E e z) i.1 a := by
+  have hext : ∀ w : {i : Fin n // i ∉ E} → α,
+      extendEvidence E e w = Function.extend Subtype.val w e := by
+    intro w
+    funext k
+    by_cases hkE : k ∈ E
+    · rw [extendEvidence_agree E e w k hkE]
+      exact (Function.extend_apply' w e k fun ⟨j, hj⟩ => j.2 (hj ▸ hkE)).symm
+    · simp only [extendEvidence, dite_eq_right hkE]
+      exact (Subtype.val_injective.extend_apply w e ⟨k, hkE⟩).symm
+  rw [hext, hext]
+  exact Subtype.val_injective.extend_update z e i a
+
 /-- **Full-conditional formula.** The Atlas Gibbs conditional of the posterior at a
 non-evidence variable is the normalized product of the variable's own table entry and the
 table entries of its children. -/
@@ -277,28 +295,13 @@ theorem condLaw_posteriorFree [Fintype α] [DecidableEq α] [Nonempty α] {b : B
     condLaw (b.posteriorFree E e hE) (posteriorFree_ne_zero hb E e hE) i z =
       blanketLaw hb E e i z := by
   classical
-  have hcomm : ∀ a : α, extendEvidence E e (Function.update z i a) =
-      Function.update (extendEvidence E e z) i.1 a := by
-    intro a
-    funext k
-    by_cases hkE : k ∈ E
-    · have hki : k ≠ i.1 := fun h => i.2 (h ▸ hkE)
-      simp only [extendEvidence, dite_eq_left hkE, Function.update_of_ne hki]
-    · by_cases hki : k = i.1
-      · subst hki
-        have hsub : (⟨i.1, hkE⟩ : {i : Fin n // i ∉ E}) = i := Subtype.ext rfl
-        simp only [extendEvidence, dite_eq_right hkE, hsub, Function.update_self]
-      · have hsub : (⟨k, hkE⟩ : {i : Fin n // i ∉ E}) ≠ i :=
-          fun h => hki (congrArg Subtype.val h)
-        simp only [extendEvidence, dite_eq_right hkE, Function.update_of_ne hki,
-          Function.update_of_ne hsub]
   have hsplit : ∀ a : α, b.joint (extendEvidence E e (Function.update z i a)) =
       (∏ k ∈ (insert i.1 (univ.filter (b.Edge i.1)))ᶜ,
         b.cptFactor k (extendEvidence E e z)) *
         b.blanketFactor i.1 (extendEvidence E e (Function.update z i a)) := by
     intro a
     have h := joint_update_eq_mul_blanketFactor b i.1 (extendEvidence E e z) a
-    rwa [← hcomm a] at h
+    rwa [← extendEvidence_update E e z i a] at h
   set C : ℝ := ∏ k ∈ (insert i.1 (univ.filter (b.Edge i.1)))ᶜ,
     b.cptFactor k (extendEvidence E e z) with hC
   have hCpos : 0 < C := by
@@ -375,29 +378,13 @@ theorem condLaw_posteriorFree_congr [Fintype α] [DecidableEq α] [Nonempty α]
     condLaw (b.posteriorFree E e hE) (posteriorFree_ne_zero hb E e hE) i z =
       condLaw (b.posteriorFree E e hE) (posteriorFree_ne_zero hb E e hE) i z' := by
   classical
-  have hcomm : ∀ (w : {i : Fin n // i ∉ E} → α) (a : α),
-      extendEvidence E e (Function.update w i a) =
-        Function.update (extendEvidence E e w) i.1 a := by
-    intro w a
-    funext k
-    by_cases hkE : k ∈ E
-    · have hki : k ≠ i.1 := fun h => i.2 (h ▸ hkE)
-      simp only [extendEvidence, dite_eq_left hkE, Function.update_of_ne hki]
-    · by_cases hki : k = i.1
-      · subst hki
-        have hsub : (⟨i.1, hkE⟩ : {i : Fin n // i ∉ E}) = i := Subtype.ext rfl
-        simp only [extendEvidence, dite_eq_right hkE, hsub, Function.update_self]
-      · have hsub : (⟨k, hkE⟩ : {i : Fin n // i ∉ E}) ≠ i :=
-          fun h => hki (congrArg Subtype.val h)
-        simp only [extendEvidence, dite_eq_right hkE, Function.update_of_ne hki,
-          Function.update_of_ne hsub]
   have hfun : (fun a => ENNReal.ofReal
         (b.blanketFactor i.1 (extendEvidence E e (Function.update z i a)))) =
       (fun a => ENNReal.ofReal
         (b.blanketFactor i.1 (extendEvidence E e (Function.update z' i a)))) := by
     funext a
     congr 1
-    rw [hcomm z a, hcomm z' a]
+    rw [extendEvidence_update E e z i a, extendEvidence_update E e z' i a]
     exact blanketFactor_update_congr b h a
   rw [condLaw_posteriorFree hb E e hE i z, condLaw_posteriorFree hb E e hE i z']
   simp only [blanketLaw, hfun]

@@ -313,6 +313,15 @@ public def member {w B : Nat} (t : GroupedYFastTrie w B) (x : Fin (2 ^ w)) : Boo
   | none => false
   | some r => decide (x ∈ t.findGroup r)
 
+/-- In a valid trie, the group of a representative $r$ is a group of the trie, contains $r$, and
+is strictly increasing. -/
+private theorem Valid.mem_findGroup {w B : Nat} {t : GroupedYFastTrie w B} (hv : t.Valid)
+    {r : Fin (2 ^ w)} (hr : r ∈ t.reps.contents) :
+    t.findGroup r ∈ t.groups ∧ r ∈ t.findGroup r ∧ (t.findGroup r).Pairwise (· < ·) := by
+  obtain ⟨hg_mem, hg_last⟩ := findGroup_spec hv hr
+  obtain ⟨-, -, hsorted⟩ := hv.2.2.1 (t.findGroup r) hg_mem
+  exact ⟨hg_mem, List.mem_of_getLast? hg_last, hsorted⟩
+
 /-- **Correctness of the y-fast trie membership query.** Let $t$ be a valid grouped y-fast trie
 over $w$-bit keys. Then for every key $x$, the membership query on $t$ (locate the least
 representative at least $x$, then scan its group) returns true at $x$ if and only if $x$ lies in
@@ -338,15 +347,12 @@ public theorem member_iff {w B : Nat} {t : GroupedYFastTrie w B} (hv : t.Valid)
       | none => exact absurd hx_le_r₀ (repGe_spec_none hv hrep r₀ hr₀_reps)
     obtain ⟨hr_reps, hx_le_r, hr_least⟩ := repGe_spec_some hv hrep
     have hr_le_r₀ : r ≤ r₀ := hr_least r₀ hr₀_reps hx_le_r₀
-    obtain ⟨hg_mem, hg_last⟩ := findGroup_spec hv hr_reps
-    obtain ⟨r₁, hr₁_last, hr₁_mem, -, -⟩ := hv.group_last_spec hg_mem
-    have hr₁ : r = r₁ := (Option.some.inj (hr₁_last.symm.trans hg_last)).symm
-    subst hr₁
+    obtain ⟨hg_mem, hr_mem, -⟩ := hv.mem_findGroup hr_reps
     have hxg : x ∈ t.findGroup r := by
       rcases groupOrdered_trichotomy hv.2.2.2 hg_mem hg₀_mem with heq | hlt | hgt
       · exact heq.symm ▸ hxg₀
-      · exact absurd (hlt r hr₁_mem x hxg₀) (not_lt_of_ge hx_le_r)
-      · exact absurd (hgt r₀ hr₀_mem r hr₁_mem) (not_lt_of_ge hr_le_r₀)
+      · exact absurd (hlt r hr_mem x hxg₀) (not_lt_of_ge hx_le_r)
+      · exact absurd (hgt r₀ hr₀_mem r hr_mem) (not_lt_of_ge hr_le_r₀)
     simp [member, hrep, hxg]
 
 /-- **Successor query in a grouped y-fast trie.** For a grouped y-fast trie $t$ and a key
@@ -376,11 +382,7 @@ public theorem successor_eq_some_iff {w B : Nat} {t : GroupedYFastTrie w B}
           simpa [successor, hrep] using h
         obtain ⟨hr_reps, -, hr_least⟩ :=
           (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
-        obtain ⟨hg_mem, hg_last⟩ := findGroup_spec hv hr_reps
-        obtain ⟨r₁, hr₁_last, hr₁_mem, -, -⟩ := hv.group_last_spec hg_mem
-        have hr₁ : r = r₁ := (Option.some.inj (hr₁_last.symm.trans hg_last)).symm
-        subst hr₁
-        obtain ⟨-, -, hsorted⟩ := hv.2.2.1 (t.findGroup r) hg_mem
+        obtain ⟨hg_mem, hr_mem, hsorted⟩ := hv.mem_findGroup hr_reps
         obtain ⟨hy_mem, hxy, hy_least⟩ :=
           find?_succ_some (hsorted.imp (fun hh => hh.le)) hfind
         refine ⟨(mem_contents_iff t y).mpr ⟨t.findGroup r, hg_mem, hy_mem⟩, hxy, ?_⟩
@@ -391,7 +393,7 @@ public theorem successor_eq_some_iff {w B : Nat} {t : GroupedYFastTrie w B}
         rcases groupOrdered_trichotomy hv.2.2.2 hg_mem hg'_mem with heq | hlt | hgt
         · exact hy_least z (heq.symm ▸ hzg') hxz
         · exact (hlt y hy_mem z hzg').le
-        · exact absurd (hgt r' hr'_mem r hr₁_mem) (not_lt_of_ge hr_le_r')
+        · exact absurd (hgt r' hr'_mem r hr_mem) (not_lt_of_ge hr_le_r')
   · rintro ⟨hy_contents, hxy, hy_least⟩
     obtain ⟨g₀, hg₀_mem, hyg₀⟩ := (mem_contents_iff t y).mp hy_contents
     obtain ⟨r₀, -, hr₀_mem, hr₀_le, hr₀_reps⟩ := hv.group_last_spec hg₀_mem
@@ -405,17 +407,13 @@ public theorem successor_eq_some_iff {w B : Nat} {t : GroupedYFastTrie w B}
     obtain ⟨hr_reps, hxr, hr_least⟩ :=
       (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
     have hr_le_r₀ : r ≤ r₀ := hr_least r₀ hr₀_reps hx_lt_r₀
-    obtain ⟨hg_mem, hg_last⟩ := findGroup_spec hv hr_reps
-    obtain ⟨r₁, hr₁_last, hr₁_mem, -, -⟩ := hv.group_last_spec hg_mem
-    have hr₁ : r = r₁ := (Option.some.inj (hr₁_last.symm.trans hg_last)).symm
-    subst hr₁
-    obtain ⟨-, -, hsorted⟩ := hv.2.2.1 (t.findGroup r) hg_mem
+    obtain ⟨hg_mem, hr_mem, hsorted⟩ := hv.mem_findGroup hr_reps
     have hsorted_le := hsorted.imp (fun hh => hh.le)
     obtain ⟨y', hfind⟩ :
         ∃ y', (t.findGroup r).find? (fun z => decide (x < z)) = some y' := by
       cases hfind : (t.findGroup r).find? (fun z => decide (x < z)) with
       | some y' => exact ⟨y', rfl⟩
-      | none => exact absurd hxr (find?_succ_none hfind r hr₁_mem)
+      | none => exact absurd hxr (find?_succ_none hfind r hr_mem)
     obtain ⟨hy'_mem, hxy', hy'_least⟩ := find?_succ_some hsorted_le hfind
     have hy_le_y' : y ≤ y' :=
       hy_least y' ((mem_contents_iff t y').mpr ⟨t.findGroup r, hg_mem, hy'_mem⟩) hxy'
@@ -423,7 +421,7 @@ public theorem successor_eq_some_iff {w B : Nat} {t : GroupedYFastTrie w B}
       rcases groupOrdered_trichotomy hv.2.2.2 hg_mem hg₀_mem with heq | hlt | hgt
       · exact hy'_least y (heq.symm ▸ hyg₀) hxy
       · exact (hlt y' hy'_mem y hyg₀).le
-      · exact absurd (hgt r₀ hr₀_mem r hr₁_mem) (not_lt_of_ge hr_le_r₀)
+      · exact absurd (hgt r₀ hr₀_mem r hr_mem) (not_lt_of_ge hr_le_r₀)
     have hyy : y' = y := le_antisymm hy'_le_y hy_le_y'
     simp [successor, hrep, hfind, hyy]
 
@@ -447,23 +445,17 @@ public theorem successor_eq_none_iff {w B : Nat} {t : GroupedYFastTrie w B}
           simpa [successor, hrep] using h
         obtain ⟨hr_reps, hxr, -⟩ :=
           (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
-        obtain ⟨hg_mem, hg_last⟩ := findGroup_spec hv hr_reps
-        obtain ⟨r₁, hr₁_last, hr₁_mem, -, -⟩ := hv.group_last_spec hg_mem
-        have hr₁ : r = r₁ := (Option.some.inj (hr₁_last.symm.trans hg_last)).symm
-        subst hr₁
-        exact find?_succ_none hfind r hr₁_mem hxr
+        obtain ⟨-, hr_mem, -⟩ := hv.mem_findGroup hr_reps
+        exact find?_succ_none hfind r hr_mem hxr
   · intro h
     cases hrep : t.reps.successor x with
     | none => simp [successor, hrep]
     | some r =>
         obtain ⟨hr_reps, hxr, -⟩ :=
           (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
-        obtain ⟨hg_mem, hg_last⟩ := findGroup_spec hv hr_reps
-        obtain ⟨r₁, hr₁_last, hr₁_mem, -, -⟩ := hv.group_last_spec hg_mem
-        have hr₁ : r = r₁ := (Option.some.inj (hr₁_last.symm.trans hg_last)).symm
-        subst hr₁
+        obtain ⟨hg_mem, hr_mem, -⟩ := hv.mem_findGroup hr_reps
         exact absurd hxr
-          (h r ((mem_contents_iff t r).mpr ⟨t.findGroup r, hg_mem, hr₁_mem⟩))
+          (h r ((mem_contents_iff t r).mpr ⟨t.findGroup r, hg_mem, hr_mem⟩))
 
 /-- **The empty grouped y-fast trie.** For every key length $w$ and group bound $B$, the empty
 grouped y-fast trie has the empty x-fast trie as its trie of representatives and has no
