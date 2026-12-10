@@ -3,4 +3,6 @@
 - [Natal dispersal model: patch fitness](patch-fitness.md)
 - [Natal dispersal model: right-hand side](field.md)
 - [Source–sink dichotomy for natal dispersal models](source-sink-dichotomy-for-natal-dispersal-models.md)
-- [Evolutionary stability of ideal free natal dispersal](evolutionary-stability-of-ideal-free-natal-dispersal.md)
+- [Exclusion by ideal free natal dispersal](exclusion-by-ideal-free-natal-dispersal.md)
+- [Neutrality of ideal free natal dispersal](neutrality-of-ideal-free-natal-dispersal.md)
+- [Sedentary residents win in landscapes with sinks](sedentary-residents-win-in-landscapes-with-sinks.md)
