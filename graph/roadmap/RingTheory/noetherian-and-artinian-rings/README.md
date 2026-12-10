@@ -10,3 +10,4 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](noetherian-acc.md)
 - [Maximal condition for Noetherian modules](noetherian-maximal-condition.md)
 - [Noetherian ring](noetherian-ring.md)
+- [Noetherian modules and rings](noetherian-modules-and-rings-basics/README.md)
