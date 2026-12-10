@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/Kaehler/DeRhamDifferential/ExteriorPower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92e41da650686edf750a03c9e1c6b58ff205e74154e1f4a7bed2ca468c42c02c", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: blank lines removed that linter.style.emptyLine flags. Also: proof refactor — derive tuple multilinearity from the list slot lemmas (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2c74b7e3b99015bb9539fac5547dfed6ca76f06bfb39d571c2243f93fbf1bfb6"}
+  ]
+}
