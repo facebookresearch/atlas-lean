@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/DenseToBinaryConverter.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "282534084676e5e8b99e12f83c30c6235a52b8e1f56b95034fffc27eec4e3770", "rationale": "Record the ATLAS-side changes already merged in b00e7e777b8ab3a0b72f5c7d27ca48f938461ab0 (Restate CSLibExt computability docstrings flagged by the Atlas wiki audit (2 of 4)); the previous published hash predates those changes. Also: proof refactor — factor the converter's unary drain loops into one lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "baf879622f0a9f8e4232f870330fcbecac5b56c0f93f241e19ae50f328ef2551"}
+  ]
+}
