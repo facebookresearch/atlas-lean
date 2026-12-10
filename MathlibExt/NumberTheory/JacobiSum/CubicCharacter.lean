@@ -39,11 +39,6 @@ character of order $3$ in two cases.
 * `MetaMathlibExt.jacobiSum_quadraticChar_cubicChar_card_sq`: over a field with $q^2$ elements,
   $q \equiv 2 \pmod 3$ an odd prime, $J(\phi, \chi) = q$ for every character $\chi$ of order $3$.
 
-The proof of the second result shows that $\mu$ divides $J(\chi, \chi)$, that
-$J(\chi, \chi)\,\overline{J(\chi, \chi)} = p = \mu \bar{\mu}$, and that $J(\chi, \chi) \equiv -1$
-modulo $(\zeta_3 - 1)^2$. The third uses the invariance of $J(\chi, \chi)$ under the Frobenius
-automorphism, which shows $J(\chi, \chi)^2 = q^2$, and a congruence modulo $3$ for its real part.
-
 ## References
 
 * A. Goto, *Congruence Relations Connecting Tate-Shafarevich Groups with Bernoulli-Hurwitz
@@ -63,8 +58,10 @@ $\chi : F \to R$ a nontrivial multiplicative character. Then
 $J(\rho, \chi) = \chi(4)\,J(\chi, \chi)$,
 where $J(\alpha, \beta) = \sum_{t \in F} \alpha(t)\,\beta(1 - t)$.
 
-Goto, Lemma 13(a), states this identity for the cubic residue character $\chi$ modulo a prime
-of $\mathbb{Z}[\zeta_3]$; the version for an arbitrary nontrivial $\chi$ is derived here. -/
+Source: Akihiro Goto, INTEGERS 26 (2026), A112, Lemma 13(a), p. 22. Goto states the identity
+in the prime-field setting of (i), without specifying the characters. The theorem here takes the
+first character to be quadratic and the second nontrivial over any finite field of odd
+characteristic. -/
 theorem jacobiSum_quadraticChar_eq_mul_jacobiSum_self {F R : Type*} [Field F] [Fintype F]
     [DecidableEq F] [CommRing R] [IsDomain R] (hF : ringChar F ≠ 2) {χ : MulChar F R}
     (hχ : χ ≠ 1) :
