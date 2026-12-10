@@ -14,4 +14,4 @@ Still to attach: the basis of fundamental weights and the positive simple-coroot
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §30.1, paragraph after Definition 30.1, p. 148; §21.6, p. 109 (duality defining the fundamental weights).
+- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §30.1, last main-text paragraph on p. 148, before footnote 14; §21.6, p. 109 (duality defining the fundamental weights).

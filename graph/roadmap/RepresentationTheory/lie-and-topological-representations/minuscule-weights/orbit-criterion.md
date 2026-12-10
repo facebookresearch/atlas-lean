@@ -3,7 +3,7 @@
 Fix simple roots of a finite-dimensional simple complex Lie algebra $\mathfrak g$. Let $P_+$ be its dominant integral weights, $Q_+$ the nonnegative integer span of the simple roots, and $W$ the Weyl group. For $\omega\in P_+$ let $L_\omega$ be the finite-dimensional irreducible module of highest weight $\omega$. The following are equivalent:
 
 1. $\omega$ is minuscule.
-2. The set of weights occurring in $L_\omega$ is the single orbit $W\omega$.
+2. Each weight occurring in $L_\omega$ lies in $W\omega$.
 3. The only $\lambda\in P_+$ with $\omega-\lambda\in Q_+$ is $\omega$ itself.
 
 ## Depends on

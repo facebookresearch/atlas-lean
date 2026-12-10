@@ -1,6 +1,6 @@
 # Adding boxes in distinct rows for an exterior-power tensor product
 
-Let $V=\mathbb C^n$ be the defining representation of $\mathrm{GL}_n(\mathbb C)$, $n\ge1$, and let $\lambda$ be a partition with at most $n$ nonzero parts. Write $L_\lambda$ for its irreducible polynomial representation. For $1\le m\le n$,
+Let $V=\mathbb C^n$ be the defining representation of $\mathrm{GL}_n(\mathbb C)$, $n\ge1$, and let $\lambda$ be a partition with at most $n$ nonzero parts. Write $L_\lambda$ for its irreducible polynomial representation. For the $m$th exterior power,
 
 $$\bigwedge^m V\otimes L_\lambda\ \cong\ \bigoplus_{\mu}L_\mu.$$
 

@@ -8,7 +8,7 @@ For a finite-dimensional simple complex Lie algebra with chosen positive roots, 
 - [Simple Lie algebra](../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
 - [Minuscule dominant weights](minuscule-weight.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
-- [The determinant of a matrix with differentiable entries is differentiable](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-det.md)
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 
