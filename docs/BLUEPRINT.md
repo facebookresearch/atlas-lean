@@ -76,8 +76,14 @@ and by its reviewers
   "The source's claims beyond the statement above." The paragraph only quotes:
   each claim verbatim and credited to its source with a locator, and, when no
   source that makes it settles it (Rest on settled sources, below), followed by
-  a note saying so, such as "The source is an unrefereed preprint."; it states
-  nothing of the page's own and is no `## Expansion`. Where another page states
+  a note saying so, such as "The source is a preprint; no published version is
+  listed."; it states nothing of the page's own and is no `## Expansion`. This
+  note replaces "The source is an unrefereed preprint." on new and touched
+  pages; a page already on `main` switches at its next touch, with no sweep,
+  and reviewers accept either note on an untouched page. Before writing the
+  preprint note, check the Journal-ref and DOI fields of the arXiv abstract page
+  and search the publisher: if a published version exists, cite it and add no
+  preprint note. Where another page states
   a claim through its own declaration, link that page rather than quoting the
   claim. Any other clause, one that the declaration does not state and no source
   claims, such as a derivation or a counterexample, goes in the issue or pull
