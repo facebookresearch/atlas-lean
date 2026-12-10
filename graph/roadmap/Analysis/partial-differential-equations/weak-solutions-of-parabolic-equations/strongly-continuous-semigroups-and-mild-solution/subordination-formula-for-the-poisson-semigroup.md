@@ -21,10 +21,14 @@ The integral is taken in $H$.
 
 ## Proof depends on
 
-- [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md)
+- [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md): the scalar Gaussian integral in Driver’s (47.10), obtained from the displayed density with $D=r=1/2$ and $x_0=0$.
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Scalar coefficient identity of the spectral integral](../../../not-yet-classified/integral/inner-spectral-integral-apply.md)
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+
+## Expansion
+
+Attach the composition rule for the spectral calculus of a possibly unbounded self-adjoint operator used in the square-root substitution after Driver’s (47.10) (§47.6.2, p. 986).
 
 ## Sources
 
