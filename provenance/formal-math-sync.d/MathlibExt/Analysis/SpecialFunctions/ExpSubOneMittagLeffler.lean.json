@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/ExpSubOneMittagLeffler.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f332c86db5bfe024075765d2a730e98219305cd74058404f6802c6e32a479599", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor out pole-majorant bound in ExpSubOneMittagLeffler (quality pass); no statement or docstring changes.", "upstream_sha256": "ada9a95c3fbac2f95ad859515d5046dea7822e7c04c05624ae8d51692ef82e1a"}
+  ]
+}
