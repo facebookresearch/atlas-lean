@@ -2,7 +2,7 @@
 
 Sample-based categorical evaluation keeps one law per state–action pair. At each step it samples a transition, projects the shifted and scaled next-state law onto the grid, and mixes the result into the current law with a step size.
 
-Fix a grid $z_1 < z_2 < \dots < z_K$ with $K \ge 2$. Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md), $\gamma \in [0,1)$ and $\pi$ a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md); $f_{r,\gamma}(t) = r + \gamma t$ and $\Pi_{\mathcal{C}}$ is the [categorical projection](../categorical-distributional-reinforcement-learning/categorical-projection.md). On a probability space with a filtration $(\mathcal{F}_t)_{t \ge 0}$, the algorithm produces [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) $\eta_t$ as follows.
+Fix a grid $z_1 < z_2 < \dots < z_K$ with $K \ge 2$. Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, $\gamma \in [0,1)$ and $\pi$ a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md); $f_{r,\gamma}(t) = r + \gamma t$ and $\Pi_{\mathcal{C}}$ is the [categorical projection](../categorical-distributional-reinforcement-learning/categorical-projection.md). On a probability space with a filtration $(\mathcal{F}_t)_{t \ge 0}$, the algorithm produces [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) $\eta_t$ as follows.
 
 - **Initial laws.** $\eta_0$ is $\mathcal{F}_0$-measurable and every $\eta_0^{(x,a)}$ is supported in $[z_1, z_K]$, as in hypothesis (ii) of Rowland and coauthors' Theorem 1; the pseudocode of their Algorithm 2 instead starts from laws on the grid points, a special case.
 - **Pair and step sizes.** At time $t$, a pair $(x_t, a_t)$ and step sizes $\alpha_t(x,a) \in [0,1]$ are $\mathcal{F}_t$-measurable, with $\alpha_t(x,a) = 0$ for $(x,a) \ne (x_t, a_t)$.
@@ -14,7 +14,7 @@ Every $\eta_t^{(x,a)}$ is a probability measure supported in $[z_1, z_K]$. The s
 
 ## Depends on
 
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Categorical projection onto a fixed grid](../categorical-distributional-reinforcement-learning/categorical-projection.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
