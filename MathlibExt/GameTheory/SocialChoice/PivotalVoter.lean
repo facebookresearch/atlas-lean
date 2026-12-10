@@ -70,9 +70,9 @@ private theorem endpoints [Finite A] (b : A) : ∃ r s : StrictTotalOrder A,
   · intro a c ha hc; change lo a < lo c ↔ hi a < hi c; simp [lo, hi, ha, hc]
 
 /-- **Every candidate has a pivotal voter.** In an unrestricted strict-ranking election with
-at least three alternatives and a finite nonempty electorate, unanimity and pairwise
-independence guarantee that for every $b$ some voter can move it from last to first socially
-by making just that change on their ballot in a suitable extremal profile.
+finitely many, and at least three, alternatives and a finite nonempty electorate, unanimity
+and pairwise independence guarantee that for every $b$ some voter can move it from last to
+first socially by making just that change on their ballot in a suitable extremal profile.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §13.7, Definition 13.7.2 and Lemma 13.7.3, pp. 224–225,
@@ -96,9 +96,10 @@ theorem exists_pivotal [Finite A] [Finite V] [Nonempty V]
   · rw [rule p]; exact hr
   · rw [rule q, qv]; exact hs
 
-/-- **A pivotal voter dictates the comparisons not involving the pivot.** Under unanimity
-and pairwise independence on the unrestricted strict domain, if $v$ is pivotal for $b$, then
-for every profile the social ranking follows $v$ on every pair of alternatives other than $b$.
+/-- **A pivotal voter dictates the comparisons not involving the pivot.** Take finitely many,
+and at least three, alternatives and a finite nonempty electorate. Under unanimity and pairwise
+independence on the unrestricted strict domain, if $v$ is pivotal for $b$, then for every
+profile the social ranking follows $v$ on every pair of alternatives other than $b$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §13.7, Lemma 13.7.4, pp. 225–226, for strict rankings. -/
