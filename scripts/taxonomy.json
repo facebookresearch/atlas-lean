@@ -32890,6 +32890,7 @@
   "MathlibExt/InformationTheory/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "MathlibExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
   "WantedExt/Biology/CompetitiveExclusionLinearNoiseWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "WantedExt/Biology/GeometricStripeToSpotWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/RewardPosteriorWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
   "WantedExt/Biology/RidgeScreeningInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
