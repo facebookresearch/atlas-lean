@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Category/Grp/ZModuleEquivalenceCompat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70856a7fd4b28cf8604298a0ab531b08dc581f0dd134276f16041825a9a69737", "rationale": "Selectively backport ModuleCat.intEquivalence from Mathlib PR42860, commit4d9c97ac1bb4deb8ce8e6005aca99087372c2d77. Import the pinned ZModuleEquivalence surface, retaining the integer-action forgetful/inverse functors and their proof; provide the exact license, backport banner and mathematical documentation. The source blob, adaptations and native replacement condition are recorded in BACKPORTS.md. Restore the line-comment prefix on the wrapped immutable-source banner; declaration bodies are unchanged. Also: the banner names the local changes and links the backport list at its new path, MathlibExt/BACKPORTS.md.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3895a7b0750d708813d4caf47943bc0d7315e00ab6d26bc329a6bb32e5a03a60"}
-  ]
-}
