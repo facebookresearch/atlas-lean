@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.MovingAverageChromosomalExpression
+public import Domains.Biology.Omics.MovingAverageChromosomalExpression
 
 /-!
 # Checks for single-cell chromosomal expression and exome agreement
@@ -24,10 +24,10 @@ that physical bins and gene-count windows are not interchangeable.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.MovingAverageChromosomalExpression
+namespace DomainsTest.Biology.Omics.MovingAverageChromosomalExpression
 
 open Domains.Biology.Omics.ChromosomalMovingAverage
-open Domains.Biology.Bioinformatics.MovingAverageChromosomalExpression
+open Domains.Biology.Omics.MovingAverageChromosomalExpression
 open MathlibExt.Probability.FiniteProbability
 open MathlibExt.Probability.Statistics.RefittedCorrelation
 open Finset
@@ -210,4 +210,4 @@ example : exomeAgreement? panel genome expr 1 100000000 locus dna = none := by
     simp [signedPearson?, hn]
   exact noCorr _ _
 
-end DomainsTest.Biology.Bioinformatics.MovingAverageChromosomalExpression
+end DomainsTest.Biology.Omics.MovingAverageChromosomalExpression
