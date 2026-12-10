@@ -31987,6 +31987,7 @@
   "Domains/Biology/Dynamics/OneStepControllability": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "Domains/Biology/Dynamics/OpenQuasispecies": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "Domains/Biology/Dynamics/PeriodicLogistic": {"to": "Biology/population-dynamics", "title": "Nonlocal selection–mutation equations"},
+  "Domains/Biology/Dynamics/PrionStrainParams": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
   "Domains/Biology/Dynamics/ProjectedElementaryModes": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "Domains/Biology/Dynamics/QuasiSteadyStateSlidingModes": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Analytic steady states of reaction-network ODEs"},
   "Domains/Biology/Dynamics/QuasispeciesStalling": {"to": "Biology/population-dynamics", "title": "Eigen's quasispecies error threshold"},
