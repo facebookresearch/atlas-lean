@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/GaussHypergeometricSummationKlamkin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f1b37140cc43a9a23dda2a8ea8f3d2cfe06cb976521b2369b662a581926068b5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor shared proofs out of Klamkin Gauss summation (quality pass); no statement or docstring changes.", "upstream_sha256": "4aa6a668b0430e99e3b7e35ce9a3ea0fc1c5401c4ce55b8b1c2a44118cc42e0e"}
+  ]
+}
