@@ -6,6 +6,7 @@ Let $(P_p)$ and $(Q_p)$ be Sylow bases of the same finite solvable group $G$, in
 
 - [Sylow bases of finite groups](basis.md)
 - [Solvable group](../../soluble-finite-groups/solvable-group.md)
+- [Conjugate of a subgroup](../../permutation-groups/finite-permutation-groups/intersections-of-conjugate-soluble-subgroups/conjugate-subgroup.md), with $x=g^{-1}$ in the convention $K^x=x^{-1}Kx$.
 
 ## Expansion
 

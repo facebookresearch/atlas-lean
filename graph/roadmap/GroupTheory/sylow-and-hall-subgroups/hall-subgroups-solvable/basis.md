@@ -11,6 +11,7 @@ These are equalities of subsets of $G$: $P_pP_q$ consists of the products $xy$ w
 ## Depends on
 
 - [Sylow p-subgroup: a maximal p-subgroup](../sylow-theorems/sylow-subgroup.md)
+- [Permuting subgroups](../../subgroup-embedding/propermutable-subgroups/permutes.md)
 
 ## Sources
 
