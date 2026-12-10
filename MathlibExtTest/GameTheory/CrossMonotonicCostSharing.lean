@@ -17,7 +17,8 @@ import Mathlib.Tactic
 
 On two agents, the game `twoAgentGame` costs `1` for one agent and `3/2` for both. The scheme
 `fullScheme` charges a lone agent `1` and each of two agents `3/4`: it is `1`-budget-balanced and
-cross-monotonic, so the shares `(3/4, 3/4)` lie in the core. The scheme `halfScheme` charges every
+cross-monotonic, so the shares `(3/4, 3/4)` lie in the core, and the lone agent `0`'s share `1`
+lies in the core of the game restricted to `{0}`. The scheme `halfScheme` charges every
 agent `1/2`: it is `1/2`-budget-balanced and cross-monotonic, so `(1/2, 1/2)` lies in the
 `1/2`-core. The scheme charging `1` alone and `2` together is not cross-monotonic.
 -/
@@ -72,6 +73,13 @@ example : IsGammaCore twoAgentGame 1 (fun _ => 3 / 4) := by
     fullScheme_isCrossMonotonic).1
   have hcard : (univ : Finset (Fin 2)).card = 2 := by simp
   simpa [fullScheme, sizeScheme, hcard] using h
+
+-- If `γ = 1`, the shares of a subcoalition lie in the core of the game restricted to it: the lone
+-- agent `0` pays its cost `1`.
+example : IsGammaCore (restrict twoAgentGame {0}) 1 (fun _ => 1) := by
+  have h := (CostSharingScheme.isGammaCore_of_isCrossMonotonic fullScheme_isBudgetBalanced
+    fullScheme_isCrossMonotonic).2 rfl {0}
+  simpa [fullScheme, sizeScheme] using h
 
 noncomputable def halfScheme : CostSharingScheme (Fin 2) := sizeScheme fun _ => 1 / 2
 
