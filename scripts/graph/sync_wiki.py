@@ -2340,6 +2340,14 @@ def deprecated(target) -> bool:
     return re.search(r"@\[[^\]]*\bdeprecated\b", "\n".join(lines[top:number + 1])) is not None
 
 
+def folder_title(readme: Path) -> str | None:
+    """The title a folder page gives, its first `# ` heading as the site shows it (heading_title), or None."""
+    for line in readme.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            return heading_title(line)
+    return None
+
+
 def parts(folder: Path) -> list[Path]:
     """A folder, and its parts and theirs, in order: a folder that is not split into parts alone."""
     return [folder, *(part for page in sorted(folder.glob("part-*/README.md")) if PART.fullmatch(page.parent.name)
@@ -2878,6 +2886,36 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         folder = named.get((placed[1]["to"], placed[1]["title"])) if placed else None
         return wiki.ROADMAP / placed[1]["to"] / folder if folder else None
 
+    subject_folders = {wiki.ROADMAP / subject / path for subject, entry in (taxonomy.get("subjects") or {}).items()
+                       if isinstance(entry, dict) for path, _ in wiki.taxonomy_folders(entry.get("fields", []))}
+    titled: dict[tuple[str, str], Path | None] = {}
+
+    def titled_home(module: tuple[str, ...]) -> Path | None:
+        """For a topic whose placements name no folder and whose title's slug names no folder of its field, nor of
+        the field's parts however deeply they nest: the one folder whose page carries the topic's title, a part that
+        holds the topic or a folder an editor named, in the field or within its parts, which takes the topic's new
+        pages as a folder a placement names does (named_home); None when there is no such folder, or more than one.
+        A field's or a subfield's folder, and a card, which holds only the statements its editors place in it, are no
+        such folder."""
+        placed = wiki.placement(module, taxonomy.get("placements") or {})
+        if not placed or named.get((placed[1]["to"], placed[1]["title"])):
+            return None
+        spot = (placed[1]["to"], placed[1]["title"])
+        if spot not in titled:
+            field, title = wiki.ROADMAP / spot[0], spot[1]
+            home = None
+            if (field / "README.md").is_file():
+                holders = parts(field)
+                if not any((holder / wiki.slugify(title) / "README.md").is_file() for holder in holders):
+                    found = [folder for folder in [*holders[1:], *(child for holder in holders
+                                                                   for child in sorted(holder.iterdir())
+                                                                   if child.is_dir() and not PART.fullmatch(child.name))]
+                             if folder not in subject_folders and folder not in cards
+                             and (folder / "README.md").is_file() and folder_title(folder / "README.md") == title]
+                    home = found[0] if len(found) == 1 else None
+            titled[spot] = home
+        return titled[spot]
+
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
             if up in cards:
@@ -2967,6 +3005,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
                 base = base.parent
             order = parts(base)
             folder = max((held for held in folders[target.module] if held in order), key=order.index)
+        elif (home := titled_home(target.module)) is not None:
+            # A topic whose folder is a part, or a folder an editor named, that carries its title: in that folder, as
+            # in the one a placement names, rather than in a new folder of the title's slug beside it.
+            folder, laid_out = home, {}
         else:
             folder, laid_out = kept_layout(target.path.parent, created, flat=scope is not None)
             layouts.update(laid_out)
