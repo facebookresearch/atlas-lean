@@ -5,7 +5,7 @@ Let $Q$ be a finite quiver and $k$ an algebraically closed field. There is a bij
 ## Depends on
 
 - [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
-- [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
+- [Representations of a finite quiver](representation.md)
 - [The path algebra of a quiver](path-algebra.md)
 - [Module over a semiring](../../modules/module.md)
 

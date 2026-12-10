@@ -8,7 +8,7 @@ Let $k$ be a field, and let $Q$ be any orientation of a diagram of type $A_n$, $
 - [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)
 - [Dimension Vector](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/dimension-vector.md)
-- [The simply laced Dynkin diagrams](dynkin-diagrams.md)
+- [Classification of the simply laced Dynkin diagrams](dynkin-diagrams.md)
 - [Positive roots in the vertex lattice](positive-roots.md)
 
 ## Proof depends on
