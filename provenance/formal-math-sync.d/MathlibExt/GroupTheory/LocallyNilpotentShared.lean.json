@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/LocallyNilpotentShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be163ce03dd8b17221d902fd0d57a23c82818fad624d06d40246c71af8d59152", "rationale": "Move the shared locally nilpotent subgroup definitions, unchanged, from WantedExt/GroupTheory/LocallyNilpotentShared.lean to MathlibExt/GroupTheory/LocallyNilpotentShared.lean and import them from there."}
+  ]
+}
