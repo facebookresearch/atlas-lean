@@ -56,21 +56,6 @@ open scoped NNReal ENNReal
 
 namespace Real
 
-lemma abs_log_one_add_sub_log_one_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    |Real.log (1 + x) - Real.log (1 + y)| ≤ |x - y| := by
-  wlog hxy : y ≤ x generalizing x y
-  · rw [abs_sub_comm, abs_sub_comm x]
-    exact this hy hx (le_of_not_ge hxy)
-  have h1 : 0 < 1 + y := by linarith
-  have hle : Real.log (1 + y) ≤ Real.log (1 + x) := Real.log_le_log h1 (by linarith)
-  rw [abs_of_nonneg (sub_nonneg.mpr hle), abs_of_nonneg (sub_nonneg.mpr hxy)]
-  have hlog := Real.log_le_sub_one_of_pos (show 0 < (1 + x) / (1 + y) by positivity)
-  rw [Real.log_div (by linarith) h1.ne'] at hlog
-  have h2 : (1 + x) / (1 + y) - 1 ≤ x - y := by
-    rw [div_sub_one h1.ne', div_le_iff₀ h1]
-    nlinarith
-  linarith
-
 lemma abs_log_one_add_sub_log_one_add_lt {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : x ≠ y) :
     |Real.log (1 + x) - Real.log (1 + y)| < |x - y| := by
   wlog hlt : y < x generalizing x y
@@ -89,6 +74,12 @@ lemma abs_log_one_add_sub_log_one_add_lt {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ 
     rw [div_sub_one h1.ne', div_le_iff₀ h1]
     nlinarith
   linarith
+
+lemma abs_log_one_add_sub_log_one_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    |Real.log (1 + x) - Real.log (1 + y)| ≤ |x - y| := by
+  rcases eq_or_ne x y with rfl | hxy
+  · simp
+  · exact (abs_log_one_add_sub_log_one_add_lt hx hy hxy).le
 
 end Real
 
@@ -147,18 +138,25 @@ private lemma aestronglyMeasurable_log_one_add {X : Ω → ℝ} (hX : AEStrongly
   (Real.measurable_log.comp_aemeasurable (aemeasurable_const.add hX.aemeasurable))
     |>.aestronglyMeasurable
 
+/-- For an a.e. strongly measurable `X` on a probability space, the variance of `log (1 + X)` is
+at most the second moment of `log (1 + X)` about `log (1 + E X)`. -/
+private lemma variance_log_one_add_le_integral_sq [IsProbabilityMeasure P] {X : Ω → ℝ}
+    (hX : AEStronglyMeasurable X P) :
+    Var[fun ω => Real.log (1 + X ω); P] ≤
+      P[fun ω => (Real.log (1 + X ω) - Real.log (1 + P[X])) ^ 2] := by
+  have hY := aestronglyMeasurable_log_one_add hX
+  rw [← variance_sub_const hY (Real.log (1 + P[X]))]
+  exact variance_le_expectation_sq (hY.sub aestronglyMeasurable_const)
+
 /-- **`log (1 + X)` damps the variance.** For a square-integrable random variable `X ≥ 0` on a
 probability space, `Var (log (1 + X)) ≤ Var X`. -/
 theorem variance_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P)
     (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) :
     Var[fun ω => Real.log (1 + X ω); P] ≤ Var[X; P] := by
   have hm : 0 ≤ P[X] := integral_nonneg_of_ae h0
-  have hY := aestronglyMeasurable_log_one_add (P := P) hX.aestronglyMeasurable
   calc Var[fun ω => Real.log (1 + X ω); P]
-      = Var[fun ω => Real.log (1 + X ω) - Real.log (1 + P[X]); P] :=
-        (variance_sub_const hY _).symm
-    _ ≤ P[fun ω => (Real.log (1 + X ω) - Real.log (1 + P[X])) ^ 2] :=
-        variance_le_expectation_sq (hY.sub aestronglyMeasurable_const)
+      ≤ P[fun ω => (Real.log (1 + X ω) - Real.log (1 + P[X])) ^ 2] :=
+        variance_log_one_add_le_integral_sq hX.aestronglyMeasurable
     _ ≤ P[fun ω => (X ω - P[X]) ^ 2] := by
         refine integral_mono_of_nonneg (Eventually.of_forall fun _ => sq_nonneg _)
           ((hX.sub (memLp_const _)).integrable_sq) ?_
@@ -207,9 +205,7 @@ theorem variance_log_one_add_lt [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
       simp
     linarith
   calc Var[fun ω => Real.log (1 + X ω); P]
-      = Var[fun ω => Real.log (1 + X ω) - Real.log (1 + P[X]); P] :=
-        (variance_sub_const hY _).symm
-    _ ≤ P[f] := variance_le_expectation_sq (hY.sub aestronglyMeasurable_const)
+      ≤ P[f] := variance_log_one_add_le_integral_sq hX.aestronglyMeasurable
     _ < P[g] := by
         simp only [Pi.sub_apply] at hpos
         rw [integral_sub hgi hfi] at hpos
@@ -224,13 +220,10 @@ theorem variance_log_one_add_le_mul [IsProbabilityMeasure P] {X : Ω → ℝ} (h
     Var[fun ω => Real.log (1 + X ω); P] ≤
       4 * (1 + Real.log (1 + P[X]) ^ 2) * Var[X; P] / (1 + P[X]) ^ 2 := by
   have hm : 0 ≤ P[X] := integral_nonneg_of_ae h0
-  have hY := aestronglyMeasurable_log_one_add (P := P) hX.aestronglyMeasurable
   have hb : 0 < 1 + P[X] := by linarith
   calc Var[fun ω => Real.log (1 + X ω); P]
-      = Var[fun ω => Real.log (1 + X ω) - Real.log (1 + P[X]); P] :=
-        (variance_sub_const hY _).symm
-    _ ≤ P[fun ω => (Real.log (1 + X ω) - Real.log (1 + P[X])) ^ 2] :=
-        variance_le_expectation_sq (hY.sub aestronglyMeasurable_const)
+      ≤ P[fun ω => (Real.log (1 + X ω) - Real.log (1 + P[X])) ^ 2] :=
+        variance_log_one_add_le_integral_sq hX.aestronglyMeasurable
     _ ≤ P[fun ω => 4 * (1 + Real.log (1 + P[X]) ^ 2) / (1 + P[X]) ^ 2 * (X ω - P[X]) ^ 2] := by
         refine integral_mono_of_nonneg (Eventually.of_forall fun _ => sq_nonneg _)
           (((hX.sub (memLp_const _)).integrable_sq).const_mul _) ?_
