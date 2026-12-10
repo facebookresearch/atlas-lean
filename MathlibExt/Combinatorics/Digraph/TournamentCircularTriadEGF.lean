@@ -29,13 +29,14 @@ We prove Theorem 10 of Harris and McShane: the exponential generating function
 The proof decomposes a tournament on a nonempty set of players by its top component:
 the smallest nonempty set `C` of players beating all players outside it. Such a set
 is unique, its subtournament is irreducible, and every circular triad lies inside `C`
-or inside its complement. Conversely, an irreducible tournament on a set `C` and an
-arbitrary tournament on its complement glue, with `C` beating the complement, to a
-tournament whose top component is `C`. Counting both sides with the product rule
+or inside its complement.
+Conversely, an irreducible tournament on a nonempty set `C` and an arbitrary tournament
+on its complement glue, with `C` beating the complement, to a tournament whose top
+component is `C`. Counting both sides with the product rule
 (`egf_mul`) gives `(1 - x) G_d = [d = 0] + ∑_{e=1}^{d} A_e G_{d-e}`, as irreducible
 tournaments on at least two players have a circular triad (`atomCount_zero`) and the
 single player contributes `x`. The partition formula satisfies the same recursion:
-the multinomial coefficient `r!/(r₁! ⋯ r_d!)` of a partition is the sum, over its
+the multinomial coefficient `r!/(r₁! ⋯ r_d!)` of a nonempty partition is the sum, over its
 distinct parts `e`, of the coefficients of the partitions left after removing one part
 `e` (`countPerms_eq_sum_erase`).
 
