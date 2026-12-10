@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/LucasLehmerRationalSeedWanted.lean", "disposition": "retired", "line_fingerprint": ["0101e13e08c6", "02400b4596bb", "082ece3decd3", "0d28c1a9083f", "0ed3e365baee", "106f966effc4", "1d2d5ac2f71d", "21f29224bb65", "2cea27eae33e", "2f491b715b57", "32bd361fd791", "3303dc834558", "38ef1f9abecf", "3c4dbf9fa91e", "3dff840b8298", "44c792222ff7", "46554e0e0b50", "499dfe97f879", "541615ba76ba", "5a702060a03b", "5c80ecd7786e", "5f8ef194c86e", "6019772dd0f6", "6db1e68a575f", "747d6b9720be", "7909cbd2f9ef", "80d16c8a353e", "80e7dcb7d88f", "84ea8e0d3bd9", "8f5c6d1e58d5", "9145958b1d12", "92070190129f", "99e8142a4377", "a07b40023019", "a4d07db5c1bc", "abd6c602e344", "bf0368367b53", "c35f71006330", "c88d234296bd", "ccb4da729476", "d504f77f5855", "d953a2ef9b29", "e17ae1f57494", "e81a46d81f8e", "ea76c8587233", "eaff48e6093b", "f28184b95557", "fdc04c2d2638", "fe39132f3350"], "published_sha256": "b563758a579c18b5962fa139d9a229241a7e25d26be08816ece9e1dc18c524bb", "upstream_sha256": "8a80b0e8796d47dc82d9aad33492a3aa5f52eb7a363c73293ddd56d5e250b582"}
-  ]
-}

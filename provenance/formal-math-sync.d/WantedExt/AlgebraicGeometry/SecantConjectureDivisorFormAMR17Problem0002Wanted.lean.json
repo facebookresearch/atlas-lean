@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/AlgebraicGeometry/SecantConjectureDivisorFormAMR17Problem0002Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc1066d3b36624dca9a96d466bd37221cfa52e5411f9927d1647736cb8c2257a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e1aafdd82302b220328a308d8edad9710d49192895c5b47bfc7872acee74014c"}
-  ]
-}
