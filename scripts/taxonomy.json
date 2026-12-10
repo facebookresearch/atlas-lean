@@ -26185,6 +26185,7 @@
   "WantedExt/Biology/PressureLimitedGrowthTravellingWaveWanted": {"to": "Biology/population-dynamics", "title": "Phase-field models of tumor growth"},
   "WantedExt/Biology/PrincipalComponentTreeLinesWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Principal geodesic analysis in BHV tree space"},
   "WantedExt/Biology/ProportionalPriorsWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Bayesian species delimitation under the multispecies coalescent", "folder": "bayesian-species-delimitation"},
+  "WantedExt/Biology/ProteinChaosGameRepresentationWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Chaos game representation"},
   "WantedExt/Biology/ProteinFamilyPottsWanted": {"to": "Biology/molecular-evolution", "title": "Coevolutionary Potts landscapes of protein families"},
   "WantedExt/Biology/ProximalMediationWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PseudoExpectationGaussSeidelWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
