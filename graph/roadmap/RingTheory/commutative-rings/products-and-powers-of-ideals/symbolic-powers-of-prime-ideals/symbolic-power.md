@@ -16,9 +16,15 @@ localization and does not assume that $R$ embeds in $R_P$.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
+- [Prime two-sided ideal](../../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [Saturation of a submodule at a submonoid](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localized-at.md)
+
+## Proof depends on
+
+None; this is a definition.
 
 ## Sources
 
