@@ -1,6 +1,6 @@
 # The coefficients of a power series are its Taylor coefficients
 
-Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$ with positive radius of convergence $R$ (possibly $R = \infty$), and let $f(z) = \sum_{k \ge 0} c_k (z - z_0)^k$ on the disc $\{z \in \mathbb{C} : |z - z_0| < R\}$; applying termwise differentiation repeatedly, $f$ has complex derivatives $f^{(k)}$ of every order on this disc. Then for every $k \ge 0$,
+Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$ with positive radius of convergence $R$ (possibly $R = \infty$), and let $f(z) = \sum_{k \ge 0} c_k (z - z_0)^k$ on the disc $\{z \in \mathbb{C} : |z - z_0| < R\}$. Its complex derivatives $f^{(k)}$ of all orders exist on this disc. Then for every $k \ge 0$,
 
 $$
 c_k = \frac{f^{(k)}(z_0)}{k!},
@@ -12,11 +12,11 @@ where $f^{(0)} = f$.
 
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Radius of convergence of a complex power series](radius-of-convergence.md)
-- [Power series are holomorphic and differentiate term by term](holomorphy-and-termwise-differentiation-of-a-power-series.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
 
 ## Proof depends on
 
-- [Power series are holomorphic and differentiate term by term](holomorphy-and-termwise-differentiation-of-a-power-series.md)
+- [Termwise differentiation of a complex power series](holomorphy-and-termwise-differentiation-of-a-power-series.md)
 
 ## Sources
 

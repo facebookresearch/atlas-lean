@@ -14,6 +14,8 @@ $$
 ## Proof depends on
 
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
+- [Tail of a geometric series](../../convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): summability of the majorizing tail.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the majorant step.
 
 ## Sources
 

@@ -1,26 +1,27 @@
-# Power series are holomorphic and differentiate term by term
+# Termwise differentiation of a complex power series
 
 Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$ whose radius of convergence $R$ satisfies $R > 0$ (possibly $R = \infty$), let $D = \{z \in \mathbb{C} : |z - z_0| < R\}$ ($D = \mathbb{C}$ when $R = \infty$), and let $f(z) = \sum_{k \ge 0} c_k (z - z_0)^k$ for $z \in D$. Then:
 
-1. $f$ is holomorphic on $D$, that is, complex differentiable at every point of $D$;
-2. for every $z \in D$, the series $\sum_{k \ge 1} k\,c_k (z - z_0)^{k-1}$ converges and
+1. for every $z \in D$, the series $\sum_{k \ge 1} k\,c_k (z - z_0)^{k-1}$ converges and
 
     $$
     f'(z) = \sum_{k \ge 1} k\,c_k (z - z_0)^{k-1} ;
     $$
 
-3. the power series $\sum_{k \ge 1} k\,c_k (z - z_0)^{k-1}$ also has radius of convergence $R$.
+2. the power series $\sum_{k \ge 1} k\,c_k (z - z_0)^{k-1}$ also has radius of convergence $R$.
 
 ## Depends on
 
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Radius of convergence of a complex power series](radius-of-convergence.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
 
 ## Proof depends on
 
-- [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
-- [Termwise differentiation of locally normally convergent holomorphic series](../../convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
+- [Holomorphy of the sum of a power series](holomorphy-of-the-sum-of-a-power-series.md)
+- [Termwise integration of a power series along a path](termwise-integration-of-a-power-series-along-a-path.md): interchange on an interior circle.
+- [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md): for the comparison of radii.
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.1 (§8.1, p. 120) and Theorem 8.1.2 (§8.1, p. 121), <https://matthbeck.github.io/papers/complex.pdf>.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 8.1.2 (§8.1, p. 121), <https://matthbeck.github.io/papers/complex.pdf>.

@@ -6,10 +6,13 @@ Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \
 
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Radius of convergence of a complex power series](radius-of-convergence.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
+- [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): applied to the continuous partial sums on a smaller closed disc.
 
 ## Sources
 

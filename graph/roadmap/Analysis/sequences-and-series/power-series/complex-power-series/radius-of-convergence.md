@@ -1,11 +1,13 @@
 # Radius of convergence of a complex power series
 
-Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$. Its radius of convergence is the $R$, a real number $R \ge 0$ or $R = \infty$, given by the [existence of the radius of convergence](existence-of-the-radius-of-convergence.md): the series converges absolutely when $|z - z_0| < R$, converges absolutely and uniformly on each closed disc $\{|z - z_0| \le r\}$ with $r < R$, and diverges when $|z - z_0| > R$. Its region of convergence is the open disc $\{z \in \mathbb{C} : |z - z_0| < R\}$, which is all of $\mathbb{C}$ when $R = \infty$ and empty when $R = 0$.
+Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$. Its radius of convergence is the $R$, a real number $R \ge 0$ or $R = \infty$, characterized as follows: the series converges absolutely when $|z - z_0| < R$, converges absolutely and uniformly on each closed disc $\{|z - z_0| \le r\}$ with $r < R$, and diverges when $|z - z_0| > R$. Its region of convergence is the open disc $\{z \in \mathbb{C} : |z - z_0| < R\}$, which is all of $\mathbb{C}$ when $R = \infty$ and empty when $R = 0$.
 
 ## Depends on
 
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
+- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
 
 ## Proof depends on
 

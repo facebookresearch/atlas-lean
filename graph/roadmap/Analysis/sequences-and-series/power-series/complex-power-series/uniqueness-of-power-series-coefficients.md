@@ -11,6 +11,7 @@ Then $c_k = d_k$ for every $k \ge 0$.
 ## Depends on
 
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
 
 ## Proof depends on
 
