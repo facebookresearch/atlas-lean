@@ -11,7 +11,7 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 ## Proof depends on
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
-- [Good two-diagonal blue quadrangles have at least two good corners](good-two-quadrangles-have-two-good-vertices.md)
+- [A good blue quadrangle with two red diagonals has at least two good corners](good-blue-quadrangles-have-two-good-corners.md)
 - [Nonnegative charge on large blue faces after Step 3](nonnegative-charge-on-large-blue-faces.md)
 
 ## Expansion
