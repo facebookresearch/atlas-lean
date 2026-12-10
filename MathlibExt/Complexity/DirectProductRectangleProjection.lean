@@ -20,11 +20,11 @@ namespace MathlibExt.Computability.CommunicationComplexity
 open Finset
 open scoped BigOperators
 
-/-- **A dense monochromatic projection of a product cover.** Suppose $L$ rectangles cover
-$k$ copies of a communication problem, with each coordinate's output fixed throughout each
+/-- **A dense monochromatic projection of a product cover.** Suppose $L\ge1$ rectangles cover
+$k\ge1$ copies of a communication problem, with each coordinate's output fixed throughout each
 rectangle. For any test set of input pairs, some monochromatic rectangle of the original
 problem captures $m$ of its pairs, where $L m^k$ is at least the $k$th power of the test-set
-size. This includes a protocol cover with $L\leq 2^c$ for communication cost $c$.
+size.
 
 Source: A. Rao and A. Yehudayoff,
 [*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
