@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/DeepPowerSumCongruences/Newton.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8939d6f9bbbf0de63a574751ab411b97bfa534934531a6f95a0008dcd3c2d275", "rationale": "The definitions polyElemSymm and polyPowerSum, their elementary lemmas and docstrings, and the statement and docstring of Proposition 12 were moved from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean. The proof of Proposition 12 and its private Euler-factor and logarithmic-derivative lemmas were written for this module."}
+  ]
+}

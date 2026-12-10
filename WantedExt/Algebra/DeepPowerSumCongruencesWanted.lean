@@ -26,6 +26,7 @@ public import MathlibExt.Algebra.DeepPowerSumCongruences.DVRMaximalIdeal
 public import MathlibExt.Algebra.DeepPowerSumCongruences.DVRMaximalIdealPow
 public import MathlibExt.Algebra.DeepPowerSumCongruences.Moebius
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PadicInt
+public import MathlibExt.Algebra.DeepPowerSumCongruences.Newton
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClassDisjointProduct
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionIntegrality
@@ -87,104 +88,6 @@ theorem DividedPowers.isDividedPowerIdeal {A : Type*} [CommRing A] {I : Ideal A}
     (hI : DividedPowers I) : IsDividedPowerIdeal I := by
   intro a ha k hk
   exact ⟨hI.dpow k a, hI.dpow_mem (by omega) ha, (hI.factorial_mul_dpow_eq_pow ha).symm⟩
-
-/-- **Elementary symmetric functions of a polynomial.** Let $P$ be a polynomial of degree $d$ over
-a commutative ring, with $d = 0$ for $P = 0$. For a natural number $n$, $e_n(P)$ is $(-1)^n$ times
-the coefficient of $X^{d - n}$ in $P$ if $n \le d$, and $0$ if $n > d$. In particular
-$e_0(P) = 1$ when $P$ is monic.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
-noncomputable def polyElemSymm {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) : A :=
-  if n ≤ P.natDegree then (-1) ^ n * P.coeff (P.natDegree - n) else 0
-
-/-- **The zeroth elementary symmetric function of a monic polynomial.** For every monic
-polynomial $P$ over a commutative ring, $e_0(P) = 1$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
-theorem polyElemSymm_zero {A : Type*} [CommRing A] {P : A[X]} (hP : P.Monic) :
-    polyElemSymm P 0 = 1 := by
-  simp [polyElemSymm, hP.coeff_natDegree]
-
-/-- **Elementary symmetric functions vanish above the degree.** Let $P$ be a polynomial of degree
-$d$ over a commutative ring, with $d = 0$ for $P = 0$. Then $e_n(P) = 0$ for every $n > d$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
-theorem polyElemSymm_of_natDegree_lt {A : Type*} [CommRing A] {P : A[X]} {n : ℕ}
-    (h : P.natDegree < n) : polyElemSymm P n = 0 := by
-  simp [polyElemSymm, Nat.not_le.mpr h]
-
-/-- **Power sums of a polynomial.** For a polynomial $P$ over a commutative ring $A$, with
-elementary symmetric functions $e_i = e_i(P)$, the power sums $p_n = p_n(P) \in A$ are defined
-recursively: $p_0$ is the degree of $P$ as a natural number ($0$ for $P = 0$), and for
-$n \ge 1$ Newton's identity holds:
-
-$$p_n = \sum_{i=1}^{n-1} (-1)^{i-1} e_i\, p_{n-i} + (-1)^{n-1} n\, e_n.$$
-
-If $P$ is monic and $P = (X - \alpha_1) \cdots (X - \alpha_d)$, then
-$p_n = \alpha_1^n + \cdots + \alpha_d^n$ for every $n$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Sections 2.1 and 3.2 (Newton's identities,
-Macdonald I.2.11'). -/
-noncomputable def polyPowerSum {A : Type*} [CommRing A] (P : A[X]) : ℕ → A
-  | 0 => P.natDegree
-  | n + 1 => (-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
-      ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i)
-  decreasing_by omega
-
-/-- **The zeroth power sum of a polynomial is its degree.** For every polynomial $P$ over a
-commutative ring $A$, the power sum $p_0(P)$ equals the degree of $P$ as a natural number
-(taken to be $0$ for $P = 0$), viewed as an element of $A$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
-theorem polyPowerSum_zero {A : Type*} [CommRing A] (P : A[X]) :
-    polyPowerSum P 0 = P.natDegree := by
-  rw [polyPowerSum]
-
-/-- **The first power sum is the first elementary symmetric function.** For every polynomial $P$
-over a commutative ring, $p_1(P) = e_1(P)$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
-theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
-    polyPowerSum P 1 = polyElemSymm P 1 := by
-  rw [polyPowerSum]
-  simp
-
-/-- **Newton's recurrence for the power sums of a polynomial.** For every polynomial $P$ over a
-commutative ring and every $n \ge 0$, writing $e_i = e_i(P)$ and $p_i = p_i(P)$ for the
-elementary symmetric functions and power sums of $P$,
-
-$$p_{n+1} = (-1)^n (n+1)\, e_{n+1} + \sum_{i=0}^{n-1} (-1)^i e_{i+1}\, p_{n-i}.$$
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
-theorem polyPowerSum_succ {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
-    polyPowerSum P (n + 1) = (-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
-      ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i) := by
-  rw [polyPowerSum]
-
-/-- **Congruent elementary symmetric functions give deep power-sum congruences.** Let $p$ be a
-prime and let $A$ be a commutative ring without additive torsion in which every natural number
-not divisible by $p$ is a unit (a torsion-free $\mathbb{Z}_{(p)}$-algebra). Let
-$\mathfrak{a}$ be a divided-power ideal of $A$, let $P, Q \in A[X]$ be monic and let $N \ge 1$;
-write $e_n$ and $p_n$ for the elementary symmetric functions and power sums of a polynomial.
-If $e_n(P) - e_n(Q) \in \mathfrak{a}$ for every $n$ with $1 \le n \le N$, then there is
-$c \in \mathfrak{a}$ with $p_N(P) - p_N(Q) = N c$, that is,
-$p_N(P) \equiv p_N(Q) \pmod{N \mathfrak{a}}$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 12 (`integers-2024-A46-prop-12`). -/
-public theorem_wanted polyPowerSum_sub_mem_of_polyElemSymm_sub_mem {p : ℕ} [Fact p.Prime]
-    {A : Type*} [CommRing A] [IsAddTorsionFree A] (hA : ∀ n : ℕ, ¬ p ∣ n → IsUnit (n : A))
-    {I : Ideal A} (hI : IsDividedPowerIdeal I) {P Q : A[X]} (hP : P.Monic) (hQ : Q.Monic)
-    {N : ℕ} (hN : 1 ≤ N)
-    (h : ∀ n, 1 ≤ n → n ≤ N → polyElemSymm P n - polyElemSymm Q n ∈ I) :
-    ∃ c ∈ I, polyPowerSum P N - polyPowerSum Q N = (N : A) * c
 
 /-- **Power-sum congruences imply elementary symmetric congruences.** Let $p$ be a prime and $A$ a
 torsion-free commutative ring in which every natural number not divisible by $p$ is a unit (a
