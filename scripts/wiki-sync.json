@@ -62022,6 +62022,7 @@
 "Domains.Biology.Biophysics.WholeBodyPotassium.Variant": "79bea0689410da44",
 "Domains.Biology.Biophysics.WholeBodyPotassium.flowsAt": "e909e447cb4d4481",
 "Domains.Biology.Biophysics.WholeBodyPotassium.rhs": "38d991b4eca57bb5",
+"Domains.Biology.Biophysics.WormLikeChainIntegralNormEndToEndSq.integral_norm_endToEnd_sq": "b661b6dbcac7e7bf",
 "Domains.Biology.BoltzmannFluxDistribution.exists_boltzmannFluxDistribution": "cbf878ea6521c8bc",
 "Domains.Biology.CancerGenomics.AcquiredResistance.acquisitionProb": "d529c157484112d3",
 "Domains.Biology.CancerGenomics.AcquiredResistance.acquisitionProb_spec": "a5d1ee1af7766cd4",
