@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/InterRegular.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4aac86b15d4c5d3abdcd4fe4cedb2951191a86126b32c5578a5090ecfadf8e26", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proof refactor — factor out main-rule production step in InterRegular (quality pass); no statement or docstring changes.", "upstream_sha256": "1c94aaccc0e022d79339abdcd2d1784c2e9e67fa3b63740309f248209ee8b1a9"}
+  ]
+}
