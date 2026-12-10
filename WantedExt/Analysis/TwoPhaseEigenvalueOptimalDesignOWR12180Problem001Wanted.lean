@@ -31,7 +31,7 @@ namespace MathlibExt.Analysis.TwoPhaseEigenvalueOptimalDesignOWR12180Problem001W
 Source: A. Laurain (with C. Conca and R. Mahadevan), in Mini-Workshop: Geometries, Shapes and
 Topologies in PDE-based Applications, Oberwolfach Reports 9 (2012), no. 4 (Report 57/2012), pp.
 3407-3408, DOI 10.4171/OWR/2012/57. UnsolvedMath record UM-30002244 (`OWR-12180-001`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `λ` is the infimum of the Rayleigh quotient `∫ σ |∇u|² / ∫ u²` over nonzero smooth functions with
 compact support in `Ω`; they are dense in `H¹₀(Ω)` and the quotient is continuous there for bounded

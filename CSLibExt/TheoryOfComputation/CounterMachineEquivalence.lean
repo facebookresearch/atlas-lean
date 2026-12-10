@@ -48,16 +48,16 @@ open Cslib.Decidability
 
 /-! ### Structured register programs -/
 
-/-- Structured register programs: increment, saturating decrement, sequencing, and a loop that
-runs its body while a register is nonzero. -/
-private inductive Cmd where
+-- Structured register programs: increment, saturating decrement, sequencing, and a loop that
+-- runs its body while a register is nonzero.
+inductive Cmd where
   | inc : ℕ → Cmd
   | dec : ℕ → Cmd
   | seq : Cmd → Cmd → Cmd
   | loop : ℕ → Cmd → Cmd
 
-/-- Terminating runs of structured register programs, from initial to final registers. -/
-private inductive Exec : Cmd → (ℕ → ℕ) → (ℕ → ℕ) → Prop
+-- Terminating runs of structured register programs, from initial to final registers.
+inductive Exec : Cmd → (ℕ → ℕ) → (ℕ → ℕ) → Prop
   | inc (r : ℕ) (R : ℕ → ℕ) : Exec (.inc r) R (Function.update R r (R r + 1))
   | dec (r : ℕ) (R : ℕ → ℕ) : Exec (.dec r) R (Function.update R r (R r - 1))
   | seq {c d : Cmd} {R S T : ℕ → ℕ} : Exec c R S → Exec d S T → Exec (.seq c d) R T
@@ -65,29 +65,30 @@ private inductive Exec : Cmd → (ℕ → ℕ) → (ℕ → ℕ) → Prop
   | loopStep {r : ℕ} {c : Cmd} {R S T : ℕ → ℕ} :
       R r ≠ 0 → Exec c R S → Exec (.loop r c) S T → Exec (.loop r c) R T
 
-/-- Number of counter-machine instructions of the layout of a structured program. -/
-private def Cmd.len : Cmd → ℕ
+-- Number of counter-machine instructions of the layout of a structured program.
+def Cmd.len : Cmd → ℕ
   | .inc _ => 1
   | .dec _ => 1
   | .seq c d => c.len + d.len
   | .loop _ c => c.len + 2
 
-/-- A strict upper bound on the registers a structured program mentions. -/
-private def Cmd.bound : Cmd → ℕ
+-- A strict upper bound on the registers a structured program mentions.
+def Cmd.bound : Cmd → ℕ
   | .inc r => r + 1
   | .dec r => r + 1
   | .seq c d => max c.bound d.bound
   | .loop r c => max (r + 1) c.bound
 
-/-- Layout of a structured program as counter-machine instructions placed at offset `o`, using
-register `z` (assumed to hold `0`) for unconditional jumps. -/
-private def Cmd.compile (z : ℕ) : Cmd → ℕ → List CounterInstr
+-- Layout of a structured program as counter-machine instructions placed at offset `o`, using
+-- register `z` (assumed to hold `0`) for unconditional jumps.
+def Cmd.compile (z : ℕ) : Cmd → ℕ → List CounterInstr
   | .inc r, _ => [.inc r]
   | .dec r, _ => [.dec r]
   | .seq c d, o => Cmd.compile z c o ++ Cmd.compile z d (o + c.len)
   | .loop r c, o => .jz r (o + c.len + 2) :: (Cmd.compile z c (o + 1) ++ [.jz z o])
 
-private theorem Cmd.length_compile (z : ℕ) :
+-- The layout of a structured program has `Cmd.len` instructions.
+theorem Cmd.length_compile (z : ℕ) :
     ∀ (c : Cmd) (o : ℕ), (Cmd.compile z c o).length = c.len
   | .inc _, _ => rfl
   | .dec _, _ => rfl
@@ -96,7 +97,8 @@ private theorem Cmd.length_compile (z : ℕ) :
   | .loop r c, o => by
     simp [Cmd.compile, Cmd.len, Cmd.length_compile z c]
 
-private theorem Exec.eq_of_bound_le {c : Cmd} {R S : ℕ → ℕ} (h : Exec c R S) {j : ℕ}
+-- A run leaves the registers from `Cmd.bound` on unchanged.
+theorem Exec.eq_of_bound_le {c : Cmd} {R S : ℕ → ℕ} (h : Exec c R S) {j : ℕ}
     (hj : c.bound ≤ j) : S j = R j := by
   induction h with
   | inc r R =>
@@ -113,15 +115,16 @@ private theorem Exec.eq_of_bound_le {c : Cmd} {R S : ℕ → ℕ} (h : Exec c R 
     simp only [Cmd.bound, max_le_iff] at hj ih₂
     rw [ih₂ hj, ih₁ hj.2]
 
-private theorem counterExecN_add (prog : List CounterInstr) (a b : ℕ) (s : CounterState) :
+-- Running `a + b` steps runs `a` steps and then `b`.
+theorem counterExecN_add (prog : List CounterInstr) (a b : ℕ) (s : CounterState) :
     counterExecN prog (a + b) s = counterExecN prog b (counterExecN prog a s) := by
   simp only [counterExecN, Nat.add_comm a b, Function.iterate_add_apply]
 
 private theorem counterExecN_one (prog : List CounterInstr) (s : CounterState) :
     counterExecN prog 1 s = counterStep prog s := rfl
 
-/-- A terminating run of a structured program is simulated by its layout. -/
-private theorem Exec.run {z : ℕ} {prog : List CounterInstr} {c : Cmd} {R S : ℕ → ℕ}
+-- A terminating run of a structured program is simulated by its layout.
+theorem Exec.run {z : ℕ} {prog : List CounterInstr} {c : Cmd} {R S : ℕ → ℕ}
     (h : Exec c R S) : ∀ {o : ℕ}, c.bound ≤ z → R z = 0 →
       (∀ i < c.len, prog[o + i]? = (Cmd.compile z c o)[i]?) →
       ∃ t, counterExecN prog t ⟨o, R⟩ = ⟨o + c.len, S⟩ := by
@@ -335,10 +338,10 @@ private theorem exec_seqFin {B : ℕ} {Q : (ℕ → ℕ) → Prop} :
 
 /-! ### Computing the basis functions -/
 
-/-- `f` is computed by structured programs: for any input registers `inp`, output register `out`
-and bound `b` above both, some program, run on registers holding a vector `v` in `inp` with
-`y ∈ f v`, terminates with `y` in `out` and every other register below `b` unchanged. -/
-private def Computes {n : ℕ} (f : List.Vector ℕ n →. ℕ) : Prop :=
+-- `f` is computed by structured programs: for any input registers `inp`, output register `out`
+-- and bound `b` above both, some program, run on registers holding a vector `v` in `inp` with
+-- `y ∈ f v`, terminates with `y` in `out` and every other register below `b` unchanged.
+def Computes {n : ℕ} (f : List.Vector ℕ n →. ℕ) : Prop :=
   ∀ (inp : Fin n → ℕ) (out b : ℕ), (∀ i, inp i < b) → out < b →
     ∃ c : Cmd, ∀ (R : ℕ → ℕ) (y : ℕ), y ∈ f (List.Vector.ofFn fun i ↦ R (inp i)) →
       ∃ S, Exec c R S ∧ S out = y ∧ ∀ j < b, j ≠ out → S j = R j
@@ -529,7 +532,8 @@ private theorem computes_rfind {n : ℕ} {f : List.Vector ℕ (n + 1) → ℕ}
   · rw [h₅o, h₄o, h₄j _ (by omega), h₃b, Nat.zero_add]
   · rw [h₅j j (by omega) hjo, h₄j j hjo, h₃j j hj]
 
-private theorem computes_of_primrec' {n : ℕ} {f : List.Vector ℕ n → ℕ} (hf : Nat.Primrec' f) :
+-- Every primitive recursive function is computed by structured programs.
+theorem computes_of_primrec' {n : ℕ} {f : List.Vector ℕ n → ℕ} (hf : Nat.Primrec' f) :
     Computes fun v ↦ Part.some (f v) := by
   induction hf with
   | zero => exact computes_zero
@@ -579,16 +583,17 @@ private theorem counterDecidable_of_computablePred {P : ℕ → Prop} (hP : Comp
 
 /-! ### From counter machines to computability -/
 
-/-- The register an instruction mentions. -/
-private def instrReg : CounterInstr → ℕ
+-- The register an instruction mentions.
+def instrReg : CounterInstr → ℕ
   | .inc r => r
   | .dec r => r
   | .jz r _ => r
 
-/-- A strict upper bound on the registers a program mentions, and at least `1`. -/
-private def regBound (prog : List CounterInstr) : ℕ := (prog.map instrReg).sum + 1
+-- A strict upper bound on the registers a program mentions, and at least `1`.
+def regBound (prog : List CounterInstr) : ℕ := (prog.map instrReg).sum + 1
 
-private theorem instrReg_lt {prog : List CounterInstr} {ins : CounterInstr} (h : ins ∈ prog) :
+-- Every instruction of a program mentions a register below `regBound`.
+theorem instrReg_lt {prog : List CounterInstr} {ins : CounterInstr} (h : ins ∈ prog) :
     instrReg ins < regBound prog :=
   Nat.lt_succ_of_le (List.single_le_sum (fun _ _ ↦ Nat.zero_le _) _ (List.mem_map_of_mem h))
 

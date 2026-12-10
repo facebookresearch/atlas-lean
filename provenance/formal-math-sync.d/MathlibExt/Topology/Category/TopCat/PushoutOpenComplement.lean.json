@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/Category/TopCat/PushoutOpenComplement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5e4e3d9f4bc4cffa6514289737193b1bd4348ad2f4f41cddbf5159851e76ce07", "rationale": "Relative to the recorded immutable body of MathlibExt/Topology/Category/TopCat/PushoutOpenComplement.lean at 9a495da20622876d4a72852b4de7e0921e976bc0: Meta header and mathematical arbitrary-leg pushout documentation. Factor one private EqvGen invariant, reuse native cocone uniqueUpToIso, use notMem names; no attaching-leg injectivity premise is added. The historical source fingerprint is kept; the published hash records these adapted bytes. Also: move the three arbitrary-leg Type pushout outside-range laws and their existing private EqvGen proofs into the canonical category-theory Types/PushoutOutsideRange module, preserving every statement and proof token and importing that provider for the unchanged topological complement proofs.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "970327fa658fe925eb3dee8f3813b94952962837f36484645ca151b6a7edc088"}
-  ]
-}

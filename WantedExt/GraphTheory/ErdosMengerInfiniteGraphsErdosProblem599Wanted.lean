@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.ErdosMengerInfiniteGraphsErdosProblem599Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #599, https://www.erdosproblems.com/599 (status
-PROVED). UnsolvedMath record UM-30006946 (`EP-599`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006946 (`EP-599`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The family is indexed by a type `ι`; path `i` is a `Walk.IsPath` from `a i ∈ A` to `b i ∈ B`,
 distinct paths have disjoint vertex sets, `S` lies on the paths and meets each in exactly one

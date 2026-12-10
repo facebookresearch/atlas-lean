@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.QuasiFiniteCentralElementsKourovka9Problem82Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.82 (V. P.
-Shunkov). UnsolvedMath record UM-00700615 (`KOU-9.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700615 (`KOU-9.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Quasi-finite: `G` infinite and every proper subgroup finite. The target is the "if and only if" for
 every element; the Archive does not say which direction fails.
