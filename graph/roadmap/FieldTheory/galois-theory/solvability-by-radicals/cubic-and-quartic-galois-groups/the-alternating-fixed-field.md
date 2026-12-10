@@ -20,7 +20,10 @@ $$
 ## Proof depends on
 
 - [Galois automorphisms and the product of root differences](root-differences-under-automorphisms.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md)
+
+## Expansion
+
+The proof also uses the Galois correspondence for finite Galois extensions (Milne, proof of Corollary 4.2(b), p. 48); see [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md).
 
 ## Related results
 

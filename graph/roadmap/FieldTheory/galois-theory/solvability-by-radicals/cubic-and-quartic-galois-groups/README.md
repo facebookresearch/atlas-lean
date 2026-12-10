@@ -2,7 +2,7 @@
 
 - [Galois group of a polynomial](galois-group-of-a-polynomial.md)
 - [The roots of an irreducible polynomial form one Galois orbit](transitivity-on-roots.md)
-- [The discriminant of a cubic from its coefficients](cubic-coefficient-discriminant.md)
+- [The discriminant of a cubic from its coefficients](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/cubic-coefficient-discriminant.md)
 - [Galois automorphisms and the product of root differences](root-differences-under-automorphisms.md)
 - [The discriminant detects even Galois permutations](the-alternating-fixed-field.md)
 - [Discriminant test for the Galois group of an irreducible cubic](galois-group-of-an-irreducible-cubic.md)
