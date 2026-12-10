@@ -311,29 +311,27 @@ theorem l1Norm_truncZ1_le {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i)
     l1Norm R (truncZ1 Φ k) ≤ l1Norm R Φ :=
   (hasL1Bound_and_l1Norm_truncZ1 hR hΦ k).2
 
+/-- The weighted term `‖coeff m (embedTail a)‖ * polyradiusWeight R m` vanishes for every
+multi-index `m` that is not of the form `Finsupp.cons 0 x`. -/
+private theorem norm_coeff_embedTail_mul_eq_zero (R : Fin (n + 1) → ℝ)
+    (a : MvPowerSeries (Fin n) ℂ) :
+    ∀ m ∉ Set.range (Finsupp.cons 0 : (Fin n →₀ ℕ) → Fin (n + 1) →₀ ℕ),
+      ‖coeff m (embedTail a)‖ * polyradiusWeight R m = 0 := by
+  intro m hm
+  rw [coeff_embedTail, ite_eq_right fun h => hm ⟨Finsupp.tail m, by rw [← h, Finsupp.cons_tail]⟩,
+    norm_zero, zero_mul]
+
 theorem hasL1Bound_embedTail_iff {R : Fin (n + 1) → ℝ} {a : MvPowerSeries (Fin n) ℂ} :
     HasL1Bound R (embedTail a) ↔ HasL1Bound (Fin.tail R) a := by
-  have hsupp : ∀ m ∉ Set.range (Finsupp.cons 0 : (Fin n →₀ ℕ) → Fin (n + 1) →₀ ℕ),
-      ‖coeff m (embedTail a)‖ * polyradiusWeight R m = 0 := by
-    intro m hm
-    rw [coeff_embedTail, ite_eq_right fun h => hm ⟨Finsupp.tail m, by rw [← h, Finsupp.cons_tail]⟩,
-      norm_zero, zero_mul]
-  rw [HasL1Bound, ← (Finsupp.cons_right_injective 0).summable_iff hsupp]
-  refine Eq.to_iff (congrArg Summable (funext fun x => ?_))
-  simp [coeff_embedTail, polyradiusWeight_cons]
+  rw [HasL1Bound, ← (Finsupp.cons_right_injective 0).summable_iff
+    (norm_coeff_embedTail_mul_eq_zero R a)]
+  simp [HasL1Bound, Function.comp_def, coeff_embedTail, polyradiusWeight_cons]
 
 @[simp]
 theorem l1Norm_embedTail (R : Fin (n + 1) → ℝ) (a : MvPowerSeries (Fin n) ℂ) :
     l1Norm R (embedTail a) = l1Norm (Fin.tail R) a := by
-  have hsupp : Function.support (fun m => ‖coeff m (embedTail a)‖ * polyradiusWeight R m) ⊆
-      Set.range (Finsupp.cons 0 : (Fin n →₀ ℕ) → Fin (n + 1) →₀ ℕ) := by
-    intro m hm
-    by_contra h
-    refine hm ?_
-    change ‖coeff m (embedTail a)‖ * polyradiusWeight R m = 0
-    rw [coeff_embedTail, ite_eq_right fun h0 => h ⟨Finsupp.tail m, by rw [← h0, Finsupp.cons_tail]⟩,
-      norm_zero, zero_mul]
-  rw [l1Norm, l1Norm, ← (Finsupp.cons_right_injective 0).tsum_eq hsupp]
+  rw [l1Norm, l1Norm, ← (Finsupp.cons_right_injective 0).tsum_eq
+    (Function.support_subset_iff'.2 (norm_coeff_embedTail_mul_eq_zero R a))]
   exact tsum_congr fun x => by simp [coeff_embedTail, polyradiusWeight_cons]
 
 theorem hasL1Bound_X_zero_pow (R : Fin (n + 1) → ℝ) (k : ℕ) :
@@ -424,6 +422,16 @@ private def divSeq (G L : MvPowerSeries (Fin (n + 1)) ℂ) (k : ℕ) :
   | 0 => 0
   | t + 1 => shiftZ1 (G + divSeq G L k t * L) k
 
+/-- For a polyradius `R` with positive entries and `Φ`, `L` of finite weighted norm for `R`, the
+contraction estimate `‖shiftZ1 (Φ L) k‖_R ≤ (R₀ ^ k)⁻¹ ‖L‖_R ‖Φ‖_R`. -/
+private theorem l1Norm_shiftZ1_mul_le {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R i)
+    {Φ L : MvPowerSeries (Fin (n + 1)) ℂ} (hΦ : HasL1Bound R Φ) (hL : HasL1Bound R L) (k : ℕ) :
+    l1Norm R (shiftZ1 (Φ * L) k) ≤ (R 0 ^ k)⁻¹ * l1Norm R L * l1Norm R Φ := by
+  have hr0 : ∀ i, 0 ≤ R i := fun i => (hR i).le
+  refine (l1Norm_shiftZ1_le hR (hΦ.mul hr0 hL) k).trans ?_
+  rw [mul_assoc, mul_comm (l1Norm R L)]
+  exact mul_le_mul_of_nonneg_left (l1Norm_mul_le hr0 hΦ hL) (inv_nonneg.2 (pow_pos (hR 0) k).le)
+
 /-- **Division by `z₁ᵏ - L`.** For a polyradius `R` with positive entries, if `L` has finite norm
 and `‖L‖_R < R₀ ^ k`, every `G` of finite norm can be written as `G = Q (z₁ᵏ - L) + r` with `Q` and
 `r` of finite norm and `r` of degree `< k` in `z₁`. -/
@@ -438,9 +446,7 @@ theorem exists_division_of_l1Norm_lt {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < 
   set θ : ℝ := ρ⁻¹ * l1Norm R L
   set C : ℝ := ρ⁻¹ * l1Norm R G
   have hθ0 : 0 ≤ θ := mul_nonneg (inv_nonneg.2 hρ.le) (l1Norm_nonneg hr0 L)
-  have hθ1 : θ < 1 := by
-    rw [inv_mul_lt_iff₀ hρ, mul_one]
-    exact hsmall
+  have hθ1 : θ < 1 := (inv_mul_lt_one₀ hρ).2 hsmall
   have hC : 0 ≤ C := mul_nonneg (inv_nonneg.2 hρ.le) (l1Norm_nonneg hr0 G)
   set u := divSeq G L k
   have hu : ∀ t, HasL1Bound R (u t) := by
@@ -448,12 +454,6 @@ theorem exists_division_of_l1Norm_lt {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < 
     induction t with
     | zero => exact hasL1Bound_zero R
     | succ t ih => exact (HasL1Bound.shiftZ1 hR (hG.add hr0 (ih.mul hr0 hL)) k)
-  have hshift : ∀ {Φ : MvPowerSeries (Fin (n + 1)) ℂ}, HasL1Bound R Φ →
-      l1Norm R (shiftZ1 (Φ * L) k) ≤ θ * l1Norm R Φ := fun {Φ} hΦ => by
-    refine (l1Norm_shiftZ1_le hR (hΦ.mul hr0 hL) k).trans ?_
-    calc ρ⁻¹ * l1Norm R (Φ * L) ≤ ρ⁻¹ * (l1Norm R Φ * l1Norm R L) :=
-          mul_le_mul_of_nonneg_left (l1Norm_mul_le hr0 hΦ hL) (inv_nonneg.2 hρ.le)
-      _ = θ * l1Norm R Φ := by ring
   have hdiff : ∀ t, l1Norm R (u (t + 1) - u t) ≤ C * θ ^ t := by
     intro t
     induction t with
@@ -466,7 +466,7 @@ theorem exists_division_of_l1Norm_lt {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < 
         congr 1
         ring
       rw [hstep]
-      refine (hshift ((hu _).sub hr0 (hu _))).trans ?_
+      refine (l1Norm_shiftZ1_mul_le hR ((hu (t + 1)).sub hr0 (hu t)) hL k).trans ?_
       calc θ * l1Norm R (u (t + 1) - u t) ≤ θ * (C * θ ^ t) :=
             mul_le_mul_of_nonneg_left ih hθ0
         _ = C * θ ^ (t + 1) := by ring
@@ -496,7 +496,7 @@ theorem exists_division_of_l1Norm_lt {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < 
       (HasL1Bound.shiftZ1 hR (((hu t).sub hr0 hQ).mul hr0 hL) k)).trans ?_
     calc l1Norm R (Q - u (t + 1)) + l1Norm R (shiftZ1 ((u t - Q) * L) k)
         ≤ C * θ ^ (t + 1) / (1 - θ) + θ * (C * θ ^ t / (1 - θ)) :=
-          add_le_add h1 ((hshift ((hu t).sub hr0 hQ)).trans
+          add_le_add h1 ((l1Norm_shiftZ1_mul_le hR ((hu t).sub hr0 hQ) hL k).trans
             (mul_le_mul_of_nonneg_left h2 hθ0))
       _ = 2 * C / (1 - θ) * θ ^ (t + 1) := by field_simp; ring
       _ ≤ 2 * C / (1 - θ) * θ ^ t :=
@@ -530,14 +530,9 @@ theorem eq_zero_of_mul_X_pow_sub_eq {R : Fin (n + 1) → ℝ} (hR : ∀ i, 0 < R
     simp only [shiftZ1_mul_X_pow, shiftZ1_add, shiftZ1_eq_zero_of_z1Coeff_eq_zero hB,
       zero_add] at h2
     exact h2
-  have hle : l1Norm R A ≤ (R 0 ^ k)⁻¹ * l1Norm R L * l1Norm R A := by
-    conv_lhs => rw [hfix]
-    refine (l1Norm_shiftZ1_le hR (hA.mul hr0 hL) k).trans ?_
-    rw [mul_assoc, mul_comm (l1Norm R L)]
-    exact mul_le_mul_of_nonneg_left (l1Norm_mul_le hr0 hA hL) (inv_nonneg.2 hρ.le)
-  have hθ : (R 0 ^ k)⁻¹ * l1Norm R L < 1 := by
-    rw [inv_mul_lt_iff₀ hρ, mul_one]
-    exact hsmall
+  have hle : l1Norm R A ≤ (R 0 ^ k)⁻¹ * l1Norm R L * l1Norm R A :=
+    (congrArg (l1Norm R) hfix).le.trans (l1Norm_shiftZ1_mul_le hR hA hL k)
+  have hθ : (R 0 ^ k)⁻¹ * l1Norm R L < 1 := (inv_mul_lt_one₀ hρ).2 hsmall
   have hzero : l1Norm R A = 0 := by
     by_contra hne
     have hpos : 0 < l1Norm R A := lt_of_le_of_ne (l1Norm_nonneg hr0 A) (Ne.symm hne)

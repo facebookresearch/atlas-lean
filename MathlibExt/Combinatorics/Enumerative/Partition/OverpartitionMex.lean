@@ -90,16 +90,22 @@ Journal of Integer Sequences 27 (2024), Article 24.7.1, Definition of `D_3(n)`.
 public theorem D3_two : D3 2 = 6 := by
   decide
 
+/-- The number of overpartitions of `n` is the sum, over the partitions `p` of `n`, of
+`2 ^ k`, where `k` is the number of distinct part sizes of `p`. -/
+private theorem overpartitionCount_eq_sum (n : ℕ) :
+    overpartitionCount n = ∑ p : Nat.Partition n, 2 ^ p.parts.toFinset.card := by
+  unfold overpartitionCount Nat.Overpartition.instFintype
+  rw [Fintype.ofEquiv_card, Fintype.card_sigma]
+  simp
+
 namespace sigmaMexOverpartition_parity
 
 open Finset
 
 private theorem count_even {n : ℕ} (hn : 0 < n) : overpartitionCount n ≡ 0 [MOD 2] := by
-  unfold overpartitionCount Nat.Overpartition.instFintype
-  rw [Fintype.ofEquiv_card, Fintype.card_sigma]
+  rw [overpartitionCount_eq_sum]
   apply Nat.ModEq.sum_zero
   intro p _
-  rw [Fintype.card_coe, card_powerset]
   apply Nat.modEq_zero_iff_dvd.mpr
   apply dvd_pow_self
   intro h
@@ -110,7 +116,20 @@ private theorem count_even {n : ℕ} (hn : 0 < n) : overpartitionCount n ≡ 0 [
 
 end sigmaMexOverpartition_parity
 
-open sigmaMexOverpartition_parity Finset in
+namespace sigmaMexOverpartition_eq_D3
+
+private def tri (k : ℕ) : ℕ := k * (k + 1) / 2
+
+private theorem tri_strictMono : StrictMono tri := by
+  apply strictMono_nat_of_lt_succ
+  intro k
+  have h : tri (k + 1) = tri k + (k + 1) := by
+    simpa [tri, Nat.mul_comm] using Nat.triangle_succ (k + 1)
+  omega
+
+end sigmaMexOverpartition_eq_D3
+
+open sigmaMexOverpartition_parity sigmaMexOverpartition_eq_D3 Finset in
 /--
 **Parity of the overpartition mex sum.** For an overpartition $\pi$, let
 $\overline{\mathrm{mex}}(\pi)$ be the least positive integer that does not occur among the
@@ -127,13 +146,6 @@ public theorem sigmaMexOverpartition_parity (n : ℕ) (hn : 0 < n) :
       Nat.ModEq 2 (sigmaMexOverpartition 1 n) 1) ∧
     ((¬∃ j : ℕ, n = (j * (j + 1) / 2)) →
       Nat.ModEq 2 (sigmaMexOverpartition 1 n) 0) := by
-  let triangular (k : ℕ) := k * (k + 1) / 2
-  have triangular_strictMono : StrictMono triangular := by
-    apply strictMono_nat_of_lt_succ
-    intro k
-    have h : triangular (k + 1) = triangular k + (k + 1) := by
-      simpa [triangular, Nat.mul_comm] using Nat.triangle_succ (k + 1)
-    omega
   have shifted_count_parity (m : ℕ) :
       (if m ≤ n then overpartitionCount (n - m) else 0) ≡ (if n = m then 1 else 0) [MOD 2] := by
     split_ifs with h heq heq
@@ -142,21 +154,21 @@ public theorem sigmaMexOverpartition_parity (n : ℕ) (hn : 0 < n) :
     · omega
     · rfl
   have hsum : sigmaMexOverpartition 1 n ≡
-      ∑ k ∈ range (n + 1), (if n = triangular k then 1 else 0) [MOD 2] := by
+      ∑ k ∈ range (n + 1), (if n = tri k then 1 else 0) [MOD 2] := by
     rw [← sigmaMexOverpartition_eq_sum_shifted_count n 1 le_rfl, sum_filter]
     simp only [one_mul]
-    exact Nat.ModEq.sum fun k _ => shifted_count_parity (triangular k)
+    exact Nat.ModEq.sum fun k _ => shifted_count_parity (tri k)
   constructor
   · rintro ⟨j | j, hj⟩
     · have : n = 0 := hj.trans (by decide)
       omega
     · have hmem : j + 1 ∈ range (n + 1) := mem_range.mpr
-        (Nat.lt_succ_of_le (hj ▸ triangular_strictMono.id_le (j + 1)))
-      have heq (k : ℕ) : n = triangular k ↔ j + 1 = k := by
-        rw [hj, triangular_strictMono.injective.eq_iff]
+        (Nat.lt_succ_of_le (hj ▸ tri_strictMono.id_le (j + 1)))
+      have heq (k : ℕ) : n = tri k ↔ j + 1 = k := by
+        rw [hj, ← tri, tri_strictMono.injective.eq_iff]
       simpa only [heq, sum_ite_eq, hmem, ite_true] using hsum
   · intro h
-    have hne (k : ℕ) : n ≠ triangular k := fun hk => h ⟨k, hk⟩
+    have hne (k : ℕ) : n ≠ tri k := fun hk => h ⟨k, hk⟩
     simpa only [ite_eq_right (hne _), sum_const_zero] using hsum
 
 namespace sigmaMexOverpartition_eq_D3
@@ -165,15 +177,6 @@ open PowerSeries Finset
 open scoped PowerSeries.WithPiTopology
 
 /-! ### Gauss's triangular series -/
-
-private def tri (k : ℕ) : ℕ := k * (k + 1) / 2
-
-private theorem tri_strictMono : StrictMono tri := by
-  apply strictMono_nat_of_lt_succ
-  intro k
-  have h : tri (k + 1) = tri k + (k + 1) := by
-    simpa [tri, Nat.mul_comm] using Nat.triangle_succ (k + 1)
-  omega
 
 private theorem le_tri (k : ℕ) : k ≤ tri k := tri_strictMono.id_le k
 
@@ -246,11 +249,6 @@ private theorem hasSum_tri {q : ℂ} (hq : ‖q‖ < 1) :
   rw [ramanujanThetaRaw, hz.tsum_eq]
   exact he.even_add_odd ho
 
-private theorem qPochhammerInfRaw_self {a : ℂ} (ha : ‖a‖ < 1) :
-    QPochhammer.qPochhammerInfRaw a a = eulerFunction a := by
-  rw [eulerFunction_eq_tprod ha, QPochhammer.qPochhammerInfRaw]
-  exact tprod_congr fun n => by rw [pow_succ']
-
 private theorem eulerFunction_ne_zero {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
   rw [eulerFunction_eq_tprod h]
   simp_rw [sub_eq_add_neg]
@@ -266,11 +264,10 @@ private theorem eulerFunction_ne_zero {q : ℂ} (h : ‖q‖ < 1) : eulerFunctio
 private theorem gauss_analytic {q : ℂ} (hq : ‖q‖ < 1) :
     ramanujanThetaRaw (q ^ 3) q * eulerFunction q =
       eulerFunction (q ^ 2) * eulerFunction (q ^ 2) := by
-  have hq2 : ‖q ^ 2‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hq two_ne_zero
+  have hq2 : ‖q ^ 2‖ < 1 := by simpa using hq
   have h := (ramanujan_psi_f_chi_eq_qPochhammer q hq).1
-  rw [qPochhammerInfRaw_self hq, qPochhammerInfRaw_self hq2] at h
+  rw [QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq,
+    QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq2] at h
   rw [ramanujanThetaRaw_symm, h, div_mul_cancel₀ _ (eulerFunction_ne_zero hq), sq]
 
 /-! ### From functions on the disk to integer power series -/
@@ -314,32 +311,30 @@ private theorem Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (congrFun hz n)
   simpa [c, sub_eq_zero] using hc
 
-private theorem represents_pentagonal : Represents (pentagonalSeries ℤ) eulerFunction := by
-  intro τ
-  have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  refine (hasSum_eulerFunction_pentagonalSeries lt1).congr_fun fun n ↦ ?_
+/-- For `‖q‖ < 1`, the coefficients of `pentagonalSeries ℤ`, cast to `ℂ`, sum against the
+powers of `q` to `eulerFunction q`. -/
+private theorem hasSum_eulerFunction_pentagonalSeries_int {q : ℂ} (hq : ‖q‖ < 1) :
+    HasSum (fun n : ℕ ↦ ((coeff n (pentagonalSeries ℤ) : ℤ) : ℂ) * q ^ n) (eulerFunction q) := by
+  refine (hasSum_eulerFunction_pentagonalSeries hq).congr_fun fun n ↦ ?_
   congr 1
-  by_cases hn : n ∈ Set.range pentagonal
-  · obtain ⟨m, rfl⟩ := hn
-    simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-  · simp [coeff_pentagonalSeries_eq_zero _ hn]
+  have hℤ := coeff_pentagonalSeries_mul_eq_extend ℤ n fun _ ↦ 1
+  have hℂ := coeff_pentagonalSeries_mul_eq_extend ℂ n fun _ ↦ 1
+  simp only [mul_one] at hℤ hℂ
+  rw [hℤ, hℂ, Function.apply_extend (Int.cast : ℤ → ℂ)]
+  simp [Function.comp_def, Int.coe_negOnePow, Pi.zero_def]
+
+private theorem represents_pentagonal : Represents (pentagonalSeries ℤ) eulerFunction :=
+  fun τ ↦ hasSum_eulerFunction_pentagonalSeries_int (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
 
 private theorem represents_expand_two :
     Represents (expand 2 two_ne_zero (pentagonalSeries ℤ)) (fun q ↦ eulerFunction (q ^ 2)) := by
   intro τ
   have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hk1 : ‖𝕢 τ ^ 2‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) lt1 two_ne_zero
+  have hk1 : ‖𝕢 τ ^ 2‖ < 1 := by simpa using lt1
   have inj : Function.Injective (2 * ·) := mul_right_injective₀ two_ne_zero
   apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hk1).congr_fun fun n ↦ ?_
+  · refine (hasSum_eulerFunction_pentagonalSeries_int hk1).congr_fun fun n ↦ ?_
     simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
   · intro n hn
     have hd : ¬ 2 ∣ n := fun ⟨c, hc⟩ => hn ⟨c, hc.symm⟩
     simp [coeff_expand_of_not_dvd _ _ _ hd]
@@ -369,12 +364,9 @@ end Transfer
 private noncomputable abbrev opSeries : ℤ⟦X⟧ := Nat.Partition.genFun fun _ _ => (2 : ℤ)
 
 private theorem coeff_opSeries (n : ℕ) : coeff n opSeries = overpartitionCount n := by
-  rw [Nat.Partition.coeff_genFun]
-  unfold overpartitionCount Nat.Overpartition.instFintype
-  rw [Fintype.ofEquiv_card, Fintype.card_sigma]
+  rw [Nat.Partition.coeff_genFun, overpartitionCount_eq_sum]
   push_cast
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [Fintype.card_coe, Finset.card_powerset]
   simp [Finsupp.prod, Multiset.toFinsupp_support]
 
 -- Each factor `1 + 2 ∑_{j ≥ 1} X^{mj}` of `opSeries` times `1 - X^m` is `1 + X^m`.

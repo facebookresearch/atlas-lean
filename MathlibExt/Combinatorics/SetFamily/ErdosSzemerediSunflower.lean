@@ -28,8 +28,9 @@ import Mathlib.Tactic.Ring
 See https://www.erdosproblems.com/857 and P. Erdős and E. Szemerédi,
 "Combinatorial properties of systems of sets,"
 Journal of Combinatorial Theory, Series A 24(3) (1978), 308–313.
-UnsolvedMath record id 2345 / EP-857. Proved by Bucić, He and Lee,
-arXiv:2610.26686 (2026), Theorem 1.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-857`, dataset id 2345), CC BY 4.0. Proved by Bucić, He and Lee, arXiv:2610.26686 (2026),
+Theorem 1.
 
 The main theorem `conjecture_holds` gives the eventual exponential bound with a base below two.
 The proof adapts the interpolation and dimension argument of Bucić, He and Lee (Section 3).
