@@ -82,9 +82,9 @@ namespace Domains.Biology.PopulationGenetics.SerialDilutionSelection
 variable {ι : Type*}
 
 /-- **Serial dilution: growth traits.** A structure of three reals: `lag`, `rate` and `yield`,
-written `L`, `r` and `Y`.
+written $L$, $r$ and $Y$.
 
-Source: introduced here, for the lag time `L_k`, growth rate `r_k` and yield `Y_k` of a strain `k`
+Source: introduced here, for the lag time $L_k$, growth rate $r_k$ and yield $Y_k$ of a strain $k$
 of J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read),
 where the yield is the number of cells per unit resource (Materials and Methods, "Model of
 population dynamics"). -/
@@ -96,61 +96,63 @@ structure GrowthTraits where
   /-- The yield `Y`. -/
   yield : ℝ
 
-/-- **Serial dilution: cell count.** For traits `g` and reals `n₀` and `t`,
-`cellCount g n₀ t = n₀ e^{r (t - L)}`, where `r` is the growth rate and `L` the lag time of `g`.
+/-- **Serial dilution: cell count.** For traits `g` and reals $n_0$ and $t$, `cellCount g n₀ t`
+is $n_0 e^{r (t - L)}$, where $r$ is the growth rate and $L$ the lag time of `g`.
 
-Source: introduced here, for the count `N₀ x_k e^{r_k (t_c - L_k)}` of strain `k` in Eq. (1) of
+Source: introduced here, for the count $N_0 x_k e^{r_k (t_c - L_k)}$ of strain $k$ in Eq. (1) of
 J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read), which
-is written there at the saturation time `t_c`, assumed longer than every lag time, with
-`n₀ = N₀ x_k` (Materials and Methods, "Model of population dynamics"). -/
+is written there at the saturation time $t_c$, assumed longer than every lag time, with
+$n_0 = N_0 x_k$ (Materials and Methods, "Model of population dynamics"). -/
 def cellCount (g : GrowthTraits) (n₀ t : ℝ) : ℝ :=
   n₀ * exp (g.rate * (t - g.lag))
 
-/-- **Serial dilution: saturation time.** For reals `R` and `N₀`, and traits `g k` and reals `x k`
-indexed by a finite type, a real `t` is a saturation time when `t` exceeds every lag time
-`(g k).lag` and `∑_k cellCount (g k) (N₀ x_k) t / Y_k = R`, where `Y_k` is the yield of `g k`.
+/-- **Serial dilution: saturation time.** For reals $R$ and $N_0$, and traits `g k` and reals
+`x k` indexed by a finite type, a real $t$ is a saturation time when $t$ exceeds every lag time
+`(g k).lag` and $\sum_k N_k(t) / Y_k = R$, where $N_k(t)$ is `cellCount (g k) (N₀ * x k) t`
+and $Y_k$ is the yield of `g k`.
 
-Source: introduced here, for the saturation time `t_c` of Eq. (1) of J. Lin, M. Manhart and
+Source: introduced here, for the saturation time $t_c$ of Eq. (1) of J. Lin, M. Manhart and
 A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read), which is defined there by
-`∑_k N₀ x_k e^{r_k (t_c - L_k)} / Y_k = R` for an initial amount `R` of resource, a total initial
-population `N₀` and initial frequencies `x_k`, and assumed longer than every lag time (Materials
-and Methods, "Model of population dynamics"). -/
+$\sum_k N_0 x_k e^{r_k (t_c - L_k)} / Y_k = R$ for an initial amount $R$ of resource, a total
+initial population $N_0$ and initial frequencies $x_k$, and assumed longer than every lag time
+(Materials and Methods, "Model of population dynamics"). -/
 def IsSaturationTime [Fintype ι] (R N₀ : ℝ) (g : ι → GrowthTraits) (x : ι → ℝ) (t : ℝ) : Prop :=
   (∀ k, (g k).lag < t) ∧ ∑ k, cellCount (g k) (N₀ * x k) t / (g k).yield = R
 
 /-- **Serial dilution: selection coefficient.** For reals `a k` and `b k` indexed by a type, and
-indices `i` and `j`, `selectionCoeff a b i j = log (b_i / b_j) - log (a_i / a_j)`, where `log y`
-is read as `log |y|` for `y ≠ 0` and as `0` for `y = 0`, and a quotient by `0` as `0`.
+indices $i$ and $j$, `selectionCoeff a b i j` is $\log (b_i / b_j) - \log (a_i / a_j)$, where
+$\log y$ is read as $\log |y|$ for $y \ne 0$ and as $0$ for $y = 0$, and a quotient by $0$ as $0$.
 
 Source: introduced here, for the selection coefficient
-`s_ij = ln (N_i^final / N_j^final) - ln (N_i^initial / N_j^initial)` of Eq. (2) of J. Lin,
-M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read), which is
-defined there for the population sizes of strains `i` and `j` at the beginning and at the end of
-a growth cycle (Materials and Methods, "Model of population dynamics"). -/
+$s_{ij} = \ln(N_i^{\text{fin}} / N_j^{\text{fin}}) - \ln(N_i^{\text{init}} / N_j^{\text{init}})$
+of Eq. (2) of J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the
+version read), which is defined there for the final and initial population sizes of strains $i$
+and $j$, at the end and at the beginning of a growth cycle (Materials and Methods, "Model of
+population dynamics"). -/
 def selectionCoeff (a b : ι → ℝ) (i j : ι) : ℝ :=
   log (b i / b j) - log (a i / a j)
 
 /-- **Serial dilution: effective yield.** For traits `g k` and reals `x k` indexed by a finite
-type, `effectiveYield g x = (∑_k x_k / Y_k)⁻¹`, where `Y_k` is the yield of `g k`, with a quotient
-by `0` and `0⁻¹` read as `0`.
+type, `effectiveYield g x` is $(\sum_k x_k / Y_k)^{-1}$, where $Y_k$ is the yield of `g k`, with
+a quotient by $0$ and $0^{-1}$ read as $0$.
 
-Source: introduced here, for the effective yield `Ȳ = (∑_k x_k / Y_k)⁻¹` of Eq. (4) of J. Lin,
-M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read), which is
-defined there for the frequencies `x_k` of the strains in the current growth cycle (Materials and
-Methods, "Model of population dynamics"). -/
+Source: introduced here, for the effective yield $\bar{Y} = (\sum_k x_k / Y_k)^{-1}$ of Eq. (4) of
+J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read), which
+is defined there for the frequencies $x_k$ of the strains in the current growth cycle (Materials
+and Methods, "Model of population dynamics"). -/
 def effectiveYield [Fintype ι] (g : ι → GrowthTraits) (x : ι → ℝ) : ℝ :=
   (∑ k, x k / (g k).yield)⁻¹
 
 /-- **Selection coefficient over a growth cycle.** For traits `g k` and reals `n k` indexed by a
-type, a real `t`, and indices `i` and `j` with `n i > 0` and `n j > 0`, the selection coefficient
-of the counts `n k` and `cellCount (g k) (n k) t` of `i` against `j` is
-`r_i (t - L_i) - r_j (t - L_j)`, where `r_k` is the growth rate and `L_k` the lag time of `g k`.
+type, a real $t$, and indices $i$ and $j$ with $n_i > 0$ and $n_j > 0$, the selection coefficient
+of the counts `n k` and `cellCount (g k) (n k) t` of $i$ against $j$ is
+$r_i (t - L_i) - r_j (t - L_j)$, where $r_k$ is the growth rate and $L_k$ the lag time of `g k`.
 
 Source: J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version
 read), Materials and Methods, "Model of population dynamics", Eq. (2), stated there for the
-initial counts `N₀ x_i` and `N₀ x_j` of a growth cycle and the saturation time `t_c`, assumed
-longer than every lag time. Derived here for any positive counts `n i` and `n j` and every real
-`t`. -/
+initial counts $N_0 x_i$ and $N_0 x_j$ of a growth cycle and the saturation time $t_c$, assumed
+longer than every lag time. Derived here for any positive counts $n_i$ and $n_j$ and every real
+$t$. -/
 theorem selectionCoeff_cellCount (g : ι → GrowthTraits) (n : ι → ℝ) (t : ℝ) {i j : ι}
     (hi : 0 < n i) (hj : 0 < n j) :
     selectionCoeff n (fun k => cellCount (g k) (n k) t) i j =
@@ -165,11 +167,11 @@ theorem selectionCoeff_cellCount (g : ι → GrowthTraits) (n : ι → ℝ) (t :
   rw [h, log_mul (div_pos hi hj).ne' (exp_pos _).ne', log_exp]
   ring
 
-/-- **Uniqueness of the saturation time.** For a real `N₀ > 0`, traits `g k` with positive growth
-rates and yields and reals `x k ≥ 0`, not all `0`, indexed by a finite type, and reals `R`, `t`
-and `t'`: if `t` and `t'` are saturation times for `R`, `N₀`, `g` and `x`, then `t = t'`.
+/-- **Uniqueness of the saturation time.** For a real $N_0 > 0$, traits `g k` with positive growth
+rates and yields and reals $x_k \ge 0$, not all $0$, indexed by a finite type, and reals $R$, $t$
+and $t'$: if $t$ and $t'$ are saturation times for $R$, $N_0$, `g` and `x`, then $t = t'$.
 
-Source: derived here, from the strict monotonicity in `t` of the left side of Eq. (1) of J. Lin,
+Source: derived here, from the strict monotonicity in $t$ of the left side of Eq. (1) of J. Lin,
 M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version read), which
 defines the saturation time there (Materials and Methods, "Model of population dynamics"). -/
 theorem IsSaturationTime.unique [Fintype ι] {R N₀ t t' : ℝ} {g : ι → GrowthTraits} {x : ι → ℝ}
@@ -204,17 +206,18 @@ theorem IsSaturationTime.unique [Fintype ι] {R N₀ t t' : ℝ} {g : ι → Gro
     rw [ht.2, ht'.2] at this
     exact absurd this (lt_irrefl R)
 
-/-- **Bottleneck under serial dilution.** For reals `R ≠ 0`, `N₀`, `D` and `t`, and traits `g k`
-with nonzero yields and reals `x k` indexed by a finite type: let `t` be a saturation time for
-`R`, `N₀`, `g` and `x`, and write `F_k = cellCount (g k) (N₀ x_k) t` and `F = ∑_k F_k`. If
-`F ≠ 0`, then `F / D = R · effectiveYield g (k ↦ F_k / F) / D`.
+/-- **Bottleneck under serial dilution.** For reals $R \ne 0$, $N_0$, $D$ and $t$, and traits
+`g k` with nonzero yields and reals `x k` indexed by a finite type: let $t$ be a saturation time
+for $R$, $N_0$, `g` and `x`, write $F_k$ for `cellCount (g k) (N₀ * x k) t` and
+$F = \sum_k F_k$. If $F \ne 0$, then $F / D = R \bar{Y}' / D$, where $\bar{Y}'$ is
+`effectiveYield g` applied to the frequencies $F_k / F$.
 
 Source: J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version
-read), Materials and Methods, "Model of population dynamics", Eq. (4), `N₀ = R Ȳ / D`, stated
-there for the population size `N₀` at the beginning of each growth cycle with a fixed dilution
-factor `D`, with `Ȳ` the effective yield of the strains' frequencies in that cycle (derived in
-their Supplemental Methods, section I). Derived here for any reals with `R ≠ 0`, nonzero yields
-and `F ≠ 0`. -/
+read), Materials and Methods, "Model of population dynamics", Eq. (4), $N_0 = R \bar{Y} / D$,
+stated there for the population size $N_0$ at the beginning of each growth cycle with a fixed
+dilution factor $D$, with $\bar{Y}$ the effective yield of the strains' frequencies in that cycle
+(derived in their Supplemental Methods, section I). Derived here for any reals with $R \ne 0$,
+nonzero yields and $F \ne 0$. -/
 theorem sum_cellCount_div_eq_mul_effectiveYield_div [Fintype ι] {R N₀ D t : ℝ}
     {g : ι → GrowthTraits} {x : ι → ℝ} (hR : R ≠ 0) (hY : ∀ k, (g k).yield ≠ 0)
     (ht : IsSaturationTime R N₀ g x t) (hF : ∑ k, cellCount (g k) (N₀ * x k) t ≠ 0) :
@@ -255,24 +258,25 @@ private theorem abs_log_add_mul_exp_le {w₀ w₁ s : ℝ} (hw₀ : 0 ≤ w₀) 
     linarith
 
 /-- **Selection coefficient of a mutant at a fixed dilution factor.** Let `g 0` and `g 1` be the
-traits of a wild type and of a mutant, with positive yields `Y_0` and `Y_1` and growth rate
-`r_0 ≠ 0`, let `x 0 > 0` and `x 1 > 0`, let `R > 0` and `D > 0`, let
-`N₀ = R · effectiveYield g x / D`, and let `t` be a saturation time for `R`, `N₀`, `g` and `x`.
-Let `s` be the selection coefficient of the counts `N₀ x_k` and `cellCount (g k) (N₀ x_k) t` of
-the mutant against the wild type, `γ = (r_1 - r_0) / r_0` and `ω = (L_1 - L_0) r_0`, where `r_k`
-is the growth rate and `L_k` the lag time of `g k`, and `w_k = effectiveYield g x · x_k / Y_k`.
-Then `w_0 > 0`, `w_1 > 0` and `w_0 + w_1 = 1`, and:
-1. `s = γ (log D - log (w_0 + w_1 e^s)) - (1 + γ) ω`;
-2. `|s - (γ log D - ω)| ≤ |γ| (|ω| + |s|)`;
-3. if `D ≥ 1` and `|γ| ≤ 1/2`, then `|s - (γ log D - ω)| ≤ |γ| (4 |ω| + 2 |γ| log D)`;
-4. if `γ = 0`, then `s = -ω`.
+traits of a wild type and of a mutant, with positive yields $Y_0$ and $Y_1$ and growth rate
+$r_0 \ne 0$, let $x_0 > 0$ and $x_1 > 0$, let $R > 0$ and $D > 0$, let $N_0 = R \bar{Y} / D$,
+where $\bar{Y}$ is `effectiveYield g x`, and let $t$ be a saturation time for $R$, $N_0$, `g`
+and `x`. Let $s$ be the selection coefficient of the counts $N_0 x_k$ and
+`cellCount (g k) (N₀ * x k) t` of the mutant against the wild type, $\gamma = (r_1 - r_0) / r_0$
+and $\omega = (L_1 - L_0) r_0$, where $r_k$ is the growth rate and $L_k$ the lag time of `g k`,
+and $w_k = \bar{Y} x_k / Y_k$. Then $w_0 > 0$, $w_1 > 0$ and $w_0 + w_1 = 1$, and:
+1. $s = \gamma (\log D - \log (w_0 + w_1 e^s)) - (1 + \gamma) \omega$;
+2. $|s - (\gamma \log D - \omega)| \le |\gamma| (|\omega| + |s|)$;
+3. if $D \ge 1$ and $|\gamma| \le 1/2$, then
+   $|s - (\gamma \log D - \omega)| \le |\gamma| (4 |\omega| + 2 |\gamma| \log D)$;
+4. if $\gamma = 0$, then $s = -\omega$.
 
 Source: J. Lin, M. Manhart and A. Amir, Genetics 215 (2020), 767–777 (PMC7337084, the version
 read), Materials and Methods, "Model of population dynamics", Eq. (3), which states there the
-approximation `s ≈ γ ln D - ω` for the selection coefficient of a mutant against a wild type with
-a fixed dilution factor `D`, valid as long as the growth rate difference between them is small
-(derived in their Supplemental Methods, section IV). Derived here: the weights' properties, the
-identity of item 1, the bounds of items 2 and 3, and item 4. -/
+approximation $s \approx \gamma \ln D - \omega$ for the selection coefficient of a mutant against
+a wild type with a fixed dilution factor $D$, valid as long as the growth rate difference between
+them is small (derived in their Supplemental Methods, section IV). Derived here: the weights'
+properties, the identity of item 1, the bounds of items 2 and 3, and item 4. -/
 theorem selectionCoeff_two_strains {R D t s γ ω : ℝ} {g : Fin 2 → GrowthTraits} {x w : Fin 2 → ℝ}
     (hR : 0 < R) (hD : 0 < D) (hY : ∀ k, 0 < (g k).yield) (hr : (g 0).rate ≠ 0)
     (hx : ∀ k, 0 < x k) (ht : IsSaturationTime R (R * effectiveYield g x / D) g x t)
