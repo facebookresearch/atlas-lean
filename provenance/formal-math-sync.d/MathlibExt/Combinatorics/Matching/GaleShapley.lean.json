@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Matching/GaleShapley.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "474ae4fd7d0a505477daa5f28a0f595fadac5c983e2bf98e039045abdb68864b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proof refactor — factor woman's-choice case split out of Gale-Shapley proof (quality pass); no statement or docstring changes.", "upstream_sha256": "4b0ab8902cc3b0493dc14f7a4bd135a15e239fe2aa5d1f959bb8305dd027dd30"}
+  ]
+}
