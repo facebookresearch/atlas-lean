@@ -26,7 +26,7 @@ The source's displayed recurrence for $\widehat{WM}^2$ has the term $WM(i,k-1)+V
 
 ## Expansion
 
-For item 1, take the largest split point $k$ attaining the minimum of $W(i,k-1) + W(k,j)$; if $[k,j]$ were not a candidate, it would itself split at some $e > k$, and regrouping $W(i,k-1) + W(k,e-1) \ge W(i,e-1)$ produces an optimal split with larger index, a contradiction. So only candidate right parts need to be scanned, and each candidate list is stored per right end $j$, using $O(n)$ rolling rows of the DP matrices. Interior loops break this argument because their energy depends on the inner pair's position, not only on $V$, which is why item 3 requires keeping a bounded window of $V$ rows and trace arrows.
+State item 1's claim about $WM^p$ on its own, beside the two formal equalities it links. Then state items 2–4 as separate pages: the time and space bounds for computing $W(1,n)$, the interior-loop counterexample GCCAAAAGGGC in the Turner model, and the space bound with trace arrows kept only for accessible non-candidate entries.
 
 ## Sources
 

@@ -8,9 +8,11 @@ The **vertices of the compacted de Bruijn graph** of $K$ are its unitigs that ar
 
 The edges of the compacted de Bruijn graph join a vertex $P$ to a vertex $Q$ when the last element of $P$ and the first element of $Q$ form an edge of the de Bruijn graph: for $k$-mers, a $(k-1)$-overlap between the end of $P$ and the start of $Q$.
 
-The unitigs partition $K$ up to rotation, compaction keeps the walks and the spelled strings, and the compacted graph has at most $|K|$ vertices: see [Compacted de Bruijn graph: unitigs partition the `k`-mers up to rotation, walks are kept](compacted-de-bruijn-properties.md). The compacted graph is typically far smaller than the de Bruijn graph and is the standard intermediate representation in de Bruijn graph assembly.
+The unitigs partition $K$ up to rotation, compaction keeps the walks and the spelled strings, and the compacted graph has at most $|K|$ vertices: see [Compacted de Bruijn graph: unitigs partition the `k`-mers up to rotation, walks are kept](compacted-de-bruijn-properties.md).
 
-The source works over the alphabet $\{A, C, G, T\}$; in the bidirected version it uses for sequencing data, a $k$-mer and its reverse complement are identified. BCALM 2 computes the compacted graph directly from the $k$-mers of a read set in low memory by distributing $k$-mers into buckets by minimizers, compacting within buckets in parallel, and gluing unitig fragments across buckets.
+**The source's claims beyond the statement above.**
+
+Chikhi, Limasset and Medvedev work over the alphabet $\{A, C, G, T\}$ (Section 3), and extend their algorithm to the bidirected de Bruijn graph, in which a $k$-mer and its reverse complement are identified, to handle the double-stranded nature of DNA (Section 6). Their tool BCALM 2 computes the compacted graph directly from the $k$-mers of a read set in low memory by distributing $k$-mers into buckets by minimizers, compacting within buckets in parallel, and gluing unitig fragments across buckets (Section 1).
 
 ## Sources
 
