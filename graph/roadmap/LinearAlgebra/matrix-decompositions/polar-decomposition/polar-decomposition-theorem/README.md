@@ -12,6 +12,6 @@ The polar decomposition is the matrix analogue of writing a complex number as $z
 - [Uniqueness of the polar decomposition of an invertible matrix](exists-unique-unitary-group-pos-def-of-i.md): uniqueness for invertible matrices
 - [Polar decomposition of invertible complex matrices](polar-decomposition-gl-complex.md): invertible complex matrices
 - [Polar decomposition of invertible real matrices](polar-decomposition-gl-real.md): invertible real matrices: orthogonal times positive definite symmetric
-- [Block polar coordinates for the special pseudo-orthogonal group](unrestricted-lower-left-block-coordinates.md): the polar factors of a form-preserving matrix, with its lower-left block as a free coordinate
+- [Block polar coordinates for the special pseudo-orthogonal group](unrestricted-lower-left-block-coordinates.md): the orthogonal polar factors of its two diagonal blocks, with its lower-left block as a free coordinate
 - [Canonical polar factor of a rectangular matrix](rectangular-polar-factor.md): defined from a compact singular value decomposition
 - [Properties of the canonical polar factor](canonical-polar-factor-properties.md): the orthogonal factor for an invertible real square matrix; otherwise a canonical partial isometry
