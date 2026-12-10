@@ -20,10 +20,10 @@ namespace WantedExt.Biology.IBDPseudolikelihoodWanted
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval BigOperators
 
-/-- IBD summaries for a pair of haploid parasites with `C` chromosomes: `total ∈ [0,1]`, the
-genome-wide IBD fraction; for each chromosome `i < C`, `longest i ∈ [0,1]`, the longest IBD
-segment as a fraction of the chromosome, and `segments i`, the number of IBD segments (Wong et
-al. 2025, Methods). -/
+/-- IBD summaries for a pair of haploid parasites with $C$ chromosomes: `total`, the genome-wide
+IBD fraction, in $[0, 1]$; for each chromosome $i < C$, `longest i`, the longest IBD segment as a
+fraction of the chromosome, in $[0, 1]$, and `segments i`, the number of IBD segments (Wong et al.
+2025, Methods). -/
 structure IBDFeatures (C : ℕ) where
   total : unitInterval
   longest : Fin C → unitInterval
@@ -36,9 +36,10 @@ structure BetaShapes where
   alpha_pos : 0 < alpha
   beta_pos : 0 < beta
 
-/-- Supplied simulation-fitting procedures. `kernelFit data y` is a fitted kernel at the
-training point `y`; kernels are normalized on the interior of the chromosome-fraction interval.
-These rules do not prescribe a Beta estimator, kernel family, or bandwidth-selection rule. -/
+/-- Supplied simulation-fitting procedures. `betaFit data` is the pair of Beta shape parameters
+fitted to the sample `data`; `kernelFit data y` is the kernel fitted at the training point $y$,
+nonnegative, integrable on $(0, 1)$ and of total mass $1$ there. These rules do not prescribe a
+Beta estimator, kernel family, or bandwidth-selection rule. -/
 structure FittingRules where
   betaFit : List unitInterval → BetaShapes
   kernelFit : List unitInterval → unitInterval → ℝ → ℝ
@@ -46,21 +47,21 @@ structure FittingRules where
   kernel_integrable : ∀ data y, IntegrableOn (kernelFit data y) (Set.Ioo 0 1)
   kernel_mass : ∀ data y, ∫ x in Set.Ioo (0 : ℝ) 1, kernelFit data y x = 1
 
-/-- The Beta component fitted to the simulated genome-wide fractions. Mathlib chooses zero
-at both endpoints; on `(0,1)` this is the Gamma-normalized density of Eq. (2) of Wong et al.
+/-- The Beta component fitted to the simulated genome-wide fractions. Mathlib chooses zero at
+both endpoints; on $(0, 1)$ this is the Gamma-normalized density of Eq. (2) of Wong et al.
 2025. -/
 noncomputable def totalComponent {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (x : unitInterval) : ℝ :=
   let shapes := fit.betaFit (samples.map IBDFeatures.total)
   betaPDFReal shapes.alpha shapes.beta (x : ℝ)
 
-/-- Simulated longest-segment fractions strictly between the two endpoint atoms. -/
+/-- Simulated longest-segment fractions on chromosome $i$ that lie strictly between $0$ and $1$. -/
 noncomputable def interiorSamples {C : ℕ} (samples : List (IBDFeatures C))
     (i : Fin C) : List unitInterval :=
   (samples.map (fun s => s.longest i)).filter
     (fun y => decide (0 < (y : ℝ) ∧ (y : ℝ) < 1))
 
-/-- Empirical mass of an endpoint `x = 0` or `x = 1`. -/
+/-- Empirical mass on chromosome $i$ of an endpoint $x = 0$ or $x = 1$. -/
 noncomputable def endpointMass {C : ℕ} (samples : List (IBDFeatures C))
     (i : Fin C) (x : ℝ) : ℝ :=
   (samples.countP (fun s => decide ((s.longest i : ℝ) = x)) : ℝ) / samples.length
@@ -70,9 +71,10 @@ An empty interior sample gives zero by real division. -/
 noncomputable def interiorKDE (fit : FittingRules) (data : List unitInterval) (x : ℝ) : ℝ :=
   (data.map (fun y => fit.kernelFit data y x)).sum / data.length
 
-/-- Longest-segment likelihood relative to `δ₀ + δ₁ + volume.restrict (0,1)`: endpoint masses at
-zero and one, and the interior KDE weighted by the empirical interior fraction. Eq. (3) of Wong
-et al. 2025 prints `f_kde(x)` on `(0, 1)`. -/
+/-- Longest-segment likelihood relative to $\delta_0 + \delta_1 + \lambda$, where $\lambda$ is
+Lebesgue measure restricted to $(0, 1)$: endpoint masses at zero and one, and the interior KDE
+weighted by the empirical interior fraction. Eq. (3) of Wong et al. 2025 prints
+$f_{\mathrm{kde}}(x)$ on $(0, 1)$. -/
 noncomputable def longestComponent {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (i : Fin C) (x : unitInterval) : ℝ :=
   if (x : ℝ) = 0 then endpointMass samples i 0
@@ -81,7 +83,7 @@ noncomputable def longestComponent {C : ℕ} (fit : FittingRules)
     let data := interiorSamples samples i
     (data.length : ℝ) / samples.length * interiorKDE fit data (x : ℝ)
 
-/-- The mixed law represented by `longestComponent`, with genuine endpoint atoms. -/
+/-- The measure represented by `longestComponent`, with genuine endpoint atoms at $0$ and $1$. -/
 noncomputable def longestLaw {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (i : Fin C) : Measure ℝ :=
   ENNReal.ofReal (endpointMass samples i 0) • Measure.dirac 0 +
@@ -95,13 +97,15 @@ counts. Thus the number of categories is `seenCounts.card + 1`. -/
 def seenCounts {C : ℕ} (samples : List (IBDFeatures C)) (i : Fin C) : Finset ℕ :=
   (samples.map (fun s => s.segments i)).toFinset
 
-/-- `some x` is an observed count; `none` is the single unseen-count category. -/
+/-- The segment-count category of $x$ on chromosome $i$: $x$ itself when some simulation has $x$
+segments there, and otherwise the single unseen-count category. -/
 def countCategory {C : ℕ} (samples : List (IBDFeatures C)) (i : Fin C)
     (x : ℕ) : Option ℕ :=
   if x ∈ seenCounts samples i then some x else none
 
-/-- Add-one smoothing: `(c_x + 1) / (N + d)`, where `N = samples.length` and
-`d = seenCounts.card + 1`. The unseen category has no simulated observations. -/
+/-- Add-one smoothing: $(c_x + 1)/(N + d)$, where $c_x$ is the number of simulations whose segment
+count on chromosome $i$ falls in the category of $x$, $N$ is `samples.length` and $d$ is
+`seenCounts.card + 1`. The unseen category has no simulated observations. -/
 noncomputable def countComponent {C : ℕ} (samples : List (IBDFeatures C))
     (i : Fin C) (x : ℕ) : ℝ :=
   ((samples.countP (fun s => decide
@@ -124,9 +128,9 @@ The score is their product. Classify by any maximizing relationship, retaining a
 compare hypothesis sets by the ratio of their maximum scores.
 
 The interior KDE of the longest-segment component is weighted by the empirical interior
-fraction; Eq. (3) of the source prints `f_kde(x)` on `(0, 1)`. Simulation generation and the
-fitting rules are inputs, rather than a claimed fit or accuracy guarantee. Kernels are
-nonnegative, integrable, and normalized on `(0,1)` so that the interior component has its stated
+fraction; Eq. (3) of the source prints $f_{\mathrm{kde}}(x)$ on $(0, 1)$. Simulation generation and
+the fitting rules are inputs, rather than a claimed fit or accuracy guarantee. Kernels are
+nonnegative, integrable, and normalized on $(0, 1)$ so that the interior component has its stated
 mixing mass. Chromosome and simulation counts are positive.
 Candidate and hypothesis sets are finite and nonempty; the denominator maximum is positive. The
 Beta component uses Mathlib's zero endpoint convention. No independence of the features is
