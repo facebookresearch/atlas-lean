@@ -1,0 +1,30 @@
+# Critical transmission level for a rational agent
+
+This page concerns a fully observed susceptible agent who faces a constant average activity of infected agents. It asks for which levels of that activity the agent should stay normally active and for which it should isolate, and what its least expected cost is in each case.
+
+**Model.** A single agent's epidemiological state $X_t \in \{s, a, i, r, d\}$ (susceptible, asymptomatic infectious, symptomatic infectious, recovered, dead) is a continuous-time Markov chain with transitions $a \to i$, $a \to r$, $i \to r$, $i \to d$ at fixed rates $\lambda^{AI}, \lambda^{AR}, \lambda^{IR}, \lambda^{ID}$, and infection rate
+
+$$ \text{rate}[s \to a] = \eta + \lambda^{SA} \beta_t U_t, $$
+
+where $U_t \in [0,1]$ is the agent's activity level, $\eta > 0$ a baseline rate, $\lambda^{SA}$ the transmissibility, and $\beta$, measurable with values in $[0,1]$, the average activity of infected agents in the population (the mean-field process); $\bar\beta$ denotes a constant in $[0,1]$. With a discount rate $\gamma > 0$, the agent minimizes the discounted cost $\mathsf{E}\bigl[\int_0^T e^{-\gamma t} c(X_t, U_t)\, dt + e^{-\gamma T} \bar\phi(X_T)\bigr]$ up to the absorption time $T$ in $\{r, d\}$, where the agent bears a health cost $c^h(x)$ per unit time in state $x$, with $c^h(s) = 0$, activity earns an economic reward $\alpha$ per unit time and, in the infectious states, carries an altruistic cost $1$ per unit time, and $\bar\phi(r), \bar\phi(d)$ are given terminal costs; the running cost $c(x, u)$ is the health cost $c^h(x)$ plus $u$ times the altruistic cost minus the reward in state $x$. The value function $v_t(x)$ is the least expected cost from state $x$ at time $t$, with the running and the terminal cost discounted from $t$, by $e^{-\gamma(t' - t)}$ at a time $t' \ge t$ and by $e^{-\gamma(T - t)}$; so $v_t(r) = \bar\phi(r)$ and $v_t(d) = \bar\phi(d)$. The expected discounted costs from states $i$ and $a$ of an agent who isolates there are $\bar\phi(i) = \dfrac{c^h(i) + \lambda^{IR} \bar\phi(r) + \lambda^{ID} \bar\phi(d)}{\gamma + \lambda^{IR} + \lambda^{ID}}$ and $\bar\phi(a) = \dfrac{c^h(a) + \lambda^{AI} \bar\phi(i) + \lambda^{AR} \bar\phi(r)}{\gamma + \lambda^{AI} + \lambda^{AR}}$. When $v_t(s)$ does not depend on $t$, it is written $v(s)$. A susceptible policy is the agent's activity $U$ while it is in state $s$; $U \equiv 1$ is normal activity and $U \equiv 0$ isolation at every time. Activities are identified when they agree at almost every time, as in the space $L^2_{\mathcal F}([0, \infty); [0, 1])$, with $\mathcal F$ the filtration of $X$; "the optimal" below is meant in this sense.
+
+**Theorem.** Assume $\alpha < 1$ and the state is fully observed. Suppose $\lambda^{SA} > 0$, $\bar\phi(a) > 0$ and $\beta_t \equiv \bar\beta$. Set
+
+$$ \bar\beta^{\mathrm{crit}} = \frac{\alpha}{\lambda^{SA} \bar\phi(a)} \Bigl( 1 + \frac{\eta}{\gamma} \Bigr). $$
+
+If $\bar\beta < \bar\beta^{\mathrm{crit}}$, the optimal susceptible policy is $U \equiv 1$ with $v(s) = \dfrac{(\lambda^{SA} \bar\beta + \eta) \bar\phi(a) - \alpha}{\lambda^{SA} \bar\beta + \gamma + \eta}$; if $\bar\beta > \bar\beta^{\mathrm{crit}}$, it is $U \equiv 0$ with $v(s) = \dfrac{\eta}{\gamma + \eta} \bar\phi(a)$. At $\bar\beta = \bar\beta^{\mathrm{crit}}$, $U \equiv 0$ is an optimal policy and $v(s) = \dfrac{\eta}{\gamma + \eta} \bar\phi(a)$.
+
+## Expansion
+
+For a susceptible agent the HJB is linear in $u$, so the optimal control is bang-bang: be active exactly when the marginal infection risk $\lambda^{SA} \bar\beta (\bar\phi(a) - v(s))$ is below the reward $\alpha$. In the stationary case one solves for $v(s)$ under each policy and checks self-consistency; the switch occurs at $\lambda^{SA} \bar\beta\, \gamma \bar\phi(a) / (\gamma + \eta) = \alpha$, which is $\bar\beta = \bar\beta^{\mathrm{crit}}$.
+
+Derived here, not stated in the source: at $\bar\beta = \bar\beta^{\mathrm{crit}}$ the optimal susceptible policy is not unique. With $v_0 = \eta\bar\phi(a)/(\gamma + \eta)$ and $M = \lambda^{SA}\bar\beta(\bar\phi(a) - v_0) - \alpha$, every control that isolates in states $a$ and $i$ has, from state $s$, the cost $J(U) = v_0 + \mathsf{E}\int_0^\tau e^{-\gamma t} U_t M\, dt$, where $\tau$ is the time the agent leaves $s$, since $\eta(\bar\phi(a) - v_0) = \gamma v_0$. At $\bar\beta = \bar\beta^{\mathrm{crit}}$, $M = 0$, so every such control is optimal, for instance $U_t = 1_{t < 1}$. Exactly: with $\eta = \gamma = \lambda^{SA} = \lambda^{AI} = \lambda^{IR} = 1$, $\lambda^{AR} = \lambda^{ID} = 0$, $c^h(a) = 0$, $c^h(i) = 1$ and $\bar\phi(r) = \bar\phi(d) = 0$, one has $\bar\phi(i) = \tfrac12$ and $\bar\phi(a) = \tfrac14$, and with $\alpha = \tfrac1{16}$, $\bar\beta^{\mathrm{crit}} = \tfrac12$; at $\bar\beta = \tfrac12$, both $U \equiv 0$ and $U \equiv 1$ give $v(s) = \tfrac18$. At $\lambda^{SA} = 0$, $\bar\beta^{\mathrm{crit}}$ is not defined.
+
+Derived here, not stated in the source: the source's $\bar\phi(i) > 0$ gives $\bar\phi(a) > 0$ when $\lambda^{AI} > 0$, $c^h(a) \ge 0$ and $\bar\phi(r) \ge 0$, but not in general; with $\lambda^{AI} = 0$, $c^h(a) = 0$ and $\bar\phi(r) = 0$, $\bar\phi(a) = 0$.
+
+Derived here, not stated in the source: a constant $\bar\beta > 0$ is not in $L^2([0, \infty); [0, 1])$, since $\int_0^\infty \bar\beta^2\,dt = \infty$, and the statement takes it as a measurable $\beta$, as the source's Section IV does.
+
+## Sources
+
+- S. Yagiz Olmez, Shubham Aggarwal, Jin Won Kim, Erik Miehling, Tamer Basar, Matthew West et al., "How does a Rational Agent Act in an Epidemic?", in 2022 IEEE 61st Conference on Decision and Control (CDC) (2022), 5536–5543, <https://doi.org/10.1109/cdc51059.2022.9992844>. Published version of arXiv:2206.02222, cited next; locators there refer to the arXiv version.
+- S. Yagiz Olmez, Shubham Aggarwal, Jin Won Kim, Erik Miehling, Tamer Başar, Matthew West, Prashant G. Mehta, "How does a Rational Agent Act in an Epidemic?", arXiv:2206.02222 (v1, 2022): Section IV.A, Proposition 3, with its proof in Appendix A. <https://doi.org/10.48550/arXiv.2206.02222>

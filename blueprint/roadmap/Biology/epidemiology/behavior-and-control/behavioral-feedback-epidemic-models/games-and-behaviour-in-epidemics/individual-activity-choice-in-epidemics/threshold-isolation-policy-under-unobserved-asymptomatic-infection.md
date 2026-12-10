@@ -21,7 +21,9 @@ The value function $\phi_t(s,a)$ of the belief-state problem solves a Hamiltonâ€
 
 ## Depends on
 
-- [Critical transmission level for a rational susceptible agent](critical-transmission-level-for-a-rational-susceptible-agent.md)
+- [Optimality equations for a fully observed agent](optimality-equations-for-a-fully-observed-agent.md)
+- [Critical transmission level for a rational agent](critical-transmission-level-for-a-rational-agent.md)
+- [Unique fully observed mean-field equilibrium](unique-fully-observed-mean-field-equilibrium.md)
 
 ## Expansion
 
