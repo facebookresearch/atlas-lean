@@ -26054,6 +26054,7 @@
   "WantedExt/Biology/LinearGaussianSensoryChannelWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "WantedExt/Biology/LinearMixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "Domains/Biology/StatisticalGenetics/LinkageGroupThreshold": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "Domains/Biology/StatisticalGenetics/LocalSNPHeritability": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LocalizedHaplotypeClusterWanted": {"to": "Biology/statistical-genetics", "title": "Haplotype phasing and imputation"},
