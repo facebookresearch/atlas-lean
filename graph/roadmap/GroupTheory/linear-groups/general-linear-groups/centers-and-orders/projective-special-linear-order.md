@@ -10,7 +10,8 @@ $$
 
 - [Projective special linear group](../../../orders-and-spectra/element-orders-of-extensions-of-projective-linea/psl.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 
 ## Proof depends on
 

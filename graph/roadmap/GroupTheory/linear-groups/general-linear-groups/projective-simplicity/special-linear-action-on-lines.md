@@ -25,6 +25,7 @@ where $I_{n-1}$ denotes the identity matrix.
 
 - [Center of the general linear group and its action on lines](../centers-and-orders/general-linear-center.md)
 - [Center of the special linear group](../centers-and-orders/special-linear-center.md)
+- [The kernel of a homomorphism from a group is a normal subgroup](../../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 
 ## Expansion
 

@@ -16,6 +16,9 @@ Over the three-element field $\mathbb F_3$, the group $\mathrm{PSL}_2(\mathbb F_
 - [Projective space of a vector space over a division ring](../../../../Geometry/affine-and-projective-geometry/projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
 - [Order of $\mathrm{PSL}_2$ over a finite field of odd characteristic](../../dickson-s-classification-of-finite-subgroups-of/card-projective-special-linear-group-fin.md)
 - [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md)
+- [Number of permutations of a finite type](../../../../Combinatorics/permutations/card-perm.md)
+- [Index of a subgroup](../../../group-basics/cosets-index-and-normality/subgroup-index.md)
 - [The alternating group is the only subgroup of index two of the symmetric group](../../../finite-simple-groups/composition-series-and-the-holder-program/the-alternating-group-is-the-only-subgroup-of-index-two.md)
 
 ## Sources
