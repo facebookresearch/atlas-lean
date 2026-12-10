@@ -99,36 +99,31 @@ def thresholdBlockOp {k m : ℕ}
 private lemma dotProduct_eq_sum {n : ℕ} (v w : Fin n → ℂ) :
     v ⬝ᵥ w = ∑ i, v i * w i := rfl
 
+/-- A sum over all global indices of a product of one factor `f i` per block,
+evaluated at the `i`-th digit, is the product over blocks of the sums of `f i`. -/
+private lemma sum_prod_blockDigit {k m : ℕ} (f : Fin k → Fin (2 ^ m) → ℂ) :
+    ∑ s : Fin (2 ^ (k * m)), ∏ i, f i (blockDigit k m i s) = ∏ i, ∑ a, f i a := by
+  rw [← (blockEquiv k m).sum_comp]
+  simp only [← blockEquiv_symm_apply, Equiv.symm_apply_apply, Fintype.prod_sum]
+
 /-- A block operator acts blockwise on a product state. -/
 theorem blockOp_mulVec_blockProd {k m : ℕ}
     (A : Fin k → Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ)
     (ψ : Fin k → Fin (2 ^ m) → ℂ) :
     blockOp A *ᵥ blockProd ψ = blockProd (fun i => A i *ᵥ ψ i) := by
-  have hdigit : ∀ g i, blockDigit k m i (blockEquiv k m g) = g i := by
-    intro g i
-    have h := blockEquiv_symm_apply k m (blockEquiv k m g) i
-    rw [Equiv.symm_apply_apply] at h
-    exact h.symm
   ext s
   simp only [Matrix.mulVec, dotProduct_eq_sum, blockOp, blockProd,
     ← Finset.prod_mul_distrib]
-  rw [(Equiv.sum_comp (blockEquiv k m) _).symm]
-  simp only [hdigit, Fintype.prod_sum]
+  exact sum_prod_blockDigit (fun i a => A i (blockDigit k m i s) a * ψ i a)
 
 /-- The inner product of two product states factors over blocks. -/
 theorem star_blockProd_dotProduct_blockProd {k m : ℕ}
     (φ ψ : Fin k → Fin (2 ^ m) → ℂ) :
     star (blockProd φ) ⬝ᵥ blockProd ψ =
       ∏ i, star (φ i) ⬝ᵥ ψ i := by
-  have hdigit : ∀ g i, blockDigit k m i (blockEquiv k m g) = g i := by
-    intro g i
-    have h := blockEquiv_symm_apply k m (blockEquiv k m g) i
-    rw [Equiv.symm_apply_apply] at h
-    exact h.symm
   simp only [dotProduct_eq_sum, blockProd, Pi.star_apply, star_prod,
     ← Finset.prod_mul_distrib]
-  rw [(Equiv.sum_comp (blockEquiv k m) _).symm]
-  simp only [hdigit, Fintype.prod_sum]
+  exact sum_prod_blockDigit (fun i a => star (φ i a) * ψ i a)
 
 /-- The quadratic form of a block operator factors on product vectors: for arbitrary matrices
 `A i` and vectors `ψ i`, `⟪Ψ, A Ψ⟫ = ∏ i, ⟪ψ i, A i ψ i⟫`; an expectation only for unit vectors. -/
