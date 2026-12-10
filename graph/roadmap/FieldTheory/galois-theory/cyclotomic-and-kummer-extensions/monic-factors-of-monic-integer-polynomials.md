@@ -3,13 +3,9 @@
 Let $f \in \mathbb{Z}[X]$ be a monic polynomial. If $g \in \mathbb{Q}[X]$ is monic and divides $f$ in
 $\mathbb{Q}[X]$, then every coefficient of $g$ is an integer: $g \in \mathbb{Z}[X]$.
 
-## Depends on
+## Remarks
 
-This node has no prerequisites.
-
-## Proof depends on
-
-This node has no prerequisites.
+For an integrally closed domain and a divisor $g$ in its field of fractions, the [monic-dividend theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/GaussLemma.lean#L77 "IsIntegrallyClosed.eq_map_mul_C_of_dvd") gives $g$ as a polynomial from the base multiplied by its leading coefficient. Here the base is the integers and that coefficient is $1$.
 
 ## Sources
 

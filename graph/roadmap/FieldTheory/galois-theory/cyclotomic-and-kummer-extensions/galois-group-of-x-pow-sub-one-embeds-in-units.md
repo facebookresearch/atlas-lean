@@ -1,19 +1,19 @@
 # The Galois group of $X^n - 1$ embeds in the unit group of $\mathbb{Z}/n\mathbb{Z}$
 
-Let $n \ge 1$ be an integer and let $F$ be a [field](../../../Algebra/rings-and-fields/field.md) whose
+Let $n \ge 1$ be an integer and let $F$ be a field whose
 characteristic does not divide $n$ (so the characteristic is $0$ or a prime $p$ with $p \nmid n$). Let $E$ be a
-[splitting field](../../extensions-and-closure/splitting-field-existence.md) of $X^n - 1$ over $F$. Then:
+splitting field of $X^n - 1$ over $F$. Then:
 
-1. $E$ contains a [primitive $n$-th root of unity](cyclotomic-polynomial.md), an element of order $n$ in $E^\times$;
+1. $E$ contains a primitive $n$-th root of unity, an element of order $n$ in $E^\times$;
 2. for every primitive $n$-th root of unity $\zeta \in E$, $E = F[\zeta]$;
-3. $E$ is [Galois](../galois-extension-characterization.md) over $F$; for each $\sigma \in \mathrm{Gal}(E/F)$ there
+3. $E$ is Galois over $F$; for each $\sigma \in \mathrm{Gal}(E/F)$ there
    is a class $i \in (\mathbb{Z}/n\mathbb{Z})^\times$ such that $\sigma(\xi) = \xi^i$ for every $\xi \in E$ with
    $\xi^n = 1$; and the map $\sigma \mapsto i$ is an injective
-   [group homomorphism](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+   group homomorphism
 
     $$\mathrm{Gal}(E/F) \to (\mathbb{Z}/n\mathbb{Z})^\times,$$
 
-   where $(\mathbb{Z}/n\mathbb{Z})^\times$ is the group of [units](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+   where $(\mathbb{Z}/n\mathbb{Z})^\times$ is the group of units
    of the ring $\mathbb{Z}/n\mathbb{Z}$.
 
 ## Depends on

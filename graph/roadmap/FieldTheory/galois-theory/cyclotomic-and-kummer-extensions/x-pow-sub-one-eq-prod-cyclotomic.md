@@ -5,7 +5,7 @@ For every integer $n \ge 1$,
 $$X^n - 1 = \prod_{d \mid n} \Phi_d(X)$$
 
 in $\mathbb{C}[X]$, where $d$ runs over the positive divisors of $n$ and $\Phi_d$ is the
-[$d$-th cyclotomic polynomial](cyclotomic-polynomial.md).
+$d$-th cyclotomic polynomial.
 
 Mathlib states this for its $n$-th cyclotomic polynomial over every commutative ring; over $\mathbb{C}$ that polynomial is the polynomial $\Phi_n$ of this page ([`Polynomial.int_cyclotomic_spec`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Cyclotomic/Basic.lean#L244 "Polynomial.int_cyclotomic_spec"), [`Polynomial.map_cyclotomic_int`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Cyclotomic/Basic.lean#L238 "Polynomial.map_cyclotomic_int")).
 

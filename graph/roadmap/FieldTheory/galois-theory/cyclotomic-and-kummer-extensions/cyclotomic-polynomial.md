@@ -4,14 +4,7 @@ Let $R$ be an integral domain and $n$ a natural number. A *primitive $n$-th root
 
 $$\prod_{\zeta} (X - \zeta) \in R[X],$$
 
-where for $n \ge 1$ the product runs over the primitive $n$-th roots of unity $\zeta$ in $R$, each taken once. For $n = 0$ the indexing set is empty by convention and the product is $1$. For $R = \mathbb{C}$ and $n \ge 1$ the primitive $n$-th roots of unity are the numbers $e^{2\pi i k/n}$ with $1 \le k \le n$ and $\gcd(k, n) = 1$, and the product is the $n$-th cyclotomic polynomial
-
-$$\Phi_n(X) = \prod_{\substack{1 \le k \le n \\ \gcd(k, n) = 1}} \bigl(X - e^{2\pi i k/n}\bigr) \in \mathbb{C}[X].$$
-
-For example $\Phi_1 = X - 1$, $\Phi_2 = X + 1$, $\Phi_3 = X^2 + X + 1$ and $\Phi_4 = X^2 + 1$.
-
-Milne introduces $\Phi_n$ as what remains of $X^n - 1$ once the factors $X - \zeta$ with $\zeta$ a root of some
-$X^d - 1$, $d$ a divisor of $n$ with $d < n$, are removed, which is the product above.
+where for $n \ge 1$ the product runs over the primitive $n$-th roots of unity $\zeta$ in $R$, each taken once. For $n = 0$ the indexing set is empty by convention and the product is $1$. For $R=\mathbb C$ and positive $n$, this is the classical $\Phi_n$ in the cited references.
 
 ## Sources
 

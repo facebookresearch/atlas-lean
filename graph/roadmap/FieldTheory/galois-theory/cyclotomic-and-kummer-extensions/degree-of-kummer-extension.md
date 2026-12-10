@@ -1,10 +1,10 @@
 # The degree of a Kummer extension is the order of the radicand modulo $n$-th powers
 
-Let $n \ge 1$ be an integer and let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) that contains a
-[primitive $n$-th root of unity](cyclotomic-polynomial.md). Let $a \in K^\times$ and let $\alpha$ be a root of
+Let $n \ge 1$ be an integer and let $K$ be a field that contains a
+primitive $n$-th root of unity. Let $a \in K^\times$ and let $\alpha$ be a root of
 $X^n - a$ in some extension field of $K$. Then the degree $[K(\alpha) : K]$ equals the
-[order](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) of the class of $a$ in the
-[quotient group](../../../GroupTheory/group-basics/quotient-group.md) $K^\times / (K^\times)^n$, where
+order of the class of $a$ in the
+quotient group $K^\times / (K^\times)^n$, where
 $(K^\times)^n = \{ b^n : b \in K^\times \}$.
 
 ## Depends on
