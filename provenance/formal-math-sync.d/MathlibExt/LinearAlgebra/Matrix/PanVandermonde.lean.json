@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/Matrix/PanVandermonde.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "542579edceeaf82bd87dba85640cd78df6776e4130e57bcb9ec4e6d2849658d0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "34b0d6df213f58c98fdfe8cda5d1a59d416352bf7f73e73d053576f911d1e0e3"}
-  ]
-}

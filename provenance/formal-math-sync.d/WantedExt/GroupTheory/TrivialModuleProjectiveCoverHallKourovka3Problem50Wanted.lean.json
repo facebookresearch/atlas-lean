@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TrivialModuleProjectiveCoverHallKourovka3Problem50Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c6c48570b5bc786e5016ee38b7decf7991252bd4cf0ad0370d55b8d1ce370f8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b7252b880a600a63b071be201b2dd2b6659f3d53870631dd88f74e57785b3899"}
-  ]
-}

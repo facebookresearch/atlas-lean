@@ -119,14 +119,8 @@ private theorem exists_linear_bound_of_contDiffAt {g : ℝ → ℝ} {a : ℝ}
   have hM_pos : (0 : ℝ) < ‖deriv g a‖ + 1 := by
     have hnn : (0 : ℝ) ≤ ‖deriv g a‖ := norm_nonneg _
     linarith
-  have hev : ∀ᶠ x in 𝓝 a, ‖deriv g x‖ ≤ ‖deriv g a‖ + 1 := by
-    have h2 : ∀ᶠ y in 𝓝 (‖deriv g a‖), y ≤ ‖deriv g a‖ + 1 := by
-      have hlt : ∀ᶠ y in 𝓝 (‖deriv g a‖), y < ‖deriv g a‖ + 1 :=
-        eventually_lt_nhds (lt_add_one _)
-      exact hlt.mono (fun y hy => le_of_lt hy)
-    have h3 : Filter.Tendsto (fun y : ℝ => ‖y‖) (𝓝 (deriv g a)) (𝓝 ‖deriv g a‖) :=
-      continuous_norm.tendsto _
-    exact Filter.Tendsto.eventually hcont (h3.eventually h2)
+  have hev : ∀ᶠ x in 𝓝 a, ‖deriv g x‖ ≤ ‖deriv g a‖ + 1 :=
+    hcont.norm.eventually (eventually_le_nhds (lt_add_one _))
   obtain ⟨r₂, hr₂_pos, hr₂_sub⟩ := Metric.mem_nhds_iff.mp hev
   have hr'_pos : (0 : ℝ) < min r r₂ := lt_min hr_pos hr₂_pos
   refine ⟨‖deriv g a‖ + 1, le_of_lt hM_pos, ?_⟩
@@ -145,6 +139,18 @@ private theorem exists_linear_bound_of_contDiffAt {g : ℝ → ℝ} {a : ℝ}
   have hle := Convex.norm_image_sub_le_of_norm_deriv_le hderiv' hbound
     (convex_ball a (min r r₂)) ha_mem hx
   simpa [hga] using hle
+
+/-- Integrating a bound `‖f t‖ ≤ C * ‖t - a‖ ^ n` (with `0 ≤ C`) that holds on
+`Set.uIoc a x` gives `‖∫ t in a..x, f t‖ ≤ C * ‖x - a‖ ^ (n + 1)`. -/
+private theorem norm_intervalIntegral_le_of_norm_le_pow {f : ℝ → ℝ} {a x C : ℝ} {n : ℕ}
+    (hC : 0 ≤ C) (h : ∀ t ∈ Set.uIoc a x, ‖f t‖ ≤ C * ‖t - a‖ ^ n) :
+    ‖∫ t in a..x, f t‖ ≤ C * ‖x - a‖ ^ (n + 1) := by
+  have hpt : ∀ t ∈ Set.uIoc a x, ‖f t‖ ≤ C * ‖x - a‖ ^ n := fun t ht =>
+    (h t ht).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le_of_mem_uIoc ht).1 n) hC)
+  calc ‖∫ t in a..x, f t‖ ≤ (C * ‖x - a‖ ^ n) * |x - a| :=
+        intervalIntegral.norm_integral_le_of_norm_le_const hpt
+    _ = C * ‖x - a‖ ^ (n + 1) := by rw [← Real.norm_eq_abs]; ring
 
 private theorem exists_quad_bound_of_contDiffAt {g : ℝ → ℝ} {a : ℝ}
     (hg : ContDiffAt ℝ 2 g a) (hga : g a = 0) (hg'a : deriv g a = 0) :
@@ -181,23 +187,12 @@ private theorem exists_quad_bound_of_contDiffAt {g : ℝ → ℝ} {a : ℝ}
     hcont.intervalIntegrable
   have hFTC : (∫ t in a..x, deriv g t) = g x - g a :=
     intervalIntegral.integral_deriv_eq_sub hdiff hint
-  have hpt : ∀ t ∈ Set.uIoc a x, ‖deriv g t‖ ≤ C₁ * ‖x - a‖ := by
+  have hpt : ∀ t ∈ Set.uIoc a x, ‖deriv g t‖ ≤ C₁ * ‖t - a‖ ^ 1 := by
     intro t ht
-    have ht_cc : t ∈ Set.uIcc a x := by
-      rw [Set.mem_uIoc] at ht
-      rw [Set.mem_uIcc]
-      rcases ht with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact Or.inl ⟨h1.le, h2⟩
-      · exact Or.inr ⟨h1.le, h2⟩
-    have hle : ‖deriv g t‖ ≤ C₁ * ‖t - a‖ := hr₂_sub (hseg₂ ht_cc)
-    have habs : ‖t - a‖ ≤ ‖x - a‖ := (norm_sub_le_of_mem_uIoc ht).1
-    calc ‖deriv g t‖ ≤ C₁ * ‖t - a‖ := hle
-      _ ≤ C₁ * ‖x - a‖ := mul_le_mul_of_nonneg_left habs hC₁_nonneg
-  have hnorm : ‖∫ t in a..x, deriv g t‖ ≤ (C₁ * ‖x - a‖) * |x - a| :=
-    intervalIntegral.norm_integral_le_of_norm_le_const hpt
-  rw [hFTC, hga, sub_zero] at hnorm
-  calc ‖g x‖ ≤ (C₁ * ‖x - a‖) * |x - a| := hnorm
-    _ = C₁ * ‖x - a‖ ^ 2 := by rw [Real.norm_eq_abs]; ring
+    rw [pow_one]
+    exact hr₂_sub (hseg₂ (Set.uIoc_subset_uIcc ht))
+  have hnorm := norm_intervalIntegral_le_of_norm_le_pow hC₁_nonneg hpt
+  rwa [hFTC, hga, sub_zero] at hnorm
 
 private theorem contDiffAt_remainder {Pd Ps : ℝ → ℝ} {qstar s : ℝ}
     (hd : ContDiffAt ℝ 2 Pd qstar) (hs : ContDiffAt ℝ 2 Ps qstar)
@@ -298,11 +293,13 @@ theorem exists_taxEquilibrium_path {Pd Ps : ℝ → ℝ} {qstar : ℝ}
     filter_upwards [hright'] with τ hτ
     exact hτ
 
-/-- Harberger small-tax approximation with a controlled remainder: for inverse demand and supply
-`C²` at `qstar` with `Ps'(qstar) > Pd'(qstar)`, along any equilibrium path continuous at `τ = 0`
-(the branch through `qstar`), the deadweight loss equals `τ² / (2 (Ps'(qstar) - Pd'(qstar)))` up
-to `O(τ³)`. For nonlinear schedules the triangle formula is not exact; only the remainder is
-controlled. -/
+/-- **Harberger approximation of deadweight loss for small taxes.** Harberger small-tax
+approximation with a controlled remainder. Let `Pd` and `Ps` be twice continuously differentiable at
+`q*` with `Ps'(q*) - Pd'(q*) > 0`, and let `τ ↦ q(τ)` be an equilibrium path through `q*`:
+`q(0) = q*`, `q` continuous at `0`, and `Pd(q(τ)) - Ps(q(τ)) = τ` for `τ` near `0`. Then the
+deadweight loss `∫_{q(τ)}^{q*} (Pd(x) - Ps(x)) dx` equals `τ² / (2 (Ps'(q*) - Pd'(q*)))` up to a
+remainder `O(τ³)` as `τ → 0`. For nonlinear schedules the triangle formula need not be exact; only
+the remainder is controlled. -/
 theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} {q : ℝ → ℝ}
     (hd : ContDiffAt ℝ 2 Pd qstar) (hs : ContDiffAt ℝ 2 Ps qstar)
     (hslope : 0 < deriv Ps qstar - deriv Pd qstar)
@@ -354,14 +351,7 @@ theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} 
     hqtend.eventually hCR'
   have hsmall : ∀ᶠ τ in 𝓝 (0:ℝ), ‖q τ - qstar‖ ≤ s / (2 * C) := by
     have hpos : (0:ℝ) < s / (2 * C) := div_pos hslope (mul_pos two_pos hC_pos)
-    have h1 : ∀ᶠ y in 𝓝 (0:ℝ), ‖y‖ ≤ s / (2 * C) := by
-      have h2 : ∀ᶠ y in 𝓝 (‖(0:ℝ)‖), y ≤ s / (2 * C) := by
-        rw [norm_zero]
-        exact (eventually_lt_nhds hpos).mono (fun y hy => le_of_lt hy)
-      have h3 : Filter.Tendsto (fun y : ℝ => ‖y‖) (𝓝 0) (𝓝 ‖(0:ℝ)‖) :=
-        continuous_norm.tendsto 0
-      exact h3.eventually h2
-    exact hdtend.eventually h1
+    exact (tendsto_norm_zero.comp hdtend).eventually (eventually_le_nhds hpos)
   have hlin : ∀ᶠ τ in 𝓝 (0:ℝ), ‖q τ - qstar‖ ≤ (2 / s) * ‖τ‖ := by
     filter_upwards [hrel, hRq, hsmall] with τ hrelτ hRqτ hsmallτ
     have hnorm_s : ‖s‖ = s := by rw [Real.norm_eq_abs, abs_of_pos hslope]
@@ -402,13 +392,8 @@ theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} 
     exact h1.trans hD2
   have hτ2τ : (fun τ : ℝ => τ ^ 2) =O[𝓝 0] (fun τ : ℝ => τ) := by
     refine Asymptotics.IsBigO.of_bound 1 ?_
-    have h1 : ∀ᶠ τ in 𝓝 (0:ℝ), ‖τ‖ ≤ 1 := by
-      have h2 : ∀ᶠ y in 𝓝 (‖(0:ℝ)‖), y ≤ 1 := by
-        rw [norm_zero]
-        exact (eventually_lt_nhds one_pos).mono (fun y hy => le_of_lt hy)
-      have h3 : Filter.Tendsto (fun y : ℝ => ‖y‖) (𝓝 0) (𝓝 ‖(0:ℝ)‖) :=
-        continuous_norm.tendsto 0
-      exact h3.eventually h2
+    have h1 : ∀ᶠ τ in 𝓝 (0:ℝ), ‖τ‖ ≤ 1 :=
+      tendsto_norm_zero.eventually (eventually_le_nhds one_pos)
     filter_upwards [h1] with τ hτ
     show ‖τ ^ 2‖ ≤ 1 * ‖τ‖
     rw [norm_pow]
@@ -484,13 +469,14 @@ theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} 
       exact lt_of_lt_of_le hy (min_le_left rR rC))
   have hqball : ∀ᶠ τ in 𝓝 (0:ℝ), q τ ∈ Metric.ball qstar (min rR rC) :=
     hqtend.eventually (Metric.ball_mem_nhds qstar hr0_pos)
+  have hqseg : ∀ᶠ τ in 𝓝 (0:ℝ), Set.uIcc (q τ) qstar ⊆ Metric.ball qstar (min rR rC) := by
+    filter_upwards [hqball] with τ hqτ
+    rw [← segment_eq_uIcc]
+    exact (convex_ball _ _).segment_subset hqτ (Metric.mem_ball_self hr0_pos)
   have hsplit : ∀ᶠ τ in 𝓝 (0:ℝ), deadweightLoss Pd Ps qstar (q τ)
       = (∫ x in (q τ)..qstar, ((Pd x - Ps x) + s * (x - qstar)))
         + s * (q τ - qstar) ^ 2 / 2 := by
-    filter_upwards [hqball] with τ hqτ
-    have hseg : Set.uIcc (q τ) qstar ⊆ Metric.ball qstar (min rR rC) := by
-      rw [← segment_eq_uIcc]
-      exact (convex_ball _ _).segment_subset hqτ (Metric.mem_ball_self hr0_pos)
+    filter_upwards [hqseg] with τ hseg
     have hRcont : ContinuousOn (fun x => (Pd x - Ps x) + s * (x - qstar))
         (Set.uIcc (q τ) qstar) := hR_on.continuousOn.mono hseg
     have hIntR : IntervalIntegrable (fun x => (Pd x - Ps x) + s * (x - qstar))
@@ -532,37 +518,21 @@ theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} 
   have hT2 : (fun τ : ℝ => ∫ x in (q τ)..qstar, ((Pd x - Ps x) + s * (x - qstar)))
       =O[𝓝 0] (fun τ : ℝ => τ ^ 3) := by
     refine Asymptotics.IsBigO.of_bound (C * (2 / s) ^ 3) ?_
-    filter_upwards [hqball, hlin] with τ hqτ hlinτ
+    filter_upwards [hqseg, hlin] with τ hseg hlinτ
     show ‖∫ x in (q τ)..qstar, ((Pd x - Ps x) + s * (x - qstar))‖ ≤ (C * (2 / s) ^ 3) * ‖τ ^ 3‖
-    have hseg : Set.uIcc (q τ) qstar ⊆ Metric.ball qstar (min rR rC) := by
-      rw [← segment_eq_uIcc]
-      exact (convex_ball _ _).segment_subset hqτ (Metric.mem_ball_self hr0_pos)
-    have hpt : ∀ t ∈ Set.uIoc (q τ) qstar,
-        ‖(Pd t - Ps t) + s * (t - qstar)‖ ≤ C * ‖q τ - qstar‖ ^ 2 := by
+    have hpt : ∀ t ∈ Set.uIoc qstar (q τ),
+        ‖(Pd t - Ps t) + s * (t - qstar)‖ ≤ C * ‖t - qstar‖ ^ 2 := by
       intro t ht
-      have ht_cc : t ∈ Set.uIcc (q τ) qstar := by
-        rw [Set.mem_uIoc] at ht
-        rw [Set.mem_uIcc]
-        rcases ht with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl ⟨h1.le, h2⟩
-        · exact Or.inr ⟨h1.le, h2⟩
-      have hle : ‖(Pd t - Ps t) + s * (t - qstar)‖ ≤ C * ‖t - qstar‖ ^ 2 :=
-        hRbound_on t (hseg ht_cc)
-      have habs : ‖t - qstar‖ ≤ ‖q τ - qstar‖ := (norm_sub_le_of_mem_uIoc ht).2
-      calc ‖(Pd t - Ps t) + s * (t - qstar)‖ ≤ C * ‖t - qstar‖ ^ 2 := hle
-        _ ≤ C * ‖q τ - qstar‖ ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) habs 2) (le_of_lt hC_pos)
+      rw [Set.uIoc_comm] at ht
+      exact hRbound_on t (hseg (Set.uIoc_subset_uIcc ht))
     have hnorm : ‖∫ x in (q τ)..qstar, ((Pd x - Ps x) + s * (x - qstar))‖
-        ≤ (C * ‖q τ - qstar‖ ^ 2) * |qstar - q τ| :=
-      intervalIntegral.norm_integral_le_of_norm_le_const hpt
-    have habs2 : |qstar - q τ| = ‖q τ - qstar‖ :=
-      (Real.norm_eq_abs _).symm.trans (norm_sub_rev _ _)
-    rw [habs2] at hnorm
+        ≤ C * ‖q τ - qstar‖ ^ 3 := by
+      rw [intervalIntegral.integral_symm, norm_neg]
+      exact norm_intervalIntegral_le_of_norm_le_pow (le_of_lt hC_pos) hpt
     have hcube : ‖q τ - qstar‖ ^ 3 ≤ ((2 / s) * ‖τ‖) ^ 3 :=
       pow_le_pow_left₀ (norm_nonneg _) hlinτ 3
     calc ‖∫ x in (q τ)..qstar, ((Pd x - Ps x) + s * (x - qstar))‖
-        ≤ (C * ‖q τ - qstar‖ ^ 2) * ‖q τ - qstar‖ := hnorm
-      _ = C * ‖q τ - qstar‖ ^ 3 := by ring
+        ≤ C * ‖q τ - qstar‖ ^ 3 := hnorm
       _ ≤ C * (((2 / s) * ‖τ‖) ^ 3) := mul_le_mul_of_nonneg_left hcube (le_of_lt hC_pos)
       _ = (C * (2 / s) ^ 3) * ‖τ ^ 3‖ := by rw [norm_pow]; ring
   have hFinalEq : (fun τ : ℝ => deadweightLoss Pd Ps qstar (q τ) - τ ^ 2 / (2 * s))
