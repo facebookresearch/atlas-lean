@@ -1,6 +1,6 @@
 # Large-population asymptotics of Moran game fixation probabilities
 
-**Setting.** The two-strategy Moran game of [Graph shapes of the fixation probability in each evolutionary scenario of the two-strategy Moran game](graph-shapes-of-the-fixation-probability-in-each-evolutionary-scenario.md), with pay-offs $a, b, c, d > 0$ and fixed intensity of selection $w$. As $N \to \infty$ with $i = [Nx]$, the relative fitness $r_i$ converges to
+**Setting.** The two-strategy Moran game of [Graph shapes of the fixation probability in each evolutionary scenario of the two-strategy Moran game](fixation-probability-shape-under-dominance-by-b.md), with pay-offs $a, b, c, d > 0$ and fixed intensity of selection $w$. As $N \to \infty$ with $i = [Nx]$, the relative fitness $r_i$ converges to
 
 $$
 R(x) = \frac{1 - w + w[ax + b(1-x)]}{1 - w + w[cx + d(1-x)]},
@@ -26,7 +26,10 @@ In the source, Theorem 4 prints "$\rho_A \sim \left( \frac{R'(x^*)}{2\pi R(0)N} 
 
 ## Depends on
 
-- [Graph shapes of the fixation probability in each evolutionary scenario of the two-strategy Moran game](graph-shapes-of-the-fixation-probability-in-each-evolutionary-scenario.md)
+- [Fixation probability shape under dominance by B](fixation-probability-shape-under-dominance-by-b.md)
+- [Fixation probability shape under dominance by A](fixation-probability-shape-under-dominance-by-a.md)
+- [Fixation probability shape under coexistence](fixation-probability-shape-under-coexistence.md)
+- [Fixation probability shape under coordination](fixation-probability-shape-under-coordination.md)
 
 ## Expansion
 

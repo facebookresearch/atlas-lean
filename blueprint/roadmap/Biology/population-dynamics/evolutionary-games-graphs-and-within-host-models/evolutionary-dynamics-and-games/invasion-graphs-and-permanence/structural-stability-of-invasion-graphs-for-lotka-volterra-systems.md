@@ -8,7 +8,9 @@ Consider $\dot u_i = u_i(b_i + \sum_j a_{ij} u_j)$ on $\mathbb R^n_{\ge 0}$ with
 
 ## Depends on
 
-- [Invasion graph equals the graph of connections for Volterra–Lyapunov stable Lotka–Volterra systems](invasion-graph-equals-the-graph-of-connections-for-volterra-lyapunov-stable-lotka-volterra-systems.md)
+- [Invasion leads to the enlarged community's GASS](invasion-leads-to-the-enlarged-community-s-gass.md)
+- [Invasion-graph edges give heteroclinic orbits](invasion-graph-edges-give-heteroclinic-orbits.md)
+- [Invasion graph equals the graph of connections](invasion-graph-equals-the-graph-of-connections.md)
 
 ## Expansion
 
