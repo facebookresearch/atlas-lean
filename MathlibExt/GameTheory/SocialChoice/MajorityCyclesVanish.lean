@@ -81,15 +81,12 @@ open Finset Filter Topology
 
 /-! ### Strict weak orders -/
 
-/-- **Strict weak orders.** For a type `C`, a strict weak order on `C` is a relation on `C` that is
-irreflexive and transitive and whose incomparability is transitive: if neither of `x, y` is above
-the other, and neither of `y, z`, then neither of `x, z`. A strict weak order `B` ranks `x`
-strictly above `y` when the relation holds between `x` and `y`.
+/-- **Strict weak orders.** A strict weak order on a type $C$ is a Boolean-valued relation
+that is irreflexive and transitive and whose incomparability is transitive. Two elements are
+incomparable when the relation holds in neither direction.
 
-Source: introduced here, for any type `C`, after I. Tsetlin, M. Regenwetter and B. Grofman, "The
-impartial culture maximizes the probability of majority cycles", Soc. Choice Welf. 21 (2003)
-387–398 (the version read: the published version on B. Grofman's UC Irvine page), Section 3,
-which is stated there for a finite set `C` of candidates. -/
+Source: introduced here for any type, after Tsetlin, Regenwetter and Grofman (2003), §3,
+p. 391 (Grofman's UC Irvine copy of the published article), which takes a finite candidate set. -/
 abbrev StrictWeakOrder (C : Type*) : Type _ :=
   {r : C → C → Bool // IsStrictWeakOrder C fun x y => r x y}
 
@@ -107,38 +104,32 @@ instance {C : Type*} [Fintype C] [DecidableEq C] :
 
 /-! ### The probability model -/
 
-/-- **Probability of a strict preference.** Let `C = {a, b, c}` be `Fin 3`, with `a = 0`, `b = 1`
-and `c = 2`, and let `p` be a real function on the strict weak orders over `C`. For candidates
-`x` and `y`, `p_xy = prefProb p x y` is the sum of `p B` over the orders `B` that rank `x`
-strictly above `y`. When `p` is a probability distribution, given by its values
-`p B ≥ 0`, which sum to `1`, `p_xy` is the probability that an order drawn from `p` ranks `x`
-strictly above `y`.
+/-- **Probability of a strict preference.** Label the candidates $C=\{a,b,c\}$ by $0,1,2$ in
+that order. Let $p$ be any real-valued weight function on their strict weak orders. For $x,y\in C$,
+write $p_{xy}$ for the sum of $p(B)$ over orders $B$ ranking $x$ strictly above $y$. When
+$p(B)\ge 0$ for every $B$ and $\sum_B p(B)=1$, this is the probability of that preference.
 
-Source: introduced here, for any real function on the strict weak orders, after I. Tsetlin,
-M. Regenwetter and B. Grofman, "The impartial culture maximizes the probability of majority
-cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the published version on
-B. Grofman's UC Irvine page), Section 3, which is stated there for a probability distribution. -/
+Source: extended here to real weights from the distribution in Tsetlin, Regenwetter and Grofman
+(2003), §3, p. 391 (Grofman's UC Irvine copy of the published article). -/
 noncomputable def prefProb (p : StrictWeakOrder (Fin 3) → ℝ) (x y : Fin 3) : ℝ :=
   ∑ B, if B.1 x y then p B else 0
 
-/-- **Sample counts.** For a profile `v : Fin n → StrictWeakOrder (Fin 3)` of `n` orders over the
-candidates `C = {a, b, c}` (`Fin 3`) and candidates `x` and `y`, `N_xy = prefCount v x y` is the
-number of orders of the profile ranking `x` strictly above `y`.
+/-- **Sample counts of strict preferences.** Label the candidates $C=\{a,b,c\}$ by $0,1,2$ in
+that order. For a profile of $n$ strict weak orders on $C$ and candidates $x,y\in C$, let
+$N_{xy}$ be the number of voters whose order ranks $x$ strictly above $y$.
 
-Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
-probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
-published version on B. Grofman's UC Irvine page), Section 3. -/
+Source: Tsetlin, Regenwetter and Grofman (2003), §3, p. 391 (Grofman's UC Irvine copy of the
+published article). -/
 def prefCount {n : ℕ} (v : Fin n → StrictWeakOrder (Fin 3)) (x y : Fin 3) : ℕ :=
   #{k | (v k).1 x y}
 
-/-- **Majority cycle of a profile of strict weak orders.** The strict majority relation of a profile
-`v` of `n` strict weak orders over `C = {a, b, c}` (`Fin 3`, with `a = 0`, `b = 1`, `c = 2`) is a
-cycle if `N_ab > N_ba`, `N_bc > N_cb` and `N_ca > N_ac`, or `N_ab < N_ba`, `N_bc < N_cb` and
-`N_ca < N_ac`, where `N_xy` is the number of orders of `v` ranking `x` strictly above `y`.
+/-- **Majority cycle of a profile of strict weak orders.** Label the three candidates $a,b,c$
+by $0,1,2$ in that order. In a profile of $n$ strict weak orders, let $N_{xy}$ count the voters
+ranking candidate $x$ strictly above candidate $y$. The profile has a majority cycle exactly when
+$N_{ab}>N_{ba}$, $N_{bc}>N_{cb}$ and $N_{ca}>N_{ac}$, or all three inequalities are reversed.
 
-Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
-probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
-published version on B. Grofman's UC Irvine page), Section 3, the definition of `P_c(p)`. -/
+Source: Tsetlin, Regenwetter and Grofman (2003), §3, pp. 391–392, the cycle event in the
+formula for the limiting probability (Grofman's UC Irvine copy of the published article). -/
 def HasMajorityCycle {n : ℕ} (v : Fin n → StrictWeakOrder (Fin 3)) : Prop :=
   (prefCount v 1 0 < prefCount v 0 1 ∧ prefCount v 2 1 < prefCount v 1 2 ∧
       prefCount v 0 2 < prefCount v 2 0) ∨
@@ -148,18 +139,14 @@ def HasMajorityCycle {n : ℕ} (v : Fin n → StrictWeakOrder (Fin 3)) : Prop :=
 instance {n : ℕ} : DecidablePred (HasMajorityCycle (n := n)) :=
   fun _ => inferInstanceAs (Decidable (_ ∨ _))
 
-/-- **Probability of a majority cycle.** Let `p` be a real function on the strict weak orders over
-`C = {a, b, c}` (`Fin 3`). For `n : ℕ`, `c_n = cycleProb p n` is the sum of the product weights
-`∏_k p (v k)` over the profiles `v : Fin n → StrictWeakOrder (Fin 3)` whose strict majority
-relation is a cycle (`HasMajorityCycle`). When `p` is a probability distribution, given by its
-values `p B ≥ 0`, which sum to `1`, `c_n` is the probability that the strict majority relation of
-`n` orders drawn independently from `p` is a cycle.
+/-- **Probability of a majority cycle.** Let $p$ be a real-valued weight function on the strict
+weak orders over three candidates. For each natural number $n$, let $c_n$ be the sum, over all
+length-$n$ profiles $v$ with a strict majority cycle in either direction, of the product
+$\prod_{0\le i<n}p(v_i)$, where $v_i$ is the order of voter $i$. If every weight is nonnegative
+and the weights sum to one, $c_n$ is the probability of a cycle in $n$ independent draws from $p$.
 
-Source: introduced here, for any real function on the strict weak orders, after I. Tsetlin,
-M. Regenwetter and B. Grofman, "The impartial culture maximizes the probability of majority
-cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the published version on
-B. Grofman's UC Irvine page), Section 3, the probability whose limit is `P_c(p)`, which is stated
-there for a probability distribution. -/
+Source: extended here to real weights from the distribution in Tsetlin, Regenwetter and Grofman
+(2003), §3, pp. 391–392 (Grofman's UC Irvine copy of the published article). -/
 noncomputable def cycleProb (p : StrictWeakOrder (Fin 3) → ℝ) (n : ℕ) : ℝ :=
   ∑ v : Fin n → StrictWeakOrder (Fin 3), if HasMajorityCycle v then ∏ k, p (v k) else 0
 
@@ -377,24 +364,18 @@ theorem exists_cycleProb_le {p : StrictWeakOrder (Fin 3) → ℝ} (hp0 : ∀ B, 
         exact add_le_add (h₁ n hn) (h₂ n hn)
     _ ≤ 2 * Real.exp (-(min a₁ a₂ * n)) := by linarith
 
-/-- **Majority cycles vanish unless the culture is indifferent.** Let `p` be a probability
-distribution on the strict weak orders over `C = {a, b, c}` (`Fin 3`, with `a = 0`, `b = 1` and
-`c = 2`), given by its values `p B ≥ 0`, which sum to `1`, and write `p_xy` for the probability
-that an order drawn from `p` ranks `x` strictly above `y` (`prefProb`). Suppose that the
-population's weak majority relation is transitive: for all distinct candidates `x, y, z`,
-`p_xy ≥ p_yx` and `p_yz ≥ p_zy` imply `p_xz ≥ p_zx`. If `p_xy ≠ p_yx` for some pair `x ≠ y`,
-then the probability `c_n` (`cycleProb p n`) that the strict majority relation of `n` orders
-drawn independently from `p` is a cycle tends to `0` as `n → ∞`.
+/-- **Majority cycles vanish unless the culture is indifferent.** Let $p$ be a probability
+distribution on the strict weak orders over three candidates $a,b,c$. Write $p_{xy}$ for the
+probability that an order drawn from $p$ ranks $x$ strictly above $y$. Assume that for every
+relabeling $x,y,z$ of the three candidates, $p_{xy}\ge p_{yx}$ and $p_{yz}\ge p_{zy}$ imply
+$p_{xz}\ge p_{zx}$. Let $c_n$ be the probability that $n$ independent draws from $p$ form a
+strict majority cycle in either direction. If $p_{xy}\ne p_{yx}$ for some distinct $x,y$, then
+$c_n\to 0$ as $n\to\infty$.
 
-Source's version: Tsetlin, Regenwetter and Grofman state that the limit of `c_n` is positive only
-if `p_ab = p_ba`, `p_bc = p_cb` and `p_ac = p_ca`, and their proof shows that each cyclic direction
-has probability at most that of the sample reversing a pair that the population orders strictly,
-which tends to `0` (Theorem 1 and its proof in the Appendix). The conclusion here, that `c_n`
-tends to `0` when some pair is not tied, does not presuppose that the limit exists.
-
-Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
-probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
-published version on B. Grofman's UC Irvine page), Theorem 1 and the Appendix. -/
+Source: Tsetlin, Regenwetter and Grofman (2003), §3, Theorem 1, p. 392, and its Appendix proof,
+p. 395 (Grofman's UC Irvine copy of the published article). The theorem is phrased as a necessary
+condition for a positive limit; its proof bounds each cycle direction by a reversal probability
+tending to zero. The convergence stated here does not assume that a limit exists. -/
 theorem cycleProb_tendsto_zero {p : StrictWeakOrder (Fin 3) → ℝ} (hp0 : ∀ B, 0 ≤ p B)
     (hp1 : ∑ B, p B = 1)
     (htrans : ∀ x y z : Fin 3, x ≠ y → y ≠ z → x ≠ z → prefProb p y x ≤ prefProb p x y →
