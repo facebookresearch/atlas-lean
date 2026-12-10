@@ -45,7 +45,9 @@ private theorem mertens_left {a b : ℕ → ℝ} {A B : ℝ}
 /-- **Mertens' multiplication theorem for series.** Let $a_n,b_n$ be real sequences whose partial
 sums from index $0$ converge to $A,B$, respectively. If either $\sum_n |a_n|$ or $\sum_n |b_n|$
 converges, then the partial sums of the sequence $c_n=\sum_{i=0}^n a_i b_{n-i}$ converge to $AB$.
-Lebl, *Basic Analysis I*, v6.3, §2.6.4, Theorem 2.6.5, pp. 104–106. -/
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6.4,
+Theorem 2.6.5, pp. 104–106. -/
 theorem orderedHasSum_sumConv {a b : ℕ → ℝ} {A B : ℝ}
     (ha : OrderedHasSum a A) (hb : OrderedHasSum b B)
     (h : (Summable fun i => |a i|) ∨ (Summable fun i => |b i|)) :
@@ -56,12 +58,17 @@ theorem orderedHasSum_sumConv {a b : ℕ → ℝ} {A B : ℝ}
     exact mertens_left hb ha h
 
 /-- **Alternating reciprocal square roots.** For each integer $n\ge 0$, the $n$th term is
-$(-1)^n/\sqrt{n+1}$. Lebl, *Basic Analysis I*, v6.3, §2.6.4, Example 2.6.6, p. 106. -/
+$(-1)^n/\sqrt{n+1}$.
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6.4,
+Example 2.6.6, p. 106. -/
 noncomputable def alternatingInvSqrt (n : ℕ) : ℝ := (-1) ^ n * (√((n : ℝ) + 1))⁻¹
 
 /-- **Conditional convergence of the alternating reciprocal square roots.** The partial sums of
 $\sum_{n\ge 0}(-1)^n/\sqrt{n+1}$ have a real limit, but the series of absolute values diverges.
-Lebl, *Basic Analysis I*, v6.3, §2.6.4, Example 2.6.6, p. 106. -/
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6.4,
+Example 2.6.6, p. 106. -/
 theorem alternatingInvSqrt_conditionally_convergent :
     (∃ s, OrderedHasSum alternatingInvSqrt s) ∧ ¬ Summable (fun i => |alternatingInvSqrt i|) := by
   have hanti : Antitone (fun i : ℕ => (√((i : ℝ) + 1))⁻¹) := by
@@ -82,7 +89,9 @@ theorem alternatingInvSqrt_conditionally_convergent :
 
 /-- **Lower bound on the self-product coefficients.** For $a_i=(-1)^i/\sqrt{i+1}$ and every
 integer $n\ge 0$, the coefficient $\sum_{i=0}^n a_i a_{n-i}$ has absolute value at least $1$.
-Lebl, *Basic Analysis I*, v6.3, §2.6.4, Example 2.6.6, p. 106. -/
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6.4,
+Example 2.6.6, p. 106. -/
 theorem one_le_abs_sumConv_alternatingInvSqrt (n : ℕ) :
     1 ≤ |sumConv alternatingInvSqrt alternatingInvSqrt n| := by
   let w (k : ℕ) : ℝ := (√((k : ℝ) + 1))⁻¹
@@ -111,7 +120,9 @@ theorem one_le_abs_sumConv_alternatingInvSqrt (n : ℕ) :
 
 /-- **Divergence of a Cauchy square.** Set $a_n=(-1)^n/\sqrt{n+1}$. There is no real limit
 for the partial sums of $\sum_{n\ge 0}\sum_{i=0}^n a_i a_{n-i}$.
-Lebl, *Basic Analysis I*, v6.3, §2.6.4, Example 2.6.6, p. 106. -/
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6.4,
+Example 2.6.6, p. 106. -/
 theorem not_orderedHasSum_sumConv_alternatingInvSqrt (s : ℝ) :
     ¬ OrderedHasSum (sumConv alternatingInvSqrt alternatingInvSqrt) s := by
   intro h
