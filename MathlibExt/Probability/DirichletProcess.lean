@@ -70,11 +70,11 @@ The Dirichlet process (`StickBreakingProcess.IsDirichlet`: proportions i.i.d. `B
 Along the way: `integral_one_sub_sq_betaMeasure_one`, the second moment `E[(1 - x)²]`
 of `Beta(1, α)` (the `E[x²]` case is the general `integral_sq_betaMeasure`).
 
-## Not covered
+## Related results outside this module
 
-The finite-dimensional Dirichlet marginals, Ferguson's posterior conjugacy, the
-Blackwell–MacQueen predictive rule for `n` observations, and the Chinese restaurant law of the
-ties are stated in `WantedExt/Probability/DirichletProcessWanted.lean`.
+For finite measurable partitions with positive `H`-mass in each cell, the Dirichlet marginal
+law is proved by `map_dirichletProcess_partition` in `DirichletProcessMarginals`.
+Ferguson's conjugacy remains wanted in `WantedExt/Probability/DirichletProcessWanted.lean`.
 
 ## Applications
 
@@ -295,16 +295,9 @@ theorem isProbabilityMeasure_H [IsProbabilityMeasure μ] : IsProbabilityMeasure 
 private theorem integral_prod_range [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ}
     (hf : iIndepFun f μ) (hm : ∀ j, Measurable (f j)) (k : ℕ) :
     μ[fun ω ↦ ∏ j ∈ range k, f j ω] = ∏ j ∈ range k, μ[f j] := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hind := hf.indepFun_finsetProd_of_notMem hm (s := range k) (i := k) notMem_range_self
-    have h := hind.integral_fun_mul_eq_mul_integral
-      (Finset.aestronglyMeasurable_prod _ fun j _ ↦ (hm j).aestronglyMeasurable)
-      (hm k).aestronglyMeasurable
-    simp only [Finset.prod_apply] at h
-    simp_rw [prod_range_succ]
-    rw [h, ← ih]
+  simp_rw [prod_range]
+  exact (hf.precomp (Fin.val_injective (n := k))).integral_fun_prod_eq_prod_integral
+    fun j ↦ (hm j).aestronglyMeasurable
 
 private theorem integrable_β [IsProbabilityMeasure μ] (j : ℕ) : Integrable (P.β j) μ := by
   refine Integrable.of_bound (P.measurable_β j).aestronglyMeasurable 1 ?_
@@ -330,47 +323,39 @@ theorem integral_remainder [IsProbabilityMeasure μ] (k : ℕ) :
   simp_rw [P.integral_one_sub_β] at h
   exact h
 
+/-- Independence of the proportions: if `μ` is a probability measure and `u, v : ℝ → ℝ` are
+measurable, then `E[u(βₖ) ∏_{j<k} v(βⱼ)] = E[u(βₖ)] ∏_{j<k} E[v(βⱼ)]`. -/
+private theorem integral_mul_prod_range [IsProbabilityMeasure μ] {u v : ℝ → ℝ}
+    (hu : Measurable u) (hv : Measurable v) (k : ℕ) :
+    μ[fun ω ↦ u (P.β k ω) * ∏ j ∈ range k, v (P.β j ω)] =
+      μ[fun ω ↦ u (P.β k ω)] * ∏ j ∈ range k, μ[fun ω ↦ v (P.β j ω)] := by
+  classical
+  let g : ℕ → ℝ → ℝ := fun j x ↦ if j = k then u x else v x
+  have hg : ∀ j, Measurable (g j) := fun j ↦ by
+    by_cases hj : j = k <;> simp only [g, hj, ite_true, ite_false] <;> assumption
+  have h := integral_prod_range (P.iIndepFun_comp_β g hg)
+    (fun j ↦ (hg j).comp (P.measurable_β j)) (k + 1)
+  have hk : ∀ j ∈ range k, ¬j = k := fun j hj ↦ (mem_range.1 hj).ne
+  have hv : ∀ j ∈ range k, μ[fun ω ↦ g j (P.β j ω)] = μ[fun ω ↦ v (P.β j ω)] := fun j hj ↦ by
+    simp only [g, hk j hj, ite_false]
+  rw [prod_range_succ, prod_congr rfl hv] at h
+  simpa [g, prod_range_succ, mul_comm, prod_ite_of_false hk] using h
+
 /-- **Mean of a stick-breaking weight**: `E[πₖ] = E[βₖ] ∏_{j<k} (1 - E[βⱼ])`. -/
 theorem integral_weight [IsProbabilityMeasure μ] (k : ℕ) :
     μ[P.weight k] = μ[P.β k] * ∏ j ∈ range k, (1 - μ[P.β j]) := by
-  classical
-  let g : ℕ → ℝ → ℝ := fun j x ↦ if j = k then x else 1 - x
-  have hg : ∀ j, Measurable (g j) := fun j ↦ by
-    by_cases hj : j = k <;> simp only [g, hj, ite_true, ite_false] <;> fun_prop
-  have hw : P.weight k = fun ω ↦ ∏ j ∈ range (k + 1), g j (P.β j ω) := by
-    ext ω
-    rw [prod_range_succ, weight, stickWeight, stickRemainder, mul_comm]
-    simp only [g, ite_true]
-    congr 1
-    exact prod_congr rfl fun j hj ↦ by simp [(mem_range.1 hj).ne]
-  rw [hw, integral_prod_range (P.iIndepFun_comp_β g hg) (fun j ↦ (hg j).comp (P.measurable_β j)),
-    prod_range_succ, mul_comm]
-  simp only [g, ite_true]
-  congr 1
-  exact prod_congr rfl fun j hj ↦ by
-    simp only [(mem_range.1 hj).ne, ite_false]
-    exact P.integral_one_sub_β j
+  simp_rw [← P.integral_one_sub_β]
+  exact P.integral_mul_prod_range (u := fun x ↦ x) (v := fun x ↦ 1 - x) measurable_id
+    (by fun_prop) k
 
 /-- **Second moment of a stick-breaking weight**:
 `E[πₖ²] = E[βₖ²] ∏_{j<k} E[(1 - βⱼ)²]`. -/
 theorem integral_weight_sq [IsProbabilityMeasure μ] (k : ℕ) :
     μ[fun ω ↦ P.weight k ω ^ 2] =
       μ[fun ω ↦ P.β k ω ^ 2] * ∏ j ∈ range k, μ[fun ω ↦ (1 - P.β j ω) ^ 2] := by
-  classical
-  let g : ℕ → ℝ → ℝ := fun j x ↦ if j = k then x ^ 2 else (1 - x) ^ 2
-  have hg : ∀ j, Measurable (g j) := fun j ↦ by
-    by_cases hj : j = k <;> simp only [g, hj, ite_true, ite_false] <;> fun_prop
-  have hw : (fun ω ↦ P.weight k ω ^ 2) = fun ω ↦ ∏ j ∈ range (k + 1), g j (P.β j ω) := by
-    ext ω
-    rw [prod_range_succ, weight, stickWeight, stickRemainder, mul_pow, ← prod_pow, mul_comm]
-    simp only [g, ite_true]
-    congr 1
-    exact prod_congr rfl fun j hj ↦ by simp [(mem_range.1 hj).ne]
-  rw [hw, integral_prod_range (P.iIndepFun_comp_β g hg) (fun j ↦ (hg j).comp (P.measurable_β j)),
-    prod_range_succ, mul_comm]
-  simp only [g, ite_true]
-  congr 1
-  exact prod_congr rfl fun j hj ↦ by simp only [(mem_range.1 hj).ne, ite_false]
+  simp_rw [weight, stickWeight, stickRemainder, mul_pow, ← prod_pow]
+  exact P.integral_mul_prod_range (u := fun x ↦ x ^ 2) (v := fun x ↦ (1 - x) ^ 2)
+    (by fun_prop) (by fun_prop) k
 
 /-- If the expected leftover stick `∏_{j<k} (1 - E[βⱼ])` tends to `0`, the pieces sum to `1`
 almost surely. -/
@@ -445,6 +430,13 @@ theorem ae_isProbabilityMeasure_G_of_hasSum (h : ∀ᵐ ω ∂μ, HasSum (fun k 
   filter_upwards [h, P.ae_forall_mem_Icc] with ω h1 h2
   exact isProbabilityMeasure_stickBreakingMeasure h2 h1 _
 
+/-- For each atom index `k` and measurable set `C`, the lower integral of the indicator of `C`
+evaluated at the atom `θₖ` equals `H(C)`: `∫⁻ 1_C(θₖ) dμ = H(C)`. -/
+private theorem lintegral_indicator_atom {C : Set X} (hC : MeasurableSet C) (k : ℕ) :
+    ∫⁻ ω, C.indicator (1 : X → ℝ≥0∞) (P.atom k ω) ∂μ = P.H C :=
+  ((P.hasLaw_atom k).lintegral_comp (f := C.indicator 1)
+    (measurable_one.indicator hC).aemeasurable).trans (lintegral_indicator_one hC)
+
 /-- **Mean of the random measure**: if the pieces sum to `1` almost surely, then
 `E[G(A)] = H(A)` for every measurable `A`. -/
 theorem lintegral_G_apply [IsProbabilityMeasure μ] (h : ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1)
@@ -452,14 +444,10 @@ theorem lintegral_G_apply [IsProbabilityMeasure μ] (h : ∀ᵐ ω ∂μ, HasSum
     ∫⁻ ω, P.G ω A ∂μ = P.H A := by
   have hterm : ∀ k, ∫⁻ ω, ENNReal.ofReal (P.weight k ω) * A.indicator 1 (P.atom k ω) ∂μ =
       (∫⁻ ω, ENNReal.ofReal (P.weight k ω) ∂μ) * P.H A := fun k ↦ by
-    have h1 := P.lintegral_mul_seq (φ := fun b ↦ ENNReal.ofReal (stickWeight b k))
+    rw [← P.lintegral_indicator_atom hA k]
+    exact P.lintegral_mul_seq (φ := fun b ↦ ENNReal.ofReal (stickWeight b k))
       (ψ := fun θ ↦ A.indicator (1 : X → ℝ≥0∞) (θ k)) (measurable_stickWeight_ofReal k)
       ((measurable_one.indicator hA).comp (measurable_pi_apply k))
-    have h2 := (P.hasLaw_atom k).lintegral_comp (f := A.indicator (1 : X → ℝ≥0∞))
-      (measurable_one.indicator hA).aemeasurable
-    refine h1.trans ?_
-    congr 1
-    exact h2.trans (lintegral_indicator_one hA)
   simp_rw [G, stickBreakingMeasure_apply _ _ hA]
   refine (lintegral_tsum
     (f := fun k ω ↦ ENNReal.ofReal (P.weight k ω) * A.indicator 1 (P.atom k ω))
@@ -482,10 +470,6 @@ theorem lintegral_G_mul_G [IsProbabilityMeasure μ]
   have hI : ∀ (C : Set X), MeasurableSet C → ∀ k,
       Measurable fun ω ↦ C.indicator (1 : X → ℝ≥0∞) (P.atom k ω) := fun C hC k ↦
     (measurable_one.indicator hC).comp (P.measurable_atom k)
-  have hlaw : ∀ (C : Set X), MeasurableSet C → ∀ k,
-      ∫⁻ ω, C.indicator (1 : X → ℝ≥0∞) (P.atom k ω) ∂μ = P.H C := fun C hC k ↦
-    ((P.hasLaw_atom k).lintegral_comp (f := C.indicator 1)
-      (measurable_one.indicator hC).aemeasurable).trans (lintegral_indicator_one hC)
   -- the joint law of two atoms
   have hpair : ∀ k l, ∫⁻ ω, A.indicator (1 : X → ℝ≥0∞) (P.atom k ω) *
       B.indicator (1 : X → ℝ≥0∞) (P.atom l ω) ∂μ =
@@ -497,13 +481,13 @@ theorem lintegral_G_mul_G [IsProbabilityMeasure μ]
           (A ∩ B).indicator 1 x := fun x ↦ by
         by_cases hxA : x ∈ A <;> by_cases hxB : x ∈ B <;> simp [hxA, hxB]
       simp_rw [hAB]
-      exact hlaw _ (hA.inter hB) l
+      exact P.lintegral_indicator_atom (hA.inter hB) l
     · have hind := (P.iIndepFun_atom.indepFun (Ne.symm hlk)).comp
         (measurable_one.indicator hA : Measurable (A.indicator (1 : X → ℝ≥0∞)))
         (measurable_one.indicator hB : Measurable (B.indicator (1 : X → ℝ≥0∞)))
       refine (lintegral_mul_eq_lintegral_mul_lintegral_of_indepFun (hI A hA k) (hI B hB l)
         hind).trans ?_
-      rw [hlaw A hA k, hlaw B hB l]
+      rw [P.lintegral_indicator_atom hA k, P.lintegral_indicator_atom hB l]
   -- the second moments of the weights
   obtain ⟨c, hc⟩ : ∃ c : ℕ → ℕ → ℝ≥0∞, ∀ k l,
       c k l = ∫⁻ ω, ENNReal.ofReal (P.weight k ω) * ENNReal.ofReal (P.weight l ω) ∂μ :=
@@ -581,9 +565,9 @@ theorem lintegral_G_mul_G [IsProbabilityMeasure μ]
 /-! ### The Dirichlet process -/
 
 /-- **Sethuraman's stick-breaking representation of the Dirichlet process** `DP(α, H)`
-(Sethuraman 1994): the proportions are `Beta(1, α)` with `α > 0`. We take this construction as
-the definition of `DP(α, H)`; Sethuraman's theorem that it has Ferguson's Dirichlet marginals
-is recorded in `WantedExt/Probability/DirichletProcessWanted.lean`. -/
+(Sethuraman 1994): the proportions are `Beta(1, α)` with `α > 0`. For the canonical construction,
+`map_dirichletProcess_partition` in `DirichletProcessMarginals` proves the Dirichlet marginal law
+on finite measurable partitions with positive `H`-mass in each cell. -/
 structure IsDirichlet (α : ℝ) : Prop where
   /-- The concentration parameter is positive. -/
   pos : 0 < α
@@ -607,8 +591,8 @@ theorem polyaUrnPredictive_apply (α : ℝ) (H : Measure X) {n : ℕ} (xs : Fin 
     polyaUrnPredictive α H xs A =
       (ENNReal.ofReal α * H A + (univ.filter fun i ↦ xs i ∈ A).card) /
         ENNReal.ofReal (α + n) := by
-  rw [polyaUrnPredictive, Measure.smul_apply, Measure.add_apply, Measure.smul_apply,
-    Measure.finsetSum_apply, smul_eq_mul, smul_eq_mul, ENNReal.div_eq_inv_mul]
+  rw [polyaUrnPredictive, smul_apply, add_apply, smul_apply,
+    sum_apply, smul_eq_mul, smul_eq_mul, ENNReal.div_eq_inv_mul]
   congr 2
   simp_rw [Measure.dirac_apply' _ hA, Set.indicator_apply, Pi.one_apply]
   rw [Finset.sum_boole]
@@ -666,11 +650,8 @@ theorem integral_one_sub_sq_betaMeasure_one {α : ℝ} (hα : 0 < α) :
     congr 1
     ext x
     ring
-  have hsq : ∫ x, x ^ 2 ∂betaMeasure 1 α = 2 / ((1 + α) * (2 + α)) := by
-    have h := integral_sq_betaMeasure zero_lt_one hα
-    rw [show (1 : ℝ) * (1 + 1) = 2 by norm_num, show (1 : ℝ) + α + 1 = 2 + α by ring] at h
-    exact h
-  rw [e, h1, hsq, integral_const, probReal_univ, smul_eq_mul, one_mul]
+  rw [e, h1, integral_sq_betaMeasure zero_lt_one hα, integral_const, probReal_univ, smul_eq_mul,
+    one_mul]
   have : (0 : ℝ) < 1 + α := by linarith
   field_simp
   ring
@@ -732,11 +713,7 @@ theorem sumSqWeight_eq [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
   set r : ℝ := α / (α + 2)
   have hsq : ∀ k, μ[fun ω ↦ P.β k ω ^ 2] = c := fun k ↦ by
     have := (hP.hasLaw_β k).integral_comp (f := fun x : ℝ ↦ x ^ 2) (by fun_prop)
-    have hsq2 : ∫ x, x ^ 2 ∂betaMeasure 1 α = 2 / ((1 + α) * (2 + α)) := by
-      have h := integral_sq_betaMeasure zero_lt_one hα
-      rw [show (1 : ℝ) * (1 + 1) = 2 by norm_num, show (1 : ℝ) + α + 1 = 2 + α by ring] at h
-      exact h
-    exact this.trans hsq2
+    exact this.trans ((integral_sq_betaMeasure zero_lt_one hα).trans (by ring))
   have hsq' : ∀ k, μ[fun ω ↦ (1 - P.β k ω) ^ 2] = r := fun k ↦ by
     have := (hP.hasLaw_β k).integral_comp (f := fun x : ℝ ↦ (1 - x) ^ 2) (by fun_prop)
     exact this.trans (integral_one_sub_sq_betaMeasure_one hα)
@@ -931,8 +908,8 @@ theorem StickBreakingProcess.isDirichlet_sethuraman (α : ℝ) (hα : 0 < α) (H
 
 /-- The **Dirichlet process** `DP(α, H)` as a law on `Measure X`, defined as the law of
 Sethuraman's (1994) stick-breaking measure with `Beta(1, α)` proportions and `H` atoms.
-Ferguson's (1973) definition by Dirichlet marginals is the wanted statement
-`map_dirichletProcess_partition`. -/
+`map_dirichletProcess_partition` in `DirichletProcessMarginals` proves Ferguson's (1973)
+Dirichlet marginal law for finite measurable partitions with positive `H`-mass in each cell. -/
 noncomputable def dirichletProcess (α : ℝ) (hα : 0 < α) (H : Measure X)
     [IsProbabilityMeasure H] : Measure (Measure X) :=
   (sethuramanMeasure α hα H).map fun p ↦ stickBreakingMeasure p.1 p.2

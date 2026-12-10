@@ -1,4 +1,8 @@
 # Part 3 of 3
 
-- [Defining Integers In Rationals](defining-integers-in-rationals/README.md)
+- [Basic](basic/README.md)
+- [Bi Interpretation](bi-interpretation/README.md)
+- [Clock Regions](clock-regions/README.md)
+- [Unification](unification/README.md)
+- [Zermelo](zermelo/README.md)
 - [Soundness of Farkas certificates](farkas-infeasible.md)

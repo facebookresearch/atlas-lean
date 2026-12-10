@@ -416,4 +416,58 @@ example : ∃ hA : 0 < prob ![(2 : ℝ), -1] Finset.univ,
   rw [prob_condWeights]
   norm_num [prob, Fin.sum_univ_two]
 
+/-! ### Standardization -/
+
+/-- The data `(1, 3)` have mean `2` and variance `1` (divisor `2`), and standardize to
+`(-1, 1)`. -/
+example : standardize ![(1 : ℝ), 3] = ![-1, 1] := by
+  have hm : sampleMean ![(1 : ℝ), 3] = 2 := by
+    norm_num [sampleMean_eq_sum_div, Fin.sum_univ_two]
+  have hv : sampleVar ![(1 : ℝ), 3] = 1 := by
+    norm_num [sampleVar, hm, Fin.sum_univ_two]
+  ext i
+  fin_cases i <;> norm_num [standardize, hm, hv]
+
+/-- The theorems on the data `(0, 4, 8)`, of variance `32 / 3`: after standardization, mean `0`
+and variance `1`. -/
+example : sampleMean (standardize ![(0 : ℝ), 4, 8]) = 0 ∧
+    sampleVar (standardize ![(0 : ℝ), 4, 8]) = 1 := by
+  refine ⟨sampleMean_standardize _, sampleVar_standardize ?_⟩
+  have hm : sampleMean ![(0 : ℝ), 4, 8] = 4 := by
+    norm_num [sampleMean_eq_sum_div, Fin.sum_univ_three]
+  norm_num [sampleVar, hm, Fin.sum_univ_three]
+
+/-- Constant data standardize to `0`: their variance is `0`, and `x / 0 = 0`. -/
+example : standardize (fun _ : Fin 3 => (7 : ℝ)) = 0 := by
+  ext i
+  simp [standardize, sampleMean_eq_sum_div]
+
+/-- The divide-by-`n` variance is `0` exactly when the data are equal: constant data have
+variance `0`, the data `(1, 3)` do not, and data of variance `0` equal their mean. -/
+example : sampleVar (fun _ : Fin 3 => (7 : ℝ)) = 0 :=
+  sampleVar_eq_zero_iff.mpr fun _ _ => rfl
+
+example : sampleVar ![(1 : ℝ), 3] ≠ 0 := fun h => by
+  have := sampleVar_eq_zero_iff.mp h 0 1
+  norm_num at this
+
+example (x : Fin 2 → ℝ) (h : sampleVar x = 0) : x 1 = sampleMean x := by
+  linarith [sub_sampleMean_eq_zero_of_sampleVar_eq_zero h 1]
+
+/-- The empty family has variance `0`: its entries are vacuously equal. -/
+example (x : Fin 0 → ℝ) : sampleVar x = 0 :=
+  sampleVar_eq_zero_iff.mpr fun i => i.elim0
+
+/-- The divide-by-`(n - 1)` variance is `n / (n - 1)` times the divide-by-`n` one: for the data
+`(1, 3)` they are `2` and `1`, and for a single datum both conventions give `0`. -/
+example : sampleVarUnbiased ![(1 : ℝ), 3] = 2 := by
+  have hm : sampleMean ![(1 : ℝ), 3] = 2 := by norm_num [sampleMean_eq_sum_div, Fin.sum_univ_two]
+  have hv : sampleVar ![(1 : ℝ), 3] = 1 := by norm_num [sampleVar, hm, Fin.sum_univ_two]
+  rw [sampleVarUnbiased_eq_mul_sampleVar, hv]
+  norm_num
+
+example (x : Fin 1 → ℝ) : sampleVarUnbiased x = 0 := by
+  rw [sampleVarUnbiased_eq_mul_sampleVar]
+  simp
+
 end MathlibExtTest.Probability.FiniteProbability

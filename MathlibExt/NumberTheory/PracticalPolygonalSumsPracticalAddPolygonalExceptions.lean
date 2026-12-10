@@ -61,18 +61,6 @@ private theorem two_mul_choose_eq (n : ℕ) : 2 * Nat.choose n 2 = n * (n - 1) :
   have h2 := mul_pred_add n
   omega
 
-private theorem polygonal_ge (s n : ℕ) : n ≤ Nat.polygonalNumber s n := by
-  unfold Nat.polygonalNumber
-  exact Nat.le_add_left n ((s - 2) * Nat.choose n 2)
-
-private theorem polygonal_mono (s : ℕ) {a b : ℕ} (h : a ≤ b) :
-    Nat.polygonalNumber s a ≤ Nat.polygonalNumber s b := by
-  unfold Nat.polygonalNumber
-  have hC : a.choose 2 ≤ b.choose 2 := Nat.choose_le_choose 2 h
-  have hmul : (s - 2) * a.choose 2 ≤ (s - 2) * b.choose 2 :=
-    Nat.mul_le_mul_left (s - 2) hC
-  exact Nat.add_le_add hmul h
-
 private theorem polygonal_succ (s m : ℕ) :
     Nat.polygonalNumber s (m + 1) =
       Nat.polygonalNumber s m + (s - 2) * m + 1 := by
@@ -96,22 +84,18 @@ private theorem sq_add_mod3_mem (m : ℕ) : (m ^ 2 + m) % 3 = 0 ∨ (m ^ 2 + m) 
   have hpow := Nat.pow_mod m 2 3
   rcases hm3 with h | h | h <;> rw [hadd, hpow, h] <;> decide
 
-private theorem polygonal_mod4_eq_sq (s m : ℕ) (hs4 : s % 4 = 0) (hs : 3 ≤ s) :
-    Nat.polygonalNumber s m % 4 = m ^ 2 % 4 := by
-  have hs2mod : (s - 2) % 4 = 2 := by omega
-  have h2C := two_mul_choose_eq m
-  have hmul4 : ((s - 2) * Nat.choose m 2) % 4 = (m * (m - 1)) % 4 := by
-    have h1 := Nat.mul_mod (s - 2) (Nat.choose m 2) 4
-    have h2 := Nat.mul_mod 2 (Nat.choose m 2) 4
-    have h2mod : (2 : ℕ) % 4 = 2 := by decide
-    rw [h2mod] at h2
-    rw [hs2mod] at h1
-    omega
-  have hadd1 := Nat.add_mod ((s - 2) * Nat.choose m 2) m 4
-  have hadd2 := Nat.add_mod (m * (m - 1)) m 4
-  have hmp := mul_pred_add m
+/-- If `s - 2 ≡ 2 (mod n)`, then the `s`-gonal number `p_s(m)` is congruent to `m ^ 2`
+modulo `n`. -/
+private theorem polygonal_mod_eq_sq (n s m : ℕ) (h : s - 2 ≡ 2 [MOD n]) :
+    Nat.polygonalNumber s m ≡ m ^ 2 [MOD n] := by
   unfold Nat.polygonalNumber
-  omega
+  have hmod : (s - 2) * m.choose 2 + m ≡ 2 * m.choose 2 + m [MOD n] :=
+    (h.mul_right (m.choose 2)).add_right m
+  rwa [two_mul_choose_add] at hmod
+
+private theorem polygonal_mod4_eq_sq (s m : ℕ) (hs4 : s % 4 = 0) (hs : 3 ≤ s) :
+    Nat.polygonalNumber s m % 4 = m ^ 2 % 4 :=
+  polygonal_mod_eq_sq 4 s m (by unfold Nat.ModEq; omega)
 
 private theorem polygonal_mod4_mem (s m : ℕ) (hs4 : s % 4 = 0) (hs : 3 ≤ s) :
     Nat.polygonalNumber s m % 4 = 0 ∨ Nat.polygonalNumber s m % 4 = 1 := by
@@ -120,21 +104,8 @@ private theorem polygonal_mod4_mem (s m : ℕ) (hs4 : s % 4 = 0) (hs : 3 ≤ s) 
   omega
 
 private theorem polygonal_mod3_eq_sq_of_mod1 (s m : ℕ) (hs3 : s % 3 = 1) (hs : 3 ≤ s) :
-    Nat.polygonalNumber s m % 3 = m ^ 2 % 3 := by
-  have hs2mod : (s - 2) % 3 = 2 := by omega
-  have h2C := two_mul_choose_eq m
-  have hmul3 : ((s - 2) * Nat.choose m 2) % 3 = (m * (m - 1)) % 3 := by
-    have h1 := Nat.mul_mod (s - 2) (Nat.choose m 2) 3
-    have h2 := Nat.mul_mod 2 (Nat.choose m 2) 3
-    have h2mod : (2 : ℕ) % 3 = 2 := by decide
-    rw [h2mod] at h2
-    rw [hs2mod] at h1
-    omega
-  have hadd1 := Nat.add_mod ((s - 2) * Nat.choose m 2) m 3
-  have hadd2 := Nat.add_mod (m * (m - 1)) m 3
-  have hmp := mul_pred_add m
-  unfold Nat.polygonalNumber
-  omega
+    Nat.polygonalNumber s m % 3 = m ^ 2 % 3 :=
+  polygonal_mod_eq_sq 3 s m (by unfold Nat.ModEq; omega)
 
 private theorem polygonal_mod3_ne2_of_mod1 (s m : ℕ) (hs3 : s % 3 = 1) (hs : 3 ≤ s) :
     Nat.polygonalNumber s m % 3 ≠ 2 := by
@@ -236,7 +207,7 @@ private theorem exists_exception_above (N s : ℕ) (hs : 3 ≤ s)
   let m := N + 14
   have hm13 : 13 ≤ m := by omega
   have hgap := gap_ge s m hs hm13
-  have hPm_ge : m ≤ Nat.polygonalNumber s m := polygonal_ge s m
+  have hPm_ge : m ≤ Nat.polygonalNumber s m := Nat.le_polygonalNumber s m
   let A := Nat.polygonalNumber s m + 2
   let B := Nat.polygonalNumber s (m + 1) + 1
   have hAB : A + 13 ≤ B := hgap
@@ -259,15 +230,15 @@ private theorem exists_exception_above (N s : ℕ) (hs : 3 ≤ s)
   rcases hq12 with rfl | rfl
   · have heq1 : n = Nat.polygonalNumber s k + 1 := by omega
     rcases htri with hkm | hkm
-    · have hle := polygonal_mono s hkm
+    · have hle := Nat.polygonalNumber_mono s hkm
       omega
-    · have hle := polygonal_mono s hkm
+    · have hle := Nat.polygonalNumber_mono s hkm
       omega
   · have heq2 : n = Nat.polygonalNumber s k + 2 := by omega
     rcases htri with hkm | hkm
-    · have hle := polygonal_mono s hkm
+    · have hle := Nat.polygonalNumber_mono s hkm
       omega
-    · have hle := polygonal_mono s hkm
+    · have hle := Nat.polygonalNumber_mono s hkm
       omega
 
 private theorem infinite_exceptions (s : ℕ) (hs : 3 ≤ s)
@@ -311,9 +282,6 @@ private theorem odd_not_practical (n : ℕ) (hodd : Odd n) (hgt : 1 < n) :
 private theorem two_mul_prime_not_practical (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
     ¬ IsPracticalNumber (2 * p) := by
   intro h
-  obtain ⟨_, hrep⟩ := h
-  have h4le : 4 ≤ 2 * p := by omega
-  obtain ⟨s, hs, hsum⟩ := hrep 4 (by decide) h4le
   have h3ndvd : ¬ 3 ∣ (2 * p) := by
     intro hdvd
     have hp3 : Nat.Prime 3 := by decide
@@ -330,17 +298,7 @@ private theorem two_mul_prime_not_practical (p : ℕ) (hp : p.Prime) (h5 : 5 ≤
     have h2dvd : 2 ∣ p := ⟨k, by omega⟩
     have heq := (Nat.prime_dvd_prime_iff_eq hp2 hp).mp h2dvd
     omega
-  have hsub : s ⊆ {1, 2} := by
-    intro d hd
-    have hdvd := Nat.dvd_of_mem_divisors (hs hd)
-    have hle : d ≤ 4 := hsum ▸ Finset.single_le_sum (fun i _ ↦ Nat.zero_le i) hd
-    have hpos := Nat.pos_of_mem_divisors (hs hd)
-    have hd3 : d ≠ 3 := fun e => h3ndvd (e ▸ hdvd)
-    have hd4 : d ≠ 4 := fun e => h4ndvd (e ▸ hdvd)
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    omega
-  have hle := Finset.sum_le_sum_of_subset (f := fun d : ℕ ↦ d) hsub
-  simp [hsum] at hle
+  rcases isPracticalNumber_eq_one_or_two (2 * p) h h3ndvd h4ndvd with heq | heq <;> omega
 
 private theorem choose_two_ge_one (x : ℕ) (hx : 2 ≤ x) : 1 ≤ x.choose 2 :=
   Nat.choose_pos hx

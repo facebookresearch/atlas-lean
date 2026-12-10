@@ -21,16 +21,13 @@ ordinary sense, citing Brucker et al. 2002).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerEqualProcessingMakespanDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerEqualProcessingMakespan
-
-open TwoMachineSingleServerUnitWeightedTardiness (IsSingleServerSchedule)
 
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
@@ -61,43 +58,25 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a
-polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance `(p, s, K)`: the common processing time `p`, the setup times `s_j` of the jobs
-`0, …, n - 1` (`n` is the length of the list), and the bound `K`. -/
-abbrev TwoMachineSingleServerEqualProcessingMakespanInstance := ℕ × List ℕ × ℕ
-
-/-- Well-formedness of an instance: the common processing time is positive. -/
-def WellFormed (i : TwoMachineSingleServerEqualProcessingMakespanInstance) : Prop :=
-  0 < i.1
-
-/-- Some schedule on two machines with a single server and processing times `p` completes every job
-by `K`: `C_j = t j + s_j + p ≤ K`. -/
-def TwoMachineSingleServerEqualProcessingMakespanFeasible
-    (i : TwoMachineSingleServerEqualProcessingMakespanInstance) : Prop :=
-  ∃ μ : Fin i.2.1.length → Fin 2, ∃ t : Fin i.2.1.length → ℕ,
-    IsSingleServerSchedule 2 (fun j => i.2.1.get j) (fun _ => i.1) μ t ∧
-      ∀ j, t j + i.2.1.get j + i.1 ≤ i.2.2
-
-open Classical in
-/-- `P2;S1|p_i=p|C_max` as a decision problem over bitstrings. -/
-noncomputable def twoMachineSingleServerEqualProcessingMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoMachineSingleServerEqualProcessingMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ TwoMachineSingleServerEqualProcessingMakespanFeasible i)
-  | none => false
-
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
-(`P2;S1|p_i=p|C_max`) is NP-complete.** Source: Brucker, Dhaenens-Flipo, Knust, Kravchenko and
-Werner (2002). -/
-public theorem_wanted twoMachineSingleServerEqualProcessingMakespan_npComplete :
-    twoMachineSingleServerEqualProcessingMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineSingleServerEqualProcessingMakespanDec
+(`P2;S1|p_i=p|C_max`) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted twoMachineSingleServerEqualProcessingMakespan_mem_NP :
+    twoMachineSingleServerEqualProcessingMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
+(`P2;S1|p_i=p|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Brucker, Dhaenens-Flipo, Knust, Kravchenko and Werner
+(2002). -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineSingleServerEqualProcessingMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineSingleServerEqualProcessingMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerEqualProcessingMakespan

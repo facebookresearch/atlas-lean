@@ -1,0 +1,3 @@
+# Duhamel Sum eq two Tag Sum
+
+For $A, B : \mathbb{R} \to \mathbb{R}$, $a, b \in \mathbb{R}$ and a finite set $s \subset \mathbb{R}$, let $P = \{a, b\} \cup \{x \in s : a < x < b\}$ and write $x^-$ for the largest element of $P$ below $x$, with $x^- = x$ at its least point. For functions $F, G, h$, the two-tag sum is $\sum_{x \in P} F(x^-)\,(h(x) - h(x^-))\,G(x)$: $F$ is tagged at the left endpoint and $G$ at the right endpoint of each cell. Let $F(u) = \prod_{(a,u]}(1 + dA)$ and $G(x) = \prod_{(x,b]}(1 + dB)$ be the product integrals. The Duhamel sum $\sum_{x \in P} F(x^-)\,\bigl((B(x) - B(x^-)) - (A(x) - A(x^-))\bigr)\,G(x)$ equals the two-tag sum of $F$ and $G$ against $h = B - A$.
