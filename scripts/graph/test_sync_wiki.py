@@ -86,6 +86,19 @@ class TitleLead(unittest.TestCase):
             self.assertEqual(sync.without_title_lead(title, body), body, body)
 
 
+class MaskedItems(unittest.TestCase):
+    def test_a_bracket_in_a_formula_or_a_code_span_ends_no_label(self) -> None:
+        # The site reads a label's code spans and formulas before its link (masked_item), and so does own_page.
+        for item, page in (("- [On $(0,1]$](half.md)", "half.md"),
+                           ("- [On $[0,1]$ and \\[3\\]](closed.md)", "closed.md"),
+                           ("- [Inside \\((0,1]\\)](more.md)", "more.md"), ("- [In `C([0,1])`](code.md)", "code.md"),
+                           ("- [Agreement of $[\\Gamma \\begin{pmatrix}a\\end{pmatrix} \\Gamma]_k$](hecke.md)",
+                            "hecke.md")):
+            self.assertEqual(sync.own_page(item), page, item)
+        # A dollar sign that opens no formula leaves the item as written.
+        self.assertEqual(sync.masked_item("- [Costs $5 and $6](costs.md)"), "- [Costs $5 and $6](costs.md)")
+
+
 class CitationKeys(unittest.TestCase):
     def test_parentheses_that_hold_only_keys_go_with_the_space_before_them(self) -> None:
         for text, stripped in (
@@ -1964,6 +1977,33 @@ class Declarations(Vault):
             self.assertRegex(article_id, r"^af_[0-9a-f]{24}$")
         self.assertEqual(len(set(added + ["af_000000000000000000000001"])), 3)
 
+    def test_a_title_with_brackets_in_a_formula_is_listed_once_and_a_second_run_writes_nothing(self) -> None:
+        # A title's label keeps the brackets of its formulas as written (generate_wiki.link_text), and the sync reads
+        # them as the site does (own_page): each new page is listed once, in a folder the run makes and in one it has,
+        # and a second run writes nothing.
+        self.page("Algebra/groups/README.md", "# Groups\n\nProse.\n\n- [Old](old.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.page("Algebra/README.md", "# Algebra\n\n- [Groups](groups/README.md)\n")
+        self.annotate([self.about("Algebra/README.md"), self.about("Algebra/groups/README.md"),
+                       self.about("Algebra/groups/old.md", object=[{"location": {"declaration": "Ext.old"}}])])
+        targets = [declaration("Ext.old", "old", "Old", "Text."),
+                   declaration("Ext.closed", "closed", "On $[0,1]$ and [3]", "A statement."),
+                   declaration("Ext.half", "half", "On $(0,1]$", "A statement."),
+                   declaration("Other.open", "open", "Below $[0, n)$", "A statement.", module=("Other", "Open")),
+                   declaration("Other.more", "more", "Inside \\((0,1]\\)", "A statement.", module=("Other", "Open"))]
+        index = SimpleNamespace(declarations={target.lean: None for target in targets})
+        report = sync.apply_declarations(targets, index)
+        self.assertEqual(len(report["added"]), 4, report["added"])
+        written = {path: path.read_bytes() for path in sorted(wiki.VAULT.rglob("*")) if path.is_file()}
+        for added in report["added"]:
+            page = wiki.ROADMAP / added.split(" -> ")[1]
+            readme = page.parent / "README.md"
+            items = [line for line in readme.read_text().splitlines() if line.endswith(f"]({page.name})")]
+            self.assertEqual(len(items), 1, (added, readme.read_text()))
+            self.assertIn(page.name, sync.listed_links(readme))
+        self.assertEqual(sync.apply_declarations(targets, index)["added"], [])
+        self.assertEqual({path: path.read_bytes() for path in sorted(wiki.VAULT.rglob("*")) if path.is_file()}, written)
+
     def test_a_new_page_never_joins_a_card(self) -> None:
         # A card holds only the statements its editors placed in it (docs/graph/cards.md): a new declaration whose module's
         # pages sit in a card goes beside the card, and the run lists it for an editor.
@@ -3735,6 +3775,63 @@ class UnindexedDeclarations(Vault):
             "conjecture_holds": "Every nil ideal lies in a nil one-sided ideal."})
         self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
         self.assertTrue(described["plain_fact"].startswith("**Plain fact.**"))
+
+    def test_square_brackets_in_a_title_show_as_written_in_its_heading_and_its_labels(self) -> None:
+        # A bold title's square brackets are the title's: "[a, b]" is not "(a, b)", in prose, in code and in a formula,
+        # a half-open "[0, n)" included. Its page's heading shows them as written, escaped only where they could open a
+        # link or an Obsidian wikilink ("[[7, 1, 3]]"); a link to a URL stays one. A folder page's item, as a run
+        # writes it from the title (render_container) or from the page's heading (folder_page), is one link to its
+        # page, showing the title as written.
+        from autoform_cli import markdown as site
+
+        titles = {"costs": "Regret for costs in `[a, b]`", "unit": "Lengths lie in $[0,1]$",
+                  "comparators": "Comparators inside $[0, n)$ keep it inside $[0, n)$",
+                  "compact": "The interval [a, b] is compact", "steane": "The [[7, 1, 3]] code",
+                  "word": "The word `R[w]` is reduced",
+                  "hoeffding": "Bound on [0, 1] ([Hoeffding](https://example.org/h))"}
+        source = self.tmp / "MathlibExt" / "Algebra" / "Brackets.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace Brackets\n" + "".join(
+            f"/-- **{title}.** It holds. -/\ntheorem {name} : True := trivial\n" for name, title in titles.items())
+            + "end Brackets\n")
+        path = Path("MathlibExt/Algebra/Brackets.lean")
+        index = SimpleNamespace(declarations={
+            f"Brackets.{name}": SimpleNamespace(path=path, line=2 * number + 3, keyword="theorem",
+                                                name=f"Brackets.{name}")
+            for number, name in enumerate(titles)})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        self.assertEqual({t.lean.removeprefix("Brackets."): t.title for t in targets}, titles)
+        shown = {"costs": "Regret for costs in [a, b]", "unit": r"Lengths lie in \([0,1]\)",
+                 "comparators": r"Comparators inside \([0, n)\) keep it inside \([0, n)\)",
+                 "compact": "The interval [a, b] is compact", "steane": "The [[7, 1, 3]] code",
+                 "word": "The word R[w] is reduced", "hoeffding": "Bound on [0, 1] (Hoeffding)"}
+        headings = {"steane": "The \\[\\[7, 1, 3\\]\\] code"}
+        pages = {}
+        for target in targets:
+            name = target.lean.removeprefix("Brackets.")
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.path] = wiki.render_target(target, None)
+            heading = re.search(r"(?m)^# (.+)$", pages[target.path]).group(1)
+            with self.subTest(name=name):
+                self.assertEqual(heading, headings.get(name, titles[name]))
+                self.assertEqual(site.page_title(f"# {heading}\n\nIt holds.\n"), shown[name])
+        folder = wiki.Container("Algebra", "Algebra", targets)
+        folder.path = wiki.ROADMAP / "Algebra" / "README.md"
+        written = sync.folder_page(folder.path, wiki.render_container(folder, None).split("---\n\n")[-1],
+                                   lambda page: sync.page_heading(pages[page]) if page in pages else None)
+        for readme in (wiki.render_container(folder, None), written):
+            items = [line for line in readme.splitlines() if line.startswith("- ")]
+            self.assertEqual(len(items), len(titles))
+            for item, target in zip(items, targets):
+                name = target.lean.removeprefix("Brackets.")
+                with self.subTest(item=item):
+                    tree = site.render_tree(item + "\n")
+                    links = list(tree.iter("a"))
+                    # One link, to the page, holding all the item says; a link in the title shows as written.
+                    self.assertEqual([link.get("href") for link in links], [target.path.name])
+                    self.assertEqual("".join(links[0].itertext()), "".join(next(tree.iter("li")).itertext()))
+                    self.assertEqual("".join(links[0].itertext()), shown[name] if name != "hoeffding"
+                                     else "Bound on [0, 1] ([Hoeffding](https://example.org/h))")
 
     def test_a_verdict_title_meets_its_folder_and_a_lonely_module(self) -> None:
         # The fallback compares with the module folder's own title (its placement's, or its name's), spaces and case

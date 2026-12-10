@@ -1816,9 +1816,9 @@ def destination(page: str) -> str:
 
 
 def own_page(block: str) -> str | None:
-    """The page of its folder that an item of a folder page links first, outside code spans (see without_code), a
-    "child" destination (see destination); None for any other block."""
-    item = OWN_ITEM.match(without_code(block) or block)
+    """The page of its folder that an item of a folder page links first, outside code spans and formulas (see
+    masked_item), a "child" destination (see destination); None for any other block."""
+    item = OWN_ITEM.match(masked_item(block))
     page = item and block[item.start(2):item.end(2)]
     return page if page and destination(page) == "child" else None
 
@@ -2152,6 +2152,16 @@ def blocks(text: str) -> list[str]:
                 fence = "" if opening.group(1) == "<!--" else opening.group(1)
                 commented = opening.group(1) == "<!--" and "-->" not in row.split("<!--", 1)[1]
     return found
+
+
+def masked_item(block: str) -> str:
+    """*block*, an item of a folder page, with its code spans (without_code) and then its formulas
+    (generate_wiki.title_spans) made plain text of their length: the site reads both before any link, so a bracket in
+    them, such as the one of "$(0, 1]$" that a title's label keeps (generate_wiki.link_text), ends no link's text."""
+    plain = without_code(block) or block
+    if "$" not in plain and "\\(" not in plain:
+        return plain
+    return "".join("x" * len(part) if kind == "math" else part for kind, part in wiki.title_spans(plain))
 
 
 def without_code(row: str, strict: bool = False) -> str | None:
