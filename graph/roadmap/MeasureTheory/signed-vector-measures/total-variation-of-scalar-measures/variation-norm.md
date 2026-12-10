@@ -6,7 +6,7 @@ $$\|\nu\|_{\mathrm{TV}}=|\nu|(X).$$
 
 ## Depends on
 
-- [Total variation on a measurable set](variation.md)
+- [Total variation of a vector measure](variation.md)
 - [Vector space of scalar measures](space.md)
 
 ## Sources

@@ -4,11 +4,11 @@ Let $\nu$ be a complex measure on a measurable space $(X,\mathcal S)$. For every
 
 ## Depends on
 
-- [Real and complex measures on a measurable space](scalar-measure.md)
+- [Vector measures, including real and complex measures](scalar-measure.md)
 
 ## Proof depends on
 
-- [Real and complex measures on a measurable space](scalar-measure.md)
+- [Vector measures, including real and complex measures](scalar-measure.md)
 
 ## Sources
 

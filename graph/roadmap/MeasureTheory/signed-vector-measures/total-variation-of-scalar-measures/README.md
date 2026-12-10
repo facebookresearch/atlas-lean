@@ -1,6 +1,6 @@
 # Total variation and the space of scalar measures
 
-For a real or complex measure $\nu$ on a measurable space and a measurable set $E$, the total variation $|\nu|(E)$ is the supremum of sums of the absolute masses over finite, nonempty families of disjoint measurable subsets of $E$.
+For a vector measure $\nu$ on a measurable space, taking values in a Hausdorff extended-normed additive commutative monoid, its variation is a positive measure. On each measurable $E$ it is the supremum, over finite measurable partitions of $E$, of the sum of the extended norms of the masses of the parts.
 
 ## Idea
 
@@ -8,11 +8,10 @@ A signed or complex mass can cancel across different pieces of a set. Total vari
 
 ## Statements
 
-- [Total variation on a measurable set](variation.md)
-- [Real and complex measures on a measurable space](scalar-measure.md)
+- [Total variation of a vector measure](variation.md)
+- [Vector measures, including real and complex measures](scalar-measure.md)
 - [Value of a vector measure on the empty set](zero-empty.md)
 - [Absolute summability of a complex measure on disjoint sets](absolute-sum.md)
-- [Countable additivity of total variation](variation-is-measure.md)
 - [Total variation of a measure given by an integrable density](density-variation.md)
 - [Vector space of scalar measures](space.md)
 - [Total variation norm of a scalar measure](variation-norm.md)
