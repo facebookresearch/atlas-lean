@@ -1,10 +1,10 @@
 # A field with $p^n$ elements is a splitting field of $X^{p^n} - X$ over $\mathbb{F}_p$
 
-Let $p$ be a prime, $n$ a natural number and $F$ a finite [field](../../../Algebra/rings-and-fields/field.md) with exactly $p^n$ elements that is an algebra over $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$. Then $F$ is a splitting field of the polynomial $X^{p^n} - X \in \mathbb{F}_p[X]$ over $\mathbb{F}_p$: this polynomial factors into linear factors in $F[X]$, and $F$ is generated over $\mathbb{F}_p$ by its roots. Splitting fields are as in [Every polynomial over a field has a splitting field](../../extensions-and-closure/splitting-field-existence.md).
+Let $p$ be a prime, $n$ a natural number and $F$ a finite field with exactly $p^n$ elements that is an algebra over $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$. Then $F$ is a splitting field of the polynomial $X^{p^n} - X \in \mathbb{F}_p[X]$ over $\mathbb{F}_p$: this polynomial factors into linear factors in $F[X]$, and $F$ is generated over $\mathbb{F}_p$ by its roots. Splitting fields are as in [Every polynomial over a field has a splitting field](../../extensions-and-closure/splitting-field-existence.md).
 
 ## Remarks
 
-Milne (Proposition 4.20) and Conrad (Theorem 2.7, p. 5) deduce that any two fields with $p^n$ elements are isomorphic: [Alg equiv of card eq](../nonempty-alg-equiv-of-card-eq.md).
+See [Alg equiv of card eq](../nonempty-alg-equiv-of-card-eq.md).
 
 ## Sources
 

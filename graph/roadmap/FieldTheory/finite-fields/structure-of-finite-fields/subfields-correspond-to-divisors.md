@@ -1,6 +1,6 @@
 # The subfields of $\mathbb{F}_{p^n}$ correspond to the divisors of $n$
 
-Let $p$ be a prime, $n \ge 1$ an integer and $F$ a [field](../../../Algebra/rings-and-fields/field.md) with $p^n$ elements. Every [subfield](../../../Algebra/rings-and-fields/subfield.md) of $F$ has $p^d$ elements for some positive divisor $d$ of $n$, and for each positive divisor $d$ of $n$ the field $F$ has exactly one subfield with $p^d$ elements.
+Let $p$ be a prime, $n \ge 1$ an integer and $F$ a field with $p^n$ elements. Every subfield of $F$ has $p^d$ elements for some positive divisor $d$ of $n$, and for each positive divisor $d$ of $n$ the field $F$ has exactly one subfield with $p^d$ elements.
 
 ## Remarks
 

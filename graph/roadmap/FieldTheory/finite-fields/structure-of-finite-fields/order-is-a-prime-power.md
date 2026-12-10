@@ -1,10 +1,10 @@
 # The order of a finite field is a prime power
 
-Let $F$ be a [field](../../../Algebra/rings-and-fields/field.md) with finitely many elements. Then the number $|F|$ of its elements is a prime power: there are a prime $p$ and an integer $n \ge 1$ with $|F| = p^n$.
+Let $F$ be a field with finitely many elements. Then the number $|F|$ of its elements is a prime power: there are a prime $p$ and an integer $n \ge 1$ with $|F| = p^n$.
 
 ## Remarks
 
-Conversely, every prime power is the number of elements of some field: [The Galois field with pⁿ elements](../finite-field-existence.md).
+See [The Galois field with pⁿ elements](../finite-field-existence.md).
 
 ## Sources
 

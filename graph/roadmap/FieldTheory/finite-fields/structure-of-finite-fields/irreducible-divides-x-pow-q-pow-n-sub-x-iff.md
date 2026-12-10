@@ -1,6 +1,6 @@
 # An irreducible of degree $d$ over $\mathbb{F}_q$ divides $X^{q^n} - X$ exactly when $d$ divides $n$
 
-Let $k$ be a finite [field](../../../Algebra/rings-and-fields/field.md) with $q$ elements, let $f \in k[X]$ be an irreducible polynomial of degree $d$, and let $n \ge 0$ be an integer ($n = 0$ is allowed). Then $f$ divides $X^{q^n} - X$ in $k[X]$ if and only if $d$ divides $n$.
+Let $k$ be a finite field with $q$ elements, let $f \in k[X]$ be an irreducible polynomial of degree $d$, and let $n \ge 0$ be an integer ($n = 0$ is allowed). Then $f$ divides $X^{q^n} - X$ in $k[X]$ if and only if $d$ divides $n$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Every element of a field with $q$ elements satisfies $a^q = a$
 
-Let $F$ be a finite [field](../../../Algebra/rings-and-fields/field.md) with $q$ elements. Then $a^q = a$ for every $a \in F$, the element $0$ included. In other words, every element of $F$ is a root of the polynomial $X^q - X$.
+Let $F$ be a finite field with $q$ elements. Then $a^q = a$ for every $a \in F$, the element $0$ included. In other words, every element of $F$ is a root of the polynomial $X^q - X$.
 
 ## Remarks
 
