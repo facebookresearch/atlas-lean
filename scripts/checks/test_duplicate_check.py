@@ -124,6 +124,9 @@ class DeclarationsTest(unittest.TestCase):
         d = dc.declarations(text, "MathlibExt/R.lean")[0]
         self.assertEqual(d["statement"], 'theorem raw : r#"a  "b"  c"#.length = 9 ∧ r"x  y".length = 4')
         self.assertEqual(d["proof"].split(), [":=", "by", "decide"])
+        # A quote and a comment opener inside a raw string are its contents, not the end of a string or a comment.
+        quoted = dc.declarations('theorem raw2 : r#"x " -- y"#.length = 8 := by\n  decide\n', "MathlibExt/R.lean")[0]
+        self.assertEqual(quoted["statement"], 'theorem raw2 : r#"x " -- y"#.length = 8')
         self.assertEqual(dc.declarations('theorem bar (r : ℕ) : r = r := rfl\n', "MathlibExt/R.lean")[0]["statement"],
                          "theorem bar (r : ℕ) : r = r")
 
@@ -700,7 +703,8 @@ class PagesTest(Layout, unittest.TestCase):
                  ([whole, {"type": "generic", "uri": "../roadmap/A/q.md"}], None),
                  ([dict(whole, location={"line": 3})], None), ([{"type": "generic", "uri": "../roadmap/A/p.md?x"}],
                                                                 None),
-                 ([{"type": "generic", "uri": "../elsewhere/p.md"}], None), ([{"uri": 7}], None), ([], None)]
+                 ([{"type": "generic", "uri": "../elsewhere/p.md"}], None), ([{"uri": 7}], None), ([], None),
+                 ([{"type": "generic", "uri": "//["}], None)]  # a uri that urlsplit refuses
         for subject, page in cases:
             with self.subTest(subject=subject):
                 self.assertEqual(dc.subject_page({"subject": subject}), page)
@@ -770,6 +774,20 @@ class PagesTest(Layout, unittest.TestCase):
         repo.write(f"{G}/roadmap/A/b.md", "# B\n\nThe card of finRotate n is n plus zero, for every n.\n")
         head = repo.commit("topic")
         for query in dc.candidates(dc.branch(fork, head, fork)):
+            self.assertEqual(query["pages"], [])
+
+    def test_the_branchs_other_pages_without_rows_are_no_candidates(self):
+        repo = Repo(self)
+        repo.write(f"{G}/roadmap/A/a.md", "# A\n\nThe card of finRotate n is n.\n")
+        repo.write(f"{G}/roadmap/A/b.md", "# B\n\nThe card of finRotate n is n plus zero.\n")
+        fork = repo.commit("base")
+        repo.checkout("-b", "topic")
+        repo.write(f"{G}/roadmap/A/a.md", "# A\n\nThe card of finRotate n is n, for every n.\n")
+        repo.write(f"{G}/roadmap/A/b.md", "# B\n\nThe card of finRotate n is n plus zero, for every n.\n")
+        head = repo.commit("topic")
+        queries = dc.candidates(dc.branch(fork, head, fork))
+        self.assertEqual(len(queries), 2)
+        for query in queries:
             self.assertEqual(query["pages"], [])
 
     def test_page_identity_and_ownership(self):
@@ -912,6 +930,14 @@ class UntrustedInputTest(Layout, unittest.TestCase):
             b = dc.branch(self.main, dc.git("rev-parse", "topic").strip(), self.main)
         self.assertEqual(b["targets"], [])
         self.assertIn('skipping "MathlibExt/Old.lean": larger than 1000 bytes', err.getvalue())
+        # Over the cap at the head, with a restated theorem in it; then back under it at the head only.
+        restated = EXISTING.replace("= n :=", "= n + 0 :=")
+        large = self.topic({"MathlibExt/Old.lean": restated + "-- padding\n" * 200}, "restate")
+        small = self.topic({"MathlibExt/Old.lean": restated.replace("= n + 0", "= 0 + n")}, "shrink")
+        for base, head in [(self.main, large), (large, small)]:
+            with self.subTest(base=base, head=head):
+                with mock.patch.object(dc, "MAX_BYTES", 1000), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(dc.branch(base, head, self.main)["targets"], [])
 
     def test_a_literal_only_edit_is_a_target_shown_as_written(self):
         self.topic({"MathlibExt/Lit.lean": 'theorem lit : ("a  b" : String).length ≥ 1 := by decide\n'}, "add")
