@@ -28,7 +28,7 @@ $$\mathbb E_Y(QC_n) = n(n+1) - 2nH_n, \qquad \sigma^2_Y(QC_n) = \frac13\,n\big(n
 
 ## Expansion
 
-Establish the root recursion for $QC$, the extremal trees, and the moments under the uniform and Yule models (derived, not stated in the source).
+Establish the root recursion for $QC$, the extremal trees, and the moments under the uniform and Yule models (the source's Lemma 1 and Theorems 3–6, Section 3).
 
 ## Sources
 

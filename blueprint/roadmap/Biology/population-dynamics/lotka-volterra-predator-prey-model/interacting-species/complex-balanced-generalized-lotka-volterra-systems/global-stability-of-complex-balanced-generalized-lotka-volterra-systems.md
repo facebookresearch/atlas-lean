@@ -21,7 +21,7 @@ with real (possibly negative or non-integer) exponents. The GLV system generated
 
 ## Expansion
 
-Pass to the logarithmic variable, identify the invariant affine sets and the steady state in each, and build a Lyapunov function from complex balancing (derived, not stated in the source).
+Pass to the logarithmic variable, identify the invariant affine sets and the steady state in each, and build a Lyapunov function from complex balancing (as the source does: the change of variables $\xi=\log x$ in Section 2, Lemma 3.3, Lemma 3.7 and Theorem 3.8).
 
 ## Sources
 
