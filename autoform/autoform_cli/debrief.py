@@ -39,7 +39,7 @@ from typing import Any
 from . import debrief_store as store
 from ._fs import path_is
 from ._repository import git
-from .runtime import RuntimeNode, load_runtime_graph, resolve_runtime_paths
+from .runtime import RuntimeNode, load_runtime_graph, project_blueprint_folders, resolve_runtime_paths
 
 SCHEMA_VERSION = 1
 SUBAGENT_DEBRIEF_ENV = "AUTOFORM_SUBAGENT_DEBRIEF"
@@ -179,7 +179,7 @@ def _git_dir(project: Path, flag: str) -> Path | None:
 def project_dir(project_or_blueprint: str | Path) -> Path:
     """The project root; a directory without a roadmap yet (as during Setup) is the project itself."""
     candidate = Path(project_or_blueprint).expanduser().resolve()
-    if path_is(candidate / "roadmap", stat.S_ISDIR) or path_is(candidate / "blueprint" / "roadmap", stat.S_ISDIR):
+    if path_is(candidate / "roadmap", stat.S_ISDIR) or project_blueprint_folders(candidate):
         return resolve_runtime_paths(project_or_blueprint).project_root.resolve()
     if path_is(candidate, stat.S_ISDIR):
         return candidate
