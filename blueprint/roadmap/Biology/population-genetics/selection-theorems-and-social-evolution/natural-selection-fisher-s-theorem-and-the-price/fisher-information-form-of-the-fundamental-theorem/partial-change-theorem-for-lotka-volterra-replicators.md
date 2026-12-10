@@ -16,8 +16,7 @@ The total rate of change is $\dot{\bar f} = \operatorname{Var}(f) + \sum_i p_i\,
 
 ## Depends on
 
-- [From Lotka–Volterra densities to replicator frequencies](../../../../population-dynamics/replicator-and-lotka-volterra-equivalence/of-lv.md)
-- [Fisher's fundamental theorem of natural selection](../mean-fitness-select-sub.md)
+None.
 
 ## Expansion
 
