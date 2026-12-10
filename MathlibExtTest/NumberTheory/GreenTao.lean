@@ -308,11 +308,11 @@ example : ∃ ε' > 0, ∀ {G : Type} [AddCommGroup G] [Fintype G] [Nonempty G] 
 
 example {m : ℕ} {X : Fin (m + 2) → Type} [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)]
     [∀ i, DecidableEq (X i)] {ν : ∀ j : Fin (m + 2), RelativeSimplexCounting.Face X j → ℝ}
-    {η : ℝ} (hν : RelativeSimplexCounting.IsLinearFormsPseudorandom ν η) (hη : 0 ≤ η)
+    {η : ℝ} (hν : RelativeSimplexCounting.IsLinearFormsPseudorandom ν η)
     (j : Fin (m + 2)) :
     RelativeSimplexCounting.faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤
       (2 ^ (2 ^ (m + 1)) : ℝ) * η :=
-  RelativeSimplexCounting.faceCutNorm_sub_one_pow_le hν hη j
+  RelativeSimplexCounting.faceCutNorm_sub_one_pow_le hν j
 
 example (m : ℕ) : ∃ η > 0, ∃ δ > 0, ∀ {X : Fin (m + 2) → Type}
     [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)] [∀ i, DecidableEq (X i)]
