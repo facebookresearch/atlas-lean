@@ -26,9 +26,12 @@ vector `x ∈ X ⊆ ℝ^n` of verifiable signals. Facing a wage schedule `w`, an
 money `v` and cost of action `c` gets the expected utility
 `EU(a) = ∫_X v(w(x)) f(x | a) dx - c(a)`. Kirkegaard's condition for an action `a*` compares the
 density with its tangent plane in the action at `a*`,
-`f^L(x | a, a*) = f(x | a*) + ∑_j (a_j - a*_j) f_{a_j}(x | a*)`: if the first-order conditions hold
-at `a*` and the linearized density gives every action at least the expected utility of money of
-the true one, then `a*` is a global optimum of the agent.
+`f^L(x | a, a*) = f(x | a*) + ∑_j (a_j - a*_j) f_{a_j}(x | a*)`. On a convex feasible action set,
+assume that the cost is convex there and differentiable at the chosen feasible action, and that the
+utility-weighted density and its utility-weighted coordinate derivatives are integrable at that
+action. If the coordinate first-order equalities hold and the linearized density gives at least the
+actual expected utility of money at every feasible action, then the chosen action maximizes net
+expected utility on the feasible set.
 
 ## Main statements
 
