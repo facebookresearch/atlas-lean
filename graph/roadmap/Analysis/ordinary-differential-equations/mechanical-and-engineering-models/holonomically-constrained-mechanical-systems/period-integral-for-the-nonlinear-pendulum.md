@@ -6,11 +6,11 @@ $$
 T(a)=4\sqrt{\frac{L}{2g}}\int_0^a \frac{du}{\sqrt{\cos u-\cos a}}.
 $$
 
-The integral is improper at $a$: its upper endpoint is approached from below.
+The integral denotes the limit, as $b$ increases to $a$ through $0<b<a$, of the ordinary integrals with upper endpoint $b$ and the same integrand.
 
 ## Depends on
 
-- [Is Periodic Orbit](../../lyapunov-s-direct-method/is-periodic-orbit.md): the period is that of the motion in the angle–angular velocity plane.
+- [Oscillation period of a pendulum released from rest](oscillation-period-of-a-pendulum-released-from-rest.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): integration up to a cutoff $b<a$ before passing to the limit $b\uparrow a$.
@@ -18,11 +18,12 @@ The integral is improper at $a$: its upper endpoint is approached from below.
 ## Proof depends on
 
 - [Quarter-period of a pendulum released from rest](quarter-period-of-a-pendulum-released-from-rest.md)
+- [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md): on the open rising arc, the derivative of time with respect to angle is the reciprocal of angular velocity.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the travel time is obtained by integrating the derivative of time with respect to angle.
 
 ## Expansion
 
-Attach the released-from-rest energy identity relating angular speed to angle, and the reciprocal derivative on the rising branch, used in Lebl, §8.3.1, pp. 365–366.
+Attach the pendulum energy identity for release from rest and the endpoint passage from truncated travel times to the turning point in Lebl, §8.3.1, pp. 365–367.
 
 ## Sources
 

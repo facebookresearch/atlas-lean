@@ -11,7 +11,7 @@ Let $T$ be the time for one complete oscillation. On the part of the swing where
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivatives are with respect to real time.
-- [Is Periodic Orbit](../../lyapunov-s-direct-method/is-periodic-orbit.md): the phase point consists of the angle and angular velocity.
+- [Oscillation period of a pendulum released from rest](oscillation-period-of-a-pendulum-released-from-rest.md)
 
 ## Expansion
 
