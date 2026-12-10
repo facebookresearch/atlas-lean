@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecificLimits/RisingProductSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad8934c426a18512af1f91917ad42244a65e3c2ded1798f4d93e59f436ac4a96", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — prove rising-product nonvanishing facts once (quality pass); no statement or docstring changes.", "upstream_sha256": "78a7b00c244af856db30aa5a8e3d5a9d31b0e17ecce6d43e4486c2c090ad1377"}
+  ]
+}
