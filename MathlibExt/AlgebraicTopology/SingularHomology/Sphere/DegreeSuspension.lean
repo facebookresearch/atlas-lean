@@ -119,11 +119,11 @@ private theorem suspensionCylinder_eq (m : ℕ) :
     suspensionCylinder.{u} m = coneCylinder (TopCat.sphere.{u} m) ≫
       pushout.inr (isTerminalPUnit.from (TopCat.sphere.{u} m))
         (coneBase (TopCat.sphere.{u} m)) := by
-  have key : ∀ {A P Q Z : TopCat.{u}} (a b : A ⟶ P) (e : P ≅ Q) (h' : P ⟶ Q) (z : A ⟶ Q),
+  have key : ∀ {A P Q : TopCat.{u}} (a b : A ⟶ P) (e : P ≅ Q) (h' : P ⟶ Q) (z : A ⟶ Q),
       e.hom = h' → a ≫ h' = z → b ≫ h' = z → a = b := by
-    intro A P Q Z a b e h' z he ha hb
+    intro A P Q a b e h' z he ha hb
     rw [← Iso.cancel_iso_hom_right _ _ e, he, ha, hb]
-  exact key (Z := TopCat.of PUnit) _ _ (suspensionSphereIso.{u} m) _ _ (suspensionSphereIso_hom m)
+  exact key _ _ (suspensionSphereIso.{u} m) _ _ (suspensionSphereIso_hom m)
     (suspensionCylinder_suspensionSphereMap m)
     ((Category.assoc _ _ _).trans ((congrArg (coneCylinder (TopCat.sphere.{u} m) ≫ ·)
       (suspensionInr_suspensionSphereMap m)).trans (coneCylinder_sphereConeMap m)))
@@ -438,7 +438,7 @@ $\tilde H_{m+1}(S^{m+1}; R) \cong R$ the same endomorphism of $R$ as $f$ induces
 $\tilde H_m(S^m; R) \cong R$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, Proposition 2.33, p. 137, for integral degree. -/
+online edition, §2.2, Proposition 2.33, p. 137, for integral degree in positive dimensions. -/
 theorem reducedSphereDegreeEndomorphism_sphereSuspensionHom (R : AddCommGrpCat.{0}) (m : ℕ)
     (f : TopCat.sphere.{0} m ⟶ TopCat.sphere.{0} m) :
     reducedSphereDegreeEndomorphism R (m + 1) (TopCat.sphereSuspensionHom m f) =
