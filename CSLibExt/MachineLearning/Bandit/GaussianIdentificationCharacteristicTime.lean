@@ -38,10 +38,12 @@ than the second, both rewards have variance one, and the mean gap is $\Delta$. T
 characteristic time for the class of pairs with distinct real means is $8/\Delta^2$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models* (2016), Theorem 6 and the Gaussian specialization following (8)–(9).
+Multi-Armed Bandit Models* (2016), Theorem 6 and the Gaussian formulas following (8)–(9).
+These give the value for an infimum of armwise maxima, not for the supremum over allocations.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), equation (1) defines the allocation optimization. -/
+(2016), equation (1) defines the allocation optimization; Section 2.2, after Proposition 6,
+discusses the two-armed and Gaussian cases. -/
 theorem GaussianMeanPair.characteristicTime_eq (m : GaussianMeanPair) (hm : m.val.2 < m.val.1) :
     m.characteristicTime = ENNReal.ofReal (8/(m.val.1-m.val.2)^2) := by
   classical

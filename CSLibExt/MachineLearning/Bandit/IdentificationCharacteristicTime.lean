@@ -97,9 +97,11 @@ lemma mean_bandit (μ : BernoulliIdentificationInstance k) (a : Fin k) :
     μ.bandit.mean a = (μ.prob a : ℝ) := by
   simp [StochasticBandit.mean, bandit, integral_bernoulliMeasure]
 
-/-- **Bernoulli identification characteristic time.** The arm divergence in the
-characteristic time is the binary relative entropy between the two arm success probabilities.
-The alternatives range over all interior Bernoulli instances with a different unique winner.
+/-- **Bernoulli identification characteristic time.** For an instance $\mu$ with success
+probabilities $\mu_a$, this is the characteristic time with arm divergence
+$D_a(\mu,\lambda)=d(\mu_a,\lambda_a)$, the relative entropy of the Bernoulli law with success
+probability $\mu_a$ with respect to the one with success probability $\lambda_a$. The
+alternatives $\lambda$ range over all interior Bernoulli instances with a different unique winner.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
 (2016), equation (1), specialized to Bernoulli reward laws. -/
