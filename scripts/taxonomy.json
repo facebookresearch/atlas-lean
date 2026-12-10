@@ -16209,6 +16209,7 @@
   "Domains/Biology/PopulationGenetics/GammaRenewalChiasma": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
   "Domains/Biology/PopulationGenetics/GenerationTimeMutationRatios": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "Domains/Biology/PopulationGenetics/GeneticValueDrift": {"to": "Biology/population-genetics", "title": "Neutral drift of population genetic values"},
+  "Domains/Biology/PopulationGenetics/GeometricIntergapLengths": {"to": "Biology/molecular-evolution", "title": "Neutral indel model"},
   "Domains/Biology/PopulationGenetics/GlobalAncestryBridge": {"to": "Biology/population-structure/f-statistics", "title": "Rank of the f4 matrix of left and right populations"},
   "Domains/Biology/PopulationGenetics/Haldane": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
   "Domains/Biology/PopulationGenetics/HaploidTwoLocusSelection": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
