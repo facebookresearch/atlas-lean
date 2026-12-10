@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.ReplicatorStability
-public import MathlibExt.GameTheory.LemkeHowson
+public import MathlibExt.GameTheory.SymmetricGame
 public import MathlibExt.Analysis.Convex.StdSimplexWeights
 import Mathlib.Tactic.Linarith
 
@@ -105,15 +105,8 @@ private theorem weights_injective {s t : StdSimplex ℝ ι} (h : ⇑t.weights = 
   StdSimplex.ext (DFunLike.coe_injective h)
 
 private theorem bilinPayoff_eq (A : Matrix ι ι ℝ) (x y : StdSimplex ℝ ι) :
-    bilinPayoff A x y = ⇑x.weights ⬝ᵥ A *ᵥ ⇑y.weights := by
-  simp only [bilinPayoff, dotProduct, mulVec, Finset.mul_sum, mul_assoc]
-
-private theorem bilinPayoff_transpose (A : Matrix ι ι ℝ) (x y : StdSimplex ℝ ι) :
-    bilinPayoff Aᵀ x y = ⇑y.weights ⬝ᵥ A *ᵥ ⇑x.weights := by
-  simp only [bilinPayoff, dotProduct, mulVec, Finset.mul_sum, transpose_apply]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
+    bilinPayoff A x y = ⇑x.weights ⬝ᵥ A *ᵥ ⇑y.weights :=
+  bilinPayoff_eq_left A x y
 
 /-- **Evolutionarily stable strategies refine symmetric Nash equilibria.** Let $A$ be the payoff
 matrix of a symmetric two-player game on a finite strategy set, and write
@@ -129,13 +122,13 @@ $F(t \mid t) < F(s \mid t)$.
 Here $s$ is an evolutionarily stable state when every mixed strategy $t \ne s$ satisfies either
 $F(t \mid s) < F(s \mid s)$, or $F(t \mid s) = F(s \mid s)$ and $F(t \mid t) < F(s \mid t)$.
 That $(s, s)$ is a symmetric Nash equilibrium means that no mixed strategy $t$ earns more against
-$s$ than $s$ does, $F(t \mid s) \le F(s \mid s)$; equivalently, $(s, s)$ is a Nash equilibrium of
-the bimatrix game $(A, A^\top)$. A best response to $s$ is a mixed strategy $t$ with
+$s$ than $s$ does, $F(t \mid s) \le F(s \mid s)$, and that $(s, s)$ is a Nash equilibrium of the
+bimatrix game $(A, A^\top)$. A best response to $s$ is a mixed strategy $t$ with
 $F(t' \mid s) \le F(t \mid s)$ for every mixed strategy $t'$.
 
-Source: derived here, for the evolutionarily stable strategies of S. Suri, "Computational
-Evolutionary Game Theory", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
-*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 29 (not read). -/
+Source: derived here. The page cites S. Suri, "Computational Evolutionary Game Theory", in
+N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
+Cambridge University Press, 2007, Chapter 29 (not read). -/
 theorem forall_invasion_iff_isESS (A : Matrix ι ι ℝ) (s : StdSimplex ℝ ι) :
     ((∀ t : StdSimplex ℝ ι, t ≠ s → ∃ εt : ℝ, 0 < εt ∧ ∀ ε ∈ Set.Ioo 0 εt,
         (1 - ε) * (⇑t.weights ⬝ᵥ A *ᵥ ⇑s.weights) + ε * (⇑t.weights ⬝ᵥ A *ᵥ ⇑t.weights) <
@@ -143,7 +136,7 @@ theorem forall_invasion_iff_isESS (A : Matrix ι ι ℝ) (s : StdSimplex ℝ ι)
             ε * (⇑s.weights ⬝ᵥ A *ᵥ ⇑t.weights)) ↔
       IsESS A ⇑s.weights) ∧
     (IsESS A ⇑s.weights →
-      IsNash A ⇑s.weights ∧ IsBimatrixNash A Aᵀ s s ∧
+      IsNash A ⇑s.weights ∧ IsSymmetricBimatrixNash A s ∧
         ∀ t : StdSimplex ℝ ι, t ≠ s →
           (∀ t' : StdSimplex ℝ ι,
             ⇑t'.weights ⬝ᵥ A *ᵥ ⇑s.weights ≤ ⇑t.weights ⬝ᵥ A *ᵥ ⇑s.weights) →
@@ -178,11 +171,9 @@ theorem forall_invasion_iff_isESS (A : Matrix ι ι ℝ) (s : StdSimplex ℝ ι)
   · have hne : ⇑t.weights ≠ ⇑s.weights := fun he => hts (weights_injective he)
     exact (hinv t).mpr (h.2 _ (mem_simplex t) hne)
   · have hN := h.isNash
-    refine ⟨hN, ⟨fun x' => ?_, fun y' => ?_⟩, fun t hts hbr => ?_⟩
+    refine ⟨hN, (isSymmetricBimatrixNash_iff A s).mpr fun y => ?_, fun t hts hbr => ?_⟩
     · rw [bilinPayoff_eq, bilinPayoff_eq]
-      exact hN.2 _ (mem_simplex x')
-    · rw [bilinPayoff_transpose, bilinPayoff_transpose]
-      exact hN.2 _ (mem_simplex y')
+      exact hN.2 _ (mem_simplex y)
     · have hne : ⇑t.weights ≠ ⇑s.weights := fun he => hts (weights_injective he)
       have h1 := hN.2 _ (mem_simplex t)
       have h2 := hbr s
