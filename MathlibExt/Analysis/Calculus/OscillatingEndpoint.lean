@@ -79,8 +79,8 @@ with $x\mapsto x\sin(\log x)$ for $0<x<1$, then $g$ is not differentiable at $0$
 $[0,1)$. No choice of $g(0)$ repairs the right derivative.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.14(b), p. 170. This witness realizes the requested failure of endpoint
- differentiability. -/
+Exercise 4.2.14(b), p. 170. Ruling out every agreeing extension is a strengthening of the
+exercise's counterexample, derived here. -/
 theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
     (heq : EqOn g (fun t : ℝ => t * sin (log t)) (Ioo 0 1)) :
     ¬ DifferentiableWithinAt ℝ g (Ico 0 1) 0 := by
@@ -106,5 +106,18 @@ theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
   rw [sin_zero] at hzero
   rw [sin_pi_div_two] at hone
   linarith
+
+/-- **Bounded derivative need not give a differentiable endpoint extension.** There is a real
+function $f$ differentiable on $(0,1)$ with $|f'(x)|\le 2$ there, continuous on $[0,1)$, but
+not differentiable at $0$ relative to $[0,1)$.
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
+Exercise 4.2.14(b), p. 170; the bound two is furnished by the chosen witness. -/
+theorem exists_bounded_deriv_not_differentiableWithinAt_endpoint :
+    ∃ f : ℝ → ℝ, DifferentiableOn ℝ f (Ioo 0 1) ∧ (∀ x ∈ Ioo 0 1, |deriv f x| ≤ 2) ∧
+      ContinuousOn f (Ico 0 1) ∧ ¬ DifferentiableWithinAt ℝ f (Ico 0 1) 0 := by
+  refine ⟨fun t => t * sin (log t), fun x hx => (hasDerivAt_mul_sin_log hx.1).differentiableAt
+    |>.differentiableWithinAt, fun _ hx => abs_deriv_mul_sin_log_le_two hx,
+    continuousOn_mul_sin_log_Ico, not_differentiableWithinAt_extension_mul_sin_log (fun _ _ => rfl)⟩
 
 end Real
