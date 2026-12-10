@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/GroneMerrisLaplacianMajorizationAIMLinearAlgebraProblem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f63195e3a5bb16f3222436cf5f818f8f280092aa396874eeeee21b76f08b839", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `groneMerrisMajorization_holds` to MathlibExt/GraphTheory/GroneMerrisLaplacianMajorizationAIMLinearAlgebraProblem18.lean and re-export it here.", "upstream_sha256": "4254e2d878c835565b63bffa2b96858407a94b655bfb93ee80ce39d242413dd7"}
-  ]
-}
