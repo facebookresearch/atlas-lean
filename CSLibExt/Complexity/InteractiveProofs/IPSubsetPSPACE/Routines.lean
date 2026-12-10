@@ -1,0 +1,622 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import CSLibExt.Complexity.InteractiveProofs.IPSubsetPSPACE.RegProg
+public import MathlibExt.Computability.Complexity
+
+/-!
+# A library of register-program routines
+
+Routines over registers holding bitstrings, each with its exact effect under the bounded
+semantics `Exec`: moving and copying registers, self-delimiting blocks (`delimit`-style) on a
+register used as a stack of records, unary and fixed-width binary arithmetic. Every routine
+leaves its scratch registers empty, and every intermediate state of a routine is bounded by its
+initial and final states, so a routine runs within a bound `B` as soon as its initial and final
+states fit in `B` (`Bd`) and the depth leaves room for its nesting.
+-/
+
+@[expose] public section
+
+namespace Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
+
+open Function MetaMathlibExt.BitstringEncoding
+
+variable {R J P : Type} [DecidableEq R]
+
+/-- **Bounded registers.** `Bd B s` says that every register of $s$ has length at most $B$. -/
+def Bd (B : ℕ) (s : Regs R) : Prop := ∀ r, (s r).length ≤ B
+
+/-- **Sequencing.** `c ;; d` is `Cmd.seq c d`. -/
+scoped infixr:30 " ;; " => Cmd.seq
+
+/-- Closes an equation between register states built by `update`. -/
+scoped macro "regs_eq" : tactic =>
+  `(tactic| (funext r; simp only [Function.update_apply]; split_ifs <;> simp_all))
+
+variable {body : P → Cmd R J P} {Ret : J → List Bool → List Bool → Prop} {B : ℕ}
+
+theorem Bd.update {s : Regs R} (h : Bd B s) (r : R) {l : List Bool} (hl : l.length ≤ B) :
+    Bd B (update s r l) := fun r' => by
+  by_cases h' : r' = r
+  · subst h'; simpa using hl
+  · rw [update_of_ne h']; exact h r'
+
+theorem Exec.cast {n : ℕ} {c : Cmd R J P} {s s' t : Regs R} (h : Exec body Ret B n c s s')
+    (e : s' = t) : Exec body Ret B n c s t := e ▸ h
+
+theorem exec_skip {n : ℕ} {s : Regs R} (hn : n ≤ B) (hs : Bd B s) :
+    Exec body Ret B n .skip s s := .skip ⟨hn, hs⟩
+
+theorem exec_push {n : ℕ} {s : Regs R} (r : R) (b : Bool) (hn : n ≤ B)
+    (hs : Bd B (update s r (b :: s r))) :
+    Exec body Ret B n (.push r b) s (update s r (b :: s r)) := .push ⟨hn, hs⟩
+
+theorem exec_pop {n : ℕ} {s : Regs R} (r : R) (hn : n ≤ B) (hs : Bd B s) :
+    Exec body Ret B n (.pop r) s (update s r (s r).tail) := .pop ⟨hn, hs⟩
+
+theorem update_comm' {s : Regs R} {a b : R} (h : a ≠ b) (x y : List Bool) :
+    update (update s a x) b y = update (update s b y) a x := update_comm h x y s
+
+/-! ### Pushing constants and popped bits -/
+
+/-- **Pushing a list of bits.** For a list $ps$ of pairs of a register and an optional bit and a
+bit $c$, `pushes ps c` pushes, in order, for each pair $(t, o)$ the bit $o$ (or $c$ if $o$ is
+`none`) onto $t$. -/
+def pushes : List (R × Option Bool) → Bool → Cmd R J P
+  | [], _ => .skip
+  | (t, ob) :: ps, c => .push t (ob.getD c) ;; pushes ps c
+
+/-- **Effect of `pushes`.** `pushRes [] c s = s` and
+`pushRes ((t, o) :: ps) c s = pushRes ps c (update s t (o.getD c :: s t))`. -/
+def pushRes : List (R × Option Bool) → Bool → Regs R → Regs R
+  | [], _, s => s
+  | (t, ob) :: ps, c, s => pushRes ps c (update s t (ob.getD c :: s t))
+
+/-- **Bits pushed onto one register.** The bits that `pushes ps c` pushes onto $t$, in order:
+the list of $o.\mathrm{getD}\ c$ over the pairs $(t, o)$ of $ps$. -/
+def pushedOn (ps : List (R × Option Bool)) (t : R) (c : Bool) : List Bool :=
+  (ps.filter fun p => p.1 = t).map fun p => p.2.getD c
+
+theorem pushRes_apply (c : Bool) :
+    ∀ (ps : List (R × Option Bool)) (s : Regs R) (t : R),
+      pushRes ps c s t = (pushedOn ps t c).reverse ++ s t
+  | [], s, t => by simp [pushRes, pushedOn]
+  | (t', ob) :: ps, s, t => by
+    rw [pushRes, pushRes_apply c ps]
+    by_cases h : t' = t
+    · subst h; simp [pushedOn]
+    · simp [pushedOn, h, update_of_ne (Ne.symm h)]
+
+theorem pushedOn_nil {ps : List (R × Option Bool)} {t : R} (h : ∀ p ∈ ps, p.1 ≠ t) (c : Bool) :
+    pushedOn ps t c = [] := by
+  simp only [pushedOn, List.map_eq_nil_iff, List.filter_eq_nil_iff, decide_eq_true_eq]
+  exact h
+
+theorem pushedOn_nil' (t : R) : pushedOn ([] : List (R × Option Bool)) t = fun _ => [] := rfl
+
+theorem pushedOn_cons_self (t : R) (ob : Option Bool) (ps : List (R × Option Bool)) :
+    pushedOn ((t, ob) :: ps) t = fun c => ob.getD c :: pushedOn ps t c := by
+  funext c; simp [pushedOn]
+
+theorem pushedOn_cons_ne {t t' : R} (h : t' ≠ t) (ob : Option Bool) (ps : List (R × Option Bool)) :
+    pushedOn ((t', ob) :: ps) t = pushedOn ps t := by
+  funext c; simp [pushedOn, h]
+
+theorem flatMap_nil_fun (l : List Bool) : l.flatMap (fun _ => ([] : List Bool)) = [] := by
+  induction l with
+  | nil => rfl
+  | cons c l ih => simp [ih]
+
+theorem le_pushRes (c : Bool) (ps : List (R × Option Bool)) (s : Regs R) (t : R) :
+    (s t).length ≤ (pushRes ps c s t).length := by
+  rw [pushRes_apply]; simp
+
+theorem exec_pushes (c : Bool) {n : ℕ} (hn : n + 1 ≤ B) :
+    ∀ (ps : List (R × Option Bool)) (s : Regs R), Bd B (pushRes ps c s) →
+      Exec body Ret B n (pushes ps c) s (pushRes ps c s)
+  | [], s, h => exec_skip (by omega) h
+  | (t, ob) :: ps, s, h => by
+    have h1 : Bd B (update s t (ob.getD c :: s t)) := fun r =>
+      Nat.le_trans (le_pushRes c ps (update s t (ob.getD c :: s t)) r) (h r)
+    exact .seq (exec_push t _ hn h1) (exec_pushes c hn ps _ h)
+
+/-- **Popping a bit and pushing.** `popPush a ps` pops the top bit $c$ of $a$, if any, and then
+runs `pushes ps c`. -/
+def popPush (a : R) (ps : List (R × Option Bool)) : Cmd R J P :=
+  .ifh a .skip (.pop a ;; pushes ps false) (.pop a ;; pushes ps true)
+
+theorem exec_popPush {n : ℕ} {s : Regs R} {a : R} (ps : List (R × Option Bool)) {c : Bool}
+    {l : List Bool} (ha : s a = c :: l) (hn : n + 2 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (pushRes ps c (update s a l))) :
+    Exec body Ret B n (popPush a ps) s (pushRes ps c (update s a l)) := by
+  have h1 : Exec body Ret B (n + 1) (.pop a) s (update s a l) := by
+    have := exec_pop (body := body) (Ret := Ret) a (show n + 1 ≤ B by omega) hs
+    rwa [ha] at this
+  have h2 := exec_pushes (body := body) (Ret := Ret) c (n := n) (by omega) ps _ hs'
+  refine .ifh ?_
+  rw [ha]
+  cases c
+  · exact .seq h1 h2
+  · exact .seq h1 h2
+
+/-! ### Loops -/
+
+/-- **Result of a pop-and-push loop.** `ppl a ps l s` is the state after `whl a true true
+(popPush a ps)` has consumed the bits $l$ of $a$: $a$ is empty and every other register $t$ is
+$\mathrm{rev}(\mathrm{flatMap}(\mathrm{pushedOn}\ ps\ t)\ l) \mathbin{+\!\!+} s(t)$. -/
+def ppl (a : R) (ps : List (R × Option Bool)) (l : List Bool) (s : Regs R) : Regs R :=
+  fun t => if t = a then [] else (l.flatMap (pushedOn ps t)).reverse ++ s t
+
+theorem exec_ppLoop {a : R} {ps : List (R × Option Bool)} (ha : ∀ p ∈ ps, p.1 ≠ a) {n : ℕ}
+    (hn : n + 3 ≤ B) :
+    ∀ (l : List Bool) (s : Regs R), s a = l → Bd B s → Bd B (ppl a ps l s) →
+      Exec body Ret B n (.whl a true true (popPush a ps)) s (ppl a ps l s) := by
+  intro l
+  induction l with
+  | nil =>
+    intro s hs hb _
+    refine (Exec.whlF (by rw [hs]; rfl) ⟨by omega, hb⟩).cast ?_
+    funext t
+    by_cases h : t = a
+    · subst h; simp [ppl, hs]
+    · simp [ppl, h]
+  | cons c l ih =>
+    intro s hs hb hb'
+    set s₁ := pushRes ps c (update s a l) with hs₁
+    have hs₁a : s₁ a = l := by
+      rw [hs₁, pushRes_apply, pushedOn_nil ha]; simp
+    have e : ppl a ps l s₁ = ppl a ps (c :: l) s := by
+      funext t
+      by_cases h : t = a
+      · simp [ppl, h]
+      · simp [ppl, h, hs₁, pushRes_apply]
+    have hb₁ : Bd B s₁ := by
+      intro t
+      by_cases h : t = a
+      · subst h
+        rw [hs₁a]
+        have := hb t
+        rw [hs] at this
+        simp at this
+        omega
+      · have := hb' t
+        simp only [ppl, h, ite_false, List.length_append, List.length_reverse,
+          List.flatMap_cons] at this
+        rw [hs₁, pushRes_apply, update_of_ne h]
+        simp only [List.length_append, List.length_reverse]
+        omega
+    have h1 := exec_popPush (body := body) (Ret := Ret) (n := n + 1) ps hs (by omega) hb hb₁
+    have h2 := ih s₁ hs₁a hb₁ (by rw [e]; exact hb')
+    rw [e] at h2
+    exact .whlT (by rw [hs]; cases c <;> rfl) h1 h2
+
+theorem exec_whl_items {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} {n : ℕ}
+    (code : List α → List Bool) (hcond : ∀ es, loopOn onF onT (code es).head? = !es.isEmpty)
+    (F : α → Regs R → Regs R) (Inv : Regs R → Prop)
+    (hbody : ∀ e es s, s a = code (e :: es) → Inv s →
+      Exec body Ret B (n + 1) c s (F e s) ∧ (F e s) a = code es ∧ Inv (F e s))
+    (hend : ∀ s, s a = code [] → Inv s → Fits B n s) :
+    ∀ es s, s a = code es → Inv s →
+      Exec body Ret B n (.whl a onF onT c) s (es.foldl (fun s e => F e s) s)
+  | [], s, hs, hi => .whlF (by rw [hs, hcond]; rfl) (hend s hs hi)
+  | e :: es, s, hs, hi => by
+    obtain ⟨h1, h2, h3⟩ := hbody e es s hs hi
+    exact .whlT (by rw [hs, hcond]; rfl) h1 (exec_whl_items code hcond F Inv hbody hend es _ h2 h3)
+
+/-! ### Moving and copying registers -/
+
+theorem flatMap_single (l : List Bool) : l.flatMap (fun c => [c]) = l := by
+  induction l with
+  | nil => rfl
+  | cons c l ih => simp [ih]
+
+/-- **Moving a register.** `mv a b` moves the contents of $a$, reversed, onto $b$:
+$b \leftarrow \mathrm{rev}(a) \mathbin{+\!\!+} b$ and $a \leftarrow []$. -/
+def mv (a b : R) : Cmd R J P := .whl a true true (popPush a [(b, none)])
+
+theorem exec_mv {n : ℕ} {s : Regs R} {a b : R} (hab : a ≠ b) (hn : n + 3 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update (update s a []) b ((s a).reverse ++ s b))) :
+    Exec body Ret B n (mv a b) s (update (update s a []) b ((s a).reverse ++ s b)) := by
+  have e : ppl a [(b, none)] (s a) s = update (update s a []) b ((s a).reverse ++ s b) := by
+    funext t
+    by_cases h : t = a
+    · subst h; simp [ppl, update_of_ne hab]
+    · by_cases h' : t = b
+      · subst h'; simp [ppl, h, pushedOn_cons_self, pushedOn_nil']
+      · simp [ppl, h, h', pushedOn_cons_ne (Ne.symm h'), pushedOn_nil', flatMap_nil_fun]
+  rw [← e] at hs' ⊢
+  exact exec_ppLoop (by simpa using Ne.symm hab) hn _ s rfl hs hs'
+
+/-- **Moving a register onto two.** `mv2 a b d` moves the contents of $a$, reversed, onto both
+$b$ and $d$: $b \leftarrow \mathrm{rev}(a) \mathbin{+\!\!+} b$,
+$d \leftarrow \mathrm{rev}(a) \mathbin{+\!\!+} d$ and $a \leftarrow []$. -/
+def mv2 (a b d : R) : Cmd R J P := .whl a true true (popPush a [(b, none), (d, none)])
+
+theorem exec_mv2 {n : ℕ} {s : Regs R} {a b d : R} (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
+    (hn : n + 3 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update (update (update s a []) b ((s a).reverse ++ s b)) d
+      ((s a).reverse ++ s d))) :
+    Exec body Ret B n (mv2 a b d) s
+      (update (update (update s a []) b ((s a).reverse ++ s b)) d ((s a).reverse ++ s d)) := by
+  have e : ppl a [(b, none), (d, none)] (s a) s =
+      update (update (update s a []) b ((s a).reverse ++ s b)) d ((s a).reverse ++ s d) := by
+    funext t
+    by_cases h : t = a
+    · subst h; simp [ppl, update_of_ne hab, update_of_ne had]
+    · by_cases h' : t = b
+      · subst h'
+        simp [ppl, h, pushedOn_cons_self, pushedOn_cons_ne (Ne.symm hbd), pushedOn_nil', hbd]
+      · by_cases h'' : t = d
+        · subst h''
+          simp [ppl, h, pushedOn_cons_self, pushedOn_cons_ne hbd, pushedOn_nil']
+        · simp [ppl, h, h', h'', pushedOn_cons_ne (Ne.symm h'), pushedOn_cons_ne (Ne.symm h''),
+            pushedOn_nil', flatMap_nil_fun]
+  rw [← e] at hs' ⊢
+  exact exec_ppLoop (by simp [Ne.symm hab, Ne.symm had]) hn _ s rfl hs hs'
+
+/-- **Clearing a register.** `clr a` pops $a$ until it is empty: $a \leftarrow []$. -/
+def clr (a : R) : Cmd R J P := .whl a true true (popPush a [])
+
+theorem exec_clr {n : ℕ} {s : Regs R} (a : R) (hn : n + 3 ≤ B) (hs : Bd B s) :
+    Exec body Ret B n (clr a) s (update s a []) := by
+  have e : ppl a [] (s a) s = update s a [] := by
+    funext t
+    by_cases h : t = a
+    · subst h; simp [ppl]
+    · simp [ppl, h, pushedOn_nil', flatMap_nil_fun]
+  have hs' : Bd B (update s a []) := hs.update a (by simp)
+  rw [← e] at hs' ⊢
+  exact exec_ppLoop (by simp) hn _ s rfl hs hs'
+
+/-- **Copying a register.** `cp a b y` appends a copy of $a$ in front of $b$, with $y$ as an
+empty scratch register: $b \leftarrow a \mathbin{+\!\!+} b$. -/
+def cp (a b y : R) : Cmd R J P := mv a y ;; mv2 y a b
+
+theorem exec_cp {n : ℕ} {s : Regs R} {a b y : R} (hab : a ≠ b) (hay : a ≠ y) (hby : b ≠ y)
+    (hy : s y = []) (hn : n + 4 ≤ B) (hs : Bd B s) (hs' : Bd B (update s b (s a ++ s b))) :
+    Exec body Ret B n (cp a b y) s (update s b (s a ++ s b)) := by
+  set s₁ := update (update s a []) y ((s a).reverse ++ s y) with hs₁
+  have hb₁ : Bd B s₁ := (hs.update a (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs a)
+  have h1 := exec_mv (body := body) (Ret := Ret) (n := n + 1) hay (by omega) hs hb₁
+  have e : update (update (update s₁ y []) a ((s₁ y).reverse ++ s₁ a)) b
+      ((s₁ y).reverse ++ s₁ b) = update s b (s a ++ s b) := by
+    rw [hs₁, hy]
+    regs_eq
+  have h2 := exec_mv2 (body := body) (Ret := Ret) (n := n) (s := s₁) (Ne.symm hay) (Ne.symm hby)
+    hab (by omega) hb₁ (by rw [e]; exact hs')
+  rw [e] at h2
+  exact .seq h1 h2
+
+/-- **Moving a register in order.** `mvo a b y` moves $a$ in front of $b$, keeping its order,
+with $y$ as an empty scratch register: $b \leftarrow a \mathbin{+\!\!+} b$ and $a \leftarrow []$. -/
+def mvo (a b y : R) : Cmd R J P := mv a y ;; mv y b
+
+theorem exec_mvo {n : ℕ} {s : Regs R} {a b y : R} (hab : a ≠ b) (hay : a ≠ y) (hby : b ≠ y)
+    (hy : s y = []) (hn : n + 4 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update (update s a []) b (s a ++ s b))) :
+    Exec body Ret B n (mvo a b y) s (update (update s a []) b (s a ++ s b)) := by
+  set s₁ := update (update s a []) y ((s a).reverse ++ s y) with hs₁
+  have hb₁ : Bd B s₁ := (hs.update a (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs a)
+  have h1 := exec_mv (body := body) (Ret := Ret) (n := n + 1) hay (by omega) hs hb₁
+  have e : update (update s₁ y []) b ((s₁ y).reverse ++ s₁ b) =
+      update (update s a []) b (s a ++ s b) := by
+    rw [hs₁, hy]
+    regs_eq
+  have h2 := exec_mv (body := body) (Ret := Ret) (n := n) (s := s₁) (Ne.symm hby) (by omega) hb₁
+    (by rw [e]; exact hs')
+  rw [e] at h2
+  exact .seq h1 h2
+
+/-! ### Loop-free commands -/
+
+/-- **Loop-free commands.** Commands built from `skip`, `push`, `pop`, `seq` and `ifh` only. -/
+def LoopFree : Cmd R J P → Prop
+  | .skip | .push _ _ | .pop _ => True
+  | .seq c d => LoopFree c ∧ LoopFree d
+  | .ifh _ cn cf ct => LoopFree cn ∧ LoopFree cf ∧ LoopFree ct
+  | _ => False
+
+/-- **Effect of a loop-free command.** `run1 c s` runs $c$ on $s$, reading `ifh` branches from
+the current state; loops, procedure and oracle calls leave the state unchanged. -/
+def run1 : Cmd R J P → Regs R → Regs R
+  | .push r b, s => update s r (b :: s r)
+  | .pop r, s => update s r (s r).tail
+  | .seq c d, s => run1 d (run1 c s)
+  | .ifh r cn cf ct, s =>
+    match (s r).head? with
+    | none => run1 cn s
+    | some false => run1 cf s
+    | some true => run1 ct s
+  | _, s => s
+
+/-- **Nesting depth of a loop-free command.** `seq c d` has depth
+$\max(\mathrm{dep}(c) + 1, \mathrm{dep}(d))$, `ifh` the largest depth of its branches, and the
+other commands depth $0$. -/
+def dep : Cmd R J P → ℕ
+  | .seq c d => max (dep c + 1) (dep d)
+  | .ifh _ cn cf ct => max (dep cn) (max (dep cf) (dep ct))
+  | _ => 0
+
+/-- **Number of pushes of a loop-free command.** `push` counts $1$, `seq c d` the sum of its
+parts, `ifh` the largest count of its branches, and the other commands $0$. -/
+def pc : Cmd R J P → ℕ
+  | .push _ _ => 1
+  | .seq c d => pc c + pc d
+  | .ifh _ cn cf ct => max (pc cn) (max (pc cf) (pc ct))
+  | _ => 0
+
+theorem length_run1_le : ∀ (c : Cmd R J P) (s : Regs R) (r : R),
+    (run1 c s r).length ≤ (s r).length + pc c
+  | .skip, s, r => by simp [run1, pc]
+  | .push t b, s, r => by
+    by_cases h : r = t
+    · subst h; simp [run1, pc]
+    · simp [run1, pc, update_of_ne h]
+  | .pop t, s, r => by
+    by_cases h : r = t
+    · subst h; simp [run1, pc]
+    · simp [run1, pc, update_of_ne h]
+  | .seq c d, s, r => by
+    have h1 := length_run1_le c s r
+    have h2 := length_run1_le d (run1 c s) r
+    simp only [run1, pc]
+    omega
+  | .ifh t cn cf ct, s, r => by
+    have h1 := length_run1_le cn s r
+    have h2 := length_run1_le cf s r
+    have h3 := length_run1_le ct s r
+    simp only [run1, pc]
+    rcases (s t).head? with _ | _ | _ <;> simp only <;> omega
+  | .whl _ _ _ _, s, r => by simp [run1, pc]
+  | .proc _, s, r => by simp [run1, pc]
+  | .call _ _ _, s, r => by simp [run1, pc]
+
+theorem exec_run1 : ∀ (c : Cmd R J P) {n : ℕ} {s : Regs R}, LoopFree c → n + dep c ≤ B →
+    (∀ r, (s r).length + pc c ≤ B) → Exec body Ret B n c s (run1 c s)
+  | .skip, n, s, _, hn, hs => exec_skip (by simpa [dep] using hn) (fun r => by simpa [pc] using hs r)
+  | .push t b, n, s, _, hn, hs => by
+    refine exec_push t b (by simpa [dep] using hn) fun r => ?_
+    have := hs r
+    by_cases h : r = t
+    · subst h; simp only [pc] at this; simp; omega
+    · simp only [pc] at this; rw [update_of_ne h]; omega
+  | .pop t, n, s, _, hn, hs => exec_pop t (by simpa [dep] using hn) (fun r => by simpa [pc] using hs r)
+  | .seq c d, n, s, hl, hn, hs => by
+    simp only [dep] at hn
+    refine .seq (exec_run1 c hl.1 (by omega) fun r => ?_) (exec_run1 d hl.2 (by omega) fun r => ?_)
+    · have := hs r; simp only [pc] at this; omega
+    · have := hs r; have := length_run1_le c s r; simp only [pc] at *; omega
+  | .ifh t cn cf ct, n, s, hl, hn, hs => by
+    simp only [dep] at hn
+    refine .ifh ?_
+    simp only [run1]
+    rcases h : (s t).head? with _ | _ | _
+    · exact exec_run1 cn hl.1 (by omega) fun r => by have := hs r; simp only [pc] at this; omega
+    · exact exec_run1 cf hl.2.1 (by omega) fun r => by have := hs r; simp only [pc] at this; omega
+    · exact exec_run1 ct hl.2.2 (by omega) fun r => by have := hs r; simp only [pc] at this; omega
+
+omit [DecidableEq R] in
+theorem lf_pushes (c : Bool) : ∀ ps : List (R × Option Bool), LoopFree (pushes (J := J) (P := P) ps c)
+  | [] => trivial
+  | (_, _) :: ps => ⟨trivial, lf_pushes c ps⟩
+
+omit [DecidableEq R] in
+theorem lf_popPush (a : R) (ps : List (R × Option Bool)) : LoopFree (popPush (J := J) (P := P) a ps) :=
+  ⟨trivial, ⟨trivial, lf_pushes false ps⟩, ⟨trivial, lf_pushes true ps⟩⟩
+
+theorem exec_whl_lf {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} (hc : LoopFree c)
+    {n L : ℕ} (hn : n + 1 + dep c ≤ B) (hL : L + pc c ≤ B)
+    (code : List α → List Bool) (hcond : ∀ es, loopOn onF onT (code es).head? = !es.isEmpty)
+    (Inv : Regs R → Prop) (hInv : ∀ u, Inv u → Bd L u)
+    (hstep : ∀ e es u, u a = code (e :: es) → Inv u → (run1 c u) a = code es ∧ Inv (run1 c u)) :
+    ∀ es s, s a = code es → Inv s →
+      Exec body Ret B n (.whl a onF onT c) s (es.foldl (fun s _ => run1 c s) s) :=
+  exec_whl_items code hcond (fun _ u => run1 c u) Inv
+    (fun e es u hu hi => ⟨exec_run1 c hc (by omega) (fun r => by have := hInv u hi r; omega),
+      hstep e es u hu hi⟩)
+    (fun u _ hi => ⟨by omega, fun r => by have := hInv u hi r; omega⟩)
+
+/-! ### Self-delimiting blocks -/
+
+theorem delimit_eq (l : List Bool) : delimit l = l.flatMap (fun c => [true, c]) ++ [false] := by
+  induction l with
+  | nil => rfl
+  | cons c l ih => simp [delimit, ih]
+
+theorem rev_flatMap_rev {f : Bool → List Bool} (l : List Bool) :
+    (l.reverse.flatMap f).reverse = l.flatMap fun c => (f c).reverse := by
+  induction l with
+  | nil => rfl
+  | cons c l ih => simp [ih]
+
+/-- **Pushing a block.** `pushBlk a t y` moves $a$ onto $t$ as a self-delimiting block, with $y$
+as an empty scratch register: $t \leftarrow \mathrm{delimit}(a) \mathbin{+\!\!+} t$ and
+$a \leftarrow []$. -/
+def pushBlk (a t y : R) : Cmd R J P :=
+  mv a y ;; .push t false ;; .whl y true true (popPush y [(t, none), (t, some true)])
+
+theorem exec_pushBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a ≠ y) (hty : t ≠ y)
+    (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update (update s a []) t (delimit (s a) ++ s t))) :
+    Exec body Ret B n (pushBlk a t y) s (update (update s a []) t (delimit (s a) ++ s t)) := by
+  set s₁ := update (update s a []) y ((s a).reverse ++ s y) with hs₁
+  have hb₁ : Bd B s₁ := (hs.update a (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs a)
+  have h1 := exec_mv (body := body) (Ret := Ret) (n := n + 1) hay (by omega) hs hb₁
+  have hs₁t : s₁ t = s t := by rw [hs₁, update_of_ne hty, update_of_ne (Ne.symm hat)]
+  have ht : (false :: s t).length ≤ B := by
+    have := hs' t; simp [delimit_eq] at this; simp; omega
+  have hb₂ : Bd B (update s₁ t (false :: s₁ t)) := hb₁.update t (by rw [hs₁t]; exact ht)
+  have h2 := exec_push (body := body) (Ret := Ret) (n := n + 1) (s := s₁) t false (by omega) hb₂
+  have e : ppl y [(t, none), (t, some true)] (s a).reverse (update s₁ t (false :: s₁ t)) =
+      update (update s a []) t (delimit (s a) ++ s t) := by
+    funext r
+    by_cases hr : r = y
+    · subst hr; simp [ppl, hy, Ne.symm hay, Ne.symm hty]
+    · by_cases hr' : r = t
+      · subst hr'
+        simp only [ppl, hr, ite_false, pushedOn_cons_self, pushedOn_nil', Option.getD_none,
+          Option.getD_some, update_self, hs₁t, rev_flatMap_rev, List.reverse_cons,
+          List.reverse_nil, List.nil_append, delimit_eq, List.append_assoc]
+        simp
+      · simp [ppl, hr, hr', pushedOn_cons_ne (Ne.symm hr'), pushedOn_nil', flatMap_nil_fun, hs₁,
+          update_of_ne hr']
+  have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
+    (ps := [(t, none), (t, some true)]) (by simp [hty]) (by omega) (s a).reverse
+    (update s₁ t (false :: s₁ t)) (by rw [update_of_ne (Ne.symm hty), hs₁]; simp [hy]) hb₂
+    (by rw [e]; exact hs')
+  rw [e] at h3
+  exact .seq h1 (.seq h2 h3)
+
+/-- **Copying a block.** `cpBlk a t y` pushes a copy of $a$ onto $t$ as a self-delimiting
+block, with $y$ as an empty scratch register: $t \leftarrow \mathrm{delimit}(a) \mathbin{+\!\!+} t$.
+-/
+def cpBlk (a t y : R) : Cmd R J P :=
+  mv a y ;; .push t false ;; .whl y true true (popPush y [(t, none), (t, some true), (a, none)])
+
+theorem exec_cpBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a ≠ y) (hty : t ≠ y)
+    (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update s t (delimit (s a) ++ s t))) :
+    Exec body Ret B n (cpBlk a t y) s (update s t (delimit (s a) ++ s t)) := by
+  set s₁ := update (update s a []) y ((s a).reverse ++ s y) with hs₁
+  have hb₁ : Bd B s₁ := (hs.update a (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs a)
+  have h1 := exec_mv (body := body) (Ret := Ret) (n := n + 1) hay (by omega) hs hb₁
+  have hs₁t : s₁ t = s t := by rw [hs₁, update_of_ne hty, update_of_ne (Ne.symm hat)]
+  have ht : (false :: s t).length ≤ B := by
+    have := hs' t; simp [delimit_eq] at this; simp; omega
+  have hb₂ : Bd B (update s₁ t (false :: s₁ t)) := hb₁.update t (by rw [hs₁t]; exact ht)
+  have h2 := exec_push (body := body) (Ret := Ret) (n := n + 1) (s := s₁) t false (by omega) hb₂
+  have e : ppl y [(t, none), (t, some true), (a, none)] (s a).reverse
+      (update s₁ t (false :: s₁ t)) = update s t (delimit (s a) ++ s t) := by
+    funext r
+    by_cases hr : r = y
+    · subst hr; simp [ppl, hy, Ne.symm hty]
+    · by_cases hr' : r = t
+      · subst hr'
+        simp only [ppl, hr, ite_false, pushedOn_cons_self, pushedOn_cons_ne hat, pushedOn_nil',
+          Option.getD_none, Option.getD_some, update_self, hs₁t, rev_flatMap_rev,
+          List.reverse_cons, List.reverse_nil, List.nil_append, delimit_eq, List.append_assoc]
+        simp
+      · by_cases hr'' : r = a
+        · subst hr''
+          simp [ppl, hr, pushedOn, Ne.symm hat, hs₁, update_of_ne hr', 
+            rev_flatMap_rev]
+        · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr'), pushedOn_cons_ne (Ne.symm hr''),
+            pushedOn_nil', flatMap_nil_fun, hs₁]
+  have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
+    (ps := [(t, none), (t, some true), (a, none)]) (by simp [hty, hay]) (by omega)
+    (s a).reverse (update s₁ t (false :: s₁ t))
+    (by rw [update_of_ne (Ne.symm hty), hs₁]; simp [hy]) hb₂ (by rw [e]; exact hs')
+  rw [e] at h3
+  exact .seq h1 (.seq h2 h3)
+
+/-- **Code of the bits of a block.** `blkCode rest l = flatMap (c ↦ [true, c]) l ++ false :: rest`,
+so that `delimit l ++ rest = blkCode rest l`. -/
+def blkCode (rest : List Bool) (l : List Bool) : List Bool :=
+  l.flatMap (fun c => [true, c]) ++ false :: rest
+
+theorem delimit_append (l rest : List Bool) : delimit l ++ rest = blkCode rest l := by
+  simp [delimit_eq, blkCode]
+
+theorem loopOn_blkCode (rest : List Bool) (l : List Bool) :
+    loopOn false true (blkCode rest l).head? = !l.isEmpty := by
+  cases l <;> rfl
+
+/-- **Popping a block.** `popBlk t a y` pops the self-delimiting block on top of $t$ into $a$,
+with $y$ as an empty scratch register: if $t = \mathrm{delimit}(l) \mathbin{+\!\!+} r$ then
+$t \leftarrow r$ and $a \leftarrow l \mathbin{+\!\!+} a$. -/
+def popBlk (t a y : R) : Cmd R J P :=
+  .whl t false true (.pop t ;; popPush t [(y, none)]) ;; .pop t ;; mv y a
+
+theorem blkCode_cons (rest : List Bool) (e : Bool) (es : List Bool) :
+    blkCode rest (e :: es) = true :: e :: blkCode rest es := by
+  simp [blkCode]
+
+theorem exec_popBlk {n L : ℕ} {s : Regs R} {t a y : R} (hta : t ≠ a) (hty : t ≠ y) (hay : a ≠ y)
+    {l rest : List Bool} (ht : s t = delimit l ++ rest) (hy : s y = []) (hn : n + 6 ≤ B)
+    (hL : L + 2 ≤ B) (hs : Bd L s) (hs' : Bd L (update (update s t rest) a (l ++ s a))) :
+    Exec body Ret B n (popBlk t a y) s (update (update s t rest) a (l ++ s a)) := by
+  let c : Cmd R J P := .pop t ;; popPush t [(y, none)]
+  have hc : LoopFree c := ⟨trivial, lf_popPush t _⟩
+  have hrun : ∀ (e : Bool) es u, u t = blkCode rest (e :: es) →
+      run1 c u = update (update u t (blkCode rest es)) y (e :: u y) := by
+    intro e es u hu
+    rw [blkCode_cons] at hu
+    simp only [c, run1, popPush, hu, List.tail_cons, update_self, List.head?_cons]
+    cases e <;> simp [run1, pushes, update_idem, update_of_ne (Ne.symm hty)]
+  have hfold : ∀ es u, u t = blkCode rest es →
+      es.foldl (fun u _ => run1 c u) u =
+        update (update u t (false :: rest)) y (es.reverse ++ u y) := by
+    intro es
+    induction es with
+    | nil =>
+      intro u hu
+      have hu' : u t = false :: rest := by simpa [blkCode] using hu
+      simp only [List.foldl_nil, List.reverse_nil, List.nil_append]
+      regs_eq
+    | cons e es ih =>
+      intro u hu
+      rw [List.foldl_cons, hrun e es u hu, ih _ (by rw [update_of_ne hty, update_self])]
+      regs_eq
+  let Inv : Regs R → Prop := fun u => Bd L u ∧ (u y).length + (u t).length ≤ L
+  have hloop := exec_whl_lf (body := body) (Ret := Ret) (B := B) (n := n + 1) (L := L) (a := t) hc
+    (by simp [c, dep, popPush, pushes]; omega) (by simp [c, pc, popPush, pushes]; omega)
+    (blkCode rest) (loopOn_blkCode rest) Inv (fun u h => h.1)
+    (fun e es u hu hi => by
+      rw [hrun e es u hu]
+      have h1 := hi.2
+      rw [hu, blkCode_cons] at h1
+      simp only [List.length_cons] at h1
+      refine ⟨by rw [update_of_ne hty, update_self], fun r => ?_, ?_⟩
+      · by_cases h : r = y
+        · rw [h, update_self, List.length_cons]; omega
+        · by_cases h' : r = t
+          · rw [h', update_of_ne hty, update_self]; omega
+          · rw [update_of_ne h, update_of_ne h']; exact hi.1 r
+      · rw [update_self, update_of_ne hty, update_self, List.length_cons]; omega)
+    l s (by rw [ht, delimit_append]) ⟨hs, by
+      have := hs t; rw [hy]; simp only [List.length_nil, Nat.zero_add]; exact this⟩
+  rw [hfold l s (by rw [ht, delimit_append])] at hloop
+  have hlL : l.length ≤ L := by
+    have := hs' a; rw [update_self] at this; simp only [List.length_append] at this; omega
+  have hrL : rest.length ≤ L := by
+    have := hs' t; rw [update_of_ne hta, update_self] at this; exact this
+  set s₂ := update (update s t (false :: rest)) y (l.reverse ++ s y) with hs₂
+  have hb₂ : Bd (L + 1) s₂ := by
+    intro r
+    by_cases h : r = y
+    · rw [h, hs₂, update_self, hy]; simp; omega
+    · by_cases h' : r = t
+      · rw [h', hs₂, update_of_ne hty, update_self]; simp; omega
+      · rw [hs₂, update_of_ne h, update_of_ne h']; have := hs r; omega
+  have hpop := exec_pop (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s₂) t (by omega)
+    (fun r => by have := hb₂ r; omega)
+  have e1 : update s₂ t (s₂ t).tail = update (update s t rest) y (l.reverse ++ s y) := by
+    rw [hs₂]; regs_eq
+  rw [e1] at hpop
+  set s₃ := update (update s t rest) y (l.reverse ++ s y) with hs₃
+  have hb₃ : Bd B s₃ := by
+    intro r
+    by_cases h : r = y
+    · rw [h, hs₃, update_self, hy]; simp; omega
+    · by_cases h' : r = t
+      · rw [h', hs₃, update_of_ne hty, update_self]; omega
+      · rw [hs₃, update_of_ne h, update_of_ne h']; have := hs r; omega
+  have e2 : update (update s₃ y []) a ((s₃ y).reverse ++ s₃ a) =
+      update (update s t rest) a (l ++ s a) := by
+    rw [hs₃, hy]; regs_eq
+  have hmv := exec_mv (body := body) (Ret := Ret) (n := n) (s := s₃) (Ne.symm hay) (by omega) hb₃
+    (by rw [e2]; exact fun r => by have := hs' r; omega)
+  rw [e2] at hmv
+  exact .seq hloop (.seq hpop hmv)
+
+end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
