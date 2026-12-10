@@ -60,6 +60,7 @@ public import Domains.Biology.Dynamics.ComplexBalanced
 public import Domains.Biology.Dynamics.StochasticCRNNonExplosion
 public import Domains.Biology.Dynamics.StochasticCRNRegeneration
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Domains.Biology.Dynamics.StochasticCRNStationaryNonExplosion
 
 @[expose] public section
 
@@ -107,7 +108,7 @@ non-explosive: almost surely its jump times tend to infinity.
 Source: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)
 2561–2579, Theorem 2. -/
-theorem_wanted ae_tendsto_jumpTime_of_stationary [Countable σ] [MeasurableSpace σ]
+theorem ae_tendsto_jumpTime_of_stationary [Countable σ] [MeasurableSpace σ]
     [MeasurableSingletonClass σ] {q : σ → σ → ℝ} (hq : ∀ x y, 0 ≤ q x y)
     (hsum : ∀ x, Summable fun y => if y = x then 0 else q x y)
     (hbdd : ∀ x, BddAbove (Set.range fun y => q y x)) {π : σ → ℝ} (hπ : ∀ x, 0 ≤ π x)
@@ -116,7 +117,75 @@ theorem_wanted ae_tendsto_jumpTime_of_stationary [Countable σ] [MeasurableSpace
     (h13 : Summable fun x => π x * totalRate q x) (P : σ → PMF σ)
     (hP : ∀ x y, (P x y).toReal = jumpProb q x y) (x₀ : σ) (hx₀ : π x₀ ≠ 0) :
     ∀ᵐ ω ∂(JumpHold.inputMeasure P),
-      Tendsto (JumpHold.jumpTime (holdRate q) x₀ ω) atTop atTop
+      Tendsto (JumpHold.jumpTime (holdRate q) x₀ ω) atTop atTop := by
+  -- Route: `π · holdRate q` is a finite invariant measure of the jump kernel, so
+  -- `StochasticCRNStationaryNonExplosion.JumpHold.ae_tendsto_jumpTime_of_invariant` applies.
+  -- The column bound of Condition 1 is not needed.
+  have _hcol := hbdd
+  classical
+  have hrow : ∀ x z, 0 ≤ if z = x then 0 else q x z := fun x z => by
+    split_ifs
+    exacts [le_rfl, hq x z]
+  have hT0 : ∀ x, 0 ≤ totalRate q x := fun x => tsum_nonneg (hrow x)
+  have hhold : ∀ x, 0 < holdRate q x := fun x => by
+    unfold holdRate
+    split_ifs with h
+    · exact one_pos
+    · exact lt_of_le_of_ne (hT0 x) (Ne.symm h)
+  have hrow0 : ∀ x, totalRate q x = 0 → ∀ y, y ≠ x → q x y = 0 := by
+    intro x h y hy
+    have hle := (hsum x).le_tsum y fun z _ => hrow x z
+    simp only [hy, ite_false] at hle
+    exact le_antisymm (hle.trans_eq h) (hq x y)
+  -- the invariant measure `π · holdRate` of the jump kernel
+  have hHas : ∀ y, HasSum (fun x => π x * holdRate q x * jumpProb q x y) (π y * holdRate q y) := by
+    intro y
+    have h1 := hfwd y
+    have h2 : HasSum (fun x => if x = y ∧ totalRate q x = 0 then π x else 0)
+        (if totalRate q y = 0 then π y else 0) := by
+      convert hasSum_ite_eq y (if totalRate q y = 0 then π y else 0) using 1
+      funext x
+      by_cases hxy : x = y
+      · subst hxy; simp
+      · simp [hxy]
+    convert h1.add h2 using 1
+    · funext x
+      simp only [holdRate, jumpProb]
+      by_cases hT : totalRate q x = 0
+      · by_cases hxy : x = y
+        · subst hxy; simp [hT]
+        · simp [hT, hxy, Ne.symm hxy, hrow0 x hT y (Ne.symm hxy)]
+      · by_cases hxy : x = y
+        · subst hxy; simp [hT]
+        · simp only [hT, ite_false, hxy, Ne.symm hxy, false_and, add_zero]
+          field_simp
+    · unfold holdRate
+      split_ifs with h <;> simp [h]
+  have hf0 : ∀ y x, 0 ≤ π x * holdRate q x * jumpProb q x y := fun y x => by
+    rw [← hP]
+    exact mul_nonneg (mul_nonneg (hπ x) (hhold x).le) ENNReal.toReal_nonneg
+  have hinv : ∀ y, ∑' x, ENNReal.ofReal (π x * holdRate q x) * P x y =
+      ENNReal.ofReal (π y * holdRate q y) := by
+    intro y
+    have hPx : ∀ x, P x y = ENNReal.ofReal (jumpProb q x y) := fun x => by
+      rw [← hP, ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)]
+    simp_rw [hPx, ← ENNReal.ofReal_mul (mul_nonneg (hπ _) (hhold _).le)]
+    rw [← ENNReal.ofReal_tsum_of_nonneg (hf0 y) (hHas y).summable, (hHas y).tsum_eq]
+  have hsumμ : Summable fun x => π x * holdRate q x := by
+    refine Summable.of_nonneg_of_le (fun x => mul_nonneg (hπ x) (hhold x).le) (fun x => ?_)
+      (h13.add hπ1.summable)
+    unfold holdRate
+    split_ifs with h
+    · simp [h]
+    · have := mul_nonneg (hπ x) (hT0 x)
+      linarith [hπ x]
+  have hfin : ∑' x, ENNReal.ofReal (π x * holdRate q x) ≠ ⊤ := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun x => mul_nonneg (hπ x) (hhold x).le) hsumμ]
+    exact ENNReal.ofReal_ne_top
+  have hμ0 : ENNReal.ofReal (π x₀ * holdRate q x₀) ≠ 0 :=
+    (ENNReal.ofReal_pos.2 (mul_pos (lt_of_le_of_ne (hπ x₀) (Ne.symm hx₀)) (hhold x₀))).ne'
+  exact StochasticCRNStationaryNonExplosion.JumpHold.ae_tendsto_jumpTime_of_invariant hhold hinv
+    hfin hμ0
 
 open ComplexBalanced StochasticCRNRegeneration
 
@@ -133,10 +202,11 @@ almost surely under its step law `inputMeasure`, its jump times `jumpTime x₀` 
 Source: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)
 2561–2579, Theorem 3. -/
-theorem_wanted ae_tendsto_jumpTime_of_isComplexBalanced (N : ReactionNetwork S ρ)
+theorem ae_tendsto_jumpTime_of_isComplexBalanced (N : ReactionNetwork S ρ)
     {κ : ρ → ℝ} (hκ : ∀ r, 0 < κ r) {c : S → ℝ} (hc : ∀ s, 0 < c s)
     (hcb : N.IsComplexBalanced κ c) (x₀ : S → ℕ) :
     ∀ᵐ ω ∂(massAction N κ fun r => (hκ r).le).inputMeasure,
-      Tendsto ((massAction N κ fun r => (hκ r).le).jumpTime x₀ ω) atTop atTop
+      Tendsto ((massAction N κ fun r => (hκ r).le).jumpTime x₀ ω) atTop atTop :=
+  StochasticCRNStationaryNonExplosion.ae_tendsto_jumpTime_of_isComplexBalanced N hκ hc hcb x₀
 
 end WantedExt.Biology.Biophysics.ComplexBalancedNonExplosionWanted
