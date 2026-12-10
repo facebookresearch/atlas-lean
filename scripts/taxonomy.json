@@ -31373,6 +31373,7 @@
   "Domains/Biology/Physiology/UnscreenedPerimeterLengthAcinusPecletNumber": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology", "folder": "mathematical-respiratory-physiology"},
   "Domains/Biology/Physiology/VentilationPowerStationarity": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology", "folder": "mathematical-respiratory-physiology"},
   "Domains/Biology/CancerGenomics/VirusFreeOncolytic": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
+  "Domains/Biology/CancerGenomics/VirusLyticAggressiveness": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "Domains/Biology/CancerGenomics/VirusReproductionNumber": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
   "Domains/Biology/Epidemiology/VisitAndReturnSIR": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Phylogenetics/WaughBirthDeathInterchange": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Birth–death parameter symmetries"},
