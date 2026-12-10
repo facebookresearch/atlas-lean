@@ -658,7 +658,7 @@ private theorem all_fans_bound {n : ℕ} (c : Fin n → ℝ × ℝ)
 
 /-! ## Regions between upward rays -/
 
--- The abscissa at height `t` of the line `x = b a + t * m a`.
+-- The abscissa at height `t` of line `a` of the family `x = b a + y * m a`.
 @[expose] public def lineAt {α : Type*} (b m : α → ℝ) (a : α) (t : ℝ) : ℝ :=
   b a + t * m a
 
