@@ -13,8 +13,10 @@ public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 /-!
 # Uniform exploration with a fixed recommendation budget
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Algorithm 20,
-Theorem 33.1 and §33.3, [authors' edition](https://tor-lattimore.com/downloads/book/book.pdf).
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Theorem 33.1 (pp. 403–404), Algorithm 20 (p. 404), and §33.3 (p. 413).
 -/
 
 @[expose] public section
@@ -29,8 +31,10 @@ variable {k : ℕ}
 /-- **Balanced exploration counts.** For a budget $n$ and an arm $i$ numbered from $0$ to $k-1$,
 the assigned count is $\lfloor n/k\rfloor+\mathbf{1}\{i<n\bmod k\}$.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404)
 (cyclic allocation up to a cyclic relabeling of the arms). -/
 def uniformPulls (n : ℕ) (i : Fin k) : ℕ := n / k + if i.val < n % k then 1 else 0
 
@@ -54,8 +58,10 @@ private theorem uniformPulls_succ [NeZero k] (n : ℕ) (i : Fin k) :
 the first $n$ rounds of the run playing arm $t\bmod k$ at each zero-based round $t$. Arm $i$ is
 played $\lfloor n/k\rfloor$ times, plus once more if $i<n\bmod k$.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404). -/
 theorem pullCount_uniformRun [NeZero k] (X : ℕ → Fin k → ℝ) (i : Fin k) (n : ℕ) :
     pullCount i (detRun (fun t _ ↦ ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩) X n) =
       uniformPulls n i := by
@@ -73,8 +79,10 @@ $n$, the $m$-th zero-based entry on arm $i$ is the reward of its $(m+1)$-st pull
 by the mean of its first $\lfloor n/k\rfloor+\mathbf{1}\{i<n\bmod k\}$ entries; an empty mean is
 zero. Recommend the least arm of maximum score.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20, up to a cyclic
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404), up to a cyclic
 relabeling that starts the allocation at arm zero. The source permits any maximizer. -/
 noncomputable def uniformRecommendation [NeZero k] (n : ℕ) (X : ℕ → Fin k → ℝ) : Fin k :=
   ((List.finRange k).argmax fun i ↦ UCB.empMean (fun m ↦ X m i) (uniformPulls n i)).getD 0
@@ -224,9 +232,11 @@ $\Pr(\Delta_J>0)\le\sum_{i:\Delta_i>0}\exp(-\lfloor n/k\rfloor\Delta_i^2/4)$.
 The probability is under the joint product law of the independent arm stacks, each consisting of
 i.i.d. draws from its arm law. Ties between optimal arms are allowed.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), §33.3, here stated in the
-reward-stack model of §4.6 rather than on the history of Algorithm 20. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+§33.3 (p. 413), here stated in the
+reward-stack model of §4.6 (p. 65) rather than on the history of Algorithm 20 (p. 404). -/
 theorem measureReal_uniformRecommendation_suboptimal [NeZero k]
     (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
     {n : ℕ} (hn : k ≤ n) :
@@ -251,9 +261,11 @@ $$\mathbb E\Delta_J\le x+\sum_{i:\Delta_i>x}\Delta_i\exp(-\lfloor n/k\rfloor\Del
 The expectation is under the joint product law of the independent arm stacks, each consisting of
 i.i.d. draws from its arm law, and includes any partially completed cycle.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Theorem 33.1 before
-minimization over the cutoff, here stated in the reward-stack model of §4.6. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Theorem 33.1 (pp. 403–404) before
+minimization over the cutoff, here stated in the reward-stack model of §4.6 (p. 65). -/
 theorem integral_gap_uniformRecommendation_le [NeZero k]
     (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
     {n : ℕ} (hn : k ≤ n) {x : ℝ} (hx : 0 ≤ x) :
@@ -294,8 +306,10 @@ theorem integral_gap_uniformRecommendation_le [NeZero k]
 $t$ pulls is the point mass at arm $t\bmod k$. Stopping after $n$ pulls gives the exploration
 history; the deployment decision is a separate function of that history.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20, lines 1–3,
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404), lines 1–3,
 up to a cyclic relabeling of the arms. -/
 noncomputable def uniformPolicy [NeZero k] : Policy k where
   kernel t := Kernel.deterministic (fun _ ↦ ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩) measurable_const
@@ -305,17 +319,37 @@ noncomputable def uniformPolicy [NeZero k] : Policy k where
 pairs for $k\ge1$ arms, score each arm by its total observed reward divided by its pull count;
 an unobserved arm has score zero. Recommend the least-index arm with maximal score.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20, line 4.
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404), line 4.
 The source does not prescribe the tie rule. -/
 noncomputable def historyRecommendation [NeZero k] (n : ℕ) (h : History k n) : Fin k :=
   ((List.finRange k).argmax fun i ↦ UCB.rewardSum i h / pullCount i h).getD 0
 
+/-- **Measurability of empirical deployment.** With $k\ge1$ arms and a fixed number $n$ of
+arm–reward observations, the map choosing the smallest index attaining the largest empirical
+mean is measurable for the history's product sigma-algebra and the discrete arm space.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404), line 4. The measurable least-index tie rule is a convention here. -/
 theorem measurable_historyRecommendation [NeZero k] (n : ℕ) :
     Measurable (historyRecommendation (k := k) n) :=
   measurable_empirical_argmax _ fun i ↦ (UCB.measurable_rewardSum i).div
     ((measurable_of_countable (fun s : ℕ ↦ (s : ℝ))).comp (measurable_pullCount i))
 
+/-- **Agreement of observed and stack recommendations.** For every stack of rewards and any
+number $n$ of cyclic pulls on $k\ge1$ arms, the least empirical maximizer read from the actual
+arm–reward history equals the recommendation computed from each arm's consumed stack prefix.
+This equality is pointwise and does not require a probabilistic assumption on the rewards.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Algorithm 20 (p. 404), line 4, and the reward-stack construction in §4.6 (p. 65).
+The source does not state this pointwise identity for the chosen tie rule. -/
 theorem historyRecommendation_detRun [NeZero k] (n : ℕ) (X : ℕ → Fin k → ℝ) :
     historyRecommendation n (detRun (fun t _ ↦ ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩) X n) =
       uniformRecommendation n X := by
@@ -341,8 +375,10 @@ canonical law of this policy the probability of deploying a strictly suboptimal 
 
 $$\Pr(\Delta_J>0)\le\sum_{i:\Delta_i>0}\exp(-\lfloor n/k\rfloor\Delta_i^2/4).$$
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), §33.3 (Algorithm 20). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+§33.3 (p. 413), for the policy of Algorithm 20 (p. 404). -/
 theorem measureReal_historyRecommendation_suboptimal_le [NeZero k]
     (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
     {n : ℕ} (hn : k ≤ n) :
@@ -365,9 +401,11 @@ history law of the cyclic policy satisfies
 
 $$\mathbb E\Delta_J\le x+\sum_{i:\Delta_i>x}\Delta_i\exp(-\lfloor n/k\rfloor\Delta_i^2/4).$$
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
-[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Theorem 33.1 for Algorithm
-20, before minimization over the cutoff. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+DOI 10.1017/9781108571401,
+[authors' online edition](https://tor-lattimore.com/downloads/book/book.pdf),
+Theorem 33.1 (pp. 403–404) for
+Algorithm 20 (p. 404), before minimization over the cutoff. -/
 theorem integral_gap_historyRecommendation_le [NeZero k]
     (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
     {n : ℕ} (hn : k ≤ n) {x : ℝ} (hx : 0 ≤ x) :

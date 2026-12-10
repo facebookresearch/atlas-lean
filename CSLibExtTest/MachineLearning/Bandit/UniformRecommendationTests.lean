@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.Bandit.UniformRecommendation
+public import CSLibExt.MachineLearning.Bandit.UniformRecommendation
 import all CSLibExtTest.MachineLearning.UCB.RegretBoundTests
+
+public section
 
 open Cslib.MachineLearning.Bandit ProbabilityTheory MeasureTheory Finset
 
@@ -69,5 +71,32 @@ example (n : ℕ) (hn : 2 ≤ n) :
     hn).trans (le_of_eq ?_)
   simp only [maxMean_twoArms, mean_gaussianBandit, sum_filter, Fin.sum_univ_two]
   norm_num
+
+-- In a partially completed second cycle the middle arm gets two of the five pulls.
+example (X : ℕ → Fin 3 → ℝ) : pullCount (1 : Fin 3)
+    (detRun (fun t _ ↦ ⟨t % 3, Nat.mod_lt _ (by decide)⟩) X 5) = 2 := by
+  simpa [uniformPulls] using pullCount_uniformRun X (1 : Fin 3) 5
+
+-- The event of recommending the higher-index arm is measurable in the two observed rounds.
+example : MeasurableSet {h : History 2 2 | historyRecommendation 2 h = 1} :=
+  measurable_historyRecommendation (k := 2) 2 (measurableSet_singleton (1 : Fin 2))
+
+-- Both arms were sampled and have the same positive score: their least index wins the tie.
+/-- After two equal positive observations, the empirical maximizer is arm zero. -/
+theorem tie_two : uniformRecommendation 2 (fun _ (_ : Fin 2) ↦ (3 : ℝ)) = 0 := by
+  let f (i : Fin 2) := Cslib.MachineLearning.UCB.empMean (fun _ ↦ (3 : ℝ)) (uniformPulls 2 i)
+  have hf (i : Fin 2) : f i = 3 := by
+    fin_cases i <;> norm_num [f, uniformPulls, Cslib.MachineLearning.UCB.empMean, sum_range_succ]
+  have idx : (List.finRange 2).idxOf (0 : Fin 2) = 0 := by decide
+  have h : (List.finRange 2).argmax f = some 0 := List.argmax_eq_some_iff.mpr
+    ⟨List.mem_finRange _, fun i _ ↦ by simp only [hf, le_refl],
+      fun i _ _ ↦ idx ▸ Nat.zero_le _⟩
+  change ((List.finRange 2).argmax f).getD 0 = 0
+  rw [h]; rfl
+
+-- The history-side bridge on an actual two-round cyclic run gives that same tie decision.
+example : historyRecommendation 2 (detRun (fun t _ ↦ ⟨t % 2, Nat.mod_lt _ (by decide)⟩)
+    (fun _ (_ : Fin 2) ↦ (3 : ℝ)) 2) = 0 :=
+  (historyRecommendation_detRun 2 _).trans tie_two
 
 end CSLibExtTest.MachineLearning.Bandit.UniformRecommendation
