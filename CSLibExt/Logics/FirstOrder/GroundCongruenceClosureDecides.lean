@@ -20,10 +20,10 @@ A conjunction of ground equations `E` and disequations `D` over uninterpreted fu
 symbols is satisfiable exactly when no disequation of `D` relates two terms that the
 congruence closure of `E` on the subterms of `E ∪ D` identifies.
 
-The proof of satisfiability builds the term model: the classes of the congruence closure
-on the subterms, with one extra element for the values of applications outside the
-subterms. Since `E` and `D` are finite, this model is finite and transfers to a carrier in
-any universe.
+The term model consists of the congruence classes of the subterms and one extra element.
+A function symbol returns the class of an application of that symbol in the subterm set
+with the given argument classes, if one exists, and the extra element otherwise.
+Since `E` and `D` are finite, this model is finite and transfers to a carrier in any universe.
 
 ## Main results
 
@@ -112,8 +112,8 @@ private abbrev TermModel (S : Set (L.Term Empty)) (E : Set (L.Term Empty × L.Te
   Option (Quotient (congSetoid S E))
 
 open Classical in
-/-- The term model: an application of `f` to the classes of arguments `ts` is the class of
-`f(ts)` when that term lies in `S`, and the extra element otherwise. -/
+/-- At a tuple of argument values, `f` returns the class of an application of `f` in `S`
+with those argument classes, if one exists, and the extra element otherwise. -/
 private noncomputable instance termModelStructure (S : Set (L.Term Empty))
     (E : Set (L.Term Empty × L.Term Empty)) : L.Structure (TermModel S E) where
   funMap {l} f xs :=
