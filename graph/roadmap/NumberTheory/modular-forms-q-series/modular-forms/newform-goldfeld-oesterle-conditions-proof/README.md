@@ -4,8 +4,8 @@ The properties of weight-two newforms that Oesterlé recalls in §2 of his Bourb
 which he deduces that
 [newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](../newform-goldfeld-oesterle-conditions.md).
 
-- [Euler product, Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign.md)
-- [Proof of the Euler product, Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign-proof/README.md)
+- [Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign.md)
+- [Proof of the Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign-proof/README.md)
 - [Symmetric square of a weight-two newform](symmetric-square-of-weight-two-newform.md)
 - [Symmetric square of a weight-two Hecke eigenform with real coefficients at the primes dividing the level](symmetric-square-of-weight-two-hecke-eigenform.md)
 - [Coefficientwise bound for $L(f, s) L(f \otimes \lambda, s)$](psi-coefficient-bound.md)
