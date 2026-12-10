@@ -31,6 +31,7 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 ## Families and structured variants
 
 - [Straightening and base change for dependent families](straightening-dependent-families.md)
+- [Colimits in a cocartesian unstraightening](colimits-in-cocartesian-unstraightenings.md)
 - [Picard cores, group completion and connective spectra](picard-cores-spectra.md)
 - [Serre automorphisms, categorical actions and fixed points](serre-actions-fixed-points.md)
 
