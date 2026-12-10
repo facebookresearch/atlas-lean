@@ -5,8 +5,30 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`LeanEval/Combinatorics/AlternatingSignMatrix.lean` (leanprover/lean-eval, commit
+38361be884302c7edce1908c4aef8296eb2cb27e), problem `alternating_sign_matrix_count` (manifest
+`manifests/problems/alternating_sign_matrix_count.toml`, rev 1, submitted by Kim Morrison).
+Copyright 2026 Lean FRO, LLC.
+Authors: Kim Morrison
+Licensed under the Apache License, Version 2.0 (the "License"). You may obtain a copy at
+https://www.apache.org/licenses/LICENSE-2.0. The adapted portions are distributed on an "AS IS"
+basis, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License
+for the specific language governing permissions and limitations. lean-eval ships no NOTICE file.
+
+The adapted portion is the statement of `alternating_sign_matrix_count`. ATLAS placed this
+declaration in the namespace below, recorded the theorem as a wanted statement, and subsequently
+moved the declaration to this module and supplied the proof.
+-/
 module
 
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.IzerginKorepin
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.Okada
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.RobbinsProduct
@@ -28,6 +50,19 @@ alternant into difference products of powers of `t`. Working over the field of r
 functions `RatFunc ℂ` with `t = X`, the identity descends to `ℂ[X]`, where the common factor
 `(X - 1) ^ (N (N - 1) / 2)` cancels and evaluation at `1` gives the count up to sign. The sign is
 fixed by positivity.
+
+## References
+
+* D. Zeilberger, *Proof of the alternating sign matrix conjecture*, Electron. J. Combin. 3 (1996),
+  no. 2, R13.
+* G. Kuperberg, *Another proof of the alternating-sign matrix conjecture*, Int. Math. Res. Not.
+  1996, no. 3, 139–150.
+* A. G. Izergin, *Partition function of the six-vertex model in a finite volume*, Sov. Phys. Dokl.
+  32 (1987), 878–879.
+* V. E. Korepin, *Calculation of norms of Bethe wave functions*, Comm. Math. Phys. 86 (1982),
+  391–418.
+* S. Okada, *Enumeration of symmetry classes of alternating sign matrices and characters of
+  classical groups*, J. Algebraic Combin. 23 (2006), 43–69.
 -/
 
 @[expose] public section
@@ -120,7 +155,7 @@ private theorem asm_prod_vandermonde_split {K : Type*} [CommRing K] {n : ℕ}
 /-! ### The Izergin–Korepin determinant at a cube root of unity -/
 
 /-- At `q + q⁻¹ = -1` the Izergin–Korepin entries become products of `x² + x y + y²`. -/
-private theorem asm_ik_cube_root {K : Type*} [Field K] [CharZero K] (q qinv : K)
+private theorem asm_ik_cube_root {K : Type*} [Field K] (q qinv : K)
     (hq : q * qinv = 1) (hω : q + qinv = -1) {n : ℕ} (x y : Fin n → K) :
     ∃ s : K, (s = 1 ∨ s = -1) ∧ partitionFn q qinv x y *
         ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, ((x i - x j) * (y j - y i)) =
@@ -231,7 +266,7 @@ private theorem asm_det_alternant_spec {K : Type*} [Field K] (n : ℕ) (t : K) :
 
 /-- Izergin–Korepin and Okada at `x i = t ^ i`, `y j = t ^ (n + j)`, for `q` a primitive cube
 root of unity. -/
-private theorem asm_key_identity {K : Type*} [Field K] [CharZero K] (q qinv : K)
+private theorem asm_key_identity {K : Type*} [Field K] (q qinv : K)
     (hq : q * qinv = 1) (hω : q + qinv = -1) (n : ℕ) (t : K) :
     ∃ s : K, (s = 1 ∨ s = -1) ∧
       partitionFn q qinv (fun i : Fin n => t ^ (i : ℕ)) (fun j : Fin n => t ^ (n + (j : ℕ))) *
@@ -270,8 +305,6 @@ private theorem asm_poly_identity (n : ℕ) (ω : ℂ) (hq : ω * ω ^ 2 = 1) (h
         C c * ((C ω ^ 2 - C (ω ^ 2) ^ 2) ^ n * ∏ i : Fin n, (X : ℂ[X]) ^ (i : ℕ)) *
           ∏ a : Fin (n + n), ∏ b ∈ Finset.Ioi a,
             ((X : ℂ[X]) ^ robbinsExponent (b : ℕ) - X ^ robbinsExponent (a : ℕ)) := by
-  have : CharZero (RatFunc ℂ) :=
-    charZero_of_injective_algebraMap (algebraMap ℂ (RatFunc ℂ)).injective
   obtain ⟨s, hs, h⟩ := asm_key_identity (algebraMap ℂ[X] (RatFunc ℂ) (C ω))
     (algebraMap ℂ[X] (RatFunc ℂ) (C (ω ^ 2)))
     (by rw [← map_mul, ← C_mul, hq, C_1, map_one])

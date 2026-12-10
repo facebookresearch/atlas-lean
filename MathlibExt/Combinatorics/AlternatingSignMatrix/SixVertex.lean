@@ -7,6 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Tactic.ComputeDegree
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.Basic
 
 @[expose] public section
@@ -293,7 +297,7 @@ private lemma sixVertex_neg_one_pow_natAbs {R : Type*} [CommRing R] {n : ℕ} (A
   · obtain ⟨k, hk⟩ : ∃ k, n = N + 2 * k := ⟨(n - N) / 2, by omega⟩
     rw [hk, pow_add, pow_mul, neg_one_sq, one_pow, mul_one]
 
-private lemma sixVertex_natDegree_weight_X {K : Type*} [Field K] (q qinv a : K) {n : ℕ}
+private lemma sixVertex_natDegree_weight_X {K : Type*} [CommRing K] (q qinv a : K) {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n) :
     (vertexWeight (C q) (C qinv) (C a) X A i j).natDegree ≤ if A i j = 1 then 0 else 1 := by
   unfold vertexWeight
@@ -301,15 +305,22 @@ private lemma sixVertex_natDegree_weight_X {K : Type*} [Field K] (q qinv a : K) 
 
 /-! ### Main results -/
 
-/-- Ring homomorphisms commute with the partition function. -/
+/-- **Ring homomorphisms commute with the partition function.** For a ring homomorphism
+$f : R \to S$ between commutative rings, elements $q, \bar q \in R$ and row and column
+parameters $x, y \in R^n$,
+$f(Z_n(q, \bar q; x; y)) = Z_n(f(q), f(\bar q); f \circ x; f \circ y)$, where $Z_n$ is
+`partitionFn`. -/
 theorem map_partitionFn {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (q qinv : R) {n : ℕ} (x y : Fin n → R) :
     f (partitionFn q qinv x y) =
       partitionFn (f q) (f qinv) (fun i => f (x i)) (fun j => f (y j)) := by
   simp only [partitionFn, map_sum, map_prod, sixVertex_map_vertexWeight]
 
-/-- At the homogeneous point `x = y = 1` with `q + q⁻¹ = -1`, every alternating sign matrix
-has the same weight, so the partition function counts them. -/
+/-- **The partition function at the homogeneous point.** For elements $q, \bar q$ of a
+commutative ring $R$ with $q + \bar q = -1$ and every natural number $n$, the partition function
+with all row and column parameters equal to $1$ is
+$$Z_n(q, \bar q; 1, \dots, 1; 1, \dots, 1) = (-1)^n (q - \bar q)^{n^2} \cdot N_n,$$
+where $N_n$ is the number of $n \times n$ alternating sign matrices, cast to $R$. -/
 theorem partitionFn_one_one {R : Type*} [CommRing R] (q qinv : R) (hω : q + qinv = -1) (n : ℕ) :
     partitionFn q qinv (fun _ : Fin n => (1 : R)) (fun _ => 1) =
       (-1) ^ n * (q - qinv) ^ (n ^ 2) * (Fintype.card (ASMatrix n) : R) := by
@@ -324,9 +335,12 @@ theorem partitionFn_one_one {R : Type*} [CommRing R] (q qinv : R) (hω : q + qin
   rw [Finset.sum_congr rfl fun A _ => key A, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   ring
 
-/-- The partition function is a polynomial of degree at most `m` in the last column parameter
-`y_{m+1}`. -/
-theorem natDegree_partitionFn_snoc_X {K : Type*} [Field K] (q qinv : K) {m : ℕ}
+/-- **Degree in the last column parameter.** For a commutative ring $K$, elements
+$q, \bar q \in K$, row parameters $x \in K^{m+1}$ and column parameters $y \in K^m$, the
+partition function over $K[X]$ with the constants $q, \bar q$, the constant row parameters $x_i$
+and the column parameters $y_0, \dots, y_{m-1}, X$ (constants, then the variable $X$ last) is a
+polynomial of natural degree at most $m$. -/
+theorem natDegree_partitionFn_snoc_X {K : Type*} [CommRing K] (q qinv : K) {m : ℕ}
     (x : Fin (m + 1) → K) (y : Fin m → K) :
     (partitionFn (C q) (C qinv) (fun i => C (x i))
       (Fin.snoc (fun j => C (y j)) X : Fin (m + 1) → K[X])).natDegree ≤ m := by
@@ -356,8 +370,13 @@ theorem natDegree_partitionFn_snoc_X {K : Type*} [Field K] (q qinv : K) {m : ℕ
           exact add_le_add le_rfl (Finset.sum_le_card_nsmul _ _ _ hle)
       _ = m := by simp [Finset.card_erase_of_mem]
 
-/-- **Corner recursion.** When `y_{m+1} = q ^ 2 x_{m+1}`, the weight of the bottom-right cell
-vanishes unless it carries the entry `1`, and the partition function reduces to size `m`. -/
+/-- **Corner recursion.** For elements $q, \bar q$ of a commutative ring $R$ with $q \bar q = 1$,
+row parameters $x = (x_0, \dots, x_m) \in R^{m+1}$ and column parameters
+$y = (y_0, \dots, y_{m-1}) \in R^m$, the partition function with last column parameter
+$q^2 x_m$ is
+$$Z_{m+1}(x; y_0, \dots, y_{m-1}, q^2 x_m) = (q^2 - \bar q^2)\, x_m
+\prod_{j < m} (q y_j - \bar q x_m) \prod_{i < m} (q \cdot q^2 x_m - \bar q x_i)\,
+Z_m(x_0, \dots, x_{m-1}; y).$$ -/
 theorem partitionFn_snoc_corner {R : Type*} [CommRing R] (q qinv : R) (hq : q * qinv = 1)
     {m : ℕ} (x : Fin (m + 1) → R) (y : Fin m → R) :
     partitionFn q qinv x (Fin.snoc y (q ^ 2 * x (Fin.last m)) : Fin (m + 1) → R) =

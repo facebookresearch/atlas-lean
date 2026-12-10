@@ -7,6 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Data.List.FinRange
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Tactic.LinearCombination
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.Basic
 
 @[expose] public section
@@ -37,8 +42,10 @@ partition function with domain-wall boundary conditions is symmetric in the row 
 
 ## References
 
-* G. Kuperberg, *Another proof of the alternating-sign matrix conjecture*, IMRN 1996.
-* A. G. Izergin, *Partition function of the six-vertex model in a finite volume*, 1987.
+* G. Kuperberg, *Another proof of the alternating-sign matrix conjecture*, Int. Math. Res. Not.
+  1996, no. 3, 139–150.
+* A. G. Izergin, *Partition function of the six-vertex model in a finite volume*, Sov. Phys. Dokl.
+  32 (1987), 878–879.
 -/
 
 namespace YangBaxter
@@ -50,37 +57,37 @@ variable {R : Type*} [CommRing R]
 /-! ### Edge states and local weights -/
 
 /-- The integer `0` or `1` encoding the state of an edge. -/
-def bz (b : Bool) : ℤ := if b then 1 else 0
+private def bz (b : Bool) : ℤ := if b then 1 else 0
 
-theorem bz_cases (b : Bool) : IsZeroOrOne (bz b) := by
+private theorem bz_cases (b : Bool) : IsZeroOrOne (bz b) := by
   cases b <;> simp [bz, IsZeroOrOne]
 
-theorem bz_sub_cases (a b : Bool) :
+private theorem bz_sub_cases (a b : Bool) :
     bz a - bz b = -1 ∨ bz a - bz b = 0 ∨ bz a - bz b = 1 := by
   cases a <;> cases b <;> simp [bz]
 
-theorem bz_decide {s : ℤ} (hs : IsZeroOrOne s) : bz (decide (s = 1)) = s := by
+private theorem bz_decide {s : ℤ} (hs : IsZeroOrOne s) : bz (decide (s = 1)) = s := by
   rcases hs with rfl | rfl <;> simp [bz]
 
-theorem decide_bz (b : Bool) : decide (bz b = 1) = b := by
+private theorem decide_bz (b : Bool) : decide (bz b = 1) = b := by
   cases b <;> simp [bz]
 
 /-- The weight of a cell, as in `vertexWeight`, from its entry `a`, the state `l` of the edge on
 its left and the state `t` of the edge above it. -/
-def cellWeight (q qinv x y : R) (a l t : ℤ) : R :=
+private def cellWeight (q qinv x y : R) (a l t : ℤ) : R :=
   if a = 1 then (q ^ 2 - qinv ^ 2) * x
   else if a = -1 then (q ^ 2 - qinv ^ 2) * y
   else if l = t then q * x - qinv * y
   else q * y - qinv * x
 
-theorem vertexWeight_eq_cellWeight (q qinv x y : R) {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
+private theorem vertexWeight_eq_cellWeight (q qinv x y : R) {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
     (i j : Fin n) :
     vertexWeight q qinv x y A i j =
       cellWeight q qinv x y (A i j) (leftState A i j) (upState A i j) := rfl
 
 /-- The local six-vertex weight of a vertex whose left, upper, right and lower edges are in the
 states `h`, `u`, `h'` and `v`; it vanishes unless `h' - h = v - u`. -/
-def weight (q qinv x y : R) : Bool → Bool → Bool → Bool → R
+private def weight (q qinv x y : R) : Bool → Bool → Bool → Bool → R
   | false, false, true, true => (q ^ 2 - qinv ^ 2) * x
   | true, true, false, false => (q ^ 2 - qinv ^ 2) * y
   | false, false, false, false => q * x - qinv * y
@@ -89,13 +96,14 @@ def weight (q qinv x y : R) : Bool → Bool → Bool → Bool → R
   | true, false, true, false => q * y - qinv * x
   | _, _, _, _ => 0
 
-theorem weight_eq (q qinv x y : R) (h u h' v : Bool) :
+private theorem weight_eq (q qinv x y : R) (h u h' v : Bool) :
     weight q qinv x y h u h' v =
       if bz h' - bz h = bz v - bz u then cellWeight q qinv x y (bz v - bz u) (bz h) (bz u)
       else 0 := by
   cases h <;> cases u <;> cases h' <;> cases v <;> norm_num [weight, bz, cellWeight]
 
-theorem map_weight {S : Type*} [CommRing S] (f : R →+* S) (q qinv x y : R) (h u h' v : Bool) :
+private theorem map_weight {S : Type*} [CommRing S] (f : R →+* S) (q qinv x y : R)
+    (h u h' v : Bool) :
     f (weight q qinv x y h u h' v) = weight (f q) (f qinv) (f x) (f y) h u h' v := by
   cases h <;> cases u <;> cases h' <;> cases v <;> simp [weight]
 
@@ -103,21 +111,21 @@ theorem map_weight {S : Type*} [CommRing S] (f : R →+* S) (q qinv x y : R) (h 
 
 /-- The column matrix of a vertex: its entry `(h, h')` is the weight with left state `h`, right
 state `h'`, upper state `u` and lower state `v`. -/
-def colMat (q qinv x y : R) (u v : Bool) : Matrix Bool Bool R :=
+private def colMat (q qinv x y : R) (u v : Bool) : Matrix Bool Bool R :=
   Matrix.of fun h h' => weight q qinv x y h u h' v
 
 /-- The row transfer matrix of a row with parameter `x`: its entry `(u, v)` is the weight of the
 row with upper states `u`, lower states `v`, left boundary `0` and right boundary `1`. -/
-def rowMat (q qinv x : R) {n : ℕ} (y : Fin n → R) :
+private def rowMat (q qinv x : R) {n : ℕ} (y : Fin n → R) :
     Matrix (Fin n → Bool) (Fin n → Bool) R :=
   Matrix.of fun u v => (List.ofFn fun j => colMat q qinv x (y j) (u j) (v j)).prod false true
 
 /-- The partition function as an entry of the product of the row transfer matrices. -/
-def transferZ (q qinv : R) {n : ℕ} (x y : Fin n → R) : R :=
+private def transferZ (q qinv : R) {n : ℕ} (x y : Fin n → R) : R :=
   (List.ofFn fun i => rowMat q qinv (x i) y).prod (fun _ => false) (fun _ => true)
 
 /-- An entry of a product of matrices is a sum over paths. -/
-theorem list_prod_ofFn_apply {S : Type*} [Fintype S] [DecidableEq S] :
+private theorem list_prod_ofFn_apply {S : Type*} [Fintype S] [DecidableEq S] :
     ∀ {m : ℕ} (M : Fin m → Matrix S S R) (a b : S),
       (List.ofFn M).prod a b = ∑ p : Fin (m + 1) → S,
         if p 0 = a ∧ p (Fin.last m) = b then ∏ i : Fin m, M i (p i.castSucc) (p i.succ) else 0
@@ -152,7 +160,7 @@ theorem list_prod_ofFn_apply {S : Type*} [Fintype S] [DecidableEq S] :
       exact hc h.symm
     · simp
 
-theorem rowMat_apply (q qinv x : R) {n : ℕ} (y : Fin n → R) (u v : Fin n → Bool) :
+private theorem rowMat_apply (q qinv x : R) {n : ℕ} (y : Fin n → R) (u v : Fin n → Bool) :
     rowMat q qinv x y u v = ∑ h : Fin (n + 1) → Bool,
       if h 0 = false ∧ h (Fin.last n) = true then
         ∏ j : Fin n, weight q qinv x (y j) (h j.castSucc) (u j) (h j.succ) (v j) else 0 := by
@@ -162,24 +170,24 @@ theorem rowMat_apply (q qinv x : R) {n : ℕ} (y : Fin n → R) (u v : Fin n →
 
 /-- Edge configurations: the states of the vertical edges between consecutive rows and of the
 horizontal edges inside each row. -/
-abbrev Config (n : ℕ) := (Fin (n + 1) → Fin n → Bool) × (Fin n → Fin (n + 1) → Bool)
+private abbrev Config (n : ℕ) := (Fin (n + 1) → Fin n → Bool) × (Fin n → Fin (n + 1) → Bool)
 
 /-- A configuration is admissible when it has domain-wall boundary conditions and the states are
 conserved at every vertex. -/
-def Good {n : ℕ} (p : Config n) : Prop :=
+private def Good {n : ℕ} (p : Config n) : Prop :=
   (p.1 0 = fun _ => false) ∧ (p.1 (Fin.last n) = fun _ => true) ∧
     (∀ i, p.2 i 0 = false ∧ p.2 i (Fin.last n) = true) ∧
     ∀ i j, bz (p.2 i j.succ) - bz (p.2 i j.castSucc) = bz (p.1 i.succ j) - bz (p.1 i.castSucc j)
 
-instance {n : ℕ} : DecidablePred (Good (n := n)) := fun p => by
+private instance instDecidablePredGood {n : ℕ} : DecidablePred (Good (n := n)) := fun p => by
   unfold Good; infer_instance
 
 /-- The weight of an edge configuration. -/
-def configWeight (q qinv : R) {n : ℕ} (x y : Fin n → R) (p : Config n) : R :=
+private def configWeight (q qinv : R) {n : ℕ} (x y : Fin n → R) (p : Config n) : R :=
   ∏ i : Fin n, ∏ j : Fin n, cellWeight q qinv (x i) (y j)
     (bz (p.1 i.succ j) - bz (p.1 i.castSucc j)) (bz (p.2 i j.castSucc)) (bz (p.1 i.castSucc j))
 
-theorem transferZ_eq_sum (q qinv : R) {n : ℕ} (x y : Fin n → R) :
+private theorem transferZ_eq_sum (q qinv : R) {n : ℕ} (x y : Fin n → R) :
     transferZ q qinv x y = ∑ p : Config n, if Good p then configWeight q qinv x y p else 0 := by
   rw [transferZ, list_prod_ofFn_apply, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun V _ => ?_
@@ -201,7 +209,7 @@ theorem transferZ_eq_sum (q qinv : R) {n : ℕ} (x y : Fin n → R) :
     · rfl
   · exact (Finset.sum_eq_zero fun H _ => ite_eq_right fun h => hV ⟨h.1, h.2.1⟩).symm
 
-theorem filter_castSucc_lt_succ {n : ℕ} (k : Fin n) :
+private theorem filter_castSucc_lt_succ {n : ℕ} (k : Fin n) :
     (Finset.univ.filter fun i : Fin n => i.castSucc < k.succ) =
       insert k (Finset.univ.filter fun i : Fin n => i.castSucc < k.castSucc) := by
   ext i
@@ -209,7 +217,7 @@ theorem filter_castSucc_lt_succ {n : ℕ} (k : Fin n) :
     Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
   omega
 
-theorem filter_le_eq {n : ℕ} (k : Fin n) :
+private theorem filter_le_eq {n : ℕ} (k : Fin n) :
     (Finset.univ.filter fun i : Fin n => i ≤ k) =
       Finset.univ.filter fun i : Fin n => i.castSucc < k.succ := by
   ext i
@@ -217,20 +225,20 @@ theorem filter_le_eq {n : ℕ} (k : Fin n) :
     Fin.val_castSucc, Fin.val_succ]
   omega
 
-theorem filter_lt_eq {n : ℕ} (k : Fin n) :
+private theorem filter_lt_eq {n : ℕ} (k : Fin n) :
     (Finset.univ.filter fun i : Fin n => i < k) =
       Finset.univ.filter fun i : Fin n => i.castSucc < k.castSucc := by
   ext i
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, Fin.val_castSucc]
 
-theorem univ_eq_filter_last (n : ℕ) :
+private theorem univ_eq_filter_last (n : ℕ) :
     (Finset.univ : Finset (Fin n)) =
       Finset.univ.filter fun i : Fin n => i.castSucc < Fin.last n := by
   ext i
   simp only [Finset.mem_univ, Finset.mem_filter, true_and, true_iff]
   exact Fin.castSucc_lt_last i
 
-theorem sum_filter_telescope {n : ℕ} (f : Fin (n + 1) → ℤ) (g : Fin n → ℤ)
+private theorem sum_filter_telescope {n : ℕ} (f : Fin (n + 1) → ℤ) (g : Fin n → ℤ)
     (hg : ∀ i, g i = f i.succ - f i.castSucc) (k : Fin (n + 1)) :
     ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.castSucc < k), g i = f k - f 0 := by
   induction k using Fin.induction with
@@ -241,28 +249,28 @@ theorem sum_filter_telescope {n : ℕ} (f : Fin (n + 1) → ℤ) (g : Fin n → 
     · simp
 
 /-- The matrix of an edge configuration: each entry is the change of the vertical state. -/
-def toMat {n : ℕ} (p : Config n) : Matrix (Fin n) (Fin n) ℤ :=
+private def toMat {n : ℕ} (p : Config n) : Matrix (Fin n) (Fin n) ℤ :=
   fun i j => bz (p.1 i.succ j) - bz (p.1 i.castSucc j)
 
 /-- The edge configuration of a matrix, given by its partial column and row sums. -/
-def ofMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) : Config n :=
+private def ofMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) : Config n :=
   (fun k j => decide (∑ i ∈ Finset.univ.filter (fun i : Fin n => i.castSucc < k), A i j = 1),
     fun i k => decide (∑ j ∈ Finset.univ.filter (fun j : Fin n => j.castSucc < k), A i j = 1))
 
-theorem colSum_toMat {n : ℕ} {p : Config n} (hp : Good p) (j : Fin n) (k : Fin (n + 1)) :
+private theorem colSum_toMat {n : ℕ} {p : Config n} (hp : Good p) (j : Fin n) (k : Fin (n + 1)) :
     ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.castSucc < k), toMat p i j = bz (p.1 k j) := by
   have := sum_filter_telescope (fun k => bz (p.1 k j)) (fun i => toMat p i j) (fun i => rfl) k
   rw [this]
   simp [hp.1, bz]
 
-theorem rowSum_toMat {n : ℕ} {p : Config n} (hp : Good p) (i : Fin n) (k : Fin (n + 1)) :
+private theorem rowSum_toMat {n : ℕ} {p : Config n} (hp : Good p) (i : Fin n) (k : Fin (n + 1)) :
     ∑ j ∈ Finset.univ.filter (fun j : Fin n => j.castSucc < k), toMat p i j = bz (p.2 i k) := by
   have := sum_filter_telescope (fun k => bz (p.2 i k)) (fun j => toMat p i j)
     (fun j => (hp.2.2.2 i j).symm) k
   rw [this]
   simp [(hp.2.2.1 i).1, bz]
 
-theorem isAlternatingSignMatrix_toMat {n : ℕ} {p : Config n} (hp : Good p) :
+private theorem isAlternatingSignMatrix_toMat {n : ℕ} {p : Config n} (hp : Good p) :
     IsAlternatingSignMatrix (toMat p) := by
   refine ⟨fun i j => bz_sub_cases _ _, fun i k => ?_, fun j k => ?_, fun i => ?_, fun j => ?_⟩
   · rw [rowPartialSum, filter_le_eq k, rowSum_toMat hp]
@@ -274,21 +282,21 @@ theorem isAlternatingSignMatrix_toMat {n : ℕ} {p : Config n} (hp : Good p) :
   · rw [univ_eq_filter_last, colSum_toMat hp, hp.2.1]
     simp [bz]
 
-theorem colSum_isZeroOrOne {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
+private theorem colSum_isZeroOrOne {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
     (hA : IsAlternatingSignMatrix A) (j : Fin n) (k : Fin (n + 1)) :
     IsZeroOrOne (∑ i ∈ Finset.univ.filter (fun i : Fin n => i.castSucc < k), A i j) := by
   cases k using Fin.cases with
   | zero => left; simp
   | succ k => rw [← filter_le_eq]; exact hA.2.2.1 j k
 
-theorem rowSum_isZeroOrOne {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
+private theorem rowSum_isZeroOrOne {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
     (hA : IsAlternatingSignMatrix A) (i : Fin n) (k : Fin (n + 1)) :
     IsZeroOrOne (∑ j ∈ Finset.univ.filter (fun j : Fin n => j.castSucc < k), A i j) := by
   cases k using Fin.cases with
   | zero => left; simp
   | succ k => rw [← filter_le_eq]; exact hA.2.1 i k
 
-theorem good_ofMat {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ} (hA : IsAlternatingSignMatrix A) :
+private theorem good_ofMat {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ} (hA : IsAlternatingSignMatrix A) :
     Good (ofMat A) := by
   refine ⟨?_, ?_, fun i => ⟨?_, ?_⟩, fun i j => ?_⟩
   · funext j
@@ -309,7 +317,8 @@ theorem good_ofMat {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ} (hA : IsAlternatin
     · simp
     · simp
 
-theorem toMat_ofMat {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ} (hA : IsAlternatingSignMatrix A) :
+private theorem toMat_ofMat {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
+    (hA : IsAlternatingSignMatrix A) :
     toMat (ofMat A) = A := by
   ext i j
   simp only [toMat, ofMat]
@@ -318,7 +327,7 @@ theorem toMat_ofMat {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ} (hA : IsAlternati
   · ring
   · simp
 
-theorem ofMat_toMat {n : ℕ} {p : Config n} (hp : Good p) : ofMat (toMat p) = p := by
+private theorem ofMat_toMat {n : ℕ} {p : Config n} (hp : Good p) : ofMat (toMat p) = p := by
   refine Prod.ext ?_ ?_
   · funext k j
     simp only [ofMat]
@@ -330,13 +339,14 @@ theorem ofMat_toMat {n : ℕ} {p : Config n} (hp : Good p) : ofMat (toMat p) = p
     exact decide_bz _
 
 /-- Admissible edge configurations correspond to alternating sign matrices. -/
-def asmEquiv {n : ℕ} : {p : Config n // Good p} ≃ ASMatrix n where
+private def asmEquiv {n : ℕ} : {p : Config n // Good p} ≃ ASMatrix n where
   toFun p := ⟨toMat p.1, isAlternatingSignMatrix_toMat p.2⟩
   invFun A := ⟨ofMat A.1, good_ofMat A.2⟩
   left_inv p := Subtype.ext (ofMat_toMat p.2)
   right_inv A := Subtype.ext (toMat_ofMat A.2)
 
-theorem configWeight_eq (q qinv : R) {n : ℕ} (x y : Fin n → R) {p : Config n} (hp : Good p) :
+private theorem configWeight_eq (q qinv : R) {n : ℕ} (x y : Fin n → R) {p : Config n}
+    (hp : Good p) :
     configWeight q qinv x y p = ∏ i, ∏ j, vertexWeight q qinv (x i) (y j) (toMat p) i j := by
   refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_
   have hl : leftState (toMat p) i j = bz (p.2 i j.castSucc) := by
@@ -350,7 +360,7 @@ theorem configWeight_eq (q qinv : R) {n : ℕ} (x y : Fin n → R) {p : Config n
 
 /-- The partition function is the corresponding entry of the product of the row transfer
 matrices. -/
-theorem partitionFn_eq_transferZ (q qinv : R) {n : ℕ} (x y : Fin n → R) :
+private theorem partitionFn_eq_transferZ (q qinv : R) {n : ℕ} (x y : Fin n → R) :
     partitionFn q qinv x y = transferZ q qinv x y := by
   rw [transferZ_eq_sum, ← Finset.sum_filter,
     Finset.sum_subtype (p := Good) (F := inferInstance) _ (fun p => by simp), partitionFn]
@@ -361,11 +371,11 @@ theorem partitionFn_eq_transferZ (q qinv : R) {n : ℕ} (x y : Fin n → R) :
 
 /-- The two-row column operator: the column matrices of two stacked vertices with parameters `x`
 (upper) and `x'` (lower), summed over the state of the vertical edge between them. -/
-def colPair (q qinv x x' y : R) (u w : Bool) : Matrix (Bool × Bool) (Bool × Bool) R :=
+private def colPair (q qinv x x' y : R) (u w : Bool) : Matrix (Bool × Bool) (Bool × Bool) R :=
   ∑ c : Bool, colMat q qinv x y u c ⊗ₖ colMat q qinv x' y c w
 
 /-- The `R`-matrix of the six-vertex weights. -/
-def rMat (q qinv x x' : R) : Matrix (Bool × Bool) (Bool × Bool) R :=
+private def rMat (q qinv x x' : R) : Matrix (Bool × Bool) (Bool × Bool) R :=
   Matrix.of fun a b =>
     match a, b with
     | (false, false), (false, false) => qinv ^ 2 * x - q ^ 2 * x'
@@ -376,13 +386,15 @@ def rMat (q qinv x x' : R) : Matrix (Bool × Bool) (Bool × Bool) R :=
     | (true, false), (false, true) => q ^ 2 * qinv ^ 2 * (x' - x)
     | _, _ => 0
 
--- The 64 component identities are checked one by one; the simp set serves all of them at once,
--- and the unused-argument linter misreports its arguments.
 set_option linter.unusedSimpArgs false in
 set_option maxHeartbeats 800000 in
--- 64 polynomial identities are normalized in a single proof.
-/-- **The Yang–Baxter equation** for the six-vertex weights. -/
-theorem rMat_mul_colPair (q qinv x x' y : R) (hq : q * qinv = 1) (u w : Bool) :
+-- The proof splits into 64 component identities, one per choice of the edge states `u`, `w`,
+-- `a₁`, `a₂`, `b₁`, `b₂`, each closed by one shared `simp only` call and then `ring1` or a
+-- `linear_combination`. Normalizing all 64 polynomial identities in one declaration needs more
+-- than the default heartbeats, and `linter.unusedSimpArgs` (disabled above) misreports the lemmas
+-- of the shared call, each of which only some of the 64 goals use.
+/-- The Yang–Baxter equation for the six-vertex weights. -/
+private theorem rMat_mul_colPair (q qinv x x' y : R) (hq : q * qinv = 1) (u w : Bool) :
     rMat q qinv x x' * colPair q qinv x x' y u w =
       colPair q qinv x' x y u w * rMat q qinv x x' := by
   ext ⟨a₁, a₂⟩ ⟨b₁, b₂⟩
@@ -417,7 +429,7 @@ theorem rMat_mul_colPair (q qinv x x' y : R) (hq : q * qinv = 1) (u w : Bool) :
     | linear_combination (x * y * (q - qinv) ^ 2 * (q + qinv) ^ 2 * (x - x') *
         (q * qinv + 1)) * hq
 
-theorem mul_list_prod_ofFn_of_intertwine {M : Type*} [Monoid M] (r : M) :
+private theorem mul_list_prod_ofFn_of_intertwine {M : Type*} [Monoid M] (r : M) :
     ∀ {m : ℕ} (A B : Fin m → M), (∀ j, r * A j = B j * r) →
       r * (List.ofFn A).prod = (List.ofFn B).prod * r
   | 0, A, B, _ => by simp
@@ -427,7 +439,7 @@ theorem mul_list_prod_ofFn_of_intertwine {M : Type*} [Monoid M] (r : M) :
       mul_list_prod_ofFn_of_intertwine r (fun i => A i.succ) (fun i => B i.succ)
         (fun j => h j.succ), mul_assoc]
 
-theorem list_prod_ofFn_kronecker {S T : Type*} [Fintype S] [DecidableEq S] [Fintype T]
+private theorem list_prod_ofFn_kronecker {S T : Type*} [Fintype S] [DecidableEq S] [Fintype T]
     [DecidableEq T] :
     ∀ {m : ℕ} (A : Fin m → Matrix S S R) (B : Fin m → Matrix T T R),
       (List.ofFn A).prod ⊗ₖ (List.ofFn B).prod = (List.ofFn fun j => A j ⊗ₖ B j).prod
@@ -436,7 +448,7 @@ theorem list_prod_ofFn_kronecker {S T : Type*} [Fintype S] [DecidableEq S] [Fint
     simp only [List.ofFn_succ, List.prod_cons]
     rw [Matrix.mul_kronecker_mul, list_prod_ofFn_kronecker]
 
-theorem list_prod_ofFn_sum {M : Type*} [Semiring M] {C : Type*} [Fintype C] :
+private theorem list_prod_ofFn_sum {M : Type*} [Semiring M] {C : Type*} [Fintype C] :
     ∀ {m : ℕ} (f : Fin m → C → M),
       (List.ofFn fun j => ∑ c, f j c).prod = ∑ v : Fin m → C, (List.ofFn fun j => f j (v j)).prod
   | 0, f => by simp
@@ -446,7 +458,7 @@ theorem list_prod_ofFn_sum {M : Type*} [Semiring M] {C : Type*} [Fintype C] :
       ← (Fin.consEquiv fun _ : Fin (m + 1) => C).sum_comp, Fintype.sum_prod_type]
     simp only [Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
 
-theorem rowMat_mul_apply (q qinv x x' : R) {n : ℕ} (y : Fin n → R) (u w : Fin n → Bool) :
+private theorem rowMat_mul_apply (q qinv x x' : R) {n : ℕ} (y : Fin n → R) (u w : Fin n → Bool) :
     (rowMat q qinv x y * rowMat q qinv x' y) u w =
       (List.ofFn fun j => colPair q qinv x x' (y j) (u j) (w j)).prod (false, false)
         (true, true) := by
@@ -457,7 +469,7 @@ theorem rowMat_mul_apply (q qinv x x' : R) {n : ℕ} (y : Fin n → R) (u w : Fi
 
 /-- **The train argument.** Two row transfer matrices commute up to the boundary weight of the
 `R`-matrix. -/
-theorem rowMat_mul_comm_apply (q qinv x x' : R) (hq : q * qinv = 1) {n : ℕ} (y : Fin n → R)
+private theorem rowMat_mul_comm_apply (q qinv x x' : R) (hq : q * qinv = 1) {n : ℕ} (y : Fin n → R)
     (u w : Fin n → Bool) :
     (qinv ^ 2 * x - q ^ 2 * x') * (rowMat q qinv x y * rowMat q qinv x' y) u w =
       (qinv ^ 2 * x - q ^ 2 * x') * (rowMat q qinv x' y * rowMat q qinv x y) u w := by
@@ -470,7 +482,7 @@ theorem rowMat_mul_comm_apply (q qinv x x' : R) (hq : q * qinv = 1) {n : ℕ} (y
     mul_zero, zero_mul, add_zero, zero_add] at h
   rw [h, mul_comm]
 
-theorem rowMat_map {S : Type*} [CommRing S] (f : R →+* S) (q qinv x : R) {n : ℕ}
+private theorem rowMat_map {S : Type*} [CommRing S] (f : R →+* S) (q qinv x : R) {n : ℕ}
     (y : Fin n → R) :
     (rowMat q qinv x y).map f = rowMat (f q) (f qinv) (f x) (fun j => f (y j)) := by
   ext u v
@@ -489,8 +501,8 @@ theorem rowMat_map {S : Type*} [CommRing S] (f : R →+* S) (q qinv x : R) {n : 
 end CommRing
 
 /-- Over a field, any two row transfer matrices commute. -/
-theorem rowMat_commute {K : Type*} [Field K] (q qinv : K) (hq : q * qinv = 1) {n : ℕ}
-    (y : Fin n → K) (x x' : K) :
+private theorem rowMat_commute {K : Type*} [CommRing K] [IsDomain K] (q qinv : K)
+    (hq : q * qinv = 1) {n : ℕ} (y : Fin n → K) (x x' : K) :
     Commute (rowMat q qinv x y) (rowMat q qinv x' y) := by
   have hqP : C q * C qinv = (1 : K[X]) := by rw [← C_mul, hq, C_1]
   have ha : (C qinv ^ 2 * X - C q ^ 2 * C x' : K[X]) ≠ 0 := by
@@ -514,8 +526,15 @@ theorem rowMat_commute {K : Type*} [Field K] (q qinv : K) (hq : q * qinv = 1) {n
 end YangBaxter
 
 open YangBaxter in
-/-- **Symmetry in the row parameters.** -/
-theorem partitionFn_comp_perm {K : Type*} [Field K] (q qinv : K)
+/-- **Symmetry in the row parameters.** For an integral domain $K$, elements $q, \bar q \in K$
+with $q \bar q = 1$, row and column parameters $x, y \in K^n$ and a permutation $\sigma$ of
+$\{0, \dots, n-1\}$, the partition function satisfies
+$Z_n(q, \bar q; x \circ \sigma; y) = Z_n(q, \bar q; x; y)$.
+
+Source: A. G. Izergin, *Partition function of the six-vertex model in a finite volume*, Sov.
+Phys. Dokl. 32 (1987), 878–879; G. Kuperberg, *Another proof of the alternating-sign matrix
+conjecture*, Int. Math. Res. Not. 1996, no. 3, 139–150. -/
+theorem partitionFn_comp_perm {K : Type*} [CommRing K] [IsDomain K] (q qinv : K)
     (hq : q * qinv = 1) {n : ℕ} (x y : Fin n → K) (σ : Equiv.Perm (Fin n)) :
     partitionFn q qinv (x ∘ σ) y = partitionFn q qinv x y := by
   have key : (List.ofFn fun i => rowMat q qinv ((x ∘ σ) i) y).prod =

@@ -7,6 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Data.Nat.Factorial.BigOperators
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.Basic
 
 @[expose] public section
@@ -26,7 +35,9 @@ product. A difference product of powers of `X` is `(X - 1) ^ (N (N - 1) / 2)` ti
 whose value at `1` is the difference product of the exponents.
 -/
 
-/-- The exponents `0, 1, 3, 4, 6, 7, …`. -/
+/-- **Exponents of the Okada alternant.** For a natural number $k$, this is
+$e(k) = 3 \lfloor k / 2 \rfloor + (k \bmod 2)$, so that $e(0), e(1), e(2), \dots$ is
+$0, 1, 3, 4, 6, 7, \dots$. -/
 def robbinsExponent (k : ℕ) : ℕ := 3 * (k / 2) + k % 2
 
 private theorem robbinsExponent_two_mul (k : ℕ) : robbinsExponent (2 * k) = 3 * k := by
@@ -137,7 +148,11 @@ private theorem robbins_sum_card_Ioi (N : ℕ) :
   rw [Fin.sum_univ_eq_sum_range (fun i => N - 1 - i) N, Finset.sum_range_reflect (fun i => i) N,
     Finset.sum_range_id]
 
-/-- **Difference products and the Robbins product.** -/
+/-- **Difference products and the Robbins product.** For every natural number $n$, with $e$
+the exponent sequence `robbinsExponent`, the rational numbers satisfy
+$$\prod_{0 \le i < j < 2n} \big(e(j) - e(i)\big)
+  = 3^{n(n-1)/2} \cdot R(n) \cdot \prod_{0 \le i < j < 2n} (j - i),$$
+where $R(n)$ is the Robbins product `robbinsProduct n`. -/
 theorem prod_robbinsExponent_sub (n : ℕ) :
     (∏ i : Fin (2 * n), ∏ j ∈ Finset.Ioi i,
         ((robbinsExponent j : ℚ) - robbinsExponent i)) =
@@ -162,10 +177,13 @@ theorem prod_robbinsExponent_sub (n : ℕ) :
     linear_combination (-(3 ^ (n * (n - 1) / 2) * 3 ^ n *
       ∏ j ∈ Finset.range (2 * n), (j.factorial : ℚ))) * robbinsProduct_succ_mul n
 
-/-- **Principal specialization of a difference product.** For a strictly increasing
-`e : Fin N → ℕ`, `∏_{i<j} (X ^ e j - X ^ e i) = (X - 1) ^ (N (N - 1) / 2) * g` with
-`g.eval 1 = ∏_{i<j} (e j - e i)`. -/
-theorem prod_X_pow_sub_X_pow {K : Type*} [Field K] {N : ℕ} (e : Fin N → ℕ) (he : StrictMono e) :
+/-- **Principal specialization of a difference product.** For a commutative ring $K$ and a
+strictly increasing $e : \{0, \dots, N-1\} \to \mathbb{N}$, there is a polynomial $g \in K[X]$
+with
+$$\prod_{0 \le i < j < N} \big(X^{e(j)} - X^{e(i)}\big) = (X - 1)^{N(N-1)/2} \, g
+\quad\text{and}\quad g(1) = \prod_{0 \le i < j < N} \big(e(j) - e(i)\big),$$
+the last product computed in $K$. -/
+theorem prod_X_pow_sub_X_pow {K : Type*} [CommRing K] {N : ℕ} (e : Fin N → ℕ) (he : StrictMono e) :
     ∃ g : K[X], (∏ i : Fin N, ∏ j ∈ Finset.Ioi i, ((X : K[X]) ^ e j - X ^ e i)) =
         (X - 1) ^ (N * (N - 1) / 2) * g ∧
       g.eval 1 = ∏ i : Fin N, ∏ j ∈ Finset.Ioi i, ((e j : K) - e i) := by

@@ -7,7 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.Tactic.LinearCombination
 
 @[expose] public section
 
@@ -32,6 +37,11 @@ rescaled Vandermonde matrix in the `yⱼ³`. Comparing determinants, and using t
 Vandermonde matrix times `(e_{m,j})` is diagonal, gives the identity times a nonzero
 polynomial factor over an arbitrary commutative ring. Specializing to a polynomial ring and
 cancelling that factor, then evaluating, gives the result.
+
+## References
+
+* S. Okada, *Enumeration of symmetry classes of alternating sign matrices and characters of
+  classical groups*, J. Algebraic Combin. 23 (2006), 43–69.
 -/
 
 /-- The coefficient of `T ^ m` in `∏_{k ≠ j} (T - yₖ³)`. -/
@@ -179,8 +189,17 @@ private lemma okada_core {R : Type*} [CommRing R] {n : ℕ} (x y : Fin n → R) 
     (fromBlocks X0 X1 W0 W1).det * (∏ j, -y j) * hD -
     (fromBlocks X0 X1 W0 W1).det * (∏ j : Fin n, (-1 : R) ^ (Finset.Ioi j).card) * V.det ^ 2 * hneg
 
-/-- **Alternant with exponents congruent to 0 or 1 modulo 3.** -/
-theorem det_fromBlocks_pow_three {K : Type*} [Field K] {n : ℕ}
+/-- **Alternant with exponents congruent to 0 or 1 modulo 3.** For an integral domain $K$ and
+$x, y \in K^n$, there is $\varepsilon \in \{1, -1\}$ such that
+$$\det \begin{pmatrix} \big(x_i^{3m}\big)_{i, m} & \big(x_i^{3m+1}\big)_{i, m} \\
+  \big(y_j^{3m}\big)_{j, m} & \big(y_j^{3m+1}\big)_{j, m} \end{pmatrix}
+  = \varepsilon \det \Big((x_i - y_j) \prod_{k \ne j} (x_i^3 - y_k^3)\Big)_{i, j},$$
+where the left side is the $2n \times 2n$ block matrix whose four blocks are indexed by
+$i, j, m \in \{0, \dots, n-1\}$.
+
+Source: after S. Okada, *Enumeration of symmetry classes of alternating sign matrices and
+characters of classical groups*, J. Algebraic Combin. 23 (2006), 43–69. -/
+theorem det_fromBlocks_pow_three {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
     (x y : Fin n → K) :
     ∃ ε : K, (ε = 1 ∨ ε = -1) ∧
       (Matrix.fromBlocks (Matrix.of fun (i m : Fin n) => x i ^ (3 * (m : ℕ)))

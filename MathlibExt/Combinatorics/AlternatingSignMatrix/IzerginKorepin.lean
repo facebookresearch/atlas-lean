@@ -7,6 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.Polynomial.Basic
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.SixVertex
 public import MathlibExt.Combinatorics.AlternatingSignMatrix.YangBaxter
 
@@ -30,6 +33,13 @@ agree at the `m` points `y_{m+1} = y_j` (both vanish), at `y_{m+1} = q ^ 2 x_{m+
 recursion and induction) and, by symmetry in the row parameters, at `y_{m+1} = q ^ 2 x_k`. For
 generic parameters these are `2m + 1` distinct points; the general case follows by working
 over the field of rational functions in the parameters.
+
+## References
+
+* A. G. Izergin, *Partition function of the six-vertex model in a finite volume*, Sov. Phys. Dokl.
+  32 (1987), 878–879.
+* V. E. Korepin, *Calculation of norms of Bethe wave functions*, Comm. Math. Phys. 86 (1982),
+  391–418.
 -/
 
 namespace IzerginKorepin
@@ -37,25 +47,25 @@ namespace IzerginKorepin
 universe u
 
 /-- The matrix whose determinant appears in the Izergin–Korepin formula. -/
-def ikMatrix {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R) :
+private def ikMatrix {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j : Fin n =>
     ∏ k ∈ Finset.univ.erase j, ((q * x i - qinv * y k) * (q * y k - qinv * x i))
 
 /-- The left side of the Izergin–Korepin formula. -/
-noncomputable def lhs {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R) : R :=
+private noncomputable def lhs {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R) : R :=
   partitionFn q qinv x y * ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, ((x i - x j) * (y j - y i))
 
 /-- The right side of the Izergin–Korepin formula. -/
-def rhs {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R) : R :=
+private def rhs {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R) : R :=
   (q ^ 2 - qinv ^ 2) ^ n * (∏ i, x i) * (ikMatrix q qinv x y).det
 
-theorem map_lhs {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (q qinv : R) {n : ℕ}
+private theorem map_lhs {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (q qinv : R) {n : ℕ}
     (x y : Fin n → R) :
     f (lhs q qinv x y) = lhs (f q) (f qinv) (fun i => f (x i)) (fun j => f (y j)) := by
   simp [lhs, map_partitionFn, map_prod]
 
-theorem map_rhs {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (q qinv : R) {n : ℕ}
+private theorem map_rhs {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (q qinv : R) {n : ℕ}
     (x y : Fin n → R) :
     f (rhs q qinv x y) = rhs (f q) (f qinv) (fun i => f (x i)) (fun j => f (y j)) := by
   have hM : f.mapMatrix (ikMatrix q qinv x y) =
@@ -64,13 +74,13 @@ theorem map_rhs {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (q qinv 
     simp [ikMatrix, map_prod]
   simp only [rhs, map_mul, map_pow, map_sub, map_prod, RingHom.map_det, hM]
 
-theorem prod_Ioi_eq_det {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R) :
+private theorem prod_Ioi_eq_det {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R) :
     ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (x i - x j) = (vandermonde fun i => -x i).det := by
   rw [det_vandermonde]
   refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_
   ring
 
-theorem prod_Ioi_perm {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R)
+private theorem prod_Ioi_perm {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R)
     (σ : Equiv.Perm (Fin n)) :
     ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (x (σ i) - x (σ j)) =
       ((Equiv.Perm.sign σ : ℤ) : R) * ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (x i - x j) := by
@@ -78,15 +88,15 @@ theorem prod_Ioi_perm {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R)
   rw [h1, prod_Ioi_eq_det x, ← det_permute]
   congr 1
 
-theorem lhs_perm {K : Type*} [Field K] [CharZero K] (q qinv : K) (hq : q * qinv = 1) {n : ℕ}
-    (x y : Fin n → K) (σ : Equiv.Perm (Fin n)) :
+private theorem lhs_perm {K : Type*} [CommRing K] [IsDomain K] (q qinv : K)
+    (hq : q * qinv = 1) {n : ℕ} (x y : Fin n → K) (σ : Equiv.Perm (Fin n)) :
     lhs q qinv (fun i => x (σ i)) y = ((Equiv.Perm.sign σ : ℤ) : K) * lhs q qinv x y := by
   have hZ := partitionFn_comp_perm q qinv hq x y σ
   simp only [Function.comp_def] at hZ
   simp only [lhs, Finset.prod_mul_distrib, prod_Ioi_perm x σ, hZ]
   ring
 
-theorem rhs_perm {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R)
+private theorem rhs_perm {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n → R)
     (σ : Equiv.Perm (Fin n)) :
     rhs q qinv (fun i => x (σ i)) y = ((Equiv.Perm.sign σ : ℤ) : R) * rhs q qinv x y := by
   have hM : ikMatrix q qinv (fun i => x (σ i)) y = (ikMatrix q qinv x y).submatrix σ id := by
@@ -95,26 +105,27 @@ theorem rhs_perm {R : Type*} [CommRing R] (q qinv : R) {n : ℕ} (x y : Fin n �
   simp only [rhs, hM, det_permute, Equiv.prod_comp σ x]
   ring
 
-theorem prod_erase_eq_prod_ite {M : Type*} [CommMonoid M] {n : ℕ} (g : Fin n → M)
+private theorem prod_erase_eq_prod_ite {M : Type*} [CommMonoid M] {n : ℕ} (g : Fin n → M)
     (a : Fin n) :
     ∏ k ∈ Finset.univ.erase a, g k = ∏ k, if k = a then 1 else g k := by
   rw [← Finset.prod_erase (f := fun k => if k = a then 1 else g k) (a := a) Finset.univ
     (by simp)]
   exact Finset.prod_congr rfl fun k hk => by simp [Finset.ne_of_mem_erase hk]
 
-theorem prod_erase_castSucc {M : Type*} [CommMonoid M] {m : ℕ} (g : Fin (m + 1) → M)
+private theorem prod_erase_castSucc {M : Type*} [CommMonoid M] {m : ℕ} (g : Fin (m + 1) → M)
     (j : Fin m) :
     ∏ k ∈ Finset.univ.erase j.castSucc, g k =
       (∏ k ∈ Finset.univ.erase j, g k.castSucc) * g (Fin.last m) := by
   rw [prod_erase_eq_prod_ite, prod_erase_eq_prod_ite, Fin.prod_univ_castSucc]
   simp [Fin.castSucc_inj, (Fin.castSucc_ne_last j).symm]
 
-theorem prod_erase_last {M : Type*} [CommMonoid M] {m : ℕ} (g : Fin (m + 1) → M) :
+private theorem prod_erase_last {M : Type*} [CommMonoid M] {m : ℕ} (g : Fin (m + 1) → M) :
     ∏ k ∈ Finset.univ.erase (Fin.last m), g k = ∏ k : Fin m, g k.castSucc := by
   rw [prod_erase_eq_prod_ite, Fin.prod_univ_castSucc]
   simp [Fin.castSucc_ne_last]
 
-theorem prod_Ioi_snoc {M : Type*} [CommMonoid M] {m : ℕ} (h : Fin (m + 1) → Fin (m + 1) → M) :
+private theorem prod_Ioi_snoc {M : Type*} [CommMonoid M] {m : ℕ}
+    (h : Fin (m + 1) → Fin (m + 1) → M) :
     ∏ i : Fin (m + 1), ∏ j ∈ Finset.Ioi i, h i j =
       (∏ i : Fin m, ∏ j ∈ Finset.Ioi i, h i.castSucc j.castSucc) *
         ∏ i : Fin m, h i.castSucc (Fin.last m) := by
@@ -124,7 +135,7 @@ theorem prod_Ioi_snoc {M : Type*} [CommMonoid M] {m : ℕ} (h : Fin (m + 1) → 
     Finset.prod_const_one, mul_one, Finset.prod_mul_distrib]
 
 /-- Both sides vanish when two column parameters agree. -/
-theorem lhs_eq_zero_of_eq {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
+private theorem lhs_eq_zero_of_eq {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
     (x y : Fin (m + 1) → R) (j : Fin m) (h : y j.castSucc = y (Fin.last m)) :
     lhs q qinv x y = 0 := by
   rw [lhs]
@@ -132,7 +143,7 @@ theorem lhs_eq_zero_of_eq {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
     (Finset.prod_eq_zero (i := Fin.last m) (by simp [Fin.castSucc_lt_last]) ?_))
   simp [h]
 
-theorem rhs_eq_zero_of_eq {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
+private theorem rhs_eq_zero_of_eq {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
     (x y : Fin (m + 1) → R) (j : Fin m) (h : y j.castSucc = y (Fin.last m)) :
     rhs q qinv x y = 0 := by
   rw [rhs]
@@ -141,7 +152,7 @@ theorem rhs_eq_zero_of_eq {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
   rw [prod_erase_castSucc, prod_erase_last, ← Finset.prod_erase_mul _ _ (Finset.mem_univ j)]
   simp only [h]
 
-theorem det_ikMatrix_corner {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
+private theorem det_ikMatrix_corner {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
     (x : Fin (m + 1) → R) (y : Fin m → R) (Y : R) (h0 : q * x (Fin.last m) - qinv * Y = 0) :
     (ikMatrix q qinv x (Fin.snoc y Y : Fin (m + 1) → R)).det =
       (∏ k : Fin m, ((q * x (Fin.last m) - qinv * y k) * (q * y k - qinv * x (Fin.last m)))) *
@@ -168,7 +179,7 @@ theorem det_ikMatrix_corner {R : Type*} [CommRing R] (q qinv : R) {m : ℕ}
     rw [this, mul_zero, zero_mul]
 
 /-- The formula at the corner point `y_{m+1} = q ^ 2 x_{m+1}`, given it in size `m`. -/
-theorem lhs_eq_rhs_corner {R : Type*} [CommRing R] (q qinv : R) (hq : q * qinv = 1) {m : ℕ}
+private theorem lhs_eq_rhs_corner {R : Type*} [CommRing R] (q qinv : R) (hq : q * qinv = 1) {m : ℕ}
     (x : Fin (m + 1) → R) (y : Fin m → R)
     (IH : lhs q qinv (fun i => x i.castSucc) y = rhs q qinv (fun i => x i.castSucc) y) :
     lhs q qinv x (Fin.snoc y (q ^ 2 * x (Fin.last m)) : Fin (m + 1) → R) =
@@ -198,7 +209,7 @@ theorem lhs_eq_rhs_corner {R : Type*} [CommRing R] (q qinv : R) (hq : q * qinv =
     ((q ^ 2 - qinv ^ 2) ^ (m + 1) * x (Fin.last m) * (∏ i : Fin m, x i.castSucc) *
       (ikMatrix q qinv (fun i => x i.castSucc) y).det) * key
 
-theorem natDegree_factor_le {K : Type*} [Field K] (q qinv a : K) (p : K[X]) {e : ℕ}
+private theorem natDegree_factor_le {K : Type*} [Field K] (q qinv a : K) (p : K[X]) {e : ℕ}
     (hp : p.natDegree ≤ e) :
     ((C q * C a - C qinv * p) * (C q * p - C qinv * C a)).natDegree ≤ 2 * e := by
   have h1 : (C q * C a - C qinv * p).natDegree ≤ e := by
@@ -212,7 +223,7 @@ theorem natDegree_factor_le {K : Type*} [Field K] (q qinv a : K) (p : K[X]) {e :
   exact (natDegree_mul_le_of_le h1 h2).trans (by omega)
 
 /-- Both sides have degree at most `2m` in the last column parameter. -/
-theorem natDegree_lhs_sub_rhs_le {K : Type*} [Field K] (q qinv : K) {m : ℕ}
+private theorem natDegree_lhs_sub_rhs_le {K : Type*} [Field K] (q qinv : K) {m : ℕ}
     (x : Fin (m + 1) → K) (y : Fin m → K) :
     (lhs (C q) (C qinv) (fun i => C (x i)) (Fin.snoc (fun j => C (y j)) X : Fin (m + 1) → K[X]) -
       rhs (C q) (C qinv) (fun i => C (x i))
@@ -270,7 +281,7 @@ theorem natDegree_lhs_sub_rhs_le {K : Type*} [Field K] (q qinv : K) {m : ℕ}
   exact (natDegree_sub_le _ _).trans (max_le hL hR)
 
 /-- The formula for generic parameters, given it in size `m`. -/
-theorem lhs_eq_rhs_generic {K : Type*} [Field K] [CharZero K] (q qinv : K) (hq : q * qinv = 1)
+private theorem lhs_eq_rhs_generic {K : Type*} [Field K] (q qinv : K) (hq : q * qinv = 1)
     {m : ℕ} (IH : ∀ x y : Fin m → K, lhs q qinv x y = rhs q qinv x y)
     (x : Fin (m + 1) → K) (y : Fin m → K) (hx : Function.Injective fun k => q ^ 2 * x k)
     (hy : Function.Injective y) (hxy : ∀ k j, q ^ 2 * x k ≠ y j) (Y : K) :
@@ -312,7 +323,7 @@ theorem lhs_eq_rhs_generic {K : Type*} [Field K] [CharZero K] (q qinv : K) (hq :
       rw [lhs_perm q qinv hq, rhs_perm, Equiv.swap_apply_right, Equiv.Perm.sign_swap hk] at hc
       simpa using hc
 
-theorem partitionFn_zero {R : Type*} [CommRing R] (q qinv : R) (x y : Fin 0 → R) :
+private theorem partitionFn_zero {R : Type*} [CommRing R] (q qinv : R) (x y : Fin 0 → R) :
     partitionFn q qinv x y = 1 := by
   have hA : IsAlternatingSignMatrix (0 : Matrix (Fin 0) (Fin 0) ℤ) :=
     ⟨fun i => i.elim0, fun i => i.elim0, fun j => j.elim0, fun i => i.elim0, fun j => j.elim0⟩
@@ -321,14 +332,14 @@ theorem partitionFn_zero {R : Type*} [CommRing R] (q qinv : R) (x y : Fin 0 → 
   simp [partitionFn, hcard]
 
 /-- Polynomials in the row and column parameters of size `m + 1`. -/
-abbrev PolyRing (K : Type u) [Field K] (m : ℕ) : Type u :=
+private abbrev PolyRing (K : Type u) [CommRing K] (m : ℕ) : Type u :=
   MvPolynomial (Fin (m + 1) ⊕ Fin (m + 1)) K
 
 /-- Rational functions in the row and column parameters of size `m + 1`. -/
-abbrev FracField (K : Type u) [Field K] (m : ℕ) : Type u :=
+private abbrev FracField (K : Type u) [CommRing K] (m : ℕ) : Type u :=
   FractionRing (PolyRing K m)
 
-theorem lhs_eq_rhs : ∀ (n : ℕ) {K : Type u} [Field K] [CharZero K] (q qinv : K),
+private theorem lhs_eq_rhs : ∀ (n : ℕ) {K : Type u} [CommRing K] [IsDomain K] (q qinv : K),
     q * qinv = 1 → ∀ x y : Fin n → K, lhs q qinv x y = rhs q qinv x y := by
   intro n
   induction n with
@@ -381,8 +392,17 @@ theorem lhs_eq_rhs : ∀ (n : ℕ) {K : Type u} [Field K] [CharZero K] (q qinv :
 
 end IzerginKorepin
 
-/-- **Izergin–Korepin determinant formula.** -/
-theorem partitionFn_mul_vandermonde {K : Type*} [Field K] [CharZero K] (q qinv : K)
+/-- **Izergin–Korepin determinant formula.** For an integral domain $K$, elements
+$q, \bar q \in K$ with $q \bar q = 1$ and row and column parameters $x, y \in K^n$,
+$$Z_n(q, \bar q; x; y) \prod_{i < j} (x_i - x_j)(y_j - y_i)
+  = (q^2 - \bar q^2)^n \Big(\prod_i x_i\Big) \det M,$$
+where $Z_n$ is `partitionFn` and $M$ is the $n \times n$ matrix with entries
+$M_{ij} = \prod_{k \ne j} (q x_i - \bar q y_k)(q y_k - \bar q x_i)$.
+
+Source: A. G. Izergin, *Partition function of the six-vertex model in a finite volume*, Sov.
+Phys. Dokl. 32 (1987), 878–879; V. E. Korepin, *Calculation of norms of Bethe wave functions*,
+Comm. Math. Phys. 86 (1982), 391–418. -/
+theorem partitionFn_mul_vandermonde {K : Type*} [CommRing K] [IsDomain K] (q qinv : K)
     (hq : q * qinv = 1) {n : ℕ} (x y : Fin n → K) :
     partitionFn q qinv x y *
         ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, ((x i - x j) * (y j - y i)) =
