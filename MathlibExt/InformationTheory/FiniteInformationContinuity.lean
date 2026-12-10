@@ -20,10 +20,12 @@ private lemma entropy_limit {A T : Type*} [Fintype A] {l : Filter T} (p : T → 
   exact (tendsto_finsetSum _ (fun a _ => continuous_negMulLog.continuousAt.tendsto.comp
     (h a))).div_const _
 
-/-- **Continuity of finite information measures.** Along any atomwise convergent family of
-joint laws, the two-coordinate mutual information and the joint entropy converge to their
-values at the limiting law. Relative entropy also converges when the reference law is fixed
-and assigns positive mass to each atom. The varying laws may have zero masses.
+/-- **Continuity of finite information measures.** Let $X$ and $Y$ be finite alphabets with all
+singletons measurable. Let $(P_t)$ be joint laws on $X\times Y$ whose masses converge at every
+pair, along a filter on the index set, to those of a joint law $Q$. The joint Shannon entropy
+and the mutual information of the two coordinates, both in bits, converge to their values at $Q$.
+For any fixed joint law $R$ positive at every pair, the KL divergence from $P_t$ to $R$ converges
+to that from $Q$ to $R$, using natural logarithms. Neither $P_t$ nor $Q$ needs full support.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §4.5, Proposition 4.8, p. 78 (divergence and entropy), and
