@@ -15,8 +15,8 @@ open Submodule.Section
 variable {k M : Type*} [Field k] [AddCommGroup M] [Module k M]
 
 private def twoSteps (A : Submodule k M) : Bool → Submodule.Section k M
-  | false => ⟨⊥, A, bot_le⟩
-  | true => ⟨A, ⊤, le_top⟩
+  | false => ⟨(⊥, A), bot_le⟩
+  | true => ⟨(A, ⊤), le_top⟩
 
 private theorem twoSteps_separated (A : Submodule k M) : Separated (twoSteps A) := by
   rintro (_ | _) (_ | _) h <;> simp_all [twoSteps]
@@ -36,10 +36,10 @@ example (A B : Submodule k M) (h : IsCompl A B) :
 
 -- Refining by the single section (0,M) leaves a disjoint covering family disjoint and covering.
 example {ι : Type*} (F : ι → Submodule.Section k M) (hd : Separated F) (hc : Covers F) :
-    let g : Unit → Submodule.Section k M := fun _ ↦ ⟨⊥, ⊤, bot_le⟩
+    let g : Unit → Submodule.Section k M := fun _ ↦ ⟨(⊥, ⊤), bot_le⟩
     let H := fun p : ι × Unit ↦ (F p.1).refineBy (g p.2)
     Separated H ∧ Covers H := by
-  let g : Unit → Submodule.Section k M := fun _ ↦ ⟨⊥, ⊤, bot_le⟩
+  let g : Unit → Submodule.Section k M := fun _ ↦ ⟨(⊥, ⊤), bot_le⟩
   refine separated_covers_refinement F g hd hc ?_ ?_
   · intro a b hab
     exact (hab (Subsingleton.elim ..)).elim
