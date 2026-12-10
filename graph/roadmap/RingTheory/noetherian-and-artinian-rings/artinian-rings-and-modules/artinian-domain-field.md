@@ -1,6 +1,6 @@
 # An Artinian integral domain is a field
 
-Let $R$ be a commutative ring with identity that is [Artinian](artinian-ring.md): every descending chain of ideals of $R$ is eventually constant. In Mathlib's formulation $R$ is Artinian as a module over itself, meaning that strict inclusion of ideals of $R$ is a well-founded relation, which is the same condition (see [Artinian ring](artinian-ring.md)). If $R$ is moreover an [integral domain](../../../Algebra/rings-and-fields/domain.md), so that $0 \ne 1$ in $R$ and a product of nonzero elements of $R$ is nonzero, then $R$ is a [field](../../../Algebra/rings-and-fields/field.md): every nonzero element of $R$ has a multiplicative inverse in $R$.
+Let $R$ be a commutative ring with identity that is Artinian: every descending chain of ideals of $R$ is eventually constant. In Mathlib's formulation $R$ is Artinian as a module over itself, meaning that strict inclusion of ideals of $R$ is a well-founded relation, which is the same condition (see [Artinian ring](artinian-ring.md)). If $R$ is moreover an integral domain, so that $0 \ne 1$ in $R$ and a product of nonzero elements of $R$ is nonzero, then $R$ is a field: every nonzero element of $R$ has a multiplicative inverse in $R$. See [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md) and [Field](../../../Algebra/rings-and-fields/field.md).
 
 ## Sources
 
