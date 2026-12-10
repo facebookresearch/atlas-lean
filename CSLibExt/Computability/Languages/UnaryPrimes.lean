@@ -22,8 +22,9 @@ open Cslib.Decidability (unaryLang)
 of the words of prime length is not regular. Neither the empty word nor the word of length
 one belongs to it.
 
-Source: J. Erickson, *Models of Computation* (2018), Lecture 3, §3.8.2, Lemma 3.9, pp. 15–16.
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf> -/
+Source: J. Erickson, [*Models of
+Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
+December 28, 2018 edition, Lecture 3, §3.8.2, Lemma 3.9, pp. 15–16. -/
 theorem not_isRegular_unaryPrimes : ¬ (unaryLang {m | Nat.Prime m}).IsRegular := by
   apply not_isRegular_of_fixed_pump
   intro n
