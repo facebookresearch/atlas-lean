@@ -2578,6 +2578,7 @@
   "WantedExt/StatisticalMechanics/MicrocanonicalLawWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/StatisticalMechanics/MonotoneTrialCDFsWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Random perceptrons"},
   "WantedExt/StatisticalMechanics/PinnedIsingContractedFKWanted": {"to": "StatisticalMechanics/correlation-inequalities", "title": "Pinned Ising conditionals and the contracted FK law"},
+  "WantedExt/StatisticalMechanics/RootedMapFKWanted": {"to": "StatisticalMechanics/random-cluster-model", "title": "Rooted-map FK weight and vertex metric law"},
   "WantedExt/StatisticalMechanics/RuellePairPotentialWanted": {"to": "StatisticalMechanics/ensembles-and-thermodynamic-limit", "title": "Ruelle's thermodynamic limit and pressure"},
   "WantedExt/StatisticalMechanics/SKHighTemperatureWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Sherrington–Kirkpatrick model"},
   "WantedExt/StatisticalMechanics/SphericalRiemannianDerivativesWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "High-dimensional random landscapes and Kac–Rice complexity", "folder": "kac-rice-and-random-landscapes"},
