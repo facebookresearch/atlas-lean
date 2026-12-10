@@ -25,7 +25,7 @@ that, for every candidate `b`, the expected margin `∑ a, p a * M a b` of a can
 over `b` is nonnegative: a maximin strategy of the symmetric zero-sum game whose payoff matrix is
 the majority margin matrix. With at least one candidate a maximal lottery exists, it puts
 probability one on a Condorcet winner whenever there is one, and it is unique when the number of
-voters is odd (`exists_isMaximalLottery_and_unique`).
+voters is odd (`exists_isMaximalLottery_and_eq_of_odd`).
 
 ## Main definitions
 
@@ -33,8 +33,8 @@ voters is odd (`exists_isMaximalLottery_and_unique`).
 
 ## Main results
 
-* `exists_isMaximalLottery_and_unique`: existence, the Condorcet winner, and uniqueness for an odd
-  number of voters.
+* `exists_isMaximalLottery_and_eq_of_odd`: existence, the Condorcet winner, and uniqueness for an
+  odd number of voters.
 
 ## Implementation notes
 
@@ -221,17 +221,18 @@ theorem eq_zero_of_expectedMargin_eq_zero (P : Profile C V) (hodd : Odd (Fintype
 /-! ### The theorem -/
 
 /-- **Maximal lotteries exist, pick the Condorcet winner, and are unique for odd electorates.**
-Given a profile of strict rankings of a finite nonempty set `C` of candidates by
-finitely many voters, with skew-symmetric majority margin matrix `M`,
-`M_ab = |{v : a ≻_v b}| - |{v : b ≻_v a}|`, a maximal lottery, a probability distribution
-`p ∈ Δ(C)` with `∑_a p_a M_ab ≥ 0` for every candidate `b`, exists; when there is a Condorcet
-winner, a candidate `a` with `M_ab > 0` for every other candidate `b`, every maximal lottery puts
-probability one on it; and when the number of voters is odd, the maximal lottery is unique.
+Given a profile of strict rankings of a finite nonempty set $C$ of candidates by
+finitely many voters, with skew-symmetric majority margin matrix $M$,
+$M_{ab} = \lvert \{v : a \succ_v b\} \rvert - \lvert \{v : b \succ_v a\} \rvert$, a maximal
+lottery, a probability distribution $p \in \Delta(C)$ with $\sum_a p_a M_{ab} \ge 0$ for every
+candidate $b$, exists; when there is a Condorcet winner, a candidate $a$ with $M_{ab} > 0$ for
+every other candidate $b$, every maximal lottery puts probability one on it; and when the number
+of voters is odd, the maximal lottery is unique.
 
 Source's version: Brandt allows preferences with ties, and states the uniqueness for an odd
 number of agents with strict preferences; Brandl, Brandt and Seedig and Le Breton take linear
 orders. Brandt obtains the existence from von Neumann's minimax theorem, maximal lotteries being
-the maximin strategies of the symmetric zero-sum game with payoff matrix `M`. Le Breton proves the
+the maximin strategies of the symmetric zero-sum game with payoff matrix $M$. Le Breton proves the
 uniqueness for every symmetric two-player zero-sum game whose off-diagonal payoffs are odd
 integers, as are the margins when the number of voters is odd, by showing that the support's
 payoff submatrix with one row replaced by a row of ones has nonzero determinant; the proof here
@@ -247,7 +248,7 @@ in arXiv:1503.00694), Section 1, for the Condorcet winner; and, for the uniquene
 Économie publique 17 (2005/2), 187–195 (read in the journal's posting on OpenEdition), Sections 2
 and 3, after G. Laffond, J.-F. Laslier and M. Le Breton, "A theorem on symmetric two-player
 zero-sum games", Journal of Economic Theory 72 (1997), 426–431 (not read here). -/
-theorem exists_isMaximalLottery_and_unique [Nonempty C] (P : Profile C V) :
+theorem exists_isMaximalLottery_and_eq_of_odd [Nonempty C] (P : Profile C V) :
     (∃ p : StdSimplex ℝ C, IsMaximalLottery P p) ∧
     (∀ a, IsCondorcetWinner P a → ∀ p, IsMaximalLottery P p → p.weights a = 1) ∧
     (Odd (Fintype.card V) → ∀ p q, IsMaximalLottery P p → IsMaximalLottery P q → p = q) := by
