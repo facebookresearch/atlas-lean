@@ -516,10 +516,10 @@ private theorem not_metanilpotent
 end
 
 /--
-**Groves's question (Kourovka 16.35) has a negative answer.** Not every finitely presented
-soluble group is (nilpotent-by-nilpotent)-by-finite: there is a finitely presented soluble group
-$G$ such that for no normal subgroup $M$ of finite index in $G$ is there a normal subgroup $N$ of
-$M$ with $N$ and $M/N$ both nilpotent.
+**Negation of Groves's question (Kourovka 16.35), as a statement.** Not every finitely presented
+soluble group is (nilpotent-by-nilpotent)-by-finite: there is a finitely presented soluble group $G$
+such that for no normal subgroup $M$ of finite index in $G$ is there a normal subgroup $N$ of $M$
+with $N$ and $M/N$ both nilpotent.
 
 Source: E. I. Khukhro and
 V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,

@@ -8,18 +8,6 @@ $$
 
 All six angles lie strictly between $0$ and $\pi$, so every sine is positive and the identity may equally be written as a product of three quotients equal to $1$. Restricting $D$, $E$, $F$ to the open sides keeps the cevians inside the triangle; two such cevians from different vertices always meet, so no parallel case arises.
 
-## Proof sketch
-
-By the law of sines in the triangles $ABD$ and $ADC$, $|BD| / |DC| = (c \sin \angle BAD) / (b \sin \angle DAC)$, and similarly at $B$ and $C$; the product of the three ratios is therefore the quotient of the two sides of the displayed identity. Ceva's theorem and the law of sines are Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md); the converse of Ceva's theorem gives the other direction. This route is the standard one; the Cut the Knot page argues with areas instead.
-
-## Depends on
-
-None among the graph's pages: the statement uses only points, segments and unoriented angles, defined in its opening.
-
-## Proof depends on
-
-- [Converse of Ceva's theorem](ceva-converse.md)
-
 ## Sources
 
 - Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 5.1.2, p. 42, https://kskedlaya.org/geometryunbound/gu-060118.pdf.

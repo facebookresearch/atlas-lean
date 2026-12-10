@@ -1,30 +1,38 @@
 # Finite-squeezing approximate GKP codes and asymptotic shift-error scaling
 
-Regularizing the ideal GKP Dirac combs by the Fock-space envelope $e^{-\Delta^2 \hat{n}}$ ($\Delta > 0$) produces normalizable finite-energy codewords $|\tilde{0}_\Delta\rangle, |\tilde{1}_\Delta\rangle \in L^2(\mathbb{R})$ with mean photon number $\bar{n} \sim \frac{1}{2\Delta^2} - \frac{1}{2}$ and logical shift-decoding error decaying asymptotically as $\frac{2\Delta}{\pi} e^{-\pi / (4\Delta^2)}$ as $\Delta \to 0$.
+Replacing each position eigenstate in the ideal GKP qubit codewords by a normalized Gaussian of width $\Delta$, and weighting the peaks by a Gaussian envelope of width $\kappa^{-1}$, gives normalizable approximate codewords; in the symmetric case $\alpha = \sqrt{\pi}$, $\kappa = \Delta$, Gottesman, Kitaev and Preskill bound the failure probability of modular quadrature recovery by a sum of Gaussian tails that is asymptotic to $\frac{2\Delta}{\pi} e^{-\pi/(4\Delta^2)}$ as $\Delta \to 0$, and find mean photon number $\langle \hat{a}^\dagger \hat{a} \rangle + \frac{1}{2} \approx \Delta^{-2}$.
 
-Let $\Delta > 0$ be the finite-squeezing parameter, let $\hat{n} = \hat{a}^\dagger \hat{a}$ be the bosonic number operator, and let $|0_{\mathrm{GKP}}\rangle, |1_{\mathrm{GKP}}\rangle$ be the ideal square-lattice qubit ($n = 2, \alpha = \sqrt{\pi}$) GKP Dirac combs supported on $\sqrt{\pi}(2\mathbb{Z})$ and $\sqrt{\pi}(2\mathbb{Z} + 1)$ respectively.
+Let $\alpha > 0$, let $\hat{q}, \hat{p}$ be the position and momentum operators on $L^2(\mathbb{R})$ with position eigenstates $|q\rangle$, let $\hat{a}$ be the annihilation operator, and let $T(a)$ denote the translation of $q$ by $a$. The ideal qubit ($n = 2$) GKP codewords $|0_{\mathrm{GKP}}\rangle, |1_{\mathrm{GKP}}\rangle$ are formal superpositions of position eigenstates supported on $\alpha(2\mathbb{Z})$ and $\alpha(2\mathbb{Z} + 1)$ respectively; the square lattice is $\alpha = \sqrt{\pi}$.
 
-(Gottesman–Kitaev–Preskill 2001, Section V)
+(Gottesman–Kitaev–Preskill 2001, Section IV, equations (26)–(27) and Fig. 1; Section V, equations (30)–(39))
 
-**(1) Normalizable envelope codewords and mean photon number.** Defining the Fock-damped finite-energy codewords
-
-$$
-|\tilde{\mu}_\Delta\rangle = \frac{1}{\mathcal{N}_\mu(\Delta)}\, e^{-\Delta^2 \hat{n}}\, |\mu_{\mathrm{GKP}}\rangle \in L^2(\mathbb{R}), \qquad \mu \in \{0, 1\},
-$$
-
-each $|\tilde{\mu}_\Delta\rangle$ is normalizable ($\mathcal{N}_\mu(\Delta) < \infty$) and its position wavefunction is a Gaussian-enveloped sum of squeezed Gaussians of width $\Delta$ centered at $\sqrt{\pi}(2s + \mu)$. As $\Delta \to 0^+$, the mean photon number scales as $\bar{n} = \langle \tilde{\mu}_\Delta | \hat{n} | \tilde{\mu}_\Delta \rangle = \frac{1}{2\Delta^2} - \frac{1}{2} + \frac{\Delta^2}{6} + O(\Delta^4)$, while the codeword overlap satisfies $|\langle \tilde{0}_\Delta | \tilde{1}_\Delta \rangle| = O(e^{-\pi/(4\Delta^2)})$.
-
-**(2) Asymptotic logical error rate in the small-$\Delta$ limit.** Under ideal modular quadrature measurement (rounding $q$ to the nearest integer multiple of $\sqrt{\pi}$), the probability that a single Gaussian peak of width $\Delta$ spills outside the decision interval $(-\sqrt{\pi}/2, \sqrt{\pi}/2)$ is $\operatorname{erfc}\bigl(\frac{\sqrt{\pi}}{2\Delta}\bigr)$, yielding the leading small-$\Delta$ logical-error asymptotic
+**(1) Finitely squeezed approximate codewords.** Replace the position eigenstate at the origin by the normalized Gaussian of width $\Delta > 0$,
 
 $$
-p_{\mathrm{err}}(\Delta) \sim \frac{2\Delta}{\pi}\, \exp\!\left(-\frac{\pi}{4\Delta^2}\right) \qquad (\Delta \to 0^+),
+|\psi_0\rangle = \int_{-\infty}^{\infty} \frac{dq}{(\pi\Delta^2)^{1/4}}\, e^{-q^2/(2\Delta^2)}\, |q\rangle,
 $$
 
-which vanishes super-polynomially in the mean photon number $\bar{n} \approx \frac{1}{2\Delta^2}$ as $O(\bar{n}^{-1/2} e^{-\pi \bar{n} / 2})$.
+and, for $\kappa > 0$, define the approximate codewords
 
-## Proof sketch
+$$
+|\tilde{0}\rangle = N_0 \sum_{s=-\infty}^{\infty} e^{-\frac{1}{2}\kappa^2 (2s\alpha)^2}\, T(2s\alpha)|\psi_0\rangle, \qquad |\tilde{1}\rangle = N_1 \sum_{s=-\infty}^{\infty} e^{-\frac{1}{2}\kappa^2 ((2s+1)\alpha)^2}\, T((2s+1)\alpha)|\psi_0\rangle,
+$$
 
-Applying $e^{-\Delta^2 \hat{n}}$ in the position representation uses the Mehler kernel to map each Dirac delta $|q_0\rangle$ to a Gaussian centered at $q_0 \operatorname{sech}(\Delta^2)$ with variance $\frac{1}{2}\tanh(\Delta^2) \sim \frac{\Delta^2}{2}$ damped by $\exp(-\frac{1}{2}\tanh(\Delta^2) q_0^2)$, giving $\bar{n} = \frac{1}{2}\langle \hat{q}^2 + \hat{p}^2 - 1 \rangle \sim \frac{1}{2\Delta^2} - \frac{1}{2}$. In the $\Delta \to 0^+$ regime, neighboring peaks have exponentially smaller overlap $O(e^{-\pi/(2\Delta^2)})$, so the probability of falling into the wrong Voronoi interval around $\sqrt{\pi}(2s + 1)$ is dominated by the single-Gaussian tail $\frac{2}{\sqrt{\pi}}\int_{\sqrt{\pi}/(2\Delta)}^\infty e^{-x^2}\,dx = \operatorname{erfc}\bigl(\frac{\sqrt{\pi}}{2\Delta}\bigr) \sim \frac{2\Delta}{\pi} e^{-\pi/(4\Delta^2)}$.
+with normalization factors $N_0, N_1$: sums of Gaussians of width $\Delta$ centred at the sites of the ideal codeword, weighted by a Gaussian envelope of width $\kappa^{-1}$. When $\kappa\alpha$ and $\Delta/\alpha$ are small compared to one, $N_0 \approx N_1 \approx (4\kappa^2\alpha^2/\pi)^{1/4}$, and the two approximate codewords have a small overlap if $\Delta$ is small compared to $\alpha$ and $\kappa$ is small compared to $\pi/\alpha$.
+
+**(2) Error bound and mean photon number in the symmetric case.** Take $\alpha = \sqrt{\pi}$ and $\kappa = \Delta$. Recovery measures $q$ and $p$ modulo $\sqrt{\pi}$ and corrects the observed shift; in the state $|\tilde{0}\rangle$ it fails when $q$ is closer to an odd multiple of $\sqrt{\pi}$ than to an even one, and in $(|\tilde{0}\rangle + |\tilde{1}\rangle)/\sqrt{2}$ when $p$ is. Summing the contributions from the tails of all the Gaussians in the approximate position and momentum densities, Gottesman, Kitaev and Preskill bound the error probability $p_{\mathrm{err}}(\Delta)$ by
+
+$$
+p_{\mathrm{err}}(\Delta) < \frac{2}{\sqrt{\pi}}\Bigl(\sum_{m=-\infty}^{\infty} e^{-4\pi\Delta^2 m^2}\Bigr) \cdot 2\int_{\sqrt{\pi}/2}^{\infty} e^{-q^2/\Delta^2}\, dq \;\sim\; \frac{2\Delta}{\pi}\, e^{-\pi/(4\Delta^2)} \qquad (\Delta \to 0),
+$$
+
+the asymptotic relation being that of the upper bound, not of $p_{\mathrm{err}}$ itself. The mean photon number of these approximate codewords satisfies
+
+$$
+\langle \hat{a}^\dagger \hat{a} \rangle + \frac{1}{2} = \frac{1}{2}\langle \hat{p}^2 + \hat{q}^2 \rangle \approx \Delta^{-2}
+$$
+
+for small $\Delta$.
 
 ## Depends on
 
@@ -38,4 +46,4 @@ Applying $e^{-\Delta^2 \hat{n}}$ in the position representation uses the Mehler 
 
 ## Sources
 
-- D. Gottesman, A. Kitaev and J. Preskill, *Encoding a qubit in an oscillator*, Phys. Rev. A 64 (2001), 012310, Section V. <https://doi.org/10.1103/PhysRevA.64.012310>
+- D. Gottesman, A. Kitaev and J. Preskill, *Encoding a qubit in an oscillator*, Phys. Rev. A 64 (2001), 012310, Section IV, equations (26)–(27) and Fig. 1, and Section V, equations (30)–(39), as read in arXiv:quant-ph/0008040v3 (ar5iv HTML rendering). <https://doi.org/10.1103/PhysRevA.64.012310>

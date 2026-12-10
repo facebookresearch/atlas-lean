@@ -1,6 +1,5 @@
 # Field
 
-The infection and media equations of Wang et al. (2013), model (1)–(2), at a state `(i, M)`:
-the infection component at degree index `k` is `β (1 - P(M, k)) d_k (1 - i_k) Θ(i) - μ i_k`,
-and the media component is `m₀ + ω N ∑ₖ p_k i_k - λ M`, where `d_k = degree k`, `P` is
-`mediaResponse` and `Θ` is `theta`.
+The infection and media equations: for each degree class `k`,
+`di_k/dt = β (1 - P(M, k)) k (1 - i_k) Θ - μ i_k`, and `dM/dt = m₀ + ω N ∑_k p(k) i_k - λ M`
+(Wang et al. (2013), model (1)–(2), with `β, μ, a, ω, λ > 0` and `m₀ ≥ 0`).

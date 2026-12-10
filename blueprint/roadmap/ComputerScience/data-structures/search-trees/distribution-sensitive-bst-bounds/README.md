@@ -2,6 +2,13 @@
 
 - [Working Set Number](working-set-number.md)
 - [Dynamic finger bound](dynamic-finger-bound.md)
+- [Bottom Up Frame](bottom-up-frame.md)
+- [Bottom Up Search](bottom-up-search.md)
+- [Bottom Up Splay Aux](bottom-up-splay-aux.md)
+- [Bottom Up Splay With Rotations](bottom-up-splay-with-rotations.md)
+- [Bottom Up Splay](bottom-up-splay.md)
+- [Bottom Up Rotations](bottom-up-rotations.md)
+- [Bottom Up Splay Run](bottom-up-splay-run.md)
 - [Sequential access in splay trees takes linear time](splay-sequential-access.md)
 - [Distinct Keys Between](distinct-keys-between.md)
 - [Unified Access Charge](unified-access-charge.md)

@@ -14,14 +14,6 @@ $$
 \sum_j U_j^{n+1} \Delta x = \sum_j U_j^n \Delta x.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [R. J. LeVeque, *Finite Volume Methods for Hyperbolic Problems*, Cambridge Univ. Press, 2002](https://doi.org/10.1017/CBO9780511791253), Section 4.1, pp. 64–67, and Section 12.9, pp. 237–239.

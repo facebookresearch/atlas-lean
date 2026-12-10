@@ -1,5 +1,10 @@
 # Border Complexity and Geometric Complexity Theory
 
+- [Schur Space](schur-space.md)
+- [Schur Action](schur-action.md)
+- [Tensor GL](tensor-gl.md)
+- [Schur Product](schur-product.md)
+- [Schur Restriction](schur-restriction.md)
 - [Kronecker coefficients of the symmetric group](kronecker-coefficients.md)
 - [Orbit closures and border complexity of polynomials](orbit-closure-border.md)
 - [Ikenmeyer–Mulmuley–Walter: deciding positivity of Kronecker coefficients is NP-hard](imw-kronecker-np-hard.md)

@@ -40,10 +40,6 @@ at least the same magnitude ($\varepsilon y_\nu \le \varepsilon y_\mu < 0$), str
 to stronger positive epistasis ($\varepsilon y_\nu \ge \varepsilon y_\mu > 1$), and only weak positive
 epistasis ($0 < \varepsilon y_\mu < 1$) can change regime, regardless of topology or rate constants.
 
-## Depends on
-
-- [Flux control coefficient](../../stochastic-mass-action-metabolic-control-and-flu/flux-control.md)
-
 ## Expansion
 
 The propagation law is a second-order Taylor expansion of $f_1$ around the wild-type $y_\mu$,
@@ -56,6 +52,10 @@ $f_1$ is increasing and concave, because other steps become limiting. Since the 
 the fixed point $\bar\varepsilon \in [0, 1]$ is unstable, which yields the three regimes. The main
 qualitative prediction is that negative epistasis in a lower-level phenotype can never become
 positive epistasis at a higher level, whereas the converse is possible.
+
+Statement prerequisites:
+
+- [Flux control coefficient](../../stochastic-mass-action-metabolic-control-and-flu/flux-control.md)
 
 ## Sources
 

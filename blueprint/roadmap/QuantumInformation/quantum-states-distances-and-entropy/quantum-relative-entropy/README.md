@@ -12,3 +12,7 @@
 - [Quantum Pinsker inequality in nats](quantum-pinsker-inequality.md)
 - [Relative entropy under domination of the reference](relative-entropy-reference-domination.md)
 - [Data processing for quantum relative entropy under Kraus channels](relative-entropy-kraus-data-processing.md)
+- [Resolvent Objective](resolvent-objective.md)
+- [Resolvent Kernel](resolvent-kernel.md)
+- [Resolvent Operator](resolvent-operator.md)
+- [Resolvent Kernel variational](resolvent-kernel-variational.md)

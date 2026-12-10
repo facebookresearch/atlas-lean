@@ -1,6 +1,7 @@
 # Equivariant Character Sources
 
 - [Actual integer character](actual-integer-character.md)
+- [Gm Unit zpow injective](gm-unit-zpow-injective.md)
 - [Actual character module](actual-character-module.md)
 - [Actual character line](actual-character-line.md)
 - [Actual torus weight decomposition](actual-torus-weight-decomposition.md)

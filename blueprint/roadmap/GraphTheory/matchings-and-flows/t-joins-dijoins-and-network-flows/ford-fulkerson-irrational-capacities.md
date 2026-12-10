@@ -1,18 +1,12 @@
 # Augmenting paths need not reach a maximum flow on irrational capacities
 
-There are finite directed networks with irrational arc capacities on which the Ford–Fulkerson method, for a suitable choice of augmenting paths, never terminates, and the values of its flows converge to a limit strictly smaller than the maximum flow value. Examples are Ford and Fulkerson's 10-vertex network and Zwick's networks with 6 vertices and 9 edges, one of whose capacities is $(\sqrt{5} - 1)/2$.
+There is a finite directed network with distinct source and sink and nonnegative real arc capacities, at least one irrational, admitting an infinite sequence of feasible flows starting at zero. Each successor augments along a simple residual source-to-sink path by its bottleneck amount, and the flow values converge to a limit strictly below the maximum flow value.
 
-## Proof idea
+## Expansion
 
-With $\phi = (\sqrt{5} - 1)/2$, the identity $\phi^{k} = \phi^{k-2} - \phi^{k-1}$ lets a cyclic choice of augmenting paths push the geometrically decreasing amounts $\phi^k$, so the flow values converge to a finite limit below the capacity of a minimum cut.
-
-## Depends on
+Statement prerequisites:
 
 - [Max-flow min-cut theorem](../max-flow-min-cut-theorem/max-flow-min-cut.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
