@@ -28573,7 +28573,7 @@
   "WantedExt/GameTheory/OptimisticHedgeWanted": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
   "WantedExt/GameTheory/OverAndAboveChoiceRuleWanted": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
   "WantedExt/GameTheory/PAVMarginalContributionsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
-  "WantedExt/GameTheory/PartialEFXAllocationWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
+  "MathlibExt/GameTheory/FairDivision/PartialEFXAllocation": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/PenultsOfTakWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial placement games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
