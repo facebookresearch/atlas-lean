@@ -4,5 +4,6 @@ Large networks of stochastic spiking neurons, each modeled by Hodgkin–Huxley o
 
 ## Articles
 
-- [McKean–Vlasov equation for multi-population neural networks](mckean-vlasov-equation-for-multi-population-neural-networks.md)
+- [Well-posedness of conductance-based networks](well-posedness-of-conductance-based-networks.md)
+- [Well-posedness of the mean-field neuron equation](well-posedness-of-the-mean-field-neuron-equation.md)
 - [Propagation of chaos in conductance-based neural networks](propagation-of-chaos-in-conductance-based-neural-networks.md)
