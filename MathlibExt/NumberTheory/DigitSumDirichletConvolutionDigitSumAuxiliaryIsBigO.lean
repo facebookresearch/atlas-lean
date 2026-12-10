@@ -180,25 +180,30 @@ private lemma intervalIntegrable_inv_one {x : ℝ} (hx : 1 ≤ x) :
   (continuousOn_inv₀.mono
     (Set.subset_compl_singleton_iff.mpr (zero_notMem_uIcc hx))).intervalIntegrable
 
+/-- For `1 ≤ x`, if `|f u| ≤ C` for every `u ∈ (1, x]`, then
+`|∫ u in 1..x, f u / u| ≤ C * log x`. -/
+private lemma abs_integral_div_le {f : ℝ → ℝ} {C x : ℝ} (hx : 1 ≤ x)
+    (hf : ∀ u ∈ Set.Ioc (1 : ℝ) x, |f u| ≤ C) :
+    |∫ u in (1 : ℝ)..x, f u / u| ≤ C * Real.log x := by
+  have hx0 : (0:ℝ) < x := by linarith
+  have hae : ∀ᵐ u ∂volume, u ∈ Set.Ioc (1:ℝ) x → ‖f u / u‖ ≤ C * u⁻¹ := by
+    refine Eventually.of_forall fun u hu => ?_
+    have hu0 : (0:ℝ) < u := by linarith [hu.1]
+    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hu0, div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right (hf u hu) (inv_nonneg.mpr hu0.le)
+  have hle : ‖∫ u in (1:ℝ)..x, f u / u‖ ≤ ∫ u in (1:ℝ)..x, C * u⁻¹ :=
+    intervalIntegral.norm_integral_le_of_norm_le hx (g := fun u => C * u⁻¹) hae
+      ((intervalIntegrable_inv_one hx).const_mul C)
+  have hint : ∫ u in (1:ℝ)..x, C * u⁻¹ = C * Real.log x := by
+    rw [intervalIntegral.integral_const_mul, integral_inv_of_pos zero_lt_one hx0, div_one]
+  exact hle.trans_eq hint
+
 private lemma abs_fluctuationIntegral_le {q : ℕ} {CF : ℝ}
     (hCF : ∀ x : ℝ, |trollopeDelangeFluctuation q x| ≤ CF) :
     ∀ x : ℝ, 1 ≤ x → |digitSumFluctuationIntegral q x| ≤ CF * Real.log x := by
   intro x hx
-  have hx0 : (0:ℝ) < x := by linarith
-  have hae : ∀ᵐ u ∂volume, u ∈ Set.Ioc (1:ℝ) x →
-      ‖trollopeDelangeFluctuation q (Real.log u / Real.log q) / u‖ ≤ CF * u⁻¹ := by
-    refine Eventually.of_forall fun u hu => ?_
-    rw [Set.mem_Ioc] at hu
-    have hu0 : (0:ℝ) < u := by linarith [hu.1]
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hu0, div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_right (hCF _) (inv_nonneg.mpr hu0.le)
-  have hle : ‖∫ u in (1:ℝ)..x, trollopeDelangeFluctuation q (Real.log u / Real.log q) / u‖
-      ≤ ∫ u in (1:ℝ)..x, CF * u⁻¹ :=
-    intervalIntegral.norm_integral_le_of_norm_le hx (g := fun u => CF * u⁻¹) hae
-      ((intervalIntegrable_inv_one hx).const_mul CF)
-  have hint : ∫ u in (1:ℝ)..x, CF * u⁻¹ = CF * Real.log x := by
-    rw [intervalIntegral.integral_const_mul, integral_inv_of_pos zero_lt_one hx0, div_one]
-  exact hle.trans_eq hint
+  exact abs_integral_div_le (f := fun u => trollopeDelangeFluctuation q (Real.log u / Real.log q))
+    hx fun u _ => hCF _
 
 private lemma log_le_two_rpow_half {u : ℝ} (hu : 1 ≤ u) : Real.log u ≤ 2 * u ^ (1/2 : ℝ) := by
   have h := Real.log_le_rpow_div (x := u) (ε := 1/2) (by linarith) (by norm_num)
@@ -209,31 +214,9 @@ private lemma abs_fluctuationDoubleIntegral_le {q : ℕ} {CF : ℝ} (hCF0 : 0 �
     (hCF : ∀ x : ℝ, |trollopeDelangeFluctuation q x| ≤ CF) :
     ∀ x : ℝ, 1 ≤ x → |digitSumFluctuationDoubleIntegral q x| ≤ CF * Real.log x * Real.log x := by
   intro x hx
-  have hx0 : (0:ℝ) < x := by linarith
-  have hG : ∀ u : ℝ, 1 ≤ u → |digitSumFluctuationIntegral q u| ≤ CF * Real.log u :=
-    fun u hu => abs_fluctuationIntegral_le hCF u hu
-  have hae : ∀ᵐ u ∂volume, u ∈ Set.Ioc (1:ℝ) x →
-      ‖(∫ v in (1:ℝ)..u, trollopeDelangeFluctuation q (Real.log v / Real.log q) / v) / u‖
-        ≤ (CF * Real.log x) * u⁻¹ := by
-    refine Eventually.of_forall fun u hu => ?_
-    rw [Set.mem_Ioc] at hu
-    have hu0 : (0:ℝ) < u := by linarith [hu.1]
-    have hu1 : (1:ℝ) ≤ u := le_of_lt hu.1
-    have hGu : |digitSumFluctuationIntegral q u| ≤ CF * Real.log u := hG u hu1
-    have hlog : Real.log u ≤ Real.log x := (Real.log_le_log_iff hu0 hx0).mpr hu.2
-    have hCFlog : CF * Real.log u ≤ CF * Real.log x := mul_le_mul_of_nonneg_left hlog hCF0
-    have hmain : |digitSumFluctuationIntegral q u| ≤ CF * Real.log x := hGu.trans hCFlog
-    change ‖digitSumFluctuationIntegral q u / u‖ ≤ (CF * Real.log x) * u⁻¹
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hu0, div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_right hmain (inv_nonneg.mpr hu0.le)
-  have hle : ‖∫ u in (1:ℝ)..x,
-        (∫ v in (1:ℝ)..u, trollopeDelangeFluctuation q (Real.log v / Real.log q) / v) / u‖
-      ≤ ∫ u in (1:ℝ)..x, (CF * Real.log x) * u⁻¹ :=
-    intervalIntegral.norm_integral_le_of_norm_le hx (g := fun u => (CF * Real.log x) * u⁻¹)
-      hae ((intervalIntegrable_inv_one hx).const_mul (CF * Real.log x))
-  have hint : ∫ u in (1:ℝ)..x, (CF * Real.log x) * u⁻¹ = CF * Real.log x * Real.log x := by
-    rw [intervalIntegral.integral_const_mul, integral_inv_of_pos zero_lt_one hx0, div_one]
-  exact hle.trans_eq hint
+  refine abs_integral_div_le (f := digitSumFluctuationIntegral q) hx fun u hu => ?_
+  have hlog : Real.log u ≤ Real.log x := Real.log_le_log (by linarith [hu.1]) hu.2
+  exact (abs_fluctuationIntegral_le hCF u hu.1.le).trans (mul_le_mul_of_nonneg_left hlog hCF0)
 
 private lemma abs_remainderIntegral_le {q : ℕ} {Ch : ℝ} (hq : 2 ≤ q) (hCh0 : 0 ≤ Ch)
     (hCh : ∀ x : ℝ, |trollopeDelangeSeries q x| ≤ Ch) :
@@ -304,23 +287,7 @@ private lemma abs_remainderDoubleIntegral_le {q : ℕ} {CK : ℝ}
     (hCK : ∀ u : ℝ, 1 ≤ u → |digitSumRemainderIntegral q u| ≤ CK) :
     ∀ x : ℝ, 1 ≤ x → |digitSumRemainderDoubleIntegral q x| ≤ CK * Real.log x := by
   intro x hx
-  have hx0 : (0:ℝ) < x := by linarith
-  have hae : ∀ᵐ u ∂volume, u ∈ Set.Ioc (1:ℝ) x →
-      ‖(∫ v in (1:ℝ)..u, digitSumRemainder q v / v ^ 2) / u‖ ≤ CK * u⁻¹ := by
-    refine Eventually.of_forall fun u hu => ?_
-    rw [Set.mem_Ioc] at hu
-    have hu0 : (0:ℝ) < u := by linarith [hu.1]
-    have hu1 : (1:ℝ) ≤ u := le_of_lt hu.1
-    change ‖digitSumRemainderIntegral q u / u‖ ≤ CK * u⁻¹
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hu0, div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_right (hCK u hu1) (inv_nonneg.mpr hu0.le)
-  have hle : ‖∫ u in (1:ℝ)..x, (∫ v in (1:ℝ)..u, digitSumRemainder q v / v ^ 2) / u‖
-      ≤ ∫ u in (1:ℝ)..x, CK * u⁻¹ :=
-    intervalIntegral.norm_integral_le_of_norm_le hx (g := fun u => CK * u⁻¹) hae
-      ((intervalIntegrable_inv_one hx).const_mul CK)
-  have hint : ∫ u in (1:ℝ)..x, CK * u⁻¹ = CK * Real.log x := by
-    rw [intervalIntegral.integral_const_mul, integral_inv_of_pos zero_lt_one hx0, div_one]
-  exact hle.trans_eq hint
+  exact abs_integral_div_le (f := digitSumRemainderIntegral q) hx fun u hu => hCK u hu.1.le
 
 end digitSum_auxiliary_bounds
 

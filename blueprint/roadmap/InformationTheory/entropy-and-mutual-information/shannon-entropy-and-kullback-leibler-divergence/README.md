@@ -5,8 +5,14 @@
 - [A constant observation has zero entropy](shannon-entropy-map-const.md)
 - [Entropy is invariant under relabeling](shannon-entropy-map-equiv.md)
 - [Appending a singleton coordinate preserves entropy](shannon-entropy-map-prod-singleton.md)
+- [Relative entropy of measures](kl-div.md)
+- [Chain rule for the relative entropy](kl-div-comp-prod-eq-add.md)
 - [Kullback–Leibler divergence on a finite space](to-real-kl-div-eq-sum.md)
 - [Kullback–Leibler divergence of finite probability laws](to-real-kl-div-to-measure.md)
+- [Binary relative entropy](binary-relative-entropy.md)
+- [Relative entropy between Bernoulli laws](relative-entropy-between-bernoulli-laws.md)
+- [Convexity of the binary relative entropy](convexity-of-the-binary-relative-entropy.md)
+- [Three-point inequality for the binary relative entropy](three-point-inequality-for-the-binary-relative-entropy.md)
 - [Surprisal](surprisal.md)
 - [Cross-entropy](cross-entropy.md)
 - [Cross-entropy of a point mass](cross-entropy-pure.md)
@@ -23,3 +29,8 @@
   convex sets, and its Pythagorean inequality.
 - [f-divergences](../../information-inequalities/f-divergences/README.md): the divergence as the
   f-divergence of $t\log t$.
+
+- [Binary Relative Entropy](binary-relative-entropy-2.md)
+
+- [Binary Relative Entropy Term](binary-relative-entropy-term.md)
+- [Binary Relative Entropy spec](binary-relative-entropy-spec.md)

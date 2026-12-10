@@ -8,7 +8,7 @@
 
 ## Planned results
 
-- [Scaled Max-Cut gaps above the Goemans–Williamson constant](scaled-max-cut-gap-above-gw.md)
+- [Scaled Max-Cut gaps above the Goemans–Williamson constant, as a statement](scaled-max-cut-gap-above-gw.md)
 
 ## Related topics
 

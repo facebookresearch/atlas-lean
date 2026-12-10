@@ -1,4 +1,4 @@
-# Every countable dense set is a preimage of any other under an entire function
+# Each countable dense set as the preimage of any other under an entire function, as a statement
 
 For any two
 countable dense subsets $A$ and $B$ of $\mathbb{C}$, there is an entire function

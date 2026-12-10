@@ -10,15 +10,18 @@ $$G_\ell(y) = \sum_{n\ge0}\mathbb{P}(N_\ell = n)y^n = \mathbf{u}\,(\mathbf{P} + 
 
 for a starting row vector $\mathbf{u}$ and the all-ones column vector $\mathbf{v}$.
 
-**Partial recursion.** Assume $\mathbf{P}$ is irreducible, aperiodic and positive with Perron eigenvalue $\lambda$; put $\widetilde{\mathbf{P}} = \mathbf{P}/\lambda$, $\widetilde{\mathbf{Q}} = \mathbf{Q}/\lambda$, let $\nu$ be the modulus of the second eigenvalue of $\widetilde{\mathbf{P}}$, and define $\mathbf F_k(i)=[y^k]\,(\widetilde{\mathbf P}+y\widetilde{\mathbf Q})^i\,\mathbf v$ (and $\mathbf F_k(i)=0$ for $i<0$) with iterated differences $\mathbf{D}^0_k(i) = \mathbf{F}_k(i)$, $\mathbf{D}^j_k(i) = \mathbf{D}^{j-1}_k(i) - \mathbf{D}^{j-1}_k(i-1)$. Then $\mathbf{D}^k_k(i) = \mathbf{C}_k + O(\nu^{i/(k+1)})$ for a constant vector $\mathbf{C}_k$, and for every $\alpha \ge 0$
+**Partial recursion.** Let $\lambda>0$ be the spectral radius of $\mathbf P$, and put $\widetilde{\mathbf P}=\mathbf P/\lambda$ and $\widetilde{\mathbf Q}=\mathbf Q/\lambda$. For integers $i,k\ge0$, define $\mathbf F_k(i)=[y^k](\widetilde{\mathbf P}+y\widetilde{\mathbf Q})^i\mathbf v$, taking $\mathbf F_k(i)=0$ for $i<0$. Set $\mathbf D_k^0=\mathbf F_k$ and $\mathbf D_k^j(i)=\mathbf D_k^{j-1}(i)-\mathbf D_k^{j-1}(i-1)$ for $j\ge1$. Then $\mathbb P(N_\ell=k)=\lambda^{\ell-m}\mathbf u\mathbf F_k(\ell-m)$ (Nuel and Dumas, §3, derived there from Corollary 6, equation (6)).
 
-$$\mathbb{P}(N_\ell = k) = \underbrace{\lambda^{\ell-m}\sum_{j'=0}^{k}\binom{\ell-m-\alpha-k+j'}{k}\mathbf{u}\,\mathbf{D}^{j'}_k(\alpha+j')}_{P_{k,\ell-m}(\alpha)} + \lambda^{\ell-m}\binom{\ell-m-\alpha}{k}O\big(\nu^{\alpha/(k+1)}\big).$$
-
-So $P_{k,\ell-m}(\alpha)$ approximates $\mathbb{P}(N_\ell = k)$ with relative error $\frac{\lambda^{\ell-m}}{\mathbb{P}(N_\ell=k)}\binom{\ell-m-\alpha}{k}O(\nu^{\alpha/(k+1)})$.
+For a maximum count $n$, Nuel and Dumas (§3, Algorithm 1) iterate the differences forward. If their convergence test for $\mathbf D_n^n$ is met at a cutoff $\alpha\le\ell-m$, they use the computed differences to extrapolate the probabilities for counts $0,\ldots,n$ to length $\ell$.
 
 ## Expansion
 
-The full recursion multiplies sparse matrices $\ell - m$ times, costing $O(\Omega n\ell)$ time for $\Omega = R|\mathcal{A}|$ nonzeros, and dyadic matrix powering ignores sparsity. The differences $\mathbf{D}^j_k$ obey the same sparse recursion $\mathbf{D}^j_k(i+1) = \widetilde{\mathbf{P}}\mathbf{D}^j_k(i) + \widetilde{\mathbf{Q}}\mathbf{D}^j_{k-1}(i)$, and the $k$-th difference becomes constant geometrically fast at the spectral-gap rate $\nu$, so the coefficient of $y^k$ is a polynomial of degree $k$ in $i$ up to an exponentially small error. Iterating only to $i \approx \alpha$, with $\alpha$ set by the desired precision and $\nu$, and extrapolating polynomially gives a cost independent of $\ell$ beyond $\alpha$. A second, complementary method expands an exactly reconstructed rational bivariate generating function $G(y,z) = \mathbf{u}(\mathbf{I} - z\mathbf{P} - yz\mathbf{Q})^{-1}\mathbf{v}z^m$; both are applied to transcription factor motifs on a human chromosome and PROSITE protein signatures.
+The full recursion multiplies sparse matrices $\ell - m$ times, costing $O(\Omega n\ell)$ time for $\Omega = R|\mathcal{A}|$ nonzeros, and dyadic matrix powering ignores sparsity. A second, complementary method expands an exactly reconstructed rational bivariate generating function $G(y,z) = \mathbf{u}(\mathbf{I} - z\mathbf{P} - yz\mathbf{Q})^{-1}\mathbf{v}z^m$; both are applied to transcription factor motifs on a human chromosome and PROSITE protein signatures.
+
+## Remarks
+
+Nuel and Dumas (§3) assume that $\mathbf P$ is “an irreducible and aperiodic positive matrix”. Their Corollary 11 prints $\binom{\ell-m-\alpha-k+j'}{k}$ as the coefficient multiplying $\mathbf u\mathbf D_k^{j'}(\alpha+j')$ inside the sum.
+
 
 ## Sources
 
