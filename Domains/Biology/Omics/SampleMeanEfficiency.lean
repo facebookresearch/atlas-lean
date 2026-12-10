@@ -35,7 +35,7 @@ correctable bias in metagenomic sequencing experiments,” *eLife* 8 (2019), e46
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.MultiplicativeMeasurement
+namespace Domains.Biology.Omics.SampleMeanEfficiency
 
 open MathlibExt.Biology.Omics.Normalization MathlibExt.Biology.Omics.CompositionalCoherence
 open Domains.Biology.Omics.MultiplicativeMeasurement
@@ -49,11 +49,14 @@ model of MGS bias,” equations (2)–(5), for the model and its mean efficiency
 noncomputable def meanEfficiency (a b : PosComposition ι) : ℝ :=
   ∑ j, (closureOp a).1 j * b.1 j
 
-/-- On a nonempty finite set of taxa, fix a positive protocol efficiency vector `b` and a taxon
-`i`. In two samples with positive abundances `a` and `a'`, taxon `i` has the same ratio of
-observed to underlying proportion exactly when the two samples have the same mean efficiency.
-Derived here from the proportion-error formula of McLaren, Willis and Callahan (2019),
-“A mathematical model of MGS bias,” equations (2)–(5). -/
+/-- On a nonempty finite set of taxa, fix positive protocol efficiencies $b_j$ and a taxon $i$, and
+take two samples with positive abundances $a_j$ and $a'_j$. In a sample with abundances $a_j$, the
+observed proportion of taxon $i$ is $a_i b_i / \sum_j a_j b_j$, its underlying proportion is
+$a_i / \sum_j a_j$, and the sample's mean efficiency is the sum of the efficiencies weighted by the
+underlying proportions. Taxon $i$ has the same ratio of observed to underlying proportion in the two
+samples exactly when the two samples have the same mean efficiency. Derived here from the
+proportion-error formula of McLaren, Willis and Callahan (2019), “A mathematical model of MGS bias,”
+equations (2)–(5). -/
 theorem proportionError_eq_iff_meanEfficiency_eq (a a' b : PosComposition ι) (i : ι) :
     (expectedComposition a b).1 i / (closureOp a).1 i =
       (expectedComposition a' b).1 i / (closureOp a').1 i ↔
@@ -81,11 +84,12 @@ private theorem meanEfficiency_enrichedSample (b : PosComposition ι) (i : ι) :
   congr 1
   simp [enrichedSample, add_mul, ite_mul, Finset.sum_add_distrib]
 
-/-- For a fixed positive protocol efficiency vector `b` on a nonempty finite set of taxa, there
-exist two positive community abundance profiles with different mean efficiencies if and only if
-two taxa have different efficiencies. This criterion is derived here from the multiplicative
-model of McLaren, Willis and Callahan (2019), “A mathematical model of MGS bias,” equations
-(2)–(5). -/
+/-- For fixed positive protocol efficiencies $b_j$ on a nonempty finite set of taxa, the mean
+efficiency of a sample with positive abundances $a_j$ is $\sum_j p_j b_j$, where
+$p_j = a_j / \sum_k a_k$ are its underlying proportions. There exist two samples with positive
+abundances whose mean efficiencies differ if and only if two taxa have different efficiencies. This
+criterion is derived here from the multiplicative model of McLaren, Willis and Callahan (2019), “A
+mathematical model of MGS bias,” equations (2)–(5). -/
 theorem exists_meanEfficiency_ne_iff (b : PosComposition ι) :
     (∃ a a' : PosComposition ι, meanEfficiency a b ≠ meanEfficiency a' b) ↔
       ∃ i j : ι, b.1 i ≠ b.1 j := by
@@ -105,4 +109,4 @@ theorem exists_meanEfficiency_ne_iff (b : PosComposition ι) :
     have hden : (Fintype.card ι : ℝ) + 1 ≠ 0 := by positivity
     exact fun heq => hij (add_left_cancel ((div_left_inj₀ hden).mp heq))
 
-end Domains.Biology.Bioinformatics.MultiplicativeMeasurement
+end Domains.Biology.Omics.SampleMeanEfficiency
