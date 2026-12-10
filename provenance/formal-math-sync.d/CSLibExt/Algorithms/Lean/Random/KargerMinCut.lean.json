@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Random/KargerMinCut.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c86f99c451c7ae9f7b2e8e178b83509b7dfa41e5a080724904e4bf02a2cc6427", "rationale": "Record the ATLAS-side changes already merged in 58bb90d459970f67293d8b222aebd80245204598 (Merge pull request #1932 from Deicyde/quality/mathlib-dups-cslibext-algorithms-languages); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proof refactor — share the edge-averaging step of Karger's bound (quality pass); no statement or docstring changes.", "upstream_sha256": "37d070365690a8437ecd9cf84e2f3a5dd21abe69d9d0c8449236006f421dec89"}
+  ]
+}
