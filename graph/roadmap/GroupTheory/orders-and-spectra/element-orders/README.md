@@ -1,10 +1,10 @@
 # Element orders
 
-The order of an element. The divisibility criterion for powers equal to the identity is [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md); counts of elements of each order in cyclic groups are in [Counts of elements of each order](../counts-of-elements-of-each-order/README.md); the other standard facts (the order of a cyclic subgroup, orders of powers and products, and the exponent) are Mathlib declarations, linked below.
+For the definition, see [Order of an element of a group](order-of-an-element.md). The divisibility criterion for powers equal to the identity is [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md); counts of elements of each order in cyclic groups are in [Counts of elements of each order](../counts-of-elements-of-each-order/README.md); the other standard facts (the order of a cyclic subgroup, orders of powers and products, and the exponent) are Mathlib declarations, linked below.
 
-- [Order of an element of a group](order-of-an-element.md)
 - [Orders of the two generators and their product in a cyclic free product](orders-in-a-free-product-of-two-finite-cyclic-groups.md)
 - [Exact orders of the standard elements in a triangle group](exact-element-orders-in-a-triangle-group.md)
+- [Order of an element of a group](order-of-an-element.md)
 
 ## In Mathlib
 

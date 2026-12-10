@@ -17,7 +17,7 @@ the respective orders of $x$, $y$, and $xy$ are exactly $m$, $n$, and $r$.
 ## Proof depends on
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
-- [Permutations of prescribed orders with product of prescribed order](../../permutation-groups/finite-permutation-groups/orders-of-products-in-symmetric-groups/symmetric-group-has-product-with-orders-2.md)
+- [Permutations of prescribed orders with product of prescribed order](../../permutation-groups/finite-permutation-groups/orders-of-products-in-symmetric-groups/symmetric-group-has-product-with-orders-2.md) — for the existence of a finite group realizing the three orders, the input Milne cites as Theorem 1.64.
 - [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md)
 
 ## Expansion
