@@ -169,7 +169,7 @@ private lemma packing_channel_bound (ε : ℝ≥0) (he : 0 < ε) {c : ℝ} (S : 
 /-- **Metric entropy compared with rate-distortion.** On a nonempty finite metric space let
 $\phi(D)$ denote the supremum of the rate-distortion values over source laws. Use distance as the
 single-symbol distortion. Write $N$ for the minimum number of closed radius-$\varepsilon$ balls
-covering the space and $M$ for its largest set of points at pairwise distances strictly greater
+covering the space and $M$ for the maximum number of points at pairwise distances strictly greater
 than $\varepsilon$. For $0<c<1/2$ and $\varepsilon>0$, in bits,
 $\phi(\varepsilon)\le\log_2 N\le\log_2 M\le(\phi(c\varepsilon)+1)/(1-2c)$.
 
