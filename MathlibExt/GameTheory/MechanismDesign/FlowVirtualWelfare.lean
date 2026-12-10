@@ -112,52 +112,57 @@ section Bidder
 
 variable {T κ : Type*} [Fintype T] [Fintype κ]
 
-/-- **Utility of a report.** For a bidder whose type `t` values item `j` at `v t j`, facing the
-interim allocation `π` and interim payment `p`, the utility of type `t` reporting `r` is
-`∑_j π r j v t j - p r` for `r ∈ T`, and `0` for the null report `∅`, whose allocation and payment
-are `0`.
+/-- **Utility of a report.** For a bidder with a finite set $T$ of types, whose type $t$ values
+item $j$ at $v(t, j)$, facing the interim allocation $\pi$ and interim payment $p$, the utility
+of type $t$ reporting $r$ is $\sum_j \pi(r, j)\, v(t, j) - p(r)$ for $r \in T$, and $0$ for
+the null report $\varnothing$, whose allocation and payment are $0$.
 
 Source: introduced here, for the utilities in the incentive constraints of Y. Cai, N. R. Devanur
 and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1
 (the version read): §3, the null type and Figure 1, which are stated there as
-`πᵢ(t'ᵢ) · tᵢ - pᵢ(t'ᵢ)` for a unit-demand or additive bidder whose type `tᵢ` is its vector of
-item values. -/
+$\pi_i(t'_i) \cdot t_i - p_i(t'_i)$ for a unit-demand or additive bidder whose type
+$t_i$ is its vector of item values. -/
 def reportUtility (v π : T → κ → ℝ) (p : T → ℝ) (t : T) : Option T → ℝ
   | none => 0
   | some r => ∑ j, π r j * v t j - p r
 
 /-- **Bayesian incentive compatibility and individual rationality, in interim form.** Every type
-`t` weakly prefers its truthful report to every report `r ∈ T ∪ {∅}`:
-`reportUtility v π p t r ≤ reportUtility v π p t t`.
+$t$ in the finite set $T$ of types weakly prefers its truthful report to every report
+$r \in T \cup \{\varnothing\}$: $U(t, r) \le U(t, t)$, where $U(t, r)$ is the utility of type
+$t$ reporting $r$ under the values $v$, the interim allocation $\pi$ and interim payment $p$
+(`reportUtility`).
 
 Source: introduced here, for the BIC and BIR constraints of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
 version read): §3, Figure 1, which are stated there for unit-demand or additive bidders with
-finite sets of value-vector types and the null type `∅`, with `πᵢ(∅) = 0` and `pᵢ(∅) = 0`. -/
+finite sets of value-vector types and the null type $\varnothing$, with
+$\pi_i(\varnothing) = 0$ and $p_i(\varnothing) = 0$. -/
 def IsBICAndBIR (v π : T → κ → ℝ) (p : T → ℝ) : Prop :=
   ∀ (t : T) (r : Option T), reportUtility v π p t r ≤ reportUtility v π p t (some t)
 
-/-- **Flow.** For weights `f` on the types, `λ` is a flow if `λ t r ≥ 0` for all `t ∈ T` and
-`r ∈ T ∪ {∅}`, and at every type `t` the inflow `f t + ∑_s λ s t` equals the outflow
-`∑_r λ t r`: flow is conserved in the network where a source sends `f t` into each type `t`, each
-type `t` sends `λ t r` to `r`, and `∅` is the sink.
+/-- **Flow.** For weights $f$ on a finite set $T$ of types, $\lambda$ is a flow if
+$\lambda(t, r) \ge 0$ for all $t \in T$ and $r \in T \cup \{\varnothing\}$, and at every
+type $t$ the inflow $f(t) + \sum_s \lambda(s, t)$ equals the outflow $\sum_r \lambda(t, r)$:
+flow is conserved in the network where a source sends $f(t)$ into each type $t$, each type $t$
+sends $\lambda(t, r)$ to $r$, and $\varnothing$ is the sink.
 
 Source: introduced here, for the flows of Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016;
 SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the version read): §3, Lemma 4,
-which are stated there for the probabilities `fᵢ(tᵢ)` of the finitely many value-vector types of
-independent unit-demand or additive bidders. -/
+which are stated there for the probabilities $f_i(t_i)$ of the finitely many value-vector types
+of independent unit-demand or additive bidders. -/
 def IsFlow (f : T → ℝ) (lam : T → Option T → ℝ) : Prop :=
   (∀ t r, 0 ≤ lam t r) ∧ ∀ t, f t + ∑ s, lam s (some t) = ∑ r, lam t r
 
-/-- **Virtual value of a flow.** For values `v`, weights `f` and a flow `λ`, the virtual value of
-type `t` for item `j` is `Φ t j = v t j - (1 / f t) ∑_s λ s t (v s j - v t j)`, with `1/0` read
-as `0`.
+/-- **Virtual value of a flow.** For values $v$, weights $f$ and a flow $\lambda$ on a finite
+set $T$ of types, the virtual value of type $t$ for item $j$ is
+$\Phi(t, j) = v(t, j) - \frac{1}{f(t)} \sum_{s \in T} \lambda(s, t)\,(v(s, j) - v(t, j))$,
+with $1/0$ read as $0$.
 
 Source: introduced here, for the virtual value functions of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
-version read): §3, Definition 5, which are stated there for a flow and the positive probabilities
-`fᵢ(tᵢ)` of the finitely many value-vector types of independent unit-demand or additive
-bidders. -/
+version read): §3, Definition 5, which are stated there for a flow and the positive
+probabilities $f_i(t_i)$ of the finitely many value-vector types of independent unit-demand or
+additive bidders. -/
 noncomputable def flowVirtualValue (v : T → κ → ℝ) (f : T → ℝ) (lam : T → Option T → ℝ) (t : T)
     (j : κ) : ℝ :=
   v t j - (f t)⁻¹ * ∑ s, lam s (some t) * (v s j - v t j)
@@ -233,24 +238,25 @@ section Auction
 
 variable {ι : Type*} [Fintype ι] {T : ι → Type*} [∀ i, Fintype (T i)] {κ : Type*} [Fintype κ]
 
-/-- **Revenue.** For weights `f i t` on the types of each bidder `i` and interim payments `p i t`,
-the revenue is `∑_i ∑_t f i t p i t`.
+/-- **Revenue.** For weights $f_i(t)$ on the types $t$ of each bidder $i$ and interim payments
+$p_i(t)$, the revenue is $\sum_i \sum_t f_i(t)\, p_i(t)$.
 
 Source: introduced here, for the expected revenue of Y. Cai, N. R. Devanur and S. M. Weinberg,
 STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the version read):
 §3, the objective of Figure 1, which is stated there as an expectation over the independent
-value-vector types of the bidders, `fᵢ(tᵢ)` being their probabilities. -/
+value-vector types of the bidders, $f_i(t_i)$ being their probabilities. -/
 def revenue (f p : ∀ i, T i → ℝ) : ℝ :=
   ∑ i, ∑ t, f i t * p i t
 
-/-- **Virtual welfare.** For values `v`, weights `f`, flows `λ` and an interim allocation `π`, the
-virtual welfare of `π` is `∑_i ∑_t f i t ∑_j π i t j Φ i t j`, where `Φ i` are the virtual values of
-`λ i`.
+/-- **Virtual welfare.** For values $v_i(t, j)$ of item $j$ to type $t$ of bidder $i$, weights
+$f_i(t)$, flows $\lambda_i$ and an interim allocation $\pi_i(t, j)$, the virtual welfare
+of $\pi$ is $\sum_i \sum_t f_i(t) \sum_j \pi_i(t, j)\, \Phi_i(t, j)$, where $\Phi_i$ are the
+virtual values of $\lambda_i$.
 
 Source: introduced here, for the expected virtual welfare of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
 version read): §3, Theorem 6, which is stated there as an expectation over the independent
-value-vector types of the bidders, `fᵢ(tᵢ)` being their probabilities. -/
+value-vector types of the bidders, $f_i(t_i)$ being their probabilities. -/
 noncomputable def virtualWelfare (v : ∀ i, T i → κ → ℝ) (f : ∀ i, T i → ℝ)
     (lam : ∀ i, T i → Option (T i) → ℝ) (π : ∀ i, T i → κ → ℝ) : ℝ :=
   ∑ i, ∑ t, f i t * ∑ j, π i t j * flowVirtualValue (v i) (f i) (lam i) t j
@@ -657,9 +663,9 @@ private theorem sum_ite_pred_eq (F : Fin (n + 1) → ℝ) (k : Fin (n + 1)) :
   · refine Finset.sum_eq_zero fun s _ => ?_
     exact ite_eq_right_iff.mpr fun h' => absurd (by omega : 0 < k.val) h
 
-/-- **Canonical flow for one item.** For a finite prior `P` with values `v 0 < ⋯ < v n` and
-masses `m k`, each value `k` sends `q k = ∑_{l ≥ k} m l`, the probability of a value at least
-`v k`, to the next lower value, and value `0` sends it to `∅`.
+/-- **Canonical flow for one item.** For a finite prior $P$ with values $v_0 < \dots < v_n$ and
+masses $m_k$, each value $k$ sends $q_k = \sum_{l \ge k} m_l$, the probability of a value at
+least $v_k$, to the next lower value, and value $0$ sends it to $\varnothing$.
 
 Source: Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021),
 numbering of arXiv:1812.01577v1 (the version read): §4, Lemma 15. -/
