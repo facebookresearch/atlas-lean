@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Topology/SelectionPrinciplesShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "08d16f9a5fcfcb1754b7be548786e5961be6e0b7007e20bcf02e3e7965f1ec90", "rationale": "Move the shared selection principle definitions, unchanged, from WantedExt/Topology/SelectionPrinciplesShared.lean into MathlibExt/Topology/SelectionPrinciplesShared.lean and import them from there."}
+  ]
+}
