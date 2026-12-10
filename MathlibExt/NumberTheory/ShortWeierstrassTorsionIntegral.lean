@@ -124,10 +124,13 @@ private lemma local_prime (W : WeierstrassCurve ℤ_[p]) [(W⁄ℚ_[p]).IsEllipt
     · simp
     · exact (Nat.coprime_primes (Fact.out : p.Prime) hq).mpr (Ne.symm he)
 
-/-- **Points reducing to infinity.** For an integral Weierstrass model over $\mathbb Z_p$,
-  $E^1(\mathbb Q_p)$ consists of the identity and the nonsingular affine points with
-  $x\notin\mathbb Z_p$. See Milne, *Elliptic Curves* (2006), Ch. II, §4, Theorem 4.1(b)
-  and §5, proof of Corollary 5.5, p. 66. -/
+/-- **Points reducing to infinity.** Let $p$ be prime and let an integral Weierstrass model over
+$\mathbb Z_p$ have elliptic generic fibre $E$. The subgroup $E^1(\mathbb Q_p)$ consists of the
+identity and the affine points $(x,y)$ of $E(\mathbb Q_p)$ with $x\notin\mathbb Z_p$.
+
+Source: For short Weierstrass models, see J. S. Milne,
+[*Elliptic Curves*](https://www.jmilne.org/math/Books/ectext6.pdf) (2006), Ch. II, §4,
+Theorem 4.1(b), and §5, proof of Corollary 5.5, p. 66. -/
 public noncomputable def padicNearOrigin (W : WeierstrassCurve ℤ_[p]) [(W⁄ℚ_[p]).IsElliptic] :
     AddSubgroup (W⁄ℚ_[p]).Point :=
   nearOriginAddSubgroup (W⁄ℚ_[p]) (O p) (mem_O.mpr W.a₁.2) (mem_O.mpr W.a₂.2)
@@ -163,11 +166,12 @@ public theorem isAddTorsionFree_padicNearOrigin (W : WeierstrassCurve ℤ_[p]) [
     exact ((some_mem_padicNearOrigin_iff W h).mp hR).not_ge (local_prime W h₁ h₂ h₃ h hq
       (congrArg Subtype.val hqQ))
 
-/-- **Local Nagell–Lutz integrality.** For a prime $p$ and a short integral Weierstrass equation
-  defining an elliptic curve over $\mathbb Q_p$, both coordinates of every affine
-  $\mathbb Q_p$-point
-  of finite order have $p$-adic absolute value at most one. Source: Milne, *Elliptic Curves*
-  (2006), Ch. II, Corollary 5.5, p. 66. -/
+/-- **Local Nagell–Lutz integrality.** Let $p$ be prime and let a short integral Weierstrass
+model over $\mathbb Z_p$ define an elliptic curve over $\mathbb Q_p$. Both coordinates of every
+finite-order affine $\mathbb Q_p$-point have $p$-adic absolute value at most one.
+
+Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/ectext6.pdf)
+(2006), Ch. II, Corollary 5.5, p. 66. -/
 public theorem padic_short_weierstrass_torsion_integral (W : WeierstrassCurve ℤ_[p])
     [(W⁄ℚ_[p]).IsElliptic] (h₁ : W.a₁ = 0) (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0)
     {x y : ℚ_[p]} (h : (W⁄ℚ_[p]).Nonsingular x y) (ht : IsOfFinAddOrder (Point.some x y h)) :
