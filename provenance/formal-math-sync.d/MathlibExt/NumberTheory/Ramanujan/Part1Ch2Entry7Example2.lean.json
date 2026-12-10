@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch2Entry7Example2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "750854937589f6eede2458bde2dce307ac796fd27c97d9869df47b4f6d8dd0af", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — factor arctan(1/x) - arctan(1/y) step in Entry 7 Example 2 (quality pass); no statement or docstring changes.", "upstream_commit": "05960ad950d6d9dbc918fc8aab5d6c1d53710555", "upstream_sha256": "f077d69624d7b5407efcaf58c1b575c7141fb60e488b76db27ff356379148280"}
+  ]
+}
