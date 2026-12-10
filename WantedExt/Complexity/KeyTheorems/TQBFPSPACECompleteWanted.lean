@@ -23,35 +23,14 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 public import CSLibExt.Complexity.KeyTheorems.TQBFDefs
-
-@[expose] public section
-
-namespace MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
-
-open Cslib.Complexity.Classes
-open MetaMathlibExt.ComplexityTheory
+public import CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
 
 /-!
 # TQBF is PSPACE-complete
 
-True quantified Boolean formulas are `PSPACE`-complete: `tqbfDec` is in `PSPACE` and every
-`PSPACE` language polynomial-time many-one reduces to it. The instance decodes to a quantifier
-prefix (existential `true` / universal `false` paired with a variable index) and a CNF formula;
-well-formedness requires the prefix to quantify each variable `0, …, m - 1` exactly once and
-every formula variable to be quantified.
+This module re-exports, from `CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete`, the proved
+statement that true quantified Boolean formulas are `PSPACE`-complete: `tqbfDec` is in `PSPACE`
+and every `PSPACE` language polynomial-time many-one reduces to it. It also re-exports its other
+imports, including the definitions `EvalQBF` and `tqbfDec` of
+`CSLibExt.Complexity.KeyTheorems.TQBFDefs`.
 -/
-
-
-/-- **TQBF is PSPACE-complete.** The TQBF decision problem, of true quantified Boolean formulas
-with a CNF matrix, lies in the class PSPACE of decision problems, and every decision problem in
-PSPACE has a polynomial-time many-one reduction to it.
-
-Source: L. J. Stockmeyer and A. R. Meyer, "Word problems
-requiring exponential time", Proceedings of the Fifth Annual ACM Symposium on Theory of
-Computing (STOC 1973), 1-9; C. H. Papadimitriou, Computational Complexity, 1994, Theorem
-7.4. -/
-public theorem_wanted tqbf_pspace_complete :
-    tqbfDec ∈ PSPACE ∧ ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-      L ∈ PSPACE → Cslib.CookLevin.PolyManyOneRed L tqbfDec
-
-end MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
