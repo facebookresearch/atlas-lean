@@ -19,7 +19,7 @@ $$
 
 ## Expansion
 
-Attach the standard wreath-product embedding and its functoriality in Ribes–Steinberg, Theorem 2.3.1 and Lemma 2.3.4.
+Attach the wreath-product prerequisites cited in the proof of Ribes–Steinberg, Theorem 3.2.1: functoriality (Proposition 2.2.1(b), p. 4), the standard embedding (Theorem 2.3.1, pp. 4–5), the coordinate formulas (Lemma 2.3.2, p. 5), and the projection identities (Lemma 2.3.4(a)–(b), pp. 5–6).
 
 ## Sources
 

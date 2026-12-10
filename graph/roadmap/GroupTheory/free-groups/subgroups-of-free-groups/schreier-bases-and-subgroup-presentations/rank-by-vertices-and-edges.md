@@ -4,9 +4,8 @@ Let $X$ be a finite connected graph with at least one vertex, and choose a verte
 
 ## Depends on
 
-- [The maximal-tree basis of the fundamental group of a graph](maximal-tree-basis-of-a-graph.md)
 - [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
-- [The fundamental groupoid](../../../../Topology/algebraic-topology/homotopy-theory/fundamental-groupoid.md)
+- [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-group.md)
 - [Free group](../../free-group.md)
 
 ## Sources

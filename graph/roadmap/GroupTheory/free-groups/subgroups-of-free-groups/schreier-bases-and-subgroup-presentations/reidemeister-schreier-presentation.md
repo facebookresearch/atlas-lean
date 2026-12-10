@@ -18,7 +18,6 @@ $$
 ## Proof depends on
 
 - [Reidemeister rewriting is multiplicative on subgroups of the preimage](rewriting-is-multiplicative-on-the-preimage.md)
-- [Every subgroup of a free group has a Schreier transversal](existence-of-a-schreier-transversal.md)
 - [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md)
 
 ## Sources

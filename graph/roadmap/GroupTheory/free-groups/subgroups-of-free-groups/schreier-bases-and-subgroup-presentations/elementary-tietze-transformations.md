@@ -8,7 +8,7 @@ For a presentation $\langle X\mid R\rangle$, the elementary Tietze transformatio
 ## Depends on
 
 - [Group given by generators and relations](../../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md)
-- [Reduced-word normal form of an element of a free group](../../reduced-words-and-normal-forms/normal-form-for-free-groups.md)
+- [Free group](../../free-group.md)
 
 ## Sources
 

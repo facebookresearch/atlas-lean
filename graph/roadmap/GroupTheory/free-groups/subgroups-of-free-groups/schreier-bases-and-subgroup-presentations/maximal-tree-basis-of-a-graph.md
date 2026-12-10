@@ -6,7 +6,7 @@ Let $X$ be a connected graph considered as a one-dimensional CW complex, let $T\
 
 - [Free group](../../free-group.md)
 - [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
-- [The fundamental groupoid](../../../../Topology/algebraic-topology/homotopy-theory/fundamental-groupoid.md)
+- [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-group.md)
 
 ## Proof depends on
 

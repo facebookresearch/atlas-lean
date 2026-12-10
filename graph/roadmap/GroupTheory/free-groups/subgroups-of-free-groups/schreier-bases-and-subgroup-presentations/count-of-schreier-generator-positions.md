@@ -8,7 +8,10 @@ Suppose $G$ has a generating list of length $m$ and $H$ has finite index $n$ in 
 - [Right Cosets](../../../characters-of-finite-groups/brauer-s-splitting-field-theorem/right-cosets.md)
 - [Schreier Rep](../../../extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-rep.md)
 - [Schreier Factor](../../../extensions-and-cohomology/complements-and-transversals-of-subgroups/schreier-factor.md)
-- [Schreier generators from a finite right transversal](generation-by-schreier-factors.md)
+
+## Proof depends on
+
+- [Schreier generators from a finite right transversal](generation-by-schreier-factors.md): Hulpke uses Lemma I.16 in Algorithm I.17 to identify the subgroup generators whose positions Note I.19 counts (§I.4, pp. 8–10).
 
 ## Sources
 
