@@ -15,7 +15,7 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 ## Expansion
 
-The real form obtained as the fixed space of a conjugate-linear involution remains to be attached.
+Prerequisites to attach: $G$-equivariant conjugate-linear involutions and their fixed real subspaces.
 
 ## Sources
 

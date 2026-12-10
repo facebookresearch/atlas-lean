@@ -6,7 +6,6 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 - [Frobenius–Schur indicator](../frobenius-schur-indicator.md)
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
-- [Linear map](../../../../Algebra/modules/linear-map.md)
 
 ## Proof depends on
 
@@ -15,7 +14,7 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 ## Expansion
 
-The remaining prerequisites are the invariant positive definite Hermitian form and the comparison with the invariant bilinear form (Etingof et al., Theorem 4.6.2 and hint to Problem 5.1.2(a)).
+Prerequisites to attach: conjugate-linear endomorphisms, invariant positive definite Hermitian forms, and comparison with invariant bilinear forms (Etingof et al., Theorem 4.6.2 and the hint to Problem 5.1.2(a)).
 
 ## Sources
 

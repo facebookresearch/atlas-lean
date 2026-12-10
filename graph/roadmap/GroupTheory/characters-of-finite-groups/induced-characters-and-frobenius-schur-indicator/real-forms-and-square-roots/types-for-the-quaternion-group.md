@@ -6,7 +6,7 @@ For the quaternion group $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$, the four one-dimensio
 
 - [Frobenius–Schur indicator](../frobenius-schur-indicator.md)
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
-- [Generalized quaternion group](../../../finite-p-groups/is-generalized-quaternion.md)
+- [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Proof depends on
 
@@ -14,7 +14,7 @@ For the quaternion group $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$, the four one-dimensio
 
 ## Expansion
 
-The remaining input for the character calculation is the character table of the quaternion group (Etingof et al., Example 4.8.1).
+Prerequisites to attach: the quaternion group of order eight (Etingof et al., §4.3(3), pp. 65–66) and its character table (Example 4.8.1, p. 75).
 
 ## Sources
 
