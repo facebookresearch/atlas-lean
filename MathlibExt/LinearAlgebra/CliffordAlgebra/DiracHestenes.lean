@@ -223,9 +223,10 @@ linear coordinate system of the even algebra.
 Source: D. Hestenes, *Real Spinor Fields*, J. Math. Phys. 8 (1967), §§2, 4–5, 7–8,
 (2.3)–(2.6), (4.13), (5.1), (7.1)–(7.2), and (8.10), pp. 6, 10, 15, 17–18 of the
 [author’s copy](https://davidhestenes.net/geocalc/pdf/RealSpinorFields.pdf), for the spin
-bivector and the relation between even and matrix spinors. The first-column isomorphism
-and pointwise equivalence for the displayed sign convention are derived here; (5.1) places
-$J$ on the opposite side of the equality without changing its sign. -/
+bivector and the relation between even and matrix spinors.
+The first-column isomorphism and the pointwise equivalence for the displayed equation are
+derived here. Hestenes's (5.1) is equivalent to the displayed equation with $m$ and $e$ replaced
+by $-m$ and $-e$. -/
 theorem dirac_hestenes_equivalence :
     let V := Fin 4 → ℝ
     let Q := QuadraticMap.weightedSumSquares ℝ (![1, -1, -1, -1] : Fin 4 → ℝ)
