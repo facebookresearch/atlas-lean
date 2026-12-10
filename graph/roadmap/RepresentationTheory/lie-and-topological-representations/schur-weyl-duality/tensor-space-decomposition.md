@@ -26,7 +26,7 @@ The nonzero $L_\lambda(V)$ are irreducible $\mathrm{GL}(V)$-representations and 
 
 ## Expansion
 
-Attach the simple-module correspondence in the double centralizer theorem (§5.18, Theorem 5.18.1(iii)) and the classification of the Specht modules (§5.12, Theorem 5.12.2).
+Attach Maschke’s semisimplicity theorem (§4.1, Theorem 4.1.1(i), p. 61), the complex Specht classification and its rational models (§5.12, Theorem 5.12.2 and Corollary 5.12.4, pp. 113–114), and the simple-module correspondence in the double centralizer theorem (§5.18, Theorem 5.18.1(iii), p. 122).
 
 ## Sources
 
