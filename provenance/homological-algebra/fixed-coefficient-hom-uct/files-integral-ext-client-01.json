@@ -58,13 +58,28 @@
   "retained_rational_client": {
     "path": "MathlibExtTest/Algebra/Homology/HomFixedCoefficientRationalTests.lean",
     "module": "MathlibExtTest.Algebra.Homology.HomFixedCoefficientRationalTests",
-    "bytes": 8541,
-    "lines": 202,
-    "sha256": "71e1845e60a9e022a565712a32a1242e10a879759a6bfccc3a2c6a95edca3ab0",
-    "blob_oid": "b8a42e55fd9438bdecb06327867c385c4979d544",
+    "bytes": 18424,
+    "lines": 419,
+    "sha256": "ea653b4320a7e5db807f52676143c176c01de8eac8e44eb5c4cfb1e070fbb5d2",
+    "blob_oid": "0c6bfa4906d94054fda8ead3c0615c08b80cf73e",
     "prior_public_commit": "86bb8d757d48bccb59c4949c0e3389f79ebb0a20",
-    "byte_exact": true,
-    "cases": 9
+    "byte_exact": false,
+    "cases": 21,
+    "original_source_lines": 202,
+    "original_cases": 9,
+    "all_original202_bytes_preserved_by_imports_and_append": true,
+    "new_cases": 12,
+    "new_source_lines": 215,
+    "new_native_import_lines": 2,
+    "source_prior_public_commit": "7518fa6c4e7921e954c8ed4aab39e9b8fbb44d5a",
+    "source_prior_public_blob": "b8a42e55fd9438bdecb06327867c385c4979d544",
+    "source_prior_public_sha256": "71e1845e60a9e022a565712a32a1242e10a879759a6bfccc3a2c6a95edca3ab0",
+    "source_map": "biprod.fst: P + disk(id_Z, degrees 1 and 0) -> P",
+    "nonzero_disk_and_explicit_contraction": true,
+    "projection_quasiIso_and_not_IsIso": true,
+    "injective_Hom_preservation_public_theorem_exercised": true,
+    "retained_degree_one_functional_readback": 1,
+    "no_expected_outcome_hypotheses_or_new_source_premises": true
   },
-  "Native": "PENDING_FOR_INTEGRAL_CLIENT_REPAIR"
+  "Native": "PASS scoped actual public7518 implementation and all24 original cases; new rational disk regression source and receiving head Native PENDING."
 }
