@@ -92,19 +92,23 @@ variable {Ω : Type*}
 /-- The linear damage path `d0 ω + r ω t` in scenario `ω` at time `t : ℝ≥0`. -/
 def linearDamage (d0 r : Ω → ℝ) : Ω → ℝ≥0 → ℝ := fun ω t => d0 ω + r ω * t
 
+/-- The linear damage path `t ↦ d0 ω + r ω t` is continuous in `t`. -/
+private lemma continuous_linearDamage (d0 r : Ω → ℝ) (ω : Ω) : Continuous (linearDamage d0 r ω) :=
+  continuous_const.add (continuous_const.mul NNReal.continuous_coe)
+
+/-- For a rate `r ω ≥ 0`, the linear damage path `t ↦ d0 ω + r ω t` is monotone in `t`. -/
+private lemma monotone_linearDamage {d0 r : Ω → ℝ} {ω : Ω} (hr : 0 ≤ r ω) :
+    Monotone (linearDamage d0 r ω) :=
+  (NNReal.coe_mono.const_mul hr).const_add (d0 ω)
+
 /-- **Linear lifetime.** A component with rate `r ω > 0` below threshold at time zero
 (`d0 ω < D ω`) has the damage lifetime `(D ω - d0 ω) / r ω`. The rate must be positive: for
 `r ω = 0` the threshold is never reached and the lifetime is `⊤`, while the formula would give `0`
 by `x / 0 = 0`. -/
 lemma damageLifetime_linearDamage {d0 r D : Ω → ℝ} {ω : Ω} (hr : 0 < r ω) (hd : d0 ω < D ω) :
     damageLifetime (linearDamage d0 r) D ω = ENNReal.ofReal ((D ω - d0 ω) / r ω) := by
-  have hcont : Continuous (linearDamage d0 r ω) :=
-    continuous_const.add (continuous_const.mul NNReal.continuous_coe)
-  have hmono : Monotone (linearDamage d0 r ω) := by
-    intro a b hab
-    have hab' : (a : ℝ) ≤ b := hab
-    simp only [linearDamage]
-    nlinarith
+  have hcont := continuous_linearDamage d0 r ω
+  have hmono : Monotone (linearDamage d0 r ω) := monotone_linearDamage hr.le
   have hpos : 0 ≤ (D ω - d0 ω) / r ω := div_nonneg (by linarith) hr.le
   have hcoe : (((D ω - d0 ω) / r ω).toNNReal : ℝ) = (D ω - d0 ω) / r ω :=
     Real.coe_toNNReal _ hpos
@@ -132,14 +136,8 @@ lifetime is at most `t` exactly when `D ω ≤ d0 ω + r ω t`. A zero rate is a
 then `0` if `D ω ≤ d0 ω` and `⊤` otherwise. -/
 lemma damageLifetime_linearDamage_le_iff {d0 r D : Ω → ℝ} {ω : Ω} (hr : 0 ≤ r ω) (t : ℝ≥0) :
     damageLifetime (linearDamage d0 r) D ω ≤ t ↔ D ω ≤ d0 ω + r ω * t := by
-  have hcont : Continuous (linearDamage d0 r ω) :=
-    continuous_const.add (continuous_const.mul NNReal.continuous_coe)
-  have hmono : Monotone (linearDamage d0 r ω) := by
-    intro a b hab
-    have hab' : (a : ℝ) ≤ b := hab
-    simp only [linearDamage]
-    nlinarith
-  exact damageLifetime_le_iff (d := linearDamage d0 r) (D := D) (ω := ω) hcont hmono t
+  exact damageLifetime_le_iff (d := linearDamage d0 r) (D := D) (ω := ω)
+    (continuous_linearDamage d0 r ω) (monotone_linearDamage hr) t
 
 /-- The scenarios in which the system with event `S` and linear component damage has failed by
 time `t`: its system lifetime is at most `t`. Any set `S` and rates of any sign are allowed: for
@@ -158,17 +156,11 @@ lemma mem_systemFailureEvent_iff [Fintype Ω] {E : Type*} [Fintype E]
     {S : Set (StatMech.ConfigSpace E)} (hS : StatMech.IsIncreasing S) {d0 r D : E → Ω → ℝ}
     (hr : ∀ i ω, 0 ≤ r i ω) (t : ℝ≥0) (ω : Ω) :
     ω ∈ systemFailureEvent S d0 r D t ↔ (fun i => decide (d0 i ω + r i ω * t < D i ω)) ∉ S := by
-  have hcont : ∀ i ω, Continuous (linearDamage (d0 i) (r i) ω) := fun i ω =>
-    continuous_const.add (continuous_const.mul NNReal.continuous_coe)
-  have hmono : ∀ i ω, Monotone (linearDamage (d0 i) (r i) ω) := by
-    intro i ω a b hab
-    have hab' : (a : ℝ) ≤ b := hab
-    simp only [linearDamage]
-    nlinarith [hr i ω]
   unfold systemFailureEvent
   rw [Finset.mem_filter, ← not_lt,
-    lt_systemLifetime_damage_iff S hS (d := fun i => linearDamage (d0 i) (r i)) (D := D) hcont
-      hmono ω t]
+    lt_systemLifetime_damage_iff S hS (d := fun i => linearDamage (d0 i) (r i)) (D := D)
+      (fun i ω => continuous_linearDamage (d0 i) (r i) ω)
+      (fun i ω => monotone_linearDamage (hr i ω)) ω t]
   simp only [Finset.mem_univ, true_and]
   rfl
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/QuadraticRecurrenceAdditiveBasis.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e50cee8ece005ef35a2fe6dc82aff1dce752aeddbdc38445b1db9de5c40aab44", "rationale": "Move the definitions and refutation of Erdős Problem 1147 from WantedExt to MathlibExt unchanged in name, statement, and docstring; prove the refutation using Konieczny’s Pell argument. Also: credit the prior plby/lean-proofs formalization in the module references. Also: Limit the theorem docstring to the negation of the order-two asymptotic additive basis claim. Also: the docstring of `quadraticRecurrenceSetIsBasisOfOrderTwo_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
-  ]
-}
