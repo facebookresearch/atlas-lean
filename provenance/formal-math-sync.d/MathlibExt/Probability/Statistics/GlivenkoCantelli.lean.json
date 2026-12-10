@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/Statistics/GlivenkoCantelli.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ac9ce4deec47022c78d184b2d4c7b2f70fb2d00fd896859aef943d721fbbc81", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proof refactor — share grid bracketing in Glivenko-Cantelli bound (quality pass); no statement or docstring changes.", "upstream_sha256": "982f3adc25741ea7931334802cc11adf2c9ff15c98430941b03a030aec83eaad"}
+  ]
+}
