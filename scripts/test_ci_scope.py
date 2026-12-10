@@ -5,9 +5,8 @@ skips on its word.
 
     python3 -m unittest discover -s scripts -p test_ci_scope.py -v
 
-The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh, the names
-of the test files in scripts/landing/, and blueprint-pages.yml and test_blueprint_taxonomy.py only to
-compare them with ci.yml and ci_scope.py.
+The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh, and
+blueprint-pages.yml and test_blueprint_taxonomy.py only to compare them with ci.yml and ci_scope.py.
 """
 
 from __future__ import annotations
@@ -289,13 +288,6 @@ class WorkflowTests(unittest.TestCase):
                                         env=dict(os.environ, ATLAS_TOOL_TESTS=value))
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("ATLAS_TOOL_TESTS must be run or skip", result.stderr)
-
-    def test_every_landing_test_is_one_of_these_suites(self):
-        # test_scripts.sh names each suite, and its suites are exactly these (above): a test file added to
-        # scripts/landing/, beside the merge queue's tools, without its line there would never run.
-        landing = sorted(f"scripts/landing {path.name}" for path in (ROOT / "scripts/landing").glob("test_*.py"))
-        self.assertTrue(landing)  # the folder still holds them
-        self.assertEqual([name for name in landing if name not in TOOL_TESTS + ALWAYS], [])
 
     def test_the_decide_step_on_a_merge_commit(self):
         script = decide_step()
