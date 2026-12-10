@@ -47,10 +47,10 @@ For $(2,3)$ one can see noncommutativity in a finite group: $a\mapsto(12)$ and $
 
 ## Proof depends on
 
-- [Fundamental group of the circle](../../algebraic-topology/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
+- [Fundamental group of the circle](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
 - [Fundamental groups under homeomorphism](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homeomorph-at.md)
-- [First homology and the abelianized fundamental group](../../algebraic-topology/hurewicz-theorem/hurewicz-h1-abelianization.md)
+- [First homology and the abelianized fundamental group](../../algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md)
 
 ## Sources
 
