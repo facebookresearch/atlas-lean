@@ -12,10 +12,12 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [Renewal processes](renewal-processes/README.md)
 - [Stationary random functions](stationary-random-functions/README.md)
 
-- [Cluster spacing in Hegselmann–Krause dynamics](cluster-spacing-in-hegselmann-krause-dynamics.md)
+- [From finite Hegselmann–Krause clusters to a stationary renewal model](finite-clusters-and-the-stationary-renewal-hk-model.md)
+- [The strong 2R conjecture for Hegselmann–Krause cluster locations and sizes](strong-2r-conjecture-for-hk-cluster-locations-and-sizes.md)
 
 - [Determinantal and strongly Rayleigh laws](determinantal-and-rayleigh-laws/README.md)
 - [Renewal limits: nonlattice constants versus lattice oscillation](renewal-limits-nonlattice-constants-versus-latti/README.md)
 - [Stationary AR(1) variance](stationary-ar-1-variance/README.md)
 - [The key renewal theorem for an `Exp(1)` tilted law](the-key-renewal-theorem-for-an-exp-1-tilted-law/README.md)
 - [Renewal Observer: Age, Excess, Inspection Bias](renewal-age-and-excess/README.md)
+- [Determinantal spectral processes and Tracy–Widom edge universality](determinantal-spectral-processes/README.md)
