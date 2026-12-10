@@ -7,11 +7,11 @@ u\longmapsto \widehat u,\qquad
 \widehat u(\xi)=(2\pi)^{-n/2}\int_{\mathbb R^n}u(x)e^{-ix\cdot\xi}\,dx,
 $$
 
-is an injective bounded linear map into $C_0(\mathbb R^n)$. Its supremum norm estimate is $\|\widehat u\|_\infty\le (2\pi)^{-n/2}\|u\|_1$.
+is an injective bounded linear map into $C_\infty(\mathbb R^n)$. Its supremum norm estimate is $\|\widehat u\|_\infty\le (2\pi)^{-n/2}\|u\|_1$.
 
 ## Depends on
 
-- [The spaces $C_0^k(\mathbb R^n)$](derivatives-vanishing-at-infinity.md)
+- [The spaces $C_\infty^k(\mathbb R^n)$](derivatives-vanishing-at-infinity.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Fourier integral at an inverse continuous character](../../harmonic-analysis/continuous-character-fourier-integrals/fourier-integral.md)
@@ -28,7 +28,7 @@ is an injective bounded linear map into $C_0(\mathbb R^n)$. Its supremum norm es
 
 ## Expansion
 
-Attach completeness of $C_0(\mathbb R^n)$ in the supremum norm and separation of locally integrable functions by smooth compactly supported tests (Teschl, Problem 7.5, p. 194, and Lemma 0.41, p. 36).
+Attach density of the Schwartz subspace in $L^1$, completeness of $C_\infty$ in the supremum norm, and separation of locally integrable functions by smooth compactly supported tests (Teschl, §7.1, pp. 187, 190–191, Problem 7.5, p. 194, and Lemma 0.41, p. 36).
 
 ## Sources
 

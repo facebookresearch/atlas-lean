@@ -10,12 +10,12 @@ $$
 
 - [The Fourier Sobolev space $H^s(\mathbb R^n)$](sobolev-space-of-real-order.md)
 - [Weighted $L^2$ realization of $H^s(\mathbb R^n)$](weighted-fourier-realization.md)
-- [The spaces $C_0^k(\mathbb R^n)$](derivatives-vanishing-at-infinity.md)
+- [The spaces $C_\infty^k(\mathbb R^n)$](derivatives-vanishing-at-infinity.md)
 - [Hölder continuity](../../partial-differential-equations/singularity-formation-for-the-euler-equations/holder.md)
 
 ## Proof depends on
 
-- [Embedding of $H^s(\mathbb R^n)$ into $C_0^k(\mathbb R^n)$](embedding-into-classical-functions-vanishing-at-infinity.md)
+- [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^k(\mathbb R^n)$](embedding-into-classical-functions-vanishing-at-infinity.md)
 - [Classical derivatives from integrable Fourier moments](classical-derivatives-from-integrable-fourier-moments.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 

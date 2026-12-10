@@ -7,6 +7,7 @@ For each real $s\ge 0$, the complex Schwartz functions on $\mathbb R^n$ form a d
 - [The Fourier Sobolev space $H^s(\mathbb R^n)$](sobolev-space-of-real-order.md)
 - [Weighted $L^2$ realization of $H^s(\mathbb R^n)$](weighted-fourier-realization.md)
 - [Schwartz space](../../distributions/schwartz-space/README.md)
+- [A set is dense iff it meets every nonempty basis element](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
 
 ## Proof depends on
 
@@ -14,6 +15,10 @@ For each real $s\ge 0$, the complex Schwartz functions on $\mathbb R^n$ form a d
 - [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+
+## Expansion
+
+Attach the dense inclusion of Schwartz functions into $L^2(\mathbb R^n,(1+|\xi|^2)^s\,d\xi)$ used by Teschl, §7.2, p. 195.
 
 ## Sources
 
