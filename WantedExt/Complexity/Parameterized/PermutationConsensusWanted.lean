@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.Parameterized.PermutationConsensus
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian
 public import WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted
 
 /-!
@@ -37,10 +38,6 @@ or an output-size bound in the unknown optimum when `d` is larger.
 namespace Cslib.Complexity.PermutationConsensus
 
 open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode)
-
-/-- The fixed slice of BLOCK-INTERCHANGE MEDIAN at three inputs belongs to NP. -/
-public theorem_wanted blockMedianThree_mem_NP :
-    language (.moves .blockInterchange) .median (some 3) ∈ NP
 
 /-- SAT reduces to BLOCK-INTERCHANGE MEDIAN already on its three-input slice. Together
 with membership this is NP-completeness, and a fixed NP-hard slice witnesses para-NP-hardness
