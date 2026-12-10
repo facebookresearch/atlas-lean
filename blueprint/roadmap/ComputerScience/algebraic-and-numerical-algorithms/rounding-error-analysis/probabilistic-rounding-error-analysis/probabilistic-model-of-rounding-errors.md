@@ -4,7 +4,9 @@ In the standard model of floating-point arithmetic each elementary operation sat
 
 The model is not always realistic: some $\delta$ are necessarily zero (exact operations), repeated operand pairs repeat the same $\delta$, and an operand computed earlier makes the new $\delta$ depend on earlier ones.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The relative error bound](../../floating-point-rounding/abs-fl-sub-le.md)
 
