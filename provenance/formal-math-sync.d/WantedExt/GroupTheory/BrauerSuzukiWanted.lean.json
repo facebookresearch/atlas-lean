@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/BrauerSuzukiWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1348f905ec843fa94160cdbee69bc109888994fe4493d614087b48077971eb8d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: prove the conjugation identity in oddCore_normal with simp only [mul_assoc, inv_mul_cancel_left] instead of group, so no public constant names a private auxiliary proof.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "fe99f63cc57c8fcba04f55af813c11765772ff4a15543c8191adaeb80204765c"}
+  ]
+}
