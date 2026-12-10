@@ -158,19 +158,19 @@ theorem payment_add_othersWelfare_le {f : (ι → A → ℝ) → A} {p : (ι →
   rw [hpv, hpw]
   linarith
 
-/-- **Green–Laffont uniqueness of Groves payments.** Let finitely many agents `i` report
-valuations `v i : A → ℝ` of a set `A` of alternatives, any real functions, to a direct mechanism
-with quasilinear utilities that chooses the alternative `f v` and charges agent `i` the payment
-`p v i` for the report profile `v`. If `f v` maximizes the reported welfare `∑ i, v i a` over the
-alternatives `a` for every profile `v`, and the mechanism is dominant-strategy incentive
+/-- **Green–Laffont uniqueness of Groves payments.** Let finitely many agents $i$ report valuations
+$v_i : A \to \mathbb{R}$ of a set $A$ of alternatives, any real functions, to a direct mechanism
+with quasilinear utilities that chooses the alternative $f(v)$ and charges agent $i$ the payment
+$p_i(v)$ for the report profile $v$. If $f(v)$ maximizes the reported welfare $\sum_i v_i(a)$ over
+the alternatives $a$ for every profile $v$, and the mechanism is dominant-strategy incentive
 compatible (no agent gains by misreporting its valuation, whatever the others report), then its
-payments are Groves payments: there are terms `h i v`, each unchanged when agent `i` alone changes
-its report, with `p v i = h i v - ∑_{j ≠ i} v j (f v)` for every profile `v` and agent `i`.
+payments are Groves payments: there are terms $h_i(v)$, each unchanged when agent $i$ alone changes
+its report, with $p_i(v)=h_i(v)-\sum_{j\ne i}v_j(f(v))$ for every profile $v$ and agent $i$.
 
 Source's version: Nisan derives it from his Theorem 1.37 for valuation domains that are connected
 sets of real functions on a finite set of alternatives; here the domain is that of all real
-functions on the alternatives, and the proof uses no connectedness. The hypothesis that `f v`
-maximizes the welfare for every profile `v` can hold only when there are finitely many
+functions on the alternatives, and the proof uses no connectedness. The hypothesis that $f(v)$
+maximizes the welfare for every profile $v$ can hold only when there are finitely many
 alternatives or no agents, as a valuation unbounded above has no welfare-maximizing alternative,
 so the statement is Nisan's for the domain of all valuations.
 
@@ -321,13 +321,13 @@ theorem isDominantStrategyIncentiveCompatible_add {f : (∀ i, D i) → A}
   linarith
 
 omit [Fintype ι] in
-/-- **Uniqueness of payments on convex domains.** Let finitely many agents `i` report valuations
-from domains `D i`, convex sets of real functions on a set `A` of alternatives, to a direct
-mechanism with quasilinear utilities that chooses the alternative `f b` for the report profile
-`b`, and let the payments `p` make it dominant-strategy incentive compatible. Then the payments
-`q` make it dominant-strategy incentive compatible if and only if there are terms `h i b`, each
-unchanged when agent `i` alone changes its report, with `q b i = p b i + h i b` for every profile
-`b` and agent `i`.
+/-- **Uniqueness of payments on convex domains.** Let agents $i$ report valuations
+from domains $D_i$, convex sets of real functions on a set $A$ of alternatives, to a direct
+mechanism with quasilinear utilities that chooses the alternative $f(b)$ for the report profile
+$b$, and let the payments $p$ make it dominant-strategy incentive compatible. Then the payments
+$q$ make it dominant-strategy incentive compatible if and only if there are terms $h_i(b)$, each
+unchanged when agent $i$ alone changes its report, with $q_i(b)=p_i(b)+h_i(b)$ for every profile
+$b$ and agent $i$.
 
 Source: derived here. N. Nisan, "Introduction to mechanism design (for computer scientists)",
 in *Algorithmic Game Theory*, Cambridge University Press, 2007, read in the author's version,
@@ -370,14 +370,14 @@ theorem isDominantStrategyIncentiveCompatible_iff_exists_eq_add_of_convex
   simp only [hZ0, hZ1] at key
   exact key
 
-/-- **Groves payments on convex domains.** Let finitely many agents `i` report valuations from
-domains `D i`, convex sets of real functions on a set `A` of alternatives, to a direct mechanism
-with quasilinear utilities that chooses the alternative `f b` and charges agent `i` the payment
-`p b i` for the report profile `b`. If `f b` maximizes the reported welfare `∑ i, b i a` over the
-alternatives `a` for every profile `b`, and the mechanism is dominant-strategy incentive
-compatible, then its payments are Groves payments: there are terms `h i b`, each unchanged when
-agent `i` alone changes its report, with `p b i = h i b - ∑_{j ≠ i} b j (f b)` for every profile
-`b` and agent `i`.
+/-- **Groves payments on convex domains.** Let finitely many agents $i$ report valuations from
+domains $D_i$, convex sets of real functions on a set $A$ of alternatives, to a direct mechanism
+with quasilinear utilities that chooses the alternative $f(b)$ and charges agent $i$ the payment
+$p_i(b)$ for the report profile $b$. If $f(b)$ maximizes the reported welfare $\sum_i b_i(a)$ over
+the alternatives $a$ for every profile $b$, and the mechanism is dominant-strategy incentive
+compatible, then its payments are Groves payments: there are terms $h_i(b)$, each unchanged when
+agent $i$ alone changes its report, with $p_i(b)=h_i(b)-\sum_{j\ne i}b_j(f(b))$ for every profile
+$b$ and agent $i$.
 
 Source: derived here. N. Nisan, "Introduction to mechanism design (for computer scientists)",
 in *Algorithmic Game Theory*, Cambridge University Press, 2007, read in the author's version,
@@ -399,14 +399,14 @@ section Connected
 variable [Finite A]
 
 omit [Fintype ι] in
-/-- **Uniqueness of payments on connected domains.** Let finitely many agents `i` report
-valuations from domains `D i`, preconnected sets (connected or empty) of real functions on a
-finite set `A` of alternatives, with the usual topology of the real functions on `A`, to a direct
-mechanism with quasilinear utilities that chooses the alternative `f b` for the report profile
-`b`, and let the payments `p` make it dominant-strategy incentive compatible. Then the payments
-`q` make it dominant-strategy incentive compatible if and only if there are terms `h i b`, each
-unchanged when agent `i` alone changes its report, with `q b i = p b i + h i b` for every profile
-`b` and agent `i`.
+/-- **Uniqueness of payments on connected domains.** Let agents $i$ report
+valuations from domains $D_i$, preconnected sets (connected or empty) of real functions on a
+finite set $A$ of alternatives, with the usual topology of the real functions on $A$, to a direct
+mechanism with quasilinear utilities that chooses the alternative $f(b)$ for the report profile
+$b$, and let the payments $p$ make it dominant-strategy incentive compatible. Then the payments
+$q$ make it dominant-strategy incentive compatible if and only if there are terms $h_i(b)$, each
+unchanged when agent $i$ alone changes its report, with $q_i(b)=p_i(b)+h_i(b)$ for every profile
+$b$ and agent $i$.
 
 Source's version: Nisan states it for domains that are connected sets in the usual metric of the
 Euclidean space; here they are preconnected, so possibly empty.
@@ -461,15 +461,14 @@ theorem isDominantStrategyIncentiveCompatible_iff_exists_eq_add
   · exact Set.Icc_infinite hlt (hfin.subset (intermediate_value_univ w (b i) hlip.continuous))
   · exact Set.Icc_infinite hlt (hfin.subset (intermediate_value_univ (b i) w hlip.continuous))
 
-/-- **Groves payments on connected domains.** Let finitely many agents `i` report valuations from
-domains `D i`, preconnected sets (connected or empty) of real functions on a finite set `A` of
-alternatives, with the usual topology of the real functions on `A`, to a direct mechanism with
-quasilinear utilities that chooses the alternative `f b` and charges agent `i` the payment
-`p b i` for the report profile `b`. If `f b` maximizes the reported welfare `∑ i, b i a` over the
-alternatives `a` for every profile `b`, and the mechanism is dominant-strategy incentive
-compatible, then its payments are Groves payments: there are terms `h i b`, each unchanged when
-agent `i` alone changes its report, with `p b i = h i b - ∑_{j ≠ i} b j (f b)` for every profile
-`b` and agent `i`.
+/-- **Groves payments on connected domains.** Let finitely many agents $i$ report valuations from
+domains $D_i$, preconnected sets (connected or empty) of real functions on a finite set $A$ of
+alternatives, with the usual topology of the real functions on $A$, to a direct mechanism with
+quasilinear utilities that chooses the alternative $f(b)$ and charges agent $i$ the payment $p_i(b)$
+for the report profile $b$. If $f(b)$ maximizes the reported welfare $\sum_i b_i(a)$ over the
+alternatives $a$ for every profile $b$, and the mechanism is dominant-strategy incentive compatible,
+then its payments are Groves payments: there are terms $h_i(b)$, each unchanged when agent $i$ alone
+changes its report, with $p_i(b)=h_i(b)-\sum_{j\ne i}b_j(f(b))$ for every profile $b$ and agent $i$.
 
 Source's version: Nisan states it for domains that are connected sets in the usual metric of the
 Euclidean space; here they are preconnected, so possibly empty.
@@ -495,12 +494,12 @@ end Domains
 /-! ### A disconnected domain -/
 
 /-- **Connectedness is necessary for the uniqueness of Groves payments.** For any nonempty finite
-set of agents `i` and two alternatives, there are a valuation domain `D`, a set of real functions
-on the alternatives that is not preconnected, an outcome rule `f` choosing for every report
-profile `b` from `D` an alternative of largest reported welfare `∑ i, b i a`, and payments `p` that
-make the direct mechanism with quasilinear utilities dominant-strategy incentive compatible, such
-that there are no terms `h i b`, each unchanged when agent `i` alone changes its report, with
-`p b i = h i b - ∑_{j ≠ i} b j (f b)` for every profile `b` and agent `i`.
+set of agents $i$ and two alternatives, there are a valuation domain $D$, a set of real functions on
+the alternatives that is not preconnected, an outcome rule $f$ choosing for every report profile $b$
+from $D$ an alternative of largest reported welfare $\sum_i b_i(a)$, and payments $p$ that make the
+direct mechanism with quasilinear utilities dominant-strategy incentive compatible, such that there
+are no terms $h_i(b)$, each unchanged when agent $i$ alone changes its report, with
+$p_i(b)=h_i(b)-\sum_{j\ne i}b_j(f(b))$ for every profile $b$ and agent $i$.
 
 Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in *Algorithmic
 Game Theory*, Cambridge University Press, 2007, read in the author's version, whose numbering is
