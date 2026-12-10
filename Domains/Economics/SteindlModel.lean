@@ -77,7 +77,7 @@ section Stationary
 open ProbabilityTheory
 
 -- The exponential density on the nonnegative reals.
-theorem exponentialPDFReal_eq {r x : ℝ} (hx : 0 ≤ x) :
+private theorem exponentialPDFReal_eq {r x : ℝ} (hx : 0 ≤ x) :
     exponentialPDFReal r x = r * exp (-(r * x)) := by
   simp [exponentialPDFReal, gammaPDFReal, hx]
 

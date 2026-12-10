@@ -55,11 +55,11 @@ Then:
    does not change in finite time.
 
 Source's version: Gabaix, Lasry, Lions and Moll state, as Lemma 1, that the solution of their
-forward equation (5) with $\sigma = 0$ from $p_0$ is given by (23), which is the function of item
-1, with the first branch on $x \le \mu t$. They describe the traveling discontinuity after it: at
-a given $x$, the local power law exponent does not move before time $x/\mu$ and then jumps to its
-stationary value, and the asymptotic exponent takes an infinite time to converge. The proofs are
-derived here.
+forward equation (5) with $\sigma = 0$ from $p_0$ is given by (23), which is the function of item 1,
+with the first branch on $x \le \mu t$. They describe the traveling discontinuity after it: at a
+given $x$, the local power law exponent does not move before time $x/\mu$ and then jumps to its
+stationary value, and the asymptotic exponent does not reach its stationary value in finite time.
+The proofs are derived here.
 
 Source: X. Gabaix, J.-M. Lasry, P.-L. Lions and B. Moll, "The dynamics of inequality",
 *Econometrica* 84(6) (2016), 2071–2111 (the published version, the version read): Section 4.2.3,
@@ -77,6 +77,9 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
       ∀ t, 0 ≤ t → Tendsto (fun x => -deriv (fun x' => log (p x' t)) x) atTop (𝓝 ζ₀) := by
   have hζ : 0 < δ / μ := div_pos hδ hμ
   have hδμ : δ / μ * μ = δ := div_mul_cancel₀ δ hμ.ne'
+  -- the exponential density on the nonnegative reals
+  have hpdf : ∀ {r x : ℝ}, 0 ≤ x → exponentialPDFReal r x = r * exp (-(r * x)) := fun hx => by
+    simp [exponentialPDFReal, gammaPDFReal, hx]
   -- the initial density
   have hdens : (∀ x, 0 ≤ x → 0 ≤ exponentialPDFReal ζ₀ x) ∧
       IntegrableOn (exponentialPDFReal ζ₀) (Ici 0) ∧ ∫ x in Ici 0, exponentialPDFReal ζ₀ x = 1 := by
@@ -90,7 +93,7 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
     · positivity
   · -- the initial condition
     have hx' : ¬ x ≤ 0 := not_le.2 hx
-    simp only [mul_zero, add_zero, hx', ↓reduceIte, exponentialPDFReal_eq hx.le]
+    simp only [mul_zero, add_zero, hx', ↓reduceIte, hpdf hx.le]
   · -- the reset flow
     have h0 : (0 : ℝ) ≤ μ * t := (mul_pos hμ ht).le
     simp only [h0, ↓reduceIte, mul_zero, neg_zero, exp_zero, mul_one]
@@ -132,7 +135,7 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
     intro x t ht hxt
     have hx' : 0 < x - μ * t := sub_pos.2 hxt
     have h := htrans (x - μ * t) hx'.le 0 le_rfl t ht
-    rw [sub_add_cancel, zero_add, hinit _ hx', exponentialPDFReal_eq hx'.le] at h
+    rw [sub_add_cancel, zero_add, hinit _ hx', hpdf hx'.le] at h
     rw [h]
     have e : -(ζ₀ * x) + (ζ₀ - δ / μ) * μ * t = -δ * t + -(ζ₀ * (x - μ * t)) := by
       have : (ζ₀ - δ / μ) * μ * t = ζ₀ * μ * t - δ * t := by
@@ -164,7 +167,7 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
   · have hxt : x < μ * t := by
       rw [div_lt_iff₀ hμ] at ht
       linarith
-    rw [hbehind x t hx.le hxt, exponentialPDFReal_eq hx.le]
+    rw [hbehind x t hx.le hxt, hpdf hx.le]
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_gt_atTop (μ * t)] with x hx
     exact (hexp_ahead x t ht hx).symm

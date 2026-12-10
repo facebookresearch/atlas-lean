@@ -61,7 +61,8 @@ theorem isTransition_variant : IsTransition 2 1 (exponentialPDFReal 1) fun x t =
     · positivity
     · positivity
   · have hx' : ¬ x < 0 := not_lt.2 hx.le
-    simp only [mul_zero, add_zero, hx', ↓reduceIte, exponentialPDFReal_eq hx.le]
+    simp only [mul_zero, add_zero, hx', ↓reduceIte]
+    simp [exponentialPDFReal, gammaPDFReal, hx.le]
   · have h0 : (0 : ℝ) < 2 * t := by positivity
     simp only [h0, ↓reduceIte, mul_zero, neg_zero, exp_zero]
     norm_num
