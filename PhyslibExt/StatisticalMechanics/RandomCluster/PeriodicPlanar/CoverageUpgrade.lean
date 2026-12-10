@@ -67,34 +67,6 @@ variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 
 /-! ## A. Finite energy and infinite clusters -/
 
-lemma PeriodicGraph.percolationEvent_pos_of_vertex_cluster_infinite_pos
-    (P : PeriodicGraph V) (hconn : P.graph.Connected)
-    (mu : Measure (ConfigSpace (Sym2 V)))
-    (hfe : HasFiniteEnergy mu) (x : V)
-    (hx : 0 < mu {omega | (P.cluster omega x).Infinite}) :
-    0 < mu P.percolationEvent := by
-  obtain ⟨F, hF⟩ := P.exists_forceOpen_walk hconn P.root x
-  have hsub : {omega | (P.cluster omega x).Infinite} ⊆
-      forceOpenFinset F ⁻¹' P.percolationEvent := by
-    intro omega hinfinite
-    change (P.cluster (forceOpenFinset F omega) P.root).Infinite
-    rw [P.cluster_eq_of_reachable (forceOpenFinset F omega) (hF omega)]
-    exact hinfinite.mono
-      (P.cluster_mono (forceOpenFinset_le F omega) x)
-  by_contra hnot
-  have hrootzero : mu P.percolationEvent = 0 :=
-    le_antisymm (not_lt.mp hnot) bot_le
-  have hmapzero : (mu.map (forceOpenFinset F)) P.percolationEvent = 0 :=
-    hfe F hrootzero
-  rw [Measure.map_apply (measurable_forceOpenFinset F)
-    (PeriodicPlanarDualPair.percolationEvent_measurableSet P)] at hmapzero
-  have hle :
-      mu {omega | (P.cluster omega x).Infinite} ≤
-        mu (forceOpenFinset F ⁻¹' P.percolationEvent) :=
-    measure_mono hsub
-  rw [hmapzero] at hle
-  exact (not_lt_of_ge hle) hx
-
 lemma PeriodicGraph.clusterInfinite_pos_of_clusterInfinite_pos
     (P : PeriodicGraph V) (hconn : P.graph.Connected)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -125,6 +97,14 @@ lemma PeriodicGraph.clusterInfinite_pos_of_clusterInfinite_pos
     measure_mono hsub
   rw [hmapzero] at hle
   exact (not_lt_of_ge hle) hx
+
+lemma PeriodicGraph.percolationEvent_pos_of_vertex_cluster_infinite_pos
+    (P : PeriodicGraph V) (hconn : P.graph.Connected)
+    (mu : Measure (ConfigSpace (Sym2 V)))
+    (hfe : HasFiniteEnergy mu) (x : V)
+    (hx : 0 < mu {omega | (P.cluster omega x).Infinite}) :
+    0 < mu P.percolationEvent := by
+  exact P.clusterInfinite_pos_of_clusterInfinite_pos hconn mu hfe x P.root hx
 
 lemma PeriodicGraph.clusterInfinite_real_pos_iff
     (P : PeriodicGraph V) (hconn : P.graph.Connected)

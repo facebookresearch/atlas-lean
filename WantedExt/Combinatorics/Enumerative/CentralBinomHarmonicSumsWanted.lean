@@ -13,6 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.RingTheory.Binomial
 public import MathlibExt.Combinatorics.Enumerative.BinomialHarmonicStirling
+public import MathlibExt.Combinatorics.Enumerative.OddHarmonicBinomialConvolution
+public import MathlibExt.Combinatorics.Enumerative.OddHarmonicRStirlingSum
 public import MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicSums
 public import MathlibExt.Combinatorics.Enumerative.RStirlingSecond
@@ -71,89 +73,6 @@ public theorem_wanted centralBinomPowSum_oddHarmonic_recursion (n : ℕ) :
               ((r.choose (j + 1) : ℕ) : ℚ) * (-1) ^ (j + 1) *
                 centralBinomPowSum oddHarmonic (r - j) n
 
-
-/-- **Central binomial sums weighted by $1 - O_{k-1}$, in r-Stirling form.** Let
-$O_m = \sum_{j=1}^{m} \frac{1}{2j-1}$ be the odd harmonic numbers (so $O_0 = 0$) and let
-${a \brace b}_c$ denote the r-Stirling numbers of the second kind. For all natural numbers $n$ and
-$r$,
-$$\sum_{k=1}^{n} \frac{k^r \binom{2k}{k}}{4^k (2k-1)} (1 - O_{k-1}) =
-\frac{\binom{2n}{n}}{4^n} \sum_{k=0}^{\min(r,n)} (-1)^k k! {r+n-k \brace n}_{n-k}
-\binom{n}{k} \frac{4^k}{\binom{2k}{k}} (O_n - O_k),$$
-and in particular
-$$\sum_{k=1}^{n} \frac{\binom{2k}{k}}{4^k (2k-1)} (1 - O_{k-1}) = \frac{\binom{2n}{n}}{4^n} O_n.$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 3 (`integers-2026-A109-prop-3`). -/
-public theorem_wanted sum_centralBinom_one_sub_oddHarmonic_eq_rStirling (n r : ℕ) :
-    ∑ k ∈ Icc 1 n, 1 / (4 ^ k * (2 * (k : ℚ) - 1)) * (k : ℚ) ^ r * (k.centralBinom : ℚ) *
-          (1 - oddHarmonic (k - 1)) =
-        (n.centralBinom : ℚ) / 4 ^ n * ∑ k ∈ range (min r n + 1),
-          (-1) ^ k * k.factorial * (rStirlingSecond (r + (n - k)) n (n - k) : ℚ) *
-            (n.choose k : ℚ) * 4 ^ k /
-            (k.centralBinom : ℚ) * (oddHarmonic n - oddHarmonic k) ∧
-      ∑ k ∈ Icc 1 n, 1 / (4 ^ k * (2 * (k : ℚ) - 1)) * (k.centralBinom : ℚ) *
-          (1 - oddHarmonic (k - 1)) =
-        (n.centralBinom : ℚ) / 4 ^ n * oddHarmonic n
-
-/-- **Power-weighted convolution of $4^k$ with $\binom{2m}{m} (1 - O_{m-1})/(2m-1)$.** Let
-$O_m = \sum_{j=1}^{m} \frac{1}{2j-1}$ be the odd harmonic numbers (so $O_0 = 0$) and let
-${r \brace k}$ denote the Stirling numbers of the second kind. For all natural numbers $n$ and $r$
-(with $0^0 = 1$),
-$$\sum_{k=0}^{n-1} \frac{4^k}{2(n-k)-1} \binom{2(n-k)}{n-k} k^r (1 - O_{n-k-1}) =
-\binom{2n}{n} \sum_{k=0}^{r} \frac{4^k}{\binom{2k}{k}} k! {r \brace k} \binom{n}{k}
-(O_n - O_k).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 5 (`integers-2026-A109-prop-5`). -/
-public theorem_wanted sum_four_pow_centralBinom_one_sub_oddHarmonic_eq_stirling (n r : ℕ) :
-    ∑ k ∈ range n, 4 ^ k / (2 * ((n - k : ℕ) : ℚ) - 1) * ((n - k).centralBinom : ℚ) *
-        (k : ℚ) ^ r * (1 - oddHarmonic (n - k - 1)) =
-      (n.centralBinom : ℚ) * ∑ k ∈ range (r + 1),
-        4 ^ k / (k.centralBinom : ℚ) * k.factorial * (Nat.stirlingSecond r k : ℚ) *
-          (n.choose k : ℚ) * (oddHarmonic n - oddHarmonic k)
-
-/-- **Alternating reciprocal central binomial sum with $O_{n+1} - O_{k+1}$.** Let
-$O_m = \sum_{j=1}^{m} \frac{1}{2j-1}$ be the odd harmonic numbers (so $O_0 = 0$) and let
-${r \brace k}$ denote the Stirling numbers of the second kind. For all natural numbers $n$ and $r$
-(with $0^0 = 1$),
-$$\sum_{k=0}^{n} \frac{(-1)^k}{2k+1} \binom{n}{k} \frac{4^k}{\binom{2k}{k}} k^r
-(O_{n+1} - O_{k+1}) =
-\frac{1}{(2n+1)\binom{2n}{n}} \sum_{k=0}^{\min(r,n)} (-1)^k k! {r \brace k} 4^k
-\binom{2(n-k)}{n-k} O_{n-k}.$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 6 (`integers-2026-A109-prop-6`). -/
-public theorem_wanted sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling (n r : ℕ) :
-    ∑ k ∈ range (n + 1), (-1) ^ k / (2 * (k : ℚ) + 1) * (n.choose k : ℚ) * 4 ^ k /
-        (k.centralBinom : ℚ) * (k : ℚ) ^ r * (oddHarmonic (n + 1) - oddHarmonic (k + 1)) =
-      1 / ((2 * n + 1) * (n.centralBinom : ℚ)) * ∑ k ∈ range (min r n + 1),
-        (-1) ^ k * k.factorial * (Nat.stirlingSecond r k : ℚ) * 4 ^ k *
-          ((n - k).centralBinom : ℚ) * oddHarmonic (n - k)
-
-/-- **Alternating reciprocal central binomial sum with $O_n - O_k$.** Let
-$O_m = \sum_{j=1}^{m} \frac{1}{2j-1}$ be the odd harmonic numbers (so $O_0 = 0$) and let
-${r \brace k}$ denote the Stirling numbers of the second kind. For all natural numbers $n$ and $r$
-(with $0^0 = 1$),
-$$\sum_{k=0}^{n} (-1)^k \binom{n}{k} \frac{4^k}{\binom{2k}{k}} k^r (O_n - O_k) =
-\frac{1}{\binom{2n}{n}} \sum_{k=0}^{\min(r,\, n-1)} \frac{(-1)^k}{2(n-k)-1}\, k! {r \brace k}
-4^k \binom{2(n-k)}{n-k} (1 - O_{n-k-1}),$$
-where the right-hand sum is empty when $n = 0$.
-
-The paper's right-hand sum runs over all $k \le r$; its term $k = n$ vanishes there because
-$1 - O_{-1} = 0$, so it is dropped here.
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 7 (`integers-2026-A109-prop-7`). -/
-public theorem_wanted sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling (n r : ℕ) :
-    ∑ k ∈ range (n + 1), (-1) ^ k * (n.choose k : ℚ) * 4 ^ k / (k.centralBinom : ℚ) *
-        (k : ℚ) ^ r * (oddHarmonic n - oddHarmonic k) =
-      1 / (n.centralBinom : ℚ) * ∑ k ∈ range (min (r + 1) n),
-        (-1) ^ k / (2 * ((n - k : ℕ) : ℚ) - 1) * k.factorial * (Nat.stirlingSecond r k : ℚ) *
-          4 ^ k * ((n - k).centralBinom : ℚ) * (1 - oddHarmonic (n - k - 1))
 
 end
 

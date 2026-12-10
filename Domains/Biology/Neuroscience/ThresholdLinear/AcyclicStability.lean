@@ -317,6 +317,33 @@ theorem signed_acyclic_network (hg : G.IsAcyclic) (inh : V → Bool)
     exact h ((signedWeights_ne_zero_iff G inh w hw i j).mp hn)
   exact ⟨forward_wellposed hg hs b, acyclic_stability hg hs b⟩
 
+/-- **Unique globally asymptotically stable fixed point of an acyclic
+threshold-linear network** (Zang-Liu-Helson-Kumar 2024, Theorem 1: "If `G`
+contains no directed cycle, then for any positive weights and any inputs `b`,
+`TLN(W, b)` has a unique globally asymptotically stable fixed point"). On a
+finite vertex type `V` (the source's nodes `[n] = {1, …, n}`) with an acyclic
+digraph `G`, give every edge `j → i` a strictly positive magnitude `w i j`,
+signed by its source `j` (`-w i j` when `j` is inhibitory, `+w i j` otherwise;
+`W = signedWeights G inhibitory w`, zero off `G`). For any constant real bias
+`b`, the unit-leak threshold-linear field `field` has exactly one zero `e`, and
+`e` is globally asymptotically stable (`GloballyStableEquilibrium`: a field
+zero, Lyapunov stable, and attracting every forward solution from every real
+initial state). In particular, convergence of every trajectory to a single
+fixed point leaves no room for sustained oscillations, whatever the signs and
+strengths of the connections.
+
+Source: J. Zang, S. Liu, P. Helson and A. Kumar, "Structural constraints on the
+emergence of oscillations in multi-population neural networks", eLife 13 (2024)
+RP88777, equation (1) and Theorem 1 with its proof,
+https://doi.org/10.7554/eLife.88777, PMCID PMC10937037. -/
+theorem unique_globally_stable_fixed_point
+    {V : Type*} [Fintype V] (G : Digraph V) (hg : G.IsAcyclic)
+    (inhibitory : V → Bool) (w : Matrix V V ℝ)
+    (hw : ∀ i j, G.Adj j i → 0 < w i j) (b : V → ℝ) :
+    let W := signedWeights G inhibitory w
+    ∃ e, GloballyStableEquilibrium W b e ∧ ∀ z, field W b z = 0 → z = e :=
+  (signed_acyclic_network hg inhibitory w hw b).2
+
 /-- A forward solution on a finite acyclic graph with constant bias and real weights zero
 off its edges, repeating after a fixed positive time at *every nonnegative time*, is constant
 on the forward half-line. Convergence alone does not rule out a nonmonotone transient. -/

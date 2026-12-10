@@ -1,10 +1,17 @@
 # QIP = PSPACE via Matrix Multiplicative Weights
 
+- [Normalized matrix multiplicative weights iterate](iterate.md)
 - [Regret bound for the matrix multiplicative weights update](matrix-multiplicative-weights-regret-bound.md)
 - [Message-bounded quantum interactive proof classes QIP(m)](message-bounded-quantum-interactive-proof-classes.md)
+- [Polynomial-space computable functions](poly-space-computable.md)
+- [Polynomial-space uniform circuit families](poly-space-uniform-circuit-family.md)
 - [The class NC(poly) of polynomial-depth bounded fan-in circuit families](polynomial-depth-circuit-class-nc-poly.md)
+- [Membership in NC(poly)](mem-ncpoly.md)
 - [Kitaev-Watrous: quantum interactive proofs parallelize to three messages](kitaev-watrous-three-message-parallelization.md)
 - [Quantum Merlin-Arthur-Merlin games (QMAM)](quantum-merlin-arthur-merlin-games.md)
+- [Is Space Constructible](is-space-constructible.md)
+- [Space Uniform Circuit Family](space-uniform-circuit-family.md)
+- [Uniform Space Depth](uniform-space-depth.md)
 - [Borodin: NC(poly) = PSPACE](borodin-polynomial-depth-equals-polynomial-space.md)
 - [Matrix exponentials of exponential-dimension matrices in polynomial depth](matrix-exponentials-in-polynomial-depth.md)
 - [Marriott-Watrous: QIP equals QMAM](marriott-watrous-qip-equals-qmam.md)

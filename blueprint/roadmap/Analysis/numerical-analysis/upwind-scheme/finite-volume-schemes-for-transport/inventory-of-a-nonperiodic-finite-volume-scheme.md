@@ -13,9 +13,9 @@ $\Delta x_i u_i^+ = \Delta x_i u_i + \Delta t\,\bigl(-(F_{i+1} - F_i) + \Delta x
 unequal cells.
 Convergence is outside this result.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite-volume ledger with wells](../../../../EarthScience/hydrology-and-surface-processes/part-02/radial-flow-to-wells-well-sources-and-fractional/stock-add-mul-well-cell-rate.md)
 

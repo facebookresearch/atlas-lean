@@ -6,6 +6,7 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Gillespie direct method (stochastic simulation algorithm)](gillespie-direct-method.md)
 - [Gillespie propensities and the mass-action Markov chain of a reaction network](remaining-clauses-of-stochastic-chemical-reaction-networks.md)
 - [Intrinsic and extrinsic gene expression noise](intrinsic-and-extrinsic-gene-expression-noise/README.md)
+- [Stochastic simulation algorithms](stochastic-simulation-algorithms/README.md)
 - [Linear noise approximation](linear-noise-approximation/README.md)
 - [Multistage Michaelis–Menten kinetics](multistage-michaelis-menten-kinetics/README.md)
 - [Reaction networks in interacting compartments](reaction-networks-in-interacting-compartments/README.md)
