@@ -16,8 +16,8 @@ import CSLibExt.Computability.Automata.Register.NestedEqualityComplexity
 
 Unit tests exercising `splitSupportBound_eq_sum`, `nestedDetRegisterBound_le_singlyExp`,
 `nestedUniversalBoundNum_le_singlyExp`, `nestedDetStateBound_le_doublyExp`,
-`exists_singlyExp_dra_nestedEq`, `DclSystem.hasSubsupports_of_chainLeaf`,
-`hasSubsupports_hierEqStructure_of_dcl`, and `nra_and_coNra_imp_dra_hierEq_diagonal`.
+`exists_singlyExp_dra_nestedEq`, `hasSubsupports_hierEqStructure`, and
+`nra_and_coNra_imp_dra_hierEq`.
 -/
 
 namespace Cslib.Automata.Register.NestedEqualityImprovementsTests
@@ -40,7 +40,7 @@ example (q₁ r₁ q₂ r₂ : ℕ) :
    nestedUniversalBoundNum_le_singlyExp q₁ r₁,
    nestedDetStateBound_le_doublyExp q₁ r₁ q₂ r₂⟩
 
-/-- Short diagonal-subgroup determinization proof, chain-leaf geometric subsupports, and vector-space
+/-- Subsupports and `NRA ∩ co-NRA ⊆ DRA` for hierarchical equality atoms, and vector-space
 failure of bounded real subsupports. -/
 example (L : Language (Bool × HierAtom ℕ 3))
     (hL : IsNRARecognizable (hierEqStructure ℕ 3) L)
@@ -49,8 +49,8 @@ example (L : Language (Bool × HierAtom ℕ 3))
       (IsDRARecognizable (hierEqStructure ℕ 3) L ∧
         IsDRARecognizable (hierEqStructure ℕ 3) Lᶜ) ∧
       ¬ HasBoundedSubsupports (RelAut vecF2Structure) (ℕ →₀ ZMod 2) :=
-  ⟨hasSubsupports_hierEqStructure_of_dcl ℕ 3,
-   nra_and_coNra_imp_dra_hierEq_diagonal hL hLc,
+  ⟨hasSubsupports_hierEqStructure ℕ 3,
+   nra_and_coNra_imp_dra_hierEq hL hLc,
    not_hasBoundedSubsupports_vecF2Structure⟩
 
 /-- Regression check matching printed expanded polynomials against `nested*Exponent` definitions. -/
