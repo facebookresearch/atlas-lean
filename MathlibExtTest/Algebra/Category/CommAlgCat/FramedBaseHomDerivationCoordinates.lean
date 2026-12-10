@@ -109,27 +109,27 @@ theorem coefficient_not_flat : ¬ Module.Flat ↥S₁ R.carrier := by
 abbrev reference : BaseHom baseMap (𝟙 R) e₁ e₀ := e₀.basePullbackToOriginal baseMap
 
 /-- A compatible pair with new base coordinate X and original target-algebra coordinate zero. -/
-def variable : ↥e₁.E := e₀.basePullbackMk baseMap (0 : ↥e₀.E) Polynomial.X (by
+def «variable» : ↥e₁.E := e₀.basePullbackMk baseMap (0 : ↥e₀.E) Polynomial.X (by
   change (0 : ZMod 2) = Polynomial.aeval (0 : ZMod 2) Polynomial.X
   simp)
 
 /-- The actual source projection retains the indeterminate. -/
-theorem variable_proj : e₁.proj.hom variable = Polynomial.X := rfl
+theorem variable_proj : e₁.proj.hom «variable» = Polynomial.X := rfl
 
 /-- The compatible pair is nonzero even though its original algebra coordinate is zero. -/
-theorem variable_ne_zero : variable ≠ 0 := by
+theorem variable_ne_zero : «variable» ≠ 0 := by
   intro h
   have hp := congrArg e₁.proj.hom h
   rw [variable_proj, map_zero] at hp
   exact Polynomial.X_ne_zero hp
 
 /-- The reference map kills the nonzero compatible pair. -/
-theorem reference_variable : reference.hom.hom variable = (0 : ↥e₀.E) := rfl
+theorem reference_variable : reference.hom.hom «variable» = (0 : ↥e₀.E) := rfl
 
 /-- The reference is not an invertible extending-algebra map; its actual function is noninjective. -/
 theorem reference_not_injective : ¬ Function.Injective reference.hom.hom := by
   intro h
-  have hv : reference.hom.hom variable = reference.hom.hom 0 :=
+  have hv : reference.hom.hom «variable» = reference.hom.hom 0 :=
     reference_variable.trans (map_zero reference.hom.hom).symm
   exact variable_ne_zero (h hv)
 
@@ -145,8 +145,8 @@ theorem derivative_X : derivative Polynomial.X = (1 : R.carrier) :=
 def shift : BaseHom baseMap (𝟙 R) e₁ e₀ := derivative +ᵥ reference
 
 /-- The original target-algebra image moves by the nonzero kernel element two. -/
-theorem shift_variable : shift.hom.hom variable = (2 : ↥e₀.E) := by
-  change (derivative +ᵥ reference).hom.hom variable = (2 : ↥e₀.E)
+theorem shift_variable : shift.hom.hom «variable» = (2 : ↥e₀.E) := by
+  change (derivative +ᵥ reference).hom.hom «variable» = (2 : ↥e₀.E)
   rw [BaseHom.derivation_vadd_apply, reference_variable, variable_proj, derivative_X]
   change (0 : ↥e₀.E) + e₀.framingInclusion (1 : M₀.carrier) = (2 : ↥e₀.E)
   rw [target_framing_one, zero_add]
@@ -154,7 +154,7 @@ theorem shift_variable : shift.hom.hom variable = (2 : ↥e₀.E) := by
 /-- The translation is a nonidentity change of actual base-relative extension maps. -/
 theorem shift_ne_reference : shift ≠ reference := by
   intro h
-  have hv := congrArg (fun r : BaseHom baseMap (𝟙 R) e₁ e₀ => r.hom.hom variable) h
+  have hv := congrArg (fun r : BaseHom baseMap (𝟙 R) e₁ e₀ => r.hom.hom «variable») h
   rw [shift_variable, reference_variable] at hv
   exact SquareZeroZModFour.two_nonzero hv
 
@@ -179,9 +179,9 @@ theorem shift_coordinate_X : BaseHom.derivationEquivOf reference shift Polynomia
 /-- The ordinary framed universal factor retains both the moved algebra coordinate and new base X. -/
 theorem shift_universal_variable :
     ((BaseHom.universalFramedHomEquiv baseMap (𝟙 R) e₁ e₀ shift).hom.hom
-      ((e₁.pushoutRelativeHom (𝟙 R : R ⟶ R).hom).hom.hom variable)).val =
+      ((e₁.pushoutRelativeHom (𝟙 R : R ⟶ R).hom).hom.hom «variable»)).val =
         ((2 : ↥e₀.E), Polynomial.X) :=
-  (BaseHom.universalFramedHomEquiv_apply_val shift variable).trans
+  (BaseHom.universalFramedHomEquiv_apply_val shift «variable»).trans
     (congrArg₂ Prod.mk shift_variable variable_proj)
 
 /-- The concrete actual map proves equality of the two universal framed extension classes. -/
@@ -250,16 +250,16 @@ theorem mixed_composition_coordinate_X :
   decide
 
 /-- Including the computed mixed-base vector gives the actual zero image of the compatible pair. -/
-theorem mixed_composition_variable : (sourceShift.comp shift).hom.hom variable = 0 := by
+theorem mixed_composition_variable : (sourceShift.comp shift).hom.hom «variable» = 0 := by
   have h := BaseHom.framingInclusion_derivation_vsub
-    (sourceShift.comp shift) (sourceIdentity.comp reference) variable
+    (sourceShift.comp shift) (sourceIdentity.comp reference) «variable»
   have hz : e₀.framingInclusion (show M₀.carrier from
       (sourceShift.comp shift -ᵥ sourceIdentity.comp reference : Derivation ℤ ↥S₁
         ((ModuleCat.restrictScalars ((𝟙 S₁) ≫ baseMap).hom.toRingHom).obj M₀).carrier)
-          (e₁.proj.hom variable)) = 0 := by
+          (e₁.proj.hom «variable»)) = 0 := by
     rw [variable_proj, mixed_composition_coordinate_X, map_zero]
-  have hbase : (sourceIdentity.comp reference).hom.hom variable = 0 := reference_variable
-  have hv : (sourceShift.comp shift).hom.hom variable - 0 = 0 := by
+  have hbase : (sourceIdentity.comp reference).hom.hom «variable» = 0 := reference_variable
+  have hv : (sourceShift.comp shift).hom.hom «variable» - 0 = 0 := by
     rw [hbase] at h
     exact h.symm.trans hz
   simpa only [sub_zero] using hv
