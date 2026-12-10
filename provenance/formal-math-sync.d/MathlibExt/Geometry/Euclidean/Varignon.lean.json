@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/Varignon.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df321b4080c2a66cfdc6a90b13747a95bad5bc3ab98a5d9dad87edc244abf46f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — solve Varignon midpoint hypotheses with eq_inv_smul_iff₀ (quality pass); no statement or docstring changes.", "upstream_sha256": "3efb46bb68321fd023728a460e29dd55b13c94e8aa33081cdc90cffd9ad31ede"}
+  ]
+}
