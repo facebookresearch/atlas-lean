@@ -981,6 +981,48 @@ def names_a_work(citation: str) -> bool:
     return any(word.lower() not in ID_WORDS for word in words)
 
 
+_BIB_KEY = r"[A-Za-z][A-Za-z0-9_-]*"
+_BIB_ENTRY = re.compile(rf"(?m)^\s*@[A-Za-z]+\s*\{{\s*({_BIB_KEY})\s*,")
+_BIB_URL = re.compile(r'(?mi)^[ \t]*url[ \t]*=[ \t]*(?:\{([^}\n]*)\}|"([^"\n]*)")[ \t]*,?[ \t]*$')
+_CITATION = re.compile(rf"(?<![\\!])\[([^\[\]]+)\][ \t]*\[({_BIB_KEY})\]")
+
+
+@functools.cache
+def bibliography_urls(path: Path) -> dict[str, str]:
+    """Read keys and one-line URL fields from the repository bibliography, leaving BibTeX metadata alone."""
+    text = path.read_text(encoding="utf-8")
+    entries = list(_BIB_ENTRY.finditer(text))
+    urls = {}
+    for i, entry in enumerate(entries):
+        key = entry[1]
+        if key in urls:
+            raise ValueError(f"Duplicate bibliography key: {key}")
+        end = entries[i + 1].start() if i + 1 < len(entries) else len(text)
+        fields = _BIB_URL.findall(text[entry.end():end])
+        if len(fields) != 1:
+            raise ValueError(f"Bibliography key {key} needs one URL field on its own line")
+        url = fields[0][0] or fields[0][1]
+        if not re.fullmatch(r"https?://[^\s<>\\]+", url):
+            raise ValueError(f"Bibliography key {key} needs an HTTP(S) URL")
+        urls[key] = url
+    return urls
+
+
+def resolve_citation(citation: str) -> str:
+    """Turn a keyed citation into a Markdown link, without changing existing inline citations."""
+    def link(match: re.Match) -> str:
+        label, key = match.groups()
+        url = bibliography_urls(ROOT / "docs" / "references.bib").get(key)
+        if url is None:
+            raise ValueError(f"Unknown citation key {key}; add it to docs/references.bib")
+        return f"[{label}](<{url}>)"
+
+    if not _CITATION.search(citation):
+        return citation
+    return "".join(_CITATION.sub(link, text) if kind == "prose" else text
+                   for kind, text in markdown_spans(citation))
+
+
 def split_docstring(doc: str) -> tuple[str, list[str]]:
     """Separate the mathematical statement from its citations and Lean-side notes."""
     statement, citations = [], []
@@ -1733,8 +1775,9 @@ def render_container(node: Container, previous: str | None, extra: str = "") -> 
 def render_target(target: Target, previous: str | None) -> str:
     vault_path = under(target.path, VAULT)
     fields = [("declaration", target.declaration)]
+    citations = [resolve_citation(citation) for citation in target.citations]
     # Autoform reads a cited article as one that links its source; a citation in plain text claims no origin.
-    if any(link_targets(citation) for citation in target.citations):
+    if any(link_targets(citation) for citation in citations):
         fields.append(("origin", "cited"))
     if target.statement:
         fields.append(("statement", "formalized"))
@@ -1753,8 +1796,8 @@ def render_target(target: Target, previous: str | None) -> str:
         lines += [
             f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.proof_depends
         ]
-    if target.citations:
-        lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
+    if citations:
+        lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in citations]
     return frontmatter(fields, previous) + "\n".join(lines) + "\n"
 
 
