@@ -86,7 +86,8 @@ finite-dimensional inner product space over $\mathbb{R}$ or $\mathbb{C}$ and let
 operator on $V$, that is, $T T^* = T^* T$, where $T^*$ is the adjoint of $T$. Then
 $\operatorname{range} T = \operatorname{range} T^*$.
 
-Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.21(b), p. 237. -/
+Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.21(b), p. 237,
+for nonzero $V$; the case $V = \{0\}$ is derived here. -/
 theorem IsStarNormal.range_eq_range_adjoint {T : E →ₗ[𝕜] E} (hT : IsStarNormal T) :
     T.range = (adjoint T).range := by
   rw [← orthogonal_ker T, ← IsStarNormal.ker_adjoint_eq_ker hT, orthogonal_ker, adjoint_adjoint]
@@ -98,7 +99,8 @@ direct sum of the null space and the range of $T$: $V = \operatorname{null} T \o
 \operatorname{range} T$, meaning that these two subspaces intersect only in $0$ and together
 span $V$.
 
-Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.21(c), p. 237. -/
+Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.21(c), p. 237,
+for nonzero $V$; the case $V = \{0\}$ is derived here. -/
 theorem IsStarNormal.isCompl_ker_range {T : E →ₗ[𝕜] E} (hT : IsStarNormal T) :
     IsCompl T.ker T.range := by
   rw [IsStarNormal.range_eq_range_adjoint hT, ← orthogonal_ker]
@@ -110,7 +112,8 @@ $T$ be a normal operator on $V$, that is, $T T^* = T^* T$, where $T^*$ is the ad
 Then for every $v \in V$ and every $\lambda \in \mathbb{F}$, $T v = \lambda v$ if and only if
 $T^* v = \bar{\lambda} v$.
 
-Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.21(e), p. 237. -/
+Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.21(e), p. 237,
+for nonzero $V$; the case $V = \{0\}$ is derived here. -/
 theorem IsStarNormal.apply_eq_smul_iff_adjoint_apply_eq_smul {T : E →ₗ[𝕜] E}
     (hT : IsStarNormal T) (v : E) (μ : 𝕜) :
     T v = μ • v ↔ adjoint T v = conj μ • v := by
@@ -137,7 +140,8 @@ operator on $V$, that is, $T T^* = T^* T$, where $T^*$ is the adjoint of $T$. If
 eigenvector of $T$ for the eigenvalue $\alpha$ and $v$ is an eigenvector of $T$ for the
 eigenvalue $\beta$, with $\alpha \ne \beta$, then $\langle u, v \rangle = 0$.
 
-Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.22, p. 238. -/
+Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.22, p. 238,
+for nonzero $V$; the case $V = \{0\}$ is derived here. -/
 theorem IsStarNormal.inner_eq_zero_of_hasEigenvector {T : E →ₗ[𝕜] E} (hT : IsStarNormal T)
     {α β : 𝕜} {u v : E} (hu : HasEigenvector T α u) (hv : HasEigenvector T β v) (hαβ : α ≠ β) :
     ⟪u, v⟫_𝕜 = 0 :=
@@ -190,7 +194,7 @@ following are equivalent:
 3. $V$ has an orthonormal basis $e_1, \dots, e_n$ consisting of eigenvectors of $T$.
 
 Source: Axler, *Linear Algebra Done Right*, 4th ed., 7.31 (complex spectral theorem),
-p. 246. -/
+p. 246, for nonzero $V$; the case $V = \{0\}$ is derived here. -/
 theorem isStarNormal_tfae_complex (T : E →ₗ[ℂ] E) :
     List.TFAE
       [IsStarNormal T,
