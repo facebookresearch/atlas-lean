@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.AffineCongestionGame
+public import MathlibExt.GameTheory.AffineCongestionGamePoA
 public import MathlibExt.GameTheory.PriceOfAnarchy
 public import MathlibExt.GameTheory.WeightedAtomicCongestionGame
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -53,9 +53,9 @@ The weighted variant of the four-player example of Awerbuch, Azar and Epstein at
 * **The parameters** `smoothLambda` and `smoothMu` are the values at `d = 1` and the golden ratio
   of `PolynomialCongestionGame.smoothLambda` and `smoothMu`, the parameters of unweighted
   polynomial congestion games; here they serve weighted games with real loads.
-* **Unit weights.** With unit weights the game is `main`'s unweighted congestion game with delays
-  `a n + b`, whose pure Nash equilibria cost at most `5/2` times any profile
-  (`AffineCongestionGame`).
+* **Unit weights.** With unit weights the game is the unweighted congestion game with delays
+  `a n + b` of `AffineCongestionGame`, whose pure Nash equilibria cost at most `5/2` times any
+  profile, and whose coarse correlated equilibria do so in expectation (`AffineCongestionGamePoA`).
 
 The other declarations are helpers, each with a `--` comment.
 
@@ -141,16 +141,16 @@ theorem mul_add_le_smooth (y z : ℝ) : z * (y + z) ≤ smoothLambda * z ^ 2 + s
 section Smooth
 
 variable {ι R : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ i, Fintype (S i)]
-  [∀ i, DecidableEq (S i)] [Fintype R] [DecidableEq R]
+  [Finite R] [DecidableEq R]
   (G : CongestionGame ι R S) (w : ι → ℝ≥0) {a b : R → ℝ} {latency : R → ℝ≥0 → ℝ}
 
-omit [DecidableEq ι] [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] [Fintype R] in
+omit [DecidableEq ι] [∀ i, Fintype (S i)] [Finite R] in
 private theorem coe_weightedLoad (s : ∀ i, S i) (e : R) :
     (G.weightedLoad w s e : ℝ) = ∑ i, if e ∈ G.uses i (s i) then (w i : ℝ) else 0 := by
   rw [CongestionGame.weightedLoad_eq_sum_ite, NNReal.coe_sum]
   exact sum_congr rfl fun i _ => by split_ifs <;> simp
 
-omit [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] [Fintype R] in
+omit [∀ i, Fintype (S i)] [Finite R] in
 -- After player `i` switches to `tᵢ`, a resource's load is at most its load at `s` plus `wᵢ`.
 private theorem weightedLoad_update_le (s t : ∀ i, S i) (i : ι) (e : R) :
     (G.weightedLoad w (Function.update s i (t i)) e : ℝ) ≤ G.weightedLoad w s e + w i := by
@@ -165,26 +165,27 @@ private theorem weightedLoad_update_le (s t : ∀ i, S i) (i : ι) (e : R) :
   have h2 : 0 ≤ (if e ∈ G.uses i (s i) then (w i : ℝ) else 0) := by split_ifs <;> simp
   linarith
 
-omit [DecidableEq ι] [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] in
+omit [DecidableEq ι] [∀ i, Fintype (S i)] [Finite R] in
 -- The weighted social cost with affine latencies, as a sum over resources.
-private theorem weightedSocialCost_affine (hlat : ∀ e x, latency e x = a e * x + b e)
+private theorem weightedSocialCost_affine [Fintype R] (hlat : ∀ e x, latency e x = a e * x + b e)
     (s : ∀ i, S i) :
     G.weightedSocialCost w latency s =
       ∑ e, (a e * (G.weightedLoad w s e : ℝ) ^ 2 + b e * G.weightedLoad w s e) := by
   rw [CongestionGame.weightedSocialCost_eq_sum_resources]
   exact sum_congr rfl fun e _ => by rw [hlat]; ring
 
-omit [DecidableEq ι] [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] [Fintype R] in
+omit [DecidableEq ι] [∀ i, Fintype (S i)] [Finite R] in
 -- The social cost of the player costs is the weighted social cost.
 private theorem socialCost_eq (s : ∀ i, S i) :
     socialCost (G.weightedCost w latency) s = G.weightedSocialCost w latency s :=
   (CongestionGame.weightedSocialCost_eq_sum_weightedCost G w latency s).symm
 
-omit [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] in
+omit [∀ i, Fintype (S i)] in
 -- Weighted congestion games with nonnegative affine latencies are `(λ, μ)`-smooth.
 theorem isSmooth_of_affine (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
     (hlat : ∀ e x, latency e x = a e * x + b e) :
     IsSmooth (G.weightedCost w latency) smoothLambda smoothMu := by
+  cases nonempty_fintype R
   intro s t
   set L : (∀ i, S i) → R → ℝ := fun s e => (G.weightedLoad w s e : ℝ) with hL
   -- each player's deviation cost, with the load bounded by the load at `s` plus its weight
@@ -246,7 +247,7 @@ theorem isSmooth_of_affine (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
       have := smoothMu_nonneg
       nlinarith
 
-omit [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] in
+omit [∀ i, Fintype (S i)] in
 -- Pure Nash equilibria cost at most `(3 + √5)/2` times any profile.
 theorem weightedSocialCost_le_of_isPureNash (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
     (hlat : ∀ e x, latency e x = a e * x + b e) {s : ∀ i, S i}
@@ -257,7 +258,6 @@ theorem weightedSocialCost_le_of_isPureNash (ha : ∀ e, 0 ≤ a e) (hb : ∀ e,
     le_div_iff₀ (by linarith [smoothMu_lt_one])]
   linarith
 
-omit [∀ i, DecidableEq (S i)] in
 -- Coarse correlated equilibria cost at most `(3 + √5)/2` times any profile, in expectation.
 theorem expected_weightedSocialCost_le_of_isCoarseCorrelatedEq (ha : ∀ e, 0 ≤ a e)
     (hb : ∀ e, 0 ≤ b e) (hlat : ∀ e x, latency e x = a e * x + b e) {σ : (∀ i, S i) → ℝ}
@@ -447,7 +447,7 @@ end Tight
 
 section Unit
 
-variable {ι R : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [Fintype R] [DecidableEq R]
+variable {ι R : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [Finite R] [DecidableEq R]
   (G : CongestionGame ι R S) {a b : R → ℝ} {latency : R → ℝ≥0 → ℝ}
 
 -- With unit weights, pure Nash equilibria cost at most `5/2` times any profile.
@@ -467,6 +467,25 @@ theorem weightedSocialCost_one_le_of_isPureNash (ha : ∀ e, 0 ≤ a e) (hb : �
   exact AffineCongestionGame.socialCost_le_of_isPureNash_of_affine G' ha hb
     (fun e n => by simp [G', hlat]) hs t
 
+-- With unit weights, coarse correlated equilibria cost at most `5/2` times any profile, in
+-- expectation.
+theorem expected_weightedSocialCost_one_le_of_isCoarseCorrelatedEq [∀ i, Fintype (S i)]
+    (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e) (hlat : ∀ e x, latency e x = a e * x + b e)
+    {σ : (∀ i, S i) → ℝ} (hσ : IsCoarseCorrelatedEq (G.weightedCost (fun _ => 1) latency) σ 0)
+    (t : ∀ i, S i) :
+    ∑ s, σ s * G.weightedSocialCost (fun _ => 1) latency s ≤
+      5 / 2 * G.weightedSocialCost (fun _ => 1) latency t := by
+  let G' : CongestionGame ι R S := ⟨G.uses, fun e n => latency e n⟩
+  have hcost : G.weightedCost (fun _ => 1) latency = G'.cost := funext fun i => funext fun s =>
+    CongestionGame.weightedCost_one G' latency (fun _ _ => rfl) i s
+  have hsoc : ∀ s, G.weightedSocialCost (fun _ => 1) latency s = socialCost G'.cost s := fun s =>
+    CongestionGame.weightedSocialCost_one G' latency (fun _ _ => rfl) s
+  simp only [hsoc]
+  rw [hcost] at hσ
+  have h := AffineCongestionGame.expected_socialCost_le_of_isCoarseCorrelatedEq G' ha hb
+    (fun e n => by simp [G', hlat]) hσ t
+  simpa using h
+
 end Unit
 
 /-! ### The theorem -/
@@ -474,7 +493,7 @@ end Unit
 section Theorem
 
 variable {ι R : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ i, Fintype (S i)]
-  [∀ i, DecidableEq (S i)] [Fintype R] [DecidableEq R]
+  [Finite R] [DecidableEq R]
 
 /-- **Price of anarchy $(3 + \sqrt5)/2$ for weighted affine congestion games.** Consider a weighted
 atomic congestion game with finitely many players and resources: player $i$ has a weight $w_i \ge 0$
@@ -498,7 +517,8 @@ with $a_e, b_e \ge 0$. Then
    profile of least social cost, and all players using their two-arc paths is a pure Nash
    equilibrium whose social cost is $\frac{3 + \sqrt5}{2}$ times that least cost;
 5. with unit weights the bound is $5/2$: every pure Nash equilibrium $s$ then has
-   $C(s) \le \frac52\, C(t)$ for every profile $t$, and in the same network with four players of
+   $C(s) \le \frac52\, C(t)$ for every profile $t$, and so has, in expectation, every mixed Nash
+   equilibrium and every coarse correlated equilibrium; in the same network with four players of
    weight $1$, all players using their arcs is a profile of least social cost and all players using
    their two-arc paths is a pure Nash equilibrium whose social cost is $5/2$ times that least cost.
 
@@ -537,19 +557,35 @@ theorem weighted_affine_priceOfAnarchy (G : CongestionGame ι R S) (w : ι → �
     ((∀ s, IsPureNash (G.weightedCost (fun _ => 1) latency) s → ∀ t,
       G.weightedSocialCost (fun _ => 1) latency s ≤
         5 / 2 * G.weightedSocialCost (fun _ => 1) latency t) ∧
+      (∀ σ : ∀ i, StdSimplex ℝ (S i),
+        IsMixedNash (fun i s => -G.weightedCost (fun _ => 1) latency i s) σ → ∀ t,
+        ∑ s, (∏ i, (σ i).weights (s i)) * G.weightedSocialCost (fun _ => 1) latency s ≤
+          5 / 2 * G.weightedSocialCost (fun _ => 1) latency t) ∧
+      (∀ μ : (∀ i, S i) → ℝ, IsCoarseCorrelatedEq (G.weightedCost (fun _ => 1) latency) μ 0 →
+        ∀ t, ∑ s, μ s * G.weightedSocialCost (fun _ => 1) latency s ≤
+          5 / 2 * G.weightedSocialCost (fun _ => 1) latency t) ∧
       (∀ t, aaeGame.weightedSocialCost (aaeWeight 1) aaeLatency aaeDirect ≤
         aaeGame.weightedSocialCost (aaeWeight 1) aaeLatency t) ∧
       IsPureNash (aaeGame.weightedCost (aaeWeight 1) aaeLatency) aaeTwoHop ∧
       aaeGame.weightedSocialCost (aaeWeight 1) aaeLatency aaeTwoHop =
-        5 / 2 * aaeGame.weightedSocialCost (aaeWeight 1) aaeLatency aaeDirect) :=
-  ⟨⟨isSmooth_of_affine G w ha hb hlat, smoothMu_lt_one, smoothLambda_div⟩,
+        5 / 2 * aaeGame.weightedSocialCost (aaeWeight 1) aaeLatency aaeDirect) := by
+  classical
+  -- the product of a mixed Nash equilibrium's strategies is a coarse correlated equilibrium
+  have hprod : ∀ (c : ι → (∀ i, S i) → ℝ) (σ : ∀ i, StdSimplex ℝ (S i)),
+      IsMixedNash (fun i s => -c i s) σ →
+        IsCoarseCorrelatedEq c (fun s => ∏ i, (σ i).weights (s i)) 0 := fun c σ hσ =>
+    correlatedEquilibria_subset_coarseCorrelatedEquilibria _
+      (mixedNashEquilibria_subset_correlatedEquilibria _ ⟨_, hσ, rfl⟩)
+  exact ⟨⟨isSmooth_of_affine G w ha hb hlat, smoothMu_lt_one, smoothLambda_div⟩,
     fun _ hs t => weightedSocialCost_le_of_isPureNash G w ha hb hlat hs t,
     fun _ hσ t => expected_weightedSocialCost_le_of_isCoarseCorrelatedEq G w ha hb hlat
-      (correlatedEquilibria_subset_coarseCorrelatedEquilibria _
-        (mixedNashEquilibria_subset_correlatedEquilibria _ ⟨_, hσ, rfl⟩)) t,
+      (hprod _ _ hσ) t,
     fun _ hμ t => expected_weightedSocialCost_le_of_isCoarseCorrelatedEq G w ha hb hlat hμ t,
     ⟨aaeSocialCost_direct_le_golden, isPureNash_aaeTwoHop_golden, aaeSocialCost_twoHop_eq_golden⟩,
     fun _ hs t => weightedSocialCost_one_le_of_isPureNash G ha hb hlat hs t,
+    fun _ hσ t => expected_weightedSocialCost_one_le_of_isCoarseCorrelatedEq G ha hb hlat
+      (hprod _ _ hσ) t,
+    fun _ hμ t => expected_weightedSocialCost_one_le_of_isCoarseCorrelatedEq G ha hb hlat hμ t,
     aaeSocialCost_direct_le_one, isPureNash_aaeTwoHop_one, aaeSocialCost_twoHop_eq_one⟩
 
 end Theorem

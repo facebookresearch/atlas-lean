@@ -21,9 +21,13 @@ import Mathlib.Tactic.NormNum
   its pure Nash equilibrium of all two-arc paths costs at most `(3 + √5)/2` times the optimum.
 * The bound `(3 + √5)/2` is attained there, and with unit weights the same profiles give `5/2`,
   which the unit-weight bound also allows.
+* In the tight instance with weights `φ, φ, 1, 1`, the profile in which only the first player uses
+  its arc is not a pure Nash equilibrium: the fourth player pays `2φ + 1` on its two-arc path and
+  would pay `1` on its arc.
 -/
 
 open Real MathlibExt.GameTheory.PotentialGame
+open scoped NNReal
 open MathlibExt.GameTheory.WeightedAffinePoA
 
 namespace MathlibExtTest.GameTheory.WeightedAffinePoA
@@ -69,5 +73,17 @@ example : aaeGame.weightedSocialCost (aaeWeight 1) aaeLatency aaeTwoHop ≤
   exact weightedSocialCost_one_le_of_isPureNash aaeGame (latency := aaeLatency) (a := aaeSlope)
     (b := fun _ => 0) (fun e => by cases e <;> simp [aaeSlope]) (fun _ => le_rfl)
     (fun e x => by simp [aaeLatency]) hne aaeDirect
+
+-- A single deviation from all two-arc paths is not a pure Nash equilibrium.
+example : ¬IsPureNash (aaeGame.weightedCost (aaeWeight goldenWeight) aaeLatency)
+    (Function.update aaeTwoHop 0 false) := by
+  intro h
+  have h3 := h 3 false
+  have hg : ((goldenWeight : ℝ≥0) : ℝ) = goldenRatio := rfl
+  simp only [CongestionGame.weightedCost, CongestionGame.weightedLoad_eq_sum_ite,
+    Fin.sum_univ_four, Function.update, aaeGame, aaeRoute, aaeTwoHop, aaeWeight, aaeLatency,
+    aaeSlope] at h3
+  norm_num [Finset.sum_insert, Finset.mem_singleton, hg] at h3
+  linarith [Real.sqrt_nonneg 5]
 
 end MathlibExtTest.GameTheory.WeightedAffinePoA
