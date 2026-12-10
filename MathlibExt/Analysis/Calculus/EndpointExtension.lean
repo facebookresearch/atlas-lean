@@ -35,8 +35,10 @@ private theorem exists_limitWithin_of_uniformContinuousOn {s : Set ℝ} {f : ℝ
 /-- **Endpoint extension criterion for uniform continuity.** For real $a<b$, a real function $f$
 is uniformly continuous on $(a,b)$ exactly when there exists a function $g$ continuous on $[a,b]$
 that agrees with $f$ on $(a,b)$ and satisfies $f(x)\to g(a)$ as $x\downarrow a$ and
-$f(x)\to g(b)$ as $x\uparrow b$. Lebl, *Basic Analysis I*, v6.3, §3.4.2, Proposition 3.4.6,
-p. 140. -/
+$f(x)\to g(b)$ as $x\uparrow b$.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.4.2, Proposition 3.4.6, p. 140,
+<https://www.jirka.org/ra/>. -/
 theorem uniformContinuousOn_Ioo_iff_exists_extension {a b : ℝ} (hab : a < b) (f : ℝ → ℝ) :
     UniformContinuousOn f (Ioo a b) ↔ ∃ g : ℝ → ℝ, ContinuousOn g (Icc a b) ∧
       EqOn g f (Ioo a b) ∧ Tendsto f (𝓝[>] a) (𝓝 (g a)) ∧ Tendsto f (𝓝[<] b) (𝓝 (g b)) := by
@@ -59,7 +61,10 @@ theorem uniformContinuousOn_Ioo_iff_exists_extension {a b : ℝ} (hab : a < b) (
 /-- **Removing a puncture by uniform continuity.** Suppose that $f$ is real-valued and uniformly
 continuous on $(-1,0)\cup(0,1)$. There is a real function $g$ continuous on $(-1,1)$ that agrees
 with $f$ throughout the punctured interval, and $f(x)$ tends to $g(0)$ as $x$ tends to $0$ with
-$x\ne0$. Lebl, *Basic Analysis I*, v6.3, §3.4.2, application after Proposition 3.4.6, p. 141. -/
+$x\ne0$.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.4.2, application after Proposition 3.4.6,
+p. 141, <https://www.jirka.org/ra/>. -/
 theorem exists_continuousOn_extension_punctured_interval {f : ℝ → ℝ}
     (hf : UniformContinuousOn f (Ioo (-1) 0 ∪ Ioo 0 1)) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Ioo (-1) 1) ∧ EqOn g f (Ioo (-1) 0 ∪ Ioo 0 1) ∧
@@ -88,8 +93,10 @@ theorem exists_continuousOn_extension_punctured_interval {f : ℝ → ℝ}
 
 /-- **Continuous endpoint extension under a derivative bound.** If $f:(0,1)\to\mathbb R$ is
  differentiable and $|f'(x)|$ is bounded on $(0,1)$, there is a real function $g$, continuous on
-$[0,1)$, that agrees with $f$ on $(0,1)$. Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise 4.2.14(a),
-p. 170. -/
+$[0,1)$, that agrees with $f$ on $(0,1)$.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise 4.2.14(a), p. 170,
+<https://www.jirka.org/ra/>. -/
 theorem exists_continuous_extension_of_bounded_deriv {f : ℝ → ℝ}
     (hd : DifferentiableOn ℝ f (Ioo 0 1)) (hbound : ∃ C : ℝ≥0, ∀ x ∈ Ioo 0 1, ‖deriv f x‖₊ ≤ C) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Ico 0 1) ∧ EqOn g f (Ioo 0 1) := by
@@ -102,8 +109,10 @@ theorem exists_continuous_extension_of_bounded_deriv {f : ℝ → ℝ}
 
 /-- **Differentiable endpoint extension from a derivative limit.** Let $f:(0,1)\to\mathbb R$ be
  differentiable. If $f'(x)\to L$ as $x\downarrow 0$, then there is a real function $g$ continuous
-on $[0,1)$, equal to $f$ on $(0,1)$, with right derivative $L$ at $0$. Lebl, *Basic Analysis I*,
-v6.3, §4.2, Exercise 4.2.14(c), p. 170. -/
+on $[0,1)$, equal to $f$ on $(0,1)$, with right derivative $L$ at $0$.
+
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, §4.2, Exercise 4.2.14(c), p. 170,
+<https://www.jirka.org/ra/>. -/
 theorem exists_extension_hasDerivWithinAt_of_tendsto_deriv {f : ℝ → ℝ} {L : ℝ}
     (hd : DifferentiableOn ℝ f (Ioo 0 1)) (hL : Tendsto (deriv f) (𝓝[>] 0) (𝓝 L)) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Ico 0 1) ∧ EqOn g f (Ioo 0 1) ∧
