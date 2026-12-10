@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.BipartitePolyaDNA
+public import Domains.Biology.ComputationalBiology.BipartitePolyaDNA
 
 /-! # Tests for the alternating block model -/
 
@@ -17,9 +17,9 @@ public import Domains.Biology.Bioinformatics.BipartitePolyaDNA
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.BipartitePolyaDNA
+namespace DomainsTest.Biology.ComputationalBiology.BipartitePolyaDNA
 
-open Domains.Biology.Bioinformatics.BipartitePolyaDNA
+open Domains.Biology.ComputationalBiology.BipartitePolyaDNA
 
 example : (blockInventory 2 2).coeff 4 = 1 := by
   simp [blockInventory, Fin.sum_univ_two, Polynomial.coeff_X_pow]
@@ -59,4 +59,4 @@ example : chainCount 2 1 2 = 0 := by
 example : (blockInventory 2 2 ^ 0).coeff 0 = 1 ∧ (blockInventory 2 2 ^ 0).coeff 1 = 0 := by
   simp [Polynomial.coeff_one]
 
-end DomainsTest.Biology.Bioinformatics.BipartitePolyaDNA
+end DomainsTest.Biology.ComputationalBiology.BipartitePolyaDNA
