@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Blumberg.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a55dbe9aa75a38b99c21e9d1bc202da26a42228e22e3139fc9c3229591d4d1e1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bee31cd071b8cdbb49dcd47a4a13ce8a6471e7b2df619723f3bab0320387a8a3"}
-  ]
-}

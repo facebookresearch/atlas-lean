@@ -194,15 +194,22 @@ private theorem not_isSumOfTwoPrimePowers_of_residues {n : ℕ}
 end narayanaCows_not_isSumOfTwoPrimePowers
 
 open narayanaCows_not_isSumOfTwoPrimePowers in
-/-- Infinitely many Narayana's cows numbers (NC numbers) are not a sum of two prime powers;
-in fact `N_k` is not one for every sufficiently large `k ≡ 137042 (mod 718391520)`. The paper
-defines `N_0 = 0`, `N_1 = N_2 = 1`, `N_k = N_{k-1} + N_{k-3}`, which is the repository's
-`narayanaCowsSequence`.
+/-- **Narayana's cows numbers that are not sums of two prime powers.**
+Let $(N_n)_{n \ge 0}$ be Narayana's cows sequence, given by $N_0 = 0$, $N_1 = N_2 = 1$ and
+$N_{n+3} = N_{n+2} + N_n$. The following holds: there are infinitely many $k \in \mathbb{N}$ such
+that $N_k$ is not a sum of two prime powers, and moreover there is $K \in \mathbb{N}$ such that for
+every $k \ge K$ with
 
-Source: Baczkowski and Keener, *Third-Order Recurrence Sequences with
-Infinitely Many Terms not Equal to the Sum of Two Prime Powers*, Journal
-of Integer Sequences 29 (2026), Article 26.2.3, Theorem 7
-(`jis-2026-26.2.3-thm-7`). -/
+$$k \equiv 137042 \pmod{718391520},$$
+
+$N_k$ is not a sum of two prime powers.
+
+An integer $n$ is a sum of two prime powers if $n = p^a + q^b$ for some primes $p, q$ and some
+$a, b \in \mathbb{N}$; since exponents may be $0$, the number $1 = p^0$ counts as a prime power.
+
+Source: Baczkowski and Keener, *Third-Order Recurrence Sequences with Infinitely Many Terms not
+Equal to the Sum of Two Prime Powers*, Journal of Integer Sequences 29 (2026), Article 26.2.3,
+Theorem 7. -/
 public theorem narayanaCows_not_isSumOfTwoPrimePowers_of_modEq :
     Set.Infinite {k : ℕ | ¬ IsSumOfTwoPrimePowers (narayanaCowsSequence k : ℤ)} ∧
       ∃ K : ℕ, ∀ k : ℕ, K ≤ k → k ≡ 137042 [MOD 718391520] →

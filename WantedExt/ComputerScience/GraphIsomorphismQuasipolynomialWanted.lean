@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 ALG-016: Babai's theorem on graph isomorphism (resolved). Graph isomorphism
 is decidable in quasi-polynomial time for all graphs.
+UnsolvedMath record `ALG-016`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite simple graph is presented as a vertex count `n` plus a symmetric,
 loop-free adjacency matrix on `Fin n` (`GraphCode`). A decision input is a
