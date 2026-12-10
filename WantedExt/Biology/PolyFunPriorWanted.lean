@@ -31,7 +31,7 @@ noncomputable def causalProbability {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (β : Ω → ℝ) : ℝ :=
   μ.real {ω | β ω ≠ 0}
 
-/-- **Per-SNP heritability.** The per-SNP heritability of a SNP is the variance of its effect on the standardized-genotype scale. -/
+/-- **Per-SNP heritability.** The variance of a SNP's effect on the standardized-genotype scale. -/
 noncomputable def heritability {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (β : Ω → ℝ) : ℝ :=
   variance β μ
