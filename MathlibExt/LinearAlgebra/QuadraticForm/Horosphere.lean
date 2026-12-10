@@ -294,22 +294,40 @@ private def lorentzForm (n : ℕ) : QuadraticForm ℝ (V n) :=
     (by intro u v w; simp [B, inner_add_right]; ring)
     (by intro t v w; simp [B, real_inner_smul_right]; ring))
 
-/-- **The horosphere model of Euclidean space.** Let $n\ge1$. Use Witt coordinates $(x,a,b)$ in
-signature $(n+1,1)$, with $a,b$ the coefficients of the null vectors $n_0,n_\infty$ whose pairing is
-$-1$. The map $F(x)=(x,1,\|x\|^2/2)$ is a bijection onto the null slice paired to $-1$ with
-$n_\infty$. Pairing two image vectors gives minus half their squared Euclidean distance.
-Projectivizing $F$ extends to a homeomorphism from the one-point compactification onto the
-projective null quadric, sending infinity to the line of $n_\infty$. This quadric is homeomorphic
-to the unit $n$-sphere $S^n$.
-The embedded vectors square to zero in the real Clifford algebra. For $n=3$ this algebra
-is isomorphic over $\mathbb R$ to the complex $4\times4$ matrix algebra.
+/-- **The horosphere model of Euclidean space.** Let $n$ be a natural number ($n=0$ included),
+let $W=\mathbb R^n\times\mathbb R\times\mathbb R$, whose elements $(x,a,b)$ have
+$x\in\mathbb R^n$ and $a,b\in\mathbb R$, and give $W$ the symmetric bilinear form
+$(x,a,b)\cdot(y,c,d)=\langle x,y\rangle-ad-bc$ of signature $(n+1,1)$, where
+$\langle x,y\rangle$ is the Euclidean inner product. Put $n_0=(0,1,0)$, $n_\infty=(0,0,1)$,
+$e_+=(0,-1,\tfrac12)$ and $e_-=(0,1,\tfrac12)$. Then $e_+\cdot e_+=1$, $e_-\cdot e_-=-1$,
+$e_+\cdot e_-=0$, $n_0=\tfrac12(e_--e_+)$, $n_\infty=e_-+e_+$,
+$n_0\cdot n_0=n_\infty\cdot n_\infty=0$ and $n_0\cdot n_\infty=-1$.
+
+For $x\in\mathbb R^n$ let $F(x)=(x,1,\|x\|^2/2)$. Then $F$ is a bijection from $\mathbb R^n$
+onto $\{v\in W : v\cdot v=0,\ v\cdot n_\infty=-1\}$, and $F(x)\cdot F(y)=-\tfrac12\|x-y\|^2$
+for all $x,y\in\mathbb R^n$.
+
+Let $\mathbb P(W)$ be the real projective space of lines in $W$ with the quotient topology,
+write $[v]$ for the line of a nonzero $v\in W$, and let
+$N=\{[v]\in\mathbb P(W) : v\cdot v=0\}$, the projective null quadric, with the subspace
+topology. There is a homeomorphism $\Phi$ from the one-point compactification
+$\mathbb R^n\cup\{\infty\}$ onto $N$ with $\Phi(x)=[F(x)]$ for $x\in\mathbb R^n$ and
+$\Phi(\infty)=[n_\infty]$, and $N$ is homeomorphic to the unit sphere
+$S^n=\{z\in\mathbb R^{n+1} : \|z\|=1\}$.
+
+Let $q(v)=v\cdot v$ and let $\mathrm{Cl}(q)$ be the real Clifford algebra of $q$, with
+canonical linear map $\iota:W\to\mathrm{Cl}(q)$ satisfying $\iota(v)^2=q(v)$. Then
+$\iota(F(x))^2=0$ for every $x\in\mathbb R^n$, and if $n=3$ there is an isomorphism of real
+algebras $\mathrm{Cl}(q)\cong M_4(\mathbb C)$, the algebra of complex $4\times4$ matrices.
 
 Source: H. Li, D. Hestenes and A. Rockwood, *Generalized Homogeneous Coordinates for
-Computational Geometry*, §§2.2–2.3, (2.2)–(2.3), Theorem 1 and (2.25)–(2.28), (2.33),
-authors’ copy pp. 3, 7, 9 (https://davidhestenes.net/geocalc/pdf/CompGeom-ch2.pdf).
-The projective-quadric homeomorphism and the matrix algebra identification in dimension
-three are derived here. -/
-theorem horosphere_null_cone_embedding (n : ℕ) [NeZero n] :
+Computational Geometry*, §2.2, (2.1)–(2.3), and §2.3, (2.25)–(2.28), Theorem 1 and (2.33),
+authors’ copy pp. 3, 7, 9 (https://davidhestenes.net/geocalc/pdf/CompGeom-ch2.pdf) (states the
+bases, the slice, the map $F$ with its bijectivity, the point at infinity and the distance
+formula); the source does not state the two homeomorphisms or the isomorphism for $n=3$, which
+are derived here, the homeomorphism of $N$ with $S^n$ from Mathlib's homeomorphism between the
+one-point compactification of $\mathbb R^n$ and $S^n$. -/
+theorem horosphere_null_cone_embedding (n : ℕ) :
     let E := EuclideanSpace ℝ (Fin n)
     let W := E × ℝ × ℝ
     let dot := fun u v : W => inner ℝ u.1 v.1 - u.2.1 * v.2.2 - u.2.2 * v.2.1
