@@ -22,7 +22,11 @@ For instance, $z\mapsto z^2$ from the unit circle into the complex plane covers 
 
 ## When a fibre has whole components instead of points
 
-A proper smooth map need not have discrete fibres. Suppose $f:M\to N$ has constant rank $r$ and every nonempty fibre has the same finite number $k$ of connected components. Then $S=f(M)$ is a **closed embedded submanifold of dimension $r$**, and $f:M\to S$ is a submersion. This is [Paulin's E.34(3), p. 42](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=42). The counting argument for an immersion does not immediately apply: a single component may meet many source charts. We need to know that its nearby slices stay connected.
+A proper smooth map need not have discrete fibres. Paulin's [E.34(3), p. 42](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=42) asks for a proof of the following: if $f:M\to N$ is proper, of constant rank, and the number of connected components of $f^{-1}(f(x))$ is constant and finite, then $f(M)$ is a smooth submanifold of $N$. The counting argument for an immersion does not immediately apply: a single component of a fibre may meet many source charts. His [sketch on p. 55](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=55) works near a point of the image, one component $X$ of its fibre at a time. Constant-rank coordinates at one point of $X$ put the image of a neighbourhood of that point in a submanifold whose dimension is the rank of $f$. An equivalence relation on $X$ with open classes gives a neighbourhood $U$ of $X$ whose whole image lies in that submanifold. Finitely many constant-rank charts cover $X$, and chaining them through their overlaps on $X$ shows that the slices of $U$ over points of the submanifold near the base point are connected and nonempty. The argument of E.34(2) then runs with components in place of points.
+
+## Expansion
+
+Derived here, not stated by the cited sources: the detailed argument below, which also shows that $S=f(M)$ is closed and that $f:M\to S$ is a submersion, and the example that ends it. Let $f$ be as in E.34(3), let $r$ be its rank and $k$ the number of connected components of each nonempty fibre.
 
 Fix $y\in S$. In constant-rank coordinates at $x\in f^{-1}(y)$, the image of a small product box is a disc in an embedded $r$-dimensional sheet through $y$. Which sheet is it? Shrinking the box does not change the sheet near $y$: the image of any open neighbourhood of $x$ inside the box contains a relative neighbourhood of $y$ in the disc, since in these coordinates the map is a projection. Two boxes containing the same fibre point therefore give the same *germ*, meaning their sheets agree in some neighbourhood of $y$. The germ is locally constant along the fibre, since one box works for every point in its central slice. Hence it is constant on each connected component $C_i$ of $f^{-1}(y)$. So far, different components could give different sheets $D_i$.
 
@@ -34,9 +38,7 @@ $$
 S\cap V=D_1\cap V=\cdots=D_k\cap V.
 $$
 
-This is one embedded sheet for the **entire** image near $y$. Its coordinates make the map onto the image submersive, and properness into $N$ gives closedness. The [sketch on p. 55](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf#page=55) uses precisely this persistence of intersections of slices. The conclusion is not a $k$-sheeted covering of $S$: for $(z,w)\mapsto z^2$ from $S^1\times S^1$ into $\mathbb C$, the image is a circle and each fibre consists of **two circles**, not two points.
-
-## Expansion
+This is one embedded sheet for the **entire** image near $y$. Its coordinates make the map onto the image submersive, and properness into $N$ gives closedness. Paulin's sketch uses precisely this persistence of intersections of slices. The conclusion is not a $k$-sheeted covering of $S$: for $(z,w)\mapsto z^2$ from $S^1\times S^1$ into $\mathbb C$, the image is a circle and each fibre consists of **two circles**, not two points.
 
 - Distinguish an embedded source patch from a relatively open patch of the full image, using the dense irrational winding.
 - Characterise a smooth embedding by its induced diffeomorphism onto an embedded image; derive the composite smoothness test for arbitrary set maps.
