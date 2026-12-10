@@ -166,11 +166,12 @@ private lemma clique_union_le {n r l : ℕ} (hl : 2 * l ≤ r - 1)
 end PlantedUniqueness
 
 open PlantedUniqueness in
-/-- **Uniqueness of the planted clique.** Fix $\varepsilon>0$. For each $n$, plant a fixed set
-$S_n$ of $k_n$ vertices in $G(n,1/2)$ by adding all missing edges within $S_n$. If
-$k_n\ge\varepsilon\sqrt n$ for all sufficiently large $n$, then the
-probability tends to $1$ that $S_n$ is a clique and every different clique has fewer than $k_n$
-vertices.
+/-- **Uniqueness of the planted clique.** Fix $\varepsilon>0$. For each $n$, let $G(n,1/2)$ be
+the random graph on the vertex set $\{0,\dots,n-1\}$ in which each pair of distinct vertices is
+an edge independently with probability $1/2$. Plant a fixed set $S_n$ of $k_n$ vertices in
+$G(n,1/2)$ by adding all missing edges within $S_n$. If $k_n\ge\varepsilon\sqrt n$ for all
+sufficiently large $n$, then the probability tends to $1$ that $S_n$ is a clique and every
+different clique has fewer than $k_n$ vertices.
 
 Source: N. Alon, M. Krivelevich and B. Sudakov, *Finding a large hidden clique in a random graph*,
 Random Structures & Algorithms 13 (1998), [§1, p. 2 and §3, p. 8 of the authors' version](https://www.math.tau.ac.il/~nogaa/PDFS/clique3.pdf#page=2).
