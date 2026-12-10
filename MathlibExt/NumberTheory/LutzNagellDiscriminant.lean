@@ -15,10 +15,11 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # The discriminant step of the Lutz–Nagell theorem
 
-Let $E : y^2 = x^3 + a x + b$ with $a, b \in \mathbb{Z}$, and let $P = (x, y)$ be a rational point
-of $E$. If $P$ and $2P$ have integer coordinates, then $y = 0$ or $y$ divides
-$\Delta = 4a^3 + 27b^2$ (J. S. Milne, *Elliptic Curves*, Proposition II.5.3). Together with the
-integrality of torsion points, this gives the Lutz–Nagell theorem.
+Let $E : y^2 = x^3 + ax + b$ over $\mathbb{Q}$ with $a,b\in\mathbb{Z}$, and put
+$D=4a^3+27b^2$. For $D\ne0$, Milne’s Proposition II.5.3 shows that if an affine point
+$P=(x,y)$ and its double have integer coordinates, then $y=0$ or $y\mid D$.
+Together with integrality of torsion points, this gives the Lutz–Nagell theorem.
+The results below also apply to nonsingular points when $D=0$.
 
 ## Main statements
 
@@ -52,8 +53,10 @@ $P = (x, y)$ be a nonsingular point of $W$ with $x, y \in \mathbb{Z}$ and $y \ne
 point $2P$ is an affine point whose $x$-coordinate is an integer, then $y^2$ divides
 $4a^3 + 27b^2$.
 
-Derived here: J. S. Milne, *Elliptic Curves*, Proposition II.5.3, proves that $y$ divides
-$4a^3 + 27b^2$ when $P$ and $2P$ have integer coordinates; the same argument gives $y^2$. -/
+J. S. Milne, *Elliptic Curves*, Chapter II, §5, Proposition 5.3, proves $y\mid 4a^3+27b^2$
+for $y\ne0$ when $4a^3+27b^2\ne0$ and both $P$ and $2P$ have integer coordinates.
+The square divisibility assuming only integrality of the doubled $x$-coordinate, and the
+inclusion of nonsingular points when $4a^3+27b^2=0$, are proved here. -/
 theorem sq_dvd_of_two_nsmul_integral (W : WeierstrassCurve ℚ) {a b : ℤ} (h₁ : W.a₁ = 0)
     (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0) (h₄ : W.a₄ = a) (h₆ : W.a₆ = b) {x y : ℤ}
     (h : W.toAffine.Nonsingular x y) (hy : y ≠ 0) {x' y' : ℚ}
@@ -110,7 +113,8 @@ and let $P = (x, y)$ be a nonsingular point of $W$ with $x, y \in \mathbb{Z}$. S
 has integer coordinates: whenever $2P$ is an affine point $(x', y')$, both $x'$ and $y'$ are
 integers. Then $y = 0$ or $y$ divides $4a^3 + 27b^2$.
 
-Source: J. S. Milne, *Elliptic Curves*, Chapter II, Proposition 5.3, p. 65. -/
+Source for $4a^3+27b^2\ne0$: J. S. Milne, *Elliptic Curves*, Chapter II, §5,
+Proposition 5.3, p. 65. The statement here also includes $4a^3+27b^2=0$. -/
 theorem eq_zero_or_dvd_of_two_nsmul_integral (W : WeierstrassCurve ℚ) {a b : ℤ}
     (h₁ : W.a₁ = 0) (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0) (h₄ : W.a₄ = a) (h₆ : W.a₆ = b) {x y : ℤ}
     (h : W.toAffine.Nonsingular x y)
