@@ -1,6 +1,6 @@
 # Maximum and average quartet distance separate under partial information
 
-Let $M_{T(S)}$ be the maximum quartet distance between two completions of a partially labelled phylogenetic tree $T(S)$ and $X_{T(S)}$ the quartet distance between two independent uniform completions, as in [the expected quartet distance of random completions](expected-quartet-distance-of-random-completions-of-a-partially-labelled-tree.md).
+Let $M_{T(S)}$ be the maximum quartet distance between two completions of a partially labelled phylogenetic tree $T(S)$ and $X_{T(S)}$ the quartet distance between two independent uniform completions, as in [the expected quartet distance of random completions](exact-expected-quartet-distance-of-completions.md).
 
 **Background (Bandelt–Dress conjecture).** With no pinned taxa, the maximum quartet distance between two labelled trees of order $n$ is conjectured to be $(\frac23 + o(1))\binom n4$, i.e. asymptotically equal to the average $\frac23\binom n4$; it is known that the maximum is below $\frac{14}{15}\binom n4$ for $n\ge6$, below $(0.69+o(1))\binom n4$ in general, and equals $(\frac23 + o(1))\binom n4$ when both trees are caterpillars.
 
@@ -12,7 +12,9 @@ So the "maximum equals average" phenomenon conjectured in the no-information set
 
 ## Depends on
 
-- [Expected quartet distance of random completions of a partially labelled tree](expected-quartet-distance-of-random-completions-of-a-partially-labelled-tree.md)
+- [Exact expected quartet distance of completions](exact-expected-quartet-distance-of-completions.md)
+- [Minimum expected quartet distance of completions](minimum-expected-quartet-distance-of-completions.md)
+- [Bounds on the maximum expected quartet distance](bounds-on-the-maximum-expected-quartet-distance.md)
 
 ## Proof sketch
 
