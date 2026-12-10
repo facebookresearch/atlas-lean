@@ -12,3 +12,4 @@
 - [Larsen-Nelson optimality of the Johnson-Lindenstrauss dimension](optimality-of-johnson-lindenstrauss-dimension.md)
 - [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](frt-logarithmic-stretch-tree-embedding.md)
 - [Optimal terminal Johnson-Lindenstrauss embeddings](optimal-terminal-dimension-reduction.md)
+- [Oblivious Johnson–Lindenstrauss distributions and $\ell_2$-subspace embeddings](subspace-embedding-and-oblivious-jl.md)

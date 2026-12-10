@@ -14,7 +14,7 @@ Agent $i$ is called **stubborn** (or anchored) if $\lambda_i < 1$ (with weight $
 
 ## Depends on
 
-- [DeGroot opinion dynamics](../../../Probability/not-yet-classified/part-04/de-groot/degroot-opinion.md)
+- [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
 
 ## Proof depends on
 

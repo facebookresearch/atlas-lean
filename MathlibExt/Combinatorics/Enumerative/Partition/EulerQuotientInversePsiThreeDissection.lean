@@ -102,6 +102,15 @@ private lemma twice_exponent (a b : ℕ) (n : ℤ) :
   push_cast
   linear_combination (a : ℤ) * twice_tri n + (b : ℤ) * twice_tri (-n)
 
+/-- The theta term `f(q^a, q^b)` at index `n` is `q ^ m` when `a n (n + 1) + b n (n - 1) = 2 m`. -/
+private lemma theta_term_eq_pow (q : ℂ) (a b : ℕ) (n : ℤ) (m : ℕ)
+    (h : (a : ℤ) * (n * (n + 1)) + (b : ℤ) * (n * (n - 1)) = 2 * m) :
+    ramanujanThetaTerm (q ^ a) (q ^ b) n = q ^ m := by
+  rw [theta_term]
+  congr 1
+  have := twice_exponent a b n
+  omega
+
 -- For A, the even indices map to residue 0, and the odd indices to residue 2.
 -- For B, all indices map to residue 1, reversing the progression.
 private def psiClasses : ℤ ⊕ ℤ ≃ ℤ where
@@ -131,35 +140,25 @@ private lemma psi_split {q : ℂ} (hq : ‖q‖ < 1) :
   have hA : ‖q ^ 3 * q ^ 6‖ < 1 := by rw [← pow_add]; exact h 9 (by decide)
   have hB : ‖q ^ 9 * q ^ 27‖ < 1 := by rw [← pow_add]; exact h 36 (by decide)
   let term := ramanujanThetaTerm q (q ^ 3)
-  have ht (n : ℤ) : term n = q ^ (1 * tri n + 3 * tri (-n)) := by
-    simpa only [term, pow_one] using theta_term q 1 3 n
+  have ht (n : ℤ) : term n = ramanujanThetaTerm (q ^ 1) (q ^ 3) n := by rw [pow_one]
   have ha := (hasSum_theta hA).congr_fun (g := fun n ↦ term (psiClasses (.inl n))) fun n ↦ by
-    rw [ht, theta_term]
-    apply congrArg (q ^ ·)
-    apply Int.ofNat_inj.mp
-    apply (mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0))
-    change 2 * (↑(1 * tri (if n % 2 = 0 then 3 * (n / 2) else -3 * (n / 2) - 1) +
-        3 * tri (-(if n % 2 = 0 then 3 * (n / 2) else -3 * (n / 2) - 1))) : ℤ) = _
+    rw [ht, theta_term q 3 6 n]
+    apply theta_term_eq_pow
+    rw [twice_exponent]
+    dsimp only [psiClasses, Equiv.coe_fn_mk, Sum.elim_inl]
     split_ifs with hn
     · have he : n = 2 * (n / 2) := by omega
-      rw [twice_exponent, twice_exponent]
       conv_rhs => rw [he]
-      push_cast
       ring
     · have he : n = 2 * (n / 2) + 1 := by omega
-      rw [twice_exponent, twice_exponent]
       conv_rhs => rw [he]
-      push_cast
       ring
   have hb := ((hasSum_theta hB).mul_left q).congr_fun
     (g := fun n ↦ term (psiClasses (.inr n))) fun n ↦ by
-      rw [ht, theta_term, ← pow_succ']
-      apply congrArg (q ^ ·)
-      apply Int.ofNat_inj.mp
-      apply (mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0))
-      change 2 * (↑(1 * tri (1 - 3 * n) + 3 * tri (-(1 - 3 * n))) : ℤ) = _
-      rw [Nat.cast_add (9 * tri n + 27 * tri (-n)) 1, mul_add, twice_exponent, twice_exponent]
-      push_cast
+      rw [ht, theta_term q 9 27 n, ← pow_succ']
+      apply theta_term_eq_pow
+      rw [Nat.cast_add, mul_add (2 : ℤ), twice_exponent]
+      dsimp only [psiClasses, Equiv.coe_fn_mk, Sum.elim_inr]
       ring
   have hs := HasSum.sum (f := term ∘ psiClasses) ha hb
   exact (hasSum_theta hψ).unique (psiClasses.hasSum_iff.mp hs)
@@ -169,13 +168,9 @@ private lemma theta_neg_diag {x : ℂ} (hx : ‖x‖ < 1) :
     ramanujanThetaRaw (-x) (-x) = P (x ^ 2) (x ^ 2) * P x (x ^ 2) ^ 2 := by
   obtain ⟨-, -, hj⟩ := jacobi_triple_product 1 (-x) one_ne_zero (by simpa using hx)
   have ht (n : ℤ) : ramanujanThetaTerm (-x) (-x) n = (1 : ℂ) ^ n * (-x) ^ (n * n).toNat := by
-    have he : 1 * tri n + 1 * tri (-n) = (n * n).toNat := by
-      apply Int.ofNat_inj.mp
-      apply (mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0))
-      rw [Int.toNat_of_nonneg (mul_self_nonneg n), twice_exponent]
-      ring
-    rw [one_zpow, one_mul, ← he]
-    simpa only [pow_one] using theta_term (-x) 1 1 n
+    rw [one_zpow, one_mul]
+    simpa only [pow_one] using theta_term_eq_pow (-x) 1 1 n (n * n).toNat
+      (by rw [Int.toNat_of_nonneg (mul_self_nonneg n)]; ring)
   simp only [ramanujanThetaRaw, ht, hj]
   have h₂ := norm_pow_lt hx two_ne_zero
   have he := hasProd_qPochhammerInf (x ^ 2) (x ^ 2) h₂

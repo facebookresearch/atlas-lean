@@ -1,19 +1,14 @@
 # Correctness of the ALC tableau algorithm
 
-Let $C_0$ be an ALC concept in negation normal form, and consider the rules of the [tableau algorithm for ALC](alc-tableau-algorithm.md).
+Consider the rules of the [tableau algorithm for ALC](alc-tableau-algorithm.md), with the empty TBox and natural-number individual names. The negation-normal-form conversion turns every concept $C$ into a concept in negation normal form that holds at exactly the same elements as $C$ in every interpretation, with work at most $8$ times the number of nodes of $C$ in the syntax-tree cost model, unit-cost names included. For every finite set $S$ of ABoxes in negation normal form:
 
-1. There is no infinite sequence of rule applications $\{\{C_0(x_0)\}\} \to S_1 \to S_2 \to \cdots$.
-2. If $S'$ is obtained from a finite set $S$ of ABoxes by a rule application, then $S$ is consistent if and only if $S'$ is.
-3. Every closed ABox is inconsistent.
-4. Every complete and open ABox $\mathcal A$ that belongs to a set reachable from $\{\{C_0(x_0)\}\}$ by rule applications is consistent; such an ABox contains $C_0(x_0)$ and only concept assertions $C(x)$ with $C$ a subconcept of $C_0$, so it is nonempty and in negation normal form. Its *canonical interpretation*, with domain the individual names of $\mathcal A$, $P^{\mathcal I} = \{x \mid P(x) \in \mathcal A\}$ and $r^{\mathcal I} = \{(x, y) \mid r(x, y) \in \mathcal A\}$, is a model of $\mathcal A$. The restriction matters: the ABox $\{\neg(P \sqcup \neg P)(a)\}$, not in negation normal form, is complete, open and inconsistent.
+1. there is no infinite sequence of rule applications $S \to S_1 \to S_2 \to \cdots$, whatever the rule order and the fresh names;
+2. some sequence of rule applications from $S$ reaches a set in which every ABox is complete;
+3. every set $T$ reachable from $S$ by rule applications is in negation normal form and is consistent exactly when $S$ is, and, if every ABox of $T$ is complete, $T$ contains an open ABox exactly when $S$ is consistent.
 
-Hence the algorithm answers "satisfiable" exactly when $C_0$ is satisfiable (with respect to the empty TBox).
+For a concept $C_0$ in negation normal form and an individual name $x_0$, the set $\{\{C_0(x_0)\}\}$ is in negation normal form and is consistent exactly when $C_0$ is satisfiable with respect to the empty TBox. The ABox consistency test is the case $S = \{\mathcal A\}$ for an ABox $\mathcal A$ in negation normal form.
 
-**Proof idea.** Termination holds because every concept assertion $C(x)$ has $C$ a subconcept of $C_0$, and along a role assertion $r(x, y)$ the maximal role depth of the concepts asserted for $y$ is smaller than for $x$. Parts 2 and 3 are direct; part 4 is an induction on concepts.
-
-## Depends on
-
-- [Tableau algorithm for ALC](alc-tableau-algorithm.md)
+Baader–Sattler 2001 state termination and correctness for a single start ABox (Lemma 1, p. 8; §3.2, p. 10), and linear time without a cost model; the general form for every finite set of ABoxes in negation normal form, and the bound $8$ times the number of nodes, are stated here as the target.
 
 ## Sources
 

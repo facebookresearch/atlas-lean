@@ -4,13 +4,14 @@ State estimation, Lie-group filtering, pose-graph SLAM, semidefinite synchroniza
 
 ## Linear, nonlinear, and Lie-group filtering
 
+- [Affine History Space](affine-history-space.md)
 - [Kalman filter linear MMSE optimality without Gaussianity](kalman-filter-linear-mmse-optimality.md)
 - [Joseph-form covariance update and positive-semidefinite preservation](joseph-form-covariance-update-and-psd-preservation.md)
 - [Kalman–LQR duality and steady-state Riccati convergence](kalman-lqr-duality-and-steady-state-riccati-convergence.md)
 - [Extended Kalman filter recursion for nonlinear state-space models](extended-kalman-filter-recursion-on-nonlinear-systems.md)
 - [Local exponential stability of the discrete-time extended Kalman filter](local-exponential-stability-of-the-extended-kalman-filter.md)
 - [Unscented transform and second-order moment accuracy](unscented-transform-and-second-order-moment-accuracy.md)
-- [Group-affine dynamical systems on matrix Lie groups](group-affine-systems-on-matrix-lie-groups.md)
+- [Group-affine systems on matrix Lie groups](group-affine-systems-on-matrix-lie-groups.md)
 - [Invariant extended Kalman filter and exact log-linear error dynamics](invariant-ekf-exact-log-linear-error-dynamics.md)
 
 ## Pose-graph SLAM and SE-Sync semidefinite relaxation
@@ -33,5 +34,5 @@ State estimation, Lie-group filtering, pose-graph SLAM, semidefinite synchroniza
 
 - [Kalman filter](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/README.md): exact Gaussian filtering posterior and step validity.
 - [Hidden Markov and Kalman laws](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/README.md): equivalence of sequential Kalman updates and batch conditioning.
-- [Multiple view geometry](../../../Geometry/euclidean-geometry/multiple-view-geometry/README.md): fundamental and essential matrices and relative camera poses.
+- [Multiple view geometry](../../../Geometry/affine-and-projective-geometry/multiple-view-geometry/README.md): fundamental and essential matrices and relative camera poses.
 - [Observability of linear systems](../../../Analysis/control-theory/observability-of-linear-systems/README.md): Gramians, rank tests, and observer separation.

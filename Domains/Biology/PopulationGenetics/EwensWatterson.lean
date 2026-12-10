@@ -175,18 +175,22 @@ private theorem ascPochhammer_eval_eq_sum (n : ℕ) (θ : ℝ) :
           rw [← h1, ← sum_add_distrib]
           exact sum_congr rfl fun i _ => by ring
 
+/-- For a finite set `s` of partitions of `n` and a real-valued function `f` on those
+partitions, the sum of `f` over `s` equals the sum over `k = 0, …, n` of the sums of `f`
+over members of `s` with exactly `k` parts. -/
+private theorem sum_eq_sum_card_parts (s : Finset n.Partition) (f : n.Partition → ℝ) :
+    ∑ π ∈ s, f π = ∑ k ∈ range (n + 1), ∑ π ∈ s with π.parts.card = k, f π := by
+  refine (sum_fiberwise_of_maps_to (fun π _ => ?_) f).symm
+  exact mem_range.mpr (Nat.lt_succ_of_le (card_parts_le π))
+
 /-- Grouping the Ewens law by the number of alleles. -/
 private theorem sum_ewensProb_eq_sum (θ : ℝ) (n : ℕ) :
     ∑ π : n.Partition, ewensProb θ π = (∑ k ∈ range (n + 1), θ ^ k *
       ∑ π : n.Partition with π.parts.card = k, cycleTypeWeight π) /
         (ascPochhammer ℝ n).eval θ := by
-  have hmaps : ∀ π ∈ (univ : Finset n.Partition), π.parts.card ∈ range (n + 1) :=
-    fun π _ => mem_range.mpr (Nat.lt_succ_of_le (card_parts_le π))
-  rw [← sum_fiberwise_of_maps_to hmaps, sum_div]
+  rw [sum_eq_sum_card_parts, sum_div]
   refine sum_congr rfl fun k _ => ?_
-  rw [mul_sum, sum_div]
-  refine sum_congr rfl fun π hπ => ?_
-  rw [ewensProb_eq_mul_cycleTypeWeight, (mem_filter.mp hπ).2]
+  rw [← numAllelesProb, numAllelesProb_eq_mul]
   ring
 
 open Polynomial in
@@ -283,11 +287,6 @@ theorem sum_condUpperPValue_le {θ : ℝ} (hθ : 0 < θ) (T : n.Partition → �
     (ht : 0 ≤ t) :
     ∑ π : n.Partition with condUpperPValue T π ≤ t, ewensProb θ π ≤ t := by
   classical
-  set K : Finset ℕ := univ.image fun π : n.Partition => π.parts.card with hK
-  have hmaps : ∀ π ∈ (univ : Finset n.Partition), π.parts.card ∈ K :=
-    fun π _ => mem_image_of_mem _ (mem_univ π)
-  have hmaps' : ∀ π ∈ (univ.filter fun π : n.Partition => condUpperPValue T π ≤ t),
-      π.parts.card ∈ K := fun π _ => hmaps π (mem_univ π)
   have hpos : ∀ π : n.Partition, 0 < ewensProb θ π := fun π => by
     rw [ewensProb_eq_mul_cycleTypeWeight]
     exact mul_pos (div_pos (pow_pos hθ _) (ascPochhammer_pos n θ hθ)) (cycleTypeWeight_pos π)
@@ -296,23 +295,23 @@ theorem sum_condUpperPValue_le {θ : ℝ} (hθ : 0 < θ) (T : n.Partition → �
     have hN : 0 < numAllelesProb θ n π.parts.card :=
       sum_pos (fun π' _ => hpos π') ⟨π, mem_filter.mpr ⟨mem_univ π, rfl⟩⟩
     rw [ewensCondProb, mul_div_cancel₀ _ hN.ne']
-  rw [← sum_fiberwise_of_maps_to hmaps']
-  calc ∑ k ∈ K, ∑ π ∈ univ.filter (fun π : n.Partition => condUpperPValue T π ≤ t) with
-        π.parts.card = k, ewensProb θ π
-      = ∑ k ∈ K, numAllelesProb θ n k *
+  rw [sum_eq_sum_card_parts]
+  calc ∑ k ∈ range (n + 1), ∑ π ∈ univ.filter (fun π : n.Partition => condUpperPValue T π ≤ t)
+        with π.parts.card = k, ewensProb θ π
+      = ∑ k ∈ range (n + 1), numAllelesProb θ n k *
           ∑ π : n.Partition with π.parts.card = k ∧ condUpperPValue T π ≤ t,
             ewensCondProb θ π := by
         refine sum_congr rfl fun k _ => ?_
         rw [mul_sum, filter_filter]
         refine sum_congr (by ext π; simp [and_comm]) fun π hπ => ?_
         rw [hfactor π, (mem_filter.mp hπ).2.1]
-    _ ≤ ∑ k ∈ K, numAllelesProb θ n k * t := by
+    _ ≤ ∑ k ∈ range (n + 1), numAllelesProb θ n k * t := by
         refine sum_le_sum fun k _ => mul_le_mul_of_nonneg_left
           (sum_condUpperPValue_le_cond hθ T k ht) ?_
         exact sum_nonneg fun π _ => (hpos π).le
     _ = t := by
         rw [← sum_mul]
         simp only [numAllelesProb]
-        rw [sum_fiberwise_of_maps_to hmaps, sum_ewensProb θ hθ n, one_mul]
+        rw [← sum_eq_sum_card_parts univ (ewensProb θ), sum_ewensProb θ hθ n, one_mul]
 
 end MathlibExt.Biology.PopulationGenetics.Ewens

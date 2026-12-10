@@ -13,7 +13,7 @@ for the lazy graph of degree $2bd$, where $d$ is the degree of the tower levels 
 ## Depends on
 
 - [The zig-zag expander family](../zig-zag-product-and-explicit-expanders/zigzag-family.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 
