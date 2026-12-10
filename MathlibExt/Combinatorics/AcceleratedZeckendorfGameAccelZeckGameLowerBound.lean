@@ -77,49 +77,15 @@ private theorem accelZeckValue_move (s t : ℕ →₀ ℕ) (h : AccelZeckMove s 
 private theorem accelZeckMove_bound (s t : ℕ →₀ ℕ) (b : ℕ)
     (hs : ∀ i, i = 0 ∨ b < i → s i = 0) (h : AccelZeckMove s t) :
     ∀ i, i = 0 ∨ b + 1 < i → t i = 0 := by
-  rcases h with ⟨m, hm, ⟨i, hi, _, h₂, rfl⟩ | ⟨h₁, rfl⟩ | ⟨h₂, rfl⟩ | ⟨i, hi, hᵢ, rfl⟩⟩
-  · have hb : i ≤ b := by
-      by_contra hn
-      have hz := hs i (Or.inr (by omega))
-      omega
-    intro k hk
-    have hz := hs k (by
-      rcases hk with hk | hk
-      · exact Or.inl hk
-      · exact Or.inr (by omega))
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-    split_ifs <;> omega
-  · have hb : 1 ≤ b := by
-      by_contra hn
-      have hz := hs 1 (Or.inr (by omega))
-      omega
-    intro k hk
-    have hz := hs k (by
-      rcases hk with hk | hk
-      · exact Or.inl hk
-      · exact Or.inr (by omega))
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-    split_ifs <;> omega
-  · have hb : 2 ≤ b := by
-      by_contra hn
-      have hz := hs 2 (Or.inr (by omega))
-      omega
-    intro k hk
-    have hz := hs k (by
-      rcases hk with hk | hk
-      · exact Or.inl hk
-      · exact Or.inr (by omega))
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-    split_ifs <;> omega
-  · have hb : i ≤ b := by
-      by_contra hn
-      have hz := hs i (Or.inr (by omega))
-      omega
-    intro k hk
-    have hz := hs k (by
-      rcases hk with hk | hk
-      · exact Or.inl hk
-      · exact Or.inr (by omega))
+  -- A move removes tokens only from an index holding some, hence at most `b`.
+  have drainedIndex_le_bound {j c : ℕ} (hc : 0 < c) (hd : c ≤ s j) : j ≤ b := by
+    by_contra hn
+    have hz := hs j (Or.inr (by omega))
+    omega
+  intro k hk
+  have hz : s k = 0 := hs k (hk.imp_right fun hk => by omega)
+  rcases h with ⟨m, hm, ⟨i, hi, _, hd, rfl⟩ | ⟨hd, rfl⟩ | ⟨hd, rfl⟩ | ⟨i, hi, hd, rfl⟩⟩ <;>
+  · have hb := drainedIndex_le_bound (by omega) hd
     simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
     split_ifs <;> omega
 
