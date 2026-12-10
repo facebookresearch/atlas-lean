@@ -55,7 +55,8 @@ noncomputable def expectedSharedBlockFraction (M : ℕ) (Θ : ColocHypothesis �
   (∑ z : Fin M → ColocHypothesis,
     (∏ i, Θ (z i)) * ∑ i, if z i = .h4 then (1 : ℝ) else 0) / M
 
-/-- **Pairwise regional Bayes-factor mixture** (Pickrell et al. 2016).
+/-- **Likelihood, posterior and shared-fraction identities of the pairwise regional mixture**
+(Pickrell et al. 2016).
 For a nonempty finite partition of the genome, `L i j` is the marginal likelihood of the
 observed GWAS effect estimates and standard errors for two traits in block `i`, under model
 `j`, including the correction for correlation caused by overlapping samples. No independence
