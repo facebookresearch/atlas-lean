@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
+Notebook, 21st issue, arXiv:1401.0300v48 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
 Merzlyakov). UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -107,7 +107,7 @@ public theorem_wanted charZeroLinearVirtuallyResiduallyP_holds : charZeroLinearV
 Resolved true: the Kourovka Archive records that a finitely generated matrix group over a field of
 characteristic `p > 0` has a subgroup of finite index that is residually a finite `p`-group
 (Platonov, 1968; Tokarenko, 1969). Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems
-in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved
+in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v48 (2026), Archive of Solved
 Problems, Problem 2.46 (Yu. I. Merzlyakov); resolution: M. I. Kargapolov, Algebra i Logika 6 (1967),
 no. 5, 17-20; Yu. I. Merzlyakov, Soviet Math. Dokl. 8 (1967), 1538-1541; V. P. Platonov, Dokl. Akad.
 Nauk Belarus. SSR 12 (1968), no. 6, 492-494; A. I. Tokarenko, Proc. Riga Algebr. Sem., 1969,
@@ -115,7 +115,7 @@ Nauk Belarus. SSR 12 (1968), no. 6, 492-494; A. I. Tokarenko, Proc. Riga Algebr.
 characteristic zero has a subgroup of finite index which is residually a finite p-group for almost
 all primes p (Kargapolov, Merzlyakov, Platonov); over a field of characteristic p > 0 it has a
 subgroup of finite index which is residually a finite p-group (Platonov, Tokarenko),
-https://arxiv.org/abs/1401.0300v49.
+https://arxiv.org/abs/1401.0300v48.
 -/
 public theorem_wanted charPLinearVirtuallyResiduallyP_holds : charPLinearVirtuallyResiduallyP
 
