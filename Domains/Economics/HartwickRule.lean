@@ -37,7 +37,7 @@ Hartwick result, and its generalized form), and conversely.
 * `Economy`: the technology `F` and the utility function `u`.
 * `Economy.IsFeasible`: a path feasible from `k₀`.
 * `Economy.IsCompetitive`: a path competitive during `(0, T)`.
-* `valueOfNetInvestment`: `q(t) k̇(t)`.
+* `valueOfNetInvestment`: the value of net investment `q(t) k̇(t)`, a helper.
 * `Economy.FollowsHartwickRule`, `Economy.FollowsGeneralizedHartwickRule`: the Hartwick investment
   rule and its generalized form.
 
@@ -134,13 +134,8 @@ def Economy.IsCompetitive (E : Economy m n) (T : ℝ) (c : ℝ → Fin m → ℝ
     ∀ x ∈ E.F, p t ⬝ᵥ x.1 + q t ⬝ᵥ x.2.2 + deriv q t ⬝ᵥ x.2.1 ≤
       p t ⬝ᵥ c t + q t ⬝ᵥ deriv k t + deriv q t ⬝ᵥ k t
 
-/-- **Value of net investment.** Along a path with capital stocks $k(t)$, at present-value prices
-$q(t)$ of investment flows, the value of net investment (genuine saving) at time $t$ is
-$q(t) \dot k(t)$, where $\dot k$ is the time derivative of $k$.
-
-Source: G. B. Asheim, W. Buchholz and C. Withagen, "The Hartwick rule: myths and facts",
-Environmental and Resource Economics 25(2) (2003), 129–150 (the version read: the publisher's
-version): Section 3 (p. 133). -/
+-- The value of net investment (genuine saving) `q(t) k̇(t)` at time `t`, for capital stocks `k` and
+-- present-value prices `q` of investment flows.
 noncomputable def valueOfNetInvestment (q : ℝ → Fin n → ℝ) (k : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
   q t ⬝ᵥ deriv k t
 
