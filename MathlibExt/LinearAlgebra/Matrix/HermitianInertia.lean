@@ -27,9 +27,11 @@ variable {n : Type*} [Fintype n] {A : Matrix n n ℂ}
 
 /-- **Dimensions of positive subspaces.** For a complex Hermitian matrix $A$, take the set of
 complex dimensions of subspaces on which $x^*Ax$ is positive for every nonzero $x$.
-See Treil, *Linear Algebra Done Wrong* (2017), Ch. 7, §3, definition before Theorem 3.1,
-p. 207. The extension to arbitrary complex square matrices using the real part of $x^*Ax$,
-and the empty index set, are derived here. -/
+
+Source: See Treil, *Linear Algebra Done Wrong* (2017), Ch. 7, §3, definition before Theorem 3.1,
+p. 207 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The extension to
+arbitrary complex square matrices using the real part of $x^*Ax$, and the empty index set, are
+derived here. -/
 def positiveSubspaceDims (A : Matrix n n ℂ) : Set ℕ :=
   {k | ∃ V : Submodule ℂ (n → ℂ), Module.finrank ℂ V = k ∧
     ∀ x ∈ V, x ≠ 0 → 0 < (star x ⬝ᵥ A *ᵥ x).re}
@@ -107,9 +109,11 @@ private lemma isGreatest_of_diagonalization (P : Matrix n n ℂ) (hP : IsUnit P.
 /-- **Inertia from a diagonalization by congruence.** Suppose a complex change of coordinates
 $P$ is invertible and $P^* A P$ is diagonal with real entries $d_i$. The numbers of positive
 and negative $d_i$ are the largest complex dimensions of subspaces on which $x^*Ax$ is,
-respectively, strictly positive or strictly negative away from zero. Treil,
-*Linear Algebra Done Wrong* (2017), Ch. 7, Theorem 3.1, p. 207, gives this for Hermitian $A$;
-the diagonalization already implies that hypothesis. The empty matrix case is derived here. -/
+respectively, strictly positive or strictly negative away from zero.
+
+Source: Treil, *Linear Algebra Done Wrong* (2017), Ch. 7, Theorem 3.1, p. 207
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), gives this for Hermitian
+$A$; the diagonalization already implies that hypothesis. The empty matrix case is derived here. -/
 theorem isGreatest_positiveSubspaceDims_of_diagonalization (P : Matrix n n ℂ) (hP : IsUnit P.det)
     (d : n → ℝ) (h : Pᴴ * A * P = diagonal (fun i ↦ (d i : ℂ))) :
     IsGreatest A.positiveSubspaceDims {i | 0 < d i}.ncard ∧
@@ -122,9 +126,12 @@ theorem isGreatest_positiveSubspaceDims_of_diagonalization (P : Matrix n n ℂ) 
 /-- **Extremal dimensions from the Hermitian spectrum.** For a complex Hermitian matrix $A$,
 the largest dimensions of complex subspaces on which $x^*Ax$ is positive or negative for
 every nonzero $x$ are the counts, with multiplicity, of its positive or negative eigenvalues,
-respectively. The eigenvalue count is derived here from Treil, *Linear Algebra Done Wrong*
-(2017), Ch. 7, §3, Theorem 3.1, p. 207, using the unitary diagonalization in §2.1, p. 200.
-The empty matrix case is also derived here. -/
+respectively.
+
+Source: The eigenvalue count is derived here from Treil, *Linear Algebra Done Wrong* (2017),
+Ch. 7, §3, Theorem 3.1, p. 207, using the unitary diagonalization in §2.1, p. 200
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The empty matrix case is
+also derived here. -/
 theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
     IsGreatest A.positiveSubspaceDims {i | 0 < hA.eigenvalues i}.ncard ∧
       IsGreatest (-A).positiveSubspaceDims {i | hA.eigenvalues i < 0}.ncard := by
@@ -135,10 +142,13 @@ theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
 
 /-- **Congruence preserves Hermitian inertia.** If $A$ is a complex Hermitian matrix and $P$ is
 invertible, the counts of positive, negative and zero eigenvalues agree for $P^* A P$ and $A$,
-with multiplicity in each count. Derived here from the diagonal-entry law in Treil, *Linear
-Algebra Done Wrong* (2017), Ch. 7, §3, p. 206, using spectral diagonalization. Theorem 3.1 on
-p. 207 characterizes the positive and negative indices; the zero eigenvalue count here follows
-from rank invariance. The empty matrix case is also derived here. -/
+with multiplicity in each count.
+
+Source: Derived here from the diagonal-entry law in Treil, *Linear Algebra Done Wrong* (2017),
+Ch. 7, §3, p. 206 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), using
+spectral diagonalization. Theorem 3.1 on p. 207 characterizes the positive and negative indices;
+the zero eigenvalue count here follows from rank invariance. The empty matrix case is also derived
+here. -/
 theorem IsHermitian.card_eigenvalues_sign_congr (hA : A.IsHermitian) (P : Matrix n n ℂ)
     (hP : IsUnit P.det) :
     let hB := isHermitian_conjTranspose_mul_mul P hA
