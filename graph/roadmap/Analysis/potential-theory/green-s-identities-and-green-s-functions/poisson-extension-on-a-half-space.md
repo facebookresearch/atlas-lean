@@ -17,16 +17,18 @@ Then $u$ is harmonic in $H$. As $t\downarrow0$, the functions $x'\mapsto u(x',t)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence along a filter, here restricted to each compact set.
 
 ## Proof depends on
 
 - [Representation formula with a harmonic correction](representation-with-a-harmonic-correction.md)
 - [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 
 ## Expansion
 
-Attach unit mass for the half-space kernel (Driver, pp. 919–920) and locally uniform convergence under convolution with an approximate identity (Theorem 42.13(3), p. 889).
+Attach harmonicity in the interior variable after normal differentiation and integration against bounded data, unit mass of the half-space kernel (Driver, pp. 919–921), and convergence on compact sets for the approximate identity (Theorem 42.13(3), p. 889).
 
 ## Related topics
 

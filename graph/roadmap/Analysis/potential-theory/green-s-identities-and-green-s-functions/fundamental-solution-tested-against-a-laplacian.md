@@ -17,6 +17,11 @@ $$
 ## Proof depends on
 
 - [Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md)
+
+## Expansion
+
+Attach the vanishing of the first derivatives off the support, used to eliminate the boundary terms on the enclosing sphere in Driver, Corollary 43.7 (p. 902).
 
 ## Related topics
 

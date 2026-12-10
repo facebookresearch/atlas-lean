@@ -16,7 +16,7 @@ where $\nu$ is the outward unit normal. Then $u-v$ is a single real constant on 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Is Outward Unit Normal](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)
+- [Normal derivative along a defining function](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/normal-deriv.md) — the outward unit vector is the normalized gradient of a defining function negative inside the region.
 - [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 
 ## Proof depends on
@@ -24,6 +24,7 @@ where $\nu$ is the outward unit normal. Then $u-v$ is a single real constant on 
 - [Green's first identity](first-green-identity.md)
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
 - [Is const of mfderiv eq zero](../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/is-const-of-mfderiv-eq-zero-2.md)
+- [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 
 ## Expansion
 
@@ -35,4 +36,4 @@ Attach the pointwise vanishing of a nonnegative continuous function of zero inte
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, Chapter 2, equation (2.2), p. 20; §2.5, Theorem 2.24 (Neumann assertion and proof), p. 32.
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); Chapter 2, equation (2.2), p. 20; §2.5, Theorem 2.24 (Neumann assertion and proof), p. 32.

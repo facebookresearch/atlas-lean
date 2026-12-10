@@ -12,9 +12,11 @@ There is also an interior-regularity version: if $\overline U$ is a compact regi
 ## Depends on
 
 - [Domain with $C^k$ boundary](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
+- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-- [Is Outward Unit Normal](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)
+- [Normal derivative along a defining function](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/normal-deriv.md) — the outward unit vector is the normalized gradient of a defining function negative inside the region.
 - [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -24,11 +26,11 @@ There is also an interior-regularity version: if $\overline U$ is a compact regi
 ## Proof depends on
 
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md) — its Gauss divergence theorem applies to the $C^1$ flux field in the first version in dimensions at least two.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md) — for an interval in dimension one.
+- [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
 
 ## Expansion
 
-Attach the passage from intervals to bounded $C^1$ open sets in dimension one for Hunter's Theorem 1.46 (p. 17), and the integrable-divergence form used in Driver, Chapter 43, equation (43.2) (p. 897).
+Attach the dimension-one case of Hunter’s divergence theorem (Theorem 1.46, p. 17) and the integrable-divergence form for fields continuous on the closed region and continuously differentiable in the interior used in Driver (43.2), p. 897.
 
 ## Related topics
 
@@ -37,5 +39,5 @@ Attach the passage from intervals to bounded $C^1$ open sets in dimension one fo
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §2.5, Theorem 2.23, equation (2.11), p. 32; §1.12, Theorem 1.46, p. 17.
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); §2.5, Theorem 2.23, equation (2.11), p. 32; §1.12, Theorem 1.46, p. 17.
 - Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, equation (43.2), p. 897 (interior-regularity version).
