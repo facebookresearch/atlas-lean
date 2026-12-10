@@ -29,7 +29,7 @@ BWTs*, Algorithms for Molecular Biology 14 (2019), 13, “Theory of prefix free 
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.PrefixFreeParse
+namespace Domains.Biology.ComputationalBiology.PrefixFreeParse
 
 open Cslib.Bioinformatics.Indexing.PrefixFreeParse
 open Cslib.Bioinformatics.Indexing.PrefixFreeParse.Sym
@@ -227,10 +227,10 @@ private theorem findIdx?_eq_rank {α : Type*} [BEq α] [LawfulBEq α] (p : α �
         have hne : a ≠ b := fun he => ha (he ▸ hb)
         simp [List.idxOf_cons, hne]
 
-/-- For any DNA text, positive width `w`, and decidable trigger set `E` all of whose words have
-length `w`, the scan yields exactly the substring-defined dictionary and the left-to-right list
+/-- For any DNA text, positive width $w$, and decidable trigger set $E$ all of whose words have
+length $w$, the scan yields exactly the substring-defined dictionary and the left-to-right list
 of zero-based lexicographic phrase ranks. Source: Boucher et al., “Theory of prefix free parsing”,
-definitions of `D` and `P`; agreement of this particular scan with those definitions is proved here.
+definitions of $D$ and $P$; agreement of this particular scan with those definitions is proved here.
 -/
 theorem dictionaryAndParse_eq {w : ℕ} {E : Set (List (Fin 4))} [DecidablePred (· ∈ E)]
     (T : List (Fin 4)) (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) :
@@ -258,16 +258,16 @@ theorem dictionaryAndParse_eq {w : ℕ} {E : Set (List (Fin 4))} [DecidablePred 
   exact (findIdx?_eq_rank (fun b : Word => decide (b <+: (padded w T).drop i))
     (dictionary w E T).sort).symm
 
-/-- Fix a DNA sequence `T`, a positive width `w`, and a decidable set of DNA triggers all of
-length `w`. Form `S` from the suffixes longer than `w` of phrases in the scanned dictionary `D`.
-Then `S` is prefix-free, strict order between its members survives arbitrary continuations, and
-every suffix of `#T⊣^w` longer than `w` has exactly one prefix in `S`, given by the prefix map.
-Strict order of those prefixes implies strict order of their text suffixes. A permutation of
-`0,…,|T|` sorts the padded suffixes (the last index denotes the whole marked text) exactly when it
-is the suffix array of `T⊣`. Finally, dictionary occurrences at `i < j` with no dictionary
-occurrence strictly between them overlap in exactly `w` symbols. Source: Boucher et al., “Theory
-of prefix free parsing”, Lemmas 1–5 and the phrase overlap convention; transfer to the scanned
-DNA dictionary with `# < ⊣ < A < C < G < T` is derived here. -/
+/-- Fix a DNA sequence $T$, a positive width $w$, and a decidable set of DNA triggers all of
+length $w$. Form $S$ from the suffixes longer than $w$ of phrases in the scanned dictionary $D$.
+Then $S$ is prefix-free, strict order between its members survives arbitrary continuations, and
+every suffix of $\# T \dashv^w$ longer than $w$ has exactly one prefix in $S$, given by the prefix
+map. Strict order of those prefixes implies strict order of their text suffixes. A permutation of
+$0, \dots, |T|$ sorts the padded suffixes (the last index denotes the whole marked text) exactly
+when it is the suffix array of $T \dashv$. Finally, dictionary occurrences at $i < j$ with no
+dictionary occurrence strictly between them overlap in exactly $w$ symbols. Source: Boucher et al.,
+“Theory of prefix free parsing”, Lemmas 1–5 and the phrase overlap convention; transfer to the
+scanned DNA dictionary with $\# < \dashv < A < C < G < T$ is derived here. -/
 theorem scannedSuffixes {w : ℕ} {E : Set (List (Fin 4))} [DecidablePred (· ∈ E)]
     (T : List (Fin 4)) (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) :
     let D := (dictionaryAndParse w E T).1
@@ -287,4 +287,4 @@ theorem scannedSuffixes {w : ℕ} {E : Set (List (Fin 4))} [DecidablePred (· �
     (by decide) (by decide)
   exact ⟨h₁, h₂, h₃, h₄, h₅, hoverlap⟩
 
-end Domains.Biology.Bioinformatics.PrefixFreeParse
+end Domains.Biology.ComputationalBiology.PrefixFreeParse
