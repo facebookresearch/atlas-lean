@@ -6,7 +6,7 @@ $$
 \mathbb{D}(f, g; X) := \left(\sum_{p \le X} \frac{1 - \operatorname{Re}\bigl(f(p)\overline{g(p)}\bigr)}{p}\right)^{1/2},
 $$
 
-where the sum runs over primes $p \le X$. It quantifies how closely two $1$-bounded multiplicative functions align on primes and governs Halász's mean-value theorem; each summand is nonnegative when $|f(p)\overline{g(p)}| \le 1$. For $T \ge 1$ and $x \ge 2$, Halász's theorem also uses the minimum parameter $M(f; x, T) := \min_{|t| \le 2T} \mathbb{D}(f, n^{it}; x)^2$ over Archimedean characters $n \mapsto n^{it}$, and one says that $f$ *pretends* to be $g$ if $\lim_{x \to \infty} \mathbb{D}(f, g; x) < \infty$.
+where the sum runs over primes $p \le X$.
 
 ## Sources
 
