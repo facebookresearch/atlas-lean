@@ -425,4 +425,54 @@ theorem barLowerWordComplex_zero_X (n : ℕ) :
     (barLowerWordComplex k A I V 0).X n =
       ModuleCat.of k (⊥ : Submodule k ((relativePositiveBarComplex k A I V).X n)) := rfl
 
+
+/-- The positive bar quotient map applies the algebra quotient to each word factor and
+leaves the ground coefficient unchanged. The formula uses the actual complex component
+and the positive word isomorphisms in degree `n + 1`. -/
+@[reassoc]
+theorem positiveBarQuotientMap_f_comp_wordIso (n : ℕ) :
+    (positiveBarQuotientMap k A I V).f (n + 1) ≫
+        (positiveBarWordIso k I.Quotient V n).hom =
+      (positiveBarWordIso k A V n).hom ≫ ModuleCat.ofHom
+        (TensorProduct.map (LinearMap.id : V →ₗ[k] V)
+          (PiTensorProduct.map (fun _ : Fin (n + 1) => NonUnitalSubalgebra.Quotient.mkL I))) := by
+  let q := NonUnitalSubalgebra.Quotient.mk I
+  let e := ComplexShape.embeddingDown'Add (1 : ℕ) 1
+  let es := (barComplex k A V).extendXIso e (show e.f n = n + 1 from rfl)
+  let et := (barComplex k I.Quotient V).extendXIso e (show e.f n = n + 1 from rfl)
+  let cs := (TensorProduct.congr (LinearEquiv.refl k V)
+    (TensorPower.consEquiv k A n)).toModuleIso
+  let ct := (TensorProduct.congr (LinearEquiv.refl k V)
+    (TensorPower.consEquiv k I.Quotient n)).toModuleIso
+  let Q := TensorProduct.map (LinearMap.id : V →ₗ[k] V)
+    (PiTensorProduct.map (fun _ : Fin (n + 1) => NonUnitalSubalgebra.Quotient.mkL I))
+  have hbase : (barAlgebraMap (V := V) q).f n ≫ ct.hom = cs.hom ≫ ModuleCat.ofHom Q := by
+    apply ModuleCat.hom_ext
+    change (TensorProduct.congr (LinearEquiv.refl k V)
+        (TensorPower.consEquiv k I.Quotient n)).toLinearMap.comp
+      (TensorProduct.map (LinearMap.id : V →ₗ[k] V)
+        (TensorPower.consLevelMap (NonUnitalSubalgebra.Quotient.mkL I) n)) =
+      Q.comp (TensorProduct.congr (LinearEquiv.refl k V)
+        (TensorPower.consEquiv k A n)).toLinearMap
+    apply TensorProduct.ext'
+    intro v x
+    simp only [Q, LinearMap.comp_apply, TensorProduct.congr_tmul, TensorProduct.map_tmul,
+      LinearEquiv.refl_apply, LinearMap.id_apply]
+    have h := congrArg
+      (fun f : A ⊗[k] TensorPower k n A →ₗ[k] TensorPower k (n + 1) I.Quotient => f x)
+      (TensorPower.consEquiv_naturality (NonUnitalSubalgebra.Quotient.mkL I) n)
+    change TensorPower.consEquiv k I.Quotient n
+        (TensorPower.consLevelMap (NonUnitalSubalgebra.Quotient.mkL I) n x) =
+      PiTensorProduct.map (fun _ : Fin (n + 1) => NonUnitalSubalgebra.Quotient.mkL I)
+        (TensorPower.consEquiv k A n x) at h
+    exact congrArg (fun y => v ⊗ₜ[k] y) h
+  have he : (positiveBarQuotientMap k A I V).f (n + 1) =
+      es.hom ≫ (barAlgebraMap (V := V) q).f n ≫ et.inv :=
+    HomologicalComplex.extendMap_f (barAlgebraMap (V := V) q) e rfl
+  change (positiveBarQuotientMap k A I V).f (n + 1) ≫ (et.hom ≫ ct.hom) =
+    (es.hom ≫ cs.hom) ≫ ModuleCat.ofHom Q
+  rw [he]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  rw [hbase]
+
 end ModuleCat.Algebra.Hochschild.NonUnital
