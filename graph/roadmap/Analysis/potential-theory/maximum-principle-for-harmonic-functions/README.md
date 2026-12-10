@@ -31,6 +31,11 @@ every dimension are stated as well.
 - [Strong maximum principle for planar harmonic functions](eq-on-of-is-max-on-complex.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
 
+## Radial barriers for the boundary-point lemma
+
+- [Radial harmonic function between two concentric spheres](radial-harmonic-function-on-a-concentric-annulus.md)
+- [Normalized Gaussian barrier on a Euclidean annulus](normalized-gaussian-barrier-on-an-annulus.md)
+
 ## Related topics
 
 - [Subharmonic functions](../subharmonic-functions/README.md): subharmonicity through the
