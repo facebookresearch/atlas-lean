@@ -140390,6 +140390,7 @@
 "Matrix.IsHermitian.mul_leadingFrame": "7ea1c740a16b3f9d",
 "Matrix.IsHermitian.mul_spectralPseudoInverse_eq_spectralSupport": "f3f32aec956363aa",
 "Matrix.IsHermitian.mul_spectralPseudoInverse_mul": "0518d8e360345d96",
+"Matrix.IsHermitian.norm_aeval_mulVec_le": "38a4e5ece7d87fd5",
 "Matrix.IsHermitian.rayleigh_residual_gap": "176858c801e1d90d",
 "Matrix.IsHermitian.re_trace_exp_nonneg": "97764d53223b90af",
 "Matrix.IsHermitian.re_trace_exp_pos": "4d763931d68a2ad4",
