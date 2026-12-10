@@ -14,4 +14,4 @@ Let $G$ be a finite group, $p$ a prime and $N$ a normal subgroup of $G$. If a Sy
 
 ## Sources
 
-- K. Conrad, *Consequences of the Sylow theorems*, expository note, PDF of 8 November 2026, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sylowapp.pdf>, Lemma 5.8, p. 8 (stated again as Theorem 8.3(2), p. 16).
+- K. Conrad, *Consequences of the Sylow theorems*, expository note, PDF of 8 November 2026, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sylowapp.pdf>, Lemma 5.8, p. 8 (stated again as Theorem 8.3(2), pp. 15–16).

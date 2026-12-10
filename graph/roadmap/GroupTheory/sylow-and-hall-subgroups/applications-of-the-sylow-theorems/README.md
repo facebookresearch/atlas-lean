@@ -2,7 +2,7 @@
 
 Standard uses of the Sylow theorems to determine or rule out groups of small order: groups of order $2p$, $pq$, $p^2q$ and $p^2q^2$, groups of order $12$, $24$, $30$, $45$, $60$ and $105$, groups of order $2^m p^n$ that are not simple, counts of elements of prime order and of Sylow subgroups, and the Sylow subgroups of $\mathrm{GL}_n(\mathbb{F}_p)$. Groups of order $p^3$ are in the folder on finite $p$-groups, groups of order $10$ (the case $p = 5$ of order $2p$) in the folder on group orders, and the simple group of order $60$ with finite simple groups.
 
-The result that no group of order $2^m p^n$ with $m \le 3$ is simple also follows, for all $m$ and $n$, from [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md): such a group is solvable, and a solvable simple group is abelian, hence of prime order.
+The statement of [No group of order 2^m p^n with m ≤ 3 and p an odd prime is simple](groups-of-order-2-power-times-odd-prime-power-are-not-simple.md) holds for every $m \ge 1$ and $n \ge 1$ by [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md): such a group is solvable, and a solvable simple group is abelian, hence of prime order, while $2^m p^n$ is not prime.
 
 - [A group of order 2p is cyclic or dihedral](groups-of-order-twice-an-odd-prime.md)
 - [A group of order pq with p < q has a normal Sylow q-subgroup](groups-of-order-pq-have-a-normal-sylow-q-subgroup.md)
