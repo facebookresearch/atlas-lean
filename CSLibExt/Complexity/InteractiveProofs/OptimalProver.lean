@@ -22,13 +22,13 @@ maximum over the prover's reply. Every prover wins on at most `optVal` coin stri
 (`ncard_le_optVal`), and a prover that picks a maximizing reply at every transcript wins on
 exactly `optVal` of them (`exists_ncard_eq_optVal`). Consequently a language in `IP` is decided
 by comparing `3 * optVal` with `2 * 2 ^ s` (`decide_iff_optVal`, `exists_optVal_spec_of_mem_IP`).
-The value is also computed by a fold over explicit enumeration lists (`optValList`,
-`optValList_eq_optVal`, with coin strings in the fixed order `coinList`), the form a
-space-bounded evaluation can follow (`exists_optValList_spec_of_mem_IP`), and it never exceeds
-the number of coin strings (`optVal_le_card`).
+The same value is computed by folds over explicit lists (`optValList`, `optValList_eq_optVal`,
+with coin strings in the fixed order `coinList`), so the criterion for `IP` can be stated with
+these folds (`exists_optValList_spec_of_mem_IP`). The value never exceeds the number of coin
+strings (`optVal_le_card`).
 
 Sources: Arora and Barak, Computational Complexity (2009), Section 8.1 and the IP ⊆ PSPACE part
-of Theorem 8.19; Sipser, Introduction to the Theory of Computation, 3rd ed. (2013),
+of Section 8.3; Sipser, Introduction to the Theory of Computation, 3rd ed. (2013),
 Section 10.4.
 -/
 
