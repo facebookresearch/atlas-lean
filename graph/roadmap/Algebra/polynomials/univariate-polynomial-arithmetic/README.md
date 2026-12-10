@@ -4,11 +4,10 @@ Arithmetic of polynomials in one indeterminate: coefficients and monomials, degr
 
 ## Polynomials over a field
 
-Division by a nonzero polynomial over a field determines a unique quotient and reduced remainder (Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10, §1.6, p. 10). The monic division and linear-factor results also apply over rings.
+Division by a nonzero polynomial over a field determines a unique quotient and reduced remainder (Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10, §1.6, p. 10). The monic division and linear-factor results also apply over rings. For the consequence that each ideal of $F[X]$ is principal, see [Principal ideal ring and principal ideal domain](../../../RingTheory/factorization-domains/principal-ideal-ring.md).
 
 - [Degree gives Euclidean division over a field](euclidean-division-over-a-field.md)
 - [Uniqueness of quotient and remainder for a monic divisor](monic-division-uniqueness.md)
-- [Every ideal in a polynomial ring over a field is principal](principal-ideals-over-a-field.md)
 - [Remainder at a linear divisor](linear-divisor-remainder.md)
 - [The factor theorem for a linear polynomial](factor-theorem.md)
 - [The derivative gcd test for repeated roots](gcd-test-for-repeated-roots.md)
