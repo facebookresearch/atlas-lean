@@ -15846,6 +15846,7 @@
   "Domains/Biology/Ecology/IndirectInvasionsRepeatedPrisonersDilemma": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/IndirectReciprocityPublicPrivate": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/IndirectReciprocityPunishment": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
+  "Domains/Biology/Ecology/InteractionRatesReplicator": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/IntrospectionDynamics": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/InverseSimpson": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "Domains/Biology/Ecology/IsothermalEffectiveDegree": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics on graphs"},
