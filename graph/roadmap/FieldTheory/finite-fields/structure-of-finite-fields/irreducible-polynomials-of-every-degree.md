@@ -1,6 +1,6 @@
 # Over a finite field there is a monic irreducible polynomial of every degree
 
-Let $\mathbb{F}_q$ be a finite [field](../../../Algebra/rings-and-fields/field.md) with $q$ elements and let $n \ge 1$ be an integer. Then $\mathbb{F}_q[X]$ contains a monic irreducible polynomial of degree $n$; every monic irreducible polynomial of degree $n$ in $\mathbb{F}_q[X]$ divides $X^{q^n} - X$; and $X^{q^n} - X$ is separable, that is, it has no repeated root in any extension field of $\mathbb{F}_q$. In particular, every irreducible polynomial in $\mathbb{F}_q[X]$ is separable.
+Let $\mathbb{F}_q$ be a finite field with $q$ elements and let $n \ge 1$ be an integer. Then $\mathbb{F}_q[X]$ contains a monic irreducible polynomial of degree $n$; every monic irreducible polynomial of degree $n$ in $\mathbb{F}_q[X]$ divides $X^{q^n} - X$; and $X^{q^n} - X$ is separable, that is, it has no repeated root in any extension field of $\mathbb{F}_q$. In particular, every irreducible polynomial in $\mathbb{F}_q[X]$ is separable.
 
 ## Remarks
 

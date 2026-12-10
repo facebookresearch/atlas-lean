@@ -1,6 +1,6 @@
 # The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$
 
-Let $\mathbb{F}_q$ be a finite [field](../../../Algebra/rings-and-fields/field.md) with $q$ elements and let $F$ be a finite extension field of $\mathbb{F}_q$. Then the map $F \to F$, $t \mapsto t^q$, is an automorphism of the field $F$, and the set of elements of $F$ that it fixes is exactly $\mathbb{F}_q$.
+Let $\mathbb{F}_q$ be a finite field with $q$ elements and let $F$ be a finite extension field of $\mathbb{F}_q$. Then the map $F \to F$, $t \mapsto t^q$, is an automorphism of the field $F$, and the set of elements of $F$ that it fixes is exactly $\mathbb{F}_q$.
 
 ## Remarks
 

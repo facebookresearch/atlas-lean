@@ -1,6 +1,6 @@
 # $X^{p^n} - X$ is the product of the monic irreducibles over $\mathbb{F}_p$ of degree dividing $n$
 
-Let $p$ be a prime and $n \ge 1$ an integer. In the polynomial ring $\mathbb{F}_p[X]$ over the [field](../../../Algebra/rings-and-fields/field.md) $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$, the monic irreducible factors of $X^{p^n} - X$ are exactly the monic irreducible polynomials whose degree divides $n$, and each of them occurs exactly once in the factorization of $X^{p^n} - X$ into monic irreducible polynomials.
+Let $p$ be a prime and $n \ge 1$ an integer. In the polynomial ring $\mathbb{F}_p[X]$ over the field $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$, the monic irreducible factors of $X^{p^n} - X$ are exactly the monic irreducible polynomials whose degree divides $n$, and each of them occurs exactly once in the factorization of $X^{p^n} - X$ into monic irreducible polynomials.
 
 ## Remarks
 
