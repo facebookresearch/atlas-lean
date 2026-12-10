@@ -1,10 +1,10 @@
-# Hyperbolic distance on the upper half-plane
+# Closed formula for the hyperbolic distance on the upper half-plane
 
 Let $\mathbb H=\{z\in\mathbb C : \operatorname{Im} z>0\}$ be the upper half-plane, and write $d_{\mathbb H}$ for its hyperbolic (Poincaré) distance. For all $z,w\in\mathbb H$,
 
 $$d_{\mathbb H}(z,w)=2\operatorname{arsinh}\frac{|z-w|}{2\sqrt{\operatorname{Im} z\,\operatorname{Im} w}},$$
 
-where $|z-w|$ is the Euclidean distance between $z$ and $w$ in $\mathbb C$ and $\operatorname{arsinh}$ is the inverse of the hyperbolic sine. In Mathlib this identity holds by definition: it is how the distance on $\mathbb H$ is defined.
+where $|z-w|$ is the Euclidean distance between $z$ and $w$ in $\mathbb C$ and $\operatorname{arsinh}$ is the inverse of the hyperbolic sine.
 
 ## Sources
 
