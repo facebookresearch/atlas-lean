@@ -10,10 +10,8 @@ $\tfrac{1}{n}(\varepsilon_1 + \dots + \varepsilon_n)$ is an algebraic integer, t
 ## Proof depends on
 
 - [Strict triangle inequality for unit complex numbers](../../burnside-s-p-a-q-b-theorem/abs-sum-roots-of-unity-lt.md), so that the average has absolute value less than $1$ when the $\varepsilon_i$ are not all equal
-- [Algebraic conjugates of an algebraic number](algebraic-conjugates.md), for the conjugates of the average
-- [Algebraic conjugates of a sum of algebraic numbers](algebraic-conjugates-of-a-sum.md), so that each conjugate of the average is again an average of $n$ roots of unity and has absolute value at most $1$
+- [Conjugates](../../../../NumberTheory/heights-mahler-measure/schur-siegel-smyth-trace-problem/conjugates.md), for the algebraic conjugates of the average, each of which is again an average of $n$ roots of unity and so has absolute value at most $1$
 - [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), so that the minimal polynomial of the average has integer coefficients and the product of its conjugates is an integer
-- [Rational algebraic integers are integers](rational-algebraic-integers-are-integers.md), for the integrality of that product
 
 ## Sources
 
