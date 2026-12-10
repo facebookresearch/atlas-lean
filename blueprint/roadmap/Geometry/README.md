@@ -49,4 +49,4 @@ is unknotted.
 - [Discrete geometry](discrete-geometry/README.md)
 - [Metric geometry](metric-geometry/README.md)
 - [Differential geometry](differential-geometry/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Ringed spaces](ringed-spaces/README.md)
