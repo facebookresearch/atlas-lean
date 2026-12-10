@@ -102,7 +102,13 @@ class CitationKeys(unittest.TestCase):
                  "`integers-2026-A58-lem-3`).", "Lemmas 1, 2 and 3."),
                 # Parentheses that open a line of a paragraph take its line break; after a blank line, they do not.
                 ("Article A41, Lemma 7\n(`integers-2025-A41-lem-7`), and Lemma 8.", "Article A41, Lemma 7, and Lemma 8."),
-                ("A paragraph.\n\n(`integers-2025-A41-lem-7`) Lemma 7.", "A paragraph.\n\n Lemma 7.")):
+                # Parentheses that open a paragraph, after a blank line or at the start of the text, take the spaces
+                # after them, so that no space opens the paragraph; so do several in a row there.
+                ("A paragraph.\n\n(`integers-2025-A41-lem-7`) Lemma 7.", "A paragraph.\n\nLemma 7."),
+                ("(`integers-2025-A41-lem-7`) Lemma 7.", "Lemma 7."),
+                ("(`integers-2025-A41-lem-7`) (`integers-2025-A41-lem-8`) Lemmas 7 and 8.", "Lemmas 7 and 8."),
+                ("A paragraph.\n\n(`integers-2025-A41-lem-7`)\tLemma 7 (`integers-2025-A41-lem-8`).",
+                 "A paragraph.\n\nLemma 7.")):
             with self.subTest(text=text):
                 self.assertEqual(sync.without_citation_keys(text), stripped)
 
