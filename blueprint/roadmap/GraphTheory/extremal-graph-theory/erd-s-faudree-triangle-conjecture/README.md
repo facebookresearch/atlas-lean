@@ -16,4 +16,4 @@
 - [Block](block.md)
 - [Mem block of joined To Two](mem-block-of-joined-to-two.md)
 - [Vertices adjacent to two vertices of a triangle](card-le-of-joined-to-two.md)
-- [The Erdős–Faudree triangle conjecture is false](conjecture-refuted.md)
+- [Negation of the Erdős–Faudree triangle conjecture, as a statement](conjecture-refuted.md)

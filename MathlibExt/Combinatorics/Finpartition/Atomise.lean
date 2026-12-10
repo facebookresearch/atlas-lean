@@ -24,47 +24,40 @@ variable {α : Type*} [DecidableEq α]
 
 namespace Finpartition
 
+/-- For `v ∈ F`, the `atomise` filter for `{v}` keeps exactly the elements of `s` that lie in
+`v` and in no other member of `F`. -/
+private theorem filter_atomise_singleton_eq_filter {s : Finset α} {F : Finset (Finset α)}
+    {v : Finset α} (hv : v ∈ F) :
+    (s.filter fun i => ∀ u ∈ F, u ∈ ({v} : Finset (Finset α)) ↔ i ∈ u) =
+      s.filter fun i => i ∈ v ∧ ∀ u ∈ F, u ≠ v → i ∉ u := by
+  refine filter_congr fun i _ => ⟨fun h => ?_, fun ⟨hiv, h⟩ u hu => ?_⟩
+  · refine ⟨(h v hv).mp (mem_singleton_self v), fun u hu huv hiu => huv ?_⟩
+    exact mem_singleton.mp ((h u hu).mpr hiu)
+  · rw [mem_singleton]
+    by_cases huv : u = v
+    · subst huv
+      simp [hiv]
+    · simp [huv, h u hu huv]
+
 private theorem filter_atomise_singleton_eq {s B : Finset α}
     (hB : B ⊆ s) :
     (s.filter fun i =>
       ∀ u ∈ ({B} : Finset (Finset α)),
         u ∈ ({B} : Finset (Finset α)) ↔ i ∈ u) = B := by
-  ext x
-  constructor
-  · intro hx
-    have hall :
-        ∀ u ∈ ({B} : Finset (Finset α)),
-          u ∈ ({B} : Finset (Finset α)) ↔ x ∈ u :=
-      (mem_filter.mp hx).2
-    have hcond := hall B (mem_singleton_self B)
-    simp only [mem_singleton, true_iff] at hcond
-    exact hcond
-  · intro hxB
-    refine mem_filter.mpr ⟨hB hxB, ?_⟩
-    intro u hu
-    rw [mem_singleton] at hu
-    subst hu
-    simp only [mem_singleton, true_iff]
-    exact hxB
+  rw [filter_atomise_singleton_eq_filter (mem_singleton_self B)]
+  simp [filter_mem_eq_inter, inter_eq_right.mpr hB]
+
+/-- The `atomise` filter for the empty subfamily of `F` is `s` minus the union of `F`. -/
+private theorem filter_atomise_empty_eq_sdiff_biUnion (s : Finset α) (F : Finset (Finset α)) :
+    (s.filter fun i => ∀ u ∈ F, u ∈ (∅ : Finset (Finset α)) ↔ i ∈ u) = s \ F.biUnion id := by
+  ext i
+  simp [mem_filter, mem_sdiff, mem_biUnion]
 
 private theorem filter_atomise_empty_eq {s B : Finset α} :
     (s.filter fun i =>
       ∀ u ∈ ({B} : Finset (Finset α)),
         u ∈ (∅ : Finset (Finset α)) ↔ i ∈ u) = s \ B := by
-  ext x
-  simp only [mem_filter, mem_sdiff]
-  constructor
-  · rintro ⟨hxs, hall⟩
-    have hcond := hall B (mem_singleton_self B)
-    simp only [notMem_empty, false_iff] at hcond
-    exact ⟨hxs, hcond⟩
-  · rintro ⟨hxs, hxB⟩
-    refine ⟨hxs, ?_⟩
-    intro u hu
-    rw [mem_singleton] at hu
-    subst hu
-    simp only [notMem_empty, false_iff]
-    exact hxB
+  rw [filter_atomise_empty_eq_sdiff_biUnion, singleton_biUnion, id]
 
 theorem atomise_singleton_parts {s B : Finset α} (hB : B ⊆ s)
     (hBne : B.Nonempty) (hcompl : (s \ B).Nonempty) :
@@ -95,42 +88,9 @@ private theorem filter_atomise_compl_empty_eq {s B : Finset α} (hB : B ⊆ s) :
       ∀ u ∈ ((s \ B).map
         (⟨singleton, singleton_injective⟩ : α ↪ Finset α)),
         u ∈ (∅ : Finset (Finset α)) ↔ i ∈ u) = B := by
-  ext x
-  constructor
-  · intro hx
-    have hxs : x ∈ s := (mem_filter.mp hx).1
-    have hall : ∀ u ∈ (s \ B).map (⟨singleton, singleton_injective⟩ : α ↪ Finset α),
-        ¬ x ∈ u := by
-      intro u hu
-      have h := (mem_filter.mp hx).2 u hu
-      simp only [notMem_empty, false_iff] at h
-      exact h
-    have h_not_in_compl : x ∉ s \ B := by
-      intro hxC
-      have hFmem : ({x} : Finset α) ∈
-          (s \ B).map (⟨singleton, singleton_injective⟩ : α ↪ Finset α) := by
-        rw [mem_map]
-        exact ⟨x, hxC, rfl⟩
-      have h_not : ¬ x ∈ ({x} : Finset α) := hall _ hFmem
-      simp at h_not
-    have hxB : x ∈ B := by
-      by_contra hxNotB
-      have hxC : x ∈ s \ B := mem_sdiff.mpr ⟨hxs, hxNotB⟩
-      exact h_not_in_compl hxC
-    exact hxB
-  · intro hxB
-    have hxs : x ∈ s := hB hxB
-    refine mem_filter.mpr ⟨hxs, ?_⟩
-    intro u hu
-    rw [mem_map] at hu
-    obtain ⟨y, hyC, rfl⟩ := hu
-    have hyNotB : y ∉ B := (mem_sdiff.mp hyC).2
-    have hxy : x ≠ y := by
-      intro hxy
-      subst hxy
-      exact hyNotB hxB
-    simp only [notMem_empty, false_iff]
-    simp [hxy]
+  rw [filter_atomise_empty_eq_sdiff_biUnion, map_eq_image, image_biUnion]
+  change s \ (s \ B).biUnion singleton = B
+  rw [biUnion_singleton_eq_self, Finset.sdiff_sdiff_eq_self hB]
 
 private theorem filter_atomise_compl_singleton_eq {s B : Finset α} {x : α}
     (hx : x ∈ s \ B) :
@@ -138,34 +98,13 @@ private theorem filter_atomise_compl_singleton_eq {s B : Finset α} {x : α}
       ∀ u ∈ ((s \ B).map
         (⟨singleton, singleton_injective⟩ : α ↪ Finset α)),
         u ∈ ({ {x} } : Finset (Finset α)) ↔ i ∈ u) = {x} := by
+  rw [filter_atomise_singleton_eq_filter (v := {x}) (mem_map_of_mem _ hx)]
   ext y
-  constructor
-  · intro hyF
-    have hall := (mem_filter.mp hyF).2
-    have hFx : ({x} : Finset α) ∈
-        (s \ B).map (⟨singleton, singleton_injective⟩ : α ↪ Finset α) := by
-      rw [mem_map]
-      exact ⟨x, hx, rfl⟩
-    have hcond := hall {x} hFx
-    rw [mem_singleton] at hcond
-    exact hcond.mp rfl
-  · intro hyMem
-    have hy_eq : y = x := mem_singleton.mp hyMem
-    rw [hy_eq]
-    have hys : x ∈ s := (mem_sdiff.mp hx).1
-    refine mem_filter.mpr ⟨hys, ?_⟩
-    intro u hu
-    obtain ⟨z, _, rfl⟩ := mem_map.mp hu
-    have hEmb : (⟨singleton, singleton_injective⟩ : α ↪ Finset α) z = {z} := rfl
-    rw [hEmb]
-    simp only [mem_singleton]
-    constructor
-    · intro hEq
-      have hzx : z = x := singleton_inj.mp hEq
-      exact hzx.symm
-    · intro hEq
-      have hzx : z = x := hEq.symm
-      exact singleton_inj.mpr hzx
+  simp only [mem_filter, mem_singleton]
+  refine ⟨fun h => h.2.1, fun hyx => ⟨hyx ▸ (mem_sdiff.mp hx).1, hyx, ?_⟩⟩
+  intro u hu hux hyu
+  obtain ⟨z, -, rfl⟩ := mem_map.mp hu
+  exact hux (congrArg singleton ((mem_singleton.mp hyu).symm.trans hyx))
 
 theorem atomise_compl_singletons_parts {s B : Finset α}
     (hB : B ⊆ s) (hBne : B.Nonempty) :
