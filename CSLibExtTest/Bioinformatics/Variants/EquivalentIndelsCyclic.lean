@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.EquivalentIndelsCyclic
+public import CSLibExt.Bioinformatics.Variants.EquivalentIndelsCyclic
 
 /-! # Tests for the computed UPS coordinate of DNA insertions and deletions -/
 
@@ -17,9 +17,9 @@ public import Domains.Biology.Bioinformatics.EquivalentIndelsCyclic
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.EquivalentIndelsCyclic
+namespace CSLibExtTest.Bioinformatics.Variants.EquivalentIndelsCyclic
 
-open Cslib.Bioinformatics.Variants Domains.Biology.Bioinformatics.EquivalentIndelsCyclic
+open Cslib.Bioinformatics.Variants Cslib.Bioinformatics.Variants.EquivalentIndelsCyclic
 
 -- The AC repeat has a nonmatching base on each side: G | ACACA | T.
 private def ref : List (Fin 4) := [2, 0, 1, 0, 1, 0, 3]
@@ -66,4 +66,4 @@ example : scanUPS ref ⟨.deletion, 1, [1, 0]⟩ = none ∧
     scanUPS ref ⟨.deletion, 6, [3, 0]⟩ = none ∧
     scanUPS ref ⟨.insertion, 0, []⟩ = none ∧ scanUPS ref ⟨.insertion, 8, [3]⟩ = none := by decide
 
-end DomainsTest.Biology.Bioinformatics.EquivalentIndelsCyclic
+end CSLibExtTest.Bioinformatics.Variants.EquivalentIndelsCyclic
