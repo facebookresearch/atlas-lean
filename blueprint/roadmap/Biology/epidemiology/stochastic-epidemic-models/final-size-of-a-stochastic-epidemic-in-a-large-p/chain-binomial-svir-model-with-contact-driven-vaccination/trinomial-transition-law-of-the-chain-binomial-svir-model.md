@@ -2,29 +2,25 @@
 
 **Model.** A closed population of $n$ individuals is observed at integer times. Vaccine-induced immunity lasts a fixed $T_1$ time units (after which vaccinated individuals return to the susceptible class), infectiousness lasts a fixed $T_2$ time units, and recovery gives permanent immunity. The state $B(t)$ records the susceptibles $S(t)$ together with the vaccinated and infectious individuals stratified by time since vaccination or infection. Assume homogeneous mixing; each susceptible makes $N$ contacts per time step, each contact being with an infectious individual with probability $I(t-1)/(n-1)$, independently; each contact with an infectious individual transmits independently with probability $p$; and a susceptible who meets infectious individuals but is not infected seeks vaccination within the step with probability $\phi$.
 
-**Theorem.** For $t \ge \max\{T_1, T_2\}$, $\{B(t)\}$ is a Markov chain. For each susceptible, the probabilities of infection and of vaccination in the step ending at time $t$ are
+**Theorem.** For $t \ge \max\{T_1, T_2\}$, $\{B(t)\}$ is a Markov chain. For each susceptible, the probability of infection in the step ending at time $t$ is
 
-$$P_I(t) = 1 - \Bigl(1 - \frac{p\, I(t-1)}{n-1}\Bigr)^{N}, \qquad P_V(t) = \phi \Bigl[\Bigl(1 - \frac{p\, I(t-1)}{n-1}\Bigr)^{N} - \Bigl(1 - \frac{I(t-1)}{n-1}\Bigr)^{N}\Bigr],$$
+$$P_I(t) = 1 - \Bigl(1 - \frac{p\, I(t-1)}{n-1}\Bigr)^{N}.$$
 
-and $P_S(t) = 1 - P_I(t) - P_V(t)$. The source's (4.6) prints $P_V(t)=\phi(1-pI(t-1)/(n-1))^N$; this page differs because that expression drops the $j=0$ term of the source's own sum (4.5), which runs over $j\ge1$ infectious contacts: with $q=I(t-1)/(n-1)$, $\sum_{j\ge1}\binom Nj q^j(1-q)^{N-j}(1-p)^j=(1-pq)^N-(1-q)^N$. Given $S(t) = x_t$, the numbers $y$ newly vaccinated and $z$ newly infected at time $t+1$ (with $x_{t+1} = x_t - y - z$ remaining susceptible) have the trinomial law
+Let $P_V(t)$ be the probability that the susceptible meets infectious individuals, is not infected and is vaccinated in that step, and $P_S(t) = 1 - P_I(t) - P_V(t)$. Given $S(t) = x_t$, the numbers $y$ newly vaccinated and $z$ newly infected at time $t+1$ (with $x_{t+1} = x_t - y - z$ remaining susceptible) have the trinomial law
 
 $$\mathbb{P}\bigl(V_0(t+1) = y,\ I_0(t+1) = z \mid B(t)\bigr) = \binom{x_t}{y} \binom{x_t - y}{z} P_V^{\,y}\, P_I^{\,z}\, P_S^{\,x_t - y - z},$$
 
-so that the newly vaccinated and newly infected counts are each binomial with success probabilities $P_V$ and $P_I$. Consequently, while all infectious individuals are still within their infectious period,
+so that the newly vaccinated and newly infected counts are each binomial with success probabilities $P_V$ and $P_I$.
 
-$$\mathbb{E}[I(t) \mid B(0)] = I_0(0) + \sum_{k=0}^{t-1} \mathbb{E}\Bigl[ S(t-k-1)\Bigl(1 - \Bigl(1 - \frac{p\, I(t-k-1)}{n-1}\Bigr)^{N}\Bigr) \Bigm| B(0) \Bigr],$$
+## Remarks
 
-and the expected number infected over one infectious period, evaluated at $t = T_2$, defines the basic reproduction number of the model implicitly. The source's Theorem 6.1 prints this display, (6.8), with the sum starting at $k=1$; this page sums from $k=0$ because that display drops the newest cohort $\mathbb{E}[I_0(t)\mid B(0)] = \mathbb{E}[S(t-1)P_I(t)\mid B(0)]$, which the source's own decomposition $I(t)=I_0(t)+I_0(t-1)+\dots+I_0(0)$ (6.10) and its first line of (6.11) include, and which (6.12) evaluates with $k=0$ (for $t=1$ the sum from $k=1$ is empty and would give $\mathbb{E}[I(1)\mid B(0)]=I_0(0)$).
-
-**Poisson-contact variant.** If instead the number of contacts per step is Poisson with mean $\lambda$ and susceptibles are vaccinated independently at constant rate $\mu_v$, then a susceptible escapes infection in the step with probability $\exp(-p\lambda I(t-1)/(n-1))$ and, absent infection, is vaccinated with probability $1 - e^{-\mu_v}$. Counting vaccination only among those who escape infection, so that the three outcomes are exclusive, the same trinomial law holds with
-
-$$P_I(t) = 1 - \exp\Bigl(-\frac{p \lambda\, I(t-1)}{n-1}\Bigr), \qquad P_V(t) = \exp\Bigl(-\frac{p \lambda\, I(t-1)}{n-1}\Bigr)\bigl(1 - e^{-\mu_v}\bigr).$$
-
-The source's Theorem 4.2 instead takes $P_V(t) = 1 - e^{-\mu_v}$ (its (4.18)) together with $P_S(t) = 1 - P_I(t) - P_V(t)$, computing infection and vaccination as independent rather than exclusive outcomes. These numbers are cell probabilities of a trinomial law only when $P_I(t) + P_V(t) \le 1$, which fails for instance when $p\lambda I(t-1)/(n-1) = \mu_v = 1$: then $P_I(t) = P_V(t) = 1 - e^{-1}$ and $P_S(t) = 2e^{-1} - 1 < 0$.
+In the source, (4.6) prints the simplification of the sum (4.5) as "$P_{V}^{i}(t)\equiv P_{V}^{t}=\phi\left(1-\frac{pI(t-1)}{n-1}\right)^{N_{i}(t)}$"; (6.8) prints "$E[I(t)|B(0)]=I_{0}(0)+\sum_{k=1}^{t-1}E\left[S(t-k-1)\left(1-\left(1-\frac{pI(t-k-1)}{n-1}\right)^{N}\right)|B(0)\right]$"; and, for the Poisson-contact variant, (4.18) prints "$P^{i}_{V}(t)=1-P(T_{v}>t|T_{v}>t-1)=1-P(M(t)-M(t-1)=0)=1-e^{-\mu_{v}}$", with $P^{i}_{V}(t)+P^{i}_{I}(t)+P^{i}_{S}(t)=1$. As printed, all three fail: see the Expansion.
 
 ## Expansion
 
-The infection probability comes from conditioning on the number $j$ of infectious contacts, which is binomial with parameters $N$ and $I(t-1)/(n-1)$, and using $1 - (1-p)^j$ for the chance that at least one of them transmits; the binomial theorem collapses the sum to $1 - (1 - p I/(n-1))^N$. A susceptible who escapes infection after at least one infectious contact is vaccinated with probability $\phi$, and the probability of at least one infectious contact without infection is $\sum_{j\ge1}\binom Nj q^j(1-q)^{N-j}(1-p)^j=(1-pq)^N-(1-q)^N$ with $q=I(t-1)/(n-1)$; the vaccine is assumed to reverse any infection acquired within the same step. Because susceptibles act independently and each has three possible outcomes, the joint law of the outcomes is trinomial, and its margins are binomial. Fixed sojourn times make the age-stratified state Markov. The model reduces to a Reed–Frost chain binomial when $\phi = 0$, $T_2 = 1$ and each susceptible contacts everyone.
+- Prove (derived, not stated in the source) that the sum (4.5), with $N$ contacts and $q = I(t-1)/(n-1)$, equals $\phi\sum_{j\ge1}\binom Nj q^j(1-q)^{N-j}(1-p)^j = \phi\bigl[(1-pq)^N-(1-q)^N\bigr]$, so that $P_V(t) = \phi\bigl[(1 - pI(t-1)/(n-1))^{N} - (1 - I(t-1)/(n-1))^{N}\bigr]$.
+- Prove (derived, not stated in the source) that, while all infectious individuals are still within their infectious period, $\mathbb{E}[I(t) \mid B(0)] = I_0(0) + \sum_{k=0}^{t-1} \mathbb{E}\bigl[ S(t-k-1)\bigl(1 - (1 - p\, I(t-k-1)/(n-1))^{N}\bigr) \mid B(0) \bigr]$, the sum starting at $k = 0$.
+- Prove (derived, not stated in the source) that if the number of contacts per step is Poisson with mean $\lambda$ and susceptibles who escape infection are vaccinated at constant rate $\mu_v$, the trinomial law holds with $P_I(t) = 1 - \exp(-p\lambda I(t-1)/(n-1))$ and $P_V(t) = \exp(-p\lambda I(t-1)/(n-1))(1 - e^{-\mu_v})$; and check that with $P_V(t) = 1 - e^{-\mu_v}$ and $P_S(t) = 1 - P_I(t) - P_V(t)$ the cell probabilities are not a probability vector when $p\lambda I(t-1)/(n-1) = \mu_v = 1$, where $P_S(t) = 2e^{-1} - 1 \lt 0$.
 
 ## Sources
 

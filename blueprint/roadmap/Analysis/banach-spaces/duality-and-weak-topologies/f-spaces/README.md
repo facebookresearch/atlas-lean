@@ -15,3 +15,4 @@
 - [Scottish Book Problem 26 (Mazur and Orlicz's claim)](scottish-book-problem26-continuous-claim.md)
 - [Negation of Mazur and Orlicz's Problem 26, as a statement](fo-bounded-uniform-neighborhood-continuo.md)
 - [Negation of Problem 26 for all linear functionals, as a statement](fo-bounded-uniform-neighborhood-refuted.md)
+- [Quot Ker Equiv](quot-ker-equiv.md)

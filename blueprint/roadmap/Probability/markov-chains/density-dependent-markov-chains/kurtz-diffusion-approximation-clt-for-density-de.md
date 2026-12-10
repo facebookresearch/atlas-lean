@@ -1,6 +1,6 @@
 # Kurtz's diffusion approximation for density-dependent chains
 
-Let $X^N$ be the density-dependent chains of [Kurtz's law of large numbers](kurtz-law-of-large-numbers-for-density-dependent.md), with finitely many jump directions $l\in\Lambda\subset\mathbb Z^d$, bounded rates $\beta_l$ and globally Lipschitz drift $F(x)=\sum_ll\,\beta_l(x)$, constructed from independent unit Poisson processes $Y_l$ as in the [random time-change representation](random-time-change-representation-of-density-dep.md). Let $x$ solve $\dot x=F(x)$, $x(0)=x_0$. Assume in addition:
+Let $X^N$ be the density-dependent chains of [Kurtz's law of large numbers](kurtz-law-of-large-numbers-for-density-dependent.md), with finitely many jump directions $l\in\Lambda\subset\mathbb Z^d$, bounded rates $\beta_l$ and globally Lipschitz drift $F(x)=\sum_ll\,\beta_l(x)$, constructed from independent unit Poisson processes $Y_l$ as in the [random time-change representation](poisson-clock-construction-on-the-lattice.md). Let $x$ solve $\dot x=F(x)$, $x(0)=x_0$. Assume in addition:
 
 - each $\beta_l$ is continuously differentiable with bounded derivatives, so that $F$ is $C^1$ with Jacobian $DF$;
 - the initial fluctuations converge: $\sqrt N(X^N_0-x_0)\to V_0$ in distribution;
@@ -19,7 +19,7 @@ The limit $V$ is Gaussian when $V_0$ is Gaussian or deterministic; in general it
 ## Depends on
 
 - [Kurtz's law of large numbers for density-dependent chains](kurtz-law-of-large-numbers-for-density-dependent.md)
-- [Random time-change representation of density-dependent chains](random-time-change-representation-of-density-dep.md)
+- [Random time-change representation of density-dependent chains](poisson-clock-construction-on-the-lattice.md)
 
 ## Proof depends on
 

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/VarietySolvableWordProblemGenerationKourovka6Problem17Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "6e1b5b96cc9f74ddd0b5ab342d86442de8f197f34d06e167d5b29f39a69ebbfb", "rationale": "Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8e58087447819b63b6078235a91ad5a086a8c355af499e1db15644371f1e8adb"}
+    {"path": "WantedExt/GroupTheory/VarietySolvableWordProblemGenerationKourovka6Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77d710785af5ccc355687c61e26bba076663b814422f203e8889cd25697a79d7", "rationale": "Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "8e58087447819b63b6078235a91ad5a086a8c355af499e1db15644371f1e8adb"}
   ]
 }

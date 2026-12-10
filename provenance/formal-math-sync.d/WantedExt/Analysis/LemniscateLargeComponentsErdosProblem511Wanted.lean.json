@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88c86fe26c641ebb5d67327b141179789abd96051f77769f0e15db079d17e973", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "757587919683cd2c2a00ac17b42e21cf0225bae6b30a985c7a4a9a2499044de7"}
+    {"path": "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2499b905c84a438bd262ab600727008b88ebac139b8833994989a07306a2504d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: the docstring of the stated proposition has a status-free bold lead, the statement as the declaration states it, the sources quoted verbatim under \"Source claims:\", and a plain Source line.", "upstream_sha256": "757587919683cd2c2a00ac17b42e21cf0225bae6b30a985c7a4a9a2499044de7"}
   ]
 }

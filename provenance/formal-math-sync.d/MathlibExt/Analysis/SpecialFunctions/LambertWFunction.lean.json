@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/LambertWFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9d91653b3f056884f4096cf6c748094b6a8a038aae45b03883486c270baec9b4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: Expose strict antitonicity of the lower Lambert branch and reuse it in the lower-branch uniqueness proof. Also: Publish the named Lambert-map evaluation and rescaling lemmas and house the shared cutoff-power identity with the map. Also: Move the existing cutoff existence theorem, including its statement, proof and corrected docstring, into the Lambert map API. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5164682d716311a4fbc979b9dcc685e3b22f48d2a132149a372733fb07db541b"}
+  ]
+}

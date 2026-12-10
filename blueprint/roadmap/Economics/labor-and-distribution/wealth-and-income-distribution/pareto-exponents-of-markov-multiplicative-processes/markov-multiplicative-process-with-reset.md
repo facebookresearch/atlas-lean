@@ -22,13 +22,5 @@ and for $z \in \mathcal I$ let $A(z)$ be the matrix with entries $\pi_{n n'}\, \
 
 Let $\mathcal I_- = \{z \in \mathcal I : \rho(A(z)) < 1\}$. In a stationary process, $p$ is the stationary distribution of $J_t$, $q_n = \sum_{n'} \pi_{n n'} (1 - \upsilon_{n n'})$ is the probability of reset from type $n$, and $r = \sum_n p_n q_n$ is the probability of reset.
 
-## Depends on
-
-None: the definition is stated directly in terms of a Markov chain and matrices; it uses no other page of the graph.
-
-## Proof depends on
-
-None: this page is a definition and states no result to prove.
-
 ## Sources
 - B. K. Beare and A. A. Toda, "Determination of Pareto exponents in economic models driven by Markov multiplicative processes", *Econometrica* 90(4):1811–1833, 2022, <https://doi.org/10.3982/ECTA17984> (version read: the typeset journal article): Section 2 (the process and its kernel (3)), Section 3 (the MGFs (7)), and Section 4 (Assumption 1, $\mathcal I$, $A(z)$ in (9), $\mathcal I_-$, $p$, $q$ and $r$).

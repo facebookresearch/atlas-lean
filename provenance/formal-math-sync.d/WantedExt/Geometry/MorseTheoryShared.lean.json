@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/MorseTheoryShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57958ac169a65d0bdcfa91789f9b6342ccd0369beafad64d403204d6cd2cc0d5", "rationale": "Also: Move the definitions `IsCriticalPoint`, `localHessian`, `IsNondegenerateCritical`, `IsMorseFunction`, `morseIndex`, `morseCount`, `bettiNumber` to MathlibExt/Geometry/MorseTheorySharedDefs.lean and import them here.", "upstream_sha256": "3086006cceddf4ab2fcb1dffff62f6c2308070bc2f41fd65126aa53487f1e63d"}
+  ]
+}

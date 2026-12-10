@@ -8,6 +8,10 @@ Two-sided markets in which each college or firm takes several students or worker
 - [Capacity expansion in school choice](capacity-expansion-in-school-choice.md)
 - [Refugee matching with multidimensional knapsack constraints](refugee-matching-with-multidimensional-knapsack-constraints.md)
 - [No mechanism is strategy-proof, individually rational and chain-efficient](no-mechanism-is-strategy-proof-individually-rational-and-chain-efficient.md)
+- [Assigned](assigned.md)
+- [Is Strict Order](is-strict-order.md)
+- [Is Weak Pref](is-weak-pref.md)
+- [Predicates](predicates.md)
 
 ## Related topics
 

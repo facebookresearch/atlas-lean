@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Series/ReciprocalCentralBinomialSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7bb77783d024bbb1c31e75dbe497cd950ab81a02de2beb621a2b6aebbd453658", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "06b76cc6c2ebeae3afb2c905b0abdd2b2b564826fa61fe3b7a87817332539cfc"}
+  ]
+}

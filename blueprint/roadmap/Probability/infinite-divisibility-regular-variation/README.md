@@ -14,3 +14,5 @@ Infinitely divisible and stable distributions, convolution powers, the Lévy–K
 - [Compensated integrals against a Poisson point process](compensated-integrals-against-a-poisson-point-process.md)
 - [Uniqueness of the Lévy–Khintchin triple](uniqueness-of-the-levy-khintchin-triple.md)
 - [Convolution-equivalent distributions](convolution-equivalent-distributions.md)
+- [Normal tail comparisons](normal-tail-comparisons/README.md)
+- [Multivariate regular variation and extremal graphical models](multivariate-regular-variation-extremal-graphs/README.md)

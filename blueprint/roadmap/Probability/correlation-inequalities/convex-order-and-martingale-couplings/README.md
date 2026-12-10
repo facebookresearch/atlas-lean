@@ -11,3 +11,6 @@ The convex order of probability measures on the line, and martingale transport p
 - [Approximating a measure from below in the convex order](approximating-a-measure-from-below-in-the-convex-order.md)
 - [Weak limits of martingale transport plans](weak-limits-of-martingale-transport-plans.md)
 - [Strassen's theorem on the line](strassen-theorem-on-the-line.md)
+- [Potential functions of measures with finite first moment](potential-functions-of-measures.md)
+- [Convex order, measure order and convergence through potential functions](convex-order-through-potential-functions.md)
+- [The extended convex order through a dominated measure](extended-convex-order-through-a-dominated-measure.md)

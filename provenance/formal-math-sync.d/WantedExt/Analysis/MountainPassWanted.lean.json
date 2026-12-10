@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/MountainPassWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "666d9feecba27c1aaeef0fc54ec67317fcf78c1512c16399ddc030664354c97b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992); bind CompleteSpace E in mountain_pass, whose statement is false on incomplete spaces (#8491). Also: Move the proved `mountain_pass` to MathlibExt/Analysis/MountainPass.lean and re-export it here, keeping the lean-eval attribution notice with its changes extended.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "a14819d3bcf18362fd56c4387d0b817b482ccb170a5e3743367722d3518e8da8"}
+  ]
+}
