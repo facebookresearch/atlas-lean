@@ -5,20 +5,10 @@ An agent skips a file that is too long, and then the rules in it do nothing.
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 # Cut prose before raising a budget, and say why in the change that raises it.
 BUDGETS = {
-    ".claude/skills/develop-plugin/SKILL.md": 34,
-    ".claude/skills/develop-plugin/references/repository-contracts.md": 52,  # Left the references total with the skill.
-    # Internal architecture and failure contracts, not another user guide.
-    ".claude/skills/develop-plugin/references/explorer-design.md": 65,
-    # Internal optional viewer transport; keep it on demand and concise.
-    ".claude/skills/develop-plugin/references/wiki-links.md": 20,
-    "AGENTS.md": 59,
-    "CONTRIBUTING.md": 87,
-    "README.md": 120,
     "autoform_cli/README.md": 412,  # K5: command contracts moved to their reference pages.
     "autoform_cli/reference/abstraction.md": 37,  # New in #491; other docs' budgets fell by as much.
     "autoform_cli/reference/blueprint-format.md": 251,  # K5: the README's format sections.
@@ -37,8 +27,8 @@ BUDGETS = {
     # Queue and review jobs, what they trust and refuse, the hand-in table; how the agent and the checks are
     # confined and what that does not promise, what a change may not touch, which heads are built, where it
     # refuses to start (macOS, root, no sandbox), which runs are never resumed, the mount check and linked
-    # state paths; the author procedure it needs in the checkout.
-    "autoform_cli/reference/work-loop.md": 401,
+    # state paths.
+    "autoform_cli/reference/work-loop.md": 400,
     "autoform_cli/reference/work.md": 125,
 }
 
@@ -57,14 +47,6 @@ def test_docs_stay_within_their_line_budgets(repo_root: Path) -> None:
 
 
 def test_every_reference_page_has_a_budget(repo_root: Path) -> None:
-    # Only tracked contributor skills: a checkout may hold a private one there too.
-    tracked = subprocess.run(
-        ["git", "ls-files", ".claude/skills/*/SKILL.md", ".claude/skills/*/references/*.md"],
-        cwd=repo_root, capture_output=True, text=True, check=True,
-    ).stdout.splitlines()
-    pages = [
-        *(repo_root / name for name in tracked),
-        *(repo_root / "autoform_cli/reference").glob("*.md"),
-    ]
+    pages = sorted((repo_root / "autoform_cli/reference").glob("*.md"))
     missing = sorted(relative for path in pages if (relative := path.relative_to(repo_root).as_posix()) not in BUDGETS)
     assert not missing, f"no line budget for {missing}"

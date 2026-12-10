@@ -14,8 +14,7 @@ The loop runs on Linux, confined ([below](#what-the-agent-and-the-checks-can-rea
 start, so run it in a Linux virtual machine or container. Set Git's `user.name` and `user.email`.
 Sign in to `gh` with your PR account and to `claude` or `codex`.
 In your Lean project clone (`origin` on GitHub, or pass `--repo OWNER/NAME`),
-run `lake build` (`lake exe cache get` first for Mathlib). Then follow the
-[work loop launch instructions](../../README.md#run-agents-in-parallel).
+run `lake build` (`lake exe cache get` first for Mathlib).
 `autoform work doctor [--json]` (`autoform-work-doctor/v1`) checks the `gh`
 login and scopes, the Git identity, the agents on `PATH` (not their login), Lean
 and `.lake`, the profile, your fork and the procedure the author agent follows,
