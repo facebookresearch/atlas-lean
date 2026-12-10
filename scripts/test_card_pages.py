@@ -1,6 +1,6 @@
-"""The site's cards (docs/cards.md#reading): hooks/card_pages.py shows card data only from a rollup of the commit being
-built, shows each card's derived edges with their witnesses, and keeps every address the move ledger retired, with the
-ledger check's receipt and with or without card data."""
+"""The site's cards (docs/cards.md#reading): website/hooks/card_pages.py shows card data only from a rollup of the
+commit being built, shows each card's derived edges with their witnesses, and keeps every address the move ledger
+retired, with the ledger check's receipt and with or without card data."""
 
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_hook():
-    """Import hooks/card_pages.py, which MkDocs loads by path rather than as a package module."""
-    spec = importlib.util.spec_from_file_location("atlas_hook_card_pages", ROOT / "hooks" / "card_pages.py")
+    """Import website/hooks/card_pages.py, which MkDocs loads by path rather than as a package module."""
+    spec = importlib.util.spec_from_file_location("atlas_hook_card_pages", ROOT / "website" / "hooks" / "card_pages.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -762,8 +762,8 @@ class RedirectTests(unittest.TestCase):
             ("a statement retired twice", {af(21): ("page", f"{T}/node-a")}, [retire, retire]),
             ("a statement retired as a card too", {af(21): ("page", f"{T}/node-a")},
              [retire, {"card": af(20), "folder": f"{T}/z", "replaced_by": af(1)}]),
-            ("an address that moved too", {af(21): ("page", f"{T}/node-a")},
-             [retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)}]),
+            ("an address another article moved from", {af(21): ("page", f"{T}/node-a")},
+             [retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(22)}]),
             ("an address a retired card had", {af(21): ("page", f"{T}/node-a"), af(1): ("folder", f"{T}/c")},
              [retire, {"card": af(7), "folder": f"{T}/node", "replaced_by": af(1)}]),
         ):
@@ -774,6 +774,34 @@ class RedirectTests(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(card_pages.CardDataError) as refused:
                 self.retired(entries + [leaf(f"{T}/node")], {af(21): ("page", f"{T}/node-a")}, *rows)
             self.assertIn(f"the last address {T}/node of", str(refused.exception))
+        # The retired statement's own final replacement may move out of the address later; old address leads to new.
+        site = self.retired(entries, {af(21): ("page", f"{T}/node-a")},
+                            retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)})
+        self.assertIn(f"roadmap/{T}/node.md", site.files)
+        self.assertIn('href="index.html#node-a"', site.files[f"roadmap/{T}/node.md"])
+        self.assertIn(f'"{T}/node":"{T}/node-a"', site.files[card_pages.SCRIPT])
+
+    def test_a_final_replacement_moves_out_of_the_retired_address(self) -> None:
+        # The node T/node, which moved there from T/earlier, is retired in place for 21, which then moves out to
+        # T/node-a: both old addresses lead to node-a.
+        retire = {"statement": af(20), "page": f"{T}/node", "replaced_by": af(21)}
+        site = self.retired([leaf(f"{T}/node-a"), leaf(f"{T}/other")], {af(21): ("page", f"{T}/node-a")},
+                            {"page": f"{T}/earlier", "to": f"{T}/node", "article_id": af(20)}, retire,
+                            {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)})
+        self.assertEqual(self.moves(site), {f"{T}/earlier": f"{T}/node-a", f"{T}/node": f"{T}/node-a"})
+        # Through a later retirement: 21 is retired at T/node-a for 24, the node's final replacement, which lives at
+        # T/node and moves out to T/moved; both retired addresses lead there.
+        site = self.retired([leaf(f"{T}/moved"), leaf(f"{T}/other")], {af(24): ("page", f"{T}/moved")}, retire,
+                            {"statement": af(21), "page": f"{T}/node-a", "replaced_by": af(24)},
+                            {"page": f"{T}/node", "to": f"{T}/moved", "article_id": af(24)})
+        self.assertEqual(self.moves(site), {f"{T}/node": f"{T}/moved", f"{T}/node-a": f"{T}/moved"})
+        # Replacements that go round leave the node no final replacement: a move out of its address is refused.
+        with self.assertRaises(card_pages.CardDataError) as refused:
+            self.retired([leaf(f"{T}/node-b"), leaf(f"{T}/other")], {af(22): ("page", f"{T}/node-b")}, retire,
+                         {"statement": af(21), "page": f"{T}/node-a", "replaced_by": af(20)},
+                         {"page": f"{T}/node", "to": f"{T}/node-b", "article_id": af(22)})
+        self.assertIn(f"{T}/node is the last address of the retired statement {af(20)}, and moved",
+                      str(refused.exception))
 
     def test_an_old_anchor_that_names_an_element_of_the_page_is_left_to_it(self) -> None:
         site = self.site([leaf(f"{T}/other"), leaf(f"{T}/c/idea"), leaf(f"{T}/c/x")],
@@ -1044,7 +1072,8 @@ class ReceiptTests(unittest.TestCase):
             if made is not None:
                 (root / "build").mkdir(exist_ok=True)
                 (root / "build" / "card-moves.json").write_text(made if isinstance(made, str) else json.dumps(made))
-            config = types.SimpleNamespace(config_file_path=str(root / "mkdocs.yml"), docs_dir=str(root / "site-src"),
+            config = types.SimpleNamespace(config_file_path=str(root / "website" / "mkdocs.yml"),
+                                           docs_dir=str(root / "site-src"),
                                            extra_css=[])
             printed = io.StringIO()
             with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(root / "s.md")}), \
@@ -1580,8 +1609,9 @@ class SiteBuildTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="atlas-card-pages-")
         cls.addClassCleanup(temporary.cleanup)
         cls.root = Path(temporary.name)
+        (cls.root / "website").mkdir()
         for name in ("hooks", "theme"):
-            (cls.root / name).symlink_to(ROOT / name)
+            (cls.root / "website" / name).symlink_to(ROOT / "website" / name)
         docs = cls.root / "site-src"
         pages = {
             **cls.PAGES,
@@ -1602,12 +1632,12 @@ class SiteBuildTests(unittest.TestCase):
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "fixture"], check=True)
         cls.commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True,
                                     text=True).stdout.strip()
-        configuration = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+        configuration = (ROOT / "website" / "mkdocs.yml").read_text(encoding="utf-8")
         hook = "  - hooks/card_pages.py\n"
         assert hook in configuration
-        (cls.root / "mkdocs.yml").write_text(configuration, encoding="utf-8")
-        (cls.root / "without-cards.yml").write_text(configuration.replace(hook, ""), encoding="utf-8")
-        cls.baseline = cls.build("without-cards.yml", None)
+        (cls.root / "website" / "mkdocs.yml").write_text(configuration, encoding="utf-8")
+        (cls.root / "website" / "without-cards.yml").write_text(configuration.replace(hook, ""), encoding="utf-8")
+        cls.baseline = cls.build("website/without-cards.yml", None)
 
     LEDGER = ledger({"page": f"{T}/main", "to": f"{T}/c/main", "article_id": af(10)})
     # The cards the ledger check lists: card 1, whose folder is the card page.
@@ -1663,13 +1693,13 @@ class SiteBuildTests(unittest.TestCase):
     def test_without_card_data_of_this_commit_only_the_moved_addresses_are_kept(self) -> None:
         # The site of card data with no card, on a commit with no card, and the same ledger; with no moved address,
         # the site without the hook.
-        moved = self.build("mkdocs.yml", rollup([], commit=self.commit), cards={})
+        moved = self.build("website/mkdocs.yml", rollup([], commit=self.commit), cards={})
         self.assertIn("javascripts/atlas-card-moves.js", moved)
         for name, data in (("no card data", None), ("another commit's", self.data(COMMIT)), ("not JSON", "{"),
                            ("a bad card", self.bad()), ("another schema", {**self.data(), "schema": "atlas-cards/v0"})):
             with self.subTest(name):
-                self.assertSameSite(self.build("mkdocs.yml", data), moved)
-                self.assertSameSite(self.build("mkdocs.yml", data, ""), self.baseline)
+                self.assertSameSite(self.build("website/mkdocs.yml", data), moved)
+                self.assertSameSite(self.build("website/mkdocs.yml", data, ""), self.baseline)
 
     def test_a_card_error_on_main_keeps_every_moved_address_and_says_so(self) -> None:
         # A card error on main, which the merge queue does not stop, leaves no card data or card data the hook
@@ -1681,7 +1711,7 @@ class SiteBuildTests(unittest.TestCase):
                 ("a bad card", self.bad(), f"{af(1)}: its statements are not published statement pages")):
             with self.subTest(name), self.assertLogs("mkdocs.hooks.card_pages", "INFO") as logged, \
                     self.github() as (printed, summary):
-                site = self.build("mkdocs.yml", data)
+                site = self.build("website/mkdocs.yml", data)
             topic = site[f"roadmap/{T}/index.html"].decode()
             # On the old folder page: the old anchor with its plain link, and the stylesheet that styles it.
             self.assertIn('<p class="atlas-moved" id="main">This statement moved: <a href="c/index.html#main">Main'
@@ -1708,7 +1738,7 @@ class SiteBuildTests(unittest.TestCase):
         for name, data in (("no card data", None), ("card data of this commit", self.data())):
             with self.subTest(name), self.assertLogs("mkdocs.hooks.card_pages", "INFO") as logged, \
                     self.github() as (printed, summary):
-                self.assertSameSite(self.build("mkdocs.yml", data, cards=None), self.baseline)
+                self.assertSameSite(self.build("website/mkdocs.yml", data, cards=None), self.baseline)
             self.assertIn(f"INFO:mkdocs.hooks.card_pages:Moved addresses NOT kept: {reason}", logged.output)
             self.assertEqual({record.levelname for record in logged.records}, {"INFO"})
             self.assertIn(f"::error title=Moved addresses not kept::{reason}\n", printed.getvalue())
@@ -1722,7 +1752,7 @@ class SiteBuildTests(unittest.TestCase):
         for name, data in (("no card data", None), ("card data of this commit", self.data())):
             with self.subTest(name), self.assertLogs("mkdocs.hooks.card_pages", "INFO") as logged, \
                     self.github() as (printed, summary):
-                self.assertSameSite(self.build("mkdocs.yml", data, rows), self.baseline)
+                self.assertSameSite(self.build("website/mkdocs.yml", data, rows), self.baseline)
             self.assertIn(f"INFO:mkdocs.hooks.card_pages:Moved addresses NOT kept: {reason}", logged.output)
             self.assertIn(f"::error title=Moved addresses not kept::{reason}\n", printed.getvalue())
             self.assertIn(f"- **Moved addresses not kept**: {reason}\n", summary.read_text(encoding="utf-8"))
@@ -1733,11 +1763,12 @@ class SiteBuildTests(unittest.TestCase):
     def test_a_rollup_with_nothing_to_show_changes_nothing(self) -> None:
         # Before any card merges, the rollup of the commit passes with no card, and the ledger is empty.
         with self.assertLogs("mkdocs.hooks.card_pages", "INFO") as logged:
-            self.assertEqual(self.build("mkdocs.yml", rollup([], commit=self.commit), "", cards={}), self.baseline)
+            self.assertEqual(self.build("website/mkdocs.yml", rollup([], commit=self.commit), "", cards={}),
+                             self.baseline)
         self.assertIn("Card data with no card and no moved address", "\n".join(logged.output))
 
     def test_moved_addresses_are_kept_with_no_card(self) -> None:
-        site = self.build("mkdocs.yml", rollup([], commit=self.commit), cards={})
+        site = self.build("website/mkdocs.yml", rollup([], commit=self.commit), cards={})
         topic = site[f"roadmap/{T}/index.html"].decode()
         self.assertIn('<p class="atlas-moved" id="main">', topic)
         self.assertIn('href="../../../../stylesheets/atlas-cards.css"', topic)
@@ -1759,8 +1790,8 @@ class SiteBuildTests(unittest.TestCase):
         nodes = json.loads(saved)
         nodes["nodes"].append(node_folder(f"{T}/p", "Page-only P"))
         index_file.write_text(json.dumps(nodes), encoding="utf-8")
-        site = self.build("mkdocs.yml", None, ledger({"page": f"{T}/p/x", "to": f"{T}/c/main", "article_id": af(10)}),
-                          cards={})
+        site = self.build("website/mkdocs.yml", None,
+                          ledger({"page": f"{T}/p/x", "to": f"{T}/c/main", "article_id": af(10)}), cards={})
         page = site[f"roadmap/{T}/p/index.html"].decode()
         self.assertIn("Page-only P", page)
         self.assertNotIn('class="bp-moved"', page)
@@ -1782,7 +1813,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), [f"/site/roadmap/{T}/p/index.html", f"{T}/c/main"])
 
     def test_card_data_of_this_commit_is_shown(self) -> None:
-        site = self.build("mkdocs.yml", self.data())
+        site = self.build("website/mkdocs.yml", self.data())
         self.assertNotEqual(site, self.baseline)
         card_page = site[f"roadmap/{T}/c/index.html"].decode()
         block = card_page.index('<div class="atlas-card">')

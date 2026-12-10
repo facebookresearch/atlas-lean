@@ -19,7 +19,7 @@ Part 1 is an encoding argument: consider a large family of point sets, each cons
 ## Depends on
 
 - [Distortion of a metric embedding and the Euclidean dimension-reduction function](bi-lipschitz-distortion-of-metric-embeddings.md)
-- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
+- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
 - [Rank lower bound for perturbed identity matrices](rank-of-perturbed-identity-matrices.md)
 
 ## Sources

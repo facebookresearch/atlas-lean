@@ -10,19 +10,6 @@ $$
 
 Here $N$, the positive number of scored positions, counts one stop per sentence. A marker supplied only as initial context is not an output. If the only output is stop, a corpus of empty sentences thus has perplexity $1$.
 
-## Calculation
-
-The observed corpus likelihood is $k^{-N}$. The [log-loss product formula](cross-entropy-loss-eq-neg-logb-prod.md) gives $\log_2 k$ bits per scored token. For example, with outputs *go*, *stay* and stop, the complete sentence *go* has two scored positions, *go* and stop. Its likelihood is $1/9$ and its perplexity is $3$, not $9$.
-
-## Depends on
-
-- [Per-token perplexity on held-out text](held-out-token-perplexity.md).
-
-## Proof depends on
-
-- [Per-token perplexity on held-out text](held-out-token-perplexity.md).
-- [Cross-entropy loss via the likelihood](cross-entropy-loss-eq-neg-logb-prod.md).
-
 ## Sources
 
 - Michael Collins, [*Language Modeling*, §1.3.3, the uniform-model example on p. 10](https://www.cs.columbia.edu/~mcollins/lm-spring2013.pdf): if every vocabulary item including STOP has equal probability, corpus perplexity equals the size of that output vocabulary.

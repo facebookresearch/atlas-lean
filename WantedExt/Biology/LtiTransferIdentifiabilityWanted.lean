@@ -15,7 +15,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Data.Set.Countable
 public import Mathlib.Data.List.OfFn
-public import Domains.Biology.LtiTransferIdentifiabilityTransferDegreeBounds
+public import Domains.Biology.Biophysics.LtiTransferIdentifiabilityTransferDegreeBounds
 
 /-!
 # Structural identifiability from canonical LTI transfer coefficients

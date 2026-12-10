@@ -10,7 +10,7 @@ $$
 \partial_t\rho=\sum_i(\partial_{p_i}\rho\,\partial_{q_i}H-\partial_{q_i}\rho\,\partial_{p_i}H).
 $$
 
-The right-hand side is the [standard Poisson bracket](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md) of $\rho$ and $H$ in this coordinate convention.
+The right-hand side is the [standard Poisson bracket](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md) of $\rho$ and $H$ in this coordinate convention.
 
 ## Sources
 

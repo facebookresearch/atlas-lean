@@ -20,7 +20,7 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 
 - [Sharp Lieb–Thirring kinetic constant in three dimensions](sharp-lieb-thirring-constant-in-three-dimensions.md)
 
-- [Endpoint weak gradient of the centered disk maximal function](centered-disk-maximal-sobolev-endpoint.md)
+- [Endpoint weak gradient of the centered disk maximal function, as a statement](centered-disk-maximal-sobolev-endpoint.md)
 - [Signed finite-band centered disk maximal gradient bound](signed-finite-band-centered-disk-gradient.md)
 
 - [Compact Riesz representations](compact-riesz-representations/README.md)
@@ -28,3 +28,4 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 - [Sobolev classes on space-time cylinders](sobolev-classes-on-space-time-cylinders/README.md)
 
 - [Sobolev spaces and variational foundations](sobolev-spaces-and-variational-foundations/README.md)
+- [Variational and total variation regularization](variational-and-total-variation-regularization/README.md)
