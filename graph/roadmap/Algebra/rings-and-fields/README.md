@@ -7,6 +7,7 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Ring with identity](ring-with-identity.md)
 - [Commutative ring, not necessarily with an identity element](commutative-ring.md)
 - [Ring, not necessarily with an identity element](ring.md)
+- [Boolean rings](boolean-rings-basics/README.md)
 - [Triangular integer signs](triangular-integer-signs/README.md)
 - [The condition `v³ = v'²` under the weighted action of a unit](pow-two-mul-cube-eq-pow-three-mul-sq-iff.md)
 - [Subrings not required to contain 1](subring.md)
