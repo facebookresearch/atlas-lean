@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/DenseSAT.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c3930e1f485465ccc620470adf523ff1f8c4a176cce8afc383985d1bd8ce4af", "rationale": "Header change: ATLAS keeps the upstream Apache 2.0 attribution block for Joshua Tan's millennium-cook-levin port after the Meta header and adds a `Copyright 2026 Joshua Tan.` line to it; the code is identical to formal-math at the pin. Record the ATLAS-side changes already merged in b00e7e777b8ab3a0b72f5c7d27ca48f938461ab0 (Restate CSLibExt computability docstrings flagged by the Atlas wiki audit (2 of 4)); the previous published hash predates those changes. Also: proof refactor — factor out clauseSat_append and dedupe DenseSAT case proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "5057643b06541a8f509b3a56b4a94063f051cfc09b525798e7e5a38017f070bc"}
+  ]
+}
