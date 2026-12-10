@@ -16,7 +16,6 @@ The return condition includes a stationary solution.
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
 - [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
 - [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Proof depends on
 
@@ -28,6 +27,10 @@ The return condition includes a stationary solution.
 ## Expansion
 
 Attach invariance of the two limit sets (§6.3, Lemma 6.5, p. 193).
+
+## Related topics
+
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Sources
 
