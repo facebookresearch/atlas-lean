@@ -2,12 +2,9 @@
 
 Let $R$ be an integral domain, a nonzero commutative ring with identity in which $ab = 0$ implies $a = 0$ or $b = 0$, and let $K$ be its field of fractions. An element of $K$ is *integral* over $R$ if it is a root of a monic polynomial with coefficients in $R$. The *normalization* of $R$ is its integral closure in $K$, the set of elements of $K$ that are integral over $R$. The domain $R$ is *normal*, or *integrally closed* in $K$, if its normalization is $R$ itself: every element of $K$ that is integral over $R$ lies in $R$.
 
-## Depends on
+## Remarks
 
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../integral-extension.md)
-- [The elements integral over a commutative ring form a subalgebra](../algebraic-integers-ring.md)
+Mathlib's [IsIntegrallyClosed](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegrallyClosed.lean#L74 "IsIntegrallyClosed") uses the total ring of fractions of a commutative ring. For the domain in this definition, that ring is the field of fractions.
 
 ## Sources
 

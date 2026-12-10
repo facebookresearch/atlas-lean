@@ -2,16 +2,9 @@
 
 Let $R \subseteq R'$ be an integral extension of commutative rings with identity: $R$ is a subring of $R'$ containing its identity, and every element of $R'$ is a root of a monic polynomial with coefficients in $R$. Let $\mathfrak p$ be a prime ideal of $R$, and let $\mathfrak p' \subseteq \mathfrak q'$ be nested prime ideals of $R'$ that both lie over $\mathfrak p$, that is, $\mathfrak p' \cap R = \mathfrak q' \cap R = \mathfrak p$. Then $\mathfrak p' = \mathfrak q'$.
 
-## Depends on
+## Remarks
 
-- [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../integral-extension.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-
-## Proof depends on
-
-- [A prime of an integral extension is maximal exactly when its contraction is](maximality-in-integral-extensions.md)
-- [Integral closure commutes with localization](integral-closure-commutes-with-localization.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+Mathlib's [Ideal.IsIntegral.under_lt_under](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/GoingUp.lean#L238 "Ideal.IsIntegral.under_lt_under") states that in an integral algebra, strictly enlarging a prime ideal to any ideal strictly enlarges its contraction. Thus the nested primes in the statement cannot be distinct if their contractions agree. The formal result does not require the upper ideal to be prime or the structure map to be injective.
 
 ## Sources
 
