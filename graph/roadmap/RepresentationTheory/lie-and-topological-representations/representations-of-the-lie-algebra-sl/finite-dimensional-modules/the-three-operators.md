@@ -10,12 +10,8 @@ $$
 
 - [Lie Module Cat](../../the-linear-category-of-lie-modules/lie-module-cat.md)
 
-## Remarks
-
-For the matrix Lie algebra in arbitrary degree over a commutative ring see [`LieAlgebra.SpecialLinear.sl`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Classical.lean#L92 "LieAlgebra.SpecialLinear.sl"). The three operators of a representation need not form a nonzero triple: they all vanish on the trivial representation.
-
 ## Sources
 
 - Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §11.1, Definition 11.1, p. 59, and §11.4, opening display, p. 63.
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, AMS (2011), §2.15, opening of Problem 2.15.1, p. 37.
-- P. Etingof et al., [*Introduction to representation theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §1.14, opening of Problem 1.55, p. 20.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, AMS (2011), §2.9, concrete example (2) after Remark 2.9.4, p. 23 (traceless matrices and standard basis); §2.15, opening of Problem 2.15.1, p. 37 (operator presentation).
+- P. Etingof et al., [*Introduction to representation theory*](https://arxiv.org/pdf/0901.0827v5), arXiv:0901.0827v5, §1.9, concrete example (2) after Remark 1.41, p. 15; §1.14, opening of Problem 1.55, p. 20.

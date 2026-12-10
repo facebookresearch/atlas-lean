@@ -12,10 +12,10 @@ $$
 - [Highest-weight vectors for $\mathfrak{sl}_2$](highest-weight-vector.md)
 - [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
 - [Hom](../../the-linear-category-of-lie-modules/hom.md)
+- [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](classification-of-irreducibles.md)
 
 ## Proof depends on
 
-- [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](classification-of-irreducibles.md)
 - [Character of the irreducible module $V_n$](irreducible-weight-character.md)
 - [Characters of direct sums and tensor products for $\mathfrak{sl}_2$](character-operations.md)
 - [The weight character determines the module up to isomorphism](characters-distinguish-modules.md)

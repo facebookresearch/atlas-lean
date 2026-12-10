@@ -9,7 +9,8 @@ $$
 ## Depends on
 
 - [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
-- [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Restriction of g to generalized eigenspaces of fg and gf](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/generalized-eigenspaces-of-ab-and-ba/gen-eigenspace-comp-map.md), for its definition of the generalized eigenspace at exponent $\infty$.
 
 ## Sources
 

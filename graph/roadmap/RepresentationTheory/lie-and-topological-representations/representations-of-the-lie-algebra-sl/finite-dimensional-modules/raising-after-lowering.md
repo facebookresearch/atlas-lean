@@ -12,10 +12,7 @@ where $I$ is the identity on $V$.
 ## Depends on
 
 - [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
-
-## Remarks
-
-For a primitive eigenvector of weight $\lambda$, the first identity specializes to $EF^jv=j(\lambda-j+1)F^{j-1}v$. The pinned [`IsSl2Triple.HasPrimitiveVectorWith.lie_e_pow_succ_toEnd_f`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Sl2.lean#L165 "IsSl2Triple.HasPrimitiveVectorWith.lie_e_pow_succ_toEnd_f") gives this eigenvector version for a general distinguished triple; the displayed operator polynomial does not assume that $v$ is an eigenvector.
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Sources
 

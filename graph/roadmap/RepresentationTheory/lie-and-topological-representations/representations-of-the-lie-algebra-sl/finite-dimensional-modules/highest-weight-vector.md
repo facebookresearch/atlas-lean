@@ -1,17 +1,14 @@
 # Highest-weight vectors for $\mathfrak{sl}_2$
 
-In a complex $\mathfrak{sl}_2$-module let $E$ represent the upper off-diagonal matrix unit. A nonzero vector $v$ is a highest-weight vector of weight $\lambda$ if $v\in V[\lambda]$ and $Ev=0$.
+Let $V$ be a finite-dimensional complex $\mathfrak{sl}_2$-module, and let $E$ be the action of the upper off-diagonal matrix unit. Following Milne’s primitive-vector convention, a highest-weight vector of weight $\lambda$ is a nonzero $v\in V[\lambda]$ with $Ev=0$.
 
 ## Depends on
 
 - [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
 - [Weights and weight spaces for $\mathfrak{sl}_2$](weight-space.md)
-
-## Remarks
-
-For a distinguished triple in an arbitrary Lie algebra, [`IsSl2Triple.HasPrimitiveVectorWith`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Sl2.lean#L77 "IsSl2Triple.HasPrimitiveVectorWith") defines the corresponding condition over a commutative base ring.
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Sources
 
-- J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00 (2013), Chapter I, §8.30, p. 86 (primitive vector of weight $\lambda$).
-- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §25.1, Definition 25.4, p. 126, in rank one.
+- J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00 (2013), Chapter I, §8, p. 77 (finite-dimensional representations over a field of characteristic zero), and §8.30, p. 86 (primitive vectors), specialized to $\mathbb C$.
+- Pavel Etingof, [*Lie groups and Lie algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §25.1, Definition 25.4, p. 126, for the annihilation condition in rank one. Etingof requires a nonzero generator for a highest-weight representation; the preceding definition of a highest-weight vector does not exclude zero.

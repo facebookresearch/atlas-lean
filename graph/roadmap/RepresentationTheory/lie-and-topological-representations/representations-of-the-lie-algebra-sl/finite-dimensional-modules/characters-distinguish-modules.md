@@ -6,6 +6,7 @@ Finite-dimensional complex $\mathfrak{sl}_2$-modules with the same weight charac
 
 - [The weight character of a finite-dimensional $\mathfrak{sl}_2$-module](weight-character.md)
 - [Hom](../../the-linear-category-of-lie-modules/hom.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 
