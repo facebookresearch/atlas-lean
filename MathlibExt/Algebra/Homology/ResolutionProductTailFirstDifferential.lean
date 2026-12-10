@@ -102,9 +102,9 @@ def dualResolutionZeroEndpointLayerSequenceIso (p : ℤ) :
       (K.dualResolutionTailMap p (p + 1) (by omega))
       (0 : (0 : CochainComplex D ℤ) ⟶ K.dualResolutionTail p)
       (zero_comp _) ≅
-        (K.resolutionLayerTotalShortComplex p).unop :=
+        (K.resolutionLayerTotalShortComplex p).unopComplexes :=
   CategoryTheory.Abelian.zeroTriangleCokernelSequenceIso _ ≪≫
-    ((K.resolutionLayerTotalShortComplex_shortExact p).unop.isoCokernelSequence).symm
+    ((K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.isoCokernelSequence).symm
 
 /-- The third map in the actual zero-endpoint sequence iso is the same
 actual adjacent quotient-to-layer comparison. -/
@@ -113,8 +113,8 @@ theorem dualResolutionZeroEndpointLayerSequenceIso_hom_τ₃ (p : ℤ) :
       (K.dualResolutionAdjacentQuotientIsoLayer p).hom := by
   apply (cancel_epi (cokernel.π (K.dualResolutionTailMap p (p + 1) (by omega)))).1
   rw [dualResolutionAdjacentQuotientIsoLayer_π_hom]
-  let S := (K.resolutionLayerTotalShortComplex p).unop
-  let hS := (K.resolutionLayerTotalShortComplex_shortExact p).unop
+  let S := (K.resolutionLayerTotalShortComplex p).unopComplexes
+  let hS := (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes
   change cokernel.π S.f ≫ (hS.isoCokernelSequence).inv.τ₃ = S.g
   have h := (hS.isoCokernelSequence).inv.comm₂₃
   simpa only [Category.comp_id, Iso.refl_hom] using h.symm
@@ -143,12 +143,12 @@ theorem dualResolutionZeroEndpointBoundary_naturality (p n : ℤ) :
         (K.dualResolutionZeroEndpointLayerSequenceIso p).hom.τ₁ (n + 1) =
     HomologicalComplex.homologyMap
         (K.dualResolutionZeroEndpointLayerSequenceIso p).hom.τ₃ n ≫
-      (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n (n + 1)
+      (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n (n + 1)
         (by change n + 1 = n + 1; rfl) :=
   HomologicalComplex.HomologySequence.δ_naturality
     (K.dualResolutionZeroEndpointLayerSequenceIso p).hom
     (CategoryTheory.Abelian.cokernelTriangleSequence_shortExact _ _ _ _)
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop n (n + 1)
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes n (n + 1)
     (by change n + 1 = n + 1; rfl)
 
 /-- The actual zero-endpoint quotient boundary is the actual layer
@@ -163,7 +163,7 @@ theorem dualResolutionZeroEndpointBoundary_layerSquare (p n : ℤ) :
         (cokernelZeroIsoTarget (X := (0 : CochainComplex D ℤ))
           (Y := K.dualResolutionTail (p + 1))).hom (n + 1) =
     HomologicalComplex.homologyMap (K.dualResolutionAdjacentQuotientIsoLayer p).hom n ≫
-      (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n (n + 1)
+      (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n (n + 1)
         (by change n + 1 = n + 1; rfl) := by
   simpa only [dualResolutionZeroEndpointLayerSequenceIso_hom_τ₁,
     dualResolutionZeroEndpointLayerSequenceIso_hom_τ₃] using
@@ -172,7 +172,7 @@ theorem dualResolutionZeroEndpointBoundary_layerSquare (p n : ℤ) :
 /-- The actual dual degreewise splitting of the chosen tail-to-layer
 sequence. It is derived from the original diagonal component splittings. -/
 def dualResolutionLayerDegreewiseSplitting (p n : ℤ) :
-    ((K.resolutionLayerTotalShortComplex p).unop.map
+    ((K.resolutionLayerTotalShortComplex p).unopComplexes.map
       (HomologicalComplex.eval D (ComplexShape.up ℤ) n)).Splitting := by
   letI := K.hasTotal_resolutionSingleLayer p
   letI := K.hasTotal_resolutionTail p
@@ -235,7 +235,7 @@ theorem dualResolutionLiteralBoundary_layerSquare (p n : ℤ) :
       HomologicalComplex.homologyMap (K.dualResolutionLiteralCutoffIntervalIsoLayer (p + 1)).hom
         (n + 1) =
     HomologicalComplex.homologyMap (K.dualResolutionLiteralCutoffIntervalIsoLayer p).hom n ≫
-      (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n (n + 1)
+      (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n (n + 1)
         (by change n + 1 = n + 1; rfl) ≫
       HomologicalComplex.homologyMap (K.dualResolutionTailToSingleLayer (p + 1)) (n + 1) := by
   let X := K.dualResolutionTailSpectralObject
@@ -260,17 +260,17 @@ section and retraction, with no supplied boundary comparison. -/
 @[reassoc]
 theorem dualResolutionLayerBoundary_cycleFormula (p n : ℤ) :
     (K.dualResolutionLayerComplex p).homologyπ n ≫
-        (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n (n + 1)
+        (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n (n + 1)
           (by change n + 1 = n + 1; rfl) =
       HomologicalComplex.sectionBoundaryCycleLift
-          ((K.resolutionLayerTotalShortComplex p).unop)
-          (K.resolutionLayerTotalShortComplex_shortExact p).unop n (n + 1)
+          ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+          (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes n (n + 1)
           (K.dualResolutionLayerDegreewiseSplitting p n)
           (K.dualResolutionLayerDegreewiseSplitting p (n + 1)) ≫
         (K.dualResolutionTail (p + 1)).homologyπ (n + 1) :=
   HomologicalComplex.homologyπ_δ_eq_sectionBoundaryCycleLift
-    ((K.resolutionLayerTotalShortComplex p).unop)
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop n (n + 1)
+    ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes n (n + 1)
     (by change n + 1 = n + 1; rfl)
     (K.dualResolutionLayerDegreewiseSplitting p n)
     (K.dualResolutionLayerDegreewiseSplitting p (n + 1))
@@ -280,19 +280,19 @@ retains the original cycle-lift and native homology map. -/
 @[reassoc]
 theorem dualResolutionLayerBoundary_projectedCycleFormula (p n : ℤ) :
     (K.dualResolutionLayerComplex p).homologyπ n ≫
-        (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n (n + 1)
+        (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n (n + 1)
           (by change n + 1 = n + 1; rfl) ≫
         HomologicalComplex.homologyMap (K.dualResolutionTailToSingleLayer (p + 1)) (n + 1) =
       HomologicalComplex.sectionBoundaryCycleLift
-          ((K.resolutionLayerTotalShortComplex p).unop)
-          (K.resolutionLayerTotalShortComplex_shortExact p).unop n (n + 1)
+          ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+          (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes n (n + 1)
           (K.dualResolutionLayerDegreewiseSplitting p n)
           (K.dualResolutionLayerDegreewiseSplitting p (n + 1)) ≫
         HomologicalComplex.cyclesMap (K.dualResolutionTailToSingleLayer (p + 1)) (n + 1) ≫
         (K.dualResolutionLayerComplex (p + 1)).homologyπ (n + 1) :=
   HomologicalComplex.homologyπ_δ_comp_homologyMap_eq_sectionBoundaryCycleLift
-    ((K.resolutionLayerTotalShortComplex p).unop)
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop n (n + 1)
+    ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes n (n + 1)
     (by change n + 1 = n + 1; rfl)
     (K.dualResolutionLayerDegreewiseSplitting p n)
     (K.dualResolutionLayerDegreewiseSplitting p (n + 1))
@@ -302,7 +302,7 @@ theorem dualResolutionLayerBoundary_projectedCycleFormula (p n : ℤ) :
 representative is exactly the unop of the actual signed layer matrix. -/
 theorem dualResolutionLayerBoundary_projectedRepresentative (p q : ℤ) :
     HomologicalComplex.sectionBoundaryRepresentative
-        ((K.resolutionLayerTotalShortComplex p).unop) (q + p) (q + (p + 1))
+        ((K.resolutionLayerTotalShortComplex p).unopComplexes) (q + p) (q + (p + 1))
         (K.dualResolutionLayerDegreewiseSplitting p (q + p))
         (K.dualResolutionLayerDegreewiseSplitting p (q + (p + 1))) ≫
       (K.dualResolutionTailToSingleLayer (p + 1)).f (q + (p + 1)) =
@@ -324,8 +324,8 @@ theorem dualResolutionLayerBoundary_projectedRepresentative (p q : ℤ) :
 the signed matrix representative, with the original cycle inclusion. -/
 theorem dualResolutionLayerBoundary_projectedCycle_inclusion (p q : ℤ) :
     HomologicalComplex.sectionBoundaryCycleLift
-        ((K.resolutionLayerTotalShortComplex p).unop)
-        (K.resolutionLayerTotalShortComplex_shortExact p).unop
+        ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+        (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes
         (q + p) (q + (p + 1))
         (K.dualResolutionLayerDegreewiseSplitting p (q + p))
         (K.dualResolutionLayerDegreewiseSplitting p (q + (p + 1))) ≫
@@ -364,8 +364,8 @@ def dualResolutionVerticalRowMap (p : ℤ) :
 vertical row cycles map, under the actual row cycle comparisons. -/
 theorem dualResolutionLayerBoundary_signedRowCycles (p q : ℤ) :
     HomologicalComplex.sectionBoundaryCycleLift
-        ((K.resolutionLayerTotalShortComplex p).unop)
-        (K.resolutionLayerTotalShortComplex_shortExact p).unop
+        ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+        (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes
         (q + p) (q + (p + 1))
         (K.dualResolutionLayerDegreewiseSplitting p (q + p))
         (K.dualResolutionLayerDegreewiseSplitting p (q + (p + 1))) ≫
@@ -389,7 +389,7 @@ theorem dualResolutionLayerBoundary_signedRowCycles (p q : ℤ) :
 /-- The actual tail boundary projected to the next layer becomes the
 original signed vertical row homology map, with the native row comparisons. -/
 theorem dualResolutionLayerBoundary_signedRowHomology (p q : ℤ) :
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ
         (q + p) (q + (p + 1)) (by change q + p + 1 = q + (p + 1); omega) ≫
       HomologicalComplex.homologyMap (K.dualResolutionTailToSingleLayer (p + 1))
         (q + (p + 1)) ≫
@@ -399,8 +399,8 @@ theorem dualResolutionLayerBoundary_signedRowHomology (p q : ℤ) :
   apply (cancel_epi ((K.dualResolutionLayerComplex p).homologyπ (q + p))).1
   simp only [Category.assoc]
   have hδ := HomologicalComplex.homologyπ_δ_comp_homologyMap_eq_sectionBoundaryCycleLift
-    ((K.resolutionLayerTotalShortComplex p).unop)
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop (q + p) (q + (p + 1))
+    ((K.resolutionLayerTotalShortComplex p).unopComplexes)
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes (q + p) (q + (p + 1))
     (by change q + p + 1 = q + (p + 1); omega)
     (K.dualResolutionLayerDegreewiseSplitting p (q + p))
     (K.dualResolutionLayerDegreewiseSplitting p (q + (p + 1)))
@@ -415,10 +415,10 @@ theorem dualResolutionLayerBoundary_signedRowHomology (p q : ℤ) :
     Category.assoc]
 
 private theorem layerBoundary_targetDegree_transport (p n : ℤ) {m : ℤ} (h : n + 1 = m) :
-    (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n (n + 1) rfl ≫
+    (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n (n + 1) rfl ≫
         HomologicalComplex.homologyMap (K.dualResolutionTailToSingleLayer (p + 1)) (n + 1) ≫
         (eqToIso (congrArg (K.dualResolutionLayerComplex (p + 1)).homology h)).hom =
-      (K.resolutionLayerTotalShortComplex_shortExact p).unop.δ n m h ≫
+      (K.resolutionLayerTotalShortComplex_shortExact p).unopComplexes.δ n m h ≫
         HomologicalComplex.homologyMap (K.dualResolutionTailToSingleLayer (p + 1)) m := by
   subst m
   simp only [eqToIso_refl, Iso.refl_hom, Category.comp_id]
