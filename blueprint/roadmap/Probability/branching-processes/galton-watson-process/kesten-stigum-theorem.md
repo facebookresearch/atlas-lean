@@ -28,19 +28,33 @@ on survival.
 
 ## Expansion
 
-Use the globally defined $\overline W=\limsup_nW_n$ under both tree laws.
-The size-biased law has $Q|_{\mathcal F_n}=W_nP|_{\mathcal F_n}$ and the
-finite-level sigma-fields generate the tree sigma-field. If the LlogL
-moment is finite, size-biased growth makes $\overline W<\infty$
-$Q$-almost surely, and the density decomposition gives $\mathbb E_PW=1$.
-If it is infinite, $\overline W=\infty$ $Q$-almost surely, and the same
-lemma gives $W=0$ $P$-almost surely. These are the two extreme cases here
-because of the growth theorem, not because the general density lemma
-excludes mixed measures.
+Let $Q$ be the size-biased law on unmarked trees, obtained by forgetting
+the spine. The finite-level identities $Q|_{\mathcal F_n}=W_nP|_{\mathcal F_n}$
+apply on the sigma-fields that generate the tree sigma-field. On that space
+set $A=\{\limsup_n W_n=\infty\}$, a measurable event because each $W_n$ is
+measurable. Ordinary martingale convergence gives $P(A)=0$ and
+$\limsup_n W_n=W$ $P$-almost surely. Apply the linked density decomposition
+with $W$ as a density only under $P$:
 
-Since $\mathbb P(W=0)\in\{q,1\}$ and $q<1$, expectation one implies
-condition 1, while the infinite-moment case violates both conditions 1
-and 2. This proves all three equivalences.
+$$
+Q=WP+\mathbf 1_A Q,\qquad \mathbb E_P W=1-Q(A).
+$$
+
+The second identity follows by taking total masses. The size-biased growth
+lemma gives $Q(A)=0$ when $\mathbb E[L\log^+L]<\infty$, so $\mathbb E_P W=1$.
+When that moment is infinite it gives $Q(A)=1$, so $\mathbb E_P W=0$ and
+nonnegativity forces $W=0$ $P$-almost surely. It is the growth lemma, not the
+general density decomposition, that rules out intermediate values of $Q(A)$.
+The event $A$ uses the measurable limsup on the whole tree space; no value of
+the $P$-almost-sure limit $W$ under $Q$ is needed.
+
+Extinction forces $W=0$ wherever the limit is defined, because the population
+is eventually zero. Separately, the linked martingale result gives
+$P(W=0)\in\{q,1\}$. If the moment is finite, expectation one rules out
+$P(W=0)=1$, so $P(W=0)=q$. Since extinction has probability $q$, it agrees
+with $\{W=0\}$ up to $P$-null events, not necessarily on every tree. In the
+infinite-moment case $P(W=0)=1>q$ and $\mathbb E_P W=0$, so both other
+conditions fail. This proves the equivalences.
 
 Poisson offspring of mean $m>1$ satisfies the moment condition because
 $k\log k\le k^2$ for integers $k\ge1$ and its second moment is finite.
