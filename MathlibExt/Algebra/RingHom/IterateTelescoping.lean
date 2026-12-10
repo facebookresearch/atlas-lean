@@ -16,7 +16,7 @@ iterate_of_apply_eq_mul_add.lean`
 and
 `P2M/Sol/S_RingHom_one_sub_prod_iterate_mul_eq_sum_prod_iterate_mul_
 iterate_of_apply_eq_mul_add.lean`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statement and proof are reused here with that machinery

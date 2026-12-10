@@ -24,7 +24,7 @@ namespace MathlibExt.Geometry.SteinhausLatticeSetErdosProblem215Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #215, https://www.erdosproblems.com/215 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006770 (`EP-215`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006770 (`EP-215`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The plane is `ℂ`, a rotation followed by a translation is `w ↦ u w + t` with `|u| = 1`, and `ℤ²` is
 `{a + b i : a, b ∈ ℤ}`. Compared with the formal-conjectures statement `ErdosProblems/215.lean`

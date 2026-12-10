@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.CharacterSumThresholdErdosProblem981Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #981, https://www.erdosproblems.com/981 (status
-PROVED). UnsolvedMath record UM-30007108 (`EP-981`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007108 (`EP-981`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `(n/p)` is the Legendre symbol, written `jacobiSym n p` (they agree for prime `p`); the sum is over
 the odd primes `p < x`, and `m`, `N` are positive integers (`f_ε(p)` exists because the partial sums

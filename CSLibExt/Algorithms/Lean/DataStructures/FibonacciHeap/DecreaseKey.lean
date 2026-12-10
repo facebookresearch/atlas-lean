@@ -496,6 +496,41 @@ private theorem minRoot_eq_some_of_least [LinearOrder α]
       have h2 : x' ≤ x := findMin_le hfind hx
       exact congrArg some (le_antisymm h2 h1)
 
+/-- Let $F$ be a forest whose keys have decidable equality. If cutting $F$ at index $i$ and path
+$p$ extracts the subtree $S$ and leaves the forest $R$, then the forest made of $S$ with its root
+replaced by the key $k$, followed by $R$, represents the multiset of $F$ with one occurrence of the
+root of $S$ removed and $k$ added. -/
+private theorem elements_decreaseRoot_cons [DecidableEq α] {trees : List (FibonacciTree α)}
+    {i : Nat} {p : List Nat} {sub : FibonacciTree α} {rest : List (FibonacciTree α)}
+    (newKey : α) (h : FibonacciForest.cutTreeAt trees i p = some (sub, rest)) :
+    FibonacciForest.elements (sub.decreaseRoot newKey :: rest) =
+      newKey ::ₘ (FibonacciForest.elements trees).erase sub.root := by
+  rw [FibonacciForest.cutTreeAt_elements h,
+    Multiset.erase_add_right_pos _ (FibonacciTree.root_mem_elements sub)]
+  change (sub.decreaseRoot newKey).elements + FibonacciForest.elements rest = _
+  rw [FibonacciTree.elements_decreaseRoot, Multiset.cons_add,
+    Multiset.add_comm (sub.elements.erase sub.root)]
+
+/-- Let $s$ be a multiset over a linearly ordered type, let $m$ be an element of $s$ that is at
+most every element of $s$, and let $k$ be a key with $k \le r$. Then $\min(k, m)$ lies in the
+multiset obtained from $s$ by removing one occurrence of $r$ if present, then adding $k$, and is
+at most every element of that multiset. -/
+private theorem min_mem_and_le_cons_erase [LinearOrder α] {s : Multiset α} {r m newKey : α}
+    (hle : newKey ≤ r) (hm : m ∈ s) (hmin : ∀ y ∈ s, m ≤ y) :
+    min newKey m ∈ newKey ::ₘ s.erase r ∧ ∀ y ∈ newKey ::ₘ s.erase r, min newKey m ≤ y := by
+  refine ⟨?_, fun y hy => ?_⟩
+  · by_cases hmr : m = r
+    · rw [min_eq_left (hmr ▸ hle)]
+      exact Multiset.mem_cons_self _ _
+    · rcases le_total newKey m with hnm | hnm
+      · rw [min_eq_left hnm]
+        exact Multiset.mem_cons_self _ _
+      · rw [min_eq_right hnm]
+        exact Multiset.mem_cons_of_mem ((Multiset.mem_erase_of_ne hmr).mpr hm)
+  · rcases Multiset.mem_cons.mp hy with rfl | hy
+    · exact min_le_left _ _
+    · exact (min_le_right newKey m).trans (hmin y (Multiset.mem_of_mem_erase hy))
+
 /-- **Decrease-key in a Fibonacci heap.** Given a Fibonacci heap $H$ over a linearly ordered type,
 a root index $i$, a path $p$ of child indices and a key $k$, decrease-key cuts the subtree $S$ at
 path $p$ out of the $i$-th tree of the root list of $H$, replaces the root of $S$ by $k$, and
@@ -526,15 +561,8 @@ public def decreaseKey [LinearOrder α] (heap : FibonacciHeap α) (i : Nat) (p :
           | some m => some (min newKey m)
         have hmin : newMin = FibonacciForest.minRoot trees := by
           have hElemTrees : FibonacciForest.elements trees =
-              newKey ::ₘ (FibonacciForest.elements heap.trees).erase sub.root := by
-            have hElem := FibonacciForest.cutTreeAt_elements found
-            show FibonacciForest.elements (sub.decreaseRoot newKey :: rest) = _
-            rw [hElem,
-              Multiset.erase_add_right_pos _ (FibonacciTree.root_mem_elements sub)]
-            change (sub.decreaseRoot newKey).elements +
-                FibonacciForest.elements rest = _
-            rw [FibonacciTree.elements_decreaseRoot, Multiset.cons_add,
-              Multiset.add_comm (sub.elements.erase sub.root)]
+              newKey ::ₘ (FibonacciForest.elements heap.trees).erase sub.root :=
+            elements_decreaseRoot_cons newKey found
           cases hc : heap.cachedMin with
           | none =>
               exfalso
@@ -551,27 +579,9 @@ public def decreaseKey [LinearOrder α] (heap : FibonacciHeap α) (i : Nat) (p :
               have hfind : heap.findMin = some m := hc
               have hmMem : m ∈ heap.elements := findMin_mem hfind
               change m ∈ FibonacciForest.elements heap.trees at hmMem
-              have hmem : min newKey m ∈ FibonacciForest.elements trees := by
-                by_cases hm : m = sub.root
-                · have hmin' : min newKey m = newKey :=
-                    min_eq_left (hm ▸ hle)
-                  rw [hElemTrees, hmin']
-                  exact Multiset.mem_cons_self _ _
-                · rw [hElemTrees]
-                  rcases le_total newKey m with hnm | hnm
-                  · rw [min_eq_left hnm]
-                    exact Multiset.mem_cons_self _ _
-                  · rw [min_eq_right hnm]
-                    exact Multiset.mem_cons_of_mem
-                      ((Multiset.mem_erase_of_ne hm).mpr hmMem)
-              have hleast : ∀ y ∈ FibonacciForest.elements trees,
-                  min newKey m ≤ y := by
-                intro y hy
-                rw [hElemTrees] at hy
-                rcases Multiset.mem_cons.mp hy with rfl | hy
-                · exact min_le_left _ _
-                · exact (min_le_right newKey m).trans
-                    (findMin_le hfind (Multiset.mem_of_mem_erase hy))
+              obtain ⟨hmem, hleast⟩ :=
+                min_mem_and_le_cons_erase hle hmMem (fun y hy => findMin_le hfind hy)
+              rw [← hElemTrees] at hmem hleast
               rw [hnew]
               exact (minRoot_eq_some_of_least trees_valid hmem hleast).symm
         ⟨trees, newMin, trees_valid, hmin⟩
@@ -647,15 +657,10 @@ public theorem decreaseKey_elements [LinearOrder α] {heap : FibonacciHeap α} {
     (hle : newKey ≤ sub.root) :
     (heap.decreaseKey i p newKey).elements =
       newKey ::ₘ heap.elements.erase sub.root := by
-  have hTrees := decreaseKey_trees_of_cut hcut hle
-  have hElem := FibonacciForest.cutTreeAt_elements hcut
   change FibonacciForest.elements (heap.decreaseKey i p newKey).trees =
     newKey ::ₘ (FibonacciForest.elements heap.trees).erase sub.root
-  rw [hTrees, hElem,
-    Multiset.erase_add_right_pos _ (FibonacciTree.root_mem_elements sub)]
-  change (sub.decreaseRoot newKey).elements + FibonacciForest.elements rest = _
-  rw [FibonacciTree.elements_decreaseRoot, Multiset.cons_add,
-    Multiset.add_comm (sub.elements.erase sub.root)]
+  rw [decreaseKey_trees_of_cut hcut hle]
+  exact elements_decreaseRoot_cons newKey hcut
 
 /-- **Decrease-key replaces one key, stated by address.** Let $H$ be a Fibonacci heap, let $T$ be
 the $i$-th tree of its root list, and let $S$ be the subtree of $T$ at the path $p$ of child
@@ -712,9 +717,6 @@ public theorem decreaseKey_findMin [LinearOrder α] {heap : FibonacciHeap α} {i
     (hcut : FibonacciForest.cutTreeAt heap.trees i p = some (sub, rest))
     (hle : newKey ≤ sub.root) (hmin : heap.findMin = some m) :
     (heap.decreaseKey i p newKey).findMin = some (min newKey m) := by
-  have hElem := decreaseKey_elements hcut hle
-  have hNewKeyMem : newKey ∈ (heap.decreaseKey i p newKey).elements :=
-    hElem ▸ Multiset.mem_cons_self newKey _
   have hex : ∃ x, (heap.decreaseKey i p newKey).findMin = some x := by
     cases hfind : (heap.decreaseKey i p newKey).findMin with
     | some x => exact ⟨x, rfl⟩
@@ -725,24 +727,13 @@ public theorem decreaseKey_findMin [LinearOrder α] {heap : FibonacciHeap α} {i
         rw [hTrees] at hempty
         simp at hempty
   obtain ⟨x, hx⟩ := hex
-  have hxMem : x ∈ (heap.decreaseKey i p newKey).elements := findMin_mem hx
-  have hxLeNew : x ≤ newKey := findMin_le hx hNewKeyMem
-  have hmMem : m ∈ heap.elements := findMin_mem hmin
-  have hxLeM : x ≤ m := by
-    by_cases hm : m = sub.root
-    · exact hxLeNew.trans (by rw [hm]; exact hle)
-    · have hmMem' : m ∈ (heap.decreaseKey i p newKey).elements := by
-        rw [hElem]
-        exact Multiset.mem_cons_of_mem ((Multiset.mem_erase_of_ne hm).mpr hmMem)
-      exact findMin_le hx hmMem'
-  have hMinLeX : min newKey m ≤ x := by
-    rw [hElem] at hxMem
-    rcases Multiset.mem_cons.mp hxMem with rfl | hxMem
-    · exact min_le_left _ _
-    · exact (min_le_right newKey m).trans
-        (findMin_le hmin (Multiset.mem_of_mem_erase hxMem))
+  obtain ⟨hMinMem, hMinLe⟩ :=
+    min_mem_and_le_cons_erase hle (findMin_mem hmin) (fun y hy => findMin_le hmin hy)
+  rw [← decreaseKey_elements hcut hle] at hMinMem hMinLe
+  have hxLeMin : x ≤ min newKey m := findMin_le hx hMinMem
+  have hMinLeX : min newKey m ≤ x := hMinLe x (findMin_mem hx)
   rw [hx]
-  exact congrArg some (le_antisymm (le_min hxLeNew hxLeM) hMinLeX)
+  exact congrArg some (le_antisymm hxLeMin hMinLeX)
 
 /-- **Decrease-key yields a valid forest.** For every Fibonacci heap $H$, root index $i$, path $p$
 of child indices and key $k$, the root list of the heap obtained from $H$ by decreasing the key
