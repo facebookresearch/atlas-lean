@@ -959,4 +959,214 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
   rw [e3]
   regs_eq
 
+/-! ### Fixed-width binary numbers -/
+
+/-- **Fixed-width binary numerals.** `bin w v` is the list of the $w$ low-order bits of $v$,
+least significant first: `bin 0 v = []` and `bin (w + 1) v = (v % 2 == 1) :: bin w (v / 2)`. -/
+def bin : ℕ → ℕ → List Bool
+  | 0, _ => []
+  | w + 1, v => (v % 2 == 1) :: bin w (v / 2)
+
+theorem length_bin : ∀ w v, (bin w v).length = w
+  | 0, _ => rfl
+  | w + 1, v => by simp [bin, length_bin w]
+
+/-- **Sum bit.** `xor3 x y c = x ^^ (y ^^ c)`. -/
+def xor3 (x y c : Bool) : Bool := x ^^ (y ^^ c)
+
+/-- **Carry bit.** `maj x y c = (x && y) || (x && c) || (y && c)`. -/
+def maj (x y c : Bool) : Bool := (x && y) || (x && c) || (y && c)
+
+/-- **Ripple-carry addition.** `addAux c xs ys` adds the bits of `ys` (read as `false` once
+`ys` is exhausted) to the bits of `xs` with carry-in $c$, keeping as many bits as `xs` has:
+`addAux c [] ys = []` and `addAux c (x :: xs) ys = xor3 x y c :: addAux (maj x y c) xs ys.tail`
+with `y = ys.head?.getD false`. -/
+def addAux : Bool → List Bool → List Bool → List Bool
+  | _, [], _ => []
+  | c, x :: xs, ys => xor3 x (ys.head?.getD false) c ::
+      addAux (maj x (ys.head?.getD false) c) xs ys.tail
+
+/-- **Carry out of ripple-carry addition.** `addC c [] ys = c` and
+`addC c (x :: xs) ys = addC (maj x y c) xs ys.tail` with `y = ys.head?.getD false`. -/
+def addC : Bool → List Bool → List Bool → Bool
+  | c, [], _ => c
+  | c, x :: xs, ys => addC (maj x (ys.head?.getD false) c) xs ys.tail
+
+theorem length_addAux : ∀ (c : Bool) (xs ys : List Bool), (addAux c xs ys).length = xs.length
+  | _, [], _ => rfl
+  | c, x :: xs, ys => by simp [addAux, length_addAux _ xs]
+
+theorem addAux_bin : ∀ (w a b : ℕ) (c : Bool),
+    addAux c (bin w a) (bin w b) = bin w (a + b + c.toNat)
+  | 0, _, _, _ => rfl
+  | w + 1, a, b, c => by
+    simp only [bin, addAux, List.head?_cons, Option.getD_some, List.tail_cons]
+    rw [addAux_bin w]
+    rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
+    rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;> cases c <;>
+    · simp only [ha, hb, xor3, maj, Bool.toNat]
+      congr 1
+      · simp; omega
+      · congr 1; simp; omega
+
+/-- **Carry register contents.** `cyOf c = [true]` if $c$ holds and `[]` otherwise. -/
+def cyOf (c : Bool) : List Bool := if c then [true] else []
+
+@[simp] theorem cyOf_false : cyOf false = [] := rfl
+
+@[simp] theorem cyOf_true : cyOf true = [true] := rfl
+
+/-- **One digit of the addition.** Pushes the sum bit of $x_1$, $x_2$ and the carry $c$ onto $z$
+and updates the carry register $cy$ from $c$ to the new carry. -/
+def stC (z cy : R) (c x1 x2 : Bool) : Cmd R J P :=
+  .push z (xor3 x1 x2 c) ;;
+    bif c == maj x1 x2 c then .skip else bif maj x1 x2 c then .push cy true else .pop cy
+
+/-- **One digit of the addition, reading the carry.** -/
+def stA (z cy : R) (x1 x2 : Bool) : Cmd R J P :=
+  .ifh cy (stC z cy false x1 x2) (stC z cy false x1 x2) (stC z cy true x1 x2)
+
+/-- **One step of the addition.** Pops a bit of $a$ and one of $y$ and runs `stA`. -/
+def addBody (a y z cy : R) : Cmd R J P :=
+  .ifh a .skip
+    (.pop a ;; .ifh y (stA z cy false false) (.pop y ;; stA z cy false false)
+      (.pop y ;; stA z cy false true))
+    (.pop a ;; .ifh y (stA z cy true false) (.pop y ;; stA z cy true false)
+      (.pop y ;; stA z cy true true))
+
+/-- **Binary addition.** `addB a b cy y z` replaces $a$ by `addAux false a b`, with $cy$, $y$ and
+$z$ as empty scratch registers. -/
+def addB (a b cy y z : R) : Cmd R J P :=
+  cp b y z ;; .whl a true true (addBody a y z cy) ;; mv z a ;; clr cy
+
+theorem drop_tail' (l : List Bool) (k : ℕ) : l.tail.drop k = l.drop (k + 1) := by
+  cases l <;> simp
+
+theorem exec_addB {n L : ℕ} {s : Regs R} {a b cy y z : R} (hac : a ≠ cy)
+    (hay : a ≠ y) (haz : a ≠ z) (hby : b ≠ y) (hbz : b ≠ z) (hcy : cy ≠ y)
+    (hcz : cy ≠ z) (hyz : y ≠ z) (hc : s cy = []) (hy : s y = []) (hz : s z = [])
+    (hlen : (s a).length = (s b).length) (hn : n + 8 ≤ B) (hL : L + 4 ≤ B) (h1L : 1 ≤ L)
+    (hs : Bd L s) :
+    Exec body Ret B n (addB a b cy y z) s (update s a (addAux false (s a) (s b))) := by
+  have hrun : ∀ (e : Bool) es u (cin : Bool), u a = e :: es → u cy = cyOf cin →
+      run1 (addBody (J := J) (P := P) a y z cy) u =
+        update (update (update (update u a es) y (u y).tail) z
+          (xor3 e ((u y).head?.getD false) cin :: u z)) cy
+          (cyOf (maj e ((u y).head?.getD false) cin)) := by
+    intro e es u cin hu hcin
+    cases e <;> cases cin <;> rcases hyy : u y with _ | ⟨_ | _, ys⟩ <;>
+      simp [run1, addBody, stA, stC, xor3, maj, cyOf, hu, hyy, hcin,
+        update_of_ne (Ne.symm hay), 
+        update_of_ne (Ne.symm hac), update_of_ne (Ne.symm haz),
+        update_of_ne hcy, update_of_ne hcz,
+        update_of_ne (Ne.symm hyz),
+        update_idem] <;> regs_eq
+  have hfold : ∀ es u (cin : Bool), u a = es → u cy = cyOf cin →
+      es.foldl (fun u _ => run1 (addBody (J := J) (P := P) a y z cy) u) u =
+        update (update (update (update u a []) y ((u y).drop es.length)) z
+          ((addAux cin es (u y)).reverse ++ u z)) cy (cyOf (addC cin es (u y))) := by
+    intro es
+    induction es with
+    | nil =>
+      intro u cin hu hcin
+      simp only [List.foldl_nil, List.length_nil, List.drop_zero, addAux, addC,
+        List.reverse_nil, List.nil_append]
+      regs_eq
+    | cons e es ih =>
+      intro u cin hu hcin
+      rw [List.foldl_cons, hrun e es u cin hu hcin,
+        ih _ _ (by rw [update_of_ne hac, update_of_ne haz, update_of_ne hay, update_self])
+          (by rw [update_self])]
+      simp only [update_self, update_of_ne (Ne.symm hcz),
+        addAux, addC, List.reverse_cons,
+        List.append_assoc, List.singleton_append, List.length_cons]
+      regs_eq
+  have hb₁ : Bd L (update s y (s b)) := hs.update y (hs b)
+  have h1 := exec_cp (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s) hby hbz hyz hz
+    (by omega) (fun x => le_trans (hs x) (by omega))
+    (by rw [hy, List.append_nil]; exact fun x => le_trans (hb₁ x) (by omega))
+  rw [hy, List.append_nil] at h1
+  set s₁ := update s y (s b) with hs₁
+  have hloop := exec_whl_lf (body := body) (Ret := Ret) (B := B) (n := n + 1) (L := L) (a := a)
+    (onF := true) (onT := true) (c := addBody a y z cy)
+    (by simp [LoopFree, addBody, stA, stC, maj, xor3])
+    (by simp [addBody, stA, stC, dep, maj, xor3]; omega)
+    (by simp [addBody, stA, stC, pc, maj, xor3]; omega)
+    (fun es => es) (fun es => by rcases es with _ | ⟨_ | _, _⟩ <;> rfl)
+    (fun u => Bd L u ∧ (u z).length + (u a).length ≤ L ∧ ∃ c, u cy = cyOf c) (fun u h => h.1)
+    (fun e es u hu hi => by
+      obtain ⟨cin, hcin⟩ := hi.2.2
+      rw [hrun e es u cin hu hcin]
+      have h2 := hi.2.1
+      rw [hu] at h2
+      simp only [List.length_cons] at h2
+      refine ⟨by rw [update_of_ne hac, update_of_ne haz, update_of_ne hay, update_self],
+        fun x => ?_, ?_, ⟨_, update_self _ _ _⟩⟩
+      · by_cases hx1 : x = cy
+        · rw [hx1, update_self]; unfold cyOf; split <;> simp; omega
+        · rw [update_of_ne hx1]
+          by_cases hx2 : x = z
+          · rw [hx2, update_self, List.length_cons]; omega
+          · rw [update_of_ne hx2]
+            by_cases hx3 : x = y
+            · rw [hx3, update_self]; have := hi.1 y; simp at this ⊢; omega
+            · rw [update_of_ne hx3]
+              by_cases hx4 : x = a
+              · rw [hx4, update_self]; omega
+              · rw [update_of_ne hx4]; exact hi.1 x
+      · rw [update_of_ne (Ne.symm hcz), update_self, update_of_ne hac, update_of_ne haz,
+          update_of_ne hay, update_self, List.length_cons]
+        omega)
+    (s a) s₁ (by rw [hs₁, update_of_ne hay]) ⟨hb₁,
+      by simp only [hs₁, update_of_ne hay, update_of_ne (Ne.symm hyz), hz, List.length_nil,
+        Nat.zero_add]; exact hs a,
+      ⟨false, by rw [hs₁, update_of_ne hcy, hc]; rfl⟩⟩
+  rw [hfold (s a) s₁ false (by rw [hs₁, update_of_ne hay])
+    (by rw [hs₁, update_of_ne hcy, hc]; rfl)] at hloop
+  have hs₁y : s₁ y = s b := by rw [hs₁, update_self]
+  have hs₁z : s₁ z = [] := by rw [hs₁, update_of_ne (Ne.symm hyz), hz]
+  have hdrop : (s b).drop (s a).length = [] := by rw [hlen]; simp
+  rw [hs₁y, hs₁z, List.append_nil, hdrop] at hloop
+  set s₂ := update (update (update (update s₁ a []) y []) z
+    (addAux false (s a) (s b)).reverse) cy (cyOf (addC false (s a) (s b))) with hs₂
+  have hlA := length_addAux false (s a) (s b)
+  have hs₂z : s₂ z = (addAux false (s a) (s b)).reverse := by
+    rw [hs₂, update_of_ne (Ne.symm hcz), update_self]
+  have hs₂a : s₂ a = [] := by
+    rw [hs₂, update_of_ne hac, update_of_ne haz, update_of_ne hay, update_self]
+  have hb₂ : Bd L s₂ := by
+    intro x
+    by_cases hx1 : x = cy
+    · rw [hx1, hs₂, update_self]; unfold cyOf; split <;> simp; omega
+    · rw [hs₂, update_of_ne hx1]
+      by_cases hx2 : x = z
+      · rw [hx2, update_self, List.length_reverse, hlA]; exact hs a
+      · rw [update_of_ne hx2]
+        by_cases hx3 : x = y
+        · rw [hx3, update_self]; simp
+        · rw [update_of_ne hx3]
+          by_cases hx4 : x = a
+          · rw [hx4, update_self]; simp
+          · rw [update_of_ne hx4, hs₁, update_of_ne hx3]; exact hs x
+  have hb₃ : Bd L (update (update s₂ z []) a ((s₂ z).reverse ++ s₂ a)) := by
+    intro x
+    by_cases hx1 : x = a
+    · rw [hx1, update_self, hs₂z, hs₂a]
+      simp only [List.append_nil, List.length_reverse, hlA]; exact hs a
+    · rw [update_of_ne hx1]
+      by_cases hx2 : x = z
+      · rw [hx2, update_self]; simp
+      · rw [update_of_ne hx2]; exact hb₂ x
+  have h3 := exec_mv (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s₂) (Ne.symm haz)
+    (by omega)
+    (fun x => le_trans (hb₂ x) (by omega)) (fun x => le_trans (hb₃ x) (by omega))
+  have h4 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n)
+    (s := update (update s₂ z []) a ((s₂ z).reverse ++ s₂ a)) cy (by omega)
+    (fun x => le_trans (hb₃ x) (by omega))
+  refine .seq h1 (.seq hloop (.seq h3 (h4.cast ?_)))
+  rw [hs₂, hs₁]
+  simp only [update_self, update_of_ne hac, update_of_ne haz, update_of_ne (Ne.symm hcz),
+    List.reverse_reverse, List.append_nil, update_of_ne hay]
+  regs_eq
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
