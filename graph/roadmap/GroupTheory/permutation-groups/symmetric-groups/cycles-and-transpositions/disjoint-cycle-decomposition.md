@@ -1,11 +1,11 @@
 # Every permutation of a finite set is a product of disjoint cycles in exactly one way
 
-Let $X$ be a finite set and let $\sigma$ be a permutation of $X$. Call two permutations of $X$ *disjoint* if no element of $X$ is moved by both of them; disjoint permutations commute. Then there is a finite set $C$ of pairwise disjoint [cycles](cycle.md) of $X$ whose product, taken in any order, is $\sigma$, and $C$ is unique: every finite set of pairwise disjoint cycles of $X$ whose product is $\sigma$ equals $C$. For $\sigma$ the identity, $C$ is the empty set, whose product is the identity.
+Let $X$ be a finite set and let $\sigma$ be a permutation of $X$. Call two [cycles](cycle.md) of $X$ *disjoint* if no element of $X$ is moved by both of them; disjoint cycles commute. Then there is a finite set $C$ of pairwise disjoint cycles of $X$ whose product, taken in any order, is $\sigma$, and $C$ is unique: every finite set of pairwise disjoint cycles of $X$ whose product is $\sigma$ equals $C$. For $\sigma$ the identity, $C$ is the empty set, whose product is the identity.
 
 ## Depends on
 
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Cycle of a permutation](cycle.md)
+- [Cycle: a nonidentity permutation whose moved points form one orbit](cycle.md)
 
 ## Remarks
 
