@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.ForwardOnlyExpectedCounts
+public import Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts
 import Mathlib.Algebra.Field.Rat
 
 /-!
@@ -22,10 +22,10 @@ The observations are `true, false, true`; position zero does not emit.
 
 set_option autoImplicit false
 
-namespace DomainsTest.Biology.Bioinformatics.ForwardOnlyExpectedCounts
+namespace DomainsTest.Biology.ComputationalBiology.ForwardOnlyExpectedCounts
 
 open MathlibExt.Probability.HiddenMarkovForwardCounts
-open Domains.Biology.Bioinformatics.ForwardOnlyExpectedCounts
+open Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts
 
 private def model : StartEndHMM (Fin 4) Bool ℕ where
   start := 0
@@ -101,4 +101,4 @@ example : coin.baumWelchEmit lengthOf (fun _ => obs) 1 true = 3/4 := by
   rw [baumWelchEmit_eq_forwardBackward]
   decide +kernel
 
-end DomainsTest.Biology.Bioinformatics.ForwardOnlyExpectedCounts
+end DomainsTest.Biology.ComputationalBiology.ForwardOnlyExpectedCounts
