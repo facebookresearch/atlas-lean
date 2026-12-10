@@ -32,6 +32,7 @@ integral at least `b / (2 k₁)`. Integrating `b / (2 k₁)` over `[s, π]` give
 
 ## ii. Key results
 
+- `ons_criticalKernel_continuous` : the kernel is continuous
 - `ons_criticalKernel_integral_ge` : the logarithmic lower bound on the double integral
 
 ## iii. Table of contents
@@ -56,23 +57,21 @@ namespace StatMech.Onsager
 
 /-! ## A. The integrand -/
 
-private lemma ons_kernel_den_pos (b : ℝ) (hb : 0 < b) (k₁ k₂ : ℝ) :
+/-- The denominator `2 - cos k₁ - cos k₂ + b` of the critical kernel is positive for `b > 0`. -/
+lemma ons_criticalKernel_den_pos (b : ℝ) (hb : 0 < b) (k₁ k₂ : ℝ) :
     0 < 2 - Real.cos k₁ - Real.cos k₂ + b := by
   have h1 := Real.cos_le_one k₁
   have h2 := Real.cos_le_one k₂
   linarith
 
-private lemma ons_kernel_continuous (b : ℝ) (hb : 0 < b) :
+/-- For `b > 0` the critical kernel `b / (2 - cos k₁ - cos k₂ + b)` is jointly continuous. -/
+lemma ons_criticalKernel_continuous (b : ℝ) (hb : 0 < b) :
     Continuous fun p : ℝ × ℝ => b / (2 - Real.cos p.1 - Real.cos p.2 + b) :=
-  continuous_const.div (by fun_prop) fun p => (ons_kernel_den_pos b hb p.1 p.2).ne'
-
-private lemma ons_kernel_continuous_right (b : ℝ) (hb : 0 < b) (k₁ : ℝ) :
-    Continuous fun k₂ : ℝ => b / (2 - Real.cos k₁ - Real.cos k₂ + b) :=
-  continuous_const.div (by fun_prop) fun k₂ => (ons_kernel_den_pos b hb k₁ k₂).ne'
+  continuous_const.div (by fun_prop) fun p => (ons_criticalKernel_den_pos b hb p.1 p.2).ne'
 
 private lemma ons_kernel_pos (b : ℝ) (hb : 0 < b) (k₁ k₂ : ℝ) :
     0 < b / (2 - Real.cos k₁ - Real.cos k₂ + b) :=
-  div_pos hb (ons_kernel_den_pos b hb k₁ k₂)
+  div_pos hb (ons_criticalKernel_den_pos b hb k₁ k₂)
 
 /-- Near the origin the kernel is at least `b / (2 k₁²)`, when `b ≤ k₁²` and `0 ≤ k₂ ≤ k₁`. -/
 private lemma ons_kernel_ge_of_le (b : ℝ) (hb : 0 < b) {k₁ k₂ : ℝ} (hbk : b ≤ k₁ ^ 2)
@@ -81,7 +80,7 @@ private lemma ons_kernel_ge_of_le (b : ℝ) (hb : 0 < b) {k₁ k₂ : ℝ} (hbk 
   have c1 := Real.one_sub_sq_div_two_le_cos (x := k₁)
   have c2 := Real.one_sub_sq_div_two_le_cos (x := k₂)
   have hsq : k₂ ^ 2 ≤ k₁ ^ 2 := pow_le_pow_left₀ hk₂ hk₂k₁ 2
-  apply div_le_div_of_nonneg_left hb.le (ons_kernel_den_pos b hb k₁ k₂)
+  apply div_le_div_of_nonneg_left hb.le (ons_criticalKernel_den_pos b hb k₁ k₂)
   linarith
 
 /-! ## B. The inner integral -/
@@ -95,7 +94,7 @@ private lemma ons_inner_integral_ge (b : ℝ) (hb : 0 < b) {k₁ : ℝ} (hs : �
   have hbk : b ≤ k₁ ^ 2 := by
     have := pow_le_pow_left₀ hs0.le hs 2
     rwa [Real.sq_sqrt hb.le] at this
-  have hcont := ons_kernel_continuous_right b hb k₁
+  have hcont := (ons_criticalKernel_continuous b hb).comp (Continuous.prodMk_right k₁)
   calc b / (2 * k₁) = ∫ _ in (0 : ℝ)..k₁, b / (2 * k₁ ^ 2) := by
         rw [intervalIntegral.integral_const, smul_eq_mul]
         field_simp
@@ -126,7 +125,7 @@ lemma ons_criticalKernel_integral_ge (b : ℝ) (hb : 0 < b) (hb1 : b ≤ 1) :
   set G : ℝ → ℝ := fun k₁ => ∫ k₂ in (-π)..π, b / (2 - Real.cos k₁ - Real.cos k₂ + b)
   have hGcont : Continuous G :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (ons_kernel_continuous b hb) _ _
+      (ons_criticalKernel_continuous b hb) _ _
   have hGnonneg : ∀ k₁, 0 ≤ G k₁ := fun k₁ =>
     intervalIntegral.integral_nonneg (by linarith [Real.pi_pos])
       fun k₂ _ => (ons_kernel_pos b hb k₁ k₂).le
