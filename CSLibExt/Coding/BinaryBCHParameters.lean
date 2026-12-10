@@ -42,7 +42,8 @@ and includes every other element of $F$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105. -/
+version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105 (the exercise uses the nonzero elements
+of a field of order $2^m$; the range identity here holds for every finite field). -/
 theorem range_points : Set.range (points F) = {x : F | x ≠ 0} := by
   ext x
   constructor
@@ -76,7 +77,8 @@ coordinate turns the BCH membership test into Reed–Solomon membership.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105. -/
+version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105 (the exercise takes $0\le k\le |F|-1$;
+the membership equivalence here holds for every natural $k$). -/
 theorem mem_code_iff {k : ℕ} (w : Fin (Nat.card Fˣ) → ZMod 2) :
     w ∈ code F k ↔ (fun i ↦ algebraMap (ZMod 2) F (w i)) ∈ ReedSolomon.code (points F) k := by
   change (ambientRS F k).mkQ (fun i ↦ algebraMap (ZMod 2) F (w i)) = 0 ↔ _
@@ -92,12 +94,14 @@ theorem length_eq : Nat.card Fˣ = 2 ^ finrank (ZMod 2) F - 1 := by
   rw [Nat.card_units, Module.natCard_eq_pow_finrank (K := ZMod 2) (V := F),
     Nat.card_eq_fintype_card (α := ZMod 2), ZMod.card]
 
-/-- **Binary BCH distance bound.** For a finite field $F$ of characteristic $2$ and $n=|F|-1$,
-different binary codewords differ on at least $n-k+1$ coordinates for $k\le n$.
+/-- **Binary BCH distance bound.** Let $F$ be a finite field of characteristic $2$, let $n=|F|-1$,
+and let $k$ be a natural number. Two distinct words of the binary BCH code differ on at least
+$n-k+1$ coordinates if $k\le n$, and on at least one coordinate if $k>n$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105. -/
+version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105 (the exercise states the bound for $k\le
+n$). -/
 theorem le_minDist_code (k : ℕ) : ((Nat.card Fˣ - k + 1 : ℕ) : ℕ∞) ≤ (code F k).minDist := by
   classical
   apply le_minDist_iff.mpr
