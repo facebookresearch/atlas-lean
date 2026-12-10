@@ -20,7 +20,7 @@ the PSPACE-hardness reduction to TQBF:
   the current one outside `vs` makes the rest hold.
 * `evalQBF_append_frame`: clauses that mention no variable quantified by the prefix can be pulled
   out of the matrix.
-* `satisfies_congr`, `satisfies_relabel`: satisfaction depends only on the variables that occur,
+* `satisfies_congr_iff`, `satisfies_relabel`: satisfaction depends only on the variables that occur,
   and commutes with renaming variables.
 -/
 
@@ -33,7 +33,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.TQBFPSPACEComplete Cslib.Logic.Legacy
 /-! ### Satisfaction -/
 
 /-- Satisfaction of a CNF formula depends only on the values of the variables occurring in it. -/
-theorem satisfies_congr {σ τ : ℕ → Bool} {φ : CNF}
+theorem satisfies_congr_iff {σ τ : ℕ → Bool} {φ : CNF}
     (h : ∀ c ∈ φ, ∀ l ∈ c, σ l.1 = τ l.1) : CNF.Satisfies σ φ ↔ CNF.Satisfies τ φ := by
   simp only [CNF.satisfies_def, CNFClause.satisfies_def]
   constructor
@@ -46,10 +46,10 @@ theorem satisfies_congr {σ τ : ℕ → Bool} {φ : CNF}
 
 /-- Updating the assignment at a variable that does not occur in a CNF formula does not change
 whether the formula is satisfied. -/
-theorem satisfies_update_of_forall_ne {φ : CNF} {v : ℕ} (h : ∀ c ∈ φ, ∀ l ∈ c, l.1 ≠ v)
+private theorem satisfies_update_of_forall_ne {φ : CNF} {v : ℕ} (h : ∀ c ∈ φ, ∀ l ∈ c, l.1 ≠ v)
     (σ : ℕ → Bool) (b : Bool) :
     CNF.Satisfies (Function.update σ v b) φ ↔ CNF.Satisfies σ φ :=
-  satisfies_congr fun c hc l hl => Function.update_of_ne (h c hc l hl) _ _
+  satisfies_congr_iff fun c hc l hl => Function.update_of_ne (h c hc l hl) _ _
 
 /-- An assignment satisfies a concatenation of CNF formulas, one for each element of a list, iff
 it satisfies each of them. -/

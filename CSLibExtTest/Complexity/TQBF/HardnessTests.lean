@@ -80,7 +80,8 @@ example : Machine.Explicit.symIs [true, false] 2 (some false) = true := by decid
 /-- The input head moves right up to position $n + 1$. -/
 example : Machine.Explicit.moveN 3 4 2 = 4 := by decide
 
-/-- Maps over lists are computed through raw encodings. -/
-example : Poly.PolyRep (fun l : List ℕ => l.map (· + 1)) := by fun_prop
+/-- Maps over lists are polynomial-time. -/
+example : MetaMathlibExt.ComplexityTheory.IsPolyTime (fun l : List ℕ => l.map (· + 1)) := by
+  fun_prop
 
 end Cslib.Complexity.TQBF.HardnessTests
