@@ -111,7 +111,7 @@ is regular.
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 4, Exercise 6(q),
 printed p. 19 (PDF p. 78),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>,
-for the finite-alphabet case. -/
+for the finite-alphabet case; the case of an arbitrary alphabet is proved here. -/
 theorem IsRegular.supersequenceHull {L : Language α} (hL : L.IsRegular) :
     (supersequenceHull L).IsRegular := by
   rw [supersequenceHull_eq_shuffle]
