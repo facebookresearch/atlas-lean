@@ -95,7 +95,7 @@ theorem padicDigit_natCast_add_pow_mul {A m : ℕ} (hA : A < p ^ m) (c : ℤ_[p]
 /-- **Splitting off the first $m$ digits.** Let $p$ be a prime, $a \in \mathbb{Z}_p$ and $m \ge 0$.
 There is $c \in \mathbb{Z}_p$ with $a = a_m + p^m c$, where $a_m$ is the approximation of $a$
 modulo $p^m$. -/
-theorem exists_eq_appr_add_pow_mul (a : ℤ_[p]) (m : ℕ) :
+private theorem exists_eq_appr_add_pow_mul (a : ℤ_[p]) (m : ℕ) :
     ∃ c : ℤ_[p], a = (a.appr m : ℤ_[p]) + (p : ℤ_[p]) ^ m * c := by
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp (appr_spec m a)
   exact ⟨c, by rw [← hc]; ring⟩
