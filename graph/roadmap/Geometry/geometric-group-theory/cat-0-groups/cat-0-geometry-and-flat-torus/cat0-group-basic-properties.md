@@ -21,7 +21,7 @@ Decompose into modular results following Bridson–Haefliger:
 ## Depends on
 
 - [CAT(0) groups](cat0-group-definition.md)
-- [Displacement function and axes of an isometry](../../../../Geometry/metric-geometry/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
+- [Displacement function and axes of an isometry](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
 - [Dehn function of a group presentation](../../../../GroupTheory/free-groups/automorphisms-of-free-groups/dehn-functions-of-automorphism-groups-of-free-gr/dehn-function.md)
 - [Group given by generators and relations](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md)
 

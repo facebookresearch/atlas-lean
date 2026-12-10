@@ -17,7 +17,7 @@ None.
 ## Proof depends on
 
 - [Fréchet random-subset coordinate embedding](frechet-random-subset-embedding.md)
-- [Johnson–Lindenstrauss lemma](../../johnson-lindenstrauss.md)
+- [Johnson–Lindenstrauss lemma](../johnson-lindenstrauss.md)
 
 ## Sources
 

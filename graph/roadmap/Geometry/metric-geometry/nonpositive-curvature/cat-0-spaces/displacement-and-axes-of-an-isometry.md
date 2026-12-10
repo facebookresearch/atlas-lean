@@ -42,12 +42,12 @@ Completeness alone does not give the limiting ray. On the real Hilbert space $\e
 ## Depends on
 
 - [CAT(0) metric spaces](is-catzero.md)
-- [Distance-realising segments](../geodesics-in-metric-spaces/is-geodesic-segment.md)
-- [Geodesic rays parametrised by arclength](../cocompact-cat-0-spaces-are-almost-geodesically-c/is-geodesic-ray-from.md)
+- [Distance-realising segments](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
+- [Geodesic rays parametrised by arclength](../almost-geodesic-completeness/is-geodesic-ray-from.md)
 
 ## Proof depends on
 
-- [Local geodesics with specified speed](../geodesics-in-metric-spaces/is-geodesic-on-with-speed.md): the local condition at a join; global minimisation here uses CAT(0) comparison.
+- [Local geodesics with specified speed](../../geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md): the local condition at a join; global minimisation here uses CAT(0) comparison.
 
 ## Sources
 

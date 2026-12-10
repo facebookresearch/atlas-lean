@@ -11,7 +11,7 @@ By the Švarc–Milnor lemma, every $\mathrm{CAT}(0)$ group is finitely generate
 
 ## Depends on
 
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 - [Group action](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
 - [Properness and proper discontinuity of group actions](../../../../Topology/topological-groups/proper-and-properly-discontinuous-group-actions/proper-smul-iff-exists-subseq-tendsto.md)
 - [Švarc–Milnor as a quasi-isometry](../../word-metrics-and-quasi-isometries/is-quasi-isometry.md)
