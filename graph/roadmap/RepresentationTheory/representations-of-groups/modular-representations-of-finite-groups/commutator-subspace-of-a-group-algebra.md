@@ -13,10 +13,6 @@ Let $k$ be a field and $G$ a group. In $k[G]$ let $S$ be the $k$-linear span of 
 
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for the coefficient argument on the group basis: within each class the differences of basis elements span the vectors with coefficient sum zero
 
-## Remarks
-
-These are additive commutators in the algebra, not group commutators. A conjugacy class of $g$ is the set of all $hgh^{-1}$ with $h\in G$.
-
 ## Sources
 
 - Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §9.3, definition of $S$, p. 145, and Lemma 9.3.5 and proof, p. 147.
