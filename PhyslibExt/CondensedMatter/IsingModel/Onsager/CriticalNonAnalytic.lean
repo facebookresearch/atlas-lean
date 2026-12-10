@@ -7,9 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalSecondDifference
-public import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalKernelLowerBound
-public import MathlibExt.Analysis.Analytic.SymmetricSecondDifference
+public import PhyslibExt.CondensedMatter.IsingModel.Onsager.FreeEnergy
+public import Mathlib.Analysis.Analytic.Basic
+import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalSecondDifference
+import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalKernelLowerBound
+import MathlibExt.Analysis.Analytic.SymmetricSecondDifference
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -25,8 +27,8 @@ A function analytic at `β_c` has symmetric second differences `f (β_c + t) + f
 of order `t²`. For Onsager's integral, the second difference at `β_c` is at least
 `log (1 - sinh² 2t) / 2 + (1 / 8π²) ∫∫ 2t² / (2 - cos k₁ - cos k₂ + 2t²)`, and the double
 integral is at least `t² (log π - log (2t²) / 2)`. So the second difference divided by `t²` tends
-to `+∞` as `t → 0⁺` (the logarithmic divergence of the specific heat), which rules out
-analyticity.
+to `+∞` as `t → 0⁺`, which rules out analyticity: for small `t > 0` the second difference is at
+least `t² ((log π - log 2 / 2 - log t) / 8π² - 36)`.
 
 ## ii. Key results
 
@@ -93,8 +95,7 @@ private lemma neg_two_mul_le_log_one_sub {x : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1
 /-! ## B. Non-analyticity -/
 
 /-- **Non-analyticity of Onsager's integral.** `ons_freeEnergyIntegral` is not real analytic at
-`β_c`: its symmetric second difference at `β_c` is not `O(t²)`, since it is at least
-`t² ((log π - log 2 / 2 - log t) / 8π² - 36)` for small `t > 0`. -/
+`β_c`. -/
 lemma ons_freeEnergyIntegral_not_analyticAt : ¬ AnalyticAt ℝ ons_freeEnergyIntegral ons_betaC := by
   intro hA
   obtain ⟨c, hc⟩ := hA.isBigO_symmetricSecondDifference.bound

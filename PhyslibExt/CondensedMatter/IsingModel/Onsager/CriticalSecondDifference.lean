@@ -16,9 +16,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 For small `t > 0` the symmetric second difference of `ons_freeEnergyIntegral` at `β_c` is bounded
 below by `log (1 - sinh² 2t) / 2` plus `(1 / 8π²)` times the double integral of the kernel
-`2t² / (2 - cos k₁ - cos k₂ + 2t²)`. Since that integral is of order `t² log (1 / t)`, the bound
-is the starting point for showing that the second derivative of the pressure is unbounded at
-`β_c`.
+`2t² / (2 - cos k₁ - cos k₂ + 2t²)`. Since that integral is at least of order `t² log (1 / t)`,
+the bound shows that the pressure is not analytic at `β_c` (`ons_pressure_not_analyticAt`).
 
 ## i. Overview
 

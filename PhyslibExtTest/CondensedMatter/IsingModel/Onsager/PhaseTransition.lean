@@ -9,16 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.CondensedMatter.IsingModel.Onsager.PhaseTransition
+public import PhyslibExt.CondensedMatter.IsingModel.Onsager.PeriodicSquareLatticeLimit
+public import PhyslibExt.CondensedMatter.IsingModel.Onsager.CriticalNonAnalytic
 
 /-!
 # Tests for `PhyslibExt.CondensedMatter.IsingModel.Onsager.PhaseTransition`
 
 * The all-plus configuration has energy `-2L²` on every periodic `L × L` lattice.
-* Infinite temperature, computed directly: at `β = 0` every free energy density is `log 2`, and the
-  limit `tendsto_finiteIsingFreeEnergySeq` gives agrees: Onsager's pressure at `0` is `log 2`.
+* Infinite temperature, computed directly: at `β = 0` every free energy density is `log 2`, and
+  `tendsto_finiteIsingFreeEnergySeq` agrees: Onsager's pressure at `0` is `log 2`.
 * The limit is even in `β`.
-* `ising_2d_phase_transition` gives a limit function and a positive critical point, and the
-  critical point of the construction is `β_c` with `sinh 2β_c = 1`.
+* Non-vacuity of `ising_2d_phase_transition`: its limit clause determines `F`, which is Onsager's
+  pressure at `|β|`; the proof's critical point `ons_betaC` satisfies `sinh 2β_c = 1`, and
+  Onsager's pressure is not analytic there.
 -/
 
 @[expose] public section
@@ -60,10 +63,17 @@ example (β : ℝ) :
     Tendsto (fun n : ℕ => finiteIsingFreeEnergySeq n (-β)) atTop (𝓝 (ons_pressure |β|)) := by
   simpa using tendsto_finiteIsingFreeEnergySeq (-β)
 
--- The phase transition theorem gives a limit and a positive critical point.
-example : ∃ βc : ℝ, 0 < βc ∧ ∃ F : ℝ → ℝ, ¬ AnalyticAt ℝ F βc := by
-  obtain ⟨F, βc, hβc, -, hF⟩ := ising_2d_phase_transition
-  exact ⟨βc, hβc, F, hF⟩
+/-- Any function satisfying the limit clause of `ising_2d_phase_transition` is Onsager's pressure
+at `|β|`. -/
+lemma eq_ons_pressure_of_tendsto (F : ℝ → ℝ)
+    (hF : ∀ β : ℝ, Tendsto (fun n : ℕ => finiteIsingFreeEnergySeq n β) atTop (𝓝 (F β))) :
+    F = fun β => ons_pressure |β| :=
+  funext fun β => tendsto_nhds_unique (hF β) (tendsto_finiteIsingFreeEnergySeq β)
+
+-- The limit function of the phase transition theorem is Onsager's pressure at `|β|`.
+example : ∃ βc : ℝ, 0 < βc ∧ ¬ AnalyticAt ℝ (fun β => ons_pressure |β|) βc := by
+  obtain ⟨F, βc, hβc, hF, hna⟩ := ising_2d_phase_transition
+  exact ⟨βc, hβc, eq_ons_pressure_of_tendsto F hF ▸ hna⟩
 
 -- Onsager's pressure is not analytic at the Kramers–Wannier point `sinh 2β_c = 1`.
 example : Real.sinh (2 * ons_betaC) = 1 ∧ ¬ AnalyticAt ℝ ons_pressure ons_betaC :=
