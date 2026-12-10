@@ -21,3 +21,4 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [The key renewal theorem for an `Exp(1)` tilted law](the-key-renewal-theorem-for-an-exp-1-tilted-law/README.md)
 - [Renewal Observer: Age, Excess, Inspection Bias](renewal-age-and-excess/README.md)
 - [Determinantal spectral processes and Tracy–Widom edge universality](determinantal-spectral-processes/README.md)
+- [Non-stationary and time-series causal discovery](non-stationary-time-series-causal-discovery/README.md)
