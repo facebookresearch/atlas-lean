@@ -37,7 +37,8 @@ affordable bundle so that every good is allocated in full.
 ## Implementation notes
 
 The value `PLCUtility.eval f x` is defined for every real `x` and is `0` for `x ≤ 0`; only its
-values for `x ≥ 0` are used. A market records its agents' means as a sum: `Sum.inl e` for the
+values for `x ≥ 0` are used. The evaluation normalizes utility at zero to zero; concavity
+concerns nonnegative quantities. A market records its agents' means as a sum: `Sum.inl e` for the
 budgets `e` of a Fisher market and `Sum.inr w` for the endowments `w` of an Arrow–Debreu market.
 Affordable bundles and utility-maximizing bundles are those of
 `Economics.Consumer.IsMarshallianDemand`, with the consumption set of nonnegative bundles, as for
@@ -66,18 +67,13 @@ namespace MathlibExt.Economics
 
 open Matrix
 
-/-- **Piecewise-linear concave utility function.** A function `f` of the amount of a good, given
-by its *segments*: finitely many bounded segments, starting at `0`, with rational slopes `cₖ` and
-rational lengths `ℓₖ > 0`, followed by an unbounded last segment with rational slope `c`. The
-slopes do not increase from one segment to the next, the last one included, and `c ≥ 0`. For
-`x ≥ 0`, `f(x) = ∑ₖ cₖ * min (max (x - aₖ) 0) ℓₖ + c * max (x - a) 0`, where `aₖ` is the total
-length of the segments before the `k`-th and `a` the total length of the bounded segments. So `f`
-is nonnegative, nondecreasing, concave and piecewise linear, with `f(0) = 0`.
+/-- **Segment data for a piecewise-linear concave utility.** Starting at quantity zero, each
+bounded segment has a rational slope and a positive rational length. One unbounded terminal
+segment has a rational slope and no stored length. Slopes are weakly decreasing, including the
+terminal slope, which is nonnegative.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
-the published version), Section 2, which describes the functions by their segments, each with a
-rational slope and a rational amount, and Section 6, where the last segment of a function is
-infinite. -/
+Source: Vazirani and Yannakakis, *Journal of the ACM* 58(3), Article 10 (2011), §2 (slopes and
+finite amounts) and §6 (the infinite final segment). -/
 structure PLCUtility where
   /-- The bounded segments, in order from `0`, each given by its slope and its length. -/
   segments : List (ℚ × ℚ)
@@ -112,20 +108,15 @@ def size (f : PLCUtility) : ℕ :=
 
 end PLCUtility
 
-/-- **Market with separable piecewise-linear concave utilities.** A market with a finite set `G`
-of divisible goods, each in total supply `1`, and a finite set `B` of agents. Agent `i` has, for
-each good `j`, a piecewise-linear concave utility function `fᵢⱼ` (`PLCUtility`), and her utility
-for a bundle `x : G → ℝ`, `x ≥ 0`, is `uᵢ(x) = ∑ⱼ fᵢⱼ(xⱼ)`. The market is either
-* a *Fisher market* (`means = Sum.inl e`): agent `i` has a budget `e(i) ∈ ℚ`, `e(i) ≥ 0`, and at
-  prices `p` she can afford the bundles `x ≥ 0` with `p ⬝ᵥ x ≤ e(i)`; or
-* an *Arrow–Debreu market* (`means = Sum.inr w`): agent `i` has an endowment
-  `w(i) = (w i j)ⱼ ≥ 0` with rational entries, with `∑ᵢ w i j = 1` for every good `j`, and at prices
-  `p` she can afford the bundles `x ≥ 0` with `p ⬝ᵥ x ≤ p ⬝ᵥ w(i)`.
+/-- **Market data for separable piecewise-linear concave utilities.** For finite sets of buyers
+and goods, the data specify one component utility per buyer and good. A Fisher market gives each
+buyer a nonnegative rational budget. An Arrow–Debreu market gives each buyer a nonnegative
+rational endowment of each good; total endowment is one for each good.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
-the published version), Section 2 (the Fisher model) and Sections 5 and 6 (the Arrow–Debreu
-model). -/
-structure SPLCMarket (B G : Type*) [Fintype B] where
+Source: Vazirani and Yannakakis, *Journal of the ACM* 58(3), Article 10 (2011), §§2, 5–6.
+The Fisher branch here also allows buyers with zero initial budget; the paper takes each
+Fisher buyer's initial budget to be positive (§6, p. 10:10). -/
+structure SPLCMarket (B G : Type*) [Fintype B] [Fintype G] where
   /-- `utility i j` is agent `i`'s utility function `fᵢⱼ` for good `j`. -/
   utility : B → G → PLCUtility
   /-- The agents' budgets (a Fisher market) or endowments (an Arrow–Debreu market). -/
