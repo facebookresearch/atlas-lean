@@ -1,13 +1,12 @@
 # The charge retained by a donor in the 1/24 step
 
-Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Exclude the case where $G$ has $12$ vertices and $14$ edges. For a large face whose first charge is at least $43/6$, send $1/24$ to each distinct adjacent face of size at least $8$. A donor has at least $7+1/24$ left after its outgoing transfers. For a face of size $d\ge 9$, the charge left is at least $d-d/6\ge 7+1/2$.
+Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Exclude the case where $G$ has $12$ vertices and $14$ edges. A face of size at least $8$ whose first charge is at least $43/6$ has at least $7+1/24$ left after its outgoing transfers in the $1/24$ step, without counting incoming transfers. For a face of size $d\ge 9$, the charge left is at least $d-d/6\ge 7+1/2$.
 
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
-- [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md)
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
@@ -15,7 +14,7 @@ Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on 
 
 ## Proof depends on
 
-- [Even faces in the embeddings for the thrackle edge bound](even-faces.md).
+- [Faces of a parity embedding have even size](even-faces.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md).
 
 ## Expansion

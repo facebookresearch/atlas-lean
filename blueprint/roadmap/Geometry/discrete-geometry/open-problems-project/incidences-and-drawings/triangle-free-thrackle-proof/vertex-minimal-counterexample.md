@@ -14,9 +14,8 @@ Let $G$ be a triangle-free finite simple graph with a topological thrackle drawi
 
 ## Expansion
 
-Record the exclusion of $4$-cycles in thrackles (Lovász–Pach–Szegedy, Lemma 2.1(i)), restriction of the thrackle drawing to subgraphs, and the edge-count argument for pieces meeting in at most one vertex. Give the small-order forest bounds separately, including pieces outside the $n>3$ induction domain, and account for an isolated vertex in the disconnected case.
+Record the restriction of the thrackle drawing to subgraphs and the edge count for pieces meeting in at most one vertex. Give the forest bounds for pieces with two or three vertices, and account for an isolated vertex in the disconnected case.
 
 ## Sources
 
 - R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §3, opening paragraph of the proof of Lemma 2, p. 162.
-- L. Lovász, J. Pach, and M. Szegedy, [*On Conway's Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), §2, Lemma 2.1(i), p. 371.

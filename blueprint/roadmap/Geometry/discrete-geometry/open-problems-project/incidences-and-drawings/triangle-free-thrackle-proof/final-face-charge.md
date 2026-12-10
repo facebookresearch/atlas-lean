@@ -1,6 +1,6 @@
 # Final face charges in the thrackle edge bound
 
-Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Exclude the case where $G$ has $12$ vertices and $14$ edges. After the first and second charges, transfer another $1/288$ across each edge of the embedding with a face of size at least $8$ on one side and a face of size $6$ on the other, from the former face to the latter. Each face has final charge at least $7+1/48$. If $G$ has $m$ edges and the embedding has $f$ faces, the total charge remains $2m$, so
+Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Suppose $G$ has $m>1.3984(n-1)$ edges. Fix a parity embedding of $G$ in the real projective plane. Exclude the case where $G$ has $12$ vertices and $14$ edges. Each face has final charge at least $7+1/48$. If the embedding has $f$ faces, the total charge remains $2m$, so
 
 $$
 2m\ge (7+1/48)f.
@@ -11,11 +11,10 @@ $$
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
-- [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md)
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
-- [The 1/24 transfer between large faces](second-face-charge.md).
+- [The final 1/288 face-charge transfer](third-face-charge.md).
 
 ## Proof depends on
 

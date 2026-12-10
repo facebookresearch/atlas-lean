@@ -1,6 +1,6 @@
 # Euler’s inequality in the projective-plane case
 
-Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. If $m$ is the number of edges of $G$ and $f$ is the number of faces of this embedding, then
+Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. If $m$ is the number of edges of $G$ and $f$ is the number of faces of this embedding, then
 
 $$
 m+1\le n+f.
@@ -11,7 +11,6 @@ $$
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
-- [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md)
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 
