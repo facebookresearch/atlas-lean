@@ -369,10 +369,18 @@ private lemma prod_eq_chi (w : Ω) {n : ℕ} (hn : 0 < n) (l : List ℕ) :
   | cons a l ih => rw [List.map_cons,List.prod_cons,parity_chi _ (by omega),ih,chi_mul]; rfl
 
 /--
-Resolved true: Klurman, Mangerel and Teräväinen proved that for a set `P` of primes of relative
-density `0` with `∑_{p ∈ P} 1/p = ∞`, `f = (-1)^{ω_P}` (which is `π_P`) has `(1/x) ∑_{n ≤ x} f(n +
-h₁) ⋯ f(n + h_k) → 0` for all distinct shifts, settling the second question; AimPL cites their
-preprint.
+There is a set $A$ of pairwise coprime integers $a \ge 2$ such that for every $k \ge 1$ and all
+distinct natural numbers $h_1, \dots, h_k$,
+$\frac1X \sum_{n=1}^{X} \pi_A(n + h_1) \cdots \pi_A(n + h_k) \to 0$ as $X \to \infty$, where
+$\pi_A(n) = (-1)^{\#\{a \in A : a \mid n\}}$.
+
+This answers the second question of [AimPL Problem 7.2](exists-coprime-set-with-vanishing-correl.md)
+in the affirmative. Klurman, Mangerel and Teräväinen (2026) prove the stronger statement that, for
+every set $P$ of primes of relative density $0$ with $\sum_{p \in P} 1/p = \infty$ and all distinct
+$h_1, \dots, h_k$,
+$\frac1x \sum_{n \le x} (-1)^{\omega_P(n + h_1)} \cdots (-1)^{\omega_P(n + h_k)} \to 0$,
+where $\omega_P(n)$ is the number of primes of $P$ dividing $n$ (arXiv:2304.05344v2, Theorem 2.1,
+p. 5); they note that this settles the problem in a strong form (§2.1).
 
 Source: AimPL: Sarnak's conjecture, Problem 7.2, http://aimpl.org/sarnakconjecture/7/
 (remark: settled by the preprint arXiv:2304.05344 for suitable sets of primes); resolution: O.
