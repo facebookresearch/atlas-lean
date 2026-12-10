@@ -209,7 +209,7 @@ theorem isEquilibrium_twoStep : IsEquilibrium (1 / 10) 0 twoStep twoStepAction w
         simpa [mem_preimage, hm] using h1
     rw [e1, e2, add_zero]
 
-/-- Babbling gives the receiver `-1/12`, the variance of the type. -/
+/-- Babbling gives the receiver a payoff of $-1/12$, the negative of the type variance. -/
 theorem payoffR_babbling : payoffR 0 babbling (fun _ => 1 / 2) = -1 / 12 := by
   have hlaw : law 0 babbling = unif.prod (Measure.dirac 0) := by
     simp [law, babbling, Measure.compProd_const]
@@ -232,8 +232,8 @@ theorem bias_ne : ∀ N : ℕ, 1 < N → (1 / 10 : ℝ) ≠ 1 / (2 * N ^ 2) := b
   · nlinarith
   · nlinarith
 
-/-- With the bias `1/10`, small noise gives an equilibrium better for both players than every
-Crawford–Sobel equilibrium, in particular than babbling. -/
+/-- At bias $1/10$, every sufficiently small positive noise level admits an equilibrium with
+receiver payoff above the babbling payoff. -/
 example : ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀, ∃ σ ρ, IsEquilibrium (1 / 10) ε σ ρ ∧
     -1 / 12 < payoffR ε σ ρ := by
   obtain ⟨ε₀, hε₀, -, h⟩ := (noisyTalk_paretoSuperior (b := 1 / 10) (by norm_num)).2 (by norm_num)
