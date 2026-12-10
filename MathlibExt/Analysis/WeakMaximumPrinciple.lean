@@ -18,11 +18,12 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Weak maximum principle for nondivergence-form uniformly elliptic operators
 
-Let `U` be a nonempty bounded open subset of `ℝⁿ` with `n > 0`, and let
-`Lu = -∑ᵢⱼ aⁱʲ u_{xᵢxⱼ} + ∑ᵢ bⁱ u_{xᵢ} + c u` be uniformly elliptic on `U` with bounded
-first-order coefficients. A classical subsolution `u ∈ C²(U) ∩ C(closure U)` of `Lu ≤ 0`
-attains its maximum on the boundary when `c ≡ 0`, and is bounded by the boundary maximum of
-`u⁺ = max(u, 0)` when `c ≥ 0`.
+Let $U$ be a nonempty bounded open subset of $\mathbb{R}^n$, with $n>0$, and let
+$Lu=-\sum_{i,j}a^{ij}\partial_i\partial_j u+\sum_i b^i\partial_i u+cu$ be uniformly elliptic on
+$U$, with continuous, bounded coefficients $a^{ij}$, $b^i$ and $c$ on $U$. If
+$u\in C^2(U)\cap C(\overline U)$ and $Lu\le 0$ on $U$, then for $c\equiv 0$ on $U$ the maximum
+of $u$ over $\overline U$ is attained on $\partial U$. For $c\ge 0$ on $U$, every value of $u$
+on $\overline U$ is at most the boundary maximum of $u^+=\max(u,0)$.
 
 The proof follows Evans. For `ε > 0`, the function `u + ε exp(λ x₀)` with `λ` large is a
 strict subsolution of the operator without its zeroth-order term, so it has no interior
