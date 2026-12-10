@@ -17,7 +17,10 @@ Then $a^H_K M_{-1,K}$ is a precise merging function, $a^H_K \le e \ln K$, and $a
 ## Depends on
 
 - [p-value merging functions](p-value-merging-function.md)
-- [Merging p-values by generalized means](generalized-mean-merging-functions.md)
+- [Critical region for Kolmogorov means of p-values](critical-region-for-kolmogorov-means-of-p-values.md)
+- [Merging by power means is asymptotically precise](merging-by-power-means-is-asymptotically-precise.md)
+- [Precision criterion for scaled power means](precision-criterion-for-scaled-power-means.md)
+- [Precise power-mean merging functions for r ≥ 1](precise-power-mean-merging-functions-for-r-1.md)
 - [Precise p-value merging function](is-precise-merging-function.md)
 - [Asymptotically precise family of p-value merging functions](is-asymptotically-precise-family.md)
 

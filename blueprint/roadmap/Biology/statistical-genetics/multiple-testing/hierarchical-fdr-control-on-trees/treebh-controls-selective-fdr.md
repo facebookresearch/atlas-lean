@@ -1,6 +1,6 @@
 # TreeBH controls the selective false discovery rate at every level
 
-Use the setting and notation of [the selective false discovery rate and TreeBH](selective-fdr-and-the-treebh-procedure.md), which runs the [Benjamini–Hochberg procedure](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) in each selected family. Assume all $p$-values lie in $[0, 1]$ and those of true null hypotheses at level $L$ are [valid](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) ($\Pr(P_i \le t) \le t$ for all $t \in [0, 1]$), and consider the assumptions:
+Use the setting and notation of [the selective false discovery rate and TreeBH](selective-false-discovery-rate.md), which runs the [Benjamini–Hochberg procedure](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) in each selected family. Assume all $p$-values lie in $[0, 1]$ and those of true null hypotheses at level $L$ are [valid](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) ($\Pr(P_i \le t) \le t$ for all $t \in [0, 1]$), and consider the assumptions:
 
 - (A1) the vector of $p$-values at the finest level $L$ is positive regression dependent on the subset of true null hypotheses;
 - (A3) each parent $p$-value is $P_i = f_i(P_{\mathcal{F}_i})$ for a coordinatewise nondecreasing combination function $f_i : [0, 1]^{|\mathcal{F}_i|} \to [0, 1]$ of the $p$-values of the family it indexes;
@@ -17,7 +17,8 @@ A hierarchical procedure is **consonant** if whenever a parent hypothesis is rej
 
 ## Depends on
 
-- [Selective false discovery rate and the TreeBH procedure](selective-fdr-and-the-treebh-procedure.md)
+- [Selective false discovery rate](selective-false-discovery-rate.md)
+- [The TreeBH procedure](the-treebh-procedure.md)
 - [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
 - [Valid p-value](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 

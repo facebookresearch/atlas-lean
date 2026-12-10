@@ -1,7 +1,10 @@
 # Combining p-values
 
 - [p-value merging functions](p-value-merging-function.md)
-- [Merging p-values by generalized means](generalized-mean-merging-functions.md)
+- [Critical region for Kolmogorov means of p-values](critical-region-for-kolmogorov-means-of-p-values.md)
+- [Merging by power means is asymptotically precise](merging-by-power-means-is-asymptotically-precise.md)
+- [Precision criterion for scaled power means](precision-criterion-for-scaled-power-means.md)
+- [Precise power-mean merging functions for r ≥ 1](precise-power-mean-merging-functions-for-r-1.md)
 - [Harmonic-mean and Bonferroni merging functions](harmonic-mean-and-bonferroni-merging.md)
 
 ## Further mathematical reading
