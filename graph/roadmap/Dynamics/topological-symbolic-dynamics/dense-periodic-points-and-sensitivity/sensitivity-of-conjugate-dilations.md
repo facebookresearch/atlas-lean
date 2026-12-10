@@ -5,8 +5,8 @@ On $X=(0,\infty)$ with its usual distance, fix $a>1$ and let $F(x)=a x$ and $G(x
 ## Depends on
 
 - [Sensitive dependence for a map of a metric space](sensitive-dependence-for-a-metric-map.md)
-- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
-- [Forward orbit](../forward-orbit.md)
+- [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
+- [Forward orbit](../preperiodic-points-and-grand-orbits/forward-orbit.md)
 
 ## Proof depends on
 

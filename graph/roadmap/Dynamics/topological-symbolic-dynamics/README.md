@@ -8,6 +8,7 @@ Topological dynamics studies continuous maps of topological spaces through orbit
 - [Orbit equivalence of Cantor minimal systems](orbit-equivalence-of-cantor-minimal-systems/README.md)
 - [Conjugacy of aperiodic parts of shifts](conjugacy-of-aperiodic-parts-of-shifts/README.md)
 - [Preperiodic points and grand orbits](preperiodic-points-and-grand-orbits/README.md)
+- [Dense periodic points and sensitive dependence](dense-periodic-points-and-sensitivity/README.md)
 - [Topological entropy](topological-entropy/README.md)
 - [Topological pressure](topological-pressure/README.md)
 - [Topological multiple recurrence](topological-multiple-recurrence/README.md)

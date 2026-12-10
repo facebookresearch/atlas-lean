@@ -7,4 +7,3 @@
 - [Grand orbit relation](grand-orbit-rel.md)
 - [Grand orbit equivalence relation](grand-orbit-setoid.md)
 - [Grand orbit](grand-orbit.md)
-- [Dense periodic points and sensitive dependence](dense-periodic-points-and-sensitivity/README.md)

@@ -4,9 +4,9 @@ Let $f:X\to X$ be a continuous self-map of a metric space. It is *topologically 
 
 ## Depends on
 
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
-- [Forward orbit](../forward-orbit.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Forward orbit](../preperiodic-points-and-grand-orbits/forward-orbit.md)
 
 ## Sources
 
@@ -14,4 +14,4 @@ Let $f:X\to X$ be a continuous self-map of a metric space. It is *topologically 
 
 ## Related topics
 
-- [Transitive Of Dense Orbit](../../../not-yet-classified/is-topologically-transitive-of-dense-orb.md)
+- [Transitive Of Dense Orbit](../../not-yet-classified/is-topologically-transitive-of-dense-orb.md)
