@@ -33,16 +33,6 @@ def _cli_reference(repo_root: Path) -> list[Path]:
     return [repo_root / "autoform_cli/README.md", *sorted((repo_root / "autoform_cli/reference").glob("*.md"))]
 
 
-def test_root_readme_uses_the_canonical_repository(repo_root: Path) -> None:
-    readme = (repo_root / "README.md").read_text(encoding="utf-8")
-
-    assert "claude plugin marketplace add facebookresearch/autoform-bot" in readme
-    assert "codex plugin marketplace add facebookresearch/autoform-bot" in readme
-    assert "git clone https://github.com/facebookresearch/autoform-bot.git" in readme
-    assert "`execution` branch" not in readme
-    assert "VivienCabannes/autoform-bot" not in readme
-
-
 def test_integrated_landing_retains_authored_title_with_generated_hide_metadata(tmp_path: Path) -> None:
     from autoform_cli.ui.render import _integrated_page
 

@@ -1354,7 +1354,7 @@ def test_cli_unlisted_human_output_warns_on_stderr(tmp_path: Path, capsys) -> No
     assert captured.err.startswith("warning[project-release-unlisted]: ")
     assert captured.err.endswith(
         "warning: workflows were omitted because no immutable Autoform pin was available; "
-        'add them with: uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform init '
+        "add them with: autoform init "
         f"{shlex.quote(os.fspath(target))} --autoform-ref <40-char-sha>, {_HINT_FLOOR}\n"
     )
 
@@ -1374,7 +1374,7 @@ def test_cli_omitted_workflows_hint_keeps_an_explicit_source(
 
     captured = capsys.readouterr()
     assert captured.err.endswith(
-        'add them with: uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform init '
+        "add them with: autoform init "
         f"{shlex.quote(os.fspath(target))} --autoform-source "
         f"'https://example.com/~team/autoform-bot.git' --autoform-ref <40-char-sha>, {_HINT_FLOOR}\n"
     )

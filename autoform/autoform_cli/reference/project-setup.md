@@ -22,12 +22,11 @@ package can run the [audit after a build](open-statements.md) in its own CI.
 ### Workflow pins
 
 Generated workflows pin `--autoform-ref` or, by default, the HEAD commit of the
-Autoform checkout running the command (or of the marketplace checkout an
-installed plugin was copied from), when a safe remote (Autoform's canonical
+Autoform checkout running the command, when a safe remote (Autoform's canonical
 repository, then `origin`, then `upstream`, then a unique remaining one) has a
 cached tracking ref, or a tag it fetches by name, containing it, tracked files
-are clean, and the templates and any installed plugin copy match it; an explicit
-`--autoform-source` gets no default ref. Without a ref the CI workflows are
+are clean, and the templates match it; an explicit `--autoform-source` gets no
+default ref. Without a ref the CI workflows are
 omitted, except that stub.
 
 ## project new

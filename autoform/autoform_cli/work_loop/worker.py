@@ -273,7 +273,7 @@ class Worker:
         self.agent_dir = state.worker_dir() / "agent"
         self.checks_dir = state.worker_dir() / "checks"
         path = os.pathsep.join([str(Path(sys.executable).parent), self.env.get("PATH", "")])
-        self.agent_env = {**self.env, "PATH": path, "AUTOFORM_PLUGIN_ROOT": str(settings.plugin_root)}
+        self.agent_env = {**self.env, "PATH": path}
         # The checks run the change's own code, so they see no credential and a home of their own
         # (agents.check_env); the agent keeps its own login and nothing else (agents.backend_env).
         self.check_env = check_env(self.agent_env, scratch=scratch, checkout=settings.checkout,

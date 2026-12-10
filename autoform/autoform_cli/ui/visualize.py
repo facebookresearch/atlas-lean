@@ -288,15 +288,14 @@ def summary_page(
             "## Explorer",
             "",
             "The published site draws the whole graph as an interactive explorer, on its home "
-            "page and under Graph. To open it locally, render the site, build it, and serve it, "
-            "where `<AUTOFORM_PLUGIN_ROOT>` is the Autoform plugin's root:",
+            "page and under Graph. To open it locally, render the site, build it, and serve it:",
             "",
             "```bash",
-            'uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform render blueprint \\',
+            "autoform render blueprint \\",
             "  --output site-src --lean-root .",
             "uv run --with mkdocs --with mkdocs-material --with mkdocs-literate-nav \\",
             "  --with pymdown-extensions mkdocs build --strict",
-            'uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform dashboard . --site-dir site',
+            "autoform dashboard . --site-dir site",
             "```",
         ]
     )

@@ -119,10 +119,6 @@ jobs:
       - name: Report that the audit is turned off
         run: echo "Verification is turned off for this project; nothing was audited."
 """
-#: Where `claude plugin install` records the marketplace each plugin came from.
-_PLUGIN_REGISTRY = Path.home() / ".claude" / "plugins" / "known_marketplaces.json"
-
-
 def _here() -> Path:
     """The Autoform directory this CLI is running out of."""
 
@@ -152,43 +148,6 @@ def _checkout_root(directory: Path) -> Path | None:
     if top is None:
         return None
     return directory if Path(top).resolve() == directory.resolve() else None
-
-
-def _marketplace_checkout() -> Path | None:
-    """The checkout an installed plugin copy was made from, if it is on disk.
-
-    `claude plugin install` copies into
-    ``~/.claude/plugins/cache/<marketplace>/<plugin>/<version>`` from a
-    marketplace it keeps as a real Git checkout, and records where in
-    ``known_marketplaces.json``. That checkout is this code's actual provenance,
-    so reading it is not the guess :func:`plugin_pin` refuses to make.
-
-    Returns ``None`` on anything unexpected: not running from a plugin cache, no
-    registry, no such marketplace, or a location that is not a checkout of
-    Autoform. A wrong answer here is worse than no answer.
-    """
-
-    parts = _here().parts
-    try:
-        cache = len(parts) - 1 - parts[::-1].index("cache")
-    except ValueError:
-        return None
-    if cache + 1 >= len(parts):
-        return None
-    try:
-        registry = json.loads(_PLUGIN_REGISTRY.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    entry = registry.get(parts[cache + 1]) if isinstance(registry, dict) else None
-    location = entry.get("installLocation") if isinstance(entry, dict) else None
-    if not isinstance(location, str) or not location:
-        return None
-    checkout = Path(location).expanduser()
-    # Insist it is a checkout of *this* project, and is itself the root of one
-    # rather than a directory sitting somewhere inside an unrelated repository.
-    if not (checkout / "autoform_cli" / "scaffold.py").is_file():
-        return None
-    return _checkout_root(checkout)
 
 
 def _normalize_autoform_source(source: str, *, allow_github_scp: bool = False) -> str | None:
@@ -330,7 +289,7 @@ def _select_remote_source(root: Path, ref: str) -> str | None:
     except UnicodeError:
         return None
     valid = [name for name in names if _REMOTE_NAME.fullmatch(name) is not None]
-    # `git clone --depth 1 --branch <tag>` (Claude Code, Muse Code) leaves no
+    # `git clone --depth 1 --branch <tag>` leaves no
     # refs/remotes/ at all, only the tag and a refspec naming it. Count the tag
     # as evidence for the one remote whose refspec fetches it by exact name; a
     # tag several remotes claim, or one created without such a refspec, counts
@@ -461,26 +420,24 @@ def plugin_pin(
 ) -> tuple[str, str]:
     """The Autoform source and commit generated CI should install, if knowable.
 
-    Read from the Autoform checkout this CLI runs out of, or, when there is none
-    because `claude plugin install` copied the directory without its `.git`,
-    from the marketplace checkout that copy was made from. Both are records of
-    where this code came from rather than assumptions about it, and both must be
-    the root of a checkout: a directory that merely sits inside somebody else's
-    repository answers questions about that repository.
+    Read from the Autoform checkout this CLI runs out of, a record of where this
+    code came from rather than an assumption about it. It must be the root of a
+    checkout: a directory that merely sits inside somebody else's repository
+    answers questions about that repository.
 
     Tracked checkout files must be clean, a cached tracking ref or fetched tag
     for the selected remote must contain HEAD, and the committed renderer plus
-    template paths, bytes, and executable-bit classifications must match both the retained
-    template bytes and any installed plugin copy. Otherwise the source and
-    commit do not describe fetchable scaffold behavior, so no pin is returned.
-    Every Git identity and tree query ignores local replacement objects.
+    template paths, bytes, and executable-bit classifications must match the retained
+    template bytes. Otherwise the source and commit do not describe fetchable
+    scaffold behavior, so no pin is returned. Every Git identity and tree query
+    ignores local replacement objects.
 
-    Returns empty strings when neither is available. An earlier version fell
+    Returns empty strings when there is no such checkout. An earlier version fell
     back to `facebookresearch/autoform-bot@main` instead. That commit predates
-    `autoform_cli` entirely, so every project scaffolded through the plugin got
-    CI that installed a build with no `autoform` command and failed at the first
-    step, with nothing in the workflow to explain why. A wrong pin is worse than
-    no pin: guessing here is what made the failure silent.
+    `autoform_cli` entirely, so every project scaffolded that way got CI that
+    installed a build with no `autoform` command and failed at the first step,
+    with nothing in the workflow to explain why. A wrong pin is worse than no
+    pin: guessing here is what made the failure silent.
     """
 
     try:
@@ -488,8 +445,7 @@ def plugin_pin(
     except ScaffoldError:
         return "", ""
 
-    running_root = _here()
-    root = _checkout_root(running_root) or _marketplace_checkout()
+    root = _checkout_root(_here())
     ref = _clean_head(root) if root is not None else None
     if root is None or ref is None:
         return "", ""
@@ -498,11 +454,6 @@ def plugin_pin(
         return "", ""
     try:
         checkout_templates = _read_templates(root / "autoform_cli" / "templates")
-        running_scaffold, running_mode = _read_bounded_regular_file(
-            running_root / "autoform_cli" / "scaffold.py",
-            limit=_MAX_SCAFFOLD_SOURCE_BYTES,
-            label="Autoform scaffold source",
-        )
         checkout_scaffold, checkout_mode = _read_bounded_regular_file(
             root / "autoform_cli" / "scaffold.py",
             limit=_MAX_SCAFFOLD_SOURCE_BYTES,
@@ -513,8 +464,6 @@ def plugin_pin(
         return "", ""
     if (
         _template_surface(retained_templates) != _template_surface(checkout_templates)
-        or (running_scaffold, _canonical_template_mode(running_mode))
-        != (checkout_scaffold, _canonical_template_mode(checkout_mode))
         or not _matches_committed_scaffold(
             committed,
             checkout_templates,
