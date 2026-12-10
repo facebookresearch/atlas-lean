@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TournamentStrongConnectivityShared.lean", "disposition": "retired", "line_fingerprint": ["0514e4ad4977", "1681b95a19b2", "1dcd3aaa5644", "21f29224bb65", "2c77f94298c7", "2f742847dc87", "3119f6f292af", "38ef1f9abecf", "3dff840b8298", "476a02ba1a9d", "4f0f1f161fb1", "51cf69fd976f", "6db1e68a575f", "7cdc68609336", "7dc28e2fc664", "7f632b81d675", "8bcf749f162a", "b07159d5b349", "cadd6a36d047", "e6d07b5128bb", "e93c9791511c", "f28184b95557", "f31b801e05e4", "f841741e1c73"], "published_sha256": "a8afea652bcc5d3a7a6d4e5dc6f38ac605e601cff2cce5b88591529cdb110f50", "upstream_sha256": "34e0fa05e5e7de09c067647255122997c884c27e73aa35a19e32956689954869"}
+  ]
+}
