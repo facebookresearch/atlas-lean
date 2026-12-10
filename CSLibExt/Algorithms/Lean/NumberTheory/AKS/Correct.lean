@@ -93,7 +93,7 @@ theorem aksTest_iff_prime (n : ℕ) : aksTest n = true ↔ n.Prime := by
       omega
     have hord := size_sq_lt_orderOf (two_le_aksR n) hcop (isGoodModulus_aksR hn)
     obtain ⟨k, hk⟩ :=
-      eq_prime_pow_of_congruences hn hpprime (Nat.minFac_dvd n) hrp hcop hord hcong
+      eq_prime_pow_of_congruences hn hpprime (Nat.minFac_dvd n) hrp hord hcong
     rcases Nat.lt_or_ge k 2 with hk2 | hk2
     · interval_cases k
       · simp at hk; omega

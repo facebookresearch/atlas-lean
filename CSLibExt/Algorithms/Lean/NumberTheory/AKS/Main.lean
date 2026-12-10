@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
 /-!
 # The main AKS theorem
 
-If `n ≥ 2` has a prime factor `p > r`, `n` is coprime to `r`, the order of `n` modulo `r`
+If `n ≥ 2` has a prime factor `p > r`, the order of `n` modulo `r`
 exceeds `size n ^ 2`, and every AKS congruence with `1 ≤ a ≤ congBound n r` holds, then `n` is
 a power of `p` (Agrawal, Kayal and Saxena, Lemmas 4.4 to 4.9).
 
@@ -52,12 +52,12 @@ namespace Cslib.Algorithms.Lean.AKS
 open Polynomial
 
 /-- **The main AKS theorem.** Let $n \ge 2$, let $p$ be a prime factor of $n$ with $r < p$, let
-$n$ be coprime to $r$ with $\operatorname{ord}_r(n) > \operatorname{size}(n)^2$, and suppose
+the order of $n$ modulo $r$ exceed $\operatorname{size}(n)^2$, and suppose
 $(X + a)^n \equiv X^n + a \pmod{X^r - 1}$ in $(\mathbb{Z}/n\mathbb{Z})[X]$ for every $a$ with
 $1 \le a \le$ `congBound n r`. Then $n$ is a power of $p$ (Agrawal, Kayal and Saxena,
 Lemmas 4.4 to 4.9). -/
 theorem eq_prime_pow_of_congruences {n r p : ℕ} (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n)
-    (hrp : r < p) (hcop : n.Coprime r) (hord : Nat.size n ^ 2 < orderOf (n : ZMod r))
+    (hrp : r < p) (hord : Nat.size n ^ 2 < orderOf (n : ZMod r))
     (hcong : ∀ a ∈ Finset.Icc 1 (congBound n r), CongHolds n r a) :
     ∃ k : ℕ, n = p ^ k := by
   classical
