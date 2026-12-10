@@ -925,6 +925,20 @@ lemma saturatedCrackPath_pow_base_pos {r K a0 KIC Y σ f : ℝ} (hK : 0 < K) (ha
   exact pow_base_pos_of_mem hK ha0 hac hr
     (le_min (mul_nonneg hf t.coe_nonneg) (le_of_lt hNf)) (min_le_right _ _)
 
+/-- **Event paths of continuous nondecreasing cracks.** For `f ≥ 0`, if the crack path `a` is
+continuous and nondecreasing on a set `S` that contains every cycle count `min (f t) Nf`,
+`t : ℝ≥0`, then the event path `saturatedCrackPath a f Nf` is continuous and nondecreasing. -/
+private lemma continuous_monotone_saturatedCrackPath {a : ℝ → ℝ} {f Nf : ℝ} {S : Set ℝ}
+    (hf : 0 ≤ f) (hcont : ContinuousOn a S) (hmono : MonotoneOn a S)
+    (hS : ∀ t : ℝ≥0, min (f * (t : ℝ)) Nf ∈ S) :
+    Continuous (saturatedCrackPath a f Nf) ∧ Monotone (saturatedCrackPath a f Nf) := by
+  constructor
+  · exact hcont.comp_continuous
+      ((continuous_const.mul NNReal.continuous_coe).min continuous_const) hS
+  · intro s t hst
+    exact hmono (hS s) (hS t)
+      (min_le_min (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr hst) hf) le_rfl)
+
 /-- **A continuous nondecreasing event path.** For `K > 0`, `0 < a0 < a_c` with `a_c` the
 critical crack length, `r ≠ 0` and `f ≥ 0`, the event path of the power-branch crack is continuous
 and nondecreasing. -/
@@ -936,13 +950,6 @@ lemma continuous_monotone_saturatedCrackPath_pow {r K a0 KIC Y σ f : ℝ} (hK :
         (parisLifePow r K a0 (criticalCrackLength KIC Y σ))) := by
   have hNf : 0 < parisLifePow r K a0 (criticalCrackLength KIC Y σ) :=
     parisLifePow_pos hK ha0 hac hr
-  have hinner_cont : Continuous
-      (fun t : ℝ≥0 => min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))) :=
-    (continuous_const.mul NNReal.continuous_coe).min continuous_const
-  have hinner_mono : Monotone
-      (fun t : ℝ≥0 => min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))) := by
-    intro s t hst
-    exact min_le_min (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr hst) hf) le_rfl
   have hinner_mem : ∀ t : ℝ≥0, min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))
       ∈ Set.Icc (0 : ℝ) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)) := by
     intro t
@@ -951,10 +958,10 @@ lemma continuous_monotone_saturatedCrackPath_pow {r K a0 KIC Y σ f : ℝ} (hK :
       0 < a0 ^ r + r * K * N := by
     intro N hN
     exact pow_base_pos_of_mem hK ha0 hac hr hN.1 hN.2
-  have hcrack_cont : ∀ N ∈ Set.Icc (0 : ℝ) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)),
-      ContinuousAt (parisCrackPow r K a0) N := by
+  have hcrack_cont : ContinuousOn (parisCrackPow r K a0)
+      (Set.Icc (0 : ℝ) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))) := by
     intro N hN
-    exact (hasDerivAt_parisCrackPow hr (hbase N hN)).continuousAt
+    exact (hasDerivAt_parisCrackPow hr (hbase N hN)).continuousAt.continuousWithinAt
   have hcrack_mono : MonotoneOn (parisCrackPow r K a0)
       (Set.Icc (0 : ℝ) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))) := by
     intro x hx y hy hxy
@@ -976,22 +983,7 @@ lemma continuous_monotone_saturatedCrackPath_pow {r K a0 KIC Y σ f : ℝ} (hK :
         linarith
       have hexp : 0 ≤ r⁻¹ := le_of_lt (inv_pos.mpr hpos)
       exact Real.rpow_le_rpow (le_of_lt hbx) hbase_le hexp
-  constructor
-  · change Continuous fun t : ℝ≥0 =>
-      parisCrackPow r K a0 (min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-    rw [continuous_iff_continuousAt]
-    intro t
-    have hcomp : ContinuousAt ((parisCrackPow r K a0) ∘
-        (fun t : ℝ≥0 => min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))) t :=
-      ContinuousAt.comp
-        (f := fun t : ℝ≥0 => min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (x := t) (g := parisCrackPow r K a0)
-        (hcrack_cont _ (hinner_mem t)) hinner_cont.continuousAt
-    exact hcomp
-  · change Monotone fun t : ℝ≥0 =>
-      parisCrackPow r K a0 (min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-    intro s t hst
-    exact hcrack_mono (hinner_mem s) (hinner_mem t) (hinner_mono hst)
+  exact continuous_monotone_saturatedCrackPath hf hcrack_cont hcrack_mono hinner_mem
 
 /-- **Before failure the event path is the crack in real time.** For `K > 0`, `0 < a0 < a_c`
 with `a_c` the critical crack length, `r ≠ 0` and `f > 0`, at every time `t ≤ Nf / f` (the failure
@@ -1034,6 +1026,39 @@ lemma hasDerivAt_parisCrackPow_time {r K a0 KIC Y σ f : ℝ} (hK : 0 < K) (ha0 
     rw [heq] at hcomp
     exact hcomp
 
+/-- **Lifetime of a saturated crack path.** For `f > 0` and a crack path `a` whose event path
+`saturatedCrackPath a f Nf` is continuous and nondecreasing, if `a Nf = ac` and `a N < ac` for
+every `0 ≤ N < Nf`, then the damage lifetime of the event path against the threshold `ac` is
+`ENNReal.ofReal (Nf / f)`. For `Nf ≤ 0`, the path is already at the threshold at time zero. -/
+private lemma damageLifetime_saturatedCrackPath_of_crossing (a : ℝ → ℝ) {f Nf ac : ℝ}
+    (hf : 0 < f) (hcont : Continuous (saturatedCrackPath a f Nf))
+    (hmono : Monotone (saturatedCrackPath a f Nf)) (hend : a Nf = ac)
+    (hbefore : ∀ N, 0 ≤ N → N < Nf → a N < ac) (ω : Ω) :
+    damageLifetime (fun _ : Ω => saturatedCrackPath a f Nf) (fun _ => ac) ω =
+      ENNReal.ofReal (Nf / f) := by
+  apply le_antisymm
+  · -- at the time `(Nf / f).toNNReal` the event path has reached `a Nf = ac`
+    refine (damageLifetime_le_iff (d := fun _ : Ω => saturatedCrackPath a f Nf)
+      (D := fun _ => ac) (ω := ω) hcont hmono (Nf / f).toNNReal).mpr ?_
+    change ac ≤ saturatedCrackPath a f Nf (Nf / f).toNNReal
+    rw [saturatedCrackPath_of_le a hf (Real.le_coe_toNNReal (Nf / f)), hend]
+  · -- at every earlier time `p` the event path is `a (f p) < ac`
+    by_contra hcon
+    rw [not_le, ENNReal.lt_iff_exists_coe] at hcon
+    obtain ⟨p, hp, hplt⟩ := hcon
+    have hlt : f * (p : ℝ) < Nf := by
+      have h1 := (lt_div_iff₀ hf).mp (ENNReal.coe_lt_ofReal.mp hplt)
+      linarith
+    have hup : (p : ℝ≥0∞) <
+        damageLifetime (fun _ : Ω => saturatedCrackPath a f Nf) (fun _ => ac) ω := by
+      refine (lt_damageLifetime_iff (d := fun _ : Ω => saturatedCrackPath a f Nf)
+        (D := fun _ => ac) (ω := ω) hcont hmono p).mpr ?_
+      change a (min (f * (p : ℝ)) Nf) < ac
+      rw [min_eq_left (le_of_lt hlt)]
+      exact hbefore _ (mul_nonneg (le_of_lt hf) p.coe_nonneg) hlt
+    rw [hp] at hup
+    exact lt_irrefl _ hup
+
 /-- **Physical lifetime, power branch.** For `K > 0`, `0 < a0 < a_c`, `r ≠ 0` and a positive load
 frequency `f`, the damage lifetime of the event path against the critical crack length is
 `Nf / f`, the Paris life in cycles over the cycles per unit time. -/
@@ -1045,104 +1070,14 @@ lemma damageLifetime_saturatedCrackPath_pow {r K a0 KIC Y σ f : ℝ} (hK : 0 < 
       ENNReal.ofReal (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) := by
   obtain ⟨hcont, hmono⟩ :=
     continuous_monotone_saturatedCrackPath_pow hK ha0 hac hr (le_of_lt hf)
-  have hNf : 0 < parisLifePow r K a0 (criticalCrackLength KIC Y σ) :=
-    parisLifePow_pos hK ha0 hac hr
   have hac0 : 0 < criticalCrackLength KIC Y σ := lt_trans ha0 hac
-  have hq : 0 ≤ parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f :=
-    le_of_lt (div_pos hNf hf)
-  have hofReal : ENNReal.ofReal (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f)
-      = ↑(NNReal.mk (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) hq) :=
-    ENNReal.ofReal_eq_coe_nnreal hq
-  rw [hofReal]
-  have key : ∀ t : ℝ≥0, ((t : ℝ≥0∞)
-      < damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω
-      ↔ (t : ℝ) < parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) := by
-    intro t
-    refine (lt_damageLifetime_iff
-      (d := fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-        (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-      (D := fun _ => criticalCrackLength KIC Y σ) (ω := ω) hcont hmono t).trans ?_
-    show saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)) t
-        < criticalCrackLength KIC Y σ
-      ↔ (t : ℝ) < parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f
-    constructor
-    · intro h
-      by_contra hcon
-      rw [not_lt] at hcon
-      have hge : parisLifePow r K a0 (criticalCrackLength KIC Y σ) ≤ f * (t : ℝ) := by
-        have h1 := (div_le_iff₀ hf).mp hcon
-        linarith
-      have hmin : min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))
-          = parisLifePow r K a0 (criticalCrackLength KIC Y σ) := min_eq_right hge
-      have hsat : saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)) t
-          = criticalCrackLength KIC Y σ := by
-        change parisCrackPow r K a0
-            (min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-          = criticalCrackLength KIC Y σ
-        rw [hmin]
-        exact parisCrackPow_at_life hK ha0 hac0 hr
-      rw [hsat] at h
-      exact lt_irrefl _ h
-    · intro h
-      have hlt : f * (t : ℝ) < parisLifePow r K a0 (criticalCrackLength KIC Y σ) := by
-        have h1 := (lt_div_iff₀ hf).mp h
-        linarith
-      have hmin : min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ))
-          = f * (t : ℝ) := min_eq_left (le_of_lt hlt)
-      have hnn : 0 ≤ f * (t : ℝ) := mul_nonneg (le_of_lt hf) t.coe_nonneg
-      have hbase : 0 < a0 ^ r + r * K * (f * (t : ℝ)) :=
-        pow_base_pos_of_mem hK ha0 hac hr hnn (le_of_lt hlt)
-      have hiff := parisCrackPow_lt_iff hK ha0 hac hr hbase
-      change parisCrackPow r K a0
-          (min (f * (t : ℝ)) (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        < criticalCrackLength KIC Y σ
-      rw [hmin]
-      exact hiff.mpr hlt
-  apply le_antisymm
-  · refine (damageLifetime_le_iff
-      (d := fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-        (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-      (D := fun _ => criticalCrackLength KIC Y σ) (ω := ω)
-      (t := NNReal.mk (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) hq)
-      hcont hmono).mpr ?_
-    change criticalCrackLength KIC Y σ ≤ saturatedCrackPath (parisCrackPow r K a0) f
-        (parisLifePow r K a0 (criticalCrackLength KIC Y σ))
-        (NNReal.mk (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) hq)
-    have ht : parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f
-        ≤ ↑(NNReal.mk (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) hq) := le_rfl
-    have hsat := saturatedCrackPath_of_le (parisCrackPow r K a0) hf ht
-    rw [hsat, parisCrackPow_at_life hK ha0 hac0 hr]
-  · by_contra hcon
-    rw [not_le] at hcon
-    have hLtop : damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω ≠ ⊤ :=
-      lt_top_iff_ne_top.mp (lt_of_lt_of_le hcon (le_of_lt ENNReal.coe_lt_top))
-    have hLcoe : (((damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω).toNNReal : ℝ≥0) : ℝ≥0∞)
-        = damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω :=
-      ENNReal.coe_toNNReal hLtop
-    have hlt : (damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω).toNNReal
-        < NNReal.mk (parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f) hq := by
-      rw [← ENNReal.coe_lt_coe, hLcoe]
-      exact hcon
-    have hltR : (((damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackPow r K a0) f
-          (parisLifePow r K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω).toNNReal : ℝ≥0) : ℝ)
-        < parisLifePow r K a0 (criticalCrackLength KIC Y σ) / f :=
-      NNReal.coe_lt_coe.mpr hlt
-    have hmem := (key _).mpr hltR
-    rw [hLcoe] at hmem
-    exact lt_irrefl _ hmem
+  have hbefore : ∀ N, 0 ≤ N → N < parisLifePow r K a0 (criticalCrackLength KIC Y σ) →
+      parisCrackPow r K a0 N < criticalCrackLength KIC Y σ := by
+    intro N hN hlt
+    have hbase : 0 < a0 ^ r + r * K * N := pow_base_pos_of_mem hK ha0 hac hr hN (le_of_lt hlt)
+    exact (parisCrackPow_lt_iff hK ha0 hac hr hbase).mpr hlt
+  exact damageLifetime_saturatedCrackPath_of_crossing (parisCrackPow r K a0) hf hcont hmono
+    (parisCrackPow_at_life hK ha0 hac0 hr) hbefore ω
 
 /-- **No load, power branch.** For `K > 0`, `0 < a0 < a_c` and `r ≠ 0`, at frequency `0` the
 event path is the constant `a0`, and below the critical crack length its lifetime is `⊤`. -/
@@ -1196,13 +1131,6 @@ lemma continuous_monotone_saturatedCrackPath_exp {K a0 KIC Y σ f : ℝ} (hK : 0
         (parisLifeExp K a0 (criticalCrackLength KIC Y σ))) ∧
       Monotone (saturatedCrackPath (parisCrackExp K a0) f
         (parisLifeExp K a0 (criticalCrackLength KIC Y σ))) := by
-  have hinner_cont : Continuous
-      (fun t : ℝ≥0 => min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ))) :=
-    (continuous_const.mul NNReal.continuous_coe).min continuous_const
-  have hinner_mono : Monotone
-      (fun t : ℝ≥0 => min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ))) := by
-    intro s t hst
-    exact min_le_min (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr hst) hf) le_rfl
   have hcrack_cont : Continuous (parisCrackExp K a0) := by
     change Continuous fun N : ℝ => a0 * Real.exp (K * N)
     exact continuous_const.mul
@@ -1213,13 +1141,8 @@ lemma continuous_monotone_saturatedCrackPath_exp {K a0 KIC Y σ f : ℝ} (hK : 0
     have hexp : Real.exp (K * x) ≤ Real.exp (K * y) :=
       Real.exp_monotone (mul_le_mul_of_nonneg_left hxy (le_of_lt hK))
     exact mul_le_mul_of_nonneg_left hexp (le_of_lt ha0)
-  constructor
-  · change Continuous fun t : ℝ≥0 =>
-      parisCrackExp K a0 (min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-    exact hcrack_cont.comp hinner_cont
-  · change Monotone fun t : ℝ≥0 =>
-      parisCrackExp K a0 (min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-    exact hcrack_mono.comp hinner_mono
+  exact continuous_monotone_saturatedCrackPath hf hcrack_cont.continuousOn
+    (hcrack_mono.monotoneOn Set.univ) (fun t => Set.mem_univ _)
 
 /-- **Before failure the event path is the crack in real time, logarithmic branch.** For `f > 0`,
 up to the failure time `Nf / f` the event path is the crack after `f t` cycles, and
@@ -1265,101 +1188,10 @@ lemma damageLifetime_saturatedCrackPath_exp {K a0 KIC Y σ f : ℝ} (hK : 0 < K)
       ENNReal.ofReal (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) := by
   obtain ⟨hcont, hmono⟩ :=
     continuous_monotone_saturatedCrackPath_exp hK ha0 (le_of_lt hf)
-  have hNf : 0 < parisLifeExp K a0 (criticalCrackLength KIC Y σ) :=
-    parisLifeExp_pos hK ha0 hac
   have hac0 : 0 < criticalCrackLength KIC Y σ := lt_trans ha0 hac
-  have hq : 0 ≤ parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f :=
-    le_of_lt (div_pos hNf hf)
-  have hofReal : ENNReal.ofReal (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f)
-      = ↑(NNReal.mk (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) hq) :=
-    ENNReal.ofReal_eq_coe_nnreal hq
-  rw [hofReal]
-  have key : ∀ t : ℝ≥0, ((t : ℝ≥0∞)
-      < damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω
-      ↔ (t : ℝ) < parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) := by
-    intro t
-    refine (lt_damageLifetime_iff
-      (d := fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-        (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-      (D := fun _ => criticalCrackLength KIC Y σ) (ω := ω) hcont hmono t).trans ?_
-    show saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)) t
-        < criticalCrackLength KIC Y σ
-      ↔ (t : ℝ) < parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f
-    constructor
-    · intro h
-      by_contra hcon
-      rw [not_lt] at hcon
-      have hge : parisLifeExp K a0 (criticalCrackLength KIC Y σ) ≤ f * (t : ℝ) := by
-        have h1 := (div_le_iff₀ hf).mp hcon
-        linarith
-      have hmin : min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ))
-          = parisLifeExp K a0 (criticalCrackLength KIC Y σ) := min_eq_right hge
-      have hsat : saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)) t
-          = criticalCrackLength KIC Y σ := by
-        change parisCrackExp K a0
-            (min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-          = criticalCrackLength KIC Y σ
-        rw [hmin]
-        exact parisCrackExp_at_life hK ha0 hac0
-      rw [hsat] at h
-      exact lt_irrefl _ h
-    · intro h
-      have hlt : f * (t : ℝ) < parisLifeExp K a0 (criticalCrackLength KIC Y σ) := by
-        have h1 := (lt_div_iff₀ hf).mp h
-        linarith
-      have hmin : min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ))
-          = f * (t : ℝ) := min_eq_left (le_of_lt hlt)
-      have hiff := parisCrackExp_lt_iff (N := f * (t : ℝ)) hK ha0 hac
-      change parisCrackExp K a0
-          (min (f * (t : ℝ)) (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        < criticalCrackLength KIC Y σ
-      rw [hmin]
-      exact hiff.mpr hlt
-  apply le_antisymm
-  · refine (damageLifetime_le_iff
-      (d := fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-        (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-      (D := fun _ => criticalCrackLength KIC Y σ) (ω := ω)
-      (t := NNReal.mk (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) hq)
-      hcont hmono).mpr ?_
-    change criticalCrackLength KIC Y σ ≤ saturatedCrackPath (parisCrackExp K a0) f
-        (parisLifeExp K a0 (criticalCrackLength KIC Y σ))
-        (NNReal.mk (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) hq)
-    have ht : parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f
-        ≤ ↑(NNReal.mk (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) hq) := le_rfl
-    have hsat := saturatedCrackPath_of_le (parisCrackExp K a0) hf ht
-    rw [hsat, parisCrackExp_at_life hK ha0 hac0]
-  · by_contra hcon
-    rw [not_le] at hcon
-    have hLtop : damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω ≠ ⊤ :=
-      lt_top_iff_ne_top.mp (lt_of_lt_of_le hcon (le_of_lt ENNReal.coe_lt_top))
-    have hLcoe : (((damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω).toNNReal : ℝ≥0) : ℝ≥0∞)
-        = damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω :=
-      ENNReal.coe_toNNReal hLtop
-    have hlt : (damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω).toNNReal
-        < NNReal.mk (parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f) hq := by
-      rw [← ENNReal.coe_lt_coe, hLcoe]
-      exact hcon
-    have hltR : (((damageLifetime (fun _ : Ω => saturatedCrackPath (parisCrackExp K a0) f
-          (parisLifeExp K a0 (criticalCrackLength KIC Y σ)))
-        (fun _ => criticalCrackLength KIC Y σ) ω).toNNReal : ℝ≥0) : ℝ)
-        < parisLifeExp K a0 (criticalCrackLength KIC Y σ) / f :=
-      NNReal.coe_lt_coe.mpr hlt
-    have hmem := (key _).mpr hltR
-    rw [hLcoe] at hmem
-    exact lt_irrefl _ hmem
+  exact damageLifetime_saturatedCrackPath_of_crossing (parisCrackExp K a0) hf hcont hmono
+    (parisCrackExp_at_life hK ha0 hac0)
+    (fun N _ hlt => (parisCrackExp_lt_iff (N := N) hK ha0 hac).mpr hlt) ω
 
 /-- **No load, logarithmic branch.** For `K > 0` and `0 < a0 < a_c`, at frequency `0` the event
 path is the constant `a0`, and below the critical crack length its lifetime is `⊤`. -/
