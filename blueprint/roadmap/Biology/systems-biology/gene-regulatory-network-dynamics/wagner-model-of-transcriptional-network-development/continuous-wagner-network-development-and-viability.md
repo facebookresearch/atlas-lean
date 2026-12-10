@@ -22,10 +22,6 @@ Background from the source that the linked statement does not cover:
 - A viable individual's final state is an (approximate) fixed point $S^{*} = f(WS^{*})$, and the number of steps taken is the developmental path length.
 - Diploid mating: the offspring of networks $W$ and $W'$ has network $(W + W')/2$, the elementwise average.
 
-## Proof sketch
-
-The identity $2/(1+e^{-ax}) - 1 = \tanh(ax/2)$ follows by multiplying numerator and denominator by $e^{ax/2}$, so the map is the standard bounded sigmoidal response and $f'(x) = \tfrac a2\,\mathrm{sech}^2(ax/2) \le a/2$. For the contraction claim, $\|f(Wx)-f(Wy)\| \le \tfrac a2\|W(x-y)\| \le \tfrac a2\|W\|_2\,\|x-y\|$, and the Banach fixed-point theorem gives a unique, globally attracting fixed point, which is $0$ because $f$ is odd. In simulations with $a = 1.5$, final expression levels of viable individuals spread over $(-1,1)$ rather than clustering at $\pm 1$, the continuous model yields viable networks more often than the discrete one once networks have more than about seven genes, and averaging two viable networks (diploid mating) produces a viable offspring far more often than drawing a random network of the same size.
-
 ## Sources
 
 - M. O. Carneiro, C. H. Taubes and D. L. Hartl, "Model transcriptional networks with continuously varying expression levels", BMC Evolutionary Biology 11 (2011), 363, Background and Methods, Eqs. (1)–(3), and Results and Discussion, <https://doi.org/10.1186/1471-2148-11-363>, PMCID PMC3270072.

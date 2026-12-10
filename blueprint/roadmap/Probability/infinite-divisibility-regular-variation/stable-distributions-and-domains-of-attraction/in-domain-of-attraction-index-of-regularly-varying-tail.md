@@ -13,24 +13,6 @@ $$\int f\,d\bigl(\text{law of } (S_n - b_n)/a_n\bigr) \to \int f\,dG \qquad (n \
 
 where $S_n$ has law $\mu^{*n}$. In particular $\mu$ is in the [domain of attraction of index $\alpha$](in-domain-of-attraction-index.md).
 
-## Expansion
-
-Statement prerequisites:
-
-- [Combined tail of a measure](../regular-variation/combined-tail.md)
-- [Regularly varying function](../regular-variation/is-regularly-varying.md)
-- [Tail balance](../regular-variation/has-tail-balance.md)
-- [Stable distribution of a given index](is-stable.md)
-- [Nondegenerate measure on the real line](is-nondegenerate.md)
-- [Domain of attraction of a given index](in-domain-of-attraction-index.md)
-
-Proof prerequisites:
-
-- [Generalized inverse of a regularly varying function](../regular-variation/regularly-varying-generalized-inverse.md)
-- [Truncated second moment asymptotic for regularly varying tails](../truncated-moments-of-regularly-varying-tails/truncated-moment-tendsto.md)
-- [Lévy–Khintchin representation on the real line](../levy-khintchin.md)
-- [Lévy's continuity theorem](../../characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
-
 ## Sources
 
 - X. Gabaix, "The granular origins of aggregate fluctuations", NBER Working Paper 15286, August 2009, Appendix A, Theorem 5 (Lévy's theorem, stated after R. Durrett, *Probability: Theory and Examples*, 2nd edition, 1996, p. 153), page 29. The published version, *Econometrica* 79(3):733–772, 2011, <https://doi.org/10.3982/ECTA8769>, was not checked for this statement.

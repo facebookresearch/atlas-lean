@@ -12,7 +12,7 @@ If $\Gamma_1 \le G_1$ and $\Gamma_2 \le G_2$ are irreducible lattices in connect
 ## Proof depends on
 
 - [Borel density theorem](borel-density-theorem.md)
-- [Mostow rigidity, algebraic form](../../../../Geometry/riemannian-geometry/mostow-rigidity-theorem/mostow-rigidity.md)
+- [Mostow rigidity, algebraic form](../../../../Geometry/metric-geometry/hyperbolic-geometry/mostow-rigidity-theorem/mostow-rigidity.md)
 
 ## Expansion
 

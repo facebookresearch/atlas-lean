@@ -24,6 +24,7 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 - [Smooth group schemes](smooth-group-schemes/README.md)
 - [Smooth morphisms](smooth-morphisms/README.md)
 - [Split tori](split-tori/README.md)
+- [Tangent spaces of schemes](tangent-spaces-of-schemes/README.md)
 - [Varieties over a field](varieties-over-a-field/README.md)
 - [Branch locus of a composite](morphism-restrict-comp.md)
 - [Zariski's main theorem](zariski-s-main-theorem/README.md)

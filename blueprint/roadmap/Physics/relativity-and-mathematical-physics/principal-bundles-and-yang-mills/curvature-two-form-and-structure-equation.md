@@ -27,7 +27,7 @@ In a local section $s : U \to P$ with gauge potential $A = s^* \omega \in \Omega
 ## Proof depends on
 
 - [Principal bundles and Ehresmann connections](principal-bundle-and-ehresmann-connection.md)
-- [Exterior derivative of a one-form](../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/is-exterior-derivative.md)
+- [Exterior derivative of a one-form](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/is-exterior-derivative.md)
 
 ## Sources
 

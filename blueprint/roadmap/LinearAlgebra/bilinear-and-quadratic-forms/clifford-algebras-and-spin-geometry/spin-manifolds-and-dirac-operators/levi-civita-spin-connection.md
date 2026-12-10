@@ -16,13 +16,13 @@ $$
 ## Depends on
 
 - [Complex spinor bundle and chiral half-spinor splitting](spinor-bundle-and-chirality-splitting.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
+- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 
 ## Proof depends on
 
 - [Complex spinor bundle and chiral half-spinor splitting](spinor-bundle-and-chirality-splitting.md)
 - [Identification of the Lie algebra of Spin(p, q) with Clifford bivectors](../pin-spin-and-spin-c-groups/spin-lie-algebra-bivector-identification.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
+- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 
 ## Sources
 

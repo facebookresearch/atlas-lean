@@ -23,14 +23,14 @@ $$
 ## Depends on
 
 - [Anosov flow and hyperbolic cotangent splitting](../anosov-and-contact-flows/anosov-flow-and-hyperbolic-splitting.md)
-- [Canonical symplectic structure on a cotangent bundle](../../../../Geometry/complex-and-symplectic-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
-- [Hamiltonian vector fields and the symplectic Poisson bracket](../../../../Geometry/complex-and-symplectic-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
+- [Canonical symplectic structure on a cotangent bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
+- [Hamiltonian vector fields and the symplectic Poisson bracket](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
 
 ## Proof depends on
 
 - [Anosov flow and hyperbolic cotangent splitting](../anosov-and-contact-flows/anosov-flow-and-hyperbolic-splitting.md)
-- [Canonical symplectic structure on a cotangent bundle](../../../../Geometry/complex-and-symplectic-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
-- [Hamiltonian vector fields and the symplectic Poisson bracket](../../../../Geometry/complex-and-symplectic-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
+- [Canonical symplectic structure on a cotangent bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
+- [Hamiltonian vector fields and the symplectic Poisson bracket](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
 
 ## Sources
 

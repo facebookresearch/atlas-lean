@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Order.Filter.Extr
-public import Domains.Biology.JointAnalysis
+public import Domains.Biology.StatisticalGenetics.JointAnalysis
 
 @[expose] public noncomputable section
 

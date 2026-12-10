@@ -28,16 +28,6 @@ Within the nonnegative orthant $v_1, v_2 \ge 0$, the system has exactly four equ
    Its complex spectrum consists exactly of two real numbers $\lambda_-<0<\lambda_+$. It is dynamically unstable from nonnegative initial responses: there exists $\varepsilon>0$ such that for every $\delta>0$ there are a nonnegative initial response $a$ within distance $\delta$, a forward solution from $a$, and a time $t\ge0$ at which the distance from $(v_0,v_0)$ is at least $\varepsilon$;
 3. the two maximally selective equilibria $(v_0/p_1,0)$ and $(0,v_0/p_2)$, with thresholds $v_0/p_1$ and $v_0/p_2$, respectively. Each is locally asymptotically stable with strictly negative eigenvalues $(-v_0/\tau_w,-(p_2/p_1)v_0/\tau_w)$ and $(-(p_1/p_2)v_0/\tau_w,-v_0/\tau_w)$ respectively. Their Jacobians are diagonal in the displayed response-coordinate order, with these diagonal entries, and their complex spectra contain exactly the displayed values. Repeated eigenvalues are allowed.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Bienenstock–Cooper–Munro (BCM) sliding-threshold plasticity model](bcm-sliding-threshold-plasticity-model.md)
-
-Proof prerequisites:
-
-- [Bienenstock–Cooper–Munro (BCM) sliding-threshold plasticity model](bcm-sliding-threshold-plasticity-model.md)
-
 ## Sources
 
 - E. L. Bienenstock, L. N. Cooper, and P. W. Munro, "Theory for the development of neuron selectivity: orientation specificity and binocular interaction in visual cortex," *Journal of Neuroscience* 2(1) (1982), 32–48, §3. <https://doi.org/10.1523/JNEUROSCI.02-01-00032.1982>

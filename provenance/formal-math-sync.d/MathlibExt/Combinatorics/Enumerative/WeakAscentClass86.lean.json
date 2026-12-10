@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/WeakAscentClass86.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "32d5d0a3ba0ed7470f69d3539324286ab84a377b05d50a60918a0864f7cf8c0a", "rationale": "Prove the Class 86 counts by separating the three second-zero bijections from the nondecreasing words, which satisfy the Motzkin first-return recurrence. Also: specialize Mathlib’s List.count_map_of_injective instead of reproving that successor mapping preserves counts."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/WeakAscentClass86.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebdb4292dc6a2e666ae1f28203bb404e471a32327bf97f5430d46db0fa1692f2", "rationale": "Prove the Class 86 counts by separating the three second-zero bijections from the nondecreasing words, which satisfy the Motzkin first-return recurrence. Also: specialize Mathlib’s List.count_map_of_injective instead of reproving that successor mapping preserves counts. Also: Prove Proposition 1 by sending nondecreasing weak ascent words to nondecreasing parking functions for the Catalan count and reusing the same Motzkin count for words avoiding 000."}
   ]
 }

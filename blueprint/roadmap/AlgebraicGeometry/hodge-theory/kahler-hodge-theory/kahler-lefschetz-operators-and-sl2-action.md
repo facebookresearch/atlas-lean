@@ -19,7 +19,7 @@ $$\star \alpha = (-1)^{k(k+1)/2} i^{p-q} \frac{L^{n-k} \alpha}{(n-k)!}.$$
 ## Depends on
 
 - [Hermitian and Kähler manifolds](hermitian-and-kahler-manifolds.md)
-- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
+- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
 - [Lefschetz Op](../../../LinearAlgebra/multilinear-algebra/lefschetz-operators-on-exterior-algebras/lefschetz-op.md)
 - [Dual Lefschetz Op](../../../LinearAlgebra/multilinear-algebra/lefschetz-operators-on-exterior-algebras/dual-lefschetz-op.md)
 - [The commutation relation `(L, Λ) = H`](../../../LinearAlgebra/multilinear-algebra/lefschetz-operators-on-exterior-algebras/lefschetz-op-dual-lefschetz-op-sub.md)
@@ -27,7 +27,7 @@ $$\star \alpha = (-1)^{k(k+1)/2} i^{p-q} \frac{L^{n-k} \alpha}{(n-k)!}.$$
 ## Proof depends on
 
 - [Hermitian and Kähler manifolds](hermitian-and-kahler-manifolds.md)
-- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
+- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
 - [Lefschetz Op](../../../LinearAlgebra/multilinear-algebra/lefschetz-operators-on-exterior-algebras/lefschetz-op.md)
 - [Dual Lefschetz Op](../../../LinearAlgebra/multilinear-algebra/lefschetz-operators-on-exterior-algebras/dual-lefschetz-op.md)
 - [The commutation relation `(L, Λ) = H`](../../../LinearAlgebra/multilinear-algebra/lefschetz-operators-on-exterior-algebras/lefschetz-op-dual-lefschetz-op-sub.md)

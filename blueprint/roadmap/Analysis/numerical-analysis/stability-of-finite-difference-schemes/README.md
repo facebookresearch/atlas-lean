@@ -33,7 +33,7 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 
 - [Pseudospectrum](pseudospectrum.md)
 
-- [Discrete L2 Norm](discrete-l2-norm.md)
+- [The weighted discrete ℓ² norm](discrete-l2-norm.md)
 
 - [Grid Point](grid-point.md)
 

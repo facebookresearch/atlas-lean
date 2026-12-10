@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PureFreeSubgroupDirectSummandKourovka3Problem22.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "192db20e006fed120f726c5c2565b949d39a517b853d23a023754636c3ff9baf", "rationale": "Moved `locallyPureFreeHasIntSummand` from WantedExt/GroupTheory/PureFreeSubgroupDirectSummandKourovka3Problem22Wanted.lean when `locallyPureFreeHasIntSummand_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
