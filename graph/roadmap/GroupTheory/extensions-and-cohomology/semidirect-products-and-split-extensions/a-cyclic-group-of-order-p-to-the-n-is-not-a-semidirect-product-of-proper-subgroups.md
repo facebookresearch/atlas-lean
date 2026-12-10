@@ -12,8 +12,8 @@ Let $p$ be a prime, let $n$ be an integer with $n \ge 2$, and let $G$ be a cycli
 
 ## Proof depends on
 
-- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), for subgroups of order $p$ in $H$ and in $K$, both nontrivial
-- [Finite subgroups of a cyclic group are determined by their orders](../../group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md), so those two subgroups of order $p$ coincide and $H \cap K \ne \{1\}$
+- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), for subgroups of order $p$ in $H$ and in $K$
+- [Finite subgroups of a cyclic group are determined by their orders](../../group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md), for the uniqueness of the subgroup of order $p$
 
 ## Sources
 

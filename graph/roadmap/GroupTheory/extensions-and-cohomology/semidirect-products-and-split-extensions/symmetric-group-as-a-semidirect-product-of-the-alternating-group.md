@@ -21,7 +21,7 @@ where $\varphi\colon \{1, \tau\} \to \operatorname{Aut}(A_n)$ is conjugation, $\
 
 ## Proof depends on
 
-- [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), since $A_n$ has index $2$ in $S_n$ and $\tau \notin A_n$
+- [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), since $A_n$ has index $2$ in $S_n$
 - [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the isomorphism $(\sigma, t) \mapsto \sigma t$
 
 ## Sources
