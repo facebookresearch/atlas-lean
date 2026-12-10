@@ -203929,6 +203929,7 @@
 "WantedExt.Chemistry.reactionQuotient_spec": "fbe9bb086203ccdb",
 "WantedExt.Chemistry.regularSolution_convexity_threshold": "10a2d84b7e204281",
 "WantedExt.Chemistry.rougher_cleaner_recycle": "959416746b6f7af6",
+"WantedExt.Chemistry.singletTripletEquilibrium_fraction": "4900a25fe6059b37",
 "WantedExt.Chemistry.sphericalCapillarityFreeEnergy": "83867ca42ccf8440",
 "WantedExt.Chemistry.tangent_plane_stability": "e4a4416e503deb0f",
 "WantedExt.Chemistry.taylorAris_dispersion": "249578a82c61001b",

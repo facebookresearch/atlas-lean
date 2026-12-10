@@ -18,21 +18,13 @@ The denominator exceeds one, so the expression is defined for every real gap and
 
 Two readings must be kept apart. The identity above is an equilibrium statement about populations, conditional on the $\mathrm{S}_1/\mathrm{T}_1$ manifold, so other states need not be unpopulated, only excluded from the conditioning. Whether equilibrium is reached is a kinetic question: it requires exchange between the two states to be fast compared with their decay, which is the assumption the delayed-fluorescence model of this chapter adds. Nothing here involves a radiative rate constant.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Boltzmann probability of a state](../../chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
-
 ## Expansion
 
 Apply the Boltzmann distribution to the four sublevels of the manifold, one singlet and three degenerate triplet sublevels: populations are proportional to $\exp(-E/k_{\mathrm{B}}T)$, so taking $E(\mathrm{T}_1)$ as the zero of energy gives $x_{\mathrm{S}} = \exp(-\Delta E_{\mathrm{ST}}/k_{\mathrm{B}}T)/\big(\exp(-\Delta E_{\mathrm{ST}}/k_{\mathrm{B}}T) + 3\big)$, which is the display after multiplying through by $\exp(\Delta E_{\mathrm{ST}}/k_{\mathrm{B}}T)$. Monotonicity in each argument is differentiation, and the endpoint values are limits. The identity is a consequence of the linked distribution rather than an independent experimental result.
 
-## Context
+Proof prerequisites:
 
-Graduate. The statistical factor in the design of thermally activated delayed-fluorescence emitters: Gómez-Bombarelli and co-workers use exactly this weight when screening candidates, which is why the singlet–triplet gap is the screened quantity.
+- [Boltzmann probability of a state](../../chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
 
 ## Sources
 
