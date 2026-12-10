@@ -15765,6 +15765,7 @@
   "Domains/Biology/Dynamics/ComplexDetailedBalance": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Weakly reversible deficiency-zero realizations"},
   "Domains/Biology/Dynamics/ContinuousWagner": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "Domains/Biology/Dynamics/ExpressionNoise": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Intrinsic and extrinsic gene expression noise"},
+  "Domains/Biology/Dynamics/FastSlowProtocell": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "Domains/Biology/Dynamics/FeedForwardLoop": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Coherent feed-forward loop"},
   "Domains/Biology/Dynamics/FilamentAngleBistability": {"to": "Biology/systems-biology", "title": "Actin–myosin bistability of lamellipodia"},
   "Domains/Biology/Dynamics/FisherKPP": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
