@@ -28,9 +28,9 @@ def IsListDecodingMDS {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
   ∀ (y : Fin n → F) (c : Fin (L + 1) ↪ C),
     L * (n - Module.finrank F C) < ∑ j, hammingDist (c j).val y
 
-/-- **List-decoding MDS through order $L$.** A linear code is $\mathrm{LD}$-$\mathrm{MDS}(\le L)$
-when it satisfies the average-radius generalized Singleton condition at each positive order
-up to $L$.
+/-- **List-decoding MDS through order $L$.** A linear code over a field $F$ is
+$\mathrm{LD}$-$\mathrm{MDS}(\le L)$ when it satisfies the average-radius generalized Singleton
+condition at each positive order up to $L$.
 
 Source: J. Brakensiek, S. Gopi and V. Makam, [*Generic Reed–Solomon Codes Achieve List-decoding
 Capacity*](https://arxiv.org/pdf/2206.05256v4), version of August 28, 2024, Definition 1.9. -/
@@ -39,8 +39,8 @@ def IsListDecodingMDSUpTo {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
   ∀ l, 1 ≤ l → l ≤ L → C.IsListDecodingMDS l
 
 /-- **Ordinary list-decoding consequence.** If a linear code of length $n$ and dimension $k$
-is $\mathrm{LD}$-$\mathrm{MDS}(L)$, then among any $L+1$ distinct codewords at least one lies
-outside the closed ball of radius $L(n-k)/(L+1)$ about any specified centre.
+over a field $F$ is $\mathrm{LD}$-$\mathrm{MDS}(L)$, then among any $L+1$ distinct codewords at
+least one lies outside the closed ball of radius $L(n-k)/(L+1)$ about any specified centre.
 
 Source: J. Brakensiek, S. Gopi and V. Makam, [*Generic Reed–Solomon Codes Achieve List-decoding
 Capacity*](https://arxiv.org/pdf/2206.05256v4), version of August 28, 2024, after Definition
