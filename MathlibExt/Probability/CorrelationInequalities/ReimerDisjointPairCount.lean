@@ -63,19 +63,12 @@ theorem dpairsCount_filter_notMem_notMem (𝒜 ℬ : Finset (Finset α)) (i : α
   · intro p _; rfl
   · intro p _; rfl
 
-theorem dpairsCount_filter_mem_fst (𝒜 ℬ : Finset (Finset α)) (i : α) :
-    (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1)).card
+/-- For a type `α` with decidable equality, disjoint pairs `(S, T) ∈ 𝒜 × ℬ` with `i ∈ S`
+and `i ∉ T` correspond, by erasing `i` from `S`, to disjoint pairs in
+`𝒜.memberSubfamily i × ℬ.nonMemberSubfamily i`. -/
+private theorem dpairsCount_filter_mem_notMem (𝒜 ℬ : Finset (Finset α)) (i : α) :
+    (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1 ∧ i ∉ p.2)).card
       = dpairsCount (𝒜.memberSubfamily i) (ℬ.nonMemberSubfamily i) := by
-  have hrw : ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1)
-           = ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter
-               (fun p => i ∈ p.1 ∧ i ∉ p.2) := by
-    apply Finset.filter_congr
-    rintro ⟨S, T⟩ hp
-    rw [mem_filter] at hp
-    simp only [iff_self_and]
-    intro hi1 hi2
-    exact (Finset.disjoint_left.mp hp.2 hi1) hi2
-  rw [hrw]
   unfold dpairsCount
   apply Finset.card_nbij' (fun p => (p.1.erase i, p.2)) (fun p => (insert i p.1, p.2))
   · rintro ⟨S, T⟩ hp
@@ -106,38 +99,42 @@ theorem dpairsCount_filter_mem_fst (𝒜 ℬ : Finset (Finset α)) (i : α) :
     rw [mem_memberSubfamily] at hS
     simp only [erase_insert hS.2]
 
+theorem dpairsCount_filter_mem_fst (𝒜 ℬ : Finset (Finset α)) (i : α) :
+    (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1)).card
+      = dpairsCount (𝒜.memberSubfamily i) (ℬ.nonMemberSubfamily i) := by
+  have hrw : ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1)
+           = ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter
+               (fun p => i ∈ p.1 ∧ i ∉ p.2) := by
+    apply Finset.filter_congr
+    rintro ⟨S, T⟩ hp
+    rw [mem_filter] at hp
+    simp only [iff_self_and]
+    intro hi1 hi2
+    exact (Finset.disjoint_left.mp hp.2 hi1) hi2
+  rw [hrw]
+  exact dpairsCount_filter_mem_notMem 𝒜 ℬ i
+
+/-- For a type `α` with decidable equality and a decidable predicate `P`, swapping
+coordinates identifies the disjoint pairs `(S, T) ∈ 𝒜 × ℬ` satisfying `P S T` with the
+disjoint pairs `(T, S) ∈ ℬ × 𝒜` satisfying `P S T`. -/
+private theorem card_filter_disjoint_swap (𝒜 ℬ : Finset (Finset α))
+    (P : Finset α → Finset α → Prop) [∀ S T, Decidable (P S T)] :
+    (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => P p.1 p.2)).card
+      = (((ℬ ×ˢ 𝒜).filter (fun p => Disjoint p.1 p.2)).filter (fun p => P p.2 p.1)).card := by
+  apply Finset.card_equiv (Equiv.prodComm (Finset α) (Finset α))
+  rintro ⟨S, T⟩
+  simp only [Finset.mem_filter, Finset.mem_product, Equiv.prodComm_apply, Prod.swap_prod_mk]
+  rw [and_comm (a := S ∈ 𝒜) (b := T ∈ ℬ), show Disjoint S T ↔ Disjoint T S from disjoint_comm]
+
 theorem dpairsCount_filter_notMem_mem (𝒜 ℬ : Finset (Finset α)) (i : α) :
     (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∉ p.1 ∧ i ∈ p.2)).card
       = dpairsCount (𝒜.nonMemberSubfamily i) (ℬ.memberSubfamily i) := by
-  unfold dpairsCount
-  apply Finset.card_nbij' (fun p => (p.1, p.2.erase i)) (fun p => (p.1, insert i p.2))
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_coe, mem_filter, mem_product] at hp ⊢
-    obtain ⟨⟨⟨hS, hT⟩, hd⟩, hi1, hi2⟩ := hp
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · rw [mem_nonMemberSubfamily]; exact ⟨hS, hi1⟩
-    · rw [mem_memberSubfamily, insert_erase hi2]; exact ⟨hT, notMem_erase _ _⟩
-    · exact hd.mono_right (erase_subset _ _)
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_coe, mem_filter, mem_product] at hp ⊢
-    obtain ⟨⟨hS, hT⟩, hd⟩ := hp
-    rw [mem_nonMemberSubfamily] at hS
-    rw [mem_memberSubfamily] at hT
-    obtain ⟨hSm, hiS⟩ := hS
-    obtain ⟨hTins, hiT⟩ := hT
-    refine ⟨⟨⟨hSm, hTins⟩, ?_⟩, ?_, ?_⟩
-    · rw [Finset.disjoint_insert_right]; exact ⟨hiS, hd⟩
-    · exact hiS
-    · exact mem_insert_self _ _
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_coe, mem_filter, mem_product] at hp
-    obtain ⟨_, _, hi2⟩ := hp
-    simp only [insert_erase hi2]
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_coe, mem_filter, mem_product] at hp
-    obtain ⟨⟨_, hT⟩, _⟩ := hp
-    rw [mem_memberSubfamily] at hT
-    simp only [erase_insert hT.2]
+  rw [Finset.filter_congr (fun p _ => and_comm),
+    card_filter_disjoint_swap 𝒜 ℬ (fun S T => i ∈ T ∧ i ∉ S),
+    dpairsCount_filter_mem_notMem ℬ 𝒜 i]
+  -- symmetry of `dpairsCount`: the swap with the trivial predicate
+  simpa [dpairsCount] using card_filter_disjoint_swap (ℬ.memberSubfamily i)
+    (𝒜.nonMemberSubfamily i) (fun _ _ => True)
 
 theorem dpairsCount_filter_mem_mem_eq_empty (𝒜 ℬ : Finset (Finset α)) (i : α) :
     ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1 ∧ i ∈ p.2) = ∅ := by
