@@ -4,7 +4,7 @@ There is no algorithm that, given a finite promise template $(\mathbb A,\mathbb 
 
 ## Expansion
 
-Construct the quadrant interpretation in the rational probability minion (§9.2.2). Encode positions by binary probability vectors and verify that the internal references recover the two successor relations. Combine this interpretation and its binary description predicates with the finite-template construction of §8, then apply the solvability characterization.
+A good expansion adds pages for the source's quadrant interpretation in the basic linear programming minion (§9.2.2) and for its combination with the finite-template construction of §8 (Theorem 8.1), each citing its locator.
 
 ## Depends on
 

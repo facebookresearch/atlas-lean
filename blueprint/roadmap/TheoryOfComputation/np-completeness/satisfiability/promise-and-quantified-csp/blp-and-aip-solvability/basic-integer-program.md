@@ -12,7 +12,7 @@ $$
 \sum_{t\in R^{\mathbb A}\, :\, t_i=a}y^R_{s,t}=x_{s_i,a}.
 $$
 
-The system is feasible exactly when $\mathbb I\to\mathbb A$. Indeed, the first equation picks a unique image for each vertex. The other two say that, for every constraint, these images form the selected tuple of $R^{\mathbb A}$. Conversely, a homomorphism gives a solution by setting precisely the variables for its images and image tuples to one.
+The system is feasible exactly when $\mathbb I\to\mathbb A$.
 
 ## Depends on
 

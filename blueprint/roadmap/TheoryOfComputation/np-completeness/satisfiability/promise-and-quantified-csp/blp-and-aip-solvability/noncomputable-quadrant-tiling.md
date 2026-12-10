@@ -4,7 +4,7 @@ There is a finite tile system $\mathbb T$ for the quadrant $\Gamma$ with an orig
 
 ## Expansion
 
-Encode the successive configurations of a machine in tile rows so that the initial row may carry an infinite input. Use Hanf’s machine with a nonempty set of nonhalting inputs but no computable one, and show that a computable tiling would recover such an input from its initial row.
+A good expansion adds pages for Hanf's construction and for the steps of the source's proof of Proposition 4.2(3) (Section 5 and Appendix A.2), each citing its locator.
 
 ## Depends on
 

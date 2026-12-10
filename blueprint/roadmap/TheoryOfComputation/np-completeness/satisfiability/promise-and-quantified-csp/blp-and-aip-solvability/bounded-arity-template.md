@@ -9,7 +9,7 @@ If $\mathscr M$ is locally finite (each arity has finitely many elements), $\mat
 
 ## Expansion
 
-Construct the complete structure on $r$ elements and the free structure of $\mathscr M$ on it. Identify the resulting polymorphisms with consistent systems of $h$-ary minors and prove the partial-to-total correspondence (Propositions 7.4–7.5).
+A good expansion adds pages for the steps of the source's proof of Theorem 7.1 and Corollary 7.6 (Propositions 7.4–7.5), each citing its locator.
 
 ## Depends on
 

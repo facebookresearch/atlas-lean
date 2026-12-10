@@ -4,7 +4,7 @@ There is no algorithm that, given a finite promise template $(\mathbb A,\mathbb 
 
 ## Expansion
 
-Use the interpretation in §9.3.1 whose global structure is finitely equivalent to the three-dimensional super-grid. Prove internality at arity six and bound the arities of the universe and description predicates by five. Transfer the super-grid homomorphism problem to the minion of compatible pairs via the finite-template construction; finite equivalence suffices here because the tiling targets are finite.
+A good expansion adds pages for the source's interpretation in the minion of compatible pairs (§9.3.1) and for its combination with the finite-template construction of §8, each citing its locator.
 
 ## Depends on
 

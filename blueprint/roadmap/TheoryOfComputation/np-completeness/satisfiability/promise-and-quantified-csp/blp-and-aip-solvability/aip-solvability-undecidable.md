@@ -4,7 +4,7 @@ There is no algorithm that, given a finite promise template $(\mathbb A,\mathbb 
 
 ## Expansion
 
-In the affine integer minion, establish the quadrant interpretation of §9.1.2, with binary universe and description predicates and internal references of arity at most five. Use the finite-template reduction of §8 to turn the existence of a tiling into the existence of a minion homomorphism. Binary predicates give the two-element left domain; five is not a domain bound here.
+A good expansion adds pages for the source's quadrant interpretation in the affine integer minion (§9.1.2) and for its combination with the finite-template construction of §8 (Theorem 8.1), each citing its locator.
 
 ## Depends on
 

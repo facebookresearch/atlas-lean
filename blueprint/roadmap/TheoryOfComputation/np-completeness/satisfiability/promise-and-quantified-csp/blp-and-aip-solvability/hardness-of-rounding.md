@@ -14,7 +14,7 @@ These are hardness statements about *families*: the template may depend on $\Lam
 
 ## Expansion
 
-For full TFNP, link the super-grid search reduction of Proposition 5.2(1) and the polynomial-size minor conditions that encode its instances (Theorem 8.6 and §§9.1–9.3). For unary inputs, replace the super-grid by the quadrant and use Proposition 4.2(1). In each case verify the map back from a satisfying assignment to a search witness.
+A good expansion adds pages for the steps of the source's proofs of Theorems 3.1(1–2), 3.2(1–2) and 3.3(1) (Propositions 4.2(1) and 5.2(1), Theorem 8.6 and §§9.1–9.3), each citing its locator.
 
 ## Depends on
 
