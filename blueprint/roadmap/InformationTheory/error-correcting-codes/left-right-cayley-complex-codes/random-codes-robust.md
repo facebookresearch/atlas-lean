@@ -8,7 +8,10 @@ For one pair this is Theorem 2.10 of Dinur, Hsieh, Lin and Vidick, with explicit
 
 ## Depends on
 
-- [Agreement testability and robustness of tensor codes](agreement-testability-tensor.md)
+- [Agreement testability of tensor codes](agreement-testability-of-tensor-codes.md)
+- [Robust testability of tensor codes](robust-testability-of-tensor-codes.md)
+- [Equivalence of agreement and robust testability](equivalence-of-agreement-and-robust-testability.md)
+- [Two-sided robust pairs of codes](two-sided-robust-pairs-of-codes.md)
 
 ## Sources
 

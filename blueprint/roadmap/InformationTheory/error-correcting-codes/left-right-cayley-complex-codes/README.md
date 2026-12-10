@@ -1,6 +1,9 @@
 # Left-Right Cayley Complex Codes and c3-LTCs
 
-- [Agreement testability and robustness of tensor codes](agreement-testability-tensor.md)
+- [Agreement testability of tensor codes](agreement-testability-of-tensor-codes.md)
+- [Robust testability of tensor codes](robust-testability-of-tensor-codes.md)
+- [Equivalence of agreement and robust testability](equivalence-of-agreement-and-robust-testability.md)
+- [Two-sided robust pairs of codes](two-sided-robust-pairs-of-codes.md)
 - [c3-locally testable code families](c3-ltc-family.md)
 - [Left-right Cayley complexes](left-right-cayley-complex.md)
 - [Left Graph](left-graph.md)

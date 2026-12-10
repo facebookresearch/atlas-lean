@@ -13,7 +13,10 @@ Given $f$, replace each local view by its nearest tensor codeword; vertices whos
 ## Depends on
 
 - [The local tester of a left-right Cayley complex code](lr-local-tester.md)
-- [Agreement testability and robustness of tensor codes](agreement-testability-tensor.md)
+- [Agreement testability of tensor codes](agreement-testability-of-tensor-codes.md)
+- [Robust testability of tensor codes](robust-testability-of-tensor-codes.md)
+- [Equivalence of agreement and robust testability](equivalence-of-agreement-and-robust-testability.md)
+- [Two-sided robust pairs of codes](two-sided-robust-pairs-of-codes.md)
 - [Left-right Cayley complexes](left-right-cayley-complex.md)
 - [Tensor codes on the squares of a left-right Cayley complex](square-complex-tensor-code.md)
 
