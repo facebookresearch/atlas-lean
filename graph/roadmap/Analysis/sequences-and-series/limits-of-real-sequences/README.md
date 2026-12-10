@@ -14,11 +14,11 @@ The starting index may depend on the requested accuracy, but it must work for th
 - [Tails of a real sequence](tail.md)
 - [Subsequences of a real sequence](subsequence.md)
 - [The Cauchy condition for real sequences](cauchy.md)
-- [Uniqueness of a Hausdorff limit](unique-limit.md)
-- [Boundedness of a convergent sequence](convergent-bounded.md)
-- [Boundedness of a Cauchy sequence](cauchy-bounded.md)
-- [Bolzano–Weierstrass in a proper pseudometric space](bolzano-weierstrass.md)
-- [Squeeze theorem for limits in an order topology](squeeze.md)
+- [Uniqueness of a Hausdorff limit](unique-limit.md) — real sequence limits use the Hausdorff real line and the proper filter of tails.
+- [Boundedness of a convergent sequence](convergent-bounded.md) — with ordinary real distance this bounds the range of a convergent real sequence.
+- [Boundedness of a Cauchy sequence](cauchy-bounded.md) — the real distance specializes the Cauchy bound to real sequences.
+- [Bolzano–Weierstrass in a proper pseudometric space](bolzano-weierstrass.md) — take the space to be the real line and the bounded set to be the sequence’s range.
+- [Squeeze theorem for limits in an order topology](squeeze.md) — the usual real order and the filter of tails give the squeeze lemma for real sequences.
 - [Convergence and limits of tails](tail-convergence.md)
 - [Limits along subsequences](subsequence-convergence.md)
 - [Convergence criterion for monotone real sequences](monotone-convergence.md)

@@ -14,7 +14,7 @@ A real sequence $(x_n)_{n\ge1}$ has a limit in $\mathbb R$ if and only if the se
 
 ## Expansion
 
-Link the attainment of the upper and lower limits by subsequences and the convergence criterion equating those two limits (§2.3, Theorem 2.3.4 and Proposition 2.3.5, pp. 75–76).
+Link real order completeness and existence of infima (§1.2, Theorem 1.2.1, p. 29, and §1.1, Proposition 1.1.11, p. 27), used in the proof on p. 85. Also link the subsequences attaining the upper and lower limits and the criterion for convergence when these limits agree (§2.3, Theorem 2.3.4 and Proposition 2.3.5, pp. 75–76).
 
 ## Sources
 

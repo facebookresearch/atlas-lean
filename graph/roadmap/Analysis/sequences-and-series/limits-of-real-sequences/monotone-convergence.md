@@ -16,7 +16,7 @@ Suppose a real sequence $(x_n)_{n\ge1}$ is either nondecreasing or nonincreasing
 
 ## Expansion
 
-Link the greatest-lower-bound definition (§1.1, Definition 1.1.2(iv), p. 24) and approximation of an extremum by set elements (§1.2, Proposition 1.2.8, p. 33).
+Link order completeness of the real line (§1.2, Theorem 1.2.1, p. 29), the definition and existence of greatest lower bounds (§1.1, Definition 1.1.2(iv), p. 24, and Proposition 1.1.11, p. 27), and approximation of a supremum from below by set elements (§1.2, Proposition 1.2.8, p. 33).
 
 ## Sources
 
