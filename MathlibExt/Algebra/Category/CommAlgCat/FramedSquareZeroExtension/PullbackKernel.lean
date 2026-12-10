@@ -38,7 +38,7 @@ namespace CommAlgCat.FramedSquareZeroExtension
 variable {k : Type v} [CommRing k] {S S' : CommAlgCat.{u} k}
 variable {M : ModuleCat.{u} ↥S}
 
-/-- An original kernel element gives the literal pullback kernel pair (i,0). -/
+/-- An original kernel element gives the literal pullback kernel pair $(i,0)$. -/
 def basePullbackKernelLift (e : FramedSquareZeroExtension S M) (f : S' ⟶ S) (i : ↥e.ker) :
     ↥(projectionKernel (e.basePullbackProj f)) := by
   have hi : e.proj.hom i.val = f.hom 0 := by
