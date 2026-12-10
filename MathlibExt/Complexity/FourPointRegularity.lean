@@ -19,9 +19,10 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Four-point criterion for small Fourier bias.** For a real test on the Boolean cube,
-compare its four-point correlation on a random additive parallelogram with the fourth power
-of its mean. If every nonconstant parity has correlation magnitude at most $\varepsilon$, the
+/-- **Four-point criterion for small Fourier bias.** For a real test $f$ on the Boolean cube
+and $\varepsilon\ge0$, compare its four-point correlation on a random additive parallelogram
+with the fourth power of its mean. If every nonconstant parity has correlation magnitude at
+most $\varepsilon$, the
 excess is at most $\varepsilon^2\operatorname{Var}(f)$. If one exceeds $\varepsilon$, the
 excess is at least $\varepsilon^4$.
 
