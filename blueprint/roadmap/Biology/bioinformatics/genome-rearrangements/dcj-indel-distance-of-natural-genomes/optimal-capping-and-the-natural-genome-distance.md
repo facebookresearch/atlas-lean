@@ -22,7 +22,10 @@ where $\tilde c^{\,r}_Q$ counts indel-free cycles, $\aleph_Q$ all transitions an
 
 ## Depends on
 
-- [DCJ-indel distance and indel-potential of singular genomes](dcj-indel-distance-and-indel-potential.md)
+- [DCJ-indel upper bound for singular genomes](dcj-indel-upper-bound-for-singular-genomes.md)
+- [DCJ-indel distance of singular circular genomes](dcj-indel-distance-of-singular-circular-genomes.md)
+- [DCJ-indel distance of singular linear genomes](dcj-indel-distance-of-singular-linear-genomes.md)
+- [DCJ-indel distance of canonical genomes](dcj-indel-distance-of-canonical-genomes.md)
 
 ## Expansion
 

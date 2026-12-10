@@ -3,7 +3,10 @@
 Enumeration of mirror-symmetric arc diagrams modelling RNA secondary structures, pseudoknots and base triples: recurrences for symmetric noncrossing, crossing, Motzkin-type and Bell-type diagrams, a bijection with ternary digit-sum words, and the exponential rarity of symmetric structures.
 
 - [Symmetric noncrossing RNA secondary structures](symmetric-noncrossing-rna-secondary-structures.md)
-- [Symmetric arc diagrams with crossings and base triples](symmetric-arc-diagrams-with-crossings-and-base-triples.md)
+- [Pseudoknot recurrence by isolated nodes](pseudoknot-recurrence-by-isolated-nodes.md)
+- [Symmetric pseudoknot totals at odd lengths](symmetric-pseudoknot-totals-at-odd-lengths.md)
+- [Symmetric pseudoknot recurrence at even lengths](symmetric-pseudoknot-recurrence-at-even-lengths.md)
+- [Symmetric Bell-type diagram recurrence](symmetric-bell-type-diagram-recurrence.md)
 - [Arc diagrams with crossings](crossing-diagrams.md)
 - [Isolated nodes of an arc diagram](isolated-nodes.md)
 - [Arc diagrams with crossings by isolated nodes](crossing-count.md)
