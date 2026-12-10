@@ -18,7 +18,9 @@ If instead the birth rate depends on $N$ (constant $\mu$, rate $r(N)$), the law 
 
 ## Proof depends on
 
-- [Species abundance law of the neutral birth–death–immigration process](species-abundance-law-of-the-neutral-birth-death-immigration-process.md)
+- [Species-count law of birth–death–immigration](species-count-law-of-birth-death-immigration.md)
+- [Population law under mutation at birth](population-law-under-mutation-at-birth.md)
+- [Species-size law with mutation at birth](species-size-law-with-mutation-at-birth.md)
 
 ## Expansion
 
