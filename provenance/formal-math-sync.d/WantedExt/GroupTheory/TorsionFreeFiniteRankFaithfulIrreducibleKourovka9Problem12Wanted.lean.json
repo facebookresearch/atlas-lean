@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/TorsionFreeFiniteRankFaithfulIrreducibleKourovka9Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "474412ff36bbe5cefe150504bc28450be2ebb5534fbed6cb70cfb8445d078c83", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "23b0b826eb2740997268045a836bd5456692cc4e837313f6ab3932fd335510c8"}
+    {"path": "WantedExt/GroupTheory/TorsionFreeFiniteRankFaithfulIrreducibleKourovka9Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "02b5f3cbf8b4da9aa59a37d012ca8b09f3bb496b6f62d6326add8923d111b13f", "rationale": "Move the shared finite-rank definition HasFiniteRank, unchanged, to MathlibExt/GroupTheory/FiniteRank.lean and import it from there.", "upstream_sha256": "23b0b826eb2740997268045a836bd5456692cc4e837313f6ab3932fd335510c8"}
   ]
 }
