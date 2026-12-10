@@ -10,7 +10,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Order.Basic
+public import Domains.Economics.StoleZwiebelWage
 
 @[expose] public section
 

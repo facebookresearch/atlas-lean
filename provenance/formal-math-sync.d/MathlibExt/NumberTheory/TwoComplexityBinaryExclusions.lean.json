@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/TwoComplexityBinaryExclusions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "113a2f54e46c4b8d33a92188c7829ab070d33a66239fe1e18991104f50170e39", "rationale": "Keep the proved five-power lower bound and its docstring from TwoComplexityWanted with the binary-support exclusion lemmas. Also: Prove and move complexityL_two_pow_mul_six_pow_eq from WantedExt/NumberTheory/TwoComplexityWanted.lean, preserving its name, statement and docstring. Also: Prove and move complexityL_two_pow_mul_six_pow_bounds from the wanted shim, preserving its statement and docstring. Also: Share the shifted-power construction and binary lower bound across the powers-of-six and powers-of-ten proofs."}
-  ]
-}
