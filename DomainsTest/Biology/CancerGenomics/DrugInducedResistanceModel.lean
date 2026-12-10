@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.DrugInducedResistanceModel
+public import Domains.Biology.CancerGenomics.DrugInducedResistanceModel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -20,10 +20,10 @@ import Mathlib.Tactic.NormNum
 
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.DrugInducedResistanceModel
+namespace DomainsTest.Biology.CancerGenomics.DrugInducedResistanceModel
 
 open Domains.Biology.CancerGenomics.InducedDrugResistance
-open Domains.Biology.Bioinformatics.DrugInducedResistanceModel Filter Set Topology
+open Domains.Biology.CancerGenomics.DrugInducedResistanceModel Filter Set Topology
 
 local notation "P" => (⟨1 / 8, 1 / 4, 1 / 2, 1 / 2⟩ : Params)
 
@@ -99,4 +99,4 @@ example : ∃ p q : Params, p.Admissible ∧ q.Admissible ∧ p ≠ q ∧
       observations_eq hp (s := 1 / 2) (by norm_num), observations_eq hq (s := 1 / 2) (by norm_num),
       Matrix.cons_val, Fin.castLE, p, q]
 
-end DomainsTest.Biology.Bioinformatics.DrugInducedResistanceModel
+end DomainsTest.Biology.CancerGenomics.DrugInducedResistanceModel
