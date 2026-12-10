@@ -70,7 +70,8 @@ public theorem_wanted bohr_transition_correspondence {R h : ℝ} (hR : 0 < R) (h
         ((fun n : ℕ+ => ν n k / ((k : ℝ) * f n) - 1 - 3 * k / (2 * N n))
           =O[atTop] fun n : ℕ+ => 1 / N n ^ 2)) ∧
     (∀ (n : ℕ+) (hn : 2 ≤ (n : ℕ)),
-      f n < ν n 1 ∧ ν n 1 < f ⟨(n : ℕ) - 1, Nat.sub_pos_of_lt (by omega)⟩) ∧
+      f n < ν n 1 ∧
+        ν n 1 < f ⟨(n : ℕ) - 1, Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le Nat.one_lt_two hn)⟩) ∧
     (∀ (c m q : ℝ) (hc : 0 < c) (hm : 0 < m) (hq : 0 < q)
       (hmodel : R = m * q ^ 2 / (2 * (h / (2 * Real.pi)) ^ 2))
       (r v : ℕ+ → ℝ)
