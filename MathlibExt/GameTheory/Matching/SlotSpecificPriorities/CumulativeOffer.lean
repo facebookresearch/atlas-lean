@@ -50,9 +50,9 @@ open Finset MathlibExt.Order
 propose, picks one of these agents. -/
 structure ProposalOrder (I X : Type*) where
   -- The agent picked.
-  select : List X → Finset I → I
+  select : List X → (E : Finset I) → E.Nonempty → I
   -- The agent picked may propose.
-  select_mem : ∀ h E, E.Nonempty → select h E ∈ E
+  select_mem : ∀ h E (hne : E.Nonempty), select h E hne ∈ E
 
 variable {I B X : Type*} [Fintype X] [DecidableEq X] [DecidableEq I] [DecidableEq B]
   (agent : X → I) (branch : X → B) (q : B → ℕ)
@@ -86,9 +86,9 @@ noncomputable def proposal (A : Finset X) (i : I) : Option X :=
 
 /- One step of the process, on the list of the proposals made so far. -/
 noncomputable def offerStep (order : ProposalOrder I X) (h : List X) : List X :=
-  if (proposers agent branch q pref slotPrio h.toFinset).Nonempty then
+  if hE : (proposers agent branch q pref slotPrio h.toFinset).Nonempty then
     match proposal agent branch q pref slotPrio h.toFinset
-        (order.select h (proposers agent branch q pref slotPrio h.toFinset)) with
+        (order.select h (proposers agent branch q pref slotPrio h.toFinset) hE) with
     | some x => h ++ [x]
     | none => h
   else h
@@ -169,13 +169,13 @@ private theorem offerHistory_spec (order : ProposalOrder I X) (n : ℕ) :
         rcases ih.2 with h' | h'
         · exact h'
         · exact absurd h' (nonempty_iff_ne_empty.1 hE)
-      simp only [offerStep, hE, ↓reduceIte, hm]
+      simp only [offerStep, hE, ↓reduceDIte, hm]
       refine ⟨List.nodup_append.2 ⟨ih.1, List.nodup_singleton _, ?_⟩, Or.inl (by simp [hlen])⟩
       intro a ha b hb
       rw [List.mem_singleton] at hb
       subst hb
       exact fun e => hnew (List.mem_toFinset.2 (e ▸ ha))
-    · simp only [offerStep, hE, ↓reduceIte]
+    · simp only [offerStep, hE, ↓reduceDIte]
       exact ⟨ih.1, Or.inr (not_nonempty_iff_eq_empty.1 hE)⟩
 
 /- After as many steps as there are contracts, no agent can propose: the process has stopped. -/
@@ -199,7 +199,7 @@ theorem proposers_offerHistory_card (order : ProposalOrder I X) :
 
 variable (agent branch q slotPrio)
 
-/-- **Cumulative offer process with slot-specific priorities.** In matching with slot-specific
+/-- **The fixed-order cumulative offer mechanism.** In matching with slot-specific
 priorities, fix a *proposal order*: a rule that, at each step, selects one agent among those for
 whom no branch currently holds a contract and who still have an acceptable contract not yet
 rejected. The *cumulative offer process* for that order runs in steps $\ell = 1, 2, \dots$, each

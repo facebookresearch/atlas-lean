@@ -365,11 +365,9 @@ are equal, or $\Pi^s$ ranks $c_s(Y \cup W)$ strictly above $c_s(Y)$.
 Here the slots of $b$ are indexed by `Fin (q b)` in precedence order, and the null contract is
 `none`.
 
-Source's version: Kominers and Sönmez prove part 1 in the form that the slots of $b$ take the same
-contracts from $Y \cup \{z, z'\}$ and $Y \cup \{z\}$ when $z'$ is not chosen from
-$Y \cup \{z, z'\}$, and they compare $Y \cup \{z, z'\}$ with $Y \cup \{z\}$, where $z$ and $z'$
-are contracts of an agent with no contract in $Y$, instead of adding the contracts $W$ of that
-agent to $Y$.
+Source's version: Claim 1 compares deleting a single rejected offer from two nested menus.
+Claim 2 compares adding one contract whose agent is absent from the smaller menu. Part 2 here
+allows a finite set of contracts of that one new agent.
 
 Source: S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*,
 Theoretical Economics 11 (2016), 683–710, Appendix, Claim 1 in the proof of Lemma A.1 (p. 700) and
