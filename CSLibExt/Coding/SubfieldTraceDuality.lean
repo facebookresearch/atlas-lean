@@ -72,10 +72,9 @@ private theorem dual_traceCode [FiniteDimensional K L] [Algebra.IsSeparable K L]
     change x ⬝ᵥ (Algebra.trace K L ∘ v) = 0
     rw [← trace_dot, hx v hv, map_zero]
 
-/-- **Delsarte's trace duality.** For an $L$-linear code $C$, the $K$-dual of its subfield
-subcode is exactly the coordinatewise trace image of its $L$-dual. Finite separability
-suffices; in particular, the identity holds for extensions of finite fields even when the
-characteristic divides the extension degree.
+/-- **Delsarte's trace duality.** For a finite separable field extension $L/K$ and an
+$L$-linear code $C$, the $K$-dual of its subfield subcode is exactly the coordinatewise trace
+image of its $L$-dual.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
