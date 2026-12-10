@@ -1,8 +1,8 @@
-# Condition S. 3 makes the diagonal of `Im τ` nondecreasing
+# Condition S. 3 makes the diagonal of $\operatorname{Im} \tau$ nondecreasing
 
-If `τ` satisfies S. 3 and
-`k ≤ l`, then `Im(τ_{k,k}) ≤ Im(τ_{l,l})`. Apply S. 3 at `k` to the `l`-th basis vector, whose
-entries of index `≥ k` have gcd `1`.
+If `τ`
+satisfies S. 3 and `k ≤ l`, then `Im(τ_{k,k}) ≤ Im(τ_{l,l})`. Apply S. 3 at `k` to the `l`-th basis
+vector, whose entries of index `≥ k` have gcd `1`.
 
 ## Sources
 
