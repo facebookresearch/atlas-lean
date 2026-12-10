@@ -35,9 +35,10 @@ coordinates held fixed, there is exactly one root whose $i$th coordinate differs
 less than $|\partial_i f(a)|_p$. At this root the absolute value of $\partial_i f$ is unchanged.
 
 Source: Keith Conrad, [*A multivariable Hensel’s lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/multivarhensel.pdf),
-Theorems 1.1 and 2.1, pp. 1–2. Conrad's Theorem 2.1 takes $i$ with $|\partial_i f(a)|_p$ maximal;
-the version for any $i$ satisfying the inequality, and the preserved derivative norm, are derived
-here from Theorem 1.1 on the coordinate line. -/
+Theorems 1.1 and 2.1, pp. 1–2 (background).
+
+Source: Mathlib, `hensels_lemma` in `Mathlib.NumberTheory.Padics.Hensel`
+(revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`), for the univariate statement. -/
 public theorem coordinate_hensel_lift {p : ℕ} [Fact p.Prime] {n : ℕ}
     (f : MvPolynomial (Fin n) ℤ_[p]) (a : Fin n → ℤ_[p]) (i : Fin n)
     (h : ‖eval a f‖ < ‖eval a (pderiv i f)‖ ^ 2) :
