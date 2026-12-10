@@ -2,6 +2,7 @@
 
 ## Local
 
+- [Bases of a module near a prime where it is free](exists-not-mem-basis-localized-module-of.md)
 - [Local case](free-of-is-reduced-of-finrank-fiber-eq.md)
 
 ## Global

@@ -25,10 +25,11 @@ of coefficients satisfying the displayed identities.
 
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
+- [Exists finite Free cover](../../../Algebra/not-yet-classified/projective-resolution/exists-finite-free-cover.md)
 
 ## Expansion
 
-The proof using a finite free cover transports a polynomial identity through an intertwining surjection (Altman–Kleiman, §10.1, immediately before Theorem 10.2).
+The missing step is descent of polynomial evaluation along the surjection sending the standard basis to the chosen generators (Altman–Kleiman, §10.1, immediately before Theorem 10.2).
 
 ## Sources
 
