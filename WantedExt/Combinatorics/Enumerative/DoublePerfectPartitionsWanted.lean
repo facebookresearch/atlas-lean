@@ -16,33 +16,11 @@ public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDouble
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectForm
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePerfectForms
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectNcard
+public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePerfectNcard
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Number of Type-A double-perfect partitions.** Let $f(n)$ be the number of ordered
-factorizations of $n$ into factors greater than $1$. Let $r \ge 1$ and $N \ge 2(r+1)$, that is,
-$1 \le r \le \lfloor (N-2)/2 \rfloor$, and put $M = 2(r+1)$. The number $d_r(N)$ of Type-A
-double-perfect partitions of $N$ of order $r$ is
-$f(N-r) - f((N-r)/M) - (f(r+1) - 1) f((N-r)/(r+1))$ if $N \equiv r \pmod M$,
-$f(N-r) - (f(r+1) - 1) f((N-r)/(r+1))$ if $N \equiv -1 \pmod M$, and $f(N-r)$ otherwise.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Theorem 3, display (18) (`integers-2025-A109-thm-3`). -/
-public theorem_wanted typeADoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 2 * (r + 1) ≤ N) :
-    ({l | IsTypeADoublePerfect r N l}.ncard : ℤ) =
-      if N % (2 * (r + 1)) = r then
-        (orderedFactorizationCount (N - r) : ℤ) -
-          orderedFactorizationCount ((N - r) / (2 * (r + 1))) -
-          ((orderedFactorizationCount (r + 1) : ℤ) - 1) *
-            orderedFactorizationCount ((N - r) / (r + 1))
-      else if N % (2 * (r + 1)) = 2 * (r + 1) - 1 then
-        (orderedFactorizationCount (N - r) : ℤ) -
-          ((orderedFactorizationCount (r + 1) : ℤ) - 1) *
-            orderedFactorizationCount ((N - r) / (r + 1))
-      else orderedFactorizationCount (N - r)
-
 
 /-- **Adding a copy of the largest part to a double-perfect partition.** Let $r \ge 1$,
 $n \ge 2(r+1)$, and let $\lambda$ be a double-perfect partition of $n$ of order $r$ whose largest
