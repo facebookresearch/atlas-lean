@@ -8,11 +8,38 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Basic
 public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Function.DependsOn
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Image
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Card
+
+/-!
+# Range avoidance and its circuit-class restrictions are total on valid instances
+
+A `Cslib.RangeAvoidanceWanted.AvoidInstance` packages a circuit with its input and output
+lengths; a `Cslib.RangeAvoidanceWanted.CircuitClass` indexes circuit classes by input and
+output count; `Cslib.RangeAvoidanceWanted.OutputsIn` says each output coordinate is computed
+by a single-output circuit in the class; `Cslib.RangeAvoidanceWanted.ValidAnswer` says an
+`m`-bit string lies outside the circuit's image; `Cslib.RangeAvoidanceWanted.classAvoid` is
+the Boolean-valued search relation for `𝒞`-Avoid under a chosen circuit encoding;
+`Cslib.RangeAvoidanceWanted.avoid` is its unrestricted instance; and
+`Cslib.RangeAvoidanceWanted.nc0Class` is the class of `NC⁰_k` circuits, whose every output
+depends on at most `k` inputs. The main result,
+`Cslib.RangeAvoidanceWanted.range_avoidance_total`, shows `𝒞`-Avoid has an answer on
+every valid instance: the image has at most `2 ^ n` elements while the output space has
+`2 ^ m` elements.
+
+Sources: R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou,
+"Total Functions in the Polynomial Hierarchy", ITCS 2021, LIPIcs 185, Section 2 (the problem
+Empty); O. Korten, "The Hardest Explicit Construction", FOCS 2021, arXiv:2106.00875,
+Definition 3; H. Ren, R. Santhanam and Z. Wang, "On the Range Avoidance Problem for
+Circuits", FOCS 2022, ECCC TR22-048, Problem 1.1, Section 1.1 (Question 1.3) and
+Section 1.3.3.
+-/
 
 @[expose] public section
 
@@ -67,6 +94,23 @@ def nc0Class {σ : Signature.{0}} (ι : Interpretation σ Bool) (k : ℕ) : Circ
   fun n m => { C | ∀ j : Fin m, ∃ S : Finset (Fin n),
     S.card ≤ k ∧ DependsOn (fun x => C.eval ι x j) (S : Set (Fin n)) }
 
+/-- Every stretched circuit has an answer: the image of `I.circuit.eval ι` misses some
+`m`-bit string, since there are at most `2 ^ I.n` outputs but `2 ^ I.m` such strings. -/
+private theorem exists_validAnswer {σ : Signature.{0}} (ι : Interpretation σ Bool)
+    (I : AvoidInstance σ) (hstretch : I.n < I.m) :
+    ∃ y : List Bool, ValidAnswer ι I y := by
+  classical
+  have hcard_lt : Fintype.card (Fin I.n → Bool) < Fintype.card (Fin I.m → Bool) := by
+    simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+    exact (Nat.pow_lt_pow_iff_right (by decide)).mpr hstretch
+  have hns : ¬ Function.Surjective (I.circuit.eval ι) := fun h =>
+    absurd (Fintype.card_le_of_surjective _ h) (not_le.mpr hcard_lt)
+  obtain ⟨z, hz⟩ : ∃ z : Fin I.m → Bool, ∀ x, I.circuit.eval ι x ≠ z := by
+    obtain ⟨z, hz⟩ := not_forall.mp hns
+    exact ⟨z, fun x hx => hz ⟨x, hx⟩⟩
+  refine ⟨List.ofFn z, List.length_ofFn, fun x hx => hz x ?_⟩
+  exact List.ofFn_injective hx
+
 /-- **Range avoidance and its circuit-class restrictions are total on valid instances.**
 Given an encoded Boolean circuit with `n < m`, whose every output bit is computed by a
 circuit in `𝒞`, `𝒞`-Avoid has an `m`-bit answer different from every circuit output.
@@ -84,11 +128,19 @@ Empty); O. Korten, "The Hardest Explicit Construction", FOCS 2021, arXiv:2106.00
 Definition 3; H. Ren, R. Santhanam and Z. Wang, "On the Range Avoidance Problem for
 Circuits", FOCS 2022, ECCC TR22-048, Problem 1.1, Section 1.1 (Question 1.3) and
 Section 1.3.3. -/
-public theorem_wanted range_avoidance_total {σ : Signature.{0}}
+public theorem range_avoidance_total {σ : Signature.{0}}
     (ι : Interpretation σ Bool) (𝒞 : CircuitClass σ)
     [BitstringEncoding (AvoidInstance σ)] (s : List Bool) (I : AvoidInstance σ)
     (hdecode : bitDecode s = some I) (hstretch : I.n < I.m)
     (hclass : OutputsIn ι 𝒞 I.circuit) :
-    ∃ y : List Bool, classAvoid ι 𝒞 s y = true
+    ∃ y : List Bool, classAvoid ι 𝒞 s y = true := by
+  classical
+  obtain ⟨y, hy⟩ := exists_validAnswer ι I hstretch
+  refine ⟨y, ?_⟩
+  have hunfold : classAvoid ι 𝒞 s y
+      = decide (I.n < I.m ∧ OutputsIn ι 𝒞 I.circuit ∧ ValidAnswer ι I y) := by
+    simp only [classAvoid, hdecode]
+  rw [hunfold, decide_eq_true_eq]
+  exact ⟨hstretch, hclass, hy⟩
 
 end Cslib.RangeAvoidanceWanted
