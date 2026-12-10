@@ -14,7 +14,8 @@ where $\Phi_L$ is the fundamental matrix of $-L$. Assume (Assumption 1 (a)-(b) o
 
 ## Depends on
 
-- [Mean-field equations with a Gaussian effective interaction process](mean-field-equations-with-a-gaussian-effective-interaction-process.md)
+- [Gaussian effective interaction process](gaussian-effective-interaction-process.md)
+- [Mean-field limit of the simple model](mean-field-limit-of-the-simple-model.md)
 
 ## Expansion
 

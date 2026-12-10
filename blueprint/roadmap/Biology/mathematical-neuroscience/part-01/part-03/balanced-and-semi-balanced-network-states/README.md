@@ -4,4 +4,6 @@ In large recurrent networks of excitatory and inhibitory populations with strong
 
 - [Dale's law](dales-law.md)
 - [Breakdown of the classical balanced state](breakdown-of-the-classical-balanced-state.md)
-- [Semi-balanced state as a rectified fixed-point problem](semi-balanced-state-as-a-rectified-fixed-point-problem.md)
+- [Semi-balanced states as rectified fixed points](semi-balanced-states-as-rectified-fixed-points.md)
+- [Scale invariance of the semi-balance equation](scale-invariance-of-the-semi-balance-equation.md)
+- [Bounded rates imply semi-balance](bounded-rates-imply-semi-balance.md)
