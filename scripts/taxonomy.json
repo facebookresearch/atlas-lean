@@ -3298,6 +3298,7 @@
   "CSLibExt/Computability/Automata/NA/GeneralizedBuchi": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Generalized Büchi automata"},
   "CSLibExt/Computability/Automata/NA/Parity": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
   "CSLibExt/Computability/Automata/NA/ParitySeparator": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
+  "CSLibExt/Computability/Automata/MeanPayoffMode": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Weighted and counter omega-automata"},
   "CSLibExt/Computability/Automata/NA/PlainProduct": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Boolean closure of Büchi automata"},
   "CSLibExt/Computability/Automata/NA/RabinStreett": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},
   "CSLibExt/Computability/Automata/PDA/Basic": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Pushdown automata"},

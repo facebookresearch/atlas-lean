@@ -509,22 +509,23 @@ end Support
 section Payoff
 
 open MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator (cesaroMean)
-open Cslib.Games (meanPayoffInf meanPayoffSup)
+open Cslib.Automata.MeanPayoff (Mode)
 
 variable {Player State Act : Type u}
 
 /-- The limit-average payoff is the lower mean payoff of the reward sequence. -/
 private theorem limitAveragePayoff_eq (G : ConcurrentGame Player State Act) (i : Player)
     (states : ℕ → State) :
-    limitAveragePayoff G i states = meanPayoffInf fun n => (G.reward i (states n) : ℝ) := by
-  unfold limitAveragePayoff meanPayoffInf
+    limitAveragePayoff G i states = Mode.eval .limInfAvg fun n => (G.reward i (states n) : ℝ) := by
+  unfold limitAveragePayoff
+  simp only [Mode.eval]
   rw [← Filter.liminf_nat_add _ 1]
   congr 1
   funext n
   simp [cesaroMean]
 
 private theorem meanPayoffInf_bounds {ρ : ℕ → ℝ} {R : ℝ} (h : ∀ n, |ρ n| ≤ R) :
-    ((-R : ℝ) : EReal) ≤ meanPayoffInf ρ ∧ meanPayoffInf ρ ≤ (R : EReal) := by
+    ((-R : ℝ) : EReal) ≤ Mode.eval .limInfAvg ρ ∧ Mode.eval .limInfAvg ρ ≤ (R : EReal) := by
   have hb : ∀ n, -R ≤ cesaroMean ρ n ∧ cesaroMean ρ n ≤ R := by
     intro n
     have hp : (0 : ℝ) < (n : ℝ) + 1 := by positivity
@@ -538,10 +539,10 @@ private theorem meanPayoffInf_bounds {ρ : ℕ → ℝ} {R : ℝ} (h : ∀ n, |�
     constructor
     · rw [le_div_iff₀ hp]; linarith
     · rw [div_le_iff₀ hp]; linarith
-  have h₁ : ((-R : ℝ) : EReal) ≤ meanPayoffInf ρ :=
+  have h₁ : ((-R : ℝ) : EReal) ≤ Mode.eval .limInfAvg ρ :=
     Filter.le_liminf_of_le (h := Filter.Eventually.of_forall fun n =>
       EReal.coe_le_coe_iff.mpr (hb n).1)
-  have h₂ : meanPayoffSup ρ ≤ (R : EReal) :=
+  have h₂ : Mode.eval .limSupAvg ρ ≤ (R : EReal) :=
     Filter.limsup_le_of_le (h := Filter.Eventually.of_forall fun n =>
       EReal.coe_le_coe_iff.mpr (hb n).2)
   exact ⟨h₁, (Cslib.Games.meanPayoffInf_le_meanPayoffSup ρ).trans h₂⟩
@@ -628,7 +629,7 @@ private theorem integral_le_of_ae_le {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
 
 section Equilibrium
 
-open Cslib.Games (meanPayoffInf meanPayoffSup)
+open Cslib.Automata.MeanPayoff (Mode)
 
 variable {Player State Act : Type u} (G : ConcurrentGame Player State Act) (hTB : IsTurnBased G)
 
@@ -660,9 +661,9 @@ private structure Data where
   hσ : ∀ i, Cslib.Games.Arena.IsPositional (σA i)
   hτ : ∀ i, Cslib.Games.Arena.IsPositional (τA i)
   hlow : ∀ i (π : (arena G hTB i).Play), Cslib.Games.Arena.Consistent (σA i) π →
-    (val i π.start : EReal) ≤ meanPayoffInf fun n => (G.reward i (π.edges n).1.1 : ℝ)
+    (val i π.start : EReal) ≤ Mode.eval .limInfAvg fun n => (G.reward i (π.edges n).1.1 : ℝ)
   hup : ∀ i (π : (arena G hTB i).Play), Cslib.Games.Arena.Consistent (τA i) π →
-    meanPayoffSup (fun n => (G.reward i (π.edges n).1.1 : ℝ)) ≤ val i π.start
+    Mode.eval .limSupAvg (fun n => (G.reward i (π.edges n).1.1 : ℝ)) ≤ val i π.start
 
 private theorem nonempty_data [Finite Player] [Finite State] [Finite Act] :
     Nonempty (Data G hTB) := by
@@ -804,7 +805,7 @@ end Equilibrium
 
 section Analysis
 
-open Cslib.Games (meanPayoffInf meanPayoffSup)
+open Cslib.Automata.MeanPayoff (Mode)
 
 variable {Player State Act : Type u} [DecidableEq Player] {G : ConcurrentGame Player State Act}
   {hTB : IsTurnBased G}
@@ -910,7 +911,7 @@ private theorem payoff_le_of_deviation [Finite Player] [Finite State] [Finite Ac
     change trajStates x (0 + (t0 + 1)) = _
     rw [Nat.zero_add]
   rw [hdevstart] at hdev
-  have hdev' : meanPayoffSup (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ)) ≤
+  have hdev' : Mode.eval .limSupAvg (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ)) ≤
       (D.val i (trajStates x (t0 + 1)) : EReal) := hdev
   -- the deviating edge, out of a state of `i`
   let estar : (arena G hTB i).Edge :=
@@ -951,19 +952,19 @@ private theorem payoff_le_of_deviation [Finite Player] [Finite State] [Finite Ac
     rw [Nat.zero_add]
   rw [hmpstart] at hmain
   have hmain' : (D.val i (mainState D s0 t0) : EReal) ≤
-      meanPayoffInf (fun t => (G.reward i (mainState D s0 (t + t0)) : ℝ)) := hmain
+      Mode.eval .limInfAvg (fun t => (G.reward i (mainState D s0 (t + t0)) : ℝ)) := hmain
   -- the chain of inequalities
   rw [limitAveragePayoff_eq, limitAveragePayoff_eq,
     ← Cslib.Games.meanPayoffInf_shift (fun n => (G.reward i (trajStates x n) : ℝ)) (t0 + 1),
     ← Cslib.Games.meanPayoffInf_shift (fun n => (G.reward i (mainState D s0 n) : ℝ)) t0]
-  calc meanPayoffInf (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ))
-      ≤ meanPayoffSup (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ)) :=
+  calc Mode.eval .limInfAvg (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ))
+      ≤ Mode.eval .limSupAvg (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ)) :=
         Cslib.Games.meanPayoffInf_le_meanPayoffSup _
     _ ≤ (D.val i (trajStates x (t0 + 1)) : EReal) := hdev'
     _ ≤ (D.val i (mainState D s0 t0) : EReal) := by
         rw [← htarget]
         exact EReal.coe_le_coe_iff.mpr hval
-    _ ≤ meanPayoffInf (fun t => (G.reward i (mainState D s0 (t + t0)) : ℝ)) := hmain'
+    _ ≤ Mode.eval .limInfAvg (fun t => (G.reward i (mainState D s0 (t + t0)) : ℝ)) := hmain'
 
 end Analysis
 
