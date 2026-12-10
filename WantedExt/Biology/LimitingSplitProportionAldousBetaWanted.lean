@@ -11,7 +11,6 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Beta
-import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
@@ -21,11 +20,11 @@ open MeasureTheory ProbabilityTheory Filter
 
 /-- **Limiting root-split proportion in Aldous's beta-splitting model.**
 For every real `β > -1`, the root of an `n`-leaf tree, `n ≥ 2`, splits into
-subtrees of sizes `Lₙ` and `n - Lₙ`, with `Lₙ - 1` distributed as
-`BetaBinomial(n - 2, β + 1, β + 1)` (`hsplit`). Equivalently, on
-`1 ≤ i ≤ n - 1`, its mass is
-`Γ(β + i) Γ(β + n - i) / (aₙ(β) Γ(i) Γ(n - i))`, where `aₙ(β)` normalizes
-the masses; outside this support the mass is zero.
+subtrees of sizes `Lₙ` and `n - Lₙ`, with Aldous's split law (`hsplit`): on
+`1 ≤ i ≤ n - 1`, the mass of `Lₙ = i` is
+`BetaBinomial(n, β + 1, β + 1)(i) / (1 - 2 BetaBinomial(n, β + 1, β + 1)(0))`,
+that is `Γ(β + i + 1) Γ(β + n - i + 1) / (aₙ(β) Γ(i + 1) Γ(n - i + 1))`, where
+`aₙ(β)` normalizes the masses; outside this support the mass is zero.
 
 Then `Lₙ / n` converges in distribution to the identity random variable under
 `Beta(β + 1, β + 1)`. Its density on `0 < x < 1` is
@@ -34,11 +33,13 @@ The probability spaces and measurability of the leaf counts explicitly supply
 the usual random-variable conditions; no coupling between tree sizes is required.
 The split-law hypothesis applies only to `n ≥ 2`.
 
-Sources: K. Bartoszek, "Limit distribution of the quartet balance index for
-Aldous's (β ≥ 0)-model", Applicationes Mathematicae 47 (2020), 29–44,
+Sources: D. Aldous, "Probability distributions on cladograms", in *Random Discrete
+Structures*, IMA Vol. Math. Appl. 76, Springer (1996), 1–18, for the split law and
+Lemma 3 (the limit);
+K. Bartoszek, "Limit distribution of the quartet balance index for Aldous's
+(β ≥ 0)-model", Applicationes Mathematicae 47 (2020), 29–44,
 https://doi.org/10.4064/am2385-6-2019; arXiv:1803.02136v3 (2019),
-https://doi.org/10.48550/arXiv.1803.02136, Eqs. (1)–(3) and Lemma 2.1,
-restating Lemma 3 of D. Aldous, "Probability distributions on cladograms" (1996).
+https://doi.org/10.48550/arXiv.1803.02136, Lemma 2.1, restating that limit.
 The split-proportion limit holds for the full range `β > -1`. -/
 public theorem_wanted tendsto_splitProportion_aldousBeta
     (β : ℝ) (hβ : -1 < β)
@@ -49,10 +50,11 @@ public theorem_wanted tendsto_splitProportion_aldousBeta
     (hsplit : ∀ n : ℕ, 2 ≤ n → ∀ i : ℕ,
       (P n).real ((L n) ⁻¹' {i}) =
         if 1 ≤ i ∧ i ≤ n - 1 then
-          betaBinomialPMF (n - 2) (β + 1) (β + 1) (i - 1)
+          betaBinomialPMF n (β + 1) (β + 1) i /
+            (1 - 2 * betaBinomialPMF n (β + 1) (β + 1) 0)
         else 0) :
     letI : IsProbabilityMeasure (betaMeasure (β + 1) (β + 1)) :=
-      isProbabilityMeasureBeta (by linarith) (by linarith)
+      isProbabilityMeasureBeta (neg_lt_iff_pos_add.mp hβ) (neg_lt_iff_pos_add.mp hβ)
     TendstoInDistribution (fun n ω => (L n ω : ℝ) / (n : ℝ)) atTop
         (fun x : ℝ => x) P (betaMeasure (β + 1) (β + 1))
       ∧ ∀ x : ℝ, 0 < x → x < 1 →
