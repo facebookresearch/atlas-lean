@@ -1,7 +1,5 @@
 # Heat semigroup and restart
 
-- [Heat evolution on an insulated interval](insulated-interval/README.md)
-
 - [Heat Solution semigroup of exp growth](heat-solution-semigroup-of-exp-growth.md)
 - [Heat Solution interval Integral of exp growth](heat-solution-interval-integral-of-exp-g.md)
 - [Heat Solution heat Duhamel](heat-solution-heat-duhamel.md)

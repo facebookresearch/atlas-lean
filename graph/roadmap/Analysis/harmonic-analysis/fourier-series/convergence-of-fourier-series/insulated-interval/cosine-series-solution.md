@@ -1,6 +1,6 @@
 # Cosine-series solution of the insulated heat problem
 
-Let a wire of length $L>0$ have constant diffusivity $\kappa>0$. Suppose that its initial temperature $f$ is represented at each $0<x<L$ by its cosine series, with coefficients $a_n$ and wavenumbers $q_n=n\pi/L$:
+Let a wire of length $L>0$ have constant diffusivity $\kappa>0$. Let $f:[0,L]\to\mathbb R$ have cosine coefficients $a_n$ as in the definition of $U_f$. Assume its cosine series represents $f$ at every interior point, that is, for $0<x<L$ and $q_n=n\pi/L$,
 
 $$
 f(x)=\frac{a_0}{2}+\sum_{n=1}^{\infty}a_n\cos(q_n x).
@@ -16,10 +16,11 @@ The cosine-series temperature field $U_f$ solves the heat equation $u_t=\kappa u
 ## Proof depends on
 
 - [Separated cosine modes for insulated heat flow](separated-cosine-modes.md)
+- [Interchange of limits and derivatives on a closed interval](../../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-within-at-of-tendsto-uniformly.md): applies to partial sums once the requisite uniform convergence of derivatives is established.
 
 ## Expansion
 
-Justify passing from finite superposition to the infinite cosine series and differentiating it for positive times in the construction of Lebl, §4.6.3, p. 239.
+Attach the estimates for the differentiated partial sums that justify the infinite superposition at positive times in Lebl, §4.6.3, p. 239.
 
 ## Sources
 
