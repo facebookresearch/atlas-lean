@@ -36,9 +36,10 @@ private abbrev blocks (a b c : ℕ) :=
 /-- **Membership for three specified runs.** For $a,b,c\in\mathbb N$, the word $0^a1^b0^c$
 qualifies if and only if $b=0$ or $c=ab$. In the first case the two zero runs are indistinguishable.
 
-Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-28 December 2018, Lecture 3 (Spring 2018), Exercise 3(t), p. 22 (PDF p. 57): membership criterion
-for the specified language, including empty runs. -/
+Source: Jeff Erickson,
+[*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
+28 December 2018, Lecture 3, Exercise 3(t), p. 22 (PDF p. 57). The exercise gives the language and
+asks for nonregularity. The membership criterion for three specified runs is proved here. -/
 theorem mem_threeBlockProduct_iff {a b c : ℕ} :
     List.replicate a false ++ List.replicate b true ++ List.replicate c false ∈ threeBlockProduct ↔
       b = 0 ∨ c = a * b := by
