@@ -102,6 +102,36 @@ private theorem projectedTerm_eq_zero (p q : ℕ) (r : Fin (p + q + 1)) (s : Shu
   simp only [shuffleSummand, Category.assoc, hι, Preadditive.zsmul_comp,
     tensorHom_comp_tensorHom_assoc, hfaces, zero_comp, smul_zero, comp_zero]
 
+open Classical in
+/-- Only the block shuffle at the distinguished cut contributes to each projected term. -/
+public theorem ProjectedShuffleAlexanderWhitneyTermIdentity (p q : ℕ) :
+  let distinguishedCut : Fin (p + q + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
+  ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
+    projectedShuffleAlexanderWhitneyTerm X Y p q s r =
+      if r = distinguishedCut ∧ s = Shuffle.blockShuffle p q then
+        (HomologicalComplex.ιTensorObj
+            ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
+            ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
+            p q (p + q) rfl ≫
+          (HomologicalComplex.tensorHom
+            (K₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
+            (K₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
+            (L₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
+            (L₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
+            (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _)
+            (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _)).f (p + q))
+      else 0 :=
+  projectedShuffleAlexanderWhitneyTermIdentity_of_vanishing X Y p q
+    (projectedTerm_eq_zero X Y p q) (ProjectedDistinguishedTermIdentity X Y p q)
+
+/-- Every projected term away from the block shuffle at the distinguished cut vanishes. -/
+public theorem ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
+  let distinguishedCut : Fin (p + q + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
+  ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
+    r ≠ distinguishedCut ∨ s ≠ Shuffle.blockShuffle p q →
+      projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0 :=
+  fun r s h => projectedTerm_eq_zero X Y p q r s h
+
 /-- At each bidegree, the projected sum equals the normalized summand at its cut. -/
 public theorem ProjectedShuffleAlexanderWhitneyBidegreeIdentity (p q : ℕ) :
   let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩

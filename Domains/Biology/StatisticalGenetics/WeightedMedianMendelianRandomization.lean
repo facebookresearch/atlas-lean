@@ -13,33 +13,13 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
-# Weighted median Mendelian randomization estimator
+# The weighted median Mendelian randomization estimator
 
-For `J = n + 1` genetic variants with ratio estimates `β̂_j` ordered by a permutation `σ` and
-weights `w_j`, the weighted median estimator of Bowden, Davey Smith, Haycock and Burgess (2016)
-places the `j`-th ordered estimate at the midpoint percentile `s_j - w_j / 2`, where `s_j` is the
-cumulative weight up to and including it, interpolates linearly between these knots, and reads off
-the value at the percentile `1/2`.
-
-## Main definitions
-
-* `cumulativeWeight`, `midpointPercentile`: the cumulative weights and midpoint percentiles.
-* `normalizedIVWWeight`: the normalized inverse-variance weights.
-* `weightedMedianInterpolant`: the linear interpolation of the ordered estimates.
-* `weightedMedianMREstimator`: the interpolated weighted median estimator.
-
-## Implementation notes
-
-The definitions keep the names, the namespace and the docstrings they had in
+Cumulative weights, midpoint percentiles, the interpolant through the ordered ratio estimates at
+their midpoint percentiles, and the weighted median estimator, its value at `1/2`, of Bowden,
+Davey Smith, Haycock and Burgess (2016). These keep the names they had in
 `WantedExt.Biology.StatisticalGenetics.WeightedMedianMendelianRandomizationWanted`, which states
-their specification.
-
-## References
-
-* J. Bowden, G. Davey Smith, P. C. Haycock and S. Burgess, *Consistent Estimation in Mendelian
-  Randomization with Some Invalid Instruments Using a Weighted Median Estimator*, Genetic
-  Epidemiology 40 (2016), 304–314, doi:10.1002/gepi.21965, PMC4849733: Methods, "Weighted Median
-  Estimator".
+their properties and re-exports this module.
 -/
 
 @[expose] public section
@@ -47,7 +27,7 @@ their specification.
 namespace WantedExt.Biology.StatisticalGenetics.WeightedMedianMendelianRandomizationWanted
 
 open scoped BigOperators
-open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimate ivwWeight)
+open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimate)
 
 /-- The sum of the weights `w k` over the zero-based indices `k ≤ j`. -/
 noncomputable def cumulativeWeight {J : ℕ} (w : Fin J → ℝ) (j : Fin J) : ℝ :=
@@ -59,12 +39,6 @@ Burgess (2016) place the `j`-th ordered ratio estimate at the percentile `100 (s
 this is that value divided by 100. -/
 noncomputable def midpointPercentile {J : ℕ} (w : Fin J → ℝ) (j : Fin J) : ℝ :=
   cumulativeWeight w j - w j / 2
-
-/-- The normalized inverse-variance weight of variant `j`: its inverse-variance weight
-`ivwWeight bX se j` divided by the total `∑ k, ivwWeight bX se k` over all variants (the
-standardized weights `w_j = w'_j / ∑_j w'_j` of Bowden, Davey Smith, Haycock and Burgess, 2016). -/
-noncomputable def normalizedIVWWeight {J : ℕ} (bX se : Fin J → ℝ) (j : Fin J) : ℝ :=
-  ivwWeight bX se j / ∑ k, ivwWeight bX se k
 
 /-- When the weights are positive, linear interpolation at the midpoint percentiles of `n + 1`
 ordered estimates, extended constantly beyond the endpoint knots. For `n = 0`, this is the
