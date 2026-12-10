@@ -10,6 +10,8 @@ module
 
 import Domains.Biology.PopulationGenetics.InteractingTrajectories.Algorithm
 import Domains.Biology.PopulationGenetics.InteractingTrajectories.Kinks
+import Domains.Biology.PopulationGenetics.InteractingTrajectories.Poisson
+import Domains.Biology.PopulationGenetics.InteractingTrajectories.Slopes
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 
@@ -21,6 +23,10 @@ import Mathlib.Tactic.NormNum
 * The list of births `[(0, 1), (1/2, 2)]` is ordered. The residency computation costs at most
   `3 · 2 + 2 = 8` units on it and its residencies represent the resident type at all times
   `s ≥ 0`; the slopes lie in `(-4, 2]`, and there are at most `(3 · 2 - 1)(2 + 1) = 15` kinks.
+* `slopeAt [(0, 1), (1, -1)]` is `1` at `1/2` and `-1` at `2`; `allSlopes []` returns `[[(0, 0)]]`
+  at a cost of `1` unit.
+* For any interarrival times `G`, slopes `A` and outcome `ω`, `pitBirth G ω 0 = 0` and
+  `pitRenewalTime G A 0 ω = 0`.
 -/
 
 namespace DomainsTest.Biology.PopulationGenetics.InteractingTrajectories
@@ -65,5 +71,26 @@ example {i : ℕ} (hi : i ≤ 2) {s : ℝ} (hs : 0 ≤ s) :
 
 example : kinkCount 2 (inT β₀) (inA β₀) ≤ 15 :=
   kinkCount_le ordered_β₀ slopes_β₀
+
+example : slopeAt [(0, 1), (1, -1)] (1 / 2) = 1 := by norm_num [slopeAt]
+
+example : slopeAt [(0, 1), (1, -1)] 2 = -1 := by norm_num [slopeAt]
+
+-- `walkSlopes` is unfolded once: its equation lemma recurs inside its own body, so `simp` with it
+-- does not terminate.
+set_option linter.unusedSimpArgs false in
+example : (allSlopes []).ret = [[(0, 0)]] ∧ (allSlopes []).time = 1 := by
+  have h0 : (default : HalfLine) = ⟨0, 0, 0, 1⟩ := rfl
+  simp [allSlopes, residencies, residencyLoop, slopesLoop, advanceResidency, h0,
+    Cslib.Algorithms.Lean.TimeM.ret_bind, Cslib.Algorithms.Lean.TimeM.time_bind]
+  unfold walkSlopes
+  simp [h0, Cslib.Algorithms.Lean.TimeM.ret_bind, Cslib.Algorithms.Lean.TimeM.time_bind,
+    Cslib.Algorithms.Lean.TimeM.time_tick]
+
+example {Ω : Type*} (G : ℕ → Ω → ℝ) (ω : Ω) : pitBirth G ω 0 = 0 := by
+  simp [pitBirth, ProbabilityTheory.PoissonProcess.arrivalTime]
+
+example {Ω : Type*} (G A : ℕ → Ω → ℝ) (ω : Ω) : pitRenewalTime G A 0 ω = 0 := by
+  simp [pitRenewalTime]
 
 end DomainsTest.Biology.PopulationGenetics.InteractingTrajectories
