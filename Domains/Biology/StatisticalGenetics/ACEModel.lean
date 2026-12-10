@@ -22,10 +22,11 @@ import Mathlib.Tactic.Ring
 In the ACE model the phenotype of a member $j$ of a family is $y_j = a A_j + c C + e E_j$:
 $A_j$ is the additive genetic value, $C$ the environment shared by the family, $E_j$ the
 nonshared environment, measurement error included, all standard normal, and the genetic values,
-the shared environment and the nonshared environments are mutually independent. The genetic values of two members have correlation $\rho$: $1$ for monozygotic
-twins and $\frac12$ for dizygotic twins and full siblings. This module defines the model for a
-pair of relatives (`IsACEModel`), computes the variances and the correlation of the phenotypes,
-and identifies $a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic pairs.
+the shared environment and the nonshared environments are mutually independent. The genetic
+values of two members have correlation $\rho$: $1$ for monozygotic twins and $\frac12$ for
+dizygotic twins and full siblings. This module defines the model for a pair of relatives
+(`IsACEModel`), computes the variances and the correlation of the phenotypes, and identifies
+$a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic pairs.
 
 ## Main definitions
 
