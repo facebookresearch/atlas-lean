@@ -34,7 +34,8 @@ namespace MathlibExt.Combinatorics.ErdosProblem948Wanted
 /-- Erdős Problem #948 (EP-948) [Erdős Problems]: existence of a bound `f`
 and a number of colors `k` such that every `k`-coloring of the integers
 admits a strictly increasing integer sequence `a` with `a n < f n` for
-infinitely many `n` whose finite sums miss at least one color. -/
+infinitely many `n` whose finite sums miss at least one color.
+UnsolvedMath record `EP-948`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 def Statement : Prop :=
   ∃ (k : ℕ), 0 < k ∧ ∃ (f : ℕ → ℤ), ∀ (c : ℤ → Fin k),
     ∃ (a : ℕ → ℤ), StrictMono a ∧ Set.Infinite { n : ℕ | a n < f n } ∧

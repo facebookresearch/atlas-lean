@@ -67,7 +67,10 @@ private theorem count_one_eq_zero_of_sum (s : Multiset ℕ) (q c : ℕ) (hc : c 
   have hle' := Nat.le_of_dvd hpos hq
   omega
 
-private theorem exists_factorization_of_perfect : ∀ (n : ℕ) (β : Multiset ℕ),
+-- Every perfect partition of `n` is MacMahon's partition of an ordered factorization of `n + 1`
+-- into factors at least `2` (the surjectivity of MacMahon's bijection, display (1) of Munagi's
+-- paper).
+theorem exists_factorization_of_perfect : ∀ (n : ℕ) (β : Multiset ℕ),
     IsPerfectPartition n β →
     ∃ as : List ℕ, (∀ a ∈ as, 2 ≤ a) ∧ as.prod = n + 1 ∧
       perfectPartitionOfFactorization as = β := by
