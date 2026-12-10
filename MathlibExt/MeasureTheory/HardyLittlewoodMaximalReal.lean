@@ -86,9 +86,9 @@ theorem exists_subset_pairwiseDisjoint_ball_subset_ball_three_mul {α ι : Type*
 
 /-- **Vitali covering lemma for finitely many intervals.** Let $n \in \mathbb{N}$ and let
 $I_k = (a_k, b_k)$, $k = 1, \ldots, n$, be bounded open intervals of $\mathbb{R}$ with
-$a_k < b_k$. For each $k$ let $3 * I_k = (2a_k - b_k, 2b_k - a_k)$ be the open interval with the
-same center as $I_k$ and three times its length. Then there is a set $u$ of indices such that
-the intervals $I_k$, $k \in u$, are pairwise disjoint and
+$a_k < b_k$. Tripling gives $3 * I_k = (2a_k - b_k, 2b_k - a_k)$, preserving the midpoint.
+There is a set $u$ of indices such that the intervals $I_k$, $k \in u$, are pairwise disjoint and
+
 $$I_1 \cup \cdots \cup I_n \subseteq \bigcup_{k \in u} 3 * I_k.$$
 
 S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, result 4.4 (§4A,
@@ -116,14 +116,14 @@ theorem exists_pairwiseDisjoint_Ioo_subset_iUnion_Ioo {n : ℕ} (a b : Fin n →
 
 /-- **Hardy–Littlewood maximal function.** For $h : \mathbb{R} \to \mathbb{R}$, the
 Hardy–Littlewood maximal function $h^* : \mathbb{R} \to [0, \infty]$ is
-$$h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|,$$
-the supremum over all bounded intervals centered at $b$ of the average of $|h|$ on the interval,
-where the integral is the Lebesgue integral of $|h|$ over $(b - t, b + t)$, a value in
-$[0, \infty]$. The definition is made for every function $h$ (for a function that is not
-measurable, the integral is the lower Lebesgue integral).
 
-S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, definition 4.6
-(§4A, p. 104), for Lebesgue measurable $h$. -/
+$$h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|.$$
+
+Here the integral is taken over the open interval $(b-t,b+t)$. Axler's Definition 4.6
+(§4A, p. 104) treats Lebesgue measurable $h$; the extension to arbitrary $h$ via the lower
+integral is derived here.
+
+S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020. -/
 noncomputable def hlMaximal (h : ℝ → ℝ) (b : ℝ) : ℝ≥0∞ :=
   ⨆ (t : ℝ) (_ : 0 < t), ENNReal.ofReal (2 * t)⁻¹ * ∫⁻ y in Ioo (b - t) (b + t), ‖h y‖ₑ
 
@@ -137,9 +137,11 @@ function $h : \mathbb{R} \to \mathbb{R}$ and every $c \in [0, \infty]$, the set
 $\{b \in \mathbb{R} : h^*(b) > c\}$ is open, where $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$.
 
-S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020, §4A, the remark after
-Example 4.7 (p. 104; proved in Exercise 9 of §4A, p. 106), stated there for Lebesgue
-measurable $h$ and real $c$. -/
+The form for arbitrary $h$ and $c \in [0,\infty]$ is derived here. The remark after Example 4.7
+(§4A, p. 104) of S. Axler, *Measure, Integration & Real Analysis*, GTM 282, Springer, 2020,
+concerns Lebesgue measurable $h$ and real $c$; this is the result asked in Exercise 9
+(§4A, p. 106). Negative real thresholds, for which the superlevel set is all of $\mathbb R$,
+are not parameters here; the threshold $c=\infty$ is new. -/
 theorem isOpen_setOf_lt_hlMaximal (h : ℝ → ℝ) (c : ℝ≥0∞) : IsOpen {b | c < hlMaximal h b} := by
   rw [isOpen_iff_mem_nhds]
   intro b hb
@@ -166,7 +168,9 @@ theorem isOpen_setOf_lt_hlMaximal (h : ℝ → ℝ) (c : ℝ≥0∞) : IsOpen {b
 
 /-- **Hardy–Littlewood maximal inequality, for every function.** For every function
 $h : \mathbb{R} \to \mathbb{R}$ and every $c \in [0, \infty]$,
+
 $$c \cdot \lvert \{b \in \mathbb{R} : h^*(b) > c\} \rvert \le 3 \int_{\mathbb{R}} |h|,$$
+
 where $\lvert \cdot \rvert$ is Lebesgue measure, $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$, both sides are computed in
 $[0, \infty]$ with $0 \cdot \infty = 0$, and $\int_{\mathbb{R}} |h|$ is the (lower) Lebesgue
@@ -235,7 +239,9 @@ theorem mul_volume_setOf_lt_hlMaximal_le (h : ℝ → ℝ) (c : ℝ≥0∞) :
 
 /-- **Hardy–Littlewood maximal inequality.** Let $h \in L^1(\mathbb{R})$, that is, $h$ is
 integrable for Lebesgue measure, and let $c > 0$ be a real number. Then
+
 $$\lvert \{b \in \mathbb{R} : h^*(b) > c\} \rvert \le \frac{3}{c} \lVert h \rVert_1,$$
+
 where $\lvert \cdot \rvert$ is Lebesgue measure, $\lVert h \rVert_1 = \int_{\mathbb{R}} |h|$ and
 $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$, with values in $[0, \infty]$.
