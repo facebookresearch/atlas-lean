@@ -138,13 +138,13 @@ of Pharmacokinetics and Pharmacodynamics 39 (2012), 429–451 (PMC3446204, the v
 is defined there for the concentrations `L`, `R`, `RL` of system (1) (Introduction). -/
 def totalTarget (x : Fin 3 → ℝ) : ℝ := x 1 + x 2
 
-/-- **The baseline is an equilibrium without infusion.** For `p : Rates` with `k_f = 0`
-and `k_out ≠ 0`, `field p (baseline p) = 0`.
+/-- **The baseline is an equilibrium without infusion.** For `p : Rates` with $k_f = 0$
+and $k_{out} \ne 0$, `field p (baseline p) = 0`.
 
 Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
-(2012), 429–451 (PMC3446204, the version read), Introduction, (2): for `k_f = 0` the steady state
-of system (1) is `L = 0`, `R = k_in / k_out`, `RL = 0`, stated there for the rate constants of
-system (1). Derived here for any real constants with `k_f = 0` and `k_out ≠ 0`. -/
+(2012), 429–451 (PMC3446204, the version read), Introduction, (2): for $k_f = 0$ the steady
+state of system (1) is $L = 0$, $R = k_{in} / k_{out}$, $RL = 0$, stated there for the rate
+constants of system (1). Derived here for any real constants with $k_f = 0$ and $k_{out} \ne 0$. -/
 theorem field_baseline (p : Rates) (hkf : p.kf = 0) (hkout : p.kout ≠ 0) :
     field p (baseline p) = 0 := by
   funext i
@@ -156,14 +156,15 @@ theorem field_baseline (p : Rates) (hkf : p.kf = 0) (hkout : p.kout ≠ 0) :
   · simp [field, baseline]
 
 /-- **Conservation laws of the TMDD model.** For `p : Rates`, if `x : ℝ → Fin 3 → ℝ` has
-derivative `field p (x t)` at `t`, then at `t` the total ligand `s ↦ x s 0 + x s 2` has derivative
-`k_f - k_e(L) x t 0 - k_e(RL) x t 2` and the total target `s ↦ x s 1 + x s 2` has derivative
-`k_in - k_out x t 1 - k_e(RL) x t 2`.
+derivative `field p (x t)` at $t$, then, writing $x_i(s)$ for `x s i`, at $t$ the total ligand
+$s \mapsto x_0(s) + x_2(s)$ has derivative $k_f - k_{e(L)} x_0(t) - k_{e(RL)} x_2(t)$ and the
+total target $s \mapsto x_1(s) + x_2(s)$ has derivative
+$k_{in} - k_{out} x_1(t) - k_{e(RL)} x_2(t)$.
 
 Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
 (2012), 429–451 (PMC3446204, the version read), Introduction, the conservation laws (4), deduced
-there from system (1) and stated for its rate constants and the concentrations `L`, `R`, `RL`.
-Derived here for any real constants and any map `x` with derivative `field p (x t)` at `t`. -/
+there from system (1) and stated for its rate constants and the concentrations $L$, $R$, $RL$.
+Derived here for any real constants and any map `x` with derivative `field p (x t)` at $t$. -/
 theorem hasDerivAt_totalLigand_totalTarget (p : Rates) {x : ℝ → Fin 3 → ℝ} {t : ℝ}
     (hx : HasDerivAt x (field p (x t)) t) :
     HasDerivAt (fun s => totalLigand (x s)) (p.kf - p.keL * x t 0 - p.keRL * x t 2) t ∧
@@ -214,10 +215,10 @@ private lemma field_nonneg_of_eq_zero (p : Rates) (hkf : 0 ≤ p.kf) (hkon : 0 �
     rw [hi]
     nlinarith [mul_nonneg (mul_nonneg hkon h0) h1]
 
-/-- **Nonnegativity in the TMDD model.** For `p : Rates` with `k_f`, `k_on`, `k_off` and
-`k_in` nonnegative, let `x : ℝ → Fin 3 → ℝ` have derivative `field p (x t)` at every `t` of a
-convex set `I`. If every coordinate of `x t₀` is nonnegative for some `t₀ ∈ I`, then every
-coordinate of `x t` is nonnegative for every `t ∈ I` with `t₀ ≤ t`.
+/-- **Nonnegativity in the TMDD model.** For `p : Rates` with $k_f$, $k_{on}$, $k_{off}$ and
+$k_{in}$ nonnegative, let `x : ℝ → Fin 3 → ℝ` have derivative `field p (x t)` at every $t$ of a
+convex set $I$. If every coordinate of $x(t_0)$ is nonnegative for some $t_0 \in I$, then every
+coordinate of $x(t)$ is nonnegative for every $t \in I$ with $t_0 \le t$.
 
 Source: derived here, from the forward invariance of the nonnegative orthant for locally Lipschitz
 fields that are nonnegative on its faces. -/
@@ -228,18 +229,20 @@ theorem nonneg_of_nonneg (p : Rates) (hkf : 0 ≤ p.kf) (hkon : 0 ≤ p.kon) (hk
   MetaMathlibExt.orthant_invariant_of_boundary_nonneg (contDiff_field p).locallyLipschitz
     (field_nonneg_of_eq_zero p hkf hkon hkoff hkin) hI hx ht₀ h₀
 
-/-- **Total ligand after a bolus dose.** For `p : Rates` with `k_f = 0` and `k_on`, `k_off`,
-`k_e(L)`, `k_in`, `k_out` and `k_e(RL)` nonnegative, let `x : ℝ → Fin 3 → ℝ` have derivative
-`field p (x t)` at every `t` of a convex set `I`, and let `x t₀ = (L₀, k_in / k_out, 0)` for some
-`t₀ ∈ I` and `L₀ ≥ 0`. Then `t ↦ x t 0 + x t 2` is antitone on the times `t ∈ I` with `t₀ ≤ t`.
+/-- **Total ligand after a bolus dose.** For `p : Rates` with $k_f = 0$ and $k_{on}$, $k_{off}$,
+$k_{e(L)}$, $k_{in}$, $k_{out}$ and $k_{e(RL)}$ nonnegative, let `x : ℝ → Fin 3 → ℝ` have
+derivative `field p (x t)` at every $t$ of a convex set $I$, and let
+$x(t_0) = (L_0, k_{in} / k_{out}, 0)$, with a quotient by zero read as $0$, for some $t_0 \in I$
+and $L_0 \ge 0$. Then, writing $x_i(t)$ for `x t i`, $t \mapsto x_0(t) + x_2(t)$ is antitone on
+the times $t \in I$ with $t_0 \le t$.
 
 Source: L. A. Peletier and J. Gabrielsson, Journal of Pharmacokinetics and Pharmacodynamics 39
 (2012), 429–451 (PMC3446204, the version read), Appendix 3, proof of Lemma 2: "From the
-conservation law (4) we deduce that `L_tot(t)` is a decreasing function of `t`", stated there for
-the rate constants of system (1) with `k_f = 0` and the initial values `L(0) = L₀ = D / V_c`,
-`R(0) = R₀`, `RL(0) = 0` at time `0` (Introduction, (5)). Derived here for nonnegative constants,
-`L₀ ≥ 0`, any convex set `I` and any `t₀ ∈ I`, with the nonnegativity of `L` and `RL` that it
-uses. -/
+conservation law (4) we deduce that $L_{tot}(t)$ is a decreasing function of $t$", stated there
+for the rate constants of system (1) with $k_f = 0$ and the initial values $L(0) = L_0 = D / V_c$,
+$R(0) = R_0$, $RL(0) = 0$ at time $0$ (Introduction, (5)). Derived here for nonnegative
+constants, $L_0 \ge 0$, any convex set $I$ and any $t_0 \in I$, with the nonnegativity of $L$ and
+$RL$ that it uses. -/
 theorem antitoneOn_totalLigand_of_bolus (p : Rates) (hkf : p.kf = 0) (hkon : 0 ≤ p.kon)
     (hkoff : 0 ≤ p.koff) (hkeL : 0 ≤ p.keL) (hkin : 0 ≤ p.kin) (hkout : 0 ≤ p.kout)
     (hkeRL : 0 ≤ p.keRL) {I : Set ℝ} (hI : Convex ℝ I) {x : ℝ → Fin 3 → ℝ}
