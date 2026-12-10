@@ -16,7 +16,8 @@ The **one-species model** ($\omega_0 = \omega_1 = \omega$, $\sigma_0 < \sigma_1$
 
 ## Depends on
 
-- [Tropical Laplace distribution on the tropical projective torus](tropical-laplace-distribution-on-the-tropical-projective-torus.md)
+- [Normaliser of the tropical Laplace density](normaliser-of-the-tropical-laplace-density.md)
+- [Gamma distance law for homogeneous densities](gamma-distance-law-for-homogeneous-densities.md)
 
 ## Expansion
 

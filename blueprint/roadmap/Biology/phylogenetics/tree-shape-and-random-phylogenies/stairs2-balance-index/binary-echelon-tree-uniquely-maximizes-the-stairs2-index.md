@@ -24,7 +24,9 @@ If $T=(T_1,T_2)$ is maximal, then both $T_1$ and $T_2$ are maximal for their own
 
 ## Depends on
 
-- [Stairs2 index and its root recursion](stairs2-index-and-its-root-recursion.md)
+- [Stairs2 index of a rooted binary tree](stairs2-index-of-a-rooted-binary-tree.md)
+- [Root recursion for the stairs2 index](root-recursion-for-the-stairs2-index.md)
+- [Stairs2 upper bound and balanced maximizers](stairs2-upper-bound-and-balanced-maximizers.md)
 
 ## Sources
 
