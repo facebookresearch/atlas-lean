@@ -84,58 +84,64 @@ open Finset Matrix ProbabilityTheory
 
 namespace Domains.Biology.PopulationGenetics.ShortRepeatSteadyState
 
-/-- **Two-way substitution: rate matrix of one unit.** For reals `μ` and `ν`,
-`unitRate μ ν = !![-μ, μ; ν, -ν]`, a matrix indexed by `Fin 2`.
+/-- **Two-way substitution: rate matrix of one unit.** For reals $\mu$ and $\nu$, `unitRate μ ν`
+is the matrix $Q$ indexed by the states $0$ and $1$ (`Fin 2`) with $Q_{00} = -\mu$,
+$Q_{01} = \mu$, $Q_{10} = \nu$ and $Q_{11} = -\nu$.
 
 Source: introduced here, for the substitutions of R. J. McGinty, D. J. Balick, S. M. Mirkin and
 S. R. Sunyaev, Nature Communications 17 (2026), 93 (PMC12769509, the version read), with the
-state `0` for a non-motif unit `B` and `1` for a motif unit `A`, which have there rate `μ` for the
-lengthening substitution, from `B` to `A`, and rate `ν` for the shortening one, from `A` to `B`
-(Methods, "Analytic modeling of repeat length dynamics", "Short repeat regime"). -/
+state $0$ for a non-motif unit $B$ and $1$ for a motif unit $A$, which have there rate $\mu$ for
+the lengthening substitution, from $B$ to $A$, and rate $\nu$ for the shortening one, from $A$
+to $B$ (Methods, "Analytic modeling of repeat length dynamics", "Short repeat regime"). -/
 def unitRate (μ ν : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![-μ, μ; ν, -ν]
 
-/-- **Two-way substitution: stationary law of one unit.** For reals `μ` and `ν`,
-`unitLaw μ ν = (ν / (μ + ν), μ / (μ + ν))`, with a quotient by `0` read as `0`.
+/-- **Two-way substitution: stationary law of one unit.** For reals $\mu$ and $\nu$,
+`unitLaw μ ν` is the vector $(\nu / (\mu + \nu), \mu / (\mu + \nu))$ indexed by the states $0$
+and $1$, with a quotient by $0$ read as $0$.
 
-Source: introduced here, for the probabilities `p_B = ν / (μ + ν)` of a non-motif unit `B`
-(state `0`) and `p_A = μ / (μ + ν)` of a motif unit `A` (state `1`) of R. J. McGinty,
+Source: introduced here, for the probabilities $p_B = \nu / (\mu + \nu)$ of a non-motif unit $B$
+(state $0$) and $p_A = \mu / (\mu + \nu)$ of a motif unit $A$ (state $1$) of R. J. McGinty,
 D. J. Balick, S. M. Mirkin and S. R. Sunyaev, Nature Communications 17 (2026), 93 (PMC12769509,
-the version read), which are defined there for the substitution rates `μ` and `ν` (Methods,
+the version read), which are defined there for the substitution rates $\mu$ and $\nu$ (Methods,
 "Analytic modeling of repeat length dynamics", "Short repeat regime"). -/
 def unitLaw (μ ν : ℝ) : Fin 2 → ℝ :=
   ![ν / (μ + ν), μ / (μ + ν)]
 
-/-- **Two-way substitution: rate matrix of a sequence.** For reals `μ` and `ν` and `n : ℕ`,
-`seqRate μ ν n` is the matrix indexed by the configurations `σ : Fin n → Fin 2` with entry
-`seqRate μ ν n σ τ = ∑_i ∑_b [τ = Function.update σ i b] unitRate μ ν (σ i) b`, the sum over the
-units `i : Fin n` and the states `b : Fin 2`.
+/-- **Two-way substitution: rate matrix of a sequence.** For reals $\mu$ and $\nu$ and a natural
+number $n$, `seqRate μ ν n` is the matrix indexed by the configurations $\sigma$
+(`Fin n → Fin 2`), which give each of the $n$ units a state $0$ or $1$. Its entry at
+$(\sigma, \tau)$ is the sum, over the units $i$ and the states $b$ such that $\tau$ is $\sigma$
+with the state of unit $i$ replaced by $b$ (`Function.update σ i b`), of the entry of
+`unitRate μ ν` at $(\sigma_i, b)$.
 
 Source: introduced here, for a sequence of units under two-way substitutions alone of
 R. J. McGinty, D. J. Balick, S. M. Mirkin and S. R. Sunyaev, Nature Communications 17 (2026), 93
 (PMC12769509, the version read), which is described there for the whole genome, each unit
-substituted at the rates `μ` and `ν` (Methods, "Analytic modeling of repeat length dynamics",
+substituted at the rates $\mu$ and $\nu$ (Methods, "Analytic modeling of repeat length dynamics",
 "Short repeat regime"). -/
 def seqRate (μ ν : ℝ) (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℝ :=
   fun σ τ => ∑ i, ∑ b, if τ = Function.update σ i b then unitRate μ ν (σ i) b else 0
 
-/-- **Two-way substitution: product law of a sequence.** For reals `μ` and `ν`, `n : ℕ` and a
-configuration `σ : Fin n → Fin 2`, `seqLaw μ ν n σ = ∏_j unitLaw μ ν (σ j)`.
+/-- **Two-way substitution: product law of a sequence.** For reals $\mu$ and $\nu$, a natural
+number $n$ and a configuration $\sigma$ (`Fin n → Fin 2`), `seqLaw μ ν n σ` is the product
+$\prod_j u_{\sigma_j}$ over the $n$ units $j$, where $u$ denotes the vector `unitLaw μ ν`.
 
 Source: introduced here, for the genome "randomly sampled between A and B bases with
-probability `p_A` and `p_B`" of R. J. McGinty, D. J. Balick, S. M. Mirkin and S. R. Sunyaev,
-Nature Communications 17 (2026), 93 (PMC12769509, the version read), which is described there as
-the steady state of the whole genome under two-way substitutions (Methods, "Analytic modeling of
-repeat length dynamics", "Short repeat regime"). -/
+probability $p_A=\mu/(\mu+\nu)$ and $p_B=\nu/(\mu+\nu)$, respectively" of R. J. McGinty,
+D. J. Balick, S. M. Mirkin and S. R. Sunyaev, Nature Communications 17 (2026), 93 (PMC12769509,
+the version read), which is described there as the steady state of the whole genome under
+two-way substitutions (Methods, "Analytic modeling of repeat length dynamics", "Short repeat
+regime"). -/
 def seqLaw (μ ν : ℝ) (n : ℕ) (σ : Fin n → Fin 2) : ℝ :=
   ∏ j, unitLaw μ ν (σ j)
 
-/-- **Tract of exactly `L` motif units.** For `i L n : ℕ` and a configuration
-`σ : Fin n → Fin 2`, `IsTract i L σ` holds when every unit `j` with `i ≤ j ≤ i + L + 1` is in
-state `0` if `j = i` or `j = i + L + 1`, and in state `1` otherwise.
+/-- **Tract of exactly $L$ motif units.** For natural numbers $i$, $L$ and $n$ and a configuration
+$\sigma$ (`Fin n → Fin 2`), `IsTract i L σ` holds when every unit $j$ with $i \le j \le i + L + 1$
+is in state $0$ if $j = i$ or $j = i + L + 1$, and in state $1$ otherwise.
 
-Source: introduced here, for an uninterrupted tract of exactly `L` motif units `A` (state `1`),
-flanked by non-motif units `B` (state `0`), of R. J. McGinty, D. J. Balick, S. M. Mirkin and
+Source: introduced here, for an uninterrupted tract of exactly $L$ motif units $A$ (state $1$),
+flanked by non-motif units $B$ (state $0$), of R. J. McGinty, D. J. Balick, S. M. Mirkin and
 S. R. Sunyaev, Nature Communications 17 (2026), 93 (PMC12769509, the version read), which is
 described there as "a contiguous sequence of A bases that is L bases (or repeated units) long and
 adjacent to a B base on either side" (Supplementary Note, section 3). -/
