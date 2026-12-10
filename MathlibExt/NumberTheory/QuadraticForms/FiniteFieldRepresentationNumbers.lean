@@ -218,9 +218,11 @@ public theorem quadraticForm_representation_number {V : Type*} [AddCommGroup V] 
   have H := all_dimensions hF hn a c
   dsimp only; rw [eqf, H]; simp only [map_mul, hdisc, nu]
 
-/-- **Binary norm fibers over an odd finite field.** For $d\ne0$, the number of solutions of
-$x^2-dy^2=c$ is $q-\chi(d)$ if $c\ne0$ and $q+(q-1)\chi(d)$ if $c=0$. In particular,
-$x^2+y^2=1$ has $q-\chi(-1)$ solutions.
+/-- **Binary norm fibers over an odd finite field.** Let $F$ be a finite field of odd
+characteristic with $q$ elements, and let $\chi$ be its quadratic character. For $d\in F$
+with $d\ne0$ and $c\in F$, the number of pairs $(x,y)\in F^2$ with $x^2-dy^2=c$ is
+$q-\chi(d)$ if $c\ne0$ and $q+(q-1)\chi(d)$ if $c=0$. In particular, $x^2+y^2=1$ has
+$q-\chi(-1)$ solutions in $F^2$.
 
 Source: M. Hubenthal, [*Maximal subspaces of zeros of quadratic forms over finite fields*](https://www.whitman.edu/documents/Academics/Mathematics/hubentjm.pdf),
 §6, Lemma 4, equation (11), p. 13. -/
