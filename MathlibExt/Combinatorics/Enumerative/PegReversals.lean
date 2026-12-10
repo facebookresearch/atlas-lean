@@ -176,8 +176,10 @@ theorem inBall_of_hasPattern {n m : ℕ} {σ : Equiv.Perm (Fin n)} {π : Equiv.P
     {kind : MoveKind} {k : ℕ} (hσ : (dots σ).InBall kind k) (hπ : HasPattern σ π) :
     (dots π).InBall kind k := inBall_of_le ((dots_le_dots_iff σ π).2 hπ) hσ
 
-/-- **Avoidance description of a reversal ball.** An ordinary permutation is within the budget
-exactly when it avoids each excluded permutation all of whose shorter patterns are within it. -/
+/-- **Avoidance description of a reversal ball.** For a move kind (interval or initial reversals)
+and a budget `k`, an ordinary permutation can be sorted by at most `k` reversals of that kind
+exactly when it avoids every permutation that cannot be so sorted while all of its shorter patterns
+can (the basis of the reversal ball). -/
 theorem inBall_iff_avoids_basis {n : ℕ} (kind : MoveKind) (k : ℕ) (σ : Equiv.Perm (Fin n)) :
     (dots σ).InBall kind k ↔ ∀ (m : ℕ) (β : Equiv.Perm (Fin m)),
       (¬ (dots β).InBall kind k ∧ ∀ (j : ℕ) (π : Equiv.Perm (Fin j)),

@@ -59,7 +59,9 @@ def IsLevelConstant₁ {X : Type*} (f : G → X) : Prop :=
     ∀ g s : G, r s ∈ F.fixingSubgroup → f (g * s) = f g
 
 variable {r} in
-/-- Level-constant 1-cochains are closed under addition. -/
+/-- **Sums of level-constant cochains.** If `f, f' : G → X` are level constant for the group
+homomorphism `r : G → Gal(ℚ̄/ℚ)`, where `X` has an addition, then so is their pointwise sum
+`f + f'`. -/
 lemma IsLevelConstant₁.add {X : Type*} [Add X] {f f' : G → X}
     (hf : IsLevelConstant₁ r f) (hf' : IsLevelConstant₁ r f') :
     IsLevelConstant₁ r (f + f') := by
@@ -71,13 +73,15 @@ lemma IsLevelConstant₁.add {X : Type*} [Add X] {f f' : G → X}
   rw [h g s (IntermediateField.fixingSubgroup_antitone le_sup_left hs),
     h' g s (IntermediateField.fixingSubgroup_antitone le_sup_right hs)]
 
-/-- Constant 1-cochains are level constant. -/
+/-- **Constant cochains are level constant.** For every `x : X`, the constant function `G → X` with
+value `x` is level constant for the group homomorphism `r : G → Gal(ℚ̄/ℚ)`. -/
 lemma isLevelConstant₁_const {X : Type*} (x : X) :
     IsLevelConstant₁ r (fun _ : G => x) :=
   ⟨⊥, inferInstance, fun _ _ _ => rfl⟩
 
 variable {r} in
-/-- Level constancy is preserved by postcomposition. -/
+/-- **Postcomposition of a level-constant cochain.** If `f : G → X` is level constant for the group
+homomorphism `r : G → Gal(ℚ̄/ℚ)`, then so is `φ ∘ f` for every function `φ : X → Y`. -/
 lemma IsLevelConstant₁.comp {X Y : Type*} {f : G → X}
     (hf : IsLevelConstant₁ r f) (φ : X → Y) :
     IsLevelConstant₁ r (φ ∘ f) := by

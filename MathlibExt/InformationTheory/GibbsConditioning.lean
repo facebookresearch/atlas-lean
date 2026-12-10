@@ -224,6 +224,17 @@ private theorem exists_lt_forall_le_of_le_dist {Q : α → ℝ} (hQ : ∀ a, 0 <
     linarith
   exact ⟨D P₀, lt_of_le_of_ne hle (Ne.symm hne), fun P hP hPδ => hP₀min ⟨subset_closure hP, hPδ⟩⟩
 
+omit [DecidableEq α] in
+/-- For a finite alphabet `α` and decidable predicates `p`, `q` on length-`n` sequences, the
+`iidProb` of the sequences satisfying `p x ∧ q x` is the sum, over the sequences satisfying `p`,
+of the weight `∏ᵢ Q(xᵢ)` times the indicator of `q x`. -/
+private theorem iidProb_filter_and (Q : α → ℝ) {n : ℕ} (p q : (Fin n → α) → Prop)
+    [DecidablePred p] [DecidablePred q] :
+    iidProb Q (univ.filter fun x => p x ∧ q x) =
+      ∑ x ∈ univ.filter p, (∏ i, Q (x i)) * (if q x then 1 else 0) := by
+  rw [iidProb, ← Finset.filter_filter, Finset.sum_filter]
+  simp only [mul_ite, mul_one, mul_zero]
+
 /-- **Conditional concentration near `P*`.** Under the hypotheses of the main theorem, for every
 `δ > 0` and `ε > 0`, eventually the probability that the empirical distribution lies in `Γ` at
 distance at least `δ` from `P*` is at most `ε` times the probability that it lies in `Γ`. The proof
@@ -261,12 +272,9 @@ private theorem eventually_sum_far_le {Q : α → ℝ} (hQ : ∀ a, 0 < Q a)
     (fun P hP _ _ _ => hr' P hP.1 hP.2)
   have hL : ∑ x ∈ univ.filter (fun x : Fin n → α => empirical (seqType x) ∈ Γ),
         (∏ i, Q (x i)) * (if δ ≤ dist (empirical (seqType x)) Ps then 1 else 0) =
-      iidProb Q (univ.filter fun x : Fin n → α => empirical (seqType x) ∈ Γδ) := by
-    rw [iidProb, Finset.sum_filter, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    by_cases h1 : empirical (seqType x) ∈ Γ <;>
-      by_cases h2 : δ ≤ dist (empirical (seqType x)) Ps <;>
-      simp [hΓδ, h1, h2]
+      iidProb Q (univ.filter fun x : Fin n → α => empirical (seqType x) ∈ Γδ) :=
+    (iidProb_filter_and Q (fun x => empirical (seqType x) ∈ Γ)
+      fun x => δ ≤ dist (empirical (seqType x)) Ps).symm
   rw [hL]
   calc iidProb Q (univ.filter fun x : Fin n → α => empirical (seqType x) ∈ Γδ)
       ≤ ((n : ℝ) + 1) ^ Fintype.card α * exp (-(n : ℝ) * r') := hup
@@ -452,23 +460,10 @@ theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableE
     have hT : ∑ x, F x = den n := by
       simp only [hF, hden, iidProb, Finset.sum_filter]
     have hN : ∑ x, F x * (if ∀ i, x (Fin.castLE hkn i) = y i then 1 else 0) = num n := by
-      simp only [hnum, iidProb, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun x _ => ?_
-      have hiff : (∀ i, x (Fin.castLE hkn i) = y i) ↔
+      have hiff : ∀ x : Fin n → α, (∀ i, x (Fin.castLE hkn i) = y i) ↔
           ∀ i : Fin k, ∀ h : (i : ℕ) < n, x ⟨i, h⟩ = y i :=
-        ⟨fun h i _ => h i, fun h i => h i (lt_of_lt_of_le i.2 hkn)⟩
-      simp only [hF]
-      by_cases hx : empirical (seqType x) ∈ Γ
-      · by_cases hy : ∀ i, x (Fin.castLE hkn i) = y i
-        · have hc : empirical (seqType x) ∈ Γ ∧
-              ∀ i : Fin k, ∀ h : (i : ℕ) < n, x ⟨i, h⟩ = y i := ⟨hx, hiff.mp hy⟩
-          rw [ite_eq_left hc, ite_eq_left hy, ite_eq_left hx, mul_one]
-        · have hc : ¬ (empirical (seqType x) ∈ Γ ∧
-              ∀ i : Fin k, ∀ h : (i : ℕ) < n, x ⟨i, h⟩ = y i) := fun h => hy (hiff.mpr h.2)
-          rw [ite_eq_right hc, ite_eq_right hy, mul_zero]
-      · have hc : ¬ (empirical (seqType x) ∈ Γ ∧
-            ∀ i : Fin k, ∀ h : (i : ℕ) < n, x ⟨i, h⟩ = y i) := fun h => hx h.1
-        rw [ite_eq_right hc, ite_eq_right hx, zero_mul]
+        fun x => ⟨fun h i _ => h i, fun h i => h i (lt_of_lt_of_le i.2 hkn)⟩
+      simp only [hnum, iidProb_filter_and, Finset.sum_filter, hF, hiff, ite_mul, zero_mul]
     have hcount : ∀ x : Fin n → α, ∏ i, ((seqType x : Multiset α).count (y i) : ℝ) =
         (n : ℝ) ^ k * ∏ i, empirical (seqType x) (y i) := by
       intro x

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SplittingAutomorphismSolubleNilpotentKourovka1Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9117a9d00af8cc24304f5cedc194c6dcad3a157a8e84bd62a2eb09669e10d751", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ac90001dc2c06d6d9b8a52a2ca51990208083057436c224604a92e852c9ef105"}
-  ]
-}
