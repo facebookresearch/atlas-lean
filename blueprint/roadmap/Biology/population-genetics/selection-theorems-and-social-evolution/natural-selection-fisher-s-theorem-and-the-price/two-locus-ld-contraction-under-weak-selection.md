@@ -41,6 +41,7 @@ $|D_{t+1}|\le(1-r_0)|D_t|+6\varepsilon$ and summing the finite
 geometric series. If $\varepsilon=0$ the neutral contraction is exact.
 Stronger QLE statements, a slow-manifold formula and positive-recombination
 interference results remain separate objectives, not consequences of this bound.
+See also [Reduction of two-locus linkage disequilibrium to order $s$ under weak selection](reduction-of-two-locus-linkage-disequilibrium-to-order-s.md).
 
 ## Sources
 
