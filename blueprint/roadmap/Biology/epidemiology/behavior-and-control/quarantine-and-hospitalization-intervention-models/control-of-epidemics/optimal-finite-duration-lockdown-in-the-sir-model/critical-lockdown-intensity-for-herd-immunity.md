@@ -15,7 +15,8 @@ Note that $\bar\alpha$ is the value of $\alpha$ for which the trajectory with co
 
 ## Proof depends on
 
-- [Optimal timing of a fixed-duration lockdown for the SIR final size](optimal-timing-of-a-fixed-duration-lockdown.md)
+- [Optimal timing of a fixed-duration SIR lockdown](optimal-timing-of-a-fixed-duration-sir-lockdown.md)
+- [Monotonicity of the optimal SIR lockdown value](monotonicity-of-the-optimal-sir-lockdown-value.md)
 
 ## Expansion
 
