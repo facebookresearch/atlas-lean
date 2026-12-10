@@ -29,7 +29,7 @@ statement_fidelity = true
 branch_prefix = "autoform-work/"
 # Proofs of ready statements cite the tracking issue without taking it on (CONTRIBUTING.md).
 body_lines = ["Part of #6002."]
-blueprint = "blueprint"
+blueprint = "graph"
 # Claim each task at once with a draft pull request (docs/contributing/picking-work.md, "Claim the work you start").
 claim = "draft"
 
