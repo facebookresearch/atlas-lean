@@ -5,7 +5,7 @@ Let $S=\bigoplus_{i\geq0} S_i$ be a commutative graded ring with identity, gener
 ## Depends on
 
 - [Internal grading of a semiring](internal-ring-grading.md)
-- [Integer-graded module over a nonnegatively graded ring](integer-graded-module.md)
+- [Graded Module Cat](../../../../Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/graded-module-cat.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
 
