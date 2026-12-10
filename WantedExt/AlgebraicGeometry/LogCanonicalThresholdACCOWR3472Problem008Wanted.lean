@@ -29,7 +29,7 @@ namespace MathlibExt.AlgebraicGeometry.LogCanonicalThresholdACCOWR3472Problem008
 /-!
 Source: L. Ein (with T. de Fernex and M. Mustaţă), in Kommutative Algebra, Oberwolfach Reports 6
 (2009), no. 22, p. 1182, Theorem 0.1, DOI 10.4171/OWR/2009/22. UnsolvedMath record UM-30001238
-(`OWR-3472-008`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-3472-008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 De Fernex, Ein and Mustaţă recall (Section 2, after de Fernex-Mustaţă, Proposition 3.3) that for `n
 ≥ 1` the source's set `T_n^sm` equals `{lct₀(a) | a ⊆ (x₁, …, xₙ) ⊂ k[x₁, …, xₙ]}`; the statement

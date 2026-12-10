@@ -31,7 +31,7 @@ namespace MathlibExt.Topology.TorusFragmentationNormOWR1319Problem008Wanted
 Source: D. Burago (joint work with S. Ivanov and L. Polterovich), Quasi-norms on groups of geometric
 origin, in Geometric Group Theory, Hyperbolic Dynamics and Symplectic Geometry, Oberwolfach Reports
 3 (2006), no. 33, pp. 2022-2023, Definition 4 and Open Problems, DOI 10.4171/OWR/2006/33.
-UnsolvedMath record UM-30000540 (`OWR-1319-008`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30000540 (`OWR-1319-008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The torus is `Circle × Circle` with Mathlib's smooth structure (model `(𝓡 1).prod (𝓡 1)`);
 diffeomorphisms are `C^∞` (`Diffeomorph ... ∞`). A disc is an open set `U` diffeomorphic to the open

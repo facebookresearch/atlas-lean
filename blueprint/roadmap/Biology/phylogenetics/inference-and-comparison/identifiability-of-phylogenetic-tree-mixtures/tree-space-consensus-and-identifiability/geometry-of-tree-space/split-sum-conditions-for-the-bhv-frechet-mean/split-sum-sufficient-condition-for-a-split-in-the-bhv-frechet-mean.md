@@ -12,14 +12,14 @@ $$\sigma(s,\mathcal T)=\sum_{T\in\mathcal T}|s|_T-\sum_{x\in E(\mathcal T)\cap X
 
 **Remarks.** The condition is not necessary: there are four trees in $\mathbb T_5$ with no split of positive split sum whose mean is not the star tree, and two trees $T_1$ (one split $s_1$ of weight $6$) and $T_2$ (two splits of weights $3,4$, both incompatible with $s_1$) where $\sigma(s_1)=-1$ although the mean is the tree whose only split is $s_1$, of weight $1/2$. Every split of the mean occurs in some input tree, and a split occurring in some trees and compatible with all the others is always in the mean; along a split common to all trees the mean splits into the means of the two sides joined by an edge of averaged weight.
 
-## Depends on
-
-- [Tree space](../../../../../../not-yet-classified/phylogenetic-tree-space/tree-space.md)
-- [BHV distance](../../../../../../not-yet-classified/phylogenetic-tree-space/bhv-dist.md)
-
 ## Expansion
 
 The proof uses the characterization of the Fréchet mean through the translated log map: at the true mean $\mu$, the log-map images of the sample trees must average to $\mu$ in the coordinates of $E(\mu)$ and have non-positive directional sums toward any compatible new split. For each tree, the geodesic from $\mu$ to $T$ has a support $(\mathcal A,\mathcal B)$, and a split of $\mu$ in block $A_j$ is mapped to $-\frac{\|B_j\|}{\|A_j\|}$ times its weight. If $s$ is incompatible with the mean, comparing coordinates shows that the weight of $s$ is outweighed by the norms $\|B_j\|$ of incompatible splits, which are bounded by their weight sums; if $s$ is compatible but absent, the directional-derivative condition gives the non-strict inequality. Together these are the contrapositive of the theorem.
+
+Statement prerequisites:
+
+- [Tree space](../../../../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space.md)
+- [BHV distance](../../../../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/bhv-dist.md)
 
 ## Sources
 

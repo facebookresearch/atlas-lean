@@ -10,14 +10,14 @@ A **rooted triple** $xy|z$ is the binary tree on three leaves in which the path 
 
 **Theorem.** For every internal node $u$ of a binary gene tree $G$, $u$ is a duplication with respect to $S$ if and only if $u$ is triple-inconsistent with $S$. Consequently $\mathrm{Dup}(\mathcal G, S) = \mathrm{Tin}(\mathcal G, S)$ for every $S$, and the GD problem and the triple-inconsistency problem have the same optimal species trees.
 
-## Depends on
-
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
-- [Rooted triplet](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/triplet.md)
-
 ## Expansion
 
 If $u$ with children $v, w$ is not a duplication, then $M(v)$ and $M(w)$ are incomparable in $S$, so for any $ab|c \in \mathrm{Trip}_G(u)$ with $a,b$ below $v$ and $c$ below $w$, the species $a, b$ lie below $M(v)$ and $c$ below $M(w)$, and $S$ displays $ab|c$. Conversely, if $u$ is a duplication with $M(u) = M(v) = x$, pick leaves under the two children of $x$ in $S$ that both descend from $v$; a case analysis on where a third leaf sits produces a triple of $G$ rooted at $u$ whose resolution in $S$ differs. The equivalence turns a mapping-based cost into a statement about which rooted triples the species tree displays, which is the form an integer program can express.
+
+Statement prerequisites:
+
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
+- [Rooted triplet](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/triplet.md)
 
 ## Sources
 

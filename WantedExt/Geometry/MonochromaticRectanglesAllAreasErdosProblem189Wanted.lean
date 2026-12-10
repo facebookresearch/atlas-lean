@@ -25,7 +25,8 @@ namespace MathlibExt.Geometry.MonochromaticRectanglesAllAreasErdosProblem189Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #189, https://www.erdosproblems.com/189 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006756 (`EP-189`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006756 (`EP-189`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A rectangle with vertices `a, b, c, d` (in order) is given by `b - a ⊥ c - b` and `d = a + (c - b)`,
 with area `|ab| |bc|`; rotated rectangles are included. A colouring with `n` colours is a map to

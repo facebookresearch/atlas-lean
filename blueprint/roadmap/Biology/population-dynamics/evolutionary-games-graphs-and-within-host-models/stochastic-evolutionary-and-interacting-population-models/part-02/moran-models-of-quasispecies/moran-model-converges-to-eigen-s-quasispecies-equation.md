@@ -16,10 +16,6 @@ $$\lim_{m\to\infty} P\Big( \sup_{0 \le t \le T} \Big| \frac{1}{m} Z_{\lfloor \la
 
 So Eigen's deterministic quasispecies dynamics is the infinite-population limit of the Moran model in which mutations arise as replication errors, with time measured in units of $\lambda m$ Moran steps.
 
-## Depends on
-
-- [Interior equilibrium of the master-sequence frequency](../../../../eigen-s-quasispecies-error-threshold/master-equilibrium.md)
-
 ## Expansion
 
 The proof applies Kurtz's theorem on the convergence of density-dependent families of Markov chains (stated as Theorem 4.1 of the paper). The rescaled chain $X^m_n = Z_n/m$ has jumps of size $1/m$; its expected increment per step, multiplied by the time scale $\alpha_m = \lambda m$, converges uniformly to the Eigen vector field
@@ -27,6 +23,10 @@ The proof applies Kurtz's theorem on the convergence of density-dependent famili
 $$F_j(x) = \sum_{k} f_k Q_{kj} x_k - x_j \sum_k f_k x_k,$$
 
 because the probability of gaining a type-$j$ individual is $\frac{1}{\lambda m}\sum_k f_k Q_{kj} z_k$ times the probability $1 - z_j/m$ of replacing a non-$j$ individual, and similarly for losses. The second moments of the increments are $O(1/m^2)$ per step, so over $\lambda m T$ steps the fluctuations vanish, and the Lipschitz continuity of $F$ on the simplex gives uniform convergence on $[0,T]$ in probability.
+
+Statement prerequisites:
+
+- [Interior equilibrium of the master-sequence frequency](../../../../eigen-s-quasispecies-error-threshold/master-equilibrium.md)
 
 ## Sources
 
