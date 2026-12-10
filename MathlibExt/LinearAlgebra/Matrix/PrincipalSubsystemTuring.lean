@@ -183,7 +183,7 @@ the diagonal matrix with entries $D_i = \varepsilon$ for $i \ne j$ and $D_j = \d
 
 Eigenvalues are complex eigenvalues of the real matrices.
 
-Source: derived here. A. Anma, K. Sakamoto and T. Yoneda, "Unstable subsystems cause Turing
+Source: Derived here. A. Anma, K. Sakamoto and T. Yoneda, "Unstable subsystems cause Turing
 instability", Kodai Math. J. 35 (2012), 215–247, Section 1, describe Theorem 3 of
 R. A. Satnoianu, M. Menzinger and P. K. Maini, "Turing instabilities in general systems",
 J. Math. Biol. 41 (2000), 493–512 (not read), as a sufficient condition for Turing
