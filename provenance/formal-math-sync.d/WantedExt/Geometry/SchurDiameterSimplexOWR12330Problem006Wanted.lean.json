@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/SchurDiameterSimplexOWR12330Problem006Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b9ce5962d76d67747d3e95ef70da4a0561b2cc508b429b9375c1821ba781d05", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "946617bb10c342bffb6acf75b24b9a3c8336920dde178a9b0c554cb873d8147d"}
-  ]
-}
