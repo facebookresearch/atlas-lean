@@ -1,6 +1,6 @@
 # Outer measure of a Cartesian rectangle
 
-Let $\mu$ be a measure on a measurable space $X$, and let $\nu$ be an s-finite measure on a measurable space $Y$ (a countable sum of finite measures). For arbitrary subsets $A\subseteq X$ and $B\subseteq Y$, $(\mu\times\nu)(A\times B)=\mu(A)\nu(B)$. Measures here are evaluated as outer measures on arbitrary sets; the extended product takes $0\cdot\infty=\infty\cdot0=0$.
+Let $\mu$ be a measure on a measurable space $X$, and let $\nu$ be an s-finite measure on a measurable space $Y$ (a countable sum of finite measures). Here $\mu\times\nu$ is the product measure on the product σ-algebra of $X\times Y$, defined by $(\mu\times\nu)(E)=\int_X\nu(\{y:(x,y)\in E\})\,d\mu(x)$ for $E$ in that σ-algebra. For arbitrary subsets $A\subseteq X$ and $B\subseteq Y$, $(\mu\times\nu)(A\times B)=\mu(A)\nu(B)$. Measures here are evaluated as outer measures on arbitrary sets; the extended product takes $0\cdot\infty=\infty\cdot0=0$.
 
 ## Sources
 

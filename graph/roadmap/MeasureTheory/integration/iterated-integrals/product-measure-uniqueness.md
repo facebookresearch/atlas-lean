@@ -1,6 +1,6 @@
 # Uniqueness from measurable rectangles
 
-Let $\mu$ and $\nu$ be σ-finite measures on measurable spaces $X$ and $Y$, and let $\omega$ be a measure on their product σ-algebra. If $\omega(A\times B)=\mu(A)\nu(B)$ whenever $A$ and $B$ are measurable in their respective spaces, then $\mu\times\nu=\omega$. Products take values in $[0,\infty]$, with zero times infinity equal to zero.
+Let $\mu$ and $\nu$ be σ-finite measures on measurable spaces $X$ and $Y$, and let $\omega$ be a measure on their product σ-algebra. If $\omega(A\times B)=\mu(A)\nu(B)$ whenever $A$ and $B$ are measurable in their respective spaces, then the product measure $\mu\times\nu$ equals $\omega$. Products take values in $[0,\infty]$, with zero times infinity equal to zero.
 
 ## Sources
 
