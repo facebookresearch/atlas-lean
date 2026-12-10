@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1141.lean` (google-deepmind/formal-conjectures, commit
+19626ad1ec9541c5cc269028d78332a370fef553):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1141
 -/
 module
@@ -38,11 +48,10 @@ namespace MathlibExt.NumberTheory.ErdosProblem1141Wanted
 `ErdosProblems/1141.lean` (`theorem erdos_1141` and its two `assuming`
 inputs) and checked against erdosproblems.com/1141. `DirichletCharacter`,
 `MulChar.IsQuadratic`, and `Nat.Prime` decidability are Mathlib's. The
-historical positive infinitude claim is preserved as `infinitelyManyGood`
-(claimed disproved (unrefereed)); the assumed inputs (Pollack [Po17] Theorem 1.3 and a weakened
-Mertens third theorem) and the conditional deduction are unregistered
-companions. Status: claimed not to hold (unrefereed) ([APSSV26b], deduction formalised
-[Or26]). -/
+historical positive infinitude claim is preserved as `infinitelyManyGood`;
+the assumed inputs (Pollack [Po17] Theorem 1.3 and a weakened
+Mertens third theorem) and the conditional deduction (formalised in
+[Or26]) are unregistered companions. -/
 
 /-- Pollack's upper bound exponent for the first prime nonresidues. -/
 noncomputable def residuePrimeUpperBound (m : ℕ) (ε : ℝ) : ℝ := (m : ℝ) ^ ((1 / 4 : ℝ) + ε)
@@ -94,19 +103,23 @@ def infinitelyManyGood : Prop :=
 def conditionalFiniteness : Prop :=
   (pollack_1_3 ∧ mertens_third) → ¬ Infinite { n | Erdos1141Prop n }
 
+-- Formal proof linked from formal-conjectures `erdos_1141`, at a fixed commit:
+-- https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/ErdosProblems/1141.lean#L111-L114
 /--
-Claimed resolved false (unrefereed): APSSV Theorem 6.1: for fixed a >= 1 only finitely many n have n - a k^2 prime
-for every k >= 1 with (k,n) = 1 and a k^2 < n. The case a = 1 is Erdos 1141, deduced
-unconditionally (but ineffectively) from Pollack's Theorem 1.3. The site and database record
-'disproved (Lean)'. The Lean also allows k = 0, which only matters at n = 1 (n = 1 becomes
-non-good), so the infinitude claim is claimed refuted either way. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. Source: Alexeev, Putterman,
-Sawhney, Sellke, Valiant, arXiv:2604.06609, Section 6, Theorem 6.1 (via Pollack, Theorem 6.3 =
-[Po17, Thm 1.3]), https://arxiv.org/abs/2604.06609v1; T. F. Bloom, Erdos Problem #1141 (last
-edited 9 Apr 2026), https://www.erdosproblems.com/1141; formal proof linked from
-formal-conjectures erdos_1141,
-https://github.com/Jayyhk/erdos-lean/blob/main/problems/1141/Erdos1141.lean. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1141`.
+**Negation of Erdős Problem 1141, as a statement.** This is the negation of `infinitelyManyGood`:
+only finitely many $n$ are such that $n-k^2$ is prime for every natural number $k$, $k = 0$
+included, with $k^2<n$ and $(n,k)=1$.
+
+As of 7 December 2026, the question that this negation answers is posed in Erdős Problems, Problem
+1141 (erdosproblems.com/1141), which reports (as of 28 November 2026) that “[a]n internal OpenAI
+model … has resolved this, proving that for any integer $a\geq 1$ there are only finitely many $n$
+such that $n-ak^2$ is prime for all $k$ with $(k,n)=1$ and $ak^2<n$” (B. Alexeev, M. Putterman, M.
+Sawhney, M. Sellke, and G. Valiant, arXiv:2604.06609v1, unrefereed). This Lean statement is not
+settled by the sources quoted here.
+
+Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, arXiv:2604.06609v1 (2026, unrefereed), Section
+6, Theorem 6.1 (via Pollack, Theorem 6.3 = [Po17, Thm 1.3]), https://arxiv.org/abs/2604.06609v1; T.
+F. Bloom, Erdős Problem #1141 (last edited 9 Apr 2026), https://www.erdosproblems.com/1141.
 -/
 public theorem_wanted infinitelyManyGood_refuted : ¬ infinitelyManyGood
 

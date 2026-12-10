@@ -15,7 +15,8 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 namespace MetaMathlibExt.Matrix
 
-/-- A real or complex square matrix of positive dimension is support-irreducible exactly when
+/-- **Support irreducibility and permuted block upper triangular forms, as a statement.**
+A real or complex square matrix of positive dimension is support-irreducible exactly when
 no permutation matrix makes it block upper triangular with two positive-size diagonal blocks.
 The split `0 < k < n` gives blocks of sizes `k` and `n - k`. The reused support predicate means
 that every vertex reaches every other along nonzero off-diagonal entries directed from row to

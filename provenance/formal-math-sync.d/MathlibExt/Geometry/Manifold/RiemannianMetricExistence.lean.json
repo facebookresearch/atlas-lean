@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Manifold/RiemannianMetricExistence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12fdc9a302540547a61030a2440be99451caa0795437a15621cd2fbc76284c44", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "f9ff501fe1c4a39f42c08e17b0b6c449da098b8c", "upstream_sha256": "2e0f5acf6a63c1e4d9edd99cdd8ce8f926de23e40e9f2ac34c1c3c8acaf4ee15"}
-  ]
-}

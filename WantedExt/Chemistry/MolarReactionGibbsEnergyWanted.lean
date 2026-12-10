@@ -16,7 +16,8 @@ namespace WantedExt.Chemistry
 
 open Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 
-/-- Molar reaction Gibbs energy, its standard value, and reaction affinity for finitely many
+/-- **Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity.**
+Molar reaction Gibbs energy, its standard value, and reaction affinity for finitely many
 species. The real stoichiometric numbers `ν i` are positive for products and negative for
 reactants. The fixed functions `μ₀ i T` specify the chosen standard chemical potentials.
 

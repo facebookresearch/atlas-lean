@@ -27,7 +27,7 @@ namespace MathlibExt.Combinatorics.RandomRegularIndependenceRatioAMR11Problem001
 /-!
 Source: M. Abért, Some questions (2010), Question 18 (B. Bollobás),
 https://www.renyi.hu/~abert/questions.pdf. UnsolvedMath record UM-01200018 (`AMR-011-0018`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The random `d`-regular graph on `n` vertices is uniform over the `d`-regular simple graphs on `Fin
 n` (Bayati–Gamarnik–Tetali's `G(N, r)`); the independence ratio is `α(G)/n` with `α =
