@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Convex/Straszewicz.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94987940f452af3d2250779db90446e476c674b1a3aaf59592fce7166b04e79b", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 93f20f31c (Apply the copyright header rule to MathlibExt, MathlibExtTest, CSLibExt, CSLibExtTest and WantedExt). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proof refactor — deduplicate continuity proofs in Straszewicz (quality pass); no statement or docstring changes.", "upstream_sha256": "eb41325be80dc8291e80cdb2418c777badd12b7cb290540ef457a0536177b72b"}
+  ]
+}
