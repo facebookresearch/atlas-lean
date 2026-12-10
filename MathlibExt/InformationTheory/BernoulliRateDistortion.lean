@@ -218,11 +218,16 @@ private theorem zeroRate {p : ℝ≥0} (hp : p ≤ 1) {D : ℝ} (hD : (p : ℝ) 
   rw [hfix]
   exact iInf_le_of_le (hmean.trans_le hD) (by simp [hi])
 
-/-- **Bernoulli rate–distortion function.** For a binary source with probability $p\le1/2$ of a
-one and Hamming distortion budget $D\ge0$, the rate in bits is $h(p)-h(D)$ when $0\le D<p$,
-and zero when $D\ge p$, where $h$ is binary entropy in bits. This is Polyanskiy and Wu,
-*Information Theory: From Coding to Learning*, §26.1.1, Theorem 26.1: equation (26.1) is
-$[h(p)-h(D)]^+$ on $0\le D\le1/2$; its proof gives the zero-rate threshold $D_{\max}=p$. -/
+/-- **Bernoulli rate–distortion function.** Let $X$ be a random variable on $\{0,1\}$ with
+probability $p\le1/2$ of a one, let $d(x,\hat x)=1$ if $x\ne\hat x$ and $d(x,\hat x)=0$
+otherwise (Hamming distortion), and let $D\ge0$. Let $R(D)\in[0,\infty]$ be the infimum of the
+mutual information $I(X;\hat X)$ in bits over channels from $X$ to $\hat X\in\{0,1\}$ with
+$\mathbb{E}\,d(X,\hat X)\le D$. Then $R(D)=h(p)-h(D)$ when $0\le D<p$ and $R(D)=0$ when
+$D\ge p$, where $h$ is binary entropy in bits.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, §26.1.1,
+Theorem 26.1, (26.1) (states $R(D)=[h(p)-h(D)]^+$ for $0\le D\le1/2$; its proof gives the
+zero-rate threshold $D_{\max}=p$). -/
 theorem bernoulli_rate_distortion (p : PMF Bool) {D : ℝ} (hD : 0 ≤ D)
     (hp : (p true).toReal ≤ 1 / 2) :
     finiteRateDistortion p (fun x y : Bool ↦ if x = y then (0 : ℝ≥0) else 1) D =
@@ -248,10 +253,15 @@ theorem bernoulli_rate_distortion (p : PMF Bool) {D : ℝ} (hD : 0 ≤ D)
       (bernoulli_hamming_lower_bound h.le hp)
   · exact zeroRate hu (le_of_not_gt h)
 
-/-- **Positive-part formula for a Bernoulli source.** Let $p\le1/2$ be the probability of a one
-and $0\le D\le1/2$ a Hamming distortion budget. The binary rate–distortion function in bits is
-$[h(p)-h(D)]^+$, where $h$ is binary entropy in bits. See Polyanskiy and Wu, *Information
-Theory: From Coding to Learning*, §26.1.1, Theorem 26.1, (26.1). -/
+/-- **Positive-part formula for a Bernoulli source.** Let $X$ be a random variable on $\{0,1\}$
+with probability $p\le1/2$ of a one, let $d(x,\hat x)=1$ if $x\ne\hat x$ and $d(x,\hat x)=0$
+otherwise (Hamming distortion), and let $0\le D\le1/2$. Let $R(D)\in[0,\infty]$ be the infimum
+of the mutual information $I(X;\hat X)$ in bits over channels from $X$ to $\hat X\in\{0,1\}$
+with $\mathbb{E}\,d(X,\hat X)\le D$. Then $R(D)=[h(p)-h(D)]^+$, where $h$ is binary entropy in
+bits.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, §26.1.1,
+Theorem 26.1, (26.1). -/
 theorem bernoulli_rate_distortion_posPart (p : PMF Bool) {D : ℝ} (hD : D ∈ Set.Icc 0 (1 / 2))
     (hp : (p true).toReal ≤ 1 / 2) :
     finiteRateDistortion p (fun x y : Bool ↦ if x = y then (0 : ℝ≥0) else 1) D =
