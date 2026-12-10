@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Integral/CarlemanStieltjesCriterion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a12184aff0368f65529b29d39cf27839e93d2bc8fa052d2c0a05ffb0694f30f7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proof refactor — factor power integrals over the Carleman symmetrization (quality pass); no statement or docstring changes.", "upstream_sha256": "52b5e3f401b2ab245bc91aa02cfc1f7fe14e6a6059d725717c27afc1b4bfa57e"}
+  ]
+}
