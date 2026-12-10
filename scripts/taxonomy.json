@@ -25814,6 +25814,7 @@
   "WantedExt/Biology/CommunityDistanceWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic diversity"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CompetitionInducedDormancyBranchingWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
+  "WantedExt/Biology/CompetitiveLotkaVolterraFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Fixation under demographic fluctuations"},
   "WantedExt/Biology/CompositeMotifSigWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Overrepresentation bounds for degenerate motifs"},
   "WantedExt/Biology/CompoundCueLearningWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/ComputationalBiology/AlignmentScorePhaseTransitionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
