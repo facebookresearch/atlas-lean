@@ -1,9 +1,9 @@
-# A lower bound for the norm of the theta function at an `r`-torsion point
+# A lower bound for the norm of the theta function at an $r$-torsion point
 
-For `τ ∈ 𝔖_g`
-and `r > 0` even, some `a, b ∈ {0, …, r-1}^g` have `‖θ‖²(τ, e(a, b)) ≥ (det Im τ)^{1/2}`, with
-`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`). This is
-`Siegel.exists_det_rpow_le_thetaNorm_sq` with `a, b` read in `Fin r`.
+For `τ ∈ 𝔖_g` and
+`r > 0` even, some `a, b ∈ {0, …, r-1}^g` have `‖θ‖²(τ, e(a, b)) ≥ (det Im τ)^{1/2}`, with
+`e(a, b) = (1/r)(τa + b)` (`Siegel.torsionPoint`). This is `Siegel.exists_det_rpow_le_thetaNorm_sq`
+with `a, b` read in `Fin r`.
 
 ## Sources
 
