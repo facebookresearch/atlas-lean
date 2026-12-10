@@ -82,22 +82,23 @@ private theorem step {η : ℝ} (hη : 0 ≤ η) {x ℓ ℓ' : Fin n → ℝ} (h
         _ = exp (3 * η) * exp (-(2 * η)) := by rw [← exp_add]; ring_nf
         _ ≤ exp (3 * η) * Z := mul_le_mul_of_nonneg_left hZlo (exp_pos _).le
 
-/-- **Stability of Optimistic Hedge iterates.** Let `η ≥ 0`, let `ℓ t ∈ [0, 1]ⁿ` be the loss vector
-of round `t ≥ 1` and `ℓ 0 ∈ [0, 1]ⁿ` the initial prediction, and let `x t` be the mixed strategy
-of round `t ≥ 1`, where `x 1` has positive coordinates summing to `1` and Optimistic Hedge updates
-`x (t + 1) (a) ∝ x t (a) exp (-η (2 ℓ t (a) - ℓ (t - 1) (a)))` for `t ≥ 1` (`expWeight`). Then for
-every `t ≥ 1` and every action `a`, `x t a > 0`, and the ratios of consecutive iterates satisfy
-`x (t + 1) a / x t a ≤ exp (6η)` and `x t a / x (t + 1) a ≤ exp (6η)`; more precisely,
-`exp (-3η) ≤ x (t + 1) a / x t a ≤ exp (3η)`.
+/-- **Stability of Optimistic Hedge iterates.** Let $\eta \ge 0$, let $\ell_t \in [0, 1]^n$ be
+the loss vector of round $t \ge 1$ and $\ell_0 \in [0, 1]^n$ the initial prediction, and let
+$x_t$ be the mixed strategy of round $t \ge 1$, where $x_1$ has positive coordinates summing to
+$1$ and Optimistic Hedge updates
+$x_{t+1}(a) \propto x_t(a) \exp(-\eta (2 \ell_t(a) - \ell_{t-1}(a)))$ for $t \ge 1$ (`expWeight`).
+Then for every $t \ge 1$ and every action $a$, $x_t(a) > 0$, and the ratios of consecutive
+iterates satisfy $x_{t+1}(a) / x_t(a) \le \exp(6\eta)$ and $x_t(a) / x_{t+1}(a) \le \exp(6\eta)$;
+more precisely, $\exp(-3\eta) \le x_{t+1}(a) / x_t(a) \le \exp(3\eta)$.
 
-Source's version: Daskalakis, Fishelson and Golowich state the bound `exp (6η)` for Optimistic
-Hedge in a game, started from the uniform strategy with `ℓ 0 = 0`.
+Source's version: Daskalakis, Fishelson and Golowich state the bound $\exp(6\eta)$ for Optimistic
+Hedge in a game, started from the uniform strategy with $\ell_0 = 0$.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
 Games*, NeurIPS 2021, numbering of arXiv:2108.06924v2 (the version read), §2, update (1), and
-Appendix C.3, proof of Lemma 4.2; the bound `exp (3η)`, and the extension to any loss sequence in
-`[0, 1]ⁿ`, any positive first strategy, any initial prediction in `[0, 1]ⁿ` and `η = 0`, are derived
-here. -/
+Appendix C.3, proof of Lemma 4.2; the bound $\exp(3\eta)$, and the extension to any loss sequence
+in $[0, 1]^n$, any positive first strategy, any initial prediction in $[0, 1]^n$ and $\eta = 0$,
+are derived here. -/
 theorem optimisticHedge_ratio_le {η : ℝ} (hη : 0 ≤ η) {x ℓ : ℕ → Fin n → ℝ}
     (hx1 : ∀ a, 0 < x 1 a) (hs1 : ∑ a, x 1 a = 1) (hℓ : ∀ t a, 0 ≤ ℓ t a ∧ ℓ t a ≤ 1)
     (hupd : ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) fun a => -η * (2 * ℓ t a - ℓ (t - 1) a))
