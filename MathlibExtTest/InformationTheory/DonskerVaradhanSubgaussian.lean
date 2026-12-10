@@ -15,9 +15,10 @@ import Mathlib.Tactic
 /-!
 # Tests for expectations under a change of measure of finite relative entropy
 
-* For a function with values in `[0, 1]`, Hoeffding's lemma makes `f - ∫ f dν` sub-Gaussian with
-  variance proxy `1 / 4`, and the bound reads `|∫ f dμ - ∫ f dν| ≤ √(KL(μ ‖ ν) / 2)`, the bound
-  that Pinsker's inequality gives for one test function.
+* For a measurable function with values in `[0, 1]`, Hoeffding's lemma makes `f - ∫ f dν`
+  sub-Gaussian with variance proxy `1 / 4`, and the bound reads
+  `|∫ f dμ - ∫ f dν| ≤ √(KL(μ ‖ ν) / 2)`, the bound that Pinsker's inequality gives for one test
+  function.
 * With `μ = ν` the relative entropy is `0`, and the bound forces the two expectations to agree.
 -/
 

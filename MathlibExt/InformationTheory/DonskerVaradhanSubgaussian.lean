@@ -18,9 +18,11 @@ import Mathlib.Tactic
 /-!
 # Expectations under a change of measure of finite relative entropy
 
-Let `μ` and `ν` be probability measures with finite relative entropy `KL(μ ‖ ν)`. The
-Donsker–Varadhan inequality `∫ g dμ - log ∫ exp g dν ≤ KL(μ ‖ ν)` compares the expectations of a
-function under the two measures through its exponential moments under `ν`.
+Let $\mu$ and $\nu$ be probability measures on a common measurable space with
+$D_{\mathrm{KL}}(\mu\|\nu)<\infty$, and let $f$ be a measurable real-valued function on that space.
+For $g$ integrable under $\mu$ with $e^g$ integrable under $\nu$, the Donsker–Varadhan inequality
+`∫ g dμ - log ∫ exp g dν ≤ KL(μ ‖ ν)` compares the expectations of a function under the two measures
+through its exponential moments under `ν`.
 
 ## Main results
 
