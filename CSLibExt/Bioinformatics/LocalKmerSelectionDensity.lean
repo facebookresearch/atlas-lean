@@ -278,7 +278,9 @@ private theorem min_restrict [LinearOrder β] {l m : ℕ} (hl : 0 < l) (hm : 0 <
 
 /-- For positive `s,d`, under any ranking the closed syncmer on `s+d` letters has window
 guarantee `d`: among `d` consecutive words one selects its first or last `s`-mer. Shaw and Yu,
-§2.2.2; the proof restricts the first minimum of the combined `2d` scores. -/
+§2.2.2, state this guarantee for an ordering on `s`-mers; the result for any ranking, with ties
+between distinct `s`-mers resolved at the leftmost position, is derived here. The proof restricts
+the first minimum of the combined `2d` scores. -/
 theorem closed_windowGuarantee [LinearOrder β] (hs : 0 < s) (hd : 0 < d)
     (rank : (Fin s → α) → β) : WindowGuarantee (syncmer hs hd rank {0, Fin.last d}) d := by
   refine ⟨hd, fun S => ?_⟩
