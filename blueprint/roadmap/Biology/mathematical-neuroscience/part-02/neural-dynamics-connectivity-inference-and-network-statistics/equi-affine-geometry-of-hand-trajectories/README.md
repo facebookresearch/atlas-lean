@@ -12,4 +12,6 @@ Equi-affine arc length and speed as a geometric account of drawing and reaching 
 - [Radius](radius.md)
 - [Angular Velocity](angular-velocity.md)
 - [The one-third power law is motion at constant equi-affine speed](one-third-power-law-as-constant-equi-affine-speed.md)
-- [Affine arc length of a parabolic arc and its maximality](affine-arc-length-of-a-parabolic-arc-and-its-maximality.md)
+- [Affine distance equals parabolic affine length](affine-distance-equals-parabolic-affine-length.md)
+- [Affine anti-triangle inequality](affine-anti-triangle-inequality.md)
+- [Parabolic arcs maximize equi-affine arc length](parabolic-arcs-maximize-equi-affine-arc-length.md)

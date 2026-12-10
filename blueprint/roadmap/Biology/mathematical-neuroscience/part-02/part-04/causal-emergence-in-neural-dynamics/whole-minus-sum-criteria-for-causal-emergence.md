@@ -1,6 +1,6 @@
 # Whole-minus-sum criteria for causal emergence
 
-**Setting.** As in [Dynamical synergy criterion for causal emergence](dynamical-synergy-criterion-for-causal-emergence.md), let $X_t = (X_t^1, \dots, X_t^n)$ be a multivariate time series (for example $n$ electrocorticography channels) and $V_t$ a supervenient feature (for example a memoryless decoder output $V_t = F(X_t)$). For lag $t' > t$ define, at order $k = 1$, the pairwise quantities
+**Setting.** As in [Dynamical synergy criterion for causal emergence](causal-emergence-exists-iff-dynamical-synergy.md), let $X_t = (X_t^1, \dots, X_t^n)$ be a multivariate time series (for example $n$ electrocorticography channels) and $V_t$ a supervenient feature (for example a memoryless decoder output $V_t = F(X_t)$). For lag $t' > t$ define, at order $k = 1$, the pairwise quantities
 
 $$\Psi^{(1)}_{t,t'}(V) = I(V_t; V_{t'}) - \sum_{j=1}^{n} I(X_t^j; V_{t'}),$$
 
@@ -22,7 +22,12 @@ The criteria use only mutual informations between pairs of variables, so for $k 
 
 ## Depends on
 
-- [Dynamical synergy criterion for causal emergence](dynamical-synergy-criterion-for-causal-emergence.md)
+- [Causal emergence exists iff dynamical synergy](causal-emergence-exists-iff-dynamical-synergy.md)
+- [Dynamical synergy bounds causal emergence](dynamical-synergy-bounds-causal-emergence.md)
+- [Synergy as decoupling plus downward causation](synergy-as-decoupling-plus-downward-causation.md)
+- [Criterion for downward causation of order k](criterion-for-downward-causation-of-order-k.md)
+- [Criteria for causal and perfect decoupling](criteria-for-causal-and-perfect-decoupling.md)
+- [Causal emergence of order 1 is collective](causal-emergence-of-order-1-is-collective.md)
 
 ## Expansion
 

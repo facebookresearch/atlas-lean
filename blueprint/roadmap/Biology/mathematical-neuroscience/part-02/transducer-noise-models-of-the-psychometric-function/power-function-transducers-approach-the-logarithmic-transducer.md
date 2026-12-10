@@ -1,6 +1,6 @@
 # Power-function transducers approach the logarithmic transducer
 
-**Setting.** As in [Threshold-normalized psychometric function of a transducer-noise observer](threshold-normalized-psychometric-function-of-a-transducer-noise-observer.md), a 2AFC observer with transducer $f$, even-symmetric internal noise with CDF $G$, pedestal $x > 0$ and threshold $\Delta x_\theta$ at performance level $p_\theta$ has
+**Setting.** As in [Threshold-normalized psychometric function of a transducer-noise observer](threshold-normalized-2afc-psychometric-function.md), a 2AFC observer with transducer $f$, even-symmetric internal noise with CDF $G$, pedestal $x > 0$ and threshold $\Delta x_\theta$ at performance level $p_\theta$ has
 
 $$P(\Delta x) = G\!\left(G^{-1}(p_\theta)\,\frac{f(x+\Delta x) - f(x)}{f(x+\Delta x_\theta) - f(x)}\right).$$
 
@@ -18,7 +18,8 @@ $$\beta^{\mathrm{Transducer}}_q = \frac{W(1+W)^{q-1}}{\big((1+W)^q - 1\big)/q} \
 
 ## Depends on
 
-- [Threshold-normalized psychometric function of a transducer-noise observer](threshold-normalized-psychometric-function-of-a-transducer-noise-observer.md)
+- [Threshold-normalized 2AFC psychometric function](threshold-normalized-2afc-psychometric-function.md)
+- [Linear-transducer limit at fine 2AFC thresholds](linear-transducer-limit-at-fine-2afc-thresholds.md)
 
 ## Expansion
 
