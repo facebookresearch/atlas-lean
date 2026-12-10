@@ -21,10 +21,19 @@ from .gitops import GitError
 from .profile import Profile, ProfileError, load_profile
 from .state import State, default_state_dir
 from .tasks import TaskError
-from .worker import JOBS, Settings, Worker, WorkerError
+from .worker import JOBS, SOLVE_ISSUE, Settings, Worker, WorkerError
 
+#: The engine's own root, the folder holding ``autoform_cli``: the agent's sandbox keeps it readable.
 PLUGIN_ROOT = Path(__file__).resolve().parents[2]
-LEAF = Path("skills") / "formalize" / "references" / "leaf.md"
+
+
+def missing_procedure(checkout: Path) -> str:
+    """Why the loop cannot start in ``checkout``, if it lacks the procedure the author agent follows, else ``""``."""
+
+    if (checkout / SOLVE_ISSUE).is_file():
+        return ""
+    return (f"{checkout / SOLVE_ISSUE} is missing: the author agent follows the repository's own procedure for one "
+            f"issue, {SOLVE_ISSUE.as_posix()}, so run the loop in a checkout of a repository that has it")
 
 
 def _positive_int(text: str) -> int:
@@ -291,8 +300,9 @@ def _run(args: argparse.Namespace) -> int:
         if said:
             print(f"autoform work: {flag}: {what}", file=sys.stderr, flush=True)
     checkout = gitops.toplevel((args.checkout or Path.cwd()).resolve())
-    if not (PLUGIN_ROOT / LEAF).is_file():
-        raise WorkerError(f"run the loop from an AutoformBot plugin checkout: {PLUGIN_ROOT / LEAF} is missing")
+    refused = missing_procedure(checkout)
+    if refused:
+        raise WorkerError(refused)
     github = GitHub()
     login = github.viewer()
     info = _resolve_repository(github, checkout, args.repo)
@@ -556,11 +566,13 @@ def doctor_command(args: argparse.Namespace) -> int:
         add("checkout", "ok", str(checkout))
     except GitError as error:
         add("checkout", "fail", str(error).splitlines()[0][:300], "run it in your clone of the project, or pass --checkout")
-    if (PLUGIN_ROOT / LEAF).is_file():
-        add("autoform", "ok", f"plugin at {PLUGIN_ROOT}")
-    else:
-        add("autoform", "fail", f"{PLUGIN_ROOT / LEAF} is missing",
-            "run it from an AutoformBot plugin checkout or installation")
+    add("autoform", "ok", f"engine at {PLUGIN_ROOT}")
+    if checkout is not None:
+        if missing_procedure(checkout):
+            add("procedure", "fail", f"{checkout / SOLVE_ISSUE} is missing",
+                f"run it in a checkout of a repository whose author procedure is {SOLVE_ISSUE.as_posix()}")
+        else:
+            add("procedure", "ok", SOLVE_ISSUE.as_posix())
     github: GitHub | None = None
     login = ""
     try:

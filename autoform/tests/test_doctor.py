@@ -397,7 +397,7 @@ def test_doctor_writes_nothing_and_starts_no_process_or_connection(
 
 
 def test_bundled_example_truthfully_reports_incomplete_coverage(repo_root: Path) -> None:
-    project = repo_root / "skills" / "setup" / "assets" / "cabannes-thesis-project"
+    project = repo_root / "tests" / "fixtures" / "cabannes-thesis-project"
 
     result = diagnose_project(project, lean_root=project)
 

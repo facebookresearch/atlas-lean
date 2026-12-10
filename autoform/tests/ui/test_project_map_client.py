@@ -14,7 +14,7 @@ from autoform_cli.ui.graph_views import GraphView, ViewNode
 from tests.dom_fixture import run_dom
 from tests.explorer_fixture import build_site, run_book
 
-_EXAMPLE = Path(__file__).resolve().parents[2] / "skills/setup/assets/cabannes-thesis-project"
+_EXAMPLE = Path(__file__).resolve().parents[2] / "tests/fixtures/cabannes-thesis-project"
 
 # Mounts the map, then gives a walk `app`, `wait`, `$`, `$$`, `emit`, `assert`, `history`, `location` and `net`.
 _HARNESS = r"""

@@ -16,7 +16,7 @@ from autoform_cli.ui.dag_viewer import BOOT_SCRIPT
 from tests.dom_fixture import run_dom
 from tests.explorer_fixture import build_site, run_book, run_router
 
-_EXAMPLE = Path(__file__).resolve().parents[2] / "skills/setup/assets/cabannes-thesis-project"
+_EXAMPLE = Path(__file__).resolve().parents[2] / "tests/fixtures/cabannes-thesis-project"
 
 
 @pytest.fixture(scope="module")

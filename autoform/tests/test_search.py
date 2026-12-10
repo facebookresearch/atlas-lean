@@ -675,7 +675,7 @@ def test_a_lean_target_skips_a_private_twin_and_an_ambiguous_one_is_unlocated(
 
 
 def test_the_bundled_example_answers_a_reuse_question(repo_root: Path) -> None:
-    project = repo_root / "skills/setup/assets/cabannes-thesis-project"
+    project = repo_root / "tests/fixtures/cabannes-thesis-project"
 
     hit = search_blueprint(project, "NonAmbiguous at most one eligible", lean_root=project).hits[0]
 
@@ -696,7 +696,7 @@ def test_the_reference_search_examples_run(repo_root: Path, monkeypatch: pytest.
         for line in block.splitlines()
         if line.startswith("autoform search ")
     ]
-    monkeypatch.chdir(repo_root / "skills/setup/assets/cabannes-thesis-project")
+    monkeypatch.chdir(repo_root / "tests/fixtures/cabannes-thesis-project")
 
     assert examples
     for argv in examples:

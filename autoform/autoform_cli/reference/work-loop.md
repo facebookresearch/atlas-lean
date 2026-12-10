@@ -18,8 +18,9 @@ run `lake build` (`lake exe cache get` first for Mathlib). Then follow the
 [work loop launch instructions](../../README.md#run-agents-in-parallel).
 `autoform work doctor [--json]` (`autoform-work-doctor/v1`) checks the `gh`
 login and scopes, the Git identity, the agents on `PATH` (not their login), Lean
-and `.lake`, the profile and your fork, with each fix; it exits 1 only when a
-worker could not run.
+and `.lake`, the profile, your fork and the procedure the author agent follows,
+`.agents/skills/atlas-solve-issue/SKILL.md` in the checkout, without which the
+loop refuses to start, with each fix; it exits 1 only when a worker could not run.
 
 Running it is your authority to push claims, branches and pull requests as
 your `gh` account, and to spend on the agents. It pushes only branches under
@@ -86,8 +87,8 @@ round, so an outage never reads as having nothing to do.
    For a proof task, the harness locates each target declaration, builds its
    module and records its statement facts.
 4. **Agent.** The agent gets the [prompts](../work_loop/prompts/), the task
-   item, the path of the Formalize skill's one-article procedure, and the
-   profile's instructions, with `--claude-arg` or `--codex-arg` added to its
+   item, the path of the repository's own procedure for one issue (above), and
+   the profile's instructions, with `--claude-arg` or `--codex-arg` added to its
    command line. Its prompt carries text anyone can write, so it runs confined
    (below), with the network its model needs, in a home of its own holding a
    copy of its backend's login and a configuration written again for every run:
@@ -349,7 +350,7 @@ empty ones, every other mount is read-only, no capability is left, and only
 these are bound back: the worktree (writable), the worker's own directory,
 Lean's toolchain store and the checkout's Git directory (read-only), and, for
 the agent, its own install, the interpreter the loop runs under and this
-plugin. The checks get no network (their loopback is brought up, since a
+engine. The checks get no network (their loopback is brought up, since a
 project's own checks may serve on it), the agent keeps one, and the rest of the
 state directory is hidden from the agent. Where neither mechanism is available
 the loop refuses to start, a dry run included, until you pass `--unconfined-checks`

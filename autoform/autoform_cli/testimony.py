@@ -10,8 +10,7 @@ invalid; :func:`errors_in_testimony` says what does. ``\\$`` is a dollar sign
 that opens nothing.
 
 :mod:`autoform_cli.readback` reads and writes the cards testimony is filed in.
-The user-facing rules are in the CLI reference's read-back cards section and
-in ``skills/human-review/references/readback.md``.
+The user-facing rules are in the CLI reference's read-back cards section.
 """
 
 from __future__ import annotations

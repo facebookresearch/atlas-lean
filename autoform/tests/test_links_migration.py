@@ -935,7 +935,7 @@ def test_stripping_keeps_settings_comments_line_endings_and_modes(tmp_path: Path
 
 def test_the_bundled_example_migrates_with_its_graph_unchanged(tmp_path: Path, repo_root: Path) -> None:
     blueprint = tmp_path / "blueprint"
-    shutil.copytree(repo_root / "skills/setup/assets/cabannes-thesis-project/blueprint", blueprint)
+    shutil.copytree(repo_root / "tests/fixtures/cabannes-thesis-project/blueprint", blueprint)
     planned = {
         node.id: node.article_id or _proposed_id(node.id, node.source_sha256)
         for node in load_graph(blueprint).nodes.values()

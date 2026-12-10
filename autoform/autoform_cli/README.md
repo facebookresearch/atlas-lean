@@ -14,7 +14,7 @@ See [Blueprint format](reference/blueprint-format.md#assertions-and-derived-stat
 ## Commands
 
 This section gives the main commands' synopses and [Contracts](#contracts) the
-rest; skills link to both, and every invocation in all three is parse-checked.
+rest, and every invocation in both is parse-checked.
 
 Commands are written as they appear on `PATH` with this package installed; in a
 consumer project, where it is not, run each from the project root with the
@@ -242,8 +242,7 @@ autoform work import-impact SELECTOR MODULE [TARGET] --lean-root PATH [--json] [
 default the probe imports every root library module, so each must be built here
 or, with Lake's artifact cache on, from the same inputs elsewhere; a missing or
 stale build exits 2. [work import-impact](reference/work.md#work-import-impact)
-gives the scopes, ownership rules, JSON and every field; use the [Formalize
-import workflow](../skills/formalize/SKILL.md#import-edits).
+gives the scopes, ownership rules, JSON and every field.
 
 #### work run
 

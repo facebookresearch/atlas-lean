@@ -31,7 +31,7 @@ from tests.style_fixture import contrast, styled
 from tests.ui.test_render import _project
 
 _ROOT = Path(__file__).resolve().parents[2]
-_EXAMPLE = _ROOT / "skills/setup/assets/cabannes-thesis-project"
+_EXAMPLE = _ROOT / "tests/fixtures/cabannes-thesis-project"
 _BASE = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5"
 _BUNDLE = f"{_BASE}/tex-mml-chtml.js"
 _PAGE_PACKAGES = ["base", "ams", "noundefined", "boldsymbol", "mathtools", "braket", "mhchem", "amscd", "configmacros"]

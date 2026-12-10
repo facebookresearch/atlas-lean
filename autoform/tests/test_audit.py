@@ -2546,7 +2546,7 @@ def test_audit_leaves_supporting_catalog_repeated_distinct_and_placeholder_names
 
 
 def test_bundled_example_has_no_statement_or_fence_finding_and_credits_each_declaration_once(repo_root: Path) -> None:
-    blueprint = repo_root / "skills" / "setup" / "assets" / "cabannes-thesis-project" / "blueprint"
+    blueprint = repo_root / "tests" / "fixtures" / "cabannes-thesis-project" / "blueprint"
 
     codes = {finding.code for finding in audit_blueprint(blueprint).findings}
 

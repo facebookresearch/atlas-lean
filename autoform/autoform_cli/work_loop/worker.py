@@ -58,6 +58,11 @@ from .tasks import (
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 _RULE_FILES = ("AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "REVIEWING.md")
+#: The project's own procedure for one issue, which the author agent follows: a path in the repository the worker
+#: works on, never in the engine's install folder. The loop refuses to start in a checkout without it.
+SOLVE_ISSUE = Path(".agents") / "skills" / "atlas-solve-issue" / "SKILL.md"
+#: The anchor of its section the author agent follows, "A statement or proof task".
+SOLVE_ISSUE_TASK = "a-statement-or-proof-task"
 _MAX_BODY = 60000
 SNAPSHOT_SECONDS = 120.0
 # Holds a draft's verified commit, in the checkout, until the fork's branch has it.
@@ -1781,7 +1786,6 @@ class Worker:
             "repository": self.s.repository,
             "worktree": str(self.worktree),
             "rules_files": ", ".join(f"`{name}`" for name in rules) or "the repository's README",
-            "plugin_root": str(self.s.plugin_root),
             "instructions": self.profile.instructions,
             "report_path": str(self.report_path),
         }
@@ -1985,7 +1989,7 @@ class Worker:
         writes its report in, the programs it runs read-only, and the network, which its model is on.
 
         What it must still find under the operator's home is bound back read-only: its own install, the
-        interpreter the loop runs under, this plugin, whose skills its prompt names, and Lean's toolchain.
+        interpreter the loop runs under, this engine, and Lean's toolchain.
         Everything else of that home — ``~/.config/gh``, ``~/.git-credentials``, ``~/.ssh``, another
         backend's login — is behind an empty filesystem, as are the temporary and runtime directories where
         an agent socket would be, and the rest of the state directory, where the loop keeps what it knows
@@ -2314,6 +2318,7 @@ class Worker:
             **self.common_values(),
             "task_block": "```json\n" + json.dumps(task, indent=1, sort_keys=True)[:20000] + "\n```",
             "phase": phase,
+            "procedure": f"{SOLVE_ISSUE.as_posix()}#{SOLVE_ISSUE_TASK}",
             "base": base_tip,
             "minutes": str(int(self.s.attempt_timeout // 60)),
             "verify_hint": "".join(f"; `{' '.join(command)}`" for command in self.profile.verify_commands) + ".",
