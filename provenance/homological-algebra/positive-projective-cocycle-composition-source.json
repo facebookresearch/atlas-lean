@@ -1,0 +1,128 @@
+{
+  "scope": "Native Ext composition from actual projective cocycle lifts",
+  "source_credit": "General MathlibExt source developed using the native Mathlib APIs listed below",
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomComplex/CohomologyComposition.lean",
+      "module": "MathlibExt.Algebra.Homology.HomComplex.CohomologyComposition",
+      "blob": "cfcf6c991ae7387007ccbb100132301bbeb0e732",
+      "sha256": "555bfc1910c7e3cb9e95cfff07f829fc1fdc33167de655ba06ec38d4860ed6fd",
+      "lines": 285,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/HomComplex/LocalizedComposition.lean",
+      "module": "MathlibExt.Algebra.Homology.HomComplex.LocalizedComposition",
+      "blob": "8130ef2b58c6c985e83d5578358040530b669193",
+      "sha256": "18b00ec4f6fd31f5bee786860113cc8627c9558f63ca3db9a7e27c87f444e6e2",
+      "lines": 162,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleComposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveCocycleComposition",
+      "blob": "24aace06659f51a88818b802a70daba2a883d929",
+      "sha256": "fa272cf2d7f8a7b7c9abd0228a20e28f8035a4bf2bd89767a2bbd0e43e8ca690",
+      "lines": 192,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleLift.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveCocycleLift",
+      "blob": "b2186cae197bd9fc656dbefac322b0e5e2b1b5f5",
+      "sha256": "4ed0e196e25fab9a864e68b90a84ce2a09882e2ad60f80cb9694130d452da94b",
+      "lines": 141,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleNaturality.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveCocycleNaturality",
+      "blob": "6d929c9fbb216fed53d7fbf9a52f4fbf9ac15629",
+      "sha256": "723f0799588db1536a84c971121bba13c36e94eb2f99648cd7ea85e896978e88",
+      "lines": 245,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveLinearComposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveLinearComposition",
+      "blob": "890951680745ec9800882f1ce935b60b4cb888f1",
+      "sha256": "abc1f50e30d0274bb0c7055f53eb89bb69e8e433145b2da1e7a361c952a3a3c1",
+      "lines": 172,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveTailComposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveTailComposition",
+      "blob": "ad8b0021cb9029806b3473f2c6f7f01ec5ea014b",
+      "sha256": "5752284b7d3cd801b9ffb337b327b8e61e14898d4432c95467bdc642e4653b07",
+      "lines": 250,
+      "cases": 0,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/ProjectiveCocyclePeriodicSquare.lean",
+      "module": "MathlibExtTest.CategoryTheory.Abelian.Ext.ProjectiveCocyclePeriodicSquare",
+      "blob": "9c0325d1a4bc7a3dd74b1a46bbc33ca4f70abfc3",
+      "sha256": "854732ac6c51edd62a73c0c040f3d5513d12d8dff10b6883f9c652f7dda62578",
+      "lines": 314,
+      "cases": 14,
+      "role": "client"
+    }
+  ],
+  "captured_Main": "37b550938ca511bfa6eb51bc8715f532bc6cfa80",
+  "published_source_parent_PR": 29833,
+  "published_source_parent_head": "29c002f4a2a65dba7afeb8ad170c8102edddb1db",
+  "source_context_branch": "codex/positive-projective-cocycle-main37-context-20261209",
+  "native_API_sources": [
+    "Mathlib/CategoryTheory/Abelian/Projective/Ext.lean",
+    "Mathlib/Algebra/Homology/HomotopyCategory/HomComplex.lean",
+    "Mathlib/Algebra/Homology/HomotopyCategory/HomComplexCohomology.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/KProjective.lean"
+  ],
+  "native_source_credit": "Imported Mathlib source retains its original copyright, Apache2.0 license and authors",
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Lean_toolchain": "leanprover/lean4:v4.36.0",
+  "placements": [
+    {
+      "module": "MathlibExt/Algebra/Homology/HomComplex/CohomologyComposition",
+      "field": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/HomComplex/LocalizedComposition",
+      "field": "CategoryTheory/homological-algebra/complexes-and-homology"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleComposition",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleLift",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveCocycleNaturality",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveLinearComposition",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    },
+    {
+      "module": "MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveTailComposition",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors"
+    }
+  ],
+  "validation": {
+    "Native": "pending",
+    "independent_mathematical_proof_integrity_review": "pending",
+    "new_Lean_lines": 1761,
+    "new_cases": 14,
+    "source_only_Draft": true
+  }
+}
