@@ -33,6 +33,8 @@ is `p* = (α + 4 - 2τ - s)/4`.
 * The first-best agreement `{τ = γ, s = σ - γ}` costs `2c_s + 2c_p`, the source's Example 2
   `{τ = γ, s = 5}` costs `c_s + 2c_p` and its Example 1 `{τ = 3}` costs `c_p`; in the state
   `(1, 1, 12)`, Home's choice under the first-best agreement is the pair `(1, 0)` it prescribes.
+* With no contracting costs, the first-best agreement, with Home choosing `(1, 0)`, is optimal (the
+  source's Remark 1): global welfare is at most its value at the efficient policies `(1, 0)`.
 -/
 
 namespace DomainsTest.Economics.HornMaggiStaiger
@@ -255,5 +257,26 @@ theorem isHomeChoice_firstBest (cs cp : ℝ) : (model cs cp).IsHomeChoice firstB
     have hs' : s = 0 := by simpa [clauseSigmaSubGamma, state] using hs clauseSigmaSubGamma rfl
     subst hτ' hs'
     exact le_rfl
+
+-- With no contracting costs, the first-best agreement, with Home choosing `(1, 0)`, is optimal (the
+-- source's Remark 1).
+theorem isOptimalAgreement_firstBest :
+    (model 0 0).IsOptimalAgreement firstBest fun _ => (1, 0) := by
+  refine ⟨?_, ?_, fun A' r' _ _ => ?_⟩
+  · change ∀ᵐ x ∂Measure.dirac state, _
+    rw [ae_dirac_eq]
+    exact Filter.eventually_pure.2 (isHomeChoice_firstBest 0 0)
+  · change Integrable _ (Measure.dirac state)
+    refine (integrable_const ((model 0 0).ruleWelfare (fun _ => (1, 0)) state)).congr ?_
+    change (fun _ => _) =ᵐ[Measure.dirac state] _
+    rw [ae_dirac_eq]
+    exact Filter.eventually_pure.2 rfl
+  · change (∫ x, (model 0 0).ruleWelfare r' x ∂Measure.dirac state) - A'.cost 0 0 ≤
+      (∫ x, (model 0 0).ruleWelfare (fun _ => (1, 0)) x ∂Measure.dirac state) - firstBest.cost 0 0
+    rw [integral_dirac, integral_dirac]
+    simp only [Agreement.cost, zero_mul, add_zero, Model.ruleWelfare, model, state]
+    rw [globalWelfare_eq, globalWelfare_eq, homeWelfare_eq, homeWelfare_eq]
+    nlinarith [sq_nonneg ((r' (1, 1, 12)).1 - 1 + (r' (1, 1, 12)).2 / 2),
+      sq_nonneg (r' (1, 1, 12)).2]
 
 end DomainsTest.Economics.HornMaggiStaiger

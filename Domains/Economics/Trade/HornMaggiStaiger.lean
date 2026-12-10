@@ -177,10 +177,12 @@ of the subsidy's cost, and the externalities, valued as in the utility
 $c_0 + u(c; \alpha) - \gamma \bar c + \sigma \bar X$ of Home's representative citizen, with
 aggregate consumption $\bar c$ and production $\bar X$.
 
-Source: H. Horn, G. Maggi and R. W. Staiger, "Trade agreements as endogenously incomplete
-contracts", American Economic Review 100 (2010), 394–419 (read in the published article as posted
-by R. W. Staiger at Dartmouth College), Section I, pp. 397–399: the utilities and the welfare
-$W(\tau, s)$. -/
+Source: introduced here, for Home's welfare $W(\tau, s)$ of H. Horn, G. Maggi and R. W. Staiger,
+"Trade agreements as endogenously incomplete contracts", American Economic Review 100 (2010),
+394–419 (read in the published article as posted by R. W. Staiger at Dartmouth College),
+Section I, pp. 397–399, which is stated there with the consumer surplus
+$\Gamma(p) = u(D(p)) - p D(p)$ of a utility that does not depend on the shifter (Section I.B,
+p. 400, parametrizes the demand $D(p; \alpha)$ instead). -/
 def homeWelfare (σ γ α τ s : ℝ) : ℝ :=
   E.consumerSurplus α (E.consumerPrice α τ s) + E.profit (E.producerPrice α τ s) +
     τ * E.imports α τ s - s * E.supply (E.producerPrice α τ s) +
@@ -196,9 +198,12 @@ W^*(\tau, s)$ of Home's welfare and Foreign's welfare
 $W^*(\tau, s) = \Gamma^*(p^*) + \Pi^*(p^*)$, Foreign's consumer surplus
 $\Gamma^*(p^*) = u^*(d^*(p^*)) - p^* d^*(p^*)$ and profit at the world price $p^* = p^*(\tau, s)$.
 
-Source: H. Horn, G. Maggi and R. W. Staiger, "Trade agreements as endogenously incomplete
-contracts", American Economic Review 100 (2010), 394–419 (read in the published article as posted
-by R. W. Staiger at Dartmouth College), Section I, p. 399, and Section I.A, p. 399. -/
+Source: introduced here, for the global welfare $W^G(\tau, s)$ of H. Horn, G. Maggi and
+R. W. Staiger, "Trade agreements as endogenously incomplete contracts", American Economic Review
+100 (2010), 394–419 (read in the published article as posted by R. W. Staiger at Dartmouth
+College), Section I, p. 399, and Section I.A, p. 399, which is stated there with Home's consumer
+surplus $\Gamma(p) = u(D(p)) - p D(p)$ of a utility that does not depend on the shifter
+(Section I.B, p. 400, parametrizes the demand $D(p; \alpha)$ instead). -/
 def globalWelfare (σ γ α τ s : ℝ) : ℝ := E.homeWelfare σ γ α τ s + E.foreignWelfare α τ s
 
 /-- **Noncooperative policies in the Horn–Maggi–Staiger model.** In the Horn–Maggi–Staiger economy,
@@ -224,9 +229,10 @@ policy pair $(\tau, s)$ for all positive externalities $\sigma, \gamma$ and ever
 $\alpha$, together with a probability distribution of the state $(\sigma, \gamma, \alpha)$, under
 which almost surely $\sigma > 0$, $\gamma > 0$ and Home is a natural importer, its imports under
 free trade being positive, $m(0, 0) > 0$; and the costs $c_s$ of including a state variable and
-$c_p$ of including a policy variable in an agreement. The timing is: an agreement is drafted, the
-state is realized, and Home then chooses its policies subject to the agreement, which is perfectly
-enforceable.
+$c_p$ of including a policy variable in an agreement. The timing, in which an agreement is
+drafted, the state is realized, and Home then chooses its policies subject to the agreement, which
+is perfectly enforceable, enters through Home's choices under an agreement and optimal agreements,
+not through the model itself.
 
 Source: introduced here, for the model of H. Horn, G. Maggi and R. W. Staiger, "Trade agreements
 as endogenously incomplete contracts", American Economic Review 100 (2010), 394–419 (read in the
@@ -234,8 +240,10 @@ published article as posted by R. W. Staiger at Dartmouth College), Section I, p
 natural importer, p. 399; the concavity of the welfare functions, Section I.A, p. 399; uncertainty
 and timing, Section I.B, pp. 400–401; the costs of contracting, Section I.C, pp. 401–402), which
 is stated there with a demand $D(p; \alpha)$ that rises with the shifter, $D_\alpha > 0$, not
-assumed here, and without saying whether the externalities' signs and the natural importer hold in
-every state or almost surely. -/
+assumed here, without saying whether the externalities' signs and the natural importer hold in
+every state or almost surely, and with $W$ and $W^G$ concave in $(\tau, s)$ without saying for
+which externalities and shifters; here they are concave for all positive externalities and every
+shifter. -/
 structure Model where
   /-- The economy. -/
   economy : Economy
@@ -337,7 +345,8 @@ that maximizes Home's welfare $W$ among the nonprohibitive policy pairs the agre
 Source: H. Horn, G. Maggi and R. W. Staiger, "Trade agreements as endogenously incomplete
 contracts", American Economic Review 100 (2010), 394–419 (read in the published article as posted
 by R. W. Staiger at Dartmouth College), Section I.B, p. 401: policies are chosen subject to the
-constraints of the agreement once uncertainty is resolved. -/
+constraints of the agreement once uncertainty is resolved, with the nonprohibitive policies of
+Section I, p. 398, and Home's welfare of p. 399. -/
 def IsHomeChoice (A : Agreement) (x : ℝ × ℝ × ℝ) (τ s : ℝ) : Prop :=
   M.economy.IsNonprohibitive x.2.2 τ s ∧ A.Allows x τ s ∧
     ∀ τ' s', M.economy.IsNonprohibitive x.2.2 τ' s' → A.Allows x τ' s' →
