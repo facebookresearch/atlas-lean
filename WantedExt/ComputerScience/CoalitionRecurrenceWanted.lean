@@ -28,17 +28,15 @@ public def includeExcludeStep (a : ℕ) (F : ℕ → ℕ → ℕ) (x c : ℕ) : 
 
 /-- The dynamic-programming table after processing `k` players of weights
 `a 0, …, a (k - 1)`. The boundary table counts the empty coalition once. -/
-public def includeExcludeTable (a : ℕ → ℕ) : ℕ → (ℕ → ℕ → ℕ)
-  | 0 => fun x c => if x = 0 ∧ c = 0 then 1 else 0
-  | k + 1 => includeExcludeStep (a k) (includeExcludeTable a k)
+public def includeExcludeTable (a : ℕ → ℕ) (k : ℕ) : ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun x c => if x = 0 ∧ c = 0 then 1 else 0)
+    (fun k table => includeExcludeStep (a k) table) k
 
 /-- The truncated table: at every step only the entries with `x ≤ B` are computed
 (entries with `B < x` are left at `0`). -/
-public def includeExcludeTableTrunc (a : ℕ → ℕ) (B : ℕ) : ℕ → (ℕ → ℕ → ℕ)
-  | 0 => fun x c => if x = 0 ∧ c = 0 then 1 else 0
-  | k + 1 => fun x c =>
-      if x ≤ B then includeExcludeStep (a k) (includeExcludeTableTrunc a B k) x c
-      else 0
+public def includeExcludeTableTrunc (a : ℕ → ℕ) (B : ℕ) (k : ℕ) : ℕ → ℕ → ℕ :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun x c => if x = 0 ∧ c = 0 then 1 else 0)
+    (fun k table x c => if x ≤ B then includeExcludeStep (a k) table x c else 0) k
 
 /-- The first `k` players of the listing `j`. -/
 public def listedPlayers {n : ℕ} (j : ℕ → Fin n) (k : ℕ) : Finset (Fin n) :=
