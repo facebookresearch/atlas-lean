@@ -29,4 +29,6 @@ Alignment-free distance estimation for phylogeny reconstruction when sequences e
 - [Leaf Dev B](leaf-dev-b.md)
 - [Single Site Count](single-site-count.md)
 - [Expected state-deviation correlation under an indel process](expected-state-deviation-correlation-under-an-indel-process.md)
-- [Polynomial sequence length for alignment-free phylogeny reconstruction under indels](polynomial-sequence-length-for-alignment-free-reconstruction-under-indels.md)
+- [Consistent tree reconstruction under indels](consistent-tree-reconstruction-under-indels.md)
+- [Polynomial sequence length: two-state clock case](polynomial-sequence-length-two-state-clock-case.md)
+- [Polynomial sequence length: GTR bounded rates](polynomial-sequence-length-gtr-bounded-rates.md)

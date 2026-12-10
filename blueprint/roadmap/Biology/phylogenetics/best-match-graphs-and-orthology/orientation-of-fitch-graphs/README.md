@@ -1,3 +1,6 @@
 # Orientation of Fitch graphs
 
-- [Essential, forbidden and ambiguous separating edges and Fitch arcs](essential-forbidden-and-ambiguous-fitch-arcs.md)
+- [Classification of separating tree edges](classification-of-separating-tree-edges.md)
+- [Unique inclusion-maximal separating set](unique-inclusion-maximal-separating-set.md)
+- [Classification of quotient Fitch arcs](classification-of-quotient-fitch-arcs.md)
+- [Constant-time query of quotient Fitch arc status](constant-time-query-of-quotient-fitch-arc-status.md)
