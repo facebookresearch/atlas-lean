@@ -48,8 +48,9 @@ namespace MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
 
 open MetaMathlibExt
 
-/-- The companion Lucas sequence in terms of the first one: $V_n = 2U_{n+1} - P U_n$. -/
-private theorem lucasV_eq_two_mul_lucasU_add_one_sub (params : LucasSequenceParams) (n : ℕ) :
+/-- **The companion Lucas sequence in terms of the first one.** For integer parameters $P,Q$
+with $Q \ne 0$ and every natural number $n$, $V_n = 2U_{n+1} - P U_n$. -/
+theorem lucasV_eq_two_mul_lucasU_add_one_sub (params : LucasSequenceParams) (n : ℕ) :
     lucasV params n = 2 * lucasU params (n + 1) - params.p * lucasU params n := by
   induction n using Nat.twoStepInduction with
   | zero => simp [lucasU, lucasV]

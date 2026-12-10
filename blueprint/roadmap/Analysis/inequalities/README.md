@@ -2,6 +2,7 @@
 
 Classical inequalities for sums, sequences, means and integrals of real or complex numbers: Hardy, Hilbert, Carleman, Wirtinger, Opial, Landau–Kolmogorov, Hermite–Hadamard, Kantorovich and Popoviciu, power-sum and elementary log/exp bounds; inequalities stated with Sobolev norms go to Function spaces, eigenvalue inequalities to Operator theory.
 
+- [Bernoulli's inequality](bernoulli-s-inequality/README.md)
 - [Carleman's inequality](carleman-s-inequality/README.md)
 - [Coefficient bounds for homogeneous polynomials](coefficient-bounds-for-homogeneous-polynomials/README.md)
 - [Constants of Pazuki's theta height comparison](constants-of-pazuki-s-theta-height-comparison/README.md)
@@ -9,8 +10,13 @@ Classical inequalities for sums, sequences, means and integrals of real or compl
 - [Hilbert's inequality](hilbert-s-inequality/README.md)
 - [Kantorovich, Bhatia–Davis and Popoviciu inequalities](kantorovich-bhatia-davis-and-popoviciu-inequalit/README.md)
 - [Landau–Kolmogorov inequality](landau-kolmogorov-inequality/README.md)
+- [Majorization bounds for sums of convex functions](majorization-bounds-for-sums-of-convex-functions/README.md)
+- [Numerical bounds of the Gaudron–Rémond period theorem](numerical-bounds-of-the-gaudron-r-mond-period-th/README.md)
+- [Numerical constants of the Gaudron–Rémond isogeny estimate](numerical-constants-of-the-gaudron-r-mond-isogen/README.md)
+- [Pazuki's lemma on logarithmic errors](pazuki-s-lemma-on-logarithmic-errors/README.md)
 - [Turán's power sum method](tur-n-s-power-sum-method/README.md)
 - [Power sum inequalities for monotone sequences](power-sum-inequalities-for-monotone-sequences/README.md)
+- [Solving x ≤ u (v + log x)](solving-x-u-v-log-x/README.md)
 - [A bound on a difference of reciprocals](one-div-one-add-sub-one-div-one-add-mul.md)
 - [An elementary inequality for $x \le u(v + \log x)$](le-two-mul-mul-log-add-of-le-mul-add-log.md)
 - [Hardy's inequality](hardy-inequality.md)
@@ -22,3 +28,4 @@ Classical inequalities for sums, sequences, means and integrals of real or compl
 - [Wirtinger's inequality on an interval, with a continuous derivative within the interval](wirtinger-inequality-icc.md)
 - [The one-step payoff has a unique maximiser](payoff-le-of-eq-max-sqrt.md)
 - [The first-order equation holds at the maximiser exactly when $D \ge b$](sq-eq-mul-iff-of-eq-max-sqrt.md)
+- [Autissier's simplified matrix lemma from his Théorème 1.1](matrix-lemma-of-height-lower-bound.md)

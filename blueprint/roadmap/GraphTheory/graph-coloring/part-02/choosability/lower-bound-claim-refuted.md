@@ -1,7 +1,9 @@
-# Resolution of Erdős Problem 753
+# Negation of the lower bound of Erdős Problem 753, as a statement
 
-It is not the case that there is a real $c > 0$ such that for every natural number $n \ge 1$, every simple graph $G$ on $\{0, \dots, n-1\}$ satisfies $\chi_L(G) + \chi_L(\overline{G}) > n^{1/2 + c}$, where $\chi_L$ is the list chromatic number and $\overline{G}$ the complement of $G$. That is, the proposition [Erdős Problem 753 (lower bound for $\chi_L(G) + \chi_L(\overline{G})$)](lower-bound-claim.md) is false.
+For each real `c > 0`,
+there exist a positive integer `n` and a simple graph `G` on `Fin n` whose list chromatic number
+plus that of its complement is at most `n ^ (1/2 + c)`.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #753, https://www.erdosproblems.com/753.
+- N. Alon, *Choice numbers of graphs: a probabilistic approach*, Combinatorics, Probability and Computing 1 (1992), 107–114, Corollary 1.2; see also [Erdős Problem 753](https://www.erdosproblems.com/753).
