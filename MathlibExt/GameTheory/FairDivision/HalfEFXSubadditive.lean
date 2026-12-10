@@ -264,9 +264,9 @@ private theorem exists_complete {ι γ : Type*} [Finite ι] [Nonempty ι] [Finty
 
 /-! ### One-half EFX for subadditive valuations -/
 
-/-- **One-half EFX exists for subadditive valuations.** Let every agent have a monotone subadditive
-valuation of the goods, with $v_i(S \cup T) \le v_i(S) + v_i(T)$. Then a complete
-$\tfrac12$-EFX allocation exists: an allocation $X$ of all the goods with
+/-- **One-half EFX exists for subadditive valuations.** Let finitely many agents each have a
+monotone subadditive valuation of a finite set of goods, with $v_i(S \cup T) \le v_i(S) + v_i(T)$.
+Then a complete $\tfrac12$-EFX allocation exists: an allocation $X$ of all the goods with
 $v_i(X_i) \ge \tfrac12\, v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$.
 
 Here there is at least one agent, and the valuations are nonnegative and monotone with value $0$
