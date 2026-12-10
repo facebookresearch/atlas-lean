@@ -198,11 +198,11 @@ theorem eulerRhs_addEdge (e n : Perm α) {p q a b : α} (hep : e p = p) (hnp : n
     numOrbits_mul_swap_of_sameCycle hπ₂bq hbq
   omega
 
-/-- **Expanding a node into an edge.** Let $d \ne d'$ be fixed by $e$ and $n$, and let $a \ne b$
-be other darts in one $n$-cycle. Joining $d, d'$ by $e$, inserting $d$ after $a$ and $d'$ after
-$b$, and then exchanging $d$ and $d'$ (which splits the cycle into the part from $n(b)$ to $a$,
-closed by $d$, and the part from $n(a)$ to $b$, closed by $d'$) lowers the Euler sum
-$\#e + \#n + \#(e n)$ by at most $4$. -/
+/-- **Expanding a node into an edge.** Let $d \ne d'$ be fixed by $e$ and $n$, and let $a, b$ be
+darts in one $n$-cycle with $a \ne d$, $a \ne d'$ and $b \ne d'$. Joining $d, d'$ by $e$,
+inserting $d$ after $a$ and $d'$ after $b$, and then exchanging $d$ and $d'$ (which splits the
+cycle into the part from $n(b)$ to $a$, closed by $d$, and the part from $n(a)$ to $b$, closed by
+$d'$) lowers the Euler sum $\#e + \#n + \#(e n)$ by at most $4$. -/
 theorem eulerRhs_expand (e n : Perm α) {d d' a b : α} (hed : e d = d) (hnd : n d = d)
     (hed' : e d' = d') (hnd' : n d' = d') (hdd' : d ≠ d') (had : a ≠ d) (had' : a ≠ d')
     (hbd' : b ≠ d') (hab : n.SameCycle a b) :

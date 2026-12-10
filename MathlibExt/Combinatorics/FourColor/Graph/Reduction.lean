@@ -19,7 +19,7 @@ import Mathlib.Logic.Equiv.Fintype
 # Reduction of a minimal counterexample to a 3-connected graph
 
 If every graph with fewer vertices that is a minor of a finite simple graph `G` is
-`n`-colorable, and `G` is not 3-connected, then `G` is `n`-colorable. The proof splits `G` along
+4-colorable, and `G` is not 3-connected, then `G` is 4-colorable. The proof splits `G` along
 a separation `S` of order at most two, chosen of minimum order: each side, with the two vertices
 of `S` made adjacent, is a minor of `G` with fewer vertices (the edge of `S` is realised through
 a component on the other side), and the two colorings are glued after permuting the colors of

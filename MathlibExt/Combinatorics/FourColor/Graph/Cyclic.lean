@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Order.Basic
 public import Mathlib.Data.Nat.Find
-import Mathlib.Data.Nat.Find
 import Mathlib.Tactic.Set
 import Mathlib.Tactic.Push
 

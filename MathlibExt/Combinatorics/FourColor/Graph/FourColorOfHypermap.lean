@@ -31,7 +31,7 @@ minors, given with boundary lengths $\ell$ such that $u$ and $v$ are adjacent if
 $u \ne v$ and $\ell(u, v) > 0$, has a proper vertex coloring with four colors. -/
 theorem fourColorTheorem_of_hypermap
     (h : ∀ M : Hypermap, M.Planar → M.Bridgeless → M.FourColorable)
-    {V : Type} [Fintype V] (G : SimpleGraph V)
+    {V : Type} [Finite V] (G : SimpleGraph V)
     (planar : IsPlanar G)
     (_boundaryLength : V → V → ℕ)
     (_adj : ∀ u v, G.Adj u v ↔ u ≠ v ∧ 0 < _boundaryLength u v) :

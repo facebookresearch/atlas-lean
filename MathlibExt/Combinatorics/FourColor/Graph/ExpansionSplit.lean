@@ -30,10 +30,12 @@ open SimpleGraph Equiv Equiv.Perm Function
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
   {x y : V} (hxy : G.Adj x y) [DecidableRel (contractEdge G x y).Adj]
 
-/-- **Expanding a contracted edge.** Let $R'$ be a planar rotation system of $G / xy$, let
-$t_r = \rho'^r(t_0)$, $r < D$, be the darts leaving the merged vertex and $w_r$ their heads. If
-$x$ is adjacent to $w_r$ exactly for $r < L$, where $1 \le L \le D$, and $y$ is adjacent to no
-$w_r$ with $0 < r < L - 1$ but to some $w_r$, then $G$ has a planar rotation system. -/
+/-- **Expanding a contracted edge.** Let $G$ be connected without isolated vertices, let $xy$ be
+an edge such that $G / xy$ has no isolated vertices, let $R'$ be a planar rotation system of
+$G / xy$, let $t_0$ be a dart leaving the merged vertex, and let $t_r = \rho'^r(t_0)$, $r < D$
+(the period of $t_0$), be the darts leaving the merged vertex, with heads $w_r$. If $x$ is
+adjacent to $w_r$ exactly for $r < L$, where $1 \le L \le D$, and $y$ is adjacent to no $w_r$
+with $0 < r < L - 1$ but to some $w_r$, then $G$ has a planar rotation system. -/
 theorem exists_planar_of_split (R' : RotationSystem (contractEdge G x y))
     (hp : R'.toHypermap.Planar) (t₀ : (contractEdge G x y).Dart)
     (ht₀ : t₀.fst = ⟨x, G.ne_of_adj hxy⟩) (L : ℕ) (hL : 1 ≤ L)

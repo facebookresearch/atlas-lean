@@ -240,10 +240,17 @@ noncomputable def insert (S : ExpState hxy R' t₀ L) {p q a b : G.Dart}
     cyc := sameCycle_mul_swap_of_not_sameCycle hnbq
       (sameCycle_mul_swap_of_not_sameCycle hnap S.cyc) }
 
-/-- **Finishing the expansion.** Once every dart of `G` that is not a lift is `x → y`, `y → x`
-or an inserted dart, split the cycle around the merged vertex after the lift of `t_{L-1}` and
-before the lift of `t₀`, and join the two parts by the edge `x y`. The result is a planar
-rotation system of `G`. -/
+/-- **Finishing the expansion.** Let `S` be a state of the expansion of a planar rotation
+system `R'` of `G / xy` at the dart `t₀` leaving the merged vertex, with `1 ≤ L`. Suppose that
+* every dart of `G` that is not a lift is `x → y`, `y → x` or an inserted dart (`hall`);
+* the node permutation of `S` does not send the lift of `t_{L-1}` to the lift of `t₀` (`hab`);
+* the darts at `x` are `x → y` and the lifts of `t_r`, `r < L`, which are pairwise distinct
+  and leave `x` (`hxdarts`, `hinj`, `hxfst`);
+* the rotation of `R'` has one cycle per vertex of `G / xy` (`hcount'`);
+* `G` is connected and has no isolated vertex (`hconn`, `hiso`).
+Then splitting the cycle around the merged vertex after the lift of `t_{L-1}` and before the
+lift of `t₀`, and joining the two parts by the edge `x y`, gives a planar rotation system of
+`G`. -/
 theorem finish (S : ExpState hxy R' t₀ L) (hp : R'.toHypermap.Planar)
     (ht₀ : t₀.fst = ⟨x, G.ne_of_adj hxy⟩) (hL : 1 ≤ L)
     (hall : ∀ d, d ∉ Set.range (liftDart hxy) → d = dartXY hxy ∨ d = dartYX hxy ∨ d ∈ S.ins)

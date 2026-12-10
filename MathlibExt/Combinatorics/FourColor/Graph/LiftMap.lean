@@ -143,9 +143,11 @@ theorem numComponents_trivialOn (β : Type) [Fintype β] [DecidableEq β] :
   rw [hc, hc'] at h
   omega
 
-/-- **The lifted hypermap is planar** when the rotation system of the contraction is planar, and
-then its Euler sum is `2 (c + #non-lifts) + #darts`, where `c` is the number of components of
-the hypermap of the rotation system. -/
+/-- **Euler sum of the lifted maps.** If the rotation system $R'$ of $G / xy$ is planar, then
+$\#\hat e + \#\hat\rho + \#(\hat e \hat\rho) = 2 (c + \#N) + \#D$, where $\hat e$ and
+$\hat\rho$ are the lifts of the reversal and of the rotation of $R'$, $c$ is the number of
+components of the hypermap of $R'$, $N$ is the set of darts of $G$ that are not lifts, $D$ is the
+set of darts of $G$ and $\#$ counts cycles. -/
 theorem eulerRhs_lift (R' : RotationSystem (contractEdge G x y)) (hp : R'.toHypermap.Planar) :
     numOrbits (liftPerm hxy (dartSymm _)) + numOrbits (liftPerm hxy R'.rot) +
         numOrbits (liftPerm hxy (dartSymm _) * liftPerm hxy R'.rot) =

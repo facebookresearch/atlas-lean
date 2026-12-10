@@ -23,7 +23,7 @@ rotation and `face` determined by `node (face (edge x)) = x`.
 Its dual hypermap has the vertices of `G` as faces, so a face coloring of the dual is a proper
 vertex coloring of `G`; and the dual is bridgeless because a simple graph has no loops. Hence
 the four color theorem for planar bridgeless hypermaps colors every graph with a planar rotation
-system (`colorable_of_rotationSystem`).
+system (`RotationSystem.colorable_of_planar`).
 -/
 
 @[expose] public section
