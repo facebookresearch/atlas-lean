@@ -1,9 +1,6 @@
 # Topology of cellular automata
 
-For a finite state set `S`, the
-configuration space `S^(ℤ^d)`, with the product of the discrete topologies, is
-compact; every global transition function is continuous and commutes with the
-shifts.
+Let $d$ be a natural number and $S$ a finite discrete set of states. With the product topology, the space $S^{\mathbb Z^d}$ of configurations is compact. For any cellular automaton on this lattice, its global transition map $G$ is continuous. If $\sigma_i$ shifts a configuration by the $i$-th coordinate unit vector, then $G\circ\sigma_i=\sigma_i\circ G$ for every coordinate $i$. This includes dimension zero, where there is no coordinate shift.
 
 ## Sources
 
