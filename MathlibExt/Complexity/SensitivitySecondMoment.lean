@@ -19,9 +19,11 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Second moment of pointwise sensitivity.** Draw an input uniformly and count its
-coordinates at which a single flip would change the Boolean output. The mean square of this
-count equals the sum of $|S|^2\widehat f(S)^2$ over Fourier frequencies $S$.
+/-- **Second moment of pointwise sensitivity.**
+Let $f:\{-1,1\}^n\to\{-1,1\}$. At a uniformly chosen input $x$, let $s_f(x)$ count the
+coordinates whose flip changes $f(x)$. Then $\mathbb{E}_x[s_f(x)^2]=\sum_S |S|^2\widehat f(S)^2$,
+where $S$ ranges over all subsets of coordinates and $\widehat f(S)$ is the uniform
+Walsh coefficient.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §2.3, Proposition 2.37, pp. 51–52; §2.6, Exercise 2.20, p. 62. -/
