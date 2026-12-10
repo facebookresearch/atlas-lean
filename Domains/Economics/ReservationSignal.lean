@@ -328,19 +328,19 @@ private theorem exists_root (hy : y ∈ p.men.types) :
   have hβ := p.discount_lt_one
   set c₁ := expectedGain (p := p) (W := W) (y := y) 0 / (1 - p.discount)
   have hc₁ : 0 ≤ c₁ := div_nonneg (expectedGain_nonneg 0) (by linarith)
-  have hcont : ContinuousOn (fun c => expectedGain (p := p) (W := W) (y := y) c -
-      (1 - p.discount) * c) (Icc 0 c₁) :=
-    ((continuous_expectedGain hy).sub (continuous_const.mul continuous_id)).continuousOn
-  have h0 : (0 : ℝ) ∈ Icc (expectedGain (p := p) (W := W) (y := y) c₁ - (1 - p.discount) * c₁)
-      (expectedGain (p := p) (W := W) (y := y) 0 - (1 - p.discount) * 0) := by
+  have hcont : ContinuousOn (fun c => (1 - p.discount) * c -
+      expectedGain (p := p) (W := W) (y := y) c) (Icc 0 c₁) :=
+    ((continuous_const.mul continuous_id).sub (continuous_expectedGain hy)).continuousOn
+  have h0 : (0 : ℝ) ∈ Icc ((1 - p.discount) * 0 - expectedGain (p := p) (W := W) (y := y) 0)
+      ((1 - p.discount) * c₁ - expectedGain (p := p) (W := W) (y := y) c₁) := by
     constructor
+    · simpa using expectedGain_nonneg (p := p) (W := W) (y := y) 0
     · have := expectedGain_anti (W := W) hy hc₁
       have e : (1 - p.discount) * c₁ = expectedGain (p := p) (W := W) (y := y) 0 := by
         simp only [c₁]
         field_simp
       linarith
-    · simpa using expectedGain_nonneg (p := p) (W := W) (y := y) 0
-  obtain ⟨c, hc, hroot⟩ := intermediate_value_Icc' hc₁ hcont h0
+  obtain ⟨c, hc, hroot⟩ := intermediate_value_Icc hc₁ hcont h0
   exact ⟨c, hc.1, by simp only at hroot; linarith⟩
 
 private theorem root_unique (hy : y ∈ p.men.types) {c c' : ℝ}
