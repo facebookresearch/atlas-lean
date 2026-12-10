@@ -19,7 +19,8 @@ and $s, s'$ **conflict** if and only if one of these holds. Both are interval-in
 
 ## Depends on
 
-- [Maximally spanning seeds and binary seeding](maximally-spanning-seeds-and-binary-seeding.md)
+- [Maximal extensions give maximally spanning seeds](maximal-extensions-give-maximally-spanning-seeds.md)
+- [Termination of binary seeding](termination-of-binary-seeding.md)
 
 ## Expansion
 

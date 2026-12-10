@@ -1,6 +1,6 @@
 # When minimizers can reach density O(1/w)
 
-Use the setting of minimizers $(w, k, O)$ over an alphabet of fixed size $\sigma \ge 2$, with density and charged contexts as in [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md). Every window of $w$ consecutive $k$-mers contains a selected position, so no scheme has density below roughly $1/w$; a family of minimizers (with $k = k(w)$) is **asymptotically optimal** if its density is $O(1/w)$ as $w \to \infty$.
+Use the setting of minimizers $(w, k, O)$ over an alphabet of fixed size $\sigma \ge 2$, with density and charged contexts as in [Density of random minimizers via charged contexts](charged-contexts-pick-a-boundary-k-mer.md). Every window of $w$ consecutive $k$-mers contains a selected position, so no scheme has density below roughly $1/w$; a family of minimizers (with $k = k(w)$) is **asymptotically optimal** if its density is $O(1/w)$ as $w \to \infty$.
 
 **Theorem (threshold on $k$).**
 
@@ -17,7 +17,9 @@ Consequently any construction of low-density minimizers yields compact universal
 
 ## Depends on
 
-- [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md)
+- [Charged contexts pick a boundary k-mer](charged-contexts-pick-a-boundary-k-mer.md)
+- [Density by counting charged contexts](density-by-counting-charged-contexts.md)
+- [Expected density of random minimizers is 2/(w+1)](expected-density-of-random-minimizers-is-2-w-1.md)
 
 ## Expansion
 

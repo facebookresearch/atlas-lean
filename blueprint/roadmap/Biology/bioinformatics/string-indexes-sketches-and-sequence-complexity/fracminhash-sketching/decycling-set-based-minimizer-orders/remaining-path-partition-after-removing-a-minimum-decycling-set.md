@@ -1,6 +1,6 @@
 # Remaining path partition after removing a minimum decycling set
 
-**Setting.** Let $D_k$ be [Mykkeltveit's minimum decycling set](mykkeltveit-minimum-decycling-set-and-its-linear-time-membership-test.md) of the complete de Bruijn graph of order $k$, with the embedding $I(x) = \sum_{i} x_i \sin(2\pi i/k)$. A *remaining path* is a path in the graph after deleting the nodes of $D_k$.
+**Setting.** Let $D_k$ be [Mykkeltveit's minimum decycling set](mykkeltveit-s-set-is-a-minimum-decycling-set.md) of the complete de Bruijn graph of order $k$, with the embedding $I(x) = \sum_{i} x_i \sin(2\pi i/k)$. A *remaining path* is a path in the graph after deleting the nodes of $D_k$.
 
 **Theorem.** In every remaining path, all positive nodes ($I > 0$) precede all non-positive nodes ($I \le 0$): the path consists of a positive part followed by a non-positive part. Symmetrically, after removing the set $\tilde D_k$ defined by the first negative rotations, negative nodes precede all others in any remaining path.
 
@@ -8,7 +8,8 @@
 
 ## Depends on
 
-- [Mykkeltveit minimum decycling set and its linear-time membership test](mykkeltveit-minimum-decycling-set-and-its-linear-time-membership-test.md)
+- [Mykkeltveit's set is a minimum decycling set](mykkeltveit-s-set-is-a-minimum-decycling-set.md)
+- [O(k)-time membership test for Mykkeltveit's set](o-k-time-membership-test-for-mykkeltveit-s-set.md)
 
 ## Expansion
 
