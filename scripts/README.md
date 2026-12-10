@@ -77,8 +77,7 @@ Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages]
 
 ## `landing/`: landing pull requests
 
-`preflight.py` says whether a pull request can be queued; `retry.py` retries a merge group that failed for a technical
-reason; `merged_list.py` lists the merges of `main`; `get_build.sh` installs a merge group's build;
+`preflight.py` says whether a pull request can be queued; `merged_list.py` lists the merges of `main`;
 `test_merge_queue_checks.py` holds the required workflows to their triggers. Rules:
 [merging](../docs/infra/merging.md).
 
