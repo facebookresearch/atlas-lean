@@ -29,13 +29,14 @@ $\hat\mu_1 < \hat\mu_2$.
 * `empiricalMean_lt_of_pairStatistic_pos`: a positive statistic needs both arms observed and the
   first empirical mean larger than the second.
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-Proceedings of the 29th Conference on Learning Theory (COLT 2016), PMLR 49 (2016), §3.2 (the
-generalized likelihood ratio statistic $Z_{a,b}(t)$, its closed form (7) and
-$Z_{a,b}(t) = -Z_{b,a}(t)$) and the proof sketch of Theorem 10 in §4 (bounds the denominator of
-the ratio below by the likelihood at the true means when $\mu_a < \mu_b$). The source states the
-closed form for $\hat\mu_a(t) \ge \hat\mu_b(t)$ in exponential families; the value $0$ for an
-unobserved arm is introduced here.
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the generalized likelihood ratio statistic $Z_{a,b}(t)$, its closed form (7) and
+$Z_{a,b}(t) = -Z_{b,a}(t)$) and the proof sketch of Theorem 10 in §4 (PDF p. 10 of 30) (bounds
+the denominator of the ratio below by the likelihood at the true means when $\mu_a < \mu_b$). The
+source states the closed form for $\hat\mu_a(t) \ge \hat\mu_b(t)$ in exponential families; the
+source does not state the case of an unobserved arm.
 -/
 
 @[expose] public section
@@ -48,9 +49,11 @@ namespace Cslib.MachineLearning.Bandit.TrackAndStop
 frequency $s/(s + f)$ as a point of $[0, 1]$. It is $0$ when $s + f = 0$, by the convention
 $x/0 = 0$.
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), §3.2 (the empirical mean $\hat\mu_a(t)$ of an arm); the value at
-$s + f = 0$ is introduced here. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the empirical mean $\hat\mu_a(t)$ of an arm); the value at $s + f = 0$ is
+introduced here. -/
 noncomputable def empiricalMean (s f : ℕ) : unitInterval :=
   ⟨(s : ℝ) / ((s : ℝ) + f), div_nonneg (Nat.cast_nonneg s) (by positivity),
     div_le_one_of_le₀ (le_add_of_nonneg_right (Nat.cast_nonneg f)) (by positivity)⟩
@@ -59,9 +62,12 @@ noncomputable def empiricalMean (s f : ℕ) : unitInterval :=
 $\hat\mu$ (`empiricalMean`: $\hat\mu = s/(s + f)$, and $\hat\mu = 0$ when $s + f = 0$), the
 likelihood $\hat\mu^{s} (1 - \hat\mu)^{f}$ of the counts at $\hat\mu$, with $0^0 = 1$.
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), §3.2 (the Bernoulli likelihoods in the generalized likelihood
-ratio). -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+Lemma 11 (PDF p. 11 of 30) (the supremum over $u \in [0, 1]$ of the Bernoulli likelihood $p_u(x)$
+of a binary sequence $x$); the source does not state that the supremum is attained at the success
+frequency. -/
 noncomputable def bernoulliMaxLik (s f : ℕ) : ℝ :=
   (empiricalMean s f : ℝ) ^ s * (1 - (empiricalMean s f : ℝ)) ^ f
 
@@ -77,9 +83,11 @@ with $\varepsilon = 1$ if $\hat\mu_2 \le \hat\mu_1$ and $\varepsilon = -1$ other
 $d(x, y)$ is the relative entropy in nats of the Bernoulli law of mean $x$ from that of mean $y$
 (`binaryRelativeEntropy`), read as a real number with the value $0$ in place of $+\infty$.
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), §3.2 (states the closed form (7) for $\hat\mu_a(t) \ge \hat\mu_b(t)$
-and $Z_{a,b}(t) = -Z_{b,a}(t)$); the value $0$ for an unobserved arm is introduced here. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (states the closed form (7) for $\hat\mu_a(t) \ge \hat\mu_b(t)$ and
+$Z_{a,b}(t) = -Z_{b,a}(t)$); the source does not state the case of an unobserved arm. -/
 noncomputable def pairStatistic (s₁ f₁ s₂ f₂ : ℕ) : ℝ :=
   if s₁ + f₁ = 0 ∨ s₂ + f₂ = 0 then 0 else
     (if (empiricalMean s₂ f₂ : ℝ) ≤ empiricalMean s₁ f₁ then 1 else -1) *
@@ -92,9 +100,11 @@ noncomputable def pairStatistic (s₁ f₁ s₂ f₂ : ℕ) : ℝ :=
 the set of the values $a^{s_1} (1 - a)^{f_1}\, b^{s_2} (1 - b)^{f_2}$ over all parameters with
 $0 \le b \le a \le 1$, with $0^0 = 1$.
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), §3.2 (the constrained maxima in the generalized likelihood ratio
-statistic $Z_{a,b}(t)$). -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the maxima over $\mu'_a \ge \mu'_b$ and over $\mu'_a \le \mu'_b$ in the
+generalized likelihood ratio statistic $Z_{a,b}(t)$); the source does not name this set. -/
 def orderedLikelihoods (s₁ f₁ s₂ f₂ : ℕ) : Set ℝ :=
   {y | ∃ a b : ℝ, 0 ≤ b ∧ b ≤ a ∧ a ≤ 1 ∧ y = a ^ s₁ * (1 - a) ^ f₁ * (b ^ s₂ * (1 - b) ^ f₂)}
 
@@ -154,9 +164,14 @@ private lemma log_bernoulliLik {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (s f : ℕ)
     Real.log_pow, Real.log_pow]
 
 /-- **The fitted Bernoulli likelihood is positive.** For all counts $s$ and $f$, the fitted
-likelihood $\hat\mu^{s} (1 - \hat\mu)^{f}$ of `bernoulliMaxLik` is positive.
+likelihood $\hat\mu^{s} (1 - \hat\mu)^{f}$ of `bernoulliMaxLik` is positive, where
+$\hat\mu = s/(s + f)$, $\hat\mu = 0$ when $s + f = 0$, and $0^0 = 1$.
 
-Source: derived here. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+Lemma 11 (PDF p. 11 of 30) (the supremum over $u \in [0, 1]$ of the Bernoulli likelihood $p_u(x)$
+of a binary sequence $x$); the source does not state its positivity. -/
 theorem bernoulliMaxLik_pos (s f : ℕ) : 0 < bernoulliMaxLik s f := by
   rcases Nat.eq_zero_or_pos s with rfl | hs
   · simp [bernoulliMaxLik, empiricalMean_zero_left]
@@ -578,10 +593,12 @@ $$Z = \log \frac{\sup A_{\ge}}{\sup A_{\le}}.$$
 The sets $A_{\ge}$ and $A_{\le}$ are those of `orderedLikelihoods` for the counts in the orders
 $(s_1, f_1, s_2, f_2)$ and $(s_2, f_2, s_1, f_1)$.
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), §3.2 (defines $Z_{a,b}(t)$ as this logarithm, with maxima, and
-states the closed form (7) for $\hat\mu_a(t) \ge \hat\mu_b(t)$ and $Z_{a,b}(t) = -Z_{b,a}(t)$);
-the source does not state the case of an unobserved arm. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (defines $Z_{a,b}(t)$ as this logarithm, with maxima, and states the closed form
+(7) for $\hat\mu_a(t) \ge \hat\mu_b(t)$ and $Z_{a,b}(t) = -Z_{b,a}(t)$); the source does not
+state the case of an unobserved arm. -/
 theorem pairStatistic_eq_log_sSup (s₁ f₁ s₂ f₂ : ℕ) :
     pairStatistic s₁ f₁ s₂ f₂ =
       Real.log (sSup (orderedLikelihoods s₁ f₁ s₂ f₂) / sSup (orderedLikelihoods s₂ f₂ s₁ f₁)) := by
@@ -606,10 +623,12 @@ $$e^{Z} \le \frac{L(s_1, f_1)\, L(s_2, f_2)}{p^{s_1} (1 - p)^{f_1}\, q^{s_2} (1 
 
 where $L(s, f)$ is the fitted likelihood of $s$ successes and $f$ failures (`bernoulliMaxLik`).
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), proof sketch of Theorem 10 in §4 (bounds the denominator of the
-generalized likelihood ratio below by the likelihood at the true means when $\mu_a < \mu_b$); the
-bound by the product of the fitted likelihoods, for every pair $p \le q$, is derived here. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+proof sketch of Theorem 10 (PDF p. 10 of 30) (bounds the denominator of the generalized
+likelihood ratio below by the likelihood at the true means when $\mu_a < \mu_b$); the source does
+not state the bound by the product of the fitted likelihoods for every pair $p \le q$. -/
 theorem exp_pairStatistic_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (hq : q < 1)
     (s₁ f₁ s₂ f₂ : ℕ) :
     Real.exp (pairStatistic s₁ f₁ s₂ f₂) ≤
@@ -646,10 +665,12 @@ $s_1, f_1, s_2, f_2$, if the pair statistic of the counts (`pairStatistic`) is p
 $s_1 + f_1 > 0$, $s_2 + f_2 > 0$ and $\hat\mu_2 < \hat\mu_1$, where $\hat\mu_i$ is the
 empirical mean of $s_i$ successes and $f_i$ failures (`empiricalMean`).
 
-Source: A. Garivier and E. Kaufmann, Optimal Best Arm Identification with Fixed Confidence,
-COLT 2016, PMLR 49 (2016), §3.2 (states that $\min_{b \ne a} Z_{a,b}(t)$ is nonnegative if and
-only if $\hat\mu_a(t) \ge \hat\mu_b(t)$ for all $b \ne a$); the strict form for one pair is
-derived here. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF pp. 8–9 of 30) (states that $\min_{b \ne a} Z_{a,b}(t)$ is nonnegative if and only if
+$\hat\mu_a(t) \ge \hat\mu_b(t)$ for all $b \ne a$); the source does not state the strict form for
+one pair. -/
 theorem empiricalMean_lt_of_pairStatistic_pos {s₁ f₁ s₂ f₂ : ℕ}
     (h : 0 < pairStatistic s₁ f₁ s₂ f₂) :
     0 < s₁ + f₁ ∧ 0 < s₂ + f₂ ∧ (empiricalMean s₂ f₂ : ℝ) < empiricalMean s₁ f₁ := by

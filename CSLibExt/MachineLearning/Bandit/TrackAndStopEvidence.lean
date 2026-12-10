@@ -50,8 +50,10 @@ Ville's inequality bounds the probability that it ever reaches $1 / \delta$ by $
 
 ## References
 
-* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, COLT 2016,
-  PMLR 49 (2016), §4, Theorem 10 and its proof sketch.
+* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th Annual
+  Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49 (2016),
+  pp. 998–1027, <https://proceedings.mlr.press/v49/garivier16a.pdf>, §4, Theorem 10 and its proof
+  sketch (PDF pp. 10–11 of 30), Appendix C.1 (PDF pp. 25–26 of 30).
 -/
 
 @[expose] public section
@@ -68,32 +70,80 @@ section Counts
 /-- **Failure count.** The number of rounds of a history $h$ in which arm $i$ was chosen and its
 reward was not $1$: the pull count of $i$ minus its success count.
 
+A reward other than $0$ or $1$, which a Bernoulli arm gives with probability zero, counts as a
+failure.
+
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (7) (Bernoulli arm counts);
-non-unit rewards are counted as failures outside the Bernoulli model. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the observations $X^a_{N_a(t)}$ of arm $a$ up to time $t$ and the empirical
+means in the closed form (7)); the source does not define a failure count. -/
 noncomputable def failCount {n : ℕ} (i : Fin k) (h : History k n) : ℕ :=
   pullCount i h - successCount i h
 
+/-- **The success count as a sum.** For a history $h$ of $n$ rounds and an arm $i$, the success
+count of $i$ is $\sum_{t < n} \mathbf 1[a_t = i \text{ and } x_t = 1]$, where $(a_t, x_t)$ is the
+arm and the reward of round $t$ (rounds counted from $0$).
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the observations of each arm up to time $t$); the source does not state this
+identity. -/
 theorem successCount_eq_sum {n : ℕ} (i : Fin k) (h : History k n) :
     successCount i h = ∑ t, if (h t).1 = i ∧ (h t).2 = 1 then 1 else 0 :=
   card_filter _ _
 
+/-- **Failures are at most pulls.** For a history $h$ and an arm $i$, the failure count of $i$ is
+at most its number of pulls $N_i$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the number of draws $N_a(t)$ of arm $a$); the source does not state this
+inequality. -/
 theorem failCount_le_pullCount {n : ℕ} (i : Fin k) (h : History k n) :
     failCount i h ≤ pullCount i h :=
   Nat.sub_le _ _
 
+/-- **Successes and failures add up to pulls.** For a history $h$ and an arm $i$, the success count
+of $i$ plus its failure count equals its number of pulls $N_i$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the number of draws $N_a(t)$ of arm $a$); the source does not state this
+identity. -/
 theorem successCount_add_failCount {n : ℕ} (i : Fin k) (h : History k n) :
     successCount i h + failCount i h = pullCount i h := by
   have := successCount_le_pullCount i h
   rw [failCount]
   omega
 
+/-- **Success count after one more round.** Append to a history $h$ of $t$ rounds a round in which
+arm $a$ is pulled with reward $x \in \mathbb R$. The success count of an arm $i$ then grows by one
+if $a = i$ and $x = 1$, and is unchanged otherwise.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the observations of each arm up to time $t$); the source does not state this
+recursion. -/
 theorem successCount_snoc {t : ℕ} (i : Fin k) (h : History k t) (a : Fin k) (x : ℝ) :
     successCount i (Fin.snoc h (a, x) : History k (t + 1)) =
       successCount i h + if a = i ∧ x = 1 then 1 else 0 := by
   rw [successCount_eq_sum, successCount_eq_sum, Fin.sum_univ_castSucc]
   simp
 
+/-- **Failure count after one more round.** Append to a history $h$ of $t$ rounds a round in which
+arm $a$ is pulled with reward $x \in \mathbb R$. The failure count of an arm $i$ then grows by one
+if $a = i$ and $x \ne 1$, and is unchanged otherwise.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the observations of each arm up to time $t$); the source does not state this
+recursion. -/
 theorem failCount_snoc {t : ℕ} (i : Fin k) (h : History k t) (a : Fin k) (x : ℝ) :
     failCount i (Fin.snoc h (a, x) : History k (t + 1)) =
       failCount i h + if a = i ∧ x ≠ 1 then 1 else 0 := by
@@ -107,6 +157,15 @@ theorem failCount_snoc {t : ℕ} (i : Fin k) (h : History k t) (a : Fin k) (x : 
       omega
   · simp [ha]
 
+/-- **The failure count is measurable.** For every arm $i$ and every $n$, the failure count of $i$
+is a measurable function of the history of $n$ rounds, for the product σ-algebra on histories and
+the discrete σ-algebra on $\mathbb N$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (statistics of the observations up to time $t$); the source does not state this
+measurability. -/
 theorem measurable_failCount {n : ℕ} (i : Fin k) :
     Measurable (failCount i : History k n → ℕ) :=
   (measurable_of_countable fun c : ℕ × ℕ ↦ c.1 - c.2).comp
@@ -125,9 +184,11 @@ $q(S_i, F_i) / (p_i^{S_i} (1 - p_i)^{F_i})$, where $S_i$ and $F_i$ are the succe
 counts of arm $i$ in the history.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf),
-Appendix C.1 (the partially integrated
-likelihood on two arms); the source does not state this general count-function form. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood, which mixes the Bernoulli
+likelihoods of two arms); the source does not state this form for a general count function or a
+general set of arms. -/
 noncomputable def countMassEvidence (q : ℕ → ℕ → ℝ) (p : Fin k → unitInterval)
     (A : Finset (Fin k)) {n : ℕ} (h : History k n) : ℝ :=
   ∏ i ∈ A, countMassRatio q (p i) (successCount i h) (failCount i h)
@@ -138,27 +199,65 @@ in the first $n$ rounds of an infinite trajectory. The value at time $n$ is the 
 $i\in A$ of $q(S_i,F_i)/(p_i^{S_i}(1-p_i)^{F_i})$, with division by zero interpreted as zero.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf),
-Appendix C.1 (the partially integrated
-likelihood on two arms); the source does not state this general count-function form. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood, which mixes the Bernoulli
+likelihoods of two arms); the source does not state this form for a general count function or a
+general set of arms. -/
 noncomputable def evidenceProcess (q : ℕ → ℕ → ℝ) (p : Fin k → unitInterval)
     (A : Finset (Fin k)) (n : ℕ) (ω : Trajectory k) : ℝ :=
   countMassEvidence q p A (Trajectory.prefix n ω)
 
+/-- **The evidence is nonnegative.** For a sequential count mass $q$, parameters $p_i \in [0, 1]$,
+a finite set $A$ of arms and a history $h$, the evidence
+$\prod_{i \in A} q(S_i, F_i) / (p_i^{S_i} (1 - p_i)^{F_i})$ is nonnegative, where $S_i$ and $F_i$
+are the success and failure counts of arm $i$ in $h$ and division by zero is read as zero.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood, a probability distribution); the
+source does not state this inequality. -/
 theorem countMassEvidence_nonneg (hq : IsSequentialCountMass q) (p : Fin k → unitInterval)
     (A : Finset (Fin k)) {n : ℕ} (h : History k n) : 0 ≤ countMassEvidence q p A h :=
   prod_nonneg fun i _ => countMassRatio_nonneg hq (p i).2 _ _
 
+/-- **Evidence of the empty history.** For a sequential count mass $q$, parameters
+$p_i \in [0, 1]$ and a finite set $A$ of arms, the evidence of the history of zero rounds is $1$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood); the source does not state this
+case. -/
 theorem countMassEvidence_zero (hq : IsSequentialCountMass q) (p : Fin k → unitInterval)
     (A : Finset (Fin k)) (h : History k 0) : countMassEvidence q p A h = 1 := by
   have hs : ∀ i, successCount i h = 0 := fun i => by simp [successCount]
   have hf : ∀ i, failCount i h = 0 := fun i => by simp [failCount, pullCount]
   simp [countMassEvidence, countMassRatio, hs, hf, hq.zero_zero]
 
+/-- **The evidence process starts at one.** For a sequential count mass $q$, parameters
+$p_i \in [0, 1]$, a finite set $A$ of arms and every infinite trajectory $\omega$, the evidence of
+the first $0$ rounds of $\omega$ is $1$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood); the source does not state this
+case. -/
 theorem evidenceProcess_zero (hq : IsSequentialCountMass q) (p : Fin k → unitInterval)
     (A : Finset (Fin k)) (ω : Trajectory k) : evidenceProcess q p A 0 ω = 1 :=
   countMassEvidence_zero hq p A _
 
+/-- **The evidence is measurable.** For every real function $q$ on count pairs, parameters
+$p_i \in [0, 1]$, finite set $A$ of arms and $n \in \mathbb N$, the evidence is a measurable
+function of the history of $n$ rounds.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood as a density); the source does not
+state this measurability. -/
 theorem measurable_countMassEvidence (q : ℕ → ℕ → ℝ) (p : Fin k → unitInterval)
     (A : Finset (Fin k)) {n : ℕ} :
     Measurable (countMassEvidence q p A : History k n → ℝ) := by
@@ -168,6 +267,15 @@ theorem measurable_countMassEvidence (q : ℕ → ℕ → ℝ) (p : Fin k → un
   exact (measurable_of_countable fun c : ℕ × ℕ ↦ countMassRatio q (p i) c.1 c.2).comp
     ((measurable_successCount i).prodMk (measurable_failCount i))
 
+/-- **Bound on the evidence.** For a sequential count mass $q$, parameters $0 < p_i < 1$ for every
+arm $i$, a finite set $A$ of arms and a history of $n$ rounds, the evidence is at most
+$\prod_{i \in A} p_i^{-n} (1 - p_i)^{-n}$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood); the source does not state this
+bound. -/
 theorem countMassEvidence_le (hq : IsSequentialCountMass q) {p : Fin k → unitInterval}
     (hp : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (A : Finset (Fin k)) {n : ℕ} (h : History k n) :
     countMassEvidence q p A h ≤ ∏ i ∈ A, ((p i : ℝ)⁻¹ ^ n * (1 - (p i : ℝ))⁻¹ ^ n) :=
@@ -186,11 +294,16 @@ private theorem integrable_countMassEvidence_comp (hq : IsSequentialCountMass q)
     (ae_of_all _ fun a =>
       Set.mem_Icc.2 ⟨countMassEvidence_nonneg hq p A (g a), countMassEvidence_le hq hp A (g a)⟩)
 
-/-- Appending a round of an arm outside $A$ leaves the evidence unchanged.
+/-- **Rounds of other arms leave the evidence unchanged.** For every real function $q$ on count
+pairs, parameters $p_i \in [0, 1]$, a finite set $A$ of arms, a history $h$ of $n$ rounds, an arm
+$a \notin A$ and a reward $x \in \mathbb R$, the evidence of $h$ followed by a pull of $a$ with
+reward $x$ equals the evidence of $h$.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix C.1 (the two-arm partially
-integrated likelihood); this identity is not stated separately. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood keeps the likelihoods of the arms
+other than $a$ and $b$); the source does not state this identity. -/
 theorem countMassEvidence_snoc_of_notMem (p : Fin k → unitInterval) {A : Finset (Fin k)}
     {n : ℕ} (h : History k n) {a : Fin k} (ha : a ∉ A) (x : ℝ) :
     countMassEvidence q p A (Fin.snoc h (a, x) : History k (n + 1)) =
@@ -205,9 +318,10 @@ product of the selected arms’ count-mass ratios and $h \cdot (a,x)$ the histor
 pull of $a$ with reward $x$. Then $p_a\,L(h \cdot (a, 1)) + (1 - p_a)\,L(h \cdot (a, 0)) = L(h)$.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix C.1 (the two-arm partially
-integrated likelihood); the source does not state this one-step identity
-for a general count mass. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood); the source does not state this
+one-step identity for a general count mass. -/
 theorem countMassEvidence_snoc_step (hq : IsSequentialCountMass q) {p : Fin k → unitInterval}
     (hp : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (A : Finset (Fin k)) {n : ℕ} (h : History k n)
     (a : Fin k) :
@@ -255,8 +369,11 @@ count mass $q$, the integral of the evidence of $n + 1$ rounds over the historie
 rounds lie in $B$ equals the integral of the evidence of $n$ rounds over $B$.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix C.1, proof of Theorem 10;
-the source does not state this set-integral identity for a general count mass. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood, built with the policy's action
+kernels, is a probability distribution); the source does not state this set-integral identity for
+a general count mass. -/
 theorem setIntegral_preimage_init_countMassEvidence (ν : StochasticBandit k) (π : Policy k)
     {p : Fin k → unitInterval} (hν : ∀ i, ν.law i = bernoulliMeasure (1 : ℝ) 0 (p i))
     (hp : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (hq : IsSequentialCountMass q) (A : Finset (Fin k))
@@ -295,9 +412,11 @@ $L_n = \prod_{i \in A} q(S_i, F_i) / (p_i^{S_i} (1 - p_i)^{F_i})$ is a martingal
 observation filtration under the infinite bandit observation law.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT 2016, PMLR 49 (2016), §4, proof sketch of Theorem 10 (bounds $\mathbb P(T_{a,b} < \infty)$ by
-$\delta$ through the Krichevsky–Trofimov distribution, Lemma 11, for Bernoulli bandits); the
-source does not state this martingale property. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+proof sketch of Theorem 10 (PDF pp. 10–11 of 30) and Appendix C.1 (PDF pp. 25–26 of 30) (bound
+$\mathbb P(T_{a,b} < \infty)$ through the Krichevsky–Trofimov distribution of Lemma 11 for
+Bernoulli bandits); the source does not state this martingale property. -/
 theorem martingale_evidenceProcess (ν : StochasticBandit k) (π : Policy k)
     {p : Fin k → unitInterval} (hν : ∀ i, ν.law i = bernoulliMeasure (1 : ℝ) 0 (p i))
     (hp : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (hq : IsSequentialCountMass q) (A : Finset (Fin k)) :
@@ -340,10 +459,13 @@ most $\delta$:
 $$\mathbb P\bigl(\exists n,\ 1 / \delta \le L_n\bigr) \le \delta.$$
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT 2016, PMLR 49 (2016), §4, proof sketch of Theorem 10 (bounds, for Bernoulli bandits and the
-Krichevsky–Trofimov distribution of Lemma 11, the probability that the mixture likelihood of two
-arms ever exceeds the true likelihood by the threshold factor); the source does not state this
-bound for a general count mass or a general set of arms. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+proof sketch of Theorem 10 (PDF pp. 10–11 of 30) and Appendix C.1 (PDF pp. 25–26 of 30) (bound,
+for Bernoulli bandits and the Krichevsky–Trofimov distribution of Lemma 11, the probability that
+the mixture likelihood of two arms ever exceeds the likelihood at the true means by the threshold
+factor); the source does not state this bound for a general count mass or a general set of
+arms. -/
 theorem trajectoryLaw_real_exists_le_evidenceProcess (ν : StochasticBandit k) (π : Policy k)
     {p : Fin k → unitInterval} (hν : ∀ i, ν.law i = bernoulliMeasure (1 : ℝ) 0 (p i))
     (hp : ∀ i, (p i : ℝ) ∈ Set.Ioo 0 1) (hq : IsSequentialCountMass q) (A : Finset (Fin k))
