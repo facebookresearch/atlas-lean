@@ -29,9 +29,10 @@ private lemma rankAbove_of_position {A : Type*} [Fintype A] [DecidableEq A] {m :
   intro b
   simpa only [mem_filter, mem_univ, true_and, mem_Iio] using h b a
 
-/-- **Cancellation of a ranking cycle for positional scoring.** In an election with $m>0$
-candidates and a fixed nonincreasing real vector of position weights, add $m$ ballots consisting
-of all cyclic shifts of one ordering. The score comparison of every two candidates is unchanged,
+/-- **Cancellation of a ranking cycle for positional scoring.** In an election with finitely many
+voters, $m>0$ candidates and a fixed nonincreasing real vector of position weights, add $m$
+ballots consisting of all cyclic shifts of one ordering. The score comparison of every two
+candidates is unchanged,
 including equality. Thus the cycle can equally be removed. Nonincreasing weights are the
 source's convention for a positional voting rule.
 
