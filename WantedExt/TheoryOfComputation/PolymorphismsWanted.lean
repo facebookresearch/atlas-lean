@@ -11,7 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.EquivFin
-public import WantedExt.TheoryOfComputation.ConstraintSatisfactionWanted
+public import MathlibExt.TheoryOfComputation.ConstraintSatisfaction
 
 @[expose] public section
 
