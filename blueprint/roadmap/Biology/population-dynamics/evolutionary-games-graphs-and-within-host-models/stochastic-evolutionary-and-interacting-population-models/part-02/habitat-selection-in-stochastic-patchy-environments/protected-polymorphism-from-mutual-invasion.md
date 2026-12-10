@@ -13,7 +13,7 @@ $$
 
 where $U,V$ are standard Brownian motions built from the common patch noise, with $d[U,V]_t = \frac{\alpha\cdot\Sigma\beta}{\sqrt{\alpha\cdot\Sigma\alpha}\sqrt{\beta\cdot\Sigma\beta}}\,dt$. Alone, morph $\alpha$ is a stochastic logistic diffusion that persists with a Gamma stationary law iff $\alpha\cdot(\mu - \Sigma\alpha/2) > 0$.
 
-**Nondegeneracy.** Throughout, the system is assumed nondegenerate: $U \neq V$, that is, $\frac{\alpha\cdot\Sigma\beta}{\sqrt{\alpha\cdot\Sigma\alpha}\sqrt{\beta\cdot\Sigma\beta}} < 1$, so the two morphs are not driven by one and the same Brownian motion. When $\Sigma$ is nonsingular, the Cauchy–Schwarz inequality shows that this holds whenever $\alpha \neq \beta$.
+**Nondegeneracy.** As in the source, which does not consider the degenerate case, the system is assumed nondegenerate throughout: $U \neq V$, that is, $\frac{\alpha\cdot\Sigma\beta}{\sqrt{\alpha\cdot\Sigma\alpha}\sqrt{\beta\cdot\Sigma\beta}} < 1$, so the two morphs are not driven by one and the same Brownian motion. When $\Sigma$ is nonsingular, the Cauchy–Schwarz inequality shows that this holds whenever $\alpha \neq \beta$.
 
 A stationary distribution of $(X,Y)$ on $(0,\infty)^2$ is a probability measure $\pi$ on $(0,\infty)^2$ such that $(X_0,Y_0) \sim \pi$ implies $(X_t,Y_t) \sim \pi$ for all $t \ge 0$; it is absolutely continuous when it has a density with respect to Lebesgue measure. The $\pi$-average of a function $f$ is $\int f(x,y)\,\pi(dx,dy)$, and the time average of $f$ up to time $t$ is $\frac1t\int_0^t f(X_s,Y_s)\,ds$.
 
