@@ -26472,6 +26472,7 @@
   "WantedExt/Biology/ComputationalBiology/OrderedScaffoldOrientationWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/ComputationalBiology/PhylogeneticTreeSpaceWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/ComputationalBiology/ProfileVectorsDeBruijnWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
+  "WantedExt/Biology/TrinucleotideRatesWanted": {"to": "Biology/detecting-selection", "title": "Site-specific conservation scores from rate scaling"},
   "WantedExt/Biology/TumourBurdenRadiationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/TwoAndThreeElementWindkesselModelsWanted": {"to": "Biology/physiology/circulation", "title": "Windkessel models and arterial pulse waves", "folder": "windkessel-and-arterial-pulse-waves"},
   "WantedExt/Biology/TwoBoundaryWienerDiffusionWanted": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
