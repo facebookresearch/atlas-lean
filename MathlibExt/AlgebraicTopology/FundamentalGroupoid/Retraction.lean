@@ -37,9 +37,10 @@ with values in `A`, relative to `A`: every stage of the homotopy fixes `A` point
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002: Chapter 0, pp. 2–3
-  (retractions and deformation retractions); Proposition 1.17, p. 36; the basepoint-preserving
-  homotopy property, p. 37.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  Chapter 0, pp. 2–3; Proposition 1.17, p. 36; and the based-homotopy statement before
+  Proposition 1.18, p. 37. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -55,8 +56,10 @@ $\varphi_0, \varphi_1 \colon X \to Y$ be continuous maps and $S \subseteq X$ a s
 $x_0$, with $\varphi_0(x_0) = \varphi_1(x_0) = y_0$, joined by a homotopy $\varphi_t$ relative to
 $S$, that is, with $\varphi_t(s) = \varphi_0(s)$ for all $t$ and all $s \in S$. Then the induced
 homomorphisms $\varphi_{0*}, \varphi_{1*} \colon \pi_1(X, x_0) \to \pi_1(Y, y_0)$ are equal.
-A. Hatcher, *Algebraic Topology*, p. 37, states this for $S = \{x_0\}$, a basepoint-preserving
-homotopy (the invariance of induced homomorphisms stated before Proposition 1.18). -/
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §1.1, p. 37 (based-homotopy invariance before Proposition 1.18),
+for $S = \{x_0\}$. -/
 theorem mapOfEq_eq_of_homotopyRel {f g : C(X, Y)} {S : Set X} (H : f.HomotopyRel g S) {x : X}
     (hx : x ∈ S) {y : Y} (hf : f x = y) (hg : g x = y) :
     mapOfEq f hf = mapOfEq g hg := by
@@ -72,7 +75,9 @@ theorem mapOfEq_eq_of_homotopyRel {f g : C(X, Y)} {S : Set X} (H : f.HomotopyRel
 a topological space $X$ and let $r \colon X \to A$ be a retraction, a continuous map with
 $r(a) = a$ for every $a \in A$. Then for every $a \in A$ the homomorphism
 $i_* \colon \pi_1(A, a) \to \pi_1(X, a)$ induced by the inclusion $i \colon A \to X$ is injective.
-A. Hatcher, *Algebraic Topology*, Proposition 1.17, p. 36 (first statement). -/
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 1.17, p. 36 (retract case). -/
 theorem map_subtypeVal_injective_of_retraction {A : Set X} (r : C(X, A)) (hr : ∀ a : A, r a = a)
     (a : A) : Function.Injective (map (ContinuousMap.subtypeVal A) a) := by
   have hid : r.comp (ContinuousMap.subtypeVal A) = ContinuousMap.id A :=
@@ -95,8 +100,11 @@ subspace of a topological space $X$, and let $f_t \colon X \to X$ be a deformati
 $X$ onto $A$: a homotopy with $f_0 = \mathrm{id}_X$, $f_1(X) \subseteq A$ and $f_t(a) = a$ for all
 $t$ and all $a \in A$. Then for every $a \in A$ the homomorphism
 $i_* \colon \pi_1(A, a) \to \pi_1(X, a)$ induced by the inclusion $i \colon A \to X$ is bijective,
-hence an isomorphism. A. Hatcher, *Algebraic Topology*, Proposition 1.17, p. 36 (second
-statement), with the definition of a deformation retraction in Chapter 0, p. 2. -/
+hence an isomorphism.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 1.17, p. 36 (deformation retract case); Chapter 0, p. 2
+(definition of a deformation retraction). -/
 theorem map_subtypeVal_bijective_of_homotopyRel {A : Set X} {g : C(X, X)}
     (H : (ContinuousMap.id X).HomotopyRel g A) (hg : ∀ x, g x ∈ A) (a : A) :
     Function.Bijective (map (ContinuousMap.subtypeVal A) a) := by
