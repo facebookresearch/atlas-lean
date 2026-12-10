@@ -1,6 +1,6 @@
 # Eisenstein's criterion over a unique factorization domain
 
-Let $R$ be a unique factorization domain with field of fractions $F$, and let
+Let $R$ be a unique factorization domain with field of fractions $F$, let $m$ be a positive integer, and let
 
 $$
 f = a_m X^m + a_{m-1} X^{m-1} + \dots + a_0, \qquad a_0, \dots, a_m \in R.
@@ -23,4 +23,4 @@ Suppose that there is an irreducible element $p$ of $R$ such that $p$ does not d
 
 ## Sources
 
-- J. S. Milne, *Fields and Galois Theory*, version 5.10, September 2022, https://www.jmilne.org/math/CourseNotes/FT.pdf, Chapter 1, subsection "Factoring polynomials": Proposition 1.16 (Eisenstein's criterion), p. 12, states the criterion for $f \in \mathbb{Z}[X]$ and a prime number $p$, with conclusion that $f$ is irreducible in $\mathbb{Q}[X]$. The paragraph after its proof, p. 13, states that Propositions 1.13, 1.14 and 1.16 hold "mutatis mutandis with $\mathbb{Z}$ replaced by a unique factorization domain $R$ (replace $\mathbb{Q}$ with the field of fractions of $R$ and $p$ with an irreducible element of $R$)", which is the statement above. Irreducibility in $F[X]$ is meant as Milne defines it for polynomials over a field, p. 10.
+- J. S. Milne, *Fields and Galois Theory*, version 5.10, September 2022, https://www.jmilne.org/math/CourseNotes/FT.pdf, Chapter 1, subsection "Factoring polynomials": Proposition 1.16 (Eisenstein's criterion), p. 12, states the criterion for $f \in \mathbb{Z}[X]$ and a prime number $p$, with conclusion that $f$ is irreducible in $\mathbb{Q}[X]$. On p. 13 Milne extends this criterion to a unique factorization domain, using its fraction field and testing divisibility by an irreducible element. Irreducibility in $F[X]$ is meant as Milne defines it for polynomials over a field, p. 10.

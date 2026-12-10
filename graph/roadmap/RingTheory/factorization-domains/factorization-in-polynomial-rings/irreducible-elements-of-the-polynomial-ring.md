@@ -3,7 +3,7 @@
 Let $A$ be a unique factorization domain with field of fractions $F$. An element of $A[X]$ is irreducible in $A[X]$ if and only if it is one of the following:
 
 1. a constant polynomial $c$, where $c$ is an irreducible element of $A$;
-2. a nonconstant [primitive polynomial](primitive-polynomial.md) $f \in A[X]$ that is irreducible in $F[X]$.
+2. a nonconstant primitive polynomial $f \in A[X]$ that is irreducible in $F[X]$.
 
 Here an element of an integral domain is irreducible if it is neither zero nor a unit and in every factorization of it as a product of two elements one of the factors is a unit.
 

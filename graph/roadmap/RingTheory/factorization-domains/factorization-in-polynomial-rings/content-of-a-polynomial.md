@@ -1,6 +1,6 @@
 # Content of a polynomial over the field of fractions of a unique factorization domain
 
-Let $A$ be a unique factorization domain with field of fractions $F$, and let $f \in F[X]$. A *content* of $f$ is an element $c(f) \in F$ such that $f = c(f) \cdot f_1$ for some [primitive polynomial](primitive-polynomial.md) $f_1 \in A[X]$. Such an element exists and is determined by $f$ up to multiplication by a unit of $A$ ([every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md)), so one speaks of *the* content of $f$, an equation between contents being read up to such a unit.
+Let $A$ be a unique factorization domain with fraction field $F$. For $f\in F[X]$, a *content* of $f$ is a scalar $c\in F$ for which $f=cg$ with $g\in A[X]$ primitive. Contents are taken modulo multiplication by units of $A$.
 
 ## Depends on
 

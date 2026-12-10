@@ -13,6 +13,7 @@ Let $A$ be a unique factorization domain: an integral domain in which every nonz
 - [Irreducible elements of the polynomial ring over a unique factorization domain](irreducible-elements-of-the-polynomial-ring.md)
 - [The content of a product is the product of the contents](content-is-multiplicative.md)
 - [Every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md)
+- [A primitive polynomial that divides over the field of fractions divides over the ring](primitive-divisor-over-the-fraction-field.md)
 
 ## Remarks
 

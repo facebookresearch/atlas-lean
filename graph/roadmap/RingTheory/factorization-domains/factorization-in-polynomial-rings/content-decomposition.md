@@ -1,12 +1,13 @@
 # Every polynomial over the field of fractions is a constant times a primitive polynomial
 
-Let $A$ be a unique factorization domain with field of fractions $F$, and regard $A[X]$ as a subring of $F[X]$. Every $f \in F[X]$ can be written as $f = c \cdot f_1$ with $c \in F$ and $f_1 \in A[X]$ a [primitive polynomial](primitive-polynomial.md). The constant $c$ is determined by $f$ up to multiplication by a unit of $A$: if also $f = c' \cdot f_1'$ with $c' \in F$ and $f_1' \in A[X]$ primitive, then $c' = uc$ for some unit $u$ of $A$. Moreover $f$ lies in $A[X]$ if and only if $c$ lies in $A$.
+Let $A$ be a unique factorization domain with field of fractions $F$, and regard $A[X]$ as a subring of $F[X]$. Every $f \in F[X]$ can be written as $f = c \cdot f_1$ with $c \in F$ and $f_1 \in A[X]$ a primitive polynomial. The constant $c$ is determined by $f$ up to multiplication by a unit of $A$: if also $f = c' \cdot f_1'$ with $c' \in F$ and $f_1' \in A[X]$ primitive, then $c' = uc$ for some unit $u$ of $A$. Moreover $f$ lies in $A[X]$ if and only if $c$ lies in $A$.
 
 ## Depends on
 
 - [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
 
 ## Remarks
 

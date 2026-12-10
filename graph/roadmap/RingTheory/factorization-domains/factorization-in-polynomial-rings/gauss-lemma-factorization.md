@@ -11,10 +11,6 @@ Let $A$ be a unique factorization domain with field of fractions $F$, and let $f
 
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 
-## Remarks
-
-The source's claims beyond the statement above. Milne (A Primer of Commutative Algebra, p. 16, after the proof of Proposition 4.5) writes: "The proof shows that every factorization $f = gh$ in $F[X]$ of an element $f$ of $A[X]$ arises from a factorization $f = (cg)(c^{-1}h)$ in $A[X]$ with $c \in F$."
-
 ## Sources
 
 - J. S. Milne, *A Primer of Commutative Algebra*, version 4.03, 23 March 2020, https://www.jmilne.org/math/xnotes/CA.pdf, Section 4 (Unique factorization), Proposition 4.5, p. 16.

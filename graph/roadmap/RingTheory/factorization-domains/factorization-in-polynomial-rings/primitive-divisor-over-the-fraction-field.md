@@ -1,6 +1,6 @@
 # A primitive polynomial that divides over the field of fractions divides over the ring
 
-Let $R$ be a unique factorization domain with field of fractions $Q$, and let $f, g \in R[T]$ with $f$ [primitive](primitive-polynomial.md). If $f$ divides $g$ in $Q[T]$, then $f$ divides $g$ in $R[T]$: there is $q \in R[T]$ with $fq = g$.
+Let $R$ be a unique factorization domain with field of fractions $Q$, and let $f, g \in R[T]$ with $f$ primitive. If $f$ divides $g$ in $Q[T]$, then $f$ divides $g$ in $R[T]$: there is $q \in R[T]$ with $fq = g$.
 
 ## Depends on
 
