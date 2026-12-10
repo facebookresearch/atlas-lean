@@ -14,10 +14,6 @@ The abstract regular map of the great dodecahedron is orientable of genus four. 
 - [Orientability of the neighbor-pentagon map](orientability-of-the-neighbor-pentagon-map.md) supplies orientability.
 - For a connected closed orientable surface, Euler characteristic and genus satisfy $\chi=2-2g$.
 
-## Expansion
-
-Use the icosahedral edge graph and the twelve pentagonal attachments of the abstract map. Their cell count gives $\chi=12-30+12=-6$. Since the surface is closed, connected and orientable, the equation $2-2g=-6$ gives $g=4$.
-
 ## Remarks
 
 The authors note that faces intersect in Figure 3.4, so that picture is not an embedding. [TOPP 72](https://topp.openproblem.net/p72) gives the great dodecahedron as a related non-spherical example and records $V-E+F=-6$. The counts above are for the abstract map, not a subdivision of the intersecting picture. This is not an example of the abstract sphere required by the [open question](../immersed-pentagon-spheres-from-dodecahedra.md).
