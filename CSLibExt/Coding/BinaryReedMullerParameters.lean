@@ -218,7 +218,8 @@ its minimum Hamming distance is $2^{m-r}$. This includes $m=r=0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, Definition 9.1.3 and Theorem 9.3.3. -/
+draft dated August 26, 2025, Definition 9.1.3 and Theorem 9.3.3. Section 9.1 assumes positive $m$
+and $r$; the order-zero case, including $m=0$, is proved here as well. -/
 theorem binary_parameters (m r : ℕ) (hr : r ≤ m) :
     Fintype.card (Fin m → ZMod 2) = 2 ^ m ∧
     (∀ w : (Fin m → ZMod 2) → ZMod 2, w ∈ code (ZMod 2) (Fin m) r ↔
