@@ -11,18 +11,17 @@ is harmonic on $(0,a)\times(0,b)$, vanishes on the two vertical sides and the to
 ## Depends on
 
 - [Dirichlet data on one edge of a rectangle](one-edge-dirichlet-problem.md)
+- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Sine basis functions on $(0, 1)$](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md)
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 
 - [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md)
-- [Second derivative of a Dirichlet sine eigenfunction](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md)
-- [Sine eigenfunctions vanish at the left endpoint](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-zero.md)
-- [Sine eigenfunctions vanish at the right endpoint](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-one.md)
 
 ## Expansion
 
-Attach the hyperbolic-function solution of $Y''=k^2Y$ and the subtraction identity for $\sinh$ used to normalize it in §4.9, Eq. (4.25) and the following calculation, p. 260.
+Attach the classification of the horizontal Dirichlet eigenspaces on $(0,a)$, the general hyperbolic solution of $Y''=k^2Y$, and the subtraction formula for $\sinh$ used in Lebl, §4.9, p. 260.
 
 ## Sources
 
