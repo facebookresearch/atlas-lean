@@ -11,9 +11,9 @@ Here $|w|$ denotes the Euclidean length of $w$ in the complex plane.
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
+- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): the modulus is the usual norm on $\mathbb C$.
 
-## Proof depends on
+## Related topics
 
 - [Tendsto inv cocompact](../geometric-function-theory/loewner-equation/properties-of-half-plane-capacity/tendsto-inv-cocompact.md)
 
