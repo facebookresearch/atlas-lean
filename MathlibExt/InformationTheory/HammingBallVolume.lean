@@ -147,62 +147,44 @@ theorem central_term_ge {n m : ℕ} (hn : 0 < n) (hm : m ≤ n) :
     rw [← this]
     refine sum_congr rfl fun k _ => ?_
     simp only [ht]; ring
-  -- Ratio comparisons, from `C(n, k+1) (k+1) = C(n, k) (n - k)`.
+  -- Consecutive terms share the factor `c k`, by `C(n, k+1) (k+1) = C(n, k) (n - k)`.
+  set c : ℕ → ℝ := fun k => n.choose k * x ^ k * (1 - x) ^ (n - (k + 1)) / (n * (k + 1))
+    with hc
+  have hc0 : ∀ k, 0 ≤ c k := fun k => by
+    have : 0 ≤ 1 - x := by linarith
+    positivity
+  have hfac : ∀ k, k + 1 ≤ n → t (k + 1) = (((n - k) * m : ℕ) : ℝ) * c k ∧
+      t k = (((n - m) * (k + 1) : ℕ) : ℝ) * c k := by
+    intro k hkn
+    have hchoose : (n.choose (k + 1) : ℝ) = n.choose k * (n - k) / (k + 1) := by
+      rw [eq_div_iff (by positivity), ← Nat.cast_sub (by omega)]
+      exact_mod_cast Nat.choose_succ_right_eq n k
+    have hpow : (1 - x) ^ (n - k) = (1 - x) ^ (n - (k + 1)) * (1 - x) := by
+      rw [← pow_succ, show n - (k + 1) + 1 = n - k by omega]
+    push_cast [Nat.cast_sub hm, Nat.cast_sub (by omega : k ≤ n)]
+    constructor
+    · simp only [ht, hc, hchoose, pow_succ x k]
+      rw [hx]
+      field_simp
+    · simp only [ht, hc, hpow]
+      rw [hx]
+      field_simp
+  -- Ratio comparisons: compare `(n - k) m` with `(n - m) (k + 1)`.
   have hdown : ∀ k, m ≤ k → k + 1 ≤ n → t (k + 1) ≤ t k := by
     intro k hk hkn
-    have hnat : n.choose (k + 1) * m ≤ n.choose k * (n - m) := by
-      have h1 := Nat.choose_succ_right_eq n k
-      have h2 : (n - k) * m ≤ (n - m) * (k + 1) :=
-        calc (n - k) * m ≤ (n - m) * m := Nat.mul_le_mul_right _ (by omega)
-          _ ≤ (n - m) * (k + 1) := Nat.mul_le_mul_left _ (by omega)
-      refine Nat.le_of_mul_le_mul_right (c := k + 1) ?_ (by omega)
-      calc n.choose (k + 1) * m * (k + 1) = n.choose k * ((n - k) * m) := by
-            rw [mul_right_comm, h1, mul_assoc]
-        _ ≤ n.choose k * ((n - m) * (k + 1)) := Nat.mul_le_mul_left _ h2
-        _ = n.choose k * (n - m) * (k + 1) := by ring
-    have hreal : (n.choose (k + 1) : ℝ) * x ≤ n.choose k * (1 - x) := by
-      have : ((n.choose (k + 1) * m : ℕ) : ℝ) ≤ ((n.choose k * (n - m) : ℕ) : ℝ) := by
-        exact_mod_cast hnat
-      push_cast [Nat.cast_sub hm] at this
-      rw [hx, mul_div_assoc', one_sub_div hn'.ne', mul_div_assoc']
-      exact div_le_div_of_nonneg_right this hn'.le
-    have hP : 0 ≤ x ^ k * (1 - x) ^ (n - (k + 1)) := by
-      have : 0 ≤ 1 - x := by linarith
-      positivity
-    have e1 : t (k + 1) = (n.choose (k + 1) * x) * (x ^ k * (1 - x) ^ (n - (k + 1))) := by
-      simp only [ht]; ring
-    have e2 : t k = (n.choose k * (1 - x)) * (x ^ k * (1 - x) ^ (n - (k + 1))) := by
-      simp only [ht]
-      rw [show n - k = n - (k + 1) + 1 by omega, pow_succ]; ring
+    have h2 : (n - k) * m ≤ (n - m) * (k + 1) :=
+      calc (n - k) * m ≤ (n - m) * m := Nat.mul_le_mul_right _ (by omega)
+        _ ≤ (n - m) * (k + 1) := Nat.mul_le_mul_left _ (by omega)
+    obtain ⟨e1, e2⟩ := hfac k hkn
     rw [e1, e2]
-    exact mul_le_mul_of_nonneg_right hreal hP
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast h2) (hc0 k)
   have hup : ∀ k, k + 1 ≤ m → t k ≤ t (k + 1) := by
     intro k hk
-    have hnat : n.choose k * (n - m) ≤ n.choose (k + 1) * m := by
-      have h1 := Nat.choose_succ_right_eq n k
-      have h2 : (n - m) * (k + 1) ≤ (n - k) * m :=
-        Nat.mul_le_mul (by omega) hk
-      refine Nat.le_of_mul_le_mul_right (c := k + 1) ?_ (by omega)
-      calc n.choose k * (n - m) * (k + 1) = n.choose k * ((n - m) * (k + 1)) := by ring
-        _ ≤ n.choose k * ((n - k) * m) := Nat.mul_le_mul_left _ h2
-        _ = n.choose (k + 1) * m * (k + 1) := by
-            rw [mul_right_comm (n.choose (k + 1)), h1, mul_assoc]
-    have hreal : (n.choose k : ℝ) * (1 - x) ≤ n.choose (k + 1) * x := by
-      have : ((n.choose k * (n - m) : ℕ) : ℝ) ≤ ((n.choose (k + 1) * m : ℕ) : ℝ) := by
-        exact_mod_cast hnat
-      push_cast [Nat.cast_sub hm] at this
-      rw [hx, mul_div_assoc', one_sub_div hn'.ne', mul_div_assoc']
-      exact div_le_div_of_nonneg_right this hn'.le
-    have hP : 0 ≤ x ^ k * (1 - x) ^ (n - (k + 1)) := by
-      have : 0 ≤ 1 - x := by linarith
-      positivity
-    have e1 : t (k + 1) = (n.choose (k + 1) * x) * (x ^ k * (1 - x) ^ (n - (k + 1))) := by
-      simp only [ht]; ring
-    have e2 : t k = (n.choose k * (1 - x)) * (x ^ k * (1 - x) ^ (n - (k + 1))) := by
-      simp only [ht]
-      rw [show n - k = n - (k + 1) + 1 by omega, pow_succ]; ring
+    have h2 : (n - m) * (k + 1) ≤ (n - k) * m :=
+      Nat.mul_le_mul (by omega) hk
+    obtain ⟨e1, e2⟩ := hfac k (by omega)
     rw [e1, e2]
-    exact mul_le_mul_of_nonneg_right hreal hP
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast h2) (hc0 k)
   have hmax : ∀ k ≤ n, t k ≤ t m := by
     have hge : ∀ j, m + j ≤ n → t (m + j) ≤ t m := by
       intro j
