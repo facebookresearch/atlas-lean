@@ -12,7 +12,8 @@ $L_\alpha$, and it belongs to $M$.
 ## Depends on
 
 - [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
-- [Relativization and transitive models of set theory](../transitive-models-and-absoluteness/relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](../transitive-models-and-absoluteness/relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](../transitive-models-and-absoluteness/transitive-model-of-a-theory.md)
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 
 ## Proof depends on

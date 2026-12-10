@@ -15,7 +15,8 @@ inconsistency derived from finitely many of its axioms would contradict the cons
 ## Depends on
 
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on

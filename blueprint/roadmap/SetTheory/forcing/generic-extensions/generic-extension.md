@@ -19,7 +19,8 @@ with $v$ a $P$-name and $p \in P$, defined by recursion on rank inside the groun
 ## Depends on
 
 - [Forcing notions and generic filters](generic-filter.md)
-- [Relativization and transitive models of set theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/transitive-model-of-a-theory.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
 
 ## Proof depends on

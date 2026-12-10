@@ -15,12 +15,14 @@ For $n \ge 1$ the equivalence also holds at $\emptyset$, vacuously.
 ## Depends on
 
 - [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 
 ## Proof depends on
 
 - [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 
 The proof is by induction on the formula or derivation, using these definitions.
 

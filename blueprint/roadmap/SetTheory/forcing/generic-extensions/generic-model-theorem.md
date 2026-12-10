@@ -20,7 +20,8 @@ Item 3 is a schema, one statement for each axiom of ZFC.
 - [Names and the generic extension M[G]](generic-extension.md)
 - [Forcing notions and generic filters](generic-filter.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
-- [Relativization and transitive models of set theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/transitive-model-of-a-theory.md)
 
 ## Proof depends on
 
