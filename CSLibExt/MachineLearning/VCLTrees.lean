@@ -36,8 +36,8 @@ length at most `d`, the empty path included, be realized.
 * `not_hasInfiniteVCLTree_of_hasFiniteVCDim`: a class of finite VC dimension has no infinite VCL
   tree.
 * `vclDimension_le_vcDim`: the VCL dimension is at most the VC dimension.
-* `le_vclDimension_iff`: the VCL dimension is the largest `k` for which the class shatters an
-  infinite `k`-VCL tree.
+* `le_vclDimension_iff`: for a class $H$ of Boolean concepts and an integer $k\ge 1$, the inequality
+  $k\le\mathrm{VCL}(H)$ holds if and only if $H$ shatters an infinite $k$-VCL tree.
 * `hasKVCLTree_one_iff`: `1`-VCL trees are the Littlestone trees.
 * `hasInfiniteLittlestoneTree_of_hasInfiniteVCLTree`: an infinite VCL tree gives an infinite
   Littlestone tree.
@@ -146,8 +146,9 @@ path is included, so the condition also asks that `H` be nonempty.
 Source: introduced here, for the `d`-VCL trees of depth `ℓ` that a class shatters, whose nodes carry
 `d` points (here `k`) and whose depth is `ℓ` (here `d`), of O. Bousquet, S. Hanneke, S. Moran, J.
 Shafer and I. Tolstikhin, *Fine-Grained Distribution-Dependent Learning Curves*, COLT 2023,
-numbering of arXiv:2208.14615v2 (the version read): Definitions 2.9 and 2.11, pp. 10–11, which are
-stated there with nodes at the levels `0, …, ℓ` and for the paths of lengths `1 ≤ t ≤ ℓ`. -/
+numbering of arXiv:2208.14615v2 (the version read): Definitions 2.9 and 2.11, pp. 10–11. By
+Notation 2.1 their width is positive. At finite depth they include the terminal level, and they test
+paths of positive length only. The width-zero case is introduced here. -/
 def IsKVCLTree (H : ConceptClass X Bool) (k : ℕ) (d : ℕ∞)
     (x : {u : List (Fin k → Bool) // (u.length : ℕ∞) < d} → Fin k → X) : Prop :=
   ∀ (y : List (Fin k → Bool)) (hy : (y.length : ℕ∞) ≤ d), ∃ h ∈ H, ∀ (s : Fin y.length) (j : Fin k),
@@ -382,13 +383,13 @@ theorem HasKVCLTree.of_le {H : ConceptClass X Bool} {k k' : ℕ} {d : ℕ∞} (h
   rw [this]
   simp [pad]
 
-/-- **The VCL dimension is attained.** Let `H` be a class of Boolean concepts and `k ≥ 1`. Then
-`k ≤ VCL(H)` exactly when `H` shatters an infinite `k`-VCL tree; so `VCL(H)`, when finite, is the
-largest `k` for which `H` shatters an infinite `k`-VCL tree.
+/-- **Positive widths below the VCL dimension.** For a class $H$ of Boolean concepts and an integer
+$k\ge 1$, the inequality $k\le\mathrm{VCL}(H)$ holds if and only if $H$ shatters an infinite $k$-VCL
+tree.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
 Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definition 2.14, p. 11, which defines `VCL(H)` as the largest such `k`; derived here. -/
+read): Definition 2.14, p. 11; the positive-width equivalence is derived here. -/
 theorem le_vclDimension_iff {H : ConceptClass X Bool} {k : ℕ} (hk : 1 ≤ k) :
     (k : ℕ∞) ≤ vclDimension H ↔ HasKVCLTree H k ⊤ := by
   refine ⟨fun h => ?_, fun h => le_sSup ⟨k, rfl, h⟩⟩
@@ -581,9 +582,8 @@ theorem vclDimension_eq_top_of_hasInfiniteVCLTree {H : ConceptClass X Bool}
 
 /-! ### An example -/
 
-/-- **All concepts on an infinite domain.** If `X` is infinite, the class of all Boolean concepts on
-`X` has an infinite VCL tree: label the nodes by pairwise distinct points, and realize each finite
-path by a concept that takes the prescribed labels at the points met along it.
+/-- **All concepts on an infinite domain.** If $X$ is infinite, the class of all Boolean concepts on
+$X$ has an infinite VCL tree.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
 Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): Example 2.5, p. 12, which
