@@ -17,10 +17,11 @@ namespace MathlibExt.GameTheory.SelfishRouting.RoutingInstance
 
 open Finset
 
-/-- **Equilibrium is optimal for linear latencies with zero intercept.** If each road's latency
-on nonnegative loads is $\ell_e(x)=a_e x$ with $a_e\ge0$, a feasible Wardrop flow has no greater
-total latency than any feasible flow serving the same demand. This includes zero optimal cost:
-no ratio of two costs is taken.
+/-- **Equilibrium is optimal for linear latencies with zero intercept.**
+Consider a routing instance with finitely many edges, paths and commodities. Suppose that on each
+edge $e$ the latency at load $x\ge 0$ is $\ell_e(x)=a_e x$, with $a_e\ge 0$. A feasible Wardrop
+flow has no greater total latency than any feasible flow serving the same commodity demands.
+This includes zero optimal cost: no ratio of two costs is taken.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §8.1.2, Remark 8.1.9, p. 153, for one unit of a single
