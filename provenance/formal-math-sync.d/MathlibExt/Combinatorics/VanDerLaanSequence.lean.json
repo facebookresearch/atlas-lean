@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/VanDerLaanSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "146a5f1b54e8d2afd1dc441dd1552100a39def55f39e1b5ecccbb02deb22671a", "rationale": "Removes internal tracking references from comments and docstrings; formal-math needs the same cleanup. Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proof refactor — derive constant Van der Laan window lemma from ordered case (quality pass); no statement or docstring changes.", "upstream_sha256": "a695822ff02efc8e2fdc8d2e2efb29b8419336efc3bca13780776dfd14d7c65d"}
+  ]
+}
