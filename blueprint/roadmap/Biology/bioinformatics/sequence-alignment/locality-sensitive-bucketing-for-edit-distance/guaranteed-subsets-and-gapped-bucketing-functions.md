@@ -32,7 +32,9 @@ Theorem 2 upgrades the $(2,5)$-sensitivity from Lemma 8: for $\operatorname{edit
 
 ## Depends on
 
-- [Optimal (1, 2)-sensitive bucketing function](optimal-1-2-sensitive-bucketing-function.md)
+- [Packing lower bound for sensitive bucketing](packing-lower-bound-for-sensitive-bucketing.md)
+- [Tight bounds for (1, 2)-sensitive bucketing](tight-bounds-for-1-2-sensitive-bucketing.md)
+- [Computing (1, 2)-sensitive buckets in linear time](computing-1-2-sensitive-buckets-in-linear-time.md)
 
 ## Sources
 
