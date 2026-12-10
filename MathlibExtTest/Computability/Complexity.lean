@@ -14,6 +14,8 @@ namespace MetaMathlibExt
 
 open BitstringEncoding
 
+example (u : Unit) : bitDecode (bitEncode u) = some u := by simp
+
 example (b : Bool) : bitDecode (bitEncode b) = some b := by simp
 
 example (p : Bool × Bool) : bitDecode (bitEncode p) = some p := by simp

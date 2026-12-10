@@ -36,6 +36,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 
 attribute [fun_prop] IsPolyTime
 attribute [fun_prop] isPolyTime_fun_id isPolyTime_fun_const isPolyTime_fun_pair isPolyTime_map
+attribute [fun_prop] isPolyTime_fun_not isPolyTime_fun_and
 
 theorem length_encode_prod {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ] (b : β)
     (c : γ) : (bitEncode (b, c)).length = 2 * (bitEncode b).length + 1 + (bitEncode c).length := by
@@ -66,15 +67,6 @@ theorem isPolyTime_fun_snd {f : α → β × γ} (hf : IsPolyTime f) : IsPolyTim
 theorem isPolyTime_fun_cond {c : α → Bool} {f g : α → β} (hc : IsPolyTime c) (hf : IsPolyTime f)
     (hg : IsPolyTime g) : IsPolyTime fun a => cond (c a) (f a) (g a) :=
   isPolyTime_congr (isPolyTime_fun_ite hc hf hg) (fun a => by cases c a <;> rfl)
-
-@[fun_prop]
-theorem isPolyTime_fun_bnot {f : α → Bool} (hf : IsPolyTime f) : IsPolyTime fun a => !f a :=
-  isPolyTime_fun_not hf
-
-@[fun_prop]
-theorem isPolyTime_fun_band {f g : α → Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun a => f a && g a :=
-  isPolyTime_fun_and hf hg
 
 @[fun_prop]
 theorem isPolyTime_fun_bor {f g : α → Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
@@ -232,8 +224,9 @@ end flat
 
 /-! ### Iteration along a measure -/
 
-/-- Iterating `f` beyond the first zero of a measure `μ` that decreases at every step while it is
-nonzero, and at whose zeros `f` is the identity, changes nothing. -/
+/-- **Iterating past the zero of a measure.** Let `μ` be a measure that `f` decreases at every
+step while it is nonzero, and let `f` be the identity at the zeros of `μ`. If $\mu(b) \le n$, then
+$f^{[n]}(b) = f^{[\mu(b)]}(b)$. -/
 theorem iterate_eq_of_measure_le {β : Type} {f : β → β} (μ : β → ℕ)
     (hfix : ∀ b, μ b = 0 → f b = b) (hdec : ∀ b, μ b ≠ 0 → μ (f b) < μ b) (b : β) {n : ℕ}
     (hn : μ b ≤ n) : f^[n] b = f^[μ b] b := by
