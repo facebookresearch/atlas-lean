@@ -1,10 +1,10 @@
 # Expected asymmetric REINFORCE
 
-Let `Y` be a finite set, let $r : Y \to \mathbb{R}$ be a
-reward, let the behavior policy `μ` be a probability distribution on `Y` and let $V \in \mathbb{R}$
-be a baseline. For a policy $\pi_\theta$ with parameters `θ` in an open subset of $\mathbb{R}^d$,
+Let $Y$ be a finite set, let $r : Y \to \mathbb{R}$ be a
+reward, let the behavior policy $\mu$ be a probability distribution on $Y$ and let $V \in \mathbb{R}$
+be a baseline. For a policy $\pi_\theta$ with parameters $\theta$ in an open subset of $\mathbb{R}^d$,
 with $\pi_\theta(y) > 0$ and $\theta \mapsto \log \pi_\theta(y)$ differentiable for every $y \in Y$,
-the expected asymmetric REINFORCE direction at `θ` is
+the expected asymmetric REINFORCE direction at $\theta$ is
 $\mathbb{E}_{y \sim \mu}[\nabla_\theta \log \pi_\theta(y) (r(y) - V)]
 = \sum_{y \in Y} \mu(y) (r(y) - V) \nabla_\theta \log \pi_\theta(y)$.
 
