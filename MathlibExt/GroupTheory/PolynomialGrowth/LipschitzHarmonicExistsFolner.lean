@@ -145,8 +145,9 @@ private theorem ballFinset_mono (P : Generators G ι)
   rw [mem_ballFinset] at hx ⊢
   omega
 
-/-- **Almost invariant vectors.** If `P` has polynomial growth, then for every `δ > 0` there is a
-unit vector `F ∈ ℓ²(G)` (a normalized indicator function of a ball) with `‖F - M F‖ ≤ δ`. -/
+/-- **Almost invariant vectors.** If a nonempty finite generating family `P` has polynomial
+growth, then for every `δ > 0` there is a unit vector `F ∈ ℓ²(G)` (a normalized indicator
+function of a ball) with `‖F - M F‖ ≤ δ`, where `M` is the averaging operator of `P`. -/
 theorem exists_norm_sub_avgOp_le [Fintype ι] [Nonempty ι] {P : Generators G ι}
     (hP : P.HasPolynomialGrowth) {δ : ℝ} (hδ : 0 < δ) :
     ∃ F : L2 G, ‖F‖ = 1 ∧ ‖F - avgOp P F‖ ≤ δ := by

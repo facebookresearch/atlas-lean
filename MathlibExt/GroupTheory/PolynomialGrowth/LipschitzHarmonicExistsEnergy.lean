@@ -217,8 +217,9 @@ theorem sum_norm_sub_rightTranslate_sq (hk : 0 < Fintype.card (ι × Bool)) (u :
 
 /-- **Approximately harmonic functions.** If `G` is infinite and `P` has polynomial growth, then
 for every `ε > 0` there are a signed letter `s₀` and a function `h : G → ℝ` whose differences along
-the edges of the Cayley graph are at most `2 k` (`k` the number of signed letters), whose
-Laplacian is at most `ε` everywhere, and with `h 1 - h s₀ ≥ 2`. -/
+the edges of the Cayley graph are at most `2 k` in absolute value (`k` the number of signed
+letters), whose Laplacian has absolute value at most `ε` at every point, and with
+`h 1 - h s₀ ≥ 2`. -/
 theorem exists_approx_harmonic [Infinite G] [Nonempty ι] (hP : P.HasPolynomialGrowth) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ (s₀ : ι × Bool) (h : G → ℝ),

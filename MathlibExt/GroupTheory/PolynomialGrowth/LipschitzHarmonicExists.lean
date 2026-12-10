@@ -50,8 +50,8 @@ private theorem mem_of_mapClusterPt {X α : Type*} [TopologicalSpace X] {f : Fil
   rw [← hs.closure_eq]
   exact mem_closure_iff_clusterPt.mpr this
 
-/-- A function whose differences along the edges of the Cayley graph are at most `C` satisfies
-`|g x - g 1| ≤ C |x|`. -/
+/-- A function whose differences along the edges of the Cayley graph are at most `C` in absolute
+value satisfies `|g x - g 1| ≤ C ℓ(x)`, where `ℓ` is the word length. -/
 private theorem abs_sub_one_le_mul_wordLength {P : Generators G ι} {g : G → ℝ} {C : ℝ}
     (hg : ∀ x s, |g (x * letter P s) - g x| ≤ C) (x : G) :
     |g x - g 1| ≤ C * P.wordLength x := by
