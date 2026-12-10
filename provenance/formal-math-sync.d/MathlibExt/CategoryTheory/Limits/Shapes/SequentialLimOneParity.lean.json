@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneParity.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "661f5255735525ccc195b3b87f3ae87aacd24fbfb6891e70ca3e3e319c88271d", "rationale": "ATLAS retains the tower-specific even-odd product decomposition, signed comparison and matrix difference laws, and reuses Mathlib Equiv.natSumNatEquivNat instead of three duplicate public index declarations. All remaining mathematical contracts, proofs, categorical hypotheses and independent universes are preserved. Also: proof refactor — factor parity hom-ext out of parityDifference_comp_signIso (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4e6fd40ec9255347faa431efcbcab5da0faf2ef40254f4ce2cd480eb4ed0496e"}
+  ]
+}
