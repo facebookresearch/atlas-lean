@@ -4,7 +4,7 @@ In the two-action, two-outcome hidden-action agency instance with limited liabil
 
 Consider the [two-action, two-outcome hidden-action agency instance](limited-liability-two-action-moral-hazard-model.md) with $y_L < y_H$, $0 < p_L < p_H < 1$, and $c > 0$.
 
-**Theorem (Laffont–Martimort Section 4.3).**
+**Theorem (Optimal limited-liability wage spread and rent).**
 
 1. **Weak best-response spread characterization:** A wage schedule $w = (w_L, w_H) \in \mathbb{R}^2$ makes $H$ a weak best response ($U(w, H) \ge U(w, L)$) if and only if
 
@@ -44,4 +44,7 @@ while $\Pi(w^*, H) - \Pi(w^*, L) = (p_H - p_L)(y_H - y_L) - c > 0$ whenever the 
 
 ## Sources
 
+- Guoqiang Tian, *Microeconomic Theory IV (ECON 6321)*, Texas A&M University, Lecture Notes (revised January 2026), [ECON 6321 Lecture Notes (January 2026)](https://people.it.tamu.edu/~gtian/Lecture%20Notes%20for%20ECON%20632-2026-01.pdf), Section 17.2.4 (eqs. (17.2.10) and (17.2.12), p. 94, IC spread characterization) and Section 17.3.1, Proposition 17.3.1 (eqs. (17.3.18)–(17.3.20) at $l = 0$, pp. 96–99, unique binding limited-liability and IC transfers, limited-liability rent, and profit threshold for inducing high effort).
+- Paul Dütting, Michal Feldman, and Inbal Talgam-Cohen, "Algorithmic Contract Theory: A Survey", [arXiv:2412.16384v1](https://arxiv.org/abs/2412.16384v1), December 2024, Section 3.1, Proposition 3.1 (canonical favorable tie-breaking for profit-maximizing min-pay pairs) and Section 3.3, Proposition 3.7 (eq. (7), single-outcome min-pay contract for binary actions).
+- Paul Dütting, Tim Roughgarden, and Inbal Talgam-Cohen, "Simple versus Optimal Contracts", [arXiv:1808.03713v3](https://arxiv.org/abs/1808.03713v3), Appendix C, Proposition 5 (optimal single-outcome payment $c / (F_{2,j} - F_{1,j})$ for two actions).
 - Jean-Jacques Laffont and David Martimort, *The Theory of Incentives: The Principal-Agent Model*, Princeton University Press, 2002, [doi:10.2307/j.ctv7h0rwr](https://doi.org/10.2307/j.ctv7h0rwr), Chapter 4, Section 4.3 (pp. 155–158).

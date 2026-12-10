@@ -4,7 +4,7 @@ In the two-type Spence signaling game, the unique perfect Bayesian equilibrium o
 
 Consider a two-type [Spence job-market signaling game](spence-job-market-signaling-game.md) with $\theta_L < \theta_H$, $p \in (0, 1)$, and minimal separating threshold $\underline{e} > 0$ solving $c(\underline{e}, \theta_L) = \theta_H - \theta_L$.
 
-**Theorem (Mas-Colell–Whinston–Green Section 13.C).** A [perfect Bayesian equilibrium](perfect-bayesian-equilibrium-of-signaling-game.md) of the two-type Spence signaling game satisfies the [Intuitive Criterion](cho-kreps-intuitive-criterion.md) if and only if its equilibrium path is the **Riley least-cost separating outcome**:
+**Theorem (Uniqueness of the Riley least-cost separating outcome).** A [perfect Bayesian equilibrium](perfect-bayesian-equilibrium-of-signaling-game.md) of the two-type Spence signaling game satisfies the [Intuitive Criterion](cho-kreps-intuitive-criterion.md) if and only if its equilibrium path is the **Riley least-cost separating outcome**:
 
 $$
 e^*(\theta_L) = 0, \quad w^*(0) = \theta_L, \qquad e^*(\theta_H) = \underline{e}, \quad w^*(\underline{e}) = \theta_H.
@@ -25,5 +25,7 @@ $$
 
 ## Sources
 
+- Mark Dean, "Costly Signalling", G5212: Game Theory, Columbia University, Spring 2017, [G5212 Spring 2017 Lecture Slides](http://www.columbia.edu/~md3405/GT_Info_Signal_2_17.pdf), pp. 3–6 (general convex single-crossing cost $C(e, \theta)$) and pp. 37, 40–43 (elimination of separating equilibria with $e_H > \underline{e}$ and unique survival of the minimum-cost separating equilibrium).
+- Wing Suen, "Signaling Model", Lecture 15 (April 2022), University of Hong Kong, [Lecture 15: Signaling](https://www4.fbe.hku.hk/~wsuen/teaching/uncertainty/lecture-15.pdf), pp. 5–8 (general single-crossing cost $C(e, \theta)$) and pp. 16–17, 20–21 (elimination of excessive separating signals and uniqueness of the least-cost separating equilibrium with $e_L^* = 0$ and binding low-type IC).
 - Andreu Mas-Colell, Michael D. Whinston, and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, ISBN 978-0-19-507340-9, Section 13.C (pp. 458–460, uniqueness of the Riley separating outcome for unproductive education).
 - In-Koo Cho and David M. Kreps, "Signaling Games and Stable Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987, [doi:10.2307/1885060](https://doi.org/10.2307/1885060), Section IV.3 (p. 202, Intuitive Criterion) and Section V (pp. 208–214, parallel uniqueness argument in the related productive-education model).
