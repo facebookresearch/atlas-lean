@@ -18,8 +18,9 @@ One player chooses `false`, at cost `0`, or `true`, at cost `1`.
 
 * Its pure-deviation cost polynomials take the values `0` and `1` everywhere, and its
   expected-cost polynomial is the weight on `true`.
-* The point mass on `false` is the weight vector of a mixed Nash equilibrium, and no weight
-  vector is that of a totally mixed one: the two pure actions never cost the same.
+* The point mass on `false` is the weight vector of a mixed Nash equilibrium, and the point mass
+  on `true` is not: deviating to `false` lowers the cost. No weight vector is that of a totally
+  mixed equilibrium: the two pure actions never cost the same.
 * Both sets are semialgebraic, and the first is closed.
 -/
 
@@ -57,15 +58,29 @@ noncomputable def pureFalse (v : Σ _ : Unit, Bool) : ℝ := if v.2 then 0 else 
 -- The point mass on `false` is the weight vector of a mixed Nash equilibrium.
 example : pureFalse ∈ {x : (Σ _ : Unit, Bool) → ℝ | ∃ σ : ∀ _ : Unit, StdSimplex ℝ Bool,
     (∀ v, (σ v.1).weights v.2 = x v) ∧ IsMixedNash (fun i s => -c i s) σ} := by
-  rw [(mixedNash_totallyMixedNash_isSemialgebraic c).1]
-  refine ⟨fun v => ?_, fun i => ?_, fun i => ?_, fun i a => ?_⟩
-  · rcases v with ⟨_, b⟩
-    cases b <;> simp [pureFalse]
+  rw [(mixedNash_totallyMixedNash_isSemialgebraic c).1, mem_basicClosedSet]
+  refine ⟨fun k _ => ?_, by simp⟩
+  rcases k with ⟨_, b⟩ | i | i | ⟨i, a⟩
+  · cases b <;> simp [pureFalse]
   · simp [pureFalse, Fintype.univ_bool]
   · simp [pureFalse, Fintype.univ_bool]
   · cases i
+    simp only [Sum.elim_inr]
     rw [map_sub, eval_dev, eval_cur]
     cases a <;> simp [pureFalse]
+
+/-- The point mass on `true`. -/
+noncomputable def pureTrue (v : Σ _ : Unit, Bool) : ℝ := if v.2 then 1 else 0
+
+-- The point mass on `true` is not: deviating to `false` costs `0` instead of `1`.
+example : pureTrue ∉ {x : (Σ _ : Unit, Bool) → ℝ | ∃ σ : ∀ _ : Unit, StdSimplex ℝ Bool,
+    (∀ v, (σ v.1).weights v.2 = x v) ∧ IsMixedNash (fun i s => -c i s) σ} := by
+  rw [(mixedNash_totallyMixedNash_isSemialgebraic c).1, mem_basicClosedSet]
+  rintro ⟨h, -⟩
+  have := h (Sum.inr (Sum.inr (Sum.inr ⟨(), false⟩))) (mem_univ _)
+  simp only [Sum.elim_inr] at this
+  rw [map_sub, eval_dev, eval_cur] at this
+  norm_num [pureTrue] at this
 
 -- No weight vector is that of a totally mixed Nash equilibrium.
 example : {x : (Σ _ : Unit, Bool) → ℝ | ∃ σ : ∀ _ : Unit, StdSimplex ℝ Bool,
