@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Epistemic.QuantifiedAnnouncements
 public import Mathlib.Basic.Countable.Defs
 
@@ -18,6 +17,11 @@ public import Mathlib.Basic.Countable.Defs
 APALC, GALC and CALC quantify announcements over the existing PALC language,
 including public announcements and common knowledge. The Boolean basis of
 PALC is the implication and falsity basis of `Cslib.Epistemic.Formula`.
+
+This module gives the languages, announcement profiles and the specification
+`AnnouncementSemantics` of a semantics; the module
+`CSLibExt.Logics.Epistemic.QuantifiedAnnouncementsCommonKnowledgeSemantics` constructs one,
+`announcementSemantics`.
 -/
 
 @[expose] public section
@@ -172,23 +176,5 @@ structure AnnouncementSemantics (Atom : Type u) (Agent : Type v)
   satisfiable_spec : ∀ {kind : Kind} (φ : Formula Atom Agent kind),
     satisfiable φ ↔ ∃ (World : Type (max u v)) (M : Model World Atom Agent),
       (∀ a, IsEquiv World (M.rel a)) ∧ ∃ s : World, satisfies M (fun _ => True) s φ
-
-/-- **Quantified public announcement logics with common knowledge.** For finite agents and
-countable propositional variables, APALC, GALC and CALC extend PALC by the arbitrary, group and
-coalition announcement operators, respectively. PALC is exactly the fragment without quantified
-announcements, using the existing implication and falsity Boolean basis. Models have nonempty
-worlds, valuations and equivalence relations for individual knowledge; group common knowledge
-uses reflexive-transitive reachability. Public announcements restrict the current model.
-All quantified announcements range over PALC, including announcements and common knowledge;
-group profiles conjoin individual knowledge, and each coalition challenge admits a truthful
-complementary response whenever the challenge is true. Empty profiles are tautologies and
-empty-group reachability is identity. Satisfiability is truth at a world of an S5 model.
-
-Source: R. Galimullin and L. B. Kuijer, "Satisfiability of arbitrary public announcement logic
-with common knowledge is Σ¹₁-hard", TARK 2023, EPTCS 379, pp. 260–271,
-https://doi.org/10.4204/EPTCS.379.21; read as https://arxiv.org/abs/2307.05060v1,
-Section 2, Definitions 2.1–2.3 and Remark 1. -/
-public def_wanted announcementSemantics (Atom : Type u) (Agent : Type v)
-    [Countable Atom] [Finite Agent] : AnnouncementSemantics Atom Agent
 
 end Cslib.Logic.QuantifiedAnnouncementsCommonKnowledgeWanted
