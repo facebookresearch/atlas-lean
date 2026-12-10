@@ -826,16 +826,14 @@ alternatives, for a type of voters.
    of one voter $i$ alone, from $P_i$ to $Q_i$, changes the outcome from $a$ to $a' \ne a$, voter
    $i$ ranks $a$ above $a'$ in $P_i$ and $a'$ above $a$ in $Q_i$.
 2. If there are finitely many voters, $F$ is strategy-proof if and only if it is Maskin monotone:
-   whenever every voter ranks the outcome $F(P)$ of a profile $P$ above every alternative it
-   ranked below $F(P)$ in $P$, the outcome is unchanged.
+   whenever, in a profile $Q$, every voter ranks $F(P)$ above every alternative it ranked below
+   $F(P)$ in a profile $P$, then $F(Q) = F(P)$.
 
-Source's version: Nisan states item 1 for finitely many voters; the case of arbitrary voters is
-derived here.
-
-Source: N. Nisan, *Introduction to Mechanism Design (for Computer Scientists)*, in N. Nisan,
-T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
-University Press, 2007, Chapter 9 (not read); read as posted by N. Nisan at the Hebrew University
-of Jerusalem: Definition 1.5 and Proposition 1.6 (p. 10), for item 1.
+Source: derived here, for item 1, from N. Nisan, *Introduction to Mechanism Design (for Computer
+Scientists)*, in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game
+Theory*, Cambridge University Press, 2007, Chapter 9 (not read); read as posted by N. Nisan at
+the Hebrew University of Jerusalem: Definition 1.5 and Proposition 1.6 (p. 10), which are stated
+there for finitely many voters.
 
 Source: E. Muller and M. A. Satterthwaite, *The equivalence of strong positive association and
 strategy-proofness*, Journal of Economic Theory 14(2) (1977), 412–418 (not read), for item 2.
