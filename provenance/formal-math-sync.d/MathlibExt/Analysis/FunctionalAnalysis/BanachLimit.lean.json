@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/BanachLimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e2846c91d16644f861a3dc011c2732c1168f1977479a48db6c714e39f1281eb", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 408628a61 (Analysis/FunctionalAnalysis: retire theorems Mathlib already proves (pilot for #1083)) Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — factor out lower bound on Banach limit extension (quality pass); no statement or docstring changes.", "upstream_sha256": "7f29f9c2a76e23d3fe131a57dd054ece6b0cfc264245af03fd3c8afb68dfd09a"}
+  ]
+}
