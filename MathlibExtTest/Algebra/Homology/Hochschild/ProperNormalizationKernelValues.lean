@@ -11,7 +11,7 @@ module
 import MathlibExt.Algebra.Homology.Hochschild.SymmetricEulerianProperNormalization
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Category.ModuleCat.Kernels
-import Mathlib.Algebra.Homology.Limits
+import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.LinearAlgebra.TensorProduct.Associator
 
 /-!
