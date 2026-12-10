@@ -134,7 +134,7 @@ private theorem Typing.cast_any {ct : ClassTable} {Γ : Ctx} {d : Expr} {C0 : CN
     · exact .scast h hdown hup
 
 mutual
-  /-- Term substitution preserves typing up to subtyping
+  /-- For a well-formed class table, term substitution preserves typing up to subtyping
   (TOPLAS Lemma A.1.2; AFP `A-1-2`), in agreement form: every variable the
   source context binds is replaced by a term typed at a subtype. -/
   theorem Typing.subst {ct : ClassTable} (hwf : WellFormed ct) {Γ Δ : Ctx}
