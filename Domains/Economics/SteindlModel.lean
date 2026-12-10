@@ -10,9 +10,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Probability.Distributions.Exponential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
@@ -23,16 +25,14 @@ inequality", *Econometrica* 84(6) (2016), 2071–2111, Section 4.2.3, the logari
 individual's income grows at a constant rate `μ > 0` and is reset to `0` at Poisson rate `δ > 0`.
 `IsTransition` defines the transitions of the density of log income from an initial density: the
 forward equation `p_t = -μ p_x - δ p` in its integral form along the characteristics
-`s ↦ (x + μ s, t + s)`, with the reset flow `δ / μ` as the condition at `x = 0`. In this form a
-transition may be discontinuous along a characteristic.
+`s ↦ (x + μ s, t + s)`, with the reset flow `δ / μ` as the condition at `x = 0`.
 
 `stationaryDensity_spec` shows that the stationary density is the exponential density
-`ζ e^{-ζ x}`, `ζ = δ / μ` (the helper `stationaryDensity`), the only transition that does not
+`ζ e^{-ζ x}`, `ζ = δ / μ` (Mathlib's `exponentialPDFReal ζ`), the only transition that does not
 depend on time, and a Pareto density with exponent `ζ` in levels. `transport_iff_forwardEquation`
 shows that for a function continuous on the closed quadrant and differentiable inside it, the
-transport condition is the forward equation, and that the reset flow makes the inflow at `x = 0`
-equal to the reset rate. Its proof follows the characteristics: the forward equation says that
-`s ↦ e^{δ s} p(x + μ s, t + s)` has derivative zero.
+transport condition is the forward equation. Its proof follows the characteristics: the forward
+equation says that `s ↦ e^{δ s} p(x + μ s, t + s)` has derivative zero.
 -/
 
 @[expose] public section
@@ -54,6 +54,9 @@ with values in $[0, \infty)$ such that:
 - (transport with decay) for every $(x, t)$ and every $s \ge 0$,
   $p(x + \mu s, t + s) = e^{-\delta s}\, p(x, t)$.
 
+The predicate includes the setting: it is false unless $\mu > 0$, $\delta > 0$ and $p_0$ is a
+density on $[0, \infty)$.
+
 Source: introduced here, for the Steindl special case of the income process of X. Gabaix,
 J.-M. Lasry, P.-L. Lions and B. Moll, "The dynamics of inequality", *Econometrica* 84(6) (2016),
 2071–2111 (the published version, the version read): Section 4.2.3, the process (1) with
@@ -67,57 +70,31 @@ def IsTransition (μ δ : ℝ) (p₀ : ℝ → ℝ) (p : ℝ → ℝ → ℝ) : 
     (∀ t, 0 < t → p 0 t = δ / μ) ∧
     ∀ x, 0 ≤ x → ∀ t, 0 ≤ t → ∀ s, 0 ≤ s → p (x + μ * s) (t + s) = exp (-δ * s) * p x t
 
--- The stationary density `p∞(x) = ζ e^{-ζ x}` of log income, for the stationary exponent
--- `ζ = δ / μ`.
-def stationaryDensity (μ δ x : ℝ) : ℝ := δ / μ * exp (-(δ / μ) * x)
-
 /-! ### The stationary density -/
 
 section Stationary
 
--- The tail of an exponential density.
-private theorem integral_tail {c : ℝ} (hc : 0 < c) (a : ℝ) :
-    ∫ x in Ici a, c * exp (-c * x) = exp (-c * a) := by
-  rw [integral_Ici_eq_integral_Ioi]
-  have hderiv : ∀ x ∈ Ioi a, HasDerivAt (fun x => -exp (-c * x)) (c * exp (-c * x)) x :=
-    fun x _ => by
-      have := (((hasDerivAt_id' x).const_mul (-c)).exp).neg
-      convert this using 1
-      ring
-  have hint : IntegrableOn (fun x => c * exp (-c * x)) (Ioi a) :=
-    (exp_neg_integrableOn_Ioi a hc).const_mul c
-  have hlim : Tendsto (fun x => -exp (-c * x)) atTop (𝓝 0) := by
-    have h : Tendsto (fun x => exp (-c * x)) atTop (𝓝 0) := by
-      have := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc)
-      refine this.congr fun x => ?_
-      simp only [Function.comp_apply, id, neg_mul]
-    simpa using h.neg
-  have hcont : ContinuousWithinAt (fun x => -exp (-c * x)) (Ici a) a :=
-    (by fun_prop : Continuous fun x => -exp (-c * x)).continuousWithinAt
-  rw [integral_Ioi_of_hasDerivAt_of_tendsto hcont hderiv hint hlim]
-  ring
+open ProbabilityTheory
 
-private theorem stationaryDensity_pos {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ) (x : ℝ) :
-    0 < stationaryDensity μ δ x :=
-  mul_pos (div_pos hδ hμ) (exp_pos _)
+-- The exponential density on the nonnegative reals.
+private theorem exponentialPDFReal_eq {r x : ℝ} (hx : 0 ≤ x) :
+    exponentialPDFReal r x = r * exp (-(r * x)) := by
+  simp [exponentialPDFReal, gammaPDFReal, hx]
 
-private theorem integral_stationaryDensity {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ) (a : ℝ) :
-    ∫ x in Ici a, stationaryDensity μ δ x = exp (-(δ / μ) * a) :=
-  integral_tail (div_pos hδ hμ) a
-
--- Along a characteristic, the stationary density decays at the reset rate.
-private theorem stationaryDensity_add {μ δ : ℝ} (hμ : 0 < μ) (x s : ℝ) :
-    stationaryDensity μ δ (x + μ * s) = exp (-δ * s) * stationaryDensity μ δ x := by
-  simp only [stationaryDensity]
-  have e : -(δ / μ) * (x + μ * s) = -δ * s + -(δ / μ) * x := by
-    field_simp
-    ring
-  rw [e, exp_add]
-  ring
+-- The tail of the exponential density, by `integral_exp_mul_Ioi`.
+private theorem integral_Ici_exponentialPDFReal {r : ℝ} (hr : 0 < r) {a : ℝ} (ha : 0 ≤ a) :
+    ∫ x in Ici a, exponentialPDFReal r x = exp (-(r * a)) := by
+  rw [integral_Ici_eq_integral_Ioi, setIntegral_congr_fun measurableSet_Ioi
+    fun x hx => exponentialPDFReal_eq (r := r) (ha.trans (le_of_lt hx)), integral_const_mul]
+  have e : (fun x => exp (-(r * x))) = fun x => exp (-r * x) := by
+    funext x
+    rw [neg_mul]
+  rw [e, integral_exp_mul_Ioi (neg_neg_iff_pos.2 hr) a, neg_div_neg_eq, mul_div_cancel₀ _ hr.ne',
+    neg_mul]
 
 /-- **The stationary density of the Steindl model.** In the Steindl model with growth rate
 $\mu > 0$ and reset rate $\delta > 0$, let $\zeta = \delta/\mu$ be its stationary exponent and
-$p_\infty(x) = \zeta e^{-\zeta x}$. Then:
+$p_\infty(x) = \zeta e^{-\zeta x}$ for $x \ge 0$. Then:
 
 1. $p_\infty$ is a density on $[0, \infty)$: it is nonnegative there, integrable, and its integral
    is $1$;
@@ -135,32 +112,46 @@ $\zeta = \delta/\mu$, for their forward equation (5) with $\sigma = 0$ for $x > 
 Source: X. Gabaix, J.-M. Lasry, P.-L. Lions and B. Moll, "The dynamics of inequality",
 *Econometrica* 84(6) (2016), 2071–2111 (the published version, the version read): Section 4.2.3. -/
 theorem stationaryDensity_spec {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ) :
-    ((∀ x, 0 ≤ x → 0 ≤ stationaryDensity μ δ x) ∧
-        IntegrableOn (stationaryDensity μ δ) (Ici 0) ∧
-        ∫ x in Ici 0, stationaryDensity μ δ x = 1) ∧
-      IsTransition μ δ (stationaryDensity μ δ) (fun x _ => stationaryDensity μ δ x) ∧
+    ((∀ x, 0 ≤ x → 0 ≤ exponentialPDFReal (δ / μ) x) ∧
+        IntegrableOn (exponentialPDFReal (δ / μ)) (Ici 0) ∧
+        ∫ x in Ici 0, exponentialPDFReal (δ / μ) x = 1) ∧
+      IsTransition μ δ (exponentialPDFReal (δ / μ)) (fun x _ => exponentialPDFReal (δ / μ) x) ∧
       (∀ q : ℝ → ℝ, IsTransition μ δ q (fun x _ => q x) →
-        ∀ x, 0 ≤ x → q x = stationaryDensity μ δ x) ∧
-      ∀ y, 1 ≤ y → ∫ x in Ici (log y), stationaryDensity μ δ x = y ^ (-(δ / μ)) := by
-  have hint : IntegrableOn (stationaryDensity μ δ) (Ici 0) := by
+        ∀ x, 0 ≤ x → q x = exponentialPDFReal (δ / μ) x) ∧
+      ∀ y, 1 ≤ y → ∫ x in Ici (log y), exponentialPDFReal (δ / μ) x = y ^ (-(δ / μ)) := by
+  have hζ : 0 < δ / μ := div_pos hδ hμ
+  have hint : IntegrableOn (exponentialPDFReal (δ / μ)) (Ici 0) := by
     rw [integrableOn_Ici_iff_integrableOn_Ioi]
-    exact (exp_neg_integrableOn_Ioi 0 (div_pos hδ hμ)).const_mul (δ / μ)
-  have hdens : (∀ x, 0 ≤ x → 0 ≤ stationaryDensity μ δ x) ∧
-      IntegrableOn (stationaryDensity μ δ) (Ici 0) ∧ ∫ x in Ici 0, stationaryDensity μ δ x = 1 :=
-    ⟨fun x _ => (stationaryDensity_pos hμ hδ x).le, hint, by
-      rw [integral_stationaryDensity hμ hδ, mul_zero, exp_zero]⟩
-  refine ⟨hdens, ⟨hμ, hδ, hdens, fun x _ _ _ => (stationaryDensity_pos hμ hδ x).le,
-      fun _ _ => rfl, fun _ _ => by simp [stationaryDensity],
-      fun x _ _ _ s _ => stationaryDensity_add hμ x s⟩, fun q hq x hx => ?_, fun y hy => ?_⟩
+    refine IntegrableOn.congr_fun ((exp_neg_integrableOn_Ioi 0 hζ).const_mul (δ / μ))
+      (fun x hx => ?_) measurableSet_Ioi
+    rw [exponentialPDFReal_eq (le_of_lt hx), neg_mul]
+  have hdens : (∀ x, 0 ≤ x → 0 ≤ exponentialPDFReal (δ / μ) x) ∧
+      IntegrableOn (exponentialPDFReal (δ / μ)) (Ici 0) ∧
+      ∫ x in Ici 0, exponentialPDFReal (δ / μ) x = 1 :=
+    ⟨fun x _ => exponentialPDFReal_nonneg hζ x, hint, by
+      rw [integral_Ici_exponentialPDFReal hζ le_rfl, mul_zero, neg_zero, exp_zero]⟩
+  refine ⟨hdens, ⟨hμ, hδ, hdens, fun x _ _ _ => exponentialPDFReal_nonneg hζ x,
+      fun _ _ => rfl, fun _ _ => ?_, fun x hx _ _ s hs => ?_⟩, fun q hq x hx => ?_,
+      fun y hy => ?_⟩
+  · dsimp only
+    rw [exponentialPDFReal_eq le_rfl, mul_zero, neg_zero, exp_zero, mul_one]
+  · dsimp only
+    rw [exponentialPDFReal_eq (add_nonneg hx (mul_nonneg hμ.le hs)), exponentialPDFReal_eq hx]
+    have e : -(δ / μ * (x + μ * s)) = -δ * s + -(δ / μ * x) := by
+      field_simp
+      ring
+    rw [e, exp_add]
+    ring
   · obtain ⟨-, -, -, -, -, hreset, htrans⟩ := hq
     have h0 : q 0 = δ / μ := hreset 1 one_pos
     have h := htrans 0 le_rfl 0 le_rfl (x / μ) (div_nonneg hx hμ.le)
     simp only [zero_add] at h
     rw [mul_div_cancel₀ x hμ.ne', h0] at h
-    rw [h, stationaryDensity]
-    have e : -δ * (x / μ) = -(δ / μ) * x := by ring
+    rw [h, exponentialPDFReal_eq hx]
+    have e : -δ * (x / μ) = -(δ / μ * x) := by ring
     rw [e, mul_comm]
-  · rw [integral_stationaryDensity hμ hδ, rpow_def_of_pos (zero_lt_one.trans_le hy)]
+  · rw [integral_Ici_exponentialPDFReal hζ (log_nonneg hy),
+      rpow_def_of_pos (zero_lt_one.trans_le hy)]
     congr 1
     ring
 
@@ -234,25 +225,20 @@ private theorem transport_of_forwardEquation {μ δ : ℝ} (hμ : 0 < μ)
         rw [← mul_assoc, ← exp_add, show -δ * s + δ * s = 0 by ring, exp_zero, one_mul]
     _ = exp (-δ * s) * p x t := by rw [hconst]
 
-/-- **The conditions of a transition are the forward equation.** In the Steindl model with growth
-rate $\mu > 0$ and reset rate $\delta$, let $p$ be a function of $(x, t)$ that is continuous on
+/-- **The transport condition is the forward equation.** In the Steindl model with growth rate
+$\mu > 0$ and reset rate $\delta$, let $p$ be a function of $(x, t)$ that is continuous on
 $[0, \infty) \times [0, \infty)$ and differentiable at every $(x, t)$ with $x > 0$ and $t > 0$.
-Then:
-
-1. the reset flow $p(0, t) = \delta/\mu$ says that the inflow at $x = 0$, the speed $\mu$ times the
-   density, is the rate $\delta$ at which the unit mass is reset: for every $t$,
-   $p(0, t) = \delta/\mu$ if and only if $\mu\, p(0, t) = \delta$;
-2. the transport condition, $p(x + \mu s, t + s) = e^{-\delta s}\, p(x, t)$ for all $x \ge 0$,
-   $t \ge 0$ and $s \ge 0$, is the forward equation $p_t = -\mu p_x - \delta p$ written along
-   its characteristics: it holds if and only if
-   $\partial_t p(x, t) = -\mu\, \partial_x p(x, t) - \delta\, p(x, t)$ at every $(x, t)$ with
-   $x > 0$ and $t > 0$, where $\partial_x p$ and $\partial_t p$ are the derivatives of
-   $x \mapsto p(x, t)$ and of $t \mapsto p(x, t)$.
+Then the transport condition, $p(x + \mu s, t + s) = e^{-\delta s}\, p(x, t)$ for all $x \ge 0$,
+$t \ge 0$ and $s \ge 0$, is the forward equation $p_t = -\mu p_x - \delta p$ written along its
+characteristics: it holds if and only if
+$\partial_t p(x, t) = -\mu\, \partial_x p(x, t) - \delta\, p(x, t)$ at every $(x, t)$ with $x > 0$
+and $t > 0$, where $\partial_x p$ and $\partial_t p$ are the derivatives of $x \mapsto p(x, t)$
+and of $t \mapsto p(x, t)$.
 
 Source's version: Gabaix, Lasry, Lions and Moll state that the density of log income in the
 Steindl model satisfies their Kolmogorov forward equation (5) with $\sigma = 0$ for $x > 0$,
 $p_t = -\mu p_x - \delta p$, with initial condition $p(x, 0) = p_0(x)$. Derived here: the
-equivalence with the transport condition, and the reading of the reset flow.
+equivalence with the transport condition.
 
 Source: X. Gabaix, J.-M. Lasry, P.-L. Lions and B. Moll, "The dynamics of inequality",
 *Econometrica* 84(6) (2016), 2071–2111 (the published version, the version read): Section 4,
@@ -260,13 +246,10 @@ equation (5), and Section 4.2.3. -/
 theorem transport_iff_forwardEquation {μ δ : ℝ} (hμ : 0 < μ)
     (hc : ContinuousOn (Function.uncurry p) (Ici 0 ×ˢ Ici 0))
     (hd : ∀ x, 0 < x → ∀ t, 0 < t → DifferentiableAt ℝ (Function.uncurry p) (x, t)) :
-    (∀ t, p 0 t = δ / μ ↔ μ * p 0 t = δ) ∧
-      ((∀ x, 0 ≤ x → ∀ t, 0 ≤ t → ∀ s, 0 ≤ s →
-          p (x + μ * s) (t + s) = exp (-δ * s) * p x t) ↔
-        ∀ x, 0 < x → ∀ t, 0 < t →
-          deriv (fun t' => p x t') t = -μ * deriv (fun x' => p x' t) x - δ * p x t) := by
-  refine ⟨fun t => ?_, ⟨fun hT x hx t ht => ?_, fun hpde x hx t ht s hs => ?_⟩⟩
-  · rw [eq_div_iff hμ.ne', mul_comm]
+    (∀ x, 0 ≤ x → ∀ t, 0 ≤ t → ∀ s, 0 ≤ s → p (x + μ * s) (t + s) = exp (-δ * s) * p x t) ↔
+      ∀ x, 0 < x → ∀ t, 0 < t →
+        deriv (fun t' => p x t') t = -μ * deriv (fun x' => p x' t) x - δ * p x t := by
+  refine ⟨fun hT x hx t ht => ?_, fun hpde x hx t ht s hs => ?_⟩
   · -- the transport condition holds on a neighbourhood of `s = 0`, backwards too
     have hε : 0 < min (x / μ) t := lt_min (div_pos hx hμ) ht
     have heq : (fun s => p (x + μ * s) (t + s)) =ᶠ[𝓝 0] fun s => exp (-δ * s) * p x t := by
