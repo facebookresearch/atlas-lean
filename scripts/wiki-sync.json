@@ -204510,6 +204510,7 @@
 "WantedExt.Physics.feynman_polePrescription": "a6d43470a65b29db",
 "WantedExt.Physics.feynman_positive_frequency_delta": "f256212cb121e196",
 "WantedExt.Physics.fieldFeynman_hardScattering": "011cd814da6c3b7c",
+"WantedExt.Physics.finiteDifferenceBox_energies": "61b775d3219baff6",
 "WantedExt.Physics.finiteSquareWellDepthPhase": "20ad9c1f4ff24ece",
 "WantedExt.Physics.finiteSquareWellEnergies": "7291c64685bc8a8a",
 "WantedExt.Physics.finiteSquareWellPhase": "d9e921d306e4ef55",
