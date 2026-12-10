@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.PrefixFreeParse
+public import Domains.Biology.ComputationalBiology.PrefixFreeParse
 
 /-!
 # Examples of the genomic prefix-free parse
@@ -23,9 +23,9 @@ trigger never occurs, so the entire marked text is one phrase, as it is on the e
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.PrefixFreeParse
+namespace DomainsTest.Biology.ComputationalBiology.PrefixFreeParse
 
-open Domains.Biology.Bioinformatics.PrefixFreeParse
+open Domains.Biology.ComputationalBiology.PrefixFreeParse
 open Cslib.Bioinformatics.Indexing.PrefixFreeParse
 open Cslib.Bioinformatics.Indexing.PrefixFreeParse.Sym
 open Cslib.Algorithms.Lean.SuffixArray
@@ -102,4 +102,4 @@ example :
   have hpre := h _ (List.drop_suffix 1 (padded 2 run)) (by decide)
   exact ⟨_, (hpre _).mpr rfl, fun s hs => (hpre s).mp hs⟩
 
-end DomainsTest.Biology.Bioinformatics.PrefixFreeParse
+end DomainsTest.Biology.ComputationalBiology.PrefixFreeParse
