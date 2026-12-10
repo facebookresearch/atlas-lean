@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Graph/MycielskiTheorem.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3cd477f32171882567d69def41b23e72bdcceb384df30d53cc47d63672fa1954", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8189a8f246de90091bc7d7fbddfe284bad6a3d1be2830436769f8df385b51782"}
-  ]
-}

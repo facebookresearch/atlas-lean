@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Decidability/PCPUndecidable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "faacb042e9449bc2730df5e5c0e70df49a4226504dd2a0e1df3b3dbf690295e6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b9e67a24c5da819991830db90fd708a49cc3b497cd3c638b7dee45efebb079bb"}
-  ]
-}

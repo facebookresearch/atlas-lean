@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ReducedResidueGapSquaresErdosProblem220Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4fc8e1769885c7de6faec55fbd08db435e276e1ba1bf3ac0615617bf0d1c9d6", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b70e5734126bf98d792d48e5f1eca4fae3c6f536bdf60886d3e89274e2653157"}
-  ]
-}
