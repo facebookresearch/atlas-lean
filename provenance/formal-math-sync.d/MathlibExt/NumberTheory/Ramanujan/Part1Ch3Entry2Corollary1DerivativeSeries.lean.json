@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry2Corollary1DerivativeSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27b8a209f6919e141ea44e4e27c4ac6ce8f3cb87149f000de2d685004cf0a6e7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — use Mathlib choose recurrences and sigma sums in Entry 2 (quality pass); no statement or docstring changes.", "upstream_sha256": "d63add2732dc18523f31002d6fb06a95a137701897fd0765dbe8e3fc4492ca9c"}
+  ]
+}
