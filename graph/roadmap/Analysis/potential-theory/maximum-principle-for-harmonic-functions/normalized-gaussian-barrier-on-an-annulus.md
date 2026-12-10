@@ -1,6 +1,6 @@
 # Normalized Gaussian barrier on a Euclidean annulus
 
-Let $R>0$, $\alpha>0$ and $n\ge 1$. Define $v$ on $\mathbb R^n$ by
+Let $n\ge 3$, $R>0$ and $\alpha>0$. Define $v$ on $\mathbb R^n$ by
 
 $$
 v(x)=c\big(e^{-\alpha |x|^2}-e^{-\alpha R^2}\big),
@@ -19,15 +19,16 @@ For $\alpha\ge 2n/R^2$, the barrier is subharmonic on $R/2<|x|<R$.
 
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Is Outward Unit Normal](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)
 - [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Laplacian of the squared norm](laplacian-norm-sq.md)
-- [Weak maximum principle for subharmonic functions](exists-mem-frontier-is-max-on-of-laplaci.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): with the Euclidean metric, $\Delta$ is the sum of the coordinate second derivatives; for a $C^2$ function, subharmonicity means $\Delta v\ge0$.
 
 ## Proof depends on
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Derivative of the norm in a real space applied to a vector](../../hilbert-spaces/derivatives-of-the-norm/fderiv-norm-apply-real.md): the normal derivative on the outer sphere is the radial derivative.
 
 ## Expansion
 
@@ -35,7 +36,7 @@ Attach the polar-coordinate formula for the Laplacian of a radial function in ar
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §2.3.2, proof of Lemma 2.21, printed pp. 29–30: properties (1)–(4) on p. 29 and the exponential profile, normalization, outer derivative, Laplacian and choice of $\alpha$ on p. 30.
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014, §2.3.2, proof of Lemma 2.21, printed pp. 29–30: properties (1)–(4) on p. 29 and the exponential profile, normalization, outer derivative, Laplacian and choice of $\alpha$ on p. 30. For classical subharmonicity, see also Definition 2.4, printed p. 22.
 
 ## Related topics
 
