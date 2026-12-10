@@ -31,6 +31,9 @@ Word metrics of finitely generated groups, their independence of the finite gene
 - [Any finite generating family tests quasi-isometry to a space](word-metric-quasi-isometric-to-iff-of-ge.md)
 - [Quasi-isometric groups: some pair of finite generating families](word-metric-quasi-isometric-to-iff-exist.md)
 - [Quasi-isometric groups: every pair of finite generating families](word-metric-quasi-isometric-to-iff-foral.md)
+- [Cayley graphs and ends of groups](cayley-graphs-and-ends/README.md)
+- [Worked capstone: the free group F_2 versus the free abelian group Z^2](free-vs-abelian-capstone/README.md)
+- [Quasi-isometric rigidity and the Milnor–Wolf dichotomy](quasi-isometric-rigidity/README.md)
 
 ## Related topics
 
