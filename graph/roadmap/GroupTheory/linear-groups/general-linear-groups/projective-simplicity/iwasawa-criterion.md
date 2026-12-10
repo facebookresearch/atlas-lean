@@ -19,6 +19,7 @@ Suppose a group $G$ acts on a set $X$ of at least two points, transitively on th
 
 ## Proof depends on
 
+- [Correspondence theorem for groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)
 - [The product of a subgroup and a normal subgroup](../../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md)
 - [Second isomorphism theorem for groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/second-isomorphism-theorem.md)
 - [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)

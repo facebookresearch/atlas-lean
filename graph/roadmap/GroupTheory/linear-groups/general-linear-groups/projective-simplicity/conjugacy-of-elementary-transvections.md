@@ -6,6 +6,7 @@ Let $F$ be a field and $n\ge 3$. Write $I_n$ for the identity matrix and $E_{ij}
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Elementary transvection](../../double-commutators-of-transvections/is-elementary-transvection.md)
+- [Conjugation homomorphism from a group to its automorphism group](../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
 
 ## Sources
 
