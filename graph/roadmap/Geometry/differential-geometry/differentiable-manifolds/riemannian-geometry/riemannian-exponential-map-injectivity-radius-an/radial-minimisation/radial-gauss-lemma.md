@@ -4,18 +4,6 @@ Let $(M,g)$ be a Riemannian manifold with its Levi–Civita connection, $p\in M$
 
 $$g_{E(tv)}(dE_{tv}u,dE_{tv}v)=g_p(u,v),\qquad 0\le t\le1.$$
 
-## Expansion
-
-Derived here, not stated by the cited sources: at $t=1$ the formula reads $g_{E(v)}(dE_v v,dE_v w)=g_p(v,w)$ for $v\in D_p$ and $w\in T_pM$. In particular $\|dE_v v\|=\|v\|$, and $w\perp v$ implies $dE_v w\perp dE_v v$. The formula holds even at a singular differential: other pairings need not be preserved.
-
-To prove it, vary the launch velocity: $F(t,s)=E(t(v+sw))$. Openness and star-shapedness supply a neighbourhood of $[0,1]\times\{0\}$ where this expression is smooth. Put $T=\partial_tF$ and $S=\partial_sF$, fields along $F$. In target coordinates the difference $D_tS-D_sT$ has the mixed ordinary partials as its derivative terms and $\Gamma^k_{ij}(T^iS^j-S^iT^j)$ as its connection terms. Both differences vanish. For the first, apply symmetry of ordinary mixed partials to each scalar coordinate of $F$ near the parameter point: multiply the component by a smooth cutoff supported in this coordinate patch in the parameter plane and equal to one near the point, then extend by zero. For the second, zero torsion gives $\Gamma^k_{ij}=\Gamma^k_{ji}$ in a coordinate frame. This computation requires no immersion. Metric compatibility gives the product rule for the pulled-back metric: the coordinate identity for the derivatives of $g_{ij}$, applied along $F$, absorbs the connection terms from differentiating the two fields.
-
-Each $t$-curve is the geodesic with initial velocity $v+sw$. Thus $D_t T=0$ and $g(T,T)=\|v+sw\|^2$ at every $t$, by the product rule. It follows that
-
-$$\partial_t g(T,S)=g(T,D_tS)=g(T,D_sT)=\tfrac12\partial_s g(T,T)=g_p(v+sw,w).$$
-
-All members of the family start at $p$, hence $S(0,s)=0$. Integrating in $t$ and taking $(t,s)=(1,0)$ gives the pairing at $t=1$ because the two tangent vectors there are $dE_v v$ and $dE_v w$. Apply it at $tv$ and cancel $t$ when $0<t\le1$; continuity gives the along-ray identity also at $t=0$.
-
 ## Depends on
 
 - [The exponential on its time-one domain](../normal-coordinates/time-one-domain.md)
@@ -27,5 +15,4 @@ All members of the family start at $p$, hence $S(0,s)=0$. Integrating in $t$ and
 
 ## Sources
 
-- J. Gallier and J. Quaintance, [*Differential Geometry and Lie Groups: A Computational Perspective*](https://www.engineering.upenn.edu/~jean/diffgeom-spr-I.pdf), vol. I, 9 October 2025, Proposition 16.9 (p. 454), and Proposition 16.7 (p. 451) for the interchange of covariant derivatives along a surface used in the expansion.
-- J. W. Robbin and D. A. Salamon, [*Introduction to Differential Geometry*](https://web.archive.org/web/20120526142843id_/http://www.math.ethz.ch:80/~salamon/PREPRINTS/diffgeo.pdf), author manuscript of 12 January 2011 (archived copy of the second author's former ETH page), Lemma 2.45 and its proof, printed pp. 108–109 (PDF pp. 116–117): an orthogonality result for a constant-norm variation in a submanifold of $\mathbb R^n$ with the induced metric, under the radius hypothesis of Theorem 2.44.
+- J. Gallier and J. Quaintance, [*Differential Geometry and Lie Groups: A Computational Perspective*](https://www.engineering.upenn.edu/~jean/diffgeom-spr-I.pdf), vol. I, 9 October 2025, [Proposition 16.9, p. 454](https://www.engineering.upenn.edu/~jean/diffgeom-spr-I.pdf#page=454), for the radial pairing wherever the exponential is defined. Proposition 16.7, p. 451, gives the interchange of covariant derivatives used in a geodesic variation.
