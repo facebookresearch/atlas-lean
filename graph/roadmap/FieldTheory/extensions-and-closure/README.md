@@ -8,7 +8,7 @@ Algebraic field extensions and closures: minimal polynomials, separable and pure
 - [Puiseux's theorem](puiseux-s-theorem/README.md)
 - [Separable contraction of irreducible polynomials](separable-contraction-of-irreducible-polynomials/README.md)
 - [Separable extensions over separably closed fields](separable-extensions-over-separably-closed-field/README.md)
-- [Algebraically closed fields and algebraic closure](algebraically-closed-fields-and-algebraic-closure/README.md)
+- [Algebraic closure and polynomial roots](algebraic-closure-and-polynomial-roots/README.md)
 - [A geometrically reduced algebraic field extension is separable](of-is-geometrically-reduced.md)
 - [Adjoin simple constants span](mem-span-of-adjoin-simple-constants.md)
 - [Embeddings of a countable field into an uncountable algebraically closed field differ by an automorphism](exists-ring-equiv-comp-eq-of-countable.md)
