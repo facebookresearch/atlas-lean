@@ -19,7 +19,7 @@ where $\theta\colon \langle s \rangle \to \operatorname{Aut}(\langle r \rangle)$
 
 ## Proof depends on
 
-- [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), since $\langle r \rangle$ has index $2$
+- [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), for the normality of $\langle r \rangle$
 - [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the isomorphism $(x, y) \mapsto xy$, with $\theta$ the conjugation action $\theta(s)(r^i) = s r^i s^{-1} = r^{-i}$
 
 ## Sources

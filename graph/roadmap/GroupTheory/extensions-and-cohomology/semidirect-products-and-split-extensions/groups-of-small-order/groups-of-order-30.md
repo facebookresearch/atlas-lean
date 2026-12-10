@@ -22,10 +22,10 @@ Up to isomorphism there are exactly four groups of order $30$: the four semidire
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for $s_3 \in \{1, 10\}$ and $s_5 \in \{1, 6\}$
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for the same counts; counting elements of orders $3$ and $5$ shows that one of the counts is $1$
 - [A unique Sylow p-subgroup is normal](../../../sylow-and-hall-subgroups/sylow-theorems/a-unique-sylow-subgroup-is-normal.md), so at least one of the Sylow subgroups of orders $3$ and $5$ is normal
-- [The product of a subgroup and a normal subgroup](../../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md), so the product $H$ of the subgroups of orders $3$ and $5$ is a subgroup; its order is $15$ because their intersection is trivial
-- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), for an involution outside the odd-order subgroup $H$, giving a complement
+- [The product of a subgroup and a normal subgroup](../../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md), so the product $H$ of the subgroups of orders $3$ and $5$ is a subgroup
+- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), for a subgroup of order $2$
 - [A group of order pq with p not dividing q − 1 is cyclic](../../../sylow-and-hall-subgroups/applications-of-the-sylow-theorems/groups-of-order-pq-with-p-not-dividing-q-minus-one-are-cyclic.md), for $H \cong C_3 \times C_5$
-- [A subgroup of index two is normal](../../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), since $H$ has index $2$
+- [A subgroup of index two is normal](../../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), for the normality of $H$
 - [A group with a normal subgroup and a complement is a semidirect product](../a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for $G \cong H \rtimes_\theta C_2$
 - [The automorphism group of a cyclic group of order n is the unit group of Z/nZ](../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphisms-of-a-cyclic-group.md), for the automorphisms of order $2$ of $C_3$ and $C_5$
 

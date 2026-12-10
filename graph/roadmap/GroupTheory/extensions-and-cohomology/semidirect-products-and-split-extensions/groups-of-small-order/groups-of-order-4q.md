@@ -27,14 +27,14 @@ Every group of order $4q$ is isomorphic to one of the groups listed for its case
 ## Proof depends on
 
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for the number $n_q$ of Sylow $q$-subgroups
-- [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for $n_q \mid 4$, which with $q > 3$ forces $n_q = 1$
+- [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for $n_q \mid 4$
 - [A unique Sylow p-subgroup is normal](../../../sylow-and-hall-subgroups/sylow-theorems/a-unique-sylow-subgroup-is-normal.md), for the normal Sylow $q$-subgroup $N$
-- [A group with a normal subgroup and a complement is a semidirect product](../a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for $G \cong N \rtimes K$ with $K$ a Sylow $2$-subgroup, isomorphic to $C_4$ or $C_2 \times C_2$
+- [A group with a normal subgroup and a complement is a semidirect product](../a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for $G \cong N \rtimes K$ with $K$ a Sylow $2$-subgroup
 - [The automorphism group of a cyclic group of order n is the unit group of Z/nZ](../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphisms-of-a-cyclic-group.md), for $\operatorname{Aut}(C_q) \cong (\mathbb{Z}/q\mathbb{Z})^\times$
 - [Compatible isomorphisms of the factors give an isomorphism of semidirect products](../compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md), to identify semidirect products whose actions differ by an automorphism of the acting group
 - [Invariant factor decomposition of finite abelian groups](../../../abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md), for the groups of order $4$
 - [A group of order p² is abelian for a prime p](../../../finite-p-groups/basic-structure-of-finite-p-groups/a-group-of-order-p-squared-is-abelian.md), applied to the subgroup of order $4$
-- [A finite subgroup of the units of an integral domain is cyclic](../../../group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), so the units modulo $q$ are cyclic of order $q-1$ and contain an element of order $4$ exactly when $4$ divides $q-1$
+- [A finite subgroup of the units of an integral domain is cyclic](../../../group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), for the units modulo $q$
 
 ## Sources
 
