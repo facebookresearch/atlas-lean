@@ -46,6 +46,9 @@ theorem, so monotonicity of the extremal number gives the same asymptotic at all
   `MathlibExt.Combinatorics.SimpleGraph.ExtremalSampledOrders`, and `primePrimes_ratio_tendsto_one'`
   from `MathlibExt.NumberTheory.PrimeCounting.PrimePrimeRatio`
   (via `nth_prime_isEquivalent_mul_log`).
+
+Source: T. F. Bloom, Erdős Problems, Problem #765, https://www.erdosproblems.com/765 (status SOLVED
+(LEAN)). UnsolvedMath record UM-30007023 (`EP-765`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.GraphTheory.FourCycleExtremalAsymptoticErdosProblem765Wanted

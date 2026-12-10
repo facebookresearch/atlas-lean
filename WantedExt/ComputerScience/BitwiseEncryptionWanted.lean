@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Crypto.PublicKey.BitwiseEncryption
 public import CSLibExt.Crypto.PublicKey.BitwiseSubroutine
+public import CSLibExt.ComputerScience.BitwiseEncryptionPubCPASecureBitwiseSchemeDirect
 
 @[expose] public section
 

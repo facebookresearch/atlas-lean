@@ -85,13 +85,13 @@ def balancedSubsetSumsThresholdLogTwo : Prop :=
       Fintype.card G ≤ 2 ^ A.card
 
 /--
-**Erdős Problem 1179 holds.** For every real $\varepsilon$ with $0 < \varepsilon < 1$, the
-following two bounds hold. Upper bound: there is a function $k : \mathbb{N} \to \mathbb{N}$ with
-$k(N) / \log_2 N \to 1$ as $N \to \infty$ such that, for every sequence $(G_i)_{i \in \mathbb{N}}$
-of finite abelian groups with $|G_i| \to \infty$, the probability that a uniformly random
-$k(|G_i|)$-element subset of $G_i$ is $\varepsilon$-balanced tends to $1$ as $i \to \infty$. Lower
-bound: for every finite abelian group $G$, every $\varepsilon$-balanced subset $A \subseteq G$
-satisfies $|G| \le 2^{|A|}$.
+**Erdős Problem 1179, as a statement to prove.**
+The statement that for every real $\varepsilon$ with $0 < \varepsilon < 1$, the following two bounds
+hold. Upper bound: there is a function $k : \mathbb{N} \to \mathbb{N}$ with $k(N) / \log_2 N \to 1$
+as $N \to \infty$ such that, for every sequence $(G_i)_{i \in \mathbb{N}}$ of finite abelian groups
+with $|G_i| \to \infty$, the probability that a uniformly random $k(|G_i|)$-element subset of $G_i$
+is $\varepsilon$-balanced tends to $1$ as $i \to \infty$. Lower bound: for every finite abelian
+group $G$, every $\varepsilon$-balanced subset $A \subseteq G$ satisfies $|G| \le 2^{|A|}$.
 
 Write $g_\varepsilon(N)$ for the least size for which a uniformly random subset of a group of order
 $N$ is $\varepsilon$-balanced with probability tending to $1$. erdosproblems.com/1179 states: "It is
