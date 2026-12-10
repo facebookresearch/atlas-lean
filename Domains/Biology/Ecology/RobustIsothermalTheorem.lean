@@ -88,38 +88,40 @@ variable {N : ℕ}
 noncomputable def edgeTotal (r : ℝ) (W : Matrix (Fin N) (Fin N) ℝ) (S : Finset (Fin N)) : ℝ :=
   ∑ i, ∑ j, fitness r S i * W i j
 
-/-- **Absorption equations of the Moran process with edge sampling.** For a real `N × N` matrix
-`W`, a real `r` and a function `φ` on the sets of vertices, `φ ∅ = 0`, `φ V = 1` and, for every
-other set `S`, `φ(S) = ∑_{i,j} (f_i w_ij / ∑_{k,l} f_k w_kl) φ(S after i replaces j)`, where
-`f_i = r` for `i ∈ S` and `f_i = 1` otherwise, "`i` replaces `j`" gives `j` the type of `i`, and
-`x / 0` is read as `0`. When the entries of `W` are nonnegative, one of them is positive and
-`r > 0`, the weights are the probabilities of one step of the process in which an edge `(i, j)` is
-chosen with probability proportional to `f_i w_ij` and `j` takes the type of `i`.
+/-- **Absorption equations of the Moran process with edge sampling.** For a real $N \times N$
+matrix $W$, a real $r$ and a function $\varphi$ on the sets of vertices, $\varphi(\emptyset) = 0$,
+$\varphi(V) = 1$ and, for every other set $S$,
+$\varphi(S) = \sum_{i,j} (f_i w_{ij} / \sum_{k,l} f_k w_{kl}) \, \varphi(S \text{ after } i
+\text{ replaces } j)$,
+where $f_i = r$ for $i \in S$ and $f_i = 1$ otherwise, "$i$ replaces $j$" gives $j$ the type of
+$i$, and $x / 0$ is read as $0$. When the entries of $W$ are nonnegative, one of them is positive
+and $r > 0$, the weights are the probabilities of one step of the process in which an edge
+$(i, j)$ is chosen with probability proportional to $f_i w_{ij}$ and $j$ takes the type of $i$.
 
 Source: introduced here, for the generalized Moran process of B. Adlam and M. A. Nowak,
 "Universality of fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014)
 6692, Supplementary Information, Section 3 (the version read: the Supplementary Information file
 of the published article), which is stated there for directed graphs with nonnegative edge weights
-and `r > 0`. -/
+and $r > 0$. -/
 def IsEdgeFixationFunction (r : ℝ) (W : Matrix (Fin N) (Fin N) ℝ) (φ : Finset (Fin N) → ℝ) :
     Prop :=
   φ ∅ = 0 ∧ φ univ = 1 ∧ ∀ S : Finset (Fin N), S ≠ ∅ → S ≠ univ →
     φ S = ∑ i, ∑ j, fitness r S i * W i j / edgeTotal r W S * φ (replace S i j)
 
-/-- **Weight of the edges leaving a set.** For a real `N × N` matrix `W` and a set `S` of
-vertices, `w_O(S) = ∑_{i ∈ S} ∑_{j ∉ S} w_ij`.
+/-- **Weight of the edges leaving a set.** For a real $N \times N$ matrix $W$ and a set $S$ of
+vertices, $w_O(S) = \sum_{i \in S} \sum_{j \notin S} w_{ij}$.
 
-Source: introduced here, for the weight `w_O(S)` of B. Adlam and M. A. Nowak, "Universality of
+Source: introduced here, for the weight $w_O(S)$ of B. Adlam and M. A. Nowak, "Universality of
 fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014) 6692,
 Supplementary Information, eq. (1.7) (the version read: the Supplementary Information file of the
 published article), which is stated there for the weight matrix of a directed graph. -/
 def outWeight (W : Matrix (Fin N) (Fin N) ℝ) (S : Finset (Fin N)) : ℝ :=
   ∑ i ∈ S, ∑ j ∈ Sᶜ, W i j
 
-/-- **Weight of the edges entering a set.** For a real `N × N` matrix `W` and a set `S` of
-vertices, `w_I(S) = ∑_{i ∉ S} ∑_{j ∈ S} w_ij`.
+/-- **Weight of the edges entering a set.** For a real $N \times N$ matrix $W$ and a set $S$ of
+vertices, $w_I(S) = \sum_{i \notin S} \sum_{j \in S} w_{ij}$.
 
-Source: introduced here, for the weight `w_I(S)` of B. Adlam and M. A. Nowak, "Universality of
+Source: introduced here, for the weight $w_I(S)$ of B. Adlam and M. A. Nowak, "Universality of
 fixation probabilities in randomly structured populations", Sci. Rep. 4 (2014) 6692,
 Supplementary Information, eq. (1.7) (the version read: the Supplementary Information file of the
 published article), which is stated there for the weight matrix of a directed graph. -/
@@ -607,12 +609,12 @@ private theorem moranFixation_one_eq {x : ℝ} (hx : 0 < x) :
     rw [geom_sum_eq hy, inv_div, pow_one]
     rw [← neg_sub x⁻¹ 1, ← neg_sub (x⁻¹ ^ N) 1, neg_div_neg_eq]
 
-/-- **A logarithmic bound on the growth of the well-mixed fixation probability.** For `N ≥ 1` and
-`0 < α ≤ β`, the fixation probability `ρ_N(r) = (1 - r⁻¹) / (1 - r⁻ᴺ)` of a single mutant of
-fitness `r` in a well-mixed population of `N` individuals (`moranFixation r N 1`, which is `1 / N`
-at `r = 1`) satisfies `ρ_N(β) - ρ_N(α) ≤ log (β / α)`.
+/-- **A logarithmic bound on the growth of the well-mixed fixation probability.** For $N \ge 1$ and
+$0 < \alpha \le \beta$, the fixation probability $\rho_N(r) = (1 - r^{-1}) / (1 - r^{-N})$ of a
+single mutant of fitness $r$ in a well-mixed population of $N$ individuals (`moranFixation r N 1`,
+which is $1 / N$ at $r = 1$) satisfies $\rho_N(\beta) - \rho_N(\alpha) \le \log(\beta / \alpha)$.
 
-Source: derived here, as the integrated form of the bound `ρ_N'(r) ≤ 1 / r` for `r > 0` of
+Source: derived here, as the integrated form of the bound $\rho_N'(r) \le 1 / r$ for $r > 0$ of
 B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, eq. (1.33) (the version read: the
 Supplementary Information file of the published article). -/
@@ -696,22 +698,23 @@ private theorem ratio_bounds (hW : ∀ i j, 0 ≤ W i j) {ε : ℝ} (hε1 : ε <
     rw [hout, hin, sub_le_iff_le_add, div_le_iff₀ hO] at h2
     linarith
 
-/-- **Robust isothermal theorem, edge sampling.** Let `N ≥ 1`, let `W` be a real `N × N` matrix
-with nonnegative entries, let `0 ≤ ε < 1`, and suppose that every set `S` of vertices other than
-`∅` and `V` satisfies `|w_O(S) / w_I(S) - 1| ≤ ε`, where `w_O(S)` and `w_I(S)` are the weights of
-the edges leaving and entering `S` (`outWeight`, `inWeight`) and `x / 0` is read as `0`. Then for
-every `r > 0` the absorption equations of the Moran process with edge sampling
-(`IsEdgeFixationFunction r W`) have a solution, and every solution `φ` satisfies
-`|φ {v} - ρ_N(r)| ≤ ε` for every vertex `v` and `|(1 / N) ∑_v φ {v} - ρ_N(r)| ≤ ε`, where
-`ρ_N(r) = (1 - r⁻¹) / (1 - r⁻ᴺ)`, with `ρ_N(1) = 1 / N`, is the fixation probability of a single
-mutant in a well-mixed population (`moranFixation r N 1`).
+/-- **Robust isothermal theorem, edge sampling.** Let $N \ge 1$, let $W$ be a real $N \times N$
+matrix with nonnegative entries, let $0 \le \varepsilon < 1$, and suppose that every set $S$ of
+vertices other than $\emptyset$ and $V$ satisfies $|w_O(S) / w_I(S) - 1| \le \varepsilon$, where
+$w_O(S)$ and $w_I(S)$ are the weights of the edges leaving and entering $S$ (`outWeight`,
+`inWeight`) and $x / 0$ is read as $0$. Then for every $r > 0$ the absorption equations of the
+Moran process with edge sampling (`IsEdgeFixationFunction r W`) have a solution, and every
+solution $\varphi$ satisfies $|\varphi(\lbrace v \rbrace) - \rho_N(r)| \le \varepsilon$ for every
+vertex $v$ and $|\frac{1}{N} \sum_v \varphi(\lbrace v \rbrace) - \rho_N(r)| \le \varepsilon$, where
+$\rho_N(r) = (1 - r^{-1}) / (1 - r^{-N})$, with $\rho_N(1) = 1 / N$, is the fixation probability
+of a single mutant in a well-mixed population (`moranFixation r N 1`).
 
 Source's version: Adlam and Nowak state, for a connected weighted directed graph and the process
-in which an edge `(i, j)` is chosen with probability proportional to its weight and to the fitness
-of `i`, that `sup_{r > 0} |ρ_M(r) - ρ_G(r)| ≤ ε` for a mutant placed at a uniformly random vertex
-(Theorem 3.1, proved as Theorem 1.2), and at the end of Section 1 they remark that the bound of
-Theorem 1.2 holds for a mutant started at any vertex. The existence of a solution is derived
-here.
+in which an edge $(i, j)$ is chosen with probability proportional to its weight and to the fitness
+of $i$, that $\sup_{r > 0} |\rho_M(r) - \rho_G(r)| \le \varepsilon$ for a mutant placed at a
+uniformly random vertex (Theorem 3.1, proved as Theorem 1.2), and at the end of Section 1 they
+remark that the bound of Theorem 1.2 holds for a mutant started at any vertex. The existence of a
+solution is derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, Section 3, Theorem 3.1 (the
@@ -767,20 +770,21 @@ theorem robust_isothermal_theorem_edge (hN : 0 < N) (hW : ∀ i j, 0 ≤ W i j) 
     _ ≤ ∑ _v : Fin N, ε := sum_le_sum fun v _ => hv v
     _ = ε * N := by rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_comm]
 
-/-- **Robust isothermal theorem.** Let `N ≥ 1`, let `W` be a real `N × N` matrix with nonnegative
-entries and every row sum `1`, let `0 ≤ ε < 1`, and suppose that every set `S` of vertices other
-than `∅` and `V` satisfies `|w_O(S) / w_I(S) - 1| ≤ ε`, where `w_O(S)` and `w_I(S)` are the weights
-of the edges leaving and entering `S` (`outWeight`, `inWeight`) and `x / 0` is read as `0`. Then for
-every `r > 0` the absorption equations of the Moran process on `W` with mutant fitness `r`
-(`IsFixationFunction r W`) have a solution, and every solution `φ` satisfies `|φ {v} - ρ_N(r)| ≤ ε`
-for every vertex `v` and `|(1 / N) ∑_v φ {v} - ρ_N(r)| ≤ ε`, where `ρ_N(r) = (1 - r⁻¹) / (1 - r⁻ᴺ)`,
-with `ρ_N(1) = 1 / N`, is the fixation probability of a single mutant in a well-mixed population
-(`moranFixation r N 1`).
+/-- **Robust isothermal theorem.** Let $N \ge 1$, let $W$ be a real $N \times N$ matrix with
+nonnegative entries and every row sum $1$, let $0 \le \varepsilon < 1$, and suppose that every set
+$S$ of vertices other than $\emptyset$ and $V$ satisfies $|w_O(S) / w_I(S) - 1| \le \varepsilon$,
+where $w_O(S)$ and $w_I(S)$ are the weights of the edges leaving and entering $S$ (`outWeight`,
+`inWeight`) and $x / 0$ is read as $0$. Then for every $r > 0$ the absorption equations of the
+Moran process on $W$ with mutant fitness $r$ (`IsFixationFunction r W`) have a solution, and every
+solution $\varphi$ satisfies $|\varphi(\lbrace v \rbrace) - \rho_N(r)| \le \varepsilon$ for every
+vertex $v$ and $|\frac{1}{N} \sum_v \varphi(\lbrace v \rbrace) - \rho_N(r)| \le \varepsilon$, where
+$\rho_N(r) = (1 - r^{-1}) / (1 - r^{-N})$, with $\rho_N(1) = 1 / N$, is the fixation probability
+of a single mutant in a well-mixed population (`moranFixation r N 1`).
 
 Source's version: Adlam and Nowak state, for a connected weighted directed graph with stochastic
-`W`, that `sup_{r > 0} |ρ_M(r) - ρ_G(r)| ≤ ε` for a mutant placed at a uniformly random vertex
-(Theorem 1.2), and at the end of Section 1 they remark that the bound holds for a mutant started at
-any vertex. The existence of a solution is derived here.
+$W$, that $\sup_{r > 0} |\rho_M(r) - \rho_G(r)| \le \varepsilon$ for a mutant placed at a uniformly
+random vertex (Theorem 1.2), and at the end of Section 1 they remark that the bound holds for a
+mutant started at any vertex. The existence of a solution is derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, main text (the robust isothermal theorem) and Supplementary
@@ -816,19 +820,20 @@ theorem outWeight_eq_inWeight (hrow : ∀ i, ∑ j, W i j = 1) (hcol : ∀ j, �
     rw [Finset.sum_comm (s := S) (t := S) (f := fun i j => W j i)]
   rw [h1, h2]
 
-/-- **Isothermal theorem.** Let `N ≥ 1` and let `W` be a real `N × N` matrix with nonnegative
-entries, every row sum `1` and every column sum `1` (doubly stochastic), that is irreducible (for
-all `i, j` some power `W^k` has `(W^k)_{ij} > 0`). Then for every `r > 0` the absorption equations
-of the Moran process on `W` with mutant fitness `r` (`IsFixationFunction r W`) have a solution, and
-every solution `φ` satisfies `φ(S) = ρ_N(r, |S|)` for every set `S` of vertices, where
-`ρ_N(r, k) = (1 - r⁻ᵏ) / (1 - r⁻ᴺ)`, with `ρ_N(1, k) = k / N`, is the fixation probability from `k`
-mutants in a well-mixed population (`moranFixation r N k`); in particular `(1 / N) ∑_v φ {v}` is
-`ρ_N(r, 1)`, for every `r > 0` including `r = 1`.
+/-- **Isothermal theorem.** Let $N \ge 1$ and let $W$ be a real $N \times N$ matrix with
+nonnegative entries, every row sum $1$ and every column sum $1$ (doubly stochastic), that is
+irreducible (for all $i, j$ some power $W^k$ has $(W^k)_{ij} > 0$). Then for every $r > 0$ the
+absorption equations of the Moran process on $W$ with mutant fitness $r$ (`IsFixationFunction r W`)
+have a solution, and every solution $\varphi$ satisfies $\varphi(S) = \rho_N(r, |S|)$ for every set
+$S$ of vertices, where $\rho_N(r, k) = (1 - r^{-k}) / (1 - r^{-N})$, with $\rho_N(1, k) = k / N$, is
+the fixation probability from $k$ mutants in a well-mixed population (`moranFixation r N k`); in
+particular $\frac{1}{N} \sum_v \varphi(\lbrace v \rbrace)$ is $\rho_N(r, 1)$, for every $r > 0$
+including $r = 1$.
 
 Source's version: Adlam and Nowak state it, after Lieberman, Hauert and Nowak, for doubly
-stochastic `W` and a mutant placed at a uniformly random vertex (Supplementary Information,
-Theorem 1.1). The irreducibility hypothesis is added here; the statement for every set `S`, the
-case `r = 1` and the existence of a solution are derived here.
+stochastic $W$ and a mutant placed at a uniformly random vertex (Supplementary Information,
+Theorem 1.1). The irreducibility hypothesis is added here; the statement for every set $S$, the
+case $r = 1$ and the existence of a solution are derived here.
 
 Source: B. Adlam and M. A. Nowak, "Universality of fixation probabilities in randomly structured
 populations", Sci. Rep. 4 (2014) 6692, Supplementary Information, Section 1, Theorem 1.1 (the
