@@ -49,12 +49,6 @@ there are $f((n-1)/4)$ such pairs when $4$ divides $n - 1$ and none otherwise.
 * `doublePerfect_ncard_three_one`: the double-perfect partitions of $3$ and of $1$ of order $1$,
   which show that the hypothesis $n \ge 4$ is needed.
 
-## Implementation notes
-
-Adding parts equal to one more than the total to a perfect partition keeps it perfect. This
-module proves it by the argument of the private `perfect_add_replicate` of
-`MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitions`, a module synced from Formal-Math.
-
 ## References
 
 * Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
@@ -81,40 +75,6 @@ private theorem sum_le_sum_of_le' {s l : Multiset ℕ} (h : s ≤ l) : s.sum ≤
   obtain ⟨u, rfl⟩ := Multiset.le_iff_exists_add.mp h
   simp
 
--- Adding parts equal to one more than the total to a perfect partition keeps it perfect: the
--- argument of the private `perfect_add_replicate` of `DoublePerfectPartitions`.
-private theorem perfect_add_replicate_total {d : ℕ} {β : Multiset ℕ}
-    (hd : 0 < d) (hβ : IsPerfectPartition (d - 1) β) (m : ℕ) :
-    IsPerfectPartition (d - 1 + m * d) (β + Multiset.replicate m d) := by
-  rw [isPerfectPartition_iff_existsUnique] at hβ ⊢
-  obtain ⟨hβsum, hβuniq⟩ := hβ
-  refine ⟨by simp [hβsum, Multiset.sum_replicate], ?_⟩
-  intro k hk
-  have hq : k / d ≤ m := by
-    apply Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul hd).mpr ?_)
-    rw [Nat.succ_mul]
-    omega
-  obtain ⟨s, ⟨hs, hssum⟩, huniq⟩ := hβuniq (k % d) (by have := Nat.mod_lt k hd; omega)
-  refine ⟨s + Multiset.replicate (k / d) d, ⟨add_le_add hs (Multiset.replicate_mono d hq), ?_⟩,
-    ?_⟩
-  · rw [Multiset.sum_add, hssum, Multiset.sum_replicate, Nat.nsmul_eq_mul, mul_comm]
-    exact Nat.mod_add_div k d
-  · rintro t ⟨ht, htsum⟩
-    obtain ⟨j, _, hj⟩ := Multiset.le_replicate_iff.mp (tsub_le_iff_left.mpr ht)
-    have hsmall : (t ∩ β).sum < d := by
-      have := sum_le_sum_of_le' (Multiset.inter_le_right : t ∩ β ≤ β)
-      omega
-    have hdecomp : (t ∩ β).sum + j * d = k := by
-      calc
-        _ = (t ∩ β + (t - β)).sum := by
-          rw [Multiset.sum_add, hj, Multiset.sum_replicate, Nat.nsmul_eq_mul]
-        _ = k := by rw [add_comm, Multiset.sub_add_inter, htsum]
-    have hrem : (t ∩ β).sum = k % d := by
-      rw [← hdecomp, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hsmall]
-    have hquot : j = k / d := by
-      rw [← hdecomp, Nat.add_mul_div_right _ _ hd, Nat.div_eq_of_lt hsmall, zero_add]
-    rw [← Multiset.sub_add_inter t β, hj, hquot, huniq _ ⟨Multiset.inter_le_right, hrem⟩, add_comm]
-
 private theorem prod_pos_of_two_le {as : List ℕ} (has : ∀ a ∈ as, 2 ≤ a) : 0 < as.prod :=
   List.prod_pos fun a ha => by have := has a ha; omega
 
@@ -129,7 +89,7 @@ theorem isPerfectPartition_perfectPartitionOfFactorization (as : List ℕ)
     have hb : 2 ≤ b := has b (by simp)
     have has' : ∀ a ∈ as, 2 ≤ a := fun a ha => has a (by simp [ha])
     have hpos := prod_pos_of_two_le has'
-    have h := perfect_add_replicate_total hpos (ih has') (b - 1)
+    have h := perfect_add_replicate hpos (ih has') (b - 1)
     rw [perfectPartitionOfFactorization_append_singleton, List.prod_append, List.prod_singleton]
     obtain ⟨c, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
     rw [Nat.add_sub_cancel] at h ⊢
