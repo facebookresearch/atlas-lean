@@ -27,3 +27,5 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Simplex Dictionaries and Pivot Rules](simplex-dictionaries-and-pivot-rules/README.md)
 - [The AKS Primality Test on the Word RAM](aks-primality-on-the-word-ram/README.md)
 - [Word-size modular arithmetic and number-theoretic transforms](word-size-modular-arithmetic-and-ntt/README.md)
+- [Orbit-finite linear programming](orbit-finite-linear-programming/README.md)
+- [Smoothed Analysis of the Simplex Method](smoothed-analysis-of-the-simplex-method/README.md)

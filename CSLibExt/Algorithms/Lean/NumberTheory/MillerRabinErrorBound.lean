@@ -342,6 +342,54 @@ private theorem not_mem_pmOnePowSubgroup {n na nb m : ℕ} (ha : na ∣ n) (hb :
   · rw [h', map_neg, map_one] at hgb
     exact ZMod.neg_one_ne_one hgb
 
+/-- A residue that is `1` modulo two coprime factors of `n` is `1` modulo `n`. -/
+private theorem natCast_eq_one_of_coprime {n n₁ n₂ x : ℕ} (hco : n₁.Coprime n₂)
+    (hmul : n₁ * n₂ = n) (h₁ : (x : ZMod n₁) = 1) (h₂ : (x : ZMod n₂) = 1) : (x : ZMod n) = 1 := by
+  rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff] at h₁ h₂ ⊢
+  rw [← hmul]
+  exact (Nat.modEq_and_modEq_iff_modEq_mul hco).1 ⟨h₁, h₂⟩
+
+/-- Let `n = n₁ * n₂` with `n₁, n₂` coprime, and let `v` be coprime to `n` with `v^m ≡ -1 (mod n)`.
+Then some unit `W` modulo `n` has `W^m ≡ -1` modulo every divisor of `n₁`, `W^m ≡ 1` modulo every
+divisor of `n₂`, and `W^(2m) = 1`: take `W ≡ v (mod n₁)`, `W ≡ 1 (mod n₂)`. -/
+private theorem exists_unit_pow_eq_neg_one_one {n n₁ n₂ m v : ℕ} (hco : n₁.Coprime n₂)
+    (hmul : n₁ * n₂ = n) (hvc : v.Coprime n) (hvm : (v : ZMod n) ^ m = -1) :
+    ∃ W : (ZMod n)ˣ,
+      (∀ d (hd : d ∣ n), d ∣ n₁ → ZMod.castHom hd (ZMod d) ((W : ZMod n) ^ m) = -1) ∧
+      (∀ d (hd : d ∣ n), d ∣ n₂ → ZMod.castHom hd (ZMod d) ((W : ZMod n) ^ m) = 1) ∧
+      W ^ (2 * m) = 1 := by
+  obtain ⟨w, hwc, hw₁, hw₂⟩ := exists_crt_unit hco hmul hvc
+  have hneg : ∀ d (hd : d ∣ n), d ∣ n₁ → (w : ZMod d) ^ m = -1 := by
+    intro d hd hd₁
+    rw [← map_natCast (ZMod.castHom hd₁ (ZMod d)) w, hw₁, map_natCast,
+      ← map_natCast (ZMod.castHom hd (ZMod d)) v, ← map_pow, hvm, map_neg, map_one]
+  have hone : ∀ d, d ∣ n₂ → (w : ZMod d) = 1 := by
+    intro d hd₂
+    rw [← map_natCast (ZMod.castHom hd₂ (ZMod d)) w, hw₂, map_one]
+  refine ⟨ZMod.unitOfCoprime w hwc, fun d hd hd₁ => ?_, fun d hd hd₂ => ?_, ?_⟩
+  · rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast, hneg d hd hd₁]
+  · rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast, hone d hd₂, one_pow]
+  · -- `w^(2m) = 1`, componentwise
+    refine Units.ext ?_
+    rw [Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime, Units.val_one, ← Nat.cast_pow]
+    refine natCast_eq_one_of_coprime hco hmul ?_ ?_
+    · rw [Nat.cast_pow, Nat.mul_comm, pow_mul, hneg n₁ ⟨n₂, hmul.symm⟩ dvd_rfl, neg_one_sq]
+    · rw [Nat.cast_pow, hone n₂ dvd_rfl, one_pow]
+
+/-- Let `n = n₁ * n₂` be odd with `n₁, n₂ > 1` coprime, and let `v` be coprime to `n` with
+`v^m ≡ -1 (mod n)`. Then some unit `W` modulo `n` lies outside `{x : x^m = ±1}` and has
+`W^(2m) = 1`. -/
+private theorem exists_not_mem_pmOnePowSubgroup {n n₁ n₂ m v : ℕ} (hodd : n % 2 = 1)
+    (h₁ : 1 < n₁) (h₂ : 1 < n₂) (hco : n₁.Coprime n₂) (hmul : n₁ * n₂ = n) (hvc : v.Coprime n)
+    (hvm : (v : ZMod n) ^ m = -1) :
+    ∃ W : (ZMod n)ˣ, W ∉ pmOnePowSubgroup n m ∧ W ^ (2 * m) = 1 := by
+  have hd₁ : n₁ ∣ n := ⟨n₂, hmul.symm⟩
+  have hd₂ : n₂ ∣ n := ⟨n₁, by rw [← hmul, Nat.mul_comm]⟩
+  have : Fact (2 < n₁) := ⟨by have := odd_of_dvd_odd hodd hd₁; omega⟩
+  have : Fact (2 < n₂) := ⟨by have := odd_of_dvd_odd hodd hd₂; omega⟩
+  obtain ⟨W, hW₁, hW₂, hW2⟩ := exists_unit_pow_eq_neg_one_one hco hmul hvc hvm
+  exact ⟨W, not_mem_pmOnePowSubgroup hd₁ hd₂ W (hW₁ n₁ hd₁ dvd_rfl) (hW₂ n₂ hd₂ dvd_rfl), hW2⟩
+
 /-- **At most half the bases are non-witnesses for a Carmichael number.** Let $n$ be a Carmichael
 number: $n > 2$, $n$ is not prime, and $b^{n-1} \equiv 1 \pmod n$ for every $b$ coprime to $n$.
 Then at most $(n - 1)/2$ of the bases $1, \dots, n - 1$ are non-witnesses for $n$.
@@ -359,21 +407,11 @@ theorem card_nonwitnesses_le_of_carmichael {n : ℕ} (hC : n.IsCarmichael) :
     intro p e hp he heq
     have hpp : p * p ∣ n := heq ▸ (pow_two p ▸ pow_dvd_pow p he)
     exact hp.one_lt.ne' (Nat.isUnit_iff.1 (hC.squarefree p hpp)))
-  have hd₁ : n₁ ∣ n := ⟨n₂, hmul.symm⟩
-  have hd₂ : n₂ ∣ n := ⟨n₁, by rw [← hmul, Nat.mul_comm]⟩
-  have : Fact (2 < n₁) := ⟨by have := odd_of_dvd_odd hodd hd₁; omega⟩
-  have : Fact (2 < n₂) := ⟨by have := odd_of_dvd_odd hodd hd₂; omega⟩
-  -- `B = {x : x^m = ±1}` holds the non-witnesses; `w ≡ v (mod n₁)`, `w ≡ 1 (mod n₂)` is outside
+  -- `B = {x : x^m = ±1}` holds the non-witnesses, and some unit `W` is outside it
   obtain ⟨m, v, hvc, hvm, -, hmem⟩ := exists_liar_subgroup hn hodd
-  obtain ⟨w, hwc, hw₁, hw₂⟩ := exists_crt_unit hco hmul hvc
-  refine card_le_of_mem_subgroup hn (pmOnePowSubgroup n m) (fun htop => ?_) _ (fun a ha => ?_)
-    hmem
-  · refine not_mem_pmOnePowSubgroup hd₁ hd₂ (ZMod.unitOfCoprime w hwc) ?_ ?_
-      (htop ▸ Subgroup.mem_top _)
-    · rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast, hw₁]
-      have := congrArg (ZMod.castHom hd₁ (ZMod n₁)) hvm
-      rwa [map_pow, map_natCast, map_neg, map_one] at this
-    · rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast, hw₂, one_pow]
+  obtain ⟨W, hW, -⟩ := exists_not_mem_pmOnePowSubgroup hodd h₁ h₂ hco hmul hvc hvm
+  refine card_le_of_mem_subgroup hn (pmOnePowSubgroup n m)
+    (fun htop => hW (htop ▸ Subgroup.mem_top _)) _ (fun a ha => ?_) hmem
   · simp only [nonwitnesses, Finset.mem_filter, Finset.mem_Ioo] at ha
     exact ha.1
 
@@ -473,13 +511,6 @@ private theorem four_le_index {G : Type*} [CommGroup G] [Finite G] (B : Subgroup
   rw [Subgroup.index, Nat.card_eq_fintype_card]
   exact hS
 
-/-- A residue that is `1` modulo two coprime factors of `n` is `1` modulo `n`. -/
-private theorem natCast_eq_one_of_coprime {n n₁ n₂ x : ℕ} (hco : n₁.Coprime n₂)
-    (hmul : n₁ * n₂ = n) (h₁ : (x : ZMod n₁) = 1) (h₂ : (x : ZMod n₂) = 1) : (x : ZMod n) = 1 := by
-  rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff] at h₁ h₂ ⊢
-  rw [← hmul]
-  exact (Nat.modEq_and_modEq_iff_modEq_mul hco).1 ⟨h₁, h₂⟩
-
 private theorem pow_two_mul_eq_one_of_mem {n m : ℕ} {g : (ZMod n)ˣ}
     (hg : g ∈ pmOnePowSubgroup n m) : g ^ (2 * m) = 1 := by
   rcases hg with h | h <;> rw [Nat.mul_comm, pow_mul, h] <;> simp
@@ -494,29 +525,8 @@ theorem card_nonwitnesses_le_quarter_of_pow_ne_one {n z : ℕ} (hn : 1 < n) (hod
   have : NeZero n := ⟨by omega⟩
   obtain ⟨m, v, hvc, hvm, hdvd, hmem⟩ := exists_liar_subgroup hn hodd
   obtain ⟨n₁, n₂, h₁, h₂, hco, hmul⟩ := exists_coprime_factors hn hcomp hpow
-  have hd₁ : n₁ ∣ n := ⟨n₂, hmul.symm⟩
-  have hd₂ : n₂ ∣ n := ⟨n₁, by rw [← hmul, Nat.mul_comm]⟩
-  have : Fact (2 < n₁) := ⟨by have := odd_of_dvd_odd hodd hd₁; omega⟩
-  have : Fact (2 < n₂) := ⟨by have := odd_of_dvd_odd hodd hd₂; omega⟩
-  obtain ⟨w, hwc, hw₁, hw₂⟩ := exists_crt_unit hco hmul hvc
-  set W := ZMod.unitOfCoprime w hwc
+  obtain ⟨W, hWH, hW2⟩ := exists_not_mem_pmOnePowSubgroup hodd h₁ h₂ hco hmul hvc hvm
   set Z := ZMod.unitOfCoprime z hz
-  have hv₁ : (v : ZMod n₁) ^ m = -1 := by
-    have := congrArg (ZMod.castHom hd₁ (ZMod n₁)) hvm
-    rwa [map_pow, map_natCast, map_neg, map_one] at this
-  have hW₁ : ZMod.castHom hd₁ (ZMod n₁) ((W : ZMod n) ^ m) = -1 := by
-    rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast, hw₁, hv₁]
-  have hW₂ : ZMod.castHom hd₂ (ZMod n₂) ((W : ZMod n) ^ m) = 1 := by
-    rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast, hw₂, one_pow]
-  have hWH : W ∉ pmOnePowSubgroup n m := not_mem_pmOnePowSubgroup hd₁ hd₂ W hW₁ hW₂
-  -- `w^(2m) = 1`, componentwise
-  have hW2 : W ^ (2 * m) = 1 := by
-    refine Units.ext ?_
-    rw [Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime, Units.val_one, ← Nat.cast_pow]
-    refine natCast_eq_one_of_coprime hco hmul ?_ ?_
-    · rw [Nat.cast_pow, hw₁, Nat.mul_comm, pow_mul, hv₁]
-      simp
-    · rw [Nat.cast_pow, hw₂, one_pow]
   -- `z^(2m) ≠ 1`, since `2m ∣ n - 1`
   have hZ2 : Z ^ (2 * m) ≠ 1 := by
     intro h
@@ -608,40 +618,20 @@ theorem card_nonwitnesses_le_quarter_of_carmichael {n : ℕ} (hC : n.IsCarmichae
   have : Fact (2 < n₁) := ⟨by have := odd_of_dvd_odd hodd hd₁; omega⟩
   have : Fact (2 < n₂) := ⟨by have := odd_of_dvd_odd hodd hd₂; omega⟩
   have : Fact (2 < n₃) := ⟨by have := odd_of_dvd_odd hodd hd₃; omega⟩
-  obtain ⟨w₁, hw₁c, hw₁, hw₁'⟩ :=
-    exists_crt_unit (n₁ := n₁) (n₂ := n₂ * n₃) (Nat.Coprime.mul_right h₁₂ h₁₃)
-      (by rw [← hmul, Nat.mul_assoc]) hvc
-  obtain ⟨w₂, hw₂c, hw₂, hw₂'⟩ :=
-    exists_crt_unit (n₁ := n₂) (n₂ := n₁ * n₃) (Nat.Coprime.mul_right h₁₂.symm h₂₃)
-      (by rw [← hmul]; ring) hvc
-  -- the components of `w₁` and `w₂` modulo `n₁`, `n₂`, `n₃`
-  have hsub : ∀ {a b : ℕ} (x : ℕ), (x : ZMod (a * b)) = 1 →
-      (x : ZMod a) = 1 ∧ (x : ZMod b) = 1 := by
-    intro a b x hx
-    constructor
-    · have := congrArg (ZMod.castHom (dvd_mul_right a b) (ZMod a)) hx
-      rwa [map_natCast, map_one] at this
-    · have := congrArg (ZMod.castHom (dvd_mul_left b a) (ZMod b)) hx
-      rwa [map_natCast, map_one] at this
-  obtain ⟨hw₁₂, hw₁₃⟩ := hsub w₁ hw₁'
-  obtain ⟨hw₂₁, hw₂₃⟩ := hsub w₂ hw₂'
-  have hv : ∀ {d : ℕ} (hd : d ∣ n), (v : ZMod d) ^ m = -1 := by
-    intro d hd
-    have := congrArg (ZMod.castHom hd (ZMod d)) hvm
-    rwa [map_pow, map_natCast, map_neg, map_one] at this
-  set W₁ := ZMod.unitOfCoprime w₁ hw₁c
-  set W₂ := ZMod.unitOfCoprime w₂ hw₂c
-  have comp : ∀ {d : ℕ} (hd : d ∣ n) (x : ℕ) (hx : x.Coprime n),
-      ZMod.castHom hd (ZMod d) (((ZMod.unitOfCoprime x hx : (ZMod n)ˣ) : ZMod n) ^ m) =
-        (x : ZMod d) ^ m := by
-    intro d hd x hx
-    rw [map_pow, ZMod.coe_unitOfCoprime, map_natCast]
-  have c₁₁ : ZMod.castHom hd₁ (ZMod n₁) ((W₁ : ZMod n) ^ m) = -1 := by rw [comp, hw₁, hv hd₁]
-  have c₁₂ : ZMod.castHom hd₂ (ZMod n₂) ((W₁ : ZMod n) ^ m) = 1 := by rw [comp, hw₁₂, one_pow]
-  have c₁₃ : ZMod.castHom hd₃ (ZMod n₃) ((W₁ : ZMod n) ^ m) = 1 := by rw [comp, hw₁₃, one_pow]
-  have c₂₁ : ZMod.castHom hd₁ (ZMod n₁) ((W₂ : ZMod n) ^ m) = 1 := by rw [comp, hw₂₁, one_pow]
-  have c₂₂ : ZMod.castHom hd₂ (ZMod n₂) ((W₂ : ZMod n) ^ m) = -1 := by rw [comp, hw₂, hv hd₂]
-  have c₂₃ : ZMod.castHom hd₃ (ZMod n₃) ((W₂ : ZMod n) ^ m) = 1 := by rw [comp, hw₂₃, one_pow]
+  -- `W₁ ≡ v (mod n₁)` and `W₂ ≡ v (mod n₂)`, each `≡ 1` modulo the other factors
+  obtain ⟨W₁, hW₁, hW₁', -⟩ :=
+    exists_unit_pow_eq_neg_one_one (n₁ := n₁) (n₂ := n₂ * n₃) (Nat.Coprime.mul_right h₁₂ h₁₃)
+      (by rw [← hmul, Nat.mul_assoc]) hvc hvm
+  obtain ⟨W₂, hW₂, hW₂', -⟩ :=
+    exists_unit_pow_eq_neg_one_one (n₁ := n₂) (n₂ := n₁ * n₃) (Nat.Coprime.mul_right h₁₂.symm h₂₃)
+      (by rw [← hmul]; ring) hvc hvm
+  -- the components of `W₁^m` and `W₂^m` modulo `n₁`, `n₂`, `n₃`
+  have c₁₁ := hW₁ n₁ hd₁ dvd_rfl
+  have c₁₂ := hW₁' n₂ hd₂ (dvd_mul_right n₂ n₃)
+  have c₁₃ := hW₁' n₃ hd₃ (dvd_mul_left n₃ n₂)
+  have c₂₁ := hW₂' n₁ hd₁ (dvd_mul_right n₁ n₃)
+  have c₂₂ := hW₂ n₂ hd₂ dvd_rfl
+  have c₂₃ := hW₂' n₃ hd₃ (dvd_mul_left n₃ n₁)
   have hidx : 4 ≤ (pmOnePowSubgroup n m).index := by
     refine four_le_index _ (not_mem_pmOnePowSubgroup hd₁ hd₂ W₁ c₁₁ c₁₂)
       (not_mem_pmOnePowSubgroup hd₂ hd₁ W₂ c₂₂ c₂₁)
