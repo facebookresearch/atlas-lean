@@ -13,4 +13,4 @@ Mathlib's [`Equiv.Perm.cycleFactorsFinset_eq_finset`](https://github.com/leanpro
 
 ## Sources
 
-- J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 4, Proposition 4.26, p. 66, for $X = \{1, \dots, n\}$. The proposition says the decomposition is unique "in essentially one way"; its proof says what that means: one may only leave out cycles of length $1$, reorder the cycles, and write each cycle starting from another of its elements. With cycles taken as permutations of length at least $2$, as here, that is the uniqueness of the set $C$. That disjoint cycles commute is stated on the same page.
+- J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 4, Proposition 4.26, p. 66, for $X = \{1, \dots, n\}$. The proof specifies the conventions for uniqueness: one may only leave out cycles of length $1$, reorder the cycles, and write each cycle starting from another of its elements. With cycles taken as permutations of length at least $2$, as here, that is the uniqueness of the set $C$. That disjoint cycles commute is stated on the same page.
