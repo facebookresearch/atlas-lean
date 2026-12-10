@@ -893,12 +893,12 @@ private theorem gcs_cut {ν : ∀ j : Fin (m + 2), Face X j → ℝ} {η : ℝ}
   rwa [card_cube_image_succAbove] at hfin
 
 /-- **Lemma 6.3** of Conlon–Fox–Zhao: the linear forms condition makes `ν j - 1` small in cut
-norm. Quantitatively, if `ν` satisfies the linear forms condition with error `η ≥ 0`, then
-`faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤ 2 ^ (2 ^ (m + 1)) * η` for every face `j`. -/
+norm. Quantitatively, if `ν` satisfies the linear forms condition with error `η` (which forces
+`η ≥ 0`), then `faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤ 2 ^ (2 ^ (m + 1)) * η` for
+every face `j`. -/
 public theorem faceCutNorm_sub_one_pow_le {ν : ∀ j : Fin (m + 2), Face X j → ℝ} {η : ℝ}
-    (hν : IsLinearFormsPseudorandom ν η) (hη : 0 ≤ η) (j : Fin (m + 2)) :
+    (hν : IsLinearFormsPseudorandom ν η) (j : Fin (m + 2)) :
     faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤ (2 ^ (2 ^ (m + 1)) : ℝ) * η := by
-  have _h := hη
   obtain ⟨A, hA⟩ := exists_faceCutNorm_eq (fun y => ν j y - 1)
   rw [hA]
   exact gcs_cut hν j A
