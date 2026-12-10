@@ -79,71 +79,74 @@ open MathlibExt.Probability.Combinatorics.RandomSubset
 
 namespace Domains.Biology.PopulationGenetics.Classical.IntrogressedAncestryNearestSite
 
-/-- **Autosomal single-pulse gene flow factor.** For real numbers `r` and `s` and a natural
-number `t`, the number `f_a(r, s, t) = 1` if `r + s = 0`, and otherwise
-`f_a(r, s, t) = c ^ t + r (1 - c ^ t) / (1 - c)` with `c = (1 - s)(1 - r)`, with `x / 0` read as
-`0`.
+/-- **Autosomal single-pulse gene flow factor.** For real numbers $r$ and $s$ and a natural number
+$t$, the number $f_a(r, s, t) = 1$ if $r + s = 0$, and otherwise
+$f_a(r, s, t) = c^t + r (1 - c^t) / (1 - c)$ with $c = (1 - s)(1 - r)$, with $x / 0$ read as $0$.
 
-Source: introduced here, for the autosomal factor `f_a(r, s, t)` of I. Jurić, S. Aeschbacher and
-G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
-e1006340, Methods ("Model"), Eq (2), which is stated there for the recombination rate `r` between
-a neutral and a selected autosomal locus, the heterozygote viability `1 - s` and the time `t` in
+Source: introduced here, for the autosomal factor $f_a(r, s, t)$ of I. Jurić, S. Aeschbacher and G.
+Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
+e1006340, Methods ("Model"), Eq (2), which is stated there for the recombination rate $r$ between a
+neutral and a selected autosomal locus, the heterozygote viability $1 - s$ and the time $t$ in
 generations since admixture. -/
 noncomputable def geneFlowFactor (r s : ℝ) (t : ℕ) : ℝ :=
   if r + s = 0 then 1 else
     ((1 - s) * (1 - r)) ^ t + r * ((1 - ((1 - s) * (1 - r)) ^ t) / (1 - (1 - s) * (1 - r)))
 
-/-- **X-linked single-pulse gene flow factor.** For real numbers `r` and `s` and a natural number
-`t`, the number `f_X(r, s, t) = 1` if `r + s = 0`, and otherwise
-`f_X(r, s, t) = (s (1 - 2r/3) ^ (t + 1) (1 - s) ^ t + 2r/3) / (1 - (1 - s)(1 - 2r/3))`, with
-`x / 0` read as `0`.
+/-- **X-linked single-pulse gene flow factor.** For real numbers $r$ and $s$ and a natural number
+$t$, the number $f_X(r, s, t) = 1$ if $r + s = 0$, and otherwise
+$f_X(r, s, t) = \bigl(s (1 - 2r/3)^{t + 1} (1 - s)^t + 2r/3\bigr) /
+\bigl(1 - (1 - s)(1 - 2r/3)\bigr)$, with $x / 0$ read as $0$.
 
-Source: introduced here, for the X-linked factor `f_X(r, s, t)` of I. Jurić, S. Aeschbacher and
-G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
-e1006340, Methods ("Model"), Eq (3), which is stated there for a neutral and a selected locus in
-the non-pseudo-autosomal region of the X chromosome, the recombination rate `r` between them in
-females, the relative fitness `1 - s` of heterozygous females and hemizygous males carrying the
-deleterious allele and the time `t` in generations since admixture. -/
+Source: introduced here, for the X-linked factor $f_X(r, s, t)$ of I. Jurić, S. Aeschbacher and G.
+Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
+e1006340, Methods ("Model"), Eq (3), which is stated there for a neutral and a selected locus in the
+non-pseudo-autosomal region of the X chromosome, the recombination rate $r$ between them in females,
+the relative fitness $1 - s$ of heterozygous females and hemizygous males carrying the deleterious
+allele and the time $t$ in generations since admixture. -/
 noncomputable def geneFlowFactorX (r s : ℝ) (t : ℕ) : ℝ :=
   if r + s = 0 then 1 else
     (s * (1 - (2 / 3 : ℝ) * r) ^ (t + 1) * (1 - s) ^ t + (2 / 3 : ℝ) * r) /
       (1 - (1 - s) * (1 - (2 / 3 : ℝ) * r))
 
-/-- **Nearest-selected-exon factor.** For a function `f : ℝ → ℝ → ℕ → ℝ`, a natural number `I`,
-a real number `μ`, real numbers `lᵢ` and `rᵢ` for `i ∈ {0, …, I - 1}`, a real number `s` and a
-natural number `t`, the number `g = ∑ᵢ μ lᵢ ∏_{j < i} (1 - μ lⱼ) f(rᵢ, s, t) + ∏ⱼ (1 - μ lⱼ)`.
+/-- **Nearest-selected-exon factor.** For a function `f : ℝ → ℝ → ℕ → ℝ`, a natural number `I`, a
+real number $\mu$, real numbers $l_i$ and $r_i$ for $i \in \{0, \dots, I - 1\}$, a real number $s$
+and a natural number $t$, the number
+$g = \sum_i \mu l_i \prod_{j < i} (1 - \mu l_j)\,f(r_i, s, t) + \prod_j (1 - \mu l_j)$.
 
-Source: introduced here, for the factor `g_ℓ(r, s, t, μ)` of I. Jurić, S. Aeschbacher and
-G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
-e1006340, Methods ("Model"), Eq (5), which is stated there for the `I_ℓ` exons in a window around
-a neutral site `ℓ`, ordered by distance, with lengths `lᵢ` in base pairs and recombination rates
-`rᵢ` to the site, the probability `μ` that an exonic base is under purifying selection, and for
+Source: introduced here, for the factor $g_\ell(r, s, t, \mu)$ of I. Jurić, S. Aeschbacher and G.
+Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
+e1006340, Methods ("Model"), Eq (5), which is stated there for the $I_\ell$ exons in a window around
+a neutral site $\ell$, ordered by distance, with lengths $l_i$ in base pairs and recombination rates
+$r_i$ to the site, the probability $\mu$ that an exonic base is under purifying selection, and for
 `f` the autosomal factor of Eq (2) or the X-linked factor of Eq (3). -/
 noncomputable def nearestSiteFactor (f : ℝ → ℝ → ℕ → ℝ) {I : ℕ} (μ : ℝ) (l r : Fin I → ℝ)
     (s : ℝ) (t : ℕ) : ℝ :=
   ∑ i, μ * l i * (∏ j ∈ Iio i, (1 - μ * l j)) * f (r i) s t + ∏ j, (1 - μ * l j)
 
 /-- **Residual sum of squares of the nearest-selected-exon model.** For a function
-`f : ℝ → ℝ → ℕ → ℝ`, natural numbers `n` and `I k` for `k < n`, real numbers `obsₖ` for `k < n`
-and `l k i` and `r k i` for `k < n` and `i < I k`, a natural number `t` and real numbers `p₀`,
-`s` and `μ`, the number `∑ₖ (obsₖ - p₀ gₖ)²`, where `gₖ = nearestSiteFactor f μ (l k) (r k) s t`.
+`f : ℝ → ℝ → ℕ → ℝ`, natural numbers `n` and `I k` for `k < n`, real numbers $\mathrm{obs}_k$ for
+`k < n` and `l k i` and `r k i` for `k < n` and `i < I k`, a natural number $t$ and real numbers
+$p_0$, $s$ and $\mu$, the number $\sum_k (\mathrm{obs}_k - p_0 g_k)^2$, where $g_k$ =
+`nearestSiteFactor f μ (l k) (r k) s t`.
 
-Source: introduced here, for the residual sum of squares `RSS` of I. Jurić, S. Aeschbacher and
-G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
+Source: introduced here, for the residual sum of squares $\mathrm{RSS}$ of I. Jurić, S. Aeschbacher
+and G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
 e1006340, Methods ("Inference procedure"), Eq (6), which is stated there for the observed
-frequencies `p_{ℓ,n}` of introgressed alleles at `n_l` sites and the factors `g_ℓ` of Eq (5). -/
+frequencies $p_{\ell,n}$ of introgressed alleles at $n_l$ sites and the factors $g_\ell$ of Eq (5).
+-/
 noncomputable def rss (f : ℝ → ℝ → ℕ → ℝ) {n : ℕ} {I : Fin n → ℕ} (obs : Fin n → ℝ)
     (l r : (k : Fin n) → Fin (I k) → ℝ) (t : ℕ) (p₀ s μ : ℝ) : ℝ :=
   ∑ k, (obs k - p₀ * nearestSiteFactor f μ (l k) (r k) s t) ^ 2
 
 /-- **Least-squares initial frequency of the nearest-selected-exon model.** For `f`, `obs`, `l`,
-`r` and `t` as in `rss` and real numbers `s` and `μ`, the number `(∑ₖ obsₖ gₖ) / ∑ₖ gₖ²`, where
-`gₖ = nearestSiteFactor f μ (l k) (r k) s t`, with `x / 0` read as `0`.
+`r` and `t` as in `rss` and real numbers $s$ and $\mu$, the number
+$\bigl(\sum_k \mathrm{obs}_k\,g_k\bigr) / \sum_k g_k^2$, where $g_k$ =
+`nearestSiteFactor f μ (l k) (r k) s t`, with $x / 0$ read as $0$.
 
-Source: introduced here, for the initial frequency `p_{0,min}(s, μ)` of I. Jurić, S. Aeschbacher
-and G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12
-(2016) e1006340, Methods ("Inference procedure"), Eq (7), which is stated there for the observed
-frequencies and the factors `g_ℓ` of Eq (6). -/
+Source: introduced here, for the initial frequency $p_{0,\min}(s, \mu)$ of I. Jurić, S. Aeschbacher
+and G. Coop, *The strength of selection against Neanderthal introgression*, PLoS Genetics 12 (2016)
+e1006340, Methods ("Inference procedure"), Eq (7), which is stated there for the observed
+frequencies and the factors $g_\ell$ of Eq (6). -/
 noncomputable def p0Min (f : ℝ → ℝ → ℕ → ℝ) {n : ℕ} {I : Fin n → ℕ} (obs : Fin n → ℝ)
     (l r : (k : Fin n) → Fin (I k) → ℝ) (t : ℕ) (s μ : ℝ) : ℝ :=
   (∑ k, obs k * nearestSiteFactor f μ (l k) (r k) s t) /
