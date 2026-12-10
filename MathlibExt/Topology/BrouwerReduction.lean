@@ -38,8 +38,8 @@ variable {X : Type*} [TopologicalSpace X]
 /-- **Brouwer's reduction theorem.** Let $X$ be a second countable topological space and let
 $\mathcal{F}$ be a nonempty family of closed subsets of $X$ such that, for every decreasing
 sequence $K_1 \supseteq K_2 \supseteq \cdots$ of members of $\mathcal{F}$, the intersection
-$\bigcap_{n} K_n$ also belongs to $\mathcal{F}$. Then $\mathcal{F}$ has a minimal member: a set
-$A \in \mathcal{F}$ such that no proper subset of $A$ belongs to $\mathcal{F}$.
+$\bigcap_{n} K_n$ also belongs to $\mathcal{F}$. Then there is a member $A \in \mathcal{F}$ such
+that every $B \in \mathcal{F}$ with $B \subseteq A$ satisfies $B=A$.
 
 O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov, *Elementary Topology Problem
 Textbook*, Problem 16.11, p. 88, where the family is tacitly assumed nonempty. -/
