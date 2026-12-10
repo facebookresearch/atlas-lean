@@ -25,6 +25,7 @@ import Mathlib.Tactic.Ring
 We prove that every periodic antichain under type-A rowmotion has average cardinality
 half the rank. The change in the sum of the antichain's interval lengths gives a
 telescoping proof.
+UnsolvedMath record `AIM-OTHER-0019`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.Combinatorics.RootPosetRowmotionHomomesyWanted

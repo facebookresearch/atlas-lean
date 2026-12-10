@@ -28,5 +28,5 @@ $$
 ## Sources
 
 - T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006, Theorem 12.1.1, [doi:10.1002/047174882X](https://doi.org/10.1002/047174882X).
-- A. Hyvärinen, "New approximations of differential entropy for independent component analysis and projection pursuit", *Advances in Neural Information Processing Systems* 10 (1998), 273–279 (application of the maximum-entropy framework to ICA negentropy contrasts).
+- A. Hyvärinen, "New approximations of differential entropy for independent component analysis and projection pursuit", *Advances in Neural Information Processing Systems* 10 (1998), 273–279, Section 4, (2)–(3), p. 275, for the converse direction only: "under some regularity conditions", the density of maximum entropy under the constraints (2) is of the form $A\exp(\sum_i a_iG_i(x))$, as Hyvärinen recalls from Cover and Thomas.
 - A. Hyvärinen, J. Karhunen and E. Oja, *Independent Component Analysis*, Wiley, 2001, Section 5.6, [doi:10.1002/0471221317](https://doi.org/10.1002/0471221317).
