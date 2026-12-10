@@ -1,15 +1,12 @@
-# Parallelogram law for a complex normed space
+# Parallelogram law for a norm
 
-Let $V$ be a complex vector space with norm $N$. The norm satisfies the *parallelogram law* if, for every $x,y\in V$,
+Let $E$ be a normed additive abelian group. Its norm satisfies the *parallelogram law* when, for every $x,y\in E$,
 
 $$
-N(x+y)^2+N(x-y)^2=2\bigl(N(x)^2+N(y)^2\bigr).
+\|x+y\|^2+\|x-y\|^2=2\bigl(\|x\|^2+\|y\|^2\bigr).
 $$
-
-## Depends on
-
-- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=35), 2nd ed., AMS Graduate Studies in Mathematics 157, §0.3, p. 23, (0.47) in Theorem 0.23.
+- [Mathlib, the scalar-free parallelogram predicate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/OfNorm.lean#L63-L71).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=35), 2nd ed., §0.3, p. 23, (0.47), for complex normed spaces.
