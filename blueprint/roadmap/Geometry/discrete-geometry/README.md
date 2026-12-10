@@ -105,6 +105,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md)
 - [Discrete geometry in The Open Problems Project](open-problems-project/README.md)
 - [Lattice energies and crystallisation](lattice-energies-and-crystallisation/README.md)
+- [Packings and coverings](packings-and-coverings/README.md)
 - [Borsuk's conjecture](borsuk-s-conjecture/README.md)
 - [Discrete Pompeiu Parallelogram](parallelogram-discrete-pompeiu.md)
 - [Erdos Problem1090](erdos-problem1090/README.md)

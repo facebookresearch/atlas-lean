@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Binomial
-public import Domains.Biology.GenotypeLikelihood
+public import Domains.Biology.StatisticalGenetics.GenotypeLikelihood
 
 @[expose] public section
 

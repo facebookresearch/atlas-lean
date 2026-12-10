@@ -4,7 +4,7 @@ For each integer $n\ge1$, let $K,L\subset\mathbb R^n$ be convex bodies invariant
 
 ## Depends on
 
-- [Convex body](../../../packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
+- [Convex body](../../../discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
 - Support functions and logarithmic Wulff half-space interpolation.
 
 ## Proof depends on

@@ -23,13 +23,13 @@ $$N^r : \mathrm{Gr}^W_{k+r} H \xrightarrow{\;\sim\;} \mathrm{Gr}^W_{k-r} H.$$
 
 - [Polarized variation of Hodge structure](variation-of-hodge-structure.md)
 - [Period map and Griffiths infinitesimal period relation](period-map-and-infinitesimal-period-relation.md)
-- [Limiting Hodge Data](../../../Geometry/not-yet-classified/limiting-hodge-structures/limiting-hodge-data.md)
+- [Limiting Hodge Data](../limiting-hodge-structures/limiting-hodge-data.md)
 
 ## Proof depends on
 
 - [Polarized variation of Hodge structure](variation-of-hodge-structure.md)
 - [Period map and Griffiths infinitesimal period relation](period-map-and-infinitesimal-period-relation.md)
-- [Limiting Hodge Data](../../../Geometry/not-yet-classified/limiting-hodge-structures/limiting-hodge-data.md)
+- [Limiting Hodge Data](../limiting-hodge-structures/limiting-hodge-data.md)
 
 ## Sources
 

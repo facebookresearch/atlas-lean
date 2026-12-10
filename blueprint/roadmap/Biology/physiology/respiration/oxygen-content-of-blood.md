@@ -1,7 +1,7 @@
 # Oxygen content of blood
 
 For blood with hemoglobin concentration $[\mathrm{Hb}] \ge 0$ (g/dL), oxygen saturation $S_{O_2} \in [0, 1]$ and
-oxygen partial pressure $P_{O_2} \ge 0$ (mmHg), the **oxygen content** (mL O₂ per dL of blood) is the sum of the
+oxygen partial pressure $P_{O_2} \ge 0$ (mmHg), the [**oxygen content**](blood-oxygen-content.md) (mL O₂ per dL of blood) is the sum of the
 oxygen bound to hemoglobin and the oxygen dissolved in plasma,
 
 $$C_{O_2} = K \, [\mathrm{Hb}] \, S_{O_2} + \alpha \, P_{O_2},$$
