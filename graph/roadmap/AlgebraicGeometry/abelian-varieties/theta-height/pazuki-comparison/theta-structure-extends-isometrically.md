@@ -13,7 +13,7 @@ structure rigidifies $\mathcal{L}_K$), let $(i_x \colon t_x^* \mathcal{L}_K^{\ot
 \mathcal{L}_K^{\otimes r^2})_{x}$ be a good choice of isomorphisms, defined over $K$, and let
 $\varphi_x$ and $\varphi = \sum_{x \in \Gamma} \varphi_x$ be the maps built from them, for a set
 $\Gamma$ of representatives of $A_{r^2} / A_r$, as for the
-[theta embedding of level $r$](../theta-structure.md). Then:
+[maps defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md). Then:
 
 1. $j$ and the $i_x$ extend to isometric isomorphisms of hermitian line bundles $j \colon [r]^*
    \overline{\mathcal{L}} \to \overline{\mathcal{L}}^{\otimes r^2}$ and $i_x \colon t_x^*
@@ -40,8 +40,12 @@ item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-
 
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for the
   model and $\pi_* \overline{\mathcal{L}}$
-- [Theta structures of level r and theta embeddings](../theta-structure.md), for $j$, the good
-  choices $i_x$, $\varphi_x$ and $\varphi$
+- [Isomorphisms of a symmetric line bundle under multiplication by r and translation by r-torsion points](../theta-embeddings/multiplication-by-r-and-r-torsion-translations.md),
+  for $j$
+- [Good choice of isomorphisms](../theta-embeddings/good-choice-of-isomorphisms.md), for the good
+  choices $i_x$
+- [Maps from the sections of L to the sections of $L^{\otimes r^2}$ defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md),
+  for $\varphi_x$ and $\varphi$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations

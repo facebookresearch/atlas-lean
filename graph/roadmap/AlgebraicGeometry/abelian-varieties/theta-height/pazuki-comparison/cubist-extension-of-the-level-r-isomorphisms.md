@@ -10,7 +10,7 @@ such that every point $x \in A_{r^2}$ is rational over $K$ and extends to the se
 $\varepsilon_x$ of $\pi$, still written $x$. Let $j \colon [r]^* \mathcal{L}_K \to
 \mathcal{L}_K^{\otimes r^2}$ be the isomorphism compatible with the rigidification (the cubist
 structure rigidifies $\mathcal{L}_K$), as for the
-[theta embedding of level $r$](../theta-structure.md). Then, as isomorphisms of hermitian line
+[isomorphisms of a symmetric line bundle under multiplication by r](../theta-embeddings/multiplication-by-r-and-r-torsion-translations.md). Then, as isomorphisms of hermitian line
 bundles on $\mathcal{A}$:
 
 1. $j$ extends to an isometric isomorphism $j \colon [r]^* \overline{\mathcal{L}} \to
@@ -50,7 +50,8 @@ Chapitre II:
 
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for the
   model and its cubist hermitian line bundle $\overline{\mathcal{L}}$
-- [Theta structures of level r and theta embeddings](../theta-structure.md), for $j$
+- [Isomorphisms of a symmetric line bundle under multiplication by r and translation by r-torsion points](../theta-embeddings/multiplication-by-r-and-r-torsion-translations.md),
+  for $j$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
