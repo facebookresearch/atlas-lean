@@ -13,10 +13,7 @@ The dot product is taken with $n$ itself, not with a unit normal.
 - [Period annulus of a planar system](period-annulus-of-a-planar-system.md)
 - [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-
-## Expansion
-
-Attach the local return-time construction of §6.4 used in (12.9), §12.2, p. 317.
+- [Return time to a transversal hypersurface](return-time-to-a-transversal-hypersurface.md): the local return time $\tau$, applied to the perturbed flow with $\varepsilon$ as an extra variable.
 
 ## Sources
 
