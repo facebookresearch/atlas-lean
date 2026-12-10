@@ -25,6 +25,11 @@ Fubini's theorem and the Radon–Nikodym theorem.
 - [Countable subadditivity of a measure](measure-i-union-le.md): for all sets, measurable or not.
 - [Almost everywhere](ae.md): properties that fail only on a set of measure zero.
 - [σ-finite measure](sigma-finite.md): $X$ is a countable union of sets of finite measure.
+- [Counting measure of a measurable set](counting-measure.md)
+- [Point mass on a measurable set](dirac-measure.md)
+- [Counting measure with point weights](weighted-counting-measure.md)
+- [Removing a subset of finite measure](finite-measure-difference.md)
+- [Measure of a union with finite overlap](two-set-inclusion-exclusion.md)
 
 ## Background
 
