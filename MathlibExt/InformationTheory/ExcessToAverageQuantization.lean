@@ -40,10 +40,11 @@ private lemma restricted_mean {A : Type*} [Fintype A] (S : Finset A) (w z : A �
     calc _ = (∑ x ∈ S, w x*z x^r)^(1/r) * (e/e^(1/r)) := by ring
          _ ≤ _ := by gcongr; exact sum_nonneg fun x _ => hp x
 
-/-- **From excess distortion to mean distortion.** A finite source code misses distortion
-target $D$ with probability at most $\epsilon$. If the distortion to a fallback reproduction
-has $r$-moment norm $L$, one more reproduction label suffices to obtain mean distortion at most
-$D(1-\epsilon)+L\epsilon^{1-1/r}$. The allowed failure probability can exceed the actual one.
+/-- **From excess distortion to mean distortion.** A finite source code with nonnegative
+distortion misses distortion target $D$ with probability at most $\epsilon \le 1$. If, for some
+$r \ge 1$, the distortion to a fallback reproduction has $r$-moment norm $L$, one more
+reproduction label suffices to obtain mean distortion at most $D(1-\epsilon)+L\epsilon^{1-1/r}$.
+The allowed failure probability can exceed the actual one.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Theorem 24.9, (24.11), pp. 488–489, finite-source version.
