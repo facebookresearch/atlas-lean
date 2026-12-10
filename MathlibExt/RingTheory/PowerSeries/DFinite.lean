@@ -106,10 +106,9 @@ Theorem 1.2 (pp. 175–176), which are stated there for power series over `ℂ`.
 def IsDFinite (y : K⟦X⟧) : Prop :=
   ∃ r, IsDFiniteOfOrder y r
 
-/-- **Equations of higher order.** For a field `K`, a power series `y` over `K` and natural numbers
-`e ≤ r`, if `y` is D-finite of order at most `e`, then it is D-finite of order at most `r`:
-differentiating an equation `p e y⁽ᵉ⁾ + ⋯ + p 0 y = 0` with `p e ≠ 0` gives an equation of order
-`e + 1` whose leading coefficient is again `p e`.
+/-- **Increasing the order bound for a D-finite series.** Let $K$ be a field and let
+$y\in K[[x]]$. If $y$ is D-finite of order at most $e$ and $e\le r$ are natural numbers, then $y$
+is D-finite of order at most $r$.
 
 Source: derived here, by differentiating the equation as in the proof of Theorem 1.2,
 (iii) ⇒ (i), of R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980)
@@ -297,13 +296,13 @@ private theorem exists_le_isDFiniteOfOrder {y : K⟦X⟧} :
       exact ⟨e, by omega, hy⟩
     · exact ⟨n + 1, le_rfl, c, hcn, h⟩
 
-/-- **D-finite power series and nonzero operators.** For a field `K`, a power series `y` over `K`
-is D-finite if and only if there are a natural number `n` and polynomials `c 0, …, c n` over `K`,
-not all zero, such that `c n y⁽ⁿ⁾ + ⋯ + c 1 y' + c 0 y = 0`: some nonzero linear differential
-operator with polynomial coefficients annihilates `y`.
+/-- **D-finite series and polynomial differential equations.** A series $y\in K[[x]]$ over a
+field $K$ is D-finite if and only if there are $n\in\mathbb N$ and polynomials
+$c_0,\ldots,c_n\in K[x]$, not all zero, such that $\sum_{j=0}^{n}c_j y^{(j)}=0$.
+Here $y^{(j)}$ is the $j$th formal derivative and $y^{(0)}=y$.
 
-Source's version: Stanley states, for power series over `ℂ`, that D-finiteness is equivalent to
-such an equation (Theorem 1.2, (i) ⇔ (iii)); his proof of (iii) ⇒ (i) starts from an equation
+Source's version: Stanley states, for power series over $\mathbb C$, that D-finiteness is equivalent
+to such an equation (Theorem 1.2, (i) ⇔ (iii)); his proof of (iii) ⇒ (i) starts from an equation
 whose leading coefficient is nonzero.
 
 Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980) 175–188,
@@ -373,14 +372,13 @@ private theorem exists_le_finrank_isDFiniteOfOrder {y : K⟦X⟧}
   obtain ⟨e, he, hy⟩ := exists_lt_isDFiniteOfOrder_of_not_linearIndependent hli
   exact ⟨e, by omega, hy⟩
 
-/-- **D-finiteness through the span of the derivatives.** For a field `K`, a power series `y` over
-`K` is D-finite if and only if the `K(x)`-subspace of the field `K((x))` of Laurent series spanned
-by `y` and its formal derivatives `y⁽ᵐ⁾`, `m ≥ 1`, is finite-dimensional. Here `K((x))` is a
-vector space over the field `K(x)` of rational functions through the embedding of `K(x)` in
-`K((x))`.
+/-- **D-finiteness through the derivative span.** Let $K$ be a field and let $y\in K[[x]]$.
+Then $y$ is D-finite if and only if its formal derivatives, including $y$ itself, span a
+finite-dimensional subspace of the Laurent series field $K((x))$ over the rational function
+field $K(x)$.
 
-Source's version: Stanley states this for power series over `ℂ`, noting that virtually all of his
-paper holds over any field of characteristic zero (p. 175).
+Source's version: Stanley states this for power series over $\mathbb C$, noting that virtually all
+of his paper holds over any field of characteristic zero (p. 175).
 
 Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980) 175–188,
 Theorem 1.2, (i) ⇔ (iii) (pp. 175–176), with Definition 1.1 (p. 175). -/
@@ -394,11 +392,11 @@ theorem isDFinite_iff_finiteDimensional (y : K⟦X⟧) :
     obtain ⟨e, -, he⟩ := exists_le_finrank_isDFiniteOfOrder hV
     exact ⟨e, he⟩
 
-/-- **The dimension of the derivative span is the least order.** For a field `K` and a D-finite
-power series `y` over `K`, the dimension over `K(x)` of the subspace of `K((x))` spanned by `y`
-and its formal derivatives is the least `r` such that `y` is D-finite of order at most `r`: the
-least order `r` of a linear differential operator `p r D^r + ⋯ + p 1 D + p 0`, with polynomial
-coefficients over `K` and `p r ≠ 0`, that annihilates `y`.
+/-- **The dimension of the derivative span is the least order.** Let $K$ be a field and let
+$y\in K[[x]]$ be D-finite. In $K((x))$, the dimension over $K(x)$ of the span of all formal
+derivatives of $y$, including $y$ itself, is the least natural number $r$ for which $y$ admits
+a homogeneous polynomial-coefficient differential equation of order $r$ with nonzero leading
+coefficient.
 
 Source: derived here, following the proof of Theorem 1.2 of R. P. Stanley, "Differentiably
 finite power series", Europ. J. Combin. 1 (1980) 175–188, (i) ⇒ (ii) and (iii) ⇒ (i) (p. 176). -/
@@ -413,9 +411,8 @@ theorem isLeast_finrank_span_iterate_derivative {y : K⟦X⟧} (hy : IsDFinite y
   obtain rfl := le_antisymm he (hlow e hye)
   exact ⟨hye, hlow⟩
 
-/-- **In prime characteristic every power series is D-finite.** For a prime number `p`, a field
-`K` of characteristic `p` and a power series `y` over `K`, `y` is D-finite of order at most `p`:
-its `p`-th formal derivative vanishes.
+/-- **D-finiteness in prime characteristic.** Let $p$ be prime and let $K$ be a field of
+characteristic $p$. Every formal power series over $K$ is D-finite of order at most $p$.
 
 Source: derived here. -/
 theorem isDFiniteOfOrder_of_charP (p : ℕ) [hp : Fact p.Prime] [CharP K p] (y : K⟦X⟧) :

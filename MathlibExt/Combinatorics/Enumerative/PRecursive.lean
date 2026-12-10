@@ -117,14 +117,13 @@ private theorem exists_le_leading_ne_zero {a : ℕ → K} :
       exact ⟨e, by omega, Q, hQ⟩
     · exact ⟨d + 1, le_rfl, P, hPd, h⟩
 
-/-- **The order of a P-recursive sequence.** For a field `K`, a sequence `a : ℕ → K` and a natural
-number `d`, `a` is P-recursive of order at most `d` if and only if, for some `e ≤ d`, there are
-polynomials `P 0, …, P e` over `K` with `P e ≠ 0` such that
-`P e (n) a (n + e) + ⋯ + P 0 (n) a n = 0` for every natural number `n`. Discarding the vanishing
-leading coefficients of a recurrence lowers `d` to such an `e`, the order of the recurrence.
+/-- **A nonzero leading coefficient for a P-recursive sequence.** Let $K$ be a field, let
+$a:\mathbb N\to K$, and let $d\in\mathbb N$. The sequence $a$ is P-recursive of order at most $d$
+if and only if some $e\le d$ admits polynomials $P_0,\ldots,P_e\in K[x]$ with $P_e\ne0$ such
+that $\sum_{i=0}^{e}P_i(n)a_{n+i}=0$ for every $n\in\mathbb N$.
 
-Source's version: Stanley states recurrences in this form, with `P e` not identically zero, for
-functions `ℕ → ℂ`.
+Source's version: Stanley states recurrences in this form, with $P_e$ not identically zero, for
+functions $\mathbb N\to\mathbb C$.
 
 Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980) 175–188,
 Definition 1.3 (p. 176), for the recurrences (3) whose leading polynomial is not identically
@@ -150,11 +149,10 @@ theorem isPRecursiveOfOrder_iff_exists_le (a : ℕ → K) (d : ℕ) :
         omega
       simp [hie]
 
-/-- **C-finite sequences are P-recursive.** For a field `K`, a natural number `d` and a sequence
-`a : ℕ → K` that is C-finite of order at most `d`, so that `c d a (n + d) + ⋯ + c 0 a n = 0` for
-every natural number `n` with constants `c 0, …, c d` in `K`, not all zero, the sequence `a` is
-P-recursive of order at most `d`, with the constant polynomials `c 0, …, c d` as
-coefficients.
+/-- **C-finite sequences are P-recursive.** Let $K$ be a field, let $a:\mathbb N\to K$, and let
+$d\in\mathbb N$. If constants $c_0,\ldots,c_d\in K$, not all zero, satisfy
+$\sum_{i=0}^{d}c_i a_{n+i}=0$ for every $n\in\mathbb N$, then $a$ is P-recursive of order at
+most $d$.
 
 Source: derived here. -/
 theorem isPRecursiveOfOrder_of_constant {a : ℕ → K} {d : ℕ} (c : ℕ → K)
@@ -163,10 +161,9 @@ theorem isPRecursiveOfOrder_of_constant {a : ℕ → K} {d : ℕ} (c : ℕ → K
   obtain ⟨i, hi, hci⟩ := hc
   exact ⟨fun i => C (c i), ⟨i, hi, C_ne_zero.2 hci⟩, fun n => by simpa using h n⟩
 
-/-- **Solutions of linear recurrences with constant coefficients are P-recursive.** For a field
-`K`, a linear recurrence `E` over `K` of order `d`, so that a solution `u : ℕ → K` of `E`
-satisfies `u (n + d) = E.coeffs 0 u n + ⋯ + E.coeffs (d - 1) u (n + d - 1)` for every natural
-number `n`, every solution of `E` is P-recursive of order at most `d`.
+/-- **Solutions of constant-coefficient linear recurrences are P-recursive.** Let $K$ be a field.
+Every solution $u:\mathbb N\to K$ of a constant-coefficient linear recurrence of order $d$ over
+$K$ is P-recursive of order at most $d$.
 
 Source: derived here. -/
 theorem isPRecursiveOfOrder_of_isSolution {E : LinearRecurrence K} {u : ℕ → K}
@@ -179,14 +176,13 @@ theorem isPRecursiveOfOrder_of_isSolution {E : LinearRecurrence K} {u : ℕ → 
   simp only [Fin.is_lt, ↓reduceDIte, Fin.eta, lt_irrefl, one_mul, neg_mul, Finset.sum_neg_distrib]
   rw [h n, neg_add_cancel]
 
-/-- **Changing finitely many terms keeps a recurrence.** For a field `K`, sequences
-`a b : ℕ → K` and natural numbers `d` and `N` with `b n = a n` for every `n ≥ N`, if `a` is
-P-recursive of order at most `d`, then so is `b`. Multiplying the coefficients of a recurrence
-for `a` by `n (n - 1) ⋯ (n - N + 1)` gives a recurrence for `b`.
+/-- **Finite changes preserve a P-recursive order bound.** Let $K$ be a field and let
+$a,b:\mathbb N\to K$ agree at every index $n\ge N$, for some $N\in\mathbb N$. If $a$ is
+P-recursive of order at most $d$, then $b$ is P-recursive of order at most $d$.
 
-Source's version: Stanley states, for functions `ℕ → ℂ`, that two functions that agree for all
-large `n` are both P-recursive or neither (Theorem 1.4); his proof multiplies a recurrence by
-`n (n - 1) ⋯ (n - n₀)`.
+Source's version: Stanley states, for functions $\mathbb N\to\mathbb C$, that two functions that
+agree for all large $n$ are both P-recursive or neither (Theorem 1.4); his proof multiplies a
+recurrence by $n(n-1)\cdots(n-n_0)$.
 
 Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980)
 175–188, proof of Theorem 1.4 (p. 176). -/
@@ -212,11 +208,10 @@ theorem isPRecursiveOfOrder_of_forall_ge_eq {a b : ℕ → K} {d N : ℕ}
           ring
       _ = 0 := by rw [hP n, mul_zero]
 
-/-- **P-recursiveness depends only on the tail of a sequence.** For a field `K` and sequences
-`a b : ℕ → K` with `a n = b n` for all sufficiently large `n`, `a` is P-recursive if and only if
-`b` is.
+/-- **P-recursiveness depends only on the tail.** Let $K$ be a field and let $a,b:\mathbb N\to K$.
+If $a_n=b_n$ for all sufficiently large $n$, then $a$ is P-recursive if and only if $b$ is.
 
-Source's version: Stanley states this for functions `ℕ → ℂ`.
+Source's version: Stanley states this for functions $\mathbb N\to\mathbb C$.
 
 Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980)
 175–188, Theorem 1.4 (p. 176). -/
@@ -229,9 +224,8 @@ theorem isPRecursive_congr {a b : ℕ → K} (h : a =ᶠ[atTop] b) :
   · rintro ⟨d, hd⟩
     exact ⟨d, isPRecursiveOfOrder_of_forall_ge_eq hd fun n hn => hN n hn⟩
 
-/-- **In prime characteristic every sequence is P-recursive.** For a prime number `p`, a field `K`
-of characteristic `p` and a sequence `a : ℕ → K`, `a` is P-recursive of order at most `0`: the
-nonzero polynomial `X ^ p - X` vanishes at every natural number `n` in `K`.
+/-- **P-recursiveness in prime characteristic.** Let $p$ be prime and let $K$ be a field of
+characteristic $p$. Every sequence $a:\mathbb N\to K$ is P-recursive of order at most zero.
 
 Source: derived here. -/
 theorem isPRecursiveOfOrder_zero_of_charP (p : ℕ) [hp : Fact p.Prime] [CharP K p]
