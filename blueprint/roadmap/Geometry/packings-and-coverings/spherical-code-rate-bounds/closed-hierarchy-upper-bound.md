@@ -2,7 +2,7 @@
 
 This is the statement that for every real $0<s<1$, the asymptotic spherical code rate satisfies $R(s)\le L_{\rm cl}(s)$. The infimum uses $s\le2\Gamma$ at an interlacing tuple, not only $s<2\Gamma$. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, as the consequence of Theorem 1.2 with the non-strict constraint $2\Gamma_r\ge s$ (p. 31; version of 6 August 2026); the form stated here is a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), the second conjunct of `main_general`. The source is a preprint; no published version is listed.
 
-The bound these results are compared with is Kabatianskii and Levenshtein's of 1978, which the chapter writes $B_{\rm KL}$ (p. 30). Cohn and Zhao state that "the current best upper bound in all sufficiently high dimensions is due to Kabatiansky and Levenshtein in 1978" for sphere packing (*Duke Mathematical Journal*, 2014, abstract).
+The bound these results are compared with is Kabatianskii and Levenshtein's of 1978, which the chapter writes $B_{\rm KL}$ (p. 30). Cohn and Zhao state that "the current best upper bound in all sufficiently high dimensions is due to Kabatiansky and Levenshtein in 1978" for sphere packing, and that they "revisit their argument and improve their bound by a constant factor" (*Duke Mathematical Journal*, 2014, abstract).
 
 ## Depends on
 
