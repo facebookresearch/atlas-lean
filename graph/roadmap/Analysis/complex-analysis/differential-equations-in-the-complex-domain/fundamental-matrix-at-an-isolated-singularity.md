@@ -11,8 +11,8 @@ is a fundamental matrix for $w'=A(z)w$: its columns form a basis of solutions on
 ## Depends on
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
-- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
-- [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
+- [Basis of a vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
 
 ## Proof depends on
@@ -29,4 +29,4 @@ Attach the periodic-system factorization in logarithmic coordinates used in Theo
 
 ## Related topics
 
-- [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md)
+- [Fundamental matrix of a linear system](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md)

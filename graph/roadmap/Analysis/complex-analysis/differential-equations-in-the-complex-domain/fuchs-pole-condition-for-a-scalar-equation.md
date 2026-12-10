@@ -4,9 +4,9 @@ Consider the equation $y''+p(z)y'+q(z)y=0$ at an isolated singular point, taken 
 
 ## Depends on
 
-- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
-- [Classification of isolated singularities](../../../complex-analysis/cauchy-theory/isolated-singularity-trichotomy.md)
-- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
+- [Classification of isolated singularities](../cauchy-theory/isolated-singularity-trichotomy.md)
+- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
 
 ## Sources
 

@@ -6,17 +6,17 @@ $$
 |z-a|<\min\{r,s/M\}
 $$
 
-there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$. The radius is read as $r$ when $M=0$.
+there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$.
 
 ## Depends on
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
-- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
 
 ## Proof depends on
 
-- [Cauchy's theorem for a curve minus small circles](../../../complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
-- [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
+- [Cauchy's theorem for a curve minus small circles](../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Locally uniform limits of holomorphic functions are holomorphic](../cauchy-theory/locally-uniform-limit-of-holomorphic.md)
 
 ## Expansion
 
@@ -28,4 +28,4 @@ Attach the complex Picard iteration estimates for the bidisc used in §4.1, pp. 
 
 ## Related topics
 
-- [Picard iterates converge](../../picard-iteration/picard-iterates-converge.md)
+- [Picard iterates converge](../../ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)

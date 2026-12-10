@@ -22,10 +22,10 @@ $$
 
 - [Analytic factor of a fundamental matrix at a simple singularity](analytic-factor-at-a-simple-singularity.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
-- [Matrix of an endomorphism on a Jordan chain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/to-matrix-eq-jordan-block.md)
-- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md)
-- [Residue of a function at a point](../../../complex-analysis/cauchy-theory/residue-theorem/residue.md)
-- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
+- [Matrix of an endomorphism on a Jordan chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/to-matrix-eq-jordan-block.md)
+- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
+- [Residue of a function at a point](../cauchy-theory/residue-theorem/residue.md)
+- [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 
 ## Proof depends on
 
