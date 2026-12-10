@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Order.Filter.Extr
-public import WantedExt.Biology.FastSlowProtocellWanted
+public import Domains.Biology.Dynamics.FastSlowProtocell
 
 /-!
 # Shadow of gene-level selection on modal protocell composition
