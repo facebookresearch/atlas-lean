@@ -21,7 +21,7 @@ has the same value for every polygonal path $\eta$ in $G$ from $z_0$ to $z$.
 ## Proof depends on
 
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md): the endpoint formula for integrating the constant function $1$.
-- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on that segment, parametrized at constant speed.
+- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$, as in (4.2).
 
 ## Expansion
 
