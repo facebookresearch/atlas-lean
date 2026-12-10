@@ -39,24 +39,20 @@ theorem sum_divisors_moebius_real (n : ℕ) :
     ArithmeticFunction.one_apply] at h
   exact h
 
-/-- Two distinct factors of a squarefree product over `Fin k` are coprime. -/
-theorem coprime_of_squarefree_prod {k : ℕ} {r : Fin k → ℕ} (h : Squarefree (∏ i, r i))
-    {i j : Fin k} (hij : i ≠ j) : Nat.Coprime (r i) (r j) := by
-  have hdvd : r i * r j ∣ ∏ l, r l := by
-    rw [← Finset.mul_prod_erase univ r (mem_univ i),
-      ← Finset.mul_prod_erase (univ.erase i) r (mem_erase.2 ⟨hij.symm, mem_univ j⟩)]
-    exact mul_dvd_mul_left _ (dvd_mul_right _ _)
-  exact Nat.coprime_of_squarefree_mul (h.squarefree_of_dvd hdvd)
+/-- **Factors of a squarefree product are coprime.** If `∏ᵢ dᵢ` is squarefree, then `dᵢ` and `dⱼ`
+are coprime for `i ≠ j`. -/
+theorem coprime_apply_of_squarefree_prod {ι : Type*} [Fintype ι] {d : ι → ℕ}
+    (hd : Squarefree (∏ i, d i)) {i j : ι} (hij : i ≠ j) : Nat.Coprime (d i) (d j) := by
+  classical
+  have hdvd : d i * d j ∣ ∏ l, d l := by
+    rw [← Finset.prod_pair hij]
+    exact Finset.prod_dvd_prod_of_subset _ _ _ (Finset.subset_univ _)
+  exact Nat.coprime_of_squarefree_mul (hd.squarefree_of_dvd hdvd)
 
 /-- Each factor of a squarefree product is squarefree. -/
 theorem squarefree_of_squarefree_prod {k : ℕ} {r : Fin k → ℕ} (h : Squarefree (∏ i, r i))
     (i : Fin k) : Squarefree (r i) :=
   h.squarefree_of_dvd (Finset.dvd_prod_of_mem r (mem_univ i))
-
-/-- Each factor of a product coprime to `W` is coprime to `W`. -/
-theorem coprime_of_coprime_prod {k W : ℕ} {r : Fin k → ℕ} (h : Nat.Coprime (∏ i, r i) W)
-    (i : Fin k) : Nat.Coprime (r i) W :=
-  Nat.Coprime.coprime_dvd_left (Finset.dvd_prod_of_mem r (mem_univ i)) h
 
 /-- A function multiplicative over coprime pairs is multiplicative over pairwise coprime
 finite products. -/

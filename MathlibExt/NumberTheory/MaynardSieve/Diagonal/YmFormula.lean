@@ -264,7 +264,7 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
       have hfm : f j m (ψ a m) = ((a m).totient : ℝ)⁻¹ := by
         simp only [hf, hψ, ↓reduceIte,
           moebius_sq_real_of_squarefree (squarefree_of_squarefree_prod hasq m), one_div]
-        rw [ite_eq_left (coprime_of_coprime_prod hacop m)]
+        rw [ite_eq_left (Nat.coprime_fintype_prod_left_iff.mp hacop m)]
       have hfi : ∀ i ∈ univ.erase m, |if r i ∣ a i then
             ((ArithmeticFunction.moebius (a i / r i) : ℤ) : ℝ) / ((a i / r i).totient : ℝ) ^ 2
             else 0| ≤ f j i (ψ a i) := by
@@ -288,7 +288,7 @@ theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
             exact (Nat.prime_of_mem_primeFactors hq).one_lt.ne'
               (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left
                 ((Nat.dvd_of_mem_primeFactors hq).trans (Nat.div_dvd_of_dvd hdi))
-                (coprime_of_coprime_prod hacop i)) hqW)
+                (Nat.coprime_fintype_prod_left_iff.mp hacop i)) hqW)
           rw [ite_eq_left (And.intro (by omega) hprimes)]
           simp
         · simp only [hij, ↓reduceIte, le_refl]

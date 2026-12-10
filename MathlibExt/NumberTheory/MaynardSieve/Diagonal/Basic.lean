@@ -265,7 +265,7 @@ private theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ}
             rw [one_div, ← prod_inv_distrib]
             refine prod_congr rfl fun i _ => ?_
             have hs := squarefree_of_squarefree_prod hrsq i
-            have hc := coprime_of_coprime_prod hrcop i
+            have hc := Nat.coprime_fintype_prod_left_iff.mp hrcop i
             simp only [h, one_div]
             split_ifs with hh
             · rfl

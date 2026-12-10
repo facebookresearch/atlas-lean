@@ -60,16 +60,6 @@ private theorem dvd_add_iff_modEq {L n c : ℕ} (hL : L ≠ 0) : L ∣ n + c ↔
     rw [hLc] at this
     exact Nat.modEq_zero_iff_dvd.mp (this.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right L c)))
 
-/-- **Factors of a squarefree product are coprime.** If `∏ᵢ dᵢ` is squarefree, then `dᵢ` and `dⱼ`
-are coprime for `i ≠ j`. -/
-theorem coprime_apply_of_squarefree_prod {ι : Type*} [Fintype ι] {d : ι → ℕ}
-    (hd : Squarefree (∏ i, d i)) {i j : ι} (hij : i ≠ j) : Nat.Coprime (d i) (d j) := by
-  classical
-  have hdvd : d i * d j ∣ ∏ l, d l := by
-    rw [← Finset.prod_pair hij]
-    exact Finset.prod_dvd_prod_of_subset _ _ _ (Finset.subset_univ _)
-  exact Nat.coprime_of_squarefree_mul (hd.squarefree_of_dvd hdvd)
-
 /-- **Chinese remainder theorem for a finite family.** For pairwise coprime nonzero moduli `sᵢ` and
 residues `aᵢ` there is `b` such that `n ≡ aᵢ (mod sᵢ)` for all `i` if and only if `n ≡ b (mod ∏
 sᵢ)`. -/
@@ -311,12 +301,6 @@ private theorem pos_of_mem_sieveBox {k M : ℕ} {d : Fin k → ℕ} (hd : d ∈ 
   have := Fintype.mem_piFinset.mp hd i
   exact (Finset.mem_Icc.mp this).1
 
-/-- **Coprimality passes to factors.** If `∏ᵢ dᵢ` is coprime to `W`, so is each `dᵢ`. -/
-private theorem coprime_factor_of_coprime_prod {k W : ℕ} {d : Fin k → ℕ}
-    (hd : Nat.Coprime (∏ i, d i) W)
-    (i : Fin k) : Nat.Coprime W (d i) :=
-  (Nat.Coprime.coprime_dvd_left (Finset.dvd_prod_of_mem d (Finset.mem_univ i)) hd).symm
-
 /-- The count in the sieve classes vanishes unless `d` and `e` are cross-coprime. -/
 private theorem card_sieveClass_eq_zero {k W D N v₀ : ℕ} {h : Fin k → ℕ}
     (hinj : Function.Injective h)
@@ -355,8 +339,8 @@ private theorem coprime_lcm_of_coprime_prod {k W : ℕ} {d e : Fin k → ℕ}
     (hd : Nat.Coprime (∏ i, d i) W)
     (he : Nat.Coprime (∏ i, e i) W) (i : Fin k) : Nat.Coprime W (Nat.lcm (d i) (e i)) :=
   Nat.Coprime.coprime_dvd_right (Nat.lcm_dvd_mul _ _)
-    (Nat.Coprime.mul_right (coprime_factor_of_coprime_prod hd i)
-      (coprime_factor_of_coprime_prod he i))
+    (Nat.Coprime.mul_right (Nat.coprime_fintype_prod_left_iff.mp hd i).symm
+      (Nat.coprime_fintype_prod_left_iff.mp he i).symm)
 
 /-- The quadratic form of Maynard's expansion of `S₁`:
 `Q₁(λ) = ∑_{d, e} λ_d λ_e / ∏ᵢ [dᵢ, eᵢ]` over `d, e ∈ [1, M]^k` with `(dᵢ, eⱼ) = 1` for `i ≠ j`

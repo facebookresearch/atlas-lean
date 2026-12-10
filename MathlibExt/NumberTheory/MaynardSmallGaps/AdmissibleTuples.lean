@@ -64,8 +64,8 @@ arXiv:1311.4600v3, footnote 2). -/
 theorem card_engelsmaTuple : engelsmaTuple.card = 105 := by
   decide +kernel
 
-/-- **Engelsma's tuple has diameter 600**: every element lies in `[0, 600]` (Maynard, *Small gaps
-between primes*, arXiv:1311.4600v3, footnote 2). -/
+/-- **Engelsma's tuple lies in `[0, 600]`.** Every element of `engelsmaTuple` is at most `600`
+(Maynard, *Small gaps between primes*, arXiv:1311.4600v3, footnote 2). -/
 theorem le_600_of_mem_engelsmaTuple : ∀ h ∈ engelsmaTuple, h ≤ 600 := by
   decide +kernel
 
