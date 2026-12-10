@@ -36,16 +36,6 @@ example : MaxNTimesCoverage.IsSubmodular
     exact Finset.sum_le_sum_of_subset_of_nonneg hST fun j _ _ => by cases j <;> norm_num
   exact fun _ _ _ hST hj => (isGrossSubstitutes_sum _).diminishing_marginal hm hST hj
 
-/-! ### A coverage function on three sets
-
-The sets `C₀ = {0, 1}`, `C₁ = {1, 2}` and `C₂ = {2}` of the elements `Fin 3`, each element of
-weight one: `cover j i = 1` when `C_j` contains `i`. The coverage function
-`S ↦ |⋃_{j ∈ S} C_j|` is submodular, so part 1 of `submodular_xos_subadditive` makes it XOS. It is
-also the maximum of three explicit additive functions, the marginal values along the orders
-`(0, 1, 2)`, `(0, 2, 1)` and `(1, 0, 2)`; that maximum is XOS by `isXOS_iff_eq_sup'`, and part 2
-makes it monotone and subadditive. At the prices `(1, 2, 0)` the only demanded bundle is
-`{0, 2}`. -/
-
 private def cover : Fin 3 → Fin 3 → ℕ := ![![1, 1, 0], ![0, 1, 1], ![0, 0, 1]]
 
 private noncomputable def coverage : Finset (Fin 3) → ℝ :=
@@ -66,9 +56,9 @@ private theorem coverage_monotone : Monotone coverage :=
 private theorem coverage_empty : coverage ∅ = 0 := by
   simp [coverage_eq, coverageNat, MaxNTimesCoverage.coverCount]
 
--- Part 1: the coverage function is XOS.
+-- Diminishing returns gives an XOS representation.
 example : IsXOS coverage :=
-  submodular_xos_subadditive.1 coverage_empty coverage_monotone coverage_isSubmodular
+  isXOS_of_diminishing_marginal coverage_empty coverage_monotone coverage_isSubmodular
 
 -- Its values: one, two or three covered elements.
 example : coverage {0} = 2 ∧ coverage {2} = 1 ∧ coverage {1, 2} = 2 ∧ coverage Finset.univ = 3 := by
@@ -109,8 +99,8 @@ private theorem coverage_isXOS : IsXOS coverage := by
       Finset.sup'_insert (H := Finset.singleton_nonempty _), Finset.sup'_singleton,
       coverage_eq_max]
 
--- Part 2, applied to that maximum: it is monotone and subadditive.
+-- The explicit XOS representation gives monotonicity and subadditivity.
 example : Monotone coverage ∧ ∀ S T, coverage (S ∪ T) ≤ coverage S + coverage T :=
-  submodular_xos_subadditive.2 coverage_isXOS
+  ⟨coverage_isXOS.monotone, coverage_isXOS.subadditive⟩
 
 end Cslib.Algorithms.Lean.Submodularity
