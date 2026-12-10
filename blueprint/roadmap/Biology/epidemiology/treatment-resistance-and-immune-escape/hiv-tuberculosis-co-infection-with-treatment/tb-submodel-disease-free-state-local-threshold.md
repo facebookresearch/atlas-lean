@@ -1,0 +1,29 @@
+# TB submodel disease-free state: local threshold
+
+This page concerns the TB-only submodel of an HIV–TB co-infection model with treatment, which is obtained by removing all HIV-related classes. It asks how the local stability of the TB-free state of this submodel depends on the TB reproduction number.
+
+**Setting.** A population with recruitment $\Lambda$ and natural death rate $d$ consists of susceptibles $S$ and three TB classes, namely latent $T_L$, active $T_I$ and under treatment $T_T$, with $N = S + T_L + T_I + T_T$. Here $\beta e$ is the effective TB contact rate. Latent TB progresses at rate $k_1$, active TB is treated at rate $r$ and treated individuals recover to $S$ at rate $r_1$, and $d_T$ is the TB-induced death rate. People under treatment do not transmit TB. The TB-only submodel is
+
+$$ \dot S = \Lambda - \frac{\beta e S T_I}{N} - dS + r_1 T_T, \quad \dot T_L = \frac{\beta e S T_I}{N} - (d+k_1)T_L, \quad \dot T_I = k_1 T_L - (d+d_T+r)T_I, \quad \dot T_T = rT_I - (r_1+d+d_T)T_T. $$
+
+Its disease-free equilibrium is $E_0^T = (S, T_L, T_I, T_T) = (\Lambda/d, 0, 0, 0)$, where $N = \Lambda/d$, and its reproduction number is
+
+$$ \mathcal R_0^T = \frac{\beta e\,k_1}{(d+k_1)(d+r+d_T)}. $$
+
+**Theorem.** In the TB-only submodel, whose reproduction number is $\mathcal R_0^T$, the disease-free equilibrium $E_0^T$ is locally asymptotically stable when its reproduction number is below $1$ and unstable above $1$.
+
+## Expansion
+
+At the disease-free state the TB block of the Jacobian gives the characteristic factor $x^2 + (2d+r+d_T+k_1)x + (d+k_1)(d+r+d_T) - \beta e k_1$, whose coefficients are all positive iff $\mathcal R_0^T < 1$ (Routh–Hurwitz). Treatment enters the threshold only through $r$, so treating TB-only cases lowers $\mathcal R_0^T$ directly.
+
+## Depends on
+
+- [Next-generation basic reproduction number](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- Sachin Kumar and Shikha Jain, "Assessing the Effects of Treatment in HIV-TB Co-infection Model", arXiv:1709.10353 (2017): Section 3.1 (TB submodel, Theorem 3.1). <https://doi.org/10.48550/arXiv.1709.10353> Published version: Eur. Phys. J. Plus (2018) 133: 294, <https://doi.org/10.1140/epjp/i2018-12117-8>.
