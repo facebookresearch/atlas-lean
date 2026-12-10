@@ -14,7 +14,9 @@ Slater's condition holds in the relative interior, so strong duality applies to 
 
 ## Depends on
 
-- [Maximum-entropy and lambda-uniform distributions over spanning trees](max-entropy-spanning-tree-distribution.md)
+- [Lambda-uniform distribution over spanning trees](lambda-uniform-distribution-over-spanning-trees.md)
+- [Weighted tree sum equals a Laplacian minor](weighted-tree-sum-equals-a-laplacian-minor.md)
+- [Maximum-entropy spanning tree distribution](maximum-entropy-spanning-tree-distribution.md)
 - [Spanning tree polytope of a connected graph](spanning-tree-polytope.md)
 - [Effective resistance](../../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
 

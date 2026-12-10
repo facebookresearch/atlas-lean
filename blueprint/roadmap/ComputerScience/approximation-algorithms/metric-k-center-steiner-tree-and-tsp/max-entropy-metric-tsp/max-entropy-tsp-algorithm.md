@@ -13,7 +13,9 @@ This is a variant of the algorithm of Oveis Gharan, Saberi and Singh for graphic
 
 - [Subtour elimination LP of a metric TSP instance](subtour-elimination-lp.md)
 - [Spanning tree polytope of a connected graph](spanning-tree-polytope.md)
-- [Maximum-entropy and lambda-uniform distributions over spanning trees](max-entropy-spanning-tree-distribution.md)
+- [Lambda-uniform distribution over spanning trees](lambda-uniform-distribution-over-spanning-trees.md)
+- [Weighted tree sum equals a Laplacian minor](weighted-tree-sum-equals-a-laplacian-minor.md)
+- [Maximum-entropy spanning tree distribution](maximum-entropy-spanning-tree-distribution.md)
 - [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
 
 ## Sources
