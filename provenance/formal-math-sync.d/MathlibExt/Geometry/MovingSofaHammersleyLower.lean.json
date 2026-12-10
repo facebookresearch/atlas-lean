@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/MovingSofaHammersleyLower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa7e8378450261409faf63c4de5d92d6043b1c21126f9a2186de8b9cb08833f8", "rationale": "Move Hammersley’s lower bound from WantedExt/Geometry/MovingSofaWanted.lean when proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Geometry/MovingSofaWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proof refactor — share the vanishing of the moving-sofa notch outside its diameter (quality pass); no statement or docstring changes."}
+  ]
+}
