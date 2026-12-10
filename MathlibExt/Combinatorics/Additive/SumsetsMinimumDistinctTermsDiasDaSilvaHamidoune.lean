@@ -224,13 +224,13 @@ source, already follows from $1 \le h \le k$.
 Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
 Article A12, Theorem 2 (Dias da Silva–Hamidoune theorem) (`integers-2025-A12-thm-2`). -/
 public theorem dias_da_silva_hamidoune {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
-    (_hA : A.Nonempty) (h : ℕ) (hh : 1 ≤ h) (hhk : h ≤ A.card) :
+    (hA : A.Nonempty) (h : ℕ) (hh : 1 ≤ h) (hhk : h ≤ A.card) :
     min p (h * A.card - h ^ 2 + 1) ≤ (restrictedSumset h A).card := by
   have hfact : Fact p.Prime := ⟨hp⟩
   set k := A.card with hk
   have hkp : k ≤ p := by simpa [ZMod.card] using A.card_le_univ
   have hsq : h ^ 2 ≤ h * k := by rw [sq]; exact Nat.mul_le_mul_left h hhk
-  have hp1 := hp.one_lt
+  have hp1 : 0 < p := (Finset.card_pos.mpr hA).trans_le hkp
   set m := min (p - 1) (h * k - h ^ 2) with hm
   have hmin : min p (h * k - h ^ 2 + 1) = m + 1 := by omega
   rw [hmin, Nat.add_one_le_iff]
