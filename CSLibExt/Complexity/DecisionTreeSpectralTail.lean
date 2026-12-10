@@ -87,8 +87,7 @@ private lemma count_le {n : ℕ} (T : StatMech.OSSS.DecisionTree (Fin n)) :
 
 /-- **Leaf count controls the Fourier tail of a decision tree.** For a Boolean decision tree
 with $s$ leaves, the squared Fourier coefficients of its sign output at degrees above $d$ sum
-to at most $s/2^{d+1}$. In particular their sum is at most $\varepsilon$ for an integer cutoff
-$d$ with $2^{d+1}\ge s/\varepsilon$ and $\varepsilon>0$.
+to at most $s/2^{d+1}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §3.2, Proposition 3.17, p. 74; §3.6, Exercise 3.22, p. 87.
