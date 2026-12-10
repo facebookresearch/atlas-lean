@@ -294,8 +294,8 @@ measure zero.
 
 This is the forward implication of Lebl, Basic Analysis II, v6.3, Theorem 10.4.3 (p. 118), which is
 stated there for bounded $f$, with Riemann integrability defined through Darboux sums and null sets
-defined through covers by countably many open rectangles; no boundedness hypothesis is assumed here
-(derived here). -/
+defined through covers by countably many open rectangles and closed rectangles whose sides may be
+degenerate; no boundedness hypothesis is assumed here (derived here). -/
 theorem volume_setOf_not_continuousWithinAt_eq_zero_of_integrable_riemann
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume) :
     volume {x ∈ Box.Icc I | ¬ContinuousWithinAt f (Box.Icc I) x} = 0 := by
@@ -321,8 +321,10 @@ $\bar J$ contained in the closed ball of radius $\delta$ about $t_J$ for the max
 set of points $x\in\bar I$ at which the restriction of $f$ to $\bar I$ is not continuous has
 Lebesgue measure zero.
 
-Lebl, Basic Analysis II, v6.3, Theorem 10.4.3 (p. 118), stated there with Riemann integrability
-defined through Darboux sums and null sets defined through covers by countably many open rectangles.
+Lebl, Basic Analysis II, v6.3, Theorem 10.4.3 (p. 118), stated there for closed rectangles whose
+sides may be degenerate (Definition 10.1.1, p. 91), with Riemann integrability defined through
+Darboux sums and null sets defined through covers by countably many open rectangles; the box here
+has nondegenerate sides.
 -/
 theorem integrable_riemann_iff_volume_setOf_not_continuousWithinAt_eq_zero
     (hb : ∃ C, ∀ x ∈ Box.Icc I, |f x| ≤ C) :
@@ -372,7 +374,8 @@ the closed ball of radius $\delta$ about $t_J$ for the maximum norm. If
 $f,g:\mathbb{R}^\iota\to\mathbb{R}$ are Riemann integrable on $I$, then so is $x\mapsto f(x)\,g(x)$.
 
 Lebl, Basic Analysis II, v6.3, Corollary 10.4.4 (i) (p. 121), the clause on products; the integral
-there is defined through Darboux sums. -/
+there is defined through Darboux sums, on closed rectangles whose sides may be degenerate
+(Definition 10.1.1, p. 91), and the box here has nondegenerate sides. -/
 theorem integrable_riemann_mul
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume) :
@@ -391,7 +394,8 @@ $f,g:\mathbb{R}^\iota\to\mathbb{R}$ are Riemann integrable on $I$, then so is
 $x\mapsto\max\{f(x),g(x)\}$.
 
 Lebl, Basic Analysis II, v6.3, Corollary 10.4.4 (ii) (p. 121), the clause on the maximum; the
-integral there is defined through Darboux sums. -/
+integral there is defined through Darboux sums, on closed rectangles whose sides may be degenerate
+(Definition 10.1.1, p. 91), and the box here has nondegenerate sides. -/
 theorem integrable_riemann_max
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume) :
@@ -410,7 +414,8 @@ $f,g:\mathbb{R}^\iota\to\mathbb{R}$ are Riemann integrable on $I$, then so is
 $x\mapsto\min\{f(x),g(x)\}$.
 
 Lebl, Basic Analysis II, v6.3, Corollary 10.4.4 (ii) (p. 121), the clause on the minimum; the
-integral there is defined through Darboux sums. -/
+integral there is defined through Darboux sums, on closed rectangles whose sides may be degenerate
+(Definition 10.1.1, p. 91), and the box here has nondegenerate sides. -/
 theorem integrable_riemann_min
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume) :
@@ -428,7 +433,8 @@ J$ contained in the closed ball of radius $\delta$ about $t_J$ for the maximum n
 $f:\mathbb{R}^\iota\to\mathbb{R}$ is Riemann integrable on $I$, then so is $x\mapsto|f(x)|$.
 
 Lebl, Basic Analysis II, v6.3, Corollary 10.4.4 (iii) (p. 121); the integral there is defined
-through Darboux sums. -/
+through Darboux sums, on closed rectangles whose sides may be degenerate (Definition 10.1.1, p.
+91), and the box here has nondegenerate sides. -/
 theorem integrable_riemann_abs
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume) :
     Integrable I IntegrationParams.Riemann (fun x ↦ |f x|) BoxAdditiveMap.volume :=
