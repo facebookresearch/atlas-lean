@@ -28,14 +28,14 @@ Identify $T_1\mathrm{Spin}^+(p, q)$ inside the finite-dimensional associative al
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](pin-and-spin-double-cover-exact-sequences.md)
 - [Multivector grade projection in a Clifford algebra](../clifford-structure-and-classification/multivector-grade-projection.md)
-- [Lie group](../../../../Geometry/differential-topology/lie-group.md)
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
 
 ## Proof depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](pin-and-spin-double-cover-exact-sequences.md)
 - [Multivector grade projection in a Clifford algebra](../clifford-structure-and-classification/multivector-grade-projection.md)
-- [Lie group](../../../../Geometry/differential-topology/lie-group.md)
-- [The differential of multiplication at the identity](../../../../Geometry/differential-topology/lie-groups-as-smooth-manifolds/mfderiv-mul-one-one-apply.md)
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
+- [The differential of multiplication at the identity](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-groups-as-smooth-manifolds/mfderiv-mul-one-one-apply.md)
 
 ## Sources
 

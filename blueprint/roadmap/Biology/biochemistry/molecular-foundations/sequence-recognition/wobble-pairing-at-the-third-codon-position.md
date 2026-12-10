@@ -14,14 +14,6 @@ Under Crick's wobble rules, an anticodon whose first base is C or A reads one co
 
 **Statement.** $|R(\mathrm C)|=|R(\mathrm A)|=1$, $|R(\mathrm G)|=|R(\mathrm U)|=2$ and $|R(\mathrm I)|=3$; moreover, for every $a\in\Sigma\cup\{\mathrm I\}$, $R(a)\neq\{\mathrm C\}$ and $R(a)\neq\{\mathrm A\}$.
 
-## Expansion
-
-*Source status.* Table 1 and the prediction about C alone and A alone are printed by the source; the antiparallel pairing of the first anticodon base with the third codon base is stated in the second source.
-
-Statement prerequisites:
-
-- [Codon as a triple of nucleotides](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
-
 ## Sources
 
 - F. H. C. Crick, "Codon–anticodon pairing: the wobble hypothesis", *Journal of Molecular Biology* 19(2) (1966), 548–555, <https://doi.org/10.1016/S0022-2836(66)80022-0>; scan of the full paper read at the National Library of Medicine digital collections, <https://collections.nlm.nih.gov/pdf/nlm:nlmuid-101584582X420-doc>: the abstract (strict pairing in the first two positions, wobble in the third), Table 1 on page 552 ("Pairing at the third position of the codon"), the footnote on inosine and adenine, and the prediction that it is not possible to code for C alone or A alone.

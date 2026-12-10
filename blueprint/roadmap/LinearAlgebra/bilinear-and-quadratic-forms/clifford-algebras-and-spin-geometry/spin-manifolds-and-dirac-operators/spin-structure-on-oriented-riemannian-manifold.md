@@ -16,12 +16,12 @@ $$
 ## Depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle and connection one-form](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
 
 ## Proof depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle and connection one-form](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
 
 ## Sources
 

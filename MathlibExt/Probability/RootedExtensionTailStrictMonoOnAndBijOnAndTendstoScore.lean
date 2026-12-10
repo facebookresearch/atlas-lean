@@ -624,9 +624,10 @@ private theorem tendsto_E2 (l : ℝ) (hl : 0 < l) :
     simpa using h
   exact (tendsto_congr' hev).mpr hmain
 
-/-- For each fixed positive mean, the *positive-excess* score is strictly increasing and
-bijective from `(0,∞)` onto `(0,∞)`. Its ratio to `l t log t` tends to one at positive infinity.
-No monotonicity is requested on negative excesses. -/
+/-- **Strict monotonicity, bijectivity and growth of the positive-excess score.** For each fixed
+positive mean $l$, the *positive-excess* score is strictly increasing and bijective from
+$(0,\infty)$ onto $(0,\infty)$. Its ratio to $l\,t\log t$, as a function of the excess $t$, tends
+to one at positive infinity. No monotonicity is requested on negative excesses. -/
 public theorem strictMonoOn_and_bijOn_and_tendsto_score (l : ℝ) (hl : 0 < l) :
     StrictMonoOn (score l) (Set.Ioi 0) ∧ Set.BijOn (score l) (Set.Ioi 0) (Set.Ioi 0) ∧
       Tendsto (fun t => score l t / (l * t * log t)) atTop (𝓝 1)

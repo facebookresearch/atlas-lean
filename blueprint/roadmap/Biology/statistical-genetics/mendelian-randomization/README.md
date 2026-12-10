@@ -52,6 +52,10 @@
 - [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
 - [Midpoint percentiles and interpolant of the weighted median Mendelian randomization estimator](weighted-median-mrestimator-spec.md)
 - [Consistency of the weighted median MR estimator under a valid-weight margin](weighted-median-mr-consistency-under-a-valid-weight-margin.md)
+- [Heterogeneity Statistic](heterogeneity-statistic.md)
+- [Heterogeneity Tail Prob](heterogeneity-tail-prob.md)
+- [Penalty Factor](penalty-factor.md)
+- [Penalized Weight](penalized-weight.md)
 - [Penalized weighted median Mendelian randomization estimator](penalized-weighted-median-mr-estimator.md)
 
 ## Potential outcomes and the local average treatment effect
@@ -138,3 +142,7 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Sample-overlap bias in two-sample Mendelian randomization](sample-overlap-bias-in-two-sample-mendelian-randomization.md)
 - [SIMEX correction of the MR-Egger slope](simex-correction-of-mr-egger.md)
 - [Summarized-data allele score estimator](summarized-data-allele-score-estimator.md)
+
+## Fast covariance inversion for the group-wise eQTL latent model
+
+- [Mendelian randomization](covariance-inv-eq.md)

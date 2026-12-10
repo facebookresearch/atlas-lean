@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/OverpartitionMex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf7a4626a1701206028f80b7d002c31016d3ba56ce105415f975aaf833097138", "rationale": "Move the definitions and statements from WantedExt/Combinatorics/Enumerative/Partition/OverpartitionMexWanted.lean when proving the parity theorem, retaining their names and statements. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/Partition/OverpartitionMexWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Use the shifted-count identity for the parity proof and re-export the shared definitions. Also: Prove `sigmaMexOverpartition_eq_D3` (Theorem 2) here, moved from WantedExt/Combinatorics/Enumerative/Partition/OverpartitionMexWanted.lean with its name, statement and docstring, from the shifted-count identity and Gauss's triangular identity. Also: Use the shared diagonal q-Pochhammer identity instead of a private copy. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

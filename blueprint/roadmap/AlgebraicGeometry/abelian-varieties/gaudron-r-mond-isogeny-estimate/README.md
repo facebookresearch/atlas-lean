@@ -19,3 +19,5 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 - [Isogeny estimate with auxiliary heights](isogeny-estimate-with-auxiliary-heights.md)
 - [Complete reducibility of abelian varieties](complete-reducibility/README.md)
 - [Gaudron–Rémond isogeny estimate](exists-isogenies-degree-le-kappa.md)
+
+- [Lower bound for Autissier's invariant of a period matrix](le-two-mul-autissier-invariant.md)

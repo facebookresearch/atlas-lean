@@ -1,6 +1,6 @@
 """Show each card on its folder page, and keep the addresses the card move ledger retired.
 
-Cards (docs/cards.md) are derived in the wiki job itself: after lean-facts and before render,
+Cards (docs/graph/cards.md) are derived in the wiki job itself: after lean-facts and before render,
 `scripts/cards.py rollup` writes build/cards.json from the job's own checkout and extraction, and writes nothing
 when the strict check finds an error; and `scripts/cards.py moves` checks the move ledger on its own, the frozen
 scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/ read as one logical ledger, and writes
@@ -75,7 +75,7 @@ log = logging.getLogger("mkdocs.hooks.card_pages")
 # Relative to the repository's root, the parent of website/, the folder of mkdocs.yml.
 DATA = "build/cards.json"
 LEDGER = "scripts/card-moves.jsonl"
-# The move ledger's fragments, one per change, read after the frozen file (docs/cards.md#move-ledger).
+# The move ledger's fragments, one per change, read after the frozen file (docs/graph/cards.md#move-ledger).
 FRAGMENTS = "scripts/card-moves.d"
 # ASCII digits only: a stamp of other digits would sort after every ASCII one.
 FRAGMENT_NAME = re.compile(r"([0-9]{8}T[0-9]{6}Z)-[a-z0-9][a-z0-9-]*\.jsonl")
@@ -99,7 +99,7 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 KINDS = {"concept": "Concept card", "result": "Result card"}
 IMPORTANCE = ("landmark", "key", "supporting")
 LEVELS = ("undergraduate", "graduate", "research")
-# A statement's status as docs/cards.md gives it: the first marker that applies, then Autoform's state.
+# A statement's status as docs/graph/cards.md gives it: the first marker that applies, then Autoform's state.
 LABELS = {
     "stale": "stale",
     "held": "held",
@@ -126,7 +126,7 @@ EDGE_KINDS = ("statement", "proof")
 # Autoform's state keys a credited statement shows, after the markers; any other is shown as `planned`.
 STATES = ("mathlib", "fully_proved", "proved", "defined", "conditional", "can_prove", "stated", "can_state", "planned")
 CREDITS = ("atlas", "mathlib", "none")
-# The rollup's accounting of the dependencies out of the cards' statements (docs/cards.md#derived-data).
+# The rollup's accounting of the dependencies out of the cards' statements (docs/graph/cards.md#derived-data).
 ACCOUNTING = ("internal", "card_to_card", "to_unassigned", "to_subject_without_cards", "to_folder")
 
 # On an old folder page: follow the link of the element the address's fragment names, when it is a moved one.
@@ -287,7 +287,7 @@ def check_steps(steps: object, pages: Pages, what: str) -> list[dict]:
 
 
 def bucket(row: dict) -> str:
-    """A statement's status as docs/cards.md gives it, from its row of the rollup's `pages` table: the first marker
+    """A statement's status as docs/graph/cards.md gives it, from its row of the rollup's `pages` table: the first marker
     that applies, then Autoform's state."""
     for marker, holds in (("stale", row["stale"]), ("held", row["held"]), ("not_ready", row["not_ready"]),
                           ("page_only", row["credit"] == "none" and row.get("kind") is None)):
@@ -520,10 +520,13 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     frozen file's), each file read on its own, line by line, and each row named by its file and line. A page or folder
     address moves once, an article moves into an address once, and a card or a statement is retired once; a folder may
     be the last address of several retired cards, and a page of several retired statements, each replaced in place by
-    the next, in the ledger's order (docs/cards.md#move-ledger), but an address is never both moved and retired, or a
-    card's and a statement's: an address has one owner, as scripts/cards.py's check_moves requires."""
+    the next, in the ledger's order (docs/graph/cards.md#move-ledger), but an address is never both moved and retired, save a
+    retired statement's page that its final replacement moves away from, nor a card's and a statement's: an address has
+    one owner, as scripts/cards.py's check_moves requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
+    page_moved: dict[str, str] = {}
+    folder_moved: set[str] = set()
     # Each article moved into each address, by kind: two such moves would make its history branch.
     arrived: set[tuple[str, str, str]] = set()
     claims: dict[str, dict[str, list[tuple[str, str]]]] = {"card": defaultdict(list), "statement": defaultdict(list)}
@@ -545,6 +548,10 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  f"{path}:{number}: {row['article_id']} moves into {row['to']} a second time; an article moves into "
                  "an address once")
             moved.add((kind, row[kind]))
+            if kind == "page":
+                page_moved[row[kind]] = row["article_id"]
+            else:
+                folder_moved.add(row[kind])
             arrived.add((kind, row["article_id"], row["to"]))
             ledger.rows.append((kind, row[kind], row["to"]))
         elif set(row) == {"statement", "page", "replaced_by"}:
@@ -563,10 +570,20 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
             ledger.retired[row["card"]] = (row["folder"], row["replaced_by"])
             ledger.rows.append(("card", row["card"], row["folder"], row["replaced_by"]))
             claims["card"][row["folder"]].append((row["card"], row["replaced_by"]))
-    addresses = {address for _, address in moved}
     folders = {folder for folder, _ in ledger.retired.values()}
+    through = {**ledger.retired, **ledger.statements}
     for statement, (page, _) in sorted(ledger.statements.items()):
-        need(page not in addresses and page not in folders, f"{LEDGER}: {page} is the last address of the retired "
+        at = statement
+        seen = {at}
+        while at in through:
+            at = through[at][1]
+            if at in seen:
+                at = None
+                break
+            seen.add(at)
+        page_conflict = page in page_moved and (at is None or page_moved[page] != at)
+        need(not page_conflict and page not in folder_moved and page not in folders,
+             f"{LEDGER}: {page} is the last address of the retired "
              f"statement {statement}, and moved or was a retired card's too; an address has one owner")
     for kind, at_address in claims.items():
         for address, found in sorted(at_address.items()):
@@ -596,7 +613,7 @@ def history(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str
     The rows are replayed backwards from the pages the site publishes, so that every address is followed through
     every row after it, in order. Each page or folder row puts its old address in the place of its new one. A folder
     row moves the folder alone: each page and folder inside it that moved has its own row
-    (docs/cards.md#move-ledger), so no address is inferred from what a folder holds, and a page added to a folder
+    (docs/graph/cards.md#move-ledger), so no address is inferred from what a folder holds, and a page added to a folder
     after it moved gets no old address. A retired card's folder that is gone leads to the folder of the live card
     its replacements end at, and a retired statement's page that is gone to the live statement page or folder page
     its replacements end at, through any retirement on the way, as scripts/cards.py follows them; ``replacements``

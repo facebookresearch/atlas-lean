@@ -12,12 +12,6 @@ $$
 
 where $\|W_\ell\|_2 = \sup_{\|v\|_2 = 1} \|W_\ell v\|_2$ is the Euclidean spectral (operator) norm.
 
-**Proof.** Coordinatewise 1-Lipschitzness gives $\|\phi(u) - \phi(v)\|_2^2 = \sum_i |\phi(u_i) - \phi(v_i)|^2 \le \|u - v\|_2^2$, and the definition of the operator norm yields $\|W_\ell(u - v)\|_2 \le \|W_\ell\|_2 \|u - v\|_2$; iterating over $\ell = 1, \dots, L$ gives the product bound.
-
-## Depends on
-
-- [Feedforward network](../../supervised-learning/backpropagation/net.md)
-
 ## Sources
 
 - M. Fazlyab, A. Robey, H. Hassani, M. Morari, and G. J. Pappas, *Efficient and accurate estimation of Lipschitz constants for deep neural networks*, Advances in Neural Information Processing Systems 32 (NeurIPS 2019), 11423–11434, Section 2. <https://proceedings.neurips.cc/paper_files/paper/2019/hash/95e1533eb1b20a97777749fb94fdb944-Abstract.html>

@@ -1,17 +1,17 @@
-# The Mathlib layer of the dependency graph
+# The Mathlib layer of the graph
 
-The dependency explorer's graph also covers Mathlib at the pinned revision: one
+The graph also covers Mathlib at the pinned revision: one
 node per Mathlib declaration a mathematician could cite, statement and proof
 edges between them computed from compiled Lean, bridge edges from ATLAS's
-articles to the Mathlib nodes they use, and each node's topic in
+pages to the Mathlib nodes they use, and each node's topic in
 `scripts/taxonomy.json`. `scripts/dump_mathlib_dependencies.lean` reads the
 compiled constants and `scripts/extract_mathlib_graph.py` builds the files
 below. The workflow's `build the Mathlib layer` job uploads them as the
 `mathlib-graph` artifact, with this page as `SCHEMA.md`, except the two dumps:
 the v2 one is that job's `v2-mathlib-dump` artifact and the Mathlib one
 depends only on the pinned Mathlib. Like the v2 dependency dump, they are build outputs and are
-never committed. `docs/BLUEPRINT.md` gives the commands, and
-`docs/mathlib-pages.md` describes the pages built from the layer.
+never committed. [Building](#building) gives the commands, and
+`docs/graph/mathlib-pages.md` describes the pages built from the layer.
 
 ## Nodes
 
@@ -62,20 +62,20 @@ the statement graph is then acyclic, and `graph-meta.json` records the check.
 Uses of constants outside Mathlib (Lean core, Batteries) are not recorded:
 those libraries cannot reach Mathlib.
 
-Bridge edges apply the same rules to ATLAS's articles (the Lean names that
+Bridge edges apply the same rules to ATLAS's pages (the Lean names that
 `blueprint/links` annotations link, as Autoform reads them) over the v2 and
 Mathlib constants together, and keep the edges whose target is a Mathlib node.
 A declaration a row lists as a duplicate of its page's counts as that page's
-article, as in the v2 extraction: another article's use of it is a direct use
-of the article, and to the article itself it is part of the article, whose
+page, as in the v2 extraction: another page's use of it is a direct use
+of the page, and to the page itself it is part of the page, whose
 edges reach what the duplicate uses: as directly as the duplicate does where
-the article names it, and otherwise as through a hidden constant.
+the page names it, and otherwise as through a hidden constant.
 The bridge refuses a duplicate, or warns about one, as the extraction does;
 with `--articles`, which comes with no Lean sources to tell a deleted
 declaration from an incomplete dump, it refuses a duplicate its dump lacks.
 Uses of CSLib, Physlib and other libraries are not followed. With `--check-v2`,
-as the workflow runs it, the same computation must give exactly the articles
-and ATLAS-to-ATLAS edges of `build/lean-dependencies.json`: an article only one
+as the workflow runs it, the same computation must give exactly the pages
+and ATLAS-to-ATLAS edges of `build/lean-dependencies.json`: a page only one
 side has, or different edges, fails the run.
 
 ## Topics
@@ -160,9 +160,9 @@ only passes through hidden constants, `through` lists the rules of the first
 hidden constants on its way (`private`, `lean:internal`, `excluded_module`,
 `data_field`, ...).
 
-`bridge-edges.jsonl.gz`: the same fields for edges from ATLAS articles to
+`bridge-edges.jsonl.gz`: the same fields for edges from ATLAS pages to
 Mathlib nodes, with `library` (`MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` or
-`WantedExt`); `through` may name `atlas_non_article`, an ATLAS constant no article
+`WantedExt`); `through` may name `atlas_non_article`, an ATLAS constant no page
 links.
 
 `topics.jsonl.gz`: one row per node, `{name, key, placement}` with `to` and
@@ -175,5 +175,41 @@ the bridge's agreement with the v2 extraction; the join's inputs, its node and
 module counts by placed, excluded and unplaced, the unplaced modules, the
 placement keys that match no node, and the targets that name no field
 (`targets_not_in_taxonomy`). `stats.json` summarises them: nodes by kind and Mathlib
-directory, edges by kind, weak components, the most used nodes, ATLAS articles
+directory, edges by kind, weak components, the most used nodes, ATLAS pages
 with a bridge edge, topics, versions and run times.
+
+## Building
+
+The workflow's `build the Mathlib layer` job builds the layer beside
+`build the wiki`. It restores the same builds, builds what they lack and makes
+the v2 extraction as `build the wiki` does, then dumps the v2 declarations with
+their Mathlib uses. A failure fails that job's check only; it never holds back
+the website or its deployment, which do not read the layer. The edges of the
+website's own Mathlib-credited pages come from the `build the wiki` job's
+registry ([Mathlib-credited
+pages](graph/maintaining.md#mathlib-credited-pages)), not from this layer. The
+dump of the Mathlib declarations and the graph `graph` builds from it depend
+only on the pins and the scripts that make them: runs other than PRs keep them
+in a `mathlib-graph-*` cache, and a run that restores it skips them. `stats`
+therefore takes the layer's ATLAS commit from the v2 dump. After the build and
+the v2 extraction ([Local environment and
+tests](infra/website.md#local-environment-and-tests)):
+
+```sh
+python scripts/extract_mathlib_graph.py dump mathlib-graph/mathlib-dump.jsonl.gz
+python scripts/extract_mathlib_graph.py dump --modules v2-modules.txt \
+  --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt \
+  mathlib-graph/v2-mathlib-dump.jsonl.gz
+python scripts/extract_mathlib_graph.py graph \
+  mathlib-graph/mathlib-dump.jsonl.gz mathlib-graph
+python scripts/extract_mathlib_graph.py bridge \
+  mathlib-graph/v2-mathlib-dump.jsonl.gz mathlib-graph \
+  --mathlib-dump mathlib-graph/mathlib-dump.jsonl.gz \
+  --check-v2 build/lean-dependencies.json
+python scripts/extract_mathlib_graph.py join --strict mathlib-graph
+python scripts/extract_mathlib_graph.py stats mathlib-graph
+```
+
+`dump` runs `scripts/dump_mathlib_dependencies.lean` in shards that each
+import every listed module (about 9 GB each, mostly shared `.olean` pages);
+`--jobs` sets how many run at once.

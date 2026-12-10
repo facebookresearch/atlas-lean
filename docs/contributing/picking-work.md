@@ -67,7 +67,7 @@ the rest, and how to update a branch that someone else may also push to.
 The [site](https://facebookresearch.github.io/atlas-lean/) lists the
 formalization tasks that are ready now: statements to write in Lean and
 statements to prove, as `autoform work` finds them
-([What the tools own](../BLUEPRINT.md#what-the-tools-own)). It publishes them
+([What the tools own](../graph/rules.md#what-the-tools-own)). It publishes them
 as [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
 which each `main` build writes with `autoform work list --json`, together with
 the commit it was computed from.
@@ -85,7 +85,7 @@ exact `claim_target` a description gives on a `Nodes:` line.
 ## Graph tasks
 
 Graph-building tasks come from the
-[nodes still to expand](../BLUEPRINT.md#nodes-still-to-expand), which each
+[nodes still to expand](../graph/rules.md#nodes-still-to-expand), which each
 `main` build publishes as
 [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
 with `tasks.json`'s commit and date. Their rows in `next` have
@@ -94,8 +94,8 @@ ready-to-formalize Autoform rows. Use the
 [graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md), rather than
 filtering them out as non-Lean tasks. Read the page's `## Expansion` section
 first: an imported page may only need a missing link
-([Pages imported from mathgraph](../BLUEPRINT.md#pages-imported-from-mathgraph)),
-and other nodes follow [Expanding a node](../BLUEPRINT.md#expanding-a-node).
+([Pages imported from mathgraph](../graph/maintaining.md#pages-imported-from-mathgraph)),
+and other nodes follow [Expanding a node](../graph/rules.md#expanding-a-node).
 
 ## How the picker allocates
 
@@ -157,11 +157,12 @@ the graph so that ATLAS and [Tau Ceti](https://github.com/TauCetiProject/TauCeti
 complement each other: 2 for an area ATLAS takes first, where Tau Ceti has
 few or no roadmaps (applications, computer science, discrete mathematics,
 probability), 1 as usual, and 0.5 for one it leaves for later, as Tau Ceti's
-roadmaps already cover it. A weight belongs to a subject (`Combinatorics`) or
-a field (`NumberTheory/zeta-l-functions`) of `scripts/taxonomy.json`, named as
-its folder under `blueprint/roadmap/`, which starts the node ids of the tasks
-under it; a field's weight overrides its subject's, and `default` gives the
-others theirs.
+roadmaps already cover it. A weight belongs to a subject (`Combinatorics`), a
+field (`NumberTheory/zeta-l-functions`) or a subfield at any depth
+(`Geometry/differential-geometry/differentiable-manifolds`) of
+`scripts/taxonomy.json`, named as its folder under `blueprint/roadmap/`, which
+starts the node ids of the tasks under it; the weight of the deepest folder
+that has one overrides those above it, and `default` gives the others theirs.
 The allocation chooses the work category first. Within formalization,
 `next_task.py` lists the statements to write first, then the proofs; within
 each phase, free tasks of higher weight come first, with ties in
@@ -217,7 +218,7 @@ fetched.
   statement means what was intended, so this takes readers. A page with no
   Lean link is checked against its source alone; its declaration may not exist
   yet, or may be held back until a known problem is fixed
-  ([Writing pages](../BLUEPRINT.md#writing-pages)). Search the open issues,
+  ([Writing pages](../graph/rules.md#writing-pages)). Search the open issues,
   then
   [report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml);
   [Mathematical faithfulness](reviewing.md#mathematical-faithfulness)
@@ -227,7 +228,7 @@ fetched.
   issue names a source and the folders to start from: add the source's central
   definitions and results that the graph lacks, check the existing pages
   against it, and propose the changes as pull requests. Where the issue and the
-  [graph rules](../BLUEPRINT.md#graph-rules) differ, follow the rules and say
+  [graph rules](../graph/rules.md) differ, follow the rules and say
   so in the pull request.
 - **Propose a target.** To ask for results the site lacks,
   [propose a target](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml):
@@ -251,10 +252,13 @@ fetched.
 ## The published data
 
 The site publishes
-[`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
-[`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
-the ready tasks, and every node of the dependency explorer with its status
-and its relations. Both are public; their formats can still change. The
-explorer's scope and chapter files, which the index's `data_url` values
-name, are gzipped (`.json.gz`), and so is Autoform's manifest of the render,
-published as `publication.json.gz`.
+[`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
+[`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
+and
+[`dependencies/index.json.gz`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json.gz):
+the ready tasks, the nodes to break down, and every node of the dependency
+explorer with its status and its relations, gzipped. All three are public;
+their formats can still change.
+The explorer's scope and chapter files, which the index's `data_url` values
+name, are gzipped (`.json.gz`) too, and so is Autoform's manifest of the
+render, published as `publication.json.gz`.

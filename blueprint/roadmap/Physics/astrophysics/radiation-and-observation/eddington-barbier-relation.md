@@ -16,12 +16,6 @@ $$F = 2\pi\int_0^1 I(0, \mu)\, \mu\, d\mu = \pi\Big(a + \frac{2b}{3}\Big) = \pi\
 
 and, when $a + b \ne 0$, the limb-darkening law is $I(0, \mu)/I(0, 1) = (a + b\mu)/(a + b)$.
 
-## Expansion
-
-Proof prerequisites:
-
-- [Explicit solution of the nonscattering transfer equation](../../../EarthScience/atmosphere-and-climate/radiative-transfer-without-scattering/explicit-form.md)
-
 ## Sources
 
 - S. Srinivasan, *Stellar Atmospheres*, lecture notes, Instituto de Radioastronomía y Astrofísica, Universidad Nacional Autónoma de México, 2020, [Lecture 05](https://www.irya.unam.mx/gente/s.srinivasan/Teaching/Stellar_Atmospheres2020/Lecture05.pdf), slide “Emergent intensity from atmosphere”: the intensity form $I(\tau = 0, \mu) = S(\tau = \mu)$, derived for the source function $3H(\tau + \tfrac23)$ of a gray atmosphere in the Eddington approximation, which is linear in $\tau$.
