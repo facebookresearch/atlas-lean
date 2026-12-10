@@ -15,7 +15,7 @@ The question does not assume an answer.
 
 ## Expansion
 
-TOPP 72 also asks about the restriction to embedded surfaces. Do not replace the immersed question with that restriction. The [great dodecahedron's abstract surface](great-dodecahedron-has-genus-four.md) fails the sphere hypothesis, regardless of the intersections in its geometric depiction.
+TOPP 72 also asks about the restriction to embedded surfaces. Do not replace the immersed question with that restriction. The [great dodecahedron's abstract surface](great-dodecahedron-genus-proof/README.md) fails the sphere hypothesis, regardless of the intersections in its geometric depiction.
 
 ## Sources
 

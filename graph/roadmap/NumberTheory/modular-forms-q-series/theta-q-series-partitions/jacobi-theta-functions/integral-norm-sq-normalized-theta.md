@@ -1,10 +1,11 @@
-# The `L²` normalization of `F_τ`
+# The $L^2$ normalization of $F_\tau$
 
-For `τ ∈ 𝔖_g`,
-`∫_{[0, 1)^g × [0, 1)^g} |F_τ(τ p + q)|² dp dq = 1`, the cube `[0, 1)^g` standing for the torus
-`ℝ^g / ℤ^g`. The proof integrates in `q` (`Siegel.integral_pi_Ico_norm_sq_normalizedTheta`),
-unfolds the sum over `ℤ^g` into an integral over `ℝ^g`, and uses
-`∫_{ℝ^g} exp(-2π ᵗp y p) dp = det(2y)^{-1/2}`
+For $\tau \in \mathfrak S_g$,
+$\int_{[0,1)^g \times [0,1)^g} |F_\tau(\tau p + q)|^2 \, dp \, dq = 1$, the cube $[0,1)^g$ standing
+for the torus $\mathbb R^g / \mathbb Z^g$. The proof integrates in $q$
+(`Siegel.integral_pi_Ico_norm_sq_normalizedTheta`), unfolds the sum over $\mathbb Z^g$ into an
+integral over $\mathbb R^g$, and uses
+$\int_{\mathbb R^g} \exp(-2\pi \, {}^t p \, y \, p) \, dp = \det(2y)^{-1/2}$
 (`Matrix.PosDef.integral_exp_neg_two_pi_dotProduct_mulVec`).
 
 ## Sources
