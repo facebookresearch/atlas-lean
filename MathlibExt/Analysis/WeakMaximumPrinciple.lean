@@ -266,23 +266,13 @@ private theorem le_of_frontier_le {n : ℕ} (hn : 0 < n) {V : Set (E n)} (hV : I
   nlinarith [mul_le_mul_of_nonneg_left hvyR hε.le, mul_pos hε hvx]
 
 /-- **Weak maximum principle for nondivergence-form uniformly elliptic operators.**
-Let $n > 0$ and let $U \subseteq \mathbb{R}^n$ be a nonempty bounded open set. Let
-$Lu = -\sum_{i,j} a^{ij} \partial_i \partial_j u + \sum_i b^i \partial_i u + c u$ be uniformly
-elliptic on $U$ with constant $\theta > 0$: $a^{ij} = a^{ji}$ and
-$\theta \sum_i \xi_i^2 \le \sum_{i,j} a^{ij}(x) \xi_i \xi_j$ for all $x \in U$ and
-$\xi \in \mathbb{R}^n$, with coefficients $a^{ij}$, $b^i$, $c$ continuous and bounded on $U$.
-Let $u \in C^2(U)$ be continuous on $\overline{U}$ with $Lu \le 0$ on $U$. Then:
-
-1. if $c = 0$ on $U$, then $u$ attains its maximum over $\overline{U}$ at a point of
-   $\partial U$;
-2. if $c \ge 0$ on $U$, then $u^+ = \max(u, 0)$ attains its maximum over $\partial U$ at some
-   $y \in \partial U$, and $u(x) \le \max(u(y), 0)$ for every $x \in \overline{U}$.
-
-Here $\partial U$ is the topological boundary of $U$. The nonemptiness and positive dimension
-assumptions ensure that the boundary maxima exist. The sources state the conclusions as
-$\max_{\overline{U}} u = \max_{\partial U} u$ and
-$\max_{\overline{U}} u \le \max_{\partial U} u^+$; that the maxima are attained is derived
-here.
+Let `U ⊆ ℝⁿ` be a nonempty bounded open set, with `n > 0`, and let
+`L u = -∑ᵢⱼ aⁱʲ ∂ᵢ∂ⱼu + ∑ᵢ bⁱ ∂ᵢu + c u` be uniformly elliptic on `U`, with continuous
+bounded coefficients. If `u ∈ C²(U) ∩ C(closure U)` and `L u ≤ 0` on `U`, then:
+(1) when `c = 0` on `U`, `u` attains its maximum over `closure U` on `frontier U`;
+(2) when `c ≥ 0` on `U`, every value of `u` on `closure U` is at most the attained boundary
+maximum of `u⁺(x) = max (u x) 0`.
+The nonemptiness and positive dimension assumptions ensure that the boundary maxima exist.
 
 Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010, §6.4.1,
 Theorems 1 and 2, pp. 344–346, https://doi.org/10.1090/gsm/019.
