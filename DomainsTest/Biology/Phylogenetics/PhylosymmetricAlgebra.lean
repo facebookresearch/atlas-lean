@@ -82,7 +82,7 @@ theorem children_univ :
 /-- `G_α` joins `0` and `2`, which lie in different children of the root. -/
 example : (rateGraph H₀ ω₀ 1).Adj 0 2 := by
   rw [← ω₀_univ]
-  exact ((rateGraph_isCompleteMultipartite isHierarchy_H₀ injOn_ω₀
+  exact ((rateGraph_adj_iff_mem_children isHierarchy_H₀ injOn_ω₀
     (mem_internalNodes_H₀ (by decide))).2 0 2).2
       ⟨{0, 1}, children_univ.1, {2, 3, 4}, children_univ.2, by decide, by decide, by decide⟩
 
