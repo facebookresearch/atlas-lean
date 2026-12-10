@@ -25,18 +25,19 @@ namespace MathlibExt.Probability.Statistics
 
 variable {Ω : Type*} {m : MeasurableSpace Ω}
 
-/-- **Sub-exponential uniform boundary.** On a filtered probability space with law $P$, let
-$c$ be a real scale and $\alpha$ a crossing level. A measurable real boundary $u$
-obeys $P(\exists t\geq1:S_t\geq u(V_t))\leq\alpha$ for every pair of adapted real processes
-$S,V$ starting at zero with $V\geq0$ and satisfying the following condition. For each
+/-- **Sub-exponential uniform boundary.** Fix a measure $\mu$, a filtration, a real scale $c$,
+a crossing level $\alpha$, and a measurable real boundary $u$. The crossing event
+$\{\exists t\ge1:S_t\ge u(V_t)\}$ has real-valued measure at most $\alpha$ for all adapted
+real processes $S,V$ starting at zero with $V\geq0$ and satisfying the following condition. For each
 $\lambda>0$ with $c\lambda<1$, there is a nonnegative supermartingale $L$ with
 $\mathbb E L_0\leq1$ and $\exp(\lambda S_t-\psi_{E,c}(\lambda)V_t)\leq L_t$ a.s. at each $t$.
 Here $\psi_{E,c}(\lambda)=(-\log(1-c\lambda)-c\lambda)/c^2$ for $c\ne0$, and
 $\psi_{E,0}(\lambda)=\lambda^2/2$.
-The predicate uses the fixed probability space and filtration and tests positive tilts only.
+The predicate tests only positive tilts on this fixed filtered space. Its intended use is for
+probability measures; the real-valued measure of a set of infinite measure is zero in Lean.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §2,
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §2,
 Definitions 1 and 2, with initial mean bound one. -/
 def IsSubExponentialBoundary (μ : Measure Ω) (ℱ : Filtration ℕ m) (c α : ℝ)
     (u : ℝ → ℝ) : Prop :=
@@ -51,13 +52,15 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m}
 
 /-- **Linear sub-exponential boundary.** On a filtered probability space, take a real scale $c$,
 a positive tilt $\lambda$ with $c\lambda<1$, and $\alpha>0$.
-Then $u(v)=(\log(1/\alpha)+\psi_{E,c}(\lambda)v)/\lambda$ is a uniform upper boundary with
-crossing probability at most $\alpha$. The cumulant is $\psi_{E,0}(\lambda)=\lambda^2/2$
+Then $u(v)=(\log(1/\alpha)+\psi_{E,c}(\lambda)v)/\lambda$ is a measurable sub-exponential
+uniform boundary at scale $c$ with crossing probability at most $\alpha$ on this space.
+The cumulant is $\psi_{E,0}(\lambda)=\lambda^2/2$
 at zero scale and $\psi_{E,c}(\lambda)=(-\log(1-c\lambda)-c\lambda)/c^2$ otherwise.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §2,
-Lemma 1, equation (7), for the scaled exponential cumulant and initial mean bound one. -/
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §2,
+Lemma 1, equation (7), for the scaled exponential cumulant and initial mean bound one
+(the source states the bound for $0<\alpha<1$). -/
 theorem isSubExponentialBoundary_linear {c l α : ℝ}
     (hl : 0 < l) (hlc : c * l < 1) (hα : 0 < α) :
     IsSubExponentialBoundary μ ℱ c α
