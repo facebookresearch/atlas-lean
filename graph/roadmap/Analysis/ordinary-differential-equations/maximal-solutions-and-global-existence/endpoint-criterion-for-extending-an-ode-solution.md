@@ -26,7 +26,6 @@ At a finite left endpoint $a$, the equivalence is between extension to $(a-h,b)$
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-- [Cauchy–Peano existence theorem](../cauchy-peano-exists.md): the whole-space case of local existence at the limiting point.
 
 ## Expansion
 
@@ -35,6 +34,7 @@ Attach Peano existence on a cylinder contained in $U$ (Teschl, §2.7, Theorem 2.
 ## Related topics
 
 - [Gluing solutions of an ODE](has-deriv-at-piecewise-union-of-eq-on.md): gluing on overlapping open sets when the solutions agree there.
+- [Cauchy–Peano existence theorem](../cauchy-peano-exists.md): local existence for a field continuous on the whole space.
 
 ## Sources
 
