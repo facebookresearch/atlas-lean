@@ -73,40 +73,30 @@ private def a : artinGroupM := z * x⁻¹
 private def b : artinGroupM := t * a * t⁻¹
 private def c : artinGroupM := y * b * y⁻¹
 
+/-- If `u⁻¹ * v` is one of the relators `artinRelators`, then the free-group words `u` and `v` have
+equal images in `M`. When the membership proof is omitted, Lean tries to prove it with
+`simp [artinRelators, mul_assoc]`. -/
+private theorem mk_eq_mk_of_rel (u v : FreeGroup (Fin 4))
+    (h : u⁻¹ * v ∈ artinRelators := by simp [artinRelators, mul_assoc]) :
+    PresentedGroup.mk artinRelators u = PresentedGroup.mk artinRelators v :=
+  PresentedGroup.mk_eq_mk_of_inv_mul_mem h
+
 /-- **Commuting outer generators.** The generators `x` and `y` commute in the presentation. -/
-theorem commute_genX_genY : Commute x y := by
-  change _ * _ = _ * _
-  have h : (genY * genX)⁻¹ * (genX * genY) ∈ artinRelators := by
-    simp [artinRelators, mul_assoc]
-  simpa only [map_mul, PresentedGroup.of] using (PresentedGroup.mk_eq_mk_of_inv_mul_mem h).symm
+theorem commute_genX_genY : Commute x y := (mk_eq_mk_of_rel (genY * genX) (genX * genY)).symm
 
-private theorem commute_zx : Commute z x := by
-  change z * x = x * z
-  have h : (genX * genZ)⁻¹ * (genZ * genX) ∈ artinRelators := by
-    simp [artinRelators, mul_assoc]
-  simpa only [map_mul, PresentedGroup.of] using (PresentedGroup.mk_eq_mk_of_inv_mul_mem h).symm
+private theorem commute_zx : Commute z x := (mk_eq_mk_of_rel (genX * genZ) (genZ * genX)).symm
 
-private theorem commute_yz : Commute y z := by
-  change y * z = z * y
-  have h : (genZ * genY)⁻¹ * (genY * genZ) ∈ artinRelators := by
-    simp [artinRelators, mul_assoc]
-  simpa only [map_mul, PresentedGroup.of] using (PresentedGroup.mk_eq_mk_of_inv_mul_mem h).symm
+private theorem commute_yz : Commute y z := (mk_eq_mk_of_rel (genZ * genY) (genY * genZ)).symm
 
 /-- **Braid relation at `x`.** The generators `x` and `t` satisfy `xtx = txt`. -/
-theorem braid_genX_genT : x * t * x = t * x * t := by
-  have h : (genX * genT * genX)⁻¹ * (genT * genX * genT) ∈ artinRelators := by
-    simp [artinRelators, mul_assoc]
-  simpa only [map_mul, PresentedGroup.of] using PresentedGroup.mk_eq_mk_of_inv_mul_mem h
+theorem braid_genX_genT : x * t * x = t * x * t :=
+  mk_eq_mk_of_rel (genX * genT * genX) (genT * genX * genT)
 
-private theorem braid_yt : y * t * y = t * y * t := by
-  have h : (genY * genT * genY)⁻¹ * (genT * genY * genT) ∈ artinRelators := by
-    simp [artinRelators, mul_assoc]
-  simpa only [map_mul, PresentedGroup.of] using PresentedGroup.mk_eq_mk_of_inv_mul_mem h
+private theorem braid_yt : y * t * y = t * y * t :=
+  mk_eq_mk_of_rel (genY * genT * genY) (genT * genY * genT)
 
-private theorem braid_zt : z * t * z = t * z * t := by
-  have h : (genZ * genT * genZ)⁻¹ * (genT * genZ * genT) ∈ artinRelators := by
-    simp [artinRelators, mul_assoc]
-  simpa only [map_mul, PresentedGroup.of] using PresentedGroup.mk_eq_mk_of_inv_mul_mem h
+private theorem braid_zt : z * t * z = t * z * t :=
+  mk_eq_mk_of_rel (genZ * genT * genZ) (genT * genZ * genT)
 
 local notation "C[" g "]" => MulAut.conj g
 
@@ -132,16 +122,19 @@ private theorem conj_x_b : C[x] b = a⁻¹ * b := by
 
 private theorem conj_x_c : C[x] c = a⁻¹ * c := by
   change C[x] (C[y] b) = _
-  have h : C[x] (C[y] b) = C[y] (C[x] b) := by
-    simpa only [map_mul, MulAut.mul_apply] using
-      congrArg (fun g : artinGroupM => C[g] b) commute_genX_genY.eq
+  have h : C[x] (C[y] b) = C[y] (C[x] b) :=
+    DFunLike.congr_fun (commute_genX_genY.map MulAut.conj).eq b
   rw [h, conj_x_b, map_mul, map_inv, conj_y_a]
   rfl
 
+/-- In a group, a braid relation `g * h * g = h * g * h` gives the same relation between the
+conjugations by `g` and `h`, applied to any element `v`. -/
+private theorem conj_braid {G : Type*} [Group G] {g h : G} (e : g * h * g = h * g * h) (v : G) :
+    C[g] (C[h] (C[g] v)) = C[h] (C[g] (C[h] v)) := by
+  simpa only [map_mul, MulAut.mul_apply] using congrArg (fun k : G => C[k] v) e
+
 private theorem conj_t_b : C[t] b = b * a⁻¹ * b := by
-  have h : C[x] (C[t] (C[x] a)) = C[t] (C[x] (C[t] a)) := by
-    simpa only [map_mul, MulAut.mul_apply] using
-      congrArg (fun g : artinGroupM => C[g] a) braid_genX_genT
+  have h : C[x] (C[t] (C[x] a)) = C[t] (C[x] (C[t] a)) := conj_braid braid_genX_genT a
   change C[x] (C[t] (C[x] a)) = C[t] (C[x] b) at h
   rw [conj_x_a, show C[t] a = b from rfl, conj_x_b, map_mul, map_inv] at h
   change a⁻¹ * b = b⁻¹ * C[t] b at h
@@ -150,16 +143,12 @@ private theorem conj_t_b : C[t] b = b * a⁻¹ * b := by
     _ = _ := by rw [← h, mul_assoc]
 
 private theorem conj_t_c : C[t] c = c := by
-  have h : C[t] (C[y] (C[t] a)) = C[y] (C[t] (C[y] a)) := by
-    simpa only [map_mul, MulAut.mul_apply] using
-      congrArg (fun g : artinGroupM => C[g] a) braid_yt.symm
+  have h : C[t] (C[y] (C[t] a)) = C[y] (C[t] (C[y] a)) := conj_braid braid_yt.symm a
   rw [conj_y_a] at h
   exact h
 
 private theorem conj_y_c : C[y] c = c * b⁻¹ * c := by
-  have h : C[y] (C[t] (C[y] b)) = C[t] (C[y] (C[t] b)) := by
-    simpa only [map_mul, MulAut.mul_apply] using
-      congrArg (fun g : artinGroupM => C[g] b) braid_yt
+  have h : C[y] (C[t] (C[y] b)) = C[t] (C[y] (C[t] b)) := conj_braid braid_yt b
   change C[y] (C[t] c) = C[t] (C[y] (C[t] b)) at h
   rw [conj_t_c, conj_t_b] at h
   simpa only [map_mul, map_inv, conj_y_a, show C[y] b = c from rfl, conj_t_c,
