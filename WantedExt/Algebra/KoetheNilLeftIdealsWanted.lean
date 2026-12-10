@@ -32,9 +32,9 @@ def conjecture : Prop :=
     IsNilLeftIdeal I → IsNilLeftIdeal J → IsNilLeftIdeal (I + J)
 
 /--
-**The negation of `conjecture`, as a statement:** there are a ring $R$ (associative, with identity)
-and nil left ideals $I$ and $J$ of $R$ (left ideals all of whose elements are nilpotent) such that
-the sum $I + J$ is not nil.
+**Negation of Köthe's conjecture for sums of nil left ideals.** The negation of `conjecture`, as a
+statement: there are a ring $R$ (associative, with identity) and nil left ideals $I$ and $J$ of $R$
+(left ideals all of whose elements are nilpotent) such that the sum $I + J$ is not nil.
 
 Smoktunowicz (2006, §2) writes that "Köthe's conjecture is still open in the general case". The
 unrefereed preprint T. Adamczewski, B. Böhmler and R. Marczinzik, "A counterexample to Köthe's

@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.ObtuseAngleAmongPointsErdosProblem224Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #224, https://www.erdosproblems.com/224 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006776 (`EP-224`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006776 (`EP-224`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 An obtuse angle is `∠ y x z > π / 2` (`EuclideanGeometry.angle`) at a point `x` of `A` for two other
 points `y, z` of `A`; collinear triples give the angle `π`. Compared with the formal-conjectures

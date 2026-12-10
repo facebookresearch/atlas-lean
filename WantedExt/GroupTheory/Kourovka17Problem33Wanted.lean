@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-17.33`
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-17.33`),
+CC BY 4.0.
 # Finite-variable quasi-identity bases for the quasivariety of the Klein bottle group
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 17.33 (A. I. Budkin).

@@ -244,6 +244,19 @@ def GuardedUnder (beneathPrefix : Bool) : Process Name Constant → Prop
 occurrences lie beneath an action prefix. -/
 def Guarded (process : Process Name Constant) : Prop := GuardedUnder false process
 
+/-- **Every process is guarded beneath a prefix.** Every recursive CCS process $P$ is guarded
+under the flag $\mathrm{true}$: once an action prefix has been crossed, every constant
+occurrence counts as guarded. -/
+theorem guardedUnder_true (process : Process Name Constant) : GuardedUnder true process := by
+  induction process with
+  | nil => trivial
+  | constant => rfl
+  | «prefix» action continuation ih => exact ih
+  | choice left right ihLeft ihRight => exact ⟨ihLeft, ihRight⟩
+  | parallel left right ihLeft ihRight => exact ⟨ihLeft, ihRight⟩
+  | restriction blocked process ih => exact ih
+  | relabelling rename process ih => exact ih
+
 @[simp] theorem guardedUnder_nil (beneathPrefix : Bool) :
     GuardedUnder beneathPrefix (.nil : Process Name Constant) := trivial
 
@@ -277,29 +290,8 @@ def Guarded (process : Process Name Constant) : Prop := GuardedUnder false proce
       GuardedUnder beneathPrefix process := Iff.rfl
 
 theorem guarded_prefix (action : Label Name) (continuation : Process Name Constant) :
-    Guarded (.prefix action continuation) := by
-  simp only [Guarded, guardedUnder_prefix]
-  induction continuation with
-  | nil => trivial
-  | constant => rfl
-  | «prefix» action continuation ih => exact ih
-  | choice left right ihLeft ihRight => exact ⟨ihLeft, ihRight⟩
-  | parallel left right ihLeft ihRight => exact ⟨ihLeft, ihRight⟩
-  | restriction blocked process ih => exact ih
-  | relabelling rename process ih => exact ih
-
-/-- **Every process is guarded beneath a prefix.** Every recursive CCS process $P$ is guarded
-under the flag $\mathrm{true}$: once an action prefix has been crossed, every constant
-occurrence counts as guarded. -/
-theorem guardedUnder_true (process : Process Name Constant) : GuardedUnder true process := by
-  induction process with
-  | nil => trivial
-  | constant => rfl
-  | «prefix» action continuation ih => exact ih
-  | choice left right ihLeft ihRight => exact ⟨ihLeft, ihRight⟩
-  | parallel left right ihLeft ihRight => exact ⟨ihLeft, ihRight⟩
-  | restriction blocked process ih => exact ih
-  | relabelling rename process ih => exact ih
+    Guarded (.prefix action continuation) :=
+  (guardedUnder_prefix false action continuation).2 (guardedUnder_true continuation)
 
 theorem not_guarded_constant (constant : Constant) :
     ¬Guarded (.constant constant : Process Name Constant) := by

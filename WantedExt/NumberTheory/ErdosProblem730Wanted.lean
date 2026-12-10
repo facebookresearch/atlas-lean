@@ -20,7 +20,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem730Wanted
 
-/-! UnsolvedMath record `EP-730`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-730`), CC BY 4.0. -/
 
 /-- Infinitely many pairs `0 < n < m` for which `choose (2n) n` and
 `choose (2m) m` have the same prime divisors. -/

@@ -36,7 +36,7 @@ namespace MathlibExt.ModelTheory.PowersOfTwoPolynomialZerosDecidableAIMLogicProb
 Source: AIM workshop Extensions of Hilbert's tenth problem, problem list moderated by B. Poonen and
 T. Scanlon, notes by J. Demeyer, Question 8 (T. Pheidas),
 https://aimath.org/WWN/hilberts10th/hilberts10th.pdf. UnsolvedMath record UM-20002345
-(`AIM-LOGIC-0121`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-LOGIC-0121`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Inputs are polynomials with integer coefficients in finitely many variables, encoded as lists of
 monomials (an integer coefficient and the exponents of `x₀, x₁, …`), the encoding of
