@@ -1,6 +1,6 @@
 # Spike-count condition for identifying a dendritic filter from integrate-and-fire spikes
 
-Work in the setting of the [conditional duality](conditional-duality-between-channel-identification-and-time-decoding.md): inputs lie in the space $\mathcal H$ of trigonometric polynomials of bandwidth $\Omega$, order $L$ and period $T = 2\pi L/\Omega$ with orthonormal basis $e_l$, a filter $h \in L^1(\mathbb{R})$ supported in $[0, T]$ feeds an ideal IAF neuron with known bias $b$, capacitance $C$ and threshold $\delta$, and spike intervals give measurements $q_k = C\delta - b(t_{k+1} - t_k)$.
+Work in the setting of the [conditional duality](conditional-duality-of-channel-identification.md): inputs lie in the space $\mathcal H$ of trigonometric polynomials of bandwidth $\Omega$, order $L$ and period $T = 2\pi L/\Omega$ with orthonormal basis $e_l$, a filter $h \in L^1(\mathbb{R})$ supported in $[0, T]$ feeds an ideal IAF neuron with known bias $b$, capacitance $C$ and threshold $\delta$, and spike intervals give measurements $q_k = C\delta - b(t_{k+1} - t_k)$.
 
 (Single stimulus.) If an input $u = \sum_l u_l e_l$ makes the neuron fire $n \ge 2L + 2$ spikes in $[0, T]$ and the matrix $\Phi$ below has full column rank $2L + 1$, then the filter projection is recovered exactly as $(\mathcal P h)(t) = \sum_{l=-L}^{L} h_l e_l(t)$ with $\mathbf h = \Phi^{+}\mathbf q$, where $\Phi^{+}$ is the Moore–Penrose pseudoinverse, $[\mathbf q]_k = q_k$, and $\Phi$ is $(n-1) \times (2L+1)$ with
 
@@ -12,7 +12,8 @@ $$[\Phi]_{kl} = \begin{cases} u_0\,(t_{k+1} - t_k), & l = 0,\\[4pt] u_l\, \dfrac
 
 ## Depends on
 
-- [Conditional duality between channel identification and time decoding](conditional-duality-between-channel-identification-and-time-decoding.md)
+- [Conditional duality of channel identification](conditional-duality-of-channel-identification.md)
+- [Riesz representation of spike measurements](riesz-representation-of-spike-measurements.md)
 
 ## Proof depends on
 
