@@ -2,12 +2,13 @@
 
 Consider an equation $a_n y^{(n)}+\cdots+a_1 y'+a_0 y=g$ on $t\geq 0$, of order $n\geq 1$ with constant coefficients and $a_n\ne 0$. Take zero initial data: $y^{(j)}(0)=0$ for $0\leq j<n$, with $y^{(0)}=y$. Write $G$ and $Y$ for the one-sided Laplace transforms of the input $g$ and the output $y$.
 
-If the transformed equation is $P(s)Y(s)=G(s)$, the **transfer function** is the multiplier $H(s)=1/P(s)$ relating $Y(s)$ to $G(s)$ by $Y(s)=H(s)G(s)$. Here $s$ is in the common domain of the transforms and $P(s)\ne 0$.
+Write the transformed equation as $P(s)Y(s)=G(s)$. The **transfer function** of the equation is $H(s)=1/P(s)$, defined wherever $P(s)\ne 0$. For a given input, $Y(s)=H(s)G(s)$ where the transformed equation holds and $P(s)\ne 0$; there $H(s)=Y(s)/G(s)$ if $G(s)\ne 0$.
 
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [The one-sided Laplace transform](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace.md)
+- [Convergence of the Laplace transform](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-convergent.md): the absolute-convergence convention for the linked integral.
 
 ## Sources
 

@@ -22,7 +22,7 @@ where $\mathbf{1}_S$ denotes the indicator of $S$.
 
 ## Expansion
 
-Attach the delayed-step transform (Lebl, Example 6.1.4, pp. 294–295), linearity and the second-derivative rule (Theorem 6.1.1, p. 295; Table 6.2, p. 300), and the two inversion inputs: the time shift (6.1), p. 302, and the transform pair for $1-\cos t$ in Example 6.2.2, p. 303.
+Attach the transform of a delayed unit step (Lebl, Example 6.1.4, pp. 294–295), forward linearity (Theorem 6.1.1, p. 295), the second-derivative rule for continuous velocity with piecewise continuous derivative (§6.2.1, Table 6.2 and preceding paragraph, p. 300), the time-shift rule (6.1), p. 302, the transform pair for $1-\cos t$ (Example 6.2.2, p. 303), and uniqueness and linearity for inversion (§§6.1.2–6.1.3, p. 297).
 
 ## Sources
 
