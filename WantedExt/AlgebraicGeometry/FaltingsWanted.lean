@@ -37,9 +37,8 @@ Mathematical statements are unchanged. Source:
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.FunctionFieldPlaces
+public import MathlibExt.AlgebraicGeometry.FunctionFieldGenus
 public import Mathlib.AlgebraicGeometry.Scheme
-public import Mathlib.Topology.Algebra.RestrictedProduct.Basic
 
 @[expose] public section
 
@@ -60,66 +59,6 @@ namespace AlgebraicGeometry.Faltings
 
 variable (K F : Type*) [Field K] [Field F] [Algebra K F]
 
-open scoped RestrictedProduct
-open RestrictedProduct
-
--- TODO: generalize this to RestrictedProduct
-instance instAlgebraAdele_1 : Algebra K (Adele K F) where
-  __ := RestrictedProduct.instModuleCoeOfSMulMemClass ..
-  algebraMap.toFun x := ⟨fun _ ↦ algebraMap K F x, .of_forall fun _ ↦ algebraMap_mem ..⟩
-  algebraMap.map_one' := by ext; exact (algebraMap K F).map_one
-  algebraMap.map_mul' _ _ := by ext; exact (algebraMap K F).map_mul ..
-  algebraMap.map_add' _ _ := by ext; exact (algebraMap K F).map_add ..
-  algebraMap.map_zero' := by ext; exact (algebraMap K F).map_zero
-  commutes' _ _ := mul_comm ..
-  smul_def' _ _ := by ext; apply Algebra.smul_def
-
-/-- The scalar tower for the adele algebra, whose algebra map is pinned to the principal
-embedding by `instAlgebraAdele_algebraMap`.
-Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
-public instance_wanted instIsScalarTowerAdele [BundledFunctionField K F] :
-    IsScalarTower K F (Adele K F)
-
-/-- **Integral adeles.** Let $F$ be a field and $K$ a field with $F$ a $K$-algebra. The integral
-adeles $\mathcal{A}_F(0)$ form the $K$-subspace of the adele ring $\mathcal{A}_F$ of $F/K$
-consisting of the adeles $\alpha = (\alpha_P)_P$ whose coordinate $\alpha_P$ lies in the
-valuation ring $\mathcal{O}_P$ of $P$ for every place $P$ of $F/K$. See [Stichtenoth,
-Definition 1.5.3]. -/
-def integralAdele : Submodule K (Adele K F) where
-  carrier := {x | ∀ v, x v ∈ v}
-  add_mem' h₁ h₂ v := add_mem (h₁ v) (h₂ v)
-  zero_mem' _ := zero_mem _
-  smul_mem' _ _ h v := v.smul_mem (h v) _
-
-/- The genus of a function field, [Stichtenoth, Corollary 1.5.5]: defined by the finrank
-formula in `genus_eq` below. The formula cannot be the body of an ordinary definition here
-because it uses the wanted scalar-tower instance above, so the genus itself is recorded as a
-hole of the same displayed type. -/
-/-- **Genus of a function field.** For a function field $F$ over a field $K$, that is, a finite
-extension of the rational function field $K(t)$, the genus of $F/K$ is a natural number $g$,
-specified by the separately stated formula $g = \dim_K \mathcal{A}_F / (\mathcal{A}_F(0) + F)$,
-where $\mathcal{A}_F$ is the adele ring and $\mathcal{A}_F(0)$ the integral adeles.
-See [Stichtenoth, Corollary 1.5.5].
-
-Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
-public noncomputable def_wanted genus [BundledFunctionField K F] : ℕ
-
-/- The genus is the finrank of the adele class quotient. -/
-/-- **Genus as the dimension of the adele class space.** Let $F$ be a function field over a
-field $K$, that is, a finite extension of the rational function field $K(t)$. The genus $g$ of
-$F/K$ equals the dimension over $K$ of the quotient
-$\mathcal{A}_F / (\mathcal{A}_F(0) + F)$, where $\mathcal{A}_F$ is the adele ring,
-$\mathcal{A}_F(0)$ the integral adeles, and $F$ is embedded in $\mathcal{A}_F$ by the algebra
-map of the $F$-algebra structure on the adeles (stated separately to be the principal
-embedding). See [Stichtenoth, Corollary 1.5.5].
-
-The dimension is the finite rank, taken to be $0$ if the quotient is infinite-dimensional.
-
-Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
-public theorem_wanted genus_eq [BundledFunctionField K F] :
-    ❰genus❱ = Module.finrank K
-      (Adele K F ⧸ integralAdele K F ⊔ (IsScalarTower.toAlgHom K F _).toLinearMap.range)
-
 /- Every function field of genus at least 2 (equivalently, every curve of geometric genus
 at least 2) over a number field has only finitely many rational points.
 Note: if K is not the full constant field of F/K then there are no rational points, because
@@ -132,7 +71,7 @@ has dimension $1$ over $K$.
 
 Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
 public theorem_wanted faltings [NumberField K] [BundledFunctionField K F] :
-    2 ≤ ❰genus❱ K F →
+    2 ≤ genus K F →
     {v : Place K F | Module.rank K (IsLocalRing.ResidueField v) = 1}.Finite
 
 end AlgebraicGeometry.Faltings
