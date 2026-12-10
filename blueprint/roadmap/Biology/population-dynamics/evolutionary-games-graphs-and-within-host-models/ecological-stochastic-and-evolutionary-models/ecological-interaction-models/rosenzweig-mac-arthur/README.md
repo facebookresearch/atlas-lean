@@ -11,5 +11,5 @@
 - [Break-even prey density](lam.md)
 - [Coexistence equilibrium](coexistence-eq.md)
 - [Case (i): predator extinction](tendsto-prey-only.md)
-- [Case (ii): stable coexistence below the Hopf threshold](tendsto-coexistence-eq.md)
+- [Case (ii): convergence to the coexistence equilibrium at or below the Hopf threshold](tendsto-coexistence-eq.md)
 - [Case (iii): paradox of enrichment and Cheng's unique limit cycle](unique-limit-cycle.md)
