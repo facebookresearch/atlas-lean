@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/PascalTheorem.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c4ca05eea178777aa7f230bbff7853bbb5713320a1d159f2accfb9c0bdc70c4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — factor repeated coordinate arguments in pascal_theorem (quality pass); no statement or docstring changes.", "upstream_commit": "a773aad984f6f88031a48029f9ca315c74e87d61", "upstream_sha256": "3b91e3028060b94b9e04fe60810fbff04f9dfda09cc274072ba12c6e10702c39"}
+  ]
+}
