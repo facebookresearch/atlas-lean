@@ -13,7 +13,7 @@ import MathlibExt.LinearAlgebra.Matrix.RankMinors
 /-! Tests for the rank of a matrix as the largest order of a nonzero minor, and for the generic
 rank of a polynomial matrix. -/
 
-namespace MathlibExtTest.RankMinors
+namespace MathlibExtTest.LinearAlgebra.Matrix.RankMinors
 
 open _root_.Matrix Polynomial
 
@@ -33,4 +33,4 @@ example : ∃ r : ℕ,
       {x : ℚ | ((!![X, 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℚ[X]).map (eval x)).rank < r}.Finite :=
   exists_rank_map_eval_le_and_finite _
 
-end MathlibExtTest.RankMinors
+end MathlibExtTest.LinearAlgebra.Matrix.RankMinors
