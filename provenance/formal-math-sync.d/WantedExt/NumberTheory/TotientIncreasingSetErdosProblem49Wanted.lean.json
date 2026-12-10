@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/TotientIncreasingSetErdosProblem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5aa91ad5b51c27263a1e7e1bf7ffa4060ee2f47151ac883ade3e1614b44a1060", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "176e879eda4a79a4d95d028d6f095c75dc47aa346b64bff1d7bc8dafbd46af99"}
+  ]
+}

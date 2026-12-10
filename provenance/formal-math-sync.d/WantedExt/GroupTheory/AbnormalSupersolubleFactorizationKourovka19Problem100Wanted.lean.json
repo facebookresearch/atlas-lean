@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AbnormalSupersolubleFactorizationKourovka19Problem100Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "510eae47b6795a9a90ee9cb886a80f41fa11619e97da5bc1e36bfe6c1dc06f23", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "6ca3094b7e56d3e1793d7c2afc1439d6c0848d688cfd5cb646cc87c603212c81"}
+  ]
+}

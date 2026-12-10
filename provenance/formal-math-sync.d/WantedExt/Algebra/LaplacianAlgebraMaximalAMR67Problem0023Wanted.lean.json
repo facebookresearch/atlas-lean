@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/LaplacianAlgebraMaximalAMR67Problem0023Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e0c93945c1f864e5a9b23a3658f158596cabb0567ea646ff9d4bffda628a5fb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "755e43d8e7ab6eee5d239e7646b878a3e201c37b720c91d0a63824407566430d"}
+  ]
+}

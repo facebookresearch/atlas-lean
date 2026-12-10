@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/DescartesNonrealization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2edbb0ab230291762c37e4d81c98fa41e46b2560394f7cb89a183be96ea558a9", "rationale": "Move the four predicates from WantedExt/Algebra/DescartesSignPatternRealizabilityAMR21Problem0012Wanted.lean without changing their definitions and replace the deferred result with a proof of the degree-nine counterexample. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a7cc858a28fec91b1cb97c42ba28ef244395c457253c14eb4627d975f0b2828", "rationale": "Moved `IsLocallyCyclicSubgroup`, `IsTorsionFreeSubgroup`, `productLocallyCyclicHasNormalSubgroup` from WantedExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.lean when `productLocallyCyclicHasNormalSubgroup_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

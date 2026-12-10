@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AmenableNotElementaryAmenableKourovka8Problem6Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "276a2388ef1029ceca2fdadc3422fcf1269188154dd0b9db12f908f9753fd938", "rationale": "Import the proved MathlibExt module providing the elementary amenability predicate. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "faffe2c8b44f2523449328460dc03860eb48e35590ed3ac74e651b5ca4d0babc"}
+  ]
+}

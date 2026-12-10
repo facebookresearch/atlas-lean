@@ -10,8 +10,10 @@ $$
 = \sum_{j \ge 0,\ mj \le n} j\, G(n - mj).
 $$
 
-The paper says $m \ge 0$; for $m = 0$ the right side diverges.
+## Remarks
+
+Ballantine states the identity for nonnegative integers $m$, $n$ and $r$ with $0 \le r < m$ (Theorem 10 (ii), p. 12, citing Merca's Corollaries 6.2 and 6.3), which forces $m \ge 1$; $r$ does not enter this identity. Her two sums run over all $j \ge 1$ and all $j \ge 0$; the statement keeps the terms whose arguments are nonnegative. She describes Garden of Eden partitions, introduced by Hopkins and Sellers, as the partitions $\lambda$ with all parts less than $\ell(\lambda) - 1$, hence those of rank at most $-2$ (p. 12).
 
 ## Sources
 
-- Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024), Article A15, Theorem 10 (ii).
+- Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024), Article A15, Section 1 (the definition of $s_m(n)$, p. 1) and Theorem 10 (ii), p. 12, https://math.colgate.edu/~integers/y15/y15.pdf.

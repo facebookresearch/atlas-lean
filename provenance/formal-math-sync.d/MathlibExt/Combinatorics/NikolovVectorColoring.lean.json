@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/NikolovVectorColoring.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ca1851ba3d4e274ea4c4683e881292ff8029ec6b474643e28a508261b78c095", "rationale": "Move the proposition and theorem from WantedExt/Combinatorics/KomlosDiscrepancyWanted.lean when the wanted statement was proved, preserving their full names and statements. Also: Prove Nikolov's bound on vector discrepancy as a corollary of the vector coloring bound. Also: give the docstring of `nikolov2013VectorColoringBound_holds` a neutral bold title naming the statement."}
+  ]
+}

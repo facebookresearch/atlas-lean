@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/RNTildeGroupNormalSubgroupKourovka8Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69f0f71edc3646cd434ec7ac4104a41a6bfd01da73b0a8f7d2ccfb280e038a0b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a71ec1f6b77ca1a1ed3a42d54ea4ae6375c4a762c60a0198a528c21aae6e320"}
+  ]
+}

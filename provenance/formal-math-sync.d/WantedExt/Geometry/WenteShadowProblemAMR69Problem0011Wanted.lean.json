@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/WenteShadowProblemAMR69Problem0011Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ca90f69b4308a891b65391f1571b8dce2c73bb0f2cb11809a08d54cbde3e8e8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f6ddb1ece2ad0d5ed325e2ef6f7efeecf16518b483e93168267504a6f592dd89"}
+  ]
+}

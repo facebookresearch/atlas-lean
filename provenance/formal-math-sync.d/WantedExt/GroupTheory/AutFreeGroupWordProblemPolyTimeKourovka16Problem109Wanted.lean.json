@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AutFreeGroupWordProblemPolyTimeKourovka16Problem109Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bdd75bbd2e174cda36f3dd5777893d37b2b122654f79c91c7106c5c2c930f5a7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9424861f0024745fa352775bb8cfd1200cde541a0002406958f73766bc7633d0"}
+  ]
+}

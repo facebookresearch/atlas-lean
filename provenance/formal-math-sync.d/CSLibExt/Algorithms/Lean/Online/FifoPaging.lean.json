@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Online/FifoPaging.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4732cdf7359ba3444225bac0e152b4018e1a66a1b77471ce950ace0ee8f656aa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964); promote the textbook Belady FIFO witness to a reusable theorem, without changing FIFO semantics. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "dbb899090535dab06a9a3555bc9df2dc1b19061d5a1a14e061e38ecf637762d9"}
+  ]
+}

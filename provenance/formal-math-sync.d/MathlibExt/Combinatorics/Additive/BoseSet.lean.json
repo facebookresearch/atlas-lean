@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/BoseSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae470b67e49ed5d8804ca4ff964241a595708e0f216c4f83a9e4be1884fae5f7", "rationale": "Move the Bose-set membership lemma and affine equivalence statement from WantedExt/Combinatorics/Additive/ThickBhSetsWanted.lean when proving the theorem, preserving their names and statements. The moved docstrings retain the source file’s pending editorial backport. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

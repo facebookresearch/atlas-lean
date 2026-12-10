@@ -1,0 +1,15 @@
+# Operations preserving convexity
+
+- [Affine Prod](affine-prod.md)
+- [Positivity Set](positivity-set.md)
+- [The positivity set is an interval](convex-positivity-set.md)
+- [The logarithm of a positive affine function is concave](concave-on-log-affine.md)
+- [The logarithm of a nonconstant positive affine function is strictly concave](strict-concave-on-log-affine.md)
+- [Log affine Prod](log-affine-prod.md)
+- [Affine Prod pos](affine-prod-pos.md)
+- [Log-concavity on the positivity set](concave-on-log-affine-prod.md)
+- [Strict log-concavity on the positivity set](strict-concave-on-log-affine-prod.md)
+- [Multiplicative log-concavity](affine-prod-rpow-mul-rpow-le.md)
+- [Continuous affine Prod](continuous-affine-prod.md)
+- [Every maximizer is a point of positivity](mem-positivity-set-of-is-max-on.md)
+- [Unique maximizer](exists-unique-is-max-on-affine-prod.md)

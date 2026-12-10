@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AmenableHilbertCompressionOWR3477Problem016Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5552037ac1acf020f5e86be984c54518e3fae31363b78cd9f3f01d83cd2a76fc", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6c504a8303b2219545ff6e9855c271497ba80b7fa220677ea40e46dd3acf7abf"}
+  ]
+}

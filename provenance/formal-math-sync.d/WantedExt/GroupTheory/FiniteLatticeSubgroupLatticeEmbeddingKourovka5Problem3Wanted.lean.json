@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FiniteLatticeSubgroupLatticeEmbeddingKourovka5Problem3Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ffd7bef197e426efbf64071d7bd8e0a5f33d36eeb21cf2490ddc3aed190af08d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "be15ba7362233dd7ac8fb693b4d5a2df61f8e99582e3e1b49a5f9b61982f5367"}
+  ]
+}

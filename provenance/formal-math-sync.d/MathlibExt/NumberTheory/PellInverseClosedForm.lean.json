@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PellInverseClosedForm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a915d19f7459366a757cc899c9d7939bf07ef15d610cb56a1a6c208a1ecf681", "rationale": "Moved the closed-form inverse from WantedExt/NumberTheory/PellRotatedSquareWanted.lean when the wanted statement was proved, preserving its full name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/PellRotatedSquareWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the inverse floor formula and move it here from WantedExt, preserving its full name, statement and docstring. Also: Share the conjugate-error estimate and prove the explicit count and classification of Pell solutions in a rotated square. Also: This revision restores the inverse-floor proof from main and keeps the conjugate-error estimate local to the new count proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

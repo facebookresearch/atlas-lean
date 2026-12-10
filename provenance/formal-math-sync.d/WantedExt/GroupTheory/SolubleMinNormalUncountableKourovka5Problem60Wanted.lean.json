@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SolubleMinNormalUncountableKourovka5Problem60Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b0e7af47d7996f5790aed7d50c65abf289b0fd894a3eed5e8e07c4f1a78ed057", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "40ea5615dc586d59679cde08a4727b6d6358ca84d4052e00ac9abf302a6314e0"}
+  ]
+}

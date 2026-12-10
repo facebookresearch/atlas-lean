@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/GcdSumMeanPow.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5243809196f71b08965305226e35c1dbaf680b0e897cbaef6523fbea3d088e9f", "rationale": "Moved from WantedExt/NumberTheory/GcdSumMomentsWanted.lean when the wanted statement was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/GcdSumMomentsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Use the shared mean gcd-sum formulas and prime-power summability criterion and credit Kiuchi and Tsuruta in the module documentation. Also: Stop opening the helper namespace `GcdSumMeanSquare`, since the shared mean gcd-sum formulas and the summability criterion now live in `MetaMathlibExt`. Also: Import the prime-power summability criterion from its own module, MathlibExt/NumberTheory/ArithmeticFunction/MultiplicativeSummable.lean. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

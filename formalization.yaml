@@ -6,8 +6,7 @@
 # Palomar's source types and classification codes.
 #
 # It describes the live ATLAS library: the root Lake package and its libraries.
-# The archived first release in v1/ and the developments in Atlas/ are outside
-# the root build. Counts and versions are left out on purpose: the library
+# The archived first release in v1/ is outside the root build. Counts and versions are left out on purpose: the library
 # changes daily, and the source tree, lean-toolchain, lake-manifest.json and CI
 # already record them.
 
@@ -191,17 +190,32 @@ related_formalizations:
       reasons for divergences; provenance/README.md describes the scheme. Code
       provenance and the available author credits are recorded across that
       manifest and the files' headers and module documentation.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/main/Atlas/StatisticalMechanics"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d/Atlas/StatisticalMechanics"
     relationship: "adapts"
     note: >-
       The Kingman, percolation-sharpness and Ising-sharpness results, with the
       modules they depend on, were ported from this archived development to the
-      root libraries; its MIGRATED.md maps the ported source files to their
-      root modules.
+      root libraries; docs/provenance/statistical-mechanics-migration.md maps
+      the ported source files to their root modules.
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/257af1d307d1ca9a6b5fe7c96b20d70592305014/Atlas/CPythonListsort"
+    relationship: "adapts"
+    note: >-
+      The CPython listsort development (safety, functional correctness and the
+      PowerSort merge-cost bound of the list sort of a pinned CPython commit)
+      was ported from this archived development to CSLibExt;
+      docs/provenance/cpython-listsort-migration.md maps the ported source
+      files to their root modules.
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/58bec24aac8a2424ce558edca81652a2ccb07fd0/Atlas/CDISProbability"
+    relationship: "adapts"
+    note: >-
+      The CDIS probability development (statements of the probability chapters
+      of the Mines Paris course CDIS) was ported from this archived development
+      to MathlibExt; docs/provenance/cdis-probability-migration.md maps the
+      ported source files to their root modules.
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      Lake dependency. MathlibExt extends Mathlib; BACKPORTS.md records the
+      Lake dependency. MathlibExt extends Mathlib; MathlibExt/BACKPORTS.md lists the
       Mathlib-derived code it maintains.
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
@@ -231,8 +245,7 @@ status:
     conjectures (the abc conjecture, for example), as Batteries'
     theorem_wanted, def_wanted and instance_wanted placeholders: they neither
     prove nor assume their statements and add no axiom or sorry. The archived
-    v1/ release and the Atlas/ developments are outside the root build and
-    outside these counts.
+    v1/ release is outside the root build and outside these counts.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -335,11 +348,12 @@ review:
     - "The code owners in .github/CODEOWNERS, for changes to the wiki"
   notes: >-
     Pull requests from the repository's members and trusted contributors get an
-    automated Codex review against REVIEWING.md, and in practice most are merged
-    once it approves and the required CI checks pass: the Lean build with its
-    axiom audit and library policy, repository integrity, source diagnostics and
-    the pin guard. Wiki changes normally need a code owner's approval;
-    CONTRIBUTING.md describes the exception for sync-generated changes.
+    automated Codex review against docs/contributing/reviewing.md and the
+    atlas-review-pr skill, and in practice most are merged once it approves and
+    the required CI checks pass: the Lean build with its axiom audit and library
+    policy, repository integrity, source diagnostics and the pin guard. Wiki
+    changes normally need a code owner's approval; CONTRIBUTING.md describes the
+    exception for sync-generated changes.
     Maintainers review some pull requests themselves, but there is no
     systematic human review of the mathematics.
 

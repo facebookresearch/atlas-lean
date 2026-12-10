@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ForbiddenIntersectionErdosProblem703.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "868daf60de26aa082c47a1969ae66d0549d429b026b511b132c4966ca2bf07e2", "rationale": "Moved from WantedExt/Combinatorics/ForbiddenIntersectionErdosProblem703Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ForbiddenIntersectionErdosProblem703Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/OffDiagonalVanDerWaerdenGrowthAIMCombinatoricsProblem90Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95ac046715a46e68852ff1d67a024b8a2296a51c3a8d5cc3327c8cae0eb2ad55", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5fbb84a2c22e5b6edbe76e75471215132e16fcb162bdc945433e20116cffa52d"}
+  ]
+}

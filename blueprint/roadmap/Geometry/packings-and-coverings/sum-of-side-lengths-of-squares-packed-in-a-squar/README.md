@@ -1,0 +1,15 @@
+# Sum of side lengths of squares packed in a square
+
+- [Closed rotated square in the plane](rotated-square.md)
+- [Unit square](../../../Probability/high-dimensional-probability/beardwood-halton-hammersley-theorem/unit-square.md)
+- [Erdős problem 106: $k^2 + 1$ squares in a unit square](square-packing-conjecture.md)
+- [Sq](sq.md)
+- [Hi](hi.md)
+- [Lo](lo.md)
+- [Dirs](dirs.md)
+- [Sep](sep.md)
+- [Inside](inside.md)
+- [Data](data.md)
+- [Real](real.md)
+- [Θ0](0.md)
+- [Angle](angle.md)

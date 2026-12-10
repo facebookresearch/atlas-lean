@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26301ed5de9abe4ec471275d8aa2ceb89b982f59e3e7d86d3b6556707e0d6dff", "rationale": "Also: Move the proved `abundantNonCoveringNumbers_holds` to MathlibExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277.lean and re-export it here.", "upstream_sha256": "0ad139f99c6624f98dbf25c35d8b8ffec01711ba0e8aa521ae2154496e415904"}
+  ]
+}

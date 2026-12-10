@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/InfiniteIndexMaximalSubgroupSLZKourovka2Problem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0da2ecd6e36b88da67ed7835815779ce124ab3d91865d9cd66d4c2137d83912", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2fdfc80a9e725eb8a7c0b7af9a282cb0bb8b8e9de5a1db37009add8e43e4957e"}
+  ]
+}

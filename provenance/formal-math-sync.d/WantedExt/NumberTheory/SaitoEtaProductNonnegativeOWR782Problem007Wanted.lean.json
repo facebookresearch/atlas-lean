@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SaitoEtaProductNonnegativeOWR782Problem007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8aa0f64f0f3a77cab3b9ac2db1c8ecce2411c371b6b8a6a806f575971ba42a67", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "02be62fb0b2d7c2aa3bd10529203db73a6cc94d68737b85793a4f8ead14991a7"}
+  ]
+}

@@ -1,5 +1,10 @@
 # Haldane's survival probability of a beneficial mutation
 
+- [Model](model.md)
+- [Mutant Birth Rate](mutant-birth-rate.md)
+- [Rho](rho.md)
+- [Fixation Prob](fixation-prob.md)
+- [Fixation probability of a mutant under time-varying birth and death rates](fixation-prob-spec.md)
 - [Generating function of the Poisson distribution](pgf-poisson-measure.md)
 - [Mean of the Poisson distribution](mean-poisson-measure.md)
 - [Haldane's survival probability of a mutant](survival-prob.md)
@@ -8,3 +13,11 @@
 - [Survival probability is less than one](survival-prob-lt-one.md)
 - [Nonnegativity of the survival probability](survival-prob-nonneg.md)
 - [Haldane's approximation $\pi(s) \approx 2s$](tendsto-survival-prob-div.md)
+- [Serial-transfer model of the Lenski experiment](serial-transfer-model-of-the-lenski-experiment/README.md)
+- [Adaptation with dormancy in seasonal environments](adaptation-with-dormancy-in-seasonal-environments/README.md)
+- [Adaptive dynamics in periodically changing environments](adaptive-dynamics-in-periodically-changing-environments/README.md)
+- [Fixation under skewed offspring distributions](fixation-under-skewed-offspring-distributions/README.md)
+- [Sequential fixation of beneficial mutations](sequential-fixation-of-beneficial-mutations/README.md)
+- [Finite-horizon survival in Galton–Watson processes](finite-horizon-survival-in-galton-watson-processes/README.md)
+- [Haldane's formula in Cannings models](haldane-s-formula-in-cannings-models/README.md)
+- [Evolutionary rescue in a deteriorating environment](evolutionary-rescue-in-a-deteriorating-environment/README.md)

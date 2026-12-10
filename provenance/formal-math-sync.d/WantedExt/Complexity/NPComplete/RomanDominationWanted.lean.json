@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/RomanDominationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c691b7bf70adb0a8c9cfe9a35ff6e448cce6da9f47b1bfee2f070c728155634b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `RomanDominationInstance`, `Graph`, `WellFormed`, `RomanDominationFeasible`, `romanDominationDec` to CSLibExt/Complexity/NPComplete/RomanDominationDefs.lean and import them here.", "upstream_commit": "e04ea4e44c3dfacd7321e63aead3270075c28cc6", "upstream_sha256": "11784b2aaca80df8c93529e17f15004229e65f67e00771c308522970050dcdb2"}
+  ]
+}

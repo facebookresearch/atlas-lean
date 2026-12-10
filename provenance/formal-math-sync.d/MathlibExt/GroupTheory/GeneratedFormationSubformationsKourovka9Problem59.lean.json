@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/GeneratedFormationSubformationsKourovka9Problem59.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "ec11e6449df61dccdab13e1446080a3a92ded1127a1358bb49d92f89240b8ffc", "rationale": "Moved from WantedExt/GroupTheory/GeneratedFormationSubformationsKourovka9Problem59Wanted.lean when the wanted statement was proved; same names and statements. Also: At a review request, the module documentation now distinguishes Kourovka Problem 9.59, about finite groups, from Problem 16.31, about groups with a composition series, and says that the proof uses the finite-group specialization of 16.31. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

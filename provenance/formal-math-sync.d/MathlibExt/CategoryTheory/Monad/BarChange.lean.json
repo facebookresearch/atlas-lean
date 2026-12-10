@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monad/BarChange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4b9b3a22da3322886e18042f1f5b2f2a2543952528dd6d2774ddcfd19b7ea422", "rationale": "Atlas adaptation of the general monad-change two-sided bar API: the Meta header retains the actual author attribution, which names @toskua and a second author; declaration documentation identifies the bar triples and component maps. This repair reuses canonical functor whiskering, NatTrans naturality, module-isomorphism bar transport and removes unused duplicate component lemmas. Lean 4.36 public-API compatibility and the original source origin are preserved; no NOTICE file-list attribution is claimed. Documentation is contiguous with each declaration, without doc/declaration blank lines.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "717f8c67f41c4a2e49949918907f584e5a42bfeaa9a340679c8fdd2108659075"}
+  ]
+}

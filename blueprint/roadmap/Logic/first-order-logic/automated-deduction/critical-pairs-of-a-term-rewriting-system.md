@@ -5,16 +5,12 @@ Let $l_1 \to r_1$ and $l_2 \to r_2$ be rules of a term rewriting system, renamed
 ## Depends on
 
 - [Term rewriting systems](term-rewriting-systems.md)
+- [Most general unifier](../first-order-unification/is-mgu.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Proof depends on
 
-- [Unification returns a most general unifier](../first-order-unification/is-mgu-unify.md)
-
-## Expansion
-
-This page becomes ready once these prerequisites are stated:
-
-- N-ary ranked-signature adapter for curried unification (proof prerequisite)
+None.
 
 ## Sources
 

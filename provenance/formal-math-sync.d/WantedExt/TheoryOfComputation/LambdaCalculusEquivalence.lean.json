@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7950829757d2e04d7145f73d8e1db486ba906fb1fecadbf652d3ce6cd0837a56", "rationale": "ATLAS-side edit not in formal-math: remove review-process wording from comments and docstrings (comment-only)", "upstream_sha256": "682e0e523dc05cd616594557860f833eee861635c2f9f82c5adbff5df09d375d"}
+  ]
+}

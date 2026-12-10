@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/DilatedMultiplesPositiveMeasureErdosProblem1197Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d1e992ee5eb6b907da93f9749a4526414b9228bad2d84e5cb62b7a3dec42686", "rationale": "ATLAS-side docstring edit not in formal-math: the module note no longer calls the counterexample open and explains why no set containing an interval can be a counterexample, and the resolution docstring describes what the counterexample achieves (infinitely many n with n x outside r E for every r), not only the case r = 1. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "78d73c9bd7e01b94c9d2d4e175f84e22bd7a92576a46c0b93e77ebca7c6c0798"}
+  ]
+}

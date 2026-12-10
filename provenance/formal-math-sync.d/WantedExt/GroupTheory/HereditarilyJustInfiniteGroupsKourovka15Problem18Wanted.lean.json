@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/HereditarilyJustInfiniteGroupsKourovka15Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "003b4ad930c347be0070a4210ea7d1291ccb23b3a33ef83a801a0aa97549d64e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "65d21e4badea0965a2cb3bb6dce392a59507d618f0ab12fb114c72117a9ccfba"}
+  ]
+}

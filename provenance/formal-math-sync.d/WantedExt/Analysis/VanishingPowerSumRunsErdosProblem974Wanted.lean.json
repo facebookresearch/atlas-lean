@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/VanishingPowerSumRunsErdosProblem974Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7cdd864834110277367bf3c98164137e110e414d0aee770c3b19a1f6d5a8540", "rationale": "ATLAS-side docstring edit not in formal-math: the IsTuranConfiguration docstring calls the configuration one on the unit circle and needs n > 0 for its element count, the problem docstring counts the n + 1 numbers consistently, and the resolution docstring derives the statement without distinctness from Tijdeman's published distinct case, crediting Tijdeman for distinct z_i. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3486207839f0af76d3dd951f9c963696e4a2ec93324087f1c015d4b61d80387f"}
+  ]
+}

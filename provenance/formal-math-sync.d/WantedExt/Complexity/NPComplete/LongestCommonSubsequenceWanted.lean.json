@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/LongestCommonSubsequenceWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b901c5cf684098042e06fd3455dff33003bfa0a3699fffc521b47c64d2dc8f79", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the proved `longestCommonSubsequence_mem_NP` to CSLibExt/Complexity/NPComplete/LongestCommonSubsequenceLongestCommonSubsequenceMemNP.lean and re-export it here.", "upstream_commit": "d357ed0ce076b046f9ec7e3bb57ad2a005a41fa9", "upstream_sha256": "fed8fc87292edc9cd43c19f9c2d0ffd9c577b3277679381d9c4f6912236456c1"}
+  ]
+}
