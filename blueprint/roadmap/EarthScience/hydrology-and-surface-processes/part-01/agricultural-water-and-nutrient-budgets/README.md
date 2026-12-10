@@ -1,6 +1,6 @@
 # Agricultural water and nutrient budgets
 
-A field-scale route from measured soil water to resource accounts, feasible storage and the limits of crop-yield inference. The [undergraduate course guide](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/agricultural-environmental-systems-undergraduate.md) maps outcomes to public curricula and records evidence and status separately from these articles.
+A field-scale route from measured soil water to resource accounts, feasible storage and the limits of crop-yield inference. The [undergraduate course guide](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/agricultural-environmental-systems-undergraduate.md) maps outcomes to public curricula and records evidence and status separately from these articles.
 
 ## Undergraduate reading route
 

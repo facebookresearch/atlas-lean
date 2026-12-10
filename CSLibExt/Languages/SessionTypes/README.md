@@ -16,8 +16,7 @@ The figure itself was read from the PDF, not reconstructed from search snippets.
 The typing development (`Basic`, `Communication`, `Progress`) is a project-authored,
 restricted and sort-erased model of that binary-session discipline. It is **not a
 formalization of the entire paper**, nor is equivalence between its typing derivations
-and `HasType` proved. The type-level `Branching` module is described in the last
-section.
+and `HasType` proved.
 
 ## Protocol constructors and duality
 
@@ -30,8 +29,8 @@ The manuscript's co-type swaps sending and receiving while fixing `1`.
 
 The source also includes selection/branching, recursive types and separate
 channel-passing types. `SessionType` represents none of them. The finite labelled
-choices of Definition 5.1 are represented separately in `Branching.lean` (see the
-last section); recursion and channel passing are represented in neither module.
+choices of Definition 5.1 are represented separately in `Branching.lean`;
+recursion and channel passing are represented in neither module.
 In particular, `end` is not the source's `⊥`, which records a channel already
 composed with its peer and has no co-type. There is no session subtyping relation
 in this development.
@@ -43,7 +42,7 @@ a finite partial sorting `Γ` for shared names/data variables, and a finite
 partial channel typing `Δ`. Our judgment is `HasType n Γ p`. Our `Γ` is the
 **linear channel bookkeeping**, not the source's sorting with the same letter.
 `n` records only the number of in-scope input variables. Scope checking is not
-payload sort checking. All three constructors have the following correspondence:
+payload sort checking.
 
 - **`HasType.nil` and Figure 1 `[Inact]`:** the source types inaction when
   the range of `Δ` contains only `1` and `⊥`. Here every entry of the total
@@ -113,7 +112,7 @@ cyclic-wait consumer shows why local duality alone is insufficient, including
 absence of every π reduction via the shared unguarded-output invariant.
 `finite_completion` constructs a finite path for isolated finite sessions;
 it says neither that arbitrary π processes normalize nor that recursive
-sessions terminate. All source rules omitted above remain outside this result.
+sessions terminate.
 
 ## Labelled branching types (`Branching.lean`)
 

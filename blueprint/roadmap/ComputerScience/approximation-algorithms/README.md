@@ -40,4 +40,4 @@ Polynomial-time algorithms with proved approximation ratios for NP-hard optimiza
 
 ## Further reading
 
-- [Algorithms for EconCS: approximation, randomization and complexity](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/algorithms-for-econcs/README.md), a fifteen-week course that uses these pages with worked proofs and exercises
+- [Algorithms for EconCS: approximation, randomization and complexity](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/algorithms-for-econcs/README.md), a fifteen-week course that uses these pages with worked proofs and exercises
