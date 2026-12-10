@@ -55,10 +55,11 @@ convex in the player's own action, and their Lemma 1, citing Facchinei and Pang 
 1.4.2) without proof, states that for a monotone game `z*` is a Nash equilibrium if and only if
 `⟨F(z*), z* - z⟩ ≤ 0` for every joint action `z`.
 
-Here the players form any finite type, the action spaces are any real Hilbert spaces (`ℝ^{n_i}`
-with its dot product is one), and the costs are defined on the whole product `∀ i, E i`; the
-definitions only look at their values and partial derivatives at joint actions. The gradient of a
-cost in a player's own action is taken to be `0` where that cost is not differentiable in it.
+Here the players form any finite type and their action spaces are real Hilbert spaces. Costs and
+`gradientOperator` are defined on the whole product. The monotonicity, smoothness and equilibrium
+predicates test feasible profiles; `IsContinuousGame` requires each cost to be continuously
+differentiable on the whole product. An own-action gradient is zero where its section is not
+differentiable.
 `IsContinuousGame` follows the page rather than the source: besides allowing more general spaces,
 it asks for nonempty compact action sets, continuously differentiable costs and convexity of each
 cost in the player's own action, where the source asks for closed convex action sets and nothing
@@ -193,17 +194,17 @@ private theorem inner_gradientOperator_update (f : ι → (∀ i, E i) → ℝ) 
     simp [PiLp.sub_apply, Function.update_of_ne hj]
   · simp
 
-/-- **Nash equilibria are the solutions of the variational inequality.** Let the action sets
-`X i` be convex, and at the joint action `x` let every cost `a ↦ f i (x with x i replaced by a)`
-be convex on `X i` and differentiable at `x i`. Then `x` is a Nash equilibrium if and only if
-`0 ≤ ⟪F x, y - x⟫` for every joint action `y`, where `F` is the gradient operator.
+/-- **Nash equilibria and the variational inequality.** Consider finitely many players with convex
+action sets $X_i$ in real Hilbert spaces and costs $f_i$ on the ambient product. Fix a profile
+$x$. With the other actions fixed at $x_{-i}$, suppose each cost is convex on $X_i$ and
+differentiable at $x_i$. Then $x$ is a Nash equilibrium if and only if it is feasible and
+$\langle F(x), y-x\rangle \ge 0$ for every feasible profile $y$. Here $F$ collects the players'
+own-action gradients, and the pairing is the sum of the players' inner products.
 
-Source's version: Cai, Oikonomou and Zheng state the equivalence for monotone games with closed
-convex action sets in `ℝ^{n_i}`, citing Facchinei and Pang (Proposition 1.4.2), with no further
-hypotheses and no proof (in the full version it is recalled without citation).
-
-Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, Section 2, Lemma 1 (full version
-arXiv:2204.09228v3, Appendix A, "Equilibria of Monotone Games"). -/
+Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, §2, Lemma 1, citing Facchinei and Pang,
+Proposition 1.4.2, for monotone games on closed convex Euclidean action sets. The version for
+real Hilbert action spaces under own-action convexity and differentiability at the profile,
+without assuming monotonicity, is derived here. -/
 theorem isNashEquilibrium_iff_solvesVariationalInequality {X : ∀ i, Set (E i)}
     {f : ι → (∀ i, E i) → ℝ} {x : ∀ i, E i}
     (hcvx : ∀ i, ConvexOn ℝ (X i) fun a => f i (Function.update x i a))
@@ -239,19 +240,17 @@ section ZeroSum
 variable {E : Fin 2 → Type*} [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
   [∀ i, CompleteSpace (E i)]
 
-/-- **Two-player zero-sum games with a convex-concave payoff are monotone.** Let two players
-`0` and `1` have action sets `X 0` and `X 1` and costs `f 0` and `f 1 = -f 0`. If at every joint
-action `z`, with `z 0 ∈ X 0` and `z 1 ∈ X 1`, the payoff `f 0` is convex on `X 0` and
-differentiable at `z 0` in player `0`'s action, and concave on `X 1` and differentiable at `z 1`
-in player `1`'s action, then the game is monotone.
+/-- **Monotonicity of a two-player zero-sum game.** Let the players have action sets $X$ and $Y$
+in real Hilbert spaces, and opposite costs $g$ and $-g$ on the ambient product. At each feasible
+profile $(x,y)$, suppose $g(\cdot,y)$ is convex on $X$ and differentiable at $x$, and
+$g(x,\cdot)$ is concave on $Y$ and differentiable at $y$. Then the game is monotone: for all
+feasible profiles $z,w$, $\langle F(z)-F(w), z-w\rangle \ge 0$, where $F$ collects the two
+players' own-action cost gradients.
 
-Source's version: for closed convex sets `X 0` and `X 1` in `ℝ^n` and a smooth `f` convex in `x`
-and concave in `y`, Cai, Oikonomou and Zheng state, citing Facchinei and Pang (2007), that
-`F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` is monotone.
-
-Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, numbering of its full version
-arXiv:2204.09228v3 (the version read for this statement), Appendix A ("Min-Max Saddle
-Points"). -/
+Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, supplementary material, Appendix D,
+“Min-Max Saddle Points”, citing Facchinei and Pang (2007), for a smooth convex-concave payoff
+on closed convex Euclidean sets. Monotonicity for real Hilbert action spaces under the stated
+partial differentiability assumptions is derived here. -/
 theorem isMonotone_of_zeroSum {X : ∀ i, Set (E i)} {f : Fin 2 → (∀ i, E i) → ℝ}
     (hzs : ∀ z, f 1 z = -f 0 z)
     (hconv : ∀ z ∈ univ.pi X, ConvexOn ℝ (X 0) fun a => f 0 (Function.update z 0 a))
