@@ -496,7 +496,8 @@ private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωh
     (Population.posterior_integrableOn p.women hθ) (integrableOn_acceptance' _ _ W hy hθ)
     (integrableOn_const measure_Icc_lt_top.ne)
     (((div_one_sub_continuous β).continuousOn.mul
-      (Population.posterior_continuousOn p.women hθ)).integrableOn_compact (Population.types_compact p.women))
+      (Population.posterior_continuousOn p.women hθ)).integrableOn_compact
+        (Population.types_compact p.women))
     (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
     (integrableOn_acceptance _ _ W hy hθ (div_one_sub_continuous β).continuousOn)
     ((Population.posterior_integrableOn p.women hθ).congr_fun (fun x _ => (mul_one _).symm)
@@ -570,7 +571,8 @@ theorem Population.integral_marginal (P : Population) : ∫ s in P.signals, P.ma
   have hint : Integrable (Function.uncurry fun s x => P.signalDensity s x * P.density x)
       ((volume.restrict P.signals).prod (volume.restrict P.types)) := by
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
-    exact hcont.integrableOn_compact ((Population.signals_compact P).prod (Population.types_compact P))
+    exact hcont.integrableOn_compact
+      ((Population.signals_compact P).prod (Population.types_compact P))
   unfold Population.marginal
   rw [integral_integral_swap hint]
   calc ∫ x in P.types, ∫ s in P.signals, P.signalDensity s x * P.density x
