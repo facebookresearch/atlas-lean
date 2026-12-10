@@ -1,12 +1,16 @@
 # Order of a product of formal power series
 
-Let $A$ be a semiring with identity in which $ab=0$ implies $a=0$ or $b=0$. For any $f,g\in A[[X]]$,
+Let $A$ be a commutative integral domain, and let $f$ and $g$ be nonzero elements of $A[[X]]$. Then
 
 $$
 \operatorname{ord}(fg)=\operatorname{ord}(f)+\operatorname{ord}(g).
 $$
 
-Here the order records the first nonzero coefficient index, or $\infty$ for the zero series, and addition with $\infty$ gives $\infty$. Commutativity of multiplication in $A$ is not assumed.
+Here the order of a nonzero series is the index of its first nonzero coefficient.
+
+## Remarks
+
+The pinned [PowerSeries.order_mul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Order.lean#L388 "PowerSeries.order_mul") allows both factors to be zero or nonzero over a unital semiring without zero divisors. Multiplication need not commute; zero has infinite order, with infinity absorbing for addition.
 
 ## Sources
 

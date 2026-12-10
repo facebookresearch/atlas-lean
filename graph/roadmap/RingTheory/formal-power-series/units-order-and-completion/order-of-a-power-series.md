@@ -1,10 +1,14 @@
 # Order of a formal power series
 
-For a semiring $A$ with identity and a series $f=\sum_{i\geq 0}a_i X^i\in A[[X]]$, the *order* of $f$ takes values in $\mathbb N\cup\{\infty\}$. If $f=0$, set $\operatorname{ord}(f)=\infty$; otherwise set
+For a field $A$ and a series $f=\sum_{i\geq 0}a_i X^i\in A[[X]]$, the *order* of $f$ takes values in $\mathbb N\cup\{\infty\}$. If $f=0$, set $\operatorname{ord}(f)=\infty$; otherwise set
 
 $$
 \operatorname{ord}(f)=\min\{i\geq 0:a_i\ne 0\}.
 $$
+
+## Remarks
+
+The same definition applies over any unital semiring in the pinned [PowerSeries.order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Order.lean#L49 "PowerSeries.order").
 
 ## Sources
 
