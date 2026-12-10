@@ -149,17 +149,10 @@ private lemma cholesky_unique {R S : Matrix (Fin n) (Fin n) ℝ}
   rw [← hQR, ← hdiag, show Q.diag = (fun _ => (1 : ℝ)) from funext hq,
     diagonal_one, Matrix.one_mul]
 
-/-- **Existence and uniqueness of the real Cholesky factorization.** Let $A$ be a real
-$n \times n$ matrix. If $A$ is positive definite, that is, symmetric with $x^{\mathsf T}Ax > 0$
-for every nonzero $x \in \mathbb{R}^n$, then exactly one real upper triangular $n \times n$
-matrix $R$ with positive diagonal entries satisfies $R^{\mathsf T}R = A$. Conversely, for every
-real upper triangular $n \times n$ matrix $T$ with nonzero diagonal entries, the matrix
-$T^{\mathsf T}T$ is positive definite.
-
-Existence and uniqueness: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 7.63
-(p. 267), stated there over $\mathbb{R}$ and $\mathbb{C}$; existence also T. A. Driscoll and
-R. J. Braun, *Fundamentals of Numerical Computation*, Theorem 2.9.3. The converse is derived
-here. -/
+/-- **Existence and uniqueness of the real Cholesky factorization.** A real positive definite
+matrix `A` has exactly one upper triangular factor `R` with positive diagonal entries and
+$R^{\mathsf T}R=A$. Conversely, every real upper triangular matrix `T` with nonzero diagonal
+entries has a positive definite Gram matrix $T^{\mathsf T}T$. -/
 lemma cholesky_factorization (A : Matrix (Fin n) (Fin n) ℝ) :
     (A.PosDef → ∃! R : Matrix (Fin n) (Fin n) ℝ,
       R.IsUpperTriangular ∧ (∀ i, 0 < R i i) ∧ Rᵀ * R = A) ∧
