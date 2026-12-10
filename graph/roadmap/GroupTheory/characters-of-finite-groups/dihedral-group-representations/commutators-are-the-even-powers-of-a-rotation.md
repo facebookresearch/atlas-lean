@@ -1,6 +1,6 @@
 # Commutators in a dihedral group
 
-Let $D_n$ be the dihedral group of order $2n$, with $n\ge3$ and generating rotation $r$. Its commutator subgroup is $\langle r^2\rangle$. In fact, the set of single commutators is this entire subgroup:
+Let $D_n$ be the dihedral group of order $2n$, with $n\ge3$. Write $r$ for the counterclockwise rotation through $2\pi/n$. Its commutator subgroup is $\langle r^2\rangle$. In fact, the set of single commutators is this entire subgroup:
 
 $$
 \{xyx^{-1}y^{-1}:x,y\in D_n\}=\langle r^2\rangle.
@@ -18,5 +18,5 @@ $$
 
 ## Sources
 
-- K. Conrad, [*Dihedral groups*](https://kconrad.math.uconn.edu/blurbs/grouptheory/dihedral.pdf), August 2023 PDF, Appendix A, Theorem A.1 and proof, pp. 8–9.
+- K. Conrad, [*Dihedral groups*](https://kconrad.math.uconn.edu/blurbs/grouptheory/dihedral.pdf), August 2023 PDF, §2, p. 3 (generators); Appendix A, Theorem A.1 and proof, pp. 8–9.
 - K. Conrad, [*Dihedral groups II*](https://kconrad.math.uconn.edu/blurbs/grouptheory/dihedral2.pdf), July 2025 PDF, §2, Example 2.5, p. 6.

@@ -6,7 +6,7 @@ Here $D_n$ denotes the group of order $2n$ for $n\ge3$, not a group of order $n$
 
 - [Conjugacy classes in a dihedral group with odd rotation order](conjugacy-classes-odd-rotation-order.md)
 - [Conjugacy classes in a dihedral group with even rotation order](conjugacy-classes-even-rotation-order.md)
-- [Trivial center of a dihedral group with odd rotation order](center-odd-rotation-order.md)
+- [Trivial center for odd rotation order](odd-center/README.md)
 - [Center of a finite dihedral group with even rotation order](center-even-rotation-order.md)
 - [Commutators in a dihedral group](commutators-are-the-even-powers-of-a-rotation.md)
 - [Abelianization of a finite dihedral group](abelianization-by-parity.md)
@@ -14,6 +14,6 @@ Here $D_n$ denotes the group of order $2n$ for $n\ge3$, not a group of order $n$
 ## Complex representations and their characters
 
 - [One-dimensional complex representations of a dihedral group](one-dimensional-complex-representations.md)
-- [Two-dimensional complex representations of a dihedral group](two-dimensional-complex-representations.md)
+- [Two-dimensional irreducible complex representations of a dihedral group](two-dimensional-complex-representations.md)
 - [Character table of a dihedral group with odd rotation order](character-table-odd-rotation-order.md)
 - [Character table of a dihedral group with even rotation order](character-table-even-rotation-order.md)
