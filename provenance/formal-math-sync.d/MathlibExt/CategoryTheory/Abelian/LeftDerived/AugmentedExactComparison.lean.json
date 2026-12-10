@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AugmentedExactComparison.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01bfb94d5ce38571f7699214daadc3397e6f424d61fcfaf78a3beec12ea1104f", "rationale": "Import the augmented exact comparison API with Atlas documentation; rely on the native homology-functor reducibility instead of a redundant local attribute. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving all noncomment tokens, resolution maps, proof bodies, hypotheses and independent universes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "5e742947a2725043b2624c12badc80791f1ba35dca52b768a60178a2cbb223a5"}
-  ]
-}

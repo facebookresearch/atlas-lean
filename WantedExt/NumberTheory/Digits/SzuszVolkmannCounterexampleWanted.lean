@@ -25,33 +25,16 @@ The definitions and the other proved statements are in
 module also imports; `MetaMathlibExt.campbellH1_sum_and_y_relations` is proved in
 `MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleCampbellH1SumAndYRelations`, which this
 module also imports. The decimal nonnormality theorem is re-exported from
-`MathlibExt.NumberTheory.Digits.CampbellNonnormality`.
+`MathlibExt.NumberTheory.Digits.CampbellNonnormality`. This module re-exports the proved statement
+`MetaMathlibExt.tendsto_log_deriv_campbellF_div_log`, and any definitions that moved with it, from
+`MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogDerivCampbellFDivLog`, along
+with its other imports.
 -/
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import MathlibExt.NumberTheory.Digits.CampbellNonnormality
 public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexample
 public import MathlibExt.NumberTheory.NormalNumber
 public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogCampbellFDivLog
 public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleCampbellH1SumAndYRelations
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Growth exponent of the derivative of Campbell's interpolation.** For Campbell's
-interpolation $f$, $\log f'(x) / \log x \to 1$ as $x \to \infty$ over the reals; that is,
-$\eta(f') = 1$, where $\eta(h) = \lim_{x \to \infty} \log h(x) / \log x$. Here $f'(x)$ is taken
-to be $0$ at any point where $f$ is not differentiable, and $\log 0 = 0$.
-
-Source: John M. Campbell, *A Counterexample to a Purported Construction of Normal Numbers*,
-Journal of Integer Sequences 29 (2026), Article 26.3.4, Lemma 7
-(`jis-2026-26.3.4-lem-7`). -/
-public theorem_wanted tendsto_log_deriv_campbellF_div_log :
-    Filter.Tendsto (fun x => Real.log (deriv campbellF x) / Real.log x) Filter.atTop (nhds 1)
-
-end
-
-end MetaMathlibExt
+public import MathlibExt.NumberTheory.Digits.SzuszVolkmannCounterexampleTendstoLogDerivCampbellFDivLog

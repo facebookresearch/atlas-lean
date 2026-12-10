@@ -31,7 +31,8 @@ such that `π(H) = π(G)` (`π` the set of prime divisors of the order)?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.64 (V. S.
-Monakhov). UnsolvedMath record UM-00700756 (`KOU-11.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Monakhov). UnsolvedMath record UM-00700756 (`KOU-11.64`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Finitely many" up to isomorphism is stated as a bound on `|G|`. "Different from alternating
 groups" excludes every `G` isomorphic to some `Alt(n)`. `π(X)` is `(Nat.card X).primeFactors`.

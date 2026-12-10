@@ -42,10 +42,8 @@ private lemma idRaw_summable (s : ℂ) (hs : 2 < s.re) : LSeriesSummable idRaw s
   rw [idRaw_apply, Complex.norm_natCast, h2, Real.rpow_one, one_mul]
 
 private lemma phiRaw_summable (s : ℂ) (hs : 2 < s.re) : LSeriesSummable phiRaw s := by
-  apply LSeriesSummable_of_le_const_mul_rpow (x := 2) hs
-  refine ⟨1, fun n hn => ?_⟩
-  have h2 : (2 : ℝ) - 1 = 1 := by norm_num
-  rw [phiRaw_apply, Complex.norm_natCast, h2, Real.rpow_one, one_mul]
+  refine (idRaw_summable s hs).norm.of_norm_bounded fun n => LSeries.norm_term_le s ?_
+  rw [phiRaw_apply, idRaw_apply, Complex.norm_natCast, Complex.norm_natCast]
   exact_mod_cast Nat.totient_le n
 
 private lemma L_idRaw (s : ℂ) (hs : 2 < s.re) :
@@ -70,48 +68,32 @@ private lemma L_idRaw (s : ℂ) (hs : 2 < s.re) :
     rw [hcs, div_eq_mul_inv, one_div, mul_inv_rev, ← mul_assoc,
       mul_inv_cancel₀ hx, one_mul]
 
+/-- The Dirichlet convolution of `f` and `g` at `n` is the sum of `f d * g (n / d)` over
+`d ∈ n.divisors` (an empty sum when `n = 0`). -/
+private lemma convolution_apply_divisors (f g : ℕ → ℂ) (n : ℕ) :
+    LSeries.convolution f g n = ∑ d ∈ n.divisors, f d * g (n / d) := by
+  rw [LSeries.convolution_def]
+  exact Nat.sum_divisorsAntidiagonal (fun a b : ℕ => f a * g b)
+
+/-- Gauss's identity in `ℂ`: the totients of the divisors `d ∈ m.divisors` sum to `m`
+(both sides are `0` when `m = 0`). -/
+private lemma phiRaw_sum_divisors (m : ℕ) : ∑ d ∈ m.divisors, phiRaw d = (m : ℂ) := by
+  simp only [phiRaw_apply]
+  exact_mod_cast Nat.sum_totient m
+
 private lemma conv_one_phi :
     LSeries.convolution 1 phiRaw = idRaw := by
   ext n
-  rcases eq_or_ne n 0 with rfl | hn
-  · rw [LSeries.convolution_map_zero]
-    simp [idRaw]
-  · have h2 : n.divisors.sum (fun i => Nat.totient (n / i)) = n := by
-      rw [Nat.sum_div_divisors n Nat.totient]
-      exact Nat.sum_totient n
-    have hcast : (∑ i ∈ n.divisors, phiRaw (n / i)) = ((n : ℕ) : ℂ) := by
-      have e : (∑ i ∈ n.divisors, phiRaw (n / i))
-          = ((((n.divisors.sum (fun i => Nat.totient (n / i))) : ℕ)) : ℂ) := by
-        rw [Nat.cast_sum]
-        apply Finset.sum_congr rfl
-        intro d _
-        exact phiRaw_apply _
-      rw [e, h2]
-    have e1 : LSeries.convolution (1 : ℕ → ℂ) phiRaw n
-        = ∑ p ∈ n.divisorsAntidiagonal, (1 : ℕ → ℂ) p.1 * phiRaw p.2 := by
-      rw [LSeries.convolution_def]
-    have e2 : (∑ p ∈ n.divisorsAntidiagonal, (1 : ℕ → ℂ) p.1 * phiRaw p.2)
-        = ∑ d ∈ n.divisors, phiRaw (n / d) := by
-      have h := Nat.sum_divisorsAntidiagonal
-        (fun a b : ℕ => (1 : ℕ → ℂ) a * phiRaw b) (n := n)
-      simpa using h
-    rw [e1, e2, hcast]
-    exact (idRaw_apply n).symm
+  rw [convolution_apply_divisors, idRaw_apply, ← phiRaw_sum_divisors n,
+    ← Nat.sum_div_divisors n phiRaw]
+  simp only [Pi.one_apply, one_mul]
 
 private lemma gcdRaw_eq_divisor_sum (n : ℕ) (hn : n ≠ 0) :
     gcdRaw n = ∑ d ∈ n.divisors, (d : ℂ) * phiRaw (n / d) := by
   have htot : ∀ k ∈ Finset.range n,
       ((Nat.gcd n (k + 1) : ℕ) : ℂ)
-        = ∑ d ∈ (Nat.gcd n (k + 1)).divisors, phiRaw d := by
-    intro k _
-    have h := Nat.sum_totient (Nat.gcd n (k + 1))
-    have e : (∑ d ∈ (Nat.gcd n (k + 1)).divisors, phiRaw d)
-        = ((((Nat.gcd n (k + 1)).divisors.sum Nat.totient : ℕ)) : ℂ) := by
-      rw [Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro d _
-      exact phiRaw_apply _
-    rw [e, h]
+        = ∑ d ∈ (Nat.gcd n (k + 1)).divisors, phiRaw d :=
+    fun k _ => (phiRaw_sum_divisors (Nat.gcd n (k + 1))).symm
   have hfilter : ∀ k ∈ Finset.range n,
       (Nat.gcd n (k + 1)).divisors
         = n.divisors.filter (fun d => d ∣ k + 1) := by
@@ -167,13 +149,7 @@ private lemma conv_id_phi : LSeries.convolution idRaw phiRaw = gcdRaw := by
   rcases eq_or_ne n 0 with rfl | hn
   · rw [LSeries.convolution_map_zero]
     exact gcdRaw_zero.symm
-  · have e1 : LSeries.convolution idRaw phiRaw n
-        = ∑ p ∈ n.divisorsAntidiagonal, idRaw p.1 * phiRaw p.2 := by
-      rw [LSeries.convolution_def]
-    have e2 : (∑ p ∈ n.divisorsAntidiagonal, idRaw p.1 * phiRaw p.2)
-        = ∑ d ∈ n.divisors, idRaw d * phiRaw (n / d) :=
-      Nat.sum_divisorsAntidiagonal (fun a b : ℕ => idRaw a * phiRaw b)
-    rw [e1, e2, gcdRaw_eq_divisor_sum n hn]
+  · rw [convolution_apply_divisors, gcdRaw_eq_divisor_sum n hn]
     apply Finset.sum_congr rfl
     intro d _
     rw [idRaw_apply]
