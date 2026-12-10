@@ -1,4 +1,4 @@
-# The `L²` normalization of `F_τ`
+# The $L^2$ normalization of $F_\tau$
 
 For `τ ∈ 𝔖_g`,
 `∫_{[0, 1)^g × [0, 1)^g} |F_τ(τ p + q)|² dp dq = 1`, the cube `[0, 1)^g` standing for the torus
