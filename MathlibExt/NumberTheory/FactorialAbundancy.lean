@@ -39,7 +39,8 @@ private lemma index_eq_reciprocals {n : ℕ} (hn : n ≠ 0) :
 of the first $n$ reciprocals is at most the sum of the divisors of $n!$ divided by $n!$.
 
 Source: W. G. Stanton and J. A. Holdener, [*Abundancy “Outlaws”*](https://cs.uwaterloo.ca/journals/JIS/VOL10/Holdener/holdener7.pdf),
-§2, p. 2, paragraph before Property 2.1. -/
+§2, p. 2, paragraph before Property 2.1 (the factorial bound for $n \ge 2$).
+The Lean statement also covers $n = 0$ and $n = 1$. -/
 public theorem harmonic_le_factorial_abundancy (n : ℕ) :
     harmonic n ≤ n.factorial.abundancyIndex := by
   rw [harmonic_eq_sum_Icc, index_eq_reciprocals (Nat.factorial_ne_zero _)]
