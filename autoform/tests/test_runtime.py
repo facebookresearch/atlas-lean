@@ -109,6 +109,29 @@ def test_a_project_whose_blueprint_is_a_link_that_cannot_be_read_projects_its_ta
     assert load_runtime_graph(project).nodes
 
 
+def test_a_project_may_keep_its_blueprint_in_graph_but_not_in_both(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    before = load_runtime_graph(project)
+    (project / "blueprint").rename(project / "graph")
+
+    paths = resolve_runtime_paths(project)
+
+    assert paths.project_root == project.resolve()
+    assert paths.blueprint_dir == (project / "graph").resolve()
+    assert resolve_runtime_paths(project / "graph") == paths
+    moved = load_runtime_graph(project)
+    assert [node.id for node in moved.nodes] == [node.id for node in before.nodes]
+    assert moved.blueprint_path == "graph"
+
+    (project / "blueprint" / "roadmap").mkdir(parents=True)
+    with pytest.raises(RuntimeProjectionError, match="both blueprint/ and graph/"):
+        resolve_runtime_paths(project)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(RuntimeProjectionError, match="roadmap directory does not exist"):
+        resolve_runtime_paths(empty)
+
+
 def test_loads_identical_runtime_from_project_or_blueprint(tmp_path: Path) -> None:
     project = _project(tmp_path)
 

@@ -224,11 +224,25 @@ class RuntimeGraph:
         return json.dumps(self.as_dict(), sort_keys=True, separators=(",", ":"))
 
 
-def resolve_runtime_paths(project_or_blueprint: str | Path) -> RuntimePaths:
-    """Resolve an Autoform project root or its ``blueprint`` directory.
+# The folders a project root may keep its blueprint in: ``blueprint/``, and
+# ``graph/``, the name ATLAS moves its blueprint to. A project has one of them.
+PROJECT_BLUEPRINT_FOLDERS = ("blueprint", "graph")
 
-    A directory that simultaneously looks like both forms is rejected rather
-    than choosing an interpretation that could change project-relative paths.
+
+def project_blueprint_folders(candidate: Path) -> list[str]:
+    """The folders of PROJECT_BLUEPRINT_FOLDERS that hold a roadmap under *candidate*."""
+
+    return [name for name in PROJECT_BLUEPRINT_FOLDERS if path_is(candidate / name / "roadmap", stat.S_ISDIR)]
+
+
+def resolve_runtime_paths(project_or_blueprint: str | Path) -> RuntimePaths:
+    """Resolve an Autoform project root or its blueprint directory.
+
+    A project root keeps its blueprint in ``blueprint/`` or ``graph/``
+    (PROJECT_BLUEPRINT_FOLDERS); one with a roadmap in both is rejected, as is
+    a directory that simultaneously looks like a project and a blueprint,
+    rather than choosing an interpretation that could change project-relative
+    paths.
     """
 
     supplied = Path(project_or_blueprint).expanduser()
@@ -239,12 +253,14 @@ def resolve_runtime_paths(project_or_blueprint: str | Path) -> RuntimePaths:
         raise RuntimeProjectionError(["project or blueprint directory does not exist"])
 
     is_blueprint = path_is(candidate / "roadmap", stat.S_ISDIR)
-    is_project = path_is(candidate / "blueprint" / "roadmap", stat.S_ISDIR)
-    if is_blueprint and is_project:
+    folders = project_blueprint_folders(candidate)
+    if len(folders) > 1:
+        raise RuntimeProjectionError(["project has a roadmap in both blueprint/ and graph/"])
+    if is_blueprint and folders:
         raise RuntimeProjectionError(["input is ambiguous between a project and blueprint directory"])
-    if is_project:
+    if folders:
         project_root = candidate
-        blueprint_dir = directory_path(candidate / "blueprint")
+        blueprint_dir = directory_path(candidate / folders[0])
         if blueprint_dir is None:
             raise RuntimeProjectionError(["blueprint directory cannot be resolved"])
     elif is_blueprint:
