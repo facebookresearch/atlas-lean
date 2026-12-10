@@ -94,9 +94,10 @@ theorem IsSmallBiasGenerator.isBalancedBinaryCode {G : Matrix κ σ (ZMod 2)} {�
   rw [hammingDist_eq_hammingNorm_sub]
   exact (show encode G (a-b) = encode G a - encode G b from sub_vecMul G a b) ▸ hz
 
-/-- **Balance is equivalent to small bias for an injective encoder.** With distinct messages
-encoding to distinct words, the distance requirement on the generated code is exactly the
-small-bias requirement on the indexed columns of $G$, with the same $\varepsilon$.
+/-- **Balance is equivalent to small bias for an injective encoder.** Let $G$ be a binary
+matrix whose rows generate the code. With distinct messages encoding to distinct words, the
+distance requirement on the generated code is exactly the small-bias requirement on the indexed
+columns of $G$, with the same $\varepsilon$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
