@@ -116,63 +116,64 @@ open MathlibExt.Biology.Dynamics.PlanarStability MathlibExt.Analysis.ODE
 
 namespace Domains.Biology.Ecology.TwoPatchAlleeNonlinearDispersal
 
-/-- **Two-patch Allee model: right-hand side in the Allee patch.** For all real `m`, `e`, `h`, `δ`,
-`u`, `v`, `uDot m e h δ u v = u (u / (m + u) - e - h u) + δ u (v - u)`, with a quotient by zero
-read as `0`.
+/-- **Two-patch Allee model: right-hand side in the Allee patch.** For all real $m$, $e$, $h$,
+$\delta$, $u$, $v$, `uDot m e h δ u v` is
+$u\left(\frac{u}{m+u} - e - hu\right) + \delta u (v - u)$, with a quotient by zero read as $0$.
 
-Source: introduced here, for the right-hand side of `du/dt` in system (2.1) of Y. Xia, L. Chen,
+Source: introduced here, for the right-hand side of $du/dt$ in system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, which is stated there for
-`0 < e < 1`, positive `m`, `h`, `δ` and nonnegative initial values. -/
+$0 < e < 1$, positive $m$, $h$, $\delta$ and nonnegative initial values. -/
 def uDot (m e h δ u v : ℝ) : ℝ := u * (u / (m + u) - e - h * u) + δ * u * (v - u)
 
-/-- **Two-patch Allee model: right-hand side in the logistic patch.** For all real `s`, `δ`, `u`,
-`v`, `vDot s δ u v = s v (1 - v) + δ v (u - v)`.
+/-- **Two-patch Allee model: right-hand side in the logistic patch.** For all real $s$, $\delta$,
+$u$, $v$, `vDot s δ u v` is $s v (1 - v) + \delta v (u - v)$.
 
-Source: introduced here, for the right-hand side of `dv/dt` in system (2.1) of Y. Xia, L. Chen,
+Source: introduced here, for the right-hand side of $dv/dt$ in system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, which is stated there for
-positive `s`, `δ` and nonnegative initial values. -/
+positive $s$, $\delta$ and nonnegative initial values. -/
 def vDot (s δ u v : ℝ) : ℝ := s * v * (1 - v) + δ * v * (u - v)
 
-/-- **Two-patch Allee model: planar vector field.** For all real `m`, `e`, `h`, `δ`, `s` and
-`z : Fin 2 → ℝ`, `field m e h δ s z = (uDot m e h δ (z 0) (z 1), vDot s δ (z 0) (z 1))`.
+/-- **Two-patch Allee model: planar vector field.** For all real $m$, $e$, $h$, $\delta$, $s$ and
+`z : Fin 2 → ℝ`, `field m e h δ s z` is the vector with coordinates `uDot m e h δ (z 0) (z 1)`
+and `vDot s δ (z 0) (z 1)`.
 
 Source: introduced here, for system (2.1) of Y. Xia, L. Chen, V. Srivastava and R. D. Parshad,
 Mathematical Biosciences and Engineering 20 (2023), 19781–19807 (numbering as in arXiv:2310.10558v1,
-the version read), Section 2.1, which is stated there for `0 < e < 1`, positive `m`, `h`, `δ`, `s`
-and nonnegative initial values. -/
+the version read), Section 2.1, which is stated there for $0 < e < 1$, positive $m$, $h$, $\delta$,
+$s$ and nonnegative initial values. -/
 def field (m e h δ s : ℝ) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![uDot m e h δ (z 0) (z 1), vDot s δ (z 0) (z 1)]
 
-/-- **Two-patch Allee model: the constant `B`.** For all real `s`, `δ`,
-`dispersalGain s δ = s δ / (s + δ)`, with a quotient by zero read as `0`.
+/-- **Two-patch Allee model: the constant $B$.** For all real $s$, $\delta$,
+`dispersalGain s δ` is $s\delta/(s + \delta)$, with a quotient by zero read as $0$.
 
-Source: introduced here, for the constant `B` of Y. Xia, L. Chen, V. Srivastava and R. D. Parshad,
+Source: introduced here, for the constant $B$ of Y. Xia, L. Chen, V. Srivastava and R. D. Parshad,
 Mathematical Biosciences and Engineering 20 (2023), 19781–19807 (numbering as in arXiv:2310.10558v1,
-the version read), Section 2.1, part (iii), which is defined there for positive `s` and `δ`. -/
+the version read), Section 2.1, part (iii), which is defined there for positive $s$ and $\delta$. -/
 def dispersalGain (s δ : ℝ) : ℝ := s * δ / (s + δ)
 
-/-- **Two-patch Allee model: positive equilibria.** For all real `m`, `e`, `h`, `δ`, `s`,
-`positiveEquilibria m e h δ s` is the set of `z : Fin 2 → ℝ` with `0 < z 0`, `0 < z 1` and
-`field m e h δ s z = 0`.
+/-- **Two-patch Allee model: positive equilibria.** For all real $m$, $e$, $h$, $\delta$, $s$,
+`positiveEquilibria m e h δ s` is the set of `z : Fin 2 → ℝ` whose coordinates `z 0` and `z 1`
+are positive and at which `field m e h δ s` is $0$.
 
 Source: introduced here, for the positive equilibria of system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, part (iii), which are
-considered there for `0 < e < 1` and positive `m`, `h`, `δ`, `s`. -/
+considered there for $0 < e < 1$ and positive $m$, $h$, $\delta$, $s$. -/
 def positiveEquilibria (m e h δ s : ℝ) : Set (Fin 2 → ℝ) :=
   {z | 0 < z 0 ∧ 0 < z 1 ∧ field m e h δ s z = 0}
 
-/-- **Two-patch Allee model: the matrix `J(u, v)`.** For all real `m`, `e`, `h`, `δ`, `s`, `u`,
-`v`, `jacobian m e h δ s u v` is the matrix with rows
-`((2 m + u) u / (m + u)² - 2 (h + δ) u - e + δ v, δ u)` and `(δ v, s - 2 (s + δ) v + δ u)`, with a
-quotient by zero read as `0`.
+/-- **Two-patch Allee model: the matrix $J(u, v)$.** For all real $m$, $e$, $h$, $\delta$, $s$,
+$u$, $v$, `jacobian m e h δ s u v` is the matrix with rows
+$\left(\frac{(2m + u)u}{(m + u)^2} - 2(h + \delta)u - e + \delta v, \delta u\right)$ and
+$\left(\delta v, s - 2(s + \delta)v + \delta u\right)$, with a quotient by zero read as $0$.
 
 Source: introduced here, for the Jacobian matrix (2.5) of system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, which is stated there for
-`0 < e < 1` and positive `m`, `h`, `δ`, `s`. -/
+$0 < e < 1$ and positive $m$, $h$, $\delta$, $s$. -/
 def jacobian (m e h δ s u v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(2 * m + u) * u / (m + u) ^ 2 - 2 * (h + δ) * u - e + δ * v, δ * u;
     δ * v, s - 2 * (s + δ) * v + δ * u]
@@ -619,7 +620,8 @@ and `Q_m(u) = (h + B) u² + (m (h + B) + e - 1 - B) u + m (e - B)`. Then:
 9. for `m > 0` and `u ≥ 0`, `F` has Fréchet derivative `J(u, v)` at `(u, v)`.
 
 Source: Y. Xia, L. Chen, V. Srivastava and R. D. Parshad, Mathematical Biosciences and
-Engineering 20 (2023), 19781–19807 (numbering as in arXiv:2310.10558v1, the version read):
+Engineering 20 (2023), 19781–19807 (numbering as in arXiv:2310.10558v1, the version read),
+which takes `m > 0` throughout, while parts 1, 6 and 8 are stated here for every real `m`:
 part 1, Section 2.1, part (i); part 2, Section 2.1, part (iii), with equation (2.3); parts 3 and
 4 and the counts in part 5, Theorem 2.2, with `m⋆` and the root `u₃` given there; the matrix `J`
 of part 9, (2.5); parts 6 and 8, Theorem 2.3 (1) and (2); the saddle type at `z₁ m`,
