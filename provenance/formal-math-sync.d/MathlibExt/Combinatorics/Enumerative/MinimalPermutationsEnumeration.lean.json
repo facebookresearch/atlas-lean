@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/MinimalPermutationsEnumeration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5ab0122fc4b344b4a8a6eb2c7a6eb7f2fb6c2b1e22811c16fae5a26a485b2886", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — Deduplicate finset insert and filter-card arguments (quality pass); no statement or docstring changes.", "upstream_sha256": "901aa450782317d85a913a9707abf17fef20e501a99fe7e7ff6cf837cd6c3d41"}
+  ]
+}
