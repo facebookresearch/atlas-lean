@@ -2,4 +2,6 @@
 
 Multi-stage allocation of limited intervention resources (reducing edge transmission or increasing node recovery) to bound the risk of an undetected outbreak in network SIS dynamics, via positive-system cost bounds and exponential-cone programming.
 
-- [Linear cost-to-go bounds and convex sparse resource allocation for network SIS spreading](linear-cost-to-go-bounds-and-convex-sparse-allocation-for-network-sis.md)
+- [Linear cost-to-go bound on SIS outbreak cost](linear-cost-to-go-bound-on-sis-outbreak-cost.md)
+- [Convex resource-constrained risk minimization](convex-resource-constrained-risk-minimization.md)
+- [Convex risk-constrained resource minimization](convex-risk-constrained-resource-minimization.md)

@@ -1,3 +1,4 @@
 # Clustered vaccination on contact networks
 
-- [Assortativity of vaccination status and coverage-preserving swaps](assortativity-of-vaccination-status-and-coverage-preserving-swaps.md)
+- [Assortativity coefficient of a typed network](assortativity-coefficient-of-a-typed-network.md)
+- [Coverage-preserving vaccination swaps](coverage-preserving-vaccination-swaps.md)
