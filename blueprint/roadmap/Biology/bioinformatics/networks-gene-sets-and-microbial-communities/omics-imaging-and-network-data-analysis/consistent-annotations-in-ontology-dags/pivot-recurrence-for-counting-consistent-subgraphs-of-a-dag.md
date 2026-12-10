@@ -1,6 +1,14 @@
 # Pivot recurrence for counting consistent subgraphs of a DAG
 
-**Setting.** An ontology is a finite directed acyclic graph $O = (V, E)$ with edges pointing from general to specific concepts (possibly several roots, possibly disconnected). A vertex set $S \subseteq V$ is **consistent** (satisfies the true-path rule) if $v \in S$ implies that every ancestor of $v$ is in $S$; the induced subgraph $O[S]$ is a consistent subgraph. Let $\mathrm{cdag}(O)$ be the number of consistent subgraphs (the empty one included), that is, the number of up-closed sets of the ancestor order. For $u \in V$ let $D^+(u)$ be $u$ with all its descendants, $A^+(u)$ be $u$ with all its ancestors, and $O[-S]$ the subgraph induced by $V \setminus S$.
+Let $G$ be a directed graph on a finite vertex set $V$, with each edge pointing from a parent to a child. A set $S \subseteq V$ is **consistent** if it contains every parent of each of its vertices. For $B \subseteq V$, let $\mathrm{cdag}(G[B])$ be the number of sets $S \subseteq B$ that are consistent in the subgraph induced on $B$, that is, such that every parent in $B$ of a vertex of $S$ lies in $S$, and write $\mathrm{cdag}(G) = \mathrm{cdag}(G[V])$ for the number of consistent sets, the empty set included. For $u \in V$, let $D^+(u)$ be the set of vertices reachable from $u$ by a directed path, and $A^+(u)$ the set of vertices from which $u$ is reachable, both with $u$ itself.
+
+**Theorem (pivot decomposition).** For every vertex $u$,
+
+$$\mathrm{cdag}(G) = \mathrm{cdag}\big(G[V \setminus D^+(u)]\big) + \mathrm{cdag}\big(G[V \setminus A^+(u)]\big).$$
+
+## Remarks
+
+In the source (Peng, Jiang and Radivojac, Sections 3.2, 3.3 and 4.1), an ontology is a finite directed acyclic graph $O = (V, E)$ with edges pointing from general to specific concepts, possibly with several roots and possibly disconnected; the induced subgraph $O[S]$ is consistent if $v \in S$ and $(u, v) \in E$ imply $u \in S$ (the true-path rule), and $O[-S]$ is the subgraph induced by $V \setminus S$. Section 4.4 states the decomposition as Equation (1), $\mathrm{cdag}(O) = \mathrm{cdag}(O[-D^+(u)]) + \mathrm{cdag}(O[-A^+(u)])$, from Lemmas 4.1 and 4.2: the consistent sets omitting $u$ are those of $O[-D^+(u)]$, and those containing $u$ correspond to those of $O[-A^+(u)]$. The theorem holds for every finite directed graph, acyclic or not, and a set contains every parent of each of its vertices exactly when it contains every ancestor of each of them, so the consistent sets are the up-closed sets of the ancestor preorder, reachability by a directed path.
 
 **Bounds.** If $\ell$ is the number of leaves, $2^\ell \le \mathrm{cdag}(O) \le 2^{|V|}$; a chain on $|V|$ vertices has $|V| + 1$ consistent subgraphs.
 
@@ -10,11 +18,7 @@ $$c(v) = 1 + \prod_{w \text{ child of } v} c(w),$$
 
 and a forest's count is the product over its trees, giving a linear-time algorithm.
 
-**Pivot decomposition (Equation 1).** For any vertex $u$,
-
-$$\mathrm{cdag}(O) = \mathrm{cdag}\big(O[-D^+(u)]\big) + \mathrm{cdag}\big(O[-A^+(u)]\big).$$
-
-Recursing with multi-parent pivots until the graph is a forest yields an exact algorithm with running time $T(n) \le T(n-1) + T(n-3) + f(n)$; it is polynomial when the number of multi-parent vertices is $O(\log n)$.
+**Recursion.** Recursing with multi-parent pivots until the graph is a forest yields an exact algorithm with running time $T(n) \le T(n-1) + T(n-3) + f(n)$; it is polynomial when the number of multi-parent vertices is $O(\log n)$.
 
 **Reverse graph.** $\mathrm{cdag}(O) = \mathrm{cdag}(O^R)$, where $O^R$ reverses every edge.
 
@@ -24,4 +28,4 @@ Split consistent sets by whether they contain $u$. If $u \notin S$, consistency 
 
 ## Sources
 
-- Y. Peng, Y. Jiang, P. Radivojac, "Enumerating consistent sub-graphs of directed acyclic graphs: an insight into biomedical ontologies", Bioinformatics 34(13) (2018) i313, Sections 3.3, 4.1-4.4 and 5.2, Algorithms 1-2, Equation (1), <https://doi.org/10.1093/bioinformatics/bty268>, PMCID PMC6022688.
+- Y. Peng, Y. Jiang, P. Radivojac, "Enumerating consistent sub-graphs of directed acyclic graphs: an insight into biomedical ontologies", Bioinformatics 34(13) (2018) i313, Sections 3.2–3.3, 4.1–4.4 and 5.2, Algorithms 1-2, Equation (1), <https://doi.org/10.1093/bioinformatics/bty268>, PMCID PMC6022688.
