@@ -50,8 +50,7 @@ private lemma cancel_square (n d : ℕ) (hd : 0 < d)
 squares if and only if it is a sum of two integer squares.
 
 Source: K. Conrad, [*Sums of squares in $\mathbb Q$ and $F(T)$*](https://kconrad.math.uconn.edu/blurbs/linmultialg/sumsquareQF%28T%29.pdf),
-§2, Theorem 2.1, pp. 1–2; the converse follows from the inclusion of the integers
-in the rationals. -/
+§2, Theorem 2.1, pp. 1–2 (the rational-to-integral implication for two squares). -/
 public theorem int_sum_two_rat_squares_iff (n : ℤ) : IsSumTwoSquaresℚ (n : ℚ) ↔
     ∃ a b : ℤ, n = a ^ 2 + b ^ 2 := by
   constructor
@@ -83,7 +82,7 @@ $a/b$, $b>0$, is a sum of two rational squares if and only if the integer $ab$ i
 two integer squares.
 
 Source: K. Conrad, [*Sums of squares in $\mathbb Q$ and $F(T)$*](https://kconrad.math.uconn.edu/blurbs/linmultialg/sumsquareQF%28T%29.pdf),
-§2, Theorem 2.1, pp. 1–2; this rational formulation is derived here by scaling by $b^2$. -/
+§2, Theorem 2.1, pp. 1–2 (integer descent). The theorem does not state the criterion for $a/b$. -/
 public theorem rat_sum_two_squares_iff_num_mul_den (q : ℚ) : IsSumTwoSquaresℚ q ↔
     ∃ a b : ℤ, q.num * q.den = a ^ 2 + b ^ 2 := by
   rw [← int_sum_two_rat_squares_iff]
