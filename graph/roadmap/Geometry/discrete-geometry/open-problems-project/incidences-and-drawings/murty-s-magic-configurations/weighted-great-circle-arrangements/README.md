@@ -20,5 +20,7 @@ Point–line duality on the sphere turns a planar point set into an arrangement 
 - [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
 - [Cells of a real projective line arrangement](real-projective-line-arrangement-cells.md)
-- [Levi's three-triangle bound for a projective line](levi-triangles-on-projective-lines.md)
+- [Triangles at infinity when the affine vertices are collinear](levi-collinear-affine-vertices.md)
+- [Triangles at infinity from an affine hull vertex](levi-convex-hull-vertex-triangles.md)
+- [Levi's three-triangle bound for a projective line](levi-three-triangles-along-a-line.md)
 - [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
