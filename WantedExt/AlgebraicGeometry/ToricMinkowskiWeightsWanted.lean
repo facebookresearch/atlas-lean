@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.ToricMinkowskiWeights
+public import MathlibExt.AlgebraicGeometry.ToricFaceNormals
 
 /-!
 # Integral fan displacement
@@ -26,16 +26,6 @@ namespace WantedExt.AlgebraicGeometry.ToricMinkowskiWeightsWanted
 
 open MathlibExt.AlgebraicGeometry.FiniteToricCoordinates
 open MathlibExt.AlgebraicGeometry.ToricMinkowskiWeights
-
-/-- **Primitive normal vectors of the codimension-one faces of a fan.** For a finite fan $F$ in
-$\mathbb{R}^n$ (finitely many rational salient cones, closed under taking faces, the intersection of
-any two being a face of each): a choice, for every cone $\sigma$ of $F$ and every face $\tau$ of
-$\sigma$ with $\dim \tau + 1 = \dim \sigma$, of a vector
-$v \in N_\sigma = \mathbb{Z}^n \cap \operatorname{span} \sigma$ whose class in
-$\mathbb{Z}^n / N_\tau$ is nonzero and generates the image of $N_\sigma$, and with
-$v \in \sigma + \operatorname{span} \tau$ (Fulton–Sturmfels, *Intersection theory on toric
-varieties*, §2). -/
-def_wanted normalData (n : ℕ) (F : FiniteFan n) : NormalData F
 
 theorem_wanted product_balanced (n : ℕ) (F : FiniteFan n) (N : NormalData F)
     (_complete : F.IsComplete) (k l : ℕ) (w : weights F N k) (v : weights F N l)

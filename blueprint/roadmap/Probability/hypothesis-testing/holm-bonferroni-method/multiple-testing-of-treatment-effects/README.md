@@ -27,7 +27,7 @@
 - [Clustered Lehmann p-values](lehmann-pvalue.md)
 - [Measurability of Lehmann p-values](measurable-lehmann-pvalue.md)
 - [Lehmann p-values are nonnegative](lehmann-pvalue-nonneg.md)
-- [A Lehmann p-value with exponent one is the noise](lehmann-pvalue-of-eq-one.md)
+- [A Lehmann p-value with exponent one is the positive part of the cluster noise](lehmann-pvalue-of-eq-one.md)
 - [A uniform noise gives a valid p-value at exponent one](is-valid-pvalue-lehmann-pvalue-of-eq-one.md)
 - [Clustered Lehmann p-values are positively regression dependent](is-prdson-lehmann-pvalue.md)
 - [Power of a Lehmann p-value](measure-lehmann-pvalue-le.md)

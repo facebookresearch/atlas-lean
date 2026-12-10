@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.GenerationFromCoprimeIndexSubgroupsWanted
 
-/-! Source record `KOU-21.87__2596`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.87`), CC BY 4.0. -/
 
 /-- `d`-generated subgroup in the sense of [KOU-21.87] Kourovka Notebook
 Problem 21.87: a subgroup `H` of `G` equal to the closure of the range of

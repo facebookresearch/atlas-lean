@@ -1,6 +1,6 @@
 # Algebraic Weight Bundle Models
 
-- [Gm Unit](gm-unit.md)
+- [The coordinate unit of `G_m`](gm-unit.md)
 - [Inverse Character Function](inverse-character-function.md)
 - [Integer Character](integer-character.md)
 - [Scalar End](scalar-end.md)

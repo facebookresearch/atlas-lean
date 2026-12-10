@@ -139,4 +139,24 @@ example : IsGreatest {m : ℤ | ∀ s ∈ AddSubmonoid.closure
   have hc : compoundSequence 0 two three 0 = 1 := by rw [compoundSequence_zero]; decide
   simpa [hc] using (compoundSequence_apery_and_frobenius 0 two three (by decide) (by decide)).2
 
+-- The unit middle factor makes 18 redundant in the compound sequence 4, 6, 18, 27.
+private def mixedA (i : ℕ) := if i = 2 then 1 else 2
+
+example :
+    let M := AddSubmonoid.closure ({4, 6, 18, 27} : Set ℕ)
+    {s | s ∈ M ∧ s ≠ 0 ∧ ∀ x ∈ M, ∀ y ∈ M, x + y = s → x = 0 ∨ y = 0}.ncard = 3 := by
+  have h := compoundSequence_embeddingDimension 3 mixedA three (by decide) (by decide)
+  have hc : (range 4).image (compoundSequence 3 mixedA three) = {4, 6, 18, 27} := by decide
+  dsimp only at h ⊢
+  rw [hc] at h
+  have hcount : 3 - ((Icc 1 3).filter fun i ↦ mixedA i = 1).card + 1 = 3 := by decide
+  simpa only [coe_insert, coe_singleton, hcount] using h
+
+-- With no pairs the unique generator is the empty product, one, regardless of `a 0`.
+example :
+    let M := AddSubmonoid.closure ({1} : Set ℕ)
+    {s | s ∈ M ∧ s ≠ 0 ∧ ∀ x ∈ M, ∀ y ∈ M, x + y = s → x = 0 ∨ y = 0}.ncard = 1 := by
+  have h := compoundSequence_embeddingDimension 0 (fun _ ↦ 1) three (by decide) (by decide)
+  simpa [compoundSequence_zero] using h
+
 end MetaMathlibExt.CompoundSequenceTest

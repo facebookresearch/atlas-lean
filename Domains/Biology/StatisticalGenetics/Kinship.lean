@@ -312,6 +312,22 @@ private theorem flip_apply_of_ne {x y : Fin n} (l : Fin 2) (ω : Coins n) (h : y
     flip x l ω y = ω y := by
   funext m; simp [flip, h]
 
+/-- Splitting the outcomes by the value of one coin. -/
+private theorem card_filter_split (x : Fin n) (l : Fin 2) (F : Fin 2 → Coins n → Prop)
+    [∀ c, DecidablePred (F c)] :
+    (Finset.univ.filter fun ω : Coins n => F (ω x l) ω).card =
+      (Finset.univ.filter fun ω : Coins n => ω x l = 0 ∧ F 0 ω).card +
+        (Finset.univ.filter fun ω : Coins n => ω x l = 1 ∧ F 1 ω).card := by
+  rw [← Finset.card_union_of_disjoint]
+  · congr 1; ext ω
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
+    constructor
+    · intro h; rcases Fin.exists_fin_two.mp ⟨ω x l, rfl⟩ with h' | h'
+      · exact Or.inl ⟨h', h' ▸ h⟩
+      · exact Or.inr ⟨h', h' ▸ h⟩
+    · rintro (h | h) <;> (rw [h.1]; exact h.2)
+  · rw [Finset.disjoint_filter]; intro ω _ h1 h2; rw [h1.1] at h2; exact absurd h2.1 (by decide)
+
 /-- Halving: for an event `E` invariant under flipping the coin `(x, l)`, the outcomes in `E`
 with coin value `c` are half of `E`. -/
 private theorem card_filter_coin (x : Fin n) (l : Fin 2) (E : Coins n → Prop) [DecidablePred E]
@@ -330,39 +346,10 @@ private theorem card_filter_coin (x : Fin n) (l : Fin 2) (E : Coins n → Prop) 
       rw [flip_apply_self, hω.1, hE]; refine ⟨?_, hω.2⟩; omega
     · intro ω _; exact flip_flip x l ω
     · intro ω _; exact flip_flip x l ω
-  have hsplit : (Finset.univ.filter fun ω : Coins n => E ω).card =
-      (Finset.univ.filter fun ω : Coins n => ω x l = 0 ∧ E ω).card +
-        (Finset.univ.filter fun ω : Coins n => ω x l = 1 ∧ E ω).card := by
-    rw [← Finset.card_union_of_disjoint]
-    · congr 1; ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-      constructor
-      · intro h; rcases Fin.exists_fin_two.mp ⟨ω x l, rfl⟩ with h' | h'
-        · exact Or.inl ⟨h', h⟩
-        · exact Or.inr ⟨h', h⟩
-      · rintro (h | h) <;> exact h.2
-    · rw [Finset.disjoint_filter]; intro ω _ h1 h2; rw [h1.1] at h2; exact absurd h2.1 (by decide)
-  rw [hsplit]
+  rw [card_filter_split x l (fun _ => E)]
   rcases Fin.exists_fin_two.mp ⟨c, rfl⟩ with rfl | rfl
   · rw [hbij 0]; simp; ring
   · rw [hbij 1]; simp; ring
-
-
-/-- Splitting the outcomes by the value of one coin. -/
-private theorem card_filter_split (x : Fin n) (l : Fin 2) (F : Fin 2 → Coins n → Prop)
-    [∀ c, DecidablePred (F c)] :
-    (Finset.univ.filter fun ω : Coins n => F (ω x l) ω).card =
-      (Finset.univ.filter fun ω : Coins n => ω x l = 0 ∧ F 0 ω).card +
-        (Finset.univ.filter fun ω : Coins n => ω x l = 1 ∧ F 1 ω).card := by
-  rw [← Finset.card_union_of_disjoint]
-  · congr 1; ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · intro h; rcases Fin.exists_fin_two.mp ⟨ω x l, rfl⟩ with h' | h'
-      · exact Or.inl ⟨h', h' ▸ h⟩
-      · exact Or.inr ⟨h', h' ▸ h⟩
-    · rintro (h | h) <;> (rw [h.1]; exact h.2)
-  · rw [Finset.disjoint_filter]; intro ω _ h1 h2; rw [h1.1] at h2; exact absurd h2.1 (by decide)
 
 private theorem flip_eq_of_lt {x i : Fin n} (l : Fin 2) (ω : Coins n) (hxi : i < x)
     (k : Fin 2) : P.origin (flip x l ω) (i, k) = P.origin ω (i, k) := by
@@ -505,48 +492,49 @@ theorem geneDropKinship_comm (i j : Fin n) : P.geneDropKinship i j = P.geneDropK
   simp only [geneDropKinship, Fin.sum_univ_two, P.ibd_comm (i, _) (j, _)]
   ring
 
-/-- The kinship coefficient computed by Malécot's recursion is the probability of identity by
-descent under gene dropping. -/
-theorem geneDropKinship_eq_kinship (i j : Fin n) :
-    P.geneDropKinship i j = P.kinship i j := by
+/-- Uniqueness of Malécot's recursion: a symmetric `φ` with, for `i < j`,
+`φ i j = (φ i f + φ i m) / 2` if `j` has parents `f, m` and `φ i j = 0` if `j` is a founder, and
+`φ i i = (1 + φ f m) / 2` if `i` has parents `f, m` with `φ f m` equal to their tabular kinship
+and `φ i i = 1 / 2` if `i` is a founder, is the tabular kinship. -/
+private theorem eq_kinship_of_recursion (φ : Fin n → Fin n → ℝ) (hsymm : ∀ i j, φ i j = φ j i)
+    (hlt_some : ∀ {i j g}, i < j → P.parents j = some g → φ i j = (φ i (g 0) + φ i (g 1)) / 2)
+    (hlt_none : ∀ {i j}, i < j → P.parents j = none → φ i j = 0)
+    (hself_some : ∀ {i g}, P.parents i = some g → φ (g 0) (g 1) = P.kinship (g 0) (g 1) →
+      φ i i = (1 + φ (g 0) (g 1)) / 2)
+    (hself_none : ∀ {i}, P.parents i = none → φ i i = 1 / 2) (i j : Fin n) :
+    φ i j = P.kinship i j := by
   induction hs : i.val + j.val using Nat.strong_induction_on generalizing i j with
   | _ s ih =>
   have lt0 : ∀ {x : Fin n} {g : Fin 2 → Fin n}, P.parents x = some g → ∀ k, (g k).val < x.val :=
     fun h k => P.parents_lt _ _ h k
-  rcases lt_trichotomy i j with hij | rfl | hij
-  · have hne : j ≠ i := hij.ne'
-    have hanc : ¬ P.IsAncestor j i := fun h => (lt_asymm h.lt hij)
-    cases hp : P.parents j with
-    | none =>
-      rw [P.geneDropKinship_of_parents_eq_none hne hanc hp,
-        P.kinship_of_lt_of_parents_eq_none hij hp]
+  wlog hij : i ≤ j generalizing i j with H
+  · rw [hsymm, P.kinship_comm]
+    exact H j i (by omega) (le_of_not_ge hij)
+  rcases hij.lt_or_eq with hij | rfl
+  · cases hp : P.parents j with
+    | none => rw [hlt_none hij hp, P.kinship_of_lt_of_parents_eq_none hij hp]
     | some g =>
-      rw [P.geneDropKinship_of_parents_eq_some hne hanc hp,
-        P.kinship_of_lt_of_parents_eq_some hij hp,
+      rw [hlt_some hij hp, P.kinship_of_lt_of_parents_eq_some hij hp,
         ih _ (by have := lt0 hp 0; omega) i (g 0) rfl,
         ih _ (by have := lt0 hp 1; omega) i (g 1) rfl]
   · cases hp : P.parents i with
-    | none =>
-      rw [P.geneDropKinship_self, P.inbreeding_of_parents_eq_none hp,
-        P.kinship_self_of_parents_eq_none hp]
-      norm_num
+    | none => rw [hself_none hp, P.kinship_self_of_parents_eq_none hp]
     | some g =>
-      rw [P.geneDropKinship_self, P.inbreeding_of_parents_eq_some hp,
-        P.kinship_self_of_parents_eq_some hp,
-        ih _ (by have := lt0 hp 0; have := lt0 hp 1; omega) (g 0) (g 1) rfl]
-  · have hne : i ≠ j := hij.ne'
-    have hanc : ¬ P.IsAncestor i j := fun h => (lt_asymm h.lt hij)
-    rw [P.geneDropKinship_comm]
-    cases hp : P.parents i with
-    | none =>
-      rw [P.geneDropKinship_of_parents_eq_none hne hanc hp,
-        P.kinship_of_gt_of_parents_eq_none hij hp]
-    | some g =>
-      rw [P.geneDropKinship_of_parents_eq_some hne hanc hp,
-        P.kinship_of_gt_of_parents_eq_some hij hp, P.geneDropKinship_comm j,
-        P.geneDropKinship_comm j,
-        ih _ (by have := lt0 hp 0; omega) (g 0) j rfl,
-        ih _ (by have := lt0 hp 1; omega) (g 1) j rfl]
+      have hg := ih _ (by have := lt0 hp 0; have := lt0 hp 1; omega) (g 0) (g 1) rfl
+      rw [hself_some hp hg, P.kinship_self_of_parents_eq_some hp, hg]
+
+/-- The kinship coefficient computed by Malécot's recursion is the probability of identity by
+descent under gene dropping. -/
+theorem geneDropKinship_eq_kinship (i j : Fin n) :
+    P.geneDropKinship i j = P.kinship i j := by
+  have hanc : ∀ {i j : Fin n}, i < j → ¬ P.IsAncestor j i := fun hij h => lt_asymm h.lt hij
+  refine P.eq_kinship_of_recursion P.geneDropKinship P.geneDropKinship_comm
+    (fun hij hp => P.geneDropKinship_of_parents_eq_some hij.ne' (hanc hij) hp)
+    (fun hij hp => P.geneDropKinship_of_parents_eq_none hij.ne' (hanc hij) hp)
+    (fun hp _ => ?_) (fun hp => ?_) i j
+  · rw [P.geneDropKinship_self, P.inbreeding_of_parents_eq_some hp]
+  · rw [P.geneDropKinship_self, P.inbreeding_of_parents_eq_none hp]
+    norm_num
 
 /-- The inbreeding coefficient computed by Malécot's recursion is the probability of identity
 by descent of the two copies of `i` under gene dropping. -/
@@ -564,24 +552,24 @@ theorem mem_ancPaths_of_parents_eq_none {i : Fin n} (h : P.parents i = none)
     {p : List (Fin n)} : p ∈ P.ancPaths i ↔ p = [i] := by
   rw [ancPaths]; split <;> simp_all
 
-/-- The ancestral paths from a non-founder: `[i]` and `i :: q` for a path `q` from a parent. -/
-theorem mem_ancPaths_of_parents_eq_some {i : Fin n} {g : Fin 2 → Fin n}
-    (h : P.parents i = some g) {p : List (Fin n)} :
-    p ∈ P.ancPaths i ↔ p = [i] ∨ ∃ k, ∃ q ∈ P.ancPaths (g k), p = i :: q := by
+/-- The ancestral paths from a non-founder `i` with parents `g 0, g 1`: `[i]` together with
+`i :: q` for each ancestral path `q` from `g 0` or `g 1`. -/
+private theorem ancPaths_of_parents_eq_some {i : Fin n} {g : Fin 2 → Fin n}
+    (h : P.parents i = some g) :
+    P.ancPaths i = insert [i] (Finset.univ.biUnion fun k : Fin 2 =>
+      (P.ancPaths (g k)).image (List.cons i)) := by
   rw [ancPaths]
   split
   · simp_all
   · rename_i g' h'
     rw [h] at h'; cases h'
-    simp only [Finset.mem_insert, Finset.mem_biUnion, Finset.mem_univ, true_and,
-      Finset.mem_image]
-    constructor
-    · rintro (h | ⟨k, q, hq, rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨k, q, hq, rfl⟩
-    · rintro (h | ⟨k, q, hq, rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨k, q, hq, rfl⟩
+    rfl
+
+/-- The ancestral paths from a non-founder: `[i]` and `i :: q` for a path `q` from a parent. -/
+theorem mem_ancPaths_of_parents_eq_some {i : Fin n} {g : Fin 2 → Fin n}
+    (h : P.parents i = some g) {p : List (Fin n)} :
+    p ∈ P.ancPaths i ↔ p = [i] ∨ ∃ k, ∃ q ∈ P.ancPaths (g k), p = i :: q := by
+  simp [P.ancPaths_of_parents_eq_some h, eq_comm]
 
 /-- Every individual on an ancestral path from `i` is `i` or precedes it. -/
 theorem le_of_mem_ancPaths {i : Fin n} {p : List (Fin n)} (hp : p ∈ P.ancPaths i) :
@@ -661,19 +649,6 @@ private theorem sum_pathsTo_of_parents_eq_some (hP : P.NoSelfing) {j A : Fin n} 
     (h : P.parents j = some g) (f : List (Fin n) → ℝ) :
     ∑ p ∈ P.pathsTo j A, f p = (if A = j then f [j] else 0) +
       ∑ k : Fin 2, ∑ q ∈ P.pathsTo (g k) A, f (j :: q) := by
-  have hanc : P.ancPaths j = insert [j] (Finset.univ.biUnion fun k : Fin 2 =>
-      (P.ancPaths (g k)).image (List.cons j)) := by
-    ext p
-    rw [P.mem_ancPaths_of_parents_eq_some h]
-    simp only [Finset.mem_insert, Finset.mem_biUnion, Finset.mem_univ, true_and,
-      Finset.mem_image]
-    constructor
-    · rintro (h | ⟨k, q, hq, rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨k, q, hq, rfl⟩
-    · rintro (h | ⟨k, q, hq, rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨k, q, hq, rfl⟩
   have hnot : [j] ∉ Finset.univ.biUnion fun k : Fin 2 =>
       (P.ancPaths (g k)).image (List.cons j) := by
     simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image, not_exists,
@@ -703,7 +678,7 @@ private theorem sum_pathsTo_of_parents_eq_some (hP : P.NoSelfing) {j A : Fin n} 
     · exact hne hgk
     · exact hne hgk.symm
     · exact hkk' rfl
-  simp only [pathsTo, Finset.sum_filter, hanc]
+  simp only [pathsTo, Finset.sum_filter, P.ancPaths_of_parents_eq_some h]
   rw [Finset.sum_insert hnot, Finset.sum_biUnion (by simpa using hdisj)]
   congr 1
   · simp [eq_comm]
@@ -778,38 +753,16 @@ private theorem pathSum_self (i A : Fin n) :
 
 private theorem kinship_eq_sum_pathSum (hP : P.NoSelfing) (i j : Fin n) :
     P.kinship i j = ∑ A, P.pathSum i j A := by
-  induction hs : i.val + j.val using Nat.strong_induction_on generalizing i j with
-  | _ s ih =>
-  have lt0 : ∀ {x : Fin n} {g : Fin 2 → Fin n}, P.parents x = some g → ∀ k, (g k).val < x.val :=
-    fun h k => P.parents_lt _ _ h k
-  rcases lt_trichotomy i j with hij | rfl | hij
-  · cases hp : P.parents j with
-    | none =>
-      rw [P.kinship_of_lt_of_parents_eq_none hij hp]
-      simp [P.pathSum_of_lt_of_parents_eq_none hij hp]
-    | some g =>
-      rw [P.kinship_of_lt_of_parents_eq_some hij hp,
-        ih _ (by have := lt0 hp 0; omega) i (g 0) rfl,
-        ih _ (by have := lt0 hp 1; omega) i (g 1) rfl, ← Finset.sum_add_distrib,
-        Finset.sum_div]
-      simp only [P.pathSum_of_lt_of_parents_eq_some hP hij hp]
-  · simp only [pathSum_self, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    cases hp : P.parents i with
-    | none =>
-      rw [P.kinship_self_of_parents_eq_none hp, kinshipInbreeding, hp]; norm_num
-    | some g =>
-      rw [P.kinship_self_of_parents_eq_some hp, kinshipInbreeding, hp]; ring
-  · simp only [P.pathSum_comm i j]
-    cases hp : P.parents i with
-    | none =>
-      rw [P.kinship_of_gt_of_parents_eq_none hij hp]
-      simp [P.pathSum_of_lt_of_parents_eq_none hij hp]
-    | some g =>
-      rw [P.kinship_of_gt_of_parents_eq_some hij hp,
-        ih _ (by have := lt0 hp 0; omega) (g 0) j rfl,
-        ih _ (by have := lt0 hp 1; omega) (g 1) j rfl, ← Finset.sum_add_distrib,
-        Finset.sum_div]
-      simp only [P.pathSum_of_lt_of_parents_eq_some hP hij hp, P.pathSum_comm j]
+  have hself : ∀ i, ∑ A, P.pathSum i i A = 1 / 2 * (1 + P.kinshipInbreeding i) := by
+    simp [pathSum_self]
+  refine (P.eq_kinship_of_recursion (fun i j => ∑ A, P.pathSum i j A)
+    (fun i j => by simp only [P.pathSum_comm i j])
+    (fun hij hp => ?_) (fun hij hp => ?_) (fun hp hg => ?_) (fun hp => ?_) i j).symm
+  · simp only [P.pathSum_of_lt_of_parents_eq_some hP hij hp, ← Finset.sum_add_distrib,
+      Finset.sum_div]
+  · simp [P.pathSum_of_lt_of_parents_eq_none hij hp]
+  · rw [hself, kinshipInbreeding, hp, hg]; ring
+  · rw [hself, kinshipInbreeding, hp]; norm_num
 
 /-- **Wright's path formula** in kinship form: `φ i j` is the sum, over common ancestors `A`
 (including `i` or `j` themselves) and pairs of ancestral paths `p` from `i` to `A` and `p'` from

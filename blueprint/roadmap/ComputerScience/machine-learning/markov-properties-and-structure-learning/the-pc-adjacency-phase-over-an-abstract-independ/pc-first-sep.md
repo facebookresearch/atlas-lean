@@ -1,4 +1,5 @@
 # First separating candidate
 
-The first candidate, in the frozen order, that the oracle declares a separating set for the
-ordered query `(i, j)`.
+For the current estimate and size $d$, inspect the candidate
+sets in their fixed order. Return the first set $S$ for which the oracle answers the ordered query
+$(i,j,S)$ affirmatively, or no set if every candidate fails.
