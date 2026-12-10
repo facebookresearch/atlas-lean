@@ -24,7 +24,7 @@ $$E e = e - (1-\gamma) \sum_{t \ge 0} \gamma^t (P^{c\mu})^t e \le \gamma e .$$
 
 ## Expansion
 
-The entry of $P^\pi - P^{c\mu}$ at $((x,a),(x',a'))$ is $P(x' \mid x,a)(\pi(a' \mid x') - \mu(a' \mid x')\, c(a',x')) \ge 0$, and the Neumann series of $(I - \gamma P^{c\mu})^{-1}$ has nonnegative terms, so $E \ge 0$. Since $P^\pi e = e$,
+As in the source's proof of Theorem 2 (Appendix C, equations (11) and (12)): the entry of $P^\pi - P^{c\mu}$ at $((x,a),(x',a'))$ is $P(x' \mid x,a)(\pi(a' \mid x') - \mu(a' \mid x')\, c(a',x')) \ge 0$, and the Neumann series of $(I - \gamma P^{c\mu})^{-1}$ has nonnegative terms, so $E \ge 0$. Since $P^\pi e = e$,
 
 $$E e = \gamma \sum_{t \ge 0} \gamma^t (P^{c\mu})^t e - \sum_{t \ge 0} \gamma^{t+1} (P^{c\mu})^{t+1} e = e - (1-\gamma)\sum_{t \ge 0} \gamma^t (P^{c\mu})^t e,$$
 
