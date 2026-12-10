@@ -54,17 +54,20 @@ theorem exactAt_iff_range_eq {A B C : Pointed.{u}} (f : A ⟶ B) (g : B ⟶ C) :
   · intro h; ext b; exact (h b).symm
   · intro h b; exact (Set.ext_iff.mp h b).symm
 
-/-- **Exact sequence of pointed sets.** In a finite or infinite linearly indexed sequence of
-pointed sets, the arrows go from an index to its immediate predecessor when it has one. The
-sequence is exact if, at every term with arrows on both sides, the incoming image is the set of
-elements sent by the outgoing map to the next distinguished point. No condition is imposed at
-an endpoint lacking either arrow.
+/-- **Exact sequence of pointed sets.** Let $A_i$ be pointed sets indexed by a linear order.
+For each immediate predecessor $j$ of $i$, let $d_{ij}:A_i\to A_j$ preserve basepoints.
+The family is exact if, for every successive pair $A_i\to A_j\to A_k$, the image of the first
+map is the preimage of the distinguished point of $A_k$ under the second. A term without
+both arrows imposes no condition.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.1, after Theorem 4.3, p. 344.
+online edition, §4.1, after Theorem 4.3, p. 344, for the exactness condition at a term of a
+sequence of pointed sets.
 
 Source: J. P. May, [*A Concise Course in Algebraic
-Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 8, §4, p. 59. -/
+Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 8, §4, p. 59,
+for two consecutive maps of pointed sets. Indexing by immediate predecessors in an arbitrary
+linear order is the generalization used here. -/
 def IsExactSequence {ι : Type v} [LinearOrder ι] (A : ι → Pointed.{u})
     (d : ∀ ⦃i j⦄, j ⋖ i → (A i ⟶ A j)) : Prop :=
   ∀ ⦃i j k⦄ (h : j ⋖ i) (h' : k ⋖ j), ExactAt (d h) (d h')
