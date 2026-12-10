@@ -74,8 +74,8 @@ private lemma three_reduction_zero : three ≫ reduction = 0 := by
   intro x
   let z : ℤ := x
   change (((3 : ℕ) • z : ℤ) : ZMod 3) = 0
-  simp only [nsmul_eq_mul, Int.cast_mul]
-  norm_num
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd ((3 : ℕ) • z) 3).2
+    ⟨z, by simp only [nsmul_eq_mul]⟩
 
 private def standardExtension : ShortComplex C :=
   ShortComplex.mk three reduction three_reduction_zero
@@ -86,7 +86,6 @@ private lemma standardExtension_exact : standardExtension.Exact := by
   intro x hx
   obtain ⟨y, hy⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd x 3).1 hx
   refine ⟨y, ?_⟩
-  change (3 : ℕ) • y = x
   simpa only [nsmul_eq_mul] using hy.symm
 
 private lemma standardExtension_shortExact : standardExtension.ShortExact where
@@ -130,23 +129,35 @@ private lemma up_prev_one : (ComplexShape.up ℤ).prev 1 = 0 :=
 private lemma up_next_one : (ComplexShape.up ℤ).next 1 = 2 :=
   (ComplexShape.up ℤ).next_eq' (ComplexShape.up_mk 1 2 (by decide))
 
-private instance terms_free (p : ℤ) : Module.Free ℤ (P.X p) := by
-  change Module.Free ℤ (term p)
-  unfold term
-  split_ifs <;> infer_instance
+private def termsBasis (p : ℤ) : Σ n : ℕ, Module.Basis (Fin n) ℤ (P.X p) := by
+  by_cases hp : p = 0 ∨ p = 1
+  · have hX : P.X p = Z := by
+      change (if p = 0 ∨ p = 1 then Z else (0 : C)) = Z
+      exact if_pos hp
+    let e : Z ≅ P.X p := eqToIso hX.symm
+    let b : Module.Basis (Fin 1) ℤ Z := Module.Basis.singleton (Fin 1) ℤ
+    exact ⟨1, b.map e.toLinearEquiv⟩
+  · have hX : P.X p = (0 : C) := by
+      change (if p = 0 ∨ p = 1 then Z else (0 : C)) = (0 : C)
+      exact if_neg hp
+    have hZero : IsZero (P.X p) := (isZero_zero C).of_iso (eqToIso hX)
+    let _ : Subsingleton (P.X p) := ModuleCat.subsingleton_of_isZero hZero
+    let b : Module.Basis (Fin 0) ℤ (P.X p) := Module.Basis.empty (P.X p)
+    exact ⟨0, b⟩
 
-private instance terms_finite (p : ℤ) : Module.Finite ℤ (P.X p) := by
-  change Module.Finite ℤ (term p)
-  unfold term
-  split_ifs <;> infer_instance
+private instance terms_free (p : ℤ) : Module.Free ℤ (P.X p) :=
+  Module.Free.of_basis (termsBasis p).2
+
+private instance terms_finite (p : ℤ) : Module.Finite ℤ (P.X p) :=
+  Module.Finite.of_basis (termsBasis p).2
 
 private lemma termsProjective (p : ℤ) : Projective (P.X p) :=
-  ModuleCat.projective_of_free (Module.Free.chooseBasis ℤ (P.X p))
+  ModuleCat.projective_of_free (termsBasis p).2
 
 private lemma imagesProjective (p q : ℤ) : Projective (Abelian.image (P.d p q)) := by
   let f := P.d p q
   obtain ⟨n, ⟨b⟩⟩ := Submodule.nonempty_basis_of_pid
-    (Module.Free.chooseBasis ℤ (P.X q)) f.hom.range
+    (termsBasis q).2 f.hom.range
   let e := Abelian.imageIsoImage f ≪≫ ModuleCat.imageIsoRange f
   exact Projective.of_iso e.symm (ModuleCat.projective_of_free b)
 
@@ -238,10 +249,10 @@ private lemma incoming_residue_zero : K.d 0 1 ≫ residue = 0 := by
     homFixedCoefficient_d_apply P Z 0 1 f₀
   have hv : residue.hom (three ≫ f₀) = 0 := by
     change (f₀.hom ((3 : ℕ) • (1 : ℤ)) : ZMod 3) = 0
-    have hs := map_nsmul f₀.hom (1 : ℤ) 3
+    have hs := map_nsmul f₀.hom 3 (1 : ℤ)
     exact (congrArg (fun x : ℤ => (x : ZMod 3)) hs).trans (by
-      simp only [nsmul_eq_mul, Int.cast_mul]
-      norm_num)
+      exact (ZMod.intCast_zmod_eq_zero_iff_dvd ((3 : ℕ) • f₀.hom (1 : ℤ)) 3).2
+        ⟨f₀.hom (1 : ℤ), by simp only [nsmul_eq_mul]⟩)
   exact (congrArg residue.hom hd).trans hv
 
 private lemma residue_boundary :
@@ -307,7 +318,7 @@ private lemma unitClass_order : (3 : ℕ) • unitClass = 0 := by
       (by change three ≫ 𝟙 Z = three; exact Category.comp_id three)
   have hz : classMap.hom ((3 : ℕ) • u₁) = 0 :=
     (congrArg classMap.hom hd).symm.trans h
-  have hs := map_nsmul classMap.hom u₁ 3
+  have hs := map_nsmul classMap.hom 3 u₁
   exact hs.symm.trans hz
 
 private abbrev I : ChainComplex C ℤ := outgoingImageZeroComplex P
@@ -488,7 +499,6 @@ private lemma positiveClass_boundary : positiveClass =
   have hk : (imageTermIso.hom ≫ κ ≫ Q.homologyπ 0) ≫ targetHomologyIso.hom =
       boundaryCoordinate := by
     rw [Category.assoc, Category.assoc, κ_fixed_evaluation]
-    rfl
   rw [hk]
 
 private abbrev yonedaClass : Ext.{1} M Z 1 := standardExtension_shortExact.extClass
@@ -513,8 +523,10 @@ private lemma yoneda_injection_decode :
 private lemma negative_yoneda_injection_decode :
     decoder.hom (ULift.down (UCT.f (ULift.up (-pulledYonedaClass)))) = 2 := by
   have h : UCT.f (ULift.up (-pulledYonedaClass)) = -ULift.up unitClass := by
-    change UCT.f.hom (-(ULift.up pulledYonedaClass)) = -ULift.up unitClass
-    rw [map_neg, yoneda_injection]
+    let x : UCT.X₁ := ULift.up pulledYonedaClass
+    let y : UCT.X₂ := ULift.up unitClass
+    have hx : UCT.f.hom x = y := yoneda_injection
+    exact (map_neg UCT.f.hom x).trans (congrArg (fun z : UCT.X₂ => -z) hx)
   rw [h]
   change decoder.hom (-unitClass) = 2
   rw [map_neg, unitClass_decode]
@@ -536,10 +548,15 @@ private lemma yonedaClass_nonzero : yonedaClass ≠ 0 := by
 
 private lemma pulledYonedaClass_order : (3 : ℕ) • pulledYonedaClass = 0 := by
   have hmono := (AddCommGrpCat.mono_iff_injective UCT.f).mp inferInstance
-  have h : UCT.f.hom ((3 : ℕ) • ULift.up pulledYonedaClass) = 0 := by
-    rw [map_nsmul, yoneda_injection]
+  let x : UCT.X₁ := ULift.up pulledYonedaClass
+  let y : UCT.X₂ := ULift.up unitClass
+  have hx : UCT.f.hom x = y := yoneda_injection
+  have hy : (3 : ℕ) • y = 0 := by
     change ULift.up ((3 : ℕ) • unitClass) = ULift.up (0 : K.homology 1)
     exact congrArg ULift.up unitClass_order
+  have h : UCT.f.hom ((3 : ℕ) • x) = 0 :=
+    (map_nsmul UCT.f.hom 3 x).trans
+      ((congrArg (fun z : UCT.X₂ => (3 : ℕ) • z) hx).trans hy)
   have hl : (ULift.up ((3 : ℕ) • pulledYonedaClass) : UCT.X₁) = 0 :=
     hmono (h.trans (map_zero UCT.f.hom).symm)
   exact congrArg ULift.down hl

@@ -26,10 +26,10 @@
   "client": {
     "path": "MathlibExtTest/Algebra/Homology/HomFixedCoefficientIntegralExtTests.lean",
     "module": "MathlibExtTest.Algebra.Homology.HomFixedCoefficientIntegralExtTests",
-    "bytes": 29732,
-    "lines": 646,
-    "sha256": "346aa03a479458acbd3c76d5fb9fd94dfceab81a85d73ad9f6d9285dcf8d95e0",
-    "blob_oid": "5213c38404f2917c1caf1d498a957027597b9a88",
+    "bytes": 30796,
+    "lines": 663,
+    "sha256": "b7066707cd895afeefda050c4fe30a7c54f03bd095d96cbe20c86fd4e758e639",
+    "blob_oid": "2ed941d2de542beb63cdb7dd788ed77f3928f678",
     "authored_in_Atlas": true,
     "imported_source_row": false,
     "cases": 15,
@@ -49,7 +49,11 @@
     "fourteen_case_headers_exact": true,
     "case9_native_integer_three_explicitly_transported_into_the_same_outgoing_degree_carrier": true,
     "standard_Z_times3_sequence_positive_Yoneda_class_and_independent_mod3_decoder_preserved": true,
-    "no_inverse_UCT_definition_or_expected_residue_hypothesis": true
+    "no_inverse_UCT_definition_or_expected_residue_hypothesis": true,
+    "residual12_source_repair_prior_public_commit": "0534d88bfd4043aaeae17292d1067fbbfb0fed9f",
+    "residual12_source_repair_prior_public_blob": "5213c38404f2917c1caf1d498a957027597b9a88",
+    "residual12_source_repair_prior_public_sha256": "346aa03a479458acbd3c76d5fb9fd94dfceab81a85d73ad9f6d9285dcf8d95e0",
+    "all15_case_headers_exact_to_current_public0534": true
   },
   "retained_rational_client": {
     "path": "MathlibExtTest/Algebra/Homology/HomFixedCoefficientRationalTests.lean",
