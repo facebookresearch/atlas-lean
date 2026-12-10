@@ -19,7 +19,7 @@ We construct, for every `ε > 0`, a function `h : G → ℝ` with `|h (x s) - h 
 `|Δh| ≤ ε` and `h 1 - h s₀ ≥ 2` for some signed letter `s₀`. Limits of such functions are
 nonconstant Lipschitz harmonic functions.
 
-The construction follows T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, §2.
+The construction adapts T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, §2.
 Start from an almost invariant unit vector `F` (`K ‖F - M F‖ ≤ 1/4`) and an `N ≥ K` with
 `‖T^N F‖² ≤ 1/4`. The vector `u = ∑_{j < N} T^{2j} F` has `‖u - M u‖ ≤ 4` and energy
 `⟪u - M u, u⟫ ≥ K / 2`. After normalizing the energy to `1`, the Dirichlet identity

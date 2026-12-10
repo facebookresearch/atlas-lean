@@ -22,9 +22,9 @@ family, and the squared length of the discrete gradient `|∇f(x)|² = ∑ₛ (f
 
 ## Main definitions
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.ball`: the word ball of radius `r` about the
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.ball`: the word ball of radius `r` about the
   identity, as a finite set.
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.gradSq`: the squared discrete gradient.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.gradSq`: the squared discrete gradient.
 
 ## References
 
@@ -34,7 +34,7 @@ family, and the squared length of the discrete gradient `|∇f(x)|² = ∑ₛ (f
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Group
 
@@ -76,14 +76,6 @@ theorem card_ball (r : ℕ) : (ball P r).card = P.growth r := by
   rw [Generators.growth, ← Nat.card_eq_finsetCard]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_ball)
 
-theorem growth_mono {r s : ℕ} (h : r ≤ s) : P.growth r ≤ P.growth s := by
-  rw [← card_ball, ← card_ball]
-  exact Finset.card_le_card (ball_mono h)
-
-theorem growth_pos' (r : ℕ) : 0 < P.growth r := by
-  rw [← card_ball]
-  exact Finset.card_pos.2 ⟨1, one_mem_ball r⟩
-
 /-- A left translate `x B(1, r)` of a word ball has `γ(r)` elements. -/
 theorem card_ball_translate (x : G) (r : ℕ) :
     ((ball P r).map (Equiv.mulLeft x).toEmbedding).card = P.growth r := by
@@ -109,4 +101,4 @@ theorem sq_sub_le_gradSq [Fintype ι] (P : Generators G ι) (f : G → ℝ) (x :
   Finset.single_le_sum (f := fun s => (f (x * letter P s) - f x) ^ 2)
     (fun _ _ => sq_nonneg _) (Finset.mem_univ s)
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

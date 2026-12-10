@@ -17,13 +17,14 @@ For a finite generating family `P` of a group `G` and `f : G → ℝ` with zero 
 `B(1, r)`, the sum of `f²` over `B(1, r)` is controlled by the energy `∑ |∇f|²` over `B(1, 3r)`:
 `|B(r)| ∑_{B(r)} f² ≤ 2 r² |B(2r)| ∑_{B(3r)} |∇f|²`. Writing each `g ∈ B(1, 2r)` as a word of
 length at most `2r`, telescoping along the word and applying the Cauchy–Schwarz inequality gives
-the bound (B. Kleiner, *A new proof of Gromov's theorem on groups of polynomial growth*, J. Amer.
-Math. Soc. 23 (2010), 815–829, §3).
+the bound: a vertex form of B. Kleiner's Poincaré inequality (*A new proof of Gromov's theorem on
+groups of polynomial growth*, J. Amer. Math. Soc. 23 (2010), 815–829, Theorem 2.2), as stated and
+proved in T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, §3.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Group
 
@@ -146,4 +147,4 @@ theorem poincare [Fintype ι] (P : Generators G ι) (f : G → ℝ) (r : ℕ)
   rw [← hV]
   nlinarith [h1, h2, h4]
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

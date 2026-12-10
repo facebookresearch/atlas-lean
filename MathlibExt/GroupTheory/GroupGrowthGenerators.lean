@@ -56,6 +56,14 @@ theorem finite_wordLength_le [Finite ι] (P : Generators G ι) (n : ℕ) :
     exact ⟨l, hl, rfl⟩
   exact ((hS.image _).subset hsub).to_subtype
 
+/-- **The growth function is monotone.** For a finite generating family `P`, `γ_P(r) ≤ γ_P(s)`
+whenever `r ≤ s`. -/
+theorem growth_mono [Finite ι] (P : Generators G ι) {r s : ℕ} (h : r ≤ s) :
+    P.growth r ≤ P.growth s := by
+  have := P.finite_wordLength_le s
+  exact Nat.card_le_card_of_injective (fun g => ⟨g.1, g.2.trans h⟩)
+    (fun a b hab => Subtype.ext (by simpa using congrArg Subtype.val hab))
+
 /-- **Growth functions of two generating families dominate each other.** If `P` is a finite
 generating family and the balls of `Q` are finite, there is `K : ℕ` with `γ_P(n) ≤ γ_Q(K n)` for
 every `n`. -/

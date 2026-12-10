@@ -38,8 +38,8 @@ growth.
 
 ## Main results
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.lowerCentralSeries_fg`
-* `MathlibExt.GroupTheory.PolynomialGrowth.finite_setOf_index_eq`
+* `Subgroup.lowerCentralSeries_fg`
+* `Subgroup.finite_setOf_index_eq`
 -/
 
 @[expose] public section
@@ -154,7 +154,8 @@ private lemma gens_spec {X : Set G} (hX : closure X = H) (n : ℕ) :
 
 /-- Every term `H.lowerCentralSeries i` of the lower central series of a finitely generated
 nilpotent subgroup `H` of a group `G` is finitely generated. -/
-theorem lowerCentralSeries_fg {G : Type*} [Group G] {H : Subgroup G} (hH : H.FG)
+theorem _root_.Subgroup.lowerCentralSeries_fg {G : Type*} [Group G] {H : Subgroup G}
+    (hH : H.FG)
     (hN : Group.IsNilpotent H) (i : ℕ) : (H.lowerCentralSeries i).FG := by
   obtain ⟨X, hX, hXfin⟩ := (Subgroup.fg_iff H).mp hH
   obtain ⟨c, hc⟩ := (isNilpotent_iff_lowerCentralSeries H).mp hN
@@ -195,7 +196,8 @@ private lemma finite_monoidHom {K L : Type*} [Group K] [Group.FG K] [Group L] [F
 
 /-- A finitely generated group `K` has only finitely many subgroups of index `n`, for every
 `n ≠ 0`. -/
-theorem finite_setOf_index_eq {K : Type*} [Group K] [Group.FG K] {n : ℕ} (hn : n ≠ 0) :
+theorem _root_.Subgroup.finite_setOf_index_eq {K : Type*} [Group K] [Group.FG K] {n : ℕ}
+    (hn : n ≠ 0) :
     {H : Subgroup K | H.index = n}.Finite := by
   have : Finite (K →* Equiv.Perm (Fin n)) := finite_monoidHom
   refine (Set.finite_range fun q : (K →* Equiv.Perm (Fin n)) × Fin n ↦

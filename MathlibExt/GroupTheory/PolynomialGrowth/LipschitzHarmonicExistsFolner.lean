@@ -11,6 +11,7 @@ module
 public import MathlibExt.GroupTheory.PolynomialGrowth.LipschitzHarmonicExistsL2
 public import MathlibExt.GroupTheory.GroupGrowth
 
+import MathlibExt.GroupTheory.PolynomialGrowth.KleinerBasic
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -113,38 +114,6 @@ theorem exists_growth_add_two_le_of_hasPolynomialGrowth {P : Generators G ι}
   nlinarith
 
 
-private theorem wordLength_mul_letter_le (P : Generators G ι) (x : G) (s : ι × Bool) :
-    P.wordLength (x * letter P s) ≤ P.wordLength x + 1 :=
-  (P.wordLength_mul_le _ _).trans (by have := wordLength_letter_le P s; omega)
-
-private theorem wordLength_le_mul_letter (P : Generators G ι) (x : G) (s : ι × Bool) :
-    P.wordLength x ≤ P.wordLength (x * letter P s) + 1 := by
-  have h := P.wordLength_mul_le (x * letter P s) (letter P s)⁻¹
-  rw [mul_inv_cancel_right, Generators.wordLength_inv] at h
-  have := wordLength_letter_le P s
-  omega
-
-/-- The ball of radius `n` of a generating family whose balls are finite, as a `Finset`. -/
-private noncomputable def ballFinset (P : Generators G ι)
-    (hP : ∀ n, Finite {g : G // P.wordLength g ≤ n}) (n : ℕ) : Finset G :=
-  (Set.finite_coe_iff.mp (hP n) : {g : G | P.wordLength g ≤ n}.Finite).toFinset
-
-private theorem mem_ballFinset {P : Generators G ι}
-    {hP : ∀ n, Finite {g : G // P.wordLength g ≤ n}}
-    {n : ℕ} {x : G} : x ∈ ballFinset P hP n ↔ P.wordLength x ≤ n := by
-  simp [ballFinset]
-
-private theorem card_ballFinset (P : Generators G ι)
-    (hP : ∀ n, Finite {g : G // P.wordLength g ≤ n})
-    (n : ℕ) : (ballFinset P hP n).card = P.growth n :=
-  (Nat.card_eq_card_finite_toFinset _).symm
-
-private theorem ballFinset_mono (P : Generators G ι)
-    (hP : ∀ n, Finite {g : G // P.wordLength g ≤ n})
-    {m n : ℕ} (hmn : m ≤ n) : ballFinset P hP m ⊆ ballFinset P hP n := fun x hx => by
-  rw [mem_ballFinset] at hx ⊢
-  omega
-
 /-- **Almost invariant vectors.** If a nonempty finite generating family `P` has polynomial
 growth, then for every `δ > 0` there is a unit vector `F ∈ ℓ²(G)` (a normalized indicator
 function of a ball) with `‖F - M F‖ ≤ δ`, where `M` is the averaging operator of `P`. -/
@@ -153,12 +122,12 @@ theorem exists_norm_sub_avgOp_le [Fintype ι] [Nonempty ι] {P : Generators G ι
     ∃ F : L2 G, ‖F‖ = 1 ∧ ‖F - avgOp P F‖ ≤ δ := by
   classical
   obtain ⟨m, hm⟩ := exists_growth_add_two_le_of_hasPolynomialGrowth hP (pow_pos hδ 2)
-  set B := ballFinset P hP.1 with hB
+  set B := Harmonic.ball P with hB
   have hγ : ∀ n, (0 : ℝ) < P.growth n := fun n => by
     exact_mod_cast Group.Generators.HasPolynomialGrowth.growth_pos P hP n
   have hγmono : (P.growth m : ℝ) ≤ P.growth (m + 1) := by
-    rw [← card_ballFinset P hP.1, ← card_ballFinset P hP.1]
-    exact_mod_cast Finset.card_le_card (ballFinset_mono P hP.1 (Nat.le_succ m))
+    rw [← Harmonic.card_ball, ← Harmonic.card_ball]
+    exact_mod_cast Finset.card_le_card (Harmonic.ball_mono (Nat.le_succ m))
   set c : ℝ := (Real.sqrt (P.growth (m + 1)))⁻¹ with hc
   have hc0 : 0 ≤ c := by positivity
   have hc2 : c ^ 2 = (P.growth (m + 1) : ℝ)⁻¹ := by
@@ -174,7 +143,8 @@ theorem exists_norm_sub_avgOp_le [Fintype ι] [Nonempty ι] {P : Generators G ι
     have hsum : ∑ x ∈ B (m + 1), F x ^ 2 = 1 := by
       have hx2 : ∀ x ∈ B (m + 1), F x ^ 2 = c ^ 2 := fun x hx => by
         simp [F, hfdef, hx]
-      rw [Finset.sum_congr rfl hx2, Finset.sum_const, nsmul_eq_mul, card_ballFinset, hc2,
+      rw [Finset.sum_congr rfl hx2, Finset.sum_const, nsmul_eq_mul, Harmonic.card_ball,
+        hc2,
         mul_inv_cancel₀ (hγ _).ne']
     rw [hsum] at h
     have := norm_nonneg F
@@ -186,20 +156,20 @@ theorem exists_norm_sub_avgOp_le [Fintype ι] [Nonempty ι] {P : Generators G ι
       rfl
     have hv_out : ∀ x ∉ B (m + 2), v x = 0 := by
       intro x hx
-      rw [mem_ballFinset, not_le] at hx
-      rw [hvx, hf x (by rw [mem_ballFinset]; omega)]
+      rw [Harmonic.mem_ball, not_le] at hx
+      rw [hvx, hf x (by rw [Harmonic.mem_ball]; omega)]
       rw [Finset.sum_eq_zero fun s _ => hf _ (by
-        rw [mem_ballFinset]; have := wordLength_le_mul_letter P x s; omega)]
+        rw [Harmonic.mem_ball]; have := wordLength_le_mul_letter P x s; omega)]
       simp
     have hv_in : ∀ x ∈ B m, v x = 0 := by
       intro x hx
-      rw [mem_ballFinset] at hx
+      rw [Harmonic.mem_ball] at hx
       rw [hvx]
-      have hx' : x ∈ B (m + 1) := by rw [mem_ballFinset]; omega
+      have hx' : x ∈ B (m + 1) := by rw [Harmonic.mem_ball]; omega
       have h1 : f x = c := by simp [hfdef, hx']
       have h2 : ∀ s, f (x * letter P s) = c := fun s => by
         have hs : x * letter P s ∈ B (m + 1) := by
-          rw [mem_ballFinset]; have := wordLength_mul_letter_le P x s; omega
+          rw [Harmonic.mem_ball]; have := wordLength_mul_letter_le P x s; omega
         simp [hfdef, hs]
       simp only [h1, h2, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       field_simp
@@ -229,8 +199,8 @@ theorem exists_norm_sub_avgOp_le [Fintype ι] [Nonempty ι] {P : Generators G ι
             · simpa using hv_le x
         _ = c ^ 2 * (P.growth (m + 2) - P.growth m) := by
             rw [Finset.sum_sub_distrib, Finset.sum_ite_mem, Finset.sum_const, Finset.sum_const,
-              Finset.inter_eq_right.mpr (ballFinset_mono P hP.1 (by omega)), nsmul_eq_mul,
-              nsmul_eq_mul, card_ballFinset, card_ballFinset]
+              Finset.inter_eq_right.mpr (Harmonic.ball_mono (by omega)), nsmul_eq_mul,
+              nsmul_eq_mul, Harmonic.card_ball, Harmonic.card_ball]
             ring
         _ ≤ δ ^ 2 := by
             rw [hc2, inv_mul_le_iff₀ (hγ _)]

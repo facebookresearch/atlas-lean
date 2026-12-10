@@ -26,12 +26,12 @@ Math. Soc. 23 (2010), 815–829, §3; T. Tao, "A proof of Gromov's theorem", Wha
 
 ## Main results
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.elliptic`: the estimate above.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.elliptic`: the estimate above.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Group
 
@@ -71,9 +71,10 @@ theorem elliptic [Fintype ι] (P : Generators G ι) {f : G → ℝ} (hf : IsHarm
     (R : ℝ) ^ 2 * ∑ x ∈ ball P R, f x ^ 2 ≤
       16 * Fintype.card (ι × Bool) * K ^ 2 * (ρ : ℝ) ^ 2 * ∑ x ∈ ball P (4 * R), f x ^ 2 := by
   classical
-  have hV : ∀ r, (0 : ℝ) < P.growth r := fun r => by exact_mod_cast growth_pos' r
+  have hV : ∀ r, (0 : ℝ) < P.growth r := fun r => by
+    exact_mod_cast P.growth_pos_of_finite P.finite_wordLength_le r
   have hVm : ∀ {r s : ℕ}, r ≤ s → (P.growth r : ℝ) ≤ P.growth s := fun h => by
-    exact_mod_cast growth_mono h
+    exact_mod_cast P.growth_mono h
   have hK0 : 0 < K := by
     have := (hV (8 * ρ)).trans_le hK
     exact pos_of_mul_pos_left this (hV ρ).le
@@ -150,4 +151,4 @@ theorem elliptic [Fintype ι] (P : Generators G ι) {f : G → ℝ} (hf : IsHarm
         gcongr
     _ = _ := by ring
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

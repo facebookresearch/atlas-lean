@@ -20,10 +20,12 @@ public import MathlibExt.GroupTheory.GroupGrowth
 Let `P` be a finite generating family of a group `G`. The signed letters of `P` are the
 generators and their inverses, indexed by `ι × Bool`. A function `f : G → ℝ` is *harmonic* (for
 the simple random walk on the Cayley graph, with right multiplication by the signed letters) if
-its value at every point is the average of its values at the neighbours, and *Lipschitz* if its
+its value at every point is the average of its values at the neighbours (counted with multiplicity
+over the signed letters), and *Lipschitz* if its
 differences along the edges of the Cayley graph are bounded. These functions form a real vector
 space, which is the space `HL(G)` of B. Kleiner, *A new proof of Gromov's theorem on groups of
-polynomial growth*, J. Amer. Math. Soc. 23 (2010), 815–829, §1.
+polynomial growth*, J. Amer. Math. Soc. 23 (2010), 815–829, §4 (there written `𝒱`); see also
+T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, §1.
 
 ## Main definitions
 
@@ -69,13 +71,29 @@ theorem letter_inv (P : Generators G ι) (i : ι) (b : Bool) :
     (letter P (i, b))⁻¹ = letter P (i, !b) := by
   cases b <;> simp [letter]
 
+theorem letter_inv' (P : Generators G ι) (s : ι × Bool) :
+    (letter P s)⁻¹ = letter P (s.1, !s.2) := by
+  obtain ⟨i, b⟩ := s
+  exact letter_inv P i b
+
+theorem wordLength_mul_letter_le (P : Generators G ι) (x : G) (s : ι × Bool) :
+    P.wordLength (x * letter P s) ≤ P.wordLength x + 1 :=
+  (P.wordLength_mul_le _ _).trans (Nat.add_le_add_left (wordLength_letter_le P s) _)
+
+theorem wordLength_le_mul_letter (P : Generators G ι) (x : G) (s : ι × Bool) :
+    P.wordLength x ≤ P.wordLength (x * letter P s) + 1 := by
+  have h := P.wordLength_mul_le (x * letter P s) (letter P s)⁻¹
+  rw [mul_inv_cancel_right, P.wordLength_inv] at h
+  exact h.trans (Nat.add_le_add_left (wordLength_letter_le P s) _)
+
 /-- The (unnormalized) Laplacian of `f : G → ℝ` for the generating family `P`:
 `Δf(x) = ∑ₛ (f (x * s) - f x)`, the sum over the signed letters `s` of `P`. -/
 noncomputable def laplacian [Fintype ι] (P : Generators G ι) (f : G → ℝ) (x : G) : ℝ :=
   ∑ s : ι × Bool, (f (x * letter P s) - f x)
 
 /-- A function `f : G → ℝ` is harmonic for `P` if its Laplacian vanishes everywhere, that is, its
-value at each point is the mean of its values at the `2 |ι|` neighbours `x * s`. -/
+value at each point is the mean of its values at the points `x * s`, the mean taken over the
+`2 |ι|` signed letters `s` of `P`, counted with multiplicity. -/
 def IsHarmonic [Fintype ι] (P : Generators G ι) (f : G → ℝ) : Prop :=
   ∀ x, laplacian P f x = 0
 
@@ -154,5 +172,61 @@ theorem const_mem_lipschitzHarmonic [Fintype ι] (P : Generators G ι) (c : ℝ)
 theorem comp_mul_left_mem_lipschitzHarmonic [Fintype ι] {P : Generators G ι} {f : G → ℝ}
     (hf : f ∈ lipschitzHarmonic P) (g : G) : (fun y => f (g * y)) ∈ lipschitzHarmonic P :=
   ⟨hf.1.comp_mul_left g, hf.2.comp_mul_left g⟩
+
+/-- A function whose differences along the edges of the Cayley graph are at most `L` changes by at
+most `L |x|_P` between `1` and `x`. -/
+theorem abs_sub_one_le_mul_wordLength (P : Generators G ι) {f : G → ℝ} {L : ℝ}
+    (hL : ∀ x s, |f (x * letter P s) - f x| ≤ L) (x : G) :
+    |f x - f 1| ≤ L * P.wordLength x := by
+  obtain ⟨l, hl, rfl⟩ := P.exists_isGeodesic x
+  rw [hl.eq]
+  clear hl
+  induction l using List.reverseRecOn with
+  | nil => simp [Generators.wordProd_nil]
+  | append_singleton l s ih =>
+    rw [Generators.wordProd_append, wordProd_singleton_eq_letter, List.length_append,
+      List.length_singleton, Nat.cast_add, Nat.cast_one, mul_add, mul_one]
+    calc |f (P.wordProd l * letter P s) - f 1|
+        = |(f (P.wordProd l * letter P s) - f (P.wordProd l)) + (f (P.wordProd l) - f 1)| := by
+          ring_nf
+      _ ≤ |f (P.wordProd l * letter P s) - f (P.wordProd l)| + |f (P.wordProd l) - f 1| :=
+          abs_add_le _ _
+      _ ≤ L + L * l.length := add_le_add (hL _ s) ih
+      _ = L * l.length + L := add_comm _ _
+
+/-- A function invariant under right multiplication by every signed letter is invariant under
+right multiplication by every element. -/
+theorem apply_mul_eq_of_forall_letter (P : Generators G ι) {f : G → ℝ}
+    (h : ∀ x s, f (x * letter P s) = f x)
+    (x g : G) : f (x * g) = f x := by
+  obtain ⟨l, rfl⟩ := P.wordProd_surjective g
+  induction l generalizing x with
+  | nil => simp [Generators.wordProd_nil]
+  | cons s l ih =>
+    obtain ⟨i, b⟩ := s
+    rw [Generators.wordProd_cons, ← mul_assoc, ih]
+    exact h x (i, b)
+
+/-- **Maximum principle.** A harmonic function that attains its maximum is constant. -/
+theorem IsHarmonic.eq_of_isMaxOn [Fintype ι] {P : Generators G ι} {f : G → ℝ}
+    (hf : IsHarmonic P f) {x₀ : G}
+    (hmax : ∀ x, f x ≤ f x₀) (x : G) : f x = f x₀ := by
+  have key : ∀ y, f y = f x₀ → ∀ s, f (y * letter P s) = f x₀ := by
+    intro y hy s
+    have hsum := hf y
+    unfold laplacian at hsum
+    have hle : ∀ t ∈ (Finset.univ : Finset (ι × Bool)), f (y * letter P t) - f y ≤ 0 :=
+      fun t _ => by rw [hy]; linarith [hmax (y * letter P t)]
+    have := (Finset.sum_eq_zero_iff_of_nonpos hle).mp hsum s (Finset.mem_univ s)
+    linarith
+  have hconst : ∀ g, f (x₀ * g) = f x₀ := by
+    intro g
+    obtain ⟨l, rfl⟩ := P.wordProd_surjective g
+    induction l using List.reverseRecOn with
+    | nil => simp [Generators.wordProd_nil]
+    | append_singleton l s ih =>
+      rw [Generators.wordProd_append, wordProd_singleton_eq_letter, ← mul_assoc]
+      exact key _ ih s
+  simpa using hconst (x₀⁻¹ * x)
 
 end MathlibExt.GroupTheory.PolynomialGrowth

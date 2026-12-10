@@ -9,8 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GroupTheory.GroupGrowthGenerators
+import MathlibExt.GroupTheory.PolynomialGrowth.ExponentialBound
 import MathlibExt.GroupTheory.PolynomialGrowth.Gromov
+import MathlibExt.GroupTheory.PolynomialGrowth.KleinerBasic
+import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicFG
 import MathlibExt.GroupTheory.VirtuallyNilpotentGrowth
+
+/-!
+# Tests for Gromov's polynomial growth theorem
+
+Examples exercising Gromov's theorem, the translation action on Lipschitz harmonic functions, the
+displacement of isometries, the exponential bound, the maps onto `ℤ` and the counting lemmas for
+subgroups of finite index.
+-/
 
 open MathlibExt.GroupTheory.PolynomialGrowth MathlibExt.GroupTheory.PolynomialGrowthWanted
 
@@ -35,3 +46,34 @@ example {G ι : Type*} [Group G] [Fintype ι] (P : Group.Generators G ι) (f : G
 example {G ι : Type*} [Group G] [Fintype ι] (P : Group.Generators G ι) (g : G)
     (f : LipSpace P) : ‖translRep P g f‖ = ‖f‖ :=
   (translRep P g).norm_map f
+
+-- Harmonic functions that attain their maximum are constant.
+example {G ι : Type*} [Group G] [Fintype ι] (P : Group.Generators G ι) {f : G → ℝ}
+    (hf : IsHarmonic P f) (hmax : ∀ x, f x ≤ f 1) : ∀ x, f x = f 1 :=
+  hf.eq_of_isMaxOn hmax
+
+-- The identity isometry does not move anything.
+example : displacement (1 : ℝ ≃ₗᵢ[ℝ] ℝ) = 0 := displacement_one
+
+-- The exponential bound used by the growth arguments.
+example : ¬ ∀ n : ℕ, 2 ^ n ≤ 5 * (3 * n + 1) ^ 4 := not_two_pow_le 5 3 4
+
+-- The infinite cyclic group maps onto itself.
+example : ∃ φ : Multiplicative ℤ →* Multiplicative ℤ, Function.Surjective φ :=
+  have : Group.FG (Multiplicative ℤ) := Group.Generators.intGenerators.fg
+  exists_surjective_int_of_isNilpotent
+
+-- An infinite group of polynomial growth has a subgroup of finite index mapping onto `ℤ`.
+example : ∃ H : Subgroup (Multiplicative ℤ), H.FiniteIndex ∧
+    ∃ φ : H →* Multiplicative ℤ, Function.Surjective φ :=
+  exists_finiteIndex_surjective_int _ Group.Generators.hasPolynomialGrowth_intGenerators
+
+-- A finitely generated group has finitely many subgroups of index two.
+example : {H : Subgroup (Multiplicative ℤ) | H.index = 2}.Finite :=
+  have : Group.FG (Multiplicative ℤ) := Group.Generators.intGenerators.fg
+  Subgroup.finite_setOf_index_eq two_ne_zero
+
+-- Word balls of a finite generating family are counted by the growth function.
+example {G ι : Type*} [Group G] [Finite ι] (P : Group.Generators G ι) (r : ℕ) :
+    (Harmonic.ball P r).card = P.growth r :=
+  Harmonic.card_ball r

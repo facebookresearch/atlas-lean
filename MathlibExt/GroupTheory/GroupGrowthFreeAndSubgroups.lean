@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Group.Arithmetic
 public import Mathlib.MeasureTheory.Group.Defs
 
 import Mathlib.Analysis.SpecificLimits.Normed
+import MathlibExt.GroupTheory.PolynomialGrowth.ExponentialBound
 import Mathlib.MeasureTheory.Group.Action
 import Mathlib.GroupTheory.FreeGroup.Reduce
 import Mathlib.MeasureTheory.Group.Pointwise
@@ -102,27 +103,6 @@ theorem two_pow_le_growth_mul_of_injective_freeGroup (P : Generators G ι)
   calc 2 ^ n = Nat.card (List.Vector (Fin 2) n) := by simp [Nat.card_eq_fintype_card]
     _ ≤ P.growth (L * n) := Nat.card_le_card_of_injective intoBall hinj
 
-/-- An exponential sequence is not bounded by a polynomial: there are no `C L d : ℕ` with
-`2 ^ n ≤ C (L n + 1) ^ d` for every `n`. -/
-theorem not_two_pow_le (C L d : ℕ) : ¬ ∀ n : ℕ, 2 ^ n ≤ C * (L * n + 1) ^ d := by
-  intro h
-  have hlim := tendsto_pow_const_div_const_pow_of_one_lt d (by norm_num : (1 : ℝ) < 2)
-  set K : ℝ := C * (L + 1) ^ d * 2 ^ d
-  have hK : 0 < K + 1 := by positivity
-  have hev : ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ d / 2 ^ n < 1 / (K + 1) :=
-    hlim.eventually (gt_mem_nhds (by positivity))
-  obtain ⟨n, hn⟩ := (hev.and (eventually_ge_atTop 1)).exists
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn.2
-  have h1 : (2 : ℝ) ^ n ≤ C * (L * n + 1) ^ d := by exact_mod_cast h n
-  have h2 : (L * n + 1 : ℝ) ≤ (L + 1) * 2 * n := by nlinarith
-  have h3 : (C : ℝ) * (L * n + 1) ^ d ≤ K * (n : ℝ) ^ d := by
-    calc (C : ℝ) * (L * n + 1) ^ d ≤ C * ((L + 1) * 2 * n) ^ d := by gcongr
-      _ = K * (n : ℝ) ^ d := by simp only [K]; rw [mul_pow, mul_pow]; ring
-  have h4 : (2 : ℝ) ^ n ≤ K * (n : ℝ) ^ d := h1.trans h3
-  have h5 := hn.1
-  rw [div_lt_div_iff₀ (by positivity) hK, one_mul] at h5
-  nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) n, pow_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) d]
-
 /-- **Groups with a free subgroup of rank two do not have polynomial growth.** Let `G` be a group
 admitting an injective homomorphism from the free group on two generators. Then no generating
 family of `G` has polynomial growth. -/
@@ -130,7 +110,8 @@ theorem not_hasPolynomialGrowth_of_injective_freeGroup (P : Generators G ι)
     {f : FreeGroup (Fin 2) →* G} (hf : Function.Injective f) : ¬ P.HasPolynomialGrowth := by
   rintro ⟨hfin, C, d, hCd⟩
   obtain ⟨L, hL⟩ := two_pow_le_growth_mul_of_injective_freeGroup P hf
-  exact not_two_pow_le C L d fun n => (hL n (hfin _)).trans (hCd _)
+  exact MathlibExt.GroupTheory.PolynomialGrowth.not_two_pow_le C L d fun n =>
+    (hL n (hfin _)).trans (hCd _)
 
 end Group.Generators
 

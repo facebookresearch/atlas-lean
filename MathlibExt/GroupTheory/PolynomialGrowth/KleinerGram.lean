@@ -27,13 +27,13 @@ J. Amer. Math. Soc. 23 (2010), 815–829, §3.
 
 ## Main definitions
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.evalBall`: the map `Φ_R`.
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.gramDet`: `t(R) = normDet Φ_R`.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.evalBall`: the map `Φ_R`.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.gramDet`: `t(R) = normDet Φ_R`.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Group Module
 
@@ -282,4 +282,4 @@ theorem gramDet_sq_le_of_elliptic [Fintype ι] (P : Generators G ι)
     W' hc0 hc1 hW' hN
   rwa [hrank] at this
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

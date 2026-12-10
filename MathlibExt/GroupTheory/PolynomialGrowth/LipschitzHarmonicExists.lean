@@ -50,33 +50,6 @@ private theorem mem_of_mapClusterPt {X α : Type*} [TopologicalSpace X] {f : Fil
   rw [← hs.closure_eq]
   exact mem_closure_iff_clusterPt.mpr this
 
-/-- A function whose differences along the edges of the Cayley graph are at most `C` in absolute
-value satisfies `|g x - g 1| ≤ C ℓ(x)`, where `ℓ` is the word length. -/
-private theorem abs_sub_one_le_mul_wordLength {P : Generators G ι} {g : G → ℝ} {C : ℝ}
-    (hg : ∀ x s, |g (x * letter P s) - g x| ≤ C) (x : G) :
-    |g x - g 1| ≤ C * P.wordLength x := by
-  have hword : ∀ l : List (ι × Bool), ∀ z, |g (z * P.wordProd l) - g z| ≤ C * l.length := by
-    intro l
-    induction l with
-    | nil => intro z; simp [Generators.wordProd_nil]
-    | cons s l ih =>
-      intro z
-      obtain ⟨i, b⟩ := s
-      rw [Generators.wordProd_cons, ← mul_assoc]
-      have h1 := ih (z * letter P (i, b))
-      have h2 := hg z (i, b)
-      have h3 := abs_sub_le (g (z * letter P (i, b) * P.wordProd l)) (g (z * letter P (i, b)))
-        (g z)
-      simp only [List.length_cons]
-      push_cast
-      change |g (z * letter P (i, b) * P.wordProd l) - g z| ≤ C * (l.length + 1)
-      linarith
-  obtain ⟨l, hgeo, hl⟩ := P.exists_isGeodesic x
-  have := hword l 1
-  rw [one_mul, hl] at this
-  rw [← hl, hgeo.eq, hl]
-  exact this
-
 /-- A generating family of an infinite group is nonempty. -/
 private theorem nonempty_of_infinite (P : Generators G ι) [Infinite G] : Nonempty ι := by
   by_contra h
@@ -108,7 +81,7 @@ theorem exists_nonconstant_mem_lipschitzHarmonic {G ι : Type*} [Group G] [Finty
     exact hgap n
   have gbound : ∀ n x, g n x ∈ Set.Icc (-(C * P.wordLength x)) (C * P.wordLength x) :=
     fun n x => by
-      have := abs_sub_one_le_mul_wordLength (glip n) x
+      have := abs_sub_one_le_mul_wordLength P (glip n) x
       simp only [hgdef, sub_self, sub_zero] at this
       exact abs_le.mp this
   obtain ⟨s₀, hs₀⟩ := Finite.exists_infinite_fiber s

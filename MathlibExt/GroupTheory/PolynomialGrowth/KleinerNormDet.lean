@@ -23,7 +23,7 @@ Math. Soc. 23 (2010), 815–829, §3.
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Module
 
@@ -123,4 +123,4 @@ theorem normDet_sq_le_pow {W F : Type*} [NormedAddCommGroup W] [InnerProductSpac
     _ = c ^ B.card := one_mul _
     _ ≤ c ^ (n - N) := pow_le_pow_of_le_one hc0 hc1 (by omega)
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

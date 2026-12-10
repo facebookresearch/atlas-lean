@@ -16,9 +16,10 @@ public import MathlibExt.GroupTheory.PolynomialGrowth.KleinerScales
 # Lipschitz harmonic functions on a group of polynomial growth
 
 Let `P` be a finite generating family of a group `G` with polynomial growth. Then the real vector
-space `HL(G)` of Lipschitz harmonic functions is finite-dimensional (B. Kleiner, *A new proof of
+space of Lipschitz harmonic functions is finite-dimensional (B. Kleiner, *A new proof of
 Gromov's theorem on groups of polynomial growth*, J. Amer. Math. Soc. 23 (2010), 815–829,
-§3; see also T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, and
+the case of Lipschitz functions of Theorem 1.4, after Colding and Minicozzi; §3 and §4; see also
+T. Tao, "A proof of Gromov's theorem", What's new (blog), 2010, and
 Y. Shalom and T. Tao, *A finitary version of Gromov's polynomial growth theorem*, Geom. Funct.
 Anal. 20 (2010), 1502–1547).
 
@@ -45,28 +46,7 @@ open Group Finset
 
 variable {G ι : Type*} [Group G]
 
-namespace Kleiner
-
-/-- A function whose differences along the edges of the Cayley graph are at most `L` changes by at
-most `L |x|_P` between `1` and `x`. -/
-theorem abs_sub_one_le_mul_wordLength (P : Generators G ι) {f : G → ℝ} {L : ℝ}
-    (hL : ∀ x s, |f (x * letter P s) - f x| ≤ L) (x : G) :
-    |f x - f 1| ≤ L * P.wordLength x := by
-  obtain ⟨l, hl, rfl⟩ := P.exists_isGeodesic x
-  rw [hl.eq]
-  clear hl
-  induction l using List.reverseRecOn with
-  | nil => simp [Generators.wordProd_nil]
-  | append_singleton l s ih =>
-    rw [Generators.wordProd_append, wordProd_singleton_eq_letter, List.length_append,
-      List.length_singleton, Nat.cast_add, Nat.cast_one, mul_add, mul_one]
-    calc |f (P.wordProd l * letter P s) - f 1|
-        = |(f (P.wordProd l * letter P s) - f (P.wordProd l)) + (f (P.wordProd l) - f 1)| := by
-          ring_nf
-      _ ≤ |f (P.wordProd l * letter P s) - f (P.wordProd l)| + |f (P.wordProd l) - f 1| :=
-          abs_add_le _ _
-      _ ≤ L + L * l.length := add_le_add (hL _ s) ih
-      _ = L * l.length + L := add_comm _ _
+namespace Harmonic
 
 private theorem cancel_mul {d y z X : ℕ} (h : (d + 1) * y ≤ (d + 1) * z + X) : y ≤ z + X := by
   by_contra! h'
@@ -112,9 +92,10 @@ private theorem good_step [Fintype ι] (P : Generators G ι) {D : ℕ} (u : Fin 
   have h4p : 16 ≤ 4 ^ p := by
     calc 16 = 4 ^ 2 := by norm_num
       _ ≤ 4 ^ p := Nat.pow_le_pow_right (by norm_num) hp
-  have hVpos : ∀ r, (0 : ℝ) < P.growth r := fun r => by exact_mod_cast growth_pos' r
+  have hVpos : ∀ r, (0 : ℝ) < P.growth r := fun r => by
+    exact_mod_cast P.growth_pos_of_finite P.finite_wordLength_le r
   have hVm : ∀ {r s : ℕ}, r ≤ s → (P.growth r : ℝ) ≤ P.growth s := fun h => by
-    exact_mod_cast growth_mono h
+    exact_mod_cast P.growth_mono h
   obtain ⟨Z, hZR, hZsep, hZcov⟩ := exists_separated_cover (P := P) ρ R
   have hK : (P.growth (8 * ρ) : ℝ) ≤ K * P.growth ρ := by
     refine (hVm ?_).trans hb
@@ -178,7 +159,8 @@ private theorem gramDet_sq_le_four_pow [Finite ι] (P : Generators G ι) {D : �
     (hgrow i x).trans (by gcongr; rw [hR]; exact_mod_cast mem_ball.1 hx)
   have h := gramDet_sq_le u P hB
   set V : ℝ := (P.growth (4 ^ r) : ℝ) with hV
-  have hV1 : (1 : ℝ) ≤ V := by rw [hV]; exact_mod_cast growth_pos' (P := P) (4 ^ r)
+  have hV1 : (1 : ℝ) ≤ V := by
+    rw [hV]; exact_mod_cast P.growth_pos_of_finite P.finite_wordLength_le (4 ^ r)
   have hB' : b + L * R + 1 ≤ 4 ^ (β + r) := by
     rw [pow_add]
     calc b + L * R + 1 ≤ (b + L + 1) * R := by nlinarith
@@ -335,10 +317,10 @@ theorem exists_card_le [Fintype ι] (P : Generators G ι) (hP : P.HasPolynomialG
   -- The growth function along the scales `4 ^ (j₀ + j)`.
   obtain ⟨w, hw⟩ : ∃ w : ℕ → ℝ, w = fun j => (P.growth (4 ^ (j₀ + j)) : ℝ) := ⟨_, rfl⟩
   have hw1 : ∀ j, 1 ≤ w j := fun j => by
-    simp only [hw]; exact_mod_cast growth_pos' (P := P) _
+    simp only [hw]; exact_mod_cast P.growth_pos_of_finite P.finite_wordLength_le _
   have hwmono : Monotone w := fun i j hij => by
     simp only [hw]
-    exact_mod_cast growth_mono (P := P) (Nat.pow_le_pow_right (by norm_num : 0 < 4) (by omega))
+    exact_mod_cast P.growth_mono (Nat.pow_le_pow_right (by norm_num : 0 < 4) (by omega))
   have hwb : ∀ j, w j ≤ 4 ^ (C + (j₀ + 1) * d + d * j) := fun j => by
     have := hgrowth (j₀ + j)
     rw [show C + (j₀ + j + 1) * d = C + (j₀ + 1) * d + d * j by ring] at this
@@ -391,11 +373,12 @@ theorem exists_card_le [Fintype ι] (P : Generators G ι) (hP : P.HasPolynomialG
   have hX : D + 1 ≤ 2 * (D - 4 ^ κ') := by omega
   exact arith ha hX h1 h2 (by omega) hD1
 
-end Kleiner
+end Harmonic
 
-open Kleiner in
+open Harmonic in
 /-- **Kleiner's theorem.** If a finite generating family `P` of a group `G` has polynomial growth,
-then the real vector space of Lipschitz harmonic functions for `P` is finite-dimensional. -/
+then the real vector space of Lipschitz harmonic functions for `P` is finite-dimensional (the case
+of Lipschitz functions of Kleiner's Theorem 1.4, after Colding and Minicozzi). -/
 theorem finiteDimensional_lipschitzHarmonic {G ι : Type*} [Group G] [Fintype ι]
     (P : Group.Generators G ι) (hP : P.HasPolynomialGrowth) :
     FiniteDimensional ℝ (lipschitzHarmonic P) := by

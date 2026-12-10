@@ -25,7 +25,7 @@ square-summable function: `‖Tⁿ F‖ → 0`. The proof combines von Neumann's
 with a maximum principle showing that an infinite group carries no nonzero square-summable
 harmonic function. It is used to construct the nonconstant Lipschitz harmonic functions of
 B. Kleiner, *A new proof of Gromov's theorem on groups of polynomial growth*, J. Amer. Math. Soc.
-23 (2010), 815–829, following the argument in T. Tao, "A proof of Gromov's theorem", What's new
+23 (2010), 815–829, adapting the argument in T. Tao, "A proof of Gromov's theorem", What's new
 (blog), 2010, §2.
 
 ## Main definitions
@@ -112,7 +112,8 @@ section Avg
 variable [Fintype ι] (P : Generators G ι)
 
 /-- The averaging operator of the simple random walk on `ℓ²(G)`:
-`(M u)(x) = (1 / k) ∑ₛ u (x * s)`, the sum over the `k = 2 |ι|` signed letters `s` of `P`. -/
+`(M u)(x) = (1 / k) ∑ₛ u (x * s)`, the sum over the `k = 2 |ι|` signed letters `s` of `P`
+(so `M = 0` when `ι` is empty). -/
 noncomputable def avgOp : L2 G →L[ℝ] L2 G :=
   (Fintype.card (ι × Bool) : ℝ)⁻¹ •
     ∑ s : ι × Bool, (rightTranslate (letter P s)).toContinuousLinearMap
@@ -166,30 +167,12 @@ and attains its maximum is constant. -/
 private theorem eq_of_forall_le_of_eq_avg (hk : 0 < Fintype.card (ι × Bool)) {v : G → ℝ}
     (hv : ∀ x, v x = (Fintype.card (ι × Bool) : ℝ)⁻¹ * ∑ s : ι × Bool, v (x * letter P s))
     {x₁ : G} (hmax : ∀ y, v y ≤ v x₁) (y : G) : v y = v x₁ := by
-  have hk' : (0 : ℝ) < Fintype.card (ι × Bool) := by exact_mod_cast hk
-  have step : ∀ z, v z = v x₁ → ∀ s, v (z * letter P s) = v x₁ := by
-    intro z hz s
-    have hsum : ∑ t : ι × Bool, (v z - v (z * letter P t)) = 0 := by
-      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      have := hv z
-      field_simp at this
-      linarith
-    have hnn : ∀ t ∈ Finset.univ, 0 ≤ v z - v (z * letter P t) := fun t _ => by
-      rw [hz]; linarith [hmax (z * letter P t)]
-    have := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hsum s (Finset.mem_univ s)
-    linarith
-  have hword : ∀ l : List (ι × Bool), ∀ z, v z = v x₁ → v (z * P.wordProd l) = v x₁ := by
-    intro l
-    induction l with
-    | nil => intro z hz; simpa [Generators.wordProd_nil] using hz
-    | cons s l ih =>
-      intro z hz
-      obtain ⟨i, b⟩ := s
-      rw [Generators.wordProd_cons, ← mul_assoc]
-      exact ih _ (step z hz (i, b))
-  obtain ⟨l, -, hl⟩ := P.exists_isGeodesic (x₁⁻¹ * y)
-  have := hword l x₁ rfl
-  rwa [hl, mul_inv_cancel_left] at this
+  have hk' : (Fintype.card (ι × Bool) : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+  refine IsHarmonic.eq_of_isMaxOn (P := P) (fun x => ?_) hmax y
+  have h := hv x
+  rw [eq_inv_mul_iff_mul_eq₀ hk'] at h
+  simp only [laplacian, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  linarith
 
 /-- On an infinite group, the only square-summable function fixed by the averaging operator is
 zero. -/

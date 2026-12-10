@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Tactic.Group
+import MathlibExt.GroupTheory.PolynomialGrowth.ExponentialBound
 
 /-!
 # Lacunary commutators and nilpotency
@@ -255,27 +256,6 @@ private theorem pow_le_of_lacunary (ℓ : Γ → ℕ) (hℓ1 : ℓ 1 = 0)
 
 end Lacunary
 
-/-- An exponential sequence is not bounded by a polynomial: there are no `C L d : ℕ` with
-`2 ^ n ≤ C (L n + 1) ^ d` for every `n`. -/
-private theorem not_two_pow_le_poly (C L d : ℕ) : ¬ ∀ n : ℕ, 2 ^ n ≤ C * (L * n + 1) ^ d := by
-  intro h
-  have hlim := tendsto_pow_const_div_const_pow_of_one_lt d (by norm_num : (1 : ℝ) < 2)
-  set K : ℝ := C * (L + 1) ^ d * 2 ^ d
-  have hK : 0 < K + 1 := by positivity
-  have hev : ∀ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ d / 2 ^ n < 1 / (K + 1) :=
-    hlim.eventually (gt_mem_nhds (by positivity))
-  obtain ⟨n, hn⟩ := (hev.and (Filter.eventually_ge_atTop 1)).exists
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn.2
-  have h1 : (2 : ℝ) ^ n ≤ C * (L * n + 1) ^ d := by exact_mod_cast h n
-  have h2 : (L * n + 1 : ℝ) ≤ (L + 1) * 2 * n := by nlinarith
-  have h3 : (C : ℝ) * (L * n + 1) ^ d ≤ K * (n : ℝ) ^ d := by
-    calc (C : ℝ) * (L * n + 1) ^ d ≤ C * ((L + 1) * 2 * n) ^ d := by gcongr
-      _ = K * (n : ℝ) ^ d := by simp only [K]; rw [mul_pow, mul_pow]; ring
-  have h4 : (2 : ℝ) ^ n ≤ K * (n : ℝ) ^ d := h1.trans h3
-  have h5 := hn.1
-  rw [div_lt_div_iff₀ (by positivity) hK, one_mul] at h5
-  nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) n, pow_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) d]
-
 /-- **Lacunary-commutator criterion for nilpotency.** Let `Γ` be a group with a function
 `δ : Γ → ℝ` that is nonnegative, vanishes at `1` and is positive elsewhere, and satisfies
 `δ (a * b) ≤ δ a + δ b`, `δ a⁻¹ = δ a`, `δ (a * b * a⁻¹ * b⁻¹) ≤ 2 * δ a * δ b`, and
@@ -353,7 +333,7 @@ theorem isNilpotent_of_lacunary (δ : Γ → ℝ) (hδ1 : δ 1 = 0) (hδnn : ∀
       nlinarith
   have hcount := pow_le_of_lacunary δ hδ1 hδnn hδmul hδinv hδesc h N hN hpos hsmall hratio ℓ hℓ1
     hℓmul C d L hball hlen
-  refine not_two_pow_le_poly C (N * L) d fun m => ?_
+  refine not_two_pow_le C (N * L) d fun m => ?_
   have hm := hcount m
   have hpos4 : 0 < (4 ^ d) ^ m := by positivity
   have hlhs : (4 ^ d) ^ m * 16 ^ m ≤ (N + 1) ^ m := by

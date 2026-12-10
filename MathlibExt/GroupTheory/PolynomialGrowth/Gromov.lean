@@ -54,23 +54,14 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem fg_of_generators {ι : Type*} [Finite ι] (P : Generators G ι) : Group.FG G :=
-  Group.fg_iff.mpr ⟨Set.range P.val, P.closure_eq_top, Set.finite_range _⟩
-
-/-- A finitely generated group has a generating family indexed by some `Fin m`. -/
-theorem exists_generators_fin [hG : Group.FG G] : ∃ m : ℕ, Nonempty (Generators G (Fin m)) := by
-  obtain ⟨S, hS, hSfin⟩ := Group.fg_iff.mp hG
-  have : Finite S := hSfin.to_subtype
-  obtain ⟨m, ⟨e⟩⟩ := Finite.exists_equiv_fin S
-  exact ⟨m, ⟨(Generators.ofSet hS).reindex e.symm.surjective⟩⟩
-
-/-- A growth bound of degree `d` passes to finite generating families of a finitely generated
-group that embeds into `G`. -/
+/-- If a finite generating family `P` of `G` satisfies `γ_P(n) ≤ C (n + 1) ^ d` and `φ : H → G`
+is injective with `H` finitely generated, then `H` has a generating family indexed by some
+`Fin m` whose growth function satisfies `γ_Q(n) ≤ C' (n + 1) ^ d` for some `C'`. -/
 theorem exists_fin_generators_growth_le {H ι : Type*} [Group H] [Group.FG H] [Finite ι]
     (P : Generators G ι) {C d : ℕ} (hC : ∀ n, P.growth n ≤ C * (n + 1) ^ d)
     (φ : H →* G) (hφ : Function.Injective φ) :
     ∃ (m : ℕ) (Q : Generators H (Fin m)) (C' : ℕ), ∀ n, Q.growth n ≤ C' * (n + 1) ^ d := by
-  obtain ⟨m, ⟨Q⟩⟩ := exists_generators_fin (G := H)
+  obtain ⟨m, ⟨Q⟩⟩ := Group.fg_iff_nonempty_finite_generators.mp ‹Group.FG H›
   obtain ⟨C', hC'⟩ :=
     Generators.exists_growth_le_of_injective P Q hφ (Generators.finite_wordLength_le P) hC
   exact ⟨m, Q, C', hC'⟩
@@ -114,39 +105,6 @@ section Harmonic
 
 variable {G ι : Type*} [Group G] (P : Generators G ι)
 
-/-- A function invariant under right multiplication by every signed letter is invariant under
-right multiplication by every element. -/
-theorem apply_mul_eq_of_forall_letter {f : G → ℝ} (h : ∀ x s, f (x * letter P s) = f x)
-    (x g : G) : f (x * g) = f x := by
-  obtain ⟨l, rfl⟩ := P.wordProd_surjective g
-  induction l generalizing x with
-  | nil => simp [Generators.wordProd_nil]
-  | cons s l ih =>
-    obtain ⟨i, b⟩ := s
-    rw [Generators.wordProd_cons, ← mul_assoc, ih]
-    exact h x (i, b)
-
-/-- **Maximum principle.** A harmonic function that attains its maximum is constant. -/
-theorem IsHarmonic.eq_of_isMaxOn [Fintype ι] {f : G → ℝ} (hf : IsHarmonic P f) {x₀ : G}
-    (hmax : ∀ x, f x ≤ f x₀) (x : G) : f x = f x₀ := by
-  have key : ∀ y, f y = f x₀ → ∀ s, f (y * letter P s) = f x₀ := by
-    intro y hy s
-    have hsum := hf y
-    unfold laplacian at hsum
-    have hle : ∀ t ∈ (Finset.univ : Finset (ι × Bool)), f (y * letter P t) - f y ≤ 0 :=
-      fun t _ => by rw [hy]; linarith [hmax (y * letter P t)]
-    have := (Finset.sum_eq_zero_iff_of_nonpos hle).mp hsum s (Finset.mem_univ s)
-    linarith
-  have hconst : ∀ g, f (x₀ * g) = f x₀ := by
-    intro g
-    obtain ⟨l, rfl⟩ := P.wordProd_surjective g
-    induction l using List.reverseRecOn with
-    | nil => simp [Generators.wordProd_nil]
-    | append_singleton l s ih =>
-      rw [Generators.wordProd_append, wordProd_singleton_eq_letter, ← mul_assoc]
-      exact key _ ih s
-  simpa using hconst (x₀⁻¹ * x)
-
 /-- The Lipschitz harmonic functions vanishing at the identity. -/
 def lipschitzHarmonicZero [Fintype ι] : Submodule ℝ (G → ℝ) :=
   lipschitzHarmonic P ⊓ LinearMap.ker (LinearMap.proj (R := ℝ) (φ := fun _ : G => ℝ) 1)
@@ -156,8 +114,9 @@ theorem mem_lipschitzHarmonicZero [Fintype ι] {f : G → ℝ} :
     f ∈ lipschitzHarmonicZero P ↔ f ∈ lipschitzHarmonic P ∧ f 1 = 0 :=
   Iff.rfl
 
-/-- The Lipschitz constant `sup_{x, s} |f (x s) - f x|` of a function `f : G → ℝ`
-(`0` if there are no letters). -/
+/-- The Lipschitz constant `sup_{x, s} |f (x s) - f x|` of a function `f : G → ℝ`. As a real
+supremum it is `0` if there are no letters or if the differences are unbounded; it is used only
+for Lipschitz functions. -/
 noncomputable def lipConst (f : G → ℝ) : ℝ :=
   ⨆ p : G × (ι × Bool), |f (p.1 * letter P p.2) - f p.1|
 
@@ -354,7 +313,7 @@ theorem LipSpace.val_eq_zero_of_invariant {ι : Type*} [Fintype ι] {P : Generat
     Set.exists_max_image Set.univ F Set.finite_univ ⟨QuotientGroup.mk 1, trivial⟩
   have hmax : ∀ x, f.val x ≤ f.val (q₀.out)⁻¹ := fun x => (hF x).trans_le (hq₀ _ trivial)
   funext x
-  rw [f.mem.1.1.eq_of_isMaxOn P hmax x, ← f.mem.1.1.eq_of_isMaxOn P hmax 1]
+  rw [f.mem.1.1.eq_of_isMaxOn hmax x, ← f.mem.1.1.eq_of_isMaxOn hmax 1]
   exact f.mem.2
 
 /-- **An infinite group of polynomial growth virtually maps onto `ℤ`.** If `P` is a finite
@@ -366,7 +325,7 @@ theorem exists_finiteIndex_surjective_int {ι : Type*} [Finite ι] (P : Generato
   classical
   let := Fintype.ofFinite ι
   have := finiteDimensional_lipschitzHarmonic P hP
-  have : Group.FG G := fg_of_generators P
+  have : Group.FG G := P.fg
   obtain ⟨H, hH, hnil⟩ := exists_finiteIndex_isNilpotent_map_of_isometry P hP (translRep P)
   have : Group.FG H := Subgroup.fg_of_index_ne_zero H
   let ψ := (translRep P).subgroupMap H
@@ -436,7 +395,9 @@ section Induction
 
 universe u
 
-/-- Gromov's theorem for growth of degree `d`, by induction on `d`. -/
+/-- **Gromov's theorem for growth of degree `d`.** If a generating family `P` of `G` indexed by
+`Fin m` satisfies `γ_P(n) ≤ C (n + 1) ^ d` for every `n`, then `G` has a nilpotent subgroup of
+finite index. The proof is by induction on `d`. -/
 theorem exists_finiteIndex_isNilpotent_of_growth_le :
     ∀ (d : ℕ) {G : Type u} [Group G] {m : ℕ} (P : Generators G (Fin m)) {C : ℕ},
       (∀ n, P.growth n ≤ C * (n + 1) ^ d) → ∃ H : Subgroup G, H.FiniteIndex ∧ IsNilpotent H
@@ -449,11 +410,11 @@ theorem exists_finiteIndex_isNilpotent_of_growth_le :
     have : Infinite G := not_finite_iff_infinite.mp hfin
     have hP : P.HasPolynomialGrowth := ⟨P.finite_wordLength_le, C, d + 1, hC⟩
     obtain ⟨H, hH, φ, hφ⟩ := exists_finiteIndex_surjective_int P hP
-    have : Group.FG G := fg_of_generators P
+    have : Group.FG G := P.fg
     have : Group.FG H := Subgroup.fg_of_index_ne_zero H
     obtain ⟨m', Q, C', hQ⟩ := exists_fin_generators_growth_le P hC H.subtype H.subtype_injective
     obtain ⟨m'', R, C'', hR⟩ := exists_generators_ker_growth_le Q hQ φ hφ
-    have : Group.FG φ.ker := fg_of_generators R
+    have : Group.FG φ.ker := R.fg
     have hK := exists_finiteIndex_isNilpotent_of_growth_le d R hR
     have hQP : Q.HasPolynomialGrowth := ⟨Q.finite_wordLength_le, C', d + 1, hQ⟩
     exact exists_finiteIndex_isNilpotent_of_subgroup
@@ -475,7 +436,7 @@ theorem virtuallyNilpotent_of_hasPolynomialGrowth {G ι : Type*} [Group G] [Fini
     (P : Group.Generators G ι) (h : P.HasPolynomialGrowth) :
     ∃ H : Subgroup G, H.FiniteIndex ∧ Group.IsNilpotent H := by
   obtain ⟨-, C, d, hC⟩ := h
-  have : Group.FG G := fg_of_generators P
+  have : Group.FG G := P.fg
   obtain ⟨m, Q, C', hQ⟩ :=
     exists_fin_generators_growth_le P hC (MonoidHom.id G) Function.injective_id
   exact exists_finiteIndex_isNilpotent_of_growth_le d Q hQ

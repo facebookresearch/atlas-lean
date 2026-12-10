@@ -16,6 +16,7 @@ import Mathlib.GroupTheory.Schreier
 import Mathlib.Tactic.Group
 import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicFG
 import MathlibExt.GroupTheory.PolynomialGrowth.NilpotentByCyclicKronecker
+import MathlibExt.GroupTheory.PolynomialGrowth.ExponentialBound
 
 /-!
 # Nilpotent-by-cyclic groups of polynomial growth
@@ -36,7 +37,7 @@ Let `t ∈ G` with `φ t = 1`.
    of the same length with `∏ⱼ s^{aj} x^{εⱼ} s^{-aj} = ∏ⱼ s^{aj} x^{ε'ⱼ} s^{-aj}` (there are `2ⁿ`
    such words of length `O(n)`), that is, a relation `p (T ^ a) v = 0` with `p ≠ 0` and
    coefficients in `{-1, 0, 1}`. By Kronecker's theorem
-   (`MathlibExt.GroupTheory.PolynomialGrowth.exists_pow_sub_one_pow_eq_zero`) some power of `T`
+   (`Module.End.exists_pow_sub_one_pow_eq_zero`) some power of `T`
    is unipotent.
 3. With `u` a common power of `s` acting unipotently on every factor, iterated commutators with
    the subgroup `N ⟨u⟩ = {n uᵏ}` descend through the factors, so `N ⟨u⟩` is nilpotent; it has
@@ -130,26 +131,6 @@ private theorem wordLength_orbitWord_le (P : Group.Generators G ι) (s x : G) (a
     _ ≤ ε.length * (P.wordLength x + a * P.wordLength s) +
         a * ε.length * P.wordLength s := by rw [P.wordLength_inv]; gcongr
     _ = _ := by ring
-
-/-- An exponential sequence is not bounded by a polynomial. -/
-private theorem not_two_pow_le (C L d : ℕ) : ¬ ∀ n : ℕ, 2 ^ n ≤ C * (L * n + 1) ^ d := by
-  intro h
-  have hlim := tendsto_pow_const_div_const_pow_of_one_lt d (by norm_num : (1 : ℝ) < 2)
-  set K : ℝ := C * (L + 1) ^ d * 2 ^ d
-  have hK : 0 < K + 1 := by positivity
-  have hev : ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ d / 2 ^ n < 1 / (K + 1) :=
-    hlim.eventually (gt_mem_nhds (by positivity))
-  obtain ⟨n, hn⟩ := (hev.and (eventually_ge_atTop 1)).exists
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn.2
-  have h1 : (2 : ℝ) ^ n ≤ C * (L * n + 1) ^ d := by exact_mod_cast h n
-  have h2 : (L * n + 1 : ℝ) ≤ (L + 1) * 2 * n := by nlinarith
-  have h3 : (C : ℝ) * (L * n + 1) ^ d ≤ K * (n : ℝ) ^ d := by
-    calc (C : ℝ) * (L * n + 1) ^ d ≤ C * ((L + 1) * 2 * n) ^ d := by gcongr
-      _ = K * (n : ℝ) ^ d := by simp only [K]; rw [mul_pow, mul_pow]; ring
-  have h4 : (2 : ℝ) ^ n ≤ K * (n : ℝ) ^ d := h1.trans h3
-  have h5 := hn.1
-  rw [div_lt_div_iff₀ (by positivity) hK, one_mul] at h5
-  nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) n, pow_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) d]
 
 /-- In a group of polynomial growth, two distinct `0`/`1` sequences of the same length give the
 same orbit word. -/
@@ -511,14 +492,14 @@ private theorem exists_factor_unipotent (P : Group.Generators G ι) (hP : P.HasP
   obtain ⟨M, _, _, π, T, hmul, hker, hT, hsurj⟩ := exists_factor A B hBA
     (fun x hx y hy => (mem_normalizer_iff.mp (hNB (hAN hy)) x).mp hx)
     (fun x hx y hy => hBdef ▸ commutator_mem_commutator hx (hAN hy))
-    (lowerCentralSeries_fg hNfg hNnil i) s hsA hsB
+    (Subgroup.lowerCentralSeries_fg hNfg hNnil i) s hsA hsB
   have hTinj : Function.Injective T := by
     rw [injective_iff_map_eq_zero]
     intro v hv
     obtain ⟨x, hx, rfl⟩ := hsurj v
     rw [← hT x hx, hker _ ((mem_normalizer_iff.mp hsA x).mp hx)] at hv
     exact (hker x hx).mpr ((mem_normalizer_iff.mp hsB x).mpr hv)
-  obtain ⟨b, hb, m, hm⟩ := exists_pow_sub_one_pow_eq_zero T hTinj fun a _ v => by
+  obtain ⟨b, hb, m, hm⟩ := Module.End.exists_pow_sub_one_pow_eq_zero T hTinj fun a _ v => by
     obtain ⟨x, hx, rfl⟩ := hsurj v
     exact exists_aeval_eq_zero P hP hsA hmul hT a hx
   refine ⟨b, hb, ?_⟩
@@ -585,11 +566,11 @@ private theorem commutator_nzpow_le {N : Subgroup G} {u : G} (hu : u ∈ normali
   rw [hk, hφu k h1, zpow_zero, mul_one]
   exact hn
 
-/-- **Nilpotent-by-cyclic groups of polynomial growth.** Let `G` be a group with a finite
-generating family of polynomial growth, and let `φ : G → ℤ` be a surjective homomorphism whose
+/-- **Nilpotent-by-cyclic groups of polynomial growth.** Let `G` be a group with a generating
+family of polynomial growth, and let `φ : G → ℤ` be a surjective homomorphism whose
 kernel is finitely generated and has a nilpotent subgroup of finite index. Then `G` has a
 nilpotent subgroup of finite index. -/
-theorem exists_finiteIndex_isNilpotent_of_ker {G ι : Type*} [Group G] [Finite ι]
+theorem exists_finiteIndex_isNilpotent_of_ker {G ι : Type*} [Group G]
     (P : Group.Generators G ι) (hP : P.HasPolynomialGrowth)
     (φ : G →* Multiplicative ℤ) (hφ : Function.Surjective φ) [Group.FG φ.ker]
     (hK : ∃ N : Subgroup φ.ker, N.FiniteIndex ∧ Group.IsNilpotent N) :
@@ -602,8 +583,8 @@ theorem exists_finiteIndex_isNilpotent_of_ker {G ι : Type*} [Group G] [Finite �
     N0.map ((MulAut.conjNormal (H := φ.ker) (t ^ j) : φ.ker ≃* φ.ker) : φ.ker →* φ.ker)
   have hfS : ∀ j, f j ∈ {H : Subgroup φ.ker | H.index = N0.index} := fun j =>
     index_map_equiv N0 (MulAut.conjNormal (t ^ j))
-  obtain ⟨i, j, hij, hfij⟩ :=
-    (finite_setOf_index_eq (FiniteIndex.index_ne_zero (H := N0))).exists_lt_map_eq_of_forall_mem hfS
+  have hfin := Subgroup.finite_setOf_index_eq (K := φ.ker) (FiniteIndex.index_ne_zero (H := N0))
+  obtain ⟨i, j, hij, hfij⟩ := hfin.exists_lt_map_eq_of_forall_mem hfS
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hij
   set NG : Subgroup G := N0.map φ.ker.subtype
   have hconj : ∀ (a b : ℕ), f a ≤ f b → ∀ n : φ.ker, n ∈ N0 →

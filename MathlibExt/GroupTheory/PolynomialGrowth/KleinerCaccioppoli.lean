@@ -23,26 +23,12 @@ Gromov's theorem on groups of polynomial growth*, J. Amer. Math. Soc. 23 (2010),
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Group
 
 variable {G ι : Type*} [Group G]
 
-private theorem wordLength_mul_letter_le (P : Generators G ι) (x : G) (s : ι × Bool) :
-    P.wordLength (x * letter P s) ≤ P.wordLength x + 1 :=
-  (P.wordLength_mul_le _ _).trans (Nat.add_le_add_left (wordLength_letter_le P s) _)
-
-private theorem wordLength_le_mul_letter (P : Generators G ι) (x : G) (s : ι × Bool) :
-    P.wordLength x ≤ P.wordLength (x * letter P s) + 1 := by
-  have h := (P.wordLength_mul_le (x * letter P s) (letter P s)⁻¹)
-  rw [mul_inv_cancel_right, P.wordLength_inv] at h
-  exact h.trans (Nat.add_le_add_left (wordLength_letter_le P s) _)
-
-private theorem letter_inv' (P : Generators G ι) (s : ι × Bool) :
-    (letter P s)⁻¹ = letter P (s.1, !s.2) := by
-  obtain ⟨i, b⟩ := s
-  exact letter_inv P i b
 
 /-- Summation by parts over the edges of the Cayley graph: if `f` is harmonic and `ψ` vanishes
 off `A`, where every neighbour `y * s⁻¹` of a point `y ∈ A` lies in `Ω`, then
@@ -233,4 +219,4 @@ theorem caccioppoli [Fintype ι] (P : Generators G ι) {f : G → ℝ} (hf : IsH
         field_simp
         ring
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

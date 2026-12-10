@@ -25,13 +25,13 @@ B. Kleiner, *A new proof of Gromov's theorem on groups of polynomial growth*, J.
 
 ## Main results
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.pow_card_filter_le`: `K ^ n ≤ w (J + m) ^ m`.
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.mul_card_filter_le`: the exponent bound.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.pow_card_filter_le`: `K ^ n ≤ w (J + m) ^ m`.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.mul_card_filter_le`: the exponent bound.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Finset
 
@@ -82,4 +82,4 @@ theorem mul_card_filter_le (w : ℕ → ℝ) (hw : ∀ j, 1 ≤ w j) (hmono : Mo
   have := (pow_le_pow_iff_right₀ (by norm_num : (1 : ℝ) < 4)).1 (h.trans h2)
   linarith [mul_comm (a + b * (J + m)) m]
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic

@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GroupTheory.GroupGrowthFreeAndSubgroups
+public import MathlibExt.GroupTheory.GroupGrowthGenerators
+import Mathlib.Data.Int.Interval
+import MathlibExt.GroupTheory.PolynomialGrowth.ExponentialBound
 
 /-!
 # The kernel of a homomorphism onto `ℤ` in a group of polynomial growth
@@ -190,7 +192,7 @@ private theorem exists_mem_band {ι : Type*} [Finite ι] (P : Generators G ι) {
   by_contra h
   simp only [not_exists] at h
   set L := P.wordLength a + 2 * P.wordLength u
-  apply Generators.not_two_pow_le C L e
+  apply not_two_pow_le C L e
   intro m
   let f (v : List.Vector Bool m) : {g : G // P.wordLength g ≤ L * m} :=
     ⟨word u a v.1, by

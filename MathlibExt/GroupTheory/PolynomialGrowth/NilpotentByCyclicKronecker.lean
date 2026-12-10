@@ -37,11 +37,11 @@ there.
 
 ## Main results
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one`:
+* `Polynomial.norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one`:
   roots of nonzero polynomials with coefficients in `{-1, 0, 1}` have absolute value `< 2`.
-* `MathlibExt.GroupTheory.PolynomialGrowth.exists_dvd_X_pow_sub_one_pow`: Kronecker's theorem
+* `Polynomial.exists_dvd_X_pow_sub_one_pow`: Kronecker's theorem
   for a monic integer polynomial whose complex roots are nonzero and lie in the closed unit disk.
-* `MathlibExt.GroupTheory.PolynomialGrowth.exists_pow_sub_one_pow_eq_zero`: the unipotent power.
+* `Module.End.exists_pow_sub_one_pow_eq_zero`: the unipotent power.
 
 ## References
 
@@ -69,7 +69,8 @@ private lemma sum_range_pow_le {t : ℝ} (ht : 2 ≤ t) (d : ℕ) :
 
 /-- A nonzero integer polynomial all of whose coefficients lie in `{-1, 0, 1}` has no complex
 root of absolute value at least `2`. -/
-theorem norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one {p : ℤ[X]} (hp : p ≠ 0)
+theorem _root_.Polynomial.norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one {p : ℤ[X]}
+    (hp : p ≠ 0)
     (hc : ∀ j, |p.coeff j| ≤ 1) {z : ℂ} (hz : aeval z p = 0) : ‖z‖ < 2 := by
   by_contra hlt
   push Not at hlt
@@ -125,7 +126,7 @@ private lemma pow_eq_one_of_aeval_eq_zero {χ : ℤ[X]} (hχ : χ.Monic)
 /-- A form of Kronecker's theorem: if every complex root of a monic integer polynomial `χ` is
 nonzero and has absolute value at most `1`, then all these roots are roots of unity, so `χ`
 divides `(X ^ b - 1) ^ natDegree χ` for some `b > 0`. -/
-theorem exists_dvd_X_pow_sub_one_pow {χ : ℤ[X]} (hχ : χ.Monic)
+theorem _root_.Polynomial.exists_dvd_X_pow_sub_one_pow {χ : ℤ[X]} (hχ : χ.Monic)
     (h0 : ∀ z : ℂ, aeval z χ = 0 → z ≠ 0) (h1 : ∀ z : ℂ, aeval z χ = 0 → ‖z‖ ≤ 1) :
     ∃ b, 0 < b ∧ χ ∣ (X ^ b - 1) ^ χ.natDegree := by
   have hn : ∀ z : ℂ, ∃ n, 0 < n ∧ (aeval z χ = 0 → z ^ n = 1) := by
@@ -244,7 +245,7 @@ private lemma exists_pow_sub_one_pow_eq_zero_of_free {F : Type*} [AddCommGroup F
     apply hndvd
     rw [X_dvd_iff]
     rwa [aeval_def, eval₂_at_zero, algebraMap_int_eq, eq_intCast, Int.cast_eq_zero] at hz
-  obtain ⟨b, hb, hdvd⟩ := exists_dvd_X_pow_sub_one_pow hmon' h0
+  obtain ⟨b, hb, hdvd⟩ := Polynomial.exists_dvd_X_pow_sub_one_pow hmon' h0
     fun z hz => norm_le_one_of_aeval_charpoly S hS (hroot z hz)
   exact ⟨b, hb, _, aeval_eq_zero_of_dvd_aeval_eq_zero hdvd hS'⟩
 
@@ -259,7 +260,7 @@ private lemma exists_aeval_pow_eq_zero {A : Type*} [AddCommGroup A] [Module.Fini
   refine ⟨∏ v ∈ s, p v, fun μ hμ => ?_, ?_⟩
   · rw [map_prod, Finset.prod_eq_zero_iff] at hμ
     obtain ⟨v, -, hv⟩ := hμ
-    exact norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one (hp0 v) (hpc v) hv
+    exact Polynomial.norm_lt_two_of_aeval_eq_zero_of_abs_coeff_le_one (hp0 v) (hpc v) hv
   · refine LinearMap.ext_on hs fun v hv => ?_
     obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem p hv
     rw [hc, mul_comm, map_mul, mul_apply_eq_comp, hpv, map_zero, LinearMap.zero_apply]
@@ -293,7 +294,8 @@ private lemma exists_pow_eq_self_on_torsion {A : Type*} [AddCommGroup A] [Module
 for every `a > 0` every `v : A` is annihilated by `p (T ^ a)` for some nonzero integer polynomial
 `p` with all coefficients in `{-1, 0, 1}`. Then some positive power of `T` is unipotent:
 `(T ^ b - 1) ^ m = 0` for some `b > 0` and some `m`. -/
-theorem exists_pow_sub_one_pow_eq_zero {A : Type*} [AddCommGroup A] [Module.Finite ℤ A]
+theorem _root_.Module.End.exists_pow_sub_one_pow_eq_zero {A : Type*} [AddCommGroup A]
+    [Module.Finite ℤ A]
     (T : Module.End ℤ A) (hT : Function.Injective T)
     (h : ∀ a : ℕ, 0 < a → ∀ v : A, ∃ p : Polynomial ℤ, p ≠ 0 ∧ (∀ j, |p.coeff j| ≤ 1) ∧
       Polynomial.aeval (T ^ a) p v = 0) :

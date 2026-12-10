@@ -23,22 +23,22 @@ of Gromov's theorem on groups of polynomial growth*, J. Amer. Math. Soc. 23 (201
 
 ## Main definitions
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.ballAt`: the word ball `B(z, r) = z B(1, r)`.
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.IsSeparated`: distinct points of `Z` are at
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.ballAt`: the word ball `B(z, r) = z B(1, r)`.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.IsSeparated`: distinct points of `Z` are at
   word distance more than `r`.
 
 ## Main results
 
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.exists_separated_cover`: a `2ρ`-separated
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.exists_separated_cover`: a `2ρ`-separated
   subset of `B(1, R)` whose `2ρ`-balls cover `B(1, R)`.
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.card_mul_growth_le`: `|Z| γ(ρ) ≤ γ(R + ρ)`.
-* `MathlibExt.GroupTheory.PolynomialGrowth.Kleiner.card_filter_mul_growth_le`: at most
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.card_mul_growth_le`: `|Z| γ(ρ) ≤ γ(R + ρ)`.
+* `MathlibExt.GroupTheory.PolynomialGrowth.Harmonic.card_filter_mul_growth_le`: at most
   `γ(s + ρ) / γ(ρ)` of the balls `B(z, s)` contain a given point.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+namespace MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
 
 open Group
 
@@ -136,4 +136,4 @@ theorem card_filter_mul_growth_le {ρ : ℕ} {Z : Finset G} (hZ : IsSeparated P 
   have := inv_mem_ball.2 (Finset.mem_filter.1 hz).2
   simpa using this
 
-end MathlibExt.GroupTheory.PolynomialGrowth.Kleiner
+end MathlibExt.GroupTheory.PolynomialGrowth.Harmonic
