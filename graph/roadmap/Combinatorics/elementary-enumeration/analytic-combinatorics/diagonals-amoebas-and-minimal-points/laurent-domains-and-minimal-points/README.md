@@ -14,4 +14,7 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [Logarithmic segment test for minimality](log-segment-test-for-minimality.md)
 - [Multivariate Vivanti–Pringsheim theorem](multivariate-vivanti-pringsheim.md)
 - [Strict minimality from lattice generation](strict-minimality-from-lattice-generation.md)
+- [Grace–Walsh–Szegő coincidence theorem on a centred disc](grace-walsh-szego-disc.md)
+- [Logarithmic gradient of a symmetric polynomial on the diagonal](diagonal-log-gradient-of-symmetric-polynomial.md)
+- [Diagonal minimality for symmetric multi-affine denominators](symmetric-multiaffine-diagonal-minimality.md)
 - [Logarithmic gradient at a minimal point](log-gradient-at-a-minimal-point.md)
