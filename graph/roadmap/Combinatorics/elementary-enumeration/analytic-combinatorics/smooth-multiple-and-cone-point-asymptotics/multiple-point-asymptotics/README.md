@@ -7,6 +7,7 @@ Local intersections, normal-torus residues and saddle expansions for multivariat
 - [Successive intersections at an arrangement point](successive-intersections-at-an-arrangement-point.md)
 - [Generic height directions for arrangement strata](generic-height-directions-for-arrangement-strata.md)
 - [Mixed coordinates for transverse divisors](mixed-coordinates-for-transverse-divisors.md)
+- [Ordered residue form on a transverse stratum](ordered-residue-form-on-a-transverse-stratum.md)
 - [Normal torus integral at transverse poles](normal-torus-integral-at-transverse-poles.md)
 - [Residue polynomial at a complete intersection](residue-polynomial-at-a-complete-intersection.md)
 - [Local saddle expansion at a partial intersection](local-saddle-at-a-partial-intersection.md)
