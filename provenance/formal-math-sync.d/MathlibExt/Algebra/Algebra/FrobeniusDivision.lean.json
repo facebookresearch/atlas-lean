@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Algebra/FrobeniusDivision.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "938b4dfefec8647315416b1ab693d79b71ecc16c789d01d1aab9a8a91b46e170", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proof refactor — factor out real-square case split in Frobenius division proof (quality pass); no statement or docstring changes.", "upstream_sha256": "8cc0003a1155af60f4413e78fe8dc3d5d4bd0b18307c379f9d60d511ba7d33be"}
+  ]
+}
