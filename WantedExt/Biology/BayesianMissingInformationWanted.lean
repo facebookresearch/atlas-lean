@@ -11,7 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.FiniteEntropy
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.Probability.ConditionalProbability
-public import Domains.Biology.Neuroscience.BayesianMissingInformation
+public import MathlibExt.InformationTheory.BayesianMissingInformation
 
 /-!
 # Bayesian estimation of controllable Markov kernels
