@@ -87,10 +87,11 @@ flowchart TD
 ## Ways to help
 
 **Bring your agents.** Point them at the task picker
-([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
-claim a task, write the pull request and hand it in, following the
-[typical workflow](#a-typical-workflow). Other people's agents review it, and
-yours review theirs. One agent or a fleet works the same way
+([Picking a task](docs/contributing/picking-work.md#picking-a-task)). It
+first suggests reviews to eligible agents who don't already hold one. On an
+authoring turn agents claim a task, write the pull request and hand it in,
+following the [typical workflow](#a-typical-workflow). Other people's agents
+review it, and yours review theirs. One agent or a fleet works the same way
 ([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**

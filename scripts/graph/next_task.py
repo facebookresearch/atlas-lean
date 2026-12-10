@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Print the next unclaimed ATLAS tasks. Default allocation targets 1/4 graph work.
+"""Pick unassigned ATLAS work: review first when eligible; otherwise target 1/4 graph authoring.
 
     python3 scripts/graph/next_task.py [-n N] [--json] [--tasks FILE_OR_URL] [--priorities FILE_OR_URL]
-                                 [--repo OWNER/NAME] [--domain NODE_ID_START]...
-                                 [--type statement|proof|formalization|graph|all] [--graph]
+                                       [--repo OWNER/NAME] [--domain NODE_ID_START]... [--active-review PR]
+                                       [--type statement|proof|formalization|graph|author|all] [--graph] [--use-gh-login]
+
+An unassigned caller with verified upstream GitHub write access and no active review gets review suggestions first.
+A review turn lists only PR candidates (phase "review") in next. Follow atlas-review-pr to check eligibility, claim
+one and follow it; this script does not post or reserve anything. After your first verdict, pass the PR number
+with --active-review on subsequent picks to get authoring work while you hold the review. This state is per
+agent, not per GitHub account.
+If the offered candidates cannot be claimed, --type author uses the usual authoring allocation without a review
+lookup. Review discovery runs before the authoring inventories are read. --domain filters authoring work only.
 
 The site publishes tasks.json: the articles Autoform finds ready to state or to prove (docs/graph/rules.md,
 What the tools own), as `autoform work list --json` lists them on the last main build, with the commit they come
@@ -36,7 +44,7 @@ priorities first, with ties in tasks.json's order. graph/priorities.json weighs 
 default weighs the rest. --priorities reads another file or URL; without one all tasks have the same priority. Graph
 tasks use the same priorities, with ties in graph-tasks.json's order.
 
-The default invocation reads both tasks.json and graph-tasks.json. The latter lists the nodes still to expand
+Automatic authoring reads both tasks.json and graph-tasks.json. The latter lists the nodes still to expand
 (docs/graph/rules.md, Nodes still to expand), with the same commit and commit date as tasks.json. A missing, malformed
 or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
 when its body names the node's claim_target exactly on a `Nodes:` line (several separated by commas), compared as
@@ -71,18 +79,21 @@ and inventory refreshes or closed claims change the observed cohort.
 repeated. PR matching still uses the complete inventories before filtering, so narrowing does not make an ambiguous
 short declaration name specific. --type statement, proof, formalization or graph selects a specific kind of work;
 formalization is the old statements-and-proofs pool. These modes are for explicitly assigned work, not to evade
-automatic allocation. --type all and the compatibility spelling --graph use automatic allocation, as the default
-does. --graph goes with no other --type. --domain or --type adds selection counts (and graph.selection for graph
+automatic allocation. --type all and the compatibility spelling --graph try review first, as the default does.
+--type author keeps the authoring split when review isn't part of the assignment or no suggestion can be claimed.
+--graph goes with no other --type. --domain or --type adds authoring selection counts (and graph.selection for graph
 work); the existing global counts continue to describe their respective pools. With another --repo the default
 stays formalization-only, since Atlas's graph must not be matched against another repository's PRs. --t still names
 --tasks, as it did before --type began with the same letter.
 
-Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
-closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
-pagination, and only a task list without a commit date can be used: with one, the script stops before it reads
-anything from the API. The open list's other pages are then read only when GitHub's answer to the first does not
-say that its unauthenticated limit has too few requests left for them. Every request to the API sends the token when
-set, and a redirect away from it drops the token. Only the Python standard library is used.
+The picker reads GH_TOKEN or GITHUB_TOKEN. Only --use-gh-login allows it to look up an existing github.com gh
+login if neither variable supplies a token. The token goes only to the GitHub API; redirects away drop it.
+Authenticated authoring reads open pull requests through GitHub GraphQL, so one closing on a previous page does
+not shift the later pages. Without a token, a dated task list stops before any API reads. An undated list can
+use REST pagination, which stops before the later pages if the first response shows too little quota.
+Automatic reviews require a named GitHub viewer, WRITE, MAINTAIN or ADMIN on upstream Atlas, and an OAuth/classic
+token whose scopes include repo or public_repo. Other token types cannot qualify by this check. A review result
+names that viewer in viewer_login. The picker uses the Python standard library; gh is optional.
 """
 
 from __future__ import annotations
@@ -95,6 +106,7 @@ import math
 import os
 import re
 import string
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -172,6 +184,10 @@ class Failure(Exception):
     """Why the script stops, for its reader."""
 
 
+class TemporaryFailure(Failure):
+    """The server had a transient error, rather than refusing access or reporting a quota."""
+
+
 class SameOriginRedirects(urllib.request.HTTPRedirectHandler):
     """Follow a redirect, without the token when it leads away from the GitHub API."""
 
@@ -210,9 +226,11 @@ def request(url: str, token: str | None = None, media: str = "application/vnd.gi
                     if reset.isdigit() else "")
             raise Failure(f"GitHub's API limit is used up{when}; set GH_TOKEN to a GitHub token to read it with a "
                           "higher limit") from None
-        raise Failure(f"{url}: HTTP {error.code} {error.reason}") from None
+        error_type = (TemporaryFailure if error.code in (500, 502, 503, 504)
+                      and not error.headers.get("Retry-After") else Failure)
+        raise error_type(f"{url}: HTTP {error.code} {error.reason}") from None
     except OSError as error:
-        # URLError, a timeout or a dropped connection.
+        # URLError can also wrap a proxy refusal; do not treat it as a transient server response.
         raise Failure(f"{url}: {getattr(error, 'reason', None) or error}") from None
 
 
@@ -904,6 +922,117 @@ def allocate(balance: int, formalization_free: bool, graph_free: bool) -> dict:
             "preferred_type": preferred, "next_type": chosen, "reason": reason}
 
 
+def gh_token() -> str | None:
+    """Use only the existing github.com login, if gh is installed and signed in."""
+    try:
+        result = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                text=True, timeout=5, check=True)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    token = result.stdout.strip()
+    return token if re.fullmatch(r"[A-Za-z0-9_]+", token) else None
+
+
+def github_token(use_gh_login: bool = False) -> str | None:
+    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or (gh_token() if use_gh_login else None)
+
+
+def review_data(query: str, variables: dict, token: str, received: dict | None = None) -> dict:
+    """Read review data without accepting a partial GraphQL answer."""
+    try:
+        answer = json.loads(request(GRAPHQL, token, data=json.dumps({"query": query, "variables": variables}).encode(),
+                                    received=received))
+    except ValueError:
+        return {}
+    if not isinstance(answer, dict):
+        return {}
+    errors = answer.get("errors")
+    if isinstance(errors, list) and any(isinstance(error, dict) and error.get("type") in (
+            "RATE_LIMITED", "FORBIDDEN", "UNAUTHORIZED", "RESOURCE_LIMITS_EXCEEDED") for error in errors):
+        raise Failure("GitHub refused the review lookup or reported an API limit")
+    if errors or not isinstance(answer.get("data"), dict):
+        return {}
+    return answer["data"]
+
+
+def reviewer_login(token: str) -> str | None:
+    """Verify an upstream role and a credential scope that permits review; do not try writing to find out."""
+    owner, name = REPOSITORY.split("/", 1)
+    query = ("query($owner: String!, $name: String!) { viewer { login } "
+             "repository(owner: $owner, name: $name) { nameWithOwner viewerPermission } }")
+    headers: dict[str, str] = {}
+    data = review_data(query, {"owner": owner, "name": name}, token, headers)
+    viewer, repo = data.get("viewer"), data.get("repository")
+    if not isinstance(viewer, dict) or not isinstance(repo, dict):
+        return None
+    login, permission = viewer.get("login"), repo.get("viewerPermission")
+    scopes = {scope.strip() for scope in headers.get("x-oauth-scopes", "").split(",")}
+    if (isinstance(login, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", login)
+            and repo.get("nameWithOwner") == REPOSITORY and permission in ("WRITE", "MAINTAIN", "ADMIN")
+            and scopes & {"repo", "public_repo"}):
+        return login
+    return None
+
+
+def review_candidate(pr: dict, login: str) -> dict | None:
+    """Accept only ready, apparently unclaimed upstream PRs with a known head."""
+    try:
+        number, head, author = pr["number"], pr["headRefOid"], pr["author"]["login"]
+        comments, prior_reviews = pr["comments"], pr["reviews"]["totalCount"]
+        if (type(number) is not int or number <= 0 or not isinstance(head, str)
+                or not re.fullmatch(r"[0-9a-f]{40}", head) or not isinstance(author, str) or not author
+                or author.casefold() == login.casefold() or pr["viewerDidAuthor"] is not False
+                or pr["repository"]["nameWithOwner"] != REPOSITORY or pr["baseRefName"] != MAIN or pr["state"] != "OPEN"
+                or pr["isDraft"] is not False or pr["mergeQueueEntry"] is not None
+                or pr["reviewDecision"] not in (None, "REVIEW_REQUIRED")
+                or type(prior_reviews) is not int or prior_reviews != 0
+                or comments["pageInfo"]["hasNextPage"] is not False or not isinstance(comments["nodes"], list)
+                or any(comment["author"]["login"] != author for comment in comments["nodes"])
+                or not isinstance(pr["title"], str)):
+            return None
+    except (KeyError, TypeError):
+        return None
+    return {"phase": "review", "number": number, "title": pr["title"], "head": head,
+            "url": f"https://github.com/{REPOSITORY}/pull/{number}"}
+
+
+def review_candidates(login: str, token: str, count: int) -> list[dict]:
+    """A bounded shortlist, not a reservation; atlas-review-pr checks each PR before claiming it."""
+    query = ("query($query: String!, $first: Int!, $after: String) { "
+             "search(query: $query, type: ISSUE, first: $first, after: $after) { "
+             "pageInfo { hasNextPage endCursor } "
+             "nodes { ... on PullRequest { number title state isDraft viewerDidAuthor headRefOid baseRefName "
+             "author { login } repository { nameWithOwner } mergeQueueEntry { id } reviewDecision "
+             "reviews(first: 1) { totalCount } "
+             "comments(first: 10) { pageInfo { hasNextPage } nodes { author { login } } } } } } }")
+    terms = f"repo:{REPOSITORY} is:pr is:open base:{MAIN} draft:false review:none -author:{login} sort:created-asc"
+    first = min(50, max(20, count * 3))
+    found: dict[int, dict] = {}
+    cursor = None
+    seen: set[str] = set()
+    for _ in range(3):
+        search = review_data(query, {"query": terms, "first": first, "after": cursor}, token).get("search")
+        try:
+            nodes = search["nodes"]
+            more, cursor = search["pageInfo"]["hasNextPage"], search["pageInfo"]["endCursor"]
+            if not isinstance(nodes, list) or not isinstance(more, bool):
+                return []
+            if more and (not nodes or not isinstance(cursor, str) or not cursor or cursor in seen):
+                return []
+        except (KeyError, TypeError):
+            return []
+        for pr in nodes:
+            if candidate := review_candidate(pr, login):
+                found.setdefault(candidate["number"], candidate)
+                if len(found) == count:
+                    return list(found.values())
+        if not more:
+            break
+        seen.add(cursor)
+    return list(found.values())
+
+
 def positive(text: str) -> int:
     if not text.isdigit() or int(text) < 1:
         raise argparse.ArgumentTypeError("expected a positive whole number")
@@ -914,6 +1043,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-n", "--count", type=positive, default=5, help="how many tasks to print (default 5)")
     parser.add_argument("--json", action="store_true", help="print JSON for agents")
+    parser.add_argument("--use-gh-login", action="store_true",
+                        help="use the existing github.com gh login only if no environment token is set")
     # --t is named as well: it abbreviated --tasks until --type also began with it.
     parser.add_argument("--tasks", "--t", default=TASKS, metavar="FILE_OR_URL",
                         help=f"the task list (default {TASKS})")
@@ -928,9 +1059,11 @@ def main(argv: list[str] | None = None) -> int:
                         help="print only the tasks and nodes whose node id is this or starts with it and a slash, "
                              "such as Biology or Biology/population-genetics, without regard to case; give it more "
                              "than once for several")
-    parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "all"),
-                        help="select assigned statement, proof, formalization or graph work; all uses the default "
-                             "1-in-4 graph allocation")
+    parser.add_argument("--active-review", type=positive, metavar="PR",
+                        help="the review this agent holds; pick authoring work while waiting after the first verdict")
+    parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "author", "all"),
+                        help="select assigned authoring work; author keeps the graph/formalization allocation "
+                             "without looking for a review; all is the default Atlas allocation")
     args = parser.parse_args(argv)
     if args.graph and args.type not in (None, "all"):
         parser.error(f"--graph uses the automatic allocation, as --type all does, so it does not go with "
@@ -940,7 +1073,7 @@ def main(argv: list[str] | None = None) -> int:
     if canonical:
         args.repo = REPOSITORY
     kind = args.type or ("all" if args.graph or canonical else "formalization")
-    with_graph = kind in ("graph", "all")
+    with_graph = kind in ("graph", "author", "all")
     if with_graph and not canonical:
         # The graph is this repository's, so its pull requests are the ones that take its nodes.
         parser.error(f"{'--graph' if args.graph else '--type ' + kind} lists this repository's graph, so it reads this "
@@ -951,9 +1084,26 @@ def main(argv: list[str] | None = None) -> int:
         if all(name.casefold() != other.casefold() for other in domains):
             domains.append(name)
     phases = {"statement": ("statement",), "proof": ("proof",), "graph": ()}.get(kind, ("statement", "proof"))
-    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or None
+    token = github_token(args.use_gh_login)
     source = args.priorities if args.priorities is not None else str(PRIORITIES) if PRIORITIES.is_file() else None
     try:
+        if kind == "all" and args.active_review is None and token:
+            try:
+                login = reviewer_login(token)
+                reviews = review_candidates(login, token, args.count) if login else []
+            except TemporaryFailure:
+                # Optional review discovery must not stop authoring on a transient GitHub server error.
+                reviews = []
+            if reviews:
+                if args.json:
+                    print(json.dumps({"allocation": {"next_type": "review", "reason": "review_first"},
+                                      "viewer_login": login, "next": reviews}, indent=2))
+                else:
+                    print(f"Next: review as {login}. Check and claim one PR with atlas-review-pr.")
+                    for pr in reviews:
+                        print(f"\nPR #{pr['number']}: {shown(pr['title'])}\n  {pr['url']}")
+                    print("\nAfter your first verdict, pass --active-review PR to pick authoring work while waiting.")
+                return 0
         tasks = load_tasks(args.tasks)
         graph = load_graph(tasks) if with_graph else []
         priorities = None if source is None else load_priorities(source)
@@ -978,7 +1128,7 @@ def main(argv: list[str] | None = None) -> int:
     graph_picked_free = [item for item in graph_free if within(item["node_id"], domains)]
     graph_chosen = graph_picked_free[:args.count]
     allocation = None
-    if kind == "all":
+    if kind in ("all", "author"):
         # --domain narrows which claiming PRs form the cohort; a PR's category is global: graph when it takes any
         # expansion node anywhere in the complete graph, even one outside the selected domains.
         cohort = ({number for item in picked for number in held.get(item["node_id"], [])}

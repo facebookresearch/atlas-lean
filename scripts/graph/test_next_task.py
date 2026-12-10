@@ -29,14 +29,18 @@ import next_task  # noqa: E402
 REPO = "facebookresearch/atlas-lean"
 # The committed priorities, which only the test of their names reads: the others run with a missing file instead.
 COMMITTED = next_task.PRIORITIES
+LOCAL_GH_TOKEN = next_task.gh_token
 
 
 def setUpModule() -> None:
     folder = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(folder.cleanup)
-    patch = mock.patch.object(next_task, "PRIORITIES", Path(folder.name) / "priorities.json")
-    patch.start()
-    unittest.addModuleCleanup(patch.stop)
+    for patch in (mock.patch.object(next_task, "PRIORITIES", Path(folder.name) / "priorities.json"),
+                  mock.patch.object(next_task, "gh_token", return_value=None)):
+        patch.start()
+        unittest.addModuleCleanup(patch.stop)
+
+
 OPEN = f"{next_task.API}/repos/{REPO}/pulls?state=open&per_page=100&page="
 # GitHub's search of the pull requests merged into main.
 SEARCH = f"{next_task.API}/search/issues?"
@@ -113,7 +117,8 @@ class Site:
     *headers* maps a URL to the headers of its answer, by their names in lower case."""
 
     def __init__(self, tasks: dict | None = None, open_pages=(OPEN_PULLS,), merged: dict | None = None, unindexed=(),
-                 moves: dict | None = None) -> None:
+                 moves: dict | None = None, *, permission: str = "READ", scopes: str = "repo",
+                 review_nodes: tuple | list = (), review_pages: tuple | None = None) -> None:
         served = tasks or TASKS
         self.pages = {next_task.TASKS: json.dumps(served).encode(), next_task.GRAPH_TASKS: json.dumps({
             "schema": next_task.GRAPH_SCHEMA, "commit": served.get("commit"),
@@ -132,6 +137,26 @@ class Site:
         self.listings: list[str | None] = []
         self.open_listings: list[str | None] = []
         self.headers: dict[str, dict[str, str]] = {}
+        self.access = permission
+        self.scopes = scopes
+        self.review_pages = review_pages if review_pages is not None else (review_nodes,)
+        self.review_reads: list[dict] = []
+
+    def permission(self, sent: dict, received: dict | None) -> bytes:
+        assert sent["variables"] == {"owner": "facebookresearch", "name": "atlas-lean"}
+        self.review_reads.append(sent)
+        if received is not None and self.scopes is not None:
+            received["x-oauth-scopes"] = self.scopes
+        return json.dumps({"data": {"viewer": {"login": "test-reviewer"}, "repository": {
+            "nameWithOwner": REPO, "viewerPermission": self.access}}}).encode()
+
+    def review_search(self, sent: dict) -> bytes:
+        self.review_reads.append(sent)
+        cursor = sent["variables"]["after"]
+        at = int(cursor) if cursor is not None else 0
+        return json.dumps({"data": {"search": {"nodes": self.review_pages[at], "pageInfo": {
+            "hasNextPage": at + 1 < len(self.review_pages), "endCursor": str(at + 1),
+        }}}}).encode()
 
     @classmethod
     def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
@@ -155,6 +180,10 @@ class Site:
             received.update(self.headers.get(url, {}))
         if url == next_task.GRAPHQL:
             sent = json.loads(data)
+            if "viewerPermission" in sent["query"]:
+                return self.permission(sent, received)
+            if "search(query:" in sent["query"]:
+                return self.review_search(sent)
             if "pullRequests(states: [OPEN]" in sent["query"]:
                 return self.open_listing(sent)
             return self.listing(sent) if "pullRequests(states: [MERGED]" in sent["query"] else self.graphql_answer(sent)
@@ -250,9 +279,9 @@ class Picking(unittest.TestCase):
                                               {"node_id": "Algebra/t8", "pull_requests": [3]}])
         self.assertEqual((result["ready"], result["taken"], result["free"]), (8, 4, 4))
         self.assertEqual((result["commit"], result["autoform_ref"]), ("c" * 40, "a" * 40))
-        # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
+        # Verify the authenticated reviewer, then read authoring inventories and PRs when not eligible.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
-        self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
+        self.assertEqual(read, [(next_task.GRAPHQL, "secret"), (next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
                                 (next_task.GRAPHQL, "secret"), (next_task.GRAPHQL, "secret"),
                                 (SEARCH, "secret"), (next_task.GRAPHQL, "secret")])
         self.assertEqual(site.media, [None])
@@ -415,14 +444,14 @@ class Picking(unittest.TestCase):
         class ClosingSite(Site):
             opened = first + [claim]
 
-            def __call__(self, url, token=None, media=None, data=None):
+            def __call__(self, url, token=None, media=None, data=None, received=None):
                 if url.startswith(OPEN):
                     # REST uses offsets into the remaining open PRs.
                     page = int(url.removeprefix(OPEN))
                     rows = self.opened[(page - 1) * 100:page * 100]
                     self.close_earlier_pull()
                     return json.dumps(rows).encode()
-                return super().__call__(url, token, media, data)
+                return super().__call__(url, token, media, data, received)
 
             def close_earlier_pull(self):
                 self.opened = [row for row in self.opened if row["number"] != 100]
@@ -1000,14 +1029,14 @@ class Requests(unittest.TestCase):
     def test_the_token_goes_to_the_github_api_only(self) -> None:
         sent = self.requests({"GH_TOKEN": "secret"})
         self.assertEqual([request.full_url.partition("?")[0] + "?" for request in sent],
-                         [next_task.TASKS + "?", next_task.GRAPH_TASKS + "?", next_task.GRAPHQL + "?",
-                          next_task.GRAPHQL + "?", SEARCH])
-        for request in sent[:2]:
+                         [next_task.GRAPHQL + "?", next_task.TASKS + "?", next_task.GRAPH_TASKS + "?",
+                          next_task.GRAPHQL + "?", next_task.GRAPHQL + "?", SEARCH])
+        for request in sent[1:3]:
             self.assertIsNone(request.get_header("Authorization"))
-        for request in sent[2:]:
+        for request in [sent[0], *sent[3:]]:
             self.assertEqual(request.get_header("Authorization"), "Bearer secret")
-        self.assertEqual([request.get_header("Accept") for request in sent[2:]], ["application/vnd.github+json"] * 3)
-        self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[2].get_header("Authorization"), "Bearer other")
+            self.assertEqual(request.get_header("Accept"), "application/vnd.github+json")
+        self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[0].get_header("Authorization"), "Bearer other")
 
     def test_merged_pull_requests_are_asked_of_graphql_with_the_token(self) -> None:
         sent = []
@@ -1088,6 +1117,32 @@ class Requests(unittest.TestCase):
         self.assertIn("takes up to 55 more requests, and GitHub's unauthenticated limit has 54 left: set GH_TOKEN or "
                       "GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))",
                       err.getvalue())
+
+    def test_only_transient_server_responses_allow_review_discovery_to_fall_back(self) -> None:
+        for status, headers, expected in (
+            (500, {}, next_task.TemporaryFailure),
+            (502, {}, next_task.TemporaryFailure),
+            (503, {}, next_task.TemporaryFailure),
+            (504, {}, next_task.TemporaryFailure),
+            (401, {}, next_task.Failure),
+            (403, {}, next_task.Failure),
+            (403, {"X-RateLimit-Remaining": "0"}, next_task.Failure),
+            (429, {}, next_task.Failure),
+            (503, {"Retry-After": "10"}, next_task.Failure),
+        ):
+            with self.subTest(status=status, headers=headers):
+                error = urllib.error.HTTPError(next_task.GRAPHQL, status, "fixture", headers, None)
+                with mock.patch.object(next_task.OPENER, "open", side_effect=error), \
+                        self.assertRaises(expected) as raised:
+                    next_task.request(next_task.GRAPHQL, "secret")
+                self.assertIs(type(raised.exception), expected)
+
+    def test_connection_errors_are_not_classed_as_transient_server_responses(self) -> None:
+        for error in (urllib.error.URLError("proxy refused the connection"), TimeoutError(), ConnectionResetError()):
+            with self.subTest(error=error), mock.patch.object(next_task.OPENER, "open", side_effect=error), \
+                    self.assertRaises(next_task.Failure) as raised:
+                next_task.request(next_task.GRAPHQL, "secret")
+            self.assertIs(type(raised.exception), next_task.Failure)
 
     def test_a_redirect_away_from_the_api_drops_the_token(self) -> None:
         handler = next_task.SameOriginRedirects()
@@ -1215,7 +1270,8 @@ class Graph(unittest.TestCase):
         tasks = {key: value for key, value in TASKS.items() if key != "commit_date"}
         site = graph_site(tasks=tasks)
         self.assertEqual(run(site, "--graph", env=TOKEN)[:2], (1, ""))
-        self.assertEqual([url for url, _ in site.read], [next_task.TASKS, next_task.GRAPH_TASKS])
+        self.assertEqual([url for url, _ in site.read], [next_task.GRAPHQL, next_task.TASKS, next_task.GRAPH_TASKS])
+        self.assertEqual(site.open_listings, [])
 
     def test_a_malformed_graph_list_stops_the_script(self) -> None:
         cases = [({}, "is not a list of nodes to expand"), (dict(GRAPH, schema="other"), "is not a list of nodes"),
@@ -2032,6 +2088,215 @@ class Allocation(unittest.TestCase):
             self.assertEqual(listed.call_args.args[0], other)
             self.assertNotIn("allocation", json.loads(out))
             self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+
+def review_pr(number: int, **changes) -> dict:
+    """A ready, apparently unclaimed PR in the review search, not a claimed assignment."""
+    return {"number": number, "title": f"PR {number}", "state": "OPEN", "isDraft": False,
+            "viewerDidAuthor": False, "headRefOid": "a" * 40, "baseRefName": "main", "author": {"login": "someone-else"},
+            "repository": {"nameWithOwner": REPO}, "mergeQueueEntry": None, "reviewDecision": "REVIEW_REQUIRED",
+            "reviews": {"totalCount": 0}, "comments": {"pageInfo": {"hasNextPage": False}, "nodes": []},
+            **changes}
+
+
+class ReviewFirst(unittest.TestCase):
+    def test_default_dispatches_review_before_reading_authoring_inventories(self) -> None:
+        for args in ((), ("--type", "all"), ("--graph",)):
+            site = Site(permission="WRITE", review_nodes=[review_pr(12), review_pr(11)])
+            site.pages[next_task.TASKS] = b"not an inventory"
+            code, out, err = run(site, "--json", "-n", "1", *args, env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out), {
+                "allocation": {"next_type": "review", "reason": "review_first"},
+                "viewer_login": "test-reviewer",
+                "next": [{"phase": "review", "number": 12, "head": "a" * 40, "title": "PR 12",
+                          "url": f"https://github.com/{REPO}/pull/12"}],
+            })
+            self.assertEqual(site.read, [(next_task.GRAPHQL, "secret")] * 2)
+            search = site.review_reads[1]["variables"]
+            self.assertIn(f"repo:{REPO} is:pr is:open base:main draft:false review:none -author:test-reviewer",
+                          search["query"])
+            self.assertIn("baseRefName", site.review_reads[1]["query"])
+            self.assertLessEqual(search["first"], 50)
+            for request in site.review_reads:
+                self.assertTrue(request["query"].startswith("query("))
+
+    def test_agent_holding_a_review_authors_until_it_releases_its_slot(self) -> None:
+        # Agents using the same credential are independent: holding a review is local to the caller.
+        site = Site(permission="MAINTAIN", review_nodes=[review_pr(12)])
+        def pick(*args):
+            code, out, err = run(site, "--json", *args, env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            return json.loads(out)
+        self.assertEqual(pick()["allocation"]["next_type"], "review")
+        reads = len(site.review_reads)
+        active = pick("--active-review", "12")
+        self.assertEqual(active["allocation"]["next_type"], "formalization")
+        self.assertTrue(all(row["phase"] in ("statement", "proof") for row in active["next"]))
+        self.assertEqual(pick("--type", "author")["allocation"], active["allocation"])
+        self.assertEqual(len(site.review_reads), reads)
+        self.assertEqual(pick()["allocation"]["next_type"], "review")
+
+    def test_review_requires_upstream_write_and_an_observed_write_scope(self) -> None:
+        candidates = [review_pr(12)]
+        for permission, scopes in (("READ", "repo"), ("TRIAGE", "repo"), (None, "repo"),
+                                   ("WRITE", None), ("MAINTAIN", "read:org, repo:status"), ("ADMIN", "")):
+            with self.subTest(permission=permission, scopes=scopes):
+                site = Site(permission=permission, scopes=scopes, review_nodes=candidates)
+                code, out, err = run(site, "--json", env=TOKEN)
+                self.assertEqual((code, err), (0, ""))
+                self.assertEqual(json.loads(out)["allocation"]["next_type"], "formalization")
+                self.assertEqual(len(site.review_reads), 1)
+        site = Site(permission="ADMIN", scopes="read:org, public_repo", review_nodes=candidates)
+        self.assertEqual(json.loads(run(site, "--json", env=TOKEN)[1])["next"][0]["phase"], "review")
+
+    def test_drops_own_draft_closed_queued_reviewed_and_incomplete_prs(self) -> None:
+        comments = {"pageInfo": {"hasNextPage": False}, "nodes": [{"author": {"login": "other-reviewer"}}]}
+        partial = {"pageInfo": {"hasNextPage": True}, "nodes": []}
+        site = Site(permission="WRITE", review_nodes=[
+            {}, None, review_pr(1, author={"login": "TEST-REVIEWER"}), review_pr(2, viewerDidAuthor=True),
+            review_pr(3, isDraft=True), review_pr(4, state="CLOSED"), review_pr(5, mergeQueueEntry={"id": "q"}),
+            review_pr(6, reviews={"totalCount": 1}), review_pr(7, comments=comments),
+            review_pr(8, comments=partial), review_pr(9, repository={"nameWithOwner": "someone/fork"}),
+            review_pr(10, headRefOid="invalid"), review_pr(12), review_pr(12), review_pr(13),
+        ])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [12, 13])
+
+    def test_stacked_or_missing_bases_cannot_be_offered_by_search(self) -> None:
+        missing_base = review_pr(2)
+        del missing_base["baseRefName"]
+        site = Site(permission="WRITE", review_nodes=[review_pr(1, baseRefName="topic/parent"), missing_base,
+                                                     review_pr(3)])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [3])
+
+    def test_no_review_candidates_preserves_the_authoring_result(self) -> None:
+        site = Site(permission="WRITE", review_nodes=[review_pr(12, isDraft=True)])
+        self.assertEqual(run(site, "--json", env=TOKEN), run(Site(), "--json", env=TOKEN))
+        self.assertEqual(len(site.review_reads), 2)
+
+    def test_review_search_reaches_the_next_page_and_is_bounded(self) -> None:
+        claimed = [review_pr(2, reviews={"totalCount": 1})]
+        site = Site(permission="WRITE", review_pages=(claimed, [review_pr(5)], [review_pr(7)], [review_pr(8)]))
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [5, 7])
+        searches = [read["variables"] for read in site.review_reads[1:]]
+        self.assertEqual([read["after"] for read in searches], [None, "1", "2"])
+        self.assertTrue(all("sort:created-asc" in read["query"] for read in searches))
+
+    def test_transient_review_errors_fall_back_but_access_and_quota_errors_stop(self) -> None:
+        def review_error(exc, at_search):
+            class FailingSite(Site):
+                def permission(self, sent, received):
+                    if not at_search:
+                        raise exc
+                    return super().permission(sent, received)
+
+                def review_search(self, sent):
+                    raise exc
+
+            site = FailingSite(permission="WRITE")
+            return site, run(site, "--json", env=TOKEN)
+
+        for at_search in (False, True):
+            _, result = review_error(next_task.TemporaryFailure("HTTP 502"), at_search)
+            self.assertEqual(result, run(Site(), "--json", env=TOKEN))
+            for message in ("HTTP 403", "HTTP 429"):
+                site, (code, out, err) = review_error(next_task.Failure(message), at_search)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn(message, err)
+                self.assertNotIn((next_task.TASKS, None), site.read)
+
+    def test_reported_graphql_quota_error_does_not_start_authoring_queries(self) -> None:
+        class LimitedSite(Site):
+            def review_search(self, sent):
+                return b'{"data":null,"errors":[{"type":"RATE_LIMITED"}]}'
+
+        site = LimitedSite(permission="WRITE")
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("API limit", err)
+        self.assertEqual(site.read, [(next_task.GRAPHQL, "secret")] * 2)
+
+    def test_review_text_escapes_titles_and_explains_the_next_pick(self) -> None:
+        site = Site(permission="WRITE", review_nodes=[review_pr(12, title="a\x1b[31m\nb")])
+        code, out, err = run(site, env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(r"PR #12: a\x1b[31m\nb", out)
+        self.assertIn("atlas-review-pr", out)
+        self.assertIn("--active-review PR", out)
+        self.assertNotIn("open a draft pull request", out)
+
+    def test_explicit_work_and_other_repositories_do_not_look_for_reviews(self) -> None:
+        for kind in ("statement", "proof", "formalization", "graph", "author"):
+            site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+            self.assertEqual(run(site, "--type", kind, env=TOKEN)[0], 0)
+            self.assertEqual(site.review_reads, [])
+        site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+        with mock.patch.object(next_task, "pull_requests", return_value=[]):
+            self.assertEqual(run(site, "--repo", "someone/fork", env=TOKEN)[0], 0)
+        self.assertEqual(site.review_reads, [])
+
+    def test_partial_permission_answer_cannot_authorize_a_review(self) -> None:
+        class PartialSite(Site):
+            def permission(self, sent, received):
+                data = json.loads(super().permission(sent, received))
+                return json.dumps({**data, "errors": [{"message": "incomplete permission check"}]}).encode()
+
+        site = PartialSite(permission="ADMIN", review_nodes=[review_pr(12)])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(json.loads(out)["allocation"]["next_type"], "formalization")
+        self.assertEqual(len(site.review_reads), 1)
+
+    def test_existing_login_is_looked_up_locally_for_github_com_only(self) -> None:
+        with mock.patch.object(next_task.subprocess, "run", return_value=mock.Mock(stdout="local_token\n")) as run_gh:
+            self.assertEqual(LOCAL_GH_TOKEN(), "local_token")
+            self.assertEqual(run_gh.call_args.args[0], ["gh", "auth", "token", "--hostname", "github.com"])
+            self.assertTrue(run_gh.call_args.kwargs["check"])
+        with mock.patch.object(next_task.subprocess, "run", side_effect=FileNotFoundError):
+            self.assertIsNone(LOCAL_GH_TOKEN())
+
+    def test_token_precedence_does_not_consult_gh_when_an_environment_token_is_set(self) -> None:
+        with mock.patch.object(next_task, "gh_token") as gh:
+            for env, token in (({"GH_TOKEN": "first", "GITHUB_TOKEN": "second"}, "first"),
+                               ({"GITHUB_TOKEN": "second"}, "second")):
+                with mock.patch.dict(os.environ, env, clear=True):
+                    self.assertEqual(next_task.github_token(True), token)
+            gh.assert_not_called()
+
+    def test_main_uses_the_existing_gh_login_only_with_explicit_opt_in(self) -> None:
+        for more, expects_review in (([], True), (["--type", "proof"], False), (["--active-review", "12"], False)):
+            with self.subTest(args=more):
+                for flag in ([], ["--use-gh-login"]):
+                    site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+                    out, err = io.StringIO(), io.StringIO()
+                    # Override the module-wide stub to exercise main and the real token helper.
+                    child = mock.Mock(stdout="local_token\n")
+                    with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(next_task, "request", site), \
+                            mock.patch.object(next_task, "gh_token", LOCAL_GH_TOKEN), \
+                            mock.patch.object(next_task.subprocess, "run", return_value=child) as gh, \
+                            redirect_stdout(out), redirect_stderr(err):
+                        self.assertEqual(next_task.main(["--json", *flag, *more]), 0 if flag else 1, err.getvalue())
+                    if not flag:
+                        gh.assert_not_called()
+                        self.assertEqual(out.getvalue(), "")
+                        self.assertIn("GitHub token", err.getvalue())
+                        self.assertFalse(any(url.startswith(next_task.API) for url, _ in site.read))
+                        continue
+                    gh.assert_called_once()
+                    self.assertEqual(gh.call_args.args[0], ["gh", "auth", "token", "--hostname", "github.com"])
+                    self.assertEqual(err.getvalue(), "")
+                    self.assertTrue(all(token == "local_token" for url, token in site.read if url.startswith(next_task.API)))
+                    result = json.loads(out.getvalue())
+                    self.assertEqual(result["next"][0]["phase"] == "review", expects_review)
+                    if expects_review:
+                        self.assertEqual(result["viewer_login"], "test-reviewer")
+                    self.assertNotIn("local_token", out.getvalue())
 
 
 class WorkerProfile(unittest.TestCase):
