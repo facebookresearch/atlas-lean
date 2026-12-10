@@ -1,0 +1,153 @@
+{
+  "source_scope": "Native framed-extension derivations, automorphisms, and linear algebra pullback",
+  "source_origin": "General framed square-zero extension APIs",
+  "source_credit": "Original general MathlibExt APIs by @toskua and collaborators; native Mathlib reuse",
+  "native_API_sources": [
+    "Mathlib/RingTheory/Derivation/ToSquareZero.lean",
+    "Mathlib/RingTheory/Derivation/Basic.lean",
+    "Mathlib/CategoryTheory/Endomorphism.lean",
+    "Mathlib/Algebra/Category/ModuleCat/Basic.lean"
+  ],
+  "native_source_credit": "Mathlib APIs are imported under Apache 2.0; original upstream headers and authors remain in Mathlib",
+  "actual_public_parent": {
+    "PR": 29509,
+    "head": "671b6af68498e66f44bc1f3917f989e9e8e1630f",
+    "branch": "codex/framed-coefficients-algebra-pullback-core-20261209"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/FromDerivation.lean",
+      "sha256": "1ee691221a3d30df0104fb970e5a847e961f3eacc35e2e5d3b31011d47841d2a",
+      "bytes": 9447,
+      "lines": 231,
+      "role": "producer",
+      "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/FromDerivation.lean",
+      "variant": "native square-zero lift, 232-line variant",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/ToDerivation.lean",
+      "sha256": "cd826c1530992548a2ed660a95420d45d0348e2e2c67e6a9ebdcfbb1ec9e3de6",
+      "bytes": 10164,
+      "lines": 237,
+      "role": "producer",
+      "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/ToDerivation.lean",
+      "variant": "explicit final reverse source",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/Equivalence.lean",
+      "sha256": "8b03109a2b1aaec68251733138e1cddd159d83ca62112fff1276a1ee4e740b61",
+      "bytes": 13587,
+      "lines": 329,
+      "role": "producer",
+      "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/Equivalence.lean",
+      "variant": "315-line equivalence and native groups",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/Naturality.lean",
+      "sha256": "dea981712d0d7f684c658da508d61dc67a13d63231e810b9a20310ac16d2c739",
+      "bytes": 14806,
+      "lines": 332,
+      "role": "producer",
+      "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/Naturality.lean",
+      "variant": "310-line native transport",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackPushout.lean",
+      "sha256": "7af93b73d1ca9342f40dec3729c9192771de0e960c3d47733df269f4a6c1fcff",
+      "bytes": 9175,
+      "lines": 197,
+      "role": "producer",
+      "source_origin": "framed-square-zero-base-pullback-source-private-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackPushout.lean",
+      "variant": "172-line actual comparison map",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackBaer.lean",
+      "sha256": "47737c8caee1ba45fb6efcbbebc52f7a3bd4c67d8b4220555e2f26d878270d35",
+      "bytes": 19376,
+      "lines": 400,
+      "role": "producer",
+      "source_origin": "framed-square-zero-base-pullback-source-private-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackBaer.lean",
+      "variant": "367-line Baer and coefficient compatibility",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackLinearity.lean",
+      "sha256": "7e7ab57caee328f55c48c908246b3845765d3d123b36ebdbac4e74c5d6de8d3c",
+      "bytes": 2977,
+      "lines": 76,
+      "role": "producer",
+      "source_origin": "framed-square-zero-base-pullback-source-private-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackLinearity.lean",
+      "variant": "76-line restricted scalar linearity",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedPolynomialDerivationAutomorphisms.lean",
+      "sha256": "77193aed99058953ebf4267d508a5b0eefd92263af5d674551257cb4314d1995",
+      "bytes": 14765,
+      "lines": 306,
+      "role": "client",
+      "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExtTest/Algebra/Category/CommAlgCat/FramedPolynomialDerivationAutomorphisms.lean",
+      "variant": "272-line genuine polynomial values",
+      "copied_bytes_identical": true
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroBasePullbackValues.lean",
+      "sha256": "2eb1153e9d5bfb026b275a3c31d7831a5693ace463fef80c99bea49e6cbac608",
+      "bytes": 11171,
+      "lines": 238,
+      "role": "client",
+      "source_origin": "framed-square-zero-base-pullback-source-private-20261209/Source/MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroBasePullbackValues.lean",
+      "variant": "223-line original nonsplit finite values",
+      "copied_bytes_identical": true
+    }
+  ],
+  "preserved_source_history": [
+    {
+      "snapshot": "FromDerivation-original-direct-source.lean",
+      "source_origin": "framed-derivation-api-source-20261209/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/FromDerivation.lean",
+      "sha256": "491e56b2667261e5ad9bf65cf97b0fcf9692fb08d72dda8982699b4581d51d36",
+      "bytes": 8325,
+      "lines": 209,
+      "original_unchanged": true,
+      "private_archive_bytes_identical": true,
+      "included_as_production_source": false
+    },
+    {
+      "snapshot": "ToDerivation-original-233-source.lean",
+      "source_origin": "framed-derivation-api-source-20261209/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/ToDerivation.lean",
+      "sha256": "ef93603c2d621ca472d7543882573139f8bc0b2d4a612143dbbca176eb342610",
+      "bytes": 9715,
+      "lines": 233,
+      "original_unchanged": true,
+      "private_archive_bytes_identical": true,
+      "included_as_production_source": false
+    },
+    {
+      "snapshot": "PullbackLinearity-representative-comparison-source.lean",
+      "source_origin": "framed-square-zero-base-pullback-source-private-20261209/source-history/PullbackLinearity-representative-comparison-source.lean",
+      "sha256": "501db6377167afa19efd309eaa962e82d80c444b9a0ad85734025af5a3d17d6e",
+      "bytes": 2858,
+      "lines": 73,
+      "original_unchanged": true,
+      "private_archive_bytes_identical": true,
+      "included_as_production_source": false
+    }
+  ],
+  "source_history_note": "Prior authored snapshots remain byte-identical in their original source custody and private archives; only the final native From/To variants are production imports",
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "PRIVATE_SOURCE_VERIFIED; hosted CI and full Main are not claimed",
+  "compiled_acceptance": false,
+  "native_validation": {
+    "new_producers": 7,
+    "new_clients": 2,
+    "Lean_lines": 2202,
+    "status": "pending",
+    "GitHub_CI": "pending"
+  }
+}

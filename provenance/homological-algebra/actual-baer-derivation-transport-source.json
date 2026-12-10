@@ -1,0 +1,94 @@
+{
+  "source_scope": "Actual Baer bifunctor, derivation torsor action, canonical isomorphisms and base/coefficient transport coherence",
+  "source_origin": "Original general MathlibExt APIs for actual Baer maps and derivation transport",
+  "source_credit": "Derived here using native Mathlib categories, derivations, torsors and affine maps, and existing actual MathlibExt Baer quotient and universal maps",
+  "client_origin": "Integral coefficient semantic regressions in MathlibExtTest",
+  "actual_public_parent": {
+    "PR": 29745,
+    "head": "c4fed7f00d974f36658701526fc2ac2c6c5a1a6c",
+    "branch": "codex/framed-map-derivation-torsors-20261209"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerAffine.lean",
+      "sha256": "eb0b5965163537df2f8f07065097d4fcf1410068d0225d6814c43fffceff200a",
+      "bytes": 10420,
+      "lines": 228,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerDerivations.lean",
+      "sha256": "5e1bbf90fcee6614cb936114aa1d28c2e921178ff0a53d31589c06317cc53690",
+      "bytes": 9273,
+      "lines": 191,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerFunctor.lean",
+      "sha256": "99b68d270bca5403d84c69ee9723c9f7e0516ddac5bb2ba831820588ee20342f",
+      "bytes": 8830,
+      "lines": 202,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerPullbackNaturality.lean",
+      "sha256": "93c65d88772477a92054e9c402239b2f55e6cb6605592f23fc0bd901f1d9fc7f",
+      "bytes": 8446,
+      "lines": 169,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerPushoutCoherence.lean",
+      "sha256": "ac8e6031c00c15704ef27749e896cf99f514de2d587a78642e3312ee2b50f3fe",
+      "bytes": 6451,
+      "lines": 131,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerPushoutNaturality.lean",
+      "sha256": "5437fd23081d6de498e217bbf30c75291ed2fb9e1ce7720496c77f51b9c7ea4b",
+      "bytes": 10622,
+      "lines": 209,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerReframing.lean",
+      "sha256": "1a2e3ef4f299b3f142fc21f05bf7568026b8edb6939246bc269da983a56ca05f",
+      "bytes": 7705,
+      "lines": 162,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerSymmetry.lean",
+      "sha256": "db90248beefbef7e22a05746c3fc3cfd4797ee9f23c06ae34e0e2ba64bc0d10e",
+      "bytes": 9104,
+      "lines": 190,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerTransportCube.lean",
+      "sha256": "44d5f141fead8044ece7857ffaf6d8795543b524208ebc936b4dbb4562f272dc",
+      "bytes": 6326,
+      "lines": 126,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedBaerTorsorTransport.lean",
+      "sha256": "db86d213a41291037616010a8cae13e7f6e8b48b429320ab0fddf35c7e8e252f",
+      "bytes": 12557,
+      "lines": 208,
+      "role": "client"
+    }
+  ],
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "UNPERFORMED: compilation of the nine new producers and one new client is pending",
+  "compiled_acceptance": false,
+  "native_validation": {
+    "new_producers": 9,
+    "new_clients": 1,
+    "Lean_lines": 1816,
+    "status": "pending",
+    "GitHub_CI": "pending"
+  }
+}
