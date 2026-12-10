@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Domains.Biology.Dynamics.TuringPatterns
-public import Domains.Biology.WaveInstability
+public import Domains.Biology.Dynamics.WaveInstability
 
 /-!
 # Wave instability needs at least three components
