@@ -40,17 +40,17 @@ namespace Cslib.Bioinformatics.Indexing.SearchSchemes
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Filtering.CircularFragmentFilter
 
-/-- Enumerate vectors of `p` natural error counts with budget `k`. With no parts, return the
-single empty vector. Otherwise choose the first count `a` in `0, …, k` and enumerate the tail
-with budget `k - a`. Source: Renders, Marchal and Fostier (2021), Introduction, error
+/-- Enumerate the vectors of $p$ natural error counts with budget $k$. With no parts, return the
+single empty vector. Otherwise choose the first count $a$ with $0 \le a \le k$ and enumerate the
+tail with budget $k - a$. Source: Renders, Marchal and Fostier (2021), Introduction, error
 distributions; the remaining-budget recursion is given here. -/
 def errorDistributions : (p k : ℕ) → List (Fin p → ℕ)
   | 0, _ => [Fin.elim0]
   | p + 1, k => (List.range (k + 1)).flatMap fun a =>
       (errorDistributions p (k - a)).map (fun tail => Fin.cons a tail)
 
-/-- A vector `e` of `p` natural error counts occurs in the enumeration with budget `k` exactly
-when its sum is at most `k`, including zero parts or zero budget. Derived here for the
+/-- A vector $e$ of $p$ natural error counts occurs in the enumeration with budget $k$ exactly
+when its sum is at most $k$, including zero parts or zero budget. Derived here for the
 remaining-budget enumeration of the distributions of Renders, Marchal and Fostier (2021),
 Introduction. -/
 theorem mem_errorDistributions_iff {p k : ℕ} (e : Fin p → ℕ) :
@@ -76,21 +76,21 @@ theorem mem_errorDistributions_iff {p k : ℕ} (e : Fin p → ℕ) :
       · funext j
         cases j using Fin.cases <;> rfl
 
-/-- For `p` parts and budget `k`, filter the remaining-budget enumeration to the vectors that
+/-- For $p$ parts and budget $k$, filter the remaining-budget enumeration to the vectors that
 none of the searches in the input list accepts. Source: Renders, Marchal and Fostier (2021),
 Introduction, coverage by searches; the list-valued checker is defined here. -/
 def uncoveredDistributions {p : ℕ} (k : ℕ) (searches : List (Search p)) : List (Fin p → ℕ) :=
   (errorDistributions p k).filter fun e => !(searches.any fun s => decide (s.Accepts e))
 
-/-- A natural error vector on `p` parts is returned by `uncoveredDistributions k searches` if
-and only if its sum is at most `k` and each search in the list rejects it. Derived here from
+/-- A natural error vector on $p$ parts is returned by `uncoveredDistributions k searches` if
+and only if its sum is at most $k$ and each search in the list rejects it. Derived here from
 the coverage definition of Renders, Marchal and Fostier (2021), Introduction. -/
 theorem mem_uncoveredDistributions_iff {p k : ℕ} (searches : List (Search p)) (e : Fin p → ℕ) :
     e ∈ uncoveredDistributions k searches ↔ ∑ i, e i ≤ k ∧ ∀ s ∈ searches, ¬s.Accepts e := by
   simp [uncoveredDistributions, mem_errorDistributions_iff]
 
-/-- For any list of searches on `p` parts, the checker returns the empty list with budget `k`
-exactly when the set of searches in the list is a search scheme for `k` errors. Derived here
+/-- For any list of searches on $p$ parts, the checker returns the empty list with budget $k$
+exactly when the set of searches in the list is a search scheme for $k$ errors. Derived here
 for the finite checker from Renders, Marchal and Fostier (2021), Introduction, losslessness. -/
 theorem uncoveredDistributions_eq_nil_iff {p k : ℕ} (searches : List (Search p)) :
     uncoveredDistributions k searches = [] ↔ IsSearchScheme k {s | s ∈ searches} := by
@@ -107,8 +107,8 @@ theorem uncoveredDistributions_eq_nil_iff {p k : ℕ} (searches : List (Search p
     obtain ⟨s, hs, ha⟩ := h e hbudget
     exact hmiss s hs ha
 
-/-- With `k + 1` parts, the pigeonhole search starting at `i` accepts a natural error vector `e`
-if and only if part `i` has zero errors and the total is at most `k`. Derived here for a
+/-- With $k + 1$ parts, the pigeonhole search starting at part $i$ accepts a natural error vector
+$e$ if and only if part $i$ has zero errors and the total is at most $k$. Derived here for a
 prescribed starting part from the pigeonhole strategy of Renders, Marchal and Fostier (2021),
 Introduction. -/
 theorem pigeonholeSearch_accepts_iff {k : ℕ} (i : Fin (k + 1)) (e : Fin (k + 1) → ℕ) :
@@ -139,12 +139,12 @@ theorem pigeonholeSearch_accepts_iff {k : ℕ} (i : Fin (k + 1)) (e : Fin (k + 1
       rw [ite_eq_right ht]
       exact (Finset.sum_le_sum_of_subset (Finset.subset_univ _)).trans (total.trans_le he)
 
-/-- Over a linearly ordered alphabet, let a pattern consist of `k + 1` consecutive parts,
-possibly empty. At a start `j` where the pattern fits in the text `T`, its length-matched
-window has at most `k` mismatches exactly when some part `i` has an FM-index hit at its
-pattern offset from `j` and the search starting at `i` accepts the per-part mismatch counts.
-Derived here from Renders, Marchal and Fostier (2021), Introduction, exact seeds followed
-by approximate extension. -/
+/-- Over a linearly ordered alphabet, let a pattern consist of $k + 1$ consecutive parts,
+possibly empty. At a start $j$ where the pattern fits in the text $T$, its length-matched
+window has at most $k$ mismatches exactly when some part $i$ has an FM-index hit at its
+pattern offset from $j$ and the pigeonhole search starting at part $i$ accepts the per-part
+mismatch counts. Derived here from Renders, Marchal and Fostier (2021), Introduction, exact
+seeds followed by approximate extension. -/
 theorem hammingLE_iff_indexed_pigeonholeSearch {α : Type*} [LinearOrder α] {k j : ℕ}
     (parts : Fin (k + 1) → List α) (T : List α) (hj : j + (pattern parts).length ≤ T.length) :
     HammingLE k ((T.drop j).take (pattern parts).length) (pattern parts) ↔
@@ -168,12 +168,13 @@ theorem hammingLE_iff_indexed_pigeonholeSearch {α : Type*} [LinearOrder α] {k 
     rw [hammingErrors_pattern]
     exact ((pigeonholeSearch_accepts_iff _ _).1 ha).2
 
-/-- Over a linearly ordered alphabet, let a pattern have `k + 1` consecutive parts, possibly
-empty, and let `a ≤ b ≤ T.length`. Its unit-cost edit distance from `T[a,b)` is at most `k` iff
-there is a cut of this factor into `k + 1` consecutive text pieces and a part `i` with an
-FM-index hit at the start of piece `i`, such that the search starting at `i` accepts the edit
-distances between corresponding parts and pieces. Derived here from the pigeonhole strategy
-of Renders, Marchal and Fostier (2021), Introduction; the offsets are text-piece offsets. -/
+/-- Over a linearly ordered alphabet, let a pattern have $k + 1$ consecutive parts, possibly
+empty, and let $a \le b \le |T|$. Its unit-cost edit distance from $T[a, b)$ is at most $k$ if
+and only if there is a cut of this factor into $k + 1$ consecutive text pieces and a part $i$
+with an FM-index hit at the start of piece $i$, such that the pigeonhole search starting at part
+$i$ accepts the edit distances between corresponding parts and pieces. Derived here from the
+pigeonhole strategy of Renders, Marchal and Fostier (2021), Introduction; the offsets are
+text-piece offsets. -/
 theorem editDistance_le_iff_indexed_pigeonholeSearch {α : Type*} [LinearOrder α] {k a b : ℕ}
     (parts : Fin (k + 1) → List α) (T : List α) (hab : a ≤ b) (hb : b ≤ T.length) :
     (editDistance (pattern parts) (T.extract a b)).ret.distance ≤ k ↔
