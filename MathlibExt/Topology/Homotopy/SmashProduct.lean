@@ -22,8 +22,9 @@ continuity alone would not establish the required quotient topology.
 
 ## References
 
-* M. Hovey, B. Shipley and J. Smith, *Symmetric spectra*, §6.1, Definition 6.1.1 and
-  the smash-product formula, pp. 64–65 in the authors' arXiv version, math/9801077v2.
+* M. Hovey, B. Shipley and J. Smith, *Symmetric spectra*, J. Amer. Math. Soc. 13 (2000),
+  149–208, §6.1, Definition 6.1.1 and the smash-product formula. Page numbers pp. 64–65 are
+  those of the authors' arXiv version, math/9801077v2.
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0,
   p. 10, and Appendix, Theorem A.6, p. 524. Page numbers here are those of that edition.
@@ -198,8 +199,9 @@ maps act on representatives coordinatewise. For CW structures with the basepoint
 the topology on $k(X\times Y)$ is the final topology for products of characteristic disks.
 
 Source: M. Hovey, B. Shipley and J. Smith,
-[*Symmetric spectra*](https://arxiv.org/abs/math/9801077v2),
-§6.1, Definition 6.1.1 and the smash-product formula, pp. 64–65 in arXiv:math/9801077v2.
+[*Symmetric spectra*](https://doi.org/10.1090/S0894-0347-99-00320-3), J. Amer. Math. Soc. 13
+(2000), §6.1, Definition 6.1.1 and the smash-product formula; pp. 64–65 in the authors'
+[arXiv version](https://arxiv.org/abs/math/9801077v2).
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, Chapter 0, “Smash Product”, p. 10, and Appendix, Theorem A.6, p. 524. -/
