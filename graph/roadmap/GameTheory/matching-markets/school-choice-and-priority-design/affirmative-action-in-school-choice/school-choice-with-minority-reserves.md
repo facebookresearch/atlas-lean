@@ -14,7 +14,7 @@ Under minority reserves a majority student cannot claim a seat held by a lower-p
 
 ## Remarks
 
-The formal development's `Problem.IsStableReserves` (module `MathlibExt.GameTheory.Matching.MinorityReserves`) adds to condition (i) of stability under minority reserves the clause "$|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$".
+Hafalir, Yenmez and Yildirim state condition (i) of stability under minority reserves as above (Section 2, p. 332). The formal development's `Problem.IsStableReserves` (module `MathlibExt.GameTheory.Matching.MinorityReserves`) adds to it the clause "$|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$".
 
 ## Depends on
 
