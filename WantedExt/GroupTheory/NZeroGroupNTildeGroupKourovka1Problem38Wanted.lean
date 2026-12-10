@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.NZeroGroupNTildeGroupKourovka1Problem38Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.38 (Sh. S.
-Kemkhadze). UnsolvedMath record UM-00700033 (`KOU-1.38`), dataset ulamai/UnsolvedMath v1.8.0.
+Kemkhadze). UnsolvedMath record UM-00700033 (`KOU-1.38`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A normal system (Kurosh and Chernikov) is a chain of subgroups closed under arbitrary joins and
 meets (hence containing `1` and `G`) whose jumps `A < B` have `A` normal in `B`. An `Ñ`-group, not

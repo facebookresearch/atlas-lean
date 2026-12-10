@@ -387,13 +387,16 @@ section Probability
 open MeasureTheory _root_.ProbabilityTheory Measure unitInterval
 open scoped NNReal ENNReal
 
+omit [Fintype X] [DecidableEq X] in
+/-- The binomial random subset distribution is a probability measure. -/
+private instance (p : I) : IsProbabilityMeasure (binomialSetDistribution X p) :=
+  inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
+
 omit [DecidableEq X] in
 private lemma sum_mass (p : I) (B : Finset (Finset X)) :
     ∑ W ∈ B, mass (p : ℝ) W =
       (binomialSetDistribution X p).real (⋃ W ∈ B, {(W : Set X)}) := by
   classical
-  let : IsProbabilityMeasure (binomialSetDistribution X p) :=
-    inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
   rw [measureReal_biUnion_finset (fun a _ b _ hab ↦ ?_) fun W _ ↦ measurableSet_singleton _]
   · refine sum_congr rfl fun W _ ↦ ?_
     rw [binomialSetDistribution, setBernoulli_real_singleton p (Set.subset_univ _) Set.finite_univ]
@@ -442,8 +445,6 @@ private lemma map_nonempty (p : I) :
       bernoulliMeasure True False (boosted p 32) := by
   classical
   let μ := binomialSetDistribution (Fin 32) p
-  let : IsProbabilityMeasure μ :=
-    inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
   let ν := μ.map (fun s ↦ s.Nonempty)
   have hm : Measurable (fun s : Set (Fin 32) ↦ s.Nonempty) := measurable_of_finite _
   let : IsProbabilityMeasure ν := inferInstanceAs (IsProbabilityMeasure (μ.map _))
@@ -510,6 +511,20 @@ private lemma score_union_le (Λ : Set (X → ℝ≥0)) (A : Fin 32 → Set X) :
         (fun _ _ ↦ zero_le) (mem_univ j))
   · simp [hi]
 
+omit [DecidableEq X] in
+/-- If a measurable predicate `g` on subsets of `Fin 32` is Bernoulli with parameter `q` under
+the binomial law with parameter `p`, then for a finite type `X`, applying `g` to each coordinate
+of an `X`-indexed independent family of binomial subsets of `Fin 32` with parameter `p` gives a
+binomial subset of `X` with parameter `q`. -/
+private lemma map_infinitePi_binomial (p q : I) {g : Set (Fin 32) → Prop} (hg : Measurable g)
+    (h : (binomialSetDistribution (Fin 32) p).map g = bernoulliMeasure True False q) :
+    (infinitePi fun _ : X ↦ binomialSetDistribution (Fin 32) p).map (fun ω ↦ {i | g (ω i)}) =
+      binomialSetDistribution X q := by
+  change (infinitePi _).map ((fun t : X → Prop ↦ {i | t i}) ∘ fun ω i ↦ g (ω i)) = _
+  rw [← map_map measurable_setOfPred (measurable_of_finite _),
+    infinitePi_map_pi _ (fun _ ↦ hg), h, binomialSetDistribution, setBernoulli_eq_map]
+  simp only [Set.mem_univ]
+
 -- Each coordinate independently records the draws in which it is selected.
 -- The union has the boosted law while each individual draw has the original law.
 omit [DecidableEq X] in
@@ -518,25 +533,13 @@ private lemma boosted_expectation (p : I) (Λ : Set (X → ℝ≥0)) :
       32 * ∫⁻ S, score Λ S ∂binomialSetDistribution X p := by
   classical
   let μ := binomialSetDistribution (Fin 32) p
-  let : IsProbabilityMeasure μ :=
-    inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
   let P : Measure (X → Set (Fin 32)) := infinitePi fun _ ↦ μ
   let A (j : Fin 32) (ω : X → Set (Fin 32)) : Set X := {i | j ∈ ω i}
-  have hlaw (j : Fin 32) : P.map (A j) = binomialSetDistribution X p := by
-    change P.map ((fun t : X → Prop ↦ {i | t i}) ∘ fun ω i ↦ j ∈ ω i) = _
-    dsimp only [P]
-    rw [← map_map measurable_setOfPred (measurable_of_finite _),
-      infinitePi_map_pi _ (fun _ ↦ measurable_set_mem j), binomialSetDistribution,
-      setBernoulli_eq_map]
-    simp only [μ, map_membership, Set.mem_univ]
+  have hlaw (j : Fin 32) : P.map (A j) = binomialSetDistribution X p :=
+    map_infinitePi_binomial p p (measurable_set_mem j) (map_membership p j)
   let B (ω : X → Set (Fin 32)) : Set X := {i | (ω i).Nonempty}
-  have hB : P.map B = binomialSetDistribution X (boosted p 32) := by
-    change P.map ((fun t : X → Prop ↦ {i | t i}) ∘ fun ω i ↦ (ω i).Nonempty) = _
-    dsimp only [P]
-    rw [← map_map measurable_setOfPred (measurable_of_finite _),
-      infinitePi_map_pi _ (fun _ ↦ measurable_of_finite _), binomialSetDistribution,
-      setBernoulli_eq_map]
-    simp only [μ, map_nonempty, Set.mem_univ]
+  have hB : P.map B = binomialSetDistribution X (boosted p 32) :=
+    map_infinitePi_binomial p (boosted p 32) (measurable_of_finite _) (map_nonempty p)
   have hBA ω : B ω = ⋃ j, A j ω := by ext i; simp [A, B, Set.Nonempty]
   calc
     _ = ∫⁻ ω, score Λ (B ω) ∂P := by
@@ -593,8 +596,6 @@ public theorem theorem_1_2 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (p : I), 0 < p → p
   intro hE hEtop
   let q := boosted p 32
   let μ := binomialSetDistribution X q
-  let : IsProbabilityMeasure μ :=
-    inferInstanceAs (IsProbabilityMeasure (_root_.ProbabilityTheory.setBernoulli Set.univ q))
   let tail : Set (Set X) := {s | 64 * E ≤ score Λ s}
   have htail : μ.real tail ≤ 1 / 2 := by
     have hmul : (64 * E) * μ tail ≤ 32 * E :=

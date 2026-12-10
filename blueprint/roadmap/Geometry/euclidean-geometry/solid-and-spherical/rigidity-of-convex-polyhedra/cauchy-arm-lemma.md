@@ -8,17 +8,23 @@ $$
 
 Then $\lvert x_1 x_n \rvert \le \lvert x'_1 x'_n \rvert$, with equality if and only if all the angle inequalities are equalities.
 
-Opening the angles of a convex arm, while keeping its links rigid, moves its endpoints apart. The same statement holds for convex polygons in the plane.
+Opening the angles of a convex arm, while keeping its links rigid, moves its endpoints apart.
 
 The proof is an induction on $n$ (Pak, §22.5) whose base case $n = 3$ is the spherical law of cosines: with two sides of a spherical triangle fixed, the third side increases strictly with the included angle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. Convex spherical polygons, spherical distances and interior angles are the notions of the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spherical law of cosines, general form](../spherical-law-of-cosines/spherical-law-of-cosines-general.md): the case $n = 3$.
+
+## Remarks
+
+The source's claims beyond the statement above. Pak, after the spherical statement of the arm lemma: "Similarly, if $X$ and $X'$ are plane convex polygons with equal corresponding edge lengths and inequalities on the angles, the same conclusion holds." (Lemma 22.3).
 
 ## Sources
 

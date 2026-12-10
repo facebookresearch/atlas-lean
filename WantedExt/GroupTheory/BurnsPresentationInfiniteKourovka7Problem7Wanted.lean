@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.BurnsPresentationInfiniteKourovka7Problem7Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.7 (R. G.
-Burns). UnsolvedMath record UM-00700413 (`KOU-7.7`), dataset ulamai/UnsolvedMath v1.8.0.
+Burns). UnsolvedMath record UM-00700413 (`KOU-7.7`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The group is Mathlib's `PresentedGroup` on two generators `a = of 0`, `b = of 1` with relators `a⁹`
 and `ab (b²a²)⁻¹`.

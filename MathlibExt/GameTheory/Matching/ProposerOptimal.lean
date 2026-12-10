@@ -197,6 +197,36 @@ theorem isStableSingle_proposalMatching [Finite M] [Finite W] (mp : MPrefsSingle
 
 variable {mp : MPrefsSingle M W} {wp : WPrefsSingle M W} {μ ν : M ≃. W}
 
+/-- **A stable partner is not rejected.** If `ν` is stable, no pair `(t, u) ∈ P` has `t`
+preferring his partner `ν t` to `u`, and `ν` matches `m` with `w`, then `w` does not reject
+`m` given the proposals `P`. -/
+private theorem not_rejects_of_forall_not_lt (hν : IsStableSingle mp wp ν) {P : Set (M × W)}
+    (hP : ∀ t u, (t, u) ∈ P → ¬ (mp t).lt (ν t) (some u)) {m : M} {w : W}
+    (h : ν m = some w) : ¬ rejects wp P m w := by
+  intro hre
+  rcases hre with hacc | ⟨t, htP, hltu⟩
+  · have hsym : ν.symm w = some m := ν.eq_some_iff.2 h
+    rcases (wp w).total (Option.some_ne_none m) with h2 | h2
+    · exact hacc h2
+    · have hIR := hν.2.1 w
+      rw [hsym] at hIR
+      exact hIR h2
+  · have hsym : ν.symm w = some m := ν.eq_some_iff.2 h
+    have hmem : ¬ (mp t).lt (ν t) (some w) := hP t w htP
+    have hne : ν t ≠ some w := by
+      intro he
+      have hsym' : ν.symm w = some t := ν.eq_some_iff.2 he
+      rw [hsym] at hsym'
+      have hmt : m = t := Option.some_inj.mp hsym'
+      rw [hmt] at hltu
+      exact (wp w).irrefl (some t) hltu
+    rcases (mp t).total hne with h2 | h2
+    · exact hmem h2
+    · have hw' : (wp w).lt (some t) (ν.symm w) := by
+        rw [hsym]
+        exact hltu
+      exact hν.2.2 t w ⟨h2, hw'⟩
+
 /-- **Men propose only to women at least as good as a stable partner.** If `ν` is stable and
 man `m` proposed to woman `w` at the fixed point, then `m` does not prefer his partner in `ν`
 to `w`. -/
@@ -214,29 +244,9 @@ theorem not_lt_of_mem_proposals (hν : IsStableSingle mp wp ν) {m : M} {w : W}
     · rw [hνm] at hlt
       exact (mp m).irrefl none ((mp m).trans hlt hacc)
     · rw [hνm] at hlt
-      have hre := hrej u hlt
-      rcases hre with hacc' | ⟨t, htP, hltu⟩
-      · have hsym : ν.symm u = some m := ν.eq_some_iff.2 hνm
-        rcases (wp u).total (Option.some_ne_none m) with h | h
-        · exact hacc' h
-        · have hIR := hν.2.1 u
-          rw [hsym] at hIR
-          exact hIR h
-      · have hsym : ν.symm u = some m := ν.eq_some_iff.2 hνm
-        have hmem : ¬ (mp t).lt (ν t) (some u) := htP
-        have hne : ν t ≠ some u := by
-          intro he
-          have hsym' : ν.symm u = some t := ν.eq_some_iff.2 he
-          rw [hsym] at hsym'
-          have hmt : m = t := Option.some_inj.mp hsym'
-          rw [hmt] at hltu
-          exact (wp u).irrefl (some t) hltu
-        rcases (mp t).total hne with h | h
-        · exact hmem h
-        · have hw' : (wp u).lt (some t) (ν.symm u) := by
-            rw [hsym]
-            exact hltu
-          exact hν.2.2 t u ⟨h, hw'⟩
+      exact not_rejects_of_forall_not_lt hν
+        (P := {x : M × W | ¬ (mp x.1).lt (ν x.1) (some x.2)}) (fun _ _ ht => ht) hνm
+        (hrej u hlt)
   have hle := (proposalStep mp wp).lfp_le hstep
   exact hle h
 
@@ -245,30 +255,8 @@ proof of Theorem 2: "no man
 is ever rejected by a woman who could be matched to him at a stable matching"). If `ν` is
 stable and matches `m` with `w`, then `w` does not reject `m` at the fixed point. -/
 theorem not_rejects_of_isStableSingle (hν : IsStableSingle mp wp ν) {m : M} {w : W}
-    (h : ν m = some w) : ¬ rejects wp (proposals mp wp) m w := by
-  intro hre
-  rcases hre with hacc | ⟨t, htP, hltu⟩
-  · have hsym : ν.symm w = some m := ν.eq_some_iff.2 h
-    rcases (wp w).total (Option.some_ne_none m) with h2 | h2
-    · exact hacc h2
-    · have hIR := hν.2.1 w
-      rw [hsym] at hIR
-      exact hIR h2
-  · have hsym : ν.symm w = some m := ν.eq_some_iff.2 h
-    have hmem : ¬ (mp t).lt (ν t) (some w) := not_lt_of_mem_proposals hν htP
-    have hne : ν t ≠ some w := by
-      intro he
-      have hsym' : ν.symm w = some t := ν.eq_some_iff.2 he
-      rw [hsym] at hsym'
-      have hmt : m = t := Option.some_inj.mp hsym'
-      rw [hmt] at hltu
-      exact (wp w).irrefl (some t) hltu
-    rcases (mp t).total hne with h2 | h2
-    · exact hmem h2
-    · have hw' : (wp w).lt (some t) (ν.symm w) := by
-        rw [hsym]
-        exact hltu
-      exact hν.2.2 t w ⟨h2, hw'⟩
+    (h : ν m = some w) : ¬ rejects wp (proposals mp wp) m w :=
+  not_rejects_of_forall_not_lt hν (fun _ _ ht => not_lt_of_mem_proposals hν ht) h
 
 /-- **Proposer optimality** (Gale and Shapley, *Amer. Math. Monthly* 69 (1962), §5,
 Theorem 2; Roth 2008, §1, Theorem 2). With `W` finite, no stable matching gives a man a

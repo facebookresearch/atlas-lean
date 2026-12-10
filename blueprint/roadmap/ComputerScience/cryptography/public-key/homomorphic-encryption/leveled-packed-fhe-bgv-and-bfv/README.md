@@ -12,3 +12,7 @@
 - [Full-RNS BFV decryption with a correction modulus](full-rns-bfv-decryption.md)
 - [Invariant noise of a BFV ciphertext](bfv-invariant-noise.md)
 - [Invariant-noise identity for BFV modulus switching](bfv-modulus-switching-noise.md)
+- [Security of leveled BGV and of Brakerski's scale-invariant scheme from acyclic key chains](bgv-key-switching-ind-cpa-security.md)
+- [Homomorphic addition and multiplication noise invariants in BGV and BFV](bgv-bfv-homomorphic-noise-invariants.md)
+- [Chen–Han lifting polynomials for homomorphic digit extraction](chen-han-digit-extraction-polynomials.md)
+- [Packed BGV and BFV bootstrapping via linear transforms and digit extraction](bgv-bfv-packed-bootstrapping.md)

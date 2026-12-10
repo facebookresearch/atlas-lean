@@ -12,7 +12,7 @@ UMIs are corrected by a simpler rule: within the same cell barcode and gene, a U
 
 ## Depends on
 
-- [Phred quality score and base-call error probability](../../../../sequencing-and-genome-assembly/quality-aware-paired-end-read-merging/phred-quality-score-and-base-call-error-probability.md)
+- [Phred quality score and base-call error probability](../../../../coverage-error-and-sampling-models-of-sequencing/quality-aware-paired-end-read-merging/phred-quality-score-and-base-call-error-probability.md)
 
 ## Remarks
 
