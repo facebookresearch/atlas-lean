@@ -5,11 +5,16 @@ Give the Schwartz space $\mathcal S(\mathbb R^n)$ its topology, defined by the q
 ## Depends on
 
 - [Schwartz space](schwartz-space.md)
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on
 
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+
+## Expansion
+
+Attach completeness of bounded continuous complex-valued functions in the supremum norm, used in Hunter–Nachtergaele, Proposition 11.3, p. 290.
 
 ## Sources
 
