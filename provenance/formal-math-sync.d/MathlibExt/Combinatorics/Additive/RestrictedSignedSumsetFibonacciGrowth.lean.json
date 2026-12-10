@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/RestrictedSignedSumsetFibonacciGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "838a49244ffbafd3b774dfe5d5bb3693c28c22e26948323f0be7f8eb89cabfba", "rationale": "Prove Mohan, Mistri and Pandey, INTEGERS 24 (2024), Article A81, Theorem 7. Move card_restrictedSignedSumset_ge_of_fibonacci_growth from WantedExt/Combinatorics/RestrictedSignedSumsetWanted.lean, retaining its name, statement, and docstring. Also: proof refactor — extract omissionBlock_subset from fibonacciStep (quality pass); no statement or docstring changes."}
+  ]
+}
