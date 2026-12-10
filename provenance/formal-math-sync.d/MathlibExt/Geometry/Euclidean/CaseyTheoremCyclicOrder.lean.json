@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/CaseyTheoremCyclicOrder.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d52cf1d96f36d0c8656d6505ab6083afd9a0815b197bf25bd7abef57bdbdec2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — factor per-pair tangent formula out of Casey core proof (quality pass); no statement or docstring changes.", "upstream_sha256": "a0b91138861be0b20f1493067caf303828b43b303a6527ddd328460e617005ce"}
+  ]
+}
