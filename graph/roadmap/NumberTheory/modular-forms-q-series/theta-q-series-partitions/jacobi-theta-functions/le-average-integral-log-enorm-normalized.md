@@ -1,4 +1,4 @@
-# The truncated theta integrals bound the integral of `log |F_τ|`
+# The truncated theta integrals bound the integral of $\log |F_\tau|$
 
 Let `τ_l ∈ 𝔖_g` for `l`
 in a finite set of `s` elements, `F_l` the normalized theta function of `τ_l`, and

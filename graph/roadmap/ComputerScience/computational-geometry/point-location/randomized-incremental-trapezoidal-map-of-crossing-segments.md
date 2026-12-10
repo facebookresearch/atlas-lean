@@ -5,6 +5,7 @@ Let $S$ be a set of $n$ segments in general position, no two of which share an e
 ## Depends on
 
 - [Trapezoidal map of possibly crossing segments](trapezoidal-map-of-possibly-crossing-segments.md)
+- [Shape of a face in the crossing-segment trapezoidal map](shape-of-a-face-in-the-crossing-segment-trapezoidal-map.md)
 - [Uniformly random rearrangement of a list](../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Proof depends on

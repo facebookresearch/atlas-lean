@@ -2,7 +2,9 @@
 
 In an open subset $U\subset(\mathbb C^*)^d$, let $Q$ and $A$ be holomorphic and suppose $\partial_k Q$ is nowhere zero on $U$. Put $V=\{Q=0\}\cap U$, and suppose the form $\omega=(A/Q)\,dz_1\wedge\cdots\wedge dz_d$ has simple poles along $V$. Let $\iota:V\hookrightarrow U$ be the inclusion. For the Poincaré residue convention given by $\operatorname{Res}_V\omega=\iota^*\theta$ for $dQ\wedge\theta=A\,dz_1\wedge\cdots\wedge dz_d$, the residue form is the pullback to $V$ of $(-1)^{k-1}(A/\partial_k Q)\,dz_1\wedge\cdots\wedge\widehat{dz_k}\wedge\cdots\wedge dz_d$, with the surviving differentials kept in increasing order.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Holomorphic Forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
 

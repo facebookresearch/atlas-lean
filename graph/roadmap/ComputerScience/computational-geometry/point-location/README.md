@@ -15,6 +15,7 @@ Trapezoidal maps built by randomized incremental construction, and Kirkpatrick's
 - [Kirkpatrick's point location structure](kirkpatrick-s-point-location-structure.md)
 - [A query point changes trapezoid with probability at most 4/i](a-query-point-changes-trapezoid-with-probability-at-most-4-over-i.md)
 - [Trapezoidal map of possibly crossing segments](trapezoidal-map-of-possibly-crossing-segments.md)
+- [Shape of a face in the crossing-segment trapezoidal map](shape-of-a-face-in-the-crossing-segment-trapezoidal-map.md)
 - [Every trapezoid is determined by at most four segments](every-trapezoid-is-determined-by-at-most-four-segments.md)
 - [Number of vertices of the trapezoidal map of crossing segments](number-of-vertices-of-the-trapezoidal-map-of-crossing-segments.md)
 - [Expected number of crossings among the first r segments](expected-number-of-crossings-among-the-first-r-segments.md)

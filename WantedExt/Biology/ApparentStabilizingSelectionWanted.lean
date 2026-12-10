@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.StationaryCumulantsWanted
-public import WantedExt.Biology.GeneticVarianceWanted
+public import Domains.Biology.PopulationGenetics.Classical.GeneticVariance
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Distributions.Gaussian.Real
 

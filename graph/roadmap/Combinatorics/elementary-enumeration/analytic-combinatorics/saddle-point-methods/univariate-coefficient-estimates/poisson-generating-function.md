@@ -4,7 +4,7 @@ For a complex sequence $(a_k)_{k\ge0}$, suppose that $\sum_{k\ge0}a_k z^k/k!$ co
 
 ## Remarks
 
-Flajolet and Sedgewick (§VIII.5.3, p. 572, before Eq. (60)) give a probabilistic interpretation. At a nonnegative real $\lambda$ where the series converges absolutely, $\alpha(\lambda)$ is the mean of the sequence under the Poisson law of parameter $\lambda$. The [mass at index $k$](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure-real-singleton.md) is $e^{-\lambda}\lambda^k/k!$.
+The source's claims beyond the statement above. Flajolet and Sedgewick (§VIII.5.3, p. 572, before Eq. (60)) note, in paraphrase, that the Poisson generating function is a simple variant of the exponential generating function, obtained by multiplying it by $e^{-z}$, and that when $z$ takes a nonnegative real value $\lambda$ it can be viewed as a sum of the $a_k$ weighted by the Poisson probabilities $e^{-\lambda}\lambda^k/k!$ (see [Point probabilities of the Poisson law](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure-real-singleton.md)).
 
 ## Sources
 

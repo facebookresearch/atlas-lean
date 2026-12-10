@@ -14,13 +14,17 @@ the expected information needed to identify the segment of $P$ containing a rand
 
 $$H(P\mid Q)=H(U)-H(Q).$$
 
-Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time by merging the two sorted boundary lists.
+Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time.
 
-**Asymmetry.** If $Q$ has a single segment then $H(P\mid Q)=H(P)$ while $H(Q\mid P)=0$; if $Q$ has $N$ singleton segments then $H(P\mid Q)=0$ while $H(Q\mid P)=\log N-H(P)$. Hence two segmentations should be called similar only when both conditional entropies are small; the entropy distance $D_H(P,Q)=H(P\mid Q)+H(Q\mid P)=2H(U)-H(P)-H(Q)$ alone can be small for segmentations that differ substantially.
+**Asymmetry.** If $Q$ has a single segment then $H(P\mid Q)=H(P)$ while $H(Q\mid P)=0$; if $Q$ has $N$ singleton segments then $H(P\mid Q)=0$ while $H(Q\mid P)=\log N-H(P)$. Hence two segmentations should be called similar only when both conditional entropies are small; the entropy distance $D_H(P,Q)=H(P\mid Q)+H(Q\mid P)$ alone can be small for segmentations that differ substantially.
 
 ## Expansion
 
-The non-empty intersections $\bar p_i\cap\bar q_j$ are exactly the segments of $U$, so $-\sum_{i,j}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)=H(U)$. Writing $\log\Pr(\bar p_i\mid\bar q_j)=\log\Pr(\bar p_i,\bar q_j)-\log\Pr(\bar q_j)$ and summing over $i$ first gives $H(U)+\sum_j\Pr(\bar q_j)\log\Pr(\bar q_j)=H(U)-H(Q)$. The two extreme examples follow directly from the union formula, since in the first case $U=P$ and in the second $U=Q$.
+Derived here, expanding the source's own proof of Lemma 1; the source obtains $H(P\mid Q)=H(P)$ for a single-segment $Q$ from Lemma 1, but the rest of the derivation of the two examples and the closed form of $D_H$ are not stated by the cited sources:
+
+The non-empty intersections $\bar p_i\cap\bar q_j$ are exactly the segments of $U$, so $-\sum_{i,j}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)=H(U)$. Writing $\log\Pr(\bar p_i\mid\bar q_j)=\log\Pr(\bar p_i,\bar q_j)-\log\Pr(\bar q_j)$ and summing over $i$ first gives $H(U)+\sum_j\Pr(\bar q_j)\log\Pr(\bar q_j)=H(U)-H(Q)$. The two extreme examples follow directly from the union formula, since in the first case $U=P$ and in the second $U=Q$. Applying the union formula to both conditional entropies gives $D_H(P,Q)=2H(U)-H(P)-H(Q)$.
+
+(Derived, not stated in the source.) The $O(k_P+k_Q)$ computation merges the two sorted boundary lists to obtain the boundaries of $U$.
 
 ## Sources
 

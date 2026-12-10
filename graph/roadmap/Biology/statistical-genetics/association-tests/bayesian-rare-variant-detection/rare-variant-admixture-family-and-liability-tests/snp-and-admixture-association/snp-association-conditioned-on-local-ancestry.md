@@ -16,19 +16,17 @@ L(R, p_A, p_E) = {} & \prod_{Y} p_{A,Y}^{2RR_{AA,Y}+RV_{AA,Y}}\,(1-p_{A,Y})^{2VV
 \end{aligned}
 $$
 
-with $Y$ ranging over $\{0, 1\}$. An $AA$ or $EE$ individual contributes both of its alleles to the frequency of its single ancestry, and a heterozygote ($RV$) with local ancestry $AE$, whose phase is not known, is credited with half a reference allele and half a variant allele on each ancestry, that is, with the factor $\bigl[p_{A,Y}(1-p_{A,Y})\,p_{E,Y}(1-p_{E,Y})\bigr]^{1/2}$ rather than the phase sum $p_{A,Y}(1-p_{E,Y}) + (1-p_{A,Y})\,p_{E,Y}$. Conditioning on $X$ means the frequency used for each chromosome is the one of its own ancestry, so stratification by ancestry — both global and local — cannot create a spurious allele-frequency difference between cases and controls.
+with $Y$ ranging over $\{0, 1\}$. An $AA$ or $EE$ individual contributes both of its alleles to the frequency of its single ancestry, and a heterozygote ($RV$) with local ancestry $AE$, whose phase is not known, is credited with half a reference allele and half a variant allele on each ancestry, that is, with the factor $\bigl[p_{A,Y}(1-p_{A,Y})\,p_{E,Y}(1-p_{E,Y})\bigr]^{1/2}$ rather than the phase sum $p_{A,Y}(1-p_{E,Y}) + (1-p_{A,Y})\,p_{E,Y}$.
 
-The statistic is the likelihood-ratio test of $R = 1$ against $R \neq 1$, with $p_A, p_E$ profiled out as nuisance parameters,
+The statistic is the likelihood-ratio statistic of $R = 1$ against $R \neq 1$, with $p_A, p_E$ profiled out as nuisance parameters, the suprema taken over $R > 0$ and $p_A, p_E \in [0, 1]$:
 
-$$\chi^2_{\mathrm{SNP1}} = 2 \log \frac{\max_{R, p_A, p_E} L(R, p_A, p_E)}{\max_{p_A, p_E} L(1, p_A, p_E)} \;\sim\; \chi^2_1 \text{ under } R = 1 .$$
+$$\chi^2_{\mathrm{SNP1}} = 2 \log \frac{\sup_{R > 0,\ p_A, p_E \in [0, 1]} L(R, p_A, p_E)}{\sup_{p_A, p_E \in [0, 1]} L(1, p_A, p_E)} .$$
 
-Three parameters are maximized; because a one-dimensional section of the log likelihood in the odds ratio can be very steep, coordinatewise optimization with a one-dimensional search, falling back on bisection, is used in practice.
+## Remarks
 
-This score is the admixed-population analogue of an association test run inside a single ancestral population: it uses only the fine-scale correlation between the candidate SNP and the causal variant, and discards the information carried by the ancestry of the surrounding chromosomal segment.
+The source's claims beyond the statement above. Pasaniuc et al. (2011), Methods, "SNP1: SNP association conditioned on local ancestry": "A χ²(1dof) likelihood ratio test that compares the null hypothesis of case-control odds ratio R = 1 with the alternate hypothesis of R ≠ 1, where R is assumed to be the same across populations, while the allele frequencies are treated as nuisance parameters." Methods, "Optimization algorithm for association statistics for case-control phenotypes": "The number of parameters optimized in the likelihoods is 3 for the SNP1 score, 1 for the ADM score, 3 for the MIX score and 4 for the HET score." "For the SNP1, MIX and HET scores, Brent’s algorithm was used (GSL software library implementation; see Web Resources). The maximization is performed in one dimension over each parameter in turn, repeating for each parameter until the algorithm converges. In rare instances, extreme variation in the slope of the log likelihood as a function of odds ratio can cause the algorithm to not converge; in this situations a simple binary search is used." Results, "Simulations of case-control phenotypes": "The SNP1 score, which is conditioned on local ancestry, is analogous to disease mapping in Europeans or Africans (see Text S1)."
 
-## Expansion
-
-Tilting an allele frequency by an odds ratio, $p \mapsto Rp/(Rp + 1 - p)$, is the retrospective form of a logistic model with per-allele effect $\log R$: it is the case frequency implied by multiplicative penetrance on the allele, and it keeps the frequency in $(0,1)$ for every $R > 0$. Treating $p_A$ and $p_E$ as free is what makes the test robust; the price is two extra nuisance parameters per SNP and the loss of the case-only admixture signal, which lives entirely in the distribution of $X$ that this likelihood conditions on. Simulations on real admixed genotypes put this score at lower power than a trend test corrected only for genome-wide ancestry, because the trend test implicitly uses part of the admixture signal, and lower still than a statistic that models both sources jointly.
+The source writes the statistic with maxima whose parameter ranges it does not name: "Then, the χ² statistic with 1 degree of freedom is:" $\mathrm{SNP1} = 2\bigl(\max_{p_{A,0},\,p_{E,0},\,R} \log L_{AA,AE,EE}(p_{A,0}, p_{E,0}, R) - \max_{p_A,\,p_E} \log L_{AA,AE,EE}(p_A, p_E, 1)\bigr)$ (Methods, "SNP1: SNP association conditioned on local ancestry", p. 10). The ranges in the statement above, $R > 0$ and $p_A, p_E \in [0, 1]$, are those of the formal statement.
 
 ## Sources
 

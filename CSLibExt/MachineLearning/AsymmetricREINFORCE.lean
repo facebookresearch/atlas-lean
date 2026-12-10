@@ -71,16 +71,16 @@ variable {Y : Type*} [Fintype Y]
 noncomputable def expectedReward (r : Y → ℝ) (π : StdSimplex ℝ Y) : ℝ :=
   ∑ y, π.weights y * r y
 
-/-- **Expected objective of asymmetric REINFORCE.** Let `Y` be a finite set, let
-$r : Y \to \mathbb{R}$ be a reward, let the behavior policy `μ` be a probability distribution on `Y`
-and let $V \in \mathbb{R}$ be a baseline. For a policy `π` with $\pi(y) > 0$ for every $y \in Y$,
-the expected objective of asymmetric REINFORCE is
+/-- **Expected objective of asymmetric REINFORCE.** Let $Y$ be a finite set, let
+$r : Y \to \mathbb{R}$ be a reward, let the behavior policy $\mu$ be a probability distribution on
+$Y$ and let $V \in \mathbb{R}$ be a baseline. For a policy $\pi$ with $\pi(y) > 0$ for every
+$y \in Y$, the expected objective of asymmetric REINFORCE is
 $J(\pi) = \mathbb{E}_{y \sim \mu}[\log \pi(y) (r(y) - V)]$.
 
 The expectation is the finite sum $\sum_{y} \mu(y) (\log \pi(y) (r(y) - V))$. A policy positive on
-`Y` is an element of the subtype `{π : StdSimplex ℝ Y // ∀ y, 0 < π.weights y}`, where the logarithm
+$Y$ is an element of the subtype `{π : StdSimplex ℝ Y // ∀ y, 0 < π.weights y}`, where the logarithm
 is defined. The source's Definition 4.1 takes no finite set; its tabular analysis (Theorem 4.2)
-takes a finite set `Y`.
+takes a finite set $Y$.
 
 Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
 REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
@@ -89,14 +89,14 @@ noncomputable def objective (μ : StdSimplex ℝ Y) (r : Y → ℝ) (V : ℝ)
     (π : {π : StdSimplex ℝ Y // ∀ y, 0 < π.weights y}) : ℝ :=
   ∑ y, μ.weights y * (Real.log (π.1.weights y) * (r y - V))
 
-/-- **Positive differentiable family of policies.** Let `Y` be a response set and `d` a natural
+/-- **Positive differentiable family of policies.** Let $Y$ be a response set and $d$ a natural
 number. The family consists of an open set $U \subseteq \mathbb{R}^d$ and a finitely supported
-probability distribution $\pi_\theta$ on `Y` for every $\theta \in \mathbb{R}^d$. For every
+probability distribution $\pi_\theta$ on $Y$ for every $\theta \in \mathbb{R}^d$. For every
 $\theta \in U$ and $y \in Y$, $\pi_\theta(y) > 0$ and $\theta' \mapsto \log \pi_{\theta'}(y)$ is
-differentiable at `θ`.
+differentiable at $\theta$.
 
 Source: C. Arnal et al., *Asymmetric REINFORCE*, NeurIPS 2025, Definition 4.1 (p. 4), which takes a
-trainable policy `π` and the gradient $\nabla \log \pi(y)$. The open set of parameters in
+trainable policy $\pi$ and the gradient $\nabla \log \pi(y)$. The open set of parameters in
 $\mathbb{R}^d$, the positivity of $\pi_\theta$ and the differentiability of
 $\theta \mapsto \log \pi_\theta(y)$ are added, so that the gradient is defined. -/
 structure PositivePolicyFamily (Y : Type*) (d : ℕ) where

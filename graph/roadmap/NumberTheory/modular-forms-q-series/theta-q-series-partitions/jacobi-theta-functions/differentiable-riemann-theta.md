@@ -1,4 +1,4 @@
-# The Riemann theta function is holomorphic in `z`
+# The Riemann theta function is holomorphic in $z$
 
 For `τ ∈ 𝔖_g`, the function
 `z ↦ θ(τ, z) = Javanpeykar.riemannTheta z τ` is complex differentiable on `ℂ^g` (NIST Digital
