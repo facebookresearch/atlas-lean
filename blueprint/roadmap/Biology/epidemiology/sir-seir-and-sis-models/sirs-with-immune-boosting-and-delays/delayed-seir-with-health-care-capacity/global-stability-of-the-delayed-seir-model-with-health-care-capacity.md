@@ -1,6 +1,6 @@
 # Global stability of the delayed SEIR model with health-care-capacity-dependent rates
 
-**Setting.** Consider the reduced delay system of the [delayed SEIR model with health-care-capacity-dependent rates](reproduction-number-of-the-delayed-seir-model-with-health-care-capacity.md),
+**Setting.** Consider the reduced delay system of the [delayed SEIR model with health-care-capacity-dependent rates](stability-of-the-delayed-seir-disease-free-state.md),
 
 $$S'(t) = b - \beta S(t) I(t) - d S(t), \qquad I'(t) = k\, S(t - \tau) I(t - \tau) - K\, I(t), \qquad k = \gamma\beta e^{-d\tau},$$
 
@@ -13,7 +13,9 @@ with $b, d, \beta, \gamma, K > 0$, $\tau \ge 0$, nonnegative continuous initial 
 
 ## Depends on
 
-- [Basic reproduction number of a delayed SEIR model with health-care-capacity-dependent rates](reproduction-number-of-the-delayed-seir-model-with-health-care-capacity.md)
+- [Stability of the delayed SEIR disease-free state](stability-of-the-delayed-seir-disease-free-state.md)
+- [Endemic equilibrium of the delayed SEIR model](endemic-equilibrium-of-the-delayed-seir-model.md)
+- [When R0 decreases with health-care capacity](when-r0-decreases-with-health-care-capacity.md)
 
 ## Proof depends on
 

@@ -38,7 +38,11 @@ Because the treatment term saturates, the treatment control is not a linear proj
 
 ## Depends on
 
-- [Backward bifurcation criterion for the SIR model with saturated incidence and saturated treatment](backward-bifurcation-criterion-for-the-sir-model-with-saturated-incidence-and-treatment.md)
+- [Local stability of the disease-free equilibrium of the SIR model with saturated incidence and treatment](local-stability-of-the-disease-free-equilibrium.md)
+- [Global stability of the disease-free equilibrium of the SIR model with saturated incidence and treatment](global-stability-of-the-disease-free-equilibrium.md)
+- [Transcritical bifurcation in the treatment level for the SIR model with saturated incidence and treatment](transcritical-bifurcation-in-the-treatment-level.md)
+- [Backward bifurcation criterion for the SIR model with saturated incidence and treatment](backward-bifurcation-criterion-for-the-sir-model.md)
+- [Stability of the endemic equilibria of the SIR model with saturated incidence and treatment](stability-of-the-endemic-equilibria-of-the-sir.md)
 
 ## Expansion
 

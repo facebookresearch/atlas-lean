@@ -1,6 +1,6 @@
 # Initial-phase regimes of an SEIRS epidemic in a growing population
 
-**Setting.** Use the SEIRS epidemic in a supercritical linear birth–death population (birth rate $\lambda$, natural death rate $\mu<\lambda$), with Malthusian parameter $\alpha$, basic reproduction number $R_0$ and minor-outbreak probability $\pi$ from [Threshold quantities of the SEIRS epidemic in a birth–death population](threshold-quantities-of-the-seirs-epidemic-in-a-birth-death-population.md). Start from $(S_n,E_n,I_n,R_n)(0)=(n-1,1,0,0)$, let $L_n=E_n+I_n$, $N_n=S_n+E_n+I_n+R_n$, and let $\pi_n=\mathbb{P}(L_n(t)<\sqrt n\ \forall t\ge0)$ be the probability of a minor outbreak.
+**Setting.** Use the SEIRS epidemic in a supercritical linear birth–death population (birth rate $\lambda$, natural death rate $\mu<\lambda$), with Malthusian parameter $\alpha$, basic reproduction number $R_0$ and minor-outbreak probability $\pi$ from [Threshold quantities of the SEIRS epidemic in a birth–death population](branching-approximation-of-the-seirs-epidemic.md). Start from $(S_n,E_n,I_n,R_n)(0)=(n-1,1,0,0)$, let $L_n=E_n+I_n$, $N_n=S_n+E_n+I_n+R_n$, and let $\pi_n=\mathbb{P}(L_n(t)<\sqrt n\ \forall t\ge0)$ be the probability of a minor outbreak.
 
 **Theorem.** As $n\to\infty$:
 
@@ -24,7 +24,11 @@ The comparison is between two exponential rates: $\alpha$ for infecteds and $\la
 
 ## Depends on
 
-- [Threshold quantities of the SEIRS epidemic in a birth–death population](threshold-quantities-of-the-seirs-epidemic-in-a-birth-death-population.md)
+- [Branching approximation of the SEIRS epidemic](branching-approximation-of-the-seirs-epidemic.md)
+- [Malthusian parameter of the SEIRS epidemic](malthusian-parameter-of-the-seirs-epidemic.md)
+- [Basic reproduction number of the SEIRS epidemic](basic-reproduction-number-of-the-seirs-epidemic.md)
+- [Minor-outbreak probability of the SEIRS epidemic](minor-outbreak-probability-of-the-seirs-epidemic.md)
+- [SEIRS minor outbreak from m latent, k infectious](seirs-minor-outbreak-from-m-latent-k-infectious.md)
 
 ## Sources
 
