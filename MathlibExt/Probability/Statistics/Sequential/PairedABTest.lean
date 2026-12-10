@@ -43,11 +43,15 @@ parameter `t > 0` and a level `α > 0`:
 
 ## References
 
+* R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring
+  of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021,
+  DOI 10.1287/opre.2021.2135 (the published version, four authors).
 * R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of A/B
-  tests*, arXiv:1512.04922v3 (2019); published with P. Koomen as a further author in Oper. Res.
-  70 (2022), 1806–1821.
+  tests*, arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922 (the preprint, three
+  authors).
 * S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-  nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), 1055–1080, arXiv:1810.08240.
+  nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+  DOI 10.1214/20-AOS1991; arXiv:1810.08240v9 (2022), DOI 10.48550/arXiv.1810.08240.
 -/
 
 @[expose] public section
@@ -66,7 +70,29 @@ $$\left|\sum_{i=1}^{n} \bigl(A_i(\omega) - B_i(\omega)\bigr) - n \theta\right| \
 \frac{\lambda c n}{2} + \frac{\log(2/\alpha)}{\lambda}.$$
 
 Here $\log$ is the real logarithm, with $\log x = \log |x|$ and $\log 0 = 0$, and division by
-$0$ gives $0$. -/
+$0$ gives $0$.
+
+This set stands for the confidence set at time $n$ of a confidence sequence for the mean
+contrast: the set $\mathrm{CI}_t$ of Howard et al. and the always-valid confidence interval of
+Johari, Pekelis and Walsh. It is built from the linear boundary of Howard et al., not from the
+mixture likelihood ratios of Johari, Pekelis and Walsh.
+
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 1, equation (1.1), p. 1055 (defines a $(1-\alpha)$-confidence sequence $(\mathrm{CI}_t)$ by
+$P(\forall t \ge 1 : \theta_t \in \mathrm{CI}_t) \ge 1 - \alpha$), and Section 2, Lemma 1,
+equation (2.5), p. 1061 (states the linear boundary); the source does not state this paired-contrast
+set.
+
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 2, equation (6), p. 15 (defines always-valid
+confidence intervals by coverage at every stopping time), and, in its HTML rendering
+https://arxiv.org/html/1512.04922, which has no page numbers, Section 6.1 (thresholds a mixture
+likelihood ratio for observations arriving in pairs); the source does not state this set. -/
 noncomputable def pairedContrastConfSeq {Ω : Type*} (c : ℝ≥0) (t α : ℝ) (A B : ℕ → Ω → ℝ)
     (n : ℕ) (ω : Ω) : Set ℝ :=
   {θ | |∑ i ∈ Finset.range n, (A (i + 1) ω - B (i + 1) ω) - n * θ|
@@ -81,7 +107,9 @@ $$\left[\hat\Delta_n - \frac{\lambda c}{2} - \frac{\log(2/\alpha)}{\lambda n},\q
 \hat\Delta_n + \frac{\lambda c}{2} + \frac{\log(2/\alpha)}{\lambda n}\right],
 \qquad \hat\Delta_n = \frac{1}{n} \sum_{i=1}^{n} \bigl(A_i(\omega) - B_i(\omega)\bigr).$$
 
-Here $\log$ is the real logarithm, with $\log x = \log |x|$ and $\log 0 = 0$. -/
+Here $\log$ is the real logarithm, with $\log x = \log |x|$ and $\log 0 = 0$.
+
+Source: derived here. -/
 theorem pairedContrastConfSeq_eq_Icc {Ω : Type*} (c : ℝ≥0) {t : ℝ} (ht : 0 < t) (α : ℝ)
     (A B : ℕ → Ω → ℝ) {n : ℕ} (hn : 1 ≤ n) (ω : Ω) :
     pairedContrastConfSeq c t α A B n ω =
@@ -109,8 +137,36 @@ theorem pairedContrastConfSeq_eq_Icc {Ω : Type*} (c : ℝ≥0) {t : ℝ} (ht : 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} {A B : ℕ → Ω → ℝ} {c : ℝ≥0}
 
-/- The probability that `Δ` falls outside the paired-contrast confidence set at some time is at
-most `α`. -/
+/-- **The paired-contrast confidence sequence misses the mean contrast with probability at most
+$\alpha$.** Let $(\mathcal F_n)_{n \in \mathbb N}$ be a filtration on a standard Borel space
+with a probability measure $P$, and let real random variables $A_n, B_n$ be strongly
+$\mathcal F_n$-measurable, where round $i + 1$ gives the paired observations $A_{i+1}$ and
+$B_{i+1}$. Let $\Delta$ be a real number such that for every $i$ the centred contrast
+$A_{i+1} - B_{i+1} - \Delta$ is conditionally sub-Gaussian given $\mathcal F_i$ with variance
+proxy $c \ge 0$: $e^{s (A_{i+1} - B_{i+1} - \Delta)}$ is integrable and
+$\mathbb E[e^{s (A_{i+1} - B_{i+1} - \Delta)} \mid \mathcal F_i] \le e^{c s^2 / 2}$ almost
+surely, for every real $s$. Let $\lambda > 0$ and $\alpha > 0$. Then the probability that, at
+some time $n \in \mathbb N$, $\Delta$ is not in the paired-contrast confidence set, that is
+
+$$\left|\sum_{i=1}^{n} (A_i - B_i) - n \Delta\right| > \frac{\lambda c n}{2} +
+\frac{\log(2/\alpha)}{\lambda},$$
+
+is at most $\alpha$. The variables $A_0$ and $B_0$ play no role beyond their measurability.
+
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, Lemma 1, equation (2.5), p. 1061 (states the one-sided linear boundary for sub-$\psi$
+processes, and in Section 2 that upper and lower bounds combine by a union bound into a two-sided
+one, p. 1059); the source does not state this paired-contrast bound.
+
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 2, equation (6), p. 15 (defines always-valid
+confidence intervals by coverage at every stopping time); the source does not state this
+sub-Gaussian paired-contrast bound. -/
 theorem measureReal_exists_not_mem_pairedContrastConfSeq_le
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B) {Δ : ℝ}
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)
@@ -149,18 +205,23 @@ $$\left|\sum_{i=1}^{n} (A_i - B_i) - n \theta\right| \le \frac{\lambda c n}{2} +
 
 The variables $A_0$ and $B_0$ play no role beyond their measurability.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Definition 2, equation (6) (defines always-valid confidence
-intervals by coverage at every stopping time), and Section 6.1 (two-stream always-valid p-values
-for observations arriving in pairs, for normal data with known common variance, and
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 2, equation (6), p. 15 (defines always-valid
+confidence intervals by coverage at every stopping time), and, in its HTML rendering
+https://arxiv.org/html/1512.04922, which has no page numbers, Section 6.1 (two-stream always-valid
+p-values for observations arriving in pairs, for normal data with known common variance, and
 approximately always valid for Bernoulli data); the source does not state this sub-Gaussian
 paired-contrast confidence sequence.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Lemma 1,
-equation (7) (states the one-sided linear boundary for sub-$\psi$ processes, and in Section 2
-that upper and lower bounds combine by a union bound into a two-sided one); the source does not
-state this two-sided confidence sequence for paired contrasts. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, Lemma 1, equation (2.5), p. 1061 (states the one-sided linear boundary for sub-$\psi$
+processes, and in Section 2 that upper and lower bounds combine by a union bound into a two-sided
+one, p. 1059); the source does not state this two-sided confidence sequence for paired contrasts. -/
 theorem pairedContrastConfSeq_coverage
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B) {Δ : ℝ}
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)
@@ -188,10 +249,15 @@ almost surely, for every real $s$. Let $\lambda > 0$ and $\alpha > 0$. Then for 
 $T$ from the sample space to $\mathbb N$, measurable or not and not necessarily a stopping time,
 $\Delta$ lies in the paired-contrast confidence set at time $T$ with probability at least
 $1 - \alpha$; for a set that is not measurable, its probability is Mathlib's outer measure.
+The time $T$ takes finite values only; a time that may be infinite is not covered by this
+statement.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Definition 2, equation (6) (defines always-valid confidence
-intervals by coverage at every stopping time); the source does not state the sub-Gaussian
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 2, equation (6), p. 15 (defines always-valid
+confidence intervals by coverage at every stopping time); the source does not state the sub-Gaussian
 paired-contrast case. -/
 theorem pairedContrastConfSeq_coverage_at
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B) {Δ : ℝ}
@@ -219,18 +285,23 @@ $$\left|\sum_{i=1}^{n} (A_i - B_i)\right| > \frac{\lambda c n}{2} +
 Then the probability that the test rejects at some time $n \in \mathbb N$ is at most $\alpha$.
 The variables $A_0$ and $B_0$ play no role beyond their measurability.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Section 3 (defines a sequential test by type-I error at most
-$\alpha$ for decision rules with a possibly infinite stopping time) and Section 6.1 (two-stream
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Section 3, p. 11 (defines a sequential test by type-I error
+at most $\alpha$ for decision rules with a possibly infinite stopping time) and, in its HTML
+rendering https://arxiv.org/html/1512.04922, which has no page numbers, Section 6.1 (two-stream
 always-valid p-values for observations arriving in pairs, for normal data with known common
 variance, and approximately always valid for Bernoulli data); the source does not state this
 sub-Gaussian paired-contrast test.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Lemma 1,
-equation (7) (states the one-sided linear boundary for sub-$\psi$ processes, and in Section 2
-that upper and lower bounds combine by a union bound into a two-sided one); the source does not
-state this two-sided paired-contrast test. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, Lemma 1, equation (2.5), p. 1061 (states the one-sided linear boundary for sub-$\psi$
+processes, and in Section 2 that upper and lower bounds combine by a union bound into a two-sided
+one, p. 1059); the source does not state this two-sided paired-contrast test. -/
 theorem pairedABTest_typeI
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)
@@ -251,12 +322,18 @@ surely, for every real $s$. Let $\lambda > 0$ and $\alpha > 0$. Then for every f
 the sample space to $\mathbb N$, measurable or not and not necessarily a stopping time, the
 probability that $0$ is not in the paired-contrast confidence set at time $T$ is at most
 $\alpha$; for a set that is not measurable, its probability is Mathlib's outer measure.
+The time $T$ takes finite values only; a time that may be infinite is not covered by this
+statement.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Section 3 (type-I error of sequential tests with a possibly
-infinite stopping time) and Section 6.1 (two-stream always-valid p-values for observations
-arriving in pairs, for normal data with known common variance, and approximately always valid
-for Bernoulli data); the source does not state this sub-Gaussian paired-contrast test. -/
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Section 3, p. 11 (type-I error of sequential tests with a
+possibly infinite stopping time) and, in its HTML rendering https://arxiv.org/html/1512.04922, which
+has no page numbers, Section 6.1 (two-stream always-valid p-values for observations arriving in
+pairs, for normal data with known common variance, and approximately always valid for Bernoulli
+data); the source does not state this sub-Gaussian paired-contrast test. -/
 theorem pairedABTest_typeI_at
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)
@@ -281,17 +358,23 @@ $$\sum_{i=1}^{n} (A_i - B_i) \ge \frac{\lambda c n}{2} + \frac{\log(1/\alpha)}{\
 
 is at most $\alpha$. The variables $A_0$ and $B_0$ play no role beyond their measurability.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Section 3 (defines a sequential test by type-I error at most
-$\alpha$ for decision rules with a possibly infinite stopping time) and Section 6.1 (two-stream
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Section 3, p. 11 (defines a sequential test by type-I error
+at most $\alpha$ for decision rules with a possibly infinite stopping time) and, in its HTML
+rendering https://arxiv.org/html/1512.04922, which has no page numbers, Section 6.1 (two-stream
 always-valid p-values for observations arriving in pairs, for normal data with known common
 variance, and approximately always valid for Bernoulli data); the source does not state this
 sub-Gaussian one-sided paired-contrast test.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Lemma 1,
-equation (7) (states the linear boundary $\log(l_0/\alpha)/\lambda + \psi(\lambda) v/\lambda$
-for sub-$\psi$ processes); here $\psi(\lambda) = \lambda^2/2$, $l_0 = 1$ and $V_t = c t$. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, Lemma 1, equation (2.5), p. 1061 (states the linear boundary
+$\log(l_0/\alpha)/\lambda + \psi(\lambda) v/\lambda$ for sub-$\psi$ processes); here
+$\psi(\lambda) = \lambda^2/2$, $l_0 = 1$ and $V_t = c t$. -/
 theorem pairedABTest_oneSided_typeI
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)
@@ -302,8 +385,18 @@ theorem pairedABTest_oneSided_typeI
   measureReal_exists_le_sum_of_hasCondSubgaussianMGF (X := fun i ω ↦ A i ω - B i ω)
     (fun i ↦ (hA i).sub (hB i)) hsubG ht hα
 
-/- Paired observations with values in `[0, 1]` whose contrasts have conditional mean `Δ` give
-centred contrasts that are conditionally sub-Gaussian with variance proxy `1`. -/
+/-- **Bounded paired contrasts are conditionally sub-Gaussian with variance proxy $1$.** Let
+$(\mathcal F_n)_{n \in \mathbb N}$ be a filtration on a standard Borel space with a probability
+measure $P$, and let real random variables $A_n, B_n$ be strongly $\mathcal F_n$-measurable.
+Suppose that for every $i$, $A_{i+1}$ and $B_{i+1}$ take values in $[0, 1]$ almost surely, and
+that $\mathbb E[A_{i+1} - B_{i+1} \mid \mathcal F_i] = \Delta$ almost surely for a real number
+$\Delta$. Then for every $i$ the centred contrast $A_{i+1} - B_{i+1} - \Delta$ is conditionally
+sub-Gaussian given $\mathcal F_i$ with variance proxy $1$:
+$e^{s (A_{i+1} - B_{i+1} - \Delta)}$ is integrable and
+$\mathbb E[e^{s (A_{i+1} - B_{i+1} - \Delta)} \mid \mathcal F_i] \le e^{s^2 / 2}$ almost
+surely, for every real $s$.
+
+Source: derived here. -/
 theorem hasCondSubgaussianMGF_pairedContrast_of_mem_Icc
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hA01 : ∀ i, ∀ᵐ ω ∂μ, A (i + 1) ω ∈ Set.Icc (0 : ℝ) 1)
@@ -354,11 +447,15 @@ $$\left|\sum_{i=1}^{n} (A_i - B_i) - n \theta\right| \le \frac{\lambda n}{2} +
 
 The variables $A_0$ and $B_0$ play no role beyond their measurability.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Definition 2, equation (6), and Section 6.1 (two-stream
-always-valid p-values for observations arriving in pairs, for normal data with known common
-variance, and approximately always valid for Bernoulli data); the source does not state this
-confidence sequence. -/
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 2, equation (6), p. 15, and, in its HTML rendering
+https://arxiv.org/html/1512.04922, which has no page numbers, Section 6.1 (two-stream always-valid
+p-values for observations arriving in pairs, for normal data with known common variance, and
+approximately always valid for Bernoulli data); the source does not state this confidence sequence.
+-/
 theorem pairedContrastConfSeq_coverage_of_mem_Icc
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hA01 : ∀ i, ∀ᵐ ω ∂μ, A (i + 1) ω ∈ Set.Icc (0 : ℝ) 1)
@@ -383,10 +480,14 @@ $$\left|\sum_{i=1}^{n} (A_i - B_i)\right| > \frac{\lambda n}{2} +
 that is that $0$ is not in the paired-contrast confidence set with variance proxy $1$, is at most
 $\alpha$. The variables $A_0$ and $B_0$ play no role beyond their measurability.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Section 3 (type-I error of sequential tests) and Section 6.1
-(an approximately always-valid test of equality of two Bernoulli parameters with observations
-arriving in pairs); the source does not state this test. -/
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Section 3, p. 11 (type-I error of sequential tests) and, in
+its HTML rendering https://arxiv.org/html/1512.04922, which has no page numbers, Section 6.1 (an
+approximately always-valid test of equality of two Bernoulli parameters with observations arriving
+in pairs); the source does not state this test. -/
 theorem pairedABTest_typeI_of_mem_Icc
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hA01 : ∀ i, ∀ᵐ ω ∂μ, A (i + 1) ω ∈ Set.Icc (0 : ℝ) 1)
@@ -402,7 +503,18 @@ variance proxy $c \ge 0$, a real tuning parameter $\lambda$ and a time $n$,
 
 $$E_n(\omega) = \cosh\left(\lambda \sum_{i=1}^{n} \bigl(A_i(\omega) - B_i(\omega)\bigr)\right)
 \exp\left(-\frac{c \lambda^2 n}{2}\right).$$
--/
+
+This process stands for the evidence process of an always-valid paired test in the sense of
+Johari, Pekelis and Walsh; it is not their mixture likelihood ratio.
+
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 1, equation (3), p. 13 (defines always-valid
+p-values), and, in its HTML rendering https://arxiv.org/html/1512.04922, which has no page numbers,
+Section 6.1 (thresholds a mixture likelihood ratio for observations arriving in pairs); the source
+does not state this process. -/
 noncomputable def pairedContrastEProcess {Ω : Type*} (c : ℝ≥0) (t : ℝ) (A B : ℕ → Ω → ℝ)
     (n : ℕ) (ω : Ω) : ℝ :=
   cosh (t * ∑ i ∈ Finset.range n, (A (i + 1) ω - B (i + 1) ω)) * exp (-(c * t ^ 2 * n / 2))
@@ -423,10 +535,12 @@ is a test supermartingale: a nonnegative supermartingale with respect to $(\math
 $\mathbb E[E_0] \le 1$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Section 2,
-the paragraph after Definition 1 (states that $\exp\{\lambda S_t - \psi(\lambda) V_t\}$ is a
-supermartingale for every real $\lambda$ under a conditional bound on the moment-generating
-function of the centred increments); the source does not state this two-sided process. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, the paragraph after Definition 1, p. 1059 (states that
+$\exp\{\lambda S_t - \psi(\lambda) V_t\}$ is a supermartingale for every real $\lambda$ under a
+conditional bound on the moment-generating function of the centred increments); the source does not
+state this two-sided process. -/
 theorem isTestSupermartingale_pairedContrastEProcess
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)
@@ -477,13 +591,19 @@ and let $T$ be any function from the sample space to $\mathbb N$, measurable or 
 necessarily a stopping time. Then $p = 1 / \max(E_T, 1)$ is a valid p-value: for every
 $s \in [0, 1]$, $P(p \le s) \le s$, where the probability of a set that is not measurable is
 Mathlib's outer measure.
+The time $T$ takes finite values only; a time that may be infinite is not covered by this
+statement.
 
-Source: R. Johari, L. Pekelis and D. Walsh, *Always valid inference: continuous monitoring of
-A/B tests*, arXiv:1512.04922v3, Definition 1, equation (3) (defines always-valid p-values by
-$P_{\theta_0}(p_T \le s) \le s$ for every $s \in [0, 1]$ and every possibly infinite stopping
-time $T$), and Section 6.1 (two-stream always-valid p-values for observations arriving in pairs,
-for normal data with known common variance, and approximately always valid for Bernoulli data);
-the source does not state this sub-Gaussian paired-contrast p-value. -/
+Source: R. Johari, P. Koomen, L. Pekelis and D. Walsh, *Always valid inference: continuous
+monitoring of A/B tests*, Oper. Res. 70(3), 1806–1821, published online 10 August 2021, DOI
+10.1287/opre.2021.2135; locators from the three-author preprint R. Johari, L. Pekelis and D. Walsh,
+arXiv:1512.04922v3 (2019), DOI 10.48550/arXiv.1512.04922, read in its PDF
+http://arxiv.org/pdf/1512.04922v3.pdf, Definition 1, equation (3), p. 13 (defines always-valid
+p-values by $P_{\theta_0}(p_T \le s) \le s$ for every $s \in [0, 1]$ and every possibly infinite
+stopping time $T$), and, in its HTML rendering https://arxiv.org/html/1512.04922, which has no page
+numbers, Section 6.1 (two-stream always-valid p-values for observations arriving in pairs, for
+normal data with known common variance, and approximately always valid for Bernoulli data); the
+source does not state this sub-Gaussian paired-contrast p-value. -/
 theorem pairedABTest_isValidPValue_at
     (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i)

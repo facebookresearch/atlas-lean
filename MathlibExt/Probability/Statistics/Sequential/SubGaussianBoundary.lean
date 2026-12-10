@@ -32,10 +32,9 @@ to `ℱ`, such that each `X (i + 1)` is conditionally sub-Gaussian given `ℱ i`
 
 ## References
 
-* S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform Chernoff bounds via
-  nonnegative supermartingales*, Probab. Surveys 17 (2020), 257–317, arXiv:1808.03204.
 * S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-  nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), 1055–1080, arXiv:1810.08240.
+  nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080,
+  DOI 10.1214/20-AOS1991; arXiv:1810.08240v9 (2022), DOI 10.48550/arXiv.1810.08240.
 -/
 
 @[expose] public section
@@ -48,7 +47,7 @@ namespace ProbabilityTheory
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} {X : ℕ → Ω → ℝ} {c : ℝ≥0}
 
-/- **Partial sums of conditionally sub-Gaussian increments are sub-Gaussian.** Let
+/-- **Partial sums of conditionally sub-Gaussian increments are sub-Gaussian.** Let
 $(\mathcal F_n)_{n \in \mathbb N}$ be a filtration on a standard Borel space with a probability
 measure, and let $X_0, X_1, \dots$ be real random variables with each $X_n$ strongly
 $\mathcal F_n$-measurable. Suppose that for every $i$, $X_{i+1}$ is conditionally sub-Gaussian
@@ -57,7 +56,9 @@ $\mathbb E[e^{s X_{i+1}} \mid \mathcal F_i] \le e^{c s^2 / 2}$ almost surely, fo
 real $s$. Then for every $n$, $S_n = X_1 + \dots + X_n$ ($S_0 = 0$) has a sub-Gaussian
 moment-generating function with parameter $n c$: $e^{s S_n}$ is integrable and
 $\mathbb E[e^{s S_n}] \le e^{n c s^2 / 2}$ for every real $s$. The variable $X_0$
-plays no role beyond its measurability. -/
+plays no role beyond its measurability.
+
+Source: derived here. -/
 theorem hasSubgaussianMGF_sum_range_add_one_of_hasCondSubgaussianMGF
     (hX : StronglyAdapted ℱ X)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (X (i + 1)) c μ) (n : ℕ) :
@@ -95,9 +96,10 @@ is a supermartingale with respect to $(\mathcal F_n)$. The variable $X_0$ plays 
 measurability.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Section 2,
-the paragraph after Definition 1 (states that $\exp\{\lambda S_t - \psi(\lambda) V_t\}$ is a
-supermartingale for every real $\lambda$ when
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, the paragraph after Definition 1, p. 1059 (states that
+$\exp\{\lambda S_t - \psi(\lambda) V_t\}$ is a supermartingale for every real $\lambda$ when
 $\mathbb E_{t-1} e^{\lambda (X_t - \mathbb E_{t-1} X_t)} \le e^{\psi(\lambda) \sigma_t^2}$ for all
 $t \ge 1$ and real $\lambda$, with $S_t = \sum_{i=1}^{t} (X_i - \mathbb E_{i-1} X_i)$ and
 $V_t = \sum_{i=1}^{t} \sigma_i^2$); here $\psi(\lambda) = \lambda^2/2$ and $\sigma_t^2 = c$. -/
@@ -159,8 +161,9 @@ $$P\left(\exists n \in \mathbb N,\ \frac{\lambda c n}{2} + \frac{\log(1/\alpha)}
 The variable $X_0$ plays no role beyond its measurability.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Lemma 1,
-equation (7), with Definition 2, equation (6) (states that
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, Lemma 1, equation (2.5), p. 1061, with Definition 2, equation (2.4), p. 1060 (states that
 $u(v) = \log(l_0/\alpha)/\lambda + \psi(\lambda) v/\lambda$ is a sub-$\psi$ uniform boundary with
 crossing probability $\alpha$, that is $P(\exists t \ge 1 : S_t \ge u(V_t)) \le \alpha$, for
 $\lambda \in [0, \lambda_{\max})$ and $\alpha \in (0, 1)$); here $\psi(\lambda) = \lambda^2/2$,
@@ -208,10 +211,11 @@ $$P\left(\exists n \in \mathbb N,\ \frac{\lambda c n}{2} + \frac{\log(2/\alpha)}
 The variable $X_0$ plays no role beyond its measurability.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Lemma 1,
-equation (7) (states the one-sided bound for sub-$\psi$ processes, and in Section 2 that upper and
-lower bounds combine by a union bound into a two-sided one); the source does not state this
-two-sided boundary. -/
+nonasymptotic confidence sequences*, Ann. Statist. 49(2) (2021), 1055–1080, DOI 10.1214/20-AOS1991,
+https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf,
+Section 2, Lemma 1, equation (2.5), p. 1061 (states the one-sided bound for sub-$\psi$ processes,
+and in Section 2 that upper and lower bounds combine by a union bound into a two-sided one,
+p. 1059); the source does not state this two-sided boundary. -/
 theorem measureReal_exists_le_abs_sum_of_hasCondSubgaussianMGF
     (hX : StronglyAdapted ℱ X)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (X (i + 1)) c μ)
