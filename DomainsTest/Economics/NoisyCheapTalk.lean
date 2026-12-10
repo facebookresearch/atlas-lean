@@ -81,6 +81,134 @@ theorem isEquilibrium_babbling (b : ℝ) : IsEquilibrium b 0 babbling fun _ => 1
           simpa [mem_preimage, this] using h0)
       rw [Measure.restrict_eq_zero.2 hnull, integral_zero_measure]
 
+/-! ### Truth-telling is no equilibrium -/
+
+-- Truth-telling: every type sends itself, types outside `[0, 1]` the nearest message.
+noncomputable def truthful : Kernel ℝ ℝ :=
+  Kernel.deterministic (fun θ => max 0 (min θ 1))
+    (measurable_const.max (measurable_id.min measurable_const))
+
+/-- With a positive bias, truth-telling with a receiver who believes every message is no
+equilibrium of the Crawford–Sobel model: the type `0` gains by exaggerating. -/
+theorem not_isEquilibrium_truthful {b : ℝ} (hb : 0 < b) : ¬ IsEquilibrium b 0 truthful id := by
+  intro h
+  have h0 := h.sender 0 ⟨le_rfl, zero_le_one⟩
+  rw [truthful, Kernel.deterministic_apply, ae_dirac_eq, Filter.eventually_pure] at h0
+  have h1 := h0 (min b 1) ⟨le_min hb.le zero_le_one, min_le_right _ _⟩
+  have hc : 0 < min b 1 := lt_min hb one_pos
+  have hcb : min b 1 ≤ b := min_le_left _ _
+  simp only [id, min_eq_left zero_le_one, max_self] at h1
+  nlinarith [mul_pos hc hb]
+
+/-! ### A two-step equilibrium -/
+
+-- Example 1's two-step partition for the bias `1/10`: the types up to `3/10` send `0`, the
+-- others `1`, and the receiver takes the midpoints `3/20` and `13/20`.
+noncomputable def twoStepMessage (θ : ℝ) : ℝ := if θ ≤ 3 / 10 then 0 else 1
+
+noncomputable def twoStepAction (m : ℝ) : ℝ := if m ≤ 1 / 2 then 3 / 20 else 13 / 20
+
+theorem measurable_twoStepMessage : Measurable twoStepMessage :=
+  Measurable.ite measurableSet_Iic measurable_const measurable_const
+
+theorem measurable_twoStepAction : Measurable twoStepAction :=
+  Measurable.ite measurableSet_Iic measurable_const measurable_const
+
+noncomputable def twoStep : Kernel ℝ ℝ :=
+  Kernel.deterministic twoStepMessage measurable_twoStepMessage
+
+theorem setIntegral_sub_midpoint {a c : ℝ} (hac : a ≤ c) :
+    ∫ θ in Ioc a c, (θ - (a + c) / 2) = 0 := by
+  rw [← intervalIntegral.integral_of_le hac,
+    intervalIntegral.integral_sub (f := fun x : ℝ => x) (g := fun _ => (a + c) / 2)
+      (continuous_id.intervalIntegrable a c) intervalIntegrable_const, integral_id,
+    intervalIntegral.integral_const, smul_eq_mul]
+  ring
+
+/-- The two-step partition is an equilibrium of the Crawford–Sobel model for the bias `1/10`. -/
+theorem isEquilibrium_twoStep : IsEquilibrium (1 / 10) 0 twoStep twoStepAction where
+  isMarkovKernel := by
+    unfold twoStep
+    infer_instance
+  messages θ := by
+    rw [twoStep, Kernel.deterministic_apply, Measure.dirac_apply' _ measurableSet_Icc.compl,
+      Set.indicator_of_notMem]
+    unfold twoStepMessage
+    split_ifs <;> norm_num
+  measurable := measurable_twoStepAction
+  mem_Icc m _ := by
+    unfold twoStepAction
+    split_ifs <;> norm_num
+  sender θ hθ := by
+    rw [twoStep, Kernel.deterministic_apply, ae_dirac_eq, Filter.eventually_pure]
+    intro m' _
+    unfold twoStepMessage twoStepAction
+    split_ifs <;> nlinarith [hθ.1, hθ.2]
+  bayes B hB := by
+    have hg : Measurable fun θ : ℝ => (θ, twoStepMessage θ) :=
+      measurable_id.prodMk measurable_twoStepMessage
+    have hlaw : law 0 twoStep = unif.map fun θ => (θ, twoStepMessage θ) := by
+      simp [law, twoStep, Measure.compProd_deterministic]
+    rw [hlaw, setIntegral_map (f := fun p : ℝ × ℝ => p.1 - twoStepAction p.2) (measurable_snd hB)
+      (measurable_fst.sub (measurable_twoStepAction.comp measurable_snd)).aestronglyMeasurable
+      hg.aemeasurable, unif]
+    change ∫ θ in twoStepMessage ⁻¹' B, θ - twoStepAction (twoStepMessage θ) ∂volume.restrict
+      (Icc 0 1) = 0
+    rw [Measure.restrict_restrict (measurable_twoStepMessage hB), inter_comm,
+      ← setIntegral_indicator (measurable_twoStepMessage hB)]
+    -- On `[0, 3/10]` the integrand is `θ - 3/20` or `0`, on `(3/10, 1]` it is `θ - 13/20` or `0`.
+    have hsplit : Icc (0 : ℝ) 1 = Icc 0 (3 / 10) ∪ Ioc (3 / 10) 1 := by
+      rw [Icc_union_Ioc_eq_Icc (by norm_num) (by norm_num)]
+    have hint : IntegrableOn (fun θ : ℝ => (twoStepMessage ⁻¹' B).indicator
+        (fun θ => θ - twoStepAction (twoStepMessage θ)) θ) (Icc 0 1) := by
+      refine Measure.integrableOn_of_bounded (M := 1) measure_Icc_lt_top.ne
+        (((measurable_id.sub (measurable_twoStepAction.comp
+          measurable_twoStepMessage)).indicator
+            (measurable_twoStepMessage hB)).aestronglyMeasurable)
+        ((ae_restrict_iff' measurableSet_Icc).2 (Filter.Eventually.of_forall fun θ hθ => ?_))
+      rw [Real.norm_eq_abs]
+      by_cases hθB : θ ∈ twoStepMessage ⁻¹' B
+      · rw [Set.indicator_of_mem hθB, abs_le]
+        unfold twoStepMessage twoStepAction
+        split_ifs <;> constructor <;> norm_num at * <;> linarith [hθ.1, hθ.2]
+      · rw [Set.indicator_of_notMem hθB, abs_zero]
+        exact zero_le_one
+    have hdisj : Disjoint (Icc (0 : ℝ) (3 / 10)) (Ioc (3 / 10) 1) :=
+      Set.disjoint_left.2 fun _ h1 h2 => not_lt.2 h1.2 h2.1
+    rw [hsplit, setIntegral_union hdisj
+      measurableSet_Ioc (hint.mono_set (by rw [hsplit]; exact subset_union_left))
+      (hint.mono_set (by rw [hsplit]; exact subset_union_right))]
+    have e1 : ∫ θ in Icc (0 : ℝ) (3 / 10), (twoStepMessage ⁻¹' B).indicator
+        (fun θ => θ - twoStepAction (twoStepMessage θ)) θ = 0 := by
+      by_cases h0 : (0 : ℝ) ∈ B
+      · rw [setIntegral_congr_fun measurableSet_Icc (g := fun θ => θ - (0 + 3 / 10) / 2)
+          fun θ hθ => by
+            have hm : twoStepMessage θ = 0 := by simp [twoStepMessage, hθ.2]
+            rw [Set.indicator_of_mem (show θ ∈ twoStepMessage ⁻¹' B by
+              simpa [mem_preimage, hm] using h0)]
+            simp only [hm, twoStepAction]
+            norm_num]
+        rw [integral_Icc_eq_integral_Ioc]
+        exact setIntegral_sub_midpoint (by norm_num)
+      · refine setIntegral_eq_zero_of_forall_eq_zero fun θ hθ => Set.indicator_of_notMem ?_ _
+        have hm : twoStepMessage θ = 0 := by simp [twoStepMessage, hθ.2]
+        simpa [mem_preimage, hm] using h0
+    have e2 : ∫ θ in Ioc (3 / 10 : ℝ) 1, (twoStepMessage ⁻¹' B).indicator
+        (fun θ => θ - twoStepAction (twoStepMessage θ)) θ = 0 := by
+      by_cases h1 : (1 : ℝ) ∈ B
+      · rw [setIntegral_congr_fun measurableSet_Ioc (g := fun θ => θ - (3 / 10 + 1) / 2)
+          fun θ hθ => by
+            have hm : twoStepMessage θ = 1 := by simp [twoStepMessage, not_le.2 hθ.1]
+            rw [Set.indicator_of_mem (show θ ∈ twoStepMessage ⁻¹' B by
+              simpa [mem_preimage, hm] using h1)]
+            simp only [hm, twoStepAction]
+            norm_num]
+        exact setIntegral_sub_midpoint (by norm_num)
+      · refine setIntegral_eq_zero_of_forall_eq_zero fun θ hθ => Set.indicator_of_notMem ?_ _
+        have hm : twoStepMessage θ = 1 := by simp [twoStepMessage, not_le.2 hθ.1]
+        simpa [mem_preimage, hm] using h1
+    rw [e1, e2, add_zero]
+
 /-- Babbling gives the receiver `-1/12`, the variance of the type. -/
 theorem payoffR_babbling : payoffR 0 babbling (fun _ => 1 / 2) = -1 / 12 := by
   have hlaw : law 0 babbling = unif.prod (Measure.dirac 0) := by
