@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.RingTheory.PoincareDuality.TensorProduct
 public import MathlibExt.RingTheory.PoincareDuality.GradedSubspace
+public import MathlibExt.RingTheory.PoincareDuality.LocalHodgeRiemann
+public import MathlibExt.RingTheory.PoincareDuality.Quotient
 public import Mathlib.Algebra.Algebra.Equiv
 
 /-!
@@ -119,7 +121,7 @@ namespace GradedPDData
 
 /-- `A` is a Poincaré duality algebra of dimension `A.dim` for the grading `A.grading` and the
 degree map `A.deg`. -/
-def IsPD (A : GradedPDData.{u}) : Prop :=
+abbrev IsPD (A : GradedPDData.{u}) : Prop :=
   IsPoincareDualityAlgebra A.grading A.dim A.deg
 
 /-- **Tensor product of bundled graded algebras.** The carrier is `A.carrier ⊗[ℝ] B.carrier`,
@@ -340,6 +342,152 @@ theorem hardLefschetz_iff (e : Equiv A B) (ℓ : A.carrier) :
   exact hardLefschetz_iff_of_algEquiv e.toAlgEquiv e.map_grading ℓ
 
 end Equiv
+
+/-- **The local Hodge–Riemann relation at `y`**, phrased in `A` without quotients, as in
+`IsPoincareDualityAlgebra.hardLefschetz_of_localHodgeRiemann`: for every `q` with
+`2 q + 1 ≤ A.dim` and every `a ∈ A.grading q` with `y a ≠ 0` and `ℓ ^ (A.dim - 2 q) (y a) = 0`,
+`(-1) ^ q deg (y a · ℓ ^ (A.dim - 1 - 2 q) a) > 0`. This is `HR(ℓ)` for `A / ann y` with the
+degree map induced by `y`. -/
+def LocalHodgeRiemann (A : GradedPDData.{u}) (y ℓ : A.carrier) : Prop :=
+  ∀ q, 2 * q + 1 ≤ A.dim → ∀ a ∈ A.grading q, y * a ≠ 0 → ℓ ^ (A.dim - 2 * q) * (y * a) = 0 →
+    0 < (-1 : ℝ) ^ q * A.deg (y * a * (ℓ ^ (A.dim - 1 - 2 * q) * a))
+
+namespace Equiv
+
+variable {A B : GradedPDData.{u}}
+
+private theorem localHodgeRiemann_of_equiv (e : Equiv A B) {y ℓ : A.carrier}
+    (h : LocalHodgeRiemann A y ℓ) : LocalHodgeRiemann B (e y) (e ℓ) := by
+  intro q hq b hb hyb hprim
+  rw [← e.dim_eq] at hq hprim ⊢
+  have hb' : e.symm b ∈ A.grading q := by
+    rw [← e.apply_mem_iff, apply_symm_apply]
+    exact hb
+  have hb'' : b = e (e.symm b) := (apply_symm_apply e b).symm
+  rw [hb''] at hyb hprim ⊢
+  simp only [← map_mul, ← map_pow] at hyb hprim ⊢
+  rw [e.deg_apply]
+  refine h q hq _ hb' (fun h0 => hyb ?_) ?_
+  · rw [h0, map_zero]
+  · exact e.toAlgEquiv.injective (hprim.trans (map_zero _).symm)
+
+/-- The local Hodge–Riemann relation is invariant under isomorphisms of bundled graded algebras:
+it holds for `A` at `y` and `ℓ` if and only if it holds for `B` at `e y` and `e ℓ`. -/
+theorem localHodgeRiemann_iff (e : Equiv A B) (y ℓ : A.carrier) :
+    LocalHodgeRiemann A y ℓ ↔ LocalHodgeRiemann B (e y) (e ℓ) := by
+  refine ⟨localHodgeRiemann_of_equiv e, fun h => ?_⟩
+  have := localHodgeRiemann_of_equiv e.symm h
+  rwa [symm_apply_apply, symm_apply_apply] at this
+
+end Equiv
+
+/-- **The quotient by an annihilator, bundled.** For `y` in `A` and `d : ℕ`, the quotient
+`A ⧸ ann y` graded by the images of the graded pieces of `A`, of dimension `A.dim - d`, with the
+degree map `[a] ↦ deg (y a)` induced by `y`. For `y` of degree `d ≤ A.dim` and `A` a Poincaré
+duality algebra, this is a Poincaré duality algebra (`isPD_quotient`). -/
+noncomputable abbrev quotient (A : GradedPDData.{u}) (y : A.carrier) (d : ℕ) : GradedPDData.{u}
+    where
+  carrier := A.carrier ⧸ (Ideal.span {y}).annihilator
+  grading := Ideal.quotientGrading A.grading (Ideal.span {y}).annihilator
+  dim := A.dim - d
+  deg := quotientDeg A.deg y
+
+/-- **Local duality, bundled** (Adiprasito, Huh and Katz, *Hodge theory for combinatorial
+geometries*, Ann. of Math. 188 (2018), Proposition 7.2): the quotient of a Poincaré duality
+algebra by the annihilator of an element of degree `d ≤ A.dim` is a Poincaré duality algebra. -/
+theorem isPD_quotient {A : GradedPDData.{u}} (hA : A.IsPD) {d : ℕ} (hd : d ≤ A.dim)
+    {y : A.carrier} (hy : y ∈ A.grading d) : (A.quotient y d).IsPD :=
+  IsPoincareDualityAlgebra.quotientAnnihilator hA hd hy
+
+/-- The Hodge–Riemann relation `HR([ℓ])` of the quotient `A ⧸ ann y` of dimension `A.dim - 1`
+with the degree map induced by `y` gives the local Hodge–Riemann relation of `A` at `y`. -/
+theorem localHodgeRiemann_of_hodgeRiemann_quotient {A : GradedPDData.{u}} {y ℓ : A.carrier}
+    (h : HodgeRiemann (A.quotient y 1).grading (A.quotient y 1).dim (A.quotient y 1).deg
+      (Ideal.Quotient.mk _ ℓ)) :
+    LocalHodgeRiemann A y ℓ := by
+  intro q hq a ha hya hprim
+  have h' := h q (by change 2 * q ≤ A.dim - 1; omega) (Ideal.Quotient.mk _ a)
+    (Ideal.mk_mem_quotientGrading ha)
+    (by rw [Ne, Ideal.Quotient.eq_zero_iff_mem, mem_annihilator_span_singleton_iff]; exact hya)
+    (by
+      change Ideal.Quotient.mk _ ℓ * (Ideal.Quotient.mk _ ℓ ^ (A.dim - 1 - 2 * q) *
+        Ideal.Quotient.mk _ a) = 0
+      rw [← map_pow, ← map_mul, ← map_mul, Ideal.Quotient.eq_zero_iff_mem,
+        mem_annihilator_span_singleton_iff, ← hprim,
+        show A.dim - 2 * q = A.dim - 1 - 2 * q + 1 by omega, pow_succ]
+      ring)
+  change 0 < (-1 : ℝ) ^ q * quotientDeg A.deg y (Ideal.Quotient.mk _ a *
+    (Ideal.Quotient.mk _ ℓ ^ (A.dim - 1 - 2 * q) * Ideal.Quotient.mk _ a)) at h'
+  rwa [← map_pow, ← map_mul, ← map_mul, quotientDeg_mk, ← mul_assoc] at h'
+
+namespace Equiv
+
+/-- The isomorphism `(A ⊗ B) ⧸ ann (y ⊗ 1) ≃ (A ⧸ ann y) ⊗ B` of bundled graded algebras, for `y`
+of degree `d ≤ A.dim`: it maps the images of the graded pieces onto the tensor product grading and
+carries the degree map induced by `y ⊗ 1` to the tensor product of the degree map induced by `y`
+and `B.deg`. -/
+noncomputable def quotientTmulOne (A B : GradedPDData.{u}) (y : A.carrier) {d : ℕ}
+    (hd : d ≤ A.dim) :
+    Equiv ((A.tensor B).quotient (y ⊗ₜ[ℝ] (1 : B.carrier)) d) ((A.quotient y d).tensor B) where
+  toAlgEquiv := quotientAnnihilatorTmulOneEquiv y
+  map_grading := map_quotientAnnihilatorTmulOneEquiv y
+  deg_apply := tensorDeg_quotientAnnihilatorTmulOneEquiv y
+  dim_eq := by
+    change A.dim + B.dim - d = A.dim - d + B.dim
+    omega
+
+/-- **The quotient by an annihilator through a star.** Let `A` and `S` be Poincaré duality
+algebras with `A.dim = S.dim + 1`, `y ∈ A.grading 1`, `φ : A → S` a surjective algebra map
+preserving the gradings, and `ψ : S → A` a linear map with `ψ (φ a) = y a` and
+`A.deg ∘ ψ = S.deg`. Then `φ` induces an isomorphism of bundled graded algebras between
+`A ⧸ ann y`, with the degree map induced by `y`, and `S`. -/
+noncomputable def quotientOfSurjective {A S : GradedPDData.{u}} (hA : A.IsPD) (hS : S.IsPD)
+    {y : A.carrier} (hy : y ∈ A.grading 1) (φ : A.carrier →ₐ[ℝ] S.carrier)
+    (hφ : Function.Surjective φ) (hφA : ∀ q, ∀ a ∈ A.grading q, φ a ∈ S.grading q)
+    (ψ : S.carrier →ₗ[ℝ] A.carrier) (hψφ : ∀ a, ψ (φ a) = y * a)
+    (hdeg : ∀ t, A.deg (ψ t) = S.deg t) (hdim : A.dim = S.dim + 1) :
+    Equiv (A.quotient y 1) S where
+  toAlgEquiv := quotientAnnihilatorEquivOfSurjective φ hφ
+    (ker_eq_annihilator_of_surjective hA hS hy φ hφ hφA ψ hψφ hdeg)
+  map_grading := map_quotientAnnihilatorEquivOfSurjective hA.isInternal hS.isInternal φ hφ _ hφA
+  deg_apply := degS_quotientAnnihilatorEquivOfSurjective φ hφ _ ψ hψφ hdeg
+  dim_eq := by
+    change A.dim - 1 = S.dim
+    omega
+
+/-- The isomorphism `quotientOfSurjective` sends the class of `a` to `φ a`. -/
+theorem quotientOfSurjective_mk {A S : GradedPDData.{u}} (hA : A.IsPD) (hS : S.IsPD)
+    {y : A.carrier} (hy : y ∈ A.grading 1) (φ : A.carrier →ₐ[ℝ] S.carrier)
+    (hφ : Function.Surjective φ) (hφA : ∀ q, ∀ a ∈ A.grading q, φ a ∈ S.grading q)
+    (ψ : S.carrier →ₗ[ℝ] A.carrier) (hψφ : ∀ a, ψ (φ a) = y * a)
+    (hdeg : ∀ t, A.deg (ψ t) = S.deg t) (hdim : A.dim = S.dim + 1) (a : A.carrier) :
+    quotientOfSurjective hA hS hy φ hφ hφA ψ hψφ hdeg hdim (Ideal.Quotient.mk _ a) = φ a :=
+  quotientAnnihilatorEquivOfSurjective_mk φ hφ
+    (ker_eq_annihilator_of_surjective hA hS hy φ hφ hφA ψ hψφ hdeg) a
+
+/-- The isomorphism `quotientTmulOne` sends the class of `a ⊗ b` to `[a] ⊗ b`. -/
+theorem quotientTmulOne_mk_tmul (A B : GradedPDData.{u}) (y : A.carrier) {d : ℕ}
+    (hd : d ≤ A.dim) (a : A.carrier) (b : B.carrier) :
+    quotientTmulOne A B y hd (Ideal.Quotient.mk _ (a ⊗ₜ[ℝ] b : A.carrier ⊗[ℝ] B.carrier)) =
+      (Ideal.Quotient.mk _ a ⊗ₜ[ℝ] b :
+        (A.carrier ⧸ (Ideal.span {y}).annihilator) ⊗[ℝ] B.carrier) :=
+  quotientAnnihilatorTmulOneEquiv_mk_tmul y a b
+
+end Equiv
+
+/-- **Local Hodge–Riemann implies hard Lefschetz** (Adiprasito, Huh and Katz, *Hodge theory for
+combinatorial geometries*, Ann. of Math. 188 (2018), Proposition 7.15), for bundled graded
+algebras. If `A` is a Poincaré duality algebra generated in degree one by `y e ∈ A.grading 1`
+(`A (q + 1)` is spanned by the products `y e * a`, `a ∈ A q`), `ℓ = ∑ e, c e • y e` with every
+`c e > 0`, and the local Hodge–Riemann relation holds at every `y e`, then `A` satisfies
+`HL(ℓ)`. -/
+theorem IsPD.hardLefschetz_of_localHodgeRiemann {A : GradedPDData.{u}} (hA : A.IsPD)
+    {ι : Type*} [Fintype ι] {y : ι → A.carrier} (hy : ∀ e, y e ∈ A.grading 1)
+    (hgen : ∀ q, A.grading (q + 1) ≤
+      Submodule.span ℝ {z | ∃ e, ∃ a ∈ A.grading q, z = y e * a})
+    {c : ι → ℝ} (hc : ∀ e, 0 < c e) {ℓ : A.carrier} (hℓ : ℓ = ∑ e, c e • y e)
+    (hloc : ∀ e, LocalHodgeRiemann A (y e) ℓ) : HardLefschetz A.grading A.dim ℓ :=
+  IsPoincareDualityAlgebra.hardLefschetz_of_localHodgeRiemann hA hy hgen hc hℓ hloc
 
 end GradedPDData
 
