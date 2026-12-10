@@ -31,7 +31,9 @@ namespace Real
 /-- **Density measured by centered intervals.** For $E\subseteq\mathbb R$, the assertion that
 $E$ has density $d\in\mathbb R$ at $x$ means that $|E\cap(x-t,x+t)|/(2t)$ tends to $d$ as
 $t$ tends to zero through positive numbers, where the numerator is Lebesgue outer measure.
-See Axler, *Measure, Integration & Real Analysis*, §4B, 4.22, p. 112. -/
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4B, Definition 4.22, p.
+112 (https://measure.axler.net/). -/
 def HasIntervalDensity (E : Set ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun t ↦ volume.real (E ∩ Ioo (x - t) (x + t)) / (2 * t)) (𝓝[>] 0) (𝓝 d)
 
@@ -42,9 +44,11 @@ private lemma volume_real_Icc_inter_Ioo (a b c d : ℝ) :
   rw [measureReal_def, h, ← measureReal_def, Icc_inter_Icc, Real.volume_real_Icc]
 
 /-- **Density of a closed interval, including its endpoints.** If $a<b$, the density of $[a,b]$
-at $x$ is one for $a<x<b$, one half at $a$ or $b$, and zero outside $[a,b]$. Derived here
-for general endpoints from Axler, *Measure, Integration & Real Analysis*, §4B, 4.23, p. 112,
-which treats the unit interval. -/
+at $x$ is one for $a<x<b$, one half at $a$ or $b$, and zero outside $[a,b]$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4B, Example 4.23, p.
+112 (https://measure.axler.net/); Axler treats the unit interval, and the version for arbitrary
+nondegenerate endpoints is derived here. -/
 theorem hasIntervalDensity_Icc {a b : ℝ} (hab : a < b) (x : ℝ) :
     HasIntervalDensity (Icc a b) x
       (if x ∈ Ioo a b then 1 else if x = a ∨ x = b then 1 / 2 else 0) := by
@@ -84,7 +88,10 @@ theorem hasIntervalDensity_Icc {a b : ℝ} (hab : a < b) (x : ℝ) :
 
 /-- **Density one on a measurable set and zero off it.** For a Lebesgue measurable subset
 $E\subseteq\mathbb R$, almost every $x$ has the following density for $E$: one if $x\in E$,
-zero if $x\notin E$. See Axler, *Measure, Integration & Real Analysis*, §4B, 4.24, p. 113. -/
+zero if $x\notin E$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §4B, result 4.24, p. 113
+(https://measure.axler.net/). -/
 theorem ae_hasIntervalDensity_indicator {E : Set ℝ} (hE : NullMeasurableSet E volume) :
     ∀ᵐ x, HasIntervalDensity E x (E.indicator (fun _ ↦ (1 : ℝ)) x) := by
   obtain ⟨B, _, hm, heq⟩ := hE.exists_measurable_subset_ae_eq
