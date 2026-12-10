@@ -6,7 +6,7 @@ $$
 m\le 1.3984\,n.
 $$
 
-This is a bound for drawings by arcs, not just straight segments. It is weaker than [Conway's proposed bound](conways-question-on-thrackle-edge-counts.md) of $m\le n$.
+This is a bound for drawings by arcs, not just straight segments. It is weaker than [Conway's proposed bound](conway-thrackle-edge-counts/conways-question-on-thrackle-edge-counts.md) of $m\le n$.
 
 ## Depends on
 

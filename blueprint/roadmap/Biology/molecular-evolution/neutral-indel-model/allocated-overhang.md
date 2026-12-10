@@ -1,4 +1,4 @@
-# Allocated Overhang
+# Neutral overhang after boundary sharing
 
 `allocatedOverhang X Z ω = neutralDistance X ω + Z ω` for an arbitrary
 real-valued function `Z`. It represents neutral overhang after boundary sharing
