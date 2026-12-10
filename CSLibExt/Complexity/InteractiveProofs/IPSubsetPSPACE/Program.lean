@@ -145,15 +145,29 @@ def body : Pr → Cm
   | .ENA => visitA ;; .ifh DA .skip (branch A DA .ENA) (branch A DA .ENA)
   | .ENC => .ifh DC visitC (branch C DC .ENC) (branch C DC .ENC)
 
+/-- **Computing the parameters.** The input length and the values of the polynomials with
+coefficient lists `cs`, `cq` and `cr` (highest degree first) at it, in unary. -/
+def main1 (cs cq cr : List ℕ) : Cm :=
+  fill true X NN Y1 ;; hornerC NN S Y1 Y2 cs ;; hornerC NN CAP Y1 Y2 cq ;; hornerC NN RND Y1 Y2 cr
+
+/-- **Preparing the recursion.** The width $s + 2$ in unary, the numeral $1$ of that width, and
+the number of rounds in `K`. -/
+def main2 : Cm :=
+  cp S WID Y1 ;; .push WID true ;; .push WID true ;; fill false S ONE Y1 ;; .push ONE false ;;
+  .push ONE true ;; cp RND K Y1
+
+/-- **Tripling the value.** -/
+def main3 : Cm := cp VAL V3 Y1 ;; addB V3 VAL CY Y1 Y2 ;; addB V3 VAL CY Y1 Y2
+
+/-- **The final comparison.** Writes the numeral $2^{s+1}$ into `TH` and leaves in `RES` the bit
+$3 \cdot \mathrm{VAL} \ge 2^{s+1}$. -/
+def main4 : Cm :=
+  .push TH true ;; fill false S TH Y1 ;; .push TH false ;; geB V3 TH RES Y1 Y2 Y3
+
 /-- **Main command of the IP program.** For polynomials $s$, $q$ and $r$ (as coefficient lists
 `cs`, `cq` and `cr`, highest degree first), computes $s$, $q$ and $r$ in unary, the width
 $s + 2$, the numeral $1$, runs `OPT` on $r$ rounds, and leaves in `RES` the bit
 $3 \cdot \mathrm{VAL} \ge 2^{s+1}$. -/
-def mainC (cs cq cr : List ℕ) : Cm :=
-  fill true X NN Y1 ;; hornerC NN S Y1 Y2 cs ;; hornerC NN CAP Y1 Y2 cq ;;
-  hornerC NN RND Y1 Y2 cr ;; cp S WID Y1 ;; .push WID true ;; .push WID true ;;
-  fill false S ONE Y1 ;; .push ONE false ;; .push ONE true ;; cp RND K Y1 ;; .proc .OPT ;;
-  cp VAL V3 Y1 ;; addB V3 VAL CY Y1 Y2 ;; addB V3 VAL CY Y1 Y2 ;;
-  .push TH true ;; fill false S TH Y1 ;; .push TH false ;; geB V3 TH RES Y1 Y2 Y3
+def mainC (cs cq cr : List ℕ) : Cm := main1 cs cq cr ;; main2 ;; .proc .OPT ;; main3 ;; main4
 
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
