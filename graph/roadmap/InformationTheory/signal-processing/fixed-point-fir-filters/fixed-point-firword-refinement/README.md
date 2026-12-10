@@ -1,4 +1,4 @@
-# Fixed Point FIRWord Refinement
+# Fixed-point FIR filter on signed machine words
 
 - [Wide Width](wide-width.md)
 - [Widen](widen.md)
