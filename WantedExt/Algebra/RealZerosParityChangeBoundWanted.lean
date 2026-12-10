@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # Real zeros bounded by coefficient parity changes (AMR-021-0014)
 
+UnsolvedMath record `AMR-021-0014`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 For a polynomial with positive coefficients, the number of (distinct) real
 zeros does not exceed the number of parity changes in the positive-`c̃`
 index sequence.

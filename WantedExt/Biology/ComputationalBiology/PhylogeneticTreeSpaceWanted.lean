@@ -46,9 +46,8 @@ Group Theory*, MSRI Publications 8, Springer, 1987, 75–263; M. R. Bridson and 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 @[expose] public section
 
@@ -57,47 +56,6 @@ namespace WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open MathlibExt.Geometry.CATZeroSpaceShared
 open Filter Topology
-
-section TreeSpace
-
-variable (n : ℕ)
-
-/-- The leaf set `C ⊆ {0, 1, …, n}` represents a **thick partition** `C | Cᶜ`: `0 ∉ C`, and both
-sides have at least two elements. -/
-def IsThick (C : Finset (Fin (n + 1))) : Prop :=
-  (0 : Fin (n + 1)) ∉ C ∧ 2 ≤ C.card ∧ C.card + 2 ≤ n + 1
-
-/-- The **tree space** `T_n`: nonnegative length functions on leaf sets that are positive only on
-thick partitions, with pairwise compatible support (the interior edges of one metric `n`-tree). -/
-def TreeSpace : Type :=
-  {ℓ : Finset (Fin (n + 1)) → ℝ // (∀ C, 0 ≤ ℓ C) ∧ (∀ C, 0 < ℓ C → IsThick n C) ∧
-    ∀ C D, 0 < ℓ C → 0 < ℓ D → Compatible C D}
-
-variable {n}
-
-/-- The trees `x` and `y` lie in a common closed orthant: the thick partitions in their supports
-are pairwise compatible. -/
-def SameOrthant (x y : TreeSpace n) : Prop :=
-  ∀ C D, (0 < x.1 C ∨ 0 < y.1 C) → (0 < x.1 D ∨ 0 < y.1 D) → Compatible C D
-
-/-- The Euclidean length of the segment from `x` to `y` in their common orthant. -/
-noncomputable def segmentLength (x y : TreeSpace n) : ℝ :=
-  Real.sqrt (∑ C : Finset (Fin (n + 1)), (x.1 C - y.1 C) ^ 2)
-
-/-- The **distance** on `T_n`: the infimum of the lengths of segmented paths from `x` to `y`,
-each segment lying in a single orthant. -/
-noncomputable def bhvDist (x y : TreeSpace n) : ℝ :=
-  sInf {L | ∃ (k : ℕ) (p : Fin (k + 1) → TreeSpace n), p 0 = x ∧ p (Fin.last k) = y ∧
-    (∀ i : Fin k, SameOrthant (p i.castSucc) (p i.succ)) ∧
-      L = ∑ i : Fin k, segmentLength (p i.castSucc) (p i.succ)}
-
-end TreeSpace
-
-/-- `γ` is a **geodesic** from `a` to `b` for the distance `d`: `γ 0 = a`, `γ (d a b) = b`, and
-`γ` is an isometry on `[0, d a b]`. -/
-def IsGeodesic {T : Type*} (d : T → T → ℝ) (γ : ℝ → T) (a b : T) : Prop :=
-  γ 0 = a ∧ γ (d a b) = b ∧
-    ∀ s ∈ Set.Icc 0 (d a b), ∀ t ∈ Set.Icc 0 (d a b), d (γ s) (γ t) = |s - t|
 
 /-- **The space of phylogenetic trees is CAT(0)** (Billera, Holmes and Vogtmann 2001, Lemma 4.1):
 `bhvDist` is a metric on `T_n`, any two trees are joined by a geodesic, and triangles are at least
@@ -126,24 +84,6 @@ public theorem_wanted treeSpace_geodesic_unique (n : ℕ) (a b : TreeSpace n)
 section Centroid
 
 variable {X : Type*} [MetricSpace X]
-
-/-- `z` is the **midpoint** of `x` and `y`: it lies at half the distance from each. -/
-def IsMidpoint (x y z : X) : Prop :=
-  dist x z = dist x y / 2 ∧ dist z y = dist x y / 2
-
-/-- One step of the iterated centroid: replace the family `Y` of `n + 3` points by the centroids
-`c'` of the `n + 2` subfamilies omitting one point each. -/
-def centroidStep {n : ℕ} (c' : (Fin (n + 2) → X) → X) (Y : Fin (n + 3) → X) : Fin (n + 3) → X :=
-  fun i => c' fun j => Y (i.succAbove j)
-
-/-- `c` is an **iterated-midpoint centroid function** on families of `n + 2` points: for two
-points, the midpoint; for more, every point of the iterated families `cᵏ(Y)` converges to
-`c Y`, where the centroid function on one point fewer is used at each step. -/
-def IsCentroidFn : (n : ℕ) → ((Fin (n + 2) → X) → X) → Prop
-  | 0, c => ∀ Y, IsMidpoint (Y 0) (Y 1) (c Y)
-  | n + 1, c => ∃ c' : (Fin (n + 2) → X) → X, IsCentroidFn n c' ∧
-      ∀ (Y : Fin (n + 3) → X) (i : Fin (n + 3)),
-        Tendsto (fun k => (centroidStep c')^[k] Y i) atTop (𝓝 (c Y))
 
 /-- **Centroids in CAT(0) spaces** (Billera, Holmes and Vogtmann 2001, Theorem 4.1): in a complete
 CAT(0) space, iterated-midpoint centroids exist for every finite family of at least two points,

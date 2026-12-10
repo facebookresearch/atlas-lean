@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.Data.List.GetD
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.Padics.PadicIntegers
@@ -74,7 +75,7 @@ theorem isDividedPowerIdeal_bot {A : Type*} [CommRing A] : IsDividedPowerIdeal (
   intro a ha k hk
   rw [Ideal.mem_bot] at ha
   refine ⟨0, Ideal.zero_mem _, ?_⟩
-  rw [ha, zero_pow (by omega), mul_zero]
+  rw [ha, zero_pow (Nat.one_le_iff_ne_zero.mp hk), mul_zero]
 
 /-- **Ideals with divided powers are divided-power ideals.** Let $I$ be an ideal of a commutative
 ring $A$. If $I$ carries a divided-power structure $(\gamma_k)_{k \ge 0}$ in the usual sense, then
@@ -86,7 +87,8 @@ Congruences*, INTEGERS 24 (2024), Article A46, Section 2.2 (the maps `γ_k(a) = 
 theorem DividedPowers.isDividedPowerIdeal {A : Type*} [CommRing A] {I : Ideal A}
     (hI : DividedPowers I) : IsDividedPowerIdeal I := by
   intro a ha k hk
-  exact ⟨hI.dpow k a, hI.dpow_mem (by omega) ha, (hI.factorial_mul_dpow_eq_pow ha).symm⟩
+  exact ⟨hI.dpow k a, hI.dpow_mem (Nat.one_le_iff_ne_zero.mp hk) ha,
+    (hI.factorial_mul_dpow_eq_pow ha).symm⟩
 
 /-- **Elementary symmetric functions of a polynomial.** Let $P$ be a polynomial of degree $d$ over
 a commutative ring, with $d = 0$ for $P = 0$. For a natural number $n$, $e_n(P)$ is $(-1)^n$ times
@@ -116,6 +118,15 @@ theorem polyElemSymm_of_natDegree_lt {A : Type*} [CommRing A] {P : A[X]} {n : �
     (h : P.natDegree < n) : polyElemSymm P n = 0 := by
   simp [polyElemSymm, Nat.not_le.mpr h]
 
+-- The list `[p_0, …, p_n]` of the first power sums of a polynomial, built by Newton's identities
+-- from the list for `n - 1`; `polyPowerSum` reads its last entry.
+noncomputable def polyPowerSumList {A : Type*} [CommRing A] (P : A[X]) : ℕ → List A
+  | 0 => [(P.natDegree : A)]
+  | n + 1 => polyPowerSumList P n ++
+      [(-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
+        ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) *
+          (polyPowerSumList P n).getD (n - i) 0]
+
 /-- **Power sums of a polynomial.** For a polynomial $P$ over a commutative ring $A$, with
 elementary symmetric functions $e_i = e_i(P)$, the power sums $p_n = p_n(P) \in A$ are defined
 recursively: $p_0$ is the degree of $P$ as a natural number ($0$ for $P = 0$), and for
@@ -129,11 +140,39 @@ $p_n = \alpha_1^n + \cdots + \alpha_d^n$ for every $n$.
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Sections 2.1 and 3.2 (Newton's identities,
 Macdonald I.2.11'). -/
-noncomputable def polyPowerSum {A : Type*} [CommRing A] (P : A[X]) : ℕ → A
-  | 0 => P.natDegree
-  | n + 1 => (-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
-      ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i)
-  decreasing_by omega
+noncomputable def polyPowerSum {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) : A :=
+  (polyPowerSumList P n).getD n 0
+
+-- The list of power sums `[p_0, …, p_n]` has `n + 1` entries.
+theorem polyPowerSumList_length {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
+    (polyPowerSumList P n).length = n + 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [polyPowerSumList, List.length_append, ih]
+    rfl
+
+-- Extending the list of power sums keeps its earlier entries.
+theorem polyPowerSumList_getD_succ {A : Type*} [CommRing A] (P : A[X]) (n k : ℕ) (hk : k ≤ n) :
+    (polyPowerSumList P (n + 1)).getD k 0 = (polyPowerSumList P n).getD k 0 := by
+  rw [polyPowerSumList]
+  exact List.getD_append _ _ _ _ ((polyPowerSumList_length P n).symm ▸ Nat.lt_succ_of_le hk)
+
+-- Each entry of the list of power sums is the corresponding power sum.
+theorem polyPowerSumList_getD {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
+    ∀ k, k ≤ n → (polyPowerSumList P n).getD k 0 = polyPowerSum P k := by
+  induction n with
+  | zero =>
+    intro k hk
+    rw [Nat.le_zero.mp hk]
+    rfl
+  | succ n ih =>
+    intro k hk
+    rcases Nat.lt_or_eq_of_le hk with h | h
+    · rw [polyPowerSumList_getD_succ P n k (Nat.lt_succ_iff.mp h)]
+      exact ih k (Nat.lt_succ_iff.mp h)
+    · rw [h]
+      rfl
 
 /-- **The zeroth power sum of a polynomial is its degree.** For every polynomial $P$ over a
 commutative ring $A$, the power sum $p_0(P)$ equals the degree of $P$ as a natural number
@@ -142,18 +181,8 @@ commutative ring $A$, the power sum $p_0(P)$ equals the degree of $P$ as a natur
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
 theorem polyPowerSum_zero {A : Type*} [CommRing A] (P : A[X]) :
-    polyPowerSum P 0 = P.natDegree := by
-  rw [polyPowerSum]
-
-/-- **The first power sum is the first elementary symmetric function.** For every polynomial $P$
-over a commutative ring, $p_1(P) = e_1(P)$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
-theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
-    polyPowerSum P 1 = polyElemSymm P 1 := by
-  rw [polyPowerSum]
-  simp
+    polyPowerSum P 0 = P.natDegree :=
+  rfl
 
 /-- **Newton's recurrence for the power sums of a polynomial.** For every polynomial $P$ over a
 commutative ring and every $n \ge 0$, writing $e_i = e_i(P)$ and $p_i = p_i(P)$ for the
@@ -166,7 +195,21 @@ Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities)
 theorem polyPowerSum_succ {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
     polyPowerSum P (n + 1) = (-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
       ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i) := by
-  rw [polyPowerSum]
+  have hlen : (polyPowerSumList P n).length ≤ n + 1 := (polyPowerSumList_length P n).le
+  rw [polyPowerSum, polyPowerSumList, List.getD_append_right _ _ _ _ hlen,
+    polyPowerSumList_length P n, Nat.sub_self]
+  refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
+  rw [polyPowerSumList_getD P n (n - i) (Nat.sub_le n i)]
+
+/-- **The first power sum is the first elementary symmetric function.** For every polynomial $P$
+over a commutative ring, $p_1(P) = e_1(P)$.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
+theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
+    polyPowerSum P 1 = polyElemSymm P 1 := by
+  rw [polyPowerSum_succ]
+  simp
 
 /-- **Congruent elementary symmetric functions give deep power-sum congruences.** Let $p$ be a
 prime and let $A$ be a commutative ring without additive torsion in which every natural number
