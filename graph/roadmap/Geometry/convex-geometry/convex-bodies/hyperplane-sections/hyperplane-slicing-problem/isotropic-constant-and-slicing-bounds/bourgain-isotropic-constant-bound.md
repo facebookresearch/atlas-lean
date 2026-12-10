@@ -9,13 +9,13 @@ $$L_K \le C n^{1/4} \log n.$$
 ## Depends on
 
 - [Convex bodies in $\mathbb{R}^n$](../is-convex-body.md)
-- [Isotropic constant of a convex body](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
+- [Isotropic constant of a convex body](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
 
 ## Proof depends on
 
 - [Isotropic position of a convex body](isotropic-position-convex-body.md)
 - [Milman–Pajor equivalence between hyperplane slicing and the isotropic constant](milman-pajor-slicing-isotropic-equivalence.md)
-- [Isotropic constant of a convex body](../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
+- [Isotropic constant of a convex body](../../../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-isotropic-constant.md)
 
 ## Sources
 
