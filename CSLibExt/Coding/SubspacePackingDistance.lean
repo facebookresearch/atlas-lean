@@ -26,9 +26,10 @@ namespace Cslib.CodingTheory.LinearCode
 
 open Finset
 
-/-- **Distance from subspace packing.** Suppose distinct binary codes in a finite family
-intersect only at zero. If there are more codes than nonzero binary words of weights up to
-$r$, some member has minimum distance at least $r+1$.
+/-- **Distance from subspace packing.** Let $(C_i)_{i\in I}$ be a finite indexed family of binary
+linear codes of length $n$, with $C_i\cap C_j=\{0\}$ whenever $i\ne j$. If, for a nonnegative
+integer $r$, $|I|$ exceeds the number of nonzero binary words of length $n$ and weight at most $r$,
+then some $C_i$ has minimum distance at least $r+1$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
