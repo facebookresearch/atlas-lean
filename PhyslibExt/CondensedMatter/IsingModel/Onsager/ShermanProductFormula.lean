@@ -99,24 +99,27 @@ noncomputable def ons_maskPhaseBucketN
 
 /-! ## B. Factorization of the determinant -/
 
-lemma ons_KWmatPhase_loopSum_two_bucket
-    {L : ℕ} [NeZero L] [Fact (2 < L)] {n : ℕ}
-    (x omega : ℂ) (homega : omega ^ 2 = Complex.I)
-    (a b : Fin 2) (e : ons_Dart L) :
-    (∑ d : Fin (n + 1) → ons_Dart L,
-      ons_loopWeight (ons_KWmatPhase L x omega
-        (ons_spinPhase L a) (ons_spinPhase L b)) d) =
-      2 * ons_phaseBucketE L x omega a b e n +
-        ons_phaseBucketN L x omega a b e n := by
-  let M := ons_KWmatPhase L x omega
-    (ons_spinPhase L a) (ons_spinPhase L b)
+/-- For `L ≠ 0`, split the closed walks of length `n + 1` by whether they visit `e` and whether
+they visit its reverse. If the walks visiting both have total `M`-weight zero, and the walks
+visiting `e` but not its reverse have the same total weight as those visiting the reverse but not
+`e`, then the total weight is twice the former plus the weight of the walks visiting neither. -/
+private lemma ons_loopSum_two_bucket_of
+    {L : ℕ} [NeZero L] {n : ℕ} (M : Matrix (ons_Dart L) (ons_Dart L) ℂ) (e : ons_Dart L)
+    (hboth : ∑ d ∈ Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
+        (∃ i, d i = e) ∧ ∃ j, d j = ons_dartRev L e), ons_loopWeight M d = 0)
+    (hsymm : ∑ d ∈ Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
+        (∃ i, d i = e) ∧ ¬ ∃ j, d j = ons_dartRev L e), ons_loopWeight M d =
+      ∑ d ∈ Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
+        (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e), ons_loopWeight M d) :
+    (∑ d : Fin (n + 1) → ons_Dart L, ons_loopWeight M d) =
+      2 * (∑ d ∈ Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
+          (∃ i, d i = e) ∧ ¬ (∃ j, d j = ons_dartRev L e)), ons_loopWeight M d) +
+        ∑ d ∈ Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
+          ¬ (∃ i, d i = e) ∧ ¬ (∃ j, d j = ons_dartRev L e)), ons_loopWeight M d := by
   let P : (Fin (n + 1) → ons_Dart L) → Prop := fun d => ∃ i, d i = e
   let Q : (Fin (n + 1) → ons_Dart L) → Prop := fun d =>
     ∃ j, d j = ons_dartRev L e
   have hsplit := ons_sum_split_by_two P Q (fun d => ons_loopWeight M d)
-  have hboth := ons_loopSum_spinPhase_both_zero n x omega homega a b e
-  have hsymm := ons_loopSum_spinPhase_symm
-    (L := L) (n := n + 1) x omega homega a b e
   have hset :
       Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
         (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e) =
@@ -126,9 +129,23 @@ lemma ons_KWmatPhase_loopSum_two_bucket
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact and_comm
   rw [hset] at hsymm
-  simp only [P, Q, M] at hsplit
-  unfold ons_phaseBucketE ons_phaseBucketN
+  simp only [P, Q] at hsplit
   linear_combination hsplit + hboth - hsymm
+
+lemma ons_KWmatPhase_loopSum_two_bucket
+    {L : ℕ} [NeZero L] [Fact (2 < L)] {n : ℕ}
+    (x omega : ℂ) (homega : omega ^ 2 = Complex.I)
+    (a b : Fin 2) (e : ons_Dart L) :
+    (∑ d : Fin (n + 1) → ons_Dart L,
+      ons_loopWeight (ons_KWmatPhase L x omega
+        (ons_spinPhase L a) (ons_spinPhase L b)) d) =
+      2 * ons_phaseBucketE L x omega a b e n +
+        ons_phaseBucketN L x omega a b e n := by
+  unfold ons_phaseBucketE ons_phaseBucketN
+  exact ons_loopSum_two_bucket_of
+    (ons_KWmatPhase L x omega (ons_spinPhase L a) (ons_spinPhase L b)) e
+    (ons_loopSum_spinPhase_both_zero n x omega homega a b e)
+    (ons_loopSum_spinPhase_symm (L := L) (n := n + 1) x omega homega a b e)
 
 lemma ons_KWmatPhase_mask_loopSum_two_bucket
     {L : ℕ} [NeZero L] [Fact (2 < L)] {n : ℕ}
@@ -143,29 +160,13 @@ lemma ons_KWmatPhase_mask_loopSum_two_bucket
           (ons_spinPhase L a) (ons_spinPhase L b))) d) =
       2 * ons_maskPhaseBucketE L x omega a b forbidden e n +
         ons_maskPhaseBucketN L x omega a b forbidden e n := by
-  let M := ons_maskMatrix forbidden (ons_KWmatPhase L x omega
-    (ons_spinPhase L a) (ons_spinPhase L b))
-  let P : (Fin (n + 1) → ons_Dart L) → Prop := fun d => ∃ i, d i = e
-  let Q : (Fin (n + 1) → ons_Dart L) → Prop := fun d =>
-    ∃ j, d j = ons_dartRev L e
-  have hsplit := ons_sum_split_by_two P Q (fun d => ons_loopWeight M d)
-  have hboth := ons_loopSum_spinPhase_mask_both_zero
-    n x omega homega a b forbidden hforbidden e
-  have hsymm := ons_loopSum_spinPhase_mask_symm
-    (L := L) (n := n + 1) x omega homega a b
-    forbidden hforbidden e
-  have hset :
-      Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
-        (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e) =
-      Finset.univ.filter (fun d : Fin (n + 1) → ons_Dart L =>
-        ¬ (∃ i, d i = e) ∧ ∃ j, d j = ons_dartRev L e) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact and_comm
-  rw [hset] at hsymm
-  simp only [P, Q, M] at hsplit
   unfold ons_maskPhaseBucketE ons_maskPhaseBucketN
-  linear_combination hsplit + hboth - hsymm
+  exact ons_loopSum_two_bucket_of
+    (ons_maskMatrix forbidden
+      (ons_KWmatPhase L x omega (ons_spinPhase L a) (ons_spinPhase L b))) e
+    (ons_loopSum_spinPhase_mask_both_zero n x omega homega a b forbidden hforbidden e)
+    (ons_loopSum_spinPhase_mask_symm (L := L) (n := n + 1) x omega homega a b
+      forbidden hforbidden e)
 
 lemma ons_KWmatPhase_det_eq_two_bucket_exp
     {L : ℕ} [NeZero L] [Fact (2 < L)]
@@ -184,6 +185,16 @@ lemma ons_KWmatPhase_det_eq_two_bucket_exp
   exact congrArg (· / ((n : ℂ) + 1))
     (ons_KWmatPhase_loopSum_two_bucket x omega homega a b e)
 
+/-- If `E n / (n + 1)` and `N n / (n + 1)` are summable over `n : ℕ`, then the series of
+`(2 * E n + N n) / (n + 1)` equals `2 * ∑' n, E n / (n + 1) + ∑' n, N n / (n + 1)`. -/
+private lemma ons_tsum_two_mul_add_div (E N : ℕ → ℂ)
+    (hE : Summable fun n : ℕ => E n / ((n : ℂ) + 1))
+    (hN : Summable fun n : ℕ => N n / ((n : ℂ) + 1)) :
+    ∑' n : ℕ, (2 * E n + N n) / ((n : ℂ) + 1) =
+      2 * (∑' n : ℕ, E n / ((n : ℂ) + 1)) + ∑' n : ℕ, N n / ((n : ℂ) + 1) := by
+  rw [← tsum_mul_left, ← (hE.mul_left 2).tsum_add hN]
+  exact tsum_congr fun n => by ring
+
 lemma ons_KWmatPhase_det_eq_A_mul_bucket
     {L : ℕ} [NeZero L] [Fact (2 < L)]
     (x omega : ℂ) (homega : omega ^ 2 = Complex.I)
@@ -201,33 +212,12 @@ lemma ons_KWmatPhase_det_eq_A_mul_bucket
         ons_phaseBucketN L x omega a b e n / ((n : ℂ) + 1)) *
       Complex.exp (-2 * ∑' n : ℕ,
         ons_phaseBucketE L x omega a b e n / ((n : ℂ) + 1)) := by
-  have hsplit :
-      (∑' n : ℕ, (2 * ons_phaseBucketE L x omega a b e n +
-        ons_phaseBucketN L x omega a b e n) / ((n : ℂ) + 1)) =
-      2 * (∑' n : ℕ,
-        ons_phaseBucketE L x omega a b e n / ((n : ℂ) + 1)) +
-      (∑' n : ℕ,
-        ons_phaseBucketN L x omega a b e n / ((n : ℂ) + 1)) := by
-    have heq : (fun n : ℕ =>
-        (2 * ons_phaseBucketE L x omega a b e n +
-          ons_phaseBucketN L x omega a b e n) / ((n : ℂ) + 1)) =
-        (fun n : ℕ => 2 *
-          (ons_phaseBucketE L x omega a b e n / ((n : ℂ) + 1)) +
-          ons_phaseBucketN L x omega a b e n / ((n : ℂ) + 1)) := by
-      funext n
-      ring
-    rw [heq, (hB.mul_left 2).tsum_add hN, tsum_mul_left]
   rw [ons_KWmatPhase_det_eq_two_bucket_exp x omega homega a b e hspec,
-    hsplit]
-  rw [show -(2 * (∑' n : ℕ,
-        ons_phaseBucketE L x omega a b e n / ((n : ℂ) + 1)) +
-      (∑' n : ℕ,
-        ons_phaseBucketN L x omega a b e n / ((n : ℂ) + 1))) =
-      (-(∑' n : ℕ,
-        ons_phaseBucketN L x omega a b e n / ((n : ℂ) + 1))) +
-      (-2 * ∑' n : ℕ,
-        ons_phaseBucketE L x omega a b e n / ((n : ℂ) + 1)) by ring,
-    Complex.exp_add]
+    ons_tsum_two_mul_add_div (ons_phaseBucketE L x omega a b e)
+      (ons_phaseBucketN L x omega a b e) hB hN,
+    ← Complex.exp_add]
+  congr 1
+  ring
 
 lemma ons_phaseBucketSeries_eq_geometric
     {L : ℕ} [NeZero L] [Fact (2 < L)]
@@ -417,36 +407,15 @@ lemma ons_spinWalkRoot_factor_firstReturn_small
           (L := L) (n := n) (x : ℂ) ons_turnRoot
           ons_turnRoot_sq a b e)
     rw [tsum_congr (fun n : ℕ =>
-      congrArg (· / ((n : ℂ) + 1)) (hterm n))]
-    have heq : (fun n : ℕ =>
-        (2 * ons_phaseBucketE L (x : ℂ) ons_turnRoot a b e n +
-          ons_phaseBucketN L (x : ℂ) ons_turnRoot a b e n) /
-            ((n : ℂ) + 1)) =
-        (fun n : ℕ => 2 *
-          (ons_phaseBucketE L (x : ℂ) ons_turnRoot a b e n /
-            ((n : ℂ) + 1)) +
-          ons_phaseBucketN L (x : ℂ) ons_turnRoot a b e n /
-            ((n : ℂ) + 1)) := by
-      funext n
-      ring
-    rw [heq, (hB.mul_left 2).tsum_add hN, tsum_mul_left]
-  rw [ons_spinWalkRoot, ons_detWalkRoot, hseries]
-  rw [show -(2 * (∑' n : ℕ,
-        ons_phaseBucketE L (x : ℂ) ons_turnRoot a b e n /
-          ((n : ℂ) + 1)) +
-      (∑' n : ℕ,
-        ons_phaseBucketN L (x : ℂ) ons_turnRoot a b e n /
-          ((n : ℂ) + 1))) / 2 =
-      (-(∑' n : ℕ,
-        ons_phaseBucketN L (x : ℂ) ons_turnRoot a b e n /
-          ((n : ℂ) + 1)) / 2) +
-      (-(∑' n : ℕ,
-        ons_phaseBucketE L (x : ℂ) ons_turnRoot a b e n /
-          ((n : ℂ) + 1))) by ring,
-    Complex.exp_add]
-  rw [ons_hlam_spinPhase_firstReturn
-    (x : ℂ) ons_turnRoot a b e hfirst.1 hfirst.2]
-  rfl
+      congrArg (· / ((n : ℂ) + 1)) (hterm n)),
+      ons_tsum_two_mul_add_div (ons_phaseBucketE L (x : ℂ) ons_turnRoot a b e)
+        (ons_phaseBucketN L (x : ℂ) ons_turnRoot a b e) hB hN]
+  rw [ons_spinWalkRoot, ons_detWalkRoot, hseries, ons_phaseAvoidRoot,
+    ← ons_hlam_spinPhase_firstReturn
+      (x : ℂ) ons_turnRoot a b e hfirst.1 hfirst.2,
+    ← Complex.exp_add]
+  congr 1
+  ring
 
 lemma ons_summable_phaseBucketN_Sherman_small
     (L : ℕ) [NeZero L] [Fact (2 < L)]
@@ -528,19 +497,10 @@ lemma ons_detWalkRoot_mask_delete_pair
     rw [tsum_congr (fun n : ℕ => congrArg (· / ((n : ℂ) + 1))
       (ons_KWmatPhase_mask_loopSum_two_bucket
         (L := L) (n := n) (x : ℂ) ons_turnRoot ons_turnRoot_sq
-        a b forbidden hforbidden e))]
-    have heq : (fun n : ℕ =>
-        (2 * ons_maskPhaseBucketE L (x : ℂ) ons_turnRoot a b forbidden e n +
-          ons_maskPhaseBucketN L (x : ℂ) ons_turnRoot a b forbidden e n) /
-            ((n : ℂ) + 1)) =
-        (fun n : ℕ => 2 *
-          (ons_maskPhaseBucketE L (x : ℂ) ons_turnRoot a b forbidden e n /
-            ((n : ℂ) + 1)) +
-          ons_maskPhaseBucketN L (x : ℂ) ons_turnRoot a b forbidden e n /
-            ((n : ℂ) + 1)) := by
-      funext n
-      ring
-    rw [heq, (hB.mul_left 2).tsum_add hN, tsum_mul_left]
+        a b forbidden hforbidden e)),
+      ons_tsum_two_mul_add_div
+        (ons_maskPhaseBucketE L (x : ℂ) ons_turnRoot a b forbidden e)
+        (ons_maskPhaseBucketN L (x : ℂ) ons_turnRoot a b forbidden e) hB hN]
   have hlam :
       Complex.exp (-(∑' n : ℕ,
         ons_maskPhaseBucketE L (x : ℂ) ons_turnRoot a b forbidden e n /
@@ -596,20 +556,9 @@ lemma ons_detWalkRoot_mask_delete_pair
     ons_detWalkRoot (ons_maskMatrix (pair ∪ forbidden) M) *
       (1 - ∑' s, ons_firstReturnWeight MF e (ons_dartRev L e) s)
   simp only [ons_loopWeight] at hseries
-  rw [hseries]
-  rw [show -(2 * (∑' n : ℕ,
-        ons_maskPhaseBucketE L (x : ℂ) ons_turnRoot a b forbidden e n /
-          ((n : ℂ) + 1)) +
-      (∑' n : ℕ,
-        ons_maskPhaseBucketN L (x : ℂ) ons_turnRoot a b forbidden e n /
-          ((n : ℂ) + 1))) / 2 =
-      (-(∑' n : ℕ,
-        ons_maskPhaseBucketN L (x : ℂ) ons_turnRoot a b forbidden e n /
-          ((n : ℂ) + 1)) / 2) +
-      (-(∑' n : ℕ,
-        ons_maskPhaseBucketE L (x : ℂ) ons_turnRoot a b forbidden e n /
-          ((n : ℂ) + 1))) by ring,
-    Complex.exp_add, hNroot, hlam]
+  rw [hseries, ← hNroot, ← hlam, ← Complex.exp_add]
+  congr 1
+  ring
 
 /-! ## D. Elimination of darts -/
 
