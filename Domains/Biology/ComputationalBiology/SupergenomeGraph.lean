@@ -27,23 +27,27 @@ at a specified color. Path decompositions include singleton visits but exclude a
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.SupergenomeGraph
+namespace Domains.Biology.ComputationalBiology.SupergenomeGraph
 
 open Cslib.Bioinformatics.Alignment.Supergenome
 
 variable {n : ℕ} {width : Fin n → ℕ} (A : Assembly width)
 
-/-- `projection A b` is the set of row identifiers `r` in assembly `A` with `A.block r = b`.
-The union of the physical positions covered by those rows is `support A b`. -/
+/-- For an assembly $G$ and block $B$, the set of row identifiers in $G$ labelled by $B$.
+This is the row set before taking the positional union in Gärtner et al. (2018), immediately
+before Definition 1. -/
 def projection (b : Fin n) : Set (Fin A.rows) := {r | A.block r = b}
 
-/-- The physical positions covered by the projected intervals of `b` in `A`. -/
+/-- For an assembly $G$ and block $B$, the set of contig-position pairs covered by at least
+one row of $B$ in $G$, ignoring strand. This is the positional union defining the projection
+in Gärtner et al. (2018), immediately before Definition 1. -/
 def support (b : Fin n) : Set A.Position :=
   {p | ∃ r ∈ projection A b, A.Covers r p.1 p.2}
 
 /-- A finite multiple alignment is a supergenome exactly when, in each assembly, every physical
 position belongs to a block support, distinct blocks have disjoint supports, and each block
-projection has at most one row. Irredundancy is about positions, not just row identifiers. -/
+projection has at most one row. Irredundancy is about positions, not just row identifiers.
+Source: Gärtner et al. (2018), Definitions 1 and 2, in the finite row-and-support model. -/
 theorem isSupergenome_iff {g : ℕ} (M : MultipleAlignment g n) :
     M.IsSupergenome ↔ ∀ G, let A := M.assembly G
       (∀ p : A.Position, ∃ b, p ∈ support A b) ∧
@@ -79,12 +83,17 @@ theorem isSupergenome_iff {g : ℕ} (M : MultipleAlignment g n) :
     · intro r s he
       exact single (A.block s) he rfl
 
-/-- Blocks that have at least one projected interval on contig `c` of assembly `A`. -/
+/-- For a contig $c$ in assembly $G$, the set of blocks with at least one row on $c$.
+This set records the blocks visiting a fixed contig in the setting of Gärtner et al. (2018),
+Lemma 1. -/
 def blocksOn (c : Fin A.contigs) : Set (Fin n) :=
   {b | ∃ r ∈ projection A b, A.contig r = c}
 
-/-- `BlockBefore A b d` holds when a row `r` of block `b` and a row `s` of block `d` lie on the
-same contig of `A`, with `A.start r < A.start s` and `A.stop r < A.stop s`. -/
+/-- In an assembly $G$, block $B$ is before block $D$ if there are rows $r$ of $B$ and $s$ of
+$D$ on the same contig such that $r$ starts strictly before $s$ and its exclusive end is
+strictly before the exclusive end of $s$.
+This lifts the strict two-endpoint order before Lemma 1 of Gärtner et al. (2018) to blocks by
+choosing row witnesses. -/
 def BlockBefore (b d : Fin n) : Prop :=
   ∃ r ∈ projection A b, ∃ s ∈ projection A d, A.Before r s
 
@@ -103,7 +112,7 @@ private theorem before_trans (one : Function.Injective A.block) {a b d : Fin n}
 
 /-- In a complete, irredundant assembly with at most one row per block, the physical block
 order on the blocks visiting any fixed contig is irreflexive, transitive and total on
-unequal pairs. -/
+unequal pairs. Source: Gärtner et al. (2018), Lemma 1(ii), in block form. -/
 theorem strictTotalOrderOnContig (h : A.Valid) (c : Fin A.contigs) :
     (∀ b : blocksOn A c, ¬ BlockBefore A b b) ∧
     (∀ a b d : blocksOn A c, BlockBefore A a b → BlockBefore A b d → BlockBefore A a d) ∧
@@ -137,7 +146,8 @@ private theorem out_unique (h : A.Valid) {a b d : Fin n} (ea : A.Edge d a) (eb :
 
 open Classical in
 /-- In a complete, irredundant assembly with at most one row per block, every block (even an
-absent block) has at most one incoming and at most one outgoing edge of this color. -/
+absent block) has at most one incoming and at most one outgoing edge of this color.
+Source: Gärtner et al. (2018), Lemma 1(iii), in block form. -/
 theorem colorDegreeBounds (h : A.Valid) (b : Fin n) :
     (Finset.univ.filter fun d ↦ A.Edge d b).card ≤ 1 ∧
     (Finset.univ.filter fun d ↦ A.Edge b d).card ≤ 1 := by
@@ -147,9 +157,10 @@ theorem colorDegreeBounds (h : A.Valid) (b : Fin n) :
   · exact Finset.card_le_one.mpr fun _ hx _ hy ↦
       out_unique A h (Finset.mem_filter.mp hx).2 (Finset.mem_filter.mp hy).2
 
-/-- In a complete, irredundant assembly with at most one row per block, if `a ≠ d` and `b`
-is adjacent in this color to both `a` and `d`, then `b` lies strictly between `a` and `d`
-in the physical block order, in one of the two orientations. -/
+/-- In a complete, irredundant assembly with at most one row per block, if a block $B$ is
+adjacent in this color to two distinct blocks $A$ and $D$, then $B$ lies strictly between
+$A$ and $D$ in the physical block order, in one of the two orientations.
+Source: Gärtner et al. (2018), Lemma 1(iv), in block form. -/
 theorem betweenOfAdjacent (h : A.Valid) {a b d : Fin n} (hne : a ≠ d)
     (ha : A.Edge a b ∨ A.Edge b a) (hd : A.Edge d b ∨ A.Edge b d) :
     (BlockBefore A a b ∧ BlockBefore A b d) ∨ (BlockBefore A d b ∧ BlockBefore A b a) := by
@@ -160,7 +171,9 @@ theorem betweenOfAdjacent (h : A.Valid) {a b d : Fin n} (hne : a ≠ d)
   · exact (hne (out_unique A h ha hd)).elim
 
 /-- If an assembly has at most one row per block, there is no nonempty directed walk of its
-color from any block back to itself. Neither completeness nor irredundancy is needed here. -/
+color from any block back to itself. Neither completeness nor irredundancy is needed here.
+Derived here from the physical interval order and the edges of Gärtner et al. (2018),
+Definition 5; the weaker hypothesis is not the hypothesis of their Lemma 1. -/
 theorem colorAcyclic (one : Function.Injective A.block) (b : Fin n) :
     ¬ Relation.TransGen A.Edge b b := by
   have inc {x y : Fin n} (walk : Relation.TransGen A.Edge x y) : BlockBefore A x y := by
@@ -172,7 +185,9 @@ theorem colorAcyclic (one : Function.Injective A.block) (b : Fin n) :
 /-- For a supergenome and a fixed assembly, the visited blocks are in bijection with ranks on
 its contigs, identifying every row's rank with its block. A contig has ranks exactly when it
 has positive physical length. On *all* blocks, including absent ones, an edge of this color
-exists exactly between the images of successive ranks on one contig. -/
+exists exactly between the images of successive ranks on one contig.
+Source: Gärtner et al. (2018), the path observation following Definition 5; the finite-rank
+formulation and the zero-length convention are made explicit here. -/
 theorem colorPathDecomposition {g : ℕ} {M : MultipleAlignment g n}
     (h : M.IsSupergenome) (G : Fin g) :
     let A := M.assembly G
@@ -200,13 +215,16 @@ theorem colorPathDecomposition {g : ℕ} {M : MultipleAlignment g n}
   · rintro ⟨c,i,j,rfl,rfl,k⟩
     exact (A.edge_pathVertices_iff (h G) ⟨c,i⟩ ⟨c,j⟩).mpr ⟨rfl,k⟩
 
-/-- A coordinate order, specified by a permutation giving the rank of each block of `M`,
-respects betweenness if for every assembly and distinct `a,d` adjacent to `b` in its color,
-the rank of `b` lies strictly between their ranks in either orientation. -/
+/-- A coordinate order, specified by a permutation giving the rank of each block of a multiple
+alignment, respects betweenness if, in every assembly, whenever a block $B$ is adjacent in
+that color to two distinct blocks $A$ and $D$, the rank of $B$ lies strictly between the
+ranks of $A$ and $D$ in either orientation.
+This is a local condition on same-colour neighbours in the graph of Gärtner et al. (2018),
+Definition 5; Definition 3 describes physical betweenness of intervals, not just neighbours. -/
 def RespectsBetweenness {g : ℕ} (M : MultipleAlignment g n) (rank : Equiv.Perm (Fin n)) : Prop :=
   ∀ (G : Fin g) (a b d : Fin n), a ≠ d →
     ((M.assembly G).Edge a b ∨ (M.assembly G).Edge b a) →
     ((M.assembly G).Edge d b ∨ (M.assembly G).Edge b d) →
     (rank a < rank b ∧ rank b < rank d) ∨ (rank d < rank b ∧ rank b < rank a)
 
-end Domains.Biology.Bioinformatics.SupergenomeGraph
+end Domains.Biology.ComputationalBiology.SupergenomeGraph
