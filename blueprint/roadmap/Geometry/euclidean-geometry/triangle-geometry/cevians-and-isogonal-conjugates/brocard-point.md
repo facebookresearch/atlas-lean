@@ -12,19 +12,7 @@ $$
 \cot \omega = \cot \alpha + \cot \beta + \cot \gamma.
 $$
 
-The Wikipedia article labels the vertices counterclockwise; with unoriented angles and an interior point the condition is invariant under reflection, so the statement holds for either orientation. Applied to the ordering $A$, $C$, $B$ it gives the second Brocard point, with $\angle QAC = \angle QCB = \angle QBA$, and the same angle $\omega$, since the right-hand side of the formula is symmetric. For an equilateral triangle both Brocard points are the center and $\omega = \pi/6$.
-
-## Proof sketch
-
-Johnson proves existence and uniqueness by showing that such a point lies on three circles, each through two vertices and tangent to a side at one of them, which meet in a single interior point (§433), and derives the formula for $\cot \omega$ from the feet of the perpendiculars to a side (§434). The tangent–chord angle theorem behind the first step is a Mathlib result, in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
-
-## Depends on
-
-None among the graph's pages: the statement uses only the triangle and unoriented angles, which it defines, and the interior of the triangle, which it names.
-
-## Proof depends on
-
-None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
+For either orientation of the triangle there is also exactly one interior point $Q$ with $\angle QAC=\angle QCB=\angle QBA$; this common angle is $\omega$. If $a=b=c$, then $P=Q$ is the centroid of $ABC$ and $\omega=\pi/6$.
 
 ## Sources
 
