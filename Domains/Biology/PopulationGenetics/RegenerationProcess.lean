@@ -78,24 +78,26 @@ stated here.
 
 namespace Domains.Biology.PopulationGenetics.RegenerationProcess
 
-/-- **Net flow of the regeneration process.** For rates `w u v : ℝ` and class frequencies
-`x : ℕ → ℝ`, the net flow into class `0` is `v ∑_{j ≥ 1} x_j - w x_0`, into class `1` it is
-`w x_0 - (u + v) x_1`, and into class `i + 2` it is `u x_{i+1} - (u + v) x_{i+2}`, with the sum
-`∑_{j ≥ 1} x_j` read as `0` when the series does not converge.
+/-- **Net flow of the regeneration process.** For real rates $w$, $u$, $v$ and class
+frequencies $x : \mathbb{N} \to \mathbb{R}$, the net flow into class $0$ is
+$v \sum_{j \ge 1} x_j - w x_0$, into class $1$ it is $w x_0 - (u + v) x_1$, and into class
+$i + 2$ it is $u x_{i+1} - (u + v) x_{i+2}$, with the sum $\sum_{j \ge 1} x_j$ read as $0$ when
+the series does not converge absolutely.
 
 Source: introduced here, for the regeneration process of A. H. Knoll and M. A. Nowak, *The
 timetable of evolution*, Sci. Adv. 3 (2017) e1603076 (Fig. 3 and its legend), with the wild type
-as class `0`, the starting sequence as class `1`, and a destroyed search returning to class `0`,
+as class $0$, the starting sequence as class $1$, and a destroyed search returning to class $0$,
 the reading under which the frequencies stated there form a steady state; it is stated there in
-words, with `k` steps to a target class: the starting condition is generated at rate `w`, each
-step occurs at rate `u`, and inactivating mutations at rate `v` destroy the search. -/
+words, with $k$ steps to a target class: the starting condition is generated at rate $w$, each
+step occurs at rate $u$, and inactivating mutations at rate $v$ destroy the search. -/
 noncomputable def netFlow (w u v : ℝ) (x : ℕ → ℝ) : ℕ → ℝ
   | 0 => v * ∑' j, x (j + 1) - w * x 0
   | 1 => w * x 0 - (u + v) * x 1
   | i + 2 => u * x (i + 1) - (u + v) * x (i + 2)
 
-/-- **Steady state of the regeneration process.** For rates `w u v : ℝ`, class frequencies
-`x : ℕ → ℝ` form a steady state when `netFlow w u v x i = 0` for every class `i`.
+/-- **Steady state of the regeneration process.** For real rates $w$, $u$, $v$, class
+frequencies $x : \mathbb{N} \to \mathbb{R}$ form a steady state when the net flow
+`netFlow w u v x i` into every class $i$ is $0$.
 
 Source: introduced here, for the steady state of the regeneration process of A. H. Knoll and
 M. A. Nowak, *The timetable of evolution*, Sci. Adv. 3 (2017) e1603076 (Fig. 3, legend: "At
@@ -103,10 +105,10 @@ steady state and assuming neutrality"), which is stated there without equations.
 def IsSteadyState (w u v : ℝ) (x : ℕ → ℝ) : Prop :=
   ∀ i, netFlow w u v x i = 0
 
-/-- **Steady-state frequencies of the regeneration process.** For rates `w u v : ℝ`,
-`steadyState w u v 0 = v / (v + w)` and, for `i ≥ 1`,
-`steadyState w u v i = (w / u) (v / (v + w)) (u / (v + u))^i`, with a quotient by `0` read
-as `0`.
+/-- **Steady-state frequencies of the regeneration process.** For real rates $w$, $u$, $v$,
+`steadyState w u v` is the sequence $(x_i)_{i \ge 0}$ with $x_0 = \frac{v}{v + w}$ and,
+for $i \ge 1$, $x_i = \frac{w}{u} \cdot \frac{v}{v + w} \cdot \left(\frac{u}{v + u}\right)^i$,
+with a quotient by $0$ read as $0$.
 
 Source: introduced here, for the steady-state frequencies of A. H. Knoll and M. A. Nowak, *The
 timetable of evolution*, Sci. Adv. 3 (2017) e1603076 (Fig. 3, legend: "x₀ = v/(v + w) and
