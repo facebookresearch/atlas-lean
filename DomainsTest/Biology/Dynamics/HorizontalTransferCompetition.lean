@@ -18,7 +18,8 @@ import Mathlib.Tactic.NormNum
 A two-trait instance on `Bool` with unit growth rates and competition satisfies the hypotheses of
 the three theorems, and, with symmetric transfer, every point of the open segment
 `n^x + n^y = 1` is an interior equilibrium: the infinite alternative of `interior_equilibria`
-occurs.
+occurs. With frequency-dependent transfer and unequal growth rates the interior equilibria form an
+arc that does not lie on a line.
 -/
 
 @[expose] public section
@@ -74,5 +75,43 @@ example (τ : Bool → Bool → ℝ) :
   rw [(dulac_divergence (r := fun _ : Bool => (1 : ℝ)) (C := fun _ _ => 1) (τ := τ) (x := true)
     (y := false) one_pos one_pos (by norm_num) one_pos one_pos).1]
   norm_num
+
+/-- The frequency-dependent instance with `r(x) = 1`, `r(y) = 2`, unit competition and net transfer
+rate `α(x, y) = 1`. -/
+noncomputable abbrev arcField : (Fin 2 → ℝ) → Fin 2 → ℝ :=
+  field (fun b : Bool => if b then 1 else 2) (fun _ _ => 1)
+    (fun a b : Bool => if a && !b then 1 else 0) 0 1 true false
+
+/-- Every state `(s (2 - s), s (s - 1))` with `1 < s < 2` is an interior equilibrium of the
+frequency-dependent instance. -/
+theorem arcField_eq_zero {s : ℝ} (hs1 : 1 < s) (hs2 : s < 2) :
+    0 < s * (2 - s) ∧ 0 < s * (s - 1) ∧ arcField ![s * (2 - s), s * (s - 1)] = 0 := by
+  have hs0 : s ≠ 0 := by positivity
+  refine ⟨by nlinarith, by nlinarith, ?_⟩
+  have hsum : s * (2 - s) + s * (s - 1) = s := by ring
+  funext i
+  fin_cases i
+  · simp only [arcField, field, Matrix.cons_val_zero, Matrix.cons_val_one, hsum, Pi.zero_apply]
+    apply mul_eq_zero_of_left
+    norm_num
+    field_simp
+    ring
+  · simp only [arcField, field, Matrix.cons_val_zero, Matrix.cons_val_one, hsum, Pi.zero_apply]
+    apply mul_eq_zero_of_left
+    norm_num
+    field_simp
+    ring
+
+/-- These interior equilibria do not lie on a line: no nonzero `(a, b)` and `c` have
+`a n^x + b n^y = c` at all of them. -/
+example : ¬ ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
+    ∀ s ∈ Set.Ioo (1 : ℝ) 2, a * (s * (2 - s)) + b * (s * (s - 1)) = c := by
+  rintro ⟨a, b, c, hab, h⟩
+  have h1 := h (5 / 4) ⟨by norm_num, by norm_num⟩
+  have h2 := h (3 / 2) ⟨by norm_num, by norm_num⟩
+  have h3 := h (7 / 4) ⟨by norm_num, by norm_num⟩
+  have hb : b = 0 := by linarith
+  have ha : a = 0 := by linarith
+  exact hab.elim (fun h => h ha) (fun h => h hb)
 
 end DomainsTest.Biology.Dynamics.HorizontalTransferCompetition

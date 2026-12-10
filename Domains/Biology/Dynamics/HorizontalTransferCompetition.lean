@@ -71,10 +71,14 @@ equilibria with their Jacobians, and the bounds on the number of interior equili
   a root of a polynomial of degree at most $3$, $2$ or $1$. That polynomial can vanish
   identically, and then every $p \in (0, 1)$ gives an interior equilibrium: for $r(x) = r(y)$,
   a constant kernel $C$ and $\tau(x,y) = \tau(y,x)$, every point of the open segment
-  $n^x + n^y = r(x)/C(x,x)$ is one. The source mentions a line of fixed points only for
-  density-dependent transfer; `interior_equilibria` states the alternative for every form.
+  $n^x + n^y = r(x)/C(x,x)$ is one, whatever the form of transfer. For each form the source
+  allows a line of fixed points instead of the bound; for frequency-dependent transfer the
+  infinite set of interior equilibria need not lie on a line, and `interior_equilibria` states
+  the alternative of infinitely many equilibria.
 * Not stated here: the absence of cycles in the open quadrant, which the source deduces from the
-  Dulac identity by the Bendixson–Dulac theorem; the possible phase portraits (Proposition 4.5);
+  Dulac identity by the Bendixson–Dulac theorem; the instability of the origin and the stability
+  of the boundary equilibria across the axes, which the source reads off the signs of the
+  eigenvalues; the possible phase portraits (Proposition 4.5);
   the convergence of the stochastic process to the system (Proposition 4.1); the invasion
   probability; and the trait substitution sequence (Theorem 5.1).
 
@@ -282,8 +286,8 @@ private theorem vec_eq_zero_iff {z : Fin 2 → ℝ} : z = 0 ↔ z 0 = 0 ∧ z 1 
   · rintro rfl; simp
   · rintro ⟨h0, h1⟩; funext i; fin_cases i <;> simp [h0, h1]
 
-/-- **Boundary equilibria and their Jacobians.** Let $\mathcal X$ be a type of traits,
-$x, y \in \mathcal X$, $r$, $C$, $\tau$, $\beta$, $\mu$ as in `field`, with
+/-- **Boundary equilibria and the partial derivatives of the field there.** Let $\mathcal X$ be a
+type of traits, $x, y \in \mathcal X$, $r$, $C$, $\tau$, $\beta$, $\mu$ as in `field`, with
 $r(x), r(y), C(x,x), C(y,y) > 0$, $\beta, \mu \ge 0$ and $\beta + \mu > 0$. Let
 $\bar n^x = r(x)/C(x,x)$, $\bar n^y = r(y)/C(y,y)$, and let
 $S(y;x) = r(y) - C(y,x) r(x)/C(x,x) + \alpha(y,x) r(x)/(\beta C(x,x) + \mu r(x))$ be the invasion
@@ -670,8 +674,9 @@ $n^x, n^y > 0$. Then:
 
 Source: S. Billiard, P. Collet, R. Ferrière, S. Méléard and V. C. Tran, *Stochastic dynamics for
 adaptation and evolution of microorganisms*, European Congress of Mathematics (2018) 525–550,
-Proposition 4.4 of arXiv:1610.00983v2, there with the alternative of infinitely many equilibria
-only for density-dependent transfer. -/
+Proposition 4.4 of arXiv:1610.00983v2, there with the alternative of a line of fixed points for
+each form of transfer; for frequency-dependent transfer the set of interior equilibria can be
+infinite without lying on a line. -/
 theorem interior_equilibria (hrx : 0 < r x) (hry : 0 < r y) (hCxx : 0 < C x x)
     (hCxy : 0 < C x y) (hCyx : 0 < C y x) (hCyy : 0 < C y y) (hβ : 0 ≤ β) (hμ : 0 ≤ μ)
     (hβμ : 0 < β + μ) :
