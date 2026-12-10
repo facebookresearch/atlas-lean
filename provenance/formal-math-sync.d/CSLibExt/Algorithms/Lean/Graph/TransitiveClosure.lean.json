@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/TransitiveClosure.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd9477b1f9580c2546d7f6054a00f9c2cdf8742fbf6a67a92735e984ba25c795", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — factor pivot bound and chain-tail split in TransitiveClosure (quality pass); no statement or docstring changes.", "upstream_sha256": "a87f1242fd2426a9f300ad6dde2a592571eed10ecae56f88f107c4f228fa693b"}
+  ]
+}
