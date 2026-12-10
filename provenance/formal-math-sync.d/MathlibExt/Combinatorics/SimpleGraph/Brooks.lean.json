@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/Brooks.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2aaeb60d612689f8e8c639ff7afbcc7edf3f451282dca2e318c4ebdf9db0990a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proof refactor — factor out closure and crossing-edge arguments in Brooks (quality pass); no statement or docstring changes.", "upstream_commit": "941a7418dd21e004a04f37fd70b54bf558b5920f", "upstream_sha256": "c3b22058159cb505a3562228fba001cf63f539b9ae97620b31e09b59b87271a3"}
+  ]
+}
