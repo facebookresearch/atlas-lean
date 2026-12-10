@@ -34,8 +34,8 @@ finite-dimensional real or complex spaces (chapter assumptions, p. 227). Arbitra
 dimensions, including zero, with a given finite expansion are derived here.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, §6C, definition 6.68,
-p. 221 (https://linear.axler.net/LADR4e.pdf), for the characterization of the pseudoinverse
-value by the kernel complement and the projection onto the range. -/
+p. 221 (https://linear.axler.net/LADR4e.pdf), for the pseudoinverse $T^\dagger$. That, for
+finite-dimensional $E$, the two conditions above say exactly $x=T^\dagger w$ is derived here. -/
 theorem pseudoinverse_singular_expansion_iff {𝕜 E F ι : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
     [Fintype ι] (T : E →ₗ[𝕜] F) {s : ι → ℝ} (hs : ∀ i, 0 < s i) {e : ι → E} {f : ι → F}
