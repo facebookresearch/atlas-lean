@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `OWR-12182-002`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-12182-002`), CC BY 4.0.
 # The variance conjecture for log-concave random vectors
 
 Convex Geometry and its Applications (2013), Oberwolfach Reports, DOI 10.4171/owr/2012/59, pp.

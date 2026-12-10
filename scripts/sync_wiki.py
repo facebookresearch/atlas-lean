@@ -84,7 +84,7 @@ reported for an editor to place; if the page has raw HTML or a code fence, it is
 left out and reported as an error. A folder the wiki has keeps its layout and each
 topic its folder (see kept_layout), and a folder page split into parts lists what
 its parts list when both pages are simple; any other part list is reported. A
-card (docs/cards.md) holds only the statements its editors placed in it: a new
+card (docs/graph/cards.md) holds only the statements its editors placed in it: a new
 page that would land in a card or in a folder below one goes in the card's
 parent folder, and the run lists it as unassigned; no new page takes the name
 of a folder or an address the card move ledger records. Each edit is checked
@@ -95,8 +95,8 @@ extensions and read as a browser builds it. An edit that would lose a link, move
 a heading or its id, or show its new link elsewhere or not at all is left out
 and reported too, and a page keeps its line ends and bytes.
 
-declarations --base REV is the run a graph pull request or a graph-sync batch makes (docs/BLUEPRINT.md, Maintaining
-articles), scoped to its own declarations: those its Lean changes since
+declarations --base REV is the run a graph pull request or a graph-sync batch makes (docs/graph/maintaining.md),
+scoped to its own declarations: those its Lean changes since
 commit REV add, document, make public or undeprecate (see scoped_plan). Both sides are read with the working tree's
 tools and taxonomy, so that only the Lean's changes count. It writes only what they need: a page for each of them that
 has none, laid out as above but with none of the parts generate_wiki splits a folder into in a folder it makes (see
@@ -181,7 +181,7 @@ DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 STATE = wiki.ROOT / "scripts" / "wiki-sync.json"
 # The site's build configuration, whose Markdown extensions a folder page is rendered with to check an edit.
-SITE = wiki.ROOT / "mkdocs.yml"
+SITE = wiki.ROOT / "website" / "mkdocs.yml"
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n\n?", re.S)
 SECTION = re.compile(r"(?m)^## (.+)$")
@@ -1572,7 +1572,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         print(f"error: {len(stray)} roadmap pages have no annotation row in {LINKS.relative_to(wiki.ROOT)}",
               file=sys.stderr)
         return 1
-    index = index_project(wiki.ROOT, exclude_roots=("v1", "Atlas"))
+    index = index_project(wiki.ROOT, exclude_roots=("v1",))
     # With the index, a row an earlier sync wrote with a module and a name stands for a declaration too; no credit
     # overrides a held marker; and every kind a page records is one lean-facts takes.
     problems = (owner_problems(read_annotations(), index) + held_conflicts(read_annotations(), index)
@@ -1664,7 +1664,7 @@ def declaration_key(target) -> str | None:
 def held_name(annotation: dict) -> str | None:
     """The declaration an annotation holds back, from `"held"` under OWN: its page states the mathematics the
     declaration fails to (it is false, vacuous or mis-specified), or the declaration is private, so the page carries no
-    Lean link until the Lean is fixed and gets no second page from the declaration's docstring (see docs/BLUEPRINT.md)."""
+    Lean link until the Lean is fixed and gets no second page from the declaration's docstring (see docs/graph/maintaining.md)."""
     own = annotation.get("extensions", {}).get(OWN)
     held = own.get("held") if isinstance(own, dict) else None
     name = held.get("declaration") if isinstance(held, dict) else None
@@ -1692,7 +1692,7 @@ def duplicate_names(annotation: dict) -> list[str]:
     """The declarations of this project an annotation lists under `"duplicates"` in OWN, each once: those that state
     exactly the result of the declaration its row credits, which Lean states more than once. The page states it once:
     a listed declaration gets no page of its own, and the extraction counts a use of it as a use of the row's
-    declaration (see docs/BLUEPRINT.md). The list is no Lean link, so it credits nothing and names no second
+    declaration (see docs/graph/maintaining.md). The list is no Lean link, so it credits nothing and names no second
     declaration on the row; an entry that is no name is left out (see duplicate_markers): one that is no string, an
     empty one, and one holding a control character, a tab or a line feed say, or a lone surrogate, which no Lean name
     holds. A name may hold a space, quoted in «»."""
@@ -2343,7 +2343,7 @@ def kept_layout(folder: Path, created: dict[Path, str], flat: bool = False) -> t
 
 def retired_addresses() -> set[str]:
     """Every address the card move ledger (the frozen scripts/card-moves.jsonl and the fragments of
-    scripts/card-moves.d/, read as one logical ledger by scripts/card_moves.py; docs/cards.md) records as left: a
+    scripts/card-moves.d/, read as one logical ledger by scripts/card_moves.py; docs/graph/cards.md) records as left: a
     moved page's or folder's old path, a retired card's folder and a retired statement's page. Each leads to its
     article, or to what replaced it, through the ledger, so no new page takes it. A ledger that cannot be read is a
     ValueError, never one that retires nothing: a fragment that is no fragment, a row that is no JSON, or fragments
@@ -2717,7 +2717,7 @@ def stale_duplicates(keyed: list, index) -> list[str]:
     editor, as a run lists the pages whose declaration is gone: one naming a declaration the Lean index does not
     resolve (deleted, renamed, or declared in two modules), which counts for nothing, and one of a row whose own
     declaration it does not resolve, which counts for no page until the row is relinked. Neither stops a run: the Lean
-    changed, not the wiki (see docs/BLUEPRINT.md)."""
+    changed, not the wiki (see docs/graph/maintaining.md)."""
     found = []
     for key, a in keyed:
         for name in duplicate_names(a):
@@ -2826,7 +2826,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     twins, listing_problems = duplicate_markers(keyed)
     duplicate_problems = [text for _key, text in listing_problems]
     current = {declaration_key(target): target for target in targets if declaration_key(target)}
-    # A card holds only the statements its editors placed in it (docs/cards.md), and an address the move ledger
+    # A card holds only the statements its editors placed in it (docs/graph/cards.md), and an address the move ledger
     # records stays its article's for good.
     cards = {subject_path(a).parent for rows in files.values() for a in rows
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
@@ -3205,10 +3205,10 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release and the standalone developments.
-EXCLUDED = ("v1", "Atlas")
-# The graph's files outside blueprint/ (docs/BLUEPRINT.md, Graph rules), and the folders of them: the move ledger's
-# fragments, each of which a pull request adds (docs/cards.md#move-ledger).
+# What the Lean index leaves out (see run_declarations): the archived release.
+EXCLUDED = ("v1",)
+# The graph's files outside blueprint/ (docs/graph/rules.md), and the folders of them: the move ledger's
+# fragments, each of which a pull request adds (docs/graph/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
                "scripts/mathgraph-map.jsonl")
 GRAPH_FOLDERS = ("scripts/card-moves.d/",)
@@ -3845,8 +3845,9 @@ def read_by_sync(path: str) -> bool:
     """Whether a run reads the file at *path*, from the repository's root: the Lean (see lean_source), the wiki, the
     taxonomy, the card move ledger and its fragments, the baseline, and the site configuration, theme and hooks its
     renderer reads."""
-    return bool(lean_source(path) or path.startswith(("blueprint/", "theme/", "hooks/", *GRAPH_FOLDERS))
-                or path in GRAPH_FILES or path == "mkdocs.yml")
+    return bool(lean_source(path) or path.startswith(("blueprint/", "website/theme/", "website/hooks/",
+                                                      *GRAPH_FOLDERS))
+                or path in GRAPH_FILES or path == "website/mkdocs.yml")
 
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
@@ -3858,12 +3859,12 @@ def links_in_wiki(changed: list[str] = ()) -> list[str]:
     one could lead anywhere, and a write leave the repository."""
     libraries = [wiki.ROOT / library for library in wiki.LIBRARIES]
     fragments = wiki.ROOT / "scripts" / "card-moves.d"
+    theme, hooks = wiki.ROOT / "website" / "theme", wiki.ROOT / "website" / "hooks"
     inputs = (wiki.VAULT, wiki.ROADMAP, LINKS, STATE.parent, STATE, wiki.TAXONOMY,
-              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, wiki.ROOT / "theme", wiki.ROOT / "hooks",
+              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, theme, hooks,
               *libraries, *(wiki.ROOT / path for path in changed if read_by_sync(path)))
     found = [path for path in inputs if path.is_symlink() or path.exists() and os.path.realpath(path) != str(path)]
-    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, wiki.ROOT / "theme",
-                                                            wiki.ROOT / "hooks", *libraries)
+    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, theme, hooks, *libraries)
                if folder.is_dir() and folder not in found]
     while pending:
         folder, library = pending.pop()

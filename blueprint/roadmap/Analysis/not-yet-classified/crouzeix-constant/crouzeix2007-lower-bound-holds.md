@@ -1,23 +1,16 @@
 # Crouzeix2007 Lower Bound holds
 
-Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
-machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
-inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-Crouzeix2007LowerBound: Target: scalar polynomials, n x n complex matrices, all n > 0, Euclidean
-operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources prove
-||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all matrices); the
-2x2 nilpotent Jordan block with p(z)=z gives the classical lower bound 2, so 2 is admissible and
-least. Two independent proofs, expert verification including Crouzeix, and a machine-checked
-proof of a stronger (matrix-valued) statement; every registered target is a true inequality or
-equality under these results. Does not rest on the Lean proof: named experts including Crouzeix
-verified Jin's proof and an independent human proof exists. The formalization retains its
-partial-scope classification. Source: E. Lorist, F. L. Schwenninger, A solution to Crouzeix's
-conjecture, arXiv:2608.03841 (v2, 17 Aug 2026); S. Jin, The Numerical Range Is a 2-Spectral Set,
-Preprints.org 202607.1919 (v4), https://arxiv.org/abs/2608.03841; Published Lean statement and
-solution interface for CrouzeixConstant,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/CompleteCrouzeix.lean;
-SIAM News, Townsend and Greenbaum, The Neurosurgery Resident Who Proved Crouzeix's Conjecture,
-https://www.siam.org/publications/siam-news/articles/the-neurosurgery-resident-who-proved-crouzeix-s-conjecture/;
-Wikipedia, Crouzeix's conjecture, https://en.wikipedia.org/wiki/Crouzeix%27s_conjecture. Moved
-from `OpenConjectures/Analysis/CrouzeixConstant`.
+The statement that the Crouzeix constant is at least `2`: `2 ≤ crouzeixConstant`, where
+`crouzeixConstant` is the infimum in `[0, ∞]` of the finite constants `C` such that for every
+`n > 0`, every complex `n × n` matrix `A` and every complex polynomial `p`, `|p|` attains a maximum
+`M` on the numerical range `W(A) = {v† A v | ‖v‖ = 1}` with `‖p(A)‖ ≤ C * M`, where `‖·‖` is the
+Euclidean operator norm.
+
+Crouzeix and Palencia (2017, §1; read in arXiv:1702.00668v1, p. 1), whose `C_Ω` is the best constant
+of B. and F. Delyon for a convex domain `Ω`, write: "Their work has inspired the conjecture [4]
+`Q := sup_Ω C_Ω = 2` and it has been shown in [5] that `2 ≤ Q ≤ 11.08`." There [5] is Crouzeix
+(2007).
+
+## Sources
+
+- M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672, §1, read in arXiv:1702.00668v1 (The numerical range as a spectral set), p. 1; M. Crouzeix, Numerical range and functional calculus in Hilbert space, J. Funct. Anal. 244 (2007), no. 2, 668–690, doi:10.1016/j.jfa.2006.10.013.

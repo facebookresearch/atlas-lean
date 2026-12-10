@@ -13,7 +13,7 @@ Two steps from $(a, b)$ through $(c, ac - b)$ reach $(c', c'c - ac + b)$; summin
 ## Depends on
 
 - [Rotation map of a regular multigraph](../zig-zag-product-and-explicit-expanders/rotation-map.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../expander-graph-operations/spectral-expansion.md)
 
 ## Sources
 

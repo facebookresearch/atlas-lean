@@ -215,7 +215,7 @@ jobs:
               put "$dir" "$rev" scripts/bump/pinned_deps.json false
             fi
           done
-          for kind in policy doc ledger; do
+          for kind in policy doc; do
             paths="$(cd "${guard}/main" && python3 scripts/bump/pinned_bump.py config-paths --kind "$kind" \
               --pr-config "${guard}/pr/scripts/bump/pinned_deps.json")"
             for file in $paths; do

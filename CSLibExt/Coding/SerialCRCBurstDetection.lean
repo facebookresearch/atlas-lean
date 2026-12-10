@@ -260,4 +260,20 @@ theorem serialCRC_rejects_burst_finalRegister (g : Polynomial (ZMod 2)) (r : ℕ
     (getLsbD_toBitVec_zero g r hg hr ((one_le_of_isBitBurstLE he).trans hL) hg0) bits e
     hlen L he hL
 
+/-- **A bit-serial CRC check detects every short burst.** For a monic binary generator `g` of
+degree `r` with `g(0) = 1`, run as the `UnreflectedSerialCRC` serial register with taps
+`g.toBitVec r`, and the fixed-length codeword `encodedBody r (g.toBitVec r) bits` of a payload
+`bits` (the payload followed by its `r` check bits): the register after the error-free codeword
+is zero, and for every nonzero nonwrapping burst `e` of length at most `r` with
+`e.length = bits.length + r`, the register after the received word, the bitwise XOR of the
+codeword and `e`, is nonzero. -/
+theorem serialCRC_accepts_codeword_and_rejects_burst (g : Polynomial (ZMod 2)) (r : ℕ)
+    (hg : g.Monic) (hr : g.natDegree = r) (hg0 : g.eval 0 = 1) (bits : List Bool) :
+    runRegister r (g.toBitVec r) (encodedBody r (g.toBitVec r) bits) = 0#r ∧
+      ∀ e : List Bool, e.length = bits.length + r → ∀ L : ℕ, IsBitBurstLE e L → L ≤ r →
+        runRegister r (g.toBitVec r)
+          (List.zipWith Bool.xor (encodedBody r (g.toBitVec r) bits) e) ≠ 0#r :=
+  ⟨runRegister_encodedBody_eq_zero r _ bits, fun e hlen L he hL =>
+    serialCRC_rejects_burst g r hg hr hg0 bits e hlen L he hL⟩
+
 end CSLibExt.Coding.SerialCRCBurstDetection
