@@ -60,7 +60,8 @@ variable {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
 
 private def bitsStep (_ : Unit) (b : Bool) : Unit × List Bool := ((), [true, b, false])
 
-/-- **The bit list of a number is polynomial-time.** -/
+/-- **The bit list of a number is polynomial-time.** The map `n ↦ encodeNat n`, sending $n$ to
+its binary digits, least significant first, is polynomial-time. -/
 theorem isPolyTime_encodeNat : IsPolyTime fun n : ℕ => encodeNat n := by
   refine polyEncoded (polyScan bitsStep (fun _ => []) ()) (fun n => ?_)
   change scan bitsStep (fun _ => []) () (encodeNat n) = bitEncode (encodeNat n)
@@ -389,7 +390,7 @@ theorem isPolyTime_fun_lt {f g : α → ℕ} (hf : IsPolyTime f) (hg : IsPolyTim
 @[fun_prop]
 theorem isPolyTime_fun_le {f g : α → ℕ} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime fun a => decide (f a ≤ g a) :=
-  isPolyTime_congr (isPolyTime_fun_bnot (isPolyTime_fun_lt hg hf))
+  isPolyTime_congr (isPolyTime_fun_not (isPolyTime_fun_lt hg hf))
     (fun a => by
       by_cases h : f a ≤ g a <;> simp [h]
       omega)
@@ -397,7 +398,7 @@ theorem isPolyTime_fun_le {f g : α → ℕ} (hf : IsPolyTime f) (hg : IsPolyTim
 @[fun_prop]
 theorem isPolyTime_fun_eq {f g : α → ℕ} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime fun a => decide (f a = g a) :=
-  isPolyTime_congr (isPolyTime_fun_band (isPolyTime_fun_le hf hg) (isPolyTime_fun_le hg hf))
+  isPolyTime_congr (isPolyTime_fun_and (isPolyTime_fun_le hf hg) (isPolyTime_fun_le hg hf))
     (fun a => by simp [Nat.le_antisymm_iff])
 
 @[fun_prop]
