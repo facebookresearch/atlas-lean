@@ -17,10 +17,11 @@ Let $S$ be a finite set of $r$ character states and $a \in S$, and let $T_k$ be 
 bifurcating rooted tree of height $k$, with $2^k$ leaves (`fullTree`). Fitch's bottom-up pass
 labels each leaf with the singleton of its state and each internal vertex whose children are
 labelled $B$ and $C$ with $B * C$, which is $B \cap C$ if this set is nonempty and $B \cup C$
-otherwise; the root label $X_\rho$ is the set of maximum parsimony root states
-(`fitch_fullTree_eq_optimal`). The number $f^A_k$ (`minLeaves`) is the least number of leaves in
-state $a$ over the characters with $X_\rho = A$, and $f_k = f^{\{a\}}_k$ is the least number of
-leaves in state $a$ for which maximum parsimony reconstructs $a$, and only $a$, at the root.
+otherwise; the root label $X_\rho$ is the set of maximum parsimony root states (`fitch_set_eq` and
+`fitch_score_eq`, which `fitch_fullTree_eq_optimal` applies to these trees). The number $f^A_k$
+(`minLeaves`) is the least number of leaves in state $a$ over the characters with $X_\rho = A$, and
+$f_k = f^{\{a\}}_k$ is the least number of leaves in state $a$ for which maximum parsimony
+reconstructs $a$, and only $a$, at the root.
 
 ## Main results
 
@@ -30,8 +31,9 @@ leaves in state $a$ for which maximum parsimony reconstructs $a$, and only $a$, 
   $|B| \le |A| \le 2^k$, $f^A_k \le f^B_k$; and for $|A| \le 2^k$, $f^A_k \le f^A_{k+1}$.
 - `minLeaves_succ_eq`: for $2 \le i \le k + 2$ and sets $A \ni a$ of $i$ states and $B \ni a$ of
   $i - 1$ states, $f^A_{k+1} = f^B_k = f_{k-(i-2)}$.
-- `minLeaves_le_of_card_le_card`: with fewer character states, at least as many leaves in state
-  $a$ are needed.
+- `minLeaves_le_of_card_le_card`: for sets of states $S'$ and $S$ with $|S'| \le |S|$, and root
+  sets $A \ni a$ of states of $S$ and $A' \ni a'$ of states of $S'$ of the same size, at most $2^k$,
+  the leaves in state $a$ needed for $A$ are at most the leaves in state $a'$ needed for $A'$.
 - `minLeaves_singleton_succ`: $f_{k+1}$ is the minimum of $f_{k-s} + f_{k-t}$ over
   $s, t \le k$ with $s + t + 1 \le r$.
 - `minLeaves_singleton_initial`: $f_0 = 1$ and $f_k \ge 2$ for $k \ge 1$; for $r = 2p$,
@@ -722,8 +724,8 @@ $|S| = 2p - 1$ with $p \ge 2$, then $f_{p+1} = 3$.
 
 Source: L. Herbst and M. Fischer, Bull. Math. Biol. 79(12) (2017) 2865–2886 (not read), numbering of
 arXiv:1702.01436v1 (the version read), Lemma 1 (ii) and (iii), Lemma 2 and Observation 1, the last
-comparing $f_{p+1} = 3$ with the value $2 f_1 = 4$ that Conjecture 1 of Charleston and Steel
-predicts for $|S| = 2p - 1$; the proofs are derived here. -/
+comparing $f_{p+1} = 3$ with the value $2 f_1 = 4$ that its Conjecture 1, the conjecture of Steel
+and Charleston (1995) (not read), predicts for $|S| = 2p - 1$; the proofs are derived here. -/
 theorem minLeaves_singleton_initial (a : S) :
     minLeaves a 0 {a} = 1 ∧ (∀ k, 1 ≤ k → 2 ≤ minLeaves a k {a}) ∧
       (∀ p, Fintype.card S = 2 * p →
@@ -788,7 +790,8 @@ theorem minLeaves_singleton_initial (a : S) :
       _ ≤ 2 + 2 := add_le_add (hlep _ (by omega)) (hlep _ (by omega))
       _ = 4 := by norm_num
 
--- The recursion of Charleston and Steel at height `k` follows from the balanced inequality.
+-- The recursion of the conjecture of Steel and Charleston at height `k` follows from the balanced
+-- inequality.
 private theorem four_succ_of (a : S) (hS : Fintype.card S = 4) {k : ℕ} (hk : 3 ≤ k)
     (hD : minLeaves a (k - 1) {a} + minLeaves a (k - 2) {a} ≤
       minLeaves a k {a} + minLeaves a (k - 3) {a}) :
@@ -834,21 +837,23 @@ private theorem singleton_eq_table (a : S) (L : List ℕ) (K : ℕ) (h0 : L.getD
         rw [ih _ (by omega) (by omega), ih _ (by omega) (by omega)]
         exact_mod_cast hlow k (by omega) s hs t ht hst
 
-/-- **The Charleston–Steel recursion for two and four character states.** Let $S$ be a finite set of
-character states and $a \in S$. For $k \ge 0$ let $T_k$ be the fully bifurcating rooted tree of
-height $k$, with $2^k$ leaves. For a character $\sigma$, a state for each leaf, let $X_\rho(\sigma)$
-be the root label of Fitch's bottom-up pass, which labels a leaf $\ell$ with $\{\sigma(\ell)\}$ and
-a vertex whose children are labelled $B$ and $C$ with $B \cap C$ if this set is nonempty and with
-$B \cup C$ otherwise. For $A \subseteq S$ let $f^A_k \in \mathbb N \cup \{\infty\}$ be the minimum
-number of leaves in state $a$ over the characters $\sigma$ with $X_\rho(\sigma) = A$, and $\infty$
-if there is none, and let $f_k = f^{\{a\}}_k$. If $|S| = 2$, then $f_{k+1} = f_k + f_{k-1}$ for
-every $k \ge 1$. If $|S| = 4$, then $f_{k+1} = f_{k-1} + f_{k-2}$ for every $k \ge 4$.
+/-- **The recursion conjectured by Steel and Charleston for two and four character states.** Let $S$
+be a finite set of character states and $a \in S$. For $k \ge 0$ let $T_k$ be the fully bifurcating
+rooted tree of height $k$, with $2^k$ leaves. For a character $\sigma$, a state for each leaf, let
+$X_\rho(\sigma)$ be the root label of Fitch's bottom-up pass, which labels a leaf $\ell$ with
+$\{\sigma(\ell)\}$ and a vertex whose children are labelled $B$ and $C$ with $B \cap C$ if this set
+is nonempty and with $B \cup C$ otherwise. For $A \subseteq S$ let
+$f^A_k \in \mathbb N \cup \{\infty\}$ be the minimum number of leaves in state $a$ over the
+characters $\sigma$ with $X_\rho(\sigma) = A$, and $\infty$ if there is none, and let
+$f_k = f^{\{a\}}_k$. If $|S| = 2$, then $f_{k+1} = f_k + f_{k-1}$ for every $k \ge 1$. If $|S| = 4$,
+then $f_{k+1} = f_{k-1} + f_{k-2}$ for every $k \ge 4$.
 
 Source: L. Herbst and M. Fischer, Bull. Math. Biol. 79(12) (2017) 2865–2886 (not read), numbering of
 arXiv:1702.01436v1 (the version read), Main Theorem 2, which states $f_{k+1} = f_{k-p+1} + f_{k-p}$
-for every even number $r = 2p$ of states and every $k \ge r$, the case $r = 2$ being the recursion
-of the Fibonacci numbers found by Steel and Charleston (1995) (not read); the statement for $r = 2$
-and $k = 1$ and the proofs are derived here. -/
+for every even number $r = 2p$ of states and every $k \ge r$, a general claim that fails for
+$r = 10$ and $r = 20$; the case $r = 2$ is the recursion of the Fibonacci numbers found by Steel and
+Charleston (1995) (not read). The statement for $r = 2$ and $k = 1$ and the proofs are derived
+here. -/
 theorem minLeaves_singleton_two_four (a : S) :
     (Fintype.card S = 2 → ∀ k, 1 ≤ k →
       minLeaves a (k + 1) {a} = minLeaves a k {a} + minLeaves a (k - 1) {a}) ∧
@@ -969,19 +974,8 @@ theorem minLeaves_le_of_card_le_card {S' : Type*} [DecidableEq S'] [Fintype S'] 
     hAA']
   exact singleton_le_of_card_le a a' hr _
 
-/-- **On a full binary tree, Fitch's root set is the set of maximum parsimony root states.** Let $S$
-be a finite set of character states. For $k \ge 0$ let $T_k$ be the fully bifurcating rooted tree of
-height $k$, with $2^k$ leaves, and let $\sigma$ be a character, a state for each leaf. Let
-$X_\rho(\sigma)$ be the root label of Fitch's bottom-up pass, which labels a leaf $\ell$ with
-$\{\sigma(\ell)\}$ and a vertex whose children are labelled $B$ and $C$ with $B \cap C$ if this set
-is nonempty and with $B \cup C$ otherwise. For a state $s$ let $c_\sigma(s)$ be the least number of
-edges of $T_k$ whose two ends carry different states, over the assignments of states to the vertices
-of $T_k$ that give each leaf $\ell$ the state $\sigma(\ell)$ and the root the state $s$. Then
-$X_\rho(\sigma)$ is the set of states $s$ with $c_\sigma(s) \le c_\sigma(s')$ for every state $s'$.
-
-Source: L. Herbst and M. Fischer, Bull. Math. Biol. 79(12) (2017) 2865–2886 (not read), numbering of
-arXiv:1702.01436v1 (the version read), Section 1.1, which states it citing Fitch (1971) (not read);
-the proof is derived here. -/
+-- On the full binary tree, Fitch's root set is the set of maximum parsimony root states: the case
+-- of these trees of `fitch_set_eq` and `fitch_score_eq`.
 theorem fitch_fullTree_eq_optimal (k : ℕ) (σ : (Fin k → Bool) → S) :
     (fitch σ (fullTree k)).1 =
       univ.filter fun s => ∀ s', sankoff σ (fullTree k) s ≤ sankoff σ (fullTree k) s' := by
