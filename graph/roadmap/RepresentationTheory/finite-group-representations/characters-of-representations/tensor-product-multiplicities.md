@@ -10,6 +10,7 @@ $$
 
 - [Character of a representation](representation-character.md), for $\chi_1, \dots, \chi_r$
 - [Hermitian inner product of class functions](hermitian-inner-product-of-class-functions.md), for $(\chi_i \chi_j, \chi_k)$
+- [Isomorphism classes of simple representations](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/irr.md), for the classes represented by $V_1, \dots, V_r$
 
 ## Proof depends on
 
