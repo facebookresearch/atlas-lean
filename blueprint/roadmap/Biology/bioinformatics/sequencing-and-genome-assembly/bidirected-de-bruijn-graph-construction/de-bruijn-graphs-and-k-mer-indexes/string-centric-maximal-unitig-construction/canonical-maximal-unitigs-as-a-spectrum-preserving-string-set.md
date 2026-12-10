@@ -11,7 +11,7 @@
 
     $$\sum_{c \in \Sigma} \mathrm{app}_{cn}(q \cdot c, U) \ne 1 \quad \text{or} \quad \sum_{c \in \Sigma} \mathrm{app}_{cn}(c \cdot q, U) \ne 1.$$
 
-Without reverse complements and with $a = 1$, these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, one edge per distinct $k$-mer of $R$) when no connected component of that graph is a cycle whose nodes all have in- and out-degree one: a unitig is a path containing at least one edge, with no repeated node except possibly its first and last, whose internal nodes have in-degree and out-degree one, and the maximal unitigs partition the $k$-mers of $R$. A component that is such a cycle is a maximal unitig, but every $(k-1)$-mer on it has exactly one successor and one predecessor, so condition 3 fails at the ends of every string spelling it, and no set $U$ satisfies the conditions. For example, $R = \{ACA\}$ with $k = 2$ gives the cycle $A \to C \to A$.
+Without reverse complements and with $a = 1$, these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, one edge per distinct $k$-mer of $R$) when no connected component of that graph is a cycle whose nodes all have in- and out-degree one: a unitig is a path containing at least one edge, with no repeated node except possibly its first and last, whose internal nodes have in-degree and out-degree one, and the maximal unitigs partition the $k$-mers of $R$. The page assumes that no connected component of the graph is a cycle whose nodes all have in- and out-degree one.
 
 ## Depends on
 
