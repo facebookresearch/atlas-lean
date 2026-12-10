@@ -12,6 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Domains.Economics.Consumer.ExpenditureDuality
+public import Domains.Economics.Producer.CobbDouglasCost
 import Domains.Economics.InputOutput.LeontiefNeumann
 
 /-!
@@ -46,8 +48,10 @@ The shocks are parameters of the equilibrium: `IsCompetitiveEquilibrium` takes t
 log shocks, and `shockLaw`, the product of the laws `Fᵢ`, is the joint law of independent `εᵢ`.
 The household's income is its wage `h` for its unit of labor plus the sectors' profits, which
 vanish at a profit maximum since the technologies have constant returns to scale
-(`profit_eq_zero_of_isProfitMaximizing`). With `n = 1`, the factor `1/(n - 1)` in the coefficient
-of variation is Lean's `1/0 = 0`.
+(`profit_eq_zero_of_isProfitMaximizing`). The household's choice is main's `IsMarshallianDemand`,
+and its utility main's Cobb–Douglas function `cobbDouglas`. With `n = 1`, the factor `1/(n - 1)`
+in the coefficient of variation is Lean's `1/0 = 0`; with no sectors, the average degree is
+`0/0 = 0`, the coefficient of variation is `0` and the influence vector is the empty vector.
 
 ## References
 
@@ -96,7 +100,9 @@ namespace Economy
 
 variable {ι : Type*} [Fintype ι] (E : Economy ι)
 
-instance (i : ι) : IsProbabilityMeasure (E.F i) := E.isProbabilityMeasure_F i
+-- Each law `Fᵢ` is a probability measure.
+instance instIsProbabilityMeasureF (i : ι) : IsProbabilityMeasure (E.F i) :=
+  E.isProbabilityMeasure_F i
 
 /-- **Joint law of the shocks of the Cobb–Douglas input–output economy.** The log productivity
 shocks $\varepsilon_i = \log z_i$ of the sectors are independent and $\varepsilon_i$ has the
@@ -109,8 +115,9 @@ A. Tahbaz-Salehi, "The network origins of aggregate fluctuations", Econometrica 
 are stated there as independent shocks $z_i$ whose logarithms have the distributions $F_i$. -/
 noncomputable def shockLaw : Measure (ι → ℝ) := Measure.pi E.F
 
--- The household's utility `A ∏ cᵢ^{1/n}`.
-noncomputable def utility (c : ι → ℝ) : ℝ := E.A * ∏ i, c i ^ (1 / (Fintype.card ι : ℝ))
+-- The household's utility `A ∏ cᵢ^{1/n}`, main's Cobb–Douglas function with the exponents `1/n`.
+noncomputable def utility (c : ι → ℝ) : ℝ :=
+  MathlibExt.Economics.Producer.cobbDouglas E.A (fun _ => 1 / (Fintype.card ι : ℝ)) c
 
 -- The output of sector `i` from labor `l` and input quantities `y`, at the log shocks `ε`.
 noncomputable def output (ε : ι → ℝ) (i : ι) (l : ℝ) (y : ι → ℝ) : ℝ :=
@@ -145,9 +152,8 @@ A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of aggregate fluctuations
 (2012), 1977–2016 (read in the published article as posted by Columbia Business School),
 Appendix A, which is stated there without the household's budget. -/
 def IsCompetitiveEquilibrium (ε p : ι → ℝ) (h : ℝ) (c l x : ι → ℝ) (X : Matrix ι ι ℝ) : Prop :=
-  ((∀ i, 0 ≤ c i) ∧ ∑ i, p i * c i ≤ h + ∑ i, E.profit ε p h i (l i) (X i) ∧
-      ∀ c' : ι → ℝ, (∀ i, 0 ≤ c' i) → ∑ i, p i * c' i ≤ h + ∑ i, E.profit ε p h i (l i) (X i) →
-        E.utility c' ≤ E.utility c) ∧
+  Economics.Consumer.IsMarshallianDemand E.utility {c' | ∀ i, 0 ≤ c' i} p
+      (h + ∑ i, E.profit ε p h i (l i) (X i)) c ∧
     (∀ i, E.IsProfitMaximizing ε p h i (l i) (X i) ∧ x i = E.output ε i (l i) (X i)) ∧
     (∀ i, c i + ∑ j, X j i = x i) ∧ ∑ i, l i = 1
 
@@ -160,7 +166,8 @@ posted by Columbia Business School), Section 2, p. 1985. -/
 def degree (i : ι) : ℝ := ∑ j, E.W j i
 
 /-- **Average degree.** The *average degree* of an economy with $n$ sectors is
-$\bar d = \frac1n \sum_{i} d_i$, where $d_i = \sum_j w_{ji}$ is the degree of sector $i$.
+$\bar d = \frac1n \sum_{i} d_i$, where $d_i = \sum_j w_{ji}$ is the degree of sector $i$. With no
+sectors, $n = 0$, it is read as $0/0 = 0$.
 
 Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
 aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
@@ -170,6 +177,8 @@ noncomputable def averageDegree : ℝ := (∑ i, E.degree i) / Fintype.card ι
 /-- **Coefficient of variation of the degrees.** For an economy with $n$ sectors, degrees
 $d_i = \sum_j w_{ji}$ and average degree $\bar d$, the *coefficient of variation* of the degrees is
 $$CV = \frac{1}{\bar d} \Bigl[\frac{1}{n-1} \sum_{i} (d_i - \bar d)^2\Bigr]^{1/2}.$$
+For $n = 1$ the factor $\frac{1}{n-1}$ is read as $0$, and with no sectors the factor
+$\frac{1}{\bar d}$ is read as $\frac10 = 0$; in both cases $CV = 0$.
 
 Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
 aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
@@ -188,15 +197,15 @@ posted by Columbia Business School), Section 2, equation (4). -/
 noncomputable def influenceVector [DecidableEq ι] : ι → ℝ :=
   (E.α / Fintype.card ι) • ((1 - (1 - E.α) • E.Wᵀ)⁻¹ *ᵥ fun _ => 1)
 
-/-- **The Leontief inverse of the influence vector exists.** For an economy with labor share
+/-- **The Leontief inverse in the influence vector exists.** For an economy with labor share
 $\alpha \in (0, 1)$ and input–output matrix $W$ with nonnegative entries and row sums one, the
-matrix $I - (1-\alpha) W^{\top}$ is invertible: the nonnegative matrix $(1-\alpha) W$ has row sums
-$1 - \alpha < 1$, so $I - (1-\alpha) W$, and with it its transpose, is invertible.
+matrix $I - (1-\alpha) W^{\top}$ is invertible.
 
-Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
-aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
-posted by Columbia Business School), Section 2, the Leontief inverse in equation (4); the proof
-is derived here. -/
+Source: derived here, for the Leontief inverse in the influence vector of D. Acemoglu,
+V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of aggregate fluctuations",
+Econometrica 80 (2012), 1977–2016 (read in the published article as posted by Columbia Business
+School), Section 2, equation (4) (p. 1985), which is written there without a statement that it
+exists. -/
 theorem isUnit_one_sub_smul_transpose [DecidableEq ι] : IsUnit (1 - (1 - E.α) • E.Wᵀ) := by
   have h : IsUnit (1 - (1 - E.α) • E.W) :=
     MathlibExt.Economics.InputOutput.isUnit_one_sub_of_rowSum_lt_one

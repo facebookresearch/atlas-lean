@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Economics.InputOutput.CobbDouglasEconomy
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Tactic
 
 /-!
@@ -153,13 +152,14 @@ example : oneSector.IsCompetitiveEquilibrium 0 (fun _ => 1) (1 / 4) (fun _ => 1 
       ((fun _ _ => (1 / 4 : ℝ)) i) = 0 := by
     rw [hsum]
     exact oneSector_profit_plan
-  refine ⟨⟨fun _ => by norm_num, ?_, fun c' hc' hbud => ?_⟩, fun i => ⟨⟨zero_le_one,
+  refine ⟨⟨⟨fun _ => by norm_num, ?_⟩, fun c' ⟨hc', hbud⟩ => ?_⟩, fun i => ⟨⟨zero_le_one,
     fun _ => by norm_num, fun l' y' hl' hy' => ?_⟩, ?_⟩, fun i => ?_, by simp⟩
-  · rw [hprofit, hsum]
+  · rw [hprofit, dotProduct, hsum]
     norm_num
-  · rw [hprofit, hsum] at hbud
-    simp only [Economy.utility, oneSector, Finset.univ_unique, Finset.prod_singleton,
-      Fintype.card_unit, Nat.cast_one, div_one, Real.rpow_one, one_mul, PUnit.default_eq_unit]
+  · rw [hprofit, dotProduct, hsum] at hbud
+    simp only [Economy.utility, MathlibExt.Economics.Producer.cobbDouglas, oneSector,
+      Finset.univ_unique, Finset.prod_singleton, Fintype.card_unit, Nat.cast_one, div_one,
+      Real.rpow_one, one_mul, PUnit.default_eq_unit]
     linarith
   · cases i
     rw [oneSector_profit_plan]
