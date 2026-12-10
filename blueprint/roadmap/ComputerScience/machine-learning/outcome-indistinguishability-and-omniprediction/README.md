@@ -20,5 +20,6 @@
 - [Loss OI decomposes into calibration plus multiaccuracy and yields omnipredictors for GLM losses](loss-oi-decomposition-glm-losses.md)
 - [Oracle-efficient online multicalibration and omniprediction](online-multicalibration-omniprediction.md)
 - [Swap omniprediction, swap multicalibration and swap agnostic learning are equivalent](swap-omniprediction-equivalence.md)
-- [Unbiased high-dimensional predictions give downstream decision makers no swap regret](high-dimensional-unbiased-prediction-swap-regret.md)
+- [Unbiased high-dimensional forecasting algorithm](unbiased-high-dimensional-forecasting-algorithm.md)
+- [Unbiased forecasts bound downstream swap regret](unbiased-forecasts-bound-downstream-swap-regret.md)
 - [Bayes omnipredictor](bayes-is-omnipredictor.md)
