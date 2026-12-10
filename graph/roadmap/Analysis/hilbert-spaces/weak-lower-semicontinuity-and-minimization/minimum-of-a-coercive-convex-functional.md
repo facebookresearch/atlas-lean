@@ -1,6 +1,6 @@
 # Minimisation of a coercive convex functional
 
-Let $H$ be a Hilbert space and $F:H\to\mathbb R$ a convex function that is lower semicontinuous for the norm. Suppose $F$ is coercive, in the sense that $F(u)\to+\infty$ as $\|u\|\to\infty$. Then $F$ has a finite lower bound on $H$, and its infimum is $F(u_*)$ for some $u_*\in H$.
+Suppose $F:H\to\mathbb R$ is coercive, convex and lower semicontinuous for the norm on a Hilbert space $H$. There are $m\in\mathbb R$ and $u\in H$ such that $F(u)=m$ and $m\le F(v)$ for every $v\in H$.
 
 ## Depends on
 
@@ -8,11 +8,14 @@ Let $H$ be a Hilbert space and $F:H\to\mathbb R$ a convex function that is lower
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Convex and strictly convex functions](convex-and-strictly-convex-functions.md)
 - [Norm and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
-- [Primal optimal value](../../convex-analysis-and-variations/lagrange-duality/primal-value.md)
 
 ## Proof depends on
 
 - [Minimisation on a norm-closed bounded convex set](minimum-on-a-norm-closed-bounded-convex-set.md)
+
+## Expansion
+
+Attach the closedness, boundedness and convexity of a closed Hilbert ball used when applying Theorem 8.49 in Hunter and Nachtergaele, proof of Theorem 8.50, p. 211.
 
 ## Sources
 
