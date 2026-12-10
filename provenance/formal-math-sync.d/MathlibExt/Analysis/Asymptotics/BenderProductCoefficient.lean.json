@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Asymptotics/BenderProductCoefficient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5677cf1509a68f63da9788c5c28fef884a403beec0c9eae8a09a221ee3ab27b", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 7fde6eb18 (Analysis: tidy up after retiring Mathlib duplicates). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proof refactor — derive bender_abs_lower_bound from bender_telescope_bound (quality pass); no statement or docstring changes.", "upstream_sha256": "5fb1dbb933496e379b1877985af85bb2e620c04ab7a73945a514ec10a19b64cc"}
+  ]
+}
