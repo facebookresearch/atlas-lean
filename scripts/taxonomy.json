@@ -4857,6 +4857,7 @@
   "CSLibExt/Complexity/NPComplete/ZigZagNumberlinkDefs": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Puzzles"},
   "CSLibExt/Complexity/NontrivialCircuitAnalysis": {"to": "TheoryOfComputation/circuit-complexity", "title": "Non-trivial circuit analysis"},
   "CSLibExt/Complexity/PCP/AnchoredGame": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Interactive proofs"},
+  "CSLibExt/Complexity/PCP/LocalTest": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "CSLibExt/Complexity/PCP/TwoProverGame": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Two-Prover Games and Parallel Repetition"},
   "CSLibExt/Complexity/Parameterized/PermutationConsensus": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Median and closest permutation problems"},
   "CSLibExt/Complexity/ParityModulusAmplification": {"to": "TheoryOfComputation/counting-complexity", "title": "Modulus amplification of formula model counts"},
