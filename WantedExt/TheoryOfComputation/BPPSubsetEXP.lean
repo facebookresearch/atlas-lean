@@ -19,9 +19,11 @@ binary language decided in polynomial time with independent fair random bits and
 most $1/3$ on each input is decidable deterministically in time $2^{n^{O(1)}}$, where $n$ is
 the input length.
 
-Sources: B. Barak, *Introduction to Theoretical Computer Science*, version of 6 December
-2023, Theorem 20.7, pp. 567–568; S. Arora and B. Barak, *Computational Complexity: A Modern
-Approach*, web draft of 8 January 2007, Chapter 7, p. 117 (enumeration of random choices). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
+Theorem 20.7, pp. 567–568.
+
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, online version of
+8 January 2007, Chapter 7, p. 117 (enumeration of random choices). -/
 public theorem_wanted bpp_subset_exp : BPP ⊆ EXP
 
 end Cslib.Complexity.Classes
