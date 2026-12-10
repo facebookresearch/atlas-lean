@@ -25,8 +25,9 @@ open Cslib.Automata
 
 variable {α : Type*}
 
-/-- **The perfect shuffle** of two languages consists of the words $x_1y_1\cdots x_ny_n$
-with $x_1\cdots x_n$ in the first language and $y_1\cdots y_n$ in the second.
+/-- **The perfect shuffle** of two languages consists of the words $x_1y_1\cdots x_ny_n$, with
+letters $x_i,y_i$, such that $x_1\cdots x_n$ is in the first language and $y_1\cdots y_n$ in the
+second.
 
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
@@ -118,7 +119,7 @@ regular language.
 Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, Lecture 4 (Nondeterministic Automata), p. 19 (PDF p. 78), Exercise 7(d),
-which asks for the binary case. -/
+which asks for the binary case; the arbitrary-alphabet closure is proved here. -/
 theorem IsRegular.perfectShuffle {L K : Language α} (hL : L.IsRegular) (hK : K.IsRegular) :
     (Cslib.Language.perfectShuffle L K).IsRegular := by
   have heq : Cslib.Language.perfectShuffle L K = (selector true {true}).preimage L ⊓
