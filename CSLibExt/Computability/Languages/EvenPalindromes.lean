@@ -23,7 +23,8 @@ namespace Cslib.Language
 distinct symbols, no finite automaton recognizes precisely the words $ww^R$, where $w$ is any
 word and $w^R$ is its reversal. The empty word belongs to this language.
 
-Source: J. Erickson, *Models of Computation* (2018), Lecture 3, §3.8.2, Lemma 3.7, p. 15.
+Source: J. Erickson, *Models of Computation* (2018), Lecture 3, §3.8.2, Lemma 3.7, p. 15,
+for the finite-alphabet case. The extension to infinite alphabets is derived here.
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf> -/
 theorem not_isRegular_evenPalindromes (α : Type*) [Nontrivial α] :
     ¬ _root_.Language.IsRegular {s | ∃ w : List α, s = w ++ w.reverse} := by
