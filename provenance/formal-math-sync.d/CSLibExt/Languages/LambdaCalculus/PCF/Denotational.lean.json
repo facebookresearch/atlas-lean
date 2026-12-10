@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/LambdaCalculus/PCF/Denotational.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "05f91da4d09d52b1df162dc5b918154c1225cbb19932325bb639c62df723f585", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proof refactor — close PCF weaken/instantiate goals with Env.ofFun_lookup (quality pass); no statement or docstring changes.", "upstream_sha256": "78692a8c3192c1e80e7619c83dc0146a6ae4d37afbaf7bde3875a9ff4fe9d04d"}
+  ]
+}
