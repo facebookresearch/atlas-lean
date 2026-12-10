@@ -28,10 +28,6 @@ If moreover $\Sigma$ is positive definite, the chain is strongly stochastically 
 
 2. If $\mathcal I_{j^*} > 0$ and $\mathcal I_{j^*+1} < 0$ for some $0 \le j^* < n$ (with $\mathcal I_0 > 0$ by convention), then $X_{j^*+1},\dots,X_n$ go extinct almost surely, that is $X_i(t) \to 0$ almost surely with $(\log X_i(t))/t$ converging to the rate $\mathcal I_{j^*+1}$ for $i = j^*+1$ and $-\tilde a_{i0}$ for $i > j^*+1$; the subchain $X_1,\dots,X_{j^*}$ is persistent in probability, and the time averages converge to $x^{(j^*)}_i$ for $i \le j^*$ and to $0$ for $i > j^*$.
 
-## Expansion
-
-For an ergodic invariant measure $\mu$ on a boundary face, the invasion rate of an absent species $i$ is $\int f_i\,d\mu - \sigma_{ii}/2$ (or $+$ for deaths, as encoded in $\tilde a$). Itô's formula applied to $\log X_k$ and the fact that $\frac1t\log X_k(t) \to 0$ under persistence show that the time-average densities on a persistent subchain solve the noise-corrected equilibrium equations, giving $x^{(j)}$; plugging into the predator's per-capita rate gives $\mathcal I_{j+1}$. General invasion-rate theory for stochastic Kolmogorov systems then yields persistence when all boundary measures are invadable and extinction otherwise. Intraspecific competition among predators makes every subchain's equilibrium system uniquely solvable, which is what makes the classification complete.
-
 ## Sources
 
 - Alexandru Hening, Dang H. Nguyen, "Persistence in Stochastic Lotka–Volterra Food Chains with Intraspecific Competition", Bulletin of Mathematical Biology 80 (2018), 2527–2560, <https://doi.org/10.1007/s11538-018-0468-5>. Published version of arXiv:1704.07501, cited next; locators there refer to the arXiv version.

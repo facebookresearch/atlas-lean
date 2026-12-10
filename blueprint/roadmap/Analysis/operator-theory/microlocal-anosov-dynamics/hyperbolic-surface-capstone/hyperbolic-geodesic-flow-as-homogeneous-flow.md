@@ -20,7 +20,7 @@ acts on right-$\mathrm{PSO}(2)$-invariant functions (pulled back from $M = \Gamm
 
 - [Geodesic flows on negatively curved manifolds are contact Anosov](../anosov-and-contact-flows/geodesic-flow-negative-curvature-is-contact-anosov.md)
 - [Horocycle one-parameter subgroup](../../../../Dynamics/homogeneous-dynamics/unipotent-flows/horocycle.md)
-- [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Proof depends on
 

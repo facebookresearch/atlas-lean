@@ -19,7 +19,7 @@ The pair $(\varphi_t, \alpha)$ (or its generated flow $\varphi_t = e^{tX}$) is d
 ## Depends on
 
 - [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md)
-- [Reeb vector fields](../../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/is-reeb-vector-field.md)
+- [Reeb vector fields](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/is-reeb-vector-field.md)
 
 ## Proof depends on
 

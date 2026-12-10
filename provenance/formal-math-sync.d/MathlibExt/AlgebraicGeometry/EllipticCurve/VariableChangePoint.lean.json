@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicGeometry/EllipticCurve/VariableChangePoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "72a2d45acc3944f647bd3d0d7bfecccaf4e9018f3635e14d7d258f085d01c5df", "rationale": "ATLAS-side edit not in formal-math: VariableChangePoint.lean gains `VariableChange.nonsingular_mapAffineCoordinates_iff`, the additive equivalence `WeierstrassCurve.Affine.Point.variableChangeAddEquiv`, built on `affineCoordinatesEquiv` and `nonsingularPointEquiv` with the addition proof adapted from anthropics/fermats-last-theorem, and `variableChangeAddEquiv_toEquiv`, which identifies its underlying equivalence with `VariableChange.pointEquiv` for elliptic curves; its test file gains concrete examples over ZMod 5 and the rationals. The production file keeps its docstring restatement from the Atlas wiki audit (#265). Also: the Anthropic copyright line of the adapted anthropics/fermats-last-theorem material now quotes that repository's NOTICE verbatim (\"Copyright 2026 Anthropic, PBC\").", "upstream_sha256": "03ed0f96f07a009e173ca8cdd1b5ec702761323055f77b1292ffffb7f0725691"}
-  ]
-}

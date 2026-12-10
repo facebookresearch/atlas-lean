@@ -28,14 +28,14 @@ $$
 
 - [Kohn–Nirenberg quantization and pseudolocality](kohn-nirenberg-quantization.md)
 - [Asymptotic Borel summation of symbols](asymptotic-borel-summation-of-symbols.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
 
 ## Proof depends on
 
 - [Kohn–Nirenberg quantization and pseudolocality](kohn-nirenberg-quantization.md)
 - [Asymptotic Borel summation of symbols](asymptotic-borel-summation-of-symbols.md)
 - [Stationary phase asymptotic expansion](../../distributions/oscillatory-integrals-and-kernels/stationary-phase-asymptotics.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
 
 ## Sources
 

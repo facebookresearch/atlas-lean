@@ -25,8 +25,8 @@ in which case $(M, g)$ is necessarily an **Einstein manifold** with $\operatorna
 ## Depends on
 
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
-- [Scalar curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
-- [Ricci curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
+- [Scalar curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
+- [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
 
 ## Proof depends on
 

@@ -7,6 +7,7 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 ## Pages
 
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
+- [Jucys–Murphy elements and Specht modules](jucys-murphy-elements-and-specht-modules/README.md)
 - [Eigenvalue of the transposition class sum on Specht modules via Jucys–Murphy elements](symmetric-group-center-and-jucys-murphy-elements.md)
 - [Burnside–Frobenius character formula for simple and double Hurwitz numbers](burnside-frobenius-character-formula-for-hurwitz-numbers.md)
 - [Goulden–Jackson cut-and-join operator and PDE for Hurwitz numbers](goulden-jackson-cut-and-join-equation.md)
@@ -14,6 +15,12 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 - [Piecewise polynomiality and wall-crossing for double Hurwitz numbers](piecewise-polynomiality-of-double-hurwitz-numbers.md)
 - [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-for-simple-hurwitz-numbers.md)
 - [Orbifold Hurwitz numbers and the Johnson–Pandharipande–Tseng formula](orbifold-hurwitz-numbers-and-jpt-formula.md)
+- [Coordinate function of a map to the projective line](coordinate-function.md)
+- [Meromorphic map to the projective line](is-meromorphic-map.md)
+- [Ramification locus in source charts](ramification-locus.md)
+- [Chart-indexed bidifferential coefficients](bidifferential.md)
+- [Symmetric fundamental bidifferential](is-fundamental-bidifferential.md)
+- [Local Galois involution preserving a map](is-local-galois-involution.md)
 - [Eynard–Orantin spectral curve](eynard-orantin-spectral-curve.md)
 - [Eynard–Orantin topological recursion](eynard-orantin-topological-recursion.md)
 - [Symmetry, pole structure, and dilaton equation for topological recursion correlators](symmetry-poles-and-dilaton-equation-of-topological-recursion.md)

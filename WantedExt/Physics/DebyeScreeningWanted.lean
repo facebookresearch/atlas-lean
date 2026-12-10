@@ -23,7 +23,7 @@ monovalent electrolyte. The bulk number density of each ion sign is `n₀ > 0`, 
 is `qₑ > 0`, the temperature and Boltzmann constant are positive, and `ε > 0` is the absolute
 solvent permittivity. The plane at zero has arbitrary surface charge `σ`; the electrolyte occupies
 `x ≥ 0`, while `x < 0` is field-free. The model imposes Gauss's boundary condition
-`-φ'(0⁺) = σ / ε`.
+`-φ'(0⁺) = σ / ε` on the electrostatic potential `φ`.
 
 The nonlinear Poisson–Boltzmann equation is `φ'' = rhs φ`, with the exponential RHS below,
 equivalently `2 qₑ n₀ / ε * sinh(qₑ φ / (k T))`. Its expansion is `φ / D² + O(φ³)` as the scalar

@@ -25,14 +25,14 @@ $$\mathcal{A}^{p,q}(X) = \mathcal{H}^{p,q}_{\bar\partial}(X) \oplus \bar\partial
 ## Depends on
 
 - [Dolbeault complex and cohomology](dolbeault-complex-and-cohomology.md)
-- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
+- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
 
 ## Proof depends on
 
 - [Dolbeault complex and cohomology](dolbeault-complex-and-cohomology.md)
-- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
-- [Harmonic forms and elliptic regularity of the Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/harmonic-forms-and-elliptic-regularity.md)
-- [Hodge decomposition theorem](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-decomposition-theorem.md)
+- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
+- [Harmonic forms and elliptic regularity of the Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/harmonic-forms-and-elliptic-regularity.md)
+- [Hodge decomposition theorem](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-decomposition-theorem.md)
 
 ## Sources
 

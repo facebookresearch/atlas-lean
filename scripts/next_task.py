@@ -5,7 +5,7 @@
                                  [--repo OWNER/NAME] [--domain NODE_ID_START]...
                                  [--type statement|proof|formalization|graph|all] [--graph]
 
-The site publishes tasks.json: the articles Autoform finds ready to state or to prove (docs/BLUEPRINT.md,
+The site publishes tasks.json: the articles Autoform finds ready to state or to prove (docs/graph/rules.md,
 What the tools own), as `autoform work list --json` lists them on the last main build, with the commit they come
 from. This script downloads it, or reads a local copy, and lists through the GitHub API the repository's open pull
 requests, whatever their base, and those merged into main since that commit, whose work tasks.json may not show yet:
@@ -37,7 +37,7 @@ default weighs the rest. --priorities reads another file or URL; without one all
 tasks use the same priorities, with ties in graph-tasks.json's order.
 
 The default invocation reads both tasks.json and graph-tasks.json. The latter lists the nodes still to expand
-(docs/BLUEPRINT.md, Nodes still to expand), with the same commit and commit date as tasks.json. A missing, malformed
+(docs/graph/rules.md, Nodes still to expand), with the same commit and commit date as tasks.json. A missing, malformed
 or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
 when its body names the node's claim_target exactly on a `Nodes:` line (several separated by commas), compared as
 a whole string with the inventory's node ids, or when its title, body or branch names its node id or page path as

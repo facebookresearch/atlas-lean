@@ -27,7 +27,8 @@ $$
 ## Depends on
 
 - [Canonical contact structure on the unit tangent bundle](../anosov-and-contact-flows/canonical-contact-structure-on-unit-tangent-bundle.md)
-- [Sectional curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
+- [Horizontal–vertical splitting of the unit tangent bundle](../anosov-and-contact-flows/horizontal-vertical-is-compl.md)
+- [Sectional curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
 
 ## Proof depends on
 

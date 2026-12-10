@@ -41,3 +41,33 @@ Combinatorial and algebraic theory of the finite-graph Abelian sandpile model (c
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md) and [Conditional mutual information](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/README.md)
 - [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
 - [Gibbs states and phase transitions](../../../StatisticalMechanics/gibbs-states-and-phase-transitions/README.md)
+
+- [Causal States](causal-states.md)
+
+- [Epsilon Machine](epsilon-machine.md)
+
+- [Future](future.md)
+
+- [Past](past.md)
+
+- [Predictive Compatible](predictive-compatible.md)
+
+- [Predictive Consistent](predictive-consistent.md)
+
+- [Causal Prob](causal-prob.md)
+
+- [Causal Setoid](causal-setoid.md)
+
+- [Epsilon Machine prob](epsilon-machine-prob.md)
+
+- [Epsilon Machine step of prob eq zero](epsilon-machine-step-of-prob-eq-zero.md)
+
+- [Epsilon Machine step of prob ne zero](epsilon-machine-step-of-prob-ne-zero.md)
+
+- [Epsilon Machine step out](epsilon-machine-step-out.md)
+
+- [Extend Past](extend-past.md)
+
+- [Kernel extend Past eq](kernel-extend-past-eq.md)
+
+- [Shift Future](shift-future.md)

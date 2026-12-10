@@ -22,14 +22,14 @@ is smooth on $SM$ (by regularity of the exit-time transport solution when $I_m f
 
 - [Tensorial geodesic X-ray transform and solenoidal injectivity](geodesic-x-ray-transform-and-s-injectivity.md)
 - [Pestov energy identity on unit tangent bundles](pestov-energy-identity.md)
-- [Has No Conjugate Points](../../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
+- [Has No Conjugate Points](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
 
 ## Proof depends on
 
 - [Tensorial geodesic X-ray transform and solenoidal injectivity](geodesic-x-ray-transform-and-s-injectivity.md)
 - [Pestov energy identity on unit tangent bundles](pestov-energy-identity.md)
 - [Santaló's integral formula on unit tangent bundles](santalo-formula.md)
-- [Has No Conjugate Points](../../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
+- [Has No Conjugate Points](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
 
 ## Sources
 

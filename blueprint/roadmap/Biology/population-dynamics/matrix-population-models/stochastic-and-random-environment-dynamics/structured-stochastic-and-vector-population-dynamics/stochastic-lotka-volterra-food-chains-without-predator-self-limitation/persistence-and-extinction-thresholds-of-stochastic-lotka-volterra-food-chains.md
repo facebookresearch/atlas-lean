@@ -24,4 +24,4 @@ If moreover $\Sigma$ is positive definite, the chain is strongly stochastically 
 ## Sources
 
 - Alexandru Hening, Dang H. Nguyen, "Stochastic Lotka–Volterra food chains", Journal of Mathematical Biology 77 (2018), 135–163, <https://doi.org/10.1007/s00285-017-1192-8>. Published version of arXiv:1703.04809, cited next; locators there refer to the arXiv version.
-- Alexandru Hening, Dang H. Nguyen, "Stochastic Lotka-Volterra food chains", arXiv:1703.04809 (2017), Section 1 (models, Theorem 1.1, Definitions 1.1–1.5, Theorem 1.2, Remarks 1.3–1.5), Section 3 (Lemmas 3.2–3.6) and Section 4 (Lemma 4.1, Remark 4.1), <https://doi.org/10.48550/arXiv.1703.04809>.
+- Alexandru Hening, Dang H. Nguyen, "Stochastic Lotka-Volterra food chains", arXiv:1703.04809 (2017), Section 1 (models, Theorem 1.1, Definitions 1.1–1.5, Theorem 1.2, Remarks 1.3–1.5), Section 2 (occupation measures, defined in the mathematical framework), Section 3 (Lemmas 3.2–3.6) and Section 4 (Lemma 4.1, Remark 4.1), <https://doi.org/10.48550/arXiv.1703.04809>.

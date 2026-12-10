@@ -24,7 +24,7 @@ are linearly independent (equivalently, the $N \times (n + N)$ matrix $(\varphi'
 
 - [Conic Lagrangian submanifolds of $T^*X \setminus 0$](conic-lagrangian-submanifolds-of-cotangent-bundle.md)
 - [Phase functions and oscillatory integrals](../../distributions/oscillatory-integrals-and-kernels/phase-function-and-oscillatory-integral.md)
-- [Darboux's theorem](../../../Geometry/complex-and-symplectic-geometry/darboux-s-theorem/darboux.md)
+- [Darboux's theorem](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/darboux.md)
 
 ## Sources
 

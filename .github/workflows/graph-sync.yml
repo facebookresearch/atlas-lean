@@ -4,8 +4,8 @@ name: Graph sync
 # graph: a declaration its Lean renames or removes leaves no link or held
 # marker behind, and, in a graph pull request, the documented declarations its
 # Lean adds get their pages and a docstring it edits gets its digest; a Lean
-# pull request leaves those to the next graph-sync batch (docs/BLUEPRINT.md,
-# Maintaining articles). The check reads the Lean sources only, with no Lean build, and
+# pull request leaves those to the next graph-sync batch (docs/graph/maintaining.md).
+# The check reads the Lean sources only, with no Lean build, and
 # writes nothing. It only reports for now (#4273, step 4): its step cannot
 # fail the job, and it is not a required check. A second step checks the pages,
 # annotation rows and move-ledger fragments the change touches as the site's
@@ -87,8 +87,8 @@ jobs:
       # command writes. They go to the job summary and the graph-sync artifact.
       # A Lean pull request, which changes Lean and, of the graph files, at most links files and
       # pages it edits (not adds, moves or deletes), and a merge group are held only to the
-      # check's errors: their missing pages are the next graph-sync batch's (docs/BLUEPRINT.md,
-      # Maintaining articles), and a Lean pull request fixes by hand the linked pages of the
+      # check's errors: their missing pages are the next graph-sync batch's (docs/graph/maintaining.md),
+      # and a Lean pull request fixes by hand the linked pages of the
       # declarations it restates (CONTRIBUTING.md, Say how a pull request touches the graph).
       - name: Check that the graph is in step with the Lean
         continue-on-error: true
@@ -157,7 +157,7 @@ jobs:
             echo
             if [[ "$deferred" == yes ]]; then
               echo "Nothing to do here: this change's Lean leaves no link or marker behind, and the next graph-sync"
-              echo "batch writes its new declarations' pages (docs/BLUEPRINT.md, Graph-sync batches). A Lean pull"
+              echo "batch writes its new declarations' pages (docs/graph/maintaining.md, Graph-sync batches). A Lean pull"
               echo "request runs no sync. The log has the check's full report."
             elif [[ "$failed" == no && "$status" -ne 0 && "$graph" == no ]]; then
               echo "This change's Lean leaves links or markers behind. A Lean pull request runs no sync: fix in it"
@@ -210,7 +210,7 @@ jobs:
           exit "$status"
 
       # What the change does to the pages, annotation rows, move-ledger fragments and linked Lean
-      # declarations it touches, as the site's build would find it (docs/BLUEPRINT.md, Checking a pull
+      # declarations it touches, as the site's build would find it (docs/infra/website.md, Checking a pull
       # request's pages), in seconds rather than the hours of that build. It reads the merge commit and
       # its base from Git's objects alone, runs nothing of the change, and only reports: its step cannot
       # fail the job. Its findings go to the log, the job summary and the graph-sync artifact.
