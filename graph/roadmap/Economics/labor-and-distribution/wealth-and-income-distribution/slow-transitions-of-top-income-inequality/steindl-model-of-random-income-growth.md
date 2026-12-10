@@ -1,7 +1,7 @@
 
 # Steindl model of random income growth
 
-In the *Steindl model*, the logarithm $x \ge 0$ of each individual's income grows at a constant rate $\mu > 0$ and is reset to $0$ at Poisson rate $\delta > 0$. Its *stationary exponent* is $\zeta = \delta/\mu$, and the stationary density of log income is the exponential (Pareto in levels) density $p_\infty(x) = \zeta e^{-\zeta x}$ on $[0, \infty)$.
+In the *Steindl model*, the logarithm $x \ge 0$ of each individual's income grows at a constant rate $\mu > 0$ and is reset to $0$ at Poisson rate $\delta > 0$. Its *stationary exponent* is $\zeta = \delta/\mu$.
 
 Given an initial density $p_0$ on $[0, \infty)$, a *transition* is a function $p \colon [0, \infty) \times [0, \infty) \to [0, \infty)$ with:
 
@@ -11,7 +11,11 @@ Given an initial density $p_0$ on $[0, \infty)$, a *transition* is a function $p
 
     $$p(x + \mu s,\ t + s) = e^{-\delta s}\, p(x, t).$$
 
-The third condition is the forward equation $p_t = -\mu p_x - \delta p$ for $x > 0$, written along its characteristics so that it allows a discontinuity carried along a characteristic. The second condition says that the mass reset at rate $\delta$ enters at $x = 0$ with speed $\mu$.
+## Remarks
+
+- The third condition is the forward equation $p_t = -\mu p_x - \delta p$ for $x > 0$, written along its characteristics; for a function that is continuous and differentiable for $x, t > 0$ the two are equivalent. The integral form also allows a discontinuity carried along a characteristic, as in [The Steindl transition has a traveling discontinuity](the-steindl-transition-has-a-traveling-discontinuity.md).
+- Reading of the second condition: the mass reset at rate $\delta$ enters at $x = 0$ with speed $\mu$.
+- The stationary density of log income is the exponential (Pareto in levels) density $p_\infty(x) = \zeta e^{-\zeta x}$ on $[0, \infty)$.
 
 ## Depends on
 

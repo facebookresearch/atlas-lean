@@ -1992,11 +1992,11 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
     once, and the pages of a subfolder without one count in the folder above. The limits are autoform audit's own
     (autoform_cli.audit): one for the roadmap's own README.md when it contains only folder pages, one for a
     `navigation: module` page and one for any other. A page's navigation is read as the graph loader reads it: from its
-    annotations only (autoform_cli.annotations.read_links: each key's first value, in the links files' order), since
-    its frontmatter holds no facts, in any case, and none on a page that names a declaration."""
+    annotations (autoform_cli.annotations.read_links: each key's first value, in the links files' order), or from its
+    frontmatter if it has none, in any case, and none on a page that names a declaration."""
     from autoform_cli.annotations import read_links
     from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
-    from autoform_cli.graph import _article_parents, _node_id, _normalize_value
+    from autoform_cli.graph import _article_parents, _node_id, _normalize_value, _parse_node
 
     root = Path("/roadmap")
     paths: dict[str, str] = {}
@@ -2026,9 +2026,15 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
                                                                 for child in contained):
             sizes[page] = (len(contained), _MAX_ROOT_CHILDREN)
             continue
-        facts = (links.facts.get(spots[node]) if links is not None else None) or {}
-        navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
-        navigation = None if problem else navigation
+        facts = links.facts.get(spots[node]) if links is not None else None
+        if facts is None:
+            text = (blob(commit, roadmap_path(page)) or b"").decode("utf-8", "replace")
+            parsed, _ = _parse_node(node, root / page, text)
+            facts = parsed.metadata if parsed is not None else {}
+            navigation = facts.get("navigation")
+        else:
+            navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
+            navigation = None if problem else navigation
         if "declaration" in facts:
             navigation = None
         sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation == "module" else _MAX_DIRECT_CHILDREN)
@@ -2878,17 +2884,12 @@ def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
     back a page the batch adds in a folder main moved (a conflict of file location) nor leaves one it adds in a new
     folder under the old name (a tree with both folders). Such a merge is not the one git makes of the two, which is
     what lands: the caller counts it clean only when both are in one folder (same_folder), and else merges as refresh
-    does (refreshed_tree). It is read from their one merge base: two commits with several, which git would merge
-    from a virtual base of its own, are a BatchError."""
+    does (refreshed_tree)."""
     options, theirs = ["--name-only", "-z"], commit
     own = graph_folder.at(onto, run=git)
-    if (other := graph_folder.at(commit, run=git)) != own:
-        bases = git("merge-base", "--all", onto, commit).decode().split()
-        if len(bases) != 1:
-            raise BatchError(f"{onto}, whose wiki is in {own}/, and {commit}, whose wiki is in {other}/, have "
-                             f"{len(bases)} merge bases, not one: a merge across the move is read from one merge base",
-                             NEW_BATCH)
-        options.insert(0, f"--merge-base={graph_folder.laid_out(bases[0], own, run=git)}")
+    if graph_folder.at(commit, run=git) != own:
+        base = git("merge-base", onto, commit).decode().strip()
+        options.insert(0, f"--merge-base={graph_folder.laid_out(base, own, run=git)}")
         theirs = graph_folder.laid_out(commit, own, run=git)
     result = merge_run(onto, theirs, *options)
     if result.returncode not in (0, 1):
@@ -3014,9 +3015,8 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
     its trailer block with a batch's key, byte for byte (batch_claim); every file `git merge-tree` of its two parents
     merges cleanly (merge_tree) is the merge's, byte for byte and mode for mode, present or absent; and each file git
     cannot merge is one a trailing merge may resolve (TRAIL_PATHS), with its parents' mode, resolved as the exact
-    three-way merge of the two parents' files from their one merge base (merge_problem); and its two parents have their
-    wiki in one folder: a trailing merge across the move to graph/ is refused, as the batch crosses it by a refresh.
-    BatchError otherwise, naming the trailing merge and the files."""
+    three-way merge of the two parents' files from their one merge base (merge_problem). BatchError otherwise, naming
+    the trailing merge and the files."""
     def listed(paths: list[str]) -> str:
         return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
 
@@ -3025,14 +3025,6 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
         if batch_claim(link) != trailers_wanted:
             raise BatchError(f"{link} does not carry the trailers of the batch {commit}, byte for byte")
         ours = git("rev-parse", f"{link}^1").decode().strip()
-        if not same_folder(ours, onto):
-            # git's merge of a batch from before the move with main after it is no merge checked here (merge_tree):
-            # a batch crosses the move by a refresh, which writes it in main's folder (refreshed_tree). The advice is
-            # part of why, which trail_problem reports alone.
-            raise BatchError(f"{link} is a trailing merge across the move: it merges {onto}, whose wiki is in "
-                             f"{graph_folder.at(onto, run=git)}/, into {ours}, whose wiki is in "
-                             f"{graph_folder.at(ours, run=git)}/; refresh the batch onto main instead (`python3 "
-                             "scripts/graph/graph_batch.py refresh`), which writes it in main's folder")
         _, tree, conflicted = merge_tree(ours, onto)
         if others := [path for path in conflicted if not TRAIL_PATHS.fullmatch(path)]:
             raise BatchError(f"git cannot merge {listed(others)} when {link} merges {onto} into {ours}, which a "

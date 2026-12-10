@@ -8,7 +8,7 @@ Reviewers hold graph PRs to them
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 They extend AutoformBot's
-[blueprint format](https://github.com/facebookresearch/autoform-bot/blob/e456566816fbfa85d1c0fbad04b1ba1957201713/autoform_cli/reference/blueprint-format.md)
+[blueprint format](https://github.com/facebookresearch/autoform-bot/blob/b1fe52ba726bb675d9c974203fce427fe4927ff9/autoform_cli/reference/blueprint-format.md)
 only where ATLAS needs it; for anything the format lacks, open an AutoformBot
 issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 [Maintaining the graph](maintaining.md) is for maintainers, and
