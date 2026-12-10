@@ -1,6 +1,6 @@
 # Measurability of nondecreasing functions
 
-Let $X$ and $Y$ be linearly ordered topological spaces. On $X$, assume the order relation $\{(x,x\prime):x\le x\prime\}$ is closed in $X\times X$ and the σ-algebra contains every open set. Equip $Y$ with its second-countable order topology and Borel σ-algebra. A function $f:X\to Y$ satisfying $f(x)\le f(x\prime)$ whenever $x\le x\prime$ is measurable.
+Let $X$ and $Y$ be linearly ordered sets. Equip $X$ with a topology for which $\{(x,x'):x\le x'\}$ is closed in $X\times X$ and a σ-algebra containing the open sets. Equip $Y$ with its second-countable order topology and its Borel σ-algebra. A function $f:X\to Y$ satisfying $f(x)\le f(x')$ whenever $x\le x'$ is measurable.
 
 ## Sources
 

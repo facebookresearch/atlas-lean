@@ -12,8 +12,8 @@ Measurability is what makes $\int f \, d\mu$ and $\mu(\{f > t\})$ meaningful. Co
 measurable, continuous maps are measurable for Borel σ-algebras, and a real-valued $f$ is measurable as soon as
 $\{f > t\} \in \mathcal{M}$ for every real $t$. Sums and products of real or complex measurable functions, suprema and
 infima of sequences of extended-real ones, and pointwise limits of sequences with values in a metrizable space with its
-Borel σ-algebra, such as $[-\infty, \infty]$ or $\mathbb{C}$, are measurable; the card's other statements give the
-limits, suprema and infima, so the class is stable under the operations of analysis. In probability a random variable
+Borel σ-algebra, such as $[-\infty, \infty]$ or $\mathbb{C}$, are measurable. The statements below include criteria for
+recognizing measurability and closure under composition, arithmetic operations and limits. In probability a random variable
 $X \colon \Omega \to \mathbb{R}$ is a measurable map, and its law is the image of the probability measure under $X$.
 
 ## Statements
@@ -22,8 +22,8 @@ $X \colon \Omega \to \mathbb{R}$ is a measurable map, and its law is the image o
 - [Pointwise limits of measurable functions are measurable](measurable-of-tendsto-metrizable.md): pointwise limits of sequences, with values in a metrizable space with its Borel σ-algebra, such as $[-\infty, \infty]$ or $\mathbb{C}$.
 - [Suprema of sequences of measurable functions are measurable](i-sup.md): countable suprema, with values in an ordered space such as $[0, \infty]$ or $[-\infty, \infty]$.
 - [Infima of sequences of measurable functions are measurable](i-inf.md): countable infima, likewise.
-- [Measurability of a constant indicator](constant-indicator.md)
-- [Testing measurability on open upper rays](upper-rays.md)
+- [Measurability of a constant indicator](constant-indicator.md): its two values detect whether a set is measurable.
+- [Testing measurability on open upper rays](upper-rays.md): checks measurability into a second-countable ordered Borel target using strict upper rays.
 - [Measurability of nondecreasing functions](monotone-measurable.md)
 - [Composition of measurable maps](composition.md)
 - [Pointwise sum of measurable maps](sum.md)
