@@ -32040,6 +32040,7 @@
   "Domains/Biology/Epidemiology/SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne": {"to": "Biology/epidemiology/vector-borne-disease-models", "title": "Sterile insect release feedback control"},
   "Domains/Biology/Epidemiology/ThinnedPoissonRenewal": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Reporting-fraction bias in reproduction number estimation", "folder": "reporting-fraction-bias-in-reproduction-number-estimation"},
   "Domains/Biology/Epidemiology/TransmissionDivergenceMixedPoisson": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "Domains/Biology/Epidemiology/TwoDoseMeaslesThreshold": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Two-dose vaccination measles model"},
   "Domains/Biology/Epidemiology/TwoVariantLogistic": {"to": "Biology/epidemiology/multi-strain-models", "title": "Two-variant logistic replacement and the selection coefficient"},
   "Domains/Biology/Epidemiology/VaccinationEffort": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
   "Domains/Biology/Epidemiology/VisitAndReturnSIR": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
