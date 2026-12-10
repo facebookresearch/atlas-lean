@@ -11,9 +11,7 @@ LICENSE file in the root directory of this source tree.
 
 Shared by the Kourovka Notebook entries on decidability of elementary theories (Problems 1.29 and
 16.71). Sentences are coded in prenex form, a quantifier prefix over `x₀, x₁, …` followed by a
-conjunctive normal form over literals `w = 1` and `w ≠ 1`, so that codes form a `Primcodable` type;
-every first-order sentence of the language of groups is effectively equivalent to such a code and
-conversely.
+conjunctive normal form over literals `w = 1` and `w ≠ 1`, so that codes form a `Primcodable` type.
 -/
 
 module
@@ -49,8 +47,7 @@ def realizePrenex {G : Type} [Group G] (φ : CNF) : List Bool → ℕ → (ℕ �
   | false :: qs, i, x => ∃ g : G, realizePrenex φ qs (i + 1) (Function.update x i g)
 
 /-- A sentence of the language of groups in prenex form with a CNF matrix: the quantifier prefix
-binds `x₀, x₁, …` in order, and variables not bound by the prefix are read as `1`. Every first-order
-sentence of the language of groups is effectively equivalent to such a code, and conversely. -/
+binds `x₀, x₁, …` in order, and variables not bound by the prefix are read as `1`. -/
 abbrev PrenexSentence := List Bool × CNF
 
 /-- The prenex sentence `s` holds in the group `G`. -/
