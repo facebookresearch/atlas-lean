@@ -49,7 +49,7 @@ variable (G : GradedMixed R) (p n : ℤ)
 def term : ModuleCat.{u} R := ModuleCat.of R (nonpositive (factors G p n))
 
 /-- Include the actual finite cyclic coefficient vector into the Laurent indexing module, degreewise. -/
-def include : term G p n ⟶ LaurentProduct.laurent (factors G p n) :=
+def «include» : term G p n ⟶ LaurentProduct.laurent (factors G p n) :=
   ModuleCat.ofHom (nonpositive (factors G p n)).subtype
 
 /-- The actual Laurent-to-cyclic quotient discards the positive part. -/
@@ -65,23 +65,23 @@ def project : LaurentProduct.laurent (factors G p n) ⟶ term G p n := ModuleCat
 
 /-- The actual cyclic quotient has its original degreewise inclusion section. -/
 @[reassoc (attr := simp)]
-theorem include_project : include G p n ≫ project G p n = 𝟙 _ := by
+theorem include_project : «include» G p n ≫ project G p n = 𝟙 _ := by
   apply ModuleCat.hom_ext
   intro x
   apply Subtype.ext
   apply Subtype.ext
   funext j
   by_cases hj : j ≤ 0
-  · simp [include, project, hj]
-  · simp [include, project, hj, x.property j (by omega)]
+  · simp [«include», project, hj]
+  · simp [«include», project, hj, x.property j (by omega)]
 
 /-- The actual Laurent-to-cyclic term quotient is a split epimorphism on underlying modules. -/
 instance project_isSplitEpi : IsSplitEpi (project G p n) :=
-  ⟨⟨{ section_ := include G p n, id := include_project G p n }⟩⟩
+  ⟨⟨{ section_ := «include» G p n, id := include_project G p n }⟩⟩
 
 /-- The actual cyclic differential is the original mixed row followed by the cyclic quotient. -/
 def differential : term G p n ⟶ term G p (n + 1) :=
-  include G p n ≫ LaurentDifferential.differential G p n ≫ project G p (n + 1)
+  «include» G p n ≫ LaurentDifferential.differential G p n ≫ project G p (n + 1)
 
 /-- Lower triangularity makes the original Laurent quotient commute with the mixed differential. -/
 @[reassoc]
@@ -95,8 +95,8 @@ theorem differential_project :
   funext j
   by_cases hj : j ≤ 0
   · have hj' : j - 1 ≤ 0 := by omega
-    simp [differential, include, project, LaurentDifferential.differential, ambient, hj, hj']
-  · simp [differential, include, project, hj]
+    simp [differential, «include», project, LaurentDifferential.differential, ambient, hj, hj']
+  · simp [differential, «include», project, hj]
 
 /-- The original coordinate-zero coefficient is the actual weight-p cell. -/
 def first : (G.weight p).X n ⟶ term G p n := ModuleCat.ofHom
@@ -160,12 +160,12 @@ def I (p : ℤ) : G.weight p ⟶ complex M p :=
     funext j
     by_cases hj : j = 0
     · subst j
-      simp [first, differential, include, project, LaurentDifferential.differential,
+      simp [first, differential, «include», project, LaurentDifferential.differential,
         ambient, mixedEntry, factors]
     · by_cases hj' : j ≤ 0
       · have hprev : j - 1 ≠ 0 := by omega
-        simp [first, differential, include, project, LaurentDifferential.differential,
+        simp [first, differential, «include», project, LaurentDifferential.differential,
           ambient, mixedEntry, hj, hj', hprev]
-      · simp [first, differential, include, project, hj, hj'])
+      · simp [first, differential, «include», project, hj, hj'])
 
 end MathlibExt.Algebra.Homology.WeightedPeriodicCyclic.CyclicQuotient
