@@ -16,10 +16,11 @@ where the right-hand side is identified with its image in $G/\Phi(G)$.
 
 - [Fitting's theorem: products of normal nilpotent subgroups](fitting-theorem.md)
 - [Nilpotence modulo the Frattini subgroup lifts](nilpotent-modulo-frattini-is-nilpotent.md)
+- [Nilpotence of the Frattini subgroup](p-cores-and-frattini-generators/nilpotence-of-the-frattini-subgroup.md) — Craven uses this in Corollary 2.21 for the inclusion of the Frattini subgroup in the Fitting subgroup.
 
 ## Expansion
 
-Link the nilpotence of the finite Frattini subgroup and the normal-subgroup correspondence, and separate image and preimage inclusions under the quotient map.
+Prerequisite to attach: the correspondence for normal subgroups of a quotient (Craven, proof of Corollary 2.23, p. 11).
 
 ## Sources
 

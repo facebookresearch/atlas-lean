@@ -11,7 +11,6 @@ Let $p$ be a prime and $G$ a finite group. The elements that belong to every Syl
 
 ## Proof depends on
 
-- [Finite groups have subgroups of every prime-power order dividing their order (Sylow existence)](../../../sylow-and-hall-subgroups/sylow-existence.md)
 - [Sylow p-subgroups are conjugate](../../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroups-are-conjugate.md)
 
 ## Expansion

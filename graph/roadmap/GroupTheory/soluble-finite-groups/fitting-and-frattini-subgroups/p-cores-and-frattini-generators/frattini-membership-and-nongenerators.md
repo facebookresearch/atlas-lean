@@ -9,7 +9,7 @@ For an element $g$ of a finite group $G$, membership in $\Phi(G)$ is equivalent 
 
 ## Expansion
 
-The maximal-subgroup argument uses the fact that every proper subgroup of a finite group is contained in a maximal proper subgroup (Craven, proof of Lemma 1.25).
+Prerequisite to attach: a maximal proper subgroup containing a given proper subgroup of a finite group (Craven, Lemma 1.25, p. 18).
 
 ## Sources
 
