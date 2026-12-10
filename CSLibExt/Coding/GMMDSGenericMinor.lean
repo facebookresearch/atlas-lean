@@ -29,7 +29,8 @@ and the determinant of the empty minor is $1$.
 
 Source: S. Lovett, [*MDS matrices over small fields: A proof of the GM-MDS
 conjecture*](https://arxiv.org/pdf/1803.02523v2), arXiv:1803.02523v2 (March 2018), §1, p. 2,
-condition $(\star)$ and the following paragraph. -/
+condition $(\star)$ and the following paragraph (states it over the large finite field of its
+probabilistic argument); the source does not state it over an arbitrary field. -/
 theorem det_generic_submatrix_ne_zero (F : Type*) [Field F] {k n : ℕ}
     (_hk : 0 < k) (_hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) (hZ : IsAdmissible Z)
     (cols : Fin k ↪ Fin n) :
