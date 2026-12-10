@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/ProbabilityGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a252ea6267f139ee7b25a3b8c200deb3f43801decdb6f1299b49f4c32a09cc1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proof refactor — reuse integrable_pow_of_abs_le_one in pgf_eq_tsum (quality pass); no statement or docstring changes.", "upstream_sha256": "f6fef5f16738d1e8b9c593803d29fbfcba1123358809de1acf0f4cd0679d460c"}
+  ]
+}
