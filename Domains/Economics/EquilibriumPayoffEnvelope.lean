@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 
 /-!
-# The equilibrium payoff is the integral of the marginal payoff along the diagonal
+# The payoff increment from type zero is the integral of the diagonal marginal payoff
 
 An agent of type `e ∈ [0, 1]` who reports `ê` gets the gross payoff `U(e, ê)` and pays `P(ê)`. If
 truth-telling is optimal, the equilibrium payoff `Π(e) = U(e, e) - P(e)` is Lipschitz, and the
@@ -29,8 +29,8 @@ Eső and Szentes's Proposition 1 that recovers the agent's time-0 payoff from it
 
 ## Main statements
 
-* `equilibriumPayoff_eq_integral`: `D` is integrable on `[0, 1]` and `Π(e) = Π(0) + ∫_0^e D` for
-  every `e ∈ [0, 1]`.
+* `equilibriumPayoff_eq_initial_add_integral`: `D` is integrable on `[0, 1]` and
+  `Π(e) = Π(0) + ∫_0^e D` for every `e ∈ [0, 1]`.
 
 ## Implementation notes
 
@@ -41,7 +41,7 @@ times the identity is non-decreasing, for `K` its Lipschitz constant, so the pay
 differentiable almost everywhere (`Monotone.ae_differentiableAt`); at an interior type where both
 derivatives exist, the payoff of reporting that type touches the equilibrium payoff from below,
 so the two derivatives agree (`Economics.hasFDerivAt_eq_of_eventually_le_of_eq`); and a Lipschitz
-function is absolutely continuous, so it is the integral of its derivative
+function is absolutely continuous, so integrating its derivative gives its increment
 (`AbsolutelyContinuousOnInterval.integral_deriv_eq_sub`).
 
 ## References
@@ -57,7 +57,7 @@ namespace Domains.Economics.EquilibriumPayoffEnvelope
 
 open MeasureTheory Set Filter Topology
 
-/-- **The equilibrium payoff is the integral of the marginal payoff along the diagonal.** Let
+/-- **The payoff increment from type zero is the integral of the diagonal marginal payoff.** Let
 `U : [0, 1] × [0, 1] → ℝ` and `P : [0, 1] → ℝ`, where an agent of type `e` who reports `ê` gets
 `W(e, ê) = U(e, ê) - P(ê)`. Suppose that truth-telling is optimal, `W(e, ê) ≤ W(e, e)` for all
 `e, ê ∈ [0, 1]`; that the equilibrium payoff `Π(e) = W(e, e)` is Lipschitz on `[0, 1]`; and that
@@ -68,15 +68,16 @@ Lebesgue integrable on `[0, 1]`, and `Π(e) = Π(0) + ∫_0^e D(y) dy` for every
 Source's version: Eső and Szentes argue this step for the payoffs of their model (their equation
 (4)), with the equilibrium payoff Lipschitz by their Lemma 3 (p. 132) and the marginal payoff given
 by their model, and write only that the payoff "can be recovered from its derivative". The
-statement for arbitrary `U` and `P` on `[0, 1] × [0, 1]`, with the derivative off a null set as a
-hypothesis, and the integrability of `D` whatever its values on `N`, are derived here.
+statement for arbitrary gross payoffs on the type–report square and payments depending only on the
+report, with the derivative off a null set as a hypothesis, and the integrability of `D` whatever
+its values on `N`, are derived here.
 
 Source: P. Eső and B. Szentes, *Dynamic contracting: an irrelevance theorem*, Theoretical
 Economics 12(1) (2017) 109–139, Section 3.1, the proof of Proposition 1 (pp. 117–118), which writes
 the agent's time-0 reporting payoff as `W(ε₀, ε̂₀) = U(ε₀, ε̂₀) - P(ε̂₀)`, uses that the equilibrium
 payoff is Lipschitz (their Lemma 3, p. 132), applies Theorem 1 of Milgrom and Segal (2002) almost
 everywhere, and recovers the payoff from its derivative. -/
-theorem equilibriumPayoff_eq_integral (U : ℝ → ℝ → ℝ) (P : ℝ → ℝ) {K : NNReal}
+theorem equilibriumPayoff_eq_initial_add_integral (U : ℝ → ℝ → ℝ) (P : ℝ → ℝ) {K : NNReal}
     (hIC : ∀ e ∈ Icc (0 : ℝ) 1, ∀ ê ∈ Icc (0 : ℝ) 1, U e ê - P ê ≤ U e e - P e)
     (hLip : LipschitzOnWith K (fun e => U e e - P e) (Icc 0 1)) {N : Set ℝ} (hN : volume N = 0)
     (D : ℝ → ℝ)
@@ -139,7 +140,8 @@ theorem equilibriumPayoff_eq_integral (U : ℝ → ℝ → ℝ) (P : ℝ → ℝ
         ContinuousLinearMap.toSpanSingleton ℝ (deriv pay e) 1 := by
       rw [h]
     simpa using h1.symm
-  -- A Lipschitz function is absolutely continuous, so it is the integral of its derivative.
+  -- A Lipschitz function is absolutely continuous, so integrating its derivative gives its
+  -- increment.
   have hAC : AbsolutelyContinuousOnInterval pay 0 1 := by
     apply LipschitzOnWith.absolutelyContinuousOnInterval (K := K)
     rw [uIcc_of_le zero_le_one]
