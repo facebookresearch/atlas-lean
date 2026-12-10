@@ -1,0 +1,27 @@
+# Growth rate with Coxian adaptation delays
+
+This page concerns a bet-hedging population with two phenotypes in two fluctuating environments, whose phenotype switching reacts to the environment only after random response delays. It asks for the exact long-run expected growth rate of such a population.
+
+**Setting.** Let $n = 2$. The environment $\epsilon(t)$ is a continuous-time Markov chain on $\{1,2\}$ with generator $\Pi = [\pi_{ij}]$. Individuals carry one of $2$ phenotypes. $x_k(t)$ is the number of individuals with phenotype $k$ at time $t$, and $x = (x_1,x_2)^\top$. Phenotype $k$ grows at rate $g^k_i \ge 0$ in environment $i$ and switches to phenotype $\ell$ at rate $\omega^{k\ell}_i \ge 0$. Let $G_i = \operatorname{diag}(g^1_i,g^2_i)$ and $\Omega_i = [\omega^{k\ell}_i]$ ($\omega^{kk}_i = -\sum_{\ell\ne k}\omega^{k\ell}_i$). The model with delayed adaptation is $\Sigma_2:\ \dot x_k = g^k_{\epsilon(t)}x_k + \sum_\ell \omega^{\ell k}_{\sigma(t)}x_\ell$. Here the population's information $\sigma$ catches up with $\epsilon$ after a random response delay $T_{ij}$ that restarts if the environment changes first. Precisely, when the environment changes from $i$ to $j$ at a time $t_0$ with $\sigma(t_0) = i$, a number $T_{ij}$ is drawn independently. If $\epsilon$ stays $j$ until $t_0 + T_{ij}$, then $\sigma$ becomes $j$ at that time; otherwise $T_{ij}$ is discarded and the procedure starts again. Initially $\sigma(0) = \epsilon(0)$. The **growth rate** of $\Sigma_2$ is the infimum of $\lambda$ such that, for some $C > 0$, $\mathbb E\big[\sum_k x_k(t)\big] \le Ce^{\lambda t}\sum_k \phi_k$ for all $t \ge 0$, all nonnegative initial states $x(0) = \phi$ and all initial environments.
+
+**Coxian delays.** For $\alpha \in \mathbb R_+^{s-1}$ and $\beta \in \mathbb R_+^s$, the Coxian distribution $C(\alpha,\beta)$ is the law of the time of absorption into state $s+1$, starting from state $1$, of the Markov chain on $\{1,\ldots,s+1\}$ that jumps from state $k$ to $k+1$ at rate $\alpha_k$ ($k \le s-1$) and from state $k$ to $s+1$ at rate $\beta_k$ ($k \le s$). **Assumption 4.1:** there are $\alpha,\gamma \in \mathbb R_+^{s-1}$ and $\beta,\delta \in \mathbb R_+^s$ such that $T_{12}$ follows $C(\alpha,\beta)$ and $T_{21}$ follows $C(\gamma,\delta)$.
+
+**The chain $\theta$.** $\theta$ is the Markov chain on $S = \{(1,1_0),(2,1_1),\ldots,(2,1_s),(2,2_0),(1,2_1),\ldots,(1,2_s)\}$ with $\theta(0) = (\epsilon(0),\epsilon(0)_0)$. It jumps from $(1,1_0)$ to $(2,1_1)$ at rate $\pi_{12}$. From $(2,1_k)$ it jumps to $(1,1_0)$ at rate $\pi_{21}$, to $(2,1_{k+1})$ at rate $\alpha_k$ ($k < s$) and to $(2,2_0)$ at rate $\beta_k$. It jumps from $(2,2_0)$ to $(1,2_1)$ at rate $\pi_{21}$. From $(1,2_k)$ it jumps to $(2,2_0)$ at rate $\pi_{12}$, to $(1,2_{k+1})$ at rate $\gamma_k$ ($k < s$) and to $(1,1_0)$ at rate $\delta_k$. $\Xi$ is its $(2s+2)\times(2s+2)$ generator, with these rates off the diagonal and each diagonal entry equal to minus the sum of the other entries of its row. For $\theta = (i,j_k) \in S$, set $\epsilon(\theta) = i$ and $\sigma(\theta) = j$.
+
+**Reachable states.** $R \subseteq S$ is the set of states that $\theta$ can reach, through a sequence of zero or more jumps of positive rate, from $(1,1_0)$ or from $(2,2_0)$, the two possible initial states. No jump of positive rate leaves $R$. $\Xi_R$ is the submatrix of $\Xi$ with rows and columns indexed by $R$; it is the generator of $\theta$ on $R$.
+
+**Notation.** $A_{(i,j)} = G_i + \Omega_j^\top$ for $i,j \in \{1,2\}$. $I_2$ is the $2\times2$ identity matrix and $\otimes$ is the Kronecker product. $\bigoplus_{\theta\in R} A_{(\epsilon(\theta),\sigma(\theta))}$ is the block-diagonal matrix whose diagonal blocks are the matrices $A_{(\epsilon(\theta),\sigma(\theta))}$ for $\theta$ running through $R$ in the order in which $S$ lists them. The largest real eigenvalue of a matrix with nonnegative off-diagonal entries exists by Perron–Frobenius theory.
+
+**Theorem.** Let the response delays $T_{12}$ and $T_{21}$ have Coxian (phase-type) distributions with $s$ phases (Assumption 4.1), let $\Xi$ be the generator of $\theta$, and let $\Xi_R$ be its restriction to the reachable states $R$. Then the growth rate of $\Sigma_2$ equals the largest real eigenvalue of
+
+$$\Xi_R^\top \otimes I_2 + \bigoplus_{\theta\in R} A_{(\epsilon(\theta),\sigma(\theta))}, \qquad A_{(i,j)} = G_i + \Omega_j^\top.$$
+
+## Expansion
+
+For delayed adaptation, phase-type delays make the pair (environment, information) Markov on an enlarged state space, so the growth rate is again the largest real eigenvalue of a Metzler matrix (a matrix with nonnegative off-diagonal entries). The resulting formula lets one quantify how response delays change the long-run growth of a bet-hedging strategy in a fluctuating environment.
+
+The source states the formula with the full matrix over all of $S$. States outside $R$ are never visited, yet their blocks can carry a larger eigenvalue, so this page restricts the matrix to $R$. When $\pi_{12}$, $\pi_{21}$ and all $\alpha_k$ and $\gamma_k$ are positive, $R = S$, and the two matrices coincide.
+
+## Sources
+
+- Masaki Ogura, Masashi Wakaiki and Victor M. Preciado, "Dynamic analysis of bet-hedging strategies as a protection mechanism against environmental fluctuations", arXiv:1603.04682 (2016), Theorem 4.3, <https://doi.org/10.48550/arXiv.1603.04682>. Published version: 2016 IEEE 55th Conference on Decision and Control (CDC) (2016) 4178–4183, <https://doi.org/10.1109/CDC.2016.7798903>.
