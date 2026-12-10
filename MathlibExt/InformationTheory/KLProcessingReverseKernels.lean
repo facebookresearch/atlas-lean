@@ -16,10 +16,12 @@ namespace InformationTheory
 open MeasureTheory ProbabilityTheory
 open MathlibExt.InformationTheory.ReferenceOutputKL (klDiv_map_swap)
 
-/-- **KL loss through a channel.** Input divergence decomposes as output divergence plus the
-conditional divergence between the two reverse channels. Unless the output divergence is
-infinite, equality in data processing holds precisely when the posterior input laws agree
-almost everywhere under the first output law.
+/-- **KL loss through a channel.** Let $X$ be a nonempty standard Borel space and $Y$ a
+measurable space. Let $P,Q$ be probability measures on $X$ and $W$ a Markov kernel from $X$
+to $Y$. Write $p,q$ for the respective output laws and $A_y,B_y$ for the corresponding
+posterior input laws given output $y$. Then $D(P\|Q)=D(p\|q)+\int_Y D(A_y\|B_y)\,p(dy)$.
+Equality $D(P\|Q)=D(p\|q)$ holds exactly when $D(p\|q)=+\infty$ or $A_y=B_y$ for
+$p$-almost every $y$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §2.5, Theorem 2.17, (2.28), pp. 34–35. The equality criterion here
