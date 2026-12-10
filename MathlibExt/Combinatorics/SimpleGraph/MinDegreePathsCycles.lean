@@ -34,7 +34,8 @@ variable {V W : Type*} [Fintype V] [Fintype W]
 /-- **Number of edges per vertex.** For a finite simple graph $G=(V,E)$, the ratio
 $\varepsilon(G)$ is $|E|/|V|$, with value $0$ when $V$ is empty.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., §1.2, p. 5 (the empty value is a convention). -/
+Source: Reinhard Diestel, *Graph Theory*, 6th ed.,
+[§1.2, p. 5](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=5) (the empty value is a convention). -/
 noncomputable def edgesPerVertex (G : SimpleGraph V) : ℚ :=
   (Nat.card G.edgeSet : ℚ) / Fintype.card V
 
@@ -74,7 +75,7 @@ open Classical in
 with at least one edge has a subgraph $H$ such that $\delta(H)>\varepsilon(H)\ge\varepsilon(G)$,
 where $\delta$ is minimum degree and $\varepsilon$ is the number of edges per vertex.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 1.2.2, p. 6
+Source: Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 1.2.2, p. 6
 ([Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf)). -/
 theorem exists_subgraph_edgesPerVertex_lt_minDegree (G : SimpleGraph V) (hG : G.edgeSet.Nonempty) :
     ∃ H : G.Subgraph, H.coe.edgesPerVertex < H.coe.minDegree ∧
@@ -112,7 +113,7 @@ theorem exists_subgraph_edgesPerVertex_lt_minDegree (G : SimpleGraph V) (hG : G.
 contains a path of length $\delta(G)$. If $\delta(G)\ge 2$, it also contains a cycle of length
 at least $\delta(G)+1$.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 1.3.1, p. 8
+Source: Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 1.3.1, p. 8
 ([Chapter 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf)). -/
 theorem exists_path_and_cycle_of_minDegree (G : SimpleGraph V) [DecidableRel G.Adj] [Nonempty V] :
     (∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ p.length = G.minDegree) ∧
