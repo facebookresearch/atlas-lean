@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Module/KaplanskyProjective.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "668de40b251011874cdbdb70c961f311a9807dd4b1c110087ff7cadd90e2230b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7e065654402580fbd8b23fe2cdff5dc8e8783c804d92d79c89cee41bf6b9c91d"}
-  ]
-}

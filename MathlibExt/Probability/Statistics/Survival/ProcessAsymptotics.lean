@@ -477,6 +477,18 @@ section CovarianceHelper
 
 variable {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
+/-- Let `P'` be a probability measure on the measurable space `Ω'`, and let every real-valued
+coordinate `ω ↦ W ω i` be square-integrable with respect to `P'`. For finite index sets `s` and
+`t` and real coefficient functions `c` and `d`, the covariance expands as follows:
+`Cov(∑_{i ∈ s} c i W i, ∑_{j ∈ t} d j W j) = ∑_{i ∈ s} ∑_{j ∈ t} c i d j Cov(W i, W j)`. -/
+private theorem covariance_sum_mul_sum_mul {ι : Type*} (W : Ω' → ι → ℝ)
+    (hW : ∀ i, MemLp (fun ω => W ω i) 2 P') (s t : Finset ι) (c d : ι → ℝ) :
+    cov[fun ω => ∑ i ∈ s, c i * W ω i, fun ω => ∑ j ∈ t, d j * W ω j; P'] =
+      ∑ i ∈ s, ∑ j ∈ t, c i * d j * cov[fun ω => W ω i, fun ω => W ω j; P'] := by
+  rw [covariance_fun_sum_fun_sum' (X := fun i ω => c i * W ω i) (Y := fun j ω => d j * W ω j)
+    (fun i _ => (hW i).const_mul (c i)) (fun j _ => (hW j).const_mul (d j))]
+  simp_rw [covariance_const_mul_left, covariance_const_mul_right, mul_assoc]
+
 /-- Covariance of two linear combinations of uncorrelated coordinates `W i` with variances
 `v i`: `Cov(∑_{i ∈ s} c i W i, ∑_{i ∈ t} d i W i) = ∑_{i ∈ s ∩ t} c i d i v i`. -/
 theorem covariance_sum_uncorrelated {ι : Type*} [DecidableEq ι] (W : Ω' → ι → ℝ) (v : ι → ℝ)
@@ -485,21 +497,8 @@ theorem covariance_sum_uncorrelated {ι : Type*} [DecidableEq ι] (W : Ω' → �
     (s t : Finset ι) (c d : ι → ℝ) :
     cov[fun ω => ∑ i ∈ s, c i * W ω i, fun ω => ∑ i ∈ t, d i * W ω i; P'] =
       ∑ i ∈ s ∩ t, c i * d i * v i := by
-  rw [covariance_fun_sum_fun_sum' (X := fun i ω => c i * W ω i) (Y := fun i ω => d i * W ω i)
-    (fun i _ => (hW i).const_mul (c i)) (fun i _ => (hW i).const_mul (d i))]
-  have hinner : ∀ i, ∑ j ∈ t, cov[fun ω => c i * W ω i, fun ω => d j * W ω j; P'] =
-      if i ∈ t then c i * d i * v i else 0 := by
-    intro i
-    simp_rw [covariance_const_mul_left, covariance_const_mul_right, hcov]
-    split_ifs with hi
-    · rw [Finset.sum_eq_single i (fun j _ hji => by simp [Ne.symm hji])
-        (fun h => absurd hi h)]
-      simp only [↓reduceIte]
-      ring
-    · exact Finset.sum_eq_zero fun j hj => by
-        have : i ≠ j := fun h => hi (h ▸ hj)
-        simp [this]
-  rw [Finset.sum_congr rfl fun i _ => hinner i, ← Finset.sum_filter, Finset.filter_mem_eq_inter]
+  rw [covariance_sum_mul_sum_mul W hW s t c d]
+  simp_rw [hcov, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_mem]
 
 end CovarianceHelper
 
@@ -870,15 +869,10 @@ theorem covariance_ajLimit (x : Fin K → Fin r → ℝ) (G : Ω' → Fin K → 
     conv_lhs => rw [eq_sum_single (G ω)]
     simp [map_sum, map_smul, Finset.sum_apply, mul_comm]
   simp_rw [hexp]
-  rw [covariance_fun_sum_fun_sum'
-    (X := fun (p : Fin K × Fin r) ω => ajDeriv x (Pi.single p.1 (Pi.single p.2 1)) j c *
-      G ω p.1 p.2)
-    (Y := fun (q : Fin K × Fin r) ω => ajDeriv x (Pi.single q.1 (Pi.single q.2 1)) j' c' *
-      G ω q.1 q.2)
-    (fun p _ => (hG p).const_mul _) (fun q _ => (hG q).const_mul _)]
-  simp_rw [covariance_const_mul_left, covariance_const_mul_right, hcov]
-  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-  ring
+  rw [covariance_sum_mul_sum_mul (fun ω (p : Fin K × Fin r) => G ω p.1 p.2) hG Finset.univ
+    Finset.univ (fun p => ajDeriv x (Pi.single p.1 (Pi.single p.2 1)) j c)
+    (fun q => ajDeriv x (Pi.single q.1 (Pi.single q.2 1)) j' c')]
+  simp_rw [hcov]
 
 end AalenJohansenGrid
 

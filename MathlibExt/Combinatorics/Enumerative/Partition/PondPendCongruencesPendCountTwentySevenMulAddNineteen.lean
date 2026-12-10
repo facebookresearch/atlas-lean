@@ -618,12 +618,8 @@ products in $\mathbb{Z}[[q]]$. Then
 $f_1 f_2 f_3 f_6 f_9^2 f_{18}^2 = f_6^2 f_9^6 - q f_3 f_6 f_9^3 f_{18}^3 -
 2 q^2 f_3^2 f_{18}^6$.
 
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_3 f_6 f_9^2 f_{18}^2$ shows that this is equivalent to
-$f_1 f_2 = f_6 f_9^4 / (f_3 f_{18}^2) - q f_9 f_{18} - 2 q^2 f_3 f_{18}^4 / (f_6 f_9^2)$.
-
 Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 8 (`jis-2024-24.4.7-lem-8`). -/
+Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 8. -/
 public theorem f1_f2_dissection :
     qEulerProduct 1 * qEulerProduct 2 * qEulerProduct 3 * qEulerProduct 6 * qEulerProduct 9 ^ 2 *
         qEulerProduct 18 ^ 2 =
@@ -637,7 +633,7 @@ number of PEND partitions of $m$. For every natural number $n$,
 $\mathrm{pend}(27n + 19) \equiv 0 \pmod{3}$.
 
 Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2 (`jis-2024-24.4.7-thm-2`). -/
+Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2. -/
 public theorem pendCount_twentySeven_mul_add_nineteen (n : ℕ) :
     pendCount (27 * n + 19) ≡ 0 [MOD 3] := by
   have h := congrArg (coeff n) slice_two_zero_one

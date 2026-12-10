@@ -14,6 +14,7 @@ Reduction theory, discriminants and class numbers of binary forms, quaternary fo
 - [Proof of Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion-proof/README.md)
 - [Representation numbers of quaternary quadratic forms](representation-numbers-of-quaternary-quadratic-f/README.md)
 - [Representations by x² + y² − z²](representations-by-x-y-z/README.md)
+- [Goldfeld's class number criterion](goldfeld-class-number-criterion.md)
 - [Oesterlé's form of Goldfeld's class number criterion](goldfeld-oesterle-class-number-criterion.md)
 - [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md)
 - [Oesterlé's effective lower bound for class numbers](oesterle-class-number-lower-bound.md)

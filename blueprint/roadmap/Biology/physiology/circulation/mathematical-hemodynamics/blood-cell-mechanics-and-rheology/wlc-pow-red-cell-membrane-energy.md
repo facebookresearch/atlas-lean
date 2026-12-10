@@ -21,8 +21,8 @@ spring is where the two forces balance. The bending energy is
 
 $$V_{\mathrm{bending}} = \sum_{j = 1}^{N_s} k_b \left[ 1 - \cos(\theta_j - \theta_0) \right],$$
 
-where $\theta_j$ is the angle between the two triangles sharing edge $j$, $\theta_0$ the spontaneous angle and $k_b$ the
-bending constant. With $A$ and $V$ the total area and enclosed volume, $A_j$ the area of triangle $j$, and targets
+where $\theta_j$ is the angle between the outward normals of the two triangles sharing edge $j$, $\theta_0$ the spontaneous
+angle and $k_b$ the bending constant. With $A$ and $V$ the total area and enclosed volume, $A_j$ the area of triangle $j$, and targets
 $A_0^{\mathrm{tot}}$, $V_0^{\mathrm{tot}}$ and $A_0$,
 
 $$V_{\mathrm{area}} = \frac{k_a (A - A_0^{\mathrm{tot}})^2}{2 A_0^{\mathrm{tot}}} + \sum_{j = 1}^{N_t} \frac{k_d (A_j - A_0)^2}{2 A_0}, \qquad V_{\mathrm{volume}} = \frac{k_v (V - V_0^{\mathrm{tot}})^2}{2 V_0^{\mathrm{tot}}},$$
@@ -36,6 +36,8 @@ and its own given constants $p^i > 0$ and $k_p^i > 0$; spring $i$ enters $V_{\ma
 and $k_p^i$ in place of $l_m$, $p$ and $k_p$.
 
 ## Remarks
+
+The source's claims beyond the statement above. The source defines $\theta_j$ as "the instantaneous angle between two adjacent triangles having the common edge j" (Model framework, Red blood cell model, after Eq. 3).
 
 Background from the source, not part of the definition.
 
@@ -52,10 +54,6 @@ $(v_{ij} \times e_{ij})\, e_{ij}$, which is not a well-formed vector expression.
 The source also gives linear shear, area-compression and Young's moduli of a regular hexagonal network with these
 energies, and relates $k_b$ to a Helfrich bending rigidity; those relations come from a linear analysis and are not part
 of this definition.
-
-## Depends on
-
-## Proof depends on
 
 ## Sources
 

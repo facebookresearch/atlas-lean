@@ -1,14 +1,6 @@
 # Mutual default negation has exactly two stable models
 
-Over $\{p,q\}$, the program consisting of $p\leftarrow\mathit{not}\ q$ and $q\leftarrow\mathit{not}\ p$ has exactly the stable models $\{p\}$ and $\{q\}$. Each singleton yields the positive fact for that same atom and no other rule. For the empty and full candidates the reduct instead has least model $\{p,q\}$ and $\varnothing$, respectively.
-
-## Depends on
-
-- [Stable model of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
-
-## Proof depends on
-
-- [Gelfond–Lifschitz reduct and least model test](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
+Let $p=0$ and $q=1$. Let $P$ consist, in order, of $p\leftarrow\mathit{not}\ q$ and $q\leftarrow\mathit{not}\ p$. For every finite set $M$ of natural numbers, $M$ is a stable model of $P$ if and only if $M=\{p\}$ or $M=\{q\}$. The reduct at $\{p\}$ consists only of the fact $p\leftarrow$ and has least model $\{p\}$; the reduct at $\{q\}$ consists only of the fact $q\leftarrow$ and has least model $\{q\}$. The reduct at $\varnothing$ consists of the facts $p\leftarrow$ and $q\leftarrow$, in that order, and has least model $\{p,q\}$. The reduct at $\{p,q\}$ has no rules and has least model $\varnothing$.
 
 ## Sources
 
