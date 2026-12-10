@@ -50,6 +50,25 @@ private theorem bit_prepend_low (k r b : ℕ) (hr : r < 2 ^ k) {j : ℤ} (hj : j
     simp only [takagiBit_eq, ite_eq_left h, Nat.testBit_two_pow_mul_add b hr, ite_eq_left hj']
   · rw [takagiBit_neg _ _ (lt_of_not_ge h), takagiBit_neg _ _ (lt_of_not_ge h)]
 
+/-- After prepending a digit `b` above a number `r < 2 ^ k`, the bit at position
+`k - (j + 1)` is the bit of `r` at position `k - 1 - j`. -/
+private theorem bit_prepend_shift (k r b : ℕ) (hr : r < 2 ^ k) (j : ℕ) :
+    takagiBit (2 ^ k * b + r) ((k : ℤ) - (↑(j + 1) : ℤ)) =
+      takagiBit r ((k : ℤ) - 1 - (j : ℤ)) := by
+  rw [bit_prepend_low k r b hr (by omega)]
+  congr 1
+  omega
+
+/-- A number `r < 2 ^ (k + 1)` splits as `2 ^ k * b + s` with leading digit `b < 2` and
+remainder `s < 2 ^ k`. -/
+private theorem digit_split (k r : ℕ) (hr : r < 2 ^ (k + 1)) :
+    ∃ b s, b < 2 ∧ s < 2 ^ k ∧ 2 ^ k * b + s = r := by
+  obtain ⟨⟨b, s⟩, h⟩ := (finProdFinEquiv (m := 2) (n := 2 ^ k)).surjective
+    ⟨r, by simpa only [pow_succ'] using hr⟩
+  refine ⟨b, s, b.isLt, s.isLt, ?_⟩
+  rw [add_comm]
+  exact congrArg Fin.val h
+
 -- The binary fraction is recovered by shifting off its leading digit.
 private theorem hasSum_binary_fraction (k r : ℕ) (hr : r < 2 ^ k) :
     HasSum (fun i : ℕ ↦ (takagiBit r ((k : ℤ) - 1 - (i : ℤ)) : ℝ) / 2 ^ (i + 1))
@@ -58,22 +77,11 @@ private theorem hasSum_binary_fraction (k r : ℕ) (hr : r < 2 ^ k) :
   | zero =>
     have hzero : r = 0 := by simpa using hr
     subst r
-    have hbit (i : ℕ) : takagiBit 0 (-1 - (i : ℤ)) = 0 := takagiBit_neg _ _ (by omega)
-    simp [hbit]
+    simp [takagiBit_eq]
   | succ k ih =>
-    let b := r / 2 ^ k
-    let s := r % 2 ^ k
-    have hs : s < 2 ^ k := Nat.mod_lt _ (Nat.two_pow_pos k)
-    have hb : b < 2 := (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos k)).2 (by simpa [pow_succ'] using hr)
-    have hr' : 2 ^ k * b + s = r := Nat.div_add_mod r _
-    rw [← hr', show ((k + 1 : ℕ) : ℤ) - 1 = k by omega, ← hasSum_nat_add_iff' 1]
-    have hweight (i : ℕ) :
-        takagiBit (2 ^ k * b + s) ((k : ℤ) - (↑(i + 1) : ℤ)) =
-          takagiBit s ((k : ℤ) - 1 - (i : ℤ)) := by
-      rw [bit_prepend_low k s b hs (by omega)]
-      congr 1
-      omega
-    simp only [hweight, sum_range_one, Nat.cast_zero, sub_zero,
+    obtain ⟨b, s, hb, hs, rfl⟩ := digit_split k r hr
+    rw [show ((k + 1 : ℕ) : ℤ) - 1 = k by omega, ← hasSum_nat_add_iff' 1]
+    simp only [bit_prepend_shift k s b hs, sum_range_one, Nat.cast_zero, sub_zero,
       bit_prepend_head k s b hs hb, zero_add, pow_one]
     convert (ih s hs).div_const 2 using 1
     · funext i
@@ -90,19 +98,13 @@ private theorem ell_prepend (k r b i : ℕ) (hr : r < 2 ^ k) (hb : b < 2) :
       (takagiEll r ((k : ℤ) - 1) (i + 1) : ℝ) +
         (if b = 0 then (takagiBit r ((k : ℤ) - 1 - (i : ℤ)) : ℝ)
           else 1 - (takagiBit r ((k : ℤ) - 1 - (i : ℤ)) : ℝ)) := by
-  have hbit (j : ℕ) :
-      takagiBit (2 ^ k * b + r) ((k : ℤ) - (↑(j + 1) : ℤ)) =
-        takagiBit r ((k : ℤ) - 1 - (j : ℤ)) := by
-    rw [bit_prepend_low k r b hr (by omega)]
-    congr 1
-    omega
   have hd := bit_le_one r ((k : ℤ) - 1 - (i : ℤ))
   have hell : takagiEll (2 ^ k * b + r) k (i + 1 + 1) =
       takagiEll r ((k : ℤ) - 1) (i + 1) +
         (if b = 0 then takagiBit r ((k : ℤ) - 1 - (i : ℤ))
           else 1 - takagiBit r ((k : ℤ) - 1 - (i : ℤ))) := by
-    rw [takagiEll_succ, takagiEll_succ, sum_range_succ', hbit]
-    simp only [hbit, Nat.cast_zero, sub_zero, bit_prepend_head k r b hr hb]
+    rw [takagiEll_succ, takagiEll_succ, sum_range_succ', bit_prepend_shift k r b hr]
+    simp only [bit_prepend_shift k r b hr, Nat.cast_zero, sub_zero, bit_prepend_head k r b hr hb]
     let S := ∑ j ∈ range i, takagiBit r ((k : ℤ) - 1 - (j : ℤ))
     let d := takagiBit r ((k : ℤ) - 1 - (i : ℤ))
     change (if d = 0 then S + b else i + 1 - (S + b)) =
@@ -189,16 +191,11 @@ private theorem hasSum_takagi_of_lt (k r : ℕ) (hr : r < 2 ^ k) :
   | zero =>
     have hr' : r = 0 := by simpa using hr
     subst r
-    have hbit (i : ℕ) : takagiBit 0 (-1 - (i : ℤ)) = 0 := takagiBit_neg _ _ (by omega)
-    simp [takagiEll_succ, hbit, dcDNodes_one]
+    simp [takagiEll_succ, takagiBit_eq, dcDNodes_one]
   | succ k ih =>
-    let b := r / 2 ^ k
-    let s := r % 2 ^ k
-    have hs : s < 2 ^ k := Nat.mod_lt _ (Nat.two_pow_pos k)
-    have hb : b < 2 := (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos k)).2 (by simpa [pow_succ'] using hr)
-    have hr' : 2 ^ k * b + s = r := Nat.div_add_mod r _
+    obtain ⟨b, s, hb, hs, rfl⟩ := digit_split k r hr
     have h := hasSum_takagi_prepend k s b hs hb (ih s hs)
-    rw [← hr', show ((k + 1 : ℕ) : ℤ) - 1 = k by omega]
+    rw [show ((k + 1 : ℕ) : ℤ) - 1 = k by omega]
     convert h using 1
     obtain ⟨hl, hu⟩ := dcDNodes_leading_digit k s hs.le
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (Nat.le_of_lt_succ hb) with h | h

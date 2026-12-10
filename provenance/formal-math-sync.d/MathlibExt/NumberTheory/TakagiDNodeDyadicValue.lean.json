@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TakagiDNodeDyadicValue.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1180eb4d13d6fce3101f36e63e3b9aabc9aeb77065bc095ddb11aab9ae1612e9", "rationale": "Move and prove takagi_dyadic_eq_dcDNodes_div from WantedExt/NumberTheory/TakagiDyadicIdentitiesWanted.lean with its original name, statement and docstring. Also: proof refactor — factor digit-splitting and bit-shift facts in Takagi D-nodes (quality pass); no statement or docstring changes."}
+  ]
+}
