@@ -73,15 +73,16 @@ private def cyclic (i : Fin 3) : DecisionTree (Fin 3) :=
   let last := node (i+2) (leaf true) (leaf false)
   node i (node (i+1) (leaf true) last) (node (i+1) last (leaf false))
 
-/-- **Query costs of majority on three bits.** Exact randomized evaluation of majority has
-optimal worst-input expected cost $8/3$. Under uniform inputs its optimal mean cost is $5/2$.
-A uniform choice of three deterministic trees attains the first bound, and each tree attains
-the second. Every exact deterministic tree has uniform total cost at least $20$ on the eight
-inputs, and every distribution supported on exact trees has some input costing at least $8/3$
-in expectation.
+/-- **Query costs of majority on three bits.** There are three exact deterministic trees whose
+uniform mixture has worst-input expected cost $8/3$. Each has mean cost $5/2$ under uniform
+inputs. Every exact deterministic tree uses at least $20$ queries in total over the eight inputs.
+For every finitely supported distribution on exact deterministic trees, some input has expected
+cost at least $8/3$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, Definitions 8.61–8.62 and Example 8.64, pp. 230–231. -/
+May 2021 arXiv edition, §8.6, Definitions 8.61–8.62 and Example 8.64, pp. 230–231. The example
+states both optimal costs for trees without repeated queries on a path (Definition 3.13); the
+trees here may query a coordinate more than once. -/
 theorem majority_three_query_costs :
     let f := fun x : Fin 3 → Bool => (x 0 && x 1) || (x 1 && x 2) || (x 2 && x 0)
     (∃ t : Fin 3 → DecisionTree (Fin 3), (∀ i x, (t i).eval x = f x) ∧
