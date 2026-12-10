@@ -4,7 +4,9 @@ For a finite set $P$ of $n\geq2$ distinct Euclidean plane points, write $\delta(
 
 This condition is invariant under similarities. The density assumption is on all sites, not on how many edges a particular straight-line graph contains. General position, when required, means that no three sites are collinear; it is a separate assumption.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Euclidean distance, the cardinality of a finite distinct point set, and its smallest and largest pair distances.
 

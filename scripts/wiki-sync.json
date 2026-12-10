@@ -122735,6 +122735,7 @@
 "MathlibExt.Geometry.PlatonicClassificationWanted.Geometry.PlatonicClassification.platonic_classification": "2a32b7ad6ffade8f",
 "MathlibExt.Geometry.PlatonicClassificationWanted.Geometry.PlatonicClassification.regularPolytopes": "a43ec7c80644918b",
 "MathlibExt.Geometry.PlatonicClassificationWanted.Geometry.PlatonicClassification.regularSimilar": "7d4a9646b930cb4c",
+"MathlibExt.Geometry.PointSetDensityWanted.alphaDense": "1c73d08d8a93709a",
 "MathlibExt.Geometry.PolarCovarianceDeterminantOWR16637Problem002Wanted.polarCovarianceDeterminantBound": "c55d6f96f4d110c8",
 "MathlibExt.Geometry.PolarCovarianceDeterminantOWR16637Problem002Wanted.polarCovarianceDeterminantBound_holds": "5890b2cc23529225",
 "MathlibExt.Geometry.PolygonExtensionComplexityOpenGardenProblem37341Wanted.HasExtendedFormulation": "124d390c4f7856a2",
