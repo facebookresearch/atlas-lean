@@ -35,7 +35,7 @@ matching predecessor. This is why a switch at that boundary cannot become a cont
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.LiStephensVariationGraph
+namespace Domains.Biology.PopulationGenetics.LiStephensVariationGraph
 
 open Domains.Biology.PopulationGenetics.VariationGraphLiStephens
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (rc dnaComplement)
@@ -64,8 +64,8 @@ allowed. Source: Rosen, Eizenga and Paten (2017), §§2.1–2.2, with this list 
 def VariationGraph.Path (G : VariationGraph V) :=
   {p : List (V × Bool) // p.IsChain fun u v => G.edge (u.1, !u.2) v}
 
-/-- For a finite oriented path in `G`, concatenate its labels, reverse-complementing those
-entered on the 3′ side. Source: Rosen, Eizenga and Paten (2017), §2.2, the spelling `seq(h)`. -/
+/-- For a finite oriented path in `G`, concatenate its labels, reverse-complementing those entered
+on the 3′ side. Source: Rosen, Eizenga and Paten (2017), §2.2, the spelling $\mathrm{seq}(h)$. -/
 def VariationGraph.spell (G : VariationGraph V) (p : G.Path) : List (Fin 4) :=
   p.val.flatMap fun v => if v.2 then rc dnaComplement (G.label v.1) else G.label v.1
 
@@ -303,7 +303,7 @@ private def layersOfClass {a b : ℕ} {s t : Pos H} (hs : s ∈ classSet H h a b
   swapLayers H h b s t (p.1.trans q.1.symm) (p.2.trans q.2.symm)
 
 /-- For a finite indexed cohort `H` of lists of decidably comparable oriented nodes, query nodes
-`h`, label lengths `len` (zero counts as one), and occurrences `s,t ∈ Sᵃ_b`, this equivalence
+`h`, label lengths `len` (zero counts as one), and occurrences $s, t \in S^a_b$, this equivalence
 swaps the aligned copies of their left-maximal interval at every base pair, giving a bijection
 from mosaics of prefix `b` ending at `s` to those ending at `t`. Cohort indices have decidable
 equality; repeated paths and visits are allowed. Source: Rosen, Eizenga and Paten (2017), §2.3,
@@ -319,7 +319,7 @@ Claim 1; the layerwise involution is constructed here. -/
     right_inv := fun _ => Subtype.ext (funext fun _ => L.val.invol _ _) }
 
 /-- For a finite indexed cohort `H` with decidable index and node equality, arbitrary query
-`h`, label lengths `len` (zero counts as one), two occurrences `s,t ∈ Sᵃ_b` and any mosaic of
+`h`, label lengths `len` (zero counts as one), two occurrences $s, t \in S^a_b$ and any mosaic of
 prefix `b` ending at `s`, `relabelMosaic` preserves its number of recombinations. Source:
 Rosen, Eizenga and Paten (2017), §2.3, Claim 1; proved here for the explicit relabeling. -/
 theorem recombinations_relabelMosaic {a b : ℕ} {s t : Pos H} (hs : s ∈ classSet H h a b)
@@ -330,8 +330,8 @@ theorem recombinations_relabelMosaic {a b : ℕ} {s t : Pos H} (hs : s ∈ class
   exact (mem_filter.1 (mem_filter.1 x.property).1).2
 
 /-- For a finite cohort with decidable node and index equality, arbitrary query and label
-lengths (zero counts as one), occurrences `s,t ∈ Sᵃ_b`, and any `ρ` in a commutative semiring,
-the two ending-position sums of `ρ ^ R(x)` agree. Source: Rosen, Eizenga and Paten (2017),
+lengths (zero counts as one), occurrences $s, t \in S^a_b$, and any `ρ` in a commutative semiring,
+the two ending-position sums of $\rho^{R(x)}$ agree. Source: Rosen, Eizenga and Paten (2017),
 §2.3, Corollary 1; the semiring version follows here by reindexing the explicit bijection. -/
 theorem prefixWeight_eq_by_relabel {R : Type*} [CommSemiring R] (ρ : R) {a b : ℕ}
     {s t : Pos H} (hs : s ∈ classSet H h a b) (ht : t ∈ classSet H h a b) :
@@ -344,14 +344,14 @@ theorem prefixWeight_eq_by_relabel {R : Type*} [CommSemiring R] (ρ : R) {a b : 
   exact e
 
 /-- For a finite cohort with decidable node equality, query `h`, label lengths `len`,
-node `b`, a field weight `ρ`, and a previous weight table `v`, compute the row at `b+1` from
+node `b`, a field weight `ρ`, and a previous weight table `v`, compute the row at $b+1$ from
 two shared sums: the total previous weight and the weight of the continuing occurrences.
-With `w` occurrences on the new node and `n = len (h (b+1)) - 1`, use the factors
-`fₛ = (1+(w-1)ρ)^n` and `fₜ = (1-ρ)^n`. Division is totalized at zero; `forwardRow_correct`
-requires `w ≠ 0` in the field. Source: Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8).
+With `w` occurrences on the new node and $n = \mathrm{len}(h(b+1)) - 1$, use the factors
+$f_s = (1+(w-1)\rho)^n$ and $f_t = (1-\rho)^n$. Division is totalized at zero; `forwardRow_correct`
+requires $w \ne 0$ in the field. Source: Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8).
 Printed Eq. (6) applies the old-class indicator to the whole correction. In the recurrence
-derived here from mosaic weights, the indicator applies only to `fₜ * v a`: the continuing-sum
-term `(1-ρ) * ((fₛ-fₜ)/w) * continuing` remains for a new class `a = b+1`. -/
+derived here from mosaic weights, the indicator applies only to $f_t \, v(a)$: the continuing-sum
+term $(1-\rho) \, \frac{f_s - f_t}{w} \, \mathrm{continuing}$ remains for a new class $a = b+1$. -/
 def forwardRow {F : Type*} [Field F] (ρ : F) (b : ℕ) (v : ℕ → F) : ℕ → F :=
   let w : F := (positionsOn H (h (b + 1))).card
   let n := len (h (b + 1)) - 1
@@ -364,11 +364,11 @@ def forwardRow {F : Type*} [Field F] (ρ : F) (b : ℕ) (v : ℕ → F) : ℕ �
 
 omit [DecidableEq ι] in
 /-- For a finite cohort with decidable node equality, query `h`, label lengths `len`,
-field weight `ρ`, and node `b`, if the number of occurrences of `h (b+1)` is nonzero in the
-field, applying `forwardRow` to `classWeight` at `b` gives the entire row at `b+1`. Source:
+field weight `ρ`, and node `b`, if the number of occurrences of $h(b+1)$ is nonzero in the
+field, applying `forwardRow` to `classWeight` at `b` gives the entire row at $b+1$. Source:
 Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8). Unlike printed Eq. (6), whose indicator
 multiplies the whole correction, the equality derived here retains the continuing-sum correction
-for the newly started class `a = b+1`; only its prior-class contribution is omitted. -/
+for the newly started class $a = b+1$; only its prior-class contribution is omitted. -/
 theorem forwardRow_correct {F : Type*} [Field F] (ρ : F) (b : ℕ)
     (hw : ((positionsOn H (h (b + 1))).card : F) ≠ 0) :
     forwardRow H h len ρ b (classWeight H h len ρ b) = classWeight H h len ρ (b + 1) := by
@@ -394,12 +394,12 @@ def graphLikelihood {R : Type*} [CommRing R] (G : VariationGraph V) (C : ι → 
     (fun v => (G.label v.1).length) πr b
 
 /-- For a graph `G` on decidably comparable nodes, finite indexed graph paths `C` with decidable
-index equality, query path `p`, index `b < p.length`, and `πr` in a field with
-`πc = 1 - (|C|-1)πr ≠ 0`, the mosaic likelihood of the prefix is both `πc^n` times the sum of
-`(πr/πc)^R` over its mosaics and `πc^n` times the sum of the multiplicity-weighted class
-recurrence values over its active starts. Here `n` sums the label lengths through `b`. Source:
-Rosen, Eizenga and Paten (2017), §§2.2–2.3, Eqs. (3), (5); the specialization to side-labelled
-graph paths uses the positive label lengths. -/
+index equality, query path `p`, index $b < |p|$, and `πr` in a field with
+$\pi_c = 1 - (|C|-1)\pi_r \ne 0$, the mosaic likelihood of the prefix is both $\pi_c^n$ times the
+sum of $(\pi_r/\pi_c)^R$ over its mosaics and $\pi_c^n$ times the sum of the multiplicity-weighted
+class recurrence values over its active starts. Here `n` sums the label lengths through `b`. Source:
+Rosen, Eizenga and Paten (2017), §§2.2–2.3, Eqs. (3), (5); the specialization to side-labelled graph
+paths uses the positive label lengths. -/
 theorem graphLikelihood_eq_sums {F : Type*} [Field F] (G : VariationGraph V) (C : ι → G.Path)
     (p : G.Path) (b : Fin p.val.length) (πr : F) (hc : stayProb (Fintype.card ι) πr ≠ 0) :
     let H' := fun i => (C i).val
@@ -453,7 +453,7 @@ theorem card_active_le_cohort (b : ℕ)
 omit [DecidableEq ι] in
 /-- With any finite indexed cohort with decidable node equality and any query `h`, over the
 first `n` nodes, one cached-interval extension per active start and one singleton query per
-node cost at most `n * (m+1)` queries, where `m` is the maximum active count over these nodes
+node cost at most $n(m+1)$ queries, where `m` is the maximum active count over these nodes
 (zero for no nodes). Source: Rosen, Eizenga and Paten (2017), §2.4; this is a count in their
 unit-cost index-query model, not a time bound for enumerating `classSet`. -/
 theorem intervalQueryBudget (n : ℕ) :
@@ -467,7 +467,7 @@ omit [DecidableEq ι] in
 /-- For a finite cohort with decidable node equality, a query `h` and `n` transitions, let `m`
 be the maximum number of active starts from node zero through node `n`. Count one visit per
 old start for interval extension, two per old start for the shared sums in `forwardRow`, one
-singleton query, and one evaluation per new active start. The total is at most `n*(4*m+1)`.
+singleton query, and one evaluation per new active start. The total is at most $n(4m+1)$.
 Source: Rosen, Eizenga and Paten (2017), §§2.3–2.4. The bound derived here counts the prescribed
 visits with unit-cost cached queries, tabulated factors and row lookups. `forwardRow` scans
 candidate starts via `activeClasses`. This visit count does not prove an end-to-end time bound
@@ -517,7 +517,7 @@ structure IntervalIndex (I : Type*) where
 variable {I : Type*}
 
 /-- For a finite cohort with decidable node equality, an interval index, query `h` and start
-`a`, initialize at `h a`; each increment of `d` extends the cached cursor by `h (a+d+1)`.
+`a`, initialize at `h a`; each increment of `d` extends the cached cursor by $h(a+d+1)$.
 Source: Rosen, Eizenga and Paten (2017), §2.4, Def. 5 and cached right extensions. -/
 def searchInterval (idx : IntervalIndex H I) (a : ℕ) : ℕ → I
   | 0 => idx.single (h a)
@@ -547,7 +547,7 @@ private theorem interval_entries (idx : IntervalIndex H I) (a d : ℕ) (o : Pos 
 
 omit [DecidableEq ι] in
 /-- For every finite cohort with decidable node equality, valid interval index `idx`, query `h`
-and natural start `a` and offset `d`, the width of the cached interval is exactly `Jᵃ_(a+d)`,
+and natural start `a` and offset `d`, the width of the cached interval is exactly $J^a_{a+d}$,
 counting occurrences, not distinct haplotypes. Source: Rosen, Eizenga and Paten (2017), §2.4,
 Definition 5; correctness of repeated extension is derived here from the primitive semantics. -/
 theorem intervalWidth_eq_matchCount (idx : IntervalIndex H I) (a d : ℕ) :
@@ -583,8 +583,8 @@ private theorem interval_threshold (idx : IntervalIndex H I) (a b : ℕ) (hab : 
 
 omit [DecidableEq ι] in
 /-- For any finite cohort with decidable node equality, valid interval index, query `h` and
-`a ≤ b`, either the search from `a` through `b` has no occurrences, or its endpoint set is
-already represented by an active start `j ≤ a` at `b`. Source: Rosen, Eizenga and Paten (2017),
+$a \le b$, either the search from `a` through `b` has no occurrences, or its endpoint set is
+already represented by an active start $j \le a$ at `b`. Source: Rosen, Eizenga and Paten (2017),
 §2.4; sufficiency of caching one interval per active start is derived here. -/
 theorem cachedInterval_represented (idx : IntervalIndex H I) (a b : ℕ) (hab : a ≤ b) :
     (idx.entries (searchInterval H h idx a (b - a))) = ∅ ∨
@@ -634,10 +634,10 @@ def VariationGraph.LocalEdits (G : VariationGraph V) (k : ℕ) (sites : Set (G.P
 omit [DecidableEq V] in
 open scoped Classical in
 /-- Given a graph `G`, an observed path `p`, a recombination probability mass function `r` on
-all finite paths of `G`, and a conditional mutation law `μ` on paths, suppose `μ(q)(p)`
+all finite paths of `G`, and a conditional mutation law `μ` on paths, suppose $\mu(q)(p)$
 vanishes unless `q` can change to `p` by disjoint replacements from `sites` of at most `k`
 bases per allele. The marginal mass of `p` is the sum over all ancestral paths of
-`μ(q)(p) * r(q)`; masking that sum to allowed edits leaves it unchanged. Source: Rosen,
+$\mu(q)(p) \, r(q)$; masking that sum to allowed edits leaves it unchanged. Source: Rosen,
 Eizenga and Paten (2017), §2.5, Eq. (9); the probability-law formulation uses the given
 normalized prior, not a normalization assertion for arbitrary mosaic weights. -/
 theorem mutationLaw_eq_tsum (G : VariationGraph V) (p : G.Path) (r : PMF G.Path)
@@ -653,15 +653,15 @@ theorem mutationLaw_eq_tsum (G : VariationGraph V) (p : G.Path) (r : PMF G.Path)
     · rw [hs q he, mul_zero]
 
 open scoped Classical in
-/-- In a variation graph on decidably comparable nodes, take a finite reference family `C`
-with decidable index equality, an observed path `p`, and a finite set of nonempty candidate
-ancestor paths (each indexed by its last node). In a field let the mutation weight `μ` vanish
-off disjoint replacements from `sites` of at most `k` bases per allele, let `J` factor as
-`μ(q) * Pᵣ(q)` with recombination parameter `πr`, and assume `πc = stayProb |C| πr ≠ 0`.
-Then summing `J` gives both the mutation-recombination mixture and the sum over the allowed
-candidates of `μ(q)` times their compressed
-class likelihoods. Source: Rosen, Eizenga and Paten (2017), §§2.3, 2.5, Eqs. (5), (9);
-the finite-support, class-expanded form is derived here. No normalization of weights is assumed. -/
+/-- In a variation graph on decidably comparable nodes, take a finite reference family `C` with
+decidable index equality, an observed path `p`, and a finite set of nonempty candidate ancestor
+paths (each indexed by its last node). In a field let the mutation weight `μ` vanish off disjoint
+replacements from `sites` of at most `k` bases per allele, let `J` factor as $\mu(q) \, P_r(q)$ with
+recombination parameter `πr`, and assume $\pi_c = \mathrm{stayProb}(|C|, \pi_r) \ne 0$. Then summing
+`J` gives both the mutation-recombination mixture and the sum over the allowed candidates of
+$\mu(q)$ times their compressed class likelihoods. Source: Rosen, Eizenga and Paten (2017), §§2.3,
+2.5, Eqs. (5), (9); the finite-support, class-expanded form is derived here. No normalization of
+weights is assumed. -/
 theorem mutationMarginal_eq_classSum {F : Type*} [Field F] (G : VariationGraph V)
     (C : ι → G.Path) (p : G.Path) (paths : Finset {q : G.Path // 0 < q.val.length})
     (k : ℕ) (sites : Set (G.Path × G.Path)) (μ J : {q : G.Path // 0 < q.val.length} → F)
@@ -689,4 +689,4 @@ theorem mutationMarginal_eq_classSum {F : Type*} [Field F] (G : VariationGraph V
   · rw [(graphLikelihood_eq_sums G C q.val _ πr hc).2]
   · rw [hsupp q hq he, zero_mul]
 
-end Domains.Biology.Bioinformatics.LiStephensVariationGraph
+end Domains.Biology.PopulationGenetics.LiStephensVariationGraph

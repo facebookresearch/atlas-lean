@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import all Domains.Biology.Bioinformatics.LiStephensVariationGraph
+import all Domains.Biology.PopulationGenetics.LiStephensVariationGraph
 import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -23,10 +23,10 @@ last node by a different edge. That last node spells two base pairs.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.LiStephensVariationGraph
+namespace DomainsTest.Biology.PopulationGenetics.LiStephensVariationGraph
 
 open Domains.Biology.PopulationGenetics.VariationGraphLiStephens
-open Domains.Biology.Bioinformatics.LiStephensVariationGraph
+open Domains.Biology.PopulationGenetics.LiStephensVariationGraph
 
 private def panel : Fin 3 → List ℕ := ![[0, 1], [0, 1], [2, 1]]
 private def h (i : ℕ) := i
@@ -119,4 +119,4 @@ example : graph.ShortAllele 1 ⟨[(0, false)], by simp⟩
   exact ⟨[0], [], [], [0], by decide, by decide, by decide, by decide, by decide,
     Or.inr (Or.inl rfl)⟩
 
-end DomainsTest.Biology.Bioinformatics.LiStephensVariationGraph
+end DomainsTest.Biology.PopulationGenetics.LiStephensVariationGraph
