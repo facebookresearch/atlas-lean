@@ -36,7 +36,8 @@ disadvantaged minorities, stability and incentive compatibility.
 * `not_exists_fair_legalistic`: when weakly disadvantaged minorities fails, no choice function is
   both fair and legalistic.
 * `multidimensionalPrivilegesChoice`: the multidimensional privileges choice function of a program.
-* `multidimensionalPrivilegesChoice_privilegeMonotonic_fair`: it is privilege monotonic and fair.
+* `multidimensionalPrivilegesChoice_privilegeMonotonic_fair`: it is privilege monotonic, and its
+  chosen set is fair on menus with at most one contract per student.
 
 ## Implementation notes
 
@@ -61,6 +62,15 @@ disadvantaged minorities, stability and incentive compatibility.
   `mem_fillSeats_insert`). Fairness holds because a contract whose student is never taken is
   available at every seat (`not_forall_seatKey_lt`), while a contract with a higher grade and at
   least as many privileges ranks higher at every seat (`seatKey_lt_of_le_of_lt`).
+* The source's Theorem 1 states that the choice function is fair, for every set of contracts. On a
+  set with several contracts of one student this can fail: a privileged student's contract claiming
+  the privilege can take a reserved seat while her contract claiming nothing is rejected, although
+  it has a higher grade than an unprivileged student's contract claiming nothing that takes the
+  unreserved seat (the tests give such a set). The fairness statements here are towards students
+  none of whose contracts is chosen, and of the chosen set on sets with at most one contract per
+  student.
+* A problem's reserved seats fit within each program's capacity (`reserve_feasible`); the
+  multidimensional privileges choice function asks that they make it up exactly.
 
 Public helpers: `PrivilegeVector`, `Contract`, `Problem`, `Report`, `Predicates`, `atProgram`,
 `atProgramVector`, `students`, `OnePerStudent`, `IsAssigned`, `card_students_atProgramVector`,
@@ -104,6 +114,8 @@ structure Problem (S P : Type*) (k : ℕ) where
   capacity : P → ℕ
   -- The number `q^t_p` of seats of program `p` reserved for students claiming `t`.
   reserve : P → PrivilegeVector k → ℕ
+  -- The reserved seats of each program fit within its capacity: `∑_t q^t_p ≤ q_p`.
+  reserve_feasible : ∀ p, ∑ t, reserve p t ≤ capacity p
 
 variable {S P : Type*} {k : ℕ}
 
@@ -211,7 +223,8 @@ structure Predicates [Fintype S] [DecidableEq S] [Fintype P] [DecidableEq P]
 admission problem `M` with `k` privileges; the problem is introduced here for `k` privileges, and
 the source's model is `k = 3` (public high school, minority and low income). There are finite sets
 `S` of students and `P` of programs. Program `p` has capacity $q_p$ (`M.capacity p`) and reserves
-$q^t_p$ seats (`M.reserve p t`) for students claiming the privilege vector $t \in \{0, 1\}^k$.
+$q^t_p$ seats (`M.reserve p t`) for students claiming the privilege vector $t \in \{0, 1\}^k$,
+disjoint groups of seats within its capacity: $\sum_t q^t_p \le q_p$ (`M.reserve_feasible`).
 Student `s` has a grade $\theta_p(s)$ (`M.grade p s`) at every program `p`, with no two students
 sharing a grade at the same program, a vector $t_s$ (`M.privileges s`) of privileges she is
 eligible to claim, and a strict preference $\succ^*_s$ over programs and being unmatched
@@ -355,13 +368,13 @@ theorem card_students_atProgramVector (Y : Finset (Contract S P k)) (p : P) (t :
 
 /-- **No choice rule is both fair and legalistic when weakly disadvantaged minorities fails.** In a
 college admission problem `M` with multidimensional privileges (`collegeAdmissionPredicates`), let
-the reserved seats of program `p` make up its capacity, $\sum_t q^t_p = q_p$. Let a set
-$Y \subseteq X$ violate weakly disadvantaged minorities at `p` through vectors $t' < t$: the
-student $s_0$ of $s(Y_{p,t})$ with the $(q^t_p + 1)$-th highest grade at `p` (exactly $q^t_p$
-students of $s(Y_{p,t})$ are graded higher) has a higher grade at `p` than the student of a
-contract $x' \in Y_{p,t'}$. Let $Y' \subseteq X$ be a set of contracts with program `p` and at most
-one contract per student, consisting of the $q^t_p + 1$ top-grade contracts of $Y_{p,t}$ (those
-whose students are graded at least as high as $s_0$), $q^{t'}_p$ contracts with vector $t'$
+the reserved seats of program `p` make up its capacity, $\sum_t q^t_p = q_p$. Let a finite set $Y$
+of contracts, not necessarily all valid, violate weakly disadvantaged minorities at `p` through
+vectors $t' < t$: the student $s_0$ of $s(Y_{p,t})$ with the $(q^t_p + 1)$-th highest grade at `p`
+(exactly $q^t_p$ students of $s(Y_{p,t})$ are graded higher) has a higher grade at `p` than the
+student of a contract $x' \in Y_{p,t'}$. Let $Y' \subseteq X$ be a set of contracts with program `p`
+and at most one contract per student, consisting of the $q^t_p + 1$ top-grade contracts of $Y_{p,t}$
+(those whose students are graded at least as high as $s_0$), $q^{t'}_p$ contracts with vector $t'$
 including $x'$, and $q^{t''}_p$ contracts with vector $t''$ for every other vector $t''$. Then no
 choice function of `p` is fair and legalistically satisfies the affirmative action objectives.
 
@@ -806,7 +819,7 @@ noncomputable def multidimensionalPrivilegesChoice (M : Problem S P k) (p : P)
       exact (card_fillSeats_le M p seats _).trans (hlen.trans hcap).le,
     fun _ => rfl⟩
 
-/-- **Multidimensional privileges choice functions are privilege monotonic and fair.** Every
+/-- **Privilege monotonicity and fairness towards students with no chosen contract.** Every
 multidimensional privileges choice function $C^{MCF}_p$ (`multidimensionalPrivilegesChoice`) of a
 college admission problem `M` with `k` privileges is privilege monotonic. Moreover, for every set
 $Y \subseteq X$, every $x \in Y_p$ whose student has no contract in $C^{MCF}_p(Y)$ and every
@@ -816,8 +829,9 @@ $C^{MCF}_p(Y)$ is fair whenever $Y$ has at most one contract per student.
 Source: Orhan Aygün and Inácio Bó, "College admission with multidimensional privileges: The
 Brazilian affirmative action case", American Economic Journal: Microeconomics 13(3) (2021), 1–28;
 read in the authors' accepted manuscript: Theorem 1 (Section VI.A), its privilege monotonicity and
-fairness parts, and their proof (Appendix). The source states fairness for every `Y`; it is stated
-here for students none of whose contracts is chosen, the case its proof gives.
+fairness parts, and their proof (Appendix). The source states that $C^{MCF}_p$ is fair, for every
+`Y` without restriction; it is stated here for students none of whose contracts is chosen, the case
+its proof gives.
 <https://doi.org/10.1257/mic.20170364> -/
 theorem multidimensionalPrivilegesChoice_privilegeMonotonic_fair (M : Problem S P k) (p : P)
     (seats : List (PrivilegeVector k)) (hseats : ∀ t, seats.count t = M.reserve p t)

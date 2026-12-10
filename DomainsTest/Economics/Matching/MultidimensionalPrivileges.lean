@@ -26,6 +26,10 @@ import Mathlib.Tactic.NormNum
     disadvantaged minorities), so no choice function of the program is both fair and legalistic.
   - With the reserved seat filled first, the multidimensional privileges choice function is
     privilege monotonic.
+  - From the set of student `2`'s contracts claiming the privilege and nothing and student `0`'s
+    contract claiming nothing, it chooses student `2`'s contract claiming the privilege and student
+    `0`'s contract. This chosen set is not fair: student `2`'s rejected contract claiming nothing
+    has a higher grade than student `0`'s chosen one, with the same vector.
 -/
 
 open Domains.Economics.Matching.MultidimensionalPrivileges MathlibExt.Order
@@ -61,6 +65,7 @@ private def M : Problem (Fin 3) Unit 1 where
   pref _ := prefProgram
   capacity _ := 2
   reserve _ _ := 1
+  reserve_feasible _ := by decide
 
 private theorem grade_lt_iff (a b : Fin 3) : M.grade () a < M.grade () b ↔ (a : ℕ) < b := by
   show ((a : ℕ) : ℝ) < ((b : ℕ) : ℝ) ↔ _
@@ -136,5 +141,50 @@ private theorem hseats : ∀ t, [priv, none₀].count t = M.reserve () t := by d
 example : (collegeAdmissionPredicates M).IsPrivilegeMonotonic ()
     (multidimensionalPrivilegesChoice M () [priv, none₀] hseats hcap).1 :=
   (multidimensionalPrivilegesChoice_privilegeMonotonic_fair M () _ hseats hcap).1
+
+-- A set with two contracts of student `2`.
+private def Z : Finset (Contract (Fin 3) Unit 1) := {(2, (), priv), (2, (), none₀), (0, (), none₀)}
+
+private theorem choose_Z :
+    (multidimensionalPrivilegesChoice M () [priv, none₀] hseats hcap).1.choose Z =
+      {(2, (), priv), (0, (), none₀)} := by
+  rw [(multidimensionalPrivilegesChoice M () [priv, none₀] hseats hcap).2.2]
+  have hA : atProgram Z () = Z := by decide
+  have hne : Z.Nonempty := ⟨(2, (), priv), by decide⟩
+  have hb1 : bestAt M () priv Z hne = (2, (), priv) := by
+    refine bestAt_eq M () priv hne (fun _ _ => rfl) (by decide) fun y hy => ?_
+    have hle : ∀ (a b : ℕ) (g g' : ℝ) (v v' : ℕ), a < b →
+        (toLex (a, toLex (g, v)) : Lex (ℕ × Lex (ℝ × ℕ))) ≤ toLex (b, toLex (g', v')) :=
+      fun a b g g' v v' h => (Prod.Lex.toLex_le_toLex).2 (Or.inl h)
+    simp only [Z, Finset.mem_insert, Finset.mem_singleton] at hy
+    rcases hy with rfl | rfl | rfl
+    · exact le_refl _
+    · exact hle _ _ _ _ _ _ (by decide)
+    · exact hle _ _ _ _ _ _ (by decide)
+  have hrest : Z.filter (fun y => y.1 ≠ (2, (), priv).1) = {(0, (), none₀)} := by decide
+  have hne' : ({(0, (), none₀)} : Finset (Contract (Fin 3) Unit 1)).Nonempty :=
+    Finset.singleton_nonempty _
+  have hb2 : bestAt M () none₀ {(0, (), none₀)} hne' = (0, (), none₀) :=
+    Finset.mem_singleton.1 (bestAt_mem M () none₀ hne')
+  have hrest' : ({(0, (), none₀)} : Finset (Contract (Fin 3) Unit 1)).filter
+      (fun y => y.1 ≠ (0, (), none₀).1) = ∅ := by decide
+  rw [hA, fillSeats_cons M () priv [none₀] hne, hb1, hrest, fillSeats_cons M () none₀ [] hne', hb2,
+    hrest']
+  rfl
+
+-- From `Z` the choice function takes student `2`'s contract claiming the privilege and student
+-- `0`'s contract.
+example : (multidimensionalPrivilegesChoice M () [priv, none₀] hseats hcap).1.choose Z =
+    {(2, (), priv), (0, (), none₀)} := choose_Z
+
+-- That chosen set is not fair.
+example : ¬ (collegeAdmissionPredicates M).IsFairChoiceSet () Z
+    ((multidimensionalPrivilegesChoice M () [priv, none₀] hseats hcap).1.choose Z) := by
+  rw [(collegeAdmissionPredicates M).isFairChoiceSet_iff, choose_Z]
+  intro h
+  rcases h (2, (), none₀) (by decide) (by decide) (0, (), none₀) (by decide) with h | h
+  · rw [grade_lt_iff] at h
+    exact absurd h (by decide)
+  · exact h (le_refl _)
 
 end DomainsTest.Economics.Matching.MultidimensionalPrivileges
