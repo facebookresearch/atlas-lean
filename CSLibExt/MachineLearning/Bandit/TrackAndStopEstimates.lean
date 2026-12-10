@@ -25,12 +25,23 @@ variable {k : ℕ}
 
 /-- The vector of empirical arm means after a finite history. The value for an unobserved arm is
 zero; after its first draw the value is the mean of its observed rewards.
+These coordinates represent the observed per-arm averages, not the underlying population means.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 3. The source uses the ratio for sampled arms. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source uses the ratio for sampled arms. -/
 noncomputable def empiricalArmMeans {t : ℕ} (h : History k t) (a : Fin k) : ℝ :=
   UCB.rewardSum a h / pullCount a h
 
+/-- **Measurability of the observed mean vector.** For each finite horizon the vector of
+empirical arm means, assigning zero to unobserved arms, is measurable in the observed history.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma measurable_empiricalArmMeans (n : ℕ) : Measurable (empiricalArmMeans (k := k) (t := n)) :=
   measurable_pi_iff.2 fun a ↦ (UCB.measurable_rewardSum a).div
     ((measurable_of_countable (fun m : ℕ ↦ (m : ℝ))).comp (measurable_pullCount a))
@@ -83,8 +94,10 @@ measurable direct-tracking policy with square-root forced exploration has, almos
 empirical means converging simultaneously to the true arm means. This holds for every measurable
 sequence of target allocations, even when the targets do not converge.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Appendix B.3, proof of Proposition 9, invokes the strong law after forced exploration. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 9 (PDF p. 8) and its proof in Appendix B.3 (PDF p. 24).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 theorem ae_dTracking_empiricalArmMeans_tendsto [NeZero k] (ν : StochasticBandit k)
     (hν : ν.HasFiniteMeans) (w : ∀ n, History k n → PMF (Fin k))
     (hw : ∀ n a, Measurable fun h ↦ (w n h a).toReal) :
@@ -122,14 +135,18 @@ theorem ae_dTracking_empiricalArmMeans_tendsto [NeZero k] (ν : StochasticBandit
   simpa only [Function.comp_def, prefix_stackPath, empiricalArmMeans, UCB.rewardSum_detRun, X]
     using res
 
-/-- **Tracking a continuous allocation from empirical means.** Map each vector of empirical
-means to a probability vector and use it as the direct-tracking target. If the coordinate maps
-are measurable and continuous at the true mean vector of the integrable arm laws, the resulting
-empirical sampling proportions converge there almost surely to the prescribed allocation.
+/-- **Tracking a continuous allocation from empirical means.** Let $W$ assign a probability vector
+to every real mean vector for $k>0$ arms and use it as the direct-tracking target.
+If its coordinate maps are measurable and continuous at the true mean vector of the integrable
+arm laws, the resulting
+empirical sampling proportions converge almost surely to $W(\mu)$, where $\mu$ is the vector of
+true arm means.
 The map need not be continuous at ties or boundary estimates away from the true means.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Proposition 9 and its proof in Appendix B.3, for the optimal allocation. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Proposition 9 (PDF p. 8) and its proof in Appendix B.3 (PDF p. 24).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 theorem ae_dTracking_plugin_proportions_tendsto [NeZero k] (ν : StochasticBandit k)
     (hν : ν.HasFiniteMeans) (W : (Fin k → ℝ) → PMF (Fin k))
     (hW : ∀ a, Measurable fun m ↦ (W m a).toReal)
