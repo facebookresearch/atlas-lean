@@ -352,6 +352,13 @@ def test_a_marker_the_site_reads_as_a_destination_is_placed(text: str) -> None:
     assert [(link.href, link.kind) for link in site_links(text)] == [("", "reference")]
 
 
+@pytest.mark.parametrize("text", ["See [x].\n\n- > [x]: x.md\n", "See [x].\n\n1. > - [x]: x.md\n"])
+def test_a_definition_in_a_quote_in_a_list_item_is_placed(text: str) -> None:
+    _assert_inert_and_placed(text, verbatim=True)
+    at = text.index("x.md")
+    assert [(link.href, link.span) for link in site_links(text)] == [("x.md", (at, at + 4))]
+
+
 # Only a line that is the definition's own quote prefix takes no mark; a deeper one is read again without it.
 @pytest.mark.parametrize(
     "text",

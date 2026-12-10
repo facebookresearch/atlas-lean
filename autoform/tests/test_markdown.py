@@ -1489,8 +1489,8 @@ def test_retarget_links_names_the_side_of_a_swap_it_cannot_retarget() -> None:
     ("source", "new", "expected", "stale"),
     [
         ("[A](<old.md x>) and [B](old.md)\n", "new.md", "[A](<old.md>) and [B](new.md)\n", ()),
-        # The place of old.md inside <old.md x> is not tried, so B, which cannot take new one.md, is named on its
-        # definition's line.
+        # The site places A at old.md x, so old.md inside it is no place of its own; B, which cannot take
+        # new one.md, is named on its definition's line.
         (
             "[A](<old.md x>) and [B][b]\n\n[b]: old.md\n",
             "new one.md",
@@ -1651,6 +1651,8 @@ def test_retarget_links_retargets_a_definition_whose_destination_is_on_the_next_
         # The site reads a definition in a quote or a list item, which the graph's readers do not.
         "See [Old][o].\n\n> [o]: old.md\n",
         "See [Old][o].\n\n- [o]: old.md\n",
+        "See [Old][o].\n\n- > [o]: old.md\n",
+        "See [Old][o].\n\n1. > - [o]: old.md\n",
     ],
 )
 def test_retarget_links_retargets_a_link_only_the_site_shows(source: str) -> None:
@@ -1660,9 +1662,11 @@ def test_retarget_links_retargets_a_link_only_the_site_shows(source: str) -> Non
     assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source.replace("old.md", "new.md"), (), (), ())
 
 
-def test_retarget_links_rewrites_a_destination_the_page_spells_with_an_escape() -> None:
+@pytest.mark.parametrize("bracketed", [False, True])
+def test_retarget_links_rewrites_a_destination_the_page_spells_with_an_escape(bracketed: bool) -> None:
     # The site links lecture_notes.md: the place it read the destination from is rewritten whole.
-    source = "See [the notes](../sources/lecture\\_notes.md).\n"
+    opening, closing = ("<", ">") if bracketed else ("", "")
+    source = f"See [the notes]({opening}../sources/lecture\\_notes.md{closing}).\n"
     asked: list[str] = []
 
     def retarget(destination: str) -> str | None:
@@ -1671,9 +1675,94 @@ def test_retarget_links_rewrites_a_destination_the_page_spells_with_an_escape() 
 
     moved = retarget_links(source, retarget)
 
-    assert moved.text == "See [the notes](../../sources/lecture_notes.md).\n"
+    assert moved.text == f"See [the notes]({opening}../../sources/lecture_notes.md{closing}).\n"
     assert (moved.stale, moved.uncounted, moved.unshown) == ((), (), ())
     assert "../sources/lecture\\_notes.md" in asked
+
+
+def test_retarget_links_names_a_link_only_the_site_shows_stale_where_its_place_cannot_take_the_new_one() -> None:
+    # A definition's destination holds no blank, so the site would show no link at all.
+    source = "See [Old][o].\n\n- [o]: old.md\n"
+
+    moved = retarget_links(source, lambda destination: "new one.md" if destination == "old.md" else None)
+
+    assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source, ((3, "old.md"),), (), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "old", "line"),
+    [
+        # The graph's readers end the destination at its first ')', or read the quote and its title into it, or take
+        # it from a definition in raw HTML, which the site shows as it is: none names what moves, so it is no place.
+        ("See [the book](Book_(2001).md).\n", "Book_(2001).md", 1),
+        ("See [the lemma](lemma.md'the lemma').\n", "lemma.md", 1),
+        ("[o]: lemma.md\n\n- [Lemma][o]\n\n<div>\n[o]: other.md\n</div>\n", "lemma.md", 1),
+        # The site reads the escape, which only its reading moves.
+        ("See [a](my\\_lemma.md).\n", "my_lemma.md", 1),
+    ],
+)
+def test_retarget_links_names_a_link_the_graphs_readers_read_otherwise_stale(source: str, old: str, line: int) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == old else None)
+
+    assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source, ((line, old),), (), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "stale", "uncounted"),
+    [
+        # A link in raw HTML is named on its own line, where its destination is written, and a definition no link
+        # takes its target from, in code or not, as no reader counts it.
+        ("<div>\n[A](old.md)\n</div>\n\n[o]: old.md\n", ((2, "old.md"),), ((5, "old.md"),)),
+        ("<div>\n[A](old.md)\n</div>\n\n```\n[o]: old.md\n```\n", ((2, "old.md"),), ((6, "old.md"),)),
+        # One in code that wraps, on the line of two the site shows to the same destination, which move.
+        ("See `code\n[C](old.md)` and [A](old.md) and [B][s].\n\n[s]: old.md\n", ((2, "old.md"),), ()),
+        # One that takes its destination from a definition is named on the line of the one its label names.
+        ("[b]: old.md\n\nSee [A][a] and `code\n[B][b]` here.\n\n[a]: old.md\n", ((1, "old.md"),), ()),
+        ("[b]: old.md\n\n<div>\n[B][b]\n</div>\n\n```\n[b]: old.md\n```\n", ((1, "old.md"),), ((8, "old.md"),)),
+    ],
+)
+def test_retarget_links_names_a_link_the_site_shows_none_for_where_its_destination_is_written(
+    source: str, stale: tuple[tuple[int, str], ...], uncounted: tuple[tuple[int, str], ...]
+) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
+
+    assert (moved.stale, moved.uncounted, moved.unshown) == (stale, uncounted, ())
+    # Each link the site shows moves.
+    assert all(link.href == "new.md" for link in site_links(moved.text))
+
+
+def test_retarget_links_finds_each_place_after_those_before_it_change_length() -> None:
+    # B's new destination opens a code span the page closes later, so the site no longer shows B; C and A, before it,
+    # keep theirs, though each changes length.
+    source = "[C](c.md) [A](a.md) and [B](b.md) and `x`.\n"
+
+    moved = retarget_links(source, {"c.md": "moved/c.md", "a.md": "moved/a.md", "b.md": "le`b.md"}.get)
+
+    assert moved.text == "[C](moved/c.md) [A](moved/a.md) and [B](b.md) and `x`.\n"
+    assert (moved.stale, moved.uncounted, moved.unshown) == (((1, "b.md"),), (), ())
+
+
+def test_retarget_links_reads_the_page_again_until_a_reading_holds() -> None:
+    # A's new destination opens a code span, which the site reads; the graph's readers end B's at its blank. Once both
+    # went back, C keeps its new one.
+    source = "See [A](a.md) and `code`.\n\nSee [B](b.md).\n\nSee [C](c.md).\n"
+
+    moved = retarget_links(source, {"a.md": "le`a.md", "b.md": "new one.md", "c.md": "moved/c.md"}.get)
+
+    assert moved.text == source.replace("(c.md)", "(moved/c.md)")
+    assert (moved.stale, moved.uncounted, moved.unshown) == (((1, "a.md"), (3, "b.md")), (), ())
+
+
+def test_retarget_links_leaves_the_page_as_written_where_no_reading_holds(monkeypatch: pytest.MonkeyPatch) -> None:
+    import autoform_cli.markdown as markdown_module
+
+    # The site never shows the page rewritten as it shows it now.
+    monkeypatch.setattr(markdown_module, "_misplaced", lambda *arguments: set())
+    source = "See [A](a.md).\n\nSee [B][b].\n\n[b]: b.md\n"
+
+    moved = retarget_links(source, lambda destination: f"moved/{destination}")
+
+    assert (moved.text, moved.stale, moved.uncounted, moved.unshown) == (source, ((1, "a.md"), (5, "b.md")), (), ())
 
 
 @pytest.mark.parametrize(("definition", "line"), [("[o]: old.md", 3), ("[o]:\n  old.md", 4)])
@@ -1724,8 +1813,9 @@ def test_retarget_links_reads_the_page_again_once(monkeypatch: pytest.MonkeyPatc
     assert readings == {"site": 2, "graph": 2}
 
 
-def test_retarget_links_tries_each_place_of_a_group_the_readers_find_otherwise_alone() -> None:
-    # The first group holds the code's a0.md, which no reader counts, and a3.md, which cannot take a space.
+def test_retarget_links_sends_back_the_place_the_graphs_readers_read_otherwise() -> None:
+    # The site reads a3.md's new one.md whole, but the graph's readers end it at its blank, so a3.md alone goes back;
+    # the code's a0.md is no place, as the site shows no link there.
     source = "".join(f"- [A{number}](a{number}.md)\n" for number in range(8)) + "\nShown as code: `[A](a0.md)`.\n"
 
     moved = retarget_links(source, lambda destination: "new one.md" if destination == "a3.md" else f"moved/{destination}")

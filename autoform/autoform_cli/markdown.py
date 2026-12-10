@@ -1442,8 +1442,9 @@ class Retargeted:
     text: str
     #: ``(line number, destination)`` for each link that still names its old destination: the site shows it, or the
     #: graph's readers count it, but its place could not take the new one without changing what the page shows or
-    #: what the graph reads, or the site shows no link there. The line is that place's, or the link's own where its
-    #: destination is written nowhere alone.
+    #: what the graph reads, or went back with a place beside it that could not, or the site shows no link there. The
+    #: line is the one its destination is written on: its place's, or, for a link only the graph's readers count,
+    #: its own, or that of the definition its label names.
     stale: tuple[tuple[int, str], ...]
     #: ``(line number, destination)`` for each destination no reader counts, in a code span, math, a comment, an
     #: image or raw HTML, that the caller would retarget. It stays as written.
@@ -1454,11 +1455,11 @@ class Retargeted:
 
 
 #: Where a destination stands in a page, read loosely, so that one no reader counts can be named: an inline link's
-#: or image's, a reference definition's, its destination maybe on the next line, or a raw HTML ``href`` or ``src``.
-#: It reads a page as :func:`published_lines` writes it, each line break a ``\n``.
+#: or image's, a reference definition's, past any quote and list markers, its destination maybe on the next line,
+#: or a raw HTML ``href`` or ``src``. It reads a page as :func:`published_lines` writes it, each line break a ``\n``.
 _DESTINATION = re.compile(
     r"\]\(\s*(?:<([^<>\n]+)>|([^)\s]+))"
-    r"|^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*\[[^\]\n]*\]:[ \t]*(?:\n[ \t>]*)?(?:<([^<>\n]+)>|(\S+))"
+    r"|^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*\[[^\]\n]*\]:[ \t]*(?:\n[ \t>]*)?(?:<([^<>\n]+)>|(\S+))"
     r"|\b(?:href|src)[ \t]*=[ \t]*(?:\"([^\"\n]*)\"|'([^'\n]*)'|([^\s\"'<>=`]+))",
     re.MULTILINE | re.IGNORECASE,
 )
@@ -1470,17 +1471,18 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     :func:`site_links` places each link the site shows at the span of *text* its address is written in, so a
     destination is rewritten there and nowhere else: a link in code, math, a comment or raw HTML keeps its bytes, as
     does everything else on the page. *retarget* takes a destination as written, fragment included, and gives the one
-    to write in its place, or None to leave it; it is also asked about each destination the graph's readers count and
-    each one read loosely, raw HTML's among them, so it must take any text. An empty destination, which names the page
-    itself, stays as it is.
+    to write in its place, or None to leave it; it is also asked about each destination the graph's readers count,
+    each one read loosely, raw HTML's among them, and each one as the site could read it, so it must take any text.
+    An empty destination, which names the page itself, stays as it is.
 
     The rewritten page is read again, and a place keeps its new destination only if the site then shows the same
-    links, each under the same heading, with that place's address changed; a place it shows otherwise goes back, and
-    the page is read again. Until the graph reads links as the site does (0.9.0), :func:`markdown_links` and the
-    loader must also find each link they count that names an old destination naming its new one, and nothing else
-    changed. So a place whose new destination would change what the page shows keeps its old one and is stale, as is
-    a place where the graph's readers read another destination than the site, and a link they count where the site
-    shows none.
+    links, each under the same heading, with that place's address changed; a place it shows otherwise goes back, with
+    each place it no longer finds beside it, and the page is read again. Until the graph reads links as the site does
+    (0.9.0), :func:`markdown_links` and the loader must also find each link they count that names an old destination
+    naming its new one, and nothing else changed; where they read a line otherwise, the place of each link on it goes
+    back. So a place whose new destination would change what the page shows or what the graph reads keeps its old one
+    and is stale, as is a place where the graph's readers end the destination elsewhere than the site, as they do one
+    holding a '(' it balances, and a link they count where the site shows none.
     """
 
     read = _counted_links(text)
@@ -1488,7 +1490,7 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     loose = [(match, match.group(match.lastindex)) for match in _DESTINATION.finditer(page)]
     asked = {target for _, _, target in read} | {destination for _, destination in loose}
     changed = {target: new for target in sorted(asked) if target and (new := retarget(target)) not in (None, target)}
-    if not changed:
+    if not changed and all(retarget(reading) in (None, reading) for reading in sorted(_readings(text) - asked)):
         return Retargeted(text, (), (), ())
     try:
         shown = site_links(text)
@@ -1505,7 +1507,7 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     places: dict[int, tuple[int, str, str]] = {}
     # Each link the site shows naming an old destination: where its destination is written, as written, and whether
     # the graph's readers read another destination there.
-    named: list[tuple[SiteLink, int | None, bool]] = []
+    named: list[tuple[SiteLink, int | None, str, bool]] = []
     for link in shown:
         if link.href not in changed:
             continue
@@ -1513,23 +1515,12 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
         # As one written bare and holding '(' is: the graph's readers end it at its first ')', the site at the ')'
         # that balances the '('.
         parted = start is not None and graph_reads.get((link.line, link.column), written) not in (written, link.href)
-        named.append((link, start, parted))
+        named.append((link, start, written, parted))
         if start is not None and not parted and (new := retarget(written)) not in (None, written):
             places[start] = (start, written, new)
-    # Where each link that names an old destination is to be edited: its place's line, or its own; by the address,
-    # and by the destination as written, as the graph's readers read it.
-    lines: dict[tuple[int, str], int] = {}
-    for link, start, _ in named:
-        at = link.line if start is None else _spot(starts, start)[0]
-        lines[link.line, link.href] = at
-        if start is not None and start in places:
-            lines[link.line, places[start][1]] = at
-    # The line a definition read loosely writes each destination on, the last one's.
-    definitions = {destination: page.count("\n", 0, match.start(match.lastindex)) + 1 for match, destination in loose
-                   if match.lastindex in (3, 4)}
     # The lines of the links each place gives its address to, where the graph's readers count them.
     users: dict[int, set[int]] = {}
-    for link, start, _ in named:
+    for link, start, _, _ in named:
         if start is not None and link.line is not None:
             users.setdefault(start, set()).add(link.line)
     # Rewrite every place and read the page again; a place the site or the graph's readers read otherwise goes back,
@@ -1539,7 +1530,7 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
         moved = _replaced(text, list(places.values()))
         wrong = _misplaced(shown, written_at, places, moved)
         if wrong is None:
-            stale, graph_lines, troubled = _graph_stale(read, _counted_links(moved), changed, lines, definitions)
+            counted, troubled = _graph_stale(read, _counted_links(moved), changed)
             if not troubled:
                 break
             wrong = {start for start in places if users.get(start, set()) & troubled}
@@ -1547,13 +1538,15 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
             del places[start]
     else:
         places, moved = {}, text
-        stale, graph_lines, _ = _graph_stale(read, read, changed, lines, definitions)
-    # A link the graph's readers name stale on its line is named once, as they read it.
-    for link, start, parted in named:
-        if start not in places and not parted and link.line not in graph_lines:
-            stale.add((link.line if start is None else _spot(starts, start)[0], link.href))
+        counted, _ = _graph_stale(read, read, changed)
+    stale = _edited_at(text, page, loose, named, places, counted)
+    # Each link the site shows that kept its old destination, unless the graph's readers named one on its line.
+    counted_lines = {line for line, _ in counted}
+    for link, start, _, _ in named:
+        if start not in places and link.line not in counted_lines:
+            stale.add((_spot(starts, start)[0] if start is not None else link.line or 1, link.href))
     # Places by line and column, as the loose reading finds them in the page with each line break written alike.
-    spots = {_spot(starts, start) for _, start, _ in named if start is not None}
+    spots = {_spot(starts, start) for _, start, _, _ in named if start is not None}
     breaks = _line_starts(page)
     uncounted: set[tuple[int, str]] = set()
     for match, destination in loose:
@@ -1603,46 +1596,122 @@ def _written(text: str, link: SiteLink) -> tuple[int | None, str]:
 
     if link.span is not None:
         return link.span[0], link.href
-    at = link.written
-    if at is None or link.kind == "autolink":
+    if link.written is None or link.kind == "autolink":
         return None, link.href
+    written = _written_at(text, link.written)
+    return (link.written, written) if written is not None else (None, link.href)
+
+
+def _written_at(text: str, at: int) -> str | None:
+    """The destination written in *text* from *at*: up to its '>' in angle brackets, else as :data:`_WRITTEN_BARE`
+    reads one; None where none is."""
+
     if at and text[at - 1] == "<":
         end = text.find(">", at)
-        return (at, text[at:end]) if end > at and "\n" not in text[at:end] else (None, link.href)
+        return text[at:end] if end > at and "\n" not in text[at:end] else None
     found = _WRITTEN_BARE.match(text, at)
-    return (at, found[0]) if found else (None, link.href)
+    return found[0] if found else None
+
+
+#: A backslash escape, as the site reads one in an inline link's destination: the character it escapes.
+_ESCAPED = re.compile(r"\\(.)", re.DOTALL)
+#: A destination up to a quote, which the site may read as opening a title, as in ``[a](b.md'title')``.
+_UNQUOTED = re.compile(r"[^'\"]*")
+
+
+def _readings(text: str) -> set[str]:
+    """Each destination the site could read on *text*, from each place :func:`site_links` can mark: as
+    :func:`_written_at` reads it there, with its escapes read, and up to a quote, which can open a title. The loose
+    reading misses some, as one holding a '(' the site balances, or one on the line below its ``](``, past a quote
+    marker."""
+
+    readings: set[str] = set()
+    for at, kind in _link_candidates(text)[0].items():
+        if kind != "autolink" and (written := _written_at(text, at)):
+            for reading in (written, _ESCAPED.sub(r"\1", written)):
+                readings |= {reading, _UNQUOTED.match(reading)[0]}
+    readings.discard("")
+    return readings
 
 
 def _graph_stale(
-    read: Counter[tuple[int, int, str]],
-    after: Counter[tuple[int, int, str]],
-    changed: Mapping[str, str],
-    lines: Mapping[tuple[int, str], int],
-    definitions: Mapping[str, int],
-) -> tuple[set[tuple[int, str]], set[int], set[int]]:
+    read: Counter[tuple[int, int, str]], after: Counter[tuple[int, int, str]], changed: Mapping[str, str]
+) -> tuple[set[tuple[int, str]], set[int]]:
     """What the graph's readers find on a page rewritten, *after*, against what they found before, *read*:
-    ``(line, old destination)`` for each link they count that names an old destination of *changed* and still names
-    it, at *lines*' line for it where the site places it, else at the line of a definition of that destination,
-    *definitions*', else at its own; the lines those links stand on; and the lines where the rewritten page reads
-    otherwise than each link moving would, a link changing or appearing that no move explains."""
+    ``(line, old destination)`` for each link they count on that line that names an old destination of *changed*
+    and still names it; and the lines where the rewritten page reads otherwise than each link moving would, a link
+    changing, appearing or going that no move explains."""
 
     expected: Counter[tuple[int, int, str]] = Counter()
     for (reading, line, target), count in read.items():
         expected[reading, line, changed.get(target, target)] += count
     missing, extra = expected - after, after - expected
     stale: set[tuple[int, str]] = set()
-    on: set[int] = set()
     troubled: set[int] = set()
-    for (reading, line, new), count in missing.items():
-        olds = sorted({target for _, at, target in read if at == line and changed.get(target) == new})
-        if not olds:
+    for (reading, line, new), count in sorted(missing.items()):
+        olds = sorted({target for at_reading, at, target in read if (at_reading, at) == (reading, line)})
+        old = next(
+            (target for target in olds if changed.get(target) == new and extra[reading, line, target] >= count), None
+        )
+        if old is None:
             troubled.add(line)
             continue
-        stale.add((lines.get((line, olds[0]), definitions.get(olds[0], line)), olds[0]))
-        on.add(line)
-        extra[reading, line, olds[0]] -= count
+        stale.add((line, old))
+        extra[reading, line, old] -= count
     troubled |= {line for _, line, _ in +extra}
-    return stale, on, troubled
+    return stale, troubled
+
+
+def _edited_at(
+    text: str,
+    page: str,
+    loose: list[tuple[re.Match[str], str]],
+    named: list[tuple[SiteLink, int | None, str, bool]],
+    places: Mapping[int, tuple[int, str, str]],
+    counted: set[tuple[int, str]],
+) -> set[tuple[int, str]]:
+    """``(line, old destination)`` for each link the graph's readers still count naming one, *counted*, on the line
+    it is to be edited on: that of each place a link of *named* the site shows on its line reads it from, where the
+    place kept its old destination; else its own, where its destination is written on it; else that of each
+    definition its label names, which the graph's readers read; else its own. *loose* is the loose reading of
+    *page*, the page with each line break written alike, and *places* those rewritten."""
+
+    starts, breaks = _line_starts(text), _line_starts(page)
+    lines = text.splitlines()
+    kept = {_spot(starts, start) for start in places}
+    masked: list[str] | None = None
+    edits: set[tuple[int, str]] = set()
+    for line, old in sorted(counted):
+        back = {
+            line if start is None else _spot(starts, start)[0]
+            for link, start, written, _ in named
+            if link.line == line and start not in places and old in (written, link.href)
+        }
+        if back:
+            edits |= {(at, old) for at in back}
+            continue
+        # Where the old destination is still written, as the loose reading finds it.
+        left = [
+            (match, spot)
+            for match, destination in loose
+            if destination == old and (spot := _spot(breaks, match.start(match.lastindex))) not in kept
+        ]
+        if any(match.lastindex in (1, 2) and spot[0] == line for match, spot in left):
+            edits.add((line, old))
+            continue
+        if masked is None:
+            masked = content_lines(text)
+        used = lines[line - 1].lower() if line <= len(lines) else ""
+        defined = {
+            spot[0]
+            for match, spot in left
+            if match.lastindex in (3, 4)
+            and (label := re.search(r"\[([^\]\n]*)\]:", match[0])) is not None
+            and f"[{label[1].lower()}]" in used
+            and "]:" in masked[_spot(breaks, match.start())[0] - 1]
+        }
+        edits |= {(at, old) for at in defined or {line}}
+    return edits
 
 
 def _replaced(text: str, places: list[tuple[int, str, str]]) -> str:
@@ -2194,7 +2263,7 @@ class SiteLink:
     span: tuple[int, int] | None
     #: Where in the page's text the destination the address was read from starts, though the text there may spell it
     #: otherwise, as an escape does; None for a link no mark placed, and for an autolink whose text is not its address.
-    #: Not compared, so a link reads the same wherever it is written.
+    #: Left out of comparisons, so a link built without it equals the one :func:`site_links` reads.
     written: int | None = field(default=None, compare=False, repr=False)
 
 
