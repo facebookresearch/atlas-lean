@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/PenultsOfTak/VariableDiamond.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ad16d52284e2da6c29c15ab0af927af277062afa07a6e44a2ca9b640483b4ad", "rationale": "Move and prove Proposition 6 of The Penults of Tak using the Variable Diamond and both L-Snakes of Figure 7, preserving the theorem name, statement and docstring. Also: Use the full-row road theorem from its new public home in PenultsOfTak and drop the now-unneeded private import of LargestPenult. Also: Update the uses and module reference to takHasRoad_of_full_row. Also: proof refactor — share insert-membership transport in VariableDiamond (quality pass); no statement or docstring changes."}
+  ]
+}
