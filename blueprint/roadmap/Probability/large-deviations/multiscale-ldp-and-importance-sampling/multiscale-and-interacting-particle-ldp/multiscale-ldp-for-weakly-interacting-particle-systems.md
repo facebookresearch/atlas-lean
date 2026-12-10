@@ -12,10 +12,10 @@ Let $\mu^N := \frac{1}{N}\sum_{i=1}^N \delta_{X^{i,N}} \in \mathcal{P}(C([0, 1],
 1. *(Path-space variational LDP, Theorem 3.7.)* The empirical measures $(\mu^N)_{N \ge 1}$ satisfy the large deviation principle in $\mathcal{P}(C([0, 1], \mathbb{R}^d))$ at speed $N$ with good rate function
 
 $$
-I_{\mathrm{path}}(\theta) := \inf_{\Theta \in \mathcal{V} : \Theta_X = \theta} \frac{1}{2} \int_{C([0, 1], \mathbb{R}^d) \times \mathcal{M}_1(\mathbb{T}^d \times \mathbb{R}^m)} \left(\int_{\mathbb{T}^d \times \mathbb{R}^m \times [0, 1]} |z|^2\, q(dy\,dz\,dt)\right) \Theta(d\phi\,dq),
+I_{\mathrm{path}}(\theta) := \inf_{\Theta \in \mathcal{V} : \Theta_X = \theta} \frac{1}{2} \int_{C([0, 1], \mathbb{R}^d) \times \mathcal{M}_1(\mathbb{T}^d \times \mathbb{R}^m)} \left(\int_{\mathbb{T}^d \times \mathbb{R}^m \times [0, 1]} |z|^2\, q(dy\,dz\,dt)\right) \Theta_{X, \rho}(d\phi\,dq),
 $$
 
-where $\mathcal{V}$ is the set of viable controlled McKean–Vlasov path-occupation laws whose fast conditional marginal equals $\pi(dy; \phi_t, \theta_t)$ and whose first marginal is $\theta$.
+where $\mathcal{V}$ is the set of laws $\Theta$ of triples $(\bar{X}, \rho, W)$ on $C([0, 1], \mathbb{R}^d) \times \mathcal{M}_1(\mathbb{T}^d \times \mathbb{R}^m) \times C([0, 1], \mathbb{R}^d)$ such that $W$ is a standard $d$-dimensional Brownian motion and $\bar{X}$ is a weak solution of the controlled McKean–Vlasov equation $d\bar{X}_t = \bigl[\bar{\gamma}(\bar{X}_t, \mathcal{L}(\bar{X}_t)) + \int_{\mathbb{T}^d \times \mathbb{R}^m} (I_d + \nabla_y \Phi)\,\sigma(\bar{X}_t, y, \mathcal{L}(\bar{X}_t))\,z\,\rho_t(dy\,dz)\bigr]\,dt + \bar{\sigma}(\bar{X}_t, \mathcal{L}(\bar{X}_t))\,dW_t$, with $\mathbb{E}^\Theta \int |z|^2\,\rho(dy\,dz\,dt) < \infty$, $\mathcal{L}(\bar{X}_0) = \nu_0$, and $\rho(dy\,dz\,dt) = \gamma_t(dz; y)\,\pi(dy; \bar{X}_t, \mathcal{L}(\bar{X}_t))\,dt$ $\Theta$-almost surely for a measurable kernel $\gamma$; $\Theta_X$ is the law of $\bar{X}$ and $\Theta_{X, \rho}$ the law of $(\bar{X}, \rho)$ (Bezemek–Spiliopoulos, Definition 3.2 and Equation (15));
 2. *(Marginal-flow contraction and Dawson–Gärtner negative-Sobolev form, Section 5.2 and Theorem 3.8.)* Contracting to the time-marginal flow $\mu = (\mu_t)_{t \in [0, 1]} \in C([0, 1], \mathcal{P}(\mathbb{R}^d))$ yields the explicit non-variational Dawson–Gärtner action functional
 
 $$
