@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/38.lean` (Formal Conjectures), for the conjecture statement.
-Copyright The Formal Conjectures Authors.
+Copyright 2025 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
 -/
@@ -28,12 +28,13 @@ There is a set `B ⊆ ℕ` that is not a weak additive basis (of any order) such
 `(α + f α) * N` elements in `{1, …, N}`, where `α` is the Schnirelmann density of `A`. The count
 need not exceed that of `A` itself on the interval. `conjecture_holds` derives the registered
 statement from `ErdosProblem38.constructB` and `ErdosProblem38.density_increment`
-(formalisation by Matteo Del Vecchio and Aristotle (Harmonic) of the solution by Liam Price and
-GPT 5.5 Pro). The registered Lean statement uses `¬ B.IsWeakAddBasis`, whereas the source asks for
-"not an asymptotic basis". Neither condition implies the other (the odd naturals are a weak basis of
-order two, since `0` is the empty sum, but every exact `h`-fold sum has a fixed parity; all naturals
-except `1` form an asymptotic basis of order one but cannot represent `1`). The same sparse witness
-satisfies both negations: `constructB_not_basis` and `not_weak_of_sparse (constructB_sparse d)`.
+(formalisation by Matteo Del Vecchio and Aristotle (Harmonic) of the solution referenced at
+erdosproblems.com/38). The registered Lean statement uses `¬ B.IsWeakAddBasis`, whereas the source
+asks for "not an asymptotic basis". Neither condition implies the other (the odd naturals are a weak
+basis of order two, since `0` is the empty sum, but every exact `h`-fold sum has a fixed parity; all
+naturals except `1` form an asymptotic basis of order one but cannot represent `1`). The same sparse
+witness satisfies both negations: `constructB_not_basis` and
+`not_weak_of_sparse (constructB_sparse d)`.
 -/
 
 @[expose] public section
@@ -46,7 +47,11 @@ namespace MathlibExt.NumberTheory.ErdosProblem38Wanted
 open Classical in
 /-- A set `B` that is not a weak additive basis and a function `f`, positive on `(0, 1)`, such that
 for every `A` and `N` some `b ∈ B` gives `(A ∪ (A + b)) ∩ (0, N]` at least `(α + f α) * N`
-elements, with `α` the Schnirelmann density of `A`. -/
+elements, with `α` the Schnirelmann density of `A`.
+
+Erdős Problem 38 (teorth/erdosproblems, data/problems.yaml at commit
+bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 8 December 2026: informal status "proved",
+formal status "Lean"). -/
 def conjecture : Prop :=
   ∃ B : Set ℕ, ¬ B.IsWeakAddBasis ∧ ∃ f : ℝ → ℝ, (∀ α, 0 < α → α < 1 → f α > 0) ∧
     ∀ (A : Set ℕ) (N : ℕ),
@@ -119,9 +124,14 @@ additive basis, and a function `f`, positive on `(0, 1)`, such that for every se
 Schnirelmann density `α` and every `N`, some `b ∈ B` gives
 `|(A ∪ (A + b)) ∩ [1, N]| ≥ (α + f(α)) N`.
 
-erdosproblems.com/38 reports (as of 7 December 2026) a solution by Liam Price with GPT 5.5 Pro
-(unrefereed). The formalisation here is by Matteo Del Vecchio and Aristotle (Harmonic), credited as
-provenance only. -/
+erdosproblems.com/38 (read on 8 December 2026 from a cached copy of erdosproblems.com/latex/38 dated
+28 November 2026) states: "A positive solution was given by GPT 5.5 Pro (prompted by gebyjaff) in
+the comments". The formalisation here is by Matteo Del Vecchio and Aristotle (Harmonic), credited as
+provenance only.
+
+Erdős Problem 38 (teorth/erdosproblems, data/problems.yaml at commit
+bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 8 December 2026: informal status "proved",
+formal status "Lean"). -/
 public theorem conjecture_holds : conjecture := by
   unfold conjecture
   obtain ⟨d⟩ := shift_approx_exists

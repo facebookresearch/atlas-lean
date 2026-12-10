@@ -243,23 +243,24 @@ theorem bottom_map_mapDomino (s : List (Domino α)) :
 /-- Dominoes whose top and bottom are both empty contribute nothing. -/
 private def Keep (d : Domino α) : Bool := !(d.1.isEmpty && d.2.isEmpty)
 
-private theorem top_filter_keep (s : List (Domino α)) : top (s.filter Keep) = top s := by
+/-- Filtering out the dominoes with both words empty does not change `s.flatMap f`, for any `f`
+that sends every domino with empty top and empty bottom to the empty list. -/
+private theorem flatMap_filter_keep {β : Type*} (f : Domino α → List β)
+    (hf : ∀ d : Domino α, d.1 = [] → d.2 = [] → f d = []) (s : List (Domino α)) :
+    (s.filter Keep).flatMap f = s.flatMap f := by
   induction s with
   | nil => rfl
   | cons d s ih =>
     by_cases h : Keep d = true
     · simp [h, ih]
     · have hk : d.1 = [] ∧ d.2 = [] := by simpa [Keep] using h
-      simp [h, ih, hk.1]
+      simp [h, ih, hf d hk.1 hk.2]
 
-private theorem bottom_filter_keep (s : List (Domino α)) : bottom (s.filter Keep) = bottom s := by
-  induction s with
-  | nil => rfl
-  | cons d s ih =>
-    by_cases h : Keep d = true
-    · simp [h, ih]
-    · have hk : d.1 = [] ∧ d.2 = [] := by simpa [Keep] using h
-      simp [h, ih, hk.2]
+private theorem top_filter_keep (s : List (Domino α)) : top (s.filter Keep) = top s :=
+  flatMap_filter_keep Prod.fst (fun _ h₁ _ ↦ h₁) s
+
+private theorem bottom_filter_keep (s : List (Domino α)) : bottom (s.filter Keep) = bottom s :=
+  flatMap_filter_keep Prod.snd (fun _ _ h₂ ↦ h₂) s
 
 theorem mem_toPCP {d₀ : Domino α} {P : List (Domino α)} {d : Domino (Sym α)} :
     d ∈ toPCP (d₀ :: P) ↔
@@ -427,24 +428,20 @@ theorem primrec_toPCP : Primrec (toPCP (α := α)) := by
   exact (Primrec.list_casesOn Primrec.id (Primrec.const []) hcons).of_eq fun P ↦ by
     cases P <;> rfl
 
+private theorem primrec_isEmpty {β : Type*} [Primcodable β] :
+    Primrec fun l : List β ↦ l.isEmpty :=
+  (Primrec.list_casesOn Primrec.id (Primrec.const true)
+    (Primrec.const false : Primrec fun _ : List β × (β × List β) ↦ false).to₂).of_eq
+      fun l ↦ by cases l <;> rfl
+
 /-- **The nonempty-words test is primitive recursive.** For an alphabet $\alpha$ with a
 primitive recursive coding, the Boolean test of whether every domino of a list over $\alpha$ has
 a nonempty top and a nonempty bottom is a primitive recursive function of the list. -/
 theorem primrec_nonemptyWordsB : Primrec (nonemptyWordsB (α := α)) := by
-  have hE : ∀ {β : Type _} [Primcodable β], Primrec fun l : List β ↦ l.isEmpty := fun {β} _ ↦
-    (Primrec.list_casesOn Primrec.id (Primrec.const true)
-      (Primrec.const false : Primrec fun _ : List β × (β × List β) ↦ false).to₂).of_eq
-        fun l ↦ by cases l <;> rfl
   have hd : Primrec fun d : Domino α ↦ !d.1.isEmpty && !d.2.isEmpty :=
-    Primrec.and.comp (Primrec.not.comp (hE.comp Primrec.fst))
-      (Primrec.not.comp (hE.comp Primrec.snd))
-  refine (Primrec.list_foldr Primrec.id (Primrec.const true)
-    (Primrec.and.comp (hd.comp (Primrec.fst.comp Primrec.snd))
-      (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun P ↦ ?_
-  simp only [id, nonemptyWordsB]
-  induction P with
-  | nil => rfl
-  | cons d P ih => simp only [List.foldr_cons, List.all_cons, ih]
+    Primrec.and.comp (Primrec.not.comp (primrec_isEmpty.comp Primrec.fst))
+      (Primrec.not.comp (primrec_isEmpty.comp Primrec.snd))
+  exact Primrec.list_all Primrec.id (hd.comp Primrec.snd).to₂
 
 theorem primrec_reduce : Primrec (reduce (α := α)) := by
   have hb := primrec_nonemptyWordsB (α := α)
@@ -481,26 +478,13 @@ theorem isSolutionB_iff [DecidableEq α] {P s : List (Domino α)} :
     isSolutionB P s = true ↔ IsSolution P s := by
   simp [isSolutionB, IsSolution, and_assoc]
 
-private theorem primrec_isEmpty {β : Type*} [Primcodable β] :
-    Primrec fun l : List β ↦ l.isEmpty :=
-  (Primrec.list_casesOn Primrec.id (Primrec.const true)
-    (Primrec.const false : Primrec fun _ : List β × (β × List β) ↦ false).to₂).of_eq
-      fun l ↦ by cases l <;> rfl
-
 theorem primrec₂_isSolutionB [DecidableEq α] : Primrec₂ (isSolutionB (α := α)) := by
   have hmem : Primrec₂ fun (P : List (Domino α)) (d : Domino α) ↦ decide (d ∈ P) := by
     have h := (Primrec.nat_lt.comp (Primrec.list_idxOf.comp Primrec.snd Primrec.fst)
       ((Primrec.list_length (α := Domino α)).comp Primrec.fst)).decide
     exact h.of_eq fun p ↦ by simp [List.idxOf_lt_length_iff]
-  have hall : Primrec₂ fun (P s : List (Domino α)) ↦ s.all fun d ↦ decide (d ∈ P) := by
-    refine (Primrec.list_foldr Primrec.snd (Primrec.const true)
-      (Primrec.and.comp (hmem.comp (Primrec.fst.comp Primrec.fst) (Primrec.fst.comp Primrec.snd))
-        (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun p ↦ ?_
-    obtain ⟨P, s⟩ := p
-    simp only
-    induction s with
-    | nil => rfl
-    | cons d s ih => simp only [List.foldr_cons, List.all_cons, ih]
+  have hall : Primrec₂ fun (P s : List (Domino α)) ↦ s.all fun d ↦ decide (d ∈ P) :=
+    Primrec.list_all Primrec.snd (hmem.comp (Primrec.fst.comp Primrec.fst) Primrec.snd)
   have htop : Primrec (top (α := α)) :=
     Primrec.list_flatMap Primrec.id (Primrec.fst.comp Primrec.snd).to₂
   have hbot : Primrec (bottom (α := α)) :=

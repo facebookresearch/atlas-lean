@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.AbelianSpokeGraphFinitenessAIMOtherProblem50Wan
 /-!
 Source: AimPL: Classifying fusion categories, Problem 4.2 (N. Snyder),
 http://aimpl.org/fusioncat/4/. UnsolvedMath record UM-20003243 (`AIM-OTHER-0050`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A spoke graph is a centre with `N` paths (arms) of positive lengths attached; its norm `λ` is the
 largest eigenvalue of its adjacency matrix (the Perron-Frobenius eigenvalue). `λ²` is cyclotomic
