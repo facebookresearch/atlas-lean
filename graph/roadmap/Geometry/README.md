@@ -47,5 +47,6 @@ is unknotted.
 - [Convex geometry](convex-geometry/README.md)
 - [Discrete geometry](discrete-geometry/README.md)
 - [Metric geometry](metric-geometry/README.md)
+- [Geometric group theory](geometric-group-theory/README.md)
 - [Differential geometry](differential-geometry/README.md)
 - [Ringed spaces](ringed-spaces/README.md)

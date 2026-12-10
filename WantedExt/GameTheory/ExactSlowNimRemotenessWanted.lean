@@ -13,7 +13,23 @@ public import MathlibExt.GameTheory.ExactSlowNimRemoteness
 public import MathlibExt.GameTheory.ExactSlowNimA0Moves
 public import MathlibExt.GameTheory.ExactSlowNimCritical
 public import MathlibExt.GameTheory.ExactSlowNimMRuleSmithRemoteness
-public import WantedExt.Combinatorics.SlowANimWanted
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.GameTheory.SlowANim
+public import MathlibExt.GameTheory.SlowANimAllButOne
+public import MathlibExt.GameTheory.SlowANimAllOrAllButOne
+public import MathlibExt.GameTheory.SlowANimEvenParity
+public import MathlibExt.GameTheory.SlowANimGeneralReduction
+public import MathlibExt.GameTheory.SlowANimParity
+public import MathlibExt.GameTheory.SlowANimReducedMin
+public import MathlibExt.GameTheory.SlowANimReductionCap
+public import MathlibExt.GameTheory.SlowANimReducedOptions
+public import MathlibExt.GameTheory.SlowANimReductionOutcome
+public import MathlibExt.GameTheory.SlowANimThreeStacks
+public import MathlibExt.Combinatorics.SlowANimIsPPositionSetExtend
+public import MathlibExt.GameTheory.SlowANimFourStacks
+public import MathlibExt.GameTheory.SlowANimFiveStacks
+public import MathlibExt.GameTheory.SlowANimPlayableGraph
 
 /-!
 # Remoteness of Exact Slow `k`-NIM with `k + 1` piles

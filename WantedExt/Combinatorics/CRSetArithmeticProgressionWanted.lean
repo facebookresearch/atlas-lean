@@ -34,7 +34,7 @@ Ultrafilters are multiplied with Mathlib's `Ultrafilter.semigroup`, for which
 and `q ↦ q * p` is continuous (`Ultrafilter.continuous_mul_left`), so `βS` is the
 paper's compact right topological semigroup.
 
-`MetaMathlibExt.IsPiecewiseSyndetic` (WantedExt/Combinatorics/PiecewiseSyndeticWanted.lean)
+`MetaMathlibExt.IsPiecewiseSyndetic` (MathlibExt/Combinatorics/PiecewiseSyndetic.lean)
 is specific to `ℕ^t` with its cube geometry; Theorem 1 here needs `ℤ` and `ℤ × ℤ`,
 so the general semigroup notion of the paper is defined separately.
 -/
