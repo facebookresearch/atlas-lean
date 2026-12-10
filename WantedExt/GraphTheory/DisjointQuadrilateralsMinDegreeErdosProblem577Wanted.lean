@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.DisjointQuadrilateralsMinDegreeErdosProblem577W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #577, https://www.erdosproblems.com/577 (status
-PROVED). UnsolvedMath record UM-30006936 (`EP-577`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006936 (`EP-577`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The `k` cycles are an injective map `f : Fin k × Fin 4 → Fin (4k)` with `f (i, j)` adjacent to `f
 (i, j + 1)` (indices mod `4`); injectivity makes each cycle a genuine `4`-cycle and the cycles

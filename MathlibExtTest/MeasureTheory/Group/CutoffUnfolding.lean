@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 The source-type consumer is adapted from the theorem wrapper in
 https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/Theorems/Thm_MeasureTheory_integral_mul_eq_integral_integral_subgroup_mul_mul_of_forall_integral_translate_eq_one.lean
-Copyright (c) 2026 Anthropic, PBC. Licensed under Apache 2.0:
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0:
 https://www.apache.org/licenses/LICENSE-2.0.
 The source NOTICE also credits the respective Mathlib authors, Apache 2.0.
 -/

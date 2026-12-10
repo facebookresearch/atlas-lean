@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.OrderDivisibilityBijectionCyclicKourovka18Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.1 (I. M. Isaacs). UnsolvedMath record
-UM-00701430 (`KOU-18.1`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701430 (`KOU-18.1`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The cyclic group of order `n = |G|` is `ZMod n` with additive orders `addOrderOf`.
 -/
