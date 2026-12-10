@@ -78,8 +78,9 @@ every $x$, and their finite subsums converge uniformly on the circle to a contin
 Here the zeroth damping factor is one even if $r=0$.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §11A, definition
-11.11 and the estimates following it, p. 345, https://measure.axler.net/. The net of finite
-subsums on a circle of arbitrary period is derived here; Axler uses symmetric partial sums. -/
+11.11 and the estimates following it, p. 345, https://measure.axler.net/. Axler states uniform
+convergence of the partial sums on the unit circle. The formulation using all finite subsums on a
+circle of arbitrary period is derived here. -/
 theorem uniformly_convergent_abel_fourier {T r : ℝ} [Fact (0 < T)] (hr : 0 ≤ r) (hr' : r < 1)
     (f : Lp ℂ 1 (haarAddCircle (T := T))) :
     let term := fun (n : ℤ) (x : AddCircle T) ↦
