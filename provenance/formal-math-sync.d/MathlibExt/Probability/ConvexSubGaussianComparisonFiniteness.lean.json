@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/ConvexSubGaussianComparisonFiniteness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e8a4c1504a07467ecdd2a328a15b7b181e0af43f05ad1eea2b92ad7b86086c6e", "rationale": "Moved from WantedExt/Probability/ConvexSubGaussianComparisonWanted.lean when the wanted finiteness statement for the comparison constant was proved; same name, statement and docstring. Also: proof refactor — factor out repeated hinge and convergence arguments (quality pass); no statement or docstring changes."}
+  ]
+}
