@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/EAutomorphismAlgebraicKourovka3Problem7Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31e1351c91bc0ddd821d98f0928fbcc4180704059cd2b11396930a1d537ecc41", "rationale": "Move the definitions and the proof of Kourovka Notebook Problem 3.7 to MathlibExt and re-export them under their original names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4e71b259e56ee77dd110f5bcd0a94fc781b9a207d1007ca27ecb5d61e1118c61"}
-  ]
-}
