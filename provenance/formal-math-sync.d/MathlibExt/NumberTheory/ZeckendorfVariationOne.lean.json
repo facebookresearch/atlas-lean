@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ZeckendorfVariationOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7cdc495a07ac2dea8dd56d9c2b9537293cbbd7cb81f917b659637a59f709353d", "rationale": "Moved the statement and docstring of `zeckAdicVariation_one_exists_iff` from WantedExt/NumberTheory/ZeckendorfDigitSumVariationWanted.lean and proved it. Also: Move and prove the odd-cylinder formulas in `zeckAdicVariation_one_of_mem_cylinder_odd`. Also: Reuse the public truncation-boundary lemma for the order-one base case. Also: Move and prove `zeckAdicVariation_one_of_mem_cylinder_even`, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -28,7 +28,7 @@ None.
 
 ## Proof depends on
 
-- [Event sediment load and finite interval accounting](event-sediment-load.md)
+- [Event sediment load](event-sediment-load.md)
 
 ## Sources
 

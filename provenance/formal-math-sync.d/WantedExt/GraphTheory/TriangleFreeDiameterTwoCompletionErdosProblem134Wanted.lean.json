@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TriangleFreeDiameterTwoCompletionErdosProblem134Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebb85d9a28fe067489c7520881dc2c1ac1400fd854598c54333ec019805c777c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "74682b9240f6c9c7f3a07961ca659e15980dd38d7a4a714dc24df137402e916f"}
-  ]
-}
