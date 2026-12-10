@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/MultipleZeta/WordAlgebra.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9d61af8549bd6d24ca4ec560320eec31cc80434213d85d3bd9a3b3c354b50d65", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — share H^0/H^1 word lemmas in multiple zeta word algebra (quality pass); no statement or docstring changes.", "upstream_sha256": "39003f738093fdb8315ad3d1aed401a7de988cc27372ca6216d4b9df1f992dc9"}
+  ]
+}
