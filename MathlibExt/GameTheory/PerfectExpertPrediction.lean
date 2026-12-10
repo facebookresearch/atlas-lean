@@ -64,11 +64,12 @@ private theorem round_bound (m d : ℕ) (hm : 0 < m) :
     norm_num at hlog
     linarith
 
-/-- **Expected mistakes of the randomized leader-majority predictor.** On each binary round,
-keep the experts that have always been right. Follow their majority with probability
-$1+\log_4 x$, where $x$ is its fraction among these experts. The expected number of mistakes
-is the sum of the one-round error probabilities; a tie gives probability $1/2$ to each answer.
-The input is a list of advice tables and realized outcomes.
+/-- **Expected mistakes of the randomized leader-majority predictor.** Start from a given finite
+set of experts. On each binary round, keep those of them that have always been right. Follow
+their majority with probability $1+\log_4 x$, where $x$ is its fraction among these experts. The
+expected number of mistakes is the sum of the one-round error probabilities; a tie gives
+probability $1/2$ to each answer. The input is the starting set of experts and a list of advice
+tables and realized outcomes.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.1, “Third approach” and Theorem 18.1.4, pp. 313–314,
