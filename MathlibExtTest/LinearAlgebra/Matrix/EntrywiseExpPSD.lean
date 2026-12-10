@@ -45,6 +45,6 @@ example (A : Matrix (Fin 0) (Fin 0) ℝ) (hA : A.PosSemidef) : (A.map Real.exp).
 /-- The general form allows an infinite index set: the all-ones matrix indexed by `ℕ`, the
 entrywise exponential of the zero matrix, is positive semidefinite. -/
 example : ((0 : Matrix ℕ ℕ ℝ).map Real.exp).PosSemidef :=
-  PosSemidef.map_exp PosSemidef.zero
+  PosSemidef.zero.map_exp
 
 end MathlibExtTest.LinearAlgebra.Matrix.EntrywiseExpPSD
