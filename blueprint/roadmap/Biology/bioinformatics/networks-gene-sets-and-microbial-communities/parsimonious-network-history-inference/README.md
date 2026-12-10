@@ -4,3 +4,8 @@ Reconstruction of ancestral protein interaction networks along gene duplication 
 
 - [Counting near-optimal network histories by hypergraph derivations](counting-near-optimal-network-histories-by-hypergraph-derivations.md)
 - [Validity of network histories and blocking loops](validity-of-network-histories-and-blocking-loops.md)
+- [Duplication forest](duplication-forest.md)
+- [Network history](history.md)
+- [Graph constructed by a network history](graph.md)
+- [Valid network history](is-valid.md)
+- [Blocking loop](is-blocking-loop.md)

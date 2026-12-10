@@ -1,6 +1,6 @@
 # Eigenvector witness for nonterminating linear loops
 
-Let $A$ be a real $N \times N$ matrix and $B$ a real $M \times N$ matrix, and consider the homogeneous linear loop
+Let $A$ be a real $N \times N$ matrix and $B$ a real $M \times N$ matrix with $0 < M$, and consider the homogeneous linear loop
 
 $$\mathbf{while}\ (Bx > 0)\ \{\, x := Ax \,\}$$
 

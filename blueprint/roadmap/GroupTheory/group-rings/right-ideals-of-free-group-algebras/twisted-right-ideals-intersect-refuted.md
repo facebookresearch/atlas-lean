@@ -1,4 +1,4 @@
-# Linnell's twisted right ideal question has a negative answer (Kourovka 12.46)
+# Negation of Linnell's twisted right ideal question (Kourovka 12.46), as a statement
 
 Let $F$ be the
 free group on $x, y$, let $\mathbb{C}F$ be its complex group algebra, and for nonzero complex

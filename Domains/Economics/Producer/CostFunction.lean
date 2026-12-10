@@ -58,6 +58,21 @@ unattainable, so `sInf ∅ = 0` is never read as a cost. -/
 def costDomain {ι : Type*} [Fintype ι] (V : Set (ι → ℝ)) : Set (ι → ℝ) :=
   {w | V.Nonempty ∧ BddBelow ((fun x => w ⬝ᵥ x) '' V)}
 
+/-- For a finite index type `ι`, if `m₁`, `m₂` bound the costs at prices `w₁`, `w₂` from
+below on `V` and `0 ≤ a`, `0 ≤ b`, then `a * m₁ + b * m₂` bounds the costs at prices
+`a • w₁ + b • w₂` from below on `V`. -/
+private lemma comb_mem_lowerBounds_cost {ι : Type*} [Fintype ι] {V : Set (ι → ℝ)}
+    {w₁ w₂ : ι → ℝ} {a b m₁ m₂ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hm₁ : m₁ ∈ lowerBounds ((fun x => w₁ ⬝ᵥ x) '' V))
+    (hm₂ : m₂ ∈ lowerBounds ((fun x => w₂ ⬝ᵥ x) '' V)) :
+    a * m₁ + b * m₂ ∈ lowerBounds ((fun x => (a • w₁ + b • w₂) ⬝ᵥ x) '' V) := by
+  rintro _ ⟨x, hxV, rfl⟩
+  dsimp only
+  have h1 : m₁ ≤ w₁ ⬝ᵥ x := hm₁ (Set.mem_image_of_mem _ hxV)
+  have h2 : m₂ ≤ w₂ ⬝ᵥ x := hm₂ (Set.mem_image_of_mem _ hxV)
+  rw [add_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
+  exact add_le_add (mul_le_mul_of_nonneg_left h1 ha) (mul_le_mul_of_nonneg_left h2 hb)
+
 /-- The finite-valued domain of the cost function is convex. -/
 theorem convex_costDomain {ι : Type*} [Fintype ι] (V : Set (ι → ℝ)) :
     Convex ℝ (costDomain V) := by
@@ -66,16 +81,7 @@ theorem convex_costDomain {ι : Type*} [Fintype ι] (V : Set (ι → ℝ)) :
   dsimp [costDomain] at hw₁ hw₂ ⊢
   obtain ⟨hne, m₁, hm₁⟩ := hw₁
   obtain ⟨-, m₂, hm₂⟩ := hw₂
-  refine ⟨hne, a * m₁ + b * m₂, ?_⟩
-  intro y hy
-  obtain ⟨x, hxV, rfl⟩ := hy
-  dsimp only
-  have h1 : m₁ ≤ w₁ ⬝ᵥ x := hm₁ (Set.mem_image_of_mem _ hxV)
-  have h2 : m₂ ≤ w₂ ⬝ᵥ x := hm₂ (Set.mem_image_of_mem _ hxV)
-  have e : (a • w₁ + b • w₂) ⬝ᵥ x = a * (w₁ ⬝ᵥ x) + b * (w₂ ⬝ᵥ x) := by
-    rw [add_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
-  rw [e]
-  exact add_le_add (mul_le_mul_of_nonneg_left h1 ha) (mul_le_mul_of_nonneg_left h2 hb)
+  exact ⟨hne, a * m₁ + b * m₂, comb_mem_lowerBounds_cost ha hb hm₁ hm₂⟩
 
 /-- **The cost function is concave** in input prices on its finite-valued domain. -/
 theorem concaveOn_costFn {ι : Type*} [Fintype ι] (V : Set (ι → ℝ)) :
@@ -90,17 +96,8 @@ theorem concaveOn_costFn {ι : Type*} [Fintype ι] (V : Set (ι → ℝ)) :
     have hSne : ((fun x => (a • w₁ + b • w₂) ⬝ᵥ x) '' V).Nonempty :=
       hne.image _
     apply le_csInf hSne
-    intro y hy
-    obtain ⟨x, hxV, rfl⟩ := hy
-    dsimp only
-    have h1 : sInf ((fun x => w₁ ⬝ᵥ x) '' V) ≤ w₁ ⬝ᵥ x :=
-      csInf_le hb₁ (Set.mem_image_of_mem _ hxV)
-    have h2 : sInf ((fun x => w₂ ⬝ᵥ x) '' V) ≤ w₂ ⬝ᵥ x :=
-      csInf_le hb₂ (Set.mem_image_of_mem _ hxV)
-    have e : (a • w₁ + b • w₂) ⬝ᵥ x = a * (w₁ ⬝ᵥ x) + b * (w₂ ⬝ᵥ x) := by
-      rw [add_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
-    rw [e]
-    exact add_le_add (mul_le_mul_of_nonneg_left h1 ha) (mul_le_mul_of_nonneg_left h2 hb)
+    exact comb_mem_lowerBounds_cost ha hb (fun _ hy => csInf_le hb₁ hy)
+      (fun _ hy => csInf_le hb₂ hy)
 
 /-- **The cost function is homogeneous of degree one** in input prices. -/
 theorem costFn_smul {ι : Type*} [Fintype ι] (V : Set (ι → ℝ)) {t : ℝ} (ht : 0 ≤ t)
