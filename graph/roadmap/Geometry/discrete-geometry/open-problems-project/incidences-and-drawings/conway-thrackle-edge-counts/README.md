@@ -1,10 +1,17 @@
 # Conway’s thrackle question: straight edges and topological reductions
 
-The [extremal question](conways-question-on-thrackle-edge-counts.md) allows curved edges. Separate the [straight-line case](straight-line-thrackle-edge-bound.md), where the proposed inequality holds, from the [reduction to two even cycles meeting at one vertex](two-even-cycles-thrackle-reduction.md), which concerns the topological conjecture. The [Fulek–Pach edge bound](../fulek-pach-thrackle-edge-bound.md) applies to topological thrackles but does not give coefficient one.
+The [extremal question](conways-question-on-thrackle-edge-counts.md) allows curved edges. Separate the [straight-line case](straight-line-thrackle-sparsity.md), where the proposed inequality holds, from the [reduction to two even cycles meeting at one vertex](two-even-cycles-thrackle-reduction.md), which concerns the topological conjecture. The [Fulek–Pach edge bound](../fulek-pach-thrackle-edge-bound.md) applies to topological thrackles but does not give coefficient one.
 
 - [The question as posed](conways-question-on-thrackle-edge-counts.md)
-- [The straight-line edge bound](straight-line-thrackle-edge-bound.md)
+- [The straight-line edge bound](straight-line-thrackle-sparsity.md)
+- [Proper crossings under small perturbations](proper-segment-crossing-persists.md)
+- [Leftmost edge at an endpoint](leftmost-incident-edge.md)
+- [Leftmost choices cover the edges in general position](leftmost-edges-cover-thrackle.md)
 - [The reduction for drawings by arcs](two-even-cycles-thrackle-reduction.md)
+
+## The straight-line count
+
+For vertices in general position, Perles’s proof selects at most one incident edge per vertex. The geometric step is that every edge is selected at an endpoint; the count then compares the number of selected edges with the number of vertices. The argument for the selection uses straight segments, not general arcs.
 
 ## Drawing conventions
 
