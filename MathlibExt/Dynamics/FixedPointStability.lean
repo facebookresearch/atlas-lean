@@ -264,8 +264,7 @@ Let `g : ℝ → ℝ` be continuous on `[0, 1]`, with `g 1 = 1`, mapping `(0, 1)
 `φ < g φ` for every `φ ∈ (0, 1)`. Then `1` is locally attracting for `g` relative to `[0, 1]`, and
 `0` is not.
 
-Source: derived here: every orbit from `(0, 1)` increases and stays below `1`, so it converges,
-by continuity to a fixed point of `g` in `(0, 1]`, which can only be `1`. -/
+Source: derived here. -/
 theorem isLocallyAttractingOn_one_and_not_zero_of_lt (hg : ContinuousOn g (Icc 0 1)) (h1 : g 1 = 1)
     (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1) (hlt : ∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) :
     IsLocallyAttractingOn g (Icc 0 1) 1 ∧ ¬ IsLocallyAttractingOn g (Icc 0 1) 0 := by
@@ -338,8 +337,7 @@ private theorem iterate_reflect (g : ℝ → ℝ) (n : ℕ) (φ : ℝ) :
 `p : ℝ`, the point `1 - p` is locally attracting relative to `[0, 1]` for the reflected map
 `φ ↦ 1 - g (1 - φ)` exactly when `p` is locally attracting relative to `[0, 1]` for `g`.
 
-Source: derived here: the reflection `φ ↦ 1 - φ` maps `[0, 1]` onto itself, preserves distances
-and conjugates the two maps. -/
+Source: derived here. -/
 theorem isLocallyAttractingOn_reflect_iff (g : ℝ → ℝ) (p : ℝ) :
     IsLocallyAttractingOn (fun φ => 1 - g (1 - φ)) (Icc 0 1) (1 - p) ↔
       IsLocallyAttractingOn g (Icc 0 1) p := by
@@ -363,10 +361,7 @@ continuous on `[0, 1]`, fix `0` and `1`, and map `(0, 1)` into itself. If `0` an
 locally attracting for `g` relative to `[0, 1]`, or both not, then `g` has a fixed point in
 `(0, 1)`.
 
-Source: derived here: otherwise `g φ - φ` has one sign on `(0, 1)`, by the intermediate value
-theorem; then every orbit from `(0, 1)` moves monotonically toward one endpoint (after the
-reflection `φ ↦ 1 - g (1 - φ)` in the second case), so exactly one of the endpoints is locally
-attracting. -/
+Source: derived here. -/
 theorem exists_isFixedPt_of_isLocallyAttractingOn_iff (hg : ContinuousOn g (Icc 0 1))
     (h0 : g 0 = 0) (h1 : g 1 = 1) (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1)
     (hsame : IsLocallyAttractingOn g (Icc 0 1) 0 ↔ IsLocallyAttractingOn g (Icc 0 1) 1) :
