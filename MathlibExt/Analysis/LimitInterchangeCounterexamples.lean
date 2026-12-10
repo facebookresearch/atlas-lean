@@ -26,10 +26,11 @@ import Mathlib.Topology.Instances.Irrational
 # Counterexamples to interchanging limits
 
 Uniform convergence does not preserve differentiability or limits of derivatives, uniform limits
-of nowhere continuous functions can be continuous, pointwise convergence to zero allows any
-behaviour of the integrals, and uniform convergence does not pass through improper integrals.
-The integral examples use the polynomials $x(1-x)^n$, whose integral over $[0,1]$ is
-$1/((n+1)(n+2))$.
+of nowhere continuous functions can be continuous, even for continuous functions on the unit
+interval pointwise convergence to zero permits integrals that increase without bound or alternate
+between $-1$ and $1$, and uniform convergence does not pass through improper integrals.
+The bounded-interval integral examples use the polynomials $x(1-x)^n$, whose integral over
+$[0,1]$ is $1/((n+1)(n+2))$.
 -/
 
 public section
@@ -43,7 +44,8 @@ $f_n:\mathbb R\to\mathbb R$, each differentiable everywhere, and $f:\mathbb R\to
 such that $f_n\to f$ uniformly on $[-1,1]$ while $f$ is not differentiable at $0$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.1, p. 243,
-https://www.jirka.org/ra/. -/
+https://www.jirka.org/ra/. The exercise asks for differentiability on the interval. The
+square-root family in the hint, indexed here by $n+1$, is differentiable on the whole real line. -/
 theorem exists_differentiable_tendstoUniformlyOn_not_differentiableAt :
     ∃ (f : ℕ → ℝ → ℝ) (g : ℝ → ℝ), (∀ n, Differentiable ℝ (f n)) ∧
       TendstoUniformlyOn f g atTop (Icc (-1) 1) ∧ ¬ DifferentiableAt ℝ g 0 := by
@@ -68,9 +70,9 @@ theorem exists_differentiable_tendstoUniformlyOn_not_differentiableAt :
     rw [Real.dist_eq, abs_sub_comm, abs_of_nonneg (by linarith)]
     linarith
 
-/-- **A uniform limit whose derivative is not the limit of the derivatives.** The functions
-$f_n(x)=x^n/n$ converge uniformly to $0$ on $[0,1]$, the derivatives $f_n'(1)$ converge to $1$,
-and the derivative of the limit function $0$ at $1$ is $0$.
+/-- **A uniform limit whose derivative is not the limit of the derivatives.** For $n\ge1$ let
+$f_n(x)=x^n/n$, and put $f_0=0$. The functions $f_n$ converge uniformly to $0$ on $[0,1]$, the
+derivatives $f_n'(1)$ converge to $1$, and the derivative of the limit function $0$ at $1$ is $0$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.2, p. 243,
 https://www.jirka.org/ra/. -/
