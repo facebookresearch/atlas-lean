@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/Reduced.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20e8b8fe903e4c326baad26d756c12ef472c3b8d05523d8e0e80f60dd7d0e18e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proof refactor — add membership iff for nullableDeletions of nonterminal cons (quality pass); no statement or docstring changes.", "upstream_sha256": "094c544fc7b47cf7802ffa9acf4cf36dcbcbde267afafb6b8dbc318ef63867a0"}
+  ]
+}
