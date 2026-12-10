@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/WeightedUnionSetConjecture.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "40a79fa0fec1e482c0071728083f8b4eba8cbc1e416e52f4229facb1417154ba", "rationale": "New module: states the weighted union-set conjecture (Gowers, Polymath11) and proves it false following Yimeng Wang, arXiv:2609.25101: for every positive epsilon, a finite set with an admissible weight in which every element carries less than an epsilon-fraction of the total weight. It has no upstream counterpart."}
-  ]
-}

@@ -30,16 +30,16 @@ public import Mathlib.Tactic.Ring
 
 Frankl's union-closed sets conjecture asks whether every finite union-closed family of sets that
 contains a nonempty set has an element lying in at least half of its members. In the Polymath11
-discussion Gowers asked whether the following weighted version could be true. Call a weight
+discussion Gowers asked whether the half bound holds for admissible weights. Call a weight
 `w : Finset V → ℝ` on the subsets of a finite set `V` *admissible* if it is nonnegative, `w ∅ = 0`,
 `w (A ∪ B) ≥ min (w A) (w B)` for all `A B`, and `w` is not identically zero. For an indicator
 weight this says that the support is a nonempty union-closed family not containing `∅`. The
-question is whether for every admissible `w` some element `x` carries at least a fixed fraction
-`c > 0` of the total weight, `p_x(w) = (∑ A ∋ x, w A) / (∑ A, w A) ≥ c`.
+question of Wang (Question 1.2) is whether for every admissible `w` some element `x` carries
+at least a fixed fraction `c > 0` of the total weight, `p_x(w) = (∑ A ∋ x, w A) / (∑ A, w A) ≥ c`.
 
-Yimeng Wang, "The weighted union-set conjecture is false" (arXiv:2609.25101), shows that the answer
-is no: for every `ε > 0` there is an admissible weight on a finite set with `p_x(w) < ε` for all
-`x`. This file formalizes the statement (`WeightedUnionSetConjecture`) and proves it false
+Yimeng Wang, *The weighted union-set conjecture is false* (arXiv:2609.25101v1, Theorem 1.3),
+shows that for every `ε > 0` there is an admissible weight on a finite set with `p_x(w) < ε` for
+all `x`. This file formalizes the statement (`WeightedUnionSetConjecture`) and proves it false
 (`weightedUnionSetConjecture_refuted`). It does not affect Frankl's conjecture itself (indicator
 weights).
 
@@ -78,17 +78,17 @@ namespace MathlibExt.Combinatorics.WeightedUnionSet
 open Finset
 
 /-- A family of subsets of `V` is *good*: nonempty, free of the empty set, closed under union. -/
-structure Good {V : Type*} [DecidableEq V] (F : Finset (Finset V)) : Prop where
+private structure Good {V : Type*} [DecidableEq V] (F : Finset (Finset V)) : Prop where
   nonempty : F.Nonempty
   empty_not_mem : ∅ ∉ F
   union_mem : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F
 
 /-- Number of members of `F` containing the point `x`. -/
-def cnt {V : Type*} [DecidableEq V] (F : Finset (Finset V)) (x : V) : ℕ :=
+private def cnt {V : Type*} [DecidableEq V] (F : Finset (Finset V)) (x : V) : ℕ :=
   (F.filter (fun A => x ∈ A)).card
 
 /-- The cloned copy of `A` along a clone map `anc : V' → Option V`: all clones of members of `A`. -/
-def cl {V V' : Type*} [DecidableEq V] [Fintype V'] [DecidableEq V']
+private def cl {V V' : Type*} [DecidableEq V] [Fintype V'] [DecidableEq V']
     (anc : V' → Option V) (A : Finset V) : Finset V' :=
   univ.filter (fun y => ∃ v ∈ A, anc y = some v)
 
@@ -97,59 +97,59 @@ section Ext
 variable (V : Type) [Fintype V] [DecidableEq V] (r t : ℕ)
 
 /-- Auxiliary points of one block. -/
-abbrev Aux : Type := Fin ((Fintype.card V + 1) * t)
+private abbrev Aux : Type := Fin ((Fintype.card V + 1) * t)
 /-- Clones of the old coordinates in one block. -/
-abbrev Cl : Type := V × Fin t
+private abbrev Cl : Type := V × Fin t
 /-- One block of the new ground set: auxiliary points on the left, clones on the right. -/
-abbrev Zt : Type := Aux V t ⊕ Cl V t
+private abbrev Zt : Type := Aux V t ⊕ Cl V t
 /-- The new ground set: `r` blocks. -/
-abbrev Gnd : Type := Fin r × Zt V t
+private abbrev Gnd : Type := Fin r × Zt V t
 
 /-- A block state, as a pair (auxiliary part, clone part). -/
-abbrev Pr : Type := Finset (Aux V t) × Finset (Cl V t)
+private abbrev Pr : Type := Finset (Aux V t) × Finset (Cl V t)
 /-- A function assigning a block state to every block. -/
-abbrev PF : Type := Fin r → Pr V t
+private abbrev PF : Type := Fin r → Pr V t
 
 /-- Block states with non-full auxiliary part and empty clone part. -/
-def St0 : Finset (Pr V t) :=
+private def St0 : Finset (Pr V t) :=
   (univ.filter (fun X : Finset (Aux V t) => X ≠ univ)) ×ˢ ({∅} : Finset (Finset (Cl V t)))
 
 /-- Block states with full auxiliary part and any clone part. -/
-def St1 : Finset (Pr V t) :=
+private def St1 : Finset (Pr V t) :=
   ({univ} : Finset (Finset (Aux V t))) ×ˢ (univ : Finset (Finset (Cl V t)))
 
 /-- All allowed block states. -/
-def St : Finset (Pr V t) := St0 V t ∪ St1 V t
+private def St : Finset (Pr V t) := St0 V t ∪ St1 V t
 
 /-- Block-state functions with all blocks allowed and at least one block with full auxiliary
 part. -/
-def Ufam : Finset (PF V r t) :=
+private def Ufam : Finset (PF V r t) :=
   (Fintype.piFinset (fun _ : Fin r => St V t)).filter (fun f => ∃ i, (f i).1 = univ)
 
 /-- Membership in the subset of `Gnd` described by a block-state function. -/
-def inT (f : PF V r t) : Gnd V r t → Prop
+private def inT (f : PF V r t) : Gnd V r t → Prop
   | (i, Sum.inl x) => x ∈ (f i).1
   | (i, Sum.inr c) => c ∈ (f i).2
 
-instance (f : PF V r t) : DecidablePred (inT V r t f) := fun p => by
+private instance (f : PF V r t) : DecidablePred (inT V r t f) := fun p => by
   rcases p with ⟨i, x | c⟩ <;> simp only [inT] <;> infer_instance
 
 /-- The subset of `Gnd` described by a block-state function. -/
-def T (f : PF V r t) : Finset (Gnd V r t) := univ.filter (inT V r t f)
+private def T (f : PF V r t) : Finset (Gnd V r t) := univ.filter (inT V r t f)
 
 /-- Blockwise union of two block-state functions. -/
-def joinP (f g : PF V r t) : PF V r t := fun i => ((f i).1 ∪ (g i).1, (f i).2 ∪ (g i).2)
+private def joinP (f g : PF V r t) : PF V r t := fun i => ((f i).1 ∪ (g i).1, (f i).2 ∪ (g i).2)
 
 /-- The block-state function of the clone `E(A)` of `A`: no auxiliary points, all clones of `A`. -/
-def EP (A : Finset V) : PF V r t := fun _ => (∅, A ×ˢ (univ : Finset (Fin t)))
+private def EP (A : Finset V) : PF V r t := fun _ => (∅, A ×ˢ (univ : Finset (Fin t)))
 
 /-- The clone map: auxiliary points have no ancestor, clone `(v, k)` has ancestor `v`. -/
-def ancf : Gnd V r t → Option V
+private def ancf : Gnd V r t → Option V
   | (_, Sum.inl _) => none
   | (_, Sum.inr c) => some c.1
 
 /-- The extended family. -/
-def Gfam (F : Finset (Finset V)) : Finset (Finset (Gnd V r t)) :=
+private def Gfam (F : Finset (Finset V)) : Finset (Finset (Gnd V r t)) :=
   (Ufam V r t).image (T V r t) ∪ F.image (fun A => T V r t (EP V r t A)) ∪
     F.biUnion (fun A => (Ufam V r t).image (fun f => T V r t (joinP V r t f (EP V r t A))))
 
@@ -160,17 +160,17 @@ section ExtStruct
 variable (V : Type) [Fintype V] [DecidableEq V] (r t : ℕ)
 
 /-- Membership of an auxiliary point in `T f`. -/
-theorem mem_T_inl (f : PF V r t) (i : Fin r) (x : Aux V t) :
+private theorem mem_T_inl (f : PF V r t) (i : Fin r) (x : Aux V t) :
     (i, Sum.inl x) ∈ T V r t f ↔ x ∈ (f i).1 := by
   simp [T, inT]
 
 /-- Membership of a clone in `T f`. -/
-theorem mem_T_inr (f : PF V r t) (i : Fin r) (c : Cl V t) :
+private theorem mem_T_inr (f : PF V r t) (i : Fin r) (c : Cl V t) :
     (i, Sum.inr c) ∈ T V r t f ↔ c ∈ (f i).2 := by
   simp [T, inT]
 
 /-- `T` is injective. -/
-theorem T_injective : Function.Injective (T V r t) := by
+private theorem T_injective : Function.Injective (T V r t) := by
   intro f g h
   funext i
   refine Prod.ext (Finset.ext fun x => ?_) (Finset.ext fun c => ?_)
@@ -178,13 +178,13 @@ theorem T_injective : Function.Injective (T V r t) := by
   · rw [← mem_T_inr V r t f i c, h, mem_T_inr]
 
 /-- `T` turns blockwise union into union. -/
-theorem T_union (f g : PF V r t) : T V r t f ∪ T V r t g = T V r t (joinP V r t f g) := by
+private theorem T_union (f g : PF V r t) : T V r t f ∪ T V r t g = T V r t (joinP V r t f g) := by
   ext ⟨i, x | c⟩
   · simp [mem_T_inl, joinP]
   · simp [mem_T_inr, joinP]
 
 /-- The set `St` of allowed block states is closed under union. -/
-theorem St_union_mem {p q : Pr V t} (hp : p ∈ St V t) (hq : q ∈ St V t) :
+private theorem St_union_mem {p q : Pr V t} (hp : p ∈ St V t) (hq : q ∈ St V t) :
     (p.1 ∪ q.1, p.2 ∪ q.2) ∈ St V t := by
   obtain ⟨X, C⟩ := p
   obtain ⟨X', C'⟩ := q
@@ -201,40 +201,40 @@ theorem St_union_mem {p q : Pr V t} (hp : p ∈ St V t) (hq : q ∈ St V t) :
     · exact absurd (by rw [hX]; exact top_sup_eq _) hXX
 
 /-- Membership in `cl (ancf V r t) A`. -/
-theorem cl_mem (A : Finset V) (y : Gnd V r t) :
+private theorem cl_mem (A : Finset V) (y : Gnd V r t) :
     y ∈ cl (ancf V r t) A ↔ ∃ v ∈ A, ancf V r t y = some v := by
   simp [cl]
 
 /-- The clone `cl` of `A` is the set `T` of the clone state function. -/
-theorem cl_eq_T (A : Finset V) : cl (ancf V r t) A = T V r t (EP V r t A) := by
+private theorem cl_eq_T (A : Finset V) : cl (ancf V r t) A = T V r t (EP V r t A) := by
   ext ⟨i, x | c⟩
   · simp [mem_T_inl, EP, cl_mem, ancf]
   · simp [mem_T_inr, EP, cl_mem, ancf]
 
 /-- Clones of a union are the blockwise union of clones. -/
-theorem EP_union (A B : Finset V) :
+private theorem EP_union (A B : Finset V) :
     joinP V r t (EP V r t A) (EP V r t B) = EP V r t (A ∪ B) := by
   funext i
   simp [joinP, EP, union_product]
 
 /-- Blockwise union is associative. -/
-theorem joinP_assoc (f g h : PF V r t) :
+private theorem joinP_assoc (f g h : PF V r t) :
     joinP V r t (joinP V r t f g) h = joinP V r t f (joinP V r t g h) := by
   funext i
   simp [joinP, union_assoc]
 
 /-- Blockwise union is commutative. -/
-theorem joinP_comm (f g : PF V r t) : joinP V r t f g = joinP V r t g f := by
+private theorem joinP_comm (f g : PF V r t) : joinP V r t f g = joinP V r t g f := by
   funext i
   simp [joinP, union_comm]
 
 /-- Membership in `Ufam`. -/
-theorem mem_Ufam (f : PF V r t) :
+private theorem mem_Ufam (f : PF V r t) :
     f ∈ Ufam V r t ↔ (∀ i, f i ∈ St V t) ∧ ∃ i, (f i).1 = univ := by
   simp [Ufam, Fintype.mem_piFinset]
 
 /-- `Ufam` is closed under blockwise union. -/
-theorem joinP_mem_Ufam {f g : PF V r t} (hf : f ∈ Ufam V r t) (hg : g ∈ Ufam V r t) :
+private theorem joinP_mem_Ufam {f g : PF V r t} (hf : f ∈ Ufam V r t) (hg : g ∈ Ufam V r t) :
     joinP V r t f g ∈ Ufam V r t := by
   rw [mem_Ufam] at hf hg ⊢
   obtain ⟨hf1, i, hi⟩ := hf
@@ -243,11 +243,11 @@ theorem joinP_mem_Ufam {f g : PF V r t} (hf : f ∈ Ufam V r t) (hg : g ∈ Ufam
 
 omit [DecidableEq V] in
 /-- Every old coordinate has a clone. -/
-theorem ancf_surj (hr : 1 ≤ r) (ht : 1 ≤ t) (v : V) : ∃ y, ancf V r t y = some v :=
+private theorem ancf_surj (hr : 1 ≤ r) (ht : 1 ≤ t) (v : V) : ∃ y, ancf V r t y = some v :=
   ⟨(⟨0, hr⟩, Sum.inr (v, ⟨0, ht⟩)), rfl⟩
 
 /-- Membership in `Gfam`, unfolded into its three pieces. -/
-theorem mem_Gfam_iff (F : Finset (Finset V)) (S : Finset (Gnd V r t)) :
+private theorem mem_Gfam_iff (F : Finset (Finset V)) (S : Finset (Gnd V r t)) :
     S ∈ Gfam V r t F ↔ (∃ f ∈ Ufam V r t, T V r t f = S) ∨
       (∃ A ∈ F, T V r t (EP V r t A) = S) ∨
       ∃ A ∈ F, ∃ f ∈ Ufam V r t, T V r t (joinP V r t f (EP V r t A)) = S := by
@@ -255,25 +255,25 @@ theorem mem_Gfam_iff (F : Finset (Finset V)) (S : Finset (Gnd V r t)) :
   rw [or_assoc]
 
 /-- The clone of a member of `F` lies in `Gfam`. -/
-theorem cl_mem_Gfam (F : Finset (Finset V)) {A : Finset V} (hA : A ∈ F) :
+private theorem cl_mem_Gfam (F : Finset (Finset V)) {A : Finset V} (hA : A ∈ F) :
     cl (ancf V r t) A ∈ Gfam V r t F := by
   rw [cl_eq_T, mem_Gfam_iff]
   exact Or.inr (Or.inl ⟨A, hA, rfl⟩)
 
 /-- The `T` of a member of `Ufam` lies in `Gfam`. -/
-theorem T_mem_Gfam_left (F : Finset (Finset V)) {f : PF V r t} (hf : f ∈ Ufam V r t) :
+private theorem T_mem_Gfam_left (F : Finset (Finset V)) {f : PF V r t} (hf : f ∈ Ufam V r t) :
     T V r t f ∈ Gfam V r t F := by
   rw [mem_Gfam_iff]
   exact Or.inl ⟨f, hf, rfl⟩
 
 /-- The `T` of a join of a member of `Ufam` with a clone lies in `Gfam`. -/
-theorem T_join_mem_Gfam (F : Finset (Finset V)) {f : PF V r t} (hf : f ∈ Ufam V r t)
+private theorem T_join_mem_Gfam (F : Finset (Finset V)) {f : PF V r t} (hf : f ∈ Ufam V r t)
     {A : Finset V} (hA : A ∈ F) : T V r t (joinP V r t f (EP V r t A)) ∈ Gfam V r t F := by
   rw [mem_Gfam_iff]
   exact Or.inr (Or.inr ⟨A, hA, f, hf, rfl⟩)
 
 /-- A clone element of `T (EP A)` for nonempty `A`. -/
-theorem exists_mem_T_EP (hr : 1 ≤ r) (ht : 1 ≤ t) {A : Finset V} (hA : A ≠ ∅) :
+private theorem exists_mem_T_EP (hr : 1 ≤ r) (ht : 1 ≤ t) {A : Finset V} (hA : A ≠ ∅) :
     ∃ p, p ∈ T V r t (EP V r t A) ∧ ∀ f : PF V r t, p ∈ T V r t (joinP V r t f (EP V r t A)) := by
   obtain ⟨v, hv⟩ := Finset.nonempty_iff_ne_empty.mpr hA
   refine ⟨(⟨0, hr⟩, Sum.inr (v, ⟨0, ht⟩)), ?_, fun f => ?_⟩
@@ -283,7 +283,7 @@ theorem exists_mem_T_EP (hr : 1 ≤ r) (ht : 1 ≤ t) {A : Finset V} (hA : A ≠
     simp [joinP, EP, hv]
 
 /-- The union of two members of `Gfam` of the first kind. -/
-theorem Gfam_union_aux (F : Finset (Finset V)) (hF : Good F) {S S' : Finset (Gnd V r t)}
+private theorem Gfam_union_aux (F : Finset (Finset V)) (hF : Good F) {S S' : Finset (Gnd V r t)}
     (hS : S ∈ Gfam V r t F) (hS' : S' ∈ Gfam V r t F) : S ∪ S' ∈ Gfam V r t F := by
   have h11 : ∀ f ∈ Ufam V r t, ∀ g ∈ Ufam V r t, T V r t f ∪ T V r t g ∈ Gfam V r t F := by
     intro f hf g hg
@@ -336,7 +336,7 @@ theorem Gfam_union_aux (F : Finset (Finset V)) (hF : Good F) {S S' : Finset (Gnd
   · exact h33 f hf A hA g hg B hB
 
 /-- The extended family built from a good family is good. -/
-theorem Gfam_good (hr : 1 ≤ r) (ht : 1 ≤ t) (F : Finset (Finset V)) (hF : Good F) :
+private theorem Gfam_good (hr : 1 ≤ r) (ht : 1 ≤ t) (F : Finset (Finset V)) (hF : Good F) :
     Good (Gfam V r t F) := by
   refine ⟨?_, ?_, fun A hA B hB => Gfam_union_aux V r t F hF hA hB⟩
   · obtain ⟨A, hA⟩ := hF.nonempty
@@ -370,62 +370,62 @@ variable (V : Type) [Fintype V] [DecidableEq V] (r t : ℕ)
 
 omit [DecidableEq V] in
 /-- Number of auxiliary points of one block. -/
-theorem card_Aux_eq : Fintype.card (Aux V t) = (Fintype.card V + 1) * t := by
+private theorem card_Aux_eq : Fintype.card (Aux V t) = (Fintype.card V + 1) * t := by
   simp
 
 omit [DecidableEq V] in
 /-- Number of clones of one block. -/
-theorem card_Cl_eq : Fintype.card (Cl V t) = Fintype.card V * t := by
+private theorem card_Cl_eq : Fintype.card (Cl V t) = Fintype.card V * t := by
   simp
 
 omit [DecidableEq V] in
 /-- The number of block states with non-full auxiliary part and empty clone part. -/
-theorem St0_card : (St0 V t).card = 2 ^ ((Fintype.card V + 1) * t) - 1 := by
+private theorem St0_card : (St0 V t).card = 2 ^ ((Fintype.card V + 1) * t) - 1 := by
   unfold St0
   rw [card_product, filter_ne', card_erase_of_mem (mem_univ _), card_univ,
     Fintype.card_finset, card_Aux_eq, card_singleton, mul_one]
 
 omit [DecidableEq V] in
 /-- The number of block states with full auxiliary part. -/
-theorem St1_card : (St1 V t).card = 2 ^ (Fintype.card V * t) := by
+private theorem St1_card : (St1 V t).card = 2 ^ (Fintype.card V * t) := by
   unfold St1
   rw [card_product, card_singleton, one_mul, card_univ, Fintype.card_finset, card_Cl_eq]
 
 omit [DecidableEq V] in
 /-- Membership in `St0`. -/
-theorem mem_St0 (p : Pr V t) : p ∈ St0 V t ↔ p.1 ≠ univ ∧ p.2 = ∅ := by
+private theorem mem_St0 (p : Pr V t) : p ∈ St0 V t ↔ p.1 ≠ univ ∧ p.2 = ∅ := by
   obtain ⟨X, C⟩ := p
   simp [St0, eq_comm]
 
 omit [DecidableEq V] in
 /-- Membership in `St1`. -/
-theorem mem_St1 (p : Pr V t) : p ∈ St1 V t ↔ p.1 = univ := by
+private theorem mem_St1 (p : Pr V t) : p ∈ St1 V t ↔ p.1 = univ := by
   obtain ⟨X, C⟩ := p
   simp [St1, eq_comm]
 
 omit [DecidableEq V] in
 /-- The two kinds of block states are disjoint. -/
-theorem St0_disjoint_St1 : Disjoint (St0 V t) (St1 V t) := by
+private theorem St0_disjoint_St1 : Disjoint (St0 V t) (St1 V t) := by
   rw [disjoint_left]
   intro p hp0 hp1
   exact ((mem_St0 V t p).1 hp0).1 ((mem_St1 V t p).1 hp1)
 
 /-- The number of allowed block states. -/
-theorem St_card : (St V t).card = (St0 V t).card + (St1 V t).card := by
+private theorem St_card : (St V t).card = (St0 V t).card + (St1 V t).card := by
   unfold St
   exact card_union_of_disjoint (St0_disjoint_St1 V t)
 
 /-- `St0` is contained in `St`. -/
-theorem St0_subset_St : St0 V t ⊆ St V t := subset_union_left
+private theorem St0_subset_St : St0 V t ⊆ St V t := subset_union_left
 
 /-- A block state with a nonempty clone part, allowed, lies in `St1`. -/
-theorem mem_St1_of_mem_St (p : Pr V t) (hp : p ∈ St V t) (hne : p.2 ≠ ∅) : p ∈ St1 V t := by
+private theorem mem_St1_of_mem_St (p : Pr V t) (hp : p ∈ St V t) (hne : p.2 ≠ ∅) : p ∈ St1 V t := by
   rcases mem_union.1 hp with h | h
   · exact absurd ((mem_St0 V t p).1 h).2 hne
   · exact h
 
 /-- Description of `Ufam` as a difference of two product sets. -/
-theorem Ufam_eq_sdiff :
+private theorem Ufam_eq_sdiff :
     Ufam V r t = Fintype.piFinset (fun _ : Fin r => St V t) \
       Fintype.piFinset (fun _ : Fin r => St0 V t) := by
   ext f
@@ -441,20 +441,20 @@ theorem Ufam_eq_sdiff :
     · exact (mem_St1 V t (f i)).1 h
 
 /-- The number of block-state functions with all blocks allowed and at least one block full. -/
-theorem Ufam_card : (Ufam V r t).card = (St V t).card ^ r - (St0 V t).card ^ r := by
+private theorem Ufam_card : (Ufam V r t).card = (St V t).card ^ r - (St0 V t).card ^ r := by
   rw [Ufam_eq_sdiff, card_sdiff_of_subset
     (Fintype.piFinset_subset _ _ (fun _ => St0_subset_St V t)),
     Fintype.card_piFinset, Fintype.card_piFinset]
   simp
 
 /-- Membership of a clone in the subset described by a block-state function. -/
-theorem mem_T_inr' (f : PF V r t) (i : Fin r) (c : Cl V t) :
+private theorem mem_T_inr' (f : PF V r t) (i : Fin r) (c : Cl V t) :
     ((i, Sum.inr c) : Gnd V r t) ∈ T V r t f ↔ c ∈ (f i).2 := by
   simp [T, inT]
 
 omit [DecidableEq V] in
 /-- The number of subsets of a finite type containing a given element. -/
-theorem card_filter_mem_univ {α : Type} [Fintype α] [DecidableEq α] (c : α) :
+private theorem card_filter_mem_univ {α : Type} [Fintype α] [DecidableEq α] (c : α) :
     ((univ : Finset (Finset α)).filter (fun C => c ∈ C)).card = 2 ^ (Fintype.card α - 1) := by
   have h : (univ : Finset (Finset α)).filter (fun C => c ∈ C) =
       (univ.erase c).powerset.image (insert c) := by
@@ -474,27 +474,25 @@ theorem card_filter_mem_univ {α : Type} [Fintype α] [DecidableEq α] (c : α) 
   rw [← erase_insert hD', ← erase_insert hE', hDE]
 
 /-- Block states with full auxiliary part whose clone part contains the clone `c`. -/
-def St1c (c : Cl V t) : Finset (Pr V t) :=
+private def St1c (c : Cl V t) : Finset (Pr V t) :=
   ({univ} : Finset (Finset (Aux V t))) ×ˢ
     ((univ : Finset (Finset (Cl V t))).filter (fun C => c ∈ C))
 
 /-- The number of block states in `St1c`. -/
-theorem St1c_card (c : Cl V t) : (St1c V t c).card = 2 ^ (Fintype.card V * t - 1) := by
+private theorem St1c_card (c : Cl V t) : (St1c V t c).card = 2 ^ (Fintype.card V * t - 1) := by
   unfold St1c
   rw [card_product, card_singleton, one_mul, card_filter_mem_univ, card_Cl_eq]
 
 /-- A block state in `St` whose clone part contains `c` lies in `St1c`. -/
-theorem mem_St1c_of_mem_St (c : Cl V t) (p : Pr V t) (hp : p ∈ St V t) (hc : c ∈ p.2) :
+private theorem mem_St1c_of_mem_St (c : Cl V t) (p : Pr V t) (hp : p ∈ St V t) (hc : c ∈ p.2) :
     p ∈ St1c V t c := by
   have h1 := (mem_St1 V t p).1 (mem_St1_of_mem_St V t p hp (fun h => by simp [h] at hc))
   obtain ⟨X, C⟩ := p
   simp only at h1 hc
   simp [St1c, h1, hc]
 
--- `hr` and `hc` are implied by the existence of `i` and `c`; they are kept for the interface.
-set_option linter.unusedVariables false in
 /-- Each clone lies in at most `2 ^ (n t - 1) * |St| ^ (r - 1)` of the sets `T f`, `f ∈ Ufam`. -/
-theorem cnt_U_le (hr : 1 ≤ r) (i : Fin r) (c : Cl V t) (hc : 1 ≤ Fintype.card V * t) :
+private theorem cnt_U_le (i : Fin r) (c : Cl V t) :
     (((Ufam V r t).image (T V r t)).filter (fun S => ((i, Sum.inr c) : Gnd V r t) ∈ S)).card ≤
       2 ^ (Fintype.card V * t - 1) * (St V t).card ^ (r - 1) := by
   rw [filter_image]
@@ -534,7 +532,7 @@ variable (V : Type) [Fintype V] [DecidableEq V] (r t : ℕ)
 /-- Counting block-state functions with at least one block of full auxiliary part, when the
 allowed block states split into a part `Q0` with non-full auxiliary part and a part `Q1` with
 full auxiliary part. -/
-theorem card_piFinset_filter_exists_full (Q0 Q1 : Finset (Pr V t))
+private theorem card_piFinset_filter_exists_full (Q0 Q1 : Finset (Pr V t))
     (h0 : ∀ q ∈ Q0, q.1 ≠ univ) (h1 : ∀ q ∈ Q1, q.1 = univ) :
     ((Fintype.piFinset (fun _ : Fin r => Q0 ∪ Q1)).filter
         (fun g : PF V r t => ∃ i, (g i).1 = univ)).card =
@@ -572,7 +570,7 @@ theorem card_piFinset_filter_exists_full (Q0 Q1 : Finset (Pr V t))
 
 /-- The sets `T (f ∨ E(A))`, for `f` in `Ufam`, are at most `(|St0| + 2^((n-1)t))^r - |St0|^r`
 many: each block is either in `St0 × {E(A)}` or in a clone interval above `E(A)`. -/
-theorem joinimg_card_le (A : Finset V) (hA : A.Nonempty) :
+private theorem joinimg_card_le (A : Finset V) (hA : A.Nonempty) :
     ((Ufam V r t).image (fun f => T V r t (joinP V r t f (EP V r t A)))).card ≤
       ((St0 V t).card + 2 ^ ((Fintype.card V - 1) * t)) ^ r - (St0 V t).card ^ r := by
   set cA : Finset (Cl V t) := A ×ˢ (univ : Finset (Fin t)) with hcA
@@ -643,7 +641,7 @@ theorem joinimg_card_le (A : Finset V) (hA : A.Nonempty) :
 end ExtCountR
 
 /-- Upper Bernoulli inequality, written without subtraction. -/
-theorem bern_upper (x y : ℕ) :
+private theorem bern_upper (x y : ℕ) :
     ∀ n : ℕ, (x + y) ^ (n + 1) ≤ x ^ (n + 1) + (n + 1) * y * (x + y) ^ n
   | 0 => by simp
   | n + 1 => by
@@ -659,7 +657,7 @@ theorem bern_upper (x y : ℕ) :
       _ = x ^ (n + 1 + 1) + (n + 1 + 1) * y * (x + y) ^ (n + 1) := by ring
 
 /-- Lower Bernoulli inequality, written without subtraction. -/
-theorem bern_lower (x y : ℕ) :
+private theorem bern_lower (x y : ℕ) :
     ∀ n : ℕ, x ^ (n + 1) + (n + 1) * y * x ^ n ≤ (x + y) ^ (n + 1)
   | 0 => by simp
   | n + 1 => by
@@ -674,7 +672,8 @@ theorem bern_lower (x y : ℕ) :
       _ = (x + y) ^ (n + 1 + 1) := by ring
 
 /-- Arithmetic core of the extension step. -/
-theorem ext_arith (r : ℕ) (hr : 2 ≤ r) (a b' c F K : ℕ) (hb' : 1 ≤ b') (hbK : 2 * c = K * b')
+private theorem ext_arith (r : ℕ) (hr : 2 ≤ r) (a b' c F K : ℕ) (hb' : 1 ≤ b')
+    (hbK : 2 * c = K * b')
     (haK : a + 1 = K * (2 * c)) (hK1 : 4 * r + 1 ≤ K) (hK2 : 8 * r * F ≤ K) :
     r * (c * (a + 2 * c) ^ (r - 1) + F * ((a + b') ^ r - a ^ r + 1)) ≤
       (a + 2 * c) ^ r - a ^ r := by
@@ -747,14 +746,12 @@ section
 variable {V : Type} [Fintype V] [DecidableEq V] (r t : ℕ)
 
 /-- The count of members of `Gfam` through a clone coordinate. -/
-theorem cnt_Gfam_le (hr : 1 ≤ r) (ht : 1 ≤ t) (hn : 1 ≤ Fintype.card V)
-    (F : Finset (Finset V)) (hF : Good F) (i : Fin r) (c : Cl V t) :
+private theorem cnt_Gfam_le (F : Finset (Finset V)) (hF : Good F) (i : Fin r) (c : Cl V t) :
     cnt (Gfam V r t F) ((i, Sum.inr c) : Gnd V r t) ≤
       2 ^ (Fintype.card V * t - 1) * (St V t).card ^ (r - 1) +
         F.card * (((St0 V t).card + 2 ^ ((Fintype.card V - 1) * t)) ^ r -
           (St0 V t).card ^ r + 1) := by
-  have hc : 1 ≤ Fintype.card V * t := Nat.mul_pos hn ht
-  have h1 := cnt_U_le V r t hr i c hc
+  have h1 := cnt_U_le V r t i c
   have hB : ∀ A ∈ F, ((Ufam V r t).image
       (fun f => T V r t (joinP V r t f (EP V r t A)))).card ≤
       ((St0 V t).card + 2 ^ ((Fintype.card V - 1) * t)) ^ r - (St0 V t).card ^ r := by
@@ -782,7 +779,7 @@ theorem cnt_Gfam_le (hr : 1 ≤ r) (ht : 1 ≤ t) (hn : 1 ≤ Fintype.card V)
       omega
 
 /-- The size of `Gfam`. -/
-theorem card_Gfam_ge (F : Finset (Finset V)) :
+private theorem card_Gfam_ge (F : Finset (Finset V)) :
     (St V t).card ^ r - (St0 V t).card ^ r ≤ (Gfam V r t F).card := by
   rw [← Ufam_card, ← Finset.card_image_of_injective _ (T_injective V r t)]
   refine Finset.card_le_card (fun S hS => ?_)
@@ -792,7 +789,7 @@ theorem card_Gfam_ge (F : Finset (Finset V)) :
 end
 
 /-- Arithmetic glue: the numbers of the construction satisfy the hypotheses of `ext_arith`. -/
-theorem extend_numbers (r n F : ℕ) (hr : 2 ≤ r) (hn : 1 ≤ n) (hF : F ≤ 2 ^ n) :
+private theorem extend_numbers (r n F : ℕ) (hr : 2 ≤ r) (hn : 1 ≤ n) (hF : F ≤ 2 ^ n) :
     1 ≤ 2 ^ ((n - 1) * (n + r + 5)) ∧
       2 * 2 ^ (n * (n + r + 5) - 1) = 2 ^ (n + r + 5) * 2 ^ ((n - 1) * (n + r + 5)) ∧
       2 ^ ((n + 1) * (n + r + 5)) = 2 ^ (n + r + 5) * (2 * 2 ^ (n * (n + r + 5) - 1)) ∧
@@ -822,7 +819,7 @@ theorem extend_numbers (r n F : ℕ) (hr : 2 ≤ r) (hn : 1 ≤ n) (hF : F ≤ 2
 set_option linter.unusedFintypeInType false in
 /-- The extension step: from a good family `F` build a good family `G` on a bigger ground set
 containing a clone of `F`, in which every cloned coordinate has frequency at most `1/r`. -/
-theorem extend_exists (r : ℕ) (hr : 2 ≤ r) {V : Type} [Fintype V] [DecidableEq V]
+private theorem extend_exists (r : ℕ) (hr : 2 ≤ r) {V : Type} [Fintype V] [DecidableEq V]
     (F : Finset (Finset V)) (hF : Good F) :
     ∃ (V' : Type) (_ : Fintype V') (_ : DecidableEq V') (anc : V' → Option V)
       (G : Finset (Finset V')),
@@ -847,7 +844,7 @@ theorem extend_exists (r : ℕ) (hr : 2 ≤ r) {V : Type} [Fintype V] [Decidable
   cases z with
   | inl x => simp [ancf] at hy
   | inr c =>
-    have h1 := cnt_Gfam_le r t (by omega) (by omega) hn F hF i c
+    have h1 := cnt_Gfam_le r t F hF i c
     have h2 := card_Gfam_ge (V := V) r t F
     obtain ⟨n1, n2, n3, n4, n5⟩ := extend_numbers r (Fintype.card V) F.card hr hn hFc
     rw [← ht] at n1 n2 n3 n4 n5
@@ -870,11 +867,11 @@ section CloneLemmas
 variable {V V' : Type} [DecidableEq V] [Fintype V'] [DecidableEq V'] {anc : V' → Option V}
 
 /-- Membership in a clone copy, by definition of `cl`. -/
-theorem mem_cl {A : Finset V} {y : V'} : y ∈ cl anc A ↔ ∃ v ∈ A, anc y = some v := by
+private theorem mem_cl {A : Finset V} {y : V'} : y ∈ cl anc A ↔ ∃ v ∈ A, anc y = some v := by
   simp [cl]
 
 /-- A point whose ancestor is `v` lies in `cl anc A` exactly when `v ∈ A`. -/
-theorem mem_cl_of_anc {A : Finset V} {y : V'} {v : V} (h : anc y = some v) :
+private theorem mem_cl_of_anc {A : Finset V} {y : V'} {v : V} (h : anc y = some v) :
     y ∈ cl anc A ↔ v ∈ A := by
   rw [mem_cl]
   constructor
@@ -886,14 +883,15 @@ theorem mem_cl_of_anc {A : Finset V} {y : V'} {v : V} (h : anc y = some v) :
     exact ⟨v, hv, h⟩
 
 /-- A point with no ancestor lies in no clone copy. -/
-theorem not_mem_cl_of_anc_none {A : Finset V} {y : V'} (h : anc y = none) : y ∉ cl anc A := by
+private theorem not_mem_cl_of_anc_none {A : Finset V} {y : V'} (h : anc y = none) :
+    y ∉ cl anc A := by
   rw [mem_cl]
   rintro ⟨w, _, hyw⟩
   rw [h] at hyw
   cases hyw
 
 /-- The clone map is injective on subsets when every point of `V` has a clone. -/
-theorem cl_injective (hsurj : ∀ v, ∃ y, anc y = some v) :
+private theorem cl_injective (hsurj : ∀ v, ∃ y, anc y = some v) :
     Function.Injective (cl anc) := by
   intro A B hAB
   ext v
@@ -901,7 +899,7 @@ theorem cl_injective (hsurj : ∀ v, ∃ y, anc y = some v) :
   rw [← mem_cl_of_anc (A := A) hy, ← mem_cl_of_anc (A := B) hy, hAB]
 
 /-- The clone copy of a union is the union of the clone copies. -/
-theorem cl_union (A B : Finset V) : cl anc (A ∪ B) = cl anc A ∪ cl anc B := by
+private theorem cl_union (A B : Finset V) : cl anc (A ∪ B) = cl anc A ∪ cl anc B := by
   ext y
   simp only [mem_cl, mem_union]
   constructor
@@ -913,19 +911,20 @@ theorem cl_union (A B : Finset V) : cl anc (A ∪ B) = cl anc A ∪ cl anc B := 
     · exact ⟨v, Or.inr hv, hy⟩
 
 /-- The clone copy of the empty set is empty. -/
-theorem cl_empty : cl anc (∅ : Finset V) = ∅ := by
+private theorem cl_empty : cl anc (∅ : Finset V) = ∅ := by
   ext y
   simp [mem_cl]
 
 /-- The clone copy is monotone. -/
-theorem cl_mono {A B : Finset V} (h : A ⊆ B) : cl anc A ⊆ cl anc B := by
+private theorem cl_mono {A B : Finset V} (h : A ⊆ B) : cl anc A ⊆ cl anc B := by
   intro y hy
   rw [mem_cl] at hy ⊢
   obtain ⟨v, hv, hyv⟩ := hy
   exact ⟨v, h hv, hyv⟩
 
 /-- Cloning a good family gives a good family. -/
-theorem good_image_cl (hsurj : ∀ v, ∃ y, anc y = some v) {F : Finset (Finset V)} (hF : Good F) :
+private theorem good_image_cl (hsurj : ∀ v, ∃ y, anc y = some v)
+    {F : Finset (Finset V)} (hF : Good F) :
     Good (F.image (cl anc)) where
   nonempty := hF.nonempty.image _
   empty_not_mem := by
@@ -940,12 +939,12 @@ theorem good_image_cl (hsurj : ∀ v, ∃ y, anc y = some v) {F : Finset (Finset
     exact mem_image.mpr ⟨A ∪ B, hF.union_mem A hA B hB, cl_union A B⟩
 
 /-- Cloning a family preserves its cardinality. -/
-theorem card_image_cl (hsurj : ∀ v, ∃ y, anc y = some v) (F : Finset (Finset V)) :
+private theorem card_image_cl (hsurj : ∀ v, ∃ y, anc y = some v) (F : Finset (Finset V)) :
     (F.image (cl anc)).card = F.card :=
   card_image_of_injective _ (cl_injective hsurj)
 
 /-- The frequency of a cloned point is the frequency of its ancestor. -/
-theorem cnt_image_cl_some (hsurj : ∀ v, ∃ y, anc y = some v) (F : Finset (Finset V))
+private theorem cnt_image_cl_some (hsurj : ∀ v, ∃ y, anc y = some v) (F : Finset (Finset V))
     {y : V'} {v : V} (h : anc y = some v) : cnt (F.image (cl anc)) y = cnt F v := by
   unfold cnt
   rw [filter_image, card_image_of_injective _ (cl_injective hsurj)]
@@ -955,7 +954,7 @@ theorem cnt_image_cl_some (hsurj : ∀ v, ∃ y, anc y = some v) (F : Finset (Fi
   exact mem_cl_of_anc h
 
 /-- A point without ancestor has frequency zero in a cloned family. -/
-theorem cnt_image_cl_none (F : Finset (Finset V)) {y : V'} (h : anc y = none) :
+private theorem cnt_image_cl_none (F : Finset (Finset V)) {y : V'} (h : anc y = none) :
     cnt (F.image (cl anc)) y = 0 := by
   unfold cnt
   rw [card_eq_zero, filter_eq_empty_iff]
@@ -968,7 +967,7 @@ end CloneLemmas
 /-- Staged families: for every `k ≥ 1` there are good families `F 1 ⊆ ... ⊆ F k` on a common
 ground set, and a birth stage `b x` of each point, such that a point is absent before its birth
 stage and has frequency at most `1/r` from the next stage on. -/
-theorem stage_exists (r : ℕ) (hr : 2 ≤ r) : ∀ k : ℕ, 1 ≤ k →
+private theorem stage_exists (r : ℕ) (hr : 2 ≤ r) : ∀ k : ℕ, 1 ≤ k →
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (F : ℕ → Finset (Finset V)) (b : V → ℕ),
       (∀ j, 1 ≤ j → j ≤ k → Good (F j)) ∧
       (∀ i j, 1 ≤ i → i ≤ j → j ≤ k → F i ⊆ F j) ∧
@@ -1058,12 +1057,12 @@ def Admissible {V : Type*} [DecidableEq V] (w : Finset V → ℝ) : Prop :=
 
 /-- The mixture weight of the families `F 1, …, F k`: each family `F j` contributes the uniform
 probability weight `1 / |F j|` on its members. -/
-noncomputable def mixW {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
+private noncomputable def mixW {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
     (A : Finset V) : ℝ :=
   ∑ j ∈ Icc 1 k, if A ∈ F j then 1 / ((F j).card : ℝ) else 0
 
 /-- The mixture weight is nonnegative. -/
-theorem mixW_nonneg {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
+private theorem mixW_nonneg {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
     (A : Finset V) : 0 ≤ mixW k F A := by
   unfold mixW
   refine Finset.sum_nonneg fun j _ => ?_
@@ -1072,14 +1071,14 @@ theorem mixW_nonneg {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (F
   · exact le_rfl
 
 /-- The mixture weight is a sum over the indices `j` with `A ∈ F j`. -/
-theorem mixW_eq_filter {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
+private theorem mixW_eq_filter {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
     (A : Finset V) :
     mixW k F A = ∑ j ∈ (Icc 1 k).filter (fun j => A ∈ F j), 1 / ((F j).card : ℝ) := by
   unfold mixW
   rw [Finset.sum_filter]
 
 /-- The mixture weight vanishes on `∅` when no `F j` contains `∅`. -/
-theorem mixW_empty {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
+private theorem mixW_empty {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
     (hg : ∀ j, 1 ≤ j → j ≤ k → Good (F j)) : mixW k F ∅ = 0 := by
   unfold mixW
   refine Finset.sum_eq_zero fun j hj => ?_
@@ -1087,7 +1086,8 @@ theorem mixW_empty {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Fi
   rw [ite_eq_right (hg j hj.1 hj.2).empty_not_mem]
 
 /-- The mixture weight is positive on some set. -/
-theorem mixW_pos {V : Type*} [DecidableEq V] (k : ℕ) (hk : 1 ≤ k) (F : ℕ → Finset (Finset V))
+private theorem mixW_pos {V : Type*} [DecidableEq V] (k : ℕ) (hk : 1 ≤ k)
+    (F : ℕ → Finset (Finset V))
     (hg : ∀ j, 1 ≤ j → j ≤ k → Good (F j)) : ∃ A, mixW k F A ≠ 0 := by
   obtain ⟨A, hA⟩ := (hg k hk le_rfl).nonempty
   refine ⟨A, ne_of_gt ?_⟩
@@ -1103,7 +1103,7 @@ theorem mixW_pos {V : Type*} [DecidableEq V] (k : ℕ) (hk : 1 ≤ k) (F : ℕ �
 
 /-- The mixture weight of a nested family of union-closed families satisfies
 `min (w A) (w B) ≤ w (A ∪ B)`. -/
-theorem mixW_min {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
+private theorem mixW_min {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Finset V))
     (hg : ∀ j, 1 ≤ j → j ≤ k → Good (F j))
     (hn : ∀ i j, 1 ≤ i → i ≤ j → j ≤ k → F i ⊆ F j) (A B : Finset V) :
     min (mixW k F A) (mixW k F B) ≤ mixW k F (A ∪ B) := by
@@ -1131,7 +1131,7 @@ theorem mixW_min {V : Type*} [DecidableEq V] (k : ℕ) (F : ℕ → Finset (Fins
     exact (min_le_right _ _).trans (key B A h)
 
 /-- The total mixture weight is `k`. -/
-theorem mixW_total {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ)
+private theorem mixW_total {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ)
     (F : ℕ → Finset (Finset V)) (hg : ∀ j, 1 ≤ j → j ≤ k → Good (F j)) :
     ∑ A, mixW k F A = k := by
   unfold mixW
@@ -1149,7 +1149,7 @@ theorem mixW_total {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ)
 
 /-- The weight of the sets containing a point `x` is the sum of the proportions of each family
 containing `x`. -/
-theorem mixW_star {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ)
+private theorem mixW_star {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ)
     (F : ℕ → Finset (Finset V)) (x : V) :
     ∑ A ∈ univ.filter (fun A : Finset V => x ∈ A), mixW k F A =
       ∑ j ∈ Icc 1 k, (cnt (F j) x : ℝ) * (1 / ((F j).card : ℝ)) := by
@@ -1166,7 +1166,7 @@ theorem mixW_star {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ)
 /-- The proportion bound: if `x` first appears in the family `F (b x)` and afterwards lies in at
 most a `1 / r`-fraction of each family, then the weight of the sets containing `x` is at most
 `1 + k / r`. -/
-theorem mixW_star_le {V : Type*} [DecidableEq V] (k r : ℕ) (hr : 0 < r)
+private theorem mixW_star_le {V : Type*} [DecidableEq V] (k r : ℕ) (hr : 0 < r)
     (F : ℕ → Finset (Finset V)) (b : V → ℕ) (hg : ∀ j, 1 ≤ j → j ≤ k → Good (F j))
     (hb : ∀ x, 1 ≤ b x ∧ b x ≤ k) (hzero : ∀ x j, 1 ≤ j → j < b x → cnt (F j) x = 0)
     (hbound : ∀ x j, b x < j → j ≤ k → r * cnt (F j) x ≤ (F j).card) (x : V) :
@@ -1228,16 +1228,20 @@ theorem weighted_union_set_false (ε : ℝ) (hε : 0 < ε) :
 noncomputable def freq {V : Type} [Fintype V] [DecidableEq V] (w : Finset V → ℝ) (x : V) : ℝ :=
   (∑ A ∈ univ.filter (fun A : Finset V => x ∈ A), w A) / ∑ A, w A
 
-/-- The **weighted union-set conjecture** (Gowers, Polymath11; stated as a question in Wang,
-arXiv:2609.25101): there is an absolute constant `c > 0` such that for every finite set `V` and
-every admissible weight `w` on the subsets of `V`, some element `x` carries at least a `c`
-fraction of the total weight. -/
+/-- The **weighted union-set conjecture** is the statement that there is a constant `c > 0` such
+that every admissible weight on the subsets of a finite ground set has some element carrying at
+least a `c` fraction of its total weight.
+
+This is Question 1.2 in Y. Wang, *The weighted union-set conjecture is false*
+(arXiv:2609.25101v1). Gowers proposed the bound `1 / 2` in “Another weighted version”,
+*FUNC1 — strengthenings, variants, potential counterexamples*, Gowers’s Weblog, 29 January 2016. -/
 def WeightedUnionSetConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (w : Finset V → ℝ),
     Admissible w → ∃ x : V, c ≤ freq w x
 
-/-- **The weighted union-set conjecture is false** (Wang, arXiv:2609.25101): no absolute constant
-`c > 0` works. -/
+/-- **Refutation of the weighted union-set conjecture** (Wang, arXiv:2609.25101v1,
+Theorem 1.3). No positive fraction of the total weight is attained by some element for every
+admissible weight on every finite ground set. -/
 theorem weightedUnionSetConjecture_refuted : ¬ WeightedUnionSetConjecture := by
   rintro ⟨c, hc, h⟩
   obtain ⟨V, _, _, w, hw, hlt⟩ := weighted_union_set_false c hc
