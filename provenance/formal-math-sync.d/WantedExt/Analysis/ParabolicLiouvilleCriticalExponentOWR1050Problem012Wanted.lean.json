@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/ParabolicLiouvilleCriticalExponentOWR1050Problem012Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "275a3177138911cfa3950577983cb60bd2103b25f6b8274f8bcd950774c8ae00", "rationale": "ATLAS-side docstring edit not in formal-math: the module note and the resolution docstring cite Oberwolfach Reports 2 (2005) by issue and report number, no. 3 (Report 29/2005), instead of no. 29. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2645b3b87a673e5be54f080226b2b1d3acbcdc1dc5ca691c29015b66c3c1f788"}
-  ]
-}

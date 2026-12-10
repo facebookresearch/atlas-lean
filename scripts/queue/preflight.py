@@ -89,8 +89,8 @@ merged. Each removal restarts every build behind it. The checks, in order:
    request that changes one, or this script, needs a maintainer's hand check: the checks may run or
    read it, and its runs used its own copy. A run that used other code than main has, or than a
    queued pull request ahead brings, is stale (part of 4). The content listed in DATA (the taxonomy,
-   the wiki and mathgraph maps, the card-move ledger, provenance records, the blueprint's pages and
-   links), documentation and Lean modules are data: the merge group checks them with the rest, so a
+   the wiki and mathgraph maps, the card-move ledger, the blueprint's pages and links),
+   documentation and Lean modules are data: the merge group checks them with the rest, so a
    change to them, by the pull request, on main or in the queue, counts for neither. Nothing is
    traced, and anything unlisted counts as code: it fails closed.
 
@@ -764,20 +764,12 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
     return jobs, unreadable
 
 
-_SYNC_ROOTS = ("MathlibExt", "MathlibExtTest", "CSLibExt", "CSLibExtTest", "WantedExt")  # ROOTS of check_formal_math_sync.py
 DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
-        "scripts/card-moves.d/*.jsonl", "provenance/formal-math-sync.json",
-        *(f"provenance/formal-math-sync.d/{root}{shard}" for root in _SYNC_ROOTS
-          for shard in (".json", "/*.json", "/**/*.lean.json")),
-        "provenance/**/files-*.jsonl", "provenance/**/environment.json", "provenance/**/source/**/*.txt",
-        "blueprint/links/*.jsonl", "NOTICE", "LICENSE")
+        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
-taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the sync records and
-their shards (`<library>.json` for a library's root modules, `<library>/<directory>.json` below) and
-module files (`<library>/<module path>.lean.json`, one record each), a migration's file records,
-environment and kept source texts, the blueprint's links, and the attribution
-notice and licence. Proofs, graph changes and migrations edit them, and main changes some of them with
-almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
+taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the blueprint's
+links, and the attribution notice and licence. Proofs and graph changes edit them, and main changes
+some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
 outside scripts/ are content too (see is_data).
 
@@ -3940,7 +3932,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     if count > max_files:
         risky.append(f"it changes {count} files, more than {max_files}, so it is likelier to conflict")
     if any(f in PIN_FILES for f in files):
-        risky.append("it changes the Lean or dependency pins: follow docs/version-bumps.md")
+        risky.append("it changes the Lean or dependency pins: follow docs/infra/version-bumps.md")
     for item in risky:
         warnings.append(f"{item}; queue it at a quiet hour or when the queue is short (it has {queue_length} "
                         "entries now), so that few builds restart behind it if it fails")

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GeneralizedFermatExponents.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "22e72878f551de94906f6ca7128f309c753ad068e529d97661825c22ef772a69", "rationale": "Moved the solvability predicate and the classification for exponents 3s, 6t and 2w from WantedExt/NumberTheory/GeneralizedFermatExponentsWanted.lean when the wanted statement was proved, with the same names, statements and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/GeneralizedFermatExponentsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Make the existing rational Mordell lemma available to the proof of Chan's Corollary 1. Also: Document the shared Mordell lemma so it has its own graph page. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

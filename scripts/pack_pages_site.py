@@ -39,7 +39,7 @@ and names its page's member where `pack` puts it, with its trailer, each member 
 inflates to the page, each bundle holds its members and nothing else, each stored data file and `publication.json` have
 no plain copy, the catalog's address holds the note and nothing else, every `data_url` that names a stored data file
 names its stored copy, no page of the copy links to, preloads or loads a file stored as `FILE.gz`, whose address holds
-nothing or the note, and OUT has no other file. docs/BLUEPRINT.md describes the GitHub Pages copy. Nothing this script
+nothing or the note, and OUT has no other file. docs/infra/website.md describes the GitHub Pages copy. Nothing this script
 writes is committed.
 """
 

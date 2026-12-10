@@ -2,20 +2,7 @@
 
 A molecular simulation with periodic boundary conditions replaces a finite sample by a space-filling box surrounded by translated copies of itself. Let the copies be indexed by the lattice $\Lambda \subset \mathbb R^d$ of integer combinations of $d \ge 1$ linearly independent box vectors, so that the images of a particle at $y$ are the points $y + v$ with $v \in \Lambda$, and let $\lambda(\Lambda)$ be its [first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md), the length of a shortest nonzero vector of $\Lambda$; it is attained and positive because $\Lambda$ is a lattice in a space of positive dimension. Short-range pair interactions are truncated at a cut-off radius $r_c > 0$, and the **minimum image convention** lets each particle interact only with the nearest image of every other particle.
 
-**Lemma.** If $r_c < \lambda(\Lambda)/2$, then for all $x, y \in \mathbb R^d$ at most one image $y + v$, $v \in \Lambda$, lies in the closed ball of radius $r_c$ about $x$. When one does, it is the unique nearest image of $y$ to $x$. In particular, for a rectangular box with edge lengths $L_1, \dots, L_d$, where $\lambda(\Lambda) = \min_i L_i$, the condition is $r_c < \tfrac12 \min_i L_i$.
-
-This is the unique-decoding-radius condition for the Euclidean lattice $\Lambda$, applied to the target $x-y$ with relative radius $\alpha = r_c/\lambda(\Lambda) < 1/2$ (Bennett and Peikert, Section 1, "Bounded Distance Decoding"). If the ball contains an image, the corresponding lattice point is the unique solution of that bounded-distance problem, and any closer image would also lie in the ball.
-
-So under the condition, the truncated pair sum computed with the minimum image convention counts each interacting pair once, and no particle interacts with two copies of the same neighbour. For a triclinic box the condition is on the shortest lattice vector, which can be shorter than every box vector. The GROMACS manual writes its triclinic box with $\mathbf a = (a_x, 0, 0)$, $\mathbf b = (b_x, b_y, 0)$, $\mathbf c = (c_x, c_y, c_z)$, positive diagonal entries, $|b_x|, |c_x| \le a_x/2$ and $|c_y| \le b_y/2$. Its first cut-off condition bounds $r_c$ by half the shortest box vector; its extra restrictions are $r_c < \min(a_x, b_y, c_z)$ for grid search and $r_c < \tfrac12 \min(a_x, b_y, c_z)$ for simple neighbour search. Long-range electrostatics is not truncated in this way; lattice sums (Ewald summation and its mesh variants) handle it.
-
-## Expansion
-
-- Prove the lemma (derived; not stated in the cited sources).
-- Show that GROMACS's first cut-off condition (half the shortest box vector) does not imply the lemma's hypothesis for its triclinic boxes, that its condition for simple neighbour search, $r_c < \tfrac12 \min(a_x, b_y, c_z)$, does, and that its condition for grid search, $r_c < \min(a_x, b_y, c_z)$, does not (derived).
-
-## Depends on
-
-- [First Minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
+**Lemma.** If $r_c < \lambda(\Lambda)/2$, that is, if the relative radius $r_c/\lambda(\Lambda)$ is less than $1/2$, then for all $x, y \in \mathbb R^d$ at most one image $y + v$, $v \in \Lambda$, lies in the closed ball of radius $r_c$ about $x$. When one does, it is the unique nearest image of $y$ to $x$. In particular, for a rectangular box with edge lengths $L_1, \dots, L_d$, where $\lambda(\Lambda) = \min_i L_i$, the condition is $r_c < \tfrac12 \min_i L_i$.
 
 ## Sources
 

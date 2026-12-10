@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/ErdosProblem800.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "435c460e0da08615685d541d8924addd3c25f66b42090bd743305c768b3aec5e", "rationale": "Moved from WantedExt/Combinatorics/ErdosProblem800Wanted.lean when the wanted statement was proved, keeping the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ErdosProblem800Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
-  ]
-}
