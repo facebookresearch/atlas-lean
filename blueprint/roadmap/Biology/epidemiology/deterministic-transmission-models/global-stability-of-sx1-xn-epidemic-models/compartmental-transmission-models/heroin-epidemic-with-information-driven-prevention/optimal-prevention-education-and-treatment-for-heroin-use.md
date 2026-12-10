@@ -20,7 +20,10 @@ $$ u_1^*(t) = \min\Bigl\{ \max\Bigl\{ 0, \Bigl( \frac{\rho S^*(t) Z^*(t)}{4 B_2}
 
 ## Depends on
 
-- [Heroin epidemic model with information-driven prevention and its reproduction-number threshold](heroin-epidemic-model-with-information-and-its-threshold.md)
+- [Basic reproduction number of the heroin model](basic-reproduction-number-of-the-heroin-model.md)
+- [Local stability of the heroin-free equilibrium](local-stability-of-the-heroin-free-equilibrium.md)
+- [Global stability of the heroin-free equilibrium](global-stability-of-the-heroin-free-equilibrium.md)
+- [Local stability of endemic heroin equilibrium](local-stability-of-endemic-heroin-equilibrium.md)
 
 ## Expansion
 
