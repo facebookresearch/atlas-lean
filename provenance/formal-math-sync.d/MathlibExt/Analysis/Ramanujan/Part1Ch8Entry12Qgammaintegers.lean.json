@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry12Qgammaintegers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17664b2319e23e55988ebb866900ee4c5bf2cee0b9a1f79be9095918660bb924", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — share Re bound and geometric majorant sum in Ch8 Entry 12 (quality pass); no statement or docstring changes.", "upstream_sha256": "8e86e828cc028e848f8c62eb7ff2f06fc46202bba1b5d0a667565ca6c0337896"}
+  ]
+}
