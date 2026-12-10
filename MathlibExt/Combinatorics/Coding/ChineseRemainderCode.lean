@@ -79,9 +79,10 @@ private lemma modEq_prod {p : Fin n → ℕ} (hm : StrictMono p) (hp : ∀ i, (p
       (Nat.coprime_primes (hp i) (hp j)).mpr (hm.injective.ne fun he ↦ hi (he ▸ hj)))).mp
     exact ⟨h i (mem_insert_self ..), ih fun j hj ↦ h j (mem_insert_of_mem hj)⟩
 
-/-- **Product and Hamming separation.** For distinct messages below $K$, the product of the
-moduli at differing coordinates, multiplied by $K$, exceeds $N=\prod_i p_i$. The Hamming
-distance between the two residue words is at least $n-k+1$.
+/-- **Product and Hamming separation.** Let the moduli $p_0<\cdots<p_{n-1}$ be strictly
+increasing primes, $k\le n$ and $K=\prod_{i<k}p_i$. For distinct messages below $K$, the
+product of the moduli at differing coordinates, multiplied by $K$, exceeds $N=\prod_i p_i$. The
+Hamming distance between the two residue words is at least $n-k+1$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
