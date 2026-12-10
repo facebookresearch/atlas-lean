@@ -2,7 +2,7 @@
 
 **Cherry-picking sequences.** For rooted binary phylogenetic $X$-trees $T, T'$ with $|X| = n$, a sequence $S = (x_1, \dots, x_n)$ of the elements of $X$ is a **cherry-picking sequence** for $T$ if each $x_i$, $i \le n-1$, is a leaf of a cherry of $T|(X \setminus \{x_1, \dots, x_{i-1}\})$; it is **common** if it is one for both trees. The element $x_i$ ($i < n$) **agrees** if its cherry $\{x_i, y\}$ is a cherry of both restricted trees, and the **weight** $wt(S)$ is the number of $x_i$, $i \le n-1$, that disagree. The ordering **induced** by $S$ is $\sigma(x_i) = n - i + 1$. The minimum weight $s(T, T')$ of a common cherry-picking sequence equals the temporal tree-child hybridization number $h_t(T, T')$: the minimum number of reticulations in a temporal tree-child network displaying both trees.
 
-**Vector distances.** $d^\sigma_{\mathrm{OLA}}$ and $d^\sigma_{\mathrm{P2V}}$ are the Hamming distances between the ordered-leaf-attachment and Phylo2Vec vectors of $T$ and $T'$ under $\sigma$, and $d^\sigma_{\mathrm{HOP}}(T, T') = (n-1) - \sum_{i=1}^{n-1}|\mathrm{LCS}(\mathbf u_i, \mathbf v_i)|$ is the number of HOP block labels outside a longest common subsequence, as defined in [HOP measure equals the hybridization number](hop-measure-equals-the-hybridization-number.md) and [OLA measure is bounded by the rSPR distance](ola-measure-is-bounded-by-the-rspr-distance.md). (Phylo2Vec grows the tree in the same order as OLA but relabels the internal vertices after each attachment, cherry by cherry, with $i+1, \dots, 2i-1$.)
+**Vector distances.** $d^\sigma_{\mathrm{OLA}}$ and $d^\sigma_{\mathrm{P2V}}$ are the Hamming distances between the ordered-leaf-attachment and Phylo2Vec vectors of $T$ and $T'$ under $\sigma$, and $d^\sigma_{\mathrm{HOP}}(T, T') = (n-1) - \sum_{i=1}^{n-1}|\mathrm{LCS}(\mathbf u_i, \mathbf v_i)|$ is the number of HOP block labels outside a longest common subsequence, as defined in [HOP measure equals the hybridization number](minimum-hop-measure-equals-the-hybrid-number.md) and [OLA measure is bounded by the rSPR distance](ola-measure-is-bounded-by-the-rspr-distance.md). (Phylo2Vec grows the tree in the same order as OLA but relabels the internal vertices after each attachment, cherry by cherry, with $i+1, \dots, 2i-1$.)
 
 **Statement.**
 
@@ -18,7 +18,9 @@ In general $d^{\mathrm{CPS}}_\Theta$ can exceed the unrestricted minimum $d^*_\T
 
 ## Depends on
 
-- [HOP measure equals the hybridization number](hop-measure-equals-the-hybridization-number.md)
+- [Minimum HOP measure equals the hybrid number](minimum-hop-measure-equals-the-hybrid-number.md)
+- [Hybrid number bounds the OLA and P2V minima](hybrid-number-bounds-the-ola-and-p2v-minima.md)
+- [Computing the minimum HOP measure is NP-hard](computing-the-minimum-hop-measure-is-np-hard.md)
 - [OLA measure is bounded by the rSPR distance](ola-measure-is-bounded-by-the-rspr-distance.md)
 
 ## Expansion
