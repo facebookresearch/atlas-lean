@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Instances.Irrational
 
 /-!
-# Uniform limits whose derivatives jump at every rational
+# A pointwise derivative limit discontinuous exactly at the rationals
 
 The functions $f_n(x)=x/(1+(nx)^2)$ tend to zero uniformly while their derivatives, bounded by
 one, tend to the indicator of the origin. Summing translates of $f_n$ by an enumeration of the
@@ -100,7 +100,8 @@ $f_n(x)=x/(1+(nx)^2)$ one has $|f_n'(x)|\le1$ for all $n$ and $x$. Moreover $f_n
 $x=0$ and $f_n'(x)\to0$ if $x\ne0$, and this pointwise limit is discontinuous at the origin.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(b) and (c), p. 245,
-https://www.jirka.org/ra/. -/
+https://www.jirka.org/ra/. Part (c) asks for a limit discontinuous at zero; its explicit values
+are computed here. The derivative bound also holds at the extra initial index $n=0$. -/
 theorem abs_deriv_le_one_and_tendsto_deriv :
     (∀ (n : ℕ) (x : ℝ), |deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) x| ≤ 1) ∧
     (∀ x : ℝ, Tendsto (fun n : ℕ ↦ deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) x) atTop
@@ -134,14 +135,15 @@ theorem abs_deriv_le_one_and_tendsto_deriv :
     rw [Function.comp_def, h0, ite_eq_left rfl] at h
     exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds h)
 
-/-- **Weighted translates along the rationals still converge uniformly to zero.** Let
-$a_0,a_1,a_2,\ldots$ be an enumeration of $\mathbb Q$ and
+/-- **Weighted rational translates preserve uniform convergence to zero.** Let
+$(a_k)_{k\ge0}$ be any sequence of rational numbers and
 $g_n(x)=\sum_{k=0}^{n-1}2^{-(k+1)}f_n(x-a_k)$, where $f_n(x)=x/(1+(nx)^2)$. Then $g_n\to0$
 uniformly on $\mathbb R$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(d), p. 245,
-https://www.jirka.org/ra/; the book indexes the enumeration and the weights from $1$. The
-statement holds for any sequence of rationals and does not use the enumeration. -/
+https://www.jirka.org/ra/. Lebl uses a one-based enumeration of the rationals. The zero-based
+formula for an arbitrary rational sequence, without injectivity or surjectivity, is derived
+here. -/
 theorem tendstoUniformly_sum_translates (a : ℕ → ℚ) :
     TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ ∑ k ∈ Finset.range n,
       (1 / 2 : ℝ) ^ (k + 1) * ((x - a k) / (1 + ((n : ℝ) * (x - a k)) ^ 2))) 0 atTop := by
