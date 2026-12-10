@@ -152,6 +152,7 @@
 - [Score Scale](score-scale.md)
 - [Predictor](predictor.md)
 - [PRS-CSx: coupled continuous shrinkage prior for cross-population polygenic prediction](prs-csx-coupled-continuous-shrinkage-prior.md)
+- [Marginal Estimates](marginal-estimates-2.md)
 - [Sampling law of marginal effect estimates in a linkage-disequilibrium region](sampling-law-of-regional-marginal-effect-estimates.md)
 - [Squared Loss](squared-loss.md)
 - [Update](update.md)
