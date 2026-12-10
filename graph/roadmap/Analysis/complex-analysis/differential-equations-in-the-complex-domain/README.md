@@ -1,4 +1,4 @@
-# Complex ODEs and the Frobenius method
+# Differential equations in the complex domain
 
 For a complex ODE with analytic right-hand side, how large a disc supports the solution through a given point? For a linear system, the solution extends to a simply connected domain on which the coefficients are analytic. At an isolated singularity, the Frobenius method describes solutions in terms of powers, logarithms and analytic factors.
 
@@ -20,6 +20,7 @@ For a complex ODE with analytic right-hand side, how large a disc supports the s
 
 ## Linear systems near an isolated singularity
 
+- [Exponential of a complex square matrix](matrix-exponential.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
 - [Simple singularity of a complex linear system](simple-singularity-of-a-linear-system.md)
 - [Fundamental matrix at an isolated singularity](fundamental-matrix-at-an-isolated-singularity.md)

@@ -13,9 +13,9 @@ where the exponents are ordered by nonincreasing real part, the logarithm and po
 ## Depends on
 
 - [Regular singular point of a second-order linear equation](fuchs-pole-condition-for-a-scalar-equation.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative $1/z$](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
-- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Basis of a vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
 
 ## Proof depends on
 

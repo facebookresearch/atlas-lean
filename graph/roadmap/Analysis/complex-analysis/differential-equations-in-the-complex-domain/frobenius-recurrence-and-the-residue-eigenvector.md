@@ -11,14 +11,14 @@ In particular $A_0v_0=\alpha v_0$: the exponent is an eigenvalue of the residue,
 ## Depends on
 
 - [Simple singularity of a complex linear system](simple-singularity-of-a-linear-system.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative $1/z$](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [Residue of a function at a point](../../../complex-analysis/cauchy-theory/residue-theorem/residue.md)
-- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Residue of a function at a point](../cauchy-theory/residue-theorem/residue.md)
+- [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Proof depends on
 
-- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
+- [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
 
 ## Expansion
 

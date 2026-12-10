@@ -12,8 +12,8 @@ Put $d_0=b$ and $d_j=F_j(a,d_0,\ldots,d_{j-1})$ for $j\ge1$. Then $d_j=w^{(j)}(a
 ## Depends on
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [The divided differences at the base point are the Taylor coefficients](../../../complex-analysis/cauchy-theory/isolated-singularities/iterate-dslope-self.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [The divided differences at the base point are the Taylor coefficients](../cauchy-theory/isolated-singularities/iterate-dslope-self.md)
 
 ## Proof depends on
 

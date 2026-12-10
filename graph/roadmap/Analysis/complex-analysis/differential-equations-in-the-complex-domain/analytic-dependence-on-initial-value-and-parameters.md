@@ -11,12 +11,12 @@ is unique and is jointly analytic in $(z,v,\lambda)$.
 ## Depends on
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
-- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
 
 ## Proof depends on
 
 - [Existence disc for a scalar analytic initial-value problem](existence-disc-for-an-analytic-initial-value-problem.md)
-- [Weierstrass convergence theorem in several variables](../../../complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
+- [Weierstrass convergence theorem in several variables](../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
 
 ## Expansion
 

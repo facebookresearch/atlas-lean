@@ -12,14 +12,14 @@ form a basis of solutions on the slit disc $0<|z-a|<r$, $-\pi<\arg(z-a)<\pi$.
 
 - [Simple singularity of a complex linear system](simple-singularity-of-a-linear-system.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
-- [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
-- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
+- [Basis of a vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
 
 ## Proof depends on
 
 - [Fundamental matrix at an isolated singularity](fundamental-matrix-at-an-isolated-singularity.md)
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md)
-- [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md)
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../cauchy-theory/isolated-singularities/riemann-removable-singularity.md)
+- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
 
 ## Expansion
 

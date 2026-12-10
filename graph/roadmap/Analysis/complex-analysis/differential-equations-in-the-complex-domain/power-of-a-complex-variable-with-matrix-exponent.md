@@ -10,8 +10,8 @@ Here $\exp$ acts on matrices, and the imaginary part of $\log z$ lies between $-
 
 ## Depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative $1/z$](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [The exponential product law](../../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential series.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Exponential of a complex square matrix](matrix-exponential.md)
 
 ## Sources
 
