@@ -9,4 +9,5 @@ Whether a pathway optimization result or a network statistic is meaningful is of
 - [Signed In Degree](signed-in-degree.md)
 - [Signed Out Degree](signed-out-degree.md)
 - [Functional-connectivity-preserving rewiring via bipartite networks](functional-connectivity-preserving-rewiring-via-bipartite-networks.md)
-- [Switching-step bound for bipartite network rewiring](switching-step-bound-for-bipartite-network-rewiring.md)
+- [Switching-step bound for bipartite rewiring](switching-step-bound-for-bipartite-rewiring.md)
+- [Minimal Jaccard similarity of F-rewired networks](minimal-jaccard-similarity-of-f-rewired-networks.md)
