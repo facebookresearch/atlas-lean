@@ -14,13 +14,11 @@ where $P(T;\rho,x)$ is the root-to-$x$ path and $D_e$ the number of leaves below
 
 ## Remarks
 
-The source's claims beyond the statement above. Fischer, Francis and Wicke, Lemma 7 (Appendix): "Let $T$ be a rooted binary phylogenetic tree on leaf set $X = \{x_1, \dots, x_n\}$, and let $\theta = (\theta_1, \dots, \theta_n) \in \mathbb{R}_+^n$ be a vector of strictly positive values. Then, there exist strictly positive edge lengths for $T$ such that the induced FP indices equal $\theta$, i.e. $FP_T(x_i) = \theta_i$ for all $i = 1, \dots, n$." Their definition of a rooted binary phylogenetic $X$-tree adds: "For technical reasons, if $|X| = 1$, we additionally allow $T$ to consist of a single vertex, which is at the same time the root and only leaf of $T$." (Section 2). For that tree the lemma fails as printed; the Expansion gives the example.
+The source's claims beyond the statement above. Fischer, Francis and Wicke, Lemma 7 (Appendix): "Let $T$ be a rooted binary phylogenetic tree on leaf set $X = \{x_1, \dots, x_n\}$, and let $\theta = (\theta_1, \dots, \theta_n) \in \mathbb{R}_+^n$ be a vector of strictly positive values. Then, there exist strictly positive edge lengths for $T$ such that the induced FP indices equal $\theta$, i.e. $FP_T(x_i) = \theta_i$ for all $i = 1, \dots, n$." Their definition of a rooted binary phylogenetic $X$-tree adds: "For technical reasons, if $|X| = 1$, we additionally allow $T$ to consist of a single vertex, which is at the same time the root and only leaf of $T$." (Section 2). For that tree the lemma fails as printed.
 
 ## Expansion
 
 If both leaves $x_i,x_j$ of a cherry survive, deletions elsewhere change their FP values by the same amount (they share every edge except their own pendant edges, which keep length and descendant count), so their relative order cannot flip, contradicting reversibility. For sufficiency, induct on $n$ with $T=(T_a,T_b)$: deleting leaves raises the FP values of survivors (shared edges are split among fewer descendants), and two rescaling moves preserve strict reversible rankings, namely multiplying all edge lengths by $k>0$ (scales every FP value by $k$) and adding $d>0$ to every pendant edge (shifts every FP value by $d$). These let one interleave the reversed rankings of $T_a$ and $T_b$ consistently and choose the two root edges. The caterpillar has a single cherry, so item 3 is item 2 there.
-
-(Derived, not stated in the source.) Item 4 needs $n\ge2$: for $|X|=1$ the tree is a single vertex with no edges, so $FP_T(x_1)=0$, and no strictly positive $\theta_1$ is attained. For $n\ge2$ the root is not a leaf, and one can give every inner edge a length $\varepsilon\gt0$ and the pendant edge of $x_i$ the length $\theta_i-\varepsilon S_i$, where $S_i=\sum_e 1/D_e$ over the inner edges on the path from the root to $x_i$; this is strictly positive for $\varepsilon$ small enough, and then $FP_T(x_i)=\theta_i$.
 
 ## Sources
 
