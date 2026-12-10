@@ -28411,6 +28411,7 @@
   "WantedExt/ComputerScience/SequentialAccessWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
   "WantedExt/ComputerScience/SeveralIndependentKeysWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/ShamirSecretSharingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
+  "WantedExt/ComputerScience/ShamirSharingPropertiesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/ShiftedGaussianMassWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/ShiftedSoftmaxRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},

@@ -6,7 +6,9 @@ For Shamir sharing with threshold $t$ over $\mathbb{F}$: (i) *linearity*: shares
 
 (i) and (ii) follow from linearity of evaluation and of Lagrange interpolation. For (iii), given target shares $\sigma \in \mathbb{F}^I$, Lagrange interpolation through the $|I| + 1 \le t + 1$ points $(0, z)$ and $(\alpha_i, \sigma_i)$ gives a tail polynomial of degree at most $t$, so the restriction map from randomness to shares of the zero secret is a surjective group homomorphism, which pushes the uniform distribution to the uniform distribution.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Shamir threshold secret sharing](shamir-secret-sharing.md)
 
