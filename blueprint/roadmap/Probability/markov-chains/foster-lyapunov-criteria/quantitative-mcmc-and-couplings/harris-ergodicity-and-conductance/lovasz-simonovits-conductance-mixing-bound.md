@@ -10,13 +10,15 @@ $$
 
 ## Depends on
 
-- [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
+- [s-conductance of a Markov kernel](s-conductance-of-a-markov-kernel.md)
+- [M-warm initial distribution](m-warm-initial-distribution.md)
 - [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
 - [Distance to stationarity and total-variation mixing time](../../../mixing-time-bounds/coupling-and-total-variation-mixing/distance-to-stationarity-and-mixing-time.md)
 
 ## Proof depends on
 
-- [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
+- [s-conductance of a Markov kernel](s-conductance-of-a-markov-kernel.md)
+- [M-warm initial distribution](m-warm-initial-distribution.md)
 - [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Expansion
