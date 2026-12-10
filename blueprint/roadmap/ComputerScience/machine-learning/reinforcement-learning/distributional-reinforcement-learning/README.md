@@ -15,7 +15,6 @@ Distributional reinforcement learning studies the whole law of the discounted re
 - [Cdf apply](cdf-apply.md)
 - [Deterministic](deterministic.md)
 - [Has Finite Moment deterministic](has-finite-moment-deterministic.md)
-- [Reward–transition kernel](reward-transition-kernel.md)
 - [Reward measure of a reward–transition kernel at a next state](reward-measure.md)
 - [Next-state masses of a reward–transition kernel](transition-prob.md)
 - [Conditional reward law of a reward–transition kernel](cond-reward-law.md)

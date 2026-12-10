@@ -1,6 +1,6 @@
 # The distributional Bellman operator contracts the maximal ∞-Wasserstein distance
 
-Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions, let $\gamma \in [0, 1)$, let $\mathsf{p}$ be a [reward–transition kernel](reward-and-transition-kernel-mdp.md) that is a product kernel, the reward law $R(x, a)$ not depending on the next state, with reward moments $M_q < \infty$ for every $q \ge 1$, and let $\pi$ be a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) with [distributional Bellman operator](distributional-bellman-operator.md) $\mathcal{T}^\pi$. Let $\mathcal{Z}$ be the set of [value distributions](return-distribution-function.md) $Z$ with $\mathbb{E}\bigl[\lvert Z(x, a) \rvert^p\bigr] < \infty$ for every $(x, a)$ and every $p \ge 1$, and let $\bar d_\infty$ be the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md). Then $\mathcal{T}^\pi$ maps $\mathcal{Z}$ into $\mathcal{Z}$, and for any two value distributions $Z_1, Z_2 \in \mathcal{Z}$,
+Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions, $\mathcal{X}$ carrying the $\sigma$-algebra of all its subsets, let $\gamma \in [0, 1)$, let $\mathsf{p}$ be a [reward–transition kernel](reward-and-transition-kernel-mdp.md) that is a [product kernel](../law-eq-prod-iff.md), the reward law $R(x, a)$ not depending on the next state, with [reward moments](../reward-moment.md) $M_q < \infty$ for every $q \ge 1$, and let $\pi$ be a [stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md) with [distributional Bellman operator](distributional-bellman-operator.md) $\mathcal{T}^\pi$. Let $\mathcal{Z}$ be the set of [value distributions](return-distribution-function.md) $Z$ with $\mathbb{E}\bigl[\lvert Z(x, a) \rvert^p\bigr] < \infty$ for every $(x, a)$ and every $p \ge 1$, and let $\bar d_\infty$ be the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md). Then $\mathcal{T}^\pi$ maps $\mathcal{Z}$ into $\mathcal{Z}$, and for any two value distributions $Z_1, Z_2 \in \mathcal{Z}$,
 
 $$\bar d_\infty\bigl(\mathcal{T}^\pi Z_1, \mathcal{T}^\pi Z_2\bigr) \le \gamma \, \bar d_\infty(Z_1, Z_2),$$
 
@@ -13,7 +13,9 @@ an inequality in $[0, \infty]$, with $0 \cdot \infty = 0$.
 ## Depends on
 
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Finite MDP with a joint reward and next-state kernel](reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](reward-and-transition-kernel-mdp.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Product reward–transition kernels](../law-eq-prod-iff.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Distributional Bellman operator](distributional-bellman-operator.md)
 - [Return-distribution function](return-distribution-function.md)
