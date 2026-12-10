@@ -98,7 +98,7 @@ private theorem isUnitCost_fullTreeOn (k : ℕ) :
   | succ k ih => intro L g; exact ⟨rfl, rfl, ih _, ih _⟩
 
 -- Every edge of the full binary tree carries the unit cost.
-theorem isUnitCost_fullTree (k : ℕ) : IsUnitCost (fullTree (S := S) k) :=
+private theorem isUnitCost_fullTree (k : ℕ) : IsUnitCost (fullTree (S := S) k) :=
   isUnitCost_fullTreeOn k id
 
 -- Fitch's operation on two state sets.
@@ -563,15 +563,16 @@ private theorem minLeaves_main [Finite S] (a : S) (k : ℕ) :
         exact hstep
 
 omit [Fintype S] in
-/-- **A larger Fitch root set needs no more leaves in the state a.** Let $S$ be a finite set of
-character states and $a \in S$. For $k \ge 0$ let $T_k$ be the fully bifurcating rooted tree of
-height $k$, with $2^k$ leaves. For a character $\sigma$, a state for each leaf, let $X_\rho(\sigma)$
-be the root label of Fitch's bottom-up pass, which labels a leaf $\ell$ with $\{\sigma(\ell)\}$ and
-a vertex whose children are labelled $B$ and $C$ with $B \cap C$ if this set is nonempty and with
-$B \cup C$ otherwise. For $A \subseteq S$ let $f^A_k \in \mathbb N \cup \{\infty\}$ be the minimum
-number of leaves in state $a$ over the characters $\sigma$ with $X_\rho(\sigma) = A$, and $\infty$
-if there is none. Then for every $k \ge 0$ and all $A, B \subseteq S$ with $a \in A$, $a \in B$ and
-$|B| \le |A| \le 2^k$, $f^A_k \le f^B_k$.
+/-- **A larger Fitch root set containing a state needs no more leaves in that state.** Let $S$ be a
+finite set of character states and $a \in S$. For $k \ge 0$ let $T_k$ be the fully bifurcating
+rooted tree of height $k$, with $2^k$ leaves. For a character $\sigma$, a state for each leaf, let
+$X_\rho(\sigma)$ be the root label of Fitch's bottom-up pass, which labels a leaf $\ell$ with
+$\{\sigma(\ell)\}$ and a vertex whose children are labelled $B$ and $C$ with $B \cap C$ if this set
+is nonempty and with $B \cup C$ otherwise. For $A \subseteq S$ let
+$f^A_k \in \mathbb N \cup \{\infty\}$ be the minimum number of leaves in state $a$ over the
+characters $\sigma$ with $X_\rho(\sigma) = A$, and $\infty$ if there is none. Then for every
+$k \ge 0$ and all $A, B \subseteq S$ with $a \in A$, $a \in B$ and $|B| \le |A| \le 2^k$,
+$f^A_k \le f^B_k$.
 
 Source: L. Herbst and M. Fischer, Bull. Math. Biol. 79(12) (2017) 2865–2886 (not read), numbering of
 arXiv:1702.01436v1 (the version read), Theorem 1, for $k \ge 1$ and $r \ge 2$ states, where the
@@ -611,7 +612,7 @@ theorem minLeaves_le_minLeaves_succ [Finite S] (a : S) (k : ℕ) {A : Finset S}
     exact zero_le
 
 omit [Fintype S] in
-/-- **A Fitch root set of i states reduces to one of i − 1 states on a lower tree.** Let $S$ be a
+/-- **A Fitch root set reduces to one with a state fewer on the tree one level lower.** Let $S$ be a
 finite set of character states and $a \in S$. For $k \ge 0$ let $T_k$ be the fully bifurcating
 rooted tree of height $k$, with $2^k$ leaves. For a character $\sigma$, a state for each leaf, let
 $X_\rho(\sigma)$ be the root label of Fitch's bottom-up pass, which labels a leaf $\ell$ with
