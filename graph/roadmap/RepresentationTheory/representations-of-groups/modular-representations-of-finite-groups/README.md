@@ -6,6 +6,8 @@ For a finite group $G$ and a field $k$, the group algebra $k[G]$ is semisimple e
 - [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
 - [When the ideal spanned by the group sum is nilpotent](nilpotence-of-the-group-sum-ideal.md)
 
+For the integral case, see [Augmentation ideal of the integral group ring](../../../GroupTheory/group-rings/dimension-subgroups/augmentation-ideal.md).
+
 ## Finite p-groups in characteristic p
 
 - [The only simple module of a finite p-group in characteristic p](only-simple-module-of-a-p-group.md)

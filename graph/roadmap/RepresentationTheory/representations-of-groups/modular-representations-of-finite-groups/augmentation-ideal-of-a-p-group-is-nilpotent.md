@@ -17,10 +17,6 @@ For a finite $p$-group $P$ and a field $k$ of characteristic $p$, where $p$ is p
 
 Prerequisite still to attach: the Jacobson radical of a finite-dimensional algebra over a field is nilpotent (Webb, Proposition 6.3.2(3c)).
 
-## Remarks
-
-The nilpotence of the radical used here holds more generally for Artinian rings: [`IsArtinianRing.isNilpotent_jacobson`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Artinian/Ring.lean#L54 "IsArtinianRing.isNilpotent_jacobson").
-
 ## Sources
 
 - Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §6.3, Proposition 6.3.2(3c), p. 91, and Proposition 6.3.3(3), final assertion, p. 92.

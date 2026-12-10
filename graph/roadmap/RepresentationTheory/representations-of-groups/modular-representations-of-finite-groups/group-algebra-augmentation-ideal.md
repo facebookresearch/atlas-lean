@@ -12,10 +12,6 @@ Let $G$ be a group and $R$ a commutative ring with identity. The augmentation of
 
 None.
 
-## Remarks
-
-For integral coefficients see [Augmentation ideal of the integral group ring](../../../GroupTheory/group-rings/dimension-subgroups/augmentation-ideal.md).
-
 ## Sources
 
 - Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §6.3, paragraph preceding Proposition 6.3.3, p. 92.
