@@ -22,6 +22,17 @@ example : minEntropy (PMF.uniformFintype Bool) = 1 := by
   change -Real.logb 2 (1 / 2) = 1
   rw [one_div, Real.logb_inv, neg_neg, Real.logb_self_eq_one (by norm_num)]
 
+-- A point mass has min-entropy zero: the best fixed guess always succeeds.
+example (a : Bool) : minEntropy (PMF.pure a) = 0 := by
+  have hv : vulnerability (PMF.pure a) = 1 := by
+    unfold vulnerability
+    apply le_antisymm
+    · exact Finset.sup'_le _ _ fun x _ => by
+        rw [PMF.pure_apply]
+        split_ifs <;> simp
+    · exact Finset.le_sup'_of_le _ (Finset.mem_univ a) (by simp [PMF.pure_apply])
+  rw [minEntropy, hv, Real.logb_one, neg_zero]
+
 -- A concentrated source has a zero-probability outcome; the two draws always agree.
 example : collisionProbability (PMF.pure true) = 1 := by
   rw [collisionProbability_eq_sum_sq, Fintype.sum_bool]

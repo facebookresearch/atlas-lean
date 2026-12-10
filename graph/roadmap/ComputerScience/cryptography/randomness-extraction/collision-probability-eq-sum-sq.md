@@ -2,3 +2,7 @@
 
 For a probability mass function $p$ on a
 finite set, the probability that two independent draws agree is $\sum_x p(x)^2$.
+
+## Sources
+
+- S. Vadhan, *Pseudorandomness*, 2012, Definition 4.7, p. 85.

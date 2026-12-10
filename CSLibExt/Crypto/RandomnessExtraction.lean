@@ -35,13 +35,19 @@ variable {α : Type*}
 
 /-- **Min-entropy in bits.** For a probability mass function $p$ on a nonempty finite set,
 let $\gamma=\max_x p(x)$ be its guessing probability. Its min-entropy is
-$H_\infty(p)=-\log_2\gamma$. -/
+$H_\infty(p)=-\log_2\gamma$.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.4, 2017,
+§8.10.4, p. 329 (guessing probability); S. Vadhan, *Pseudorandomness*, 2012, Definition 6.7,
+p. 171, which writes the min-entropy as $\min_x \log_2(1/\Pr[X=x])$. -/
 noncomputable def minEntropy [Fintype α] [Nonempty α] (p : PMF α) : ℝ :=
   -Real.logb 2 (vulnerability p)
 
 /-- **Point-mass threshold for min-entropy.** For a probability mass function $p$ on a nonempty
 finite set and any real $k$, $H_\infty(p)\ge k$ if and only if $p(x)\le 2^{-k}$ for every
-outcome $x$, including those of mass zero. -/
+outcome $x$, including those of mass zero.
+
+Source: S. Vadhan, *Pseudorandomness*, 2012, Definition 6.9, p. 173. -/
 theorem le_minEntropy_iff [Fintype α] [Nonempty α] (p : PMF α) (k : ℝ) :
     k ≤ minEntropy p ↔ ∀ x, (p x).toReal ≤ (2 : ℝ) ^ (-k) := by
   obtain ⟨a, ha⟩ := p.support_nonempty
@@ -53,12 +59,16 @@ theorem le_minEntropy_iff [Fintype α] [Nonempty α] (p : PMF α) (k : ℝ) :
   simp only [Finset.sup'_le_iff, Finset.mem_univ, forall_const]
 
 /-- **Collision probability.** Independently draw two outcomes with probability mass function $p$.
-Their collision probability is the probability of the diagonal event: the two outcomes are equal. -/
+Their collision probability is the probability of the diagonal event: the two outcomes are equal.
+
+Source: S. Vadhan, *Pseudorandomness*, 2012, Definition 4.7, p. 85. -/
 noncomputable def collisionProbability (p : PMF α) : ℝ :=
   ((p.bind fun x => p.map (Prod.mk x)).toOuterMeasure (Set.diagonal α)).toReal
 
 /-- **Collision probability as a sum of squares.** For a probability mass function $p$ on a
-finite set, the probability that two independent draws agree is $\sum_x p(x)^2$. -/
+finite set, the probability that two independent draws agree is $\sum_x p(x)^2$.
+
+Source: S. Vadhan, *Pseudorandomness*, 2012, Definition 4.7, p. 85. -/
 theorem collisionProbability_eq_sum_sq [Fintype α] (p : PMF α) :
     collisionProbability p = ∑ x, (p x).toReal ^ 2 := by
   have hfiber (x : α) : Prod.mk x ⁻¹' Set.diagonal α = {x} := by
