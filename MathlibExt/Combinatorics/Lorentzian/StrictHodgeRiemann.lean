@@ -45,10 +45,6 @@ variable {σ : Type*} [Fintype σ]
 
 /-! ### The bilinear form of a matrix -/
 
-theorem bform_comm {A : Matrix σ σ ℝ} (hA : A.IsSymm) (u v : σ → ℝ) :
-    bform A u v = bform A v u := by
-  rw [bform, bform, dotProduct_mulVec, dotProduct_comm, ← mulVec_transpose, hA.eq]
-
 theorem bform_smul (c : ℝ) (A : Matrix σ σ ℝ) (u v : σ → ℝ) :
     bform (c • A) u v = c * bform A u v := by
   simp [bform, smul_mulVec]
@@ -61,22 +57,6 @@ theorem bform_sum {ι : Type*} (s : Finset ι) (A : ι → Matrix σ σ ℝ) (u 
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih]
     simp [bform, add_mulVec, dotProduct_add]
-
-theorem bform_add_left (A : Matrix σ σ ℝ) (u u' v : σ → ℝ) :
-    bform A (u + u') v = bform A u v + bform A u' v := by
-  simp [bform, add_dotProduct]
-
-theorem bform_add_right (A : Matrix σ σ ℝ) (u v v' : σ → ℝ) :
-    bform A u (v + v') = bform A u v + bform A u v' := by
-  simp [bform, mulVec_add, dotProduct_add]
-
-theorem bform_smul_left (A : Matrix σ σ ℝ) (c : ℝ) (u v : σ → ℝ) :
-    bform A (c • u) v = c * bform A u v := by
-  simp [bform, smul_dotProduct]
-
-theorem bform_smul_right (A : Matrix σ σ ℝ) (c : ℝ) (u v : σ → ℝ) :
-    bform A u (c • v) = c * bform A u v := by
-  simp [bform, mulVec_smul, dotProduct_smul]
 
 theorem bform_single_single [DecidableEq σ] (A : Matrix σ σ ℝ) (i j : σ) :
     bform A (Pi.single i 1) (Pi.single j 1) = A i j := by
