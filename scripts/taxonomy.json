@@ -28395,6 +28395,7 @@
   "WantedExt/ComputerScience/RandomizedSmoothingMonteCarloWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Certified neural-network verification"},
   "WantedExt/ComputerScience/RangedHashFunctionsWanted": {"to": "ComputerScience/computer-systems", "title": "Consistent hashing"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
+  "WantedExt/ComputerScience/ReachingDefinitionsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/ReedSolomonCosetFoldingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/ReedSolomonProximityGapWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/RefinementMappingsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Refinement"},

@@ -13,7 +13,9 @@ The constraints are
 
 The right-hand sides are monotone, so the constraints have a least solution, which is the result of the analysis. It is a forward *may* analysis: the computed sets may be too large but contain every definition that reaches the point along some path. Equivalently, with $\mathit{gen}[v] = \{v\}$ and $\mathit{kill}[v]$ the set of all definitions of $X$ for an assignment $v$ to $X$, and both empty otherwise, the transfer function of $v$ is $\ell \mapsto \mathit{gen}[v] \cup (\ell \setminus \mathit{kill}[v])$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monotone frameworks and the work-list algorithm](../monotone-frameworks-and-the-worklist-algorithm.md)
 
