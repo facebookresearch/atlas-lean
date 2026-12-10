@@ -374,6 +374,34 @@ private theorem ne_two_primes {ℓ : Nat.Primes} (h2 : (ℓ : ℕ) ≠ 2) :
     ℓ ≠ ⟨2, Nat.prime_two⟩ :=
   fun h => h2 (congrArg Subtype.val h)
 
+/-- Let $k < 8$ be odd. Suppose that at every odd prime $\ell$, $\ell \in A$ if and only if
+$v_\ell(x)$ is odd and $P(\ell \bmod 8)$, and $\ell \in B$ if and only if $v_\ell(x)$ is odd and
+$Q(\ell \bmod 8)$, where for every odd $r < 8$, $P(r)$ and $Q(r)$ both hold exactly when $r = k$.
+Then $(A \cap B) \setminus \{2\} = \mathbb{P}^{[k]}(x)$. -/
+private theorem inter_diff_two_eq_oddValuationPrimesMod {A B : Set Nat.Primes} {x : ℚ} {k : ℕ}
+    (hk : k < 8) (hk2 : k % 2 = 1) (P Q : ℕ → Prop)
+    (hA : ∀ (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime], (ℓ : ℕ) ≠ 2 →
+      (ℓ ∈ A ↔ Odd (padicValRat (ℓ : ℕ) x) ∧ P ((ℓ : ℕ) % 8)))
+    (hB : ∀ (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime], (ℓ : ℕ) ≠ 2 →
+      (ℓ ∈ B ↔ Odd (padicValRat (ℓ : ℕ) x) ∧ Q ((ℓ : ℕ) % 8)))
+    (hPQ : ∀ r < 8, r % 2 = 1 → (P r ∧ Q r ↔ r = k)) :
+    (A ∩ B) \ {⟨2, Nat.prime_two⟩} = oddValuationPrimesMod k x := by
+  ext ℓ
+  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
+  rcases eq_or_ne (ℓ : ℕ) 2 with h2 | h2
+  · refine iff_of_false (fun h => h.2 (Subtype.ext h2)) (fun h => ?_)
+    have := h.2
+    omega
+  have hr := hPQ ((ℓ : ℕ) % 8) (Nat.mod_lt _ (by norm_num)) (by have := odd_prime h2; omega)
+  rw [Set.mem_sdiff, Set.mem_inter_iff, hA ℓ h2, hB ℓ h2, mem_oddValuationPrimesMod,
+    Nat.mod_eq_of_lt hk]
+  constructor
+  · rintro ⟨⟨⟨hv, hP⟩, -, hQ⟩, -⟩
+    exact ⟨hv, hr.1 ⟨hP, hQ⟩⟩
+  · rintro ⟨hv, h⟩
+    obtain ⟨hP, hQ⟩ := hr.2 h
+    exact ⟨⟨⟨hv, hP⟩, hv, hQ⟩, ne_two_primes h2⟩
+
 /-- **Proposition 10(b), $k = 3$: odd primes.** For $p \in \mathbb{Q}^\times$, the odd primes of
 $\Delta_{-1,-p} \cap \Delta_{2,-p}$ are exactly $\mathbb{P}^{[3]}(p)$.
 
@@ -389,23 +417,11 @@ this odd part holds for every $p \ne 0$. -/
 theorem quaternionRamifiedPrimes_modEight_three_diff_two {p : ℚ} (hp : p ≠ 0) :
     (quaternionRamifiedPrimes (-1) (-p) ∩ quaternionRamifiedPrimes 2 (-p)) \
       {⟨2, Nat.prime_two⟩} = oddValuationPrimesMod 3 p := by
-  ext ℓ
-  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
-  rcases eq_or_ne (ℓ : ℕ) 2 with h2 | h2
-  · refine iff_of_false (fun h => h.2 (Subtype.ext h2)) (fun h => ?_)
-    have := h.2
-    omega
-  have hA := mem_neg_one_iff ℓ h2 (neg_ne_zero.2 hp)
-  have hB := mem_two_iff ℓ h2 (neg_ne_zero.2 hp)
-  rw [padicValRat.neg] at hA
-  rw [padicValRat.neg] at hB
-  constructor
-  · rintro ⟨⟨ha, hb⟩, -⟩
-    obtain ⟨hv, h1⟩ := hA.1 ha
-    obtain ⟨-, h2'⟩ := hB.1 hb
-    exact ⟨hv, by omega⟩
-  · rintro ⟨hv, h⟩
-    exact ⟨⟨hA.2 ⟨hv, by omega⟩, hB.2 ⟨hv, by omega⟩⟩, ne_two_primes h2⟩
+  refine inter_diff_two_eq_oddValuationPrimesMod (by norm_num) (by norm_num)
+    (fun r => r = 3 ∨ r = 7) (fun r => r = 3 ∨ r = 5) (fun ℓ _ h2 => ?_) (fun ℓ _ h2 => ?_)
+    (by decide)
+  · rw [mem_neg_one_iff ℓ h2 (neg_ne_zero.2 hp), padicValRat.neg]
+  · rw [mem_two_iff ℓ h2 (neg_ne_zero.2 hp), padicValRat.neg]
 
 /-- **Proposition 10(b), $k = 5$: odd primes.** For $p \in \mathbb{Q}^\times$, the odd primes of
 $\Delta_{-2,-p} \cap \Delta_{2,-p}$ are exactly $\mathbb{P}^{[5]}(p)$.
@@ -419,23 +435,11 @@ this odd part holds for every $p \ne 0$. -/
 theorem quaternionRamifiedPrimes_modEight_five_diff_two {p : ℚ} (hp : p ≠ 0) :
     (quaternionRamifiedPrimes (-2) (-p) ∩ quaternionRamifiedPrimes 2 (-p)) \
       {⟨2, Nat.prime_two⟩} = oddValuationPrimesMod 5 p := by
-  ext ℓ
-  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
-  rcases eq_or_ne (ℓ : ℕ) 2 with h2 | h2
-  · refine iff_of_false (fun h => h.2 (Subtype.ext h2)) (fun h => ?_)
-    have := h.2
-    omega
-  have hA := mem_neg_two_iff ℓ h2 (neg_ne_zero.2 hp)
-  have hB := mem_two_iff ℓ h2 (neg_ne_zero.2 hp)
-  rw [padicValRat.neg] at hA
-  rw [padicValRat.neg] at hB
-  constructor
-  · rintro ⟨⟨ha, hb⟩, -⟩
-    obtain ⟨hv, h1⟩ := hA.1 ha
-    obtain ⟨-, h2'⟩ := hB.1 hb
-    exact ⟨hv, by omega⟩
-  · rintro ⟨hv, h⟩
-    exact ⟨⟨hA.2 ⟨hv, by omega⟩, hB.2 ⟨hv, by omega⟩⟩, ne_two_primes h2⟩
+  refine inter_diff_two_eq_oddValuationPrimesMod (by norm_num) (by norm_num)
+    (fun r => r = 5 ∨ r = 7) (fun r => r = 3 ∨ r = 5) (fun ℓ _ h2 => ?_) (fun ℓ _ h2 => ?_)
+    (by decide)
+  · rw [mem_neg_two_iff ℓ h2 (neg_ne_zero.2 hp), padicValRat.neg]
+  · rw [mem_two_iff ℓ h2 (neg_ne_zero.2 hp), padicValRat.neg]
 
 /-- **Proposition 10(b), $k = 7$: odd primes.** For $p \in \mathbb{Q}^\times$, the odd primes of
 $\Delta_{-1,-p} \cap \Delta_{-2,p}$ are exactly $\mathbb{P}^{[7]}(p)$.
@@ -449,22 +453,10 @@ this odd part holds for every $p \ne 0$. -/
 theorem quaternionRamifiedPrimes_modEight_seven_diff_two {p : ℚ} (hp : p ≠ 0) :
     (quaternionRamifiedPrimes (-1) (-p) ∩ quaternionRamifiedPrimes (-2) p) \
       {⟨2, Nat.prime_two⟩} = oddValuationPrimesMod 7 p := by
-  ext ℓ
-  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
-  rcases eq_or_ne (ℓ : ℕ) 2 with h2 | h2
-  · refine iff_of_false (fun h => h.2 (Subtype.ext h2)) (fun h => ?_)
-    have := h.2
-    omega
-  have hA := mem_neg_one_iff ℓ h2 (neg_ne_zero.2 hp)
-  have hB := mem_neg_two_iff ℓ h2 hp
-  rw [padicValRat.neg] at hA
-  constructor
-  · rintro ⟨⟨ha, hb⟩, -⟩
-    obtain ⟨hv, h1⟩ := hA.1 ha
-    obtain ⟨-, h2'⟩ := hB.1 hb
-    exact ⟨hv, by omega⟩
-  · rintro ⟨hv, h⟩
-    exact ⟨⟨hA.2 ⟨hv, by omega⟩, hB.2 ⟨hv, by omega⟩⟩, ne_two_primes h2⟩
+  refine inter_diff_two_eq_oddValuationPrimesMod (by norm_num) (by norm_num)
+    (fun r => r = 3 ∨ r = 7) (fun r => r = 5 ∨ r = 7) (fun ℓ _ h2 => ?_)
+    (fun ℓ _ h2 => mem_neg_two_iff ℓ h2 hp) (by decide)
+  rw [mem_neg_one_iff ℓ h2 (neg_ne_zero.2 hp), padicValRat.neg]
 
 /-- **Proposition 10(b), $k = 3$: the prime 2.** If $p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then
 $2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$.
