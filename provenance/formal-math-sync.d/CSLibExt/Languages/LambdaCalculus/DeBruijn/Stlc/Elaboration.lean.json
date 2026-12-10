@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/LambdaCalculus/DeBruijn/Stlc/Elaboration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9964725135b25ca1dddb67d6efa29fcccef75de3f0a740b89a357704ab699659", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proof refactor — deduplicate elaborate and normalizeRaw inversion proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "95bcb30d8967a958d7717807c7427a25727342ccb5500ed8983cd23fbaf4b541"}
+  ]
+}
