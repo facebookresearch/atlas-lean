@@ -89,6 +89,38 @@ private theorem interpolationPoly_mem_lifts_of_erase (f : ℤ → ℤ) (S : Fins
   change _ + C (c : ℚ) * _ = _
   rw [hmap, hc, ← interpolationPoly_sub_erase f S ha, sub_add_cancel]
 
+/-- For distinct `a, b ∈ S`, put `Y = (S \ {a}) \ {b}`. Then `a ∉ Y`, `b ∉ Y`,
+`insert a Y = S \ {b}`, `insert b Y = S \ {a}`, `insert a (insert b Y) = S`, and
+`|S| - 1 = |Y| + 1`. -/
+private theorem erase_erase_decomp (S : Finset ℤ) {a b : ℤ} (hab : a ≠ b) (ha : a ∈ S)
+    (hb : b ∈ S) :
+    a ∉ (S.erase a).erase b ∧ b ∉ (S.erase a).erase b ∧
+      insert a ((S.erase a).erase b) = S.erase b ∧ insert b ((S.erase a).erase b) = S.erase a ∧
+      insert a (insert b ((S.erase a).erase b)) = S ∧
+      S.card - 1 = ((S.erase a).erase b).card + 1 := by
+  have hb' : b ∈ S.erase a := Finset.mem_erase.mpr ⟨Ne.symm hab, hb⟩
+  have hBa : insert b ((S.erase a).erase b) = S.erase a := Finset.insert_erase hb'
+  refine ⟨by simp, by simp, ?_, hBa, by rw [hBa, Finset.insert_erase ha], ?_⟩
+  · rw [Finset.erase_right_comm, Finset.insert_erase (Finset.mem_erase.mpr ⟨hab, ha⟩)]
+  · have h₁ := Finset.card_erase_of_mem ha
+    have h₂ := Finset.card_erase_of_mem hb'
+    have hpos := Finset.card_pos.mpr ⟨b, hb'⟩
+    omega
+
+/-- The coefficient of $x^{|Y|}$ in the exchange formula: for $u, v \notin Y$, the coefficient of
+$x^{|Y|}$ in $f_{Y \cup \{u\}}$ equals the coefficient of $x^{|Y|}$ in $f_{Y \cup \{v\}}$ plus
+$u - v$ times the coefficient of $x^{|Y|+1}$ in $f_{Y \cup \{u, v\}}$. -/
+private theorem coeff_interpolationPoly_exchange (f : ℤ → ℤ) (Y : Finset ℤ) {u v : ℤ}
+    (hu : u ∉ Y) (hv : v ∉ Y) :
+    (interpolationPoly (insert u Y) f).coeff Y.card =
+      (interpolationPoly (insert v Y) f).coeff Y.card +
+        (interpolationPoly (insert u (insert v Y)) f).coeff (Y.card + 1) * ((u : ℚ) - v) := by
+  have hN : (∏ z ∈ Y, (Polynomial.X - C (z : ℚ))).coeff Y.card = 1 := by
+    simpa only [← Lagrange.nodal_eq, Lagrange.natDegree_nodal] using
+      (Lagrange.nodal_monic (s := Y) (v := fun z : ℤ ↦ (z : ℚ))).coeff_natDegree
+  simpa only [coeff_add, coeff_C_mul, hN, mul_one] using
+    congrArg (fun p : ℚ[X] ↦ p.coeff Y.card) (interpolationPoly_exchange Y hu hv f)
+
 @[expose] public section
 
 /-- **Denominator of the top coefficient on a circuit.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and
@@ -119,28 +151,10 @@ public theorem circuit_coeff_den (f : ℤ → ℤ) (X : Finset ℤ)
   · intro a ha b hb
     by_cases hab : a = b
     · simp [hab]
-    let S := (X.erase a).erase b
-    have hb' : b ∈ X.erase a := Finset.mem_erase.mpr ⟨Ne.symm hab, hb⟩
-    have hSa : a ∉ S := by simp [S]
-    have hSb : b ∉ S := by simp [S]
-    have hBa : insert b S = X.erase a := Finset.insert_erase hb'
-    have hAB : insert a (insert b S) = X := by rw [hBa, Finset.insert_erase ha]
-    have hAa : insert a S = X.erase b := by
-      dsimp [S]
-      rw [Finset.erase_right_comm, Finset.insert_erase (Finset.mem_erase.mpr ⟨hab, ha⟩)]
-    have hcard : S.card + 1 = X.card - 1 := by
-      have h₁ := Finset.card_erase_of_mem ha
-      have h₂ := Finset.card_erase_of_mem hb'
-      have hpos := Finset.card_pos.mpr ⟨b, hb'⟩
-      dsimp [S]
-      omega
-    have hex := interpolationPoly_exchange S hSa hSb f
-    rw [hAB, hAa, hBa, hcard] at hex
-    have hN : (∏ z ∈ S, (Polynomial.X - C (z : ℚ))).coeff S.card = 1 := by
-      simpa only [← Lagrange.nodal_eq, Lagrange.natDegree_nodal] using
-        (Lagrange.nodal_monic (s := S) (v := fun z : ℤ => (z : ℚ))).coeff_natDegree
-    have hcoeff := congrArg (fun p : ℚ[X] => p.coeff S.card) hex
-    rw [coeff_add, coeff_C_mul, hN, mul_one] at hcoeff
+    obtain ⟨hSa, hSb, hAa, hBa, hAB, hcard⟩ := erase_erase_decomp X hab ha hb
+    set S := (X.erase a).erase b
+    have hcoeff := coeff_interpolationPoly_exchange f S hSa hSb
+    rw [hAB, hAa, hBa, ← hcard] at hcoeff
     obtain ⟨u, hu⟩ := (lifts_iff_coeff_lifts _).mp (hmin b hb) S.card
     obtain ⟨v, hv⟩ := (lifts_iff_coeff_lifts _).mp (hmin a ha) S.card
     change (u : ℚ) = _ at hu
@@ -174,22 +188,13 @@ private theorem topCoeff_integral_of_replacement (f : ℤ → ℤ) (Y : Finset �
     (hAw : interpolationPoly (insert a (insert w Y)) f ∈ Polynomial.lifts (Int.castRingHom ℚ))
     (hBw : interpolationPoly (insert b (insert w Y)) f ∈ Polynomial.lifts (Int.castRingHom ℚ)) :
     ∃ c : ℤ, (c : ℚ) = (interpolationPoly (insert a (insert b Y)) f).coeff (Y.card + 1) := by
-  have hN : (∏ z ∈ Y, (Polynomial.X - C (z : ℚ))).coeff Y.card = 1 := by
-    simpa only [← Lagrange.nodal_eq, Lagrange.natDegree_nodal] using
-      (Lagrange.nodal_monic (s := Y) (v := fun z : ℤ ↦ (z : ℚ))).coeff_natDegree
-  have exchange {u v : ℤ} (hu : u ∉ Y) (hv : v ∉ Y) :
-      (interpolationPoly (insert u Y) f).coeff Y.card =
-        (interpolationPoly (insert v Y) f).coeff Y.card +
-          (interpolationPoly (insert u (insert v Y)) f).coeff (Y.card + 1) * ((u : ℚ) - v) := by
-    simpa only [coeff_add, coeff_C_mul, hN, mul_one] using
-      congrArg (fun p : ℚ[X] ↦ p.coeff Y.card) (interpolationPoly_exchange Y hu hv f)
   obtain ⟨s, hs⟩ := (lifts_iff_coeff_lifts _).mp hAw (Y.card + 1)
   obtain ⟨t, ht⟩ := (lifts_iff_coeff_lifts _).mp hBw (Y.card + 1)
   change (s : ℚ) = _ at hs
   change (t : ℚ) = _ at ht
-  have hAB := exchange ha hb
-  have hAW := exchange ha hw
-  have hBW := exchange hb hw
+  have hAB := coeff_interpolationPoly_exchange f Y ha hb
+  have hAW := coeff_interpolationPoly_exchange f Y ha hw
+  have hBW := coeff_interpolationPoly_exchange f Y hb hw
   have hwq : (w : ℚ) = a + ((b : ℚ) - a) * m := by exact_mod_cast hm
   rw [← hs, hwq] at hAW
   rw [← ht, hwq] at hBW
@@ -250,23 +255,12 @@ public theorem lip_union_of_infinite_progression_intersections {U V : Set ℤ} (
         (support a)
       have hReplaceB := ih (insert w (S.erase b)) (smaller hbS (fun h ↦ hbU h.1) Finset.Subset.rfl)
         (support b)
-      let Y := (S.erase a).erase b
-      have haY : a ∉ Y := by simp [Y]
-      have hbY : b ∉ Y := by simp [Y]
+      obtain ⟨haY, hbY, hYa, hYb, hS_eq, hcard⟩ := erase_erase_decomp S hab haS hbS
+      set Y := (S.erase a).erase b
       have hwY : w ∉ Y := fun h ↦ hwS (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))
-      have hYa : insert a Y = S.erase b := by
-        dsimp only [Y]
-        rw [Finset.erase_right_comm, Finset.insert_erase (Finset.mem_erase.mpr ⟨hab, haS⟩)]
-      have hYb : insert b Y = S.erase a :=
-        Finset.insert_erase (Finset.mem_erase.mpr ⟨hab.symm, hbS⟩)
-      have hS_eq : insert a (insert b Y) = S := by rw [hYb, Finset.insert_erase haS]
       rw [← hYa, Finset.insert_comm] at hReplaceB
       rw [← hYb, Finset.insert_comm] at hReplaceA
       obtain ⟨c, hc⟩ := topCoeff_integral_of_replacement f Y haY hbY hwY hab hm hReplaceB hReplaceA
-      have hcard : S.card - 1 = Y.card + 1 := by
-        rw [← hS_eq, Finset.card_insert_of_notMem (by simp [hab, haY]),
-          Finset.card_insert_of_notMem hbY]
-        omega
       rw [hS_eq] at hc
       exact interpolationPoly_mem_lifts_of_erase f S haS hErase (by simpa only [hcard] using hc)
   rw [mem_lipSubring_iff]
