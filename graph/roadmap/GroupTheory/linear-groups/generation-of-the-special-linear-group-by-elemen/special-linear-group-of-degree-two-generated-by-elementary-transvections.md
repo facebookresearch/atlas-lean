@@ -8,6 +8,4 @@ $\mathrm{SL}_2(F)$.
 ## Sources
 
 - K. Conrad, *Simplicity of $\mathrm{PSL}_n(F)$*, expository note,
-  <https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf>: §3, Theorem 3.3 and its proof,
-  p. 4 ("every element of $\mathrm{SL}_2(F)$ is the product of at most 4 elements of the form
-  $\begin{pmatrix} 1 & * \\ 0 & 1 \end{pmatrix}$ or $\begin{pmatrix} 1 & 0 \\ * & 1 \end{pmatrix}$").
+  <https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf>: §3, Theorem 3.3, p. 4.
