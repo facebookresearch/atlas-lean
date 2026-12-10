@@ -25,14 +25,12 @@ $$
 A formula is satisfiable if it holds at some world of some such model **with initially empty
 memory**. Remembering a world does not move the evaluation to another world.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kripke model](../kripke-semantics/kripke-model.md)
 - [Satisfaction in a Kripke model](../kripke-semantics/satisfies.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
