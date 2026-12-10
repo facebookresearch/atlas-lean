@@ -1,6 +1,8 @@
 # Cost-constrained double-cut-and-join scenarios
 
-- [Minimum-cost parsimonious 2-break scenarios](minimum-cost-parsimonious-2-break-scenarios.md)
+- [Minimum length of a 2-break scenario](minimum-length-of-a-2-break-scenario.md)
+- [Minimum parsimonious cost splits over MACDs](minimum-parsimonious-cost-splits-over-macds.md)
+- [Cost of a simple cycle via its Eulerian circles](cost-of-a-simple-cycle-via-its-eulerian-circles.md)
 - [Intermediate genomes under double-cut-and-join](genome-rearrangements-intermediate-genomes/README.md)
 - [Circular breakpoint graph of two genomes](breakpoint-graph.md)
 - [Non-crossing chords in the circular breakpoint graph](noncrossing-chords.md)
