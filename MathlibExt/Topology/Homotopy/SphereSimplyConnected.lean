@@ -183,6 +183,33 @@ private theorem pathToSource_map_val {v : Metric.sphere (0 : E) 1} {x y : Metric
   ext s
   rfl
 
+/-- Two paths in the unit sphere with the same endpoints are homotopic if neither of them passes
+through the point `v`: the sphere with `v` removed is simply connected. -/
+private theorem homotopic_of_forall_ne {x y : Metric.sphere (0 : E) 1}
+    (v : Metric.sphere (0 : E) 1) (γ₁ γ₂ : Path x y) (h₁ : ∀ s, γ₁ s ≠ v)
+    (h₂ : ∀ s, γ₂ s ≠ v) : γ₁.Homotopic γ₂ := by
+  have : SimplyConnectedSpace (stereographic (norm_eq_of_mem_sphere v)).source :=
+    simplyConnectedSpace_stereographic_source v
+  have hmem : ∀ z : Metric.sphere (0 : E) 1, z ≠ v →
+      z ∈ (stereographic (norm_eq_of_mem_sphere v)).source := by
+    intro z hz
+    rw [stereographic_source]
+    exact Set.mem_compl_singleton_iff.mpr hz
+  have hom := SimplyConnectedSpace.paths_homotopic
+    (pathToSource γ₁ fun s => hmem _ (h₁ s)) (pathToSource γ₂ fun s => hmem _ (h₂ s))
+  have hmapped := hom.map ⟨Subtype.val, continuous_subtype_val⟩
+  rwa [pathToSource_map_val, pathToSource_map_val] at hmapped
+
+/-- If `x` has norm one, then a point `y` at distance less than one from `x` is not `-x`. -/
+private theorem ne_neg_of_dist_lt_one {x y : E} (hx : ‖x‖ = 1) (h : dist y x < 1) : y ≠ -x := by
+  rintro rfl
+  have hdist2 : dist (-x) x = 2 := by
+    have e : -x - x = (-2 : ℝ) • x := by module
+    rw [dist_eq_norm, e, norm_smul, hx, Real.norm_eq_abs]
+    norm_num
+  rw [hdist2] at h
+  linarith
+
 /-- A piece of a path in the unit sphere that stays at distance less than one from its starting
 point is homotopic, relative to its endpoints, to the chord path between its endpoints: both
 paths avoid the antipode of the starting point. -/
@@ -197,51 +224,20 @@ private theorem subpath_homotopic_chordPath {x y : Metric.sphere (0 : E) 1} (γ 
   set pv : Metric.sphere (0 : E) 1 := ⟨-((γ s0 : E)), by
     rw [Metric.mem_sphere, dist_eq_norm, sub_zero, norm_neg]
     exact (norm_eq_of_mem_sphere _)⟩ with hpvdef
-  have : SimplyConnectedSpace (stereographic (norm_eq_of_mem_sphere pv)).source :=
-    simplyConnectedSpace_stereographic_source pv
-  have hmem : ∀ z : Metric.sphere (0 : E) 1, (z : E) ≠ -((γ s0 : E)) →
-      z ∈ (stereographic (norm_eq_of_mem_sphere pv)).source := by
-    intro z hz
-    rw [stereographic_source]
-    change z ∈ ({pv}ᶜ : Set (Metric.sphere (0 : E) 1))
-    rw [Set.mem_compl_singleton_iff]
-    intro hzeq
-    apply hz
-    have hval := congrArg Subtype.val hzeq
-    exact hval
-  have hdist2 : dist (-((γ s0 : E))) ((γ s0 : E)) = 2 := by
-    have e : -((γ s0 : E)) - (γ s0 : E) = (-2 : ℝ) • (γ s0 : E) := by
-      module
-    rw [dist_eq_norm, e, norm_smul, (norm_eq_of_mem_sphere _), Real.norm_eq_abs]
-    norm_num
-  have hmem_sub : ∀ s, γ.subpath s0 s1 s ∈
-      (stereographic (norm_eq_of_mem_sphere pv)).source := by
-    intro s
-    apply hmem
-    have hpt : γ.subpath s0 s1 s ∈ Set.range (γ.subpath s0 s1) := ⟨s, rfl⟩
+  have hne : ∀ z : Metric.sphere (0 : E) 1, (z : E) ≠ -((γ s0 : E)) → z ≠ pv :=
+    fun z hz hzeq => hz (congrArg Subtype.val hzeq)
+  refine homotopic_of_forall_ne pv (γ.subpath s0 s1) (chordPath hanti)
+    (fun s => hne _ ?_) (fun s => hne _ ?_)
+  · have hpt : γ.subpath s0 s1 s ∈ Set.range (γ.subpath s0 s1) := ⟨s, rfl⟩
     rw [Path.range_subpath] at hpt
     obtain ⟨u, hu, hval⟩ := hpt
     rw [Set.uIcc_of_le hle] at hu
-    have hdu := hdiam u hu.1 hu.2
-    intro hcontra
-    rw [← hval] at hcontra
-    have hvalE : ((γ u : E)) = -((γ s0 : E)) := hcontra
-    rw [hvalE] at hdu
-    rw [hdist2] at hdu
-    linarith
-  have hmem_chord : ∀ s, chordPath hanti s ∈
-      (stereographic (norm_eq_of_mem_sphere pv)).source := by
-    intro s
-    apply hmem
-    intro hcontra
+    rw [← hval]
+    exact ne_neg_of_dist_lt_one hp0 (hdiam u hu.1 hu.2)
+  · intro hcontra
     have hpos := inner_chordPath_pos hanti hd s
     rw [hcontra, inner_neg_left, real_inner_self_eq_norm_sq, (norm_eq_of_mem_sphere _)] at hpos
     norm_num at hpos
-  have hom := SimplyConnectedSpace.paths_homotopic
-    (pathToSource (γ.subpath s0 s1) hmem_sub)
-    (pathToSource (chordPath hanti) hmem_chord)
-  have hmapped := hom.map ⟨Subtype.val, continuous_subtype_val⟩
-  rwa [pathToSource_map_val, pathToSource_map_val] at hmapped
 
 omit [InnerProductSpace ℝ E] in
 /-- Every point visited by `Path.concat p F` is the start point `p 0` or is visited by one of the
@@ -375,20 +371,11 @@ private theorem loop_homotopic_refl (hE : 2 < Module.rank ℝ E)
       exact lt_of_le_of_lt hdiff hNδ
     exact hδprop hdistI
   -- On each piece the endpoints are not antipodal, and the piece is homotopic to a chord.
-  have hanti : ∀ k : Fin N, ((γ (t k.succ) : E)) ≠ -((γ (t k.castSucc) : E)) := by
-    intro k hzero
-    have hd := hdiam k (t k.succ) (htle k) le_rfl
-    rw [hzero] at hd
-    have hdist2 : dist (-((γ (t k.castSucc) : E))) ((γ (t k.castSucc) : E)) = 2 := by
-      have e : -((γ (t k.castSucc) : E)) - (γ (t k.castSucc) : E) =
-          (-2 : ℝ) • (γ (t k.castSucc) : E) := by module
-      rw [dist_eq_norm, e, norm_smul, (norm_eq_of_mem_sphere _), Real.norm_eq_abs]
-      norm_num
-    rw [hdist2] at hd
-    linarith
   have hdlast : ∀ k : Fin N,
       dist ((γ (t k.succ) : E)) ((γ (t k.castSucc) : E)) < 1 :=
     fun k => hdiam k (t k.succ) (htle k) le_rfl
+  have hanti : ∀ k : Fin N, ((γ (t k.succ) : E)) ≠ -((γ (t k.castSucc) : E)) :=
+    fun k => ne_neg_of_dist_lt_one (norm_eq_of_mem_sphere _) (hdlast k)
   have hseg : ∀ k : Fin N,
       (γ.subpath (t k.castSucc) (t k.succ)).Homotopic
         (chordPath (hanti k)) :=
@@ -498,20 +485,7 @@ private theorem loop_homotopic_refl (hE : 2 < Module.rank ℝ E)
     rw [hvEq]
     exact Submodule.subset_span (Set.mem_insert _ _)
   -- In the sphere with `v` removed, which is simply connected, the chord loop is trivial.
-  have : SimplyConnectedSpace (stereographic (norm_eq_of_mem_sphere v)).source :=
-    simplyConnectedSpace_stereographic_source v
-  have hΓmem : ∀ s : I, Γb s ∈
-      (stereographic (norm_eq_of_mem_sphere v)).source := by
-    intro s
-    rw [stereographic_source]
-    change Γb s ∈ ({v}ᶜ : Set (Metric.sphere (0 : E) 1))
-    rw [Set.mem_compl_singleton_iff]
-    exact hmiss s
-  have hom := SimplyConnectedSpace.paths_homotopic (pathToSource Γb hΓmem)
-    (Path.refl _)
-  have hmapped := hom.map ⟨Subtype.val, continuous_subtype_val⟩
-  rw [pathToSource_map_val] at hmapped
-  exact hγΓb.trans hmapped
+  exact hγΓb.trans (homotopic_of_forall_ne v Γb (Path.refl b) hmiss fun _ => hbv)
 
 /-- Let `E` be a real inner product space whose dimension `Module.rank ℝ E` is greater than two,
 possibly infinite. Then the unit sphere of `E` is simply connected. -/
