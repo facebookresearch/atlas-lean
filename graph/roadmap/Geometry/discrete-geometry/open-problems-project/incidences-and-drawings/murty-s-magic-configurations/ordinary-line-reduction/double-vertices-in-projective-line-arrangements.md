@@ -29,3 +29,4 @@ The coefficient of $V_4$ is $1$, those of $V_6$ and $F_3$ are zero, and all the 
 ## Sources
 
 - L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §4, (4.10)–(4.11), (4.20)–(4.22) and (4.3) (p. 214), and (4.4) (p. 215).
+- S. Felsner, [*Geometric Graphs and Arrangements*](https://page.math.tu-berlin.de/~felsner/Buch/gga-book.pdf), Vieweg, 2004 (author's copy), §5.2 (p. 73), the calculation of $Y=3$ after Proposition 5.3.
