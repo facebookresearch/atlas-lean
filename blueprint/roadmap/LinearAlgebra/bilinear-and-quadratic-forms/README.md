@@ -2,6 +2,7 @@
 
 Bilinear and quadratic forms on vector spaces and modules: rank, orthogonal sums, inertia and congruence, and lattices with their duals and neighbours.
 
+- [Clifford algebras, spin geometry, and geometric algebra](clifford-algebras-and-spin-geometry/README.md)
 - [Dual lattices](dual-lattices/README.md)
 - [Isometries of quadratic forms](isometries-of-quadratic-forms/README.md)
 - [Isotropic quadratic forms over a field](isotropic-quadratic-forms-over-a-field/README.md)

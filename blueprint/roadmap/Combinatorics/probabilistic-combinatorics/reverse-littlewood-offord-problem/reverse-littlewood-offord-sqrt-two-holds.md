@@ -1,4 +1,4 @@
-# Erdős Problem 395 holds: the reverse Littlewood–Offord bound
+# The reverse Littlewood–Offord form of Erdős Problem 395, as a statement
 
 There is a real constant
 $c > 0$ such that for every natural number $n \ge 1$ and all complex numbers $z_1, \dots, z_n$
@@ -12,4 +12,4 @@ $z_i$ equal to $1$ and the rest equal to the imaginary unit $\mathrm{i}$.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #395, https://www.erdosproblems.com/395 (status PROVED (LEAN)); resolution: X. He, T. Juškevičius, B. Narayanan and S. Spiro, The reverse Littlewood-Offord problem of Erdős, arXiv:2408.11034 (2024), probability ≫ 1/n, sharp (erdosproblems.com/395), https://arxiv.org/abs/2408.11034.
+- T. F. Bloom, Erdős Problems, Problem #395, https://www.erdosproblems.com/395 (listed as "proved (Lean)" in teorth/erdosproblems, data/problems.yaml at commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 7 December 2026); resolution: X. He, T. Juškevičius, B. Narayanan and S. Spiro, The reverse Littlewood-Offord problem of Erdős, arXiv:2408.11034 (2024), probability ≫ 1/n, sharp (erdosproblems.com/395), https://arxiv.org/abs/2408.11034.
