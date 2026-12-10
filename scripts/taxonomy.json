@@ -6480,6 +6480,7 @@
   "CSLibExt/Specs/Sorting": {"to": "ComputerScience/sorting-and-searching", "title": "A relational sorting contract"},
   "CSLibExt/Testing/BoundedExhaustive": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "CSLibExt/TheoryOfComputation/BinaryGrammarTermination": {"to": "TheoryOfComputation/context-free-languages", "title": "Probabilistic context-free grammars"},
+  "Domains/Biology/WordSurprisal": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "Domains/MaterialsScience/Quantities/Composition": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Arrhenius coordinates and composition percentages"},
   "Domains/OperationsResearch/FacilityLocation/FacilityLocationLP": {"to": "TheoryOfComputation/np-completeness/set-systems-and-location", "title": "Facility location"},
   "Mathlib/Algebra/AddConstMap": {"to": "Algebra/algebraic-identities", "title": "Maps intertwining translations"},
