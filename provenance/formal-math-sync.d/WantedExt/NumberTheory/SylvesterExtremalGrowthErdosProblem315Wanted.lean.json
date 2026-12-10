@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SylvesterExtremalGrowthErdosProblem315Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5d1566b756ced9bc764a3190ab4d21317093db55e8d12eadead2b2d9db22d779", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a3d3b2c8e0ff616d3f7c4abdf63905739420116d56fcce1702ae76ed56368785"}
-  ]
-}
