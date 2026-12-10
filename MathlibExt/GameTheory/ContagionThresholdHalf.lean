@@ -47,7 +47,9 @@ progressive dynamics.
 * **The two dynamics.** Adoption as a best response is monotone in the adopters, so after `n`
   rounds the best-response adopters are among the progressive adopters
   (`bestResponseAfter_subset_adoptersAfter`), and a set contagious under the best-response
-  dynamics is contagious under the progressive dynamics.
+  dynamics is contagious under the progressive dynamics. Kleinberg's Theorem 2.1 states more:
+  a finite set contagious under one of the two dynamics exists exactly when one contagious under
+  the other exists. Only the inclusion is used here.
 
 ## References
 
@@ -277,21 +279,22 @@ adopters is contagious when every vertex eventually adopts the new behavior perm
 contagion threshold is the supremum of the $q \in [0, 1]$ for which some finite set is contagious
 under the progressive dynamics.
 
-Source's version: the source considers graphs whose set of nodes is countably infinite and whose
-nodes have finitely many neighbors, and thresholds $0 < q < 1$. Its contagion threshold is defined
-with the best-response dynamics; Theorem 2.1 states that a finite set contagious under one of the
-two dynamics exists exactly when one contagious under the other exists, and Theorem 2.2 states that
-the contagion threshold of every such graph is at most $1/2$. Its proof shows that for $q > 1/2$ no
-finite set is contagious under the progressive dynamics, as the number of edges leaving the
-adopters drops at every step at which the adopters grow; it takes the adopters to stay finite,
-which uses that no node is isolated, a hypothesis the source's statement omits. The statement for
-every infinite set of vertices and every $q > 1/2$ is derived here.
+Source's version: the source defines the contagion threshold with the best-response dynamics. Its
+proof of Theorem 2.2 shows that for $q > 1/2$ no finite set is contagious under the progressive
+dynamics, as the number of edges leaving the adopters drops at every step at which the adopters
+grow, and carries the bound to the best-response dynamics through its Theorem 2.1. The proof takes
+the adopters to stay finite, which uses that no node is isolated.
 
-Source: Jon Kleinberg, "Cascading Behavior in Networks: Algorithmic and Economic Issues", in
-N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
-University Press, 2007, Chapter 24, pp. 613–632 (not read); numbering of the author's version
-posted on J. Kleinberg's page at Cornell University (the version read): §2, Theorems 2.1 and 2.2.
-Stephen Morris, "Contagion", *Review of Economic Studies* 67(1) (2000), 57–78 (not read). -/
+Source: derived here, for Theorem 2.2 of Jon Kleinberg, "Cascading Behavior in Networks: Algorithmic
+and Economic Issues", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
+*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 24, pp. 613–632 (not read);
+numbering of the author's version posted on J. Kleinberg's page at Cornell University (the version
+read): §2, Theorems 2.1 and 2.2, which is stated there for countably infinite, locally finite graphs
+and $0 < q < 1$, with the threshold defined by the best-response dynamics and no hypothesis on
+isolated nodes.
+
+Source: Stephen Morris, "Contagion", *Review of Economic Studies* 67(1) (2000), 57–78 (not read),
+to which Kleinberg's chapter credits its Theorems 2.1 and 2.2. -/
 theorem contagionThreshold_le_half [Infinite V] (hiso : ∀ v, ¬G.IsIsolated v) :
     (∀ q : ℝ, 1 / 2 < q → ∀ S : Finset V,
       ¬IsContagious G q (S : Set V) ∧ ¬IsBestResponseContagious G q (S : Set V)) ∧
