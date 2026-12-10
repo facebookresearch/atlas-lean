@@ -33,6 +33,8 @@ Every group of order $4q$ is isomorphic to one of the groups listed for its case
 - [The automorphism group of a cyclic group of order n is the unit group of Z/nZ](../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphisms-of-a-cyclic-group.md), for $\operatorname{Aut}(C_q) \cong (\mathbb{Z}/q\mathbb{Z})^\times$
 - [Compatible isomorphisms of the factors give an isomorphism of semidirect products](../compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md), to identify semidirect products whose actions differ by an automorphism of the acting group
 - [Invariant factor decomposition of finite abelian groups](../../../abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md), for the groups of order $4$
+- [A group of order p² is abelian for a prime p](../../../finite-p-groups/basic-structure-of-finite-p-groups/a-group-of-order-p-squared-is-abelian.md), applied to the subgroup of order $4$
+- [A finite subgroup of the units of an integral domain is cyclic](../../../group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), so the units modulo $q$ are cyclic of order $q-1$ and contain an element of order $4$ exactly when $4$ divides $q-1$
 
 ## Sources
 

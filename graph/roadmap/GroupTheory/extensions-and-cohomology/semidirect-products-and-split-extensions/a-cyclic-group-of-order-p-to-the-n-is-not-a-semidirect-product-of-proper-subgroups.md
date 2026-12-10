@@ -1,6 +1,6 @@
 # A cyclic group of order pⁿ with n ≥ 2 is not a semidirect product of proper subgroups
 
-Let $p$ be a prime, let $n \ge 2$, and let $G$ be a cyclic group of order $p^n$. Then $G$ is not a semidirect product of two proper subgroups: there are no subgroups $H \ne G$ and $K \ne G$ of $G$ with $H$ normal in $G$, $HK = G$ and $H \cap K = \{1\}$.
+Let $p$ be a prime, let $n$ be an integer with $n \ge 2$, and let $G$ be a cyclic group of order $p^n$. Then $G$ is not a semidirect product of two proper subgroups: there are no subgroups $H \ne G$ and $K \ne G$ of $G$ with $H$ normal in $G$, $HK = G$ and $H \cap K = \{1\}$.
 
 ## Depends on
 
@@ -8,6 +8,7 @@ Let $p$ be a prime, let $n \ge 2$, and let $G$ be a cyclic group of order $p^n$.
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for $G$
 - [Subgroup](../../group-basics/subgroup.md), for $H$ and $K$
 - [Normal subgroup](../../group-basics/normal-subgroup.md), for the normality of $H$
+- [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the internal semidirect-product criterion being ruled out
 
 ## Proof depends on
 
