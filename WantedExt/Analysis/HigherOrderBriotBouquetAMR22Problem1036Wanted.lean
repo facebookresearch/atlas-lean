@@ -32,7 +32,7 @@ namespace MathlibExt.Analysis.HigherOrderBriotBouquetAMR22Problem1036Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 1.36 (A. Eremenko). UnsolvedMath record UM-02301036
-(`AMR-022-1036`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-1036`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'A rational function of exponentials' is read as Eremenko–Liao–Ng's class `W` (doubly periodic
 functions, rational functions, and `R(e^{az})` with `R` rational), the reading of the list's Update

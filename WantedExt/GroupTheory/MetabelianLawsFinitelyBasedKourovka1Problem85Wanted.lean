@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.MetabelianLawsFinitelyBasedKourovka1Problem85Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.85 (A. L.
-Shmel'kin). UnsolvedMath record UM-00700074 (`KOU-1.85`), dataset ulamai/UnsolvedMath v1.8.0.
+Shmel'kin). UnsolvedMath record UM-00700074 (`KOU-1.85`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A metabelian group is one whose commutator subgroup is abelian, that is, any two commutators
 commute. A finite basis of the identities of `G` is a finite set of identities of `G` from which all

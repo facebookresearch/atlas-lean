@@ -30,7 +30,7 @@ namespace MathlibExt.GraphTheory.ImplicitGraphConjectureUnsolvedMathGRAPH052Want
 Source: UnsolvedMath seed problem GRAPH-052 (Implicit Graph Conjecture); the implicit graph
 conjecture of S. Kannan, M. Naor and S. Rudich (1988) and J. P. Spinrad (2003), Conjecture 1.3 in H.
 Hatami and P. Hatami, arXiv:2111.13198. UnsolvedMath record UM-00001439 (`GRAPH-052`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Definitions follow Hatami and Hatami, Section 1. A graph family is given by its labeled members `Fₙ`
 on the vertex set `Fin n`. Hereditary: closed under the induced subgraph on any injection `Fin m →

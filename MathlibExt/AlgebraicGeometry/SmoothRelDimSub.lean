@@ -17,7 +17,7 @@ of_smoothOfRelativeDimension_of_surjective.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -80,6 +80,40 @@ private theorem exists_kaehler_equiv_prod (R S C : Type u) [CommRing R] [CommRin
     LinearMap.id hsurj
   exact ⟨(hex.splitSurjectiveEquiv hinj ⟨l, hl⟩).1⟩
 
+/-- If `algebraMap R T` is locally standard smooth of relative dimension `n` and `𝔪` is a
+maximal ideal of `T`, then `Ω[T_𝔪⁄R]` is a free `T_𝔪`-module of rank `n`, where
+`T_𝔪 = Localization.AtPrime 𝔪`. -/
+private theorem free_and_rank_kaehler_atPrime {R T : Type u} [CommRing R] [CommRing T]
+    [Algebra R T] (n : ℕ)
+    (hn : RingHom.Locally (RingHom.IsStandardSmoothOfRelativeDimension n) (algebraMap R T))
+    (𝔪 : Ideal T) [h𝔪 : 𝔪.IsMaximal] :
+    Module.Free (Localization.AtPrime 𝔪) Ω[Localization.AtPrime 𝔪⁄R] ∧
+      Module.rank (Localization.AtPrime 𝔪) Ω[Localization.AtPrime 𝔪⁄R] = n := by
+  obtain ⟨s, hs, hP⟩ := hn
+  obtain ⟨t, ht, ht𝔪⟩ : ∃ t ∈ s, t ∉ 𝔪 := by
+    by_contra hcon; push Not at hcon
+    exact h𝔪.ne_top (top_le_iff.mp (hs ▸ Ideal.span_le.mpr hcon))
+  let Tt := Localization.Away t
+  let C := Localization.AtPrime 𝔪
+  have hTt : Algebra.IsStandardSmoothOfRelativeDimension n R Tt := by
+    have hthis := hP t ht
+    rwa [← IsScalarTower.algebraMap_eq (R := R) (S := T) (A := Tt),
+      RingHom.isStandardSmoothOfRelativeDimension_algebraMap] at hthis
+  have : Algebra.IsStandardSmooth R Tt := hTt.isStandardSmooth
+  have hCt : IsUnit (algebraMap T C t) := IsLocalization.map_units C (⟨t, ht𝔪⟩ : 𝔪.primeCompl)
+  let : Algebra Tt C := (IsLocalization.Away.lift t hCt).toAlgebra
+  have : IsScalarTower T Tt C := IsScalarTower.of_algebraMap_eq fun x =>
+    (IsLocalization.Away.lift_eq t hCt x).symm
+  have : Nontrivial Tt := (algebraMap Tt C).domain_nontrivial
+  have e : Ω[C⁄R] ≃ₗ[C] C ⊗[Tt] Ω[Tt⁄R] :=
+    omegaLocEquiv (R := R) C 𝔪.primeCompl
+      ≪≫ₗ (TensorProduct.AlgebraTensorModule.cancelBaseChange T Tt C C Ω[T⁄R]).symm
+      ≪≫ₗ TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl C C)
+            (omegaLocEquiv (R := R) Tt (Submonoid.powers t)).symm
+  refine ⟨Module.Free.of_equiv e.symm, ?_⟩
+  rw [e.rank_eq, rank_baseChange_eq C Ω[Tt⁄R]]
+  exact Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential n
+
 private theorem rank_kaehler_eq_sub {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
     [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
     [Algebra.IsStandardSmooth R S] [Nontrivial T]
@@ -89,65 +123,20 @@ private theorem rank_kaehler_eq_sub {R S T : Type u} [CommRing R] [CommRing S] [
     Module.rank S Ω[S⁄R] = ((a - b : ℕ) : Cardinal) ∧ b ≤ a := by
   classical
   obtain ⟨𝔪, h𝔪⟩ := Ideal.exists_maximal T
-  obtain ⟨sb, hsb, hPb⟩ := hb
-  obtain ⟨sa, hsa, hPa⟩ := ha
-  obtain ⟨t, ht, ht𝔪⟩ : ∃ t ∈ sb, t ∉ 𝔪 := by
-    by_contra hcon; push Not at hcon
-    exact h𝔪.ne_top (top_le_iff.mp (hsb ▸ Ideal.span_le.mpr hcon))
-  obtain ⟨t', ht', ht'𝔪⟩ : ∃ t' ∈ sa, t' ∉ 𝔪 := by
-    by_contra hcon; push Not at hcon
-    exact h𝔪.ne_top (top_le_iff.mp (hsa ▸ Ideal.span_le.mpr hcon))
-  let Tb := Localization.Away t
-  let Ta := Localization.Away t'
   let C := Localization.AtPrime 𝔪
-  have hTb : Algebra.IsStandardSmoothOfRelativeDimension b S Tb := by
-    have hthis := hPb t ht
-    rwa [← IsScalarTower.algebraMap_eq (R := S) (S := T) (A := Tb),
-      RingHom.isStandardSmoothOfRelativeDimension_algebraMap] at hthis
-  have hTa : Algebra.IsStandardSmoothOfRelativeDimension a R Ta := by
-    have hthis := hPa t' ht'
-    rwa [← IsScalarTower.algebraMap_eq (R := R) (S := T) (A := Ta),
-      RingHom.isStandardSmoothOfRelativeDimension_algebraMap] at hthis
-  haveI : Algebra.IsStandardSmooth S Tb := hTb.isStandardSmooth
-  haveI : Algebra.IsStandardSmooth R Ta := hTa.isStandardSmooth
-  have hCt : IsUnit (algebraMap T C t) := IsLocalization.map_units C (⟨t, ht𝔪⟩ : 𝔪.primeCompl)
-  have hCt' : IsUnit (algebraMap T C t') := IsLocalization.map_units C (⟨t', ht'𝔪⟩ : 𝔪.primeCompl)
-  letI : Algebra Tb C := (IsLocalization.Away.lift t hCt).toAlgebra
-  haveI : IsScalarTower T Tb C := IsScalarTower.of_algebraMap_eq fun x =>
-    (IsLocalization.Away.lift_eq t hCt x).symm
-  letI : Algebra Ta C := (IsLocalization.Away.lift t' hCt').toAlgebra
-  haveI : IsScalarTower T Ta C := IsScalarTower.of_algebraMap_eq fun x =>
-    (IsLocalization.Away.lift_eq t' hCt' x).symm
-  haveI : Nontrivial Tb := (algebraMap Tb C).domain_nontrivial
-  haveI : Nontrivial Ta := (algebraMap Ta C).domain_nontrivial
+  obtain ⟨hfree, hrb⟩ := free_and_rank_kaehler_atPrime (R := S) b hb 𝔪
+  have hra : Module.rank C Ω[C⁄R] = a := (free_and_rank_kaehler_atPrime (R := R) a ha 𝔪).2
   have hTS : Algebra.Smooth S T := by
     rw [← RingHom.smooth_algebraMap, RingHom.smooth_iff_locally_isStandardSmooth]
     exact RingHom.locally_of_locally
       (fun {R' S' : Type u} [CommRing R'] [CommRing S'] (f : R' →+* S')
         (hf : RingHom.IsStandardSmoothOfRelativeDimension b f) =>
-        RingHom.IsStandardSmoothOfRelativeDimension.isStandardSmooth b f hf) ⟨sb, hsb, hPb⟩
+        RingHom.IsStandardSmoothOfRelativeDimension.isStandardSmooth b f hf) hb
   haveI : Algebra.FormallySmooth S T := hTS.formallySmooth
   haveI : Algebra.FormallySmooth T C := Algebra.FormallySmooth.of_isLocalization 𝔪.primeCompl
   haveI : Algebra.FormallySmooth S C := Algebra.FormallySmooth.comp S T C
-  have eb : Ω[C⁄S] ≃ₗ[C] C ⊗[Tb] Ω[Tb⁄S] :=
-    omegaLocEquiv (R := S) C 𝔪.primeCompl
-      ≪≫ₗ (TensorProduct.AlgebraTensorModule.cancelBaseChange T Tb C C Ω[T⁄S]).symm
-      ≪≫ₗ TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl C C)
-            (omegaLocEquiv (R := S) Tb (Submonoid.powers t)).symm
-  have ea : Ω[C⁄R] ≃ₗ[C] C ⊗[Ta] Ω[Ta⁄R] :=
-    omegaLocEquiv (R := R) C 𝔪.primeCompl
-      ≪≫ₗ (TensorProduct.AlgebraTensorModule.cancelBaseChange T Ta C C Ω[T⁄R]).symm
-      ≪≫ₗ TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl C C)
-            (omegaLocEquiv (R := R) Ta (Submonoid.powers t')).symm
-  haveI : Module.Free C Ω[C⁄S] := Module.Free.of_equiv eb.symm
   haveI : Module.Projective C Ω[C⁄S] := Module.Projective.of_free
   obtain ⟨e⟩ := exists_kaehler_equiv_prod R S C
-  have hrb : Module.rank C Ω[C⁄S] = b := by
-    rw [eb.rank_eq, rank_baseChange_eq C Ω[Tb⁄S]]
-    exact Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential b
-  have hra : Module.rank C Ω[C⁄R] = a := by
-    rw [ea.rank_eq, rank_baseChange_eq C Ω[Ta⁄R]]
-    exact Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential a
   have hsum : (a : Cardinal) = Module.rank S Ω[S⁄R] + b := by
     rw [← hra, e.rank_eq, rank_prod', rank_baseChange_eq C Ω[S⁄R], hrb]
   obtain ⟨r, hr⟩ : ∃ r : ℕ, Module.rank S Ω[S⁄R] = r := by

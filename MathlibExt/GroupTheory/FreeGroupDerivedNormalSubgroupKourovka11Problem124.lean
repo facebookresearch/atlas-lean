@@ -31,7 +31,7 @@ weights on edges of Schreier graphs to detect elements in subgroup abelianizatio
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.124 (V. E. Shpilrain). UnsolvedMath
-record UM-00700816 (`KOU-11.124`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700816 (`KOU-11.124`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The free group `F` is `FreeGroup α` on an arbitrary basis `α : Type` (any rank, as in the resolving
 paper); non-cyclic is `¬ IsCyclic`. `[R, R]` is the commutator subgroup `⁅R, R⁆`, taken in `F`.
@@ -745,9 +745,9 @@ private theorem eq_of_common_normal_derived {D H K : Subgroup G} [D.Normal]
 end Uniqueness
 
 /--
-**A non-cyclic subgroup of a free group with normal derived subgroup is normal.** Let $F$ be a
-free group on an arbitrary set of generators, and suppose that $F$ is not cyclic. Then every
-subgroup $R$ of $F$ that is not cyclic and whose derived subgroup $[R, R]$ is normal in $F$ is
+**Kourovka Problem 11.124 on free-group subgroups with normal derived subgroup, as a statement.**
+Let $F$ be a free group on an arbitrary set of generators, and suppose that $F$ is not cyclic. Then
+every subgroup $R$ of $F$ that is not cyclic and whose derived subgroup $[R, R]$ is normal in $F$ is
 itself normal in $F$.
 
 Resolved true: Tursunbaev proves that subgroups $H$, $K$ of a free group of arbitrary rank whose

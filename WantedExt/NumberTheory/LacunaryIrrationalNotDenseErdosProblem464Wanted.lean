@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.LacunaryIrrationalNotDenseErdosProblem464Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #464, https://www.erdosproblems.com/464 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006883 (`EP-464`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006883 (`EP-464`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The page says "not dense in `[0, 1]`", which would hold for every `θ` since `‖x‖ ≤ 1/2`; the target
 uses `[0, 1/2]`, the range of `‖·‖`. `‖x‖` is `|x - round x|`; the sequence has positive terms.
