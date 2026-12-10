@@ -42,7 +42,7 @@ here using the existing graph and DFA formalization.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.VertexSideStateAutomaton
+namespace Domains.Biology.ComputationalBiology.VertexSideStateAutomaton
 
 open Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (dnaComplement dnaComplement_involutive
@@ -129,7 +129,7 @@ private theorem mem_sideEdges_iff {k : ℕ} {S : List Word} {d : Dart (Fin 4)} {
     d ∈ sideEdges dnaComplement k S v σ ↔ d ∈ edges dnaComplement k S ∧ IsIncident d v σ := by
   simp only [sideEdges, Finset.mem_filter, List.mem_toFinset]
 
-/-- For DNA reads `S`, odd order `2*n+1`, and any side `a` of an observed vertex, no forced
+/-- For DNA reads `S`, odd order $2n+1$, and any side `a` of an observed vertex, no forced
 crossing leaves `a` iff `a` satisfies one of the two flanking conditions (including the
 placeholder convention). Derived here from the degree and edge definitions of Khan and Patro
 (2021), §4.2. This tests a walk step, not freshness of a vertex in a simple path. -/
@@ -170,7 +170,7 @@ def tableFlanks (t : Word → VertexState (Fin 4)) (a : Port) : Bool :=
     decide ((t u.1).side u.2 = some .multi)
   | none => false
 
-/-- For DNA reads `S`, odd order `2*n+1`, and any side `a` of an observed vertex, the one-pass
+/-- For DNA reads `S`, odd order $2n+1$, and any side `a` of an observed vertex, the one-pass
 lookup reports true exactly for the graph's two flanking conditions. Derived here by combining
 the state-table and final-state theorems for Khan and Patro (2021), §§4.2–4.3 and 4.6. -/
 theorem tableFlanks_iff {n : ℕ} {S : List Word} {a : Port}
@@ -200,7 +200,7 @@ theorem tableUpdates_perm {xs ys : List (Word × (Option (Fin 4) × Option (Fin 
   · by_cases hu : v = u <;> by_cases hw : v = w <;>
       simp_all [tableStep, Function.update_apply, Ne.symm huw]
 
-/-- In DNA reads `S` at odd order `2*n+1`, let `a` be a side of an observed vertex. Fold any
+/-- In DNA reads `S` at odd order $2n+1$, let `a` be a side of an observed vertex. Fold any
 permutation of all occurrence records from the unvisited table. There are at most four real
 edges at `a`. The resulting side state is `single b` iff its only real edge extends by `b` and
 it has no placeholder; it is `multi` iff it has a placeholder or at least two real edges. The
@@ -237,7 +237,7 @@ def IsNonbranchingWalk (k : ℕ) (S : List Word) (p : List Port) : Prop :=
   p ≠ [] ∧ (∀ a ∈ p, a.1 ∈ vertices dnaComplement k S) ∧
     p.IsChain (fun a b => ForcedAcross k S (opposite a) b)
 
-/-- For DNA reads `S` at odd order `2*n+1` and an observed vertex `v`, neither side of `v`
+/-- For DNA reads `S` at odd order $2n+1$ and an observed vertex `v`, neither side of `v`
 is flagged by the one-pass table iff some three-vertex nonbranching walk passes through `v`,
 entering it at the front. Walks may repeat vertices. Derived here from the internal/flanking
 distinction in Khan and Patro (2021), §§3 and 4.2–4.3. -/
@@ -329,7 +329,7 @@ private theorem left_forall {k : ℕ} {S : List Word} {p : List Port} (hp : IsNo
   · intro h z hz
     exact h (opposite z) (across_symm ((walk_cons hp _).mp hz))
 
-/-- For DNA reads `S`, odd order `2*n+1` and a nonbranching walk `p`, one-vertex maximality
+/-- For DNA reads `S`, odd order $2n+1$ and a nonbranching walk `p`, one-vertex maximality
 at both ends is equivalent to the flanking conditions at the first entry side and the side
 opposite the last entry. This includes one-vertex walks and permits revisits. Derived here
 from Khan and Patro (2021), §§3 and 4.2. -/
@@ -348,7 +348,7 @@ theorem maximalWalk_iff_flanking {n : ℕ} {S : List Word} {p : List Port}
   exact and_congr (left_forall hp (fun _ => False))
     (forall_congr' fun z => not_congr (walk_snoc hp z))
 
-/-- For DNA reads `S`, odd order `2*n+1` and any nonbranching walk `p`, it is maximal exactly
+/-- For DNA reads `S`, odd order $2n+1$ and any nonbranching walk `p`, it is maximal exactly
 when the one-pass DFA table flags both its outward-facing ends, including when `p` is a
 singleton. Derived here from the walk extension criterion and the DFA of Khan and Patro (2021),
 §§4.2–4.3 and 4.6. No restriction to vertex-simple walks is made. -/
@@ -424,7 +424,7 @@ private theorem readSingle {n : ℕ} {S : List Word} {a : Port} {d : Dart (Fin 4
   rw [stateTable_apply, finalState_side_eq_single_iff dnaComplement_involutive dnaComplement_ne ha]
   exact ⟨by omega, by rwa [hx, hde]⟩
 
-/-- For any DNA reads `S`, odd order `2*n+1` and word-side pairs `a,b`, the one-pass table
+/-- For any DNA reads `S`, odd order $2n+1$ and word-side pairs `a,b`, the one-pass table
 predicts a crossing from `a` to `b` iff a real observed edge joins these sides and both have
 degree one counting placeholders. No membership assumptions are needed: a singleton state
 already implies the vertex was observed. Derived here from Khan and Patro (2021), §§3, 4.2–4.6. -/
@@ -447,7 +447,7 @@ theorem tableCrosses_iff {n : ℕ} {S : List Word} {a b : Port} :
     obtain ⟨y, hy, _⟩ := readSingle (a := b) hb (mem_sideEdges_iff.mpr ⟨hd, ib⟩) gb
     exact ⟨x, y, hx, hy, by rwa [ex]⟩
 
-/-- For DNA reads `S`, odd order `2*n+1` and a vertex-simple nonbranching path `p`, `p` is
+/-- For DNA reads `S`, odd order $2n+1$ and a vertex-simple nonbranching path `p`, `p` is
 maximal as a path iff every crossing predicted by the one-pass table from either outward end
 leads to a word already in `p`. Derived here from the graph criterion and the singleton-state
 encoding of Khan and Patro (2021), §§3 and 4.2–4.6. -/
@@ -459,4 +459,4 @@ theorem maximalPath_iff_table {n : ℕ} {S : List Word} {p : List Port}
       ∀ b, TableCrosses t (opposite (p.getLast hp.1.1)) b → b.1 ∈ p.map Prod.fst := by
   simpa only [tableCrosses_iff] using maximalPath_iff hp
 
-end Domains.Biology.Bioinformatics.VertexSideStateAutomaton
+end Domains.Biology.ComputationalBiology.VertexSideStateAutomaton
