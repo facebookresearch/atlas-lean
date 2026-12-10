@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NarayanaSierpinski.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e55b796280feea82c5a1ad2b041397fbe8faac0324ea899fcac9f618db4f53cb", "rationale": "Move the infinitude theorem from WantedExt/NumberTheory/NarayanaSierpinskiRieselWanted.lean when proving it, retaining its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/NarayanaSierpinskiRieselWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove Franzone and Harrington's Riesel theorem using the published covering classes and share the recurrence machinery with the Sierpiński proof; its docstring drops the sentence on the parity of N_t, which the theorem does not prove. Also: proof refactor — deduplicate periodicity arguments in NarayanaSierpinski (quality pass); no statement or docstring changes."}
+  ]
+}
