@@ -579,6 +579,114 @@
     {"path": "MathlibExt/CategoryTheory/Waldhausen/Gluing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d86b1aee1d068b7741a744529b9c7bb73759923d456281fe91b5a0a1be1587eb", "rationale": "Use the already-merged WaldhausenCategoryWithoutGluing provider. The legacy class fields agree after renaming; no gluing axiom is changed.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "a87e6c27a50de73c0af089bfaf89765b0782bdbb3d36d3bba232a1ce4b57b031"},
     {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/FiniteStage.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73d707a2b5f2d88ac7a1e0a66e156361175b035e2a9ee17c28fb198cd18ade51", "rationale": "ATLAS documents the diagonal-zero and non-strict cofiber fields and makes explicit that finite stages and the actual-square pushout use the renamed WaldhausenCategoryWithoutGluing interface, not a gluing axiom.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "294f51bb79fb7bd2ae11d2fbac7e10b5141308df50b4b67891fbb1cfcf861965"},
     {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIntervalRectangle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "954dbc66c0848fb87418f48dd3155118dc33e31db40910acb5cf51cb0afb5121", "rationale": "Use the already-merged WaldhausenCategoryWithoutGluing provider. The legacy class fields agree after renaming; no gluing axiom is changed.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "1906836280ac3a114976f36924e170d274573940625e57e2dfb613a9f2d44506"},
-    {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIso.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c80df1ab74f2dbd98f7e4b43111ce835e9490e2f6953581d084bdafdfb6b213f", "rationale": "Use the identical landed WaldhausenCategoryWithoutGluing API and discharge both squares with the direct naturality equalities; Lean 4.36 rejects the unused opposite-direction branches.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "87cd917182399ea72475970c5623643f5522b65be1c1ec6caa5caae989d288f6"}
+    {"path": "MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIso.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c80df1ab74f2dbd98f7e4b43111ce835e9490e2f6953581d084bdafdfb6b213f", "rationale": "Use the identical landed WaldhausenCategoryWithoutGluing API and discharge both squares with the direct naturality equalities; Lean 4.36 rejects the unused opposite-direction branches.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "87cd917182399ea72475970c5623643f5522b65be1c1ec6caa5caae989d288f6"},
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/BarBaseFunctoriality.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "c8ff1c0c94a7f168e32172a2c6695ae8d27a017bda28ab7351fcb808f0a6389b",
+      "rationale": "Add genuinely new base-category bar maps and coefficient naturality for the public category-homology localization comparison. Reuse canonical Main bar, localization and homology owners; preserve the exact original Lean code, hypotheses, universes, notices and existing clients.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "51b22bf42ef5360963fa1053d6ce29865cac912bbf8401f372e83406a451a10a"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/Constant.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "2c0a8e65f896d9791aaf72046ad93779220126fb9ec304670f2e86508e6ce1a0",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "13e61b03b8def8c032e660351eedba4bbf635497cb204088b6b4db8cd5c38385"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/Initial.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "4032ac5b9d78430fecbe36bd94201f6e5858f5eec3f35a31dfb77fe8b18ecadf",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "ed773142fe05b8a0897ba969b4291b311bff40dc12f0c8d7b9dded8d9d57cc65"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/InitialGenerator.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "0052d402d6938628370b44ab78c913402ad231024487794a66eb5f5202e0932e",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "6a891064abb387197e490502783e031432df3ab1c15bca7fec9a622fb311bb6a"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/InitialVanishing.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "b172f56084488703f7ef7d786cea407410f64152ddff29329845c5eeb04d9a31",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "a2a9cf610bedc066764aa634dca7dcdbc0e6b3567c5a46758c17e00cdba76072"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/Localization.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "dbf88cd5305d158daf02470ae8e1484abdd922365ed87a88fbcfea0e0038c71e",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "0ec22779a1cdfad3ffb47934d063121f2741dcff6c314c0151a9cc141e85ebbb"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/LocalizationComplexNaturality.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "adfc0b3078668d54d4011380635d15fc26d6ce03e573045ea3091f2da6bda72a",
+      "rationale": "Add genuinely new base-category bar maps and coefficient naturality for the public category-homology localization comparison. Reuse canonical Main bar, localization and homology owners; preserve the exact original Lean code, hypotheses, universes, notices and existing clients.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "f4766a160bfe3fadf51f7054644117b63204388ce12c79197593d4704d7d5a07"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/LocalizationGenerator.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "1b1e855ab3e9949137374b371e4440e87fba2ade7b7d102059365edb8591e71c",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "491658b76f938f6fed50981ce31cf017ceb213ce3a504b90bbbe3f2c1f89a658"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/LocalizationHomologyNaturality.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "1852a60ee2100b76bcb3f07d3f6a9cc2ca9d3d62e527ceb1671ccad8b9e9ea32",
+      "rationale": "Add genuinely new base-category bar maps and coefficient naturality for the public category-homology localization comparison. Reuse canonical Main bar, localization and homology owners; preserve the exact original Lean code, hypotheses, universes, notices and existing clients.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "e83bbf4e76a7d13cc9a37d7430f6c7817c37610c736ac1e08f3ff4760be9fa3d"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/LocalizationObjectNaturality.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "7a66688cb5df5d3f790ff689adb2dc8e41147a39e1d3bd2c74994ef0d7086d80",
+      "rationale": "Add genuinely new base-category bar maps and coefficient naturality for the public category-homology localization comparison. Reuse canonical Main bar, localization and homology owners; preserve the exact original Lean code, hypotheses, universes, notices and existing clients.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "4ba9cd3a1815f52e35f9a059fd616116faabb763b115ef65c94f7fe8b96fb51b"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryHomology/LocalizationSimplicialNaturality.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "876efa2df5596dec55001fbeca12b8616d5e46aded630693f81a730c2fa59085",
+      "rationale": "Add genuinely new base-category bar maps and coefficient naturality for the public category-homology localization comparison. Reuse canonical Main bar, localization and homology owners; preserve the exact original Lean code, hypotheses, universes, notices and existing clients.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "eb56cae4bb41ada4d6fefb7bb4d15828d434c1a3950cacec8d120c728076f990"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/NerveData.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "f42f5cd5326ff99954d5478d52cb8af91c8657e07e07073542664bce41128aaf",
+      "rationale": "Receive the unchanged general category-homology API or client from public PR #6371 as inherited support. Preserve its exact public code, hypotheses, universes and author notices. Only the selected generic API is received; no K-theory corpus or foreign PR is changed. Public source revision a84b48df82dfc35ccde49b96e7639225be0b7725.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "f352c0688ee061d821afa5d537b9ea1f0cfe10d35d84f8ada8bec8da43ff397a"
+    }
   ]
 }
