@@ -27,6 +27,7 @@ public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSu
 public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiConsecutiveConstant
 public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfThreeCoprime
 public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreConsecutiveConstantTwoPrimes
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreWeightedZeroSum
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -178,30 +179,6 @@ public theorem_wanted jacobi_davenport_constant (n : ℕ) (hn : Odd n) (hsf : Sq
     (¬ n.Prime → (∀ p ∈ n.primeFactors, 7 ≤ p) →
       IsLeast (davenportSet n (jacobiOneSet n)) (Ω n + 1))
 
-
-open Classical in
-/-- **Weighted zero-sum criterion for the Jacobi–Legendre weights.** Let $n$ be a squarefree
-natural number all of whose prime divisors are at least $7$, let $p'$ be a prime divisor of $n$,
-let $n' = n/p'$, and let $L(n;p')$ be the set of units $x$ of $\mathbb{Z}/n\mathbb{Z}$ whose Jacobi
-symbol $\left(\frac{x}{n}\right)$ equals the Legendre symbol $\left(\frac{x}{p'}\right)$. Let
-$(x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$ such that for every prime divisor
-$p$ of $n$ at least two terms $x_i$ are not divisible by $p$. Suppose that at most one term $x_i$
-maps to a unit under the reduction map $\mathbb{Z}/n\mathbb{Z} \to \mathbb{Z}/n'\mathbb{Z}$, or
-that for some prime divisor $p$ of $n'$ at least three terms $x_i$ are not divisible by $p$. Then
-there are weights $a_1, \dots, a_k \in L(n;p')$ with $a_1 x_1 + \dots + a_k x_k = 0$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 32
-(`jis-2024-24.1.7-lem-32`). -/
-public theorem_wanted jacobi_eq_legendre_weighted_zero_sum (n p' k : ℕ) (hsf : Squarefree n)
-    (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hp' : p' ∈ n.primeFactors) (x : Fin k → ZMod n)
-    (h2 : ∀ p ∈ n.primeFactors, 2 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card)
-    (hcase : (Finset.univ.filter fun i =>
-        IsUnit (ZMod.castHom (Nat.div_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hp'))
-          (ZMod (n / p')) (x i))).card ≤ 1 ∨
-      ∃ p ∈ (n / p').primeFactors,
-        3 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card) :
-    IsWeightedZeroSum n k (jacobiEqSet n p') x
 
 /-- **Consecutive constant of the Jacobi–Legendre weights.** For a
 natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
