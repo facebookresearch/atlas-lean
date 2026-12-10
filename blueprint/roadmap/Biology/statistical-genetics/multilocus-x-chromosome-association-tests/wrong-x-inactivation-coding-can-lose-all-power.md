@@ -32,6 +32,13 @@ None.
 
 The theorem compares noncentral $\chi^2_1$ tails. A threshold placed between the two noncentrality parameters makes one test reject with probability tending to one and the other with probability tending to zero.
 
+## Remarks
+
+The source's Lemma 1 and the sentence that follows it (Section 4.1):
+
+- "Let $W_{A}$ be the test statistic for testing $\beta_{A}=0$ following $\chi^{2}(1)$ distribution under $H_{0}$. Then under $H_{1}$, it will follow non-central chi-squared distribution with non-centrality parameter $ncp_{A,I}$ and $ncp_{A,N}$ under XCI and no XCI genotype codings respectively, where $ncp_{A,N}<ncp_{A,I}$ and both ncps $\propto\beta_{A}^{2}$."
+- "For $k=1$ variant, $ncp\propto\beta_{A}^{2}$, and we let $ncp_{A}=c_{1}\beta_{A}^{2}$ under correctly specified XCI status, and $ncp_{A}=c_{2}\beta_{A}^{2}$ if XCI status is misspecified so that $c_{1}>c_{2}>0$."
+
 ## Sources
 
 - Ruilin Bai and Bo Chen, *X-chromosome multilocus association studies for common and rare variants*, J. Comput. Biol. (2026, published online 12 November 2026). <https://doi.org/10.1177/15578666261502459> Section 4.1, Theorem 2 (proof in Supplementary Appendix B). Locators use the numbering of the preprint arXiv:2511.18948.
