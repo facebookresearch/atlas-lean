@@ -26,9 +26,11 @@ In online convex optimization a learner plays a point `x t` of a feasible set `K
 whose step `γ / √S_t` divides by the square root of `S_t = ε + ∑_{s ≤ t} ‖g s (x s)‖²`, the sum of
 the squared subgradient norms seen so far; diagonal AdaGrad on a box takes such a step in each
 coordinate separately, with the squares of that coordinate, and clamps each coordinate to its
-interval. On a feasible set of diameter at most `D`, with `γ = D / √2`, AdaGrad-Norm has regret
-at most `√2 D √(ε + ∑_{t < T} ‖g t (x t)‖²) - (D / √2) √ε`, and diagonal AdaGrad on a box with
-sides at most `D` has regret at most `√2 D ∑_i √(ε + ∑_{t < T} g t (x t) i ²) - (D / √2) |I| √ε`.
+interval. For the regret bounds, take a nonnegative offset, a positive diameter bound, and a
+feasible starting point and comparator. On a feasible set of diameter at most `D`, with
+`γ = D / √2`, AdaGrad-Norm has regret at most `√2 D √(ε + ∑_{t < T} ‖g t (x t)‖²) - (D / √2) √ε`,
+and diagonal AdaGrad on a box with sides at most `D` has regret at most
+`√2 D ∑_i √(ε + ∑_{t < T} g t (x t) i ²) - (D / √2) |I| √ε`.
 
 ## Main definitions
 
@@ -46,14 +48,14 @@ sides at most `D` has regret at most `√2 D ∑_i √(ε + ∑_{t < T} g t (x t
 
 Rounds count from `t = 0`. A projection onto `K` is a map `proj : E → E` with values in `K` and
 `‖proj y - z‖ ≤ ‖y - z‖` for every `y` and every `z ∈ K`, as in the protocol of projected online
-gradient descent; it need not be `1`-Lipschitz. The step `γ / √S_t` is `0` when `S_t = 0`, with
-`x / 0` read as `0`; then every subgradient seen so far is `0` and the step does not move the
-point. Both theorems rest on `sum_inner_le_of_adaptive_steps`, the bound for adaptive
-projected gradient steps on given points and gradient vectors, applied to AdaGrad-Norm and to
-each coordinate of diagonal AdaGrad. Its per-round inequality is the library's
-`ogd_descent_step` for the identity map, followed by the projection inequality; the weighted
-distance differences telescope by `ogd_telescope_le`, since the weights `√S_t / (2γ)` do not
-decrease; and the sum of the `‖c t‖² / √S_t` is bounded by `Real.sum_div_sqrt_prefix_le`.
+gradient descent; it need not be `1`-Lipschitz. Division by zero is read as zero. For a nonnegative
+offset, a zero accumulator implies that every gradient seen so far is zero; the projected update
+then fixes the feasible point. Both theorems rest on `sum_inner_le_of_adaptive_steps`, the bound for
+adaptive projected gradient steps on given points and gradient vectors, applied to AdaGrad-Norm and
+to each coordinate of diagonal AdaGrad. Its per-round inequality is the library's `ogd_descent_step`
+for the identity map, followed by the projection inequality; the weighted distance differences
+telescope by `ogd_telescope_le`, since the weights `√S_t / (2γ)` do not decrease; and the sum of the
+`‖c t‖² / √S_t` is bounded by `Real.sum_div_sqrt_prefix_le`.
 
 ## References
 
@@ -85,12 +87,13 @@ section Steps
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
--- The bound for adaptive projected gradient steps on given points `x t` and gradient vectors
--- `c t`: if every point is within distance `D` of `u` and each step is at least as close to `u`
--- as the gradient step `x t - (γ / √S_t) • c t` it projects, with `S_t = ε + ∑_{s ≤ t} ‖c s‖²`,
--- then `∑_{t < T} ⟪c t, x t - u⟫ ≤ (D² / (2γ) + γ) √(ε + ∑_{t < T} ‖c t‖²) - γ √ε`. Orabona's
--- Section 4.2.1 gives the bound `D² / (2 η_T) + (1/2) ∑_t η_t ‖g_t‖²` for nonincreasing steps and
--- its value for the steps (4.3), equation (4.4).
+-- The bound for adaptive projected gradient steps on given points `x t` and gradient vectors `c t`:
+-- if the scale is positive, the offset is nonnegative, every point is within distance `D` of `u`
+-- and each step is at least as close to `u` as the gradient step `x t - (γ / √S_t) • c t` it
+-- projects, with `S_t = ε + ∑_{s ≤ t} ‖c s‖²`, then
+-- `∑_{t < T} ⟪c t, x t - u⟫ ≤ (D² / (2γ) + γ) √(ε + ∑_{t < T} ‖c t‖²) - γ √ε`. Orabona's Section
+-- 4.2.1 gives the bound `D² / (2 η_T) + (1/2) ∑_t η_t ‖g_t‖²` for nonincreasing steps and its value
+-- for the steps (4.3), equation (4.4).
 theorem sum_inner_le_of_adaptive_steps (x c : ℕ → E) (u : E) {γ ε D : ℝ} (hγ : 0 < γ)
     (hε : 0 ≤ ε) (hD : ∀ t, ‖x t - u‖ ≤ D)
     (hstep : ∀ t, ‖x (t + 1) - u‖ ≤
@@ -180,22 +183,22 @@ noncomputable def adagradNormState (proj : E → E) (g : ℕ → E → E) (γ ε
     let A := p.2 + ‖g t p.1‖ ^ 2
     (proj (p.1 - (γ / √(ε + A)) • g t p.1), A)
 
-/-- **AdaGrad-Norm.** For a map `proj : E → E`, subgradient maps `g t : E → E`, a step scale `γ`,
-an offset `ε` and a starting point `x0`, the iterates of AdaGrad-Norm are `x 0 = x0` and
-`x (t + 1) = proj (x t - (γ / √S_t) • g t (x t))`, where
-`S_t = ε + ∑_{s ≤ t} ‖g s (x s)‖²` is the offset plus the squared norms of the subgradients
-observed up to round `t`; the step is `0` when `S_t ≤ 0`, with `x / 0` and the square root of a
-negative number read as `0`. This is projected online gradient descent with the adaptive steps
-`η_t = γ / √S_t`.
+/-- **Projected AdaGrad-Norm iterates.** Let $E$ be a real inner product space, $P:E\to E$ a map,
+$g_t:E\to E$ a sequence of maps, $\gamma,\varepsilon$ real parameters, and $x_0\in E$ the start.
+At round $t$, write $h_t=g_t(x_t)$ and $S_t=\varepsilon+\sum_{s=0}^{t}\lVert h_s\rVert^2$.
+The next point is $x_{t+1}=P(x_t-(\gamma/\sqrt{S_t})h_t)$.
+The step size is zero when $S_t\le 0$: division by zero and the square root of a negative real
+are read as zero.
 
-Source: introduced here, for the AdaGrad-Norm of R. Ward, X. Wu and L. Bottou, "AdaGrad stepsizes:
-sharp convergence over nonconvex landscapes", Journal of Machine Learning Research 21 (2020) 1–30
-(the version read: arXiv:1806.01811v8), Section 1.1, which is stated there without a projection,
-for stochastic gradients `G(x_j)`, with the step `η / b_{j+1}` where `b_{j+1}² = b_j² + ‖G(x_j)‖²`
-and `b_0 > 0`, and for the projected online subgradient descent with the steps
-`√2 D / (2 √(∑_{i ≤ t} ‖g_i‖²))` of F. Orabona, *A Modern Introduction to Online Learning*,
-arXiv:1912.13213v10 (the version read), Section 4.2.1, Theorem 4.14, which does not update on
-rounds with a zero subgradient. -/
+Source: R. Ward, X. Wu and L. Bottou, “AdaGrad stepsizes: sharp convergence over nonconvex
+landscapes”, JMLR 21 (2020), 1–30; arXiv:1806.01811v8, §1.1. Their unprojected stochastic
+method starts from $b_0>0$ and uses $\eta/b_{j+1}$ for a scale $\eta$ and observed gradients
+$G_j$, with $b_{j+1}^2=b_j^2+\lVert G_j\rVert^2$.
+
+Source: F. Orabona, *A Modern Introduction to Online Learning*, arXiv:1912.13213v10, §4.2.1,
+Theorem 4.14. For diameter $D$, the projected method uses the zero-offset step size
+$D/(\sqrt{2}\sqrt{\sum_{s=0}^{t}\lVert h_s\rVert^2})$ in the indexing above and skips
+zero-gradient rounds. -/
 noncomputable def adagradNormIter (proj : E → E) (g : ℕ → E → E) (γ ε : ℝ) (x0 : E) (t : ℕ) :
     E :=
   (adagradNormState proj g γ ε x0 t).1
@@ -321,20 +324,19 @@ noncomputable def diagonalAdaGradState (l r : I → ℝ) (g : ℕ → (I → ℝ
     let A : I → ℝ := fun i => p.2 i + g t p.1 i ^ 2
     (fun i => max (l i) (min (r i) (p.1 i - γ * g t p.1 i / √(ε + A i))), A)
 
-/-- **Diagonal AdaGrad on a box.** For lower and upper ends `l i` and `r i` of the box
-`∏_i [l i, r i]` in `ℝ^I`, subgradient maps `g t`, a step scale `γ`, an offset `ε` and a
-starting point `x0`, the iterates of diagonal AdaGrad are `x 0 = x0` and, in each coordinate `i`,
-`x (t + 1) i = max (l i) (min (r i) (x t i - γ g t (x t) i / √S_{t,i}))`, where
-`S_{t,i} = ε + ∑_{s ≤ t} g s (x s) i ²` is the offset plus the squares of the `i`-th subgradient
-coordinates observed up to round `t`; the step is `0` when `S_{t,i} ≤ 0`, with `x / 0` and the
-square root of a negative number read as `0`. When `l i ≤ r i`, `max (l i) (min (r i) y)` clamps
-`y` to the interval `[l i, r i]`.
+/-- **Coordinatewise AdaGrad iterates on a box.** Let $I$ index the coordinates, let $l_i,r_i$
+be real endpoints, and start at $x_0\in\mathbb R^I$. For a sequence of maps
+$g_t:\mathbb R^I\to\mathbb R^I$, write $h_t=g_t(x_t)$. Let $\gamma,\varepsilon$ be real.
+Set $S_{t,i}=\varepsilon+\sum_{s=0}^{t}h_{s,i}^2$.
+The unprojected update is $y_{t,i}=x_{t,i}-\gamma h_{t,i}/\sqrt{S_{t,i}}$.
+Then $x_{t+1,i}=\max(l_i,\min(r_i,y_{t,i}))$. For $l_i\le r_i$ this clamps to $[l_i,r_i]$.
+The displacement before clamping is zero when $S_{t,i}\le 0$: division by zero and the square
+root of a negative real are read as zero.
 
-Source: introduced here, for AdaGrad for hyperrectangles of F. Orabona, *A Modern Introduction to
-Online Learning*, lecture notes, arXiv:1912.13213v10 (the version read), Section 4.2.4,
-Algorithm 4.1, which is stated there with the steps `√2 D_i / (2 √(∑_{j ≤ t} g_{j,i}²))` for the
-side lengths `D_i = b_i - a_i` of the box, and which does not update a coordinate whose subgradient
-coordinate is zero. -/
+Source: F. Orabona, *A Modern Introduction to Online Learning*, arXiv:1912.13213v10, §4.2.4,
+Algorithm 4.1. For a box with side lengths $D_i=r_i-l_i$, that algorithm uses coordinate steps
+$D_i/(\sqrt{2}\sqrt{\sum_{s=0}^{t}h_{s,i}^2})$ and skips a coordinate whose gradient is zero.
+Here the offset and common scale are parameters. -/
 noncomputable def diagonalAdaGradIter (l r : I → ℝ) (g : ℕ → (I → ℝ) → I → ℝ) (γ ε : ℝ)
     (x0 : I → ℝ) (t : ℕ) : I → ℝ :=
   (diagonalAdaGradState l r g γ ε x0 t).1
