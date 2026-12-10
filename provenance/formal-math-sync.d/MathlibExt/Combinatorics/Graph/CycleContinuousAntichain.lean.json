@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Graph/CycleContinuousAntichain.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cea8d52b42b3c311a16f1ca0134bf032d5682176077496a7792cd46c7c65af1a", "rationale": "Moved from WantedExt/GraphTheory/CycleContinuousAntichainWanted.lean when the wanted statement was proved. Declaration names and statements are preserved. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)"}
-  ]
-}
