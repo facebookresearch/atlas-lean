@@ -53,45 +53,32 @@ universe u
 
 variable {ι : Type u} [Fintype ι] [DecidableEq ι]
 
-/-- **Backward chain.** For a vector `π` on a type `ι` and a real matrix `P` on `ι`, the matrix
+/-- **Backward chain.** For a real vector $\pi$ and a real matrix $P$ on the same index set, define
+$R_{ij}=\pi_jP_{ji}/\pi_i$. Division by zero is zero, so row $i$ is zero when $\pi_i=0$.
 
-`P^b s s' = π s' * P s' s / π s`,
-
-with `x / 0` read as `0`, so the row of a state `s` with `π s = 0` is zero.
-
-Source: introduced here, for the backward transition matrix of J. Keck, C. Barry, C. F. Doeller and
-J. Jost, PLoS Comput. Biol. 21 (2025) e1013056 (Section 4.2, Eqs. (39)–(43)), which is stated
-there for the transition matrix `P` of a finite Markov chain in its stationary distribution `π`
-(Eqs. (37) and (38)). -/
+Source: introduced here for the backward kernel of Keck, Barry, Doeller and Jost (2025), e1013056,
+§4.2, (37)–(43), for a finite chain sampled in its stationary distribution. -/
 noncomputable def timeReversal (π : ι → ℝ) (P : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun s s' => π s' * P s' s / π s
 
-/-- **Time reversal and symmetrization of a Markov chain.** Let `P` be a row-stochastic matrix on
-a finite type `ι`, and `π` a probability vector with positive entries such that `π ᵥ* P = π`;
-write `P^b` for the backward chain and `⟨x, y⟩_π = xᵀ diag(π) y`. Then:
+/-- **Time reversal and symmetrization of a Markov chain.** Let $P$ be a real row-stochastic matrix
+on a finite state space $I$, and let $\pi$ be a positive probability row vector with $\pi P=\pi$.
+Write $D=\operatorname{diag}(\pi)$, $R_{ij}=\pi_jP_{ji}/\pi_i$, and $B(x,y)=x^\top D y$.
 
-1. `P^b = diag(π)⁻¹ Pᵀ diag(π)`;
-2. for maps `X` and `Y` from a measure space to `ι` with measurable fibres and
-   `μ(X = a, Y = b) = π a * P a b` for all `a` and `b`, `μ(X = s' | Y = s) = P^b s s'`;
-3. `P^b` is row-stochastic and `π ᵥ* P^b = π`;
-4. a real matrix `A` satisfies `⟨A x, y⟩_π = ⟨x, P y⟩_π` for all `x` and `y` if and only if
-   `A = P^b`;
-5. `P^b = P` if and only if `π s * P s s' = π s' * P s' s` for all `s` and `s'`;
-6. for all real `α ≥ 0` and `β ≥ 0` with `α + β > 0`, the matrix
-   `(α / (α + β)) • P + (β / (α + β)) • P^b` is row-stochastic and fixes `π`;
-7. `S = (1 / 2) • (P + P^b)` satisfies `π s * S s s' = π s' * S s' s` for all `s` and `s'`, and
-   `⟨S x, y⟩_π = ⟨x, S y⟩_π` for all `x` and `y`.
+1. $R=D^{-1}P^\top D$.
+2. Let $X,Y$ map a measure space with measure $\mu$ into $I$, with measurable fibres and
+   $\mu(X=a,Y=b)=\pi_aP_{ab}$ for all $a,b$. Then $\mu(X=j\mid Y=i)=R_{ij}$ for all $i,j$.
+   The measure space here is in the same universe as the state space.
+3. $R$ is row-stochastic and $\pi R=\pi$.
+4. For any real matrix $A$ on $I$, $B(Ax,y)=B(x,Py)$ for all real vectors $x,y$ iff $A=R$.
+5. $R=P$ iff $\pi_iP_{ij}=\pi_jP_{ji}$ for all $i,j$.
+6. For $\alpha,\beta\ge0$ with $\alpha+\beta>0$, let $M=(\alpha P+\beta R)/(\alpha+\beta)$.
+   Then $M$ is row-stochastic and $\pi M=\pi$.
+7. With $S=(P+R)/2$, $\pi_iS_{ij}=\pi_jS_{ji}$ for all $i,j$ and $B(Sx,y)=B(x,Sy)$ for all $x,y$.
 
-The source's version: Keck, Barry, Doeller and Jost take a finite chain with a unique stationary
-distribution, write Eq. (42) as `p(S₁ = s | S₀ = s') π(s) / π(s')`, and give Eq. (19) with no
-condition on `α` and `β`.
-
-Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, "Impact of symmetry in local learning rules
-on predictive neural representations and generalization in spatial navigation", PLoS Comput. Biol.
-21 (2025) e1013056, read in its published version: Section 4.2, Eq. (43) for item 1, Eqs. (39)–(41)
-for item 2, the sentence after Eq. (43) for item 3, Eqs. (46)–(47) for item 4, Eq. (44) for
-item 5, and Eqs. (45) and (48) for item 7; Section 2.4, Eq. (19), for the matrix of item 6.
-Derived here: item 6. -/
+Source: Keck, Barry, Doeller and Jost, PLOS Comput. Biol. 21 (2025), e1013056, §4.2, (39)–(48),
+for stationary sampling. The entry convention follows (43); (42) prints the reciprocal weight ratio.
+Section 2.4, (19), gives the mixture; its stochasticity and stationarity are derived here. -/
 theorem timeReversal_symmetrization {P : Matrix ι ι ℝ} {π : ι → ℝ} (hP : P ∈ rowStochastic ℝ ι)
     (hπ : (∀ i, 0 < π i) ∧ ∑ i, π i = 1) (hstat : π ᵥ* P = π) :
     timeReversal π P = (diagonal π)⁻¹ * Pᵀ * diagonal π ∧
