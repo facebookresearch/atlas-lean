@@ -10,7 +10,7 @@ where the span for $i=1$ is zero. Thus all the matrices of $\rho(x)$ in this bas
 
 ## Remarks
 
-For the criterion involving the adjoint action, see [Engel's theorem](../../engel-theorem.md).
+For the criterion involving the adjoint action, see [Engel's theorem](engel-theorem.md).
 
 ## Depends on
 
@@ -24,6 +24,11 @@ For the criterion involving the adjoint action, see [Engel's theorem](../../enge
 
 - [Lie subalgebra](lie-subalgebra.md), for the induction over a maximal proper subalgebra
 - [Ideal of a Lie algebra](../../lie-algebra-ideal.md)
+- [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md), applied to the image inside the strictly upper triangular algebra
+
+## Expansion
+
+Attach the common fixed-vector result for a nonzero representation by nilpotent operators (Milne, Corollary 2.9, proved independently on p. 29) and nilpotence of the strictly upper triangular algebra (p. 27).
 
 ## Sources
 

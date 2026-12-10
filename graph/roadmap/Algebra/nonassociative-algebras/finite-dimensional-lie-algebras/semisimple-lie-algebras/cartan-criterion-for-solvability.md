@@ -5,19 +5,23 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 ## Depends on
 
 - [Killing form of a Lie algebra](../../killing-form.md)
-- [Solvable Lie algebra](../../solvable-lie-algebra.md)
+- [Solvable Lie algebra](../solvable-and-nilpotent-lie-algebras/solvable-lie-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
 
 ## Proof depends on
 
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the reduction to an algebraically closed field
+- [Center of a Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra-center.md), the kernel of the adjoint representation
+- [Quotient of a Lie algebra by an ideal](../solvable-and-nilpotent-lie-algebras/quotient-lie-algebra.md), for the faithful action of the quotient by the center
+- [An extension of a solvable Lie algebra by a solvable ideal is solvable](../solvable-and-nilpotent-lie-algebras/solvable-extension.md), to lift solvability from the quotient by the center
 - [Lie's theorem: a solvable Lie algebra acts by upper triangular matrices](../solvable-and-nilpotent-lie-algebras/lie-theorem-upper-triangular.md)
 - [Engel's theorem: nilpotent operators are simultaneously strictly upper triangular](../solvable-and-nilpotent-lie-algebras/engel-strictly-upper-triangular.md)
 
 ## Expansion
 
-Attach Lemma 17.1 (the trace criterion on the derived algebra against the whole algebra) and the matrix Jordan decomposition used in its proof (Etingof, pp. 85–87).
+Attach preservation and descent of solvability under scalar extension (Milne, Proposition 3.3; Etingof, p. 86), Lemma 17.1 (the trace criterion on the derived algebra against the whole algebra) and the matrix Jordan decomposition used in its proof (Etingof, pp. 85–87).
 
 ## Sources
 

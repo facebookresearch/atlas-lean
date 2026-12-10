@@ -1,6 +1,6 @@
 # An extension of a solvable Lie algebra by a solvable ideal is solvable
 
-Let $R$ be a commutative ring, $L$ a [Lie algebra](lie-algebra.md) over $R$ and $I$ an [ideal](../../lie-algebra-ideal.md) of $L$. If $I$, as a Lie algebra with the restricted bracket, and the [quotient](quotient-lie-algebra.md) $L/I$ are both [solvable](../../solvable-lie-algebra.md), then $L$ is solvable. No finiteness is assumed.
+Let $R$ be a commutative ring, $L$ a [Lie algebra](lie-algebra.md) over $R$ and $I$ an [ideal](../../lie-algebra-ideal.md) of $L$. If $I$, as a Lie algebra with the restricted bracket, and the [quotient](quotient-lie-algebra.md) $L/I$ are both [solvable](solvable-lie-algebra.md), then $L$ is solvable. No finiteness is assumed.
 
 ## Remarks
 

@@ -4,7 +4,7 @@ Let $k$ be a field of characteristic $0$, $V$ a finite-dimensional vector space 
 
 ## Depends on
 
-- [Solvable Lie algebra](../../solvable-lie-algebra.md)
+- [Solvable Lie algebra](../solvable-and-nilpotent-lie-algebras/solvable-lie-algebra.md)
 - [Lie subalgebra](../solvable-and-nilpotent-lie-algebras/lie-subalgebra.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
