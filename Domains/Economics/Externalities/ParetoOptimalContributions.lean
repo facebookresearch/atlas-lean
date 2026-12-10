@@ -75,34 +75,20 @@ private theorem sum_periodPayoff {f : ι → ℝ → ℝ} {c : ι → (ι → �
     ∑ i, periodPayoff f c q i = ∑ i, f i (∑ j, q j) - g (∑ j, q j) := by
   simp only [periodPayoff, Finset.sum_sub_distrib, hshare]
 
-/-- **Strategies that keep total contributions at the optimum cannot be Pareto-improved.** Let
-finitely many players `i` have benefit functions `f i` of the total contribution and cost
-functions `c i` of the contribution profile, and let the players share the total cost function
-`g`: `∑ i, c i q = g (∑ i, q i)` for every contribution profile `q`. Let `Q⋆` maximize the
-total period payoff `∑ i, f i Q - g Q`. After a public history `h`, every player values the play
-of a strategy profile by its weighted payoff: the sum over `r` of `w r` times its period payoff
-`f i Q - c i q` at the profile `q`, with total `Q`, played `r` periods after `h`, with weights
-`w r > 0`. Let `σ` be a strategy profile under which the total contribution is `Q⋆` in every
-period after `h`, let `τ` be any strategy profile, and let every player's weighted series under
-`σ` and under `τ` be summable, that is, absolutely convergent. If every player's weighted
-payoff under `τ` is at least its weighted payoff under `σ`, then the two are equal for every
-player.
+/-- **Pareto comparisons with common continuation weights.** Consider finitely many players.
+At a real contribution profile $q$ with total $Q=\sum_i q_i$, player $i$ earns $f_i(Q)-c_i(q)$.
+Assume $\sum_i c_i(q)=g(Q)$ for every $q$, and let $Q^\star$ maximise $\sum_i f_i(Q)-g(Q)$
+over all real totals $Q$. Fix a public history. Under each pure strategy profile, each player's
+continuation payoff sums that player's period payoffs from this history with common weights
+$w_r>0$ at offsets $r=0,1,\ldots$. Let $\sigma$ maintain total $Q^\star$ at every offset and
+let $\tau$ be any pure strategy profile. Assume every player's weighted series converges
+absolutely under both profiles. If every player gets at least as much under $\tau$ as under
+$\sigma$, then every player gets the same continuation payoff under both.
 
-Source's version: in the source, the benefit functions `f i` are increasing, zero at `0` and
-have nonincreasing marginal benefits; the total cost `g` is nonnegative, nondecreasing and zero
-at `0`, has nondecreasing marginal costs, and is shared so as to equalize marginal costs; and
-`Q⋆` maximizes the total payoff (Eq. 1). There the source argues that no strategy profile
-achieves a higher total payoff than `σ` from that period on, whether one period's payoffs or
-discounted payoffs are counted, so that any profile giving some player a different payoff gives
-some player a strictly smaller one. The theorem keeps only the full sharing of the total cost and
-the optimality of `Q⋆`; the positive weights and the convergence of the series are introduced
-here.
-
-Source: J. Heitzig, K. Lessmann and Y. Zou, "Self-enforcing strategies to deter free-riding in
-the climate change mitigation game and other repeated public good games", Proc. Natl. Acad. Sci.
-USA 108 (2011) 15739–15744 (the version read: the published version on PubMed Central,
-PMC3179122), "Framework", "The Public Good Game" (the sharing of total costs and the optimal
-total contribution, Eq. 1), and "Results", "Avoiding Renegotiations". -/
+Source: Heitzig, Lessmann and Zou, PNAS 108 (2011), 15739–15744 (published copy: PMC3179122),
+“The Public Good Game” (Eq. 1) and “Avoiding Renegotiations”. The source treats current or
+discounted payoffs under additional benefit and cost assumptions; the version with general
+common positive weights and absolutely convergent series is proved here. -/
 theorem weightedPayoff_eq_of_le_of_total_eq {f : ι → ℝ → ℝ} {c : ι → (ι → ℝ) → ℝ}
     {g : ℝ → ℝ} {QStar : ℝ} {w : ℕ → ℝ} (hshare : ∀ q : ι → ℝ, ∑ i, c i q = g (∑ i, q i))
     (hopt : ∀ Q, ∑ i, f i Q - g Q ≤ ∑ i, f i QStar - g QStar) (hw : ∀ r, 0 < w r)
