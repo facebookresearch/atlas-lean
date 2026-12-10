@@ -32902,6 +32902,7 @@
   "MathlibExt/GroupTheory/GroupVarietyShared": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
   "MathlibExt/InformationTheory/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "MathlibExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
+  "WantedExt/Analysis/ShapeRegularAffineScalingWanted": {"to": "Analysis/numerical-analysis", "title": "Higher-dimensional finite element methods"},
   "WantedExt/Biology/CompetitiveExclusionLinearNoiseWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/GeometricStripeToSpotWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
