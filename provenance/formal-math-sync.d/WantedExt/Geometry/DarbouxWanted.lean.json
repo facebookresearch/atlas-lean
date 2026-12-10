@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/DarbouxWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9bcffbc4fbdd5a0c2dfbb6a79a7abea37f2ce5e5dab9d23d762a6cae007ad00c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: prove the Fin bounds of idxP and idxQ with terms instead of omega, so no public constant names a private auxiliary proof.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "f863af904ed8affc8f631401f4dbe20fb98636912d2f852279e007b980a21ad2"}
+  ]
+}
