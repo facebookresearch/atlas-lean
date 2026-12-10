@@ -1,4 +1,8 @@
 # Distributional derivatives
 
+- [Complex distributions on an open set](complex-distributions-on-an-open-set.md)
+- [Formal transpose of a differential operator with smooth coefficients](formal-transpose-of-a-smooth-coefficient-differential-operator.md)
+- [Integration identity for the formal transpose](integration-identity-for-the-formal-transpose.md)
+- [Action of a differential operator on distributions](action-of-a-differential-operator-on-distributions.md)
 - [The full derivative of a distribution](exists-fderiv-distribution.md)
 - [A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of degree at most $2$ on $[0,1]$](ae-eq-quadratic-of-integral-mul-iterated.md)
