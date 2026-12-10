@@ -1,3 +1,3 @@
 # Reconstruct
 
-Rational reconstruction of every concentration from `(u,v)`.
+Rational reconstruction of every concentration from $(u,v)$.
