@@ -43,9 +43,9 @@ the product is only bounded by `r ^ (-(l(X, T) + k))` (equation (14)), and equal
 attained. The printed equation (44) fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left side
 `0`); Theorem 6 still holds there, since both estimates are `{χ(ρ)}`.
 
-The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
-rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
-in the repository.
+The trees have their own carriers (`UnrootedPhyloTree` in
+`Domains.Biology.Phylogenetics.UnrootedPhyloTree`, `RootedPhyloTree` in the rooted-case module):
+the shared phylogenetic-tree predicate with the degree condition is not yet in the repository.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees and is not the general setting of this paper.
 
@@ -57,7 +57,7 @@ Theorems 1, 5 and 6.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.ComputationalBiology.UnrootedPhyloTree
+public import Domains.Biology.Phylogenetics.UnrootedPhyloTree
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic

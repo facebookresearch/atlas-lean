@@ -31,9 +31,9 @@ nonterminal nodes, that is, a graph isomorphism fixing the terminal labels.
 Not recorded here: Theorem 5.1 (consistency of maximum likelihood under strong reconstructibility
 from rows), which needs a framework of maximum-likelihood estimators over a parameter class.
 
-Trees use the carrier `UnrootedPhyloTree` of `NoCommonMechanismParsimonyWanted` (degree at least
-three at every unlabelled vertex, the taxa labelling the leaves bijectively). The pair-law
-identifiability of the narrower general time-reversible model is a separate development in
+Trees use the carrier `UnrootedPhyloTree` in `Domains.Biology.Phylogenetics.UnrootedPhyloTree`
+(degree at least three at every unlabelled vertex, the taxa labelling the leaves bijectively). The
+pair-law identifiability of the narrower general time-reversible model is a separate development in
 `Domains.Biology.Phylogenetics`.
 
 Sources: J. T. Chang, "Full reconstruction of Markov models on evolutionary trees:
@@ -45,7 +45,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.ComputationalBiology.GeneralMarkovFlatteningWanted
-public import Domains.Biology.ComputationalBiology.UnrootedPhyloTree
+public import Domains.Biology.Phylogenetics.UnrootedPhyloTree
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 @[expose] public section
