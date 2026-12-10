@@ -31,4 +31,6 @@
 - [Impagliazzo–Matthews–Paturi extended switching lemma](impagliazzo-matthews-paturi-extended-switching-lemma.md)
 - [AC0 circuits have DNFs with few terms](ac0-circuits-have-dnfs-with-few-terms.md)
 - [Depth-d circuit size of parity](depth-d-circuit-size-of-parity.md)
-- [Average-case depth hierarchy for constant-depth circuits](average-case-depth-hierarchy.md)
+- [Average-case depth hierarchy theorem](average-case-depth-hierarchy-theorem.md)
+- [Sipser lower bound for small bottom fan-in](sipser-lower-bound-for-small-bottom-fan-in.md)
+- [Sipser lower bound for opposite alternation](sipser-lower-bound-for-opposite-alternation.md)
