@@ -11,10 +11,14 @@ $$
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
+- [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
 
 ## Proof depends on
 
 - [Cauchy's integral formula for a circle](cauchy-integral-formula-for-a-circle.md)
+- [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md)
 
 ## Sources
 

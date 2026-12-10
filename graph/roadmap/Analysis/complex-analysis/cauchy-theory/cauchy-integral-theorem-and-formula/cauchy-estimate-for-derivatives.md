@@ -11,13 +11,16 @@ where $f^{(0)} = f$.
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc in the complex plane.
 - [Holomorphic functions are infinitely differentiable](holomorphic-is-infinitely-differentiable.md)
 
 ## Proof depends on
 
-- [Analytic On Nhd iff differentiable On of finite Dimensional](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md)
-- [Taylor's theorem with Cauchy integral remainder](../contour-integrals-and-antiderivatives/exists-taylor-remainder-circle-integral.md)
-- [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
+- [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md): applied to circles of radius less than $R$.
+
+## Expansion
+
+Attach the Cauchy integral formula for derivatives of every order, Beck et al., Corollary 8.1.12 (§8.1, p. 124).
 
 ## Sources
 
