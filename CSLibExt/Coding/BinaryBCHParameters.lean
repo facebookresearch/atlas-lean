@@ -37,7 +37,8 @@ version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105 (evaluation set). -/
 noncomputable def points : Fin (Nat.card Fˣ) ↪ F :=
   (Finite.equivFin Fˣ).symm.toEmbedding.trans ⟨(↑), Units.val_injective⟩
 
-/-- **Evaluation set.** The range excludes zero and includes every other field element.
+/-- **Evaluation set.** For a finite field $F$, the range of the evaluation points excludes zero
+and includes every other element of $F$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -60,8 +61,9 @@ private noncomputable def binaryCheck (k : ℕ) :=
   ((ambientRS F k).mkQ.restrictScalars (ZMod 2)).comp
     ((Algebra.linearMap (ZMod 2) F).compLeft (Fin (Nat.card Fˣ)))
 
-/-- **Binary BCH code.** A binary word of length $|F|-1$ is retained precisely when, viewed
-over $F$, it is the table of a polynomial of degree less than $k$ on the nonzero points.
+/-- **Binary BCH code.** Let $F$ be a finite field of characteristic $2$. A binary word of
+length $|F|-1$ is retained precisely when, viewed over $F$, it is the table of a polynomial of
+degree less than $k$ on the nonzero points.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -90,8 +92,8 @@ theorem length_eq : Nat.card Fˣ = 2 ^ finrank (ZMod 2) F - 1 := by
   rw [Nat.card_units, Module.natCard_eq_pow_finrank (K := ZMod 2) (V := F),
     Nat.card_eq_fintype_card (α := ZMod 2), ZMod.card]
 
-/-- **Binary BCH distance bound.** With $n=|F|-1$, different binary codewords differ on at
-least $n-k+1$ coordinates for $k\le n$.
+/-- **Binary BCH distance bound.** For a finite field $F$ of characteristic $2$ and $n=|F|-1$,
+different binary codewords differ on at least $n-k+1$ coordinates for $k\le n$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -109,7 +111,8 @@ theorem le_minDist_code (k : ℕ) : ((Nat.card Fˣ - k + 1 : ℕ) : ℕ∞) ≤ 
     hammingDist_comp (fun _ ↦ f) (fun _ ↦ f.injective)
   exact h.trans (le_of_eq (congrArg (fun a : ℕ ↦ (a : ℕ∞)) he))
 
-/-- **Binary BCH dimension bound.** Suppose the extension degree is $m$ and $k\le n$.
+/-- **Binary BCH dimension bound.** Let $F$ be a finite field of characteristic $2$, of degree
+$m$ over $\mathbb{F}_2$, let $n=|F|-1$, and suppose $k\le n$.
 The binary code has dimension at least $n-m(n-k)$, interpreted as zero if the subtraction
 would give a negative number.
 
