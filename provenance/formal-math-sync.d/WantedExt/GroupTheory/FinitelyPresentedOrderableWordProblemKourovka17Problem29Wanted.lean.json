@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FinitelyPresentedOrderableWordProblemKourovka17Problem29Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "061fb55bf61a1a277e48df0082df7cd427d930c1c627e3fdcbd5eb4342b718b3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c730bb1039102b8a02a2566b81a180ec4afeb42dd19a7459c8ce9146e147040a"}
-  ]
-}
