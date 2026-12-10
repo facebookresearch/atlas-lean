@@ -297,9 +297,11 @@ private theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ}
         rw [prod_mul_distrib, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin]
         ring
 
-/-- `abs_sieveLambda_le` with the coprimality condition dropped from the sum:
+/-- Size of Maynard's `λ_d` (algebraic part of (5.10)): if `y` is supported relative to `M` and
+`W` and `|y_r| ≤ y_max` for all `r`, then
 `|λ_d| ≤ y_max (∏ᵢ dᵢ / φ(dᵢ)) (∑_{u ≤ M} μ(u)² / φ(u))^k`. -/
-theorem abs_sieveLambda_le' (hy : IsSieveSupported M W y) {ymax : ℝ} (hymax : ∀ r, |y r| ≤ ymax)
+theorem abs_sieveLambda_le_mul_sumInvTotient_pow (hy : IsSieveSupported M W y) {ymax : ℝ}
+    (hymax : ∀ r, |y r| ≤ ymax)
     (d : Fin k → ℕ) :
     |sieveLambda M y d| ≤
       ymax * (∏ i, (d i : ℝ) / ((d i).totient : ℝ)) * sumInvTotient M ^ k := by

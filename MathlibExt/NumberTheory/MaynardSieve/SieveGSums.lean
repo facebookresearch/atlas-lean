@@ -19,9 +19,9 @@ import Mathlib.Tactic
 /-!
 # Maynard's sieve: bounds for the sums of `1 / g`
 
-Maynard's multiplicative function `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`) replaces `φ` in the
-diagonalisation of the quadratic form `S₂`. This file bounds the sums of `1 / g` appearing in the
-error terms there:
+The function `g(n) = ∏_{p ∣ n} (p - 2)` (`sieveG`), which is Maynard's multiplicative function on
+squarefree `n`, replaces `φ` in the diagonalisation of the quadratic form `S₂`. This file bounds
+the sums of `1 / g` appearing in the error terms there:
 
 * `sieveG_le_totient`, `sieveG_mul_le_totient_sq`: `g(n) ≤ φ(n)` and `g(n) n ≤ φ(n)²` for squarefree
   `n`;
