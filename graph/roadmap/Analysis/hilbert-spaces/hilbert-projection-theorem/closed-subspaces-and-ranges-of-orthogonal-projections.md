@@ -12,7 +12,7 @@ Conversely, each closed linear subspace $M$ of $H$ is the range of a unique orth
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 - [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md): the kernel for the underlying additive groups
 - [Closed submodule of a module equipped with a topology](../../../Topology/topological-modules/closed-linear-subspace.md)
-- [A complete subspace has an orthogonal projection](../of-complete-space.md): decomposition along a subspace and its orthogonal complement
+- [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
 
 ## Proof depends on
 
@@ -20,7 +20,7 @@ Conversely, each closed linear subspace $M$ of $H$ is the range of a unique orth
 
 ## Expansion
 
-Attach the algebraic range–kernel decomposition for an idempotent in Theorem 8.2 (pp. 187–188) and the closedness of orthogonal complements used in Theorem 8.5(a) (p. 189).
+Attach the algebraic range–kernel decomposition of an idempotent (Theorem 8.2, pp. 187–188) and the closedness of orthogonal complements ([§6.2, Theorem 6.12, p. 130](https://www.math.ucdavis.edu/~hunter/book/ch6.pdf#page=7)), both used in the proof of Theorem 8.5(a) (p. 189).
 
 ## Sources
 

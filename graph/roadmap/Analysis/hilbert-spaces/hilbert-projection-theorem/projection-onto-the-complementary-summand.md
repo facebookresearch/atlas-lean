@@ -8,6 +8,7 @@ Let $P$ be an orthogonal projection on a Hilbert space $H$. Write $H=M\oplus N$ 
 - [Orthogonal projection](../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 - [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
+- [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
 
 ## Sources
 
