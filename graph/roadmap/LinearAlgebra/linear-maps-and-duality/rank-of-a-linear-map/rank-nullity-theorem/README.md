@@ -1,7 +1,7 @@
 # Rank–nullity theorem
 
-Let $V$ and $W$ be vector spaces over $\mathbb F = \mathbb R$ or $\mathbb C$, with $V$ finite-dimensional, and let
-$T \colon V \to W$ be a linear map. Then the range of $T$ is finite-dimensional and
+Let $V$ and $W$ be vector spaces over a division ring $K$, for example $\mathbb R$ or $\mathbb C$, with $V$
+finite-dimensional, and let $T \colon V \to W$ be a linear map. Then the range of $T$ is finite-dimensional and
 $\dim V = \dim \operatorname{null} T + \dim \operatorname{range} T$.
 
 ## Idea
