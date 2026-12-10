@@ -22,18 +22,10 @@ import Mathlib.Tactic.Zify
 Let $S_r = 11 (10^{r+2} - 1)$, the number with decimal digits $1\,0\,9^r\,8\,9$. If the decimal
 reversal of a positive integer $n$ is $9n$, then $n$ begins and ends with the same block $S_r$,
 and the reversals of $11 n$ (for $r = 0$) and of $(10^{r+1} + 1) n$ (for $r \ge 1$) begin and end
-with explicit digit strings. This is Lemma 3 of Ayad and Bouchenna, stated there for non-basic
-reverse divisors; the proof here does not use that $n$ is non-basic.
-
-## Proof
-
-Write $a_i$ for the decimal digits of $n$, which has $L$ digits, and $c_i$ for the carry into
-position $i$ of the product $9n$. Since the reversal of $n$ is $9n$, column $i$ of the product
-reads $9 a_i + c_i = a_{L-1-i} + 10 c_{i+1}$. Taking columns $h$ and $L - 1 - h$ together, the pair
-of carries $(c_{L-h}, c_h)$ runs from $(0, 0)$ through $(0, 8)$ and then stays at $(8, 8)$, with
-the digits $9$ and $9$, until it moves to $(8, 0)$ and back to $(0, 0)$. This fixes the first and
-the last $r + 4$ digits of $n$. The digits of $11 n$ and $(10^{r+1} + 1) n$ at both ends then
-follow from the two blocks by direct computation.
+with explicit digit strings.
+Ayad and Bouchenna's Lemma 3 is stated for all non-basic reverse divisors. The proof of
+Proposition 4 uses it for quotient $9$. The theorem here assumes quotient $9$ and also covers
+the basic reverse divisors.
 
 ## References
 
@@ -276,8 +268,8 @@ private theorem nine_blocks (n : ℕ) (h9 : Nat.reverseDigits 10 n = 9 * n) (hpo
   exact (Nat.div_add_mod' n _).symm
 
 
-/-- Reversal of a concatenation: if `X` has `k` digits, the reversal of `X + 10^k Y` is the
-reversal of `Y` followed by the reversal of `X`. -/
+/-- Reversing the decimal concatenation with low block $X$ and high block $Y$ puts the reversal
+of $Y$ in the low block, padded to the decimal length of $Y$. -/
 private theorem reverseDigits_add_pow_mul (X Y : ℕ) :
     Nat.reverseDigits 10 (X + 10 ^ (Nat.digits 10 X).length * Y) =
       Nat.reverseDigits 10 Y + 10 ^ (Nat.digits 10 Y).length * Nat.reverseDigits 10 X := by
@@ -420,11 +412,12 @@ decimal reversal of $11 n$ begins with $97$ and is congruent to $11$ modulo $100
 the decimal reversal of $(10^{r+1} + 1) n$ begins with $99 \cdot 10^r - 2$ and is congruent to
 $11$ modulo $10^{r+2}$.
 
-No hypothesis excludes the basic reverse divisors $n = S_r$ (that case is derived here).
+This theorem also covers the basic reverse divisors $n = S_r$.
 
-Source: Mohamed Ayad and Rachid Bouchenna, "Which Integer Divides the Reverse of Any of Its
-Multiples?", INTEGERS 25 (2025), Article A37, Lemma 3, which states this for non-basic reverse
-divisors. -/
+Source: Mohamed Ayad and Rachid Bouchenna, “Which Integer Divides the Reverse of Any of Its
+Multiples?”, INTEGERS 25 (2025), A37, Notation 1 and Lemma 3. Lemma 3 is stated for non-basic
+reverse divisors without specifying the quotient; the proof of Proposition 4 uses quotient $9$.
+For basic inputs $n = S_r$ with $r \ge 1$, the proof of Lemma 2 gives the reversed product. -/
 theorem reverseDivisor_nine_blocks (n : ℕ)
     (h9 : Nat.reverseDigits 10 n = 9 * n) (hpos : 0 < n) :
     (∃ r : ℕ, (∃ t m : ℕ, m < 10 ^ t ∧ n = (11 * (10 ^ (r + 2) - 1)) * 10 ^ t + m) ∧
@@ -454,15 +447,11 @@ block denote repetition.
 The hypothesis that $n$ is not basic is not needed: `reverseDivisor_nine_blocks` proves the
 conclusion without it.
 
-Source: Mohamed Ayad and Rachid Bouchenna, "Which
-Integer Divides the Reverse of Any of Its Multiples?",
-INTEGERS 25 (2025), Article A37, Lemma 3 (`integers-2025-A37-lem-3`). "Non-basic
-reverse divisor" is read with quotient $9$, as in the
-paper's use of the lemma (proof of Proposition 4); for
-quotient $4$ the literal claim fails ($21782178$ does
-not begin with any $S_r$). "Begins with the digit
-string $p$" means $x = p \cdot 10^t + m$ with $m < 10^t$; "ends
-with" is a remainder modulo a power of $10$. -/
+Source: Mohamed Ayad and Rachid Bouchenna, “Which Integer Divides the Reverse of Any of Its
+Multiples?”, INTEGERS 25 (2025), A37, Lemma 3 (`integers-2025-A37-lem-3`). The printed lemma
+specifies no quotient; its use in the proof of Proposition 4 is for quotient $9$. A number $x$
+begins with $p$ if $x = p \cdot 10^t + m$ for some natural numbers $t,m$ with $m < 10^t$.
+The final digits are specified by the remainder modulo the corresponding power of $10$. -/
 theorem reverseDivisor_nine_nonbasic_blocks (n : ℕ)
     (h9 : Nat.reverseDigits 10 n = 9 * n) (hpos : 0 < n)
     (_hnb : ∀ r : ℕ, n ≠ 11 * (10 ^ (r + 2) - 1)) :
