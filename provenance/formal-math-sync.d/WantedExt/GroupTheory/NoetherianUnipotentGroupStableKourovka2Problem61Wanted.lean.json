@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/NoetherianUnipotentGroupStableKourovka2Problem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7247a788e9d91659714d99393c053789e059d653f82e541e9add3377c4d2134", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "22ed5277794a91224c8052aad525de240fbe0786938348aabd41e75cab60c2b2"}
+    {"path": "WantedExt/GroupTheory/NoetherianUnipotentGroupStableKourovka2Problem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74d8161db9e44c4ae989698b4396ad66d908b7b902267761752b7d5f7a798937", "rationale": "The shared stable-series definition moved from WantedExt/GroupTheory/StableSeriesShared.lean to MathlibExt/GroupTheory/StableSeriesShared.lean, its proved library, with the same name, statement and docstring; the three entries that use it import it from there.", "upstream_sha256": "22ed5277794a91224c8052aad525de240fbe0786938348aabd41e75cab60c2b2"}
   ]
 }
