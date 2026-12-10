@@ -205,9 +205,13 @@ private lemma divisible_and_nonquadratic (π : G) (hN : π.norm = (p : ℤ)) (hp
 /-- **Quartic Jacobi sum at a primary Gaussian prime.** Let $p\equiv1\pmod4$ be prime, and let
 $\pi$ be a Gaussian integer of norm $p$ with $\pi\equiv1\pmod{2+2i}$. Let $\chi$ be the quartic
 residue character modulo $\pi$: its Gaussian-integer value at an integer $t$ reduced modulo $p$
-is congruent to $t^{(p-1)/4}$ modulo $\pi$, and it is zero at zero. Then
-$J(\chi,\chi)=-\chi(-1)\pi$. Budden, Calkins, Hack, Lambert and Thompson, §4, Theorem 3,
-pp. 11–13. -/
+is congruent to $t^{(p-1)/4}$ modulo $\pi$, and it is zero at zero. Writing
+$J(\chi,\chi)=\sum_{t\in\mathbb{Z}/p\mathbb{Z}}\chi(t)\,\chi(1-t)$, one has
+$J(\chi,\chi)=-\chi(-1)\pi$.
+
+Source: M. Budden, N. Calkins, W. N. Hack, J. Lambert and K. Thompson,
+[*Enumeration of triangles in quartic residue graphs*](https://math.colgate.edu/~integers/l48/l48.pdf),
+INTEGERS 11 (2011), A48, §4, Theorem 3 (statement p. 11, proof pp. 12–13). -/
 public theorem jacobiSum_quartic_eq_neg_mul (hp : p % 4 = 1) (π : G) (hN : π.norm = (p : ℤ))
     (hπ : m₀ ∣ π - 1) (χ : MulChar (ZMod p) G)
     (hχ : ∀ t : ℤ, π ∣ (t : G) ^ ((p - 1) / 4) - χ t) : jacobiSum χ χ = -χ (-1) * π := by
