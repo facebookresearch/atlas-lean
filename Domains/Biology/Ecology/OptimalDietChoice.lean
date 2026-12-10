@@ -91,18 +91,18 @@ open MathlibExt.GameTheory
 
 namespace Domains.Biology.Ecology.OptimalDietChoice
 
-/-- **Parameters of the two-prey diet choice model.** The search time `τs`, the probabilities
-`p₁` and `p₂` of encountering a prey of type `1` or `2` in one search, and for each prey type `i`
-the energy `eᵢ` gained and the handling time `hᵢ` spent when it is attacked. Any values are
+/-- **Parameters of the two-prey diet choice model.** The search time $\tau_s$, the probabilities
+$p_1$ and $p_2$ of encountering a prey of type $1$ or $2$ in one search, and for each prey type $i$
+the energy $e_i$ gained and the handling time $h_i$ spent when it is attacked. Any values are
 allowed.
 
 Source: introduced here, for the parameters of the two-prey decision tree of R. Cressman,
 V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal
 foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and the functional
-response for two prey types" (Figure 1), which are stated there for prey `A` and `B` scattered
-at random among `N` microhabitats, at most one prey in each, encountered with probabilities
-`p_A = x / N` and `p_B = y / N` for densities `x` and `y`, a search time `τ_s`, handling times
-`τ_Ah` and `τ_Bh`, and nutritional values `π_A` and `π_B`. -/
+response for two prey types" (Figure 1), which are stated there for prey $A$ and $B$ scattered
+at random among $N$ microhabitats, at most one prey in each, encountered with probabilities
+$p_A = x / N$ and $p_B = y / N$ for densities $x$ and $y$, a search time $\tau_s$, handling times
+$\tau_{Ah}$ and $\tau_{Bh}$, and nutritional values $\pi_A$ and $\pi_B$. -/
 structure DietChoiceParams where
   /-- The search time `τ_s` of one microhabitat. -/
   τs : ℝ
@@ -123,64 +123,69 @@ namespace DietChoiceParams
 
 variable (P : DietChoiceParams)
 
-/-- **Energy intake rate of a two-prey diet.** For parameters `P` and attack probabilities `q₁` and
-`q₂` of the two prey types, the rate
-`R(q₁, q₂) = (p₁ q₁ e₁ + p₂ q₂ e₂) / (τs + p₁ q₁ h₁ + p₂ q₂ h₂)`, read as the mean energy gained in
-one cycle of search and handling over the mean length of the cycle, with `x / 0` read as `0`.
+/-- **Energy intake rate of a two-prey diet.** For parameters `P` (search time $\tau_s$,
+encounter probabilities $p_1, p_2$, energies $e_1, e_2$ and handling times $h_1, h_2$) and attack
+probabilities $q_1$ and $q_2$ of the two prey types, the rate
+$R(q_1, q_2) = (p_1 q_1 e_1 + p_2 q_2 e_2) / (\tau_s + p_1 q_1 h_1 + p_2 q_2 h_2)$, read as the
+mean energy gained in one cycle of search and handling over the mean length of the cycle, with
+the value $0$ when the denominator is $0$.
 
-Source: introduced here, for the energy intake rate `f(q_A, q_B)` of R. Cressman, V. Křivan,
+Source: introduced here, for the energy intake rate $f(q_A, q_B)$ of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
 behavior", PLoS ONE 9 (2014), e88773, Eq. (1), which is stated there for attack probabilities
-`q_A, q_B ∈ [0, 1]` in the two-prey decision tree of Figure 1, as the long-term intake rate given
-by renewal theory. -/
+$q_A, q_B \in [0, 1]$ in the two-prey decision tree of Figure 1, as the long-term intake rate
+given by renewal theory. -/
 noncomputable def energyIntakeRate (q₁ q₂ : ℝ) : ℝ :=
   (P.p₁ * q₁ * P.e₁ + P.p₂ * q₂ * P.e₂) / (P.τs + P.p₁ * q₁ * P.h₁ + P.p₂ * q₂ * P.h₂)
 
-/-- **Functional responses of a two-prey diet.** For parameters `P` and attack probabilities `q₁`
-and `q₂`, the vector of the two functional responses `f₁ = p₁ q₁ / D` and `f₂ = p₂ q₂ / D`, where
-`D = τs + p₁ q₁ h₁ + p₂ q₂ h₂`, read as the long-term numbers of prey of each type killed per unit
-time, with `x / 0` read as `0`.
+/-- **Functional responses of a two-prey diet.** For parameters `P` (search time $\tau_s$,
+encounter probabilities $p_1, p_2$ and handling times $h_1, h_2$) and attack probabilities $q_1$
+and $q_2$, the vector of the two functional responses $f_1 = p_1 q_1 / D$ and $f_2 = p_2 q_2 / D$,
+where $D = \tau_s + p_1 q_1 h_1 + p_2 q_2 h_2$, read as the long-term numbers of prey of each type
+killed per unit time, with the value $0$ when $D = 0$.
 
-Source: introduced here, for the functional responses `f_A(q_A, q_B)` and `f_B(q_A, q_B)` of
+Source: introduced here, for the functional responses $f_A(q_A, q_B)$ and $f_B(q_A, q_B)$ of
 R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response
 and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and the
 functional response for two prey types", which are stated there for attack probabilities
-`q_A, q_B ∈ [0, 1]` in the two-prey decision tree of Figure 1. -/
+$q_A, q_B \in [0, 1]$ in the two-prey decision tree of Figure 1. -/
 noncomputable def dietFunctionalResponse (q₁ q₂ : ℝ) : Fin 2 → ℝ :=
   ![P.p₁ * q₁ / (P.τs + P.p₁ * q₁ * P.h₁ + P.p₂ * q₂ * P.h₂),
     P.p₂ * q₂ / (P.τs + P.p₁ * q₁ * P.h₁ + P.p₂ * q₂ * P.h₂)]
 
-/-- **Critical encounter probability of the zero-one rule.** For parameters `P`, the number
-`p₁* = e₂ τs / (e₁ h₂ - e₂ h₁)`, with `x / 0` read as `0`.
+/-- **Critical encounter probability of the zero-one rule.** For parameters `P` (search time
+$\tau_s$, energies $e_1, e_2$ and handling times $h_1, h_2$), the number
+$p_1^* = e_2 \tau_s / (e_1 h_2 - e_2 h_1)$, with the value $0$ when $e_1 h_2 = e_2 h_1$.
 
-Source: introduced here, for the critical encounter probability `p_A*` of R. Cressman,
+Source: introduced here, for the critical encounter probability $p_A^*$ of R. Cressman,
 V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal
-foraging behavior", PLoS ONE 9 (2014), e88773, Eq. (2), which is stated there for prey `A` more
-profitable than prey `B`, `π_A / τ_Ah > π_B / τ_Bh`. -/
+foraging behavior", PLoS ONE 9 (2014), e88773, Eq. (2), which is stated there for prey $A$ more
+profitable than prey $B$, $\pi_A / \tau_{Ah} > \pi_B / \tau_{Bh}$. -/
 noncomputable def criticalEncounterProb : ℝ := P.e₂ * P.τs / (P.e₁ * P.h₂ - P.e₂ * P.h₁)
 
-/-- **Optimal two-prey diets.** For parameters `P`, a pair `(q₁, q₂)` of attack probabilities is
-an optimal diet when `q₁, q₂ ∈ [0, 1]` and `R(r₁, r₂) ≤ R(q₁, q₂)` for all `r₁, r₂ ∈ [0, 1]`, where
-`R` is the energy intake rate (`energyIntakeRate`).
+/-- **Optimal two-prey diets.** For parameters `P`, a pair $(q_1, q_2)$ of attack probabilities is
+an optimal diet when $q_1, q_2 \in [0, 1]$ and $R(r_1, r_2) \le R(q_1, q_2)$ for all
+$r_1, r_2 \in [0, 1]$, where $R$ is the energy intake rate (`energyIntakeRate`).
 
 Source: introduced here, for the optimal foraging strategies of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
 behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and extensive form games", which
-are stated there as the maximizers of the energy intake rate (1) over `q_A, q_B ∈ [0, 1]`. -/
+are stated there as the maximizers of the energy intake rate (1) over $q_A, q_B \in [0, 1]$. -/
 def IsOptimalDiet (q₁ q₂ : ℝ) : Prop :=
   q₁ ∈ Icc (0 : ℝ) 1 ∧ q₂ ∈ Icc (0 : ℝ) 1 ∧
     ∀ r₁ ∈ Icc (0 : ℝ) 1, ∀ r₂ ∈ Icc (0 : ℝ) 1, P.energyIntakeRate r₁ r₂ ≤ P.energyIntakeRate q₁ q₂
 
-/-- **The two-prey diet choice game.** For parameters `P`, the strategic game with two players,
-the decision nodes of the two prey types, in which player `i` chooses the attack probability
-`qᵢ ∈ [0, 1]` of prey type `i + 1` and both receive the energy intake rate `R(q₁, q₂)`
+/-- **The two-prey diet choice game.** For parameters `P`, the strategic game with two players
+$0$ and $1$, the decision nodes of the two prey types, in which player $0$ chooses the attack
+probability $q_1 \in [0, 1]$ of prey type $1$, player $1$ chooses the attack probability
+$q_2 \in [0, 1]$ of prey type $2$, and both receive the energy intake rate $R(q_1, q_2)$
 (`energyIntakeRate`).
 
 Source: introduced here, for the two-player foraging game of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
 behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and extensive form games", which
-is stated there as the agent normal form of the decision tree of Figure 1: player `1` at the node
-of prey `A` and player `2` at the node of prey `B`, with strategy sets `[0, 1]` and the common
+is stated there as the agent normal form of the decision tree of Figure 1: player $1$ at the node
+of prey $A$ and player $2$ at the node of prey $B$, with strategy sets $[0, 1]$ and the common
 payoff (1). -/
 noncomputable def dietChoiceGame : StrategicGame (Fin 2) (fun _ => Icc (0 : ℝ) 1) where
   payoff _ σ := P.energyIntakeRate (σ 0) (σ 1)
@@ -618,14 +623,15 @@ end DietChoiceParams
 /-! ### A larger decision tree: prey recognition -/
 
 /-- **Parameters of the prey recognition diet model.** The parameters of the two-prey diet choice
-model (`DietChoiceParams`) together with a recognition time `τr`, the extra time a predator spends
-to learn the type of an encountered prey. Any values are allowed.
+model (`DietChoiceParams`) together with a recognition time $\tau_r$, the extra time a predator
+spends to learn the type of an encountered prey. Any values are allowed.
 
 Source: introduced here, for the parameters of the prey recognition decision tree of
 R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response
 and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Prey recognition effects"
 (Figure 6), which are stated there for two prey types encountered as in Figure 1, with nutritional
-values `π₁, π₂`, handling times `τ_1h, τ_2h` and a recognition time `τ_r` equal for both types. -/
+values $\pi_1, \pi_2$, handling times $\tau_{1h}, \tau_{2h}$ and a recognition time $\tau_r$ equal
+for both types. -/
 structure PreyRecognitionParams extends DietChoiceParams where
   /-- The recognition time `τ_r`. -/
   τr : ℝ
@@ -634,32 +640,35 @@ namespace PreyRecognitionParams
 
 variable (P : PreyRecognitionParams)
 
-/-- **Energy intake rate of the prey recognition diet.** For parameters `P`, the probability `qA` of
-attacking an encountered prey at once, without recognizing it, and the probability `qA2` of
-attacking a prey recognized as type `2`, the rate `(p₁ e₁ + p₂ e₂ a) / D`, where
-`a = qA + (1 - qA) qA2` and `D = τs + p₁ h₁ + p₂ h₂ a + (p₁ + p₂) τr (1 - qA)`, with `x / 0` read
-as `0`: a predator that finds a prey either attacks it at once or spends the time `τr` to recognize
-it, then always attacks a prey of type `1` and attacks a prey of type `2` with probability `qA2`.
+/-- **Energy intake rate of the prey recognition diet.** For parameters `P` (search time
+$\tau_s$, encounter probabilities $p_1, p_2$, energies $e_1, e_2$, handling times $h_1, h_2$ and
+recognition time $\tau_r$), the probability $q_A$ of attacking an encountered prey at once,
+without recognizing it, and the probability $q_{A2}$ of attacking a prey recognized as type $2$,
+the rate $(p_1 e_1 + p_2 e_2 a) / D$, where $a = q_A + (1 - q_A) q_{A2}$ and
+$D = \tau_s + p_1 h_1 + p_2 h_2 a + (p_1 + p_2) \tau_r (1 - q_A)$, with the value $0$ when
+$D = 0$: a predator that finds a prey either attacks it at once or spends the time $\tau_r$ to
+recognize it, then always attacks a prey of type $1$ and attacks a prey of type $2$ with
+probability $q_{A2}$.
 
-Source: introduced here, for the energy intake rate `f(q_A, q_A2)` of R. Cressman, V. Křivan,
+Source: introduced here, for the energy intake rate $f(q_A, q_{A2})$ of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
 behavior", PLoS ONE 9 (2014), e88773, Eq. (12), which is stated there for the reduced decision
 tree of Figure 6, in which a predator never leaves an encountered prey and always attacks a
-recognized prey of type `1`, the more profitable type. -/
+recognized prey of type $1$, the more profitable type. -/
 noncomputable def recognitionIntakeRate (qA qA2 : ℝ) : ℝ :=
   (P.p₁ * P.e₁ + P.p₂ * P.e₂ * (qA + (1 - qA) * qA2)) /
     (P.τs + P.p₁ * P.h₁ + P.p₂ * P.h₂ * (qA + (1 - qA) * qA2) + (P.p₁ + P.p₂) * P.τr * (1 - qA))
 
 /-- **The prey recognition game.** For parameters `P`, the strategic game with two players in
-which player `0` chooses the probability `qA ∈ [0, 1]` of attacking an encountered prey at once,
-player `1` chooses the probability `qA2 ∈ [0, 1]` of attacking a prey recognized as type `2`, and
-both receive the energy intake rate (`recognitionIntakeRate`).
+which player $0$ chooses the probability $q_A \in [0, 1]$ of attacking an encountered prey at
+once, player $1$ chooses the probability $q_{A2} \in [0, 1]$ of attacking a prey recognized as
+type $2$, and both receive the energy intake rate (`recognitionIntakeRate`).
 
 Source: introduced here, for the two-player game of the reduced prey recognition tree of
 R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response
 and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Prey recognition effects",
-which is stated there with player `1` at the information set of the encountered prey and player
-`2` at the node of a recognized prey of type `2`, with the common payoff (12). -/
+which is stated there with player $1$ at the information set of the encountered prey and player
+$2$ at the node of a recognized prey of type $2$, with the common payoff (12). -/
 noncomputable def recognitionGame : StrategicGame (Fin 2) (fun _ => Icc (0 : ℝ) 1) where
   payoff _ σ := P.recognitionIntakeRate (σ 0) (σ 1)
   strategy_nonempty _ := ⟨⟨0, le_rfl, zero_le_one⟩⟩
