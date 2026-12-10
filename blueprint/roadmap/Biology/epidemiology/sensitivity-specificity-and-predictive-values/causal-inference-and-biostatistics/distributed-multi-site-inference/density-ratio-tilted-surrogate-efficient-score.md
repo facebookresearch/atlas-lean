@@ -1,33 +1,20 @@
 # Density-ratio-tilted surrogate efficient score for multi-site data with site-specific nuisance parameters
 
-Data come from $K$ sites with $n$ observations each: $Y_{ij} \sim f(y;\theta_j)$, $i = 1,\dots,n$, $j = 1,\dots,K$, where $\theta_j = (\beta, \gamma_j) \in \mathbb{R}^d$, $\beta \in \mathbb{R}^p$ is shared by all sites and $\gamma_j \in \mathbb{R}^{d-p}$ is site specific. With $L_j(\theta_j) = n^{-1}\sum_i\log f(y_{ij};\theta_j)$, the pooled log-likelihood is $L_N(\beta,\Gamma) = K^{-1}\sum_j L_j(\beta,\gamma_j)$, $\Gamma = (\gamma_1,\dots,\gamma_K)$, but individual data cannot leave their site.
+Let $K, n \ge 1$ and $p \le d$. Write parameters as $\theta = (\beta, \gamma) \in \mathbb R^p \times \mathbb R^{d-p}$, with $\nabla_\beta$, $\nabla_\gamma$ the block gradients, $\nabla^2$ the Hessian in the standard coordinates, and $H_{\beta\gamma}$, $H_{\gamma\gamma}$ the blocks of a $d \times d$ matrix $H$. Let $\mu$ be a measure on a measurable space $Y$, let $\Theta$ be a set of parameters, and let $f_\theta \colon Y \to \mathbb R$ be given for every parameter $\theta$, measurable, nonnegative and with $\int f_\theta\,d\mu = 1$ for $\theta \in \Theta$. Write $P_\theta$ for the law with density $f_\theta$, $\ell_\theta(y) = \log f_\theta(y)$, and $L_z(\theta) = n^{-1}\sum_i \log f_\theta(z_i)$ for $z \in Y^n$. Let $\beta^*$ and $\Gamma^*_1, \dots, \Gamma^*_K$ be true parameters with $\theta^*_j = (\beta^*, \Gamma^*_j) \in \Theta$, such that for every $j$, $\mu$-almost every $y$ with $f_{\theta^*_1}(y) = 0$ has $f_{\theta^*_j}(y) = 0$. Let $Y_{ji}$ ($j \le K$, $i \le n$) be independent random variables on a probability space, with $Y_{ji} \sim P_{\theta^*_j}$. Suppose that for every $j$, $\theta \mapsto \ell_\theta(y)$ is twice continuously differentiable at $\theta^*_j$ for $\mu$-almost every $y$, the entries of $\nabla^2 \ell_{\theta^*_j}$ are $P_{\theta^*_j}$-integrable, and $I_j = \int -\nabla^2 \ell_{\theta^*_j}\,dP_{\theta^*_j}$ is positive definite. Let $x = (x_{ji})$ be data, and let each $\hat\theta_j = (\hat\beta_j, \hat\Gamma_j)$ lie in $\Theta_j = \{\theta \in \Theta : f_\theta(x_{ji}) > 0 \text{ for all } i\}$ and maximize $L_{x_j}$ there.
 
-**Efficient score.** With $I^{(j)} = E\{-\nabla^2 L_j(\theta_j^*)\}$, the site-$j$ efficient score for $\beta$ is
+Write $S_j(y; \theta) = \nabla_\beta \ell_\theta(y) - I_{j,\beta\gamma} I_{j,\gamma\gamma}^{-1} \nabla_\gamma \ell_\theta(y)$ for the efficient score of site $j$, $S(\beta, \Gamma) = (Kn)^{-1}\sum_{j,i} S_j(Y_{ji}; \beta, \Gamma_j)$ for the pooled score, and $g^*(y; \beta) = K^{-1}\sum_j \frac{f_{\theta^*_j}(y)}{f_{\theta^*_1}(y)}\,S_j(y; \beta, \Gamma^*_j)$ for the tilted score. Then:
 
-$$s_j(y;\beta,\gamma_j) = \nabla_\beta\log f(y;\beta,\gamma_j) - I^{(j)}_{\beta\gamma}\{I^{(j)}_{\gamma\gamma}\}^{-1}\nabla_\gamma\log f(y;\beta,\gamma_j),$$
+1. $I_j = E[-\nabla^2 L_{(Y_{j1}, \dots, Y_{jn})}(\theta^*_j)]$, and $\int \partial_\gamma S_j(y; \beta^*, \gamma)\big|_{\gamma = \Gamma^*_j}\,dP_{\theta^*_j}(y) = 0$.
+2. Let $k \ge 0$ and $\beta$ be such that, for every $j$, $b \mapsto S_j(y; b, \Gamma^*_j)$ is $k$ times continuously differentiable at $\beta$ for $\mu$-almost every $y$, with a $k$-th derivative at $\beta$ that is $\mu$-almost everywhere strongly measurable and $P_{\theta^*_j}$-integrable. Then $\int \nabla^k_\beta g^*(y; \beta)\,dP_{\theta^*_1}(y) = E[\nabla^k_\beta S(\beta, \Gamma^*)]$, and $E[\nabla^k_\beta g^*(Y_{1i}; \beta)] = E[\nabla^k_\beta S(\beta, \Gamma^*)]$ for every $i$.
+3. *Surrogate.* For a center $\bar\beta$ and nuisances $\Gamma$, let $\hat H_j = -n^{-1}\sum_i \frac{f_{(\bar\beta, \Gamma_j)}(x_{1i})}{f_{(\bar\beta, \Gamma_1)}(x_{1i})}\,\nabla^2 \ell_{(\bar\beta, \Gamma_j)}(x_{1i})$, $\hat g(y; \beta) = K^{-1}\sum_j \frac{f_{(\bar\beta, \Gamma_j)}(y)}{f_{(\bar\beta, \Gamma_1)}(y)}\big(\nabla_\beta \ell_{(\beta, \Gamma_j)}(y) - \hat H_{j,\beta\gamma}\hat H_{j,\gamma\gamma}^{-1}\nabla_\gamma \ell_{(\beta, \Gamma_j)}(y)\big)$, $\hat G(\beta) = n^{-1}\sum_i \hat g(x_{1i}; \beta)$, and $U_j(\theta) = \nabla_\beta L_{x_j}(\theta) - H_{\beta\gamma}H_{\gamma\gamma}^{-1}\nabla_\gamma L_{x_j}(\theta)$ with $H = -\nabla^2 L_{x_j}(\theta)$. The surrogate score is $\tilde S(\beta) = \hat G(\beta) + K^{-1}\sum_j U_j(\bar\beta, \Gamma_j) - \hat G(\bar\beta)$, and the initial center is $\bar\beta_0 = K^{-1}\sum_j \hat\beta_j$.
+4. *Messages.* In the first round each site $j \ne 1$ sends $\hat\theta_j$. In every round site $1$ sends $\bar\beta$ to each site $j \ne 1$, which returns $U_j(\bar\beta, \Gamma_j)$, preceded after the first round by $\Gamma_j$. A round's transcript has at most $3Kd$ scalars, whatever $n$.
+5. *Runs.* A run of $T$ rounds, with centers $\bar\beta_t$, nuisances $\Gamma^{(t)}$ and solutions $\beta_t$, starts from $\bar\beta_0$ and $\Gamma^{(0)} = \hat\Gamma$. In each round $t < T$, $f_{(\bar\beta_t, \Gamma^{(t)}_1)}(x_{1i}) > 0$ for all $i$, the $\gamma\gamma$-blocks of $-\nabla^2 L_{x_j}(\bar\beta_t, \Gamma^{(t)}_j)$ and of $\hat H_j$ are nonsingular for every $j$, and $\tilde S(\beta_t) = 0$. For $t + 1 < T$, $\bar\beta_{t+1} = \beta_t$, and each $\Gamma^{(t+1)}_j$ lies in $\{\gamma : (\bar\beta_{t+1}, \gamma) \in \Theta,\ f_{(\bar\beta_{t+1}, \gamma)}(x_{ji}) > 0 \text{ for all } i\}$ and maximizes $\gamma \mapsto L_{x_j}(\bar\beta_{t+1}, \gamma)$ there.
 
-which satisfies $E\{\nabla_\gamma s_j\} = 0$; the target is the combined efficient score $S(\beta,\Gamma) = (Kn)^{-1}\sum_{j,i}s_j(y_{ij};\beta,\gamma_j)$.
+## Remarks
 
-**Density ratio tilting (eq. 2.1).** The site-1 function
-
-$$g^*(y;\beta) = \frac1K\sum_{j=1}^K\frac{f(y;\beta^*,\gamma_j^*)}{f(y;\beta^*,\gamma_1^*)}\,s_j(y;\beta,\gamma_j^*)$$
-
-satisfies $E_{\theta_1^*}\{\nabla^k_\beta g^*(Y_{i1};\beta)\} = E\{\nabla^k_\beta S(\beta,\Gamma^*)\}$ for every $k \ge 0$: site-1 data reproduce all derivatives of the pooled efficient score in expectation.
-
-**Surrogate efficient score estimator (eq. 2.2).** Plug in local estimators $\bar\gamma_j$ and an initial $\bar\beta$ (average of local MLEs $\bar\beta_j$), and replace $I^{(j)}$ by the tilted site-1 estimate $\tilde H^{(1,j)} = -n^{-1}\sum_i\nabla^2\log f(y_{i1};\bar\beta,\bar\gamma_j)\,f(y_{i1};\bar\beta,\bar\gamma_j)/f(y_{i1};\bar\beta,\bar\gamma_1)$, giving $g(y;\beta,\bar\beta,\bar\Gamma)$ and $U_1(\beta) = n^{-1}\sum_i g(y_{i1};\beta,\bar\beta,\bar\Gamma)$. Each site $j$ transmits only the $p$-vector
-
-$$S_j(\bar\beta,\bar\gamma_j) = \nabla_\beta L_j(\bar\beta,\bar\gamma_j) - \bar H^{(j)}_{\beta\gamma}(\bar H^{(j)}_{\gamma\gamma})^{-1}\nabla_\gamma L_j(\bar\beta,\bar\gamma_j)$$
-
-(with $\bar H^{(j)}$ the local Hessian blocks) and its local estimates. Site 1 solves
-
-$$\tilde U(\beta;\bar\beta,\bar\Gamma) = U_1(\beta;\bar\beta,\bar\Gamma) + \frac1K\sum_{j=1}^K S_j(\bar\beta,\bar\gamma_j) - U_1(\bar\beta;\bar\beta,\bar\Gamma) = 0$$
-
-for $\tilde\beta$. Algorithm 1 iterates: broadcast $\bar\beta^{(t)} = \tilde\beta^{(t-1)}$, refit $\bar\gamma_j^{(t)} = \arg\max_\gamma L_j(\bar\beta^{(t)},\gamma)$, retransmit $S_j$, re-solve. Each round costs $O(Kd)$ numbers of communication.
-
-## Expansion
-
-$\tilde U$ is a first-order-corrected surrogate: at $\beta = \bar\beta$ it equals the exact pooled efficient score built from transmitted gradients, while its dependence on $\beta$ (all higher derivatives) is taken from site-1 data reweighted by the density ratio, so that site 1 mimics the mixture of all sites. Using the efficient score rather than the full score projects out the $\gamma_j$ directions, so errors in the many site-specific nuisance estimates enter only at second order. A one-step variant (Remark 2) is $\tilde\beta^O = \bar\beta - \{\nabla_\beta U_1(\bar\beta)\}^{-1}S(\bar\beta,\bar\Gamma)$. The convergence and efficiency guarantees are in [the companion article](surrogate-efficient-score-convergence-and-efficiency.md).
+**The source's claims beyond the statement above.** Duan, Ning and Chen write: "It can be shown that $E_{\theta_{1}^{*}}\{\nabla_{\beta}^{k}g^{*}(Y_{i1};\beta)\}=E\{\nabla_{\beta}^{k}S(\beta,\Gamma^{*})\}$ holds for any $k\geq 0$ and observation $Y_{i1}$ in the first local site (see Supplementary Material for details)." (Section 2, after the definition of $g^{*}$).
 
 ## Sources
 
-- R. Duan, Y. Ning and Y. Chen, *Heterogeneity-aware and communication-efficient distributed statistical inference*, Biometrika (2022). <https://doi.org/10.1093/biomet/asab007>
+- R. Duan, Y. Ning and Y. Chen, *Heterogeneity-aware and communication-efficient distributed statistical inference*, Biometrika 109(1) (2022) 67–83. The refereed version of the preprint cited next; locators and quotations are those of arXiv:1912.09623v2. <https://doi.org/10.1093/biomet/asab007>
+- R. Duan, Y. Ning and Y. Chen, *Heterogeneity-aware and communication-efficient distributed statistical inference*, arXiv:1912.09623v2 (2021), Section 2 and Supplementary Material, Lemma S.11. <https://arxiv.org/abs/1912.09623v2>

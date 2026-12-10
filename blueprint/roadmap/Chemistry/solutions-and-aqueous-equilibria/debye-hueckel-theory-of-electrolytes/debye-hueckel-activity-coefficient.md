@@ -4,14 +4,14 @@ The Debye–Hückel model gives the single-ion activity coefficient of an ion of
 
 For an ion of charge number $z_i$ in a solution of ionic strength $I_m\ge0$ ([molality basis](ionic-strength.md))
 in a solvent of density $\rho_A^*>0$ and relative permittivity $\varepsilon_r>0$ at temperature $T>0$, the
-**Debye–Hückel equation** models the molality-basis [activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md) as
+**Debye–Hückel equation** models the molality-basis [activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md) as
 
 $$\ln\gamma_i=-\frac{A_{\mathrm{DH}}z_i^2\sqrt{I_m}}{1+B_{\mathrm{DH}}a\sqrt{I_m}},$$
 
 $$A_{\mathrm{DH}}=\Big(\frac{N_A^2e^3}{8\pi}\Big)\big(2\rho_A^*\big)^{1/2}\big(\varepsilon_r\varepsilon_0RT\big)^{-3/2},\qquad
 B_{\mathrm{DH}}=N_Ae\big(2\rho_A^*\big)^{1/2}\big(\varepsilon_r\varepsilon_0RT\big)^{-1/2},$$
 
-where $a>0$ is the mean distance of closest approach of other ions. It comes from the
+where $a>0$ is the mean distance of closest approach of other ions. All quantities are in coherent SI units, with $I_m$ in mol kg$^{-1}$, $\rho_A^*$ in kg m$^{-3}$ and $a$ in m, so that $B_{\mathrm{DH}}a\sqrt{I_m}$ and $A_{\mathrm{DH}}\sqrt{I_m}$ are dimensionless. It comes from the
 [screened potential](debye-hueckel-screened-potential.md): the atmosphere potential at the ion,
 $\phi_{\mathrm{atm}}(a)=-(z_ie/4\pi\varepsilon_r\varepsilon_0)\kappa/(1+\kappa a)$, is assumed to scale linearly with the central
 charge at fixed bulk parameters, so that charging the ion from $0$ to $z_ie$ costs the work
@@ -28,11 +28,15 @@ Graduate physical chemistry. In electrochemical energy storage the Debye–Hück
 
 - [Ionic strength](ionic-strength.md)
 - [Chemical potential in terms of relative activity](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
-- [Debye–Hückel screened potential around an ion](debye-hueckel-screened-potential.md)
+- [Activity determines the molality-basis activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md)
 
 ## Proof depends on
 
 None.
+
+## Informally uses
+
+- [Debye–Hückel screened potential around an ion](debye-hueckel-screened-potential.md)
 
 ## Expansion
 

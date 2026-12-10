@@ -57,16 +57,10 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>: Theorem 2.6, p. 3 ($\Omega^1$ of the
-  smooth locus of an abstract integral Weierstrass model is globally free); Definition 5.1, Theorem 5.2
-  and Example 5.3, p. 13 (good reduction of elliptic curves is equivalent to the minimal Weierstrass
-  models having unit discriminant); Theorem 5.4 and Theorem 5.5 with its proof, pp. 14–15 (the smooth
-  locus of a minimal Weierstrass model is $N(E)^0$; $N(E)$ is proper if and only if the special fibre
-  of the minimal Weierstrass model is smooth).
-- J. H. Silverman, "Heights and elliptic curves", in G. Cornell and J. H. Silverman (eds.),
-  *Arithmetic Geometry* (Storrs, 1984), Springer, New York, 1986, 253–265,
-  <https://doi.org/10.1007/978-1-4613-8655-1_10>: p. 255, the minimal equation (2) at $v$ gives a
-  model for the connected component of the Néron model, more precisely a scheme over
-  $\operatorname{Spec}(R_v)$ whose smooth part is a model for $\mathcal{E}^0/R_v$, so that
-  $\omega_{\mathcal{E}/R_v}$ has the holomorphic, nonvanishing section
-  $\alpha_v = dx_v / (2y_v + a_{1,v} x_v + a_{3,v})$; stated without reference.
+  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>: Theorem 2.6 and Definition 2.7, p. 3 ($\Omega^1$ of the
+  smooth locus of an abstract integral Weierstrass model is globally free, with generators unique up to $R^\times$);
+  Example 5.3, p. 13 (good reduction of an elliptic curve is equivalent to its minimal Weierstrass models having unit
+  discriminant); Theorem 5.5, p. 14 (the smooth locus of a minimal Weierstrass model is the identity component of the
+  Néron model).
+- A. Salch, "Talk 6: Stacks", Modular Forms Seminar, October 2018, <http://asalch.wayne.edu/talk_6_stacks.pdf>, p. 1
+  (the invariant differential $\omega = dx/(2y + a_1 x + a_3)$ of a Weierstrass equation).

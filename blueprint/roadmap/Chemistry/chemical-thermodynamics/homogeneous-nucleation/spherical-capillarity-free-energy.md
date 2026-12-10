@@ -20,13 +20,13 @@ The only denominator is the fixed nonzero constant $3$; there is no parameter-de
 - **Notation.** The source writes the interfacial term with $\gamma$ in the displayed formula for $W$ and switches to $\sigma$ in its later formulas. This page writes $\gamma$ throughout; the two symbols denote the same quantity.
 - **Scope.** $W$ is a model free-energy function of radius. It is not a nucleation rate, and it does not by itself show that any nucleus grows, since growth is a kinetic question outside this definition. The location and height of the maximum of $W$ on $r \ge 0$ are a separate result and are not part of this definition.
 
-## Depends on
+## Remarks
 
-None.
+University of Cambridge DoITPoMS, “Nucleation and crystallization” (ice in pure water, displayed work formula): “Assuming that these nuclei are spherical with radius r, the work done in forming the nucleus is:”
 
-## Proof depends on
-
-None.
+$$
+W = {4 \over 3}\pi {r^3}\Delta {G_v} + 4\pi {r^2}\gamma
+$$
 
 ## Sources
 

@@ -16,3 +16,4 @@ Collisions and the birthday bound, and the Merkle–Damgård transform with leng
 - [Hash Constructions and Idealized-Model Analyses](hash-constructions-and-idealized-models/README.md)
 - [Lattice-Based Collision-Resistant Hashing](lattice-based-hashing/README.md)
 - [Second-Preimage and Target Collision Resistance](second-preimage-and-target-collision-resistance/README.md)
+- [Algebraic Cryptanalysis of Symmetric and ZK-Friendly Primitives](algebraic-cryptanalysis-and-zk-hashes/README.md)

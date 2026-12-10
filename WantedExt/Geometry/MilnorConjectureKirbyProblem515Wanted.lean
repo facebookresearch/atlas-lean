@@ -31,7 +31,7 @@ namespace MathlibExt.Geometry.MilnorConjectureKirbyProblem515Wanted
 Source: R. I. Baykur, R. C. Kirby and D. Ruberman (eds.), K3: A New Problem List in
 Low-Dimensional Topology, Mathematical Surveys and Monographs 295, Amer. Math. Soc. (2026),
 Section 5.3, Problem 5.15 and its Remark (1). UnsolvedMath record UM-00003022 (`KP-5.15`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A manifold with a complete Riemannian metric is modeled as in `MathlibExt`'s Riemannian layer: a
 connected smooth (`C^∞`) manifold `M` without boundary, modeled on `𝓡 n`, with a `C^∞` Riemannian
