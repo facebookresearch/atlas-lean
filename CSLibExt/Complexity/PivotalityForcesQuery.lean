@@ -21,9 +21,10 @@ open scoped BigOperators
 
 open Convexity DecisionTree
 
-/-- **Influence requires inspection.** Run an exact randomized decision tree under independent
-Bernoulli inputs with parameter $p$. For each coordinate, the probability of a pivotal input
-is bounded by the probability that the algorithm reads the coordinate. In particular the
+/-- **Influence requires inspection.** Run an exact randomized decision tree for $f$, a finitely
+supported mixture of deterministic trees each computing $f$, under independent Bernoulli inputs
+with parameter $p$ on a finite coordinate set. For each coordinate, the probability of a pivotal
+input is bounded by the probability that the algorithm reads the coordinate. In particular the
 sign-valued $p$-biased influence, equal to $4p(1-p)$ times that pivotal probability, satisfies
 the same upper bound. Repeated inspections count only once in the probability of reading.
 
