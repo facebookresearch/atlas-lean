@@ -196,6 +196,18 @@ lemma connK_of_compOddVertices_eq_pair (ends : ι → Sym2 V) (m : Finset ι)
 /-! ## B. The dichotomy -/
 
 omit [DecidableEq ι] [Fintype ι] in
+/-- If the odd-degree vertices of the cluster of `g` are `{g, a}` or `{g, b}`, and `g` is not
+connected to `a`, then `g` is connected to `b`. -/
+private lemma connK_of_pair_cases (ends : ι → Sym2 V) (m : Finset ι) {g a b : V}
+    (h : compOddVertices ends m g = {g, a} ∨ compOddVertices ends m g = {g, b})
+    (hna : ¬ connK ends m g a) : connK ends m g b := by
+  have hconn : ∀ w, compOddVertices ends m g = {g, w} → connK ends m g w := fun w hw =>
+    (mem_compOddVertices.1 (by rw [hw]; simp : w ∈ compOddVertices ends m g)).1
+  rcases h with h | h
+  · exact absurd (hconn a h) hna
+  · exact hconn b h
+
+omit [DecidableEq ι] [Fintype ι] in
 lemma disconnect_dichotomy (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag)
     {o x y g : V}
@@ -224,32 +236,14 @@ lemma disconnect_dichotomy (ends : ι → Sym2 V) (m : Finset ι)
     have hngx : ¬ connK ends m g x := by
       intro hgx
       exact hngo ((hgx.trans (connK_symm ends m hconnox)))
-    have hgy : compOddVertices ends m g = {g, y} := by
-      rcases hgdich with hgx | hgy
-      · exfalso
-        have : x ∈ compOddVertices ends m g := by rw [hgx]; simp
-        rw [mem_compOddVertices] at this
-        exact hngx this.1
-      · exact hgy
-    have : y ∈ compOddVertices ends m g := by rw [hgy]; simp
-    rw [mem_compOddVertices] at this
-    exact ⟨hconnox, connK_symm ends m this.1⟩
+    exact ⟨hconnox, connK_symm ends m (connK_of_pair_cases ends m hgdich hngx)⟩
   · right
     obtain ⟨hconnoy, _hnox⟩ :=
       connK_of_compOddVertices_eq_pair ends m hoy' hxsrc hox.symm hxy
     have hngy : ¬ connK ends m g y := by
       intro hgy
       exact hngo ((hgy.trans (connK_symm ends m hconnoy)))
-    have hgx : compOddVertices ends m g = {g, x} := by
-      rcases hgdich with hgx | hgy
-      · exact hgx
-      · exfalso
-        have : y ∈ compOddVertices ends m g := by rw [hgy]; simp
-        rw [mem_compOddVertices] at this
-        exact hngy this.1
-    have : x ∈ compOddVertices ends m g := by rw [hgx]; simp
-    rw [mem_compOddVertices] at this
-    exact ⟨hconnoy, connK_symm ends m this.1⟩
+    exact ⟨hconnoy, connK_symm ends m (connK_of_pair_cases ends m hgdich.symm hngy)⟩
 
 lemma disconnect_dichotomy_prop (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag)
@@ -263,20 +257,10 @@ lemma disconnect_dichotomy_prop (ends : ι → Sym2 V) (m : Finset ι)
       ∧ (connK ends m o y ∧ connK ends m x g)) := by
     rintro ⟨⟨hox', _⟩, ⟨hoy', _⟩⟩
     rcases compOddVertices_o_eq ends m hnd hox hoy hog hxy hxg hyg hsrc hng with heq | heq
-    · have hyin : y ∈ compOddVertices ends m o :=
-        compOddVertices_mem_of_source ends m (by rw [hsrc]; simp) hoy'
-      rw [heq] at hyin
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hyin
-      rcases hyin with h | h
-      · exact hoy h.symm
-      · exact hxy h.symm
-    · have hxin : x ∈ compOddVertices ends m o :=
-        compOddVertices_mem_of_source ends m (by rw [hsrc]; simp) hox'
-      rw [heq] at hxin
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hxin
-      rcases hxin with h | h
-      · exact hox h.symm
-      · exact hxy h
+    · exact (connK_of_compOddVertices_eq_pair ends m heq (z := y)
+        (by rw [hsrc]; simp) hoy.symm hxy.symm).2 hoy'
+    · exact (connK_of_compOddVertices_eq_pair ends m heq (z := x)
+        (by rw [hsrc]; simp) hox.symm hxy).2 hox'
   constructor
   · intro hA hB; exact hexcl ⟨hA, hB⟩
   · intro hnB; rcases hdich with hA | hB
