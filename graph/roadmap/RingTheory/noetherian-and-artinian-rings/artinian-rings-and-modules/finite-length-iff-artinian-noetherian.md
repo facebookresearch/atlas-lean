@@ -1,6 +1,6 @@
 # A module has finite length iff it is both Artinian and Noetherian
 
-Let $R$ be a commutative ring with identity and $M$ an $R$-module. Then $M$ is both [Artinian](artinian-module.md) and Noetherian if and only if $M$ has finite length. Here $M$ is *Noetherian* if every submodule of $M$ is finitely generated, equivalently, by [A module is Noetherian iff every increasing chain of submodules stabilizes](../noetherian-acc.md), if every ascending chain of submodules of $M$ stabilizes; and $M$ has *finite length* if it has a composition series, a finite chain of submodules
+Let $R$ be a commutative ring with identity and $M$ an $R$-module. Then $M$ is both Artinian and Noetherian if and only if $M$ has finite length. Here $M$ is *Noetherian* if every submodule of $M$ is finitely generated, equivalently, by [A module is Noetherian iff every increasing chain of submodules stabilizes](../noetherian-acc.md), if every ascending chain of submodules of $M$ stabilizes; and $M$ has *finite length* if it has a composition series, a finite chain of submodules
 
 $$
 M = M_0 \supsetneq M_1 \supsetneq \cdots \supsetneq M_m = 0
@@ -23,6 +23,7 @@ whose successive quotients $M_{i-1}/M_i$, $1 \le i \le m$, are simple modules. T
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Artinian module](artinian-module.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](../noetherian-acc.md)
+- [Length of a module](../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md)
 
 ## Sources
 

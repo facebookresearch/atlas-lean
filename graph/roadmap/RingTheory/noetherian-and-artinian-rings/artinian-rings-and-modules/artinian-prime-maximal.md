@@ -1,10 +1,10 @@
 # Every prime ideal of an Artinian ring is maximal
 
-Let $R$ be a commutative ring with identity that is [Artinian](artinian-ring.md): every descending chain of ideals of $R$ is eventually constant. In Mathlib's formulation $R$ is Artinian as a module over itself, meaning that strict inclusion of ideals of $R$ is a well-founded relation, which is the same condition (see [Artinian ring](artinian-ring.md)). Then every prime ideal $\mathfrak p$ of $R$ is a maximal ideal: $\mathfrak p \ne R$, and the only ideals of $R$ containing $\mathfrak p$ are $\mathfrak p$ and $R$. The zero ring has no prime ideal, so the statement is vacuous for it.
+Let $R$ be a commutative ring with identity that is Artinian: every descending chain of ideals of $R$ is eventually constant. In Mathlib's formulation $R$ is Artinian as a module over itself, meaning that strict inclusion of ideals of $R$ is a well-founded relation, which is the same condition (see [Artinian ring](artinian-ring.md)). Then every prime ideal $\mathfrak p$ of $R$ is a maximal ideal: $\mathfrak p \ne R$, and the only ideals of $R$ containing $\mathfrak p$ are $\mathfrak p$ and $R$. The zero ring has no prime ideal, so the statement is vacuous for it.
 
 ## Remarks
 
-- The source deduces this from the first assertion of the same exercise, that [an Artinian integral domain is a field](artinian-domain-field.md).
+- The first assertion of AK Exercise (16.30) is the input for the second: [An Artinian integral domain is a field](artinian-domain-field.md).
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # An Artinian ring has only finitely many prime ideals
 
-Let $R$ be a commutative ring with identity that is [Artinian](artinian-ring.md): every descending chain of ideals of $R$ is eventually constant. In Mathlib's formulation $R$ is Artinian as a module over itself, meaning that strict inclusion of ideals of $R$ is a well-founded relation, which is the same condition (see [Artinian ring](artinian-ring.md)). Then the set of prime ideals of $R$ is finite. It is empty when $R$ is the zero ring.
+Let $R$ be a commutative ring with identity that is Artinian: every descending chain of ideals of $R$ is eventually constant. In Mathlib's formulation $R$ is Artinian as a module over itself, meaning that strict inclusion of ideals of $R$ is a well-founded relation, which is the same condition (see [Artinian ring](artinian-ring.md)). Then the set of prime ideals of $R$ is finite. Finiteness here does not require the set to be nonempty.
 
 ## Remarks
 

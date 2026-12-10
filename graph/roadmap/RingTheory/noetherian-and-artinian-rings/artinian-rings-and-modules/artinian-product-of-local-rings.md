@@ -1,6 +1,6 @@
 # Structure theorem: an Artinian ring is a finite product of Artinian local rings
 
-Let $R$ be a commutative ring with identity. Then $R$ is [Artinian](artinian-ring.md) if and only if $R$ is isomorphic to a finite product $R_1 \times \cdots \times R_n$ of Artinian [local rings](../../local-rings/local-rings-and-residue-fields/local-ring.md), the empty product ($n = 0$) being the zero ring. If $R$ is Artinian, then the canonical ring homomorphism
+Let $R$ be a commutative ring with identity. Then $R$ is Artinian if and only if $R$ is isomorphic to a finite product $R_1 \times \cdots \times R_n$ of Artinian local rings, the empty product ($n = 0$) being the zero ring. If $R$ is Artinian, then the canonical ring homomorphism
 
 $$
 R \longrightarrow \prod_{\mathfrak p \in \operatorname{Spec} R} R_{\mathfrak p}, \qquad x \longmapsto (x/1)_{\mathfrak p},
@@ -22,6 +22,9 @@ is an isomorphism, where $\operatorname{Spec} R$ is the set of prime ideals of $
 ## Proof depends on
 
 - [A ring is Artinian iff it has finite length as a module over itself](artinian-iff-finite-length.md)
+- [A commutative Artinian ring has finitely many maximal ideals](artinian-finitely-many-maximal.md)
+- [The Jacobson radical of an Artinian ring is nilpotent](artinian-jacobson-radical-nilpotent.md)
+- [Local decomposition for finitely many maximal ideals and a nil Jacobson radical](product-of-localizations-finitely-many-maximal.md)
 
 ## Sources
 
