@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/AndrewsJacobiTripleProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2616cd8f6d69fa90e29aff195ddd6244db87a051dcc0042ebf5a1a7517a4dc86", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — factor geometric summability bound in Andrews triple product (quality pass); no statement or docstring changes.", "upstream_sha256": "62dd186b5ae145d7ee3163223592a98edd600d53c4f037648f123bc6a157768b"}
+  ]
+}
