@@ -7,7 +7,6 @@ For a commutative ring $R$ with identity, let $M$ and $N$ be faithfully flat $R$
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Faithfully flat module](faithfully-flat-module.md)
-- [Tensor products and extension of scalars](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/README.md)
 
 ## Proof depends on
 
@@ -16,10 +15,11 @@ For a commutative ring $R$ with identity, let $M$ and $N$ be faithfully flat $R$
 
 ## Expansion
 
-The proof identifies tensoring by the product with the composition of the two tensor functors by associativity (Altman–Kleiman, solution to (9.10), p. 189, using (8.10)).
+The statement uses the tensor product of two modules (Altman–Kleiman, (8.2)). The proof needs its associativity isomorphism (8.10), as used in the solution to (9.10), p. 189.
 
 ## Related results
 
+- [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/45a239f9e38871428b032664cb8cdd47ba24c958/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Reassociating a tensor product of three modules](https://github.com/facebookresearch/atlas-lean/blob/45a239f9e38871428b032664cb8cdd47ba24c958/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md)
 
 ## Sources
