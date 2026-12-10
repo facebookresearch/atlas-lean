@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialEulerianWeights.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d3fb577846ae192d369232ef01a9e92807f8978ca5d6214f0a9e014c909cb370",
+      "rationale": "Reuse the canonical general parent Eulerian chain maps and polynomial representative law, removing exact duplicate declarations while retaining all new convolution, Hodge, normalization, and coefficient results. Give SBI/unitization/normalized-polynomial and proper-shuffle APIs self-contained mathematical docstrings, with actual two-column differential signs, integral factorial/scaling laws, rational hypotheses and coefficient universes. Preserve all code, imports, options, privacy, names and legal text.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d4c58b86da9d2f28b88a1486461e3ca7e9b8a0644d3d744e9142db4f54c6224d"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NormalizedConnesFormula.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "416d6190517f9d2430f87cf76bdd896c9fbf1d4e67d9f0c57d879da0670cee4f",
+      "rationale": "Import the general Hochschild, Eulerian, and Chevalley–Eilenberg API with Atlas mathematical documentation, preserving its original hypotheses, signs, and source attribution. Give SBI/unitization/normalized-polynomial and proper-shuffle APIs self-contained mathematical docstrings, with actual two-column differential signs, integral factorial/scaling laws, rational hypotheses and coefficient universes. Preserve all code, imports, options, privacy, names and legal text.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b7e8a6736c30715c698cc9f0fa3d7fb3c0736838278c93b5deb84c69d71353a8"
+    }
+  ]
+}

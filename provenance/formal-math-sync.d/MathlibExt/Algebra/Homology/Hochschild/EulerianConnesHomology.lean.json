@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/EulerianConnesHomology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7e6be16a59896d2aa7cb98199a63c8dbfedf6b430164c1aee7676b759a4753bc",
+      "rationale": "Import the general Hochschild, Eulerian, and Chevalley–Eilenberg API with Atlas mathematical documentation, preserving its original hypotheses, signs, and source attribution. Document matrix trace/corner/normalized-frame and Connes/nonunital comparisons with exact ordered faces, signed relations, contraction scalars, coefficient hypotheses and independent universes. Preserve every noncomment Lean token, name, privacy, import, option and legal notice.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a78ef6ed8aafdba1db65fdeeda3fbe56d98e2abd2add6f7f9d5a6c0bb1343d10"
+    }
+  ]
+}
