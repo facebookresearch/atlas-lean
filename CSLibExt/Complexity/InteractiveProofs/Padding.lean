@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
+import CSLibExt.Complexity.InteractiveProofs.OptimalProver
 
 /-!
 # Padding interactive-proof games
@@ -23,7 +24,7 @@ verifier with the same acceptance probabilities:
   are over, reads only its own coins and the transcript of its own rounds, and rejects a
   transcript one of whose entries exceeds its own cap; the padded prover answers the extra
   rounds with empty replies.
-* `IPGame_padded_sound`, `IPGame_padded_complete`: the padded game with any prover implies the
+* `ipGame_padded_sound`, `ipGame_padded_complete`: the padded game with any prover implies the
   original game with the same prover, and the original game with a prover implies the padded
   game with the padded prover.
 * `mem_IP_of_padded`: a language with a verifier using per-input numbers of rounds, coins and a
@@ -81,24 +82,16 @@ theorem ncard_take_ofFn (P : List Bool → Prop) {s S : ℕ} (h : s ≤ S) :
 
 /-! ### Unfolding the game -/
 
-theorem IPGame_zero (cap : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
+theorem ipGame_zero (cap : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
     (Vdec : List Bool × List Bool × List (List Bool) → Bool) (P : List (List Bool) → List Bool)
     (x coins : List Bool) (t : List (List Bool)) :
     IPGame cap Vmsg Vdec P x coins 0 t = Vdec (x, coins, t) := rfl
-
-theorem IPGame_succ (cap : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
-    (Vdec : List Bool × List Bool × List (List Bool) → Bool) (P : List (List Bool) → List Bool)
-    (x coins : List Bool) (k : ℕ) (t : List (List Bool)) :
-    IPGame cap Vmsg Vdec P x coins (k + 1) t =
-      if (Vmsg (x, coins, t)).length ≤ cap ∧ (P (t ++ [Vmsg (x, coins, t)])).length ≤ cap then
-        IPGame cap Vmsg Vdec P x coins k (t ++ [Vmsg (x, coins, t), P (t ++ [Vmsg (x, coins, t)])])
-      else false := rfl
 
 /-- **Changing the input of a game.** Running the interactive-proof game on input $x$ with
 the verifier functions $V_{\mathrm{msg}}(f(\cdot), \cdot, \cdot)$ and
 $V_{\mathrm{dec}}(f(\cdot), \cdot, \cdot)$ gives the outcome of the game on input $f(x)$ with
 $V_{\mathrm{msg}}$ and $V_{\mathrm{dec}}$. -/
-theorem IPGame_comp_input (f : List Bool → List Bool) (cap : ℕ)
+theorem ipGame_comp_input (f : List Bool → List Bool) (cap : ℕ)
     (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
     (Vdec : List Bool × List Bool × List (List Bool) → Bool) (P : List (List Bool) → List Bool)
     (x coins : List Bool) (k : ℕ) (t : List (List Bool)) :
@@ -106,7 +99,7 @@ theorem IPGame_comp_input (f : List Bool → List Bool) (cap : ℕ)
       IPGame cap Vmsg Vdec P (f x) coins k t := by
   induction k generalizing t with
   | zero => rfl
-  | succ k ih => simp only [IPGame_succ, ih]
+  | succ k ih => simp only [ipGame_succ, ih]
 
 /-! ### The padded verifier and prover -/
 
@@ -153,7 +146,7 @@ theorem padDec_append {Vdec : List Bool × List Bool × List (List Bool) → Boo
 
 /-- Once the padded verifier's own rounds are over, an accepting game ends in an accepting
 decision on some extension of the transcript. -/
-theorem IPGame_padded_extra {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
+theorem ipGame_padded_extra {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
     {Vdec : List Bool × List Bool × List (List Bool) → Bool} {ρ σ κ : List Bool → ℕ}
     {Q : ℕ} {x c : List Bool} (P : List (List Bool) → List Bool) (e : ℕ) :
     ∀ t : List (List Bool), 2 * ρ x ≤ t.length →
@@ -162,10 +155,10 @@ theorem IPGame_padded_extra {Vmsg : List Bool × List Bool × List (List Bool) �
   induction e with
   | zero =>
     intro t _ h
-    exact ⟨[], by simpa [IPGame_zero] using h⟩
+    exact ⟨[], by simpa [ipGame_zero] using h⟩
   | succ e ih =>
     intro t ht h
-    rw [IPGame_succ] at h
+    rw [ipGame_succ] at h
     split_ifs at h with hc
     · have hl : 2 * ρ x ≤ (t ++ [padMsg Vmsg ρ σ (x, c, t),
           P (t ++ [padMsg Vmsg ρ σ (x, c, t)])]).length := by
@@ -179,7 +172,7 @@ game of the padded verifier with cap $Q$ and coins $c$, run for $k + e$ rounds f
 prover $P$, accepts, then every entry of $t$ has length at most $\kappa(x)$ and the game of the
 original verifier with cap $\kappa(x)$ and coins $c_{<\sigma(x)}$, run for $k$ rounds from $t$
 against the same prover, accepts. -/
-theorem IPGame_padded_sound {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
+theorem ipGame_padded_sound {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
     {Vdec : List Bool × List Bool × List (List Bool) → Bool} {ρ σ κ : List Bool → ℕ}
     {Q : ℕ} {x c : List Bool} (P : List (List Bool) → List Bool) (k : ℕ) :
     ∀ t : List (List Bool), t.length + 2 * k = 2 * ρ x → ∀ e,
@@ -190,13 +183,13 @@ theorem IPGame_padded_sound {Vmsg : List Bool × List Bool × List (List Bool) �
   | zero =>
     intro t ht e h
     rw [Nat.zero_add] at h
-    obtain ⟨u, hu⟩ := IPGame_padded_extra P e t (by omega) h
+    obtain ⟨u, hu⟩ := ipGame_padded_extra P e t (by omega) h
     rw [padDec_append u (by omega), Bool.and_eq_true] at hu
-    exact ⟨hu.1, by rw [IPGame_zero]; exact hu.2⟩
+    exact ⟨hu.1, by rw [ipGame_zero]; exact hu.2⟩
   | succ k ih =>
     intro t ht e h
     have hlt : t.length < 2 * ρ x := by omega
-    rw [show k + 1 + e = (k + e) + 1 by omega, IPGame_succ, padMsg_of_lt hlt] at h
+    rw [show k + 1 + e = (k + e) + 1 by omega, ipGame_succ, padMsg_of_lt hlt] at h
     split_ifs at h with hc
     · have hl : (t ++ [Vmsg (x, c.take (σ x), t),
           P (t ++ [Vmsg (x, c.take (σ x), t)])]).length + 2 * k = 2 * ρ x := by
@@ -207,13 +200,13 @@ theorem IPGame_padded_sound {Vmsg : List Bool × List Bool × List (List Bool) �
         Bool.and_eq_true, decide_eq_true_eq] at hall
       obtain ⟨h₁, h₂, h₃⟩ := hall
       refine ⟨h₁, ?_⟩
-      rw [IPGame_succ]
+      rw [ipGame_succ]
       simp only [h₂, h₃, and_self, ↓reduceIte]
       exact hg
 
 /-- In the extra rounds the padded prover answers with empty replies, so the padded game
 accepts as soon as its decision accepts the transcript extended by empty entries. -/
-theorem IPGame_padded_extra_complete
+theorem ipGame_padded_extra_complete
     {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
     {Vdec : List Bool × List Bool × List (List Bool) → Bool} {ρ σ κ : List Bool → ℕ}
     {Q : ℕ} {x c : List Bool} (P : List (List Bool) → List Bool) (e : ℕ) :
@@ -223,7 +216,7 @@ theorem IPGame_padded_extra_complete
   induction e with
   | zero =>
     intro t _ h
-    simpa [IPGame_zero] using h
+    simpa [ipGame_zero] using h
   | succ e ih =>
     intro t ht h
     have hn : ¬ (t ++ [[]]).length ≤ 2 * ρ x := by
@@ -231,7 +224,7 @@ theorem IPGame_padded_extra_complete
       omega
     have hp : padProver P (ρ x) (t ++ [[]]) = [] := by
       simp only [padProver, hn, ↓reduceIte]
-    rw [IPGame_succ, padMsg_of_le ht, hp]
+    rw [ipGame_succ, padMsg_of_le ht, hp]
     simp only [List.length_nil, Nat.zero_le, and_self, ↓reduceIte]
     have hl : 2 * ρ x ≤ (t ++ [[], []]).length := by
       simp only [List.length_append, List.length_cons, List.length_nil]
@@ -249,7 +242,7 @@ $|t| + 2k = 2\rho(x)$ all of whose entries have length at most $\kappa(x)$. If t
 original verifier with cap $\kappa(x)$ and coins $c_{<\sigma(x)}$, run for $k$ rounds from $t$
 against a prover $P$, accepts, then the game of the padded verifier with cap $Q$ and coins $c$,
 run for $k + e$ rounds from $t$ against the padded prover of $P$ for $\rho(x)$ rounds, accepts. -/
-theorem IPGame_padded_complete {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
+theorem ipGame_padded_complete {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
     {Vdec : List Bool × List Bool × List (List Bool) → Bool} {ρ σ κ : List Bool → ℕ}
     {Q : ℕ} {x c : List Bool} (P : List (List Bool) → List Bool) (hκ : κ x ≤ Q) (k : ℕ) :
     ∀ t : List (List Bool), t.length + 2 * k = 2 * ρ x →
@@ -261,16 +254,16 @@ theorem IPGame_padded_complete {Vmsg : List Bool × List Bool × List (List Bool
   | zero =>
     intro t ht hall hg e
     rw [Nat.zero_add]
-    apply IPGame_padded_extra_complete P e t (by omega)
+    apply ipGame_padded_extra_complete P e t (by omega)
     rw [padDec_append _ (by omega), hall, Bool.true_and]
-    rw [IPGame_zero] at hg
+    rw [ipGame_zero] at hg
     exact hg
   | succ k ih =>
     intro t ht hall hg e
     have hlt : t.length < 2 * ρ x := by omega
-    rw [IPGame_succ] at hg
+    rw [ipGame_succ] at hg
     split_ifs at hg with hc
-    · rw [show k + 1 + e = (k + e) + 1 by omega, IPGame_succ, padMsg_of_lt hlt]
+    · rw [show k + 1 + e = (k + e) + 1 by omega, ipGame_succ, padMsg_of_lt hlt]
       have hn : (t ++ [Vmsg (x, c.take (σ x), t)]).length ≤ 2 * ρ x := by
         simp only [List.length_append, List.length_cons, List.length_nil]
         omega
@@ -321,7 +314,7 @@ theorem mem_IP_of_padded {L : List Bool → Bool}
           IPGame (q.eval x.length) (padMsg Vmsg ρ σ) (padDec Vdec ρ σ κ) (padProver P (ρ x)) x
             (List.ofFn coins) (r.eval x.length) [] = true} := by
       intro coins hc
-      have h := IPGame_padded_complete (Vmsg := Vmsg) (Vdec := Vdec) (ρ := ρ) (σ := σ)
+      have h := ipGame_padded_complete (Vmsg := Vmsg) (Vdec := Vdec) (ρ := ρ) (σ := σ)
         (κ := κ) (Q := q.eval x.length) (x := x) (c := List.ofFn coins) P (hκ x)
         (ρ x) [] (by simp) (by simp) hc (r.eval x.length - ρ x)
       rwa [Nat.add_sub_cancel' (hρ x)] at h
@@ -350,7 +343,7 @@ theorem mem_IP_of_padded {L : List Bool → Bool}
       have hc' : IPGame (q.eval x.length) (padMsg Vmsg ρ σ) (padDec Vdec ρ σ κ) P x
           (List.ofFn coins) (ρ x + (r.eval x.length - ρ x)) [] = true := by
         rwa [Nat.add_sub_cancel' (hρ x)]
-      exact (IPGame_padded_sound (Vmsg := Vmsg) (Vdec := Vdec) (ρ := ρ) (σ := σ) (κ := κ)
+      exact (ipGame_padded_sound (Vmsg := Vmsg) (Vdec := Vdec) (ρ := ρ) (σ := σ) (κ := κ)
         P (ρ x) [] (by simp) _ hc').2
     have hcard := ncard_take_ofFn
       (fun l => IPGame (κ x) Vmsg Vdec P x l (ρ x) [] = true) (hσ x)

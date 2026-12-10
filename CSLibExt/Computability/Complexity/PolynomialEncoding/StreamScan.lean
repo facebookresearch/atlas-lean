@@ -157,6 +157,35 @@ theorem field_delimit (left right : Bool) (p r : List Bool) :
   | cons b p ih =>
     cases left <;> simp_all [field, delimit, scan, splitStep]
 
+/-- Both fields of the empty bit string are empty. -/
+@[simp] theorem field_nil (left right : Bool) : field left right [] = [] := by
+  simp [field, scan]
+
+-- The length bound below has one bit of slack before a payload bit of the first frame.
+private def splitSlack : Option Bool → ℕ
+  | none => 0
+  | some false => 0
+  | some true => 1
+
+private theorem field_length_aux (w : List Bool) : ∀ q : Option Bool,
+    2 * (scan (splitStep true false) (fun _ => []) q w).length +
+      (scan (splitStep false true) (fun _ => []) q w).length ≤ w.length + splitSlack q := by
+  induction w with
+  | nil => intro q; simp [scan]
+  | cons b w ih =>
+    intro q
+    have h0 := ih none
+    have h1 := ih (some false)
+    have h2 := ih (some true)
+    simp only [splitSlack] at h0 h1 h2
+    rcases q with _ | ⟨_ | _⟩ <;> cases b <;> simp [scan, splitStep, splitSlack] <;> omega
+
+/-- On every bit string, the payload of the first frame counted twice and the suffix after it
+are together at most as long as the input. -/
+theorem field_length (w : List Bool) :
+    2 * (field true false w).length + (field false true w).length ≤ w.length := by
+  simpa [field, splitSlack] using field_length_aux w (some false)
+
 /-- Two polynomial-time bit-string maps on the same input can have their outputs concatenated
 in polynomial time. -/
 theorem polyAppend {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
@@ -271,6 +300,25 @@ theorem unframeBits_encode (x : List Bool) : unframeBits (bitEncode x) = x := by
     unfold unframeBits at ih ⊢
     rw [blocks_frame, ih]
     rfl
+
+@[simp] theorem unframeBits_nil : unframeBits [] = [] := by
+  simp [unframeBits]
+
+private theorem unframeBits_length_aux (w : List Bool) : ∀ q : Bool × Option Bool,
+    (scan (blockStep [] (fun b => [b]) (fun _ => [])) (fun _ => []) q w).length ≤ w.length := by
+  induction w with
+  | nil => intro q; simp [scan]
+  | cons b w ih =>
+    intro q
+    have hb : ((blockStep [] (fun b => [b]) (fun _ => []) q b).2).length ≤ 1 := by
+      rcases q with ⟨_ | _, q⟩ <;> cases b <;> simp [blockStep]
+    have := ih (blockStep [] (fun b => [b]) (fun _ => []) q b).1
+    simp only [scan, List.length_append, List.length_cons]
+    omega
+
+/-- Reading back frame payloads never lengthens a bit string. -/
+theorem unframeBits_length (w : List Bool) : (unframeBits w).length ≤ w.length :=
+  unframeBits_length_aux w (false, none)
 
 /-- The conjunction of two polynomial-time tests on the same pair of bit strings takes
 polynomial time in the canonical pair encoding. -/

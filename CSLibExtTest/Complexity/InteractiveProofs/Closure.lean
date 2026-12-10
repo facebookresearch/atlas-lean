@@ -7,10 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Complexity.InteractiveProofs.Basic
+import CSLibExt.Complexity.InteractiveProofs.Closure
+import CSLibExt.Complexity.InteractiveProofs.PaddingPolyTime
 
 open Cslib.Complexity.Classes Cslib.Complexity.InteractiveProofs
-open MetaMathlibExt.BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding.StreamScan
+open MetaMathlibExt MetaMathlibExt.BitstringEncoding
 
 namespace Cslib.Complexity.InteractiveProofs.Tests
 
@@ -49,10 +51,8 @@ example : ipFrames [true, true, true] [true] (bitEncode [[true], [], [false, tru
   rw [ipFrames_encode]
   rfl
 
-example (x : List Bool) : ipDec3 (bitEncode x) = x := ipDec3_encode x
-
--- The identity reduction.
-example {L : List Bool → Bool} (h : L ∈ IP) : L ∈ IP :=
-  mem_IP_of_polyManyOneRed ⟨fun s => s, isPolyTime_id, fun _ => rfl⟩ h
+-- A length-changing reduction: `L` on the self-delimited form of the input.
+example {L : List Bool → Bool} (h : L ∈ IP) : (fun x => L (delimit x)) ∈ IP :=
+  mem_IP_of_polyManyOneRed ⟨delimit, polyDelimit, fun _ => rfl⟩ h
 
 end Cslib.Complexity.InteractiveProofs.Tests
