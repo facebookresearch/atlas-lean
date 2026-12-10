@@ -30,7 +30,11 @@ i.e. length weighting has no worse, and asymptotically a constant-factor better,
 
 ## Depends on
 
-- [Support- and length-weighted quartet score](support-and-length-weighted-quartet-score.md)
+- [Weighted quartet score of a species tree](weighted-quartet-score-of-a-species-tree.md)
+- [Tripartition decomposition of the weighted score](tripartition-decomposition-of-the-weighted-score.md)
+- [Exact recovery by weighted greedy placement](exact-recovery-by-weighted-greedy-placement.md)
+- [Exact recovery by divide-and-conquer placement](exact-recovery-by-divide-and-conquer-placement.md)
+- [Running time of divide-and-conquer placement](running-time-of-divide-and-conquer-placement.md)
 - [The species quartet maximizes quartet support](../../../../../../coalescent-theory/multispecies-coalescent/split-01-most-probable.md)
 
 ## Expansion
