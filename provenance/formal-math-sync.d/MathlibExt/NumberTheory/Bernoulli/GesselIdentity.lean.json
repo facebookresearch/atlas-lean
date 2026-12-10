@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/GesselIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ccec8f7910b6524a0f9e17ffe11c4c04b6f28051b2cf18f44eb86ee536523ce8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proof refactor — factor out (X + C a)^n expansion in GesselIdentity (quality pass); no statement or docstring changes.", "upstream_sha256": "b3d859f972d1df306d27bfe742fd0944486bb4b572222d77b926e49d72c3428d"}
+  ]
+}
