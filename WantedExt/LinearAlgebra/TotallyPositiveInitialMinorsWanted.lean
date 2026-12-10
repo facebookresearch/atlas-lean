@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitz
 public import MathlibExt.LinearAlgebra.Matrix.PositiveMinors
+public import MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors
 public import MathlibExt.NumberTheory.Recurrences.GeneralizedHyperFibonacci
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciLogConcave
@@ -20,13 +21,13 @@ public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciLogConcave
 
 Statement-only targets from Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui,
 *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal
-of Integer Sequences 29 (2026), Article 26.2.5: the Gasca–Peña criterion it quotes, and its
-results on Toeplitz matrices of generalized hyper-Fibonacci numbers.
+of Integer Sequences 29 (2026), Article 26.2.5: its results on Toeplitz matrices of generalized
+hyper-Fibonacci numbers. The Gasca–Peña criterion it quotes,
+`MetaMathlibExt.hasPositiveMinors_iff_initial_minors_pos`, is proved in
+`MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors`, which this module re-exports.
 
 A real `n × n` matrix is totally positive (`Matrix.HasPositiveMinors`) when every minor (rows
-`r 0 < ⋯ < r (k-1)`, columns `c 0 < ⋯ < c (k-1)`) is positive. An initial minor uses
-consecutive rows and consecutive columns, at least one of the two blocks starting at the first
-index.
+`r 0 < ⋯ < r (k-1)`, columns `c 0 < ⋯ < c (k-1)`) is positive.
 
 `W_{p,n}` is `generalizedPFibonacci p a b n` and `W_{p,n}^{(r)}` is
 `generalizedHyperFibonacci p a b r n`; the hyper `p`-Fibonacci and hyper `p`-Lucas numbers are
