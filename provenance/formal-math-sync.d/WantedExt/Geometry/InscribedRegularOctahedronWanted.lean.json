@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/InscribedRegularOctahedronWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dbb6f63ed196853adf556dad2e4b7720c53601d0b351ed178c3b232963379348", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "dcfeb120423ed38a4ed8f13067600cb8c0de6804af26d7db571ae3c3623caf8a"}
-  ]
-}

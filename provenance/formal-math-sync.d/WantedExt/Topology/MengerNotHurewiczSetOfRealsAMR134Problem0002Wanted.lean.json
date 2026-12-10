@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Topology/MengerNotHurewiczSetOfRealsAMR134Problem0002Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1841d4ea97b4e8754bafe490a887d9eb2f5b9c21c15257c3e023f9d965a07969", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0a75607af760c3adb8713c82afd7ecb894c77923737025cb03d2736d37c95a07"}
-  ]
-}
