@@ -1,5 +1,6 @@
 # Mechanical and engineering models
 
+- [Dirichlet Green kernels and steady heat flow in a rod](dirichlet-green-kernels-and-steady-heat-flow/README.md)
 - [Heat exchangers with variable properties](heat-exchangers-with-variable-properties/README.md)
 - [Holonomically constrained mechanical systems](holonomically-constrained-mechanical-systems/README.md)
 - [Kepler's equation](kepler-s-equation/README.md)
