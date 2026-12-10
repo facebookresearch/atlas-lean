@@ -4,7 +4,7 @@ A manifold is smooth if the changes between its charts are smooth on their overl
 
 ## Idea
 
-A chart gives local coordinates, but it is not the only chart around a point. The regularity condition tells you how smoothly one set of coordinates depends on another. It is tested only where both charts apply, even when the model has a boundary.
+A chart gives local coordinates. Where two charts overlap, the regularity condition says how smoothly one set of coordinates depends on the other. The test uses only the overlap, even when the model has a boundary.
 
 ## Statements
 
