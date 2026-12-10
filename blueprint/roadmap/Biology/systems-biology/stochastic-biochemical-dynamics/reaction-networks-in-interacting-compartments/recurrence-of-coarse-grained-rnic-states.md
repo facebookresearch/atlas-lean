@@ -1,0 +1,17 @@
+# Recurrence of coarse-grained RNIC states
+
+This page asks which states of the coarse-grained model of a reaction network within interacting compartments are recurrent or positive recurrent. It treats the case where the whole model is non-explosive and compartments exit at a positive rate.
+
+**Model (RNIC).** A *reaction network within interacting compartments* $\mathcal{T} = (\mathcal{S}_\kappa, \mathcal{C}_\kappa, \mu)$ consists of a stochastic reaction network $\mathcal{S}_\kappa$, run independently inside each of a varying number of compartments, together with compartment dynamics $\mathcal{C}_\kappa$. The network $\mathcal{S}_\kappa$ is a continuous-time Markov chain on $\mathbb{Z}^d_{\ge 0}$ with mass-action rates: a reaction $\nu \to \nu'$ with rate constant $\kappa_{\nu\to\nu'}$ fires in state $x$ at rate $\kappa_{\nu\to\nu'}\prod_{j=1}^d \binom{x_j}{\nu_j}$ and moves the state to $x + \nu' - \nu$. In $\mathcal{C}_\kappa$, compartments arrive at rate $\kappa_I$ (inflow) with initial content drawn from a law $\mu$ on $\mathbb{Z}^d_{\ge 0}$, and each compartment exits at rate $\kappa_E$. Pairs of compartments merge at rate $\kappa_C$ (adding contents), and a compartment fissions at rate $\kappa_F$ (splitting contents). The *coarse-grained* state $N = (n_x)_{x \in \mathbb{Z}^d_{\ge 0}}$ counts the compartments with content $x$. Its norm $\|N\|_{\ell^1} = \sum_x n_x$ is the number of compartments, which by itself is the Markov chain $\mathcal{C}_\kappa$ on $\mathbb{Z}_{\ge 0}$. This chain moves from $m$ to $m+1$ at rate $\kappa_I + \kappa_F m$, and from $m$ to $m-1$ at rate $\kappa_E m + \kappa_C m(m-1)/2$. The *empty state* is the coarse-grained state with no compartments, that is, $n_x = 0$ for every $x$.
+
+A continuous-time Markov chain *explodes* if it makes infinitely many transitions in a finite time. It is *non-explosive* if from no initial state it explodes with positive probability. For a state $y$, let $T_y$ be the first time the chain arrives at $y$ (after it has left $y$, if it starts there). The state $y$ is *recurrent* if, started from $y$, the chain returns to $y$ with probability one, that is, $T_y < \infty$ almost surely. It is *positive recurrent* if, in addition, the expected return time $\mathbb{E}_y[T_y]$ is finite. A state $y$ is *reachable* from $x$ if, started from $x$, the chain reaches $y$ with positive probability.
+
+**Theorem.** If $\mathcal{T}$ is non-explosive and $\kappa_E > 0$, a coarse-grained state $n$ is recurrent (respectively positive recurrent) iff $n$ is reachable from the empty state and the compartment number $\|n\|_{\ell^1}$ is recurrent (respectively positive recurrent) for $\mathcal{C}_\kappa$.
+
+## Expansion
+
+Exit at positive rate makes the empty state reachable from everywhere, so the chemistry cannot keep the chain away from it longer than the compartment process allows. Recurrence of the whole system therefore reduces to recurrence of the compartment count. This is proved with Foster–Lyapunov criteria ($\mathcal{L}V \le -1$ off a finite set for positive recurrence, a bounded $\mathcal{L}V \ge 0$ function for transience).
+
+## Sources
+
+- D. F. Anderson and A. S. Howells, "Stochastic reaction networks within interacting compartments", *Bulletin of Mathematical Biology* 85(10) (2023), 87, Section 4, theorem on recurrence of the coarse-grained representation, <https://doi.org/10.1007/s11538-023-01185-w> (preprint arXiv:2303.14093).

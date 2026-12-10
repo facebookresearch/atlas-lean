@@ -1,3 +1,4 @@
 # Backward sde models of gene expression
 
-- [Gaussian density bounds for a self-regulating gene expression BSDE](gaussian-density-bounds-for-a-self-regulating-gene-bsde.md)
+- [Sign preservation in a self-regulating gene BSDE](sign-preservation-in-a-self-regulating-gene-bsde.md)
+- [Gaussian tails for a self-regulating gene BSDE](gaussian-tails-for-a-self-regulating-gene-bsde.md)
