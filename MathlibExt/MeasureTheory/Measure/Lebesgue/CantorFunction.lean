@@ -26,9 +26,9 @@ Cantor function.
 * `volume_cantorSet`: the Cantor set has Lebesgue measure zero.
 * `subsingleton_of_ordConnected_of_subset_cantorSet`: the Cantor set contains no interval with
   more than one point.
-* `cantorFunction`: the Cantor function, computed by converting a base-3 expansion into a base-2
-  expansion; `cantorFunction_ofDigits_of_ne_one` and `cantorFunction_ofDigits_of_eq_one` show
-  that every base-3 representation gives the same value in the way Axler describes.
+* `cantorFunction`: the Cantor function, computed from ternary digits.
+  `cantorFunction_ofDigits_of_ne_one` and `cantorFunction_ofDigits_of_eq_one` give its value for
+  every ternary expansion, including when a point has two expansions.
 * `continuous_cantorFunction`, `monotone_cantorFunction`, `image_cantorFunction_Icc`,
   `image_cantorFunction_cantorSet`: the Cantor function is continuous, increasing, maps `[0, 1]`
   onto `[0, 1]` and maps the Cantor set onto `[0, 1]`.
@@ -445,10 +445,9 @@ where $c_i = 1$ if $d_i \ne 0$ and none of $d_0, \ldots, d_{i-1}$ equals $1$, an
 otherwise. In words: truncate the base-3 expansion after its first digit $1$ (if any), replace
 every remaining digit $2$ by $1$, and read the resulting string in base $2$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, Definition 2.77, §2D, which defines
-$\Lambda : [0, 1] \to [0, 1]$ by this conversion applied to a base-3 representation of $x$, the
-one with digits only $0$ and $2$ when $x$ lies in the Cantor set. Here the conversion is applied to
-the particular expansion above, and the values outside $[0, 1)$ are a convention added here. -/
+Source: Sheldon Axler, _Measure, Integration & Real Analysis_, §2D, Definition 2.77. This
+implementation uses the specified ternary expansion for $0 \le x < 1$ and sets $\Lambda(1)=1$ at
+the right endpoint. It extends the function by $0$ for $x<0$ and by $1$ for $x>1$. -/
 noncomputable def cantorFunction (x : ℝ) : ℝ :=
   if x < 0 then 0 else if 1 ≤ x then 1 else
     ∑' i, (if Real.digits x 3 i ≠ 0 ∧ ∀ j < i, Real.digits x 3 j ≠ 1 then 1 else 0) /

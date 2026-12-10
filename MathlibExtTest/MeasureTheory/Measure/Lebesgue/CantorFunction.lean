@@ -16,7 +16,7 @@ open MeasureTheory Set
 
 namespace MathlibExtTest.MeasureTheory.Measure.Lebesgue.CantorFunction
 
-/-- The convention outside `[0, 1)`: the Cantor function is `1` at `1`. -/
+/-- The Cantor function takes the value one at the right endpoint of the unit interval. -/
 example : cantorFunction 1 = 1 := by simp [cantorFunction]
 
 /-- The convention outside `[0, 1]`: the Cantor function is `0` on negative reals. -/
