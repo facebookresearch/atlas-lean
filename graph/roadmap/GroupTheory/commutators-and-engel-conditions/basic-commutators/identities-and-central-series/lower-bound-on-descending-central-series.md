@@ -1,6 +1,6 @@
 # The lower central series bounds every descending central series
 
-Let $G=B_0\ge B_1\ge\cdots$ be a descending central series: the $B_k$ are normal in $G$ and $B_k/B_{k+1}\le Z(G/B_{k+1})$ for every $k\ge0$. With $\gamma_1(G)=G$ and $\gamma_{k+1}(G)=[G,\gamma_k(G)]$ for $k\ge1$, one has $\gamma_{k+1}(G)\le B_k$ for every $k\ge0$. In particular, if $B_c=1$, then $\gamma_{c+1}(G)=1$.
+Let $G=B_0\ge B_1\ge\cdots$ be a descending central series: the $B_k$ are normal in $G$ and $B_k/B_{k+1}\le Z(G/B_{k+1})$ for every $k\ge0$. With $\gamma_1(G)=G$ and $\gamma_{k+1}(G)=[G,\gamma_k(G)]$ for $k\ge1$, one has $\gamma_{k+1}(G)\le B_k$ for every $k\ge0$. If $G$ admits a finite central series from $G$ to $1$, then $\gamma_n(G)=1$ for some $n\ge1$.
 
 ## Depends on
 
@@ -9,10 +9,6 @@ Let $G=B_0\ge B_1\ge\cdots$ be a descending central series: the $B_k$ are normal
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
 - [Center of a group](../../../group-basics/group-center.md)
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)
-
-## Proof depends on
-
-- [Interchanging the subgroups in a commutator](subgroup-commutator-is-symmetric.md)
 
 ## Sources
 
