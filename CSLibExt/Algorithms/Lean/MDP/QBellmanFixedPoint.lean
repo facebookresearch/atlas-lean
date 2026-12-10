@@ -81,24 +81,25 @@ private theorem neumann {ι : Type*} [Fintype ι] [DecidableEq ι] {P : Matrix �
   refine ⟨isUnit_one_sub_of_spectralRadius_lt_one hρ, ?_⟩
   simpa only [smul_pow] using hasSum_pow_of_spectralRadius_lt_one hρ
 
-/-- **The action value is the unique fixed point of the Q-function Bellman operator.** Let `M` be
-a Markov decision process with finitely many states `S` and actions `A`, real rewards `r(x, a)`
-and transition probabilities `P(x' | x, a)` that are nonnegative and sum to `1` over `x'`, let
-`0 ≤ γ < 1`, and let `π` be a stochastic policy, with action value
-`Q^π(x, a) = r(x, a) + γ ∑ₓ' P(x' | x, a) V^π(x')`, where `V^π` is the value of `π`. Let `P^π` be
-the matrix on state-action pairs with entries `P^π((x, a), (x', a')) = P(x' | x, a) π(a' | x')`
-and `T^π Q = r + γ P^π Q` the Bellman operator on Q-functions `Q : S × A → ℝ`. Then:
-1. `T^π Q^π = Q^π`;
-2. every Q-function `Q` with `T^π Q = Q` equals `Q^π`;
-3. the matrix `I - γ P^π` is invertible, the series `∑_{t ≥ 0} γ^t (P^π)^t` converges absolutely,
-   entry by entry, with sum `(I - γ P^π)⁻¹`, and `Q^π = ∑_{t ≥ 0} γ^t (P^π)^t r`.
+/-- **The action value is the unique fixed point of the Q-function Bellman operator.**
+Let $S$ and $A$ be the finite state and action sets of a Markov decision process with real
+rewards $r(x,a)$ and nonnegative transition probabilities $P(y\mid x,a)$ summing to one over $y$.
+Fix a discount $0\le\gamma<1$ and a stochastic policy $\pi$. Write $V^\pi$ for its state value and
+$Q^\pi(x,a)=r(x,a)+\gamma\sum_y P(y\mid x,a)V^\pi(y)$ for its action value.
+The state-action transition matrix has entries $P^\pi((x,a),(y,b))=P(y\mid x,a)\pi(b\mid y)$.
+The Bellman operator on functions $Q:S\times A\to\mathbb R$ is $T^\pi Q=r+\gamma P^\pi Q$.
 
-Source: Munos, Stepleton, Harutyunyan and Bellemare (Advances in Neural Information Processing
-Systems 29, NIPS 2016; read in arXiv:1606.02647v2), Section 1, equation (1), which defines `Q^π`
-as `∑_{t ≥ 0} γ^t (P^π)^t r`, and the sentence after it, `T^π Q^π = Q^π = (I - γ P^π)⁻¹ r`
-(items 1 and 3); Theorem 1 (Section 3.1), whose operator `R` of equation (3) with all traces
-`c_s = 0` is `T^π`, for the uniqueness of the fixed point (item 2); derived here: the
-invertibility of `I - γ P^π` and the absolute convergence of the series. -/
+1. $T^\pi Q^\pi=Q^\pi$.
+2. Every $Q$ satisfying $T^\pi Q=Q$ equals $Q^\pi$.
+3. The matrix $I-\gamma P^\pi$ is invertible. The series $\sum_{t=0}^\infty\gamma^t(P^\pi)^t$
+   converges absolutely in each entry and has matrix sum $(I-\gamma P^\pi)^{-1}$. Moreover,
+   $\sum_{t=0}^\infty\gamma^t(P^\pi)^t r=Q^\pi$.
+
+Source: Munos, Stepleton, Harutyunyan and Bellemare, *Safe and Efficient Off-Policy Reinforcement
+Learning* (NIPS 2016; arXiv:1606.02647v2), §1, equation (1) and the following sentence, for the
+reward-vector series and the Bellman fixed-point identity. Theorem 1 in §3.1 gives uniqueness:
+when all trace coefficients vanish, the operator in (3) is the one-step Bellman operator.
+Invertibility, the matrix-series identity and entrywise absolute convergence are derived here. -/
 theorem stochQValue_unique_fixedPoint (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (π : StochasticPolicy S A) :
     stochQBellman M γ π (Function.uncurry (stochQValue hM hγ0 hγ1 π)) =
