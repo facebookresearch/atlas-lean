@@ -16,7 +16,7 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles o
 - [The failed Fano dual from a blue quadrangle between two triangles](failed-fano-dual-from-a-blue-quadrangle.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](discharging-in-the-blue-arrangement/blue-triangles-at-most-one-bad-quadrangle.md)
 - [Exactly the evil triangles have negative charge before Step 4](discharging-in-the-blue-arrangement/blue-arrangement-charge-before-step-four.md)
-- [Final charge transfer in the blue arrangement](discharging-in-the-blue-arrangement/blue-arrangement-final-charge-transfer.md)
+- [Donor charge suffices for all evil triangles](discharging-in-the-blue-arrangement/blue-arrangement-donor-charge-suffices.md)
 
 ## Sources
 

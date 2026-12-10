@@ -15,4 +15,7 @@
 - [Nonnegative quadrangle charges after Step 2](nonnegative-charge-on-blue-quadrangles.md)
 - [Exactly the evil triangles have negative charge before Step 4](blue-arrangement-charge-before-step-four.md)
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
-- [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
+- [Bipartite graph of helping and evil pairs](helping-evil-pair-graph.md)
+- [Degree bounds in the helping–evil pair graph](helping-evil-pair-degree-bounds.md)
+- [No path component has two evil endpoints](no-helping-evil-path-with-two-evil-ends.md)
+- [Donor charge suffices for all evil triangles](blue-arrangement-donor-charge-suffices.md)
