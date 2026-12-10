@@ -1529,6 +1529,7 @@
   "MathlibExt/CategoryTheory/Transport/TwoIsoPastings": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
   "MathlibExt/Computability/AkraBazzi/MasterTheorem": {"to": "Analysis/asymptotic-analysis", "title": "Master theorem for divide-and-conquer recurrences"},
   "MathlibExt/Computability/AkraBazzi/RecurrenceFamilies": {"to": "Analysis/asymptotic-analysis", "title": "Akra–Bazzi theorem"},
+  "MathlibExt/Combinatorics/CyclicPolytopeFaceCount": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Upper bound theorem for simplicial spheres"},
   "MathlibExt/Combinatorics/FiniteChainDirichlet": {"to": "GraphTheory/algebraic-graph-theory", "title": "Discrete Dirichlet problem on paths"},
   "MathlibExt/Combinatorics/SimpleGraph/PathGraphLaplacianSpectrum": {"to": "GraphTheory/algebraic-graph-theory", "title": "Laplacian spectrum of path graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/VertexType": {"to": "GraphTheory/algebraic-graph-theory", "title": "Vertex types and type-preserving group actions"},

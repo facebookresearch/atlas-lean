@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/UpperBoundSimplicialSpheresWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e31ba55d49fa9797f63f3e822a0f80e525654653dce369eb7713d6744e6a4201", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Import the shared simplicial sphere definitions from their proved module. Also: Move the definitions cyclicH and cyclicPolytopeFaceCount unchanged to MathlibExt/Combinatorics/CyclicPolytopeFaceCount.lean, keeping their full names and docstrings, and import them from there; the statement is unchanged.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "188ce06caa676e64fc6630a2b71247cf2f0680ce1c07afc0905fbf42cc0251b8"}
+  ]
+}
