@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PRSPCA
+import Domains.Biology.StatisticalGenetics.PRSPCA
 import Mathlib.Tactic.FinCases
 import Mathlib.Probability.HasLaw
 import Mathlib.Probability.Independence.Basic
