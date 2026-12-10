@@ -2,7 +2,8 @@
 
 Explicit stationary solutions of Eigen's quasispecies model: on the sharp peak landscape in the long-chain regime the distribution of Hamming classes around the master sequence has closed forms in terms of Eulerian and Stirling numbers, and in general the Perron–Frobenius quasispecies admits a probabilistic representation through excursions of the mutation chain weighted by fitness.
 
-- [Quasispecies distribution in the long-chain limit](quasispecies-distribution-in-the-long-chain-limit.md)
+- [Long-chain limit of the Hamming class kernel](long-chain-limit-of-the-hamming-class-kernel.md)
+- [Error threshold and quasispecies distribution](error-threshold-and-quasispecies-distribution.md)
 - [Mean Fitness](mean-fitness.md)
 - [Is Quasispecies Stationary](is-quasispecies-stationary.md)
 - [Is Chain With Transition](is-chain-with-transition.md)

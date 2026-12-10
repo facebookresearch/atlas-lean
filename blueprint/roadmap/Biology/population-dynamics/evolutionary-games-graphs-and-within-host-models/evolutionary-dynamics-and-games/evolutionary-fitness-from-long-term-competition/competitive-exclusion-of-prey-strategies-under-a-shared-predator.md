@@ -16,7 +16,9 @@ satisfies $Y_1(c_0, r_0; c_0, r_0) = 1/c_0$. The strategy $(c_0, r_0)$ is best a
 
 ## Depends on
 
-- [Ranking order of strategies and fitness reconstruction under clonal inheritance](ranking-order-and-fitness-reconstruction-under-clonal-inheritance.md)
+- [Ranking order of strategies is a partial order](ranking-order-of-strategies-is-a-partial-order.md)
+- [Larger long-run growth rate implies higher rank](larger-long-run-growth-rate-implies-higher-rank.md)
+- [Ranking gives inequalities for quadratic fitness](ranking-gives-inequalities-for-quadratic-fitness.md)
 
 ## Expansion
 
