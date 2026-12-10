@@ -12,16 +12,11 @@ public import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
 import Mathlib.Algebra.Polynomial.Degree.Operations
 
 /-!
-# Ternary quadratic forms over finite fields have a nontrivial zero
+# Ternary quadratic forms over finite fields of odd order
 
-Over a finite field $F$ of odd characteristic, every quadratic form in three variables has a
-nontrivial zero. Sutherland states this as: every conic over a finite field of odd
-characteristic has a rational point.
-
-After diagonalizing (`QuadraticForm.equivalent_weightedSumSquares`), the form is
-$ax^2 + by^2 + cz^2$. If $a$ or $b$ vanishes, a coordinate vector is a zero. Otherwise the
-values of $ax^2$ and of $-by^2 - c$ each fill $(q+1)/2$ of the $q$ elements of $F$, so they meet
-(`FiniteField.exists_root_sum_quadratic`), and $(x_0, y_0, 1)$ is a zero.
+Over a finite field of odd characteristic, every quadratic form in three variables vanishes at a
+nonzero vector. Sutherland's Theorem 3.4 gives the projective formulation for conics. Both results
+here also include the zero form.
 
 ## References
 
@@ -38,9 +33,9 @@ namespace FiniteField
 
 variable {F : Type*} [Field F] [Finite F]
 
-/-- **Diagonal ternary quadratic forms over a finite field have a nontrivial zero.** Let $F$ be
-a finite field of odd characteristic and $a, b, c \in F$. Then there are $x, y, z \in F$, not
-all zero, with $ax^2 + by^2 + cz^2 = 0$.
+/-- **Diagonal ternary quadratic forms are isotropic over finite fields of odd order.**
+Let $F$ be a finite field of odd characteristic and $a, b, c \in F$. Then there are
+$x, y, z \in F$, not all zero, with $ax^2 + by^2 + cz^2 = 0$.
 
 Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, Lecture 3, proof of
 Theorem 3.4. -/
@@ -66,8 +61,9 @@ namespace QuadraticForm
 
 variable {F V : Type*} [Field F] [Finite F] [AddCommGroup V] [Module F V]
 
-/-- **Ternary quadratic forms over a finite field are isotropic.** Let $F$ be a finite field of
-odd characteristic and $Q$ a quadratic form on a vector space $V$ of dimension $3$ over $F$.
+/-- **Ternary quadratic forms are isotropic over finite fields of odd order.**
+Let $F$ be a finite field of odd characteristic and $Q$ a quadratic form on a vector space $V$ of
+dimension $3$ over $F$.
 Then $Q$ is not anisotropic: $Q(v) = 0$ for some nonzero $v \in V$.
 
 Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, Lecture 3,
