@@ -37,8 +37,8 @@ REQUIRED = ("repository integrity", "build", "source-diagnostics", "guard")
 # The workflow file behind each check, as on main; the fake repository's main defines the same jobs.
 WORKFLOW_OF = {"repository integrity": ".github/workflows/ci.yml", "check the graph": ".github/workflows/ci.yml",
                "build": ".github/workflows/ci.yml", "guard": ".github/workflows/bump-guard.yml",
-               "source-diagnostics": ".github/workflows/source-diagnostics.yml", "codex": ".github/workflows/codex.yml",
-               "codex-verdict": ".github/workflows/codex.yml", "graph sync": ".github/workflows/graph-sync.yml",
+               "source-diagnostics": ".github/workflows/source-diagnostics.yml",
+               "graph sync": ".github/workflows/graph-sync.yml",
                "public-references": ".github/workflows/public-references.yml"}
 WORKFLOWS = {".github/workflows/ci.yml": "on: pull_request\njobs:\n  preflight:\n    name: repository integrity\n"
                                          "  graph:\n    name: check the graph\n  build:\n    runs-on: x\n",
@@ -109,7 +109,8 @@ def graphql_pull(rest: dict) -> dict:
             "mergeable": {True: "MERGEABLE", False: "CONFLICTING"}.get(rest.get("mergeable"), "UNKNOWN"),
             "mergeStateStatus": str(rest.get("mergeable_state") or "unknown").upper(),
             "changedFiles": rest.get("changed_files"), "isCrossRepository": head_repo != REPO,
-            "headRepository": {"nameWithOwner": head_repo} if head_repo else None}
+            "headRepository": {"nameWithOwner": head_repo} if head_repo else None,
+            "author": {"login": rest["user"]["login"]} if (rest.get("user") or {}).get("login") else None}
 
 
 def queue_answer(entries: list[tuple[int, str]], own: dict | None = None, more: bool = False,
@@ -133,11 +134,8 @@ def github_6650(head: str | None = None) -> tuple[dict, dict]:
         f"/repos/{REPO}/commits/{head}/check-runs": swap(fixture["check_runs"]),
         f"/repos/{REPO}/rules/branches/main": fixture["rules"],
         f"/repos/{REPO}/actions/runs/{fixture['run_id']}": swap(fixture["run"]),
-        f"/repos/{REPO}/actions/runs/{fixture['codex_verdict_run']['id']}": fixture["codex_verdict_run"],
     }
     responses[f"/repos/{REPO}/actions/jobs/{fixture['job_id']}"] = {"run_id": fixture["run_id"], "name": "build"}
-    responses[f"/repos/{REPO}/actions/jobs/{fixture['codex_verdict_job_id']}"] = {
-        "run_id": fixture["codex_verdict_run"]["id"], "name": "codex-verdict"}
     # The workflow runs behind the check runs: pull_request runs that GitHub lists with #6650 and main.
     mine = [{"number": 6650, "base": {"ref": "main"}}]
     for check in fixture["check_runs"]["check_runs"]:
@@ -148,8 +146,7 @@ def github_6650(head: str | None = None) -> tuple[dict, dict]:
             run.setdefault("pull_requests", mine)
             run.setdefault("path", WORKFLOW_OF.get(check["name"], ".github/workflows/other.yml"))
             run.setdefault("created_at", check.get("started_at") or "2026-11-23T16:00:00Z")
-    logs = {fixture["job_id"]: (FIXTURES / "checkout_log_6650.txt").read_text().replace(real, head),
-            fixture["codex_verdict_job_id"]: (FIXTURES / "codex_verdict_log_6650.txt").read_text()}
+    logs = {fixture["job_id"]: (FIXTURES / "checkout_log_6650.txt").read_text().replace(real, head)}
     return responses, logs
 
 
@@ -817,95 +814,40 @@ class GitHubReadTests(unittest.TestCase):
         self.head = self.fixture["pulls/6650"]["head"]["sha"]
         self.runs = self.fixture["check_runs"]["check_runs"]
 
-    def test_codex_approval_on_the_exact_head(self):
-        summary = preflight.summarize_reviews(self.fixture["reviews"], self.head)
-        self.assertEqual((summary["codex"]["state"], summary["codex"]["kind"]), ("APPROVED", "automatic"))
-        self.assertEqual(summary["change_requests"], [])
-        self.assertIsNone(preflight.summarize_reviews(self.fixture["reviews"], "0" * 40)["codex"])
-
-    def test_latest_codex_verdict_and_human_change_requests(self):
-        codex = self.fixture["reviews"][0]
-        later = dict(codex, id=2, state="CHANGES_REQUESTED", submitted_at="2026-11-23T17:00:00Z")
+    def test_change_requests_and_approvals(self):
+        head = self.head
+        # #6650's only review is github-actions[bot]'s approval, which counts for nothing.
+        self.assertEqual(preflight.summarize_reviews(self.fixture["reviews"], head, "author"),
+                         {"change_requests": [], "approvals": []})
         human = {"id": 3, "user": {"login": "someone"}, "state": "CHANGES_REQUESTED", "commit_id": "abc",
                  "submitted_at": "2026-11-23T15:00:00Z", "body": "please fix"}
-        informal = dict(codex, id=4, submitted_at="2026-11-23T18:00:00Z",
-                        body="<!-- codex-advisory-review -->\nThis is an informal review.")
-        summary = preflight.summarize_reviews([human, codex, later, informal], self.head)
-        self.assertEqual(summary["codex"]["state"], "CHANGES_REQUESTED")
-        self.assertEqual([r["login"] for r in summary["change_requests"]], ["someone"])
-        approved = dict(human, id=5, state="APPROVED", submitted_at="2026-11-23T16:00:00Z")
-        self.assertEqual(preflight.summarize_reviews([human, approved], self.head)["change_requests"], [])
-        comment = dict(codex, body="<!-- codex-comment-review -->\n## Codex review")
-        self.assertEqual(preflight.summarize_reviews([comment], self.head)["codex"]["kind"], "comment")
-
-    def test_codex_verdict_attests_the_review(self):
-        responses, logs = github_6650()
-        gh = FakeGitHub(responses, logs)
-        review_id = self.fixture["reviews"][0]["id"]
-        self.assertEqual(preflight.codex_attested(gh, self.runs, review_id), "pull_request")
-        self.assertIsNone(preflight.codex_attested(gh, self.runs, review_id + 1))
-        job = f"/repos/{REPO}/actions/jobs/{self.fixture['codex_verdict_job_id']}"
-        gh.responses[job] = dict(gh.responses[job], run_id=1)  # the log's job belongs to another run
-        self.assertIsNone(preflight.codex_attested(gh, self.runs, review_id))
-        gh.responses[job] = dict(gh.responses[job], run_id=self.fixture["codex_verdict_run"]["id"])
-        run = f"/repos/{REPO}/actions/runs/{self.fixture['codex_verdict_run']['id']}"
-        gh.responses[run] = dict(gh.responses[run], path=".github/workflows/other.yml")
-        self.assertIsNone(preflight.codex_attested(gh, self.runs, review_id))
-
-    def test_codex_comment_review_attested_by_its_run(self):
-        responses, logs = github_6650()
-        review = dict(preflight.summarize_reviews(self.fixture["reviews"], self.head)["codex"], kind="comment")
-        window = "2026-11-23T15%3A19%3A09Z..2026-11-23T16%3A10%3A09Z"
-        listing = f"/repos/{REPO}/actions/workflows/codex.yml/runs?event={{}}&status=success&created={window}"
-        responses[listing.format("issue_comment")] = {"workflow_runs": [
-            {"id": 77, "path": ".github/workflows/codex.yml", "event": "issue_comment", "created_at": "2026-11-23T16:00:00Z"},
-            {"id": 78, "path": ".github/workflows/other.yml", "event": "issue_comment", "created_at": "2026-11-23T16:01:00Z"}]}
-        responses[listing.format("pull_request_review_comment")] = {"workflow_runs": []}
-        responses[f"/repos/{REPO}/actions/runs/77/jobs?per_page=50"] = {"jobs": [
-            {"id": 5, "name": "codex", "conclusion": "success"},
-            {"id": self.fixture["codex_verdict_job_id"], "name": "codex-verdict", "conclusion": "success"}]}
-        gh = FakeGitHub(responses, logs)
-        self.assertEqual(preflight.codex_comment_attested(gh, review), ("issue_comment", False))
-        self.assertNotIn(f"/repos/{REPO}/actions/runs/78/jobs?per_page=50", gh.calls)
-        self.assertEqual(preflight.codex_comment_attested(gh, dict(review, id=1)), (None, False))
-        self.assertEqual(preflight.codex_comment_attested(gh, dict(review, id=1), budget=0), (None, True))
-
-    def test_review_comment_runs_belong_to_the_head(self):
-        responses, logs = github_6650()
-        review = dict(preflight.summarize_reviews(self.fixture["reviews"], self.head)["codex"], kind="comment")
-        window = "2026-11-23T15%3A19%3A09Z..2026-11-23T16%3A10%3A09Z"
-        listing = f"/repos/{REPO}/actions/workflows/codex.yml/runs?event={{}}&status=success&created={window}"
-        responses[listing.format("issue_comment")] = {"workflow_runs": []}
-        responses[listing.format("pull_request_review_comment")] = {"workflow_runs": [
-            {"id": 80, "path": ".github/workflows/codex.yml", "event": "pull_request_review_comment",
-             "head_sha": "9" * 40, "created_at": "2026-11-23T16:00:00Z"}]}  # another pull request's run
-        responses[f"/repos/{REPO}/actions/runs/80/jobs?per_page=50"] = {"jobs": [
-            {"id": self.fixture["codex_verdict_job_id"], "name": "codex-verdict", "conclusion": "success"}]}
-        responses[f"/repos/{REPO}/actions/jobs/{self.fixture['codex_verdict_job_id']}"]["run_id"] = 80
-        gh = FakeGitHub(responses, logs)
-        self.assertEqual(preflight.codex_comment_attested(gh, review, head=self.head), (None, False))
-        self.assertNotIn(f"/repos/{REPO}/actions/runs/80/jobs?per_page=50", gh.calls)
-        responses[listing.format("pull_request_review_comment")]["workflow_runs"][0]["head_sha"] = self.head
-        gh = FakeGitHub(responses, logs)
-        self.assertEqual(preflight.codex_comment_attested(gh, review, head=self.head), (None, False))  # never counted:
-        # another pull request with the same head, into another branch, runs its own codex.yml for such a comment
-        both = ("issue_comment", "pull_request_review_comment")
-        self.assertEqual(preflight.codex_comment_attested(gh, review, events=both, head=self.head),
-                         ("pull_request_review_comment", False))  # what the head filter alone would accept
-
-    def test_fork_automatic_review_attested_by_its_target_run(self):
-        responses, logs = github_6650()
-        review = preflight.summarize_reviews(self.fixture["reviews"], self.head)["codex"]
-        window = "2026-11-23T15%3A19%3A09Z..2026-11-23T16%3A10%3A09Z"
-        listing = f"/repos/{REPO}/actions/workflows/codex.yml/runs?event=pull_request_target&status=success&created={window}"
-        responses[listing] = {"workflow_runs": [
-            {"id": 79, "path": ".github/workflows/codex.yml", "event": "pull_request_target", "created_at": "2026-11-23T16:00:00Z"}]}
-        responses[f"/repos/{REPO}/actions/runs/79/jobs?per_page=50"] = {"jobs": [
-            {"id": self.fixture["codex_verdict_job_id"], "name": "codex-verdict", "conclusion": "success"}]}
-        responses[f"/repos/{REPO}/actions/jobs/{self.fixture['codex_verdict_job_id']}"]["run_id"] = 79
-        gh = FakeGitHub(responses, logs)
-        self.assertEqual(preflight.codex_comment_attested(gh, review, events=("pull_request_target",)),
-                         ("pull_request_target", False))
+        commented = dict(human, id=4, state="COMMENTED", submitted_at="2026-11-23T18:00:00Z", body="a note")
+        summary = preflight.summarize_reviews([human, commented], head)  # a comment does not replace it
+        self.assertEqual([(r["login"], r["state"], r["commit"]) for r in summary["change_requests"]],
+                         [("someone", "CHANGES_REQUESTED", "abc")])
+        for state in ("APPROVED", "DISMISSED"):  # a later approval or dismissal by the same person does
+            later = dict(human, id=5, state=state, commit_id=head, submitted_at="2026-11-23T16:00:00Z")
+            self.assertEqual(preflight.summarize_reviews([later, human], head)["change_requests"], [])
+        approval = dict(human, id=6, state="APPROVED", commit_id=head, submitted_at="2026-11-23T16:00:00Z")
+        approvals = preflight.summarize_reviews([approval], head, "author")["approvals"]
+        self.assertEqual([(a["id"], a["login"], a["commit"]) for a in approvals], [(6, "someone", head)])
+        older = dict(approval, commit_id="0" * 40)  # of an older head only
+        self.assertEqual(preflight.summarize_reviews([older], head, "author")["approvals"], [])
+        self.assertEqual(preflight.summarize_reviews([approval], head, "Someone")["approvals"], [])  # by its author
+        then = dict(human, id=7, submitted_at="2026-11-23T17:00:00Z")  # its reviewer then asks for changes
+        self.assertEqual(preflight.summarize_reviews([approval, then], head, "author")["approvals"], [])
+        bot = dict(self.fixture["reviews"][0], commit_id=head, submitted_at="2026-11-23T17:00:00Z")
+        self.assertEqual(preflight.summarize_reviews([bot], head, "author")["approvals"], [])  # by a [bot]
+        # Every workflow posts as github-actions[bot]: its approval clears no change request, a person's or its own,
+        # and each of its change requests stands until it is dismissed.
+        summary = preflight.summarize_reviews([human, bot], head, "author")
+        self.assertEqual(([r["login"] for r in summary["change_requests"]], summary["approvals"]), (["someone"], []))
+        request = dict(bot, id=8, state="CHANGES_REQUESTED", commit_id="abc", submitted_at="2026-11-23T16:30:00Z")
+        again = dict(request, id=9, commit_id=head, submitted_at="2026-11-23T16:40:00Z")
+        summary = preflight.summarize_reviews([request, again, bot], head)
+        self.assertEqual([r["id"] for r in summary["change_requests"]], [8, 9])
+        summary = preflight.summarize_reviews([dict(request, state="DISMISSED"), again, bot], head)
+        self.assertEqual([r["id"] for r in summary["change_requests"]], [9])
 
     def test_required_checks_from_the_rules(self):
         extra = {"type": "required_status_checks", "parameters": {"required_status_checks": [
@@ -920,6 +862,27 @@ class GitHubReadTests(unittest.TestCase):
         summary = preflight.summarize_checks(self.runs, required)
         self.assertEqual({c["conclusion"] for c in summary["required"]}, {"success"})
         self.assertEqual(summary["advisory_failed"], [])
+
+    def test_retired_check_runs_are_ignored(self):
+        """Heads pushed before Codex review was retired carry its check runs (#6650's do): failed or not, they
+        neither block nor warn. A check that main's rules require is read as required, whatever its name."""
+        required = preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": self.fixture["rules"]}),
+                                          "main")
+        runs = copy.deepcopy(self.runs)
+        retired = [r for r in runs if r["name"] in preflight.RETIRED_CHECKS]
+        self.assertEqual({r["name"] for r in retired}, {"codex", "codex-verdict"})
+        for run, conclusion in zip(retired, itertools.cycle(("failure", "timed_out"))):
+            run.update(status="completed", conclusion=conclusion)
+        graph = next(r for r in runs if r["name"] == "graph sync")
+        summary = preflight.summarize_checks(runs, required)
+        self.assertEqual(summary["advisory_failed"], [])
+        self.assertEqual([c["name"] for c in summary["required"]], list(REQUIRED))
+        result = preflight.evaluate(ready_facts(checks=summary), NOW)
+        self.assertEqual((result["verdict"], result["warnings"]), ("READY", []))
+        graph.update(conclusion="failure")  # another advisory check still warns
+        self.assertEqual(preflight.summarize_checks(runs, required)["advisory_failed"], ["graph sync"])
+        summary = preflight.summarize_checks(runs, required + [{"context": "codex", "integration_id": 15368}])
+        self.assertEqual(summary["required"][-1]["conclusion"], "failure")
 
     def test_job_names_of_a_workflow(self):
         text = ("name: CI\non:\n  pull_request:\njobs:\n  preflight:\n    runs-on: x\n    name: repository integrity\n"
@@ -1224,18 +1187,6 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual(provenance.whose(genuine), "ours")
         self.assertEqual(provenance.whose(dict(genuine, id=1554)), "foreign")  # minted through the API, pointing at a job
         self.assertEqual(provenance.whose(dict(genuine, check_suite={"id": 8})), "foreign")  # another suite
-        answers = {f"/repos/{REPO}/actions/runs/900": {"path": ".github/workflows/codex.yml", "event": "pull_request",
-                                                      "pull_requests": [{"number": 9999, "base": {"ref": "evil-base"}}]},
-                   f"/repos/{REPO}/actions/jobs/901": {"run_id": 900, "name": "codex-verdict"}}
-        verdict = {"id": 901, "name": "codex-verdict", "conclusion": "success", "app": {"id": preflight.ACTIONS_APP_ID},
-                   "details_url": f"https://github.com/{REPO}/actions/runs/900/job/901"}
-        class Logged(FakeGitHub):
-            def read_log(self, job_id, pattern, max_bytes=0):
-                return pattern.search("2026-11-23T16:00:00.0Z Codex approved review 77.")
-        self.assertIsNone(preflight.codex_attested(Logged(answers), [verdict], 77, 6650, "main"))  # another PR's run
-        answers[f"/repos/{REPO}/actions/runs/900"]["pull_requests"] = [{"number": 6650, "base": {"ref": "main"}}]
-        self.assertEqual(preflight.codex_attested(Logged(answers), [verdict], 77, 6650, "main"), "pull_request")
-        self.assertIsNone(preflight.codex_attested(Logged(answers), [dict(verdict, id=1901)], 77, 6650, "main"))
 
     def test_queue_snapshot_must_be_consistent(self):
         class Pages:
@@ -3558,6 +3509,13 @@ class GitTests(unittest.TestCase):
         self.assertEqual(result["only"], ["conflicts", "duplicates"])
         self.assertIn("NOT READY (only state, conflicts, duplicates)", preflight.render(result))
         self.assertIn("Foo.dup", next(c for c in result["checks"] if c["name"] == "duplicates")["items"][0])
+        gh, facts = run({"reviews"})  # its reviews and nothing else: no check runs, no clone
+        self.assertEqual((gh.calls, gh.queries), ([f"/repos/{REPO}/pulls/6650/reviews"], ["queue"]))
+        result = preflight.evaluate(facts, NOW)
+        self.assertEqual(([c["name"] for c in result["checks"]], result["verdict"]),
+                         (["state", "reviews"], "NOT READY"))
+        self.assertIn("no approval of the exact head", result["checks"][1]["detail"])  # #6650 has a [bot]'s alone
+        self.assertIn("without --only", result["next"])
 
     @NEEDS_GIT_245
     def test_main_is_the_one_the_queue_was_read_against(self):
@@ -3577,8 +3535,11 @@ class GitTests(unittest.TestCase):
     def test_gather_and_evaluate_end_to_end(self):
         responses, logs = github_6650(self.head)
         pull = responses[f"/repos/{REPO}/pulls/6650"]
-        pull.update(mergeable=True, mergeable_state="clean")
+        pull.update(mergeable=True, mergeable_state="clean", user={"login": "author"})
         pull["head"]["repo"] = {"full_name": REPO}
+        approval = {"id": 1, "user": {"login": "reviewer"}, "state": "APPROVED", "commit_id": self.head,
+                    "submitted_at": "2026-11-23T17:00:00Z", "body": "Looks good."}
+        responses[f"/repos/{REPO}/pulls/6650/reviews"].append(approval)  # #6650 itself has only a [bot]'s
         fixture = load("github_6650.json")
         logs[fixture["job_id"]] = logs[fixture["job_id"]].replace("5c77d5224cebd12e0808329f65611358b2a85d9a",
                                                                   self.remote.main)
@@ -3586,16 +3547,24 @@ class GitTests(unittest.TestCase):
                                                       main=self.remote.main))
         git(self.remote.path, "update-ref", "refs/pull/6650/head", self.head)  # the fake pull request's head
         gh.responses[f"/repos/{REPO}/activity?ref=refs/heads/main&time_period=day"] = []  # a quiet day on main
+        for check in gh.responses[f"/repos/{REPO}/commits/{self.head}/check-runs"]["check_runs"]:
+            if check["name"] in preflight.RETIRED_CHECKS:
+                check.update(status="completed", conclusion="failure")  # see RETIRED_CHECKS
         read_at = []
         real = preflight.workflow_jobs
         with mock.patch.object(preflight, "workflow_jobs", side_effect=lambda g, c: read_at.append(c) or real(g, c)):
             facts = preflight.gather(gh, self.git, 6650, NOW)
         self.assertEqual(read_at, [facts["main"]])  # the checks and the verdict use one main
-        self.assertEqual(facts["reviews"]["codex"]["attested_by"], "pull_request")
+        self.assertEqual(facts["author"], "author")
+        self.assertEqual(facts["reviews"], {"change_requests": [], "approvals": [
+            {"id": 1, "state": "APPROVED", "commit": self.head, "submitted_at": "2026-11-23T17:00:00Z",
+             "login": "reviewer"}]})
         result = preflight.evaluate(facts, NOW)
         failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
         self.assertEqual(result["verdict"], "NOT READY")
         self.assertEqual(set(failed), {"freshness", "conflicts", "duplicates"})
+        self.assertEqual([c["name"] for c in result["checks"]][:3], ["state", "reviews", "required checks"])
+        self.assertNotIn("codex", json.dumps(result).lower())  # its retired check runs, failed here, leave no trace
         self.assertIn("#2, queued at position 2, changes lean-toolchain", failed["freshness"]["items"][0])
         self.assertTrue(failed["freshness"]["next"].startswith("wait for #2 to land"))
         self.assertIn("wait for #3 to land", failed["conflicts"]["next"])
@@ -3650,9 +3619,10 @@ def ready_facts(**changes) -> dict:
         "pr": 7000, "repo": REPO, "head": head, "node_id": "PR_x", "title": "t", "state": "open", "draft": False,
         "base": "main", "fork": False, "mergeable": True, "mergeable_state": "clean", "changed_files": 3,
         "queue": {"entries": [{"number": 6999, "position": 1, "head": "2" * 40, "state": "QUEUED"}], "own": None},
-        "reviews": {"codex": {"id": 9, "state": "APPROVED", "commit": head, "submitted_at": "2026-11-23T17:00:00Z",
-                              "kind": "automatic", "attested_by": "pull_request", "search_incomplete": False},
-                    "codex_latest": None, "change_requests": []},
+        "author": "author",
+        "reviews": {"change_requests": [], "approvals": [{"id": 9, "state": "APPROVED", "commit": head,
+                                                          "submitted_at": "2026-11-23T17:00:00Z",
+                                                          "login": "reviewer"}]},
         "checks": {"required": [{"name": n, "status": "completed", "conclusion": "success", "url": None}
                                 for n in REQUIRED], "advisory_failed": []},
         "ci": {"run_id": 1, "created_at": "2026-11-23T16:00:00Z", "base": "3" * 40, "base_error": None,
@@ -3755,54 +3725,36 @@ class EvaluateTests(unittest.TestCase):
         closed = preflight.evaluate(ready_facts(state="merged"), NOW)
         self.assertEqual([c["name"] for c in closed["checks"]], ["state"])
 
-    def test_codex(self):
+    def test_reviews(self):
+        result = preflight.evaluate(ready_facts(), NOW)
+        self.assertEqual([c["name"] for c in result["checks"]][:3], ["state", "reviews", "required checks"])
+        passed = next(c for c in result["checks"] if c["name"] == "reviews")
+        self.assertTrue(passed["ok"])
+        self.assertIn("reviewer approved 1111111111, and no reviewer's latest review requests changes",
+                      passed["detail"])
+        self.assertIn("docs/infra/merging.md, Who may approve", passed["detail"])  # eligibility: the queuer's to check
         facts = ready_facts()
-        facts["reviews"]["codex"] = None
-        facts["reviews"]["codex_latest"] = {"state": "APPROVED", "commit": "9" * 40}
-        self.assertIn("codex-review-retired", self.failed(facts)["codex"]["next"])
-        self.assertIn("ask a maintainer", self.failed(dict(facts, fork=True))["codex"]["next"])
-        # Codex review is retired: a missing verdict alone leaves a hand check, and --enqueue refuses it.
+        facts["reviews"]["approvals"] = []  # no approval: NOT READY, and --enqueue refuses it
+        failed = self.failed(facts)["reviews"]
+        self.assertEqual(failed["detail"], "no approval of the exact head by a reviewer other than its author")
+        self.assertIn("docs/infra/merging.md, Who may approve", failed["hand_check"])
         result = preflight.evaluate(facts, NOW)
         self.assertEqual(result["verdict"], "NOT READY")
         self.assertTrue(result["next"].startswith("only hand checks remain"))
-        self.assertIn("stands in for Codex's review", result["next"])
+        self.assertIn("counts no [bot] login's approval", result["next"])
         self.assertEqual(preflight.enqueue(enqueue_github(), result)["ok"], False)
-        # A Codex change request still blocks: on an earlier head until dismissed, and at the head.
-        facts["reviews"]["codex_latest"] = {"state": "CHANGES_REQUESTED", "commit": "9" * 40}
-        failed = self.failed(facts)["codex"]
-        self.assertIn("an earlier head", failed["detail"])
-        self.assertFalse(failed["hand_check"])
-        self.assertFalse(preflight.evaluate(facts, NOW)["next"].startswith("only hand checks remain"))
-        facts["reviews"]["codex_latest"] = {"state": "DISMISSED", "commit": "9" * 40}
-        self.assertTrue(self.failed(facts)["codex"]["hand_check"])  # dismissed: only the missing verdict is left
-        facts["reviews"]["codex"] = {"state": "DISMISSED", "commit": facts["head"], "submitted_at": "x"}
-        facts["reviews"]["codex_latest"] = facts["reviews"]["codex"]
-        failed = self.failed(facts)["codex"]
-        self.assertIn("was dismissed", failed["detail"])
-        self.assertFalse(failed["hand_check"])
-        facts["reviews"]["codex"] = {"state": "CHANGES_REQUESTED", "commit": facts["head"], "submitted_at": "x"}
-        facts["reviews"]["codex_latest"] = facts["reviews"]["codex"]
-        self.assertIn("Codex's findings", self.failed(facts)["codex"]["next"])
-        facts = ready_facts()
-        facts["reviews"]["codex"]["attested_by"] = None
-        self.assertIn("no codex-verdict job on the head", self.failed(facts)["codex"]["detail"])
-        facts["reviews"]["codex"].update(kind="comment")
-        self.assertIn("runs that comments started", self.failed(facts)["codex"]["detail"])
-        facts["reviews"]["codex"].update(search_incomplete=True)
-        self.assertIn("too many Codex runs", self.failed(facts)["codex"]["detail"])
-        facts["reviews"]["codex"].update(attested_by="pull_request_review_comment", search_incomplete=False)
-        self.assertNotIn("codex", self.failed(facts))
-        changed = ready_facts(files=[".github/workflows/codex.yml"])
-        self.assertIn("not on a line of the diff", self.failed(changed)["codex"]["next"])
-        changed["reviews"]["codex"].update(kind="comment", attested_by="pull_request_review_comment")
-        self.assertIn("codex", self.failed(changed))  # an inline comment runs the changed workflow too
-        changed["reviews"]["codex"].update(attested_by="issue_comment")
-        self.assertNotIn("codex", self.failed(changed))
-        changed["reviews"]["codex"].update(kind="automatic", attested_by="pull_request_target")  # a fork's run
-        self.assertNotIn("codex", self.failed(changed))
         facts = ready_facts()
         facts["reviews"]["change_requests"] = [{"login": "someone", "commit": "8" * 40}]
-        self.assertIn("someone", self.failed(facts)["codex"]["detail"])
+        failed = self.failed(facts)["reviews"]
+        self.assertIn("someone (on 88888888", failed["detail"])
+        self.assertIn("address the requested changes", failed["next"])
+        self.assertFalse(failed["hand_check"])  # it blocks: no hand check stands in for it
+        result = preflight.evaluate(facts, NOW)
+        self.assertFalse(result["next"].startswith("only hand checks remain"))
+        self.assertEqual(preflight.enqueue(enqueue_github(), result)["ok"], False)
+        unread = {k: v for k, v in ready_facts().items() if k != "reviews"}
+        self.assertIn("not read", self.failed(unread)["reviews"]["detail"])  # evidence it did not read never passes
+        self.assertNotIn("reviews", self.failed(dict(unread, only=["conflicts"])))  # not asked for
 
     def test_required_checks(self):
         facts = ready_facts()
@@ -3927,15 +3879,15 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("quiet hour", result["next"])
 
 
-CODEX_APPROVAL = {"id": 9, "user": {"login": "github-actions[bot]"}, "state": "APPROVED", "commit_id": "1" * 40,
-                  "submitted_at": "2026-11-23T17:00:00Z", "body": "<!-- codex-automatic-review -->\n## Codex review"}
+APPROVAL = {"id": 9, "user": {"login": "reviewer"}, "state": "APPROVED", "commit_id": "1" * 40,
+            "submitted_at": "2026-11-23T17:00:00Z", "body": "Looks good."}
 
 
 def enqueue_github(queue: dict | None = None, reviews: list | None = None) -> FakeGitHub:
     """What enqueue reads again before queueing the pull request of `ready_facts`."""
     return FakeGitHub({f"/repos/{REPO}/pulls/7000": {"state": "open", "draft": False, "head": {"sha": "1" * 40},
                                                      "base": {"ref": "main"}},
-                       f"/repos/{REPO}/pulls/7000/reviews": [CODEX_APPROVAL] if reviews is None else reviews},
+                       f"/repos/{REPO}/pulls/7000/reviews": [APPROVAL] if reviews is None else reviews},
                       queue=queue or queue_answer([(6999, "2" * 40)]))
 
 
@@ -3953,7 +3905,8 @@ class CommandTests(unittest.TestCase):
         return status, out.getvalue(), gh
 
     def test_only_takes_known_checks_and_never_enqueues(self):
-        for args in (["--only", "nonsense"], ["--only", ""], ["--only", "duplicates", "--enqueue"]):
+        for args in (["--only", "nonsense"], ["--only", ""], ["--only", "codex"],
+                     ["--only", "duplicates", "--enqueue"]):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 self.run_main(ready_facts(), *args)
         status, out, gh = self.run_main(ready_facts(only=["duplicates"]), "--only", "state,duplicates")
@@ -3982,11 +3935,15 @@ class CommandTests(unittest.TestCase):
     def test_no_enqueue_when_the_reviews_changed(self):
         human = {"id": 10, "user": {"login": "someone"}, "state": "CHANGES_REQUESTED", "commit_id": "1" * 40,
                  "submitted_at": "2026-11-23T17:30:00Z", "body": "wait"}
-        for reviews in ([CODEX_APPROVAL, human], [dict(CODEX_APPROVAL, id=11, state="CHANGES_REQUESTED")],
-                        [dict(CODEX_APPROVAL, state="DISMISSED")]):
+        bot = dict(APPROVAL, id=12, user={"login": "github-actions[bot]"})
+        for reviews in ([APPROVAL, human], [dict(APPROVAL, id=11, state="CHANGES_REQUESTED")],
+                        [dict(APPROVAL, state="DISMISSED")],  # the approval was dismissed after the check
+                        [bot], []):  # or is gone, a [bot]'s standing in for it
             status, out, gh = self.run_main(ready_facts(), "--enqueue", reviews=reviews)
             self.assertEqual((status, gh.mutations), (1, []))
             self.assertIn("its reviews changed", out)
+        status, out, gh = self.run_main(ready_facts(), "--enqueue", reviews=[APPROVAL, bot])  # a [bot]'s besides
+        self.assertEqual((status, len(gh.mutations)), (0, 1))
 
     def test_no_enqueue_when_the_pull_request_was_retargeted(self):
         gh = enqueue_github()
@@ -4067,12 +4024,6 @@ class CommandTests(unittest.TestCase):
         self.assertTrue(result["next"].startswith("only hand checks remain"))
         gh = enqueue_github()
         self.assertEqual((preflight.enqueue(gh, result)["ok"], gh.mutations), (False, []))
-
-    def test_codex_workflow_changed_by_the_merge(self):
-        result = preflight.evaluate(ready_facts(codex_workflow_changed=True), NOW)  # the file list may not show it
-        failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
-        self.assertIn("codex", failed)
-        self.assertIn("used that changed workflow", failed["codex"]["detail"])
 
     def test_freshness_limits_are_finite(self):
         for args in (["--max-age-hours", "nan"], ["--max-age-hours", "inf"], ["--max-age-hours", "7", "--enqueue"]):

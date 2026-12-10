@@ -51,9 +51,9 @@ max_lines = 2000
 [merge]
 # main's copy of preflight, from a clean checkout of main, read-only: the worker never queues. Workers push from
 # forks, and only a maintainer queues a fork's head (atlas-solve-issue, step 6): on an approved head that fails only
-# the fork and Codex checks, the worker says so once.
+# the fork check, the worker says so once.
 check = ["python3", "-I", "scripts/landing/preflight.py", "{number}", "--json"]
-handoff = ["fork", "codex"]
+handoff = ["fork"]
 
 [agent]
 instructions = "worker.md"

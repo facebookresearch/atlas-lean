@@ -55,7 +55,7 @@ this order:
 | (none) | closed or merged | |
 | `draft` | a draft: a claim or work in progress | author |
 | `in-merge-queue` | between `added to merge queue` and its removal | project |
-| `awaiting-CI` | no result on the head that counts yet: a run going (unless an older run on the head passed), a run waiting for approval, a re-run after a failure, or every run cancelled (unless a change request stands on the head: Codex cancels the run of a head it asks changes on, so the author owes the next move) | project |
+| `awaiting-CI` | no result on the head that counts yet: a run going (unless an older run on the head passed), a run waiting for approval, a re-run after a failure, or every run cancelled (unless a change request stands on the head: Codex, while it ran, cancelled the run of a head it asked changes on, so the author owes the next move) | project |
 | `ci-failed` | the head's latest finished run that was not cancelled failed, and no newer run is going | author |
 | `changes-requested` | a reviewer's latest standing review requests changes on the exact head | author |
 | `approved` | a reviewer's latest standing review approves the exact head, and none requests changes | project |
@@ -71,8 +71,7 @@ head (docs/infra/merging.md, How PRs merge), while a reviewer's change request s
 until that reviewer reviews again or it is dismissed, on any head, as CONTRIBUTING.md
 asks: on the head it puts the pull request with its author, and on an earlier head it
 holds the pull request in `awaiting-review` until that reviewer looks again.
-`scripts/landing/preflight.py` checks this for every reviewer but Codex, whose
-earlier-head requests it leaves to whoever queues. GitHub takes a merging pull request out of the queue a
+`scripts/landing/preflight.py` checks this for every reviewer. GitHub takes a merging pull request out of the queue a
 second before it merges it; the pull request stays `in-merge-queue` until the merge.
 
 The current depth of each stage is the open pull requests' live state: draft or
@@ -144,8 +143,7 @@ diagnosis is stable.
   top), a conflict, a change request still standing, approvals only from a workflow
   login (CONTRIBUTING.md asks for an approval attributable to a person), a CI run
   created more than six hours ago (preflight's limit), or mergeability GitHub has not
-  worked out yet. Preflight's missing Codex verdict, which every pull request has
-  while Codex gives none, is left out.
+  worked out yet.
 - **Draft claims:** open drafts, how long since their last push, and the ready
   tasks they name by article id, which `next_task.py` skips; it also matches Lean
   declaration names, so this is a lower bound.
