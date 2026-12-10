@@ -2,11 +2,13 @@
 
 As in the Stacks Project's conventions (Section 10.2, Tag 00AQ), rings are commutative with $1$, and the zero ring is allowed.
 
-Let $R$ be a ring and let $\mathfrak m_1, \dots, \mathfrak m_r$ be pairwise distinct maximal ideals of $R$. Then they are pairwise comaximal: $\mathfrak m_a + \mathfrak m_b = R$ whenever $a \neq b$. In particular the Chinese remainder theorem applies to them.
+Let $R$ be a ring and let $\mathfrak m_1, \dots, \mathfrak m_r$ be pairwise distinct maximal ideals of $R$. Then they are pairwise comaximal: $\mathfrak m_a + \mathfrak m_b = R$ whenever $a \neq b$.
 
 ## Remarks
 
 Mathlib states the case of two distinct maximal ideals of a commutative semiring, in the form that they are coprime, as [Ideal.isCoprime_of_isMaximal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L718 "Ideal.isCoprime_of_isMaximal").
+
+See [Chinese remainder theorem for pairwise comaximal ideals](chinese-remainder-theorem-for-rings.md).
 
 ## Sources
 
