@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/TotalComplexSingleDownNat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f08b81f40beef9f7ca1a8d2a9231db3061ae76ebb345c63129c0467e5cd2f575", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "32da33bafe4c7324c43517a4ae8dbd838217284794571df5f52a676d5fbf0c1a"}
-  ]
-}
