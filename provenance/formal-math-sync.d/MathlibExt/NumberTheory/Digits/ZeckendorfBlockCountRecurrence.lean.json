@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ZeckendorfBlockCountRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76ecc88ed6d39fa6bc0461487119ea24082270efa9d852d6b5309a989e2bda28", "rationale": "Prove Chang’s L-star block-sum count recurrence and extract its three existing definitions from WantedExt for an acyclic public re-export. Also: Document the zero-inclusive convention of the printed recurrence and its difference from the source prose. Also: Provide public maximal-block digit formulas and characterize block sums by disjoint intervals and support; add the published source to the module references. Also: Move the zero-count theorem here and prove the generating-function identity. Also: proof refactor — share block-translation and weight-split proofs (quality pass); no statement or docstring changes."}
+  ]
+}
