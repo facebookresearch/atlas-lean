@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimGeneralReduction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f0575ea7dad6a0c3b756cd43fc40a3d1d7e10ecadeb0c6555f0d2e7988a8edf0", "rationale": "Move the general reduction lemma from WantedExt/Combinatorics/SlowANimWanted.lean when proving it, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SlowANimWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the NIRB criterion using the existing token bound and reducedness lemmas, preserving its name, statement, and docstring. Also: Add the published references for the NIRB criterion and the General Reduction Lemma to the module documentation. Also: Move the selected-stack token-count identity to SlowANim and reuse it here. Also: proof refactor — derive general reduction bounds from the NIRB criterion (quality pass); no statement or docstring changes."}
+  ]
+}
