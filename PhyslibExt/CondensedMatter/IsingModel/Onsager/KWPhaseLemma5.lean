@@ -67,15 +67,11 @@ lemma ons_spinPhase_loopFactor_sq
   rw [prod_ons_dirPhase _ _ (ons_spinPhase_ne_zero L a)
       (ons_spinPhase_ne_zero L b), hmx, hmy,
     _root_.zpow_mul, _root_.zpow_mul]
-  have ha : ons_spinPhase L a ^ (L : ℤ) =
-      (-1 : ℂ) ^ (a.val : ℤ) := by
+  have hside (c : Fin 2) : ons_spinPhase L c ^ (L : ℤ) =
+      (-1 : ℂ) ^ (c.val : ℤ) := by
     rw [zpow_natCast, zpow_natCast]
-    exact ons_spinPhase_pow_side L a
-  have hb : ons_spinPhase L b ^ (L : ℤ) =
-      (-1 : ℂ) ^ (b.val : ℤ) := by
-    rw [zpow_natCast, zpow_natCast]
-    exact ons_spinPhase_pow_side L b
-  rw [ha, hb]
+    exact ons_spinPhase_pow_side L c
+  rw [hside a, hside b]
   have hneg (m : ℤ) : (((-1 : ℂ) ^ m) ^ 2 = 1) := by
     rw [pow_two, ← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0),
       show m + m = 2 * m by ring, _root_.zpow_mul]
@@ -368,15 +364,7 @@ lemma ons_loopSum_spinPhase_both_zero
         (fun d => (∃ i, d i = e) ∧ (∃ j, d j = ons_dartRev L e)),
       ons_loopWeight (ons_KWmatPhase L x omega
         (ons_spinPhase L a) (ons_spinPhase L b)) d) = 0 := by
-  have hset :
-      ((Finset.univ : Finset (Fin (n + 1) → ons_Dart L)).filter
-        (fun d => (∃ i, d i = e) ∧ (∃ j, d j = ons_dartRev L e))) =
-        ons_loopSetBoth (n := n + 1) e (ons_dartRev L e) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      ons_mem_loopSetBoth]
-  rw [hset]
-  exact ons_KWmatPhase_lemma5 x omega homega a b e
+  simpa only [ons_loopSetBoth] using ons_KWmatPhase_lemma5 x omega homega a b e
 
 lemma ons_loopSum_spinPhase_mask_both_zero
     {L : ℕ} [NeZero L] [Fact (2 < L)]
@@ -390,15 +378,7 @@ lemma ons_loopSum_spinPhase_mask_both_zero
       ons_loopWeight
         (ons_maskMatrix forbidden (ons_KWmatPhase L x omega
           (ons_spinPhase L a) (ons_spinPhase L b))) d) = 0 := by
-  have hset :
-      ((Finset.univ : Finset (Fin (n + 1) → ons_Dart L)).filter
-        (fun d => (∃ i, d i = e) ∧ (∃ j, d j = ons_dartRev L e))) =
-        ons_loopSetBoth (n := n + 1) e (ons_dartRev L e) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      ons_mem_loopSetBoth]
-  rw [hset]
-  exact ons_KWmatPhase_mask_lemma5
+  simpa only [ons_loopSetBoth] using ons_KWmatPhase_mask_lemma5
     x omega homega a b forbidden hforbidden e
 
 end StatMech.Onsager
