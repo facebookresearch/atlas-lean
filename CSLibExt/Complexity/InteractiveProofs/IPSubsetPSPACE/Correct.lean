@@ -37,6 +37,8 @@ namespace Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
 
 open Function MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 
+/-- **Encoding of bit lists.** The canonical bitstring encoding of a list of bits $l$ is `encL l`.
+-/
 theorem bitEncode_listBool (l : List Bool) : bitEncode l = encL l := by
   induction l with
   | nil => rfl
@@ -51,7 +53,7 @@ $(x, w, p)$, the form in which the program keeps it. -/
 def wr (x w : List Bool) (p : List (List Bool)) : List Bool :=
   (bitEncode ((x, w, p) : List Bool × List Bool × List (List Bool))).reverse
 
-theorem wr_append (x w : List Bool) (p : List (List Bool)) (e : List Bool) :
+private theorem wr_append (x w : List Bool) (p : List (List Bool)) (e : List Bool) :
     wr x w (p ++ [e]) = (delimit (encL e)).reverse ++ wr x w p := by
   have h : bitEncode (p ++ [e]) = bitEncode p ++ delimit (encL e) := by
     change (((p ++ [e]).map bitEncode).map delimit).flatten =
@@ -63,22 +65,27 @@ theorem wr_append (x w : List Bool) (p : List (List Bool)) (e : List Bool) :
   rw [h]
   simp
 
+/-- **Encoded input of the empty transcript.** `wr x w [] = rev (delimit (encL w)) ++ rev (delimit
+(encL x))`. -/
 theorem wr_nil (x w : List Bool) :
     wr x w [] = (delimit (encL w)).reverse ++ (delimit (encL x)).reverse := by
   simp only [wr]
   change (delimit (bitEncode x) ++ (delimit (bitEncode w) ++ [])).reverse = _
   simp [bitEncode_listBool]
 
+/-- **Length of the bit-list encoding.** $|\mathrm{encL}(l)| = 3|l|$. -/
 @[simp] theorem length_encL (l : List Bool) : (encL l).length = 3 * l.length := by
   induction l with
   | nil => rfl
   | cons b l ih => simp [encL] at ih ⊢; omega
 
-theorem wr_append2 (x w : List Bool) (p : List (List Bool)) (m a : List Bool) :
+private theorem wr_append2 (x w : List Bool) (p : List (List Bool)) (m a : List Bool) :
     wr x w (p ++ [m, a]) = (delimit (encL a)).reverse ++ ((delimit (encL m)).reverse ++
       wr x w p) := by
   rw [show p ++ [m, a] = (p ++ [m]) ++ [a] by simp, wr_append, wr_append]
 
+/-- **Reversing the kept form.** The reverse of `wr x w p` is the bitstring encoding of $(x, w,
+p)$. -/
 theorem reverse_wr (x w : List Bool) (p : List (List Bool)) :
     (wr x w p).reverse = bitEncode ((x, w, p) : List Bool × List Bool × List (List Bool)) := by
   simp [wr]
@@ -96,7 +103,7 @@ variable {Vmsg : List Bool × List Bool × List (List Bool) → List Bool}
   {B : ℕ}
 
 include hmsg in
-theorem exec_consA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
+private theorem exec_consA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
     {m rest : List Bool}
     (hT2 : u .T2 = delimit m ++ rest) (hWR : u .WR = wr x w p)
     (hMC : u .MC = []) (hWR2 : u .WR2 = []) (hW : u .W = []) (hO : u .O = []) (hMO : u .MO = [])
@@ -132,7 +139,7 @@ theorem exec_consA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List 
   funext r
   cases r <;> simp [*]
 
-theorem exec_consB {n L : ℕ} {u : Regs Reg} {f e : Bool} (hOK : u .OK = [f])
+private theorem exec_consB {n L : ℕ} {u : Regs Reg} {f e : Bool} (hOK : u .OK = [f])
     (hEQ : u .EQ = [e]) (hn : n + 10 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u) :
     Exec body Ω.Ret B n consB u (update (update u .OK [f && e]) .EQ []) := by
   cases e
@@ -143,7 +150,7 @@ theorem exec_consB {n L : ℕ} {u : Regs Reg} {f e : Bool} (hOK : u .OK = [f])
     funext r
     cases r <;> simp [run1, neR, *]
 
-theorem exec_consC {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
+private theorem exec_consC {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
     {m a rest : List Bool}
     (hT2 : u .T2 = delimit a ++ rest) (hWR : u .WR = wr x w p) (hMC : u .MC = m)
     (hY1 : u .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 10 ≤ B) (hs : Bd L u)
@@ -179,14 +186,14 @@ theorem exec_consC {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List 
   funext r
   cases r <;> simp [wr_append2, *]
 
-@[simp] theorem tr_nil : tr [] = [] := rfl
+@[simp] private theorem tr_nil : tr [] = [] := rfl
 
-theorem Exec.cast_start {body : Pr → Cm} {Ret : Bool → List Bool → List Bool → Prop} {n : ℕ}
+private theorem Exec.cast_start {body : Pr → Cm} {Ret : Bool → List Bool → List Bool → Prop} {n : ℕ}
     {c : Cm} {s s' t : Regs Reg} (h : Exec body Ret B n c s' t) (e : s = s') :
     Exec body Ret B n c s t := e ▸ h
 
 include hmsg in
-theorem exec_consBody {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
+private theorem exec_consBody {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
     {m a rest : List Bool} {f : Bool}
     (hT2 : u .T2 = delimit m ++ delimit a ++ rest) (hWR : u .WR = wr x w p) (hOK : u .OK = [f])
     (hMC : u .MC = []) (hWR2 : u .WR2 = []) (hW : u .W = []) (hO : u .O = []) (hMO : u .MO = [])
@@ -208,13 +215,13 @@ theorem exec_consBody {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (Li
       [decide (Vmsg (x, w, p) = m)]) := by bdt
   have hB := exec_consB (Ω := Ω) (B := B) (n := n + 1) (L := L) (f := f)
     (e := decide (Vmsg (x, w, p) = m)) (by simp [hOK])
-    (by simp [Function.update_apply]) (by omega) (by omega) h1L hbA
+    (by simp) (by omega) (by omega) h1L hbA
   have hbB : Bd L (update (update (update (update (update u .T2 (delimit a ++ rest)) .MC m) .EQ
       [decide (Vmsg (x, w, p) = m)]) .OK [f && decide (Vmsg (x, w, p) = m)]) .EQ []) := by
-    intro r; have hr := hbA r; cases r <;> simp [Function.update_apply] at hr ⊢ <;> omega
+    intro r; have hr := hbA r; cases r <;> simp at hr ⊢ <;> omega
   have hC := exec_consC (Ω := Ω) (B := B) (n := n) (L := L) (p := p) (m := m) (a := a)
-    (rest := rest) (by simp [Function.update_apply]) (by simp [hWR])
-    (by simp [Function.update_apply]) (by simp [hY1]) (by omega)
+    (rest := rest) (by simp) (by simp [hWR])
+    (by simp) (by simp [hY1]) (by omega)
     (by omega) hbB (by simpa [Function.update_apply] using hT) hWRL
   refine Exec.seq hA (Exec.seq hB (hC.cast ?_))
   funext r
@@ -225,10 +232,12 @@ theorem exec_consBody {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (Li
 def rep (ps : List (List Bool × List Bool)) : List Bool :=
   ((tr ps).reverse.map delimit).flatten
 
-theorem rep_append (ps : List (List Bool × List Bool)) (m a : List Bool) :
+private theorem rep_append (ps : List (List Bool × List Bool)) (m a : List Bool) :
     rep (ps ++ [(m, a)]) = delimit a ++ delimit m ++ rep ps := by
   simp [rep, tr_append]
 
+/-- **Length of an extended verifier input.** $|\mathrm{wr}(x, w, p ++ q)| = |\mathrm{wr}(x, w, p)|
++ \sum_{e \in q} |\mathrm{delimit}(\mathrm{encL}(e))|$. -/
 theorem length_wr_append (x w : List Bool) (p : List (List Bool)) :
     ∀ q : List (List Bool), (wr x w (p ++ q)).length =
       (wr x w p).length + (q.map fun e => (delimit (encL e)).length).sum
@@ -238,12 +247,12 @@ theorem length_wr_append (x w : List Bool) (p : List (List Bool)) :
       wr_append]
     simp; omega
 
-theorem length_rep_append (ps qs : List (List Bool × List Bool)) :
+private theorem length_rep_append (ps qs : List (List Bool × List Bool)) :
     (rep (ps ++ qs)).length = (rep ps).length + (rep qs).length := by
   simp [rep, tr, List.length_flatten, Nat.add_comm]
 
 include hmsg in
-theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × List Bool))
+private theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × List Bool))
     (hn : n + 31 ≤ B) (hL : L + 20 ≤ B) (h1L : 1 ≤ L)
     (hV : ∀ p, (wr x w p).length ≤ (wr x w (tr ps)).length →
       (encL (Vmsg (x, w, p))).length ≤ L)
@@ -282,10 +291,10 @@ theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × Lis
       (update (update (update (update u .T2 ((tr rest).map delimit).flatten) .T
         (delimit a ++ delimit m ++ u .T)) .WR (wr x w (tr pre ++ [m, a]))) .OK
         [f && decide (Vmsg (x, w, tr pre) = m)])
-      (f && decide (Vmsg (x, w, tr pre) = m)) hps' (by simp [Function.update_apply])
+      (f && decide (Vmsg (x, w, tr pre) = m)) hps' (by simp)
       (by simp [hT, rep_append])
       (by simp [tr_append])
-      (by simp [Function.update_apply]) (by simp [hMC])
+      (by simp) (by simp [hMC])
       (by simp [hWR2]) (by simp [hW])
       (by simp [hO]) (by simp [hMO])
       (by simp [hE]) (by simp [hEQ])
@@ -300,7 +309,8 @@ theorem exec_consLoop {n L : ℕ} (x w : List Bool) (ps : List (List Bool × Lis
     funext r
     cases r <;> simp [consP, tr_append, Bool.and_assoc]
 
-theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List (List Bool × List Bool)}
+private theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List
+    (List Bool × List Bool)}
     (hX : u .X = x.reverse) (hC : u .C = w) (hT : u .T = rep ps) (hOK : u .OK = [])
     (hE : u .E = []) (hWR : u .WR = []) (hT2 : u .T2 = []) (hY1 : u .Y1 = [])
     (hn : n + 20 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u)
@@ -333,10 +343,10 @@ theorem exec_visA {n L : ℕ} {u : Regs Reg} {x w : List Bool} {ps : List (List 
   funext r
   cases r <;> simp [wr_nil, *]
 
-theorem bitEncode_bool (b : Bool) : bitEncode b = [b] := rfl
+private theorem bitEncode_bool (b : Bool) : bitEncode b = [b] := rfl
 
 include hdec in
-theorem exec_visB {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
+private theorem exec_visB {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List Bool)}
     (hWR : u .WR = wr x w p) (hWR2 : u .WR2 = []) (hW : u .W = []) (hO : u .O = [])
     (hY1 : u .Y1 = []) (hn : n + 10 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u) :
     Exec body Ω.Ret B n visB u (update u .O [Vdec (x, w, p)]) := by
@@ -354,7 +364,7 @@ theorem exec_visB {n L : ℕ} {u : Regs Reg} {x w : List Bool} {p : List (List B
   funext r
   cases r <;> simp [*]
 
-theorem exec_visD {n L Wd c : ℕ} {u : Regs Reg} {cs d : Bool} (hOK : u .OK = [cs])
+private theorem exec_visD {n L Wd c : ℕ} {u : Regs Reg} {cs d : Bool} (hOK : u .OK = [cs])
     (hO : u .O = [d]) (hCNT : u .CNT = bin Wd c) (hONE : u .ONE = bin Wd 1) (hCY : u .CY = [])
     (hY1 : u .Y1 = []) (hY2 : u .Y2 = []) (hn : n + 12 ≤ B) (hL : L + 10 ≤ B) (h1L : 1 ≤ L)
     (hs : Bd L u) :
@@ -389,7 +399,7 @@ theorem exec_visD {n L Wd c : ℕ} {u : Regs Reg} {cs d : Bool} (hOK : u .OK = [
   exact exec_clr (B := B) _ (by omega) (Bd.mono (by bdt) (by omega))
 
 include hmsg hdec in
-theorem exec_visitC {n L Wd c : ℕ} {u : Regs Reg} {x w : List Bool}
+private theorem exec_visitC {n L Wd c : ℕ} {u : Regs Reg} {x w : List Bool}
     {ps : List (List Bool × List Bool)}
     (hX : u .X = x.reverse) (hC : u .C = w) (hT : u .T = rep ps) (hCNT : u .CNT = bin Wd c)
     (hONE : u .ONE = bin Wd 1) (hOK : u .OK = []) (hE : u .E = []) (hWR : u .WR = [])
@@ -416,20 +426,20 @@ theorem exec_visitC {n L Wd c : ℕ} {u : Regs Reg} {x w : List Bool}
       simp [rep, List.length_flatten, List.sum_reverse]
     bdt
   refine .seq hA (.seq (exec_consLoop hmsg (B := B) (n := n + 1) (L := L) x w ps (by omega) hL
-    h1L hV hWRL hrep ps [] _ true (by simp) (by simp [Function.update_apply])
+    h1L hV hWRL hrep ps [] _ true (by simp) (by simp)
     (by simp [rep, tr]) (by simp [tr])
-    (by simp [Function.update_apply]) (by simp [hMC])
+    (by simp) (by simp [hMC])
     (by simp [hWR2]) (by simp [hW])
     (by simp [hO]) (by simp [hMO])
     (by simp [hE]) (by simp [hEQ])
     (by simp [hY1]) hbA) (.seq (exec_visB hdec (B := B) (n := n + 1)
     (L := L) (x := x) (w := w) (p := tr ps)
-    (by simp [Function.update_apply]) (by simp [hWR2])
+    (by simp) (by simp [hWR2])
     (by simp [hW]) (by simp [hO])
     (by simp [hY1]) (by omega) (by omega) h1L (by bdt))
     ((exec_visD (Ω := Ω) (B := B) (n := n) (L := L) (Wd := Wd) (c := c)
     (cs := true && consP Vmsg x w [] ps) (d := Vdec (x, w, tr ps))
-    (by simp [Function.update_apply]) (by simp [Function.update_apply])
+    (by simp) (by simp)
     (by simp [hCNT]) (by simp [hONE])
     (by simp [hCY]) (by simp [hY1])
     (by simp [hY2]) (by omega) (by omega) h1L (by bdt)).cast ?_)))
@@ -437,12 +447,12 @@ theorem exec_visitC {n L Wd c : ℕ} {u : Regs Reg} {x w : List Bool}
   cases r <;> simp [*]
 
 /-- **Scratch registers of a coin-string visit.** -/
-def scratchC : Reg → Bool
+private def scratchC : Reg → Bool
   | .OK | .E | .WR | .WR2 | .T2 | .MC | .W | .O | .MO | .EQ | .Y1 | .Y2 | .CY => true
   | _ => false
 
 include hmsg hdec in
-theorem exec_ENC {L Wd : ℕ} {x : List Bool} {ps : List (List Bool × List Bool)}
+private theorem exec_ENC {L Wd : ℕ} {x : List Bool} {ps : List (List Bool × List Bool)}
     (hL : L + 20 ≤ B) (h1L : 1 ≤ L) :
     ∀ (d n c : ℕ) (u : Regs Reg) (σ : List Bool), u .DC = List.replicate d true → u .C = σ →
       u .CNT = bin Wd c → u .X = x.reverse → u .T = rep ps → u .ONE = bin Wd 1 →
@@ -492,7 +502,7 @@ theorem exec_ENC {L Wd : ℕ} {x : List Bool} {ps : List (List Bool × List Bool
       (c + ((enumC d (false :: σ)).filter fun w =>
         consP Vmsg x w [] ps && Vdec (x, w, tr ps)).length) _ (true :: σ)
       (by simp [hDC]) (by simp [hC])
-      (by simp [Function.update_apply]) (by simp [hX])
+      (by simp) (by simp [hX])
       (by simp [hT]) (by simp [hONE])
       (hz1 _ _ _ (hz1 _ _ _ (hz1 _ _ _ (hz1 _ _ _ (hz1 _ _ _ hz rfl) rfl) rfl) rfl) rfl)
       (by omega) (by bdt) (by simp; omega)
@@ -549,12 +559,12 @@ structure OptSt (x : List Bool) (sv cap rnd Wd L : ℕ) (u : Regs Reg)
   hlen : ps.length + k ≤ rnd
   hent : ∀ e ∈ tr ps, e.length ≤ cap
 
-theorem bin_zero : ∀ w, bin w 0 = List.replicate w false
+private theorem bin_zero : ∀ w, bin w 0 = List.replicate w false
   | 0 => rfl
   | w + 1 => by simp [bin, bin_zero w, List.replicate_succ]
 
 include hmsg hdec in
-theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
+private theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
     {ps : List (List Bool × List Bool)} (g : GB Vmsg x sv cap rnd Wd L)
     (hu : OptSt x sv cap rnd Wd L u ps 0)
     (hn : n + 4 * sv + 50 ≤ B) (hL : L + 20 ≤ B) :
@@ -575,7 +585,7 @@ theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
   have hz' : ∀ r, scratchC r = true → (update (update u .CNT (List.replicate (u .WID).length false
       ++ u .CNT)) .DC (u .S ++ u .DC)) r = [] := by
     intro r hr
-    cases r <;> simp [scratchC] at hr <;> simp [Function.update_apply] <;> exact hz _ rfl
+    cases r <;> simp [scratchC] at hr <;> simp (disch := decide) [hz]
   refine Exec.seq (exec_ENC hmsg hdec (L := L) (Wd := Wd) (x := x) (ps := ps) hL h1L sv (n + 1)
     0 _ [] (by simp [hS, hDC]) (by simp [hC])
     (by simp [hWID, hCNT, bin_zero])
@@ -591,7 +601,7 @@ theorem exec_leaf {n L sv cap rnd Wd : ℕ} {x : List Bool} {u : Regs Reg}
 
 /-- **Locals of a round.** The state `u` with the sum, the maximum, the two enumeration depths,
 the message and the reply of the current round set. -/
-def locs (u : Regs Reg) (Wd sm mx dm da : ℕ) (m a : List Bool) : Regs Reg :=
+private def locs (u : Regs Reg) (Wd sm mx dm da : ℕ) (m a : List Bool) : Regs Reg :=
   update (update (update (update (update (update u .SUM (bin Wd sm)) .MX (bin Wd mx)) .DM
     (List.replicate dm true)) .DA (List.replicate da true)) .M m) .A a
 
@@ -602,16 +612,16 @@ scoped macro "bdtl" : tactic => `(tactic| (intro r; have hr := hs r; cases r <;>
   simp [Function.update_apply, locs, *] at hr ⊢ <;> omega))
 
 /-- **Saved locals of a round.** -/
-def svBlk (Wd sm mx dm da : ℕ) (m a : List Bool) : List Bool :=
+private def svBlk (Wd sm mx dm da : ℕ) (m a : List Bool) : List Bool :=
   delimit a ++ delimit m ++ delimit (List.replicate da true) ++
     delimit (List.replicate dm true) ++ delimit (bin Wd mx) ++ delimit (bin Wd sm)
 
-theorem length_svBlk (Wd sm mx dm da : ℕ) (m a : List Bool) :
+private theorem length_svBlk (Wd sm mx dm da : ℕ) (m a : List Bool) :
     (svBlk Wd sm mx dm da m a).length = 2 * a.length + 2 * m.length + 2 * da + 2 * dm +
       4 * Wd + 6 := by
   simp [svBlk]; omega
 
-theorem exec_visA1a {n L : ℕ} {v : Regs Reg} {m a sm mx t sv0 : List Bool}
+private theorem exec_visA1a {n L : ℕ} {v : Regs Reg} {m a sm mx t sv0 : List Bool}
     (hT : v .T = t) (hSV : v .SV = sv0) (hM : v .M = m) (hA : v .A = a) (hSUM : v .SUM = sm)
     (hMX : v .MX = mx) (hY1 : v .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v)
     (hT' : (delimit a ++ delimit m ++ t).length ≤ L)
@@ -635,7 +645,7 @@ theorem exec_visA1a {n L : ℕ} {v : Regs Reg} {m a sm mx t sv0 : List Bool}
   funext r
   cases r <;> simp [*]
 
-theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
+private theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
     (hSV : v .SV = sv0) (hM : v .M = m) (hA : v .A = a) (hDM : v .DM = dm)
     (hDA : v .DA = da) (hY1 : v .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v)
     (hSV' : (delimit a ++ delimit m ++ delimit da ++ delimit dm ++ sv0).length ≤ L) :
@@ -653,7 +663,7 @@ theorem exec_visA1b {n L : ℕ} {v : Regs Reg} {m a dm da sv0 : List Bool}
   funext r
   cases r <;> simp [*]
 
-theorem exec_visA2a {n L : ℕ} {v : Regs Reg} {m a dm da rest : List Bool}
+private theorem exec_visA2a {n L : ℕ} {v : Regs Reg} {m a dm da rest : List Bool}
     (hSV : v .SV = delimit a ++ delimit m ++ delimit da ++ delimit dm ++ rest)
     (hM : v .M = []) (hA : v .A = []) (hDM : v .DM = []) (hDA : v .DA = []) (hY1 : v .Y1 = [])
     (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v) :
@@ -667,19 +677,19 @@ theorem exec_visA2a {n L : ℕ} {v : Regs Reg} {m a dm da rest : List Bool}
     (by simp [hSV]) hY1 (by omega) (by omega) hs (by bdt)) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := m)
     (rest := delimit da ++ delimit dm ++ rest) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply]) (by simp [hY1]) (by omega)
+    (by simp) (by simp [hY1]) (by omega)
     (by omega) (by bdt) (by bdt)) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := da)
     (rest := delimit dm ++ rest) (by decide) (by decide) (by decide)
-    (by simp [Function.update_apply]) (by simp [hY1]) (by omega)
+    (by simp) (by simp [hY1]) (by omega)
     (by omega) (by bdt) (by bdt)) ?_
   refine (exec_popBlk (B := B) (L := L) (l := dm) (rest := rest) (by decide) (by decide)
-    (by decide) (by simp [Function.update_apply]) (by simp [hY1])
+    (by decide) (by simp) (by simp [hY1])
     (by omega) (by omega) (by bdt) (by bdt)).cast ?_
   funext r
   cases r <;> simp [*]
 
-theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
+private theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
     (hSV : v .SV = delimit mx ++ delimit sm ++ rest) (hT : v .T = delimit a ++ delimit m ++ t)
     (hMX : v .MX = []) (hSUM : v .SUM = []) (hY1 : v .Y1 = [])
     (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hs : Bd L v) :
@@ -694,16 +704,16 @@ theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
     (by decide) (by decide) (by decide) (by simp [hSV]) hY1 (by omega) (by omega) hs
     (by bdt)) ?_
   refine Exec.seq (exec_popBlk (B := B) (L := L) (l := sm) (rest := rest) (by decide)
-    (by decide) (by decide) (by simp [Function.update_apply]) (by simp [hY1])
+    (by decide) (by decide) (by simp) (by simp [hY1])
     (by omega) (by omega) (by bdt) (by bdt)) ?_
   refine Exec.seq (exec_dropBlk (B := B) (L := L) (l := a) (rest := delimit m ++ t)
     (by simp [hT]) (by omega) (by omega) (by bdt)) ?_
   refine (exec_dropBlk (B := B) (L := L) (l := m) (rest := t)
-    (by simp [Function.update_apply]) (by omega) (by omega) (by bdt)).cast ?_
+    (by simp) (by omega) (by omega) (by bdt)).cast ?_
   funext r
   cases r <;> simp [*]
 
-theorem geAux_max {w a b : ℕ} (ha : a < 2 ^ w) (hb : b < 2 ^ w) :
+private theorem geAux_max {w a b : ℕ} (ha : a < 2 ^ w) (hb : b < 2 ^ w) :
     (bif geAux true (bin w a) (bin w b) then bin w a else bin w b) = bin w (max a b) := by
   rw [geAux_bin w a b true ha hb]
   by_cases hab : a = b
@@ -718,7 +728,7 @@ def dOpt (cap sv k : ℕ) : ℕ := k * (8 * cap + 200) + 4 * sv + 60
 /-- **Specification of `OPT` on $k$ rounds.** From every state at the entry of `OPT` with a
 transcript $ps$ and $k$ remaining rounds, and with depth budget `dOpt`, the procedure writes
 the numeral of `optC ps k` into `VAL`. -/
-def OptSpec (Ω : Oracle Bool) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
+private def OptSpec (Ω : Oracle Bool) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
     (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
     (sv cap rnd Wd L B k : ℕ) : Prop :=
   ∀ (ps : List (List Bool × List Bool)) (u : Regs Reg) (n : ℕ),
@@ -726,7 +736,7 @@ def OptSpec (Ω : Oracle Bool) (Vmsg : List Bool × List Bool × List (List Bool
     Exec body Ω.Ret B n (.proc .OPT) u
       (update u .VAL (bin Wd (optC cap sv Vmsg Vdec x ps k)))
 
-theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u : Regs Reg}
+private theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u : Regs Reg}
     {ps : List (List Bool × List Bool)} {m a : List Bool}
     (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
     (hu : OptSt x sv cap rnd Wd L u ps k) (hlen : ps.length + 1 + k ≤ rnd)
@@ -741,7 +751,8 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
   obtain ⟨hX, hS, hCAP, hWID, hONE, hK, hT, hSVl, hz, hs, hlen0, hent⟩ := hu
   set ps' := ps ++ [(m, a)] with hps'
   have hval' : Valid cap rnd ps' := ⟨by simp [ps']; omega, by
-    intro e he; simp [ps', tr_append] at he
+    intro e he; simp only [tr_append, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+        ps'] at he
     rcases he with he | rfl | rfl
     · exact hent e he
     · exact hm
@@ -768,13 +779,13 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
       (by simp; omega) (by simp; omega)) ?_
     refine (exec_visA1b (B := B) (L := L) (m := m) (a := a) (dm := List.replicate dm true)
       (da := List.replicate da true) (sv0 := delimit (bin Wd mx) ++ delimit (bin Wd sm) ++
-      u .SV) (by simp [Function.update_apply]) (by simp [locs])
+      u .SV) (by simp) (by simp [locs])
       (by simp [locs]) (by simp [locs])
       (by simp [locs]) (by simp [locs, hz .Y1 rfl])
       (by omega) hL (by simp only [locs] at hloc ⊢; bdt) (by simp; omega)).cast ?_
     funext r
-    cases r <;> simp [u1, ps', locs, svBlk, rep_append] <;>
-      first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+    cases r <;> simp [u1, ps', locs, svBlk, rep_append, hz .SUM rfl, hz .MX rfl, hz .DM rfl,
+      hz .DA rfl, hz .M rfl, hz .A rfl]
   have hu1 : OptSt x sv cap rnd Wd L u1 ps' k := by
     refine ⟨by simp [u1, hX], by simp [u1, hS], by simp [u1, hCAP], by simp [u1, hWID],
       by simp [u1, hONE], by simp [u1, hK], by simp [u1], ?_, ?_, ?_, by simp [ps']; omega,
@@ -783,8 +794,7 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
         List.length_singleton, Nat.add_mul, Nat.one_mul, sblk]
       omega
     · intro r hr
-      cases r <;> simp [scratchO] at hr <;> simp [u1] <;>
-        exact hz _ (by rfl)
+      cases r <;> simp [scratchO] at hr <;> simp (disch := decide) [u1, hz]
     · have hsv1 : (svBlk Wd sm mx dm da m a).length + (u .SV).length ≤ L := by
         rw [length_svBlk]; omega
       have hrp : (rep ps').length ≤ L := g.hrep ps' hval'
@@ -811,7 +821,7 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
       ((hu1.hs).update _ (by simp; omega))) ?_
     refine (exec_visA2b (B := B) (L := L) (m := m) (a := a) (mx := bin Wd mx) (sm := bin Wd sm)
       (rest := u .SV) (t := rep ps)
-      (by simp [Function.update_apply]) (by simp [u1, ps', rep_append])
+      (by simp) (by simp [u1, ps', rep_append])
       (by simp [u1, hz .MX rfl])
       (by simp [u1, hz .SUM rfl])
       (by simp [u1, hz .Y1 rfl]) (by omega) hL (by
@@ -819,8 +829,7 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
         intro r; have hr := h1 r; have hr' := hs r
         cases r <;> simp [u1, svBlk] at hr hr' ⊢ <;> omega)).cast ?_
     funext r
-    cases r <;> simp [u4, u1, locs, hT] <;>
-      first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+    cases r <;> simp [u4, u1, locs, hT]
   have hmax := exec_maxB (body := body) (Ret := Ω.Ret) (B := B) (n := n + 1) (L := L) (s := u4)
     (a := .MX) (b := .VAL) (g := .G) (y1 := .Y1) (y2 := .Y2) (t := .Y3) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -837,16 +846,17 @@ theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u :
     (Bd.mono (hb4.update _ (by simp; omega)) (by omega))
   refine .seq hA1 (.seq hO (.seq hA2 (.seq hmax (hclr.cast ?_))))
   funext r
-  cases r <;> simp [u4, locs] <;>
-    first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+  cases r <;> simp [u4, locs, hz .VAL rfl]
 
-theorem foldl_max_le {f : List Bool → ℕ} {c : ℕ} (hf : ∀ a, f a ≤ c) :
+private theorem foldl_max_le {f : List Bool → ℕ} {c : ℕ} (hf : ∀ a, f a ≤ c) :
     ∀ (l : List (List Bool)) (mx : ℕ), mx ≤ c → l.foldl (fun acc a => max acc (f a)) mx ≤ c
   | [], _, h => h
   | a :: l, _, h => foldl_max_le hf l _ (max_le h (hf a))
 
-theorem mem_enumLE : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumLE d σ → w.length ≤ σ.length + d
-  | 0, σ, w, h => by simp [enumLE] at h; subst h; simp
+private theorem mem_enumLE : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumLE d σ → w.length ≤ σ.length + d
+  | 0, σ, w, h => by
+    simp only [enumLE, List.mem_cons, List.not_mem_nil, or_false] at h
+    subst h; simp
   | d + 1, σ, w, h => by
     simp only [enumLE, List.mem_cons, List.mem_append] at h
     rcases h with rfl | h | h
@@ -854,7 +864,7 @@ theorem mem_enumLE : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumLE d σ → w.l
     · have := mem_enumLE d _ w h; simp at this; omega
     · have := mem_enumLE d _ w h; simp at this; omega
 
-theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
+private theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
     {ps : List (List Bool × List Bool)} {m : List Bool}
     (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
     (hu : OptSt x sv cap rnd Wd L u ps k) (hlen : ps.length + 1 + k ≤ rnd)
@@ -905,7 +915,7 @@ theorem exec_ENA {L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
     cases r <;> simp [locs, enumLE, List.foldl_append, List.replicate_succ]
 
 /-- **Locals of the message enumeration.** -/
-def locsM (u : Regs Reg) (Wd sm dm : ℕ) (m : List Bool) : Regs Reg :=
+private def locsM (u : Regs Reg) (Wd sm dm : ℕ) (m : List Bool) : Regs Reg :=
   update (update (update u .SUM (bin Wd sm)) .DM (List.replicate dm true)) .M m
 
 set_option hygiene false in
@@ -920,7 +930,7 @@ def best (cap sv : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → L
     (ps : List (List Bool × List Bool)) (k : ℕ) (m : List Bool) : ℕ :=
   (enumLE cap []).foldl (fun acc a => max acc (optC cap sv Vmsg Vdec x (ps ++ [(m, a)]) k)) 0
 
-theorem exec_visitM {n L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
+private theorem exec_visitM {n L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs Reg}
     {ps : List (List Bool × List Bool)} {m : List Bool}
     (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
     (hu : OptSt x sv cap rnd Wd L u ps k) (hlen : ps.length + 1 + k ≤ rnd)
@@ -951,8 +961,7 @@ theorem exec_visitM {n L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs 
   refine Exec.seq (Exec.cast_start (exec_ENA (sm := sm) g hOPT hu hlen hm hdm hL cap (n + 1) 0 []
     (by simp) (by simp) (by omega)) ?_) ?_
   · funext r
-    cases r <;> simp [locs, locsM, bin_zero, hWID, hCAP] <;>
-      first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+    cases r <;> simp (disch := decide) [locs, locsM, bin_zero, hWID, hCAP, hz]
   refine Exec.seq (exec_clr (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))) ?_
   refine Exec.seq (exec_addB (B := B) (L := L) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide)
@@ -962,10 +971,9 @@ theorem exec_visitM {n L sv cap rnd Wd k sm dm : ℕ} {x : List Bool} {u : Regs 
     (by simp [locs]) (by omega) (by omega) h1L (by bdtl)) ?_
   refine (exec_clr (B := B) _ (by omega) (Bd.mono (by bdtl) (by omega))).cast ?_
   funext r
-  cases r <;> simp [locs, locsM, addAux_bin, best] <;>
-    first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+  cases r <;> simp (disch := decide) [locs, locsM, addAux_bin, best, hz]
 
-theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
+private theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     {ps : List (List Bool × List Bool)}
     (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
     (hu : OptSt x sv cap rnd Wd L u ps k) (hlen : ps.length + 1 + k ≤ rnd) (hL : L + 20 ≤ B) :
@@ -1008,19 +1016,20 @@ theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     funext r
     cases r <;> simp [locsM, enumLE, List.foldl_append, List.replicate_succ]
 
-theorem foldl_add_eq (f : List Bool → ℕ) :
+private theorem foldl_add_eq (f : List Bool → ℕ) :
     ∀ (l : List (List Bool)) (c : ℕ), l.foldl (fun acc m => acc + f m) c = c + (l.map f).sum
   | [], c => by simp
   | a :: l, c => by rw [List.foldl_cons, foldl_add_eq f l]; simp; omega
 
-theorem foldl_max_eq (f : List Bool → ℕ) :
+private theorem foldl_max_eq (f : List Bool → ℕ) :
     ∀ (l : List (List Bool)) (c : ℕ),
       l.foldl (fun acc a => max acc (f a)) c = max c ((l.map f).foldr max 0)
   | [], c => by simp
   | a :: l, c => by
     rw [List.foldl_cons, foldl_max_eq f l]; simp [Nat.max_assoc]
 
-theorem optC_succ_eq (cap sv : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
+private theorem optC_succ_eq (cap sv : ℕ) (Vmsg : List Bool × List Bool × List
+    (List Bool) → List Bool)
     (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
     (ps : List (List Bool × List Bool)) (k : ℕ) :
     optC cap sv Vmsg Vdec x ps (k + 1) =
@@ -1030,7 +1039,7 @@ theorem optC_succ_eq (cap sv : ℕ) (Vmsg : List Bool × List Bool × List (List
   refine List.map_congr_left fun m _ => ?_
   rw [best, foldl_max_eq, Nat.zero_max]
 
-theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
+private theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     {ps : List (List Bool × List Bool)}
     (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
     (hu : OptSt x sv cap rnd Wd L u ps (k + 1)) (hL : L + 20 ≤ B)
@@ -1056,8 +1065,7 @@ theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
       by simp [u1, hu.hONE], by simp [u1], by simp [u1, hu.hT], by simpa [u1] using hu.hSVl,
       ?_, ?_, by have := hu.hlen; omega, hu.hent⟩
     · intro r hr
-      cases r <;> simp [scratchO] at hr <;> simp [u1] <;>
-        exact hz _ (by rfl)
+      cases r <;> simp [scratchO] at hr <;> simp (disch := decide) [u1, hz]
     · simp only [u1]; bdt
   have hlen1 : ps.length + 1 + k ≤ rnd := by have := hu.hlen; omega
   refine Exec.seq (show Exec body Ω.Ret B (n + 1) (.pop .K) u u1 from
@@ -1087,7 +1095,7 @@ theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     hSUM, hDM, hM, hVAL]
 
 include hmsg hdec in
-theorem exec_OPT {L sv cap rnd Wd : ℕ} {x : List Bool} (g : GB Vmsg x sv cap rnd Wd L)
+private theorem exec_OPT {L sv cap rnd Wd : ℕ} {x : List Bool} (g : GB Vmsg x sv cap rnd Wd L)
     (hL : L + 20 ≤ B) : ∀ k, OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k
   | 0 => by
     intro ps u n hu hn
@@ -1100,7 +1108,7 @@ theorem exec_OPT {L sv cap rnd Wd : ℕ} {x : List Bool} (g : GB Vmsg x sv cap r
     rw [hu.hK]
     exact exec_optK g (exec_OPT g hL k) hu hL hn
 
-theorem horner_le (m : ℕ) : ∀ (cs : List ℕ) (v : ℕ),
+private theorem horner_le (m : ℕ) : ∀ (cs : List ℕ) (v : ℕ),
     cs.foldl (fun A a => A * m + a) v ≤ (v + cs.sum) * (m + 1) ^ cs.length
   | [], v => by simp
   | c :: cs, v => by
@@ -1111,9 +1119,10 @@ theorem horner_le (m : ℕ) : ∀ (cs : List ℕ) (v : ℕ),
     refine le_trans (Nat.mul_le_mul_right _ h1) (le_of_eq ?_)
     simp only [List.sum_cons, List.length_cons, pow_succ]; ring
 
-theorem bin_one (w : ℕ) : bin (w + 2) 1 = true :: false :: List.replicate w false := by
+private theorem bin_one (w : ℕ) : bin (w + 2) 1 = true :: false :: List.replicate w false := by
   simp [bin, bin_zero]
 
+/-- **The numeral of a power of two.** `bin (w + 1) (2 ^ w) = false^w ++ [true]`. -/
 theorem bin_pow : ∀ w, bin (w + 1) (2 ^ w) = List.replicate w false ++ [true]
   | 0 => rfl
   | w + 1 => by
@@ -1125,7 +1134,7 @@ theorem bin_pow : ∀ w, bin (w + 1) (2 ^ w) = List.replicate w false ++ [true]
 /-- **The values of the parameter polynomials.** `hv cs n = foldl (A, a ↦ A * n + a) 0 cs`. -/
 def hv (cs : List ℕ) (n : ℕ) : ℕ := cs.foldl (fun A a => A * n + a) 0
 
-theorem exec_main1 {n L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
+private theorem exec_main1 {n L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
     (hn : n + 20 ≤ B) (hL : L + 20 ≤ B) (hxL : x.length ≤ L)
     (hcs : cs.sum * (x.length + 1) ^ cs.length ≤ L)
     (hcq : cq.sum * (x.length + 1) ^ cq.length ≤ L)
@@ -1147,23 +1156,23 @@ theorem exec_main1 {n L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
     (by omega) (Bd.mono hs (by omega)) (Bd.mono (by bdt) (by omega))) ?_
   refine Exec.seq (exec_horner (B := B) (L := L) (m := x.length) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by omega) (by omega) cs 0 _
-    (by simp [Function.update_apply]) (by simp [Function.update_apply])
-    (by simp [Function.update_apply]) (by simp [Function.update_apply]) (by bdt)
+    (by simp) (by simp)
+    (by simp) (by simp) (by bdt)
     (by simpa using hcs)) ?_
   refine Exec.seq (exec_horner (B := B) (L := L) (m := x.length) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by omega) (by omega) cq 0 _
-    (by simp [Function.update_apply]) (by simp [Function.update_apply])
-    (by simp [Function.update_apply]) (by simp [Function.update_apply])
+    (by simp) (by simp)
+    (by simp) (by simp)
     (by have := le_trans h1 hcs; bdt) (by simpa using hcq)) ?_
   refine (exec_horner (B := B) (L := L) (m := x.length) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by omega) (by omega) cr 0 _
-    (by simp [Function.update_apply]) (by simp [Function.update_apply])
-    (by simp [Function.update_apply]) (by simp [Function.update_apply])
+    (by simp) (by simp)
+    (by simp) (by simp)
     (by have := le_trans h1 hcs; have := le_trans h2 hcq; bdt) (by simpa using hcr)).cast ?_
   funext r
   cases r <;> simp [hv]
 
-theorem exec_main2 {n L sv rnd : ℕ} {u : Regs Reg} (hS : u .S = List.replicate sv true)
+private theorem exec_main2 {n L sv rnd : ℕ} {u : Regs Reg} (hS : u .S = List.replicate sv true)
     (hRND : u .RND = List.replicate rnd true) (hWID : u .WID = []) (hONE : u .ONE = [])
     (hK : u .K = []) (hY1 : u .Y1 = []) (hn : n + 20 ≤ B) (hL : L + 20 ≤ B)
     (hsv : sv + 2 ≤ L) (hrnd : rnd ≤ L) (hs : Bd L u) :
@@ -1185,7 +1194,8 @@ theorem exec_main2 {n L sv rnd : ℕ} {u : Regs Reg} (hS : u .S = List.replicate
   funext r
   cases r <;> simp [bin_one, List.replicate_succ, *]
 
-theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v) (hV3 : u .V3 = [])
+private theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v)
+    (hV3 : u .V3 = [])
     (hCY : u .CY = []) (hY1 : u .Y1 = []) (hY2 : u .Y2 = []) (hn : n + 20 ≤ B)
     (hL : L + 20 ≤ B) (h1L : 1 ≤ L) (hs : Bd L u) :
     Exec body Ω.Ret B n main3 u (update u .V3 (bin Wd (v + v + v))) := by
@@ -1207,7 +1217,7 @@ theorem exec_main3 {n L Wd v : ℕ} {u : Regs Reg} (hVAL : u .VAL = bin Wd v) (h
   funext r
   cases r <;> simp [addAux_bin, *]
 
-theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.replicate sv true)
+private theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.replicate sv true)
     (hV3 : u .V3 = bin (sv + 2) a) (hTH : u .TH = []) (hRES : u .RES = []) (hY1 : u .Y1 = [])
     (hY2 : u .Y2 = []) (hY3 : u .Y3 = []) (hn : n + 20 ≤ B) (hL : L + 20 ≤ B)
     (hsv : sv + 2 ≤ L) (hs : Bd L u) :
@@ -1231,6 +1241,13 @@ theorem exec_main4 {n L sv a : ℕ} {u : Regs Reg} (hS : u .S = List.replicate s
   cases r <;> simp [*]
 
 include hmsg hdec in
+/-- **Effect of the main command.** Let $s$, $q$, $r$ be the values at $|x|$ of the coefficient
+lists `cs`, `cq`, `cr`. If the global bounds `GB` hold with register bound $L$ and width $s + 2$,
+$L + 20 \le B$, $40 + \mathrm{dOpt}(q, s, r) \le B$, and $(\sum c) \cdot (|x| + 1)^{|c|} \le L$ for
+each of the three coefficient lists $c$, and the oracles answer with $V_{\mathrm{msg}}$ and
+$V_{\mathrm{dec}}$, then `mainC cs cq cr` runs from the state holding $\mathrm{rev}(x)$ in `X` to a
+state whose register `RES` starts with the bit $2 \cdot 2^s \le 3 \cdot \mathrm{optC}(q, s,
+V_{\mathrm{msg}}, V_{\mathrm{dec}}, x, [\,], r)$. -/
 theorem exec_mainC {L : ℕ} {x : List Bool} {cs cq cr : List ℕ}
     (g : GB Vmsg x (hv cs x.length) (hv cq x.length) (hv cr x.length) (hv cs x.length + 2) L)
     (hL : L + 20 ≤ B)

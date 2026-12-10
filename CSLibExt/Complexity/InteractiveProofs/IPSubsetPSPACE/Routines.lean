@@ -42,6 +42,8 @@ scoped macro "regs_eq" : tactic =>
 
 variable {body : P → Cmd R J P} {Ret : J → List Bool → List Bool → Prop} {B : ℕ}
 
+/-- **Bounds after an update.** If every register of $s$ has length at most $B$ and $|l| \le B$,
+then every register of $s[r \mapsto l]$ has length at most $B$. -/
 theorem Bd.update {s : Regs R} (h : Bd B s) (r : R) {l : List Bool} (hl : l.length ≤ B) :
     Bd B (update s r l) := fun r' => by
   by_cases h' : r' = r
@@ -49,23 +51,33 @@ theorem Bd.update {s : Regs R} (h : Bd B s) (r : R) {l : List Bool} (hl : l.leng
   · rw [update_of_ne h']; exact h r'
 
 omit [DecidableEq R] in
+/-- **Bounds are monotone.** If every register of $s$ has length at most $L$ and $L \le B$, then
+every register of $s$ has length at most $B$. -/
 theorem Bd.mono {L : ℕ} {s : Regs R} (h : Bd L s) (hL : L ≤ B) : Bd B s :=
   fun r => le_trans (h r) hL
 
+/-- **Rewriting the final state.** If `Exec body Ret B n c s s'` and $s' = t$, then `Exec body Ret
+B n c s t`. -/
 theorem Exec.cast {n : ℕ} {c : Cmd R J P} {s s' t : Regs R} (h : Exec body Ret B n c s s')
     (e : s' = t) : Exec body Ret B n c s t := e ▸ h
 
+/-- **Effect of `skip`.** If $n \le B$ and every register of $s$ has length at most $B$, then
+`skip` runs from $s$ to $s$ at depth $n$. -/
 theorem exec_skip {n : ℕ} {s : Regs R} (hn : n ≤ B) (hs : Bd B s) :
     Exec body Ret B n .skip s s := .skip ⟨hn, hs⟩
 
+/-- **Effect of `push`.** If $n \le B$ and every register of $s[r \mapsto b :: s(r)]$ has length at
+most $B$, then `push r b` runs from $s$ to $s[r \mapsto b :: s(r)]$ at depth $n$. -/
 theorem exec_push {n : ℕ} {s : Regs R} (r : R) (b : Bool) (hn : n ≤ B)
     (hs : Bd B (update s r (b :: s r))) :
     Exec body Ret B n (.push r b) s (update s r (b :: s r)) := .push ⟨hn, hs⟩
 
+/-- **Effect of `pop`.** If $n \le B$ and every register of $s$ has length at most $B$, then `pop
+r` runs from $s$ to $s[r \mapsto \mathrm{tail}(s(r))]$ at depth $n$. -/
 theorem exec_pop {n : ℕ} {s : Regs R} (r : R) (hn : n ≤ B) (hs : Bd B s) :
     Exec body Ret B n (.pop r) s (update s r (s r).tail) := .pop ⟨hn, hs⟩
 
-theorem update_comm' {s : Regs R} {a b : R} (h : a ≠ b) (x y : List Bool) :
+private theorem update_comm' {s : Regs R} {a b : R} (h : a ≠ b) (x y : List Bool) :
     update (update s a x) b y = update (update s b y) a x := update_comm h x y s
 
 /-! ### Pushing constants and popped bits -/
@@ -88,7 +100,7 @@ the list of $o.\mathrm{getD}\ c$ over the pairs $(t, o)$ of $ps$. -/
 def pushedOn (ps : List (R × Option Bool)) (t : R) (c : Bool) : List Bool :=
   (ps.filter fun p => p.1 = t).map fun p => p.2.getD c
 
-theorem pushRes_apply (c : Bool) :
+private theorem pushRes_apply (c : Bool) :
     ∀ (ps : List (R × Option Bool)) (s : Regs R) (t : R),
       pushRes ps c s t = (pushedOn ps t c).reverse ++ s t
   | [], s, t => by simp [pushRes, pushedOn]
@@ -98,31 +110,34 @@ theorem pushRes_apply (c : Bool) :
     · subst h; simp [pushedOn]
     · simp [pushedOn, h, update_of_ne (Ne.symm h)]
 
-theorem pushedOn_nil {ps : List (R × Option Bool)} {t : R} (h : ∀ p ∈ ps, p.1 ≠ t) (c : Bool) :
+private theorem pushedOn_nil {ps : List (R × Option Bool)} {t : R} (h : ∀ p ∈ ps, p.1 ≠ t)
+    (c : Bool) :
     pushedOn ps t c = [] := by
   simp only [pushedOn, List.map_eq_nil_iff, List.filter_eq_nil_iff, decide_eq_true_eq]
   exact h
 
-theorem pushedOn_nil' (t : R) : pushedOn ([] : List (R × Option Bool)) t = fun _ => [] := rfl
+private theorem pushedOn_nil' (t : R) : pushedOn ([] : List (R × Option Bool)) t = fun _ =>
+    [] := rfl
 
-theorem pushedOn_cons_self (t : R) (ob : Option Bool) (ps : List (R × Option Bool)) :
+private theorem pushedOn_cons_self (t : R) (ob : Option Bool) (ps : List (R × Option Bool)) :
     pushedOn ((t, ob) :: ps) t = fun c => ob.getD c :: pushedOn ps t c := by
   funext c; simp [pushedOn]
 
-theorem pushedOn_cons_ne {t t' : R} (h : t' ≠ t) (ob : Option Bool) (ps : List (R × Option Bool)) :
+private theorem pushedOn_cons_ne {t t' : R} (h : t' ≠ t) (ob : Option Bool) (ps : List
+    (R × Option Bool)) :
     pushedOn ((t', ob) :: ps) t = pushedOn ps t := by
   funext c; simp [pushedOn, h]
 
-theorem flatMap_nil_fun (l : List Bool) : l.flatMap (fun _ => ([] : List Bool)) = [] := by
+private theorem flatMap_nil_fun (l : List Bool) : l.flatMap (fun _ => ([] : List Bool)) = [] := by
   induction l with
   | nil => rfl
   | cons c l ih => simp [ih]
 
-theorem le_pushRes (c : Bool) (ps : List (R × Option Bool)) (s : Regs R) (t : R) :
+private theorem le_pushRes (c : Bool) (ps : List (R × Option Bool)) (s : Regs R) (t : R) :
     (s t).length ≤ (pushRes ps c s t).length := by
   rw [pushRes_apply]; simp
 
-theorem exec_pushes (c : Bool) {n : ℕ} (hn : n + 1 ≤ B) :
+private theorem exec_pushes (c : Bool) {n : ℕ} (hn : n + 1 ≤ B) :
     ∀ (ps : List (R × Option Bool)) (s : Regs R), Bd B (pushRes ps c s) →
       Exec body Ret B n (pushes ps c) s (pushRes ps c s)
   | [], s, h => exec_skip (by omega) h
@@ -136,7 +151,7 @@ runs `pushes ps c`. -/
 def popPush (a : R) (ps : List (R × Option Bool)) : Cmd R J P :=
   .ifh a .skip (.pop a ;; pushes ps false) (.pop a ;; pushes ps true)
 
-theorem exec_popPush {n : ℕ} {s : Regs R} {a : R} (ps : List (R × Option Bool)) {c : Bool}
+private theorem exec_popPush {n : ℕ} {s : Regs R} {a : R} (ps : List (R × Option Bool)) {c : Bool}
     {l : List Bool} (ha : s a = c :: l) (hn : n + 2 ≤ B) (hs : Bd B s)
     (hs' : Bd B (pushRes ps c (update s a l))) :
     Exec body Ret B n (popPush a ps) s (pushRes ps c (update s a l)) := by
@@ -158,7 +173,7 @@ $\mathrm{rev}(\mathrm{flatMap}(\mathrm{pushedOn}\ ps\ t)\ l) \mathbin{+\!\!+} s(
 def ppl (a : R) (ps : List (R × Option Bool)) (l : List Bool) (s : Regs R) : Regs R :=
   fun t => if t = a then [] else (l.flatMap (pushedOn ps t)).reverse ++ s t
 
-theorem exec_ppLoop {a : R} {ps : List (R × Option Bool)} (ha : ∀ p ∈ ps, p.1 ≠ a) {n : ℕ}
+private theorem exec_ppLoop {a : R} {ps : List (R × Option Bool)} (ha : ∀ p ∈ ps, p.1 ≠ a) {n : ℕ}
     (hn : n + 3 ≤ B) :
     ∀ (l : List Bool) (s : Regs R), s a = l → Bd B s → Bd B (ppl a ps l s) →
       Exec body Ret B n (.whl a true true (popPush a ps)) s (ppl a ps l s) := by
@@ -201,7 +216,7 @@ theorem exec_ppLoop {a : R} {ps : List (R × Option Bool)} (ha : ∀ p ∈ ps, p
     rw [e] at h2
     exact .whlT (by rw [hs]; cases c <;> rfl) h1 h2
 
-theorem exec_whl_items {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} {n : ℕ}
+private theorem exec_whl_items {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} {n : ℕ}
     (code : List α → List Bool) (hcond : ∀ es, loopOn onF onT (code es).head? = !es.isEmpty)
     (F : α → Regs R → Regs R) (Inv : Regs R → Prop)
     (hbody : ∀ e es s, s a = code (e :: es) → Inv s →
@@ -216,7 +231,7 @@ theorem exec_whl_items {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} {n :
 
 /-! ### Moving and copying registers -/
 
-theorem flatMap_single (l : List Bool) : l.flatMap (fun c => [c]) = l := by
+private theorem flatMap_single (l : List Bool) : l.flatMap (fun c => [c]) = l := by
   induction l with
   | nil => rfl
   | cons c l ih => simp [ih]
@@ -225,6 +240,9 @@ theorem flatMap_single (l : List Bool) : l.flatMap (fun c => [c]) = l := by
 $b \leftarrow \mathrm{rev}(a) \mathbin{+\!\!+} b$ and $a \leftarrow []$. -/
 def mv (a b : R) : Cmd R J P := .whl a true true (popPush a [(b, none)])
 
+/-- **Effect of `mv`.** If $a \ne b$, $n + 3 \le B$, and every register of $s$ and of the final
+state has length at most $B$, then `mv a b` runs from $s$ to $s[a \mapsto [\,], b \mapsto
+\mathrm{rev}(s(a)) ++ s(b)]$ at depth $n$. -/
 theorem exec_mv {n : ℕ} {s : Regs R} {a b : R} (hab : a ≠ b) (hn : n + 3 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update (update s a []) b ((s a).reverse ++ s b))) :
     Exec body Ret B n (mv a b) s (update (update s a []) b ((s a).reverse ++ s b)) := by
@@ -243,7 +261,7 @@ $b$ and $d$: $b \leftarrow \mathrm{rev}(a) \mathbin{+\!\!+} b$,
 $d \leftarrow \mathrm{rev}(a) \mathbin{+\!\!+} d$ and $a \leftarrow []$. -/
 def mv2 (a b d : R) : Cmd R J P := .whl a true true (popPush a [(b, none), (d, none)])
 
-theorem exec_mv2 {n : ℕ} {s : Regs R} {a b d : R} (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
+private theorem exec_mv2 {n : ℕ} {s : Regs R} {a b d : R} (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
     (hn : n + 3 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update (update (update s a []) b ((s a).reverse ++ s b)) d
       ((s a).reverse ++ s d))) :
@@ -268,6 +286,8 @@ theorem exec_mv2 {n : ℕ} {s : Regs R} {a b d : R} (hab : a ≠ b) (had : a ≠
 /-- **Clearing a register.** `clr a` pops $a$ until it is empty: $a \leftarrow []$. -/
 def clr (a : R) : Cmd R J P := .whl a true true (popPush a [])
 
+/-- **Effect of `clr`.** If $n + 3 \le B$ and every register of $s$ has length at most $B$, then
+`clr a` runs from $s$ to $s[a \mapsto [\,]]$ at depth $n$. -/
 theorem exec_clr {n : ℕ} {s : Regs R} (a : R) (hn : n + 3 ≤ B) (hs : Bd B s) :
     Exec body Ret B n (clr a) s (update s a []) := by
   have e : ppl a [] (s a) s = update s a [] := by
@@ -283,6 +303,9 @@ theorem exec_clr {n : ℕ} {s : Regs R} (a : R) (hn : n + 3 ≤ B) (hs : Bd B s)
 empty scratch register: $b \leftarrow a \mathbin{+\!\!+} b$. -/
 def cp (a b y : R) : Cmd R J P := mv a y ;; mv2 y a b
 
+/-- **Effect of `cp`.** If $a, b, y$ are distinct, $s(y) = [\,]$, $n + 4 \le B$, and every register
+of $s$ and of the final state has length at most $B$, then `cp a b y` runs from $s$ to $s[b \mapsto
+s(a) ++ s(b)]$ at depth $n$. -/
 theorem exec_cp {n : ℕ} {s : Regs R} {a b y : R} (hab : a ≠ b) (hay : a ≠ y) (hby : b ≠ y)
     (hy : s y = []) (hn : n + 4 ≤ B) (hs : Bd B s) (hs' : Bd B (update s b (s a ++ s b))) :
     Exec body Ret B n (cp a b y) s (update s b (s a ++ s b)) := by
@@ -303,6 +326,9 @@ theorem exec_cp {n : ℕ} {s : Regs R} {a b y : R} (hab : a ≠ b) (hay : a ≠ 
 with $y$ as an empty scratch register: $b \leftarrow a \mathbin{+\!\!+} b$ and $a \leftarrow []$. -/
 def mvo (a b y : R) : Cmd R J P := mv a y ;; mv y b
 
+/-- **Effect of `mvo`.** If $a, b, y$ are distinct, $s(y) = [\,]$, $n + 4 \le B$, and every
+register of $s$ and of the final state has length at most $B$, then `mvo a b y` runs from $s$ to
+$s[a \mapsto [\,], b \mapsto s(a) ++ s(b)]$ at depth $n$. -/
 theorem exec_mvo {n : ℕ} {s : Regs R} {a b y : R} (hab : a ≠ b) (hay : a ≠ y) (hby : b ≠ y)
     (hy : s y = []) (hn : n + 4 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update (update s a []) b (s a ++ s b))) :
@@ -358,7 +384,7 @@ def pc : Cmd R J P → ℕ
   | .ifh _ cn cf ct => max (pc cn) (max (pc cf) (pc ct))
   | _ => 0
 
-theorem length_run1_le : ∀ (c : Cmd R J P) (s : Regs R) (r : R),
+private theorem length_run1_le : ∀ (c : Cmd R J P) (s : Regs R) (r : R),
     (run1 c s r).length ≤ (s r).length + pc c
   | .skip, s, r => by simp [run1, pc]
   | .push t b, s, r => by
@@ -384,6 +410,8 @@ theorem length_run1_le : ∀ (c : Cmd R J P) (s : Regs R) (r : R),
   | .proc _, s, r => by simp [run1, pc]
   | .call _ _ _, s, r => by simp [run1, pc]
 
+/-- **Loop-free commands.** If $c$ is loop-free, $n + \mathrm{dep}(c) \le B$ and $|s(r)| +
+\mathrm{pc}(c) \le B$ for every register $r$, then $c$ runs from $s$ to `run1 c s` at depth $n$. -/
 theorem exec_run1 : ∀ (c : Cmd R J P) {n : ℕ} {s : Regs R}, LoopFree c → n + dep c ≤ B →
     (∀ r, (s r).length + pc c ≤ B) → Exec body Ret B n c s (run1 c s)
   | .skip, n, s, _, hn, hs =>
@@ -411,17 +439,17 @@ theorem exec_run1 : ∀ (c : Cmd R J P) {n : ℕ} {s : Regs R}, LoopFree c → n
     · exact exec_run1 ct hl.2.2 (by omega) fun r => by have := hs r; simp only [pc] at this; omega
 
 omit [DecidableEq R] in
-theorem lf_pushes (c : Bool) :
+private theorem lf_pushes (c : Bool) :
     ∀ ps : List (R × Option Bool), LoopFree (pushes (J := J) (P := P) ps c)
   | [] => trivial
   | (_, _) :: ps => ⟨trivial, lf_pushes c ps⟩
 
 omit [DecidableEq R] in
-theorem lf_popPush (a : R) (ps : List (R × Option Bool)) :
+private theorem lf_popPush (a : R) (ps : List (R × Option Bool)) :
     LoopFree (popPush (J := J) (P := P) a ps) :=
   ⟨trivial, ⟨trivial, lf_pushes false ps⟩, ⟨trivial, lf_pushes true ps⟩⟩
 
-theorem exec_whl_lf {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} (hc : LoopFree c)
+private theorem exec_whl_lf {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} (hc : LoopFree c)
     {n L : ℕ} (hn : n + 1 + dep c ≤ B) (hL : L + pc c ≤ B)
     (code : List α → List Bool) (hcond : ∀ es, loopOn onF onT (code es).head? = !es.isEmpty)
     (Inv : Regs R → Prop) (hInv : ∀ u, Inv u → Bd L u)
@@ -435,12 +463,13 @@ theorem exec_whl_lf {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} (hc : L
 
 /-! ### Self-delimiting blocks -/
 
-theorem delimit_eq (l : List Bool) : delimit l = l.flatMap (fun c => [true, c]) ++ [false] := by
+private theorem delimit_eq (l : List Bool) : delimit l = l.flatMap (fun c => [true, c]) ++
+    [false] := by
   induction l with
   | nil => rfl
   | cons c l ih => simp [delimit, ih]
 
-theorem rev_flatMap_rev {f : Bool → List Bool} (l : List Bool) :
+private theorem rev_flatMap_rev {f : Bool → List Bool} (l : List Bool) :
     (l.reverse.flatMap f).reverse = l.flatMap fun c => (f c).reverse := by
   induction l with
   | nil => rfl
@@ -452,6 +481,9 @@ $a \leftarrow []$. -/
 def pushBlk (a t y : R) : Cmd R J P :=
   mv a y ;; .push t false ;; .whl y true true (popPush y [(t, none), (t, some true)])
 
+/-- **Effect of `pushBlk`.** If $a, t, y$ are distinct, $s(y) = [\,]$, $n + 5 \le B$, and every
+register of $s$ and of the final state has length at most $B$, then `pushBlk a t y` runs from $s$
+to $s[a \mapsto [\,], t \mapsto \mathrm{delimit}(s(a)) ++ s(t)]$ at depth $n$. -/
 theorem exec_pushBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a ≠ y) (hty : t ≠ y)
     (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update (update s a []) t (delimit (s a) ++ s t))) :
@@ -476,8 +508,8 @@ theorem exec_pushBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a
           Option.getD_some, update_self, hs₁t, rev_flatMap_rev, List.reverse_cons,
           List.reverse_nil, List.nil_append, delimit_eq, List.append_assoc]
         simp
-      · simp [ppl, hr, hr', pushedOn_cons_ne (Ne.symm hr'), pushedOn_nil', flatMap_nil_fun, hs₁,
-          update_of_ne hr']
+      · simp [ppl, hr, hr', pushedOn_cons_ne (Ne.symm hr'), pushedOn_nil', flatMap_nil_fun, hs₁
+]
   have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
     (ps := [(t, none), (t, some true)]) (by simp [hty]) (by omega) (s a).reverse
     (update s₁ t (false :: s₁ t)) (by rw [update_of_ne (Ne.symm hty), hs₁]; simp [hy]) hb₂
@@ -491,6 +523,9 @@ block, with $y$ as an empty scratch register: $t \leftarrow \mathrm{delimit}(a) 
 def cpBlk (a t y : R) : Cmd R J P :=
   mv a y ;; .push t false ;; .whl y true true (popPush y [(t, none), (t, some true), (a, none)])
 
+/-- **Effect of `cpBlk`.** If $a, t, y$ are distinct, $s(y) = [\,]$, $n + 5 \le B$, and every
+register of $s$ and of the final state has length at most $B$, then `cpBlk a t y` runs from $s$ to
+$s[t \mapsto \mathrm{delimit}(s(a)) ++ s(t)]$ at depth $n$. -/
 theorem exec_cpBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a ≠ y) (hty : t ≠ y)
     (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update s t (delimit (s a) ++ s t))) :
@@ -517,7 +552,7 @@ theorem exec_cpBlk {n : ℕ} {s : Regs R} {a t y : R} (hat : a ≠ t) (hay : a �
         simp
       · by_cases hr'' : r = a
         · subst hr''
-          simp [ppl, hr, pushedOn, Ne.symm hat, hs₁, update_of_ne hr', 
+          simp [ppl, hr, pushedOn, Ne.symm hat, hs₁, update_of_ne hr',
             rev_flatMap_rev]
         · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr'), pushedOn_cons_ne (Ne.symm hr''),
             pushedOn_nil', flatMap_nil_fun, hs₁]
@@ -533,10 +568,10 @@ so that `delimit l ++ rest = blkCode rest l`. -/
 def blkCode (rest : List Bool) (l : List Bool) : List Bool :=
   l.flatMap (fun c => [true, c]) ++ false :: rest
 
-theorem delimit_append (l rest : List Bool) : delimit l ++ rest = blkCode rest l := by
+private theorem delimit_append (l rest : List Bool) : delimit l ++ rest = blkCode rest l := by
   simp [delimit_eq, blkCode]
 
-theorem loopOn_blkCode (rest : List Bool) (l : List Bool) :
+private theorem loopOn_blkCode (rest : List Bool) (l : List Bool) :
     loopOn false true (blkCode rest l).head? = !l.isEmpty := by
   cases l <;> rfl
 
@@ -546,10 +581,14 @@ $t \leftarrow r$ and $a \leftarrow l \mathbin{+\!\!+} a$. -/
 def popBlk (t a y : R) : Cmd R J P :=
   .whl t false true (.pop t ;; popPush t [(y, none)]) ;; .pop t ;; mv y a
 
-theorem blkCode_cons (rest : List Bool) (e : Bool) (es : List Bool) :
+private theorem blkCode_cons (rest : List Bool) (e : Bool) (es : List Bool) :
     blkCode rest (e :: es) = true :: e :: blkCode rest es := by
   simp [blkCode]
 
+/-- **Effect of `popBlk`.** If $t, a, y$ are distinct, $s(t) = \mathrm{delimit}(l) ++
+\mathit{rest}$, $s(y) = [\,]$, $n + 6 \le B$, $L + 2 \le B$, and every register of $s$ and of the
+final state has length at most $L$, then `popBlk t a y` runs from $s$ to $s[t \mapsto
+\mathit{rest}, a \mapsto l ++ s(a)]$ at depth $n$. -/
 theorem exec_popBlk {n L : ℕ} {s : Regs R} {t a y : R} (hta : t ≠ a) (hty : t ≠ y) (hay : a ≠ y)
     {l rest : List Bool} (ht : s t = delimit l ++ rest) (hy : s y = []) (hn : n + 6 ≤ B)
     (hL : L + 2 ≤ B) (hs : Bd L s) (hs' : Bd L (update (update s t rest) a (l ++ s a))) :
@@ -632,6 +671,9 @@ theorem exec_popBlk {n L : ℕ} {s : Regs R} {t a y : R} (hta : t ≠ a) (hty : 
 $t = \mathrm{delimit}(l) \mathbin{+\!\!+} r$ then $t \leftarrow r$. -/
 def dropBlk (t : R) : Cmd R J P := .whl t false true (.pop t ;; .pop t) ;; .pop t
 
+/-- **Effect of `dropBlk`.** If $s(t) = \mathrm{delimit}(l) ++ \mathit{rest}$, $n + 3 \le B$, $L
+\le B$ and every register of $s$ has length at most $L$, then `dropBlk t` runs from $s$ to $s[t
+\mapsto \mathit{rest}]$ at depth $n$. -/
 theorem exec_dropBlk {n L : ℕ} {s : Regs R} {t : R} {l rest : List Bool}
     (ht : s t = delimit l ++ rest) (hn : n + 3 ≤ B) (hL : L ≤ B) (hs : Bd L s) :
     Exec body Ret B n (dropBlk t) s (update s t rest) := by
@@ -678,7 +720,7 @@ theorem exec_dropBlk {n L : ℕ} {s : Regs R} {t : R} {l rest : List Bool}
 canonical bitstring encoding of a `List Bool` (`MetaMathlibExt.BitstringEncoding.bitEncode`). -/
 def encL (l : List Bool) : List Bool := l.flatMap fun b => [true, b, false]
 
-theorem delimit_encL (l : List Bool) :
+private theorem delimit_encL (l : List Bool) :
     delimit (encL l) = l.flatMap (fun c => [true, true, true, c, true, false]) ++ [false] := by
   induction l with
   | nil => rfl
@@ -689,11 +731,12 @@ theorem delimit_encL (l : List Bool) :
 /-- **Prepending an encoded block.** `prepEnc a w y` pushes the self-delimiting form of the
 encoding of $a$ onto $w$, with $y$ as an empty scratch register:
 $w \leftarrow \mathrm{delimit}(\mathrm{encL}(a)) \mathbin{+\!\!+} w$. -/
-def prepEnc (a w y : R) : Cmd R J P :=
+private def prepEnc (a w y : R) : Cmd R J P :=
   mv a y ;; .push w false ;; .whl y true true (popPush y [(w, some false), (w, some true),
     (w, none), (w, some true), (w, some true), (w, some true), (a, none)])
 
-theorem exec_prepEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a ≠ y) (hwy : w ≠ y)
+private theorem exec_prepEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a ≠ y)
+    (hwy : w ≠ y)
     (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update s w (delimit (encL (s a)) ++ s w))) :
     Exec body Ret B n (prepEnc a w y) s (update s w (delimit (encL (s a)) ++ s w)) := by
@@ -718,7 +761,7 @@ theorem exec_prepEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a
         simp [pushedOn, haw, rev_flatMap_rev]
       · by_cases hr'' : r = a
         · subst hr''
-          simp [ppl, hr, pushedOn, Ne.symm haw, hs₁, update_of_ne hr', 
+          simp [ppl, hr, pushedOn, Ne.symm haw, hs₁, update_of_ne hr',
             rev_flatMap_rev]
         · simp [ppl, hr, hr', hr'', pushedOn, Ne.symm hr', Ne.symm hr'', hs₁]
   have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
@@ -733,15 +776,15 @@ theorem exec_prepEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a
 `(encL v).reverse = d3Code v.reverse`. -/
 def d3Code (es : List Bool) : List Bool := es.flatMap fun c => [false, c, true]
 
-theorem d3Code_cons (e : Bool) (es : List Bool) :
+private theorem d3Code_cons (e : Bool) (es : List Bool) :
     d3Code (e :: es) = false :: e :: true :: d3Code es := rfl
 
-theorem length_d3Code (es : List Bool) : (d3Code es).length = 3 * es.length := by
+private theorem length_d3Code (es : List Bool) : (d3Code es).length = 3 * es.length := by
   induction es with
   | nil => rfl
   | cons e es ih => rw [d3Code_cons]; simp only [List.length_cons, ih]; omega
 
-theorem encL_reverse (v : List Bool) : (encL v).reverse = d3Code v.reverse := by
+private theorem encL_reverse (v : List Bool) : (encL v).reverse = d3Code v.reverse := by
   induction v with
   | nil => rfl
   | cons c v ih =>
@@ -753,6 +796,9 @@ decoded bits onto $m$: if $o = \mathrm{rev}(\mathrm{encL}(v))$ then $o \leftarro
 $m \leftarrow v \mathbin{+\!\!+} m$. -/
 def dec3 (o m : R) : Cmd R J P := .whl o true true (.pop o ;; popPush o [(m, none)] ;; .pop o)
 
+/-- **Effect of `dec3`.** If $o \ne m$, $s(o) = \mathrm{rev}(\mathrm{encL}(v))$, $n + 5 \le B$, $L
++ 3 \le B$, every register of $s$ has length at most $L$ and $|v ++ s(m)| \le L$, then `dec3 o m`
+runs from $s$ to $s[o \mapsto [\,], m \mapsto v ++ s(m)]$ at depth $n$. -/
 theorem exec_dec3 {n L : ℕ} {s : Regs R} {o m : R} (hom : o ≠ m) {v : List Bool}
     (ho : s o = (encL v).reverse) (hn : n + 5 ≤ B) (hL : L + 3 ≤ B) (hs : Bd L s)
     (hs' : (v ++ s m).length ≤ L) :
@@ -762,8 +808,8 @@ theorem exec_dec3 {n L : ℕ} {s : Regs R} {o m : R} (hom : o ≠ m) {v : List B
       run1 c u = update (update u o (d3Code es)) m (e :: u m) := by
     intro e es u hu
     rw [d3Code_cons] at hu
-    cases e <;> simp [c, run1, popPush, pushes, hu, update_idem, update_of_ne hom,
-      update_of_ne (Ne.symm hom)] <;> regs_eq
+    cases e <;> simp only [run1, popPush, pushes, Option.getD_none, hu, List.tail_cons, update_self,
+        List.head?_cons, update_idem, update_of_ne (Ne.symm hom), update_of_ne hom, c] <;> regs_eq
   have hfold : ∀ es u, u o = d3Code es →
       es.foldl (fun u _ => run1 c u) u = update (update u o []) m (es.reverse ++ u m) := by
     intro es
@@ -805,7 +851,7 @@ theorem exec_dec3 {n L : ℕ} {s : Regs R} {o m : R} (hom : o ≠ m) {v : List B
   rw [hfold v.reverse s (by rw [ho, encL_reverse]), List.reverse_reverse] at hloop
   exact hloop
 
-theorem flatMap_const (b : Bool) (l : List Bool) :
+private theorem flatMap_const (b : Bool) (l : List Bool) :
     l.flatMap (fun _ => [b]) = List.replicate l.length b := by
   induction l with
   | nil => rfl
@@ -816,6 +862,9 @@ with $y$ as an empty scratch register: $z \leftarrow b^{|wid|} \mathbin{+\!\!+} 
 def fill (b : Bool) (wid z y : R) : Cmd R J P :=
   mv wid y ;; .whl y true true (popPush y [(wid, none), (z, some b)])
 
+/-- **Effect of `fill`.** If $\mathit{wid}, z, y$ are distinct, $s(y) = [\,]$, $n + 4 \le B$, and
+every register of $s$ and of the final state has length at most $B$, then `fill b wid z y` runs
+from $s$ to $s[z \mapsto b^{|s(\mathit{wid})|} ++ s(z)]$ at depth $n$. -/
 theorem exec_fill {n : ℕ} {s : Regs R} (b : Bool) {wid z y : R} (hwz : wid ≠ z) (hwy : wid ≠ y)
     (hzy : z ≠ y) (hy : s y = []) (hn : n + 4 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update s z (List.replicate (s wid).length b ++ s z))) :
@@ -861,13 +910,16 @@ def eqBody (a b r : R) : Cmd R J P :=
 def eqR (a b r : R) : Cmd R J P :=
   .push r true ;; .whl a true true (eqBody a b r) ;; .ifh b .skip (neR r) (neR r) ;; clr b
 
-theorem eq_iff_take_drop (x y : List Bool) :
+private theorem eq_iff_take_drop (x y : List Bool) :
     x = y ↔ x = y.take x.length ∧ y.drop x.length = [] := by
   constructor
   · rintro rfl; simp
   · rintro ⟨h1, h2⟩
     rw [← List.take_append_drop x.length y, h2, List.append_nil, ← h1]
 
+/-- **Effect of `eqR`.** If $a, b, r$ are distinct, $s(r) = [\,]$, $n + 6 \le B$, $L + 3 \le B$, $1
+\le L$ and every register of $s$ has length at most $L$, then `eqR a b r` runs from $s$ to $s[a
+\mapsto [\,], b \mapsto [\,], r \mapsto [s(a) = s(b)]]$ at depth $n$. -/
 theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a ≠ r) (hbr : b ≠ r)
     (hr : s r = []) (hn : n + 6 ≤ B) (hL : L + 3 ≤ B) (h1L : 1 ≤ L) (hs : Bd L s) :
     Exec body Ret B n (eqR a b r) s
@@ -877,9 +929,11 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
         [f && decide (some e = (u b).head?)] := by
     intro e es u f hu hf
     cases e <;> rcases hb : u b with _ | ⟨_ | _, bs⟩ <;>
-      simp [run1, eqBody, neR, hu, hb, hf, update_of_ne (Ne.symm hab),
-        update_of_ne (Ne.symm har), 
-        update_of_ne (Ne.symm hbr), update_idem] <;> regs_eq
+      simp only [eqBody, neR, run1, hu, List.head?_cons, List.tail_cons, update_of_ne (Ne.symm hab),
+          hb, List.head?_nil, update_of_ne (Ne.symm har), hf, update_self, update_idem,
+          List.tail_nil, reduceCtorEq, decide_false, Bool.and_false, decide_true, Bool.and_true,
+          eq_update_self_iff, update_of_ne (Ne.symm hbr), Option.some.injEq, Bool.false_eq_true,
+          Bool.true_eq_false] <;> regs_eq
   have hfold : ∀ es u (f : Bool), u a = es → u r = [f] →
       es.foldl (fun u _ => run1 (eqBody (J := J) (P := P) a b r) u) u =
         update (update (update u a []) b ((u b).drop es.length)) r
@@ -896,7 +950,11 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
       rw [List.foldl_cons, hrun e es u f hu hf,
         ih _ _ (by rw [update_of_ne har, update_of_ne hab, update_self])
           (by rw [update_self])]
-      rcases hb : u b with _ | ⟨d, bs⟩ <;> simp [update_of_ne hbr, Bool.and_assoc] <;> regs_eq
+      rcases hb : u b with _ | ⟨d, bs⟩ <;> simp only [List.tail_nil, List.head?_nil, reduceCtorEq,
+          decide_false, Bool.and_false, update_of_ne hbr, update_self, List.drop_nil, List.take_nil,
+          Bool.false_and, List.length_cons, List.tail_cons, List.head?_cons, Option.some.injEq,
+          Bool.and_assoc, List.drop_succ_cons, List.take_succ_cons, List.cons.injEq,
+          Bool.decide_and] <;> regs_eq
   set s₁ := update s r (true :: s r) with hs₁
   have hb₁ : Bd L s₁ := hs.update r (by rw [hr]; simpa using h1L)
   have h1 := exec_push (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s) r true
@@ -951,8 +1009,10 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
       exact eq_iff_take_drop (s a) (s b)
     rw [hs₃, hdec]
     rcases hd : (s b).drop (s a).length with _ | ⟨d, ds⟩
-    · simp [run1, hs₂, hd, hs₁]; regs_eq
-    · cases d <;> simp [run1, neR, hs₂, hd, hs₁, update_of_ne hbr] <;> regs_eq
+    · simp only [run1, hs₂, hs₁, hd, Bool.true_and, decide_true, Bool.and_true]; regs_eq
+    · cases d <;> simp only [run1, hs₂, hs₁, hd, Bool.true_and, update_of_ne hbr, update_self,
+        List.head?_cons, neR, List.tail_cons, update_idem, reduceCtorEq, decide_false,
+        Bool.and_false] <;> regs_eq
   have h4 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n) (s := s₃) b (by omega)
     (fun x => by
       rw [e3]
@@ -977,6 +1037,7 @@ def bin : ℕ → ℕ → List Bool
   | 0, _ => []
   | w + 1, v => (v % 2 == 1) :: bin w (v / 2)
 
+/-- **Width of numerals.** `bin w v` has length $w$. -/
 @[simp] theorem length_bin : ∀ w v, (bin w v).length = w
   | 0, _ => rfl
   | w + 1, v => by simp [bin, length_bin w]
@@ -1002,10 +1063,13 @@ def addC : Bool → List Bool → List Bool → Bool
   | c, [], _ => c
   | c, x :: xs, ys => addC (maj x (ys.head?.getD false) c) xs ys.tail
 
-theorem length_addAux : ∀ (c : Bool) (xs ys : List Bool), (addAux c xs ys).length = xs.length
+private theorem length_addAux : ∀ (c : Bool) (xs ys : List Bool),
+    (addAux c xs ys).length = xs.length
   | _, [], _ => rfl
   | c, x :: xs, ys => by simp [addAux, length_addAux _ xs]
 
+/-- **Ripple-carry addition is addition.** `addAux c (bin w a) (bin w b) = bin w (a + b + c)`, the
+carry-in $c$ read as $0$ or $1$. -/
 theorem addAux_bin : ∀ (w a b : ℕ) (c : Bool),
     addAux c (bin w a) (bin w b) = bin w (a + b + c.toNat)
   | 0, _, _, _ => rfl
@@ -1022,9 +1086,9 @@ theorem addAux_bin : ∀ (w a b : ℕ) (c : Bool),
 /-- **Carry register contents.** `cyOf c = [true]` if $c$ holds and `[]` otherwise. -/
 def cyOf (c : Bool) : List Bool := if c then [true] else []
 
-@[simp] theorem cyOf_false : cyOf false = [] := rfl
+@[simp] private theorem cyOf_false : cyOf false = [] := rfl
 
-@[simp] theorem cyOf_true : cyOf true = [true] := rfl
+@[simp] private theorem cyOf_true : cyOf true = [true] := rfl
 
 /-- **One digit of the addition.** Pushes the sum bit of $x_1$, $x_2$ and the carry $c$ onto $z$
 and updates the carry register $cy$ from $c$ to the new carry. -/
@@ -1049,9 +1113,13 @@ $z$ as empty scratch registers. -/
 def addB (a b cy y z : R) : Cmd R J P :=
   cp b y z ;; .whl a true true (addBody a y z cy) ;; mv z a ;; clr cy
 
-theorem drop_tail' (l : List Bool) (k : ℕ) : l.tail.drop k = l.drop (k + 1) := by
+private theorem drop_tail' (l : List Bool) (k : ℕ) : l.tail.drop k = l.drop (k + 1) := by
   cases l <;> simp
 
+/-- **Effect of `addB`.** If $a, cy, y, z$ are distinct, $b \ne y$, $b \ne z$, $s(cy) = s(y) = s(z)
+= [\,]$, $|s(a)| = |s(b)|$, $n + 8 \le B$, $L + 4 \le B$, $1 \le L$ and every register of $s$ has
+length at most $L$, then `addB a b cy y z` runs from $s$ to $s[a \mapsto
+\mathrm{addAux}(\mathrm{false}, s(a), s(b))]$ at depth $n$. -/
 theorem exec_addB {n L : ℕ} {s : Regs R} {a b cy y z : R} (hac : a ≠ cy)
     (hay : a ≠ y) (haz : a ≠ z) (hby : b ≠ y) (hbz : b ≠ z) (hcy : cy ≠ y)
     (hcz : cy ≠ z) (hyz : y ≠ z) (hc : s cy = []) (hy : s y = []) (hz : s z = [])
@@ -1065,12 +1133,14 @@ theorem exec_addB {n L : ℕ} {s : Regs R} {a b cy y z : R} (hac : a ≠ cy)
           (cyOf (maj e ((u y).head?.getD false) cin)) := by
     intro e es u cin hu hcin
     cases e <;> cases cin <;> rcases hyy : u y with _ | ⟨_ | _, ys⟩ <;>
-      simp [run1, addBody, stA, stC, xor3, maj, cyOf, hu, hyy, hcin,
-        update_of_ne (Ne.symm hay), 
-        update_of_ne (Ne.symm hac), update_of_ne (Ne.symm haz),
-        update_of_ne hcy, update_of_ne hcz,
-        update_of_ne (Ne.symm hyz),
-        update_idem] <;> regs_eq
+      simp only [addBody, stA, stC, xor3, bne_self_eq_false, maj, Bool.and_self, Bool.or_self,
+          BEq.rfl, cond_eq_ite, Bool.false_eq_true, ↓reduceIte, Bool.bne_true, Bool.not_false,
+          Bool.and_true, beq_false, Bool.not_true, Bool.bne_false, Bool.and_false, Bool.or_true,
+          Bool.or_false, beq_true, run1, hu, List.head?_cons, List.tail_cons,
+          update_of_ne (Ne.symm hay), hyy, List.head?_nil, update_of_ne (Ne.symm hac), hcin, cyOf,
+          update_of_ne (Ne.symm haz), List.tail_nil, Option.getD_none, update_of_ne hcy,
+          update_of_ne (Ne.symm hyz), Option.getD_some, eq_update_self_iff, update_of_ne hcz] <;>
+        regs_eq
   have hfold : ∀ es u (cin : Bool), u a = es → u cy = cyOf cin →
       es.foldl (fun u _ => run1 (addBody (J := J) (P := P) a y z cy) u) u =
         update (update (update (update u a []) y ((u y).drop es.length)) z
@@ -1194,6 +1264,8 @@ def geAux : Bool → List Bool → List Bool → Bool
   | f, [], _ => f
   | f, x :: xs, ys => geAux (geStep f x ys.head?) xs ys.tail
 
+/-- **The comparison on numerals.** If $a, b < 2^w$, then `geAux f (bin w a) (bin w b)` is $f$ when
+$a = b$ and `decide (b < a)` otherwise. -/
 theorem geAux_bin : ∀ (w a b : ℕ) (f : Bool), a < 2 ^ w → b < 2 ^ w →
     geAux f (bin w a) (bin w b) = if a = b then f else decide (b < a)
   | 0, a, b, f, ha, hb => by
@@ -1223,6 +1295,10 @@ $y_2$ and $t$ as empty scratch registers. -/
 def geB (a b g y1 y2 t : R) : Cmd R J P :=
   cp a y1 t ;; cp b y2 t ;; .push g true ;; .whl y1 true true (geBody y1 y2 g) ;; clr y2
 
+/-- **Effect of `geB`.** If $a, b, g, y_1, y_2, t$ satisfy the listed distinctness hypotheses,
+$s(g) = s(y_1) = s(y_2) = s(t) = [\,]$, $n + 8 \le B$, $L + 4 \le B$, $1 \le L$ and every register
+of $s$ has length at most $L$, then `geB a b g y1 y2 t` runs from $s$ to $s[g \mapsto
+[\mathrm{geAux}(\mathrm{true}, s(a), s(b))]]$ at depth $n$. -/
 theorem exec_geB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (_hag : a ≠ g) (ha1 : a ≠ y1)
     (_ha2 : a ≠ y2) (hat : a ≠ t) (_hbg : b ≠ g) (hb1 : b ≠ y1) (hb2 : b ≠ y2) (hbt : b ≠ t)
     (hg1 : g ≠ y1) (hg2 : g ≠ y2) (_hgt : g ≠ t) (h12 : y1 ≠ y2) (h1t : y1 ≠ t) (h2t : y2 ≠ t)
@@ -1234,9 +1310,11 @@ theorem exec_geB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (_hag : a ≠ g) (
         update (update (update u y1 es) y2 (u y2).tail) g [geStep f e (u y2).head?] := by
     intro e es u f hu hf
     cases e <;> rcases hb : u y2 with _ | ⟨_ | _, bs⟩ <;>
-      simp [run1, geBody, setG, geStep, hu, hb, hf, update_of_ne hg1, 
-        update_of_ne hg2, 
-        update_of_ne (Ne.symm h12), update_idem] <;> regs_eq
+      simp only [geBody, setG, run1, hu, List.head?_cons, List.tail_cons,
+          update_of_ne (Ne.symm h12), hb, List.head?_nil, List.tail_nil, geStep, BEq.rfl,
+          cond_eq_ite, ↓reduceIte, eq_update_self_iff, update_of_ne hg2, update_of_ne hg1, hf,
+          update_self, update_idem, beq_true, Bool.false_eq_true, beq_false, Bool.not_true] <;>
+        regs_eq
   have hfold : ∀ es u (f : Bool), u y1 = es → u g = [f] →
       es.foldl (fun u _ => run1 (geBody (J := J) (P := P) y1 y2 g) u) u =
         update (update (update u y1 []) y2 ((u y2).drop es.length)) g [geAux f es (u y2)] := by
@@ -1325,6 +1403,10 @@ $y_1$, $y_2$ and $t$ as empty scratch registers. -/
 def maxB (a b g y1 y2 t : R) : Cmd R J P :=
   geB a b g y1 y2 t ;; .ifh g .skip (clr a ;; cp b a t) .skip ;; clr g
 
+/-- **Effect of `maxB`.** If $a, b, g, y_1, y_2, t$ are distinct, $s(g) = s(y_1) = s(y_2) = s(t) =
+[\,]$, $n + 10 \le B$, $L + 4 \le B$, $1 \le L$ and every register of $s$ has length at most $L$,
+then `maxB a b g y1 y2 t` runs from $s$ to the state with $a$ replaced by $s(a)$ if `geAux true (s
+a) (s b)` holds and by $s(b)$ otherwise, at depth $n$. -/
 theorem exec_maxB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (hab : a ≠ b) (hag : a ≠ g)
     (ha1 : a ≠ y1) (ha2 : a ≠ y2) (hat : a ≠ t) (hbg : b ≠ g) (hb1 : b ≠ y1) (hb2 : b ≠ y2)
     (hbt : b ≠ t) (hg1 : g ≠ y1) (hg2 : g ≠ y2) (hgt : g ≠ t) (h12 : y1 ≠ y2) (h1t : y1 ≠ t)
@@ -1381,7 +1463,7 @@ theorem exec_maxB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (hab : a ≠ b) (
 $b$, the unary product), with $y$ and $z$ as empty scratch registers. -/
 def mulU (b acc y z : R) : Cmd R J P := mv acc y ;; .whl y true true (.pop y ;; cp b acc z)
 
-theorem exec_mulU {n L k : ℕ} {s : Regs R} {b acc y z : R} (hba : b ≠ acc) (hby : b ≠ y)
+private theorem exec_mulU {n L k : ℕ} {s : Regs R} {b acc y z : R} (hba : b ≠ acc) (hby : b ≠ y)
     (hbz : b ≠ z) (hay : acc ≠ y) (haz : acc ≠ z) (hyz : y ≠ z) (hb : s b = List.replicate k true)
     (_hacc : ∀ x ∈ s acc, x = true) (hy : s y = []) (hz : s z = []) (hn : n + 8 ≤ B)
     (hL : L ≤ B) (hs : Bd L s) (hs' : (s acc).length * k ≤ L) :
@@ -1470,7 +1552,7 @@ def pushN (r : R) : ℕ → Cmd R J P
   | 0 => .skip
   | c + 1 => .push r true ;; pushN r c
 
-theorem exec_pushN {n : ℕ} (r : R) (hn : n + 1 ≤ B) : ∀ (c : ℕ) (s : Regs R),
+private theorem exec_pushN {n : ℕ} (r : R) (hn : n + 1 ≤ B) : ∀ (c : ℕ) (s : Regs R),
     Bd B (update s r (List.replicate c true ++ s r)) →
       Exec body Ret B n (pushN r c) s (update s r (List.replicate c true ++ s r))
   | 0, s, h => by
@@ -1496,6 +1578,10 @@ def hornerC (nn acc y z : R) : List ℕ → Cmd R J P
   | [] => .skip
   | c :: cs => mulU nn acc y z ;; pushN acc c ;; hornerC nn acc y z cs
 
+/-- **Effect of `hornerC`.** If $nn, acc, y, z$ are distinct, $n + 10 \le B$, $L \le B$, $s(nn) =
+1^m$, $s(acc) = 1^v$, $s(y) = s(z) = [\,]$, every register of $s$ has length at most $L$ and $(v +
+\sum cs) \cdot (m + 1)^{|cs|} \le L$, then `hornerC nn acc y z cs` runs from $s$ to $s[acc \mapsto
+1^{h}]$ at depth $n$, where $h$ folds $A \mapsto A \cdot m + a$ over $cs$ from $v$. -/
 theorem exec_horner {n L m : ℕ} {nn acc y z : R} (hna : nn ≠ acc) (hny : nn ≠ y) (hnz : nn ≠ z)
     (hay : acc ≠ y) (haz : acc ≠ z) (hyz : y ≠ z) (hn : n + 10 ≤ B) (hL : L ≤ B) :
     ∀ (cs : List ℕ) (v : ℕ) (s : Regs R), s nn = List.replicate m true →
@@ -1544,6 +1630,9 @@ def pushEnc (a w y : R) : Cmd R J P :=
   .whl a true true (popPush a [(w, some true), (w, some true), (w, some true), (w, none),
     (w, some true), (w, some false), (y, none)]) ;; .push w false ;; mv y a
 
+/-- **Effect of `pushEnc`.** If $a, w, y$ are distinct, $s(y) = [\,]$, $n + 5 \le B$, and every
+register of $s$ and of the final state has length at most $B$, then `pushEnc a w y` runs from $s$
+to $s[w \mapsto \mathrm{rev}(\mathrm{delimit}(\mathrm{encL}(s(a)))) ++ s(w)]$ at depth $n$. -/
 theorem exec_pushEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a ≠ y) (hwy : w ≠ y)
     (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
     (hs' : Bd B (update s w ((delimit (encL (s a))).reverse ++ s w))) :
@@ -1564,8 +1653,8 @@ theorem exec_pushEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a
           update_of_ne hwy]
       · by_cases hr'' : r = y
         · rw [hr'']
-          simp [ppl, Ne.symm hay, pushedOn_cons_self, pushedOn_cons_ne hwy, pushedOn_nil', hy,
-            flatMap_single]
+          simp [ppl, Ne.symm hay, pushedOn_cons_self, pushedOn_cons_ne hwy, pushedOn_nil', hy
+]
         · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr'), pushedOn_cons_ne (Ne.symm hr''),
             pushedOn_nil', flatMap_nil_fun]
   have hlenw : (((s a).flatMap fun c => [true, true, true, c, true, false]).reverse ++
@@ -1605,6 +1694,10 @@ onto $t_2$, with $e$ and $y$ as empty scratch registers: if $t$ holds the blocks
 $t \leftarrow []$ and $t_2$ receives the blocks of $\mathrm{rev}(es)$ in front. -/
 def moveBlocks (t t2 e y : R) : Cmd R J P := .whl t true true (popBlk t e y ;; pushBlk e t2 y)
 
+/-- **Effect of `moveBlocks`.** If $t, t_2, e, y$ are distinct, $n + 8 \le B$, $L + 2 \le B$,
+$s(t)$ holds the blocks of $es$, $s(e) = s(y) = [\,]$, every register of $s$ has length at most $L$
+and $|s(t)| + |s(t_2)| \le L$, then `moveBlocks t t2 e y` runs from $s$ to $s[t \mapsto [\,], t_2
+\mapsto \text{blocks of } \mathrm{rev}(es) ++ s(t_2)]$ at depth $n$. -/
 theorem exec_moveBlocks {n L : ℕ} {t t2 e y : R} (ht2 : t ≠ t2) (hte : t ≠ e) (hty : t ≠ y)
     (h2e : t2 ≠ e) (h2y : t2 ≠ y) (hey : e ≠ y) (hn : n + 8 ≤ B) (hL : L + 2 ≤ B) :
     ∀ (es : List (List Bool)) (s : Regs R), s t = (es.map delimit).flatten → s e = [] →
@@ -1644,7 +1737,7 @@ theorem exec_moveBlocks {n L : ℕ} {t t2 e y : R} (ht2 : t ≠ t2) (hte : t ≠
       (by rw [hs₂t, hs₂t2, List.length_append]; omega)
     refine .whlT (by rw [hs']; cases es0 <;> rfl) (.seq hp hpb) (ih.cast ?_)
     rw [hs₂, hs₁e, hs₁t2, hs₁]
-    simp only [update_self, 
+    simp only [update_self,
       List.reverse_cons, List.map_append, List.map_cons, List.map_nil, List.flatten_append,
       List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
     regs_eq

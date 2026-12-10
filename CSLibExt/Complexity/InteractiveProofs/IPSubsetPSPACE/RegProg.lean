@@ -84,9 +84,12 @@ def Cmd.subs : Cmd R J P → List (Cmd R J P)
   | .whl r onF onT c => .whl r onF onT c :: c.subs
   | c => [c]
 
+/-- **A command is among its sub-commands.** Every command $c$ lies in `c.subs`. -/
 theorem Cmd.mem_subs_self (c : Cmd R J P) : c ∈ c.subs := by
   cases c <;> simp [Cmd.subs]
 
+/-- **Sub-commands are transitive.** If $d$ is a sub-command of $c$ and $e$ a sub-command of $d$,
+then $e$ is a sub-command of $c$. -/
 theorem Cmd.subs_trans {c d e : Cmd R J P} (hd : d ∈ c.subs) (he : e ∈ d.subs) : e ∈ c.subs := by
   induction c with
   | seq c₁ c₂ ih₁ ih₂ =>
@@ -119,6 +122,7 @@ theorem Cmd.subs_trans {c d e : Cmd R J P} (hd : d ∈ c.subs) (he : e ∈ d.sub
 register of $s$ are at most $B$: $n \le B$ and $|s(r)| \le B$ for every register $r$. -/
 def Fits (B n : ℕ) (s : Regs R) : Prop := n ≤ B ∧ ∀ r, (s r).length ≤ B
 
+/-- **Smaller depths fit.** If `Fits B n s` and $m \le n$, then `Fits B m s`. -/
 theorem Fits.mono {B n m : ℕ} {s : Regs R} (h : Fits B n s) (hm : m ≤ n) : Fits B m s :=
   ⟨Nat.le_trans hm h.1, h.2⟩
 
@@ -157,6 +161,7 @@ inductive Exec : ℕ → Cmd R J P → Regs R → Regs R → Prop
 
 variable {body Ret B}
 
+/-- **Runs start within the bound.** If `Exec body Ret B n c s s'`, then `Fits B n s`. -/
 theorem Exec.fits_start {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body Ret B n c s s') :
     Fits B n s := by
   induction h with
@@ -180,6 +185,7 @@ theorem Exec.fits_start {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body
     · subst hr; simp at this; omega
     · rwa [update_of_ne hr] at this
 
+/-- **Runs end within the bound.** If `Exec body Ret B n c s s'`, then `Fits B n s'`. -/
 theorem Exec.fits_end {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body Ret B n c s s') :
     Fits B n s' := by
   induction h with
