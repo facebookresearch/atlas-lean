@@ -4,15 +4,15 @@ Root heights describe the eigenvalues of the principal Cartan element on the adj
 
 ## The subalgebra and its grading
 
-- [Height of a positive root](root-height.md)
+- [Height of a root relative to a base](root-height.md)
 - [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
 - [Root heights in the principal sl₂ grading](principal-grading.md)
 
 ## Exponents and restriction
 
 - [Exponents of a simple Lie algebra by root height](lie-exponents.md)
-- [Restriction of the adjoint representation to the principal sl₂](adjoint-branching.md)
 - [Sum of the exponents and the number of positive roots](sum-of-exponents.md)
+- [Restriction of the adjoint representation to the principal sl₂](adjoint-branching.md)
 - [The largest Lie exponent and the height of the highest root](highest-root-and-largest-exponent.md)
 
 ## Type A

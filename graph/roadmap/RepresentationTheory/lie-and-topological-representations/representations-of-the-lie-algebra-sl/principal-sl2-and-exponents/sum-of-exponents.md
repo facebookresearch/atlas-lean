@@ -7,11 +7,17 @@ $$\sum_{i=1}^r m_i=|R^+|.$$
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Exponents of a simple Lie algebra by root height](lie-exponents.md)
 
 ## Proof depends on
 
-- [Height of a positive root](root-height.md)
+- [Height of a root relative to a base](root-height.md)
+- [Root heights in the principal sl₂ grading](principal-grading.md)
+
+## Expansion
+
+Still to attach: the rank-one weight strings (§11.4, Theorem 11.16, pp. 63–65) and the characterization of simple roots by height one (§21.4, p. 108).
 
 ## Sources
 

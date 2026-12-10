@@ -1,20 +1,20 @@
 # The largest Lie exponent and the height of the highest root
 
-Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra, with highest root $\theta$ for the chosen positive roots. Write $\rho^\vee$ for half the sum of the positive coroots, $h_{\mathfrak g}$ for the Coxeter number and $m_r$ for the largest exponent. Then
+Let $\theta$ be the highest root for a choice of positive roots of a finite-dimensional simple complex Lie algebra $\mathfrak g$. Let $\rho^\vee$ be the Cartan element on which each simple root takes the value $1$. Write $m_r$ for the largest Lie exponent and $h_{\mathfrak g}:=1+\langle\theta,\rho^\vee\rangle$ for the Lie-algebra Coxeter number. Then
 
 $$m_r=\langle\theta,\rho^\vee\rangle=h_{\mathfrak g}-1.$$
 
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Exponents of a simple Lie algebra by root height](lie-exponents.md)
-- [Coxeter number](../../../../Combinatorics/symmetric-functions-q-analogues/q-fuss-catalan-numbers-of-coxeter-groups/coxeter-number.md)
-- [Chevalley–Demazure classification of split connected reductive groups by root data](../../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/root-datum-of-a-split-reductive-group.md)
+- [Height of a root relative to a base](root-height.md)
 
 ## Expansion
 
-Still to attach: the highest root and the half-sum of the positive coroots (§§22.3, 32.2).
+Still to attach: the highest root and the Weyl coweight (§32.2, p. 163, and §23.7, p. 118).
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §32.2, p. 163 (highest root); §32.3, after Definition 32.5, p. 164, and first paragraph of §32.4, p. 165.
+- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §23.7, p. 118 (Weyl coweight); §32.2, p. 163 (highest root); §32.3, after Definition 32.5, p. 164, and first paragraph of §32.4, p. 165.

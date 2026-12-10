@@ -5,7 +5,8 @@ Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra and choose 
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
-- [Height of a positive root](root-height.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Height of a root relative to a base](root-height.md)
 
 ## Sources
 

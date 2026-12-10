@@ -9,8 +9,10 @@ where $L_d$ is the irreducible $\mathfrak{sl}_2(\mathbb C)$-module of highest we
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
 - [Exponents of a simple Lie algebra by root height](lie-exponents.md)
+- [Sum of the exponents and the number of positive roots](sum-of-exponents.md)
 - [Restrict Obj](../../restriction-of-lie-module-representations/restrict-obj.md)
 
 ## Proof depends on

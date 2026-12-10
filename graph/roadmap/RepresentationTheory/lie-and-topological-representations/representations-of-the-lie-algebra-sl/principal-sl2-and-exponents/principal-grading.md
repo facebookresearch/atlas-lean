@@ -7,10 +7,12 @@ $$\dim\mathfrak g[2m]=\#\{\beta>0:\operatorname{ht}(\beta)=m\}.$$
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Cartan subalgebra](../../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
 - [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
-- [Height of a positive root](root-height.md)
+- [Height of a root relative to a base](root-height.md)
 - [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Expansion

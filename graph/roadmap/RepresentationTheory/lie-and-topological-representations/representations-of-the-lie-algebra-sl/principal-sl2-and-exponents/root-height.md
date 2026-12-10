@@ -1,11 +1,8 @@
-# Height of a positive root
+# Height of a root relative to a base
 
-Fix a simple system $\alpha_1,\ldots,\alpha_r$ for a finite reduced root system. For a positive root $\beta=\sum_{i=1}^r n_i\alpha_i$, its height is $\operatorname{ht}(\beta)=\sum_{i=1}^r n_i$, where the $n_i$ are its simple-root coefficients.
-
-## Expansion
-
-Still to attach: a simple system and the simple-root expansion of a positive root (§21.4).
+Let $B$ be a base of a root pairing over a commutative ring of characteristic zero. If a root has simple-root coordinates $(n_\alpha)_{\alpha\in B}$, its height relative to $B$ is the integer $\sum_{\alpha\in B}n_\alpha$.
 
 ## Sources
 
-- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), arXiv:2201.09397v6, §21.4, paragraph after Corollary 21.19, p. 108.
+- Mathlib, [root height](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Base.lean#L539 "RootPairing.Base.height"), for the definition on all roots.
+- P. Etingof, [*Lie Groups and Lie Algebras*](https://arxiv.org/pdf/2201.09397v6), §21.4, paragraph after Corollary 21.19, p. 108, for positive roots in a reduced crystallographic root system.
