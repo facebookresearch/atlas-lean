@@ -1,6 +1,6 @@
 # Reflection of an indecomposable
 
-Let $V$ be an indecomposable representation of a finite quiver over an algebraically closed field. At a sink $i$, the representation $F_i^+V$ of the reflected quiver is either zero or indecomposable. At a source $i$, the same alternatives hold for $F_i^-V$.
+Let $V$ be an indecomposable representation of a finite quiver over a field. At a sink $i$, the representation $F_i^+V$ of the reflected quiver is either zero or indecomposable. At a source $i$, the same alternatives hold for $F_i^-V$.
 
 ## Depends on
 
@@ -17,4 +17,5 @@ Let $V$ be an indecomposable representation of a finite quiver over an algebraic
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.7, pp. 171–172. For the default ground field, see §2.2, p. 8.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.7, pp. 171–172.
+- H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §3.3, Theorem 3.3.5, p. 10; the base field is arbitrary (§1, p. 1).

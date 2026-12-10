@@ -1,6 +1,6 @@
 # The sink and source maps of an indecomposable
 
-Let $V$ be an indecomposable representation of a finite quiver $Q$ over an algebraically closed field $k$, and fix a vertex $i$. Unless $V_i$ has dimension one and all other vertex spaces are zero, the following hold:
+Let $V$ be an indecomposable representation of a finite quiver $Q$ over a field $k$, and fix a vertex $i$. Unless $V_i$ has dimension one and all other vertex spaces are zero, the following hold:
 
 - If $i$ is a sink, the map from the direct sum over incoming arrows to $V_i$, given by adding the arrow maps, is surjective.
 - If $i$ is a source, the map from $V_i$ to the direct sum over outgoing arrows, with those arrow maps as components, is injective.
@@ -16,4 +16,5 @@ Let $V$ be an indecomposable representation of a finite quiver $Q$ over an algeb
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.5, pp. 169–170. For the default ground field, see §2.2, p. 8.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.5, pp. 169–170.
+- H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §3.3, Lemma 3.3.3 and Remark 3.3.4, p. 10; the base field is arbitrary (§1, p. 1).

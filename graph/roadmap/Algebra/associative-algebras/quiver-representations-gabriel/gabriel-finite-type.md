@@ -16,7 +16,7 @@ Fix a field $k$ and a finite quiver $Q$ whose underlying undirected graph is non
 
 ## Expansion
 
-Attach the obstruction to finite type for non-Dynkin graphs and the arbitrary-field form of the Dynkin direction; §2.1, footnote 1 distinguishes the stated field range from that of the book’s proof.
+Attach the obstruction to finite type for non-Dynkin graphs (Problem 6.1.5) with the field range of Theorem 2.1.2.
 
 ## Sources
 
