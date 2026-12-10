@@ -11,11 +11,11 @@ such that
   groups at $\ell$;
 - $\rho|_{G_{\mathbb{Q}_p}}$ is potentially semistable in the sense of Fontaine (its image lies in
   $\mathrm{GL}_2(E)$ for a finite extension $E/\mathbb{Q}_p$, and $E^2$ is then a potentially semistable
-  $p$-adic representation of $G_{\mathbb{Q}_p}$; the condition does not depend on $E$);
+  $p$-adic representation of $G_{\mathbb{Q}_p}$);
 - $\rho$ is odd: $\det \rho(c) = -1$ for every complex conjugation $c \in G_{\mathbb{Q}}$;
 - $\rho|_{G_{\mathbb{Q}_p}}$, which is de Rham, has distinct Hodge–Tate weights: for the embedding
   $\tau \colon \mathbb{Q}_p \to \overline{\mathbb{Q}}_p$ the multiset $\mathrm{HT}_\tau(\rho|_{G_{\mathbb{Q}_p}})$
-  consists of two different integers (a condition that does not depend on the sign convention);
+  consists of two different integers;
 - if $p = 3$, the semisimplification of $\bar\rho|_{G_{\mathbb{Q}_p}}$ is not of the form $\eta \oplus \eta\omega$
   for a character $\eta \colon G_{\mathbb{Q}_p} \to \overline{\mathbb{F}}_p^\times$. Here $\omega$ is the mod $p$
   cyclotomic character and $\bar\rho \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(\overline{\mathbb{F}}_p)$ is the
@@ -30,8 +30,7 @@ continuous character $\psi \colon G_{\mathbb{Q}} \to \overline{\mathbb{Q}}_p^\ti
 many primes $\ell$ the representation $\rho \otimes \psi$ is unramified at $\ell$ and
 $\operatorname{tr} (\rho \otimes \psi)(\mathrm{Frob}_\ell) = \iota_p^{-1}(a_\ell)$, for a geometric Frobenius
 element $\mathrm{Frob}_\ell$ at $\ell$. By the Chebotarev density theorem and the Brauer–Nesbitt theorem this
-says that $\rho \otimes \psi$ is isomorphic to the Galois representation attached to $f$ and $\iota_p$. With
-arithmetic Frobenius elements the statement is the same, since $\rho^\vee \cong \rho \otimes (\det \rho)^{-1}$.
+says that $\rho \otimes \psi$ is isomorphic to the Galois representation attached to $f$ and $\iota_p$.
 
 Fontaine and Mazur conjectured this for every prime $p$ with no condition on the Hodge–Tate weights or on
 $\bar\rho$; Pan states the conjecture as Conjecture 1.0.1, and proves this case of it by combining his results
@@ -61,7 +60,9 @@ Its proof also uses the inputs listed in the expansion note.
 ## Sources
 
 - L. Pan, "The Fontaine–Mazur conjecture in the residually reducible case", J. Amer. Math. Soc. 35 (2022),
-  1031–1169, doi:10.1090/jams/991, read in the arXiv version arXiv:1901.07166v2 (3 September 2021): §1,
+  1031–1169, doi:10.1090/jams/991, read in the arXiv version arXiv:1901.07166v2 (3 September 2021),
+  <https://arxiv.org/pdf/1901.07166v2>, whose acknowledgement (p. 6) thanks the referees; v1 (22 January 2019)
+  lacks "up to twist" in Conjecture 1.0.1 and Theorem 1.0.4: §1,
   p. 2, Conjecture 1.0.1 ("Let $p$ be a prime number and $\rho \colon \mathrm{Gal}(\bar{\mathbb{Q}}/\mathbb{Q}) \to
   \mathrm{GL}_2(\overline{\mathbb{Q}_p})$ be a continuous, irreducible representation such that $\rho$ is only
   ramified at finitely many places, the restriction of $\rho$ at the decomposition group at $p$ is potentially

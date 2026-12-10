@@ -39,3 +39,9 @@ $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
 - S. Sen, "Continuous cohomology and p-adic Galois representations", Invent. Math. 62 (1980), 89–116,
   doi:10.1007/BF01391665: Fontaine–Ouyang attribute Proposition 4.43 to Sen (Fontaine–Ouyang's §4.3.5, p. 105),
   listing this paper as [Sen80] in their bibliography.
+- L. Berger, "Représentations p-adiques et équations différentielles", Invent. Math. 148 (2002), 219–284,
+  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: §0.1, p. 2 ($K$ a finite totally
+  ramified extension of $W(k)[1/p]$ for a perfect field $k$ of characteristic $p$); p. 6 ("$V$ est $C_p$-admissible (ce
+  qui équivaut à $V$ de Hodge-Tate et tous ses poids de Hodge-Tate sont nuls)"); Théorème 0.8, p. 7 ("Si $V$ est une
+  représentation $p$-adique de $G_K$, alors les deux conditions suivantes sont équivalentes: (1) $V$ est
+  $C_p$-admissible; (2) le sous-groupe d'inertie de $G_K$ agit sur $V$ à travers un quotient fini"), a result of Sen.

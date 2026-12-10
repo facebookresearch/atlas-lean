@@ -25,10 +25,6 @@ $F_\lambda$-linear action of $G_{\mathbb{Q}}$ such that:
    $\operatorname{Fil}^i D_{\mathrm{dR}}(V) = 0$ for $i \ge k$, and $\operatorname{Fil}^i D_{\mathrm{dR}}(V)$ is
    one-dimensional over $F_\lambda$ for $1 \le i \le k - 1$.
 
-So the jumps of the Hodge filtration are $0$ and $k - 1$, each once over $F_\lambda$: for every embedding of
-$F_\lambda$ into $\overline{\mathbb{Q}}_p$, the Hodge–Tate weights of $V$ are $\{0, k - 1\}$ in the convention in
-which the cyclotomic character has weight $-1$.
-
 Kato constructs $V_{F_\lambda}(f)$ as the largest quotient of
 $H^1_{\mathrm{et}}(Y_1(N) \otimes \overline{\mathbb{Q}}, \operatorname{Sym}^{k-2}(\mathcal{H}^1_p)) \otimes_{\mathbb{Q}_p} F_\lambda$,
 for the first relative $p$-adic cohomology $\mathcal{H}^1_p$ of the universal elliptic curve, on which each Hecke

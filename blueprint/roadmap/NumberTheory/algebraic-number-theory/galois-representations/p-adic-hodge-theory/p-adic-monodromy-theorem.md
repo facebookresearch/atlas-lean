@@ -1,7 +1,7 @@
 # p-adic monodromy theorem
 
 Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of
-characteristic $0$ whose residue field $k$ is perfect of characteristic $p$; equivalently, a finite
+characteristic $0$ whose residue field $k$ is perfect of characteristic $p$, which is a finite totally ramified
 extension of $K_0 = W(k)[1/p]$ (for instance a finite extension of $\mathbb{Q}_p$). A $p$-adic representation
 of $G_K$ is de Rham if and only if it is potentially semistable: for every de Rham representation $V$ there is
 a finite extension $K'/K$ in $\bar K$ such that $V|_{G_{K'}}$ is semistable. (The converse, that potentially
@@ -37,7 +37,8 @@ semistable representations are de Rham, is elementary.)
   <https://math.stanford.edu/~conrad/papers/notes.pdf>: Theorem 9.3.5, p. 148 ("A $p$-adic representation $V$ of
   $G_K$ is de Rham if and only if it is potentially semistable in the sense that $V$ is a semistable
   $G_{K'}$-representation for some finite extension $K'/K$"), attributed there to Berger and to
-  André–Kedlaya–Mebkhout.
+  André–Kedlaya–Mebkhout; §4.2, p. 50 ("$K = \mathcal{O}_K[1/p]$ is a finite extension of $K_0 = W(k)[1/p]$ of
+  degree $e$, and it must be totally ramified as such since the residue fields coincide").
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §8.3.1, Theorem A and Remark 8.50 (the $p$-adic monodromy conjecture, first proved by Berger), for $K$ a
