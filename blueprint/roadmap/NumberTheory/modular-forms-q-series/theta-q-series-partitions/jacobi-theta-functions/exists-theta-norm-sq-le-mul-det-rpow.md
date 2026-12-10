@@ -1,7 +1,7 @@
-# On Siegel's fundamental domain the theta norm is at most a genus-dependent constant times `(det Im τ)^{1/4}`
+# On Siegel's fundamental domain the theta norm is at most a genus-dependent constant times $(\det \operatorname{Im} \tau)^{1/4}$
 
 **On Siegel's fundamental domain the theta norm is at most a genus-dependent constant times
-`(det Im τ)^{1/4}`**: there is `C > 0`, depending only on `g`, with
+$(\det \operatorname{Im} \tau)^{1/4}$**: there is `C > 0`, depending only on `g`, with
 `‖θ‖²(τ, z) ≤ C (det Y)^{1/2}` for every `τ ∈ 𝔉_g`, with `Y = Im τ`, and every `z ∈ ℂ^g`;
 `C = c_D(g) = (2 / (1 - exp(-π c₀ √3/2)))^{2g}` (`Siegel.davidThetaConst`) works
 (`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`).

@@ -65,9 +65,9 @@ private theorem gcd_eq_one_of_mem {ι : Type*} {s : Finset ι} {f : ι → ℤ} 
     exact abs_nonneg _
   exact Int.eq_one_of_dvd_one h0 hd
 
-/-- **Condition S. 3 makes the diagonal of `Im τ` nondecreasing**: if `τ` satisfies S. 3 and
-`k ≤ l`, then `Im(τ_{k,k}) ≤ Im(τ_{l,l})`. Apply S. 3 at `k` to the `l`-th basis vector, whose
-entries of index `≥ k` have gcd `1`.
+/-- **Condition S. 3 makes the diagonal of $\operatorname{Im} \tau$ nondecreasing**: if `τ`
+satisfies S. 3 and `k ≤ l`, then `Im(τ_{k,k}) ≤ Im(τ_{l,l})`. Apply S. 3 at `k` to the `l`-th basis
+vector, whose entries of index `≥ k` have gcd `1`.
 
 Source: S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio
 Math. 78 (1991), 121–160, §6, p. 157 (the conditions (S. 3) and the consequence
@@ -79,9 +79,9 @@ theorem SiegelS3.im_diag_le {τ : Matrix (Fin g) (Fin g) ℂ} (h : SiegelS3 τ) 
   have := h1 k (Pi.single l 1) (gcd_eq_one_of_mem (b := l) (by simp [hkl]) (by simp))
   simpa [Pi.single_apply] using this
 
-/-- **Condition S. 3 bounds the off-diagonal entries of `Im τ`**: if `τ` is symmetric and
-satisfies S. 3, and `i < j`, then `2 |Im(τ_{i,j})| ≤ Im(τ_{i,i})`. Apply S. 3 at `j` to
-`e_j ± e_i`, whose entries of index `≥ j` have gcd `1`: `Yᵢᵢ + Yⱼⱼ ± 2Yᵢⱼ ≥ Yⱼⱼ`.
+/-- **Condition S. 3 bounds the off-diagonal entries of $\operatorname{Im} \tau$**: if `τ` is
+symmetric and satisfies S. 3, and `i < j`, then `2 |Im(τ_{i,j})| ≤ Im(τ_{i,i})`. Apply S. 3 at `j`
+to `e_j ± e_i`, whose entries of index `≥ j` have gcd `1`: `Yᵢᵢ + Yⱼⱼ ± 2Yᵢⱼ ≥ Yⱼⱼ`.
 
 Source: S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio
 Math. 78 (1991), 121–160, §6, p. 157 (the consequence `|y_{i,j}| ≤ y_i / 2` of (S. 3)). -/

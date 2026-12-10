@@ -1,4 +1,4 @@
-# Balanced theta ratios are invariant under `z ↦ z + τ`
+# Balanced theta ratios are invariant under $z \mapsto z + \tau$
 
 For `a b : Fin d → ℂ` with
 `∑ i, a i - ∑ i, b i` an integer and all `z, τ`, the value of
