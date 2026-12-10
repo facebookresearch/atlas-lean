@@ -22,7 +22,7 @@ Let $F=\mathbb F_q$ have odd order and let $G=\mathrm{GL}_2(F)$. Fix a character
 
 ## Expansion
 
-Attach [The representation of finite GL₂ induced from two diagonal characters](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/borel-induced-representation.md), [Decomposition for two equal diagonal characters](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/equal-parameters.md) and [Character of the representation induced from two diagonal characters](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/character.md).
+Attach The representation of finite GL₂ induced from two diagonal characters, Decomposition for two equal diagonal characters and Character of the representation induced from two diagonal characters.
 
 ## Sources
 
