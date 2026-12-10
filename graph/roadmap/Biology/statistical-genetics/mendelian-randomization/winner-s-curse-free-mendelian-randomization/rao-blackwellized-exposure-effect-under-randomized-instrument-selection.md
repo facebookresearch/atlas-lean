@@ -1,6 +1,6 @@
 # Rao–Blackwellized exposure effect under randomized instrument selection
 
-**Setting.** For one SNP, the exposure GWAS reports $\hat\beta_X\sim N(\beta_X,\sigma_X^2)$ with known $\sigma_X>0$. Draw pseudo-noise $Z\sim N(0,\eta^2)$ with $\eta>0$, independent of $\hat\beta_X$, and select the SNP when, for a cutoff $\lambda\ge0$,
+**Setting.** For one SNP, let $\hat\beta_X$ and $Z$ be random variables on one probability space, with $\hat\beta_X\sim N(\beta_X,\sigma_X^2)$ the exposure GWAS estimate, with known $\sigma_X>0$, and $Z\sim N(0,\eta^2)$ pseudo-noise with $\eta>0$, independent of $\hat\beta_X$. Select the SNP when, for a cutoff $\lambda\ge0$,
 
 $$\Bigl|\frac{\hat\beta_X}{\sigma_X}+Z\Bigr|>\lambda .$$
 
@@ -12,7 +12,7 @@ the estimator
 
 $$\hat\beta_{X,RB}=\hat\beta_X-\frac{\sigma_X}{\eta}\cdot\frac{\phi(A_{+})-\phi(A_{-})}{1-\Phi(A_{+})+\Phi(A_{-})}$$
 
-is unbiased for $\beta_X$ conditional on selection. Its denominator $1-\Phi(A_{+})+\Phi(A_{-})$ equals, for each value $x$ of $\hat\beta_X$, the $N(0,\eta^2)$ probability of $\{z:|x/\sigma_X+z|>\lambda\}$. The variance estimate
+is unbiased for $\beta_X$ conditional on selection. Its denominator $1-\Phi(A_{+})+\Phi(A_{-})$ equals, for every real $x$, the $N(0,\eta^2)$ probability of $\{z:|x/\sigma_X+z|>\lambda\}$. The variance estimate
 
 $$\hat\sigma^2_{X,RB}=\sigma_X^2\left[1-\frac{1}{\eta^2}\cdot\frac{A_{+}\phi(A_{+})-A_{-}\phi(A_{-})}{1-\Phi(A_{+})+\Phi(A_{-})}+\frac{1}{\eta^2}\left(\frac{\phi(A_{+})-\phi(A_{-})}{1-\Phi(A_{+})+\Phi(A_{-})}\right)^2\right]$$
 

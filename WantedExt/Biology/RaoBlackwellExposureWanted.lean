@@ -62,25 +62,36 @@ open scoped ENNReal
 al. 2026, Section 3.2). -/
 noncomputable def cutPlus (σ η lam x : ℝ) : ℝ := -x / (σ * η) + lam / η
 
-/-- The lower rescaled selection cutoff `A₋ = -x / (ση) - λ / η`, with `x / 0 = 0` (Xie et al. 2026,
-Section 3.2). -/
+/-- The lower rescaled selection cutoff `A₋ = -x / (ση) - λ / η` for an observed exposure estimate
+`x`, known standard error `σ`, randomization scale `η`, and threshold `λ`, with `x / 0 = 0` (Xie et
+al. 2026, Section 3.2). -/
 noncomputable def cutMinus (σ η lam x : ℝ) : ℝ := -x / (σ * η) - lam / η
 
-/-- The denominator `1 - Φ(A₊) + Φ(A₋)` of `raoBlackwellEstimate`, with `A₊ = cutPlus σ η lam x` and
-`A₋ = cutMinus σ η lam x` (Xie et al. 2026, Section 3.2); see `rao_blackwell_exposure_unbiased`. -/
+/-- For an observed exposure estimate `x`, a known standard error `σ`, a randomization scale `η`
+and a threshold `λ`, the function `1 - Φ(A₊) + Φ(A₋)`, where `Φ` is the standard normal
+distribution function, `A₊ = -x / (ση) + λ / η` and `A₋ = -x / (ση) - λ / η`, with `x / 0 = 0`:
+the denominator of the Rao–Blackwellized exposure estimate (Xie et al. 2026, Section 3.2). -/
 noncomputable def selectionProb (σ η lam x : ℝ) : ℝ :=
   1 - cdf (gaussianReal 0 1) (cutPlus σ η lam x) + cdf (gaussianReal 0 1) (cutMinus σ η lam x)
 
-/-- The Rao–Blackwellized exposure estimate
-`β̂_RB = x - (σ / η) (φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋))` (Xie et al. 2026, Section 3.2). -/
+/-- For an observed exposure estimate `x`, a known standard error `σ`, a randomization scale `η`
+and a threshold `λ`, the Rao–Blackwellized exposure estimate
+`β̂_RB = x - (σ / η) (φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋))`, where `φ` and `Φ` are the standard
+normal density and distribution function, `A₊ = -x / (ση) + λ / η` and `A₋ = -x / (ση) - λ / η`,
+with `x / 0 = 0`; for `η = 0` the estimate is therefore `x` (Xie et al. 2026, Section 3.2). -/
 noncomputable def raoBlackwellEstimate (σ η lam x : ℝ) : ℝ :=
   x - σ / η * (gaussianPDFReal 0 1 (cutPlus σ η lam x) -
     gaussianPDFReal 0 1 (cutMinus σ η lam x)) / selectionProb σ η lam x
 
-/-- The variance estimate
+/-- For an observed exposure estimate `x`, a known standard error `σ`, a randomization scale `η`
+and a threshold `λ`, the variance estimate
 `σ² [1 - (A₊ φ(A₊) - A₋ φ(A₋)) / (η² (1 - Φ(A₊) + Φ(A₋)))
-+ ((φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋)))² / η²]`
-of Xie et al. 2026, Section 3.2; see `rao_blackwell_exposure_unbiased`. -/
++ ((φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋)))² / η²]`, where `φ` and `Φ` are the standard normal
+density and distribution function, `A₊ = -x / (ση) + λ / η` and `A₋ = -x / (ση) - λ / η`, with
+`x / 0 = 0`; for `η = 0` the variance estimate is therefore `σ²` (Xie et al. 2026, Section 3.2).
+Its conditional mean given selection is the conditional variance of the Rao–Blackwellized
+exposure estimate, as stated in "Rao–Blackwellized exposure effect under randomized instrument
+selection". -/
 noncomputable def raoBlackwellVariance (σ η lam x : ℝ) : ℝ :=
   σ ^ 2 * (1 - (cutPlus σ η lam x * gaussianPDFReal 0 1 (cutPlus σ η lam x) -
       cutMinus σ η lam x * gaussianPDFReal 0 1 (cutMinus σ η lam x)) / η ^ 2 /
@@ -88,8 +99,10 @@ noncomputable def raoBlackwellVariance (σ η lam x : ℝ) : ℝ :=
     ((gaussianPDFReal 0 1 (cutPlus σ η lam x) - gaussianPDFReal 0 1 (cutMinus σ η lam x)) /
       selectionProb σ η lam x) ^ 2 / η ^ 2)
 
-/-- The randomized selection event `{ω | |X ω / σ + Z ω| > λ}` for an exposure estimate `X` and
-pseudo-noise `Z`: the selected set `S_λ` at one SNP (Xie et al. 2026, Section 3.2). -/
+/-- For random variables `X` and `Z` on a sample space `Ω`, a known standard error `σ` and a
+threshold `λ`, the event that `|X(ω) / σ + Z(ω)| > λ`, with `x / 0 = 0`, so that for `σ = 0` it is
+the event `|Z(ω)| > λ`: the randomized selection event `S_λ` at one SNP (Xie et al. 2026,
+Section 3.2). -/
 def selectedSet {Ω : Type*} (X Z : Ω → ℝ) (σ lam : ℝ) : Set Ω :=
   {ω | |X ω / σ + Z ω| > lam}
 
