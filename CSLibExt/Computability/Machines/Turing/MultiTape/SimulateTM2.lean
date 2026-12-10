@@ -70,7 +70,8 @@ def Bm : ℕ := Finset.univ.sup fun k => (symList tm k).length
 -- **Tapes of the simulation.** One tape for each pair of a stack $k$ and a code $j \le$ `Bm tm`.
 abbrev Tp := tm.K × Fin (Bm tm + 1)
 
-/-- **Number of tapes.** `nT tm` is the number of pairs in `Tp tm`. -/
+/-- **Number of tapes.** `nT tm` is the number of tapes of the simulation of `tm`: one for each
+stack $k$ of `tm` and each code $j \le$ `Bm tm`, the largest code of a stack symbol of `tm`. -/
 abbrev nT : ℕ := Fintype.card (Tp tm)
 
 private def idx : Tp tm ≃ Fin (nT tm) := Fintype.equivFin _
@@ -690,7 +691,9 @@ private theorem load_run (H : ℕ) (hH : x.length ≤ H) :
 
 /-! ### Running the machine -/
 
-/-- The start configuration: the input reversed on the input stack. -/
+/-- **Start configuration.** `start tm ι x` has label `tm.main`, internal state
+`tm.initialState`, the input $x$ encoded by `ι` and reversed on the input stack `tm.k₀`, and every
+other stack empty. -/
 @[expose] def start (x : List Bool) : tm.Cfg :=
   ⟨some tm.main, tm.initialState, Function.update (fun _ => []) tm.k₀ (x.map ι).reverse⟩
 
@@ -799,7 +802,10 @@ $H(|x|)$, then `sim tm ι out` decides $\{x \mid f(x) = \mathrm{true}\}$, uses s
 `nT tm * (n + H n + pushBound tm + 2)` on inputs of length $n$, and halts within some time bound.
 Here `nT tm` is the number of tapes of the simulation and `TM2Composition.pushBound tm` is the
 number of push statements in the program of `tm`, which bounds the growth of any stack in one
-step. -/
+step.
+
+Source: derived here; the simulation keeps each stack one-hot on a group of tapes, one tape per
+symbol code. -/
 theorem sim_decides_of_stackBounded (f : List Bool → Bool) (H : ℕ → ℕ)
     (hrun : ∀ x, ∃ T vT ST, (flip bind tm.step)^[T] (some (start tm ι x)) = some ⟨none, vT, ST⟩ ∧
       out vT = f x)

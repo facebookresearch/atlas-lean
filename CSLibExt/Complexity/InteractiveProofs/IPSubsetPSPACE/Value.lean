@@ -121,8 +121,9 @@ variable (cap S : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → Li
 -- **Transcript of message–reply pairs.** `tr ps = flatMap (p ↦ [p.1, p.2]) ps`.
 def tr (ps : List (List Bool × List Bool)) : List (List Bool) := ps.flatMap fun p => [p.1, p.2]
 
-/-- **Consistency of a coin string.** `consP w p []` holds, and `consP w p ((m, a) :: rest)` holds
-when $V_{\mathrm{msg}}(x, w, p) = m$ and `consP w (p ++ [m, a]) rest` holds: the verifier, on the
+/-- **Consistency of a coin string.** For a verifier message function $V_{\mathrm{msg}}$ and an
+input $x$, `consP Vmsg x w p []` holds, and `consP Vmsg x w p ((m, a) :: rest)` holds when
+$V_{\mathrm{msg}}(x, w, p) = m$ and `consP Vmsg x w (p ++ [m, a]) rest` holds: the verifier, on the
 coin string $w$, sends every message of the transcript after the prefix $p$. -/
 def consP (w : List Bool) : List (List Bool) → List (List Bool × List Bool) → Bool
   | _, [] => true
