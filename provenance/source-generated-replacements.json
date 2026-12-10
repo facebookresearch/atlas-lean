@@ -1,0 +1,23 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGeneratedFactorization.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedArrowFactorizations.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedFunctorialReplacements.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedReplacementComparisons.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedReplacementConstruction.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementChoiceComparisons.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementChoiceLocalization.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/QuillenDerivedAdjunction.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/DerivedFunctorCoherence.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/SourceGeneratedReplacements.lean"
+  ],
+  "proof_scope": "Fixed-cardinal generating families construct the original functorial factors and natural replacements; their chosen derived maps, universal properties, choice comparisons, compositors, unit laws and pentagons retain the original data.",
+  "public_sources": [
+    "M. Hovey, Model Categories (1999), Chapter 1.",
+    "D. Quillen, Homotopical Algebra (1967), Chapter I."
+  ],
+  "source_status": "ATLAS API extension and source promotion; both existing replacement fromGeneration constructors remain unchanged.",
+  "validation": "Focused Lean 4.36 kernel and importing-client checks; all 209 declaration types elaborated and axiom dependencies limited to propext, Classical.choice and Quot.sound."
+}
