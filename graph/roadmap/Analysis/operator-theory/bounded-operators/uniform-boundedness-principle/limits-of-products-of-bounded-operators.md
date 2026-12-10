@@ -20,6 +20,8 @@ Here strong convergence means norm convergence after applying the operators to e
 
 - [Norm bounds and dense-set tests for strong and weak operator convergence](strong-and-weak-limits-of-bounded-operators.md): the common bound for the operator norms.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the product estimate.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bounds the scalar coefficient of the error term in the weak limits.
+- [Adjoint of a bounded operator between Hilbert spaces](../hilbert-adjoint-operator.md): in the third limit the fixed left factor can be transferred to the test vector.
 
 ## Sources
 
