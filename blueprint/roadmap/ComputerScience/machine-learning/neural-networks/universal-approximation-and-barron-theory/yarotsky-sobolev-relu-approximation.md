@@ -18,12 +18,14 @@ capable of approximating every $f \in F_{n, d}$ to uniform error at most $\varep
 ## Depends on
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
-- [Deep ReLU approximation of squaring and multiplication](relu-squaring-and-multiplication-approximation.md)
+- [Deep ReLU sawtooth approximation of squaring](deep-relu-sawtooth-approximation-of-squaring.md)
+- [Deep ReLU approximation of multiplication](deep-relu-approximation-of-multiplication.md)
 
 ## Proof depends on
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
-- [Deep ReLU approximation of squaring and multiplication](relu-squaring-and-multiplication-approximation.md)
+- [Deep ReLU sawtooth approximation of squaring](deep-relu-sawtooth-approximation-of-squaring.md)
+- [Deep ReLU approximation of multiplication](deep-relu-approximation-of-multiplication.md)
 
 ## Expansion
 
