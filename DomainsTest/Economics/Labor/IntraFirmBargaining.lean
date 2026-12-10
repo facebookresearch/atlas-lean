@@ -28,6 +28,7 @@ Shapley value in the firm–worker game, and so does each worker's.
 namespace MathlibExtTest.Economics.Labor.IntraFirmBargaining
 
 open MathlibExt.Economics.IntraFirmBargaining MathlibExt.GameTheory.ShapleyValue
+  MathlibExt.Economics.FirmWorkerGameWanted
 
 private noncomputable abbrev F₁ : ℕ → ℝ := fun j => if j = 0 then 1 else if j = 1 then 4 else 6
 
