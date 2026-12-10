@@ -1,5 +1,36 @@
 # Decoding orbits from small Markov rectangles
 
+Let $f=f_M$ be the hyperbolic linear automorphism of the torus $\mathbb T^N=\mathbb R^N/\mathbb Z^N$ induced by a matrix $M\in\mathrm{GL}_N(\mathbb Z)$ with no eigenvalue of modulus one. Take a norm adapted to $M$, so that $\mathrm{ch}(M)=\max\{\lVert M|_{E^s}\rVert,\lVert M^{-1}|_{E^u}\rVert\}<1$ on the stable and unstable subspaces $E^s,E^u$, and fix $\epsilon_0>0$ such that the projection $\mathbb R^N\to\mathbb T^N$ is injective on the ball of radius $2\epsilon_0\max\{\lVert M\rVert,\lVert M^{-1}\rVert\}/(1-\mathrm{ch}(M))$. Points $x,y$ at distance at most $\epsilon_0$ have a local product $[x,y]$, the intersection of the local stable manifold of $x$ with the local unstable manifold of $y$.
+
+A *rectangle* is a set $R\subseteq\mathbb T^N$ of diameter at most $\epsilon_0$ with $[x,y]\in R$ for all $x,y\in R$. It is *proper* if it is the closure of its interior. For $x\in R$, write $W^s_R(x)$ and $W^u_R(x)$ for the intersections of $R$ with the local stable and unstable manifolds of $x$. A *Markov partition* is a finite cover $\mathcal R=(R_\alpha)_{\alpha\in\Lambda}$ of $\mathbb T^N$ by proper rectangles such that, for all $\alpha,\beta\in\Lambda$:
+
+- the interiors $\mathring R_\alpha$ and $\mathring R_\beta$ are disjoint if $\alpha\ne\beta$;
+- if $x\in\mathring R_\alpha$ and $f(x)\in\mathring R_\beta$, then $f(W^s_{R_\alpha}(x))\subset W^s_{R_\beta}(f(x))$ and $W^u_{R_\beta}(f(x))\subset f(W^u_{R_\alpha}(x))$.
+
+Its incidence matrix $A$ has $A_{\alpha\beta}=1$ if $f(\mathring R_\alpha)\cap\mathring R_\beta\ne\emptyset$ and $A_{\alpha\beta}=0$ otherwise. Let $(X_A,\sigma_A)$ be the associated subshift of finite type. Then:
+
+1. for every $\omega\in X_A$, the intersection $\bigcap_{n\in\mathbb Z}f^{-n}(R_{\omega_n})$ is a single point $\pi(\omega)$;
+2. the map $\pi:X_A\to\mathbb T^N$ is continuous and surjective, and $f\circ\pi=\pi\circ\sigma_A$;
+3. for every $\sigma_A$-invariant ergodic probability measure $\mu$ with support $X_A$,
+
+    $$\mu\bigl(\{\omega\in X_A:\operatorname{Card}\pi^{-1}(\pi(\omega))>1\}\bigr)=0.$$
+
+## Proof sketch
+
+For $\omega\in X_A$, the second property of a Markov partition makes $R_{\omega_0}\cap f^{-1}(R_{\omega_1})\cap\dots\cap f^{-n}(R_{\omega_n})$ a nonempty stable sub-rectangle of $R_{\omega_0}$ for every $n\ge0$. By compactness the intersection over all $n\ge0$ is a nonempty stable sub-rectangle. In the same way the intersection over $n\le0$ is a nonempty unstable sub-rectangle, so the intersection over $n\in\mathbb Z$ is nonempty. Two of its points have orbits that $\epsilon_0$-shadow each other, so they are equal by the shadowing lemma.
+
+By compactness, the diameter of $\bigcap_{|n|\le n_0}f^{-n}(R_{\omega_n})$ tends to zero as $n_0\to\infty$, which proves continuity. The relation $f\circ\pi=\pi\circ\sigma_A$ holds by construction. Every point of $\bigcap_{n\in\mathbb Z}f^{-n}(\bigcup_\alpha\mathring R_\alpha)$ lies in the image of $\pi$. That set is dense by Baire's theorem and the image is compact, so $\pi$ is surjective.
+
+For the third claim, $\nu=\pi_*\mu$ is $f$-invariant and ergodic with support $\mathbb T^N$. The points with several preimages lie in $\bigcup_{n\in\mathbb Z}f^n(\partial\mathcal R)$, where $\partial\mathcal R=\partial^s\mathcal R\cup\partial^u\mathcal R$ is the union of the stable and unstable parts of the boundaries. The second property gives $f(\partial^s\mathcal R)\subset\partial^s\mathcal R$, so $\nu(\partial^s\mathcal R)=\nu(F)$ for the closed set $F=\bigcap_{n\ge0}f^n(\partial^s\mathcal R)$. This set satisfies $f^{-1}(F)=F$ and does not have full measure, so it is null by ergodicity. The unstable part is treated in the same way.
+
+## Remarks
+
+The source's claims beyond the statement above. "Sous les hypothèses du théorème, on peut montrer que, pour tout $x$ dans $\mathbb T^N$, on a $\operatorname{Card}\pi^{-1}(x)\le(\operatorname{Card}\Lambda)^2$." (Benoist and Paulin, Remark (1) after Theorem 12.4, p. 135: every fibre of $\pi$ has at most $(\operatorname{Card}\Lambda)^2$ points.)
+
+## Expansion
+
+Derived here, not stated by the cited sources: a direct construction of the decoder for a given small Markov cover, with an explicit scale, the boundary analysis behind the measure statement, and the bound on every fibre by the square of the alphabet size, following Adler's no-diamond argument.
+
 A word can determine a point even when the point does not determine its word. Let $f$ be the automorphism of $X=\mathbb R^d/\mathbb Z^d$ induced by a matrix $M\in\mathrm{GL}(d,\mathbb Z)$ with no eigenvalue on the unit circle. The input is a **given** Markov cover. Its finitely many rectangles are nonempty, are the closures of their interiors, and have disjoint interiors. Each lifts in a product chart to $S_i\times U_i$ in the stable and unstable spaces. A stable plaque varies the first coordinate and fixes the second; an unstable plaque does the reverse. Whenever $x$ and $fx$ are interior to rectangles $i$ and $j$, respectively, $f$ takes the stable plaque of $x$ **into** that of $fx$, and its image of the unstable plaque of $x$ **contains** that of $fx$.
 
 Take a product maximum norm for which $M$ contracts stable vectors and $M^{-1}$ contracts unstable vectors by factors at most $a<1$. Here is a sufficient scale: choose an expansivity bound $c$ below the product-chart radius with $(1+\max(\lVert M\rVert,\lVert M^{-1}\rVert))c$ less than the shortest nonzero lattice length, and take the lifted diameters at most $\delta<c$. Indeed, displacements of norm at most $c$ between corresponding points on two orbits have unique short lifts. At successive times the lifts differ from the prescribed linear evolution by a lattice vector of length less than the lattice minimum, hence follow that evolution exactly. A linear orbit bounded in both time directions has neither an unstable nor a stable component.
@@ -18,7 +49,7 @@ For the no-diamond argument, suppose two names of one point have the same end le
 
 For a general Markov generator of an expansive homeomorphism the small mesh may only be reached after recoding with longer blocks; the bound then uses that larger alphabet. Neither bound computes a particular fibre. Allocating shared sides to half-open atoms instead chooses a label **from a point** for a measured partition; it is not an inverse for this decoder on all words.
 
-## Expansion
+### What a good expansion contains
 
 - Realise every finite interior-admissible path in a given small Markov cover and bound the diameter of its central two-sided window uniformly as the window grows.
 - Decode the whole bilateral path shift continuously onto the torus, with one image per word and with one shift step corresponding to one iterate.
@@ -38,6 +69,6 @@ For a general Markov generator of an expansive homeomorphism the small mesh may 
 
 ## Sources
 
-- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.2, pp. 132–135, especially Theorem 12.4 and the first subsequent remark. Existence of the cover is a separate theorem (§12.4).
-- F. Paulin, [*Introduction aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_SysDynM2.pdf), 2022–23, §6.5.2, Theorem 6.38, pp. 199–200; [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27, §12.4.2, Theorem 12.29 and remark, pp. 359–361.
-- R. L. Adler, [*Symbolic dynamics and Markov partitions*](https://arxiv.org/pdf/math/9607214v1), §§5–6, especially (5.9)–(5.11), Theorem 6.5 and Lemmas 6.7–6.9, pp. 21–26 of the preprint. The finite bound uses the generator construction, not a measure-zero argument.
+- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.1, pp. 130–132, for the adapted norm, $\epsilon_0$, the local product and the shadowing lemma (Lemmas 12.1 and 12.2); §12.2, pp. 132–135, for rectangles, Markov partitions, Theorem 12.4 with its proof, and Remark (1). The existence of Markov partitions is Theorem 12.5, in §12.4.
+- F. Paulin, [*Introduction aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_SysDynM2.pdf), 2022–23, Theorem 6.38, p. 199, and [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27, Theorem 12.29, p. 359: the same theorem, for rectangles of diameter at most a sufficiently small $\epsilon>0$.
+- R. L. Adler, [*Symbolic dynamics and Markov partitions*](https://arxiv.org/pdf/math/9607214v1), arXiv:math/9607214v1: (5.9)–(5.11), pp. 21–22; Theorem 6.5, p. 24; Lemmas 6.7–6.9, pp. 25–26, for the bound on fibres through diamonds.

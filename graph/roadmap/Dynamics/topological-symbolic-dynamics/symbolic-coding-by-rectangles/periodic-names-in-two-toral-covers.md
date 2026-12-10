@@ -1,5 +1,29 @@
 # Periodic names in two toral covers
 
+Two codings of hyperbolic automorphisms of the two-torus $\mathbb T^2$ by large rectangles name some periodic points more than once.
+
+**Three rectangles for $A=\begin{pmatrix}1&1\\1&0\end{pmatrix}$.** Let $f=f_A$ be the induced automorphism of $\mathbb T^2$ and $\gamma=(1+\sqrt5)/2$. There is a Markov partition of $\mathbb T^2$ into three closed rectangles $R_1,R_2,R_3$, bounded by pieces of the stable and unstable manifolds of the origin, with disjoint interiors. Its transition matrix, with $t_{ij}=1$ exactly when $f(\mathring R_i)\cap\mathring R_j\ne\emptyset$, is
+
+$$t=\begin{pmatrix}0&1&0\\1&0&1\\1&1&0\end{pmatrix},$$
+
+with eigenvalues $-1$, $\gamma$ and $-1/\gamma$. The subshift $(\Sigma_t,\sigma_t)$ is semi-conjugated to $(\mathbb T^2,f)$ by a continuous surjection $\pi:\Sigma_t\to\mathbb T^2$. The periodic points of the two systems correspond bijectively, except for the fixed point $0$ of $f$. Its preimage under $\pi$ is the union of two periodic orbits of period $2$: the sequences alternating $1$ and $2$, and those alternating $3$ and $2$. For every $n\ge1$,
+
+$$\operatorname{card}\operatorname{Fix}(f^n)=\lvert\det(I_2-A^n)\rvert=(\gamma^n-1)\Bigl(1-\bigl(-\tfrac1\gamma\bigr)^n\Bigr),\qquad \operatorname{card}\operatorname{Fix}(f^n)-1=\operatorname{card}\operatorname{Fix}(\sigma_t^n)-2(-1)^n-2.$$
+
+The Artin–Mazur zeta functions $\zeta_h(z)=\exp\bigl(\sum_{n\ge1}\operatorname{card}\operatorname{Fix}(h^n)\,z^n/n\bigr)$ are
+
+$$\zeta_{\sigma_t}(z)=\frac{\gamma}{(1-\gamma z)(\gamma+z)(1+z)},\qquad \zeta_f(z)=\frac{\gamma(1+z)(1-z)}{(1-\gamma z)(\gamma+z)}.$$
+
+**Five rectangles for $M=\begin{pmatrix}2&1\\1&1\end{pmatrix}$.** Benoist and Paulin cut $\mathbb T^2$ into two rectangles $S_0,S_1$ with sides parallel to the stable and unstable lines and on their projections, and take for $R_1,\dots,R_5$ the connected components of the sets $f_M^{-1}(\mathring S_i)\cap\mathring S_j$. These rectangles are not small. They satisfy a modified Markov condition: if $x\in\mathring R_\alpha$ and $f_M(x)\in\mathring R_\beta$, then $f_M(W^s_{R_\alpha}(x))=W^s_{R_\beta}(f_M(x))\cap f_M(R_\alpha)$ and $W^u_{R_\beta}(f_M(x))=f_M(W^u_{R_\alpha}(x))\cap R_\beta$. With their numbering, the incidence matrix is
+
+$$A'=\begin{pmatrix}1&1&1&0&0\\1&1&1&0&0\\0&0&0&1&1\\1&1&1&0&0\\0&0&0&1&1\end{pmatrix}.$$
+
+For such a cover, the associated subshift of finite type still codes $f_M$ as in the theorem for small Markov partitions: each sequence determines one point, the coding is a continuous surjective semi-conjugacy, and multiply named points are null for every invariant ergodic measure of full support. The number of points of $\mathbb T^2$ fixed by $f_M^n$ is $k^{2n}+k^{-2n}-2$, where $k$ is the golden ratio.
+
+## Expansion
+
+Derived here, not stated by the cited sources: explicit lifted boxes and deck vectors for both covers, compatible open windows instead of intersections of closed letters, the fibre above the origin for the five-rectangle cover, the periodic and primitive orbit counts of its shift, the two zeta functions for $M$, and a comparison with the horseshoe of the same exercise sheet.
+
 A fixed point need not have a fixed name. On the torus $X=\mathbb R^2/\mathbb Z^2$ compare $F(x,y)=(x+y,x)$ with its square $M(x,y)=(2x+y,x+y)$. We use the same letters for the induced automorphisms. In the three-rectangle coding below the four names of the origin come in pairs exchanged by the shift. In the five-rectangle coding for $M$ the origin has three names, each fixed. The difference is visible in arbitrarily small neighbourhoods of the origin, but only if a finite word records a *single compatible visit* to its rectangles.
 
 **The two covers.** Put $\gamma=(1+\sqrt5)/2$ and $r=1/\gamma$. Use plane coordinates $(u,s)=(x+ry,y-rx)$, in which a deck translation by $(k,l)\in\mathbb Z^2$ adds $L(k,l)=(k+rl,l-rk)$. The two multipliers $(D,H)$ on these axes are $(\gamma,-r)$ for $F$, and $(\gamma^2,r^2)$ for $M$. In particular the determinants are respectively $-1$ and $+1$. The following instructions specify closed lifted boxes $I_i\times J_i$; write $R_i$ for the projected box and $V_i$ for the projection of its open interior.
@@ -43,7 +67,7 @@ On the torus the fixed classes are the kernel modulo the lattice of $I-h^n$. Mul
 
 As a contrast, the two closed outer-third strips in the TD horseshoe are separated by a gap: on its maximal invariant middle-thirds Cantor product each word determines one point by shrinking in past and future, and each point belongs to just one strip at each time. This conjugacy has no correction: the count there is $2^n$, not a count for a map on the entire plane.
 
-## Expansion
+### What a good expansion contains
 
 - Construct the continuous factors for the indicated three and five rectangles by compatible open windows; exhibit the realised periodic words for which intersecting closed letters fails.
 - Determine the entire shift action on the fibre above zero from the four sectors, and prove uniqueness with preservation of least period over every other periodic target.
@@ -64,6 +88,5 @@ As a contrast, the two closed outer-third strips in the TD horseshoe are separat
 
 ## Sources
 
-- Université Paris-Saclay, *Dynamical Systems 2026*, [TD 3](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026.pdf), exercises 1–2, and [solutions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026_corr.pdf), pp. 1–4: three-piece diagram, periodic names, zeta and horseshoe. The compatible-window proof above replaces the raw closed intersections on p. 1.
-- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.3, pp. 135–138, and exercises E.12.66–67, p. 142. The five boxes come from the diagrams and the transition matrix is printed on p. 138; the deck-offset and sector arguments identify the fibre, which is not determined by the requested counts alone.
-- R. L. Adler, [*Symbolic dynamics and Markov partitions*](https://arxiv.org/pdf/math/9607214v1), §5, pp. 20–22, especially (5.9)–(5.11), for closing finite open intersections. His own presentation of the Fibonacci map in §3.3 has a different graph.
+- Université Paris-Saclay (Orsay), *Dynamical Systems 2026*, [TD 3: Hyperbolic maps, symbolic dynamics and zeta-functions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026.pdf), exercises 1 and 2, p. 1, with [solutions](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/TD03_2026_corr.pdf), pp. 1–4: the three-rectangle coding for $A$, its transition matrix and eigenvalues, the semi-conjugacy, the periodic points, the fibre above $0$ and the two zeta functions (pp. 1–2), and the horseshoe (pp. 2–4).
+- Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf), §12.3, pp. 135–138, for the five rectangles, the modified condition and the incidence matrix (p. 138); exercises E.12.66 and E.12.67, p. 142, for the coding under the modified condition and the count of fixed points of $f_M^n$.
