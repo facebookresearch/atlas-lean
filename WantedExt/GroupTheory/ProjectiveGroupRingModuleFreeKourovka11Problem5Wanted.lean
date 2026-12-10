@@ -31,7 +31,7 @@ namespace MathlibExt.GroupTheory.ProjectiveGroupRingModuleFreeKourovka11Problem5
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.5 (V. A. Artamonov). UnsolvedMath record
-UM-00700698 (`KOU-11.5`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700698 (`KOU-11.5`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The statement is the literal one, over an arbitrary commutative ring `k`, which is what the Notebook
 asks and what its accepted answer refutes. Almost polycyclic means polycyclic-by-finite (a

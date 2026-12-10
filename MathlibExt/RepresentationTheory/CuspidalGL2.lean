@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -55,7 +55,8 @@ variable (q : ℕ) [Fact q.Prime]
 /-- The group `GL₂(𝔽_q)` for prime `q`, as matrices over `ZMod q`. -/
 abbrev GL2 : Type := Matrix.GeneralLinearGroup (Fin 2) (ZMod q)
 
-/-- The projective line over `𝔽_q`. -/
+/-- **The projective line over a prime field.** For a prime `q`, `ProjLine q` is the projective line
+`ℙ¹(𝔽_q)`: the set of one-dimensional subspaces of `(ZMod q)²`. -/
 abbrev ProjLine : Type := Projectivization (ZMod q) (Fin 2 → ZMod q)
 
 instance : MulAction (GL2 q) (ProjLine q) :=

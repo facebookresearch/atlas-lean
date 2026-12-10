@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import WantedExt.Complexity.NPComplete.IndependentDominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetHereditarySatDefs
 
 @[expose] public section
 
@@ -59,29 +56,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- `G` is a hereditary sat graph: for some set `A` with complement `B`, `A` is a clique, every
-vertex of `B` has at most one neighbour in `B`, and there is no triangle with one vertex in `A`
-and two in `B`. -/
-def IsHereditarySat {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ A : Finset (Fin n), G.IsClique (A : Set (Fin n)) ∧
-    (∀ v w₁ w₂, v ∉ A → w₁ ∉ A → w₂ ∉ A → G.Adj v w₁ → G.Adj v w₂ → w₁ = w₂) ∧
-      ∀ a b c, a ∈ A → b ∉ A → c ∉ A → G.Adj a b → G.Adj a c → ¬ G.Adj b c
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`), the graph is a
-hereditary sat graph, and `0 < K ≤ n`. -/
-def WellFormed (i : IndependentDominatingSet.IndependentDominatingSetInstance) : Prop :=
-  IndependentDominatingSet.WellFormed i ∧ IsHereditarySat (IndependentDominatingSet.Graph i) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT DOMINATING SET for hereditary sat graphs as a decision problem over bitstrings. -/
-noncomputable def independentDominatingSetHereditarySatDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IndependentDominatingSet.IndependentDominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ IndependentDominatingSet.IndependentDominatingSetFeasible i)
-  | none => false
-
 /-- **INDEPENDENT DOMINATING SET for hereditary sat graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted independentDominatingSetHereditarySat_mem_NP :
@@ -90,7 +64,9 @@ public theorem_wanted independentDominatingSetHereditarySat_mem_NP :
 /-- **SAT reduces to INDEPENDENT DOMINATING SET for hereditary sat graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Zverovich (2006); ISGCI (gc_1218). -/
+For the underlying NP-hardness result: per ISGCI (graphclasses.org, class gc_1218, hereditary sat),
+Independent dominating set is NP-complete, citing Zverovich, Satgraphs and independent domination.
+Part 1 (2006). -/
 public theorem_wanted satDec_polyManyOneRed_independentDominatingSetHereditarySat :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec independentDominatingSetHereditarySatDec
