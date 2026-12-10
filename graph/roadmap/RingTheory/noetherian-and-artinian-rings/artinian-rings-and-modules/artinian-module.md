@@ -2,12 +2,9 @@
 
 Let $R$ be a commutative ring with identity and $M$ an $R$-module. The module $M$ is *Artinian*, or satisfies the *descending chain condition*, if every descending chain $M_1 \supseteq M_2 \supseteq M_3 \supseteq \cdots$ of submodules of $M$ stabilizes: there is an index $n$ with $M_k = M_n$ for all $k \ge n$. The ring $R$ itself is Artinian when it is Artinian as a module over itself; its submodules are its ideals, so this is the notion of an [Artinian ring](artinian-ring.md).
 
-## Depends on
+## Remarks
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Module over a semiring](../../../Algebra/modules/module.md)
-- [Submodule](../../../Algebra/modules/submodule.md)
-- [Artinian ring](artinian-ring.md)
+Mathlib defines [Artinian modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Artinian/Defs.lean#L42 "IsArtinian") by well-founded strict inclusion of submodules, [equivalently](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Artinian/Module.lean#L134 "monotone_stabilizes_iff_artinian") by stabilization of every descending chain.
 
 ## Sources
 
