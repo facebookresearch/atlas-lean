@@ -191,10 +191,9 @@ Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed
 29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
 Theorem 1 (PDF p. 3) and equation (1) (PDF p. 4).
 [publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
-The restriction $\delta<1/2$ is essential: at larger risks the correctness constraints no longer
-separate the two event probabilities. A rule that samples one of two arms uniformly and returns
-it after one round has error $1/2$ on every instance, whereas $d(\delta,1-\delta)$ tends to
-infinity as $\delta$ tends to one. Thus the printed risk range does not hold near one. -/
+The source states the bound for $0<\delta<1$ for sampling rules that are functions of past
+observations (Section 1, PDF p. 1); this theorem allows randomized policies and is stated for
+$0<\delta<1/2$. -/
 theorem characteristicTime_mul_binaryRelativeEntropy_le_expectedStop [NeZero k]
     (μ : BernoulliIdentificationInstance k) {π : Policy k} {τ : Trajectory k → WithTop ℕ}
     {recommend : Trajectory k → Fin k} {δ : unitInterval}
