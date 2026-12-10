@@ -66,9 +66,10 @@ private lemma norm_prime_term {s : ℂ} (hs : 1 < s.re) (p : Nat.Primes) :
   rw [norm_natCast_cpow_of_pos p.prop.pos, neg_re]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast p.prop.one_lt) (by linarith)
 
-/-- **Dirichlet series of unitary divisor powers.** For $k\ge0$ and $\Re(s)>k+1$, the series
-with coefficients $\sum_{d\parallel n}d^k$ converges absolutely to
-$\zeta(s)\zeta(s-k)/\zeta(2s-k)$, where $d\parallel n$ denotes a unitary divisor.
+/-- **Dirichlet series of unitary divisor powers.** Let $k$ be a nonnegative integer.
+For complex $s$ with $\Re(s)>k+1$, the Dirichlet series with coefficients
+$\sum_{d\parallel n}d^k$ converges absolutely to $\zeta(s)\zeta(s-k)/\zeta(2s-k)$.
+Here $d\parallel n$ means that $d$ divides $n$ and is coprime to $n/d$.
 
 Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2), §4.2.3, (4.14)–(4.17), p. 20. -/
 public theorem LSeriesHasSum_unitaryDivisorPow (k : ℕ) {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
