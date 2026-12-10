@@ -1,6 +1,6 @@
 # Spectral and entropy objectives
 
-Two quantities associated to an interlacing tuple play different roles: the spectral quantity restricts the feasible tuples, and the entropy quantity is minimised over them.
+The spectral quantity determines which interlacing tuples are feasible. The rate bound is the infimum of the entropy quantity over those tuples.
 
 - [Spectral objective](gamma.md)
 - [Rescaled spectral objective](two-mul-gamma-eq-sum.md)

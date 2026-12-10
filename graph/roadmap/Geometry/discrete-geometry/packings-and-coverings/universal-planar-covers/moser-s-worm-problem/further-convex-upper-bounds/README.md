@@ -1,6 +1,6 @@
 # Further upper bounds for convex covers
 
-Convex covers for unit arcs give numerical upper bounds on the least area of a convex cover. Successive bounds refine what can be obtained from disks, semidisks and sectors.
+Convex covers for unit arcs give numerical upper bounds on the least area of a convex cover. These bounds improve on the semidisk bound, but none is as small as the sector bound of $\pi/12$.
 
 - [Proposition: the convex worm cover constant is at most 0.34501](upper-bound-wetzel1973.md)
 - [The convex worm cover constant is at most 0.34501](upper-bound-wetzel1973-holds.md)

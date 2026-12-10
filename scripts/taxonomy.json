@@ -19585,6 +19585,7 @@
   "MathlibExt/Geometry/RotationPreservesRadius": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Orthogonal 3 × 3 matrices preserve the squared radius"},
   "MathlibExt/Geometry/ScottishBook117": {"to": "Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves", "title": "Space curves with a tangent line at every point"},
   "MathlibExt/Geometry/SpherePackingDensityFour": {"to": "Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings", "title": "Sphere packing in four dimensions"},
+  "MathlibExt/Geometry/SpherePackingDensityFourLowerBoundDLOV2014Wanted": {"to": "Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings", "title": "Sphere packing in four dimensions"},
   "MathlibExt/Geometry/Spherical/AngleMetric": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Spherical metric and its isometries"},
   "MathlibExt/Geometry/Spherical/BallPacking": {"to": "Geometry/discrete-geometry/packings-and-coverings", "title": "Ball packings and covered fractions"},
   "MathlibExt/Geometry/Spherical/EuclideanPackingDensity": {"to": "Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings", "title": "Sphere-packing density and high-dimensional bounds", "folder": "high-dimensional-sphere-packing"},
