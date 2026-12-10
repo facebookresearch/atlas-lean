@@ -18,7 +18,7 @@ with $w_{-1}=0$. Here irreducible means nonzero with no proper nonzero invariant
 
 - [Raising after repeated lowering on the kernel of $E$](raising-after-lowering.md)
 - [Nilpotence and the weights in the kernel of the raising operator](the-kernel-of-the-raising-operator.md)
-- [Eigenvalues and eigenvectors](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/README.md)
+- [Jordan normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md), for independence of the nonzero string vectors: distinct eigenvalues use disjoint sets of Jordan blocks.
 
 ## Remarks
 
