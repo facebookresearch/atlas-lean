@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/WignerSemicircleWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc664395b7de0e501defbecd030be6255a3a948e2fbd6fd019555cb66864df96", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302); docstrings restated to match the Lean statements (Atlas wiki audit, #992). Also: Import the proved Wigner matrix API for the semicircle statement. Also: prove isProbabilityMeasure_empiricalSpectralMeasureHerm with simp only and a local nonvanishing hypothesis instead of simp with NeZero.ne, so no public constant names a private auxiliary proof.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "abaabd66275ffcc8ecebd57d77f2c6a0ed723b20d6a4d9f0f0778f745d7f8ec5"}
+  ]
+}
