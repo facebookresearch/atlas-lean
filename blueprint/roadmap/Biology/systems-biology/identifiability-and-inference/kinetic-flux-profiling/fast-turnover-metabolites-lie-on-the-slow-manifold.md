@@ -1,6 +1,6 @@
 # Fast turnover metabolites lie on the slow manifold
 
-In the [scaled kinetic flux profiling model](scaled-kinetic-flux-profiling-model-and-steady-state-identifiability.md) $\dot{\bar{\mathbf X}} = \mathbf K(\mathbf B - \mathbf I)\bar{\mathbf X} + \mathbf K\boldsymbol\alpha$, $\bar{\mathbf X}(0) = \mathbf 1$, suppose one metabolite turns over much faster than all others, $k_n \gg k_i$ for all $i \neq n$. The slow manifold is obtained by setting $\dot{\bar x}_n = 0$:
+In the [scaled kinetic flux profiling model](flux-balance-leaves-r-n-independent-fluxes.md) $\dot{\bar{\mathbf X}} = \mathbf K(\mathbf B - \mathbf I)\bar{\mathbf X} + \mathbf K\boldsymbol\alpha$, $\bar{\mathbf X}(0) = \mathbf 1$, suppose one metabolite turns over much faster than all others, $k_n \gg k_i$ for all $i \neq n$. The slow manifold is obtained by setting $\dot{\bar x}_n = 0$:
 
 $$\bar x_n = \alpha_n + \sum_{j \neq n}\beta_{nj}\bar x_j.$$
 
@@ -10,7 +10,10 @@ Consequently the trajectory stays on the slow manifold up to $O(k_i/k_n)$ correc
 
 ## Depends on
 
-- [Scaled kinetic flux profiling model and steady-state identifiability](scaled-kinetic-flux-profiling-model-and-steady-state-identifiability.md)
+- [Flux balance leaves R − N independent fluxes](flux-balance-leaves-r-n-independent-fluxes.md)
+- [Parameter count of the scaled KFP model](parameter-count-of-the-scaled-kfp-model.md)
+- [Unique turnover-independent KFP steady state](unique-turnover-independent-kfp-steady-state.md)
+- [Arborescence flux ratios from steady state](arborescence-flux-ratios-from-steady-state.md)
 
 ## Expansion
 

@@ -1,0 +1,15 @@
+# Decomposition into elementary pairs
+
+This page studies the building blocks of structurally indistinguishable reaction sets under deterministic mass-action kinetics. These blocks are the minimal indistinguishable pairs, called elementary. The question is whether every indistinguishable pair can be built from them.
+
+**Setting.** Fix species $X_1,\dots,X_S$ with concentrations $x=(x_1,\dots,x_S)$. A *complex* $y=m_1X_1+\cdots+m_SX_S$ is a nonnegative integer combination of species, identified with the vector $(m_1,\dots,m_S)$. Each reaction $r$ has a reactant complex $y_r^-$ and a product complex $y_r^+$. Its *reaction vector* is $m_r=y_r^+-y_r^-$. Under deterministic mass-action kinetics with positive rate constants $k_r$, a reaction set $\mathcal{G}$ induces the ODE $\dot x=\sum_{r\in\mathcal{G}}k_r\,x^{y_r^-}m_r$, where $x^{y}=\prod_{s=1}^S x_s^{m_s}$ for $y=(m_1,\dots,m_S)$. Two reaction sets $\mathcal{G}, \mathcal{G}'$ on the same species are *structurally indistinguishable* under deterministic mass-action kinetics if there exist positive rate constants for each of them under which the two induce the same ODE (the empty set induces the zero vector field). For instance $\{X\to\varnothing,\ X\to2X\}$ is indistinguishable from $\varnothing$ (take equal rate constants). A pair $(\mathcal{G},\mathcal{G}')$ of structurally indistinguishable reaction sets is *elementary* if they are not both empty and no pair of subsets $(\mathcal{G}^{*},\mathcal{G}'^{*})\ne(\mathcal{G},\mathcal{G}')$, not both empty, is itself structurally indistinguishable. For example $(\{X\to\varnothing,\ X\to2X\},\ \varnothing)$ is elementary. The *componentwise union* of pairs $(\mathcal{G}_i,\mathcal{G}'_i)$ is the pair $\big(\bigcup_i\mathcal{G}_i, \bigcup_i\mathcal{G}'_i\big)$.
+
+**Theorem.** Every pair of structurally indistinguishable reaction sets is a componentwise union of finitely many elementary pairs: $(\mathcal{G},\mathcal{G}') = \big(\bigcup_i\mathcal{G}_i, \bigcup_i\mathcal{G}'_i\big)$ with each $(\mathcal{G}_i,\mathcal{G}'_i)$ elementary.
+
+## Expansion
+
+Structural indistinguishability can be checked separately at each reactant complex. At one complex, the condition says that the vector $u=(u_r)_{r\in\mathcal{G}}$ followed by $u'=(u'_{r'})_{r'\in\mathcal{G}'}$ of positive weights lies in the kernel of the matrix of reaction vectors with signs, with columns $m_r$ for $r\in\mathcal{G}$ and $-m_{r'}$ for $r'\in\mathcal{G}'$. By Rockafellar's conformal decomposition, every such vector is a sum of elementary (minimal-support) vectors conforming to it, and their supports give the elementary pairs. Elementary pairs can be enumerated and used to add indistinguishable alternatives to a library of candidate networks when quantifying structural uncertainty in network inference.
+
+## Sources
+
+- Y. S. Foo, A. Zanca, J. A. Flegg, I. Siekmann, "Quantifying network uncertainty in chemical reaction network inference", *Mathematical Biosciences* 403 (2027), 109843, Section 3 (Elementary pairs of structurally indistinguishable reaction sets), Theorem 1, <https://doi.org/10.1016/j.mbs.2026.109843> (preprint arXiv:2505.15653).
