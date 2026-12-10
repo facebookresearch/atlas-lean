@@ -174,6 +174,19 @@ public theorem harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
   dsimp only [F] at hstrict
   linarith
 
+/-- For a natural number $m$ and a real number $x \ge 4$ with $x \le m \le x + 1$,
+$H_m \le \log x + (7/3 - \log 4)$. -/
+private theorem harmonic_le_log_add_of_le_add_one {m : ℕ} {x : ℝ} (hx : 4 ≤ x)
+    (hxm : x ≤ (m : ℝ)) (hmx : (m : ℝ) ≤ x + 1) :
+    (harmonic m : ℝ) ≤ log x + (7 / 3 - log 4) := by
+  have hm : 4 ≤ m := by exact_mod_cast hx.trans hxm
+  have hs := strictAnti_eulerMascheroniSeq'.antitone hm
+  norm_num [eulerMascheroniSeq', show m ≠ 0 by omega] at hs
+  have hlog := (abs_le.mp (Real.abs_log_sub_log_le (ℓ := 4) (a := (m : ℝ)) (b := x)
+    (by norm_num) (by linarith) hx)).2
+  rw [abs_of_nonneg (sub_nonneg.mpr hxm)] at hlog
+  linarith
+
 /-- **Upper bounds for harmonic numbers and for the logarithm of their real extension.** Let
 $H_m = 1 + \frac{1}{2} + \cdots + \frac{1}{m}$ be the $m$-th harmonic number, $H(x)$ the real
 extension $\int_0^1 \frac{t^x - 1}{t - 1}\,dt$ of the harmonic numbers, and $\log$ the natural
@@ -203,18 +216,9 @@ public theorem harmonic_succ_le_and_log_harmonicExtension_le :
       norm_num
       linarith [log_three_lt_d9]
     have hn4 : (4 : ℝ) ≤ n := by exact_mod_cast (show 4 ≤ n by omega)
-    have hs := strictAnti_eulerMascheroniSeq'.antitone (show 4 ≤ n + 1 by omega)
-    have h₄ : eulerMascheroniSeq' 4 = 25 / 12 - log 4 := by
-      norm_num [eulerMascheroniSeq']
-    rw [h₄] at hs
-    simp only [eulerMascheroniSeq', Nat.add_one_ne_zero, ite_false, Nat.cast_add,
-      Nat.cast_one] at hs
-    have hratio : ((n : ℝ) + 1) / n ≤ 1 + 1 / 4 := by
-      apply (div_le_iff₀ hn0).2
-      linarith
-    have hstep := log_le_sub_one_of_pos (div_pos (by positivity : 0 < (n : ℝ) + 1) hn0)
-    rw [log_div (by positivity) hn0.ne'] at hstep
-    have hH : (harmonic (n + 1) : ℝ) ≤ 1 + log n := by linarith
+    have hH : (harmonic (n + 1) : ℝ) ≤ 1 + log n := by
+      linarith [harmonic_le_log_add_of_le_add_one (m := n + 1) hn4 (by push_cast; linarith)
+        (by push_cast; rfl)]
     have hexp {t : ℝ} (ht : 0 ≤ t) : (1 + t) * t ≤ exp t := by
       have htaylor := sum_le_exp_of_nonneg ht 4
       norm_num [Finset.sum_range_succ, Nat.factorial_succ] at htaylor
@@ -264,24 +268,10 @@ public theorem harmonicExtension_lt_two_log (x : ℝ) (hx : 4 ≤ x) :
   have hx0 : 0 < x := by positivity
   let n := ⌈x⌉₊
   have hxn : x ≤ (n : ℝ) := Nat.le_ceil x
-  have hn4 : 4 ≤ n := by exact_mod_cast hx.trans hxn
-  have hn0 : 0 < n := by omega
   have hlog4 : 49 / 36 < log 4 := by
     rw [log_four_eq]
     linarith [log_two_gt_d9]
   have hlogx : log 4 ≤ log x := log_le_log (by norm_num) hx
-  -- The loss from rounding up is at most `1 / x`.
-  have hround : log (n : ℝ) ≤ log x + 1 / 4 := by
-    have hn : (n : ℝ) < x + 1 := Nat.ceil_lt_add_one hx0.le
-    have h := log_le_sub_one_of_pos (div_pos (by exact_mod_cast hn0) hx0 : 0 < (n : ℝ) / x)
-    rw [log_div (by positivity) hx0.ne'] at h
-    have hratio : (n : ℝ) / x ≤ 1 + 1 / 4 := by
-      apply (div_le_iff₀ hx0).2
-      linarith
-    linarith
-  have htail := strictAnti_eulerMascheroniSeq'.antitone hn4
-  simp only [eulerMascheroniSeq', hn0.ne', ite_false] at htail
-  norm_num at htail
   have hden : 1 + 6 / (π ^ 2 * x) ≤ (7 / 6 : ℝ) := by
     have hpi : (9 : ℝ) ≤ π ^ 2 := by nlinarith [pi_gt_three]
     have hprod : (36 : ℝ) ≤ π ^ 2 * x := by
@@ -294,7 +284,8 @@ public theorem harmonicExtension_lt_two_log (x : ℝ) (hx : 4 ≤ x) :
     linarith
   calc
     harmonicExtension x ≤ (harmonic n : ℝ) := (harmonicExtension_nonneg_le_natCast hx0.le hxn).2
-    _ ≤ log x + (7 / 3 - log 4) := by linarith
+    _ ≤ log x + (7 / 3 - log 4) :=
+      harmonic_le_log_add_of_le_add_one hx hxn (Nat.ceil_lt_add_one hx0.le).le
     _ < (12 / 7) * log x := by linarith
     _ = 2 * log x / (7 / 6) := by ring
     _ ≤ 2 * log x / (1 + 6 / (π ^ 2 * x)) :=
