@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/CStarAlgebra/KadisonSinger/Paving.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9067df298c5740317193e785f48f4764893d76ef1cc17bf0176e806831ca6727", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — prove one-sided Hermitian paving once and reuse it for -A (quality pass); no statement or docstring changes.", "upstream_sha256": "46a50595f95466d95a0ec5ba4e7164d8dbda8924479763c965b9fb8a233bae1b"}
+  ]
+}
