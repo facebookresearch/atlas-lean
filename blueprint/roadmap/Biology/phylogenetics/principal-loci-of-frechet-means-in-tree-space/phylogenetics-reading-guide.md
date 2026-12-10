@@ -89,7 +89,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2014
 
-- [A Semialgebraic Description of the General Markov Model on Phylogenetic Trees](<https://doi.org/10.1137/120901568>). *SIAM Journal on Discrete Mathematics*. Cited on the roadmap: [Semialgebraic description of the two-state general Markov model on the 3-leaf tree](../substitution-models/semialgebraic-description-of-the-general-markov-model/gm2-on-the-three-leaf-tree.md).
+- [A Semialgebraic Description of the General Markov Model on Phylogenetic Trees](<https://doi.org/10.1137/120901568>). *SIAM Journal on Discrete Mathematics*. Cited on the roadmap: [Semialgebraic description of the two-state general Markov model on the 3-leaf tree](../substitution-models/semialgebraic-description-of-the-general-markov-model/gm-2-3-leaf-model-space-nonnegative-parameters.md).
 - [Pareto-optimal phylogenetic tree reconciliation](<https://doi.org/10.1093/bioinformatics/btu289>). *Bioinformatics*.
 - [A METHOD FOR ASSESSING PHYLOGENETIC LEAST SQUARES MODELS FOR SHAPE AND OTHER HIGH-DIMENSIONAL MULTIVARIATE DATA](<https://doi.org/10.1111/evo.12463>). *Evolution*.
 - [A Novel Bayesian Method for Inferring and Interpreting the Dynamics of Adaptive Landscapes from Phylogenetic Comparative Data](<https://doi.org/10.1093/sysbio/syu057>). *Systematic Biology*.
