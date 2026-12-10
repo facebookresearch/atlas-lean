@@ -25,7 +25,7 @@ namespace Cslib.Complexity.TQBF.Poly
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.StreamScan Computability
-open Cslib.Complexity.InteractiveProofs (ipDec3 ipDec3_encode isPolyTime_ipDec3)
+open Cslib.Complexity.PolynomialEncoding (isPolyTime_unframeBits)
 
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
@@ -60,9 +60,9 @@ theorem PolyRep.loopC {step : β → β} (hs : PolyRep step) (μ : β → ℕ) (
 theorem polyRep_ofBits {h : α → ℕ} {g : α → List Bool} (hg : PolyRep g)
     (he : ∀ a, g a = encodeNat (h a)) : PolyRep h := by
   obtain ⟨G, hG, eG⟩ := hg
-  refine ⟨fun s => ipDec3 (G s), hG.comp isPolyTime_ipDec3, fun a => ?_⟩
-  change ipDec3 (G (bitEncode a)) = encodeNat (h a)
-  rw [eG, ipDec3_encode, he]
+  refine ⟨fun s => unframeBits (G s), hG.comp isPolyTime_unframeBits, fun a => ?_⟩
+  change unframeBits (G (bitEncode a)) = encodeNat (h a)
+  rw [eG, unframeBits_encode, he]
 
 theorem length_encode_bool (b : Bool) : (bitEncode b).length = 1 := rfl
 
@@ -218,7 +218,8 @@ theorem ltStep_of_ne (s) (h : ltμ s ≠ 0) : ltStep s =
 theorem ltStep_dec (s) (h : ltμ s ≠ 0) : ltμ (ltStep s) < ltμ s := by
   rw [ltStep_of_ne s h]
   rcases s with ⟨r, u, p⟩
-  cases u <;> cases p <;> simp_all [ltμ] <;> omega
+  cases u <;> cases p <;> simp_all [ltμ]
+  omega
 
 theorem ltStep_grow (s) : (bitEncode (ltStep s)).length ≤ (bitEncode s).length := by
   by_cases h : ltμ s = 0
@@ -284,7 +285,9 @@ theorem polyRep_lt {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :
 theorem polyRep_le {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :
     PolyRep (fun a => decide (f a ≤ g a)) :=
   polyRep_of_eq (polyRep_not (polyRep_lt hg hf))
-    (fun a => by by_cases h : f a ≤ g a <;> simp [h] <;> omega)
+    (fun a => by
+      by_cases h : f a ≤ g a <;> simp [h]
+      omega)
 
 @[fun_prop]
 theorem polyRep_eqNat {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :

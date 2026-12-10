@@ -128,7 +128,8 @@ variable {α : Type} [BitstringEncoding α] {f : α → ℕ}
     PolyRep (fun a => code3 (t a) (f a) (g a) (h a)) := by
   unfold code3; fun_prop
 
-@[fun_prop] theorem polyRep_toNat {bb : α → Bool} (hb : PolyRep bb) : PolyRep (fun a => (bb a).toNat) :=
+@[fun_prop] theorem polyRep_toNat {bb : α → Bool} (hb : PolyRep bb) :
+    PolyRep (fun a => (bb a).toNat) :=
   polyRep_of_eq (polyRep_cond hb (polyRep_const 1) (polyRep_const 0))
     (fun a => by cases bb a <;> rfl)
 

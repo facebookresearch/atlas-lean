@@ -32,7 +32,7 @@ variable {α β γ E A : Type} [BitstringEncoding α] [BitstringEncoding β] [Bi
 theorem encode_nil' : bitEncode ([] : List α) = [] := rfl
 
 theorem length_le_encode (l : List α) : l.length ≤ (bitEncode l).length :=
-  Cslib.Complexity.InteractiveProofs.length_le_encode_list l
+  Cslib.Complexity.PolynomialEncoding.length_le_encode_list l
 
 theorem length_encode_drop_le (l : List α) (i : ℕ) :
     (bitEncode (l.drop i)).length ≤ (bitEncode l).length := by
@@ -52,6 +52,7 @@ is empty, it replaces $t$ by $g((e, t), a)$ for the first element $a$ of $l$ and
 def foldStep [Inhabited α] (g : (E × A) × α → A) (s : E × A × List α) : E × A × List α :=
   cond s.2.2.isEmpty s (s.1, g ((s.1, s.2.1), s.2.2.headD default), s.2.2.tail)
 
+omit [BitstringEncoding α] [BitstringEncoding E] [BitstringEncoding A] in
 theorem foldStep_iterate [Inhabited α] (g : (E × A) × α → A) (i : ℕ) :
     ∀ (e : E) (t : A) (l : List α), i ≤ l.length →
       (foldStep g)^[i] (e, t, l) =
@@ -113,6 +114,7 @@ theorem polyRep_foldl [Inhabited α] {g : (E × A) × α → A} (hg : PolyRep g)
 
 /-! ### Flat maps, maps and filters -/
 
+omit [BitstringEncoding α] in
 theorem length_encode_flatten_map_le (l : List α) (h : α → List β) (M : ℕ)
     (hM : ∀ a ∈ l, (bitEncode (h a)).length ≤ M) :
     (bitEncode (l.map h).flatten).length ≤ l.length * M := by
@@ -126,20 +128,22 @@ theorem length_encode_flatten_map_le (l : List α) (h : α → List β) (M : ℕ
     rw [Nat.succ_mul]
     omega
 
+omit [BitstringEncoding α] [BitstringEncoding β] in
 theorem foldl_append_map (l : List α) (h : α → List β) (t : List β) :
     l.foldl (fun t a => t ++ h a) t = t ++ (l.map h).flatten := by
   induction l generalizing t with
   | nil => simp
   | cons a l ih => simp [ih, List.append_assoc]
 
+omit [BitstringEncoding α] [BitstringEncoding β] in
 theorem flatMap_eq_flatten (l : List α) (h : α → List β) : l.flatMap h = (l.map h).flatten := by
   induction l with
   | nil => rfl
   | cons a l ih => simp [List.flatMap_cons, ih]
 
 /-- **Flat maps through raw encodings.** If $f$ is computed through raw encodings, so is
-$s \mapsto \mathrm{flatMap}\,(a \mapsto f(e(s), a))\,(l(s))$ for maps $e$ and $l$ computed through raw
-encodings. -/
+$s \mapsto \mathrm{flatMap}\,(a \mapsto f(e(s), a))\,(l(s))$ for maps $e$ and $l$ computed
+through raw encodings. -/
 theorem polyRep_flatMapE [Inhabited α] {f : E × α → List β} (hf : PolyRep f) {e : γ → E}
     {l : γ → List α} (he : PolyRep e) (hl : PolyRep l) :
     PolyRep (fun x => (l x).flatMap (fun a => f (e x, a))) := by
