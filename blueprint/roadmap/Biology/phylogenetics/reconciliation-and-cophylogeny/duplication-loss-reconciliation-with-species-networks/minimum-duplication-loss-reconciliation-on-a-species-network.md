@@ -1,6 +1,6 @@
 # Minimum duplication–loss reconciliation on a species network
 
-**Setting.** Let $G$ be a binary gene tree and $N$ a rooted species network with $L(G)\subseteq L(N)$ (as in [best switching](best-switching-for-duplication-loss-reconciliation.md)). For nodes $x,y$ of $N$, $\mathcal M_N(x,y)$ is the set of speciation nodes $z$ having two *separated* paths to $x$ and $y$ (starting through different children of $z$); $\mathcal M\mathrm{in}_N(x,y)\subseteq\mathcal M_N(x,y)$ keeps those $z$ for which no other member lies on every path from $z$ to $x$ and $y$. A **reconciliation** $\alpha$ maps each gene node $u$ to a species node $\alpha_r(u)$ and an event $\alpha_e(u)\in\{\mathbb S,\mathbb D,\mathbb C\}$: leaves go to the leaf of their species ($\mathbb C$); a speciation requires $\alpha_r(u)\in\mathcal M_N(\alpha_r(u_1),\alpha_r(u_2))$; descendants of a duplication map at or below it, and descendants of any other node map strictly below it. With $\mathrm{dist}(x,y)$ the minimum number of speciation nodes on a path from $x$ down to $y$, losses at $u$ are $\min\{\mathrm{dist}(x_1,\alpha_r(u_1))+\mathrm{dist}(x_2,\alpha_r(u_2)),\ \mathrm{dist}(x_1,\alpha_r(u_2))+\mathrm{dist}(x_2,\alpha_r(u_1))\}$ for a speciation at $\alpha_r(u)$ with children $x_1,x_2$, and $\mathrm{dist}(\alpha_r(u),\alpha_r(u_1))+\mathrm{dist}(\alpha_r(u),\alpha_r(u_2))$ for a duplication. The cost is $\delta\,d(\alpha)+\lambda\,l(\alpha)$. Here a gene may follow any path in $N$, modelling recent hybridizations.
+**Setting.** Let $G$ be a binary gene tree and $N$ a rooted species network with $L(G)\subseteq L(N)$ (as in [best switching](best-duplication-loss-switching-is-np-hard.md)). For nodes $x,y$ of $N$, $\mathcal M_N(x,y)$ is the set of speciation nodes $z$ having two *separated* paths to $x$ and $y$ (starting through different children of $z$); $\mathcal M\mathrm{in}_N(x,y)\subseteq\mathcal M_N(x,y)$ keeps those $z$ for which no other member lies on every path from $z$ to $x$ and $y$. A **reconciliation** $\alpha$ maps each gene node $u$ to a species node $\alpha_r(u)$ and an event $\alpha_e(u)\in\{\mathbb S,\mathbb D,\mathbb C\}$: leaves go to the leaf of their species ($\mathbb C$); a speciation requires $\alpha_r(u)\in\mathcal M_N(\alpha_r(u_1),\alpha_r(u_2))$; descendants of a duplication map at or below it, and descendants of any other node map strictly below it. With $\mathrm{dist}(x,y)$ the minimum number of speciation nodes on a path from $x$ down to $y$, losses at $u$ are $\min\{\mathrm{dist}(x_1,\alpha_r(u_1))+\mathrm{dist}(x_2,\alpha_r(u_2)),\ \mathrm{dist}(x_1,\alpha_r(u_2))+\mathrm{dist}(x_2,\alpha_r(u_1))\}$ for a speciation at $\alpha_r(u)$ with children $x_1,x_2$, and $\mathrm{dist}(\alpha_r(u),\alpha_r(u_1))+\mathrm{dist}(\alpha_r(u),\alpha_r(u_2))$ for a duplication. The cost is $\delta\,d(\alpha)+\lambda\,l(\alpha)$. Here a gene may follow any path in $N$, modelling recent hybridizations.
 
 **Lemma 5 (normal form).** In a minimum-cost reconciliation (with no duplications on hybridization nodes), for every internal $u$ with children $u_1,u_2$:
 
@@ -13,7 +13,9 @@
 
 ## Depends on
 
-- [Best switching for duplication–loss reconciliation](best-switching-for-duplication-loss-reconciliation.md)
+- [Best duplication–loss switching is NP-hard](best-duplication-loss-switching-is-np-hard.md)
+- [Decomposition of the switching cost over blobs](decomposition-of-the-switching-cost-over-blobs.md)
+- [Best switching is FPT in the network level](best-switching-is-fpt-in-the-network-level.md)
 
 ## Expansion
 
