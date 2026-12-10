@@ -22,7 +22,7 @@ $$
 I_{\mathrm{MDP}}(Z) = \inf_{Q \in \mathcal{P}^*(Z)} \frac{1}{2} \int_{\mathbb{R} \times \mathbb{R} \times \mathbb{R}^2 \times [0, T]} (z_1^2 + z_2^2)\, Q(dx\,dy\,dz\,dt),
 $$
 
-with $\inf \emptyset = +\infty$ (so $I_{\mathrm{MDP}}(Z) = +\infty$ outside $C([0, T], \mathcal{S}_{-w})$), where $\mathcal{P}^*(Z)$ collects control measures $Q$ with $(x, t)$-marginal $\bar{\mu}_t(dx)\,dt$ and fast conditional marginal $\pi(dy; x, \bar{\mu}_t)$ under which $Z$ solves the controlled linearized McKean–Vlasov equation (including the linear functional derivatives $\frac{\delta \bar{\gamma}}{\delta m}$ and $\frac{\delta \bar{D}}{\delta m}$). If in addition $\bar{D}(x, \mu) > 0$ for all $x \in \mathbb{R}$ and $\mu \in \mathcal{P}_2(\mathbb{R})$, then $I_{\mathrm{MDP}}(Z)$ equivalently admits the negative-Sobolev quadratic form (Proposition 4.3).
+with $\inf \emptyset = +\infty$ and $I_{\mathrm{MDP}}(Z) := +\infty$ for $Z \in C([0, T], \mathcal{S}_{-r}) \setminus C([0, T], \mathcal{S}_{-w})$ (imposed in Theorem 3.2), where $\mathcal{P}^*(Z)$ collects control measures $Q$ with $(x, t)$-marginal $\bar{\mu}_t(dx)\,dt$ and fast conditional marginal $\pi(dy; x, \bar{\mu}_t)$ under which $Z$ solves the controlled linearized McKean–Vlasov equation (including the linear functional derivatives $\frac{\delta \bar{\gamma}}{\delta m}$ and $\frac{\delta \bar{D}}{\delta m}$). If in addition $\bar{D}(x, \mu) > 0$ for all $x \in \mathbb{R}$ and $\mu \in \mathcal{P}_2(\mathbb{R})$, then $I_{\mathrm{MDP}}(Z)$ equivalently admits the negative-Sobolev quadratic form (Proposition 4.3).
 
 ## Depends on
 
