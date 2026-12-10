@@ -18,11 +18,19 @@ where each integral is summed over the smooth pieces.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): surjectivity of the parameter change.
+- [Curve Reparameterization](../../../../ComputerScience/computational-geometry/curve-similarity/curve-reparameterization.md): the underlying endpoint-preserving change of parameter after rescaling to the unit interval; here the change is also piecewise smooth.
 
 ## Proof depends on
 
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): applied to the real coordinate functions.
-- [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): substitution on each interval for the nonnegative speed.
+
+## Expansion
+
+Attach the interval substitution rule of Beck et al., Theorem A.0.6, used with the chain rule in Exercise 4.5.9.
+
+## Related topics
+
+- [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): the nonnegative-integrand version also applies to speed.
 
 ## Sources
 
