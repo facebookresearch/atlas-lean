@@ -37,8 +37,8 @@ variable {α : Type*} [MeasurableSpace α]
 namespace VectorMeasure
 
 /-- **A vector measure that is absolutely continuous and singular with respect to the same vector
-measure is zero.** Let $(X, \mathcal{S})$ be a measurable space, let $M$ be a Hausdorff topological
-additive commutative monoid and $N$ a topological additive commutative monoid, and let $v$ and $w$
+measure is zero.** Let $(X, \mathcal{S})$ be a measurable space, let $M$ and $N$ be additive
+commutative monoids equipped with topologies, with $M$ Hausdorff, and let $v$ and $w$
 be set functions on $\mathcal{S}$ with values in $M$ and $N$ respectively, vanishing at
 $\varnothing$ and countably additive (for every disjoint sequence in $\mathcal{S}$ the series of
 values converges unconditionally to the value on the union). Suppose that $v(E) = 0$ for every
@@ -63,7 +63,8 @@ arbitrary positive measure: existence.** Let $(X, \mathcal{S})$ be a measurable 
 normed additive commutative group, and let $\nu$ be a countably additive set function on
 $\mathcal{S}$ with values in $V$ (for every disjoint sequence in $\mathcal{S}$ the series of values
 converges unconditionally to the value on the union) whose total variation measure $|\nu|$ is
-finite, where $|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families of disjoint sets
+finite, where for $E\in\mathcal{S}$,
+$|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families of disjoint sets
 $E_1, \dots, E_n \in \mathcal{S}$ contained in $E$. Let $\mu$ be a (positive) measure on
 $(X, \mathcal{S})$, not necessarily σ-finite. Then there are countably additive set functions
 $\nu_a$ and $\nu_s$ on $\mathcal{S}$ with values in $V$ such that
@@ -156,7 +157,7 @@ arbitrary positive measure.** Let $(X, \mathcal{S})$ be a measurable space, let 
 additive commutative group, and let $\nu$ be a countably additive set function on $\mathcal{S}$ with
 values in $V$ (for every disjoint sequence in $\mathcal{S}$ the series of values converges
 unconditionally to the value on the union) whose total variation measure $|\nu|$ is finite, where
-$|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families of disjoint sets
+for $E\in\mathcal{S}$, $|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families of disjoint sets
 $E_1, \dots, E_n \in \mathcal{S}$ contained in $E$. Let $\mu$ be a (positive) measure on
 $(X, \mathcal{S})$, not necessarily σ-finite. Then there is exactly one pair $(\nu_a, \nu_s)$ of
 countably additive set functions on $\mathcal{S}$ with values in $V$ such that
