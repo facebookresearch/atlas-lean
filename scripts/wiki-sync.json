@@ -192178,6 +192178,7 @@
 "Subgroup.exists_pos_forall_finiteIndex_smallDisplacement": "a21045dfcfe2a853",
 "Subgroup.inv_mul_union_eq_of_card_lt_two_mul": "2f2f38a263bbeb40",
 "Subgroup.isAdmissible_conjAct_iff_normal": "6c3a859d228cd02e",
+"Subgroup.isAdmissible_iff_isAdmissible_map": "d13967c674554cf5",
 "Subgroup.isAdmissible_iff_pointwise_smul_eq": "fdc64b2f5c349b76",
 "Subgroup.isAdmissible_iff_smul_mem": "524a8f49b8bc9ff9",
 "Subgroup.isAdmissible_mulAut_iff_characteristic": "5db705d603aa79ec",
