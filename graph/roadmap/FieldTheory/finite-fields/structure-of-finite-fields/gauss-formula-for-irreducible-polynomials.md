@@ -15,6 +15,7 @@ Chebolu and Mináč attribute the formula to Gauss in the case where $q$ is prim
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
