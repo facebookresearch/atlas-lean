@@ -10,8 +10,8 @@ The order of a tuple depends on the orders of its components. For finite abelian
 
 ## Related pages
 
-- [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](../../group-basics/cyclic-groups/product-of-groups-is-cyclic-iff-coprime-cyclic.md)
-- [Invariant factor decomposition of finite abelian groups](../structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md)
+- [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](../../../group-basics/cyclic-groups/product-of-groups-is-cyclic-iff-coprime-cyclic.md)
+- [Invariant factor decomposition of finite abelian groups](../equiv-direct-sum-invariant-factors-of-fi.md)
 
 ## Sources
 
