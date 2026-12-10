@@ -17,7 +17,6 @@ $$
 - [Mass–spring–damper as a damped harmonic oscillator](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/mass-spring-damper.md)
 - [Natural angular frequency of the forced-oscillator convention](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/atlas-natural-frequency.md)
 - [Initial position and velocity on the one-dimensional line](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/initial-conditions.md)
-- [Indicator function of a set](../../../../Algebra/algebraic-identities/indicator-one.md)
 
 ## Proof depends on
 
@@ -25,7 +24,7 @@ $$
 
 ## Expansion
 
-Attach the constant and cosine transform pairs (Lebl, §6.1.1, Table 6.1, p. 295) and the uniqueness underlying their inversion (§6.1.2, Theorem 6.1.3, p. 297).
+Attach the constant and cosine transform pairs (Lebl, Table 6.1, p. 295), uniqueness for continuous functions of exponential order (Theorem 6.1.3, p. 297), and linearity of the inverse transform (§6.1.3, p. 297).
 
 ## Sources
 
