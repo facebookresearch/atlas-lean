@@ -22,6 +22,19 @@ predict an abrupt change in legibility at a contrast threshold.
 
 namespace WCAG22
 
+-- Named proofs of the `Nat.AtLeastTwo` side conditions of the real numerals below, so that the
+-- public definitions mention these public theorems rather than private auxiliary proofs.
+public theorem atLeastTwo_three : Nat.AtLeastTwo 3 := ⟨by decide⟩
+public theorem atLeastTwo_seven : Nat.AtLeastTwo 7 := ⟨by decide⟩
+public theorem atLeastTwo_fourteen : Nat.AtLeastTwo 14 := ⟨by decide⟩
+public theorem atLeastTwo_eighteen : Nat.AtLeastTwo 18 := ⟨by decide⟩
+public theorem atLeastTwo_twentyFour : Nat.AtLeastTwo 24 := ⟨by decide⟩
+public theorem atLeastTwo_fortyFour : Nat.AtLeastTwo 44 := ⟨by decide⟩
+public theorem atLeastTwo_twoHundredFiftyFive : Nat.AtLeastTwo 255 := ⟨by decide⟩
+
+attribute [local instance 2000] atLeastTwo_three atLeastTwo_seven atLeastTwo_fourteen
+  atLeastTwo_eighteen atLeastTwo_twentyFour atLeastTwo_fortyFour atLeastTwo_twoHundredFiftyFive
+
 /-- Normalize and linearize one eight-bit sRGB channel (WCAG 2.2, relative luminance): for a
 code $c \in \{0, \dots, 255\}$ with $c_s = c / 255$, the value is $c_s / 12.92$ if
 $c_s \le 0.04045$ and $((c_s + 0.055) / 1.055)^{2.4}$ otherwise, with a real exponent. -/

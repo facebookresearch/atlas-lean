@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `OWR-12481-012`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-12481-012`), CC BY 4.0.
 # Refining partitions of `S_n` into `t`-cosets (Friedgut; OWR 18/2013)
 
 E. Friedgut, open problem in Oberwolfach Report 18/2013 (Combinatorics and Probability): "A subset

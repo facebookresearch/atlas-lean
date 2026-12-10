@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/ChocolateBarNSPropertyGrundy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d48c9334f94d3af0f3ec5ecb26fb6239de042c8a1f0b1538b449b988ae7a356", "rationale": "Move the chocolate-bar Grundy definition and its recursion equation from WantedExt/GameTheory/ChocolateBarNSPropertyWanted.lean. Prove the two-function NS characterization of Theorem 4 of INTEGERS 25 (2025), Article G3, preserving its name, statement and docstring. Also: Move and prove the depth-zero NS characterization (Theorem 2), preserving its name, statement and docstring. Also: Move and prove the four-function NS characterization (Theorem 5), preserving its name, statement and docstring. Also: Use the shared dyadic cut-image converse from ChocolateBarNSPropertyImageXorEq in the one-function mex proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

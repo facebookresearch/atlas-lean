@@ -450,12 +450,12 @@ private lemma not_split : ¬ ∃ (B C : Set ℕ), (∀ x, x ∈ basisSet ↔ x �
       ⟨Finset.filter_subset _ _, by omega⟩ (fun i hi hiB => ?_) (hN _ (hlarge _)).1
     exact (Finset.mem_filter.mp hi).2 hiB
 
-/-- **Erdős Problem 871 is false (Larsen).** There is a set $A$ of natural numbers such that every
-sufficiently large $n$ is $a + b$ with $a, b \in A$ and, for every natural number $t$, every
-sufficiently large $n$ has at least $t$ representations $n = a + b$ with $a, b \in A$ and
-$a \le b$, but $A$ is not the disjoint union of two sets $B$ and $C$ such that every sufficiently
-large $n$ is $a + b$ with $a, b \in B$ and every sufficiently large $n$ is $a + b$ with
-$a, b \in C$.
+/-- **Negation of Erdős Problem 871 (Larsen), as a statement.** There is a set $A$ of natural
+numbers such that every sufficiently large $n$ is $a + b$ with $a, b \in A$ and, for every natural
+number $t$, every sufficiently large $n$ has at least $t$ representations $n = a + b$ with
+$a, b \in A$ and $a \le b$, but $A$ is not the disjoint union of two sets $B$ and $C$ such that
+every sufficiently large $n$ is $a + b$ with $a, b \in B$ and every sufficiently large $n$ is
+$a + b$ with $a, b \in C$.
 
 Source:
 Larsen (formalized in Lean), per erdosproblems.com/871, https://www.erdosproblems.com/871; Lean

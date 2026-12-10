@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.RegularSubgraphCubicErdosProblem715Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #715, https://www.erdosproblems.com/715 (status
-PROVED). UnsolvedMath record UM-30006988 (`EP-715`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006988 (`EP-715`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite with a nonempty vertex set (the empty graph is vacuously `4`-regular). A
 `3`-regular subgraph is a subgraph `H` with nonempty vertex set in which every vertex has exactly

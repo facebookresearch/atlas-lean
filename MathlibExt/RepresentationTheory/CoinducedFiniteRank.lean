@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -44,10 +44,9 @@ open CategoryTheory
 
 universe u v w
 
-/-- A coinduced representation from a finite-index subgroup is finite
-dimensional, and its dimension is the index times the dimension of the
-original representation: choosing right-coset representatives identifies
-the coinduced representation with functions from the coset quotient. -/
+/-- If `N` is a finite-dimensional representation over a field `k` of a finite-index subgroup `S` of
+`G`, its coinduction to `G` is finite-dimensional over `k`, with dimension `[G : S]` times the
+dimension of `N`. -/
 public theorem finiteDimensional_coind_and_finrank_coind_eq_index_mul
     {k : Type u} {G : Type v} [Field k] [Group G] (S : Subgroup G)
     [S.FiniteIndex] (N : Rep.{w} k S) [FiniteDimensional k N] :

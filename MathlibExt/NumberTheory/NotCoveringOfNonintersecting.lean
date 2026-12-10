@@ -230,15 +230,8 @@ private theorem prod_f_le {T : Finset ℕ} {L : ℕ} (hL2 : 2 ≤ L)
   have hprod : (∏ i : Fin T.card,
         ((T.orderEmbOfFin rfl i : ℕ) : ℚ) / ((((T.orderEmbOfFin rfl i : ℕ) : ℚ)) - 1)) =
       ∏ q ∈ T, (q : ℚ) / ((q : ℚ) - 1) := by
-    refine Finset.prod_bij (fun i _ => T.orderEmbOfFin rfl i)
-      (fun i _ => Finset.orderEmbOfFin_mem T rfl i)
-      (fun a _ b _ h => (T.orderEmbOfFin rfl).injective h) ?_ (fun i _ => rfl)
-    intro q hq
-    have hrange : q ∈ Set.range (T.orderEmbOfFin rfl) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact hq
-    obtain ⟨i, hi⟩ := hrange
-    exact ⟨i, Finset.mem_univ i, hi⟩
+    conv_rhs => rw [← Finset.map_orderEmbOfFin_univ T rfl, Finset.prod_map]
+    rfl
   rw [← hprod]
   have hle : ∏ i : Fin T.card,
         ((T.orderEmbOfFin rfl i : ℕ) : ℚ) / ((((T.orderEmbOfFin rfl i : ℕ) : ℚ)) - 1) ≤
@@ -532,7 +525,7 @@ private theorem not_covering_of_two_mul_prime_pow {q α : ℕ} (hq : q.Prime)
     have h2q : (2 : ℕ) ∣ q := Nat.prime_two.dvd_of_dvd_pow h
     exact hq2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hq).mp h2q |>.symm)
   have hqpow_dvd : ∀ i ≤ α, q ^ i ∣ M := fun i hi => pow_dvd_pow q hi
-  have hsub : Finset.range M ⊆
+  have range_subset_projected_classes : Finset.range M ⊆
       (Finset.range α).biUnion (fun j =>
         ((Finset.range M).filter (fun y : ℕ =>
           (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])) ∪
@@ -540,106 +533,55 @@ private theorem not_covering_of_two_mul_prime_pow {q α : ℕ} (hq : q.Prime)
           (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)]))) := by
     intro y hy
     rw [Finset.mem_range] at hy
-    by_cases hpar : (y : ℤ) ≡ b 2 [ZMOD (2 : ℤ)]
-    · set z : ℤ := (y : ℤ) + M with hzdef
-      have hzM : z ≡ (y : ℤ) [ZMOD (M : ℤ)] := by
-        rw [Int.modEq_iff_dvd]
-        simp [hzdef]
-      have hz2 : ¬ z ≡ b 2 [ZMOD (2 : ℤ)] := by
+    obtain ⟨z, hzM, hz2⟩ : ∃ z : ℤ, z ≡ (y : ℤ) [ZMOD (M : ℤ)] ∧ ¬ z ≡ b 2 [ZMOD (2 : ℤ)] := by
+      by_cases hpar : (y : ℤ) ≡ b 2 [ZMOD (2 : ℤ)]
+      · refine ⟨(y : ℤ) + (M : ℤ), Int.add_modEq_right, ?_⟩
         intro hz
-        have hMdvd : ((2 : ℕ) : ℤ) ∣ (M : ℤ) := by
-          have h1 : z ≡ (y : ℤ) [ZMOD (2 : ℤ)] := hz.trans hpar.symm
-          rw [Int.modEq_iff_dvd] at h1
-          have h3 : ((2 : ℕ) : ℤ) ∣ -(↑y - z) := dvd_neg.mpr h1
-          rw [neg_sub] at h3
-          have hzsub : z - (y : ℤ) = (M : ℤ) := by simp [hzdef]
-          rwa [hzsub] at h3
+        have hMdvd : (2 : ℤ) ∣ (M : ℤ) :=
+          Int.add_modEq_left_iff.mp (hz.trans hpar.symm)
         exact h2M (by exact_mod_cast hMdvd)
-      have hz := hcov z
-      obtain ⟨c, hc, hcz⟩ := hz
-      rw [Finset.mem_image] at hc
-      obtain ⟨d, hdD, rfl⟩ := hc
-      rw [Finset.mem_filter, Nat.mem_divisors] at hdD
-      obtain ⟨⟨hddiv, _⟩, hd1⟩ := hdD
-      rw [hMdef] at hddiv
-      have hd2 : d ≠ 2 := by
-        intro hd2eq
-        apply hz2
-        rw [hd2eq] at hcz
-        exact hcz
-      obtain ⟨i, hiα, hdi⟩ := dvd_two_mul_prime_pow hq hq2 hddiv
-      have hi1 : 1 ≤ i := by
-        by_contra hcon
-        have hi0 : i = 0 := by omega
-        subst hi0
-        rcases hdi with h | h <;> simp_all
-      have hqdvd : q ^ i ∣ d := by
-        rcases hdi with h | h
-        · rw [← h]
-        · rw [h]; exact dvd_mul_left (q ^ i) 2
-      have hzy : z ≡ (y : ℤ) [ZMOD (q ^ i : ℤ)] :=
-        Int.ModEq.of_dvd (by exact_mod_cast hqpow_dvd i hiα) hzM
-      have hzb : z ≡ b d [ZMOD (q ^ i : ℤ)] :=
-        Int.ModEq.of_dvd (by exact_mod_cast hqdvd) hcz
-      have hyb : (y : ℤ) ≡ b d [ZMOD (q ^ i : ℤ)] := hzy.symm.trans hzb
-      refine Finset.mem_biUnion.mpr ⟨i - 1, Finset.mem_range.mpr (by omega), ?_⟩
-      have hii : i - 1 + 1 = i := by omega
-      rw [Finset.mem_union]
+      · exact ⟨y, Int.ModEq.refl _, hpar⟩
+    have hz := hcov z
+    obtain ⟨c, hc, hcz⟩ := hz
+    rw [Finset.mem_image] at hc
+    obtain ⟨d, hdD, rfl⟩ := hc
+    rw [Finset.mem_filter, Nat.mem_divisors] at hdD
+    obtain ⟨⟨hddiv, _⟩, hd1⟩ := hdD
+    rw [hMdef] at hddiv
+    have hd2 : d ≠ 2 := by
+      intro hd2eq
+      apply hz2
+      rw [hd2eq] at hcz
+      exact hcz
+    obtain ⟨i, hiα, hdi⟩ := dvd_two_mul_prime_pow hq hq2 hddiv
+    have hi1 : 1 ≤ i := by
+      by_contra hcon
+      have hi0 : i = 0 := by omega
+      subst hi0
+      rcases hdi with h | h <;> simp_all
+    have hqdvd : q ^ i ∣ d := by
       rcases hdi with h | h
-      · left
-        rw [Finset.mem_filter]
-        refine ⟨Finset.mem_range.mpr hy, ?_⟩
-        rw [hii]
-        exact h ▸ hyb
-      · right
-        rw [Finset.mem_filter]
-        refine ⟨Finset.mem_range.mpr hy, ?_⟩
-        rw [hii]
-        exact h ▸ hyb
-    · set z : ℤ := (y : ℤ) with hzdef
-      have hzM : z ≡ (y : ℤ) [ZMOD (M : ℤ)] := Int.ModEq.refl _
-      have hz2 : ¬ z ≡ b 2 [ZMOD (2 : ℤ)] := hpar
-      have hz := hcov z
-      obtain ⟨c, hc, hcz⟩ := hz
-      rw [Finset.mem_image] at hc
-      obtain ⟨d, hdD, rfl⟩ := hc
-      rw [Finset.mem_filter, Nat.mem_divisors] at hdD
-      obtain ⟨⟨hddiv, _⟩, hd1⟩ := hdD
-      rw [hMdef] at hddiv
-      have hd2 : d ≠ 2 := by
-        intro hd2eq
-        apply hz2
-        rw [hd2eq] at hcz
-        exact hcz
-      obtain ⟨i, hiα, hdi⟩ := dvd_two_mul_prime_pow hq hq2 hddiv
-      have hi1 : 1 ≤ i := by
-        by_contra hcon
-        have hi0 : i = 0 := by omega
-        subst hi0
-        rcases hdi with h | h <;> simp_all
-      have hqdvd : q ^ i ∣ d := by
-        rcases hdi with h | h
-        · rw [← h]
-        · rw [h]; exact dvd_mul_left (q ^ i) 2
-      have hzy : z ≡ (y : ℤ) [ZMOD (q ^ i : ℤ)] :=
-        Int.ModEq.of_dvd (by exact_mod_cast hqpow_dvd i hiα) hzM
-      have hzb : z ≡ b d [ZMOD (q ^ i : ℤ)] :=
-        Int.ModEq.of_dvd (by exact_mod_cast hqdvd) hcz
-      have hyb : (y : ℤ) ≡ b d [ZMOD (q ^ i : ℤ)] := hzy.symm.trans hzb
-      refine Finset.mem_biUnion.mpr ⟨i - 1, Finset.mem_range.mpr (by omega), ?_⟩
-      have hii : i - 1 + 1 = i := by omega
-      rw [Finset.mem_union]
-      rcases hdi with h | h
-      · left
-        rw [Finset.mem_filter]
-        refine ⟨Finset.mem_range.mpr hy, ?_⟩
-        rw [hii]
-        exact h ▸ hyb
-      · right
-        rw [Finset.mem_filter]
-        refine ⟨Finset.mem_range.mpr hy, ?_⟩
-        rw [hii]
-        exact h ▸ hyb
+      · rw [← h]
+      · rw [h]; exact dvd_mul_left (q ^ i) 2
+    have hzy : z ≡ (y : ℤ) [ZMOD (q ^ i : ℤ)] :=
+      Int.ModEq.of_dvd (by exact_mod_cast hqpow_dvd i hiα) hzM
+    have hzb : z ≡ b d [ZMOD (q ^ i : ℤ)] :=
+      Int.ModEq.of_dvd (by exact_mod_cast hqdvd) hcz
+    have hyb : (y : ℤ) ≡ b d [ZMOD (q ^ i : ℤ)] := hzy.symm.trans hzb
+    refine Finset.mem_biUnion.mpr ⟨i - 1, Finset.mem_range.mpr (by omega), ?_⟩
+    have hii : i - 1 + 1 = i := by omega
+    rw [Finset.mem_union]
+    rcases hdi with h | h
+    · left
+      rw [Finset.mem_filter]
+      refine ⟨Finset.mem_range.mpr hy, ?_⟩
+      rw [hii]
+      exact h ▸ hyb
+    · right
+      rw [Finset.mem_filter]
+      refine ⟨Finset.mem_range.mpr hy, ?_⟩
+      rw [hii]
+      exact h ▸ hyb
   have hcard : M ≤ ∑ j ∈ Finset.range α,
       (((Finset.range M).filter (fun y : ℕ =>
         (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card +
@@ -651,7 +593,7 @@ private theorem not_covering_of_two_mul_prime_pow {q α : ℕ} (hq : q.Prime)
             (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])) ∪
           ((Finset.range M).filter (fun y : ℕ =>
             (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])))).card :=
-        Finset.card_le_card hsub
+        Finset.card_le_card range_subset_projected_classes
       _ ≤ ∑ j ∈ Finset.range α, (((Finset.range M).filter (fun y : ℕ =>
             (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])) ∪
           ((Finset.range M).filter (fun y : ℕ =>
@@ -803,19 +745,9 @@ private theorem one_le_sum_inv_divisors_of_covering {n : ℕ} (b : ℕ → ℤ)
   have hsum : (∑ i, (1 : ℚ) /
         (((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i : ℕ) : ℚ)) =
       ∑ d ∈ n.divisors.filter (fun d => 1 < d), (1 : ℚ) / d := by
-    refine Finset.sum_bij
-      (fun i _ => (n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i)
-      (fun i _ => Finset.orderEmbOfFin_mem _ rfl i)
-      (fun a _ b _ h =>
-        ((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl).injective h) ?_
-      (fun i _ => rfl)
-    intro d hd
-    have hrange : d ∈
-        Set.range ((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact hd
-    obtain ⟨i, hi⟩ := hrange
-    exact ⟨i, Finset.mem_univ i, hi⟩
+    conv_rhs => rw [← Finset.map_orderEmbOfFin_univ (n.divisors.filter (fun d => 1 < d)) rfl,
+      Finset.sum_map]
+    rfl
   rwa [hsum] at hle
 
 /-- The sum over divisors greater than `1` is the sum over all divisors

@@ -41,6 +41,15 @@ theorem ConvergesNormallyOn.summable_toReal_supNormOn
     Summable (fun n => (supNormOn (f n) S).toReal) :=
   ENNReal.summable_toReal hf
 
+/-- **Pointwise bound by a finite sup norm.** Let $E$ be a seminormed additive commutative
+group, $S$ a subset of a type $X$ and $g \colon X \to E$. If the supremum norm
+$\sup_{y \in S} \|g(y)\|$, taken in $[0, \infty]$, is finite, then for every $x \in S$ the real
+number $\|g(x)\|$ is at most this supremum norm, viewed as a real number. -/
+private theorem norm_le_toReal_supNormOn {X E : Type*} [SeminormedAddCommGroup E]
+    {g : X → E} {S : Set X} (h : supNormOn g S ≠ ⊤) {x : X} (hx : x ∈ S) :
+    ‖g x‖ ≤ (supNormOn g S).toReal :=
+  (ENNReal.ofReal_le_iff_le_toReal h).mp (le_iSup (fun y : S => ENNReal.ofReal ‖g y‖) ⟨x, hx⟩)
+
 /-- **Normal convergence implies pointwise absolute convergence.** Let $E$ be a seminormed
 additive commutative group, $S$ a subset of a type $X$ and $f_n \colon X \to E$ for
 $n \in \mathbb{N}$. If the series $\sum_n f_n$ converges normally on $S$, that is
@@ -52,9 +61,7 @@ theorem ConvergesNormallyOn.summable_norm
     {x : X} (hx : x ∈ S) : Summable (fun n => norm (f n x)) := by
   have hsum := hf.summable_toReal_supNormOn
   exact Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-    (fun n => by
-      rw [← ENNReal.ofReal_le_iff_le_toReal (ENNReal.ne_top_of_tsum_ne_top hf n)]
-      exact le_iSup (fun y : S => ENNReal.ofReal ‖f n ↑y‖) ⟨x, hx⟩)
+    (fun n => norm_le_toReal_supNormOn (ENNReal.ne_top_of_tsum_ne_top hf n) hx)
     hsum
 
 /-- **Local normal convergence implies pointwise absolute convergence.** Let $E$ be a seminormed
@@ -84,13 +91,8 @@ theorem ConvergesNormallyOn.tendstoUniformlyOn_tsum_nat
       (fun z => ∑' n, f n z) atTop S := by
   have hsum : Summable (fun n => (supNormOn (f n) S).toReal) :=
     hf.summable_toReal_supNormOn
-  apply _root_.tendstoUniformlyOn_tsum_nat hsum
-  intro n z hz
-  have hle : ENNReal.ofReal ‖f n z‖ ≤ supNormOn (f n) S := by
-    unfold supNormOn
-    exact le_iSup (fun x : S => ENNReal.ofReal ‖f n x‖) ⟨z, hz⟩
-  exact (ENNReal.ofReal_le_iff_le_toReal
-    (ENNReal.ne_top_of_tsum_ne_top hf n)).mp hle
+  exact _root_.tendstoUniformlyOn_tsum_nat hsum
+    (fun n z hz => norm_le_toReal_supNormOn (ENNReal.ne_top_of_tsum_ne_top hf n) hz)
 
 /-- **Derivative series of a locally normally convergent holomorphic series.** Let $E$ be a
 normed space over $\mathbb{C}$, $S \subseteq \mathbb{C}$ an open set and $f_n \colon \mathbb{C}
@@ -136,12 +138,8 @@ theorem ConvergesLocallyNormallyOn.deriv
       rw [closure_ball z (ne_of_gt hspos)]
       exact (holo n).mono (hcb_sub.trans inter_subset_right)
     have hbound : ∀ w ∈ sphere z s,
-        ‖f n w‖ ≤ (supNormOn (f n) (U ∩ S)).toReal := by
-      intro w hw
-      have hwUS : w ∈ U ∩ S := hcb_sub (sphere_subset_closedBall hw)
-      apply (ENNReal.ofReal_le_iff_le_toReal (hCfin n)).mp
-      unfold supNormOn
-      exact le_iSup (fun x : ↥(U ∩ S) => ENNReal.ofReal ‖f n x‖) ⟨w, hwUS⟩
+        ‖f n w‖ ≤ (supNormOn (f n) (U ∩ S)).toReal :=
+      fun w hw => norm_le_toReal_supNormOn (hCfin n) (hcb_sub (sphere_subset_closedBall hw))
     have hle : ‖_root_.deriv (f n) z‖ ≤ (supNormOn (f n) (U ∩ S)).toReal / s :=
       Complex.norm_deriv_le_of_forall_mem_sphere_norm_le hspos hdiff hbound
     calc

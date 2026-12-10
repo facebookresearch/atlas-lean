@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.FiniteStateConjugacyProblemKourovka16Problem34W
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.34 (R. I. Grigorchuk, V. V.
 Nekrashevich, V. I. Sushchanskiĭ). UnsolvedMath record UM-00701226 (`KOU-16.34`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The `d`-regular rooted tree is the set of words over `Fin d`; a tree automorphism is a permutation
 preserving lengths and prefixes, and it is finite-state if it has finitely many sections `w ↦ f(u
