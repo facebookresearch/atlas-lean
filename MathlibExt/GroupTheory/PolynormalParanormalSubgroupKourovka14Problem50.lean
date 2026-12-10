@@ -27,7 +27,7 @@ base group are a Sylow 3-subgroup, its normalizer, and the whole alternating gro
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.50 (Z. I.
 Borevich; A. S. Kondratiev). UnsolvedMath record UM-00701035 (`KOU-14.50`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A^x = x⁻¹ A x` and `A^⟨x⟩ = ⟨A^(xⁿ) | n ∈ ℤ⟩`. Both conditions quantify over all `x` and take `u`
 from a subgroup, so they do not depend on the conjugation convention.
@@ -296,8 +296,8 @@ private theorem not_paranormal_baseProduct (P : Subgroup G) (hP : Subgroup.norma
   exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp hu_inv).le
 
 /--
-**A polynormal subgroup that is not paranormal (Kourovka 14.50 refuted).** There is a finite
-group $G$ with a subgroup $A$ that is polynormal but not paranormal. So the conjecture of
+**Negation of Kourovka 14.50 on polynormal and paranormal subgroups, as a statement.** There is a
+finite group $G$ with a subgroup $A$ that is polynormal but not paranormal. So the conjecture of
 Kourovka Problem 14.50 is false.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka

@@ -143,14 +143,14 @@ private theorem withDensity_withDensity' {𝓧 : Type*} [MeasurableSpace 𝓧] (
 
 private theorem binaryPrior_apply_false (pi0 pi1 : ℝ) :
     binaryPrior pi0 pi1 {false} = ENNReal.ofReal pi0 := by
-  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, Measure.add_apply,
-    Measure.smul_apply, smul_eq_mul]
+  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, add_apply,
+    smul_apply, smul_eq_mul]
   simp
 
 private theorem binaryPrior_apply_true (pi0 pi1 : ℝ) :
     binaryPrior pi0 pi1 {true} = ENNReal.ofReal pi1 := by
-  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, Measure.add_apply,
-    Measure.smul_apply, smul_eq_mul]
+  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, add_apply,
+    smul_apply, smul_eq_mul]
   simp
 
 private theorem marginal_eq_withDensity {𝓧 : Type*} [MeasurableSpace 𝓧]
@@ -328,7 +328,7 @@ private theorem isProbabilityMeasure_binaryPrior (pi0 pi1 : ℝ) (hpi0 : 0 < pi0
     (hpi1 : 0 < pi1) (hpi : pi0 + pi1 = 1) : IsProbabilityMeasure (binaryPrior pi0 pi1) := by
   refine ⟨?_⟩
   have hsum : binaryPrior pi0 pi1 Set.univ = ENNReal.ofReal pi0 + ENNReal.ofReal pi1 := by
-    simp [binaryPrior_eq_ofReal_smul, Measure.add_apply, Measure.smul_apply]
+    simp [binaryPrior_eq_ofReal_smul, add_apply, smul_apply]
   rw [hsum, ← ENNReal.ofReal_add hpi0.le hpi1.le, hpi, ENNReal.ofReal_one]
 
 private theorem avgRisk_binaryShiftedLoss_ne_top {𝓧 : Type*} [MeasurableSpace 𝓧]
@@ -554,9 +554,15 @@ theorem isBayesEstimator_binaryCostRule {𝓧 : Type*} [MeasurableSpace 𝓧]
     measurable_of_finite _
   exact ⟨harg.measurable, harg.isBayesEstimator hl⟩
 
-/-- **Truth-only shift.** For every Markov decision kernel, the real Bayes average of the
-original costs equals the Mathlib average risk of the shifted loss plus the constant
-`pi0 * C00 + pi1 * C11`; hence the shift does not change the minimizer. -/
+/-- **Truth-only shift.** For probability laws `P0` and `P1`, costs with `C00 < C10` and
+`C11 < C01`, positive weights `pi0` and `pi1`, and every Markov decision kernel, the weighted
+cost `binaryCostAvgRisk` of the original costs equals the real part (`ENNReal.toReal`, which
+sends `∞` to `0`) of Mathlib's `avgRisk` of the shifted loss under `binaryPrior pi0 pi1`, plus
+the constant `pi0 * C00 + pi1 * C11`. The cost inequalities matter: `binaryShiftedLoss` clips
+the differences `C10 - C00` and `C01 - C11` at `0` (`ENNReal.ofReal`), so without them the
+identity can fail. The weights need not sum to `1`; when they do, the weighted cost is the
+Bayes expectation under the prior `(pi0, pi1)`. That the shift does not change the minimizer is
+a consequence this theorem does not state. -/
 theorem binaryCostAvgRisk_eq_toReal_avgRisk_add {𝓧 : Type*} [MeasurableSpace 𝓧]
     (P0 P1 : Measure 𝓧) [IsProbabilityMeasure P0] [IsProbabilityMeasure P1]
     (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1)

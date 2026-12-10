@@ -107,13 +107,9 @@ theorem exists_firstExit_induce {a b : V} (p : G.Walk a b) (D T : Set V)
       rwa [show j - 1 + 1 = j from by omega] at this
   have hsupp : ∀ z ∈ (p.take j).support, z ∈ T := by
     intro z hz
-    rcases take_support_sub p D hbefore z hz with hzD | hzeq
-    · have hzmem := hz
-      rw [Walk.mem_support_iff_exists_getVert] at hzmem
-      obtain ⟨k, hk, _⟩ := hzmem
-      rw [Walk.take_getVert] at hk
-      rw [← hk]; exact hDinT (min j k) (hk ▸ hzD)
-    · rw [hzeq]; exact hwT
+    rcases take_support_sub p T (fun i hi => hDinT i (hbefore i hi)) z hz with hzT | rfl
+    · exact hzT
+    · exact hwT
   refine ⟨p.getVert j, hwT, hjD, ⟨?_⟩⟩
   exact ((p.take j).induce T hsupp).copy rfl rfl
 
