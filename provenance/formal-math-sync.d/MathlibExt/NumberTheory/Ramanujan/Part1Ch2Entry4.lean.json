@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch2Entry4.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dde2c8327824850cadd0b427b31a0507b052aeb0f87bac73ab14524a4afbd731", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — share index shift and window step in Ramanujan Entry 4 (quality pass); no statement or docstring changes.", "upstream_sha256": "1497d9f66ed97d59ca75924d780049ee1672a709aee35485e45dddc07b236093"}
+  ]
+}
