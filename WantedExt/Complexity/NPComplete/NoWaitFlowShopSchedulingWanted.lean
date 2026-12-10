@@ -23,10 +23,9 @@ doi:10.1145/322203.322213 (already for `m = 4` processors).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Interval.Set.Basic
+public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopSchedulingDefs
 
 @[expose] public section
 
@@ -53,68 +52,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `m` of processors, the jobs (job `j` is the list
-`[l(t₁[j]), …, l(tₘ[j])]` of its task lengths), and the overall deadline `D`. -/
-abbrev NoWaitFlowShopSchedulingInstance := ℕ × List (List ℕ) × ℕ
+/-- **NO-WAIT FLOW-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted noWaitFlowShopScheduling_mem_NP :
+    noWaitFlowShopSchedulingDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: `m ∈ ℤ⁺`, every job consists of exactly `m` tasks, and
-`D ∈ ℤ⁺`. -/
-def WellFormed (i : NoWaitFlowShopSchedulingInstance) : Prop :=
-  0 < i.1 ∧ (∀ job ∈ i.2.1, job.length = i.1) ∧ 0 < i.2.2
+/-- **SAT reduces to NO-WAIT FLOW-SHOP SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The length `l(t_p[j])` of the task of job `j` executed by processor `p`. -/
-def taskLength (i : NoWaitFlowShopSchedulingInstance) (p : Fin i.1) (j : Fin i.2.1.length) :
-    ℕ :=
-  (i.2.1.get j).getD p 0
-
-/-- `σ` is an open-shop schedule meeting the deadline [SS14]: each `σ p` is a one-processor
-schedule [SS1] (one-to-one, and `σ p j > σ p k` implies `σ p j ≥ σ p k + l(t_p[k])`), the
-tasks of each job occupy pairwise disjoint intervals, and every task finishes by `D`. -/
-def IsOpenShopSchedule (i : NoWaitFlowShopSchedulingInstance)
-    (σ : Fin i.1 → Fin i.2.1.length → ℕ) : Prop :=
-  (∀ p, Function.Injective (σ p)) ∧
-    (∀ p j k, σ p k < σ p j → σ p k + taskLength i p k ≤ σ p j) ∧
-    (∀ j p q, p ≠ q →
-      Disjoint (Set.Ico (σ p j) (σ p j + taskLength i p j))
-        (Set.Ico (σ q j) (σ q j + taskLength i q j))) ∧
-    ∀ p j, σ p j + taskLength i p j ≤ i.2.2
-
-/-- `σ` is a flow-shop schedule meeting the deadline [SS15]: an open-shop schedule in which
-each job's task on processor `p + 1` starts no earlier than its task on processor `p`
-finishes. -/
-def IsFlowShopSchedule (i : NoWaitFlowShopSchedulingInstance)
-    (σ : Fin i.1 → Fin i.2.1.length → ℕ) : Prop :=
-  IsOpenShopSchedule i σ ∧
-    ∀ j p q, q.1 = p.1 + 1 → σ p j + taskLength i p j ≤ σ q j
-
-/-- There is a flow-shop schedule meeting the deadline with no waiting: each job's task on
-processor `p + 1` starts exactly when its task on processor `p` finishes. -/
-def NoWaitFlowShopSchedulingFeasible (i : NoWaitFlowShopSchedulingInstance) : Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ, IsFlowShopSchedule i σ ∧
-    ∀ j p q, q.1 = p.1 + 1 → σ q j = σ p j + taskLength i p j
-
-open Classical in
-/-- NO-WAIT FLOW-SHOP SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def noWaitFlowShopSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NoWaitFlowShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ NoWaitFlowShopSchedulingFeasible i)
-  | none => false
-
-/-- **NO-WAIT FLOW-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson (1979),
-[SS16]; Lenstra, Rinnooy Kan, and Brucker (1977); Papadimitriou and Kanellakis (1980). -/
-public theorem_wanted noWaitFlowShopScheduling_npComplete :
-    noWaitFlowShopSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L noWaitFlowShopSchedulingDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS16]; Lenstra, Rinnooy Kan, and
+Brucker (1977); Papadimitriou and Kanellakis (1980). -/
+public theorem_wanted satDec_polyManyOneRed_noWaitFlowShopScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec noWaitFlowShopSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.NoWaitFlowShopScheduling

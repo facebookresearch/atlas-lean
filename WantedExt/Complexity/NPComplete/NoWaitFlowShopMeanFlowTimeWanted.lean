@@ -21,11 +21,9 @@ doi:10.1016/S0167-5060(08)70743-X.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.NoWaitFlowShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTimeDefs
 
 @[expose] public section
 
@@ -41,7 +39,7 @@ schedule for `J` with the property that, for each `j ∈ J` and `1 ≤ i < m`,
 `σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`, such that the sum, over all `j ∈ J`, of `σₘ(j) + l(tₘ[j])` is at
 most `K`?
 
-This is NO-WAIT FLOW-SHOP SCHEDULING ([SS16], `NoWaitFlowShopSchedulingWanted`) with the goal
+This is NO-WAIT FLOW-SHOP SCHEDULING ([SS16], `NoWaitFlowShopSchedulingDefs`) with the goal
 of meeting the overall deadline replaced by a bound `K` on the sum of the jobs' completion
 times (Garey and Johnson's comment to [SS16]; the mean flow time is that sum divided by `|J|`).
 The instance type, `NoWaitFlowShopScheduling.WellFormed`, `NoWaitFlowShopScheduling.taskLength`
@@ -56,39 +54,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- There is a no-wait flow-shop schedule (each job's task on processor `p + 1` starts exactly
-when its task on processor `p` finishes) whose sum over all jobs of the completion times on
-the last processor is at most `K`. -/
-def NoWaitFlowShopMeanFlowTimeFeasible
-    (i : NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) : Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ, NoWaitFlowShopScheduling.IsFlowShopSchedule i σ ∧
-    (∀ j p q, q.1 = p.1 + 1 → σ q j = σ p j + NoWaitFlowShopScheduling.taskLength i p j) ∧
-    ∀ p : Fin i.1, p.1 + 1 = i.1 →
-      ∑ j, (σ p j + NoWaitFlowShopScheduling.taskLength i p j) ≤ i.2.2
+/-- **NO-WAIT FLOW-SHOP MEAN FLOW TIME belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted noWaitFlowShopMeanFlowTime_mem_NP :
+    noWaitFlowShopMeanFlowTimeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- NO-WAIT FLOW-SHOP MEAN FLOW TIME as a decision problem over bitstrings. -/
-noncomputable def noWaitFlowShopMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NoWaitFlowShopScheduling.NoWaitFlowShopSchedulingInstance) x with
-  | some i => decide (NoWaitFlowShopScheduling.WellFormed i ∧
-      NoWaitFlowShopMeanFlowTimeFeasible i)
-  | none => false
+/-- **SAT reduces to NO-WAIT FLOW-SHOP MEAN FLOW TIME.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **NO-WAIT FLOW-SHOP MEAN FLOW TIME is NP-complete.** Source: Garey and Johnson (1979),
-[SS16], comment; Lenstra, Rinnooy Kan, and Brucker (1977). -/
-public theorem_wanted noWaitFlowShopMeanFlowTime_npComplete :
-    noWaitFlowShopMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L noWaitFlowShopMeanFlowTimeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS16], comment; Lenstra, Rinnooy
+Kan, and Brucker (1977). -/
+public theorem_wanted satDec_polyManyOneRed_noWaitFlowShopMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec noWaitFlowShopMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTime

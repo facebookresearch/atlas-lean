@@ -468,18 +468,9 @@ private theorem mex_block {k : ℕ} (hk : 1 < k) (l : ℕ) {m t : ℕ} {s : Fins
     simp only [antiRecurrenceBlock, h, List.map_cons, List.cons.injEq, true_and]
     apply ih (hm := fun v hv => hm v (List.mem_cons_of_mem _ hv))
     intro x
-    rw [Finset.mem_insert, hs]
-    unfold used
-    constructor
-    · rintro (rfl | h' | ⟨v, hv, he⟩)
-      · exact Or.inr ⟨m, by omega, rfl⟩
-      · exact Or.inl h'
-      · exact Or.inr ⟨v, by omega, he⟩
-    · rintro (h' | ⟨v, hv, he⟩)
-      · exact Or.inr (Or.inl h')
-      · rcases Nat.lt_or_eq_of_le (show v ≤ m by omega) with hv | rfl
-        · exact Or.inr (Or.inr ⟨v, hv, he⟩)
-        · exact Or.inl he.symm
+    rw [Finset.mem_insert, hs, eq_comm]
+    simp only [used, Nat.exists_lt_succ_right]
+    exact or_rotate
 
 private theorem next_block {k : ℕ} (hk : 1 < k) {s : Finset ℕ} {t : ℕ}
     (hs : ∀ x, x ∈ s ↔ used k hk t (k * t) x) :
@@ -503,17 +494,17 @@ private theorem state_spec {k : ℕ} (hk : 1 < k) (t : ℕ) (x : ℕ) :
   | succ t ih =>
     simp only [antiRecurrenceState, List.length_replicate, next_block hk ih, weighted_block,
       Finset.mem_insert, Finset.mem_union, List.mem_toFinset, ih, Nat.mul_succ]
-    simp only [block, List.mem_map, List.mem_range'_1, used]
+    simp only [block, List.mem_map, List.mem_range'_1, used, Nat.exists_lt_succ_right]
+    rw [eq_comm]
     constructor
-    · rintro (rfl | (⟨u, hu, he⟩ | ⟨v, hv, he⟩) | ⟨v, ⟨_, hv⟩, he⟩)
-      · exact Or.inl ⟨t, by omega, rfl⟩
-      · exact Or.inl ⟨u, by omega, he⟩
+    · rintro (rfl | (hu | ⟨v, hv, he⟩) | ⟨v, ⟨_, hv⟩, he⟩)
+      · exact Or.inl (Or.inr rfl)
+      · exact Or.inl (Or.inl hu)
       · exact Or.inr ⟨v, by omega, he⟩
       · exact Or.inr ⟨v, hv, he⟩
-    · rintro (⟨u, hu, he⟩ | ⟨v, hv, he⟩)
-      · rcases Nat.lt_or_eq_of_le (show u ≤ t by omega) with hu | rfl
-        · exact Or.inr (Or.inl (Or.inl ⟨u, hu, he⟩))
-        · exact Or.inl he.symm
+    · rintro ((hu | rfl) | ⟨v, hv, he⟩)
+      · exact Or.inr (Or.inl (Or.inl hu))
+      · exact Or.inl rfl
       · by_cases hv' : v < k * t
         · exact Or.inr (Or.inl (Or.inr ⟨v, hv', he⟩))
         · exact Or.inr (Or.inr ⟨v, ⟨by omega, hv⟩, he⟩)

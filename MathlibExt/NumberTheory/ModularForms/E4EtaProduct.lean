@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -186,8 +186,7 @@ private theorem Gamma0_le_conj_Gamma0 {M N d : ℕ} (hd : d ≠ 0) (hdiv : d * M
     rw [Matrix.det_fin_two_of]
     linear_combination hdet + (A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * hc'⟩
   refine ⟨B, ?_, ?_⟩
-  ·
-    rw [SetLike.mem_coe, CongruenceSubgroup.Gamma0_mem]
+  · rw [SetLike.mem_coe, CongruenceSubgroup.Gamma0_mem]
     show ((c' : ℤ) : ZMod M) = 0
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ M).mpr hMc'
   · have hc'' : ((A.1 1 0 : ℤ) : ℝ) = (d : ℝ) * (c' : ℝ) := by exact_mod_cast hc'

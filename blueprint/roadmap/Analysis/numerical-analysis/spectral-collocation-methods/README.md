@@ -4,9 +4,15 @@ Spectral collocation differentiates a function by differentiating a global inter
 
 - [Chebyshev spectral differentiation matrix](chebyshev-spectral-differentiation-matrix.md)
 - [Entries of the Chebyshev differentiation matrix](entries-of-the-chebyshev-differentiation-matrix.md)
+- [Periodic Fourier spectral interpolation, differentiation and aliasing identity](periodic-fourier-spectral-differentiation-and-aliasing.md)
+- [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](fourier-spectral-approximation-in-periodic-sobolev-spaces.md)
+- [Chebyshev spectral projection and interpolation estimates in weighted Sobolev spaces](chebyshev-projection-sobolev-and-analytic-convergence.md)
+- [Spectral convergence of Fourier and Chebyshev Galerkin methods for elliptic PDEs](spectral-galerkin-elliptic-convergence.md)
+- [Boundary clustering and explicit CFL time-step scaling of Chebyshev collocation](chebyshev-collocation-cfl-scaling.md)
 
 ## Related topics
 
+- [Chebyshev interpolation error on a Bernstein ellipse](../../approximation-theory/chebyshev-series-and-interpolation/norm-sub-cheb-interp-le-of-analytic.md)
 - [Chebyshev series and interpolation](../../approximation-theory/chebyshev-series-and-interpolation/README.md): the convergence of Chebyshev interpolants of analytic functions.
 - [Barycentric interpolation](../polynomial-and-spline-interpolation/barycentric-interpolation/README.md)
 - [Numerical differentiation](../numerical-differentiation/README.md): local finite-difference formulas.
@@ -15,3 +21,11 @@ Spectral collocation differentiates a function by differentiating a global inter
 
 - L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial Differential Equations*, unpublished text, 1996, available from the author's web page, Chapter 7, "Fourier spectral methods", and Chapter 8, "Chebyshev spectral methods". <https://people.maths.ox.ac.uk/trefethen/pdetext.html>
 - T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 9.5, "Trigonometric interpolation", and Section 10.3, "Differentiation matrices". <https://fncbook.com/trig>, <https://fncbook.com/diffmats>
+
+- [Action on sampled values](cheb-differentiation-mul-vec.md)
+
+- [Exactness on polynomials](cheb-differentiation-mul-vec-polynomial.md)
+
+- [Higher derivatives by matrix powers](cheb-differentiation-pow-mul-vec.md)
+
+- [Cheb Differentiation pow succ eq zero](cheb-differentiation-pow-succ-eq-zero.md)

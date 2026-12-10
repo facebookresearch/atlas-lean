@@ -22,6 +22,7 @@ mixing examples.
 - [Bernoulli shifts are mixing](is-mixing-shift.md)
 - [Bernoulli shifts are ergodic](ergodic-shift.md)
 - [Correlations under factors and products](correlation-transfer/README.md)
+- [Toral endomorphisms](toral-endomorphisms/README.md)
 
 ## Related topics
 
@@ -37,3 +38,5 @@ mixing examples.
 - [Mixing times of Markov chains](../../../Probability/markov-chains/mixing-times-of-markov-chains/README.md):
   convergence of a Markov chain to its stationary law, the probabilistic counterpart of mixing for the
   shift of a stationary Markov chain.
+
+- [Ergodicity of the product of an ergodic map with a Bernoulli shift](ergodic-prod-map-shift.md)

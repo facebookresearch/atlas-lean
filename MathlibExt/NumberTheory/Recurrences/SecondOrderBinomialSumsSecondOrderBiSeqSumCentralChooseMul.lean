@@ -22,10 +22,15 @@ import Mathlib.Tactic.Ring
 # Two-sided binomial sums of products of Lucas sequences
 
 This module proves four central-binomial identities for products of the two-sided sequences
-`secondOrderBiSeq p 0 1` and `secondOrderBiSeq p 2 p` with arbitrary integer shifts.
+`secondOrderBiSeq p 0 1` and `secondOrderBiSeq p 2 p` at positive widths and with arbitrary
+integer shifts. It also evaluates their first moments: the same binomial sums with an
+additional factor of the integer summation index.
 
-Source: John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly
-Recurrent Sequences*, The Fibonacci Quarterly 62 (2024), no. 1, 57–64.
+## References
+
+* John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly
+  Recurrent Sequences*, The Fibonacci Quarterly 62 (2024), no. 1, pp. 57–64,
+  Propositions 3.2 and 3.3 (p. 63).
 -/
 
 namespace MetaMathlibExt
@@ -98,6 +103,13 @@ private theorem companion (p t : ℤ) :
 private def bracket (f g : ℤ → ℤ) (m r : ℤ) : ℤ :=
   f (m - 1) * g (r - 1) + 2 * f m * g r + f (m + 1) * g (r + 1)
 
+/-- The recurrence of `secondOrderBiSeq p a b`, read one step earlier:
+`X (t + 1) = p * X t + X (t - 1)` for every integer `t`. -/
+private theorem secondOrderBiSeq_add_one (p a b t : ℤ) :
+    secondOrderBiSeq p a b (t + 1) =
+      p * secondOrderBiSeq p a b t + secondOrderBiSeq p a b (t - 1) := by
+  simpa [show t - 1 + 2 = t + 1 by omega] using secondOrderBiSeq_add_two p a b (t - 1)
+
 private theorem bracket_UU (p m r : ℤ) :
     bracket (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 0 1) m r =
       secondOrderBiSeq p 2 p (m + r) := by
@@ -106,8 +118,7 @@ private theorem bracket_UU (p m r : ℤ) :
     dsimp [bracket]
     have he : k + 2 - 1 = k + 1 := by omega
     rw [he]
-    have h := secondOrderBiSeq_add_two p 0 1 (k - 1)
-    rw [show k - 1 + 2 = k + 1 by omega, sub_add_cancel] at h
+    have h := secondOrderBiSeq_add_one p 0 1 k
     have h0 := secondOrderBiSeq_add_two p 0 1 k
     have h1 := secondOrderBiSeq_add_two p 0 1 (k + 1)
     norm_num only [add_assoc, add_sub_cancel_right] at h0 h1 ⊢
@@ -120,9 +131,7 @@ private theorem bracket_UU (p m r : ℤ) :
     have hn : secondOrderBiSeq p 0 1 (-1) = 1 :=
       by simpa using (secondOrderBiSeq_small p 0 1).2.2.2
     rw [hn, one_mul, one_mul, companion]
-    have h := secondOrderBiSeq_add_two p 0 1 (r - 1)
-    rw [show r - 1 + 2 = r + 1 by omega, sub_add_cancel] at h
-    linear_combination -h
+    linear_combination -secondOrderBiSeq_add_one p 0 1 r
   · dsimp [bracket]
     simp only [zero_mul, zero_add]
     rw [companion]
@@ -177,10 +186,9 @@ private theorem two_step_average (p a b t : ℤ) :
     secondOrderBiSeq p a b (t - 2) + 2 * secondOrderBiSeq p a b t +
       secondOrderBiSeq p a b (t + 2) = (p ^ 2 + 4) * secondOrderBiSeq p a b t := by
   have h0 := secondOrderBiSeq_add_two p a b (t - 2)
-  have h1 := secondOrderBiSeq_add_two p a b (t - 1)
+  have h1 := secondOrderBiSeq_add_one p a b t
   have h2 := secondOrderBiSeq_add_two p a b t
   rw [sub_add_cancel, show t - 2 + 1 = t - 1 by omega] at h0
-  rw [show t - 1 + 2 = t + 1 by omega, sub_add_cancel] at h1
   linear_combination h2 + p * h1 - h0
 
 private theorem central_scale (n : ℕ) (f : ℤ → ℤ) (c x : ℤ) :
@@ -233,6 +241,16 @@ private theorem central_interval (n : ℕ) (f : ℤ → ℤ) :
     have he : (((n : ℤ) + k).toNat : ℤ) - n + 0 = k := by omega
     rw [he]
 
+/-- Two-step averaging scales `k ↦ c * secondOrderBiSeq p a b (2 * k + s)` by `p ^ 2 + 4`:
+its `average` at `x` is `(p ^ 2 + 4) * (c * secondOrderBiSeq p a b (2 * x + s))`. -/
+private theorem average_two_mul (p a b c s x : ℤ) :
+    average (fun k => c * secondOrderBiSeq p a b (2 * k + s)) x =
+      (p ^ 2 + 4) * (c * secondOrderBiSeq p a b (2 * x + s)) := by
+  dsimp [average]
+  rw [show 2 * (x - 1) + s = 2 * x + s - 2 by ring,
+    show 2 * (x + 1) + s = 2 * x + s + 2 by ring]
+  linear_combination c * two_step_average p a b (2 * x + s)
+
 private theorem product_sum (p a b c : ℤ) (f g : ℤ → ℤ)
     (hb : ∀ m r, bracket f g m r = c * secondOrderBiSeq p a b (m + r))
     (n : ℕ) (hn : 0 < n) (m r : ℤ) :
@@ -251,16 +269,130 @@ private theorem product_sum (p a b c : ℤ) (f g : ℤ → ℤ)
       ring
     · congr 2
       ring
-  have hg (x : ℤ) :
-      average (fun k => c * secondOrderBiSeq p a b (2 * k + (m + r))) x =
-        (p ^ 2 + 4) * (c * secondOrderBiSeq p a b (2 * x + (m + r))) := by
-    dsimp [average]
-    rw [show 2 * (x - 1) + (m + r) = (2 * x + (m + r)) - 2 by ring,
-      show 2 * (x + 1) + (m + r) = (2 * x + (m + r)) + 2 by ring]
-    linear_combination c * two_step_average p a b (2 * x + (m + r))
   simpa using central_of_average (p ^ 2 + 4)
     (fun k => f (k + m) * g (k + r))
-    (fun k => c * secondOrderBiSeq p a b (2 * k + (m + r))) hf hg n hn 0
+    (fun k => c * secondOrderBiSeq p a b (2 * k + (m + r))) hf
+    (average_two_mul p a b c (m + r)) n hn 0
+
+-- The first moment of a binomial sum is a single shifted sum of one smaller degree.
+private theorem binomial_moment (N : ℕ) (f : ℤ → ℤ) (x : ℤ) :
+    (∑ k ∈ range (N + 2), ((N + 1).choose k : ℤ) * (k : ℤ) * f (k + x)) =
+      (N + 1 : ℤ) * ∑ k ∈ range (N + 1), (N.choose k : ℤ) * f (k + (x + 1)) := by
+  rw [sum_range_succ', mul_sum]
+  simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero]
+  refine sum_congr rfl fun k _ => ?_
+  have h : ((N + 1).choose (k + 1) : ℤ) * ((k : ℤ) + 1) =
+      (N + 1 : ℤ) * (N.choose k : ℤ) := by
+    exact_mod_cast (Nat.add_one_mul_choose_eq N k).symm
+  rw [Nat.cast_add, Nat.cast_one, h, mul_assoc, add_assoc, add_comm 1 x]
+
+private theorem central_moment_succ (n : ℕ) (f : ℤ → ℤ) :
+    central (n + 1) (fun k => k * f k) 0 =
+      (n + 1 : ℤ) * central n (fun k => f (k + 1) - f (k - 1)) 0 := by
+  let x : ℤ := -(n : ℤ) - 1
+  let B (N : ℕ) (y : ℤ) := ∑ k ∈ range (N + 1), (N.choose k : ℤ) * f (k + y)
+  have hPascal (N : ℕ) (y : ℤ) : B (N + 1) y = B N y + B N (y + 1) :=
+    binomial_step N f y
+  have hsize : 2 * (n + 1) = 2 * n + 1 + 1 := by omega
+  have hx (k : ℕ) : (k : ℤ) - ((n : ℤ) + 1) = k + x := by dsimp [x]; ring
+  have hweight : central (n + 1) (fun k => k * f k) 0 =
+      (n + 1 : ℤ) * (2 * B (2 * n + 1) (x + 1) - B (2 * n + 1 + 1) x) := by
+    unfold central
+    rw [hsize]
+    simp only [Nat.cast_add, Nat.cast_one, add_zero, hx]
+    calc
+      _ = (∑ k ∈ range (2 * n + 1 + 2), ((2 * n + 1 + 1).choose k : ℤ) * (k : ℤ) *
+            f (k + x)) - (n + 1 : ℤ) * B (2 * n + 1 + 1) x := by
+        dsimp only [B]
+        rw [mul_sum, ← sum_sub_distrib]
+        refine sum_congr rfl fun k _ => ?_
+        simp only [show (k : ℤ) + x = k - (n + 1 : ℤ) by dsimp [x]; ring]
+        ring
+      _ = _ := by rw [binomial_moment]; push_cast; ring
+  rw [hweight, hPascal (2 * n + 1) x, hPascal (2 * n) x, hPascal (2 * n) (x + 1)]
+  have hplus (k : ℕ) : (k : ℤ) - n + 1 = k + (x + 1 + 1) := by dsimp [x]; ring
+  have hminus (k : ℕ) : (k : ℤ) - n - 1 = k + x := by dsimp [x]; ring
+  have hcentral : central n (fun k => f (k + 1) - f (k - 1)) 0 =
+      B (2 * n) (x + 1 + 1) - B (2 * n) x := by
+    unfold central
+    simp only [add_zero, mul_sub, sum_sub_distrib, hplus, hminus]
+    rfl
+  rw [hcentral]
+  ring
+
+private def productDifference (f g : ℤ → ℤ) (m r : ℤ) : ℤ :=
+  f (m + 1) * g (r + 1) - f (m - 1) * g (r - 1)
+
+private theorem productDifference_UU (p m r : ℤ) :
+    productDifference (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 0 1) m r =
+      p * secondOrderBiSeq p 0 1 (m + r) := by
+  apply recurrence_eq p _ _ _ _ _ _ m
+  · intro k
+    dsimp [productDifference]
+    have hminus := secondOrderBiSeq_add_one p 0 1 k
+    have hplus := secondOrderBiSeq_add_two p 0 1 (k + 1)
+    rw [add_assoc k 1 1, one_add_one_eq_two] at hplus
+    rw [show k + 2 - 1 = k + 1 by omega, add_sub_cancel_right,
+      add_right_comm k 2 1, add_assoc k 1 1, one_add_one_eq_two]
+    linear_combination secondOrderBiSeq p 0 1 (r + 1) * hplus -
+      secondOrderBiSeq p 0 1 (r - 1) * hminus
+  · intro k
+    rw [add_right_comm k 2 r, add_right_comm k 1 r,
+      secondOrderBiSeq_add_two p 0 1 (k + r)]
+    ring
+  · obtain ⟨h0, h1, h2, hm1⟩ := secondOrderBiSeq_small p 0 1
+    simp only [productDifference, zero_add, zero_sub, h1] at ⊢
+    rw [hm1]
+    simp only [one_mul, mul_zero, sub_zero]
+    linear_combination secondOrderBiSeq_add_one p 0 1 r
+  · obtain ⟨h0, h1, h2, hm1⟩ := secondOrderBiSeq_small p 0 1
+    simp only [productDifference, one_add_one_eq_two, sub_self, h0, h2, zero_mul, sub_zero,
+      mul_one, add_zero, add_comm 1 r]
+
+private theorem productDifference_UV (p m r : ℤ) :
+    productDifference (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 2 p) m r =
+      p * secondOrderBiSeq p 2 p (m + r) := by
+  calc
+    _ = 2 * productDifference (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 0 1) m (r + 1) -
+        p * productDifference (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 0 1) m r := by
+      simp only [productDifference, companion, add_sub_cancel_right, sub_add_cancel]
+      ring
+    _ = _ := by simp only [productDifference_UU, companion, add_assoc]; ring
+
+private theorem productDifference_VV (p m r : ℤ) :
+    productDifference (secondOrderBiSeq p 2 p) (secondOrderBiSeq p 2 p) m r =
+      p * (p ^ 2 + 4) * secondOrderBiSeq p 0 1 (m + r) := by
+  calc
+    _ = 2 * productDifference (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 2 p) (m + 1) r -
+        p * productDifference (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 2 p) m r := by
+      simp only [productDifference, companion, add_sub_cancel_right, sub_add_cancel]
+      ring
+    _ = _ := by
+      rw [productDifference_UV, productDifference_UV, add_right_comm m 1 r]
+      linear_combination p * companion_twice p (m + r)
+
+private theorem weighted_product_sum (p a b c : ℤ) (f g : ℤ → ℤ)
+    (hprod : ∀ m r, productDifference f g m r = c * secondOrderBiSeq p a b (m + r))
+    (n : ℕ) (hn : 0 < n) (m r : ℤ) :
+    (∑ k ∈ Icc (-(n : ℤ)) n, ((2 * n).choose (n + k).toNat : ℤ) *
+      f (k + m) * g (k + r) * k) =
+      n * c * (p ^ 2 + 4) ^ (n - 1) * secondOrderBiSeq p a b (m + r) := by
+  have hleft (k : ℤ) : ((2 * n).choose (n + k).toNat : ℤ) * f (k + m) * g (k + r) * k =
+      ((2 * n).choose (n + k).toNat : ℤ) * (k * (f (k + m) * g (k + r))) := by ring
+  simp only [hleft]
+  rw [central_interval]
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  rw [central_moment_succ]
+  have hdiff (k : ℤ) : f (k + 1 + m) * g (k + 1 + r) - f (k - 1 + m) * g (k - 1 + r) =
+      c * secondOrderBiSeq p a b (2 * k + (m + r)) := by
+    rw [add_right_comm k 1 m, add_right_comm k 1 r,
+      show k - 1 + m = k + m - 1 by ring, show k - 1 + r = k + r - 1 by ring]
+    change productDifference f g (k + m) (k + r) = _
+    rw [hprod, show k + m + (k + r) = 2 * k + (m + r) by ring]
+  simp only [hdiff]
+  rw [central_eigen _ _ (average_two_mul p a b c (m + r))]
+  simp only [mul_zero, zero_add, Nat.succ_sub_one, Nat.cast_succ]
+  ring
 
 @[expose] public section
 
@@ -302,6 +434,45 @@ public theorem secondOrderBiSeq_sum_central_choose_mul (p : ℤ) (n : ℕ) (hn :
       (secondOrderBiSeq p 2 p) (bracket_UV p) n hn m r
   · simpa only [hpow] using product_sum p 0 1 (p ^ 2 + 4) (secondOrderBiSeq p 2 p)
       (secondOrderBiSeq p 0 1) (bracket_VU p) n hn m r
+
+/-- **Weighted two-sided binomial sums of products of Lucas sequences.** Let $p$ be an integer,
+let $U$ and $V$ be the two-sided second-order sequences for $p$ with $U_0 = 0$, $U_1 = 1$,
+$V_0 = 2$ and $V_1 = p$, both satisfying $X_{j+1} = p X_j + X_{j-1}$ for every integer $j$, and
+put $\Delta = p^2 + 4$. Then for every natural number $n > 0$ and all integers $m$ and $r$,
+$$\sum_{k=-n}^{n} k \binom{2n}{n+k} U_{k+m} U_{k+r} = n p \Delta^{n-1} U_{m+r},$$
+$$\sum_{k=-n}^{n} k \binom{2n}{n+k} V_{k+m} V_{k+r} = n p \Delta^{n} U_{m+r},$$
+$$\sum_{k=-n}^{n} k \binom{2n}{n+k} U_{k+m} V_{k+r} = n p \Delta^{n-1} V_{m+r},$$
+$$\sum_{k=-n}^{n} k \binom{2n}{n+k} V_{k+m} U_{k+r} = n p \Delta^{n-1} V_{m+r}.$$
+
+Source: John M. Campbell and Emrah Kılıç, *Binomial Sums Involving Second-Order Linearly Recurrent
+Sequences*, The Fibonacci Quarterly 62 (2024), Article 62-1/campbell10202023, Proposition 3.3. -/
+public theorem secondOrderBiSeq_sum_central_choose_mul_weighted (p : ℤ) (n : ℕ)
+    (hn : 0 < n) (m r : ℤ) :
+    (∑ k ∈ Finset.Icc (-(n : ℤ)) n, ((2 * n).choose (n + k).toNat : ℤ) *
+        secondOrderBiSeq p 0 1 (k + m) * secondOrderBiSeq p 0 1 (k + r) * k =
+      n * p * (p ^ 2 + 4) ^ (n - 1) * secondOrderBiSeq p 0 1 (m + r)) ∧
+    (∑ k ∈ Finset.Icc (-(n : ℤ)) n, ((2 * n).choose (n + k).toNat : ℤ) *
+        secondOrderBiSeq p 2 p (k + m) * secondOrderBiSeq p 2 p (k + r) * k =
+      n * p * (p ^ 2 + 4) ^ n * secondOrderBiSeq p 0 1 (m + r)) ∧
+    (∑ k ∈ Finset.Icc (-(n : ℤ)) n, ((2 * n).choose (n + k).toNat : ℤ) *
+        secondOrderBiSeq p 0 1 (k + m) * secondOrderBiSeq p 2 p (k + r) * k =
+      n * p * (p ^ 2 + 4) ^ (n - 1) * secondOrderBiSeq p 2 p (m + r)) ∧
+    ∑ k ∈ Finset.Icc (-(n : ℤ)) n, ((2 * n).choose (n + k).toNat : ℤ) *
+        secondOrderBiSeq p 2 p (k + m) * secondOrderBiSeq p 0 1 (k + r) * k =
+      n * p * (p ^ 2 + 4) ^ (n - 1) * secondOrderBiSeq p 2 p (m + r) := by
+  have h₁ := weighted_product_sum p 0 1 p _ _ (productDifference_UU p) n hn m r
+  have h₂ := weighted_product_sum p 0 1 (p * (p ^ 2 + 4)) _ _
+    (productDifference_VV p) n hn m r
+  have h₃ := weighted_product_sum p 2 p p _ _ (productDifference_UV p) n hn m r
+  have h₄ := weighted_product_sum p 2 p p (secondOrderBiSeq p 2 p) (secondOrderBiSeq p 0 1)
+    (fun i j => by
+      have h := productDifference_UV p j i
+      simpa only [productDifference, mul_comm (secondOrderBiSeq p 0 1 _), add_comm j i] using h)
+    n hn m r
+  refine ⟨h₁, h₂.trans ?_, h₃, h₄⟩
+  have hpow : (p ^ 2 + 4) * (p ^ 2 + 4) ^ (n - 1) = (p ^ 2 + 4) ^ n := by
+    rw [mul_comm, ← pow_succ, show n - 1 + 1 = n by omega]
+  linear_combination (n : ℤ) * p * secondOrderBiSeq p 0 1 (m + r) * hpow
 
 end
 

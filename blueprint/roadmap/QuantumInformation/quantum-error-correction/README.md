@@ -12,7 +12,7 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Distance of a quantum code](distance-of-a-quantum-code/README.md)
 - [Bounds on quantum codes](bounds-on-quantum-codes/README.md)
 - [CSS codes](css-codes/README.md)
-- [Dimension of a stabilizer code](finrank-stabilizer-code.md)
+- [Stabilizer codes](stabilizer-codes/README.md)
 - [Stabilizer formalism](stabilizer-formalism/README.md)
 - [Clifford group](clifford-group/README.md)
 - [Topological codes](topological-codes/README.md)
@@ -26,3 +26,4 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Stabilizer codes: correctability criterion and distance](stabilizer-codes-correctability-criterion-and-distance.md)
 - [Asymptotically Good Quantum LDPC Codes and Quantum Tanner Codes](asymptotically-good-quantum-ldpc-codes/README.md)
 - [Homological Quantum LDPC Codes and the Square-Root Distance Barrier](homological-quantum-ldpc-codes/README.md)
+- [Decoding and thresholds for surface and LDPC codes](decoding-and-thresholds-for-surface-and-ldpc-codes/README.md)
