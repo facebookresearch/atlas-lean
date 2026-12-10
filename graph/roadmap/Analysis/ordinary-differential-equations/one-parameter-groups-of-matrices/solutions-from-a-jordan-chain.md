@@ -1,12 +1,12 @@
 # Solutions of a constant linear system from a Jordan chain
 
-Let $v_1,\ldots,v_k$ be a chain of generalized eigenvectors of the constant square matrix $A$ at the eigenvalue $\lambda$, ordered with the eigenvector first. For each $j=1,\ldots,k$, define the vector-valued function of real time
+For $K=\mathbb R$ or $K=\mathbb C$, let $A$ be a constant $n\times n$ matrix over $K$ and let $v_1,\ldots,v_k\in K^n$ be a Jordan chain at $\lambda\in K$, with the eigenvector first. For each $j=1,\ldots,k$, define the vector-valued function of real time
 
 $$
 x_j(t)=e^{\lambda t}\sum_{r=0}^{j-1}\frac{t^r}{r!}\,v_{j-r}.
 $$
 
-Here $0!=1$ and $r!=1\cdot2\cdots r$ for $r\geq1$. The $k$ functions are linearly independent solutions of $x'=Ax$, with independence taken over the scalar field of the vectors.
+Here $0!=1$ and $r!=1\cdot2\cdots r$ for $r\geq1$. The $k$ functions are linearly independent solutions of $x'=Ax$, with independence taken over $K$.
 
 ## Depends on
 

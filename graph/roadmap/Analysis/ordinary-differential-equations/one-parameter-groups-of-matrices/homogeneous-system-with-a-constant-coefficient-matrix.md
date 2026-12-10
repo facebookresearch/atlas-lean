@@ -1,6 +1,6 @@
 # Homogeneous first-order system with constant matrix coefficients
 
-Let $A=(a_{ij})$ be a fixed $n\times n$ matrix with real or complex entries. A homogeneous linear system with coefficient matrix $A$ is the equation $x'=Ax$ for a column $x(t)$ depending on a real variable $t$. A solution on a time interval is a differentiable vector-valued function satisfying, in each coordinate,
+Fix $K=\mathbb R$ or $K=\mathbb C$ and an $n\times n$ matrix $A=(a_{ij})$ over $K$ independent of time. The homogeneous first-order system with coefficient matrix $A$ is $x'=Ax$: for the unknown differentiable column $x(t)\in K^n$, its equations on the time interval are
 
 $$
 x_i'(t)=\sum_{j=1}^n a_{ij}x_j(t).
@@ -9,6 +9,7 @@ $$
 ## Depends on
 
 - [Complex Square Matrix](../../not-yet-classified/crouzeix-constant/complex-square-matrix.md)
+- [Matrix Operator](../linear-systems-and-fundamental-matrices/matrix-operator.md): the action of a real coefficient matrix on column vectors.
 - [Linear map](../../../Algebra/modules/linear-map.md): the fixed map $x\mapsto Ax$.
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): differentiation of the state with respect to time.
 
