@@ -1,0 +1,35 @@
+# Transfer function of an undamped oscillator
+
+Let $\omega>0$ be the natural angular frequency of an undamped oscillator. For input $f$ and displacement $x$, take
+
+$$
+x''+\omega^2 x=f,\qquad x(0)=x'(0)=0.
+$$
+
+Its transfer function is
+
+$$
+H(s)=\frac{1}{s^2+\omega^2}.
+$$
+
+Thus at real $s$ in the domain of the transformed equation, the one-sided Laplace transforms $X$ of $x$ and $F$ of $f$ satisfy $X(s)=H(s)F(s)$.
+
+## Depends on
+
+- [Transfer function of a scalar constant-coefficient ODE](transfer-function-of-a-scalar-ode.md)
+- [Mass–spring–damper as a damped harmonic oscillator](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/mass-spring-damper.md)
+- [Natural angular frequency of the forced-oscillator convention](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/atlas-natural-frequency.md)
+- [Initial position and velocity on the one-dimensional line](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/initial-conditions.md)
+- [The one-sided Laplace transform](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace.md)
+
+## Proof depends on
+
+- [Laplace transform of a derivative](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md)
+
+## Expansion
+
+Attach the second-derivative transform with its two initial terms (Lebl, §6.2.1, Table 6.2, p. 300) and transform linearity (Theorem 6.1.1, p. 295).
+
+## Sources
+
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.11 (May 18, 2026), §§2.4.1–2.4.2, pp. 96, 98 (positive mass and stiffness, natural angular frequency); §6.2.4, Example 6.2.3, p. 304 (transfer function), using §6.2.1, Table 6.2, p. 300.
