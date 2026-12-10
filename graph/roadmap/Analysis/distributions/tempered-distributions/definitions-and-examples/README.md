@@ -4,7 +4,7 @@ A tempered distribution on $\mathbb R^n$ is a continuous linear functional $T\co
 
 ## Idea
 
-Testing against Schwartz functions, which decay faster than any polynomial together with all their derivatives, lets one integrate against functions of polynomial growth. Point evaluation gives a distribution without integrating against a function. In two dimensions, subtracting the test function’s value at the origin inside the unit disk makes the finite-part integral converge. For a related one-dimensional example with real-valued tests, see [Existence of the Cauchy principal value of $\varphi(x)/x$](../../cauchy-principal-value-exists.md). The [Schwartz space](../../schwartz-space/README.md) topic explains why the test-function space is complete.
+Testing against Schwartz functions, which decay faster than any polynomial together with all their derivatives, lets one integrate against locally integrable functions of polynomial growth at infinity. Point evaluation gives a distribution without integrating against a function. In two dimensions, subtracting the test function’s value at the origin inside the unit disk makes the finite-part integral converge. For a related one-dimensional example with real-valued tests, see [Existence of the Cauchy principal value of $\varphi(x)/x$](../../cauchy-principal-value-exists.md). The [Schwartz space](../../schwartz-space/README.md) topic explains why the test-function space is complete.
 
 ## Statements
 
