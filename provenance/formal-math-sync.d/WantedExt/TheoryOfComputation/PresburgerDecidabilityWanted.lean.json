@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee0fb22e6d0f1530dd98b4591ff241ff4d367ba778381fe6905d714e962f7d6b", "rationale": "The definitions the other wanted entries use moved to CSLibExt/Logics/FirstOrder/PresburgerLanguage.lean, a proved library module, with the same names, statements and docstrings; this module now imports them from there.", "upstream_sha256": "0c1d4dd8cf9f95e989bd794af8b3c996bdc8bab1da9cf06d8962ea070bedc3f7"}
+  ]
+}
