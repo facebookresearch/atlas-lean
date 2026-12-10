@@ -1,10 +1,16 @@
 # Completeness of refinement mappings
 
-Let $S_1$ and $S_2$ be specifications in the sense of Abadi and Lamport, with $S_1$ [machine closed](machine-closure-and-internal-continuity.md) and $S_2$ internally continuous and finitely invisibly nondeterministic. If $S_1$ implements $S_2$, then there are a specification $S_1^h$ obtained from $S_1$ by [adding a history variable](adding-a-history-variable.md), a specification $S_1^{hp}$ obtained from $S_1^h$ by [adding a prophecy variable](adding-a-prophecy-variable.md), and a [refinement mapping](../../refinement/refinement-mappings-prove-implementation.md) from $S_1^{hp}$ to $S_2$. Each hypothesis is needed for these definitions, in which a prophecy variable must satisfy the finiteness condition P6: the source gives specifications violating one of them for which no such auxiliary variables and refinement mapping exist.
+Let $S_1$ and $S_2$ be specifications in the sense of Abadi and Lamport, with $S_1$ [machine closed](machine-closed-specification.md) and $S_2$ internally continuous and finitely invisibly nondeterministic. If $S_1$ implements $S_2$, then there are a specification $S_1^h$ obtained from $S_1$ by [adding a history variable](adding-a-history-variable.md), a specification $S_1^{hp}$ obtained from $S_1^h$ by [adding a prophecy variable](adding-a-prophecy-variable.md), and a [refinement mapping](../../refinement/refinement-mappings-prove-implementation.md) from $S_1^{hp}$ to $S_2$. Each hypothesis is needed for these definitions, in which a prophecy variable must satisfy the finiteness condition P6: the source gives specifications violating one of them for which no such auxiliary variables and refinement mapping exist.
 
 ## Depends on
 
-- [Machine closure, finite invisible nondeterminism and internal continuity](machine-closure-and-internal-continuity.md)
+- [Machine-closed specification](machine-closed-specification.md)
+- [Finite invisible nondeterminism](finite-invisible-nondeterminism.md)
+- [Internal continuity](internal-continuity.md)
+- [Every safety property has a fin specification](every-safety-property-has-a-fin-specification.md)
+- [Safety specifications are internally continuous](safety-specifications-are-internally-continuous.md)
+- [Each property has a machine-closed specification](each-property-has-a-machine-closed-specification.md)
+- [Fin state machines induce safety properties](fin-state-machines-induce-safety-properties.md)
 - [Adding a history variable](adding-a-history-variable.md)
 - [Adding a prophecy variable](adding-a-prophecy-variable.md)
 - [Refinement mappings prove implementation](../../refinement/refinement-mappings-prove-implementation.md)
