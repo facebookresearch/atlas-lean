@@ -24,6 +24,8 @@ $\limsup_{\delta \to 0^+} \mathbb{E}[\tau_\delta] / \log(1/\delta) \le 1 / I$.
 
 * `MathlibExt.Probability.Statistics.ae_lt_top_of_summable_tail`
 * `MathlibExt.Probability.Statistics.lintegral_lt_top_of_summable_tail`
+* `MathlibExt.Probability.Statistics.eventually_lintegral_div_log_le_of_summable_tail`
+* `MathlibExt.Probability.Statistics.isBoundedUnder_lintegral_div_log_of_summable_tail`
 * `MathlibExt.Probability.Statistics.limsup_lintegral_div_log_le_of_summable_tail`
 
 ## References
@@ -195,6 +197,65 @@ theorem lintegral_lt_top_of_summable_tail (τ : ℝ → Ω → WithTop ℕ) {C I
     els_lintegral_le (P := P) τ hC htail hm (r' := I / 2) (by linarith) (by linarith)
   exact lt_of_le_of_lt (hK δ hδ) ENNReal.ofReal_lt_top
 
+/-- **Eventual bound on the normalized expected stopping time.** Let $P$ be a probability
+measure, $C,I>0$, and $\tau_\delta$ measurable random times valued in $\mathbb N\cup\{\infty\}$
+for $0<\delta<1$. Suppose that, for each $0<r<I$, a nonnegative summable sequence $b_t$ bounds
+$P(\tau_\delta>t)$ for all sufficiently large $t$ and every such $\delta$ satisfying
+$\log(Ct/\delta)<tr$. For each $a>1/I$, the ratio $\mathbb E[\tau_\delta]/\log(1/\delta)$
+is at most $a$ for all sufficiently small positive $\delta$. The expectation is the finite
+lower integral of the random time, read as a real number.
+
+Source: derived here as a technical step behind A. Garivier and E. Kaufmann, *Optimal Best Arm
+Identification with Fixed Confidence*, 29th Annual Conference on Learning Theory,
+PMLR 49:998–1027 (2016), [publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf),
+Appendix D.1 (PDF p. 29); the source does not state this general form. -/
+theorem eventually_lintegral_div_log_le_of_summable_tail (τ : ℝ → Ω → WithTop ℕ) {C I : ℝ}
+    (hC : 0 < C) (hI : 0 < I)
+    (htail : ∀ r, 0 < r → r < I → ∃ b : ℕ → ℝ, (∀ n, 0 ≤ b n) ∧ Summable b ∧
+      ∀ᶠ t : ℕ in atTop, ∀ δ : ℝ, δ ∈ Set.Ioo 0 1 → Real.log (C * t / δ) < (t : ℝ) * r →
+        P.real {ω | (t : WithTop ℕ) < τ δ ω} ≤ b t)
+    (hm : ∀ δ, 0 < δ → δ < 1 → Measurable (τ δ)) {a : ℝ} (ha : I⁻¹ < a) :
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ), (∫⁻ ω, ENat.toENNReal (τ δ ω) ∂P).toReal / Real.log (1 / δ) ≤ a := by
+  have ha0 : 0 < a := (inv_pos.2 hI).trans ha
+  have hainv : a⁻¹ < I := by
+    rwa [inv_lt_comm₀ ha0 hI]
+  have hainv0 : 0 < a⁻¹ := inv_pos.2 ha0
+  have hr'0 : 0 < (a⁻¹ + I) / 2 := by linarith
+  have hr'I : (a⁻¹ + I) / 2 < I := by linarith
+  have hgap : 1 / ((a⁻¹ + I) / 2) < a := by
+    rw [div_lt_iff₀ hr'0]
+    have h1 : a⁻¹ < (a⁻¹ + I) / 2 := by linarith
+    calc (1 : ℝ) = a * a⁻¹ := (mul_inv_cancel₀ ha0.ne').symm
+      _ < a * ((a⁻¹ + I) / 2) := mul_lt_mul_of_pos_left h1 ha0
+  obtain ⟨K, hK0, hK⟩ := els_lintegral_le (P := P) τ hC htail hm hr'0 hr'I
+  have hε0 : 0 < a - 1 / ((a⁻¹ + I) / 2) := by linarith
+  have hsmall : Set.Ioo (0 : ℝ) (min 1 (Real.exp (-(K / (a - 1 / ((a⁻¹ + I) / 2))))))
+      ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (lt_min one_pos (Real.exp_pos _))
+  filter_upwards [hsmall] with δ hδ
+  have hδ0 : 0 < δ := hδ.1
+  have hδ1 : δ < 1 := lt_of_lt_of_le hδ.2 (min_le_left _ _)
+  have hδe : δ < Real.exp (-(K / (a - 1 / ((a⁻¹ + I) / 2)))) :=
+    lt_of_lt_of_le hδ.2 (min_le_right _ _)
+  have hL : K / (a - 1 / ((a⁻¹ + I) / 2)) < Real.log (1 / δ) := by
+    rw [show Real.log (1 / δ) = -Real.log δ by rw [one_div, Real.log_inv]]
+    have := Real.log_lt_log hδ0 hδe
+    rw [Real.log_exp] at this
+    linarith
+  have hLpos : 0 < Real.log (1 / δ) := lt_of_le_of_lt (div_nonneg hK0 hε0.le) hL
+  have hEr : (∫⁻ ω, ENat.toENNReal (τ δ ω) ∂P).toReal
+      ≤ K + Real.log (1 / δ) / ((a⁻¹ + I) / 2) :=
+    ENNReal.toReal_le_of_le_ofReal (add_nonneg hK0 (div_nonneg hLpos.le hr'0.le))
+      (hK δ ⟨hδ0, hδ1⟩)
+  have hK' : K < (a - 1 / ((a⁻¹ + I) / 2)) * Real.log (1 / δ) := by
+    rwa [div_lt_iff₀ hε0, mul_comm] at hL
+  rw [div_le_iff₀ hLpos]
+  calc (∫⁻ ω, ENat.toENNReal (τ δ ω) ∂P).toReal
+      ≤ K + Real.log (1 / δ) / ((a⁻¹ + I) / 2) := hEr
+    _ = K + 1 / ((a⁻¹ + I) / 2) * Real.log (1 / δ) := by ring
+    _ ≤ (a - 1 / ((a⁻¹ + I) / 2)) * Real.log (1 / δ)
+        + 1 / ((a⁻¹ + I) / 2) * Real.log (1 / δ) := by linarith
+    _ = a * Real.log (1 / δ) := by ring
+
 /-- **Expected stopping time of order $\log(1/\delta)$ from summable tails.** Let $P$ be a
 probability measure, let $(\tau_\delta)_{\delta \in \mathbb{R}}$ be random times with values in
 $\mathbb{N} \cup \{\infty\}$, each $\tau_\delta$ with $\delta \in (0, 1)$ measurable, and let
@@ -230,45 +291,29 @@ theorem limsup_lintegral_div_log_le_of_summable_tail (τ : ℝ → Ω → WithTo
     filter_upwards [hmem] with δ hδ
     exact div_nonneg ENNReal.toReal_nonneg (Real.log_nonneg (one_le_one_div hδ.1 hδ.2.le))
   refine le_of_forall_gt_imp_ge_of_dense fun a ha => ?_
-  have ha0 : 0 < a := (inv_pos.2 hI).trans ha
-  have hainv : a⁻¹ < I := by
-    rwa [inv_lt_comm₀ ha0 hI]
-  have hainv0 : 0 < a⁻¹ := inv_pos.2 ha0
-  have hr'0 : 0 < (a⁻¹ + I) / 2 := by linarith
-  have hr'I : (a⁻¹ + I) / 2 < I := by linarith
-  have hgap : 1 / ((a⁻¹ + I) / 2) < a := by
-    rw [div_lt_iff₀ hr'0]
-    have h1 : a⁻¹ < (a⁻¹ + I) / 2 := by linarith
-    calc (1 : ℝ) = a * a⁻¹ := (mul_inv_cancel₀ ha0.ne').symm
-      _ < a * ((a⁻¹ + I) / 2) := mul_lt_mul_of_pos_left h1 ha0
-  obtain ⟨K, hK0, hK⟩ := els_lintegral_le (P := P) τ hC htail hm hr'0 hr'I
-  have hε0 : 0 < a - 1 / ((a⁻¹ + I) / 2) := by linarith
-  have hsmall : Set.Ioo (0 : ℝ) (min 1 (Real.exp (-(K / (a - 1 / ((a⁻¹ + I) / 2))))))
-      ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (lt_min one_pos (Real.exp_pos _))
-  refine limsup_le_of_le hcob ?_
-  filter_upwards [hsmall] with δ hδ
-  have hδ0 : 0 < δ := hδ.1
-  have hδ1 : δ < 1 := lt_of_lt_of_le hδ.2 (min_le_left _ _)
-  have hδe : δ < Real.exp (-(K / (a - 1 / ((a⁻¹ + I) / 2)))) :=
-    lt_of_lt_of_le hδ.2 (min_le_right _ _)
-  have hL : K / (a - 1 / ((a⁻¹ + I) / 2)) < Real.log (1 / δ) := by
-    rw [show Real.log (1 / δ) = -Real.log δ by rw [one_div, Real.log_inv]]
-    have := Real.log_lt_log hδ0 hδe
-    rw [Real.log_exp] at this
-    linarith
-  have hLpos : 0 < Real.log (1 / δ) := lt_of_le_of_lt (div_nonneg hK0 hε0.le) hL
-  have hEr : (∫⁻ ω, ENat.toENNReal (τ δ ω) ∂P).toReal
-      ≤ K + Real.log (1 / δ) / ((a⁻¹ + I) / 2) :=
-    ENNReal.toReal_le_of_le_ofReal (add_nonneg hK0 (div_nonneg hLpos.le hr'0.le))
-      (hK δ ⟨hδ0, hδ1⟩)
-  have hK' : K < (a - 1 / ((a⁻¹ + I) / 2)) * Real.log (1 / δ) := by
-    rwa [div_lt_iff₀ hε0, mul_comm] at hL
-  rw [div_le_iff₀ hLpos]
-  calc (∫⁻ ω, ENat.toENNReal (τ δ ω) ∂P).toReal
-      ≤ K + Real.log (1 / δ) / ((a⁻¹ + I) / 2) := hEr
-    _ = K + 1 / ((a⁻¹ + I) / 2) * Real.log (1 / δ) := by ring
-    _ ≤ (a - 1 / ((a⁻¹ + I) / 2)) * Real.log (1 / δ)
-        + 1 / ((a⁻¹ + I) / 2) * Real.log (1 / δ) := by linarith
-    _ = a * Real.log (1 / δ) := by ring
+  exact limsup_le_of_le hcob
+    (eventually_lintegral_div_log_le_of_summable_tail τ hC hI htail hm ha)
+
+/-- **Boundedness of the normalized expected stopping time.** Let $P$ be a probability measure,
+$C,I>0$, and $\tau_\delta$ measurable random times valued in $\mathbb N\cup\{\infty\}$ for
+$0<\delta<1$. Suppose that for each $0<r<I$ the probabilities $P(\tau_\delta>t)$ have a
+nonnegative summable upper bound in $t$, uniform for all large $t$ and all such $\delta$ with
+$\log(Ct/\delta)<tr$. Then $\mathbb E[\tau_\delta]/\log(1/\delta)$ has a finite real upper bound
+on some interval $0<\delta<\delta_0$.
+
+Source: derived here as a technical step behind A. Garivier and E. Kaufmann, *Optimal Best Arm
+Identification with Fixed Confidence*, 29th Annual Conference on Learning Theory,
+PMLR 49:998–1027 (2016), [publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf),
+Appendix D.1 (PDF p. 29); the source does not state this general form. -/
+theorem isBoundedUnder_lintegral_div_log_of_summable_tail (τ : ℝ → Ω → WithTop ℕ) {C I : ℝ}
+    (hC : 0 < C) (hI : 0 < I)
+    (htail : ∀ r, 0 < r → r < I → ∃ b : ℕ → ℝ, (∀ n, 0 ≤ b n) ∧ Summable b ∧
+      ∀ᶠ t : ℕ in atTop, ∀ δ : ℝ, δ ∈ Set.Ioo 0 1 → Real.log (C * t / δ) < (t : ℝ) * r →
+        P.real {ω | (t : WithTop ℕ) < τ δ ω} ≤ b t)
+    (hm : ∀ δ, 0 < δ → δ < 1 → Measurable (τ δ)) :
+    IsBoundedUnder (· ≤ ·) (𝓝[>] (0 : ℝ))
+      (fun δ : ℝ => (∫⁻ ω, ENat.toENNReal (τ δ ω) ∂P).toReal / Real.log (1 / δ)) :=
+  isBoundedUnder_of_eventually_le
+    (eventually_lintegral_div_log_le_of_summable_tail τ hC hI htail hm (lt_add_one I⁻¹))
 
 end MathlibExt.Probability.Statistics

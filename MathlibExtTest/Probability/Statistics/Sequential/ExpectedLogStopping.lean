@@ -15,7 +15,7 @@ public import MathlibExt.Probability.Statistics.Sequential.ExpectedLogStopping
 
 A fair coin on `Bool` and the random time equal to $1$ on `true` and $3$ on `false`, for every
 $\delta$. Both values have probability $1/2$, and the tail bound $b_t = 1$ for $t < 3$, $b_t = 0$
-for $t \ge 3$ holds at every time $t$ and every $\delta$. The three statements apply with
+for $t \ge 3$ holds at every time $t$ and every $\delta$. The five statements apply with
 $C = I = 1$.
 -/
 
@@ -87,6 +87,18 @@ example : ∫⁻ ω, ENat.toENNReal (elsTestTime (1 / 2) ω) ∂elsTestLaw < ⊤
   lintegral_lt_top_of_summable_tail elsTestTime one_pos one_pos (elsTest_tail 1 1)
     elsTest_measurable ⟨by norm_num, by norm_num⟩
 
+/-- On a sufficiently small right neighbourhood of zero the ratio is at most $3/2$. -/
+example : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+    (∫⁻ ω, ENat.toENNReal (elsTestTime δ ω) ∂elsTestLaw).toReal / Real.log (1 / δ) ≤ 3 / 2 :=
+  eventually_lintegral_div_log_le_of_summable_tail elsTestTime one_pos one_pos (elsTest_tail 1 1)
+    elsTest_measurable (by norm_num)
+
+/-- The normalized expectation of the same fair-coin time has a finite eventual upper bound. -/
+example : IsBoundedUnder (· ≤ ·) (𝓝[>] (0 : ℝ)) (fun δ : ℝ =>
+    (∫⁻ ω, ENat.toENNReal (elsTestTime δ ω) ∂elsTestLaw).toReal / Real.log (1 / δ)) :=
+  isBoundedUnder_lintegral_div_log_of_summable_tail elsTestTime one_pos one_pos (elsTest_tail 1 1)
+    elsTest_measurable
+
 /-- The limit superior bound with $C = I = 1$. -/
 example :
     Filter.limsup (fun δ : ℝ =>
@@ -97,4 +109,6 @@ example :
 
 #print axioms MathlibExt.Probability.Statistics.ae_lt_top_of_summable_tail
 #print axioms MathlibExt.Probability.Statistics.lintegral_lt_top_of_summable_tail
+#print axioms MathlibExt.Probability.Statistics.eventually_lintegral_div_log_le_of_summable_tail
+#print axioms MathlibExt.Probability.Statistics.isBoundedUnder_lintegral_div_log_of_summable_tail
 #print axioms MathlibExt.Probability.Statistics.limsup_lintegral_div_log_le_of_summable_tail
