@@ -2,7 +2,7 @@
 
 A *smooth path* is a continuous map $\gamma : [a, b] \to \mathbb{C}$, for real numbers $a < b$, whose derivative $\gamma'$ exists on $(a, b)$ and has one-sided limits at $a$ and $b$, taken as $\gamma'(a)$ and $\gamma'(b)$, such that $\gamma'$ is continuous and nonzero on $[a, b]$. Its tangent vector at a parameter $t$ is $\gamma'(t)$, viewed as a vector of $\mathbb{R}^2 = \mathbb{C}$.
 
-Let $f : G \to \mathbb{C}$ be [holomorphic](holomorphic-function.md) at $p \in G \subseteq \mathbb{C}$, with $f'(p) \neq 0$. Suppose two smooth paths $\gamma_1$ and $\gamma_2$ meet at $p = \gamma_1(t_1) = \gamma_2(t_2)$ and their tangent vectors there form an angle $\varphi$. On sufficiently small parameter intervals about $t_1$ and $t_2$ within their respective domains, $f \circ \gamma_1$ and $f \circ \gamma_2$ are smooth paths. Their tangent vectors at the meeting point $f(p)$ form the same angle $\varphi$.
+Let $f : G \to \mathbb{C}$ be holomorphic at $p \in G \subseteq \mathbb{C}$, with $f'(p) \neq 0$. Suppose two smooth paths $\gamma_1$ and $\gamma_2$ meet at $p = \gamma_1(t_1) = \gamma_2(t_2)$ and their tangent vectors there form an angle $\varphi$. On sufficiently small parameter intervals about $t_1$ and $t_2$ within their respective domains, $f \circ \gamma_1$ and $f \circ \gamma_2$ are smooth paths. Their tangent vectors at the meeting point $f(p)$ form the same angle $\varphi$.
 
 ## Depends on
 
