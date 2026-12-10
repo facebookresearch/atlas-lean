@@ -6,9 +6,11 @@ cyclic tag systems are the intermediate model in the proof that the [elementary 
 is universal.
 
 - [Tag systems and cyclic tag systems](tag-systems-and-cyclic-tag-systems.md)
+- [Halting of a tag system](halting-of-a-tag-system.md)
 - [Tag systems emulate Turing machines](tag-systems-emulate-turing-machines.md)
 - [Cyclic tag systems emulate tag systems](cyclic-tag-systems-emulate-tag-systems.md)
 - [The halting problem for binary tag systems is undecidable](the-halting-problem-for-binary-tag-systems-is-un.md)
+- [Some tag system with deletion number 2 and appendants of length 1 to 3 has an undecidable halting problem](a-2-tag-system-with-undecidable-halting.md)
 - [Step eq some iff](step-eq-some-iff.md)
 - [Step eq none iff](step-eq-none-iff.md)
 - [Step of deletion eq two](step-of-deletion-eq-two.md)
