@@ -116,7 +116,7 @@ private lemma tensorSingle_d₂ (K : Complex R) (N : ModuleCat.{u} R)
   · by_cases h₂ : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
         (ComplexShape.up ℤ) (a, (ComplexShape.up ℤ).next b) = j
     · rw [HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ _ h₁ _ h₂,
-        HomologicalComplex.single_obj_d, Functor.map_zero, Category.zero_comp, smul_zero]
+        HomologicalComplex.single_obj_d, Functor.map_zero, Limits.zero_comp, smul_zero]
     · rw [HomologicalComplex.mapBifunctor.d₂_eq_zero' _ _ _ _ _ h₁ _ h₂]
   · rw [HomologicalComplex.mapBifunctor.d₂_eq_zero _ _ _ _ _ _ _ h₁]
 
@@ -128,7 +128,7 @@ private lemma tensorSingleDegreeInv_comm (K : Complex R) (N : ModuleCat.{u} R) (
   · simp only [tensorSingleDegreeInv, Category.assoc, HomologicalComplex.mapBifunctor.d_eq,
       Preadditive.comp_add, HomologicalComplex.mapBifunctor.ι_D₁,
       HomologicalComplex.mapBifunctor.ι_D₂, tensorSingle_d₂,
-      Category.comp_zero, add_zero]
+      Limits.comp_zero, add_zero]
     rw [HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ hij _ _ (by simp)]
     dsimp
     simp only [one_smul]
@@ -136,7 +136,7 @@ private lemma tensorSingleDegreeInv_comm (K : Complex R) (N : ModuleCat.{u} R) (
         ((K.d i j ▷ _) ≫ _) = (K.d i j ▷ N) ≫
           ((K.X j ◁ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 N).inv) ≫ _)
     exact whisker_exchange_assoc _ _ _
-  · simp only [HomologicalComplex.shape _ _ _ hij, Category.comp_zero, Category.zero_comp]
+  · simp only [HomologicalComplex.shape _ _ _ hij, Limits.comp_zero, Limits.zero_comp]
 
 /-- The actual tensor total K ⊗ N[0] is isomorphic to the coefficientwise tensor complex.
 The isomorphism is built from its actual degreewise summand maps and differential equations. -/

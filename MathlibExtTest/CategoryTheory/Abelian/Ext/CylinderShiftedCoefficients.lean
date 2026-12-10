@@ -48,7 +48,7 @@ private def zeroXIso : (P R).cochainComplex.X 0 ≅ U R :=
 private lemma regular_d_prev : (P R).cochainComplex.d (-1) 0 = 0 := by
   rw [(P R).cochainComplex_d (-1) 0 1 0 rfl rfl]
   simp only [P, ProjectiveResolution.self, HomologicalComplex.single_obj_d,
-    Category.comp_zero, Category.zero_comp]
+    Limits.comp_zero, Limits.zero_comp]
 
 private lemma regular_d_next : (P R).cochainComplex.d 0 1 = 0 :=
   (CochainComplex.isZero_of_isStrictlyLE (P R).cochainComplex 0 1 (by omega)).eq_of_tgt _ _
@@ -58,7 +58,7 @@ variable {R} {M : C R}
 private def betaCocycle (f : U R ⟶ M) :
     Cocycle (P R).cochainComplex ((singleFunctor (C R) 1).obj M) 1 :=
   Cocycle.toSingleMk ((zeroXIso R).hom ≫ f) rfl (-1) (by omega)
-    (by rw [regular_d_prev]; exact Category.zero_comp)
+    (by rw [regular_d_prev]; exact Limits.zero_comp)
 
 private def betaClass (f : U R ⟶ M) :
     CohomologyClass (P R).cochainComplex ((singleFunctor (C R) 1).obj M) 1 :=
@@ -69,26 +69,26 @@ private lemma betaClass_eq_zero_iff (f : U R ⟶ M) : betaClass f = 0 ↔ f = 0 
     Cocycle.toSingleMk_mem_coboundaries_iff _ _ _ _ _ 1 rfl, regular_d_next]
   constructor
   · rintro ⟨g, hg⟩
-    rw [Category.zero_comp] at hg
+    rw [Limits.zero_comp] at hg
     apply (cancel_epi (zeroXIso R).hom).mp
-    simpa only [Category.comp_zero] using hg.symm
+    simpa only [Limits.comp_zero] using hg.symm
   · rintro rfl
     refine ⟨0, ?_⟩
-    simp only [Category.zero_comp, Category.comp_zero]
+    simp only [Limits.zero_comp, Limits.comp_zero]
 
 private lemma betaClass_sub (f g : U R ⟶ M) :
     betaClass (f - g) = betaClass f - betaClass g := by
   have h := Cocycle.toSingleMk_sub ((zeroXIso R).hom ≫ f) ((zeroXIso R).hom ≫ g)
     (rfl : (0 : ℤ) + 1 = 1) (-1) (by omega)
-    (by rw [regular_d_prev]; exact Category.zero_comp)
-    (by rw [regular_d_prev]; exact Category.zero_comp)
+    (by rw [regular_d_prev]; exact Limits.zero_comp)
+    (by rw [regular_d_prev]; exact Limits.zero_comp)
   simpa only [betaClass, betaCocycle, Preadditive.comp_sub, CohomologyClass.mk_sub] using
     congrArg CohomologyClass.mk h
 
 private lemma betaClass_neg (f : U R ⟶ M) : betaClass (-f) = -betaClass f := by
   have h := Cocycle.toSingleMk_neg ((zeroXIso R).hom ≫ f)
     (rfl : (0 : ℤ) + 1 = 1) (-1) (by omega)
-    (by rw [regular_d_prev]; exact Category.zero_comp)
+    (by rw [regular_d_prev]; exact Limits.zero_comp)
   simpa only [betaClass, betaCocycle, Preadditive.comp_neg, CohomologyClass.mk_neg] using
     congrArg CohomologyClass.mk h
 
