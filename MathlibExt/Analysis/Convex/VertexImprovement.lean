@@ -68,12 +68,14 @@ private lemma exists_boundary_direction {x : ι → ℝ} (hx : 0 ≤ x) (hL : L 
   exact ⟨-d, by simp [hd], fun i hi => by simp [hoff i hi], by simpa using hflat,
     i, neg_lt_zero.mpr ((hneg i).lt_of_ne hi.symm)⟩
 
-/-- **Improvement by deleting a coordinate.** Consider $Lx=b$ with $x\ge 0$ and finitely
-many coordinates. If $c$ is bounded above on this feasible set and a feasible $x$ is not
-extreme, some feasible $y$ has $c(y)\ge c(x)$ and support strictly contained in that of $x$.
+/-- **Improvement by deleting a coordinate.** Let $I$ be finite and $E$ a real vector space.
+Let $L:\mathbb R^I\to E$ and $c:\mathbb R^I\to\mathbb R$ be linear. For $b\in E$, write
+$F=\{z\in\mathbb R^I : z\ge0,\ Lz=b\}$. Suppose $c$ is bounded above on $F$.
+For every nonextreme point $x$ of $F$, some $y\in F$ has $c(y)\ge c(x)$ and support strictly
+contained in the support of $x$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, Appendix A, proof of Lemma A.2.11, pp. 340–341;
+authors' version of December 13, 2016, Appendix A, proof of Lemma A.2.11, p. 340;
 proved here with a linear map for the equality constraints. -/
 theorem exists_improvement_ssubset_support {x : ι → ℝ} (hx : 0 ≤ x) (hL : L x = b)
     (hb : BddAbove (c '' {y | 0 ≤ y ∧ L y = b}))
@@ -107,14 +109,16 @@ theorem exists_improvement_ssubset_support {x : ι → ℝ} (hx : 0 ≤ x) (hL :
     linarith
   · exact add_nonneg (hx i) (mul_nonneg ht (le_of_not_gt hi))
 
-/-- **A dominating vertex on the starting support.** With finitely many variables, suppose
-$c$ is bounded above on the nonnegative solutions of $Lx=b$. Every feasible start $x$ admits
-an extreme feasible point $y$ with $c(x)\le c(y)$ and no nonzero coordinate outside the
-support of $x$. Equality of objective values is allowed.
+/-- **A dominating vertex on the starting support.** Let $I$ be finite and $E$ a real vector space.
+Let $L:\mathbb R^I\to E$ and $c:\mathbb R^I\to\mathbb R$ be linear. For $b\in E$, write
+$F=\{z\in\mathbb R^I : z\ge0,\ Lz=b\}$. Suppose $c$ is bounded above on $F$.
+For every $x\in F$, there is an extreme point $y$ of $F$ with $c(y)\ge c(x)$ and support
+contained in the support of $x$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, Appendix A, Lemma A.2.11, pp. 340–341. Support
-containment records the additional conclusion of the proof. -/
+authors' version of December 13, 2016, Appendix A, Lemma A.2.11, p. 340; proved here with a
+linear map for the equality constraints. Support containment records the additional conclusion
+of the proof. -/
 theorem exists_extremePoint_improvement_subset_support {x : ι → ℝ} (hx : 0 ≤ x) (hL : L x = b)
     (hb : BddAbove (c '' {y | 0 ≤ y ∧ L y = b})) :
     ∃ y ∈ extremePoints ℝ {w | 0 ≤ w ∧ L w = b}, c x ≤ c y ∧ support y ⊆ support x := by
