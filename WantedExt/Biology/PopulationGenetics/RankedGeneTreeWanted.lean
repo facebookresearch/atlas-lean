@@ -68,7 +68,7 @@ identifies the ordered waiting-time integral, including final survival, with the
 
 $$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
 
-The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one. -/
+$m=0$ gives ordinary survival, with denominator one. -/
 theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2
@@ -114,10 +114,10 @@ theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k �
       ((topology G).filter fun B => a ∈ B ∧ 1 < B.card).card = k) →
     A * (2 ^ k) ^ d < (rankings (2 ^ k) (topology G)).card
 
-/-- Output-sensitive version of the polynomial-rankings consequence. Given one ordering as
-a presentation of the unranked topology, a single program computes its unranked probability
-in `O(R n^5)` operations, including enumeration, where `R` is the actual number of rankings.
-No bound polynomial in `n` alone is asserted for unrestricted unranked trees. -/
+/-- Output-sensitive version of the polynomial-rankings consequence. For a dated tree on $n \ge 2$
+leaves, given one ordering as a presentation of the unranked topology, a single program computes
+its unranked probability in $O(R n^5)$ operations, including enumeration, where $R$ is the actual
+number of rankings. No bound polynomial in $n$ alone is asserted for unrestricted unranked trees. -/
 theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =

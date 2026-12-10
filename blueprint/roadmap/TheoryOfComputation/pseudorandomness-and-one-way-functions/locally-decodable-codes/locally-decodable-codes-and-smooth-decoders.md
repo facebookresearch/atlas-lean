@@ -1,11 +1,6 @@
 # Locally decodable codes and smooth decoders
 
-Let $C : \{0,1\}^k \to \Gamma^n$ be a code over a finite alphabet. A *$(q, \delta, \varepsilon)$-local decoder* is a randomized oracle algorithm $D$ that, on input $i \in [k]$ and oracle access to a word $w \in \Gamma^n$, makes at most $q$ queries and satisfies $\Pr[D^w(i) = x_i] \ge \frac12 + \varepsilon$ for every message $x$, every $i$ and every $w$ within Hamming distance $\delta n$ of $C(x)$. $C$ is a *$(q, \delta, \varepsilon)$-LDC* if such a decoder exists. A decoder is *$(q, c, \varepsilon)$-smooth* if on every input $i$ each position $j \in [n]$ is queried with expected number of reads at most $c/n$, and on the codeword $C(x)$ itself it outputs $x_i$ with probability at least $\frac12 + \varepsilon$. The Hadamard code is a $(2, \delta, \frac12 - 2\delta)$-LDC.
-
-## Depends on
-
-- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/hadamard-code-local-decoding.md)
-- [Linear code](../../../InformationTheory/error-correcting-codes/linear-codes/linear-code.md)
+Let $\Gamma$ be a nonempty finite alphabet, let $k$ and $q$ be natural numbers, $n > 0$, $0 \le \delta \le 1$, $c \ge 0$ and $\varepsilon \le \frac12$, and let $C : \{0,1\}^k \to \Gamma^n$ be a code. A *$(q, \delta, \varepsilon)$-local decoder* is a randomized oracle algorithm $D$ that, on input $i \in [k]$ and oracle access to a word $w \in \Gamma^n$, makes at most $q$ queries on every oracle word and satisfies $\Pr[D^w(i) = x_i] \ge \frac12 + \varepsilon$ for every message $x$, every $i$ and every $w$ within Hamming distance $\delta n$ of $C(x)$. $C$ is a *$(q, \delta, \varepsilon)$-LDC* if such a decoder exists. A decoder is *$(q, c, \varepsilon)$-smooth* if it makes at most $q$ queries on every oracle word, if for every input $i$, every oracle word $w \in \Gamma^n$ and every position $j \in [n]$ the expected number of reads of $j$ (repeated reads counted) is at most $c/n$, and if on the codeword $C(x)$ itself it outputs $x_i$ with probability at least $\frac12 + \varepsilon$ for every $x$ and $i$. For every $0 \le \delta \le 1$, the Hadamard code, with length $n = 2^k$, its positions in a fixed order and its two symbols matched with those of a two-letter $\Gamma$ by any bijection, is a $(2, \delta, \frac12 - 2\delta)$-LDC.
 
 ## Sources
 
