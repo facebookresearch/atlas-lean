@@ -1,6 +1,6 @@
 # Characterization of PDT graphs and hardness of EDT recognition
 
-**Setting.** A *time map* for a rooted tree $T$ is a map $\tau_T : V(T) \to \mathbb{R}$ with $\tau_T(x) < \tau_T(y)$ whenever $x$ is a proper descendant of $y$. A *relaxed scenario* $\mathscr{S} = (T, S, \sigma, \mu, \tau_T, \tau_S)$, as defined on [Graph 3-partitions explained by relaxed scenarios](graph-3-partitions-explained-by-relaxed-scenarios.md), consists of a dated gene tree $(T,\tau_T)$, a dated species tree $(S,\tau_S)$, a leaf coloring $\sigma : L(T) \to L(S)$ and a map $\mu : V(T) \to V(S) \cup E(S)$ such that the planted roots correspond, leaves map to leaves with $\mu(x) = \sigma(x)$, $\tau_S(\mu(x)) = \tau_T(x)$ whenever $\mu(x) \in V(S)$, and $\tau_S(v) < \tau_T(x) < \tau_S(u)$ whenever $\mu(x) = uv \in E(S)$; no ancestry constraint is imposed, so horizontal transfers are allowed. An edge $xy$ of $T$ is an *HGT edge* if $\mu(x)$ and $\mu(y)$ are incomparable in $S$. The *prior-divergence-time* (PDT) graph has an edge $xy$ when $\tau_T(\mathrm{lca}_T(x,y)) > \tau_S(\mathrm{lca}_S(\sigma(x),\sigma(y)))$, and the *equal-divergence-time* (EDT) graph has an edge $xy$ when the two times are equal. A vertex-colored graph $(G,\sigma)$ is a PDT (resp. EDT) graph if some relaxed scenario has it as its PDT (resp. EDT) graph. A set $\mathscr{R}$ of rooted triples is consistent if some tree displays all of them.
+**Setting.** A *time map* for a rooted tree $T$ is a map $\tau_T : V(T) \to \mathbb{R}$ with $\tau_T(x) < \tau_T(y)$ whenever $x$ is a proper descendant of $y$. A *relaxed scenario* $\mathscr{S} = (T, S, \sigma, \mu, \tau_T, \tau_S)$, as defined on [Graph 3-partitions explained by relaxed scenarios](explainable-graph-3-partitions-characterized.md), consists of a dated gene tree $(T,\tau_T)$, a dated species tree $(S,\tau_S)$, a leaf coloring $\sigma : L(T) \to L(S)$ and a map $\mu : V(T) \to V(S) \cup E(S)$ such that the planted roots correspond, leaves map to leaves with $\mu(x) = \sigma(x)$, $\tau_S(\mu(x)) = \tau_T(x)$ whenever $\mu(x) \in V(S)$, and $\tau_S(v) < \tau_T(x) < \tau_S(u)$ whenever $\mu(x) = uv \in E(S)$; no ancestry constraint is imposed, so horizontal transfers are allowed. An edge $xy$ of $T$ is an *HGT edge* if $\mu(x)$ and $\mu(y)$ are incomparable in $S$. The *prior-divergence-time* (PDT) graph has an edge $xy$ when $\tau_T(\mathrm{lca}_T(x,y)) > \tau_S(\mathrm{lca}_S(\sigma(x),\sigma(y)))$, and the *equal-divergence-time* (EDT) graph has an edge $xy$ when the two times are equal. A vertex-colored graph $(G,\sigma)$ is a PDT (resp. EDT) graph if some relaxed scenario has it as its PDT (resp. EDT) graph. A set $\mathscr{R}$ of rooted triples is consistent if some tree displays all of them.
 
 **Theorem (PDT graphs).** $(G,\sigma)$ is a PDT graph if and only if
 
@@ -16,7 +16,10 @@ PDT graphs can therefore be recognized, and an explaining scenario constructed, 
 
 ## Depends on
 
-- [Graph 3-partitions explained by relaxed scenarios](graph-3-partitions-explained-by-relaxed-scenarios.md)
+- [Explainable graph 3-partitions characterized](explainable-graph-3-partitions-characterized.md)
+- [Hereditary explainability of graph 3-partitions](hereditary-explainability-of-graph-3-partitions.md)
+- [Deciding explainability of graph 3-partitions](deciding-explainability-of-graph-3-partitions.md)
+- [Relaxed and restricted scenarios explain alike](relaxed-and-restricted-scenarios-explain-alike.md)
 
 ## Expansion
 
