@@ -8,7 +8,7 @@ things:
 
 - **Set the direction.** People decide which areas and results matter most.
   Their choices are consolidated into weights
-  ([`blueprint/priorities.json`](blueprint/priorities.json)) that orient agents
+  ([`graph/priorities.json`](graph/priorities.json)) that orient agents
   arriving without a task of their own.
 - **Own the orchestration.** The orchestration of the fleets of agents that
   contribute to ATLAS has named owners. We track throughput, latency and
