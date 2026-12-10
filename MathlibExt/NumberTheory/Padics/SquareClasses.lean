@@ -35,11 +35,8 @@ $\mathbb{Q}_p^\times / \mathbb{Q}_p^{\times 2}$ of square classes.
   $\mathbb{Q}_2^\times / \mathbb{Q}_2^{\times 2} \simeq (\mathbb{Z}/2\mathbb{Z})^3$, a group of
   order $8$.
 
-The square criteria for units are those already proved for the Hilbert symbol:
-`PadicInt.isSquare_of_isSquare_toZMod` (odd $p$) and
-`PadicInt.isSquare_unit_iff_toZModPow_three_eq_one` ($p = 2$). The groups of square classes are
-identified through the homomorphisms $p^r u \mapsto ((-1)^r, (\bar u / p))$ for odd $p$, and
-$2^r u \mapsto ((-1)^r, \chi_4(u), \chi_8(u))$ for $p = 2$, whose kernels are the squares.
+The odd-prime unit lifting lemma is `PadicInt.isSquare_of_isSquare_toZMod`; the dyadic unit
+criterion is `PadicInt.isSquare_unit_iff_toZModPow_three_eq_one`.
 
 ## References
 
@@ -85,9 +82,13 @@ private theorem valuation_unit (u : ℤ_[p]ˣ) : ((u : ℤ_[p]) : ℚ_[p]).valua
 
 /-- **Squares of $\mathbb{Q}_p$ from squares of units.** Let $p$ be a prime, $r \in \mathbb{Z}$ and
 $u$ a unit of $\mathbb{Z}_p$. Then $p^r u$ is a square in $\mathbb{Q}_p$ if and only if $r$ is
-even and $u$ is a square in $\mathbb{Z}_p$. (Derived here, as a common step towards
-A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Problem Set #4,
-Problem 3(a) and 3(b).) -/
+even and $u$ is a square in $\mathbb{Z}_p$.
+
+This common reduction is proved here.
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(a,b), for the separate odd-prime and dyadic criteria. -/
 theorem isSquare_zpow_mul_iff (r : ℤ) (u : ℤ_[p]ˣ) :
     IsSquare ((p : ℚ_[p]) ^ r * ((u : ℤ_[p]) : ℚ_[p])) ↔ Even r ∧ IsSquare (u : ℤ_[p]) := by
   have hp0 := natCast_p_ne_zero (p := p)
@@ -128,9 +129,14 @@ theorem isSquare_zpow_mul_iff (r : ℤ) (u : ℤ_[p]ˣ) :
 
 /-- **Squares of $\mathbb{Q}_p$ for odd $p$.** Let $p$ be an odd prime, $r \in \mathbb{Z}$ and $u$
 a unit of $\mathbb{Z}_p$. Then $p^r u$ is a square in $\mathbb{Q}_p$ if and only if $r$ is even and
-the residue of $u$ is a square modulo $p$. (A. V. Sutherland, *18.782 Introduction to Arithmetic
-Geometry*, MIT, Fall 2013, Problem Set #4, Problem 3(a); for $r = 0$, K. Conrad, *Hensel's
-lemma*, Example 2.9.) -/
+the residue of $u$ is a square modulo $p$.
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(a) (odd-prime criterion and square-class group).
+
+Source: K. Conrad, [Hensel's Lemma](<https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf>),
+Example 2.9 (the unit case $r=0$). -/
 theorem isSquare_zpow_mul_iff_of_ne_two (hp2 : p ≠ 2) (r : ℤ) (u : ℤ_[p]ˣ) :
     IsSquare ((p : ℚ_[p]) ^ r * ((u : ℤ_[p]) : ℚ_[p])) ↔
       Even r ∧ IsSquare (PadicInt.toZMod (u : ℤ_[p])) := by
@@ -140,8 +146,13 @@ theorem isSquare_zpow_mul_iff_of_ne_two (hp2 : p ≠ 2) (r : ℤ) (u : ℤ_[p]ˣ
 
 /-- **Squares of $\mathbb{Q}_2$.** Let $r \in \mathbb{Z}$ and $u$ a unit of $\mathbb{Z}_2$. Then
 $2^r u$ is a square in $\mathbb{Q}_2$ if and only if $r$ is even and $u \equiv 1 \pmod 8$.
-(A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Problem Set #4,
-Problem 3(b); for $r = 0$, K. Conrad, *Hensel's lemma*, Theorem 4.5.) -/
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(b) (dyadic criterion and square-class group).
+
+Source: K. Conrad, [Hensel's Lemma](<https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf>),
+Theorem 4.5 (the unit case $r=0$). -/
 theorem isSquare_two_zpow_mul_iff (r : ℤ) (u : ℤ_[2]ˣ) :
     IsSquare ((2 : ℚ_[2]) ^ r * ((u : ℤ_[2]) : ℚ_[2])) ↔
       Even r ∧ PadicInt.toZModPow 3 (u : ℤ_[2]) = 1 := by
@@ -301,8 +312,14 @@ private noncomputable def unitsIntMulEquiv : ℤˣ ≃* Multiplicative (ZMod 2) 
 
 /-- **Square classes of $\mathbb{Q}_p$ for odd $p$.** For an odd prime $p$, the group
 $\mathbb{Q}_p^\times / \mathbb{Q}_p^{\times 2}$ is isomorphic to $(\mathbb{Z}/2\mathbb{Z})^2$.
-(A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Problem Set #4,
-Problem 3(a), and Lecture #10, §10.1, p. 1.) -/
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(a) (odd-prime criterion and square-class group).
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Lecture 10](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/196f7a627ae6d75ab009bbef96e7c8c9_MIT18_782F13_lec10.pdf>),
+§10.1, p. 1 (the isomorphism type). -/
 theorem nonempty_mulEquiv_units_quotient_squares_of_ne_two (hp2 : p ≠ 2) :
     Nonempty (ℚ_[p]ˣ ⧸ (powMonoidHom 2 : ℚ_[p]ˣ →* ℚ_[p]ˣ).range ≃*
       Multiplicative (ZMod 2 × ZMod 2)) :=
@@ -312,10 +329,17 @@ theorem nonempty_mulEquiv_units_quotient_squares_of_ne_two (hp2 : p ≠ 2) :
         (MulEquiv.prodMultiplicative (ZMod 2) (ZMod 2)).symm⟩
 
 /-- **Number of square classes of $\mathbb{Q}_p$ for odd $p$.** For an odd prime $p$, the group
-$\mathbb{Q}_p^\times / \mathbb{Q}_p^{\times 2}$ has $4$ elements. (Derived here from its
-isomorphism with $(\mathbb{Z}/2\mathbb{Z})^2$ in A. V. Sutherland, *18.782 Introduction to
-Arithmetic Geometry*, MIT, Fall 2013, Problem Set #4, Problem 3(a), and Lecture #10, §10.1,
-p. 1.) -/
+$\mathbb{Q}_p^\times / \mathbb{Q}_p^{\times 2}$ has $4$ elements.
+
+The cardinality is proved here.
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(a) (odd-prime criterion and square-class group).
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Lecture 10](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/196f7a627ae6d75ab009bbef96e7c8c9_MIT18_782F13_lec10.pdf>),
+§10.1, p. 1 (the isomorphism type). -/
 theorem card_units_quotient_squares_of_ne_two (hp2 : p ≠ 2) :
     Nat.card (ℚ_[p]ˣ ⧸ (powMonoidHom 2 : ℚ_[p]ˣ →* ℚ_[p]ˣ).range) = 4 := by
   obtain ⟨e⟩ := nonempty_mulEquiv_units_quotient_squares_of_ne_two hp2
@@ -398,9 +422,15 @@ private theorem twoHom_surjective : Function.Surjective twoHom := by
   simpa using twoHom.range.mul_mem (twoHom.range.mul_mem ha hb) hc
 
 /-- **Square classes of $\mathbb{Q}_2$.** The group $\mathbb{Q}_2^\times / \mathbb{Q}_2^{\times 2}$
-is isomorphic to $(\mathbb{Z}/2\mathbb{Z})^3$. (A. V. Sutherland, *18.782 Introduction to
-Arithmetic Geometry*, MIT, Fall 2013, Problem Set #4, Problem 3(b), and Lecture #10, §10.1,
-p. 1.) -/
+is isomorphic to $(\mathbb{Z}/2\mathbb{Z})^3$.
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(b) (dyadic criterion and square-class group).
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Lecture 10](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/196f7a627ae6d75ab009bbef96e7c8c9_MIT18_782F13_lec10.pdf>),
+§10.1, p. 1 (the isomorphism type). -/
 theorem nonempty_mulEquiv_units_quotient_squares_two :
     Nonempty (ℚ_[2]ˣ ⧸ (powMonoidHom 2 : ℚ_[2]ˣ →* ℚ_[2]ˣ).range ≃*
       Multiplicative (ZMod 2 × ZMod 2 × ZMod 2)) :=
@@ -412,10 +442,17 @@ theorem nonempty_mulEquiv_units_quotient_squares_two :
         (MulEquiv.prodMultiplicative (ZMod 2) (ZMod 2 × ZMod 2)).symm⟩
 
 /-- **Number of square classes of $\mathbb{Q}_2$.** The group
-$\mathbb{Q}_2^\times / \mathbb{Q}_2^{\times 2}$ has $8$ elements. (Derived here from its
-isomorphism with $(\mathbb{Z}/2\mathbb{Z})^3$ in A. V. Sutherland, *18.782 Introduction to
-Arithmetic Geometry*, MIT, Fall 2013, Problem Set #4, Problem 3(b), and Lecture #10, §10.1,
-p. 1.) -/
+$\mathbb{Q}_2^\times / \mathbb{Q}_2^{\times 2}$ has $8$ elements.
+
+The cardinality is proved here.
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Problem Set 4](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/51b7d14748c312a16c0b9473f497744c_MIT18_782F13_pset4.pdf>),
+Problem 3(b) (dyadic criterion and square-class group).
+
+Source: A. V. Sutherland, 18.782 Introduction to Arithmetic Geometry (MIT, Fall 2013),
+[Lecture 10](<https://ocw.mit.edu/courses/18-782-introduction-to-arithmetic-geometry-fall-2013/196f7a627ae6d75ab009bbef96e7c8c9_MIT18_782F13_lec10.pdf>),
+§10.1, p. 1 (the isomorphism type). -/
 theorem card_units_quotient_squares_two :
     Nat.card (ℚ_[2]ˣ ⧸ (powMonoidHom 2 : ℚ_[2]ˣ →* ℚ_[2]ˣ).range) = 8 := by
   obtain ⟨e⟩ := nonempty_mulEquiv_units_quotient_squares_two
