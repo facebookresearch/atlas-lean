@@ -15,8 +15,8 @@ $$
 
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md).
 - [Generalized thrackles and parity embeddings](../generalized-thrackles-and-parity-embeddings.md): Corollary 1 supplies the parity embedding in both cases.
-- [Final face charges in the thrackle edge bound](final-face-charge.md): the projective-plane charge bound and total charge $2m$.
-- [Euler’s inequality in the projective-plane case](projective-plane-euler-inequality.md).
+- [Final face charges in the thrackle edge bound](final-face-charge.md): the lower bound on each final face charge and total charge $2m$.
+- [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md).
 
 ## Proof outline
 
@@ -27,10 +27,6 @@ The proof treats the case $(n,m)=(12,14)$ separately. Otherwise, if $f$ is the n
 $$
 m\le \frac{7+1/48}{5+1/48}(n-1)\le 1.3984(n-1).
 $$
-
-## Expansion
-
-Record the small-order base case at the start of the proof of Lemma 2 (p. 162), including the exclusion of $4$-cycles used there.
 
 ## Sources
 

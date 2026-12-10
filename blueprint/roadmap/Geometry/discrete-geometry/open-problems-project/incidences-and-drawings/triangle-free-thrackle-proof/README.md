@@ -7,13 +7,13 @@ Fulek and Pach’s Lemma 2 in [*Thrackles: An Improved Upper Bound*](https://doi
 - [The edge bound for triangle-free thrackles](edge-bound.md)
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md)
 - [Faces of a parity embedding have even size](even-faces.md)
-- [The only short face sizes in the projective-plane case](short-face-sizes.md)
+- [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md)
 - [Every face has first charge at least seven](first-charge-lower-bound.md)
 - [The 1/24 transfer between large faces](second-face-charge.md)
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md)
 - [The final 1/288 face-charge transfer](third-face-charge.md)
 - [Final face charges in the thrackle edge bound](final-face-charge.md)
-- [Euler’s inequality in the projective-plane case](projective-plane-euler-inequality.md)
+- [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md)
 
 ## Earlier steps used in the proof
 
