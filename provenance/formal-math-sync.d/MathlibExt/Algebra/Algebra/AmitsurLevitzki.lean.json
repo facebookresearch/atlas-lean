@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Algebra/AmitsurLevitzki.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "800d0dcae053ca9dd834b94954a460864083470e4283adaa29a6c573b1af5298", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — factor out vanishing of non-injective wedge terms (quality pass); no statement or docstring changes.", "upstream_sha256": "7854a3244d760e4219d4c0c1c03348c576d377ddf7590ad581a0af4f728d5017"}
+  ]
+}
