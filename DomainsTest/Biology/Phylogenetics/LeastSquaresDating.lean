@@ -15,9 +15,9 @@ import Mathlib.Tactic.NormNum
 
 The trees have two tips: root `1`, tips `2` and `3` dated `0` and `1`, with `s = 1` and `c = 1`.
 
-* With branch lengths `1` and `2` the hypotheses of `wlsDatingCriterion_minimizer` hold, the
-  rescaled criterion vanishes at `(1, -1)`, and so the only minimizer over `ω > 0` is
-  `(ω, t₁) = (1, -1)`.
+* With branch lengths `1` and `2` the weights are positive, the hypotheses of
+  `wlsDatingCriterion_minimizer` hold, the rescaled criterion vanishes at `(1, -1)`, and so the
+  only minimizer over `ω > 0` is `(ω, t₁) = (1, -1)`.
 * With both branch lengths `2` the rescaled criterion vanishes at `(0, -2)`, so the criterion has
   no minimizer over `ω > 0`.
 * With both tips dated `0` the rate is not identifiable.
@@ -59,6 +59,11 @@ private theorem rescaled_two (b : ℕ → ℝ) (ω β : ℝ) :
   rw [sum_pair (by norm_num)]
   norm_num [tip]
 
+/-- With branch lengths `1` and `2`, the two weights are positive. -/
+example : ∀ i ∈ Icc 2 (2 * 2 - 1),
+    0 < (((fun i : ℕ => if i = 2 then (1 : ℝ) else 2) i + 1 / (1 : ℕ)) / (1 : ℕ))⁻¹ :=
+  wlsDatingCriterion_weight_pos one_pos one_pos fun i _ => by split_ifs <;> norm_num
+
 /-- With branch lengths `1` and `2`, the only minimizer over `ω > 0` is `(1, -1)`. -/
 example : ∀ q ∈ Set.Ioi (0 : ℝ) ×ˢ (Set.univ : Set (Fin 1 → ℝ)),
     IsMinOn (fun q : ℝ × (Fin (2 - 1) → ℝ) =>
@@ -67,7 +72,7 @@ example : ∀ q ∈ Set.Ioi (0 : ℝ) ×ˢ (Set.univ : Set (Fin 1 → ℝ)),
   have h := wlsDatingCriterion_minimizer (n := 2) (s := 1) (c := 1) (a := fun _ => 1)
     (b := fun i => if i = 2 then 1 else 2) (tip := tip) le_rfl one_pos one_pos
     (fun i _ => by split_ifs <;> norm_num) hyps_ha hyps_hroot hyps_htip
-  obtain ⟨-, -, -, -, -, htransfer⟩ := h
+  obtain ⟨-, -, -, -, htransfer⟩ := h
   have hmin : IsMinOn (fun p : ℝ × (Fin (2 - 1) → ℝ) => wlsDatingCriterion 2 1 1 (fun _ => 1)
       (fun i => if i = 2 then 1 else 2) (fun i => p.1 * tip i) 1 p.2) Set.univ
       ((1 : ℝ), fun _ => (-1 : ℝ)) := by
@@ -93,7 +98,7 @@ example : ¬∃ q ∈ Set.Ioi (0 : ℝ) ×ˢ (Set.univ : Set (Fin 1 → ℝ)),
   have h := wlsDatingCriterion_minimizer (n := 2) (s := 1) (c := 1) (a := fun _ => 1)
     (b := fun _ => 2) (tip := tip) le_rfl one_pos one_pos (fun _ _ => by norm_num) hyps_ha
     hyps_hroot hyps_htip
-  obtain ⟨-, -, -, -, -, htransfer⟩ := h
+  obtain ⟨-, -, -, -, htransfer⟩ := h
   have hmin : IsMinOn (fun p : ℝ × (Fin (2 - 1) → ℝ) => wlsDatingCriterion 2 1 1 (fun _ => 1)
       (fun _ => 2) (fun i => p.1 * tip i) 1 p.2) Set.univ ((0 : ℝ), fun _ => (-2 : ℝ)) := by
     refine isMinOn_univ_iff.2 fun p => ?_

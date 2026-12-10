@@ -36,11 +36,13 @@ $$
 
 ## Main results
 
+* `wlsDatingCriterion_weight_pos`: for $s \ge 1$, $c > 0$ and $b_i \ge 0$, every weight
+  $w_i = 1/\hat\sigma_i^2$ is positive.
 * `wlsDatingCriterion_minimizer`: for $n \ge 2$, $s \ge 1$, $c > 0$, $b_i \ge 0$, a tree in which
   every parent is an internal node and every internal node descends from the root, and tip dates
-  that are not all equal, the weights are positive; in the variables $\beta_i = \omega t_i$ the
-  criterion is the function $\psi(\omega, \beta)$ given by the same sum with rate $1$, internal
-  dates $\beta$ and tip dates $\omega t_i$; $\psi$ is strictly convex on
+  that are not all equal: in the variables $\beta_i = \omega t_i$ the criterion is the function
+  $\psi(\omega, \beta)$ given by the same sum with rate $1$, internal dates $\beta$ and tip dates
+  $\omega t_i$; $\psi$ is strictly convex on
   $\mathbb R \times \mathbb R^{n-1}$ and has exactly one minimizer $(\omega^*, \beta^*)$; the map
   $(\omega, t) \mapsto (\omega, \omega t)$ is a bijection of $\{\omega > 0\} \times
   \mathbb R^{n-1}$ onto itself; and $\varphi$ has a minimizer over $\omega > 0$ if and only if
@@ -93,17 +95,21 @@ open scoped NNReal
 
 namespace Domains.Biology.Phylogenetics.LeastSquaresDating
 
-/-- The **weighted least-squares dating criterion**. For a rooted tree whose nodes are numbered
-$1, \dots, 2n - 1$, with internal nodes $1, \dots, n - 1$, tips $n, \dots, 2n - 1$ and parent
-$a(i)$ of node $i \ge 2$, branch lengths $b_i$ estimated from $s$ sites, tip dates
-$t_n, \dots, t_{2n-1}$ (`tip`), a constant $c$, a rate $\omega$ and internal dates
-$t_1, \dots, t_{n-1}$ (`t`, with $t_i$ at index $i - 1$), it is
+/-- The **weighted least-squares dating criterion**. Let $n$ and $s$ be natural numbers, and let a
+rooted tree have its nodes numbered $1, \dots, 2n - 1$, with internal nodes $1, \dots, n - 1$, tips
+$n, \dots, 2n - 1$ and parent $a(i)$ of node $i \ge 2$. For real branch lengths $b_i$ estimated
+from $s$ sites, real tip dates $t_n, \dots, t_{2n-1}$ (`tip`), a real constant $c$, a real rate
+$\omega$ of any sign and real internal dates $t_1, \dots, t_{n-1}$ (`t`, with $t_i$ at index
+$i - 1$), the criterion is
 
 $$
 \varphi(\omega, t_1, \dots, t_{n-1}) = \sum_{i=2}^{2n-1} w_i \bigl(b_i - \omega (t_i -
   t_{a(i)})\bigr)^2, \qquad w_i = \frac{1}{\hat\sigma_i^2}, \quad \hat\sigma_i^2 =
   \frac{b_i + c/s}{s}.
 $$
+
+A quotient with denominator $0$, and the inverse of $0$, are read as $0$. So for $s = 0$ every
+weight is $0$ and $\varphi$ is $0$, and a branch with $b_i = -c/s$ has weight $0$.
 
 Source: T.-H. To, M. Jung, S. Lycett and O. Gascuel, Systematic Biology 65 (2016) 82–97,
 Eqs. (2) and (4). -/
@@ -372,19 +378,6 @@ private theorem exists_isMinOn_rescaled (hn : 2 ≤ n) (hs : 0 < s) (hc : 0 < c)
   obtain ⟨p, hp⟩ := hcont.exists_forall_le (tendsto_atTop_mono hlow hlim)
   exact ⟨p, isMinOn_univ_iff.2 hp⟩
 
-/-- A strictly convex function has at most one global minimizer. -/
-private theorem eq_of_isMinOn {E : Type*} [AddCommGroup E] [Module ℝ E] {f : E → ℝ}
-    (hf : StrictConvexOn ℝ Set.univ f) {p q : E} (hp : IsMinOn f Set.univ p)
-    (hq : IsMinOn f Set.univ q) : p = q := by
-  by_contra hne
-  have h := hf.2 (Set.mem_univ p) (Set.mem_univ q) hne (by norm_num : (0 : ℝ) < 1 / 2)
-    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  have h1 := isMinOn_univ_iff.1 hp ((1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q)
-  have h2 := isMinOn_univ_iff.1 hp q
-  have h3 := isMinOn_univ_iff.1 hq p
-  simp only [smul_eq_mul] at h
-  linarith
-
 /-- Minimizers over `ω > 0` of `φ = ψ ∘ (ω, t) ↦ (ω, ω t)` for a strictly convex `ψ` with a
 global minimizer `p`. -/
 private theorem transfer {m : ℕ} {φ ψ : ℝ × (Fin m → ℝ) → ℝ}
@@ -406,7 +399,8 @@ private theorem transfer {m : ℕ} {φ ψ : ℝ × (Fin m → ℝ) → ℝ}
     have hz' : 0 < z.1 := (hmemD z).1 hz
     rw [← hφ, hsurj z hz']
     exact isMinOn_iff.1 hq _ ((hmemD _).2 hz')
-  have huniq : ∀ z, IsMinOn ψ Set.univ z → z = p := fun z hz => eq_of_isMinOn hconv hz hp
+  have huniq : ∀ z, IsMinOn ψ Set.univ z → z = p := fun z hz =>
+    hconv.eq_of_isMinOn hz hp (Set.mem_univ _) (Set.mem_univ _)
   have hstar : 0 < p.1 → IsMinOn φ D (p.1, p.1⁻¹ • p.2) := by
     intro hp1
     refine isMinOn_iff.2 fun q hq => ?_
@@ -463,15 +457,31 @@ private theorem transfer {m : ℕ} {φ ψ : ℝ × (Fin m → ℝ) → ℝ}
 
 end Proofs
 
-/-- **The weighted least-squares dating criterion has at most one minimizer with a positive rate**
-(To, Jung, Lycett and Gascuel 2016). Let $n \ge 2$, $s \ge 1$ and $c > 0$, let $b_i \ge 0$ for
-$2 \le i \le 2n - 1$, let every node $i \in \{2, \dots, 2n - 1\}$ have its parent $a(i)$ among the
-internal nodes $1, \dots, n - 1$, let every internal node reach the root $1$ by iterating $a$, and
-let two tip dates differ. Write $\varphi(\omega, t)$ for `wlsDatingCriterion`, $\psi(\omega, \beta)$
-for the same criterion with rate $1$, internal dates $\beta$ and tip dates $\omega t_i$, and
+/-- **The weights of the weighted least-squares dating criterion are positive.** Let $n$ and $s$
+be natural numbers with $s \ge 1$, the number of sites, let $c > 0$ be real, and let the real
+branch lengths satisfy $b_i \ge 0$ for $2 \le i \le 2n - 1$. Then for $2 \le i \le 2n - 1$ the
+weight $w_i = 1/\hat\sigma_i^2$ of the criterion `wlsDatingCriterion`, with
+$\hat\sigma_i^2 = (b_i + c/s)/s$, is positive.
+
+Source: T.-H. To, M. Jung, S. Lycett and O. Gascuel, Systematic Biology 65 (2016) 82–97,
+Eq. (4), which gives the variance estimates; their positivity is derived here. -/
+theorem wlsDatingCriterion_weight_pos {n s : ℕ} {c : ℝ} {b : ℕ → ℝ} (hs : 0 < s) (hc : 0 < c)
+    (hb : ∀ i ∈ Icc 2 (2 * n - 1), 0 ≤ b i) :
+    ∀ i ∈ Icc 2 (2 * n - 1), 0 < ((b i + c / s) / s)⁻¹ :=
+  fun i hi => weight_pos hs hc (hb i hi)
+
+/-- **The weighted least-squares dating criterion has at most one minimizer with a positive
+rate.** Let $n \ge 2$ and $s \ge 1$ be natural numbers, $s$ the number of sites, let $c > 0$ be
+real, and let the real branch lengths satisfy $b_i \ge 0$ for $2 \le i \le 2n - 1$. Let every
+node $i \in \{2, \dots, 2n - 1\}$ have its parent $a(i)$ among the internal nodes
+$1, \dots, n - 1$, let every internal node reach the root $1$ by iterating $a$, and let two tip
+dates differ. Let $\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i (b_i - \omega (t_i - t_{a(i)}))^2$,
+with $w_i = 1/\hat\sigma_i^2$ and $\hat\sigma_i^2 = (b_i + c/s)/s$, be the criterion
+`wlsDatingCriterion` at the real rate $\omega$ and the real internal dates
+$t = (t_1, \dots, t_{n-1})$; let $\psi(\omega, \beta)$ be the same criterion with rate $1$,
+internal dates $\beta$ and tip dates $\omega t_i$; and let
 $D = \{\omega > 0\} \times \mathbb R^{n-1}$. Then:
 
-* every weight $w_i = 1/\hat\sigma_i^2$ is positive;
 * $\varphi(\omega, t) = \psi(\omega, \omega t)$, so $\psi$ is the criterion in the variables
   $\beta_i = \omega t_i$;
 * $\psi$ is strictly convex on $\mathbb R \times \mathbb R^{n-1}$ and has exactly one minimizer
@@ -493,8 +503,7 @@ theorem wlsDatingCriterion_minimizer {n s : ℕ} {c : ℝ} {a : ℕ → ℕ} {b 
     let ψ : ℝ × (Fin (n - 1) → ℝ) → ℝ := fun p =>
       wlsDatingCriterion n s c a b (fun i => p.1 * tip i) 1 p.2
     let D : Set (ℝ × (Fin (n - 1) → ℝ)) := Set.Ioi 0 ×ˢ Set.univ
-    (∀ i ∈ Icc 2 (2 * n - 1), 0 < ((b i + c / s) / s)⁻¹) ∧
-      (∀ q, φ q = ψ (q.1, q.1 • q.2)) ∧
+    (∀ q, φ q = ψ (q.1, q.1 • q.2)) ∧
       StrictConvexOn ℝ Set.univ ψ ∧
       (∃! p, IsMinOn ψ Set.univ p) ∧
       Set.BijOn (fun q : ℝ × (Fin (n - 1) → ℝ) => (q.1, q.1 • q.2)) D D ∧
@@ -505,8 +514,8 @@ theorem wlsDatingCriterion_minimizer {n s : ℕ} {c : ℝ} {a : ℕ → ℕ} {b 
   have hφ : ∀ q, φ q = ψ (q.1, q.1 • q.2) := fun q => criterion_eq_rescaled q.1 q.2
   have hconv : StrictConvexOn ℝ Set.univ ψ := strictConvexOn_rescaled hn hs hc hb ha hroot htip
   obtain ⟨p, hp⟩ := exists_isMinOn_rescaled (c := c) (b := b) hn hs hc hb ha hroot htip
-  refine ⟨fun i hi => weight_pos hs hc (hb i hi), hφ, hconv,
-    ⟨p, hp, fun q hq => eq_of_isMinOn hconv hq hp⟩, ?_, fun p' hp' => transfer hφ hconv hp'⟩
+  refine ⟨hφ, hconv, ⟨p, hp, fun q hq => hconv.eq_of_isMinOn hq hp (Set.mem_univ _)
+    (Set.mem_univ _)⟩, ?_, fun p' hp' => transfer hφ hconv hp'⟩
   refine ⟨fun q hq => ?_, fun q hq q' hq' h => ?_, fun z hz => ?_⟩
   · simpa [D] using hq
   · simp only [D, Set.mem_prod, Set.mem_Ioi, Set.mem_univ, and_true] at hq hq'
@@ -518,11 +527,14 @@ theorem wlsDatingCriterion_minimizer {n s : ℕ} {c : ℝ} {a : ℕ → ℕ} {b 
     refine ⟨(z.1, z.1⁻¹ • z.2), by simpa [D] using hz, ?_⟩
     simp [smul_smul, mul_inv_cancel₀ hz.ne']
 
-/-- **The weighted least-squares dating criterion need not be convex** (To, Jung, Lycett and
-Gascuel 2016). For the tree with root $1$ and tips $2$ and $3$ dated $0$ and $1$, both branch
-lengths $2$, and any $s \ge 1$ and $c > 0$, the criterion $\varphi(\omega, t_1)$ is not convex on
-$\{\omega > 0\} \times \mathbb R$: with $w$ the common weight, $\varphi = w$ at $(1, -2)$ and
-$\varphi = 4w$ at $(2, -1)$, but $\varphi = 3.125\,w > 2.5\,w$ at their midpoint.
+/-- **The weighted least-squares dating criterion need not be convex.** Take the tree with root
+$1$ and tips $2$ and $3$ dated $0$ and $1$, both branch lengths $2$, a natural number $s \ge 1$ of
+sites and a real $c > 0$. Its criterion `wlsDatingCriterion`, at the real rate $\omega$ and the
+real internal date $t_1$, is
+$\varphi(\omega, t_1) = w (2 - \omega (0 - t_1))^2 + w (2 - \omega (1 - t_1))^2$, with the common
+weight $w = 1/\hat\sigma^2$ and $\hat\sigma^2 = (2 + c/s)/s$. It is not convex on
+$\{\omega > 0\} \times \mathbb R$: $\varphi = w$ at $(1, -2)$ and $\varphi = 4w$ at $(2, -1)$, but
+$\varphi = 3.125\,w > 2.5\,w$ at their midpoint.
 
 Source: T.-H. To, M. Jung, S. Lycett and O. Gascuel, Systematic Biology 65 (2016) 82–97,
 Eq. (2); the example is not from the source. -/
@@ -558,13 +570,18 @@ theorem not_convexOn_wlsDatingCriterion {s : ℕ} {c : ℝ} (hs : 0 < s) (hc : 0
   rw [heval, heval, heval] at h
   nlinarith
 
-/-- **With contemporaneous tips the rate is not identifiable** (To, Jung, Lycett and Gascuel
-2016). If every node $i \in \{2, \dots, 2n - 1\}$ has its parent $a(i)$ among the internal nodes
-$1, \dots, n - 1$ and every tip has the same date $t_0$, then for every rate $\omega$, internal
-dates $t$ and rate $\omega' \ne 0$ there are internal dates $t'$ with
-$\varphi(\omega', t') = \varphi(\omega, t)$, namely
-$t'_i = (\omega t_i + (\omega' - \omega) t_0)/\omega'$; and every minimizer of $\varphi$ over
-$\omega > 0$ is matched by a minimizer over $\omega > 0$ at every rate $\omega' > 0$.
+/-- **With contemporaneous tips the rate is not identifiable.** Let $n$ and $s$ be natural
+numbers, $s$ the number of sites, and let
+$\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i (b_i - \omega (t_i - t_{a(i)}))^2$, with
+$w_i = 1/\hat\sigma_i^2$ and $\hat\sigma_i^2 = (b_i + c/s)/s$, be the criterion
+`wlsDatingCriterion` for real branch lengths $b_i$, a real $c$, the real rate $\omega$ and the real
+internal dates $t = (t_1, \dots, t_{n-1})$. If every node $i \in \{2, \dots, 2n - 1\}$ has its
+parent $a(i)$ among the internal nodes $1, \dots, n - 1$ and every tip has the same date $t_0$,
+then for every rate $\omega$, internal dates $t$ and rate $\omega' \ne 0$ there are internal
+dates $t'$ with $\varphi(\omega', t') = \varphi(\omega, t)$, namely
+$t'_i = (\omega t_i + (\omega' - \omega) t_0)/\omega'$; and for every minimizer of $\varphi$
+over $\omega > 0$ and every rate $\omega' > 0$ there is a minimizer of $\varphi$ over
+$\omega > 0$ with rate $\omega'$.
 
 Source: T.-H. To, M. Jung, S. Lycett and O. Gascuel, Systematic Biology 65 (2016) 82–97,
 Eq. (2); the statement is not from the source. -/
@@ -604,13 +621,13 @@ theorem wlsDatingCriterion_not_identifiable {n s : ℕ} {c : ℝ} {a : ℕ → �
   rw [key q.1 q.2 ω' hω'.ne']
   exact isMinOn_iff.1 hmin z hz
 
-/-- **Uncorrelated violations of the clock keep a Gaussian model** (To, Jung, Lycett and Gascuel
-2016). Let a branch span the time $\Delta \ge 0$, let its rate $R$ be $\mathcal N(\omega, \xi^2)$
-with $\omega \ge 0$, and let the noise $E$ be $\mathcal N(0, \omega \Delta / s)$ for $s \ge 1$,
-independent of $R$. Then the branch length $R \Delta + E$ is
-$\mathcal N(\omega \Delta, \xi^2 \Delta^2 + \omega \Delta / s)$, and for $\omega > 0$ its variance
-$\xi^2 \Delta^2 + \omega \Delta / s$ increases strictly with $\Delta \ge 0$, so with the expected
-branch length $\omega \Delta$.
+/-- **Uncorrelated violations of the clock keep a Gaussian model.** Let $s \ge 1$ be a natural
+number, the number of sites of the alignment, and let $\omega \ge 0$, $\xi$ and $\Delta \ge 0$ be
+real. Let a branch span the time $\Delta$, let its rate $R$ be $\mathcal N(\omega, \xi^2)$, and
+let the noise $E$ be $\mathcal N(0, \omega \Delta / s)$, independent of $R$. Then the branch length
+$R \Delta + E$ is $\mathcal N(\omega \Delta, \xi^2 \Delta^2 + \omega \Delta / s)$, and for
+$\omega > 0$ its variance $\xi^2 \Delta^2 + \omega \Delta / s$ increases strictly with
+$\Delta \ge 0$.
 
 Source: T.-H. To, M. Jung, S. Lycett and O. Gascuel, Systematic Biology 65 (2016) 82–97, the
 paragraph after Eq. (4). -/
