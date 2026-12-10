@@ -279,12 +279,6 @@ adopters is contagious when every vertex eventually adopts the new behavior perm
 contagion threshold is the supremum of the $q \in [0, 1]$ for which some finite set is contagious
 under the progressive dynamics.
 
-Source's version: the source defines the contagion threshold with the best-response dynamics. Its
-proof of Theorem 2.2 shows that for $q > 1/2$ no finite set is contagious under the progressive
-dynamics, as the number of edges leaving the adopters drops at every step at which the adopters
-grow, and carries the bound to the best-response dynamics through its Theorem 2.1. The proof takes
-the adopters to stay finite, which uses that no node is isolated.
-
 Source: derived here, for Theorem 2.2 of Jon Kleinberg, "Cascading Behavior in Networks: Algorithmic
 and Economic Issues", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.),
 *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 24, pp. 613–632 (not read);
