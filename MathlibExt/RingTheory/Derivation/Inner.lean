@@ -60,12 +60,14 @@ private theorem liftBaseChange_op_mul
         (d • ρ (MulOpposite.op y)) * (c • ρ (MulOpposite.op x))
       rw [MulOpposite.op_mul, map_mul, smul_mul_smul_comm, mul_comm d c]
 
-/-- Every additive bimodule derivation is inner if the scalar extension has
-an ordinary separability tensor. The witness has the convention
-`o x + θ x ξ - ρ (op x) ξ = 0`; existence does not imply uniqueness.
+/-- **Inner derivations from a separability element.** Let `k` be a commutative ring and `Λ` a ring,
+not necessarily commutative, and write `Λ_k = k ⊗_ℤ Λ`. Suppose `e ∈ Λ_k ⊗_k Λ_k` is a separability
+element: its image under the multiplication map `Λ_k ⊗_k Λ_k → Λ_k` is `1`, and
+`(x ⊗ 1) e = e (1 ⊗ x)` for every `x ∈ Λ_k`. Let `M` be a `k`-module with ring homomorphisms
+`θ : Λ → End_k M` and `ρ : Λᵐᵒᵖ → End_k M` whose images commute (a left and a right action), and let
+`o : Λ → M` be an additive derivation: `o (x y) = θ x (o y) + ρ y (o x)` for all `x, y ∈ Λ`.
 
-This is the exact three-universe statement of the frozen FLT separability
-source. The base ring is any commutative ring, and `Λ` need not commute. -/
+Then `o` is inner: there is `ξ ∈ M` with `o x + θ x ξ - ρ x ξ = 0` for every `x ∈ Λ`. -/
 public theorem exists_inner_of_separabilityElement
     (k : Type u) [CommRing k] (Λ : Type v) [Ring Λ]
     (e : (k ⊗[ℤ] Λ) ⊗[k] (k ⊗[ℤ] Λ))

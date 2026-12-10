@@ -178,6 +178,14 @@ section NonnegInnerFactorization
 open Filter
 open scoped Topology
 
+/-- For real numbers `s, g, q` with `0 ≤ s` and `0 ≤ q`, the bound `|√s * g| ≤ q` implies
+`‖s * g ^ 2‖ ≤ q ^ 2`. -/
+private theorem norm_mul_sq_le_of_abs_sqrt_mul_le {s g q : ℝ} (hs : 0 ≤ s) (hq : 0 ≤ q)
+    (h : |Real.sqrt s * g| ≤ q) : ‖s * g ^ 2‖ ≤ q ^ 2 := by
+  rw [Real.norm_of_nonneg (mul_nonneg hs (sq_nonneg g)), ← Real.sq_sqrt hs, ← mul_pow,
+    sq_le_sq, abs_of_nonneg hq]
+  exact h
+
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E be a
 complete normed right inner-product module over B, with compatible complex normed-space
@@ -237,17 +245,9 @@ theorem exists_right_factor_of_nonneg_inner {B : Type uB} {E : Type uE}
       (by simp [hr0])]
     apply norm_cfcₙ_le
     intro s hs
-    have hs' := hs0 s hs
     have hscalar : |Real.sqrt s * (r ε s - r η s)| ≤ q := by
       simpa only [r, q] using regularizer_weighted_difference s ε η hε hη
-    calc
-      ‖s * (r ε s - r η s) ^ 2‖ =
-          s * (r ε s - r η s) ^ 2 := by
-        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hs' (sq_nonneg _))]
-      _ = (Real.sqrt s * (r ε s - r η s)) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt hs']
-      _ = |Real.sqrt s * (r ε s - r η s)| ^ 2 := (sq_abs _).symm
-      _ ≤ q ^ 2 := (sq_le_sq₀ (abs_nonneg _) hq).2 hscalar
+    exact norm_mul_sq_le_of_abs_sqrt_mul_le (hs0 s hs) hq hscalar
   have hres (ε : ℝ) (hε : 0 < ε) : ‖x - Y ε <• b‖ ≤ ε := by
     let h : ℝ → ℝ := fun s => r ε s * v s
     have hh : ContinuousOn h (quasispectrum ℝ a) :=
@@ -309,19 +309,14 @@ theorem exists_right_factor_of_nonneg_inner {B : Type uB} {E : Type uE}
     rw [hnorm]
     apply norm_cfcₙ_le
     intro s hs
-    have hs' := hs0 s hs
     have hpScalar : p s = s * (1 - h s) ^ 2 := by
       dsimp [p]
       ring
-    have hscalar : Real.sqrt s * |1 - h s| ≤ ε := by
+    have hscalar : |Real.sqrt s * (1 - h s)| ≤ ε := by
+      rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg s)]
       simpa only [h, r, v] using regularizer_residual_error s ε hε
-    calc
-      ‖p s‖ = s * (1 - h s) ^ 2 := by
-        rw [Real.norm_eq_abs, hpScalar, abs_of_nonneg (mul_nonneg hs' (sq_nonneg _))]
-      _ = (Real.sqrt s * |1 - h s|) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt hs', sq_abs]
-      _ ≤ ε ^ 2 :=
-        (sq_le_sq₀ (mul_nonneg (Real.sqrt_nonneg s) (abs_nonneg _)) hε.le).2 hscalar
+    rw [hpScalar]
+    exact norm_mul_sq_le_of_abs_sqrt_mul_le (hs0 s hs) hε.le hscalar
   let εseq : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
   have hεseq (n : ℕ) : 0 < εseq n :=
     one_div_pos.mpr (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) zero_lt_one)

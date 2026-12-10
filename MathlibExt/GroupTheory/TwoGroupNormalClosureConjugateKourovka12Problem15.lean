@@ -471,9 +471,9 @@ private theorem class_of_trunc (x y : Element) (h : truncate (level x) x = trunc
 open scoped commutatorElement
 
 /--
-**Equal normal closures forcing conjugacy does not make the derived subgroup of a finite $2$-group
-abelian (Kourovka 12.15).** There exists a finite $2$-group $G$ in which any two elements with the
-same normal closure are conjugate, but whose derived subgroup $G'$ is not abelian.
+**Negation of the Golikova–Starostin question on finite $2$-groups, as a statement.** There exists a
+finite $2$-group $G$ in which any two elements with the same normal closure are conjugate, but whose
+derived subgroup $G'$ is not abelian.
 
 Muliarchyk gives an explicit such group of order $2^{11} = 2048$, given by a power-commutator
 presentation, whose second derived subgroup $G'' = (G')'$ is nontrivial (a ChatGPT-assisted

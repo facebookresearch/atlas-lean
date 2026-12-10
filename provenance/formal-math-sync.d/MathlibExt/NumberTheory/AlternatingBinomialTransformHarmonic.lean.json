@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/AlternatingBinomialTransformHarmonic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "950a417df96e15885f07e2eb397acbc0b88f3c39ea4434b6d5cb56bdacb2b097", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "e2a150c3054ad543507f4408ed1e6373eaf329c3", "upstream_sha256": "895a6f99f3b6fb9709d9dc02e421a1f57d1f906767d056d72541c9949237153d"}
-  ]
-}

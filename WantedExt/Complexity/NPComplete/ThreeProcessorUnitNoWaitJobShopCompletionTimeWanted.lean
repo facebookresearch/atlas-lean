@@ -25,16 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopCompletionTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopCompletionTime
-
-open JobShopScheduling (JobShopSchedulingInstance taskLength taskProcessor)
 
 /-!
 # THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME is NP-complete
@@ -67,40 +62,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the [SS18] instance is well-formed (`0 < m`, `1 ≤ n_j`,
-processors in `{1, …, m}`, consecutive tasks of a job on different processors, `0 < K`),
-`m = 3`, and every task has length `1`. -/
-def WellFormed (i : JobShopSchedulingInstance) : Prop :=
-  JobShopScheduling.WellFormed i ∧ i.1 = 3 ∧ ∀ job ∈ i.2.1, ∀ t ∈ job, t.1 = 1
-
-/-- There is a no-wait job-shop schedule with total completion time at most `K`: start times
-`σ` that are one-to-one on the tasks of each processor, such that a task of a processor starting
-after another task `t'` of that processor starts no earlier than `t'` finishes, each task of a
-job starts exactly when the previous task of that job finishes, and the completion times `C j`
-(the finishing times of the last tasks) sum to at most `K`. -/
-def ThreeProcessorUnitNoWaitJobShopCompletionTimeFeasible (i : JobShopSchedulingInstance) :
-    Prop :=
-  ∃ σ : JobShopScheduling.Task i → ℕ,
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t = σ t' → t = t') ∧
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t' < σ t →
-      σ t' + taskLength i t' ≤ σ t) ∧
-    (∀ j (k k' : Fin (i.2.1.get j).length), k'.1 = k.1 + 1 →
-      σ ⟨j, k'⟩ = σ ⟨j, k⟩ + taskLength i ⟨j, k⟩) ∧
-    ∃ C : Fin i.2.1.length → ℕ,
-      (∀ j (k : Fin (i.2.1.get j).length), k.1 + 1 = (i.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + taskLength i ⟨j, k⟩) ∧
-      ∑ j, C j ≤ i.2.2
-
-open Classical in
-/-- THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME as a decision
-problem over bitstrings. -/
-noncomputable def threeProcessorUnitNoWaitJobShopCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeProcessorUnitNoWaitJobShopCompletionTimeFeasible i)
-  | none => false
 
 /-- **THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
