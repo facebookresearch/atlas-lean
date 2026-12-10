@@ -51,7 +51,7 @@ treated unit and `-` for a control unit.
 ## References
 
 * S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-  nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240).
+  nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9).
 -/
 
 @[expose] public section
@@ -65,21 +65,22 @@ section Residual
 variable {Ω : Type*}
 
 /-- **The AIPW score with fixed potential outcomes, centred at the predicted contrast.** Let
-$T \subseteq \Omega$ be an assignment event, $e : \Omega \to \mathbb{R}$ a propensity,
+$T \subseteq \Omega$ be an assignment event, $e : \Omega \to \mathbb{R}$ a candidate propensity,
 $\hat y_0, \hat y_1 : \Omega \to \mathbb{R}$ outcome predictions and $y_0, y_1 \in \mathbb{R}$
 fixed potential outcomes, and let $\psi$ be the AIPW score with the
 identity of $\Omega$ as covariate, propensity $e$, outcome regressions $\hat y_0, \hat y_1$ and
 observed outcome $y_1$ on $T$ and $y_0$ off it. Then for every $\omega \in \Omega$,
-$\psi(\omega)-(\hat y_1(\omega)-\hat y_0(\omega))$ equals the observed arm's
-residual divided by the probability of that arm, positive sign on $T$ and negative sign off $T$.
+the centered score $\psi(\omega)-(\hat y_1(\omega)-\hat y_0(\omega))$ equals
+$(y_1-\hat y_1(\omega))/e(\omega)$ on $T$ and $-(y_0-\hat y_0(\omega))/(1-e(\omega))$ off $T$.
 
 Lean sets $x / 0 = 0$, so a unit with $e(\omega) = 0$ (resp. $e(\omega) = 1$) has its treated
 (resp. control) term equal to $0$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §4.2,
+nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2,
 equation (25) (the inverse probability weighting estimator, written there with
-$(Z_t - P_t)/(P_t(1 - P_t))$ for a $\{0, 1\}$-valued $Z_t$). -/
+$(Z_t - P_t)/(P_t(1 - P_t))$ for a $\{0, 1\}$-valued $Z_t$); the source does not state this
+rewriting separately. -/
 theorem aipwScore_id_observed_sub (T : Set Ω) (e ŷ₀ ŷ₁ : Ω → ℝ) (y₀ y₁ : ℝ) (ω : Ω) :
     Causality.aipwScore T id (Causality.observed T (fun _ => y₀) (fun _ => y₁)) e ŷ₀ ŷ₁ ω -
         (ŷ₁ ω - ŷ₀ ω) =
@@ -107,7 +108,7 @@ $|Y(\omega) - m_1(X(\omega))| \le 1$, then
 $$\bigl|\psi(\omega) - (m_1(X(\omega)) - m_0(X(\omega)))\bigr| \le \frac{1}{\varepsilon}.$$
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §4.2
+nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2
 (Corollary 2 takes outcomes and predictions in $[0, 1]$ and propensities in
 $[p_{\min}, 1 - p_{\min}]$, with scale $2 / p_{\min}$); the source does not state this bound
 separately. -/
@@ -139,7 +140,7 @@ score using propensity $e$, predictions $\hat y_0,\hat y_1$, and the outcome of 
 Then $X-(\hat y_1-\hat y_0)$ is measurable, with division by zero interpreted as zero.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §4.2,
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2,
 equation (25) (the score); the source does not state this measurability lemma separately. -/
 theorem measurable_aipwScore_id_observed_sub {T : Set Ω} (hT : MeasurableSet T)
     {e ŷ₀ ŷ₁ : Ω → ℝ} (he : Measurable e) (hŷ₀ : Measurable ŷ₀) (hŷ₁ : Measurable ŷ₁)
@@ -170,7 +171,8 @@ almost surely,
 $\mathbb E[\psi-(\hat y_1-\hat y_0)\mid\mathcal G]=(y_1-\hat y_1)-(y_0-\hat y_0)$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §4.2 (states
+nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.2 (states
 that the estimator (25) is conditionally unbiased for the individual treatment effect
 $Y_t(1) - Y_t(0)$, with $P_t := \mathbb E_{t-1} Z_t$); the source does not state this
 centred form. -/
@@ -285,7 +287,7 @@ average treatment effect. With probability at least $1-2\alpha$,
 $|\bar X_t-\tau_t|<u(V_t)/t$ simultaneously at every positive integer time $t$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §4.2,
+nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2,
 Corollary 2 and equations (25)–(27). -/
 theorem runningATE_confidenceSequence {Ω : Type*} {m : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m} {α : ℝ} {u : ℝ → ℝ}

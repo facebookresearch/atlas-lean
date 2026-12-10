@@ -101,7 +101,7 @@ $\mathcal{F}_n$-measurable and integrable, and $\mathbb{E}[M_k \mid \mathcal{F}_
 almost surely whenever $n \le k$.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), Appendix A.8,
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), Appendix A.8,
 proof of Theorem 4, displays (89) and (90) (states the supermartingale property for
 $[a, b] = [0, 1]$, $\lambda \in [0, 1)$ and the coefficient $\psi_E(\lambda)$ with $c = 1$); the
 source does not state the form with a general coefficient satisfying the one-step bound. -/
@@ -236,7 +236,7 @@ $\mathcal{F}_n$-measurable and integrable, and $\mathbb{E}[M_k \mid \mathcal{F}_
 almost surely whenever $n \le k$.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), Appendix A.8,
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), Appendix A.8,
 proof of Theorem 4, displays (89) and (90) (states the supermartingale property for
 $[a, b] = [0, 1]$ and $\lambda \in [0, 1)$, taking that interval without loss of generality);
 published in Ann. Statist. 49 (2021). -/

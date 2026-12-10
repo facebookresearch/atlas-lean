@@ -71,7 +71,7 @@ of scale $b-a$ and crossing probability at most $\alpha$, with probability at le
 $|\sum_{i<t}(X_i-m_i)/t|<u(V_t)/t$ simultaneously for every integer $t\geq1$.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §4.1,
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.1,
 Theorem 4, equation (23). -/
 theorem empiricalBernstein_confidenceSequence (hab : a < b)
     (hX : ∀ i, StronglyMeasurable[ℱ (i + 1)] (X i))

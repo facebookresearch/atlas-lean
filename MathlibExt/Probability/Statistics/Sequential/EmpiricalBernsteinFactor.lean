@@ -22,11 +22,11 @@ namespace MathlibExt.Probability.Statistics
 
 /-- **Scaled exponential cumulant.** At positive scale $c$ and $0\leq\lambda<1/c$,
 $\psi_{E,c}(\lambda)=(-\log(1-c\lambda)-c\lambda)/c^2$.
-At zero scale its value is the Gaussian cumulant $\lambda^2/2$. Away from zero scale, the
-formula uses the total real logarithm.
+At zero scale its value is the Gaussian cumulant $\lambda^2/2$. At nonzero scale the formula
+uses the total real logarithm: for $x<0$, $\log x=\log|x|$, and $\log 0=0$.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), §2. -/
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §2. -/
 noncomputable def empiricalBernsteinPsi (c l : ℝ) : ℝ :=
   if c = 0 then l ^ 2 / 2 else (-Real.log (1 - c * l) - c * l) / c ^ 2
 
@@ -35,8 +35,9 @@ and residual $x\geq-c$, let $\psi=(-\log(1-c\lambda)-c\lambda)/c^2$. Then
 $\exp(\lambda x-\psi x^2)\leq 1+\lambda x$.
 
 Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240), Appendix A.8
-(the unit-scale inequality preceding (89), attributed there to Fan, Grama and Liu). -/
+confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), Appendix A.8
+(the unit-scale inequality preceding (89), attributed there to Fan, Grama and Liu);
+the source does not state the general scale-$c$ form separately. -/
 theorem empiricalBernstein_factor_le {c l x : ℝ} (hc : 0 < c) (hl : 0 < l)
     (hlc : c * l < 1) (hx : -c ≤ x) :
     Real.exp (l * x - empiricalBernsteinPsi c l * x ^ 2) ≤ 1 + l * x := by
