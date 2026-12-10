@@ -25,7 +25,7 @@ For any feasible $x$, the dictionary identity $c^\top x = c^\top x^B + \bar{c}_N
 ## Proof depends on
 
 - [Simplex dictionary, reduced costs, and pivot step](simplex-dictionary-and-reduced-costs.md)
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
 
 ## Sources
 
