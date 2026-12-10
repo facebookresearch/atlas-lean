@@ -1328,21 +1328,96 @@ def lean_index(commit: str):
         return index_project(root, exclude_roots=sync.EXCLUDED)
 
 
-def in_topic(page: str, to: str, title: str, folder: str | None = None) -> bool:
+def in_topic(page: str, to: str, title: str, folder: str | None = None, heading=None, topics=None) -> bool:
     """Whether a page, by path from the roadmap, sits where the placement (*to*, *title*) lays out its module's pages
     (generate_wiki.topic_node): in the topic's folder, the one a placement names (*folder*, generate_wiki.topic_folders)
-    or else the title's slug, or right in the field for a topic of one page, either of them possibly within one of the
-    field's parts."""
+    or else the title's slug, or right in the field for a topic of one page, either of them possibly within the field's
+    parts, however deeply they nest. With *heading* (folder_headings), the title a folder's page gives, by the folder's
+    path from the roadmap, a folder whose page carries the topic's title is its folder too, whatever its name: one an
+    editor named, or a part that holds the topic. With *topics*, the field's topics as (title, folder) pairs
+    (field_topics), a page is in one topic only, that of the innermost topic folder on its path (topic_of_page)."""
+    return topic_spot(page, to, title, folder, heading, topics) is not None
+
+
+def topic_spot(page: str, to: str, title: str, folder: str | None = None, heading=None, topics=None) -> str | None:
+    """Where a page sits in the placement (*to*, *title*)'s layout (in_topic): "folder" in the topic's folder, or a
+    part, a card or any folder within it, "field" right in the field, or within its parts, as a topic of one page is;
+    None for a page elsewhere."""
     if not page.startswith(f"{to}/"):
-        return False
-    rest = page[len(to) + 1:].split("/")
-    if folder is not None:
-        # A topic whose placements name a folder has every page in that one folder, right in the field
-        # (generate_wiki.missing_folders, topic_node), a topic of one page too.
-        return len(rest) > 1 and rest[0] == folder
-    if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
-        rest = rest[1:]
-    return len(rest) == 1 or rest[0] == wiki.slugify(title)
+        return None
+    owner = topic_of_page(page, to, heading, {(title, folder)} | set(topics or ()))
+    if owner is None:
+        rest = page[len(to) + 1:].split("/")
+        # Right in the field, or in its parts, is where a topic of one page goes, unless its placements name a folder.
+        return "field" if folder is None and all(re.fullmatch(r"part-\d+", name) for name in rest[:-1]) else None
+    titles, named = owner
+    return "folder" if title in titles and (folder is None or named == folder) else None
+
+
+def topic_of_page(page: str, to: str, heading=None, topics=frozenset()) -> tuple[frozenset[str], str | None] | None:
+    """The topic, of the field *to*'s *topics* given as (title, folder) pairs, whose folder holds a page, by path from
+    the roadmap, as its titles (the titles whose slugs name one folder are one topic's) and the folder its placements
+    name, if any: the innermost topic folder on its path, so that a page is in one topic only; None for a page in no
+    topic's folder. A topic's folder is the one its placements name (*folder*), right in the field; else the folder of
+    its title's slug, right in the field or within its parts, however deeply they nest; with *heading* (folder_headings)
+    also such a folder, or a part, whose page carries its title, and a title the page of a folder a slug or a key names
+    carries is that topic's too."""
+    rest = page[len(to) + 1:].split("/")[:-1]
+    keyed: dict[str, set[str]] = {}
+    slugs: dict[str, set[str]] = {}
+    for title, folder in topics:
+        (keyed.setdefault(folder, set()) if folder is not None else slugs.setdefault(wiki.slugify(title), set())).add(title)
+    titles = {title for title, folder in topics if folder is None}
+    found = None
+    at = to
+    for depth, name in enumerate(rest):
+        if not all(re.fullmatch(r"part-\d+", above) for above in rest[:depth]):
+            break
+        at = f"{at}/{name}"
+        part = re.fullmatch(r"part-\d+", name) is not None
+        group, key = set(), None
+        if not part and depth == 0 and name in keyed:
+            group, key = set(keyed[name]), name
+        elif not part and name in slugs:
+            group = set(slugs[name])
+        if heading is not None and (carried := heading(at)) in titles:
+            # The title the folder's page carries is that folder's topic's too: with a slug or a key that names the
+            # folder, one topic of several titles, as titles whose slugs name one folder are.
+            group.add(carried)
+        if group:
+            found = (frozenset(group), key)
+        if not part:
+            break
+    return found
+
+
+def field_topics(placements: dict, named: dict) -> dict[str, frozenset[tuple[str, str | None]]]:
+    """Each field's topics, by field, as the (title, folder) pairs in_topic takes: a topic's title and the folder its
+    placements name (*named*, generate_wiki.topic_folders), if any."""
+    topics: dict[str, set[tuple[str, str | None]]] = {}
+    for spot in placements.values():
+        if isinstance(spot, dict) and isinstance(spot.get("to"), str) and isinstance(spot.get("title"), str):
+            topics.setdefault(spot["to"], set()).add((spot["title"], named.get((spot["to"], spot["title"]))))
+    return {to: frozenset(pairs) for to, pairs in topics.items()}
+
+
+@functools.cache
+def folder_headings(commit: str):
+    """The title each folder's page gives at *commit*, by the folder's path from the roadmap (the title of its
+    first `# ` heading, sync_wiki.heading_title), or None for a folder with no page or no such heading, or for a
+    field's or a subfield's folder: what in_topic matches a topic's title against. The pages are read as every page of
+    a commit is (blob): in the checkout's folder, graph/ or blueprint/, whichever folder *commit* has its wiki in."""
+    taxonomy = json.loads(blob(commit, TAXONOMY_PATH) or b"{}")
+    subjects = fields_of(taxonomy) if isinstance(taxonomy.get("subjects"), dict) else set()
+
+    @functools.cache
+    def heading(folder: str) -> str | None:
+        if folder in subjects:
+            # A field's or a subfield's folder is no topic's, whatever its page's title (as topic_folders has it).
+            return None
+        text = (blob(commit, roadmap_path(f"{folder}/README.md")) or b"").decode("utf-8", "replace")
+        return next((sync.heading_title(line) for line in text.splitlines() if line.startswith("# ")), None)
+    return heading
 
 
 def module_pages(head: str, index) -> dict[str, set[str]]:
@@ -1545,10 +1620,12 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
     named = wiki.topic_folders(placements, taxonomy.get("subjects"))
     if missing := missing_folders(head, named):
         raise SystemExit("; ".join(missing))
+    topics = field_topics(placements, named)
     for module, item in sorted(chosen.items()):
         item.folder = named.get((item.to, item.title))
         elsewhere = sorted(page for page in pages().get(module, ())
-                           if not in_topic(page, item.to, item.title, named.get((item.to, item.title))))
+                           if not in_topic(page, item.to, item.title, named.get((item.to, item.title)),
+                                           folder_headings(head), topics.get(item.to)))
         if module in old_modules and subject_of(module, taxonomy) is None:
             plan.notes.append(f"`{module}` is left unplaced: it is older than the batch, in a folder with no subject, so "
                               "the batch would give pages only to its new declarations; placing it is a graph pull "
@@ -2113,19 +2190,11 @@ def recorded_kind(row: dict) -> str | None:
     return kind if isinstance(kind, str) and kind in sync.KINDS else None
 
 
-def in_topic_folder(page: str, to: str, title: str, folder: str | None = None) -> bool:
+def in_topic_folder(page: str, to: str, title: str, folder: str | None = None, heading=None, topics=None) -> bool:
     """Whether a page, by path from the roadmap, sits in the folder of the topic (*to*, *title*), or in a part, a card
-    or any folder within it, possibly within one of the field's parts: in_topic, but not right in the field, where any
-    topic of the field could have put it."""
-    if not page.startswith(f"{to}/"):
-        return False
-    rest = page[len(to) + 1:].split("/")
-    if folder is not None:
-        # A folder a placement names is one folder, right in the field (generate_wiki.missing_folders).
-        return len(rest) > 1 and rest[0] == folder
-    if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
-        rest = rest[1:]
-    return len(rest) > 1 and rest[0] == wiki.slugify(title)
+    or any folder within it, possibly within the field's parts, however deeply they nest: in_topic, but not right in
+    the field, where any topic of the field could have put it."""
+    return topic_spot(page, to, title, folder, heading, topics) == "folder"
 
 
 def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> dict[str, tuple]:
@@ -2310,10 +2379,13 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
                 and key not in taken}
 
     named = wiki.topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
+    topics = field_topics(taxonomy["placements"], named)
 
     def in_its_topic(target, page: str) -> bool:
         spot = placement_of("/".join(target.module), taxonomy["placements"])
-        return spot is not None and in_topic_folder(page, spot["to"], spot["title"], named.get((spot["to"], spot["title"])))
+        return spot is not None and in_topic_folder(page, spot["to"], spot["title"],
+                                                    named.get((spot["to"], spot["title"])), folder_headings(head),
+                                                    topics.get(spot["to"]))
 
     def topic_of(target) -> tuple[str, ...]:
         """The topic *taxonomy* places *target*'s module in, by its field and title; for an unplaced module, the
@@ -2419,7 +2491,7 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
                        + ("a row stands for already" if near[0] in taken else "`main` had before this batch's base"))
             elif near:
                 why = f"#{number} adds {len(near)} documented declarations in its topic that could state it"
-            elif mine and re.sub(r"/part-\d+$", "", page.rpartition("/")[0]) in fields:
+            elif mine and re.sub(r"(?:/part-\d+)+$", "", page.rpartition("/")[0]) in fields:
                 why = (f"#{number} adds documented declarations that could state it, but the page sits right in a "
                        "field's folder, in no topic")
             elif mine:

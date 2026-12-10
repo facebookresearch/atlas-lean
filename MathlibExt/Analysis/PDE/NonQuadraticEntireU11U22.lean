@@ -40,6 +40,10 @@ not a claim of the corollary or of the Lean theorem.
   Theorem 1.3 and §4, https://doi.org/10.3934/dcds.2019235.
 * Xiangwen Zhang, Problem 1.45 in *AimPL: Nonlinear PDEs in real and complex geometry*,
   §1 (Monge-Ampère equations), https://aimpl.org/nonlinpdegeom/1/.
+
+Source: AimPL: Nonlinear PDEs in real and complex geometry, Section 1 (Monge-Ampère equations),
+https://aimpl.org/nonlinpdegeom/1/, Problem 1.45 (Xiangwen Zhang). UnsolvedMath record UM-20002421
+(`AIM-PDES-0033`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 open Filter
