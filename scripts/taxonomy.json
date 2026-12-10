@@ -32469,6 +32469,7 @@
   "WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Linear groups that are virtually residually p"},
   "WantedExt/GroupTheory/LinearGroupWithoutLawFreeSubgroupKourovka1Problem88Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Free subgroups of linear groups"},
   "WantedExt/GroupTheory/LocalIdentityConnectedGroupKourovka2Problem48Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Local word identities"},
+  "MathlibExt/Algebra/Module/IndecomposableModule": {"to": "GroupTheory/group-rings", "title": "Projective modules over group rings"},
   "WantedExt/GroupTheory/LocalizedGroupRingProjectiveKrullSchmidtKourovka4Problem55Wanted": {"to": "GroupTheory/group-rings", "title": "Projective modules over group rings"},
   "WantedExt/GroupTheory/LocallyCompactClosedSubgroupsTopologyKourovka3Problem35Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Group topologies"},
   "WantedExt/GroupTheory/LocallyFinitelyStableRealizationKourovka2Problem58Wanted": {"to": "GroupTheory/linear-groups", "title": "Stable groups of linear automorphisms"},

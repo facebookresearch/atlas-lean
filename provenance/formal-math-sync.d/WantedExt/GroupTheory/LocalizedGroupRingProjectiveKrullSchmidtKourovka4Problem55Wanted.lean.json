@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/LocalizedGroupRingProjectiveKrullSchmidtKourovka4Problem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f48a9d74d2544e1aad67c3336de13cebb00f9d538d21e96842373664681d4a4b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "85fd72aa835e763ddbf97a53af69b70d37d0541b0195d7978f5beb6267ea472b"}
+    {"path": "WantedExt/GroupTheory/LocalizedGroupRingProjectiveKrullSchmidtKourovka4Problem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1721f04c77c58a3ffb9a5389cc5bd6011af4f4629c92a5b8353958ad2b537578", "rationale": "Import the definition from its new proved module in MathlibExt after its move out of the wanted module; the statements are unchanged.", "upstream_sha256": "85fd72aa835e763ddbf97a53af69b70d37d0541b0195d7978f5beb6267ea472b"}
   ]
 }
