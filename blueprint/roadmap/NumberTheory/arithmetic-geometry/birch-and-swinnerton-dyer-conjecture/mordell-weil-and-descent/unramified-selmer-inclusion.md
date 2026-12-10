@@ -12,11 +12,13 @@ $$
 
 Let $\xi \in \operatorname{Sel}^{(n)}(E/K)$ and let $v \notin S$. By definition of the Selmer group, the restriction of $\xi$ to $H^1(G_{K_v}, E[n])$ lies in the image of the local Kummer map $E(K_v)/nE(K_v) \to H^1(G_{K_v}, E[n])$, so $\xi|_{G_{K_v}}$ is represented by the cocycle $\sigma \mapsto \sigma(Q) - Q$ for some $Q \in E(\bar{K}_v)$ with $nQ = P \in E(K_v)$. Because $v \notin S$, $E$ has good reduction at $v$ and $v \nmid n$. For every $\sigma \in I_v$, the point $\sigma(Q) - Q$ lies in $E[n]$ and reduces to $O$ modulo $v$ because inertia acts trivially on the residue field; by injectivity of reduction on prime-to-$v$ torsion, $\sigma(Q) = Q$. Thus $\xi|_{I_v} = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the $n$-Selmer group $\operatorname{Sel}^{(n)}(E/K)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the local Kummer condition defining $\operatorname{Sel}^{(n)}(E/K)$
 - [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/good-reduction-torsion-unramified.md), for unramifiedness of $E[n]$ and injectivity of reduction on $n$-torsion outside $S$
