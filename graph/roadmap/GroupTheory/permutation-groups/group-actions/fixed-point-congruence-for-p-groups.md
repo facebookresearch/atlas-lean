@@ -6,7 +6,9 @@ $$
 |X| \equiv |X^G| \pmod{p}.
 $$
 
-For a finite group $G$, being a $p$-group in this sense means that $|G|$ is a power of $p$ ([A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)).
+## Remarks
+
+Conrad (Theorem 4.1, p. 21) and Milne (Lemma 5.1, p. 78) state the result for a finite group $G$ whose order is a power of $p$. For a finite group this is the notion of $p$-group used above: [A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md).
 
 ## Sources
 
