@@ -21,8 +21,19 @@ coordinates with cell/component pairs. Take `b = ℱ + (C ⊗ I_m)𝒢`,
 `H = diag(h_i - h_s)`, and `σ = ℱ_W + (C ⊗ I_m)𝒢_W` as in the assumed stacked model.
 This diffusion is an assumption and is not inferred from the per-cell Wiener equations.
 
-Chen and Hsu state Proposition 1 for "a positive function V(e) > 0 with V(0) > 0" solving the
-HJI (16) with `< 0`; the statement above assumes instead `V ≥ 0`, `V(0) = 0` and `≤ 0`.
+## Remarks
+
+The source's claims beyond the statement above. Chen and Hsu, Proposition 1: "If there exists a
+positive function V(e) > 0 with V(0) > 0 solving the following HJI,
+$e^{T} R e + \left(\frac{\partial V(e)}{\partial e}\right)^{T} \big(F(x, s) + (C \otimes I_m) G(x, s)\big) + \frac{1}{4\rho^2} \left(\frac{\partial V(e)}{\partial e}\right)^{T} H H^{T} \frac{\partial V(e)}{\partial e} +
+\frac{1}{2} \big(F_W(x, s) + (C \otimes I_m) G_W(x, s)\big) \frac{\partial^2 V(e)}{\partial e^2} \big(F_W(x, s) + (C \otimes I_m) G_W(x, s)\big) < 0$ (16)
+then the stochastic intrinsic noise can be tolerated (i.e. the synchronization of coupled
+synthetic genetic networks cannot destroyed by intrinsic noise) and the influence of extrinsic
+environmental molecular noise v(t) on the synchronization of the nonlinear stochastic coupled
+synthetic oscillation systems in (8) is less than or equal to a prescribed filtering level ρ,
+i.e., the inequality in (14) holds." On the level: "the noise-filtering ability ρ0 on v(t) for
+the synchronized synthetic oscillators can be evaluated by solving the constrained optimization
+in (17)", where (17) is "$\rho_0 = \min \rho$ subject to HJI in (16) with V(e) > 0".
 
 ## Sources
 
