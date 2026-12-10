@@ -5,7 +5,7 @@
 - [TOPP 30: Conway’s thrackle question: straight edges and topological reductions](conway-thrackle-edge-counts/README.md)
 - [TOPP 30: Topological thrackle drawing](topological-thrackle-drawing.md)
 - [TOPP 30: Fulek–Pach's linear bound for thrackle edges](fulek-pach-thrackle-edge-bound.md)
-- [TOPP 30: A thrackle has at most one triangle](thrackles-have-at-most-one-triangle.md)
+- [TOPP 30: Cycles and triangles in thrackles](thrackle-cycle-lemmas/README.md)
 - [TOPP 30: Deleting a triangle edge from a thrackle](deleting-a-triangle-edge-from-a-thrackle.md)
 - [TOPP 30: The edge bound for triangle-free thrackles](triangle-free-thrackle-edge-bound.md)
 - [TOPP 30: Generalized thrackle drawing in the plane](generalized-plane-thrackle-drawing.md)
