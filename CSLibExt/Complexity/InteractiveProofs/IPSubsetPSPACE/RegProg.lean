@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Logic.Function.Basic
 public import Mathlib.Data.List.Basic
 
 /-!
@@ -20,16 +20,16 @@ has a given value, call one of finitely many (possibly recursive) procedures, an
 finitely many oracles, which reads the contents of an input register and pushes its answer onto
 an output register.
 
-The semantics `Exec` is a big-step relation indexed by a bound `B` and a depth `n`: every state
-met along the execution has total register size at most `B - n`, where `n` counts the pending
-continuations of `seq` and `whl` commands. A register program is later compiled to a multi-stack
-machine whose stacks stay below a polynomial in `B`
+The semantics `Exec` is a big-step relation indexed by a bound `B` and a depth `n`: along the
+execution every register has length at most `B` and the depth, the number of pending
+continuations of `seq` and `whl` commands, is at most `B` (`Fits`). A register program is
+later compiled to a multi-stack machine whose stacks stay below a polynomial in `B`
 (`Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.mem_PSPACE_of_exec`).
 
 ## Main definitions
 
 - `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.Cmd`: commands.
-- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.size`: total size of the registers.
+- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.Fits`: states within a bound.
 - `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.Exec`: the bounded big-step semantics.
 -/
 
@@ -63,9 +63,6 @@ variable {R J P : Type}
 /-- **Register contents.** A state of a register program assigns a bitstring to each register:
 `Regs R = R → List Bool`. -/
 abbrev Regs (R : Type) := R → List Bool
-
-/-- **Total size of the registers.** $\mathrm{size}(s) = \sum_{r \in R} |s(r)|$. -/
-def size [Fintype R] (s : Regs R) : ℕ := ∑ r, (s r).length
 
 /-- **Three-way choice on an optional bit.** `pick cn cf ct none = cn`,
 `pick cn cf ct (some false) = cf` and `pick cn cf ct (some true) = ct`. -/
@@ -118,41 +115,32 @@ theorem Cmd.subs_trans {c d e : Cmd R J P} (hd : d ∈ c.subs) (he : e ∈ d.sub
   | proc p => simp only [Cmd.subs, List.mem_singleton] at hd; subst hd; exact he
   | call j i o => simp only [Cmd.subs, List.mem_singleton] at hd; subst hd; exact he
 
-variable [Fintype R]
+/-- **States within a bound.** `Fits B n s` says that the depth $n$ and the length of every
+register of $s$ are at most $B$: $n \le B$ and $|s(r)| \le B$ for every register $r$. -/
+def Fits (B n : ℕ) (s : Regs R) : Prop := n ≤ B ∧ ∀ r, (s r).length ≤ B
 
-theorem length_le_size (s : Regs R) (r : R) : (s r).length ≤ size s :=
-  Finset.single_le_sum (f := fun r => (s r).length) (fun _ _ => Nat.zero_le _) (Finset.mem_univ r)
+theorem Fits.mono {B n m : ℕ} {s : Regs R} (h : Fits B n s) (hm : m ≤ n) : Fits B m s :=
+  ⟨Nat.le_trans hm h.1, h.2⟩
 
 variable [DecidableEq R]
-
-theorem size_update (s : Regs R) (r : R) (l : List Bool) :
-    size (update s r l) + (s r).length = size s + l.length := by
-  unfold size
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ r),
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ r)]
-  have : ∑ x ∈ Finset.univ.erase r, (update s r l x).length =
-      ∑ x ∈ Finset.univ.erase r, (s x).length :=
-    Finset.sum_congr rfl fun x hx => by rw [update_of_ne (Finset.ne_of_mem_erase hx)]
-  rw [this, update_self]
-  omega
 
 variable (body : P → Cmd R J P) (Ret : J → List Bool → List Bool → Prop) (B : ℕ)
 
 /-- **Bounded big-step semantics.** For procedure bodies `body`, an oracle relation `Ret` (where
 `Ret j w o` says that oracle $j$ answers $o$ on $w$) and a bound $B$, `Exec n c s s'` says that
 the command $c$, run at depth $n$ from register contents $s$, terminates with contents $s'$, and
-that every state $u$ reached at a depth $m$ along the way satisfies $m + \mathrm{size}(u) \le B$.
+that every state $u$ reached at a depth $m$ along the way satisfies `Fits B m u`.
 Its rules are the usual big-step rules: `seq c d` runs $c$ at depth $n + 1$ and then $d$ at depth
 $n$; a `whl` loop whose condition holds runs its body at depth $n + 1$ and then the loop again at
 depth $n$; `push`, `pop`, `skip` and a failing loop condition act directly; `ifh` runs the chosen
 branch; `proc p` runs `body p`; and `call j i o` pushes $o_{\mathrm{out}}$ reversed onto
 register $o$ for any answer $o_{\mathrm{out}}$ with `Ret j (s i) o_out`. -/
 inductive Exec : ℕ → Cmd R J P → Regs R → Regs R → Prop
-  | skip {n : ℕ} {s : Regs R} : n + size s ≤ B → Exec n .skip s s
+  | skip {n : ℕ} {s : Regs R} : Fits B n s → Exec n .skip s s
   | push {n : ℕ} {s : Regs R} {r : R} {b : Bool} :
-      n + size (update s r (b :: s r)) ≤ B → Exec n (.push r b) s (update s r (b :: s r))
+      Fits B n (update s r (b :: s r)) → Exec n (.push r b) s (update s r (b :: s r))
   | pop {n : ℕ} {s : Regs R} {r : R} :
-      n + size s ≤ B → Exec n (.pop r) s (update s r (s r).tail)
+      Fits B n s → Exec n (.pop r) s (update s r (s r).tail)
   | seq {n : ℕ} {s₁ s₂ s₃ : Regs R} {c d : Cmd R J P} :
       Exec (n + 1) c s₁ s₂ → Exec n d s₂ s₃ → Exec n (.seq c d) s₁ s₃
   | ifh {n : ℕ} {s s' : Regs R} {r : R} {cn cf ct : Cmd R J P} :
@@ -161,42 +149,47 @@ inductive Exec : ℕ → Cmd R J P → Regs R → Regs R → Prop
       loopOn onF onT (s₁ r).head? = true → Exec (n + 1) c s₁ s₂ →
         Exec n (.whl r onF onT c) s₂ s₃ → Exec n (.whl r onF onT c) s₁ s₃
   | whlF {n : ℕ} {s : Regs R} {r : R} {onF onT : Bool} {c : Cmd R J P} :
-      loopOn onF onT (s r).head? = false → n + size s ≤ B → Exec n (.whl r onF onT c) s s
+      loopOn onF onT (s r).head? = false → Fits B n s → Exec n (.whl r onF onT c) s s
   | proc {n : ℕ} {s s' : Regs R} {p : P} : Exec n (body p) s s' → Exec n (.proc p) s s'
   | call {n : ℕ} {s : Regs R} {j : J} {i o : R} {out : List Bool} :
-      Ret j (s i) out → n + size (update s o (out.reverse ++ s o)) ≤ B →
+      Ret j (s i) out → Fits B n (update s o (out.reverse ++ s o)) →
         Exec n (.call j i o) s (update s o (out.reverse ++ s o))
 
 variable {body Ret B}
 
-theorem Exec.start_le {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body Ret B n c s s') :
-    n + size s ≤ B := by
+theorem Exec.fits_start {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body Ret B n c s s') :
+    Fits B n s := by
   induction h with
   | skip h => exact h
   | @push n s r b h =>
-    have := size_update s r (b :: s r)
-    simp only [List.length_cons] at this
-    omega
+    refine ⟨h.1, fun r' => ?_⟩
+    have := h.2 r'
+    by_cases hr : r' = r
+    · subst hr; simp at this; omega
+    · rwa [update_of_ne hr] at this
   | pop h => exact h
-  | seq _ _ ih _ => omega
+  | seq _ _ ih _ => exact ih.mono (by omega)
   | ifh _ ih => exact ih
-  | whlT _ _ _ ih _ => omega
+  | whlT _ _ _ ih _ => exact ih.mono (by omega)
   | whlF _ h => exact h
   | proc _ ih => exact ih
   | @call n s j i o out _ h =>
-    have := size_update s o (out.reverse ++ s o)
-    simp only [List.length_append, List.length_reverse] at this
-    omega
+    refine ⟨h.1, fun r' => ?_⟩
+    have := h.2 r'
+    by_cases hr : r' = o
+    · subst hr; simp at this; omega
+    · rwa [update_of_ne hr] at this
 
-theorem Exec.end_le {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body Ret B n c s s') :
-    n + size s' ≤ B := by
+theorem Exec.fits_end {n : ℕ} {c : Cmd R J P} {s s' : Regs R} (h : Exec body Ret B n c s s') :
+    Fits B n s' := by
   induction h with
   | skip h => exact h
   | push h => exact h
   | @pop n s r h =>
-    have := size_update s r (s r).tail
-    have h2 : (s r).tail.length ≤ (s r).length := by simp
-    omega
+    refine ⟨h.1, fun r' => ?_⟩
+    by_cases hr : r' = r
+    · subst hr; simp only [update_self, List.length_tail]; have := h.2 r'; omega
+    · rw [update_of_ne hr]; exact h.2 r'
   | seq _ _ _ ih => exact ih
   | ifh _ ih => exact ih
   | whlT _ _ _ _ ih => exact ih

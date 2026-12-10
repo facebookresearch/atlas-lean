@@ -559,21 +559,19 @@ private theorem RB.of_run {n B₀ H : ℕ} {c d : HCfg pr O} (h : Run (hm pr O) 
   have h3 := Nat.mul_le_mul_left (pB pr O) hj
   omega
 
-omit [Fintype J] in
-private theorem stk_le {B n : ℕ} {s : Regs R} {κ : List (Sub pr)} (hB : n + size s ≤ B)
+omit [Fintype R] [Fintype J] in
+private theorem stk_le {B n : ℕ} {s : Regs R} {κ : List (Sub pr)} (hB : Fits B n s)
     (hκ : κ.length = n) : ∀ k, (mkS pr O s κ [] (E O) k).length ≤ B := by
   intro k
   rcases k with r | b | ⟨j, k⟩
-  · have := length_le_size s r
-    rw [mkS_R]
-    omega
+  · rw [mkS_R]; exact hB.2 r
   · cases b
-    · simp only [mkS]; omega
+    · simp only [mkS]; have := hB.1; omega
     · simp [mkS]
   · simp [mkS]
 
 private theorem phase {B n m : ℕ} {l : HΛ R O} {v : Hσ pr O} {d : HCfg pr O}
-    (h : Run (hm pr O) m (cfg s κ [] (E O) l v) d) (hB : n + size s ≤ B) (hκ : κ.length = n)
+    (h : Run (hm pr O) m (cfg s κ [] (E O) l v) d) (hB : Fits B n s) (hκ : κ.length = n)
     (hm' : m ≤ 3 * B + 8 + Tm O B) : RB pr O (Hb pr O B) (cfg s κ [] (E O) l v) d := by
   refine RB.of_run h (stk_le hB hκ) ?_
   have := Nat.mul_le_mul_left (pB pr O) hm'
@@ -587,12 +585,6 @@ private theorem run2 {c d e : HCfg pr O} (h₁ : TM2.step (hm pr O) c = some d)
     (h₂ : TM2.step (hm pr O) d = some e) : Run (hm pr O) 2 c e :=
   Run.head h₁ (Run.head h₂ (Run.zero _))
 
-private theorem size_le_call (s : Regs R) (o : R) (out : List Bool) :
-    size s + out.length = size (update s o (out.reverse ++ s o)) := by
-  have := size_update s o (out.reverse ++ s o)
-  simp only [List.length_append, List.length_reverse] at this
-  omega
-
 private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
     (h : Exec pr.body O.Ret B n c s s') :
     ∀ (hc : c ∈ allSubs pr) (κ : List (Sub pr)), κ.length = n → ∀ fl : Option Bool,
@@ -604,10 +596,7 @@ private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
     exact ⟨⟨_, hc⟩, fl, phase (Run.single rfl) hB hκ (by omega)⟩
   | @push n s r b hB =>
     intro hc κ hκ fl
-    have hB0 : n + size s ≤ B := by
-      have := size_update s r (b :: s r)
-      simp only [List.length_cons] at this
-      omega
+    have hB0 : Fits B n s := (Exec.push (body := pr.body) (Ret := O.Ret) hB).fits_start
     refine ⟨⟨_, hc⟩, fl, phase (run2 rfl ?_) hB0 hκ (by omega)⟩
     simp [hm, gotoL, dispatch, TM2.stepAux, mkS_R, upd_R]
   | @pop n s r hB =>
@@ -620,11 +609,11 @@ private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
     have hd : d ∈ allSubs pr := sub_mem pr hc (by simp [Cmd.subs, Cmd.mem_subs_self])
     obtain ⟨c₁, fl₁, r₁⟩ := ih₁ hc₁ (⟨d, hd⟩ :: κ) (by simp [hκ]) fl
     obtain ⟨c₂, fl₂, r₂⟩ := ih₂ hd κ hκ (some true)
-    have b₁ := h₁.start_le
-    have b₂ := h₁.end_le
+    have b₁ := h₁.fits_start
+    have b₂ := h₁.fits_end
     have p₁ : RB pr O (Hb pr O B) (cfg s₁ κ [] (E O) (.inl .exec) (⟨_, hc⟩, fl, I O))
         (cfg s₁ (⟨d, hd⟩ :: κ) [] (E O) (.inl .exec) (⟨c, hc₁⟩, fl, I O)) := by
-      refine phase (run2 rfl ?_) (by omega) hκ (by omega)
+      refine phase (run2 rfl ?_) (b₁.mono (by omega)) hκ (by omega)
       simp [hm, gotoL, dispatch, TM2.stepAux, mkS_C, sndOf, fstOf, toSub_val pr hd,
         toSub_val pr hc₁, upd_C]
     have p₃ : RB pr O (Hb pr O B) (cfg s₂ (⟨d, hd⟩ :: κ) [] (E O) (.inl .ret) (c₁, fl₁, I O))
@@ -638,7 +627,7 @@ private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
       rcases (s r).head? with _ | _ | _ <;>
         exact sub_mem pr hc (by simp [Cmd.subs, pick, Cmd.mem_subs_self])
     obtain ⟨c', fl', r'⟩ := ih hb κ hκ fl
-    have b₁ := h.start_le
+    have b₁ := h.fits_start
     refine ⟨c', fl', RB.trans (phase (run2 rfl ?_) b₁ hκ (by omega)) r'⟩
     simp [hm, gotoL, dispatch, TM2.stepAux, mkS_R, ifhOf, toSub_val pr hb]
   | @whlT n s₁ s₂ s₃ r onF onT c hcond h₁ h₂ ih₁ ih₂ =>
@@ -646,11 +635,11 @@ private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
     have hcb : c ∈ allSubs pr := sub_mem pr hc (by simp [Cmd.subs, Cmd.mem_subs_self])
     obtain ⟨c₁, fl₁, r₁⟩ := ih₁ hcb (⟨_, hc⟩ :: κ) (by simp [hκ]) (some true)
     obtain ⟨c₂, fl₂, r₂⟩ := ih₂ hc κ hκ (some true)
-    have b₁ := h₁.start_le
-    have b₂ := h₁.end_le
+    have b₁ := h₁.fits_start
+    have b₂ := h₁.fits_end
     have p₁ : RB pr O (Hb pr O B) (cfg s₁ κ [] (E O) (.inl .exec) (⟨_, hc⟩, fl, I O))
         (cfg s₁ (⟨_, hc⟩ :: κ) [] (E O) (.inl .exec) (⟨c, hcb⟩, some true, I O)) := by
-      refine phase (run2 rfl ?_) (by omega) hκ (by omega)
+      refine phase (run2 rfl ?_) (b₁.mono (by omega)) hκ (by omega)
       simp [hm, gotoL, dispatch, TM2.stepAux, mkS_R, mkS_C, whlCond, hcond, whlBody,
         toSub_val pr hcb, upd_C]
     have p₃ : RB pr O (Hb pr O B) (cfg s₂ (⟨_, hc⟩ :: κ) [] (E O) (.inl .ret) (c₁, fl₁, I O))
@@ -665,16 +654,21 @@ private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
   | @proc n s s' p h ih =>
     intro hc κ hκ fl
     obtain ⟨c', fl', r'⟩ := ih (body_mem pr p) κ hκ fl
-    refine ⟨c', fl', RB.trans (phase (run2 rfl ?_) h.start_le hκ (by omega)) r'⟩
+    refine ⟨c', fl', RB.trans (phase (run2 rfl ?_) h.fits_start hκ (by omega)) r'⟩
     simp [hm, gotoL, dispatch, TM2.stepAux, procBody, toSub_val pr (body_mem pr p)]
   | @call n s j i o out hret hB =>
     intro hc κ hκ fl
     obtain ⟨N, hN, hrun⟩ := hret
+    have hB0 : Fits B n s := (Exec.call (body := pr.body) (Ret := O.Ret) (i := i) ⟨N, hN, hrun⟩
+      hB).fits_start
+    have hw : (s i).length ≤ B := hB0.2 i
+    have hout : out.length ≤ B := by
+      have := hB.2 o
+      simp only [update_self, List.length_append, List.length_reverse] at this
+      omega
     rw [initList_eq_upd, haltList_eq_upd] at hrun
-    have hsz := size_le_call s o out
-    have hw : (s i).length ≤ size s := length_le_size s i
     have hT : (O.T j).eval (s i).length ≤ Tm O B := by
-      refine (TM2Composition.eval_mono _ (show (s i).length ≤ B by omega)).trans ?_
+      refine (TM2Composition.eval_mono _ hw).trans ?_
       exact Finset.single_le_sum (f := fun j => (O.T j).eval B) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ j)
     let cc : Sub pr := ⟨_, hc⟩
@@ -702,7 +696,7 @@ private theorem exec_rb {B n : ℕ} {c : Cmd R J P} {s s' : Regs R}
       simp [E1, outOf, cc]
     have rr := r0.trans ((run_cast r1 rfl e1).trans ((run_cast r2 rfl e2).trans
       ((run_cast r3 rfl e3).trans r4)))
-    refine ⟨cc, none, phase rr (by omega) hκ ?_⟩
+    refine ⟨cc, none, phase rr hB0 hκ ?_⟩
     have := (s i).length_reverse
     simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero]
     omega
@@ -738,18 +732,19 @@ private theorem start_eq (x : List Bool) :
   · rw [update_of_ne (by simp)]; cases b <;> rfl
   · rw [update_of_ne (by simp)]; rfl
 
-omit [DecidableEq J] [Fintype P] [DecidableEq P] [Fintype J] in
+omit [Fintype R] [DecidableEq J] [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **Register programs within a polynomial bound decide `PSPACE` languages.** Let `pr` be a
 register program with oracle machines `O` and let $B$ be a polynomial. If for every input $x$ the
 program, started with $x$ reversed in its input register and every other register empty, runs
 within the bound $B(|x|)$ (`Exec`) to a state whose result register has top bit $f(x)$, then the
 language $\{x \mid f(x)\}$ is in multi-tape `PSPACE`. -/
-public theorem mem_PSPACE_of_exec [Finite J] [Finite P] (pr : Prog R J P) (O : Oracle J)
+public theorem mem_PSPACE_of_exec [Finite R] [Finite J] [Finite P] (pr : Prog R J P) (O : Oracle J)
     (Bp : Polynomial ℕ) (f : List Bool → Bool)
     (h : ∀ x, ∃ s', Exec pr.body O.Ret (Bp.eval x.length) 0 pr.main
       (update (fun _ => []) pr.inp x.reverse) s' ∧ (s' pr.res).head? = some (f x)) :
     {x | f x = true} ∈ Cslib.Turing.MultiTapeTM.Classes.PSPACE := by
   classical
+  have := Fintype.ofFinite R
   have := Fintype.ofFinite J
   have := Fintype.ofFinite P
   have key : ∀ x : List Bool, ∃ N v St,
@@ -761,7 +756,7 @@ public theorem mem_PSPACE_of_exec [Finite J] [Finite P] (pr : Prog R J P) (O : O
     intro x
     obtain ⟨s', hE, hres⟩ := h x
     obtain ⟨c', fl', r⟩ := exec_rb hE (main_mem pr) [] rfl none
-    have hB := hE.end_le
+    have hB := hE.fits_end
     have r2 : RB pr O (Hb pr O (Bp.eval x.length)) (cfg s' [] [] (E O) (.inl .ret) (c', fl', I O))
         ⟨none, (c', (s' pr.res).head?, I O), mkS pr O s' [] [] (E O)⟩ := by
       refine RB.of_run (run2 (d := cfg s' [] [] (E O) (.inl .fin) (c', none, I O)) ?_ ?_)
