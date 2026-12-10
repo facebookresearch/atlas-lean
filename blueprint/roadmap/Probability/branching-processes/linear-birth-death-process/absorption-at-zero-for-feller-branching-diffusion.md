@@ -1,14 +1,10 @@
 # Absorption at zero for Feller's branching diffusion
 
-Let $\gamma>0$, $x\ge0$ and $u^+=\max(u,0)$. Suppose that $X$ is a continuous adapted solution of $dX_t=\sqrt{\gamma X_t^+}\,dB_t$, $X_0=x$, for a Brownian motion $B$ on the same filtered probability space. Set $\tau_0=\inf\{t\ge0:X_t=0\}$, with $\inf\varnothing=\infty$. Then, almost surely on $\{\tau_0<\infty\}$, $X_t=0$ for every $t\ge\tau_0$. In particular, a solution started at zero stays there.
+Let $\gamma>0$ and $x\ge0$. Pathwise uniqueness holds for $dX_t=\sqrt{\gamma X_t}\,dB_t$, $X_0=x$. With $Y=4X/\gamma$ this is the squared Bessel equation of dimension $0$, $dY_t=2\sqrt{Y_t}\,dB_t$, $Y_0=4x/\gamma$, which has a unique strong solution up to $\tau_0=\inf\{t\ge0:Y_t=0\}$. Almost surely $\tau_0<\infty$ and $Y_{\tau_0}=0$, and the squared Bessel process of dimension $0$ is this solution made absorbing at $0$: $Y_t=0$ for $t\ge\tau_0$.
 
-## Proof
+## Expansion
 
-The first hit of the closed set $\{0\}$ is a stopping time. Restart $X$ there with the constant zero solution: the resulting process is $Y_t=X_{t\wedge\tau_0}$, since $X_{\tau_0}=0$ whenever the hit is finite. Write $\sigma(u)=\sqrt{\gamma u^+}$. The stopping identity for the Itô integral gives
-
-$$Y_t=x+\int_0^t\mathbf 1_{\{s\le\tau_0\}}\sigma(X_s)\,dB_s=x+\int_0^t\sigma(Y_s)\,dB_s.$$
-
-The integrands agree before the hit and are zero afterwards. Thus $X$ and $Y$ solve the same equation from the same $x$ with the same Brownian motion. The Yamada–Watanabe criterion applies: $|\sigma(u)-\sigma(v)|^2\le\gamma|u-v|$, and $\int_0^1(\gamma r)^{-1}\,dr=\infty$. Pathwise uniqueness makes $X$ and $Y$ indistinguishable, giving absorption for all times after the hit on a single event of probability one.
+Derived here, not stated by the cited sources: every continuous adapted solution of $dX_t=\sqrt{\gamma X_t^+}\,dB_t$, $X_0=x$, with $u^+=\max(u,0)$, satisfies $X_t=0$ for every $t\ge\tau_0$ almost surely on $\{\tau_0<\infty\}$, since the stopped process $X_{t\wedge\tau_0}$ solves the same equation and pathwise uniqueness applies.
 
 ## Depends on
 

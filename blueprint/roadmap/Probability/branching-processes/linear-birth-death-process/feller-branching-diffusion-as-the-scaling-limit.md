@@ -8,14 +8,6 @@ $$f(X_t)-f(X_0)-\int_0^t\frac{\gamma}{2}X_s f''(X_s)\,ds$$
 
 is a martingale in the natural filtration. Equivalently, this is the law of the solution of $dX_t=\sqrt{\gamma X_t^+}\,dB_t$, with $u^+=\max(u,0)$; zero is absorbing.
 
-## Proof
-
-Write $E=[0,\infty)$ and $Af(z)=\gamma zf''(z)/2$. Compact containment and C-tightness give continuous subsequential limits, and $M^N_0=\lfloor Nx\rfloor/N\to x$. On each population grid the compensated process for $f$ and $A_Nf$ is a martingale: stop the chain on a finite grid interval and then let its upper endpoint go to infinity. The bound $2\lVert f\rVert_\infty+T\lVert A_Nf\rVert_\infty$ allows removal of the stop on $[0,T]$.
-
-The generator estimate gives uniform convergence on the grid and a bound independent of $N$. For the locally compact martingale-problem limit theorem one may set $A_Nf=Af$ off the grid: this leaves the compensated process unchanged and gives the same estimates on $E$. The pairs $(f|_E,Af)$ form a subspace of the separable metric space $C_0(E)\times C_0(E)$ with the uniform norms. A countable dense subset of this graph therefore approximates each pair uniformly, hence boundedly and pointwise. The limit theorem now gives the martingale identity for every test function, including those with $f'(0)\ne0$.
-
-Apply the weak SDE representation on $E$ with zero drift and $a(z)=\gamma z$, using restrictions of tests on the whole real line, including at zero. This gives weak existence from a subsequential limit. Yamada–Watanabe pathwise uniqueness for $\sigma(u)=\sqrt{\gamma u^+}$ and the Yamada–Watanabe theorem give uniqueness in law. Thus every limit has the same law and the whole sequence converges. Absorption follows by stopping the solution at its first zero and applying pathwise uniqueness on the same Brownian path.
-
 ## Depends on
 
 - [Skorokhod space with the $J_1$ topology](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
@@ -24,7 +16,7 @@ Apply the weak SDE representation on $E$ with zero drift and $a(z)=\gamma z$, us
 ## Proof depends on
 
 - [Compact containment and C-tightness for rescaled critical binary branching](compact-containment-and-c-tightness-for-critical.md)
-- [Uniform convergence of the critical branching generators](uniform-convergence-of-critical-branching-generators.md)
+- [Taylor expansions on the critical branching grid](uniform-convergence-of-critical-branching-generators.md)
 - [Martingale-problem limits on a locally compact state space](../../markov-chains/martingale-problems/martingale-problem-limits-on-a-locally-compact-s.md)
 - [Weak SDE representation of one-dimensional martingale-problem solutions](../../stochastic-calculus/stochastic-differential-equations/weak-sde-representation-of-one-dimensional-marti.md)
 - [Yamada–Watanabe pathwise uniqueness](../../stochastic-calculus/stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
