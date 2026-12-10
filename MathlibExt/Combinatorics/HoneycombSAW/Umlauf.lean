@@ -26,6 +26,7 @@ version computes the winding of a simple loop from the rotation of the secant at
 @[expose] public section
 
 namespace Combinatorics.HoneycombSAW
+
 open MathlibExt.Combinatorics
 open HoneycombConnectiveConstantWanted.Combinatorics.HoneycombConnectiveConstant
 open Combinatorics.HoneycombBridge
@@ -860,7 +861,6 @@ theorem arg_div_neg_I_of_down {r : ℝ} (hr : 0 < r) :
     rw [div_eq_iff (neg_ne_zero.mpr Complex.I_ne_zero)]
     apply Complex.ext <;> simp
   rw [e, Complex.arg_ofReal_of_nonneg hr.le]
-
 
 /-- The direction of the step `F → T` along label `1` (heading `150°`). -/
 noncomputable def nL : ℂ := ⟨-(3 / 2), Real.sqrt 3 / 2⟩
