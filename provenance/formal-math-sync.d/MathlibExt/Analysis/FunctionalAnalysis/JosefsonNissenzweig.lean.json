@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/JosefsonNissenzweig.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "15cb252280c43adf70c0c548ac2f56bcce25a66b782cbf7ea984516b54061b64", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change d3e24b8bc (Analysis: address review of the Mathlib-duplicate pilot) Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — reuse lower-bound normalisation and diagonal blocking (quality pass); no statement or docstring changes.", "upstream_sha256": "9ece20f9165a463fb1cfc4aacfabb44085f5082342af0315add14aaa9aefd029"}
+  ]
+}
