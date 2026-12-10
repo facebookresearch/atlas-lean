@@ -1,19 +1,23 @@
-# Euclidean division with a well-founded remainder relation
+# A natural-number Euclidean function on an integral domain
 
-A Euclidean division structure on a nontrivial commutative ring $R$ with identity consists
-of quotient and remainder functions $q,r:R\times R\to R$ and a well-founded relation
-$\prec$ on $R$. The following requirements hold:
+Let $R$ be a commutative integral domain. A Euclidean function in the classical, multiplicatively monotone convention assigns an integer $d(a)\geq0$ to each $a\ne0$. It has two properties:
 
-- $a=bq(a,b)+r(a,b)$ for all $a,b\in R$, and $q(a,0)=0$.
-- For $b\ne0$, the remainder satisfies $r(a,b)\prec b$, even when the remainder is zero.
-- For $b\ne0$, one never has $ab\prec a$.
+- For nonzero $a,b$, one has $d(ab)\geq d(a)$.
+- For $x\in R$ and $b\ne0$, some $q\in R$ makes $r=x-bq$ either zero or a nonzero element with $d(r)<d(b)$.
 
-Well-foundedness means that each nonempty subset has a $\prec$-minimal member. The
-quotient and remainder are chosen operations; a natural-number-valued size function is
-not part of the data.
+A domain admitting such a function is called Euclidean in this sense.
+
+## Depends on
+
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+
+## Remarks
+
+Judson and Conrad's Definition 1.1 use both conditions. Conrad's Definition 1.2 requires the division condition only. The pinned [EuclideanDomain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Defs.lean#L74 "EuclideanDomain") instead records quotient and remainder operations and a well-founded relation on the entire ring. It requires $bq+r=x$, a zero quotient on division by zero, $r\prec b$ for nonzero $b$, and $ab\not\prec a$ for nonzero $b$. It does not return a natural-number-valued function.
 
 ## Sources
 
 - Keith Conrad, [*Remarks about Euclidean Domains*](https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf), PDF of March 3, 2024, Definitions 1.1–1.2, p. 1, for classical natural-number-valued Euclidean functions.
 - Thomas W. Judson, *Abstract Algebra: Theory and Applications*, chapter “Integral Domains,” [pinned PreTeXt, definition in the Euclidean domains subsection](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L750-L776).
-- Pinned formal statement: [EuclideanDomain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Defs.lean#L74 "EuclideanDomain").
+- Comparison with the pinned formal structure: [EuclideanDomain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/EuclideanDomain/Defs.lean#L74 "EuclideanDomain").
