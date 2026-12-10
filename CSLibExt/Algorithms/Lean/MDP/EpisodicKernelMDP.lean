@@ -73,7 +73,7 @@ namespace EpisodicKernelMDP
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {H : ℕ}
 
 -- Prepending a state to a sequence of states is measurable.
-theorem measurable_finCons (k : ℕ) :
+private theorem measurable_finCons (k : ℕ) :
     Measurable fun p : S × (Fin (k + 1) → S) => (Fin.cons p.1 p.2 : Fin (k + 2) → S) := by
   refine measurable_pi_iff.2 fun j => ?_
   cases j using Fin.cases with
@@ -82,17 +82,19 @@ theorem measurable_finCons (k : ℕ) :
     simp only [Fin.cons_succ]
     exact (measurable_pi_apply j).comp measurable_snd
 
-/-- **Trajectory law of a Markov policy.** Consider an episodic Markov decision process with a
-measurable state space $S$, a measurable action space $A$ and stages $h = 0, \dots, H - 1$, given by
-transition kernels $\mathbb{P}_h$ from $S \times A$ to $S$, and a deterministic Markov policy
-$\pi = (\pi_h)_h$ whose maps $\pi_h : S \to A$ are measurable. For $h + k = H$ and a state $x$,
-the trajectory law of $\pi$ is the law of the states $(x_h, \dots, x_H)$ that $\pi$ generates from
-$x_h = x$, where $x_{h'+1} \sim \mathbb{P}_{h'}(\cdot \mid x_{h'}, \pi_{h'}(x_{h'}))$ for
-$h \le h' < H$: a kernel from $S$ to $S^{k+1}$. It is the Dirac measure at the constant sequence
-$x$ for $k = 0$, and otherwise the law of $(x, y_0, \dots, y_k)$, where
-$y_0 \sim \mathbb{P}_h(\cdot \mid x, \pi_h(x))$ and $(y_0, \dots, y_k)$ follows the trajectory law
-of stage $h + 1$ from $y_0$. Stages are numbered from $0$: stage $h$ here is step $h + 1$ of the
-source.
+/-- **Trajectory law of a Markov policy in an episodic MDP with measurable kernels.** Consider an
+episodic Markov decision process with a measurable state space $S$, a measurable action space $A$
+and stages $h = 0, \dots, H - 1$, given by transition kernels $\mathbb{P}_h$ from $S \times A$ to
+$S$, and a deterministic Markov policy $\pi = (\pi_h)_h$ whose maps $\pi_h : S \to A$ are
+measurable. For $h + k = H$, the trajectory law of $\pi$ is the kernel from $S$ to $S^{k+1}$ defined
+by backward recursion on $k$: from a state $x$, the Dirac measure at the constant sequence $x$ for
+$k = 0$, and otherwise the image of the product of the Dirac measure at $x$ with the trajectory law
+of stage $h + 1$ integrated against $\mathbb{P}_h(\cdot \mid x, \pi_h(x))$, under
+$(x, (y_0, \dots, y_k)) \mapsto (x, y_0, \dots, y_k)$. For Markov kernels it is the law of the
+states $(x_h, \dots, x_H)$ that $\pi$ generates from $x_h = x$, where
+$x_{h'+1} \sim \mathbb{P}_{h'}(\cdot \mid x_{h'}, \pi_{h'}(x_{h'}))$ for $h \le h' < H$; for other
+kernels the construction is still defined but need not be a probability law. Stages are numbered
+from $0$: stage $h$ here is step $h + 1$ of the source.
 
 Source: introduced here, for the episodes of C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably
 Efficient Reinforcement Learning with Linear Function Approximation*, Mathematics of Operations
@@ -108,9 +110,10 @@ noncomputable def trajectoryLaw (P : Fin H → Kernel (S × A) S) (π : Fin H �
         (P ⟨h, by omega⟩).comap (fun x => (x, π ⟨h, by omega⟩ x))
           (measurable_id.prodMk (hπ _)))).map fun p => (Fin.cons p.1 p.2 : Fin (k + 2) → S)
 
-/-- **Return of a trajectory.** Consider an episodic Markov decision process with stages
-$h = 0, \dots, H - 1$ and rewards $r_h : S \times A \to \mathbb{R}$, and a deterministic Markov
-policy $\pi = (\pi_h)_h$. For $h + k = H$ and states $(x_h, \dots, x_H)$, the return of $\pi$ is
+/-- **Return of a trajectory in an episodic MDP with measurable kernels.** Consider an episodic
+Markov decision process with stages $h = 0, \dots, H - 1$ and rewards
+$r_h : S \times A \to \mathbb{R}$, and a deterministic Markov policy $\pi = (\pi_h)_h$. For
+$h + k = H$ and states $(x_h, \dots, x_H)$, the return of $\pi$ is
 
 $$
 \sum_{h'=h}^{H-1} r_{h'}(x_{h'}, \pi_{h'}(x_{h'})) ;
@@ -127,19 +130,22 @@ def trajectoryReturn (r : Fin H → S × A → ℝ) (π : Fin H → S → A) (k 
     (ω : Fin (k + 1) → S) : ℝ :=
   ∑ i : Fin k, r ⟨h + i, by omega⟩ (ω i.castSucc, π ⟨h + i, by omega⟩ (ω i.castSucc))
 
-/-- **Value of a Markov policy.** Consider an episodic Markov decision process with a measurable
-state space $S$, a measurable action space $A$, stages $h = 0, \dots, H - 1$, transition kernels
-$\mathbb{P}_h$ and rewards $r_h$, and a deterministic Markov policy $\pi = (\pi_h)_h$ whose maps
-$\pi_h$ are measurable. For a stage $h \in \{0, \dots, H\}$ and a state $x$, the value of $\pi$ is
+/-- **Value of a Markov policy in an episodic MDP with measurable kernels.** Consider an episodic
+Markov decision process with a measurable state space $S$, a measurable action space $A$, stages
+$h = 0, \dots, H - 1$, transition kernels $\mathbb{P}_h$ and rewards $r_h$, and a deterministic
+Markov policy $\pi = (\pi_h)_h$ whose maps $\pi_h$ are measurable. For a stage
+$h \in \{0, \dots, H\}$ and a state $x$, the value of $\pi$ is the integral of the return
+$\sum_{h'=h}^{H-1} r_{h'}(x_{h'}, \pi_{h'}(x_{h'}))$ of the states $(x_h, \dots, x_H)$ against the
+trajectory law of $\pi$ from $x_h = x$. For Markov kernels it is the expected return
 
 $$
 V^\pi_h(x) = \mathbb{E}\Big[\sum_{h'=h}^{H-1} r_{h'}(x_{h'}, \pi_{h'}(x_{h'}))
-  \,\Big|\, x_h = x\Big],
+  \,\Big|\, x_h = x\Big].
 $$
 
-the integral of the return against the trajectory law of $\pi$ from $x_h = x$. At $h = H$ the sum
-is empty. Stages are numbered from $0$: $V^\pi_h$ here is $V^\pi_{h+1}$ of the source, and
-$V^\pi_H$ is its $V^\pi_{H+1}$.
+The integral is $0$ when the return is not integrable, which bounded measurable rewards rule out.
+At $h = H$ the sum is empty. Stages are numbered from $0$: $V^\pi_h$ here is $V^\pi_{h+1}$ of the
+source, and $V^\pi_H$ is its $V^\pi_{H+1}$.
 
 Source: introduced here, for the value functions of C. Jin, Z. Yang, Z. Wang and M. I. Jordan,
 *Provably Efficient Reinforcement Learning with Linear Function Approximation*, Mathematics of
@@ -150,17 +156,19 @@ noncomputable def policyValue (P : Fin H → Kernel (S × A) S) (r : Fin H → S
     (π : Fin H → S → A) (hπ : ∀ h, Measurable (π h)) (h : Fin (H + 1)) (x : S) : ℝ :=
   ∫ ω, trajectoryReturn r π (H - h) h (by omega) ω ∂trajectoryLaw P π hπ (H - h) h (by omega) x
 
-/-- **Action value of a Markov policy.** Consider an episodic Markov decision process with a
-measurable state space $S$, a measurable action space $A$, stages $h = 0, \dots, H - 1$, transition
-kernels $\mathbb{P}_h$ and rewards $r_h$, and a deterministic Markov policy $\pi = (\pi_h)_h$ whose
-maps $\pi_h$ are measurable. For a stage $h \in \{0, \dots, H - 1\}$ and a pair $(x, a)$, the action
-value of $\pi$ is
+/-- **Action value of a Markov policy in an episodic MDP with measurable kernels.** Consider an
+episodic Markov decision process with a measurable state space $S$, a measurable action space $A$,
+stages $h = 0, \dots, H - 1$, transition kernels $\mathbb{P}_h$ and rewards $r_h$, and a
+deterministic Markov policy $\pi = (\pi_h)_h$ whose maps $\pi_h$ are measurable. For a stage
+$h \in \{0, \dots, H - 1\}$ and a pair $(x, a)$, the action value of $\pi$ is
 
 $$
 Q^\pi_h(x, a) = r_h(x, a) + \int_S V^\pi_{h+1}(x') \, \mathbb{P}_h(dx' \mid x, a),
 $$
 
-where $V^\pi_{h+1}$ is the value of $\pi$ at stage $h + 1$.
+where $V^\pi_{h+1}$ is the value of $\pi$ at stage $h + 1$. The integral is $0$ when
+$V^\pi_{h+1}$ is not integrable against $\mathbb{P}_h(\cdot \mid x, a)$, which Markov kernels and
+bounded measurable rewards rule out.
 
 Source: introduced here, for the action-value functions of C. Jin, Z. Yang, Z. Wang and
 M. I. Jordan, *Provably Efficient Reinforcement Learning with Linear Function Approximation*,
@@ -284,12 +292,12 @@ theorem policyValue_last (hπ : ∀ h, Measurable (π h)) (x : S) :
     (by simp) (by simp)]
   simp [trajectoryReturn]
 
-/-- **Bellman equation of a Markov policy.** Let $\mathbb{P}_0, \dots, \mathbb{P}_{H-1}$ be Markov
-kernels from $S \times A$ to $S$, for measurable spaces $S$ and $A$, let the rewards
-$r_h : S \times A \to [0, 1]$ be measurable, and let $\pi = (\pi_h)_h$ be a deterministic Markov
-policy whose maps $\pi_h : S \to A$ are measurable, with values $V^\pi_h$ and action values
-$Q^\pi_h = r_h + \mathbb{P}_h V^\pi_{h+1}$. Then for every stage $h \in \{0, \dots, H - 1\}$ and
-every state $x$,
+/-- **Bellman equation of a Markov policy in an episodic MDP with measurable kernels.** Let
+$\mathbb{P}_0, \dots, \mathbb{P}_{H-1}$ be Markov kernels from $S \times A$ to $S$, for measurable
+spaces $S$ and $A$, let the rewards $r_h : S \times A \to [0, 1]$ be measurable, and let
+$\pi = (\pi_h)_h$ be a deterministic Markov policy whose maps $\pi_h : S \to A$ are measurable, with
+values $V^\pi_h$ and action values $Q^\pi_h = r_h + \mathbb{P}_h V^\pi_{h+1}$. Then for every stage
+$h \in \{0, \dots, H - 1\}$ and every state $x$,
 
 $$
 V^\pi_h(x) = Q^\pi_h(x, \pi_h(x)).
@@ -298,8 +306,8 @@ $$
 Source: derived here, for the Bellman equation (1) of C. Jin, Z. Yang, Z. Wang and M. I. Jordan,
 *Provably Efficient Reinforcement Learning with Linear Function Approximation*, Mathematics of
 Operations Research 48(3) (2023), 1496–1521 (not read), in the numbering of arXiv:1907.05388v2
-(the version read), Section 2 (p. 4), which is stated there for a policy with no measurability
-condition.
+(the version read), Section 2 (p. 4), which is stated there for a policy and rewards with no
+measurability condition.
 -/
 theorem policyValue_castSucc [∀ h, IsMarkovKernel (P h)] (hr : ∀ h, Measurable (r h))
     (hr01 : ∀ h xa, r h xa ∈ Icc (0 : ℝ) 1) (hπ : ∀ h, Measurable (π h)) (h : Fin H) (x : S) :
