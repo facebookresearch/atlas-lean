@@ -150,7 +150,8 @@ variable [HasProjectiveResolutions C] [HasProjectiveResolutions D]
   (U : C ⥤ D) [U.Additive] [U.PreservesHomology] (L : D ⥤ E) [L.Additive]
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. A supplied projective resolution `P` of `X` computes the map
+`U : C → D` additive and preserving homology, and `L : D → E` additive. A supplied projective
+resolution `P` of `X` computes the map
 `L_nL(U(X)) → L_n(U ⋙ L)(X)` by comparison from a projective
 resolution of `U(X)` into the exact augmented complex `U(P)`. -/
 def leftDerivedPrecompHomWithResolution (n : ℕ) {X : C} (P : ProjectiveResolution X) :
@@ -165,7 +166,8 @@ def leftDerivedPrecompHomWithResolution (n : ℕ) {X : C} (P : ProjectiveResolut
       (χ.hom.app P.complex) ≫ (P.isoLeftDerivedObj (U ⋙ L) n).inv
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. For `f : X → Y` and resolutions `P,Q` of `X,Y`, the
+`U : C → D` additive and preserving homology, and `L : D → E` additive. For `f : X → Y` and
+resolutions `P,Q` of `X,Y`, the
 computed comparisons commute with `L_nL(U(f))` and
 `L_n(U ⋙ L)(f)`. -/
 theorem leftDerivedPrecompHomWithResolution_naturality (n : ℕ)
@@ -229,7 +231,8 @@ theorem leftDerivedPrecompHomWithResolution_naturality (n : ℕ)
   exact (s₁.horiz_comp (s₂.horiz_comp s₃)).w.symm
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. Any two projective resolutions `P,Q` of `X` give the same
+`U : C → D` additive and preserving homology, and `L : D → E` additive. Any two projective
+resolutions `P,Q` of `X` give the same
 map `L_nL(U(X)) → L_n(U ⋙ L)(X)`. -/
 theorem leftDerivedPrecompHomWithResolution_independent (n : ℕ) {X : C}
     (P Q : ProjectiveResolution X) :
@@ -239,7 +242,8 @@ theorem leftDerivedPrecompHomWithResolution_independent (n : ℕ) {X : C}
   simpa only [Functor.map_id, Category.id_comp, Category.comp_id] using h.symm
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. The objectwise comparisons form a natural transformation
+`U : C → D` additive and preserving homology, and `L : D → E` additive. The objectwise comparisons
+form a natural transformation
 `U ⋙ L_nL → L_n(U ⋙ L)` in every degree `n`. -/
 def leftDerivedPrecompHomOfPreservesHomology (n : ℕ) :
     U ⋙ L.leftDerived n ⟶ (U ⋙ L).leftDerived n where
@@ -248,7 +252,8 @@ def leftDerivedPrecompHomOfPreservesHomology (n : ℕ) :
     (projectiveResolution X) (projectiveResolution Y)
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. At `X`, the canonical directional comparison is computed
+`U : C → D` additive and preserving homology, and `L : D → E` additive. At `X`, the canonical
+directional comparison is computed
 by any projective resolution `P` of `X`. -/
 theorem leftDerivedPrecompHomOfPreservesHomology_app (n : ℕ) {X : C}
     (P : ProjectiveResolution X) :
@@ -257,7 +262,8 @@ theorem leftDerivedPrecompHomOfPreservesHomology_app (n : ℕ) {X : C}
   leftDerivedPrecompHomWithResolution_independent U L n (projectiveResolution X) P
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. If `U` also preserves projective objects, the directional
+`U : C → D` additive and preserving homology, and `L : D → E` additive. If `U` also preserves
+projective objects, the directional
 comparison `U ⋙ L_nL → L_n(U ⋙ L)` is the inverse map of the
 canonical left-derived precomposition isomorphism. -/
 theorem leftDerivedPrecompHomOfPreservesHomology_eq_inv
@@ -290,7 +296,8 @@ theorem leftDerivedPrecompHomOfPreservesHomology_eq_inv
       (P.isoLeftDerivedObj (U ⋙ L) n).inv) h'
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. The directional comparison in degree zero followed by
+`U : C → D` additive and preserving homology, and `L : D → E` additive. The directional comparison
+in degree zero followed by
 `L₀(U ⋙ L) → U ⋙ L` equals the canonical augmentation
 `U ⋙ L₀L → U ⋙ L`. -/
 theorem leftDerivedPrecompHomOfPreservesHomology_zero_augmentation :
@@ -334,7 +341,8 @@ theorem leftDerivedPrecompHomOfPreservesHomology_zero_augmentation :
           ((U.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex) ρ (𝟙 (U.obj X))
 
 /-- Let `C,D,E` be abelian, with projective resolutions in `C,D`,
-`U : C → D` additive and preserving homology, and `L : D → E` additive. For additive `M : D → E` and `τ : L → M`, the directional
+`U : C → D` additive and preserving homology, and `L : D → E` additive. For additive `M : D → E` and
+`τ : L → M`, the directional
 comparisons satisfy `(U ⋙ L_nτ) ≫ η_M = η_L ≫ L_n(U ⋙ τ)`. -/
 theorem leftDerivedPrecompHomOfPreservesHomology_naturality_functor
     {M : D ⥤ E} [M.Additive] (τ : L ⟶ M) (n : ℕ) :

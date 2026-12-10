@@ -16,6 +16,7 @@ The basic language of category theory: categories, functors, natural transformat
 - [Extending a natural diagram to the integers by zero](extending-a-natural-diagram-to-the-integers-by-z/README.md)
 - [Factorization through a natural unit](factorization-through-a-natural-unit/README.md)
 - [Finite folds of a bifunctor action](finite-folds-of-a-bifunctor-action/README.md)
+- [Isomorphism words and functor transport](isomorphism-words-and-functor-transport/README.md)
 - [Natural transformations as pointwise arrow functors](natural-transformations-as-pointwise-arrow-funct/README.md)
 - [Naturality through endpoint isomorphisms](naturality-through-endpoint-isomorphisms/README.md)
 - [Opposites of composable arrows](opposites-of-composable-arrows/README.md)
