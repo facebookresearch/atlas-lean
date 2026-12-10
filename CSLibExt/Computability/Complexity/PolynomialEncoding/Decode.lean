@@ -56,12 +56,6 @@ theorem isPolyTime_fun_const {α β : Type} [BitstringEncoding α] [BitstringEnc
     IsPolyTime fun _ : α => y :=
   polyEncoded (polyConst (bitEncode y)) (fun _ => rfl)
 
-theorem isPolyTime_fun_fst {α β : Type} [BitstringEncoding α] [BitstringEncoding β] :
-    IsPolyTime fun q : α × β => q.1 := isPolyTime_prod_fst
-
-theorem isPolyTime_fun_snd {α β : Type} [BitstringEncoding α] [BitstringEncoding β] :
-    IsPolyTime fun q : α × β => q.2 := isPolyTime_prod_snd
-
 theorem isPolyTime_isEmpty_bits : IsPolyTime fun s : List Bool => s.isEmpty :=
   isPolyTime_congr (isPolyTime_length_le isPolyTime_bits_id (isPolyTime_fun_const []))
     (fun s => by cases s <;> simp)
@@ -136,18 +130,12 @@ end typed
 
 /-! ### `Unit` -/
 
-/-- `Unit` is encoded as the empty bit string; only the empty bit string decodes. -/
-instance : BitstringEncoding Unit where
-  encode _ := []
-  decode l := if l = [] then some () else none
-  decode_encode _ := rfl
-
 theorem bitEncode_unit (u : Unit) : bitEncode u = [] := rfl
 
 theorem bitDecode_unit (s : List Bool) :
     bitDecode (α := Unit) s = if s = [] then some () else none := rfl
 
-instance : PolyDecode Unit where
+instance instPolyDecodeUnit : PolyDecode Unit where
   isPolyTime_isSome := isPolyTime_congr isPolyTime_isEmpty_bits
     (fun s => by cases s <;> simp [bitDecode_unit])
   isPolyTime_decodeD := isPolyTime_fun_const ()
@@ -159,7 +147,7 @@ theorem bitDecode_bool (s : List Bool) :
       | [b] => some b
       | _ => none := rfl
 
-instance : PolyDecode Bool where
+instance instPolyDecodeBool : PolyDecode Bool where
   isPolyTime_isSome := by
     have h1 := isPolyTime_length_le isPolyTime_bits_id (isPolyTime_fun_const [false])
     refine isPolyTime_congr (IsPolyTime.combine (fun a b => a && !b) h1 isPolyTime_isEmpty_bits)
@@ -175,19 +163,19 @@ instance : PolyDecode Bool where
 
 /-- **Normalizing step for binary numbers.** The state is the last bit read (`none` before the
 first); each bit $b$ is copied and becomes the state: `natNormStep q b = (some b, [b])`. -/
-def natNormStep : Option Bool → Bool → Option Bool × List Bool := fun _ b => (some b, [b])
+private def natNormStep : Option Bool → Bool → Option Bool × List Bool := fun _ b => (some b, [b])
 
 /-- **Normalizing finish for binary numbers.** After a last bit `false` the scan appends `true`;
 otherwise nothing: `natNormFinish (some false) = [true]` and `natNormFinish q = []` else. -/
-def natNormFinish : Option Bool → List Bool
+private def natNormFinish : Option Bool → List Bool
   | some false => [true]
   | _ => []
 
 /-- **Normal form of a binary number.** `natNorm s` is `s`, followed by `true` when `s` ends
 with `false`: the canonical encoding of the number that `s` decodes to. -/
-def natNorm : List Bool → List Bool := scan natNormStep natNormFinish none
+private def natNorm : List Bool → List Bool := scan natNormStep natNormFinish none
 
-theorem scan_natNorm : ∀ (l : List Bool) (q : Option Bool),
+private theorem scan_natNorm : ∀ (l : List Bool) (q : Option Bool),
     scan natNormStep natNormFinish q l = l ++ natNormFinish (l.getLast?.or q)
   | [], q => by simp [scan]
   | b :: l, q => by
@@ -196,7 +184,7 @@ theorem scan_natNorm : ∀ (l : List Bool) (q : Option Bool),
     simp only [scan, natNormStep, List.cons_append, scan_natNorm l, hq,
       List.nil_append]
 
-theorem encodePosNum_decodePosNum : ∀ l : List Bool,
+private theorem encodePosNum_decodePosNum : ∀ l : List Bool,
     Computability.encodePosNum (Computability.decodePosNum l) =
       l ++ (if l.getLast? = some true then [] else [true])
   | [] => by simp [Computability.decodePosNum, Computability.encodePosNum]
@@ -214,7 +202,7 @@ theorem encodePosNum_decodePosNum : ∀ l : List Bool,
         encodePosNum_decodePosNum l, List.cons_append, List.getLast?_cons, hy]
       simp
 
-theorem bitEncode_decodeNat (l : List Bool) :
+private theorem bitEncode_decodeNat (l : List Bool) :
     bitEncode (Computability.decodeNat l) = natNorm l := by
   rw [bitEncode_nat, natNorm, scan_natNorm]
   cases l with
@@ -232,7 +220,7 @@ theorem bitEncode_decodeNat (l : List Bool) :
 theorem bitDecode_nat (s : List Bool) :
     bitDecode (α := ℕ) s = some (Computability.decodeNat s) := rfl
 
-instance : PolyDecode ℕ where
+instance instPolyDecodeNat : PolyDecode ℕ where
   isPolyTime_isSome := isPolyTime_congr (isPolyTime_fun_const true)
     (fun s => by simp [bitDecode_nat])
   isPolyTime_decodeD := polyDecode (isPolyTime_congr (polyScan natNormStep natNormFinish none)
@@ -242,7 +230,7 @@ instance : PolyDecode ℕ where
 
 /-! ### Products -/
 
-theorem eq_delimit_of_undelimit : ∀ {s p r : List Bool}, undelimit s = some (p, r) →
+private theorem eq_delimit_of_undelimit : ∀ {s p r : List Bool}, undelimit s = some (p, r) →
     s = delimit p ++ r
   | [], _, _, h => by simp [undelimit] at h
   | [true], _, _, h => by simp [undelimit] at h
@@ -280,8 +268,8 @@ theorem bitDecode_prod_of_undelimit_none {α β : Type} [BitstringEncoding α]
     bitDecode (α := α × β) s = none := by
   rw [bitDecode_prod, h]
 
-instance {α β : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] [BitstringEncoding β]
-    [Inhabited β] [PolyDecode β] : PolyDecode (α × β) := by
+instance instPolyDecodeProd {α β : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
+    [BitstringEncoding β] [Inhabited β] [PolyDecode β] : PolyDecode (α × β) := by
   have hA := (polyField true false).comp (PolyDecode.isPolyTime_isSome (α := α))
   have hB := (polyField false true).comp (PolyDecode.isPolyTime_isSome (α := β))
   have hv : IsPolyTime fun s => (undelimit s).isSome &&
@@ -322,7 +310,8 @@ instance {α β : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] [B
 
 /-! ### Lists -/
 
-theorem eq_flatten_of_undelimitBlocksAux : ∀ (fuel : ℕ) {s : List Bool} {bs : List (List Bool)},
+private theorem eq_flatten_of_undelimitBlocksAux :
+    ∀ (fuel : ℕ) {s : List Bool} {bs : List (List Bool)},
     undelimitBlocksAux fuel s = some bs → s = (bs.map delimit).flatten
   | _, [], bs, h => by
     simp only [undelimitBlocksAux, Option.some.injEq] at h
@@ -335,14 +324,14 @@ theorem eq_flatten_of_undelimitBlocksAux : ∀ (fuel : ℕ) {s : List Bool} {bs 
     rw [eq_delimit_of_undelimit hp, eq_flatten_of_undelimitBlocksAux fuel (s := r) hbs']
     simp
 
-theorem eq_flatten_of_undelimitBlocks {s : List Bool} {bs : List (List Bool)}
+private theorem eq_flatten_of_undelimitBlocks {s : List Bool} {bs : List (List Bool)}
     (h : undelimitBlocks s = some bs) : s = (bs.map delimit).flatten :=
   eq_flatten_of_undelimitBlocksAux _ h
 
 theorem bitDecode_list {α : Type} [BitstringEncoding α] (s : List Bool) :
     bitDecode (α := List α) s = (undelimitBlocks s).bind (·.mapM bitDecode) := rfl
 
-theorem mapM_bitDecode_of_all {α : Type} [BitstringEncoding α] [Inhabited α] :
+private theorem mapM_bitDecode_of_all {α : Type} [BitstringEncoding α] [Inhabited α] :
     ∀ bs : List (List Bool), bs.all (fun b => (bitDecode (α := α) b).isSome) = true →
       bs.mapM (bitDecode (α := α)) = some (bs.map decodeD)
   | [], _ => rfl
@@ -351,7 +340,7 @@ theorem mapM_bitDecode_of_all {α : Type} [BitstringEncoding α] [Inhabited α] 
     obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 h.1
     simp [List.mapM_cons, ha, mapM_bitDecode_of_all bs h.2, decodeD]
 
-theorem mapM_bitDecode_of_not_all {α : Type} [BitstringEncoding α] :
+private theorem mapM_bitDecode_of_not_all {α : Type} [BitstringEncoding α] :
     ∀ bs : List (List Bool), bs.all (fun b => (bitDecode (α := α) b).isSome) = false →
       bs.mapM (bitDecode (α := α)) = none
   | [], h => by simp at h
@@ -364,26 +353,26 @@ theorem mapM_bitDecode_of_not_all {α : Type} [BitstringEncoding α] :
 
 /-- **States of block-by-block list decoding.** `List Bool × List α × Bool`: the rest of the
 input, the decoded elements so far and whether every block so far decoded. -/
-abbrev ListDecState (α : Type) := List Bool × List α × Bool
+private abbrev ListDecState (α : Type) := List Bool × List α × Bool
 
 /-- **One step of list decoding.** On a state $(r, a, o)$ with $r$ nonempty, let $p$ and $r'$ be
 the payload of the first frame of $r$ and the rest after it: the next state is
 $(r', a \mathbin{+\!\!+} [\mathrm{decodeD}(p)], o \wedge [p \text{ decodes}])$. With $r$ empty the
 state is unchanged. -/
-def listDecStep {α : Type} [BitstringEncoding α] [Inhabited α] (st : ListDecState α) :
+private def listDecStep {α : Type} [BitstringEncoding α] [Inhabited α] (st : ListDecState α) :
     ListDecState α :=
   if st.1.isEmpty then st
   else (field false true st.1, st.2.1 ++ [decodeD (field true false st.1)],
     st.2.2 && (bitDecode (α := α) (field true false st.1)).isSome)
 
-theorem listDecStep_iterate_nil {α : Type} [BitstringEncoding α] [Inhabited α]
+private theorem listDecStep_iterate_nil {α : Type} [BitstringEncoding α] [Inhabited α]
     (a : List α) (o : Bool) : ∀ k, (listDecStep (α := α))^[k] ([], a, o) = ([], a, o)
   | 0 => rfl
   | k + 1 => by
     rw [Function.iterate_succ_apply]
     exact listDecStep_iterate_nil a o k
 
-theorem listDecStep_iterate_frames {α : Type} [BitstringEncoding α] [Inhabited α] :
+private theorem listDecStep_iterate_frames {α : Type} [BitstringEncoding α] [Inhabited α] :
     ∀ (bs : List (List Bool)) (a : List α) (o : Bool) (k : ℕ), bs.length ≤ k →
       (listDecStep (α := α))^[k] ((bs.map delimit).flatten, a, o) =
         ([], a ++ bs.map decodeD, o && bs.all fun b => (bitDecode (α := α) b).isSome)
@@ -399,7 +388,7 @@ theorem listDecStep_iterate_frames {α : Type} [BitstringEncoding α] [Inhabited
     simp [Bool.and_assoc]
 
 /-- **Raw step of list decoding** on the encoding of a state (`listDecRaw_encode`). -/
-def listDecRaw {α : Type} [BitstringEncoding α] [Inhabited α] (s : List Bool) : List Bool :=
+private def listDecRaw {α : Type} [BitstringEncoding α] [Inhabited α] (s : List Bool) : List Bool :=
   (if !(unframeBits (field true false s)).isEmpty then
     delimit (bitEncode (field false true (unframeBits (field true false s)))) ++
       (delimit (field true false (field false true s) ++
@@ -410,7 +399,7 @@ def listDecRaw {α : Type} [BitstringEncoding α] [Inhabited α] (s : List Bool)
     else []) ++
   (if (unframeBits (field true false s)).isEmpty then s else [])
 
-theorem listDecRaw_encode {α : Type} [BitstringEncoding α] [Inhabited α]
+private theorem listDecRaw_encode {α : Type} [BitstringEncoding α] [Inhabited α]
     (st : ListDecState α) : listDecRaw (α := α) (bitEncode st) = bitEncode (listDecStep st) := by
   rcases st with ⟨r, a, o⟩
   by_cases hr : r.isEmpty
@@ -418,7 +407,8 @@ theorem listDecRaw_encode {α : Type} [BitstringEncoding α] [Inhabited α]
   · simp [listDecRaw, listDecStep, encode_prod, field_delimit, unframeBits_encode, hr,
       encode_append_singleton, encode_bool]
 
-theorem isPolyTime_listDecStep {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
+private theorem isPolyTime_listDecStep {α : Type} [BitstringEncoding α] [Inhabited α]
+    [PolyDecode α] :
     IsPolyTime (listDecStep (α := α)) := by
   have hR := (polyField true false).comp isPolyTime_unframeBits
   have hP := hR.comp (polyField true false)
@@ -437,23 +427,26 @@ theorem isPolyTime_listDecStep {α : Type} [BitstringEncoding α] [Inhabited α]
       (fun s => rfl)
   exact polyEncoded hraw listDecRaw_encode
 
-theorem length_field_false_true_le (w : List Bool) : (field false true w).length ≤ w.length := by
+private theorem length_field_false_true_le (w : List Bool) :
+    (field false true w).length ≤ w.length := by
   have := field_length w
   omega
 
-theorem length_field_true_false_le (w : List Bool) : (field true false w).length ≤ w.length := by
+private theorem length_field_true_false_le (w : List Bool) :
+    (field true false w).length ≤ w.length := by
   have := field_length w
   omega
 
 /-- **Running list decoding.** The decoded elements and the flag after $n + 1$ steps of
 `listDecStep` from $(s, [], \mathrm{true})$, where $n$ is the length of the encoding of that
 state. -/
-def listDecRun {α : Type} [BitstringEncoding α] [Inhabited α] (s : List Bool) :
+private def listDecRun {α : Type} [BitstringEncoding α] [Inhabited α] (s : List Bool) :
     List α × Bool :=
   ((listDecStep (α := α))^[(bitEncode ((s, [], true) : ListDecState α)).length + 1]
     (s, [], true)).2
 
-theorem isPolyTime_listDecRun {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
+private theorem isPolyTime_listDecRun {α : Type} [BitstringEncoding α] [Inhabited α]
+    [PolyDecode α] :
     IsPolyTime (listDecRun (α := α)) := by
   obtain ⟨q, hq⟩ := (PolyDecode.isPolyTime_raw (isPolyTime_fun_id (α := α))).length_bound
   have hstart : IsPolyTime fun s : List Bool => ((s, [], true) : ListDecState α) :=
@@ -488,7 +481,7 @@ theorem isPolyTime_listDecRun {α : Type} [BitstringEncoding α] [Inhabited α] 
       omega
   refine (isPolyTime_iterate_start hstart isPolyTime_listDecStep
     (Polynomial.X + (Polynomial.X + 1) * (Polynomial.C 4 * q + Polynomial.C 2)) ?_).comp
-    isPolyTime_fun_snd
+    isPolyTime_prod_snd
   intro s i hi
   have hN : (bitEncode ((s, [], true) : ListDecState α)).length = 6 * s.length + 3 := by
     simp only [encode_prod, List.length_append, length_delimit, length_encode_bits, encode_nil,
@@ -513,7 +506,7 @@ theorem isPolyTime_listDecRun {α : Type} [BitstringEncoding α] [Inhabited α] 
     Polynomial.eval_C]
   omega
 
-theorem listDecRun_frames {α : Type} [BitstringEncoding α] [Inhabited α]
+private theorem listDecRun_frames {α : Type} [BitstringEncoding α] [Inhabited α]
     (bs : List (List Bool)) : listDecRun (α := α) (bs.map delimit).flatten =
       (bs.map decodeD, bs.all fun b => (bitDecode (α := α) b).isSome) := by
   rw [listDecRun, listDecStep_iterate_frames]
@@ -522,11 +515,11 @@ theorem listDecRun_frames {α : Type} [BitstringEncoding α] [Inhabited α]
     simp only [encode_prod, List.length_append, length_delimit, length_encode_bits]
     omega
 
-instance {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
+instance instPolyDecodeList {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
     PolyDecode (List α) := by
   have hrun := isPolyTime_listDecRun (α := α)
   have hv : IsPolyTime fun s => (undelimitBlocks s).isSome && (listDecRun (α := α) s).2 :=
-    IsPolyTime.combine (· && ·) polyUndelimitBlocksIsSome (hrun.comp isPolyTime_fun_snd)
+    IsPolyTime.combine (· && ·) polyUndelimitBlocksIsSome (hrun.comp isPolyTime_prod_snd)
   have hvalid : ∀ s, (bitDecode (α := List α) s).isSome =
       ((undelimitBlocks s).isSome && (listDecRun (α := α) s).2) := by
     intro s
@@ -539,7 +532,7 @@ instance {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
   have hv' := isPolyTime_congr hv (fun s => (hvalid s).symm)
   refine ⟨hv', ?_⟩
   refine polyDecode (isPolyTime_congr (polyAppend (isPolyTime_ite_nil hv'
-    ((hrun.comp isPolyTime_fun_fst).comp (polyEncode (α := List α))))
+    ((hrun.comp isPolyTime_prod_fst).comp (polyEncode (α := List α))))
     (isPolyTime_ite_nil (isPolyTime_not hv') (polyConst (bitEncode ([] : List α)))))
     (fun s => ?_))
   rcases h : undelimitBlocks s with _ | bs

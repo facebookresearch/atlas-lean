@@ -15,16 +15,16 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Decode
 open MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
 
--- Binary numbers ending in `false` are normalized by appending `true`.
-example : natNorm [false, true, false] = [false, true, false, true] := by decide
+-- `Unit` is encoded as the empty bit string.
+example : bitEncode () = [] := rfl
 
-example : natNorm [true, true] = [true, true] := by decide
+example : bitDecode (α := Unit) [false] = none := rfl
 
-example : natNorm [] = [] := by decide
+-- The non-canonical binary string `[false]` decodes to `2`, and decoding with a default inverts
+-- encoding.
+example : decodeD (α := ℕ) [false] = 2 := by decide
 
--- `[false]` decodes to `2`, whose canonical encoding is `[false, true]`.
-example : bitEncode (Computability.decodeNat [false]) = natNorm [false] :=
-  bitEncode_decodeNat _
+example : decodeD (α := ℕ) (bitEncode 6) = 6 := decodeD_bitEncode 6
 
 -- The types of a decoded quantified CNF formula have polynomial-time decoding.
 example : PolyDecode (List (Bool × ℕ) × List (List (ℕ × Bool))) := inferInstance

@@ -15,7 +15,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Fold
 open MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
 
-theorem length_encode_iterate_tail : ∀ (i : ℕ) (s : List Bool),
+private theorem length_encode_iterate_tail : ∀ (i : ℕ) (s : List Bool),
     (bitEncode ((List.tail)^[i] s)).length ≤ (bitEncode s).length
   | 0, _ => le_rfl
   | i + 1, s => by
