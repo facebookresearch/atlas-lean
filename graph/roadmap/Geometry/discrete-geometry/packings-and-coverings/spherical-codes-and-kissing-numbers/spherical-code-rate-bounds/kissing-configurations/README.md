@@ -1,6 +1,6 @@
 # Kissing configurations
 
-When congruent balls with disjoint interiors touch a central ball of the same radius, the unit directions from its centre to theirs have pairwise inner products at most one half. In three dimensions the maximum size is twelve; in five dimensions lower and upper bounds leave a gap.
+When congruent balls with disjoint interiors touch a central ball of the same radius, the unit directions from its centre to theirs have pairwise inner products at most one half. Pages here concern the largest possible number of such balls.
 
 - [Kissing configuration criterion](is-spherical-code-half-iff.md)
 - [The kissing number in dimension three is twelve](spherical-code-maximum-three-half.md)
