@@ -9,6 +9,13 @@ LICENSE file in the root directory of this source tree.
 /-
 # TQBF is PSPACE-complete
 
+This module re-exports the proved statement `tqbf_pspace_complete` from
+`CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete`, and the definitions `EvalQBF` and `tqbfDec`
+from `CSLibExt.Complexity.KeyTheorems.TQBFDefs`, along with its other imports
+`Batteries.Util.ProofWanted`, `MathlibExt.Computability.Complexity`,
+`MathlibExt.Computability.BinaryNatEncoding`, `CSLibExt.Computability.Complexity.Defs`,
+`CSLibExt.Computability.Complexity.Classes`, and `CSLibExt.Logics.Propositional.CNF.Semantics`.
+
 Source:
 L. J. Stockmeyer and A. R. Meyer, "Word problems requiring exponential time", Proceedings of
 the Fifth Annual ACM Symposium on Theory of Computing (STOC 1973), 1-9; C. H. Papadimitriou,
@@ -25,12 +32,3 @@ public import CSLibExt.Logics.Propositional.CNF.Semantics
 public import CSLibExt.Complexity.KeyTheorems.TQBFDefs
 public import CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
 
-/-!
-# TQBF is PSPACE-complete
-
-This module re-exports, from `CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete`, the proved
-statement that true quantified Boolean formulas are `PSPACE`-complete: `tqbfDec` is in `PSPACE`
-and every `PSPACE` language polynomial-time many-one reduces to it. It also re-exports its other
-imports, including the definitions `EvalQBF` and `tqbfDec` of
-`CSLibExt.Complexity.KeyTheorems.TQBFDefs`.
--/

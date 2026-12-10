@@ -7,12 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Complexity.KeyTheorems.IPEqualsPSPACE
-public import CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
-public import CSLibExt.Complexity.KeyTheorems.NPSubsetPSPACE
+import CSLibExt.Complexity.KeyTheorems.IPEqualsPSPACE
+import CSLibExt.Complexity.KeyTheorems.TQBFPSPACEComplete
+import CSLibExt.Complexity.KeyTheorems.NPSubsetPSPACE
 
-/-! Tests for `ip_eq_pspace` and `tqbf_pspace_complete`: both inclusions of IP = PSPACE, TQBF has
-an interactive proof and is PSPACE-hard, and NP is contained in IP. -/
+/-!
+# Tests for IP = PSPACE and the PSPACE-completeness of TQBF
+
+Both inclusions of IP = PSPACE; TQBF has an interactive proof and every problem with an
+interactive proof reduces to it; NP is contained in IP.
+-/
 
 namespace CSLibExtTest.Complexity.KeyTheorems.IPEqualsPSPACE
 
