@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 
 namespace MathlibExtTest.Biology.Biophysics.CombinationIndex
 
-open MathlibExt.Biology.Biophysics.CombinationIndex
+open Domains.Biology.Biophysics.CombinationIndex
 
 /-- Doses `1` and `2` against single-agent doses `2` and `4` give index `1`. -/
 example : combinationIndex (fun j _ => if j = 0 then 2 else 4) (fun j => if j = 0 then 1 else 2) 0

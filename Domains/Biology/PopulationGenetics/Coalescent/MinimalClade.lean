@@ -313,6 +313,15 @@ private lemma sum_Icc_two_inv {a : ℕ} (ha : 1 ≤ a) :
     field_simp
     ring
 
+/-- For `2 ≤ k ≤ N`, `C(N, k) · (k - 2)! · (N - k)! · (k (k - 1)) = N!`. -/
+private lemma choose_mul_factorial_mul_factorial_sub_two {N k : ℕ} (hk : 2 ≤ k) (hkN : k ≤ N) :
+    (N.choose k : ℝ) * (k - 2).factorial * (N - k).factorial * (k * (k - 1)) = N.factorial := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
+  rw [← Nat.choose_mul_factorial_mul_factorial hkN, Nat.factorial_succ, Nat.factorial_succ,
+    Nat.add_sub_cancel]
+  push_cast
+  ring
+
 /-- The first-jump identity for `cladeWeight`: with `m = a + r ≥ 1` other blocks, the minimal
 clade is the individual and `a` given blocks if the next merger is exactly these, or if it
 merges `k` of the other `r` blocks, or `k` of the `a` given ones, and the identity holds
@@ -335,17 +344,9 @@ private lemma cladeWeight_rec {a r : ℕ} (hm : 1 ≤ a + r) :
     rw [mem_Icc] at hk
     rw [bsWeight_eq hm hk.1 (by omega), cladeWeight, ite_eq_right (by omega),
       show a + 1 - k - 1 = a - k by omega, show a + 1 - k + r = a + r + 1 - k by omega]
-    obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-    have hc := Nat.choose_mul_factorial_mul_factorial (show j + 2 ≤ a by omega)
-    rw [Nat.factorial_succ, Nat.factorial_succ] at hc
-    have hc' : (a.choose (j + 2) : ℝ) * ((j + 1 + 1) * ((j + 1) * j.factorial)) *
-        (a - (j + 2)).factorial = a.factorial := by exact_mod_cast hc
-    have hf : ((a + r + 1 - (j + 2)).factorial : ℝ) ≠ 0 := by positivity
-    rw [Nat.add_sub_cancel, ← hc']
-    have hj1 : (j : ℝ) + 1 ≠ 0 := by positivity
-    have hj2 : (j : ℝ) + 1 + 1 ≠ 0 := by positivity
-    push_cast
-    rw [show (j : ℝ) + 2 - 1 = j + 1 by ring, show (j : ℝ) + 2 = j + 1 + 1 by ring]
+    rw [← choose_mul_factorial_mul_factorial_sub_two (N := a) hk.1 hk.2]
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    have hk1 : (k : ℝ) - 1 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (show k ≠ 1 by omega))
     field_simp
   have h2 : ∑ k ∈ range (r + 1), (r.choose k : ℝ) * bsWeight (a + r) k *
       cladeWeight a (r + 1 - k) =
@@ -357,19 +358,12 @@ private lemma cladeWeight_rec {a r : ℕ} (hm : 1 ≤ a + r) :
     rw [mem_Icc] at hk
     rw [bsWeight_eq hm hk.1 (by omega), cladeWeight, ite_eq_right (by omega),
       show a + (r + 1 - k) = a + r + 1 - k by omega]
-    obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-    have hc := Nat.choose_mul_factorial_mul_factorial (show j + 2 ≤ r by omega)
-    rw [Nat.factorial_succ, Nat.factorial_succ] at hc
-    have hc' : (r.choose (j + 2) : ℝ) * ((j + 1 + 1) * ((j + 1) * j.factorial)) *
-        (r - (j + 2)).factorial = r.factorial := by exact_mod_cast hc
-    have hr : (r + 1 - (j + 2)).factorial = (r + 1 - (j + 2)) * (r - (j + 2)).factorial := by
-      rw [show r + 1 - (j + 2) = (r - (j + 2)) + 1 by omega, Nat.factorial_succ]
-    have hf : ((a + r + 1 - (j + 2)).factorial : ℝ) ≠ 0 := by positivity
-    rw [Nat.add_sub_cancel, hr, ← hc']
-    have hj1 : (j : ℝ) + 1 ≠ 0 := by positivity
-    have hj2 : (j : ℝ) + 1 + 1 ≠ 0 := by positivity
-    push_cast [show j + 2 ≤ r + 1 by omega]
-    rw [show (j : ℝ) + 2 - 1 = j + 1 by ring, show (j : ℝ) + 2 = j + 1 + 1 by ring]
+    have hr : (r + 1 - k).factorial = (r + 1 - k) * (r - k).factorial := by
+      rw [show r + 1 - k = (r - k) + 1 by omega, Nat.factorial_succ]
+    rw [hr, ← choose_mul_factorial_mul_factorial_sub_two (N := r) hk.1 hk.2]
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    have hk1 : (k : ℝ) - 1 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (show k ≠ 1 by omega))
+    push_cast
     field_simp
   have hS : ∑ k ∈ Icc 2 r, ((r + 1 - k : ℕ) : ℝ) / (k * (k - 1)) * e (r + 1 - k) =
       ((r : ℝ) + 1) * e r - 1 := by linarith [succ_mul_meanInv r]
@@ -907,6 +901,13 @@ private def logRatioLaw (n : ℕ) : Measure ℝ :=
 private instance (n : ℕ) : IsProbabilityMeasure (logRatioLaw n) :=
   (Measure.isProbabilityMeasure_map_iff (Measurable.of_discrete).aemeasurable).2 inferInstance
 
+/-- For `n ≥ 1` and `x ∈ (0, 1)`, `1 ≤ ⌊n ^ x⌋₊ ≤ n`. -/
+private lemma one_le_floor_rpow_le {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
+    1 ≤ ⌊(n : ℝ) ^ x⌋₊ ∧ ⌊(n : ℝ) ^ x⌋₊ ≤ n := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  exact ⟨Nat.one_le_floor_iff _ |>.2 (Real.one_le_rpow hn1 hx.1.le),
+    Nat.floor_le_of_le (Real.rpow_le_self_of_one_le hn1 hx.2.le)⟩
+
 /-- For `n ≥ 2` and `x ∈ (0, 1)`, the cdf of `log X_n / log n` at `x` is
 `∑_{j = 1}^{L} e_{n - 1 - j} / j` with `L = ⌊n^x⌋ - 1`. -/
 private lemma cdf_logRatioLaw {n : ℕ} (hn : 2 ≤ n) {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
@@ -915,13 +916,8 @@ private lemma cdf_logRatioLaw {n : ℕ} (hn : 2 ≤ n) {x : ℝ} (hx : x ∈ Set
   classical
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hlogn : 0 < Real.log n := Real.log_pos (by exact_mod_cast (show 1 < n by omega))
-  have hL : ⌊(n : ℝ) ^ x⌋₊ - 1 ≤ n - 1 := by
-    have : ⌊(n : ℝ) ^ x⌋₊ ≤ n := by
-      refine Nat.floor_le_of_le ?_
-      calc (n : ℝ) ^ x ≤ (n : ℝ) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ n by omega)) hx.2.le
-        _ = n := Real.rpow_one _
-    omega
+  obtain ⟨hfl1, hfln⟩ := one_le_floor_rpow_le (show 1 ≤ n by omega) hx
+  have hL : ⌊(n : ℝ) ^ x⌋₊ - 1 ≤ n - 1 := by omega
   rw [cdf_eq_real, logRatioLaw, measureReal_def, cladeSizeLaw,
     ← PMF.toMeasure_map _ (f := (· + 1)) Measurable.of_discrete,
     Measure.map_map Measurable.of_discrete Measurable.of_discrete,
@@ -948,11 +944,7 @@ private lemma cdf_logRatioLaw {n : ℕ} (hn : 2 ≤ n) {x : ℝ} (hx : x ∈ Set
           have : j + 1 ≤ ⌊(n : ℝ) ^ x⌋₊ := Nat.le_floor (by exact_mod_cast h)
           omega
         · rintro ⟨-, h⟩
-          have h' : j + 1 ≤ ⌊(n : ℝ) ^ x⌋₊ := by
-            have : 1 ≤ ⌊(n : ℝ) ^ x⌋₊ := by
-              rw [Nat.one_le_floor_iff]
-              exact Real.one_le_rpow (by exact_mod_cast (show 1 ≤ n by omega)) hx.1.le
-            omega
+          have h' : j + 1 ≤ ⌊(n : ℝ) ^ x⌋₊ := by omega
           calc ((j : ℝ) + 1) = ((j + 1 : ℕ) : ℝ) := by push_cast; ring
             _ ≤ (n : ℝ) ^ x := (Nat.le_floor_iff (by positivity)).1 h'
       by_cases hmem : j ∈ Icc 1 (⌊(n : ℝ) ^ x⌋₊ - 1)
@@ -1049,13 +1041,8 @@ private lemma tendsto_cdf_logRatioLaw {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1)
     have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
     have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
     have hlogn : 0 ≤ Real.log n := Real.log_nonneg hn1
-    have hy1 : (1 : ℝ) ≤ (n : ℝ) ^ x := Real.one_le_rpow hn1 hx.1.le
-    have hfl1 : 1 ≤ ⌊(n : ℝ) ^ x⌋₊ := Nat.one_le_floor_iff _ |>.2 hy1
+    obtain ⟨hfl1, hfln⟩ := one_le_floor_rpow_le (show 1 ≤ n by omega) hx
     have hfle : (⌊(n : ℝ) ^ x⌋₊ : ℝ) ≤ (n : ℝ) ^ x := Nat.floor_le (by positivity)
-    have hyn : (n : ℝ) ^ x ≤ n := by
-      calc (n : ℝ) ^ x ≤ (n : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hn1 hx.2.le
-        _ = n := Real.rpow_one _
-    have hfln : ⌊(n : ℝ) ^ x⌋₊ ≤ n := by exact_mod_cast hfle.trans hyn
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, by omega⟩
     · have := log_add_one_le_harmonic (n - 1)
       rw [Nat.sub_add_cancel (by omega)] at this

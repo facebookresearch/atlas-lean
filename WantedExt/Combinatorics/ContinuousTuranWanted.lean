@@ -35,6 +35,11 @@ public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
 public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDilateLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
+public import MathlibExt.Combinatorics.ContinuousTuranExistsOpxIsBigORpow
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -49,26 +54,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_insert_point_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
     (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 < c) (hn : 0 < n) :
     opx n (insert (x₀ + c, y₀) P) ≤ opx n P + c * n
-
-/-- **Continuous Turán number of a dilated finite pattern.** Let $P \subseteq \mathbb{R}^2$ be
-finite, and let $c > 0$ and $d$ be real numbers such that any two consecutive distinct
-$x$-coordinates of points of $P$ differ by at least $c$ and at most $d$, and likewise for
-$y$-coordinates. Let $q > 1$ and $qP = \{qp : p \in P\}$. Then for every real $n > 0$,
-$\mathrm{opx}(n, qP) \le (\lceil qd/c \rceil + 1)^2 \, \mathrm{opx}(m, P)$, where
-$m = \lceil \lceil n/c \rceil / (\lceil qd/c \rceil + 1) \rceil \, c$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.12
-(`integers-2024-A1-lem-2-12`). -/
-public theorem_wanted opx_dilate_le {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d q n : ℝ} (hc : 0 < c) (hq
-: 1 < q)
-    (hn : 0 < n)
-    (hx : ∀ p ∈ P, ∀ p' ∈ P, p.1 < p'.1 → (∀ r ∈ P, ¬ (p.1 < r.1 ∧ r.1 < p'.1)) →
-      c ≤ p'.1 - p.1 ∧ p'.1 - p.1 ≤ d)
-    (hy : ∀ p ∈ P, ∀ p' ∈ P, p.2 < p'.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < p'.2)) →
-      c ≤ p'.2 - p.2 ∧ p'.2 - p.2 ≤ d) :
-    opx n ((fun p : ℝ × ℝ => q • p) '' P) ≤
-      ((⌈q * d / c⌉ : ℝ) + 1) ^ 2 *
-        opx ((⌈(⌈n / c⌉ : ℝ) / ((⌈q * d / c⌉ : ℝ) + 1)⌉ : ℝ) * c) P
 
 /-- **Open patterns have quadratic continuous Turán number.** For every nonempty open set
 $P \subseteq \mathbb{R}^2$, $\operatorname{opx}(n, P) = \Theta(n^2)$ as the real number $n$ tends
@@ -211,40 +196,6 @@ public theorem_wanted opx_permutation_pattern_le :
       (∀ p ∈ P, ∀ q ∈ P, p.2 < q.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < q.2)) → q.2 - p.2 ≤ c) →
       ∀ n : ℕ, opx n P ≤ K * (2 : ℝ) ^ (C * P.card) * n
 
-/-- **Upper bound for the continuous Turán number of a grid.** Let $X$ and $Y$ be finite sets of
-real numbers, let $P = X \times Y$ be the grid they span and let $t = |X|$ be its number of
-columns. Then $\operatorname{opx}(n, P) = O(n^{2 - 1/t})$ as the natural number $n$ tends to
-infinity, where for $t = 0$ (so that $P$ is empty) the exponent $2 - 1/t$ is read as $2$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.5
-(`integers-2024-A1-cor-3-5`). -/
-public theorem_wanted opx_grid_isBigO (X Y : Finset ℝ) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =O[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (2 - 1 / (X.card : ℝ)))
-
-/-- **Power saving for continuous Turán numbers of finite planar patterns.** Let
-$P \subseteq \mathbb{R}^2$ be finite. Then there is a real number $\varepsilon > 0$ such that the
-continuous Turán number satisfies $\operatorname{opx}(n, P) = O(n^{2 - \varepsilon})$ as the
-natural number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.6
-(`integers-2024-A1-cor-3-6`). -/
-public theorem_wanted exists_opx_isBigO_rpow {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    ∃ ε : ℝ, 0 < ε ∧
-      (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (2 - ε))
-
-/-- **Continuous Turán number of a grid with two columns.** Let $X$ and $Y$ be finite sets of real
-numbers with $|X| = 2$ and $|Y| \ge 2$, and let $P = X \times Y$ be the grid with $2$ columns and
-$|Y|$ rows. Then $\operatorname{opx}(n, P) = \Theta(n^{3/2})$ as the natural number $n$ tends to
-infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.7
-(`integers-2024-A1-cor-3-7`), first sentence. -/
-public theorem_wanted opx_grid_two_columns_isTheta {X Y : Finset ℝ} (hX : X.card = 2)
-    (hY : 2 ≤ Y.card) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ))
-
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
 Then there is a natural number $t$ such that $\operatorname{opx}(n, P) = O(n \cdot 2^{\alpha(n)^t})$
@@ -328,22 +279,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
-
-/-- **Rational points of an embedded open planar set.** Let $m$ be a natural number and let
-$P \subseteq \mathbb{R}^2$ be a nonempty open set. Let
-$P' = P \times \{0\}^{m+1} \subseteq \mathbb{R}^{m+3}$, and let $Q_{P'}$ be the set of points of
-$P'$ all of whose coordinates are rational. Then $\mathrm{opx}(n, Q_{P'}, m + 3) = \Theta(n^{m+3})$
-as the real number $n$ tends to infinity.
-
-Nonemptiness is added: for $P = \emptyset$ the set $Q_{P'}$ is empty.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.7
-(`integers-2024-A1-cor-5-7`). -/
-public theorem_wanted opxD_rational_points_embed_isTheta (m : ℕ) {P : Set (ℝ × ℝ)}
-    (hP : IsOpen P) (hne : P.Nonempty) :
-    (fun n : ℝ => opxD (m + 3) n {v | (v 0, v 1) ∈ P ∧
-        (∀ i : Fin (m + 3), 2 ≤ (i : ℕ) → v i = 0) ∧ ∀ i, ∃ q : ℚ, v i = q}) =Θ[Filter.atTop]
-      (fun n : ℝ => n ^ (m + 3))
 
 /-- **Nonempty open patterns in dimension at least two.** Let $d \ge 2$, let
 $P \subseteq \mathbb{R}^d$ be a nonempty open set, and let $Q_P$ be the set of points of $P$ all

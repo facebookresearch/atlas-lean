@@ -132,7 +132,7 @@ jobs:
           PR_NUMBER: ${{ steps.event.outputs.pr_number }}
           PR_HEAD: ${{ steps.event.outputs.head_sha }}
         run: >-
-          python3 scripts/check_public_references.py
+          python3 scripts/checks/check_public_references.py
           --github-repository "$REPOSITORY"
           --pr "$PR_NUMBER"
           --expected-head "$PR_HEAD"
@@ -183,7 +183,7 @@ jobs:
               # Keep the trusted worktree; the existing CLI reads the combined
               # range, including intermediate commits, without executing it.
               status = subprocess.run([
-                  sys.executable, "scripts/check_public_references.py",
+                  sys.executable, "scripts/checks/check_public_references.py",
                   "--base", base, "--head", head,
               ], check=False).returncode
               # ls-remote patterns also match suffixes of other refs. Accept

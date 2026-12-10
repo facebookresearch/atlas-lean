@@ -64,6 +64,16 @@ theorem nonempty_leftInvariantMean_of_finite (G : Type*) [Group G] [Finite G] :
   let _ : Fintype G := Fintype.ofFinite G
   exact ⟨LeftInvariantMean.ofFintype G⟩
 
+/-- **Finite groups admit the averaging mean.** For a group `G` with a `Fintype` structure, there
+is a left-invariant mean whose value on every bounded real function `f` on the discrete copy of
+`G` is the uniform average `(∑ x : G, f x) / |G|`.
+
+Source: Clara Löh, *Group Cohomology*, Universität Regensburg, July 30, 2019, Example 2.1.12. -/
+theorem exists_leftInvariantMean_eq_average (G : Type*) [Group G] [Fintype G] :
+    ∃ m : LeftInvariantMean G, ∀ f : WithDiscreteTopology G →ᵇ ℝ,
+      m.toPositiveLinearMap f = (∑ x : G, f (toTopology _ x)) / (Fintype.card G : ℝ) :=
+  ⟨LeftInvariantMean.ofFintype G, fun f ↦ LeftInvariantMean.ofFintype_apply f⟩
+
 end MetaMathlibExt
 
 end

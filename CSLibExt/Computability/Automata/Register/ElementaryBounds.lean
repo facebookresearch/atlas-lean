@@ -44,9 +44,9 @@ second exponent for configuration orbits (`≤ 2 ^ (2 ^ configExponent n)`). -/
 def configExponent (n : ℕ) : ℕ :=
   n + n * n + registerExponent n * n + 2 * (registerExponent n + 1) + 2
 
-/-- Solve the support recurrence in terms of binary majorants for the current orbit count and
-maximum element dimension. Adding constants increases the next orbit exponent by `b*d`. -/
-private theorem support_le_pow (k l d a b : ℕ) (hl : l + 1 ≤ 2 ^ a) (hd : d + 1 ≤ 2 ^ b) :
+/-- If `l + 1 ≤ 2 ^ a` and `d + 1 ≤ 2 ^ b`, then
+`splitSupportBound k l d + 1 ≤ 2 ^ (k * (a + k * (b * d) + b))`. -/
+theorem support_le_pow (k l d a b : ℕ) (hl : l + 1 ≤ 2 ^ a) (hd : d + 1 ≤ 2 ^ b) :
     splitSupportBound k l d + 1 ≤ 2 ^ (k * (a + k * (b * d) + b)) := by
   induction k generalizing l a with
   | zero => simp [splitSupportBound]
@@ -75,7 +75,8 @@ private theorem support_le_pow (k l d a b : ℕ) (hl : l + 1 ≤ 2 ^ a) (hd : d 
         rw [heq]
         exact Nat.le_add_right _ _
 
-private theorem inputOrbit_le (q₁ r₁ q₂ r₂ : ℕ) :
+/-- `pairOrbitBound q₁ r₁ q₂ r₂ + 1 ≤ 2 ^ (n + n * n)` for `n = pairDimension q₁ r₁ q₂ r₂`. -/
+theorem inputOrbit_le (q₁ r₁ q₂ r₂ : ℕ) :
     let n := pairDimension q₁ r₁ q₂ r₂
     pairOrbitBound q₁ r₁ q₂ r₂ + 1 ≤ 2 ^ (n + n * n) := by
   let n := pairDimension q₁ r₁ q₂ r₂

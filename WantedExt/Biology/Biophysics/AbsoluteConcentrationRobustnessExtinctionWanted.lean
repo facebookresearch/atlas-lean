@@ -23,7 +23,7 @@ undergoes an extinction event: with probability one the chain is absorbed in a s
 at which every non-terminal complex is turned off.
 
 Since `y₂ ≤ y₁` componentwise, the cited theorem (Theorem 3.2 of Anderson, Enciso and Johnston,
-stated in `WantedExt.Biology.Biophysics.StochasticAbsoluteConcentrationRobustnessWanted`)
+proved in `Domains.Biology.Biophysics.StochasticAbsoluteConcentrationRobustness`)
 applies: every non-terminal complex is turned off at every positive recurrent state. The
 network is conservative, so the chain lives on a finite set and is eventually absorbed in a
 closed communication class, all of whose states are positive recurrent. That absorption is
@@ -33,7 +33,7 @@ states need not lie on the boundary of the orthant; following the source's Theor
 the turned-off conclusion is stated. The deficiency, complexes and linkage classes are those
 of `MathlibExt.Dynamics.PolynomialNetworks.Deficiency`; conservativity, non-terminal
 complexes, turned-off complexes and chain steps are those of
-`WantedExt.Biology.Biophysics.StochasticAbsoluteConcentrationRobustnessWanted`.
+`Domains.Biology.Biophysics.StochasticAbsoluteConcentrationRobustness`.
 
 Sources: D. F. Anderson, G. A. Enciso, M. D. Johnston, "Stochastic analysis of biochemical
 reaction networks with absolute concentration robustness", J. R. Soc. Interface 11 (2014)
@@ -45,7 +45,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Logic.Relation
-public import WantedExt.Biology.Biophysics.StochasticAbsoluteConcentrationRobustnessWanted
+public import Domains.Biology.Biophysics.StochasticAbsoluteConcentrationRobustness
 
 @[expose] public section
 

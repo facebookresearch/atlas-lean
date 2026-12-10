@@ -529,11 +529,12 @@ private theorem flatIdx_lt {M r : ℕ} (i : Fin M) (j : Fin r) : i.1 * r + j.1 <
     _ = (i.1 + 1) * r := (Nat.succ_mul i.1 r).symm
     _ ≤ M * r := Nat.mul_le_mul_right r i.2
 
-/-- The truncated powerset state space `TruncState Q Atom r M` is orbit-finite over equality
-atoms. -/
-theorem orbitFinite_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (r M : ℕ) :
+/-- The truncated powerset state space `TruncState Q Atom r M` has at most
+`1 + (Nat.card Q + 1) ^ M * (M * r + 1) ^ (M * r)` orbits under `Equiv.Perm Atom`. -/
+theorem hasAtMostOrbits_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (r M : ℕ) :
     letI := instMulActionTruncState Q Atom r M
-    OrbitFinite (Equiv.Perm Atom) Atom (Set.univ : Set (TruncState Q Atom r M)) := by
+    HasAtMostOrbits (Equiv.Perm Atom) (Set.univ : Set (TruncState Q Atom r M))
+      (1 + (Nat.card Q + 1) ^ M * (M * r + 1) ^ (M * r)) := by
   classical
   let _ := instMulActionTruncState Q Atom r M
   let _ := Fintype.ofFinite Q
@@ -667,9 +668,28 @@ theorem orbitFinite_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (r M 
         ⟨qs, Finset.mem_univ _, Finset.mem_image_of_mem _ hrg₀⟩), π, ?_⟩
       change some (qs, π • rg₀) = some (qs, rg)
       exact congrArg (fun v => some (qs, v)) hπ
+  have hcard : tupReps.card ≤ 1 + (Nat.card Q + 1) ^ M * (M * r + 1) ^ (M * r) := by
+    refine (Finset.card_insert_le _ _).trans ?_
+    rw [add_comm _ 1]
+    refine Nat.add_le_add_left ?_ 1
+    calc _ ≤ ∑ _qs : Fin M → Option Q, rRegs.card :=
+          Finset.card_biUnion_le.trans (Finset.sum_le_sum fun _ _ => Finset.card_image_le)
+      _ = (Nat.card Q + 1) ^ M * rRegs.card := by
+          rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, Fintype.card_fun,
+            Fintype.card_option, Fintype.card_fin, Nat.card_eq_fintype_card]
+      _ ≤ _ := Nat.mul_le_mul_left _ hrRegs_card
   have hImg := hTupOrb.image htoTrunc_eqv
   rw [Set.image_univ, htoTrunc_surj.range_eq] at hImg
-  exact (orbitFinite_iff_exists_hasAtMostOrbits (fun _ => Set.smul_set_univ)).mpr ⟨_, hImg⟩
+  exact hImg.mono hcard
+
+/-- The truncated powerset state space `TruncState Q Atom r M` is orbit-finite over equality
+atoms. -/
+theorem orbitFinite_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (r M : ℕ) :
+    letI := instMulActionTruncState Q Atom r M
+    OrbitFinite (Equiv.Perm Atom) Atom (Set.univ : Set (TruncState Q Atom r M)) :=
+  letI := instMulActionTruncState Q Atom r M
+  (orbitFinite_iff_exists_hasAtMostOrbits (fun _ => Set.smul_set_univ)).mpr
+    ⟨_, hasAtMostOrbits_truncState Q Atom r M⟩
 
 /-- **Truncated powerset automaton** `A'` (Section 7 of Klin, Lasota, and Toruńczyk, FoSSaCS 2021):
 an orbit-finite deterministic automaton tracking subsets of at most `M` reachable configurations of
