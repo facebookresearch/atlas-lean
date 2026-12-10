@@ -139,19 +139,25 @@ lemma one_sub_geomRatio_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
   field_simp
   ring
 
+/-- For `0 ≤ b`, `0 ≤ c`, `0 ≤ t` and `b ≠ d`, with `E = exp ((b - d) t)`, the quotient
+`c (E - 1) / (b E - d)` of Kendall's formulas is nonnegative. -/
+private lemma kendallQuot_nonneg {b d t c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c) (ht : 0 ≤ t)
+    (h : b ≠ d) : 0 ≤ c * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) := by
+  rcases lt_or_gt_of_ne h with h | h
+  · have : exp ((b - d) * t) ≤ 1 :=
+      exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
+    exact div_nonneg_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hc (by linarith))
+      (denom_neg hb ht h).le
+  · have : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
+    exact div_nonneg (mul_nonneg hc (by linarith)) (denom_pos hb ht h).le
+
 /-- **The extinction probability is nonnegative.** `0 ≤ α t` for `0 ≤ b`, `0 ≤ d` and `0 ≤ t`. -/
 lemma extinctionProb_nonneg {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
     0 ≤ extinctionProb b d t := by
   unfold extinctionProb
   split_ifs with h
   · positivity
-  · rcases lt_or_gt_of_ne h with h | h
-    · have : exp ((b - d) * t) ≤ 1 :=
-        exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
-      exact div_nonneg_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hd (by linarith))
-        (denom_neg hb ht h).le
-    · have : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
-      exact div_nonneg (mul_nonneg hd (by linarith)) (denom_pos hb ht h).le
+  · exact kendallQuot_nonneg hb hd ht h
 
 /-- `0 ≤ β t`. -/
 private lemma geomRatio_nonneg {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
@@ -159,13 +165,7 @@ private lemma geomRatio_nonneg {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
   unfold geomRatio
   split_ifs with h
   · positivity
-  · rcases lt_or_gt_of_ne h with h | h
-    · have : exp ((b - d) * t) ≤ 1 :=
-        exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
-      exact div_nonneg_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hb (by linarith))
-        (denom_neg hb ht h).le
-    · have : 1 ≤ exp ((b - d) * t) := one_le_exp (mul_nonneg (by linarith) ht)
-      exact div_nonneg (mul_nonneg hb (by linarith)) (denom_pos hb ht h).le
+  · exact kendallQuot_nonneg hb hb ht h
 
 /-- **Survival from one individual has positive probability.** `0 < 1 - α t` for `0 ≤ b`,
 `0 ≤ d` and `0 ≤ t`. -/
@@ -338,6 +338,19 @@ private lemma hasDerivAt_growth (b d t : ℝ) :
     HasDerivAt (fun s ↦ exp ((b - d) * s)) ((b - d) * exp ((b - d) * t)) t := by
   simpa [mul_comm] using ((hasDerivAt_id t).const_mul (b - d)).exp
 
+/-- For `0 ≤ b`, `0 ≤ t` and `b ≠ d`, with `E = exp ((b - d) s)`, the quotient
+`s ↦ c (E - 1) / (b E - d)` of Kendall's formulas has derivative `c (1 - α t) (1 - β t)` at `t`. -/
+private lemma hasDerivAt_kendallQuot {b d t : ℝ} (c : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
+    HasDerivAt (fun s ↦ c * (exp ((b - d) * s) - 1) / (b * exp ((b - d) * s) - d))
+      (c * (1 - extinctionProb b d t) * (1 - geomRatio b d t)) t := by
+  have hD := denom_ne_zero hb ht h
+  have := (((hasDerivAt_growth b d t).sub_const 1).const_mul c).div
+    (((hasDerivAt_growth b d t).const_mul b).sub_const d) hD
+  convert this using 1
+  rw [one_sub_extinctionProb_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
+  field_simp
+  ring
+
 /-- `α' = d (1 - α) (1 - β)`. -/
 private lemma hasDerivAt_extinctionProb' {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
     HasDerivAt (extinctionProb b d)
@@ -357,18 +370,9 @@ private lemma hasDerivAt_extinctionProb' {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 �
     · simp only [geomRatio, ↓reduceIte, id]
       field_simp
       ring
-  · have hD := denom_ne_zero hb ht h
-    have hf : extinctionProb b d
-        = fun s ↦ d * (exp ((b - d) * s) - 1) / (b * exp ((b - d) * s) - d) := by
-      funext s
-      simp [extinctionProb, h]
-    rw [hf]
-    have := (((hasDerivAt_growth b d t).sub_const 1).const_mul d).div
-      (((hasDerivAt_growth b d t).const_mul b).sub_const d) hD
-    convert this using 1
-    rw [← hf, one_sub_extinctionProb_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
-    field_simp
-    ring
+  · convert hasDerivAt_kendallQuot d hb ht h using 1
+    funext s
+    simp [extinctionProb, h]
 
 /-- `β' = b (1 - α) (1 - β)`. -/
 private lemma hasDerivAt_geomRatio {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
@@ -381,18 +385,9 @@ private lemma hasDerivAt_geomRatio {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
       simp [geomRatio, extinctionProb]
     rw [hg]
     simpa [hg] using hasDerivAt_extinctionProb' hb hd ht
-  · have hD := denom_ne_zero hb ht h
-    have hf : geomRatio b d
-        = fun s ↦ b * (exp ((b - d) * s) - 1) / (b * exp ((b - d) * s) - d) := by
-      funext s
-      simp [geomRatio, h]
-    rw [hf]
-    have := (((hasDerivAt_growth b d t).sub_const 1).const_mul b).div
-      (((hasDerivAt_growth b d t).const_mul b).sub_const d) hD
-    convert this using 1
-    rw [← hf, one_sub_extinctionProb_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
-    field_simp
-    ring
+  · convert hasDerivAt_kendallQuot b hb ht h using 1
+    funext s
+    simp [geomRatio, h]
 
 /-- Forward Kolmogorov equation for state `0`: `p_0' = d p_1`. -/
 theorem hasDerivAt_prob_zero {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
