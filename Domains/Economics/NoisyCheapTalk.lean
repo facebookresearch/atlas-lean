@@ -1376,11 +1376,14 @@ private theorem exists_noise_of (hN : 2 ≤ N) {t₀ r : ℝ} {Kstar : ℕ}
     (hgood t₁ (by linarith) le_rfl).2.2.2.1.le, fun ε hε => ?_⟩
   have hcont : ContinuousOn (epsOf b N) (Icc t₀ t₁) := fun t ht =>
     (hcontAt t (hgood t ht.1 ht.2).1 (hgood t ht.1 ht.2).2.1).continuousWithinAt
-  obtain ⟨t, ht, hte⟩ := intermediate_value_Ioo (by linarith : t₀ ≤ t₁) hcont
-    (show ε ∈ Ioo (epsOf b N t₀) (epsOf b N t₁) by rw [heps0]; exact hε)
-  obtain ⟨hd, ht1, hL, hε1, htr⟩ := hgood t ht.1.le ht.2.le
-  exact ⟨t, hte, by linarith [ht.1], ht1, hd, hεpos t ht.1 ht.2.le, hε1, hL,
-    fun K hK hKb => (hstar K hK hKb).trans_lt (hgain t ht.1 htr)⟩
+  obtain ⟨t, ht, hte⟩ := intermediate_value_Icc (by linarith : t₀ ≤ t₁) hcont
+    (show ε ∈ Icc (epsOf b N t₀) (epsOf b N t₁) by rw [heps0]; exact ⟨hε.1.le, hε.2.le⟩)
+  have ht₀t : t₀ < t := lt_of_le_of_ne ht.1 fun h => by
+    rw [← h, heps0] at hte
+    exact hε.1.ne hte
+  obtain ⟨hd, ht1, hL, hε1, htr⟩ := hgood t ht.1 ht.2
+  exact ⟨t, hte, by linarith, ht1, hd, hεpos t ht₀t ht.2, hε1, hL,
+    fun K hK hKb => (hstar K hK hKb).trans_lt (hgain t ht₀t htr)⟩
 
 -- The number of steps: the `N ≥ 2` with `1/(2N²) < b < 1/(2(N - 1)²)`.
 private theorem exists_N (hb : 0 < b) (hb2 : b < 1 / 2)
