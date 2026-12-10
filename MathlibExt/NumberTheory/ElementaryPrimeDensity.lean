@@ -45,7 +45,7 @@ private lemma totient_blocks (a b : ℕ) (hb : 0 < b) : (a*b).totient ≤ a*b.to
   simpa only [f,card_product,card_range,Nat.totient_eq_card_coprime,T] using h
 
 /-- **Harmonic bound for the totient of a factorial.** For every $t\ge0$, the harmonic number
-$H_t$ and Euler’s totient satisfy $H_t\,\varphi(t!)\le t!$.
+$H_t=\sum_{i=1}^{t}1/i$ (with $H_0=0$) and Euler’s totient satisfy $H_t\,\varphi(t!)\le t!$.
 
 Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
 Exercises 6–7, p. 4, on residue classes and the totient; the factorial bound is derived here. -/
@@ -72,8 +72,8 @@ public theorem harmonic_mul_totient_factorial_le (t : ℕ) :
     _ = _ := by rw [← Nat.cast_sum,Nat.sum_div_divisors,Nat.sum_totient]
 
 /-- **Finite factorial-sieve bound for prime counting.** For every $t\ge1$ and every
-nonnegative integer $x$, $\pi(x)\le\pi(t!)+x/H_t$. In particular, the coefficient of $x$
-can be made arbitrarily small by choosing $t$ independently of $x$.
+nonnegative integer $x$, $\pi(x)\le\pi(t!)+x/H_t$, where $\pi(y)$ is the number of primes at
+most $y$ and $H_t=\sum_{i=1}^{t}1/i$ is the $t$-th harmonic number.
 
 Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
 Exercise 6, p. 4, on sieving by residue classes; the quantitative factorial form is derived here. -/
@@ -105,8 +105,7 @@ public theorem primeCounting_le_factorial_sieve (x t : ℕ) (ht : 0 < t) :
       (by positivity)
 
 /-- **Zero density of the primes by a finite sieve.** The ratio of the number of primes at most
-$n$ to $n$ tends to zero as $n$ tends to infinity. This follows by fixing a factorial sieve
-and then taking its harmonic parameter arbitrarily large.
+$n$ to $n$ tends to zero as $n$ tends to infinity.
 
 Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
 Exercise 6, p. 4; the factorial-sieve proof of the prime-density consequence is derived here. -/
