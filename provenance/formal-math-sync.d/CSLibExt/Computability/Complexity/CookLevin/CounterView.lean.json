@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/CookLevin/CounterView.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f5fbdd61051cea4349d38c30ea1386f4f9919d76aa60eff8fc75d3c370c70aa7", "rationale": "Header change: ATLAS keeps the upstream Apache 2.0 attribution block for Joshua Tan's millennium-cook-levin port after the Meta header and adds a `Copyright 2026 Joshua Tan.` line to it; the code is identical to formal-math at the pin. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #965). Also: proof refactor — add st_ext and use it for counter-view stack equalities (quality pass); no statement or docstring changes.", "upstream_sha256": "415cc219a1a5e452a74cd6d27479e5096bd3fdedfcb81f78e1989c04329e9fb0"}
+  ]
+}
