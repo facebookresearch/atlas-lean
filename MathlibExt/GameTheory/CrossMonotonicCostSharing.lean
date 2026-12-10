@@ -54,9 +54,9 @@ namespace MathlibExt.GameTheory.CrossMonotonicCostSharing
 
 variable {Agent : Type*}
 
-/-- **Cost-sharing scheme.** A *cost-sharing scheme* $\xi$ for a cost-sharing game on a finite
-set $A$ of agents assigns to each coalition $S \subseteq A$ and each agent $j \in S$ a real share
-$\xi(S, j)$.
+/-- **Cost-sharing scheme.** A *cost-sharing scheme* $\xi$ for a cost-sharing game on a set $A$ of
+agents assigns to each finite coalition $S \subseteq A$ and each agent $j \in S$ a real share
+$\xi(S, j)$. When $A$ is finite, every coalition is finite.
 
 Source: introduced here, for the cost-sharing scheme of N. Immorlica, M. Mahdian and
 V. S. Mirrokni, "Limitations of cross-monotonic cost-sharing schemes", ACM Transactions on
@@ -74,9 +74,9 @@ structure CostSharingScheme (Agent : Type*) where
 namespace CostSharingScheme
 
 /-- **Budget-balanced cost-sharing scheme.** For $\gamma \in \mathbb{R}$, a cost-sharing scheme
-$\xi$ for a cost-sharing game $c$ on a finite set $A$ of agents is *$\gamma$-budget-balanced* if
+$\xi$ for a cost-sharing game $c$ on a set $A$ of agents is *$\gamma$-budget-balanced* if
 $$\gamma\, c(S) \le \sum_{j \in S} \xi(S, j) \le c(S)$$
-for every coalition $S \subseteq A$.
+for every finite coalition $S \subseteq A$. When $A$ is finite, every coalition is finite.
 
 Source: introduced here, for the budget balance of N. Immorlica, M. Mahdian and V. S. Mirrokni,
 "Limitations of cross-monotonic cost-sharing schemes", ACM Transactions on Algorithms 4 (2008),
@@ -88,9 +88,10 @@ def IsBudgetBalanced (ξ : CostSharingScheme Agent) (c : CoopGame Agent) (γ : �
   ∀ S : Finset Agent,
     γ * c.charFun (S : Set Agent) ≤ ∑ j : S, ξ.share S j ∧ ∑ j : S, ξ.share S j ≤ c.charFun S
 
-/-- **Cross-monotonic cost-sharing scheme.** A cost-sharing scheme $\xi$ on a finite set $A$ of
-agents is *cross-monotonic* if $\xi(S, j) \ge \xi(T, j)$ whenever $j \in S \subseteq T \subseteq A$:
-an agent's share never increases as the coalition grows.
+/-- **Cross-monotonic cost-sharing scheme.** A cost-sharing scheme $\xi$ on a set $A$ of agents is
+*cross-monotonic* if $\xi(S, j) \ge \xi(T, j)$ whenever $j \in S \subseteq T \subseteq A$ for finite
+coalitions $S$ and $T$: an agent's share never increases as the coalition grows. When $A$ is
+finite, every coalition is finite.
 
 Source: introduced here, for the cross-monotonicity of N. Immorlica, M. Mahdian and
 V. S. Mirrokni, "Limitations of cross-monotonic cost-sharing schemes", ACM Transactions on
@@ -153,7 +154,7 @@ theorem isGammaCore_restrict {c : CoopGame Agent} {γ : ℝ} {ξ : CostSharingSc
 /-- **Cross-monotonic schemes induce approximate-core allocations.** Let $\xi$ be a
 $\gamma$-budget-balanced cross-monotonic cost-sharing scheme for a cost-sharing game $c$ on a
 finite set $A$ of agents. Then the vector $(\xi(A, j))_{j \in A}$ lies in the $\gamma$-core of $c$.
-In particular, if $\gamma = 1$, then $(\xi(A, j))_{j \in A}$ is a core allocation, and so is
+Moreover, if $\gamma = 1$, then $(\xi(A, j))_{j \in A}$ is a core allocation, and so is
 $(\xi(S, j))_{j \in S}$ for every coalition $S \subseteq A$, in the game on the agents of $S$ with
 the costs $c(T)$ of the coalitions $T \subseteq S$.
 
