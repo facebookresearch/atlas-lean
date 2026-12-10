@@ -14,3 +14,4 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Chapters 2 and 7.
 - [K. O. Friedrichs, Symmetric hyperbolic linear differential equations, *Comm. Pure Appl. Math.* 7 (1954), 345–392](https://doi.org/10.1002/cpa.3160070206).
+- [Wave evolution by spectral square roots](wave-evolution-by-spectral-square-roots/README.md)
