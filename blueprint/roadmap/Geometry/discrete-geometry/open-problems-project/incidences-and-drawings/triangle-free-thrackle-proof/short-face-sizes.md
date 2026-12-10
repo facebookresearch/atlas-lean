@@ -1,4 +1,4 @@
-# The only short face sizes in the projective-plane case
+# The only short face sizes in a parity-embedded thrackle
 
 Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Every face of size at most $8$ has size $6$ or $8$.
 

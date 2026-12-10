@@ -1,4 +1,4 @@
-# Euler’s inequality in the projective-plane case
+# Euler’s inequality for the parity embedding
 
 Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. If $m$ is the number of edges of $G$ and $f$ is the number of faces of this embedding, then
 
@@ -20,7 +20,7 @@ The proof of Lemma 2 invokes Euler’s formula for the embedding.
 
 ## Expansion
 
-Record the applicable Euler formula for embeddings in the real projective plane and the hypotheses that give the stated inequality. If using the cellular equality, justify cellularity for this parity embedding.
+Derive (1) from $n-m+f\ge 1$ for a connected graph embedded in the real projective plane. Record why equality holds exactly for cellular embeddings (those whose faces are open discs), including nonbipartite parity embeddings, and why a bipartite plane embedding placed in a disc of the projective plane instead gives $n-m+f=2$.
 
 ## Sources
 
