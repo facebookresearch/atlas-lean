@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry33Zeta3integral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0997c38b909a2279acc97099ba96a56d733792f493a51b8d1571167db6a610cb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proof refactor — share Pascal step of binomial reciprocal sums in Entry 33 (quality pass); no statement or docstring changes.", "upstream_sha256": "7c91cde14d09d5079cb029bf5d119673fa5ef10631b5876c3607d4fd67a19c5e"}
+  ]
+}
