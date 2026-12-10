@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/KourovkaNotebookSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f581e582c1b75afe1c8383756df28706d51c131846eec3cf906bd1209186039c", "rationale": "Moved `IsConjugacySeparable`, `restrictedWreath`, `verbalSubgroup` from WantedExt/GroupTheory/KourovkaNotebookShared.lean, preserving their names and definitions."}
+  ]
+}
