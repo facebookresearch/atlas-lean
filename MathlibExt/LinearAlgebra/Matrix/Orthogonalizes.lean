@@ -70,7 +70,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 omit [DecidableEq ι] in
 /-- **Orthogonalizing matrices.** For real subspaces `V₁` and `V₂` of `ι → ℝ` and a matrix
-`Λ : Matrix ι ι ℝ`, `Λ` is positive definite and `v₁ᵀ Λ v₂ = 0` for all `v₁ ∈ V₁` and `v₂ ∈ V₂`.
+`Λ : Matrix ι ι ℝ`, `Λ` is positive definite and $v_1^{\mathsf T} \Lambda v_2 = 0$ for all
+$v_1 \in V_1$ and $v_2 \in V_2$.
 
 Source: introduced here, for Definition 6 of S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and
 D. M. McCandlish, "On learning functions over biological sequence space: relating Gaussian process
@@ -113,7 +114,7 @@ private theorem matrix_eq_of_dotProduct {M N : Matrix ι ι ℝ}
 
 /-- **Sums of Gram matrices orthogonalize.** For complementary real subspaces `V₁` and `V₂` of
 `ι → ℝ` and real matrices `A` and `B` with `ι` columns whose null spaces are `V₂` and `V₁`, the
-matrix `Aᵀ A + Bᵀ B` is positive definite and orthogonalizes `V₁` and `V₂`.
+matrix $A^{\mathsf T} A + B^{\mathsf T} B$ is positive definite and orthogonalizes `V₁` and `V₂`.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -146,7 +147,8 @@ theorem orthogonalizes_of_eq_add {m n : Type*} [Fintype m] [Fintype n]
 
 /-- **Orthogonalizing matrices are sums of Gram matrices.** For complementary real subspaces `V₁`
 and `V₂` of `ι → ℝ` and a matrix `Λ : Matrix ι ι ℝ`, `Λ` orthogonalizes `V₁` and `V₂` if and only if
-`Λ = Aᵀ A + Bᵀ B` for some matrices `A, B : Matrix ι ι ℝ` whose null spaces are `V₂` and `V₁`.
+$\Lambda = A^{\mathsf T} A + B^{\mathsf T} B$ for some matrices `A, B : Matrix ι ι ℝ` whose null
+spaces are `V₂` and `V₁`.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -199,7 +201,8 @@ theorem orthogonalizes_iff {V₁ V₂ : Submodule ℝ (ι → ℝ)} (h : IsCompl
 /-- **A congruence plus a Gram matrix orthogonalizes.** For a real matrix `Φ : Matrix σ ι ℝ` with
 null space `G`, a complement `Θ` of `G` in `ι → ℝ`, a positive definite matrix
 `Δ : Matrix σ σ ℝ` and a real matrix `B` with `ι` columns and null space `Θ`, the matrix
-`Φᵀ Δ Φ + Bᵀ B` orthogonalizes `Θ` and `G`; in particular it is positive definite.
+$\Phi^{\mathsf T} \Delta \Phi + B^{\mathsf T} B$ orthogonalizes `Θ` and `G`; in particular it is
+positive definite.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
