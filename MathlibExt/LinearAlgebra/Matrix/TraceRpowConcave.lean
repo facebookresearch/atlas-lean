@@ -83,6 +83,13 @@ private lemma convex_posDef : Convex ℝ {A : Matrix m m ℂ | A.PosDef} := by
   · exact (hA.smul (by exact_mod_cast ha')).add_posSemidef
       (hB.posSemidef.smul (by exact_mod_cast hb))
 
+/-- For a positive-definite complex matrix `X` indexed by a finite type with decidable equality,
+the real continuous functional calculus of `t ↦ t ^ (0 : ℝ)` at `X` is the identity matrix. -/
+private lemma cfc_rpow_zero_of_posDef {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {X : Matrix ι ι ℂ} (hX : X.PosDef) : cfc (· ^ (0 : ℝ) : ℝ → ℝ) X = 1 := by
+  have hX₀ : 0 ≤ X := Matrix.nonneg_iff_posSemidef.mpr hX.posSemidef
+  rw [← CFC.rpow_eq_cfc_real hX₀, CFC.rpow_zero X hX₀]
+
 /-- **Lieb's concavity theorem, case `r = 0`.** For a complex `m × n` matrix `K` and
 `0 ≤ q ≤ 1`, the map `(A, B) ↦ re tr (K* A^q K B^0)` is jointly concave on pairs of
 positive-definite matrices. This
@@ -97,17 +104,12 @@ theorem lieb_concavity_trace_rpow_of_right_eq_zero (K : Matrix m n ℂ) {q : ℝ
       (fun p => RCLike.re
         (K.conjTranspose * cfc (· ^ q : ℝ → ℝ) p.1 * K * cfc (· ^ (0 : ℝ) : ℝ → ℝ) p.2).trace) := by
   have hc := concaveOn_re_trace_conj_rpow K hq₀ hq₁
-  refine ⟨?_, fun x hx y hy a b ha hb hab => ?_⟩
-  · intro x hx y hy a b ha hb hab
-    exact ⟨convex_posDef hx.1 hy.1 ha hb hab, convex_posDef hx.2 hy.2 ha hb hab⟩
-  · have h1 : ∀ B : Matrix n n ℂ, B.PosDef → cfc (· ^ (0 : ℝ) : ℝ → ℝ) B = 1 := fun B hB => by
-      simp only [Real.rpow_zero]
-      exact cfc_const_one ℝ B (ha := hB.isHermitian)
-    have hz : (a • x + b • y).2.PosDef := convex_posDef hx.2 hy.2 ha hb hab
-    beta_reduce
-    rw [h1 _ hx.2, h1 _ hy.2, h1 _ hz]
-    simp only [Matrix.mul_one, Prod.fst_add, Prod.smul_fst]
-    exact hc.2 hx.1.posSemidef hy.1.posSemidef ha hb hab
+  refine ⟨convex_posDef.prod convex_posDef, fun x hx y hy a b ha hb hab => ?_⟩
+  have hz : (a • x + b • y).2.PosDef := convex_posDef hx.2 hy.2 ha hb hab
+  beta_reduce
+  rw [cfc_rpow_zero_of_posDef hx.2, cfc_rpow_zero_of_posDef hy.2, cfc_rpow_zero_of_posDef hz]
+  simp only [Matrix.mul_one, Prod.fst_add, Prod.smul_fst]
+  exact hc.2 hx.1.posSemidef hy.1.posSemidef ha hb hab
 
 /-- **Lieb's concavity theorem, case `q = 0`.** For a complex `m × n` matrix `K` and
 `0 ≤ r ≤ 1`, the map `(A, B) ↦ re tr (K* A^0 K B^r)` is jointly concave on pairs of
@@ -127,16 +129,11 @@ theorem lieb_concavity_trace_rpow_of_left_eq_zero (K : Matrix m n ℂ) {r : ℝ}
       (K.conjTranspose.conjTranspose * B * K.conjTranspose).trace := fun B => by
     rw [Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc, Matrix.trace_mul_comm,
       Matrix.mul_assoc]
-  refine ⟨?_, fun x hx y hy a b ha hb hab => ?_⟩
-  · intro x hx y hy a b ha hb hab
-    exact ⟨convex_posDef hx.1 hy.1 ha hb hab, convex_posDef hx.2 hy.2 ha hb hab⟩
-  · have h1 : ∀ A : Matrix m m ℂ, A.PosDef → cfc (· ^ (0 : ℝ) : ℝ → ℝ) A = 1 := fun A hA => by
-      simp only [Real.rpow_zero]
-      exact cfc_const_one ℝ A (ha := hA.isHermitian)
-    have hz : (a • x + b • y).1.PosDef := convex_posDef hx.1 hy.1 ha hb hab
-    beta_reduce
-    rw [h1 _ hx.1, h1 _ hy.1, h1 _ hz]
-    simp only [Matrix.mul_one, hcyc, Prod.snd_add, Prod.smul_snd]
-    exact hc.2 hx.2.posSemidef hy.2.posSemidef ha hb hab
+  refine ⟨convex_posDef.prod convex_posDef, fun x hx y hy a b ha hb hab => ?_⟩
+  have hz : (a • x + b • y).1.PosDef := convex_posDef hx.1 hy.1 ha hb hab
+  beta_reduce
+  rw [cfc_rpow_zero_of_posDef hx.1, cfc_rpow_zero_of_posDef hy.1, cfc_rpow_zero_of_posDef hz]
+  simp only [Matrix.mul_one, hcyc, Prod.snd_add, Prod.smul_snd]
+  exact hc.2 hx.2.posSemidef hy.2.posSemidef ha hb hab
 
 end MathlibExt.LinearAlgebra.Matrix.TraceRpowConcave
