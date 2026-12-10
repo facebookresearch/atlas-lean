@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DyadicDivisorClassesErdosProblem448Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7200dcf2d07d7c54c8668ca9db85b71c2ff17d783eea146d8dbcd06579e774a7", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1cfa2a6ac19188483aa687e2734a7244140f5541c155faaea23162e059984d25"}
-  ]
-}

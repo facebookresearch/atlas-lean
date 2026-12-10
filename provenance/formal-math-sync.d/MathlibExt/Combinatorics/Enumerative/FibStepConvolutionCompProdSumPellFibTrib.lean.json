@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumPellFibTrib.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6cfc7fff902a89e3ebf40b92ba89c60708aeecfebc86e13806bd48b9cbeebeda", "rationale": "Import public pellGF and pellGF_denom from FibStepConvolutionSumPellMulFib instead of duplicating them privately."}
-  ]
-}

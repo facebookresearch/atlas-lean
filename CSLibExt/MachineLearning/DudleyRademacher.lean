@@ -1191,8 +1191,8 @@ theorem dudley_comparison {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n → ℝ)}
     _ = (12 / √↑n) * ∫ β in Set.Ioc a (1 / 2), entropyMajorant U a β := by
         ring
 
-/-- Cube-bounded sets have complexity at most one, so cutoffs at or above
-`1 / 2` (value at least two) cannot improve the infimum. -/
+/-- If every vector `a ∈ U ⊆ ℝⁿ` satisfies `|a i| ≤ 1` for every coordinate `i`, the empirical
+Rademacher complexity of `U` is at most `1`. -/
 theorem rademacherComplexity_le_one_of_mem_cube {n : ℕ} {U : Set (Fin n → ℝ)}
     (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1) :
     rademacherComplexity U ≤ 1 := by
@@ -1272,14 +1272,11 @@ noncomputable def linearPredictors (d : ℕ) :
     Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ w : EuclideanSpace ℝ (Fin d), ‖w‖ ≤ 1 ∧ f = fun z => ⟪w, z⟫}
 
-/-- Volumetric log-cover bound for linear predictors. Let `d` be a dimension
-and `S` a fixed sample of `n` Euclidean points with `‖S i‖ ≤ 1` for all `i`;
-`d = 0` or `n = 0` is allowed. For the class `linearPredictors d` of maps
-`z ↦ ⟪w, z⟫` with `‖w‖ ≤ 1`, and every positive radius `b > 0`, the internal
-(proper) empirical covering number satisfies
-`log N(b) ≤ d * log (1 + 2 / b)` in natural log, with centres inside the
-sample-value class. The prediction map `w ↦ (⟪w, S i⟫)_i` is 1-Lipschitz for
-the normalized empirical distance when each `‖S i‖ ≤ 1`. -/
+/-- Volumetric log-cover bound for linear predictors. Let `d` be a dimension and `S` a fixed sample
+of `n` Euclidean points with `‖S i‖ ≤ 1` for all `i`; `d = 0` or `n = 0` is allowed. For the class
+`linearPredictors d` of maps `z ↦ ⟪w, z⟫` with `‖w‖ ≤ 1`, and every positive radius `b > 0`, the
+internal (proper) empirical covering number satisfies `log N(b) ≤ d * log (1 + 2 / b)` in natural
+log, with centres inside the sample-value class. -/
 theorem linearCoveringNumber_log_le {d n : ℕ}
     {S : Fin n → EuclideanSpace ℝ (Fin d)} (hS : ∀ i, ‖S i‖ ≤ 1)
     {b : ℝ} (hb : 0 < b) :
