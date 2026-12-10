@@ -1,3 +1,3 @@
-# Heritability
+# Per-SNP heritability
 
-Per-SNP heritability is the variance of its standardized-genotype effect.
+The variance of a SNP's effect on the standardized-genotype scale.
