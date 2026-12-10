@@ -355,9 +355,10 @@ private theorem harmonic_three' : (harmonic 3 : ℝ) = 11 / 6 := by
   norm_num
 
 /-- **The best Nash equilibrium need not minimize the potential.** Consider the three-player
-fair connection game with one sink: each player can take its own bypass, an edge of cost $6/5$
-to the sink, or its own access edge, of cost $0$, to a hub, followed by the shared trunk, of
-cost $2$, from the hub to the sink; each edge's cost is split equally among its users. Then
+fair connection game on a network of directed edges with one sink: each player can take its own
+bypass, an edge of cost $6/5$ from its source to the sink, or its own access edge, of cost $0$,
+from its source to a hub, followed by the shared trunk, of cost $2$, from the hub to the sink;
+each edge's cost is split equally among its users. Then
 1. the profile in which every player uses the trunk is the unique socially optimal profile, of
    cost $2$; it is a pure Nash equilibrium, and its Rosenthal potential is $11/3$;
 2. the profile in which every player takes its bypass is a pure Nash equilibrium of cost
@@ -373,7 +374,8 @@ function, without giving one; the example and its verification are derived here.
 
 Source: Éva Tardos and Tom Wexler, "Network Formation Games and the Potential Function Method",
 in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-Cambridge University Press, 2007, Chapter 19, §19.3 and Exercise 19.14. -/
+Cambridge University Press, 2007, Chapter 19, §19.3 and Exercise 19.14 (read in the chapter as
+posted by É. Tardos at Cornell University). -/
 theorem bestNash_not_potentialMinimizer :
     (∀ t, game.toFairCostSharing.networkCost allTrunk ≤ game.toFairCostSharing.networkCost t) ∧
     (∀ t, game.toFairCostSharing.networkCost t ≤ game.toFairCostSharing.networkCost allTrunk →
