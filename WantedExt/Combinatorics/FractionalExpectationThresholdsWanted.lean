@@ -62,14 +62,18 @@ namespace FractionalExpectationThresholds
 
 universe u
 
-/-- **Thresholds versus fractional expectation-thresholds.** There exists a real constant $C$
-such that, for every finite ground set $X$ and every increasing family $\mathcal F$ on $X$
-whose largest inclusion-minimal member has size $\ell\ge 2$,
-$$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell.$$
-Here $p_c$ is the half-probability threshold and $q_f$ is the fractional expectation-threshold.
-Theorem 1.1 of Frankston–Kahn–Narayanan–Park (https://arxiv.org/abs/1910.13433v2) gives
-no numerical value for $C$. The rank restriction uses the benchmark's untruncated rank:
-at rank one the natural logarithm vanishes. -/
+/-- **Thresholds versus fractional expectation-thresholds.** There is a real constant $C$ such that,
+for every finite set $X$ and every increasing family $\mathcal F$ of subsets of $X$ whose largest
+inclusion-minimal member has size $\ell(\mathcal F)\ge 2$,
+$$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell(\mathcal F),$$
+where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
+logarithm. The source states this for every increasing family; the hypothesis
+$\ell(\mathcal F)\ge 2$ is added here, since for $\ell(\mathcal F)=1$ the logarithm vanishes while
+the threshold of a nontrivial increasing family is positive.
+
+Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
+expectation-thresholds*, arXiv:1910.13433v2, Theorem 1.1, p. 1; published in Ann. of Math. 194(2)
+(2021). -/
 public theorem_wanted theorem_1_1 : ∃ C : ℝ, ∀ (X : Type u) [Fintype X] (𝓕 : Set (Set X)),
     IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕)
 
