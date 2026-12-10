@@ -334,7 +334,7 @@ fidelity:
     agent-written code (see related_formalizations), and not
     every statement has been checked by a person against its source. Known
     discrepancies with a source may be recorded in docstrings, in blueprint
-    pages or in held annotations in blueprint/links; the notes on the main
+    pages or in held annotations in graph/links; the notes on the main
     results above summarize their scope. WantedExt states its entries without
     proofs: some are open conjectures, and some requested statements are known
     to need correction rather than proof.
@@ -357,7 +357,7 @@ review:
 
 alignment:
   note: >-
-    The blueprint (blueprint/roadmap, with annotations in blueprint/links)
+    The blueprint (graph/roadmap, with annotations in graph/links)
     gives statements informal pages linked to their Lean declarations. The
     explorer at https://facebookresearch.github.io/atlas-lean/ renders it.
 
