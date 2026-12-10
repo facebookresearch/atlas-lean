@@ -24,9 +24,9 @@ A speaker's type is a pair `x = (x₁, x₂)` of aspects in a product `X₁ × X
 listener should accept the types in a set `A` and reject the others; the speaker always wants
 acceptance. The listener can check at most one aspect. A mechanism maps each message of the
 speaker to a lottery of the listener (`Lottery`), which checks no aspect, aspect `1` or aspect
-`2` with given probabilities and then accepts or rejects. Each type sends a message with the
-highest acceptance probability (`Lottery.acceptProb`), which determines the probability that the
-listener takes the wrong action against that type (`mistake`). Glazer and Rubinstein show that
+`2` with given probabilities and then accepts or rejects. The paper assumes that each type sends a
+message maximizing its acceptance probability. Here `mistake` uses the supremum of
+`Lottery.acceptProb` over messages, even when no message attains it. Glazer and Rubinstein show that
 the mistakes of `(i, j)`, `(i, s)` and `(t, j)` add up to at least `1` whenever `(i, j)` is to be
 accepted and `(i, s)` and `(t, j)` are to be rejected (the L-principle), and, for positive weights
 of the types, that the solutions of the linear program that minimizes the weighted mistakes subject
@@ -84,16 +84,16 @@ namespace Domains.Economics.MechanismDesign.OptimalPersuasionRules
 
 variable {X₁ X₂ : Type*}
 
-/-- **Listener's lottery.** A lottery `⟨π₀, d₀; π₁, d₁; π₂, d₂⟩` that the listener applies to a
-speaker whose type is a pair `(x₁, x₂)` of aspects, with `x₁ ∈ X₁` and `x₂ ∈ X₂`: with probability
-`π₀` no aspect is checked and the action `d₀` is taken; with probability `π₁` the first aspect is
-checked and the action `d₁(x₁)` is taken; with probability `π₂` the second aspect is checked and
-the action `d₂(x₂)` is taken. The three probabilities are nonnegative and sum to `1`. An action is
-acceptance or rejection.
+/-- **Listener's lottery.** A lottery $\langle\pi_0,d_0;\pi_1,d_1;\pi_2,d_2\rangle$ that the
+listener applies to a speaker whose type is a pair $(x_1,x_2)$ of aspects, with $x_1\in X_1$ and
+$x_2\in X_2$: with probability $\pi_0$ no aspect is checked and the action $d_0$ is taken; with
+probability $\pi_1$ the first aspect is checked and the action $d_1(x_1)$ is taken; with probability
+$\pi_2$ the second aspect is checked and the action $d_2(x_2)$ is taken. The three probabilities are
+nonnegative and sum to $1$. An action is acceptance or rejection.
 
 Source: J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004),
 1715–1736 (the version read: the published version, on the first author's page), Section 2, the
-lotteries `⟨π₀, d₀; π₁, d₁; π₂, d₂⟩` for two aspects. -/
+lotteries $\langle\pi_0,d_0;\pi_1,d_1;\pi_2,d_2\rangle$ for two aspects. -/
 structure Lottery (X₁ X₂ : Type*) where
   /-- The probability that no aspect is checked. -/
   prob₀ : ℝ
@@ -113,19 +113,19 @@ structure Lottery (X₁ X₂ : Type*) where
   prob₁_nonneg : 0 ≤ prob₁
   /-- The probability that the second aspect is checked is nonnegative. -/
   prob₂_nonneg : 0 ≤ prob₂
-  /-- The three probabilities sum to `1`. -/
+  /-- The three probabilities sum to $1$. -/
   prob₀_add_prob₁_add_prob₂ : prob₀ + prob₁ + prob₂ = 1
 
 namespace Lottery
 
 /-- **Acceptance probability of a listener's lottery.** For a lottery
-`q = ⟨π₀, d₀; π₁, d₁; π₂, d₂⟩` of the listener and a type `x = (x₁, x₂)`, the probability `q(x)`
-that `q` accepts `x`: the sum of those of `π₀`, `π₁` and `π₂` whose action, `d₀`, `d₁(x₁)` or
-`d₂(x₂)` respectively, is acceptance.
+$q=\langle\pi_0,d_0;\pi_1,d_1;\pi_2,d_2\rangle$ of the listener and a type $x=(x_1,x_2)$, the
+probability $q(x)$ that $q$ accepts $x$: the sum of those of $\pi_0$, $\pi_1$ and $\pi_2$ whose
+action, $d_0$, $d_1(x_1)$ or $d_2(x_2)$ respectively, is acceptance.
 
 Source: J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004),
 1715–1736 (the version read: the published version, on the first author's page), Section 2, the
-probability `q(x)`, for two aspects. -/
+probability $q(x)$, for two aspects. -/
 def acceptProb (q : Lottery X₁ X₂) (x : X₁ × X₂) : ℝ :=
   (if q.accept₀ then q.prob₀ else 0) + (if q.accept₁ x.1 then q.prob₁ else 0) +
     (if q.accept₂ x.2 then q.prob₂ else 0)
@@ -150,14 +150,14 @@ theorem acceptProb_le_one (q : Lottery X₁ X₂) (x : X₁ × X₂) : q.acceptP
 end Lottery
 
 open Classical in
-/-- **Mistakes induced by a persuasion mechanism.** For a set `A` of types that the listener should
-accept and a mechanism, that is a map `f` from a type `M` of messages to lotteries of the listener,
-the mistake of a type `x`: with `S` the supremum over the messages `m` of the acceptance
-probability `f(m)(x)`, it is `1 - S` if `x ∈ A` and `S` if `x ∉ A`, where the supremum over no
-messages is `0`. When some message attains `S`, it is the probability that the listener takes the
-wrong action against `x` when `x` sends such a message.
+/-- **Mistakes induced by a persuasion mechanism.** For a set $A$ of types that the listener should
+accept and a mechanism, that is a map $f$ from a type $M$ of messages to lotteries of the listener,
+the mistake of a type $x$: with $S$ the supremum over the messages $m$ of the acceptance
+probability $f(m)(x)$, it is $1-S$ if $x\in A$ and $S$ if $x\notin A$, where the supremum over no
+messages is $0$. When some message attains $S$, it is the probability that the listener takes the
+wrong action against $x$ when $x$ sends such a message.
 
-Source: introduced here, for the vector of mistakes `(μ_x)` of J. Glazer and A. Rubinstein, "On
+Source: introduced here, for the vector of mistakes $(\mu_x)$ of J. Glazer and A. Rubinstein, "On
 optimal rules of persuasion", *Econometrica* 72(6) (2004), 1715–1736 (the version read: the
 published version, on the first author's page), Section 2, which is stated there with a maximum
 over messages, assuming that one exists. -/
@@ -165,9 +165,9 @@ noncomputable def mistake (A : Set (X₁ × X₂)) {M : Type*} (f : M → Lotter
     (x : X₁ × X₂) : ℝ :=
   if x ∈ A then 1 - ⨆ m, (f m).acceptProb x else ⨆ m, (f m).acceptProb x
 
-/-- **Weighted mistakes of a persuasion mechanism.** For finite sets `X₁` and `X₂` of aspects, a
-set `A` of types that the listener should accept, real weights `p x` of the types and a mechanism
-`f`, the sum over the types `x` of `p x` times the mistake of `x`. When `p` is a probability
+/-- **Weighted mistakes of a persuasion mechanism.** For finite sets $X_1$ and $X_2$ of aspects, a
+set $A$ of types that the listener should accept, real weights $p_x$ of the types and a mechanism
+$f$, the sum over the types $x$ of $p_x$ times the mistake of $x$. When $p$ is a probability
 distribution on the types and every type has a message with the highest acceptance probability, it
 is the probability that the listener takes the wrong action.
 
@@ -179,8 +179,8 @@ noncomputable def weightedMistake [Fintype X₁] [Fintype X₂] (A : Set (X₁ �
     {M : Type*} (f : M → Lottery X₁ X₂) : ℝ :=
   ∑ x, p x * mistake A f x
 
-/-- **Optimal persuasion mechanism.** For finite sets `X₁` and `X₂` of aspects, a set `A` of types
-that the listener should accept and real weights `p` of the types, a mechanism `f` is optimal when
+/-- **Optimal persuasion mechanism.** For finite sets $X_1$ and $X_2$ of aspects, a set $A$ of types
+that the listener should accept and real weights $p$ of the types, a mechanism $f$ is optimal when
 its weighted mistakes are at most those of every mechanism.
 
 Source: introduced here, for the optimal mechanisms of J. Glazer and A. Rubinstein, "On optimal
@@ -191,28 +191,29 @@ def IsOptimal [Fintype X₁] [Fintype X₂] (A : Set (X₁ × X₂)) (p : X₁ �
     (f : M → Lottery X₁ X₂) : Prop :=
   ∀ (M' : Type*) (f' : M' → Lottery X₁ X₂), weightedMistake A p f ≤ weightedMistake A p f'
 
-/-- **Feasible point of the persuasion linear program.** For a set `A` of types `(i, j)` that the
-listener should accept, a vector `κ` indexed by the types is feasible when `κ x ≥ 0` for every
-type `x` and `κ (i, j) + κ (i, s) + κ (t, j) ≥ 1` whenever `(i, j) ∈ A`, `(i, s) ∉ A` and
-`(t, j) ∉ A`.
+/-- **Feasible point of the persuasion linear program.** For a set $A$ of types $(i,j)$ that the
+listener should accept, a vector $\kappa$ indexed by the types is feasible when $\kappa_x\ge0$ for
+every type $x$ and $\kappa_{ij}+\kappa_{is}+\kappa_{tj}\ge1$ whenever $(i,j)\in A$, $(i,s)\notin A$
+and $(t,j)\notin A$.
 
-Source: J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004),
-1715–1736 (the version read: the published version, on the first author's page), Section 5, the
-constraints of the linear program `P(X, A, p)`. -/
+Source: introduced here for arbitrary aspect types and acceptance sets, using the inequalities of
+J. Glazer and A. Rubinstein, “On optimal rules of persuasion”, *Econometrica* 72(6) (2004),
+1715–1736, Section 5, p. 1725. There $P(X,A,p)$ is defined for a finite problem with a nonempty
+acceptance set and strictly positive type probabilities. -/
 def IsFeasible (A : Set (X₁ × X₂)) (κ : X₁ × X₂ → ℝ) : Prop :=
   (∀ x, 0 ≤ κ x) ∧
     ∀ (i t : X₁) (j s : X₂), (i, j) ∈ A → (i, s) ∉ A → (t, j) ∉ A →
       1 ≤ κ (i, j) + κ (i, s) + κ (t, j)
 
-/-- **Solution of the persuasion linear program.** For finite sets `X₁` and `X₂` of aspects, a set
-`A` of types that the listener should accept and real weights `p` of the types, a vector `κ`
-indexed by the types is a solution when it is feasible and `∑ x, p x * κ x ≤ ∑ x, p x * κ' x` for
-every feasible `κ'`.
+/-- **Solution of the persuasion linear program.** For finite sets $X_1$ and $X_2$ of aspects, a set
+$A$ of types that the listener should accept and real weights $p$ of the types, a vector $\kappa$
+indexed by the types is a solution when it is feasible and
+$\sum_x p_x\kappa_x\le\sum_x p_x\kappa'_x$ for every feasible $\kappa'$.
 
-Source: introduced here, for the solutions of the linear program `P(X, A, p)` of J. Glazer and
+Source: introduced here, for the solutions of the linear program $P(X,A,p)$ of J. Glazer and
 A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004), 1715–1736 (the version
 read: the published version, on the first author's page), Section 5, which is stated there for
-weights `p` that are the probabilities of the types. -/
+weights $p$ that are the probabilities of the types. -/
 def IsSolution [Fintype X₁] [Fintype X₂] (A : Set (X₁ × X₂)) (p : X₁ × X₂ → ℝ)
     (κ : X₁ × X₂ → ℝ) : Prop :=
   IsFeasible A κ ∧ ∀ κ', IsFeasible A κ' → ∑ x, p x * κ x ≤ ∑ x, p x * κ' x
@@ -223,13 +224,13 @@ section Mistakes
 
 variable {A : Set (X₁ × X₂)} {M : Type*}
 
--- The mistake of a type to accept is `1` minus its highest acceptance probability.
+-- For a type to accept, the mistake is one minus the supremum of its acceptance probabilities.
 theorem mistake_of_mem (f : M → Lottery X₁ X₂) {x : X₁ × X₂} (hx : x ∈ A) :
     mistake A f x = 1 - ⨆ m, (f m).acceptProb x := by
   classical
   rw [mistake, ite_eq_left hx]
 
--- The mistake of a type to reject is its highest acceptance probability.
+-- For a type to reject, the mistake is the supremum of its acceptance probabilities.
 theorem mistake_of_notMem (f : M → Lottery X₁ X₂) {x : X₁ × X₂} (hx : x ∉ A) :
     mistake A f x = ⨆ m, (f m).acceptProb x := by
   classical
@@ -526,31 +527,32 @@ theorem exists_isSolution [Fintype X₁] [Fintype X₂] (A : Set (X₁ × X₂))
     _ ≤ ∑ x, p x * κ' x :=
       sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (min_le_left _ _) (hp x)
 
-/-- **Optimal rules of persuasion with one verifiable aspect.** Let `X₁` and `X₂` be finite sets
-of aspects, let `A` be a set of types `x = (x₁, x₂) ∈ X₁ × X₂` that the listener should accept,
-and let `p x > 0` be a weight of each type `x`. A mechanism maps each message of a set `M` to a
-lottery of the listener. Under it, the mistake of a type `x` is `1 - S` if `x ∈ A` and `S` if
-`x ∉ A`, where `S` is the supremum over the messages of the probability that the lottery accepts
-`x` (`0` when there are no messages), and its weighted mistakes are the sum over the types `x` of
-`p x` times the mistake of `x`. A mechanism is optimal when its weighted mistakes are at most those
-of every mechanism. The linear program minimizes `∑ x, p x * κ x` over the vectors `κ` indexed by
-the types with `κ x ≥ 0` for every type `x` and `κ (i, j) + κ (i, s) + κ (t, j) ≥ 1` for all types
-`(i, j) ∈ A`, `(i, s) ∉ A` and `(t, j) ∉ A`.
+/-- **Optimal rules of persuasion with one verifiable aspect.** Let $X_1$ and $X_2$ be finite sets
+of aspects, let $A$ be a set of types $x=(x_1,x_2)\in X_1\times X_2$ that the listener should
+accept, and let $p_x>0$ be a weight of each type $x$. A mechanism maps each message of a set $M$ to
+a lottery of the listener. Under it, the mistake of a type $x$ is $1-S$ if $x\in A$ and $S$ if
+$x\notin A$, where $S$ is the supremum over the messages of the probability that the lottery accepts
+$x$ ($0$ when there are no messages), and its weighted mistakes are the sum over the types $x$ of
+$p_x$ times the mistake of $x$. A mechanism is optimal when its weighted mistakes are at most those
+of every mechanism. The linear program minimizes $\sum_x p_x\kappa_x$ over the vectors $\kappa$
+indexed by the types with $\kappa_x\ge0$ for every type $x$ and
+$\kappa_{ij}+\kappa_{is}+\kappa_{tj}\ge1$ for all types $(i,j)\in A$, $(i,s)\notin A$ and
+$(t,j)\notin A$.
 
-1. (*L-principle*) For every mechanism and all types `(i, j) ∈ A`, `(i, s) ∉ A` and `(t, j) ∉ A`,
-   the mistakes of `(i, j)`, `(i, s)` and `(t, j)` add up to at least `1`.
-2. For every solution `κ` of the linear program, there is an optimal mechanism, whose messages are
-   the types, whose mistake at every type `x` is `κ x`.
+1. (*L-principle*) For every mechanism and all types $(i,j)\in A$, $(i,s)\notin A$ and
+   $(t,j)\notin A$, the mistakes of $(i,j)$, $(i,s)$ and $(t,j)$ add up to at least $1$.
+2. For every solution $\kappa$ of the linear program, there is an optimal mechanism, whose messages
+   are the types, whose mistake at every type $x$ is $\kappa_x$.
 3. For every mechanism, the vector of its mistakes is feasible for the linear program, and the
    linear program has a solution.
 
-Source's version: the source takes `A` nonempty and `p` a probability distribution on the types
-with `p x > 0` for every type `x` (Section 2), and defines a type's mistake through the maximum over
-messages of its acceptance probability, assuming that one exists; here `A` is any set and `p` any
-positive weights, not necessarily summing to `1`, and the mistake uses the supremum, which is that
+Source's version: the source takes $A$ nonempty and $p$ a probability distribution on the types
+with $p_x>0$ for every type $x$ (Section 2), and defines a type's mistake through the maximum over
+messages of its acceptance probability, assuming that one exists; here $A$ is any set and $p$ any
+positive weights, not necessarily summing to $1$, and the mistake uses the supremum, which is that
 maximum whenever it exists. The first claim of part 3 is Step 2 of the source's proof of
 Proposition 1, from Proposition 0; the second is the existence of a solution of the linear program,
-the source's `P(X, A, p)` of Section 5.
+the source's $P(X,A,p)$ of Section 5.
 
 Source: J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004),
 1715–1736 (the version read: the published version, on the first author's page), Proposition 0
