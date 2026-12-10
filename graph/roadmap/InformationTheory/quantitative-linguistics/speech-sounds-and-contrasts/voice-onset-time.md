@@ -14,4 +14,4 @@ Try this with the Thai stops in the wideband spectrograms in Figure 1 of Abramso
 
 ## Sources
 
-- A. S. Abramson and D. H. Whalen, [*Voice Onset Time (VOT) at 50*](https://pmc.ncbi.nlm.nih.gov/articles/PMC5665574/), *Journal of Phonetics* 63 (2017), §1.1 and Figure 1, for the signed interval between identifiable landmarks.
+- A. S. Abramson and D. H. Whalen, [“Voice Onset Time (VOT) at 50”](https://pmc.ncbi.nlm.nih.gov/articles/PMC5665574/), §1.1, “First definition,” and Figure 1: the acoustic landmarks, zero at release, voicing lead and lag, and the language-specific interpretation of boundaries.
