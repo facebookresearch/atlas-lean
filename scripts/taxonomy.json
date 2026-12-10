@@ -26017,6 +26017,7 @@
   "WantedExt/Biology/IonEquationsWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Cell volume and pump–leak models", "folder": "cell-volume-and-pump-leak"},
   "WantedExt/Biology/IterativeSureIndependenceScreeningSCADWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/IrredundantCommonSubwordsWanted": {"to": "Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity", "title": "External-memory BWT and LCP construction"},
+  "WantedExt/Biology/IsothermalSimpsonEffectiveDegreeWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics on graphs"},
   "WantedExt/Biology/JointAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/JointCumulantReparametrizationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Hierarchical linkage disequilibrium"},
   "WantedExt/Biology/KermackMcKendrickDoseThresholdWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Separable heterogeneity in Kermack–McKendrick models", "folder": "separable-heterogeneity-in-kermack-mckendrick-models"},
