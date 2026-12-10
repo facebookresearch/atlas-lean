@@ -30,7 +30,8 @@ open scoped BigOperators
 
 noncomputable section
 
-/-- The four mechanisms are indexed as `E: 0 → 1`, `E: 1 → 2`, `F: 1 → 0`, `F: 2 → 1`.
+/-- The four mechanisms are indexed as $S_0 \xrightarrow{E} S_1$, $S_1 \xrightarrow{E} S_2$,
+$S_1 \xrightarrow{F} S_0$, $S_2 \xrightarrow{F} S_1$.
 Each has finitely many intermediate complexes. The linear framework supplies coefficients
 `a`, `b` for substrate and product input to each complex, and total catalytic efficiencies
 `c`, `d` in the forward and reverse directions. -/
@@ -124,26 +125,30 @@ def parameters {n : Fin 4 → ℕ} (m : Mechanisms n) (Etot Ftot Stot : ℝ) : P
   lambda := Stot / Ftot
   zeta := Etot / Ftot
 
-/-- Homogeneous numerators `v²`, `αζuv`, `αβζ²u²` for the three free substrate forms. -/
+/-- Homogeneous numerators $v^2$, $\alpha\zeta uv$, $\alpha\beta\zeta^2u^2$ for the three free
+substrate forms, as polynomials in the free-enzyme fractions $u$ and $v$. -/
 def substrateNumerator (p : Parameters) : Fin 3 → MvPolynomial (Fin 2) ℝ :=
   ![X 1 ^ 2, C (p.alpha * p.zeta) * X 0 * X 1,
     C (p.alpha * p.beta * p.zeta ^ 2) * X 0 ^ 2]
 
-/-- The quadratic binding numerators `A_E` and `A_F`. -/
+/-- The quadratic binding numerators
+$A_E = \epsilon_0 v^2 + \epsilon_1\alpha\zeta uv + \epsilon_2\alpha\beta\zeta^2u^2$ and
+$A_F = \phi_0 v^2 + \phi_1\alpha\zeta uv + \phi_2\alpha\beta\zeta^2u^2$. -/
 def bindingNumerator (p : Parameters) (i : Fin 2) : MvPolynomial (Fin 2) ℝ :=
   ∑ j, C (if i = 0 then p.epsilon j else p.phi j) * substrateNumerator p j
 
-/-- The common substrate-conservation denominator `D = B + u A_E + v A_F`. -/
+/-- The common substrate-conservation denominator $D = B + uA_E + vA_F$, where
+$B = v^2 + \alpha\zeta uv + \alpha\beta\zeta^2u^2$ is the sum of the three substrate numerators. -/
 def denominator (p : Parameters) : MvPolynomial (Fin 2) ℝ :=
   (∑ j, substrateNumerator p j) + X 0 * bindingNumerator p 0 + X 1 * bindingNumerator p 1
 
-/-- The two enzyme-conservation polynomials `(1-u)D-σuA_E` and `(1-v)D-λvA_F`.
+/-- The two enzyme-conservation polynomials $(1-u)D-\sigma uA_E$ and $(1-v)D-\lambda vA_F$.
 Their coefficients depend only on `p`. -/
 def quartic (p : Parameters) (i : Fin 2) : MvPolynomial (Fin 2) ℝ :=
   (1 - X i) * denominator p -
     C (if i = 0 then p.sigma else p.lambda) * X i * bindingNumerator p i
 
-/-- Evaluation of a bivariate polynomial at the free-enzyme fractions `(u,v)`. -/
+/-- Evaluation of a bivariate polynomial at the free-enzyme fractions $(u,v)$. -/
 def value (q : MvPolynomial (Fin 2) ℝ) (u v : ℝ) : ℝ :=
   eval ![u, v] q
 
@@ -155,7 +160,7 @@ def complexNumerator {n : Fin 4 → ℕ} (m : Mechanisms n) (p : Parameters)
     (C (m.a r j) * substrateNumerator p (sourceForm r) +
       C (m.b r j) * substrateNumerator p (productForm r))
 
-/-- Rational reconstruction of every concentration from `(u,v)`. -/
+/-- Rational reconstruction of every concentration from $(u,v)$. -/
 def reconstruct {n : Fin 4 → ℕ} (m : Mechanisms n) (Etot Ftot Stot u v : ℝ) : State n :=
   let p := parameters m Etot Ftot Stot
   let D := value (denominator p) u v
@@ -178,8 +183,11 @@ def positiveSteadyStates {n : Fin 4 → ℕ} (m : Mechanisms n) (Etot Ftot Stot 
 sequential distributive mechanisms, use their linear-framework description: each intermediate
 is linear in free enzyme times substrate and product, with nonnegative coefficients, positive
 total substrate input and forward catalytic efficiency, and zero reverse catalytic efficiency.
-The positivity condition on each coefficient pair excludes unreachable complexes, as in the
-source's reasonable mechanisms. All three conserved totals are positive.
+The positivity condition on each coefficient pair excludes unreachable complexes. This class is
+wider than the source's: for its reasonable mechanisms every substrate coefficient is positive and
+a mechanism's product coefficients are all positive or all zero (Materials and methods, "Derivation
+of Eq 10"). The source does not prove the statement for the wider class.
+All three conserved totals are positive.
 
 Zero substrate formation gives the two loop-flux ratios. Substrate conservation gives the
 displayed rational reconstruction, with positive denominator. Enzyme conservation is equivalent
