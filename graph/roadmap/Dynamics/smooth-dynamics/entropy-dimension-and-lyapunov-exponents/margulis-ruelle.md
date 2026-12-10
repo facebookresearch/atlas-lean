@@ -10,9 +10,9 @@ exponents of $T$ at $x$. Then
 
 $$h_\mu(T) \le \max(0, \int \lambda_1 \, d\mu) + \max(0, \int \lambda_2 \, d\mu).$$
 
-## Counting the cells reached by a small square
+## Expansion
 
-Here is the geometric estimate behind the upper bound. Work on the compact invariant support set $K$ with the restricted probability. For a linear map $A$ of the plane write $D(A)=\max(1,\sigma_1(A))\max(1,\sigma_2(A))$, where $\sigma_i$ are singular values. A contracting direction costs a bounded number of cells, not a negative amount of information.
+Derived here, not stated by the cited sources: counting the cells reached by a small square gives the upper bound. Work on the compact invariant support set $K$ with the restricted probability. For a linear map $A$ of the plane write $D(A)=\max(1,\sigma_1(A))\max(1,\sigma_2(A))$, where $\sigma_i$ are singular values. A contracting direction costs a bounded number of cells, not a negative amount of information.
 
 Fix the iterate $S=T^n$ **before** choosing a mesh. Partition $K$ by half-open dyadic squares of side $\delta$, keeping their nonempty intersections with $K$. For all sufficiently small $\delta$ and every $x,y$ in the same atom, $S(y)-S(x)$ differs from $DS_x(y-x)$ by at most $\sqrt{2}\delta$: integrate the derivative along the segment, using its uniform continuity on a compact neighbourhood of $K$. Thus $S$ carries this atom into a translate of the $\sqrt{2}\delta$-neighbourhood of the ellipse $DS_x B(0,\sqrt{2}\delta)$. Every whole grid square it meets lies in one further $\sqrt{2}\delta$-neighbourhood. In the principal axes this last set is contained in a rectangle of side lengths at most $2\sqrt{2}\delta(\sigma_i(DS_x)+2)$. Divide its area by $\delta^2$: the number of possible next squares is at most $C D(DS_x)$ with an absolute constant $C$, independent of $n$. This bound holds for **every** $x$ in the starting atom.
 
@@ -30,4 +30,4 @@ The right side is independent of the mesh. The dyadic partitions refine and gene
 - Oliver Knill, *Some Fundamental Theorems in Mathematics* (2023), §103 (Diffeomorphisms; the Margulis–Ruelle inequality is stated after the theorem),
   <https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf>.
 - Problem `margulis_ruelle` of the lean-eval benchmark.
-- Frédéric Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf#page=135), §5.3, Theorem 5.8 and Lemmas 5.9–5.10, pp. 135–138, for the torus estimate by small cells. The nested-square argument here is restricted to the compact support in the plane. See also [Ruelle, Theorem 2(b) and §2, pp. 84–87](https://www.ihes.fr/~/ruelle/PUBLICATIONS/%5B51%5D.pdf#page=2), for the exterior-volume bound and its passage to entropy.
+- Frédéric Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf#page=135), M2 course, Université Paris-Saclay, preliminary version for 2026–2027 (read 10 December 2026), §5.3, Theorem 5.8 and Lemmas 5.9–5.10, pp. 135–138: the inequality for a $C^2$ diffeomorphism of a torus, proved by counting the cells of a small separated set that an iterate of one cell meets. See also [Ruelle, Theorem 2(b) and §2, pp. 84–87](https://www.ihes.fr/~/ruelle/PUBLICATIONS/%5B51%5D.pdf#page=2), for the bound for $C^1$ maps of compact manifolds and its proof through exterior powers.
