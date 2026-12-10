@@ -1,6 +1,6 @@
 # Gromov–Hausdorff distance between compact metric spaces
 
-The Gromov–Hausdorff distance between two nonempty compact metric spaces is the smallest Hausdorff distance between isometric copies of them, here taken in the space $\ell^\infty(\mathbb{R})$ of bounded real sequences.
+The Gromov–Hausdorff distance between two nonempty compact metric spaces is the infimum of the Hausdorff distances between isometric copies of them, here taken in the space $\ell^\infty(\mathbb{R})$ of bounded real sequences.
 
 Let $\ell^\infty(\mathbb{R})$ be the space of bounded real sequences $(a_n)_{n \in \mathbb{N}}$ with the metric $\|a - b\|_\infty = \sup_n |a_n - b_n|$. For nonempty compact subsets $A, B \subseteq \ell^\infty(\mathbb{R})$, write
 
@@ -22,5 +22,5 @@ that is, the infimum of $d_H(A, B)$ over all nonempty compact $A, B \subseteq \e
 
 ## Sources
 
-- A. Petrunin, [*Pure Metric Geometry*](https://doi.org/10.1007/978-3-031-39162-0), SpringerBriefs in Mathematics, Springer, 2023; numbering of [arXiv:2007.09846v9](https://arxiv.org/abs/2007.09846v9), Lecture 5, §A, Definition 5.1, which takes the infimum over all metric spaces containing isometric copies of $X$ and $Y$; the two infima agree by [the bound by Hausdorff distances](gh-dist-le-hausdorff-dist.md) and [its realisation in $\ell^\infty(\mathbb{R})$](gh-dist-realized.md).
+- A. Petrunin, [*Pure Metric Geometry*](https://doi.org/10.1007/978-3-031-39162-0), SpringerBriefs in Mathematics, Springer, 2023; numbering of [arXiv:2007.09846v9](https://arxiv.org/abs/2007.09846v9), Lecture 5, §A, Definition 5.1, which takes the infimum over all metric spaces containing isometric copies of $X$ and $Y$; copies in $\ell^\infty(\mathbb{R})$ are among those, and [the bound by Hausdorff distances in any metric space](gh-dist-le-hausdorff-dist.md) gives the reverse inequality, so the two infima agree.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, [`GromovHausdorff.ghDist`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/GromovHausdorff.lean#L175 "GromovHausdorff.ghDist").
