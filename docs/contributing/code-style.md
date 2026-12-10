@@ -47,6 +47,11 @@ Authors: Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne
 -/
 ```
 
+A credit to a record of a dataset that `NOTICE` lists may leave out the
+dataset's authors, and its holder where the dataset names one, since `NOTICE`
+names them; it keeps the record, the dataset, its version and license, and any
+original source it names.
+
 CI checks every tracked Lean file with `scripts/check_copyright.py --all`;
 `scripts/check_copyright.py --fix FILE...` adds the Meta header.
 

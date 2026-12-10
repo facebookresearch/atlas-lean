@@ -5,3 +5,5 @@ Asymptotic contributions from smooth points, intersections and cone singularitie
 - [Smooth point asymptotics](smooth-point-asymptotics/README.md)
 
 - [Cone point asymptotics](cone-point-asymptotics/README.md)
+
+- [Multiple point asymptotics](multiple-point-asymptotics/README.md)

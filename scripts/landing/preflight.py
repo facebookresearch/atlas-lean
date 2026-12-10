@@ -162,11 +162,11 @@ CI_WORKFLOW = ".github/workflows/ci.yml"
 # so this job's checkout of the same merge commit says which main CI merged the head into.
 SCOPE_JOB = "decide which checks to run"
 ACTIONS_APP_ID = 15368  # GitHub Actions
-APPROVAL_RULES = "docs/infra/merging.md, Who may approve"  # who may approve a pull request; preflight cannot tell
-# Check runs that Codex review, now retired with its workflow, left on heads pushed while it ran. They decide nothing
-# any more, whatever their outcome: summarize_checks ignores them, so a stale one never counts as a failed advisory
-# check (a warning). A check that main's rules require is read as required, whatever its name.
-RETIRED_CHECKS = ("codex", "codex-verdict")
+# Who may approve a pull request, beyond the association and authorship that preflight checks (summarize_reviews).
+APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
+# The author_association of an owner, member or collaborator of the repository: only their approvals count.
+APPROVER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
+LISTED_COMMITS = 250  # the most commits GitHub lists for a pull request (/pulls/N/commits)
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -542,14 +542,31 @@ def is_bot(login: str) -> bool:
     return login.endswith("[bot]")
 
 
-def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None) -> dict:
+def commit_writers(commits: list[dict]) -> dict:
+    """Who wrote the pull request's `commits`, as /pulls/N/commits lists them: the logins of the GitHub accounts that
+    authored or committed one (`writers`, sorted); the commits whose author or committer is no GitHub account, whose
+    writer preflight cannot name (`unattributed`); and whether GitHub listed as many as it lists, so possibly not all
+    (`listed_in_part`)."""
+    writers, unattributed = set(), []
+    for commit in commits:
+        logins = [(commit.get(role) or {}).get("login") for role in ("author", "committer")]
+        writers.update(login for login in logins if login)
+        if not all(logins):
+            unattributed.append(str(commit.get("sha") or "?"))
+    return {"writers": sorted(writers), "unattributed": unattributed, "listed_in_part": len(commits) >= LISTED_COMMITS}
+
+
+def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None,
+                      writers: list[str] | tuple = ()) -> dict:
     """The change requests that stand, and the approvals of `head` that count.
 
     A person's latest review stands: their later approval or dismissal replaces their change request, a
     comment does not. A `[bot]` login's reviews speak for no one in particular (see is_bot): its approvals
     count for nothing, neither as an approval nor against a change request, and each of its change
     requests stands until it is dismissed. An approval counts when it is its reviewer's latest review, of
-    `head`, by a person other than `author`."""
+    `head`, by an owner, member or collaborator of the repository (APPROVER_ASSOCIATIONS) other than `author`
+    who wrote none of its commits (`writers`, as commit_writers gives them); the other approvals of `head` by a
+    person other than `author` are set aside, each saying why."""
     latest_by_user, bot_requests = {}, []
     for review in sorted(reviews, key=lambda r: (r.get("submitted_at") or "", r.get("id") or 0)):
         login = (review.get("user") or {}).get("login") or ""
@@ -557,15 +574,28 @@ def summarize_reviews(reviews: list[dict], head: str | None = None, author: str 
         if state not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
             continue
         entry = {"id": review.get("id"), "state": state, "commit": review.get("commit_id"),
-                 "submitted_at": review.get("submitted_at"), "login": login}
+                 "submitted_at": review.get("submitted_at"), "login": login,
+                 "association": review.get("author_association")}
         if not is_bot(login):
             latest_by_user[login] = entry
         elif state == "CHANGES_REQUESTED":
             bot_requests.append(entry)
     people = latest_by_user.values()
+    wrote = {login.casefold() for login in writers}
+    approvals, set_aside = [], []
+    for e in people:
+        if e["state"] != "APPROVED" or not head or e["commit"] != head or not e["login"] \
+                or e["login"].casefold() == (author or "").casefold():
+            continue
+        if e["association"] not in APPROVER_ASSOCIATIONS:
+            set_aside.append(dict(e, why=f"{e['login']} is not an owner, member or collaborator "
+                                        f"({e['association'] or 'not said'})"))
+        elif e["login"].casefold() in wrote:
+            set_aside.append(dict(e, why=f"{e['login']} wrote one of its commits"))
+        else:
+            approvals.append(e)
     return {"change_requests": [e for e in people if e["state"] == "CHANGES_REQUESTED"] + bot_requests,
-            "approvals": [e for e in people if e["state"] == "APPROVED" and head and e["commit"] == head
-                          and e["login"] and e["login"].casefold() != (author or "").casefold()]}
+            "approvals": approvals, "set_aside": set_aside}
 
 
 DETAILS_URL = re.compile(r"/actions/runs/(\d+)/job/(\d+)")
@@ -687,11 +717,10 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
 
 
 DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
-        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE",
-        "LICENSE-v1")
+        "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
 taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the wiki's
-links (in blueprint/ or, since the move, graph/), and the attribution notice and licences. Proofs and graph changes
+links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
 edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
 read, not records: code. Documentation (`.md`) and Lean modules
@@ -896,7 +925,7 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
         else:
             result.append({"name": context, "status": "in_progress" if status else None, "conclusion": None,
                            "url": None})
-    covered = {c["context"] for c in required} | set(RETIRED_CHECKS)  # a stale retired check never warns
+    covered = {c["context"] for c in required}
     advisory_failed = sorted({run["name"] for key, run in latest.items() if isinstance(key, str)
                               and key not in covered and run.get("conclusion") in ("failure", "timed_out")})
     return {"required": result, "advisory_failed": advisory_failed}
@@ -3127,8 +3156,9 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     reads_runs = wanted("checks", "freshness", "workflows", "heavy-rebuild", "duplicates")
     runs = gh.paged(f"/repos/{gh.repo}/commits/{head}/check-runs", "check_runs") if reads_runs else []
     if wanted("reviews"):
-        facts["reviews"] = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews"), head,
-                                             facts.get("author"))
+        reviews = gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews")
+        written = commit_writers(gh.paged(f"/repos/{gh.repo}/pulls/{number}/commits"))
+        facts["reviews"] = summarize_reviews(reviews, head, facts.get("author"), written["writers"]) | written
     if only is not None and not only - {"reviews"}:  # `--only reviews`: no clone, nothing more to read
         return facts
     supplied = wanted("checks", "freshness", "workflows", "heavy-rebuild")  # what main's rules and workflows feed
@@ -3532,14 +3562,25 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             f"{r['login']} (on {short(r['commit'])})" for r in reviews["change_requests"]),
             "address the requested changes, then ask the reviewer to review again")
     elif not reviews.get("approvals"):
-        check("reviews", False, "no approval of the exact head by a reviewer other than its author",
+        aside = "".join(f"; {a['why']}" for a in reviews.get("set_aside") or [])
+        check("reviews", False, "no approval of the exact head by an owner, member or collaborator, other than its "
+              f"author and the writers of its commits{aside}",
               f"ask someone who may approve ({APPROVAL_RULES}) to review {short(head)}",
               hand_check=f"that someone who may approve approved {short(head)} (preflight counts no [bot] login's "
               f"approval, and who may approve is the queuer's to check: {APPROVAL_RULES})")
+    elif reviews.get("unattributed") or reviews.get("listed_in_part"):
+        approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
+        unknown = ", ".join([short(sha) for sha in reviews.get("unattributed") or []] + (
+            [f"the commits after the first {LISTED_COMMITS}, which GitHub does not list"]
+            if reviews.get("listed_in_part") else []))
+        check("reviews", False, f"{approvers} approved {short(head)}, but preflight cannot tell who wrote {unknown}",
+              f"check that {approvers} wrote none of {unknown}",
+              hand_check=f"that {approvers}, who approved {short(head)}, wrote none of {unknown}")
     else:
         approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
         check("reviews", True, f"{approvers} approved {short(head)}, and no reviewer's latest review requests "
-              f"changes; whether they may approve is the queuer's to check ({APPROVAL_RULES})")
+              f"changes; each is an owner, member or collaborator and wrote none of its commits, and whether they may "
+              f"approve is the queuer's to check ({APPROVAL_RULES})")
 
     # 3. Required checks
     required = (facts.get("checks") or {}).get("required") or []
@@ -3857,8 +3898,9 @@ def enqueue(gh: GitHub, result: dict) -> dict:
            "the queue changed" if now != checked else None)
     if not why:
         pr = gh.get(f"/repos/{gh.repo}/pulls/{facts['pr']}")
+        # Its head is checked below to be READY's, so its commits, and who wrote them, are those READY read.
         reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{facts['pr']}/reviews"), facts["head"],
-                                    facts.get("author"))
+                                    facts.get("author"), facts["reviews"].get("writers") or ())
         counted = {a["id"] for a in facts["reviews"]["approvals"]}  # what READY found: approvals, no change request
         if pr["head"]["sha"] != facts["head"] or pr.get("state") != "open" or pr.get("draft") \
                 or (pr.get("base") or {}).get("ref") != facts["base"]:
