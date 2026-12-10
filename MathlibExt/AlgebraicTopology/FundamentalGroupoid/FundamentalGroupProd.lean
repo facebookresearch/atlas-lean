@@ -26,7 +26,9 @@ fundamental groups of `X` at `x` and of `Y` at `y`. Its inverse pairs a loop in 
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Proposition 1.12, p. 34.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  Proposition 1.12, p. 34. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -43,8 +45,10 @@ $X \times Y$ at $(x_0, y_0)$ to the pair formed by the classes of its two coordi
 $p_X \circ f$ and $p_Y \circ f$, where $p_X$ and $p_Y$ are the projections, is a group isomorphism
 $\pi_1(X \times Y, (x_0, y_0)) \cong \pi_1(X, x_0) \times \pi_1(Y, y_0)$; its inverse sends the
 classes of loops $g$ at $x_0$ and $h$ at $y_0$ to the class of the loop $s \mapsto (g(s), h(s))$.
-A. Hatcher, *Algebraic Topology*, Proposition 1.12, p. 34, states the isomorphism for
-path-connected $X$ and $Y$; here neither space is assumed path-connected. -/
+No path-connectedness is assumed here.
+
+Source: A. Hatcher, *Algebraic Topology* (online edition), Proposition 1.12, p. 34
+(states the isomorphism for path-connected factors). -/
 def prodMulEquiv (x : X) (y : Y) :
     FundamentalGroup (X × Y) (x, y) ≃* FundamentalGroup X x × FundamentalGroup Y y where
   toFun p := (map (ContinuousMap.fst) (x, y) p, map (ContinuousMap.snd) (x, y) p)
@@ -69,7 +73,7 @@ def prodMulEquiv (x : X) (y : Y) :
 
 /-- **First coordinate of the product isomorphism.** For a class $[f] \in \pi_1(X \times Y,
 (x_0, y_0))$, the first component of its image under the product isomorphism is the class of the
-loop $p_X \circ f$ in $\pi_1(X, x_0)$. -/
+loop $p_X \circ f$ in $\pi_1(X, x_0)$. Here $p_X$ is the first projection. -/
 @[simp]
 theorem prodMulEquiv_apply_fst (x : X) (y : Y) (p : FundamentalGroup (X × Y) (x, y)) :
     (prodMulEquiv x y p).1 = map (ContinuousMap.fst) (x, y) p :=
@@ -77,7 +81,7 @@ theorem prodMulEquiv_apply_fst (x : X) (y : Y) (p : FundamentalGroup (X × Y) (x
 
 /-- **Second coordinate of the product isomorphism.** For a class $[f] \in \pi_1(X \times Y,
 (x_0, y_0))$, the second component of its image under the product isomorphism is the class of the
-loop $p_Y \circ f$ in $\pi_1(Y, y_0)$. -/
+loop $p_Y \circ f$ in $\pi_1(Y, y_0)$. Here $p_Y$ is the second projection. -/
 @[simp]
 theorem prodMulEquiv_apply_snd (x : X) (y : Y) (p : FundamentalGroup (X × Y) (x, y)) :
     (prodMulEquiv x y p).2 = map (ContinuousMap.snd) (x, y) p :=
