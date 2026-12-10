@@ -29578,6 +29578,7 @@
   "WantedExt/NumberTheory/WalkerPowerfulPairsWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Consecutive powerful numbers"},
   "WantedExt/NumberTheory/WalkingToInfinityWanted": {"to": "NumberTheory/digits-numeration/digit-properties", "title": "Walking to infinity on primes"},
   "WantedExt/NumberTheory/WaringGoldbachWanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares/waring-figurate", "title": "Waring–Goldbach problem"},
+  "WantedExt/NumberTheory/WeakMordellWeilWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Birch and Swinnerton-Dyer conjecture"},
   "WantedExt/NumberTheory/WeaklyPrimeAdditiveWanted": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Weakly prime-additive numbers"},
   "WantedExt/NumberTheory/WeightedDirichletConvolutionWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Weighted sums of Dirichlet convolutions"},
   "WantedExt/NumberTheory/WilsonFaulhaberWanted": {"to": "NumberTheory/congruences/congruences-modular-arithmetic", "title": "Wilson quotients"},
