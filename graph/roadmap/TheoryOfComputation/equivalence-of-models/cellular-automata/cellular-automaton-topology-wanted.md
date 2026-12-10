@@ -4,4 +4,4 @@ Let $d$ be a natural number and $S$ a finite discrete set of states. With the pr
 
 ## Sources
 
-- J. Kari, *Cellular Automata*, lecture notes, University of Turku, Spring 2026, author's copy at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>: finite state set and configuration space (Section 1.3, p. 3); translations, shifts and Proposition 3 (Section 1.7, p. 12); the metric topology and its cylinder base (Chapter 5 introduction, p. 94; Section 5.2, p. 105); Corollary 75 (p. 105), Corollary 76 and Proposition 77 (p. 106).
+- J. Kari, [*Cellular Automata*](https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf), Spring 2026, §1.7, Proposition 3, and §5.2, Corollaries 75–76, for translation equivariance, compactness of the configuration space, and continuity of the global transition map.
