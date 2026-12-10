@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/Geometry/UniformInterval.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b77724c22e2fe1f49c2cd45c04186b6de6ff8e279043a44ebe0d26d894fe233", "rationale": "lineIsometry moved to MathlibExt/Analysis/InnerProductSpace/LineIsometry.lean for reuse outside probability geometry; re-exported here under its old name; Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also adapted to the v4.36.0 toolchain bump. Also: proof refactor — factor integrability transfer for uniformInterval (quality pass); no statement or docstring changes.", "upstream_sha256": "3704992406ed91d4b83c0bdab2e67ed403504a45c92fc7b66dbc072c1d1f440c"}
+  ]
+}

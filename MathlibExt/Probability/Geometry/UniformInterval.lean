@@ -95,22 +95,25 @@ theorem uniformInterval_mean {a : ℝ} (ha : 0 ≤ a) (i : Fin 1) :
     integral_id]
   simp
 
-theorem uniformInterval_integrable_coord {a : ℝ} (ha : 0 < a) (i : Fin 1) :
-    Integrable (fun x => x i) (uniformInterval a) := by
+/-- For $a > 0$, a real function $f$ on $\mathbb{R}^1$ is integrable for the uniform law on
+$[-a, a]$ whenever $t \mapsto f(\mathrm{lineIsometry}\, t)$ is integrable on $[-a, a]$. -/
+private theorem integrable_uniformInterval_of_integrableOn {a : ℝ} (ha : 0 < a)
+    {f : EuclideanSpace ℝ (Fin 1) → ℝ}
+    (hf : IntegrableOn (fun t : ℝ => f (lineIsometry t)) (Set.Icc (-a) a)) :
+    Integrable f (uniformInterval a) := by
   have hn : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ 0 := by
     rw [Real.volume_Icc]
     rw [show a - -a = 2 * a by ring]
     exact ne_of_gt (by positivity)
-  have ht : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ ⊤ := by
-    rw [Real.volume_Icc]
-    exact ENNReal.ofReal_ne_top
   apply ((lineIsometry_uniformInterval a).integrable_comp_emb
     lineIsometry.toHomeomorph.measurableEmbedding).mp
-  simpa only [Function.comp_def, lineIsometry_apply, ProbabilityTheory.cond] using
-    (integrable_smul_measure (ENNReal.inv_ne_zero.mpr ht)
-      (ENNReal.inv_ne_top.mpr hn)).mpr
-      (show Integrable (fun x : ℝ => x) (volume.restrict (Set.Icc (-a) a)) from
-        continuous_id.integrableOn_Icc)
+  rw [ProbabilityTheory.cond]
+  exact hf.integrable.smul_measure (ENNReal.inv_ne_top.mpr hn)
+
+theorem uniformInterval_integrable_coord {a : ℝ} (ha : 0 < a) (i : Fin 1) :
+    Integrable (fun x => x i) (uniformInterval a) := by
+  apply integrable_uniformInterval_of_integrableOn ha
+  simpa only [lineIsometry_apply] using continuous_id'.integrableOn_Icc
 
 theorem integral_coord_sq_uniformInterval (a : ℝ) (i j : Fin 1) :
     (∫ x, x i * x j ∂uniformInterval a) =
@@ -132,20 +135,9 @@ theorem uniformInterval_secondMoment {a : ℝ} (ha : 0 < a) (i j : Fin 1) :
 
 theorem uniformInterval_integrable_coord_mul {a : ℝ} (ha : 0 < a) (i j : Fin 1) :
     Integrable (fun x => x i * x j) (uniformInterval a) := by
-  have hn : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ 0 := by
-    rw [Real.volume_Icc]
-    rw [show a - -a = 2 * a by ring]
-    exact ne_of_gt (by positivity)
-  have ht : (volume (Set.Icc (-a) a) : ℝ≥0∞) ≠ ⊤ := by
-    rw [Real.volume_Icc]
-    exact ENNReal.ofReal_ne_top
-  apply ((lineIsometry_uniformInterval a).integrable_comp_emb
-    lineIsometry.toHomeomorph.measurableEmbedding).mp
-  simpa only [Function.comp_def, lineIsometry_apply, ProbabilityTheory.cond, pow_two] using
-    (integrable_smul_measure (ENNReal.inv_ne_zero.mpr ht)
-      (ENNReal.inv_ne_top.mpr hn)).mpr
-      (show Integrable (fun x : ℝ => x ^ 2) (volume.restrict (Set.Icc (-a) a)) from
-        (continuous_id.pow 2).integrableOn_Icc)
+  apply integrable_uniformInterval_of_integrableOn ha
+  simpa only [lineIsometry_apply] using
+    (show Continuous fun t : ℝ => t * t by fun_prop).integrableOn_Icc
 
 theorem uniformInterval_logConcave {a : ℝ} (ha : 0 < a) :
     IsLogConcaveDensity ((symmetricInterval a).indicator
