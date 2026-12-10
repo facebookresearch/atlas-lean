@@ -6,6 +6,7 @@ For the finite-dimensional representation category, see [Representations](../../
 
 ## From quivers to modules
 
+- [Representations of a finite quiver](representation.md)
 - [The path algebra of a quiver](path-algebra.md)
 - [Quiver representations as path-algebra modules](path-algebra-modules.md)
 - [Indecomposable quiver representations](indecomposable.md)
@@ -14,7 +15,7 @@ For the finite-dimensional representation category, see [Representations](../../
 
 - [The Euler form of a quiver](euler-form.md)
 - [The Tits form of a quiver](tits-form.md)
-- [The simply laced Dynkin diagrams](dynkin-diagrams.md)
+- [Classification of the simply laced Dynkin diagrams](dynkin-diagrams.md)
 - [Positive roots in the vertex lattice](positive-roots.md)
 
 ## Reflection functors
@@ -35,3 +36,4 @@ For the finite-dimensional representation category, see [Representations](../../
 
 - P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §2.8, §§6.1–6.8.
 - M. Brion, [“Representations of quivers”](https://www-fourier.univ-grenoble-alpes.fr/~mbrion/notes_quivers_rev.pdf), in *Geometric Methods in Representation Theory I*, author’s copy, §1.4, Definitions 1.4.4–1.4.5.
+- H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §§1–3 and §5.

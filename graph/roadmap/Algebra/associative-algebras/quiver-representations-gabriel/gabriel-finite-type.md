@@ -7,7 +7,7 @@ Fix a field $k$ and a finite quiver $Q$ whose underlying undirected graph is non
 - [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
 - [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)
-- [The simply laced Dynkin diagrams](dynkin-diagrams.md)
+- [Classification of the simply laced Dynkin diagrams](dynkin-diagrams.md)
 
 ## Proof depends on
 
@@ -16,8 +16,9 @@ Fix a field $k$ and a finite quiver $Q$ whose underlying undirected graph is non
 
 ## Expansion
 
-Attach the obstruction to finite type for non-Dynkin graphs (Problem 6.1.5) with the field range of Theorem 2.1.2.
+Attach the obstruction for non-Dynkin graphs over an arbitrary field: a Euclidean subquiver has infinitely many indecomposables (Krause, Theorem 5.3.1 and Proposition 5.3.2, pp. 17–19). Etingof's Problem 6.1.5 gives this obstruction only over an algebraically closed field.
 
 ## Sources
 
 - P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §2.1, Theorem 2.1.2 and footnote 1, pp. 7–8 (including the field convention for this criterion); §6.1, Problem 6.1.5 and its displayed theorem, pp. 152–153.
+- H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §5.3, Corollary 5.3.3, p. 19; the base field is arbitrary (§1, p. 1).

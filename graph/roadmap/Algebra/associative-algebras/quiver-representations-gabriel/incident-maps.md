@@ -8,8 +8,7 @@ Let $V$ be an indecomposable representation of a finite quiver $Q$ over a field 
 ## Depends on
 
 - [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
-- [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
-- [Dimension Vector](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/dimension-vector.md)
+- [Representations of a finite quiver](representation.md)
 - [Indecomposable quiver representations](indecomposable.md)
 - [Reflection at a sink](sink-reflection.md)
 - [Reflection at a source](source-reflection.md)

@@ -1,4 +1,4 @@
-# The simply laced Dynkin diagrams
+# Classification of the simply laced Dynkin diagrams
 
 Let $\Gamma$ be a nonempty finite connected undirected graph without loops; parallel edges are allowed. Number its vertices and write $R_{ij}$ for the number of edges between $i$ and $j$. Write $I$ for the identity matrix. Then $2I-R$ is positive definite over $\mathbb R$ if and only if $\Gamma$ is one of the following **simply laced Dynkin diagrams**, up to graph isomorphism:
 
