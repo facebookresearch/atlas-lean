@@ -63,10 +63,10 @@ private lemma order_unit {m : ℕ} (hm : p.Coprime m) : (m : ℚ) ∉ (localRing
   have hm' : ¬ (p : ℤ) ∣ (m : ℤ) := by exact_mod_cast (Nat.Prime.coprime_iff_not_dvd Fact.out).mp hm
   exact fun h ↦ ((localRing p).mem_nonunits_iff.mp h).ne (local_val_one p hm')
 
-/-- **Reduction of rational torsion at a good prime.** For an integral Weierstrass equation
-$W$ with $p\nmid\Delta(W)$ and $m$ coprime to the prime $p$, reduction modulo $p$ gives a
-homomorphism from the rational points killed by $m$ to the points of the reduced equation
-over $\mathbb F_p$ killed by $m$.
+/-- **Reduction of rational torsion at a good prime.** For an integral Weierstrass equation $W$
+whose discriminant $\Delta(W)$ is not divisible by the prime $p$, and $m$ coprime to $p$, reduction
+modulo $p$ gives a homomorphism from the rational points killed by $m$ to the points of the reduced
+equation over $\mathbb F_p$ killed by $m$.
 
 Source: J. S. Milne, *Elliptic Curves* (2006), Ch. II, Theorem 4.1(b) and Corollary 4.2; the
 integral Weierstrass form is derived here. -/
@@ -74,9 +74,9 @@ public noncomputable def reduceRationalTorsion (h : ¬ (p : ℤ) ∣ W.Δ) {m : 
     Submodule.torsionBy ℤ (W⁄ℚ).Point m →+ Submodule.torsionBy ℤ (W⁄(ZMod p)).Point m :=
   IsGoodModel.reduceTorsion (model_reduces W p h) (order_unit p hm)
 
-/-- **Injectivity on rational torsion prime to the residue characteristic.** If $p$ is prime,
-$p\nmid\Delta(W)$ for an integral Weierstrass equation $W$, and $m$ is coprime to $p$,
-reduction modulo $p$ is injective on the rational points killed by $m$.
+/-- **Injectivity on rational torsion prime to the residue characteristic.** If $p$ is prime, $W$ is
+an integral Weierstrass equation whose discriminant $\Delta(W)$ is not divisible by $p$, and $m$ is
+coprime to $p$, reduction modulo $p$ is injective on the rational points killed by $m$.
 
 Source: J. S. Milne, *Elliptic Curves* (2006), Ch. II, Corollary 4.2 and Corollary 5.7; the
 integral Weierstrass form is derived here. -/
@@ -84,9 +84,9 @@ public theorem reduceRationalTorsion_injective (h : ¬ (p : ℤ) ∣ W.Δ) {m : 
     Function.Injective (reduceRationalTorsion W p h hm) :=
   IsGoodModel.reduceTorsion_injective (model_reduces W p h) (order_unit p hm)
 
-/-- **Bounding rational torsion by a point count.** If $p$ is prime, $W$ is an integral
-Weierstrass equation with $p\nmid\Delta(W)$, and $m$ is coprime to $p$, the number of
-rational points killed by $m$ is at most the number of points killed by $m$ on the reduced
+/-- **Bounding rational torsion by a point count.** If $p$ is prime, $W$ is an integral Weierstrass
+equation whose discriminant $\Delta(W)$ is not divisible by $p$, and $m$ is coprime to $p$, the
+number of rational points killed by $m$ is at most the number of points killed by $m$ on the reduced
 curve over $\mathbb F_p$.
 
 Source: J. S. Milne, *Elliptic Curves* (2006), Ch. II, Corollary 5.7 and Remark 5.8, p. 66; the
