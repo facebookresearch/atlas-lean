@@ -4,8 +4,8 @@ The graph also covers Mathlib at the pinned revision: one node per Mathlib
 declaration a mathematician could cite, statement and proof edges between them
 from compiled Lean, bridge edges from ATLAS's pages to the Mathlib nodes they
 use, and each node's topic in `scripts/taxonomy.json`.
-`scripts/dump_mathlib_dependencies.lean` reads the compiled constants and
-`scripts/extract_mathlib_graph.py` builds the files below. The workflow's
+`scripts/website/dump_mathlib_dependencies.lean` reads the compiled constants and
+`scripts/website/extract_mathlib_graph.py` builds the files below. The workflow's
 `build the Mathlib layer` job uploads them as the `mathlib-graph` artifact, with
 this page as `SCHEMA.md`, except the two dumps: the v2 dump is that job's
 `v2-mathlib-dump` artifact, and the Mathlib dump is not kept as an artifact.
@@ -42,7 +42,7 @@ stop at them instead of reaching the proofs inside them.
 
 ## Edges
 
-Edges follow `scripts/extract_v2_lean_dependencies.py`, by the kind Lean
+Edges follow `scripts/graph/extract_v2_lean_dependencies.py`, by the kind Lean
 compiles each constant to:
 
 - A node's statement edges come from its type, and from its value when that
@@ -174,18 +174,18 @@ cache. After the build and the v2 extraction ([Local environment and
 tests](infra/website.md#local-environment-and-tests)):
 
 ```sh
-python scripts/extract_mathlib_graph.py dump mathlib-graph/mathlib-dump.jsonl.gz
-python scripts/extract_mathlib_graph.py dump --modules v2-modules.txt \
+python scripts/website/extract_mathlib_graph.py dump mathlib-graph/mathlib-dump.jsonl.gz
+python scripts/website/extract_mathlib_graph.py dump --modules v2-modules.txt \
   --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt \
   mathlib-graph/v2-mathlib-dump.jsonl.gz
-python scripts/extract_mathlib_graph.py graph \
+python scripts/website/extract_mathlib_graph.py graph \
   mathlib-graph/mathlib-dump.jsonl.gz mathlib-graph
-python scripts/extract_mathlib_graph.py bridge \
+python scripts/website/extract_mathlib_graph.py bridge \
   mathlib-graph/v2-mathlib-dump.jsonl.gz mathlib-graph \
   --mathlib-dump mathlib-graph/mathlib-dump.jsonl.gz \
   --check-v2 build/lean-dependencies.json
-python scripts/extract_mathlib_graph.py join --strict mathlib-graph
-python scripts/extract_mathlib_graph.py stats mathlib-graph
+python scripts/website/extract_mathlib_graph.py join --strict mathlib-graph
+python scripts/website/extract_mathlib_graph.py stats mathlib-graph
 ```
 
 `dump` runs in shards that each import every listed module and take about 9 GB

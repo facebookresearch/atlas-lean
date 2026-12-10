@@ -119,7 +119,7 @@ Hold a graph PR, as [Graph PRs](working.md#graph-prs) defines it, against the
 `check the graph` job, check what it only warns about, what
 `autoform audit blueprint --lean-root .` reports, and what only a reader can.
 On a PR that moves pages, also read the site build's ledger step
-(`scripts/cards.py moves`: each move ends at a live page of its article) and
+(`scripts/graph/cards.py moves`: each move ends at a live page of its article) and
 `check the cards` (every move since the base has its row); neither gates the
 merge.
 
