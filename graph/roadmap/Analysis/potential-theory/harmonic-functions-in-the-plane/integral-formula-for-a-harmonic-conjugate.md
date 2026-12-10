@@ -15,13 +15,18 @@ Here $u_y(t)$ is evaluated at the point $t+0i$ on the real axis.
 - [Harmonic conjugate](harmonic-conjugate.md)
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Tri Hex Plane Coordinates](../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): the real and imaginary coordinates of a complex number.
 
 ## Proof depends on
 
 - [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Differentiation under the integral sign](../../../Probability/stochastic-calculus/fokker-planck-equation/integral-has-deriv-at.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Cauchy–Riemann criterion for complex differentiability](../../complex-analysis/several-complex-variables/hartogs-extension-theorem/differentiable-at-of-bar-deriv-eq-zero.md)
+- [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
+
+## Expansion
+
+Link the sufficient Cauchy–Riemann criterion for complex differentiability from continuous coordinate partial derivatives (§2.3, Theorem 2.3.1(b), pp. 29–30).
 
 ## Sources
 
