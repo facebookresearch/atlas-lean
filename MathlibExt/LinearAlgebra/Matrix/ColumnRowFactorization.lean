@@ -25,9 +25,10 @@ let $A$ be an $m \times n$ matrix over $K$ whose rank, the dimension of the span
 in $K^m$, is $c$. Then there are an $m \times c$ matrix $C$ and a $c \times n$ matrix $R$ over $K$
 with $A = CR$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 3.56, p. 78, which
-takes $K$ to be $\mathbf{R}$ or $\mathbf{C}$, $m$ and $n$ finite, and $c \ge 1$. When $c = 0$, the
-matrices $C$ and $R$ are empty and $A = 0$ (derived here).
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 3.56, p. 78, proves this
+for $m \times n$ matrices with entries in $\mathbf{R}$ or $\mathbf{C}$, with $m$ and $n$ finite, and
+column rank $c \ge 1$. The extension to any field $K$, to any set $m$ of rows, and to $c = 0$ is
+derived here.
 -/
 theorem exists_eq_mul_of_rank {K m n : Type*} [Field K] [Fintype n]
     (A : Matrix m n K) :
