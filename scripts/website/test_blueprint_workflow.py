@@ -36,8 +36,8 @@ WORKFLOW = ROOT / ".github" / "workflows" / "blueprint-pages.yml"
 # and move it out of the workspace, where the steps that run it find it as $AUTOFORM.
 AUTOFORM_STEPS = ["Check out AutoformBot", "Move AutoformBot out of the workspace"]
 AUTOFORM_ENV = {"AUTOFORM": "/engine/autoform"}
-# What the site build installs of autoform/: the package and its dependencies, not its tests.
-AUTOFORM_BUILD_PATHS = ("autoform/autoform_cli/**", "autoform/pyproject.toml")
+# What the site build installs of autoform/: the package and its locked dependencies, not its tests.
+AUTOFORM_BUILD_PATHS = ("autoform/autoform_cli/**", "autoform/pyproject.toml", "autoform/uv.lock")
 GRAPH_SYNC = ROOT / ".github" / "workflows" / "graph-sync.yml"
 # The condition of every step and job that publishes: the repository opted in, and the `changes` job found a run of main
 # itself, comparing the ref exactly (an expression's `==` ignores case).
@@ -644,7 +644,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
                     command = "python scripts/graph/check_mathgraph_map.py"
                     if base:
                         self.assertEqual(calls[0], f"git fetch --no-tags --depth=1 origin {base}")
-                        self.assertTrue(calls[1].startswith("uv run --no-project"))
+                        self.assertTrue(calls[1].startswith('uv run --locked --project /engine/autoform'))
                         self.assertTrue(calls[1].endswith(f"{command} --base {base}"))
                     else:
                         self.assertEqual(len(calls), 1)
@@ -909,7 +909,7 @@ elif "/compare/" in path:
         step = self.step(name)
         script = step["run"]
         self.assertIn("set -euo pipefail", script)
-        self.assertIn('uvx --from "$AUTOFORM" autoform work list "$GRAPH_DIR" --json', script)
+        self.assertIn('uv run --locked --project "$AUTOFORM" autoform work list "$GRAPH_DIR" --json', script)
         self.assertIn("cp build/tasks.json site-src/tasks.json", script)
         # The format it accepts is the one next_task.py reads.
         self.assertIn(f'.schema != "{next_task.SCHEMA}"', script)
@@ -1015,8 +1015,8 @@ elif "/compare/" in path:
         for folder in ("build", "site-src", "bin"):
             (root / folder).mkdir()
         (root / "output.json").write_text(output)
-        (root / "bin" / "uvx").write_text(f'#!/bin/sh\necho "$@" > uvx-arguments\ncat output.json\nexit {status}\n')
-        (root / "bin" / "uvx").chmod(0o755)
+        (root / "bin" / "uv").write_text(f'#!/bin/sh\necho "$@" > uv-arguments\ncat output.json\nexit {status}\n')
+        (root / "bin" / "uv").chmod(0o755)
         environment = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", **AUTOFORM_ENV,
                        "GRAPH_DIR": "graph"}
         result = subprocess.run(["bash", "-c", self.step("List the ready formalization tasks")["run"]], cwd=root,
@@ -1031,8 +1031,8 @@ elif "/compare/" in path:
                            "state": "can_prove", "lean_targets": [{"declaration": "Ext.t", "source_file": None}]}]}
         root, result, commit, date = self.run_task_step(json.dumps(work))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((root / "uvx-arguments").read_text().split(), [
-            "--from", "/engine/autoform",
+        self.assertEqual((root / "uv-arguments").read_text().split(), [
+            "run", "--locked", "--project", "/engine/autoform",
             "autoform", "work", "list", "graph", "--json"])
         published = json.loads((root / "site-src" / "tasks.json").read_text())
         self.assertEqual(published, {**work, "commit": commit, "commit_date": date})
@@ -1120,7 +1120,7 @@ elif "/compare/" in path:
         check_moves = self.step(moves)["run"]
         self.assertLess(check_moves.index("rm -f build/card-moves.json"),
                         check_moves.index("python scripts/cards.py moves build/card-moves.json"))
-        self.assertIn('uv run --no-project --with "$AUTOFORM"', check_moves)
+        self.assertIn('uv run --locked --project "$AUTOFORM"', check_moves)
         checkout = next(step for step in cards["steps"] if step.get("name") == "Check out project")
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
         self.assertIn("!/autoform/", checkout["with"]["sparse-checkout"])
@@ -1495,7 +1495,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             self.assertEqual(self.steps[name], pins[name])
         self.assertEqual(self.steps["Install uv"]["with"], pins["Install uv"]["with"])
         check = self.steps["Check that the graph is in step with the Lean"]["run"]
-        self.assertIn('--with "$AUTOFORM"', check)
+        self.assertIn('uv run --locked --project "$AUTOFORM"', check)
         for pin in re.findall(r"--with ([\w.-]+==[^\s]+)", pins["Build the Markdown site"]["run"]):
             self.assertIn(f"--with {pin}", check)
 

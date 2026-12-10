@@ -121,7 +121,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           status=0
-          uv run --no-project --with "$AUTOFORM" \
+          uv run --locked --project "$AUTOFORM" \
             --with PyYAML==6.0.3 \
             --with mkdocs==1.6.1 \
             --with mkdocs-material==9.8.0 \
@@ -246,7 +246,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           status=0
-          uv run --no-project --with "$AUTOFORM" \
+          uv run --locked --project "$AUTOFORM" \
             --with PyYAML==6.0.3 \
             --with mkdocs==1.6.1 \
             --with mkdocs-material==9.8.0 \

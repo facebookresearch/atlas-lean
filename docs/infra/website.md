@@ -5,9 +5,10 @@
 Use Python 3.11–3.14 and the Lean toolchain in `lean-toolchain`.
 
 ```sh
-python3 -m venv .venv
+uv venv .venv
 . .venv/bin/activate
-python -m pip install -r scripts/requirements-blueprint.txt -e ./autoform
+uv sync --locked --project autoform --active
+uv pip install -r scripts/requirements-blueprint.txt jsonschema==4.26.0
 python -m unittest \
   scripts.graph.test_generate_wiki_navigation \
   scripts.graph.test_generate_wiki_docstrings \
