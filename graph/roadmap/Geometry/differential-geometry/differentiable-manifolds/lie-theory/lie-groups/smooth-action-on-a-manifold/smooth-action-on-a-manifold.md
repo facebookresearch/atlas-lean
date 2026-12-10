@@ -1,4 +1,4 @@
-# Smooth action on a manifold
+# Joint regularity of an action
 
 Let $\mathbb{k}$ be a nontrivially normed field, $I$ a model with corners on a normed space $E$ over $\mathbb{k}$ with model space $H$, $I'$ a model with corners on a normed space $E'$ over $\mathbb{k}$ with model space $H'$, and $n$ a smoothness exponent (a natural number, $\infty$, or $\omega$, analytic). Let $G$ be a topological space with an atlas of charts to $H$, $M$ a topological space with an atlas of charts to $H'$, and $G\times M\to M$, $(g,x)\mapsto g\cdot x$, an operation of $G$ on $M$ (no algebraic axioms are required).
 

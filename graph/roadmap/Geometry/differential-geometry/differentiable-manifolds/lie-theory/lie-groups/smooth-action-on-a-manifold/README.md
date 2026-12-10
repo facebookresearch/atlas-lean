@@ -9,7 +9,7 @@ vary. Acting by a fixed element is the case where only the point moves.
 
 ## Statements
 
-- [Smooth action on a manifold](smooth-action-on-a-manifold.md) — the definition.
+- [Joint regularity of an action](smooth-action-on-a-manifold.md) — the definition.
 - [Acting by a fixed element](fixed-element.md)
 - [The pointwise action on smooth maps](pointwise-action.md)
 

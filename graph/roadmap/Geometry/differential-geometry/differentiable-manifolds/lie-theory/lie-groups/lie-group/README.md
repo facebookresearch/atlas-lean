@@ -10,7 +10,7 @@ Smoothness of the operations is strong. Translations $h\mapsto gh$ are diffeomor
 
 ## Statements
 
-- [Lie group](lie-group.md) — the main definition: a group whose operations are $C^n$ maps.
+- [Definition of a Lie group of class $C^n$](lie-group.md) — the main definition: a group whose operations are $C^n$ maps.
 - [A Lie group is a topological group](a-lie-group-is-a-topological-group.md) — the underlying topological structure.
 - [Product of two Lie groups](product-of-two-lie-groups.md) — products stay in the class.
 

@@ -1,4 +1,4 @@
-# Lie group
+# Definition of a Lie group of class $C^n$
 
 Let $k$ be a nontrivially normed field, $I$ a model with corners from a
 topological space $H$ into a normed $k$-space, and $n$ a nonnegative integer,
