@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.LocalIdentityConnectedGroupKourovka2Problem48Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 2.48 (V. P. Platonov; question of N.
-Aronszajn). UnsolvedMath record UM-00700121 (`KOU-2.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Aronszajn). UnsolvedMath record UM-00700121 (`KOU-2.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A word `f` in `k` variables is an element of `FreeGroup (Fin k)`; `f|_U = 1` means `f(u₁, …, u_k) =
 1` for all `uᵢ ∈ U`. Topological groups are Hausdorff, which weakens the refuted claim; the

@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.QuadraticRecurrenceAdditiveBasisErdosProblem11
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1147, https://www.erdosproblems.com/1147 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007188 (`EP-1147`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007188 (`EP-1147`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The question is read for every irrational `α > 0`; additive basis of order `2` means asymptotic
 basis (`Set.IsAsymptoticAddBasisOfOrder 2`: all large integers are sums of two elements). `n = 1` is

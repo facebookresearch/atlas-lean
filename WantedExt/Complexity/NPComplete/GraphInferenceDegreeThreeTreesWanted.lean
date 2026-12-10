@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.GraphInferenceDegreeThreeTreesDefs
 
 @[expose] public section
 
@@ -64,31 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the string `x` of colors and the bound `K` on the number of edges. -/
-abbrev GraphInferenceInstance := List ℕ × ℕ
-
-/-- Well-formedness of an instance: `K` is positive. -/
-def WellFormed (i : GraphInferenceInstance) : Prop :=
-  0 < i.2
-
-open Classical in
-/-- Some tree of bounded degree 3 with at most `K` edges, with an edge-coloring, has a walk that
-traverses every edge and whose trace is `x`. -/
-def GraphInferenceFeasible (i : GraphInferenceInstance) : Prop :=
-  ∃ m : ℕ, ∃ G : SimpleGraph (Fin m), ∃ c : Sym2 (Fin m) → ℕ,
-    G.IsTree ∧ (∀ v, G.degree v ≤ 3) ∧ G.edgeSet.ncard ≤ i.2 ∧
-      ∃ u v : Fin m, ∃ w : G.Walk u v, (∀ e ∈ G.edgeSet, e ∈ w.edges) ∧ w.edges.map c = i.1
-
-open Classical in
-/-- GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 as a decision problem over
-bitstrings. -/
-noncomputable def graphInferenceDegreeThreeTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphInferenceInstance) x with
-  | some i => decide (WellFormed i ∧ GraphInferenceFeasible i)
-  | none => false
 
 /-- **GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

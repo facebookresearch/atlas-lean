@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.PercolationPhaseTransitionCayleyAMR11Problem002
 /-!
 Source: M. Abért, Some questions (2010), Question 26 (Lyons),
 https://www.renyi.hu/~abert/questions.pdf. UnsolvedMath record UM-01200026 (`AMR-011-0026`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Cayley graphs are Mathlib's `SimpleGraph.mulCayley S` for finite generating sets `S`, and virtually
 cyclic is Mathlib's `Group.IsVirtuallyCyclic`. `criticalProb` (MathlibExt) is the infimum of the `p

@@ -135,10 +135,10 @@ def ScottishBookProblem112Claim : Prop :=
     ∃ g : G, ∀ x : G, α x = g * x * g⁻¹
 
 /--
-**Class-preserving automorphisms need not be inner.** The claim of Scottish Book Problem 112
-is false: there are a group $G$ and an automorphism $\alpha$ of $G$ that sends every element
-to a conjugate of itself (for each $x \in G$ there is $g \in G$ with $\alpha(x) = g x g^{-1}$)
-but is not inner (there is no $g \in G$ with $\alpha(x) = g x g^{-1}$ for all $x \in G$).
+**Negation of Scottish Book Problem 112, as a statement.** The claim of Scottish Book Problem 112 is
+false: there are a group $G$ and an automorphism $\alpha$ of $G$ that sends every element to a
+conjugate of itself (for each $x \in G$ there is $g \in G$ with $\alpha(x) = g x g^{-1}$) but is not
+inner (there is no $g \in G$ with $\alpha(x) = g x g^{-1}$ for all $x \in G$).
 
 Burnside's 1913 example is such a group: for an odd prime $p$, a group of order $p^6$,
 isomorphic to the group of $3 \times 3$ lower unitriangular matrices over the field

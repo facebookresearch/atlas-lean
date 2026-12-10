@@ -24,7 +24,8 @@ namespace MathlibExt.NumberTheory.ShiftedReciprocalSumIrrationalErdosProblem266W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #266, https://www.erdosproblems.com/266 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006798 (`EP-266`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006798 (`EP-266`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The sequence is `a : ℕ → ℕ` with `a n ≥ 1` and summable reciprocals (so `∑ 1/(a n + t)` converges
 for every `t ≥ 1`). Compared with the formal-conjectures statement `ErdosProblems/266.lean`

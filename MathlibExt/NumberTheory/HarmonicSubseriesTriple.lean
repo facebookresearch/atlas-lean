@@ -45,7 +45,8 @@ namespace MathlibExt.NumberTheory.HarmonicSubseriesTripleInteriorErdosProblem268
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #268, https://www.erdosproblems.com/268 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 65. UnsolvedMath record UM-30006799 (`EP-268`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 65. UnsolvedMath record UM-30006799 (`EP-268`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Contains an open set" means a nonempty one (the empty set is open), i.e. `X` has nonempty interior
 in `ℝ × ℝ × ℝ` (product topology, the Euclidean one). `A` is a set of positive integers.

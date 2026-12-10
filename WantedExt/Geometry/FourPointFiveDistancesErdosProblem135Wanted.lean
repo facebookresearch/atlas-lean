@@ -25,7 +25,8 @@ namespace MathlibExt.Geometry.FourPointFiveDistancesErdosProblem135Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #135, https://www.erdosproblems.com/135 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006736 (`EP-135`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006736 (`EP-135`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `≫ n²` is read as `≥ c n²` for some `c > 0` and all large `n` (a single point determines no
 distance, so small `n` must be excluded). Points are in `EuclideanSpace ℝ (Fin 2)`, and distances

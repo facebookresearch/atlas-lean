@@ -27,7 +27,8 @@ namespace MathlibExt.Algebra.AverageFixedPointDimensionKourovka8Problem5Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.5 (M. R.
-Vaughan-Lee). UnsolvedMath record UM-00700457 (`KOU-8.5`), dataset ulamai/UnsolvedMath v1.8.0.
+Vaughan-Lee). UnsolvedMath record UM-00700457 (`KOU-8.5`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `M` is finite dimensional (as for an irreducible module of a finite group) and given by a
 `Representation F X M`. Irreducible is Mathlib's `Representation.IsIrreducible` (`M ≠ 0` with no
