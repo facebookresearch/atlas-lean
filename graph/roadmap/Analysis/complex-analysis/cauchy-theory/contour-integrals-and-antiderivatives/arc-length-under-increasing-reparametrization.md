@@ -30,7 +30,7 @@ Attach the interval substitution rule of Beck et al., Theorem A.0.6, used with t
 
 ## Related topics
 
-- [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): the nonnegative-integrand version also applies to speed.
+- [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): the Lebesgue-integral substitution rule on the line.
 
 ## Sources
 

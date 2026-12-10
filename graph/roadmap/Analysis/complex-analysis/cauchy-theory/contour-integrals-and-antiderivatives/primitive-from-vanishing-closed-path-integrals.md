@@ -21,7 +21,7 @@ is independent of this choice, and $F$ is a primitive of $f$ on $G$.
 ## Proof depends on
 
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md): the endpoint formula for integrating the constant function $1$.
-- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on that segment, parametrized at constant speed.
+- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$, as in (4.2).
 - [Reverse of a path](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/inverse-path.md): the underlying reversal before joining two paths.
 
 ## Expansion
