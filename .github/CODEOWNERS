@@ -61,6 +61,10 @@
 /scripts/website/test_pack_pages_site.py          @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/website/pages_size.sh                    @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 #
+# The license files.
+/LICENSE                                          @akiezun @VivienCabannes @CharlesArnal
+/NOTICE                                           @akiezun @VivienCabannes @CharlesArnal
+#
 # CI: .github/, the toolchain pins at the root (lake-manifest.json,
 # lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
 # instead of lakefile.toml), every script that main's required checks run, and
@@ -75,7 +79,7 @@
 /AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
 /CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal
-/REVIEWING.md                                     @akiezun @VivienCabannes @CharlesArnal
+/docs/contributing/                               @akiezun @VivienCabannes @CharlesArnal
 /.agents/                                         @akiezun @VivienCabannes @CharlesArnal
 /.claude/                                         @akiezun @VivienCabannes @CharlesArnal
 /.codex/                                          @akiezun @VivienCabannes @CharlesArnal
