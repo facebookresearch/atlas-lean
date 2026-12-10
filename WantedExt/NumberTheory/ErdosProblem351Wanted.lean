@@ -21,7 +21,8 @@ open scoped BigOperators
 
 namespace MathlibExt.NumberTheory.ErdosProblem351Wanted
 
-/-! Source record `EP-351`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-351`), CC BY 4.0. -/
 
 namespace EP351
 

@@ -1,6 +1,6 @@
 # Time-averaged spectral threshold and adaptive cure control for SIS dynamics on networks
 
-**Model.** Nodes $v=1,\dots,n$ of a (possibly time-varying) directed contact graph with adjacency matrix $A(t)=(a_{vu}(t))$ are susceptible or infectious; $i_v(t)$ is the probability that $v$ is infectious. Each infectious neighbor infects $v$ with rate (probability per unit time) $\gamma(t)$ and $v$ is cured at rate $\beta_v(t)$, both allowed to vary in time (adaptive attack and defense). In the individual-based mean-field (independence) approximation,
+**Model.** Nodes $v=1,\dots,n$ of a (possibly time-varying) directed contact graph with adjacency matrix $A(t)=(a_{vu}(t))$ are susceptible or infectious; $i_v(t)$ is the probability that $v$ is infectious. Each infectious neighbor infects $v$ with probability per unit time $\gamma(t) \in [0,1]$, and $v$ is cured with probability per unit time $\beta_v(t) \ge 0$. Both may vary in time (adaptive attack and defense) and, as in the source, both are bounded and measurable in $t$. In the individual-based mean-field (independence) approximation,
 
 $$\frac{di_v}{dt}=\Bigl[1-\prod_{u}\bigl(1-\gamma(t)\,a_{vu}(t)\,i_u(t)\bigr)\Bigr]\bigl(1-i_v(t)\bigr)-\beta_v(t)\,i_v(t),$$
 

@@ -1,6 +1,6 @@
 # Stratification inflation scales linearly with sample size
 
-**Setting.** Work in the LD-score model with constant stratification: $N$ individuals, $M$ markers, SNP heritability $h^2$, and a stratification term $a = s^2\bigl(\tfrac1N\sum_i X_{ij} c_i\bigr)^2$, the same for every marker $j$ (the squared covariance of the standardized genotypes with the stratification axis $c$, scaled by its effect $s$), so that the [mean expected association statistic](../../ld-score-regression/mean-integral-chi-sq-strat-of-const.md) is
+**Setting.** Work in the LD-score model with constant stratification: $N$ individuals, $M$ markers, SNP heritability $h^2$, and a stratification term $a = s^2\bigl(\tfrac1N\sum_i X_{ij} c_i\bigr)^2$, the same for every marker $j$ (the squared covariance of the standardized genotypes with the stratification axis $c$, scaled by its effect $s$), so that the [mean expected association statistic](../../ld-score-regression-and-summary-statistics/ld-score-regression/mean-integral-chi-sq-strat-of-const.md) is
 
 $$\lambda(N) = \frac{1}{M}\sum_{j=1}^{M} \mathbb{E}\chi^2_j = 1 - h^2 + N\Bigl(\frac{h^2}{M}\bar\ell + a\Bigr),$$
 
@@ -18,9 +18,11 @@ $$\lambda(N_2) = \frac{N_2}{N_1}\bigl(\lambda(N_1) - 1\bigr) + 1.$$
 
 Both the polygenic signal and the stratification bias enter the expected $\chi^2$ through terms proportional to $N$, because each is a squared mean shift whose estimate sharpens with sample size, while the null contribution $1 - h^2$ does not grow. Subtracting the constant and taking the ratio at two sample sizes gives the proposition. The rescaling is used to calibrate simulations to a biobank: an inflation $\lambda \approx 12$ on birthplace coordinates in a sample of $300{,}000$ corresponds to $\lambda \approx (9{,}000/300{,}000)(12 - 1) + 1 = 1.33$ in a simulated sample of $9{,}000$, which fixes the migration rate of the simulated spatial population. The same linearity explains why stratification that is invisible in small samples becomes the dominant inflation in very large ones, and why residual stratification in effect sizes propagates into polygenic scores even after standard corrections.
 
-## Depends on
+## Expansion
 
-- [Mean association statistic with constant stratification](../../ld-score-regression/mean-integral-chi-sq-strat-of-const.md)
+Statement prerequisites:
+
+- [Mean association statistic with constant stratification](../../ld-score-regression-and-summary-statistics/ld-score-regression/mean-integral-chi-sq-strat-of-const.md)
 - [Population genomic-control factor of the LD-score model](lambda-gc.md)
 
 ## Sources

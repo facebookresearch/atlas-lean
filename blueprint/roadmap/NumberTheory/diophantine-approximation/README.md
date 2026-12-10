@@ -11,3 +11,4 @@ Approximating reals by rationals or algebraics, Roth and subspace theorems, line
 - [Rational approximation of linear subspaces](rational-approximation-of-linear-subspaces/README.md)
 - [Values of harmonic subseries](values-of-harmonic-subseries/README.md)
 - [Weighted badly approximable pairs](weighted-badly-approximable-pairs/README.md)
+- [Stereographic snapping to rational points of `S^1` and `S^3`](stereographic-snapping-to-rational-points-of-s-1/README.md)

@@ -4,12 +4,14 @@ Lossless compression of information sources by variable-length codes, including 
 
 - [Prefix codes](prefix-codes/README.md)
 - [Huffman coding](huffman-coding/README.md)
+- [Lossless codec instances](lossless-codec-instances/README.md)
+- [LZ78 compression](lz78-compression/README.md)
 - [Run-length encoding](run-length-encoding/README.md)
 - [Shannon's source coding theorem](shannon-s-source-coding-theorem/README.md)
 - [Kraft's inequality for prefix codes](kraft-mcmillan-lengths.md)
 
 - [Covering lemma](covering-lemma.md)
-- [Fixed-length source coding theorem](fixed-length-source-coding-theorem.md)
+- [Fixed-length source coding](fixed-length-source-coding/README.md)
 - [Achievability of the rate-distortion function](achievability-of-the-rate-distortion-function.md)
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
 - [Slepian–Wolf theorem](slepianwolf-theorem.md)
@@ -20,6 +22,7 @@ Lossless compression of information sources by variable-length codes, including 
 
 - [Gaussian rate-distortion function](gaussian-rate-distortion/README.md)
 - [Gaussian rate-distortion converse](gaussian-rate-distortion-converse/README.md)
+- [Finite-alphabet rate-distortion theory](finite-alphabet-rate-distortion-theory/README.md)
 - [Gaussian distortion feasibility](gaussian-distortion-feasibility/README.md)
 - [The Gaussian rate-distortion function at every distortion level](the-gaussian-rate-distortion-function-at-every-d/README.md)
 - [Slepian-Wolf core: chain rule and random binning](slepian-wolf-core-chain-rule-and-random-binning/README.md)
