@@ -77,7 +77,9 @@ Lean sets $x / 0 = 0$, so a unit with $e(\omega) = 0$ (resp. $e(\omega) = 1$) ha
 (resp. control) term equal to $0$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.2,
 equation (25) (the inverse probability weighting estimator, written there with
 $(Z_t - P_t)/(P_t(1 - P_t))$ for a $\{0, 1\}$-valued $Z_t$); the source does not state this
 rewriting separately. -/
@@ -108,7 +110,9 @@ $|Y(\omega) - m_1(X(\omega))| \le 1$, then
 $$\bigl|\psi(\omega) - (m_1(X(\omega)) - m_0(X(\omega)))\bigr| \le \frac{1}{\varepsilon}.$$
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.2
 (Corollary 2 takes outcomes and predictions in $[0, 1]$ and propensities in
 $[p_{\min}, 1 - p_{\min}]$, with scale $2 / p_{\min}$); the source does not state this bound
 separately. -/
@@ -139,8 +143,10 @@ For fixed potential outcomes $y_0,y_1$, let $X$ be the augmented inverse-probabi
 score using propensity $e$, predictions $\hat y_0,\hat y_1$, and the outcome of the assigned arm.
 Then $X-(\hat y_1-\hat y_0)$ is measurable, with division by zero interpreted as zero.
 
-Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2,
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.2,
 equation (25) (the score); the source does not state this measurability lemma separately. -/
 theorem measurable_aipwScore_id_observed_sub {T : Set Ω} (hT : MeasurableSet T)
     {e ŷ₀ ŷ₁ : Ω → ℝ} (he : Measurable e) (hŷ₀ : Measurable ŷ₀) (hŷ₁ : Measurable ŷ₁)
@@ -171,9 +177,9 @@ almost surely,
 $\mathbb E[\psi-(\hat y_1-\hat y_0)\mid\mathcal G]=(y_1-\hat y_1)-(y_0-\hat y_0)$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.2 (states
-that the estimator (25) is conditionally unbiased for the individual treatment effect
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.2 (states that the estimator (25) is conditionally unbiased for the individual treatment effect
 $Y_t(1) - Y_t(0)$, with $P_t := \mathbb E_{t-1} Z_t$); the source does not state this
 centred form. -/
 theorem condExp_aipwScore_id_observed_sub [IsFiniteMeasure μ] (hm : m ≤ mΩ) {T : Set Ω}
@@ -285,9 +291,15 @@ The observed score is $X_i=H_i+R_i$. Let $V_t=\sum_{i<t}R_i^2$, let $\bar X_t$ b
 of the first $t$ scores, and let $\tau_t=t^{-1}\sum_{i<t}(y_i(1)-y_i(0))$ be the running
 average treatment effect. With probability at least $1-2\alpha$,
 $|\bar X_t-\tau_t|<u(V_t)/t$ simultaneously at every positive integer time $t$.
+The estimand is the running average of these units' fixed potential-outcome differences,
+not a population mean. The measurable boundary has one-sided crossing level $\alpha$ on
+this experiment's filtered probability space; the propensity is the actual assignment
+probability, not an estimate substituted for it.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
-nonasymptotic confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.2,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.2,
 Corollary 2 and equations (25)–(27). -/
 theorem runningATE_confidenceSequence {Ω : Type*} {m : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m} {α : ℝ} {u : ℝ → ℝ}

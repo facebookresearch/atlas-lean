@@ -100,8 +100,10 @@ is a supermartingale for $(\mathcal{F}_n)$ under $\mu$: each $M_n$ is
 $\mathcal{F}_n$-measurable and integrable, and $\mathbb{E}[M_k \mid \mathcal{F}_n] \le M_n$
 almost surely whenever $n \le k$.
 
-Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), Appendix A.8,
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+Appendix A.8,
 proof of Theorem 4, displays (89) and (90) (states the supermartingale property for
 $[a, b] = [0, 1]$, $\lambda \in [0, 1)$ and the coefficient $\psi_E(\lambda)$ with $c = 1$); the
 source does not state the form with a general coefficient satisfying the one-step bound. -/
@@ -235,11 +237,12 @@ is a supermartingale for $(\mathcal{F}_n)$ under $\mu$: each $M_n$ is
 $\mathcal{F}_n$-measurable and integrable, and $\mathbb{E}[M_k \mid \mathcal{F}_n] \le M_n$
 almost surely whenever $n \le k$.
 
-Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), Appendix A.8,
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+Appendix A.8,
 proof of Theorem 4, displays (89) and (90) (states the supermartingale property for
-$[a, b] = [0, 1]$ and $\lambda \in [0, 1)$, taking that interval without loss of generality);
-published in Ann. Statist. 49 (2021). -/
+$[a, b] = [0, 1]$ and $\lambda \in [0, 1)$, taking that interval without loss of generality). -/
 theorem empiricalBernstein_supermartingale {a b l : ℝ} (hab : a < b) (hl : 0 < l)
     (hlc : (b - a) * l < 1)
     (hX : ∀ i, StronglyMeasurable[ℱ (i + 1)] (X i)) (hP : ∀ i, StronglyMeasurable[ℱ i] (P i))

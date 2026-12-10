@@ -69,9 +69,13 @@ Let $m_i$ be the conditional mean of $X_i$ given the information at time $i$, an
 $V_t=\sum_{i<t}(X_i-P_i)^2$. For a measurable sub-exponential uniform upper boundary $u$
 of scale $b-a$ and crossing probability at most $\alpha$, with probability at least $1-2\alpha$,
 $|\sum_{i<t}(X_i-m_i)/t|<u(V_t)/t$ simultaneously for every integer $t\geq1$.
+This is the positive-width, measurable-boundary form on a fixed filtered probability space;
+the target is the running average conditional mean, which need not be constant.
 
-Source: Howard, Ramdas, McAuliffe and Sekhon, *Time-uniform, nonparametric, nonasymptotic
-confidence sequences*, [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9), §4.1,
+Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
+nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
+DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
+§4.1,
 Theorem 4, equation (23). -/
 theorem empiricalBernstein_confidenceSequence (hab : a < b)
     (hX : ∀ i, StronglyMeasurable[ℱ (i + 1)] (X i))
