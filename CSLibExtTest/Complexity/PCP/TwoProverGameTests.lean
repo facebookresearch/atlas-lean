@@ -80,4 +80,8 @@ example :
       onlyTrue.accept q.1 q.2 (σ.1 q.1) (σ.2 q.2)) ≤ onlyTrue.value :=
   onlyTrue.isGreatest_shared_randomness.2 (Set.mem_range_self (twoPoint yes no))
 
+-- Client: the bundled value theorem yields an optimal deterministic pair.
+example : ∃ σ, onlyTrue.successProb σ = onlyTrue.value :=
+  onlyTrue.isGreatest_successProb_and_shared_randomness.1.1
+
 end Cslib.Complexity.PCP

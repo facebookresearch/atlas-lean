@@ -26,8 +26,9 @@ namespace MathlibExt.NumberTheory.FibonacciPerfectPowersUnsolvedMathNT008Wanted
 Source: UnsolvedMath seed problem NT-008 (Are there infinitely many perfect powers in the Fibonacci
 sequence?); the classical question whether 0, 1, 8 and 144 are the only perfect powers among the
 Fibonacci numbers, as recalled in Y. Bugeaud, M. Mignotte and S. Siksek, Ann. of Math. 163 (2006),
-abstract and Section 1. UnsolvedMath record UM-00000027 (`NT-008`), dataset ulamai/UnsolvedMath
-v1.8.0.
+abstract and Section 1. UnsolvedMath record UM-00000027 (`NT-008`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A perfect power is `a ^ b` with `a > 1` and `b > 1`, the record's definition; `0 = F₀` and `1 = F₁ =
 F₂` are not of this form, so the record's list `1, 8, 144` becomes `8 = F₆ = 2 ^ 3` and `144 = F₁₂ =

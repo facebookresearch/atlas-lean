@@ -13,21 +13,9 @@ With kinetic energy $T = W - 1$ and endpoint $Q = W_0 - 1$, this is the allowed 
 1. $\rho_{W_0}$ is continuous, nonnegative, and positive exactly on $(1, W_0)$; hence $Z = \int_{\mathbb R} \rho_{W_0} \in (0, \infty)$ and $\rho_{W_0}/Z$ is a probability density.
 2. $\rho_{W_0}(W)/(W_0 - W)^2 \to p(W_0)\, W_0$ as $W \to W_0^-$: the density meets the axis quadratically, with zero slope.
 3. $\rho_{W_0}(W)/\sqrt{W - 1} \to \sqrt 2\,(W_0 - 1)^2$ as $W \to 1^+$: the density leaves the axis with infinite slope at zero kinetic energy.
-4. On $(1, W_0)$ the Kurie function $K(W) = \sqrt{\rho_{W_0}(W)/(p(W)\,W)}$ equals $W_0 - W$: it is affine and vanishes exactly at the endpoint.
+4. On $(1,W_0)$ the Kurie function $K(W)=\sqrt{\rho_{W_0}(W)/(p(W)W)}$ agrees with $L(W)=W_0-W$. This affine continuation has exactly one real zero, at $W=W_0$.
 
 The density is a mathematical model only: the Coulomb factor, forbidden shapes and every measured value lie outside it.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Continuity holds because $p(1) = 0$ and $(W_0 - W)^2$ vanishes at $W_0$; positivity on the open interval and compact support give $0 < Z < \infty$. Part 2 is the limit of $p(W)\,W$ at $W_0$. For part 3, $p(W) = \sqrt{(W - 1)(W + 1)}$, so $\rho_{W_0}(W)/\sqrt{W - 1} = \sqrt{W + 1}\; W\,(W_0 - W)^2 \to \sqrt 2\,(W_0 - 1)^2$. Part 4 is the identity $\rho_{W_0}/(pW) = (W_0 - W)^2$ on $(1, W_0)$, where $pW > 0$.
 
 ## Sources
 

@@ -30,10 +30,6 @@ $$C_{\mathrm{snp}} > \max\Big\{C_0\,\big(\mu^4 k^{14}\kappa^{12} C_{\mathrm{seq}
 
 then with probability at least $1 - m^{-3}$ the alternating solution satisfies $\|\bar M - U^*\bar V^{*\top}\|_F^2 \le C_1\kappa^4 p_e k m / (2C_{\mathrm{snp}})$, and $\mathbb E\{\mathrm{MEC}\} \le 2p_e\big(C_{\mathrm{seq}} m + \kappa^4 C_1 k\big)$.
 
-## Expansion
-
-Writing each read's best haplotype as the argmin of a squared Frobenius distance and stacking the indicator rows into $U$ converts the minimum over assignments into a minimum over a binary factor, so MEC is exactly a masked rank-$k$ factorization with combinatorial constraints. The alternating scheme decreases $f$ because each subproblem is convex and the box $[0,1]$ is convex. The guarantee follows from matrix-completion perturbation analysis showing local convexity around the global optimum, combined with a spectral initialization; the error term grows with the sequencing error rate and the number of haplotypes, so polyploid assembly is harder than diploid at equal coverage.
-
 ## Sources
 
 - A. Hashemi, B. Zhu, H. Vikalo, "Sparse tensor decomposition for haplotype assembly of diploids and polyploids", BMC Genomics 19 (Suppl 4) (2018) 191, Methods, Eqs. 1–16, Definition 1 and Theorems 1–2, and Additional file 1 ("Derivation of the proposed step size"), <https://doi.org/10.1186/s12864-018-4551-y>, PMCID PMC5872563.

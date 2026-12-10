@@ -474,174 +474,83 @@ private theorem conjH_hadamard_eq {n : ℕ} (j : Fin n) :
   rw [← conjH_toMatrix_Xhat, ← conjH_toMatrix_Zhat]
   exact Clifford.hadamardAt_eq j
 
+/-- **Multiplying by `X_j`, `Z_j` past `conjHadamard j`.** Let `e = Pi.single j 1`, `x_j = P.x j`
+and `z_j = P.z j`. For bits `a b c d : ZMod 2` with `a + x_j = z_j + c` (`hx`),
+`b + z_j = x_j + d` (`hz`) and `2 (b x_j) = 2 (x_j z_j) + 2 (c x_j)` in `ZMod 4` (`hph`),
+`⟨0, a • e, b • e⟩ * P = conjHadamard j P * ⟨0, c • e, d • e⟩`. -/
+private theorem conjH_smul_single_mul_eq {n : ℕ} (j : Fin n) (P : PauliGroup n)
+    (a b c d : ZMod 2)
+    (hph : 2 * ((b * P.x j).val : ZMod 4) =
+      2 * ((P.x j * P.z j).val : ZMod 4) + 2 * ((c * P.x j).val : ZMod 4))
+    (hx : a + P.x j = P.z j + c) (hz : b + P.z j = P.x j + d) :
+    (⟨0, a • Pi.single j 1, b • Pi.single j 1⟩ : PauliGroup n) * P =
+      P.conjHadamard j * ⟨0, c • Pi.single j 1, d • Pi.single j 1⟩ := by
+  refine PauliGroup.ext ?_ ?_ ?_
+  · show 0 + P.phase + 2 * ((b • Pi.single j 1 ⬝ᵥ P.x).val : ZMod 4) =
+      (P.phase + 2 * ((P.x j * P.z j).val : ZMod 4)) + 0 +
+        2 * ((Function.update P.z j (P.x j) ⬝ᵥ c • Pi.single j 1).val : ZMod 4)
+    rw [smul_dotProduct, conjH_dot_single, dotProduct_smul, conjH_dot_update_single,
+      smul_eq_mul, smul_eq_mul, zero_add, add_zero, add_assoc, hph]
+  · show a • Pi.single j 1 + P.x = Function.update P.x j (P.z j) + c • Pi.single j 1
+    funext i
+    by_cases hij : i = j
+    · subst hij
+      simpa using hx
+    · simp [Pi.single_eq_of_ne hij, Function.update_of_ne hij]
+  · show b • Pi.single j 1 + P.z = Function.update P.z j (P.x j) + d • Pi.single j 1
+    funext i
+    by_cases hij : i = j
+    · subst hij
+      simpa using hz
+    · simp [Pi.single_eq_of_ne hij, Function.update_of_ne hij]
+
 private theorem conjH_X_eq {n : ℕ} (j : Fin n) (P : PauliGroup n)
     (h : P.x j = P.z j) :
     conjH_Xhat j * P = P.conjHadamard j * conjH_Xhat j := by
-  refine PauliGroup.ext ?_ ?_ ?_
-  · have hmp1 : (conjH_Xhat j * P).phase
-        = 0 + P.phase + 2 * (((0 : Fin n → ZMod 2) ⬝ᵥ P.x).val : ZMod 4) :=
-      rfl
-    have hmp2 : (P.conjHadamard j * conjH_Xhat j).phase
-        = (P.phase + 2 * (((P.x j * P.z j).val : ZMod 4))) + 0
-          + 2 * (((Function.update P.z j (P.x j) ⬝ᵥ Pi.single j 1).val :
-            ZMod 4)) := rfl
-    have hbit : ∀ k : ZMod 4, ∀ a b : ZMod 2, a = b →
-        k = k + 2 * (((a * b).val : ZMod 4)) + 2 * ((a.val : ZMod 4)) := by
-      decide
-    rw [hmp1, hmp2, zero_dotProduct, conjH_dot_update_single]
-    simp only [ZMod.val_zero, Nat.cast_zero, mul_zero, add_zero, zero_add]
-    exact hbit _ _ _ h
-  · have hmx1 : (conjH_Xhat j * P).x = Pi.single j 1 + P.x := rfl
-    have hmx2 : (P.conjHadamard j * conjH_Xhat j).x
-        = Function.update P.x j (P.z j) + Pi.single j 1 := rfl
-    rw [hmx1, hmx2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.single_eq_same, Function.update_self]
-      rw [h]
-      exact add_comm _ _
-    · simp only [Pi.add_apply, Pi.single_eq_of_ne hit,
-        Function.update_of_ne hit, zero_add, add_zero]
-  · have hmz1 : (conjH_Xhat j * P).z = 0 + P.z := rfl
-    have hmz2 : (P.conjHadamard j * conjH_Xhat j).z
-        = Function.update P.z j (P.x j) + 0 := rfl
-    rw [hmz1, hmz2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.zero_apply, zero_add, add_zero,
-        Function.update_self]
-      exact h.symm
-    · simp only [Pi.add_apply, Pi.zero_apply, zero_add, add_zero,
-        Function.update_of_ne hit]
+  have hbit : ∀ x z : ZMod 2, x = z →
+      2 * (((0 : ZMod 2) * x).val : ZMod 4) =
+          2 * ((x * z).val : ZMod 4) + 2 * (((1 : ZMod 2) * x).val : ZMod 4) ∧
+        1 + x = z + 1 ∧ 0 + z = x + 0 := by
+    decide
+  obtain ⟨hph, hx, hz⟩ := hbit (P.x j) (P.z j) h
+  have hmul := conjH_smul_single_mul_eq j P 1 0 1 0 hph hx hz
+  rwa [one_smul, zero_smul] at hmul
 
 private theorem conjH_Z_eq {n : ℕ} (j : Fin n) (P : PauliGroup n)
     (h : P.x j = P.z j) :
     conjH_Zhat j * P = P.conjHadamard j * conjH_Zhat j := by
-  refine PauliGroup.ext ?_ ?_ ?_
-  · have hmp1 : (conjH_Zhat j * P).phase
-        = 0 + P.phase + 2 * (((Pi.single j 1 ⬝ᵥ P.x).val : ZMod 4)) := rfl
-    have hmp2 : (P.conjHadamard j * conjH_Zhat j).phase
-        = (P.phase + 2 * (((P.x j * P.z j).val : ZMod 4))) + 0
-          + 2 * (((Function.update P.z j (P.x j) ⬝ᵥ 0).val : ZMod 4)) := rfl
-    have hbit : ∀ k : ZMod 4, ∀ a b : ZMod 2, a = b →
-        k + 2 * ((a.val : ZMod 4)) = k + 2 * (((a * b).val : ZMod 4)) := by
-      decide
-    rw [hmp1, hmp2, conjH_dot_single, dotProduct_zero]
-    simp only [ZMod.val_zero, Nat.cast_zero, mul_zero, add_zero, zero_add]
-    exact hbit _ _ _ h
-  · have hmx1 : (conjH_Zhat j * P).x = 0 + P.x := rfl
-    have hmx2 : (P.conjHadamard j * conjH_Zhat j).x
-        = Function.update P.x j (P.z j) + 0 := rfl
-    rw [hmx1, hmx2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.zero_apply, zero_add, add_zero,
-        Function.update_self]
-      exact h
-    · simp only [Pi.add_apply, Pi.zero_apply, zero_add, add_zero,
-        Function.update_of_ne hit]
-  · have hmz1 : (conjH_Zhat j * P).z = Pi.single j 1 + P.z := rfl
-    have hmz2 : (P.conjHadamard j * conjH_Zhat j).z
-        = Function.update P.z j (P.x j) + Pi.single j 1 := rfl
-    rw [hmz1, hmz2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.single_eq_same, Function.update_self]
-      rw [← h]
-      exact add_comm _ _
-    · simp only [Pi.add_apply, Pi.single_eq_of_ne hit,
-        Function.update_of_ne hit, zero_add, add_zero]
+  have hbit : ∀ x z : ZMod 2, x = z →
+      2 * (((1 : ZMod 2) * x).val : ZMod 4) =
+          2 * ((x * z).val : ZMod 4) + 2 * (((0 : ZMod 2) * x).val : ZMod 4) ∧
+        0 + x = z + 0 ∧ 1 + z = x + 1 := by
+    decide
+  obtain ⟨hph, hx, hz⟩ := hbit (P.x j) (P.z j) h
+  have hmul := conjH_smul_single_mul_eq j P 0 1 0 1 hph hx hz
+  rwa [one_smul, zero_smul] at hmul
 
 private theorem conjH_X_ne {n : ℕ} (j : Fin n) (P : PauliGroup n)
     (h : P.x j ≠ P.z j) :
     conjH_Xhat j * P = P.conjHadamard j * conjH_Zhat j := by
-  refine PauliGroup.ext ?_ ?_ ?_
-  · have hmp1 : (conjH_Xhat j * P).phase
-        = 0 + P.phase + 2 * (((0 : Fin n → ZMod 2) ⬝ᵥ P.x).val : ZMod 4) :=
-      rfl
-    have hmp2 : (P.conjHadamard j * conjH_Zhat j).phase
-        = (P.phase + 2 * (((P.x j * P.z j).val : ZMod 4))) + 0
-          + 2 * (((Function.update P.z j (P.x j) ⬝ᵥ 0).val : ZMod 4)) := rfl
-    have hbit : ∀ k : ZMod 4, ∀ a b : ZMod 2, a ≠ b →
-        k = k + 2 * (((a * b).val : ZMod 4)) := by
-      decide
-    rw [hmp1, hmp2, zero_dotProduct, dotProduct_zero]
-    simp only [ZMod.val_zero, Nat.cast_zero, mul_zero, add_zero, zero_add]
-    exact hbit _ _ _ h
-  · have hmx1 : (conjH_Xhat j * P).x = Pi.single j 1 + P.x := rfl
-    have hmx2 : (P.conjHadamard j * conjH_Zhat j).x
-        = Function.update P.x j (P.z j) + 0 := rfl
-    have hbit : ∀ a b : ZMod 2, a ≠ b → 1 + a = b := by decide
-    rw [hmx1, hmx2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.single_eq_same, Function.update_self,
-        Pi.zero_apply, add_zero]
-      exact hbit _ _ h
-    · simp only [Pi.add_apply, Pi.single_eq_of_ne hit,
-        Function.update_of_ne hit, Pi.zero_apply, zero_add, add_zero]
-  · have hmz1 : (conjH_Xhat j * P).z = 0 + P.z := rfl
-    have hmz2 : (P.conjHadamard j * conjH_Zhat j).z
-        = Function.update P.z j (P.x j) + Pi.single j 1 := rfl
-    have hbit : ∀ a b : ZMod 2, a ≠ b → b = a + 1 := by decide
-    rw [hmz1, hmz2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.zero_apply, zero_add, Function.update_self,
-        Pi.single_eq_same]
-      exact hbit _ _ h
-    · simp only [Pi.add_apply, Pi.zero_apply, zero_add,
-        Function.update_of_ne hit, Pi.single_eq_of_ne hit, add_zero]
+  have hbit : ∀ x z : ZMod 2, x ≠ z →
+      2 * (((0 : ZMod 2) * x).val : ZMod 4) =
+          2 * ((x * z).val : ZMod 4) + 2 * (((0 : ZMod 2) * x).val : ZMod 4) ∧
+        1 + x = z + 0 ∧ 0 + z = x + 1 := by
+    decide
+  obtain ⟨hph, hx, hz⟩ := hbit (P.x j) (P.z j) h
+  have hmul := conjH_smul_single_mul_eq j P 1 0 0 1 hph hx hz
+  rwa [one_smul, zero_smul] at hmul
 
 private theorem conjH_Z_ne {n : ℕ} (j : Fin n) (P : PauliGroup n)
     (h : P.x j ≠ P.z j) :
     conjH_Zhat j * P = P.conjHadamard j * conjH_Xhat j := by
-  refine PauliGroup.ext ?_ ?_ ?_
-  · have hmp1 : (conjH_Zhat j * P).phase
-        = 0 + P.phase + 2 * (((Pi.single j 1 ⬝ᵥ P.x).val : ZMod 4)) := rfl
-    have hmp2 : (P.conjHadamard j * conjH_Xhat j).phase
-        = (P.phase + 2 * (((P.x j * P.z j).val : ZMod 4))) + 0
-          + 2 * (((Function.update P.z j (P.x j) ⬝ᵥ Pi.single j 1).val :
-            ZMod 4)) := rfl
-    have hbit : ∀ k : ZMod 4, ∀ a b : ZMod 2, a ≠ b →
-        k + 2 * ((a.val : ZMod 4))
-          = k + 2 * (((a * b).val : ZMod 4)) + 2 * ((a.val : ZMod 4)) := by
-      decide
-    rw [hmp1, hmp2, conjH_dot_single, conjH_dot_update_single]
-    simp only [add_zero, zero_add]
-    exact hbit _ _ _ h
-  · have hmx1 : (conjH_Zhat j * P).x = 0 + P.x := rfl
-    have hmx2 : (P.conjHadamard j * conjH_Xhat j).x
-        = Function.update P.x j (P.z j) + Pi.single j 1 := rfl
-    have hbit : ∀ a b : ZMod 2, a ≠ b → a = b + 1 := by decide
-    rw [hmx1, hmx2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.zero_apply, zero_add, Function.update_self,
-        Pi.single_eq_same]
-      exact hbit _ _ h
-    · simp only [Pi.add_apply, Pi.zero_apply, zero_add,
-        Function.update_of_ne hit, Pi.single_eq_of_ne hit, add_zero]
-  · have hmz1 : (conjH_Zhat j * P).z = Pi.single j 1 + P.z := rfl
-    have hmz2 : (P.conjHadamard j * conjH_Xhat j).z
-        = Function.update P.z j (P.x j) + 0 := rfl
-    have hbit : ∀ a b : ZMod 2, a ≠ b → 1 + b = a := by decide
-    rw [hmz1, hmz2]
-    funext i
-    by_cases hit : i = j
-    · subst hit
-      simp only [Pi.add_apply, Pi.single_eq_same, Function.update_self,
-        Pi.zero_apply, add_zero]
-      exact hbit _ _ h
-    · simp only [Pi.add_apply, Pi.single_eq_of_ne hit,
-        Function.update_of_ne hit, Pi.zero_apply, zero_add, add_zero]
+  have hbit : ∀ x z : ZMod 2, x ≠ z →
+      2 * (((1 : ZMod 2) * x).val : ZMod 4) =
+          2 * ((x * z).val : ZMod 4) + 2 * (((1 : ZMod 2) * x).val : ZMod 4) ∧
+        0 + x = z + 1 ∧ 1 + z = x + 0 := by
+    decide
+  obtain ⟨hph, hx, hz⟩ := hbit (P.x j) (P.z j) h
+  have hmul := conjH_smul_single_mul_eq j P 0 1 1 0 hph hx hz
+  rwa [one_smul, zero_smul] at hmul
 
 /-- **Conjugation rule for `H`.** For every qubit `j` and `P : PauliGroup n`,
 `toMatrix (conjHadamard j P) = H_j (toMatrix P) H_j*` with `H_j = Clifford.hadamardAt j`. -/
@@ -666,10 +575,8 @@ theorem toMatrix_conjHadamard {n : ℕ} (j : Fin n) (P : PauliGroup n) :
       · rw [conjH_X_ne j P heq, conjH_Z_ne j P heq]
         exact add_comm _ _
     rw [hadd]
-  have hU : Clifford.hadamardAt j * (Clifford.hadamardAt j)ᴴ = 1 := by
-    have hmem := Clifford.hadamardAt_mem_unitaryGroup j
-    rw [Matrix.mem_unitaryGroup_iff] at hmem
-    rwa [Matrix.star_eq_conjTranspose] at hmem
+  have hU : Clifford.hadamardAt j * (Clifford.hadamardAt j)ᴴ = 1 :=
+    Unitary.mul_star_self_of_mem (Clifford.hadamardAt_mem_unitaryGroup j)
   calc (P.conjHadamard j).toMatrix
       = (P.conjHadamard j).toMatrix * 1 := by rw [mul_one]
     _ = (P.conjHadamard j).toMatrix *
@@ -970,12 +877,8 @@ theorem stateSpace_map {n : ℕ} {U : Matrix (Fin n → ZMod 2) (Fin n → ZMod 
     (hU : U ∈ Matrix.unitaryGroup (Fin n → ZMod 2) ℂ) {f : PauliGroup n → PauliGroup n}
     (hf : ∀ P, U * P.toMatrix = (f P).toMatrix * U) (T : StabilizerTableau n) :
     (T.map f).stateSpace = T.stateSpace.map (Matrix.toLin' U) := by
-  have hUU : U * Uᴴ = 1 := by
-    have h := Matrix.mem_unitaryGroup_iff.mp hU
-    rwa [Matrix.star_eq_conjTranspose] at h
-  have hUU' : Uᴴ * U = 1 := by
-    have h := Matrix.mem_unitaryGroup_iff'.mp hU
-    rwa [Matrix.star_eq_conjTranspose] at h
+  have hUU : U * Uᴴ = 1 := Unitary.mul_star_self_of_mem hU
+  have hUU' : Uᴴ * U = 1 := Unitary.star_mul_self_of_mem hU
   have hfm : ∀ P, P.toMatrix * Uᴴ = Uᴴ * (f P).toMatrix := by
     intro P
     have hB : (f P).toMatrix = U * P.toMatrix * Uᴴ := by
@@ -1007,52 +910,43 @@ theorem stateSpace_map {n : ℕ} {U : Matrix (Fin n → ZMod 2) (Fin n → ZMod 
     rw [hv j, huv] at h2
     exact h2.symm
 
+/-- **Tableau update for a conjugation rule.** If `U` is unitary (`hU`) and
+`toMatrix (f P) = U (toMatrix P) U*` for every `P` (`hf`), then for every tableau `T` the state
+space of `T.map f` is the image of `T.stateSpace` under `U`. -/
+private theorem stateSpace_map_of_conj {n : ℕ}
+    {U : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ}
+    (hU : U ∈ Matrix.unitaryGroup (Fin n → ZMod 2) ℂ) {f : PauliGroup n → PauliGroup n}
+    (hf : ∀ P, (f P).toMatrix = U * P.toMatrix * Uᴴ) (T : StabilizerTableau n) :
+    (T.map f).stateSpace = T.stateSpace.map (Matrix.toLin' U) := by
+  have hUU' : Uᴴ * U = 1 := Unitary.star_mul_self_of_mem hU
+  refine stateSpace_map hU (fun P => ?_) T
+  rw [hf, mul_assoc _ Uᴴ U, hUU', mul_one]
+
 /-- **Tableau update for `H`.** For every qubit `j` and tableau `T`, the state space of
 `T.map (PauliGroup.conjHadamard j)` is the image of `T.stateSpace` under
 `Clifford.hadamardAt j`. -/
 theorem stateSpace_map_conjHadamard {n : ℕ} (j : Fin n) (T : StabilizerTableau n) :
     (T.map (PauliGroup.conjHadamard j)).stateSpace =
-      T.stateSpace.map (Matrix.toLin' (Clifford.hadamardAt j)) := by
-  refine stateSpace_map (Clifford.hadamardAt_mem_unitaryGroup j) ?_ T
-  intro P
-  have hU' : (Clifford.hadamardAt j)ᴴ * Clifford.hadamardAt j = 1 := by
-    have h := Matrix.mem_unitaryGroup_iff'.mp (Clifford.hadamardAt_mem_unitaryGroup j)
-    rwa [Matrix.star_eq_conjTranspose] at h
-  have hC : ((PauliGroup.conjHadamard j) P).toMatrix =
-      Clifford.hadamardAt j * P.toMatrix * (Clifford.hadamardAt j)ᴴ :=
-    PauliGroup.toMatrix_conjHadamard j P
-  simp only [hC, mul_assoc, hU', mul_one]
+      T.stateSpace.map (Matrix.toLin' (Clifford.hadamardAt j)) :=
+  stateSpace_map_of_conj (Clifford.hadamardAt_mem_unitaryGroup j)
+    (PauliGroup.toMatrix_conjHadamard j) T
 
 /-- **Tableau update for `S`.** For every qubit `j` and tableau `T`, the state space of
 `T.map (PauliGroup.conjPhase j)` is the image of `T.stateSpace` under `Clifford.phaseAt j`. -/
 theorem stateSpace_map_conjPhase {n : ℕ} (j : Fin n) (T : StabilizerTableau n) :
     (T.map (PauliGroup.conjPhase j)).stateSpace =
-      T.stateSpace.map (Matrix.toLin' (Clifford.phaseAt j)) := by
-  refine stateSpace_map (Clifford.phaseAt_mem_unitaryGroup j) ?_ T
-  intro P
-  have hU' : (Clifford.phaseAt j)ᴴ * Clifford.phaseAt j = 1 := by
-    have h := Matrix.mem_unitaryGroup_iff'.mp (Clifford.phaseAt_mem_unitaryGroup j)
-    rwa [Matrix.star_eq_conjTranspose] at h
-  have hC : ((PauliGroup.conjPhase j) P).toMatrix =
-      Clifford.phaseAt j * P.toMatrix * (Clifford.phaseAt j)ᴴ :=
-    PauliGroup.toMatrix_conjPhase j P
-  simp only [hC, mul_assoc, hU', mul_one]
+      T.stateSpace.map (Matrix.toLin' (Clifford.phaseAt j)) :=
+  stateSpace_map_of_conj (Clifford.phaseAt_mem_unitaryGroup j)
+    (PauliGroup.toMatrix_conjPhase j) T
 
 /-- **Tableau update for CNOT.** For a control `c` and a target `t` with `c ≠ t` (`hct`) and every
 tableau `T`, the state space of `T.map (PauliGroup.conjCnot c t)` is the image of
 `T.stateSpace` under `Clifford.cnotAt c t`. -/
 theorem stateSpace_map_conjCnot {n : ℕ} {c t : Fin n} (hct : c ≠ t) (T : StabilizerTableau n) :
     (T.map (PauliGroup.conjCnot c t)).stateSpace =
-      T.stateSpace.map (Matrix.toLin' (Clifford.cnotAt c t)) := by
-  refine stateSpace_map (Clifford.cnotAt_mem_unitaryGroup hct) ?_ T
-  intro P
-  have hU' : (Clifford.cnotAt c t)ᴴ * Clifford.cnotAt c t = 1 := by
-    have h := Matrix.mem_unitaryGroup_iff'.mp (Clifford.cnotAt_mem_unitaryGroup hct)
-    rwa [Matrix.star_eq_conjTranspose] at h
-  have hC : ((PauliGroup.conjCnot c t) P).toMatrix =
-      Clifford.cnotAt c t * P.toMatrix * (Clifford.cnotAt c t)ᴴ :=
-    PauliGroup.toMatrix_conjCnot hct P
-  simp only [hC, mul_assoc, hU', mul_one]
+      T.stateSpace.map (Matrix.toLin' (Clifford.cnotAt c t)) :=
+  stateSpace_map_of_conj (Clifford.cnotAt_mem_unitaryGroup hct)
+    (PauliGroup.toMatrix_conjCnot hct) T
 
 end StabilizerTableau
 

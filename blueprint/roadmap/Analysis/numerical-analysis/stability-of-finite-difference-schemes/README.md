@@ -32,3 +32,13 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, MIT OpenCourseWare, spring 2009, lectures 6, 14, 15 and 19. <https://ocw.mit.edu/courses/18-336-numerical-methods-for-partial-differential-equations-spring-2009/resources/mit18_336s09_lec15/>
 
 - [Pseudospectrum](pseudospectrum.md)
+
+- [The weighted discrete ℓ² norm](discrete-l2-norm.md)
+
+- [Grid Point](grid-point.md)
+
+- [Second Difference Matrix](second-difference-matrix.md)
+
+- [Spatial Step](spatial-step.md)
+
+- [Update Matrix](update-matrix.md)
