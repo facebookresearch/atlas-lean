@@ -131,7 +131,7 @@ private theorem abs_sieveS2_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     rw [sieveYm, ← hZS, mul_comm (∏ i, _ * _) (Z r), mul_assoc, ← prod_mul_distrib]
     rw [prod_eq_one fun i _ => ?_, mul_one]
     have hpos := hgpos (r i) (by have := (mem_sieveBox.1 hrbox i).1; omega)
-      (coprime_of_coprime_prod hrcop i)
+      (Nat.coprime_fintype_prod_left_iff.mp hrcop i)
     have hmu := moebius_sq_real_of_squarefree (squarefree_of_squarefree_prod hrsq i)
     field_simp
     linear_combination hmu

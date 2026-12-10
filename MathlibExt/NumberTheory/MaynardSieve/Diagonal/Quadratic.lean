@@ -185,16 +185,16 @@ private theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
   have hsq : ∀ p : Fin k × Fin k, Squarefree (t p) := fun p =>
     (squarefree_of_squarefree_prod hRsq p.1).squarefree_of_dvd (dvd_rowLcm t p.1 p.2)
   have hcop : ∀ p : Fin k × Fin k, Nat.Coprime (t p) W := fun p =>
-    (coprime_of_coprime_prod hRcop p.1).coprime_dvd_left (dvd_rowLcm t p.1 p.2)
+    (Nat.coprime_fintype_prod_left_iff.mp hRcop p.1).coprime_dvd_left (dvd_rowLcm t p.1 p.2)
   have hpos : ∀ p, 0 < h (t p) := fun p => hhpos _ (by have := ht1 p; omega) (hcop p)
   have hrow : ∀ i, ((univ : Finset (Fin k)) : Set (Fin k)).Pairwise
       (Function.onFun Nat.Coprime fun j => t (i, j)) := fun i j _ j' _ hjj' =>
-    ((coprime_of_squarefree_prod hCsq hjj').coprime_dvd_left (dvd_colLcm t i j)).coprime_dvd_right
-      (dvd_colLcm t i j')
+    ((coprime_apply_of_squarefree_prod hCsq hjj').coprime_dvd_left
+      (dvd_colLcm t i j)).coprime_dvd_right (dvd_colLcm t i j')
   have hcol : ∀ j, ((univ : Finset (Fin k)) : Set (Fin k)).Pairwise
       (Function.onFun Nat.Coprime fun i => t (i, j)) := fun j i _ i' _ hii' =>
-    ((coprime_of_squarefree_prod hRsq hii').coprime_dvd_left (dvd_rowLcm t i j)).coprime_dvd_right
-      (dvd_rowLcm t i' j)
+    ((coprime_apply_of_squarefree_prod hRsq hii').coprime_dvd_left
+      (dvd_rowLcm t i j)).coprime_dvd_right (dvd_rowLcm t i' j)
   have hhR : ∀ i, h (rowLcm t i) = ∏ j, h (t (i, j)) := fun i => by
     rw [rowLcm, Finset.lcm_eq_prod (hrow i)]
     exact map_prod_of_coprime_mul h hh1 hhmul _ _ (hrow i)
@@ -396,7 +396,8 @@ theorem abs_sum_quadratic_sub_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
       · rw [hZ, hYu]; ring
       obtain ⟨hubox, husq, hucop, -⟩ := hYsupp u hYu
       have hpos : ∀ i, 0 < h (u i) := fun i =>
-        hhpos _ (by have := (mem_sieveBox.1 hubox i).1; omega) (coprime_of_coprime_prod hucop i)
+        hhpos _ (by have := (mem_sieveBox.1 hubox i).1; omega)
+          (Nat.coprime_fintype_prod_left_iff.mp hucop i)
       rw [hZ]
       have : (∏ i, h (u i)) * (∏ i, ((ArithmeticFunction.moebius (u i) : ℤ) : ℝ) / h (u i)) ^ 2 =
           (∏ i, h (u i))⁻¹ := by

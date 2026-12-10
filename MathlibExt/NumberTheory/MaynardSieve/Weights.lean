@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.MaynardSieve.QuadraticFormS1
 public import MathlibExt.NumberTheory.MaynardSieve.SieveSums
 public import MathlibExt.NumberTheory.MaynardSieve.Parameters
+import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Arith
 import MathlibExt.NumberTheory.MaynardSieve.Diagonal.Basic
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Asymptotic
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Mertens
