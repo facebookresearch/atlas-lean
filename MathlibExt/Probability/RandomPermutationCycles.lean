@@ -43,7 +43,8 @@ private abbrev Digit {n : ℕ} (i : Fin n) := Fin (i.val + 1)
 least element, starting each cycle there. For $0\le i<n$, this indicator is $1$ if the label in
 position $n-i$ ends its cycle, and $0$ otherwise. Positions are numbered starting at $1$.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Example 2.2.8, pp. 60–61. -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Example 2.2.8, pp. 60–61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=68). -/
 @[expose] def cycleEnd {n : ℕ} (i : Fin n) (σ : Perm (Fin n)) : ℝ :=
   if encode n σ i = 0 then 1 else 0
 where
@@ -63,7 +64,8 @@ private lemma count_relabel {n : ℕ} (τ σ : Perm (Fin n)) :
 /-- **Counting cycles by their ends.** The number of cycles of a permutation of $n$ labels,
 including fixed points, is the sum of its $n$ cycle-ending indicators.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Example 2.2.8, pp. 60–61. -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Example 2.2.8, pp. 60–61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=68). -/
 theorem cycleCount_eq_sum : ∀ {n : ℕ} (σ : Perm (Fin n)),
     (cycleQuotientCount σ : ℝ) = ∑ i, cycleEnd i σ := by
   intro n
@@ -107,7 +109,8 @@ private lemma digit_preserving (i : Fin n) :
 /-- **Independence of cycle endings.** For a uniform permutation of $n$ labels the $n$
 cycle-ending indicators are mutually independent.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Lemma 2.2.9, p. 61. -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
 theorem iIndepFun_cycleEnd (n : ℕ) : iIndepFun (@cycleEnd n) (𝕌 n) := by
   have hd : iIndepFun (fun (i : Fin n) (σ : Perm (Fin n)) ↦ cycleEnd.encode n σ i) (𝕌 n) := by
     apply (iIndepFun_iff_map_fun_eq_pi_map fun _ ↦ (measurable_of_finite _).aemeasurable).2
@@ -117,7 +120,8 @@ theorem iIndepFun_cycleEnd (n : ℕ) : iIndepFun (@cycleEnd n) (𝕌 n) := by
 /-- **Probability of closing a cycle.** For a uniform permutation of $n$ labels and $0\le i<n$,
 the probability of a cycle ending at position $n-i$ is $1/(i+1)$.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Lemma 2.2.9, p. 61. -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
 theorem prob_cycleEnd (i : Fin n) : (𝕌 n).real {σ | cycleEnd i σ = 1} = ((i.val : ℝ) + 1)⁻¹ := by
   have he : {σ | cycleEnd i σ = 1} = (fun σ ↦ cycleEnd.encode n σ i) ⁻¹' ({0} : Set (Digit i)) := by
     ext; simp [cycleEnd]
@@ -137,7 +141,8 @@ private lemma sum_inv (n : ℕ) : ∑ i : Fin n, ((i.val : ℝ) + 1)⁻¹ = harm
 /-- **Mean number of cycles.** For a uniform permutation of $n$ labels, the expected number of
 cycles, counting fixed points, is the harmonic number $H_n$.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Example 2.2.8, p. 61. -/
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Example 2.2.8, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
 theorem mean_cycleCount (n : ℕ) : (∫ σ, (cycleQuotientCount σ : ℝ) ∂𝕌 n) = harmonic n := by
   simp_rw [cycleCount_eq_sum]
   rw [integral_finsetSum _ (fun _ _ ↦ Integrable.of_finite)]
@@ -147,7 +152,8 @@ theorem mean_cycleCount (n : ℕ) : (∫ σ, (cycleQuotientCount σ : ℝ) ∂�
 /-- **Variance of the number of cycles.** For a uniform permutation of $n$ labels, the variance of
 the number of cycles, counting fixed points, equals $\sum_{r=1}^n(1/r-1/r^2)$ and is at most $H_n$.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed., Example 2.2.8 and Lemma 2.2.9, p. 61.
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+[Example 2.2.8 and Lemma 2.2.9, p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69).
 The exact sum is derived here from the Bernoulli probabilities; the example states the bound. -/
 theorem variance_cycleCount (n : ℕ) :
     let v := Var[fun σ ↦ (cycleQuotientCount σ : ℝ); 𝕌 n]
@@ -187,7 +193,7 @@ permutation of $n$ labels and let $H_n$ be the $n$th harmonic number. For every 
 $(K_n-H_n)/(\log n)^a$ tends to zero in probability as $n$ tends to infinity: for each $c>0$,
 the probability that its absolute value is at least $c$ tends to zero.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8, equation (∗), p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
 theorem tendsto_centered_cycleCount (a c : ℝ) (ha : 1 / 2 < a) (hc : 0 < c) :
     Tendsto (fun n : ℕ ↦ (𝕌 n) {σ | c ≤ |((cycleQuotientCount σ : ℝ) - harmonic n) /
@@ -224,7 +230,7 @@ theorem tendsto_centered_cycleCount (a c : ℝ) (ha : 1 / 2 < a) (hc : 0 < c) :
 $n$ labels, then $K_n/\log n$ tends to $1$ in probability: for every $c>0$ the probability that
 $|K_n/\log n-1|\ge c$ tends to zero.
 
-R. Durrett, *Probability: Theory and Examples*, 5th ed.,
+Source: R. Durrett, *Probability: Theory and Examples*, 5th ed.,
 [Example 2.2.8, conclusion after (∗), p. 61](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=69). -/
 theorem tendsto_cycleCount_div_log (c : ℝ) (hc : 0 < c) :
     Tendsto (fun n : ℕ ↦ (𝕌 n) {σ | c ≤ |(cycleQuotientCount σ : ℝ) / Real.log n - 1|})
