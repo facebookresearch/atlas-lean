@@ -45,18 +45,17 @@ open Convexity Finset
 
 variable {N : Type*}
 
-/-- **Randomized nomination rules.** For a set `N` of agents, a randomized nomination rule `φ` maps
-each nomination profile `x` to a lottery over the agents: weights `φ_i(x) ≥ 0`, one for each agent
-`i` and finitely many of them nonzero, with `∑_i φ_i(x) = 1` (for a finite set of agents, a point
-of the standard simplex). The agent `i` wins at `x` with probability `φ_i(x)`.
+/-- **Randomized nomination rules.** On a set $N$ of agents, a randomized rule $\varphi$ assigns
+winning probabilities $\varphi_i(x)\ge 0$ to the agents $i\in N$ at each nomination profile $x$.
+Only finitely many are nonzero and $\sum_{i\in N}\varphi_i(x)=1$.
 
 Source: introduced here, for the randomized nomination rules of Holzman and Moulin (Econometrica
 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Definition 4, p. 188; the published version
 (the version read)), which are stated there for a finite set of at least two agents. -/
 abbrev RandomizedRule (N : Type*) : Type _ := NominationProfile N → StdSimplex ℝ N
 
-/-- **The randomized nomination rule of a nomination rule.** For a nomination rule `φ`, the
-randomized nomination rule that puts probability `1` on the agent `φ x` at every profile `x`.
+/-- **The randomized nomination rule of a nomination rule.** At each profile $x$, the randomized
+rule associated with a nomination rule $\phi$ puts probability $1$ on the winner $\phi(x)$.
 
 Source: introduced here, for the identification of a nomination rule with a randomized one by
 Holzman and Moulin (Econometrica 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Section 4,
@@ -67,10 +66,9 @@ noncomputable def NominationRule.toRandomized (φ : NominationRule N) : Randomiz
 
 namespace RandomizedRule
 
-/-- **Impartial randomized nomination rules.** A randomized nomination rule `φ` is impartial if the
-probability that an agent wins does not depend on that agent's own nomination: for every profile
-`x`, every agent `i` and every `y ≠ i`, `φ_i(y, x_{-i}) = φ_i(x)`, where `(y, x_{-i})` is the
-profile `x` with the nomination of `i` changed to `y`.
+/-- **Impartial randomized nomination rules.** A randomized rule $\varphi$ is impartial if, for
+every profile $x$, agent $i$ and nominee $y\ne i$, changing only the ballot of $i$ to $y$ gives
+a profile $x'$ with the same winning probability for $i$: $\varphi_i(x')=\varphi_i(x)$.
 
 Source: introduced here, for the impartiality of randomized nomination rules of Holzman and Moulin
 (Econometrica 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Section 4, p. 188; the
@@ -80,9 +78,9 @@ def IsImpartial [DecidableEq N] (φ : RandomizedRule N) : Prop :=
   ∀ (x : NominationProfile N) (i y : N) (h : y ≠ i),
     (φ (x.update i y h)).weights i = (φ x).weights i
 
-/-- **Negatively unanimous randomized nomination rules.** A randomized nomination rule `φ` is
-negatively unanimous if `φ_i(x) = 0` for every profile `x` and every agent `i` with score
-`s_i(x) = 0`: an agent nominated by nobody wins with probability `0`.
+/-- **Negatively unanimous randomized nomination rules.** On a finite set of agents, a randomized
+rule $\varphi$ is negatively unanimous if, at every profile $x$, each agent $i$ with no
+nominations has winning probability $\varphi_i(x)=0$.
 
 Source: introduced here, for the negative unanimity of randomized nomination rules of Holzman and
 Moulin (Econometrica 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Section 4, p. 188; the
@@ -95,9 +93,9 @@ end RandomizedRule
 
 namespace NominationProfile
 
-/-- **Renaming a nomination profile.** For a permutation `σ` of the agents and a nomination profile
-`x`, the profile `x^σ` given by `(x^σ)_k = σ (x_{σ⁻¹ k})`: the agent `σ i` nominates `σ j` in
-`x^σ` exactly when `i` nominates `j` in `x`.
+/-- **Renaming a nomination profile.** For a permutation $\sigma$ of the agents and a profile $x$,
+the renamed profile $x^\sigma$ satisfies $(x^\sigma)_k=\sigma(x_{\sigma^{-1}(k)})$ for each
+agent $k$.
 
 Source: introduced here, for the renaming of nomination profiles of Holzman and Moulin (Econometrica
 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Section 4, p. 188; the published version (the
@@ -123,9 +121,10 @@ end NominationProfile
 
 namespace RandomizedRule
 
-/-- **Symmetric randomized nomination rules.** A randomized nomination rule `φ` is symmetric if
-renaming the agents renames the winning probabilities: `φ_{σ i}(x^σ) = φ_i(x)` for every
-permutation `σ` of the agents, every profile `x` and every agent `i`.
+/-- **Symmetric randomized nomination rules.** A randomized rule $\varphi$ is symmetric if, for
+every permutation $\sigma$ of the agents, profile $x$ and agent $i$, renaming $x$ by $\sigma$
+to obtain $x^\sigma$ preserves the corresponding weight:
+$\varphi_{\sigma(i)}(x^\sigma)=\varphi_i(x)$.
 
 Source: introduced here, for the symmetry of randomized nomination rules of Holzman and Moulin
 (Econometrica 81 (2013) 173–196, https://doi.org/10.3982/ECTA10523, Section 4, p. 188; the
@@ -135,9 +134,10 @@ def IsSymmetric (φ : RandomizedRule N) : Prop :=
   ∀ (σ : Equiv.Perm N) (x : NominationProfile N) (i : N),
     (φ (x.rename σ)).weights (σ i) = (φ x).weights i
 
-/-- **Symmetrization of a randomized nomination rule.** For a randomized nomination rule `φ`, the
-randomized nomination rule `φ^sym` with `φ^sym_i(x) = (1 / n!) ∑_σ φ_{σ i}(x^σ)`, the sum running
-over all permutations `σ` of the agents, where `n` is the number of agents.
+/-- **Symmetrization of a randomized nomination rule.** For a randomized rule $\varphi$ on a
+finite set of $n$ agents, let $S$ be the set of their permutations. At profile $x$, agent $i$
+has winning probability $\frac{1}{n!}\sum_{\sigma\in S}\varphi_{\sigma(i)}(x^\sigma)$ under the
+symmetrized rule, where $x^\sigma$ is the profile renamed by $\sigma$.
 
 Source: introduced here, for the symmetrization of Holzman and Moulin (Econometrica 81 (2013)
 173–196, https://doi.org/10.3982/ECTA10523, Section 4, p. 189; the published version (the version
