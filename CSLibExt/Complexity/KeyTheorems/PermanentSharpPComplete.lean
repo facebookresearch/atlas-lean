@@ -15,12 +15,16 @@ L. G. Valiant, "The complexity of computing the permanent", Theoretical Computer
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import Mathlib.Data.Fintype.Perm
+import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Final
+import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Membership
+import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Emit.ItemsMachine
+import CSLibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets.Main
+import CSLibExt.Computability.Complexity.CountingCookLevin.Main
 
 @[expose] public section
 
@@ -36,6 +40,13 @@ The permanent of a 0-1 matrix, as a function from bitstrings (decoding to a dime
 list of `n^2` entries `0` or `1`, malformed inputs giving `0`), is `#P`-complete: it is in `#P`
 and every `#P` function is computable from it by a polynomial-time oracle computation.
 `SharpPComplete` is the oracle-completeness notion of the shared file.
+
+The proof makes one oracle query. A `#P` function is first reduced parsimoniously to the number
+of satisfying assignments of a dense CNF formula (a counting form of the Cook–Levin
+construction). The formula is turned into a 0-1 matrix built from Valiant's variable, clause and
+exclusive-or gadgets, with every weight `-1` replaced by a chain of `0`-`1` gadgets of weight
+`2^k - 1`, so that the permanent is congruent to `4^X` times the count modulo `2^k`, where `X` is
+the number of literal slots. The final step reads the count off the binary answer.
 -/
 
 
@@ -60,7 +71,12 @@ square 0-1 matrix to its permanent, and every other bitstring to $0$, is $\#P$-c
 
 Source: L. G. Valiant, "The complexity of computing the permanent", Theoretical Computer
 Science 8 (1979), 189-201. -/
-public theorem_wanted permanent_sharpP_complete :
-    SharpPComplete permFun
+public theorem permanent_sharpP_complete :
+    SharpPComplete permFun :=
+  sharpPComplete_permBody_of permValue_mem_sharpP
+    Cslib.Complexity.CountingCookLevin.exists_parsimonious_red Gadgets.valiantRule
+    (fun φ V hφ hV => Gadgets.valiantRule_entrySum_mod φ V hφ hV _)
+    (Grid.itemsMap Gadgets.valiantRule) (Grid.isPolyTime_itemsMap Gadgets.valiantRule)
+    (fun φ V hφ hV => Grid.itemsMap_encodeCNF Gadgets.valiantRule φ V hφ hV)
 
 end MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete
