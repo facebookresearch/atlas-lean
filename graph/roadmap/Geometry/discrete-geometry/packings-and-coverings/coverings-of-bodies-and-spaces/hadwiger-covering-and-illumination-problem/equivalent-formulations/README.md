@@ -1,6 +1,6 @@
 # Equivalent forms of covering and illumination
 
-Covering a convex body by smaller homothets is related to covering it by translates of its interior and to illuminating its boundary. Comparing the corresponding numbers gives equivalent forms of Hadwiger’s conjecture.
+Covering a convex body by smaller homothets is related to covering it by translates of its interior and to illuminating its boundary. Comparing the corresponding numbers gives equivalent forms of Hadwiger’s covering conjecture.
 
 - [Directional and exterior-point illumination are equivalent](directional-external-formulations-equiva.md)
 - [Directional and exterior-point illumination numbers are equal](directional-external-illumination-number.md)

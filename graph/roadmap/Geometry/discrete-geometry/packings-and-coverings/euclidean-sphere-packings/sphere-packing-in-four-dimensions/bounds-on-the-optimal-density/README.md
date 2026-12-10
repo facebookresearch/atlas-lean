@@ -1,6 +1,6 @@
 # Bounds on the optimal density
 
-Even without knowing the optimal packing density in four dimensions, one can bound it from below by constructions and from above by geometric and Fourier estimates. The Rogers and Cohn–Elkies bounds are examples of the latter.
+Pages here give lower bounds on the optimal packing density in four dimensions from constructions, and upper bounds from geometric and Fourier-analytic estimates, such as the Rogers and Cohn–Elkies bounds.
 
 - [The trivial lower bound for the four-dimensional packing density](lower-bound-trivial.md)
 - [The four-dimensional packing density is nonnegative](lower-bound-trivial-proved.md)

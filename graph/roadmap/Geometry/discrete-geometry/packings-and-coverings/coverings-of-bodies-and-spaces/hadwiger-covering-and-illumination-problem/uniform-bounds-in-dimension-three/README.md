@@ -1,6 +1,6 @@
 # Uniform bounds in dimension three
 
-A three-dimensional cube needs eight translates of its interior to cover it. Eight translates of the interior suffice for every centrally symmetric convex body in three dimensions; for arbitrary convex bodies, fourteen suffice.
+Pages here give upper bounds on the number of translates of the interior needed to cover a convex body in three dimensions, for centrally symmetric and for arbitrary bodies.
 
 - [Uniform interior-translate bounds in dimension three are at least eight](cube-lower-bound.md)
 - [Lassak's theorem for centrally symmetric bodies in dimension 3](lassak1984-symmetric-exact-value.md)
