@@ -94,7 +94,7 @@ $[a,b]$, $f(x)=h(a)$ for $x<a$ and $f(x)=h(b)$ for $x>b$. Then $f$ is continuous
 functions $f_n(x)=\frac n2\int_{x-1/n}^{x+1/n}f$ converge to $h$ uniformly on $[a,b]$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.11, p. 233,
-https://www.jirka.org/ra/. -/
+https://www.jirka.org/ra/. The singleton case $a=b$ is included here. -/
 theorem continuous_and_tendstoUniformlyOn_average {a b : ℝ} (hab : a ≤ b) {h F : ℝ → ℝ}
     (hh : ContinuousOn h (Icc a b)) (hF : ∀ x ∈ Icc a b, F x = h x)
     (hFa : ∀ x < a, F x = h a) (hFb : ∀ x, b < x → F x = h b) :
@@ -158,7 +158,7 @@ theorem continuous_and_tendstoUniformlyOn_average {a b : ℝ} (hab : a ≤ b) {h
 The partial sums $\sum_{k=0}^{n-1}x^k$ converge to $1/(1-x)$ uniformly on $[-c,c]$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.1.14(a), p. 233, with the sum
-$1/(1-x)$ from Example 6.1.3, https://www.jirka.org/ra/. -/
+$1/(1-x)$ from Example 6.1.3, p. 228, https://www.jirka.org/ra/. -/
 theorem tendstoUniformlyOn_geom_sum_Icc {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) :
     TendstoUniformlyOn (fun n x ↦ ∑ k ∈ Finset.range n, x ^ k) (fun x ↦ 1 / (1 - x)) atTop
       (Icc (-c) c) := by
@@ -232,7 +232,8 @@ for every $x\in[a,b]$ the sequence $(|f_n(x)-f(x)|)_n$ is monotone (increasing o
 possibly depending on $x$). Then $f_n\to f$ uniformly on $[a,b]$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.11, p. 244,
-https://www.jirka.org/ra/. -/
+https://www.jirka.org/ra/. The formulation also covers a singleton and, when $b<a$, the empty
+interval. -/
 theorem tendstoUniformlyOn_Icc_of_monotone_abs_sub {a b : ℝ} {f : ℕ → ℝ → ℝ} {F : ℝ → ℝ}
     (hf : ∀ n, ContinuousOn (f n) (Icc a b)) (hF : ContinuousOn F (Icc a b))
     (hlim : ∀ x ∈ Icc a b, Tendsto (fun n ↦ f n x) atTop (𝓝 (F x)))
