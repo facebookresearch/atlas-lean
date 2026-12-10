@@ -2,6 +2,22 @@
 
 Arithmetic of polynomials in one indeterminate: coefficients and monomials, degree and leading terms, evaluation and composition, formal differentiation and Taylor expansion, and division with remainder. Multivariate polynomials, special irreducibility criteria and formal power series remain in the parent field; zeros and their multiplicities have their own field.
 
+## Polynomials over a field
+
+Division by a nonzero polynomial over a field determines a unique quotient and reduced remainder (Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10, §1.6, p. 10). The monic division and linear-factor results also apply over rings.
+
+- [Degree gives Euclidean division over a field](euclidean-division-over-a-field.md)
+- [Uniqueness of quotient and remainder for a monic divisor](monic-division-uniqueness.md)
+- [Every ideal in a polynomial ring over a field is principal](principal-ideals-over-a-field.md)
+- [Remainder at a linear divisor](linear-divisor-remainder.md)
+- [The factor theorem for a linear polynomial](factor-theorem.md)
+- [The derivative gcd test for repeated roots](gcd-test-for-repeated-roots.md)
+- [Lagrange interpolation over a field](lagrange-interpolation-over-a-field.md)
+
+Two related root results are [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md) and [Double root criterion in divisibility form](../../zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md). For finite multiplicative subgroups, see [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md).
+
+## Further arithmetic
+
 - [Critical values of polynomials](critical-values-of-polynomials/README.md)
 - [A polynomial annihilating a matrix family for all positive parameters annihilates its constant term](aeval-eq-zero-of-forall-pos-aeval-sum-po.md)
 - [Composition of rational functions preserves coprimality and a nonzero Wronskian](is-coprime-and-wronskian-ne-zero-comp-of.md)
