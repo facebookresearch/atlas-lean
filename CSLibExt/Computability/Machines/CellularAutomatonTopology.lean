@@ -24,7 +24,8 @@ coordinate shift.
 Source: J. Kari, [*Cellular
 Automata*](https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf),
 Spring 2026, §1.7, Proposition 3, and §5.2, Corollaries 75–76, for translation equivariance,
-compactness of the configuration space, and continuity of the global transition map. -/
+compactness of the configuration space, and continuity of the global transition map. Kari
+assumes positive dimension (§1.3); the Lean theorem also covers dimension zero. -/
 theorem cellularAutomaton_topology_wanted {d : ℕ} {S : Type*}
     [Finite S] [TopologicalSpace S] [DiscreteTopology S]
     (A : CellularAutomaton d S) :
