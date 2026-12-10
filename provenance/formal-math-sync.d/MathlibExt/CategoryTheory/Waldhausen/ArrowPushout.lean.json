@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Waldhausen/ArrowPushout.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92a0c8e2672fd2956e247228b80c50921142b326edfe4b3355992a3c8f74e72d", "rationale": "Use the already-merged WaldhausenCategoryWithoutGluing provider. The legacy class fields agree after renaming; no gluing axiom is changed. Also: proof refactor — prove arrow isPushout via Comma colimit reflection (quality pass); no statement or docstring changes.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "ca7a2fcb1c06ef850fe2aa887ab3bf21bb8ecaa382b7099ab487feaa96ad6da4"}
+  ]
+}
