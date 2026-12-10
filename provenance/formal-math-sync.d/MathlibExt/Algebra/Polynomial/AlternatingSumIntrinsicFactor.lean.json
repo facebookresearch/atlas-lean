@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/AlternatingSumIntrinsicFactor.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "ba71db6a97fd212f3cd035ea62b0e06063e301a614c989baf98fc2a8fa9bbb5c", "rationale": "Move the statement and docstring of X_sub_one_pow_dvd_alternating_sum_prod_X_pow_add_C from WantedExt/Algebra/Polynomial/AlternatingSumIntrinsicFactorWanted.lean and prove it in MathlibExt without changing its type. The proof uses the binomial cancellation in Agoh (INTEGERS 26 (2026), Article A9, Theorem 1.1, second proof). Also: Prove Agoh, Theorem 3.1, with the original statement and docstring by lifting the split polynomial and reusing the alternating-binomial cancellation. Also: proof refactor — share the reduction in the alternating-sum factor theorems (quality pass); no statement or docstring changes."}
+  ]
+}

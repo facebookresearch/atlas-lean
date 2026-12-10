@@ -77,6 +77,17 @@ private theorem X_sub_one_pow_dvd_alternating_sum_eval (n : ℕ) (p : (ℝ[X])[X
       rw [mul_sum]
       exact sum_congr rfl fun i _ ↦ mul_left_comm (p.coeff j) _ _
 
+/-- If `F` evaluates to `t i` at `X ^ i` for every `i`, then `(X - 1)^n` divides the
+alternating binomial sum, over `i ∈ range (n + 1)`, of the products of `t k` over
+`k ∈ range (n + 1)` with `k ≠ i`. -/
+private theorem X_sub_one_pow_dvd_alternating_sum_prod (n : ℕ) (t : ℕ → ℝ[X]) (F : (ℝ[X])[X])
+    (hF : ∀ i, F.eval (X ^ i) = t i) :
+    (X - 1 : ℝ[X]) ^ n ∣ ∑ i ∈ range (n + 1),
+      (-1 : ℝ[X]) ^ i * (n.choose i : ℝ[X]) * ∏ k ∈ (range (n + 1)).erase i, t k := by
+  let p : (ℝ[X])[X] := (∏ j ∈ range (n + 1), (X + C (t j))).divX
+  convert X_sub_one_pow_dvd_alternating_sum_eval n (p.comp (-F)) using 3 with i hi
+  rw [eval_comp, eval_neg, hF, eval_divX_prod_add_C _ t hi]
+
 /-- **The factor $(x - 1)^n$ of an alternating binomial sum.** For every real number $a$ and
 every natural number $n$, the polynomial $(x - 1)^n$ divides, in $\mathbb{R}[x]$, the polynomial
 $$H_n(x; a) = \sum_{i=0}^{n} (-1)^i \binom{n}{i} \prod_{0 \le k \le n,\ k \ne i} (x^k + a).$$
@@ -92,14 +103,8 @@ public theorem X_sub_one_pow_dvd_alternating_sum_prod_X_pow_add_C (n : ℕ) (a :
     (X - 1 : ℝ[X]) ^ n ∣ ∑ i ∈ Finset.range (n + 1),
       (-1 : ℝ[X]) ^ i * (n.choose i : ℝ[X]) *
         ∏ k ∈ (Finset.range (n + 1)).erase i, (X ^ k + C a) := by
-  let t (i : ℕ) : ℝ[X] := X ^ i + C a
-  let p : (ℝ[X])[X] := (∏ j ∈ range (n + 1), (X + C (t j))).divX
-  have hsum := X_sub_one_pow_dvd_alternating_sum_eval n (p.comp (-(X + C (C a))))
-  simp only [eval_comp, eval_neg, eval_add, eval_X, eval_C] at hsum
-  convert hsum using 1
-  exact sum_congr rfl fun i hi ↦
-    congrArg ((-1 : ℝ[X]) ^ i * (n.choose i : ℝ[X]) * ·)
-      (eval_divX_prod_add_C _ t hi).symm
+  exact X_sub_one_pow_dvd_alternating_sum_prod n (fun k ↦ X ^ k + C a) (X + C (C a))
+    fun i ↦ by simp
 
 /-- **The factor $(x - 1)^n$ for polynomials with distinct real roots.** Let $c$ be a real
 number, let $s$ be a finite set of real numbers, and let $f(x) = c \prod_{r \in s} (x - r)$ in
@@ -119,18 +124,8 @@ public theorem X_sub_one_pow_dvd_alternating_sum_prod_comp_X_pow (n : ℕ) (c : 
       (-1 : ℝ[X]) ^ i * (n.choose i : ℝ[X]) *
         ∏ k ∈ (Finset.range (n + 1)).erase i, (C c * ∏ r ∈ s, (X - C r)).comp (X ^ k) := by
   let f : ℝ[X] := C c * ∏ r ∈ s, (X - C r)
-  let t (i : ℕ) : ℝ[X] := f.comp (X ^ i)
-  let p : (ℝ[X])[X] := (∏ j ∈ range (n + 1), (X + C (t j))).divX
-  let F : (ℝ[X])[X] := f.map C
-  have hF (i : ℕ) : F.eval (X ^ i) = t i := by
-    change (f.map C).eval (X ^ i) = f.eval₂ C (X ^ i)
-    rw [eval_map]
-  have hprod (i : ℕ) (hi : i ∈ range (n + 1)) :
-      (p.comp (-F)).eval (X ^ i) = ∏ k ∈ (range (n + 1)).erase i, t k := by
-    rw [eval_comp, eval_neg, hF]
-    exact eval_divX_prod_add_C _ t hi
-  convert X_sub_one_pow_dvd_alternating_sum_eval n (p.comp (-F)) using 1
-  exact sum_congr rfl fun i hi ↦
-    congrArg ((-1 : ℝ[X]) ^ i * (n.choose i : ℝ[X]) * ·) (hprod i hi).symm
+  refine X_sub_one_pow_dvd_alternating_sum_prod n (fun k ↦ f.comp (X ^ k)) (f.map C) fun i ↦ ?_
+  change (f.map C).eval (X ^ i) = f.eval₂ C (X ^ i)
+  rw [eval_map]
 
 end MetaMathlibExt
