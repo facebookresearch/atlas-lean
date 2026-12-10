@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/Karp/WeightedTardyJobs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3d276ea3d0db2e0971482973eefe39551c28ef403c4961e0a1624179095146d", "rationale": "Moved from WantedExt/Complexity/NPComplete/WeightedTardyJobsWanted.lean when the wanted NP-completeness statement was proved. The moved names, statements, and definitions are unchanged. Also: The moved docstring keeps ATLAS-side text from WantedExt/Complexity/NPComplete/WeightedTardyJobsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: As the review on #8805 asked, the module docstring credits Karp's KNAPSACK-to-SEQUENCING construction (Karp 1972, pp. 95 and 100) for the hardness reduction, and the module docstring and the docstring of weightedTardyJobsDec state that the decoder also accepts correctly framed bitstrings whose natural-number fields are not canonical. Also: proof refactor — factor update extensionality and witness pop in WeightedTardyJobs (quality pass); no statement or docstring changes."}
+  ]
+}
