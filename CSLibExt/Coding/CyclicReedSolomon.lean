@@ -56,15 +56,16 @@ private lemma recover_coeff (ha : IsPrimitiveRoot a n) (p : F[X]) (hp : p.degree
            rw [← mul_sum, sum_kernel ha hi (mem_range.mp hj)]
        _ = _ := by simp [mul_ite, hi]
 
-/-- **Reed–Solomon membership by consecutive roots.** Use $1,a,\ldots,a^{n-1}$ as evaluation
-nodes, where $a$ has multiplicative order $n$. For $0\le k\le n$, a word $c$ is an
-evaluation of a polynomial of degree below $k$ exactly when $\sum_{i<n} c_i X^i$ vanishes
-at $a^\ell$ for every integer $1\le\ell\le n-k$.
+/-- **Reed–Solomon membership by consecutive roots.** Let $F$ be a field and $a\in F$.
+Let $n$ be the least positive integer such that $a^n=1$, or zero if no such integer exists.
+Fix an integer $0\le k\le n$ and a word $c\in F^n$. There is a polynomial $p\in F[X]$ of degree
+less than $k$ with $c_i=p(a^i)$ for all $0\le i<n$ if and only if the coefficient polynomial
+$C(X)=\sum_{i=0}^{n-1}c_iX^i$ vanishes at $a^\ell$ for every integer $1\le\ell\le n-k$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.9, (5.2), p. 104. Taking $n=q-1$ and a generator
-of the nonzero elements gives the finite-field case; the proof uses only the order of $a$. -/
+version of August 26, 2025, §5.4, Exercise 5.9, (5.2), p. 104. The exercise gives the criterion
+when $F$ is finite and $a$ generates $F^\times$; it does not state the arbitrary-field form. -/
 theorem mem_code_pow_iff_roots (ha : IsPrimitiveRoot a n) (hk : k ≤ n) (c : Fin n → F) :
     c ∈ code (fun i : Fin n ↦ a ^ i.val) k ↔
       ∀ ℓ : ℕ, 1 ≤ ℓ → ℓ ≤ n - k → (∑ i : Fin n, monomial i.val (c i)).IsRoot (a ^ ℓ) := by
@@ -92,9 +93,11 @@ theorem mem_code_pow_iff_roots (ha : IsPrimitiveRoot a n) (hk : k ≤ n) (c : Fi
         ha.neZero'.out
     · exact (degree_lt_iff_coeff_zero p n).mp hp i (by omega)
 
-/-- **Finite-field generator form.** If $g$ generates $F^\times$, the block length is
-$n=|F|-1$. On the nodes $g^0,\ldots,g^{n-1}$, membership is equivalent to vanishing of the
-word polynomial on $g^1,\ldots,g^{n-k}$.
+/-- **Reed–Solomon root criterion for a finite-field generator.** Let $F$ be a finite field,
+let $g$ generate $F^\times$, and put $n=|F|-1$. Fix an integer $0\le k\le n$ and a word
+$c\in F^n$. The word is the evaluation of a polynomial of degree less than $k$ over $F$ at the
+ordered points $g^0,\ldots,g^{n-1}$ if and only if $C(g^\ell)=0$ for every integer
+$1\le\ell\le n-k$, where $C(X)=\sum_{i=0}^{n-1}c_iX^i$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
