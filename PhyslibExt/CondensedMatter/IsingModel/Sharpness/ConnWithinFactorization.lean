@@ -81,14 +81,8 @@ lemma shp_internalEdges_disjoint {S : Set (Site d)} {U : Set (Sym2 (Site d))}
 lemma shp_internalEdgesFinset_disjoint {S : Finset (Site d)} {U : Finset (Sym2 (Site d))}
     (hU : ∀ e ∈ U, ∃ a b : Site d, e = s(a, b) ∧ (a ∉ S ∨ b ∉ S)) :
     Disjoint (edgesWithinFinset S) U := by
-  rw [Finset.disjoint_left]
-  intro e he heU
-  rw [mem_edgesWithinFinset] at he
-  obtain ⟨x, hx, y, hy, rfl⟩ := he
-  obtain ⟨a, b, hab, hout⟩ := hU _ heU
-  rw [Sym2.eq_iff] at hab
-  rcases hab with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> subst ha <;> subst hb <;>
-    rcases hout with h | h <;> exact h (by assumption)
+  rw [← Finset.disjoint_coe, internalEdgesFinset_coe]
+  exact shp_internalEdges_disjoint hU
 
 /-! ## B. Factorization -/
 
