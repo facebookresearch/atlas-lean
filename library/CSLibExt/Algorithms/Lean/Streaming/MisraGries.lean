@@ -434,6 +434,21 @@ theorem error_bound {X : Type*} [DecidableEq X] (k : ℕ) (s : List X) (x : X) :
   have hmul := Nat.mul_le_mul_right k herr
   omega
 
+/-- **The Misra–Gries frequency estimates.** For a stream `s` of length `m`, a parameter
+`k ≥ 1` and an item `x` occurring `f = s.count x` times, the counter `f̂ = counter (run k s).1 x`
+of the summary after the run (`0` when `x` is not stored) satisfies `f - m / k ≤ f̂ ≤ f`, with
+natural-number subtraction and floor division. As `f̂` is an integer, the lower bound is
+`f - m/k ≤ f̂` for the real quotient. -/
+theorem count_sub_length_div_le_counter_and_counter_le_count {X : Type*} [DecidableEq X]
+    (k : ℕ) (hk : 0 < k) (s : List X) (x : X) :
+    s.count x - s.length / k ≤ counter (run k s).1 x ∧ counter (run k s).1 x ≤ s.count x := by
+  refine ⟨?_, counter_le_freq k s x⟩
+  have h1 : (s.count x - counter (run k s).1 x) * k ≤ s.length :=
+    Nat.le_trans (error_bound k s x) (Nat.sub_le _ _)
+  have h2 : s.count x - counter (run k s).1 x ≤ s.length / k :=
+    (Nat.le_div_iff_mul_le hk).mpr h1
+  omega
+
 end MisraGries
 
 end Cslib.Algorithms.Lean

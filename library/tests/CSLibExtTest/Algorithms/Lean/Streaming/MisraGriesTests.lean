@@ -86,6 +86,17 @@ example : (run 1 [0, 0, 1]).2 * 1 + mass (run 1 [0, 0, 1]).1 = [0, 0, 1].length 
 /-- Items need only decidable equality, as in this run over strings with `k = 3`. -/
 example : run 3 ["a", "b", "a", "c", "a", "d", "b"] = ([("a", 1)], 2) := by decide
 
+/-- The two-sided estimate is tight here: `0` occurs `3` times in a stream of length `5`, and with
+`k = 3` its counter is `2 = 3 - 5 / 3`. -/
+example : [0, 0, 1, 2, 0].count 0 - [0, 0, 1, 2, 0].length / 3 ≤
+      counter (run 3 [0, 0, 1, 2, 0]).1 0 ∧
+    counter (run 3 [0, 0, 1, 2, 0]).1 0 ≤ [0, 0, 1, 2, 0].count 0 :=
+  count_sub_length_div_le_counter_and_counter_le_count 3 (by decide) [0, 0, 1, 2, 0] 0
+
+example :
+    counter (run 3 [0, 0, 1, 2, 0]).1 0 = [0, 0, 1, 2, 0].count 0 - [0, 0, 1, 2, 0].length / 3 := by
+  decide
+
 end Cslib.Algorithms.Lean.MisraGriesTests
 
 end
