@@ -19,8 +19,10 @@ where $\mathcal{V}$ is the set of viable controlled McKean–Vlasov path-occupat
 2. *(Marginal-flow contraction and Dawson–Gärtner negative-Sobolev form, Section 5.2 and Theorem 3.8.)* Contracting to the time-marginal flow $\mu = (\mu_t)_{t \in [0, T]} \in C([0, T], \mathcal{P}(\mathbb{R}^d))$ yields the explicit non-variational Dawson–Gärtner action functional
 
 $$
-I(\mu) = \frac{1}{2} \int_0^T \sup_{\varphi \in C^\infty_c(\mathbb{R}^d) : \langle |\bar{\sigma}^\top \nabla\varphi|^2, \mu_t \rangle \neq 0} \frac{\bigl|\langle \varphi, \dot{\mu}_t - \bar{\mathcal{L}}(\mu_t)^* \mu_t \rangle\bigr|^2}{\bigl\langle |\bar{\sigma}(\cdot, \mu_t)^\top \nabla\varphi|^2, \mu_t \bigr\rangle}\, dt.
+I(\mu) = \frac{1}{2} \int_0^T \sup_{\varphi \in C^\infty_c(\mathbb{R}^d) : \langle |\bar{\sigma}^\top \nabla\varphi|^2, \mu_t \rangle \neq 0} \frac{\bigl|\langle \varphi, \dot{\mu}_t - \bar{\mathcal{L}}(\mu_t)^* \mu_t \rangle\bigr|^2}{\bigl\langle |\bar{\sigma}(\cdot, \mu_t)^\top \nabla\varphi|^2, \mu_t \bigr\rangle}\, dt
 $$
+
+for flows $\mu$ that are absolutely continuous in the sense of distributions (the source's Definition 5.10) with $\mu_0 = \nu_0$, and $I(\mu) = +\infty$ for every other $\mu$ (Theorem 3.8).
 
 ## Depends on
 
