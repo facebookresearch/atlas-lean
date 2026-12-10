@@ -32,12 +32,14 @@ The other declaration is a private helper.
 The expectation is the lower Lebesgue integral `∫⁻` against a measure `μ`, which need not be a
 probability measure, so the identity holds in `[0, ∞]` without any integrability assumption. The
 integer part of `t < ∞` is `⌊t.toNNReal⌋₊`. The truncated real version, for `min ⌊T⌋₊ n` and a
-finite sum, is `integral_min_natFloor_eq_sum`.
+finite sum, is `integral_min_natFloor_eq_sum`. The tail-sum formula for a random time with values
+in `ℕ ∪ {∞}` is `MeasureTheory.lintegral_enat_eq_tsum`; applying it to `⌊T⌋` would save no work
+over the pointwise identity used here, and would import `WaldInequalities`.
 
 ## References
 
 * D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life Contingent
-  Risks*, Cambridge University Press, Chapter 2 (not read).
+  Risks*, Cambridge University Press (not read).
 -/
 
 @[expose] public section
@@ -81,7 +83,7 @@ sample space, which need not be a probability measure, the expectation being the
 function with values in $[0, \infty]$, and $T$ is measurable.
 
 Source: derived here. The page cites D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial
-Mathematics for Life Contingent Risks*, Cambridge University Press, Chapter 2 (not read). -/
+Mathematics for Life Contingent Risks*, Cambridge University Press (not read). -/
 theorem lintegral_curtate_eq_tsum {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {T : Ω → ℝ≥0∞} (hT : Measurable T) :
     (∀ ω, (if T ω = ∞ then ∞ else (⌊(T ω).toNNReal⌋₊ : ℝ≥0∞)) =
