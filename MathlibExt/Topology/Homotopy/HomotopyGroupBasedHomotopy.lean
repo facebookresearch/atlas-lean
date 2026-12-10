@@ -29,7 +29,9 @@ groups; that needs the change-of-basepoint isomorphisms and is not proved here.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1, page 342.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  §4.1, p. 342. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -50,8 +52,9 @@ are equal. Here $\pi_N(Z, z)$ consists of homotopy classes of continuous maps $[
 that send each point with a coordinate equal to $0$ or $1$ to $z$, with homotopies fixed on all
 such points.
 
-Source: A. Hatcher, *Algebraic Topology*, §4.1, p. 342 (finite-dimensional cubes). The extension
-to arbitrary coordinate sets is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+§4.1, p. 342 (finite-dimensional cubes). The extension to arbitrary coordinate sets is derived
+here. -/
 theorem mapOfEq_eq_of_homotopicRel {f₀ f₁ : C(X, Y)} (hf : f₀.HomotopicRel f₁ {x})
     (h₀ : f₀ x = y) (h₁ : f₁ x = y) : mapOfEq (N := N) f₀ h₀ = mapOfEq f₁ h₁ := by
   obtain ⟨F⟩ := hf
@@ -72,8 +75,9 @@ $[h] \mapsto [f \circ h]$, is bijective. Here $\pi_N(Z, z)$ consists of homotopy
 continuous maps $[0,1]^N \to Z$ that send each point with a coordinate equal to $0$ or $1$ to
 $z$, with homotopies fixed on all such points.
 
-Source: A. Hatcher, *Algebraic Topology*, §4.1, p. 342 (based homotopy equivalences in finite
-degrees). The extension to arbitrary coordinate sets is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+§4.1, p. 342 (based homotopy equivalences in finite degrees). The extension to arbitrary
+coordinate sets is derived here. -/
 theorem mapOfEq_bijective_of_homotopicRel {f : C(X, Y)} {g : C(Y, X)} (hf : f x = y)
     (hg : g y = x) (hgf : (g.comp f).HomotopicRel (ContinuousMap.id X) {x})
     (hfg : (f.comp g).HomotopicRel (ContinuousMap.id Y) {y}) :
@@ -95,8 +99,8 @@ $\{y_0\}$. Then for every $n \ge 0$ the induced group homomorphism
 $f_*\colon \pi_{n+1}(X, x_0) \to \pi_{n+1}(Y, y_0)$, $[h] \mapsto [f \circ h]$, is bijective, so it
 is a group isomorphism. Thus $f_*$ is an isomorphism on $\pi_k$ for every $k \ge 1$.
 
-Source: A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1,
-page 342. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+Section 4.1, page 342. -/
 theorem mapOfEqMonoidHom_pi_bijective_of_homotopicRel (n : ℕ) {f : C(X, Y)} {g : C(Y, X)}
     (hf : f x = y) (hg : g y = x) (hgf : (g.comp f).HomotopicRel (ContinuousMap.id X) {x})
     (hfg : (f.comp g).HomotopicRel (ContinuousMap.id Y) {y}) :
