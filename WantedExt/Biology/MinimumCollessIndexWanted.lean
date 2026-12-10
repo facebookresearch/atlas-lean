@@ -51,6 +51,8 @@ decreasing_by all_goals omega
 /-- **Minimum Colless index** (Coronado, Fischer, Herbst, Rosselló and Wicke 2020). Let $c_n$ be
 the least Colless index of a rooted bifurcating tree with $n$ leaves, the minimum over the trees
 on the leaves $0, \dots, n - 1$, and let $k_n = \lceil \log_2 n \rceil$.
+Here $n$ is a positive integer, and $m,p,\ell$ and all exponents $m_j$ in the binary expansion are
+nonnegative integers.
 
 * *Recurrence.* $c_1 = 0$ and, for every $n \ge 2$, $c_n$ is the least value of
   $c_{n_a} + c_{n_b} + n_a - n_b$ over $n_a \ge n_b \ge 1$ with $n_a + n_b = n$, and equals
