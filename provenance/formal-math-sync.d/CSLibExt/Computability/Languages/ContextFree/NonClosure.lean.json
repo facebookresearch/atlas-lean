@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/NonClosure.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c5c97a68fbb0947853ef792cccc630682be7ea647a4a237e44d70b4f56d3844b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proof refactor — factor out the a^n b^n wrapping identity (quality pass); no statement or docstring changes.", "upstream_sha256": "d87d4c8837845be9a9157b0cea9629fe5b2cd71393ce9681a4ebe728c21056d6"}
+  ]
+}
