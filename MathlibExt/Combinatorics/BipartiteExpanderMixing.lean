@@ -1,0 +1,177 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Combinatorics.RotationMapExpansion
+public import Mathlib.Data.PNat.Basic
+import all MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
+
+/-!
+# Bipartite expander mixing for a matching of darts
+
+The two vertex types need not be the same. A bijection of the darts matches all outgoing
+labels on the left with all incident labels on the right. Center only the right-hand indicator:
+the discrepancy is its walk average summed over the left set, multiplied by the degree.
+-/
+
+open Finset Fintype Matrix Real
+open scoped BigOperators
+
+namespace MathlibExt.Combinatorics.BipartiteDarts
+
+variable {L R I : Type*} [Fintype L] [Fintype R] [Fintype I]
+
+/-- **Nontrivial singular value of the bipartite walk.** For a bijection between the left and
+right darts of a regular bipartite multigraph, let $W$ send a function on the right to its
+average over neighbors on the left, with multiplicity. The normalized nontrivial singular value
+$\sigma_2$ is the norm of $W$ on functions of mean zero, using the root-mean-square norm on
+each side. At each left vertex, $Wf$ averages $f$ over the incident right endpoints, with
+multiplicity. An empty average is taken as zero.
+
+Source: S. De Winter, J. Schillewaert and J. Verstraete, *Large incidence-free sets in geometries*,
+[§3.2, Lemma 8 and its proof, p. 7](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v19i4p24/pdf#page=7),
+use the unnormalized adjacency eigenvalues for bipartite graphs; the dart-bijection formulation
+uses the normalized walk. -/
+@[expose] public noncomputable def sigma (B : L × I ≃ R × I) : ℝ :=
+  sInf {c : ℝ | 0 ≤ c ∧ ∀ f : R → ℝ, (𝔼 y, f y) = 0 →
+    (𝔼 x : L, (𝔼 i : I, f (B (x, i)).1) ^ 2) ≤ c ^ 2 * (𝔼 y, f y ^ 2)}
+
+omit [Fintype I] in
+private lemma sizes [Finite I] [Nonempty I] (B : L × I ≃ R × I) : card L = card R := by
+  let _ := Fintype.ofFinite I
+  have h := Fintype.card_congr B
+  simp only [Fintype.card_prod] at h
+  exact Nat.eq_of_mul_eq_mul_right Fintype.card_pos h
+
+-- The mean square after taking neighbor averages is at most the original mean square.
+private lemma contraction_one [Nonempty I] (B : L × I ≃ R × I) (f : R → ℝ) :
+    (𝔼 x : L, (𝔼 i : I, f (B (x, i)).1) ^ 2) ≤ 𝔼 y, f y ^ 2 := by
+  have h : ∑ x : L, ∑ i : I, f (B (x, i)).1 ^ 2 = ∑ y : R, ∑ _i : I, f y ^ 2 := by
+    simpa only [Fintype.sum_prod_type] using B.sum_comp (fun p => f p.1 ^ 2)
+  simp only [Fintype.expect_eq_sum_div_card, sizes B]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  calc
+    _ ≤ ∑ x : L, (∑ i : I, f (B (x, i)).1 ^ 2) / card I := by
+      apply sum_le_sum
+      intro x _
+      simpa only [card_univ] using sum_div_card_sq_le_sum_sq_div_card
+        (s := (univ : Finset I)) (f := fun i => f (B (x, i)).1)
+    _ = _ := by
+      rw [← sum_div, h]
+      simp [← Finset.mul_sum, Fintype.card_ne_zero]
+
+private lemma sigma_bound [Nonempty I] (B : L × I ≃ R × I) :
+    0 ≤ sigma B ∧ ∀ f : R → ℝ, (𝔼 y, f y) = 0 →
+      (𝔼 x : L, (𝔼 i : I, f (B (x, i)).1) ^ 2) ≤ sigma B ^ 2 * (𝔼 y, f y ^ 2) := by
+  let A := {c : ℝ | 0 ≤ c ∧ ∀ f : R → ℝ, (𝔼 y, f y) = 0 →
+    (𝔼 x : L, (𝔼 i : I, f (B (x, i)).1) ^ 2) ≤ c ^ 2 * (𝔼 y, f y ^ 2)}
+  have hA : A = Set.Ici 0 ∩ ⋂ (f : R → ℝ) (_ : (𝔼 y, f y) = 0),
+      {c : ℝ | (𝔼 x : L, (𝔼 i : I, f (B (x, i)).1) ^ 2) ≤ c ^ 2 * (𝔼 y, f y ^ 2)} := by
+    ext; simp [A]
+  have hc : IsClosed A := by
+    rw [hA]
+    exact isClosed_Ici.inter (isClosed_iInter fun _ => isClosed_iInter fun _ =>
+      isClosed_le continuous_const (by fun_prop))
+  have h1 : (1 : ℝ) ∈ A := ⟨zero_le_one, fun f _ => by simpa using contraction_one B f⟩
+  exact hc.csInf_mem ⟨1, h1⟩ ⟨0, fun _ hc => hc.1⟩
+
+open EndpointMapMultigraph (indicator)
+open SpectralExpander (centred sum_centred centred_dotProduct_self)
+
+/-- **Bipartite expander mixing.** Let $D\ge1$ and encode a $D$-regular bipartite multigraph by
+a bijection between its left and right darts. The two sides have the same size $N$. For any sets
+$U$ on the left and $T$ on the right, write $e(U,T)$ for the number of edges between them,
+counting parallel edges separately. If $\sigma_2$ is the norm of the normalized left walk on
+mean-zero functions, then $\left|e(U,T)-D|U|\,|T|/N\right|\le\sigma_2 D\sqrt{|U|\,|T|}$.
+Both sides may be empty; when $N=0$, the quotient is interpreted as zero.
+
+Sources:
+- S. De Winter, J. Schillewaert and J. Verstraete, *Large incidence-free sets in geometries*,
+  [§3.2, Lemma 8, p. 7](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v19i4p24/pdf#page=7),
+  state a density-corrected inequality for simple bipartite graphs. The equal-degree multigraph
+  form with parallel edges counted separately is proved here.
+- S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
+  [§2.4, Lemma 2.5, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
+  give the uncorrected square-root bound for a regular graph on a single vertex set. -/
+public theorem expander_mixing {D : ℕ} (hD : 1 ≤ D) (B : L × Fin D ≃ R × Fin D) :
+    card L = card R ∧ ∀ (U : Finset L) (T : Finset R),
+      let e := Nat.card {p : L × Fin D // p.1 ∈ U ∧ (B p).1 ∈ T}
+      |(e : ℝ) - D * (U.card : ℝ) * T.card / card L| ≤ sigma B * D * √(U.card * (T.card : ℝ)) := by
+  classical
+  have : NeZero D := ⟨by omega⟩
+  have hLR := sizes B
+  refine ⟨hLR, fun U T => ?_⟩
+  dsimp only
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rcases isEmpty_or_nonempty R with he | hn
+  · let : IsEmpty R := he
+    have : IsEmpty L := Fintype.card_eq_zero_iff.mp (hLR.trans Fintype.card_eq_zero)
+    simp [Finset.eq_empty_of_isEmpty U, Finset.eq_empty_of_isEmpty T]
+  have hN : (0 : ℝ) < card R := Nat.cast_pos.mpr Fintype.card_pos
+  have hd : (0 : ℝ) < D := Nat.cast_pos.mpr hD
+  let f := centred T
+  let w (x : L) := 𝔼 i : Fin D, f (B (x, i)).1
+  have hf : (𝔼 y, f y) = 0 := by rw [Fintype.expect_eq_sum_div_card, sum_centred T hN.ne', zero_div]
+  have hσ := sigma_bound B
+  have hw : ∑ x, w x ^ 2 ≤ sigma B ^ 2 * ∑ y, f y ^ 2 := by
+    have := hσ.2 f hf
+    change (𝔼 x, w x ^ 2) ≤ _ at this
+    simp only [Fintype.expect_eq_sum_div_card, hLR, ← mul_div_assoc] at this
+    exact (div_le_div_iff_of_pos_right hN).mp this
+  have hf2 : ∑ y, f y ^ 2 ≤ T.card := by
+    rw [show (∑ y, f y ^ 2) = centred T ⬝ᵥ centred T by simp [f, dotProduct, sq],
+      centred_dotProduct_self T hN.ne']
+    exact mul_le_of_le_one_right (by positivity) (by simp [div_nonneg, hN.le])
+  have hw2 : (∑ x ∈ U, w x) ^ 2 ≤ U.card * (sigma B ^ 2 * (T.card : ℝ)) :=
+    (sq_sum_le_card_mul_sum_sq (s := U) (f := w)).trans <| mul_le_mul_of_nonneg_left
+      ((sum_le_univ_sum_of_nonneg fun x => sq_nonneg (w x)).trans
+        (hw.trans (mul_le_mul_of_nonneg_left hf2 (sq_nonneg _)))) (by positivity)
+  have hmix : |∑ x ∈ U, w x| ≤ sigma B * √(U.card * (T.card : ℝ)) := by
+    have hs := Real.sq_sqrt (show 0 ≤ U.card * (T.card : ℝ) by positivity)
+    apply (sq_le_sq₀ (abs_nonneg _) (mul_nonneg hσ.1 (sqrt_nonneg _))).mp
+    rw [sq_abs, mul_pow, hs]
+    linarith only [hw2]
+  have he : ((univ.filter fun p : L × Fin D => p.1 ∈ U ∧ (B p).1 ∈ T).card : ℝ) =
+      ∑ x ∈ U, ∑ i : Fin D, indicator T (B (x, i)).1 := by
+    rw [← Finset.sum_boole, Fintype.sum_prod_type]
+    calc
+      _ = ∑ x : L, if x ∈ U then ∑ i : Fin D, indicator T (B (x, i)).1 else 0 := by
+        refine sum_congr rfl fun x _ => ?_
+        by_cases hx : x ∈ U <;> simp [hx, indicator]
+      _ = _ := by rw [← Finset.sum_filter]; simp
+  have hrow (x : L) : ∑ i : Fin D, indicator T (B (x, i)).1 =
+      D * w x + D * ((T.card : ℝ) / card R) := by
+    simp [w, f, centred, Fintype.expect_eq_sum_div_card, Finset.sum_sub_distrib]
+    field_simp
+    ring
+  rw [he, Finset.sum_congr rfl fun x _ => hrow x, Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_const, nsmul_eq_mul, hLR]
+  rw [show (D : ℝ) * (∑ x ∈ U, w x) + U.card * (D * (T.card / (card R : ℝ))) -
+    D * U.card * T.card / card R = D * ∑ x ∈ U, w x by ring, abs_mul, abs_of_nonneg hd.le]
+  calc
+    _ ≤ D * (sigma B * √(U.card * (T.card : ℝ))) := mul_le_mul_of_nonneg_left hmix hd.le
+    _ = _ := by ring
+
+/-- **Double cover of a regular multigraph.** Regard the rotation of a finite regular multigraph
+of positive degree as
+a bijection from darts on one copy of its vertices to darts on a second copy. The normalized
+nontrivial singular value of this bipartite double cover equals the absolute spectral expansion
+of the original graph.
+
+Source: S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
+[§2.4, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
+for the absolute nontrivial spectral parameter. The identification for the dart double cover is
+proved here. -/
+public theorem sigma_doubleCover (D : ℕ+) (G : RotationMap L (Fin D)) :
+    sigma (Function.Involutive.toPerm G.rot G.rot_rot) = G.walkLambda := by
+  simp only [sigma, RotationMap.walkLambda, RotationMap.IsWalkBound, RotationMap.normalizedWalk,
+    Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
+  rfl
+
+end MathlibExt.Combinatorics.BipartiteDarts
