@@ -6,4 +6,4 @@ transitions.
 
 ## Sources
 
-- R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §2.1.2, Definition 23.5.
+- R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, [§2.1.2, Definition 23.5, pp. 23–24](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf).

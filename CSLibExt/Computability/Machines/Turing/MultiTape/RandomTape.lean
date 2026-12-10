@@ -38,9 +38,10 @@ tape. Tape number zero among the $k+1$ auxiliary tapes holds the random bits. Ev
 forbids writes to that tape but may move its head. The table sees only the state and the symbols
 under the heads.
 
-Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §2.1.2,
-Definition 23.4 (a Turing machine equipped with an extra random tape); the tape layout is derived
-here. -/
+Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010,
+[§2.1.2, Definition 23.4, p. 23](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf) (a
+randomized algorithm as a machine with an additional tape of random bits); the tape layout is
+derived here. -/
 structure RandomTapeTM (k s : ℕ) where
   /-- Initial control state. -/
   start : Fin s
@@ -81,8 +82,9 @@ theorem run_eq_iterate (x : List Bool) (r : ℤ → Bool) (t : ℕ) :
 word $x$ and every assignment of bits to the random tape, the machine has halted after $T(|x|)$
 transitions.
 
-Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §2.1.2,
-Definition 23.5. -/
+Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010,
+[§2.1.2, Definition 23.5, pp. 23–24](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf).
+-/
 def RunsInTime (T : ℕ → ℕ) : Prop := ∀ x r, (M.run x r (T x.length)).Halted
 
 /-- **Uniform probabilistic polynomial-time machines.** A finite random-tape machine is uniform
@@ -98,8 +100,9 @@ def IsPPT : Prop := ∃ p : Polynomial ℕ, M.RunsInTime p.eval
 /-- **The law of the random tape.** The random tape has the product law of independent fair
 bits, one for each cell $i \in \mathbb{Z}$.
 
-Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §2.1.2,
-Definition 23.4 (each bit of the random tape is chosen uniformly and independently). -/
+Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010,
+[§2.1.2, Definition 23.4, p. 23](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf)
+(independent uniform bits on the random tape). -/
 noncomputable def tapeLaw : Measure (ℤ → Bool) :=
   Measure.infinitePi fun _ : ℤ ↦ bernoulliMeasure true false ⟨1 / 2, by constructor <;> norm_num⟩
 
@@ -187,8 +190,7 @@ noncomputable def outputLaw (h : M.IsPPT) (x : List Bool) : PMF (List Bool) :=
 polynomial-time machine, and let $T$ be any worst-case running-time bound for $M$, not necessarily
 a polynomial. On every input $x$, the probability of a word $y$ under the output distribution of
 $M$ is the probability, under the law of the random tape, that the output after $T(|x|)$
-transitions is $y$. A halted configuration stays fixed, so every valid bound gives the same
-probability.
+transitions is $y$.
 
 Source: derived here. -/
 theorem outputLaw_apply (h : M.IsPPT) {T : ℕ → ℕ} (hT : M.RunsInTime T) (x y : List Bool) :
