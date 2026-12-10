@@ -25,7 +25,7 @@ inductive TR
   | I | Rs
   deriving DecidableEq
 
-instance : Fintype TR := Fintype.ofList [.I, .Rs] (by intro x; cases x <;> simp)
+instance instFintypeTR : Fintype TR := Fintype.ofList [.I, .Rs] (by intro x; cases x <;> simp)
 
 /-- The program that pushes `true` on its result register decides the full language in
 polynomial space. -/

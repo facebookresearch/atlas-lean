@@ -46,7 +46,7 @@ then $d$; `ifh r cn cf ct`, which runs $c_n$, $c_f$ or $c_t$ according as $r$ is
 bit false or has top bit true; `whl r onF onT c`, which runs $c$ as long as the top bit of $r$ is
 false and $\mathit{onF}$ holds, or true and $\mathit{onT}$ holds; `proc p`, which runs the body
 of procedure $p$; and `call j i o`, which asks oracle $j$ about the contents of register $i$ and
-pushes the answer, last bit first, onto register $o$. -/
+pushes the answer reversed onto register $o$, so that its last bit is on top. -/
 inductive Cmd (R J P : Type) where
   | skip
   | push (r : R) (b : Bool)
