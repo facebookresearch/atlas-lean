@@ -74,8 +74,8 @@ variable [Fintype V]
 one marked cell, a seeker chooses one row or column and a hider chooses one marked cell. The
 seeker scores one on an incidence and zero otherwise. Uniform play on any minimum line cover
 $C$ guarantees at least $1/|C|$ against any mixed hiding strategy. Uniform play on any maximum
-matching $M$ concedes at most $1/|M|$ against any mixed seeking strategy. Since $|C|=|M|$, the
-guarantees meet and both strategies are optimal.
+matching $M$ concedes at most $1/|M|$ against any mixed seeking strategy. Moreover $|C|=|M|$, so
+the two guarantees meet.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory,
 Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
