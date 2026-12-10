@@ -22,7 +22,7 @@ For $r \ge 0$ and $m \ge 1$ let $K_m^r$ be the graph obtained from the complete 
 
 ## Expansion
 
-Needs a definition page for nowhere dense graph classes (shallow minors and subdivisions) and for monotone classes of structures. The proof uses the Podewski–Ziegler theorem that superflat graphs are stable (Fact 4), Lemma 5 to Lemma 7 (reduction from coloured digraphs to graphs) and Lemma 8; each is a separate page. The PAC corollary is a separate result; the weakly sparse equivalence is listed under the expansion of the [page on monadically stable and dependent classes](monadically-stable-and-monadically-dependent-classes.md).
+Needs a definition page for nowhere dense graph classes (shallow minors and subdivisions) and for monotone classes of structures. The proof uses the Podewski–Ziegler theorem that superflat graphs are stable (Fact 4), Lemma 5 to Lemma 7 (reduction from coloured digraphs to graphs) and Lemma 8; each is a separate page. The PAC corollary is a separate result. For the version assuming only a forbidden biclique, see [nowhere density and monadic tameness in weakly sparse graph classes](weakly-sparse-classes-nowhere-dense-iff-monadically-dependent.md).
 
 ## Sources
 
