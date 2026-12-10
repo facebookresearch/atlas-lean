@@ -4,13 +4,13 @@ Let $X$ be a topological space, $k\in\mathbb{N}\cup\{\infty,\omega\}$ and $I$ a 
 
 ## Idea
 
-The word "singular" is used as in singular homology, where a singular simplex is any continuous map from a simplex into $X$: the map $f$ may be very far from an embedding. A closed curve in $X$, seen as a circle with a map to $X$, is a singular $1$-manifold on $X$.
-
-Singular manifolds are the cycles of bordism theory. Two of them are bordant when together they form the boundary of a compact manifold with a map to $X$ extending both maps; the classes form the bordism groups of $X$, and when $X$ is a point one recovers the bordism groups of closed manifolds. Keeping the model $I$ as data lets one take disjoint unions of singular manifolds over the same model.
+The manifold is the domain, not a subset of the target. A change of target keeps the domain and changes its map; a disjoint union keeps the target and joins two domains.
 
 ## Statements
 
 - [Singular manifold](singular-manifold.md) — the definition.
+- [Disjoint union of singular manifolds](disjoint-union.md)
+- [Changing the target of a singular manifold](change-of-target.md)
 
 ## Sources
 

@@ -4,13 +4,13 @@ Let $\mathbb{K}$ be a nontrivially normed field, let $n\in\mathbb{N}\cup\{\infty
 
 ## Idea
 
-Embeddings are the maps whose images are honest submanifolds: locally a slice of the target, and with the topology the target induces. Neither half of the definition implies the other. The figure-eight curve is an immersion but not injective; a line of irrational slope wound on a torus is an injective immersion whose image does not carry the subspace topology. Conversely, $t\mapsto(t^2,t^3)$ from $\mathbb{R}$ to $\mathbb{R}^2$ is smooth and a homeomorphism onto the cusp curve, but its derivative vanishes at $0$, so it is not an immersion.
-
-An injective immersion from a compact manifold into a Hausdorff manifold is automatically an embedding, which is how embeddings are often produced.
+The immersion condition describes the map in a neighbourhood of each point. The embedding condition also compares the whole source with its image, using the topology inherited from the target.
 
 ## Statements
 
-- [Smooth embeddings](smooth-embedding.md) — the definition.
+- [Definition of a smooth embedding](smooth-embedding.md) — the definition.
+- [Open subsets embed by inclusion](inclusion-of-an-open-subset.md)
+- [Products of smooth embeddings](product-of-embeddings.md)
 
 ## Sources
 

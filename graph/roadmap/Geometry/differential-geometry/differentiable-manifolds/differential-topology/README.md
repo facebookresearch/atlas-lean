@@ -11,6 +11,7 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [Singular manifolds in unoriented bordism](singular-manifolds-in-unoriented-bordism/README.md)
 - [Classification of one-manifolds](classification-of-one-manifolds/README.md)
 - [Immersions](immersions/README.md)
+- [Immersions in the sense of differentials](immersions-in-the-sense-of-differentials/README.md)
 - [Regular level sets](regular-level-sets/README.md)
 - [Sard's theorem](sard-s-theorem/README.md)
 - [Sets with smooth boundary in boundaryless manifolds](sets-with-smooth-boundary-in-boundaryless-manifo/README.md)

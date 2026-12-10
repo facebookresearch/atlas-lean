@@ -4,13 +4,12 @@ Let $E$ be a finite-dimensional real normed vector space, let $F$ be a real norm
 
 ## Idea
 
-Near each point $x$ the constant function with value $f(x)$ is within $\varepsilon$ of $f$, because $f$ and $\varepsilon$ are continuous. A smooth partition of unity, which exists on Hausdorff $\sigma$-compact manifolds, glues these local constants into a smooth function. The set of allowed values at each point is convex (a ball intersected with the condition "equal to $0$ if $f(x)=0$"), so the glued average still lies in it.
-
-For example $x\mapsto|x|$ on $\mathbb{R}$ can be replaced by a smooth function within $\varepsilon$ of it everywhere. The variable error $\varepsilon(x)$ matters on noncompact manifolds, where it can force the approximation to become better and better at infinity. Results of this kind are the first step in many smoothing arguments, for instance smoothing continuous maps between manifolds or showing that continuous homotopy classes contain smooth maps.
+The error allowance is a function, not a single constant: some regions can demand much closer agreement than others. The approximating map also stays zero wherever the original map is zero.
 
 ## Statements
 
 - [Smooth approximation of continuous maps](smooth-approximation-of-continuous-maps.md) — the main statement.
+- [Approximation fixed on a closed set](approximation-relative-to-a-closed-set.md) — the relative version also keeps the values on the prescribed set.
 
 ## Sources
 
