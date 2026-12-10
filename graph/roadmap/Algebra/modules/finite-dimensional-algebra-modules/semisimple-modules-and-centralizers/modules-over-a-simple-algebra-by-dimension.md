@@ -1,6 +1,6 @@
 # Modules over a simple algebra are classified by their dimension
 
-Let $A$ be a nonzero simple finite-dimensional unital algebra over a field $F$, and fix a simple left $A$-module $S$. Every left $A$-module of finite dimension over $F$ is isomorphic to a finite direct sum of copies of $S$. Two such modules of equal $F$-dimension are isomorphic as $A$-modules.
+Let $A$ be a nonzero finite-dimensional unital algebra over a field $F$ that is simple (its only two-sided ideals are $0$ and $A$), and fix a simple left $A$-module $S$. Every left $A$-module of finite dimension over $F$ is isomorphic to a finite direct sum of copies of $S$. Two such modules of equal $F$-dimension are isomorphic as $A$-modules.
 
 ## Depends on
 

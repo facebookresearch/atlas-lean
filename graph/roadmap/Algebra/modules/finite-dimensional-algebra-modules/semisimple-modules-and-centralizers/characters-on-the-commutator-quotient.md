@@ -1,10 +1,9 @@
 # Simple characters form a basis of the dual of the commutator quotient
 
-Let $A$ be a finite-dimensional semisimple unital associative algebra over an algebraically closed field $k$. Let $[A,A]$ be the $k$-linear span of the elements $ab-ba$ for $a,b\in A$. For one simple left module $S$ from each isomorphism class, take the trace character $a\mapsto\operatorname{tr}_k(a\mid S)$. On passage to $A/[A,A]$, these characters form a basis of its $k$-linear dual.
+Let $A$ be a finite-dimensional unital associative algebra over an algebraically closed field $k$ that is semisimple: $0$ is the only element of $A$ acting as zero on every simple left $A$-module. Let $[A,A]$ be the $k$-linear span of the elements $ab-ba$ for $a,b\in A$. For one simple left module $S$ from each isomorphism class, take the trace character $a\mapsto\operatorname{tr}_k(a\mid S)$. On passage to $A/[A,A]$, these characters form a basis of its $k$-linear dual.
 
 ## Depends on
 
-- [The sum-of-squares criterion for semisimplicity](semisimplicity-of-a-finite-dimensional-algebra.md)
 - [Simple module over a ring](../../simple-module.md)
 - [Linear map](../../linear-map.md)
 - [Quotient module](../../quotient-module.md)
@@ -13,6 +12,7 @@ Let $A$ be a finite-dimensional semisimple unital associative algebra over an al
 ## Proof depends on
 
 - [The characters of non-isomorphic simple modules are linearly independent](../../simple-and-semisimple-modules/linear-independent-trace-of-is-simple-mo.md)
+- [The radical quotient acts as all endomorphisms of the simple modules](../radicals-filtrations-and-indecomposables/radical-quotient-and-simple-modules.md)
 
 ## Expansion
 
