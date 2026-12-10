@@ -6,6 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The proof of `LinearMap.finrank_ker_dualMap` generalizes the proof of
+`LinearMap.finrank_ker_dualMap_eq_finrank_ker` in `MathlibExt/LinearAlgebra/LinearMapInvariants.lean`,
+adapted from:
+
+`Theorems/Thm_LinearMap_finrank_ker_dualMap_eq_finrank_ker.lean` and
+`P2M/Sol/S_LinearMap_finrank_ker_dualMap_eq_finrank_ker.lean`
+(https://github.com/anthropics/fermats-last-theorem):
+Compared with the source files at commit
+`6e837e75355538c7f80bab5b956861e86c4eacc2`.
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits:
+Mathlib — https://github.com/leanprover-community/mathlib4
+Copyright (c) the respective Mathlib authors, as recorded in the headers of the
+Mathlib source files.
+Released under the Apache License, Version 2.0.
+-/
+
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
