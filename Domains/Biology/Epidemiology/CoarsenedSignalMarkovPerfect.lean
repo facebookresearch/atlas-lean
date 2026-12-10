@@ -55,7 +55,7 @@ are `0`.
 
 public section
 
-namespace Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
+namespace WantedExt.Biology.CoarsenedSignalEquilibriumWanted
 
 variable (G : DichotomousGame)
 
@@ -292,4 +292,4 @@ theorem highOnlyProfile_isMarkovPerfect_iff (G : DichotomousGame) (M : ℕ)
     intro i t
     exact (totalValue_update_le G hq0 hq1 hc hpH h i t k.val).1
 
-end Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
+end WantedExt.Biology.CoarsenedSignalEquilibriumWanted
