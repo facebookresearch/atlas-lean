@@ -5,4 +5,4 @@
 - [Chromatic symmetric function in as many variables as vertices](chromatic-symmetric-poly.md)
 - [$e$-positive polynomials](is-epositive.md)
 - [Statement of the Stanley–Stembridge conjecture](stanley-stembridge.md)
-- [Hikita's theorem: the Stanley–Stembridge conjecture holds](stanley-stembridge-holds.md)
+- [The Stanley–Stembridge conjecture, as a statement to prove](stanley-stembridge-holds.md)

@@ -6,6 +6,6 @@
 - [Four Prop All](four-prop-all.md)
 - [Four Prop Two](four-prop-two.md)
 - [Four Prop Three](four-prop-three.md)
-- [Four Prop All holds](four-prop-all-holds.md)
+- [The finite free Stam inequality](four-prop-all-holds.md)
 - [Four Prop Two holds](four-prop-two-holds.md)
 - [Four Prop Three holds](four-prop-three-holds.md)
