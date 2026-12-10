@@ -11,9 +11,12 @@ Let $G$ be finite and $\mathcal H$ a family of subgroups stable under conjugatio
 
 ## Proof depends on
 
-- [Virtual representations and their characters](virtual-characters.md)
 - [Irreducible characters are linearly independent](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)
 - [Maschke's theorem](../../maschke-decomposition.md)
+
+## Expansion
+
+Attach the scalar-extension criterion for row independence over $\mathbb Q$ and $\mathbb C$ used for the multiplicity matrix in Etingof et al., Remark 5.26.2, p. 145.
 
 ## Sources
 

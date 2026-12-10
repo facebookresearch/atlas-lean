@@ -1,6 +1,6 @@
 # Cyclic permutation characters for representations defined over the rationals
 
-Let $G$ be a finite group and let $C_1,\ldots,C_s$ represent the conjugacy classes of its cyclic subgroups. If $\chi$ is the character of a finite-dimensional representation of $G$ over $\mathbb Q$, there are integers $a_1,\ldots,a_s$ such that
+Let $G$ be a finite group and let $C_1,\ldots,C_s$ represent the conjugacy classes of its cyclic subgroups. If $\chi$ is the character of a finite-dimensional representation of $G$ over $\mathbb Q$, with its values viewed in $\mathbb C$ via the standard inclusion, there are integers $a_1,\ldots,a_s$ such that
 
 $$
 |G|\,\chi=\sum_{j=1}^{s}a_j\,\operatorname{Ind}_{C_j}^G\mathbf 1_{C_j}.
@@ -25,6 +25,6 @@ Attach the rational-character induction argument cited by Lam at the start of Ch
 
 Source: T.-Y. Lam, [*Induction theorems for Grothendieck groups and Whitehead groups of finite groups*](https://www.numdam.org/item/ASENS_1968_4_1_1_91_0.pdf), Ann. Sci. École Norm. Sup. (4) 1 (1968), Chapter 2, Theorem 1, formula (*), p. 104.
 
-Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s copy of 23 February 2016, §4.7, Exercise 18(c), pp. 71–72, for the distinction between general complex characters and characters of rational modules.
+Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §4.3, Example 4.3.4, p. 56, for the permutation representation on the left cosets; §4.7, Exercise 18(c), pp. 71–72, for the distinction between general complex characters and characters of rational modules.
 
 Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, (3.15)–(3.17), p. 57, for the rational-representation ring convention.
