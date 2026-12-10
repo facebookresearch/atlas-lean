@@ -12,18 +12,14 @@ where $cT=\{ct : t\in T\}$. Its sumset is always direct, and it is *complete* if
 
 For $T_i=\{0,1,\dots,b_i-1\}$ the collection is a mixed-radix number system for $\mathbb N_0$, and its sumset is $\mathbb N_0$, not $\mathbb Z$; the choices $T_i=\{0,(-1)^i\}$ with $b_i=2$ (negabinary), and $T_i=\{-1,0,1\}$ with $b_i=3$ (balanced ternary), give complete canonical collections. An integer $n$ lies in the sumset of a canonical collection iff its trajectory is eventually $0$ (Proposition 1 of the source), so the collection is complete iff every trajectory is eventually $0$ (Corollary 1).
 
-## Depends on
-
-- [Additive systems for a commutative monoid](additive-systems-for-a-commutative-monoid.md)
-- [Congruence modulo an element of an additive commutative monoid](../../../GroupTheory/group-basics/congruence-modulo.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Directness: if $n=a_0+a_1+\cdots$ with $a_i\in b_0\cdots b_{i-1}T_i$, then $a_0$ is the unique element of $T_0$ congruent to $n$ modulo $b_0$, and inductively $a_i$ is determined by $n-(a_0+\cdots+a_{i-1})$ modulo $b_0\cdots b_i$. The digits produced this way are $b_0\cdots b_{i-1}\,t_i(n_i)$ with $n_i$ the $i$th term of the trajectory of $n$, and the representation is finite exactly when the trajectory reaches $0$, after which it stays at $0$.
+
+Statement prerequisites:
+
+- [Additive systems for a commutative monoid](additive-systems-for-a-commutative-monoid.md)
+- [Congruence modulo an element of an additive commutative monoid](../../../GroupTheory/group-basics/congruence-modulo.md)
 
 ## Sources
 
