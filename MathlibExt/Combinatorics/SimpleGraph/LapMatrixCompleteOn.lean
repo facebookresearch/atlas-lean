@@ -36,9 +36,9 @@ namespace Matrix
 
 variable {V R : Type*} [Fintype V] [Ring R]
 
-/-- **A matrix with zero row sums is determined by its off-diagonal entries.** Let `A` and `B` be
-square matrices with entries in a ring, every row of each summing to `0`. If their off-diagonal
-entries agree, `A_{xy} = B_{xy}` for all `x ≠ y`, then `A = B`.
+/-- **A matrix with zero row sums is determined by its off-diagonal entries.** Let $A$ and $B$ be
+square matrices with entries in a ring, every row of each summing to $0$. If their off-diagonal
+entries agree, $A_{xy} = B_{xy}$ for all $x \ne y$, then $A = B$.
 
 Source: derived here. -/
 theorem eq_of_offDiag_of_mulVec_one {A B : Matrix V V R} (hA : A *ᵥ 1 = 0) (hB : B *ᵥ 1 = 0)
@@ -63,9 +63,9 @@ namespace SimpleGraph
 
 variable {V : Type*}
 
-/-- **The complete graph on a set of vertices.** For a finite set `S` of vertices of `V`, the
-complete graph on `S` is the graph on `V` in which two distinct vertices are adjacent exactly
-when both lie in `S`; the vertices outside `S` are isolated.
+/-- **The complete graph on a set of vertices.** For a finite set $S$ of vertices of $V$, the
+complete graph on $S$ is the graph on $V$ in which two distinct vertices are adjacent exactly when
+both lie in $S$; the vertices outside $S$ are isolated.
 
 Source: introduced here. -/
 def completeOn (S : Finset V) : SimpleGraph V where
@@ -148,9 +148,9 @@ theorem lapMatrix_completeOn_apply (S : Finset V) (x y : V) :
   by_cases hx : x ∈ S <;> by_cases hy : y ∈ S <;> by_cases hxy : x = y <;>
     simp [vecMulVec_apply, ind, hx, hy, hxy]
 
-/-- **Products of Laplacians of nested complete graphs.** For finite sets of vertices `S ⊆ T`, the
-Laplacians of the complete graphs on `S` and on `T` satisfy
-`L(K_S) L(K_T) = L(K_T) L(K_S) = |T| L(K_S)`.
+/-- **Products of Laplacians of nested complete graphs.** For finite sets of vertices
+$S \subseteq T$, the Laplacians of the complete graphs on $S$ and on $T$ satisfy
+$L(K_S) L(K_T) = L(K_T) L(K_S) = |T| L(K_S)$.
 
 Source: derived here. -/
 theorem lapMatrix_completeOn_mul_of_subset {S T : Finset V} (h : S ⊆ T) :
@@ -175,8 +175,8 @@ theorem lapMatrix_completeOn_mul_of_subset {S T : Finset V} (h : S ⊆ T) :
     (isSymm_lapMatrix R (completeOn S)).eq] at h2
 
 /-- **Products of Laplacians of disjoint complete graphs vanish.** For disjoint finite sets of
-vertices `S` and `T`, the Laplacians of the complete graphs on `S` and on `T` satisfy
-`L(K_S) L(K_T) = 0`.
+vertices $S$ and $T$, the Laplacians of the complete graphs on $S$ and on $T$ satisfy
+$L(K_S) L(K_T) = 0$.
 
 Source: derived here. -/
 theorem lapMatrix_completeOn_mul_of_disjoint {S T : Finset V} (h : Disjoint S T) :
