@@ -167,10 +167,6 @@ APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
 # The author_association of an owner, member or collaborator of the repository: only their approvals count.
 APPROVER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
 LISTED_COMMITS = 250  # the most commits GitHub lists for a pull request (/pulls/N/commits)
-# Check runs that Codex review, now retired with its workflow, left on heads pushed while it ran. They decide nothing
-# any more, whatever their outcome: summarize_checks ignores them, so a stale one never counts as a failed advisory
-# check (a warning). A check that main's rules require is read as required, whatever its name.
-RETIRED_CHECKS = ("codex", "codex-verdict")
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -929,7 +925,7 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
         else:
             result.append({"name": context, "status": "in_progress" if status else None, "conclusion": None,
                            "url": None})
-    covered = {c["context"] for c in required} | set(RETIRED_CHECKS)  # a stale retired check never warns
+    covered = {c["context"] for c in required}
     advisory_failed = sorted({run["name"] for key, run in latest.items() if isinstance(key, str)
                               and key not in covered and run.get("conclusion") in ("failure", "timed_out")})
     return {"required": result, "advisory_failed": advisory_failed}

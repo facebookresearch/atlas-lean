@@ -895,24 +895,20 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual({c["conclusion"] for c in summary["required"]}, {"success"})
         self.assertEqual(summary["advisory_failed"], [])
 
-    def test_retired_check_runs_are_ignored(self):
-        """Heads pushed before Codex review was retired carry its check runs (#6650's do): failed or not, they
-        neither block nor warn. A check that main's rules require is read as required, whatever its name."""
+    def test_a_failed_advisory_check_warns_whatever_its_name(self):
+        """No check name is set aside: failed runs named codex or codex-verdict, as Codex review's were before it was
+        retired (#6650's head carries some), warn as any failed advisory check does. A check that main's rules require
+        is read as required, whatever its name."""
         required = preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": self.fixture["rules"]}),
                                           "main")
         runs = copy.deepcopy(self.runs)
-        retired = [r for r in runs if r["name"] in preflight.RETIRED_CHECKS]
-        self.assertEqual({r["name"] for r in retired}, {"codex", "codex-verdict"})
-        for run, conclusion in zip(retired, itertools.cycle(("failure", "timed_out"))):
+        named = [r for r in runs if r["name"] in ("codex", "codex-verdict")]
+        self.assertEqual({r["name"] for r in named}, {"codex", "codex-verdict"})
+        for run, conclusion in zip(named, itertools.cycle(("failure", "timed_out"))):
             run.update(status="completed", conclusion=conclusion)
-        graph = next(r for r in runs if r["name"] == "graph sync")
         summary = preflight.summarize_checks(runs, required)
-        self.assertEqual(summary["advisory_failed"], [])
+        self.assertEqual(summary["advisory_failed"], ["codex", "codex-verdict"])
         self.assertEqual([c["name"] for c in summary["required"]], list(REQUIRED))
-        result = preflight.evaluate(ready_facts(checks=summary), NOW)
-        self.assertEqual((result["verdict"], result["warnings"]), ("READY", []))
-        graph.update(conclusion="failure")  # another advisory check still warns
-        self.assertEqual(preflight.summarize_checks(runs, required)["advisory_failed"], ["graph sync"])
         summary = preflight.summarize_checks(runs, required + [{"context": "codex", "integration_id": 15368}])
         self.assertEqual(summary["required"][-1]["conclusion"], "failure")
 
@@ -3580,9 +3576,6 @@ class GitTests(unittest.TestCase):
                                                       main=self.remote.main))
         git(self.remote.path, "update-ref", "refs/pull/6650/head", self.head)  # the fake pull request's head
         gh.responses[f"/repos/{REPO}/activity?ref=refs/heads/main&time_period=day"] = []  # a quiet day on main
-        for check in gh.responses[f"/repos/{REPO}/commits/{self.head}/check-runs"]["check_runs"]:
-            if check["name"] in preflight.RETIRED_CHECKS:
-                check.update(status="completed", conclusion="failure")  # see RETIRED_CHECKS
         read_at = []
         real = preflight.workflow_jobs
         with mock.patch.object(preflight, "workflow_jobs", side_effect=lambda g, c: read_at.append(c) or real(g, c)):
@@ -3598,7 +3591,6 @@ class GitTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "NOT READY")
         self.assertEqual(set(failed), {"freshness", "conflicts", "duplicates"})
         self.assertEqual([c["name"] for c in result["checks"]][:3], ["state", "reviews", "required checks"])
-        self.assertNotIn("codex", json.dumps(result).lower())  # its retired check runs, failed here, leave no trace
         self.assertIn("#2, queued at position 2, changes lean-toolchain", failed["freshness"]["items"][0])
         self.assertTrue(failed["freshness"]["next"].startswith("wait for #2 to land"))
         self.assertIn("wait for #3 to land", failed["conflicts"]["next"])
