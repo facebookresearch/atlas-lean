@@ -14,7 +14,9 @@ Controllability is used only to make $J_\infty(x, \cdot)$ finite for some contro
 
 **Proof sketch.** By time invariance $x^\top \Pi(\tau) x$ is the optimal cost of the same problem on $[0, \tau]$, which is nondecreasing in $\tau$. Steering $x$ to $0$ in unit time and then applying $u = 0$ gives a finite cost, which bounds $x^\top \Pi(\tau) x$ uniformly in $\tau$; a monotone bounded family of symmetric matrices converges, and passing to the limit in the differential equation gives the algebraic equation. Along any trajectory, the algebraic equation gives the completion of squares $\omega^\top R\,\omega + \xi^\top Q\,\xi = -\tfrac{d}{dt}(\xi^\top \Pi \xi) + (\omega - F\xi)^\top R\,(\omega - F\xi)$. For the feedback control the second term vanishes, which bounds its cost by $x^\top \Pi x$; comparison with the finite-horizon costs, bounded below by $x^\top \Pi(\tau) x$, gives optimality and $\xi(t)^\top \Pi\,\xi(t) \to 0$, and $R \succ 0$ gives uniqueness up to equality almost everywhere: if $\omega \ne F\xi$ on a set of positive measure, integrating the completion of squares gives a $\tau > 0$ with $x^\top \Pi x < \int_0^\tau (\omega^\top R\,\omega + \xi^\top Q\,\xi)\, dt + \xi(\tau)^\top \Pi\,\xi(\tau)$, and since $\xi(\tau)^\top \Pi\,\xi(\tau)$ is the optimal cost from $\xi(\tau)$, time invariance gives $J_\infty(x, \omega) > x^\top \Pi x$. If $Q \succ 0$, then $x^\top \Pi(t) x > 0$ for small $t > 0$ because its derivative at $0$ is $x^\top Q x$, so $\Pi \succ 0$, and $\xi^\top \Pi \xi \to 0$ forces $\xi \to 0$ for every solution of the closed loop.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kalman rank condition](../controllability-of-linear-systems/is-controllable-on-iff-kalman.md): controllability of $(A, B)$ means controllability on $[0, 1]$, so every state can be steered to zero in unit time, which gives a finite cost
 
