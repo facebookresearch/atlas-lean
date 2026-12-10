@@ -2,7 +2,7 @@
 
 This is the statement that, as the integer dimension $d$ tends to infinity, the positive-dimensional real roots satisfy $B_d^{1/d}\to\sqrt{e/(2\pi)}$; equivalently, for some real sequence $e_d\to0$, eventually $B_d=(\sqrt{e/(2\pi)}+e_d)^d$. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1, as Theorem 1.1 (p. 2; version of 6 August 2026). The source is a preprint; no published version is listed.
 
-Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their numerical study of this linear program "indicates an exponential improvement for sphere packing density bounds in high dimensions" (*Journal of High Energy Physics*, 2020, abstract). Cohn and Zhao state that "the current best upper bound in all sufficiently high dimensions is due to Kabatiansky and Levenshtein in 1978" (*Duke Mathematical Journal*, 2014, abstract).
+Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their extrapolation of this linear program "indicates an exponential improvement for sphere packing density bounds in high dimensions" (*Journal of High Energy Physics*, 2020, abstract). Cohn and Zhao state that "the current best upper bound in all sufficiently high dimensions is due to Kabatiansky and Levenshtein in 1978", and that they "revisit their argument and improve their bound by a constant factor" (*Duke Mathematical Journal*, 2014, abstract).
 
 ## Depends on
 
