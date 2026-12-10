@@ -39,6 +39,7 @@ public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsMatchIffTripleSumEq
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnFourNeZeroFive
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfCardLeThree
 
 /-!
 # Repetend tables
@@ -106,6 +107,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_column_four_ne_zero_five` is proved in
 `MathlibExt.NumberTheory.RepetendTableRepetendColumnFourNeZeroFive`.
+
+`MetaMathlibExt.repetend_columns_ne_of_card_le_three` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfCardLeThree`.
 -/
 
 namespace MetaMathlibExt
@@ -205,19 +209,6 @@ public theorem_wanted repetend_columns_one_to_four_pairwise_ne (p k t : ℕ) (hp
     let n := t * p ^ k
     let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
     ∀ i ∈ Finset.Icc 1 4, ∀ j ∈ Finset.Icc 1 4, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
-/-- **Repetend tables with at most three rows have no matched columns.** For natural numbers $n$
-and $L$, let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative
-order $L$ modulo $n$, and let column $j$ be the multiset of the digits
-$\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. If there are at least one and at most three
-rows, then for all distinct $i, j < L$ columns $i$ and $j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 12 (`integers-2025-A26-thm-12`). -/
-public theorem_wanted repetend_columns_ne_of_card_le_three (n L : ℕ) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = L
-    1 ≤ B.card → B.card ≤ 3 → ∀ i < L, ∀ j < L, i ≠ j →
       (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 end

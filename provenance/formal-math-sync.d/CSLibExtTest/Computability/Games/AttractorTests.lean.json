@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExtTest/Computability/Games/AttractorTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "606c576c2fd2f6a24e42bf6ff530ff351747d0092c59d7ae4cc87f4f3c0b1527", "rationale": "Test the attractor reachability lemma for plays that follow the attractor strategy only inside the attractor, which ATLAS adds to CSLibExt/Computability/Games/Attractor.lean.", "upstream_sha256": "1b0bbf0e5b62a46b9887d1059712660b7fd48d597c89b9d0c6bf83dd33e71eb5"}
-  ]
-}

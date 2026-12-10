@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/NowhereDenseJuliaSetPositiveAreaAMR52Problem0041Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82d23cf64c967fb03f195c32729a82839a19c3876f6e588459e773729f786847", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "45b287c629848b4368125287b192c33a02162378e404048fba647fad550a3bcb"}
-  ]
-}
