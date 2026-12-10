@@ -16,7 +16,11 @@ if $\alpha\cdot(\mu - \Sigma\alpha/2) > 0$, and $\mathcal I(\alpha,\beta) = \bet
 
 ## Expansion
 
-Write $A = \alpha\cdot(\mu - \Sigma\alpha/2)$ and $B = \beta\cdot(\mu - \Sigma\beta/2)$. If $B \le 0$, then $\mathcal I(\beta,\alpha) = A > 0$. If $B > 0$, then $\mathcal I(\alpha,\beta) = B - A\langle\alpha,\beta\rangle_\kappa/\langle\alpha,\alpha\rangle_\kappa$ and $\mathcal I(\beta,\alpha) = A - B\langle\alpha,\beta\rangle_\kappa/\langle\beta,\beta\rangle_\kappa$. If both were nonpositive, the Cauchy–Schwarz inequality $\langle\alpha,\beta\rangle_\kappa \le \langle\alpha,\alpha\rangle_\kappa^{1/2}\langle\beta,\beta\rangle_\kappa^{1/2}$ would give both $B\langle\alpha,\alpha\rangle_\kappa^{1/2} \ge A\langle\beta,\beta\rangle_\kappa^{1/2}$ and $B\langle\alpha,\alpha\rangle_\kappa^{1/2} < A\langle\beta,\beta\rangle_\kappa^{1/2}$.
+Write $A = \alpha\cdot(\mu - \Sigma\alpha/2)$ and $B = \beta\cdot(\mu - \Sigma\beta/2)$. If $B \le 0$, then $\mathcal I(\beta,\alpha) = A > 0$. If $B > 0$, then $\mathcal I(\alpha,\beta) = B - A\langle\alpha,\beta\rangle_\kappa/\langle\alpha,\alpha\rangle_\kappa$ and $\mathcal I(\beta,\alpha) = A - B\langle\alpha,\beta\rangle_\kappa/\langle\beta,\beta\rangle_\kappa$. If $\mathcal I(\beta,\alpha)$ were nonpositive, the Cauchy–Schwarz inequality $\langle\alpha,\beta\rangle_\kappa \le \langle\alpha,\alpha\rangle_\kappa^{1/2}\langle\beta,\beta\rangle_\kappa^{1/2}$ would give both $B\langle\alpha,\alpha\rangle_\kappa^{1/2} \ge A\langle\beta,\beta\rangle_\kappa^{1/2}$ and $B\langle\alpha,\alpha\rangle_\kappa^{1/2} < A\langle\beta,\beta\rangle_\kappa^{1/2}$.
+
+## Remarks
+
+- "The invasion rate satisfies I(α, β) ≤ β · (µ − Σβ/2)." (Section 3, Corollary 3.3)
 
 ## Depends on
 
