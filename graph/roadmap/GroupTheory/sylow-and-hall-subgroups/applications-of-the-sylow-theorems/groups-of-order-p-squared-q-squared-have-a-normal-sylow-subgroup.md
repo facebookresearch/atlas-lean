@@ -23,10 +23,6 @@ Let $p < q$ be primes and $G$ a group of order $p^2 q^2$.
 - [Sylow p-subgroups are conjugate](../sylow-theorems/sylow-subgroups-are-conjugate.md), since the central $3$-subgroup $K$ then lies in every Sylow $3$-subgroup
 - [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md), for elements of order $2$, and McKay's proof of it, which shows that the number of $g \in G$ with $g^2 = 1$ is even (a fact that has no page yet), in the final count of elements of orders $1$, $2$, $3$, $6$ and $9$ that gives the contradiction
 
-## Remarks
-
-The source's claims beyond the statement above. "The size 36 is a genuine exception: here $q = 3$ and $\mathbf{Z}/(3) \times A_4$ has $n_3 = 4$." (Conrad, after Theorem 5.15, p. 10.)
-
 ## Sources
 
 - K. Conrad, *Consequences of the Sylow theorems*, expository note, PDF of 8 November 2026, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sylowapp.pdf>, Theorem 5.15, p. 10, with its proof on pp. 10–11.

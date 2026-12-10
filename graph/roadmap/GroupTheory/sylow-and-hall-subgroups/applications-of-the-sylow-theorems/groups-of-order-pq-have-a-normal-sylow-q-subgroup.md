@@ -15,7 +15,7 @@ Let $p < q$ be primes and $G$ a group of order $pq$. Then $G$ has a normal Sylow
 
 ## Remarks
 
-The source's claims beyond the statement above. "Hence, $G$ cannot be simple." (Judson, Section 15.2, first theorem of the section.) Judson's theorem also states that $G$ is cyclic when $q \not\equiv 1 \pmod p$, which is [A group of order pq with p not dividing q − 1 is cyclic](groups-of-order-pq-with-p-not-dividing-q-minus-one-are-cyclic.md).
+See also [A group of order pq with p not dividing q − 1 is cyclic](groups-of-order-pq-with-p-not-dividing-q-minus-one-are-cyclic.md).
 
 ## Sources
 
