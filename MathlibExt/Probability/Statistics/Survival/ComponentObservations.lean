@@ -147,6 +147,22 @@ theorem ofSubjects_cumulativeIncidence_eq_zero_of_all_censored
   intro j _
   exact ofSubjects_cifIncrement_eq_zero_of_all_censored time htime group cause h j c
 
+/-- For subjects grouped by `group` at strictly increasing observation times `time`, if every
+subject has `cause i = none`, then the Kaplan–Meier factor equals `1` at each observation
+index `l`. -/
+private theorem ofSubjects_kmFactor_eq_one_of_all_censored {n k r : ℕ}
+    (time : Fin k → ℝ) (htime : StrictMono time)
+    (group : Fin n → Fin k) (cause : Fin n → Option (Fin r))
+    (h : ∀ i, cause i = none) (l : Fin k) :
+    (ofSubjects time htime group cause).toCensoredData.kmFactor l = 1 := by
+  have htot : (ofSubjects time htime group cause).totalEvents l = 0 := by
+    simp only [CompetingRiskData.totalEvents]
+    apply Finset.sum_eq_zero
+    intro c _
+    exact ofSubjects_events_eq_zero_of_all_censored time htime group cause h l c
+  simp only [CompetingRiskData.toCensoredData, CensoredData.kmFactor, htot,
+    Nat.cast_zero, zero_div, sub_zero]
+
 /-- An all-censored table has overall survival `1` before every
 observation time. -/
 theorem ofSubjects_survivalBefore_eq_one_of_all_censored {n k r : ℕ}
@@ -154,21 +170,10 @@ theorem ofSubjects_survivalBefore_eq_one_of_all_censored {n k r : ℕ}
     (group : Fin n → Fin k) (cause : Fin n → Option (Fin r))
     (h : ∀ i, cause i = none) (j : Fin k) :
     (ofSubjects time htime group cause).survivalBefore j = 1 := by
-  have htot : ∀ l : Fin k, (ofSubjects time htime group cause).totalEvents l = 0 := by
-    intro l
-    simp only [CompetingRiskData.totalEvents]
-    apply Finset.sum_eq_zero
-    intro c _
-    exact ofSubjects_events_eq_zero_of_all_censored time htime group cause h l c
-  have hfac : ∀ l : Fin k,
-      (ofSubjects time htime group cause).toCensoredData.kmFactor l = 1 := by
-    intro l
-    simp only [CompetingRiskData.toCensoredData, CensoredData.kmFactor, htot l,
-      Nat.cast_zero, zero_div, sub_zero]
   simp only [CompetingRiskData.survivalBefore]
   apply Finset.prod_eq_one
   intro l _
-  exact hfac l
+  exact ofSubjects_kmFactor_eq_one_of_all_censored time htime group cause h l
 
 /-- An all-censored table keeps all Kaplan–Meier mass in the
 tail. -/
@@ -177,21 +182,10 @@ theorem ofSubjects_kmTail_eq_one_of_all_censored {n k r : ℕ}
     (group : Fin n → Fin k) (cause : Fin n → Option (Fin r))
     (h : ∀ i, cause i = none) :
     (ofSubjects time htime group cause).toCensoredData.kmTail = 1 := by
-  have htot : ∀ l : Fin k, (ofSubjects time htime group cause).totalEvents l = 0 := by
-    intro l
-    simp only [CompetingRiskData.totalEvents]
-    apply Finset.sum_eq_zero
-    intro c _
-    exact ofSubjects_events_eq_zero_of_all_censored time htime group cause h l c
-  have hfac : ∀ l : Fin k,
-      (ofSubjects time htime group cause).toCensoredData.kmFactor l = 1 := by
-    intro l
-    simp only [CompetingRiskData.toCensoredData, CensoredData.kmFactor, htot l,
-      Nat.cast_zero, zero_div, sub_zero]
   simp only [CensoredData.kmTail]
   apply Finset.prod_eq_one
   intro l _
-  exact hfac l
+  exact ofSubjects_kmFactor_eq_one_of_all_censored time htime group cause h l
 
 end CompetingRiskData
 
