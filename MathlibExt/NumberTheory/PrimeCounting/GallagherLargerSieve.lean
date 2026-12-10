@@ -73,14 +73,14 @@ private lemma collision_weight_le {a b N : ℕ} (S : Finset ℕ) (hab : a < b) (
     _ ≤ _ := Real.log_le_log (by exact_mod_cast Nat.sub_pos_of_lt hab)
       (by exact_mod_cast (Nat.sub_le b a).trans hb)
 
-/-- **Gallagher's larger sieve.** Suppose $A\subseteq\{1,\ldots,N\}$ with $N\ge1$, and for
- each prime power $q$ in a finite set $S$, at most $\nu(q)\ge1$ residue classes modulo $q$
- meet $A$. Write $\Lambda$ for the von Mangoldt function. If
- $D=\sum_{q\in S}\Lambda(q)/\nu(q)-\log N>0$, then
- $|A|\le(\sum_{q\in S}\Lambda(q)-\log N)/D$.
+/-- **Gallagher's larger sieve.** Let $N$ be a positive integer, let $A\subseteq\{1,\ldots,N\}$
+(possibly empty), and let $S$ be a finite set of prime powers. Let $\nu:\mathbb N\to\mathbb N$.
+For every $q\in S$, suppose $\nu(q)\ge1$ and $A$ meets at most $\nu(q)$ residue classes modulo $q$.
+Write $\Lambda$ for the von Mangoldt function. If
+$D=\sum_{q\in S}\Lambda(q)/\nu(q)-\log N>0$, then
+$|A|\le(\sum_{q\in S}\Lambda(q)-\log N)/D$.
 
- The hypotheses $N\ge1$ and that every $q\in S$ is a prime power follow the source; the proof
- uses neither, since $A$ is empty when $N=0$ and $\Lambda$ vanishes off prime powers.
+The restrictions on $N$ and $S$ are retained to match the source; the proof does not need them.
 
  Source: Croot–Elsholtz, *On variants of the larger sieve*, Theorem 2 (the printed statement
  has $\nu(p)$; the proof uses $\nu(q)$). -/
