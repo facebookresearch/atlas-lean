@@ -56,6 +56,15 @@ private lemma diagonal_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : P q q ≠ 0 := by
   · simpa only [norm_mul, norm_neg, norm_pow] using
       (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left ‖q‖
 
+/-- For `‖x‖ < 1`, splitting by parity gives `(x; x)_∞ = (x; x²)_∞ (x²; x²)_∞`. -/
+private lemma diag_split_two {x : ℂ} (hx : ‖x‖ < 1) : P x x = P x (x ^ 2) * P (x ^ 2) (x ^ 2) := by
+  simpa [Fin.prod_univ_two, pow_two] using qPochhammerInfRaw_split x x hx 2
+
+/-- For `‖x‖ < 1`, splitting modulo three gives `(x; x)_∞ = (x; x³)_∞ (x²; x³)_∞ (x³; x³)_∞`. -/
+private lemma diag_split_three {x : ℂ} (hx : ‖x‖ < 1) :
+    P x x = P x (x ^ 3) * P (x ^ 2) (x ^ 3) * P (x ^ 3) (x ^ 3) := by
+  simpa [Fin.prod_univ_three, pow_succ', mul_assoc] using qPochhammerInfRaw_split x x hx 3
+
 end ramanujanTheta_one_two
 
 open ramanujanTheta_one_two in
@@ -80,19 +89,6 @@ public theorem ramanujanTheta_one_two {q : ℂ} (hq : ‖q‖ < 1) :
     have he : (-q ^ 3) * (-q ^ 3) = q ^ 6 := by rw [neg_mul_neg, ← sq, h₆]
     have h₆' : ‖q ^ 6‖ < 1 := norm_pow_lt_one hq (by decide)
     rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (he ▸ h₆'), he, neg_neg]
-  have hsplit₂ : P q q = P q (q ^ 2) * P (q ^ 2) (q ^ 2) := by
-    simpa [Fin.prod_univ_two, pow_two] using qPochhammerInfRaw_split q q hq 2
-  have hsplit₃ : P q q = P q (q ^ 3) * P (q ^ 2) (q ^ 3) * P (q ^ 3) (q ^ 3) := by
-    simpa [Fin.prod_univ_three, pow_succ', mul_assoc] using qPochhammerInfRaw_split q q hq 3
-  have hsplit₂₃ : P (q ^ 2) (q ^ 2) =
-      P (q ^ 2) (q ^ 6) * P (q ^ 4) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
-    have h := qPochhammerInfRaw_split (q ^ 2) (q ^ 2) h₂ 3
-    simp only [← pow_succ'] at h
-    simpa [Fin.prod_univ_three, ← pow_mul, mul_assoc] using h
-  have hsplit₃₂ : P (q ^ 3) (q ^ 3) = P (q ^ 3) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
-    have h := qPochhammerInfRaw_split (q ^ 3) (q ^ 3) h₃ 2
-    simp only [← pow_succ'] at h
-    simpa [Fin.prod_univ_two, h₆] using h
   have hpair₁ : P q (q ^ 3) * P (-q) (q ^ 3) = P (q ^ 2) (q ^ 6) := by
     simpa only [h₆] using pair_product q (q ^ 3) h₃
   have hpair₂ : P (q ^ 2) (q ^ 3) * P (-q ^ 2) (q ^ 3) = P (q ^ 4) (q ^ 6) := by
@@ -104,11 +100,12 @@ public theorem ramanujanTheta_one_two {q : ℂ} (hq : ‖q‖ < 1) :
   calc
     _ = P (q ^ 3) (q ^ 3) ^ 2 * P q (q ^ 2) *
         ((P q (q ^ 3) * P (-q) (q ^ 3)) * (P (q ^ 2) (q ^ 3) * P (-q ^ 2) (q ^ 3))) := by
-      rw [hsplit₃]
+      rw [diag_split_three hq]
       ring
     _ = (P (q ^ 3) (q ^ 6) ^ 2 * P (q ^ 6) (q ^ 6)) * (P q (q ^ 2) * P (q ^ 2) (q ^ 2)) := by
-      rw [hpair₁, hpair₂, hsplit₃₂, hsplit₂₃]
+      rw [hpair₁, hpair₂, diag_split_two h₃, diag_split_three h₂]
+      simp only [← pow_mul]
       ring
-    _ = _ := by rw [hsplit₂]; ring
+    _ = _ := by rw [diag_split_two hq]; ring
 
 end MetaMathlibExt

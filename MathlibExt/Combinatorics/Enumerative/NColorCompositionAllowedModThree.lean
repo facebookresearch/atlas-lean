@@ -127,6 +127,13 @@ private def runsWordEquiv {d : ℕ} (hd : Token d) (n : ℕ) :
   left_inv r := Subtype.ext (congrArg Prod.snd (splitRuns_encodeRuns d _ r.property.1))
   right_inv w := Subtype.ext (encodeRuns_splitRuns d _ w.property.2.1)
 
+/-- Mapping `e` and then `d` over `l` equals mapping `h`, provided `d (e a) = h a` for every
+`a ∈ l`. -/
+private theorem map_map_of_forall {α β γ : Type} {l : List α} {e : α → β} {d : β → γ}
+    {h : α → γ} (H : ∀ a ∈ l, d (e a) = h a) : (l.map e).map d = l.map h := by
+  rw [List.map_map]
+  exact List.map_congr_left H
+
 private def mapParts {α β : Type} {P : α → Prop} {Q : β → Prop} {f : α → ℕ} {g : β → ℕ}
     {n : ℕ} (encode : α → β) (hvalid : ∀ p, P p → Q (encode p))
     (hweight : ∀ p, P p → g (encode p) = f p) (l : Parts P f n) : Parts Q g n :=
@@ -134,10 +141,7 @@ private def mapParts {α β : Type} {P : α → Prop} {Q : β → Prop} {f : α 
     intro b hb
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hb
     exact hvalid a (l.property.1 a ha), by
-    rw [List.map_map]
-    have hm : l.val.map (g ∘ encode) = l.val.map f :=
-      List.map_congr_left (fun a ha => hweight a (l.property.1 a ha))
-    rw [hm]
+    rw [map_map_of_forall (h := f) fun a ha => hweight a (l.property.1 a ha)]
     exact l.property.2⟩
 
 -- A weight-preserving bijection of parts lifts to lists of any fixed total weight.
@@ -150,18 +154,10 @@ private def partsCongr {α β : Type} {P : α → Prop} {Q : β → Prop} {f : �
   toFun := mapParts encode hencode hweight
   invFun := mapParts decode hdecode (fun b hb => by
     rw [← hweight (decode b) (hdecode b hb), hright b hb])
-  left_inv l := by
-    apply Subtype.ext
-    change (l.val.map encode).map decode = l.val
-    rw [List.map_map]
-    simpa using (List.map_congr_left fun a ha => hleft a (l.property.1 a ha) :
-      l.val.map (decode ∘ encode) = l.val.map id)
-  right_inv l := by
-    apply Subtype.ext
-    change (l.val.map decode).map encode = l.val
-    rw [List.map_map]
-    simpa using (List.map_congr_left fun b hb => hright b (l.property.1 b hb) :
-      l.val.map (encode ∘ decode) = l.val.map id)
+  left_inv l := Subtype.ext <|
+    (map_map_of_forall (h := id) fun a ha => hleft a (l.property.1 a ha)).trans (List.map_id _)
+  right_inv l := Subtype.ext <|
+    (map_map_of_forall (h := id) fun b hb => hright b (l.property.1 b hb)).trans (List.map_id _)
 
 private abbrev ValidColor (p : ℕ × ℕ) : Prop := 1 ≤ p.2 ∧ p.2 ≤ p.1 ∧ (p.2 = 2 ∨ p.2 = 3)
 

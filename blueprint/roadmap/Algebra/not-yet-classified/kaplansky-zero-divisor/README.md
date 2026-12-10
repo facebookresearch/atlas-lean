@@ -1,4 +1,4 @@
 # Kaplansky Zero Divisor
 
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Negation of Kaplansky's zero divisor conjecture](conjecture-refuted.md)

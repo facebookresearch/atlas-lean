@@ -96,6 +96,42 @@ theorem REPred.or {p q : α → Prop} (hp : REPred p) (hq : REPred q) :
   exact ⟨fun h ↦ h.imp (fun ⟨h, _⟩ ↦ h) (fun ⟨h, _⟩ ↦ h),
     fun h ↦ h.imp (fun h ↦ ⟨h, trivial⟩) (fun h ↦ ⟨h, trivial⟩)⟩
 
+/-- Let $\alpha$ and $\beta$ be types with primitive recursive encodings into $\mathbb{N}$. If $R$
+is recursively enumerable as a predicate on pairs $(a, b)$, then there is a code whose
+step-bounded evaluation `evaln k` on the encoding of $(a, b)$ has a halting test that is primitive
+recursive in $((a, k), b)$, and $R(a, b)$ holds exactly when this evaluation halts for some step
+bound $k$. -/
+private theorem exists_code_evaln_isSome {β : Type*} [Primcodable β] {R : α → β → Prop}
+    (hR : REPred fun p : α × β ↦ R p.1 p.2) :
+    ∃ code : Nat.Partrec.Code,
+      Primrec₂ (fun (q : α × ℕ) (b : β) ↦
+        (Nat.Partrec.Code.evaln q.2 code (Encodable.encode (q.1, b))).isSome) ∧
+      ∀ a b, R a b ↔ ∃ k, (Nat.Partrec.Code.evaln k code (Encodable.encode (a, b))).isSome := by
+  obtain ⟨code, hcode⟩ := Nat.Partrec.Code.exists_code.1 hR
+  refine ⟨code, ?_, fun a b ↦ ?_⟩
+  · exact Primrec.option_isSome.comp (Nat.Partrec.Code.primrec_evaln.comp (Primrec.pair
+      (Primrec.pair (Primrec.snd.comp Primrec.fst) (Primrec.const code))
+      (Primrec.encode.comp (Primrec.pair (Primrec.fst.comp Primrec.fst) Primrec.snd))))
+  · have hdom : (Nat.Partrec.Code.eval code (Encodable.encode (a, b))).Dom ↔ R a b := by
+      rw [hcode]
+      simp only [Encodable.encodek, Part.coe_some, Part.bind_some, Part.map_Dom]
+      exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, trivial⟩⟩
+    rw [← hdom, Nat.Partrec.Code.eval_eq_rfindOpt, Nat.rfindOpt_dom]
+    exact exists_congr fun _ ↦ Option.isSome_iff_exists.symm
+
+/-- Let $\alpha$ be a type with a primitive recursive encoding into $\mathbb{N}$. If $D$ is a
+computable Boolean-valued function of $a \in \alpha$ and $k \in \mathbb{N}$, then
+the predicate $a \mapsto \exists k,\ D(a, k) = \mathrm{true}$ is recursively enumerable: it is the
+domain of the unbounded search for such a $k$. -/
+private theorem rePred_exists_eq_true {D : α → ℕ → Bool} (hD : Computable₂ D) :
+    REPred fun a ↦ ∃ k, D a k = true := by
+  have hp : Partrec fun a ↦ Nat.rfind fun k ↦ Part.some (D a k) :=
+    Partrec.rfind hD.partrec₂
+  refine hp.dom_re.of_eq fun a ↦ ?_
+  refine Nat.rfind_dom.trans ?_
+  simp only [Part.mem_some_iff, Part.some_dom, implies_true, and_true]
+  exact ⟨fun ⟨k, hk⟩ ↦ ⟨k, hk.symm⟩, fun ⟨k, hk⟩ ↦ ⟨k, hk.symm⟩⟩
+
 /-- **Bounded existential quantification preserves recursive enumerability.** Let $\alpha$ and
 $\beta$ be types with primitive recursive encodings into $\mathbb{N}$, let $R$ be a relation
 between $\alpha$ and $\beta$ that is recursively enumerable as a predicate on pairs $(a, b)$, and
@@ -108,43 +144,13 @@ semi-decision procedure for $R$ halts on $(a, b)$ for some $b$ in $c(a)$. -/
 theorem REPred.exists_mem {β : Type*} [Primcodable β] {R : α → β → Prop}
     (hR : REPred fun p : α × β ↦ R p.1 p.2) {c : α → List β} (hc : Primrec c) :
     REPred fun a ↦ ∃ b ∈ c a, R a b := by
-  obtain ⟨code, hcode⟩ := Nat.Partrec.Code.exists_code.1 hR
-  have hdom : ∀ a b, (Nat.Partrec.Code.eval code (Encodable.encode (a, b))).Dom ↔ R a b := by
-    intro a b
-    rw [hcode]
-    simp only [Encodable.encodek, Part.coe_some, Part.bind_some, Part.map_Dom]
-    exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, trivial⟩⟩
-  let D : α → ℕ → Bool := fun a k ↦ (c a).any fun b ↦
-    (Nat.Partrec.Code.evaln k code (Encodable.encode (a, b))).isSome
-  have hD : Primrec₂ D := by
-    have hg : Primrec fun q : (α × ℕ) × β ↦
-        (Nat.Partrec.Code.evaln q.1.2 code (Encodable.encode (q.1.1, q.2))).isSome :=
-      Primrec.option_isSome.comp (Nat.Partrec.Code.primrec_evaln.comp (Primrec.pair
-        (Primrec.pair (Primrec.snd.comp Primrec.fst) (Primrec.const code))
-        (Primrec.encode.comp (Primrec.pair (Primrec.fst.comp Primrec.fst) Primrec.snd))))
-    refine (Primrec.list_foldr (hc.comp Primrec.fst) (Primrec.const false)
-      (Primrec.or.comp (hg.comp (Primrec.pair Primrec.fst (Primrec.fst.comp Primrec.snd)))
-        (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun q ↦ ?_
-    obtain ⟨a, k⟩ := q
-    simp only [D]
-    induction c a with
-    | nil => rfl
-    | cons b l ih => simp only [List.foldr_cons, List.any_cons, ih]
-  have hp : Partrec fun a ↦ Nat.rfind fun k ↦ Part.some (D a k) :=
-    Partrec.rfind hD.to_comp.partrec₂
-  refine hp.dom_re.of_eq fun a ↦ ?_
-  refine Nat.rfind_dom.trans ?_
-  simp only [Part.mem_some_iff, Part.some_dom, implies_true, and_true]
-  constructor
-  · rintro ⟨k, hk⟩
-    obtain ⟨b, hb, hsome⟩ := List.any_eq_true.mp hk.symm
-    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp hsome
-    exact ⟨b, hb, (hdom a b).mp
-      (Part.dom_iff_mem.mpr ⟨x, Nat.Partrec.Code.evaln_complete.mpr ⟨k, hx⟩⟩)⟩
-  · rintro ⟨b, hb, hRab⟩
-    obtain ⟨x, hx⟩ := Part.dom_iff_mem.mp ((hdom a b).mpr hRab)
-    obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp hx
-    exact ⟨k, (List.any_eq_true.mpr ⟨b, hb, Option.isSome_iff_exists.mpr ⟨x, hk⟩⟩).symm⟩
+  obtain ⟨code, hg, hiff⟩ := exists_code_evaln_isSome hR
+  have hD : Primrec₂ fun a k ↦ (c a).any fun b ↦
+      (Nat.Partrec.Code.evaln k code (Encodable.encode (a, b))).isSome :=
+    Primrec.list_any (hc.comp Primrec.fst) hg
+  refine (rePred_exists_eq_true hD.to_comp).of_eq fun a ↦ ?_
+  simp only [List.any_eq_true, hiff]
+  exact ⟨fun ⟨k, b, hb, hk⟩ ↦ ⟨b, hb, k, hk⟩, fun ⟨b, hb, k, hk⟩ ↦ ⟨k, b, hb, hk⟩⟩
 
 /-- **Bounded universal quantification preserves recursive enumerability.** Let $\alpha$ and
 $\beta$ be types with primitive recursive encodings into $\mathbb{N}$, let $R$ be a relation
@@ -159,46 +165,19 @@ for $R$ halts on $(a, b)$ for every $b$ in $c(a)$; the step-bounded simulation i
 theorem REPred.forall_mem {β : Type*} [Primcodable β] {R : α → β → Prop}
     (hR : REPred fun p : α × β ↦ R p.1 p.2) {c : α → List β} (hc : Primrec c) :
     REPred fun a ↦ ∀ b ∈ c a, R a b := by
-  obtain ⟨code, hcode⟩ := Nat.Partrec.Code.exists_code.1 hR
-  have hdom : ∀ a b, (Nat.Partrec.Code.eval code (Encodable.encode (a, b))).Dom ↔ R a b := by
-    intro a b
-    rw [hcode]
-    simp only [Encodable.encodek, Part.coe_some, Part.bind_some, Part.map_Dom]
-    exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, trivial⟩⟩
-  let D : α → ℕ → Bool := fun a k ↦ (c a).all fun b ↦
-    (Nat.Partrec.Code.evaln k code (Encodable.encode (a, b))).isSome
-  have hD : Primrec₂ D := by
-    have hg : Primrec fun q : (α × ℕ) × β ↦
-        (Nat.Partrec.Code.evaln q.1.2 code (Encodable.encode (q.1.1, q.2))).isSome :=
-      Primrec.option_isSome.comp (Nat.Partrec.Code.primrec_evaln.comp (Primrec.pair
-        (Primrec.pair (Primrec.snd.comp Primrec.fst) (Primrec.const code))
-        (Primrec.encode.comp (Primrec.pair (Primrec.fst.comp Primrec.fst) Primrec.snd))))
-    refine (Primrec.list_foldr (hc.comp Primrec.fst) (Primrec.const true)
-      (Primrec.and.comp (hg.comp (Primrec.pair Primrec.fst (Primrec.fst.comp Primrec.snd)))
-        (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun q ↦ ?_
-    obtain ⟨a, k⟩ := q
-    simp only [D]
-    induction c a with
-    | nil => rfl
-    | cons b l ih => simp only [List.foldr_cons, List.all_cons, ih]
-  have hp : Partrec fun a ↦ Nat.rfind fun k ↦ Part.some (D a k) :=
-    Partrec.rfind hD.to_comp.partrec₂
-  refine hp.dom_re.of_eq fun a ↦ ?_
-  refine Nat.rfind_dom.trans ?_
-  simp only [Part.mem_some_iff, Part.some_dom, implies_true, and_true]
+  obtain ⟨code, hg, hiff⟩ := exists_code_evaln_isSome hR
+  have hD : Primrec₂ fun a k ↦ (c a).all fun b ↦
+      (Nat.Partrec.Code.evaln k code (Encodable.encode (a, b))).isSome :=
+    Primrec.list_all (hc.comp Primrec.fst) hg
+  refine (rePred_exists_eq_true hD.to_comp).of_eq fun a ↦ ?_
+  simp only [List.all_eq_true]
   constructor
   · rintro ⟨k, hk⟩ b hb
-    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp (List.all_eq_true.mp hk.symm b hb)
-    exact (hdom a b).mp (Part.dom_iff_mem.mpr ⟨x, Nat.Partrec.Code.evaln_complete.mpr ⟨k, hx⟩⟩)
+    exact (hiff a b).mpr ⟨k, hk b hb⟩
   · intro hall
     -- a step bound for each candidate, then their maximum
-    have hk : ∀ b ∈ c a, ∃ k, (Nat.Partrec.Code.evaln k code (Encodable.encode (a, b))).isSome :=
-      fun b hb ↦ by
-        obtain ⟨x, hx⟩ := Part.dom_iff_mem.mp ((hdom a b).mpr (hall b hb))
-        obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp hx
-        exact ⟨k, Option.isSome_iff_exists.mpr ⟨x, hk⟩⟩
-    choose! kb hkb using hk
-    refine ⟨((c a).map kb).foldr max 0, (List.all_eq_true.mpr fun b hb ↦ ?_).symm⟩
+    choose! kb hkb using fun b hb ↦ (hiff a b).mp (hall b hb)
+    refine ⟨((c a).map kb).foldr max 0, fun b hb ↦ ?_⟩
     obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp (hkb b hb)
     refine Option.isSome_iff_exists.mpr ⟨x, Nat.Partrec.Code.evaln_mono ?_ hx⟩
     exact List.le_max_of_le' 0 (List.mem_map_of_mem hb) le_rfl
@@ -264,14 +243,7 @@ step-bounded simulation of the semi-decision procedure for $R$. -/
 theorem REPred.exists_partrec_choose {β : Type*} [Primcodable β] {R : α → β → Prop}
     (hR : REPred fun p : α × β ↦ R p.1 p.2) :
     ∃ g : α →. β, Partrec g ∧ (∀ a b, b ∈ g a → R a b) ∧ ∀ a, (∃ b, R a b) → (g a).Dom := by
-  have hG : Partrec fun n : ℕ ↦ (Part.ofOption (Encodable.decode₂ (α × β) n)).bind fun p ↦
-      (Part.assert (R p.1 p.2) fun _ ↦ Part.some ()).map fun _ ↦ (0 : ℕ) :=
-    Partrec.bind (Computable.ofOption Primrec.decode₂.to_comp)
-      ((hR.comp Computable.snd).map (Computable.const 0).to₂)
-  obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.1 (Partrec.nat_iff.1 hG)
-  have hspec : ∀ p : α × β, (c.eval (Encodable.encode p)).Dom ↔ R p.1 p.2 := fun p ↦ by
-    rw [hc]
-    simp [Part.assert]
+  obtain ⟨c, hg, hiff⟩ := exists_code_evaln_isSome hR
   let test : α → ℕ → Bool := fun a m ↦
     ((Encodable.decode (α := β) m.unpair.1).map fun b ↦
       (Nat.Partrec.Code.evaln m.unpair.2 c (Encodable.encode (a, b))).isSome).getD false
@@ -279,11 +251,9 @@ theorem REPred.exists_partrec_choose {β : Type*} [Primcodable β] {R : α → �
     Primrec.option_getD.comp
       (Primrec.option_map (Primrec.decode.comp (Primrec.fst.comp (Primrec.unpair.comp
         Primrec.snd)))
-        (Primrec.option_isSome.comp (Nat.Partrec.Code.primrec_evaln.comp (Primrec.pair
-          (Primrec.pair (Primrec.snd.comp (Primrec.unpair.comp (Primrec.snd.comp Primrec.fst)))
-            (Primrec.const c))
-          (Primrec.encode.comp (Primrec.pair (Primrec.fst.comp Primrec.fst)
-            Primrec.snd))))).to₂)
+        (hg.comp (Primrec.pair (Primrec.fst.comp Primrec.fst)
+          (Primrec.snd.comp (Primrec.unpair.comp (Primrec.snd.comp Primrec.fst))))
+          Primrec.snd).to₂)
       (Primrec.const false)
   -- a found index decodes to a witness
   have hfound : ∀ a m, test a m = true → ∃ b, Encodable.decode (α := β) m.unpair.1 = some b ∧
@@ -294,9 +264,7 @@ theorem REPred.exists_partrec_choose {β : Type*} [Primcodable β] {R : α → �
     | none => simp [hb] at hm
     | some b =>
       simp only [hb, Option.map_some, Option.getD_some] at hm
-      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hm
-      exact ⟨b, rfl, (hspec (a, b)).mp
-        (Part.dom_iff_mem.mpr ⟨v, Nat.Partrec.Code.evaln_sound hv⟩)⟩
+      exact ⟨b, rfl, (hiff a b).mpr ⟨m.unpair.2, hm⟩⟩
   refine ⟨fun a ↦ (Nat.rfind fun m ↦ Part.some (test a m)).bind fun m ↦
       Part.ofOption (Encodable.decode (α := β) m.unpair.1),
     Partrec.bind (Partrec.rfind htest.to_comp.partrec₂)
@@ -308,11 +276,10 @@ theorem REPred.exists_partrec_choose {β : Type*} [Primcodable β] {R : α → �
     obtain ⟨b', hb', hR'⟩ := hfound a m hspec'.symm
     rw [hb', Part.mem_ofOption, Option.mem_def, Option.some_inj] at hbm
     exact hbm ▸ hR'
-  · obtain ⟨v, hv⟩ := Part.dom_iff_mem.mp ((hspec (a, b)).mpr hb)
-    obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp hv
+  · obtain ⟨k, hk⟩ := (hiff a b).mp hb
     have htrue : test a (Nat.pair (Encodable.encode b) k) = true := by
       simp only [test, Nat.unpair_pair, Encodable.encodek, Option.map_some, Option.getD_some]
-      exact Option.isSome_iff_exists.mpr ⟨v, hk⟩
+      exact hk
     have hd : (Nat.rfind fun m ↦ Part.some (test a m)).Dom :=
       Nat.rfind_dom.mpr ⟨_, by simpa using htrue, fun _ ↦ trivial⟩
     have hm := Part.get_mem hd

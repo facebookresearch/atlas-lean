@@ -17,18 +17,7 @@ For $\sigma \in \{-1, 1\}^V$ let $H^{\mathrm{Is}}(\sigma) = -J \sum_{\{x, y\} \i
     $$
 
 2. Let the grand-canonical lattice-gas measure give $n$ the probability $\Xi^{-1}\exp\big(\beta\varepsilon\sum_{\{x,y\}\in E}n_xn_y + \beta\mu\sum_xn_x\big)$, and the Ising Gibbs measure give $\sigma$ the probability $e^{-\beta H^{\mathrm{Is}}(\sigma)}/Z^{\mathrm{Is}}$, with the couplings of part 1. Under the bijection $n_x = (1 + \sigma_x)/2$ the first measure is the image of the second, so $\langle n_x \rangle = (1 + \langle \sigma_x \rangle)/2$ and $\langle n_x n_y \rangle - \langle n_x \rangle \langle n_y \rangle = \tfrac14 \big( \langle \sigma_x \sigma_y \rangle - \langle \sigma_x \rangle \langle \sigma_y \rangle \big)$.
-3. If $G$ is $q$-regular, the field is uniform, $h = \mu/2 + q\varepsilon/4$, and it vanishes exactly at $\mu = -q\varepsilon/2$. The pressure $p = (\beta|V|)^{-1}\ln\Xi$ and the density $\rho = |V|^{-1}\sum_x \langle n_x \rangle$ are $p = \varepsilon q / 8 + \mu/2 + (\beta |V|)^{-1} \ln Z^{\mathrm{Is}}$ and $\rho = (1 + m)/2$, with $m$ the Ising magnetization per site.
-
-For an attractive gas, $\varepsilon > 0$, the coupling $J$ is ferromagnetic, the line $\mu = -q\varepsilon/2$ is the particle–hole symmetric line, and a jump of the magnetization across zero field below the Curie temperature becomes, in the infinite-volume limit, a jump of density from gas to liquid: the liquid–gas coexistence curve.
-
-## Expansion
-
-Substitute $n_x n_y = \tfrac14 (1 + \sigma_x + \sigma_y + \sigma_x \sigma_y)$ and $n_x = \tfrac12 (1 + \sigma_x)$; the sum over edges of $\sigma_x + \sigma_y$ equals $\sum_x d_x \sigma_x$. This gives, term by term, $\beta \varepsilon \sum_E n_x n_y + \beta \mu \sum_V n_x = \beta C - \beta H^{\mathrm{Is}}(\sigma)$, which is part 1, and the equality of Boltzmann weights gives part 2. Part 3 is part 1 with $d_x = q$, $|E| = q|V|/2$. Arovas (Sec. 7.2) writes the same substitution $\sigma = 2n - 1$ for a general pair potential $V$, with couplings $-V/4$ and field $\tfrac12 k_BT\ln\xi - \tfrac14\sum' V$; nearest-neighbour $V = -\varepsilon$ and $\xi = e^{\beta\mu}$ (the momentum factor absorbed into $\mu$) give the couplings of part 1. The thermodynamic consequences need the infinite-volume theory of the Ising model, for instance [the Curie–Weiss magnet](curie-weiss-mean-field-magnet.md) in mean field or the exact two-dimensional results of the graph's statistical mechanics.
-
-Statement prerequisites:
-
-- [Ising Hamiltonian on a finite graph](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): on a $q$-regular graph with $\varepsilon \neq 0$, $H^{\mathrm{Is}} = J\,H$ with $J = \varepsilon/4$ and $H$ that unit-coupling Hamiltonian in the uniform field $h/J$, where $h = \mu/2 + q\varepsilon/4$
-- [Ising partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): in that case $Z^{\mathrm{Is}}$ is that partition function with $\beta$ replaced by $\beta J$ and the field by $h/J$
+3. If $G$ is $q$-regular, the field is uniform, $h = \mu/2 + q\varepsilon/4$, and it vanishes exactly at $\mu = -q\varepsilon/2$. The pressure $p = (\beta|V|)^{-1}\ln\Xi$ and the density $\rho = |V|^{-1}\sum_x \langle n_x \rangle$ are $p = \varepsilon q / 8 + \mu/2 + (\beta |V|)^{-1} \ln Z^{\mathrm{Is}}$ and $\rho = (1 + m)/2$, with $m$ the Ising magnetization per site. If moreover $\varepsilon \neq 0$, then $H^{\mathrm{Is}} = J\,H$, where $H$ is the [Ising Hamiltonian on a finite graph](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md) in the uniform field $h/J$, and $Z^{\mathrm{Is}}$ is the [Ising partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md) at inverse temperature $\beta J$ in the field $h/J$, so that $\Xi$ is $e^{\beta C}$ times that partition function.
 
 ## Sources
 
