@@ -1,8 +1,8 @@
 # Power of a point
 
-Let $s$ be a sphere with centre $c$ and radius $r$ in a Euclidean affine space $P$ over a real inner product space,
-of any dimension. The power of a point $p \in P$ with respect to $s$ is the real number
-$\Pi_s(p) = |pc|^2 - r^2$, where $|pc|$ is the distance from $p$ to $c$.
+Let $s$ be a sphere with centre $c$ and radius $r \in \mathbb R$ (possibly zero or negative) in a Euclidean affine
+space $P$ over a real inner product space, of any dimension. The power of a point $p \in P$ with respect to $s$ is the
+real number $\Pi_s(p) = |pc|^2 - r^2$, where $|pc|$ is the distance from $p$ to $c$.
 
 ## Idea
 
