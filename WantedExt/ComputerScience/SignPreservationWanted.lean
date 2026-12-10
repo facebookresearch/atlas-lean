@@ -73,6 +73,17 @@ noncomputable instance (n s : ℕ) (original : Bool) :
   unfold LabelerStrategy
   exact Fintype.ofFinite _
 
+-- Appending a round to a history with budget left uses one round of the remaining budget.
+theorem append_length_add_le {n s k : ℕ} (h : List (Round n)) (r : Round n)
+    (hk : h.length + (k + 1) ≤ s) : (h ++ [r]).length + k ≤ s := by
+  rw [List.length_append, List.length_singleton, Nat.add_assoc, Nat.add_comm 1 k]
+  exact hk
+
+-- Appending a round to a history with budget left keeps it within the round limit.
+theorem append_length_le {n s k : ℕ} (h : List (Round n)) (r : Round n)
+    (hk : h.length + (k + 1) ≤ s) : (h ++ [r]).length ≤ s :=
+  Nat.le_trans (Nat.le_add_right _ k) (append_length_add_le h r hk)
+
 /-- Play sequentially until the pointer stops or the remaining round budget is exhausted. -/
 def play {n s : ℕ} {original : Bool}
     (p : PointerStrategy n s original) (l : LabelerStrategy n s original) :
@@ -83,18 +94,13 @@ def play {n s : ℕ} {original : Bool}
     | none => h
     | some j =>
       let r : Round n := ⟨j, (l.val h j).1, (l.val h j).2⟩
-      let h' : History n s := ⟨h.val ++ [r], by
-        simp only [List.length_append, List.length_singleton]
-        omega⟩
-      play p l k h' (by
-        dsimp [h']
-        simp only [List.length_append, List.length_singleton]
-        omega)
+      let h' : History n s := ⟨h.val ++ [r], append_length_le h.val r hk⟩
+      play p l k h' (append_length_add_le h.val r hk)
 
 /-- The terminal history from the empty board with budget `s`, including zero budgets. -/
 def outcome {n s : ℕ} {original : Bool}
     (p : PointerStrategy n s original) (l : LabelerStrategy n s original) : History n s :=
-  play p l s ⟨[], by simp⟩ (by simp)
+  play p l s ⟨[], Nat.zero_le s⟩ (Nat.le_of_eq (Nat.zero_add s))
 
 /-- Terminal payoff is the number of occupied cells. -/
 def payoff {n s : ℕ} {original : Bool}

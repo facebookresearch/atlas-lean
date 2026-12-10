@@ -1,17 +1,18 @@
 # Proportional stochastic rounding
 
-For an input with greatest and least representable
-neighbors, rounding selects the upper neighbor with probability `(x - lower) / (upper - lower)`
-and the lower neighbor with complementary probability. Representable inputs round exactly,
-and the expectation is the input. `seeds n` provides independent uniform coordinates for use by
-a computation.
+For an input $x$ with greatest and least representable
+neighbors, rounding selects the upper neighbor with probability
+$(x - \mathrm{lower}) / (\mathrm{upper} - \mathrm{lower})$ and the lower neighbor with
+complementary probability. Representable inputs round exactly, and the expectation is the input.
+`seeds n` provides independent uniform coordinates for use by a computation.
 
-For binary precision `t ≥ 1`, every endpoint satisfies `r = x * (1 + δ)` with
-`|δ| ≤ 2 * 2^(-t)` for unbounded exponents, and within the normal range of a bounded format.
-At half the smallest positive subnormal, both outcomes have relative error magnitude one
-(exceeding that bound when `t ≥ 2`). Equal-probability endpoint rounding is unbiased precisely
-at the midpoint of a nontrivial gap. Neighbor existence is explicit for arbitrary sets;
-bounded formats have `qmin ≤ qmax`, with last-place exponents as in `IsFloatIn`.
+For binary precision $t \ge 1$, every endpoint $r$ satisfies $r = x (1 + \delta)$ with
+$|\delta| \le 2 \cdot 2^{-t}$ for unbounded exponents, and within the normal range of a bounded
+format. At half the smallest positive representable value (the smallest positive subnormal when
+$t \ge 2$), both outcomes have relative error magnitude one (exceeding that bound when $t \ge 2$).
+Equal-probability endpoint rounding is unbiased precisely at the midpoint of a nontrivial gap.
+Neighbor existence is explicit for arbitrary sets; bounded formats have exponent bounds
+$q_{\min} \le q_{\max}$, with last-place exponents as in `IsFloatIn`.
 
 ## Sources
 

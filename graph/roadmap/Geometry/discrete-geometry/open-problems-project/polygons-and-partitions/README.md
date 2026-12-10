@@ -3,7 +3,7 @@
 - [TOPP 18: Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md)
 - [TOPP 18: A four-dimensional motion of planar centers](a-four-dimensional-motion-of-planar-centers.md)
 - [TOPP 18: Squared-radius variation for centers in a flat subspace](squared-radius-variation-for-flat-center-configurations.md)
-- [TOPP 18: Radius derivatives under an analytic ball expansion](radius-derivatives-under-analytic-ball-expansion.md)
+- [TOPP 18: Ball volume variation](ball-volume-variation/README.md)
 - [TOPP 18: Ball volumes under expansion in two extra dimensions](ball-volumes-under-codimension-two-expansion.md)
 - [TOPP 18: Union area of disks under contraction](union-area-of-disks-under-contraction.md)
 - [TOPP 18: Intersection area of disks under contraction](intersection-area-of-disks-under-contraction.md)

@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.PushoutI
 public import Mathlib.GroupTheory.Subgroup.Simple
-public import WantedExt.GroupTheory.SQUniversalShared
+public import MathlibExt.GroupTheory.SQUniversalShared
 
 @[expose] public section
 

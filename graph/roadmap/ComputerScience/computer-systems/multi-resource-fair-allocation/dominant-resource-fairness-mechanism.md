@@ -18,7 +18,7 @@ subtract the allocated amounts from the surpluses, and let $S_{t+1}$ be the agen
 
 *Example (zero demands).* With normalized demands $\langle 1, 0\rangle$ for agent 1 and $\langle 0, 1\rangle$ for agents 2 and 3, round 1 has $\theta_1 = \min(1/1,\ 1/2) = 1/2$: every agent's dominant share rises to $1/2$, so agent 1 receives half of resource 1 and agents 2 and 3 receive half of resource 2 each. Resource 2 is then saturated and agents 2 and 3 are frozen, while agent 1 stays active because its only demanded resource still has surplus $1/2$. Round 2 has $\theta_2 = 1/2$ and gives agent 1 the remaining half of resource 1. In the final allocation agent 1 holds all of resource 1 (dominant share 1) and agents 2 and 3 hold half of resource 2 each (dominant share $1/2$). With demands $\langle 1, \epsilon\rangle$ for agent 1 and $\langle \epsilon, 1\rangle$ for agents 2 and 3 instead, where $0 < \epsilon < 1$, all demands are positive, $\max_r \sum_i d_{ir} = 2 + \epsilon$, and a single round gives every agent dominant share $1/(2+\epsilon)$: agent 1 receives only $1/(2+\epsilon)$ of resource 1, about half. So dominant shares need not be equal once some demands are zero.
 
-*Boundaries.* DRF is defined for divisible resources and tasks. A cluster scheduler implements it approximately, by repeatedly launching a task of the user with the lowest dominant share while the task fits. For indivisible tasks, Ghodsi et al. (Section 6.2, Theorem 7) consider a cluster of $K$ machines and assume that every user's demands are strictly positive and that every machine holds at least the *max-task* $\langle \max_i D_{i1}, \dots, \max_i D_{im} \rangle$, the componentwise maximum of the users' task demand vectors, so that any task fits on any machine. Their procedure fills one machine at a time, each time giving a task to the user with the lowest dominant share, and moves to the next machine once less than a max-task remains free on the current one. When it ends, the users' allocations of their dominant resources differ from those of the continuous allocation by at most one max-task, in the sense that no user is ahead of another by more than one max-task relative to the continuous allocation. The source states this result informally, and the bound is for this procedure under these hypotheses only. Weighted versions scale demands by agents' contributions. The throughput and fairness improvements measured in a cluster manager are empirical results, not consequences of the definition.
+*Boundaries.* DRF is defined for divisible resources and tasks. A cluster scheduler implements it approximately, by repeatedly launching a task of the user with the lowest dominant share while the task fits. For indivisible tasks, Ghodsi et al. (Section 6.2, Theorem 7) consider a cluster of $K$ machines and assume that every user's demands are strictly positive and that every machine holds at least the *max-task* $\langle \max_i D_{i1}, \dots, \max_i D_{im} \rangle$, the componentwise maximum of the users' task demand vectors, so that any task fits on any machine. Their procedure fills one machine at a time, each time giving a task to the user with the lowest dominant share, and moves to the next machine once less than a max-task remains free on the current one. When it ends, the users' allocations of their dominant resources differ from those of the continuous allocation by at most one max-task, in the sense that no user is ahead of another by more than one max-task relative to the continuous allocation.
 
 ## Depends on
 
@@ -27,6 +27,12 @@ subtract the allocated amounts from the surpluses, and let $S_{t+1}$ be the agen
 ## Proof depends on
 
 None.
+
+## Expansion
+
+*(derived, not stated in the source)*
+
+Ghodsi et al. state their Theorem 7 informally, and its bound is for their procedure under these hypotheses only. The throughput and fairness improvements measured in a cluster manager are empirical results, not consequences of the definition.
 
 ## Sources
 

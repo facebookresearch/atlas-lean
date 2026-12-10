@@ -8,12 +8,6 @@ This refutes
 [Erdős Problem 537 (equal prime multiples in dense sets)](dense-set-has-prime-multiple-triple.md),
 the statement recorded as a proposition.
 
-The proof uses its own construction: the integers $a$ such that any two distinct primes $p < q$
-dividing $a$ satisfy $q > 2p$ (prime powers allowed). For every positive integer $N$, at least
-$N/100$ integers in $\{1, \ldots, N\}$ have this property, and there is $\varepsilon > 0$ such
-that, for arbitrarily large $N$, at least $\varepsilon N$ of them lie in $(N/2, N]$; such
-integers in $(N/2, N]$ contain no such triple.
-
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #537, https://www.erdosproblems.com/537; listed as disproved on Erdős Problems #537 (consulted 9 December 2026). A different counterexample, I. Z. Ruzsa's construction, is credited as listed in Erdős Problems #537 (as described by Erdős).
