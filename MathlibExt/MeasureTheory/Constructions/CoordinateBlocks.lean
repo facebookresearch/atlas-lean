@@ -98,8 +98,9 @@ $y$ with the $n$-fold product and then in $x$ with the $m$-fold product. Here $J
 second tuple to the first.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §5C, discussion after
-5.40, p. 139, https://measure.axler.net/; the arbitrary σ-finite coordinate space and empty
-blocks are derived here from the Euclidean integration formula. -/
+5.40, p. 139, https://measure.axler.net/; Axler treats Lebesgue measure in positive Euclidean
+dimensions. The σ-finite version, including empty blocks, is derived here using the coordinate
+product identity and Tonelli's theorem. -/
 theorem lintegral_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (m n : ℕ) {f : (Fin (m + n) → A) → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ z, f z = ∫⁻ x : Fin m → A, ∫⁻ y : Fin n → A, f (Fin.append x y) := by
