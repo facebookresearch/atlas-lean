@@ -1,0 +1,36 @@
+# Whole-space maximum principle under a one-sided Gaussian bound
+
+Let $T>0$ and let $u:[0,T]\times\mathbb R^n\to\mathbb R$ be continuous, of class $C^{2,1}$ in the interior (twice in space and once in time). Assume $u_t-\tfrac12\Delta_x u\le0$ on $[0,T]\times\mathbb R^n$, with time derivatives at the ends understood from within the strip. Suppose there are finite constants $A,a$ such that
+
+$$
+u(t,x)\le A\exp(a|x|^2)\qquad(0<t<T,\ x\in\mathbb R^n).
+$$
+
+Then the initial spatial supremum bounds the entire strip:
+
+$$
+\sup_{0\le t\le T,\ x\in\mathbb R^n}u(t,x)\le\sup_{y\in\mathbb R^n}u(0,y).
+$$
+
+## Depends on
+
+- [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
+- [Partial derivative](../../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
+- [The class $C^{2,1}(\overline{\Omega}\times(0,\infty))$](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-c21.md)
+
+## Proof depends on
+
+- [Weak maximum principle for second-order uniformly parabolic operators](../../weak-solutions-of-parabolic-equations/parabolic-galerkin-regularity-and-semigroups/weak-maximum-principle-for-parabolic-operators.md)
+- [Weak maximum principle for the heat equation](../exists-mem-parabolic-boundary-is-max-on.md)
+- [The heat kernel solves the heat equation](../heat-kernel-has-deriv-at-time-eq-laplaci.md)
+
+## Expansion
+
+Attach the growing Gaussian barrier that solves the heat equation on each short strip in Driver’s proof of Theorem 45.18 (§45.3, pp. 959–961).
+
+## Sources
+
+- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §45.3, Theorem 45.18, p. 959; proof and (45.10)–(45.11), pp. 959–961.
