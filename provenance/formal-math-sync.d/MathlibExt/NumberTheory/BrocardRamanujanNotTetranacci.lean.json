@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BrocardRamanujanNotTetranacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4bc6791277f0a87f60eb51d4909f9357adc0a174bc8268de3db7d6207efa1fa7", "rationale": "Moved from WantedExt/NumberTheory/BrocardRamanujanTribonacciWanted.lean when the wanted statement was proved; same declaration name and statement, with a proof. Also: proof refactor — factor residue-class step in Brocard–Ramanujan proof (quality pass); no statement or docstring changes."}
+  ]
+}
