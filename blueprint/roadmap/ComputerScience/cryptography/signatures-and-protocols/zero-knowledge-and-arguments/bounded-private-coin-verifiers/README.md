@@ -20,4 +20,3 @@ A prover can react to a challenge only after it appears in the public history. F
 - [Acceptance probability](acceptance.md)
 - [Soundness conditions](soundness.md)
 - [From a proof to an argument](to-argument.md)
-- [From an argument to the eventual condition](to-eventual.md)

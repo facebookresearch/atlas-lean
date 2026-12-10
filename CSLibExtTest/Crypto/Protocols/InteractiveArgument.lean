@@ -214,9 +214,6 @@ private theorem proofSystem : IsSystem .statistical V honest lastBit 0 (1 / 4) :
 
 example : IsSystem .computational V honest lastBit 0 (1 / 4) := proofSystem.toArgument
 
-example : IsSystem .eventualComputational V honest lastBit 0 (1 / 4) :=
-  proofSystem.toArgument.toEventual
-
 -- Prover-first and zero-message boundary cases.
 example (P : Strategy Bool) (x r : List Bool) :
     ({V with verifierFirst := false}).history P x r 1 =
@@ -257,8 +254,8 @@ private theorem exceptionProb (A : Strategy Bool) (x : List Bool) :
 
 -- Threshold one works simultaneously for all inputs of positive length. Threshold zero
 -- would incorrectly include the empty word, where even an efficient claim can be wrong.
-example : IsSystem .eventualComputational exceptionV constantProver (fun _ => true) 0 0 ∧
-    ¬ IsSystem .computational exceptionV constantProver (fun _ => true) 0 0 := by
+example : IsSystem .computational exceptionV constantProver (fun _ => true) 0 0 ∧
+    ¬ IsSystem .statistical exceptionV constantProver (fun _ => true) 0 0 := by
   constructor
   · refine ⟨by constructor <;> norm_num, by constructor <;> norm_num,
       ⟨(scanBit (fun _ b : Bool => b) true (fun _ => true)).toTM2ComputableInTime.toTM2Computable⟩,
@@ -269,9 +266,7 @@ example : IsSystem .eventualComputational exceptionV constantProver (fun _ => tr
       | nil => simp at hx
       | cons b xs => simp [exceptionProb, hy]
   · rintro ⟨_, _, _, _, _, hsound⟩
-    have h := hsound honest
-      ⟨⟨scanBit (fun _ b : Bool => b) false id⟩, ⟨scanMachine readSymbol {} (fun s => !s.last)⟩⟩
-      [] (by decide)
+    have h := hsound honest [] (by decide)
     norm_num [exceptionProb] at h
 
 end Cslib.Crypto.Interaction.Tests

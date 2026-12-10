@@ -150,23 +150,23 @@ noncomputable def Verifier.acceptance (V : Verifier) (P : Strategy R) (x : List 
   winProb ((Cslib.Probability.PMF.uniformOfFintype (Fin (V.coins.eval x.length) → Bool)).map
     fun r => V.out P x (List.ofFn r))
 
-/-- Statistical and computational soundness bound wrong-claim acceptance on every input,
-respectively for all deterministic strategies and for uniform polynomial-time ones.
-Eventual computational soundness is a separate fixed-error variant with a length threshold
-for each efficient strategy. -/
+/-- Statistical soundness bounds wrong-claim acceptance on every input for every deterministic
+strategy. Computational soundness tests only strategies whose claim and reply both have uniform
+polynomial-time Turing implementations, and requires the bound for each such strategy on all
+wrong-claim inputs at or above a length threshold that may depend on the strategy. -/
 inductive Soundness where
-  | statistical | computational | eventualComputational
+  | statistical | computational
   deriving DecidableEq
 
 /-- In this bounded-channel model for functions on bitstrings with a finite encoded range,
 the fixed errors `δc` and `δs` lie in `[0,1]`. On every input the prescribed computable
 prover claims the correct value and is accepted with probability at least `1 - δc`; it
-need not run in polynomial time. An interactive proof bounds the acceptance probability
-by `δs` on every wrong-claim input for every deterministic strategy. An argument keeps
-the same every-input bound, testing only strategies whose claim and reply both have
-uniform polynomial-time Turing implementations. The separate `eventualComputational`
-variant allows a length threshold per efficient strategy; it requires the fixed bound
-on all wrong-claim inputs at or above that threshold. -/
+need not run in polynomial time. An interactive proof bounds the acceptance probability by `δs` on
+every wrong-claim input for every deterministic strategy. An argument tests only strategies whose
+claim and reply both have uniform polynomial-time Turing implementations; for each such strategy it
+requires the bound on all wrong-claim inputs at or above a length threshold that may depend on the
+strategy. Thaler's Definition 3.2 prints no threshold. Without one the condition is equivalent to
+statistical soundness, since an efficient strategy can carry a reply table for any single input. -/
 def IsSystem [Finite R] (kind : Soundness) (V : Verifier) (P : Strategy R)
     (f : List Bool → R) (δc δs : ℝ) : Prop :=
   δc ∈ Set.Icc 0 1 ∧ δs ∈ Set.Icc 0 1 ∧
@@ -177,23 +177,14 @@ def IsSystem [Finite R] (kind : Soundness) (V : Verifier) (P : Strategy R)
     Nonempty (TM2ComputableInPolyTime id id A.reply)
   match kind with
   | .statistical => ∀ A x, bounded A x
-  | .computational => ∀ A, efficient A → ∀ x, bounded A x
-  | .eventualComputational => ∀ A, efficient A → ∃ N : ℕ, ∀ x, N ≤ x.length → bounded A x
+  | .computational => ∀ A, efficient A → ∃ N : ℕ, ∀ x, N ≤ x.length → bounded A x
 
-/-- A statistical proof for a function with finite encoded range gives an argument with the
-same verifier, prescribed prover and errors: restrict the strategies, not the inputs. -/
+/-- A statistical proof for a function with finite encoded range gives an argument with the same
+verifier, prescribed prover and errors: restrict the strategies and take threshold zero. -/
 theorem IsSystem.toArgument [Finite R] {V : Verifier} {P : Strategy R} {f : List Bool → R}
     {δc δs : ℝ} (h : IsSystem .statistical V P f δc δs) :
     IsSystem .computational V P f δc δs := by
   obtain ⟨hc, hs, hclaim, hreply, hcomplete, hsound⟩ := h
-  exact ⟨hc, hs, hclaim, hreply, hcomplete, fun A _ => hsound A⟩
-
-/-- An argument for a function with finite encoded range satisfies the eventual condition
-with the same verifier, prover and errors: take threshold zero for each efficient strategy. -/
-theorem IsSystem.toEventual [Finite R] {V : Verifier} {P : Strategy R} {f : List Bool → R}
-    {δc δs : ℝ} (h : IsSystem .computational V P f δc δs) :
-    IsSystem .eventualComputational V P f δc δs := by
-  obtain ⟨hc, hs, hclaim, hreply, hcomplete, hsound⟩ := h
-  exact ⟨hc, hs, hclaim, hreply, hcomplete, fun A hA => ⟨0, fun x _ => hsound A hA x⟩⟩
+  exact ⟨hc, hs, hclaim, hreply, hcomplete, fun A _ => ⟨0, fun x _ => hsound A x⟩⟩
 
 end Cslib.Crypto.Interaction
