@@ -4,7 +4,7 @@ Let $\mathbb{k}$ be a linearly ordered field and $E$ a vector space over $\mathb
 
 ## Idea
 
-For $d = 1$, convex sets are intervals, and the statement says that finitely many intervals of a line that meet pairwise have a common point. In general the proof goes by induction on the number $n$ of sets, using [Radon's theorem](radon-partition.md): for $n \ge d + 2$ sets, choose for each index $i$ a point $x_i$ common to all the sets but the $i$-th. These $n \ge d + 2$ points of a $d$-dimensional space are affinely dependent, so they split into two groups whose convex hulls meet; a common point lies in every set, since each set contains all the points of one of the two groups and is convex. The number $d + 1$ cannot be lowered: the $d + 1$ facets of a $d$-dimensional simplex meet $d$ at a time but have no common point. For infinite families the conclusion can fail, as the intervals $(0, 1/n)$ of $\mathbb{R}$ show, but it holds for compact sets.
+Radon used his theorem to prove Helly's, and the proof in Mathlib follows this route: it goes by induction on the number $n$ of sets, using [Radon's theorem](radon-partition.md). For $n \ge d + 2$ sets, choose for each index $i$ a point $x_i$ common to all the sets but the $i$-th. These $n \ge d + 2$ points of a $d$-dimensional space are affinely dependent, so they split into two groups whose convex hulls meet; a common point lies in every set, since each set contains all the points of one of the two groups and is convex. For infinite families the conclusion can fail, as the intervals $(0, 1/n)$ of $\mathbb{R}$ for integers $n \ge 1$ show (the example in the documentation of the Mathlib module `Mathlib.Analysis.Convex.Radon`), but it holds for [compact convex sets in a Hausdorff topology](helly-theorem-compact.md).
 
 ## Statements
 
@@ -24,4 +24,4 @@ For $d = 1$, convex sets are intervals, and the statement says that finitely man
 
 ## Sources
 
-- I. Bárány and G. Kalai, Helly-type problems, *Bulletin of the American Mathematical Society* 59 (2022), no. 4, 471–502, DOI 10.1090/bull/1753 (arXiv:2108.08804): Section 1 states Helly's theorem and Radon's theorem (the case $r = 2$ of Tverberg's theorem), and recalls that Radon used his theorem to prove Helly's.
+- I. Bárány and G. Kalai, Helly-type problems, *Bulletin of the American Mathematical Society* 59 (2022), no. 4, 471–502, DOI 10.1090/bull/1753 (arXiv:2108.08804v2): Section 1 states Helly's theorem and Radon's theorem (the case $r = 2$ of Tverberg's theorem) for convex sets and points of $\mathbb{R}^d$, and recalls that Radon used his theorem to prove Helly's. The forms over an arbitrary linearly ordered field, for arbitrary index sets and for compact families are those of the Mathlib declarations credited by the statement pages.
