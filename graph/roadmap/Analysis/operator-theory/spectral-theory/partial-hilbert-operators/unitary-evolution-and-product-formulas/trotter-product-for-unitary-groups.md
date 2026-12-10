@@ -13,7 +13,6 @@ $$
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Sum of two partially defined Hilbert-space operators](operator-sum-on-the-common-domain.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
-- [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md)
 
 ## Proof depends on
 

@@ -7,10 +7,8 @@ Let $U$ be a weakly continuous one-parameter unitary group on a separable comple
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md)
-- [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Submodule](../../../../../Algebra/modules/submodule.md)
-- [$T$-invariant subspace of a linear operator $T$ on a vector space $V$, and the restriction $T_W$](../../../../../LinearAlgebra/linear-maps-and-duality/invariant-subspace.md)
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Strongly continuous contraction semigroups, generators and cores](../../../strongly-continuous-contraction-semigroups.md) — the graph-closure definition of a core.
 
