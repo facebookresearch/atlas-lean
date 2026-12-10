@@ -37,7 +37,7 @@ discussion of entropy distance.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.SegmentationConditionalEntropy
+namespace Domains.Biology.Omics.SegmentationConditionalEntropy
 
 open Composition Composition.Segmentation
 open Cslib.Algorithms.Lean.SegmentationEntropy
@@ -103,7 +103,9 @@ theorem conditional_eq_overlap_sum [NeZero dna.length] (P Q : Segmentation dna) 
 /-- For two segmentations of one nonempty genome, a pair of fragments has positive overlap
 exactly when it labels a unique block between consecutive union boundaries. The entropy of the
 joint labels of a uniform position equals the entropy of that union segmentation, in bits.
-Source: Haiminen–Mannila–Terzi, Methods, the nonempty intersections in the proof of Lemma 1. -/
+Source: Haiminen–Mannila–Terzi, Methods, proof of Lemma 1, whose second step identifies the entropy
+of the joint labels with the entropy of the union segmentation; the correspondence between positive
+overlaps and union blocks is derived here. -/
 theorem unionCells [NeZero dna.length] (P Q : Segmentation dna) :
     (∀ (i : Fin P.layout.length) (j : Fin Q.layout.length), 0 < overlapLength P Q i j ↔
       ∃! u, cell P.layout Q.layout u = (j, i)) ∧
@@ -127,8 +129,10 @@ theorem unionCells [NeZero dna.length] (P Q : Segmentation dna) :
 /-- Let `P` and `Q` cut the same nonempty DNA word and let `U` have exactly the union of their
 boundary sets, including both endpoints. At one uniform position, `H(P | Q) = H(U) − H(Q)`,
 `H(Q | P) = H(U) − H(P)`, and the sum of the two conditional entropies, the entropy distance,
-is `2 H(U) − H(P) − H(Q)` bits. Source: Haiminen–Mannila–Terzi, Methods, Lemma 1 and the
-entropy distance; the reverse identity applies the lemma with the segmentations exchanged. -/
+is `2 H(U) − H(P) − H(Q)` bits. Source: Haiminen–Mannila–Terzi, Methods, Lemma 1 (the first
+identity) and their definition of the entropy distance as the sum of the two conditional entropies;
+the second identity applies the lemma with the segmentations exchanged, and the formula for the
+distance is derived here from the two identities. -/
 theorem unionFormula [NeZero dna.length] (P Q : Segmentation dna) (U : Composition dna.length)
     (hU : U.boundaries = P.layout.boundaries ∪ Q.layout.boundaries) :
     conditional P.layout Q.layout = entropy U - entropy Q.layout ∧
@@ -200,4 +204,4 @@ theorem distance_to_singleBases [NeZero dna.length] (P : Segmentation dna) :
   have e := eq_sub_of_add_eq' h
   simpa [Segmentation.layout, List.map_map, Function.comp_def] using e.symm
 
-end Domains.Biology.Bioinformatics.SegmentationConditionalEntropy
+end Domains.Biology.Omics.SegmentationConditionalEntropy
