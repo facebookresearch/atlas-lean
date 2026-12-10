@@ -20,8 +20,7 @@ where $C_G(x)$ is the centralizer of $x$ in $G$ and $H C_G(x)$ denotes the subgr
 ## Proof depends on
 
 - [Class size times centralizer order](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md)
-- [Second isomorphism theorem for groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/second-isomorphism-theorem.md)
 
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 4, Exercise 4-11, p. 74, and its solution in Appendix B, p. 130.
+Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 4, Exercise 4-11, p. 74, and its solution in Appendix B, p. 130. For the tower law used in the solution, see Proposition 1.31, p. 18.

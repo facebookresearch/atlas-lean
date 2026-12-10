@@ -31,4 +31,6 @@ Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blu
 
 Source: K. Conrad, [*Simplicity of $A_n$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/Ansimple.pdf), December 2025 PDF, §3, first proof of Theorem 3.1, p. 4, table of representatives and class sizes.
 
-Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2.1, cycle-type table following Proposition 2.2.5, p. 50.
+Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2, Propositions 2.2.1–2.2.2, p. 48 (the symmetric-group counts), and §2.2.1, table following Proposition 2.2.5, p. 50.
+
+Source: MIT OpenCourseWare, [*Algebra I Student Notes*, Lecture 21](https://ocw.mit.edu/courses/res-18-011-algebra-i-student-notes-fall-2021/mit18_701f21_lec21.pdf), Fall 2021, Example 21.12, p. 105 (class equation).
