@@ -17,27 +17,42 @@ open Finset KahnKalai ProbabilityTheory
 namespace MathlibExtTest.Combinatorics.SetFamily.KahnKalai
 
 /-- A family containing the empty set has `q`-cost `1`: every cover must contain `∅`. -/
-example : cost (1 / 2 : ℝ) ({∅} : Finset (Finset (Fin 3))) = 1 := by
+theorem cost_singleton_empty {q : ℝ} (hq : 0 ≤ q) :
+    cost q ({∅} : Finset (Finset (Fin 3))) = 1 := by
   apply le_antisymm
   · simpa [ecost] using
-      cost_le_ecost (q := (1 / 2 : ℝ)) (G := {∅}) (H := {∅}) fun S hS => ⟨∅, by simp, by simp_all⟩
+      cost_le_ecost (q := q) (G := {∅}) (H := {∅}) fun S hS => ⟨∅, by simp, by simp_all⟩
   · refine le_cost fun G hG => ?_
     obtain ⟨T, hT, hTS⟩ := hG ∅ (mem_singleton_self _)
     obtain rfl := subset_empty.mp hTS
-    simpa [ecost] using single_le_sum (f := fun T : Finset (Fin 3) => (1 / 2 : ℝ) ^ T.card)
+    simpa [ecost] using single_le_sum (f := fun T : Finset (Fin 3) => q ^ T.card)
       (fun _ _ => by positivity) hT
 
-/-- The first round's error term is `1 / 6`. -/
-example : sigma 6 1 = 1 / 6 := by
-  norm_num [sigma, sTerm]
+/-- Minimal fragments drop the non-minimal ones: against `W = ∅`, the fragments of
+`{{0}, {0, 1}}` are its members, and only `{0}` is minimal. -/
+example : minFragments ({{0}, {0, 1}} : Finset (Finset (Fin 2))) ∅ = {{0}} := by
+  decide
 
-/-- The finite-sum bound for a single `r`-set `S`: its only covers contain a subset of `S`, so its
-`q`-cost is `q ^ r`, and for `q ^ r > 1 / 2` a `p`-biased subset with `p ≥ 6 q log₂(2r)` contains
-`S` with probability greater than `1 / 2`. -/
-example {q p : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hcost : 1 / 2 < cost q {(univ : Finset (Fin 2))})
-    (hp : 6 * q * Real.logb 2 (2 * 2) ≤ p) (hp1 : p ≤ 1) :
-    1 / 2 < upProb p {(univ : Finset (Fin 2))} :=
-  half_lt_upProb hq0 hq1 (r := 2) (by norm_num) _ (by simp) hcost (by exact_mod_cast hp) hp1
+/-- Fragments against `W = {1}` of `{{0, 1}, {1, 2}}` are `{0}` and `{2}`, both minimal and
+small for `m = 2`. -/
+example : smallFragments 2 ({{0, 1}, {1, 2}} : Finset (Finset (Fin 3))) {1} = {{0}, {2}} ∧
+    largeFragments 2 ({{0, 1}, {1, 2}} : Finset (Finset (Fin 3))) {1} = ∅ := by
+  decide
+
+/-- A `p`-biased subset of `Fin 3` contains `univ` with probability `p ^ 3`. -/
+example (p : ℝ) : upProb p {(univ : Finset (Fin 3))} = p ^ 3 := by
+  simp [upProb, bweight, univ_subset_iff, filter_eq']
+
+/-- The first round's error term is `1 / 6`. -/
+example : errorSum 6 1 = 1 / 6 := by
+  norm_num [errorSum, roundError]
+
+/-- The finite-sum bound for `{∅}`, whose `q`-cost is `1`: here `q = 1 / 12`, `r = 1` and
+`p = 1 / 2 = 6 q log₂ 2`. -/
+example : 1 / 2 < upProb (1 / 2 : ℝ) ({∅} : Finset (Finset (Fin 3))) := by
+  refine half_lt_upProb_of_half_lt_cost (q := 1 / 12) (by norm_num) (by norm_num) le_rfl _
+    (by simp) (by rw [cost_singleton_empty (by norm_num)]; norm_num) ?_ (by norm_num)
+  norm_num [Real.logb_self_eq_one]
 
 /-- The final bound applies to every family of subsets of a finite type with sets of size at most
 `r ≥ 1`, here the edges of a triangle. -/

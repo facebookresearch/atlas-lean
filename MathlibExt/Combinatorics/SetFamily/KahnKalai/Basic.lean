@@ -16,7 +16,7 @@ public import Mathlib.Basic.Real.Basic
 
 Finite-set definitions for the Park–Pham proof of the Kahn–Kalai conjecture, in the
 formulation of B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai
-conjecture* (arXiv:2306.12576v1), §1 (Definitions 1–3) and §2 (Definitions 4–5), for a single
+conjecture* (arXiv:2306.12576v1), §1 (Definitions 2–3) and §2 (Definitions 4–5), for a single
 sampling probability.
 
 * `KahnKalai.IsCover`, `KahnKalai.ecost`, `KahnKalai.cost`: covers and the `q`-cost.
@@ -40,9 +40,8 @@ def IsCover (G H : Finset (Finset X)) : Prop :=
   ∀ S ∈ H, ∃ T ∈ G, T ⊆ S
 
 instance instDecidableIsCover [DecidableEq X] (G H : Finset (Finset X)) :
-    Decidable (IsCover G H) := by
-  unfold IsCover
-  infer_instance
+    Decidable (IsCover G H) :=
+  inferInstanceAs (Decidable (∀ S ∈ H, ∃ T ∈ G, T ⊆ S))
 
 /-- **Expected count.** For a real $q$ and a family $G$ of finite sets,
 $e_q(G) = \sum_{T \in G} q^{|T|}$. -/

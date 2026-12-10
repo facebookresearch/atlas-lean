@@ -14,14 +14,15 @@ public import Mathlib.Topology.UnitInterval
 /-!
 # Thresholds versus expectation-thresholds
 
-The uniform Kahn–Kalai bound $p_c \le 6\, q_c \log_2(2\ell)$ for every family of sets of size at
-most $\ell$, where $p_c$ is the supremum of the $p \in (0, 1)$ at which the $p$-biased product
-measure (`ProbabilityTheory.setBernoulli`) gives the generated increasing family probability at
-most $1/2$, and $q_c$ is the supremum of the $q \in (0, 1)$ at which the family has a cover of
-cost $\sum_{S \in G} q^{|S|} \le 1/2$.
+The uniform Kahn–Kalai bound $p_c \le 6\, q_c \log_2(2\ell)$ for every family of subsets of a
+finite type with at most $\ell \ge 1$ elements each, where $p_c$ is the supremum of the
+$p \in (0, 1)$ at which the $p$-biased product measure (`ProbabilityTheory.setBernoulli`) gives
+the generated increasing family probability at most $1/2$, and $q_c$ is the supremum of the
+$q \in (0, 1)$ at which the family has a cover of cost $\sum_{S \in G} q^{|S|} \le 1/2$.
 
 Source: B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*
-(arXiv:2306.12576v1), §2.3, pp. 5–6 (with `L = 6`), after J. Park and H. T. Pham, *A proof of
+(arXiv:2306.12576v1), §1, p. 1 (the definitions of $p_c$ and $q_c$) and §2.3, pp. 5–6 (the bound,
+with `L = 6`), after J. Park and H. T. Pham, *A proof of
 the Kahn–Kalai conjecture* (arXiv:2203.17207v2; J. Amer. Math. Soc. 37 (2024)).
 -/
 
@@ -57,8 +58,8 @@ theorem setBernoulli_real_exists_subset {X : Type*} [Fintype X] [DecidableEq X] 
   · exact fun _ _ _ _ hVW ↦ Set.disjoint_singleton.mpr (Finset.coe_injective.ne hVW)
   · exact fun _ _ ↦ measurableSet_singleton _
 
-/-- **Thresholds versus expectation-thresholds** (Park–Pham; Park–Vondrák, §2.3). Let $X$ be a
-finite type, $r \ge 1$, and $H$ a family of subsets of $X$ with at most $r$ elements each; let
+/-- **Thresholds versus expectation-thresholds** (Park–Pham; Park–Vondrák, §1 and §2.3). Let $X$
+be a finite type, $r \ge 1$, and $H$ a family of subsets of $X$ with at most $r$ elements each; let
 $\langle H \rangle$ be its upward closure. Then
 $$p_c \le 6\, q_c \log_2(2r),$$
 where $p_c$ is the supremum in $[0, 1]$ of the $p \in (0, 1)$ with
@@ -134,7 +135,7 @@ theorem threshold_le_six_mul_expectationThreshold {X : Type*} [Finite X] (H : Se
         simpa [ecost, Set.ncard_coe_finset] using this
     have : q ≤ qc := le_sSup hmem
     linarith
-  have hup := half_lt_upProb hq0 hqlt hr Hf hHf hcost hq6.le (unitInterval.le_one p)
+  have hup := half_lt_upProb_of_half_lt_cost hq0 hqlt hr Hf hHf hcost hq6.le (unitInterval.le_one p)
   rw [← setBernoulli_real_exists_subset, hevent] at hup
   linarith
 
