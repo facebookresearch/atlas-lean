@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Manifold/HairyBall.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bfbbeb418cedc8c84d315374115eeda891daf96e83390ffc25c6b13c3fbec775", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 2021d1115 (Probability, Biology, Geometry: retire private copies of Mathlib lemmas); Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proof refactor — factor annulus integrability out of HairyBall volume proofs (quality pass); no statement or docstring changes.", "upstream_sha256": "3d7112f6adc3d3ef4592d1f8a11985bb8665a5c7f342d16363777734b09bdbba"}
+  ]
+}
