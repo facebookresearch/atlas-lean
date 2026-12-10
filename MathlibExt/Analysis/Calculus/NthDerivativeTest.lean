@@ -15,7 +15,8 @@ public import MathlibExt.Topology.Order.LocalExtr
 /-!
 # The `n`-th derivative test
 
-Let `f` be `n` times continuously differentiable on an open interval around `x₀`, with
+Let `n ≥ 1` be an integer and let `f` be `n` times continuously differentiable on an open
+interval around `x₀`, with
 `f^{(k)}(x₀) = 0` for `1 ≤ k < n` and `f^{(n)}(x₀) ≠ 0`. Mathlib's derivative tests
 (`Mathlib/Analysis/Calculus/DerivativeTest.lean`) cover only the first and second derivatives.
 This file proves the general test:
@@ -33,7 +34,9 @@ This file proves the general test:
 
 ## Proof
 
-`f^{(n)}` is positive on a ball around `x₀` by continuity. Going down one derivative at a time,
+It suffices to treat a positive `n`-th derivative at `x₀`: for a negative one, apply the result to
+`-f`. In the positive case, continuity makes the `n`-th derivative positive on a ball around `x₀`.
+Going down one derivative at a time,
 the mean value theorem shows that `(f^{(n-1-i)}(x) - f^{(n-1-i)}(x₀)) * (x - x₀) ^ (i + 1) > 0`
 on that ball for `x ≠ x₀`; the vanishing derivatives make each step's hypothesis the previous
 step's conclusion.
@@ -97,11 +100,10 @@ Let $f \colon \mathbb{R} \to \mathbb{R}$, let $n \ge 1$ be a natural number, and
 an open interval $(a, b)$ on which $f$ is $n$ times continuously differentiable. Suppose that
 the derivatives $f^{(k)}(x_0)$ vanish for $k = 1, \dots, n - 1$ and that $f^{(n)}(x_0) > 0$.
 Then there is $\delta > 0$ such that
-$$(f(x) - f(x_0))\,(x - x_0)^n > 0$$
-for every real $x \ne x_0$ with $|x - x_0| < \delta$.
 
-Derived here, not stated by the cited source: it is the common core of the $n$-th derivative
-test of Lebl, Basic Analysis I, v6.3, Exercise 4.3.10, §4.3. -/
+$$(f(x) - f(x_0))\,(x - x_0)^n > 0$$
+
+for every real $x \ne x_0$ with $|x - x_0| < \delta$. -/
 theorem exists_pos_sub_mul_pow_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ : ℝ} {n : ℕ}
     (hx₀ : x₀ ∈ Ioo a b) (hf : ContDiffOn ℝ n f (Ioo a b)) (hn : 1 ≤ n)
     (hvan : ∀ k, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
