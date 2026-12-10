@@ -15,13 +15,14 @@ public import MathlibExt.RingTheory.PoincareDuality.Quotient
 public import Mathlib.Algebra.Algebra.Equiv
 
 /-!
-# Bundled graded algebras and their tensor products
+# Bundled graded algebras, tensor products and decompositions
 
 To run inductions over finite families of Poincaré duality algebras, such as the tensor products
 `A*(M₁) ⊗ ⋯ ⊗ A*(M_k)` of Chow rings of matroids in the proof of the Hodge–Riemann relations of
 K. Adiprasito, J. Huh and E. Katz, *Hodge theory for combinatorial geometries*, Ann. of Math. 188
 (2018), Section 7, we bundle a commutative `ℝ`-algebra with a grading by subspaces, a dimension
-and a degree map into one structure, `GradedPDData`.
+and a degree map into one structure, `GradedPDData`, and we record how decompositions into graded
+subspaces behave under tensoring with a second factor.
 
 ## Main definitions
 
@@ -30,18 +31,33 @@ and a degree map into one structure, `GradedPDData`.
   `GradedPDData.IsPD` says that it is a Poincaré duality algebra.
 * `GradedPDData.tensor`: the tensor product, graded by `tensorGrading`, with degree `tensorDeg`
   and the sum of the dimensions; `GradedPDData.unit`: `ℝ` (lifted to the universe at hand),
-  concentrated in degree `0`, of dimension `0`.
+  concentrated in degree `0`, of dimension `0`; `GradedPDData.quotient A y d`: the quotient by
+  the annihilator of `y`, with the degree map induced by `y`, of dimension `A.dim - d`.
 * `GradedPDData.Equiv`: an algebra isomorphism that maps each graded piece onto the corresponding
   graded piece, preserves the degree maps and the dimensions; `Equiv.refl`, `Equiv.symm`,
-  `Equiv.trans`, `Equiv.tensorCongr`, `Equiv.tensorAssoc`, `Equiv.tensorComm`, `Equiv.tensorUnit`.
+  `Equiv.trans`, `Equiv.tensorCongr`, `Equiv.tensorAssoc`, `Equiv.tensorComm`, `Equiv.tensorUnit`,
+  `Equiv.quotientTmulOne`, `Equiv.quotientOfSurjective`.
+* `GradedPDData.LocalHodgeRiemann A y ℓ`: the local Hodge–Riemann relation at `y`, phrased in `A`
+  as in `IsPoincareDualityAlgebra.hardLefschetz_of_localHodgeRiemann`.
 
 ## Main results
 
-* `GradedPDData.IsPD.tensor`, `GradedPDData.isPD_unit`, `GradedPDData.Equiv.isPD_iff`.
-* `GradedPDData.Equiv.hodgeRiemann_iff`, `GradedPDData.Equiv.hardLefschetz_iff`: the
-  Hodge–Riemann relations and the hard Lefschetz property are invariant under `Equiv`.
+* `GradedPDData.IsPD.tensor`, `GradedPDData.isPD_unit`, `GradedPDData.isPD_quotient`,
+  `GradedPDData.Equiv.isPD_iff`.
+* `GradedPDData.Equiv.hodgeRiemann_iff`, `GradedPDData.Equiv.hardLefschetz_iff`,
+  `GradedPDData.Equiv.localHodgeRiemann_iff`: invariance under `Equiv`.
+* `GradedPDData.localHodgeRiemann_of_hodgeRiemann_quotient`: `HR` of `A ⧸ ann y` gives the local
+  Hodge–Riemann relation at `y`; `GradedPDData.IsPD.hardLefschetz_of_localHodgeRiemann`: AHK
+  Proposition 7.15 for bundled algebras.
 * `map_congr_tensorGrading`, `tensorDeg_congr`: tensor products of graded isomorphisms respect
   the tensor product gradings and degrees.
+* Tensoring a decomposition with a second factor `B`: `iSup_tensorGrading`,
+  `iSupIndep_tensorGrading` (graded families adding up to `A`, resp. independent, give families
+  adding up to `A ⊗ B`, resp. independent), `tensorDeg_mul_eq_zero_of_orthogonal`,
+  `lefschetz_mul_mem_tensorGrading`, `hodgeRiemann_tensorGrading_of_decomposition` (AHK
+  Lemma 7.11 after tensoring), and `satisfiesHodgeRiemann_tensorGrading_map_iff` (a model
+  `e : S₀ → R` of a summand as in `satisfiesHodgeRiemann_map_iff` gives the model `e ⊗ id` of the
+  tensored summand).
 -/
 
 @[expose] public section
@@ -522,6 +538,92 @@ theorem iSup_tensorGrading {ι : Type*} (t : Finset ι) (V : ι → ℕ → Subm
     rw [TensorProduct.sum_tmul]
     exact Submodule.sum_mem _ fun k hk => Submodule.mem_iSup_of_mem k
       (Submodule.mem_iSup_of_mem hk (hpq ▸ tmul_mem_tensorGrading (μ k).2 hb))
+
+/-- Over `ℝ`, if the subspaces `V k` of `R` are independent, then so are their images
+`V k ⊗ S` in `R ⊗ S`. -/
+theorem iSupIndep_range_map_subtype_id {ι : Type*} {V : ι → Submodule ℝ R} (h : iSupIndep V) :
+    iSupIndep fun k =>
+      LinearMap.range (TensorProduct.map (V k).subtype (LinearMap.id : S →ₗ[ℝ] S)) := by
+  classical
+  apply iSupIndep_of_dfinsupp_lsum_injective
+  have hinj : ∀ k, Function.Injective
+      (TensorProduct.map (V k).subtype (LinearMap.id : S →ₗ[ℝ] S)) := fun k =>
+    TensorProduct.map_injective_of_flat_flat _ _ (V k).subtype_injective Function.injective_id
+  let e : ∀ k, (V k ⊗[ℝ] S) ≃ₗ[ℝ]
+      LinearMap.range (TensorProduct.map (V k).subtype (LinearMap.id : S →ₗ[ℝ] S)) := fun k =>
+    LinearEquiv.ofInjective _ (hinj k)
+  let Φ : (DirectSum ι fun k => V k) →ₗ[ℝ] R := DirectSum.toModule ℝ ι R fun k => (V k).subtype
+  have hΦ : Function.Injective Φ := (iSupIndep_iff_dfinsupp_lsum_injective V).1 h
+  let Ψ : (DirectSum ι fun k => V k ⊗[ℝ] S) →ₗ[ℝ] R ⊗[ℝ] S :=
+    LinearMap.rTensor S Φ ∘ₗ (TensorProduct.directSumLeft ℝ ℝ (fun k => V k) S).symm.toLinearMap
+  have hΨ : Function.Injective Ψ :=
+    (Module.Flat.rTensor_preserves_injective_linearMap Φ hΦ).comp (LinearEquiv.injective _)
+  have key : DFinsupp.lsum ℕ (fun k => (LinearMap.range
+      (TensorProduct.map (V k).subtype (LinearMap.id : S →ₗ[ℝ] S))).subtype) =
+      Ψ ∘ₗ (DFinsupp.mapRange.linearEquiv fun k => (e k).symm).toLinearMap := by
+    refine DFinsupp.lhom_ext' fun k => LinearMap.ext fun u => ?_
+    obtain ⟨w, hw⟩ := u.2
+    have hu : u = e k w := Subtype.ext hw.symm
+    subst hu
+    simp only [LinearMap.coe_comp, Function.comp_apply, DFinsupp.lsingle_apply,
+      DFinsupp.lsum_single, Submodule.coe_subtype, LinearEquiv.coe_coe,
+      DFinsupp.mapRange.linearEquiv_apply, DFinsupp.mapRange_single, LinearEquiv.symm_apply_apply]
+    change (TensorProduct.map (V k).subtype LinearMap.id) w =
+      LinearMap.rTensor S Φ ((TensorProduct.directSumLeft ℝ ℝ (fun k => V k) S).symm
+        (DirectSum.lof ℝ ι (fun k => V k ⊗[ℝ] S) k w))
+    clear hw
+    induction w using TensorProduct.inductionOn with
+    | tmul a b =>
+      rw [TensorProduct.directSumLeft_symm_lof_tmul, LinearMap.rTensor_tmul,
+        DirectSum.toModule_lof, TensorProduct.map_tmul, LinearMap.id_apply]
+    | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
+  rw [key, LinearMap.coe_comp]
+  exact hΨ.comp (LinearEquiv.injective _)
+
+/-- **Independence survives tensoring.** Let `A` be a Poincaré duality algebra and `V k`, `k : ι`,
+graded families with `V k q ⊆ A q`, independent in every degree. Then the families
+`tensorGrading (V k) B` are independent in every degree. -/
+theorem iSupIndep_tensorGrading (hA : IsPoincareDualityAlgebra A r deg) {ι : Type*}
+    (V : ι → ℕ → Submodule ℝ R) (hVA : ∀ k q, V k q ≤ A q)
+    (hind : ∀ q, iSupIndep fun k => V k q) (n : ℕ) :
+    iSupIndep fun k => tensorGrading (V k) B n := by
+  set P : ℕ → R ⊗[ℝ] S →ₗ[ℝ] R ⊗[ℝ] S := fun p => TensorProduct.map (hA.proj p) LinearMap.id
+    with hP
+  set U : ℕ → ι → Submodule ℝ (R ⊗[ℝ] S) := fun p k =>
+    LinearMap.range (TensorProduct.map (V k p).subtype (LinearMap.id : S →ₗ[ℝ] S)) with hU
+  have hmap : ∀ p k, (tensorGrading (V k) B n).map (P p) ≤ U p k := by
+    intro p k
+    rw [Submodule.map_le_iff_le_comap, tensorGrading_le_iff]
+    intro i j a b hij ha hb
+    rw [Submodule.mem_comap, hP]
+    simp only [TensorProduct.map_tmul, LinearMap.id_apply, hA.proj_of_mem (hVA k i ha)]
+    split_ifs with h
+    · subst h
+      exact ⟨⟨a, ha⟩ ⊗ₜ b, rfl⟩
+    · rw [zero_tmul]
+      exact zero_mem _
+  have hsum : ∀ z, ∑ p ∈ Finset.range (r + 1), P p z = z := by
+    intro z
+    induction z using TensorProduct.inductionOn with
+    | tmul a b =>
+      simp only [hP, TensorProduct.map_tmul, LinearMap.id_apply, ← TensorProduct.sum_tmul,
+        hA.sum_proj]
+    | add x y hx hy => simp only [map_add, Finset.sum_add_distrib, hx, hy]
+  intro k
+  rw [disjoint_iff, eq_bot_iff]
+  rintro z ⟨hz₁, hz₂⟩
+  rw [Submodule.mem_bot, ← hsum z]
+  refine Finset.sum_eq_zero fun p _ => ?_
+  have h₁ : P p z ∈ U p k := hmap p k ⟨z, hz₁, rfl⟩
+  have h₂ : P p z ∈ ⨆ j, ⨆ (_ : j ≠ k), U p j := by
+    have : (⨆ j, ⨆ (_ : j ≠ k), tensorGrading (V j) B n).map (P p) ≤
+        ⨆ j, ⨆ (_ : j ≠ k), U p j := by
+      rw [Submodule.map_iSup]
+      refine iSup_mono fun j => ?_
+      rw [Submodule.map_iSup]
+      exact iSup_mono fun _ => hmap p j
+    exact this ⟨z, hz₂, rfl⟩
+  exact (Submodule.disjoint_def.1 (iSupIndep_range_map_subtype_id (hind p) k)) _ h₁ h₂
 
 /-- **Orthogonality survives tensoring.** Let `B` be a Poincaré duality algebra of dimension `s`.
 If `deg (x y) = 0` for `x ∈ V p`, `y ∈ V' p'` with `p + p' = r`, then
