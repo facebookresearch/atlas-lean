@@ -816,8 +816,6 @@ Let `x₁* ∈ (0, 1)` be the inside allocation, `μ = μ₁ x₁* + μ₂ (1 - 
    `0 < x̂₁ < 1 / (1 + ρ)` and `x̂₁ < x₁*`;
 6. `x₁*` increases with `D̂₁ / D̂₂` and with `μ₂`, and decreases with `μ₁`.
 
-Source's version: Theorem 3.2 assumes Condition H, which also asks `N(0) > Nₘ⁻` of a solution.
-
 Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numbering of
 arXiv:1511.04769v1 (the version read): Section 3, Theorem 3.2. -/
 theorem two_task_allocation (hP : P.Positive) (hs : P.s = 2) (hμ : P.μ 0 < P.μ 1)

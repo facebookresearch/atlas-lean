@@ -86,14 +86,14 @@ open Set Filter Topology
 namespace Domains.Biology.Ecology.TaskAllocation
 
 /-- **Response threshold colony model.** The parameters of a colony divided among the task groups
-`i : ι`: the recruitment rate `r`, the half-saturation constant `b` and the Allee exponent `s` of
-the recruitment rate `r N^s / (b + N^s)`, and, for each task `i`, the worker mortality `μ i`, the
-average internal response threshold `θ i`, the demand growth `γ i` and the demand reduction
-efficiency `α i`. Any real values are allowed.
+$i \in \iota$: the recruitment rate $r$, the half-saturation constant $b$ and the Allee exponent
+$s$ of the recruitment rate $r N^s / (b + N^s)$, and, for each task $i$, the worker mortality
+$\mu_i$, the average internal response threshold $\theta_i$, the demand growth $\gamma_i$ and the
+demand reduction efficiency $\alpha_i$. Any real values are allowed.
 
 Source: introduced here, for the model of Y. Kang and G. Theraulaz (Bull. Math. Biol. 78 (2016)
 879–915; numbering of arXiv:1511.04769v1, the version read: Section 2, Model (1) and Model (2)),
-which is stated there for `m` task groups and positive parameters. -/
+which is stated there for $m$ task groups and positive parameters. -/
 structure ResponseThresholdColony (ι : Type*) where
   /-- The recruitment rate. -/
   r : ℝ
@@ -126,17 +126,24 @@ noncomputable def recruitment (N : ℝ) : ℝ :=
 noncomputable def totalStimulus [Fintype ι] (D : ι → ℝ) : ℝ :=
   ∑ k, D k / P.θ k
 
-/-- **Vector field of the response threshold colony model.** At the state `(N, x, D)`, with
-`Σ = ∑ k, D k / θ k`,
-`N' = N (r N^(s-1) / (b + N^s) - ∑ j, μ j x j)`,
-`x i' = r N^(s-1) / (b + N^s) ((D i / θ i) / Σ - x i) + x i (D i / θ i - ∑ j, x j D j / θ j) / Σ
-- μ i x i + x i ∑ j, μ j x j` and `D i' = N (γ i - α i x i D i)`. Any real values of the parameters
-and the state are allowed: every division by `0` is read as `0`, and the powers of `N` are real
-powers, with `N^y = |N|^y cos(π y)` for `N < 0`, `0^0 = 1` and `0^y = 0` for `y ≠ 0`.
+/-- **Vector field of the response threshold colony model.** At the state $(N, x, D)$, with
+$\Sigma = \sum_k D_k / \theta_k$,
+
+$$N' = N \Bigl(\frac{r N^{s-1}}{b + N^s} - \sum_j \mu_j x_j\Bigr),$$
+
+$$x_i' = \frac{r N^{s-1}}{b + N^s} \Bigl(\frac{D_i / \theta_i}{\Sigma} - x_i\Bigr)
+  + \frac{x_i \bigl(D_i / \theta_i - \sum_j x_j D_j / \theta_j\bigr)}{\Sigma} - \mu_i x_i
+  + x_i \sum_j \mu_j x_j,$$
+
+$$D_i' = N (\gamma_i - \alpha_i x_i D_i).$$
+
+Any real values of the parameters and the state are allowed: every division by $0$ is read as $0$,
+and the powers of $N$ are real powers, with $N^y = |N|^y \cos(\pi y)$ for $N < 0$, $0^0 = 1$ and
+$0^y = 0$ for $y \ne 0$.
 
 Source: introduced here, for the model of Y. Kang and G. Theraulaz (Bull. Math. Biol. 78 (2016)
 879–915; numbering of arXiv:1511.04769v1, the version read: Section 2, Model (2)), which is stated
-there for positive parameters, `x` in the simplex and positive demands. -/
+there for positive parameters, $x$ in the simplex and positive demands. -/
 noncomputable def colonyField [Fintype ι] (z : ℝ × (ι → ℝ) × (ι → ℝ)) : ℝ × (ι → ℝ) × (ι → ℝ) :=
   (z.1 * (P.recruitment z.1 - ∑ j, P.μ j * z.2.1 j),
     fun i => P.recruitment z.1 * (z.2.2 i / P.θ i / P.totalStimulus z.2.2 - z.2.1 i) +
@@ -425,10 +432,6 @@ end AlleeGap
 `f(N_c(μₘ), μₘ) < 0`, then `f(·, μ₁)` and `f(·, μₘ)` each have exactly two nonnegative roots,
 `N₁⁻ < N₁⁺` and `Nₘ⁻ < Nₘ⁺`, all positive, with `N₁⁻ ≤ Nₘ⁻ < Nₘ⁺ ≤ N₁⁺`; when `μ₁ < μₘ` the
 outer inequalities are strict.
-
-Source's version: Lemma 3.1 states `N₁⁻ < Nₘ⁻ < Nₘ⁺ ≤ N₁⁺` for every `μ₁ ≤ μₘ`, with the first
-inequality strict also when `μ₁ = μₘ`, and places the roots on either side of
-`N_c(μ₁)` and `N_c(μₘ)`; it does not state that they are the only nonnegative roots.
 
 Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numbering of
 arXiv:1511.04769v1 (the version read): Section 3, Lemma 3.1. -/
