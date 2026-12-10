@@ -12,11 +12,12 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 namespace InformationTheory
 
-/-- **Bitwise versus codeword decoding.** For a code of positive blocklength $n$ whose
-distinct words are at Hamming distance at least $d$, let $b$ minimize expected bit error
-and let $g$ minimize block error given the finite observation. Writing $p_b$ for the bit error
-probability of $b$ and $p_B$ for the block error probability of $g$, we have
-$d p_B/(2n)\le p_b\le p_B$. The bitwise estimate need not itself be a codeword.
+/-- **Bitwise versus codeword decoding.** Let $E$ encode a finite nonempty message set by binary
+words of length $n>0$. For a nonnegative integer $d$, suppose the encodings of distinct messages are
+at Hamming distance at least $d$. Give the message $I$ and finite-valued observation $Y$ any joint
+law. Among functions of $Y$, let $b$ minimize the expected fraction $p_b$ of bits in error relative
+to $E(I)$, with any binary word of length $n$ allowed as output, and let $g$ minimize the message
+error probability $p_B=\Pr[g(Y)\ne I]$. Then $d p_B/(2n)\le p_b\le p_B$.
 
 Source: D. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press (2003), online Version 7.2 of March 28, 2005, §13.13, Theorem 13.1, p. 221,
