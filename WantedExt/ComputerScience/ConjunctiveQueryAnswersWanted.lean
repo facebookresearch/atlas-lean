@@ -10,15 +10,12 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Databases.ConjunctiveQueryCores
+public import CSLibExt.Databases.ConjunctiveQueryActiveDomain
 public import CSLibExt.Databases.SafeConjunctiveQueries
 
 @[expose] public section
 
 namespace Cslib.Databases.ConjunctiveQueries.WithConstants
-
-/-- The active domain of the whole database: values occurring in any database fact. -/
-def databaseActiveDomain (D : DB) : Set ℕ :=
-  {x | ∃ r : ℕ, ∃ row ∈ D r, x ∈ row}
 
 /-- **Answers of a conjunctive query.** For an admissible query over a relational schema,
 answers are precisely the head tuples of consistent assignments into the whole database's
