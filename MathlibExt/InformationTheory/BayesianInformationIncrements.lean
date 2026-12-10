@@ -191,10 +191,11 @@ private theorem entropy_second_diff (n : ℕ) : shannonEntropy (marginal prior W
     shannonEntropy (marginal prior W (n+2)) - shannonEntropy (marginal prior W n) at h
   linarith
 
-/-- **Diminishing Bayesian information increments.** For a finite parameter and conditionally
-i.i.d. observations, each new observation contributes at most as much information as the last.
-Moreover, $(n+1)I(\theta;X_{n+1}\mid X^n)\le I(\theta;X^{n+1})$. The inequalities concern actual
-conditional and ordinary mutual information of the same sampling model.
+/-- **Diminishing Bayesian information increments.** Let the parameter take values in a finite set.
+Given the parameter, let the observations be independent draws from one distribution on a finite
+alphabet. Each new observation contributes at most as much information about the parameter as the
+previous one. Moreover, $(n+1)I(\theta;X_{n+1}\mid X^n)\le I(\theta;X^{n+1})$. The inequalities
+concern actual conditional and ordinary mutual information of the same sampling model.
 
 Source: Y. Polyanskiy and Y. Wu,
 [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
