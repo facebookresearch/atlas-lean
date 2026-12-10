@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.NewmanScaledDifferenceErdosProblem480Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #480, https://www.erdosproblems.com/480 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006891 (`EP-480`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006891 (`EP-480`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sequence is indexed from `0`. `inf_n liminf_m … ≤ c` is unfolded: for every `ε > 0` some `n ≥ 1`
 has `n |x (m + n) - x m| < c + ε` for infinitely many `m`. Compared with the formal-conjectures

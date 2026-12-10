@@ -1,0 +1,16 @@
+# Coherence of the two original replacement paths
+
+- [Q iterate left Homotopy](q-iterate-left-homotopy.md)
+- [R iterate right Homotopy](r-iterate-right-homotopy.md)
+- [Left image eq](left-image-eq.md)
+- [Right image eq](right-image-eq.md)
+- [Left map q](left-map-q.md)
+- [Right map r](right-map-r.md)
+- [Source Replacement Iso](source-replacement-iso.md)
+- [Target Replacement Iso](target-replacement-iso.md)
+- [Source Replacement Iso hom](source-replacement-iso-hom.md)
+- [Target Replacement Iso hom](target-replacement-iso-hom.md)
+- [Unit q original word](unit-q-original-word.md)
+- [Counit r original word](counit-r-original-word.md)
+- [Unit original inverse](unit-original-inverse.md)
+- [Counit original inverse](counit-original-inverse.md)

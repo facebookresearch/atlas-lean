@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.DistinctConsecutiveProductsErdosProblem421Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #421, https://www.erdosproblems.com/421 (status
-SOLVED). UnsolvedMath record UM-00002110 (`EP-421`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-00002110 (`EP-421`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Density is the natural density of the set of terms (`Set.HasDensity`, MathlibExt); products over
 distinct index intervals `u ≤ v` are distinct. Compared with the formal-conjectures statement

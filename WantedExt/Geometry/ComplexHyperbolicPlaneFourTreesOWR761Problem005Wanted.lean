@@ -28,8 +28,9 @@ namespace MathlibExt.Geometry.ComplexHyperbolicPlaneFourTreesOWR761Problem005Wan
 /-!
 Source: S. V. Buyalo (joint work with V. Schroeder), Embedding and nonembedding results in
 asymptotic geometry, in Geometrie, Oberwolfach Reports 1 (2004), no. 47, p. 2504, DOI
-10.4171/OWR/2004/47. UnsolvedMath record UM-30000138 (`OWR-761-005`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2004/47. UnsolvedMath record UM-30000138 (`OWR-761-005`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `H²_ℂ` is the unit ball of `ℂ²` with the distance `cosh d(z, w) = |1 - ⟨z, w⟩| / √((1 - |z|²)(1 -
 |w|²))` (W. Goldman, Complex hyperbolic geometry, 1999, §3.1; the metric of curvature between `-4`

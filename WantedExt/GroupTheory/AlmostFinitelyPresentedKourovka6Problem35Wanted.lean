@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.AlmostFinitelyPresentedKourovka6Problem35Wanted
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.35 (Yu. I.
 Merzlyakov; question of R. Bieri and R. Strebel). UnsolvedMath record UM-00700380 (`KOU-6.35`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The target is the converse for `𝔬 = ℤ`; a group almost finitely presented over `ℤ` is almost
 finitely presented over every `𝔬`, so its refutation refutes the converse for every ring `𝔬`. The

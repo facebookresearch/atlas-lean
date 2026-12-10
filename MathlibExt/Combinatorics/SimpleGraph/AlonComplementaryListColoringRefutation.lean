@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/753.lean` (google-deepmind/formal-conjectures, commit
+a7daf4f79d12490e88adee51e51ce0fac3b24bd7):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.AlonComplementaryListColoring
@@ -36,12 +46,9 @@ def lowerBoundClaim : Prop :=
 /-- Its disproof (companion). -/
 def disprovedLowerBound : Prop := ¬ lowerBoundClaim
 
-/-- **Alon's refutation of Erdős Problem 753.** For each real `c > 0`, there exist a positive
-integer `n` and a simple graph `G` on `Fin n` whose list chromatic number plus that of its
-complement is at most `n ^ (1/2 + c)`, refuting the proposed strict lower bound.
-
-The proof uses Alon's upper bound of order `√(n log n)`, which is below `n ^ (1/2 + c)`
-for all sufficiently large `n` when `c > 0`.
+/-- **Negation of the lower bound of Erdős Problem 753, as a statement.** For each real `c > 0`,
+there exist a positive integer `n` and a simple graph `G` on `Fin n` whose list chromatic number
+plus that of its complement is at most `n ^ (1/2 + c)`.
 
 Source: N. Alon, *Choice numbers of graphs: a probabilistic approach*, Combinatorics,
 Probability and Computing 1 (1992), 107–114, Corollary 1.2; see also

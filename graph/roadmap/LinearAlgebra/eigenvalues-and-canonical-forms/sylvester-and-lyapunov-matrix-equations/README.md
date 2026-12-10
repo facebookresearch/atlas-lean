@@ -1,0 +1,8 @@
+# Sylvester and Lyapunov matrix equations
+
+- [Polynomials preserve intertwining](aeval-mul-eq-mul-aeval.md)
+- [Sylvester's theorem](eq-zero-of-mul-eq-mul-of-disjoint.md)
+- [The Sylvester equation](exists-mul-sub-mul-eq-of-disjoint.md)
+- [The Lyapunov equation without stability](exists-transpose-mul-add-mul-eq.md)
+- [The quadratic form of `Mᵀ P + P M`](dot-product-transpose-mul-add-mul-mul-ve.md)
+- [A solution of the Lyapunov equation is positive somewhere](exists-dot-product-mul-vec-pos.md)
