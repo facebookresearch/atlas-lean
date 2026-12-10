@@ -4,7 +4,7 @@ Let $M$ be a topological space charted on a topological space $H$. Let $I:H\to E
 
 ## Idea
 
-The chart gives coordinates in $H$; the extended chart gives coordinates in the vector space where one takes derivatives. Its target need not be open in that vector space. Near the image of the base point, the target has exactly the shape of the model range.
+The chart gives coordinates in $H$; the extended chart gives coordinates in the vector space where one takes derivatives. Near the image of the base point, the target has exactly the shape of the model range.
 
 ## Statements
 
