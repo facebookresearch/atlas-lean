@@ -10,7 +10,7 @@ In the [marriage market with noisy signals](marriage-market-with-noisy-signals.m
 
 3. if $\hat\omega(x)$ is nondecreasing in $x$, then $\Psi(y)$ is nondecreasing in $y$.
 
-Item 2 is the *acceptance curse*: being accepted lowers a man's estimate of his partner's type.
+Item 2 is the *acceptance curse*: being accepted never raises a man's estimate of his partner's type.
 
 ## Depends on
 
@@ -19,7 +19,9 @@ Item 2 is the *acceptance curse*: being accepted lowers a man's estimate of his 
 ## Proof depends on
 
 - [An integral identity for products of integrals](an-integral-identity-for-products-of-integrals.md): a proof prerequisite, for item 2.
-- [Matching equilibria are equilibria of a Bayesian game](matching-equilibria-are-equilibria-of-a-bayesian-game.md): a proof prerequisite, for the formula for $\beta\Psi(y)$ used in item 3.
+## Informally uses
+
+- [Matching equilibria are equilibria of a Bayesian game](matching-equilibria-are-equilibria-of-a-bayesian-game.md): the source derives the optimal threshold of the man's problem from it; the proof of item 3 below does not need it.
 
 The proof is not yet broken down into graph pages; see Expansion.
 
@@ -49,11 +51,11 @@ The proof is not yet broken down into graph pages; it needs:
 
     since $\int H k = 0$ and $H$ changes sign at most once, from negative to positive, the integral of the increasing function $x/(1 - \beta)$ against $H k$ is nonnegative (proof obligation);
 
-- item 3: differentiating $\beta\Psi(y)$ at the optimal threshold, with $\gamma(\hat\theta(y), y) = \beta\Psi(y)$ at an interior threshold, shows $\Psi_y \ge 0$ if
+- item 3: the man's functional equation $v(\theta, y) = \max\{a\gamma + (1 - a)\beta\Psi(y), \beta\Psi(y)\}$ with $\Psi(y) = \int v(\theta, y)\, m(\theta)\, d\theta$ and $\int m = 1$ give, for every solution,
 
-    $$\int_{\hat\theta}^{\bar\theta} a_y (\gamma - \gamma(\hat\theta, y))\, m\, d\theta + \int_{\hat\theta}^{\bar\theta} a\, \gamma_y\, m\, d\theta \ge 0,$$
+    $$(1 - \beta)\Psi(y) = \int a(\theta, y) \max\{\gamma(\theta, y) - \beta\Psi(y), 0\}\, m(\theta)\, d\theta.$$
 
-    which follows from items 1 and 2 and the monotonicity of $\gamma$ in $\theta$ (proof obligation).
+    By items 1 and 2 the right side is nondecreasing in $y$ for fixed $\Psi(y)$, and it is nonincreasing in $\Psi(y)$, so $\Psi$ is nondecreasing in $y$: if $y < y'$ and $\Psi(y') < \Psi(y)$, the right side at $(y', \Psi(y'))$ is at least its value at $(y, \Psi(y))$, which is $(1 - \beta)\Psi(y) > (1 - \beta)\Psi(y')$, a contradiction (proof obligation).
 
 ## Sources
 - H. Chade, "Matching with noise and the acceptance curse", *Journal of Economic Theory* 129(1):81–113, 2006, <https://doi.org/10.1016/j.jet.2005.01.008> (version read: the typeset journal article): Section 3.3, Proposition 4 (p. 97), and its proof in the Appendix (pp. 111–112), which uses Lemma 1 and, for the bound in item 2, a lemma of Persico (2000, Lemma 1) whose argument is written out above.
