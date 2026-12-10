@@ -15,7 +15,9 @@ For item 1, in a locally monotonic network the extreme interpretation (all dynam
 
 ## Depends on
 
-- [Most permissive semantics of Boolean networks and completeness for refinements](most-permissive-semantics-and-completeness-for-refinements.md)
+- [Completeness of MPBNs for multivalued networks](completeness-of-mpbns-for-multivalued-networks.md)
+- [Completeness of MPBNs for ODE refinements](completeness-of-mpbns-for-ode-refinements.md)
+- [Tightness of MPBNs for refinements](tightness-of-mpbns-for-refinements.md)
 
 ## Sources
 

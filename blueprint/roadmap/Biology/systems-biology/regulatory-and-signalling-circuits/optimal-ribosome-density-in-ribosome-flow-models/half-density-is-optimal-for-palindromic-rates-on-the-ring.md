@@ -17,7 +17,8 @@ The condition holds automatically for $n=2$, and for $n=3$ whenever two of the t
 
 ## Depends on
 
-- [Optimal total density of the ribosome flow model on a ring](optimal-total-density-of-the-ribosome-flow-model-on-a-ring.md)
+- [Sign of the slope of the RFMR translation rate](sign-of-the-slope-of-the-rfmr-translation-rate.md)
+- [Unique optimal total density of the RFMR](unique-optimal-total-density-of-the-rfmr.md)
 
 ## Expansion
 

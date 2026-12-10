@@ -1,0 +1,16 @@
+# Central limit theorem for autoregulated protein
+
+This page concerns the Gaussian fluctuations of the protein density around its deterministic limit in the standard on/off gene model with autoregulation, when gene and mRNA dynamics are fast. It asks which stochastic differential equation describes the rescaled deviation, including the noise of the averaged fast processes.
+
+**Model.** A gene switches between an off and an on state, transcribes mRNA when on, mRNA is translated into protein, and mRNA and protein decay. Under negative (positive) autoregulation the switching-off (switching-on) rate is proportional to the current amount of protein. In the source's scaled parameters, $M$ is the total number of genes, $\kappa_1^+$ and $\kappa_1^-$ are the rates of switching genes on and off, $\kappa_2$ and $\nu_2$ those of mRNA production and degradation, and $\kappa_3$ and $\nu_3$ those of protein production and degradation. Under negative (positive) feedback the switching-off (switching-on) rate is $\kappa_1^\ominus$ ($\kappa_1^\oplus$) per unit of protein density. The system size is $N$, $X_P$ is the number of proteins, and $V^N_P = X_P/N$ is the protein density. Gene and mRNA dynamics are fast compared with protein dynamics, so stochastic averaging over the fast variables applies.
+
+$\Rightarrow$ denotes weak convergence (convergence in distribution) of random variables and of stochastic processes. By the law of large numbers for this model, if the initial densities converge, $V^N_P \Rightarrow v_P$, the solution of $\dot v_P = F(v_P)$. Here $F(v) = \kappa_3\, \mathbb E_{\pi_v}[V_R] - \nu_3 v$. $V_R$ is the scaled number of mRNA molecules, and $\pi_v$ is the quasi-stationary distribution of the fast gene and mRNA subsystem at fixed protein density $v$. $\mathbb E_{\pi_v}$ is expectation under $\pi_v$, and $F'$ is the derivative of $F$.
+
+**Theorem.** Suppose the initial densities converge, $V^N_P(0) \Rightarrow v_P(0)$. If, in addition, $\sqrt N\,(V^N_P(0) - v_P(0)) \Rightarrow U(0)$, then $\sqrt N\,(V^N_P - v_P) \Rightarrow U$, where
+$$U(t) = U(0) + \int_0^t \sqrt{c\big(v_P(s)\big)}\,dW(s) + \int_0^t F'\big(v_P(s)\big)\,U(s)\,ds,$$
+with a standard Brownian motion $W$ and the effective diffusion coefficient $c$, which includes the fluctuations of the averaged fast gene and mRNA processes:
+$$c(v_P) = \begin{cases} \dfrac{M\kappa_1^+\kappa_2\kappa_3}{\nu_2(\kappa_1^- + \kappa_1^+)}\Big(\dfrac{2\kappa_1^-\kappa_2\kappa_3}{\nu_2(\kappa_1^- + \kappa_1^+)^2} + \dfrac{2\kappa_3}{\nu_2} + 1\Big) + \nu_3 v_P & \text{no feedback},\\ \dfrac{M\kappa_1^+\kappa_2\kappa_3}{\nu_2(\kappa_1^\ominus v_P + \kappa_1^+)}\Big(\dfrac{2\kappa_1^\ominus v_P\kappa_2\kappa_3}{\nu_2(\kappa_1^\ominus v_P + \kappa_1^+)^2} + \dfrac{2\kappa_3}{\nu_2} + 1\Big) + \nu_3 v_P & \text{negative feedback},\\ \dfrac{M\kappa_1^\oplus\kappa_2\kappa_3 v_P}{\nu_2(\kappa_1^- + \kappa_1^\oplus v_P)}\Big(\dfrac{2\kappa_1^-\kappa_2\kappa_3}{\nu_2(\kappa_1^- + \kappa_1^\oplus v_P)^2} + \dfrac{2\kappa_3}{\nu_2} + 1\Big) + \nu_3 v_P & \text{positive feedback}. \end{cases}$$
+
+## Sources
+
+- P. Czuppon, P. Pfaffelhuber, "Limits of noise for autoregulated gene expression", Journal of Mathematical Biology 77 (2018) 1153–1191, Section 3.2, Theorem 2 (Eqs. 8–9), <https://doi.org/10.1007/s00285-018-1248-4> (PMC6153675).
