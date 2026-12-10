@@ -366,4 +366,106 @@ theorem hodgeRiemann_ellClass_of_isAmple (M : _root_.Matroid α) [M.Finite] [M.L
     HodgeRiemann (gradedPiece M) r (chowDegree M hr) (ellClass M c) :=
   hodgeRiemann_ellClass_of_chowList_singleton (N := ⟨M, r, hr⟩) h hc
 
+/-! ### Permutation invariance -/
+
+/-- `chowList L` satisfies the Hodge–Riemann relations `HR(ℓ)` for every ample class `ℓ`. -/
+def AmpleHodgeRiemann (L : List (ChowFactor α)) : Prop :=
+  ∀ ℓ, IsAmple L ℓ → HodgeRiemann (chowList L).grading (chowList L).dim (chowList L).deg ℓ
+
+/-- `chowList L` satisfies the hard Lefschetz property `HL(ℓ)` for every ample class `ℓ`. -/
+def AmpleHardLefschetz (L : List (ChowFactor α)) : Prop :=
+  ∀ ℓ, IsAmple L ℓ → HardLefschetz (chowList L).grading (chowList L).dim ℓ
+
+/-- The isomorphism `chowList (N₁ :: N₂ :: L) ≃ chowList (N₂ :: N₁ :: L)` exchanging the first two
+factors. -/
+noncomputable def chowListSwapEquiv (N₁ N₂ : ChowFactor α) (L : List (ChowFactor α)) :
+    GradedPDData.Equiv (chowList (N₁ :: N₂ :: L)) (chowList (N₂ :: N₁ :: L)) :=
+  ((GradedPDData.Equiv.tensorAssoc (chowData N₁) (chowData N₂) (chowList L)).symm.trans
+    (GradedPDData.Equiv.tensorCongr (GradedPDData.Equiv.tensorComm _ _)
+      (GradedPDData.Equiv.refl _))).trans
+    (GradedPDData.Equiv.tensorAssoc (chowData N₂) (chowData N₁) (chowList L))
+
+/-- The exchange of the first two factors sends `a ⊗ (b ⊗ c)` to `b ⊗ (a ⊗ c)`. -/
+theorem chowListSwapEquiv_tmul (N₁ N₂ : ChowFactor α) (L : List (ChowFactor α))
+    (a : ChowRing N₁.matroid) (b : ChowRing N₂.matroid) (c : (chowList L).carrier) :
+    chowListSwapEquiv N₁ N₂ L
+        (a ⊗ₜ[ℝ] (b ⊗ₜ[ℝ] c) : ChowRing N₁.matroid ⊗[ℝ] (ChowRing N₂.matroid ⊗[ℝ] _)) =
+      (b ⊗ₜ[ℝ] (a ⊗ₜ[ℝ] c) : ChowRing N₂.matroid ⊗[ℝ] (ChowRing N₁.matroid ⊗[ℝ] _)) :=
+  rfl
+
+/-- An ample class of `chowList (N :: L)` is `ℓ(c) ⊗ 1 + 1 ⊗ ℓ'` with `c` strictly submodular for
+`N` and `ℓ'` ample for `L`. -/
+theorem IsAmple.cons_inv {N : ChowFactor α} {L : List (ChowFactor α)}
+    {ℓ : (chowList (N :: L)).carrier} (h : IsAmple (N :: L) ℓ) :
+    ∃ c : Set α → ℝ, ∃ ℓ' : (chowList L).carrier, IsStrictlySubmodular N.matroid c ∧
+      IsAmple L ℓ' ∧ ℓ = (ellClass N.matroid c ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓ' :
+        ChowRing N.matroid ⊗[ℝ] (chowList L).carrier) := by
+  rcases h with _ | ⟨hc, h⟩
+  exact ⟨_, _, hc, h, rfl⟩
+
+/-- The exchange of the first two factors maps ample classes to ample classes. -/
+theorem IsAmple.chowListSwap {N₁ N₂ : ChowFactor α} {L : List (ChowFactor α)}
+    {ℓ : (chowList (N₁ :: N₂ :: L)).carrier} (h : IsAmple (N₁ :: N₂ :: L) ℓ) :
+    IsAmple (N₂ :: N₁ :: L) (chowListSwapEquiv N₁ N₂ L ℓ) := by
+  obtain ⟨c₁, ℓ₁, hc₁, h₁, rfl⟩ := h.cons_inv
+  obtain ⟨c₂, ℓ₂, hc₂, h₂, rfl⟩ := h₁.cons_inv
+  convert IsAmple.cons hc₂ (IsAmple.cons hc₁ h₂) using 1
+  rw [show (1 : (chowList (N₂ :: L)).carrier) =
+      ((1 : ChowRing N₂.matroid) ⊗ₜ[ℝ] (1 : (chowList L).carrier) :
+        ChowRing N₂.matroid ⊗[ℝ] (chowList L).carrier) from rfl,
+    show (1 : (chowList (N₁ :: L)).carrier) =
+      ((1 : ChowRing N₁.matroid) ⊗ₜ[ℝ] (1 : (chowList L).carrier) :
+        ChowRing N₁.matroid ⊗[ℝ] (chowList L).carrier) from rfl,
+    tmul_add, map_add, map_add, chowListSwapEquiv_tmul, chowListSwapEquiv_tmul,
+    chowListSwapEquiv_tmul, tmul_add]
+  abel
+
+/-- **Permutation invariance.** If `L'` is a permutation of `L`, then there is an isomorphism of
+bundled graded algebras `chowList L ≃ chowList L'` mapping ample classes to ample classes. -/
+theorem exists_equiv_of_perm {L L' : List (ChowFactor α)} (h : L.Perm L') :
+    ∃ e : GradedPDData.Equiv (chowList L) (chowList L'), ∀ ℓ, IsAmple L ℓ → IsAmple L' (e ℓ) := by
+  induction h with
+  | nil => exact ⟨GradedPDData.Equiv.refl _, fun ℓ h => h⟩
+  | cons N _ ih =>
+    obtain ⟨e, he⟩ := ih
+    refine ⟨GradedPDData.Equiv.tensorCongr (GradedPDData.Equiv.refl (chowData N)) e, ?_⟩
+    intro ℓ hℓ
+    obtain ⟨c, ℓ', hc, hℓ', rfl⟩ := hℓ.cons_inv
+    convert IsAmple.cons hc (he ℓ' hℓ') using 1
+    rw [map_add, GradedPDData.Equiv.tensorCongr_tmul, GradedPDData.Equiv.tensorCongr_tmul,
+      ← GradedPDData.Equiv.coe_toAlgEquiv e 1, map_one]
+    rfl
+  | swap N₂ N₁ L => exact ⟨chowListSwapEquiv N₁ N₂ L, fun ℓ h => h.chowListSwap⟩
+  | trans _ _ ih₁ ih₂ =>
+    obtain ⟨e₁, he₁⟩ := ih₁
+    obtain ⟨e₂, he₂⟩ := ih₂
+    exact ⟨e₁.trans e₂, fun ℓ h => he₂ _ (he₁ ℓ h)⟩
+
+/-- The dimension of `chowList L` is invariant under permutations of `L`. -/
+theorem dim_chowList_of_perm {L L' : List (ChowFactor α)} (h : L.Perm L') :
+    (chowList L).dim = (chowList L').dim :=
+  (exists_equiv_of_perm h).choose.dim_eq
+
+/-- **Permutation invariance of the Hodge–Riemann relations.** If `L'` is a permutation of `L`,
+then `chowList L` satisfies `HR(ℓ)` for every ample class `ℓ` if and only if `chowList L'`
+does. -/
+theorem ampleHodgeRiemann_iff_of_perm {L L' : List (ChowFactor α)} (h : L.Perm L') :
+    AmpleHodgeRiemann L ↔ AmpleHodgeRiemann L' := by
+  suffices H : ∀ {L L' : List (ChowFactor α)}, L.Perm L' →
+      AmpleHodgeRiemann L' → AmpleHodgeRiemann L from ⟨H h.symm, H h⟩
+  intro L L' h hL' ℓ hℓ
+  obtain ⟨e, he⟩ := exists_equiv_of_perm h
+  exact (e.hodgeRiemann_iff ℓ).2 (hL' _ (he ℓ hℓ))
+
+/-- **Permutation invariance of the hard Lefschetz property.** If `L'` is a permutation of `L`,
+then `chowList L` satisfies `HL(ℓ)` for every ample class `ℓ` if and only if `chowList L'`
+does. -/
+theorem ampleHardLefschetz_iff_of_perm {L L' : List (ChowFactor α)} (h : L.Perm L') :
+    AmpleHardLefschetz L ↔ AmpleHardLefschetz L' := by
+  suffices H : ∀ {L L' : List (ChowFactor α)}, L.Perm L' →
+      AmpleHardLefschetz L' → AmpleHardLefschetz L from ⟨H h.symm, H h⟩
+  intro L L' h hL' ℓ hℓ
+  obtain ⟨e, he⟩ := exists_equiv_of_perm h
+  exact (e.hardLefschetz_iff ℓ).2 (hL' _ (he ℓ hℓ))
+
 end MathlibExt.Combinatorics.Matroid.Chow
