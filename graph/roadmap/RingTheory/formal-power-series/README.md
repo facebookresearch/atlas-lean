@@ -2,6 +2,7 @@
 
 Rings of formal power series in one or several variables and Hahn series, with formal exponentials, derivatives, coefficient operators and Lagrange inversion.
 
+- [Units, order and completion of formal power series](units-order-and-completion/README.md)
 - [One-dimensional formal group laws](formal-group-law.md)
 - [Commutative formal group laws](commutative-formal-group-law.md)
 - [Cartier modules of multivariate formal groups](cartier-modules-of-multivariate-formal-groups/README.md)
