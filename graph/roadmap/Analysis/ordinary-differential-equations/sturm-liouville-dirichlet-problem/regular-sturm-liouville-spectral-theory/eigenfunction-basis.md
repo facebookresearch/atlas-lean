@@ -14,7 +14,6 @@ Then $\|S_N f-f\|_r\to0$ for every $f\in H_0$. For $f\in D(L)$ the convergence t
 
 - [Regular Sturm–Liouville operator with separated boundary conditions](separated-boundary-operator.md)
 - [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md) — the eigenspace notion
-- [A separable Hilbert space admits a countable Hilbert basis](../../../hilbert-spaces/separable-hilbert-spaces/exists-countable-hilbert-basis.md) — the orthonormal basis notion (dense span)
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence
 
 ## Proof depends on

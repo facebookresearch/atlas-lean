@@ -12,7 +12,7 @@ For a regular Sturm–Liouville equation on $(a,b)$, fix $x_0,x\in(a,b)$. Write 
 
 - [Picard iterates converge](../../picard-iteration/picard-iterates-converge.md)
 - [Step estimate for Picard iterates](../../picard-iteration/picard-iterates-step-estimate.md)
-- [Weierstrass convergence theorem in several variables](../../../complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
 
 ## Expansion
 
