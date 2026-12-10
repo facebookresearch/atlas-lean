@@ -75,26 +75,36 @@ section Matrix
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- **The conditional covariance is the inverse of a precision block**: for positive definite `S`
-on `ι ⊕ κ`, `S₁₁ - S₁₂ S₂₂⁻¹ S₂₁ = ((S⁻¹)₁₁)⁻¹`. -/
-theorem inv_toBlocks₁₁_inv {S : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ} (hS : S.PosDef) :
-    (S⁻¹.toBlocks₁₁)⁻¹ = S.toBlocks₁₁ - S.toBlocks₁₂ * S.toBlocks₂₂⁻¹ * S.toBlocks₂₁ := by
-  let := hS.isUnit.invertible
+/-- The top blocks of the inverse of a positive definite `S` on `ι ⊕ κ`, in terms of the Schur
+complement `C = S₁₁ - S₁₂ S₂₂⁻¹ S₂₁`: `det C` is a unit, `(S⁻¹)₁₁ = C⁻¹` and
+`(S⁻¹)₁₂ = -(C⁻¹ S₁₂ S₂₂⁻¹)`. -/
+private theorem inv_toBlocks₁₁_and_toBlocks₁₂ {S : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ} (hS : S.PosDef) :
+    let C := S.toBlocks₁₁ - S.toBlocks₁₂ * S.toBlocks₂₂⁻¹ * S.toBlocks₂₁
+    IsUnit C.det ∧ S⁻¹.toBlocks₁₁ = C⁻¹ ∧
+      S⁻¹.toBlocks₁₂ = -(C⁻¹ * S.toBlocks₁₂ * S.toBlocks₂₂⁻¹) := by
   have hD : S.toBlocks₂₂.PosDef := hS.submatrix Sum.inr_injective
   let := hD.isUnit.invertible
   let : Invertible
       (fromBlocks S.toBlocks₁₁ S.toBlocks₁₂ S.toBlocks₂₁ S.toBlocks₂₂) :=
-    Invertible.copy ‹Invertible S› _ (fromBlocks_toBlocks S)
+    Invertible.copy hS.isUnit.invertible _ (fromBlocks_toBlocks S)
   let := invertibleOfFromBlocks₂₂Invertible
     S.toBlocks₁₁ S.toBlocks₁₂ S.toBlocks₂₁ S.toBlocks₂₂
   have h := invOf_fromBlocks₂₂_eq
     S.toBlocks₁₁ S.toBlocks₁₂ S.toBlocks₂₁ S.toBlocks₂₂
-  simp only [invOf_eq_nonsing_inv, fromBlocks_toBlocks] at h
-  have hblock := congrArg Matrix.toBlocks₁₁ h
-  simp only [toBlocks_fromBlocks₁₁] at hblock
-  rw [hblock]
-  simpa only [invOf_eq_nonsing_inv] using
-    inv_inv_of_invertible (S.toBlocks₁₁ - S.toBlocks₁₂ * ⅟S.toBlocks₂₂ * S.toBlocks₂₁)
+  have hSc : IsUnit (S.toBlocks₁₁ - S.toBlocks₁₂ * ⅟S.toBlocks₂₂ * S.toBlocks₂₁).det :=
+    isUnit_det_of_invertible _
+  simp only [invOf_eq_nonsing_inv, fromBlocks_toBlocks] at h hSc
+  have h11 := congrArg Matrix.toBlocks₁₁ h
+  have h12 := congrArg Matrix.toBlocks₁₂ h
+  simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂] at h11 h12
+  exact ⟨hSc, h11, h12⟩
+
+/-- **The conditional covariance is the inverse of a precision block**: for positive definite `S`
+on `ι ⊕ κ`, `S₁₁ - S₁₂ S₂₂⁻¹ S₂₁ = ((S⁻¹)₁₁)⁻¹`. -/
+theorem inv_toBlocks₁₁_inv {S : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ} (hS : S.PosDef) :
+    (S⁻¹.toBlocks₁₁)⁻¹ = S.toBlocks₁₁ - S.toBlocks₁₂ * S.toBlocks₂₂⁻¹ * S.toBlocks₂₁ := by
+  obtain ⟨hSc, h11, -⟩ := inv_toBlocks₁₁_and_toBlocks₁₂ hS
+  rw [h11, Matrix.nonsing_inv_nonsing_inv _ hSc]
 
 /-- The partial correlation of coordinates `0` and `1` given the `κ`-block, computed from the
 conditional covariance `C = S₁₁ - S₁₂ S₂₂⁻¹ S₂₁`: `C₀₁ / √(C₀₀ C₁₁)`. -/
@@ -210,22 +220,7 @@ in the conditional mean of `condDistrib_multivariateGaussian`, whose conditional
 `(K₁₁)⁻¹` (`inv_toBlocks₁₁_inv`). -/
 theorem toBlocks₁₂_mul_inv_toBlocks₂₂ {S : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ} (hS : S.PosDef) :
     S.toBlocks₁₂ * S.toBlocks₂₂⁻¹ = -((S⁻¹.toBlocks₁₁)⁻¹ * S⁻¹.toBlocks₁₂) := by
-  let := hS.isUnit.invertible
-  have hD : S.toBlocks₂₂.PosDef := hS.submatrix Sum.inr_injective
-  let := hD.isUnit.invertible
-  let : Invertible
-      (fromBlocks S.toBlocks₁₁ S.toBlocks₁₂ S.toBlocks₂₁ S.toBlocks₂₂) :=
-    Invertible.copy ‹Invertible S› _ (fromBlocks_toBlocks S)
-  let := invertibleOfFromBlocks₂₂Invertible
-    S.toBlocks₁₁ S.toBlocks₁₂ S.toBlocks₂₁ S.toBlocks₂₂
-  have h := invOf_fromBlocks₂₂_eq
-    S.toBlocks₁₁ S.toBlocks₁₂ S.toBlocks₂₁ S.toBlocks₂₂
-  have hSc : IsUnit (S.toBlocks₁₁ - S.toBlocks₁₂ * ⅟S.toBlocks₂₂ * S.toBlocks₂₁).det :=
-    isUnit_det_of_invertible _
-  simp only [invOf_eq_nonsing_inv, fromBlocks_toBlocks] at h hSc
-  have h11 := congrArg Matrix.toBlocks₁₁ h
-  have h12 := congrArg Matrix.toBlocks₁₂ h
-  simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂] at h11 h12
+  obtain ⟨hSc, h11, h12⟩ := inv_toBlocks₁₁_and_toBlocks₁₂ hS
   rw [h11, h12, Matrix.nonsing_inv_nonsing_inv _ hSc, Matrix.mul_neg, neg_neg, ← Matrix.mul_assoc,
     ← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hSc, Matrix.one_mul]
 
@@ -407,6 +402,22 @@ private theorem trace_eq_of_supported {ι : Type*} [Fintype ι] [DecidableEq ι]
       hsupp j i (fun h => hij (Or.inl h.symm)) (fun h => hij (Or.inr h.symm))
     rw [hzero, mul_zero, mul_zero]
 
+/-- Let `K₀` be positive definite and supported on `G`, with `K₀⁻¹` agreeing with `S` on the
+diagonal and the edges of `G`, and let `K` be positive definite and supported on `G`. Then
+`gaussLogLik S K - gaussLogLik S K₀ = log (det K · det K₀⁻¹) - (tr (K K₀⁻¹) - card ι)`. -/
+private theorem gaussLogLik_sub_eq {G : SimpleGraph ι} {S K₀ : Matrix ι ι ℝ}
+    (hK₀ : K₀.PosDef) (hsupp₀ : IsSupportedOn G K₀)
+    (hmatch : ∀ i j, (i = j ∨ G.Adj i j) → K₀⁻¹ i j = S i j)
+    {K : Matrix ι ι ℝ} (hK : K.PosDef) (hsupp : IsSupportedOn G K) :
+    gaussLogLik S K - gaussLogLik S K₀ =
+      log (K.det * K₀⁻¹.det) - ((K * K₀⁻¹).trace - Fintype.card ι) := by
+  have ht := trace_eq_of_supported hmatch hsupp
+  have ht₀ := trace_eq_of_supported hmatch hsupp₀
+  rw [nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hK₀.det_pos.ne'), trace_one] at ht₀
+  rw [det_nonsing_inv, Ring.inverse_eq_inv, log_mul hK.det_pos.ne' (inv_ne_zero hK₀.det_pos.ne'),
+    log_inv, ← trace_mul_comm, ← ht, gaussLogLik, gaussLogLik, ht₀]
+  ring
+
 /-- **Dempster's covariance-selection MLE** (sufficiency): a positive definite `K̂` supported on
 `G` whose inverse agrees with `S` on the diagonal and the edges maximizes `log det K - tr (S K)`
 over positive definite `K` supported on `G`. -/
@@ -415,16 +426,7 @@ theorem gaussLogLik_le_of_inv_eq_on_graph {G : SimpleGraph ι} {S K₀ : Matrix 
     (hmatch : ∀ i j, (i = j ∨ G.Adj i j) → K₀⁻¹ i j = S i j)
     {K : Matrix ι ι ℝ} (hK : K.PosDef) (hsupp : IsSupportedOn G K) :
     gaussLogLik S K ≤ gaussLogLik S K₀ := by
-  let := hK₀.isUnit.invertible
-  have ht := trace_eq_of_supported hmatch hsupp
-  have ht₀ := trace_eq_of_supported hmatch hsupp₀
-  rw [nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hK₀.det_pos.ne'), trace_one] at ht₀
-  have h := hK.log_det_mul_le_trace hK₀.inv
-  rw [det_nonsing_inv, Ring.inverse_eq_inv, log_mul hK.det_pos.ne' (inv_ne_zero hK₀.det_pos.ne'),
-    log_inv, ← trace_mul_comm, ← ht] at h
-  unfold gaussLogLik
-  rw [ht₀]
-  linarith
+  linarith only [hK.log_det_mul_le_trace hK₀.inv, gaussLogLik_sub_eq hK₀ hsupp₀ hmatch hK hsupp]
 
 /-- **Uniqueness of Dempster's MLE**: under the hypotheses of
 `gaussLogLik_le_of_inv_eq_on_graph`, a positive definite `K` supported on `G` with the same
@@ -434,20 +436,11 @@ theorem eq_of_gaussLogLik_eq {G : SimpleGraph ι} {S K₀ : Matrix ι ι ℝ}
     (hmatch : ∀ i j, (i = j ∨ G.Adj i j) → K₀⁻¹ i j = S i j)
     {K : Matrix ι ι ℝ} (hK : K.PosDef) (hsupp : IsSupportedOn G K)
     (heq : gaussLogLik S K = gaussLogLik S K₀) : K = K₀ := by
-  have ht := trace_eq_of_supported hmatch hsupp
-  have ht₀ := trace_eq_of_supported hmatch hsupp₀
-  rw [nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hK₀.det_pos.ne'), trace_one] at ht₀
   have hlog : log (K.det * K₀⁻¹.det) = (K * K₀⁻¹).trace - Fintype.card ι := by
-    rw [det_nonsing_inv, Ring.inverse_eq_inv,
-      log_mul hK.det_pos.ne' (inv_ne_zero hK₀.det_pos.ne'), log_inv, ← trace_mul_comm, ← ht]
-    unfold gaussLogLik at heq
-    rw [ht₀] at heq
-    linarith
+    linarith only [heq, gaussLogLik_sub_eq hK₀ hsupp₀ hmatch hK hsupp]
   have hmul := hK.mul_eq_one_of_log_det_eq_trace hK₀.inv hlog
-  have h := congrArg (K₀ * ·) hmul
-  simpa only [← Matrix.mul_assoc,
-    mul_nonsing_inv K₀ (isUnit_iff_ne_zero.mpr hK₀.det_pos.ne'),
-    Matrix.one_mul, Matrix.mul_one] using h
+  exact Matrix.right_inv_eq_right_inv hmul
+    (Matrix.nonsing_inv_mul K₀ (isUnit_iff_ne_zero.mpr hK₀.det_pos.ne'))
 
 end Dempster
 
