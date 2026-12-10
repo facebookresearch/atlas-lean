@@ -36,10 +36,10 @@ open Matrix
 open scoped BigOperators Matrix.Norms.Frobenius
 
 /-- **Thin singular value decomposition of a real matrix.**
-The matrices $U$ and $V$ each have $\min(m, n)$ orthonormal columns ($U^{\mathsf{T}} U = I$ and
-$V^{\mathsf{T}} V = I$), the weights $\sigma$ are nonnegative, and
-$G = U \operatorname{diag}(\sigma) V^{\mathsf{T}}$. Columns for zero singular values are included;
-ordering the weights is unnecessary. -/
+The matrices `U` and `V` each have `min m n`
+orthonormal columns (`Uᵀ * U = 1` and `Vᵀ * V = 1`), the weights `σ` are
+nonnegative, and `G = U * diagonal σ * Vᵀ`. Columns for zero singular values are
+included; ordering the weights is unnecessary. -/
 def IsThinSVD {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin (min m n)) ℝ)
     (V : Matrix (Fin n) (Fin (min m n)) ℝ) (σ : Fin (min m n) → ℝ) : Prop :=
@@ -122,26 +122,15 @@ private theorem isNearestSemiOrthogonal_of_isThinSVD {m n : ℕ} {G : Matrix (Fi
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), hS.frobenius_sub_sq, hB.frobenius_sub_sq]
   linarith [trace_le_sum_of_isThinSVD h hB]
 
-/-- **Nearest semi-orthogonal matrices.** Let $G$ be a real $m \times n$ matrix and
-$k = \min(m, n)$, and call $A$ semi-orthogonal if $A A^{\mathsf{T}} = I_m$ or
-$A^{\mathsf{T}} A = I_n$. Then:
-
-1. Every semi-orthogonal $A$ satisfies
-   $\|A - G\|_F^2 = k - 2 \operatorname{tr}(A^{\mathsf{T}} G) + \|G\|_F^2$.
-2. For every thin singular value decomposition $G = U \operatorname{diag}(\sigma) V^{\mathsf{T}}$
-   ($k$ orthonormal columns in each of $U$ and $V$, weights $\sigma_i \ge 0$, unordered, zero
-   weights included): every semi-orthogonal $A$ has
-   $\operatorname{tr}(A^{\mathsf{T}} G) \le \sum_i \sigma_i$, and $U V^{\mathsf{T}}$ is a
-   semi-orthogonal matrix nearest to $G$ in Frobenius norm. If moreover
-   $\operatorname{rank} G < k$, some weight $\sigma_j$ is zero, and negating every column of $V$
-   with zero weight gives a matrix $V'$ such that
-   $G = U \operatorname{diag}(\sigma) V'^{\mathsf{T}}$ is again a thin singular value
-   decomposition, $U V'^{\mathsf{T}}$ is again a nearest semi-orthogonal matrix, and
-   $U V'^{\mathsf{T}} \ne U V^{\mathsf{T}}$.
-3. The nearest semi-orthogonal matrix is unique if and only if $\operatorname{rank} G = k$.
-4. If $\operatorname{rank} G = k$, a matrix is a nearest semi-orthogonal matrix exactly when it is
-   the canonical polar factor of $G$.
-
+/-- **Nearest semi-orthogonal matrices.** For a real `m × n` matrix `G`, put
+`k = min m n`. Every semi-orthogonal `A` has squared Frobenius distance
+`k - 2 * trace (Aᵀ * G) + ‖G‖²`, and its trace pairing with `G` is bounded by
+the sum of the singular values. For every thin SVD `G = U * diagonal σ * Vᵀ`,
+the product `U * Vᵀ` attains the nearest semi-orthogonal matrix, including
+all zero-singular-value slots. At deficient rank, a zero weight exists, and
+negating every right singular vector with zero weight preserves the SVD and
+gives a distinct minimizer.
+The minimizer is unique exactly at rank `k`; then it is `Matrix.polarFactor G`.
 The dimensions may be zero.
 
 Source: J. Bernstein and L. Newhouse, *Old Optimizer, New Norm: An Anthology*,
