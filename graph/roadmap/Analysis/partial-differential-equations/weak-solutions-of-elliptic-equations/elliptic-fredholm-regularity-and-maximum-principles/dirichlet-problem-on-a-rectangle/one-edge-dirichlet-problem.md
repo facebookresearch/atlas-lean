@@ -18,6 +18,7 @@ $$
 ## Depends on
 
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
 
 ## Sources
 
