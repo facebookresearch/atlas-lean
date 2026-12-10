@@ -6,7 +6,7 @@ Let $G$ be a finite group. The following are equivalent.
 2. Every proper subgroup $H$ of $G$ is properly contained in its [normalizer](../../../conjugacy-classes/conjugation-and-the-class-equation/normalizer.md): if $H \ne G$, then $H \subsetneq N_G(H)$.
 3. Every maximal subgroup of $G$ is normal in $G$; here a maximal subgroup is a subgroup $M \ne G$ such that no subgroup $K$ satisfies $M \subsetneq K \subsetneq G$.
 4. For every prime $p$, every [Sylow $p$-subgroup](../../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) of $G$ is normal in $G$.
-5. There is a group isomorphism onto $G$ from the [direct product](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of all the groups $P$, where $p$ runs over the primes dividing $|G|$ and $P$ runs over the Sylow $p$-subgroups of $G$.
+5. There is a group isomorphism onto $G$ from the direct product of all the groups $P$, where $p$ runs over the primes dividing $|G|$ and $P$ runs over the Sylow $p$-subgroups of $G$: the group of families $(x_P)$ with one entry $x_P \in P$ for each such pair $(p, P)$, multiplied entrywise.
 
 For the trivial group, conditions 2 and 3 hold vacuously and the product in condition 5 is empty.
 
