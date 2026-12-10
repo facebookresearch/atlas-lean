@@ -287,8 +287,8 @@ theorem upperContour_eq_of_isTruncation (h : IsTruncation null r r') (ha : r'.lt
   exact ⟨heq, fun b hb c hc => hord b (hkeep b hb) c (hkeep c hc)⟩
 
 omit [Fintype A] [Fintype N] [DecidableEq N] in
--- The level of an object in `cutBelow`: `0` for the objects at least as good as `a`, `1` for the
--- null object and `2` for the others.
+-- Objects at least as good as the cutoff have level 0. Of the remaining objects,
+-- the null object has level 1 and all others have level 2.
 noncomputable def cutLevel (r : StrictTotalOrder A) (a null x : A) : ℕ := by
   classical exact if x = a ∨ r.lt x a then 0 else if x = null then 1 else 2
 
@@ -315,8 +315,9 @@ private theorem cutLevel_eq_one {x : A} (h : cutLevel r a null x = 1) : x = null
   split_ifs at h with h1 h2 <;> first | exact h2 | omega
 
 omit [Fintype A] [Fintype N] [DecidableEq N] in
--- The truncation of `≻` that keeps exactly the objects at least as good as `a` acceptable: they
--- come first, in the order of `≻`, then `∅`, then the other objects in the order of `≻`.
+-- Order by cut level, breaking ties by the original preference. When the cutoff
+-- is strictly preferred to the null object, exactly the objects at least as good
+-- as the cutoff remain acceptable.
 noncomputable def cutBelow (r : StrictTotalOrder A) (a null : A) : StrictTotalOrder A where
   lt x y := cutLevel r a null x < cutLevel r a null y ∨
     (cutLevel r a null x = cutLevel r a null y ∧ r.lt x y)
