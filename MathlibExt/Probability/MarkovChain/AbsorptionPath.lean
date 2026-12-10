@@ -48,18 +48,18 @@ namespace StochasticMatrix
 
 variable {M : ℕ}
 
-/-- **The matrix of a stochastic matrix is row-stochastic.** For a stochastic matrix `P` on the
-states `{0, …, M}`, the underlying matrix `P.toMatrix` has nonnegative entries and rows summing to
-`1`: `P.toMatrix ∈ Matrix.rowStochastic ℝ (Fin (M + 1))`.
+/-- **The matrix of a stochastic matrix is row-stochastic.** For a stochastic matrix $P$ on the
+states $\{0, \dots, M\}$, the underlying matrix `P.toMatrix` has nonnegative entries and rows
+summing to $1$: `P.toMatrix ∈ Matrix.rowStochastic ℝ (Fin (M + 1))`.
 
 Source: derived here, from the fields `StochasticMatrix.nonneg` and `StochasticMatrix.row_sum`. -/
 theorem toMatrix_mem_rowStochastic (P : StochasticMatrix M) :
     P.toMatrix ∈ Matrix.rowStochastic ℝ (Fin (M + 1)) :=
   Matrix.mem_rowStochastic_iff_sum.2 ⟨P.nonneg, P.row_sum⟩
 
-/-- **Convergence to the absorption probability.** For a stochastic matrix `P` on the states
-`{0, …, M}`, an absorbing state `a` (`P(a, a) = 1`) and a state `i`, the `t`-step transition
-probability `P^t(i, a)` converges, as `t → ∞`, to `absorptionProb P i a`.
+/-- **Convergence to the absorption probability.** For a stochastic matrix $P$ on the states
+$\{0, \dots, M\}$, an absorbing state $a$ ($P(a, a) = 1$) and a state $i$, the $t$-step
+transition probability $P^t(i, a)$ converges, as $t \to \infty$, to `absorptionProb P i a`.
 
 Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing` and `matPow_eq_pow`. -/
 theorem tendsto_matPow_absorptionProb (P : StochasticMatrix M) {a : Fin (M + 1)}
@@ -106,12 +106,13 @@ private theorem IsFiniteMarkovChain.map_singleton_eq_matPow (hX : IsFiniteMarkov
     congr 1
     exact Finset.sum_congr rfl fun k _ => by rw [StochasticMatrix.matPow_one, mul_comm]
 
-/-- **Law of a finite Markov chain at a fixed time.** Let `X` be a Markov chain with transition
-matrix `P` on the states `{0, …, M}` (`IsFiniteMarkovChain X P ℱ μ`) that starts at the state `i`
-almost surely. Then for every time `t` and state `j`, `P(X t = j) = P^t(i, j)`, the entry of the
-`t`-th power of `P` (`StochasticMatrix.matPow`).
+/-- **Law of a finite Markov chain at a fixed time.** Let $\mu$ be a probability measure and let
+$X$ be a Markov chain under $\mu$ with transition matrix $P$ on the states $\{0, \dots, M\}$
+(`IsFiniteMarkovChain X P ℱ μ`) that starts at the state $i$ almost surely. Then for every time
+$t$ and state $j$, $\mu(X_t = j) = P^t(i, j)$, the entry of the $t$-th power of $P$
+(`StochasticMatrix.matPow`).
 
-Source: derived here, by induction on `t` from the one-step law
+Source: derived here, by induction on $t$ from the one-step law
 `IsFiniteMarkovChain.map_succ_eq_bind`. -/
 theorem IsFiniteMarkovChain.measureReal_eq_matPow (hX : IsFiniteMarkovChain X P ℱ μ)
     {i : Fin (M + 1)} (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) (t : ℕ) (j : Fin (M + 1)) :
@@ -121,13 +122,13 @@ theorem IsFiniteMarkovChain.measureReal_eq_matPow (hX : IsFiniteMarkovChain X P 
     ← Measure.map_apply hmeas (measurableSet_singleton j), hX.map_singleton_eq_matPow h0,
     ENNReal.toReal_ofReal (StochasticMatrix.matPow_nonneg P _ _ _)]
 
-/-- **A finite Markov chain stays at an absorbing state.** Let `X` be a Markov chain with
-transition matrix `P` on the states `{0, …, M}` (`IsFiniteMarkovChain X P ℱ μ`) and let `a` be an
-absorbing state, `P(a, a) = 1`. Then for every time `t`, almost surely, `X t = a` implies
-`X (t + 1) = a`.
+/-- **A finite Markov chain stays at an absorbing state.** Let $\mu$ be a probability measure, let
+$X$ be a Markov chain under $\mu$ with transition matrix $P$ on the states $\{0, \dots, M\}$
+(`IsFiniteMarkovChain X P ℱ μ`) and let $a$ be an absorbing state, $P(a, a) = 1$. Then for every
+time $t$, almost surely, $X_t = a$ implies $X_{t+1} = a$.
 
 Source: derived here, from the Markov property `IsFiniteMarkovChain.markov_prop` integrated over
-the event `{X t = a}`. -/
+the event $\{X_t = a\}$. -/
 theorem IsFiniteMarkovChain.ae_stay_of_prob_eq_one (hX : IsFiniteMarkovChain X P ℱ μ)
     {a : Fin (M + 1)} (ha : P.prob a a = 1) (t : ℕ) :
     ∀ᵐ ω ∂μ, X t ω = a → X (t + 1) ω = a := by
@@ -156,17 +157,18 @@ theorem IsFiniteMarkovChain.ae_stay_of_prob_eq_one (hX : IsFiniteMarkovChain X P
   ext ω
   simp [A, B]
 
-/-- **Absorption probability of a finite Markov chain along its paths.** Let `X` be a Markov chain
-with transition matrix `P` on the states `{0, …, M}` (`IsFiniteMarkovChain X P ℱ μ`) that starts
-at the state `i` almost surely, and let `a` be an absorbing state, `P(a, a) = 1`. Then the
-probability that the chain ever visits `a` is the absorption probability
-`StochasticMatrix.absorptionProb P i a`, the limit of `P^t(i, a)` as `t → ∞`:
+/-- **Absorption probability of a finite Markov chain along its paths.** Let $\mu$ be a probability
+measure and let $X$ be a Markov chain under $\mu$ with transition matrix $P$ on the states
+$\{0, \dots, M\}$ (`IsFiniteMarkovChain X P ℱ μ`) that starts at the state $i$ almost surely, and
+let $a$ be an absorbing state, $P(a, a) = 1$. Then the probability that the chain ever visits $a$
+is the absorption probability `StochasticMatrix.absorptionProb P i a`, the limit of $P^t(i, a)$
+as $t \to \infty$:
 
-`P(∃ t, X t = a) = lim_{t → ∞} P^t(i, a)`.
+$$\mu(\exists t,\ X_t = a) = \lim_{t \to \infty} P^t(i, a).$$
 
-Source: derived here: the events `{X t = a}` increase up to null sets
+Source: derived here: the events $\{X_t = a\}$ increase up to null sets
 (`IsFiniteMarkovChain.ae_stay_of_prob_eq_one`), so the probability of their union is the limit
-of their probabilities `P^t(i, a)` (`IsFiniteMarkovChain.measureReal_eq_matPow`), which converges
+of their probabilities $P^t(i, a)$ (`IsFiniteMarkovChain.measureReal_eq_matPow`), which converges
 by `StochasticMatrix.tendsto_matPow_absorptionProb`. -/
 theorem IsFiniteMarkovChain.measureReal_exists_eq_absorptionProb
     (hX : IsFiniteMarkovChain X P ℱ μ) {i : Fin (M + 1)} (h0 : ∀ᵐ ω ∂μ, X 0 ω = i)
