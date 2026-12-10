@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/KleinCoveringSystems.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ea2f50e55f1247ad4bef392026f93cf8648f1b2ffc373ddece9c76de1529082", "rationale": "Move the statement and docstring of `exists_covering_divisors_replace_largest_prime` from Formal-Math-derived `WantedExt/NumberTheory/KleinCoveringSystemsWanted.lean` in `c67db51b59`. Also: Let the coprimality hypothesis determine the moduli in the reused integer CRT lemma. Also: proof refactor — factor Bezout and cast-congruence steps in KleinCoveringSystems (quality pass); no statement or docstring changes."}
+  ]
+}
