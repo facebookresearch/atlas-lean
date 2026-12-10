@@ -125,7 +125,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2017
 
-- [Macroscopic coherent structures in a stochastic neural network: from interface dynamics to coarse-grained bifurcation analysis](<https://doi.org/10.1007/s00285-016-1070-9>). *Journal of Mathematical Biology*. Cited on the roadmap: [Macroscopic bump and its coarse stability in a three-state neural automaton](../neural-fields-rate-networks-and-oscillators/coarse-bumps-in-a-three-state-neural-automaton/macroscopic-bump-and-its-coarse-stability-in-a-three-state-neural-automaton.md).
+- [Macroscopic coherent structures in a stochastic neural network: from interface dynamics to coarse-grained bifurcation analysis](<https://doi.org/10.1007/s00285-016-1070-9>). *Journal of Mathematical Biology*. Cited on the roadmap: [Macroscopic bump and its coarse stability in a three-state neural automaton](../neural-fields-rate-networks-and-oscillators/coarse-bumps-in-a-three-state-neural-automaton/bump-construction-in-a-three-state-automaton.md).
 - [Standing and travelling waves in a spherical brain model: The Nunez model revisited](<https://doi.org/10.1016/j.physd.2017.02.017>). *Physica D Nonlinear Phenomena*.
 - [Variational Latent Gaussian Process for Recovering Single-Trial Dynamics from Population Spike Trains](<https://doi.org/10.1162/neco_a_00953>). *Neural Computation*.
 - [Qualitative changes in phase-response curve and synchronization at the saddle-node-loop bifurcation](<https://doi.org/10.1103/physreve.95.052203>). *Physical review. E*.
