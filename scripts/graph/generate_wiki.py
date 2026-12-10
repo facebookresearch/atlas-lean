@@ -34,8 +34,14 @@ from autoform_cli.lean import index_project
 from autoform_cli.markdown import article_parts, link_targets, outside_fences
 from autoform_cli.status import DEFINITION_DECLARATIONS
 
+if __package__:
+    from . import graph_folder
+else:
+    import graph_folder
+
 ROOT = Path(__file__).resolve().parents[2]
-VAULT = ROOT / "blueprint"
+# The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
+VAULT = ROOT / graph_folder.at_import(ROOT)
 ROADMAP = VAULT / "roadmap"
 SOURCES = VAULT / "sources"
 PAGE_MAP = VAULT / "pages.json"

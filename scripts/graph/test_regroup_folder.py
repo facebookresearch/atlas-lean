@@ -31,7 +31,7 @@ else:
 SCRIPTS = Path(__file__).resolve().parent  # scripts/graph/
 ROOT = SCRIPTS.parents[1]
 COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "extract_v2_lean_dependencies.py",
-          "cards.py")
+          "cards.py", "graph_folder.py")
 
 TAXONOMY = {
     "schema": "atlas-wiki-taxonomy/v1",

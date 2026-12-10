@@ -772,6 +772,9 @@ class QuotedArticles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
             root = Path(directory)
             (root / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
+            # The checkout's wiki, whose folder the v2 extraction checks first (graph_folder.consistent).
+            (root / "blueprint" / "roadmap").mkdir(parents=True)
+            (root / "blueprint" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
             for path, source in (self.SOURCE if lean_sources is None else lean_sources).items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text(source, encoding="utf-8")

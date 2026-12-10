@@ -87,10 +87,19 @@ jobs:
         with:
           version: "0.12.1"
 
+      # The graph's folder in this checkout, from the commit it checked out: graph/ once the wiki has moved
+      # there, blueprint/ before (scripts/graph/graph_folder.py); a commit with both folders, or neither roadmap, stops
+      # the job. The steps below name the folder as GRAPH_DIR.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+
       - name: Check the declarations and dependencies
         run: >-
           uvx --from "git+https://github.com/facebookresearch/autoform-bot.git@${AUTOFORM_REF}"
-          autoform check blueprint --lean-root .
+          autoform check "$GRAPH_DIR" --lean-root .
 
       # The card move ledger's integrity as this checkout combines it, on every
       # pull request and merge group: fragments have distinct names, so Git

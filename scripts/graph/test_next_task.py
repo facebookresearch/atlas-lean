@@ -1171,7 +1171,8 @@ class Graph(unittest.TestCase):
         self.assertEqual((graph["to_expand"], graph["taken"], graph["free"]), (6, 2, 4))
         self.assertEqual(graph["next"][0], {
             "node_id": "Algebra/groups/sylow-applications", "title": "Node Algebra/groups/sylow-applications",
-            "article_path": "blueprint/roadmap/Algebra/groups/sylow-applications.md",
+            # In the checkout's wiki folder: graph/ once the wiki has moved there, blueprint/ before.
+            "article_path": f"{next_task.VAULT}/roadmap/Algebra/groups/sylow-applications.md",
             "page": "https://facebookresearch.github.io/atlas-lean/roadmap/Algebra/groups/index.html",
             "priority": 1})
         self.assertEqual([graph["next"][2]["page"], graph["next"][3]["page"]], [None, None])

@@ -83,11 +83,13 @@ if __package__:
     from . import card_moves
     from . import extract_v2_lean_dependencies as extract
     from . import generate_wiki as wiki
+    from . import graph_folder
     from . import sync_wiki as sync
 else:
     import card_moves
     import extract_v2_lean_dependencies as extract
     import generate_wiki as wiki
+    import graph_folder
     import sync_wiki as sync
 
 OWN = "org.atlas-wiki"
@@ -995,13 +997,16 @@ def check(annotations: dict[Path, dict] | None = None, graph=None, committed: di
 
 def read_renames(path: Path) -> list[tuple[str, str]]:
     """The renamed roadmap files `git diff --name-status -M` lists, `R<score>\t<old>\t<new>` per line, as paths
-    below roadmap/; other lines and files are ignored."""
+    below roadmap/; other lines and files are ignored. Either side may be in either folder, graph/ or blueprint/
+    (graph_folder): a file that only moved from one folder's roadmap to the other's, at the same path below it, keeps
+    its address, and is no rename."""
     found = []
-    prefix = "blueprint/roadmap/"
     for line in path.read_text().splitlines():
         fields = line.split("\t")
-        if len(fields) == 3 and fields[0].startswith("R") and fields[1].startswith(prefix) and fields[2].startswith(prefix):
-            found.append((fields[1][len(prefix):], fields[2][len(prefix):]))
+        if len(fields) == 3 and fields[0].startswith("R") and all(map(graph_folder.is_roadmap, fields[1:])):
+            old, new = (graph_folder.split(field)[1][len(graph_folder.ROADMAP) + 1:] for field in fields[1:])
+            if old != new:
+                found.append((old, new))
     return found
 
 
@@ -2264,6 +2269,13 @@ def ledger_inputs() -> dict[str, Path]:
 
 
 def run(argv: list[str]) -> int:
+    # Every command reads the wiki's pages or rows: a checkout whose folder cannot be told, or whose files and commit
+    # are in two layouts, stops here, never read as an empty wiki or half of one (graph_folder.consistent).
+    try:
+        graph_folder.consistent(wiki.ROOT)
+    except graph_folder.FolderError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
     if argv[:1] == ["moves"]:
         argv, base = option(argv, "--base")
         if len(argv) != 2 or argv[1].startswith("-"):
@@ -2276,7 +2288,7 @@ def run(argv: list[str]) -> int:
                  **{f"the links file {path.name}": path for path in sorted(links_dir().glob("*.jsonl"))}}
         if os.path.lexists(links_dir() / LINKS_DEFAULTS):
             files[f"the links file {LINKS_DEFAULTS}"] = links_dir() / LINKS_DEFAULTS
-        folders = {"blueprint/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS}
+        folders = {f"{wiki.VAULT.name}/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS}
         if problem := extract.file_problem(files, ("OUTPUT",), folders):
             print(f"error: {problem}", file=sys.stderr)
             return 2
@@ -2289,14 +2301,14 @@ def run(argv: list[str]) -> int:
     argv, registry_file = option(argv, "--registry")
     output = Path(argv[1]) if len(argv) == 2 and argv[0] == "rollup" else None
     if output is not None:
-        # The output is a file of its own: one inside blueprint/ or the --base-links folder, one that is an input (by
+        # The output is a file of its own: one inside the wiki or the --base-links folder, one that is an input (by
         # its path, a symbolic link or a hard link), a symbolic link itself or no regular file is refused before
         # anything is touched.
         inputs = {"--dependencies": dependency_file, "--registry": registry_file, "--renames": renames_file}
         files = {"OUTPUT": output, **{flag: Path(given) for flag, given in inputs.items() if given is not None},
                  **ledger_inputs(),
                  **{f"the links file {path.name}": path for path in sorted(links_dir().glob("*.jsonl"))}}
-        folders = {"blueprint/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS,
+        folders = {f"{wiki.VAULT.name}/": wiki.VAULT, f"{FRAGMENTS}/": wiki.ROOT / FRAGMENTS,
                    **{flag: Path(given) for flag, given in (("--base-links", base_links), ("--base-ledger", base_file))
                       if given is not None}}
         problem = extract.file_problem(files, ("OUTPUT",), folders)
