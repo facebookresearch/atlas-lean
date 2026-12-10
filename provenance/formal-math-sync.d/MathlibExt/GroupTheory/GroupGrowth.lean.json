@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/GroupGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d1134ddd65a494a968132b42bace6d206e3e29b5c7e4923e0c5f9f5047fb9f6", "rationale": "ATLAS-side docstring edit not in formal-math, from the Lean behind the ATLAS wiki (#4302); no declaration changes; Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — derive growth_pos from growth_pos_of_finite (quality pass); no statement or docstring changes.", "upstream_commit": "d4077d863c88524adab98b0a7d58608ff81615f1", "upstream_sha256": "9307271edc388090e2e4a7ee1e1150a68432fc69ef29f10a39ffc67348a4e7c9"}
+  ]
+}
