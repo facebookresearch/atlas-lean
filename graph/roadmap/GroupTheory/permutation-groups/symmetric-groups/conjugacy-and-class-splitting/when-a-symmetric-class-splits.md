@@ -15,13 +15,13 @@ Let $n\ge2$ and let $g$ be an even permutation on $n$ letters. Its $S_n$-conjuga
 - [Number of conjugacy classes inside a class contained in a normal subgroup](a-class-inside-a-normal-subgroup.md)
 - [The centralizer of an even permutation inside the alternating group](centralizer-of-an-even-permutation.md)
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../order-of-alternating-group.md)
-- [A subgroup of index two is normal](../../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md)
+- [The kernel of a homomorphism from a group is a normal subgroup](../../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 - [Class size times centralizer order](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md)
 
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 4, Exercise 4-12(a), p. 74; Appendix B, solution to 4-12(a), p. 130.
+Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 4, p. 65 (the sign kernel for $n\ge2$), Exercise 4-12(a), p. 74; Appendix B, solution to 4-12(a), p. 130.
 
 Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2.1, Proposition 2.2.5 and proof, p. 49.
 
-Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), June 2025 PDF, §5, Theorem 5.13, p. 10.
+Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), June 2025 PDF, §5, cycle-type convention on p. 8 and Theorem 5.13 on p. 10.

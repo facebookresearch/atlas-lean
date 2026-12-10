@@ -20,3 +20,5 @@ In each factor the symmetric group acts by permuting the $a_j$ coordinates; the 
 ## Sources
 
 Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, AMS (2011), §5.14, notation on p. 116 and the proof of Theorem 5.14.3, p. 117 (the centralizer isomorphism before the order calculation).
+
+Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §1.1.4, pp. 8–9 (finite direct products), and §3.1.3, p. 70 (the coordinate action in a wreath product).
