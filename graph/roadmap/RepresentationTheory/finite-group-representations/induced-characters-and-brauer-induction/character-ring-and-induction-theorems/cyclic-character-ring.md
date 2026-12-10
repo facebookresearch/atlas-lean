@@ -18,7 +18,8 @@ where the class of $X$ corresponds to the character sending $c$ to $e^{2\pi i/n}
 ## Proof depends on
 
 - [Characters of simple representations of a finite abelian group are homomorphisms](../../representations-of-finite-abelian-groups/abelian-simple-char-is-hom.md)
+- [Every homomorphism of a finite abelian group to the complex numbers is a simple character](../../representations-of-finite-abelian-groups/abelian-hom-is-simple-char.md)
 
 ## Sources
 
-Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §8.6, cyclic-group example following Definition 8.7, p. 18.
+Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §2.5, Proposition 2.6, p. 4, for the cyclic representations; §8.6, cyclic-group example following Definition 8.7, p. 18.

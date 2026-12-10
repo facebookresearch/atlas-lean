@@ -1,15 +1,12 @@
 # Brauer’s restriction test for virtual characters
 
-Let $G$ be a finite group and $f:G\to\mathbb C$ a class function. Then $f\in R(G)$ if and only if $f|_E\in R(E)$ for every elementary subgroup $E\le G$. Here $R$ denotes the ring of virtual characters, and an elementary subgroup has the form $C\times P$ for some prime $p$, with $P$ a $p$-group and $C$ cyclic of order prime to $p$.
+Let $G$ be a finite group and $f:G\to\mathbb C$ a class function. Then $f\in R(G)$ if and only if $f|_E\in R(E)$ for every elementary subgroup $E\le G$. Here $R$ denotes the ring of virtual complex characters.
 
 ## Depends on
 
 - [Class function](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/is-class-fun.md)
 - [The character ring of a finite group](character-ring.md)
 - [Brauer's induction theorem](../../brauer-induction-theorem.md)
-- [A finite group is a p-group exactly when its order is a power of p](../../../../GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
-- [Direct product of two groups](../../../../GroupTheory/group-basics/products-and-standard-examples/direct-product-of-groups.md)
-- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 
 ## Proof depends on
@@ -18,6 +15,9 @@ Let $G$ be a finite group and $f:G\to\mathbb C$ a class function. Then $f\in R(G
 - [Frobenius reciprocity for characters](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md)
 - [Expansion of class functions in irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/classfun-expand.md)
 - [Orthogonality of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md)
+- [Solomon's induction theorem](../exists-one-eq-sum-zsmul-induced-one-of-h.md) — the identity for the trivial character used in Schettler’s step 2 (slide 35).
+- [Transitivity of induction](../induced-induced.md) — used in Schettler’s step 3 (slide 35).
+- [Sylow theorems](../../../../GroupTheory/sylow-and-hall-subgroups/sylow-theorems/README.md) — the Frattini argument used in Schettler’s step 9 (slide 36).
 
 ## Sources
 

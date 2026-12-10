@@ -12,13 +12,12 @@ then $\theta$ is the character of an irreducible complex representation of $G$.
 
 - [Virtual representations and their characters](virtual-characters.md)
 - [Character of an isomorphism class](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md)
-- [Character value at the identity](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun-one.md)
-- [Class inner product](../../characters-of-representations/class-inner-product.md)
 
 ## Proof depends on
 
 - [Orthogonality of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md)
-- [Character of the dual representation](../../characters-of-representations/char-dual-eq-conj.md)
+- [Character value at the identity](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun-one.md)
+- [Character values at inverses are complex conjugates](../../characters-of-representations/char-inv-eq-conj.md)
 
 ## Sources
 

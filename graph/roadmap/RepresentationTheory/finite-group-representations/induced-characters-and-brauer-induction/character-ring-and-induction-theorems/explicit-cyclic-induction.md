@@ -18,7 +18,11 @@ The sum uses the actual subgroups, not just representatives up to conjugacy; $\c
 
 ## Proof depends on
 
-- [Möbius inversion formula](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/moebius-inversion-iff.md)
+- [Philip Hall's theorem](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-eq-sum-chain-count.md) — the chain-count description of the coefficients in Boltje’s argument preceding (2.25), p. 50.
+
+## Expansion
+
+Attach the canonical induction formula for the cyclic family in Boltje, Theorem (3.2), pp. 52–53, used in Corollary (3.3), p. 54.
 
 ## Sources
 
