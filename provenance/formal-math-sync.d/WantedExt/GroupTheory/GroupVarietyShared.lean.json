@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GroupVarietyShared.lean", "disposition": "retired", "line_fingerprint": ["1d76459916aa", "2015d32f08d4", "21f29224bb65", "22eb7d7843ee", "26b3d54b9e50", "2db80bbdc4a6", "38ef1f9abecf", "3c12b2bae639", "3dff840b8298", "5b58add686dc", "6cf43a842563", "6db1e68a575f", "7168ff936d7e", "77a093390d81", "7ac9f4646307", "7ae01dcecaec", "9607800d306a", "9cc5541a07b5", "abc1ca49d8d5", "d9e59c3017a4", "e9bd8b3293bd", "ee63865db640", "ee761abd7d3b", "f28184b95557"], "published_sha256": "f05c3157544a0b6725874e2c65fce9d5fb617811f8fdb9d8ecb4da94bd8f742f", "upstream_sha256": "8f34f4c0e4ce75f7389e8e3a7c7d6f8e16ed4a8c765e4aef407b2125a9b3ee9f"}
+  ]
+}

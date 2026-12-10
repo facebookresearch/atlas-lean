@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/VarietyLatticeNotLocallyFiniteKourovka6Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c326e98c16b9be0f0bfa8a39fe4533cce9fbc488d53c4ed3f8decc571e12c267", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "1616da1ba1b029ff278905e28d2e2a991041afda13449c7c2e3f66af68ecbe7d"}
+    {"path": "WantedExt/GroupTheory/VarietyLatticeNotLocallyFiniteKourovka6Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b8679f0ec95545a405c409890ad8123d1eadb63b286a3a9c523da954de3412e", "rationale": "The shared definition of a locally finite variety moved from WantedExt/GroupTheory/GroupVarietyShared.lean to MathlibExt/GroupTheory/GroupVarietyShared.lean, its proved library, with the same name, statement and docstring; the entries that use it import it from there.", "upstream_sha256": "1616da1ba1b029ff278905e28d2e2a991041afda13449c7c2e3f66af68ecbe7d"}
   ]
 }
