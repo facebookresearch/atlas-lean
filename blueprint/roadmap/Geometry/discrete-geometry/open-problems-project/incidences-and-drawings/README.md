@@ -34,6 +34,7 @@
 - TOPP 70: [Proof that large-even Yao–Yao graphs are spanners](large-even-yao-yao-spanner-proof/README.md)
 - TOPP 70: [Proof roadmap for the odd Yao–Yao counterexamples](odd-yao-yao-nonspanner-proof/README.md)
 - TOPP 70: [Which Yao–Yao cone counts admit a uniform stretch bound?](yao-yao-cone-counts/README.md)
+- [Yao–Yao spanner cone counts](yao-yao-cone-counts/README.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
 - [TOPP 75: The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
