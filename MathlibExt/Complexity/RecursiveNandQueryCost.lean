@@ -29,8 +29,12 @@ def NandInput : ℕ → Type
   | 0 => Bool
   | d+1 => NandInput d × NandInput d
 
-/-- **Random evaluation orders for a NAND tree.** Each internal node receives a bit deciding
-which child to inspect first. All such orderings have equal probability.
+/-- **Internal-node bits for complete NAND trees.** An element of `NandCoins d` assigns one bit
+to each internal node of the complete binary NAND tree of height $d$: for $d = 0$ there is no
+internal node, and for height $k+1$ it is a bit for the root together with an element of
+`NandCoins k` for each of the two subtrees. In `runNand` the bit at a node chooses which child
+is evaluated first, and `recursive_nand_cost_bound` averages over all elements with equal
+weight.
 
 Source: introduced here, for R. O'Donnell,
 [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
@@ -58,9 +62,13 @@ def nandValue : (d : ℕ) → NandInput d → Bool
   | 0, b => b
   | d+1,x => !(nandValue d x.1 && nandValue d x.2)
 
-/-- **Random-order NAND evaluation.** On an input and a choice of orders, return the Boolean
-output together with the number of inspected leaves. A false first child settles the gate;
-the other child is queried only after a true first result.
+/-- **NAND evaluation in a chosen order.** Given an input $x$ to the complete binary NAND tree
+of height $d$ and bits $c$ (`NandCoins d`), return a Boolean value and the number of leaves
+read. At height $0$ the value is the input bit and one leaf is read. At height $k+1$ the root's
+bit chooses which child is evaluated first: the first component of the input pair when the bit
+is true, the second when it is false. If that child's evaluation returns False, return True
+with its leaf count; otherwise evaluate the other child and return the negation of the value
+it returns, with the two leaf counts added.
 
 Source: introduced here, for R. O'Donnell,
 [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
