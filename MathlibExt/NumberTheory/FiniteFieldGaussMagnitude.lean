@@ -26,7 +26,8 @@ open scoped Classical in
 /-- **Magnitude of a finite-field Gauss sum.** Over a field with $q$ elements, let $\chi$ and
 $\psi$ be complex multiplicative and additive characters. If $\psi$ is trivial, the magnitude
 is $q-1$ for trivial $\chi$ and zero otherwise. If $\psi$ is nontrivial, it is one for trivial
-$\chi$ and $\sqrt q$ otherwise. Multiplicative characters are extended by zero at zero.
+$\chi$ and $\sqrt q$ otherwise. Multiplicative characters are extended by zero at zero, and the
+Gauss sum is $G(\chi,\psi)=\sum_{x\in F}\chi(x)\psi(x)$.
 
 Source: K. Conrad, [*L-functions for Gauss and Jacobi sums*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/LfunctionGaussJacobi.pdf), §1, property (1), p. 1. -/
 public theorem norm_gaussSum_cases (χ : MulChar F ℂ) (ψ : AddChar F ℂ) :
@@ -48,9 +49,11 @@ public theorem norm_gaussSum_cases (χ : MulChar F ℂ) (ψ : AddChar F ℂ) :
       have hr : Complex.normSq (gaussSum χ ψ) = Fintype.card F := by exact_mod_cast H
       rw [← hr, Complex.normSq_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
 
-/-- **When a finite-field Gauss sum vanishes.** For complex characters of a finite field, the
-Gauss sum is zero precisely when the additive character is trivial and the multiplicative
-character is nontrivial.
+/-- **When a finite-field Gauss sum vanishes.** Let $F$ be a finite field, and let $\chi$ and
+$\psi$ be complex multiplicative and additive characters of $F$, with $\chi$ extended by zero at
+zero (the trivial multiplicative character included). The Gauss sum
+$G(\chi,\psi)=\sum_{x\in F}\chi(x)\psi(x)$ is zero precisely when $\psi$ is trivial and $\chi$ is
+nontrivial.
 
 Source: K. Conrad, [*L-functions for Gauss and Jacobi sums*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/LfunctionGaussJacobi.pdf), §1, property (1), p. 1. -/
 public theorem gaussSum_eq_zero_iff (χ : MulChar F ℂ) (ψ : AddChar F ℂ) :
