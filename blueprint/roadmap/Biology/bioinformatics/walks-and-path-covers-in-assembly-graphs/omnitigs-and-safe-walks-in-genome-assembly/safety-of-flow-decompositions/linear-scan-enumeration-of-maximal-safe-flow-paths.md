@@ -15,7 +15,8 @@ Verification computes $f_P=\sum_if(u_i,u_{i+1})-\sum_{i\ge2}f_{out}(u_i)$ in one
 
 ## Depends on
 
-- [Excess-flow characterization of safe paths in flow decompositions](excess-flow-characterization-of-safe-paths-in-flow-decompositions.md)
+- [Excess-flow characterization of safe paths](excess-flow-characterization-of-safe-paths.md)
+- [Incremental update of excess flow](incremental-update-of-excess-flow.md)
 
 ## Sources
 
