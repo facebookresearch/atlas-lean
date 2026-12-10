@@ -17,8 +17,8 @@ import MathlibExt.InformationTheory.DonskerVaradhanFormula
 # Information in a stopped bandit experiment
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17 (2016), Lemma 1
-([publisher copy](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf)).
+Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+[publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf).
 -/
 
 @[expose] public section
@@ -283,14 +283,23 @@ private lemma switched_kl (hτ : IsStoppingTime (observationFiltration k) τ) (n
 
 /-- **Pull count at a stopping time.** For arm $a$ and stopping rule $\tau$, count the rounds
 in which $a$ is selected before the experiment ends, including its last draw. For a nonterminating
-path this count is allowed to be infinite. Coordinate $j$ is round $j+1$.
+path this count is allowed to be infinite. Coordinate $j$ is round $j+1$. This represents the
+source’s stopped number of draws, extended to include nonterminating paths.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models* (2016), Lemma 1. -/
+Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+[publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf). -/
 noncomputable def stoppedPullCount (τ : Trajectory k → WithTop ℕ) (a : Fin k) (ω : Trajectory k) :
     ℝ≥0∞ := ∑' j : ℕ, {w : Trajectory k | (j : WithTop ℕ) < τ w ∧ (w j).1 = a}.indicator 1 ω
 
 omit [NeZero k] in
+/-- **Stopped counts on a finite path prefix.** If a stopping rule has value $n$ on a path,
+the stopped count of arm $a$ is its number of appearances in the first $n$ arm–reward pairs.
+No stopping-time or distributional assumption is required for this pathwise identity.
+
+Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
+Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+[publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf). -/
 lemma stoppedPullCount_of_eq {n : ℕ} {ω : Trajectory k} (h : τ ω = n) (a : Fin k) :
     stoppedPullCount τ a ω = (pullCount a (Trajectory.prefix n ω) : ℝ≥0∞) := by
   classical
@@ -353,11 +362,14 @@ Here $d(x,y)$ is the relative entropy of the Bernoulli law of mean $x$ to that o
 $D$ is relative entropy; both are in nats, may be $+\infty$, and $0\cdot\infty=0$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17 (2016), Lemma 1 (assumes mutually absolutely continuous
-arm laws and permits almost surely finite stopping times).
+Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+[publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf).
+The source assumes
+mutually absolutely continuous arm laws and permits almost surely finite stopping times.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Exercise 15.7 states the
-measurable-output form in a finite-horizon experiment. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Exercise 15.7 (p. 205) states the measurable-output form in a finite-horizon experiment.
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem binaryRelativeEntropy_le_stoppedPullCount_of_bounded
     (hτ : IsStoppingTime (observationFiltration k) τ) {n : ℕ} (hcap : ∀ ω, τ ω ≤ n)
     {E : Set (Trajectory k)} (hE : MeasurableSet[hτ.measurableSpace] E) :
@@ -407,8 +419,10 @@ Here $d(x,y)$ is the relative entropy of the Bernoulli law of mean $x$ to that o
 $D$ is relative entropy; both are in nats, may be $+\infty$, and $0\cdot\infty=0$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17 (2016), Lemma 1. The paper also assumes mutual absolute
-continuity of corresponding arm laws. -/
+Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+[publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf).
+The source assumes
+mutually absolutely continuous arm laws and permits almost surely finite stopping times. -/
 theorem binaryRelativeEntropy_le_stoppedPullCount (hτ : IsStoppingTime (observationFiltration k) τ)
     (hν : ∀ᵐ ω ∂trajectoryLaw ν π, τ ω ≠ ⊤) (hν' : ∀ᵐ ω ∂trajectoryLaw ν' π, τ ω ≠ ⊤)
     {E : Set (Trajectory k)} (hE : MeasurableSet[hτ.measurableSpace] E) :

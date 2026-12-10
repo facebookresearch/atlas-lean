@@ -15,8 +15,9 @@ public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 /-!
 # Infinite histories of a stochastic bandit
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Theorem 3.3 and
-Exercise 15.7, [author edition](https://tor-lattimore.com/downloads/book/book.pdf).
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf).
 -/
 
 @[expose] public section
@@ -29,12 +30,28 @@ namespace Cslib.MachineLearning.Bandit
 variable {k : ℕ}
 
 /-- **Bandit trajectory.** An infinite sequence of observed pairs of an arm and a real reward,
-with arms indexed from zero and coordinate $j$ recording the observation in round $j+1$. -/
+with arms indexed from zero and coordinate $j$ recording the observation in round $j+1$.
+This space represents the sequence of arm and reward observations, not the policy’s private coins.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 abbrev Trajectory (k : ℕ) := ℕ → Fin k × ℝ
 
-/-- The first $n$ observations of an infinite bandit trajectory, in chronological order. -/
+/-- The first $n$ observations of an infinite bandit trajectory, in chronological order. This
+projection represents the observed $n$-round history, with empty history at $n=0$.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 def Trajectory.prefix (n : ℕ) (ω : Trajectory k) : History k n := fun j ↦ ω j
 
+/-- **Measurability of the observed prefix.** For any number of arms and rounds, the map from
+infinite sequences of arm–reward pairs to their finite observed history is product-measurable.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 @[fun_prop] theorem Trajectory.measurable_prefix (n : ℕ) :
     Measurable (Trajectory.prefix (k := k) n) :=
   measurable_pi_iff.2 fun _ ↦ measurable_pi_apply _
@@ -42,7 +59,9 @@ def Trajectory.prefix (n : ℕ) (ω : Trajectory k) : History k n := fun j ↦ �
 /-- **Bandit observation filtration.** At time $n$, the observable events are the measurable
 preimages under restriction to the first $n$ arm–reward pairs. Time zero precedes all pulls.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Exercise 15.7. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 def observationFiltration (k : ℕ) :
     Filtration ℕ (inferInstance : MeasurableSpace (Trajectory k)) where
   seq n := MeasurableSpace.comap (Trajectory.prefix n) inferInstance
@@ -77,6 +96,13 @@ private theorem projectiveBlocks :
     Measure.map_map (measurable_blockMap a) (History.measurable_take _ _)]
   rfl
 
+/-- **Existence of the infinite observation law.** For every stochastic bandit and sampling
+policy there is a measure on infinite arm–reward sequences whose restriction to the first
+$n$ rounds has the canonical $n$-round law for every natural number $n$, including zero.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem exists_trajectoryLaw : ∃ μ : Measure (Trajectory k),
     ∀ n, μ.map (Trajectory.prefix n) = canonicalLaw ν π n := by
   let fin (i : Finset ℕ) : IsFiniteMeasure (inducedFamily (X := fun _ ↦ Fin k × ℝ)
@@ -100,11 +126,18 @@ that selects an arm from a probability kernel on the observed past, this is the 
 law of the infinite sequence of selected arms and rewards. Its finite marginals characterize
 this law: for every natural number $n$, the first $n$ observations have the canonical $n$-round law.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Theorem 3.3 and
-Exercise 15.7. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 noncomputable def trajectoryLaw : Measure (Trajectory k) :=
   (exists_trajectoryLaw ν π).choose
 
+/-- **Normalization of the observation law.** For a stochastic bandit and a policy, the
+infinite trajectory law gives mass one to the space of all arm–reward sequences.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 instance instIsProbabilityMeasureTrajectoryLaw : IsProbabilityMeasure (trajectoryLaw ν π) := by
   apply (Measure.isProbabilityMeasure_map_iff (Trajectory.measurable_prefix 0).aemeasurable).1
   change IsProbabilityMeasure ((exists_trajectoryLaw ν π).choose.map (Trajectory.prefix 0))
@@ -114,10 +147,34 @@ instance instIsProbabilityMeasureTrajectoryLaw : IsProbabilityMeasure (trajector
 infinite sequence to its first $n$ rounds has the canonical $n$-round law of the same bandit
 and the same policy. This includes the empty observation at $n=0$.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020), Theorem 3.3 and
-Exercise 15.7. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) and Exercise 15.7 (p. 205).
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
 theorem map_prefix_trajectoryLaw (n : ℕ) :
     (trajectoryLaw ν π).map (Trajectory.prefix n) = canonicalLaw ν π n := by
   exact (exists_trajectoryLaw ν π).choose_spec n
+
+/-- **Uniqueness of the infinite observation law.** Fix a stochastic bandit and a sampling policy.
+A probability measure on the infinite sequence of arm–reward pairs is their trajectory law
+if its first $n$ observations have their canonical $n$-round law for every natural number $n$.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press (2020),
+Theorem 3.3 (p. 48) constructs joint laws by kernels; it does not state this uniqueness separately.
+DOI: 10.1017/9781108571401; [author PDF](https://tor-lattimore.com/downloads/book/book.pdf). -/
+theorem trajectoryLaw_unique (P : Measure (Trajectory k)) [IsProbabilityMeasure P]
+    (hp : ∀ n, P.map (Trajectory.prefix n) = canonicalLaw ν π n) : P = trajectoryLaw ν π := by
+  let Q := trajectoryLaw ν π
+  have h (n : ℕ) : P.map (Trajectory.prefix n) = Q.map (Trajectory.prefix n) :=
+    (hp n).trans (map_prefix_trajectoryLaw ν π n).symm
+  let F (I : Finset ℕ) := P.map (I.restrict (π := fun _ : ℕ ↦ Fin k × ℝ))
+  have hf : IsProjectiveLimit (α := fun _ : ℕ ↦ Fin k × ℝ) P F := fun _ ↦ rfl
+  apply hf.unique
+  intro I
+  let n := I.sup id + 1
+  let take (v : History k n) (i : I) := v ⟨i, Nat.lt_succ_of_le (Finset.le_sup (f := id) i.2)⟩
+  have mt : Measurable take := measurable_pi_iff.2 fun _ ↦ measurable_pi_apply _
+  change Q.map (take ∘ Trajectory.prefix n) = P.map (take ∘ Trajectory.prefix n)
+  rw [← Measure.map_map mt (Trajectory.measurable_prefix n),
+    ← Measure.map_map mt (Trajectory.measurable_prefix n), h]
 
 end Cslib.MachineLearning.Bandit
