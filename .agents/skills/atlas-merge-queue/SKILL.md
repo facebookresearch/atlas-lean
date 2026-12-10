@@ -27,13 +27,13 @@ Queue a pull request only once its exact head has every approval that [CONTRIBUT
 
    It checks that:
    - the PR is open, ready and mergeable;
-   - someone other than its author, not a bot, who is an owner, member or collaborator and wrote none of its commits, approved the exact head, and no reviewer's latest review requests changes (a bot's change request stands until it is dismissed);
+   - someone other than its author, not a bot, approved the exact head, and no reviewer's latest review requests changes (a bot's change request stands until it is dismissed);
    - the required checks passed on it;
    - its CI is fresh (see 3), as the CI run's checkout log shows, and ran with every file that is not data as `main` and the queue ahead have it;
    - it merges cleanly with `main` and every queued entry, in queue order;
    - it declares no name that a queued PR, or `main` since its CI ran, also adds.
 
-   It checks no more of who approved than that. Before you queue, check that the approval at the exact head comes from someone [Who may approve](../../../docs/infra/merging.md#who-may-approve) allows, and that a pull request changing that paragraph or its pointers has a maintainer's own approval, as that paragraph says: an agent never posts it, and never infers it from other comments.
+   It does not check who approved. Before you queue, check that the approval at the exact head comes from someone [Who may approve](../../../docs/infra/merging.md#who-may-approve) allows, and that a pull request changing that paragraph or its pointers has a maintainer's own approval, as that paragraph says: an agent never posts it, and never infers it from other comments.
 
    It tells the data the required checks check from the code behind them. Data is the content listed in `DATA` in `scripts/landing/preflight.py` (`scripts/taxonomy.json`, `scripts/wiki-sync.json`, the mathgraph map, the card-move ledger, the blueprint's pages and links), named by path and layout, documentation and Lean modules: a change to data, in the PR, on `main` or in the queue, never makes CI stale and never needs a maintainer's hand check for preflight, since the merge group checks it with the rest. That is preflight's check alone: GitHub still requires a code owner's approval of every change to a path in `.github/CODEOWNERS`, such as `.github/`, `CONTRIBUTING.md`, `docs/contributing/`, `AGENTS.md`, `.agents/`, `.claude/` or `.autoform/`, documentation or not. Every other file counts as code, whether or not a check uses it (workflows, everything under `.github/`, scripts, executables, manifests, fixtures, configuration), so a PR that changes one needs a maintainer's hand check, and a new kind of data file does until a reviewed change adds it to `DATA`. Automation that gates on some checks alone can run `--only duplicates,conflicts`: three requests once the PR's CI log is kept (the PR and the queue, its check runs, its CI run), five the first time, plus the sizes of files a cold clone downloads, against about 15 for a full check. Its verdict covers those checks only, never says to queue, and `--enqueue` refuses it.
 
