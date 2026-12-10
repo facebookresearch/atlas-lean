@@ -19,3 +19,4 @@ Ordinary representation theory of finite groups over algebraically closed fields
 - [The Saxl tensor-square positivity statement](staircase-specht-tensor-square.md)
 - [Universal irreducible tensor squares for symmetric groups](universal-irreducible-symmetric-group-tensor-square.md)
 - [Quadratic-range surjectivity of the canonical Foulkes–Howe map](foulkes-howe-quadratic-surjectivity.md)
+- [Complementary series of GL₂ over finite fields of odd order](gl2-complementary-series/README.md)
