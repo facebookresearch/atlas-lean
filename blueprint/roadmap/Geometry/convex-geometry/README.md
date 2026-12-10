@@ -3,7 +3,6 @@
 Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theorems, partitions, sections, valuations and linear optimization over polyhedra.
 
 - [Exposed and extreme faces](exposed-and-extreme-faces/README.md)
-- [Linear programming](linear-programming/README.md)
 - [Straszewicz's theorem](straszewicz-s-theorem/README.md)
 
 - [Convex set](convex-set.md)
@@ -14,4 +13,3 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Convex cones](convex-cones/README.md)
 - [Convex spaces](convex-spaces/README.md)
 - [Linear and integer optimization](linear-and-integer-optimization/README.md)
-- [Basic](basic/README.md)

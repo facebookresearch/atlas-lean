@@ -6,7 +6,7 @@ Let $X$ be finite and nonempty, and let $\xi_1, \xi_2, \dots$ be pairwise indepe
 
 Proof prerequisites:
 
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): almost-sure convergence for each of the finitely many $x$, after transporting the i.i.d. sequence to the coordinate process of the product law.
+- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): almost-sure convergence for each of the finitely many $x$, after transporting the i.i.d. sequence to the coordinate process of the product law.
 
 ## Sources
 

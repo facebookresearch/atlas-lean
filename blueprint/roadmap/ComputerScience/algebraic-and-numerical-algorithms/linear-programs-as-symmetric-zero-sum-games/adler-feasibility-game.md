@@ -11,7 +11,7 @@ with strategies $(y, v, x, u, t)$. Its solutions resolve $F(A,b)$ unless $t = 0$
 ## Depends on
 
 - [Dantzig's symmetric game of a linear program](dantzig-game.md)
-- [Exists nonneg mul Vec eq iff](../../../Geometry/convex-geometry/linear-programming/exists-nonneg-mul-vec-eq-iff.md)
+- [Exists nonneg mul Vec eq iff](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/exists-nonneg-mul-vec-eq-iff.md)
 
 ## Sources
 
