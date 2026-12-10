@@ -9,7 +9,10 @@ Sharper count in the common rank (derived; the cited sources do not state it): l
 ## Depends on
 
 - [Value and independence oracle models](value-and-independence-oracle-models.md)
-- [Matroid intersection by augmenting paths](../matroid-intersection-by-augmenting-paths.md)
+- [Augmenting paths enlarge common independent sets](../augmenting-paths-enlarge-common-independent-sets.md)
+- [Matroid intersection termination certificate](../matroid-intersection-termination-certificate.md)
+- [Matroid intersection in O(r^2 n) oracle calls](../matroid-intersection-in-o-r-2-n-oracle-calls.md)
+- [Cunningham's bound for matroid intersection](../cunningham-s-bound-for-matroid-intersection.md)
 
 ## Sources
 
