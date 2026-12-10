@@ -3,6 +3,7 @@
 - [Topological annihilator](topological-annihilator.md)
 - [Topological coannihilator](topological-coannihilator.md)
 - [Membership in the topological annihilator](mem-topological-annihilator.md)
+- [The dual of a Banach quotient is the annihilator](dual-of-a-banach-quotient.md)
 - [Membership in the topological coannihilator](mem-topological-coannihilator.md)
 - [The topological annihilator reverses inclusion](topological-annihilator-anti.md)
 - [The topological coannihilator is antitone](topological-coannihilator-anti.md)
