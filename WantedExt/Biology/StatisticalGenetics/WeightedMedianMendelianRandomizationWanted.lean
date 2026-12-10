@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.MendelianRandomization
-public import WantedExt.Biology.StatisticalGenetics.SimpleMedianMendelianRandomizationWanted
+public import Domains.Biology.StatisticalGenetics.SimpleMedianMendelianRandomization
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Topology.Instances.Real.Lemmas
