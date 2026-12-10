@@ -1,0 +1,92 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.Count
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+@[expose] public section
+
+namespace MathlibExt.Complexity.ThreeXor
+
+open Finset
+open scoped BigOperators
+
+private abbrev Eqn (V : Type*) := (Fin 3 ↪ V) × Bool
+/-- **Evaluating an exact three-variable parity equation.** Read the three distinct positions
+specified by an embedding and compare the sum of their bits modulo two to the prescribed bit.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, §7.3, Theorem 7.34, p. 189. -/
+def threeXorHolds {V : Type*} (v : V → Bool) (e : (Fin 3 ↪ V) × Bool) :=
+  decide (xor (xor (v (e.1 0)) (v (e.1 1))) (v (e.1 2)) = e.2)
+private def liftEq {V : Type*} (e : Eqn V) : Eqn (V ⊕ Fin 3) :=
+  (e.1.trans ⟨Sum.inl,Sum.inl_injective⟩,e.2)
+private def fresh (V : Type*) (b : Bool) : Eqn (V ⊕ Fin 3) := (⟨Sum.inr,Sum.inr_injective⟩,b)
+private lemma copies {I : Type*} (l : List I) (a : I → Bool) (c : ℕ) :
+    ((List.replicate c l).flatten).countP a = c * l.countP a ∧
+    ((List.replicate c l).flatten).length = c * l.length := by
+  induction c with
+  | zero => simp
+  | succ c ih => simp [List.replicate_succ,List.flatten_cons,ih,Nat.succ_mul,Nat.add_comm]
+
+/-- **A fixed threshold for ternary parity equations.** An instance is a list of equations
+on three distinct Boolean variables, with either right-hand side. Fix positive integers
+$s,t$; the target satisfaction fraction is $(s+t)/(s+2t)$. These fractions range over all
+rationals strictly between one half and one. For any instance with $m$ equations and a
+requested count $k\le m$, a padded instance on the old variables and three new ones has at
+most $[st+s(s+t)+2t(s+2t)]m$ equations. Some assignment meets the fixed fraction precisely
+when some original assignment satisfies at least $k$ equations. Constraints are counted with
+multiplicity, and a fraction threshold is compared by cross multiplication.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, §7.3, Theorem 7.34, p. 189.
+This proves the finite reduction for Max-E3-Lin, not the starting NP-hardness assertion
+or a runtime theorem for a particular encoding. -/
+theorem fixed_threshold_three_xor {V : Type*} (l : List ((Fin 3 ↪ V) × Bool))
+    (k s t : ℕ) (hk : k ≤ l.length) (hs : 0 < s) (ht : 0 < t) :
+    ∃ out : List ((Fin 3 ↪ (V ⊕ Fin 3)) × Bool),
+      out.length ≤ (s*t+s*(s+t)+2*t*(s+2*t))*l.length ∧
+      ((∃ v : V → Bool, k ≤ l.countP (threeXorHolds v)) ↔ ∃ w : (V ⊕ Fin 3) → Bool,
+        (s+t)*out.length ≤ (s+2*t)*out.countP (threeXorHolds w)) := by
+  let c := s*t; let g := s*(s+t)*l.length; let pairs := t*(s+2*t)*k
+  let old := (List.replicate c (l.map liftEq)).flatten
+  let out := old ++ List.replicate (g+pairs) (fresh V false) ++ List.replicate pairs (fresh V true)
+  have len : out.length = c*l.length + g + 2*pairs := by
+    simp only [out,old,List.length_append,List.length_replicate,(copies _ (fun _ => true) c).2,
+      List.length_map]; omega
+  have base (w : V ⊕ Fin 3 → Bool) : old.countP (threeXorHolds w) =
+      c*l.countP (threeXorHolds (w ∘ Sum.inl)) := by
+    rw [(copies (l.map liftEq) (threeXorHolds w) c).1,List.countP_map]; rfl
+  have count (w : V ⊕ Fin 3 → Bool) : out.countP (threeXorHolds w) =
+      c*l.countP (threeXorHolds (w ∘ Sum.inl)) + pairs +
+        (if threeXorHolds w (fresh V false) then g else 0) := by
+    have inv : threeXorHolds w (fresh V true) = !threeXorHolds w (fresh V false) := by
+      exact (by decide : ∀ a : Bool, decide (a = true) = !decide (a = false)) _
+    simp only [out,List.countP_append,List.countP_replicate,base,inv]; split <;> simp_all; omega
+  have compare (h : ℕ) : (s+t)*(c*l.length+g+2*pairs) ≤ (s+2*t)*(c*h+pairs+g) ↔ k ≤ h := by
+    have identity : (s+t)*(c*l.length+g+2*pairs) = (s+2*t)*(pairs+g)+(s+2*t)*c*k := by
+      dsimp [c,g,pairs]; ring
+    rw [identity,show (s+2*t)*(c*h+pairs+g) = (s+2*t)*(pairs+g)+(s+2*t)*c*h by ring,
+      Nat.add_le_add_iff_left]
+    exact Nat.mul_le_mul_left_iff (by dsimp [c]; positivity)
+  refine ⟨out,?_,?_⟩
+  · rw [len]; dsimp [c,g,pairs]; nlinarith [Nat.mul_le_mul_left (2*t*(s+2*t)) hk]
+  · constructor
+    · rintro ⟨v,hv⟩; let w : V ⊕ Fin 3 → Bool := Sum.elim v (fun _ => false)
+      refine ⟨w,?_⟩; rw [len,count]
+      have yes : threeXorHolds w (fresh V false) = true := rfl
+      simp only [yes,ite_true]; exact (compare _).mpr hv
+    · rintro ⟨w,hw⟩; change _ ≤ (s+2*t)*out.countP (threeXorHolds w) at hw; rw [len,count] at hw
+      refine ⟨w ∘ Sum.inl,(compare _).mp (hw.trans (Nat.mul_le_mul_left _ ?_))⟩
+      split <;> omega
+
+end MathlibExt.Complexity.ThreeXor
