@@ -29,18 +29,19 @@ for instance the incentive-proportionate ones `p_i(ā) = ∑_k φ_k(ā) M_{ki} /
 incentive `φ` and a mutation matrix `M` (`reproductionProb`), define two kernels on the states,
 which are the transition probabilities of Markov chains when `p(ā)` is a probability vector:
 
-* the **incentive process** (`incentiveKernel`): an individual of type `α`, chosen with
-  probability `p_α(ā)`, reproduces and an individual chosen uniformly dies, so the state moves to
-  `a + i_{αβ}`, with one more individual of type `α` and one fewer of type `β`, with probability
-  `p_α(ā) ā_β` for `α ≠ β`;
+* the **incentive process** (`incentiveKernel`): For a positive population size, the offspring has
+  type `α` with probability `p_α(ā)`, and an independently and uniformly chosen individual dies. For
+  `α ≠ β`, replacing a type-`β` individual by that offspring moves the state to `a + i_{αβ}` with
+  probability `p_α(ā) ā_β`.
 * the **Wright–Fisher process** (`wrightFisherKernel`): the next generation is multinomial, with
   `N` draws from `p(ā)`.
 
-With `E(ā)` the one-step mean of the population distribution (`expectedDist`) and the divergences
-`D̂_d` (`divergence`), which run from `½ ‖x - y‖²` at `d = 0` to the relative entropy at `d = 1`,
-the incentive process has `E(ā) = ((N - 1) / N) ā + p(ā) / N` and the Wright–Fisher process has
-`E(ā) = p(ā)` whenever the weights `p(ā)` add up to `1`. So for both, `ā = p(ā)` (an ISS candidate)
-exactly when `E(ā) = ā`, exactly when `D̂_d(E(ā), ā) = 0` for every `0 ≤ d ≤ 1`.
+Assume `N ≥ 1`, `∑_i a_i = N` and `∑_i p_i(ā) = 1`. With `E(ā)` the one-step mean of the population
+distribution (`expectedDist`) and the divergences `D̂_d` (`divergence`), which run from `½ ‖x - y‖²`
+at `d = 0` to the relative entropy at `d = 1`, the incentive process has
+`E(ā) = ((N - 1) / N) ā + p(ā) / N` and the Wright–Fisher process has `E(ā) = p(ā)`. So for both,
+`ā = p(ā)` (an ISS candidate) exactly when `E(ā) = ā`, exactly when `D̂_d(E(ā), ā) = 0` for every
+`0 ≤ d ≤ 1`.
 
 For two types the incentive process is a birth–death chain on the states `(j, N - j)`. A
 stationary distribution then balances the flows between neighbouring states. For reproduction
@@ -125,10 +126,9 @@ noncomputable def popDist (N : ℕ) (a : ι → ℕ) (i : ι) : ℝ :=
 state `a + i_{αβ}`, with one more individual of type `α` and one fewer of type `β`, for each pair
 `α ≠ β`, and the weight `1 - ∑_{α ≠ β} p_α(ā) ā_β` to `a` itself; every other state gets `0`. If
 `a` has no individual of type `β`, the count of type `β` stays `0` in `a + i_{αβ}` (counts are
-truncated at `0`), and this term has weight `0`. When `a` has `N` individuals and `p(ā)` is a
-probability vector, these weights are the transition probabilities of the incentive process: an
-individual of type `α`, chosen with probability `p_α(ā)`, reproduces, and an individual chosen
-uniformly dies.
+truncated at `0`), and this term has weight `0`. When `N > 0`, `a` has `N` individuals and `p(ā)` is
+a probability vector, these are the transition probabilities for drawing the offspring type from
+`p(ā)` and independently choosing an individual uniformly to die.
 
 Source: introduced here, for the incentive process of M. Harper and D. Fryer, "Stationary stability
 for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
