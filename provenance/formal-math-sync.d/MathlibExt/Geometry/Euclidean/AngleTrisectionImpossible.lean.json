@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/AngleTrisectionImpossible.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ea90538f6c5ac629b0db4845bb08fffc009c41ed64eba79f209c364b62e54c4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — use Mathlib tower lemmas in angle trisection proof (quality pass); no statement or docstring changes.", "upstream_sha256": "9f591e3a9318b763cdb4c2c53a7c7605c831be63f5f9f8e254e94d0290ceb03b"}
+  ]
+}
