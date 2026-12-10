@@ -1,6 +1,6 @@
 # Error matrix of a Markovian trace
 
-For a Markovian admissible trace, $P^\pi - P^{c\mu}$ has nonnegative entries, and $E = \gamma(I - \gamma P^{c\mu})^{-1}(P^\pi - P^{c\mu})$ is a nonnegative matrix whose rows sum to at most $\gamma$.
+For a [Markovian](is-markovian.md) [admissible](is-admissible.md) trace, $P^\pi - P^{c\mu}$ has nonnegative entries, and $E = \gamma(I - \gamma P^{c\mu})^{-1}(P^\pi - P^{c\mu})$ is a nonnegative matrix whose rows sum to at most $\gamma$.
 
 Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi$ (target) and $\mu$ (behaviour) be stochastic policies and $c : A \times X \to [0,\infty)$ a Markovian trace with $\mu(b \mid y)\, c(b,y) \le \pi(b \mid y)$ for all $y, b$; let $P^\pi$ and $P^{c\mu}$ be the corresponding operators on Q-functions and $e$ the Q-function equal to $1$. Then $P^\pi - P^{c\mu}$ has nonnegative entries, and the matrix
 
@@ -17,6 +17,9 @@ Hence $\|EQ\| \le \gamma\|Q\|$ and $Q \le Q'$ implies $EQ \le EQ'$ for all Q-fun
 - [Operator form of the return-based operator for Markovian traces](operator-form-for-markovian-traces.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 - [Causal trace](causal-trace.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Admissible causal trace](is-admissible.md)
+- [Markovian causal trace](is-markovian.md)
 
 ## Proof depends on
 

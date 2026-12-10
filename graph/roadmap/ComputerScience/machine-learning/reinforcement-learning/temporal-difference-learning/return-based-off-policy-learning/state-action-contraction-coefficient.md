@@ -1,6 +1,6 @@
 # State-action contraction coefficient of a return-based operator
 
-For an admissible causal trace, the error of the return-based operator at a pair is at most $\eta(x,a) = 1 - (1-\gamma)C(x,a)$ times $\|Q - Q^\pi\|$, where $C(x,a)$ is the expected discounted trace mass; the coefficient $\eta(x,a)$ lies in $[0, \gamma]$.
+For an [admissible](is-admissible.md) causal trace, the error of the return-based operator at a pair is at most $\eta(x,a) = 1 - (1-\gamma)C(x,a)$ times $\|Q - Q^\pi\|$, where $C(x,a)$ is the expected discounted trace mass; the coefficient $\eta(x,a)$ lies in $[0, \gamma]$.
 
 Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi$ (target) and $\mu$ (behaviour) be stochastic policies, $Q^\pi$ the action value of $\pi$, $c$ a causal trace admissible for $(\pi,\mu)$, $C(x,a) = \sum_{t \ge 0} \gamma^t\, \mathbb{E}^\mu_{x,a}[\prod_{s=1}^t c_s]$ and $\mathcal{R}$ the return-based operator. Then for every Q-function $Q$ and pair $(x,a)$,
 
@@ -18,6 +18,9 @@ The coefficient equals $\gamma$ when $c_1 = 0$ with probability one (the trace i
 - [Causal trace](causal-trace.md)
 - [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Product of a causal trace along a trajectory](trace-prod.md)
+- [Admissible causal trace](is-admissible.md)
 
 ## Proof depends on
 
