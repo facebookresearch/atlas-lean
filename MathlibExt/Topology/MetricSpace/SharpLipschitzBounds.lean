@@ -55,7 +55,7 @@ theorem lipschitzOnWith_pow_Icc_zero_one_iff (m : ℕ) (K : ℝ≥0) :
       (Nat.cast_nonneg _) (pow_nonneg hx.1 _)), NNReal.coe_natCast]
     exact mul_le_of_le_one_right (Nat.cast_nonneg _) (pow_le_one₀ hx.1 hx.2)
 
-/-- **A $K$-Lipschitz function on $[0,1]$ vanishing at both endpoints is bounded by
+/-- **A $K$-Lipschitz function on the unit interval vanishing at both endpoints is bounded by
 $K/2$.** Let $K\ge 0$ and suppose $f:[0,1]\to\mathbb R$ is $K$-Lipschitz and $f(0)=f(1)=0$. For
 every $x\in[0,1]$, one has $|f(x)|\le K/2$.
 
@@ -70,8 +70,8 @@ theorem abs_le_half_of_lipschitzOnWith_zero_endpoints {f : ℝ → ℝ} {K : ℝ
   simp only [h1, Real.dist_eq, sub_zero, abs_of_nonpos (sub_nonpos.mpr hx.2)] at hright
   linarith
 
-/-- **The bound $K/2$ for $K$-Lipschitz functions vanishing at both endpoints of $[0,1]$ is
-attained.** For every $K\ge 0$ there is a $K$-Lipschitz real function $f$ on $[0,1]$ with
+/-- **A $K$-Lipschitz function on the unit interval vanishing at both endpoints can take the
+value $K/2$.** For every $K\ge 0$ there is a $K$-Lipschitz real function $f$ on $[0,1]$ with
 $f(0)=f(1)=0$ and $f(1/2)=K/2$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.4,
