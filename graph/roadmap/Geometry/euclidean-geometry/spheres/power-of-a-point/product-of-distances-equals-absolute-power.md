@@ -8,13 +8,8 @@ the affine span of $\{a, b\}$ (when $a = b$ this is the single point $a$, so tha
 
 $$|pa| \cdot |pb| = \lvert \Pi_s(p) \rvert.$$
 
-No hypothesis says where $p$ lies: the identity covers points inside, on and outside the sphere, which is why the
-power appears in absolute value.
-
 ## Sources
 
-- K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>,
-  Section 6.1, Theorem 6.1.1 and the discussion after it (the plane case, with signed products of lengths).
-- Euclid, *Elements*, Book III, Propositions 35 and 36 (the plane case, for a point inside and outside the circle),
-  in D. E. Joyce's online edition, Clark University, 1996–1998,
-  <https://mathcs.clarku.edu/~djoyce/elements/bookIII/bookIII.html>.
+Source: Mathlib, [`EuclideanGeometry.Sphere.mul_dist_eq_abs_power`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L255 "EuclideanGeometry.Sphere.mul_dist_eq_abs_power").
+
+Source: K. S. Kedlaya, *Geometry Unbound* (version of 17 January 2006), [§6.1, p. 47, Theorem 6.1.1 and the discussion after it](https://kskedlaya.org/geometryunbound/gu-060118.pdf#page=57), for a circle in the plane, with signed products of lengths.
