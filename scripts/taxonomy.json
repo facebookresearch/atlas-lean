@@ -33046,6 +33046,7 @@
   "MathlibExt/GameTheory/Matching/SlotSpecificPriorities/Basic": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
   "WantedExt/Geometry/IncircleTouchChordMedianWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Incircle and excircles"},
   "WantedExt/Geometry/SignedPrefixesWanted": {"to": "Geometry/discrete-geometry", "title": "Signed prefixes imply bounded orderings"},
+  "WantedExt/Geometry/SilhouetteEdgesWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "WantedExt/GraphTheory/CrossingBipartitionsWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cactus Representations and Sparse Connectivity Certificates", "folder": "cactus-representation-and-sparse-certificates"},
   "WantedExt/InformationTheory/ReedMullerLocalListDecodingWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/ReedMullerPuncturedLineDecodingWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
