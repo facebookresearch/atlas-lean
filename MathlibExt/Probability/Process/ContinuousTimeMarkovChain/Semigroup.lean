@@ -213,10 +213,8 @@ theorem sum_ctmcTransition (hQ : IsRateMatrix Q) (t : ℝ) (i : ι) :
 /-- The transition function of a rate matrix has nonnegative entries for `t ≥ 0`, by
 uniformization. -/
 theorem ctmcTransition_nonneg (hQ : IsRateMatrix Q) {t : ℝ} (ht : 0 ≤ t) (i j : ι) :
-    0 ≤ ctmcTransition Q t i j := by
-  obtain ⟨c, -, hc⟩ := hQ.exists_add_smul_one_nonneg
-  rw [ctmcTransition_eq_exp_smul_uniformized Q c t]
-  exact mul_nonneg (Real.exp_pos _).le (ctmcTransition_nonneg_of_nonneg hc ht i j)
+    0 ≤ ctmcTransition Q t i j :=
+  ctmcTransition_nonneg_of_offDiag_nonneg (fun _ _ h => hQ.nonneg_of_ne h) ht i j
 
 /-- **Positivity of the transition function**: if `Q` is a rate matrix with positive
 off-diagonal rates, every entry of `P t = exp (t • Q)` is positive for `t > 0`. -/
