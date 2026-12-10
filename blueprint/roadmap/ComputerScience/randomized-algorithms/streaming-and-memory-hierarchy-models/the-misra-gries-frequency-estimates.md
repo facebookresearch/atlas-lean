@@ -1,25 +1,8 @@
 # The Misra–Gries frequency estimates
 
-Let $\sigma = a_1 \cdots a_m$ be a stream of tokens from $[n]$, with frequencies $f_j = |\{i : a_i = j\}|$, and let $k \ge 1$ be an integer. The *Misra–Gries* algorithm keeps an associative array $A$ of at most $k - 1$ counters. On each token $j$:
-- if $j$ has a counter, increment it;
-- otherwise, if fewer than $k - 1$ counters exist, create $A[j] = 1$;
-- otherwise, decrement every counter and delete those that reach $0$.
+Let $s$ be a stream of length $m$ over items with decidable equality, let $k \ge 1$ be an integer, and let $f_x$ be the number of occurrences of an item $x$ in $s$. The [Misra–Gries run](misra-gries-heavy-hitters/run.md) with parameter $k$ processes $s$ with [one step](misra-gries-heavy-hitters/step.md) per item, keeping a summary of at most $k - 1$ items with positive counters: an item increments its counter when it is stored or a slot is free (a new item enters with counter $1$); otherwise every stored counter is decremented and the counters that reach $0$ are dropped. Let $\hat f_x$ be the [counter](misra-gries-heavy-hitters/counter.md) of $x$ in the final summary, $0$ when $x$ is not stored.
 
-Afterwards, the estimate for a token $a$ is $\hat f_a = A[a]$ if $a$ has a counter, and $0$ otherwise.
-
-**Theorem.** In one pass and $O(k(\log m + \log n))$ bits of space, Misra–Gries computes estimates with
-
-$$
-f_a - \frac{m}{k} \le \hat f_a \le f_a \qquad \text{for every } a \in [n].
-$$
-
-In particular, every token with $f_a > m/k$ retains a counter, so a second pass that counts the at most $k - 1$ candidates exactly finds all such tokens.
-
-**Proof.** Every increment of $A[a]$ corresponds to an occurrence of $a$, which gives $\hat f_a \le f_a$. Count the third case, in which the token is not stored, as an increment of its own counter from $0$ to $1$ followed by a decrement. Then every decrement step lowers exactly $k$ counters by one, each by one occurrence. Since at most $m$ increments happen, there are at most $m/k$ decrement steps. So $a$ loses at most $m/k$ of its occurrences.
-
-## Depends on
-
-- [Frequency of an element in a stream](../frequency-moments-of-data-streams/freq.md)
+**Theorem.** $f_x - \lfloor m/k \rfloor \le \hat f_x \le f_x$, with subtraction truncated at $0$. As $\hat f_x$ is an integer, the lower bound is $f_x - m/k \le \hat f_x$ for the real quotient $m/k$.
 
 ## Sources
 
