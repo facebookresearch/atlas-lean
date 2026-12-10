@@ -21,7 +21,7 @@ Let $U$ be a plane region in which each loop can be deformed within $U$ to the c
 
 ## Expansion
 
-not_ready
+Attach the polygonal-loop realization of a continuation chain through its common endpoint and the locality of holomorphy on a disc cover, used in Theorem 4.9.11 (p. 43).
 
 ## Sources
 
