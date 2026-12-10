@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Probability.OrnsteinUhlenbeckDeterministicStart
 public import Mathlib.Probability.BrownianMotion.Basic
-import all MathlibExt.Probability.Distributions.GaussianSeries
+import MathlibExt.Probability.Distributions.GaussianSeries
 
 /-!
 # Finite-step law of the Euler–Maruyama scheme for the Ornstein–Uhlenbeck process
