@@ -97,6 +97,36 @@ example (z : ℝ) :
     norm_num
   exact measure_exists_lt_sum_div_sqrt_eq_one X hMeas hIndep hIdent hMemLp hMean hVar z
 
+-- On the same concrete space, almost surely every level is exceeded by `S_n / √n` at infinitely
+-- many sample sizes.
+example :
+    ∀ᵐ ω ∂Measure.infinitePi (fun _ : ℕ ↦ gaussianReal 0 1),
+      ∀ z : ℝ, ∃ᶠ n in atTop, z < (∑ i ∈ Finset.range n, ω i) / √(n : ℝ) := by
+  set μ := Measure.infinitePi (fun _ : ℕ ↦ gaussianReal 0 1) with hμ
+  let X : ℕ → (ℕ → ℝ) → ℝ := fun n ω ↦ ω n
+  have hMeas : ∀ n, Measurable (X n) := fun n ↦ measurable_pi_apply n
+  have hIndep : iIndepFun X μ :=
+    iIndepFun_infinitePi (P := fun _ : ℕ ↦ gaussianReal 0 1) (X := fun _ x ↦ x)
+      (fun _ ↦ measurable_id)
+  have hLaw : ∀ n, μ.map (X n) = gaussianReal 0 1 := fun n ↦
+    Measure.infinitePi_map_eval (fun _ : ℕ ↦ gaussianReal 0 1) n
+  have hIdent : ∀ i, IdentDistrib (X i) (X 0) μ μ := fun i ↦
+    ⟨(hMeas i).aemeasurable, (hMeas 0).aemeasurable, by rw [hLaw i, hLaw 0]⟩
+  have hMemLp : MemLp (X 0) 2 μ := by
+    have h := memLp_id_gaussianReal' (μ := 0) (v := 1) 2 (by norm_num)
+    rw [← hLaw 0] at h
+    exact (memLp_map_measure_iff aestronglyMeasurable_id (hMeas 0).aemeasurable).1 h
+  have hMean : μ[X 0] = 0 := by
+    have h : ∫ x, id x ∂gaussianReal 0 1 = 0 := integral_id_gaussianReal
+    rw [← hLaw 0, integral_map (hMeas 0).aemeasurable aestronglyMeasurable_id] at h
+    exact h
+  have hVar : 0 < Var[X 0; μ] := by
+    have h := variance_id_gaussianReal (μ := 0) (v := 1)
+    rw [← hLaw 0, variance_map aemeasurable_id (hMeas 0).aemeasurable] at h
+    rw [show X 0 = id ∘ X 0 from rfl, h]
+    norm_num
+  exact ae_forall_frequently_lt_sum_div_sqrt X hMeas hIndep hIdent hMemLp hMean hVar
+
 -- The standardized repeated z-test, `S_n / (σ √n) ≥ z` with `σ = √Var(X_0)`, rejects with
 -- probability one too.
 example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
