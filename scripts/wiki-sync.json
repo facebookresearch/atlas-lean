@@ -43103,6 +43103,7 @@
 "Cslib.Crypto.PublicKey.BitwiseSubroutine.time": "eedf15d068e20b49",
 "Cslib.Crypto.PublicKey.CompositeJacobi.IsBlum": "6c46ac82d12cbf7e",
 "Cslib.Crypto.PublicKey.CompositeJacobi.QuadraticResiduosityAssumption": "839d7dc363d1da8b",
+"Cslib.Crypto.PublicKey.CompositeJacobi.blumResidues": "f56caf9e44591fc4",
 "Cslib.Crypto.PublicKey.CompositeJacobi.compositeJacobi": "a0e72f485ec2c792",
 "Cslib.Crypto.PublicKey.CompositeJacobi.jacobiPositive": "a1c76330ee6385ef",
 "Cslib.Crypto.PublicKey.CompositeJacobi.modulusExp": "c8cf1c441ccddf35",
