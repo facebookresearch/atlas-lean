@@ -23,13 +23,5 @@ $$v(\theta, y) = \max\bigl\{a(\theta, y)\, \gamma(\theta, y) + \bigl(1 - a(\thet
 
 The woman's quantities $b(\omega, x)$, $\alpha(\omega, x)$ and $\Phi(x)$ are defined symmetrically from the men's profile, with $l(y \mid \omega) = n(\omega \mid y) g(y)/n(\omega)$ and $n(\omega) = \int_{\underline y}^{\bar y} n(\omega \mid y) g(y)\, dy$. A matching equilibrium in reservation-signal strategies is *trivial* if $\hat\theta(y) = \bar\theta$ and $\hat\omega(x) = \bar\omega$ for all types, so that no one marries, and *nontrivial* otherwise.
 
-## Depends on
-
-None: the model is stated directly; it uses no other page of the graph.
-
-## Proof depends on
-
-None: this page is a definition and states no result to prove.
-
 ## Sources
 - H. Chade, "Matching with noise and the acceptance curse", *Journal of Economic Theory* 129(1):81–113, 2006, <https://doi.org/10.1016/j.jet.2005.01.008> (version read: the typeset journal article): Section 2 (the model and the definition of a matching equilibrium) and Section 3.1, the functional equations (1) and (5) with the quantities defined after them.

@@ -640,18 +640,18 @@ def mathlib_key(key: str) -> bool:
 
 
 def placement_entry(key: str, value, where: str) -> dict:
-    """A Mathlib key's value: `{to, title}`, `to` naming `Subject/field[/subfield]`, with the optional `folder` its
+    """A Mathlib key's value: `{to, title}`, `to` naming `Subject/field[/subfield...]`, with the optional `folder` its
     topic's folder takes (scripts/generate_wiki.py's topic_folders checks it), which the classification does not use;
     or exactly `{exclude}`."""
     if isinstance(value, dict) and set(value) in ({"to", "title"}, {"to", "title", "folder"}) and all(
             isinstance(value[field], str) and value[field].strip() for field in value):
         parts = value["to"].split("/")
-        if len(parts) in (2, 3) and all(parts):
+        if len(parts) >= 2 and all(parts):
             return {"to": value["to"], "title": value["title"]}
     if isinstance(value, dict) and set(value) == {"exclude"} and isinstance(value["exclude"], str) \
             and value["exclude"].strip():
         return {"exclude": value["exclude"]}
-    raise SystemExit(f'{where}: {key}: expected {{"to": "Subject/field[/subfield]", "title": "..."}}, with an '
+    raise SystemExit(f'{where}: {key}: expected {{"to": "Subject/field[/subfield...]", "title": "..."}}, with an '
                      f'optional "folder", or {{"exclude": "reason"}}, '
                      f'not {json.dumps(value, ensure_ascii=False)[:200]}')
 
@@ -704,15 +704,18 @@ def defined_scopes(data: dict, where: str) -> set[str]:
     """The fields and subfields of a taxonomy's subjects, and those a classification proposal adds in
     `new_fields` and `new_subfields`."""
     scopes = set()
+
+    def add(prefix: str, specs: list) -> None:
+        # A subfield may hold subfields of its own, at any depth.
+        for spec in specs:
+            scopes.add(f"{prefix}/{spec['slug']}")
+            add(f"{prefix}/{spec['slug']}", spec.get("subfields", []))
+
     try:
         for subject, entry in data.get("subjects", {}).items():
-            for field in entry.get("fields", []):
-                scopes.add(f"{subject}/{field['slug']}")
-                scopes.update(f"{subject}/{field['slug']}/{sub['slug']}" for sub in field.get("subfields", []))
+            add(subject, entry.get("fields", []))
         for added in data.get("new_fields", []):
-            field = added["field"]
-            scopes.add(f"{added['subject']}/{field['slug']}")
-            scopes.update(f"{added['subject']}/{field['slug']}/{sub['slug']}" for sub in field.get("subfields", []))
+            add(added["subject"], [added["field"]])
         for added in data.get("new_subfields", []):
             scopes.add(f"{added['subject']}/{added['field']}/{added['subfield']['slug']}")
     except (AttributeError, KeyError, TypeError) as error:

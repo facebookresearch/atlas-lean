@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Indexing.BWT
-public import WantedExt.ComputerScience.BWTRunsWanted
+public import CSLibExt.ComputerScience.BWTRuns
 
 /-! # Run-length FM-index -/
 

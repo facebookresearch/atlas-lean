@@ -1,20 +1,6 @@
-# Directed cuts and dijoins
+# Dijoins
 
-In a finite directed graph, a directed cut (dicut) is the set of arcs entering a nontrivial vertex subset that has no outgoing arcs, and a dijoin is an arc subset meeting every directed cut, equivalently a set whose contraction makes the graph strongly connected.
-
-Let $D = (V, A)$ be a finite directed graph (assuming $D$ is weakly connected when considering strong connectivity).
-
-1. A nonempty proper subset $U \subsetneq V$ is a **directed cut shore** (or sink set) if $\delta^{\mathrm{out}}(U) = \emptyset$ and $\delta^{\mathrm{in}}(U) \ne \emptyset$; the arc set $\delta^{\mathrm{in}}(U)$ is called a **directed cut** (or **dicut**).
-2. An arc subset $J \subseteq A$ is a **dijoin** (or **directed cut cover**) if $J \cap \delta^{\mathrm{in}}(U) \ne \emptyset$ for every directed cut $\delta^{\mathrm{in}}(U)$ of $D$.
-3. Equivalently, when $D$ is weakly connected, $J \subseteq A$ is a dijoin if and only if contracting every arc of $J$ (equivalently, adding the reverse of every arc in $J$) yields a strongly connected directed graph.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+For a digraph $D$ on a finite vertex set $V$, with arc set $A$, a set $J$ of ordered vertex pairs with $J \subseteq A$ is a **dijoin** (or **directed cut cover**) when it meets every [directed cut](dicut.md) of $D$: $J \cap \delta^{\mathrm{in}}(U) \ne \emptyset$ for every [directed cut shore](is-dicut-shore.md) $U$.
 
 ## Sources
 

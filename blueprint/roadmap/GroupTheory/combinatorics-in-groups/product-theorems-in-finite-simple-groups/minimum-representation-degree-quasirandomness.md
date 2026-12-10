@@ -8,13 +8,11 @@ $$D(G) := \min\bigl\{\dim_{\mathbb{C}} V : (\rho, V) \text{ is a nontrivial fini
 
 where a representation $\rho : G \to \mathrm{GL}(V)$ is nontrivial if $\rho(g) \ne \mathrm{id}_V$ for some $g \in G$ (equivalently, the minimum runs over all nontrivial irreducible complex representations of $G$). For a real threshold $D \ge 1$, the group $G$ is called *$D$-quasirandom* (in the sense of Gowers) if $D(G) \ge D$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

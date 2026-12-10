@@ -6,10 +6,6 @@ For undirected graphs with $n$ vertices and $m$ edges, the vertex-sparsifier fra
 2. For all integers $\ell, r \ge 1$ and some constant $c > 0$, an incremental all-pairs shortest-path structure on weighted graphs maintaining $(2r-1)^\ell$-approximate distances in $O(\ell c^{\ell-1} r^\ell m^{1/(\ell+1)} n^{\ell/r}\log^{\ell-1} n)$ worst-case update time and $\ell$ times that worst-case query time, so that stretch is traded against time; and a fully dynamic structure returning $\tilde O(\log n)$-approximate distances between query pairs in $O(n^{2/3+o(1)})$ amortized update and query time.
 3. For every integer $d \ge 1$, $\varepsilon \in (0, 1)$ and weight ratio $\mathrm{poly}(n)$, a fully dynamic algorithm returning $(1 + 2d\varepsilon)$-approximate effective resistances between query pairs in $O(n^{2/3+1/(3d+3)}\varepsilon^{-(2d+4)}\log^{2d+11} n)$ amortized update time and $O(n^{2/3+1/(3d+3)}\varepsilon^{-(2d+2)}\log^{9d+10} n)$ query time.
 
-## Proof sketch
-
-Any problem admitting vertex sparsifiers, small graphs on a terminal set that preserve the quantity of interest between terminals, can be made dynamic: keep a hierarchy of sparsifiers on random terminal sets, add update endpoints and query vertices as terminals, and rebuild levels periodically while tracking recourse between levels. Cuts use a dynamic version of Madry's $j$-tree decomposition, distances adapt Thorup-Zwick distance oracles, and resistances use the random-walk spectral vertex sparsifier hierarchically. Balancing rebuild periods against sparsifier size gives the $n^{2/3}$-type bounds.
-
 ## Depends on
 
 - [Schur complements of graph Laplacians onto terminal sets and spectral vertex sparsifiers](laplacian-schur-complement-onto-terminals.md)

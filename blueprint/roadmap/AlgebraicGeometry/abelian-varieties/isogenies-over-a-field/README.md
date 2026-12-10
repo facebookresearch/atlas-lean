@@ -13,7 +13,7 @@ These are the field case of the page on
 - [Characterizations of isogenies of abelian varieties](characterizations-of-isogenies.md)
 - [Proof of the characterizations of isogenies](characterizations-of-isogenies-proof/README.md)
 - [A symmetric very ample line bundle on an abelian variety](symmetric-very-ample-line-bundle.md)
-- [A connected complete variety with very ample structure sheaf is a point](connected-complete-variety-with-very-ample-structure-sheaf.md)
+- [A connected reduced proper scheme with very ample structure sheaf is a point](connected-complete-variety-with-very-ample-structure-sheaf.md)
 - [The kernel of multiplication by n is finite](kernel-of-multiplication-by-n-is-finite.md)
 - [Multiplication by n is finite, flat and surjective](multiplication-by-n-is-finite-flat-and-surjective.md)
 - [Positivity of the self-intersection of a very ample divisor on an abelian variety](self-intersection-of-a-very-ample-divisor.md)

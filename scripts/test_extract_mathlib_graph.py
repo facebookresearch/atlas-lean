@@ -973,6 +973,19 @@ class PlacementEntryFolder(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 graph.placement_entry("Mathlib/Algebra/AddConstMap", bad, "taxonomy.json")
 
+    def test_a_placement_may_name_a_subfield_at_any_depth(self) -> None:
+        deep = {"to": "Geometry/differential/manifolds/riemannian/spectral", "title": "Weyl law"}
+        self.assertEqual(graph.placement_entry("Mathlib/Geometry/X", deep, "taxonomy.json"), deep)
+        for bad in ("Geometry", "Geometry//manifolds", "Geometry/differential/"):
+            with self.subTest(to=bad), self.assertRaises(SystemExit):
+                graph.placement_entry("Mathlib/Geometry/X", {**deep, "to": bad}, "taxonomy.json")
+        taxonomy = {"subjects": {"Geometry": {"fields": [{"slug": "differential", "subfields": [
+            {"slug": "manifolds", "subfields": [{"slug": "riemannian", "subfields": [{"slug": "spectral"}]}]}]}]}}}
+        self.assertEqual(graph.defined_scopes(taxonomy, "taxonomy.json"),
+                         {"Geometry/differential", "Geometry/differential/manifolds",
+                          "Geometry/differential/manifolds/riemannian",
+                          "Geometry/differential/manifolds/riemannian/spectral"})
+
 
 
 if __name__ == "__main__":

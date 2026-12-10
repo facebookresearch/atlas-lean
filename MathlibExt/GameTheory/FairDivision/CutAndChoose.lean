@@ -108,17 +108,9 @@ theorem RWValuation.eval_zero_one (V : RWValuation) : V.eval 0 1 = 1 := by
 theorem RWValuation.eval_add_eval (V : RWValuation) {x y z : ℝ} (hxy : x ≤ y) (hyz : y ≤ z) :
     V.eval x y + V.eval y z = V.eval x z := by
   have := V.probability
-  have hdisj : Disjoint (Ioc x y) (Ioc y z) := by
-    rw [disjoint_left]
-    rintro t ⟨_, hty⟩ ⟨hyt, _⟩
-    exact lt_irrefl _ (lt_of_lt_of_le hyt hty)
-  have hadd : V.measure (Ioc x y) + V.measure (Ioc y z) = V.measure (Ioc x z) := by
-    rw [← measure_union hdisj measurableSet_Ioc, Ioc_union_Ioc_eq_Ioc hxy hyz]
-  have hfin1 : V.measure (Ioc x y) ≠ ⊤ := measure_ne_top _ _
-  have hfin2 : V.measure (Ioc y z) ≠ ⊤ := measure_ne_top _ _
-  change (V.measure (Ioc x y)).toReal + (V.measure (Ioc y z)).toReal
-    = (V.measure (Ioc x z)).toReal
-  rw [← ENNReal.toReal_add hfin1 hfin2, hadd]
+  have hdisj : Disjoint (Ioc x y) (Ioc y z) := Ioc_disjoint_Ioc_of_le le_rfl
+  change V.measure.real (Ioc x y) + V.measure.real (Ioc y z) = V.measure.real (Ioc x z)
+  rw [← measureReal_union hdisj measurableSet_Ioc, Ioc_union_Ioc_eq_Ioc hxy hyz]
 
 /-- **Total value of a partition of the cake.** If `X` and `Y` are disjoint, `Y` is measurable,
 and `X ∪ Y = [0, 1]`, then the values of `X` and `Y` add up to one. -/
@@ -126,12 +118,7 @@ theorem RWValuation.measureReal_add_measureReal_eq_one (V : RWValuation) {X Y : 
     (hY : MeasurableSet Y) (hXY : Disjoint X Y) (hcover : X ∪ Y = Icc (0 : ℝ) 1) :
     V.measure.real X + V.measure.real Y = 1 := by
   have := V.probability
-  have hfinX : V.measure X ≠ ⊤ := measure_ne_top _ _
-  have hfinY : V.measure Y ≠ ⊤ := measure_ne_top _ _
-  have hadd : V.measure X + V.measure Y = V.measure (Icc (0 : ℝ) 1) := by
-    rw [← hcover, measure_union hXY hY]
-  change (V.measure X).toReal + (V.measure Y).toReal = 1
-  rw [← ENNReal.toReal_add hfinX hfinY, hadd]
+  rw [← measureReal_union hXY hY, hcover]
   exact V.measureReal_Icc_zero_one
 
 /-- **Proportionality and envy-freeness coincide for two agents** with Robertson–Webb
@@ -203,37 +190,41 @@ each worth `1/2` to it; agent `1` evaluates `[0, y]` and chooses as in `cutAndCh
 noncomputable def cutAndChoose (V : Fin 2 → RWValuation) : Fin 2 → Set ℝ :=
   cutAndChooseOfAnswers (V 0).halfCut ((V 1).eval 0 (V 0).halfCut)
 
+/-- The two cases of `cutAndChooseOfAnswers y v`: if `1/2 ≤ v`, agent `0` gets `(y, 1]` and
+agent `1` gets `[0, y]`; otherwise agent `0` gets `[0, y]` and agent `1` gets `(y, 1]`. -/
+private theorem cutAndChooseOfAnswers_cases (y v : ℝ) :
+    (1 / 2 ≤ v ∧ cutAndChooseOfAnswers y v 0 = Ioc y 1 ∧
+        cutAndChooseOfAnswers y v 1 = Icc 0 y) ∨
+      (¬ 1 / 2 ≤ v ∧ cutAndChooseOfAnswers y v 0 = Icc 0 y ∧
+        cutAndChooseOfAnswers y v 1 = Ioc y 1) := by
+  unfold cutAndChooseOfAnswers
+  split_ifs with hv
+  · exact Or.inl ⟨hv, rfl, rfl⟩
+  · exact Or.inr ⟨hv, rfl, rfl⟩
+
 /-- The two cut-and-choose pieces cover the cake. -/
 theorem cutAndChoose_union (V : Fin 2 → RWValuation) :
     cutAndChoose V 0 ∪ cutAndChoose V 1 = Icc (0 : ℝ) 1 := by
   have hy := ((V 0).isLeast_halfCut.1).1
   unfold cutAndChoose
-  unfold cutAndChooseOfAnswers
-  by_cases hc : (1 / 2 : ℝ) ≤ (V 1).eval 0 (V 0).halfCut
-  · rw [ite_eq_left hc]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [union_comm]
+  rcases cutAndChooseOfAnswers_cases (V 0).halfCut ((V 1).eval 0 (V 0).halfCut) with
+    ⟨_, h0, h1⟩ | ⟨_, h0, h1⟩
+  · rw [h0, h1, union_comm]
     exact Icc_union_Ioc_eq_Icc hy.1 hy.2
-  · rw [ite_eq_right hc]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  · rw [h0, h1]
     exact Icc_union_Ioc_eq_Icc hy.1 hy.2
 
 /-- The two cut-and-choose pieces are disjoint. -/
 theorem cutAndChoose_disjoint (V : Fin 2 → RWValuation) :
     Disjoint (cutAndChoose V 0) (cutAndChoose V 1) := by
-  have hdisj : ∀ y : ℝ, Disjoint (Icc (0 : ℝ) y) (Ioc y 1) := by
-    intro y
-    rw [disjoint_left]
-    rintro t ⟨_, hty⟩ ⟨hyt, _⟩
-    exact lt_irrefl _ (lt_of_lt_of_le hyt hty)
+  have hdisj : ∀ y : ℝ, Disjoint (Icc (0 : ℝ) y) (Ioc y 1) := fun y =>
+    (Iic_disjoint_Ioi le_rfl).mono Icc_subset_Iic_self Ioc_subset_Ioi_self
   unfold cutAndChoose
-  unfold cutAndChooseOfAnswers
-  by_cases hc : (1 / 2 : ℝ) ≤ (V 1).eval 0 (V 0).halfCut
-  · rw [ite_eq_left hc]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  rcases cutAndChooseOfAnswers_cases (V 0).halfCut ((V 1).eval 0 (V 0).halfCut) with
+    ⟨_, h0, h1⟩ | ⟨_, h0, h1⟩
+  · rw [h0, h1]
     exact (hdisj _).symm
-  · rw [ite_eq_right hc]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  · rw [h0, h1]
     exact hdisj _
 
 /-- **The cutter's guarantee.** Agent `0` values its cut-and-choose piece at exactly `1/2`,
@@ -241,13 +232,11 @@ whichever piece agent `1` takes. -/
 theorem measureReal_cutAndChoose_zero (V : Fin 2 → RWValuation) :
     (V 0).measure.real (cutAndChoose V 0) = 1 / 2 := by
   unfold cutAndChoose
-  unfold cutAndChooseOfAnswers
-  by_cases hc : (1 / 2 : ℝ) ≤ (V 1).eval 0 (V 0).halfCut
-  · rw [ite_eq_left hc]
-    simp only [Matrix.cons_val_zero]
+  rcases cutAndChooseOfAnswers_cases (V 0).halfCut ((V 1).eval 0 (V 0).halfCut) with
+    ⟨_, h0, -⟩ | ⟨_, h0, -⟩
+  · rw [h0]
     exact (V 0).eval_halfCut_one
-  · rw [ite_eq_right hc]
-    simp only [Matrix.cons_val_zero]
+  · rw [h0]
     have heval : (V 0).eval 0 (V 0).halfCut = 1 / 2 := ((V 0).isLeast_halfCut.1).2
     exact ((V 0).measureReal_Icc 0 _).trans heval
 
@@ -256,13 +245,11 @@ theorem measurableSet_cutAndChoose (V : Fin 2 → RWValuation) (i : Fin 2) :
     MeasurableSet (cutAndChoose V i) := by
   have hall : ∀ i, MeasurableSet (cutAndChoose V i) := by
     unfold cutAndChoose
-    unfold cutAndChooseOfAnswers
-    by_cases hc : (1 / 2 : ℝ) ≤ (V 1).eval 0 (V 0).halfCut
-    · rw [ite_eq_left hc]
-      simp only [Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rcases cutAndChooseOfAnswers_cases (V 0).halfCut ((V 1).eval 0 (V 0).halfCut) with
+      ⟨_, h0, h1⟩ | ⟨_, h0, h1⟩
+    · simp only [Fin.forall_fin_two, h0, h1]
       exact ⟨measurableSet_Ioc, measurableSet_Icc⟩
-    · rw [ite_eq_right hc]
-      simp only [Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+    · simp only [Fin.forall_fin_two, h0, h1]
       exact ⟨measurableSet_Icc, measurableSet_Ioc⟩
   exact hall i
 
@@ -289,19 +276,11 @@ theorem cutAndChoose_isEnvyFree (V : Fin 2 → RWValuation) :
   · exact le_rfl
   · linarith
   · have hadd1 := measureReal_cutAndChoose_add V 1
-    unfold cutAndChoose at hadd1
-    unfold cutAndChooseOfAnswers at hadd1
-    unfold cutAndChoose
-    unfold cutAndChooseOfAnswers
-    by_cases hc : (1 / 2 : ℝ) ≤ (V 1).eval 0 (V 0).halfCut
-    · rw [ite_eq_left hc] at hadd1 ⊢
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hadd1 ⊢
-      have hIcc := (V 1).measureReal_Icc 0 (V 0).halfCut
-      linarith
-    · rw [ite_eq_right hc] at hadd1 ⊢
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hadd1 ⊢
-      have hIcc := (V 1).measureReal_Icc 0 (V 0).halfCut
-      linarith
+    have hIcc := (V 1).measureReal_Icc 0 (V 0).halfCut
+    unfold cutAndChoose at hadd1 ⊢
+    rcases cutAndChooseOfAnswers_cases (V 0).halfCut ((V 1).eval 0 (V 0).halfCut) with
+      ⟨hc, h0, h1⟩ | ⟨hc, h0, h1⟩ <;>
+      rw [h0, h1] at hadd1 ⊢ <;> linarith
   · exact le_rfl
 
 /-- **Cut and choose is proportional.** For any two Robertson–Webb valuations, each agent

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BiprimitivelyFinitePeriodicPartKourovka6Problem57Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42a7de0112c0817617ee901d3f457bc0b7d70cf3ecfdd6548e7a9073ebbba35f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0e645078fe7871e140c01303560b23a29914cac3489df07fbe25ee0be741fe45"}
-  ]
-}

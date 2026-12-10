@@ -53,6 +53,10 @@ Rigid-body spatial inertia, Lie-algebraic Newton–Euler equations, Euler–Lagr
 - [Robust positively invariant sets and error tubes for linear systems](robust-positively-invariant-sets-and-error-tubes.md)
 - [Tube model predictive control: recursive feasibility and robust stability](tube-model-predictive-control-recursive-feasibility-and-robust-stability.md)
 
+## Spatial Inertia
+
+- [Spatial inertia and rigid-body kinetic energy](spatial-inertia-kinetic-energy.md)
+
 ## Related topics
 
 - [Robot kinematics](../robot-kinematics/README.md): spatial twists, wrenches, adjoints, and manipulator Jacobians.

@@ -15,4 +15,4 @@ bounded formats have `qmin ≤ qmax`, with last-place exponents as in `IsFloatIn
 
 ## Sources
 
-- M. P. Connolly, N. J. Higham and T. Mary, *Stochastic rounding and its probabilistic backward error analysis*, SIAM J. Sci. Comput. 43(1):A566–A585 (2021), §1, (1.1)–(1.2) (proportional mode 2), and §2, (2.4a)–(2.4b), https://eprints.maths.manchester.ac.uk/2763/1/paper.pdf.
+- generalising M. P. Connolly, N. J. Higham and T. Mary, *Stochastic rounding and its probabilistic backward error analysis*, SIAM J. Sci. Comput. 43(1):A566–A585 (2021), §1, (1.1)–(1.2) (proportional mode 2), and §2, (2.4a)–(2.4b), stated there for a binary floating-point system; the subnormal example and the midpoint criterion are not in the source, https://eprints.maths.manchester.ac.uk/2763/1/paper.pdf.

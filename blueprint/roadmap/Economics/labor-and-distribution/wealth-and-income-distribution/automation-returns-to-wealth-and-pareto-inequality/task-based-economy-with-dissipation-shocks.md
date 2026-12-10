@@ -19,13 +19,5 @@ with $\eta_z > 0$, $\sum_z \eta_z = 1$, automation levels $\alpha_z \in [0, 1)$ 
 
 The wage bill is $\bar w = \sum_z w_z \ell_z$, and the *net capital share* is $\alpha_{\text{net}} = r K/(r K + \bar w)$.
 
-## Depends on
-
-None: the definition is stated directly in terms of real functions and an optimization problem; it uses no other page of the graph.
-
-## Proof depends on
-
-None: this page is a definition and states no result to prove.
-
 ## Sources
-- B. Moll, L. Rachel and P. Restrepo, "Uneven growth: automation's impact on income and wealth inequality", *Econometrica* 90(6):2645–2683, 2022, <https://doi.org/10.3982/ECTA19417> (version read: the published article in UCL Discovery, <https://discovery.ucl.ac.uk/id/eprint/10160452/>): Section 2.1, the household problem (1), dissipation shocks, the aggregate production function (2) and Definition 1. The source derives (2) from a task-based model under its Assumption 1; this page takes (2) as the production function.
+- B. Moll, L. Rachel and P. Restrepo, "Uneven growth: automation's impact on income and wealth inequality", *Econometrica* 90(6):2645–2683, 2022, <https://doi.org/10.3982/ECTA19417> (version read: the published article in UCL Discovery, <https://discovery.ucl.ac.uk/id/eprint/10160452/>): Section 2.1, the household problem (1), dissipation shocks, the aggregate production function (2) and Definition 1; Section 2.2, the net capital share in Proposition 1 and the wage bill in the paragraph after it. The source derives (2) from a task-based model under its Assumption 1; this page takes (2) as the production function.

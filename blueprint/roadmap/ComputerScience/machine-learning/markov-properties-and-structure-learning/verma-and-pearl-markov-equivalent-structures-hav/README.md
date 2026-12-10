@@ -33,7 +33,7 @@
 ## From parent-set structures to networks
 
 - [Topological numbering of an acyclic structure](exists-topological-equiv.md)
-- [The network’s parent-set structure is the relabelling of Pa](to-pa-eq-relabel-of-pa-eq.md)
+- [The network’s parent-set structure is the relabeling of Pa](to-pa-eq-relabel-of-pa-eq.md)
 
 ## Covered-edge reversals
 

@@ -5,7 +5,6 @@ python3 scripts/bump/test_pinned_bump.py
 """
 
 import contextlib
-import hashlib
 import io
 import json
 import os
@@ -75,16 +74,11 @@ def upstream_manifest(names):
 
 
 class FakeGitHub(GitHub):
-    def __init__(self, *, tags, run_id=123, upstream=None, module_sources=None,
-                 lakefiles=None):
+    def __init__(self, *, tags, run_id=123, upstream=None, lakefiles=None):
         super().__init__(repo="example/repo")
         self._tags = tags
         self._run_id = run_id
         self._upstream = upstream or {}
-        # (slug, path) -> source bytes, for Mathlib module files fetched
-        # by the API-existence check (ref is ignored: the fixture APIs
-        # are the same names at both SHAs).
-        self._module_sources = module_sources or {}
         # (slug, lakefile) pairs present upstream; default is that every
         # upstream slug has lakefile.toml (matching the fixture
         # manifests, whose direct entries all use lakefile.toml).
@@ -110,8 +104,6 @@ class FakeGitHub(GitHub):
         return self._run_id
 
     def contents(self, slug, path, ref):
-        if (slug, path) in self._module_sources:
-            return self._module_sources[(slug, path)]
         if path in ("lakefile.toml", "lakefile.lean"):
             if (slug, path) in self._lakefiles:
                 return b"# fixture lakefile\n"
@@ -145,12 +137,6 @@ class CountingGitHub(FakeGitHub):
                 for (slug, tag), sha in SHAS.items() if slug == match.group(1)]
 
 
-MODULE_SOURCES = {
-    ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
-        b"theorem N1 : True := trivial\n",
-}
-
-
 def write_tree(root: Path, tag: str, *, tamper_toolchain=False, tamper_transitive=False,
                config=CONFIG):
     (root / "lean-toolchain").write_text(
@@ -161,7 +147,6 @@ def write_tree(root: Path, tag: str, *, tamper_toolchain=False, tamper_transitiv
     (root / "lakefile.toml").write_text('name = "fixture"\n\n' + requires + "\n")
     (root / "README.md").write_text(
         'badge Lean-v4.35.0 <img alt="Lean v4.35.0" /> end\n')
-    (root / "BACKPORTS.md").write_text("The repository now pins Mathlib and Lean `v4.35.0`.\n")
     direct = []
     for dep in config["deps"]:
         direct.append({
@@ -176,122 +161,6 @@ def write_tree(root: Path, tag: str, *, tamper_toolchain=False, tamper_transitiv
         transitive[0] = dict(transitive[0], rev="d" * 40)
     (root / "lake-manifest.json").write_text(
         json.dumps({"version": "1.3.0", "packages": direct + transitive}, indent=1))
-
-
-# --- Migration-ledger fixtures (independent of pinned_bump) ---
-# Canonical hashes recomputed here from scratch, so the tests check
-# pinned_bump's re-pinning rather than re-stating it.
-
-def _canonical(value):
-    return json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-        allow_nan=False,
-    ).encode("utf-8")
-
-
-def _test_sha(value):
-    return hashlib.sha256(_canonical(value)).hexdigest()
-
-
-def _test_row_sha(row):
-    return _test_sha(
-        {key: value for key, value in row.items() if key != "row_content_sha256"}
-    )
-
-
-def _test_lane_fp(lane, triage, apis):
-    lane_triage = sorted(
-        ({k: v for k, v in r.items() if k != "row_content_sha256"}
-         for r in triage if r["lane"] == lane),
-        key=lambda r: r["ordinal"],
-    )
-    declarations = [
-        {"ordinal": r["ordinal"], "legacy_declarations": r["legacy_declarations"]}
-        for r in lane_triage
-    ]
-    lane_apis = sorted(
-        ({k: v for k, v in r.items() if k != "row_content_sha256"}
-         for r in apis if r["lane"] == lane),
-        key=lambda r: r["id"],
-    )
-    return {
-        "targets_content_sha256": _test_sha(lane_triage),
-        "declarations_content_sha256": _test_sha(declarations),
-        "api_rows_content_sha256": _test_sha(lane_apis),
-    }
-
-
-MIGRATION_BASE = "b" * 40
-
-
-def migration_fixture(*, mathlib_sha, lean_tag, base=MIGRATION_BASE):
-    """A minimal but hash-consistent (ledger, checks) pair at the given pins."""
-    ledger = {
-        "book": "AlgebraNotes",
-        "base": base,
-        "sources": [{"path": "v1/x", "git_blob": "0" * 40,
-                     "sha256": "1" * 64, "bytes": 1}],
-        "pins": {"mathlib": mathlib_sha, "lean": lean_tag},
-        "destination_apis": [
-            {"id": "api-1", "module": "Mathlib.Foo", "name": "N1",
-             "relation": "replacement_candidate", "scope": "unverified",
-             "reason": "static_shape_only", "revision": mathlib_sha},
-            {"id": "api-2", "module": "MathlibExt.Foo", "name": "N2",
-             "relation": "replacement_candidate", "scope": "unverified",
-             "reason": "static_shape_only", "revision": base},
-        ],
-    }
-    triage_apis = [
-        {"id": "lane:api-1", "lane": "lane", "name": "N1", "kind": "named",
-         "module": "Mathlib.Foo", "revision": mathlib_sha,
-         "row_content_sha256": ""},
-        {"id": "lane:api-2", "lane": "lane", "name": "N2", "kind": "named",
-         "module": "MathlibExt.Foo", "revision": base,
-         "row_content_sha256": ""},
-    ]
-    for api in triage_apis:
-        api["row_content_sha256"] = _test_row_sha(api)
-    triage = [{
-        "lane": "lane", "ordinal": 0, "sourceHash": "2" * 64,
-        "row_content_sha256": "",
-        "legacy_declarations": [], "api_refs": ["lane:api-1", "lane:api-2"],
-        "disposition": "unresolved", "scope": "unverified", "issues": [],
-    }]
-    triage[0]["row_content_sha256"] = _test_row_sha(triage[0])
-    sources = [{"lane": "lane", "target_count": 1,
-                **_test_lane_fp("lane", triage, triage_apis)}]
-    checks = {
-        "schema": "algebra-notes-checks/2",
-        "identity_sha256": _test_sha(
-            {k: ledger[k] for k in ("book", "base", "sources", "pins")}),
-        "source_fidelity": "unverified",
-        "migration_gate": "parent_owned_pending",
-        "v1_compiler_gate": "parent_owned_pending",
-        "compiler_environments": [],
-        "triage_sources": sources,
-        "triage_apis": triage_apis,
-        "triage": triage,
-        "canonical_use_tests": [],
-        "pending_targets": [],
-    }
-    return ledger, checks
-
-
-def write_migration_ledgers(root: Path, *, mathlib_sha, lean_tag):
-    ledger, checks = migration_fixture(mathlib_sha=mathlib_sha, lean_tag=lean_tag)
-    dest = root / "blueprint" / "migrations"
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / "AlgebraNotes.json").write_text(
-        json.dumps(ledger, sort_keys=True, separators=(",", ":")), encoding="utf-8")
-    checks_text = json.dumps(checks, sort_keys=True, separators=(",", ":"))
-    # The real checks file writes its top-level identity with a space after
-    # the colon (pretty top level, compact array rows); keep that shape so
-    # the re-pin is exercised against the real formatting.
-    checks_text = checks_text.replace(
-        f'"identity_sha256":"{checks["identity_sha256"]}"',
-        f'"identity_sha256": "{checks["identity_sha256"]}"', 1)
-    (dest / "AlgebraNotesChecks.json").write_text(checks_text, encoding="utf-8")
-    return ledger, checks
 
 
 class SelectTests(unittest.TestCase):
@@ -379,10 +248,6 @@ class EditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_tree(root, "v4.35.0", config=real_config)
-            write_migration_ledgers(
-                root,
-                mathlib_sha=SHAS[("leanprover-community/mathlib4", "v4.35.0")],
-                lean_tag="leanprover/lean4:v4.35.0")
             with open(root / "README.md", "a", encoding="utf-8") as f:
                 f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
             (root / "scripts").mkdir()
@@ -391,10 +256,6 @@ class EditTests(unittest.TestCase):
                 policy_src.read_text())
             changed = apply_pin_edits(root, real_config, "v4.35.0", "v4.36.0", shas)
             self.assertIn("scripts/check_lake_surface.py", changed)
-            self.assertIn("blueprint/migrations/AlgebraNotes.json", changed)
-            ledger = json.loads(
-                (root / "blueprint/migrations/AlgebraNotes.json").read_text())
-            self.assertEqual(ledger["pins"]["mathlib"], shas["mathlib"])
             readme = (root / "README.md").read_text()
             self.assertIn('alt="Lean v4.36.0"', readme)
             self.assertNotIn('alt="Lean v4.35.0"', readme)
@@ -410,7 +271,7 @@ class GuardTests(unittest.TestCase):
                    tamper_lakefile_name=False, duplicate_require=False,
                    tamper_direct=False, conflict=False, duplicate_package=False,
                    missing_toolchain_tag=False, tamper_pin_policy=False,
-                   stale_pin_policy=False, migration="absent",
+                   stale_pin_policy=False,
                    tamper_doc=False, stale_doc=False, missing_doc=False,
                    same_pin=False, add_dep=False, add_dep_no_config=False, config_tamper=None,
                    changed_only_config=False, config_add_doc=False,
@@ -431,7 +292,7 @@ class GuardTests(unittest.TestCase):
                    config_add_nonmatching_doc=False, config_bad_doc_regex=False,
                    config_unresolved_sha=False, config_bad_group_ref=False,
                    config_missing_doc_file=False, config_bad_pin_regex=False,
-                   unrelated=None, counting=False):
+                   unrelated=None, counting=False, merge_base_mode=None):
         repo_root = Path(__file__).resolve().parent.parent.parent
         real_config = load_config(repo_root)
         # Physlib is already pinned here; REPL must really be new in these fixtures.
@@ -457,7 +318,7 @@ class GuardTests(unittest.TestCase):
             upstream[(dep["repo"], SHAS[(dep["repo"], "v4.35.0")])] = \
                 upstream_manifest(["batteries", "Qq"])
         client = (CountingGitHub if counting else FakeGitHub)(
-            tags={}, upstream=upstream, module_sources=MODULE_SOURCES)
+            tags={}, upstream=upstream)
         self.guard_client = client
         if missing_toolchain_tag:
             orig_tag_sha = client.tag_sha
@@ -584,9 +445,7 @@ class GuardTests(unittest.TestCase):
                 pr_config["pin_policy"]["replacements"].append(
                     {"pattern": "[", "replacement": "x"})
             if config_add_ledger:
-                pr_config["migration_ledgers"] = (
-                    pr_config.get("migration_ledgers", [])
-                    + ["blueprint/migrations/Third.json"])
+                pr_config["migration_ledgers"] = ["blueprint/migrations/AlgebraNotes.json"]
             if config_tamper == "remove_dep" or remove_dep:
                 pr_config["deps"] = [
                     d for d in pr_config["deps"] if d["name"] != "cslib"]
@@ -704,29 +563,6 @@ class GuardTests(unittest.TestCase):
                 (pr / "README.md").unlink()
                 if unrelated == "readme_missing_everywhere":
                     (base / "README.md").unlink()
-            if migration != "absent":
-                write_migration_ledgers(
-                    base, mathlib_sha=SHAS[("leanprover-community/mathlib4", "v4.35.0")],
-                    lean_tag="leanprover/lean4:v4.35.0")
-                pr_sha = (
-                    SHAS[("leanprover-community/mathlib4", "v4.35.0")]
-                    if migration == "stale"
-                    else SHAS[("leanprover-community/mathlib4", "v4.36.0")]
-                )
-                pr_tag = "v4.35.0" if migration == "stale" else "v4.36.0"
-                write_migration_ledgers(
-                    pr, mathlib_sha=pr_sha,
-                    lean_tag=f"leanprover/lean4:{pr_tag}")
-                if migration == "forged":
-                    # Exact re-pin of the base pair, plus a forged
-                    # non-pin field: pin-consistent, but not the
-                    # derived pair, so the guard must fail.
-                    ledger_path = pr / "blueprint/migrations/AlgebraNotes.json"
-                    ledger = json.loads(ledger_path.read_text())
-                    ledger["records"] = []
-                    ledger_path.write_text(
-                        json.dumps(ledger, sort_keys=True,
-                                   separators=(",", ":")), encoding="utf-8")
             # The guard loads the checked-in config, which carries a
             # pin_policy for check_lake_surface.py: give base/pr the real
             # file at the old pins, and the PR the file with the new
@@ -850,13 +686,79 @@ class GuardTests(unittest.TestCase):
                     changed_lines.append("scripts/bump/pinned_deps.json")
                 if changed_guard_test:
                     changed_lines.append("scripts/bump/test_pinned_bump.py")
+            # A PR tree written at the bump tag while the changed list names no
+            # lakefile (the config-only and guard-code-only fixtures) would hold
+            # an unlisted lakefile that differs from its merge base, which the
+            # guard rejects; such a PR keeps the merge base's lakefile.
+            if merge_base_mode is None and "lakefile.toml" not in changed_lines:
+                base_lakefile = (base / "lakefile.toml").read_text()
+                if (pr / "lakefile.toml").read_text() == base_lakefile.replace(
+                        'rev = "v4.35.0"', 'rev = "v4.36.0"'):
+                    (pr / "lakefile.toml").write_text(base_lakefile)
+            # By default the merge base is the base tree. merge_base_mode gives
+            # the PR its own merge base instead: a copy of the PR tree (so
+            # only what the changed list names differs from it), then edits
+            # its config and the PR's to model a PR opened before main
+            # changed the config schema, or a changed-file list that is
+            # inconsistent with the trees.
+            merge_base = base
+            if merge_base_mode is not None:
+                merge_base = Path(tmp) / "merge-base"
+                shutil.copytree(pr, merge_base)
+                pr_cfg = pr / "scripts" / "bump" / "pinned_deps.json"
+                mb_cfg = merge_base / "scripts" / "bump" / "pinned_deps.json"
+                if merge_base_mode in ("old_schema", "old_schema_touched"):
+                    # The config as main held it before 618041f2: it still
+                    # names migration ledgers, a key this guard rejects.
+                    old = json.loads(base_config_text)
+                    old["migration_ledgers"] = ["blueprint/migrations/AlgebraNotes.json"]
+                    old_text = json.dumps(old, indent=2, sort_keys=True)
+                    pr_cfg.write_text(old_text)
+                    mb_cfg.write_text(old_text)
+                    if merge_base_mode == "old_schema_touched":
+                        changed_lines.append("scripts/bump/pinned_deps.json")
+                elif merge_base_mode == "differs":
+                    mb_cfg.write_text(mb_cfg.read_text() + "\n")
+                elif merge_base_mode == "missing":
+                    mb_cfg.unlink()
+                elif merge_base_mode == "deleted":
+                    pr_cfg.unlink()
+                elif merge_base_mode == "predates":
+                    pr_cfg.unlink()
+                    mb_cfg.unlink()
+                elif merge_base_mode in ("stale_lakefile_source", "stale_lakefile_dep"):
+                    # Main changed its lakefile after the PR's merge base: a
+                    # require repointed, or a dependency added. The PR and
+                    # its merge base keep the older copy.
+                    for tree in (pr, merge_base):
+                        lakefile = tree / "lakefile.toml"
+                        text = lakefile.read_text()
+                        if merge_base_mode == "stale_lakefile_source":
+                            text = text.replace(
+                                'name = "mathlib"\n',
+                                'name = "mathlib"\nscope = "leanprover-community"\n', 1)
+                        else:
+                            last = real_config["deps"][-1]["name"]
+                            text = text.replace(
+                                '[[require]]\nname = "%s"\nrev = "v4.35.0"' % last, "")
+                        self.assertNotEqual(text, lakefile.read_text())
+                        lakefile.write_text(text)
+                elif merge_base_mode == "lakefile_differs":
+                    lakefile = merge_base / "lakefile.toml"
+                    lakefile.write_text(lakefile.read_text() + "\n")
+                elif merge_base_mode == "lakefile_missing":
+                    (merge_base / "lakefile.toml").unlink()
+                elif merge_base_mode == "lakefile_deleted":
+                    (pr / "lakefile.toml").unlink()
+                else:
+                    self.assertEqual(merge_base_mode, "copy")
             changed.write_text("\n".join(changed_lines) + "\n")
             import pinned_bump as module
             real_github = module.GitHub
             module.GitHub = lambda: client
             try:
                 args = type("A", (), {
-                    "base": str(base), "merge_base": str(base),
+                    "base": str(base), "merge_base": str(merge_base),
                     "pr": str(pr), "changed_files": str(changed),
                 })()
                 return module.cmd_guard(args)
@@ -895,15 +797,6 @@ class GuardTests(unittest.TestCase):
 
     def test_guard_fails_stale_pin_policy(self):
         self.assertEqual(self._run_guard(stale_pin_policy=True), 1)
-
-    def test_guard_fails_stale_migration_ledgers(self):
-        self.assertEqual(self._run_guard(migration="stale"), 1)
-
-    def test_guard_passes_repinned_migration_ledgers(self):
-        self.assertEqual(self._run_guard(migration="repinned"), 0)
-
-    def test_guard_fails_forged_ledger_records(self):
-        self.assertEqual(self._run_guard(migration="forged"), 1)
 
     def test_guard_fails_stale_doc(self):
         self.assertEqual(self._run_guard(stale_doc=True), 1)
@@ -1014,8 +907,7 @@ class GuardTests(unittest.TestCase):
         # Traversal (../../evil.py) and URL-delimiter (x?ref=evil) paths
         # are excluded: they must never reach the workflow's downloads.
         base = {"doc_replacements": [{"path": "README.md", "pattern": "x", "replacement": "y"}],
-                "pin_policy": {"path": "scripts/check.py", "replacements": []},
-                "migration_ledgers": ["a.json", 42]}
+                "pin_policy": {"path": "scripts/check.py", "replacements": []}}
         pr = {"doc_replacements": [{"path": "NEW.md", "pattern": "x", "replacement": "y"}, 42,
                                      {"path": "../../evil.py", "pattern": "x", "replacement": "y"},
                                      {"path": "x?ref=evil", "pattern": "x", "replacement": "y"}],
@@ -1025,8 +917,9 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(
             pinned_bump.config_paths_for("policy", base, pr),
             ["scripts/check.py", "scripts/new_check.py"])
+        # No migration ledger is configured any more: the kind a workflow may still ask for gives no path.
         self.assertEqual(
-            pinned_bump.config_paths_for("ledger", base, pr), ["a.json"])
+            pinned_bump.config_paths_for("ledger", base, pr), [])
 
     def test_guard_fails_config_only_malformed_doc_int(self):
         # Codex P1: a bare 42 in doc_replacements must fail schema
@@ -1684,11 +1577,11 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(
             self._run_guard(same_pin=True, duplicate_shadow=True), 1)
 
-    def test_guard_fails_third_migration_ledger(self):
-        # Codex P2: migration_ledgers must stay unchanged; a third entry
-        # would disable all subsequent automated bumps. Same-pin mode
-        # isolates the ledger check (bump mode would fail earlier on the
-        # config change itself).
+    def test_guard_fails_a_migration_ledger_config(self):
+        # The migration ledgers and their re-pinning are gone: a config that
+        # names one again has an unknown key, so the guard fails. Same-pin
+        # mode isolates the schema check (bump mode would fail earlier on
+        # the config change itself).
         self.assertEqual(
             self._run_guard(same_pin=True, config_add_ledger=True), 1)
 
@@ -1703,6 +1596,84 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(
             self._run_guard(same_pin=True, add_dep=True,
                             changed_guard_test=True), 0)
+
+    # A PR that does not touch pinned_deps.json is compared with its merge
+    # base's copy, not main's: PRs opened before main changed the config
+    # (or its schema) must not fail for main's change. A PR that touches it
+    # is checked exactly as before, whatever its merge base holds.
+    def test_guard_passes_old_schema_config_the_pr_does_not_touch(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="old_schema"), 0)
+
+    def test_guard_fails_old_schema_config_the_pr_touches(self):
+        # Listed as changed: parsed and checked against main as before, so
+        # the unknown key fails, even though the merge base holds the same
+        # copy.
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="old_schema_touched"), 1)
+
+    def test_guard_fails_unlisted_config_that_differs_from_its_merge_base(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="differs"), 1)
+
+    def test_guard_fails_unlisted_config_missing_from_its_merge_base(self):
+        # Only a PR tree and merge base that both lack the config predate it.
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="missing"), 1)
+
+    def test_guard_fails_unlisted_config_deletion(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="deleted"), 1)
+
+    def test_guard_passes_when_tree_and_merge_base_predate_the_config(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="predates"), 0)
+
+    def test_guard_touched_config_cannot_hide_behind_its_merge_base(self):
+        # A PR that changes the config and chooses (or builds) a merge base
+        # holding the same changed copy still gets the full extension check
+        # against main: the merge base is consulted only for an untouched
+        # config, and then only for byte equality.
+        self.assertEqual(
+            self._run_guard(changed_only_config=True, config_tamper="repoint_dep",
+                            merge_base_mode="copy"), 1)
+        self.assertEqual(
+            self._run_guard(changed_only_config=True,
+                            config_tamper="remove_replacement",
+                            merge_base_mode="copy"), 1)
+        # A valid touched extension still passes as before.
+        self.assertEqual(
+            self._run_guard(unrelated="config", config_add_doc=True, merge_base_mode="copy"), 0)
+
+    # The lakefile likewise: a PR that does not touch it is compared with
+    # its merge base's copy, and main's lakefile is the effective one; a PR
+    # that touches it is checked exactly as before.
+    def test_guard_passes_stale_lakefile_the_pr_does_not_touch(self):
+        # Main repointed a require, or added a dependency, after the PR's
+        # merge base; the PR's untouched copy is the merge base's.
+        for mode in ("stale_lakefile_source", "stale_lakefile_dep"):
+            with self.subTest(mode=mode):
+                self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode=mode), 0)
+
+    def test_guard_fails_unlisted_lakefile_that_differs_from_its_merge_base(self):
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="lakefile_differs"), 1)
+
+    def test_guard_fails_unlisted_lakefile_missing_from_its_merge_base(self):
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="lakefile_missing"), 1)
+
+    def test_guard_fails_unlisted_lakefile_deletion(self):
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="lakefile_deleted"), 1)
+
+    def test_guard_touched_lakefile_cannot_hide_behind_its_merge_base(self):
+        # Listed as changed: today's checks against main, whatever the merge
+        # base holds (here the same changed copy).
+        self.assertEqual(
+            self._run_guard(same_pin=True, scope_repoint=True, merge_base_mode="copy"), 1)
+        self.assertEqual(
+            self._run_guard(same_pin=True, add_dep=True, merge_base_mode="copy"), 0)
+        # A config-only dependency addition still needs the lakefile half:
+        # main's lakefile, the effective one, lacks it.
+        self.assertEqual(
+            self._run_guard(changed_only_config=True, config_add_dep_only=True,
+                            merge_base_mode="copy"), 1)
 
     def test_guard_fails_config_only_dep_without_lakefile(self):
         # A config-only dependency addition without the lakefile half
@@ -1767,16 +1738,6 @@ class PreparedFilesTests(unittest.TestCase):
         )
         config = dict(CONFIG, pin_policy={"path": "scripts/check_lake_surface.py"})
         self.assertIn("scripts/check_lake_surface.py", pinned_bump.prepared_files(config))
-        config = dict(CONFIG, migration_ledgers=[
-            "blueprint/migrations/AlgebraNotes.json",
-            "blueprint/migrations/AlgebraNotesChecks.json",
-        ])
-        self.assertIn(
-            "blueprint/migrations/AlgebraNotes.json",
-            pinned_bump.prepared_files(config))
-        self.assertIn(
-            "blueprint/migrations/AlgebraNotesChecks.json",
-            pinned_bump.prepared_files(config))
 
     def test_stage_and_verify_prepared(self):
         import os
@@ -1789,10 +1750,6 @@ class PreparedFilesTests(unittest.TestCase):
                 (root / rel).write_text("placeholder\n")
             (root / "scripts").mkdir()
             (root / "scripts/check_lake_surface.py").write_text("placeholder\n")
-            migrations = root / "blueprint" / "migrations"
-            migrations.mkdir(parents=True)
-            (migrations / "AlgebraNotes.json").write_text("placeholder\n")
-            (migrations / "AlgebraNotesChecks.json").write_text("placeholder\n")
             old_cwd = os.getcwd()
             os.chdir(root)
             try:
@@ -1820,8 +1777,6 @@ class ValidatePreparedTests(unittest.TestCase):
         prepared = Path(tmp) / "prepared"
         base.mkdir()
         write_tree(base, "v4.35.0", config=real_config)
-        write_migration_ledgers(
-            base, mathlib_sha=self.OLD, lean_tag="leanprover/lean4:v4.35.0")
         with open(base / "README.md", "a", encoding="utf-8") as f:
             f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
         (base / "scripts").mkdir()
@@ -1846,8 +1801,6 @@ class ValidatePreparedTests(unittest.TestCase):
             rel: (base / rel).read_text(encoding="utf-8")
             for rel in ["lake-manifest.json", "lakefile.toml", "README.md",
                         "lean-toolchain",
-                        "blueprint/migrations/AlgebraNotes.json",
-                        "blueprint/migrations/AlgebraNotesChecks.json",
                         real_config["pin_policy"]["path"]]
         }
         upstream = {}
@@ -1858,7 +1811,7 @@ class ValidatePreparedTests(unittest.TestCase):
             tags={slug: ["v4.35.0", "v4.36.0"] for slug in [
                 real_config["toolchain_repo"],
                 *(dep["repo"] for dep in real_config["deps"])]},
-            upstream=upstream, module_sources=MODULE_SOURCES)
+            upstream=upstream)
         return prepared, real_config, base_files, client
 
     def test_valid_prepared_tree_passes(self):
@@ -1909,49 +1862,6 @@ class ValidatePreparedTests(unittest.TestCase):
                     base_files=base_files),
                 [])
 
-    def test_stale_ledger_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            prepared, config, base_files, client = self._setup(tmp)
-            write_migration_ledgers(
-                prepared, mathlib_sha=self.OLD,
-                lean_tag="leanprover/lean4:v4.35.0")
-            self.assertNotEqual(
-                pinned_bump.validate_prepared_contents(
-                    client, prepared, config, "v4.36.0", allow_rc=False,
-                    base_files=base_files),
-                [])
-
-    def test_forged_ledger_records_fail(self):
-        # Pin-consistent (same pins/hashes) but with replaced records:
-        # the exact-derived-content check must fail it.
-        with tempfile.TemporaryDirectory() as tmp:
-            prepared, config, base_files, client = self._setup(tmp)
-            path = prepared / "blueprint/migrations/AlgebraNotes.json"
-            ledger = json.loads(path.read_text())
-            ledger["records"] = []
-            path.write_text(json.dumps(
-                ledger, sort_keys=True, separators=(",", ":")),
-                encoding="utf-8")
-            self.assertNotEqual(
-                pinned_bump.validate_prepared_contents(
-                    client, prepared, config, "v4.36.0", allow_rc=False,
-                    base_files=base_files),
-                [])
-
-    def test_missing_api_at_new_pin_fails(self):
-        # The re-pinned pointers advance, but Mathlib/Foo.lean at the
-        # new SHA no longer declares N1: the existence check must fail.
-        with tempfile.TemporaryDirectory() as tmp:
-            prepared, config, base_files, client = self._setup(tmp)
-            client.contents = lambda slug, path, ref: (
-                b"theorem Other : True := trivial\n")
-            self.assertNotEqual(
-                pinned_bump.validate_prepared_contents(
-                    client, prepared, config, "v4.36.0", allow_rc=False,
-                    base_files=base_files),
-                [])
-
-
 class ValidatePreparedGitTests(unittest.TestCase):
     """cmd_validate_prepared end-to-end via git HEAD as the base tree."""
 
@@ -1965,9 +1875,6 @@ class ValidatePreparedGitTests(unittest.TestCase):
         subprocess.run(["git", "config", "user.name", "t"], cwd=root, check=True)
         subprocess.run(["git", "config", "user.email", "t@t"], cwd=root, check=True)
         write_tree(root, "v4.35.0", config=real_config)
-        write_migration_ledgers(
-            root, mathlib_sha=SHAS[("leanprover-community/mathlib4", "v4.35.0")],
-            lean_tag="leanprover/lean4:v4.35.0")
         with open(root / "README.md", "a", encoding="utf-8") as f:
             f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
         (root / "scripts").mkdir()
@@ -1997,7 +1904,7 @@ class ValidatePreparedGitTests(unittest.TestCase):
             tags={slug: ["v4.35.0", "v4.36.0"] for slug in [
                 real_config["toolchain_repo"],
                 *(dep["repo"] for dep in real_config["deps"])]},
-            upstream=upstream, module_sources=MODULE_SOURCES)
+            upstream=upstream)
         return root, client
 
     def test_validate_prepared_cli_passes_and_fails_tamper(self):
@@ -2034,242 +1941,6 @@ class MergeGroupTests(unittest.TestCase):
         self.assertIsNone(pinned_bump.parse_merge_group_head_ref(
             "gh-readonly-queue/main/pr-abc"))
         self.assertIsNone(pinned_bump.parse_merge_group_head_ref(""))
-
-
-class MigrationLedgerTests(unittest.TestCase):
-    OLD = SHAS[("leanprover-community/mathlib4", "v4.35.0")]
-    NEW = SHAS[("leanprover-community/mathlib4", "v4.36.0")]
-
-    def _tree(self, tmp):
-        root = Path(tmp)
-        write_tree(root, "v4.35.0")
-        write_migration_ledgers(
-            root, mathlib_sha=self.OLD, lean_tag="leanprover/lean4:v4.35.0")
-        return root
-
-    def test_repin_moves_mathlib_pins_and_recomputes_hashes(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = self._tree(tmp)
-            ledger_path = root / "blueprint/migrations/AlgebraNotes.json"
-            checks_path = root / "blueprint/migrations/AlgebraNotesChecks.json"
-            old_ledger_text = ledger_path.read_text()
-            old_checks_text = checks_path.read_text()
-            changed = pinned_bump.repin_migration_ledgers(
-                root, "v4.36.0", {"mathlib": self.NEW})
-            self.assertEqual(changed, [
-                "blueprint/migrations/AlgebraNotes.json",
-                "blueprint/migrations/AlgebraNotesChecks.json",
-            ])
-            ledger = json.loads(ledger_path.read_text())
-            checks = json.loads(checks_path.read_text())
-            self.assertEqual(ledger["pins"],
-                             {"mathlib": self.NEW, "lean": "leanprover/lean4:v4.36.0"})
-            self.assertEqual(
-                [a["revision"] for a in ledger["destination_apis"]],
-                [self.NEW, MIGRATION_BASE])
-            self.assertEqual(
-                [a["revision"] for a in checks["triage_apis"]],
-                [self.NEW, MIGRATION_BASE])
-            # Hashes recomputed independently in this test, not by pinned_bump.
-            expected_ledger, expected_checks = migration_fixture(
-                mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-            self.assertEqual(ledger, expected_ledger)
-            self.assertEqual(checks, expected_checks)
-            self.assertEqual(
-                pinned_bump.check_migration_ledger_pins(
-                    ledger, checks, mathlib_sha=self.NEW,
-                    lean_tag="leanprover/lean4:v4.36.0"), [])
-            # Formatting preserved: the new texts are the old texts with
-            # exactly the intended token swaps applied.
-            expected_ledger_text = old_ledger_text.replace(
-                f'"mathlib":"{self.OLD}"', f'"mathlib":"{self.NEW}"').replace(
-                '"lean":"leanprover/lean4:v4.35.0"',
-                '"lean":"leanprover/lean4:v4.36.0"').replace(
-                f'"revision":"{self.OLD}"', f'"revision":"{self.NEW}"')
-            self.assertEqual(ledger_path.read_text(), expected_ledger_text)
-
-    def test_exact_check_accepts_derived_pair(self):
-        base_ledger, base_checks = migration_fixture(
-            mathlib_sha=self.OLD, lean_tag="leanprover/lean4:v4.35.0")
-        expected_ledger, expected_checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        self.assertEqual(
-            pinned_bump.check_ledgers_match_expected(
-                expected_ledger, expected_checks,
-                base_ledger=base_ledger, base_checks=base_checks,
-                old_mathlib=self.OLD, old_lean="leanprover/lean4:v4.35.0",
-                new_mathlib=self.NEW, new_lean="leanprover/lean4:v4.36.0"),
-            [])
-
-    def test_exact_check_rejects_changed_migration_status(self):
-        base_ledger, base_checks = migration_fixture(
-            mathlib_sha=self.OLD, lean_tag="leanprover/lean4:v4.35.0")
-        expected_ledger, expected_checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        expected_ledger = dict(expected_ledger, migration="complete")
-        self.assertNotEqual(
-            pinned_bump.check_ledgers_match_expected(
-                expected_ledger, expected_checks,
-                base_ledger=base_ledger, base_checks=base_checks,
-                old_mathlib=self.OLD, old_lean="leanprover/lean4:v4.35.0",
-                new_mathlib=self.NEW, new_lean="leanprover/lean4:v4.36.0"),
-            [])
-
-    def test_repin_refuses_stale_pre_bump_pair(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = self._tree(tmp)
-            path = root / "blueprint/migrations/AlgebraNotes.json"
-            ledger = json.loads(path.read_text())
-            ledger["pins"]["mathlib"] = "0" * 40
-            path.write_text(json.dumps(
-                ledger, sort_keys=True, separators=(",", ":")), encoding="utf-8")
-            with self.assertRaises(ValueError):
-                pinned_bump.repin_migration_ledgers(
-                    root, "v4.36.0", {"mathlib": self.NEW})
-
-    def test_repin_refuses_unexpected_api_revision(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = self._tree(tmp)
-            path = root / "blueprint/migrations/AlgebraNotes.json"
-            ledger = json.loads(path.read_text())
-            ledger["destination_apis"][0]["revision"] = "0" * 40
-            path.write_text(json.dumps(
-                ledger, sort_keys=True, separators=(",", ":")), encoding="utf-8")
-            with self.assertRaises(ValueError):
-                pinned_bump.repin_migration_ledgers(
-                    root, "v4.36.0", {"mathlib": self.NEW})
-
-    def test_repin_is_noop_when_already_at_target(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = self._tree(tmp)
-            ledger_path = root / "blueprint/migrations/AlgebraNotes.json"
-            before = ledger_path.read_text()
-            self.assertEqual(pinned_bump.repin_migration_ledgers(
-                root, "v4.35.0", {"mathlib": self.OLD}), [])
-            self.assertEqual(ledger_path.read_text(), before)
-
-    def test_apply_pin_edits_repins_ledgers(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = self._tree(tmp)
-            config = dict(CONFIG, migration_ledgers=[
-                "blueprint/migrations/AlgebraNotes.json",
-                "blueprint/migrations/AlgebraNotesChecks.json",
-            ])
-            changed = pinned_bump.apply_pin_edits(
-                root, config, "v4.35.0", "v4.36.0", {"mathlib": self.NEW})
-            self.assertIn("blueprint/migrations/AlgebraNotes.json", changed)
-            ledger = json.loads(
-                (root / "blueprint/migrations/AlgebraNotes.json").read_text())
-            self.assertEqual(ledger["pins"]["mathlib"], self.NEW)
-            self.assertEqual(pinned_bump.current_tag(root, config), "v4.36.0")
-
-
-class ApiExistenceTests(unittest.TestCase):
-    OLD = SHAS[("leanprover-community/mathlib4", "v4.35.0")]
-    NEW = SHAS[("leanprover-community/mathlib4", "v4.36.0")]
-
-    def _client(self, sources):
-        class C:
-            def contents(self, slug, path, ref):
-                if (slug, path) in sources:
-                    return sources[(slug, path)]
-                raise RuntimeError(f"not found: {slug} {path}@{ref}")
-        return C()
-
-    def test_passes_when_apis_declared(self):
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        client = self._client({
-            ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
-                b"theorem N1 : True := trivial\n",
-        })
-        self.assertEqual(pinned_bump.verify_apis_exist_at_pin(
-            client, ledger, checks, mathlib_sha=self.NEW,
-            mathlib_repo="leanprover-community/mathlib4"), [])
-
-    def test_fails_when_api_renamed_away(self):
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        client = self._client({
-            ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
-                b"theorem Other : True := trivial\n",
-        })
-        problems = pinned_bump.verify_apis_exist_at_pin(
-            client, ledger, checks, mathlib_sha=self.NEW,
-            mathlib_repo="leanprover-community/mathlib4")
-        self.assertTrue(any("N1" in p for p in problems), problems)
-
-    def test_fails_when_api_only_in_comment(self):
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        client = self._client({
-            ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
-                b"-- theorem N1 : True := trivial\n",
-        })
-        problems = pinned_bump.verify_apis_exist_at_pin(
-            client, ledger, checks, mathlib_sha=self.NEW,
-            mathlib_repo="leanprover-community/mathlib4")
-        self.assertTrue(any("N1" in p for p in problems), problems)
-
-    def test_fails_when_api_in_wrong_namespace(self):
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        # The ledger wants N1 in Mathlib.Foo; a declaration of Other.N1
-        # (qualified, or N1 under `namespace Other`) is not it.
-        for source in (
-            b"theorem Other.N1 : True := trivial\n",
-            b"namespace Other\ntheorem N1 : True := trivial\nend Other\n",
-        ):
-            client = self._client({
-                ("leanprover-community/mathlib4", "Mathlib/Foo.lean"): source,
-            })
-            problems = pinned_bump.verify_apis_exist_at_pin(
-                client, ledger, checks, mathlib_sha=self.NEW,
-                mathlib_repo="leanprover-community/mathlib4")
-            self.assertTrue(any("N1" in p for p in problems), (source, problems))
-
-    def test_passes_when_api_declared_under_matching_namespace(self):
-        # Fixture API is bare "N1"; a module declaring it as N1 under no
-        # namespace passes, and a qualified ledger name passes when the
-        # namespace matches. Use a qualified ledger entry for the latter.
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        ledger["destination_apis"][0]["name"] = "Wanted.N1"
-        checks["triage_apis"][0]["name"] = "Wanted.N1"
-        client = self._client({
-            ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
-                b"namespace Wanted\ntheorem N1 : True := trivial\nend Wanted\n",
-        })
-        self.assertEqual(pinned_bump.verify_apis_exist_at_pin(
-            client, ledger, checks, mathlib_sha=self.NEW,
-            mathlib_repo="leanprover-community/mathlib4"), [])
-
-    def test_fails_closed_when_module_fetch_fails(self):
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        client = self._client({})
-        problems = pinned_bump.verify_apis_exist_at_pin(
-            client, ledger, checks, mathlib_sha=self.NEW,
-            mathlib_repo="leanprover-community/mathlib4")
-        self.assertTrue(any("cannot fetch" in p for p in problems), problems)
-
-    def test_unnamed_instance_needs_only_module_file(self):
-        ledger, checks = migration_fixture(
-            mathlib_sha=self.NEW, lean_tag="leanprover/lean4:v4.36.0")
-        checks["triage_apis"].append({
-            "id": "lane:anon", "lane": "lane", "name": None,
-            "kind": "unnamed_instance", "module": "Mathlib.Bar",
-            "revision": self.NEW, "row_content_sha256": "0" * 64,
-        })
-        client = self._client({
-            ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
-                b"theorem N1 : True := trivial\n",
-            ("leanprover-community/mathlib4", "Mathlib/Bar.lean"):
-                b"-- no named declarations here\n",
-        })
-        self.assertEqual(pinned_bump.verify_apis_exist_at_pin(
-            client, ledger, checks, mathlib_sha=self.NEW,
-            mathlib_repo="leanprover-community/mathlib4"), [])
 
 
 class ForkPrTests(unittest.TestCase):
@@ -2420,11 +2091,7 @@ class ConfigTests(unittest.TestCase):
         # The pinned set is stable; the tag itself moves with each bump,
         # so only assert it is a final release tag the repo agrees on.
         self.assertTrue(pinned_bump.is_final(current_tag(repo_root, config)))
-        self.assertEqual(
-            config.get("migration_ledgers"),
-            ["blueprint/migrations/AlgebraNotes.json",
-             "blueprint/migrations/AlgebraNotesChecks.json"],
-        )
+        self.assertNotIn("migration_ledgers", config)
 
 
 class VersionTests(unittest.TestCase):

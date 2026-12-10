@@ -79,7 +79,7 @@ Reconstructing the evolutionary history of a tumour from its mutations and copy-
 - [k-Dollo phylogeny of a binary mutation matrix](kdollo-phylogeny.md)
 - [k-Dollo phylogeny matrix](is-kdollo-phylogeny-matrix.md)
 - [Eq iff exists iso fixing labels](eq-iff-exists-iso-fixing-labels.md)
-- [Tumour phylogenies and copy-number evolution](gnni-dist-rf-bounds.md)
+- [Generalized NNI distance on node-labeled trees](gnni-dist-rf-bounds.md)
 - [Rooted tree given by its ancestor relation](rooted-tree-2.md)
 - [Dollo(k) phylogeny of cells and mutations](dollo-phylogeny.md)
 - [Mutation state of a cell in a Dollo(k) phylogeny](carries.md)
