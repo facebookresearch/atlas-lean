@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.Neuroscience.TransferEntropyDelay
+public import MathlibExt.InformationTheory.TransferEntropyDelay
 
 /-!
 # Consequences of maximality at the interaction delay
