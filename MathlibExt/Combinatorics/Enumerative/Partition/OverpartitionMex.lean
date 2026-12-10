@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.ModEq
+public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexSum
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.BigOperators.ModEq
@@ -22,6 +23,7 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
+import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Count
 
 /-!
 # Minimal excludants of overpartitions
@@ -34,6 +36,12 @@ For the first statement, the sum is the coefficient of the overpartition series 
 triangular series `ψ(q) = ∑ q^{k(k+1)/2}`. Gauss's identity `ψ(q) f(q) = f(q²)²`, with
 `f(q) = ∏ (1 - q^m)`, is transferred to integer power series from its form on the unit disk, and
 the product is the cube of the distinct-part series `∏ (1 + q^m)`.
+
+For positive `r`, the generating function of the sums of least `r`-gaps is the overpartition series
+times `ψ(q^r)`. The overpartition series converges on the unit disk, since each count is at most
+the corresponding coefficient of the square of the partition series. Evaluating the identity
+`p̄(q) f(q)² = f(q²)` of integer power series there, together with Gauss's identity at `q^r`, gives
+the product form.
 -/
 
 namespace MetaMathlibExt
@@ -525,6 +533,200 @@ public theorem sigmaMexOverpartition_eq_D3 (n : ℕ) (hn : 0 < n) :
   have h := h3 (m + 1) (Nat.lt_succ_self _)
   rw [map_sub, sub_eq_zero, ← hcube, coeff_opSeries_mul_triSeries, coeff_prod_cube] at h
   exact_mod_cast h
+
+namespace sigmaMexOverpartition_generating_function
+
+open PowerSeries Finset UpperHalfPlane Function QPochhammer sigmaMexOverpartition_eq_D3
+open scoped PowerSeries.WithPiTopology
+
+local notation "𝕢" => Periodic.qParam 1
+
+/-! ### Growth of the overpartition counts -/
+
+private theorem overlines_val_le {n : ℕ} (O : Nat.Overpartition n) :
+    O.overlines.val ≤ O.toPartition.parts :=
+  (Multiset.le_iff_subset O.overlines.nodup).2 fun _ ha =>
+    Multiset.mem_toFinset.mp (O.overlines_subset ha)
+
+/-- Splitting off the overlined parts maps an overpartition of `n` to a pair of partitions of
+complementary sizes: the non-overlined parts and the overlined ones. -/
+private def split {n : ℕ} (O : Nat.Overpartition n) :
+    Σ ab : antidiagonal n, Nat.Partition ab.1.1 × Nat.Partition ab.1.2 :=
+  ⟨⟨((O.toPartition.parts - O.overlines.val).sum, O.overlines.val.sum), by
+      rw [mem_antidiagonal, ← Multiset.sum_add, Multiset.sub_add_cancel (overlines_val_le O),
+        O.toPartition.parts_sum]⟩,
+    ⟨⟨O.toPartition.parts - O.overlines.val,
+      fun ha => O.toPartition.parts_pos (Multiset.mem_of_le (Multiset.sub_le_self _ _) ha), rfl⟩,
+     ⟨O.overlines.val,
+      fun ha => O.toPartition.parts_pos (Multiset.mem_of_le (overlines_val_le O) ha), rfl⟩⟩⟩
+
+private theorem split_injective (n : ℕ) : Injective (split (n := n)) := by
+  let h : (Σ ab : antidiagonal n, Nat.Partition ab.1.1 × Nat.Partition ab.1.2) →
+      Multiset ℕ × Multiset ℕ := fun x => (x.2.1.parts, x.2.2.parts)
+  refine Injective.of_comp (f := h) fun O O' hOO' => ?_
+  simp only [h, split, comp_apply, Prod.mk.injEq] at hOO'
+  obtain ⟨h1, h2⟩ := hOO'
+  refine Nat.Overpartition.ext (Nat.Partition.ext ?_) (Finset.val_inj.mp h2)
+  rw [← Multiset.sub_add_cancel (overlines_val_le O),
+    ← Multiset.sub_add_cancel (overlines_val_le O'), h1, h2]
+
+private theorem overpartitionCount_le (n : ℕ) :
+    overpartitionCount n ≤ ∑ ab ∈ antidiagonal n,
+      Fintype.card (Nat.Partition ab.1) * Fintype.card (Nat.Partition ab.2) := by
+  have h := Fintype.card_le_of_injective _ (split_injective n)
+  simp only [Fintype.card_sigma, Fintype.card_prod] at h
+  rwa [overpartitionCount, ← Finset.sum_coe_sort (antidiagonal n)]
+
+private theorem summable_overpartitionCount {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) :
+    Summable fun n => (overpartitionCount n : ℝ) * t ^ n := by
+  have hp : Summable fun n => (Fintype.card (Nat.Partition n) : ℝ) * t ^ n := by
+    have := ColoredPartitionsJensen.summable_card_restricted (fun _ => True) ht0 ht1
+    simpa [Nat.Partition.restricted, Finset.card_univ] using this
+  have hn : Summable fun n => ‖(Fintype.card (Nat.Partition n) : ℝ) * t ^ n‖ := by
+    simpa only [Real.norm_eq_abs] using hp.abs
+  have hc := summable_norm_sum_mul_antidiagonal_of_summable_norm hn hn
+  refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) hc
+  rw [Real.norm_of_nonneg (sum_nonneg fun _ _ => by positivity)]
+  calc (overpartitionCount n : ℝ) * t ^ n
+      ≤ ((∑ ab ∈ antidiagonal n,
+          Fintype.card (Nat.Partition ab.1) * Fintype.card (Nat.Partition ab.2) : ℕ) : ℝ) *
+          t ^ n := by
+        gcongr
+        exact_mod_cast overpartitionCount_le n
+    _ = _ := by
+        push_cast
+        rw [sum_mul]
+        refine sum_congr rfl fun ab hab => ?_
+        rw [mem_antidiagonal] at hab
+        rw [← hab, pow_add]
+        ring
+
+/-! ### The two factors on the unit disk -/
+
+/-- The overpartition series `∑ p̄(n) q^n` as a function of `q`. -/
+private noncomputable def opFun (q : ℂ) : ℂ := ∑' n : ℕ, (overpartitionCount n : ℂ) * q ^ n
+
+private theorem represents_op : Represents opSeries opFun := fun τ => by
+  have hs : Summable fun n : ℕ => (overpartitionCount n : ℂ) * 𝕢 τ ^ n :=
+    (summable_overpartitionCount (norm_nonneg _)
+      (Periodic.norm_qParam_lt_one one_pos τ.im_pos)).of_norm_bounded fun n => by
+        simp [norm_pow]
+  refine hs.hasSum.congr_fun fun n => ?_
+  simp only [coeff_opSeries, Int.cast_natCast]
+
+/-- The series `∑_{k ≥ 0} X^{r k(k+1)/2}`. -/
+private noncomputable def triSeriesR (r : ℕ) : ℤ⟦X⟧ :=
+  PowerSeries.mk fun n => Set.indicator (Set.range fun k => r * tri k) 1 n
+
+private theorem triR_injective {r : ℕ} (hr : 0 < r) : Injective fun k => r * tri k :=
+  (mul_right_injective₀ hr.ne').comp tri_strictMono.injective
+
+private theorem norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+  rw [norm_pow]
+  exact pow_lt_one₀ (norm_nonneg _) hq hk
+
+private theorem represents_triSeriesR {r : ℕ} (hr : 0 < r) :
+    Represents (triSeriesR r) (fun q => ramanujanThetaRaw ((q ^ r) ^ 3) (q ^ r)) := by
+  intro τ
+  have lt1 := norm_pow_lt_one (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hr.ne'
+  apply ((triR_injective hr).hasSum_iff ?_).mp
+  · refine (hasSum_tri lt1).congr_fun fun k => ?_
+    simp [triSeriesR, Set.indicator_of_mem (Set.mem_range_self k), pow_mul]
+  · intro n hn
+    simp [triSeriesR, Set.indicator_of_notMem hn]
+
+-- The coefficients of `opSeries * triSeriesR r` are the shifted overpartition sums.
+private theorem coeff_opSeries_mul_triSeriesR (n : ℕ) {r : ℕ} (hr : 0 < r) :
+    coeff n (opSeries * triSeriesR r) = sigmaMexOverpartition r n := by
+  classical
+  rw [← sigmaMexOverpartition_eq_sum_shifted_count n r hr, mul_comm, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+      (fun i j => coeff i (triSeriesR r) * coeff j opSeries)]
+  simp only [coeff_opSeries, triSeriesR, coeff_mk, Set.indicator_apply, Pi.one_apply,
+    ite_mul, one_mul, zero_mul, Nat.cast_sum]
+  rw [← sum_filter]
+  have himage : ((range (n + 1)).filter fun k => r * (k * (k + 1) / 2) ≤ n).image
+      (fun k => r * tri k) = (range (n + 1)).filter fun j => j ∈ Set.range fun k => r * tri k := by
+    ext j
+    simp only [mem_image, mem_filter, mem_range, Set.mem_range]
+    constructor
+    · rintro ⟨k, ⟨-, hk⟩, rfl⟩
+      exact ⟨Nat.lt_succ_of_le hk, k, rfl⟩
+    · rintro ⟨hj, k, rfl⟩
+      exact ⟨k, ⟨lt_of_le_of_lt ((le_tri k).trans (Nat.le_mul_of_pos_left _ hr)) hj,
+        Nat.le_of_lt_succ hj⟩, rfl⟩
+  rw [← himage, sum_image fun a _ b _ h => triR_injective hr h]
+  rfl
+
+/-- `(-q; q)_∞ (q; q)_∞ = (q²; q²)_∞` for `‖q‖ < 1`, factor by factor. -/
+private theorem qPochhammer_neg_mul {q : ℂ} (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw (-q) q * qPochhammerInfRaw q q = qPochhammerInfRaw (q ^ 2) (q ^ 2) :=
+  ((QPochhammer.hasProd_qPochhammerInf (-q) q hq).mul
+    (QPochhammer.hasProd_qPochhammerInf q q hq)).unique
+    ((QPochhammer.hasProd_qPochhammerInf (q ^ 2) (q ^ 2)
+      (norm_pow_lt_one hq two_ne_zero)).congr_fun fun n => by ring)
+
+end sigmaMexOverpartition_generating_function
+
+open sigmaMexOverpartition_eq_D3 sigmaMexOverpartition_generating_function QPochhammer
+  UpperHalfPlane Function in
+/--
+**Generating function of the overpartition r-mex sums.** Let $r$ be a positive integer and $q$
+a complex number with $|q| < 1$. Write $(a;q)_\infty = \prod_{j \ge 0} (1 - a q^j)$, and let
+$\sigma_r\overline{\mathrm{mex}}(n)$ be the sum over all overpartitions $\pi$ of $n$ of
+$\overline{\mathrm{mex}}_r(\pi)$, the least positive integer occurring fewer than $r$ times among
+the non-overlined parts of $\pi$. Then
+$$
+\sum_{n \ge 0} \sigma_r\overline{\mathrm{mex}}(n)\, q^n =
+\frac{(-q;q)_\infty\,(q^{2r};q^{2r})_\infty}{(q;q)_\infty\,(q^r;q^{2r})_\infty}.
+$$
+
+Source: Victor Manuel R. Aricheta, Judy Ann L. Donato, *A Minimal Excludant over Overpartitions*,
+Journal of Integer Sequences 27 (2024), Article 24.7.1, Theorem 6.
+-/
+public theorem sigmaMexOverpartition_generating_function
+    (r : ℕ) (hr : 0 < r) (q : ℂ) (hq : ‖q‖ < 1) :
+    (∑' n : ℕ, (sigmaMexOverpartition r n : ℂ) * q ^ n) =
+      qPochhammerInfRaw (-q) q * qPochhammerInfRaw (q ^ (2 * r)) (q ^ (2 * r)) /
+        (qPochhammerInfRaw q q *
+          qPochhammerInfRaw (q ^ r) (q ^ (2 * r))) := by
+  rcases eq_or_ne q 0 with rfl | hq0
+  · rw [tsum_eq_single 0 fun n hn => by simp [hn]]
+    have h0 := sigmaMexOverpartition_eq_sum_shifted_count 0 r hr
+    rw [Finset.sum_filter, Finset.sum_range_one] at h0
+    simp [overpartitionCount_zero] at h0
+    simp [← h0, qPochhammerInfRaw, hr.ne']
+  -- Write `q = 𝕢 τ` with `τ` in the upper half-plane.
+  let τ : ℍ := ⟨Periodic.invQParam 1 q, Periodic.im_invQParam_pos_of_norm_lt_one one_pos hq hq0⟩
+  have hτ : Periodic.qParam 1 (τ : ℂ) = q := Periodic.qParam_right_inv one_ne_zero hq0
+  -- The sum is the overpartition series times `ψ(q^r)`.
+  have hS := (represents_op.mul (represents_triSeriesR hr)) τ
+  simp only [hτ, coeff_opSeries_mul_triSeriesR _ hr, Int.cast_natCast] at hS
+  -- The overpartition series times `f(q)²` is `f(q²)`.
+  have hP := ((represents_op.mul represents_pentagonal).mul represents_pentagonal) τ
+  rw [distinct_mul_pentagonal] at hP
+  have hP' := hP.unique (represents_expand_two τ)
+  simp only [hτ] at hP'
+  have hq2 := norm_pow_lt_one hq two_ne_zero
+  have hqr := norm_pow_lt_one hq hr.ne'
+  have hq2r := norm_pow_lt_one hq (by omega : 2 * r ≠ 0)
+  have e : (q ^ r) ^ 2 = q ^ (2 * r) := by ring
+  have hψ := (ramanujan_psi_f_chi_eq_qPochhammer (q ^ r) hqr).1
+  have h4 := (ramanujan_psi_f_chi_eq_qPochhammer (q ^ r) hqr).2.2.2
+  rw [e] at hψ h4
+  have hneg := qPochhammer_neg_mul hq
+  rw [hS.tsum_eq, ramanujanThetaRaw_symm, hψ, h4]
+  rw [qPochhammerInfRaw_eq_eulerFunction hq, qPochhammerInfRaw_eq_eulerFunction hq2] at hneg
+  rw [qPochhammerInfRaw_eq_eulerFunction hq, qPochhammerInfRaw_eq_eulerFunction hqr,
+    qPochhammerInfRaw_eq_eulerFunction hq2r]
+  have h1 := eulerFunction_ne_zero hq
+  have hr1 := eulerFunction_ne_zero hqr
+  have h2r := eulerFunction_ne_zero hq2r
+  have hO : opFun q = eulerFunction (q ^ 2) / (eulerFunction q * eulerFunction q) := by
+    field_simp
+    linear_combination hP'
+  rw [hO, ← hneg]
+  field_simp
 
 end
 
