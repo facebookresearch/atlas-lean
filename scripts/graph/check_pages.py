@@ -94,11 +94,13 @@ if __package__:
     from . import card_moves
     from . import generate_wiki as wiki
     from . import graph_batch as batch
+    from . import graph_folder
     from . import sync_wiki as sync
 else:
     import card_moves
     import generate_wiki as wiki
     import graph_batch as batch
+    import graph_folder
     import sync_wiki as sync
 
 # The names this check takes from the wiki's tools; test_check_pages checks that each is still there, so that a change
@@ -107,8 +109,9 @@ IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
                   "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
-    "generate_wiki": ("ROOT", "docstring_before", "safe_math_markdown"),
+    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
+    "graph_folder": ("ROADMAP", "at", "laid_out", "rebase"),
     "autoform_cli.lean": ("index_project",),
     "autoform_cli.ui.publishable": ("publishable_article",),
 }
@@ -117,10 +120,22 @@ IMPORTED = {
 # no_constant) and cards.reconcile (see reconcile).
 
 ROOT = wiki.ROOT
-VAULT = "blueprint/"
-ROADMAP = "blueprint/roadmap/"
-LINKS = "blueprint/links/"
+# The wiki's folder, graph/ or blueprint/ (graph_folder), and its parts, from the repository's root: the head's, which
+# the check names every path by (use_folder); this checkout's until a check starts.
+VAULT = f"{wiki.VAULT.name}/"
+ROADMAP = f"{VAULT}{graph_folder.ROADMAP}/"
+LINKS = f"{VAULT}links/"
 DEFAULTS = LINKS + "_defaults.json"
+
+
+def use_folder(name: str) -> None:
+    """Name every path of the wiki in the folder *name*, graph or blueprint: the head's (Check)."""
+    global VAULT, ROADMAP, LINKS, DEFAULTS
+    VAULT = f"{name}/"
+    ROADMAP = f"{VAULT}{graph_folder.ROADMAP}/"
+    LINKS = f"{VAULT}links/"
+    DEFAULTS = LINKS + "_defaults.json"
+
 SCHEMA = "atlas-check-pages/v1"
 # The libraries the explorer shows (docs/graph/rules.md): the Lean files whose declarations pages credit.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
@@ -315,10 +330,12 @@ class Git:
     def changes(self, base: str, head: str) -> list[tuple[str, str | None, str | None]]:
         """What `git diff --name-status` lists from *base* to *head*: each status letter, with the old and the new
         path (None where it has none). Renames are found among the roadmap's files alone, with no limit, as the card
-        check's job finds them (`git -c diff.renameLimit=0 diff --name-status -M BASE HEAD -- blueprint/roadmap`);
-        elsewhere a rename is a deletion and an addition."""
-        return [*self._changes("-c", "diff.renameLimit=0", "diff", "-M", base, head, "--", "blueprint/roadmap"),
-                *self._changes("diff", "--no-renames", base, head, "--", ".", ":(exclude)blueprint/roadmap")]
+        check's job finds them (`git -c diff.renameLimit=0 diff --name-status -M BASE HEAD -- graph/roadmap`);
+        elsewhere a rename is a deletion and an addition. *base* is read in the head's folder (Check: its tree as
+        graph_folder.laid_out gives it), so the move from blueprint/ to graph/ is no change."""
+        roadmap = ROADMAP.rstrip("/")
+        return [*self._changes("-c", "diff.renameLimit=0", "diff", "-M", base, head, "--", roadmap),
+                *self._changes("diff", "--no-renames", base, head, "--", ".", f":(exclude){roadmap}")]
 
     def _changes(self, *arguments: str) -> list[tuple[str, str | None, str | None]]:
         command = [*arguments]
@@ -429,11 +446,12 @@ def parse_links(path: str, data: bytes) -> list[Row]:
 
 
 class Side:
-    """One commit, as the check reads it: its tree under blueprint/ and the ledger's, its links' rows and pages."""
+    """One commit, as the check reads it: its tree under the wiki's folder (VAULT) and the ledger's, its links' rows
+    and pages. Its tree is read from *tree*, the commit in the head's folder (graph_folder.laid_out), when given."""
 
-    def __init__(self, git: Git, commit: str, name: str, parsed: dict[str, list[Row]]) -> None:
+    def __init__(self, git: Git, commit: str, name: str, parsed: dict[str, list[Row]], tree: str | None = None) -> None:
         self.git, self.commit, self.name = git, commit, name
-        self.entries = git.tree(commit, "blueprint", card_moves.FROZEN, card_moves.FRAGMENTS)
+        self.entries = git.tree(tree or commit, VAULT.rstrip("/"), card_moves.FROZEN, card_moves.FRAGMENTS)
         self.dirs = {posixpath.dirname(path) for path in self.entries}
         for folder in list(self.dirs):
             while folder and folder not in ("", "."):
@@ -583,8 +601,10 @@ class Side:
         page, why = sync.subject_of(sync.merged(data, self.template))
         if page is None:
             return None, why
-        # subject_of names the page in the checkout whose links folder it reads from (sync_wiki.LINKS).
-        return Path(os.path.relpath(page, Path(sync.LINKS).parent.parent)).as_posix(), None
+        # subject_of names the page in the checkout whose links folder it reads from (sync_wiki.LINKS), in that
+        # checkout's folder: named here in the head's.
+        return graph_folder.rebase(Path(os.path.relpath(page, Path(sync.LINKS).parent.parent)).as_posix(),
+                                   VAULT.rstrip("/")), None
 
     def row_of(self, page: str) -> Row | None:
         """The row cards.by_page takes for a page: its last one."""
@@ -594,7 +614,7 @@ class Side:
 
 
 def is_page(path: str) -> bool:
-    """A roadmap page as Autoform reads it: a `.md` file below blueprint/roadmap/, in no hidden folder."""
+    """A roadmap page as Autoform reads it: a `.md` file below the roadmap (ROADMAP), in no hidden folder."""
     if not path.startswith(ROADMAP) or not path.endswith(".md"):
         return False
     return not any(part.startswith(".") for part in path[len(ROADMAP):].split("/"))
@@ -835,12 +855,26 @@ def scope_of(changes, files: set[str] | None) -> Scope:
 
 class Check:
     def __init__(self, git: Git, base: str, head: str, files: set[str] | None) -> None:
-        self.git, self.files = git, files
+        # The head's folder names every path, graph/ or blueprint/ (graph_folder); the base is read in it, its tree
+        # with its own folder renamed when it is the other, so that the move between the two is no change.
+        # Each commit has one roadmap, and the head's is the checkout's: neither, both, an empty one, or a checkout
+        # in the other layout than the head (scripts of one layout laid over data of the other) stops the check,
+        # never reads as "0 pages" (graph_folder).
+        folder = graph_folder.at(head, run=git.run)
+        graph_folder.at(base, run=git.run)
+        own = graph_folder.checkout(wiki.ROOT)
+        if own != folder:
+            raise graph_folder.FolderError(f"the checkout {wiki.ROOT} has its wiki in {own}/ and the head {head} in "
+                                           f"{folder}/: the code and the data it reads are in different layouts")
+        use_folder(folder)
+        tree = graph_folder.laid_out(base, folder, run=git.run)
+        self.git = git
+        self.files = None if files is None else {graph_folder.rebase(path, folder) for path in files}
         parsed: dict[str, list[Row]] = {}
-        self.base = Side(git, base, "the base", parsed)
+        self.base = Side(git, base, "the base", parsed, tree)
         self.head = Side(git, head, "the head", parsed)
-        self.changes = git.changes(base, head)
-        self.scope = scope_of(self.changes, files)
+        self.changes = git.changes(tree, head)
+        self.scope = scope_of(self.changes, self.files)
         self.findings: list[Finding] = []
         self.counted = {"pages": 0, "rows": 0, "modules": 0, "ledger_rows": 0}
         self.preexisting = 0
@@ -1087,7 +1121,7 @@ class Check:
             patterns += [name, quote(name)]
         for gone in anchors.values():
             patterns += [f"#{anchor}" for anchor in gone] + [f"#{quote(anchor)}" for anchor in gone]
-        candidates = self.git.grep(self.head.commit, patterns, "blueprint")
+        candidates = self.git.grep(self.head.commit, patterns, VAULT.rstrip("/"))
         for folder in folders:
             candidates.update(self.head.under(folder))
         candidates = sorted(path for path in candidates if path.endswith(".md") and path not in self.changed_pages
@@ -1174,7 +1208,7 @@ class Check:
                 elif new == DEFAULTS:
                     template = self.head.template
                     if template is None:
-                        self.error("rows", new, "Autoform cannot use it, so it reads no row of blueprint/links/")
+                        self.error("rows", new, f"Autoform cannot use it, so it reads no row of {LINKS}")
                     else:
                         for key in ("kind", "status"):
                             if key in template:
@@ -1188,7 +1222,7 @@ class Check:
                 elif not sync.LINKS_FILE.fullmatch(new) and posixpath.basename(new).lower().endswith(
                         (".json", ".jsonl", ".ndjson")):
                     self.error("rows", new, "Autoform reads it and the sync does not: keep annotations in "
-                               "blueprint/links/*.jsonl")
+                               f"{LINKS}*.jsonl")
         added, removed = self.changed_rows()
         self.counted["rows"] += len(added) + len(removed)
         changed_files = {old for _l, old, _n in self.scope.links if old}
@@ -1241,7 +1275,7 @@ class Check:
             if count == 1 or count == len(self.base.by_page.get(page, ())) and self.base.is_file(page):
                 continue
             if count == 0:
-                self.error("rows", page, "has no row in blueprint/links/: lean-facts fails on a page without one")
+                self.error("rows", page, f"has no row in {LINKS}: lean-facts fails on a page without one")
             else:
                 listed = ", ".join(row.where for row in self.head.by_page[page])
                 self.error("rows", page, f"has {count} rows ({listed}): each page has one annotation")

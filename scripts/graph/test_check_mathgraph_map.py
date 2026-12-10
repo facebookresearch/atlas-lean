@@ -98,17 +98,18 @@ class Fixture(unittest.TestCase):
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     def imported(self, key: str, sketch: str | None = None, pending: list | None = None,
-                 mathlib: dict | None = None) -> dict:
+                 mathlib: dict | None = None, folder: str = "blueprint") -> dict:
         """A result recorded as an import wrote it: its page in the groups field, with its statement, its sketch,
         under `## Expansion` what its pending prerequisites leave missing, and its source; its annotation, with the id
         its seed gives, its pending list and `not_ready` when it has one, and, with *mathlib*, its Lean link to that
-        Mathlib declaration and Autoform's `mathlib` flag; and its line, appended to the map. The line."""
+        Mathlib declaration and Autoform's `mathlib` flag; and its line, appended to the map. The line. The page is
+        in the wiki's folder *folder*."""
         pending = pending or []
         statement = f"The statement of {key}."
         sections = [*([("Proof sketch", sketch)] if sketch is not None else []),
                     *([("Expansion", "It uses p-groups.")] if pending else []), ("Sources", f"- {SOURCE}")]
         page = f"Algebra/groups/{key}.md"
-        self.write(f"blueprint/roadmap/{page}", "\n\n".join([f"# Title of {key}", statement, *(
+        self.write(f"{folder}/roadmap/{page}", "\n\n".join([f"# Title of {key}", statement, *(
             f"## {title}\n\n{text}" for title, text in sections)]) + "\n")
         own: dict = {"seed": seed(key)}
         extensions: dict = {sync.OWN: own}
@@ -121,7 +122,7 @@ class Fixture(unittest.TestCase):
             extensions[sync.NAMESPACE] = {"mathlib": True}
         self.annotate(page, **fields, extensions=extensions)
         line = {"key": key, "node": checker.mathgraph_id(key), "revision": REVISION,
-                "page": f"blueprint/roadmap/{page}", "statement_sha256": digest(statement),
+                "page": f"{folder}/roadmap/{page}", "statement_sha256": digest(statement),
                 "sketch_sha256": digest(sketch or ""), "mg_statement_sha256": digest(statement),
                 "mg_sketch_sha256": digest(sketch or ""), "reference_sha256": digest(f"Book, chapter on {key}"),
                 "edges_sha256": NO_EDGES, "pending": pending}
@@ -299,6 +300,64 @@ class Map(Fixture):
         self.write_map(alpha, beta)
         self.map_refused("--base 'no-such-commit' names no commit of the repository", "--base", "no-such-commit")
         self.map_refused("--base '--all' names no commit of the repository", "--base=--all")
+
+
+class AcrossTheMove(Fixture):
+    """The map across the wiki's move from blueprint/ to graph/ (scripts/graph/graph_folder.py): a line names its page
+    in either folder, the move may rename the pages of the map's lines, and an appended line's page is read in the
+    worktree's folder and, at the base, in the base's."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        # The base before the move has blueprint/, whichever folder the fixture wrote its wiki in: the move's sweep
+        # rewrites the fixtures' paths to graph/.
+        old = self.tmp / "blueprint"
+        if (self.tmp / "graph").is_dir():
+            (self.tmp / "graph").rename(old)
+            for one in (patch.object(wiki, "VAULT", old), patch.object(wiki, "ROADMAP", old / "roadmap"),
+                        patch.object(sync, "LINKS", old / "links")):
+                one.start()
+                self.addCleanup(one.stop)
+        self.imported("alpha", folder="blueprint")
+        self.base = self.commit()
+        self.git("mv", "blueprint", "graph")
+        vault = self.tmp / "graph"
+        for one in (patch.object(wiki, "VAULT", vault), patch.object(wiki, "ROADMAP", vault / "roadmap"),
+                    patch.object(sync, "LINKS", vault / "links")):
+            one.start()
+            self.addCleanup(one.stop)
+        self.alpha = checker.MAP.read_text().splitlines()[0]
+
+    def test_the_move_keeps_the_map_or_renames_its_pages(self) -> None:
+        code, out, err = self.check_map("--base", self.base)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(f"the 1 lines of the map at {self.base} are its first, unchanged, and 0 are appended", out)
+        moved = self.alpha.replace('"page": "blueprint/roadmap/', '"page": "graph/roadmap/')
+        self.assertNotEqual(moved, self.alpha)
+        self.write_map(moved)
+        code, out, err = self.check_map("--base", self.base)
+        self.assertEqual((code, err), (0, ""))
+        # Any other edit of the line is still one.
+        self.write_map(moved.replace(json.loads(moved)["statement_sha256"], digest("another statement")))
+        self.map_refused(f"line 1: not line 1 of the map at {self.base}: that line is edited or removed",
+                         "--base", self.base)
+
+    def test_a_line_appended_after_the_move_records_a_page_in_graph(self) -> None:
+        self.imported("beta", folder="graph")
+        self.assertFalse((self.tmp / "blueprint").exists())
+        code, out, err = self.check_map("--base", self.base)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("and 1 are appended, each recording a page this change adds", out)
+        # A page the base has, in its own folder, is not the change's, whichever folder the line names it in.
+        for page in ("graph/roadmap/Algebra/groups/lagrange.md", "blueprint/roadmap/Algebra/groups/lagrange.md"):
+            with self.subTest(page=page):
+                self.write_map(self.alpha, checker.map_line(map_row("lagrange", page=page, pending=[])))
+                self.map_refused(f"its page {page} is in the tree of {self.base} already, so this change did not "
+                                 "add it", "--base", self.base)
+        # One page, named in both folders, is one page.
+        self.write_map(self.alpha, checker.map_line(map_row(
+            "gamma", page=json.loads(self.alpha)["page"].replace("blueprint/", "graph/"), pending=[])))
+        self.map_refused("line 2: its page graph/roadmap/Algebra/groups/alpha.md is line 1's too")
 
 
 class AppendedLines(Fixture):

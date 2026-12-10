@@ -70,6 +70,11 @@ from datetime import datetime, timedelta, timezone
 from itertools import combinations
 from pathlib import Path
 
+if __package__:
+    from . import graph_folder
+else:
+    import graph_folder
+
 FROZEN = "scripts/card-moves.jsonl"
 FRAGMENTS = "scripts/card-moves.d"
 # How messages name a row of the frozen file, `card-moves.jsonl:<line>`; its name in scripts/.
@@ -90,13 +95,14 @@ ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
 # How far ahead of the check's clock a new fragment's stamp may be: it is the UTC time the fragment was made, and one
 # far ahead would sort the fragments made after it before it.
 AHEAD = 3600
-# The folder of the roadmap's pages, from the repository's root: the rows' addresses are paths below it. The check's
-# one read beyond the ledger's files is which of its folders have a folder page in the commit checked out, from the
-# names, modes and types of Git's tree entries alone, no file of them (live_folders), for the guard.
-ROADMAP = "blueprint/roadmap"
 # The checkout this file is in, from its resolved path: the one the check reads and the helpers write in, once they
 # found it is the checkout they are run from (checkout_problem).
 ROOT = Path(__file__).resolve().parents[2]
+# The folder of the roadmap's pages in this checkout, from the repository's root, graph/roadmap or blueprint/roadmap
+# (graph_folder): the rows' addresses are paths below it. The check's one read beyond the ledger's files is which of
+# its folders have a folder page in the commit checked out, from the names, modes and types of Git's tree entries
+# alone, no file of them (live_folders), for the guard; that commit's own folder is read the same way.
+ROADMAP = f"{graph_folder.at_import(ROOT)}/{graph_folder.ROADMAP}"
 
 Files = list[tuple[str, bytes]]
 
@@ -419,10 +425,12 @@ def live_folders(repo: Path, commit: str = "HEAD") -> frozenset[str]:
     """The folders of ROADMAP that the commit ``commit`` of the repository ``repo`` has a folder page in, by address
     (the path below ROADMAP), as the guard asks of the tree checked (stable_folders): read from Git's tree entries
     below ROADMAP alone, their names, modes and types, no file of them. A folder page is a regular file: an entry of
-    that name that is a symbolic link or a submodule makes no folder live. A commit Git cannot read is a
-    subprocess.CalledProcessError."""
-    listing = git(repo, "ls-tree", "-r", "-z", commit, "--", ROADMAP)
-    prefix, page = f"{ROADMAP}/", "/README.md"
+    that name that is a symbolic link or a submodule makes no folder live. The roadmap is the commit's own, under
+    graph/ or blueprint/ (graph_folder.at), whichever folder the checkout has. A commit Git cannot read is a
+    subprocess.CalledProcessError; one with both folders or neither roadmap, a graph_folder.FolderError."""
+    roadmap = f"{graph_folder.at(commit, run=lambda *arguments: git(repo, *arguments))}/{graph_folder.ROADMAP}"
+    listing = git(repo, "ls-tree", "-r", "-z", commit, "--", roadmap)
+    prefix, page = f"{roadmap}/", "/README.md"
     found = set()
     for entry in filter(None, listing.split(b"\0")):
         head, _, name = entry.partition(b"\t")
@@ -1164,6 +1172,8 @@ def check_command(argv: list[str]) -> int:
             live = live_folders(ROOT)
         except (OSError, subprocess.CalledProcessError):
             errors.append(f"the commit checked out cannot be read: which folders of {ROADMAP} it has cannot be told")
+        except graph_folder.FolderError as error:
+            errors.append(f"the commit checked out: {error}")
     found, ledger = check(files, known, live)
     errors += found
     for error in errors:

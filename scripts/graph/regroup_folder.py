@@ -141,10 +141,12 @@ from urllib.parse import unquote, urlsplit
 if __package__:
     from . import card_moves
     from . import generate_wiki as wiki
+    from . import graph_folder
     from . import sync_wiki as sync
 else:
     import card_moves
     import generate_wiki as wiki
+    import graph_folder
     import sync_wiki as sync
 
 NAVIGATIONS = ("topic", "module", "transparent")
@@ -221,7 +223,7 @@ class Plan:
 def roadmap_id(given: str) -> str:
     """A folder argument as a path below the roadmap, with forward slashes."""
     text = given.strip().rstrip("/")
-    for prefix in (f"{wiki.ROADMAP.as_posix()}/", "blueprint/roadmap/", "roadmap/"):
+    for prefix in (f"{wiki.ROADMAP.as_posix()}/", "graph/roadmap/", "blueprint/roadmap/", "roadmap/"):
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
@@ -1150,7 +1152,7 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     from autoform_cli.graph import IMPLEMENTATION_NOTES_DIR
     from autoform_cli.readback import READBACKS_DIR
 
-    vault, real = root / "blueprint", wiki.VAULT
+    vault, real = root / wiki.VAULT.name, wiki.VAULT
     pages: set[str] = set()
 
     def take(relative: str) -> None:
@@ -1290,8 +1292,10 @@ def claim_board() -> str | None:
 
 
 def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: str | None = None) -> list[dict]:
-    """Each of the plan's moves with `autoform move`, in *cwd* (the scratch copy), whose blueprint/ it moves in: the
-    plans it prints. *repo*, or --claim-repo, is the claim board it checks each move against."""
+    """Each of the plan's moves with `autoform move`, in *cwd* (the scratch copy), whose wiki folder (the checkout's,
+    graph/ or blueprint/) it moves in: the plans it prints. *repo*, or --claim-repo, is the claim board it checks each
+    move against."""
+    name = wiki.VAULT.name
     results = []
     extra = []
     if options.claim_repo or repo:
@@ -1299,8 +1303,8 @@ def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: st
     if options.worker_id:
         extra += ["--worker-id", options.worker_id]
     for number, (old, new) in enumerate(plan_.moves, 1):
-        command = autoform_command() + ["move", "--json", *extra, "blueprint", f"blueprint/roadmap/{old}",
-                                        f"blueprint/roadmap/{new}"]
+        command = autoform_command() + ["move", "--json", *extra, name, f"{name}/roadmap/{old}",
+                                        f"{name}/roadmap/{new}"]
         result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
         if result.returncode != 0:
             raise Refused(f"autoform move {old} {new} refused (exit {result.returncode}): "
@@ -2134,7 +2138,7 @@ def run_checks(base: str, log) -> list[tuple[str, int, str]]:
     found = []
     commands = [
         ("card_moves.py check", [sys.executable, str(wiki.ROOT / "scripts" / "graph" / "card_moves.py"), "check", "--base", base]),
-        ("autoform check", autoform_command() + ["check", "blueprint", "--lean-root", "."]),
+        ("autoform check", autoform_command() + ["check", wiki.VAULT.name, "--lean-root", "."]),
     ]
     for name, command in commands:
         result = subprocess.run(command, cwd=wiki.ROOT, capture_output=True, text=True)
@@ -2238,6 +2242,14 @@ def main(argv: list[str]) -> int:
 
     def log(line: str) -> None:
         print(line, flush=True)
+
+    # The regroup moves the wiki's pages: a checkout whose folder cannot be told, or whose files and commit are in two
+    # layouts, stops here before anything is written (graph_folder.consistent).
+    try:
+        graph_folder.consistent(wiki.ROOT)
+    except graph_folder.FolderError as error:
+        print(f"error: {error} (nothing written)", file=sys.stderr)
+        return 2
 
     try:
         options.base_sha = git("rev-parse", "--verify", f"{options.base}^{{commit}}").strip()

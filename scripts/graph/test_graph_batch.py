@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
@@ -1631,6 +1632,141 @@ LEAN = {"MathlibExt/Algebra/Groups.lean": "namespace Ext\n\n/-- The order of a s
 
 
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
+class GraphFolderReads(unittest.TestCase):
+    """Every read of a commit's files is made in the checkout's folder, graph/ or blueprint/ (graph_batch.seen): a
+    batch base from before the wiki's move to graph/ and a head after it name each page by the same path."""
+
+    FILES = {"roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
+             "roadmap/A/README.md": "# A\n\n- [p](p.md)\n- [q](q.md)\n",
+             "roadmap/A/p.md": "# p\n\nThe text $x$.\n",
+             "roadmap/A/q.md": "# q\n",
+             "links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
+             "links/A.jsonl": '{"subject": [{"type": "generic", "uri": "../roadmap/A/p.md"}], "id": "af_%s"}\n' % ("1" * 24)}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.git("init", "-q", "-b", "main")
+        for path, text in self.FILES.items():
+            self.write(f"blueprint/{path}", text)
+        self.write("scripts/taxonomy.json", "{}\n")
+        self.base = self.commit("base")
+        self.git("mv", "blueprint", "graph")
+        self.write("graph/roadmap/A/q.md", "# q, edited\n")
+        self.head = self.commit("move")
+        relocated = sync.relocated(root=self.root)
+        relocated.__enter__()
+        self.addCleanup(relocated.__exit__, None, None, None)
+
+    def write(self, path: str, text: str) -> None:
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text)
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def test_a_base_before_the_move_is_read_in_graph(self) -> None:
+        self.assertEqual((batch.vault(), batch.roadmap_path("A/p.md"), batch.links_folder()),
+                         ("graph", "graph/roadmap/A/p.md", "graph/links"))
+        self.assertNotEqual(batch.seen(self.base), self.base)
+        self.assertEqual(batch.seen(self.head), self.head)
+        self.assertEqual(batch.blob(self.base, "graph/roadmap/A/q.md"), b"# q\n")
+        self.assertEqual(batch.blob(self.head, "graph/roadmap/A/q.md"), b"# q, edited\n")
+        self.assertIsNone(batch.blob(self.base, "blueprint/roadmap/A/q.md"))
+        self.assertEqual(batch.tree_files(self.base, batch.links_folder()), {"graph/links/_defaults.json",
+                                                                             "graph/links/A.jsonl"})
+        self.assertEqual(batch.files_holding(self.base, "$x$", batch.roadmap_path()), {"graph/roadmap/A/p.md"})
+        spec = f"{self.base}:graph/roadmap/A/p.md"
+        self.assertEqual(batch.blobs([spec]), {spec: b"# p\n\nThe text $x$.\n"})
+        # The move changes no file: what changed between the two is the edit alone.
+        self.assertEqual(batch.changed_between(self.base, self.head), ["graph/roadmap/A/q.md"])
+        self.assertEqual(batch.card_folders(self.base), batch.card_folders(self.head))
+        self.assertEqual(batch.folder_sizes(self.base), batch.folder_sizes(self.head))
+
+    def test_a_checkout_before_the_move_reads_a_later_commit_in_blueprint(self) -> None:
+        self.git("checkout", "-q", self.base)
+        self.assertEqual(batch.vault(), "blueprint")
+        self.assertEqual(batch.blob(self.head, "blueprint/roadmap/A/q.md"), b"# q, edited\n")
+        self.assertEqual(batch.changed_between(self.base, self.head), ["blueprint/roadmap/A/q.md"])
+        self.assertEqual(batch.tree_files(self.head, batch.links_folder()), {"blueprint/links/_defaults.json",
+                                                                             "blueprint/links/A.jsonl"})
+
+    def test_the_trail_paths_are_matched_in_either_folder(self) -> None:
+        for folder in ("graph", "blueprint"):
+            self.assertTrue(batch.TRAIL_PATHS.fullmatch(f"{folder}/roadmap/A/README.md"))
+            self.assertTrue(batch.TRAIL_PATHS.fullmatch(f"{folder}/links/A.jsonl"))
+        self.assertIsNone(batch.TRAIL_PATHS.fullmatch("other/links/A.jsonl"))
+
+    def row(self, name: str) -> str:
+        return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/A/{name}.md"}],
+                           "id": f"af_{name * 24}"}) + "\n"
+
+    def before_the_move(self, branch: str, edit: str, message: str) -> str:
+        """A commit on *branch*, made from the base, from before the move: blueprint/links/A.jsonl with *edit* appended."""
+        self.git("checkout", "-q", "-B", branch, self.base)
+        self.write("blueprint/links/A.jsonl", self.FILES["links/A.jsonl"] + edit)
+        return self.commit(message)
+
+    def trailing_merge(self, rows: str) -> tuple[str, str, str]:
+        """A batch from before the move, a commit of main beside it, and a trailing merge of that commit into the batch
+        that resolves blueprint/links/A.jsonl, which git cannot merge, as *rows*; then the checkout back after the
+        move, in graph/. The batch, the commit of main, the trailing merge."""
+        trailers = "\n\nGraph-sync-through: " + self.base + "\n"
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph" + trailers)
+        onto = self.before_the_move("mainline", self.row("c"), "A change to main")
+        self.git("checkout", "-q", "batch")
+        merged = subprocess.run(["git", "-C", str(self.root), "merge", "-q", "--no-ff", "--no-commit", onto],
+                                capture_output=True, text=True)
+        self.assertNotEqual(merged.returncode, 0)  # git cannot merge the links file
+        self.write("blueprint/links/A.jsonl", rows)
+        link = self.commit(f"Merge main at {onto[:12]} into the batch {commit[:12]}" + trailers)
+        self.git("checkout", "-q", "main")
+        return commit, onto, link
+
+    def test_a_trailing_merge_from_before_the_move_is_checked_from_after_it(self) -> None:
+        # git names the file it cannot merge as the commits have it, blueprint/links/A.jsonl: check_trail reads it
+        # there, never in the checkout's graph/ (blob, raw).
+        commit, onto, link = self.trailing_merge(self.FILES["links/A.jsonl"] + self.row("b") + self.row("c"))
+        self.assertEqual(batch.vault(), "graph")
+        self.assertEqual(batch.merge_tree(commit, onto)[2], ["blueprint/links/A.jsonl"])
+        self.assertIsNone(batch.check_trail(commit, [(link, onto)]))
+        # A resolution that drops main's row is still found, named as git names it.
+        commit, onto, link = self.trailing_merge(self.FILES["links/A.jsonl"] + self.row("b"))
+        with self.assertRaisesRegex(batch.BatchError, f"{link} does not resolve blueprint/links/A.jsonl as the "
+                                                      "three-way merge"):
+            batch.check_trail(commit, [(link, onto)])
+
+    def test_a_path_git_gives_for_a_commit_is_read_there_and_others_need_no_folder(self) -> None:
+        self.assertEqual(batch.blob(self.base, "blueprint/links/A.jsonl", raw=True), self.FILES["links/A.jsonl"].encode())
+        self.assertIsNone(batch.blob(self.base, "graph/links/A.jsonl", raw=True))
+        spec = f"{self.base}:blueprint/roadmap/A/q.md"
+        self.assertEqual(batch.blobs([spec], raw=True), {spec: b"# q\n"})
+        # A file outside the wiki is read from the commit itself: a tree with both folders, such as git's merge of a
+        # pull request from before the move into main after it, still gives its taxonomy.
+        self.git("checkout", "-q", "-b", "mixed", self.head)
+        self.write("blueprint/roadmap/A/new.md", "# new\n")
+        both = self.commit("a page under blueprint/ after the move")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(batch.blob(both, "scripts/taxonomy.json"), b"{}\n")
+        with self.assertRaises(sync.GitError):
+            batch.blob(both, "graph/roadmap/A/q.md")
+
+    def test_a_row_split_from_before_the_move_is_tried_in_its_own_folder(self) -> None:
+        # split_conflicts edits the released page's row in *head*'s own links file, blueprint/ for a batch made before
+        # the move and verified after it: the trial conflicts with the batch's row written beside it.
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph")
+        self.git("checkout", "-q", "main")
+        released = [SimpleNamespace(article=f"af_{'1' * 24}")]
+        self.assertEqual(batch.split_conflicts(self.base, commit, released), [f"af_{'1' * 24}"])
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
 class Batches(unittest.TestCase):
     """make, verify and base on a repository whose main merges pull requests as the merge queue does."""
 
@@ -1638,7 +1774,8 @@ class Batches(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
         for name in ("graph/graph_batch.py", "graph/sync_wiki.py", "graph/card_moves.py", "graph/generate_wiki.py",
-                     "graph/extract_v2_lean_dependencies.py", "website/check_blueprint_site.py", "landing/merged_list.py"):
+                     "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py", "website/check_blueprint_site.py",
+                     "landing/merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS.parent / name).read_text())
         self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
@@ -2019,6 +2156,66 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", commit)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("the batch could not be checked: the scoped check stopped (exit 2)", result.stderr)
+
+    def test_verify_of_a_batch_from_before_the_move_runs_from_main_after_it(self) -> None:
+        # A batch made and merged while the wiki was in one folder, re-verified from a main that has since moved it to
+        # the other (blueprint/ to graph/; the reverse once the fixtures are in graph/): its scoped check is rebuilt
+        # in the batch's own layout (synthetic_base, tree_with), and base still finds it the last batch.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        self.lean_only_merges()
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        commit = self.git("rev-parse", "HEAD")
+        self.land(8, "batch")
+        self.merge(9, lambda: self.git("mv", old, new), body="The wiki's move\n")
+        self.assertTrue((self.root / new / "roadmap").is_dir())
+        self.assertFalse((self.root / old).exists())
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}", result.stdout)
+        # The synthetic base of that batch, built from the checkout after the move, is in the batch's folder.
+        through = self.git("rev-parse", f"{commit}^")
+        with sync.relocated(root=self.root):
+            synthetic = batch.synthetic_base(self.base, through, {
+                f"{new}/links/Algebra.jsonl": self.git("rev-parse", f"{commit}:{old}/links/Algebra.jsonl")})
+            self.assertEqual(batch.graph_folder.at(synthetic, run=batch.git), old)
+            self.assertEqual(self.git("rev-parse", f"{synthetic}:{old}/links/Algebra.jsonl"),
+                             self.git("rev-parse", f"{commit}:{old}/links/Algebra.jsonl"))
+
+    def test_make_after_the_move_starts_from_a_batch_from_before_it(self) -> None:
+        # The last batch, and its base, are from before the wiki's move from one folder to the other (blueprint/ to
+        # graph/; the reverse once the fixtures are in graph/), and main merged Lean both before the move and after it:
+        # make on main after the move starts where that batch ended and writes every page in the new folder, none in
+        # the old, and verify passes on the batch it makes.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        self.lean_only_merges()
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        through = self.git("rev-parse", "HEAD^")
+        self.land(5, "batch-1")
+        self.merge(6, self.cosets)
+        self.merge(7, lambda: self.git("mv", old, new), body="The wiki's move\n")
+        self.merge(8, lambda: self.add("MathlibExt/Algebra/Units.lean", "units_inv"))
+        head = self.git("rev-parse", "HEAD")
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {head}.", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("rev-parse", "HEAD^"), head)
+        self.assertIn(f"Graph-sync-base: {through}\nGraph-sync-through: {head}", self.git("log", "-1", "--format=%B"))
+        # The pages of the Lean merged on both sides of the move, and their rows and digests, all in the new folder.
+        self.assertEqual(sorted(self.git("diff", "--name-only", head, made).splitlines()),
+                         [f"{new}/links/Algebra.jsonl", f"{new}/roadmap/Algebra/groups/group-basics/README.md",
+                          f"{new}/roadmap/Algebra/groups/group-basics/cosets.md",
+                          f"{new}/roadmap/Algebra/rings/units-of-a-ring/README.md",
+                          f"{new}/roadmap/Algebra/rings/units-of-a-ring/units-inv.md", "scripts/wiki-sync.json"])
+        self.assertEqual(batch.graph_folder.at(made, repo=self.root), new)
+        self.assertFalse((self.root / old).exists())
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{made} is the batch from {through} up to {head}", result.stdout)
 
     def test_verify_prints_what_the_reviewer_reads(self) -> None:
         # A Lean pull request edits the docstring of a declaration that has a page, and adds one more declaration:
@@ -3089,6 +3286,24 @@ class Batches(unittest.TestCase):
         self.assertIn("once the 1 planned pages of the link plan are linked", result.stdout)
         self.assertIn("merges cleanly into", result.stdout)
         self.assertEqual(written.read_text(), made)
+
+    def test_a_linking_batch_from_before_the_move_verifies_from_main_after_it(self) -> None:
+        # The batch links a planned page while the wiki is in one folder; main then moves it to the other. verify, run
+        # from that main, rebuilds the batch's synthetic base with the link's edits in the batch's own folder.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        article = "af_" + "a" * 24
+        self.planned("Algebra/groups/sylow-theorems/sylow-counting.md", article)
+        self.base = self.commit("a planned page")
+        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
+        self.description("--base", self.base)
+        commit = self.git("rev-parse", "HEAD")
+        self.land(8, "batch")
+        self.merge(9, lambda: self.git("mv", old, new), "The wiki's move\n")
+        self.assertTrue((self.root / new / "roadmap").is_dir())
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("once the 1 planned pages of the link plan are linked", result.stdout)
 
     def test_verify_refuses_a_link_that_is_not_the_plans(self) -> None:
         article = "af_" + "a" * 24
@@ -4183,6 +4398,119 @@ class Batches(unittest.TestCase):
         result = self.tool("make")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Batch from {through} up to ", result.stdout)
+
+    def test_a_batch_from_before_the_move_is_refreshed_after_it(self) -> None:
+        # A batch made while the wiki was in one folder (blueprint/; graph/ once the fixtures are there) is refreshed
+        # once main has moved the wiki to the other and a graph pull request has written a digest beside the batch's:
+        # refresh merges main into the batch, so that the refresh has the batch's pages, rows and digests in the new
+        # folder and no entry in the old, and verify of the refresh passes from that main. So for a batch whose new
+        # pages are in folders main moved, which git's own merge finds in conflict, and for one whose new pages are all
+        # in a folder the batch creates, which git's own merge leaves in the old folder beside the new.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+
+        def created_folder_only() -> tuple[str, str]:
+            """A batch of one new module that nothing places, made and left aside: (the batch, the commit it was made
+            on)."""
+            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+                                              "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
+            through = self.git("rev-parse", "HEAD")
+            self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+            commit = self.git("rev-parse", "HEAD")
+            self.git("reset", "-q", "--hard", through)
+            return commit, through
+
+        for name, made, number in (("new pages in folders main moves", self.batch_on_main, 20),
+                                   ("new pages only in a folder the batch creates", created_folder_only, 30)):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", self.base)
+                commit, through = made()
+                added = self.git("diff", "--name-only", "--diff-filter=A", through, commit).splitlines()
+                self.assertTrue(added and all(path.startswith(f"{old}/roadmap/") for path in added), added)
+                self.merge(number, lambda: self.git("mv", old, new), body="The wiki's move\n")
+                main = self.graph_pr(number + 1, self.cosets)
+                self.assertIn("scripts/wiki-sync.json", self.conflicted(main, commit))
+                refreshed, _ = self.refresh(commit)
+                self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(),
+                                 [refreshed, commit, main])
+                self.assertNotIn(old, self.git("ls-tree", "--name-only", refreshed).splitlines())
+                self.assertEqual(batch.graph_folder.at(refreshed, repo=self.root), new)
+                files = self.git("ls-tree", "-r", "--name-only", refreshed).splitlines()
+                # Each file the batch changes is in the refresh, in the new folder: as the batch writes it when main
+                # has not changed it since the batch was made, and else with every line the batch adds, or for the
+                # digests every digest the batch writes, beside main's.
+                changed = self.git("diff", "--name-only", batch.graph_folder.laid_out(through, new, self.root),
+                                   main).splitlines()
+                for path in self.git("diff", "--name-only", through, commit).splitlines():
+                    moved = batch.graph_folder.rebase(path, new)
+                    self.assertIn(moved, files)
+                    ours, merged = self.shown(commit, path), self.shown(refreshed, moved)
+                    if moved not in changed:
+                        self.assertEqual(merged, ours, path)
+                    elif path == "scripts/wiki-sync.json":
+                        before, mine, both = (json.loads(data)["docstrings"]
+                                              for data in (self.shown(through, path), ours, merged))
+                        written = {key: value for key, value in mine.items() if before.get(key) != value}
+                        self.assertEqual({key: both.get(key) for key in written}, written)
+                        self.assertIn("Ext.cosets", both)
+                    else:
+                        lines, kept = self.shown(through, path).decode().splitlines(), merged.decode().splitlines()
+                        self.assertEqual([line for line in ours.decode().splitlines()
+                                          if line not in lines and line not in kept], [], path)
+                result = self.tool("verify", refreshed)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
+                self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.",
+                              result.stdout)
+
+    def test_a_batch_from_before_the_move_lands_only_once_refreshed(self) -> None:
+        # A batch made before the move and a main that has only moved the wiki since: their merge laid out in main's
+        # folder is clean, but it is not git's merge of the two, which is what lands (a conflict of file location on a
+        # page the batch adds in a folder main moved, or a page it adds in a new folder left in the old one). So verify
+        # never says the batch merges cleanly, refresh refreshes it, and the refresh, in main's folder alone, is what
+        # git's own merge into main gives.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+
+        def created_folder_only() -> tuple[str, str]:
+            """A batch of one new module that nothing places, made and left aside: (the batch, its base)."""
+            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+                                              "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
+            through = self.git("rev-parse", "HEAD")
+            self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+            commit = self.git("rev-parse", "HEAD")
+            self.git("reset", "-q", "--hard", through)
+            return commit, through
+
+        for name, made, number in (("new pages in folders main moves", self.batch_on_main, 20),
+                                   ("new pages only in a folder the batch creates", created_folder_only, 30)):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", self.base)
+                commit, through = made()
+                main = self.merge(number, lambda: self.git("mv", old, new), body="The wiki's move\n")
+                if name.startswith("new pages only"):
+                    # git's own merge is clean, and leaves the batch's new folder in the old folder beside the new.
+                    self.assertEqual(self.conflicted(main, commit), [])
+                    merged = subprocess.run(["git", "-C", str(self.root), "merge-tree", "--write-tree", main, commit],
+                                            capture_output=True, text=True, check=True).stdout.split()[0]
+                    self.assertEqual(sorted({old, new} & set(self.git("ls-tree", "--name-only", merged).split())),
+                                     sorted({old, new}))
+                result = self.tool("verify", commit)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("merges cleanly", result.stdout)
+                self.assertIn(f"It does not merge cleanly into {main}", result.stdout)
+                self.assertIn(f"its pull request merges once refreshed (`python3 scripts/graph/graph_batch.py refresh "
+                              f"{commit}`)", result.stdout)
+                refreshed, _ = self.refresh(commit)
+                self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(),
+                                 [refreshed, commit, main])
+                self.assertNotIn(old, self.git("ls-tree", "--name-only", refreshed).split())
+                self.assertEqual(batch.graph_folder.at(refreshed, repo=self.root), new)
+                self.assertEqual(self.conflicted(main, refreshed), [])
+                result = self.tool("verify", refreshed)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.",
+                              result.stdout)
 
     def test_a_refreshed_batch_is_refreshed_again_on_its_head(self) -> None:
         commit, _ = self.batch_on_main()
@@ -5675,6 +6003,69 @@ class Batches(unittest.TestCase):
         self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
                       result.stdout)
         self.assertEqual(self.merged_batches(), [[11, commit, self.base, through]])
+
+    def test_a_trailing_merge_from_before_the_move_is_rechecked_after_it(self) -> None:
+        # GraphFolderReads' trailing merge, end to end: a batch's pull request trails main, each file git cannot merge
+        # resolved by hand, and lands before the wiki's move from one folder to the other (blueprint/ to graph/; the
+        # reverse once the fixtures are in graph/); main then moves the wiki and merges more Lean. From main after the
+        # move, the trailing merge is re-checked in its commits' own folder, as git names their files (check_trail):
+        # base finds the batch, verify passes on it, make starts where it ended and writes in the new folder, and verify
+        # passes on that batch. A resolution that drops main's row stops base after the move, which names the links
+        # file as git names it, in the old folder.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+        links = f"{old}/links/Algebra.jsonl"
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        self.assertIn(links, self.conflicted(main, commit))
+        later_row = next(line for line in self.shown(main, links).decode().splitlines() if "e1" * 12 in line)
+
+        def landed_then_moved(head: str, number: int) -> str:
+            """Land *head* as pull request *number* on main at the graph pull request, then the wiki's move and a Lean
+            pull request after it: the merge that landed *head*."""
+            self.git("reset", "-q", "--hard", main)
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-1", head)
+            self.bodies[str(number)] = "Graph: batch\n"
+            landed = self.git("rev-parse", "HEAD")
+            self.merge(number + 1, lambda: self.git("mv", old, new), body="The wiki's move\n")
+            self.merge(number + 2, lambda: self.add("MathlibExt/Algebra/Groups.lean", f"after_move_{number}"))
+            self.assertFalse((self.root / old).exists())
+            return landed
+
+        head = self.trailing(commit, main, commit)
+        self.assertEqual(self.merged_batch(head), commit)
+        landed_then_moved(head, 10)
+        following = self.git("rev-parse", "HEAD")
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
+                      result.stdout)
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {following}", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        changed = self.git("diff", "--name-only", following, made).splitlines()
+        self.assertIn(f"{new}/roadmap/Algebra/groups/group-basics/after-move-10.md", changed)
+        self.assertEqual([path for path in changed if path.startswith(f"{old}/")], [])
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        def drop_later_row() -> None:
+            target = self.root / links
+            self.assertEqual(target.read_text().count(later_row + "\n"), 1)
+            target.write_text(target.read_text().replace(later_row + "\n", ""))
+
+        bad = self.trailing(commit, main, commit, change=drop_later_row)
+        landed = landed_then_moved(bad, 20)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{landed} merged {bad}, whose message is a trailing merge's, but its re-check fails: {bad} does "
+                      f"not resolve {links} as the three-way merge of {commit} and {main} from {through}: its lines "
+                      "are not the three-way merge of its parents' from their merge base, each as many times: it lacks "
+                      "1 and has 0 more", result.stderr)
 
     def test_a_trailing_merge_its_recheck_refuses_stops_base_unless_resolved(self) -> None:
         # A merged head whose first line is a trailing merge's but that is no such merge, or whose re-check fails, stops

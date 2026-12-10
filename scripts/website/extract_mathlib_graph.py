@@ -525,7 +525,7 @@ def command_bridge(args: argparse.Namespace) -> int:
     mathlib_nodes = frozenset(full)
     del full
     if args.aliases is not None and args.articles is None:
-        raise SystemExit("--aliases goes with --articles: without them, both are read from blueprint/")
+        raise SystemExit("--aliases goes with --articles: without them, both are read from the wiki's folder")
     # The annotations' problems stop the bridge before it writes, as they stop the v2 extraction.
     try:
         manifest = v2.article_manifest() if args.articles is None else set(
@@ -935,10 +935,10 @@ def main(argv: list[str] | None = None) -> int:
     bridge.add_argument("v2_dump", help="the dump of the v2 modules, with --keep " + V2_KEEP)
     bridge.add_argument("outdir")
     bridge.add_argument("--mathlib-dump", required=True, help="the merged Mathlib dump")
-    bridge.add_argument("--articles", help="file of article Lean names (default: read by Autoform from blueprint/)")
+    bridge.add_argument("--articles", help="file of article Lean names (default: read by Autoform from the wiki's folder)")
     bridge.add_argument("--aliases", help="with --articles, file of duplicates and their articles, one "
                                           "`name<TAB>article` a line (default: none; without --articles, read by "
-                                          "Autoform from blueprint/)")
+                                          "Autoform from the wiki's folder)")
     bridge.add_argument("--check-v2", help="extract_v2_lean_dependencies.py output to compare ATLAS edges with")
     bridge.set_defaults(run=command_bridge)
 

@@ -5,7 +5,9 @@ name: Blueprint Pages
 # builds and checks it (this workflow, the scripts it runs and their tests, the
 # documents they read, the site configuration, the Autoform pin, the toolchain
 # pins), a path where the build writes or fetches its outputs, the wiki
-# (blueprint/), or one of the two ledgers its checks compare with the PR's base
+# (graph/, or blueprint/ before the move: both until the pull requests made
+# before it have drained), or one of the two ledgers its checks compare with
+# the PR's base
 # commit: only a PR's build checks the wiki's moves and card retirements since
 # that base against the move ledger, and fails on a Mathlib source link that
 # disagrees with its title. The `changes` job decides, and every other PR, such
@@ -87,6 +89,7 @@ jobs:
             scripts/website/dump_mathlib_dependencies.lean
             scripts/website/check_blueprint_site.py
             scripts/graph/next_task.py
+            scripts/graph/graph_folder.py
             scripts/website/build_mathlib_pages.py
             scripts/website/mathlib_link.py
             scripts/website/mathlib_pages.css
@@ -114,6 +117,7 @@ jobs:
             scripts/graph/test_check_pages.py
             scripts/graph/regroup_folder.py
             scripts/graph/test_regroup_folder.py
+            scripts/graph/test_graph_folder.py
             website/**
             docs/mathlib-layer.md
             .github/workflows/**
@@ -151,7 +155,8 @@ jobs:
             v2-dependencies.jsonl
             v2-dependencies.jsonl.gz
             v2-modules.txt
-            # The wiki, whose pages, annotations and site inputs the build checks,
+            # The wiki, in its folder before the move to graph/ and after it, whose
+            # pages, annotations and site inputs the build checks,
             # and what only a PR's build can check, since main's runs have
             # no base commit and check Mathlib source links without failing: the
             # import map and the card move ledger (its frozen file and its
@@ -168,6 +173,7 @@ jobs:
             scripts/card-moves.d/**
             scripts/mathlib-moves.d/**
             blueprint/**
+            graph/**
         run: |
           set -euo pipefail
           if [[ "$EVENT" != pull_request && "$EVENT" != merge_group && "$GITHUB_REF" == refs/heads/main ]]; then
@@ -362,6 +368,7 @@ jobs:
           scripts.website.test_card_pages
           scripts.graph.test_check_pages
           scripts.graph.test_regroup_folder
+          scripts.graph.test_graph_folder
 
       - name: Test the Mathlib pages script
         run: >-
@@ -436,6 +443,15 @@ jobs:
         with:
           version: "0.12.1"
 
+      # The graph's folder in this checkout, from the commit it checked out: graph/ once the wiki has moved
+      # there, blueprint/ before (scripts/graph/graph_folder.py); a commit with both folders, or neither roadmap, stops
+      # the job. The steps below name the folder as GRAPH_DIR.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+
       - name: Test the wiki scripts
         run: >-
           uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
@@ -459,6 +475,7 @@ jobs:
           scripts.website.test_card_pages
           scripts.graph.test_check_pages
           scripts.graph.test_regroup_folder
+          scripts.graph.test_graph_folder
 
       # Check scripts/mathgraph-map.jsonl (docs/mathgraph-import.md#the-map): each line valid and, on a PR, the map at
       # the base commit the start of the checked-out one, unchanged, and each line appended since recording a page the
@@ -608,7 +625,7 @@ jobs:
       - name: Validate the theorem DAG and its declarations
         run: >-
           uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
-          autoform check blueprint --lean-root .
+          autoform check "$GRAPH_DIR" --lean-root .
 
       # The move ledger the site serves (docs/graph/cards.md#move-ledger), checked on
       # its own, independently of the strict card check: the site keeps the
@@ -651,7 +668,7 @@ jobs:
       - name: Render the blueprint
         run: >-
           uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
-          autoform render blueprint --output site-src --lean-root .
+          autoform render "$GRAPH_DIR" --output site-src --lean-root .
           --require-declarations --ileans .lake/build/lib/lean
 
       # The formalization tasks Autoform finds ready (docs/graph/rules.md, What the tools own), so that people and
@@ -664,7 +681,7 @@ jobs:
         run: |
           set -euo pipefail
           # The vault by name: a directory roadmap/ at the root would make `.` ambiguous.
-          uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list blueprint --json > build/work-list.json
+          uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list "$GRAPH_DIR" --json > build/work-list.json
           # Read apart, so that a failure stops the step; `--verify` and `--` keep a file named HEAD from making the
           # revision ambiguous.
           commit=$(git rev-parse --verify HEAD)
@@ -1211,6 +1228,15 @@ jobs:
         with:
           version: "0.12.1"
 
+      # The graph's folder in this checkout, from the commit it checked out: graph/ once the wiki has moved
+      # there, blueprint/ before (scripts/graph/graph_folder.py); a commit with both folders, or neither roadmap, stops
+      # the job. The steps below name the folder as GRAPH_DIR.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+
       # The check reads a card's page as the site renders it, with the site's
       # Markdown extensions.
       - name: Test the card scripts
@@ -1229,7 +1255,12 @@ jobs:
       # needs its row in a fragment the base does not have: the check reads the
       # base commit's ledger, its frozen file and its folder of fragments, and
       # its annotations. A scheduled or manual build of main has no base; its
-      # ledger was checked when it merged.
+      # ledger was checked when it merged. The base's annotations and renames
+      # are read in this checkout's graph folder, GRAPH_DIR: the base's own
+      # folder is worked out apart, as the move's base has blueprint/ where its
+      # head has graph/, and the base is read as its tree with that folder
+      # renamed (scripts/graph/graph_folder.py --as), so that the move itself
+      # is no rename and no change.
       - name: Read the move ledger and annotations the base commit published
         env:
           BASE: ${{ github.event.pull_request.base.sha || '' }}
@@ -1246,13 +1277,16 @@ jobs:
           if [[ -n "$fragments" ]]; then
             git archive "$BASE" scripts/card-moves.d | tar -x -C build/base
           fi
-          git archive "$BASE" blueprint/links | tar -x -C build/base
+          base_dir="$(python3 -I scripts/graph/graph_folder.py "$BASE")"
+          base_tree="$(python3 -I scripts/graph/graph_folder.py --as "$GRAPH_DIR" "$BASE")"
+          echo "The base commit's graph folder is $base_dir/, this checkout's $GRAPH_DIR/."
+          git archive "$base_tree" "$GRAPH_DIR/links" | tar -x -C build/base
           # Git's renames are the evidence of a move whose page had no id.
-          git -c diff.renameLimit=0 diff --name-status -M "$BASE" HEAD -- blueprint/roadmap \
+          git -c diff.renameLimit=0 diff --name-status -M "$base_tree" HEAD -- "$GRAPH_DIR/roadmap" \
             > build/base-renames.tsv
           {
             echo "BASE_LEDGER=build/base/scripts"
-            echo "BASE_LINKS=build/base/blueprint/links"
+            echo "BASE_LINKS=build/base/$GRAPH_DIR/links"
             echo "BASE_RENAMES=build/base-renames.tsv"
           } >> "$GITHUB_ENV"
 
