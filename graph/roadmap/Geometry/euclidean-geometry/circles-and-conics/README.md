@@ -2,6 +2,7 @@
 
 Configurations of circles and conics, tangency, chains of circles, lunes, and mathematical billiards in elliptic and polygonal tables.
 
+- [Inscribed angles](inscribed-angles/README.md)
 - [Casey's theorem](casey-s-theorem/README.md)
 - [Lune of Hippocrates](lune-of-hippocrates/README.md)
 - [Mathematical billiards](mathematical-billiards/README.md)
