@@ -100,5 +100,16 @@ theorem isGreatest_shared_randomness [Nonempty A] [Nonempty B] :
       Cslib.Crypto.Framework.winProb_bind_le ρ outcome (fun _ => outcome σ) le_rfl
         (fun τ _ => by simpa only [hwin, hσ, add_zero] using hmax (Set.mem_range_self τ))
 
+/-- **Two-prover one-round game value.** For finite question types and finite nonempty answer
+types, the classical value is the attained maximum of the success probabilities of pairs of
+deterministic answer functions, and also the attained maximum over distributions on such pairs
+drawn independently of the questions (Holenstein, Definition 2.2 and equation (2.5)). -/
+theorem isGreatest_successProb_and_shared_randomness [Nonempty A] [Nonempty B] :
+    IsGreatest (Set.range G.successProb) G.value ∧
+      IsGreatest (Set.range fun ρ : PMF ((X → A) × (Y → B)) =>
+        winProb (ρ.bind fun σ =>
+          G.questionLaw.map fun q => G.accept q.1 q.2 (σ.1 q.1) (σ.2 q.2))) G.value :=
+  ⟨G.isGreatest_successProb, G.isGreatest_shared_randomness⟩
+
 end TwoProverGame
 end Cslib.Complexity.PCP

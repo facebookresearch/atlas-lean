@@ -31,7 +31,7 @@ Sources: R. Arratia and M. S. Waterman, "An Erdős–Rényi law with shifts", Ad
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.ComputationalBiology.SequenceComparisonShared
+public import Domains.Biology.ComputationalBiology.SequenceComparisonShared
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Order.Lattice.Nat

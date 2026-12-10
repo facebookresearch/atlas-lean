@@ -1,0 +1,17 @@
+# Absence of dispute wheels guarantees a unique stable assignment and convergence
+
+Let $I$ be a stable paths problem: a finite simple graph with a destination $d$; at each vertex $u$ a set of permitted simple paths from $u$ to $d$, the destination permitting its trivial path; and ranks in $\mathbb{N}$, positive away from $d$, with paths through different next hops ranked differently, a higher rank being preferred. An assignment selects at each vertex a permitted path or no path; it is stable when it selects the trivial path at $d$ and, at every other vertex, a permitted one-edge extension of a neighbour's selected path of maximal rank, or no path when there is none. A dispute wheel of size $k > 0$ consists of pivots $u_i$ ($i \in \mathbb{Z}/k$), permitted spokes $Q_i$ from $u_i$ to $d$ and rims $R_i$ from $u_i$ to $u_{i+1}$ with at least one edge, such that each $R_i Q_{i+1}$ is permitted at $u_i$ and ranked at least as high as $Q_i$. In a run of the best-response dynamics with activation sets $\sigma(t)$, at each time $t$ every vertex of $\sigma(t)$ switches to a best response to the current assignment (the destination to a path, which is its trivial path; any other vertex to a permitted one-edge extension of a neighbour's current path of maximal rank, or to no path when there is none), and every other vertex keeps its path; activation is fair when every vertex is activated at arbitrarily late times. Then:
+
+1. if $I$ has no dispute wheel, it has exactly one stable assignment $\pi$, and every run of the best-response dynamics with fair activation, from any initial assignment, equals $\pi$ from some time on;
+2. if $I$ has two distinct stable assignments, it has a dispute wheel;
+3. BAD GADGET (vertices $0, \dots, 4$ with destination $0$, the edges $\{0, 1\}$, $\{0, 2\}$, $\{0, 3\}$, $\{1, 2\}$, $\{1, 3\}$, $\{2, 4\}$ and $\{3, 4\}$ of its permitted paths, and permitted paths, best first, $(1\,3\,0), (1\,0)$ at $1$; $(2\,1\,0), (2\,0)$ at $2$; $(3\,4\,2\,0), (3\,0)$ at $3$; and $(4\,2\,0), (4\,3\,0)$ at $4$) has no stable assignment and has a dispute wheel, of size $3$;
+4. DISAGREE (the triangle on $0, 1, 2$ with destination $0$ and permitted paths, best first, $(1\,2\,0), (1\,0)$ at $1$ and $(2\,1\,0), (2\,0)$ at $2$) has exactly two stable assignments and has a dispute wheel, of size $2$.
+
+## Depends on
+
+- [Stable paths problem and dispute wheels](stable-paths-problem-and-dispute-wheels.md)
+
+## Sources
+
+- Timothy G. Griffin, F. Bruce Shepherd and Gordon Wilfong, "The Stable Paths Problem and Interdomain Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243; numbering of the authors' version on F. Bruce Shepherd's homepage (https://bshepherd.ca/img/papers/ton.pdf): Section V.C, Theorem V.3, and Section V.D, Theorem V.4, for the unique stable assignment without a dispute wheel and for a dispute wheel from two distinct stable assignments; Figures 2 (d) and 3, with Section III, for BAD GADGET and DISAGREE and their stable assignments; Section V.B for BAD GADGET's dispute wheel. The convergence of best-response dynamics with fair activation is derived here: the source proves convergence (Section V.E, Theorem V.9) for its Simple Path Vector Protocol, in which vertices exchange paths through message queues.
+- Joan Feigenbaum, Michael Schapira and Scott Shenker, "Distributed Algorithmic Mechanism Design", Algorithmic Game Theory, Cambridge University Press, 2007.

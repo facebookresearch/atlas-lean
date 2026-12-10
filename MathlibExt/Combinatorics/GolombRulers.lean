@@ -11,7 +11,7 @@ Portions of this file are adapted from:
 
 `SqueezeBench/Problems/Golomb/Def.lean` and `SqueezeBench/Problems/Golomb/README.md`
 (leansolving/SqueezeBench, commit e2e19eef093a77882da57f348def029533ec2d5e).
-Copyright the SqueezeBench contributors.
+The source files and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 SqueezeBench ships no NOTICE file.

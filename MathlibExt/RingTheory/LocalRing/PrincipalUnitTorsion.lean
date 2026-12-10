@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -55,14 +55,15 @@ private theorem geomSum_sub_natCast_mem_maximalIdeal {A : Type u}
   rw [heq]
   exact sum_mem fun i _ => hpow i
 
-/-- Tame torsion vanishes in principal units: if `u ≡ 1` modulo the
-maximal ideal of a local ring, `n` is a unit, and `u ^ n = 1`, then
-`u = 1`. The cofactor `1 + u + … + u ^ (n-1)` is congruent to the unit
-`n`, hence a unit, and it annihilates `u - 1`. -/
+/-- **Principal units have no torsion of invertible order.** Let `A` be a commutative local ring,
+let `u ∈ A` with `u - 1` in the maximal ideal, and let `n` be a natural number whose image in `A` is
+a unit. If `u ^ n = 1`, then `u = 1`. -/
 public theorem eq_one_of_pow_eq_one_of_sub_one_mem_maximalIdeal
     {A : Type u} [CommRing A] [IsLocalRing A] {u : A}
     (hu : u - 1 ∈ maximalIdeal A) {n : ℕ} (hn : IsUnit (n : A))
     (hun : u ^ n = 1) : u = 1 := by
+  -- The cofactor `1 + u + … + u ^ (n-1)` is congruent to the unit `n`, hence a unit, and it
+  -- annihilates `u - 1`.
   have hfact : (u - 1) * (∑ i ∈ Finset.range n, u ^ i) = 0 := by
     rw [mul_comm, geom_sum_mul, hun, sub_self]
   have hcof : IsUnit (∑ i ∈ Finset.range n, u ^ i) := by
