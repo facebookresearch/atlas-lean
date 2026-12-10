@@ -16329,6 +16329,7 @@
   "Domains/Biology/StatisticalGenetics/GenotypeDependentTraitVariance": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "Domains/Biology/StatisticalGenetics/GoodTuring": {"to": "Probability/statistical-estimation", "title": "Capture–recapture and species richness"},
   "Domains/Biology/StatisticalGenetics/GrailWeightedConnection": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "Domains/Biology/StatisticalGenetics/HaploidDosageState": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Lander–Green multipoint pedigree likelihood"},
   "Domains/Biology/StatisticalGenetics/HendersonInverseEqLdl": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "Domains/Biology/StatisticalGenetics/HendersonInverseInvEqSum": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "Domains/Biology/StatisticalGenetics/Kinship": {"to": "Biology/quantitative-genetics", "title": "Pedigree kinship and inbreeding"},
