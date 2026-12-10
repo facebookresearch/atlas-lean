@@ -197,8 +197,7 @@ lemma mapsTo_molalityToMolarity {ρ M : ℝ} (hρ : 0 < ρ) (hM : 0 < M) :
     Set.MapsTo (molalityToMolarity ρ M) {b | 0 ≤ b} {c | 0 ≤ c ∧ c < ρ / M} := by
   intro b hb
   simp only [Set.mem_ofPred_eq] at hb ⊢
-  have h1pos : (0 : ℝ) < 1 + b * M :=
-    lt_of_lt_of_le zero_lt_one (le_add_of_nonneg_right (mul_nonneg hb hM.le))
+  have h1pos : (0 : ℝ) < 1 + b * M := by positivity
   refine ⟨div_nonneg (mul_nonneg hb hρ.le) h1pos.le, ?_⟩
   unfold molalityToMolarity
   rw [lt_div_iff₀ hM, div_mul_eq_mul_div, div_lt_iff₀ h1pos]
@@ -213,9 +212,7 @@ lemma molalityToMolarity_molarityToMolality {ρ M c : ℝ} (hM : 0 < M)
   have hdenom : 0 < ρ - c * M := (conversion_denom_pos_iff hM).mpr hc
   have hdenom' : ρ - c * M ≠ 0 := hdenom.ne'
   have hb : 0 ≤ c / (ρ - c * M) := mapsTo_molarityToMolality hM ⟨hc₀, hc⟩
-  have h1 : (1 : ℝ) + c / (ρ - c * M) * M ≠ 0 :=
-    (lt_of_lt_of_le zero_lt_one
-      (le_add_of_nonneg_right (mul_nonneg hb hM.le))).ne'
+  have h1 : (1 : ℝ) + c / (ρ - c * M) * M ≠ 0 := by positivity
   simp only [molalityToMolarity, molarityToMolality]
   field_simp
   ring
@@ -227,9 +224,7 @@ and positive `ρ` and `M`. The converted molarity lies in the physical domain
 lemma molarityToMolality_molalityToMolarity {ρ M b : ℝ} (hρ : 0 < ρ) (hM : 0 < M)
     (hb : 0 ≤ b) :
     molarityToMolality ρ M (molalityToMolarity ρ M b) = b := by
-  have h1pos : (0 : ℝ) < 1 + b * M :=
-    lt_of_lt_of_le zero_lt_one (le_add_of_nonneg_right (mul_nonneg hb hM.le))
-  have h1 : (1 : ℝ) + b * M ≠ 0 := h1pos.ne'
+  have h1 : (1 : ℝ) + b * M ≠ 0 := by positivity
   have hc : b * ρ / (1 + b * M) < ρ / M := (mapsTo_molalityToMolarity hρ hM hb).2
   have hdenom : 0 < ρ - b * ρ / (1 + b * M) * M :=
     (conversion_denom_pos_iff hM).mpr hc
@@ -238,56 +233,45 @@ lemma molarityToMolality_molalityToMolarity {ρ M b : ℝ} (hρ : 0 < ρ) (hM : 
   field_simp
   ring
 
+/-- `molalityToMolarity` is a left inverse of `molarityToMolality` on the physical domain
+`0 ≤ c ∧ c < ρ / M`, for `M > 0`. -/
+private lemma leftInvOn_molarityToMolality {ρ M : ℝ} (hM : 0 < M) :
+    Set.LeftInvOn (molalityToMolarity ρ M) (molarityToMolality ρ M) {c | 0 ≤ c ∧ c < ρ / M} :=
+  fun _ hc => molalityToMolarity_molarityToMolality hM hc.1 hc.2
+
 /-- Molarity-to-molality is injective on the physical domain `0 ≤ c ∧ c < ρ / M`, for
 `M > 0`. -/
 lemma injOn_molarityToMolality {ρ M : ℝ} (hM : 0 < M) :
-    Set.InjOn (molarityToMolality ρ M) {c | 0 ≤ c ∧ c < ρ / M} := by
-  intro c₁ hc₁ c₂ hc₂ h
-  simp only [Set.mem_ofPred_eq] at hc₁ hc₂
-  have e₁ := molalityToMolarity_molarityToMolality hM hc₁.1 hc₁.2
-  have e₂ := molalityToMolarity_molarityToMolality hM hc₂.1 hc₂.2
-  rw [h] at e₁
-  rw [e₂] at e₁
-  exact e₁.symm
+    Set.InjOn (molarityToMolality ρ M) {c | 0 ≤ c ∧ c < ρ / M} :=
+  (leftInvOn_molarityToMolality hM).injOn
+
+/-- For positive `ρ` and `M`, converting molarity to molality and back returns `c` when
+`0 ≤ c ∧ c < ρ / M`, and converting molality to molarity and back returns `b` when `0 ≤ b`. -/
+private lemma invOn_molarityToMolality {ρ M : ℝ} (hρ : 0 < ρ) (hM : 0 < M) :
+    Set.InvOn (molalityToMolarity ρ M) (molarityToMolality ρ M)
+      {c | 0 ≤ c ∧ c < ρ / M} {b | 0 ≤ b} :=
+  ⟨leftInvOn_molarityToMolality hM, fun _ hb => molarityToMolality_molalityToMolarity hρ hM hb⟩
 
 /-- Molality-to-molarity is injective on `b ≥ 0`, for positive `ρ` and `M`. -/
 lemma injOn_molalityToMolarity {ρ M : ℝ} (hρ : 0 < ρ) (hM : 0 < M) :
-    Set.InjOn (molalityToMolarity ρ M) {b | 0 ≤ b} := by
-  intro b₁ hb₁ b₂ hb₂ h
-  simp only [Set.mem_ofPred_eq] at hb₁ hb₂
-  have e₁ := molarityToMolality_molalityToMolarity hρ hM hb₁
-  have e₂ := molarityToMolality_molalityToMolarity hρ hM hb₂
-  rw [h] at e₁
-  rw [e₂] at e₁
-  exact e₁.symm
+    Set.InjOn (molalityToMolarity ρ M) {b | 0 ≤ b} :=
+  (invOn_molarityToMolality hρ hM).2.injOn
 
 /-- **The conversion bijection**: for positive `ρ` and `M`, molarity-to-molality is a bijection
 from the physical molarity domain `0 ≤ c ∧ c < ρ / M` onto the molalities `b ≥ 0`, with inverse
 `molalityToMolarity`. -/
 lemma bijOn_molarityToMolality {ρ M : ℝ} (hρ : 0 < ρ) (hM : 0 < M) :
-    Set.BijOn (molarityToMolality ρ M) {c | 0 ≤ c ∧ c < ρ / M} {b | 0 ≤ b} := by
-  refine Set.InvOn.bijOn ⟨?_, ?_⟩ (mapsTo_molarityToMolality hM)
+    Set.BijOn (molarityToMolality ρ M) {c | 0 ≤ c ∧ c < ρ / M} {b | 0 ≤ b} :=
+  (invOn_molarityToMolality hρ hM).bijOn (mapsTo_molarityToMolality hM)
     (mapsTo_molalityToMolarity hρ hM)
-  · intro c hc
-    simp only [Set.mem_ofPred_eq] at hc
-    exact molalityToMolarity_molarityToMolality hM hc.1 hc.2
-  · intro b hb
-    simp only [Set.mem_ofPred_eq] at hb
-    exact molarityToMolality_molalityToMolarity hρ hM hb
 
 /-- The inverse direction of the conversion bijection: for positive `ρ` and `M`,
 molality-to-molarity is a bijection from `b ≥ 0` onto the physical molarity domain
 `0 ≤ c ∧ c < ρ / M`. -/
 lemma bijOn_molalityToMolarity {ρ M : ℝ} (hρ : 0 < ρ) (hM : 0 < M) :
-    Set.BijOn (molalityToMolarity ρ M) {b | 0 ≤ b} {c | 0 ≤ c ∧ c < ρ / M} := by
-  refine Set.InvOn.bijOn ⟨?_, ?_⟩ (mapsTo_molalityToMolarity hρ hM)
+    Set.BijOn (molalityToMolarity ρ M) {b | 0 ≤ b} {c | 0 ≤ c ∧ c < ρ / M} :=
+  (invOn_molarityToMolality hρ hM).symm.bijOn (mapsTo_molalityToMolarity hρ hM)
     (mapsTo_molarityToMolality hM)
-  · intro b hb
-    simp only [Set.mem_ofPred_eq] at hb
-    exact molarityToMolality_molalityToMolarity hρ hM hb
-  · intro c hc
-    simp only [Set.mem_ofPred_eq] at hc
-    exact molalityToMolarity_molarityToMolality hM hc.1 hc.2
 
 /-- At the boundary `c = ρ / M` the conversion denominator vanishes, for `M ≠ 0`. -/
 lemma boundary_denom_eq_zero {ρ M : ℝ} (hM : M ≠ 0) : ρ - ρ / M * M = 0 := by
