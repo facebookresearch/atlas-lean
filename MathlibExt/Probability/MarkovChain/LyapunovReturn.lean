@@ -137,22 +137,24 @@ private lemma lintegral_ofReal_le {V : S → ℝ} (hV0 : ∀ x, 0 ≤ V x) {δ :
   exact ENNReal.ofReal_le_ofReal hdrift.2
 
 omit [IsMarkovKernel κ] in
-/-- **Mean entrance time under a drift condition.** Let `κ` be a kernel on `S`, let
-`A ⊆ S` be measurable, and let `V : S → ℝ` be nonnegative and measurable with
-`∫ V d(κ x) ≤ V x - δ` (and `V` integrable against `κ x`) for every `x ∉ A`, where `δ > 0`. Then
-for `x ∉ A` and every `n`,
+/-- **Mean entrance time under a drift condition.** Let $\kappa$ be a kernel on $S$, let
+$A \subseteq S$ be measurable, and let $V : S \to \mathbb R$ be nonnegative and measurable with
+$\int V \, d\kappa(x) \le V(x) - \delta$ (and $V$ integrable against $\kappa(x)$) for every
+$x \notin A$, where $\delta > 0$. Then for $x \notin A$ and every $n$,
 
-`∑_{k < n} ((κ.restrict hA.compl) ^ k) x univ ≤ V x / δ`.
+$$\sum_{k < n} \kappa_{A^c}^k(x, S) \le V(x) / \delta,$$
 
-When `κ` is a Markov kernel, the `k`-th term is the probability that the chain started at `x`
-stays outside `A` at times `1, …, k`, so the left side is `E_x[min(τ_A, n)]` for the entrance
-time `τ_A` into `A`.
+where $\kappa_{A^c}$ is `κ.restrict hA.compl`, the kernel $\kappa$ restricted to $A^c$.
+
+When $\kappa$ is a Markov kernel, the term of index $k$ is the probability that the chain started
+at $x$ stays outside $A$ at times $1, \dots, k$, so the left side is $\mathbb E_x[\min(\tau_A, n)]$
+for the entrance time $\tau_A$ into $A$.
 
 Source: S. Meyn, *Representations and Foster–Lyapunov criteria for stability*, lecture notes,
 ECE 555, University of Florida (Fall 2008), Theorem 3.2 (Comparison Theorem), p. 14, which is
 stated there for chains on a countable state space and any stopping time; this is its case
-`f = δ` and `g = 0` outside `A`, with the stopping time `min(τ_A, n)`. Derived here: the
-statement for a kernel on a measurable space, and its proof by induction on `n`. -/
+$f = \delta$ and $g = 0$ outside $A$, with the stopping time $\min(\tau_A, n)$. Derived here: the
+statement for a kernel on a measurable space, and its proof by induction on $n$. -/
 theorem sum_pow_restrict_compl_apply_univ_le (hA : MeasurableSet A) {V : S → ℝ}
     (hV0 : ∀ x, 0 ≤ V x) (hVm : Measurable V) {δ : ℝ} (hδ : 0 < δ)
     (hdrift : ∀ x ∉ A, Integrable V (κ x) ∧ ∫ y, V y ∂(κ x) ≤ V x - δ) (n : ℕ) {x : S}
@@ -219,14 +221,15 @@ private lemma step_bound (hA : MeasurableSet A) {c : ℝ≥0∞} {m : ℕ}
         add_le_add (setLIntegral_mono hmeas fun y hy => hc y hy)
           (setLIntegral_mono hmeas fun y hy => hout y hy)
 
-/-- **A first-passage bound.** Let `κ` be a Markov kernel on `S` and let `A ⊆ S` be measurable.
-If the chain started anywhere in `A` is in `A` at each time `j ≤ m` with probability at least
-`c`, then the chain started at `x ∉ A` is in `A` at time `m` with probability at least
-`c (1 - P_x(τ_A > m))`, where `P_x(τ_A > m) = ((κ.restrict hA.compl) ^ m) x univ` is the
-probability of staying outside `A` at times `1, …, m`.
+/-- **A first-passage bound.** Let $\kappa$ be a Markov kernel on $S$ and let $A \subseteq S$ be
+measurable. If the chain started anywhere in $A$ is in $A$ at each time $j \le m$ with
+probability at least $c$, then the chain started at $x \notin A$ is in $A$ at time $m$ with
+probability at least $c (1 - P_x(\tau_A > m))$, where $P_x(\tau_A > m) = \kappa_{A^c}^m(x, S)$,
+with $\kappa_{A^c}$ the kernel `κ.restrict hA.compl`, is the probability of staying outside $A$
+at times $1, \dots, m$.
 
-Source: derived here, by the first-passage decomposition at the entrance time into `A`, written
-as an induction on `m`. -/
+Source: derived here, by the first-passage decomposition at the entrance time into $A$, written
+as an induction on $m$. -/
 theorem mul_one_sub_pow_restrict_compl_le_pow_apply (hA : MeasurableSet A) {c : ℝ≥0∞} {m : ℕ}
     (hc : ∀ j ≤ m, ∀ u ∈ A, c ≤ (κ ^ j) u A) {x : S} (hx : x ∉ A) :
     c * (1 - ((κ.restrict hA.compl) ^ m) x Set.univ) ≤ (κ ^ m) x A := by
@@ -257,16 +260,16 @@ private lemma exp_neg_div_le_one_sub {q y : ℝ} (hq : 0 < q) (hy0 : 0 ≤ y) (h
   calc Real.exp (-y / q) ≤ Real.exp (Real.log (1 - y)) := Real.exp_le_exp.2 (h2.trans hlog)
     _ = 1 - y := Real.exp_log h1
 
-/-- **Uniform returns under a drift condition.** Let `κ` be a Markov kernel on `S`, let
-`A ⊆ S` be measurable, and let `V : S → ℝ` be nonnegative and measurable with
-`∫ V d(κ x) ≤ V x - δ` (and `V` integrable against `κ x`) for every `x ∉ A`, where `δ > 0`.
-Suppose that one step from any `u ∈ A` lands in `A` with probability at least `q`, with
-`0 < q ≤ 1`, and almost surely lands in `A` or in a finite set `B` disjoint from `A`. Then for
-every time `n` and every `u ∈ A`,
+/-- **Uniform returns under a drift condition.** Let $\kappa$ be a Markov kernel on $S$, let
+$A \subseteq S$ be measurable, and let $V : S \to \mathbb R$ be nonnegative and measurable with
+$\int V \, d\kappa(x) \le V(x) - \delta$ (and $V$ integrable against $\kappa(x)$) for every
+$x \notin A$, where $\delta > 0$. Suppose that one step from any $u \in A$ lands in $A$ with
+probability at least $q$, with $0 < q \le 1$, and almost surely lands in $A$ or in a finite set
+$B$ disjoint from $A$. Then for every time $n$ and every $u \in A$,
 
-`exp(-((1 - q) / q) ∑_{y ∈ B} V y / δ) ≤ (κ ^ n) u A`,
+$$\exp\Bigl(-\frac{1 - q}{q} \sum_{y \in B} \frac{V(y)}{\delta}\Bigr) \le \kappa^n(u, A),$$
 
-so the chain started in `A` is in `A` at every time with probability bounded below uniformly.
+so the chain started in $A$ is in $A$ at every time with probability bounded below uniformly.
 
 Source: derived here. The bound is proved without a renewal theorem, from the mean entrance-time
 bound `sum_pow_restrict_compl_apply_univ_le` and the first-passage bound
@@ -363,18 +366,19 @@ theorem ofReal_exp_le_pow_apply (hA : MeasurableSet A) {V : S → ℝ} (hV0 : �
           exact exp_neg_div_le_one_sub hq0 (by nlinarith [hρ0 k]) (by nlinarith [hρ1 k])
   exact (ENNReal.ofReal_le_ofReal hexp).trans (hmain n u hu)
 
-/-- **Entering a set from outside under a drift condition.** Let `κ` be a Markov kernel on `S`,
-let `A ⊆ S` be measurable, and let `V : S → ℝ` be nonnegative with `∫ V d(κ x) ≤ V x - δ` (and
-`V` integrable against `κ x`) for every `x ∉ A`, where `δ > 0`, and with `V x > L` for every
-`x ∉ A`, where `L > 0`. If the chain started anywhere in `A` is in `A`
-at every time with probability at least `ε ≥ 0`, then for `x ∉ A` and every `n`,
+/-- **Entering a set from outside under a drift condition.** Let $\kappa$ be a Markov kernel on
+$S$, let $A \subseteq S$ be measurable, and let $V : S \to \mathbb R$ be nonnegative with
+$\int V \, d\kappa(x) \le V(x) - \delta$ (and $V$ integrable against $\kappa(x)$) for every
+$x \notin A$, where $\delta > 0$, and with $V(x) > L$ for every $x \notin A$, where $L > 0$. If
+the chain started anywhere in $A$ is in $A$ at every time with probability at least
+$\varepsilon \ge 0$, then for $x \notin A$ and every $n$,
 
-`ε (1 - V x / (L + n δ)) ≤ P_x(S_n ∈ A) = (κ ^ n) x A`.
+$$\varepsilon \Bigl(1 - \frac{V(x)}{L + n \delta}\Bigr) \le P_x(S_n \in A) = \kappa^n(x, A).$$
 
-Source: derived here, by induction on `n`. The bound has the form of the second part of Lemma 2
+Source: derived here, by induction on $n$. The bound has the form of the second part of Lemma 2
 of S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014) 2249–2291,
-PMC4153982, which is stated there for their genome-size chain, with `V = log` and
-`A = {s ≤ s̃}`. -/
+PMC4153982, which is stated there for their genome-size chain, with $V = \log$ and
+$A = \{s \le \tilde s\}$. -/
 theorem mul_one_sub_div_le_pow_apply (hA : MeasurableSet A) {V : S → ℝ} (hV0 : ∀ x, 0 ≤ V x)
     {δ : ℝ} (hδ : 0 < δ)
     (hdrift : ∀ x ∉ A, Integrable V (κ x) ∧ ∫ y, V y ∂(κ x) ≤ V x - δ) {ε : ℝ} (hε0 : 0 ≤ ε)
