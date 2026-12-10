@@ -23,10 +23,10 @@ In the ACE model the phenotype of a member $j$ of a family is $y_j = a A_j + c C
 $A_j$ is the additive genetic value, $C$ the environment shared by the family, $E_j$ the
 nonshared environment, measurement error included, all standard normal, and the genetic values,
 the shared environment and the nonshared environments are mutually independent. The genetic
-values of two members have correlation $\rho$: $1$ for monozygotic twins and $\frac12$ for
-dizygotic twins and full siblings. This module defines the model for a pair of relatives
-(`IsACEModel`), computes the variances and the correlation of the phenotypes, and identifies
-$a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic pairs.
+values of two members have correlation $\rho$: $1$ for monozygotic twins and, under random
+mating, $\frac12$ for dizygotic twins and full siblings. This module defines the model for a pair
+of relatives (`IsACEModel`), computes the variances and the correlation of the phenotypes, and
+identifies $a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic pairs.
 
 ## Main definitions
 
@@ -36,11 +36,12 @@ $a^2$, $c^2$ and $e^2$ from the correlations of monozygotic and dizygotic pairs.
 
 ## Main results
 
-* `variance_covariance`: $\operatorname{Var}(a A_1) = a^2$, $\operatorname{Var}(c C) = c^2$,
-  $\operatorname{Var}(e E_1) = e^2$, $\operatorname{Var} y_1 = \operatorname{Var} y_2 =
-  a^2 + c^2 + e^2$, $\operatorname{Cov}(y_1, y_2) = \rho a^2 + c^2$, and the correlation of
-  $y_1$ and $y_2$ is $(\rho a^2 + c^2)/(a^2 + c^2 + e^2)$.
-* `identification`: for a monozygotic and a dizygotic pair with the same coefficients and
+* `aceModel_variance_covariance`: $\operatorname{Var}(a A_1) = a^2$,
+  $\operatorname{Var}(c C) = c^2$, $\operatorname{Var}(e E_1) = e^2$,
+  $\operatorname{Var} y_1 = \operatorname{Var} y_2 = a^2 + c^2 + e^2$,
+  $\operatorname{Cov}(y_1, y_2) = \rho a^2 + c^2$, and the correlation of $y_1$ and $y_2$ is
+  $(\rho a^2 + c^2)/(a^2 + c^2 + e^2)$.
+* `aceModel_identification`: for a monozygotic and a dizygotic pair with the same coefficients and
   $a^2 + c^2 + e^2 = 1$, the correlations are $r_{MZ} = a^2 + c^2$ and
   $r_{DZ} = \frac12 a^2 + c^2$, so $a^2 = 2 (r_{MZ} - r_{DZ})$, $c^2 = 2 r_{DZ} - r_{MZ}$ and
   $e^2 = 1 - r_{MZ}$; the heritability $\operatorname{Var}(a A_1)/\operatorname{Var} y_1$ is
@@ -91,8 +92,8 @@ The pair follows the ACE model with genetic correlation $\rho$ and path coeffici
 and $e$ if:
 
 * $A_1$, $A_2$, $C$, $E_1$ and $E_2$ are standard normal;
-* the covariance of $A_1$ and $A_2$ is $\rho$ ($1$ for monozygotic twins, $\frac12$ for dizygotic
-  twins and full siblings);
+* the covariance of $A_1$ and $A_2$ is $\rho$ ($1$ for monozygotic twins and, under random mating,
+  $\frac12$ for dizygotic twins and full siblings);
 * the genetic values $(A_1, A_2)$, the shared environment $C$ and the nonshared environments
   $(E_1, E_2)$ are mutually independent: $(A_1, A_2)$ is independent of $(C, E_1, E_2)$, and $C$
   is independent of $(E_1, E_2)$; and $E_1$ and $E_2$ are independent;
@@ -196,14 +197,14 @@ independent, and the phenotypes are $y_j = a A_j + c C + e E_j$. Then
   that both sides are $0$ when $a = c = e = 0$.
 
 For a monozygotic pair, $\rho = 1$, the correlation is $(a^2 + c^2)/(a^2 + c^2 + e^2)$, and for a
-dizygotic pair or full siblings, $\rho = \frac12$, it is
+dizygotic pair or full siblings under random mating, $\rho = \frac12$, it is
 $(\frac12 a^2 + c^2)/(a^2 + c^2 + e^2)$; for a phenotype of variance $1$, $a^2 + c^2 + e^2 = 1$,
 these are $a^2 + c^2$ and $\frac12 a^2 + c^2$.
 
 Source: L. Rietschel et al., Scientific Reports 7 (2017), 15351, Methods, "Twin correlations,
 heritability of HCC, and shared covariance with psychological variables", for the model; the
 variances and the correlation are derived here. -/
-theorem variance_covariance (hM : IsACEModel P ρ a c e A₁ A₂ C E₁ E₂ y₁ y₂) :
+theorem aceModel_variance_covariance (hM : IsACEModel P ρ a c e A₁ A₂ C E₁ E₂ y₁ y₂) :
     Var[fun ω => a * A₁ ω; P] = a ^ 2 ∧ Var[fun ω => c * C ω; P] = c ^ 2 ∧
       Var[fun ω => e * E₁ ω; P] = e ^ 2 ∧
       Var[y₁; P] = a ^ 2 + c ^ 2 + e ^ 2 ∧ Var[y₂; P] = a ^ 2 + c ^ 2 + e ^ 2 ∧
@@ -267,9 +268,9 @@ theorem variance_covariance (hM : IsACEModel P ρ a c e A₁ A₂ C E₁ E₂ y�
 
 /-- **Identification of the ACE model from twin correlations.** Let a monozygotic pair and a
 dizygotic pair (or full siblings) follow the ACE model (`IsACEModel`) with the same real path
-coefficients $a$, $c$ and $e$ and with genetic correlations $1$ and $\frac12$, possibly on
-different probability spaces, and let the phenotypic variance be $1$: $a^2 + c^2 + e^2 = 1$. Let
-$r_{MZ}$ and $r_{DZ}$ be the correlations
+coefficients $a$, $c$ and $e$ and with genetic correlations $1$ and $\frac12$ (the latter under
+random mating), possibly on different probability spaces, and let the phenotypic variance be
+$1$: $a^2 + c^2 + e^2 = 1$. Let $r_{MZ}$ and $r_{DZ}$ be the correlations
 $\operatorname{Cov}(y_1, y_2)/\sqrt{\operatorname{Var} y_1 \operatorname{Var} y_2}$ of the
 phenotypes of the monozygotic and of the dizygotic pair. Then
 
@@ -283,7 +284,7 @@ phenotypes of the monozygotic and of the dizygotic pair. Then
 Source: L. Rietschel et al., Scientific Reports 7 (2017), 15351, Methods, "Twin correlations,
 heritability of HCC, and shared covariance with psychological variables", for the model and its
 AE submodel; the identification and the cone are derived here. -/
-theorem identification {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'}
+theorem aceModel_identification {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'}
     {A₁' A₂' C' E₁' E₂' y₁' y₂' : Ω' → ℝ}
     (hMZ : IsACEModel P 1 a c e A₁ A₂ C E₁ E₂ y₁ y₂)
     (hDZ : IsACEModel Q (1 / 2) a c e A₁' A₂' C' E₁' E₂' y₁' y₂')
@@ -296,8 +297,8 @@ theorem identification {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'}
       Var[fun ω => a * A₁' ω; Q] / Var[y₁'; Q] = a ^ 2 ∧
       rMZ / 2 ≤ rDZ ∧ rDZ ≤ rMZ ∧ rMZ ≤ 1 ∧ (c = 0 → a ^ 2 = rMZ) := by
   intro rMZ rDZ
-  obtain ⟨vaP, -, -, vyP, -, -, rP⟩ := variance_covariance hMZ
-  obtain ⟨vaQ, -, -, vyQ, -, -, rQ⟩ := variance_covariance hDZ
+  obtain ⟨vaP, -, -, vyP, -, -, rP⟩ := aceModel_variance_covariance hMZ
+  obtain ⟨vaQ, -, -, vyQ, -, -, rQ⟩ := aceModel_variance_covariance hDZ
   have hMZ' : rMZ = a ^ 2 + c ^ 2 := by
     change cov[y₁, y₂; P] / Real.sqrt (Var[y₁; P] * Var[y₂; P]) = _
     rw [rP, h1, one_mul, div_one]

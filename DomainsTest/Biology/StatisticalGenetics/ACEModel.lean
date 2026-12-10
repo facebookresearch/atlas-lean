@@ -158,7 +158,7 @@ example (a c e : ℝ) :
     Var[fun ω : Fin 4 → ℝ => a * ω 0 + c * ω 1 + e * ω 2; stdNormal 4] = a ^ 2 + c ^ 2 + e ^ 2 ∧
       cov[fun ω : Fin 4 → ℝ => a * ω 0 + c * ω 1 + e * ω 2,
         fun ω => a * ω 0 + c * ω 1 + e * ω 3; stdNormal 4] = a ^ 2 + c ^ 2 := by
-  obtain ⟨-, -, -, h, -, hc, -⟩ := variance_covariance (isACEModel_mz a c e)
+  obtain ⟨-, -, -, h, -, hc, -⟩ := aceModel_variance_covariance (isACEModel_mz a c e)
   exact ⟨h, by rw [hc, one_mul]⟩
 
 /-- With $a^2 = \frac12$ and $c^2 = e^2 = \frac14$, the witnesses have $r_{MZ} = \frac34$ and
@@ -181,7 +181,8 @@ example :
     rw [ha]
     norm_num
   obtain ⟨hMZ, hDZ, hA, hC, hE, -⟩ :=
-    identification (isACEModel_mz a (1 / 2) (1 / 2)) (isACEModel_dz a (1 / 2) (1 / 2)) h1
+    aceModel_identification (isACEModel_mz a (1 / 2) (1 / 2)) (isACEModel_dz a (1 / 2) (1 / 2))
+      h1
   refine ⟨?_, ?_⟩
   · rw [hMZ, ha]
     norm_num
