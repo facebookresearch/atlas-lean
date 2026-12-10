@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Combinatorics.SetFamily.KahnKalai.Numerics
 public import MathlibExt.Combinatorics.SetFamily.KahnKalai.Weight
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.Order.Ring.Pow
@@ -34,16 +35,6 @@ open Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- Bernoulli-type bound: $L q (1 - q)^L \le 1 - (1 - q)^L$ for $q \in [0, 1]$. -/
-private lemma natCast_mul_mul_one_sub_pow_le (L : ℕ) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
-    (L : ℝ) * q * (1 - q) ^ L ≤ 1 - (1 - q) ^ L := by
-  have h1 : 1 + (L : ℝ) * q ≤ (1 + q) ^ L := one_add_mul_le_pow (by linarith) L
-  have h2 : (1 - q) ^ L * (1 + q) ^ L ≤ 1 := by
-    rw [← mul_pow]
-    exact pow_le_one₀ (by nlinarith) (by nlinarith)
-  have h3 : 0 ≤ (1 - q) ^ L := pow_nonneg (by linarith) L
-  nlinarith [mul_le_mul_of_nonneg_left h1 h3]
-
 /-- Removing `S ⊆ Z` from `Z` trades `|S|` factors `p` for `|S|` factors `1 - p`. -/
 private lemma pow_card_mul_bweight_sdiff (p : ℝ) {S Z : Finset X} (hSZ : S ⊆ Z) :
     p ^ S.card * bweight p (Z \ S) = (1 - p) ^ S.card * bweight p Z := by
@@ -67,7 +58,7 @@ private lemma bweight_sdiff_mul_pow_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 :
   have hpos : 0 < p := by linarith
   have h1p : 1 - p = (1 - q) ^ L := by rw [hp]; ring
   have hkey : (1 - p) * q ≤ p * (1 / L) := by
-    have := natCast_mul_mul_one_sub_pow_le L hq0.le hq1.le
+    have := mul_mul_one_sub_pow_le hq0.le hq1.le L
     rw [h1p, mul_one_div, le_div_iff₀ hLpos]
     linarith
   have hw := pow_card_mul_bweight_sdiff p hSZ
@@ -109,7 +100,8 @@ private lemma sum_powerset_filter_le (L : ℕ) {ℓ m : ℕ} {T : Finset X} (hT 
         sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (by omega))
           fun j _ _ => mul_nonneg (Nat.cast_nonneg _) (hf0 j)
 
-/-- **The `q`-cost lemma** (Park–Vondrák, Lemma 1). Let $L \ge 1$ be a natural number,
+/-- **The `q`-cost lemma** (Park–Vondrák, Lemma 1, for a single sampling probability
+and a natural number $L$; any $m$). Let $L \ge 1$ be a natural number,
 $q \in (0, 1)$, $p = 1 - (1 - q)^L$, and let every member of $H$ have at most $\ell$ elements.
 Then
 $$\sum_W w_p(W)\, c_q(\mathcal L_m(H, W)) \le
