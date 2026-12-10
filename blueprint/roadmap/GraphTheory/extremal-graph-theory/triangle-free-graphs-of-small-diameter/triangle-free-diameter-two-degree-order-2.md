@@ -1,9 +1,9 @@
-# Triangle-free graphs of diameter two have least maximum degree of order $\sqrt n$
+# Erdős Problem 133, first question, as a statement
 
-There are real numbers $c, C > 0$ such that for all sufficiently large $n$: every triangle-free simple graph on $\{0, \dots, n-1\}$ in which any two distinct vertices are adjacent or have a common neighbour (diameter at most $2$) has a vertex of degree at least $c\sqrt{n}$, and some such graph has all degrees at most $C\sqrt{n}$. That is, the proposition [Erdős Problem 133, first question (order of the least maximum degree)](triangle-free-diameter-two-degree-order.md) holds.
+There exist `c, C > 0` such that for
+every sufficiently large order `n`, every triangle-free graph on `n` vertices of diameter at most
+two has a vertex of degree at least `c * √n`, and some such graph has all degrees at most `C * √n`.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #133, https://www.erdosproblems.com/133.
-- D. Hanson and K. Seyffarth, k-saturated graphs of prescribed maximum degree, Congr. Numer. (1984), 169–182.
-- Z. Füredi and Á. Seress, Maximal triangle-free graphs with restrictions on the degrees, J. Graph Theory 18 (1994), 11–24.
+- T. F. Bloom, *Erdős Problems*, Problem #133, first question, https://www.erdosproblems.com/133, following Erdős's 1997 paper. Bloom records the Moore bound `n ≤ d ^ 2 + 1` for maximum degree `d`, which gives `f(n) ≥ (1 - o(1)) * √n`, where `f(n)` is the least maximum degree of a triangle-free graph on `n` vertices with diameter `2`, and attributes sharper upper estimates to Hanson–Seyffarth (`√2 + o(1)` times `√n`) and Füredi–Seress (`2 / √3 + o(1)` times `√n`).

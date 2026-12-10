@@ -207,6 +207,13 @@ private lemma summable_integral_abs_pow (hb : 0 < b)
         field_simp
         ring
 
+/-- If `X ^ m` is integrable with integral `0` for an even `m ≠ 0`, then `X = 0` a.e. -/
+private lemma ae_eq_zero_of_integral_pow_eq_zero {m : ℕ} (hm : Even m) (hm0 : m ≠ 0)
+    (hint : Integrable (fun ω ↦ X ω ^ m) μ) (h : ∫ ω, X ω ^ m ∂μ = 0) : ∀ᵐ ω ∂μ, X ω = 0 := by
+  have h0 := (integral_eq_zero_iff_of_nonneg (fun ω ↦ hm.pow_nonneg (X ω)) hint).mp h
+  filter_upwards [h0] with ω hω
+  exact (pow_eq_zero_iff hm0).mp hω
+
 end Moments
 
 /-- **Bernstein's moment generating function bound** (Wainwright, *High-Dimensional Statistics*,
@@ -232,10 +239,8 @@ public theorem mgf_le_of_bernsteinCondition {Ω : Type*} {mΩ : MeasurableSpace 
       have h := hbern 4 (by norm_num)
       norm_num at h
       exact h
-    have hX0 : ∀ᵐ ω ∂μ, X ω = 0 := by
-      have h := (integral_eq_zero_iff_of_nonneg (fun ω ↦ by positivity) (hint 4)).mp h4
-      filter_upwards [h] with ω hω
-      simpa using hω
+    have hX0 : ∀ᵐ ω ∂μ, X ω = 0 :=
+      ae_eq_zero_of_integral_pow_eq_zero ⟨2, rfl⟩ (by norm_num) (hint 4) h4
     have hexp : (fun ω ↦ exp (t * X ω)) =ᵐ[μ] fun _ ↦ 1 := by
       filter_upwards [hX0] with ω hω
       simp [hω]
@@ -318,6 +323,14 @@ public theorem mgf_le_of_bernsteinCondition {Ω : Type*} {mΩ : MeasurableSpace 
   rw [hg.tsum_eq] at hle
   linarith [add_one_le_exp (t ^ 2 * σ ^ 2 / (2 * (1 - b * |t|)))]
 
+/-- Two-sided tail bound for the real-valued measures of the three events, for any measure `μ`:
+`μ.real {c ≤ |f|} ≤ μ.real {c ≤ f} + μ.real {c ≤ -f}`. -/
+private lemma measureReal_abs_ge_le_add {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
+    (f : Ω → ℝ) (c : ℝ) :
+    μ.real {ω | c ≤ |f ω|} ≤ μ.real {ω | c ≤ f ω} + μ.real {ω | c ≤ (-f) ω} := by
+  simp only [Pi.neg_apply, le_abs, Set.ofPred_or]
+  exact measureReal_union_le _ _
+
 /-- **Bernstein's inequality under the Bernstein condition** (Wainwright, *High-Dimensional
 Statistics*, 2019, §2.1.3; Rinaldo 2017, Theorem 3.5). Under the hypotheses of
 `mgf_le_of_bernsteinCondition`, for every `t ≥ 0`,
@@ -332,11 +345,8 @@ public theorem measureReal_abs_ge_le_of_bernsteinCondition {Ω : Type*}
   rcases (sq_nonneg σ).lt_or_eq with hσ | hσ
   swap
   · -- The case `σ = 0`: `X = 0` almost surely.
-    have hX0 : ∀ᵐ ω ∂μ, X ω = 0 := by
-      have h := (integral_eq_zero_iff_of_nonneg (fun ω ↦ by positivity) (hint 2)).mp
-        (hvar.trans hσ.symm)
-      filter_upwards [h] with ω hω
-      simpa using hω
+    have hX0 : ∀ᵐ ω ∂μ, X ω = 0 :=
+      ae_eq_zero_of_integral_pow_eq_zero ⟨1, rfl⟩ (by norm_num) (hint 2) (hvar.trans hσ.symm)
     rcases ht.lt_or_eq with ht | rfl
     · have hnull : μ.real {ω | t ≤ |X ω|} = 0 := by
         rw [measureReal_eq_zero_iff, measure_eq_zero_iff_ae_notMem]
@@ -362,33 +372,21 @@ public theorem measureReal_abs_ge_le_of_bernsteinCondition {Ω : Type*}
     ring
   obtain ⟨hint_s, hmgf_s⟩ := mgf_le_of_bernsteinCondition hb hint hmean hvar hbern hbs
   obtain ⟨hint_ns, hmgf_ns⟩ := mgf_le_of_bernsteinCondition hb hint hmean hvar hbern hbs'
-  rw [abs_neg] at hmgf_ns
+  rw [abs_neg, neg_sq, ← mgf_neg] at hmgf_ns
   have hval : exp (-s * t) * exp (s ^ 2 * σ ^ 2 / (2 * (1 - b * |s|))) =
       exp (-t ^ 2 / (2 * (σ ^ 2 + b * t))) := by
     rw [← exp_add, hden, hs_def]
     congr 1
     field_simp
     ring
-  have hup : μ.real {ω | t ≤ X ω} ≤ exp (-t ^ 2 / (2 * (σ ^ 2 + b * t))) := by
-    calc μ.real {ω | t ≤ X ω} ≤ exp (-s * t) * mgf X μ s :=
-          measure_ge_le_exp_mul_mgf t hs0 hint_s
+  have htail : ∀ Y : Ω → ℝ, Integrable (fun ω ↦ exp (s * Y ω)) μ →
+      mgf Y μ s ≤ exp (s ^ 2 * σ ^ 2 / (2 * (1 - b * |s|))) →
+      μ.real {ω | t ≤ Y ω} ≤ exp (-t ^ 2 / (2 * (σ ^ 2 + b * t))) := fun Y hY hmgf ↦ by
+    calc μ.real {ω | t ≤ Y ω} ≤ exp (-s * t) * mgf Y μ s := measure_ge_le_exp_mul_mgf t hs0 hY
       _ ≤ exp (-s * t) * exp (s ^ 2 * σ ^ 2 / (2 * (1 - b * |s|))) := by gcongr
       _ = _ := hval
-  have hlow : μ.real {ω | X ω ≤ -t} ≤ exp (-t ^ 2 / (2 * (σ ^ 2 + b * t))) := by
-    calc μ.real {ω | X ω ≤ -t} ≤ exp (-(-s) * -t) * mgf X μ (-s) :=
-          measure_le_le_exp_mul_mgf (-t) (by linarith) hint_ns
-      _ ≤ exp (-(-s) * -t) * exp ((-s) ^ 2 * σ ^ 2 / (2 * (1 - b * |s|))) := by gcongr
-      _ = _ := by rw [neg_sq, show -(-s) * -t = -s * t by ring]; exact hval
-  have hsub : {ω | t ≤ |X ω|} ⊆ {ω | t ≤ X ω} ∪ {ω | X ω ≤ -t} := by
-    intro ω hω
-    simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
-    rcases le_abs'.mp hω with h | h
-    · right; exact h
-    · left; exact h
-  calc μ.real {ω | t ≤ |X ω|} ≤ μ.real ({ω | t ≤ X ω} ∪ {ω | X ω ≤ -t}) :=
-        measureReal_mono hsub
-    _ ≤ μ.real {ω | t ≤ X ω} + μ.real {ω | X ω ≤ -t} := measureReal_union_le _ _
-    _ ≤ _ := by linarith
+  linarith [measureReal_abs_ge_le_add μ X t, htail X hint_s hmgf_s,
+    htail (-X) (by simpa using hint_ns) hmgf_ns]
 
 /-! ### The `χ²` distribution -/
 
@@ -499,16 +497,12 @@ public theorem measureReal_abs_chiSq_mean_sub_one_ge_le (n : ℕ) {t : ℝ} (ht0
   have hSz : ∀ z, S z = ∑ k, z k ^ 2 - n := fun z ↦ by
     simp [hS_def, hY, Finset.sum_apply, Finset.sum_sub_distrib]
   -- The event in terms of `S`.
-  have hsubset : {z | t ≤ |(1 / (n : ℝ)) * ∑ k, z k ^ 2 - 1|} ⊆
-      {z | n * t ≤ S z} ∪ {z | n * t ≤ (-S) z} := by
-    intro z hz
-    simp only [Set.mem_ofPred_eq, Set.mem_union, Pi.neg_apply, hSz] at hz ⊢
+  have hevent : {z | t ≤ |(1 / (n : ℝ)) * ∑ k, z k ^ 2 - 1|} = {z | n * t ≤ |S z|} := by
+    ext z
     have heq : (1 / (n : ℝ)) * ∑ k, z k ^ 2 - 1 = (∑ k, z k ^ 2 - n) / n := by
       field_simp
-    rw [heq, abs_div, abs_of_pos hn', le_div_iff₀ hn', mul_comm] at hz
-    rcases le_abs'.mp hz with h | h
-    · right; linarith
-    · left; exact h
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hSz, heq, abs_div, abs_of_pos hn', le_div_iff₀ hn',
+      mul_comm]
   have htα : ((4 : ℝ≥0) : ℝ) * (n * t) ≤
       ((NNReal.sqrt (∑ _k : Fin n, (2 : ℝ≥0) ^ 2) : ℝ≥0) : ℝ) ^ 2 := by
     rw [hν]
@@ -522,10 +516,8 @@ public theorem measureReal_abs_chiSq_mean_sub_one_ge_le (n : ℕ) {t : ℝ} (ht0
     field_simp
     ring
   rw [hval] at hup hlow
-  calc P.real {z | t ≤ |(1 / (n : ℝ)) * ∑ k, z k ^ 2 - 1|}
-      ≤ P.real ({z | n * t ≤ S z} ∪ {z | n * t ≤ (-S) z}) := measureReal_mono hsubset
-    _ ≤ P.real {z | n * t ≤ S z} + P.real {z | n * t ≤ (-S) z} := measureReal_union_le _ _
-    _ ≤ _ := by linarith
+  rw [hevent]
+  linarith [measureReal_abs_ge_le_add P S (n * t)]
 
 end
 

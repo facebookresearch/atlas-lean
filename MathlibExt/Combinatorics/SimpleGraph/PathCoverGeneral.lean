@@ -1141,108 +1141,63 @@ private noncomputable def matchingEdgesOfArcs (E : Finset (V × V)) :
     Finset (Sym2 (V ⊕ V)) :=
   E.image arcEdge
 
+/-- A subgraph `M` of the double cover whose left-to-right adjacencies
+`M.Adj (inl u) (inr v)` are exactly the arcs `(u, v) ∈ E` has as edge set the
+double-cover edges of `E`: same-side pairs are never adjacent in the double
+cover, and right-to-left adjacency follows by symmetry. -/
+private theorem edgeSet_eq_matchingEdgesOfArcs (D : Digraph V)
+    (M : (doubleCover D).Subgraph) (E : Finset (V × V))
+    (hME : ∀ u v, M.Adj (Sum.inl u) (Sum.inr v) ↔ (u, v) ∈ E) :
+    M.edgeSet = ↑(matchingEdgesOfArcs E) := by
+  classical
+  ext e
+  refine Sym2.ind (fun a b => ?_) e
+  rw [SimpleGraph.Subgraph.mem_edgeSet, Finset.mem_coe, matchingEdgesOfArcs]
+  cases a with
+  | inl u =>
+    cases b with
+    | inl v =>
+      refine iff_of_false (fun h => doubleCover_not_adj_inl_inl D u v (M.adj_sub h)) ?_
+      simp [arcEdge]
+    | inr v => simp [hME, arcEdge]
+  | inr u =>
+    cases b with
+    | inl v => simp [M.adj_comm, hME, arcEdge]
+    | inr v =>
+      refine iff_of_false (fun h => doubleCover_not_adj_inr_inr D u v (M.adj_sub h)) ?_
+      simp [arcEdge]
+
 /-- The edge set of the spanned subgraph is the coercion of the matched edges:
 every edge is a matched cross edge, and same-side pairs never occur. -/
 private theorem edgeSet_subgraphOfMatchingArcs (D : Digraph V)
     (E : Finset (V × V)) (hE : IsMatchingArcs D E) :
     (subgraphOfMatchingArcs D E hE).edgeSet
-      = ↑(matchingEdgesOfArcs E) := by
+      = ↑(matchingEdgesOfArcs E) :=
+  edgeSet_eq_matchingEdgesOfArcs D (subgraphOfMatchingArcs D E hE) E
+    (adj_subgraphOfMatchingArcs_inl_inr D E hE)
+
+/-- A matching arc set `E` (as in `IsMatchingArcs D E`) and its double-cover
+edges have the same size: `arcEdge` is injective on `E`. -/
+private theorem card_matchingEdgesOfArcs (D : Digraph V) (E : Finset (V × V))
+    (hE : IsMatchingArcs D E) : (matchingEdgesOfArcs E).card = E.card := by
   classical
-  ext e
-  refine Sym2.ind (fun a b => ?_) e
-  cases a with
-  | inl u =>
-    cases b with
-    | inl v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet,
-          adj_subgraphOfMatchingArcs_inl_inl] at h
-        exact absurd h not_false
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, -, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨-, h2⟩ | ⟨-, h2⟩
-        · exact absurd h2 Sum.inr_ne_inl
-        · exact absurd h2 Sum.inr_ne_inl
-    | inr v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet,
-          adj_subgraphOfMatchingArcs_inl_inr] at h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image]
-        exact ⟨(u, v), h, rfl⟩
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, he, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨h1, h2⟩ | ⟨h1, -⟩
-        · have h1' : e.1 = u := (by simpa using h1)
-          have h2' : e.2 = v := (by simpa using h2)
-          have heEq : e = (u, v) := Prod.ext h1' h2'
-          subst heEq
-          rw [SimpleGraph.Subgraph.mem_edgeSet,
-            adj_subgraphOfMatchingArcs_inl_inr]
-          exact he
-        · exact absurd h1 Sum.inl_ne_inr
-  | inr u =>
-    cases b with
-    | inl v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet,
-          adj_subgraphOfMatchingArcs_inr_inl] at h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image]
-        exact ⟨(v, u), h, Sym2.eq_swap⟩
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, he, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨h1, -⟩ | ⟨h1, h2⟩
-        · exact absurd h1 Sum.inl_ne_inr
-        · have h1' : e.1 = v := (by simpa using h1)
-          have h2' : e.2 = u := (by simpa using h2)
-          have heEq : e = (v, u) := Prod.ext h1' h2'
-          subst heEq
-          rw [SimpleGraph.Subgraph.mem_edgeSet,
-            adj_subgraphOfMatchingArcs_inr_inl]
-          exact he
-    | inr v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet,
-          adj_subgraphOfMatchingArcs_inr_inr] at h
-        exact absurd h not_false
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, -, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨h1, -⟩ | ⟨h1, -⟩
-        · exact absurd h1 Sum.inl_ne_inr
-        · exact absurd h1 Sum.inl_ne_inr
+  rw [matchingEdgesOfArcs]
+  apply Finset.card_image_of_injOn
+  intro e₁ he₁ e₂ he₂ hEq
+  rw [Finset.mem_coe] at he₁ he₂
+  simp only [arcEdge] at hEq
+  rw [Sym2.eq_iff] at hEq
+  rcases hEq with ⟨h1, -⟩ | ⟨h1, -⟩
+  · exact hE.2.1 e₁ he₁ e₂ he₂ ((by simpa using h1))
+  · exact absurd h1 Sum.inl_ne_inr
 
 /-- The spanned subgraph has one edge per matched arc. -/
 private theorem ncard_edgeSet_subgraphOfMatchingArcs (D : Digraph V)
     (E : Finset (V × V)) (hE : IsMatchingArcs D E) :
     (subgraphOfMatchingArcs D E hE).edgeSet.ncard = E.card := by
   classical
-  rw [edgeSet_subgraphOfMatchingArcs D E hE, Set.ncard_coe_finset]
-  have himg : (matchingEdgesOfArcs E).card = E.card := by
-    rw [matchingEdgesOfArcs]
-    apply Finset.card_image_of_injOn
-    intro e₁ he₁ e₂ he₂ hEq
-    rw [Finset.mem_coe] at he₁ he₂
-    simp only [arcEdge] at hEq
-    rw [Sym2.eq_iff] at hEq
-    rcases hEq with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact hE.2.1 e₁ he₁ e₂ he₂ ((by simpa using h1))
-    · exact absurd h1 Sum.inl_ne_inr
-  exact himg
+  rw [edgeSet_subgraphOfMatchingArcs D E hE, Set.ncard_coe_finset,
+    card_matchingEdgesOfArcs D E hE]
 
 open Classical in
 /-- The arc set of a subgraph of the double cover: the left-to-right cross
@@ -1287,103 +1242,18 @@ private theorem isMatchingArcs_of_isMatching (D : Digraph V) [Fintype V]
 edges: every subgraph edge is a cross edge over an arc. -/
 private theorem edgeSet_of_isMatching (D : Digraph V) [Fintype V]
     (M : (doubleCover D).Subgraph) :
-    M.edgeSet = ↑(matchingEdgesOfArcs (matchingArcsOfSubgraph D M)) := by
-  classical
-  ext e
-  refine Sym2.ind (fun a b => ?_) e
-  cases a with
-  | inl u =>
-    cases b with
-    | inl v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet] at h
-        exact absurd (M.adj_sub h) (doubleCover_not_adj_inl_inl D u v)
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, -, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨-, h2⟩ | ⟨-, h2⟩
-        · exact absurd h2 Sum.inr_ne_inl
-        · exact absurd h2 Sum.inr_ne_inl
-    | inr v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet] at h
-        have hmem : (u, v) ∈ matchingArcsOfSubgraph D M :=
-          (mem_matchingArcsOfSubgraph D M (u, v)).mpr h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image]
-        exact ⟨(u, v), hmem, rfl⟩
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, he, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨h1, h2⟩ | ⟨h1, -⟩
-        · have h1' : e.1 = u := (by simpa using h1)
-          have h2' : e.2 = v := (by simpa using h2)
-          have heEq : e = (u, v) := Prod.ext h1' h2'
-          subst heEq
-          rw [SimpleGraph.Subgraph.mem_edgeSet]
-          exact (mem_matchingArcsOfSubgraph D M (u, v)).mp he
-        · exact absurd h1 Sum.inl_ne_inr
-  | inr u =>
-    cases b with
-    | inl v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet] at h
-        have hmem : (v, u) ∈ matchingArcsOfSubgraph D M :=
-          (mem_matchingArcsOfSubgraph D M (v, u)).mpr (M.adj_symm h)
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image]
-        exact ⟨(v, u), hmem, Sym2.eq_swap⟩
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, he, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨h1, -⟩ | ⟨h1, h2⟩
-        · exact absurd h1 Sum.inl_ne_inr
-        · have h1' : e.1 = v := (by simpa using h1)
-          have h2' : e.2 = u := (by simpa using h2)
-          have heEq : e = (v, u) := Prod.ext h1' h2'
-          subst heEq
-          rw [SimpleGraph.Subgraph.mem_edgeSet]
-          exact M.adj_symm ((mem_matchingArcsOfSubgraph D M (v, u)).mp he)
-    | inr v =>
-      constructor
-      · intro h
-        rw [SimpleGraph.Subgraph.mem_edgeSet] at h
-        exact absurd (M.adj_sub h) (doubleCover_not_adj_inr_inr D u v)
-      · intro h
-        rw [Finset.mem_coe, matchingEdgesOfArcs, Finset.mem_image] at h
-        obtain ⟨e, -, hEq⟩ := h
-        simp only [arcEdge] at hEq
-        rw [Sym2.eq_iff] at hEq
-        rcases hEq with ⟨h1, -⟩ | ⟨h1, -⟩
-        · exact absurd h1 Sum.inl_ne_inr
-        · exact absurd h1 Sum.inl_ne_inr
+    M.edgeSet = ↑(matchingEdgesOfArcs (matchingArcsOfSubgraph D M)) :=
+  edgeSet_eq_matchingEdgesOfArcs D M (matchingArcsOfSubgraph D M)
+    (fun u v => (mem_matchingArcsOfSubgraph D M (u, v)).symm)
 
 /-- The arc set of a matching subgraph has one arc per subgraph edge. -/
 private theorem card_matchingArcsOfSubgraph (D : Digraph V) [Fintype V]
     (M : (doubleCover D).Subgraph) (hM : M.IsMatching) :
     (matchingArcsOfSubgraph D M).card = M.edgeSet.ncard := by
   classical
-  have hE := isMatchingArcs_of_isMatching D M hM
-  rw [edgeSet_of_isMatching D M, Set.ncard_coe_finset]
-  have himg : (matchingEdgesOfArcs (matchingArcsOfSubgraph D M)).card =
-      (matchingArcsOfSubgraph D M).card := by
-    rw [matchingEdgesOfArcs]
-    apply Finset.card_image_of_injOn
-    intro e₁ he₁ e₂ he₂ hEq
-    rw [Finset.mem_coe] at he₁ he₂
-    simp only [arcEdge] at hEq
-    rw [Sym2.eq_iff] at hEq
-    rcases hEq with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact hE.2.1 e₁ he₁ e₂ he₂ ((by simpa using h1))
-    · exact absurd h1 Sum.inl_ne_inr
-  exact himg.symm
+  rw [edgeSet_of_isMatching D M, Set.ncard_coe_finset,
+    card_matchingEdgesOfArcs D (matchingArcsOfSubgraph D M)
+      (isMatchingArcs_of_isMatching D M hM)]
 
 /-- `maxMatchingSize` is the edge count of any maximum matching subgraph of
 the double cover: the conversions above transport optimality in both

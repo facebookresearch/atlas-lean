@@ -2,6 +2,22 @@
 
 The decision problem TWO-MACHINE OPEN SHOP, MAXIMUM LATENESS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [OPEN SHOP O2||Lmax belongs to NP](two-processor-open-shop-maximum-lateness-3-2.md), and [SAT reduces to OPEN SHOP O2||Lmax](sat-dec-poly-many-one-red-two-processor-10.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [TWO-MACHINE OPEN SHOP, MAXIMUM LATENESS as a decision problem](two-processor-open-shop-maximum-lateness-2.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [OPEN SHOP O2||Lmax belongs to NP](two-processor-open-shop-maximum-lateness-3-2.md)
+- [SAT reduces to OPEN SHOP O2||Lmax](sat-dec-poly-many-one-red-two-processor-10.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - E. L. Lawler, J. K. Lenstra, and A. H. G. Rinnooy Kan, "Minimizing maximum lateness in a two-machine open shop", Mathematics of Operations Research 6 (1981), 153-158, doi:10.1287/moor.6.1.153; Erratum, Mathematics of Operations Research 7 (1982), 635, doi:10.1287/moor.7.4.635 (the nonpreemptive problem is NP-hard).

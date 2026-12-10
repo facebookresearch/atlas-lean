@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source file at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -42,8 +42,10 @@ namespace ValuationSubring
 
 variable {L : Type*} [Field L]
 
-/-- A valuation subring of `L` lies over the rational prime `q` when `q`,
-viewed in `L`, is a nonunit of the subring. -/
+/-- **Valuation subrings in which a natural number is a nonunit.** For a natural number `q`, a
+valuation subring of `L` satisfies this predicate when `q`, viewed in `L`, is a nonunit of the
+subring. The definition applies to every natural `q`; for a rational prime `q` it says the subring
+lies over `q`. -/
 def LiesOverPrime (A : ValuationSubring L) (q : ℕ) : Prop :=
   (q : L) ∈ A.nonunits
 
