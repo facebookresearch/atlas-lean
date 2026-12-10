@@ -19988,7 +19988,7 @@
   "MathlibExt/GroupTheory/SumOfElementOrders": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "MathlibExt/GroupTheory/SumOfElementOrdersCyclic": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "MathlibExt/GroupTheory/SumOfElementOrdersNormalized": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
-  "MathlibExt/GroupTheory/SupersolubleCyclicSeries": {"to": "GroupTheory/soluble-finite-groups", "title": "Supersoluble groups via cyclic normal series"},
+  "MathlibExt/GroupTheory/SupersolubleCyclicSeries": {"to": "GroupTheory/soluble-finite-groups", "title": "Abnormal supersoluble factorizations"},
   "MathlibExt/GroupTheory/SurjectionNoninjectiveOnSubgroupsKourovka17Problem50": {"to": "GroupTheory/extensions-and-cohomology", "title": "Surjections injective on no nontrivial subgroup"},
   "MathlibExt/GroupTheory/SurjectiveRotaBaxterOperator": {"to": "Algebra/nonassociative-algebras", "title": "Rota–Baxter operators on groups"},
   "MathlibExt/GroupTheory/SvarcMilnor": {"to": "GroupTheory/geometric-group-theory", "title": "Word metrics and quasi-isometries"},
