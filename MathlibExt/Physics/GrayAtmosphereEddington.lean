@@ -19,13 +19,13 @@ import Mathlib.Tactic.Positivity
 /-!
 # Temperature of a gray atmosphere in the Eddington approximation
 
-Let $J, H, K$ (the mean intensity and its first and second angular moments) be continuously
-differentiable on $[0, \infty)$ and $S$ (the source function) continuous there, as functions of the
-optical depth $\tau$. Suppose that for $\tau \ge 0$ they satisfy the moment equations
-$dH/d\tau = J - S$ and $dK/d\tau = H$, radiative equilibrium $J = S$, the Eddington closure
-$K = J/3$, and the surface condition $J(0) = 2H(0)$. Then $H$ is a constant $H_0$ and
-$J(\tau) = 3H_0(\tau + 2/3)$. If moreover $S = \sigma T^4/\pi$ with $\sigma > 0$ and $T > 0$, and
-$T_{\mathrm{eff}} > 0$ satisfies $4\pi H_0 = \sigma T_{\mathrm{eff}}^4$, then
+Let $J, H, K$ (the zeroth, first and second angular moments of the radiation intensity,
+respectively) be continuously differentiable on $[0, \infty)$ and $S$ (the source function)
+continuous there, as functions of the optical depth $\tau$. Suppose that for $\tau \ge 0$ they
+satisfy the moment equations $dH/d\tau = J - S$ and $dK/d\tau = H$, radiative equilibrium $J = S$,
+the Eddington closure $K = J/3$, and the surface condition $J(0) = 2H(0)$. Then $H$ is a constant
+$H_0$ and $J(\tau) = 3H_0(\tau + 2/3)$. If moreover $S = \sigma T^4/\pi$ with $\sigma > 0$ and
+$T > 0$, and $T_{\mathrm{eff}} > 0$ satisfies $4\pi H_0 = \sigma T_{\mathrm{eff}}^4$, then
 $T(\tau)^4 = \tfrac34 T_{\mathrm{eff}}^4(\tau + 2/3)$, so $T(2/3) = T_{\mathrm{eff}}$ and
 $T(0) = 2^{-1/4} T_{\mathrm{eff}}$ (`WantedExt.Physics.grayAtmosphere_eddington`).
 
@@ -55,16 +55,16 @@ open Set Real
 namespace WantedExt.Physics
 
 /-- Let `τ ≥ 0` be the gray optical depth measured inward from the surface, and let `J, H, K` (the
-mean intensity and its first and second angular moments) be continuously differentiable on `[0, ∞)`
-and `S` (the source function) continuous on `[0, ∞)`. Suppose that, for `τ ≥ 0`, they satisfy the
-moment equations `dH/dτ = J - S` and `dK/dτ = H` of the gray transfer equation, radiative
-equilibrium `J = S`, the Eddington closure `K = J / 3`, and the surface condition `J 0 = 2 * H 0`
-(the two-stream Eddington field with no incident radiation), with derivatives on `[0, ∞)`. Then
-`H` is a constant `H₀` and `J τ = 3 * H₀ * (τ + 2 / 3)` for `τ ≥ 0`. If moreover the atmosphere is
-in local thermodynamic equilibrium, `S τ = σ * T τ ^ 4 / π` with `σ > 0` the Stefan–Boltzmann
-constant and `T τ > 0`, and `Teff > 0` is defined by the flux `4 * π * H₀ = σ * Teff ^ 4`, then
-`T τ ^ 4 = (3 / 4) * Teff ^ 4 * (τ + 2 / 3)` for `τ ≥ 0`, so `T (2 / 3) = Teff` and the surface
-temperature is `T 0 = 2 ^ (-1 / 4 : ℝ) * Teff`.
+zeroth, first and second angular moments of the radiation intensity, respectively) be continuously
+differentiable on `[0, ∞)` and `S` (the source function) continuous on `[0, ∞)`. Suppose that, for
+`τ ≥ 0`, they satisfy the moment equations `dH/dτ = J - S` and `dK/dτ = H` of the gray transfer
+equation, radiative equilibrium `J = S`, the Eddington closure `K = J / 3`, and the surface
+condition `J 0 = 2 * H 0` (the two-stream Eddington field with no incident radiation), with
+derivatives on `[0, ∞)`. Then `H` is a constant `H₀` and `J τ = 3 * H₀ * (τ + 2 / 3)` for `τ ≥ 0`.
+If moreover the atmosphere is in local thermodynamic equilibrium, `S τ = σ * T τ ^ 4 / π` with
+`σ > 0` the Stefan–Boltzmann constant and `T τ > 0`, and `Teff > 0` is defined by the flux
+`4 * π * H₀ = σ * Teff ^ 4`, then `T τ ^ 4 = (3 / 4) * Teff ^ 4 * (τ + 2 / 3)` for `τ ≥ 0`, so
+`T (2 / 3) = Teff` and the surface temperature is `T 0 = 2 ^ (-1 / 4 : ℝ) * Teff`.
 
 The assumptions that `J` is continuously differentiable and that `S` is continuous are redundant:
 on `[0, ∞)`, the closure gives `J = 3 * K` and radiative equilibrium gives `S = J`.
