@@ -16013,6 +16013,7 @@
   "Domains/Biology/Phylogenetics/PhyCConvergenceTest": {"to": "Biology/detecting-selection", "title": "Genealogy-based inference of selection"},
   "Domains/Biology/Phylogenetics/PhylogeneticShapleyVersions": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
   "Domains/Biology/Phylogenetics/ProximitySubstitution": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "Phylogenetic models of conserved binding sites"},
+  "Domains/Biology/Phylogenetics/SampleSplits": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "Domains/Biology/Phylogenetics/SiPhy": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Evolutionary conservation scores"},
   "Domains/Biology/Phylogenetics/SiteModelLRT": {"to": "Biology/detecting-selection", "title": "Codon model tests for positive selection"},
   "Domains/Biology/Phylogenetics/SubstitutionModels": {"to": "Biology/phylogenetics/substitution-models", "title": "Time-reversible nucleotide substitution models"},
