@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.KLUCB.Regret
-import all CSLibExtTest.MachineLearning.KLUCB.LaiRobbinsTests
+import all CSLibExtTest.MachineLearning.KLUCB.BasicTests
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -28,18 +28,16 @@ follow from the limits. With a third arm tied with the best one, the limits are 
 
 namespace CSLibExtTest.MachineLearning.KLUCB.Regret
 
+open CSLibExtTest.MachineLearning.KLUCB (pA pB)
+
 open MeasureTheory Filter Finset Topology Asymptotics
 open scoped ENNReal
 open Cslib.MachineLearning.Bandit Cslib.MachineLearning.KLUCB
 open MathlibExt.InformationTheory (binaryRelativeEntropy binaryRelativeEntropy_eq_ofReal)
-open CSLibExtTest.MachineLearning.KLUCB.LaiRobbins (quarter)
 
 /-! ### Constants -/
 
-/-- The success probability `3/4`. -/
-noncomputable def threeQuarters : unitInterval := ⟨3 / 4, by norm_num, by norm_num⟩
-
-theorem quarter_lt_threeQuarters : quarter < threeQuarters :=
+theorem quarter_lt_threeQuarters : pA < pB :=
   show (1 / 4 : ℝ) < 3 / 4 by norm_num
 
 theorem one_lt_log_three : 1 < Real.log 3 := by
@@ -54,13 +52,13 @@ theorem log_three_pos : 0 < Real.log 3 := zero_lt_one.trans one_lt_log_three
 
 /-- `d(1/4, 3/4) = log 3 / 2`, in `[0, ∞]`. -/
 theorem binaryRelativeEntropy_quarter_threeQuarters :
-    binaryRelativeEntropy quarter threeQuarters = ENNReal.ofReal (Real.log 3 / 2) := by
-  have h0 : threeQuarters ≠ 0 := fun h ↦ by
+    binaryRelativeEntropy pA pB = ENNReal.ofReal (Real.log 3 / 2) := by
+  have h0 : pB ≠ 0 := fun h ↦ by
     have := congrArg Subtype.val h
-    norm_num [threeQuarters] at this
-  have h1 : threeQuarters ≠ 1 := fun h ↦ by
+    norm_num [pB] at this
+  have h1 : pB ≠ 1 := fun h ↦ by
     have := congrArg Subtype.val h
-    norm_num [threeQuarters] at this
+    norm_num [pB] at this
   rw [binaryRelativeEntropy_eq_ofReal _ _ (fun h ↦ (h0 h).elim) (fun h ↦ (h1 h).elim)]
   congr 1
   change (1 / 4 : ℝ) * Real.log ((1 / 4) / (3 / 4)) +
@@ -70,7 +68,7 @@ theorem binaryRelativeEntropy_quarter_threeQuarters :
   ring
 
 theorem toReal_binaryRelativeEntropy_quarter_threeQuarters :
-    (binaryRelativeEntropy quarter threeQuarters).toReal = Real.log 3 / 2 := by
+    (binaryRelativeEntropy pA pB).toReal = Real.log 3 / 2 := by
   rw [binaryRelativeEntropy_quarter_threeQuarters,
     ENNReal.toReal_ofReal (div_nonneg log_three_pos.le zero_le_two)]
 
@@ -78,14 +76,14 @@ theorem toReal_binaryRelativeEntropy_quarter_threeQuarters :
 
 /-- The A/B instance: arm `0` converts with probability `1/4` and arm `1` with
 probability `3/4`. -/
-noncomputable def ab : Fin 2 → unitInterval := ![quarter, threeQuarters]
+noncomputable def ab : Fin 2 → unitInterval := ![pA, pB]
 
 theorem ab_mem (i : Fin 2) : ab i ∈ Set.Ioo 0 1 := by
   fin_cases i
   · exact ⟨show (0 : ℝ) < 1 / 4 by norm_num, show (1 / 4 : ℝ) < 1 by norm_num⟩
   · exact ⟨show (0 : ℝ) < 3 / 4 by norm_num, show (3 / 4 : ℝ) < 1 by norm_num⟩
 
-theorem maxProb_ab : maxProb ab = threeQuarters := by
+theorem maxProb_ab : maxProb ab = pB := by
   refine le_antisymm (sup'_le _ _ fun i _ ↦ ?_) (le_maxProb ab 1)
   fin_cases i
   · exact quarter_lt_threeQuarters.le
@@ -99,7 +97,7 @@ theorem ab_zero_lt : ab 0 < maxProb ab := by
 theorem inv_toReal_binaryRelativeEntropy_ab :
     (binaryRelativeEntropy (ab 0) (maxProb ab)).toReal⁻¹ = 2 / Real.log 3 := by
   rw [maxProb_ab]
-  change (binaryRelativeEntropy quarter threeQuarters).toReal⁻¹ = _
+  change (binaryRelativeEntropy pA pB).toReal⁻¹ = _
   rw [toReal_binaryRelativeEntropy_quarter_threeQuarters, inv_div]
 
 theorem filter_ab : univ.filter (fun i ↦ ab i < maxProb ab) = {0} := by
@@ -114,7 +112,7 @@ theorem regretConstant_ab : ∑ i ∈ univ.filter (fun i ↦ ab i < maxProb ab),
     ((maxProb ab : ℝ) - ab i) / (binaryRelativeEntropy (ab i) (maxProb ab)).toReal =
       1 / Real.log 3 := by
   rw [filter_ab, sum_singleton, maxProb_ab]
-  change ((3 / 4 : ℝ) - 1 / 4) / (binaryRelativeEntropy quarter threeQuarters).toReal = _
+  change ((3 / 4 : ℝ) - 1 / 4) / (binaryRelativeEntropy pA pB).toReal = _
   rw [toReal_binaryRelativeEntropy_quarter_threeQuarters]
   ring
 
@@ -254,11 +252,11 @@ example :
   refine ⟨?_, ?_⟩
   · convert hT 0 ab_zero_lt using 1
     rw [maxProb_ab]
-    change _ = (binaryRelativeEntropy quarter threeQuarters)⁻¹
+    change _ = (binaryRelativeEntropy pA pB)⁻¹
     rw [binaryRelativeEntropy_quarter_threeQuarters, ← ENNReal.ofReal_inv_of_pos hd, inv_div]
   · convert hR using 1
     rw [filter_ab, sum_singleton, maxProb_ab]
-    change _ = ENNReal.ofReal ((3 / 4 : ℝ) - 1 / 4) / binaryRelativeEntropy quarter threeQuarters
+    change _ = ENNReal.ofReal ((3 / 4 : ℝ) - 1 / 4) / binaryRelativeEntropy pA pB
     rw [binaryRelativeEntropy_quarter_threeQuarters, ← ENNReal.ofReal_div_of_pos hd]
     congr 1
     ring
@@ -281,7 +279,7 @@ example :
 /-! ### A third arm tied with the best one -/
 
 /-- Three arms with success probabilities `1/4`, `3/4` and `3/4`. -/
-noncomputable def tri : Fin 3 → unitInterval := ![quarter, threeQuarters, threeQuarters]
+noncomputable def tri : Fin 3 → unitInterval := ![pA, pB, pB]
 
 theorem tri_mem (i : Fin 3) : tri i ∈ Set.Ioo 0 1 := by
   fin_cases i
@@ -289,7 +287,7 @@ theorem tri_mem (i : Fin 3) : tri i ∈ Set.Ioo 0 1 := by
   · exact ⟨show (0 : ℝ) < 3 / 4 by norm_num, show (3 / 4 : ℝ) < 1 by norm_num⟩
   · exact ⟨show (0 : ℝ) < 3 / 4 by norm_num, show (3 / 4 : ℝ) < 1 by norm_num⟩
 
-theorem maxProb_tri : maxProb tri = threeQuarters := by
+theorem maxProb_tri : maxProb tri = pB := by
   refine le_antisymm (sup'_le _ _ fun i _ ↦ ?_) (le_maxProb tri 1)
   fin_cases i
   · exact quarter_lt_threeQuarters.le
@@ -317,15 +315,15 @@ example : ¬ tri 1 < maxProb tri ∧ ¬ tri 2 < maxProb tri ∧
     rw [maxProb_tri]
     exact quarter_lt_threeQuarters
   obtain ⟨-, hT, hR⟩ := klucb_asymptoticallyOptimal tri_mem
-  refine ⟨by rw [maxProb_tri]; exact lt_irrefl threeQuarters,
-    by rw [maxProb_tri]; exact lt_irrefl threeQuarters, ?_, ?_⟩
+  refine ⟨by rw [maxProb_tri]; exact lt_irrefl pB,
+    by rw [maxProb_tri]; exact lt_irrefl pB, ?_, ?_⟩
   · have h := hT 0 h0
     rw [maxProb_tri] at h
-    change Tendsto _ _ (𝓝 (binaryRelativeEntropy quarter threeQuarters).toReal⁻¹) at h
+    change Tendsto _ _ (𝓝 (binaryRelativeEntropy pA pB).toReal⁻¹) at h
     rwa [toReal_binaryRelativeEntropy_quarter_threeQuarters, inv_div] at h
   · rw [filter_tri, sum_singleton, maxProb_tri] at hR
     change Tendsto _ _
-      (𝓝 (((3 / 4 : ℝ) - 1 / 4) / (binaryRelativeEntropy quarter threeQuarters).toReal)) at hR
+      (𝓝 (((3 / 4 : ℝ) - 1 / 4) / (binaryRelativeEntropy pA pB).toReal)) at hR
     rw [toReal_binaryRelativeEntropy_quarter_threeQuarters] at hR
     convert hR using 2
     ring

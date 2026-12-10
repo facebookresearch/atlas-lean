@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.KLUCB.LaiRobbins
+import all CSLibExtTest.MachineLearning.KLUCB.BasicTests
 import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
 
 /-!
@@ -29,24 +30,20 @@ consistent over the class on several arms; they are not in this file.
 
 namespace CSLibExtTest.MachineLearning.KLUCB.LaiRobbins
 
+open CSLibExtTest.MachineLearning.KLUCB (pA pHalf)
+
 open MeasureTheory ProbabilityTheory Filter Finset Topology
 open scoped ENNReal
 open Cslib.MachineLearning.Bandit Cslib.MachineLearning.KLUCB
 open MathlibExt.InformationTheory (binaryRelativeEntropy)
 
-/-- The success probability `1/2`. -/
-noncomputable def half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
-
-/-- The success probability `1/4`. -/
-noncomputable def quarter : unitInterval := ⟨1 / 4, by norm_num, by norm_num⟩
-
-theorem half_mem : half ∈ Set.Ioo (0 : unitInterval) 1 :=
+theorem half_mem : pHalf ∈ Set.Ioo (0 : unitInterval) 1 :=
   ⟨show (0 : ℝ) < 1 / 2 by norm_num, show (1 / 2 : ℝ) < 1 by norm_num⟩
 
-theorem quarter_lt_half : quarter < half := show (1 / 4 : ℝ) < 1 / 2 by norm_num
+theorem quarter_lt_half : pA < pHalf := show (1 / 4 : ℝ) < 1 / 2 by norm_num
 
 /-- The law paying `1` with probability `1/2` lies in the class. -/
-example : bernoulliMeasure (1 : ℝ) 0 half ∈ bernoulliClass := ⟨half, half_mem, rfl⟩
+example : bernoulliMeasure (1 : ℝ) 0 pHalf ∈ bernoulliClass := ⟨pHalf, half_mem, rfl⟩
 
 /-- The point mass at `0`, of success probability `0`, does not. -/
 example : bernoulliMeasure (1 : ℝ) 0 0 ∉ bernoulliClass := by
@@ -63,22 +60,22 @@ example : bernoulliMeasure (1 : ℝ) 0 0 ∉ bernoulliClass := by
   exact (show (0 : ℝ) < q from hq.1).ne' hq0
 
 /-- `d_inf` of the law of mean `1/4` at the level `1/2` is at most `d(1/4, 1/2)`, a finite value. -/
-example : dInf (bernoulliMeasure (1 : ℝ) 0 quarter) half bernoulliClass ≤
-      binaryRelativeEntropy quarter half ∧ binaryRelativeEntropy quarter half ≠ ⊤ :=
+example : dInf (bernoulliMeasure (1 : ℝ) 0 pA) pHalf bernoulliClass ≤
+      binaryRelativeEntropy pA pHalf ∧ binaryRelativeEntropy pA pHalf ≠ ⊤ :=
   ⟨dInf_bernoulliClass_le half_mem.1 half_mem.2,
     MathlibExt.InformationTheory.binaryRelativeEntropy_ne_top_of_le quarter_lt_half.le
       half_mem.2.ne⟩
 
 /-- `d_inf` of the law of mean `1/4` at the level `1/2` is exactly `d(1/4, 1/2)`, which is
 positive. -/
-example : dInf (bernoulliMeasure (1 : ℝ) 0 quarter) half bernoulliClass =
-      binaryRelativeEntropy quarter half ∧ binaryRelativeEntropy quarter half ≠ 0 := by
+example : dInf (bernoulliMeasure (1 : ℝ) 0 pA) pHalf bernoulliClass =
+      binaryRelativeEntropy pA pHalf ∧ binaryRelativeEntropy pA pHalf ≠ 0 := by
   refine ⟨dInf_bernoulliClass quarter_lt_half.le half_mem.1 half_mem.2, ?_⟩
   rw [Ne, MathlibExt.InformationTheory.binaryRelativeEntropy_eq_zero_iff]
   exact quarter_lt_half.ne
 
 /-- At the level of its own mean, `d_inf` of the law of mean `1/2` is `d(1/2, 1/2) = 0`. -/
-example : dInf (bernoulliMeasure (1 : ℝ) 0 half) half bernoulliClass = 0 := by
+example : dInf (bernoulliMeasure (1 : ℝ) 0 pHalf) pHalf bernoulliClass = 0 := by
   rw [dInf_bernoulliClass le_rfl half_mem.1 half_mem.2,
     MathlibExt.InformationTheory.binaryRelativeEntropy_eq_zero_iff]
 
@@ -97,10 +94,10 @@ theorem isConsistent_onlyArm : IsConsistent (fun _ ↦ bernoulliClass) onlyArm :
 
 /-- On the one-armed bandit of success probability `1/2`, the regret of the policy that always
 pulls the only arm, divided by `log n`, tends to `0`. -/
-example : Tendsto (fun n : ℕ ↦ regret (bernoulliBandit fun _ ↦ half) onlyArm n / Real.log n)
+example : Tendsto (fun n : ℕ ↦ regret (bernoulliBandit fun _ ↦ pHalf) onlyArm n / Real.log n)
     atTop (𝓝 0) := by
   have h := (tendsto_div_log_of_eventually_le (π := onlyArm)
-    (fun p _ i hi ↦ absurd hi (not_lt_maxProb p i)) (p := fun _ ↦ half) fun _ ↦ half_mem).2.2
-  rwa [filter_false_of_mem fun i _ ↦ not_lt_maxProb (fun _ ↦ half) i, sum_empty] at h
+    (fun p _ i hi ↦ absurd hi (not_lt_maxProb p i)) (p := fun _ ↦ pHalf) fun _ ↦ half_mem).2.2
+  rwa [filter_false_of_mem fun i _ ↦ not_lt_maxProb (fun _ ↦ pHalf) i, sum_empty] at h
 
 end CSLibExtTest.MachineLearning.KLUCB.LaiRobbins
