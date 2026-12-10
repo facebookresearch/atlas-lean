@@ -165,8 +165,9 @@ private lemma normX_double_large {n : ℚ} (hn : n ≠ 0) {P : Point (E n)} (hP 
 /-- **Affine rational torsion on a congruent-number curve.** For nonzero rational $n$, an
   affine nonsingular rational point $(x,y)$ on $y^2=x^3-n^2x$ has finite order if and only
   if $y=0$ and $x$ is one of $0,n,-n$. Source: Conrad, *The congruent number problem*, §4,
-  paragraph following Remark 4.2 and Remark 4.10 (positive rational $n$); changing the sign
-  of $n$ leaves the equation and the three abscissae unchanged. -/
+  paragraph following Remark 4.2 (the points with $y=0$) and Remark 4.10 (states the
+  only-if direction for positive rational $n$); the source does not state the converse or
+  the case $n<0$. -/
 public theorem isOfFinAddOrder_some_congruentNumberCurve_iff {n x y : ℚ} (hn : n ≠ 0)
     (h : Nonsingular (E n) x y) : IsOfFinAddOrder (Point.some x y h) ↔
       y = 0 ∧ (x = 0 ∨ x = n ∨ x = -n) := by
