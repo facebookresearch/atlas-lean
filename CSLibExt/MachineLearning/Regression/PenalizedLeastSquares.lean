@@ -81,7 +81,7 @@ variable {ι ν σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype ν]
 omit [DecidableEq ι] in
 /-- **Penalized least-squares objective.** For a real matrix `M : Matrix ν ι ℝ`, a vector
 `y : ν → ℝ`, a matrix `Λ : Matrix ι ι ℝ`, a real number `β` and a vector `w : ι → ℝ`, the value
-`‖y - M w‖² + β wᵀ Λ w`, where `‖·‖` is the Euclidean norm.
+$\|y - M w\|^2 + \beta\, w^{\mathsf T} \Lambda w$, where $\|\cdot\|$ is the Euclidean norm.
 
 Source: introduced here, for the objective of Definition 3 of S. Petti, C. Martí-Gómez, J. B.
 Kinney, J. Zhou and D. M. McCandlish, "On learning functions over biological sequence space:
@@ -93,14 +93,15 @@ def penalizedObjective (M : Matrix ν ι ℝ) (y : ν → ℝ) (Λ : Matrix ι �
   (y - M *ᵥ w) ⬝ᵥ (y - M *ᵥ w) + β * (w ⬝ᵥ Λ *ᵥ w)
 
 /-- **Penalized least-squares estimate.** For a real matrix `M : Matrix ν ι ℝ`, a vector
-`y : ν → ℝ`, a matrix `Λ : Matrix ι ι ℝ` and a real number `β`, the vector `(Mᵀ M + β Λ)⁻¹ Mᵀ y`,
-with Mathlib's inverse, which is `0` for a singular matrix.
+`y : ν → ℝ`, a matrix `Λ : Matrix ι ι ℝ` and a real number `β`, the vector
+$(M^{\mathsf T} M + \beta \Lambda)^{-1} M^{\mathsf T} y$, with Mathlib's inverse, which is $0$ for a
+singular matrix.
 
-Source: introduced here, for the estimate `w_OPT(Λ, β)` of Definition 3 of S. Petti, C. Martí-Gómez,
-J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over biological sequence space:
-relating Gaussian process priors, regularization, and gauge fixing", J. Math. Biol. 92 (2026),
-article 78 (read at PubMed Central, PMC13128692), Sect. 2.2, which is defined there as the minimizer
-of the objective, for a positive definite `Λ`. -/
+Source: introduced here, for the estimate $w_{\mathrm{OPT}}(\Lambda, \beta)$ of Definition 3 of S.
+Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over
+biological sequence space: relating Gaussian process priors, regularization, and gauge fixing", J.
+Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect. 2.2, which is defined
+there as the minimizer of the objective, for a positive definite `Λ`. -/
 noncomputable def penalizedEstimate (M : Matrix ν ι ℝ) (y : ν → ℝ) (Λ : Matrix ι ι ℝ) (β : ℝ) :
     ι → ℝ :=
   (Mᵀ * M + β • Λ)⁻¹ *ᵥ (Mᵀ *ᵥ y)
@@ -143,15 +144,16 @@ private theorem penalizedObjective_eq_add {M : Matrix ν ι ℝ} {y : ν → ℝ
   ring
 
 /-- **The penalized estimate is the unique minimizer.** For a real matrix `M : Matrix ν ι ℝ`, a
-vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and `β > 0`, the penalized
-estimate `w* = (Mᵀ M + β Λ)⁻¹ Mᵀ y` gives the objective `‖y - M w‖² + β wᵀ Λ w` a strictly smaller
-value than every other vector `w`: it is the unique minimizer of the objective.
+vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and $\beta > 0$, the penalized
+estimate $w^* = (M^{\mathsf T} M + \beta \Lambda)^{-1} M^{\mathsf T} y$ gives the objective
+$\|y - M w\|^2 + \beta\, w^{\mathsf T} \Lambda w$ a strictly smaller value than every other vector
+`w`: it is the unique minimizer of the objective.
 
-Source: derived here, for the estimate `w_OPT(Λ, β)` of Definition 3 of S. Petti, C. Martí-Gómez, J.
-B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over biological sequence space:
-relating Gaussian process priors, regularization, and gauge fixing", J. Math. Biol. 92 (2026),
-article 78 (read at PubMed Central, PMC13128692), Sect. 2.2; its Eq. (4) and Lemma 3 (Sect. 3.2)
-give this closed form for `Λ = W⁻¹` and `β = σ_n²`. -/
+Source: derived here, for the estimate $w_{\mathrm{OPT}}(\Lambda, \beta)$ of Definition 3 of S.
+Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over
+biological sequence space: relating Gaussian process priors, regularization, and gauge fixing", J.
+Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect. 2.2; its Eq. (4) and
+Lemma 3 (Sect. 3.2) give this closed form for $\Lambda = W^{-1}$ and $\beta = \sigma_n^2$. -/
 theorem penalizedObjective_penalizedEstimate_lt {M : Matrix ν ι ℝ} {y : ν → ℝ} {Λ : Matrix ι ι ℝ}
     (hΛ : Λ.PosDef) {β : ℝ} (hβ : 0 < β) {w : ι → ℝ} (hw : w ≠ penalizedEstimate M y Λ β) :
     penalizedObjective M y Λ β (penalizedEstimate M y Λ β) < penalizedObjective M y Λ β w := by
@@ -161,14 +163,14 @@ theorem penalizedObjective_penalizedEstimate_lt {M : Matrix ν ι ℝ} {y : ν �
   linarith
 
 /-- **The penalized estimate minimizes the objective.** For a real matrix `M : Matrix ν ι ℝ`, a
-vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and `β > 0`, the objective
-`w ↦ ‖y - M w‖² + β wᵀ Λ w` attains its minimum over all vectors `w` at the penalized estimate
-`(Mᵀ M + β Λ)⁻¹ Mᵀ y`.
+vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and $\beta > 0$, the objective
+$w \mapsto \|y - M w\|^2 + \beta\, w^{\mathsf T} \Lambda w$ attains its minimum over all vectors `w`
+at the penalized estimate $(M^{\mathsf T} M + \beta \Lambda)^{-1} M^{\mathsf T} y$.
 
-Source: derived here, for the estimate `w_OPT(Λ, β)` of Definition 3 of S. Petti, C. Martí-Gómez, J.
-B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over biological sequence space:
-relating Gaussian process priors, regularization, and gauge fixing", J. Math. Biol. 92 (2026),
-article 78 (read at PubMed Central, PMC13128692), Sect. 2.2. -/
+Source: derived here, for the estimate $w_{\mathrm{OPT}}(\Lambda, \beta)$ of Definition 3 of S.
+Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over
+biological sequence space: relating Gaussian process priors, regularization, and gauge fixing", J.
+Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect. 2.2. -/
 theorem isMinOn_penalizedObjective {M : Matrix ν ι ℝ} {y : ν → ℝ} {Λ : Matrix ι ι ℝ}
     (hΛ : Λ.PosDef) {β : ℝ} (hβ : 0 < β) :
     IsMinOn (penalizedObjective M y Λ β) Set.univ (penalizedEstimate M y Λ β) := by
@@ -179,14 +181,15 @@ theorem isMinOn_penalizedObjective {M : Matrix ν ι ℝ} {y : ν → ℝ} {Λ :
   · exact (penalizedObjective_penalizedEstimate_lt hΛ hβ hw).le
 
 /-- **Minimizers of the objective are the penalized estimate.** For a real matrix
-`M : Matrix ν ι ℝ`, a vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and `β > 0`,
-a vector `w` at which the objective `‖y - M v‖² + β vᵀ Λ v` is at most its value at every vector `v`
-is the penalized estimate `(Mᵀ M + β Λ)⁻¹ Mᵀ y`.
+`M : Matrix ν ι ℝ`, a vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and
+$\beta > 0$, a vector `w` at which the objective $\|y - M v\|^2 + \beta\, v^{\mathsf T} \Lambda v$
+is at most its value at every vector `v` is the penalized estimate
+$(M^{\mathsf T} M + \beta \Lambda)^{-1} M^{\mathsf T} y$.
 
-Source: derived here, for the estimate `w_OPT(Λ, β)` of Definition 3 of S. Petti, C. Martí-Gómez, J.
-B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over biological sequence space:
-relating Gaussian process priors, regularization, and gauge fixing", J. Math. Biol. 92 (2026),
-article 78 (read at PubMed Central, PMC13128692), Sect. 2.2. -/
+Source: derived here, for the estimate $w_{\mathrm{OPT}}(\Lambda, \beta)$ of Definition 3 of S.
+Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over
+biological sequence space: relating Gaussian process priors, regularization, and gauge fixing", J.
+Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect. 2.2. -/
 theorem eq_penalizedEstimate_of_le {M : Matrix ν ι ℝ} {y : ν → ℝ} {Λ : Matrix ι ι ℝ}
     (hΛ : Λ.PosDef) {β : ℝ} (hβ : 0 < β) {w : ι → ℝ}
     (hw : ∀ v, penalizedObjective M y Λ β w ≤ penalizedObjective M y Λ β v) :
@@ -217,7 +220,7 @@ private theorem dotProduct_add_mulVec_add {Λ : Matrix ι ι ℝ} (hΛs : Λ.IsS
 /-- **Orthogonalizing matrices keep the estimate in the complement.** For a real matrix
 `Φ : Matrix σ ι ℝ` with null space `G`, a complement `Θ` of `G` in `ι → ℝ` and a matrix
 `Λ : Matrix ι ι ℝ` that orthogonalizes `Θ` and `G`, for all indices `X : ν → σ`, data `y : ν → ℝ`
-and `β > 0` the penalized estimate for the rows of `Φ` at `X`, with penalty `Λ`, lies in `Θ`.
+and $\beta > 0$ the penalized estimate for the rows of `Φ` at `X`, with penalty `Λ`, lies in `Θ`.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -251,9 +254,9 @@ theorem penalizedEstimate_mem_of_orthogonalizes {Φ : Matrix σ ι ℝ} {Θ : Su
 /-- **Estimates in weight space and in function space.** Let `Φ : Matrix σ ι ℝ` be a real matrix
 that maps `ι → ℝ` onto `σ → ℝ`, with null space `G`; let `Θ` be a complement of `G`, `Δ` a positive
 definite matrix on `σ` and `B` a real matrix with `ι` columns and null space `Θ`. Then for all
-indices `X : ν → σ`, data `y : ν → ℝ` and `β > 0`, `Φ` maps the penalized estimate for the rows of
-`Φ` at `X`, with penalty `Φᵀ Δ Φ + Bᵀ B`, to the penalized estimate for the rows of the identity
-matrix at `X`, with penalty `Δ`: the minimizer of `‖y - f ∘ X‖² + β fᵀ Δ f` over `f : σ → ℝ`.
+indices `X : ν → σ`, data `y : ν → ℝ` and $\beta > 0$, `Φ` maps the penalized estimate for the rows
+of `Φ` at `X`, with penalty $\Phi^{\mathsf T} \Delta \Phi + B^{\mathsf T} B$, to the penalized
+estimate for the rows of the identity matrix at `X`, with penalty `Δ`.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -314,17 +317,18 @@ private theorem mul_submatrix_one_transpose [Fintype σ] [DecidableEq σ] (X : �
     _ = K.submatrix id X := by rw [Matrix.mul_one]
 
 /-- **The estimate in function space with an inverse kernel.** For a positive definite matrix
-`K : Matrix σ σ ℝ`, indices `X : ν → σ`, data `y : ν → ℝ` and `β > 0`, the penalized estimate for
-the rows of the identity matrix at `X`, with penalty `K⁻¹`, the minimizer of
-`‖y - f ∘ X‖² + β fᵀ K⁻¹ f` over `f : σ → ℝ`, is `K_{*X} (K_{XX} + β I)⁻¹ y`, where `K_{*X}` is the
-matrix of the columns of `K` at `X` and `K_{XX}` that of its rows and columns at `X`.
+`K : Matrix σ σ ℝ`, indices `X : ν → σ`, data `y : ν → ℝ` and $\beta > 0$, the penalized estimate
+for the rows of the identity matrix at `X`, with penalty $K^{-1}$, is
+$K_{*X} (K_{XX} + \beta I)^{-1} y$, where $K_{*X}$ is the matrix of the columns of `K` at `X` and
+$K_{XX}$ that of its rows and columns at `X`.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
 J. Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Definition 4 with Eq.
-(3), and Lemma 3 (Sects. 2.3 and 3.2), which state it for `β = σ_n²`, the noise variance of
-Gaussian-process regression: the mean of the posterior (3) is the maximum a posteriori estimate, and
-Lemma 3, for the identity matrix as design, makes that estimate this minimizer. -/
+(3), and Lemma 3 (Sects. 2.3 and 3.2), which state it for $\beta = \sigma_n^2$, the noise variance
+of Gaussian-process regression: the mean of the posterior (3) is the maximum a posteriori estimate,
+and Lemma 3, for the identity matrix as design, makes that estimate the minimizer of the penalized
+objective with penalty $K^{-1}$. -/
 theorem penalizedEstimate_submatrix_one_inv [Fintype σ] [DecidableEq σ] [DecidableEq ν]
     {K : Matrix σ σ ℝ} (hK : K.PosDef) (X : ν → σ) (y : ν → ℝ) {β : ℝ} (hβ : 0 < β) :
     penalizedEstimate ((1 : Matrix σ σ ℝ).submatrix X id) y K⁻¹ β =
@@ -360,9 +364,9 @@ theorem penalizedEstimate_submatrix_one_inv [Fintype σ] [DecidableEq σ] [Decid
 
 omit [Fintype ν] in
 /-- **The ridge objective is a penalized objective.** For a real matrix `X` with `m` rows and
-columns indexed by a finite type `ι`, responses `y : Fin m → ℝ`, a real number `λ` and a vector
-`θ : ι → ℝ`, the penalized objective with the identity matrix as penalty is the ridge objective
-`‖y - X θ‖² + λ ‖θ‖²`.
+columns indexed by a finite type `ι`, responses `y : Fin m → ℝ`, a real number $\lambda$ and a
+vector `θ : ι → ℝ`, the penalized objective with the identity matrix as penalty is the ridge
+objective $\|y - X \theta\|^2 + \lambda \|\theta\|^2$.
 
 Source: derived here. -/
 theorem penalizedObjective_one {m : ℕ} (X : Matrix (Fin m) ι ℝ) (y : Fin m → ℝ) (lam : ℝ)
@@ -371,8 +375,9 @@ theorem penalizedObjective_one {m : ℕ} (X : Matrix (Fin m) ι ℝ) (y : Fin m 
 
 omit [Fintype ν] in
 /-- **The ridge estimate is a penalized estimate.** For a real matrix `X` with `m` rows and columns
-indexed by a finite type `ι`, responses `y : Fin m → ℝ` and a real number `λ`, the penalized
-estimate with the identity matrix as penalty is the ridge estimate `(Xᵀ X + λ I)⁻¹ Xᵀ y`.
+indexed by a finite type `ι`, responses `y : Fin m → ℝ` and a real number $\lambda$, the penalized
+estimate with the identity matrix as penalty is the ridge estimate
+$(X^{\mathsf T} X + \lambda I)^{-1} X^{\mathsf T} y$.
 
 Source: derived here. -/
 theorem penalizedEstimate_one {m : ℕ} (X : Matrix (Fin m) ι ℝ) (y : Fin m → ℝ) (lam : ℝ) :

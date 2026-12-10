@@ -87,9 +87,9 @@ namespace Domains.Biology.ComputationalBiology.SequenceGaugeRegularizers
 
 variable (A : Type*) [Fintype A] [DecidableEq A] (ℓ : ℕ)
 
-/-- **Subsequence features.** For a finite alphabet `A` and a length `ℓ`, the pairs `(S, s)` of a
-set `S` of positions in `Fin ℓ` and a character `s i ∈ A` at each position `i ∈ S`, the empty set of
-positions included.
+/-- **Subsequence features.** For a finite alphabet `A` and a length `ℓ`, the pairs $(S, s)$ of a
+set `S` of positions in `Fin ℓ` and a character $s_i \in A$ at each position $i \in S$, the empty
+set of positions included.
 
 Source: introduced here, for the set of subsequences of S. Petti, C. Martí-Gómez, J. B. Kinney, J.
 Zhou and D. M. McCandlish, "On learning functions over biological sequence space: relating Gaussian
@@ -99,8 +99,8 @@ abbrev SubsequenceFeature : Type _ :=
   Σ S : Finset (Fin ℓ), (S → A)
 
 /-- **Design matrix of sequence space.** For a finite alphabet `A` and a length `ℓ`, the real matrix
-with a row for each sequence `x : Fin ℓ → A` and a column for each subsequence feature `(S, s)`,
-whose entry is `1` if `x i = s i` for every position `i ∈ S` and `0` otherwise.
+with a row for each sequence `x : Fin ℓ → A` and a column for each subsequence feature $(S, s)$,
+whose entry is $1$ if $x_i = s_i$ for every position $i \in S$ and $0$ otherwise.
 
 Source: introduced here, for the matrix `Φ` of S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and
 D. M. McCandlish, "On learning functions over biological sequence space: relating Gaussian process
@@ -110,7 +110,7 @@ def designMatrix : Matrix (Fin ℓ → A) (SubsequenceFeature A ℓ) ℝ :=
   fun x f => if (fun i : f.1 => x i) = f.2 then 1 else 0
 
 /-- **Gauge freedoms.** For a finite alphabet `A` and a length `ℓ`, the null space of the design
-matrix: the weight vectors `w` on subsequence features with `Φ w = 0`.
+matrix: the weight vectors `w` on subsequence features with $\Phi w = 0$.
 
 Source: introduced here, for Definition 1 of S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D.
 M. McCandlish, "On learning functions over biological sequence space: relating Gaussian process
@@ -132,9 +132,9 @@ def IsLinearGauge (Θ : Submodule ℝ (SubsequenceFeature A ℓ → ℝ)) : Prop
 /-- **Gauge regularizers.** For a finite alphabet `A`, a length `ℓ`, a real subspace `Θ` of the
 weight vectors on subsequence features and a matrix `Λ` on subsequence features, `Λ` is positive
 definite and, for every number `t` of measurements, all training sequences
-`X : Fin t → (Fin ℓ → A)`, measurements `y : Fin t → ℝ` and `β > 0`, the penalized estimate
-`(Φ_Xᵀ Φ_X + β Λ)⁻¹ Φ_Xᵀ y` lies in `Θ`, where `Φ_X` is the matrix of the rows of the design matrix
-at `X`.
+`X : Fin t → (Fin ℓ → A)`, measurements `y : Fin t → ℝ` and $\beta > 0$, the penalized estimate
+$(\Phi_X^{\mathsf T} \Phi_X + \beta \Lambda)^{-1} \Phi_X^{\mathsf T} y$ lies in `Θ`, where $\Phi_X$
+is the matrix of the rows of the design matrix at `X`.
 
 Source: introduced here, for the `Θ`-regularizers of Definition 3 of S. Petti, C. Martí-Gómez, J. B.
 Kinney, J. Zhou and D. M. McCandlish, "On learning functions over biological sequence space:
@@ -147,16 +147,16 @@ def IsGaugeRegularizer (Θ : Submodule ℝ (SubsequenceFeature A ℓ → ℝ))
     penalizedEstimate ((designMatrix A ℓ).submatrix X id) y Λ β ∈ Θ
 
 /-- **Posterior mean of Gaussian-process regression on sequences.** For a finite alphabet `A`, a
-length `ℓ`, a kernel `K` on the sequences `Fin ℓ → A`, a noise variance `σ2`, training sequences
-`X : Fin t → (Fin ℓ → A)` and measurements `y : Fin t → ℝ`, the function on sequences
-`K_{*X} (K_{XX} + σ2 I)⁻¹ y`, where `K_{*X}` is the matrix of the columns of `K` at `X` and `K_{XX}`
-that of its rows and columns at `X`.
+length `ℓ`, a kernel `K` on the sequences `Fin ℓ → A`, a noise variance $\sigma^2$, training
+sequences `X : Fin t → (Fin ℓ → A)` and measurements `y : Fin t → ℝ`, the function on sequences
+$K_{*X} (K_{XX} + \sigma^2 I)^{-1} y$, where $K_{*X}$ is the matrix of the columns of `K` at `X` and
+$K_{XX}$ that of its rows and columns at `X`.
 
-Source: introduced here, for the maximum a posteriori estimate `f_MAP(K, σ_n²)` of Definition 4 of
-S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions over
-biological sequence space: relating Gaussian process priors, regularization, and gauge fixing", J.
-Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect. 2.3, which is given
-there as the mean of the posterior law (3), for a positive definite `K`. -/
+Source: introduced here, for the maximum a posteriori estimate $f_{\mathrm{MAP}}(K, \sigma_n^2)$ of
+Definition 4 of S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning
+functions over biological sequence space: relating Gaussian process priors, regularization, and
+gauge fixing", J. Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect.
+2.3, which is given there as the mean of the posterior law (3), for a positive definite `K`. -/
 noncomputable def posteriorMean (K : Matrix (Fin ℓ → A) (Fin ℓ → A) ℝ) (σ2 : ℝ) {t : ℕ}
     (X : Fin t → (Fin ℓ → A)) (y : Fin t → ℝ) : (Fin ℓ → A) → ℝ :=
   (kernelMatrix (fun a b => K a b) id X * (kernelMatrix (fun a b => K a b) X X + σ2 • 1)⁻¹) *ᵥ y
@@ -164,8 +164,9 @@ noncomputable def posteriorMean (K : Matrix (Fin ℓ → A) (Fin ℓ → A) ℝ)
 /-- **Regularizers inducing a Gaussian-process prior.** For a finite alphabet `A`, a length `ℓ`, a
 matrix `Λ` on subsequence features and a kernel `K` on sequences, for every number `t` of
 measurements, all training sequences `X : Fin t → (Fin ℓ → A)`, measurements `y : Fin t → ℝ` and
-`σ2 > 0`, the landscape `Φ w` of the penalized estimate `w = (Φ_Xᵀ Φ_X + σ2 Λ)⁻¹ Φ_Xᵀ y` is the
-posterior mean `K_{*X} (K_{XX} + σ2 I)⁻¹ y`.
+$\sigma^2 > 0$, the landscape $\Phi w$ of the penalized estimate
+$w = (\Phi_X^{\mathsf T} \Phi_X + \sigma^2 \Lambda)^{-1} \Phi_X^{\mathsf T} y$ is the posterior mean
+$K_{*X} (K_{XX} + \sigma^2 I)^{-1} y$.
 
 Source: introduced here, for Definition 5 of S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D.
 M. McCandlish, "On learning functions over biological sequence space: relating Gaussian process
@@ -179,8 +180,8 @@ def InducesPrior (Λ : Matrix (SubsequenceFeature A ℓ) (SubsequenceFeature A �
       posteriorMean A ℓ K σ2 X y
 
 omit [DecidableEq A] in
-/-- **Number of subsequence features.** For a finite alphabet `A` with `α` characters and a length
-`ℓ`, there are `(α + 1) ^ ℓ` subsequence features.
+/-- **Number of subsequence features.** For a finite alphabet `A` with $\alpha$ characters and a
+length `ℓ`, there are $(\alpha + 1)^{\ell}$ subsequence features.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -195,15 +196,13 @@ theorem card_subsequenceFeature :
   exact h
 
 /-- **Every landscape has a weight representation.** For a finite alphabet `A` and a length `ℓ`,
-every real function `f` on the sequences `Fin ℓ → A` is `Φ w` for some weight vector `w` on
-subsequence features, where `Φ` is the design matrix: the weights on the features with all `ℓ`
-positions can be the values of `f`.
+every real function `f` on the sequences `Fin ℓ → A` is $\Phi w$ for some weight vector `w` on
+subsequence features, where `Φ` is the design matrix.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
 J. Math. Biol. 92 (2026), article 78 (read at PubMed Central, PMC13128692), Sect. 2.1, which writes
-every function on sequence space as a weighted sum of the indicators of subsequence features; the
-representation through the features with all positions is derived here. -/
+every function on sequence space as a weighted sum of the indicators of subsequence features. -/
 theorem designMatrix_surjective : Function.Surjective (toLin' (designMatrix A ℓ)) := by
   classical
   intro g
@@ -225,8 +224,8 @@ theorem designMatrix_surjective : Function.Surjective (toLin' (designMatrix A �
   simp only [Finset.sum_ite_eq, Finset.mem_univ, hfull, ite_mul, one_mul, zero_mul, ↓reduceIte]
 
 /-- **Representatives in a linear gauge.** For a finite alphabet `A`, a length `ℓ` and a linear
-gauge `Θ`, every real function `f` on the sequences `Fin ℓ → A` is `Φ θ` for exactly one weight
-vector `θ ∈ Θ`, where `Φ` is the design matrix.
+gauge `Θ`, every real function `f` on the sequences `Fin ℓ → A` is $\Phi \theta$ for exactly one
+weight vector $\theta \in \Theta$, where `Φ` is the design matrix.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -265,10 +264,11 @@ theorem isGaugeRegularizer_of_orthogonalizes {Θ : Submodule ℝ (SubsequenceFea
 /-- **Gauge regularizers that induce a Gaussian-process prior.** For a finite alphabet `A`, a length
 `ℓ`, a linear gauge `Θ`, a positive definite kernel `K` on the sequences `Fin ℓ → A` and a real
 matrix `B` with a column for each subsequence feature and null space `Θ`, the matrix
-`Λ = Φᵀ K⁻¹ Φ + Bᵀ B`, where `Φ` is the design matrix, is a `Θ`-regularizer that induces the
-Gaussian-process prior `N(0, K)`: for all training sequences `X`, measurements `y` and `σ² > 0`, the
-landscape `Φ w` of the penalized estimate `w` with penalty `Λ` and weight `σ²` is the posterior mean
-`K_{*X} (K_{XX} + σ² I)⁻¹ y`.
+$\Lambda = \Phi^{\mathsf T} K^{-1} \Phi + B^{\mathsf T} B$, where `Φ` is the design matrix, is a
+`Θ`-regularizer that induces the Gaussian-process prior $\mathcal N(0, K)$: for all training
+sequences `X`, measurements `y` and $\sigma^2 > 0$, the landscape $\Phi w$ of the penalized estimate
+`w` with penalty `Λ` and weight $\sigma^2$ is the posterior mean
+$K_{*X} (K_{XX} + \sigma^2 I)^{-1} y$.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -289,7 +289,7 @@ theorem isGaugeRegularizer_and_inducesPrior {Θ : Submodule ℝ (SubsequenceFeat
 /-- **Existence of gauge regularizers that induce a prior.** For a finite alphabet `A`, a length
 `ℓ`, every linear gauge `Θ` and every positive definite kernel `K` on the sequences `Fin ℓ → A`,
 some matrix on subsequence features is a `Θ`-regularizer that induces the Gaussian-process prior
-`N(0, K)`.
+$\mathcal N(0, K)$.
 
 Source: S. Petti, C. Martí-Gómez, J. B. Kinney, J. Zhou and D. M. McCandlish, "On learning functions
 over biological sequence space: relating Gaussian process priors, regularization, and gauge fixing",
@@ -307,14 +307,14 @@ theorem exists_isGaugeRegularizer_and_inducesPrior
 /-- **The posterior law of the landscape is centred at the regularized fit.** Let `A` be a finite
 alphabet, `ℓ` a length, `Θ` a linear gauge, `K` a positive definite kernel on the sequences
 `Fin ℓ → A`, `B` a real matrix with a column for each subsequence feature and null space `Θ`,
-`σ² > 0`, and `X : Fin t → (Fin ℓ → A)` training sequences. Let `V` be a measurable random vector,
-on a probability space, of the values of a landscape at all sequences and of `t` measurements, whose
-law is the Gaussian with mean `0` and the covariance of Gaussian-process regression with kernel `K`
-and noise variance `σ²` at all sequences and at `X`. Then for almost every value `y` of the
-measurements, the conditional law of the landscape given the measurements `y` is the Gaussian with
-mean `Φ w`, where `w` is the penalized estimate for the rows of the design matrix `Φ` at `X` with
-penalty `Φᵀ K⁻¹ Φ + Bᵀ B` and weight `σ²`, and with covariance
-`K - K_{*X} (K_{XX} + σ² I)⁻¹ K_{X*}`.
+$\sigma^2 > 0$, and `X : Fin t → (Fin ℓ → A)` training sequences. Let `V` be a measurable random
+vector, on a probability space, of the values of a landscape at all sequences and of `t`
+measurements, whose law is the Gaussian with mean $0$ and the covariance of Gaussian-process
+regression with kernel `K` and noise variance $\sigma^2$ at all sequences and at `X`. Then for
+almost every value `y` of the measurements, the conditional law of the landscape given the
+measurements `y` is the Gaussian with mean $\Phi w$, where `w` is the penalized estimate for the
+rows of the design matrix `Φ` at `X` with penalty $\Phi^{\mathsf T} K^{-1} \Phi + B^{\mathsf T} B$
+and weight $\sigma^2$, and with covariance $K - K_{*X} (K_{XX} + \sigma^2 I)^{-1} K_{X*}$.
 
 Source: derived here, from
 `Cslib.MachineLearning.GaussianProcessRegression.condDistrib_test_given_targets` and
