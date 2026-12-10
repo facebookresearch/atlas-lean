@@ -6,13 +6,13 @@
 - [Testing locality on one plus a maximal ideal](one-plus-maximal-ideal-criterion.md)
 - [A unit test for locality using complementary elements](unit-or-one-minus-unit-test.md)
 - [The Jacobson radical of a local ring is its maximal ideal](jacobson-radical-of-a-local-ring.md)
-- [A product of two nonzero rings is not local](product-of-two-nonzero-rings-is-not-local.md)
+- [A product of two nontrivial semirings is not local](product-of-two-nonzero-rings-is-not-local.md)
 - [Semilocal ring](semilocal-ring.md)
 
-## Maps between local rings
+## Local maps and residue fields
 
-- [Local homomorphism of local rings](local-ring-homomorphism.md)
-- [Maximal ideal criteria for a local homomorphism](maximal-ideals-and-local-homomorphisms.md)
+- [Local maps between monoids](local-ring-homomorphism.md)
+- [Maximal ideal criteria for a homomorphism of commutative local semirings](maximal-ideals-and-local-homomorphisms.md)
 - [The residue field map of a local homomorphism](induced-map-of-residue-fields.md)
 
 ## Local rings, quotients and residue fields
