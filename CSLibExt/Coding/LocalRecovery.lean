@@ -28,16 +28,22 @@ open Finset
 
 /-- **Local recovery at a coordinate.** A symbol at position $i$ of a block code $C$ is locally
 recoverable with locality $r$ when a fixed set of at most $r$ other positions determines it:
-any two words of $C$ that agree on that set agree at $i$. See Guruswami, Rudra and Sudan,
-*Essential Coding Theory*, Definitions 19.2.1–19.2.2. -/
+any two words of $C$ that agree on that set agree at $i$.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Definitions 19.2.1–19.2.2. -/
 def LocallyRecoverableAt {α : Type*} {n : ℕ} (C : Set (Fin n → α)) (r : ℕ) (i : Fin n) : Prop :=
   ∃ R : Finset (Fin n), i ∉ R ∧ R.card ≤ r ∧
     ∀ x ∈ C, ∀ y ∈ C, (∀ j ∈ R, x j = y j) → x i = y i
 
 /-- **Locally recoverable linear code.** A linear code over a field is an $(r,d)$-locally
 recoverable code if its minimum Hamming distance is at least $d$ and every coordinate of a
-codeword is recoverable from a fixed set of at most $r$ other coordinates. See Guruswami,
-Rudra and Sudan, *Essential Coding Theory*, Definition 19.2.2. -/
+codeword is recoverable from a fixed set of at most $r$ other coordinates.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Definition 19.2.2. -/
 def LinearCode.IsLocallyRecoverable {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
     (C : LinearCode F (Fin n)) (r d : ℕ) : Prop :=
   (d : ℕ∞) ≤ C.minDist ∧ ∀ i, LocallyRecoverableAt (C : Set (Fin n → F)) r i
@@ -142,8 +148,12 @@ private theorem recovery_meets_complement {α : Type*} [Nontrivial α] {n r : �
 over a finite alphabet of size $q\ge2$ and minimum distance at least $d$. Suppose restriction
 to $k\ge1$ specified coordinates gives a bijection with the $q^k$ possible messages, and each
 of those coordinates is recoverable from at most $r\ge1$ other coordinates. Then
-$d\le n-k-\lceil k/r\rceil+2$. See Guruswami, Rudra and Sudan, *Essential Coding Theory*,
-Theorem 19.4.1: its proof covers the not necessarily linear codes of Exercise 19.5. -/
+$d\le n-k-\lceil k/r\rceil+2$.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Theorem 19.4.1: its proof covers the not necessarily linear codes
+of Exercise 19.5. -/
 theorem messageLocality_singleton_bound {α : Type*} [Finite α] [Nontrivial α] [DecidableEq α]
     {n r d : ℕ} (hr : 0 < r) (C : Finset (Fin n → α)) (I : Finset (Fin n)) (hk : 0 < I.card)
     (hI : Function.Bijective (fun (x : C) (j : I) ↦ x.val j.val))
@@ -230,9 +240,12 @@ private lemma exists_information_set {F : Type*} [Field F] {n : ℕ}
 
 /-- **Singleton-type bound for all-symbol local recovery.** Suppose a linear code of length $n$
 over a finite field has positive dimension $k$, minimum distance at least $d$, and locality
- $r\ge1$ at every coordinate. Then $d\le n-k-\lceil k/r\rceil+2$. This is the all-symbol case
-of Guruswami, Rudra and Sudan, *Essential Coding Theory*, Theorem 19.4.1: the theorem needs
-local recovery only at the coordinates of an information set. -/
+ $r\ge1$ at every coordinate. Then $d\le n-k-\lceil k/r\rceil+2$.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+draft dated August 26, 2025, Theorem 19.4.1, which requires recovery at the coordinates of an
+information set; the all-symbol case is used here. -/
 theorem LinearCode.IsLocallyRecoverable.singleton_bound {F : Type*} [Field F] [Finite F]
     [DecidableEq F] {n r d : ℕ} {C : LinearCode F (Fin n)} (h : C.IsLocallyRecoverable r d)
     (hk : 0 < Module.finrank F C) (hr : 0 < r) :
