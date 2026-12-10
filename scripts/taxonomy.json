@@ -2749,7 +2749,7 @@
   "WantedExt/Physics/RollingInclinedPlaneWanted": {"to": "Physics/classical-mechanics/rigid-bodies-and-mechanisms", "title": "Moments of inertia and rolling"},
   "WantedExt/Physics/ScalarFieldEnergyBalanceWanted": {"to": "Physics/fields-electromagnetism", "title": "Classical field theory: from action to boundary flux", "folder": "classical-field-theory"},
   "PhyslibExt/ClassicalMechanics/So3CrossProduct": {"to": "Physics/classical-mechanics", "title": "Robot kinematics"},
-  "WantedExt/Physics/SpatialInertiaWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
+  "PhyslibExt/ClassicalMechanics/RigidBody/SpatialInertia": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Physics/SpeedOfSoundIdealGasWanted": {"to": "Physics/waves-and-acoustics", "title": "Sound in gases"},
   "WantedExt/Physics/SphericalLaughlinSectorEnergiesWanted": {"to": "Physics/quantum-mechanics", "title": "Spherical Laughlin sector energies and gaps", "folder": "finite-fermionic-fock-space"},
   "WantedExt/Physics/SphericalMassDistributionWanted": {"to": "Physics/astrophysics", "title": "Galactic dynamics"},
