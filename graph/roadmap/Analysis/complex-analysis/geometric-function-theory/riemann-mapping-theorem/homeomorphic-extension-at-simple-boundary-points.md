@@ -4,9 +4,9 @@ Let $U\subseteq\mathbb C$ be a bounded simply connected region and suppose that 
 
 ## Depends on
 
-- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): boundedness means that some ball of finite radius contains $U$.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Simple boundary point of a plane region](simple-boundary-point.md)
 - [Open unit disc](unit-disk.md)

@@ -5,7 +5,7 @@ Let $b$ belong to the boundary of a plane region $U$. The point $b$ is *simple* 
 ## Depends on
 
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
