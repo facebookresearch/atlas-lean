@@ -2,6 +2,7 @@
 
 Cooperative game theory studies games in which coalitions of players can make binding agreements, and solution concepts such as the core and the Shapley value for dividing a coalition's worth.
 
+- [Finite coalitional games and the Shapley value](finite-coalitional-games-and-shapley-value.md): a fourteen-week route from blocking coalitions to voting power and its computational cost.
 - [Shapley value](shapley-value/README.md)
 - [Weighted graph games](weighted-graph-games/README.md)
 - [Envy-freeness as a comparison of sums](is-ef-iff-sum-ite-le.md)
@@ -15,7 +16,6 @@ Cooperative game theory studies games in which coalitions of players can make bi
 - [Fisher Markets and Gross Substitutes](fisher-markets-and-gross-substitutes/README.md)
 - [Multicast Cost Sharing](multicast-cost-sharing/README.md)
 - [The Nucleolus and NTU Games](nucleolus-and-ntu-games/README.md)
-- [Nucleolus and NTU games](nucleolus-and-ntu-games-2/README.md)
 
 ## Coalitions and institutions: who may deviate?
 
@@ -36,3 +36,7 @@ Reading: Osborne and Rubinstein (1994), §§13.1–13.2 and 14.4; Vickrey, [Coun
 - [Noncooperative games](../noncooperative-games/README.md): strategic games without binding agreements.
 - [Linear programming](../../Geometry/convex-geometry/linear-programming/README.md): LP duality, the tool behind the Bondareva–Shapley theorem.
 - [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): stable matchings, the core of the marriage game, found by the Gale–Shapley algorithm.
+
+- [Convex games and marginal allocations](convex-games-and-marginal-allocations/README.md)
+
+- [Voting games and pivotal power](voting-games-and-pivotal-power/README.md)

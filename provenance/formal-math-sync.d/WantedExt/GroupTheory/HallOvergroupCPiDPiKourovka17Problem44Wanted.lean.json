@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/HallOvergroupCPiDPiKourovka17Problem44Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79aa30bb0a652dcabbb1a09b924b31327e1e952e2e90fc5c484e4e322ec9a2ea", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3fe15b978b705ba2c8e18eb3b8722abb9b523f88e7cf84e6b16a8ffe55302058"}
+  ]
+}

@@ -1,4 +1,4 @@
-# Koenigsmann's $R^{(7)}_p$
+# Koenigsmann's $R^{\lbrack 7\rbrack}_p$
 
 For $p \in \mathbb{Q}$,
 $R^{[7]}_p = T_{-1,-p} + T_{-2,p}$.

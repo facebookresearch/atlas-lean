@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/TwistedUnitClassSubgroupKourovka18Problem14.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7a0bf25ae7964ef3d92dd1aa23440b79e92d01daa714454c9348e555a10f3c6", "rationale": "Move the proved abelian refutation and the conjecture definitions from WantedExt/GroupTheory/TwistedUnitClassSubgroupKourovka18Problem14Wanted.lean, preserving their names, statements and existing docstrings. Also: the docstring's bold lead is a neutral title."}
+  ]
+}

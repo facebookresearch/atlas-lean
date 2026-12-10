@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/DoublyTransitivePeriodicStabilizerKourovka10Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23002dc7a0752e1e8a382aaf1d073ca6f965a75517057ce89d44534d345aedb5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4868ec9dac1634f44ded3871d94271d037ec4d217ae5c42fd2c42593b4ecf48d"}
+  ]
+}

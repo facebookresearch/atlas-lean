@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SpectrumRecognitionPSL27Kourovka16Problem57Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fcaee6b7c1a39c185b89ecc65527d67a0d02867d70fe4d57fd988d0adf5975ca", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "10dbc7e7df665dd8a5eb069429cc3ad8bf5a0fbcd9dbf25441c82be28b23cc09"}
+  ]
+}

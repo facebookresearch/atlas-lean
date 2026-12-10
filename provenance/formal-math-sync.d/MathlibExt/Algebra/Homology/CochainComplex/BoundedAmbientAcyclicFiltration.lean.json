@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CochainComplex/BoundedAmbientAcyclicFiltration.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "edd471abf2961d1ab93de1bd92f4ca8d3f904d10a19a9321d1713f4b4c39303a",
+      "rationale": "Atlas legal header and mathematical documentation retained. Constructs successive upper kernel stages, their actual inclusions and short exact rows, ambient acyclicity and the finite terminal zero stage. The original stage, descendant and support maps and all exact-category/ambient hypotheses are retained. Original author and license notices and immutable upstream origin fields are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c30f5233715266345cd1d71f44744af4fe451ada6891f4bd02f383d09d3a9c89"
+    }
+  ]
+}

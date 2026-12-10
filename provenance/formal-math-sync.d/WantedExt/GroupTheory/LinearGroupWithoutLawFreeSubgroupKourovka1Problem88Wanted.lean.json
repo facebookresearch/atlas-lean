@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LinearGroupWithoutLawFreeSubgroupKourovka1Problem88Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fbb476419b9d65aa6fe398b0cf208d8f21e12ecf586d3d3345c987fead1729eb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9d65512b6a3bc7994ffc8d525b1681942bd9a9b14dd18e0316b75b2590a2a79c"}
+  ]
+}

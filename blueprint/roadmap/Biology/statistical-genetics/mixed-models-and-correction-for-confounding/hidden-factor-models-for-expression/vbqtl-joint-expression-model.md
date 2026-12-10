@@ -10,11 +10,14 @@ where each component $y^{(i)}_{g,j}$ is itself Gaussian with precision $\tau_g$ 
 2. **known factors:** mean $\sum_{c=1}^{C} v_{g,c} f_{c,j}$, with $v_{g,c} \sim N(0, \alpha_c^{-1})$ and $\alpha_c \sim \mathrm{Gamma}(a_\alpha, b_\alpha)$;
 3. **hidden factors:** mean $\sum_{k=1}^{K} w_{g,k} x_{k,j}$, with $x_{k,j} \sim N(0, 1)$, $w_{g,k} \sim N(0, \beta_k^{-1})$ and $\beta_k \sim \mathrm{Gamma}(a_\beta, b_\beta)$.
 
-The gamma priors on the per-factor precisions $\alpha_c$, $\beta_k$ implement automatic relevance determination: a factor whose weights are all small acquires a large precision and is switched off, so $K$ need only be an upper bound. The prior association probability $p_{\mathrm{ass}}$ plays the role of a significance threshold. Inference is by variational Bayes on a factorized posterior; for tractability at most one SNP per gene is allowed to have $b_{n,g} = 1$.
+All six gamma shape and rate parameters are positive; the variables drawn above are independent within each layer given the layers above them. Inference minimizes the reverse Kullback–Leibler divergence $\mathrm{KL}(Q \,\|\, p(\cdot \mid Y))$ to the posterior of the latent variables given $Y$, over variational laws $Q$ that are products of five block laws (the precisions; the association indicators and effects jointly; the hidden factors $x$; the weights $v$ and $w$; the three components) and under which, almost surely, at most one SNP per gene has $b_{n,g} = 1$; this objective is specified for almost every observed $Y$.
 
-## Expansion
+## Remarks
 
-Conditionally on all other variables, each weight vector, factor, effect and precision has a conjugate Gaussian or gamma conditional, which is what makes coordinate-wise variational updates closed-form. The model contains as special cases standard single-SNP regression (no factors), regression with known covariates, and Bayesian factor analysis without genetics (the hidden-factor component alone).
+The source's claims beyond the statement above.
+
+- "The prior probability … of an individual association controls the complexity of the model by influencing the a priori expected number of significant associations; this parameter corresponds to a significance threshold in a classical setting" (symbol elided) (Stegle et al. 2010, Methods, genotype effect model, after equation (4)).
+- "Again, the ARD prior switches unused factors off, thereby providing probabilistic complexity control" (Stegle et al. 2010, Methods, hidden factor model, after equation (11)).
 
 ## Sources
 

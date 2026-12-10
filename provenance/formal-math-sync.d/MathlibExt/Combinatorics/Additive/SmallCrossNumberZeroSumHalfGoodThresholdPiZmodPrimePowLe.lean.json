@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SmallCrossNumberZeroSumHalfGoodThresholdPiZmodPrimePowLe.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3a3c83f9697c67a1d173af6e18f440be466caa790ed4dd5325aeee8cc106aa9", "rationale": "Moved `halfGoodThreshold` from WantedExt/Combinatorics/Additive/SmallCrossNumberZeroSumWanted.lean when `halfGoodThreshold_pi_zmod_prime_pow_le` was proved, preserving their names, definitions and statements."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DenseMultisetSubcompleteErdosProblem343Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6efb12baae8a0c4092e4ea46fa14c067aa1d2cbfc7ae02364a0e9dc5f08aaeed", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "daeac350caeb9dd8e328dcbe710870a367ed879df1067fbde7e73bc01c9a6de5"}
+  ]
+}

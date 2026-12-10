@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Coding/CycleShannonBoundsBpz2026CycleSevenLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f1d44afe5b3957d84168d99b56b76ccfcf0899d5a75fe4fb91a40f54388e0b5", "rationale": "Moved `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20`, `bpzC7Pi40` from WantedExt/Combinatorics/Coding/CycleShannonBoundsWanted.lean when `bpz2026CycleSevenLowerBound` was proved, preserving their names, definitions and statements."}
+  ]
+}

@@ -1,4 +1,4 @@
-# Negative answer to Bergman's retract intersection question (Kourovka Problem 17.19)
+# Negation of Bergman's retract intersection question (Kourovka Problem 17.19), as a statement
 
 It is not
 the case that for every natural number $n$, every retract $R$ of the free group $F_n$ on $n$

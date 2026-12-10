@@ -429,4 +429,53 @@ theorem card_substituted_lt {n : ℕ} (G : Dag n) :
 
 end Block
 
+/-- Pebbling formulas and their canonical Boolean substitutions, as in Nordström,
+*Pebble games, proof complexity, and time-space trade-offs*, LMCS 9(3:15) (2013),
+Definitions 2.11 and 2.12, https://arxiv.org/abs/1307.3913; and Ben-Sasson,
+Impagliazzo and Wigderson, *Near optimal separation of tree-like and general resolution*,
+Combinatorica 24 (2004), 585–603.
+
+`Dag n` represents a finite acyclic graph with a unique sink and in-degree at most two;
+its sink supplies nonemptiness. The vertex clause at a source is a positive unit clause.
+The pebbling formula is minimally unsatisfiable, has exactly `n + 1` distinct clauses
+over exactly `n` variables, and has width at most three. For every nonconstant Boolean
+`Block ℓ`, canonical maxterms on disjoint blocks are distributed through each clause.
+Substitution preserves the intended semantics, remains unsatisfiable, and has strictly
+fewer than `(n + 1) * 2 ^ (3 * ℓ)` clauses, each of width at most `3 * ℓ`.
+Clauses and formulas use the finite-set representation, so counts ignore
+multiplicity. -/
+theorem pebblingFormula_spec {n : ℕ} (G : Dag n) :
+    G.formula = insert {(G.sink.val, false)}
+      ((Finset.univ : Finset (Fin n)).image fun v =>
+        insert (v.val, true) ((G.pred v).image fun u => (u.val, false))) ∧
+    (∀ σ : ℕ → Bool, ¬ Satisfies σ G.formula) ∧
+    (∀ C ∈ G.formula, ∃ σ : ℕ → Bool, Satisfies σ (G.formula.erase C)) ∧
+    G.formula.card = n + 1 ∧
+    (∀ x : ℕ, (∃ C ∈ G.formula, ∃ b : Bool, (x, b) ∈ C) ↔ x < n) ∧
+    (∀ C ∈ G.formula, C.card ≤ 3) ∧
+    (∀ (ℓ : ℕ) (f : Block ℓ),
+      Function.Injective (fun p : Fin n × Fin ℓ => Nat.pair p.1.val p.2.val) ∧
+      (∀ l : Lit, f.literal l =
+        (Finset.univ.filter fun a : Fin ℓ → Bool => f.eval a ≠ l.2).image
+          (Block.maxterm l.1)) ∧
+      (∀ C : Finset Lit, f.clause C =
+        (Fintype.piFinset fun l : C => f.literal l.val).image
+          (fun cs => Finset.univ.biUnion fun l : C => cs l)) ∧
+      f.substitute G.formula = G.formula.biUnion f.clause ∧
+      (∀ (σ : ℕ → Bool) (l : Lit),
+        Satisfies σ (f.literal l) ↔ f.eval (Block.read σ l.1) = l.2) ∧
+      (∀ σ : ℕ → Bool, Satisfies σ (f.substitute G.formula) ↔
+        Satisfies (fun x => f.eval (Block.read σ x)) G.formula) ∧
+      (∀ σ : ℕ → Bool, ¬ Satisfies σ (f.substitute G.formula)) ∧
+      (f.substitute G.formula).card < (n + 1) * 2 ^ (3 * ℓ) ∧
+      (∀ D ∈ f.substitute G.formula, D.card ≤ 3 * ℓ)) := by
+  refine ⟨rfl, G.unsatisfiable, fun C hC => G.satisfiable_erase hC, G.card_formula,
+    G.occurs_iff_lt, fun C hC => G.card_clause_le hC, fun ℓ f => ⟨?_, fun l => rfl, fun C => rfl,
+    rfl, f.satisfies_literal_iff, fun σ => f.satisfies_substitute_iff σ G.formula,
+    f.unsatisfiable_substituted G, f.card_substituted_lt G,
+    fun D hD => f.card_mem_substituted_le G hD⟩⟩
+  rintro ⟨a, i⟩ ⟨b, j⟩ h
+  obtain ⟨h₁, h₂⟩ := Nat.pair_eq_pair.mp h
+  exact Prod.ext (Fin.ext h₁) (Fin.ext h₂)
+
 end Cslib.Logic.LegacyPL.Pebbling

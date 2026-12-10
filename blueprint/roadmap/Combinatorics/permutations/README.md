@@ -4,3 +4,4 @@ Permutations of a finite set as combinatorial objects: pattern containment and a
 
 - [Permutation patterns](permutation-patterns/README.md)
 - [Permutation statistics and cycle structure](permutation-statistics/README.md)
+- [Number of permutations of a finite type](card-perm.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DensityZeroThinBasisErdosProblem333Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "569ce5d65580a72f99e522675227aee4b8ce731f4d3c9ace5d7bad67f1c561a0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Restate the docstring of densityZeroHasThinBasis_refuted as the guard-approved refutation text, from Erdős and Newman (1977), Theorem 2, as observed by Bloom, Erdős Problems #333 (route-(b) docstrings, Graph guard GO). No statement changes.", "upstream_sha256": "a76b52cd9d9f4467ee3cb1e5d4cb5bfc7a5f382fdfae801728d0b9fd5c027fbe"}
+  ]
+}

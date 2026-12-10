@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TrivialGroupPrimitiveRelatorKourovka1Problem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d8c0621276f782aeb7680a784686120523011b5873a9c1a288475eb06c0692b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "411ea9147efb0c9c17d56fa58842fb4b6745c16a2737e38c985c99b4d5bb1983"}
+  ]
+}

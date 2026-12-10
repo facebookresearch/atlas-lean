@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RandomGraphListChromaticErdosProblem799Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "247177dd731a6dec9b36e553b7fb2da7b32a6bcd626221357e405479388e6378", "rationale": "Also: Move the proved `listChromaticNumberSublinearAlmostAll_holds` to MathlibExt/GraphTheory/RandomGraphListChromaticErdosProblem799.lean and re-export it here.", "upstream_sha256": "ffb297b1999fac4cd77fcd85c85f230ac076463b41279132c0ce197bfdf279ea"}
+  ]
+}

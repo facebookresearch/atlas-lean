@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SnevilyTransversal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f111bea0193aa380ec8590a477c23da88350ad8c8c27b086ae6a79155c4e0f0", "rationale": "Moved from WantedExt/Combinatorics/SnevilyTransversalWanted.lean when the wanted theorem was proved, preserving the names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SnevilyTransversalWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add a dated status line to the docstring of conjecture_holds (the Lean statement is proved in this library; the abstract of Arsovski's refereed paper quoted with its full citation) and correct the author's first name in its Source line to Bodan. Also: Give the docstring of conjecture_holds a neutral bold title."}
+  ]
+}

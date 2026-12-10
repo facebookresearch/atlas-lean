@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/BurnsideHigmanEmbeddingKourovka12Problem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb719d561ddb688678d130d7a428d23510f76bc21a70a082b7b83d2690df5024", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "79d5ae11a03d1a5e2aad98078529d5c33c6d4ec0ffa43a028cb49649bfe64250"}
+  ]
+}

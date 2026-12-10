@@ -25,3 +25,5 @@
 - [Importance sampling with the Radon–Nikodym weight is unbiased](integral-is-estimate-rn-deriv.md)
 - [Importance sampling with the Radon–Nikodym weight is consistent](tendsto-is-estimate-rn-deriv.md)
 - [Importance sampling with unit weight is plain Monte Carlo](is-estimate-one.md)
+- [Admissible Densities](admissible-densities.md)
+- [Optimal Density](optimal-density.md)

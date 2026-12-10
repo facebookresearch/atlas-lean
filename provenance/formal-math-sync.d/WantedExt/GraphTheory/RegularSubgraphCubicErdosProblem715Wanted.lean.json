@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RegularSubgraphCubicErdosProblem715Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fdf29f585a580829c04f9439853ba747b449384461b11c315109e97ae5493b6c", "rationale": "ATLAS-side docstring edit not in formal-math: the two _holds docstrings cite the Alon-Friedland-Kalai note in J. Combin. Theory Ser. B 37 (1984), 92-93 (not volume 36) and the r >= 5 case in J. Combin. Theory Ser. B 37 (1984), 79-91, Theorem 4.3. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2c01f40254991564d426c742df216bb3ed0c4c36aaee4720a657a596da01cbe6"}
+  ]
+}

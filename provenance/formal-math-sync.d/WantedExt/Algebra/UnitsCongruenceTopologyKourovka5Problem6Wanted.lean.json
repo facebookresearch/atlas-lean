@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/UnitsCongruenceTopologyKourovka5Problem6Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c950afe2f42990d07792254cdbb4087945c0fb1acc222ec7366c9132835220bd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "06fa398a363fb495ee64a6af17df1c903ede685c207648a60480e10e5749f3ba"}
+  ]
+}

@@ -6,7 +6,7 @@ $$g_w(z)=\big[\,1,\ 1+z,\ \dots,\ 1+z+\dots+z^{w-1}\,\big],$$
 
 each output repeated a Poisson number of times. For stream probabilities $\mathbf p=(p_1,\dots,p_w)$, $p_j=\mathbb P(W=j)$, the *averaged free distance* is $\tilde d_{\mathrm{free}}=\min_{v\ne0}\sum_jp_j\,\mathrm{wt}(v^{(j)})$ over nonzero codewords.
 
-**Theorem.**
+**Theorem.** For $p\ne\tfrac12$:
 
 *(1)* If $W\in\{1,2\}$ with probability $\tfrac12$ each, the optimal coverage is $c(p)=\dfrac{2/3}{1-e^{-D(\theta)}}$.
 
@@ -18,13 +18,13 @@ $$c(p)=\frac1{\tilde d_{\mathrm{free}}\,(1-e^{-D(\theta)})}=\frac1{\min\{\mathbb
 
 Linking more distant SNPs therefore lowers the required coverage by a factor up to $2$, beyond which longer inserts do not help.
 
-## Depends on
-
-- [Optimal coverage for haplotype assembly from adjacent-SNP mate-pairs](optimal-coverage-for-haplotype-assembly-from-adjacent-snp-mate-pairs.md)
-
 ## Expansion
 
 Haplotype assembly is ML decoding of the convolutional code with the Viterbi algorithm on a trellis with $2^{w-1}$ states, except that the code cannot be zero-terminated because the SNP values are given. As in the adjacent case, the analysis is a union bound over error events of the trellis: an error event whose codeword differs from the truth in averaged weight $d$ is supported by a Poisson number of observations proportional to $d\,c\ln n$, so it has probability about $n^{-c\,d(1-e^{-D(\theta)})}$; with $O(n)$ starting positions, the minimum-weight events decide the threshold $c\,\tilde d_{\mathrm{free}}(1-e^{-D(\theta)})=1$, and a matching lower bound holds even for the ML decoder. The weight computation: a single-monomial input produces weight $j$ on stream $j$ (averaged weight $\mathbb E[W]$), while any input with two or more monomials has weight at least $2$ on every stream, attained by $1+z$; for $w\ge3$ a monomial gives total weight $w(w+1)/2\ge2w$ (with equality at $w=3$), so $d_{\mathrm{free}}=2w$. For $w=2$ the free distance is $3$, giving $\frac{2}{3}$.
+
+Statement prerequisites:
+
+- [Optimal coverage for haplotype assembly from adjacent-SNP mate-pairs](optimal-coverage-for-haplotype-assembly-from-adjacent-snp-mate-pairs.md)
 
 ## Sources
 

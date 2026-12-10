@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/TuranPowerSumLowerBoundErdosProblem519Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2c35eedafdd217d76457893fd8f4f8a5976b594a35bf494904dbbe313274cbd", "rationale": "Move the definition and completed proof of the Turán power-sum lower bound to MathlibExt, and preserve the legacy import by re-exporting both declarations.", "upstream_sha256": "82c4311c3b93e7c7d63cb713ba89a7c19409eef7da28bca3745fb01537985b67"}
+  ]
+}

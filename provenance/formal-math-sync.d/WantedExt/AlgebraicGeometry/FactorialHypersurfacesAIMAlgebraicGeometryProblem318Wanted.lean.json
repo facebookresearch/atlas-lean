@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/AlgebraicGeometry/FactorialHypersurfacesAIMAlgebraicGeometryProblem318Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9a8286a96afb80f26987ffe3206ed54ffdef4941b1e8fdfd5ab32f1271b3ceb4", "rationale": "ATLAS-side docstring edit not in formal-math: the singularLocus docstring introduces the gradient test at the fixed representative P.rep and calls it the singular locus of the hypersurface only for nonzero f homogeneous of positive degree (for f = x0^2 - x0 the test depends on the representative), and the HasOnlyFinitelyManyNodes docstring reads the predicate as at most isolated ordinary double points, with Hessian rank 4 the maximum at a singular point, for nonzero f homogeneous of positive degree (for f = 1, and for f = 0, which is homogeneous of every degree and whose zero set is the smooth P^4, every point passes the gradient test with a zero Hessian), and gives a rank-5 example without homogeneity. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "129333408487e7cb0350a377f0de79992ac1e3124455b542ed8c8f1ade40c3b8"}
+  ]
+}

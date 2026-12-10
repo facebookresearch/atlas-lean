@@ -297,27 +297,36 @@ lemma bc113_bForest_acyclic (G : SimpleGraph V) (B : V → Prop) (hreach : bc113
 def bc113_HasChild (G : SimpleGraph V) (B : V → Prop) (hreach : bc113_ReachesB G B) : Prop :=
   ∀ v, ¬ B v → ∃ w, (bc113_bForest G B hreach).Adj v w ∧ bc113_toB G B v < bc113_toB G B w
 
+/-- On a finite vertex type with decidable equality, suppose every vertex reaches `B` in `G` and
+adjacency in the parent forest is decidable. For `v ∉ B`, a finite set `S` of children of `v` in
+the parent forest (forest neighbours farther from `B`) has fewer elements than the degree of `v`:
+the parent of `v` is a further neighbour. -/
+private lemma bc113_bForest_card_children_lt_degree (G : SimpleGraph V) (B : V → Prop)
+    (hreach : bc113_ReachesB G B) [DecidableRel (bc113_bForest G B hreach).Adj]
+    {v : V} (hv : ¬ B v) (S : Finset V)
+    (hS : ∀ w ∈ S, (bc113_bForest G B hreach).Adj v w ∧ bc113_toB G B v < bc113_toB G B w) :
+    S.card + 1 ≤ (bc113_bForest G B hreach).degree v := by
+  have hpar := bc113_bForest_adj_parent G B hreach hv
+  have hparlt := (bc113_parent_spec G B hreach hv).2
+  set p := bc113_parent G B hreach v with hp
+  have hpS : p ∉ S := fun h => by have := (hS p h).2; omega
+  have hsub : insert p S ⊆ (bc113_bForest G B hreach).neighborFinset v := by
+    intro z hz
+    rw [SimpleGraph.mem_neighborFinset]
+    rcases Finset.mem_insert.mp hz with rfl | hzS
+    · exact hpar
+    · exact (hS z hzS).1
+  calc S.card + 1 = (insert p S).card := (Finset.card_insert_of_notMem hpS).symm
+    _ ≤ ((bc113_bForest G B hreach).neighborFinset v).card := Finset.card_le_card hsub
+    _ = (bc113_bForest G B hreach).degree v := SimpleGraph.card_neighborFinset_eq_degree _ _
+
 lemma bc113_bForest_degree_ge_two_of_child (G : SimpleGraph V) (B : V → Prop)
     (hreach : bc113_ReachesB G B) [DecidableRel (bc113_bForest G B hreach).Adj]
     {v w : V} (hv : ¬ B v) (hadjw : (bc113_bForest G B hreach).Adj v w)
     (hltw : bc113_toB G B v < bc113_toB G B w) :
     2 ≤ (bc113_bForest G B hreach).degree v := by
-  classical
-  have hpar := bc113_bForest_adj_parent G B hreach hv
-  have hparlt := (bc113_parent_spec G B hreach hv).2
-  set p := bc113_parent G B hreach v with hp
-  have hpw : p ≠ w := by
-    intro h; rw [h] at hparlt; omega
-  have hsub : {p, w} ⊆ (bc113_bForest G B hreach).neighborFinset v := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rw [SimpleGraph.mem_neighborFinset]
-    rcases hz with rfl | rfl
-    · exact hpar
-    · exact hadjw
-  calc 2 = ({p, w} : Finset V).card := by rw [Finset.card_pair hpw]
-    _ ≤ ((bc113_bForest G B hreach).neighborFinset v).card := Finset.card_le_card hsub
-    _ = (bc113_bForest G B hreach).degree v := SimpleGraph.card_neighborFinset_eq_degree _ _
+  have h := bc113_bForest_card_children_lt_degree G B hreach hv {w} (by simpa using ⟨hadjw, hltw⟩)
+  rwa [Finset.card_singleton] at h
 
 lemma bc113_bForest_leaves_on_boundary (G : SimpleGraph V) (B : V → Prop)
     (hreach : bc113_ReachesB G B) [DecidableRel (bc113_bForest G B hreach).Adj]
@@ -389,42 +398,11 @@ lemma bc113_no_boundaryAnchored_on_triangle :
   have hne2 : F.degree 2 ≠ 1 := fun h => absurd (hleaf 2 h) (by decide)
   have hd1 : F.degree 1 = 2 := by have := hmin 1; have := hdeg_le 1; omega
   have hd2 : F.degree 2 = 2 := by have := hmin 2; have := hdeg_le 2; omega
-  have hadj12 : F.Adj 1 2 := by
-    by_contra hn
-    have hsub : F.neighborFinset 1 ⊆ {0} := by
-      intro w hw
-      rw [SimpleGraph.mem_neighborFinset] at hw
-      fin_cases w
-      · simp
-      · exact absurd hw F.irrefl
-      · exact absurd hw hn
-    have := Finset.card_le_card hsub
-    rw [SimpleGraph.card_neighborFinset_eq_degree, hd1] at this
-    simp at this
-  have hadj10 : F.Adj 1 0 := by
-    by_contra hn
-    have hsub : F.neighborFinset 1 ⊆ {2} := by
-      intro w hw
-      rw [SimpleGraph.mem_neighborFinset] at hw
-      fin_cases w
-      · exact absurd hw hn
-      · exact absurd hw F.irrefl
-      · simp
-    have := Finset.card_le_card hsub
-    rw [SimpleGraph.card_neighborFinset_eq_degree, hd1] at this
-    simp at this
-  have hadj20 : F.Adj 2 0 := by
-    by_contra hn
-    have hsub : F.neighborFinset 2 ⊆ {1} := by
-      intro w hw
-      rw [SimpleGraph.mem_neighborFinset] at hw
-      fin_cases w
-      · exact absurd hw hn
-      · simp
-      · exact absurd hw F.irrefl
-    have := Finset.card_le_card hsub
-    rw [SimpleGraph.card_neighborFinset_eq_degree, hd2] at this
-    simp at this
+  have hu1 : F.IsUniversal 1 := (F.degree_eq_card_sub_one 1).mp (hd1.trans (by decide))
+  have hu2 : F.IsUniversal 2 := (F.degree_eq_card_sub_one 2).mp (hd2.trans (by decide))
+  have hadj12 : F.Adj 1 2 := hu1 (by decide)
+  have hadj10 : F.Adj 1 0 := hu1 (by decide)
+  have hadj20 : F.Adj 2 0 := hu2 (by decide)
   set w : F.Walk 0 0 := SimpleGraph.Walk.cons hadj10.symm
       (SimpleGraph.Walk.cons hadj12 (SimpleGraph.Walk.cons hadj20 SimpleGraph.Walk.nil)) with hw
   refine hac w ?_
@@ -482,26 +460,9 @@ lemma bc113_hub_degree_ge_three (G : SimpleGraph V) (B : V → Prop) (hreach : b
     (hlt₁ : bc113_toB G B v < bc113_toB G B w₁) (hlt₂ : bc113_toB G B v < bc113_toB G B w₂)
     (hne : w₁ ≠ w₂) :
     3 ≤ (bc113_bForest G B hreach).degree v := by
-  classical
-  have hpar := bc113_bForest_adj_parent G B hreach hv
-  have hparlt := (bc113_parent_spec G B hreach hv).2
-  set p := bc113_parent G B hreach v with hp
-  have hpw₁ : p ≠ w₁ := by intro h; rw [h] at hparlt; omega
-  have hpw₂ : p ≠ w₂ := by intro h; rw [h] at hparlt; omega
-  have hsub : {p, w₁, w₂} ⊆ (bc113_bForest G B hreach).neighborFinset v := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rw [SimpleGraph.mem_neighborFinset]
-    rcases hz with rfl | rfl | rfl
-    · exact hpar
-    · exact ha₁
-    · exact ha₂
-  have hcard : ({p, w₁, w₂} : Finset V).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hne]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hpw₁, hpw₂⟩
-  calc 3 = ({p, w₁, w₂} : Finset V).card := hcard.symm
-    _ ≤ ((bc113_bForest G B hreach).neighborFinset v).card := Finset.card_le_card hsub
-    _ = (bc113_bForest G B hreach).degree v := SimpleGraph.card_neighborFinset_eq_degree _ _
+  have h := bc113_bForest_card_children_lt_degree G B hreach hv {w₁, w₂}
+    (by simpa using ⟨⟨ha₁, hlt₁⟩, ⟨ha₂, hlt₂⟩⟩)
+  rwa [Finset.card_pair hne] at h
 
 lemma bc113_status :
     (∀ (G : SimpleGraph V) (B : V → Prop) (hreach : bc113_ReachesB G B),

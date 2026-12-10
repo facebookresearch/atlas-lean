@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/AutomorphismGroupOrderTotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f22578b599c987165db7b83c0fa3a13893b35378104fb54927619249bb3f89f", "rationale": "Moved the conjecture definitions and totient lower bound statement from WantedExt/GroupTheory/AutomorphismGroupOrderTotientKourovka15Problem43Wanted.lean when the lower bound was refuted, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/AutomorphismGroupOrderTotientKourovka15Problem43Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of totientLeAutOrder_refuted a neutral bold title naming the statement."}
+  ]
+}
