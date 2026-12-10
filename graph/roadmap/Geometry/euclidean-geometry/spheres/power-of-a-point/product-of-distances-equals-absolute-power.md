@@ -8,8 +8,8 @@ the affine span of $\{a, b\}$ (when $a = b$ this is the single point $a$, so tha
 
 $$|pa| \cdot |pb| = \lvert \Pi_s(p) \rvert.$$
 
-The distances are unsigned, so the left side does not record whether $p$ lies between $a$ and $b$; the absolute value
-on the right makes up for it.
+No hypothesis says where $p$ lies: the identity covers points inside, on and outside the sphere, which is why the
+power appears in absolute value.
 
 ## Sources
 

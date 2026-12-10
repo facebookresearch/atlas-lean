@@ -14,6 +14,7 @@ $|p_1 o| = |p_2 o| = |p_3 o| = |p_4 o| = r$.
 ## Sources
 
 - Y. Zhao, *Power of a point*, Trinity Training 2011, Trinity College, Cambridge, April 2011,
-  <https://yufeizhao.com/olympiad/power_of_a_point.pdf>, Theorem 2, case (1), where $P$ lies on both segments.
+  <https://yufeizhao.com/olympiad/power_of_a_point.pdf>, Theorem 2, case (1), where the common point of the two
+  lines lies on both segments.
 - K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>,
   Section 6.1, Fact 6.1.2 (stated with signed products of lengths).
