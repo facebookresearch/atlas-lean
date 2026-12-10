@@ -1754,11 +1754,17 @@ def digest(text: str) -> str:
 
 
 def docstring_digest(target) -> str:
-    """The digest of everything a page takes from its declaration's docstring: the statement and the sources.
-    A docstring without sources keeps the digest of its statement alone, as earlier baselines have it."""
-    if not target.citations:
-        return digest(target.description)
-    return digest(target.description + "\n\nSource: " + "\n".join(target.citations))
+    """The digest of everything a page takes from its declaration's docstring: the statement, what the source claims
+    beyond it (its Remarks) and the sources. A docstring without sources keeps the digest of its statement alone, and
+    one without `Source claims:` that of its statement and sources, as earlier baselines have them; the sources are
+    read as earlier runs joined them (generate_wiki.Target.digest_citations)."""
+    citations = target.citations if getattr(target, "digest_citations", None) is None else target.digest_citations
+    text = target.description
+    if remarks := getattr(target, "remarks", None):
+        text += "\n\nSource claims: " + "\n\n".join(remarks)
+    if not citations:
+        return digest(text)
+    return digest(text + "\n\nSource: " + "\n".join(citations))
 
 
 def documented(key: str, index) -> bool | None:
