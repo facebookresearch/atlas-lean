@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeEight.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "519ca2e7d76187e27651498a8629e33e833b5ad236fbada7dfb2f2abb926874b", "rationale": "Move the eight-cube lower bound from WantedExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeWanted.lean when proving it, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}

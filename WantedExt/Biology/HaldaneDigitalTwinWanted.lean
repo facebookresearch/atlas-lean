@@ -27,7 +27,7 @@ open scoped BigOperators NNReal ProbabilityTheory
 
 namespace WantedExt.Biology.HaldaneDigitalTwin
 
-/-- The transmission disequilibrium statistic at one site. -/
+/-- **Transmission disequilibrium score.** The transmission disequilibrium statistic at one site. -/
 noncomputable def transmissionScore (n c : ℕ) (p : Fin c → ℕ) (j : Sites c p)
     (x : Haplotypes n c p) (y : Fin n → ℝ) : ℝ := by
   classical

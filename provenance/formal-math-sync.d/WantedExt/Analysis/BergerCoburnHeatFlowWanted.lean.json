@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/BergerCoburnHeatFlowWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b13254ad4c4b8be4c72d3d19c1949c0581f1abb5c1cbb19753fc6ed57b7e47f9", "rationale": "ATLAS-side docstring edit not in formal-math: the ToeplitzBounded and heatTransform docstrings say that their integrals are Bochner integrals, read as 0 when the integrand is not integrable (for the heat transform, the exponential of the squared norm at z = 0 gives 0), and that under the admissibility hypothesis of the conjecture they have their classical meaning. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "9e2f2e6dbe5e2cca0fe5351f128d380e6405d114f9f5dd020b4dac3bca28e374"}
-  ]
-}
