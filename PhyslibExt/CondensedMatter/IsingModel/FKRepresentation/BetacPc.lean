@@ -142,25 +142,22 @@ lemma pToBeta_zero (q : ℝ) : pToBeta q 0 = 0 := by unfold pToBeta; simp
 @[simp]
 lemma betaToP_zero (q : ℝ) : betaToP q 0 = 0 := by unfold betaToP; simp
 
-lemma betaToP_bijOn (q : ℝ) (hq : 1 < q) :
-    Set.BijOn (betaToP q) (Set.Ici 0) (Set.Ico 0 1) := by
+/-- For `q > 1`, `pToBeta q ∘ betaToP q` is the identity on `[0, ∞)`, and
+`betaToP q ∘ pToBeta q` is the identity on `[0, 1)`. -/
+private lemma invOn_pToBeta_betaToP (q : ℝ) (hq : 1 < q) :
+    Set.InvOn (pToBeta q) (betaToP q) (Set.Ici 0) (Set.Ico 0 1) := by
   have hq0 : q ≠ 0 := by linarith
   have hq1 : q ≠ 1 := by linarith
-  refine ⟨fun β hβ => betaToP_mem q β hq hβ, ?_, ?_⟩
-  · intro a _ b _ hab
-    rw [← pToBeta_betaToP q a hq0 hq1, ← pToBeta_betaToP q b hq0 hq1, hab]
-  · intro p hp
-    exact ⟨pToBeta q p, pToBeta_mem q p hq hp, betaToP_pToBeta q p hq0 hq1 hp.2⟩
+  exact ⟨fun β _ => pToBeta_betaToP q β hq0 hq1, fun p hp => betaToP_pToBeta q p hq0 hq1 hp.2⟩
+
+lemma betaToP_bijOn (q : ℝ) (hq : 1 < q) :
+    Set.BijOn (betaToP q) (Set.Ici 0) (Set.Ico 0 1) :=
+  (invOn_pToBeta_betaToP q hq).bijOn (fun β hβ => betaToP_mem q β hq hβ)
+    (fun p hp => pToBeta_mem q p hq hp)
 
 lemma pToBeta_bijOn (q : ℝ) (hq : 1 < q) :
-    Set.BijOn (pToBeta q) (Set.Ico 0 1) (Set.Ici 0) := by
-  have hq0 : q ≠ 0 := by linarith
-  have hq1 : q ≠ 1 := by linarith
-  refine ⟨fun p hp => pToBeta_mem q p hq hp, ?_, ?_⟩
-  · intro a ha b hb hab
-    rw [← betaToP_pToBeta q a hq0 hq1 ha.2, ← betaToP_pToBeta q b hq0 hq1 hb.2, hab]
-  · intro β hβ
-    exact ⟨betaToP q β, betaToP_mem q β hq hβ, pToBeta_betaToP q β hq0 hq1⟩
+    Set.BijOn (pToBeta q) (Set.Ico 0 1) (Set.Ici 0) :=
+  Set.BijOn.symm (invOn_pToBeta_betaToP q hq).symm (betaToP_bijOn q hq)
 
 /-! ## B. Critical inverse temperatures -/
 

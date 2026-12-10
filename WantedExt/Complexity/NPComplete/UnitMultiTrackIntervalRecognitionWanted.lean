@@ -21,11 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Interval.Set.Defs
-public import WantedExt.Complexity.NPComplete.TrackIntervalGraphRecognitionWanted
+public import CSLibExt.Complexity.NPComplete.UnitMultiTrackIntervalRecognitionDefs
 
 @[expose] public section
 
@@ -59,13 +55,13 @@ vertices.
 
 `d` is fixed, not part of the input: the decision problem is
 `unitMultiTrackIntervalRecognitionDec d`, and the theorem holds for every `d ≥ 2`. The instance (a
-graph given by an edge list on `Fin n`), `Graph` and `WellFormed` are those of the general
-`d`-track problem, `WantedExt.Complexity.NPComplete.TrackIntervalGraphRecognitionWanted`, reused
-unchanged; that module's `IsTrackIntervalGraph` allows intervals of any length, and the unit class
-fixes every right endpoint to the left endpoint plus `1`. A representation assigns to each vertex `v` and track `j : Fin d`
-the left endpoint `l v j` of the closed unit interval `[l v j, l v j + 1]` on track `j`; intervals
-on different tracks never meet, so two distinct vertices are adjacent exactly when their intervals
-on some common track intersect (`IsUnitMultiTrackIntervalGraph`).
+graph given by an edge list on `Fin n`), `Graph` and `WellFormed` are those of the general `d`-track
+problem, from `CSLibExt.Complexity.NPComplete.TrackIntervalGraphRecognitionDefs`, reused unchanged;
+that module's `IsTrackIntervalGraph` allows intervals of any length, and the unit class fixes every
+right endpoint to the left endpoint plus `1`. A representation assigns to each vertex `v` and track
+`j : Fin d` the left endpoint `l v j` of the closed unit interval `[l v j, l v j + 1]` on track `j`;
+intervals on different tracks never meet, so two distinct vertices are adjacent exactly when their
+intervals on some common track intersect (`IsUnitMultiTrackIntervalGraph`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -75,29 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `H` is a unit `d`-track interval graph: each vertex `v` is assigned one closed unit interval
-`[l v j, l v j + 1]` on each track `j : Fin d`, and two distinct vertices are adjacent in `H`
-exactly when their intervals on some track intersect. -/
-def IsUnitMultiTrackIntervalGraph (d : ℕ) {n : ℕ} (H : SimpleGraph (Fin n)) : Prop :=
-  ∃ l : Fin n → Fin d → ℝ,
-    ∀ u v, u ≠ v →
-      (H.Adj u v ↔ ∃ j, (Set.Icc (l u j) (l u j + 1) ∩ Set.Icc (l v j) (l v j + 1)).Nonempty)
-
-/-- The graph of the instance is a unit `d`-track interval graph. -/
-def UnitMultiTrackIntervalRecognitionFeasible (d : ℕ)
-    (i : TrackIntervalGraphRecognitionInstance) : Prop :=
-  IsUnitMultiTrackIntervalGraph d (Graph i)
-
-open Classical in
-/-- UNIT d-TRACK INTERVAL GRAPH RECOGNITION, for the fixed `d`, as a decision problem over
-bitstrings. -/
-noncomputable def unitMultiTrackIntervalRecognitionDec (d : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TrackIntervalGraphRecognitionInstance) x with
-  | some i => decide (WellFormed i ∧ UnitMultiTrackIntervalRecognitionFeasible d i)
-  | none => false
 
 /-- **UNIT d-TRACK INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
