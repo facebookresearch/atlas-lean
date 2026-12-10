@@ -92,101 +92,106 @@ open Finset Real
 
 /-! ### Working quantities and class sums -/
 
-/-- **Working response of a logistic boosting step.** For real numbers `y` and `F`,
+/-- **Working response of a logistic boosting step.** For real numbers $y$ and $F$,
 
-`workingResponse y F = 1 / σ(F)` if `y = 1`, and `-1 / (1 - σ(F))` otherwise,
+`workingResponse y F` is $1 / \sigma(F)$ if $y = 1$, and $-1 / (1 - \sigma(F))$ otherwise,
 
-where `σ(F) = 1 / (1 + exp (-F))`.
+where $\sigma(F) = 1 / (1 + \exp(-F))$.
 
-Source: introduced here, for the sample working response `z_{t,i}` of R. Ohta, Y. Tanigawa,
-Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive models*,
-Nature Communications 15 (2024) 4433 (the published version, read on PubMed Central,
+Source: introduced here, for the sample working response $z_{t,i}$ of R. Ohta, Y. Tanigawa,
+Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive
+models*, Nature Communications 15 (2024) 4433 (the published version, read on PubMed Central,
 PMC11522481), Methods, Algorithm 1, Eq. (1), which is stated there for the disease status
-`yᵢ ∈ {+1, -1}` of individual `i` and `F = F_t(xᵢ)`. -/
+$y_i \in \{+1, -1\}$ of individual $i$ and $F = F_t(x_i)$. -/
 noncomputable def workingResponse (y F : ℝ) : ℝ :=
   if y = 1 then 1 / sigmoid F else -1 / (1 - sigmoid F)
 
-/-- **Weight of a logistic boosting step.** For a real number `F`,
+/-- **Weight of a logistic boosting step.** For a real number $F$,
 
-`workingWeight F = σ(F) (1 - σ(F))`, where `σ(F) = 1 / (1 + exp (-F))`.
+`workingWeight F` is $\sigma(F)\,(1 - \sigma(F))$, where $\sigma(F) = 1 / (1 + \exp(-F))$.
 
-Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
-boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, Algorithm 1, Eq. (1), the sample weight
-`w_{t,i}` with `F = F_t(xᵢ)`. -/
+Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score
+method boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published
+version, read on PubMed Central, PMC11522481), Methods, Algorithm 1, Eq. (1), the sample
+weight $w_{t,i}$ with $F = F_t(x_i)$. -/
 noncomputable def workingWeight (F : ℝ) : ℝ :=
   sigmoid F * (1 - sigmoid F)
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Weight of a genotype class.** For functions `w : ι → ℝ` and `g : ι → Fin 3` on a finite
-type `ι`, and `k : Fin 3`,
+/-- **Weight of a genotype class.** For functions `w : ι → ℝ` and `g : ι → Fin 3` on a
+finite type `ι`, and `k : Fin 3`,
 
-`classWeight w g k = ∑_{i : g i = k} w i`.
+`classWeight w g k` is $\sum_{i \,:\, g(i) = k} w_i$.
 
-Source: introduced here, for the class sum `W_{t,k}` of R. Ohta, Y. Tanigawa, Y. Suzuki,
+Source: introduced here, for the class sum $W_{t,k}$ of R. Ohta, Y. Tanigawa, Y. Suzuki,
 M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive models*, Nature
 Communications 15 (2024) 4433 (the published version, read on PubMed Central, PMC11522481),
-Methods, Algorithm 1, step 1, which is stated there for the sample weights `w_{t,i}` and the
-genotypes `G_t(xᵢ) ∈ {0, 1, 2}` of the individuals at a variant. -/
+Methods, Algorithm 1, step 1, which is stated there for the sample weights $w_{t,i}$ and the
+genotypes $G_t(x_i) \in \{0, 1, 2\}$ of the individuals at a variant. -/
 noncomputable def classWeight (w : ι → ℝ) (g : ι → Fin 3) (k : Fin 3) : ℝ :=
   ∑ i with g i = k, w i
 
-/-- **Weighted response of a genotype class.** For functions `w z : ι → ℝ` and `g : ι → Fin 3`
-on a finite type `ι`, and `k : Fin 3`,
+/-- **Weighted response of a genotype class.** For functions `w z : ι → ℝ` and
+`g : ι → Fin 3` on a finite type `ι`, and `k : Fin 3`,
 
-`classResponse w z g k = ∑_{i : g i = k} w i z i`.
+`classResponse w z g k` is $\sum_{i \,:\, g(i) = k} w_i z_i$.
 
-Source: introduced here, for the class sum `U_{t,k}` of R. Ohta, Y. Tanigawa, Y. Suzuki,
+Source: introduced here, for the class sum $U_{t,k}$ of R. Ohta, Y. Tanigawa, Y. Suzuki,
 M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive models*, Nature
 Communications 15 (2024) 4433 (the published version, read on PubMed Central, PMC11522481),
-Methods, Algorithm 1, step 1, which is stated there for the sample weights `w_{t,i}`, the working
-responses `z_{t,i}` and the genotypes `G_t(xᵢ) ∈ {0, 1, 2}` of the individuals at a variant. -/
+Methods, Algorithm 1, step 1, which is stated there for the sample weights $w_{t,i}$, the
+working responses $z_{t,i}$ and the genotypes $G_t(x_i) \in \{0, 1, 2\}$ of the individuals
+at a variant. -/
 noncomputable def classResponse (w z : ι → ℝ) (g : ι → Fin 3) (k : Fin 3) : ℝ :=
   ∑ i with g i = k, w i * z i
 
 /-! ### The additive score -/
 
-/-- **Intercept of the additive variant score.** For real numbers `W k` and `U k`, `k = 0, 1, 2`,
+/-- **Intercept of the additive variant score.** For real numbers $W_k$ (`W k`) and $U_k$
+(`U k`), $k = 0, 1, 2$, `additiveIntercept W U` is
 
-`additiveIntercept W U = ((W₁ + 4 W₂) U₀ + 2 W₂ U₁ - W₁ U₂) / (W₀ W₁ + W₁ W₂ + 4 W₀ W₂)`,
+$$\frac{(W_1 + 4 W_2) U_0 + 2 W_2 U_1 - W_1 U_2}{W_0 W_1 + W_1 W_2 + 4 W_0 W_2},$$
 
-with `x / 0 = 0`.
+with $x / 0 = 0$.
 
-Source: introduced here, for the intercept `c_t` of R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and
-S. Morishita, *A polygenic score method boosted by non-additive models*, Nature Communications 15
-(2024) 4433 (the published version, read on PubMed Central, PMC11522481), Methods, Algorithm 1,
-Eq. (2), which is stated there for the class sums `W_{t,k}` and `U_{t,k}` of a variant. -/
+Source: introduced here, for the intercept $c_t$ of R. Ohta, Y. Tanigawa, Y. Suzuki,
+M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive models*, Nature
+Communications 15 (2024) 4433 (the published version, read on PubMed Central, PMC11522481),
+Methods, Algorithm 1, Eq. (2), which is stated there for the class sums $W_{t,k}$ and
+$U_{t,k}$ of a variant. -/
 noncomputable def additiveIntercept (W U : Fin 3 → ℝ) : ℝ :=
   ((W 1 + 4 * W 2) * U 0 + 2 * W 2 * U 1 - W 1 * U 2) /
     (W 0 * W 1 + W 1 * W 2 + 4 * W 0 * W 2)
 
-/-- **Slope of the additive variant score.** For real numbers `W k` and `U k`, `k = 0, 1, 2`,
+/-- **Slope of the additive variant score.** For real numbers $W_k$ (`W k`) and $U_k$
+(`U k`), $k = 0, 1, 2$, `additiveSlope W U` is
 
-`additiveSlope W U = (-(W₁ + 2 W₂) U₀ + (W₀ - W₂) U₁ + (2 W₀ + W₁) U₂) /
-(W₀ W₁ + W₁ W₂ + 4 W₀ W₂)`,
+$$\frac{-(W_1 + 2 W_2) U_0 + (W_0 - W_2) U_1 + (2 W_0 + W_1) U_2}
+  {W_0 W_1 + W_1 W_2 + 4 W_0 W_2},$$
 
-with `x / 0 = 0`.
+with $x / 0 = 0$.
 
-Source: introduced here, for the slope `α_t` of R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and
-S. Morishita, *A polygenic score method boosted by non-additive models*, Nature Communications 15
-(2024) 4433 (the published version, read on PubMed Central, PMC11522481), Methods, Algorithm 1,
-Eq. (3), which is stated there for the class sums `W_{t,k}` and `U_{t,k}` of a variant. -/
+Source: introduced here, for the slope $\alpha_t$ of R. Ohta, Y. Tanigawa, Y. Suzuki,
+M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive models*, Nature
+Communications 15 (2024) 4433 (the published version, read on PubMed Central, PMC11522481),
+Methods, Algorithm 1, Eq. (3), which is stated there for the class sums $W_{t,k}$ and
+$U_{t,k}$ of a variant. -/
 noncomputable def additiveSlope (W U : Fin 3 → ℝ) : ℝ :=
   (-(W 1 + 2 * W 2) * U 0 + (W 0 - W 2) * U 1 + (2 * W 0 + W 1) * U 2) /
     (W 0 * W 1 + W 1 * W 2 + 4 * W 0 * W 2)
 
 /-! ### The boosting update -/
 
-/-- **Boosting update.** For functions `F f : X → ℝ` and a real number `γ`,
+/-- **Boosting update.** For functions `F f : X → ℝ` and a real number $\gamma$,
 
-`boostUpdate F γ f x = F x + γ f x`.
+`boostUpdate F γ f x` is $F(x) + \gamma f(x)$.
 
-Source: introduced here, for the update `F_{t+1} = F_t + γ f_t`, Eq. (7), of R. Ohta,
+Source: introduced here, for the update $F_{t+1} = F_t + \gamma f_t$, Eq. (7), of R. Ohta,
 Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method boosted by
 non-additive models*, Nature Communications 15 (2024) 4433 (the published version, read on
-PubMed Central, PMC11522481), Methods, Algorithm 1, step 4, which is stated there for a learning
-rate `0 < γ ≤ 1` and the score `f_t` of the selected variant. -/
+PubMed Central, PMC11522481), Methods, Algorithm 1, step 4, which is stated there for a
+learning rate $0 < \gamma \le 1$ and the score $f_t$ of the selected variant. -/
 noncomputable def boostUpdate {X : Type*} (F : X → ℝ) (γ : ℝ) (f : X → ℝ) (x : X) : ℝ :=
   F x + γ * f x
 
@@ -198,7 +203,7 @@ weights `w`, responses `z`, genotypes `g : ι → Fin 3` and scores `a : Fin 3 �
 $$\sum_i w_i \big(a_{g(i)} - z_i\big)^2 = \sum_{k} \big(W_k a_k^2 - 2 U_k a_k\big)
   + \sum_i w_i z_i^2,$$
 
-with `W = classWeight w g` and `U = classResponse w z g`.
+with $W$ = `classWeight w g` and $U$ = `classResponse w z g`.
 
 Source: derived here, by expanding the squares and summing over the genotype classes. -/
 theorem sum_mul_sq_sub_eq (w z : ι → ℝ) (g : ι → Fin 3) (a : Fin 3 → ℝ) :
@@ -229,25 +234,28 @@ private theorem classResponse_eq_zero {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (
   exact sum_eq_zero fun i hi => by rw [h i hi, zero_mul]
 
 /-- **Optimal additive variant score.** Let `w` be nonnegative weights, `z` responses and
-`g : ι → Fin 3` genotypes, with class sums `W = classWeight w g` and `U = classResponse w z g`
-such that `W₀ W₁ + W₁ W₂ + 4 W₀ W₂ > 0`. Then `c* = additiveIntercept W U` and
-`α* = additiveSlope W U` minimize the loss of the additive scores: for all real `c` and `α`,
+`g : ι → Fin 3` genotypes, with class sums $W$ = `classWeight w g` and
+$U$ = `classResponse w z g` such that $W_0 W_1 + W_1 W_2 + 4 W_0 W_2 > 0$. Then
+$c^{\ast}$ = `additiveIntercept W U` and $\alpha^{\ast}$ = `additiveSlope W U` minimize
+the loss of the additive scores: for all real $c$ and $\alpha$,
 
-$$\sum_i w_i \big(c^* + \alpha^* g(i) - z_i\big)^2
+$$\sum_i w_i \big(c^{\ast} + \alpha^{\ast} g(i) - z_i\big)^2
   \le \sum_i w_i \big(c + \alpha g(i) - z_i\big)^2,$$
 
-with equality only for `c = c*` and `α = α*`.
+with equality only for $c = c^{\ast}$ and $\alpha = \alpha^{\ast}$.
 
-Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
-boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm",
-Algorithm 1, Eqs (2) and (3), give `c*` and `α*` as the parameters of the optimal additive
-scores, for the sample weights and working responses of a logistic boosting step, and refer to
-their Supplementary Methods, Theorems 1–7, for the proof of optimality, which was not read. The
-condition on the class sums, the uniqueness and this proof are derived here: the pair
-`(c*, α*)` solves the normal equations
-`c ∑ W_k + α ∑ k W_k = ∑ U_k`, `c ∑ k W_k + α ∑ k² W_k = ∑ k U_k`, so the loss of `(c, α)`
-exceeds that of `(c*, α*)` by `∑_k W_k ((c - c*) + k (α - α*))²`. -/
+Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score
+method boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published
+version, read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost
+algorithm", Algorithm 1, Eqs (2) and (3), give $c^{\ast}$ and $\alpha^{\ast}$ as the
+parameters of the optimal additive scores, for the sample weights and working responses of a
+logistic boosting step, and refer to their Supplementary Methods, Theorems 1–7, for the proof
+of optimality, which was not read. The condition on the class sums, the uniqueness and this
+proof are derived here: the pair $(c^{\ast}, \alpha^{\ast})$ solves the normal equations
+$c \sum_k W_k + \alpha \sum_k k W_k = \sum_k U_k$,
+$c \sum_k k W_k + \alpha \sum_k k^2 W_k = \sum_k k U_k$, so the loss of $(c, \alpha)$
+exceeds that of $(c^{\ast}, \alpha^{\ast})$ by
+$\sum_k W_k \big((c - c^{\ast}) + k (\alpha - \alpha^{\ast})\big)^2$. -/
 theorem additive_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι → ℝ) (g : ι → Fin 3)
     (hD : 0 < classWeight w g 0 * classWeight w g 1 + classWeight w g 1 * classWeight w g 2 +
       4 * classWeight w g 0 * classWeight w g 2) (c α : ℝ) :
@@ -319,25 +327,26 @@ theorem additive_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι �
       · constructor <;> linarith
   exact ⟨by linarith [key.1], by linarith [key.2]⟩
 
-/-- **Optimal genotype-specific variant score.** Let `w` be nonnegative weights, `z` responses
-and `g : ι → Fin 3` genotypes, with class sums `W = classWeight w g` and `U = classResponse w z g`.
-Then the class means `s*_k = U_k / W_k`, read with `x / 0 = 0`, minimize the loss of the
-genotype-specific scores: for every `s : Fin 3 → ℝ`,
+/-- **Optimal genotype-specific variant score.** Let `w` be nonnegative weights, `z`
+responses and `g : ι → Fin 3` genotypes, with class sums $W$ = `classWeight w g` and
+$U$ = `classResponse w z g`. Then the class means $s^{\ast}_k = U_k / W_k$, read with
+$x / 0 = 0$, minimize the loss of the genotype-specific scores: for every `s : Fin 3 → ℝ`,
 
-$$\sum_i w_i \big(s^*_{g(i)} - z_i\big)^2 \le \sum_i w_i \big(s_{g(i)} - z_i\big)^2,$$
+$$\sum_i w_i \big(s^{\ast}_{g(i)} - z_i\big)^2 \le \sum_i w_i \big(s_{g(i)} - z_i\big)^2,$$
 
-and if every class has positive weight, equality holds only for `s = s*`.
+and if every class has positive weight, equality holds only for $s = s^{\ast}$.
 
-Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
-boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm",
-Algorithm 1, Eq. (4), set `s*_k = U_k / W_k` for the non-additive model, for the sample weights and
-working responses of a logistic boosting step; Results, "Overview of the GenoBoost study", call
-these "the provably optimal genotype-dependent scores", with the proof in their Supplementary
-Methods, Theorems 1–7, which was not read. The convention for an empty class, the condition for
-uniqueness and this proof are derived here: by `sum_mul_sq_sub_eq`, the loss of `s` exceeds that
-of `s*` by `∑_k W_k (s_k - s*_k)²`, and a class of weight `0` has `U_k = 0` and does not enter
-the loss. -/
+Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score
+method boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published
+version, read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost
+algorithm", Algorithm 1, Eq. (4), set $s^{\ast}_k = U_k / W_k$ for the non-additive model,
+for the sample weights and working responses of a logistic boosting step; Results, "Overview
+of the GenoBoost study", call these "the provably optimal genotype-dependent scores", with the
+proof in their Supplementary Methods, Theorems 1–7, which was not read. The convention for an
+empty class, the condition for uniqueness and this proof are derived here: by
+`sum_mul_sq_sub_eq`, the loss of $s$ exceeds that of $s^{\ast}$ by
+$\sum_k W_k (s_k - s^{\ast}_k)^2$, and a class of weight $0$ has $U_k = 0$ and does not
+enter the loss. -/
 theorem genotypeSpecific_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι → ℝ)
     (g : ι → Fin 3) (s : Fin 3 → ℝ) :
     ∑ i, w i * (classResponse w z g (g i) / classWeight w g (g i) - z i) ^ 2 ≤
@@ -395,37 +404,41 @@ private theorem det_pos {W : Fin 3 → ℝ} (hW : ∀ k, 0 ≤ W k) {a b : Fin 3
     nlinarith [mul_pos ha hb, mul_nonneg h0 h1, mul_nonneg h1 h2, mul_nonneg h0 h2]
 
 /-- **A logistic boosting step with additive and genotype-specific variant scores.** Let
-individuals `i : Fin N` have inputs `xs i` in a set `X`, disease status `yᵢ ∈ {1, -1}` and
-log-odds `F(xs i)`, and let each variant `v` of a set `V` have genotypes `G v : X → Fin 3`. Write
-`θᵢ = F(xs i)`, `y*ᵢ = (1 + yᵢ) / 2`, `wᵢ = workingWeight θᵢ`, `zᵢ = workingResponse yᵢ θᵢ`,
-`W_v = classWeight w (G v ∘ xs)` and `U_v = classResponse w z (G v ∘ xs)`, and, for `f : X → ℝ`,
-`L(f) = ∑ᵢ wᵢ (f(xs i) - zᵢ)²`. Let `f_v(x) = c_v + α_v G_v(x)` with
-`c_v = additiveIntercept W_v U_v` and `α_v = additiveSlope W_v U_v`, and
-`g_v(x) = U_v(G_v(x)) / W_v(G_v(x))`. Then:
+individuals `i : Fin N` have inputs $x_i$ (`xs i`) in a set `X`, disease status
+$y_i \in \{1, -1\}$ and log-odds $F(x_i)$, and let each variant $v$ of a set `V` have
+genotypes $G_v$ (`G v : X → Fin 3`). Write $\theta_i = F(x_i)$,
+$y^{\ast}_i = (1 + y_i) / 2$ (`ystar i`), $w_i$ = `workingWeight (θ i)`,
+$z_i$ = `workingResponse (y i) (θ i)`, $W_v$ = `classWeight w (G v ∘ xs)` and
+$U_v$ = `classResponse w z (G v ∘ xs)`, and, for `f : X → ℝ`,
+$L(f) = \sum_i w_i (f(x_i) - z_i)^2$. Let $f_v(x) = c_v + \alpha_v G_v(x)$ with
+$c_v$ = `additiveIntercept (W v) (U v)` and $\alpha_v$ = `additiveSlope (W v) (U v)`, and
+$g_v(x) = U_v(G_v(x)) / W_v(G_v(x))$. Then:
 
-1. for each `i`, the negative log-likelihood `ℓ = logisticNLL 1 y*` of logistic regression, as a
-   function of the log-odds `θ`, has along coordinate `i` the derivative `σ(s) - y*ᵢ` at every
-   `s`; this derivative has derivative `wᵢ` at `θᵢ`; and `zᵢ = (y*ᵢ - σ(θᵢ)) / wᵢ`;
-2. if two individuals have different genotypes at `v`, then `L(f_v) ≤ L(x ↦ c + α G_v(x))` for all
-   real `c` and `α`, with equality only for `c = c_v` and `α = α_v`;
-3. `L(g_v) ≤ L(x ↦ s(G_v(x)))` for all `s : Fin 3 → ℝ`, and if every genotype occurs at `v`,
-   equality holds only for `s k = U_v(k) / W_v(k)` for every `k`;
-4. if every variant has two individuals with different genotypes and `v` minimizes
-   `v' ↦ L(f_{v'})`, then `L(f_v) ≤ L(x ↦ c + α G_{v'}(x))` for every variant `v'` and all `c`, `α`;
-   and if `v` minimizes `v' ↦ L(g_{v'})`, then `L(g_v) ≤ L(x ↦ s(G_{v'}(x)))` for every `v'` and
-   `s`.
+1. for each $i$, the negative log-likelihood $\ell$ = `logisticNLL 1 ystar` of logistic
+   regression, as a function of the log-odds $\theta$, has along coordinate $i$ the
+   derivative $\sigma(s) - y^{\ast}_i$ at every $s$; this derivative has derivative $w_i$
+   at $\theta_i$; and $z_i = (y^{\ast}_i - \sigma(\theta_i)) / w_i$;
+2. if two individuals have different genotypes at $v$, then
+   $L(f_v) \le L(x \mapsto c + \alpha G_v(x))$ for all real $c$ and $\alpha$, with equality
+   only for $c = c_v$ and $\alpha = \alpha_v$;
+3. $L(g_v) \le L(x \mapsto s(G_v(x)))$ for all `s : Fin 3 → ℝ`, and if every genotype
+   occurs at $v$, equality holds only for $s(k) = U_v(k) / W_v(k)$ for every $k$;
+4. if every variant has two individuals with different genotypes and $v$ minimizes
+   $v' \mapsto L(f_{v'})$, then $L(f_v) \le L(x \mapsto c + \alpha G_{v'}(x))$ for every
+   variant $v'$ and all $c$, $\alpha$; and if $v$ minimizes $v' \mapsto L(g_{v'})$, then
+   $L(g_v) \le L(x \mapsto s(G_{v'}(x)))$ for every $v'$ and $s$.
 
-Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
-boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm",
-Algorithm 1, Eqs (1)–(7), give `wᵢ`, `zᵢ`, the class sums, `c_v` and `α_v` as the parameters of
-the optimal additive scores, `U_v(k) / W_v(k)` as the scores of the non-additive model, and the
-selection of the variant whose score has the smallest loss before the update `F + γ f`
-(`boostUpdate`) with `0 < γ ≤ 1`; Results, "Overview of the GenoBoost study", call the scores
-`U_v(k) / W_v(k)` "the provably optimal genotype-dependent scores". They refer to their
-Supplementary Methods, Theorems 1–7, for the proofs of optimality, which were not read. Clause 1,
-the conditions and the uniqueness in clauses 2 and 3, clause 4 and these proofs are derived
-here. -/
+Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score
+method boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published
+version, read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost
+algorithm", Algorithm 1, Eqs (1)–(7), give $w_i$, $z_i$, the class sums, $c_v$ and
+$\alpha_v$ as the parameters of the optimal additive scores, $U_v(k) / W_v(k)$ as the scores
+of the non-additive model, and the selection of the variant whose score has the smallest loss
+before the update $F + \gamma f$ (`boostUpdate`) with $0 < \gamma \le 1$; Results, "Overview
+of the GenoBoost study", call the scores $U_v(k) / W_v(k)$ "the provably optimal
+genotype-dependent scores". They refer to their Supplementary Methods, Theorems 1–7, for the
+proofs of optimality, which were not read. Clause 1, the conditions and the uniqueness in
+clauses 2 and 3, clause 4 and these proofs are derived here. -/
 theorem genoBoost_step {X V : Type*} {N : ℕ} (xs : Fin N → X) (y : Fin N → ℝ)
     (hy : ∀ i, y i = 1 ∨ y i = -1) (F : X → ℝ) (G : V → X → Fin 3) :
     let θ : Fin N → ℝ := fun i => F (xs i)
