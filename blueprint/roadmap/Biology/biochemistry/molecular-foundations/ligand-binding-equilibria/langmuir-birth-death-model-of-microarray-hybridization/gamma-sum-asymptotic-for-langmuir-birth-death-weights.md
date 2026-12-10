@@ -12,14 +12,6 @@ $$
 
 where $\Gamma(z)$ is the Euler gamma function and $\Gamma(\alpha, \beta) = \int_0^\beta s^{\alpha - 1} e^{-s}\,ds$ is the lower incomplete gamma function.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Grzegorz A. Rempala and Iwona Pawlikowska, "Limit theorems for hybridization reactions on oligonucleotide microarrays", *Journal of Multivariate Analysis* 99(9) (2008), 2082–2095, <https://doi.org/10.1016/j.jmva.2008.02.014>; section and lemma locators verified in the authors' manuscript arXiv:0802.1192v1 (2008), Section 3 (Lemma 2), <https://doi.org/10.48550/arXiv.0802.1192>.

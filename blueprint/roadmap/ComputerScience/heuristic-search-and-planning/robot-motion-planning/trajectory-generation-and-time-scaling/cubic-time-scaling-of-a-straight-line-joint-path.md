@@ -1,8 +1,8 @@
 # Cubic time scaling of a straight-line joint path
 
-Let $\theta_{\mathrm{start}}, \theta_{\mathrm{end}} \in \mathbb{R}^n$, $\Delta = \theta_{\mathrm{end}} - \theta_{\mathrm{start}}$ and $T > 0$, and consider the straight-line path $\theta(s) = \theta_{\mathrm{start}} + s\Delta$, $s \in [0, 1]$, with a time scaling $s : [0, T] \to [0, 1]$.
+Let $n \ge 1$, $\theta_{\mathrm{start}}, \theta_{\mathrm{end}} \in \mathbb{R}^n$, $\Delta = \theta_{\mathrm{end}} - \theta_{\mathrm{start}}$ and $T > 0$, and consider the straight-line path $\theta(s) = \theta_{\mathrm{start}} + s\Delta$, $s \in [0, 1]$, with a time scaling $s : [0, T] \to [0, 1]$.
 
-1. **Unique cubic.** The only cubic polynomial with $s(0) = 0$, $\dot s(0) = 0$, $s(T) = 1$ and $\dot s(T) = 0$ is $s(t) = 3t^2/T^2 - 2t^3/T^3$; it is nondecreasing on $[0, T]$.
+1. **Unique cubic.** The only cubic polynomial with $s(0) = 0$, $\dot s(0) = 0$, $s(T) = 1$ and $\dot s(T) = 0$ is $s(t) = 3t^2/T^2 - 2t^3/T^3$; it is nondecreasing on $[0, T]$ and maps $[0, T]$ into $[0, 1]$.
 2. **Extremes.** For this time scaling, $\dot\theta_i(t) = (6t/T^2 - 6t^2/T^3)\Delta_i$ has maximal absolute value $\frac{3}{2T}|\Delta_i|$, attained at $t = T/2$, and $\ddot\theta_i(t) = (6/T^2 - 12t/T^3)\Delta_i$ has maximal absolute value $\frac{6}{T^2}|\Delta_i|$, attained at $t = 0$ and $t = T$.
 3. **Feasible durations.** Given joint limits $v_i > 0$ and $a_i > 0$, the motion satisfies $|\dot\theta_i(t)| \le v_i$ and $|\ddot\theta_i(t)| \le a_i$ for all $t \in [0, T]$ and all $i$ if and only if
 

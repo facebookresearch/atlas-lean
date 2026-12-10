@@ -10,7 +10,7 @@ Codes that detect or correct transmission errors, including linear codes, Hammin
 - [Locally testable codes](locally-testable-codes/README.md)
 - [Low-density parity-check codes](low-density-parity-check-codes/README.md)
 - [Reed–Solomon codes](reed-solomon-codes/README.md)
-- [Code concatenation distance bound](code-concatenation-distance-bound.md)
+- [Code concatenation and the Zyablov bound](code-concatenation-and-the-zyablov-bound/README.md)
 - [Expander code distance](expander-code-distance.md)
 - [Sipser-Spielman expander codes](sipser-spielman-expander-codes.md)
 - [Weight Enumerator](weight-enumerator.md)

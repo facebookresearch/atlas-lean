@@ -12,4 +12,6 @@ Genomic structural equation modelling (genomic SEM) fits latent-factor models to
 - [Q SNP](q-snp.md)
 - [Flags Heterogeneity](flags-heterogeneity.md)
 - [Genomic SEM factor model and SNP heterogeneity test](genomic-sem-factor-model-and-snp-heterogeneity-test.md)
+- [Variances](variances.md)
+- [Variance Enrichment](variance-enrichment.md)
 - [Stratified enrichment of genetic factor variance](stratified-enrichment-of-genetic-factor-variance.md)

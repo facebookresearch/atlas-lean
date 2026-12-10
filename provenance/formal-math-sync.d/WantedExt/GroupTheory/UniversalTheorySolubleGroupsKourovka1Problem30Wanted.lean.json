@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "886fbf6598ea5a80475a61b08e417f2d75270f79072f009715b63d07a4a0c452", "rationale": "Comment-only: removes docstring and module-note remarks that no declaration proves. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8d2410fdc1b999fb35f6ba6ddcef1e855d908ee3219774a137b2ac786f070e14"}
-  ]
-}
