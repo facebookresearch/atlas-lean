@@ -14,19 +14,15 @@ Require every block to be nonempty and the tokenization to preserve their order:
 
 ## Expansion
 
-The blocks are disjoint because one position has only one word identity and the scored identities are distinct. The ordering requirement then gives $f_1<\dots<f_n$. On a single sequence with all words scored, $a_k$ uses local word index $k-1$. On paired input, the first word of either sequence has local index zero; the sequence component distinguishes them.
+On a single sequence with all words scored, $a_k$ uses local word index $k-1$. On paired input, the first word of either sequence has local index zero; the sequence component distinguishes them.
+
+Proof prerequisites:
+
+None (definition).
 
 ## Example
 
-The input *my dog is cute* / *he likes playing*, tokenized as `[CLS] my dog is cute [SEP] he likes play ##ing [SEP]`, has eleven positions and seven words. Positions 1, 6 and 11 are special. The blocks are $\{2\},\{3\},\{4\},\{5\},\{7\},\{8\},\{9,10\}$. Both `play` and `##ing` carry the identity of *playing*. Taking only $\{10\}$ would therefore not be an alignment of this tokenizer output: its first subtoken is `play` at 9, not `##ing` at 10.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None (definition).
+Devlin et al., Figure 2, tokenize the input pair *my dog is cute* / *he likes playing* as `[CLS] my dog is cute [SEP] he likes play ##ing [SEP]`.
 
 ## Sources
 

@@ -27,7 +27,7 @@ Erdős Problem 395: if `z₁, …, zₙ ∈ ℂ` with `|zᵢ| = 1`, is the proba
 for every `n ≥ 1` and all complex numbers `z₁, …, zₙ` of modulus `1`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #395, https://www.erdosproblems.com/395 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006851 (`EP-395`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006851 (`EP-395`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The probability is the proportion of the `2ⁿ` sign vectors, encoded as `Fin n → Bool`; the constant
 is absolute and `n ≥ 1`. Compared with the formal-conjectures statement `ErdosProblems/395.lean`
@@ -817,10 +817,10 @@ private theorem main_count_ge (n : ℕ) (hn : 0 < n) (z : Fin n → ℂ) (hz : �
     linarith
 
 /--
-**Erdős Problem 395 holds: the reverse Littlewood–Offord bound.** There is a real constant
-$c > 0$ such that for every natural number $n \ge 1$ and all complex numbers $z_1, \dots, z_n$
-with $|z_i| = 1$ for every $i$, at least a $c/n$ fraction of the $2^n$ sign vectors
-$(\varepsilon_1, \dots, \varepsilon_n) \in \{-1, 1\}^n$ satisfy
+**The reverse Littlewood–Offord form of Erdős Problem 395, as a statement.** There is a real
+constant $c > 0$ such that for every natural number $n \ge 1$ and all complex numbers
+$z_1, \dots, z_n$ with $|z_i| = 1$ for every $i$, at least a $c/n$ fraction of the $2^n$ sign
+vectors $(\varepsilon_1, \dots, \varepsilon_n) \in \{-1, 1\}^n$ satisfy
 $|\varepsilon_1 z_1 + \dots + \varepsilon_n z_n| \le \sqrt{2}$. That is, for independent uniformly
 random signs this inequality holds with probability at least $c/n$.
 

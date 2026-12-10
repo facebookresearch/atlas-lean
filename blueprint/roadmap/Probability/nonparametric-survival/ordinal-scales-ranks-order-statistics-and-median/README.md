@@ -22,3 +22,8 @@
 - [The midpoint median is homogeneous](midpoint-median-map-mul.md)
 - [The midpoint median lies between two levels that split the sample](midpoint-median-mem-ioc.md)
 - [A sample that is mostly positive has a positive midpoint median](midpoint-median-pos.md)
+- [Integration by parts against the second-rank weight](integral-second-rank-revenue-eq.md)
+- [Linear curves](constant-value-rank-eq.md)
+- [Constant curves](equal-revenue-rank-eq.md)
+- [The law of the highest of `n+2` uniform reports](highest-unit-law.md)
+- [The law of the second-highest of `n+2` uniform reports](second-highest-unit-law.md)

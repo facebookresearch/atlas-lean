@@ -31,10 +31,6 @@ In the source the conductance comes from a model of red blood cells moving in si
 from a force balance on the vessel wall; the definition here keeps only what the stability computation uses, a
 conductance–radius relationship and the mean-shear-stress formula.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - Y. Qi, S.-S. Chang, Y. Wang, C. Chen, K. I. Baek, T. Hsiai and M. Roper, "Hemodynamic regulation allows stable growth of microvascular networks", *Proceedings of the National

@@ -1,11 +1,7 @@
-# General supercongruence holds
+# Exceptional primes of the generalized A357513 supercongruence
 
-Claimed to hold (unrefereed): Both congruence targets hold. The pinned upstream key congruence and sufficiency
-proof were replayed, and necessity plus the exact iff were kernel-checked against verbatim
-repository definitions in Lean 4.36, with only the standard axioms. The statement is separately
-compiled with repository Lean 4.35; no proof is imported. This target is claimed to hold (unrefereed): The exact iff,
-including necessity, was kernel-checked from the upstream key congruence over the verbatim
-repository definitions (Lean 4.36, standard axioms only). Source: O. Kutal, A357513_conjecture,
-Proof.lean at 59c677df3563c4c506dfafcdf45237475140bb86,
-https://github.com/TheSil/A357513_conjecture/blob/59c677df3563c4c506dfafcdf45237475140bb86/Proof.lean.
-Moved from `OpenConjectures/NumberTheory/OeisA357513`.
+For natural numbers $m$ and
+$n$, let $u_m(n)$ be the absolute value of the numerator, in lowest terms, of
+$\sum_{k=1}^{n} \binom{n}{k}^2 \binom{n+k}{k}^2 / k^{2m+1}$. Then for every natural number $m$ and
+every prime $p$, $p^4$ divides $u_m(p - 1)$ if and only if it is not the case that both $p - 1$
+divides $2m + 4$ and $p$ does not divide $2m + 7$.

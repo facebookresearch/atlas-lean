@@ -1,5 +1,9 @@
 # Unclonable Quantum Cryptography
 
+- [Joint Win Prob](joint-win-prob.md)
+- [Search Win Prob](search-win-prob.md)
+- [Indistinguishability Win Prob](indistinguishability-win-prob.md)
+- [Unclonable encryption, search and indistinguishability security](unclonable-security.md)
 - [Unclonable encryption](unclonable-encryption.md)
 - [Wiesner's private-key quantum money](wiesner-quantum-money.md)
 - [Encryption with certified deletion](certified-deletion.md)
