@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed960d66387447a7f731e1d51d8079c21d804c871e845462c794d9b179843b49", "rationale": "Moved `cyclicCentreTwoGroupAbelianThreeGenerated` from WantedExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted.lean when `cyclicCentreTwoGroupAbelianThreeGenerated_refuted` was proved, preserving their names, definitions and statements. Also: The docstring of cyclicCentreTwoGroupAbelianThreeGenerated_refuted states the refuted claim in place of a status line, and the module's source paragraphs quote the Kourovka Notebook's Archive, §3.28."}
-  ]
-}

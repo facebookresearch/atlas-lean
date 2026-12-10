@@ -1,6 +1,6 @@
 ---
 name: atlas-security
-description: Read first, before any ATLAS work. How to handle untrusted text, untrusted code and secrets, and where instructions come from.
+description: Read first, before any ATLAS work.
 ---
 
 # Work securely
