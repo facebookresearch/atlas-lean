@@ -1,4 +1,4 @@
-# The functional equation of `ϑ_τ`
+# The functional equation of $\vartheta_\tau$
 
 For `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `ω = τ m + n` with
 `m, n ∈ ℤ^g`, `ϑ_τ(z + ω) = ϑ_τ(z) χ(ω) exp(π H(ω, z) + π/2 H(ω, ω))`. This proves the

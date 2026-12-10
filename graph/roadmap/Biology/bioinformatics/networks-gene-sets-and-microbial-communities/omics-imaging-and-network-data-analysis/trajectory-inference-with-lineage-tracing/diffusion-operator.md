@@ -1,4 +1,6 @@
 # Diffusion Operator
 
-Backward diffusion operator at time `t` for drift `-∇Ψ t` and noise coefficient `sqrt τ`:
-`θ ↦ -⟪∇Ψ t, ∇θ⟫ + (τ / 2) Δθ`, with Mathlib's `gradient` and `Laplacian.laplacian`.
+Backward diffusion operator at time $t$ for drift $-\nabla \Psi_t$ and noise coefficient
+$\sqrt{\tau}$:
+$\theta \mapsto -\langle \nabla \Psi_t, \nabla \theta \rangle + (\tau / 2)\,\Delta \theta$, with
+Mathlib's `gradient` and `Laplacian.laplacian`.
