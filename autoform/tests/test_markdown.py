@@ -1653,6 +1653,10 @@ def test_retarget_links_retargets_a_definition_whose_destination_is_on_the_next_
         "See [Old][o].\n\n- [o]: old.md\n",
         "See [Old][o].\n\n- > [o]: old.md\n",
         "See [Old][o].\n\n1. > - [o]: old.md\n",
+        # The same with a comment glued to the destination, which the site drops before it reads it.
+        "See [Old][o].\n\n> [o]: old.md<!-- the lemma -->\n",
+        "See [Old][o].\n\n- [o]: old.md<!-- the lemma -->\n",
+        "See [Old][o].\n\n> [o]:\n> old.md<!-- the lemma -->\n",
     ],
 )
 def test_retarget_links_retargets_a_link_only_the_site_shows(source: str) -> None:
@@ -1712,14 +1716,46 @@ def test_retarget_links_names_a_destination_no_reader_counts_whole(source: str, 
     assert (moved.text, moved.stale, moved.uncounted) == (source, (), ((line, old),))
 
 
-def test_retarget_links_reads_a_destination_below_its_link_past_the_quote_marker() -> None:
-    # The page moves, so each destination is rebased; the quote marker below the '](' is no destination, so nothing
-    # is left as written.
-    source = "> See [the\n> lemma](\n> lemma.md).\n"
-
+@pytest.mark.parametrize(
+    ("source", "text"),
+    [
+        ("> See [the\n> lemma](\n> lemma.md).\n", "> See [the\n> lemma](\n> ../a/lemma.md).\n"),
+        ("> See [the lemma](\n> ).\n", None),
+    ],
+)
+def test_retarget_links_reads_a_destination_below_its_link_past_the_quote_marker(source: str, text: str | None) -> None:
+    # The page moves, so each destination is rebased; the quote marker below the '](' is no destination, even with
+    # nothing after it, so nothing is left as written.
     moved = retarget_links(source, lambda destination: f"../a/{destination}" if destination else None)
 
-    assert (moved.text, moved.stale, moved.uncounted) == (source.replace("> lemma.md", "> ../a/lemma.md"), (), ())
+    assert (moved.text, moved.stale, moved.uncounted) == (text or source, (), ())
+
+
+def test_retarget_links_retargets_a_definition_whose_label_holds_a_quote_below_a_label_alone_on_its_line() -> None:
+    # The label alone on its line takes no part of the next line's label for its destination.
+    source = "See [A][it's].\n\n[a]:\n[it's]: old.md\n"
+
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
+
+    assert (moved.text, moved.stale, moved.uncounted) == (source.replace("old.md", "new.md"), (), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "text", "uncounted"),
+    [
+        # A '](' that ends its line takes no destination past a blank line, or a line of quote markers alone, where the
+        # paragraph ends: the definition below is placed and rewritten, and the image's destination is named.
+        ("See [A][o].\n\nSee [x](\n\n[o]: old.md\n", "See [A][o].\n\nSee [x](\n\n[o]: new.md\n", ()),
+        ("> See [A][o] and [x](\n>\n> [o]: old.md\n", "> See [A][o] and [x](\n>\n> [o]: new.md\n", ()),
+        ("> See [x](\n>\n> ![b](old.md)\n", "> See [x](\n>\n> ![b](old.md)\n", ((3, "old.md"),)),
+    ],
+)
+def test_retarget_links_reads_no_destination_past_the_end_of_a_paragraph(
+    source: str, text: str, uncounted: tuple[tuple[int, str], ...]
+) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
+
+    assert (moved.text, moved.stale, moved.uncounted) == (text, (), uncounted)
 
 
 @pytest.mark.parametrize("bracketed", [False, True])
@@ -1778,6 +1814,11 @@ def test_retarget_links_names_a_link_only_the_site_shows_stale_where_its_place_c
         ("> See [the lemma](\u2028> lemma one.md) here.\n", "lemma one.md", 2),
         ("> See [the lemma](<\n> lemma.md>) here.\n", "lemma.md", 2),
         ("- > [the lemma](<\n  > lemma.md>) here.\n", "lemma.md", 2),
+        ("> See [the lemma](<\r> lemma.md>) here.\n", "lemma.md", 2),
+        # A comment between a definition's colon and its destination, or over lines between a '](' and it, which the
+        # site drops: no mark places the link, so it is named on its own line.
+        ("See [the lemma][l].\n\n- [l]: <!-- the lemma --> lemma.md\n", "lemma.md", 1),
+        ("See [the lemma](<!-- the lemma,\nproved below -->\nlemma.md).\n", "lemma.md", 1),
     ],
 )
 def test_retarget_links_names_a_link_the_graphs_readers_read_otherwise_stale(source: str, old: str, line: int) -> None:
@@ -1907,9 +1948,9 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             ((1, "b.md"), (6, "Book_(2001")),
             (),
         ),
-        # A place's first word names a tag at a line's start, or a label, so the readers are asked with its last word
-        # instead, which leaves the page as they read it: the address in raw HTML is uncounted, and the link through
-        # the definition the lone label takes is named where its destination is written.
+        # A place's first word names a tag at a line's start, or a label, so the readers are asked with its last word,
+        # which leaves the page as they read it: the address in raw HTML is uncounted, and the link through the
+        # definition the lone label takes is named where its destination is written.
         (
             "See `code\n[C](c.md)` here.\n\nSee [the notes](\n<Group theory.md>).\n",
             {"c.md": "../c.md", "Group theory.md": "../Group theory.md"},
@@ -1923,6 +1964,30 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             "<div>\n[A][o]\n</div>\n\n[o]:\n[o]:old.md\n",
             ((6, "[o]:old.md"), (6, "old.md")),
             (),
+        ),
+        # The same beside an earlier definition of the label, which the readers do not read, so it is uncounted.
+        (
+            "<div>\n[A][o]\n</div>\n\n[o]: old.md\n\n[o]:\n[o]:old.md\n",
+            {"old.md": "../a/old.md", "[o]:old.md": "../a/[o]:old.md"},
+            "<div>\n[A][o]\n</div>\n\n[o]: old.md\n\n[o]:\n[o]:old.md\n",
+            ((8, "[o]:old.md"), (8, "old.md")),
+            ((5, "old.md"),),
+        ),
+        # A place whose only word names a tag changes the page however it is asked: what the readers read of it tells
+        # nothing, but the other places still do.
+        (
+            "<div>\n[A][o]\n</div>\n\n[o]:\n[o]:old.md\n\nSee [the group notes](\n<group/>).\n",
+            {"old.md": "../a/old.md", "[o]:old.md": "../a/[o]:old.md", "group/": "../group/"},
+            "<div>\n[A][o]\n</div>\n\n[o]:\n[o]:old.md\n\nSee [the group notes](\n<group/>).\n",
+            ((6, "[o]:old.md"), (6, "old.md")),
+            ((9, "group/"),),
+        ),
+        (
+            "# T\n\n<div>\n[A][o]\n</div>\n\n[o]: old.md\n\nSee [x](\n<math>).\n",
+            {"old.md": "new.md", "math": "../math"},
+            "# T\n\n<div>\n[A][o]\n</div>\n\n[o]: old.md\n\nSee [x](\n<math>).\n",
+            ((7, "old.md"),),
+            ((10, "math"),),
         ),
     ],
 )
@@ -2006,9 +2071,10 @@ def test_retarget_links_names_a_link_no_mark_places_where_its_address_is_written
 @pytest.mark.parametrize(
     ("source", "stale", "uncounted"),
     [
-        # In code, math, an image, a comment or a fence, a mark the site always reads stands where the address is
-        # written, which a link's address there would have carried: the link the site shows at no place is named
-        # where its address is written as a destination, and each of these, which no reader counts, is uncounted.
+        # Written bare on the line of its '](' in code, math, an image, a comment or a fence, the address stands where
+        # a mark the site always reads does, which a link's address there would have carried: the link the site shows
+        # at no place is named where its address is written as a destination, and each of these, which no reader
+        # counts, is uncounted.
         (
             "# T\n\nSee [x](\n[][](old.md) here.\n\nCode: `[c](old.md)`, $[c](old.md)$ and ![c](old.md).\n\n"
             "<!-- [c](old.md) -->\n\n```\n[c](old.md)\n```\n",
