@@ -29,8 +29,9 @@ are `A` and the singletons of points outside `A`, and `A/A` is the point `q(A)`.
 
 ## References
 
-* Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002,
-  Proposition 2.22, p. 124.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Proposition 2.22,
+  p. 124. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -79,9 +80,9 @@ map with $q(x) = q(y)$ exactly when $x = y$ or both $x$ and $y$ lie in $A$, so t
 the quotient space $X/A$ and $q(A)$ is the point $A/A$. Then for every integer $n$ the map
 $q_* \colon E_n(X, A) \to E_n(Y, q(A))$ induced by $q$ as a map of pairs is an isomorphism.
 
-Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Proposition 2.22,
-p. 124, states and proves this for singular homology; the proof uses only these properties
-of homology. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.22, p. 124, for integral singular homology.
+The general form here follows by the same argument. -/
 theorem isIso_map_collapse_of_isGoodPair (E : HomologyTheoryData.{w} C) [E.IsExact]
     [E.IsHomotopyInvariant] [E.IsExcisive] (n : ℤ) {X Y : TopCat.{w}} (q : X ⟶ Y)
     (hq : IsQuotientMap q) {A : Set X} (hA : IsGoodPair A)

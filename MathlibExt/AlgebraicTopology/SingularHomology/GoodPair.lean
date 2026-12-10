@@ -31,8 +31,9 @@ whose fibres are `A` and the singletons of points outside `A`, and `A/A` is the 
 
 ## References
 
-* Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002,
-  Proposition 2.22, p. 124.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Proposition 2.22,
+  p. 124. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -50,8 +51,8 @@ $q(A)$ is the point $A/A$, and let $R$ be an abelian group. Then for every $n \g
 $q_* \colon H_n(X, A; R) \to H_n(Y, q(A); R)$ induced by $q$ as a map of pairs on relative
 singular homology with coefficients in $R$ is an isomorphism.
 
-For $R = \mathbb{Z}$ this is the first statement of Proposition 2.22 of Allen Hatcher,
-*Algebraic Topology*, Cambridge University Press, 2002, p. 124. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.22, first isomorphism, p. 124, for integral coefficients. -/
 theorem isIso_relativeSingularHomology_map_collapse_of_isGoodPair [UnivLE.{w, u}]
     (R : AddCommGrpCat.{u}) (n : ℕ) {X Y : TopCat.{w}} (q : X ⟶ Y) (hq : IsQuotientMap q)
     {A : Set X} (hA : IsGoodPair A) (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) :
@@ -71,8 +72,8 @@ quotient space $X/A$ and $q(A)$ is the point $A/A$. Then for every $n \ge 0$ the
 $q_* \colon H_n(X, A; \mathbb{Z}) \to H_n(Y, q(A); \mathbb{Z})$ induced by $q$ as a map of
 pairs on relative singular homology with integer coefficients is an isomorphism.
 
-This is the first statement of Proposition 2.22 of Allen Hatcher, *Algebraic Topology*,
-Cambridge University Press, 2002, p. 124. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, Proposition 2.22, first isomorphism, p. 124. -/
 theorem isIso_relativeSingularHomologyℤ_map_collapse_of_isGoodPair (n : ℕ)
     {X Y : TopCat.{0}} (q : X ⟶ Y) (hq : IsQuotientMap q) {A : Set X} (hA : IsGoodPair A)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) :
