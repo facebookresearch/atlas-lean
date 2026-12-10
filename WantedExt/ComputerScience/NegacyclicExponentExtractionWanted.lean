@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Protocols.LatticeFolding.StrongSamplingSet
 
-public section
+@[expose] public section
 
 open Polynomial
 

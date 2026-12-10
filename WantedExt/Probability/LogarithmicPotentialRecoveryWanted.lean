@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Distribution.TestFunction
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
-public import WantedExt.Probability.LogarithmicPotentialWanted
+public import MathlibExt.Probability.LogarithmicPotential
 
 open MeasureTheory
 open scoped ENNReal
