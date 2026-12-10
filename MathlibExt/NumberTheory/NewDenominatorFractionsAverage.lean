@@ -335,7 +335,9 @@ private theorem average_tendsto : Tendsto (newFractionAverage sequence) atTop (�
 /--
 Resolved true: Haight proved that some sequence has `(1 / N) ∑_{k ≤ N} φ_A(k) / n_k → 0`, contrary
 to Erdős' expectation; erdosproblems.com/1000 lists the problem as proved, with a formal proof of
-this statement in plby/lean-proofs (`Erdos1000.lean`). Source: T. F. Bloom, Erdős Problems, Problem
+this statement in plby/lean-proofs (`Erdos1000.lean`).
+
+Source: T. F. Bloom, Erdős Problems, Problem
 #1000, https://www.erdosproblems.com/1000 (status PROVED (LEAN)); resolution: J. A. Haight, Metric
 Diophantine approximation and related topics, PhD thesis; formal proof plby/lean-proofs,
 src/v4.29.1/ErdosProblems/Erdos1000.lean, erdosproblems.com/1000: Haight proved that such a sequence
