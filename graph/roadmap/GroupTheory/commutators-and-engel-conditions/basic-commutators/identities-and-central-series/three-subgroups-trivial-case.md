@@ -4,6 +4,6 @@ Let $A,B,C$ be subgroups of a group $G$. Use $[X,Y]$ for the subgroup generated 
 
 ## Sources
 
-- J. Darné, “On the stable Andreadakis problem”, *Journal of Pure and Applied Algebra* 223 (2019), 5484–5525; [arXiv:1711.05991v2](https://arxiv.org/pdf/1711.05991v2), §1.1, Lemma 1.4, p. 6 (cyclically permuted and with the outer subgroup brackets interchanged).
-- K. Conrad, [*Subgroup series I*](https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf), June 2025, §4, p. 7, for symmetry of subgroup commutators.
+- J. Darné, “On the stable Andreadakis problem”, *Journal of Pure and Applied Algebra* 223 (2019), 5484–5525; [arXiv:1711.05991v2](https://arxiv.org/pdf/1711.05991v2), §1.1, Lemma 1.4, p. 6 (right-nested formulation).
+- For the change of bracket order, see [Interchanging the subgroups in a commutator](subgroup-commutator-is-symmetric.md).
 - The Mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Subgroup.commutator_commutator_eq_bot_of_rotate`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Commutator/Basic.lean#L186 "Subgroup.commutator_commutator_eq_bot_of_rotate").

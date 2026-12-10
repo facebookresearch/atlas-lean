@@ -1,6 +1,6 @@
 # The upper central series bounds every ascending central series
 
-Let $1=A_0\le A_1\le\cdots$ be an ascending central series of $G$: each $A_k$ is normal in $G$ and $A_{k+1}/A_k\le Z(G/A_k)$ for every $k\ge0$. Write $Z_k(G)$ for the upper central terms starting at $Z_0(G)=1$. Then $A_k\le Z_k(G)$ for every $k\ge0$. In particular, if $A_c=G$, then $Z_c(G)=G$.
+Let $1=A_0\le A_1\le\cdots$ be an ascending central series of $G$: each $A_k$ is normal in $G$ and $A_{k+1}/A_k\le Z(G/A_k)$ for every $k\ge0$. Write $Z_k(G)$ for the upper central terms starting at $Z_0(G)=1$. Then $A_k\le Z_k(G)$ for every $k\ge0$. If $G$ admits a finite central series from $1$ to $G$, then $Z_n(G)=G$ for some $n\ge0$.
 
 ## Depends on
 

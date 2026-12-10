@@ -1,6 +1,6 @@
 # The lower central series is the smallest strongly central filtration
 
-For a group $G$, define $\gamma_1(G)=G$ and $\gamma_{k+1}(G)=[G,\gamma_k(G)]$ for $k\ge1$. Then
+For a group $G$, put $\gamma_1(G)=G$ and $\gamma_{k+1}(G)=[G,\gamma_k(G)]$ for $k\ge1$. These subgroups form a strongly central filtration: $\gamma_{k+1}(G)\le\gamma_k(G)$ for every $k\ge1$, and
 
 $$
 [\gamma_i(G),\gamma_j(G)]\le\gamma_{i+j}(G)\quad(i,j\ge1).
