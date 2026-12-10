@@ -20,7 +20,8 @@ The minimizers are exactly the normalized eigenfunctions for $E_0$.
 
 ## Expansion
 
-Attach the form identity $Q(f,g)=\langle f,Lgangle_r$ for $g\in D(L)$ and the endpoint estimate for boundary terms of either sign (Teschl, §5.4, (5.73), p. 161, and Problem 5.23, p. 166).
+Attach the form identity $Q(f,g)=\langle f,Lg
+angle_r$ for $g\in D(L)$ and the endpoint estimate for boundary terms of either sign (Teschl, §5.4, (5.73), p. 161, and Problem 5.23, p. 166).
 
 ## Sources
 
