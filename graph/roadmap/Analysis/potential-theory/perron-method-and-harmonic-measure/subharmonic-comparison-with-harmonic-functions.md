@@ -10,10 +10,11 @@ Let $\Omega\subseteq\mathbb R^n$ be bounded and open, with $n\ge 1$. Suppose tha
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 
 ## Expansion
 
-Attach the continuous sub-mean notion, its closure under addition and its boundary maximum principle in arbitrary positive dimension (Driver, Definition 43.19, Remark 43.20 and Corollary 43.24).
+Attach the closure of continuous subharmonic functions under addition and their boundary maximum principle in arbitrary positive dimension (Driver, Remark 43.20 and Corollary 43.24).
 
 ## Sources
 

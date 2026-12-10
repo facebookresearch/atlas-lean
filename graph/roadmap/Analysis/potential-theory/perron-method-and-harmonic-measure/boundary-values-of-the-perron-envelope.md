@@ -15,6 +15,7 @@ If there is a barrier at every point of $\partial\Omega$, there is exactly one $
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 - [Harmonicity of the lower Perron envelope](harmonicity-of-the-lower-perron-envelope.md)
 - [Subharmonic barrier at a boundary point](subharmonic-barrier-at-a-boundary-point.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
@@ -29,7 +30,7 @@ If there is a barrier at every point of $\partial\Omega$, there is exactly one $
 
 ## Expansion
 
-Attach the boundary maximum principle for continuous subharmonic functions used to compare a minorant and a majorant (Driver, Corollary 43.24).
+Attach the closure of continuous subharmonic functions under sums and their boundary maximum principle, used to compare a minorant and a majorant (Driver, Remark 43.20 and Corollary 43.24).
 
 ## Sources
 

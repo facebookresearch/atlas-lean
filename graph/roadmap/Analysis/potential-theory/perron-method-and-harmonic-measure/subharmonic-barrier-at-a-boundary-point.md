@@ -13,10 +13,7 @@ $$
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-
-## Expansion
-
-Attach the spherical sub-mean notion of continuous subharmonicity on an open subset of Euclidean space (Driver, Definition 43.19).
+- [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 
 ## Sources
 

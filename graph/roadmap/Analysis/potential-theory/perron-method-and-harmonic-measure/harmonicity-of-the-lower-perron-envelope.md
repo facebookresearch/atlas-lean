@@ -13,6 +13,7 @@ The lower Perron envelope $P_f$ is harmonic on $\Omega$. At each boundary point 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 
 ## Proof depends on
 
@@ -24,7 +25,7 @@ The lower Perron envelope $P_f$ is harmonic on $\Omega$. At each boundary point 
 
 ## Expansion
 
-Attach continuous subharmonicity, the boundary maximum principle and finite-maximum property for this class, and compactness for harmonic functions (Driver, Definition 43.19, Corollaries 43.24 and 43.18, and Theorem 43.37, proof, item 3).
+Attach the boundary maximum principle and the finite-maximum property for continuous subharmonic functions, and compactness for harmonic functions (Driver, Corollaries 43.24 and 43.18, and Theorem 43.37, proof, item 3).
 
 ## Sources
 
