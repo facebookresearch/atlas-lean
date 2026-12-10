@@ -24,8 +24,8 @@ with quotas, which rank the students by weak priorities. A random matching gives
 probability of each school, and a lottery over matchings induces one. Kesten and Ünver call a
 random matching ex ante stable when no student has a positive probability of a school it likes
 less than a school `c` while a student of strictly lower priority at `c` has a positive
-probability of `c`; strongly ex ante stable when, moreover, two students of equal priority at `c`
-who both risk a worse school than `c` have the same probability of `c`.
+probability of `c`. Strong ex ante stability also requires that, at each school, a student who risks
+a worse school has at least as high a chance there as every student of equal priority there.
 
 ## Main definitions
 
@@ -74,12 +74,12 @@ open Finset MathlibExt.Order
 
 namespace MathlibExt.GameTheory.Matching.SchoolChoiceLotteries
 
-/-- **School-choice problem.** A school-choice problem has a finite set `I` of students, a
-finite set `C` of schools with quotas `q_c`, positive integers with `∑_c q_c = |I|`, a strict
-preference `P_i` of each student `i` over the schools, a linear order under which every school is
-acceptable, and a weak priority order `≿_c` of each school `c` over the students, a complete and
-transitive (so reflexive) relation, where `i ≿_c j` means that `i` has at least as high priority
-as `j` at `c`.
+/-- **School-choice problem.** A school-choice problem has a finite set $I$ of students, a finite
+set $C$ of schools with quotas $q_c$, positive integers with $\sum_{c\in C}q_c=|I|$, a strict
+preference $P_i$ of each student $i$ over the schools, a strict total order under which every school
+is acceptable, and a weak priority order $\succsim_c$ of each school $c$ over the students, a
+complete and transitive (so reflexive) relation, where $i\succsim_c j$ means that $i$ has at least
+as high priority as $j$ at $c$.
 
 Source: O. Kesten and M. U. Ünver, "A theory of school-choice lotteries", *Theoretical Economics*
 10 (2015), 543–595, Section 3. -/
@@ -115,23 +115,23 @@ end Problem
 
 variable {I C : Type*} [Fintype I] [Fintype C]
 
-/-- **Random matching.** In a school-choice problem with students `I`, schools `C` and quotas
-`q_c`, a random matching is a real matrix `ρ = [ρ_{i,c}]` with `0 ≤ ρ_{i,c} ≤ 1` for every
-student `i` and school `c`, `∑_c ρ_{i,c} = 1` for every student and `∑_i ρ_{i,c} = q_c` for every
-school; `ρ_{i,c}` is the probability that `i` is matched to `c`.
+/-- **Random matching.** In a school-choice problem with students $I$, schools $C$ and quotas $q_c$,
+a random matching is a real matrix $\rho=[\rho_{i,c}]$ with $0\le\rho_{i,c}\le 1$ for every student
+$i$ and school $c$, $\sum_{c\in C}\rho_{i,c}=1$ for every student and $\sum_{i\in I}\rho_{i,c}=q_c$
+for every school; $\rho_{i,c}$ is the probability that $i$ is matched to $c$.
 
 Source: O. Kesten and M. U. Ünver, "A theory of school-choice lotteries", *Theoretical Economics*
 10 (2015), 543–595, Section 3. -/
 def IsRandomMatching (P : Problem I C) (ρ : I → C → ℝ) : Prop :=
   (∀ i c, 0 ≤ ρ i c ∧ ρ i c ≤ 1) ∧ (∀ i, ∑ c, ρ i c = 1) ∧ ∀ c, ∑ i, ρ i c = P.quota c
 
-/-- **Matching.** In a school-choice problem with quotas `q_c`, a (deterministic) matching is an
-assignment `μ` of a school `μ_i` to each student `i` such that each school `c` is assigned to
-exactly `q_c` students.
+/-- **Matching.** In a school-choice problem with quotas $q_c$, a (deterministic) matching is an
+assignment $\mu$ of a school $\mu_i$ to each student $i$ such that each school $c$ is assigned to
+exactly $q_c$ students.
 
-Source: introduced here, for the matchings of O. Kesten and M. U. Ünver, "A theory of
-school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 3, which are defined
-there as the random matchings with entries `0` and `1`, `μ_i` denoting the school of student `i`. -/
+Source: introduced here, for the matchings of O. Kesten and M. U. Ünver, "A theory of school-choice
+lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 3, which are defined there as the
+random matchings with entries $0$ and $1$, $\mu_i$ denoting the school of student $i$. -/
 def IsMatching [DecidableEq C] (P : Problem I C) (μ : I → C) : Prop :=
   ∀ c, #{i | μ i = c} = P.quota c
 
@@ -139,20 +139,21 @@ omit [Fintype I] [Fintype C] in
 -- The matrix of an assignment of schools to students: `1` at `(i, μ i)` and `0` elsewhere.
 def matchingMatrix [DecidableEq C] (μ : I → C) (i : I) (c : C) : ℝ := if μ i = c then 1 else 0
 
-/-- **Lottery over matchings.** In a school-choice problem, a lottery is a probability
-distribution `λ` over the matchings: a weight `λ_μ ≥ 0` on each assignment `μ` of schools to
-students, zero unless `μ` is a matching, with `∑_μ λ_μ = 1`. Its support is the set of the
-matchings `μ` with `λ_μ > 0`.
+/-- **Lottery over matchings.** In a school-choice problem, a lottery is a probability distribution
+$\lambda$ over the matchings: a weight $\lambda_\mu\ge 0$ on each assignment $\mu$ of schools to
+students, zero unless $\mu$ is a matching, with $\sum_\mu\lambda_\mu=1$. Its support is the set of
+the matchings $\mu$ with $\lambda_\mu>0$.
 
 Source: O. Kesten and M. U. Ünver, "A theory of school-choice lotteries", *Theoretical Economics*
 10 (2015), 543–595, Section 3. -/
 def IsLottery [DecidableEq I] [DecidableEq C] (P : Problem I C) (lam : (I → C) → ℝ) : Prop :=
   (∀ μ, 0 ≤ lam μ) ∧ (∀ μ, lam μ ≠ 0 → IsMatching P μ) ∧ ∑ μ, lam μ = 1
 
-/-- **Matrix induced by weights on assignments.** For a weight `λ_μ` on each assignment `μ` of
-schools to students, `ρ^λ` is the matrix with `ρ^λ_{i,c} = ∑_{μ : μ_i = c} λ_μ`, the total weight
-of the assignments that send student `i` to school `c`; when `λ` is a lottery over matchings, `λ`
-induces `ρ^λ`, and `ρ^λ_{i,c}` is the probability that `i` is matched to `c`.
+/-- **Matrix induced by weights on assignments.** Given finite student and school sets and a real
+weight $\lambda_\mu$ on each assignment $\mu$ of schools to students, $\rho^\lambda$ is the matrix
+with $\rho^\lambda_{i,c}=\sum_{\mu:\,\mu_i=c}\lambda_\mu$, the total weight of the assignments that
+send student $i$ to school $c$; when $\lambda$ is a lottery over matchings, $\lambda$ induces
+$\rho^\lambda$, and $\rho^\lambda_{i,c}$ is the probability that $i$ is matched to $c$.
 
 Source: introduced here, for the random matching induced by a lottery of O. Kesten and M. U. Ünver,
 "A theory of school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 3,
@@ -160,9 +161,9 @@ which is defined there for lotteries over matchings. -/
 def induced [DecidableEq I] [DecidableEq C] (lam : (I → C) → ℝ) (i : I) (c : C) : ℝ :=
   ∑ μ ∈ univ.filter (fun μ : I → C => μ i = c), lam μ
 
-/-- **Stable matching.** In a school-choice problem, an assignment `μ` of schools to students, a
-matching or not, is stable if there are no students `i` and `j` such that `i` prefers `μ_j` to
-`μ_i` and `i` has strictly higher priority than `j` at `μ_j`.
+/-- **Stable matching.** In a school-choice problem, an assignment $\mu$ of schools to students, a
+matching or not, is stable if there are no students $i$ and $j$ such that $i$ prefers $\mu_j$ to
+$\mu_i$ and $i$ has strictly higher priority than $j$ at $\mu_j$.
 
 Source: introduced here, for the stable matchings of O. Kesten and M. U. Ünver, "A theory of
 school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 4.1, which are
@@ -170,8 +171,8 @@ defined there for matchings. -/
 def IsStable (P : Problem I C) (μ : I → C) : Prop :=
   ∀ i j, (P.pref i).lt (μ j) (μ i) → ¬ P.HigherPriority (μ j) i j
 
-/-- **Ex post stability.** In a school-choice problem, a real matrix `ρ = [ρ_{i,c}]`, one row for
-each student and one column for each school, is ex post stable if some lottery whose support
+/-- **Ex post stability.** In a school-choice problem, a real matrix $\rho=[\rho_{i,c}]$, one row
+for each student and one column for each school, is ex post stable if some lottery whose support
 consists of stable matchings induces it.
 
 Source: introduced here, for the ex post stable random matchings of O. Kesten and M. U. Ünver, "A
@@ -181,11 +182,11 @@ def IsExPostStable [DecidableEq I] [DecidableEq C] (P : Problem I C) (ρ : I →
     Prop :=
   ∃ lam, IsLottery P lam ∧ (∀ μ, 0 < lam μ → IsStable P μ) ∧ induced lam = ρ
 
-/-- **Ex ante justified envy.** In a school-choice problem, a real matrix `ρ = [ρ_{i,c}]`, one row
-for each student and one column for each school, a random matching or not, causes ex ante
-justified envy of a student `i` toward a student `j ≠ i` at a school `c` if `i` has strictly
-higher priority than `j` at `c`, `ρ_{j,c} > 0`, and `ρ_{i,a} > 0` for some school `a` that `i`
-likes less than `c`.
+/-- **Ex ante justified envy.** In a school-choice problem, a real matrix $\rho=[\rho_{i,c}]$, one
+row for each student and one column for each school, a random matching or not, causes ex ante
+justified envy of a student $i$ toward a student $j\ne i$ at a school $c$ if $i$ has strictly higher
+priority than $j$ at $c$, $\rho_{j,c}>0$, and $\rho_{i,a}>0$ for some school $a$ that $i$ likes less
+than $c$.
 
 Source: introduced here, for the ex ante justified envy of O. Kesten and M. U. Ünver, "A theory of
 school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 4.2, which is
@@ -193,11 +194,11 @@ defined there for random matchings. -/
 def HasExAnteJustifiedEnvy (P : Problem I C) (ρ : I → C → ℝ) (i j : I) (c : C) : Prop :=
   j ≠ i ∧ P.HigherPriority c i j ∧ 0 < ρ j c ∧ ∃ a, (P.pref i).lt c a ∧ 0 < ρ i a
 
-/-- **Ex ante stability.** In a school-choice problem, a real matrix `ρ = [ρ_{i,c}]`, one row for
-each student and one column for each school, a random matching or not, is ex ante stable if it
-causes no ex ante justified envy: there are no students `i ≠ j` and schools `c` and `a` such that
-`i` has strictly higher priority than `j` at `c`, `ρ_{j,c} > 0`, `i` prefers `c` to `a` and
-`ρ_{i,a} > 0`.
+/-- **Ex ante stability.** In a school-choice problem, a real matrix $\rho=[\rho_{i,c}]$, one row
+for each student and one column for each school, a random matching or not, is ex ante stable if it
+causes no ex ante justified envy: there are no students $i\ne j$ and schools $c$ and $a$ such that
+$i$ has strictly higher priority than $j$ at $c$, $\rho_{j,c}>0$, $i$ prefers $c$ to $a$ and
+$\rho_{i,a}>0$.
 
 Source: introduced here, for the ex ante stable random matchings of O. Kesten and M. U. Ünver, "A
 theory of school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 4.2, which
@@ -205,10 +206,10 @@ are defined there for random matchings. -/
 def IsExAnteStable (P : Problem I C) (ρ : I → C → ℝ) : Prop :=
   ∀ i j c, ¬ HasExAnteJustifiedEnvy P ρ i j c
 
-/-- **Ex ante discrimination.** In a school-choice problem, a real matrix `ρ = [ρ_{i,c}]`, one row
-for each student and one column for each school, a random matching or not, induces ex ante
-discrimination between students `i` and `j` at a school `c` if `i` and `j` have equal priority at
-`c`, `ρ_{i,c} < ρ_{j,c}`, and `ρ_{i,a} > 0` for some school `a` that `i` likes less than `c`.
+/-- **Ex ante discrimination.** In a school-choice problem, a real matrix $\rho=[\rho_{i,c}]$, one
+row for each student and one column for each school, a random matching or not, induces ex ante
+discrimination between students $i$ and $j$ at a school $c$ if $i$ and $j$ have equal priority at
+$c$, $\rho_{i,c}<\rho_{j,c}$, and $\rho_{i,a}>0$ for some school $a$ that $i$ likes less than $c$.
 
 Source: introduced here, for the ex ante discrimination of O. Kesten and M. U. Ünver, "A theory of
 school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595, Section 4.2, which is
@@ -216,11 +217,11 @@ defined there for random matchings. -/
 def HasExAnteDiscrimination (P : Problem I C) (ρ : I → C → ℝ) (i j : I) (c : C) : Prop :=
   P.EqualPriority c i j ∧ ρ i c < ρ j c ∧ ∃ a, (P.pref i).lt c a ∧ 0 < ρ i a
 
-/-- **Strong ex ante stability.** In a school-choice problem, a real matrix `ρ = [ρ_{i,c}]`, one
+/-- **Strong ex ante stability.** In a school-choice problem, a real matrix $\rho=[\rho_{i,c}]$, one
 row for each student and one column for each school, a random matching or not, is strongly ex ante
-stable if it is ex ante stable and induces no ex ante discrimination: there are no students `i`
-and `j` of equal priority at a school `c` with `ρ_{i,c} < ρ_{j,c}` and `ρ_{i,a} > 0` for some
-school `a` that `i` likes less than `c`.
+stable if it is ex ante stable and induces no ex ante discrimination: there are no students $i$
+and $j$ of equal priority at a school $c$ with $\rho_{i,c}<\rho_{j,c}$ and $\rho_{i,a}>0$ for some
+school $a$ that $i$ likes less than $c$.
 
 Source: introduced here, for the strongly ex ante stable random matchings of O. Kesten and
 M. U. Ünver, "A theory of school-choice lotteries", *Theoretical Economics* 10 (2015), 543–595,
@@ -322,10 +323,11 @@ private theorem lt_induced {lam : (I → C) → ℝ} (hnonneg : ∀ μ, 0 ≤ la
 /-! #### Results -/
 
 /-- **Lotteries inducing an ex ante stable random matching are over stable matchings.** In a
-school-choice problem, let `λ` be a lottery over matchings, or more generally any nonnegative
-weight `λ_μ` on the assignments `μ` of schools to students, and let `ρ` be the matrix it
-induces, `ρ_{i,c} = ∑_{μ : μ_i = c} λ_μ`. If `ρ` is ex ante stable, then every assignment `μ`
-with `λ_μ > 0`, that is, every matching in the support of the lottery, is stable.
+school-choice problem, let $\lambda$ be a lottery over matchings, or more generally any nonnegative
+weight $\lambda_\mu$ on the assignments $\mu$ of schools to students, and let $\rho$ be the matrix
+it induces, $\rho_{i,c}=\sum_{\mu:\,\mu_i=c}\lambda_\mu$. If $\rho$ is ex ante stable, then every
+assignment $\mu$ with positive weight is stable. When the weights form a lottery, these assignments
+are precisely the matchings in its support.
 
 Source's version: the source states this for a lottery inducing an ex ante stable random
 matching; only the nonnegativity of the weights is used.
