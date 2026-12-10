@@ -77,7 +77,7 @@ private theorem exponent_strictMono (r : ℕ) : StrictMono (exponent r) :=
 
 /-- **Tamo–Barg message polynomial.** The $j$th coefficient of the message is placed at
 exponent $j+\lfloor j/r\rfloor$ for $0\le j<k$, skipping exponents congruent to $r$ modulo
-$r+1$ for positive $r$.
+$r+1$ for positive $r$. For $r=0$ the convention $\lfloor j/0\rfloor=0$ places it at exponent $j$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
