@@ -1,12 +1,14 @@
 # H-closure theorem
 
-If $R_1, \dots, R_k$ are [H-well-founded](h-well-founded-relations.md) relations on a set $I$, then their union $R_1 \cup \dots \cup R_k$ is H-well-founded.
+If $R_1, \dots, R_k$ are [H-well-founded](h-well-founded-relation.md) relations on a set $I$, then their union $R_1 \cup \dots \cup R_k$ is H-well-founded.
 
 The theorem, due to Berardi and Steila (RTA-TLCA 2014), is a contrapositive form of the infinite Ramsey theorem for pairs that has an intuitionistic proof; it yields an intuitionistic proof of the termination theorem for disjunctively well-founded transition invariants.
 
 ## Depends on
 
-- [H-well-founded relations](h-well-founded-relations.md)
+- [H-well-founded relation](h-well-founded-relation.md)
+- [Classical characterization of H-well-foundedness](classical-characterization-of-h-well-foundedness.md)
+- [Every well-founded relation is H-well-founded](every-well-founded-relation-is-h-well-founded.md)
 
 ## Proof depends on
 
