@@ -28491,6 +28491,7 @@
   "WantedExt/Dynamics/CausalStatesPrescientWanted": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Self-organized criticality and multiscale emergence", "folder": "self-organized-criticality-and-emergence"},
   "WantedExt/Dynamics/CremerCriticalPointAccessibleAMR52Problem0030Wanted": {"to": "Dynamics/complex-dynamics", "title": "Local connectivity of quadratic Julia sets"},
   "WantedExt/Dynamics/CubicParameterJordanBoundaryWanted": {"to": "Dynamics/complex-dynamics", "title": "Parameter space of cubic polynomials"},
+  "WantedExt/Dynamics/CuckerSmaleFlockingModelWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/DiffusivelyCoupledOscillatorsWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/DynamicalDegreeIntegralityAMR126Problem0026Wanted": {"to": "Dynamics/complex-dynamics", "title": "Dynamical degrees of rational maps"},
   "WantedExt/Dynamics/EinsiedlerKatokLindenstraussWanted": {"to": "NumberTheory/diophantine-approximation/uniform-distribution-metric", "title": "Littlewood conjecture"},
