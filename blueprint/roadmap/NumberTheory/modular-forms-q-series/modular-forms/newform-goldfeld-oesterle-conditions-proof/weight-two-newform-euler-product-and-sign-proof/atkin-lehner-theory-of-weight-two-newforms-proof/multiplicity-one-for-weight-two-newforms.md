@@ -9,18 +9,6 @@ The proof has four steps.
 3. By strong induction on $n$, $a_n(h)=0$ for every $n$ coprime to $N$: for $n>1$, take a prime $\ell\mid n$ and apply step 2 with $m=n/\ell$.
 4. By Atkin and Lehner's main lemma, $h$ is old. Being also new, $h=0$.
 
-## Depends on
-
-- [Is Gamma0 Newform](../../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
-- [New Submodule Gamma0](../../../oldforms-and-level-raising/new-submodule-gamma0.md), for the new subspace
-- [Hecke operator $T_p$ on cusp forms of level $N$](../../../../../not-yet-classified/hecke-operator/hecke-tlin.md), for $T_\ell$, $\ell\nmid N$
-- [q-expansion coefficients](../../../fourier-expansions-of-modular-forms/q-coeff.md), for $a_1(g)$
-
-## Proof depends on
-
-- [Atkin and Lehner's main lemma](atkin-and-lehner-s-main-lemma.md), for "$h$ is old"
-- [Old Submodule Gamma0](../../../oldforms-and-level-raising/old-submodule-gamma0.md) and [New Submodule Gamma0](../../../oldforms-and-level-raising/new-submodule-gamma0.md), for "only $0$ is both old and new", by the positivity of the Petersson pairing
-
 ## Sources
 
 - M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Theorem 3.4 and its proof, and Theorem 3.6 (the case $g=g^{\mathrm{new}}$ of its proof), for $\Gamma_1(N)$, https://murilocorato.github.io/pdfs/Junior_Seminar_Paper.pdf
