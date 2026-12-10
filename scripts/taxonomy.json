@@ -32913,6 +32913,7 @@
   "WantedExt/Economics/ComonotonicImprovementWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/ContinuousInclusionWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
+  "WantedExt/Economics/DelegationSetsAndBiasesWanted": {"to": "Economics/information-economics-and-contracts", "title": "Delegation"},
   "WantedExt/Economics/DifferentialInformationEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Large economies and asymmetric information"},
   "WantedExt/Economics/DirectedSearchMarketWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/DistortedEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
