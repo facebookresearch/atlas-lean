@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Computability/TuringMachine/Recursive/OfTM2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa32409a13645f39dc96477e288bfb1fe518f3468db861e9b87e7bff60c8b69c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — derive primrec₂_of_eventually_const from one-variable case (quality pass); no statement or docstring changes.", "upstream_sha256": "b17704856ce6fccb06fb77a52a6488a12b8d38ba747253df467e50ca0bc38bcd"}
+  ]
+}
