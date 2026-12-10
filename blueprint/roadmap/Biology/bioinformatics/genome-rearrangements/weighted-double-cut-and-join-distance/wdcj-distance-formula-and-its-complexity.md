@@ -14,10 +14,6 @@ Fertin, Jean and Tannier (Statement of the problem, Lemma 1, Propositions 2–6,
 
 Item 5 computes the distance in time polynomial in the input length and in $3^{n_u}$, that is in time $2^{O(n_u)} \cdot \mathrm{poly}(|x|)$: the base $3$ of the source's bound $O^*(3^{n_u})$, which counts the operations of a random-access machine, is not kept.
 
-## Expansion
-
-A wDCJ changes the number of cycles by $+1$ (split), $-1$ (merge) or $0$, so $wDCJ \ge n - c$. In a balanced cycle of length at least $4$ there are consecutive edges $e, f, g$ with $e, g \in g_1$ and $w(e) + w(g) \ge w(f)$, which allows a split into two balanced cycles; hence only balanced splits are needed when all cycles are balanced. An unbalanced cycle can never become trivial, and splits cannot repair imbalance, so imbalances must first be cancelled by merges. Optimal scenarios use no cycle freezes, perform merges before splits and never merge a balanced cycle, giving $m$ merges followed by $n - (c - m)$ splits. The minimum $m$ is a maximum zero-sum set partition problem, which encodes 3-Partition.
-
 ## Sources
 
 - G. Fertin, G. Jean and E. Tannier, "Algorithms for computing the double cut and join distance on both gene order and intergenic sizes", *Algorithms for Molecular Biology* 12 (2017), Statement of the problem, Lemma 1, Propositions 2–6, Theorem 7, Theorem 8, Theorem 11 and Theorem 12. <https://doi.org/10.1186/s13015-017-0107-y> (PMC5460591)
