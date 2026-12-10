@@ -1,8 +1,7 @@
 # CSLibExt backlog (B1-B31, MT1-MT11)
 
 Theory-of-computation gaps identified by the October 2026 audit of the CSLibExt corpus,
-scoped to undergraduate theory (automata/languages and computability). Each entry names the
-missing result, the evidence that it is absent, and the natural home. Status words describe
+scoped to undergraduate theory (automata/languages and computability). Status words describe
 atlas-lean: entries marked Done are present here, entries marked unported are absent.
 Entries graduate out of this file when formalized.
 
@@ -22,7 +21,6 @@ Entries graduate out of this file when formalized.
 | B12 | ~~TM <-> general-recursive equivalence~~; TM<->URM bridge | TM2 <-> general recursion done: `computable_iff_nonempty_tm2Computable` (Mathlib `Computable` <-> `TM2Computable` for `f : ℕ → ℕ`) in MathlibExt/Computability/TuringMachine/Recursive/Equiv.lean, discharging the former wish `turing_recursive_equiv`; URM ⇒ TM done: `URM.partrec_of_computable`, `URM.Decidable.tm2Decidable` and `URM.Recognizable.tm2Recognizable` in Computability/Decidability/URMBridge.lean | Prove TM ⇒ URM (`partrec_to_urm` in WantedExt/TheoryOfComputation/PartrecToURM.lean) |
 | B13 | ~~Halting undecidability~~ | Done on `FinTM2`: `not_tm2Decidable_halting` (recognizable, not co-recognizable), a `FinTM2` with an undecidable halting set (`exists_not_tm2Decidable_tm2HaltsOn`), and Rice's theorem (`rice_tm2`) in Computability/Decidability/Undecidable.lean | Computability/Decidability |
 | B14 | ~~Computability reductions (many-one, Turing, complete sets)~~ | Done: Mathlib's many-one reducibility characterized by `FinTM2`-computed reductions (`manyOneReducible_iff_exists_tm2`), with transfer of decidability and recognizability, in Computability/Decidability/Undecidable.lean; Turing reductions of sets through their characteristic functions on Mathlib's `≤ᵀ` (decidability transfer, many-one implies Turing, complements, the halting set not below a decidable set) in Computability/Decidability/TuringReducible.lean; the halting set is r.e.-complete under many-one and one-one reductions (`manyOneReducible_haltingSet`, `oneOneReducible_haltingSet`) in Computability/Decidability/REComplete.lean | `Computability/` theory layer |
-| B15 | README matrix gap wording (formal-math only) | Not applicable in atlas-lean: no coverage matrix document exists here | Not applicable |
 | B16 | Audit the `MathlibExt` TCS tree | This pass did not audit that tree | Follow-up audit |
 | B17 | ~~omega-automata (Buchi/Muller) coverage claim~~ | Done (phase 1): audited upstream (`NA.Buchi`, `NA.Muller`, `DA.Buchi`, `iSum_language_eq`, `inter_language_eq`, `IsRegular.compl`, `SafetyLiveness`); added Büchi emptiness (`NA.Buchi.language_nonempty_iff_hasLasso`, `isEmptyB_iff`), parity automata (`NA.Buchi.language_toParity`), `G F p`/`F G p` automata, parity-game basics; follow-ups B18-B31 below | Computability/Automata/NA, Computability/Games |
 
@@ -54,7 +52,7 @@ those are not backlog items.
 A canonical complexity foundation on CSLib's own multi-tape model (`Turing.MultiTapeTM`, upstream
 `Cslib/Computability/Machines/Turing/MultiTape/`), so that time and space results are stated
 about one machine model instead of `FinTM2`, `SingleTapeTM`, `TimeM` and the `TM0` code type
-separately. Items are in dependency order; each lists what it needs.
+separately. Items are in dependency order.
 
 | ID | Item | Depends on | Status / notes |
 |----|------|------------|----------------|

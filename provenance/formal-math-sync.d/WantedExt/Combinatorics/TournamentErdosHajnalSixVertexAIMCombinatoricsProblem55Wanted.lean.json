@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/TournamentErdosHajnalSixVertexAIMCombinatoricsProblem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d960e5aae367d4c254fe71c2d31c249bc6f12691026e9fc49046e64c0c39e041", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Import the tournament definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "49279164eed25db6020bbf3af697d9b06f9cdcf6429cf30c76284445ce7d7ff6"}
-  ]
-}

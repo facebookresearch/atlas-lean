@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ec7a8fd339c3204b8b78fab8e4af3eb4832ee507e14c57b7cd04585f900550c", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7a7f6a16e2859f5079314e5b33ed9d389484ad48fa06edced4f8132d50392678"}
-  ]
-}
