@@ -27822,7 +27822,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.CausalTrace.IsMarkovian": "7f52e2dfbdf37f7d",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.CausalTrace.isAdmissible_iff": "c51b39830ae44e59",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.CausalTrace.sum_law_mul_traceProd_congr": "589fa148d69ae7e7",
-"Cslib.Algorithms.Lean.MarkovDecision.Simplex.CausalTrace.traceProd": "3b6ad40027877510",
+"Cslib.Algorithms.Lean.MarkovDecision.Simplex.CausalTrace.traceProd": "5bf06606614a8e6f",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.IsBellmanConsistentPessimism": "a4e4ddfdb5cb13a2",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.IsBellmanConsistentPessimism.expect_fmin_le_and_sub_le_width": "29857b117df41459",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.OffPolicyEvaluation.Trajectory": "ddbed44a1b3552ae",
