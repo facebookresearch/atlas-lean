@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/Embedding/DownNatToIntShift.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2d78a808b163b22729645635215c22a4798d8d018de7f6dfa338af0df203a02a", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proof refactor — use extendFunctorCompEvalIso in shifted short-exact iff (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ea5dd4b919d60ea53a6c5844d762d1e22371ecef0c6b984aae115728d60bf0bd"}
+  ]
+}
