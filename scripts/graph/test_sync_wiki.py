@@ -86,6 +86,52 @@ class TitleLead(unittest.TestCase):
             self.assertEqual(sync.without_title_lead(title, body), body, body)
 
 
+class CitationKeys(unittest.TestCase):
+    def test_parentheses_that_hold_only_keys_go_with_the_space_before_them(self) -> None:
+        for text, stripped in (
+                ("Article A41, Lemma 7 (`integers-2025-A41-lem-7`), with the circuit definition preceding it.",
+                 "Article A41, Lemma 7, with the circuit definition preceding it."),
+                # At the end of a sentence, and of the text.
+                ("Article 26.4.4, Proposition 3.2 (`jis-2026-26.4.4-prop-7`).", "Article 26.4.4, Proposition 3.2."),
+                ("Corollary 5.1, p. 110 (`fq-2024-florez11012023-cor-5.1`)", "Corollary 5.1, p. 110"),
+                ("Lemma 2 (`integers-2025-A16-sec-2-lem-2`) and Theorem 1 (`jis-2024-24.3.2-thm-unnumbered-2`).",
+                 "Lemma 2 and Theorem 1."),
+                # Two keys, or three, in one pair of parentheses.
+                ("Lemmas 1 and 2 (`integers-2026-A58-lem-1`, `integers-2026-A58-lem-2`).", "Lemmas 1 and 2."),
+                ("Lemmas 1, 2 and 3 (`integers-2026-A58-lem-1`, `integers-2026-A58-lem-2`, and "
+                 "`integers-2026-A58-lem-3`).", "Lemmas 1, 2 and 3."),
+                # Parentheses that open a line of a paragraph take its line break; after a blank line, they do not.
+                ("Article A41, Lemma 7\n(`integers-2025-A41-lem-7`), and Lemma 8.", "Article A41, Lemma 7, and Lemma 8."),
+                ("A paragraph.\n\n(`integers-2025-A41-lem-7`) Lemma 7.", "A paragraph.\n\n Lemma 7.")):
+            with self.subTest(text=text):
+                self.assertEqual(sync.without_citation_keys(text), stripped)
+
+    def test_a_key_beside_other_text_goes_with_its_separator(self) -> None:
+        self.assertEqual(sync.without_citation_keys("Lemma 1 (`integers-2026-A31-lem-1`; arXiv:2504.01234)."),
+                         "Lemma 1 (arXiv:2504.01234).")
+        self.assertEqual(sync.without_citation_keys("Theorem 2 (p. 5; `jis-2024-24.8.6-thm-2`)."), "Theorem 2 (p. 5).")
+        self.assertEqual(sync.without_citation_keys(
+            "Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2402.00001)."),
+            "Theorem 1, Equation (1) (arXiv:2402.00001).")
+        for text in ("(`integers-2026-A58-lem-1`, `integers-2026-A58-lem-2`; arXiv:2504.01234)",
+                     "(`integers-2026-A58-lem-1` and `integers-2026-A58-lem-2`; arXiv:2504.01234)"):
+            with self.subTest(text=text):
+                self.assertEqual(sync.without_citation_keys(text), "(arXiv:2504.01234)")
+        self.assertEqual(sync.without_citation_keys("(p. 5; `jis-2024-24.8.6-thm-2`, `jis-2024-24.8.6-thm-3`)"),
+                         "(p. 5)")
+
+    def test_other_parentheses_and_code_stay(self) -> None:
+        for text in ("Theorem 1, Equation (1), p. 5 (2024).", "Replacement of equivalents (`O-RE`).",
+                     "Fiber cards from the case table (`lemma-mult`).", "Problem 6.85 ([AMR-022-6085]).",
+                     "Hayman's list (`AMR-022-6085`).", "The key `integers-2025-A41-lem-7` names the result.",
+                     "A year (2025-A41) and a span (`integers`).", "(`integers-2025`)", "(`jis-24.3.2-thm-1`)",
+                     # A key that prose introduces.
+                     "Theorem 3.4 (stated in record `integers-2026-A12-thm-3-3`).",
+                     "Lemma 2, eq. (41) (merged into the record `integers-2024-A80-lem-1`)."):
+            with self.subTest(text=text):
+                self.assertEqual(sync.without_citation_keys(text), text)
+
+
 class Vault(unittest.TestCase):
     """A temporary graph/ the module's paths point into."""
 
@@ -3630,6 +3676,30 @@ class UnindexedDeclarations(Vault):
         self.assertEqual((target.title, target.slug, target.description, target.shown),
                          ("The lower bound is false", "lower-bound-refuted", "**The lower bound is false.**", None))
         self.assertIn("# The lower bound is false\n\n**The lower bound is false.**\n", wiki.render_target(target, None))
+
+    def test_a_page_leaves_out_the_docstrings_citation_keys_and_its_digest_keeps_them(self) -> None:
+        source = self.tmp / "MathlibExt" / "NumberTheory" / "Cited.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace CitedWanted\n/-- Every $n$ is cited (`integers-2026-A80-prop-4`), case $h = 1$.\n\n"
+                          "Source: A. Author, *A paper*, Integers 25 (2025), Article A41, Lemma 7\n"
+                          "(`integers-2025-A41-lem-7`; arXiv:2504.01234), and Corollary 4 (`integers-2025-A41-cor-4`).\n"
+                          "-/\ntheorem_wanted cited : True\nend CitedWanted\n")
+        name = "CitedWanted.cited"
+        index = SimpleNamespace(declarations={name: SimpleNamespace(
+            path=Path("MathlibExt/NumberTheory/Cited.lean"), line=7, keyword="theorem_wanted", name=name)})
+        (target,), _ = wiki.load_library("MathlibExt", index, {"subjects": {"NumberTheory": {}}, "placements": {}})
+        target.path = wiki.ROADMAP / "NumberTheory" / f"{target.slug}.md"
+        digest = sync.docstring_digest(target)
+        text, _ = sync.page_text(target)
+        self.assertNotIn("integers-", text)
+        self.assertIn("Every $n$ is cited, case $h = 1$.", text.split("\n## ")[0])
+        self.assertIn("\n## Sources\n\n- A. Author, *A paper*, Integers 25 (2025), Article A41, Lemma 7 (arXiv:2504.01234), "
+                      "and Corollary 4.\n", text)
+        # The docstring's digest, which detects a changed docstring, still reads the keys: no docstring is reported
+        # as changed.
+        self.assertIn("integers-2026-A80-prop-4", target.description)
+        self.assertIn("integers-2025-A41-lem-7", target.citations[0])
+        self.assertEqual(sync.docstring_digest(target), digest)
 
     def test_a_verdict_spelling_that_a_sentence_goes_on_from_stays_in_it(self) -> None:
         # A bold run that spells out the verdict name never titles the page, but the page leaves it out only when it
