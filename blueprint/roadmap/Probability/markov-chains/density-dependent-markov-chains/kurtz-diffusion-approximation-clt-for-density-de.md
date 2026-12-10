@@ -23,13 +23,13 @@ The limit $V$ is Gaussian when $V_0$ is Gaussian or deterministic; in general it
 
 ## Proof depends on
 
-- [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/uniform-law-for-scaled-poisson-counts.md)
 
 ## Expansion
 
 A full proof page must establish the following.
 
-- The functional central limit theorem for the unit Poisson process, $(Y(Nu)-Nu)/\sqrt N\Rightarrow$ standard Brownian motion in $D[0,T]$ (a separate statement from the [functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)), applied jointly to the independent clocks and composed with the internal times $N\int_0^t\beta_l(X^N_s)ds$, which converge after division by $N$ by the law of large numbers.
+- The functional central limit theorem for the unit Poisson process, $(Y(Nu)-Nu)/\sqrt N\Rightarrow$ standard Brownian motion in $D[0,T]$ (a separate statement from the [functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/uniform-law-for-scaled-poisson-counts.md)), applied jointly to the independent clocks and composed with the internal times $N\int_0^t\beta_l(X^N_s)ds$, which converge after division by $N$ by the law of large numbers.
 - The linearization $\sqrt N\int_0^t(F(X^N_s)-F(x(s)))\,ds=\int_0^tDF(x(s))V^N_s\,ds+o(1)$ uniformly on $[0,T]$, using the $C^1$ hypothesis.
 - Existence, uniqueness and the explicit solution $V_t=\Phi(t,0)V_0+\int_0^t\Phi(t,s)G(x(s))^{1/2}dW_s$ of the linear equation, with $\Phi$ the fundamental matrix of $\dot y=DF(x(t))y$, and continuity of the solution map, which gives convergence in distribution.
 - Independence of $V_0$ and $W$ from the independence of $X^N_0$ and the clocks.

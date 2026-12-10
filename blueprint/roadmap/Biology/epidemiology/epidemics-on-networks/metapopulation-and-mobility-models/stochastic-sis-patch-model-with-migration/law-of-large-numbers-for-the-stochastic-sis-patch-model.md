@@ -35,7 +35,7 @@ Here $s_j(t)$ and $i_j(t)$ are the fractions of the whole population that are su
 ## Proof depends on
 
 - [Kurtz's pathwise estimate for a stochastic reaction network](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/deviation-le.md)
-- [Functional law of large numbers for the unit Poisson process](../../../../../Probability/point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Functional law of large numbers for the unit Poisson process](../../../../../Probability/point-processes/poisson-processes/uniform-law-for-scaled-poisson-counts.md)
 - [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
