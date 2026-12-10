@@ -31,8 +31,9 @@ homeomorphically onto `Y \ q(A)`, and a deformation retraction of a neighbourhoo
 
 ## References
 
-* Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1, p. 114
-  (definition of good pairs) and Proposition 2.22, p. 124.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0, p. 2;
+  §2.1, p. 114 (good pairs); Proposition 2.22, p. 124. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -51,9 +52,8 @@ homotopy $F \colon V \times [0, 1] \to V$, where $V$ carries the subspace topolo
 $F(v, 0) = v$ and $F(v, 1) \in A$ for every $v \in V$, and $F(a, t) = a$ for every $a \in A$
 and $t \in [0, 1]$.
 
-This is the definition of a good pair in Allen Hatcher, *Algebraic Topology*, Cambridge
-University Press, 2002, §2.1, p. 114, with deformation retractions as defined there in
-Chapter 0, p. 2. -/
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, p. 114 (good pairs) and Chapter 0, p. 2 (deformation retractions). -/
 def IsGoodPair (A : Set X) : Prop :=
   A.Nonempty ∧ IsClosed A ∧ ∃ V ∈ 𝓝ˢ A, ∃ F : C(V × I, V),
     (∀ v, F (v, 0) = v) ∧ (∀ v, (F (v, 1) : X) ∈ A) ∧
