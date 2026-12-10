@@ -4,6 +4,8 @@ Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open n
 
 ## Depends on
 
+- [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
+- [Homeomorphism](../../topological-spaces/homeomorphism.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
 
 ## Proof depends on

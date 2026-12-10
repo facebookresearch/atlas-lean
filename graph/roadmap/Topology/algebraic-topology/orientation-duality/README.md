@@ -7,7 +7,7 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [The orientation cover $\widetilde M \to M$ of a manifold](orientation-double-cover.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
 - [The orientation cover of a manifold is an orientable manifold](orientation-double-cover-orientable.md)
-- [A connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
+- [A nonempty connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
 - [A connected manifold whose fundamental group has no subgroup of index two is orientable](orientable-if-no-index-two-subgroup.md)
 - [The space $M_R$ of local homology classes of a manifold, with its projection to $M$](manifold-local-homology-covering-space.md)
 - [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)
