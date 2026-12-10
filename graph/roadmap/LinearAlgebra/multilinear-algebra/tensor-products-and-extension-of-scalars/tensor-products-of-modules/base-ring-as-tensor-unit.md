@@ -1,6 +1,6 @@
-# Tensoring with the base ring recovers the module
+# Tensoring with the base semiring recovers the semimodule
 
-Let $R$ be a commutative ring with identity. For every $R$-module $M$, scalar multiplication induces an $R$-linear isomorphism
+Let $R$ be a commutative semiring. For every $R$-semimodule $M$, scalar multiplication induces an $R$-linear isomorphism
 
 $$
 R\otimes_R M\longrightarrow M,\qquad r\otimes m\longmapsto rm.

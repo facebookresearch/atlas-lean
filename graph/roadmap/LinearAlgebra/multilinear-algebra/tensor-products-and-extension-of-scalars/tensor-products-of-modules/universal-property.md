@@ -1,17 +1,10 @@
 # The universal property of the tensor product of modules
 
-Let $R$ be a commutative ring with identity. For $R$-modules $M,N,P$, write $m\otimes n$ for the image of $(m,n)$ under the canonical bilinear map to $M\otimes_R N$. Composition with this map gives an isomorphism of $R$-modules
-
-$$
-\operatorname{Hom}_R(M\otimes_R N,P)\longrightarrow \operatorname{Bil}_R(M,N;P),
-\qquad u\longmapsto ((m,n)\mapsto u(m\otimes n)).
-$$
-
-Here the target consists of maps $M\times N\to P$ that are $R$-linear in each argument, with operations taken pointwise. Equivalently, for each such map $b$ there is exactly one linear $u$ satisfying $u(m\otimes n)=b(m,n)$ for all $m,n$.
+Let $\sigma:R\to S$ be a homomorphism of commutative semirings, let $M,N$ be $R$-semimodules and let $P$ be an $S$-semimodule. There is an $S$-linear isomorphism from maps $b:M\times N\to P$ that are $\sigma$-semilinear in each argument to $\sigma$-semilinear maps $u:M\otimes_R N\to P$, with pointwise operations. It sends $b$ to the unique $u$ with $u(m\otimes n)=b(m,n)$ for every $m\in M,n\in N$; the inverse evaluates $u$ on pure tensors.
 
 ## Remarks
 
-The Mathlib equivalence is oriented from bilinear maps to maps out of the tensor product; the displayed map is its inverse with the identity homomorphism on the scalars.
+For a commutative ring $S=R$ and $\sigma$ the identity, Altman and Kleiman, (8.3.1), display the inverse map; Conrad, Definition 3.1, gives the corresponding unique factorisation.
 
 ## Sources
 

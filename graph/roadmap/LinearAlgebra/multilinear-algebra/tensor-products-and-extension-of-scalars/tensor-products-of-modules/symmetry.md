@@ -1,6 +1,6 @@
 # Interchanging the two factors of a tensor product
 
-Let $R$ be a commutative ring with identity. For $R$-modules $M$ and $N$, there is an $R$-linear isomorphism from $M\otimes_R N$ onto $N\otimes_R M$ that sends $x\otimes y$ to $y\otimes x$ for all $x\in M$ and $y\in N$.
+Let $R$ be a commutative semiring. For $R$-semimodules $M$ and $N$, there is an $R$-linear isomorphism from $M\otimes_R N$ onto $N\otimes_R M$ that sends $x\otimes y$ to $y\otimes x$ for all $x\in M$ and $y\in N$.
 
 ## Sources
 

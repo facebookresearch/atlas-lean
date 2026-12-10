@@ -1,6 +1,10 @@
 # A product basis for the tensor product of free modules
 
-Let $R$ be a commutative ring with identity. Let $(e_i)_{i\in I}$ be a basis of the free $R$-module $F$, and let $(v_j)_{j\in J}$ be a basis of the free $R$-module $V$. Then $F\otimes_R V$ is free with basis indexed by $I\times J$, whose vector at $(i,j)$ is $e_i\otimes v_j$. Neither basis is required to be finite.
+Let $R$ be a commutative semiring and $S$ a semiring with an $R$-algebra structure. Let $F$ be an $S$-semimodule with its restricted $R$-action, and let $V$ be an $R$-semimodule. Given an $S$-basis $(e_i)_{i\in I}$ of $F$ and an $R$-basis $(v_j)_{j\in J}$ of $V$, the family $(e_i\otimes v_j)_{(i,j)\in I\times J}$ is an $S$-basis of $F\otimes_R V$. Neither index set need be finite.
+
+## Remarks
+
+Conrad, Theorem 4.9 (pp. 16–17), treats the case $S=R$ for a commutative ring.
 
 ## Sources
 
