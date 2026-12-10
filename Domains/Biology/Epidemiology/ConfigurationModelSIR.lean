@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
+public import MathlibExt.Probability.ConfigurationModel.Matching
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -16,10 +17,11 @@ public import Mathlib.GroupTheory.Perm.Basic
 /-!
 # The SIR epidemic on a configuration-model random graph
 
-Half-edges and perfect matchings of a degree sequence, the multiplicity matrix of a matching,
-the rate matrix of the SIR epidemic on a fixed multigraph, the vertex and half-edge counts, the
+The rate matrix of the SIR epidemic on a fixed multigraph, the vertex and half-edge counts, the
 epidemic probabilities on the random multigraph and the random simple graph, the degree
-conditions (D1)–(D6) and (G1), the limit functions and the reproduction number.
+conditions (D1)–(D6), the limit functions and the reproduction number. The half-edges and perfect
+matchings of a degree sequence, the multiplicity matrix of a matching, simplicity and the condition
+(G1) are in `MathlibExt.Probability.ConfigurationModel.Matching`.
 -/
 
 @[expose] public section
@@ -28,24 +30,6 @@ namespace WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted
 
 open MeasureTheory ProbabilityTheory Finset Filter Topology
 open scoped NNReal ENNReal
-
-/-! ### The random graphs -/
-
-/-- The half-edges of the degree sequence `d`: vertex `i` carries `d i` of them. -/
-abbrev HalfEdge {n : ℕ} (d : Fin n → ℕ) : Type := Σ i : Fin n, Fin (d i)
-
-/-- The perfect matchings of the half-edges: fixed-point-free involutions. -/
-abbrev Matching {n : ℕ} (d : Fin n → ℕ) : Type :=
-  {σ : Equiv.Perm (HalfEdge d) // ∀ h, σ h ≠ h ∧ σ (σ h) = h}
-
-/-- The multiplicity matrix of the multigraph of a matching: `mult σ i j` is the number of
-half-edges at `i` matched to a half-edge at `j` (the number of edges between `i ≠ j`). -/
-def mult {n : ℕ} {d : Fin n → ℕ} (σ : Matching d) (i j : Fin n) : ℕ :=
-  (univ.filter fun h : HalfEdge d => h.1 = i ∧ (σ.1 h).1 = j).card
-
-/-- The multigraph of a matching is simple: no loops and no multiple edges. -/
-def IsSimple {n : ℕ} {d : Fin n → ℕ} (σ : Matching d) : Prop :=
-  (∀ i, mult σ i i = 0) ∧ ∀ i j, mult σ i j ≤ 1
 
 /-! ### The epidemic on a fixed multigraph -/
 
@@ -137,10 +121,6 @@ structure Conditions (d : (n : ℕ) → Fin n → ℕ) (x₀ : (n : ℕ) → Fin
   d5 : Tendsto (fun n : ℕ => (maxInfectiveDegree (d n) (x₀ n) : ℝ) / n) atTop (𝓝 0)
   /-- (D6) `p_1 > 0`, or `ρ > 0`, or `μ_R > 0`. -/
   d6 : 0 < p 1 ∨ 0 < ρ ∨ 0 < μR
-
-/-- The condition (G1): `∑ d_i² = O(n)`. -/
-def SquareSumBound (d : (n : ℕ) → Fin n → ℕ) : Prop :=
-  ∃ C : ℝ, ∀ n, (∑ i, (d n i : ℝ) ^ 2) ≤ C * n
 
 /-- `v_S(θ) = α_S ∑_k p_k θ^k` (Eq. (2.11)). -/
 noncomputable def vS (αS : ℝ) (p : ℕ → ℝ) (θ : ℝ) : ℝ := αS * ∑' k, p k * θ ^ k
