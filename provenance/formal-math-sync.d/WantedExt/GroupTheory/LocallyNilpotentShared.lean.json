@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LocallyNilpotentShared.lean", "disposition": "retired", "line_fingerprint": ["04cd388b91b9", "0639b7ebbb60", "0a545f3be513", "1bfd8e5bceb0", "21f29224bb65", "23910d8ad4e8", "372de80f2b82", "377c46c219c9", "38ef1f9abecf", "3cdc306ed9f3", "3dff840b8298", "4434982cde27", "4fc73c2012f6", "6403fc33f820", "67197d094d41", "6db1e68a575f", "73672fa4b6bd", "ae6ae3db8007", "b95f2c17f49e", "c2680a57bb7b", "c42338a1e864", "dbe020aa2762", "e6bcd317901a", "f28184b95557"], "published_sha256": "be163ce03dd8b17221d902fd0d57a23c82818fad624d06d40246c71af8d59152", "upstream_sha256": "2aeee27cc7787166f0b2863e55fac54d878ee411af1775f5b3faa0ab50302ac7"}
+  ]
+}
