@@ -8,13 +8,13 @@ $$
 
 ## Depends on
 
-- [Complex inner product and its induced norm](complex-inner-product-and-its-induced-norm.md)
-- [Parallelogram law for a complex normed space](parallelogram-law-for-a-complex-norm.md)
+- [Positive-definite real or complex inner product](complex-inner-product-and-its-induced-norm.md)
+- [Parallelogram law for a norm](parallelogram-law-for-a-complex-norm.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
 
 ## Proof depends on
 
-- [Complex polarization identity](complex-polarization-of-the-norm.md)
+- [Polarization identity for a real or complex inner product](complex-polarization-of-the-norm.md)
 
 ## Expansion
 

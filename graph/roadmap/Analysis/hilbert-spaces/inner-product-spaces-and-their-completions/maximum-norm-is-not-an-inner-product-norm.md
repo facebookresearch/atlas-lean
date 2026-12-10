@@ -4,8 +4,8 @@ Let $I=[a,b]$ with $a<b$. On the space of complex-valued continuous functions on
 
 ## Depends on
 
-- [Complex inner product and its induced norm](complex-inner-product-and-its-induced-norm.md)
-- [Parallelogram law for a complex normed space](parallelogram-law-for-a-complex-norm.md)
+- [Positive-definite real or complex inner product](complex-inner-product-and-its-induced-norm.md)
+- [Parallelogram law for a norm](parallelogram-law-for-a-complex-norm.md)
 - [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
@@ -16,7 +16,7 @@ Let $I=[a,b]$ with $a<b$. On the space of complex-valued continuous functions on
 
 ## Expansion
 
-Attach the failure of (0.47) for the maximum norm asserted immediately before Theorem 0.23 in §0.3, p. 23.
+Supply the verification of the maximum-norm obstruction asserted before Theorem 0.23 (§0.3, p. 23), for which Problem 0.20 on p. 25 treats the unit interval.
 
 ## Sources
 
