@@ -6,10 +6,10 @@ $$M_n(D)=L_1\oplus\cdots\oplus L_n.$$
 
 ## Depends on
 
-- [Module over a semiring](../module.md)
-- [Simple module over a ring](../simple-module.md)
-- [Submodule](../submodule.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Module over a semiring](../../module.md)
+- [Simple module over a ring](../../simple-module.md)
+- [Submodule](../../submodule.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Sources
 

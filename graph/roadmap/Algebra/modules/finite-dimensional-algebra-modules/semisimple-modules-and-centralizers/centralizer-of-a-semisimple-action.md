@@ -4,10 +4,10 @@ Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a 
 
 ## Depends on
 
-- [Module over a semiring](../module.md)
-- [Simple module over a ring](../simple-module.md)
-- [Linear map](../linear-map.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Module over a semiring](../../module.md)
+- [Simple module over a ring](../../simple-module.md)
+- [Linear map](../../linear-map.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 

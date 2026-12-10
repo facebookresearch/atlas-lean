@@ -6,10 +6,10 @@ $$V=W\oplus\bigoplus_{j\in J}S_j.$$
 
 ## Depends on
 
-- [Module over a semiring](../module.md)
-- [Submodule](../submodule.md)
-- [Simple module over a ring](../simple-module.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Module over a semiring](../../module.md)
+- [Submodule](../../submodule.md)
+- [Simple module over a ring](../../simple-module.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Sources
 

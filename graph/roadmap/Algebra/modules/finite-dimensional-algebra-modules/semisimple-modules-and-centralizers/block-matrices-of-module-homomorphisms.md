@@ -8,9 +8,9 @@ A block matrix acts by $(x_j)_j\mapsto(\sum_j u_{ij}(x_j))_i$. For the same deco
 
 ## Depends on
 
-- [Module over a semiring](../module.md)
-- [Linear map](../linear-map.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Module over a semiring](../../module.md)
+- [Linear map](../../linear-map.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Sources
 
