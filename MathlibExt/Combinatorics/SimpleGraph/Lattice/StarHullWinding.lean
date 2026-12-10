@@ -86,23 +86,29 @@ theorem shw_extremeCell_notMem_of_right {K : Set (Site 2)} {e : Dart} (he : IsBo
   unfold npd_P10 at h
   exact h
 
+/-- Let `a` be a boundary dart of `K`. If `s(x, y)` is an edge of its orbit's face loop and
+`x 0 = y 0`, then some step `k < dartOrbitPeriod K a` is vertical and has column `x 0`. -/
+private theorem shw_vertStep_of_vertEdge (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e})
+    {x y : Site 2} (hxy : s(x, y) ∈ (mpl_orbitLoop K a).edges) (hcol : x 0 = y 0) :
+    ∃ k < dartOrbitPeriod K a,
+      (dartFace ((dartNext K)^[k] a.1)) 0 = (dartFace ((dartNext K)^[k + 1] a.1)) 0 ∧
+        x 0 = (dartFace ((dartNext K)^[k] a.1)) 0 := by
+  rw [wei_mpl_orbitLoop_edges_eq, List.mem_map] at hxy
+  obtain ⟨k, hk, heq⟩ := hxy
+  refine ⟨k, List.mem_range.mp hk, ?_⟩
+  rcases Sym2.eq_iff.mp heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [h1, h2]; exact ⟨hcol, rfl⟩
+  · rw [h1, h2]; exact ⟨hcol.symm, hcol⟩
+
 /-- If the face loop of an orbit is a cycle, the orbit has a vertical step. -/
 theorem shw_exists_vertStep (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e})
     (hcyc : (mpl_orbitLoop K a).IsCycle) :
     ∃ k < dartOrbitPeriod K a,
       (dartFace ((dartNext K)^[k] a.1)) 0 = (dartFace ((dartNext K)^[k + 1] a.1)) 0 := by
   obtain ⟨i, hi, hvert⟩ := eaw_exists_vertEdge (mpl_orbitLoop K a) hcyc
-  have hmem : s((mpl_orbitLoop K a).getVert i, (mpl_orbitLoop K a).getVert (i + 1)) ∈
-      (mpl_orbitLoop K a).edges := eaw_getVert_edge_mem (mpl_orbitLoop K a) hi
-  rw [wei_mpl_orbitLoop_edges_eq] at hmem
-  rw [List.mem_map] at hmem
-  obtain ⟨k, hk, heq⟩ := hmem
-  rw [List.mem_range] at hk
-  refine ⟨k, hk, ?_⟩
-  rw [Sym2.eq_iff] at heq
-  rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2]; exact hvert
-  · rw [h1, h2]; exact hvert.symm
+  obtain ⟨k, hk, hv, -⟩ :=
+    shw_vertStep_of_vertEdge K a (eaw_getVert_edge_mem (mpl_orbitLoop K a) hi) hvert
+  exact ⟨k, hk, hv⟩
 
 /-- If `c` is at most the column of every vertical step of the orbit, it is at most the column of
 every vertical edge of the face loop. -/
@@ -112,20 +118,8 @@ theorem shw_minCol_le_of_vertEdge (K : Set (Site 2)) (a : {e : Dart // IsBoundar
       (dartFace ((dartNext K)^[k] a.1)) 0 = (dartFace ((dartNext K)^[k + 1] a.1)) 0 →
         c ≤ (dartFace ((dartNext K)^[k] a.1)) 0)
     {x y : Site 2} (hxy : s(x, y) ∈ (mpl_orbitLoop K a).edges) (hcol : x 0 = y 0) : c ≤ x 0 := by
-  rw [wei_mpl_orbitLoop_edges_eq] at hxy
-  rw [List.mem_map] at hxy
-  obtain ⟨k, hk, heq⟩ := hxy
-  rw [List.mem_range] at hk
-  rw [Sym2.eq_iff] at heq
-  rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hv : (dartFace ((dartNext K)^[k] a.1)) 0 = (dartFace ((dartNext K)^[k + 1] a.1)) 0 := by
-      rw [h1, h2]; exact hcol
-    have := hmin k hk hv
-    rw [← h1]; exact this
-  · have hv : (dartFace ((dartNext K)^[k] a.1)) 0 = (dartFace ((dartNext K)^[k + 1] a.1)) 0 := by
-      rw [h1, h2]; exact hcol.symm
-    have hle := hmin k hk hv
-    rw [← h2, ← hv]; exact hle
+  obtain ⟨k, hk, hv, hx⟩ := shw_vertStep_of_vertEdge K a hxy hcol
+  rw [hx]; exact hmin k hk hv
 
 /-- If the face loop of an orbit is a cycle, some vertical step lies in the leftmost column among
 all vertical steps. -/
