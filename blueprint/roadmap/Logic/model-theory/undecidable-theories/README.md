@@ -33,7 +33,7 @@ Theories of particular structures, such as fields, lattices, metric spaces, expa
 - [Binary Label](binary-label.md)
 - [The clone predicate is definable in the weak tree iteration](clone-definable-of-names-elements.md)
 - [Tree iterations with the equal-level relation](tree-iterations-with-the-equal-level-relation.md)
-- [The universal theory of a locally universal tracial von Neumann algebra is not computable](universal-theory-of-locally-universal-tracial-von.md)
+- [Non-computability of the universal theory of locally universal tracial von Neumann algebras, assuming MIP^co = coRE](universal-theory-of-locally-universal-tracial-von.md)
 - [Realize ex Set](realize-ex-set.md)
 - [Realize ex](realize-ex.md)
 - [Realize weak nat iff to WS1 S](realize-weak-nat-iff-to-ws1-s.md)

@@ -6,6 +6,7 @@ Bohr dead-space mass balance, ventilation–perfusion heterogeneity and alveolar
 - [Ventilation–perfusion mass-balance equation](ventilation-perfusion-ratio-mass-balance.md)
 - [Ventilation–perfusion inequality widens the alveolar–arterial gradient](ventilation-perfusion-inequality-alveolar-arterial-gradient.md)
 - [Fick alveolar–capillary diffusion model](fick-alveolar-capillary-diffusion-model.md)
+- [Flux form of the Fick capillary model and its Henry's-law reduction](fick-alveolar-capillary-diffusion-model-2.md)
 - [Perfusion-versus-diffusion limitation criterion](perfusion-versus-diffusion-limitation-criterion.md)
 
 ## Related topics

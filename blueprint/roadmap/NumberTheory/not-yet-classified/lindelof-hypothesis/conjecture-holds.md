@@ -30,8 +30,9 @@ fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`, `Classica
 
 **The source's claims beyond the statement above.** Harper (2020, §2; quoted from the seminar text,
 Séminaire Bourbaki no 1159 (March 2019), p. 8) writes: "the classical Lindelöf Hypothesis (the truth
-of which follows from the Riemann Hypothesis) conjectures that |ζ(1/2 + it)| ≪_ε t^ε for any ε > 0
-and all large t."
+of which follows from the Riemann Hypothesis) conjectures that …" (formula elided), where the
+bound is $|\zeta(1/2+it)| \ll_\varepsilon t^\varepsilon$ for every $\varepsilon > 0$ and all
+large $t$.
 
 ## Sources
 

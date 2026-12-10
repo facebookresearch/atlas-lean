@@ -19,4 +19,7 @@ The states of a regulatory DNA region (which transcription factors are bound, nu
 - [Tree Weight On](tree-weight-on.md)
 - [Terminal Basis](terminal-basis.md)
 - [Laplacian dynamics and matrix-tree steady states of regulatory microstates](laplacian-dynamics-and-matrix-tree-steady-states-of-regulatory-microstates.md)
+- [Independent Rates](independent-rates.md)
+- [Is Steady Probability](is-steady-probability.md)
+- [Terminal Products](terminal-products.md)
 - [Product theorem for independent regulatory modules](product-theorem-for-independent-regulatory-modules.md)

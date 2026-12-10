@@ -45,12 +45,6 @@ theorem bounds_sound (μ : Measure Ω) [IsProbabilityMeasure μ] (T : Set Ω)
       (∫ ω, Y₁ ω ∂μ) - ∫ ω, Y₀ ω ∂μ ≤ upperBound μ T Y₀ Y₁ ∧
       upperBound μ T Y₀ Y₁ - lowerBound μ T Y₀ Y₁ = 1 ∧
       lowerBound μ T Y₀ Y₁ ≤ 0 ∧ 0 ≤ upperBound μ T Y₀ Y₁ := by
-  have integrable {Y : Ω → ℝ} (hY : Measurable Y) (hY01 : ∀ ω, 0 ≤ Y ω ∧ Y ω ≤ 1) :
-      Integrable Y μ :=
-    Integrable.of_bound hY.aestronglyMeasurable 1
-      (Filter.Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs, abs_of_nonneg (hY01 ω).1]
-        exact (hY01 ω).2)
   have setIntegral_bounds {Y : Ω → ℝ} (hY : Integrable Y μ)
       (hY01 : ∀ ω, 0 ≤ Y ω ∧ Y ω ≤ 1) (s : Set Ω) :
       0 ≤ (∫ ω in s, Y ω ∂μ) ∧ (∫ ω in s, Y ω ∂μ) ≤ μ.real s := by
@@ -59,8 +53,8 @@ theorem bounds_sound (μ : Measure Ω) [IsProbabilityMeasure μ] (T : Set Ω)
       (∫ ω in s, Y ω ∂μ) ≤ ∫ _ in s, (1 : ℝ) ∂μ :=
         integral_mono hY.integrableOn (integrable_const 1) (fun ω => (hY01 ω).2)
       _ = μ.real s := by simp
-  have hY₀ := integrable h₀ h₀01
-  have hY₁ := integrable h₁ h₁01
+  have hY₀ : Integrable Y₀ μ := Integrable.of_mem_Icc 0 1 h₀.aemeasurable (.of_forall h₀01)
+  have hY₁ : Integrable Y₁ μ := Integrable.of_mem_Icc 0 1 h₁.aemeasurable (.of_forall h₁01)
   obtain ⟨h₀T_nonneg, h₀T_le⟩ := setIntegral_bounds hY₀ h₀01 T
   obtain ⟨h₀Tc_nonneg, h₀Tc_le⟩ := setIntegral_bounds hY₀ h₀01 Tᶜ
   obtain ⟨h₁T_nonneg, h₁T_le⟩ := setIntegral_bounds hY₁ h₁01 T
@@ -113,11 +107,7 @@ theorem bounds_sharp (μ : Measure Ω) [IsProbabilityMeasure μ] (T : Set Ω)
         exact hY01 ω
       · rw [hmiss hω]
         exact hc
-    have hi : Integrable Y' μ :=
-      Integrable.of_bound hm.aestronglyMeasurable 1
-        (Filter.Eventually.of_forall fun ω => by
-          rw [Real.norm_eq_abs, abs_of_nonneg (h01 ω).1]
-          exact (h01 ω).2)
+    have hi : Integrable Y' μ := Integrable.of_mem_Icc 0 1 hm.aemeasurable (.of_forall h01)
     refine ⟨Y', hm, h01, fun _ hω => hobs hω, ?_⟩
     rw [← integral_add_compl hs hi, setIntegral_congr_fun hs hobs,
       setIntegral_congr_fun hs.compl hmiss, integral_const, smul_eq_mul,

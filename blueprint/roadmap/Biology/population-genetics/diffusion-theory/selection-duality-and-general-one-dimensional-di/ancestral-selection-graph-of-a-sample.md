@@ -1,16 +1,6 @@
 # Ancestral selection graph of a sample
 
-Let $\sigma, \vartheta \ge 0$ and $\nu_0, \nu_1 \in [0, 1]$ with $\nu_0 + \nu_1 = 1$. In the diffusion limit of the [two-type Moran model](two-type-moran-model-graphical-representation.md) with selection and mutation, the ancestral selection graph of a sample of $n \ge 1$ individuals taken at time $t > 0$ is the random graph of their potential ancestral lines, constructed backward in time from $t$, without regard to types: it starts with one line for each sampled individual, and while it has $k$ lines,
-
-- each line branches at rate $\sigma$ into two lines, the incoming branch and the continuing branch, the two potential parents at a selective reproduction event;
-- each unordered pair of lines coalesces at rate $1$ into one line;
-- mutation marks to type $0$ and to type $1$ are placed on each line at rates $\vartheta\nu_0$ and $\vartheta\nu_1$, without changing the lines,
-
-all independently. Here $\sigma$ is the scaled selection coefficient of the limiting diffusion, whose selective drift is $\sigma x(1 - x)$ in the frequency $x$ of the beneficial type $0$, and time is in the units in which a pair of lines coalesces at rate $1$.
-
-## Depends on
-
-- [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
+For a sample of $n \ge 1$ individuals, scaled selection coefficient $\sigma \ge 0$, scaled mutation rate $\vartheta \ge 0$, and mutation probabilities $\nu$ summing to one, there is a backward graphical law, independent of types, for the random graph of their potential ancestral lines. It starts with one line per sampled individual; while $k$ lines are active, each line branches at rate $\sigma$ into its incoming and continuing branches, each unordered pair coalesces at rate $1$, and each line receives mutation marks to types $0$ and $1$ at rates $\vartheta \nu_0$ and $\vartheta \nu_1$ without changing the lines, all through independent competing clocks. Backward times are positive and strictly increasing, with finitely many events in every bounded interval. Once frozen (a single line with $\sigma = \vartheta = 0$), idle filler events continue at rate $1$ so streams stay total; they carry no graph information. Time is in the units in which a pair of lines coalesces at rate $1$; backward time is measured from the sampling moment. The joint law of each finite prefix of event kinds and holding times is the product of the normalized jump probabilities with independent exponential holding-time laws, which is the competing-clock construction above.
 
 ## Remarks
 

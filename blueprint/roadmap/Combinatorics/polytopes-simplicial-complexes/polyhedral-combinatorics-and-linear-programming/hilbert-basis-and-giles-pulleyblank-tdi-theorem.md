@@ -14,15 +14,18 @@ For (1), take integral generators $r_1, \dots, r_k \in \mathbb{Z}^n$ of $C$ (by 
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Polyhedral cone](polyhedra-and-cones-basic-definitions/polyhedral-cone.md)
+- [Finitely generated cone](polyhedra-and-cones-basic-definitions/fg-cone.md)
+- [Pointed polyhedron](polyhedra-and-cones-basic-definitions/is-pointed.md)
+- [Rational polyhedron](polyhedra-and-cones-basic-definitions/is-rational-polyhedron.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
 - [Farkas–Minkowski–Weyl theorem for cones](farkas-minkowski-weyl-cone-theorem.md)
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
-- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
+- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources
 

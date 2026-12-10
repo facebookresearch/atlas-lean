@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/RingTheory/Frobenius/ConjugacyClass.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bd2857527b8e8b824c76ca3d8fb6edd023b45dd27a6e7626b196924350c7109d", "rationale": "Adds a test example applying `IsArithFrobAt.restrict_mem_arithFrobConjClass`.", "upstream_sha256": "33481cef9aec430e9f2d2af5caa4fe6bed9d3903ac6e8af60f0dee7f099b9091"}
+  ]
+}

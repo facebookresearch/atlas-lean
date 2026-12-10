@@ -72,10 +72,6 @@ folded node. It then explains early afterdepolarizations as mixed-mode oscillati
 traces the boundaries of the region with early afterdepolarizations in parameter space by continuation. These are
 numerical findings for this model at the stated parameters, not general theorems.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - P. Kügler, A. H. Erhardt and M. A. K. Bulelzai, "Early afterdepolarizations in cardiac action potentials as mixed

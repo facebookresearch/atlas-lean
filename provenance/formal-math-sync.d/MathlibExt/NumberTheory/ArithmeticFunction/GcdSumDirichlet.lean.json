@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/GcdSumDirichlet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b270381d6f4c0c9e326385c90bf3d7f04fdf9c282cc642fd352b0caf6ec0d53b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b117f138e9757cac1ca650509b996dbaef72516e55e2ba07953551831ed55d1a"}
+  ]
+}

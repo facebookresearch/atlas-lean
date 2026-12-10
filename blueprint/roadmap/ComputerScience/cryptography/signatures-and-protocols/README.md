@@ -11,7 +11,6 @@ Lamport one-time signatures, Schnorr identification and Sigma protocols, and zer
 - [Zero-knowledge proofs](zero-knowledge-proofs/README.md)
 - [Sigma Protocols and the Fiat–Shamir Transform](sigma-protocols-and-fiat-shamir/README.md)
 - [Post-Quantum Signatures](post-quantum-signatures/README.md)
-- [Post-quantum signatures](post-quantum-signatures-2/README.md)
 - [Protocol analysis](protocol-analysis/README.md)
 - [Interactive arguments and arguments of knowledge](zero-knowledge-and-arguments/README.md)
 - [Secure multiparty computation](secure-multiparty-computation/README.md)

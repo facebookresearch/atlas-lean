@@ -32,10 +32,6 @@ explicitly $\mathcal{R}_{0j} = (1-c)^2 \rho_j m \beta \alpha_j (\epsilon_j + \ga
 - [Next-generation threshold for local stability of the disease-free equilibrium](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 - [Next-generation threshold for instability of the disease-free equilibrium](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
 
-## Expansion
-
-The next-generation computation inverts $V$ blockwise: for each strain the $2 \times 2$ block $\begin{pmatrix} b_j & -\epsilon_j \\ -\sigma_j & k_j\end{pmatrix}$ has determinant $b_j k_j - \epsilon_j\sigma_j = \sigma_j l_j + \mu k_j$, the expected time spent infectious (untreated or failing treatment) per infection being $k_j/(\sigma_j l_j + \mu k_j)$. Treatment failure lengthens this time, which is why $\epsilon_j$ raises $\mathcal{R}_{0j}$. The rank-one vector-host structure of $F V^{-1}$ makes its nonzero eigenvalues $\pm\sqrt{\mathcal{R}_{0r} + \mathcal{R}_{0s}}$, so strain contributions add at the level of the two-generation number. Local stability follows from the next-generation matrix criterion ($\mathcal{R}_0 < 1 \iff$ the linearized infection Jacobian is Hurwitz).
-
 ## Sources
 
 - O. C. Collins, K. J. Duffy, "A mathematical model for the dynamics and control of malaria in Nigeria", Infectious Disease Modelling 7 (2022) 728–741, Section 2 (models (1)–(2)), Section 3.1 (equations (3)–(8), Theorem 1) and Appendix 1, <https://doi.org/10.1016/j.idm.2022.10.005>.

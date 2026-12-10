@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f913aca53b65f46425adbe1fb0da2a0c8d52df1fb39d5ba48f4582bcdd17d2fd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9eb2f3949d56ac324cfd2e6ba5e7b55746be0964d6ffb3c10157fd5446d07022"}
+    {"path": "WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f082bae315d65ec31f342cf446ddf1a01fe1c381aa041a28401c68590a5e6e27", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the definitions `IsFullyInvariant`, `IsNilpotentClassFourLawSubgroup`, `nilpotentClassFourVarietyLatticeDistributive` to MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean and import them here.", "upstream_sha256": "9eb2f3949d56ac324cfd2e6ba5e7b55746be0964d6ffb3c10157fd5446d07022"}
   ]
 }

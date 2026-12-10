@@ -18,16 +18,14 @@ The *Knuth–Bendix ordering* $\succ_{\mathrm{kbo}}$ on $T_\Sigma(X)$ induced by
 
 The variable condition compares numbers of occurrences, not only sets of variables.
 
-## Remarks
+## Expansion
 
-In the equal-root case, the first unequal argument determines the left-to-right comparison, so recursive comparisons use two proper subterms. The condition on the number of occurrences is essential.
-
-## Depends on
+Statement prerequisites:
 
 - [Terms over a ranked signature](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 - [Strict order associated with a partial order](../../../Order/ordered-sets/partial-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page defines the ordering.
 

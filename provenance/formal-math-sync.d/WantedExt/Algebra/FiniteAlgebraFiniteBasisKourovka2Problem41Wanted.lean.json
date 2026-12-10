@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Algebra/FiniteAlgebraFiniteBasisKourovka2Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dc60c37736c446f0cd075a942990fc56f105e73e992d26e7d34c885f96f2dda", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1c66c9c8d25df76397e76fc5a4284e6fc9bfde321e1fa5fcff762c73f757de0a"}
+    {"path": "WantedExt/Algebra/FiniteAlgebraFiniteBasisKourovka2Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "282f51252b887fac1b786b25a3f7f3b4a3f9c97e7f56763ce808c190a3d16ab2", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/Algebra/VarietyIdentitiesShared.lean from MathlibExt/Algebra/VarietyIdentitiesSharedDefs.lean.", "upstream_sha256": "1c66c9c8d25df76397e76fc5a4284e6fc9bfde321e1fa5fcff762c73f757de0a"}
   ]
 }

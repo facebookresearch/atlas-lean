@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Combinatorics/StanchescuDifferenceSetsAIMCombinatoricsProblem231Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "67f21b88ac15043392540811e85061ed9807051778a7df353368eab4fab38c08", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4ea8760df9b545b35c349898603a615aabd74b871cae49cbb0508b31d47beada"}
+    {"path": "WantedExt/Combinatorics/StanchescuDifferenceSetsAIMCombinatoricsProblem231Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5e082d3a6714bea98e6082e6d504d1922213bf8c3bcf54848cb70fd9631d119a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "4ea8760df9b545b35c349898603a615aabd74b871cae49cbb0508b31d47beada"}
   ]
 }
