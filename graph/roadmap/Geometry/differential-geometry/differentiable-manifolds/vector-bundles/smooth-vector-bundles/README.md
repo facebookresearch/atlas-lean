@@ -21,6 +21,7 @@ Standard examples are trivial bundles $B\times F$, the tangent bundle of a manif
 
 ## In Mathlib
 
+- [The coordinate changes $(x,v)\mapsto(x,A_x v)$ with $A_x$ and $A_x^{-1}$ varying $C^n$ form a structure groupoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/FiberwiseLinear.lean#L246 "contMDiffFiberwiseLinear").
 - [The tangent bundle of a $C^{n+1}$ manifold is a $C^n$ vector bundle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Tangent.lean#L322 "TangentBundle.contMDiffVectorBundle"), with the smooth and analytic cases as instances.
 
 ## Sources

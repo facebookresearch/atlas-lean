@@ -13,6 +13,7 @@ On a $C^n$ real vector bundle over a Hausdorff σ-compact smooth manifold with a
 ## Statements
 
 - [Cⁿ section of a fibre bundle](cn-section-of-a-fibre-bundle.md)
+- [Differentiability of a section in fibre coordinates](differentiability-in-fibre-coordinates.md)
 - [Cⁿ local frame on a set](local-frame-on-a-set.md) — families of sections that give a basis of each fibre.
 - [Every vector of a fibre is the value of a global section](exists-cont-mdiff-section-apply-eq.md) — on a $C^n$ real bundle over a Hausdorff σ-compact smooth manifold with a finite-dimensional model.
 - [Such a section can be supported near the point](exists-cont-mdiff-section-apply-eq-of-me.md) — the same, with support in a given neighbourhood.

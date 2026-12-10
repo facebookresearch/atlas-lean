@@ -1,5 +1,6 @@
 # Metrics on smooth vector bundles
 
+- [Riemannian vector bundles](riemannian-vector-bundles/README.md)
 - [Is Bounded set Of apply self lt one](is-bounded-set-of-apply-self-lt-one.md)
 - [Cont MDiff On pairing of forall cont MDiff Section](cont-mdiff-on-pairing-of-forall-cont-mdi.md)
 - [Cont MDiff Within At inner apply](cont-mdiff-within-at-inner-apply.md)

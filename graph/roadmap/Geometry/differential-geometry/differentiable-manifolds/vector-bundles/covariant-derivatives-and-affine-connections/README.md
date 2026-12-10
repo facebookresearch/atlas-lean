@@ -4,6 +4,8 @@ An affine connection differentiates tangent vector fields along tangent directio
 
 - [Covariant derivative](covariant-derivative/README.md)
 - [Torsion of a tangent connection](torsion-of-a-tangent-connection/README.md)
+- [Metric connections](metric-connections/README.md)
+- [Levi-Civita connections](levi-civita-connections/README.md)
 
 ## Sources
 
