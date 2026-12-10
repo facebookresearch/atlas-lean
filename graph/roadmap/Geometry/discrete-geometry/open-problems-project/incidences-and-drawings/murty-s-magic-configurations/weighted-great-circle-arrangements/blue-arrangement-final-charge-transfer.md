@@ -12,7 +12,7 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 - [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
-- [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
+- [Failed Fano duality from a blue quadrangle with opposite triangular neighbours](failed-fano-from-opposite-triangle-neighbours.md)
 - [Levi's three-triangle bound for a projective line](levi-triangles-on-projective-lines.md)
 
 ## Expansion
