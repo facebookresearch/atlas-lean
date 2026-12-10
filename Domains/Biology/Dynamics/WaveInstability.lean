@@ -47,7 +47,7 @@ has a nonreal eigenvalue with positive real part.
 
 * The definitions keep the names, the namespace and the docstrings they had in
   `WantedExt.Biology.WaveInstabilityWanted`, which states the stronger crossing statement of a
-  sibling page; the theorem is new and lives in `Domains.Biology.WaveInstability`.
+  sibling page; the theorem is new and lives in `Domains.Biology.Dynamics.WaveInstability`.
 * The proofs are derived here. For two components the trace of `J - μ D` is negative, and a
   nonreal eigenvalue of a real `2 × 2` matrix has half the trace as its real part.
 * For three components the eigenvalues of `J - μ D` are the roots of
@@ -98,7 +98,7 @@ def HasWaveInstability (n : ℕ) : Prop :=
 
 end WantedExt.Biology.WaveInstabilityWanted
 
-namespace Domains.Biology.WaveInstability
+namespace Domains.Biology.Dynamics.WaveInstability
 
 open Matrix Polynomial
 open WantedExt.Biology.WaveInstabilityWanted (HasImaginaryPair HasUnstableNonrealPair)
@@ -352,4 +352,4 @@ theorem waveNeutralMode_needs_three_components :
     · exact not_hasImaginaryPair_one _ h
     · exact (two J hJ d hd μ hμ).1 h
 
-end Domains.Biology.WaveInstability
+end Domains.Biology.Dynamics.WaveInstability
