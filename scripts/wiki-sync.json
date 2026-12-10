@@ -141260,6 +141260,7 @@
 "Matrix.spectralPseudoInverse_zero": "84a0c5be1f001dc6",
 "Matrix.spectralRadius_eq_of_perron": "e9760ffea7a8f1f6",
 "Matrix.spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq": "4691b7854bb32e87",
+"Matrix.spectralRadius_le_of_mulVec_le_smul": "39ed73d2f0836673",
 "Matrix.spectralRadius_mul_comm": "c6b2eaa7e8932a9e",
 "Matrix.spectralSupport": "2ed91e1e15a3920f",
 "Matrix.spectralSupport_mul_self": "2792157c59c5b711",
