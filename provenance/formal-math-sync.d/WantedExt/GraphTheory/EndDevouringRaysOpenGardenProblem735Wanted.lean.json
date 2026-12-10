@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/EndDevouringRaysOpenGardenProblem735Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "318b9d56da9548e43b958f8a89fefeb06ab9eedc1268cac08c1900a4ee6be886", "rationale": "ATLAS-side docstring edit not in formal-math: the RaysEquiv docstring says the predicate accepts arbitrary sequences and keeps the one-component reading for rays, and the IsEndRay and Devours docstrings say that the reference sequence r0 is not tested to be a ray (r0 n = 2 * n on the one-way infinite path is equivalent to the ray s n = n). No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dae4703f434312d3a789d0da627c1502bf182d29314e4eb88c20dd2ea517891a"}
-  ]
-}
