@@ -45,26 +45,27 @@ noncomputable def proportionVarianceExplained {n p : ℕ}
     (X : Matrix (Fin n) (Fin p) ℝ) (β : Fin p → ℝ) (τ : ℝ) : ℝ :=
   relativeGeneticVariance X β τ / (1 + relativeGeneticVariance X β τ)
 
-/-- The effect-scale variance `h / (1 - h)` divided by the included variance
-`S = includedVariance X γ`: the value of `σa²` for which `σa² * S / (1 + σa² * S) = h` (value `0`
-when `h = 1` or `S = 0`). -/
+/-- The effect-scale variance calibrated by a value $h$ of the variance-ratio proxy: $h/(1-h)$
+divided by the included variance $S$ (`includedVariance X γ`), with real division (so the value is
+$0$ when $h = 1$ or $S = 0$). -/
 noncomputable def calibratedEffectVariance {n p : ℕ}
     (X : Matrix (Fin n) (Fin p) ℝ) (γ : Fin p → Bool) (h : ℝ) : ℝ :=
   h / (1 - h) / includedVariance X γ
 
-/-- The function `z ↦ (1 + z)⁻²` for `z > 0`, and `0` otherwise. That it is the density of
-`h / (1 - h)` for `h` uniform on `(0, 1)` is stated by `pve_calibrated_effect_size_prior`, not
+/-- The function $z \mapsto (1 + z)^{-2}$ for $z > 0$, and $0$ otherwise. That it is the density of
+$h/(1-h)$ for $h$ uniform on $(0, 1)$ is stated by `pve_calibrated_effect_size_prior`, not
 proved here. -/
 noncomputable def uniformOddsDensity (z : ℝ) : ℝ≥0∞ :=
   if 0 < z then ENNReal.ofReal ((1 + z) ^ 2)⁻¹ else 0
 
-/-- The independent Gaussian effect prior has expected relative genetic variance
-`σa² * includedVariance X γ`. Calibrating its ratio to total expected variance by
-`h ∈ (0,1)` gives effect-scale variance `h / (1-h) / includedVariance X γ`.
-An independent uniform prior on `h` induces this conditional effect-scale prior,
+/-- The independent Gaussian effect prior with effect-scale variance $\sigma_a^2$ has expected
+relative genetic variance $\sigma_a^2 S$, where $S$ is the included variance
+(`includedVariance X γ`). Calibrating its ratio to total expected variance by $h \in (0,1)$ gives
+effect-scale variance $\frac{h}{1-h}\cdot\frac{1}{S}$.
+An independent uniform prior on $h$ induces this conditional effect-scale prior,
 with smaller per-effect variance when total included covariate variance increases.
-The odds `h / (1-h)` have density `(1+z)⁻²` on the positive half-line, survival
-probability `(1+t)⁻¹`, and infinite first moment.
+The odds $h/(1-h)$ have density $z \mapsto (1+z)^{-2}$ on the positive half-line, survival
+probability $(1+t)^{-1}$ for $t \ge 0$, and infinite first moment.
 
 The sample size and residual precision are positive. The calibration and model
 prior are restricted to positive total included variance; this excludes empty

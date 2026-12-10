@@ -1,6 +1,6 @@
 ---
 name: atlas-orchestrate-fleet
-description: Run a fleet of agents on ATLAS, with one manager per machine and one short-lived agent per task or pull request. Set it up, share out the work and the limits, keep the rules short, replace managers before their memory fills, check quality, and report to the owner. Use when you are asked to run many agents rather than do the work yourself.
+description: Use when you are asked to run a fleet of agents on ATLAS rather than do the work yourself.
 ---
 
 # Run a fleet of agents
@@ -25,13 +25,9 @@ pull request keeps each agent's memory small and fresh.
 5. Use the models the owner names; otherwise a strong model for managers and
    the best you can afford for agents.
 6. Turn every limit into a number per machine: sessions, model quotas and
-   GitHub writes. GitHub generally allows about 80 new posts (comments,
-   reviews, pull requests) a minute and 500 an hour per account, sometimes
-   fewer, and about 5,000 ordinary API calls an hour per user; everyone
-   posting from one account shares them.
-7. Write down which of your agents may queue pull requests, within what
-   [CONTRIBUTING.md](../../../CONTRIBUTING.md) and
-   [atlas-merge-queue](../atlas-merge-queue/SKILL.md) allow.
+   GitHub writes
+   ([GitHub's limits](../../../docs/infra/scaling.md#what-slowed-us-and-what-helped));
+   everyone posting from one account shares them.
 
 ## Run
 

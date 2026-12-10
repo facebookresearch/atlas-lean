@@ -22,7 +22,7 @@ open scoped BigOperators
 
 /-- The plane-wave phase `exp (i (k · x - ω t))`, with real spatial coordinates and complex
 frequency. -/
-public noncomputable def jeansPlaneWave (k : EuclideanSpace ℝ (Fin 3)) (ω : ℂ) (t : ℝ)
+@[expose] public noncomputable def jeansPlaneWave (k : EuclideanSpace ℝ (Fin 3)) (ω : ℂ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   Complex.exp (Complex.I * ((inner ℝ k x : ℂ) - ω * (t : ℂ)))
 
@@ -30,7 +30,7 @@ public noncomputable def jeansPlaneWave (k : EuclideanSpace ℝ (Fin 3)) (ω : �
 linearized continuity, momentum and Poisson equations everywhere. Spatial derivatives use the
 standard Euclidean coordinate vectors; the velocity is represented by its three complex
 components. The background potential is set to zero by the Jeans swindle. -/
-public noncomputable def JeansPlaneWaveSolves (G ρ₀ cₛ : ℝ)
+@[expose] public noncomputable def JeansPlaneWaveSolves (G ρ₀ cₛ : ℝ)
     (k : EuclideanSpace ℝ (Fin 3)) (ω C : ℂ) (V : Fin 3 → ℂ) (P : ℂ) : Prop :=
   let ρ : ℝ → EuclideanSpace ℝ (Fin 3) → ℂ := fun t x => C * jeansPlaneWave k ω t x
   let v : ℝ → EuclideanSpace ℝ (Fin 3) → Fin 3 → ℂ :=

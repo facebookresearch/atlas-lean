@@ -35,6 +35,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUnique
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnLabelInjectiveIndexStrictMono
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTripleReachable
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOddPrimePow
 
 namespace MetaMathlibExt
 
@@ -75,18 +76,6 @@ public theorem_wanted hasUniqueMaxGenMarkovTriple_prime_pow {k b p m : ℕ}
     (hb : IsGenMarkovNumber k b) (hp : p.Prime) (hm : 2 ≤ m) (hbp : b = p ^ m ∨ b = 2 * p ^ m)
     (hk : k = 2 ∨ (4 ≤ k ∧ Even k ∧ ¬ p ^ 2 ∣ k / 2 + 1 ∧ ¬ p ^ 2 ∣ k / 2 - 1) ∨
       (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
-    HasUniqueMaxGenMarkovTriple k b
-
-/-- **Uniqueness for odd prime powers $p^m$ and $2p^m$ with $p \nmid k^2 - 4$.** Let $k$ and $m$
-be natural numbers with $m \ge 2$, and let $p$ be an odd prime that does not divide $k^2 - 4$ in
-$\mathbb{Z}$. If $b$ is a $k$-generalized Markov number with $b = p^m$ or $b = 2p^m$, then $b$ is
-the maximum of a unique $k$-generalized Markov triple up to order.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 4.10. -/
-public theorem_wanted hasUniqueMaxGenMarkovTriple_odd_prime_pow {k b p m : ℕ}
-    (hb : IsGenMarkovNumber k b) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 2 ≤ m)
-    (hbp : b = p ^ m ∨ b = 2 * p ^ m) (hk : ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4) :
     HasUniqueMaxGenMarkovTriple k b
 
 open Classical in

@@ -67,9 +67,8 @@ instance measurableEq_prod {α β : Type*} [MeasurableSpace α] [MeasurableSpace
       (measurable_snd.comp measurable_snd)
   have hset : Set.diagonal (α × β) =
       {p : (α × β) × (α × β) | p.1.1 = p.2.1} ∩
-        {p : (α × β) × (α × β) | p.1.2 = p.2.2} := by
-    ext p
-    simp only [Set.mem_diagonal_iff, Set.mem_ofPred_eq, Set.mem_inter_iff, Prod.ext_iff]
+        {p : (α × β) × (α × β) | p.1.2 = p.2.2} :=
+    Set.ext fun p => Set.mem_diagonal_iff.trans Prod.ext_iff
   rw [hset]
   exact hα.inter hβ
 
@@ -166,11 +165,13 @@ instance measurableSpace_compSeed (Ω : ℕ → Type uΩ) [∀ n, MeasurableSpac
 /-- **Measurable equality on transcripts.** Transcripts inherit measurable equality from the
 stages' output spaces. -/
 instance measurableEq_transcript (Y : ℕ → Type uY) [∀ n, MeasurableSpace (Y n)]
-    [∀ n, MeasurableEq (Y n)] : ∀ k, MeasurableEq (transcript Y k)
-  | 0 => (inferInstance : MeasurableEq PUnit)
-  | k + 1 =>
-    @measurableEq_prod (transcript Y k) (Y k) (measurableSpace_transcript Y k)
-      inferInstance (measurableEq_transcript Y k) inferInstance
+    [∀ n, MeasurableEq (Y n)] : ∀ k, MeasurableEq (transcript Y k) :=
+  fun k => Nat.rec (motive := fun k => MeasurableEq (transcript Y k))
+    (inferInstance : MeasurableEq PUnit)
+    (fun k ih =>
+      @measurableEq_prod (transcript Y k) (Y k) (measurableSpace_transcript Y k)
+        inferInstance ih inferInstance)
+    k
 
 /-- **Empty adaptive composite.** The zero-stage algorithm: both the seed and the (empty)
 transcript are trivial, with Dirac laws. -/

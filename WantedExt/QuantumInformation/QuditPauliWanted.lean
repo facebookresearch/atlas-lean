@@ -15,15 +15,16 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RingTheory.Trace.Basic
+public import CSLibExt.QuantumInformation.QuditPauliPauliGroupToMatrixEqQuditPauli
 
 /-!
 # Qudit Pauli operators over a finite field — wishlist
 
 For a finite field `F` of characteristic `p`, with trace `tr : F → ZMod p` and
 `ω = exp (2 π i / p)`, the operators `X(a) |x⟩ = |x + a⟩` and `Z(b) |x⟩ = ω ^ tr (b x) |x⟩` on
-`ℂ ^ F`, and their tensor products `X(a) Z(b)` on `n` qudits: they form a nice error basis, the
-error group commutes by the trace-symplectic form, for `F = ZMod 2` they agree with the qubit
-Pauli group `Cslib.CodingTheory.PauliGroup` up to phase.
+`ℂ ^ F`, and their tensor products `X(a) Z(b)` on `n` qudits: they form a nice error basis, and the
+error group commutes by the trace-symplectic form. `pauliGroup_toMatrix_eq_quditPauli` is proved in
+`CSLibExt.QuantumInformation.QuditPauliPauliGroupToMatrixEqQuditPauli`.
 -/
 
 @[expose] public section
@@ -75,16 +76,5 @@ public theorem_wanted qudit_pauli_commute_iff (p : ℕ) [Fact p.Prime]
     (c c' : ZMod p) (a b a' b' : Fin n → F) :
     Commute (omega p ^ c.val • quditPauli p a b) (omega p ^ c'.val • quditPauli p a' b') ↔
       Algebra.trace (ZMod p) F (b ⬝ᵥ a' - b' ⬝ᵥ a) = 0
-
-/-- **Qubit Pauli operators as qudit Pauli operators.** For `q = 2` the qudit operators
-`X(x) Z(z)` (`quditPauli 2`) are the qubit Pauli operators up to phase: every element
-`i ^ k X^x Z^z` of the Pauli group `Cslib.CodingTheory.PauliGroup n` has matrix `i ^ k` times
-`X(x) Z(z)`.
-
-Source: A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, *Nonbinary stabilizer codes over
-finite fields*, IEEE Trans. Inform. Theory 52 (2006), 4892–4914, arXiv:quant-ph/0508070v2,
-Section II, the definitions of `X(a)` and `Z(b)`. -/
-public theorem_wanted pauliGroup_toMatrix_eq_quditPauli (n : ℕ) (P : PauliGroup n) :
-    P.toMatrix = Complex.I ^ P.phase.val • quditPauli 2 P.x P.z
 
 end MathlibExt.QuantumInformation.QuditPauliWanted
