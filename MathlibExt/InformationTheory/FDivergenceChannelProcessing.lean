@@ -16,15 +16,17 @@ namespace InformationTheory
 open Finset MathlibExt.InformationTheory.FDivergence
 open MathlibExt.InformationTheory.GallagerExponent (sum_toReal_eq_one)
 
-/-- **Processing both laws through one noisy channel.** For two finite input laws and a common
-channel, retaining the input alongside the output leaves their $f$-divergence unchanged.
-If only the output is kept, the divergence cannot increase. Transition rows need not have
-full support, and output letters impossible under both models contribute nothing.
+/-- **Processing both laws through one noisy channel.** Let $P,Q$ be laws on a finite input
+alphabet, with $P(x)=0$ whenever $Q(x)=0$, and let the common channel have a finite output
+alphabet. For a real-valued function $f$ convex on $[0,\infty)$, write $D_f(R\|S)$ for the sum
+of $S(z)f(R(z)/S(z))$ over letters with $S(z)>0$, using the supplied value $f(0)$.
+Retaining the input alongside the output preserves this quantity; keeping only the output
+cannot increase it. Zero transition probabilities are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.1, Proposition 7.2(5), (7.10), p. 118; §7.2, Theorem 7.4, (7.15),
-p. 120. This finite version uses a real convex generator and absolute continuity of the inputs.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+p. 120. The book uses $f(1)=0$ and $f(0)=\lim_{t\downarrow0}f(t)$; neither is required for
+these finite-sum comparisons. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem fDiv_channel_processing {A B : Type*} [Fintype A] [Fintype B] (P Q : PMF A)
     (K : A → PMF B) {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ici 0) f)
     (hac : ∀ x, Q x = 0 → P x = 0) :
