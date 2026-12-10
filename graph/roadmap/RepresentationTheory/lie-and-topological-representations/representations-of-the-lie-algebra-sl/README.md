@@ -1,4 +1,5 @@
 # Representations of the Lie algebra sl₂
+- [The principal sl₂ and the exponents of a simple Lie algebra](principal-sl2-and-exponents/README.md)
 
 - [Is Lefschetz Pair](is-lefschetz-pair.md)
 - [Lefschetz Primitive](lefschetz-primitive.md)
@@ -27,7 +28,3 @@
 - [Hard Lefschetz](bij-on-pow.md)
 - [Primitive vectors are those killed by `L ^ m`, `m = max(0, n - k + 1)`](mem-lefschetz-primitive-iff-pow-apply-eq.md)
 - [Finrank grade eq](finrank-grade-eq.md)
-
-## Principal subalgebras
-
-- [The principal sl₂ and the exponents of a simple Lie algebra](principal-sl2-and-exponents/README.md)

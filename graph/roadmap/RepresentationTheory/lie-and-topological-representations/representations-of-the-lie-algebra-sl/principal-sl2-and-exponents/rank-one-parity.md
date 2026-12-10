@@ -1,6 +1,6 @@
 # Symmetry of the invariant form on an irreducible sl₂-module
 
-Let $L_n$ be the irreducible complex $\mathfrak{sl}_2$-module of highest weight $n\ge0$. Its invariant nondegenerate bilinear form is symmetric for even $n$ and skew-symmetric for odd $n$. Thus its type is real in even highest weight and quaternionic in odd highest weight.
+For an integer $n\ge0$, let $L_n$ denote the finite-dimensional irreducible complex $\mathfrak{sl}_2$-module of highest weight $n$. When $n$ is even, $L_n$ admits a nondegenerate invariant symmetric bilinear form and has real type. When $n$ is odd, it admits a nondegenerate invariant alternating bilinear form and has quaternionic type.
 
 ## Depends on
 
