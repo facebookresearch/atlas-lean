@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.AutomorphismGroupCompositionFactorsKourovka4Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.38 (V. D.
-Mazurov). UnsolvedMath record UM-00700246 (`KOU-4.38`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00700246 (`KOU-4.38`), dataset ulamai/UnsolvedMath v1.8.0, CC BY
+4.0.
 
 The answer recorded in the Archive, "any finite simple group can be such a composition factor", is
 stated: every finite simple group `S` is a composition factor of `Aut(G)` for some finite group `G`

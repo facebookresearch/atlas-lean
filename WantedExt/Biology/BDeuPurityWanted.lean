@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.BDeuPurity
+public import Domains.Biology.StatisticalGenetics.BDeuPurity
 
 /-!
 # Purity maximizes the BDeu local score
@@ -22,7 +22,7 @@ variable is disease status and the parents are SNPs, purity means every joint
 genotype is observed only in cases or only in controls.
 
 This module re-exports the proved statement, and the definitions that moved
-with it, from `Domains.Biology.BDeuPurity`, along with its other import
+with it, from `Domains.Biology.StatisticalGenetics.BDeuPurity`, along with its other import
 `Batteries.Util.ProofWanted`.
 
 Sources: X. Jiang and R. E. Neapolitan, "Mining pure, strict epistatic

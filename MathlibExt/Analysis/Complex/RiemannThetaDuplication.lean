@@ -81,7 +81,7 @@ theorem exists_halfChar_eq {m : Fin g → ℝ} (hm : ∀ i, m i = 0 ∨ m i = 1 
   refine ⟨fun i ↦ if m i = 0 then 0 else 1, funext fun i ↦ ?_⟩
   rcases hm i with h | h <;> simp [halfChar, h]
 
-/-- **Pazuki's `F(τ)`**: the maximum of `|θ_{(m₁, m₂)}(τ, 0)|` over the `2^{2g}` half-integral
+/-- **Pazuki's $F(\tau)$**: the maximum of `|θ_{(m₁, m₂)}(τ, 0)|` over the `2^{2g}` half-integral
 characteristics `(m₁, m₂) ∈ {0, 1/2}^g × {0, 1/2}^g`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
@@ -397,8 +397,8 @@ theorem two_pow_mul_riemannThetaChar_two_smul_sq {τ : Matrix (Fin g) (Fin g) �
 
 /-! ### The duplication inequality -/
 
-/-- **The theta constants of `2τ` are bounded by the theta constants of `τ` with first
-characteristic `0`**: for `τ ∈ 𝔖_g`, if `|θ_{(0, b)}(τ, 0)| ≤ M` for all `b ∈ {0, 1/2}^g`, then
+/-- **The theta constants of $2\tau$ are bounded by the theta constants of $\tau$ with first
+characteristic $0$**: for `τ ∈ 𝔖_g`, if `|θ_{(0, b)}(τ, 0)| ≤ M` for all `b ∈ {0, 1/2}^g`, then
 `|θ_{(c, d)}(2τ, 0)| ≤ M` for all `c, d ∈ {0, 1/2}^g`. By
 `Siegel.two_pow_mul_riemannThetaChar_two_smul_sq`, `2^g |θ_{(c, d)}(2τ, 0)|²` is at most a sum of
 `2^g` products `|θ_{(0, d + β/2)}(τ, 0)| |θ_{(0, β/2)}(τ, 0)|`, and `d + β/2` is a half-integral
@@ -481,13 +481,12 @@ theorem one_le_halfCharMax {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upper
 
 /-! ### A lower bound for the norm of the theta function at torsion points -/
 
-/-- **A lower bound for the norm of the theta function at an `r`-torsion point**: let
-`τ ∈ 𝔖_g` and let `r > 0` be even. There are `a, b ∈ ℤ^g`, with all entries in `[0, r)`, such
-that `‖θ‖²(τ, e) ≥ det(Im τ)^{1/2}` at `e = (1/r)(τa + b)`. This is
-`max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Im τ)^{1/2}`, with
-`Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`, whose classes the points `(1/r)(τa + b)` with the
-entries of `a, b` in `[0, r)` represent: it follows from
-`Siegel.exists_forall_halfChar_le_thetaNorm_sq` and `Siegel.one_le_halfCharMax`.
+/-- **A lower bound for the norm of the theta function at an $r$-torsion point**: let `τ ∈ 𝔖_g` and
+let `r > 0` be even. There are `a, b ∈ ℤ^g`, with all entries in `[0, r)`, such that
+`‖θ‖²(τ, e) ≥ det(Im τ)^{1/2}` at `e = (1/r)(τa + b)`. This is
+`max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Im τ)^{1/2}`, with `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`,
+whose classes the points `(1/r)(τa + b)` with the entries of `a, b` in `[0, r)` represent: it
+follows from `Siegel.exists_forall_halfChar_le_thetaNorm_sq` and `Siegel.one_le_halfCharMax`.
 
 Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
 19–49, read in arXiv:0907.1458v2, Proposition 5.5 (i), §5.2, p. 18, and its proof, p. 19. -/
