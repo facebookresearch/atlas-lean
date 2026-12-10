@@ -24,7 +24,8 @@ Up to logarithmic factors this is the classical nonparametric rate $n^{-s/(2s+1)
 
 ## Depends on
 
-- [Growth-fragmentation equation from a size-structured branching tree](growth-fragmentation-equation-from-a-size-structured-branching-tree.md)
+- [Mean measure solves the growth-fragmentation PDE](mean-measure-solves-the-growth-fragmentation-pde.md)
+- [Birth-size invariant density via division rate](birth-size-invariant-density-via-division-rate.md)
 
 ## Expansion
 

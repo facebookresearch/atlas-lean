@@ -1,0 +1,15 @@
+# Gaussian limit of the birth-and-death QSD
+
+This page concerns a multi-species birth-and-death process whose rescaled paths follow an ODE with an attracting interior fixed point. It asks how its quasi-stationary distribution (QSD) behaves at scale $\sqrt K$ around the scaled fixed point as $K \to \infty$, and how the limiting covariance is characterized.
+
+**Setting.** A $d$-species population $N^K(t) \in \mathbb{Z}_{\ge 0}^d$ jumps by $+e_j$ at rate $K B_j(n/K)$ and by $-e_j$ at rate $K D_j(n/K)$ from state $n$. Here $K$ is a scaling parameter, $e_j$ is the $j$-th unit vector, and $B = (B_1, \dots, B_d)$ and $D = (D_1, \dots, D_d)$ are the birth and death rate fields on $\mathbb{R}_{\ge 0}^d$. The rescaled process $N^K/K$ follows, over finite time horizons as $K \to \infty$, the ODE $\dot x = X(x) := B(x) - D(x)$. Assume (hypotheses H.1-H.8 of the source) that $B$ and $D$ are smooth with polynomially bounded second derivatives and vanish only at $0$, that $X$ has a unique globally attracting interior fixed point $x^*$ with $0$ repelling and $X$ pointing inward on the boundary, that the deterministic flow comes down from infinity in finite time, and that $\inf_j \partial_{x_j} B_j(0) > 0$ and $D_j(x) \ge \xi \max_\ell x_\ell$ for some constant $\xi > 0$. Then $0$ is absorbing, extinction occurs at a time of order $e^{\Theta(K)}$, where $\Theta(K)$ lies between $C_1 K$ and $C_2 K$ for constants $C_1, C_2 > 0$, and there is a unique quasi-stationary distribution $\nu_K$ (the law of the process conditioned on non-extinction).
+
+Let $M^* = DX(x^*)$ be the Jacobian matrix of $X$ at $x^*$. All spectral values of $M^*$ have negative real part. Let $\mu^K = \int n\, d\nu_K(n)$, and let $\Sigma^K_{pq} = \int (n_p - \mu^K_p)(n_q - \mu^K_q)\, d\nu_K(n)$ be the covariance matrix of $\nu_K$. Write $\lfloor K x^* \rfloor$ for the componentwise integer part of $K x^*$, $(M^*)^{\mathsf T}$ for the transpose of $M^*$, and $\operatorname{diag}(B(x^*))$ for the diagonal matrix with entries $B_1(x^*), \dots, B_d(x^*)$.
+
+**Theorem.** The image of $\nu_K$ under $n \mapsto (n - \lfloor K x^* \rfloor)/\sqrt K$ converges weakly to a centered Gaussian measure, whose covariance $\mathcal S = \lim_{K\to\infty} \Sigma^K/K$ is the unique symmetric solution of a Lyapunov equation.
+
+Dividing the [Fluctuation-dissipation relation for the QSD](fluctuation-dissipation-relation-for-the-qsd.md) by $K$ gives this equation as $M^*\mathcal S + \mathcal S (M^*)^{\mathsf T} + 2\operatorname{diag}(B(x^*)) = 0$, i.e. $\mathcal S = \int_0^\infty e^{\tau M^*}\, 2\operatorname{diag}(B(x^*))\, e^{\tau (M^*)^{\mathsf T}}\, d\tau$. The noise term is the total jump rate $B + D = 2B$ at $x^*$. (The display in the statement of Theorem C.1 in the source writes the noise term as $\operatorname{diag}(B(x^*))$. The normalization given here is the one consistent with the fluctuation-dissipation relation and with the remark following Theorem C.1.)
+
+## Sources
+
+- J.-R. Chazottes, P. Collet, S. Martínez, S. Méléard, "Quasi-stationary distributions and resilience: what to get from a sample?" (2019), Appendix C (Theorem C.1), <https://doi.org/10.48550/arXiv.1906.05635>.

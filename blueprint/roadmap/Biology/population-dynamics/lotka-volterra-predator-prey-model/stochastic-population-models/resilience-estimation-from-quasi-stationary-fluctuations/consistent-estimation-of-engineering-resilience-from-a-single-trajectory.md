@@ -1,6 +1,6 @@
 # Consistent estimation of engineering resilience from a single trajectory
 
-**Setting.** A $d$-species birth-and-death process $N^K$ with rates $K B_j(n/K)$, $K D_j(n/K)$, deterministic limit $\dot x = B(x) - D(x)$ with globally attracting interior fixed point $x^*$, Jacobian $M^*$, quasi-stationary distribution $\nu_K$ and engineering resilience $\rho^* = -\sup \operatorname{Re}\operatorname{Sp}(M^*)$, under the standing hypotheses of [covariance relations for the quasi-stationary distribution](covariance-relations-for-the-quasi-stationary-distribution-of-birth-and-death-processes.md). From one observed path $(N^K(s))_{0 \le s \le T}$ define the time averages
+**Setting.** A $d$-species birth-and-death process $N^K$ with rates $K B_j(n/K)$, $K D_j(n/K)$, deterministic limit $\dot x = B(x) - D(x)$ with globally attracting interior fixed point $x^*$, Jacobian $M^*$, quasi-stationary distribution $\nu_K$ and engineering resilience $\rho^* = -\sup \operatorname{Re}\operatorname{Sp}(M^*)$, under the standing hypotheses of [covariance relations for the quasi-stationary distribution](onsager-type-regression-relation-for-the-qsd.md). From one observed path $(N^K(s))_{0 \le s \le T}$ define the time averages
 
 $$S^\mu_p(T,K) = \frac1T\int_0^T N^K_p(s)\,ds,$$
 
@@ -28,7 +28,9 @@ The proof combines three ingredients. Exponential mixing towards the quasi-stati
 
 ## Depends on
 
-- [Covariance relations for the quasi-stationary distribution of birth-and-death processes](covariance-relations-for-the-quasi-stationary-distribution-of-birth-and-death-processes.md)
+- [Onsager-type regression relation for the QSD](onsager-type-regression-relation-for-the-qsd.md)
+- [Fluctuation-dissipation relation for the QSD](fluctuation-dissipation-relation-for-the-qsd.md)
+- [Gaussian limit of the birth-and-death QSD](gaussian-limit-of-the-birth-and-death-qsd.md)
 
 ## Sources
 
