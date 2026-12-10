@@ -206,9 +206,10 @@ theorem ncard_setOf_pos_quadratic_eq_zero {a : ℝ} (ha : 0 < a) (b c : ℝ) :
         rw [ite_eq_right (fun h => hu h.1), ite_eq_right (fun h => h.elim hu hv),
           ite_eq_right (fun h => by linarith [h.1]), ite_eq_right (fun h => by linarith [h.1])]
 
-/-- **Two positive roots of a real quadratic.** For reals `a > 0`, `b < 0` and `c > 0` such that
-`discrim a b c = b² - 4 a c` is positive, the set of positive roots of `a t² + b t + c` is
-`{(-b - √(discrim a b c)) / (2 a), (-b + √(discrim a b c)) / (2 a)}`.
+/-- **Two positive roots of a real quadratic.** For reals $a > 0$, $b < 0$ and $c > 0$ such that
+the discriminant $b^2 - 4ac$ (`discrim a b c`) is positive, the positive roots of
+$a t^2 + b t + c$ are exactly $\frac{-b - \sqrt{b^2 - 4ac}}{2a}$ and
+$\frac{-b + \sqrt{b^2 - 4ac}}{2a}$.
 
 Source: derived here, from the quadratic formula. -/
 theorem setOf_pos_quadratic_eq_zero_eq_pair {a b c : ℝ} (ha : 0 < a) (hb : b < 0) (hc : 0 < c)
@@ -231,9 +232,9 @@ theorem setOf_pos_quadratic_eq_zero_eq_pair {a b c : ℝ} (ha : 0 < a) (hb : b <
     · exact ⟨div_pos (by linarith) h2a, Or.inr rfl⟩
     · exact ⟨div_pos (by linarith) h2a, Or.inl rfl⟩
 
-/-- **A double positive root of a real quadratic.** For reals `a > 0`, `b < 0` and `c` such that
-`discrim a b c = b² - 4 a c` is zero, the set of positive roots of `a t² + b t + c` is
-`{-b / (2 a)}`.
+/-- **A double positive root of a real quadratic.** For reals $a > 0$, $b < 0$ and $c$ such that
+the discriminant $b^2 - 4ac$ (`discrim a b c`) is zero, the only positive root of
+$a t^2 + b t + c$ is $-b/(2a)$.
 
 Source: derived here, from the quadratic formula. -/
 theorem setOf_pos_quadratic_eq_zero_eq_singleton {a b c : ℝ} (ha : 0 < a) (hb : b < 0)
