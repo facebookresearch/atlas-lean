@@ -90,6 +90,53 @@ open MathlibExt.Probability.Statistics.FisherInformation (lawOf)
 
 /-! ### The cluster sandwich theorem (S16.1) -/
 
+/-- For a measurable `ψ₀` into a finite-dimensional real inner product space with its Borel
+σ-algebra, whose squared norm `‖ψ₀‖²` is integrable under `μX`, the identity is in `L²` of the
+pushforward `μX.map ψ₀`. -/
+private lemma memLp_id_map_of_integrable_sq_norm
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] {𝓧 : Type*} [MeasurableSpace 𝓧]
+    {μX : Measure 𝓧} {ψ₀ : 𝓧 → E} (hψ_meas : Measurable ψ₀)
+    (hψ_sq : Integrable (fun x => ‖ψ₀ x‖ ^ 2) μX) :
+    MemLp id 2 (μX.map ψ₀) :=
+  (memLp_map_measure_iff aestronglyMeasurable_id hψ_meas.aemeasurable).2
+    ((memLp_two_iff_integrable_sq_norm hψ_meas.aestronglyMeasurable).2 hψ_sq)
+
+/-- **Projection laws of `-D⁻¹ Y` with the second-moment operator as meat.** Let `ψ₀` be
+measurable, with values in a finite-dimensional real inner product space carrying its Borel
+σ-algebra, and let `‖ψ₀‖²` be integrable under `μX`. Let `D : E →L[ℝ] E` be a continuous
+linear endomorphism of `E` and `Y : Ω' → E` a random vector under the measure `P'`. If, under
+`P'`, every projection `⟪Y, t⟫` is `N(0, ∫ x, ⟪ψ₀ x, t⟫² ∂μX)`, then, under the same measure
+`P'`, every projection of `-D⁻¹ Y` (with `D⁻¹ = Ring.inverse D`) is
+`N(0, ⟪GEE.sandwichCovariance D B t, t⟫)` with `B = covarianceOperator (μX.map ψ₀)`. -/
+private theorem hasLaw_inner_neg_inverse_apply_sandwich_covarianceOperator
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] {𝓧 : Type*} [MeasurableSpace 𝓧]
+    {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'}
+    {μX : Measure 𝓧} {ψ₀ : 𝓧 → E} (hψ_meas : Measurable ψ₀)
+    (hψ_sq : Integrable (fun x => ‖ψ₀ x‖ ^ 2) μX) (D : E →L[ℝ] E)
+    {Y : Ω' → E}
+    (hY : ∀ t, HasLaw (fun ω => ⟪Y ω, t⟫)
+      (gaussianReal 0 (∫ x, ⟪ψ₀ x, t⟫ ^ 2 ∂μX).toNNReal) P') (t : E) :
+    HasLaw (fun ω => ⟪-Ring.inverse D (Y ω), t⟫)
+      (gaussianReal 0 (⟪GEE.sandwichCovariance D
+        (covarianceOperator (μX.map ψ₀)) t, t⟫).toNNReal) P' := by
+  have efun : (fun ω => ⟪-Ring.inverse D (Y ω), t⟫) =
+      fun ω => ⟪Y ω, -ContinuousLinearMap.adjoint (Ring.inverse D) t⟫ := by
+    funext ω
+    rw [inner_neg_left, ← ContinuousLinearMap.adjoint_inner_right, ← inner_neg_right]
+  have evar : ⟪GEE.sandwichCovariance D (covarianceOperator (μX.map ψ₀)) t, t⟫ =
+      ∫ x, ⟪ψ₀ x, -ContinuousLinearMap.adjoint (Ring.inverse D) t⟫ ^ 2 ∂μX := by
+    rw [GEE.inner_sandwichCovariance_apply,
+      covarianceOperator_inner (memLp_id_map_of_integrable_sq_norm hψ_meas hψ_sq),
+      integral_map hψ_meas.aemeasurable (by fun_prop)]
+    congr 1
+    funext x
+    rw [inner_neg_right, neg_sq,
+      real_inner_comm (ψ₀ x) (ContinuousLinearMap.adjoint (Ring.inverse D) t), sq]
+  rw [efun, evar]
+  exact hY _
+
 /-- **Asymptotic normality of a consistent root of a cluster estimating equation**
 (sandwich form). Let clusters `X 0, X 1, …` be IID with law `μC` (no independence is
 assumed within a cluster: `ψ` consumes the whole cluster), and, for a finite-dimensional real
@@ -183,35 +230,8 @@ theorem tendstoInDistribution_sqrt_smul_sub_of_clusterEstimatingEquation
       hX_law hX_indep hδ hψ_diff hM_meas hM_int hM hψ_meas hψ_sq
       hψ_mean hψ'_meas hψ'_int hA hθ_meas hroot hcons
       G.continuous.aemeasurable hG'
-  have hB : ∀ s : E, ⟪covarianceOperator (μC.map (ψ θ₀)) s, s⟫ =
-      ∫ x, ⟪ψ θ₀ x, s⟫ ^ 2 ∂μC := fun s => by
-    have hμ : MemLp id 2 (μC.map (ψ θ₀)) :=
-      (memLp_map_measure_iff aestronglyMeasurable_id
-        hψ_meas.aemeasurable).2 hMemLp
-    have hcont : Continuous fun z : E => ⟪s, z⟫ * ⟪s, z⟫ :=
-      (continuous_const.inner continuous_id).mul
-        (continuous_const.inner continuous_id)
-    rw [covarianceOperator_inner hμ s s,
-      integral_map hψ_meas.aemeasurable hcont.aestronglyMeasurable]
-    congr 1
-    funext x
-    rw [real_inner_comm (ψ θ₀ x) s, sq]
-  have hGZ : ∀ t : E, HasLaw
-      (fun ω => ⟪(-Ring.inverse
-        (∫ x, fderiv ℝ (fun t => ψ t x) θ₀ ∂μC) (G ω)), t⟫)
-      (gaussianReal 0
-        (⟪GEE.sandwichCovariance (∫ x, fderiv ℝ (fun t => ψ t x) θ₀ ∂μC)
-          (covarianceOperator (μC.map (ψ θ₀))) t, t⟫).toNNReal)
-      (stdGaussian E) := fun t => by
-    have e : (fun ω => ⟪(-Ring.inverse
-        (∫ x, fderiv ℝ (fun t => ψ t x) θ₀ ∂μC) (G ω)), t⟫) =
-        -(fun ω => ⟪G ω, ContinuousLinearMap.adjoint
-          (Ring.inverse (∫ x, fderiv ℝ (fun t => ψ t x) θ₀ ∂μC)) t⟫) := by
-      funext ω
-      simp only [Pi.neg_apply]
-      rw [inner_neg_left, ContinuousLinearMap.adjoint_inner_right]
-    rw [e, GEE.inner_sandwichCovariance_apply, hB]
-    simpa using gaussianReal_neg (hG' _)
+  have hGZ := hasLaw_inner_neg_inverse_apply_sandwich_covarianceOperator hψ_meas hψ_sq
+    (∫ x, fderiv ℝ (fun t => ψ t x) θ₀ ∂μC) hG'
   refine hlim.of_map_eq hZ_meas (map_eq_of_forall_map_inner ?_ hZ_meas
     fun t => ?_)
   · exact ((-Ring.inverse
@@ -236,10 +256,7 @@ theorem covarianceOperator_map_eq_integral_rankOne
     {μX : Measure 𝓧} {ψ₀ : 𝓧 → E} (hψ_meas : Measurable ψ₀)
     (hψ_sq : Integrable (fun x => ‖ψ₀ x‖ ^ 2) μX) :
     covarianceOperator (μX.map ψ₀) = ∫ x, InnerProductSpace.rankOne ℝ (ψ₀ x) (ψ₀ x) ∂μX := by
-  have hs : MemLp ψ₀ 2 μX :=
-    (memLp_two_iff_integrable_sq_norm hψ_meas.aestronglyMeasurable).2 hψ_sq
-  have hμ : MemLp id 2 (μX.map ψ₀) :=
-    (memLp_map_measure_iff aestronglyMeasurable_id hψ_meas.aemeasurable).2 hs
+  have hμ : MemLp id 2 (μX.map ψ₀) := memLp_id_map_of_integrable_sq_norm hψ_meas hψ_sq
   have hrank : Continuous fun s : E => InnerProductSpace.rankOne ℝ s s := by
     have e : (fun s : E => InnerProductSpace.rankOne ℝ s s) =
         fun s => ContinuousLinearMap.smulRightL ℝ E E (innerSL ℝ s) s := by
@@ -248,7 +265,7 @@ theorem covarianceOperator_map_eq_integral_rankOne
     exact (ContinuousLinearMap.smulRightL ℝ E E).continuous₂.comp
       ((innerSL ℝ).continuous.prodMk continuous_id)
   have hV : Integrable (fun x => InnerProductSpace.rankOne ℝ (ψ₀ x) (ψ₀ x)) μX := by
-    refine Integrable.mono' hψ_sq (hrank.comp_aestronglyMeasurable hs.aestronglyMeasurable)
+    refine Integrable.mono' hψ_sq (hrank.comp_aestronglyMeasurable hψ_meas.aestronglyMeasurable)
       (Eventually.of_forall fun x => ?_)
     rw [InnerProductSpace.norm_rankOne, sq]
   have hcont : ∀ u : E, Continuous fun y : E => ⟪u, y⟫ • y :=
@@ -308,33 +325,8 @@ theorem hasLaw_inner_neg_inverse_apply_sandwich
     HasLaw (fun ω => ⟪-Ring.inverse D (Y ω), t⟫)
       (gaussianReal 0 (⟪GEE.sandwichCovariance D
         (∫ x, InnerProductSpace.rankOne ℝ (ψ₀ x) (ψ₀ x) ∂μX) t, t⟫).toNNReal) P' := by
-  have hs : MemLp ψ₀ 2 μX :=
-    (memLp_two_iff_integrable_sq_norm hψ_meas.aestronglyMeasurable).2 hψ_sq
-  have hμ : MemLp id 2 (μX.map ψ₀) :=
-    (memLp_map_measure_iff aestronglyMeasurable_id hψ_meas.aemeasurable).2 hs
-  have hB : ∀ s : E, ⟪covarianceOperator (μX.map ψ₀) s, s⟫ = ∫ x, ⟪ψ₀ x, s⟫ ^ 2 ∂μX :=
-    fun s => by
-      have hcont : Continuous fun z : E => ⟪s, z⟫ * ⟪s, z⟫ :=
-        (continuous_const.inner continuous_id).mul (continuous_const.inner continuous_id)
-      rw [covarianceOperator_inner hμ s s,
-        integral_map hψ_meas.aemeasurable hcont.aestronglyMeasurable]
-      congr 1
-      funext x
-      rw [real_inner_comm (ψ₀ x) s, sq]
-  have efun : (fun ω => ⟪-Ring.inverse D (Y ω), t⟫) =
-      fun ω => ⟪Y ω, -ContinuousLinearMap.adjoint (Ring.inverse D) t⟫ := by
-    funext ω
-    rw [inner_neg_left, ← ContinuousLinearMap.adjoint_inner_right, ← inner_neg_right]
-  have evar : ⟪GEE.sandwichCovariance D
-        (∫ x, InnerProductSpace.rankOne ℝ (ψ₀ x) (ψ₀ x) ∂μX) t, t⟫ =
-      ∫ x, ⟪ψ₀ x, -ContinuousLinearMap.adjoint (Ring.inverse D) t⟫ ^ 2 ∂μX := by
-    rw [GEE.inner_sandwichCovariance_apply,
-      ← covarianceOperator_map_eq_integral_rankOne hψ_meas hψ_sq, hB]
-    congr 1
-    funext x
-    rw [inner_neg_right, neg_sq]
-  rw [efun, evar]
-  exact hY _
+  rw [← covarianceOperator_map_eq_integral_rankOne hψ_meas hψ_sq]
+  exact hasLaw_inner_neg_inverse_apply_sandwich_covarianceOperator hψ_meas hψ_sq D hY t
 
 /-- **The sandwich collapses to the inverse information for a correctly specified score.** With
 `ψ = score p`, data law `lawOf ν p θ₀`, the information identity `E Dscore θ₀ = -I(θ₀)` and
