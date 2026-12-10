@@ -97,40 +97,43 @@ open MathlibExt.GameTheory.CoordinationReplicator
 
 variable {A : Type*} [Fintype A]
 
-/-- **Two-locus haploid selection with uniform mutation.** Let `A` be a finite set of `n`
-alleles, carried at each of the two loci of a haploid population, `W` an `A × A` matrix of
-haplotype fitnesses and `τ` a real number. For a pair `z = (x, y)` of allele-frequency vectors of
-the two loci, `mutationMap W τ z = (x', y')` with
-`x'ᵢ = (1 - nτ) xᵢ (W y)ᵢ / xᵀ W y + τ` and `y'ⱼ = (1 - nτ) yⱼ (xᵀ W)ⱼ / xᵀ W y + τ`,
-with `x/0` read as `0`. The quotients are one generation of selection in linkage equilibrium, the
-discrete replicator map `MathlibExt.GameTheory.CoordinationReplicator.replicatorMap W` of the
-coordination game `(W, W)`. When `0 ≤ τ ≤ 1/n`, the affine part is mutation of each allele to each
-other allele of its locus with probability `τ`.
+/-- **Two-locus haploid selection with uniform mutation.** Let $A$ be a finite set of $n$
+alleles, carried at each of the two loci of a haploid population, $W$ an $A \times A$ matrix
+of haplotype fitnesses and $\tau$ a real number. For a pair $z = (x, y)$ of allele-frequency
+vectors of the two loci, `mutationMap W τ z` is the pair $(x', y')$ with
+$x'_i = (1 - n\tau)\, x_i (W y)_i / (x^\top W y) + \tau$ and
+$y'_j = (1 - n\tau)\, y_j (x^\top W)_j / (x^\top W y) + \tau$,
+with a quotient by $0$ read as $0$. The quotients are one generation of selection in linkage
+equilibrium, the discrete replicator map
+`MathlibExt.GameTheory.CoordinationReplicator.replicatorMap W` of the coordination game
+$(W, W)$. When $0 \le \tau \le 1/n$, the affine part is mutation of each allele to each other
+allele of its locus with probability $\tau$.
 
 Source: introduced here, for the dynamics with mutation, equation (2) of §3.1, of R. Mehta,
 I. Panageas, G. Piliouras, P. Tetali and V. V. Vazirani, *Mutation, sexual reproduction and
 survival in dynamic environments*, 8th Innovations in Theoretical Computer Science Conference
 (ITCS 2017), LIPIcs 67 (2017), 16:1–16:29 (the version read), derived there in Appendix C.8 from
-mutation to each other allele with probability `τ`, which is stated there for a positive fitness
-matrix (§3.1), with `τ > 0` in §3.1, `τ ≤ 1/n` in Appendix C.8 and the feasible values
-`0 ≤ τ ≤ 1/n` in §7. -/
+mutation to each other allele with probability $\tau$, which is stated there for a positive
+fitness matrix (§3.1), with $\tau > 0$ in §3.1, $\tau \le 1/n$ in Appendix C.8 and the feasible
+values $0 \le \tau \le 1/n$ in §7. -/
 noncomputable def mutationMap (W : Matrix A A ℝ) (τ : ℝ) (z : (A → ℝ) × (A → ℝ)) :
     (A → ℝ) × (A → ℝ) :=
   (fun i => (1 - (Fintype.card A : ℝ) * τ) * (replicatorMap W z).1 i + τ,
     fun j => (1 - (Fintype.card A : ℝ) * τ) * (replicatorMap W z).2 j + τ)
 
-/-- **Potential of two-locus selection with uniform mutation.** For an `A × A` matrix `W`, with
-`n` the number of elements of `A`, a real number `τ` and a pair `z = (x, y)` of vectors,
-`potential W τ z = (xᵀ W y)^(1 - nτ) · ∏ᵢ xᵢ^τ · ∏ⱼ yⱼ^τ`, with real powers: for a positive base
-`a`, `a^b = exp (b log a)`; `a^0 = 1` for every `a`, and `0^b = 0` for `b ≠ 0`. Every base is
-nonnegative wherever the potential is used: on pairs of allele-frequency vectors with positive mean
-fitness.
+/-- **Potential of two-locus selection with uniform mutation.** For an $A \times A$ matrix $W$,
+with $n$ the number of elements of $A$, a real number $\tau$ and a pair $z = (x, y)$ of vectors,
+`potential W τ z` is
+$P(x, y) = (x^\top W y)^{1 - n\tau} \prod_i x_i^{\tau} \prod_j y_j^{\tau}$, with real powers:
+for a positive base $a$, $a^b = \exp(b \log a)$; $a^0 = 1$ for every $a$, and $0^b = 0$ for
+$b \ne 0$. Every base is nonnegative wherever the potential is used: on pairs of
+allele-frequency vectors with positive mean fitness.
 
 Source: introduced here, for the potential function of Theorem 20 of R. Mehta, I. Panageas,
 G. Piliouras, P. Tetali and V. V. Vazirani, *Mutation, sexual reproduction and survival in dynamic
 environments*, 8th Innovations in Theoretical Computer Science Conference (ITCS 2017), LIPIcs 67
 (2017), 16:1–16:29 (the version read; Theorem 7.2 of arXiv:1511.01409v3), which is stated there on
-pairs of allele-frequency vectors for `τ ≤ 1/n`. -/
+pairs of allele-frequency vectors for $\tau \le 1/n$. -/
 noncomputable def potential (W : Matrix A A ℝ) (τ : ℝ) (z : (A → ℝ) × (A → ℝ)) : ℝ :=
   payoff W z ^ (1 - (Fintype.card A : ℝ) * τ) * ((∏ i, z.1 i ^ τ) * ∏ j, z.2 j ^ τ)
 
