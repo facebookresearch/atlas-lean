@@ -14,7 +14,10 @@ public import Mathlib.Probability.Process.Stopping
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
 
 /-!
-# Bounded optional stopping, conditional form
+# Bounded optional stopping
+
+For an almost surely bounded stopping time `τ ≤ k`, `Submartingale.integral_stoppedValue_bounds`
+gives integrability of the stopped value and bounds its expectation between times zero and `k`.
 
 For a submartingale `f` and stopping times `L ≤ M` with `M` bounded, the
 stopped value at the earlier time is almost surely at most the conditional
@@ -175,5 +178,31 @@ theorem Supermartingale.condExp_stoppedValue_le_stoppedValue
   filter_upwards [hle'] with ω hω
   simp only [Pi.neg_apply] at hω
   exact neg_le_neg_iff.mp hω
+
+/-- **Optional stopping with an almost-sure time bound.** Let
+$(X_n)_{n\ge 0}$ be a real-valued submartingale on a probability space. If $N$ is a stopping
+time with $N\le k$ almost surely for a fixed integer $k\ge 0$, then $X_N$ is integrable and
+$\mathbb E[X_0]\le\mathbb E[X_N]\le\mathbb E[X_k]$.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed.,
+[§4.4, Theorem 4.4.1, p. 235](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=243). -/
+theorem Submartingale.integral_stoppedValue_bounds {Ω : Type*} {m : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m} {X : ℕ → Ω → ℝ}
+    {N : Ω → WithTop ℕ} {k : ℕ} (hX : Submartingale X ℱ μ) (hN : IsStoppingTime ℱ N)
+    (hk : ∀ᵐ ω ∂μ, N ω ≤ k) :
+    Integrable (stoppedValue X N) μ ∧
+      (∫ ω, X 0 ω ∂μ) ≤ ∫ ω, stoppedValue X N ω ∂μ ∧
+      (∫ ω, stoppedValue X N ω ∂μ) ≤ ∫ ω, X k ω ∂μ := by
+  let τ (ω : Ω) := min (N ω) (k : WithTop ℕ)
+  have hτ : IsStoppingTime ℱ τ := hN.min_const k
+  have hb (ω) : τ ω ≤ (k : WithTop ℕ) := min_le_right ..
+  have he : stoppedValue X τ =ᵐ[μ] stoppedValue X N := by
+    filter_upwards [hk] with ω hω
+    simp only [stoppedValue, τ, min_eq_left hω]
+  have hlo := hX.expected_stoppedValue_mono (isStoppingTime_const ℱ 0) hτ (fun _ ↦ bot_le) hb
+  have hhi := hX.expected_stoppedValue_mono hτ (isStoppingTime_const ℱ k) hb (fun _ ↦ le_rfl)
+  exact ⟨(hX.integrable_stoppedValue hτ hb).congr he, by
+    simpa only [stoppedValue_const, integral_congr_ae he] using hlo, by
+    simpa only [stoppedValue_const, integral_congr_ae he] using hhi⟩
 
 end MeasureTheory
