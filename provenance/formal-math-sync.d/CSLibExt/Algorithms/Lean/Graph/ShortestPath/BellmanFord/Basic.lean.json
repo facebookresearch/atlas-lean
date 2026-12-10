@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/ShortestPath/BellmanFord/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ed68f55fb8652b3cce7abf77fdef44d8546f0cbc52ff79014b822d19fbca5af", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proof refactor — factor repeated initialState and install distance arguments (quality pass); no statement or docstring changes.", "upstream_sha256": "e01fcc08ea05ec24472dc5730a15718085af3e3b96217eb2ad75f76e1b647be2"}
+  ]
+}
