@@ -1,6 +1,6 @@
 # Autocatalytic cores are Metzler unstable-positive feedbacks
 
-Work in the setting of [unstable cores of Child-Selection matrices](unstable-cores-of-child-selection-matrices.md): a reaction network $\Gamma=(M,E)$ with stoichiometric matrix $S$ and a parameter-rich kinetic model. For $\kappa\subseteq M$ and $\iota\subseteq E$, a $|\kappa|\times|\iota|$ submatrix $S'$ of $S$ is *autocatalytic* if
+Work in the setting of [unstable cores of Child-Selection matrices](child-selection-instability-criterion.md): a reaction network $\Gamma=(M,E)$ with stoichiometric matrix $S$ and a parameter-rich kinetic model. For $\kappa\subseteq M$ and $\iota\subseteq E$, a $|\kappa|\times|\iota|$ submatrix $S'$ of $S$ is *autocatalytic* if
 
 1. there is $v\in\mathbb R^{|\iota|}_{>0}$ with $S'v>0$ (all species in $\kappa$ can be produced simultaneously by the reactions in $\iota$), and
 2. every reaction $j\in\iota$ has a reactant $m\in\kappa$ and a product $\tilde m\in\kappa$ (not necessarily distinct).
@@ -20,7 +20,12 @@ The proofs pass through the non-explicitly-catalytic extension of the network, w
 
 ## Depends on
 
-- [Unstable cores of Child-Selection matrices](unstable-cores-of-child-selection-matrices.md)
+- [Child-Selection instability criterion](child-selection-instability-criterion.md)
+- [Unstable core](unstable-core.md)
+- [Unstable cores are irreducible](unstable-cores-are-irreducible.md)
+- [Unstable-positive and unstable-negative feedback](unstable-positive-and-unstable-negative-feedback.md)
+- [Real positive eigenvalues of unstable feedbacks](real-positive-eigenvalues-of-unstable-feedbacks.md)
+- [CB component of a positive feedback is unstable](cb-component-of-a-positive-feedback-is-unstable.md)
 
 ## Expansion
 
