@@ -91,7 +91,8 @@ theorem twoCountry_expenditureShare (L : Fin 2 → ℝ) (hL : ∀ i, 0 < L i) (t
 theorem twoCountry_realIncome (L : Fin 2 → ℝ) (hL : ∀ i, 0 < L i) (t : ℝ) (ht : 1 ≤ t)
     (j : Fin 2) : (twoCountry L hL t ht).realIncome j = L j * (t + 1) / t := by
   have ht0 : 0 < t := zero_lt_one.trans_le ht
-  rw [State.realIncome, twoCountry_P, twoCountry_Y]
+  rw [State.realIncome, MathlibExt.Economics.Macro.NominalRealDeflator.realValue, twoCountry_P,
+    twoCountry_Y]
   field_simp
 
 -- Lowering the trade cost from `2` to `1` raises real income by the factor `4/3`.

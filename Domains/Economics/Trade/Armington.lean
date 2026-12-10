@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Economics.Macro.NominalRealDeflator
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -15,13 +16,13 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 In the Armington model, `n` countries each produce one good, differentiated by country of origin,
 one-to-one from labor. Country `i` has labor endowment `Lᵢ > 0` and wage `wᵢ > 0`; delivering a unit
-of its good to country `j` requires shipping `τᵢⱼ ≥ 1` units, so that its price there is `wᵢ τᵢⱼ`.
-With Dixit–Stiglitz preferences of elasticity of substitution `σ > 1`, country `j`'s price index is
-`Pⱼ = (∑ᵢ (wᵢ τᵢⱼ)^(1-σ))^(1/(1-σ))` and its imports from `i` are `Xᵢⱼ = (wᵢ τᵢⱼ / Pⱼ)^(1-σ) Yⱼ`,
-where `Yⱼ = ∑ᵢ Xᵢⱼ` is its total expenditure; trade is balanced, `Yⱼ = wⱼ Lⱼ`. The share of `j`'s
-expenditure on goods from `i` is `λᵢⱼ = Xᵢⱼ / Yⱼ`, and `j`'s real income is `Wⱼ = Yⱼ / Pⱼ`. Between
-two states with the same `Lⱼ` and `τⱼⱼ`, the change in real income is the change in the domestic
-expenditure share to the power `1/(1-σ)`.
+of its good to country `j` requires shipping `τᵢⱼ ≥ 1` units. With competitive pricing, its price
+there is `wᵢ τᵢⱼ`. With Dixit–Stiglitz preferences of elasticity of substitution `σ > 1`, country
+`j`'s price index is `Pⱼ = (∑ᵢ (wᵢ τᵢⱼ)^(1-σ))^(1/(1-σ))` and its imports from `i` are
+`Xᵢⱼ = (wᵢ τᵢⱼ / Pⱼ)^(1-σ) Yⱼ`, where `Yⱼ = ∑ᵢ Xᵢⱼ` is its total expenditure; trade is balanced,
+`Yⱼ = wⱼ Lⱼ`. The share of `j`'s expenditure on goods from `i` is `λᵢⱼ = Xᵢⱼ / Yⱼ`, and `j`'s real
+income is `Wⱼ = Yⱼ / Pⱼ`. Between two states with the same `Lⱼ` and `τⱼⱼ`, the change in real income
+is the change in the domestic expenditure share to the power `1/(1-σ)`.
 
 ## Main definitions
 
@@ -55,10 +56,10 @@ namespace Domains.Economics.Trade.Armington
 $i = 1, \dots, n$, each producing one good, differentiated by country of origin, one-to-one from
 labor, with an elasticity of substitution $\sigma > 1$. Country $i$ has an inelastic labor supply
 $L_i > 0$ and wage $w_i > 0$. Delivering one unit of country $i$'s good to country $j$ requires
-shipping $\tau_{ij} \ge 1$ units (iceberg cost), so that its price in $j$ is $w_i \tau_{ij}$. A
-representative agent in each country $j$ has Dixit–Stiglitz utility over the $n$ goods, with
-elasticity of substitution $\sigma$; the price index of $j$ and the value of $j$'s imports from
-$i$ are
+shipping $\tau_{ij} \ge 1$ units (iceberg cost). With competitive pricing, its price in $j$ is
+$w_i \tau_{ij}$. A representative agent in each country $j$ has Dixit–Stiglitz utility over the
+$n$ goods, with elasticity of substitution $\sigma$; the price index of $j$ and the value of $j$'s
+imports from $i$ are
 $$P_j = \Bigl[\sum_{i=1}^n (w_i\tau_{ij})^{1-\sigma}\Bigr]^{1/(1-\sigma)}, \qquad
 X_{ij} = \Bigl(\frac{w_i\tau_{ij}}{P_j}\Bigr)^{1-\sigma} Y_j,$$
 where $Y_j = \sum_i X_{ij}$ is $j$'s total expenditure. Trade is balanced, $Y_j = w_j L_j$. A
@@ -109,7 +110,8 @@ country $j$ is $W_j = Y_j / P_j$, its total expenditure divided by its price ind
 Source: C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?",
 American Economic Review 102 (2012), 94–130 (read in the published article as posted by
 A. Rodríguez-Clare), Section I, p. 98. -/
-noncomputable def realIncome (j : ι) : ℝ := s.Y j / s.P j
+noncomputable def realIncome (j : ι) : ℝ :=
+  MathlibExt.Economics.Macro.NominalRealDeflator.realValue (s.Y j) (s.P j)
 
 -- The total expenditure of every country is positive.
 theorem Y_pos (j : ι) : 0 < s.Y j := by
@@ -153,7 +155,8 @@ theorem expenditureShare_self_rpow (j : ι) :
 theorem realIncome_eq (j : ι) :
     s.realIncome j = s.L j / s.τ j j * s.expenditureShare j j ^ (1 / (1 - σ)) := by
   have hτ : s.τ j j ≠ 0 := (zero_lt_one.trans_le (s.one_le_τ j j)).ne'
-  rw [s.expenditureShare_self_rpow, realIncome, s.Y_eq]
+  rw [s.expenditureShare_self_rpow, realIncome,
+    MathlibExt.Economics.Macro.NominalRealDeflator.realValue, s.Y_eq]
   field_simp
 
 /-- **Welfare and the domestic share in the Armington model.** In the Armington model with
