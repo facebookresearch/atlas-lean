@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CentralTrinomialRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c24520106d3a8ccaa125f9d491857fc490c2f7633cbc7a29c0be97f4c2d9d44b", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — reuse trinomial absorption in central trinomial recurrence (quality pass); no statement or docstring changes.", "upstream_commit": "6ccb11bfabc70df10e620ec205d572eba4f4567d", "upstream_sha256": "9a7128db6021ce341fe4f2445ecbcd860a0c518825777ed2d283c1d4d7eaed71"}
+  ]
+}
