@@ -17,7 +17,7 @@ import MathlibExt.InformationTheory.DonskerVaradhanFormula
 # Information in a stopped bandit experiment
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Lemma 1, p. 7,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf).
 -/
 
@@ -287,7 +287,7 @@ path this count is allowed to be infinite. Coordinate $j$ is round $j+1$. This r
 source’s stopped number of draws, extended to include nonterminating paths.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Lemma 1, p. 7,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf). -/
 noncomputable def stoppedPullCount (τ : Trajectory k → WithTop ℕ) (a : Fin k) (ω : Trajectory k) :
     ℝ≥0∞ := ∑' j : ℕ, {w : Trajectory k | (j : WithTop ℕ) < τ w ∧ (w j).1 = a}.indicator 1 ω
@@ -298,7 +298,7 @@ the stopped count of arm $a$ is its number of appearances in the first $n$ arm�
 No stopping-time or distributional assumption is required for this pathwise identity.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Lemma 1, p. 7,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf). -/
 lemma stoppedPullCount_of_eq {n : ℕ} {ω : Trajectory k} (h : τ ω = n) (a : Fin k) :
     stoppedPullCount τ a ω = (pullCount a (Trajectory.prefix n ω) : ℝ≥0∞) := by
@@ -362,7 +362,7 @@ Here $d(x,y)$ is the relative entropy of the Bernoulli law of mean $x$ to that o
 $D$ is relative entropy; both are in nats, may be $+\infty$, and $0\cdot\infty=0$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Lemma 1, p. 7,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf).
 The source assumes
 mutually absolutely continuous arm laws and permits almost surely finite stopping times.
@@ -419,7 +419,7 @@ Here $d(x,y)$ is the relative entropy of the Bernoulli law of mean $x$ to that o
 $D$ is relative entropy; both are in nats, may be $+\infty$, and $0\cdot\infty=0$.
 
 Source: E. Kaufmann, O. Cappé and A. Garivier, *On the Complexity of Best-Arm Identification in
-Multi-Armed Bandit Models*, JMLR 17(1) (2016), Lemma 1, p. 7,
+Multi-Armed Bandit Models*, JMLR 17 (2016), 1–42, Lemma 1, p. 7,
 [publisher PDF](https://www.jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf).
 The source assumes
 mutually absolutely continuous arm laws and permits almost surely finite stopping times. -/
