@@ -146,10 +146,10 @@ private theorem vector_feasible (β : BehaviorStrategy A i) :
 
 variable [∀ j h, Nonempty (A j h)]
 
-/-- **Feasible flows are exactly behavioral realizations.** Suppose all action sets are nonempty
-and $i$ has perfect recall. A vector on the occurring sequences satisfies the linear constraints
-exactly when some behavioral strategy has that realization vector. At zero predecessor mass the
-local probabilities can be chosen arbitrarily.
+/-- **Feasible flows are exactly behavioral realizations.** Suppose all action sets are finite and
+nonempty and $i$ has perfect recall. A vector on the occurring sequences satisfies the linear
+constraints exactly when some behavioral strategy has that realization vector. At zero
+predecessor mass the local probabilities can be chosen arbitrarily.
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent Systems*](https://www.masfoundations.org/download.html),
 Revision 1.1 (2010), §5.2.3, Definitions 5.2.8–5.2.9 and recovery of behavior, pp. 136–137. -/
@@ -190,7 +190,8 @@ theorem isSequenceFlow_iff (hr : t.PerfectRecall i) (x : t.sequenceSet i → ℝ
   exact ⟨β, funext fun s => (realize s s.property).trans (weight_mem t i x s.property)⟩
 
 open Classical in
-/-- **Number of realization variables.** Under perfect recall the empty history contributes one
+/-- **Number of realization variables.** Let player $i$ have finitely many information sets and
+every action set be finite and nonempty. Under perfect recall the empty history contributes one
 coordinate. Each occurring information set $h$ contributes exactly one more coordinate per legal
 action. Unused labels do not count, and repeated occurrences of one label do not add variables.
 
@@ -271,7 +272,7 @@ private theorem payoff_as_objective (σ : ∀ j, BehaviorStrategy A j) (β : Beh
       rw [sequenceCoefficient, ← hf, sum_mul]
       exact sum_congr rfl fun l hl => by rw [(mem_filter.mp hl).2]
 
-/-- **Best responses by sequence form.** Assume nonempty action sets and perfect recall for
+/-- **Best responses by sequence form.** Assume finite nonempty action sets and perfect recall for
 player $i$. Against fixed behavioral opponents, a strategy is a best response exactly when its
 realization vector maximizes the linear objective over all nonnegative flows satisfying the root
 and conservation equalities. The comparison is with every behavioral deviation.
