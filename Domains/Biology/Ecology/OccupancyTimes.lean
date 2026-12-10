@@ -16,6 +16,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Basic.Real.ENatENNReal
+public import MathlibExt.LinearAlgebra.Matrix.WeakErgodicityHilbertMetricForwardProductLe
 
 /-!
 # Occupancy times for time-dependent stage-structured models
@@ -57,12 +58,17 @@ the moments of $\tau_R$.
 * The chain is any family `X : ℕ → Ω → Option (Fin d)` on a probability space whose
   finite-dimensional laws are those of the chain. Probabilities are `P.real`, and the moments of
   $\tau_R$ are lower Lebesgue integrals, in $[0, \infty]$.
+* The transition operator $\Phi(n, 0) = B(n - 1) \cdots B(0)$ is `forwardProduct B n`.
 * The source's formulas (4) and (5) sum over the death times, so they count only the individuals
   that die. With $\tau_R = \infty$ for an individual that never dies, (4) holds as stated, and (5)
   holds on $\{N < \infty\}$, or for $\mathbb E(\tau_R^k)$ when death is almost sure. They fail if
-  $\tau_R$ is read as the total time spent in $R$ while death has probability less than one: for
+  $\tau_R$ is read as the total time spent in $R$ while death has probability less than one: with
+  two stages, $R$ the first one, an individual that starts in the first stage, and $B(n)$ moving
+  the first stage to the second and keeping the second, nobody dies and the total time spent in
+  $R$ is $1$, while (4) gives $P\{\tau_R = 1\} = 0$. The case $a = 0$ of (4), which the source
+  does not state and `hasSum_real_lifetimeOccupancy_eq` adds, fails in the same way: for
   $B(n) = \mathrm{Id}$ and $R = \emptyset$ the individual never dies and never visits $R$, while
-  (4) gives $P\{\tau_R = 0\} = 0$. The tests check this case.
+  that case gives $P\{\tau_R = 0\} = 0$. The tests check this last example.
 * The term $R\, p^R(a - 1, n)$ of the source, absent for $a = 0$, is written with $a + 1$ in
   place of $a$.
 * Not formalized: the time-homogeneous formulas and the Southern Fulmar application of the
@@ -79,6 +85,7 @@ the moments of $\tau_R$.
 @[expose] public section
 
 open MeasureTheory Finset Matrix
+open WantedExt.Biology.Ecology.WeakErgodicityWanted (forwardProduct)
 open scoped ENNReal
 
 namespace Domains.Biology.Ecology.OccupancyTimes
@@ -137,11 +144,6 @@ structure IsStageChain {Ω : Type*} [MeasurableSpace Ω] (B : ℕ → Matrix (Fi
   real_path : ∀ n (x : Fin (n + 1) → Option (Fin d)),
     P.real {ω | ∀ k : Fin (n + 1), X k ω = x k} =
       initProb v (x 0) * ∏ k : Fin n, stepProb B k (x k.succ) (x k.castSucc)
-
--- The transition operator `Φ(n, 0) = B(n - 1) ⋯ B(0)`.
-def transitionOperator (B : ℕ → Matrix (Fin d) (Fin d) ℝ) : ℕ → Matrix (Fin d) (Fin d) ℝ
-  | 0 => 1
-  | n + 1 => B n * transitionOperator B n
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -382,7 +384,7 @@ private lemma real_X_zero (hX : IsStageChain B v P X) (s : Option (Fin d)) :
 -- The probability `P{X_0, …, X_n ≠ death, X_n = j}` of being alive in stage `j` at time `n` is
 -- `(Φ(n, 0) v)_j`.
 private lemma real_alive (hX : IsStageChain B v P X) (n : ℕ) (j : Fin d) :
-    P.real {ω | (∀ k ≤ n, X k ω ≠ none) ∧ X n ω = some j} = (transitionOperator B n *ᵥ v) j := by
+    P.real {ω | (∀ k ≤ n, X k ω ≠ none) ∧ X n ω = some j} = (forwardProduct B n *ᵥ v) j := by
   induction n generalizing j with
   | zero =>
     have : {ω | (∀ k ≤ 0, X k ω ≠ none) ∧ X 0 ω = some j} = {ω | X 0 ω = some j} := by
@@ -390,7 +392,7 @@ private lemma real_alive (hX : IsStageChain B v P X) (n : ℕ) (j : Fin d) :
       simp only [Set.mem_ofPred_eq, nonpos_iff_eq_zero, forall_eq, and_iff_right_iff_imp]
       intro h
       simp [h]
-    rw [this, real_X_zero hX, transitionOperator, one_mulVec, initProb]
+    rw [this, real_X_zero hX, forwardProduct, one_mulVec, initProb]
   | succ n ih =>
     set Q : (Fin (n + 1) → Option (Fin d)) → Prop := fun x => ∀ k, x k ≠ none with hQ
     have hE : {ω | (∀ k ≤ n + 1, X k ω ≠ none) ∧ X (n + 1) ω = some j} =
@@ -416,7 +418,7 @@ private lemma real_alive (hX : IsStageChain B v P X) (n : ℕ) (j : Fin d) :
         exact ⟨fun k => h k (by omega), hl⟩
     rw [hE, real_step hX n Q (some j), Fintype.sum_option]
     simp only [stepProb, zero_mul, zero_add, hR, ih]
-    rw [transitionOperator, ← mulVec_mulVec]
+    rw [forwardProduct, ← mulVec_mulVec]
     simp [mulVec, dotProduct]
 
 -- A dead individual does not come back to life, almost surely.
@@ -709,7 +711,7 @@ stage-structured models", Journal of Mathematical Biology 84(3) (2022), 16,
 https://doi.org/10.1007/s00285-022-01713-7, Section 2, Proposition 1. -/
 theorem real_lifetime_eq (hX : IsStageChain B v P X) (n : ℕ) :
     P.real {ω | lifetime X ω = ((n + 1 : ℕ) : ℕ∞)} =
-      ∑ j, deathProb B n j * (transitionOperator B n *ᵥ v) j := by
+      ∑ j, deathProb B n j * (forwardProduct B n *ᵥ v) j := by
   have := hX.isProbabilityMeasure
   set Q : (Fin (n + 1) → Option (Fin d)) → Prop := fun x => ∀ k, x k ≠ none with hQ
   have hE : {ω | lifetime X ω = ((n + 1 : ℕ) : ℕ∞)} =

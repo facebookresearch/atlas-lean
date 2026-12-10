@@ -16,9 +16,9 @@ public import Domains.Biology.Ecology.OccupancyTimes
 * The immortal chain: one stage, `B(n) = 1`, and an individual that stays in its stage forever,
   on a one-point space. It satisfies `IsStageChain`, checked from the definition.
 * On it, the lifetime and the lifetime occupancy time are `∞`, the lifetime law and the
-  recursions give the expected values, and the counterexample of the implementation notes: with
-  `R = ∅` the individual never visits `R`, and the law of the lifetime occupancy time gives
-  `P{τ_R = 0} = 0`, as `τ_R = ∞`.
+  recursions give the expected values, and the last counterexample of the implementation notes:
+  with `R = ∅` the individual never visits `R`, and the case `a = 0` of the law of the lifetime
+  occupancy time gives `P{τ_R = 0} = 0`, as `τ_R = ∞`.
 * The dying chain: one stage, `B(n) = 0`, and an individual that is in its stage at time `0` and
   dead from time `1` on, on a one-point space. It satisfies `IsStageChain`, checked from the
   definition. On it, the lifetime law gives `P{N = 1} = 1`, death is certain, the lifetime
@@ -30,6 +30,7 @@ public import Domains.Biology.Ecology.OccupancyTimes
 @[expose] public section
 
 open MeasureTheory Finset Matrix Domains.Biology.Ecology.OccupancyTimes
+open WantedExt.Biology.Ecology.WeakErgodicityWanted (forwardProduct)
 open scoped ENNReal
 
 namespace DomainsTest.Biology.Ecology.OccupancyTimes
@@ -120,8 +121,9 @@ example (n : ℕ) :
   rw [real_lifetime_eq immortal_isStageChain]
   simp [immortal_deathProb]
 
--- The counterexample of the implementation notes: with `R = ∅` the formula of the source gives
--- `P{τ_R = 0} = 0`, and indeed `τ_R = ∞`, although the individual never visits `R`.
+-- The last counterexample of the implementation notes: with `R = ∅` the case `a = 0` of the law
+-- of `τ_R`, which the source does not state, gives `P{τ_R = 0} = 0`, and indeed `τ_R = ∞`,
+-- although the individual never visits `R`.
 example : (Measure.dirac ()).real {ω | lifetimeOccupancy ∅ immortal ω = 0} = 0 := by
   have h := (hasSum_real_lifetimeOccupancy_eq immortal_isStageChain ∅).1
   simp only [immortal_deathProb, zero_mul, sum_const_zero] at h
@@ -230,7 +232,7 @@ private lemma dying_lifetimeOccupancy (ω : Unit) : lifetimeOccupancy {0} dying 
 -- The dying chain dies at time `1`, as the lifetime law says.
 example : (Measure.dirac ()).real {ω | lifetime dying ω = ((0 + 1 : ℕ) : ℕ∞)} = 1 := by
   rw [real_lifetime_eq dying_isStageChain]
-  simp [dying_deathProb, transitionOperator]
+  simp [dying_deathProb, forwardProduct]
 
 -- Death is certain, so the moment formula gives `E(τ_R^k)`; with `R = {0}`, `τ_R = 1` and the
 -- series of the moment formula is `1` for every `k`.
@@ -250,7 +252,7 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → O
     P.real {ω | lifetime X ω = ((0 + 1 : ℕ) : ℕ∞)} = 1 / 2 ∧
       P.real {ω | lifetime X ω = ((1 + 1 : ℕ) : ℕ∞)} = 1 / 4 := by
   rw [real_lifetime_eq hX, real_lifetime_eq hX]
-  simp [deathProb, transitionOperator, mulVec, dotProduct]
+  simp [deathProb, forwardProduct, mulVec, dotProduct]
   norm_num
 
 end DomainsTest.Biology.Ecology.OccupancyTimes
