@@ -159,8 +159,9 @@ mutual
       obtain ⟨C0, hC0, _⟩ := Typing.subst hwf hagr he
       exact ⟨C, Typing.cast_any C hC0, Relation.ReflTransGen.refl⟩
 
-  /-- Substitution for argument typing keeps the expected type list
-  (TOPLAS Lemma A.1.2; AFP `A-1-2`). -/
+  /-- For a well-formed class table, substitution for argument typing keeps the expected type list
+  (TOPLAS Lemma A.1.2; AFP `A-1-2`), in agreement form: every variable the source context binds is
+  replaced by a term typed at a subtype. -/
   theorem ArgsTyping.subst {ct : ClassTable} (hwf : WellFormed ct) {Γ Δ : Ctx}
       {s : List (VName × Expr)} {args : Expr.Args} {Bs : List CName}
       (hagr : ∀ x B, Δ x = some B →
