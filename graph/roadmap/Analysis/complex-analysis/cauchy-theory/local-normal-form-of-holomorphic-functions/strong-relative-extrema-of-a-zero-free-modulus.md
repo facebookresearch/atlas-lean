@@ -17,7 +17,7 @@ Suppose $U\subseteq\mathbb C$ is open and connected and $f:U\to\mathbb C$ is hol
 
 ## Expansion
 
-Attach harmonicity of the log modulus for a zero-free holomorphic function (§6.3, Exercise 6.3.6, p. 98), the harmonic strong-extremum result (§6.2, Theorem 6.2.3, pp. 96–97), and strict increase of the real logarithm used in the proof of Corollary 6.2.4 (p. 97).
+Attach harmonicity of the log modulus for a zero-free holomorphic function (§6.3, Exercise 6.3.6, p. 98) and the strict increase of the real logarithm used in the proof of Corollary 6.2.4 (p. 97).
 
 ## Sources
 
