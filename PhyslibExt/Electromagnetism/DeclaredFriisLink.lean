@@ -48,6 +48,13 @@ namespace PhyslibExt.Electromagnetism.DeclaredFriisLink
 
 /-! ### Headline -/
 
+/-- For `r > 0` and `λ > 0`, the declared flux `Pt Gt / (4π r²)` times the declared aperture
+`Gr λ² / (4π)` equals the Friis value `Pt Gt Gr (λ / (4π r))²`. -/
+private lemma flux_mul_aperture_eq_friis {Pt Gt Gr r lam : ℝ} (hr : 0 < r) (hlam : 0 < lam) :
+    Pt * Gt / (4 * π * r ^ 2) * (Gr * lam ^ 2 / (4 * π)) =
+      Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 := by
+  field_simp
+
 /-- **Declared Friis link.** For `r > 0`, `λ > 0` and `Pt, Gt, Gr ≥ 0`, from the declared far-field
 free-space flux `S = Pt Gt / (4π r²)`, the effective aperture `Ae = Gr λ² / (4π)` and the
 polarization-matched, impedance-matched received power `Pr = S Ae`, the received power is
@@ -56,11 +63,8 @@ lemma receivedPower_eq_friis {Pt Gt Gr r lam S Ae Pr : ℝ} (hr : 0 < r) (hlam :
     (hPt : 0 ≤ Pt) (hGt : 0 ≤ Gt) (hGr : 0 ≤ Gr) (hS : S = Pt * Gt / (4 * π * r ^ 2))
     (hAe : Ae = Gr * lam ^ 2 / (4 * π)) (hPr : Pr = S * Ae) :
     Pr = Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 := by
-  have hd1 : (4 : ℝ) * π * r ^ 2 ≠ 0 := by positivity
-  have hd2 : (4 : ℝ) * π ≠ 0 := by positivity
-  have hd3 : (4 : ℝ) * π * r ≠ 0 := by positivity
-  rw [hPr, hS, hAe, div_pow]
-  field_simp
+  rw [hPr, hS, hAe]
+  exact flux_mul_aperture_eq_friis hr hlam
 
 /-- **Declared Friis power ratio**, stated only for `Pt > 0` (with `r, λ > 0`, `Gt, Gr ≥ 0` and the
 declared flux, aperture and matching): `Pr / Pt = Gt Gr (λ / (4π r))²`. -/
@@ -104,16 +108,13 @@ flux. -/
 lemma receivedPower_eq_friis_iff_flux {Pt Gt Gr r lam S Ae Pr : ℝ} (hr : 0 < r) (hlam : 0 < lam)
     (hGr : 0 < Gr) (hAe : Ae = Gr * lam ^ 2 / (4 * π)) (hPr : Pr = S * Ae) :
     Pr = Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 ↔ S = Pt * Gt / (4 * π * r ^ 2) := by
-  have hd1 : (4 : ℝ) * π * r ^ 2 ≠ 0 := by positivity
-  have hd2 : (4 : ℝ) * π ≠ 0 := by positivity
-  have hd3 : (4 : ℝ) * π * r ≠ 0 := by positivity
   have hAe0 : Ae ≠ 0 := by
     rw [hAe]
     positivity
   have hC : Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2
       = Pt * Gt / (4 * π * r ^ 2) * Ae := by
-    rw [hAe, div_pow]
-    field_simp
+    rw [hAe]
+    exact (flux_mul_aperture_eq_friis hr hlam).symm
   rw [hPr, hC]
   constructor
   · intro h
@@ -128,9 +129,6 @@ lemma mismatchedPower_eq_friis_iff {Pt Gt Gr r lam S Ae p : ℝ} (hr : 0 < r) (h
     (hPt : 0 < Pt) (hGt : 0 < Gt) (hGr : 0 < Gr) (hS : S = Pt * Gt / (4 * π * r ^ 2))
     (hAe : Ae = Gr * lam ^ 2 / (4 * π)) :
     p * S * Ae = Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 ↔ p = 1 := by
-  have hd1 : (4 : ℝ) * π * r ^ 2 ≠ 0 := by positivity
-  have hd2 : (4 : ℝ) * π ≠ 0 := by positivity
-  have hd3 : (4 : ℝ) * π * r ≠ 0 := by positivity
   have hS0 : S ≠ 0 := by
     rw [hS]
     positivity
@@ -139,8 +137,8 @@ lemma mismatchedPower_eq_friis_iff {Pt Gt Gr r lam S Ae p : ℝ} (hr : 0 < r) (h
     positivity
   have hSA0 : S * Ae ≠ 0 := mul_ne_zero hS0 hAe0
   have hSA : S * Ae = Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 := by
-    rw [hS, hAe, div_pow]
-    field_simp
+    rw [hS, hAe]
+    exact flux_mul_aperture_eq_friis hr hlam
   have h1 : Pt * Gt * Gr * (lam / (4 * π * r)) ^ 2 = 1 * (S * Ae) := by
     rw [one_mul]
     exact hSA.symm
