@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Complexity.TQBF.Hardness
+public import CSLibExt.Complexity.TQBF.PSPACEHard
 
 /-! Tests for the PSPACE-hardness reduction to TQBF. -/
 
@@ -65,5 +65,22 @@ example (L : MetaMathlibExt.ComplexityTheory.DecisionProblem)
 example (h : ReducePolyTime) (L : MetaMathlibExt.ComplexityTheory.DecisionProblem)
     (hL : L ∈ Cslib.Complexity.Classes.PSPACE) : Cslib.CookLevin.PolyManyOneRed L tqbfDec :=
   polyManyOneRed_tqbfDec_of_reducePolyTime h L hL
+
+/-- TQBF is PSPACE-hard. -/
+example (L : MetaMathlibExt.ComplexityTheory.DecisionProblem)
+    (hL : L ∈ Cslib.Complexity.Classes.PSPACE) : Cslib.CookLevin.PolyManyOneRed L tqbfDec :=
+  polyManyOneRed_tqbfDec L hL
+
+/-- The reductions are polynomial-time computable. -/
+example : ReducePolyTime := reducePolyTime
+
+/-- The symbol test reads the input at the shifted head position. -/
+example : Machine.Explicit.symIs [true, false] 2 (some false) = true := by decide
+
+/-- The input head moves right up to position $n + 1$. -/
+example : Machine.Explicit.moveN 3 4 2 = 4 := by decide
+
+/-- Maps over lists are computed through raw encodings. -/
+example : Poly.PolyRep (fun l : List ℕ => l.map (· + 1)) := by fun_prop
 
 end Cslib.Complexity.TQBF.HardnessTests

@@ -117,7 +117,8 @@ theorem eval_mono' (p : Polynomial ℕ) {a b : ℕ} (h : a ≤ b) : p.eval a ≤
 theorem PolyRep.length_le {h : α → β} (hh : PolyRep h) :
     ∃ q : Polynomial ℕ, ∀ a, (bitEncode (h a)).length ≤ q.eval (bitEncode a).length := by
   obtain ⟨m⟩ := hh.isPolyTime
-  exact ⟨MetaMathlibExt.TM2Composition.midPoly m, fun a => Cslib.Complexity.Preimage.output_length_le m a⟩
+  exact ⟨MetaMathlibExt.TM2Composition.midPoly m,
+    fun a => Cslib.Complexity.Preimage.output_length_le m a⟩
 
 /-! ### Iteration -/
 

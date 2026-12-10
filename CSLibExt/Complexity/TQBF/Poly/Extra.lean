@@ -31,7 +31,8 @@ theorem polyRep_pow {f : α → ℕ} (hf : PolyRep f) (d : ℕ) : PolyRep (fun a
   | zero => simpa using polyRep_const (α := α) 1
   | succ d ih => simpa [pow_succ] using polyRep_mul ih hf
 
-theorem pair_eq_cond (a b : ℕ) : Nat.pair a b = cond (decide (a < b)) (b * b + a) (a * a + a + b) := by
+theorem pair_eq_cond (a b : ℕ) :
+    Nat.pair a b = cond (decide (a < b)) (b * b + a) (a * a + a + b) := by
   unfold Nat.pair
   by_cases h : a < b <;> simp [h]
 
@@ -44,6 +45,7 @@ theorem polyRep_pair_nat {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :
 /-- **One step of counting.** Increment the counter. -/
 def lenG (p : (Bool × ℕ) × α) : ℕ := p.1.2 + 1
 
+omit [BitstringEncoding α] in
 theorem lenG_foldl (l : List α) (k : ℕ) :
     l.foldl (fun t a => lenG ((false, t), a)) k = k + l.length := by
   induction l generalizing k with
@@ -94,7 +96,7 @@ theorem getG_foldl (p : ℕ) (l : List Bool) (k : ℕ) (r : Bool) :
     by_cases hk : k = p
     · subst hk
       simp
-    · simp only [hk, decide_false, cond_false]
+    · simp only [hk, decide_false, Bool.cond_false]
       by_cases h : k + 1 ≤ p ∧ p < k + 1 + l.length
       · rw [ite_eq_left h, ite_eq_left (by omega)]
         obtain ⟨j, hj⟩ : ∃ j, p - k = j + 1 := ⟨p - k - 1, by omega⟩

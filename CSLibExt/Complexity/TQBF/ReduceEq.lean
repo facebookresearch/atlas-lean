@@ -50,6 +50,34 @@ theorem flatMap_cells {X : Type*} (K D : ℕ) (G : ℕ → ℕ → Bool → List
   intro i _
   exact flatMap_finRange D (fun u => G i u false ++ G i u true)
 
+theorem flatMap_pairs (t D : ℕ) :
+    (List.range D).flatMap (fun u => [t + 2 * u, t + 2 * u + 1]) = List.range' t (2 * D) := by
+  induction D with
+  | zero => rfl
+  | succ D ih =>
+    rw [List.range_succ, List.flatMap_append, ih, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil, show 2 * (D + 1) = 2 * D + 2 by ring, ← List.range'_append_1]
+    rfl
+
+theorem flatMap_cellCodes (s K D : ℕ) :
+    (List.range K).flatMap (fun i => (List.range D).flatMap
+      (fun u => [s + 2 * (i * D + u), s + 2 * (i * D + u) + 1])) =
+      List.range' s (2 * (K * D)) := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    rw [List.range_succ, List.flatMap_append, ih, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil]
+    have : (List.range D).flatMap (fun u => [s + 2 * (K * D + u), s + 2 * (K * D + u) + 1]) =
+        (List.range D).flatMap (fun u => [(s + 2 * (K * D)) + 2 * u,
+          (s + 2 * (K * D)) + 2 * u + 1]) := by
+      apply List.flatMap_congr
+      intro u _
+      congr 1 <;> [skip; congr 1] <;> ring
+    rw [this, flatMap_pairs, List.range'_append_1]
+    congr 1
+    ring
+
 theorem range'_zero (n : ℕ) : List.range' 0 n = List.range n := List.range_eq_range'.symm
 
 variable {k : ℕ} (c : Code k) (b : Bounds)
@@ -110,13 +138,14 @@ theorem tape_cell_nil (z : ℤ) : Code.Tape.cell (([], []) : Code.Tape) z = none
   rcases z with z | z <;> rfl
 
 theorem encF_init (j : Fin (𝒫).W) :
-    (𝒫).encF Code.Config.init j = (decide ((j : ℕ) = 0) || decide ((j : ℕ) = c.stateBound + 1)) := by
+    (𝒫).encF Code.Config.init j =
+      (decide ((j : ℕ) = 0) || decide ((j : ℕ) = c.stateBound + 1)) := by
   have hN := P_N c b x
   have hm := P_m c b x
   by_cases h : ∃ bt : (𝒫).B, bt.idx = j
   · obtain ⟨bt, rfl⟩ := h
     rw [Prm.encF_idx]
-    show _ = (decide (bt.code = 0) || decide (bt.code = c.stateBound + 1))
+    change _ = (decide (bt.code = 0) || decide (bt.code = c.stateBound + 1))
     have fin : ∀ (P A B : Prop) [Decidable P] [Decidable A] [Decidable B], (P ↔ A ∨ B) →
         decide P = (decide A || decide B) := by
       intro P A B _ _ _ h
@@ -356,6 +385,130 @@ theorem wires_eq :
   simp only [wInS, wSit, wSig, wKeepHc, wA, wCells, List.append_assoc]
   rfl
 
+/-! ### The output gates of the step circuit -/
+
+theorem outG_idx (bt : (𝒫).B) : (𝒫).outG bt.idx = (𝒫).outGate bt := by
+  have h : ∃ b' : (𝒫).B, b'.idx = bt.idx := ⟨bt, rfl⟩
+  simp only [Prm.outG, h, ↓reduceDIte]
+  rw [Bit.idx_injective h.choose_spec]
+
+theorem yLoc_idx (bt : (𝒫).B) : yLoc (𝒫).W ℐ bt.idx = yBN c b x.length + bt.code := by
+  rw [yLoc_eq]; rfl
+
+theorem o_st (q : Fin (𝒫).N) :
+    defClauses (yLoc (𝒫).W ℐ (Bit.st q).idx) (((𝒫).outG (Bit.st q).idx).map μ) =
+      outSt c b x.length q := by
+  rw [outG_idx, yLoc_idx, defClauses_map]
+  unfold outSt
+  simp only [Prm.outGate, List.map_map, Function.comp_def]
+  rfl
+
+theorem moveN_zero (n q : ℕ) : moveN n q 0 = Code.Config.moveInput n q 0 := rfl
+
+theorem moveN_two (n q : ℕ) : moveN n q 2 = Code.Config.moveInput n q 2 := by
+  unfold moveN Code.Config.moveInput
+  by_cases h : q + 1 < n + 1
+  · simp [h]; omega
+  · simp [h]; omega
+
+theorem o_ip (p : Fin (𝒫).m) :
+    defClauses (yLoc (𝒫).W ℐ (Bit.ip p).idx) (((𝒫).outG (Bit.ip p).idx).map μ) =
+      outIp c b x.length (List.range (mN x.length)) p := by
+  rw [outG_idx, yLoc_idx, defClauses_map]
+  unfold outIp
+  simp only [Prm.outGate, List.map_flatMap]
+  congr 1
+  rw [← flatMap_finRange]
+  apply List.flatMap_congr
+  intro q _
+  unfold ipLits
+  rw [moveN_zero, moveN_two]
+  simp only [List.map_append]
+  have e1 : ∀ (P : Prop) [Decidable P] (l : (𝒫).Wire × Bool) (l' : ℕ × Bool),
+      (μ l.1, l.2) = l' →
+      (if P then [l] else []).map (fun l => (μ l.1, l.2)) = cond (decide P) [l'] [] := by
+    intro P _ l l' h
+    by_cases hP : P <;> simp [hP, h]
+  rw [e1 _ _ _ rfl, e1 _ _ _ rfl, e1 _ _ _ rfl]
+  rfl
+
+theorem o_cell (i : Fin (𝒫).k) (u : Fin (𝒫).D) (bb : Bool) :
+    defClauses (yLoc (𝒫).W ℐ (Bit.cell i u bb).idx) (((𝒫).outG (Bit.cell i u bb).idx).map μ) =
+      outCell c b x.length i u bb := by
+  rw [outG_idx, yLoc_idx, defClauses_map]; rfl
+
+theorem o_ow : defClauses (yLoc (𝒫).W ℐ (Bit.ow : (𝒫).B).idx)
+    (((𝒫).outG (Bit.ow : (𝒫).B).idx).map μ) = outOw c b x.length := by
+  rw [outG_idx, yLoc_idx, defClauses_map]; rfl
+
+theorem o_ov : defClauses (yLoc (𝒫).W ℐ (Bit.ov : (𝒫).B).idx)
+    (((𝒫).outG (Bit.ov : (𝒫).B).idx).map μ) = outOv c b x.length := by
+  rw [outG_idx, yLoc_idx, defClauses_map]; rfl
+
+/-- The bits of a block, in increasing position. -/
+def allBits : List (𝒫).B :=
+  (List.finRange (𝒫).N).map .st ++ ((List.finRange (𝒫).m).map .ip ++ ([.ow, .ov] ++
+    (List.finRange (𝒫).k).flatMap fun i =>
+      (List.finRange (𝒫).D).flatMap fun u => [.cell i u false, .cell i u true]))
+
+theorem finRange_W : List.finRange (𝒫).W = (allBits c b x).map Bit.idx := by
+  apply List.map_injective_iff.mpr Fin.val_injective
+  rw [map_val_finRange, List.map_map]
+  simp only [allBits, List.map_append, List.map_map, List.map_cons, List.map_nil,
+    List.map_flatMap, Function.comp_def, Bit.idx, Bit.code, Bool.toNat_false, Bool.toNat_true,
+    Nat.add_zero]
+  rw [show (fun q : Fin (𝒫).N => (q : ℕ)) = fun q : Fin (𝒫).N => id (q : ℕ) from rfl,
+    map_finRange, map_finRange, List.map_id]
+  rw [show (List.finRange (𝒫).k).flatMap (fun i : Fin (𝒫).k => (List.finRange (𝒫).D).flatMap
+      fun u : Fin (𝒫).D => [(𝒫).N + (𝒫).m + 2 + 2 * ((i : ℕ) * (𝒫).D + u),
+        (𝒫).N + (𝒫).m + 2 + 2 * ((i : ℕ) * (𝒫).D + u) + 1]) =
+      List.range' ((𝒫).N + (𝒫).m + 2) (2 * ((𝒫).k * (𝒫).D)) by
+    rw [← flatMap_cellCodes, ← flatMap_finRange]
+    apply List.flatMap_congr
+    intro i _
+    exact flatMap_finRange (𝒫).D (fun u => [(𝒫).N + (𝒫).m + 2 + 2 * ((i : ℕ) * (𝒫).D + u),
+      (𝒫).N + (𝒫).m + 2 + 2 * ((i : ℕ) * (𝒫).D + u) + 1])]
+  rw [show [(𝒫).N + (𝒫).m, (𝒫).N + (𝒫).m + 1] = List.range' ((𝒫).N + (𝒫).m) 2 from rfl,
+    show (List.range (𝒫).m).map (fun p => (𝒫).N + p) = List.range' (𝒫).N (𝒫).m from
+      List.range'_eq_map_range.symm, List.range_eq_range', List.range_eq_range',
+    List.range'_append_1, List.range'_append_1]
+  have h := @List.range'_append_1 0 (𝒫).N ((𝒫).m + (2 + 2 * ((𝒫).k * (𝒫).D)))
+  rw [Nat.zero_add] at h
+  rw [h]
+  congr 1
+  simp only [Prm.W, bitW]
+  omega
+
+theorem outs_eq :
+    (List.finRange (𝒫).W).flatMap
+        (fun j => defClauses (yLoc (𝒫).W ℐ j) (((𝒫).outG j).map μ)) =
+      oSt c b x.length ++ oRest c b x.length (List.range (mN x.length))
+        (List.range (DN b x.length)) := by
+  rw [finRange_W, List.flatMap_map]
+  simp only [allBits, List.flatMap_append, List.flatMap_map, List.flatMap_assoc,
+    List.flatMap_cons, List.flatMap_nil, List.append_nil, o_st, o_ip, o_cell, o_ow, o_ov]
+  simp only [flatMap_finRange (F := fun p => outIp c b x.length (List.range (mN x.length)) p),
+    flatMap_cells (G := outCell c b x.length), oSt, oRest, List.append_assoc]
+  rfl
+
+theorem stepCNF_eq :
+    (𝒫).stepCNF ℐ = stepN c b x.length x (List.range (mN x.length))
+      (List.range (DN b x.length)) := by
+  unfold Prm.stepCNF Circuit.cnf
+  rw [show (𝒫).circ.gate = (𝒫).gate from rfl, wires_eq, outs_eq]
+  unfold stepN
+  simp only [List.append_assoc]
+
 end Fixed
+
+/-- **The reduction is its explicit form.** -/
+theorem reduce_eq (x : List Bool) : Machine.reduce c b x = bitEncode (reduceN c b x) := by
+  unfold Machine.reduce reduceN
+  congr 2
+  · exact qPrefix_eq c b x.length
+  · unfold qMatrix matrixN
+    rw [initCNF_eq, acc_eq,
+      show lvlsMat (prmOf c b x).W (b.levels x.length) 0 = _ from lvlsMat_eq c b x.length,
+      stepCNF_eq]
 
 end Cslib.Complexity.TQBF.Machine.Explicit

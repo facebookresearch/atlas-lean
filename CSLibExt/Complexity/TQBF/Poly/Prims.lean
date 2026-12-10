@@ -270,7 +270,7 @@ def bitsStep (_ : Unit) (b : Bool) : Unit × Bits := ((), [true, b, false])
 
 theorem polyRep_encodeNat : PolyRep (fun n : ℕ => Computability.encodeNat n) := by
   refine ⟨scan bitsStep (fun _ => []) (), polyScan _ _ _, fun n => ?_⟩
-  show scan bitsStep (fun _ => []) () (Computability.encodeNat n) =
+  change scan bitsStep (fun _ => []) () (Computability.encodeNat n) =
     bitEncode (Computability.encodeNat n)
   generalize Computability.encodeNat n = u
   induction u with

@@ -218,7 +218,8 @@ theorem ltStep_of_ne (s) (h : ltμ s ≠ 0) : ltStep s =
 theorem ltStep_dec (s) (h : ltμ s ≠ 0) : ltμ (ltStep s) < ltμ s := by
   rw [ltStep_of_ne s h]
   rcases s with ⟨r, u, p⟩
-  cases u <;> cases p <;> simp_all [ltμ] <;> omega
+  cases u <;> cases p <;> simp_all [ltμ]
+  omega
 
 theorem ltStep_grow (s) : (bitEncode (ltStep s)).length ≤ (bitEncode s).length := by
   by_cases h : ltμ s = 0
@@ -284,7 +285,9 @@ theorem polyRep_lt {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :
 theorem polyRep_le {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :
     PolyRep (fun a => decide (f a ≤ g a)) :=
   polyRep_of_eq (polyRep_not (polyRep_lt hg hf))
-    (fun a => by by_cases h : f a ≤ g a <;> simp [h] <;> omega)
+    (fun a => by
+      by_cases h : f a ≤ g a <;> simp [h]
+      omega)
 
 @[fun_prop]
 theorem polyRep_eqNat {f g : α → ℕ} (hf : PolyRep f) (hg : PolyRep g) :
