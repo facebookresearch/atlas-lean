@@ -129,7 +129,7 @@ private lemma card_gt_of_independent_paths [Fintype V] (hst : s ≠ t)
 vertices and a natural number $k$, $G$ is $k$-vertex-connected if and only if every two distinct
 vertices $s,t$ are joined by $k$ distinct paths that meet one another only at $s$ and $t$.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
+Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
 [Theorem 3.3.6(i), p. 76](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=14).
 For the convention excluding trivial graphs, see
 [§1.1, p. 2](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=2). -/
@@ -199,7 +199,7 @@ private lemma edgeReachable_iff_edge_disjoint_paths [Finite V] (hst : s ≠ t) :
 vertices and a natural number $k$, $G$ is $k$-edge-connected if and only if every two distinct
 vertices $s,t$ are joined by $k$ pairwise edge-disjoint paths.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
+Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
 [Theorem 3.3.6(ii), p. 76](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=14).
 The order assumption is part of the definition of edge connectivity in
 [§1.4, p. 12](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=12). -/
