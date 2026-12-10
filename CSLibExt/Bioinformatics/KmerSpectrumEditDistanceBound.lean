@@ -117,10 +117,10 @@ theorem filter_spectrumCandidates {ι : Type*} (widths : Finset ℕ) (d : ℕ) (
 
 /-- Given a finite pool of labeled DNA centroids, query `q`, natural budget `d` and a positive
 `k` among the chosen word lengths, suppose the positive mass of the query spectrum minus the
-sum of all centroid spectra exceeds `k * d`. Then no label survives the spectrum filter.
+sum of all centroid spectra exceeds $k d$. Then no label survives the spectrum filter.
 Source: Ghodsi, Liu and Pop (2011), Lemma 1 and “Word-based Filter”, for the group-pruning idea
-(where the paper fixes the centroid and pools unclustered sequences, whereas
-the blueprint's summed-centroid bound pools candidate centroids on the opposite side); emptiness
+(the paper fixes the cluster centre as its query and prunes groups of unclustered
+sequences, whereas here the query is fixed and the candidate centroids are pooled); emptiness
 of this multiple-width candidate set is derived here. -/
 theorem spectrumCandidates_eq_empty_of_pool_deficit {ι : Type*} {widths : Finset ℕ} {k d : ℕ}
     {q : List (Fin 4)} (seq : ι → List (Fin 4)) (pool : Finset ι) (hw : k ∈ widths) (hk : 0 < k)
