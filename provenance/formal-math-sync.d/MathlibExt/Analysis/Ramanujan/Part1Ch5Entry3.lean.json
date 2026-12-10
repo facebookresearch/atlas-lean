@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch5Entry3.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a51bb036951549efeca1b69b4563088fc1be7f7955a42c4ea1a02a0cabaa40a3", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 29522e807 (Analysis/Ramanujan: retire theorems Mathlib already proves (pilot for #1083)) Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — factor out guarded range reindexing in Ramanujan Ch5 Entry3 (quality pass); no statement or docstring changes.", "upstream_sha256": "9d94d899baca73689b9a6d94948ed9323e65a71e14fa551c73df3ff32b1677ce"}
+  ]
+}
