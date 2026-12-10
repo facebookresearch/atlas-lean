@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/AbelBernoulliSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7fe2376751c559e2d668c39bc529e6b2c215e1e97e51afb9dd0079a2c9d7961", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — use Finset.eventually_constant_sum in abel_bernoulli_sum (quality pass); no statement or docstring changes.", "upstream_commit": "ffb407a7c4f52e8fb69a71aab1a2fd11b009dbb3", "upstream_sha256": "dd3e6e11095c50384661406652aaa9b55e7bffa20f5ad642357975b6cadfa7d9"}
+  ]
+}
