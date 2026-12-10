@@ -5,4 +5,4 @@ or complex inner product spaces and $V$ is finite-dimensional, then $T^\dagger=T
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(a), p. 221.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(a), p. 221 (https://linear.axler.net/LADR4e.pdf).

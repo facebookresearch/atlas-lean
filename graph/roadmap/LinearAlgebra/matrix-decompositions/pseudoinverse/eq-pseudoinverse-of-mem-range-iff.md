@@ -6,4 +6,4 @@ if and only if $Tv=w$ and $v\in(\ker T)^\perp$.
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., paragraph following 6.68, p. 221.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, the paragraph following 6.68, p. 221 (https://linear.axler.net/LADR4e.pdf).

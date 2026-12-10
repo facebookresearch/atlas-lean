@@ -24,7 +24,7 @@ coordinates the resulting operator agrees with the rectangular matrix Moore–Pe
   pp. 220–222: https://linear.axler.net/LADR4e.pdf
 -/
 
-public section
+@[expose] public section
 
 namespace LinearMap
 
@@ -33,48 +33,50 @@ variable {𝕜 V W : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSp
 
 open Submodule
 
-/-- Restriction to the orthogonal complement of the kernel, with the range as codomain. -/
-private noncomputable def kerOrthogonalToRange (T : V →ₗ[𝕜] W) : T.kerᗮ ≃ₗ[𝕜] T.range :=
-  LinearEquiv.ofBijective (T.rangeRestrict.domRestrict T.kerᗮ) <| by
-    constructor
-    · apply injective_domRestrict_iff.mpr
-      rw [T.ker_rangeRestrict]
-      exact T.ker.isCompl_orthogonal.disjoint.symm
-    · rintro ⟨_, x, rfl⟩
-      refine ⟨⟨x - T.ker.starProjection x, sub_starProjection_mem_orthogonal x⟩, Subtype.ext ?_⟩
-      change T (x - T.ker.starProjection x) = T x
-      rw [map_sub, show T (T.ker.starProjection x) = 0 from T.ker.starProjection_apply_mem x,
-        sub_zero]
-
 /-- **Pseudoinverse of a linear map.** Let $T:V\to W$ be linear between real or complex inner
 product spaces, with $V$ finite-dimensional. To define $T^\dagger:W\to V$, project $w$ onto
 $T(V)$ and take its preimage under the isomorphism from $(\ker T)^\perp$ to $T(V)$ induced by
 $T$. Neither space is required to be nonzero, and $W$ need not be finite-dimensional.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.67–6.68, pp. 220–221. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.67–6.68, pp. 220–221
+(https://linear.axler.net/LADR4e.pdf). -/
 noncomputable def pseudoinverse (T : V →ₗ[𝕜] W) : W →ₗ[𝕜] V :=
-  T.kerᗮ.subtype ∘ₗ (kerOrthogonalToRange T).symm.toLinearMap ∘ₗ
-    T.range.orthogonalProjectionOnto.toLinearMap
+  let e : T.kerᗮ ≃ₗ[𝕜] T.range :=
+    LinearEquiv.ofBijective (T.rangeRestrict.domRestrict T.kerᗮ) <| by
+      constructor
+      · apply injective_domRestrict_iff.mpr
+        rw [T.ker_rangeRestrict]
+        exact T.ker.isCompl_orthogonal.disjoint.symm
+      · rintro ⟨_, x, rfl⟩
+        refine ⟨⟨x - T.ker.starProjection x, sub_starProjection_mem_orthogonal x⟩, Subtype.ext ?_⟩
+        change T (x - T.ker.starProjection x) = T x
+        rw [map_sub, show T (T.ker.starProjection x) = 0 from T.ker.starProjection_apply_mem x,
+          sub_zero]
+  T.kerᗮ.subtype ∘ₗ e.symm.toLinearMap ∘ₗ T.range.orthogonalProjectionOnto.toLinearMap
 
-private theorem pseudoinverse_mem (T : V →ₗ[𝕜] W) (w : W) : T.pseudoinverse w ∈ T.kerᗮ :=
-  ((kerOrthogonalToRange T).symm (T.range.orthogonalProjectionOnto w)).property
+private theorem pseudoinverse_mem (T : V →ₗ[𝕜] W) (w : W) : T.pseudoinverse w ∈ T.kerᗮ := by
+  unfold pseudoinverse
+  exact Subtype.property _
 
 /-- **Projection onto the range.** For a linear map $T:V\to W$ between real or complex inner
 product spaces with $V$ finite-dimensional, $T\circ T^\dagger$ is the orthogonal projection
 of $W$ onto the range of $T$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(b), p. 221. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(b), p. 221
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem comp_pseudoinverse (T : V →ₗ[𝕜] W) :
     T ∘ₗ T.pseudoinverse = T.range.starProjection.toLinearMap := by
   ext w
-  exact congrArg Subtype.val ((kerOrthogonalToRange T).apply_symm_apply
-    (T.range.orthogonalProjectionOnto w))
+  unfold pseudoinverse
+  extract_lets e
+  exact congrArg Subtype.val (e.apply_symm_apply (T.range.orthogonalProjectionOnto w))
 
 /-- **Projection perpendicular to the kernel.** For a linear map $T:V\to W$ between real or
 complex inner product spaces with $V$ finite-dimensional, $T^\dagger\circ T$ is the orthogonal
 projection of $V$ onto $(\ker T)^\perp$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(c), p. 221. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(c), p. 221
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem pseudoinverse_comp (T : V →ₗ[𝕜] W) :
     T.pseudoinverse ∘ₗ T = T.kerᗮ.starProjection.toLinearMap := by
   ext v
@@ -88,7 +90,8 @@ theorem pseudoinverse_comp (T : V →ₗ[𝕜] W) :
 /-- **Pseudoinverse of an isomorphism.** If $T:V\to W$ is a linear isomorphism between real
 or complex inner product spaces and $V$ is finite-dimensional, then $T^\dagger=T^{-1}$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(a), p. 221. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(a), p. 221
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem pseudoinverse_linearEquiv (e : V ≃ₗ[𝕜] W) :
     e.toLinearMap.pseudoinverse = e.symm.toLinearMap := by
   ext w
@@ -117,7 +120,8 @@ private theorem projection_best (U : Submodule 𝕜 W) [U.HasOrthogonalProjectio
 complex inner product spaces with $V$ finite-dimensional. For any $w\in W$ and $v\in V$,
 $\|TT^\dagger w-w\|\le\|Tv-w\|$. Equality holds precisely when $v-T^\dagger w\in\ker T$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.70(a), p. 222. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.70(a), p. 222
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem pseudoinverse_leastSquares (T : V →ₗ[𝕜] W) (w : W) (v : V) :
     ‖T (T.pseudoinverse w) - w‖ ≤ ‖T v - w‖ ∧
       (‖T (T.pseudoinverse w) - w‖ = ‖T v - w‖ ↔ v - T.pseudoinverse w ∈ T.ker) := by
@@ -130,7 +134,8 @@ theorem pseudoinverse_leastSquares (T : V →ₗ[𝕜] W) (w : W) (v : V) :
 complex inner product spaces with $V$ finite-dimensional. If $v-T^\dagger w\in\ker T$ for
 $w\in W$ and $v\in V$, then $\|T^\dagger w\|\le\|v\|$, with equality precisely for $v=T^\dagger w$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.70(b), p. 222. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.70(b), p. 222
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem pseudoinverse_minNorm (T : V →ₗ[𝕜] W) (w : W) (v : V)
     (h : v - T.pseudoinverse w ∈ T.ker) :
     ‖T.pseudoinverse w‖ ≤ ‖v‖ ∧ (‖T.pseudoinverse w‖ = ‖v‖ ↔ v = T.pseudoinverse w) := by
@@ -144,7 +149,9 @@ theorem pseudoinverse_minNorm (T : V →ₗ[𝕜] W) (w : W) (v : V)
 linear map of real or complex inner product spaces with $V$ finite-dimensional. If $w$ is
 orthogonal to $T(V)$, then $T^\dagger w=0$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., paragraph following 6.68, p. 221. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+the paragraph following 6.68, p. 221
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem pseudoinverse_apply_eq_zero_of_mem_orthogonal (T : V →ₗ[𝕜] W) {w : W}
     (hw : w ∈ T.rangeᗮ) : T.pseudoinverse w = 0 := by
   have hz : T.range.orthogonalProjectionOnto w = 0 := by
@@ -156,7 +163,9 @@ theorem pseudoinverse_apply_eq_zero_of_mem_orthogonal (T : V →ₗ[𝕜] W) {w 
 product spaces with $V$ finite-dimensional. For $w\in T(V)$ and $v\in V$, $v=T^\dagger w$
 if and only if $Tv=w$ and $v\in(\ker T)^\perp$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., paragraph following 6.68, p. 221. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+the paragraph following 6.68, p. 221
+(https://linear.axler.net/LADR4e.pdf). -/
 theorem eq_pseudoinverse_of_mem_range_iff (T : V →ₗ[𝕜] W) {w : W} (hw : w ∈ T.range) (v : V) :
     v = T.pseudoinverse w ↔ T v = w ∧ v ∈ T.kerᗮ := by
   constructor
@@ -177,8 +186,9 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 inner product spaces. In any orthonormal bases of $E$ and $F$, the matrix of $T^\dagger$ in the
 reversed pair of bases is the Moore–Penrose inverse of the matrix of $T$ in the original pair.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(b,c), p. 221, for the two
-projection identities. The coordinate comparison is derived here. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(b–c), p. 221
+(https://linear.axler.net/LADR4e.pdf), for the two projection identities. The coordinate
+comparison is derived here. -/
 theorem toMatrix_pseudoinverse (b : OrthonormalBasis ι ℝ E) (c : OrthonormalBasis κ ℝ F)
     (T : E →ₗ[ℝ] F) : toMatrix c.toBasis b.toBasis T.pseudoinverse =
       (toMatrix b.toBasis c.toBasis T).moorePenrose := by

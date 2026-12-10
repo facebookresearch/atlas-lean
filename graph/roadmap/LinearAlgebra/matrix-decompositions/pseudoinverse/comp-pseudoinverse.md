@@ -6,4 +6,4 @@ of $W$ onto the range of $T$.
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(b), p. 221.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(b), p. 221 (https://linear.axler.net/LADR4e.pdf).

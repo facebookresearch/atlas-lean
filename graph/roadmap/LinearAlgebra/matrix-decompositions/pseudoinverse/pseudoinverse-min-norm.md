@@ -6,4 +6,4 @@ $w\in W$ and $v\in V$, then $\|T^\dagger w\|\le\|v\|$, with equality precisely f
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., 6.70(b), p. 222.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.70(b), p. 222 (https://linear.axler.net/LADR4e.pdf).

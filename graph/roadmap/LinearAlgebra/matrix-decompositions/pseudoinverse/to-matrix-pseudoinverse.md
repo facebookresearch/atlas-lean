@@ -11,4 +11,4 @@ reversed pair of bases is the Moore–Penrose inverse of the matrix of $T$ in th
 
 ## Sources
 
-- S. Axler, [*Linear Algebra Done Right*, 4th ed.](https://linear.axler.net/LADR4e.pdf), 6.69(b,c), p. 221, for the two projection identities. The coordinate comparison is derived here.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.69(b–c), p. 221 (https://linear.axler.net/LADR4e.pdf), for the two projection identities. The coordinate comparison is derived here.

@@ -6,4 +6,4 @@ $\|TT^\dagger w-w\|\le\|Tv-w\|$. Equality holds precisely when $v-T^\dagger w\in
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., 6.70(a), p. 222.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 6.70(a), p. 222 (https://linear.axler.net/LADR4e.pdf).

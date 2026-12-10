@@ -6,4 +6,4 @@ orthogonal to $T(V)$, then $T^\dagger w=0$.
 
 ## Sources
 
-- S. Axler, *Linear Algebra Done Right*, 4th ed., paragraph following 6.68, p. 221.
+- S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, the paragraph following 6.68, p. 221 (https://linear.axler.net/LADR4e.pdf).
