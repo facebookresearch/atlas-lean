@@ -96,11 +96,11 @@ theorem getG_foldl (p : ℕ) (l : List Bool) (k : ℕ) (r : Bool) :
       simp
     · simp only [hk, decide_false, cond_false]
       by_cases h : k + 1 ≤ p ∧ p < k + 1 + l.length
-      · rw [if_pos h, if_pos (by omega)]
+      · rw [ite_eq_left h, ite_eq_left (by omega)]
         obtain ⟨j, hj⟩ : ∃ j, p - k = j + 1 := ⟨p - k - 1, by omega⟩
         rw [hj, show p - (k + 1) = j by omega]
         simp
-      · rw [if_neg h, if_neg (by omega)]
+      · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 theorem polyRep_getDNat : PolyRep (fun q : List Bool × ℕ => q.1.getD q.2 false) := by
   have hg : PolyRep getG := by unfold getG; fun_prop

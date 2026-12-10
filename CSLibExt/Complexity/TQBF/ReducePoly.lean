@@ -193,7 +193,7 @@ theorem polyRep_clSit (t : Fin c.table.length) : PolyRep (fun n => clSit c b n t
 def clSig (n : ℕ) (s : Sig k) : CNF :=
   defC (auxN c b n + sigC s) false
     (((List.finRange c.table.length).filter fun t => sigB s (c.table[t]).2).map
-      fun t => (auxN c b n + code3 1 t 0 0, true))
+      fun t : Fin c.table.length => (auxN c b n + code3 1 t.val 0 0, true))
 
 theorem polyRep_map_const {ι β : Type} [BitstringEncoding β] (L : List ι) {h : ι → ℕ → β}
     (hh : ∀ i ∈ L, PolyRep (h i)) : PolyRep (fun n => L.map (fun i => h i n)) := by
@@ -207,7 +207,8 @@ theorem polyRep_map_const {ι β : Type} [BitstringEncoding β] (L : List ι) {h
 
 theorem polyRep_clSig (s : Sig k) : PolyRep (fun n => clSig c b n s) := by
   have := polyRep_map_const ((List.finRange c.table.length).filter fun t => sigB s (c.table[t]).2)
-    (h := fun t n => (auxN c b n + code3 1 t 0 0, true)) (fun _ _ => by fun_prop)
+    (h := fun (t : Fin c.table.length) n => (auxN c b n + code3 1 t.val 0 0, true))
+    (fun _ _ => by fun_prop)
   unfold clSig
   fun_prop
 
@@ -279,7 +280,7 @@ def outSt (n : ℕ) (q : Fin c.stateBound) : CNF :=
   defC (yBN c b n + q) false
     (((List.finRange c.table.length).filter
       fun t => decide ((c.table[t]).2.next = some (q : ℕ))).map
-        fun t => (auxN c b n + code3 1 t 0 0, true))
+        fun t : Fin c.table.length => (auxN c b n + code3 1 t.val 0 0, true))
 
 /-- The input head move, with arithmetic in place of the case split. -/
 def moveN (n q mv : ℕ) : ℕ :=
@@ -354,7 +355,8 @@ theorem polyRep_clHc (i : ℕ) (bb : Bool) : PolyRep (fun n => clHc c b n i bb) 
 theorem polyRep_outSt (q : Fin c.stateBound) : PolyRep (fun n => outSt c b n q) := by
   have := polyRep_map_const ((List.finRange c.table.length).filter
       fun t => decide ((c.table[t]).2.next = some (q : ℕ)))
-    (h := fun t n => (auxN c b n + code3 1 t 0 0, true)) (fun _ _ => by fun_prop)
+    (h := fun (t : Fin c.table.length) n => (auxN c b n + code3 1 t.val 0 0, true))
+    (fun _ _ => by fun_prop)
   unfold outSt
   fun_prop
 

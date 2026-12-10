@@ -341,7 +341,7 @@ theorem scan_decStep (n : ℕ) : scan decStep (fun _ => []) 0 (encodeNat n) = en
       · have hne : encodeNat (n / 2) ≠ [] := by
           rw [TM2Recursive.encodeNat_eq_cons h0]
           simp
-        rw [if_neg hne, TM2Recursive.encodeNat_eq_cons (n := n - 1) (by omega)]
+        rw [ite_eq_right hne, TM2Recursive.encodeNat_eq_cons (n := n - 1) (by omega)]
         simp only [List.cons.injEq]
         constructor
         · simp; omega
