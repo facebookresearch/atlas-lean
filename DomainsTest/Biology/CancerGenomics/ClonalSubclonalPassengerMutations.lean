@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.ClonalSubclonalPassengerMutations
+public import Domains.Biology.CancerGenomics.ClonalSubclonalPassengerMutations
 
 /-! # Tests for clonal and subclonal passenger counts -/
 
@@ -18,7 +18,7 @@ set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
 open Domains.Biology.CancerGenomics.ClonalSubclonalPassengers
-open Domains.Biology.Bioinformatics.ClonalSubclonalPassengerMutations
+open Domains.Biology.CancerGenomics.ClonalSubclonalPassengerMutations
 open Set Filter Topology
 
 -- Positive mutation probability and high turnover: construct the solutions, then check their
