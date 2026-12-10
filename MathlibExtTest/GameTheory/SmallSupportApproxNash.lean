@@ -9,13 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.SmallSupportApproxNash
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 /-! # Tests for small-support approximate Nash equilibria
 
-* In matching pennies, whose only Nash equilibrium mixes both strategies equally, `k = 100`
-  samples per player give a `1/2`-approximate Nash equilibrium (`12 ln 2 / (1/2)² < 34`).
-* In any `5 × 5` game with payoffs in `[0, 1]`, every Nash equilibrium gives a `1`-approximate
-  equilibrium from multisets of `100` strategies (`12 ln 5 < 100`).
+* In matching pennies, both players mixing their two strategies equally is a Nash equilibrium, and
+  from it `k = 100` samples per player give a `1/2`-approximate Nash equilibrium
+  (`12 ln 2 / (1/2)² < 34`).
+* In any `5 × 5` game with payoffs in `[0, 1]`, every Nash equilibrium gives a `1/2`-approximate
+  equilibrium from multisets of `100` strategies (`12 ln 5 / (1/2)² < 78`).
 -/
 
 namespace MathlibExtTest.GameTheory.SmallSupportApproxNash
@@ -38,21 +40,33 @@ private theorem bound (n : ℕ) (hn : (n : ℝ) ≤ 5) (hn0 : 0 < n) (ε : ℝ) 
   push_cast
   nlinarith
 
+-- The uniform strategy on two pure strategies.
+private noncomputable def half : StdSimplex ℝ (Fin 2) :=
+  StdSimplex.ofWeights (fun _ => 1 / 2) (fun _ => by norm_num) (by norm_num)
+
+-- Both players mixing equally is a Nash equilibrium of matching pennies.
+private theorem isBimatrixNash_half : IsBimatrixNash (fun i j : Fin 2 => if i = j then 1 else 0)
+    (fun i j : Fin 2 => if i = j then 0 else 1) half half := by
+  rw [LemkeHowsonWanted.isBimatrixNash_iff_forall_pure_deviation_le]
+  constructor
+  · intro i
+    fin_cases i <;> simp [LemkeHowsonWanted.bilinPayoff, half, Finsupp.single_apply]
+  · intro j
+    fin_cases j <;> simp [LemkeHowsonWanted.bilinPayoff, half, Finsupp.single_apply] <;> norm_num
+
 -- Matching pennies.
-example (x y : StdSimplex ℝ (Fin 2))
-    (hxy : IsBimatrixNash (fun i j => if i = j then 1 else 0)
-      (fun i j => if i = j then 0 else 1) x y) :
-    ∃ (m₁ m₂ : Multiset (Fin 2)), Multiset.card m₁ = 100 ∧ Multiset.card m₂ = 100 ∧
-      (∀ i ∈ m₁, 0 < x.weights i) ∧ (∀ j ∈ m₂, 0 < y.weights j) ∧
+example : ∃ (m₁ m₂ : Multiset (Fin 2)), Multiset.card m₁ = 100 ∧ Multiset.card m₂ = 100 ∧
       ∃ (x' y' : StdSimplex ℝ (Fin 2)),
         (∀ i, x'.weights i = m₁.count i / (100 : ℕ)) ∧
         (∀ j, y'.weights j = m₂.count j / (100 : ℕ)) ∧
         IsAdditiveApproxBimatrixNash (1 / 2) (fun i j => if i = j then 1 else 0)
-          (fun i j => if i = j then 0 else 1) x' y' :=
-  exists_multiset_isAdditiveApproxBimatrixNash _ _
-    (fun i j => by split_ifs <;> norm_num) (fun i j => by split_ifs <;> norm_num) x y hxy
-    (by norm_num) (n := 2) (by simp) (by simp) (by norm_num)
-    (bound 2 (by norm_num) (by norm_num) _ le_rfl)
+          (fun i j => if i = j then 0 else 1) x' y' := by
+  obtain ⟨m₁, m₂, h₁, h₂, -, -, x', y', hx', hy', h⟩ :=
+    exists_multiset_isAdditiveApproxBimatrixNash _ _
+      (fun i j => by split_ifs <;> norm_num) (fun i j => by split_ifs <;> norm_num) half half
+      isBimatrixNash_half (by norm_num) (n := 2) (by simp) (by simp) (by norm_num)
+      (bound 2 (by norm_num) (by norm_num) _ le_rfl)
+  exact ⟨m₁, m₂, h₁, h₂, x', y', hx', hy', h⟩
 
 -- Any `5 × 5` game.
 example (A B : Fin 5 → Fin 5 → ℝ) (hA : ∀ i j, A i j ∈ Set.Icc (0 : ℝ) 1)
@@ -62,10 +76,10 @@ example (A B : Fin 5 → Fin 5 → ℝ) (hA : ∀ i j, A i j ∈ Set.Icc (0 : �
       ∃ (x' y' : StdSimplex ℝ (Fin 5)),
         (∀ i, x'.weights i = m₁.count i / (100 : ℕ)) ∧
         (∀ j, y'.weights j = m₂.count j / (100 : ℕ)) ∧
-        IsAdditiveApproxBimatrixNash 1 A B x' y' := by
+        IsAdditiveApproxBimatrixNash (1 / 2) A B x' y' := by
   obtain ⟨m₁, m₂, h₁, h₂, -, -, x', y', hx', hy', h⟩ :=
-    exists_multiset_isAdditiveApproxBimatrixNash A B hA hB x y hxy one_pos (n := 5) (by simp)
-      (by simp) (by norm_num) (bound 5 (by norm_num) (by norm_num) 1 (by norm_num))
+    exists_multiset_isAdditiveApproxBimatrixNash A B hA hB x y hxy (by norm_num) (n := 5)
+      (by simp) (by simp) (by norm_num) (bound 5 (by norm_num) (by norm_num) _ le_rfl)
   exact ⟨m₁, m₂, h₁, h₂, x', y', hx', hy', h⟩
 
 end MathlibExtTest.GameTheory.SmallSupportApproxNash
