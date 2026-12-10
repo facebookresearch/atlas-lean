@@ -208,12 +208,14 @@ arXiv:2008.13276v2 (Section 2), which are given there by `u_i(c) ∈ {0, 1}`, wi
 def approvalUtility [DecidableEq P] (A : V → Finset P) (i : V) (p : P) : ℝ :=
   if p ∈ A i then 1 else 0
 
-/-- **Additive approval utility.** For approval ballots `A : V → Finset P`, a voter `i` and a
-finite set `W` of projects, `∑_{p ∈ W} approvalUtility A i p = |A i ∩ W|`.
+/-- **Total approval utility counts approved projects.**
+Let $A_i$ be voter $i$'s finite approval ballot and let $W$ be a finite set of projects.
+Write $u_i(p)=1$ if $p\in A_i$ and $u_i(p)=0$ otherwise. Then
+$\sum_{p\in W}u_i(p)=|A_i\cap W|$.
 
-Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v2 (Section 3.1, after
-Definition 3: voters in a `T`-cohesive group obtain utility `u_i(T) = |T|`); derived here for every
-`W`: the sum counts the projects of `W` in `A i`. -/
+Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v2, §3.1 after Definition 3,
+for $u_i(T)=|T|$ when a member of a $T$-cohesive group approves all of $T$. The identity for
+arbitrary $W$ follows by counting the approved projects in $W$. -/
 theorem sum_approvalUtility [DecidableEq P] (A : V → Finset P) (i : V) (W : Finset P) :
     ∑ p ∈ W, approvalUtility A i p = ((A i ∩ W).card : ℝ) := by
   simp only [approvalUtility]
@@ -223,20 +225,19 @@ namespace PBInstance
 
 variable [Fintype V] [DecidableEq P]
 
-/-- **For approval utilities the EJR notions coincide.** For a participatory budgeting instance
-`I` with finitely many voters and a finite set `W` of projects, with the approval utilities
-`u = approvalUtility I.ballot`: `W` satisfies EJR for the additive utilities `u` if and only if it
-satisfies EJR up to one project for `u`, and if and only if it satisfies EJR for approval
-utilities.
+/-- **Approval EJR agrees with both additive EJR axioms.**
+In a participatory budgeting instance with finitely many voters, positive real project costs
+and positive real budget, let $W$ be any finite set of projects. Give each voter utility one
+for an approved project and zero otherwise. Then $W$ satisfies additive extended justified
+representation (EJR) if and only if it satisfies additive EJR up to one project, and if and only
+if it satisfies approval EJR. The extra project may be any project.
 
-Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v1 (Section 3.1, the paragraph
-after Definition 4: in the approval-based model, its Definitions 3 and 4, EJR for approval-based
-elections and EJR up to one project with the extra project in `C`, are equivalent), stated there
-for rules and the budget `1`, and arXiv:2008.13276v2 (Section 3.1, the paragraph after
-Definition 5: in the approval-based model, its Definitions 4 and 5, EJR and EJR up to one project
-with the extra project in `T`, are equivalent), stated there for rules; derived here for outcomes
-and positive real costs and budget: replacing `T` by its projects with `α p > 0` keeps the group
-cohesive, and `|A i ∩ (W ∪ {q})| ≤ |A i ∩ W| + 1`. -/
+Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v1, §3.1 after Definition 4:
+approval EJR and EJR up to one project coincide for rules with unit budget, with the extra
+project drawn from the whole project set. The statement here concerns individual outcomes.
+
+Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v2, §3.1 after Definition 5:
+the related equivalence for rules takes the extra project from the comparison set. -/
 theorem satisfiesAdditiveEJR_approvalUtility_iff (I : PBInstance V P) (W : Finset P) :
     (I.SatisfiesAdditiveEJR (approvalUtility I.ballot) W ↔
       I.SatisfiesAdditiveEJRUpToOne (approvalUtility I.ballot) W) ∧
@@ -298,25 +299,23 @@ theorem satisfiesAdditiveEJR_approvalUtility_iff (I : PBInstance V P) (W : Finse
       omega
   exact ⟨⟨h2, fun h => h1 (h3 h)⟩, ⟨fun h => h3 (h2 h), h1⟩⟩
 
-/-- **Unit costs give approval committee elections.** Let `I` be a participatory budgeting
-instance with finitely many voters, `n = Fintype.card V`, and finitely many projects, in which
-every project costs `1` and the budget is a natural number `k`. Then:
+/-- **EJR with unit project costs.**
+In a participatory budgeting instance with $n$ voters and finitely many projects, let $A_i$
+be voter $i$'s approval ballot. Suppose each project costs one and the budget is a natural
+number $k$. For a project set $W$, a project set $T$ and a voter group $S$:
 
-1. a finite set `W` of projects is a feasible outcome if and only if `|W| ≤ k`;
-2. a finite set `N'` of voters is `T`-cohesive if and only if `N'` is nonempty,
-   `T ⊆ I.ballot i` for every `i ∈ N'`, and `|T| * n ≤ k * |N'|`;
-3. `W` satisfies EJR for approval utilities if and only if for every natural number `ℓ` and every
-   nonempty set `S` of voters with `ℓ * n ≤ k * |S|` and `ℓ ≤ |⋂_{i ∈ S} I.ballot i|` there is
-   `i ∈ S` with `ℓ ≤ |I.ballot i ∩ W|`;
-4. if `n > 0`, every `W` that satisfies EJR for approval utilities provides justified
-   representation for the approval ballots `I.ballot` and committee size `k`
-   (`MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.ProvidesJR`).
+1. $W$ is feasible if and only if $|W|\le k$.
+2. $S$ is $T$-cohesive if and only if it is nonempty, every member approves every project in
+   $T$, and $|T|n\le k|S|$.
+3. $W$ satisfies approval EJR if and only if, for every natural number $\ell$ and every nonempty
+   voter group $S$ with $\ell n\le k|S|$ and $|\bigcap_{i\in S}A_i|\ge\ell$, some member $i$
+   of $S$ has $|A_i\cap W|\ge\ell$.
+4. If $n>0$, every $W$ satisfying approval EJR provides justified representation for these
+   ballots and committee size $k$ (`ApprovalCommittee.ProvidesJR`).
 
-Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v2 (Section 2, "Committee
-elections": for an integer budget and unit costs, `W` is an outcome if and only if `|W| ≤ b`), for
-item 1, and Section 3.1, Definition 2 (`ℓ`-cohesive groups, `|S| ≥ ℓ / k · n` and
-`|⋂_{i ∈ S} A(i)| ≥ ℓ`), for the condition of item 3, stated there for every group `S`; derived
-here: items 2, 3 and 4. -/
+Source: D. Peters, G. Pierczyński and P. Skowron, arXiv:2008.13276v2, §2, “Committee elections”,
+for item 1, and §3.1, Definition 2, for the size and common-approval conditions of item 3. The
+source considers every voter group; items 2–4 are derived here with the nonemptiness shown. -/
 theorem unitCost_committeeElection [Fintype P] (I : PBInstance V P) {k : ℕ}
     (hc : ∀ p, I.cost p = 1) (hk : I.budget = k) :
     (∀ W : Finset P, I.IsFeasibleOutcome W ↔ W.card ≤ k) ∧
@@ -375,16 +374,15 @@ theorem unitCost_committeeElection [Fintype P] (I : PBInstance V P) {k : ℕ}
     rw [Finset.disjoint_iff_inter_eq_empty.1 (hdis i hi)] at hnon
     exact Finset.not_nonempty_empty hnon
 
-/-- **The empty group meets the other cohesiveness conditions.** For a participatory budgeting
-instance `I` with finitely many voters, `n = Fintype.card V`, utilities `u : V → P → ℝ`,
-`α : P → ℝ` and a finite set `W` of projects, the empty set of voters and `T = ∅` satisfy the
-conditions of `IsCohesiveGroup` and `IsAlphaCohesiveGroup` other than nonemptiness and the range
-of `α`: `∅ ⊆ I.ballot i` and `α p ≤ u i p` for all `i ∈ ∅` and `p ∈ ∅`, and
-`(∑_{p ∈ ∅} I.cost p) / I.budget ≤ |∅| / n`. No `i ∈ ∅` satisfies `|∅| ≤ |I.ballot i ∩ W|`, nor
-`∑_{p ∈ ∅} α p ≤ ∑_{p ∈ W} u i p`.
+/-- **An empty group and an empty project set give no EJR witness.**
+In a participatory budgeting instance with finitely many voters, take both the voter group and
+the comparison project set to be empty. For arbitrary real utilities and real project thresholds,
+the cost-share inequality reads $0\le 0$, and the common-approval and utility lower-bound tests
+on members are vacuous. This does not assert that the thresholds lie in $[0,1]$. For any finite
+outcome there is no member of the empty group witnessing either the approval-cardinality bound
+or the additive-utility bound.
 
-Source: derived here: every condition over the members of `∅` holds vacuously, and both sides of
-the cost condition are `0`. -/
+Source: derived here from the empty sum and the absence of a member of the empty group. -/
 theorem emptyGroup_conditions (I : PBInstance V P) (u : V → P → ℝ) (α : P → ℝ) (W : Finset P) :
     ((∀ i ∈ (∅ : Finset V), (∅ : Finset P) ⊆ I.ballot i) ∧
       (∑ p ∈ (∅ : Finset P), I.cost p) / I.budget ≤ ((∅ : Finset V).card : ℝ) / Fintype.card V ∧
