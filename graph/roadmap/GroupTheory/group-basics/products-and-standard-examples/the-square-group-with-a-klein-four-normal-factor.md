@@ -10,11 +10,6 @@ Let $V=\langle a\rangle\times\langle b\rangle$ with both factors cyclic of order
 - [Cyclic group](../cyclic-groups/cyclic-group.md)
 - [Isomorphism of groups](../homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
-
-- [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md)
-- [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
-
 ## Sources
 
 Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 3, Example 3.15, p. 48, case $p=2$.

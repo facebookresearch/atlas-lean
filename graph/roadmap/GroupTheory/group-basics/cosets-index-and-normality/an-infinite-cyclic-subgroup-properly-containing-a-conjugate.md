@@ -15,10 +15,6 @@ The subgroup $H$ is isomorphic to the additive group of integers. Its conjugate 
 - [Isomorphism of groups](../homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Cyclic group](../cyclic-groups/cyclic-group.md)
 
-## Proof depends on
-
-- [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
-
 ## Sources
 
 Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 1, Example 1.33, p. 19.
