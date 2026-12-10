@@ -1,4 +1,4 @@
-# Algebraically closed fields and algebraic closure
+# Algebraic closure and polynomial roots
 
 ## Tests for closedness
 
