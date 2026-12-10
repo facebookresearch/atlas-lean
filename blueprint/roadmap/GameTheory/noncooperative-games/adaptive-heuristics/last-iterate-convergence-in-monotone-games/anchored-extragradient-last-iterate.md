@@ -21,7 +21,9 @@ Construct a Lyapunov function of the form $a_t \lVert F(z_t)\rVert^2 + b_t \lang
 ## Depends on
 
 - [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
-- [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
+- [Smooth monotone game](smooth-monotone-game.md)
+- [Variational inequality form of Nash equilibrium](variational-inequality-form-of-nash-equilibrium.md)
+- [Convex-concave zero-sum games are monotone](convex-concave-zero-sum-games-are-monotone.md)
 - [Last iterates of p-SCLI methods converge no faster than 1/sqrt(T)](last-iterate-lower-bound-sqrt-t.md)
 
 ## Sources
