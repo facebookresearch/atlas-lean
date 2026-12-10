@@ -24,20 +24,13 @@ doi:10.1287/ijoc.2.4.346 (`1|chains, p_j = 1|ΣT_j`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.ChainsUnitTaskTardinessWanted
+public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardiness
-
-open MetaMathlibExt.Complexity.NPComplete.PrecedenceUnitTaskTardiness
-  (PrecedenceUnitTaskTardinessInstance Prec)
-open MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardiness
-  (Task taskLength weight deadline)
 
 /-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i` is NP-complete
@@ -60,7 +53,7 @@ fixed sequence of batches the earliest start times are integral and no later tha
 start times, so integral start times lose no generality. The bounded case `b < n` (`n` jobs) is
 part of the instance class.
 
-The instance extends that of `1|chains, p_j = 1|ΣT_j` (`ChainsUnitTaskTardinessWanted`, the case
+The instance extends that of `1|chains, p_j = 1|ΣT_j` (`ChainsUnitTaskTardinessDefs`, the case
 of a single job per time slot, `b = 1`) by the batch capacity `b`; that module's job data (length,
 weight and due date of each job), precedence relation (the listed pairs `(t, t')` with `t`
 preceding `t'`) and well-formedness (unit lengths and unit weights, positive due dates and
@@ -73,48 +66,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: an instance of `1|chains, p_j = 1|ΣT_j` (job triples `(l(t), w(t), d(t))`, the
-bound `K`, the pairs `(t, t')` with `t` preceding `t'`) and the batch capacity `b`. -/
-abbrev ChainsUnitParallelBatchingTotalTardinessInstance :=
-  PrecedenceUnitTaskTardinessInstance × ℕ
+/-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsUnitParallelBatchingTotalTardiness_mem_NP :
+    chainsUnitParallelBatchingTotalTardinessDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: it is well-formed for `1|chains, p_j = 1|ΣT_j` (unit lengths
-and weights, positive due dates and `K`, a chain-like strict partial order), and `0 < b < n`. -/
-def WellFormed (i : ChainsUnitParallelBatchingTotalTardinessInstance) : Prop :=
-  ChainsUnitTaskTardiness.WellFormed i.1 ∧ 0 < i.2 ∧ i.2 < i.1.1.1.length
+/-- **SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some batch schedule `σ` (batch start time of each job) puts at most `b` jobs in each batch,
-obeys the precedence constraints and has total tardiness at most `K`: the sum, over the jobs
-with `σ(t) + l(t) > d(t)`, of `(σ(t) + l(t) - d(t)) · w(t)`. -/
-def ChainsUnitParallelBatchingTotalTardinessFeasible
-    (i : ChainsUnitParallelBatchingTotalTardinessInstance) : Prop :=
-  ∃ σ : Task i.1.1 → ℕ, (∀ u, (Finset.univ.filter fun t => σ t = u).card ≤ i.2) ∧
-    (∀ t t', Prec i.1 t t' → σ t + taskLength i.1.1 t ≤ σ t') ∧
-    ∑ t ∈ Finset.univ.filter (fun t => deadline i.1.1 t < σ t + taskLength i.1.1 t),
-      (σ t + taskLength i.1.1 t - deadline i.1.1 t) * weight i.1.1 t ≤ i.1.1.2
-
-open Classical in
-/-- `1|chains;p_i=1;p-batch;b<n|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def chainsUnitParallelBatchingTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChainsUnitParallelBatchingTotalTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ ChainsUnitParallelBatchingTotalTardinessFeasible i)
-  | none => false
-
-/-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i` is NP-complete.** Source: Brucker and
-Knust's classification (reduction from `1|chains;p_i=1|ΣT_i`, Leung and Young 1990). -/
-public theorem_wanted chainsUnitParallelBatchingTotalTardiness_npComplete :
-    chainsUnitParallelBatchingTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsUnitParallelBatchingTotalTardinessDec
+For the underlying NP-hardness result: Brucker and Knust's classification (reduction from
+`1|chains;p_i=1|ΣT_i`, Leung and Young 1990). -/
+public theorem_wanted satDec_polyManyOneRed_chainsUnitParallelBatchingTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsUnitParallelBatchingTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardiness

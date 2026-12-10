@@ -6,3 +6,4 @@
 - [Immiscible displacement and fractional flow](immiscible-displacement-and-fractional-flow.md)
 - [Buckley–Leverett characteristics before shocks](buckley-leverett-characteristics-before-shocks.md)
 - [Coupled multiphase flow in porous media](coupled-multiphase-flow-in-porous-media.md)
+- [Single-phase reservoir inventory and pore-volume identification](single-phase-reservoir-inventory/README.md)

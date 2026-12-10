@@ -12,3 +12,6 @@ First-order modal logics with Kripke semantics, and the undecidability of their 
 - [The ∃◇ bundled fragment of first-order modal logic is undecidable over constant domains](bundled-first-order-modal-logic-undecidable.md)
 - [Two-variable modal and intermediate predicate logics with constant domains are undecidable](two-variable-modal-logics-with-constant.md)
 - [Two-variable quantified modal logics with expanding domains are undecidable](two-variable-quantified-modal-logics-with.md)
+- [Monadic two-variable undecidability on partitioned frames](monadic-two-variable-undecidability-on-partitioned-frames.md)
+- [Satisfies of Modal](satisfies-of-modal.md)
+- [Least](least.md)

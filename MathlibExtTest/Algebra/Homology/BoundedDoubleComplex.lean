@@ -21,6 +21,12 @@ A square double complex over `ℤ`, with `ℤ` in bidegrees `(0, 0)`, `(1, 0)`, 
 
 @[expose] public section
 
+/-- The imported instance is available for every natural antidiagonal. -/
+example (n : ℕ) : Fintype (DoubleComplex.Diag n) := inferInstance
+
+/-- The computable enumeration of the second antidiagonal contains three bidegrees. -/
+example : Fintype.card (DoubleComplex.Diag 2) = 3 := by decide
+
 noncomputable section
 
 namespace DoubleComplexTest
