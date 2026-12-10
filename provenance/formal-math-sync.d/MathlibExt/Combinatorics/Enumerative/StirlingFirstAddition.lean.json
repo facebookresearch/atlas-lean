@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingFirstAddition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1873a6515110c38d5f9cf0f679a38079ac4ebf5b042e77001b6d6bdef43ff40", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — reuse inner_zero_all in succ_zero_aux (quality pass); no statement or docstring changes.", "upstream_sha256": "9a26362cba9f75feb57b460fb2faf42eb2886190ee0c863c9f2eece0df5296d9"}
+  ]
+}
