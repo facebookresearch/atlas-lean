@@ -113,12 +113,12 @@ def site_index(hook) -> dict:
 
 
 class Vault(unittest.TestCase):
-    """A small blueprint/ the scripts' paths point into, laid out as lean-facts leaves the build's checkout."""
+    """A small graph/ the scripts' paths point into, laid out as lean-facts leaves the build's checkout."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -545,8 +545,8 @@ class Origins(Vault):
                 (rollup[:4] + ["--registry", str(other)], 1, f"the registry was not made with {dependencies}"),
                 (["rollup", str(registry_file)] + rollup[2:], 2, "are one file"),
                 (["rollup", str(self.tmp / "link.json")] + rollup[2:], 2, "is a symbolic link"),
-                (["rollup", str(cards.links_dir() / "_defaults.json")] + rollup[2:], 2, "is inside blueprint/"),
-                (["rollup", str(wiki.ROADMAP / g / "a" / "a-main.md")] + rollup[2:], 2, "is inside blueprint/"),
+                (["rollup", str(cards.links_dir() / "_defaults.json")] + rollup[2:], 2, "is inside graph/"),
+                (["rollup", str(wiki.ROADMAP / g / "a" / "a-main.md")] + rollup[2:], 2, "is inside graph/"),
                 (["rollup", str(base / "new.json")] + rollup[2:] + history, 2, "is inside --base-links")):
             with self.subTest(argv=argv[1]), contextlib.redirect_stdout(io.StringIO()), \
                     contextlib.redirect_stderr(io.StringIO()) as errors:
@@ -1131,7 +1131,7 @@ class LegacyRows(Vault):
         # North.mark alone matches the module and name, and a first run links it. Then a commit changes only the
         # Lean: South.mark beside North.mark (the module and name now match two), or in its place. On the checkout
         # the first run synced, whose Lean link would read as authored, lean-facts refuses before it writes anything;
-        # the clean checkout of that commit, its blueprint/ restored, gives no owner and a stale page, or South.mark
+        # the clean checkout of that commit, its graph/ restored, gives no owner and a stale page, or South.mark
         # proved.
         from scripts.graph import extract_v2_lean_dependencies as extract
         north = "namespace North\ntheorem mark : True := trivial\nend North\n"
@@ -1160,9 +1160,9 @@ class LegacyRows(Vault):
                 self.assertEqual(self.extract()[0], 0)
                 status, _, _, errors = self.consume()
                 self.assertEqual(status, 1)
-                self.assertIn("blueprint/ is not as committed", errors)
+                self.assertIn("graph/ is not as committed", errors)
                 self.assertEqual({path: path.read_bytes() for path in wiki.VAULT.rglob("*") if path.is_file()}, synced)
-                git("checkout", "-q", "HEAD", "--", "blueprint")
+                git("checkout", "-q", "HEAD", "--", "graph")
                 self.assertEqual(run(), ([owner], link(owner), "atlas", False, "fully_proved") if owner
                                  else ([], None, "none", True, "can_state"))
 
@@ -1177,7 +1177,7 @@ class LegacyRows(Vault):
         self.assertEqual((synced, rolled, data), (0, 1, None))
         self.assertIn("the extraction records North.mark, which credits no statement page", errors)
         self.assertNotIn("object", self.row())
-        subprocess.run(["git", "-C", str(wiki.ROOT), "checkout", "-q", "--", "blueprint"], check=True)
+        subprocess.run(["git", "-C", str(wiki.ROOT), "checkout", "-q", "--", "graph"], check=True)
         self.assertEqual(self.extract(), (0, ""))
         synced, rolled, data, errors = self.consume()
         self.assertEqual((synced, rolled), (0, 0), errors)
@@ -2699,7 +2699,7 @@ class Counterparts(Vault):
         # Defaults would give a counterpart to every row, a credited or a folder page's included: the check names the
         # defaults file, whether the counterpart there is well formed or not, and the rows' own are checked as ever.
         def message(path: str) -> str:
-            return (f"blueprint/links/_defaults.json sets `counterpart` at `{path}`, which would give every row that "
+            return (f"graph/links/_defaults.json sets `counterpart` at `{path}`, which would give every row that "
                     "counterpart; a counterpart belongs on a planned statement page's own row: remove it from the "
                     "defaults")
 
@@ -3080,7 +3080,7 @@ class LedgerCheck(Vault):
         folder.mkdir()
         alias = self.tmp / "build" / "defaults.json"
         os.link(cards.links_dir() / "_defaults.json", alias)
-        for output, said in ((cards.links_dir() / "out.json", "is inside blueprint/"),
+        for output, said in ((cards.links_dir() / "out.json", "is inside graph/"),
                              (wiki.ROOT / "scripts" / cards.MOVES, "are one file"),
                              (alias, "and the links file _defaults.json are one file"),
                              (link, "is a symbolic link"), (folder, "is there but is no regular file")):
@@ -3480,12 +3480,12 @@ class Fragments(Vault):
                                      capture_output=True).stdout
             subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
         (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:blueprint/links/Algebra.jsonl"))
+        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
         known, problems = card_moves.base_from_folder(work / "scripts")
         self.assertEqual(problems, [])
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, "HEAD", "--",
-                                    "blueprint/roadmap"))
+                                    "graph/roadmap"))
         return self.snapshot(base=known, base_annotations=cards.read_links(work / "links"),
                              renames=cards.read_renames(renames))
 
@@ -3908,7 +3908,7 @@ class Fragments(Vault):
         # folder each arrive at s once.
         shutil.rmtree(wiki.ROOT / cards.FRAGMENTS)
         self.git("checkout", "-q", "--", ".")
-        self.git("clean", "-q", "-f", "-d", "--", "blueprint", "scripts")
+        self.git("clean", "-q", "-f", "-d", "--", "graph", "scripts")
         self.rows = copy.deepcopy(self.at_base)
         self.remove(f"{g}/s.md")
         (wiki.ROADMAP / f"{g}/f").rename(wiki.ROADMAP / f"{g}/s")
@@ -4429,7 +4429,7 @@ class Fragments(Vault):
         structure = self.commit("structure")
         at_structure = copy.deepcopy(self.rows)
         modes = {line.split("\t", 1)[1].rsplit("/", 2)[-2]: line.split()[0]
-                 for line in self.git("ls-tree", "-r", "HEAD", "--", f"blueprint/roadmap/{g}").splitlines()
+                 for line in self.git("ls-tree", "-r", "HEAD", "--", f"graph/roadmap/{g}").splitlines()
                  if line.endswith("/README.md")}
         self.assertEqual({name: modes[name] for name in layout}, {"linked": "120000", "dangling": "120000",
                                                                   "submodule": "160000", "regular": "100644"})
@@ -4515,12 +4515,12 @@ class Fragments(Vault):
                 head, path = line.split("\t", 1)
                 if not path.startswith((cards.FROZEN, f"{cards.FRAGMENTS}/")):
                     gone.add(head.split()[2])
-        readme = self.git("rev-parse", f"HEAD:blueprint/roadmap/{g}/README.md").strip()
+        readme = self.git("rev-parse", f"HEAD:graph/roadmap/{g}/README.md").strip()
         self.assertIn(readme, gone)
         for oid in gone:
             (self.tmp / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
         self.assertNotEqual(subprocess.run(["git", "-C", str(self.tmp), "cat-file", "-e", readme]).returncode, 0)
-        shutil.rmtree(self.tmp / "blueprint")
+        shutil.rmtree(self.tmp / "graph")
         self.assertEqual(runs(), said)
 
     def test_a_restamp_passes_a_published_fragment_stamped_ahead(self) -> None:
@@ -5543,7 +5543,7 @@ class FragmentOrder(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -5797,7 +5797,7 @@ class ChronologyControls(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -6120,7 +6120,7 @@ class OccupancyEpochs(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -6455,12 +6455,12 @@ class RedirectElements:
 
 
 class RealLinks(unittest.TestCase):
-    """On the checkout's own blueprint/links/, where it has one: the moves check reads the annotations as
+    """On the checkout's own graph/links/, where it has one: the moves check reads the annotations as
     read_annotations does, and the hook computes the receipt's digest of them."""
 
     def test_the_real_links_read_alike(self) -> None:
         if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no blueprint/links/")
+            self.skipTest("this checkout has no graph/links/")
         snapshot = cards.links_snapshot()
         self.assertEqual(cards.snapshot_annotations(snapshot), cards.read_annotations())
         self.assertEqual(cards.links_digest(snapshot), load_hook().links_digest(cards.links_dir()))
@@ -6473,7 +6473,7 @@ class RealCards(unittest.TestCase):
 
     def test_no_real_card_is_a_folder_of_the_taxonomy(self) -> None:
         if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no blueprint/links/")
+            self.skipTest("this checkout has no graph/links/")
         folders = cards.card_folders(cards.read_annotations())
         self.assertEqual({folder.as_posix(): structure for folder in folders
                           if (structure := cards.structural(folder)) is not None}, {})
@@ -6524,9 +6524,9 @@ class SiteHistory(Vault):
         work = Path(tempfile.mkdtemp(dir=self.scratch))
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, head, "--",
-                                    "blueprint/roadmap"))
+                                    "graph/roadmap"))
         (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:blueprint/links/Algebra.jsonl"))
+        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
         (work / "scripts").mkdir()
         (work / "scripts" / cards.MOVES).write_text(self.git("show", f"{base}:scripts/{cards.MOVES}"))
         if self.git("ls-tree", base, "--", cards.FRAGMENTS):
