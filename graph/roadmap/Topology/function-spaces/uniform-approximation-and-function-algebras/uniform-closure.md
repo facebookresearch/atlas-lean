@@ -5,9 +5,9 @@ Let $X$ be a compact metric space and let $K$ be $\mathbb R$ or $\mathbb C$. If 
 ## Depends on
 
 - [Real and complex function algebras](algebra-of-functions.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
-- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-- [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
+- [Compact space](../../topological-spaces/compact-space.md)
+- [Continuous map between topological spaces](../../topological-spaces/continuous-map.md)
+- [Closure of a subset](../../topological-spaces/open-and-closed-sets/closure-of-subset.md)
 
 ## Proof depends on
 
