@@ -19,7 +19,9 @@ time.
 * `chooseAll` chooses the whole menu at every time. A constant utility with the menus as search
   sets represents it, so its two relations satisfy only weak cycles.
 * `best` chooses `true` from the menu of both alternatives at every time. The utility that ranks
-  `true` above `false`, with the menus as search sets, represents it.
+  `true` above `false`, with the menus as search sets, represents it. No alternative replaces
+  another, so its two relations satisfy only weak cycles, and the theorem also gives a
+  representation.
 * `reversal` chooses `false`, then `true`, then `false` again from the menu of both alternatives.
   Each of `false` and `true` replaces the other, so the two relations do not satisfy only weak
   cycles, and `reversal` has no alternative-based search representation.
@@ -79,6 +81,16 @@ example : best.IsABSRepresentation (fun b => if b then 1 else 0) (fun A _ => A.1
     cases x <;> simp
   · simp only [best, hA, ite_false, Set.mem_ofPred_eq]
     exact ⟨fun hx => ⟨hx, fun y hy => (eq_of_mem_of_ne_univ hA hx hy) ▸ le_rfl⟩, fun h => h.1⟩
+
+-- `best` chooses the same set from a menu at every time, so no alternative replaces another.
+private theorem not_best_replaces (a b : Bool) : ¬ best.Replaces a b := by
+  rintro ⟨A, s, t, hb, -, hnb⟩
+  exact hnb hb
+
+-- The relations of `best` satisfy only weak cycles, so the theorem gives a representation.
+example : ∃ u S, best.IsABSRepresentation u S :=
+  (ChoiceProcess.exists_isABSRepresentation_iff_onlyWeakCycles best).2
+    fun _ _ _ hchain => hchain.imp fun a b _ => not_best_replaces a b
 
 open Classical in
 -- From the menu of both alternatives, choose `true` at time `2` and `false` at the other times;
