@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/PrimeTwoAccessibilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f2b55ceadf030c0a56cb9280d15665ad593646cf17d2c80a96b0e6e1969c44f", "rationale": "Proof terms restated so that no public declaration of the module refers to a private auxiliary constant; statements and meaning unchanged.", "upstream_sha256": "d52b1f6bf59851017a0e5d3eec9d53ccb73c3855468293fe6e95bd8c82dea109"}
+  ]
+}
