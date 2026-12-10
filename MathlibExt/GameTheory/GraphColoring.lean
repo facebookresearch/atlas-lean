@@ -29,8 +29,9 @@ variable {n : ℕ}
 chooses one of $n$ colors. A player's payoff is zero if any neighbor chose its color; otherwise
 it is the number of vertices of that color, including the player itself.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Example 4.4.9, displayed payoff. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Example 4.4.9, displayed payoff. -/
 noncomputable def game (G : SimpleGraph (Fin n)) : StrategicGame (Fin n) (fun _ => Fin n) := by
   classical
   exact { strategy_nonempty := fun i => ⟨i⟩
@@ -42,8 +43,9 @@ undirected graph $G$ on $n$ vertices, there is a proper coloring using exactly $
 that is a pure Nash equilibrium even when all $n$ colors are available to each vertex. This
 includes the empty graph, with its empty coloring.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Corollary 4.4.11. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Corollary 4.4.11. -/
 theorem exists_chromatic_equilibrium (G : SimpleGraph (Fin n)) :
     ∃ C : G.Coloring (Fin n), (game G).IsNash C ∧
       ((univ.image C).card : ℕ∞) = G.chromaticNumber := by
@@ -124,8 +126,9 @@ theorem exists_chromatic_equilibrium (G : SimpleGraph (Fin n)) :
 of a finite simple undirected graph and as many colors as vertices, some profile admits no
 profitable single-vertex recoloring.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-Lemma 4.4.10. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors’ version of
+December 13, 2016, Lemma 4.4.10. -/
 theorem exists_equilibrium (G : SimpleGraph (Fin n)) : ∃ s, (game G).IsNash s := by
   obtain ⟨C, h, _⟩ := exists_chromatic_equilibrium G
   exact ⟨C, h⟩
