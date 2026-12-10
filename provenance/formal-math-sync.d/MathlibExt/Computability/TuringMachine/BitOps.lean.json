@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Computability/TuringMachine/BitOps.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12d4e0a1b3f2fd492c70564e7a1974ebf529a69a7d9c6627cce1bfb08ae8070d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — add IsBitBlock.nil_right and cons_right inversion lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "3fc043cd511c4b649fd0b7cecdb5c29a032945f9a7c74ebddfa75486f5840b8a"}
+  ]
+}

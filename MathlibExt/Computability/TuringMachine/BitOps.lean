@@ -85,6 +85,18 @@ theorem IsBitBlock.length_eq {α : Type} {d : α → Option Bool} {xs : List α}
     (h : IsBitBlock d xs p) : xs.length = p.length := by
   simpa using congrArg List.length h
 
+/-- The bit block of the empty bit string is the empty list of symbols. -/
+private theorem IsBitBlock.nil_right {α : Type} {d : α → Option Bool} {xs : List α}
+    (h : IsBitBlock d xs []) : xs = [] :=
+  List.eq_nil_of_map_eq_nil (show xs.map d = [] from h)
+
+/-- A bit block of the bit string $b :: p$ under $d$ is a symbol $x$ that $d$ reads as $b$,
+followed by a bit block of $p$ under $d$. -/
+private theorem IsBitBlock.cons_right {α : Type} {d : α → Option Bool} {xs : List α} {b : Bool}
+    {p : List Bool} (h : IsBitBlock d xs (b :: p)) :
+    ∃ x xs', xs = x :: xs' ∧ d x = some b ∧ IsBitBlock d xs' p :=
+  List.map_eq_cons_iff.mp (show xs.map d = some b :: p.map some from h)
+
 variable [Flag σ] {M : Λ → TM2.Stmt Γ Λ σ}
 
 /-! ### Moving a bit block -/
@@ -128,8 +140,7 @@ theorem moveB_run {self next : Λ} {a b : K} {d : Γ a → Option Bool} {g : Boo
   induction p with
   | nil =>
       intro xs A v S hS hxs hA
-      have hx : xs = [] := List.eq_nil_of_length_eq_zero (by simpa using hxs.length_eq)
-      subst hx
+      obtain rfl := hxs.nil_right
       refine ⟨Flag.tag false, S, Run.single ?_, by simpa using hS, by simp, fun _ _ _ => rfl⟩
       have h2 : isBit d (S a).head? = false := by
         simp only [isBit, hS, List.nil_append]
@@ -137,25 +148,21 @@ theorem moveB_run {self next : Λ} {a b : K} {d : Γ a → Option Bool} {g : Boo
       simp only [hp, moveB, TM2.stepAux, h2, Flag.untag_tag, Bool.cond_false]
   | cons bit p ih =>
       intro xs A v S hS hxs hA
-      cases xs with
-      | nil => exact absurd hxs.nil_left (by simp)
-      | cons x xs =>
-          obtain ⟨b', p', hpe, hdx, hxs'⟩ := hxs.cons_left
-          obtain ⟨rfl, rfl⟩ := List.cons.inj hpe
-          set S₁ := update (update S a (xs ++ A)) b (g bit :: S b) with hS₁
-          have h₁ : S₁ a = xs ++ A := by
-            rw [hS₁, update_of_ne hab, update_self]
-          obtain ⟨v', S', hrun, ha', hb', hk'⟩ := ih xs A (Flag.tag bit) S₁ h₁ hxs' hA
-          have hstep : TM2.step M ⟨some self, v, S⟩ = some ⟨some self, Flag.tag bit, S₁⟩ := by
-            have hh : (S a).head? = some x := by simp [hS]
-            have hb : isBit d (some x) = true := by simp [isBit, hdx]
-            have hv : bitOf d (some x) = bit := by simp [bitOf, hdx]
-            have ht : (S a).tail = xs ++ A := by simp [hS]
-            cases bit <;>
-              simp [TM2.step, hp, moveB, TM2.stepAux, hh, hb, hv, ht, hS₁, update_of_ne hab.symm]
-          refine ⟨v', S', Run.head hstep hrun, ha', ?_, fun k hka hkb => ?_⟩
-          · rw [hb', hS₁, update_self]; simp
-          · rw [hk' k hka hkb, hS₁, update_of_ne hkb, update_of_ne hka]
+      obtain ⟨x, xs, rfl, hdx, hxs'⟩ := hxs.cons_right
+      set S₁ := update (update S a (xs ++ A)) b (g bit :: S b) with hS₁
+      have h₁ : S₁ a = xs ++ A := by
+        rw [hS₁, update_of_ne hab, update_self]
+      obtain ⟨v', S', hrun, ha', hb', hk'⟩ := ih xs A (Flag.tag bit) S₁ h₁ hxs' hA
+      have hstep : TM2.step M ⟨some self, v, S⟩ = some ⟨some self, Flag.tag bit, S₁⟩ := by
+        have hh : (S a).head? = some x := by simp [hS]
+        have hb : isBit d (some x) = true := by simp [isBit, hdx]
+        have hv : bitOf d (some x) = bit := by simp [bitOf, hdx]
+        have ht : (S a).tail = xs ++ A := by simp [hS]
+        cases bit <;>
+          simp [TM2.step, hp, moveB, TM2.stepAux, hh, hb, hv, ht, hS₁, update_of_ne hab.symm]
+      refine ⟨v', S', Run.head hstep hrun, ha', ?_, fun k hka hkb => ?_⟩
+      · rw [hb', hS₁, update_self]; simp
+      · rw [hk' k hka hkb, hS₁, update_of_ne hkb, update_of_ne hka]
 
 end Move
 
@@ -235,47 +242,38 @@ theorem cmpB_prefix (hp : M self = cmpB a b ta tb da db ea eb self eqL neL)
   induction p with
   | nil =>
       intro xs A ys B v S hSa hSb hxs hys
-      have hx : xs = [] := List.eq_nil_of_length_eq_zero (by simpa using hxs.length_eq)
-      have hy : ys = [] := List.eq_nil_of_length_eq_zero (by simpa using hys.length_eq)
-      subst hx hy
+      obtain rfl := hxs.nil_right
+      obtain rfl := hys.nil_right
       exact ⟨v, S, Run.zero _, by simpa using hSa, by simpa using hSb, by simp, by simp,
         fun _ _ _ _ _ => rfl⟩
   | cons bit p ih =>
       intro xs A ys B v S hSa hSb hxs hys
-      cases xs with
-      | nil => exact absurd hxs.nil_left (by simp)
-      | cons x xs =>
-      cases ys with
-      | nil => exact absurd hys.nil_left (by simp)
-      | cons y ys =>
-          obtain ⟨b₁, p₁, hp₁, hdx, hxs'⟩ := hxs.cons_left
-          obtain ⟨b₂, p₂, hp₂, hdy, hys'⟩ := hys.cons_left
-          obtain ⟨rfl, rfl⟩ := List.cons.inj hp₁
-          obtain ⟨rfl, rfl⟩ := List.cons.inj hp₂
-          set S₁ := update (update (update (update S a (xs ++ A)) b (ys ++ B)) ta
-            (ea bit :: S ta)) tb (eb bit :: S tb) with hS₁
-          have h₁a : S₁ a = xs ++ A := by
-            simp [hS₁, update_of_ne hd.atb, update_of_ne hd.ata, update_of_ne hd.ab]
-          have h₁b : S₁ b = ys ++ B := by
-            simp [hS₁, update_of_ne hd.btb, update_of_ne hd.bta]
-          obtain ⟨v', S', hrun, ha', hb', hta', htb', hk'⟩ :=
-            ih xs A ys B (Flag.tag true) S₁ h₁a h₁b hxs' hys'
-          have hstep : TM2.step M ⟨some self, v, S⟩ = some ⟨some self, Flag.tag true, S₁⟩ := by
-            have hha : (S a).head? = some x := by simp [hSa]
-            have hhb : (S b).head? = some y := by simp [hSb]
-            have hta : (S a).tail = xs ++ A := by simp [hSa]
-            have htb : (S b).tail = ys ++ B := by simp [hSb]
-            have hb : isBit da (some x) = true := by simp [isBit, hdx]
-            have hv : bitOf da (some x) = bit := by simp [bitOf, hdx]
-            cases bit <;>
-              simp [TM2.step, hp, cmpB, TM2.stepAux, hha, hhb, hta, htb, hb, hv, hdy, hS₁,
-                update_of_ne hd.ab.symm, update_of_ne hd.bta.symm, update_of_ne hd.btb.symm,
-                update_of_ne hd.tatb.symm, update_of_ne hd.ata.symm, update_of_ne hd.atb.symm]
-          refine ⟨v', S', Run.head hstep hrun, ha', hb', ?_, ?_, fun k h1 h2 h3 h4 => ?_⟩
-          · rw [hta', hS₁, update_of_ne hd.tatb, update_self]; simp
-          · rw [htb', hS₁, update_self]; simp
-          · rw [hk' k h1 h2 h3 h4, hS₁, update_of_ne h4, update_of_ne h3, update_of_ne h2,
-              update_of_ne h1]
+      obtain ⟨x, xs, rfl, hdx, hxs'⟩ := hxs.cons_right
+      obtain ⟨y, ys, rfl, hdy, hys'⟩ := hys.cons_right
+      set S₁ := update (update (update (update S a (xs ++ A)) b (ys ++ B)) ta
+        (ea bit :: S ta)) tb (eb bit :: S tb) with hS₁
+      have h₁a : S₁ a = xs ++ A := by
+        simp [hS₁, update_of_ne hd.atb, update_of_ne hd.ata, update_of_ne hd.ab]
+      have h₁b : S₁ b = ys ++ B := by
+        simp [hS₁, update_of_ne hd.btb, update_of_ne hd.bta]
+      obtain ⟨v', S', hrun, ha', hb', hta', htb', hk'⟩ :=
+        ih xs A ys B (Flag.tag true) S₁ h₁a h₁b hxs' hys'
+      have hstep : TM2.step M ⟨some self, v, S⟩ = some ⟨some self, Flag.tag true, S₁⟩ := by
+        have hha : (S a).head? = some x := by simp [hSa]
+        have hhb : (S b).head? = some y := by simp [hSb]
+        have hta : (S a).tail = xs ++ A := by simp [hSa]
+        have htb : (S b).tail = ys ++ B := by simp [hSb]
+        have hb : isBit da (some x) = true := by simp [isBit, hdx]
+        have hv : bitOf da (some x) = bit := by simp [bitOf, hdx]
+        cases bit <;>
+          simp [TM2.step, hp, cmpB, TM2.stepAux, hha, hhb, hta, htb, hb, hv, hdy, hS₁,
+            update_of_ne hd.ab.symm, update_of_ne hd.bta.symm, update_of_ne hd.btb.symm,
+            update_of_ne hd.tatb.symm, update_of_ne hd.ata.symm, update_of_ne hd.atb.symm]
+      refine ⟨v', S', Run.head hstep hrun, ha', hb', ?_, ?_, fun k h1 h2 h3 h4 => ?_⟩
+      · rw [hta', hS₁, update_of_ne hd.tatb, update_self]; simp
+      · rw [htb', hS₁, update_self]; simp
+      · rw [hk' k h1 h2 h3 h4, hS₁, update_of_ne h4, update_of_ne h3, update_of_ne h2,
+          update_of_ne h1]
 
 /-- **Deciding step of the comparison.** Suppose the program has at label $\ell$ the bit-block
 comparison statement of stacks $a$ and $b$ (decoders $d_a$, $d_b$; scratch stacks arbitrary) with
@@ -333,52 +331,36 @@ theorem cmpB_run (hp : M self = cmpB a b ta tb da db ea eb self eqL neL)
   induction u with
   | nil =>
       intro w xs A ys B v S hSa hSb hxs hys hA hB
-      have hx : xs = [] := List.eq_nil_of_length_eq_zero (by simpa using hxs.length_eq)
-      subst hx
+      obtain rfl := hxs.nil_right
       have ha : (S a).head?.bind da = none := by rw [hSa, List.nil_append]; exact hA
       cases w with
       | nil =>
-          have hy : ys = [] := List.eq_nil_of_length_eq_zero (by simpa using hys.length_eq)
-          subst hy
+          obtain rfl := hys.nil_right
           have hb : (S b).head?.bind db = none := by rw [hSb, List.nil_append]; exact hB
           obtain ⟨v', hrun⟩ := cmpB_last hp v S (by simp [ha])
           refine ⟨[], v', S, List.nil_prefix, List.nil_prefix, by simp, ?_, by simpa using hSa,
             by simpa using hSb, by simp, by simp, fun _ _ _ _ _ => rfl⟩
           simpa [ha, hb] using hrun
       | cons b₂ w =>
-          obtain ⟨y, ys', rfl, -⟩ : ∃ y ys', ys = y :: ys' ∧ True := by
-            cases ys with
-            | nil => exact absurd hys.nil_left (by simp)
-            | cons y ys' => exact ⟨y, ys', rfl, trivial⟩
-          obtain ⟨_, _, hpe, hdy, _⟩ := hys.cons_left
-          obtain ⟨rfl, rfl⟩ := List.cons.inj hpe
+          obtain ⟨y, ys', rfl, hdy, -⟩ := hys.cons_right
           obtain ⟨v', hrun⟩ := cmpB_last hp v S (by simp [ha])
           refine ⟨[], v', S, List.nil_prefix, List.nil_prefix, by simp, ?_, by simpa using hSa,
             by simp [hSb], by simp, by simp, fun _ _ _ _ _ => rfl⟩
           simpa [ha, hSb, hdy] using hrun
   | cons b₁ u ih =>
       intro w xs A ys B v S hSa hSb hxs hys hA hB
-      cases xs with
-      | nil => exact absurd hxs.nil_left (by simp)
-      | cons x xs =>
-      obtain ⟨_, _, hpe, hdx, hxs'⟩ := hxs.cons_left
-      obtain ⟨rfl, rfl⟩ := List.cons.inj hpe
+      obtain ⟨x, xs, rfl, hdx, hxs'⟩ := hxs.cons_right
       have ha : (S a).head?.bind da = some b₁ := by simp [hSa, hdx]
       cases w with
       | nil =>
-          have hy : ys = [] := List.eq_nil_of_length_eq_zero (by simpa using hys.length_eq)
-          subst hy
+          obtain rfl := hys.nil_right
           have hb : (S b).head?.bind db = none := by rw [hSb, List.nil_append]; exact hB
           obtain ⟨v', hrun⟩ := cmpB_last hp v S (by simp [ha, hb])
           refine ⟨[], v', S, List.nil_prefix, List.nil_prefix, by simp, ?_, by simp [hSa],
             by simpa using hSb, by simp, by simp, fun _ _ _ _ _ => rfl⟩
           simpa [ha, hb] using hrun
       | cons b₂ w =>
-          cases ys with
-          | nil => exact absurd hys.nil_left (by simp)
-          | cons y ys =>
-          obtain ⟨_, _, hpe₂, hdy, hys'⟩ := hys.cons_left
-          obtain ⟨rfl, rfl⟩ := List.cons.inj hpe₂
+          obtain ⟨y, ys, rfl, hdy, hys'⟩ := hys.cons_right
           have hb : (S b).head?.bind db = some b₂ := by simp [hSb, hdy]
           by_cases h12 : b₁ = b₂
           · subst h12
