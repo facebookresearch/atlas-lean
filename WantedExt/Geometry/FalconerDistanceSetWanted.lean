@@ -15,6 +15,7 @@ The remaining source-labelled propositions adapt the C34a catalogue.
 module
 
 public import MathlibExt.Geometry.FalconerDistanceSetLowerBound
+public import MathlibExt.Geometry.FalconerLatticeExamples
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
@@ -50,18 +51,6 @@ distance set $\{\|x - y\| : x, y \in E\}$ of positive one-dimensional Lebesgue m
 Source: Guth, Iosevich, Ou, and Wang, arXiv:1808.09346v1, Theorem 1.1, lines 80-81. -/
 def guthIosevichOuWang2018PlanarSufficiency : Prop :=
   FalconerDistanceSet.planarThresholdProperty ((5 : ℝ≥0∞) / 4)
-
-/-- **Statement of Falconer's measure-zero distance set examples.** This is the proposition
-that for every integer $d \ge 2$ and every $s$ with $0 \le s \le d/2$, there is a compact set
-$E \subseteq \mathbb{R}^d$ of Hausdorff dimension exactly $s$ whose distance set
-$\{\|x - y\| : x, y \in E\}$ has one-dimensional Lebesgue measure zero.
-
-Source: GIOW, arXiv:1808.09346v1, introduction line 76. Dimensions use actual
-Hausdorff dimension and distance sets use actual one-dimensional Lebesgue measure. -/
-def falconer1985LatticeExamples : Prop :=
-  ∀ d : ℕ, 2 ≤ d → ∀ s : ℝ≥0∞, s ≤ (d : ℝ≥0∞) / 2 →
-    ∃ E : Set (EuclideanSpace ℝ (Fin d)), IsCompact E ∧
-      dimH E = s ∧ volume (FalconerDistanceSet.distanceSet E) = 0
 
 /-- **Statement of the upper bound $3/2$ for the planar distance threshold.** This is the
 proposition that the planar distance threshold, the infimum of all $s \in [0, 2]$ such that
@@ -113,14 +102,6 @@ distance set $\{\|x - y\| : x, y \in E\}$ of positive one-dimensional Lebesgue m
 Source: GIOW, arXiv:1808.09346v1, Theorem 1.1, lines 80-81. -/
 theorem_wanted guthIosevichOuWang2018PlanarSufficiency_holds :
   guthIosevichOuWang2018PlanarSufficiency
-
-/-- **Falconer's measure-zero distance set examples.** For every integer $d \ge 2$ and every
-$s$ with $0 \le s \le d/2$, there is a compact set $E \subseteq \mathbb{R}^d$ of Hausdorff
-dimension exactly $s$ whose distance set $\{\|x - y\| : x, y \in E\}$ has one-dimensional
-Lebesgue measure zero.
-
-Source: GIOW, arXiv:1808.09346v1, endpoint-inclusive lattice report, line 76. -/
-theorem_wanted falconer1985LatticeExamples_holds : falconer1985LatticeExamples
 
 /-- **Falconer's upper bound for the planar distance threshold.** The planar distance
 threshold, the infimum of all $s \in [0, 2]$ such that every compact set

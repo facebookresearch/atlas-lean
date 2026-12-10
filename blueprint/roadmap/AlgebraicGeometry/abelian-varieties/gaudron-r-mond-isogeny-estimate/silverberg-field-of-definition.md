@@ -1,6 +1,6 @@
 # Field of definition of the endomorphisms of a product of isogenous abelian varieties
 
-Let $k$ be a number field, $A$ an [abelian variety](../abelian-scheme.md) of dimension $g$ over $k$
+Let $k$ be a number field, $A$ an [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over $k$
 and $A'$ an abelian variety over $k$ that is isogenous to $A$ over some extension of $k$. Let $k_1$
 be the smallest extension of $k$, inside a fixed algebraic closure $\bar k$, over which all
 endomorphisms of $A \times A'$ are defined. Then $k_1$ is a finite Galois extension of $k$, it is
@@ -27,7 +27,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $k$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and $3$-torsion
   points
 

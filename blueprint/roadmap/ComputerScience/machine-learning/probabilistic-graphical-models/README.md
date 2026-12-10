@@ -10,6 +10,7 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 - [Markov equivalence and Bayesian network scores](markov-equivalence-and-bayesian-network-scores/README.md)
 - [Natural direct and indirect effects](natural-direct-and-indirect-effects/README.md)
 - [Bayesian networks](bayesian-networks/README.md)
+- [Bucket elimination](bucket-elimination/README.md)
 - [Causal Bayesian networks](causal-bayesian-networks/README.md)
 - [Structural causal models and counterfactuals](structural-causal-models-and-counterfactuals/README.md)
 - [Variable elimination and belief propagation](variable-elimination-and-belief-propagation/README.md)

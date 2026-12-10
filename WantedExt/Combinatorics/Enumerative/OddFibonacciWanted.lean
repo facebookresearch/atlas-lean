@@ -32,11 +32,16 @@ With the journal text (revisit): Propositions 4, 5, 6 for
 the vincular pattern `2143` (`HasVincular2143`; the
 extraction lost the underline, and the classical-pattern
 counts `1, 2, 5, 13, 33, 80, 185` are not `F_{2n-1}`), and
-the bijection statements (Corollary 1, Propositions 3, 6, 9,
+the bijection statements (Corollary 1, Propositions 3, 6,
 12) as `Nonempty (A ≃ B)` over Mathlib `DyckWord`s,
 block fountains, noncrossing/nonnesting set partitions and
 directed column-convex polyominoes, each brute-forced for
-`n ≤ 7`.
+`n ≤ 7`. The theorem `indecomposable_ncnn_equiv_avoid_321_3412`
+is proved in
+`MathlibExt.Combinatorics.Enumerative.OddFibonacciIndecomposableNcnnEquivAvoid3213412`,
+where `IsPartitionArc`, `IsNoncrossingNonnesting`,
+`IsIndecomposablePartition` and `IsIndecomposablePerm` are
+defined.
 
 Not stated (see the source audit table): Proposition 8's
 clause for positions `≥ 3`, whose extracted form
@@ -57,6 +62,8 @@ public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Algebra.Polynomial.Basic
+public import MathlibExt.Combinatorics.Enumerative.Avoid3214123PositionZero
+public import MathlibExt.Combinatorics.Enumerative.OddFibonacciIndecomposableNcnnEquivAvoid3213412
 
 set_option autoImplicit false
 
@@ -77,27 +84,6 @@ theorem_wanted card_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412} =
       Nat.fib (2 * n - 1)
 
-/-- **Position of the smallest entry in $(321, 4123)$-avoiding permutations.** For a natural
-number $m$, write $S_m(321, 4123)$ for the set of permutations of $\{0, 1, \dots, m-1\}$ that
-avoid both patterns $321$ and $4123$, that is, contain neither of them. Let $n \ge 1$ and let
-$j$ be a position with $j + 1 < n$. Then the number of permutations $\sigma \in S_n(321, 4123)$
-with $\sigma(j) = 0$ equals $(j + 1) \cdot |S_{n-j-1}(321, 4123)|$.
-
-In the source, positions and values start at $1$: with $k = j + 1$, the number of such
-permutations with $\sigma(k) = 1$ is $k \cdot |S_{n-k}(321, 4123)|$ for $1 \le k < n$.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", Proposition 2. -/
-theorem_wanted card_avoid_321_4123_pos_zero (n : ℕ)
-    (hn : 1 ≤ n) (j : Fin n) (hj : j.val + 1 < n) :
-    Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123 ∧
-        σ j = ⟨0, hn⟩} =
-      (j.val + 1) * Nat.card
-        {σ : Equiv.Perm (Fin (n - j.val - 1)) //
-          ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123}
-
 /-- **Smallest entry in the first two positions of $(321, 3412)$-avoiding permutations.** Let
 $n \ge 2$. Among the permutations $\sigma$ of $\{0, 1, \dots, n-1\}$ that avoid both patterns
 $321$ and $3412$, that is, contain neither of them, the number with $\sigma(0) = 0$ and the
@@ -114,11 +100,11 @@ theorem_wanted card_avoid_321_3412_pos_zero_le (n : ℕ)
     (hn : 2 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨0, by omega⟩ = ⟨0, by omega⟩} =
+        σ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
       Nat.fib (2 * n - 3) ∧
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨1, hn⟩ = ⟨0, by omega⟩} =
+        σ ⟨1, hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
       Nat.fib (2 * n - 3)
 
 /-! ### Revisit with the journal text: vincular `2143`,
@@ -175,31 +161,6 @@ theorem isBlockFountainAbove_small (a l : ℕ) (hl : 2 ≤ l) :
     IsBlockFountainAbove a l [] ∧ IsBlockFountainAbove a l [(a, l - 1)] := by
   refine ⟨trivial, ?_, ?_, ?_, trivial⟩ <;> omega
 
-/-- An arc of a set partition of `[n]`: `i < j` lie in one
-block with no element of that block strictly between them.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 4.1 (arc
-diagrams). -/
-def IsPartitionArc {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
-    (i j : Fin n) : Prop :=
-  i < j ∧ ∃ b ∈ P.parts, i ∈ b ∧ j ∈ b ∧ ∀ m ∈ b, ¬ (i < m ∧ m < j)
-
-/-- A set partition of `[n]` is noncrossing and nonnesting:
-it is noncrossing in the sense of the canonical
-`NoncrossingPartition.IsNoncrossing`, and no two arcs
-`(i₁, j₁)`, `(i₂, j₂)` nest, `i₁ < i₂ < j₂ < j₁`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 4.1. -/
-def IsNoncrossingNonnesting {n : ℕ}
-    (P : Finpartition (Finset.univ : Finset (Fin n))) : Prop :=
-  NoncrossingPartition.IsNoncrossing P ∧
-    ∀ i₁ j₁ i₂ j₂ : Fin n, IsPartitionArc P i₁ j₁ → IsPartitionArc P i₂ j₂ →
-      ¬ (i₁ < i₂ ∧ i₂ < j₂ ∧ j₂ < j₁)
-
 /-- The partition into singletons has no arcs, so it is
 noncrossing and nonnesting.
 
@@ -223,28 +184,6 @@ theorem isNoncrossingNonnesting_bot (n : ℕ) :
       (NoncrossingPartition.mem_part_self _ a) c hc) (hab.trans hbc).ne
   · rintro i₁ j₁ - - ⟨hlt, b, hb, hi, hj, -⟩
     exact absurd (key b hb i₁ hi j₁ hj) hlt.ne
-
-/-- A set partition of `[n]` is indecomposable: no set of
-its blocks partitions `[k]` for `1 ≤ k < n`, i.e. for every
-such `k` some block meets both `[k]` and its complement.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 4.1. -/
-def IsIndecomposablePartition {n : ℕ}
-    (P : Finpartition (Finset.univ : Finset (Fin n))) : Prop :=
-  ∀ k : ℕ, 1 ≤ k → k < n →
-    ¬ ∀ b ∈ P.parts, (∀ x ∈ b, x.val < k) ∨ (∀ x ∈ b, k ≤ x.val)
-
-/-- A permutation of `[n]` is indecomposable: it is not a
-direct sum of two nonempty permutations, i.e. it maps no
-initial segment `[k]`, `1 ≤ k < n`, to itself.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 4.1, footnote 2. -/
-def IsIndecomposablePerm {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
-  ∀ k : ℕ, 1 ≤ k → k < n → ¬ ∀ x : Fin n, x.val < k → (σ x).val < k
 
 /-- The identity of `[n]` is indecomposable exactly when
 `n ≤ 1`; here the forward direction for `n = 2`: the
@@ -289,39 +228,8 @@ theorem isDCCPolyomino_singleton : IsDCCPolyomino {((0 : ℤ), (0 : ℤ))} := by
     simp only at h1 h2 ⊢
     ext <;> simp; omega
 
-/-- A Dyck word has height at most `3` when no prefix has
-more than three more `U`s than `D`s (the height-`3` analogue
-of `MetaMathlibExt.IsDyckHeightAtMostTwo`).
 
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 3
-(Dyck paths of height at most `3`). -/
-def IsDyckHeightAtMostThree (p : DyckWord) : Prop :=
-  ∀ i ≤ p.toList.length,
-    (p.toList.take i).count DyckStep.U ≤ (p.toList.take i).count DyckStep.D + 3
 
-/-- The empty Dyck word has height at most `3`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 3. -/
-theorem isDyckHeightAtMostThree_zero : IsDyckHeightAtMostThree 0 := by
-  intro i _
-  rw [(DyckWord.toList_eq_nil (p := 0)).mpr rfl]
-  simp
-
-/-- **Proposition 3**: for every `n`, `Sₙ(321, 4123)` is in
-bijection with the Dyck paths of semilength `n` and height at
-most `3` (Mathlib `DyckWord`s, `IsDyckHeightAtMostThree`).
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 3. -/
-theorem_wanted avoid_321_4123_equiv_dyck_height_le_three (n : ℕ) :
-    Nonempty ({σ : Equiv.Perm (Fin n) //
-        ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123} ≃
-      {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p})
 
 /-- **Proposition 4**: `|Sₙ(321, 2143)| = F_{2n-1}` for the
 vincular pattern `2143`.
@@ -370,19 +278,6 @@ Permutations", INTEGERS 25 (2025), Article A79, Proposition 6. -/
 theorem_wanted blockFountain_equiv_avoid_321_vincular2143 (n : ℕ) (hn : 1 ≤ n) :
     Nonempty ({rows : List (ℕ × ℕ) // IsBlockFountainAbove 0 n rows} ≃
       {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat321 ∧ ¬ HasVincular2143 σ})
-
-/-- **Proposition 9**: the indecomposable, noncrossing,
-nonnesting set partitions of `[n]` are in bijection with the
-indecomposable permutations in `Sₙ(321, 3412)`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 9. -/
-theorem_wanted indecomposable_ncnn_equiv_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty ({P : Finpartition (Finset.univ : Finset (Fin n)) //
-        IsNoncrossingNonnesting P ∧ IsIndecomposablePartition P} ≃
-      {σ : Equiv.Perm (Fin n) //
-        ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧ IsIndecomposablePerm σ})
 
 /-- **Corollary 1**: the noncrossing, nonnesting set
 partitions of `[n]` are in bijection with `Sₙ(321, 3412)`.

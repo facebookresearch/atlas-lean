@@ -12,15 +12,6 @@ In a constant-sum game $s_1 + s_2 \equiv c$ in which $s_1$ has value $v_1$, play
 
 Let $\bar q$ be the average of the column strategies. The regret bound compares the learner's total loss with the best fixed row against $\bar q$, which is $T \min_i \sum_j \bar q(j)M(i,j) \le T v$ by the minimax theorem. The constant-sum statements follow by applying this to each player and using $s_2 = c - s_1$.
 
-## Depends on
-
-- [Von Neumann's minimax theorem](../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
-- [External regret](../../../../GameTheory/not-yet-classified/part-02/regret/external-regret.md)
-
-## Proof depends on
-
-- [Von Neumann's minimax theorem](../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
-
 ## Sources
 
 - Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4.

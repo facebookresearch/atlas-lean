@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.SidonSubsetBoundedRepresentationsErdosProblem7
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #772, https://www.erdosproblems.com/772 (status
-PROVED). UnsolvedMath record UM-30007026 (`EP-772`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007026 (`EP-772`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `1_A ∗ 1_A (m)` counts ordered pairs, as a convolution (`MathlibExt`'s
 `AdditiveCombinatorics.orderedRepresentationCount`). Sidon is `MathlibExt`'s `Set.IsSidon`. Both
@@ -40,23 +40,5 @@ elements is admissible, so that case is vacuous. Compared with the formal-conjec
 `ErdosProblems/772.lean` (equivalent; no code imported).
 -/
 
-/-- Erdős Problem 772, second question: for every `k ≥ 1` some `c > 0` has `H_k(n) > n^{1/2 + c}`
-for all large `n`. -/
-def sidonSubsetPowerGain : Prop :=
-  ∀ k : ℕ, 1 ≤ k → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in Filter.atTop, ∀ A : Finset ℕ, A.card = n →
-    (∀ m, AdditiveCombinatorics.orderedRepresentationCount (A : Set ℕ) m ≤ k) →
-      ∃ S ⊆ A, (S : Set ℕ).IsSidon ∧ (n : ℝ) ^ ((1 : ℝ) / 2 + c) < S.card
-
-/--
-Resolved true: Alon and Erdős proved `H_k(n) ≫_k n^{2/3}`; erdosproblems.com/772 answers both
-questions yes. Source: T. F. Bloom, Erdős Problems, Problem #772, https://www.erdosproblems.com/772
-(status PROVED); resolution: N. Alon and P. Erdős, An application of graph theory to additive number
-theory, European J. Combin. 6 (1985), 201-203, Theorem 1: every B_2^{(k)} sequence of n terms (at
-most k representations of each integer as a sum of two distinct terms) is a union of C_2(k) n^{1/3}
-Sidon (B_2) sequences, so it has a Sidon subsequence of c_4(k) n^{2/3} terms (inequality (4)); a set
-with ‖1_A ∗ 1_A‖_∞ ≤ k is a B_2^{(k)} sequence,
-https://web.math.princeton.edu/~nalon/PDFS/Publications2/An%20application%20of%20graph%20theory%20to%20additive%20number%20theory.pdf.
--/
-public theorem_wanted sidonSubsetPowerGain_holds : sidonSubsetPowerGain
 
 end MathlibExt.NumberTheory.SidonSubsetBoundedRepresentationsErdosProblem772Wanted
