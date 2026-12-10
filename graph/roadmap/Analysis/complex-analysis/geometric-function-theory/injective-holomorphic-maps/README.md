@@ -6,6 +6,7 @@
 - [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
 - [The derivative of the inverse of an injective holomorphic map](has-deriv-at-inv-fun-on.md)
 - [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md)
+- [Extension of a disc automorphism to the closed disc](extension-of-a-disc-automorphism-to-the-closed-disc.md)
 
 ## MDifferentiable
 
