@@ -1,6 +1,6 @@
 # Maximum heterozygosity of an admixed population over the admixture simplex
 
-In the setting of [admixed heterozygosity](admixed-heterozygosity-decomposition-and-lower-bound.md), let $P$ be the $J \times K$ matrix of source allele frequencies, assume $P$ has rank $K$ (no source is a linear combination of the others, so $J \ge K$), and let $A = \mathbf 1\mathbf 1^\top - P^\top P$, so that $H_{\mathrm{adm}}(\gamma) = \gamma^\top A\gamma$ on $\Delta^{K-1}$.
+In the setting of [admixed heterozygosity](admixed-heterozygosity-as-a-quadratic-form.md), let $P$ be the $J \times K$ matrix of source allele frequencies, assume $P$ has rank $K$ (no source is a linear combination of the others, so $J \ge K$), and let $A = \mathbf 1\mathbf 1^\top - P^\top P$, so that $H_{\mathrm{adm}}(\gamma) = \gamma^\top A\gamma$ on $\Delta^{K-1}$.
 
 **Theorem 5.** Suppose $\mathbf 1^\top (P^\top P)^{-1}\mathbf 1 \ne 1$ and that
 
@@ -18,7 +18,8 @@ If $\gamma^* \notin \Delta^{K-1}$, the maximizer lies on the boundary of the sim
 
 ## Depends on
 
-- [Heterozygosity of an admixed population and its lower bound](admixed-heterozygosity-decomposition-and-lower-bound.md)
+- [Admixed heterozygosity as a quadratic form](admixed-heterozygosity-as-a-quadratic-form.md)
+- [Pairwise FST in terms of heterozygosities](pairwise-fst-in-terms-of-heterozygosities.md)
 
 ## Expansion
 

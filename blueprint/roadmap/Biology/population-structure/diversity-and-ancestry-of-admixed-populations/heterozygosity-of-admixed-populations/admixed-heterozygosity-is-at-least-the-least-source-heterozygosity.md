@@ -1,6 +1,6 @@
 # Admixed heterozygosity is at least the smallest source heterozygosity
 
-In the setting of [admixed heterozygosity](admixed-heterozygosity-decomposition-and-lower-bound.md), for arbitrary source vectors $p_1, \dots, p_K \in \Delta^{J-1}$ (the source model of that page is not assumed), let $H_m = \min_k H_k$. For every $\gamma \in \Delta^{K-1}$,
+In the setting of [admixed heterozygosity](admixed-heterozygosity-as-a-quadratic-form.md), for arbitrary source vectors $p_1, \dots, p_K \in \Delta^{J-1}$ (the source model of that page is not assumed), let $H_m = \min_k H_k$. For every $\gamma \in \Delta^{K-1}$,
 
 $$H_{\mathrm{adm}}(\gamma) \ge H_m ,$$
 
@@ -8,7 +8,8 @@ with equality at each vertex of the simplex that puts all weight on a source $k$
 
 ## Depends on
 
-- [Heterozygosity of an admixed population](admixed-heterozygosity-decomposition-and-lower-bound.md)
+- [Admixed heterozygosity as a quadratic form](admixed-heterozygosity-as-a-quadratic-form.md)
+- [Pairwise FST in terms of heterozygosities](pairwise-fst-in-terms-of-heterozygosities.md)
 
 ## Proof depends on
 

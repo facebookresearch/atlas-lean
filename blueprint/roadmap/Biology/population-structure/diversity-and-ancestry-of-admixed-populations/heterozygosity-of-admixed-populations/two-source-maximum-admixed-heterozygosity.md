@@ -1,6 +1,6 @@
 # Maximum admixed heterozygosity for two source populations
 
-Take $K = 2$ sources with distinct allele-frequency vectors $p_1 \ne p_2$, heterozygosities $H_1, H_2$, between-source mismatch probability $C_{12}$, $H_S = (H_1 + H_2)/2$, pooled heterozygosity $H_T = (H_1 + H_2 + 2C_{12})/4$ and pairwise $F_{12}$. With $\gamma_2 = 1 - \gamma_1$, [the admixed heterozygosity](admixed-heterozygosity-decomposition-and-lower-bound.md) is the concave quadratic
+Take $K = 2$ sources with distinct allele-frequency vectors $p_1 \ne p_2$, heterozygosities $H_1, H_2$, between-source mismatch probability $C_{12}$, $H_S = (H_1 + H_2)/2$, pooled heterozygosity $H_T = (H_1 + H_2 + 2C_{12})/4$ and pairwise $F_{12}$. With $\gamma_2 = 1 - \gamma_1$, [the admixed heterozygosity](admixed-heterozygosity-as-a-quadratic-form.md) is the concave quadratic
 
 $$H_{\mathrm{adm}}(\gamma_1) = \gamma_1^2 H_1 + 2\gamma_1(1-\gamma_1)C_{12} + (1-\gamma_1)^2 H_2, \qquad \gamma_1 \in [0,1].$$
 
@@ -29,7 +29,8 @@ Otherwise the optimum is the vertex of the source whose frequency is closer to $
 
 ## Depends on
 
-- [Heterozygosity of an admixed population and its lower bound](admixed-heterozygosity-decomposition-and-lower-bound.md)
+- [Admixed heterozygosity as a quadratic form](admixed-heterozygosity-as-a-quadratic-form.md)
+- [Pairwise FST in terms of heterozygosities](pairwise-fst-in-terms-of-heterozygosities.md)
 - [Maximum heterozygosity of an admixed population over the admixture simplex](maximum-admixed-heterozygosity-over-the-simplex.md)
 
 ## Expansion
