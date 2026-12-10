@@ -50,88 +50,39 @@ private lemma binomial_cross (M a L1 L2 n : ℕ) (hN : L1 + L2 = M + a)
     rw [e1, e2]
     field_simp
 
+/-- Homogenised Bernoulli polynomial: for `t ≠ 0`,
+`∑_{n ≤ M} C(M, n) B_n t^n u^(M - n) = t^M · B_M(u / t)`. -/
+private lemma sum_choose_bernoulli_mul_pow_eq (M : ℕ) {t : ℚ} (ht : t ≠ 0) (u : ℚ) :
+    ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * bernoulli n * t ^ n * u ^ (M - n)
+      = t ^ M * (Polynomial.bernoulli M).eval (u / t) := by
+  unfold Polynomial.bernoulli
+  rw [Polynomial.eval_finsetSum, Finset.mul_sum]
+  simp only [Polynomial.eval_monomial]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hiM : i ≤ M := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+  have hpow : t ^ M = t ^ i * t ^ (M - i) := by
+    rw [← pow_add, Nat.add_sub_cancel' hiM]
+  rw [hpow, div_pow]
+  field_simp
+
 /-- Key Bernoulli identity for odd `M`. -/
 private lemma key_identity (M : ℕ) (hM : Odd M) (t : ℚ) :
     ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * bernoulli n * t ^ n * (t - 1) ^ (M - n)
       = -∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * bernoulli n * t ^ n := by
   by_cases ht : t = 0
   · subst ht
-    have h0mem : 0 ∈ Finset.range (M + 1) :=
-      Finset.mem_range.mpr (Nat.zero_lt_succ M)
-    have hL : ∑ n ∈ Finset.range (M + 1),
-        (M.choose n : ℚ) * bernoulli n * (0 : ℚ) ^ n * ((0 : ℚ) - 1) ^ (M - n)
-        = (-1 : ℚ) ^ M := by
-      rw [Finset.sum_eq_single 0]
-      · simp only [Nat.choose_zero_right, Nat.cast_one, bernoulli_zero, pow_zero,
-          one_mul, mul_one, zero_sub, Nat.sub_zero]
-      · intro b _ hb
-        have hb0 : b ≠ 0 := hb
-        rw [zero_pow hb0]
-        simp only [mul_zero, zero_mul]
-      · intro hcon
-        exact absurd h0mem hcon
-    have hR : ∑ n ∈ Finset.range (M + 1),
-        (M.choose n : ℚ) * bernoulli n * (0 : ℚ) ^ n = 1 := by
-      rw [Finset.sum_eq_single 0]
-      · simp only [Nat.choose_zero_right, Nat.cast_one, bernoulli_zero, pow_zero,
-          mul_one]
-      · intro b _ hb
-        rw [zero_pow hb]
-        simp only [mul_zero]
-      · intro hcon
-        exact absurd h0mem hcon
-    rw [hL, hR, hM.neg_one_pow]
+    simp [Finset.sum_range_succ', hM.neg_one_pow]
   · have ht0 : t ≠ 0 := ht
     have hP : ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * bernoulli n * t ^ n
         = t ^ M * (Polynomial.bernoulli M).eval (1 / t) := by
-      unfold Polynomial.bernoulli
-      rw [Polynomial.eval_finsetSum]
-      simp only [Polynomial.eval_monomial]
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have hiM : i ≤ M := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-      have hpow : t ^ M * (1 / t) ^ (M - i) = t ^ i := by
-        have h1 : i + (M - i) = M := Nat.add_sub_cancel' hiM
-        have h2 : t ^ M = t ^ i * t ^ (M - i) := by
-          conv_lhs => rw [← h1]
-          rw [pow_add]
-        rw [h2]
-        have hne : t ^ (M - i) ≠ 0 := pow_ne_zero _ ht0
-        have h3 : (1 / t) ^ (M - i) = 1 / t ^ (M - i) := by
-          rw [div_pow, one_pow]
-        rw [h3, mul_assoc, mul_one_div_cancel hne, mul_one]
-      calc (M.choose i : ℚ) * bernoulli i * t ^ i
-          = t ^ M * ((bernoulli i * (M.choose i : ℚ)) * (1 / t) ^ (M - i)) := by
-            rw [← hpow]
-            ring
-        _ = t ^ M * ((bernoulli i * (M.choose i : ℚ)) * (1 / t) ^ (M - i)) := rfl
+      simpa only [one_pow, mul_one] using sum_choose_bernoulli_mul_pow_eq M ht0 1
     have hL : ∑ n ∈ Finset.range (M + 1),
         (M.choose n : ℚ) * bernoulli n * t ^ n * (t - 1) ^ (M - n)
         = t ^ M * (Polynomial.bernoulli M).eval (1 - 1 / t) := by
-      unfold Polynomial.bernoulli
-      rw [Polynomial.eval_finsetSum]
-      simp only [Polynomial.eval_monomial]
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have hiM : i ≤ M := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
       have hdiv : (1 : ℚ) - 1 / t = (t - 1) / t := by
         field_simp
-      have hpow2 : t ^ M * (1 - 1 / t) ^ (M - i) = t ^ i * (t - 1) ^ (M - i) := by
-        rw [hdiv, div_pow]
-        have h1 : i + (M - i) = M := Nat.add_sub_cancel' hiM
-        have h2 : t ^ M = t ^ i * t ^ (M - i) := by
-          conv_lhs => rw [← h1]
-          rw [pow_add]
-        rw [h2]
-        have hne : t ^ (M - i) ≠ 0 := pow_ne_zero _ ht0
-        field_simp
-      calc (M.choose i : ℚ) * bernoulli i * t ^ i * (t - 1) ^ (M - i)
-          = (bernoulli i * (M.choose i : ℚ)) * (t ^ i * (t - 1) ^ (M - i)) := by
-            ring
-        _ = (bernoulli i * (M.choose i : ℚ)) * (t ^ M * (1 - 1 / t) ^ (M - i)) := by
-            rw [← hpow2]
-        _ = t ^ M * ((bernoulli i * (M.choose i : ℚ)) * (1 - 1 / t) ^ (M - i)) := by
-            ring
+      rw [hdiv]
+      exact sum_choose_bernoulli_mul_pow_eq M ht0 (t - 1)
     have hsym : (Polynomial.bernoulli M).eval (1 - 1 / t)
         = - (Polynomial.bernoulli M).eval (1 / t) := by
       have h1 := Polynomial.bernoulli_eval_one_sub M (1 / t)
