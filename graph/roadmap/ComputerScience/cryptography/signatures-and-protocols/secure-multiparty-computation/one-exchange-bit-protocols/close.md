@@ -8,4 +8,4 @@ are compared.
 
 ## Sources
 
-- Derived here, as the bit-output case of the indistinguishability of executions in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slide 23.
+- Derived here, as the bit-output case of the indistinguishability of executions in R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slide 23.

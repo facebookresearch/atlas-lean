@@ -11,4 +11,4 @@ sender. The execution law is the probability distribution of the final bit.
 
 ## Sources
 
-- Derived here, as the one-exchange case of the protocol execution of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21.
+- Derived here, as the one-exchange case of the protocol execution of R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21.

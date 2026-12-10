@@ -12,4 +12,4 @@ $\delta$ nor $\varepsilon$ need be monotone.
 
 ## Sources
 
-- Derived here, as the one-exchange case of the quantitative formulation in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slide 24.
+- Derived here, as the one-exchange case of the quantitative formulation in R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slide 24.
