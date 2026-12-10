@@ -27380,6 +27380,7 @@
   "WantedExt/Biology/PartialTreatmentCompetitiveExclusionWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Coexistence of drug-sensitive and resistant strains"},
   "WantedExt/Biology/PartiallySampledTransmissionTreeLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/StatisticalGenetics/BernsteinABOWanted": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
+  "WantedExt/Biology/StatisticalGenetics/BrownCombinationWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/StatisticalGenetics/CaseOnlyInteractionWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/CohenKappaWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/ConditionalLogisticMatchedSetsWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
