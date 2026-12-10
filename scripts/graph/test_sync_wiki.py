@@ -1848,6 +1848,18 @@ def declaration(name: str | None, short: str, title: str, text: str, module=("Ex
                        path=wiki.ROADMAP / "Algebra" / "elsewhere" / f"{short}.md")
 
 
+class SourceClaimsPage(unittest.TestCase):
+    def test_a_page_written_from_a_docstring_keeps_its_remarks(self) -> None:
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.remarks = ["A claim (p. 1)."]
+        text, _ = sync.page_text(target)
+        self.assertEqual(text, "# Old\n\nFirst.\n\n## Remarks\n\nThe source's claims beyond the statement above. "
+                               "A claim (p. 1).\n")
+
+    def test_a_page_without_remarks_is_written_as_before(self) -> None:
+        self.assertEqual(sync.page_text(declaration("Ext.old", "old", "Old", "First."))[0], "# Old\n\nFirst.\n")
+
+
 class UncompiledArticles(unittest.TestCase):
     def test_a_declared_article_without_a_compiled_row_is_reported(self) -> None:
         extracted = {"missing_articles": {"MathlibExt": ["Ext.declared", "Ext.removed"]}, "articles": {}}
@@ -3566,6 +3578,28 @@ class DocstringReport(Vault):
 
     def test_a_docstring_without_sources_keeps_its_digest(self) -> None:
         self.assertEqual(sync.docstring_digest(declaration("Ext.old", "old", "Old", "First.")), sync.digest("First."))
+
+    def test_a_bulleted_sources_list_keeps_its_digest(self) -> None:
+        # The page lists one source per item, but the digest reads the list joined, as earlier baselines have it.
+        parts = wiki.docstring_parts("First.\n\nSources:\n- Book, p. 1.\n- Paper, p. 2.")
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.citations = parts.citations
+        target.digest_citations = None if parts.joined_citations == parts.citations else parts.joined_citations
+        self.assertEqual(target.citations, ["Book, p. 1.", "Paper, p. 2."])
+        self.assertEqual(sync.docstring_digest(target), sync.digest("First.\n\nSource: - Book, p. 1. - Paper, p. 2."))
+
+    def test_a_docstring_without_source_claims_keeps_its_digest(self) -> None:
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.citations = ["Book, p. 1."]
+        self.assertEqual(sync.docstring_digest(target), sync.digest("First.\n\nSource: Book, p. 1."))
+
+    def test_a_source_claims_edit_is_reported(self) -> None:
+        target = declaration("Ext.old", "old", "Old", "First.")
+        target.remarks = ['A claim (p. 1).']
+        self.assertNotEqual(sync.docstring_digest(target), sync.digest("First."))
+        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], [])
+        target.remarks = ['A claim (p. 2).']
+        self.assertEqual(sync.apply_declarations([target], self.index)["changed"], ["Ext.old (Algebra/groups/old.md)"])
 
     def test_a_removed_docstring_is_reported_until_it_returns(self) -> None:
         self.assertEqual(sync.apply_declarations([declaration("Ext.old", "old", "Old", "First.")], self.index)["changed"], [])
