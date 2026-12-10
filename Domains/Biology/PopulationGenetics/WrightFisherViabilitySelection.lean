@@ -65,12 +65,13 @@ open MathlibExt.Biology.PopulationGenetics.Selection (diploidMeanFitness)
 
 namespace Domains.Biology.PopulationGenetics.WrightFisherViabilitySelection
 
-/-- **Viabilities of the three genotypes.** Real numbers `w_AA`, `w_Aa` and `w_aa`, the
-viabilities of the genotypes `AA`, `Aa` and `aa`, with `w_AA > 0`, `w_Aa ≥ 0` and `w_aa > 0`.
+/-- **Viabilities of the three genotypes.** Real numbers $w_{AA}$, $w_{Aa}$ and $w_{aa}$, the
+viabilities of the genotypes $AA$, $Aa$ and $aa$, with $w_{AA} > 0$, $w_{Aa} \ge 0$ and
+$w_{aa} > 0$.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
-Section VII.8, "The Wright-Fisher model with selection", p. 320 (the viabilities `w_AA`, `w_Aa`
-and `w_aa`); the conditions `w_AA > 0` and `w_aa > 0` are added here. -/
+Section VII.8, "The Wright-Fisher model with selection", p. 320 (the viabilities $w_{AA}$,
+$w_{Aa}$ and $w_{aa}$); the conditions $w_{AA} > 0$ and $w_{aa} > 0$ are added here. -/
 structure Viabilities where
   /-- The viability of `AA`. -/
   AA : ℝ
@@ -82,13 +83,14 @@ structure Viabilities where
   Aa_nonneg : 0 ≤ Aa
   aa_pos : 0 < aa
 
-/-- **Trinomial sampling probability.** For natural numbers `N`, `n₁`, `n₂`, `n₃`, viabilities
-`w` and a real number `p`,
+/-- **Trinomial sampling probability.** For natural numbers $N$, $n_1$, $n_2$, $n_3$, viabilities
+$w$ and a real number $p$,
 
-`N! / (n₁! n₂! n₃!) (p² w_AA / w̄)^{n₁} (2p(1 - p) w_Aa / w̄)^{n₂} ((1 - p)² w_aa / w̄)^{n₃}`,
+$$\frac{N!}{n_1!\,n_2!\,n_3!}\Bigl(\frac{p^2 w_{AA}}{\bar w}\Bigr)^{n_1}\Bigl(\frac{2p(1 - p)
+w_{Aa}}{\bar w}\Bigr)^{n_2}\Bigl(\frac{(1 - p)^2 w_{aa}}{\bar w}\Bigr)^{n_3},$$
 
-where `w̄ = diploidMeanFitness ![p, 1 - p] ![![w_AA, w_Aa], ![w_Aa, w_aa]]`, which is
-`p² w_AA + 2p(1 - p) w_Aa + (1 - p)² w_aa`, and `0^0 = 1`.
+where $\bar w$ is `diploidMeanFitness ![p, 1 - p] ![![w.AA, w.Aa], ![w.Aa, w.aa]]`, which is
+$p^2 w_{AA} + 2p(1 - p) w_{Aa} + (1 - p)^2 w_{aa}$, and $0^0 = 1$.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
 Section VII.8, p. 321, (VII-71). -/
@@ -99,14 +101,14 @@ noncomputable def trinomialProb (N : ℕ) (w : Viabilities) (p : ℝ) (n₁ n₂
     ((1 - p) ^ 2 * w.aa / diploidMeanFitness ![p, 1 - p] ![![w.AA, w.Aa], ![w.Aa, w.aa]]) ^ n₃
 
 /-- **Transition probability of the Wright–Fisher chain with viability selection.** For natural
-numbers `N`, `i`, `j` and viabilities `w`, with `p = i / (2N)` (`0` when `N = 0`),
+numbers $N$, $i$, $j$ and viabilities $w$, with $p = i/(2N)$ ($p = 0$ when $N = 0$),
 
-`∑_{k = 0}^{⌊j/2⌋} trinomialProb N w p k (j - 2k) (N - j + k)`,
+$$\sum_{k = 0}^{\lfloor j/2 \rfloor} T(k,\ j - 2k,\ N - j + k),$$
 
-where a term with `N - j + k < 0` is `0`.
+where $T(n_1, n_2, n_3)$ is `trinomialProb N w p n₁ n₂ n₃` and a term with $N - j + k < 0$ is $0$.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
-Section VII.8, p. 321, (VII-72); the value `0` of a term with `N - j + k < 0` is added here. -/
+Section VII.8, p. 321, (VII-72); the value $0$ of a term with $N - j + k < 0$ is added here. -/
 noncomputable def transitionProb (N : ℕ) (w : Viabilities) (i j : ℕ) : ℝ :=
   ∑ k ∈ range (j / 2 + 1),
     if j ≤ N + k then trinomialProb N w ((i : ℝ) / (2 * N)) k (j - 2 * k) (N + k - j) else 0
@@ -222,12 +224,12 @@ private theorem sum_transitionProb (N : ℕ) (w : Viabilities) {i : ℕ} (hi : i
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
   simp only [T, trinomialProb]
 
-/-- **The Wright–Fisher chain with viability selection.** For a natural number `N` and
-viabilities `w`, the stochastic matrix on the states `{0, 1, …, 2N}` whose entry in row `i` and
-column `j` is `transitionProb N w i j`.
+/-- **The Wright–Fisher chain with viability selection.** For a natural number $N$ and
+viabilities $w$, the stochastic matrix on the states $\{0, 1, \dots, 2N\}$ whose entry in row $i$
+and column $j$ is `transitionProb N w i j`.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
-Section VII.8, p. 321, (VII-72) (the transition probabilities `P(j | i)`); that they form a
+Section VII.8, p. 321, (VII-72) (the transition probabilities $P(j \mid i)$); that they form a
 stochastic matrix is derived here. -/
 noncomputable def viabilityWF (N : ℕ) (w : Viabilities) : StochasticMatrix (2 * N) where
   prob i j := transitionProb N w i j
@@ -245,12 +247,12 @@ theorem viabilityWF_prob (N : ℕ) (w : Viabilities) (i j : Fin (2 * N + 1)) :
     (viabilityWF N w).prob i j = transitionProb N w i j :=
   rfl
 
-/-- **The state `0` is absorbing.** In the Wright–Fisher chain with viability selection, the
-entry in row `0` and column `0` is `1`: `P(0 | 0) = 1`.
+/-- **The state $0$ is absorbing.** In the Wright–Fisher chain with viability selection, the
+entry in row $0$ and column $0$ is $1$: $P(0 \mid 0) = 1$.
 
 Source: derived here; J. Felsenstein, *Theoretical Evolutionary Genetics* (version of
-December 2019), Section VII.8, p. 322, gives the corresponding boundary value `u_0 = 0` ("When
-there are no copies of A present, the gene cannot fix"). -/
+December 2019), Section VII.8, p. 322, gives the corresponding boundary value $u_0 = 0$, since
+$A$ can never fix in a population that carries no copy of it. -/
 theorem viabilityWF_prob_zero_zero (N : ℕ) (w : Viabilities) : (viabilityWF N w).prob 0 0 = 1 := by
   have hw := meanFitness_pos w (p := 0) le_rfl zero_le_one
   rw [viabilityWF_prob]
@@ -262,12 +264,12 @@ theorem viabilityWF_prob_zero_zero (N : ℕ) (w : Viabilities) : (viabilityWF N 
   rw [hden]
   simp [w.aa_pos.ne', Nat.factorial_ne_zero]
 
-/-- **The state `2N` is absorbing.** In the Wright–Fisher chain with viability selection, the
-entry in row `2N` and column `2N` is `1`: `P(2N | 2N) = 1`.
+/-- **The state $2N$ is absorbing.** In the Wright–Fisher chain with viability selection, the
+entry in row $2N$ and column $2N$ is $1$: $P(2N \mid 2N) = 1$.
 
 Source: derived here; J. Felsenstein, *Theoretical Evolutionary Genetics* (version of
-December 2019), Section VII.8, p. 322, gives the corresponding boundary value `u_{2N} = 1` ("When
-all genes in the population are A, the gene has already fixed"). -/
+December 2019), Section VII.8, p. 322, gives the corresponding boundary value $u_{2N} = 1$, since
+fixation has occurred as soon as $A$ is the only allele present. -/
 theorem viabilityWF_prob_last_last (N : ℕ) (w : Viabilities) :
     (viabilityWF N w).prob (Fin.last (2 * N)) (Fin.last (2 * N)) = 1 := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -288,12 +290,12 @@ theorem viabilityWF_prob_last_last (N : ℕ) (w : Viabilities) :
     zero_mul, add_zero, one_pow, one_mul, pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one]
   rw [div_self w.AA_pos.ne', one_pow, div_self (by positivity), mul_one]
 
-/-- **Every inner state reaches `2N` in one step.** In the Wright–Fisher chain with viability
-selection, for every state `0 < i < 2N` the entry in row `i` and column `2N` is positive:
-`P(2N | i) > 0`.
+/-- **Every inner state reaches $2N$ in one step.** In the Wright–Fisher chain with viability
+selection, for every state $0 < i < 2N$ the entry in row $i$ and column $2N$ is positive:
+$P(2N \mid i) > 0$.
 
-Source: derived here: only the term with `k = N` of `transitionProb` survives, the trinomial
-probability that all `N` adults are `AA`. -/
+Source: derived here: only the term with $k = N$ of `transitionProb` survives, the trinomial
+probability that all $N$ adults are $AA$. -/
 theorem viabilityWF_prob_last_pos (N : ℕ) (w : Viabilities) {i : Fin (2 * N + 1)}
     (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < 2 * N) :
     0 < (viabilityWF N w).prob i (Fin.last (2 * N)) := by
@@ -313,15 +315,15 @@ theorem viabilityWF_prob_last_pos (N : ℕ) (w : Viabilities) {i : Fin (2 * N + 
   rw [div_self (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero N)), one_mul]
   exact pow_pos (div_pos (mul_pos (pow_pos hp 2) w.AA_pos) hw) N
 
-/-- **Fixation probability.** For a natural number `N`, viabilities `w` and a state
-`i ∈ {0, 1, …, 2N}`, the absorption probability
-`StochasticMatrix.absorptionProb (viabilityWF N w) i (2N)`, the limit as `t → ∞` of the entry in
-row `i` and column `2N` of the `t`-th power of `viabilityWF N w`.
+/-- **Fixation probability.** For a natural number $N$, viabilities $w$ and a state
+$i \in \{0, 1, \dots, 2N\}$, the absorption probability
+`StochasticMatrix.absorptionProb (viabilityWF N w) i (Fin.last (2 * N))`, the limit as
+$t \to \infty$ of the entry in row $i$ and column $2N$ of the $t$-th power of `viabilityWF N w`.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
-Section VII.8, p. 322, "Exact fixation probabilities" (the fixation probabilities `u_i`);
+Section VII.8, p. 322, "Exact fixation probabilities" (the fixation probabilities $u_i$);
 C. M. Grinstead and J. L. Snell, *Introduction to Probability*, 2nd revised edition (1997),
-Section 11.2, Theorem 11.6 (the absorption probabilities `b_ij`). -/
+Section 11.2, Theorem 11.6 (the absorption probabilities $b_{ij}$). -/
 noncomputable def fixationProb (N : ℕ) (w : Viabilities) (i : Fin (2 * N + 1)) : ℝ :=
   (viabilityWF N w).absorptionProb i (Fin.last (2 * N))
 
@@ -332,23 +334,20 @@ private theorem fixationProb_eq_limUnder (N : ℕ) (w : Viabilities) (i : Fin (2
   simp only [fixationProb, StochasticMatrix.absorptionProb, StochasticMatrix.matPow_eq_pow]
 
 /-- **Fixation probabilities of the Wright–Fisher chain with viability selection.** Let
-`N ≥ 1`, let `w` be viabilities with `w_AA > 0`, `w_Aa ≥ 0` and `w_aa > 0`, let `P(j | i)` be the
-transition probabilities of the chain (`viabilityWF`), and let `u_i` be its fixation
-probabilities (`fixationProb`). Then
-
-`u_i = ∑_j P(j | i) u_j` for every state `i`, `u_0 = 0`, `u_{2N} = 1`,
-
-and `u` is the only real vector `x` on `{0, 1, …, 2N}` with `x_0 = 0`, `x_{2N} = 1` and
-`x_i = ∑_j P(j | i) x_j` for `0 < i < 2N`.
+$N \ge 1$, let $w$ be viabilities with $w_{AA} > 0$, $w_{Aa} \ge 0$ and $w_{aa} > 0$, let
+$P(j \mid i)$ be the transition probabilities of the chain (`viabilityWF`), and let $u_i$ be its
+fixation probabilities (`fixationProb`). Then $u_i = \sum_j P(j \mid i)\,u_j$ for every state $i$,
+$u_0 = 0$ and $u_{2N} = 1$, and $u$ is the only real vector $x$ on $\{0, 1, \dots, 2N\}$ with
+$x_0 = 0$, $x_{2N} = 1$ and $x_i = \sum_j P(j \mid i)\,x_j$ for $0 < i < 2N$.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (version of December 2019),
-Section VII.8, p. 322, (VII-73) and the boundary values `u_0 = 0` and `u_{2N} = 1`; the
+Section VII.8, p. 322, (VII-73) and the boundary values $u_0 = 0$ and $u_{2N} = 1$; the
 uniqueness is derived here, from the maximum principle
-`Matrix.limUnder_pow_apply_eq_of_harmonic` with the absorbing states `0` and `2N`, which every
+`Matrix.limUnder_pow_apply_eq_of_harmonic` with the absorbing states $0$ and $2N$, which every
 inner state reaches in one step (`viabilityWF_prob_last_pos`); C. M. Grinstead and J. L. Snell,
 *Introduction to Probability*, 2nd revised edition (1997), Section 11.2, give the same for
-absorbing chains: the absorption probabilities are `(I - Q)⁻¹ R` (Theorem 11.6), and they satisfy
-the first-step equations (Exercise 34). -/
+absorbing chains: the absorption probabilities are $(I - Q)^{-1} R$ (Theorem 11.6), and they
+satisfy the first-step equations (Exercise 34). -/
 theorem fixationProb_spec {N : ℕ} (hN : 0 < N) (w : Viabilities) :
     (∀ i, fixationProb N w i = ∑ j, (viabilityWF N w).prob i j * fixationProb N w j) ∧
       fixationProb N w 0 = 0 ∧ fixationProb N w (Fin.last (2 * N)) = 1 ∧
@@ -399,17 +398,17 @@ theorem fixationProb_spec {N : ℕ} (hN : 0 < N) (w : Viabilities) :
       · exact hx0
       · exact absurd rfl hbz
 
-/-- **Fixation probability along the paths of the chain.** Let `X` be a Markov chain with the
-transition matrix of the Wright–Fisher chain with viability selection
-(`IsFiniteMarkovChain X (viabilityWF N w) ℱ μ`) that starts with `i` copies of `A` almost surely.
-Then the probability that `A` is eventually fixed is the fixation probability:
-`P(∃ t, X t = 2N) = u_i`.
+/-- **Fixation probability along the paths of the chain.** Let $\mu$ be a probability measure and
+let $X$ be a Markov chain under $\mu$ with the transition matrix of the Wright–Fisher chain with
+viability selection (`IsFiniteMarkovChain X (viabilityWF N w) ℱ μ`) that starts with $i$ copies
+of $A$ almost surely. Then the probability that $A$ is eventually fixed is the fixation
+probability $u_i$ (`fixationProb N w i`): $\mu(\exists t,\ X_t = 2N) = u_i$.
 
 Source: derived here, from
 `MathlibExt.Probability.FiniteMarkovChain.IsFiniteMarkovChain.measureReal_exists_eq_absorptionProb`
 and `viabilityWF_prob_last_last`; J. Felsenstein, *Theoretical Evolutionary Genetics* (version of
-December 2019), Section VII.8, p. 322, defines `u_i` as the probability that `A` becomes fixed
-given that the population starts with `i` copies. -/
+December 2019), Section VII.8, p. 322, defines $u_i$ as the probability that $A$ becomes fixed
+given that the population starts with $i$ copies. -/
 theorem measureReal_exists_eq_last {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {N : ℕ} {w : Viabilities} {X : ℕ → Ω → Fin (2 * N + 1)}
     {ℱ : Filtration ℕ m} (hX : IsFiniteMarkovChain X (viabilityWF N w) ℱ μ)
