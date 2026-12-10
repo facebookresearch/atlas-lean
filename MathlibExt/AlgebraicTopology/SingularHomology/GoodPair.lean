@@ -65,8 +65,8 @@ theorem isIso_relativeSingularHomology_map_collapse_of_isGoodPair [UnivLE.{w, u}
       (TopPair.ofSubsetHom q (mapsTo_image q A))) := h
   infer_instance
 
-/-- **The integral relative singular homology of a good pair is that of the quotient
-pair.** Let $(X, A)$ be a good pair and let $q \colon X \to Y$ be a quotient map with
+/-- **Collapsing a good pair preserves integral relative homology.**
+Let $(X, A)$ be a good pair and let $q \colon X \to Y$ be a quotient map with
 $q(x) = q(y)$ exactly when $x = y$ or both $x$ and $y$ lie in $A$, so that $Y$ is the
 quotient space $X/A$ and $q(A)$ is the point $A/A$. Then for every $n \ge 0$ the map
 $q_* \colon H_n(X, A; \mathbb{Z}) \to H_n(Y, q(A); \mathbb{Z})$ induced by $q$ as a map of

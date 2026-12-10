@@ -45,7 +45,10 @@ namespace TopPair
 
 /-- **The map of pairs given by a map sending one subspace into another.** For a continuous
 map $f \colon X \to Y$ and subsets $A \subseteq X$, $B \subseteq Y$ with $f(A) \subseteq B$,
-the map of pairs $(X, A) \to (Y, B)$ given by $f$ and its restriction $A \to B$. -/
+the map of pairs $(X, A) \to (Y, B)$ given by $f$ and its restriction $A \to B$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.1, paragraph after Example 2.18, p. 118. -/
 noncomputable def ofSubsetHom {X Y : TopCat.{w}} (f : X ⟶ Y) {A : Set X} {B : Set Y}
     (h : MapsTo f A B) : TopPair.ofSubset A ⟶ TopPair.ofSubset B :=
   TopPair.ofHom f (TopCat.ofHom ⟨h.restrict f A B, f.hom.continuous.restrict h⟩) (by
@@ -57,21 +60,6 @@ end TopPair
 namespace TopPair.HomologyTheoryData
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
-
-/-- **A homotopy equivalence induces isomorphisms on homology.** Let $E$ be a homotopy
-invariant homology theory and let $f \colon X \to Y$ be a continuous map that is the
-underlying map of a homotopy equivalence. Then for every integer $n$ the induced map
-$f_* \colon E_n(X) \to E_n(Y)$ is an isomorphism. -/
-theorem isIso_absoluteMap_of_homotopyEquiv (E : HomologyTheoryData.{w} C)
-    [E.IsHomotopyInvariant] (n : ℤ) {X Y : TopCat.{w}} (f : X ⟶ Y)
-    (e : ContinuousMap.HomotopyEquiv X Y) (he : e.toFun = f.hom) :
-    IsIso ((E.H n).map f) := by
-  have : f = TopCat.ofHom e.toFun := by
-    ext x
-    rw [he]
-    rfl
-  rw [this]
-  exact (E.absoluteIsoOfHomotopyEquiv e n).isIso_hom
 
 /-- **The homology of a good pair is the homology of the quotient pair.** Let $E$ be a
 homology theory, with values in an abelian category, satisfying exactness, homotopy
@@ -171,12 +159,14 @@ theorem isIso_map_collapse_of_isGoodPair (E : HomologyTheoryData.{w} C) [E.IsExa
               map_zero_left := fun v => hF0 v
               map_one_left := fun v => rfl } }
     have h₁ : IsIso ((E.H n).map (TopPair.Hom.snd a)) :=
-      isIso_absoluteMap_of_homotopyEquiv E n _ eA rfl
+      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of A) (Y := TopCat.of V)
+        eA n).isIso_hom
     have h₂ : IsIso ((E.H n).map (TopPair.Hom.fst a)) := by
       change IsIso ((E.H n).map (𝟙 X))
       infer_instance
     have h₃ : IsIso ((E.H (n - 1)).map (TopPair.Hom.snd a)) :=
-      isIso_absoluteMap_of_homotopyEquiv E (n - 1) _ eA rfl
+      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of A) (Y := TopCat.of V)
+        eA (n - 1)).isIso_hom
     have h₄ : IsIso ((E.H (n - 1)).map (TopPair.Hom.fst a)) := by
       change IsIso ((E.H (n - 1)).map (𝟙 X))
       infer_instance
@@ -218,12 +208,14 @@ theorem isIso_map_collapse_of_isGoodPair (E : HomologyTheoryData.{w} C) [E.IsExa
               map_zero_left := fun y => hG0 y
               map_one_left := fun y => Subtype.ext (hG1 y) } }
     have h₁ : IsIso ((E.H n).map (TopPair.Hom.snd b)) :=
-      isIso_absoluteMap_of_homotopyEquiv E n _ eP rfl
+      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of (q '' A)) (Y := TopCat.of (q '' V))
+        eP n).isIso_hom
     have h₂ : IsIso ((E.H n).map (TopPair.Hom.fst b)) := by
       change IsIso ((E.H n).map (𝟙 Y))
       infer_instance
     have h₃ : IsIso ((E.H (n - 1)).map (TopPair.Hom.snd b)) :=
-      isIso_absoluteMap_of_homotopyEquiv E (n - 1) _ eP rfl
+      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of (q '' A)) (Y := TopCat.of (q '' V))
+        eP (n - 1)).isIso_hom
     have h₄ : IsIso ((E.H (n - 1)).map (TopPair.Hom.fst b)) := by
       change IsIso ((E.H (n - 1)).map (𝟙 Y))
       infer_instance

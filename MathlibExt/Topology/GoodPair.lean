@@ -66,7 +66,11 @@ variable {q : X → Y} {A : Set X}
 omit [TopologicalSpace X] [TopologicalSpace Y] in
 /-- **Saturated sets for a collapse of $A$.** Let $q \colon X \to Y$ identify two points
 exactly when they are equal or both lie in $A$. If a set $O \subseteq X$ contains $A$ or is
-disjoint from $A$, then $q^{-1}(q(O)) = O$. -/
+disjoint from $A$, then $q^{-1}(q(O)) = O$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.22, p. 124, for the collapse application. The general
+statement here is derived for that application. -/
 theorem preimage_image_eq_of_collapse
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) {O : Set X}
     (hO : A ⊆ O ∨ Disjoint O A) : q ⁻¹' (q '' O) = O := by
@@ -81,7 +85,11 @@ theorem preimage_image_eq_of_collapse
 
 /-- **Open saturated sets have open images under a collapse.** Let $q \colon X \to Y$ be a
 quotient map identifying two points exactly when they are equal or both lie in $A$. If an
-open set $O \subseteq X$ contains $A$ or is disjoint from $A$, then $q(O)$ is open in $Y$. -/
+open set $O \subseteq X$ contains $A$ or is disjoint from $A$, then $q(O)$ is open in $Y$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.22, p. 124, for the collapse application. The general
+statement here is derived for that application. -/
 theorem isOpen_image_of_collapse (hq : IsQuotientMap q)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) {O : Set X} (hOo : IsOpen O)
     (hO : A ⊆ O ∨ Disjoint O A) : IsOpen (q '' O) := by
@@ -91,7 +99,11 @@ theorem isOpen_image_of_collapse (hq : IsQuotientMap q)
 /-- **Restricting a collapse to a saturated set.** Let $q \colon X \to Y$ be a quotient map
 identifying two points exactly when they are equal or both lie in a closed set $A$. If a set
 $S \subseteq X$ contains $A$ or is disjoint from $A$, and $T = q(S)$, then the restriction
-$S \to T$ of $q$, with subspace topologies, is a quotient map. -/
+$S \to T$ of $q$, with subspace topologies, is a quotient map.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.22, p. 124, for the collapse application. The general
+statement here is derived for that application. -/
 theorem restrict_of_collapse (hq : IsQuotientMap q)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) (hA : IsClosed A)
     {S : Set X} {T : Set Y} (hS : A ⊆ S ∨ Disjoint S A) (hST : q '' S = T) :
@@ -151,7 +163,11 @@ theorem restrict_of_collapse (hq : IsQuotientMap q)
 /-- **A collapse is a homeomorphism away from the collapsed set.** Let $q \colon X \to Y$ be
 a quotient map identifying two points exactly when they are equal or both lie in a closed
 set $A$. If $S \subseteq X$ is disjoint from $A$ and $T = q(S)$, then the restriction
-$S \to T$ of $q$, with subspace topologies, is a homeomorphism. -/
+$S \to T$ of $q$, with subspace topologies, is a homeomorphism.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.22, p. 124, for the collapse application. The general
+statement here is derived for that application. -/
 theorem isHomeomorph_restrict_of_collapse (hq : IsQuotientMap q)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) (hA : IsClosed A)
     {S : Set X} {T : Set Y} (hS : Disjoint S A) (hST : q '' S = T) :
@@ -164,12 +180,15 @@ theorem isHomeomorph_restrict_of_collapse (hq : IsQuotientMap q)
   · exact Subtype.ext h
   · exact absurd hx (Set.disjoint_left.1 hS x.2)
 
-/-- **A deformation retraction descends to the collapse.** Let $q \colon X \to Y$ be a
-quotient map identifying two points exactly when they are equal or both lie in a closed set
-$A$, let $V \supseteq A$, and let $F \colon V \times [0, 1] \to V$ be a deformation
-retraction of $V$ onto $A$: $F(v, 0) = v$, $F(v, 1) \in A$ and $F(a, t) = a$ for $a \in A$.
-Then there is a homotopy $G \colon q(V) \times [0, 1] \to q(V)$ with
-$G(q(v), t) = q(F(v, t))$ for all $v \in V$ and $t \in [0, 1]$. -/
+/-- **A homotopy fixing the collapsed subspace descends to the quotient.** Let $q:X\to Y$ be a
+quotient map identifying $x,x'$ precisely when $x=x'$ or both belong to a closed subset $A$.
+Let $A\subseteq V\subseteq X$ and let $F:V\times[0,1]\to V$ be continuous with $F(a,t)=a$ for
+all $a\in A$ and $t\in[0,1]$. Then there is a continuous $G:q(V)\times[0,1]\to q(V)$ satisfying
+$G(q(v),t)=q(F(v,t))$ for every $v\in V$ and $t\in[0,1]$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, proof of Proposition 2.22, p. 124, for the collapse application. The general
+statement here is derived for that application. -/
 theorem exists_homotopy_descend_of_collapse (hq : IsQuotientMap q)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) (hA : IsClosed A)
     {V : Set X} (hAV : A ⊆ V) (F : C(V × I, V))

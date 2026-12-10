@@ -34,3 +34,20 @@ example {X Y : TopCat.{0}} (q : X ⟶ Y) (hq : IsQuotientMap q) {A : Set X} (hA 
   refine ⟨asIso (f ≫ s.hom), ?_⟩
   change (f ≫ s.hom) ≫ _ = f
   rw [← hs, Category.assoc, s.hom_inv_id, Category.comp_id]
+
+-- At degree -1 this exercises the integer-graded theorem, including its specified map.
+example {X Y : TopCat.{0}} (q : X ⟶ Y) (hq : IsQuotientMap q) {A : Set X} (hA : IsGoodPair A)
+    (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) :
+    let E := singularHomologyIntData AddCommGrpCat.{0} (AddCommGrpCat.of ℤ)
+    let B : PointedTopCat := Under.mk (TopCat.ofHom (ContinuousMap.const PUnit (q hA.1.choose)))
+    let Q := TopPair.ofSubset (q '' A)
+    let qStar := (E.Hₚ (-1)).map (TopPair.ofSubsetHom q (Set.mapsTo_image q A))
+    ∃ e : (E.Hₚ (-1)).obj (TopPair.ofSubset A) ≅ (E.reducedH (-1)).obj B,
+      e.hom ≫ ((TopPair.HomologyTheoryData.IsExact.reducedToPointedH E (-1)).app B ≫
+        E.toRelative (-1) Q) = qStar := by
+  intro E B Q qStar
+  obtain ⟨_, s, hs, h⟩ := relativeSingularHomologyInt_goodPair_quotient (-1) q hq hA hker
+  have : IsIso (qStar ≫ s.hom) := h
+  refine ⟨asIso (qStar ≫ s.hom), ?_⟩
+  change (qStar ≫ s.hom) ≫ _ = qStar
+  rw [← hs, Category.assoc, s.hom_inv_id, Category.comp_id]
