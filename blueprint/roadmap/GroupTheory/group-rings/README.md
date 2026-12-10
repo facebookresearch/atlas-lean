@@ -21,8 +21,8 @@ Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit 
 - [A characteristic-two group algebra that is not directly finite](characteristic-two-direct-finiteness-counterexample.md)
 - [Failure of direct finiteness with finite presentation and odd torsion](finitely-presented-direct-finiteness-counterexample.md)
 - [Failure of direct finiteness in a prescribed odd characteristic](odd-characteristic-direct-finiteness-counterexample.md)
-- [Support of the complex Hattori–Stallings trace](complex-bass-trace-support.md)
-- [Trace and augmentation rank for torsion-free group rings](torsion-free-bass-trace-rank-and-idempotents.md)
+- [Support of the complex Hattori–Stallings trace, as a statement](complex-bass-trace-support.md)
+- [Trace and augmentation rank for torsion-free group rings, as a statement](torsion-free-bass-trace-rank-and-idempotents.md)
 - [The class sums form a basis of the center of the group algebra](class-sums-form-a-basis-of-the-center-of-the-group-algebra.md)
 
 - [Grouping single-coordinate sums by finite fibers](sum-single-eq-sum-fiber.md)
