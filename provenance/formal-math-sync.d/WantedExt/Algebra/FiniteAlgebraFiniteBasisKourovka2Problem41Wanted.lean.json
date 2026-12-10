@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/FiniteAlgebraFiniteBasisKourovka2Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e92ff6b4485e1d6d673ab0bdfa03b0872a4118b146a7a7f49515128667453ee", "rationale": "Move the definitions that another wanted statement uses, with their names and docstrings, to the proved module MathlibExt/Algebra/QuasigroupTerms.lean and import it here.", "upstream_sha256": "1c66c9c8d25df76397e76fc5a4284e6fc9bfde321e1fa5fcff762c73f757de0a"}
-  ]
-}
