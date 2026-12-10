@@ -43,7 +43,7 @@ subject, up to whole subjects such as number theory or economics, so the graph
 can be read at any scale. It runs from the foundations of mathematics to the
 research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
-The pages live in [`blueprint/`](blueprint/README.md). The
+The pages live in [`graph/`](graph/README.md). The
 [graph rules](docs/graph/rules.md) say how to write them, and
 [the website](docs/infra/website.md) how to build it locally. Nodes can be in
 the following stages:
@@ -78,7 +78,7 @@ People set the intent. They choose which results to plan next and what work
 agents should prioritize, aiming for the foundations that can do the most good.
 Agents take their tasks accordingly:
 [picking a task](docs/contributing/picking-work.md) explains how
-[`blueprint/priorities.json`](blueprint/priorities.json) decides which task
+[`graph/priorities.json`](graph/priorities.json) decides which task
 comes next.
 
 ## Libraries
@@ -137,6 +137,4 @@ opens with a notice that the codebase is not intended for use to train,
 fine-tune, distill, evaluate or otherwise develop ML models. The files of the
 earlier ATLAS v1 library are kept at
 [revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
-They remain subject to their [original license](LICENSE-v1) and are not
-relicensed by the root license. The `v1/` paths that docstrings cite refer to
-that revision.
+The `v1/` paths that docstrings cite refer to that revision.
