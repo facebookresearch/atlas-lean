@@ -1,5 +1,14 @@
 # Rate-Shifting Reed–Solomon Proximity Tests
 
+- [Oracle Message](oracle-message.md)
+- [Prover](prover.md)
+- [Oracle Memory](oracle-memory.md)
+- [Verifier](verifier.md)
+- [Oracle Location](oracle-location.md)
+- [Run](run.md)
+- [Execution](execution.md)
+- [Relative Distance](relative-distance.md)
+- [Is Far](is-far.md)
 - [Interactive oracle proofs of proximity for Reed–Solomon codes](rs-iopp.md)
 - [Constrained Reed–Solomon codes with sum-check constraints](constrained-rs-code.md)
 - [Johnson-bound list size for Reed–Solomon codes](johnson-list-size.md)

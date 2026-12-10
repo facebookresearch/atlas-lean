@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/TakagiDNodeSymmetry.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a459a180e30bd573152de85b0980407599bb38c7b814ccae3fadc27a63a81067", "rationale": "Symmetry of the divide-and-conquer D-node counts (Lemma 18)."}
-  ]
-}

@@ -89,6 +89,12 @@ private lemma hasDerivAt_stieltjesInt (k : ℕ) {x : ℝ} (hx : x ≠ 0) :
   rw [hfun, hval]
   exact hdiv
 
+private lemma continuousOn_stieltjesFun (k : ℕ) {s : Set ℝ} (hs : ∀ x ∈ s, x ≠ 0) :
+    ContinuousOn (chapter7StieltjesFun k) s := by
+  unfold chapter7StieltjesFun
+  refine ContinuousOn.div ?_ continuousOn_id (fun x hx => hs x hx)
+  exact (Real.continuousOn_log.mono (fun x hx => by simpa using hs x hx)).pow k
+
 private lemma integral_stieltjesFun (k : ℕ) {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     ∫ x in a..b, chapter7StieltjesFun k x =
       chapter7StieltjesInt k b - chapter7StieltjesInt k a := by
@@ -106,10 +112,8 @@ private lemma integral_stieltjesFun (k : ℕ) {a b : ℝ} (ha : 1 ≤ a) (hab : 
   have hdeq : ∀ x ∈ Set.uIcc a b,
       deriv (chapter7StieltjesInt k) x = chapter7StieltjesFun k x :=
     fun x hx => (hasDerivAt_stieltjesInt k (hpos x hx)).deriv
-  have hcont : ContinuousOn (chapter7StieltjesFun k) (Set.uIcc a b) := by
-    unfold chapter7StieltjesFun
-    refine ContinuousOn.div ?_ continuousOn_id (fun x hx => hpos x hx)
-    exact (Real.continuousOn_log.mono (fun x hx => by simpa using hpos x hx)).pow k
+  have hcont : ContinuousOn (chapter7StieltjesFun k) (Set.uIcc a b) :=
+    continuousOn_stieltjesFun k hpos
   have hint : IntervalIntegrable (chapter7StieltjesFun k) volume a b :=
     hcont.intervalIntegrable
   have hderiv_int : IntervalIntegrable (deriv (chapter7StieltjesInt k)) volume a b :=
@@ -117,12 +121,6 @@ private lemma integral_stieltjesFun (k : ℕ) {a b : ℝ} (ha : 1 ≤ a) (hab : 
   have hftc := intervalIntegral.integral_deriv_eq_sub hderiv hderiv_int
   rw [← hftc]
   exact intervalIntegral.integral_congr (fun x hx => (hdeq x hx).symm)
-
-private lemma continuousOn_stieltjesFun (k : ℕ) {s : Set ℝ} (hs : ∀ x ∈ s, x ≠ 0) :
-    ContinuousOn (chapter7StieltjesFun k) s := by
-  unfold chapter7StieltjesFun
-  refine ContinuousOn.div ?_ continuousOn_id (fun x hx => hs x hx)
-  exact (Real.continuousOn_log.mono (fun x hx => by simpa using hs x hx)).pow k
 
 private lemma antitoneOn_stieltjesFun (k : ℕ) :
     AntitoneOn (chapter7StieltjesFun k) (Set.Ici (Real.exp (k : ℝ))) := by
@@ -142,31 +140,24 @@ private lemma antitoneOn_stieltjesFun (k : ℕ) :
     intro x hx
     simp only [Set.mem_Ici, Set.mem_Ioi] at hx ⊢
     linarith [hexp1, hx]
-  · refine antitoneOn_of_deriv_nonpos (convex_Ici _) ?_ ?_ ?_
-    · apply continuousOn_stieltjesFun k
-      intro x hx
-      simp only [Set.mem_Ici] at hx
-      exact ne_of_gt (lt_of_lt_of_le (Real.exp_pos _) hx)
-    · rw [interior_Ici]
-      intro x hx
-      simp only [Set.mem_Ioi] at hx
-      have hx0 : x ≠ 0 := ne_of_gt (lt_trans (Real.exp_pos _) hx)
-      unfold chapter7StieltjesFun
-      have hhad := ((Real.hasDerivAt_log hx0).fun_pow k).div (hasDerivAt_id x) hx0
-      exact hhad.differentiableAt.differentiableWithinAt
+  · have hne : ∀ x ∈ Set.Ici (Real.exp (k : ℝ)), x ≠ 0 :=
+      fun x hx => ne_of_gt (lt_of_lt_of_le (Real.exp_pos _) hx)
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici _)
+      (continuousOn_stieltjesFun k hne)
+      (f' := fun x =>
+        ((k : ℝ) * Real.log x ^ (k - 1) * x⁻¹ * x - Real.log x ^ k * 1) / x ^ 2) ?_ ?_
     · intro x hx
+      have hx0 : x ≠ 0 := hne x (interior_subset hx)
+      unfold chapter7StieltjesFun
+      exact (((Real.hasDerivAt_log hx0).fun_pow k).div (hasDerivAt_id x) hx0).hasDerivWithinAt
+    · intro x hx
+      have hx0 : x ≠ 0 := hne x (interior_subset hx)
       rw [interior_Ici] at hx
       simp only [Set.mem_Ioi] at hx
-      have hx0 : x ≠ 0 := ne_of_gt (lt_trans (Real.exp_pos _) hx)
       have hLk : (k : ℝ) < Real.log x := by
         have h := Real.log_lt_log (Real.exp_pos _) hx
         rwa [Real.log_exp] at h
       have hLpos : (0 : ℝ) < Real.log x := lt_trans (Nat.cast_pos.mpr hkpos) hLk
-      have hhad := ((Real.hasDerivAt_log hx0).fun_pow k).div (hasDerivAt_id x) hx0
-      have hde : deriv (chapter7StieltjesFun k) x =
-          (((k : ℝ) * Real.log x ^ (k - 1) * x⁻¹ * x - Real.log x ^ k * 1) / x ^ 2) :=
-        hhad.deriv
-      rw [hde]
       obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkpos.ne'
       simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel, Nat.cast_add,
         Nat.cast_one] at hLk ⊢

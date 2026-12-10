@@ -156,28 +156,18 @@ theorem exists_widthObtainable_one_or_hasPattern {K : ℕ} (hK : 1 ≤ K) {n : �
   obtain ⟨keep, hσ⟩ := exists_keep_of_permDescents_le_one h
   by_cases hinv : ∃ x y : Fin n, keep x = false ∧ keep y = true ∧ x < y
   · obtain ⟨x0, y0, hx0, hy0, hxy⟩ := hinv
-    set l := (Finset.univ.filter fun x => keep x = false).min' ⟨x0, by simp [hx0]⟩ with hldef
-    set r := (Finset.univ.filter fun y => keep y = true).max' ⟨y0, by simp [hy0]⟩ with hrdef
-    have hl : keep l = false := by
-      have := Finset.min'_mem (Finset.univ.filter fun x => keep x = false) ⟨x0, by simp [hx0]⟩
-      rw [← hldef] at this
-      exact (Finset.mem_filter.1 this).2
-    have hr : keep r = true := by
-      have := Finset.max'_mem (Finset.univ.filter fun y => keep y = true) ⟨y0, by simp [hy0]⟩
-      rw [← hrdef] at this
-      exact (Finset.mem_filter.1 this).2
-    have hlx : l ≤ x0 := Finset.min'_le _ _ (by simp [hx0])
-    have hyr : y0 ≤ r := Finset.le_max' _ _ (by simp [hy0])
+    obtain ⟨l, hl : keep l = false, hlmin⟩ := wellFounded_lt.has_min {x | keep x = false} ⟨x0, hx0⟩
+    obtain ⟨r, hr : keep r = true, hrmax⟩ := wellFounded_gt.has_min {y | keep y = true} ⟨y0, hy0⟩
+    have hlx : l ≤ x0 := not_lt.1 (hlmin x0 hx0)
+    have hyr : y0 ≤ r := not_lt.1 (hrmax y0 hy0)
     have hlo : ∀ x : Fin n, (x : ℕ) < l → keep x = true := by
       intro x hx
       by_contra hc
-      have := Finset.min'_le (Finset.univ.filter fun x => keep x = false) x (by simpa using hc)
-      exact absurd (Fin.lt_def.2 hx) (not_lt.2 this)
+      exact hlmin x (by simpa using hc) (Fin.lt_def.2 hx)
     have hhi : ∀ x : Fin n, (r : ℕ) < x → keep x = false := by
       intro x hx
       by_contra hc
-      have := Finset.le_max' (Finset.univ.filter fun y => keep y = true) x (by simpa using hc)
-      exact absurd (Fin.lt_def.2 hx) (not_lt.2 this)
+      exact hrmax x (by simpa using hc) (Fin.lt_def.2 hx)
     have hlr : (l : ℕ) < r := by
       have h1 := Fin.lt_def.1 hxy
       have h2 := Fin.le_def.1 hlx
@@ -215,17 +205,8 @@ theorem exists_widthObtainable_one_or_hasPattern {K : ℕ} (hK : 1 ≤ K) {n : �
       obtain ⟨hd, h0, hK'⟩ := splitPerm_oneDescent_ends_moved hk0 hkK
       refine ⟨splitPerm (K + 1) keep', hd, h0, hK', hasPattern_of_filter_eq_map hf ?_⟩
       rw [hσ, ofFn_splitPerm, splitList, splitList, List.filter_append, List.map_append,
-        List.filter_filter, List.filter_filter]
-      have e1 : (List.finRange n).filter (fun x => decide (x ∈ Set.range f) && keep x) =
-          ((List.finRange n).filter fun x => decide (x ∈ Set.range f)).filter keep := by
-        rw [List.filter_filter]
-        exact List.filter_congr fun x _ => Bool.and_comm _ _
-      have e2 : (List.finRange n).filter (fun x => decide (x ∈ Set.range f) && !keep x) =
-          ((List.finRange n).filter fun x => decide (x ∈ Set.range f)).filter
-            (fun x => !keep x) := by
-        rw [List.filter_filter]
-        exact List.filter_congr fun x _ => Bool.and_comm _ _
-      rw [e1, e2, filter_mem_range_finRange f hf, List.filter_map, List.filter_map]
+        List.filter_comm _ keep, List.filter_comm _ (fun x => !keep x),
+        filter_mem_range_finRange f hf, List.filter_map, List.filter_map]
       rfl
   · left
     refine ⟨0, Nat.zero_le _, ?_⟩

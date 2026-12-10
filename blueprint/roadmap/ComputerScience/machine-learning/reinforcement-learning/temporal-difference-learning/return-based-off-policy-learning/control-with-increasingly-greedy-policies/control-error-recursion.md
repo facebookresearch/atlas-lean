@@ -32,6 +32,7 @@ Hypothesis 3 holds for the pessimistic start $Q_0 = -\frac{R}{1-\gamma}e$ whenev
 - [Q-function Bellman optimality operator](../q-function-bellman-optimality-operator.md)
 - [The optimal action value is the unique fixed point of the Q-function optimality operator](../optimal-action-value-fixed-point.md)
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
+- [State Action Kernel mem](../../../../../not-yet-classified/simulation-lemma-q/state-action-kernel-mem.md)
 
 ## Expansion
 
