@@ -10,18 +10,16 @@ $$\nabla_\theta V^{\pi_\theta}(\mu) = \frac{1}{1-\gamma}\, \mathbb{E}_{s \sim d^
 Without positivity, the same identity holds in the form
 $\frac{1}{1-\gamma} \mathbb{E}_{s \sim d^{\pi_\theta}_\mu} \sum_a \nabla_\theta \pi_\theta(a \mid s)\, Q^{\pi_\theta}(s,a)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Markov decision process](../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Discounted state occupancy of a policy](performance-difference-lemma/occupancy.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Performance difference lemma](performance-difference-lemma/performance-difference.md)
-
-## Related topics
-
-- [Policy gradient theorem for softmax policies](policy-gradients-for-softmax-policies/has-deriv-at-softmax-objective.md)
 
 ## Sources
 
