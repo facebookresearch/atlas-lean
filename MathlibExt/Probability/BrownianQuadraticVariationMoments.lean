@@ -181,7 +181,9 @@ where $T/0 = 0$.
 
 Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
 Kansas, Section 3.1, p. 12, which states $\mathbb E\big(|B_t - B_s|^2\big) = t - s$ for a Brownian
-motion and all $s \le t$, here for $s = Tk/n$ and $t = T(k + 1)/n$; G. F. Lawler, *Stochastic
+motion and all $s \le t$, here for $s = Tk/n$ and $t = T(k + 1)/n$.
+
+Source: G. F. Lawler, *Stochastic
 Calculus: An Introduction with Applications*, author's draft, last revised 15 February 2023, Section
 2.8, p. 63, which states $\mathbb E[Y_j] = 1$ for $Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the
 case $T = 1$; derived here: the statement for pre-Brownian motions. -/
@@ -208,7 +210,9 @@ Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture note
 Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which shows for a Brownian motion and every
 subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that
 $\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ is centered with
-$\mathbb E[\xi_j^2] = 2(t_{j+1} - t_j)^2$, here for $t_j = jT/n$; G. F. Lawler, *Stochastic
+$\mathbb E[\xi_j^2] = 2(t_{j+1} - t_j)^2$, here for $t_j = jT/n$.
+
+Source: G. F. Lawler, *Stochastic
 Calculus: An Introduction with Applications*, author's draft, last revised 15 February 2023, Section
 2.8, p. 63, which states $\operatorname{Var}[Y_j] = 2$ for
 $Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the case $T = 1$; derived here: the statement for
@@ -236,7 +240,9 @@ Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture note
 Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which shows for a Brownian motion and every
 subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that the variables
 $\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ are centered, so that the quadratic sum has
-mean $t$, here for $t_j = jT/n$; G. F. Lawler, *Stochastic Calculus: An Introduction with
+mean $t$, here for $t_j = jT/n$.
+
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with
 Applications*, author's draft, last revised 15 February 2023, Section 2.8, p. 63, which states it
 for $T = 1$; derived here: the statement for pre-Brownian motions and for $T = 0$. -/
 theorem IsPreBrownianReal.integral_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
@@ -262,10 +268,12 @@ Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture note
 Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which shows for a Brownian motion and every
 subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that the variables
 $\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ are independent and centered, with
-$\mathbb E\big[\big(\sum_j \xi_j\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$, here for $t_j = jT/n$; G.
-F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15
-February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived
-here: the statement for pre-Brownian motions and for a degenerate mesh ($T = 0$ or $n = 0$). -/
+$\mathbb E\big[\big(\sum_j \xi_j\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$, here for $t_j = jT/n$.
+
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
+revised 15 February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Q_n] = 2/n$ for
+$T = 1$; derived here: the statement for pre-Brownian motions and for a degenerate mesh ($T = 0$ or
+$n = 0$). -/
 theorem IsPreBrownianReal.variance_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) (n : ℕ) :
     Var[fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] =
@@ -297,7 +305,9 @@ Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture note
 Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which computes
 $\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
 for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, here for
-$t_j = jT/n$; G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's
+$t_j = jT/n$.
+
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's
 draft, last revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Q_n] = 1$ and
 $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived here: the statement for pre-Brownian motions
 and for $T = 0$. -/
@@ -321,12 +331,14 @@ $$\Big\|\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2 - T\Big\|_{L^2} = \sq
 
 an explicit rate for the convergence of these quadratic sums to $T$ in $L^2$.
 
-Source: derived here, from `IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq`, the
-square of this distance, which D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture
-notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 12, computes for a Brownian
-motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, and which G. F. Lawler,
-*Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15 February
-2023, Section 2.8, p. 63, gives as $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$. -/
+Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, University of Kansas lecture
+notes, Section 3.1, proof of Proposition 3.2, p. 12. For Brownian motion on a strictly increasing
+partition, the proof computes the expected squared deviation of the quadratic sum from the horizon.
+
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's version
+of 15 February 2023, Section 2.8, p. 63, for the variance $2/n$ on the unit interval. The norm
+formula for pre-Brownian motion, including $T = 0$, is derived here by taking the square root in
+`IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq`. -/
 theorem IsPreBrownianReal.eLpNorm_sum_sq_increment_uniformMesh_sub (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     eLpNorm (fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 - T) 2 P =
@@ -359,7 +371,9 @@ $$\mathbb E[Q_n] = T, \qquad \operatorname{Var}[Q_n] = \mathbb E\big[(Q_n - T)^2
 Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
 revised 15 February 2023, Section 2.8, p. 63, which states for $T = 1$ that the normalized squared
 increments are independent, each distributed as $Z^2$ for a standard normal $Z$, and that
-$\mathbb E[Q_n] = 1$ and $\operatorname{Var}[Q_n] = 2/n$; D. Nualart, *Malliavin Calculus and Normal
+$\mathbb E[Q_n] = 1$ and $\operatorname{Var}[Q_n] = 2/n$.
+
+Source: D. Nualart, *Malliavin Calculus and Normal
 Approximations*, lecture notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 12,
 which computes
 $\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
