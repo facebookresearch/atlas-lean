@@ -44,10 +44,18 @@ splits; this is not proved here. A set of fewer than two taxa carries no binary 
 and the condition $T|_Y = T'|_Y$ is then taken to hold.
 
 Decisiveness compares binary trees only. In the source, a pattern is decisive for a tree $T$ when
-$T$ is the only phylogenetic $X$-tree, binary or not, that displays $T|_{Y_1}, \dots, T|_{Y_k}$,
-that is, whose own induced subtrees equal or refine them. For a binary tree $T$ the two conditions
-agree, as a tree that is not binary and displays them has two binary refinements that do; this is
-not proved here, as trees that are not binary are not modelled.
+$T|_{Y_1}, \dots, T|_{Y_k}$ define $T$: $X$ is the union of $Y_1, \dots, Y_k$, and $T$ is the only
+phylogenetic $X$-tree, binary or not, that displays them, that is, whose own induced subtrees equal
+or refine them. For a binary tree $T$ on $n \ge 4$ taxa the two conditions agree: a tree that is not
+binary and displays them has two binary refinements that do, and a taxon in no $Y_j$ can be moved
+to another edge of the tree, which gives a second binary tree with the same induced subtrees. For
+two or three taxa they differ: any two binary phylogenetic $X$-trees are then equal, so here every
+pattern, even one with no loci, is decisive for every tree, while the source asks the loci to cover
+$X$. None of this is proved here, as the module compares binary trees only.
+
+The triple condition and Theorem 1 need at least four taxa, which the source does not assume. On
+three taxa any two binary phylogenetic $X$-trees are equal, so the pattern with no loci is decisive
+for all trees, while it covers no triple and $\binom{3}{3} = 1 > 0$.
 
 The necessity of the four-block condition is shown with two trees that have the same splits inside
 the blocks $A$, $B$, $C$, $D$ and the central splits $A \cup B$, $C \cup D$ and $A \cup C$,
@@ -568,8 +576,8 @@ binary phylogenetic $X$-tree $T'$ with $T'|_{Y_j} = T|_{Y_j}$ for every $j$ equa
 
 Source: introduced here, for the decisiveness of a pattern of taxon coverage for a tree of
 Sanderson, McMahon and Steel (2010), Methods, "Definitions", which is defined there as the induced
-subtrees $T|_{Y_1}, \dots, T|_{Y_k}$ defining $T$: $T$ is the only phylogenetic $X$-tree, binary or
-not, that displays them. -/
+subtrees $T|_{Y_1}, \dots, T|_{Y_k}$ defining $T$: $X$ is the union of $Y_1, \dots, Y_k$, and $T$ is
+the only phylogenetic $X$-tree, binary or not, that displays them. -/
 def IsDecisiveFor {k : ℕ} (Y : Fin k → Finset X) (T : UnrootedBinaryTree X) : Prop :=
   ∀ T' : UnrootedBinaryTree X,
     (∀ j, ∀ h : 2 ≤ (Y j).card, (induced T' (Y j) h).Iso (induced T (Y j) h)) → T'.Iso T
@@ -835,8 +843,9 @@ least four taxa and the pattern is decisive for all trees, then every set of thr
 in some $Y_j$.
 
 Source: Sanderson, McMahon and Steel (2010), Methods, "Context 1: Taxon coverage is fixed a priori",
-and Appendix, proof of Theorem 1, which state it citing Humphries (2008), Lemma 6.2.1 (not read);
-the proof, from the four-block condition, is derived here. -/
+and Appendix, proof of Theorem 1, which state it for every number of taxa, citing Humphries (2008),
+Lemma 6.2.1 (not read); the hypothesis that $X$ has at least four taxa corrects it, and the proof,
+from the four-block condition, is derived here. -/
 theorem exists_subset_of_isDecisive (hn : 4 ≤ Fintype.card X) {k : ℕ} {Y : Fin k → Finset X}
     (hY : IsDecisive Y) {t : Finset X} (ht : t.card = 3) : ∃ j, t ⊆ Y j := by
   obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.1 ht
@@ -891,8 +900,8 @@ least four taxa and $x_0$ is a taxon such that every set of four taxa containing
 in some $Y_j$, then the pattern is decisive for all trees.
 
 Source: Sanderson, McMahon and Steel (2010), Methods, "Context 1: Taxon coverage is fixed a priori",
-which states this sufficient condition when $x_0$ is a reference taxon, one in every $Y_j$, citing
-Steel and Sanderson (2010) (not read); the statement without that assumption and the proof are
+which states this sufficient condition, without a citation, when $x_0$ is a reference taxon, one in
+every $Y_j$; the statement without that assumption, for at least four taxa, and the proof are
 derived here. -/
 theorem isDecisive_of_forall_subset (hn : 4 ≤ Fintype.card X) {k : ℕ} {Y : Fin k → Finset X}
     (x₀ : X) (h : ∀ q : Finset X, q.card = 4 → x₀ ∈ q → ∃ j, q ⊆ Y j) : IsDecisive Y := by
@@ -930,10 +939,12 @@ if moreover $n_j \le m$ for every $j$, then $k \binom{m}{3} \ge \binom{n}{3}$; a
 has exactly four taxa, then $4k \ge \binom{n}{3}$.
 
 Source: Sanderson, McMahon and Steel (2010), Methods, "Context 1: Taxon coverage is fixed a priori",
-Theorem 1, with its proof in the Appendix, which states the first two, the second as
-$k \ge \binom{n}{3} / \binom{m}{3}$, and the remark before it that a family of four-taxon sets
-decisive for all trees has size at least cubic in $n$; the third, as the case $m = 4$, and the
-proofs are derived here. -/
+Theorem 1, which states the first two for every number of taxa, as
+$\sum_j n_j(n_j - 1)(n_j - 2) \ge n(n - 1)(n - 2)$ and $k \ge n(n-1)(n-2) / (m(m-1)(m-2))$, with its
+proof in Appendix: Proofs, which counts the sets of three taxa; and Methods, "Definitions", which
+states that a family of sets of four taxa decisive for all trees has size at least cubic in $n$. The
+hypothesis $n \ge 4$, a correction of Theorem 1, the third bound, as the case $m = 4$, and the proof
+of the triple condition behind the count are derived here. -/
 theorem choose_three_le_sum_of_isDecisive (hn : 4 ≤ Fintype.card X) {k : ℕ}
     {Y : Fin k → Finset X} (hY : IsDecisive Y) :
     (Fintype.card X).choose 3 ≤ ∑ j, (Y j).card.choose 3 ∧
