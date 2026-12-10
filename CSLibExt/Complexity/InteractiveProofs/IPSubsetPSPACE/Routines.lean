@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Complexity.InteractiveProofs.IPSubsetPSPACE.RegProg
 public import MathlibExt.Computability.Complexity
+import Mathlib.Tactic.Ring
 
 /-!
 # A library of register-program routines
@@ -46,6 +47,9 @@ theorem Bd.update {s : Regs R} (h : Bd B s) (r : R) {l : List Bool} (hl : l.leng
   by_cases h' : r' = r
   · subst h'; simpa using hl
   · rw [update_of_ne h']; exact h r'
+
+theorem Bd.mono {L : ℕ} {s : Regs R} (h : Bd L s) (hL : L ≤ B) : Bd B s :=
+  fun r => le_trans (h r) hL
 
 theorem Exec.cast {n : ℕ} {c : Cmd R J P} {s s' t : Regs R} (h : Exec body Ret B n c s s')
     (e : s' = t) : Exec body Ret B n c s t := e ▸ h
@@ -1478,5 +1482,164 @@ theorem exec_pushN {n : ℕ} (r : R) (hn : n + 1 ≤ B) : ∀ (c : ℕ) (s : Reg
     have h2 := exec_pushN r hn c _ (by rw [e]; exact h)
     rw [e] at h2
     exact .seq h1 h2
+
+/-- **Horner evaluation in unary.** `hornerC nn acc y z cs` runs, for each coefficient $c$ of
+$cs$ in order, $acc \leftarrow acc \cdot |nn| + c$ on unary registers, with $y$ and $z$ as empty
+scratch registers. -/
+def hornerC (nn acc y z : R) : List ℕ → Cmd R J P
+  | [] => .skip
+  | c :: cs => mulU nn acc y z ;; pushN acc c ;; hornerC nn acc y z cs
+
+theorem exec_horner {n L m : ℕ} {nn acc y z : R} (hna : nn ≠ acc) (hny : nn ≠ y) (hnz : nn ≠ z)
+    (hay : acc ≠ y) (haz : acc ≠ z) (hyz : y ≠ z) (hn : n + 10 ≤ B) (hL : L ≤ B) :
+    ∀ (cs : List ℕ) (v : ℕ) (s : Regs R), s nn = List.replicate m true →
+      s acc = List.replicate v true → s y = [] → s z = [] → Bd L s →
+      (v + cs.sum) * (m + 1) ^ cs.length ≤ L →
+      Exec body Ret B n (hornerC nn acc y z cs) s
+        (update s acc (List.replicate (cs.foldl (fun A a => A * m + a) v) true))
+  | [], v, s, _, hacc, _, _, hs, _ => by
+    simp only [hornerC, List.foldl_nil]
+    rw [← hacc, update_eq_self]
+    exact exec_skip (by omega) (fun r => le_trans (hs r) hL)
+  | c :: cs, v, s, hnn, hacc, hy, hz, hs, hb => by
+    have hP : 1 ≤ (m + 1) ^ cs.length := Nat.one_le_pow _ _ (by omega)
+    have h1 : v * m + c + cs.sum ≤ (v + (c + cs.sum)) * (m + 1) := by
+      rw [Nat.mul_succ, Nat.add_mul, Nat.add_mul]; omega
+    have h2 : (v * m + c + cs.sum) * (m + 1) ^ cs.length ≤ L := by
+      refine le_trans (Nat.mul_le_mul_right _ h1) (le_trans (le_of_eq ?_) hb)
+      simp only [List.sum_cons, List.length_cons, pow_succ]; ring
+    have h3 : v * m + c ≤ L := by
+      have := Nat.le_mul_of_pos_right (v * m + c + cs.sum) hP; omega
+    have hm1 := exec_mulU (body := body) (Ret := Ret) (B := B) (n := n + 1) (L := L) (k := m)
+      hna hny hnz hay haz hyz hnn (by rw [hacc]; intro x hx; exact (List.mem_replicate.1 hx).2)
+      hy hz (by omega) hL hs (by rw [hacc, List.length_replicate]; omega)
+    rw [hacc, List.length_replicate] at hm1
+    set s₁ := update s acc (List.replicate (v * m) true) with hs₁
+    have hp := exec_pushN (body := body) (Ret := Ret) (B := B) (n := n + 1) acc (by omega) c s₁
+      (fun r => by
+        by_cases hr : r = acc
+        · rw [hr, update_self, hs₁, update_self]; simp; omega
+        · rw [update_of_ne hr, hs₁, update_of_ne hr]; exact le_trans (hs r) hL)
+    have e : update s₁ acc (List.replicate c true ++ s₁ acc) =
+        update s acc (List.replicate (v * m + c) true) := by
+      rw [hs₁, update_self, update_idem, ← List.replicate_add, Nat.add_comm c]
+    rw [e] at hp
+    have ih := exec_horner hna hny hnz hay haz hyz hn hL cs (v * m + c)
+      (update s acc (List.replicate (v * m + c) true)) (by rw [update_of_ne hna, hnn])
+      (update_self _ _ _) (by rw [update_of_ne (Ne.symm hay), hy])
+      (by rw [update_of_ne (Ne.symm haz), hz]) (hs.update acc (by simpa using h3)) h2
+    rw [update_idem] at ih
+    exact .seq hm1 (.seq hp ih)
+
+/-- **Pushing a reversed encoded block.** `pushEnc a w y` pushes onto $w$ the reverse of the
+self-delimiting form of the encoding of $a$, with $y$ as an empty scratch register:
+$w \leftarrow \mathrm{rev}(\mathrm{delimit}(\mathrm{encL}(a))) \mathbin{+\!\!+} w$. -/
+def pushEnc (a w y : R) : Cmd R J P :=
+  .whl a true true (popPush a [(w, some true), (w, some true), (w, some true), (w, none),
+    (w, some true), (w, some false), (y, none)]) ;; .push w false ;; mv y a
+
+theorem exec_pushEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a ≠ y) (hwy : w ≠ y)
+    (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update s w ((delimit (encL (s a))).reverse ++ s w))) :
+    Exec body Ret B n (pushEnc a w y) s
+      (update s w ((delimit (encL (s a))).reverse ++ s w)) := by
+  have hwlen : ((delimit (encL (s a))).reverse ++ s w).length ≤ B := by
+    have := hs' w; rwa [update_self] at this
+  have e1 : ppl a [(w, some true), (w, some true), (w, some true), (w, none), (w, some true),
+      (w, some false), (y, none)] (s a) s =
+      update (update (update s a []) w (((s a).flatMap fun c =>
+        [true, true, true, c, true, false]).reverse ++ s w)) y (s a).reverse := by
+    funext r
+    by_cases hr : r = a
+    · subst hr; simp [ppl, update_of_ne hay, update_of_ne haw]
+    · by_cases hr' : r = w
+      · rw [hr']
+        simp [ppl, Ne.symm haw, pushedOn_cons_self, pushedOn_cons_ne (Ne.symm hwy), pushedOn_nil',
+          update_of_ne hwy]
+      · by_cases hr'' : r = y
+        · rw [hr'']
+          simp [ppl, Ne.symm hay, pushedOn_cons_self, pushedOn_cons_ne hwy, pushedOn_nil', hy,
+            flatMap_single]
+        · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr'), pushedOn_cons_ne (Ne.symm hr''),
+            pushedOn_nil', flatMap_nil_fun]
+  have hlenw : (((s a).flatMap fun c => [true, true, true, c, true, false]).reverse ++
+      s w).length + 1 ≤ B := by
+    rw [delimit_encL] at hwlen; simp at hwlen ⊢; omega
+  have hb₁ : Bd B (update (update (update s a []) w (((s a).flatMap fun c =>
+      [true, true, true, c, true, false]).reverse ++ s w)) y (s a).reverse) :=
+    ((hs.update a (by simp)).update w (by omega)).update y (by simpa using hs a)
+  have h1 := exec_ppLoop (body := body) (Ret := Ret) (B := B) (n := n + 1) (a := a)
+    (ps := [(w, some true), (w, some true), (w, some true), (w, none), (w, some true),
+      (w, some false), (y, none)]) (by simp [Ne.symm haw, Ne.symm hay]) (by omega) (s a) s rfl hs
+    (by rw [e1]; exact hb₁)
+  rw [e1] at h1
+  set s₁ := update (update (update s a []) w (((s a).flatMap fun c =>
+    [true, true, true, c, true, false]).reverse ++ s w)) y (s a).reverse with hs₁
+  have hs₁w : s₁ w = ((s a).flatMap fun c => [true, true, true, c, true, false]).reverse ++ s w :=
+    by rw [hs₁, update_of_ne hwy, update_self]
+  have hb₂ : Bd B (update s₁ w (false :: s₁ w)) := hb₁.update w (by rw [hs₁w]; simpa using hlenw)
+  have h2 := exec_push (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s₁) w false
+    (by omega) hb₂
+  have e3 : update (update (update s₁ w (false :: s₁ w)) y [])
+      a ((update s₁ w (false :: s₁ w) y).reverse ++ update s₁ w (false :: s₁ w) a) =
+      update s w ((delimit (encL (s a))).reverse ++ s w) := by
+    rw [hs₁, delimit_encL]
+    simp only [update_self, update_of_ne hwy, update_of_ne (Ne.symm hwy), update_of_ne hay,
+      update_of_ne haw, List.reverse_reverse, List.append_nil, List.reverse_append,
+      List.reverse_singleton, List.cons_append]
+    regs_eq
+  have h3 := exec_mv (body := body) (Ret := Ret) (B := B) (n := n) (s := update s₁ w (false :: s₁ w))
+    (Ne.symm hay) (by omega) hb₂ (by rw [e3]; exact hs')
+  rw [e3] at h3
+  exact .seq h1 (.seq h2 h3)
+
+/-- **Moving blocks.** `moveBlocks t t2 e y` moves the self-delimiting blocks of $t$ one by one
+onto $t_2$, with $e$ and $y$ as empty scratch registers: if $t$ holds the blocks of $es$ then
+$t \leftarrow []$ and $t_2$ receives the blocks of $\mathrm{rev}(es)$ in front. -/
+def moveBlocks (t t2 e y : R) : Cmd R J P := .whl t true true (popBlk t e y ;; pushBlk e t2 y)
+
+theorem exec_moveBlocks {n L : ℕ} {t t2 e y : R} (ht2 : t ≠ t2) (hte : t ≠ e) (hty : t ≠ y)
+    (h2e : t2 ≠ e) (h2y : t2 ≠ y) (hey : e ≠ y) (hn : n + 8 ≤ B) (hL : L + 2 ≤ B) :
+    ∀ (es : List (List Bool)) (s : Regs R), s t = (es.map delimit).flatten → s e = [] →
+      s y = [] → Bd L s → (s t).length + (s t2).length ≤ L →
+      Exec body Ret B n (moveBlocks t t2 e y) s
+        (update (update s t []) t2 ((es.reverse.map delimit).flatten ++ s t2))
+  | [], s, hs, _, _, hb, _ => by
+    refine (Exec.whlF (by rw [hs]; rfl) ⟨by omega, fun r => le_trans (hb r) (by omega)⟩).cast ?_
+    simp only [List.reverse_nil, List.map_nil, List.flatten_nil, List.nil_append] at hs ⊢
+    rw [← hs, update_eq_self, update_eq_self]
+  | es0 :: es, s, hs, he, hy, hb, hlen => by
+    have hs' : s t = delimit es0 ++ (es.map delimit).flatten := by simpa using hs
+    have hd0 : es0.length ≤ (delimit es0).length := by simp; omega
+    have hlen0 : (delimit es0).length + ((es.map delimit).flatten).length + (s t2).length ≤ L := by
+      rw [hs'] at hlen; simpa using hlen
+    set s₁ := update (update s t ((es.map delimit).flatten)) e es0 with hs₁
+    have hb₁ : Bd L s₁ := (hb.update t (by omega)).update e (by omega)
+    have hp := exec_popBlk (body := body) (Ret := Ret) (B := B) (n := n + 2) (L := L) hte hty hey
+      hs' hy (by omega) hL hb (by rw [he, List.append_nil]; exact hb₁)
+    rw [he, List.append_nil] at hp
+    have hs₁e : s₁ e = es0 := by rw [hs₁, update_self]
+    have hs₁t2 : s₁ t2 = s t2 := by rw [hs₁, update_of_ne h2e, update_of_ne (Ne.symm ht2)]
+    have hs₁y : s₁ y = [] := by
+      rw [hs₁, update_of_ne (Ne.symm hey), update_of_ne (Ne.symm hty), hy]
+    set s₂ := update (update s₁ e []) t2 (delimit (s₁ e) ++ s₁ t2) with hs₂
+    have hb₂ : Bd L s₂ := (hb₁.update e (by simp)).update t2
+      (by rw [hs₁e, hs₁t2, List.length_append]; omega)
+    have hpb := exec_pushBlk (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s₁)
+      (Ne.symm h2e) hey h2y hs₁y (by omega) (hb₁.mono (by omega)) (hb₂.mono (by omega))
+    have hs₂t : s₂ t = (es.map delimit).flatten := by
+      rw [hs₂, update_of_ne ht2, update_of_ne hte, hs₁, update_of_ne hte, update_self]
+    have hs₂t2 : s₂ t2 = delimit es0 ++ s t2 := by rw [hs₂, update_self, hs₁e, hs₁t2]
+    have ih := exec_moveBlocks ht2 hte hty h2e h2y hey hn hL es s₂ hs₂t
+      (by rw [hs₂, update_of_ne (Ne.symm h2e), update_self])
+      (by rw [hs₂, update_of_ne (Ne.symm h2y), update_of_ne (Ne.symm hey), hs₁y])
+      hb₂
+      (by rw [hs₂t, hs₂t2, List.length_append]; omega)
+    refine .whlT (by rw [hs']; cases es0 <;> rfl) (.seq hp hpb) (ih.cast ?_)
+    rw [hs₂, hs₁e, hs₁t2, hs₁]
+    simp only [update_self, 
+      List.reverse_cons, List.map_append, List.map_cons, List.map_nil, List.flatten_append,
+      List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
+    regs_eq
 
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
