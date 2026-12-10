@@ -1,0 +1,48 @@
+# Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters
+
+Let $N \ge 1$, let $G = \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$, and let $\chi \colon G \to \mathbb{C}^*$ be a linear representation of
+degree $1$, continuous for the discrete topology of $\mathbb{C}$, unramified at every prime $p \nmid N$. Then there are an
+integer $M \ge 1$ whose prime factors divide $N$ and a Dirichlet character $\psi$ mod $M$ such that $\chi = \psi \circ \kappa_M$,
+with $\kappa_M \colon G \to (\mathbb{Z}/M\mathbb{Z})^*$ as on
+[Dirichlet characters as characters of Gal(Q̄/Q)](../../../cyclotomic-character/dirichlet-character-comp-kappa.md);
+in particular
+
+$$F_{\chi,p} = \chi(\mathrm{Frob}_p) = \psi(p) \qquad \text{for every prime } p \nmid N,$$
+
+with the character of $G$ in the middle and the Dirichlet character on the right.
+
+This is the identification Deligne and Serre make in §8.7, where the two characters of a reducible representation
+"correspondraient à des caractères $\chi_1$ et $\chi_2$, non ramifiés en dehors de N"; in Remarque 4.4 they attribute it to
+class field theory.
+
+## Depends on
+
+- [Dirichlet characters as characters of Gal(Q̄/Q)](../../../cyclotomic-character/dirichlet-character-comp-kappa.md), for $\kappa_M$ and the values at the Frobenius substitutions
+
+## Proof depends on
+
+- [Characters of Gal(Q̄/Q) with open kernel come from Dirichlet characters](../../../galois-characters-of-dirichlet-characters/characters-with-open-kernel-come-from-dirichlet-characters.md), for a Dirichlet character $\psi'$ mod some $m \ge 1$ with $\chi = \psi' \circ \kappa_m$
+- [The Galois group of a cyclotomic field over Q](../../../../cyclotomic-fields/galois-group-of-a-cyclotomic-field.md), for $\operatorname{Gal}(\mathbb{Q}(\mu_m)/\mathbb{Q}) \cong (\mathbb{Z}/m\mathbb{Z})^*$
+- [Inertia groups of a cyclotomic field over Q](../../../../cyclotomic-fields/ramification-and-inertia-in-cyclotomic-fields/inertia-groups-of-cyclotomic-fields.md), for the inertia groups of $\mathbb{Q}(\mu_m)$ at the primes $p \mid m$ with $p \nmid N$
+- [Exists is Maximal inertia eq map restrict Normal Hom](../../../../../../RingTheory/valuation-rings/inertia-and-places-above-a-prime/inertia-and-the-cyclotomic-character/exists-is-maximal-inertia-eq-map-restric.md), for the image in $\operatorname{Gal}(\mathbb{Q}(\mu_m)/\mathbb{Q})$ of the inertia subgroup of a valuation subring of $\overline{\mathbb{Q}}$ lying over $p$
+
+## Expansion
+
+This node is still to be broken down. Beside the pages linked above, a good expansion states and links:
+
+- the inertia subgroup in $G$ of a valuation subring $A$ of $\overline{\mathbb{Q}}$ lying over a prime $p$ is contained in the
+  inertia group of its centre $\{x \in \overline{\mathbb{Z}} : v_A(x) < 1\}$, a maximal ideal of the integral closure
+  $\overline{\mathbb{Z}}$ of $\mathbb{Z}$ in $\overline{\mathbb{Q}}$ lying over $p$, so that a character unramified at $p$ in the
+  sense of [Dirichlet characters as characters of Gal(Q̄/Q)](../../../cyclotomic-character/dirichlet-character-comp-kappa.md)
+  is trivial on the inertia subgroup of $A$ that
+  [Exists is Maximal inertia eq map restrict Normal Hom](../../../../../../RingTheory/valuation-rings/inertia-and-places-above-a-prime/inertia-and-the-cyclotomic-character/exists-is-maximal-inertia-eq-map-restric.md)
+  restricts. None of the sources below states this step.
+
+## Sources
+
+- P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
+  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.7, p. 526 ("celles-ci correspondraient à des
+  caractères $\chi_1$ et $\chi_2$, non ramifiés en dehors de N"); Remarque 4.4, p. 514 ("par la théorie du corps de
+  classes").
+- J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
+  Theorem I.4.16, p. 49 ("Every abelian extension of Q is contained in a cyclotomic extension").
