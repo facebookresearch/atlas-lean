@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/Ropelength.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d90ed451d64d578a02bc66ffd6f8cd0fa0a33177f2aa9fd46bb0551f6ffe4fc3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proof refactor — share circumradiusENN case split in Ropelength invariance (quality pass); no statement or docstring changes.", "upstream_sha256": "957d08b767deb699405c4d9e69111990b3970616bfcaf03343e7373879764769"}
+  ]
+}
