@@ -10,7 +10,9 @@ $$
 
 ## Depends on
 
-- [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
+- [Banach G-module](banach-g-module.md)
+- [Coefficient G-module](coefficient-g-module.md)
+- [Semi-separable coefficient G-module](semi-separable-coefficient-g-module.md)
 - [Continuous bounded cohomology of a locally compact group](continuous-bounded-cohomology-of-locally-compact-groups.md)
 
 ## Proof depends on

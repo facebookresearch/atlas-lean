@@ -2,7 +2,9 @@
 
 Functorial and continuous bounded cohomology of locally compact groups, Banach and coefficient group modules, Burger-Monod strong resolutions by Zimmer-amenable spaces, Poisson-Furstenberg and parabolic boundaries, double ergodicity, vanishing for products and higher-rank semisimple groups, and superrigidity applications.
 
-- [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
+- [Banach G-module](banach-g-module.md)
+- [Coefficient G-module](coefficient-g-module.md)
+- [Semi-separable coefficient G-module](semi-separable-coefficient-g-module.md)
 - [Continuous bounded cohomology of a locally compact group](continuous-bounded-cohomology-of-locally-compact-groups.md)
 - [Relatively injective Banach G-module and strong resolution](relatively-injective-banach-g-module-and-strong-resolution.md)
 - [Fundamental lemma of homological algebra for continuous bounded cohomology](fundamental-lemma-of-continuous-bounded-cohomology.md)
