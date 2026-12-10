@@ -65,8 +65,11 @@ private theorem answer_single (x q : List Bool) (b : Bool) : answer (x, [(q, b)]
 /-- **One query suffices for a polynomial-time many-one reduction.** If $L$ reduces many-one to
 $K$ in polynomial time, a polynomial-time procedure computes one query of polynomially bounded
 length. Its polynomial-time decision function returns the oracle's bit unchanged, and the
-result decides $L$. This is the single-query simulation of the reductions in Arora and Barak,
-Chapter 2, Definition 2.7 and Exercise 12 (2007 web draft). -/
+result decides $L$.
+
+Source: Arora and Barak, *Computational Complexity: A Modern Approach*, January 2007 web version,
+Chapter 2, Definition 2.7 (many-one reduction) and Exercise 12 (Cook reduction).
+The one-query statement is proved here. -/
 theorem PolyManyOneRed.exists_oneQuery {L K : DecisionProblem} (h : PolyManyOneRed L K) :
     ∃ (f : List Bool → List Bool) (q : Polynomial ℕ)
         (final : List Bool × List (List Bool × Bool) → Bool),
@@ -82,7 +85,9 @@ theorem PolyManyOneRed.exists_oneQuery {L K : DecisionProblem} (h : PolyManyOneR
 /-- **Many-one reduction implies Cook reduction.** Every polynomial-time many-one reduction of
 binary languages is a polynomial-time Turing reduction.
 
-Source: Arora and Barak, Chapter 2, Definition 2.7 and Exercise 12 (2007 web draft). -/
+Source: Arora and Barak, *Computational Complexity: A Modern Approach*, January 2007 web version,
+Chapter 2, Definition 2.7 (many-one reduction) and Exercise 12 (Cook reduction).
+The implication is proved here. -/
 theorem PolyManyOneRed.polyTuringRed {L K : DecisionProblem} (h : PolyManyOneRed L K) :
     PolyTuringRed L K := by
   obtain ⟨f, q, final, hf, hg, _, hrun⟩ := h.exists_oneQuery
