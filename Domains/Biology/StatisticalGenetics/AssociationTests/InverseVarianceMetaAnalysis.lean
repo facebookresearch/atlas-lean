@@ -21,11 +21,14 @@ is $V = (\sum_i v_i^{-1})^{-1}$, and tests association with the statistic $T = \
 Heterogeneity between the studies is measured by Cochran's statistic
 $Q = \sum_i v_i^{-1} (X_i - \hat\beta)^2$ and the index $I^2 = \max(0, (Q - (k - 1))/Q)$.
 
+## Main definitions
+
+- `heterogeneityIndex`: the heterogeneity index $I^2$.
+
 ## Main results
 
 - `hasLaw_ivwStat`: for independent Gaussian estimates with known variances and true effect
   $0$, the statistic $T$ has the chi-square law with one degree of freedom.
-- `heterogeneityIndex`: the heterogeneity index $I^2$.
 
 ## Notes
 
@@ -37,7 +40,8 @@ $\sum_i v_i^{-1} X_i / (\sum_i v_i^{-1})^{1/2}$, which is standard normal for th
 law with one degree of freedom (`ProbabilityTheory.gaussianReal_map_sq`).
 
 The index takes the value $0$ when $Q = 0$, by the convention $x / 0 = 0$. The source defines
-$I^2 = (Q - (k - 1))/Q$, without the truncation at $0$.
+$I^2 = (Q - (k - 1))/Q$, without the truncation at $0$; the truncation is that of Higgins,
+Thompson, Deeks and Altman (2003).
 
 Not stated here: that $T$ is approximately chi-square when the variances are estimated, that it
 is the meta-analysis association test, and the reading of $I^2$ as the share of the variability
@@ -48,6 +52,12 @@ of the estimates due to heterogeneity between studies.
 - R. Mägi and A. P. Morris, "GWAMA: software for genome-wide association meta-analysis", BMC
   Bioinformatics 11 (2010), 288, doi:10.1186/1471-2105-11-288: Implementation, "Fixed-effects
   meta-analysis" and "Testing for heterogeneity between studies".
+- J. P. T. Higgins, S. G. Thompson, J. J. Deeks and D. G. Altman, "Measuring inconsistency in
+  meta-analyses", BMJ 327(7414) (2003), 557–560, doi:10.1136/bmj.327.7414.557: "Quantifying
+  heterogeneity: a better approach".
+- T. B. Huedo-Medina, J. Sánchez-Meca, F. Marín-Martínez and J. Botella, "Assessing heterogeneity
+  in meta-analysis: Q statistic or $I^2$ index?", Psychological Methods 11(2) (2006), 193–206,
+  doi:10.1037/1082-989X.11.2.193 (not read).
 - J. P. T. Higgins and S. G. Thompson, "Quantifying heterogeneity in a meta-analysis",
   Statistics in Medicine 21(11) (2002), 1539–1558, doi:10.1002/sim.1186 (not read).
 -/
@@ -107,8 +117,10 @@ heterogeneity index is $I^2 = \max\big(0, (Q - (k - 1))/Q\big)$, the quotient be
 when $Q = 0$, so that then $I^2 = 0$.
 
 Source: Mägi and Morris (2010), Implementation, "Testing for heterogeneity between studies",
-which defines $Q$ and $I^2 = (Q - (k - 1))/Q$, crediting the index to Higgins and Thompson (2002)
-and Higgins et al. (2003); the truncation at $0$ and the value at $Q = 0$ are introduced here. -/
+which defines $Q$ and $I^2 = (Q - (k - 1))/Q$, citing Huedo-Medina et al. (2006) and Higgins and
+Thompson (2002) for it. The truncation at $0$ is that of Higgins, Thompson, Deeks and Altman
+(2003), "Quantifying heterogeneity: a better approach", where $I^2$ is a percentage and "negative
+values of $I^2$ are put equal to zero"; the value at $Q = 0$ is introduced here. -/
 noncomputable def heterogeneityIndex {k : ℕ} (v X : Fin k → ℝ) : ℝ :=
   max 0 ((cochranQ v X - ((k : ℝ) - 1)) / cochranQ v X)
 
