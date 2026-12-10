@@ -59,7 +59,7 @@ noncomputable def mono (y : S → ℕ) : MvPolynomial S ℚ :=
 noncomputable def idealM (N : ReactionNetwork S ρ) : Ideal (MvPolynomial S ℚ) :=
   Ideal.span (mono '' N.complexes)
 
-/-- `J_G = ⟨c^{prod r} - c^{src r}⟩`. -/
+/-- **Ideal J.** $J_G = \langle c^{\mathrm{prod}\,r} - c^{\mathrm{src}\,r} \rangle$. -/
 noncomputable def idealJ (N : ReactionNetwork S ρ) : Ideal (MvPolynomial S ℚ) :=
   Ideal.span (Set.range fun r => mono (N.prod r) - mono (N.src r))
 
