@@ -147,8 +147,8 @@ dependence", *Journal of Economic Theory* 137(1):49–78, 2007,
 https://doi.org/10.1016/j.jet.2006.03.015 (the publisher's typeset accepted article, marked
 "article in press"), Section 2: wages (1) and (2) with footnote 5, preferences (3), the net
 benefit and the thresholds, (4), Definition 1, (A1), Definition 2 and the flows $u$ and $d$. The
-intensive form of the production function and the limits for the end-point values are introduced
-here. -/
+intensive form of the production function, the limits for the end-point values and the requirement
+$\underline\lambda < \bar\lambda$ are introduced here. -/
 structure TwoOccupationEconomy where
   /-- The intensive form `g λ = H (1 - λ, λ)` of the production function. -/
   output : ℝ → ℝ
@@ -813,12 +813,12 @@ skill ratio given $\lambda$ is below $\bar\lambda$, the skill ratio at which the
 products agree. If the law of education costs has no mass points, the competitive equilibrium skill
 ratio given $\lambda$ is unique.
 
-Source: D. Mookherjee and S. Napel, "Intergenerational mobility and macroeconomic history
-dependence", *Journal of Economic Theory* 137(1):49–78, 2007,
+Source: derived here, for Lemma 1 of D. Mookherjee and S. Napel, "Intergenerational mobility and
+macroeconomic history dependence", *Journal of Economic Theory* 137(1):49–78, 2007,
 https://doi.org/10.1016/j.jet.2006.03.015 (the publisher's typeset accepted article, marked
-"article in press"), Section 2, Lemma 1 with footnote 10, and the proof of Lemma 1 in the
-Appendix. The source states uniqueness for every cost distribution with finitely many mass points;
-the restriction to costs without mass points is introduced here. -/
+"article in press"), Section 2, with footnote 10, and its proof in the Appendix. Lemma 1 is stated
+there under (A1), with existence, the bound and uniqueness for every cost distribution with finitely
+many mass points. -/
 theorem exists_isCompetitiveEquilibrium_and_lt_and_unique (E : TwoOccupationEconomy) {l : ℝ}
     (hl : l ∈ Icc (0 : ℝ) 1) :
     (∃ l', E.IsCompetitiveEquilibrium l l') ∧
