@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.PoissonTypeDegreeDistributions
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
 public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 public import Mathlib.Probability.Distributions.Binomial
@@ -21,12 +22,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 namespace WantedExt.Biology.PoissonTypeDegreeDistributionsWanted
 
 open MeasureTheory ProbabilityTheory MathlibExt.Probability
-
-/-- The degree-law PGF solves `ψ' = α ψ^κ` on `[0,1]`, using derivatives within that interval
-at its endpoints. Positivity of `α` and nonnegativity of `κ` are imposed in the characterization. -/
-def PoissonType (ν : Measure ℕ) (α κ : ℝ) : Prop :=
-  ∀ u ∈ Set.Icc (0 : ℝ) 1,
-    HasDerivWithinAt (pgf id ν) (α * (pgf id ν u) ^ κ) (Set.Icc (0 : ℝ) 1) u
 
 /-- The PGF `ψ = pgf id ν` and its derivative `ψ'` within `[0,1]` are differentiable on `[0,1]`,
 and `ψ''(u) * ψ(u) / ψ'(u) ^ 2 = κ` for every `u ∈ [0,1]`, where `ψ'` and `ψ''` are derivatives
