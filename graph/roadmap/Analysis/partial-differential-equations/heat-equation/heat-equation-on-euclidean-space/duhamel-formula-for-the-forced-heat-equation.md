@@ -1,6 +1,6 @@
 # Duhamel formula for the forced heat equation on Euclidean space
 
-Let $g:\mathbb R^d\to\mathbb C$ be bounded and continuous. Let $F\in C_b^{1,2}([0,\infty)\times\mathbb R^d)$: $F$, its first time derivative, and its first and second spatial derivatives are bounded and continuous. For $s>0$ set $p_s(z)=(2\pi s)^{-d/2}\exp(-|z|^2/(2s))$, and let $*$ denote convolution in the spatial variables. Define, for $t>0$,
+Let $g:\mathbb R^d\to\mathbb C$ be bounded and continuous. Let $F:[0,\infty)\times\mathbb R^d\to\mathbb C$ be bounded and continuous, with bounded continuous first time derivative and spatial derivatives through order two. For $s>0$, write $p_s(z)=(2\pi s)^{-d/2}\exp(-|z|^2/(2s))$. Convolution with $p_s$ and spatial differentiation act separately on the real and imaginary parts. For $t>0$, put
 
 $$
 u(t,x)=(p_t*g)(x)+\int_0^t\bigl(p_{t-s}*F(s,\cdot)\bigr)(x)\,ds.
@@ -23,7 +23,6 @@ Then $\partial_t u(t,x)=\tfrac12\Delta_x u(t,x)+F(t,x)$ for $t>0$ and $x\in\math
 ## Proof depends on
 
 - [The heat convolution solves the heat equation](../heat-convolution-satisfies-heat-equation.md)
-- [Initial trace of heat convolution for data of Gaussian growth](initial-trace-for-gaussian-growth-data.md)
 - [The heat kernel solves the heat equation](../heat-kernel-has-deriv-at-time-eq-laplaci.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
@@ -31,7 +30,7 @@ Then $\partial_t u(t,x)=\tfrac12\Delta_x u(t,x)+F(t,x)$ for $t>0$ and $x\in\math
 
 ## Expansion
 
-Attach the spatial integration by parts and the approximate-identity limit with a varying time slice of the forcing used in Driver’s proof of Theorem 45.3 (Chapter 45, p. 951).
+Attach the bounded-continuous initial trace in Driver’s Theorem 45.1 (pp. 949–950) and the spatial integration by parts and varying-time approximate-identity limit in the proof of Theorem 45.3 (p. 951).
 
 ## Sources
 
