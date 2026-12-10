@@ -34,9 +34,9 @@ acting on a finite-dimensional vector space $V$ over an algebraically closed fie
 $T_i T_j = T_j T_i$ for all $i,j$. There is one ordered basis of $V$ in which every $T_i$ has
 zero entries below the diagonal. There is no finiteness restriction on $I$.
 
-Sheldon Axler, *Linear Algebra Done Right*, 4th ed., §5E, Exercise 9(b), p. 180, treats a set of
-operators on a nonzero complex space. The extension to all algebraically closed fields and the
-zero-dimensional case are derived here. -/
+Source: Sheldon Axler, [*Linear Algebra Done Right*](https://linear.axler.net/LADR4e.pdf), 4th ed.,
+§5E, Exercise 9(b), p. 180, treats a set of operators on a nonzero complex space. The extension
+to all algebraically closed fields and the zero-dimensional case are derived here. -/
 theorem exists_basis_forall_isUpperTriangular_of_commute {ι : Type*} (T : ι → End K V)
     (hT : ∀ i j, Commute (T i) (T j)) :
     ∃ b : Basis (Fin (finrank K V)) K V, ∀ i, (LinearMap.toMatrix b b (T i)).IsUpperTriangular := by
@@ -83,9 +83,12 @@ theorem exists_basis_forall_isUpperTriangular_of_commute {ι : Type*} (T : ι �
 
 /-- **A common triangularizing basis for two commuting operators.** If $S$ and $T$ commute on
 a finite-dimensional vector space over an algebraically closed field, one ordered basis makes
-both matrices upper triangular. Axler, *Linear Algebra Done Right*, 4th ed., §5E, 5.80, p. 178,
-states the result over the complex numbers, including dimension zero, although its proof starts
-in dimension one. The extension to other algebraically closed fields is derived here. -/
+both matrices upper triangular.
+
+Source: Axler, [*Linear Algebra Done Right*](https://linear.axler.net/LADR4e.pdf), 4th ed.,
+§5E, 5.80, p. 178, states the result over the complex numbers, including dimension zero, although
+its proof starts in dimension one. The extension to other algebraically closed fields is derived
+here. -/
 theorem _root_.Commute.exists_basis_isUpperTriangular {S T : End K V} (h : Commute S T) :
     ∃ b : Basis (Fin (finrank K V)) K V,
       (LinearMap.toMatrix b b S).IsUpperTriangular ∧
