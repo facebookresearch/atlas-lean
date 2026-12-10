@@ -16,7 +16,9 @@ A finite simple graph with a topological thrackle drawing in the plane contains 
 
 ## Expansion
 
-The published proceedings state Lemma 1 but omit its proof. For the remaining case, two triangles $vzy$ and $vwu$ share exactly the vertex $v$. To expand the argument indicated by the authors' unrefereed §5, Figure 3, justify the drawing convention needed to apply the crossing criterion at $v$, including the treatment of coincident interior crossings. Give a sourced or checked account of the placement of $u$ and $w$ relative to the Jordan curve of $vzy$, the order of the crossings of $wu$ with $vy$, $yz$, and $zv$ (up to reversal), and the corresponding order along $zy$. Explain why the two orders, with the required single meetings of every edge pair, cannot occur together. Figure 3 is a guide to this step, not a settling source for a separate crossing-order lemma.
+The published proceedings state Lemma 1 but omit its proof. For each application of Lovász–Pach–Szegedy's lemmas, justify the no-three-edges convention: restrict the drawing to the union of the two triangles and check that the restricted drawing still satisfies the one-meeting rule and has no three pairwise nonincident edges. This check is needed in the disjoint, shared-edge, and unique-common-vertex cases.
+
+For the remaining case, two triangles $vzy$ and $vwu$ share exactly the vertex $v$. Give a sourced or checked account of the placement of $u$ and $w$ relative to the Jordan curve of $vzy$, the order of the crossings of $wu$ with $vy$, $yz$, and $zv$ (up to reversal), and the corresponding order along $zy$. Explain why the two orders, with the required single meetings of every edge pair, cannot occur together. The authors' unrefereed §5, Figure 3, is a guide to this step, not a settling source for a separate crossing-order lemma.
 
 ## Sources
 

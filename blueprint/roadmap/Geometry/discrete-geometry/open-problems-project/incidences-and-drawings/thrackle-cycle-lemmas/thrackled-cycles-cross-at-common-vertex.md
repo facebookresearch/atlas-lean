@@ -2,12 +2,13 @@
 
 Fix a thrackle drawing in the plane of a finite simple graph $G$ in the convention of Lovász, Pach, and Szegedy. Vertices are distinct points, and each edge is a Jordan arc joining its endpoints and passing through no other vertex. Incident edges meet only at their common endpoint, nonincident edges meet exactly once in a proper crossing, and no three edges have a common interior crossing.
 
-Let $C_1$ and $C_2$ be cycles of $G$ with precisely one common vertex $v$. The two closed curves tracing the cycles cross one another locally at $v$ if and only if both cycle lengths are odd. Here a local crossing means that the two arcs of each cycle incident to $v$ alternate with those of the other cycle in the cyclic order around $v$.
+Let $C_1$ and $C_2$ be cycles of $G$ with precisely one common vertex $v$. The two edges of $C_1$ incident with $v$ alternate with the two edges of $C_2$ incident with $v$ in the rotation at $v$ if and only if both cycle lengths are odd.
 
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md), with the additional convention excluding common interior crossings of three edges.
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md).
+- [Rotation at a vertex of a plane drawing](rotation-at-a-vertex-of-a-plane-drawing.md).
 
 ## Proof depends on
 
