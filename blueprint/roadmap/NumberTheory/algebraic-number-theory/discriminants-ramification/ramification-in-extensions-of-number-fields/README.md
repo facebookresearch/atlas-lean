@@ -1,5 +1,8 @@
 # Ramification in extensions of number fields
 
+- [Exists surjective of frob](exists-surjective-of-frob.md)
+- [Infinitely many primes have a place of degree one in a number field](infinite-primes-surjective.md)
+- [Exists roots of unity](exists-roots-of-unity.md)
 - [Log max one adic Abv algebra Map lies Over](log-max-one-adic-abv-algebra-map-lies-ov.md)
 - [The finite places of a finite extension and the size of an element](sum-log-max-one-adic-abv-lies-over.md)
 - [The finite places of a finite extension and the size of an element](finsum-log-max-one-adic-abv.md)

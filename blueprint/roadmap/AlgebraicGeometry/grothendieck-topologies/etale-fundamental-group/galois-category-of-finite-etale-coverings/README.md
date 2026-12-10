@@ -36,8 +36,7 @@ group with the automorphism group of the fibre functor with values in finite set
 
 ## Sources
 
-- H. W. Lenstra, *Galois theory for schemes*, electronic third edition (2008),
-  <https://websites.math.leidenuniv.nl/algebra/GSchemes.pdf>: Definition 3.1, the axioms (G1) to
+- H. W. Lenstra, *Galois theory for schemes*, electronic third edition (2008), <https://websites.math.leidenuniv.nl/algebra/GSchemes.pdf>: Definition 3.1, the axioms (G1) to
   (G6), and the remark before it that they do not mention strict epimorphisms, p. 33.
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit
   `a04446e57ec1fbc252a871afcec7752fb2807b14` of <https://github.com/stacks/stacks-project>:
@@ -52,3 +51,5 @@ group with the automorphism group of the fibre functor with values in finite set
   pins: `Mathlib/CategoryTheory/Galois/Basic.lean` (`PreGaloisCategory`, `FiberFunctor`,
   `GaloisCategory`), `Equivalence.lean` (`functorToContAction` and its `IsEquivalence` instance),
   `Topology.lean` (the topology of `Aut F` and `continuousSMul_aut_fiber`).
+
+- [Fibre-functor automorphisms form the arithmetic fundamental group of any scheme](aut-fintype-fibre-functor-continuous-mul.md)

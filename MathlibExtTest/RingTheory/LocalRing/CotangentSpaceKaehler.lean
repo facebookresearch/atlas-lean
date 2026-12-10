@@ -20,7 +20,8 @@ open IsLocalRing KaehlerDifferential TensorProduct
 #check @rank_cotangentSpace_eq_rank_tensorKaehler
 #check @finrank_cotangentSpace_eq_finrank_tensorKaehler
 
-/-- If `κ ⊗ Ω` is free of rank `d` over `κ`, the cotangent space has dimension `d` over `k`. -/
+/-- If `k → κ` is surjective and `κ ⊗ Ω` has rank `d` over `κ`, the cotangent space has
+dimension `d` over `k`. -/
 example {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
     (hres : Function.Surjective (algebraMap k (ResidueField R))) (d : ℕ)
     (h : Module.rank (ResidueField R) (ResidueField R ⊗[R] Ω[R⁄k]) = d) :

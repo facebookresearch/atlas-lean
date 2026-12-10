@@ -2,9 +2,9 @@
 """Make and check a graph-sync batch: the pull request that brings the wiki in step with all the Lean merged into
 `main` since the last batch (docs/BLUEPRINT.md, Graph-sync batches).
 
-    python3 scripts/graph_batch.py make [--base REV] [--bodies FILE] [--body FILE] [--held FILE]
-        [--release AF@PR:STATING=DECL[,DECL...]]...
-    python3 scripts/graph_batch.py verify REV [--bodies FILE] [--body FILE]
+    python3 scripts/graph_batch.py make [--base REV] [--bodies FILE] [--merged FILE] [--body FILE] [--held FILE]
+        [--withhold FILE] [--release AF@PR:STATING=DECL[,DECL...]]...
+    python3 scripts/graph_batch.py verify REV [--bodies FILE] [--merged FILE] [--body FILE]
     python3 scripts/graph_batch.py refresh REV [--body FILE] [--keys-file FILE]
     python3 scripts/graph_batch.py base [REV]
 
@@ -44,6 +44,14 @@ withholding the declarations that may state it as for any page it leaves so, and
 commit records each such page in a `Graph-sync-held:` trailer, which verify, of the batch or of a refresh of it, and
 every read of an earlier batch take the hold list from; an id on the list that no such line names changes nothing.
 
+--withhold names declarations to give no page by request: a file of Lean declaration names, one a line, with blank
+lines and `#` comments (see read_withhold), each of which the batch would give a new page, which the scoped sync then
+withholds as it withholds those that may state a planned page left for an editor. make refuses a name that is no
+declaration where the batch is made, that the batch withholds for such a page already, that the file names twice, or
+that the batch would give no new page anyway, and one that a release (--release) gives a page. The batch commit records
+each in a `Graph-sync-withheld:` trailer, sorted by name, which verify, of the batch or of a refresh of it, reads them
+from, and the description names them.
+
 verify checks that a commit is such a batch, made on main's first-parent history, starting no later than where the last
 batch before it ended, and exactly what make writes: its taxonomy is main's with the placement plan applied, byte for
 byte, and the scoped check (`sync_wiki.py declarations --check`) finds its wiki in step, with changes that are exactly
@@ -51,10 +59,10 @@ what the sync writes once the planned pages of the link plan are linked, giving 
 trailers release, leaving unlinked the planned pages its `Graph-sync-held:` trailers hold, fresh article ids aside.
 Run it from an up-to-date checkout of `main`: it runs the sync of the commit
 the batch was made on, which must be one of main's own states; from a newer main, it also checks that the batch still
-merges into it, cleanly or, when git cannot merge scripts/wiki-sync.json alone, as refresh merges it (see
-refreshed_tree), and that the scoped check finds nothing the merge breaks. Like make, it refuses a batch with a
-page that holds a math delimiter that does not pair, which the page did not have on the commit the batch was made on,
-and warns of a math span there that opens or closes on a space (math_issues). It then prints the description it
+merges into it, cleanly or, when git cannot merge only scripts/wiki-sync.json and scripts/taxonomy.json, as refresh
+merges it (see refreshed_tree), and that the scoped check finds nothing the merge breaks. Like make, it refuses a batch
+with a page that holds a math delimiter that does not pair, which the page did not have on the commit the batch was made
+on, and warns of a math span there that opens or closes on a space (math_issues). It then prints the description it
 recomputes, every list in full, which the batch's reviewer reads instead of the pull request's (--body writes it as make
 does, its longest lists in short form when it would pass BODY_LIMIT, and, past it still, with the planned pages that an
 earlier merged batch left for an editor the same way counted under that batch, see earlier_left, and, past it even so,
@@ -62,33 +70,80 @@ with every planned page left for an editor given by its article id and the pull 
 each kind of reason).
 
 refresh, run from an up-to-date checkout of main, gives a batch's pull request a head that merges again once main has
-written docstring digests beside the batch's, which git cannot merge line by line: REV is the pull request's head, the
-batch or a refresh of it. It commits a merge whose first parent is REV, so that pushing it fast-forwards the branch, and
-whose second is main's HEAD. Its tree is always the batch's own merge into main, never REV's: the tree `git merge-tree`
-writes for the batch and main, scripts/wiki-sync.json merged key by key from the batch's `Graph-sync-through:` commit
-(see refreshed_tree). It prints a description that names the commit of main merged and every digest taken from it, or,
-past BODY_LIMIT, their count, and --keys-file writes the comments that name them (see refresh_comments). It refuses a REV
-that merges cleanly already, any other conflict, of REV's or of the batch's, and, for a refresh of a refresh, a digest
-the batch and main had changed alike by REV's own merge that main changes after it, or a tree other than REV's own
-merge into main gives. verify takes such a head too: it checks the batch as above, that each refresh is exactly what
-refresh writes, tree and message, with the one function refresh uses (see check_refresh), and the merge as the scoped
-check reads it; and a batch merged through such a refresh counts as merged, while base, make and verify stop on any
-merged head after the last batch's `Graph-sync-through:` commit whose message's first line is a refresh's subject but
-that fails that check, unless scripts/graph-batch-resolved.txt, a code-owned list read from the main being checked,
-names its merge with a reason (see refresh_claim, merged_batch, resolved_merges, last_batch). Every git command the
-tool runs reads git's defaults for the settings that change a merge or a checkout (see pin_git), every command first
-refuses an active line in $GIT_DIR/info/attributes (see runner_preflight), and every merge takes
-attributes from the tree alone and refuses a configured merge driver it would reach (see merge_run), so a runner's
-configuration does not change its results. It needs git 2.43 or later (see GIT_MINIMUM).
+written docstring digests or placements beside the batch's, which git cannot merge line by line: REV is the pull
+request's head, the batch or a refresh of it. It commits a merge whose first parent is REV, so that pushing it
+fast-forwards the branch, and whose second is main's HEAD. Its tree is always the batch's own merge into main, never
+REV's: the tree `git merge-tree` writes for the batch and main, with scripts/wiki-sync.json merged key by key and
+scripts/taxonomy.json placement by placement from the batch's `Graph-sync-through:` commit, the batch's own placement
+edits written onto main's file as make writes them (see refreshed_tree). It prints a description that names the commit
+of main merged, every placement main alone changed and every digest taken from it, or, past BODY_LIMIT, their counts,
+and --keys-file writes the comments that name them (see refresh_comments). It refuses a REV that merges cleanly already,
+any other conflict, of REV's or of the batch's, a module the batch and main place differently, and, for a refresh of a
+refresh, a digest the batch and main had changed alike by REV's own merge that main changes after it, or a tree other
+than REV's own merge into main gives. verify takes such a head too: it checks the batch as above, that each refresh is
+exactly what refresh writes, tree and message, with the one function refresh uses (see check_refresh), and the merge as
+the scoped check reads it (--refresh-of BATCH checks only that, and that BATCH is a batch of main, not what make writes,
+which a full verify of BATCH must have certified once: see verify_refresh); and a batch merged through such a refresh
+counts as merged, while base, make and verify stop on any merged head after the last batch's `Graph-sync-through:`
+commit whose message's first line is a refresh's subject but that fails that check, unless
+scripts/graph-batch-resolved.txt, a code-owned list read from the main being checked, names its merge with a reason (see
+refresh_claim, merged_batch, resolved_merges, last_batch). Every git command the tool runs reads git's defaults for the
+settings that change a merge or a checkout (see pin_git), every command first refuses an active line in
+$GIT_DIR/info/attributes (see runner_preflight), and every merge takes attributes from the tree alone and refuses a
+configured merge driver it would reach (see merge_run), so a runner's configuration does not change its results. It
+needs git 2.43 or later (see GIT_MINIMUM).
+
+A batch's pull request may also trail main, its head a chain of merges of main made by hand: each such trailing merge
+has two parents, the first the batch or the trailing merge before, never a refresh, the second a commit of main's
+first-parent history after the one the first parent stands on; the first line of its message is `Merge main at M12
+into the graph-sync batch B12`, the first 12 digits of that second parent and of the batch (trail_subject), a label the
+parents must bear out, and its message carries the batch's trailers, byte for byte (batch_claim), so that the batch
+still ends at its own `Graph-sync-through:` commit. A batch merged through such a chain counts as merged, as through a
+refresh, once each trailing merge is re-checked from git alone (check_trail): every file `git merge-tree` merges
+cleanly from its two parents is the merge's, byte for byte and mode for mode, and each file it cannot merge is a folder
+page under blueprint/roadmap/, a links file under blueprint/links/, scripts/taxonomy.json or scripts/wiki-sync.json,
+with its parents' mode, resolved as the exact three-way merge of the two parents' files from their merge base
+(merge_problem): the two JSON files byte for byte as refresh writes that merge (merge_digests, merge_placements); a
+links file's rows by article id, raw lines each as many times as the merge gives them, in any order; a folder page's
+entries, its non-blank lines, likewise counted, as the merge base's with what either side adds and without what either
+removes, in the order each side gives them. A key, an article id or an entry that the two sides change differently, or
+that one removes while the other changes it, is a conflict no trailing merge resolves, and so is a folder page whose
+entries one side reorders, as no merge keeps both sides' orders. base, make and verify stop on a merged head whose
+message's first line is a trailing merge's but that fails these checks, as on a refresh's claim, and on one whose
+message carries a batch trailer, a `Graph-sync-` key in its trailer block, but that is neither a batch, a refresh of
+one nor a trailing merge of one, unless scripts/graph-batch-resolved.txt names its merge (see trail_claim, trail_links,
+merged_batch). Every read of main's
+batches takes a pull request's head as the second parent of the merge that landed it: a batch's pull request lands with
+a merge commit, as the merge queue lands it, never squashed or rebased, which no read of main's batches would see.
+verify takes a trailing head for neither a batch nor a refresh, and refuses it: before one lands, base, run on its
+landing simulated, re-checks each of its trailing merges as it will once the chain has landed, and a code owner
+certifies it (docs/BLUEPRINT.md, "Trailing merges").
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
 make and verify read the descriptions of the pull requests merged since the base with `gh`, unless --bodies gives
-them as JSON (see read_bodies). A description is untrusted text: only its `Place:` lines and the article ids of its
+them as JSON (see read_bodies), which may withhold a description: its pull request's `Place:` and `Graph:` lines then
+count for nothing. A description is untrusted text: only its `Place:` lines and the article ids of its
 `Graph:` lines are read, those GitHub's rendering shows as lines of plain text (visible_lines), none of a description
 edited after the merge or given with no rendering (see parse_place, graph_claims); a `Place:` line counts only for a
 module that the pull request's own merge changed, that no placement covers and that has no page outside that topic
 yet, under a field or subfield the taxonomy has, and an article id only for a planned page of main's wiki.
+
+make and verify find those pull requests from the merge queue's merges on main's first-parent history, whose first line
+is `Merge pull request #N from …` (merged_pull_requests). On a main that merges some otherwise, as a squash of one
+parent or within a merge of integrated trees, --merged gives the list of every pull request the batch's range merged,
+each with its commit (read_merged), which adds them: verify needs the list make took. scripts/merged_list.py writes it
+from git's history (merged_list.merged_entries): the first-parent history's merge queue's merges and squashes,
+`Squashes #N at <commit>`, and, for each merge of integrated trees there, those on its second parent's own first-parent
+line, by the same rules; a merge of trees within one stops it. make and verify take the same entries from git and
+refuse a list that is not exactly them, by number, commit and kind (a `fix-squash` may stand for a squash), as well as
+one that names a commit outside the range or twice, a merge that is not that pull request's, a fix-merge whose second
+parent is no review fix, a squash that is not that pull request's squash, or that is not oldest first; a pull request
+merged twice is listed twice. With --merged, every description comes from --bodies, which make
+and verify then require: it gives an entry for every pull request merged in the range, and the rendering of every
+description it does not withhold (merged_bodies). A batch's own pull request lands as a merge queue's merge whose
+second parent is its head, never as a fix-merge, a squash or within a merge of trees: base, make and verify take the
+second parents of those merges for the heads that may be batches (merged_heads).
 
 Run it with a Python that has Autoform installed, as sync_wiki.py, and the site's Markdown
 (scripts/requirements-blueprint.txt).
@@ -114,10 +169,12 @@ from types import SimpleNamespace
 if __package__:
     from . import check_blueprint_site as site_check
     from . import generate_wiki as wiki
+    from . import merged_list as listing
     from . import sync_wiki as sync
 else:
     import check_blueprint_site as site_check
     import generate_wiki as wiki
+    import merged_list as listing
     import sync_wiki as sync
 
 TAXONOMY_PATH = "scripts/taxonomy.json"
@@ -170,9 +227,14 @@ RELEASE = re.compile(r"(af_[0-9a-f]{24})@([1-9][0-9]{0,8}):([^\s,=:]+)=([^\s,]+(
 HELD_TRAILER = "Graph-sync-held"
 # A line of a hold list: an article id, maybe followed by blanks and a `#` comment.
 HELD_LINE = re.compile(r"(af_[0-9a-f]{24})(?:[ \t]+#.*)?")
+# A declaration given no page by request (--withhold, read_withhold): one trailer a declaration, its Lean name, sorted
+# by name (withheld_trailers); and a line of a --withhold file: a name, maybe followed by blanks and a `#`
+# comment.
+WITHHELD_TRAILER = "Graph-sync-withheld"
+WITHHELD_LINE = re.compile(r"([^\s#][^\s]*)(?:[ \t]+#.*)?")
 # The batch's trailer keys, spelt as make writes them, and the prefix, in any case, that a key a batch's trailer block
 # may hold only as one of them (trailer_lines).
-BATCH_TRAILERS = frozenset({BASE_TRAILER, THROUGH_TRAILER, RELEASE_TRAILER, HELD_TRAILER})
+BATCH_TRAILERS = frozenset({BASE_TRAILER, THROUGH_TRAILER, RELEASE_TRAILER, HELD_TRAILER, WITHHELD_TRAILER})
 TRAILER_FAMILY = "graph-sync-"
 # The first line of a batch commit's message, followed by the first 12 digits of the commit it was made on.
 SUBJECT = "Sync the graph with the Lean merged up to "
@@ -181,8 +243,26 @@ SUBJECT = "Sync the graph with the Lean merged up to "
 REFRESH_SUBJECT = "Refresh the graph-sync batch "
 # A refresh's whole first line, as refresh_subject writes it: what makes a merged head a refresh's claim (merged_batch).
 REFRESH_ENVELOPE = re.compile(rf"{re.escape(REFRESH_SUBJECT)}[0-9a-f]{{12}} with main at [0-9a-f]{{12}}")
+# The first line of a trailing merge's message (trail_subject), a merge of main into a batch's pull request made by
+# hand: then the first 12 digits of the commit of main it merges, " into the graph-sync batch " and those of the batch.
+TRAIL_SUBJECT = "Merge main at "
+# A trailing merge's whole first line, as trail_subject writes it: what makes a merged head a trailing merge's claim
+# (merged_batch).
+TRAIL_ENVELOPE = re.compile(rf"{re.escape(TRAIL_SUBJECT)}[0-9a-f]{{12}} into the graph-sync batch [0-9a-f]{{12}}")
+# The files a trailing merge may resolve when git cannot merge them, each as the three-way merge of its two parents'
+# files (check_trail): folder pages, links files, the taxonomy and the docstring baseline.
+TRAIL_PATHS = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md|blueprint/links/[^/]+\.jsonl|"
+                         rf"{re.escape(TAXONOMY_PATH)}|{re.escape(DIGESTS_PATH)}")
 REPOSITORY = "facebookresearch/atlas-lean"
-MERGE = re.compile(r"Merge pull request #(\d+) from \S+")
+# A merged-PR list (--merged, read_merged): its schema, and the kinds of commit that merge a pull request.
+MERGED_SCHEMA = "atlas-merged/v1"
+MERGED_KINDS = frozenset({"merge", "fix-merge", "squash", "fix-squash"})
+# How the message of a review fix starts: a commit of one parent, the pull request's head, that a `fix-merge` merges in
+# its place (read_merged); the merge queue's merge's first line; and the first line of a pull request's squash on main:
+# its number, then the head it squashes. merged_list.py, whose walk read_merged takes, holds the one copy of each.
+REVIEW_FIX = listing.REVIEW_FIX
+MERGE = listing.MERGE
+SQUASH = listing.SQUASH
 PLACE = re.compile(r"Place:[ \t]*(.*?)[ \t]*")
 GRAPH = re.compile(r"Graph:[ \t]*(.*?)[ \t]*")
 # An article id on a `Graph:` line: `af_` and 24 lower-case hexadecimal digits, a word of its own; and one alone.
@@ -258,6 +338,11 @@ class RunnerError(BatchError):
 def git(*args: str, data: bytes | None = None) -> bytes:
     """What a git command run at the repository's root prints (see sync_wiki.git)."""
     return sync.git(*args, data=data)
+
+
+def git_text(*args: str, data: str | None = None) -> str:
+    """git's output as text, its input given as text (merged_list.merged_entries)."""
+    return git(*args, data=None if data is None else data.encode()).decode("utf-8", "replace")
 
 
 def commit_of(rev: str) -> str:
@@ -347,6 +432,15 @@ def library_module(path: str) -> str | None:
     return None
 
 
+def trailer_block(message: str) -> list[str]:
+    """The last paragraph of a commit message, after a blank line, when each of its lines is a `Key: value` trailer,
+    as git reads a trailer block (trailer_lines), each line as stored, white space after it included; none otherwise."""
+    lines = message.rstrip(GIT_SPACE).split("\n")
+    blank = max((number for number, line in enumerate(lines) if not line.strip(GIT_SPACE)), default=None)
+    block = lines[blank + 1:] if blank is not None else []
+    return block if block and all(TRAILER_LINE.fullmatch(line.rstrip(GIT_SPACE)) for line in block) else []
+
+
 def trailer_lines(message: str) -> list[str]:
     """The lines of a commit message's trailer block, the one place every batch trailer is read from (trailers,
     release_trailers, held_trailers): its last paragraph, after a blank line, when each of its lines is a `Key: value`
@@ -363,10 +457,8 @@ def trailer_lines(message: str) -> list[str]:
     case that is not one of the batch's own keys, spelt as make spells it (BATCH_TRAILERS), a variant spelling or a
     key make never writes, holds no trailer either, so that no reader takes a hold or a release that git reads for one
     it ignores."""
-    lines = message.rstrip(GIT_SPACE).split("\n")
-    blank = max((number for number, line in enumerate(lines) if not line.strip(GIT_SPACE)), default=None)
-    block = [line.rstrip(GIT_SPACE) for line in lines[blank + 1:]] if blank is not None else []
-    if not block or not all(TRAILER_LINE.fullmatch(line) for line in block):
+    block = [line.rstrip(GIT_SPACE) for line in trailer_block(message)]
+    if not block:
         return []
     keys = [line.partition(":")[0] for line in block]
     if any(key.lower().startswith(TRAILER_FAMILY) and key not in BATCH_TRAILERS for key in keys):
@@ -470,6 +562,72 @@ def refresh_problem(commit: str, through: str, chain: tuple[tuple[str, str], ...
     return None
 
 
+def trail_subject(commit: str, onto: str) -> str:
+    """The first line of the message of a trailing merge of the commit of main *onto* into the batch *commit*'s pull
+    request."""
+    return f"{TRAIL_SUBJECT}{onto[:12]} into the graph-sync batch {commit[:12]}"
+
+
+def trail_claim(commit: str) -> str | None:
+    """The first line of *commit*'s message, as it is stored, up to its first line feed, when that line is a trailing
+    merge's whole subject (TRAIL_ENVELOPE), which makes *commit* a trailing merge's claim; None otherwise: the one test
+    of such a claim, for trail_links and merged_batch, read as refresh_claim reads a refresh's."""
+    line = commit_message(commit).split("\n", 1)[0]
+    return line if TRAIL_ENVELOPE.fullmatch(line) else None
+
+
+def batch_claim(commit: str) -> list[str]:
+    """The lines of *commit*'s trailer block, as git reads one (trailer_block), whose key starts as a batch's do,
+    `Graph-sync-` in any case (TRAILER_FAMILY), each as stored: a message that carries any claims a batch, which a
+    merged head may only be as a batch, a refresh of one or a trailing merge of one (merged_batch); none otherwise.
+    A trailing merge carries the batch's, byte for byte (check_trail)."""
+    return [line for line in trailer_block(commit_message(commit)) if line.lower().startswith(TRAILER_FAMILY)]
+
+
+def trail_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str, str]]] | None:
+    """(the batch, its base, the commit it was made on, and each trailing merge, the oldest first, with the commit of
+    main it merges) when *commit* is a trailing merge of a batch for the `main` whose tip is *head*: a merge commit of
+    two parents whose first line is a trailing merge's (trail_claim), whose first parent is the batch (batch_of) or a
+    trailing merge of it, never a refresh, and whose second is a commit of *head*'s first-parent history (mainline)
+    after the one the first parent stands on, the batch's `Graph-sync-through:` commit or the one the trailing merge
+    before merges, with the subject that names it and the batch (trail_subject); None otherwise. The trees and the
+    messages are check_trail's to compare."""
+    chain: list[tuple[str, str, str]] = []
+    at = commit
+    while (subject := trail_claim(at)) is not None:
+        parents = git("rev-list", "--parents", "-n", "1", at).decode().split()[1:]
+        if len(parents) != 2:
+            break
+        chain.append((at, parents[1], subject))
+        at = parents[0]
+    if not chain or (found := batch_of(at, head)) is None:
+        return None
+    start = found[1]
+    for link, onto, subject in reversed(chain):
+        if (subject != trail_subject(at, onto) or onto not in mainline(head) or onto == start
+                or not is_ancestor(start, onto)):
+            return None
+        start = onto
+    return at, *found, [(link, onto) for link, onto, _ in reversed(chain)]
+
+
+@functools.cache
+def trail_problem(commit: str, chain: tuple[tuple[str, str], ...]) -> str | None:
+    """Why check_trail refuses the trailing merges *chain* of the batch *commit*, or None when it takes them: checked
+    once a process for each chain, as refresh_problem checks a refresh's. A failure of git itself is the runner's, never
+    the chain's: RunnerError."""
+    try:
+        check_trail(commit, list(chain))
+    except RunnerError:
+        raise
+    except BatchError as error:
+        return error.why
+    except (sync.GitError, subprocess.CalledProcessError) as error:
+        raise RunnerError(f"git failed while the tool re-checked the trailing merge {chain[-1][0]}, which says nothing "
+                          f"of it: {error}") from None
+    return None
+
+
 @functools.cache
 def merge_commits(head: str) -> dict[str, str]:
     """The merge of *head*'s first-parent history that merged each pull request's head (merged_heads), by head."""
@@ -480,11 +638,11 @@ def merge_commits(head: str) -> dict[str, str]:
 @functools.cache
 def resolved_merges(head: str) -> dict[str, str]:
     """The merges of *head*'s first-parent history that base, make and verify pass over though their pull request's
-    head is a refresh claim that fails its re-check (merged_batch), each with why it is resolved: the list
-    scripts/graph-batch-resolved.txt holds at *head*, a code-owned file that changes only in a reviewed pull request.
-    Its lines are blank, comments (`#`), or a merge's full commit name, one space and a reason. BatchError, naming the
-    line, for any other line, a merge listed twice, or one that is no merge of *head*'s first-parent history (it may
-    not name a pull request's own commit, say); no file lists nothing."""
+    head is a refresh's or a trailing merge's claim that fails its re-check (merged_batch), each with why it is
+    resolved: the list scripts/graph-batch-resolved.txt holds at *head*, a code-owned file that changes only in a
+    reviewed pull request. Its lines are blank, comments (`#`), or a merge's full commit name, one space and a reason.
+    BatchError, naming the line, for any other line, a merge listed twice, or one that is no merge of *head*'s
+    first-parent history (it may not name a pull request's own commit, say); no file lists nothing."""
     data = blob(head, RESOLVED_PATH)
     if data is None:
         return {}
@@ -522,28 +680,53 @@ def resolved_lines(data: bytes, where: str) -> dict[str, tuple[int, str]]:
 
 
 def batch_range(commit: str, head: str) -> tuple[str, str] | None:
-    """(base, through) of the batch *commit* is (batch_of), or of the batch it refreshes (refresh_links), as their
-    commits say, with no re-check of a refresh's trees; None for any other commit."""
+    """(base, through) of the batch *commit* is (batch_of), or of the batch it refreshes (refresh_links) or trails
+    (trail_links), as their commits say, with no re-check of a refresh's or a trailing merge's trees; None for any
+    other commit."""
     if found := batch_of(commit, head):
         return found
-    return (refreshed[1], refreshed[2]) if (refreshed := refresh_links(commit, head)) else None
+    if refreshed := refresh_links(commit, head):
+        return refreshed[1], refreshed[2]
+    return (trailed[1], trailed[2]) if (trailed := trail_links(commit, head)) else None
 
 
 def merged_batch(commit: str, head: str, strict: bool = True,
                  checked: str | None = None) -> tuple[str, str, str] | None:
     """(the batch, its base, the commit it brought the graph up to) when *commit*, the head of a merged pull request, is
-    a batch (batch_of), or a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
-    which merges the batch as it is; None when it is neither and its first line is not a refresh's (refresh_claim), as
-    for an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but
-    which is no refresh of a batch of main, or whose re-check fails, its message included: no batch can then tell where
-    the last one ended, so base, make and verify stop (they fail closed). None for it instead when its merge is listed
-    as resolved (resolved_merges) in the list of *checked*, the main being checked (*head* by default), whatever part
-    of its history *head* is, or when not *strict*, for a caller that only counts batches (merged_batches)."""
+    a batch (batch_of), a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
+    which merges the batch as it is, or a trailing merge of a batch that, with each trailing merge below it, merges
+    main as git merges it, each file git cannot merge resolved as the three-way merge of its two sides from their merge
+    base (trail_links, check_trail); None when it is none of them and its first line is not a refresh's
+    (refresh_claim) or a trailing merge's (trail_claim) and its message carries no batch trailer (batch_claim), as for
+    an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but which
+    is no refresh of a batch of main, or a trailing merge's but which is no trailing merge of one, or whose message
+    carries a batch trailer but which is none of the three, or whose re-check fails, its message included: no batch
+    can then tell where the last one ended, so base, make and verify stop (they fail closed). None for it instead when
+    its merge is listed as resolved (resolved_merges) in the list of *checked*, the main being checked (*head* by
+    default), whatever part of its history *head* is, or when not *strict*, for a caller that only counts batches
+    (merged_batches)."""
     if found := batch_of(commit, head):
         return commit, *found
-    if refresh_claim(commit) is None:
-        return None
-    if (refreshed := refresh_links(commit, head)) is None:
+    claim = "a refresh's"
+    if trail_claim(commit) is not None:
+        claim = "a trailing merge's"
+        if (trailed := trail_links(commit, head)) is None:
+            problem = ("it is no trailing merge of a batch of main: a merge whose first parent is the batch or a "
+                       "trailing merge of it, whose second is a later commit of main's first-parent history than the "
+                       "one the first parent stands on, with the subject that names it and the batch")
+        else:
+            batch, base, through, chain = trailed
+            if (problem := trail_problem(batch, tuple(chain))) is None:
+                return batch, base, through
+    elif refresh_claim(commit) is None:
+        if not batch_claim(commit):
+            return None
+        claim, problem = "a batch's", (
+            "it carries Graph-sync trailers, but it is neither a batch of main, one commit with make's message and its "
+            f"{BASE_TRAILER} and {THROUGH_TRAILER} trailers, on the commit the second names, both commits on main's "
+            "first-parent history, that changes only a batch's files, nor a refresh of one, nor a trailing merge of "
+            "one")
+    elif (refreshed := refresh_links(commit, head)) is None:
         problem = ("it is no refresh of a batch of main: a merge whose first parent is the batch or a refresh of it, "
                    "whose second is a later commit of main's first-parent history, with the subject that names both")
     else:
@@ -553,7 +736,7 @@ def merged_batch(commit: str, head: str, strict: bool = True,
     merge = merge_commits(head).get(commit, "a merge of main")
     if not strict or merge in resolved_merges(checked or head):
         return None
-    raise BatchError(f"{merge} merged {commit}, whose message is a refresh's, but its re-check fails: {problem}. Until "
+    raise BatchError(f"{merge} merged {commit}, whose message is {claim}, but its re-check fails: {problem}. Until "
                      "that merge is resolved, no batch can tell where the last one ended: if it is understood, add "
                      f"{merge}, a space and the reason to {RESOLVED_PATH} in a reviewed pull request")
 
@@ -567,11 +750,11 @@ def merged_heads(head: str) -> frozenset[str]:
 
 @functools.cache
 def batch_candidates(head: str) -> tuple[str, ...]:
-    """The commits of *head*'s history whose message holds a batch's trailer or a refresh's subject anywhere, in
-    topological order, the newest first: a superset of the batches and refresh claims, which merged_batch tells
-    apart."""
-    listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ",
-                  f"--grep={REFRESH_SUBJECT}", head)
+    """The commits of *head*'s history whose message holds a batch trailer's key (`Graph-sync-`, in any case), a
+    refresh's subject or a trailing merge's anywhere, in topological order, the newest first: a superset of the batches
+    and of the claims of a batch, a refresh and a trailing merge, which merged_batch tells apart."""
+    listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", "--regexp-ignore-case",
+                  f"--grep={TRAILER_FAMILY}", f"--grep={REFRESH_SUBJECT}", f"--grep={TRAIL_SUBJECT}", head)
     return tuple(listing.decode().split())
 
 
@@ -585,21 +768,22 @@ def merged_after(head: str, since: str) -> frozenset[str]:
 
 def batch_heads(head: str, since: str | None = None) -> list[str]:
     """The heads of the pull requests merged into *head*'s first-parent history (merged_heads), by a merge after its
-    commit *since* if given, that may be batches or refresh claims (batch_candidates), the newest first: those
-    last_batch reads, and those last_batch and verify re-check (merged_batch)."""
+    commit *since* if given, that may be batches, refresh claims or trailing merge claims (batch_candidates), the
+    newest first: those last_batch reads, and those last_batch and verify re-check (merged_batch)."""
     merged = merged_heads(head) if since is None else merged_after(head, since)
     return [commit for commit in batch_candidates(head) if commit in merged]
 
 
 def last_batch(head: str, checked: str | None = None) -> tuple[str, str, str] | None:
     """The newest batch merged into *head*, as (its commit, its base, the commit it brought the graph up to): the head
-    of a merged pull request (batch_heads) that is a batch, or a refresh of one (merged_batch, which fails closed on a
-    merged refresh that its re-check refuses). Each batch is made on a main that holds the one before, and a refresh is
-    a child of its batch, so the first in topological order is the newest. Before it returns the batch, every head
-    merged after the batch's `Graph-sync-through:` commit is re-checked too, those merged before the batch itself
-    included, which the walk stops short of: one that fails closed stops base and make as it stops verify. The list of
-    resolved merges is that of *checked*, the main being checked (*head* by default; verify passes its main when it
-    reads the batches before the one it checks), read first, so a malformed one stops them too (resolved_merges)."""
+    of a merged pull request (batch_heads) that is a batch, a refresh of one or a trailing merge of one
+    (merged_batch, which fails closed on a merged refresh or trailing merge that its re-check refuses). Each batch is
+    made on a main that holds the one before, and a refresh or a trailing merge is a descendant of its batch, so the
+    first in topological order is the newest. Before it returns the batch, every head merged after the batch's
+    `Graph-sync-through:` commit is re-checked too, those merged before the batch itself included, which the walk stops
+    short of: one that fails closed stops base and make as it stops verify. The list of resolved merges is that of
+    *checked*, the main being checked (*head* by default; verify passes its main when it reads the batches before the
+    one it checks), read first, so a malformed one stops them too (resolved_merges)."""
     checked = checked or head
     resolved_merges(checked)
     for commit in batch_heads(head):
@@ -612,31 +796,212 @@ def last_batch(head: str, checked: str | None = None) -> tuple[str, str, str] | 
 
 def merged_pull_requests(base: str, head: str) -> list[tuple[int, str]]:
     """The pull requests the merge queue merged into main after *base*, up to *head*, oldest first: each with its merge
-    commit on main's first-parent history."""
+    commit on main's first-parent history. With a merged-PR list (use_merged), also the pull requests it lists in that
+    range, each with its commit, whose own change is the commit's change from its first parent: the list's, in its
+    order, after the merges it does not list, which are older than its own range."""
     found = []
     for line in git("log", "--first-parent", "--reverse", "--format=%H %s", f"{base}..{head}").decode().splitlines():
         commit, _, subject = line.partition(" ")
         if match := MERGE.match(subject):
             found.append((int(match.group(1)), commit))
+    if MERGED is not None:
+        inside = range_commits(base, head)
+        if listed := [(number, commit) for number, commit in MERGED.merged if commit in inside]:
+            known = {commit for _, commit in listed}
+            found = [(number, commit) for number, commit in found if commit not in known] + listed
     return found
 
 
 @functools.cache
 def merged_numbers(head: str) -> frozenset[int]:
-    """The numbers of the pull requests the merge queue merged into *head*'s first-parent history."""
+    """The numbers of the pull requests the merge queue merged into *head*'s first-parent history, and of those a
+    merged-PR list names (use_merged)."""
     subjects = git("log", "--first-parent", "--merges", "--format=%s", head).decode("utf-8", "replace").splitlines()
-    return frozenset(int(match.group(1)) for subject in subjects if (match := MERGE.match(subject)))
+    listed = {number for number, _ in MERGED.merged} if MERGED is not None else set()
+    return frozenset(int(match.group(1)) for subject in subjects if (match := MERGE.match(subject))) | listed
+
+
+@functools.cache
+def range_commits(base: str, head: str) -> frozenset[str]:
+    """The commits of *head*'s history that are not in *base*'s."""
+    return frozenset(git("rev-list", f"{base}..{head}").decode().split())
+
+
+@dataclass(frozen=True)
+class MergedList:
+    """A merged-PR list that read_merged checked (--merged): the main it was made for and the pull requests merged after
+    the batch's base up to *head*, oldest first, each as its number and its commit."""
+    head: str
+    merged: tuple[tuple[int, str], ...]
+
+
+# The merged-PR list make or verify reads (use_merged), which merged_pull_requests and merged_numbers add to theirs;
+# None without --merged.
+MERGED: MergedList | None = None
+
+
+def read_merged(path: Path, base: str, head: str) -> MergedList:
+    """The merged-PR list *path* gives for a batch from *base* up to *head* (--merged): JSON {"schema": MERGED_SCHEMA,
+    "head": "<head>", "merged": [{"number": N, "commit": "<commit>", "kind": "merge" | "fix-merge" | "squash" |
+    "fix-squash"}, ...]}, oldest first, for a main whose first-parent history merges pull requests in other ways than
+    the merge queue's own merges, which merged_pull_requests reads: as squashes, or within merges of integrated trees.
+    It adds pull requests to those merged_pull_requests finds, and is exactly what scripts/merged_list.py writes: git's
+    own entries for the range (merged_list.merged_entries). BatchError, saying why, unless it is that JSON, with no
+    other member, for *head* itself, and:
+    - every commit it lists is in *head*'s history and not in *base*'s;
+    - no commit is listed twice; a number may be, for a pull request merged twice, as main's first-parent history may
+      merge one, which merged_pull_requests then gives twice too;
+    - each `merge` and `fix-merge` is a commit of two or more parents whose first line is the merge queue's for its
+      number (MERGE); a `fix-merge`'s second parent is a review fix, a commit of one parent, the pull request's head,
+      whose message starts as REVIEW_FIX says, so that the merge's change from its first parent is the pull request's
+      with the fix; and each `squash` or `fix-squash` is a commit of one parent whose first line is a squash's for its
+      number (SQUASH), or the merge queue's merge's, as a pull request landed in one commit;
+    - every commit after *base* on *head*'s first-parent history whose first line is the merge queue's for a number
+      (merged_pull_requests) is listed, with that number;
+    - it lists every entry git's history gives (merged_list.merged_entries: the first-parent history's merges and
+      squashes, and those on the line of trees each merge of integrated trees there merges), with its number and its
+      kind, a `fix-squash` standing for a squash, as git cannot tell the two apart, and no other commit; a merge of
+      main back into a tree's line (its other parents all on the outer merge's first parent's history) gives nothing, as
+      in merged_list, and any other merge of trees within another stops the check;
+    - no commit it lists is an ancestor of one it lists before it."""
+    try:
+        data = DISTINCT_JSON.decode(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise BatchError(f"--merged {path} cannot be read ({error})") from None
+
+    def refuse(why: str) -> BatchError:
+        return BatchError(f"--merged {path} {why}")
+
+    if (not isinstance(data, dict) or set(data) != {"schema", "head", "merged"} or data["schema"] != MERGED_SCHEMA
+            or not isinstance(data["merged"], list)):
+        raise refuse(f'is not a merged-PR list: one object of "schema": "{MERGED_SCHEMA}", "head" and "merged"')
+    if data["head"] != head:
+        raise refuse(f"is made for {data['head']}, not for {head}, the commit the batch is made on")
+    entries = []
+    for entry in data["merged"]:
+        if (not isinstance(entry, dict) or set(entry) != {"number", "commit", "kind"}
+                or type(entry["number"]) is not int
+                or entry["number"] < 1 or not isinstance(entry["commit"], str)
+                or not re.fullmatch(r"[0-9a-f]{40}", entry["commit"]) or entry["kind"] not in MERGED_KINDS):
+            raise refuse(f"has an entry that is not {{\"number\": N, \"commit\": \"<full commit name>\", \"kind\": "
+                         f"{' | '.join(sorted(MERGED_KINDS))}}}: {json.dumps(entry)[:200]}")
+        entries.append((entry["number"], entry["commit"], entry["kind"]))
+    if repeated := sorted(key for key, count in Counter(commit for _, commit, _ in entries).items() if count > 1):
+        raise refuse(f"lists the commit {', '.join(repeated[:10])} more than once")
+    # One walk of the range, with each commit's parents, answers the rest.
+    parents = {line.split()[0]: line.split()[1:]
+               for line in git("rev-list", "--parents", f"{base}..{head}").decode().splitlines()}
+    if outside := [commit for _, commit, _ in entries if commit not in parents]:
+        raise refuse(f"lists {', '.join(outside[:10])}, not in {head}'s history after {base}")
+    listed = {commit: (number, kind) for number, commit, kind in entries}
+    subjects = {}
+    if entries:
+        lines = git("log", "--no-walk=unsorted", "--format=%H %s", "--stdin",
+                    data="".join(f"{commit}\n" for commit in listed).encode()).decode("utf-8", "replace").splitlines()
+        subjects = dict(line.partition(" ")[::2] for line in lines)
+    # The parents and the message of each fix-merge's second parent, which need not be in the range.
+    fixes: dict[str, tuple[int, str]] = {}
+    if seconds := sorted({parents[commit][1] for _, commit, kind in entries
+                          if kind == "fix-merge" and len(parents[commit]) > 1}):
+        records = git("log", "--no-walk=unsorted", "--format=%H%x00%P%x00%B%x00", "--stdin",
+                      data="".join(f"{commit}\n" for commit in seconds).encode()).decode("utf-8", "replace")
+        fields = records.split("\0")
+        fixes = {fields[at].strip(): (len(fields[at + 1].split()), fields[at + 2])
+                 for at in range(0, len(fields) - 2, 3)}
+    for number, commit, kind in entries:
+        match = MERGE.match(subjects.get(commit, ""))
+        if kind in ("merge", "fix-merge") and (len(parents[commit]) < 2 or not match or int(match.group(1)) != number):
+            raise refuse(f"lists {commit} as the {kind} of #{number}, which it is not: a merge's first line is "
+                         f"`Merge pull request #{number} from …` and it has two parents or more")
+        if kind == "fix-merge":
+            second = parents[commit][1]
+            fix_parents, message = fixes.get(second, (0, ""))
+            if fix_parents != 1 or not message.startswith(REVIEW_FIX):
+                raise refuse(f"lists {commit} as the fix-merge of #{number}, but its second parent {second} is no "
+                             f"review fix: a commit of one parent whose message starts `{REVIEW_FIX}`")
+        if kind in ("squash", "fix-squash") and len(parents[commit]) != 1:
+            raise refuse(f"lists {commit} as a {kind} of #{number}, which has {len(parents[commit])} parents, not one")
+        if kind in ("squash", "fix-squash") and not ((claim := SQUASH.match(subjects.get(commit, "")) or match)
+                                                     and int(claim.group(1)) == number):
+            raise refuse(f"lists {commit} as a {kind} of #{number}, which it is not: a squash's first line is "
+                         f"`Squashes #{number} at <commit>`, or `Merge pull request #{number} from …`")
+    for number, commit in merged_pull_requests(base, head):
+        if commit not in listed:
+            raise refuse(f"leaves out {commit}, which merged #{number} on {head}'s first-parent history")
+        if listed[commit][0] != number:
+            raise refuse(f"lists {commit} as #{listed[commit][0]}, but it merged #{number}")
+    # Git's own entries, by the walk merged_list.py prints.
+    try:
+        found = listing.merged_entries(base, head, run=git_text)
+    except listing.NestedTree as error:
+        raise refuse(f"cannot be checked: {error}") from None
+    for number, commit, kind, trees in found:
+        where = (f"on the line of trees that {trees} merges on {head}'s first-parent history" if trees
+                 else f"on {head}'s first-parent history")
+        if commit not in listed:
+            raise refuse(f"leaves out {commit}, the {kind} of #{number} {where}")
+        given, called = listed[commit]
+        if given != number or called != kind and (called, kind) != ("fix-squash", "squash"):
+            raise refuse(f"lists {commit} as the {called} of #{given}, but it is the {kind} of #{number} {where}")
+    if stray := sorted(listed.keys() - {commit for _, commit, _, _ in found}):
+        raise refuse(f"lists {', '.join(stray[:10])}, which git's history after {base} up to {head} gives as no pull "
+                     "request's merge or squash: the list is what scripts/merged_list.py writes, no more")
+    # Each commit's listed ancestors in the range, as bits of their places in the list, oldest commit first.
+    place = {commit: index for index, (_, commit, _) in enumerate(entries)}
+    reach: dict[str, int] = {}
+    for commit in reversed(git("rev-list", "--topo-order", f"{base}..{head}").decode().split()):
+        bits = 1 << place[commit] if commit in place else 0
+        for parent in parents[commit]:
+            bits |= reach.get(parent, 0)
+        reach[commit] = bits
+    for index, (_, commit, _) in enumerate(entries):
+        if later := reach[commit] >> (index + 1):
+            ancestor = entries[index + 1 + (later & -later).bit_length() - 1][1]
+            raise refuse(f"lists {ancestor} after {commit}, which it is an ancestor of: the list is oldest first")
+    return MergedList(head, tuple((number, commit) for number, commit, _ in entries))
+
+
+def use_merged(path: Path | None, base: str, head: str, bodies: Path | None = None) -> None:
+    """Check the merged-PR list *path* for a batch from *base* up to *head* (read_merged), if given, and make it the
+    one merged_pull_requests and merged_numbers add to theirs, for the rest of the run. BatchError for a list given
+    without the descriptions file *bodies* (--bodies): gh finds no description for a pull request that main merged
+    otherwise than with the merge queue's merge, and would read a description that the file withholds."""
+    global MERGED
+    if path is not None:
+        if bodies is None:
+            raise BatchError("--merged needs --bodies: with a merged-PR list, every description comes from the "
+                             "descriptions file, as gh finds none for a pull request main merged otherwise than with "
+                             "the merge queue's merge, and would read one the file withholds")
+        MERGED = read_merged(path, base, head)
+        merged_numbers.cache_clear()
+
+
+def merged_bodies(path: Path | None, bodies: dict[int, str], base: str, head: str) -> None:
+    """With a merged-PR list (use_merged), BatchError, naming the pull requests, unless the descriptions file *path*
+    gives *bodies* an entry for every pull request merged after *base* up to *head* (merged_pull_requests), and every
+    entry it does not withhold (read_bodies) its rendering: a string, empty only for an empty description. Nothing
+    without a list."""
+    if MERGED is None:
+        return
+    if missing := sorted({number for number, _ in merged_pull_requests(base, head)} - bodies.keys()):
+        raise BatchError(f"--bodies {path} has no entry for {numbered(missing)}, merged after {base} up to {head}: "
+                         "with --merged, every pull request merged in the batch's range has one")
+    if bare := sorted(number for number, text in bodies.items() if not getattr(text, "withheld", False)
+                      and (getattr(text, "html", None) is None or (text and not text.html))):
+        raise BatchError(f"--bodies {path} gives {numbered(bare)} no rendering: with --merged, every description the "
+                         'file does not withhold comes with its "html", empty only for an empty description')
 
 
 @functools.cache
 def merged_batches(head: str, after: str | None = None) -> tuple[tuple[int, str, str, str], ...]:
     """The batches merged into *head*'s first-parent history, oldest first, each as the number of the pull request that
     merged it, its commit, its base and the commit it brought the graph up to: the heads of merged pull requests that
-    are batches, or refreshes of one (merged_batch), as last_batch finds the newest. With *after*, only those merged
-    after it whose range reaches past it, as its commits say (batch_range): no older refresh or claim is re-checked, so
-    the cost does not grow with every batch ever refreshed. It counts batches for a description, and stops on no claim:
-    that is last_batch's and verify's to do, over the heads merged after the last batch's `Graph-sync-through:` commit,
-    which make and verify read first, so a claim that fails its re-check is left out here."""
+    are batches, refreshes of one or trailing merges of one (merged_batch), as last_batch finds the newest. With
+    *after*, only those merged after it whose range reaches past it, as its commits say (batch_range): no older refresh
+    or claim is re-checked, so the cost does not grow with every batch ever refreshed. It counts batches for a
+    description, and stops on no claim: that is last_batch's and verify's to do, over the heads merged after the last
+    batch's `Graph-sync-through:` commit, which make and verify read first, so a claim that fails its re-check is left
+    out here."""
     merges = {}
     lines = git("log", "--first-parent", "--merges", "--format=%P%x09%s", head).decode("utf-8", "replace").splitlines()
     for line in lines:
@@ -657,15 +1022,17 @@ def merged_batches(head: str, after: str | None = None) -> tuple[tuple[int, str,
 
 class Body(str):
     """A merged pull request's description; whether it was edited after the merge (*edited*), when its `Place:` lines
-    are left out, as no review of the merge saw them; and GitHub's rendering of it (*html*), when known, of which only
-    the lines it shows as plain text count (visible_lines)."""
+    are left out, as no review of the merge saw them; GitHub's rendering of it (*html*), when known, of which only
+    the lines it shows as plain text count (visible_lines); and whether the descriptions file withholds it
+    (*withheld*, read_bodies), when it is empty and its `Place:` and `Graph:` lines count for nothing."""
     edited: bool = False
     html: str | None = None
+    withheld: bool = False
 
 
-def body(text: str, edited: bool = False, rendered: str | None = None) -> Body:
+def body(text: str, edited: bool = False, rendered: str | None = None, withheld: bool = False) -> Body:
     value = Body(text)
-    value.edited, value.html = edited, rendered
+    value.edited, value.html, value.withheld = edited, rendered, withheld
     return value
 
 
@@ -699,13 +1066,22 @@ def fetch_bodies(merged: list[tuple[int, str]]) -> dict[int, Body]:
 def read_bodies(path: Path) -> dict[int, Body]:
     """Descriptions given as JSON: {"<number>": {"body": "<description>", "html": "<GitHub's rendering>", "edited":
     true}}, "edited" for one edited after the merge. A description given with no rendering ({"<number>":
-    "<description>"}, or no "html") places nothing: only the rendering says which lines GitHub shows."""
+    "<description>"}, or no "html") places nothing: only the rendering says which lines GitHub shows. An entry may
+    also say how its description reaches the batch, as a string, "author_route": one other than "META" withholds it,
+    so that its "body", and its "html" if given, must be empty, BatchError otherwise, and its pull request's `Place:`
+    and `Graph:` lines count for nothing, which a note says (graph_claims). Other members, such as "head",
+    "key_lines", "author" or "title", are ignored."""
     data = json.loads(path.read_text(encoding="utf-8"))
     bodies = {}
     for number, value in (data.items() if isinstance(data, dict) else []):
         if isinstance(value, dict) and isinstance(value.get("body"), str):
             rendered = value.get("html") if isinstance(value.get("html"), str) else None
-            bodies[int(number)] = body(value["body"], value.get("edited") is True, rendered)
+            if not isinstance(route := value.get("author_route", "META"), str):
+                raise BatchError(f"{path}: the author_route of #{number} is not a string")
+            if (withheld := route != "META") and (value["body"] or value.get("html") not in (None, "")):
+                raise BatchError(f"{path}: the entry of #{number} withholds its description (its author_route is not "
+                                 '"META") but gives text: a withheld entry\'s body, and its html if given, are empty')
+            bodies[int(number)] = body(value["body"], value.get("edited") is True, rendered, withheld)
         elif isinstance(value, str):
             bodies[int(number)] = body(value)
         else:
@@ -823,9 +1199,9 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
     """The module, field and topic title a `Place:` line gives: `<module> -> <field>`, and ` | <topic title>` after
     them when it names the topic; ValueError if it is anything else. The module is written as scripts/taxonomy.json
     keys it, a path of Lean identifiers without `.lean`, and the field as `<subject>/<field>` or
-    `<subject>/<field>/<subfield>`. A title is one line of at most TITLE_LIMIT printable characters, none of UNSAFE,
-    with no address (`://`), which GitHub would read as a reference, and no math the site would not show as such
-    (math_findings), as the folder pages show it.
+    `<subject>/<field>/<subfield>`, a subfield at any depth. A title is one line of at most TITLE_LIMIT printable
+    characters, none of UNSAFE, with no address (`://`), which GitHub would read as a reference, and no math the site
+    would not show as such (math_findings), as the folder pages show it.
     The error never repeats the line's text, which is untrusted."""
     match = PLACE_VALUE.fullmatch(value)
     if not match:
@@ -853,13 +1229,10 @@ def default_title(head: str, module: str) -> str:
 
 
 def fields_of(taxonomy: dict) -> set[str]:
-    """Every place a module may go: each subject's fields and subfields, as `<subject>/<field>[/<subfield>]`."""
-    found = set()
-    for subject, entry in taxonomy["subjects"].items():
-        for spec in entry.get("fields", []):
-            found.add(f"{subject}/{spec['slug']}")
-            found.update(f"{subject}/{spec['slug']}/{sub['slug']}" for sub in spec.get("subfields", []))
-    return found
+    """Every place a module may go: each subject's fields and subfields, at any depth, as
+    `<subject>/<field>[/<subfield>...]`."""
+    return {f"{subject}/{path}" for subject, entry in taxonomy["subjects"].items()
+            for path, _ in wiki.taxonomy_folders(entry.get("fields", []))}
 
 
 def placement_of(module: str, placements: dict) -> dict | None:
@@ -1048,7 +1421,7 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
 
     asked: dict[str, dict[tuple[str, str], list[int]]] = {}
     for number, commit in merged_pull_requests(base, head):
-        if number not in bodies:
+        if number not in bodies or getattr(bodies[number], "withheld", False):
             continue
         # Only GitHub's rendering says which lines it shows as plain text; the Markdown's reading serves the notes.
         rendered = getattr(bodies[number], "html", None)
@@ -1338,6 +1711,59 @@ def held_trailers(message: str) -> list[str]:
     return found
 
 
+def read_withhold(path: Path) -> list[str]:
+    """The declarations the file *path* asks the batch to give no page (--withhold), sorted: one Lean name a line,
+    maybe followed by blanks and a `#` comment, with blank lines and `#` comments between. BatchError, naming the line,
+    for any other line or a name given twice, or for a file it cannot read."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise BatchError(f"the withhold list {path} cannot be read: {error}") from None
+    found: dict[str, int] = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        if not (stripped := line.strip()) or stripped.startswith("#"):
+            continue
+        if not (match := WITHHELD_LINE.fullmatch(stripped)):
+            raise BatchError(f"the withhold list {path}, line {number} (`{stripped[:80]}`), is no declaration name: "
+                             "write one Lean name a line, with blank lines and `#` comments")
+        if match.group(1) in found:
+            raise BatchError(f"the withhold list {path}, line {number}, names {match.group(1)} again, as line "
+                             f"{found[match.group(1)]} does")
+        found[match.group(1)] = number
+    return sorted(found)
+
+
+def withheld_trailers(message: str) -> list[str]:
+    """The declarations that the `Graph-sync-withheld:` trailers of a commit message's trailer block (trailer_lines)
+    name, in order; BatchError for one that names none."""
+    found = []
+    for line in trailer_lines(message):
+        key, colon, value = line.partition(":")
+        if colon and key == WITHHELD_TRAILER:
+            if not WITHHELD_LINE.fullmatch(name := value.strip(GIT_SPACE)) or "#" in name:
+                raise BatchError(f"the batch's {WITHHELD_TRAILER} trailer cannot be read: `{name[:80]}` is no "
+                                 "declaration name")
+            found.append(name)
+    return found
+
+
+def request_problem(names: list[str], links: "LinkPlan", index) -> str | None:
+    """Why the batch cannot give no page by request to the declarations *names* (--withhold, a `Graph-sync-withheld:`
+    trailer), given its link plan *links* and the Lean index *index* of the commit it is made on, or None: a name that
+    is no declaration there, that the batch withholds for a planned page left for an editor already, or that a release
+    gives a page (release_plan), which would then be withheld and given a page at once."""
+    if unknown := [name for name in names if name not in index.declarations]:
+        return (f"{', '.join(unknown[:10])} {'is' if len(unknown) == 1 else 'are'} no declaration where the batch is "
+                "made")
+    if overlap := sorted(set(names) & set(links.withheld)):
+        return (f"{', '.join(overlap[:10])} {'is' if len(overlap) == 1 else 'are'} withheld for a planned page left "
+                "for an editor already")
+    if released := sorted(set(names) & {name for item in links.released for name in item.names}):
+        return (f"{', '.join(released[:10])} {'is' if len(released) == 1 else 'are'} given a page by a release "
+                "(--release, `Graph-sync-release:`), so cannot be withheld by request")
+    return None
+
+
 @dataclass(frozen=True)
 class Released:
     """A release a batch applies (release_plan): the planned page's article id and path from the roadmap, the pull
@@ -1393,6 +1819,9 @@ class LinkPlan:
     # The planned pages on a hold list that a `Graph:` line names, by article id, which it leaves for an editor (`left`
     # gives each its reason and the declarations it withholds) and records in `Graph-sync-held:` trailers.
     held: list[str] = field(default_factory=list)
+    # The declarations given no page by request (--withhold), sorted, which it records in `Graph-sync-withheld:`
+    # trailers.
+    requested: list[str] = field(default_factory=list)
     # The planned pages left for an editor that an earlier merged batch left the same way, by article id, each with the
     # number of the pull request that merged that batch and its commit (earlier_left): set only for a description that
     # passes BODY_LIMIT with every list at its shortest, which then counts them under that batch.
@@ -1403,8 +1832,14 @@ class LinkPlan:
 
     @property
     def withheld(self) -> list[str]:
-        """The declarations the batch gives no page, as the scoped sync's --withhold takes them."""
+        """The declarations the batch gives no page as they may state a planned page left for an editor."""
         return sorted({name for *_, names in self.left for name in names})
+
+    @property
+    def unpaged(self) -> list[str]:
+        """Every declaration the batch gives no page, as the scoped sync's --withhold takes them: those it withholds
+        for a planned page, and those withheld by request."""
+        return sorted({*self.withheld, *self.requested})
 
 
 def numbered(numbers: list[int]) -> str:
@@ -1424,6 +1859,9 @@ def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str
     for number, _ in merged_pull_requests(base, head):
         if number not in bodies:
             notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: its description is not known")
+            continue
+        if getattr(bodies[number], "withheld", False):
+            notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: its description is withheld")
             continue
         rendered = getattr(bodies[number], "html", None)
         written = {article for value in place_lines(bodies[number], GRAPH) for article in ARTICLE.findall(value)}
@@ -2123,16 +2561,12 @@ def digests_of(data: bytes, where: str) -> dict[str, str]:
     return digests
 
 
-def merge_digests(base: bytes, batch: bytes, main: bytes) -> DigestMerge:
-    """scripts/wiki-sync.json merged three ways, key by key: from *base*, the file where the batch and main part, the
-    batch's file and main's. A declaration only one side adds, changes or removes takes that side's digest, or none,
-    and one both set alike takes that; BatchError, saying to make a new batch, for one they change differently, a
-    removal against a change included. The bytes are those the sync writes (sync_wiki.py, declarations): sorted by
-    declaration, `indent=0`, `ensure_ascii=False` and a final line feed."""
-    was, ours, theirs = (digests_of(base, "where the batch was made"), digests_of(batch, "on the batch"),
-                         digests_of(main, "on main"))
-    merged: dict[str, str] = {}
-    found, conflicts = DigestMerge(b""), []
+def merge_keys(was: dict, ours: dict, theirs: dict, found: "DigestMerge | PlacementMerge") -> tuple[dict, list[str]]:
+    """Three mappings merged key by key: from *was*, where the batch and main part, the batch's (*ours*) and main's
+    (*theirs*). A key only one side adds, changes or removes takes that side's value, or none, and one both set alike
+    takes that; *found* gets each changed key by where its value comes from (main, batch, both). The merged mapping,
+    and the keys the two sides change differently, a removal against a change included."""
+    merged, conflicts = {}, []
     for key in sorted(was.keys() | ours.keys() | theirs.keys()):
         before, mine, other = was.get(key), ours.get(key), theirs.get(key)
         if mine == other:
@@ -2150,6 +2584,19 @@ def merge_digests(base: bytes, batch: bytes, main: bytes) -> DigestMerge:
             continue
         if value is not None:
             merged[key] = value
+    return merged, conflicts
+
+
+def merge_digests(base: bytes, batch: bytes, main: bytes) -> DigestMerge:
+    """scripts/wiki-sync.json merged three ways, key by key (merge_keys): from *base*, the file where the batch and main
+    part, the batch's file and main's. A declaration only one side adds, changes or removes takes that side's digest, or
+    none, and one both set alike takes that; BatchError, saying to make a new batch, for one they change differently, a
+    removal against a change included. The bytes are those the sync writes (sync_wiki.py, declarations): sorted by
+    declaration, `indent=0`, `ensure_ascii=False` and a final line feed."""
+    was, ours, theirs = (digests_of(base, "where the batch was made"), digests_of(batch, "on the batch"),
+                         digests_of(main, "on main"))
+    found = DigestMerge(b"")
+    merged, conflicts = merge_keys(was, ours, theirs, found)
     if conflicts:
         raise BatchError(f"the batch and main change the docstring digest of {len(conflicts)} declaration"
                          f"{'s' * (len(conflicts) != 1)} differently in {DIGESTS_PATH}: {', '.join(conflicts[:10])}"
@@ -2160,11 +2607,96 @@ def merge_digests(base: bytes, batch: bytes, main: bytes) -> DigestMerge:
 
 
 def digest_merge(base: str, commit: str, onto: str) -> DigestMerge:
-    """merge_digests of scripts/wiki-sync.json at *base*, *commit* and *onto*: BatchError if one of them has none."""
-    texts = blobs([f"{rev}:{DIGESTS_PATH}" for rev in (base, commit, onto)])
-    if any(data is None for data in texts.values()):
+    """merge_digests of scripts/wiki-sync.json at *base*, *commit* and *onto*: BatchError if one of them has none, as
+    `git ls-tree` says (blob); a file a tree has that git cannot read is the runner's to fix, never the commits'."""
+    texts = [blob(rev, DIGESTS_PATH) for rev in (base, commit, onto)]
+    if any(data is None for data in texts):
         raise BatchError(f"{DIGESTS_PATH} is missing where the batch was made, on it or on main", NEW_BATCH, ": ")
-    return merge_digests(*texts.values())
+    return merge_digests(*texts)
+
+
+@dataclass
+class PlacementMerge:
+    """scripts/taxonomy.json merged placement by placement (merge_placements): its bytes, main's file with the batch's
+    own placement edits written as make writes them, and its placements by where their entry comes from: those main
+    alone changed, each with its entry before and on main (None for none), those the batch alone changed, and those
+    both changed alike."""
+    data: bytes
+    main: dict[str, tuple[dict | None, dict | None]] = field(default_factory=dict)
+    batch: list[str] = field(default_factory=list)
+    both: list[str] = field(default_factory=list)
+
+
+# The keys of a placement as make writes one and the wiki reads it (generate_wiki.topic_folders,
+# extract_mathlib_graph.placement_entry): its topic's field and title, and the optional folder the topic's pages take.
+PLACEMENT_KEYS = (frozenset({"to", "title"}), frozenset({"to", "title", "folder"}))
+
+
+def placements_of(data: bytes, where: str) -> tuple[str, dict[str, dict]]:
+    """The text of a scripts/taxonomy.json and its placements: BatchError unless it is strict JSON (DISTINCT_JSON), an
+    object whose "placements" maps modules to entries as make writes them, each an object of PLACEMENT_KEYS whose
+    values are strings that are not blank, which edit_placements and topic_folders read; the first entry that is not
+    one is named."""
+    try:
+        text = data.decode("utf-8")
+        value = DISTINCT_JSON.decode(text)
+    except ValueError as error:
+        raise BatchError(f"{TAXONOMY_PATH} {where} cannot be read ({error})", NEW_BATCH, ": ") from None
+    placements = value.get("placements") if isinstance(value, dict) else None
+    if not isinstance(placements, dict):
+        raise BatchError(f"{TAXONOMY_PATH} {where} has no placements, one object of modules' entries", NEW_BATCH, ": ")
+    for key, entry in sorted(placements.items()):
+        if not (isinstance(entry, dict) and frozenset(entry) in PLACEMENT_KEYS
+                and all(isinstance(item, str) and item.strip() for item in entry.values())):
+            raise BatchError(f"{TAXONOMY_PATH} {where} places {key} as {json.dumps(entry, ensure_ascii=False)[:200]}, "
+                             "not as make writes a placement: `to` and `title`, with an optional `folder`, each a "
+                             "string that is not blank", NEW_BATCH)
+    return text, placements
+
+
+def merge_placements(base: bytes, batch: bytes, main: bytes) -> PlacementMerge:
+    """scripts/taxonomy.json merged three ways, placement by placement (merge_keys): from *base*, the file where the
+    batch and main part, the batch's file and main's. The placements the batch alone adds, changes or removes are
+    written onto main's file as make writes them (edit_placements), so that the bytes are those a batch made on main
+    would write for them, and every other line is main's. BatchError, saying to make a new batch, for a module the two
+    place differently, a removal against a change included, and for a batch file that is not *base*'s with the batch's
+    placement edits written as make writes them: a batch changes nothing else in the file, so nothing else conflicts."""
+    (was_text, was), (ours_text, ours), (theirs_text, theirs) = (
+        placements_of(base, "where the batch was made"), placements_of(batch, "on the batch"),
+        placements_of(main, "on main"))
+
+    def edited(text: str, placed: dict, keys: list[str], entries: dict, where: str) -> str:
+        """*text*, whose placements are *placed*, with the entry *entries* gives each of *keys*, or none."""
+        try:
+            return edit_placements(text, {key: entries[key] for key in keys if key in entries},
+                                   [key for key in keys if key in placed])
+        except (ValueError, SystemExit, LookupError, TypeError, AttributeError) as error:
+            # The writer's own refusals, and what topic_folders makes of a taxonomy of another shape: the data's.
+            raise BatchError(f"the batch's placements cannot be written onto {TAXONOMY_PATH} {where} "
+                             f"({type(error).__name__}: {error})", NEW_BATCH, ": ") from None
+
+    own = sorted(key for key in was.keys() | ours.keys() if was.get(key) != ours.get(key))
+    if edited(was_text, was, own, ours, "where the batch was made") != ours_text:
+        raise BatchError(f"the batch's {TAXONOMY_PATH} is not the file where it was made with its placement edits "
+                         "written as make writes them", NEW_BATCH)
+    found = PlacementMerge(b"")
+    merged, conflicts = merge_keys(was, ours, theirs, found)
+    if conflicts:
+        raise BatchError(f"the batch and main place {len(conflicts)} module{'s' * (len(conflicts) != 1)} differently "
+                         f"in {TAXONOMY_PATH}: {', '.join(conflicts[:10])}{', …' if len(conflicts) > 10 else ''}",
+                         NEW_BATCH)
+    found.data = edited(theirs_text, theirs, found.batch, merged, "on main").encode("utf-8")
+    return found
+
+
+def placement_merge(base: str, commit: str, onto: str) -> PlacementMerge:
+    """merge_placements of scripts/taxonomy.json at *base*, *commit* and *onto*: BatchError if one of them has none, as
+    `git ls-tree` says (blob), which leaves the merge none (readable_taxonomy); a file a tree has that git cannot read
+    is the runner's to fix, never the commits'."""
+    texts = [blob(rev, TAXONOMY_PATH) for rev in (base, commit, onto)]
+    if any(data is None for data in texts):
+        raise BatchError(f"merged into {onto}, the batch leaves no {TAXONOMY_PATH}", NEW_BATCH, ": ")
+    return merge_placements(*texts)
 
 
 @functools.cache
@@ -2288,65 +2820,70 @@ def readable_taxonomy(tree: str, onto: str) -> None:
                          ": ") from None
 
 
-def refreshed_tree(head: str, commit: str, through: str, onto: str, since: str) -> tuple[str, DigestMerge]:
+def refreshed_tree(head: str, commit: str, through: str, onto: str,
+                   since: str) -> tuple[str, DigestMerge, PlacementMerge]:
     """The tree refresh writes when it merges the commit of main *onto* into *head*, the head of the pull request of
     the batch *commit*, made on *through*: the batch itself, or a refresh of it that merges the commit of main
     *since* (*through* for the batch). The one function refresh, verify's check of a refresh (check_refresh) and
     verify's merge into a newer main use, so that they cannot disagree. It is always the batch's merge into *onto*:
     `git merge-tree`'s tree, every file merged but scripts/wiki-sync.json, which is merged key by key from *through*,
-    the batch's file and main's (merge_digests), with the merged digests. BatchError, saying why and to make a new
-    batch, unless every rule holds:
+    the batch's file and main's (merge_digests), and scripts/taxonomy.json, merged placement by placement from them
+    (merge_placements), with the merged digests and placements. BatchError, saying why and to make a new batch, unless
+    every rule holds:
 
     - (*onto*, *head*), the pair the push and the merge queue merge, must conflict, or *head* would need no refresh,
-      and only in scripts/wiki-sync.json;
-    - (*onto*, the batch) may merge cleanly; otherwise its only conflicting path must be scripts/wiki-sync.json;
-    - no digest two digests conflict over, and scripts/taxonomy.json readable once merged;
+      and only in scripts/wiki-sync.json and scripts/taxonomy.json;
+    - (*onto*, the batch) may merge cleanly; otherwise it may conflict only in those two files;
+    - no digest two digests conflict over, no module the batch and main place differently, and scripts/taxonomy.json
+      readable once merged;
     - for a refresh of a refresh, no declaration whose digest the batch and main had both changed alike by *since*,
       both setting it or both removing it, that main changes, removes or restores after it: the batch's merge would
       take back what main did;
-    - and, for a refresh of a refresh, the tree is the one *head* merged into *onto* gives, with scripts/wiki-sync.json
-      merged key by key from *since*, its merge base: else the push would carry a change that merge does not make."""
+    - and, for a refresh of a refresh, the tree is the one *head* merged into *onto* gives, with the two files merged
+      the same way from *since*, its merge base: else the push would carry a change that merge does not make."""
     def refuse(why: str) -> BatchError:
         return BatchError(why, NEW_BATCH)
 
     def listed(paths: list[str]) -> str:
         return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
 
+    def merged_files(tree: str, digests: DigestMerge, placements: PlacementMerge) -> str:
+        return tree_with(tree, {path: git("hash-object", "-w", "--stdin", data=data).decode().strip()
+                                for path, data in ((DIGESTS_PATH, digests.data), (TAXONOMY_PATH, placements.data))})
+
     clean, head_tree, conflicted = merge_tree(onto, head)
     if clean:
         raise BatchError(f"{head} merges cleanly into {onto}", "it needs no refresh, and a new head would only dismiss "
                          "its approvals", ": ")
-    if others := [path for path in conflicted if path != DIGESTS_PATH]:
+    if others := [path for path in conflicted if path not in (DIGESTS_PATH, TAXONOMY_PATH)]:
         raise refuse(f"{'the batch' if head == commit else head} no longer merges cleanly into {onto}: git cannot merge "
                      f"{listed(others)}")
     tree = head_tree
     if head != commit:
         _, tree, conflicted = merge_tree(onto, commit)
-        if others := [path for path in conflicted if path != DIGESTS_PATH]:
+        if others := [path for path in conflicted if path not in (DIGESTS_PATH, TAXONOMY_PATH)]:
             raise refuse(f"the batch {commit} no longer merges cleanly into {onto}: git cannot merge {listed(others)}")
-        texts = blobs([f"{rev}:{DIGESTS_PATH}" for rev in (through, commit, since, onto)])
-        if any(data is None for data in texts.values()):
+        texts = [blob(rev, DIGESTS_PATH) for rev in (through, commit, since, onto)]
+        if any(data is None for data in texts):
             raise refuse(f"{DIGESTS_PATH} is missing where the batch was made, on it or on main")
-        was, ours, then, now = (digests_of(data, where) for data, where in zip(texts.values(), (
+        was, ours, then, now = (digests_of(data, where) for data, where in zip(texts, (
             "where the batch was made", "on the batch", f"at {since}", "on main")))
         if changed := sorted(key for key in was.keys() | ours.keys()
                              if then.get(key) == ours.get(key) != was.get(key) and now.get(key) != ours.get(key)):
             raise refuse(f"the batch and main had changed the docstring digest of {len(changed)} declaration"
                          f"{'s' * (len(changed) != 1)} alike by {since}, both setting it or both removing it, which "
                          f"main changes, removes or restores after it: {listed(changed)}")
-    digests = digest_merge(through, commit, onto)
-    tree = tree_with(tree, {DIGESTS_PATH: git("hash-object", "-w", "--stdin", data=digests.data).decode().strip()})
+    digests, placements = digest_merge(through, commit, onto), placement_merge(through, commit, onto)
+    tree = merged_files(tree, digests, placements)
     readable_taxonomy(tree, onto)
     if head != commit:
-        merged = digest_merge(since, head, onto)
-        actual = tree_with(head_tree, {DIGESTS_PATH: git("hash-object", "-w", "--stdin", data=merged.data)
-                                       .decode().strip()})
+        actual = merged_files(head_tree, digest_merge(since, head, onto), placement_merge(since, head, onto))
         if actual != tree:
             differ = sorted(os.fsdecode(path) for path in git("diff-tree", "-r", "-z", "--name-only", "--no-renames",
                                                               tree, actual).split(b"\0") if path)
             raise refuse(f"merged into {onto}, {head} gives other files than the batch {commit} merged into it: "
                          f"{listed(differ)}")
-    return tree, digests
+    return tree, digests, placements
 
 
 def check_refresh(commit: str, through: str, chain: list[tuple[str, str]]) -> None:
@@ -2356,7 +2893,7 @@ def check_refresh(commit: str, through: str, chain: list[tuple[str, str]]) -> No
     left out in another. BatchError otherwise, naming the files that differ or the message."""
     head, since = commit, through
     for link, onto in chain:
-        tree, digests = refreshed_tree(head, commit, through, onto, since)
+        tree, digests, placements = refreshed_tree(head, commit, through, onto, since)
         have = git("rev-parse", f"{link}^{{tree}}").decode().strip()
         if have != tree:
             differ = sorted(os.fsdecode(path) for path in git("diff-tree", "-r", "-z", "--name-only", "--no-renames",
@@ -2364,11 +2901,145 @@ def check_refresh(commit: str, through: str, chain: list[tuple[str, str]]) -> No
             raise BatchError(f"{link} is not the refresh of the batch {commit} with main at {onto} that refresh "
                              f"writes: {', '.join(differ[:10])}{', …' if len(differ) > 10 else ''} "
                              f"differ{'s' * (len(differ) == 1)}", NEW_BATCH)
-        if commit_message(link) != refresh_message(commit, through, onto, digests):
+        if commit_message(link) != refresh_message(commit, through, onto, digests, placements):
             raise BatchError(f"{link} is not the refresh of the batch {commit} with main at {onto} that refresh "
                              "writes: its message differs from the one refresh writes",
                              f"{NEW_BATCH}, or push the refresh as refresh wrote it")
         head, since = link, onto
+
+
+def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
+    """Check that each trailing merge in *chain* (trail_links) of the batch *commit* merges the commit of main it names
+    into its first parent as git merges them, from git alone: its message carries the batch's trailers, the lines of
+    its trailer block with a batch's key, byte for byte (batch_claim); every file `git merge-tree` of its two parents
+    merges cleanly (merge_tree) is the merge's, byte for byte and mode for mode, present or absent; and each file git
+    cannot merge is one a trailing merge may resolve (TRAIL_PATHS), with its parents' mode, resolved as the exact
+    three-way merge of the two parents' files from their one merge base (merge_problem). BatchError otherwise, naming
+    the trailing merge and the files."""
+    def listed(paths: list[str]) -> str:
+        return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
+
+    trailers_wanted = batch_claim(commit)
+    for link, onto in chain:
+        if batch_claim(link) != trailers_wanted:
+            raise BatchError(f"{link} does not carry the trailers of the batch {commit}, byte for byte")
+        ours = git("rev-parse", f"{link}^1").decode().strip()
+        _, tree, conflicted = merge_tree(ours, onto)
+        if others := [path for path in conflicted if not TRAIL_PATHS.fullmatch(path)]:
+            raise BatchError(f"git cannot merge {listed(others)} when {link} merges {onto} into {ours}, which a "
+                             "trailing merge may not resolve")
+        differ = [os.fsdecode(path) for path in git("diff-tree", "-r", "-z", "--name-only", "--no-renames", tree,
+                                                    link).split(b"\0") if path]
+        if changed := sorted(path for path in differ if path not in conflicted):
+            raise BatchError(f"{link} changes {listed(changed)}, which git merges cleanly from {ours} and {onto}")
+        if not conflicted:
+            continue
+        bases = git("merge-base", "--all", ours, onto).decode().split()
+        if len(bases) != 1:
+            raise BatchError(f"{ours} and {onto}, which {link} merges, have {len(bases)} merge bases, not one")
+        for path in conflicted:
+            modes = [mode_of(rev, path) for rev in (ours, onto, link)]
+            if modes[2] != modes[0] or modes[2] != modes[1]:
+                raise BatchError(f"{link} gives {path} the mode {modes[2]}, where {ours} gives it {modes[0]} and "
+                                 f"{onto} {modes[1]}: a trailing merge keeps a resolved file's mode")
+            if problem := merge_problem(path, *(blob(rev, path) for rev in (bases[0], ours, onto, link))):
+                raise BatchError(f"{link} does not resolve {path} as the three-way merge of {ours} and {onto} from "
+                                 f"{bases[0]}: {problem}")
+
+
+def mode_of(commit: str, path: str) -> str | None:
+    """The mode of the file *path* at *commit*, as `git ls-tree` gives it, or None for no entry."""
+    entry = git("ls-tree", "--full-tree", commit, "--", path)
+    return entry.split(b" ", 1)[0].decode() if entry else None
+
+
+def merged_side(was, ours, theirs):
+    """What a three-way merge keeps of one thing, such as a row's lines or how many times a line appears, that is *was*
+    at the merge base and *ours* and *theirs* on the two sides: the side that changes it, either when both change it
+    alike; None when they change it differently, which is a conflict."""
+    return ours if ours == theirs or theirs == was else theirs if ours == was else None
+
+
+def merge_problem(path: str, was: bytes | None, ours: bytes | None, theirs: bytes | None,
+                  merged: bytes | None) -> str | None:
+    """Why *merged*, the file *path* of a trailing merge that git cannot merge, is not the exact three-way merge of
+    *ours* and *theirs*, the files of its two parents, from *was*, their merge base's (None for no file there), or None
+    when it is (check_trail).
+    - scripts/wiki-sync.json and scripts/taxonomy.json must be, byte for byte, what refresh writes for that merge: the
+      digests merged key by key (merge_digests), the placements placement by placement (merge_placements), whose
+      refusals, such as a key the two sides change differently, are conflicts.
+    - A links file merges row by row, by article id: each id's rows, as raw lines, are the side's that changes them, or
+      both sides' when they change them alike, and an id the two change differently, or that one removes while the
+      other changes it, is a conflict; a line that holds no row with an id, a blank one or the end after the last line
+      feed included, merges as an id of its own. The merge's lines must be those, each as many times, in any order, so
+      that no row is duplicated, reformatted or lost.
+    - A folder page merges entry by entry, an entry a non-blank line, counted: the merge base's, with what either side
+      adds and without what either removes, an entry the two change differently a conflict. The merge's entries must be
+      those, each as many times, and keep the order each side gives the ones it has."""
+    def listed(keys: list[str]) -> str:
+        return ", ".join(repr(key)[:80] for key in keys[:5]) + (", …" if len(keys) > 5 else "")
+
+    if ours is None or theirs is None or merged is None:
+        return "it is missing from a parent or from the merge"
+    if path in (DIGESTS_PATH, TAXONOMY_PATH):
+        if was is None:
+            return "it is missing where its parents part"
+        digests = path == DIGESTS_PATH
+        try:
+            want = (merge_digests if digests else merge_placements)(was, ours, theirs).data
+        except BatchError as error:
+            return error.why
+        return None if merged == want else ("it is not, byte for byte, the file refresh writes for that merge, the "
+                                            + ("digests merged key by key" if digests else
+                                               "placements merged placement by placement"))
+    try:
+        texts = [(data or b"").decode("utf-8") for data in (was, ours, theirs, merged)]
+    except UnicodeDecodeError as error:
+        return f"a file cannot be read ({error})"
+    if path.endswith(".jsonl"):
+        def rows(text: str) -> dict[str, tuple[str, ...]]:
+            found: dict[str, list[str]] = {}
+            for line in text.split("\n"):
+                try:
+                    row = DISTINCT_JSON.decode(line)
+                except ValueError:
+                    row = None
+                key = row["id"] if isinstance(row, dict) and isinstance(row.get("id"), str) else line
+                found.setdefault(key, []).append(line)
+            return {key: tuple(value) for key, value in found.items()}
+
+        before, mine, other = (rows(text) for text in texts[:3])
+        want, conflicts = Counter(), []
+        for key in sorted(before.keys() | mine.keys() | other.keys()):
+            if (value := merged_side(*(side.get(key, ()) for side in (before, mine, other)))) is None:
+                conflicts.append(key)
+            else:
+                want.update(value)
+        if conflicts:
+            return (f"its parents change the rows of {listed(conflicts)} differently from their merge base, or one "
+                    "removes a row the other changes")
+        have, kind = Counter(texts[3].split("\n")), "lines"
+    else:
+        entries = [[line for line in text.split("\n") if line.strip(GIT_SPACE)] for text in texts]
+        before, mine, other = (Counter(side) for side in entries[:3])
+        want, conflicts = Counter(), []
+        for line in sorted(before.keys() | mine.keys() | other.keys()):
+            if (count := merged_side(before[line], mine[line], other[line])) is None:
+                conflicts.append(line)
+            elif count:
+                want[line] = count
+        if conflicts:
+            return f"its parents change the entries {listed(conflicts)} differently from their merge base"
+        have, kind = Counter(entries[3]), "entries"
+        if have == want:
+            for name, side in (("first", entries[1]), ("second", entries[2])):
+                kept = set(side) & set(want)
+                if [line for line in entries[3] if line in kept] != [line for line in side if line in kept]:
+                    return f"it does not keep the order its {name} parent gives its entries"
+    if have != want:
+        return (f"its {kind} are not the three-way merge of its parents' from their merge base, each as many times: "
+                f"it lacks {sum((want - have).values())} and has {sum((have - want).values())} more")
+    return None
 
 
 def released_count(links: "LinkPlan") -> int:
@@ -2450,9 +3121,9 @@ def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
     past *base* is recomputed as verify recomputes it: its link plan from its own base up to the commit it brought
     the graph up to, with the taxonomy it wrote and its own `Graph-sync-release:` and `Graph-sync-held:` trailers, from
     the descriptions of
-    the pull requests its range merged (bodies_with), every one of which must be known: BatchError when the file
-    *path* gave the descriptions and lacks one, since verify, fetching them, would count what this cannot; fetched, a
-    batch one of whose descriptions is still not known counts no page. Nor does a batch count a page whose article id
+    the pull requests its range merged (bodies_with), every one of which must be known: a batch one of whose
+    descriptions the file *path* lacks, or, fetched, is still not known, counts no page, which a note says, as verify
+    then counts none either. Nor does a batch count a page whose article id
     a description of its range that graph_claims leaves out now, edited after its merge or with no rendering, gives
     on a `Graph:` line in any case, as the batch may have read that description when it was made; a note names such
     pages. A batch that cannot be recomputed counts no page either. The notes say which batches counted no page, and
@@ -2472,11 +3143,6 @@ def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
         covered = bodies_with(earlier_base, through, bodies, path)
         merged = [pull for pull, _ in merged_pull_requests(earlier_base, through)]
         if missing := [pull for pull in merged if pull not in covered]:
-            if path:
-                raise BatchError(f"{path} has no description for {numbered(missing)}, merged in the range of the batch "
-                                 f"merged in #{number}, which the description recomputes to count the planned pages "
-                                 "that batch left: add them to the file as gh gives them, with their rendering, or "
-                                 "leave out --bodies")
             notes.append(f"the batch merged in #{number} counts no page: the descriptions of {numbered(missing)} "
                          "are not known")
             continue
@@ -2753,7 +3419,8 @@ def message_for(base: str, head: str, plan: PlacementPlan, report: dict, links: 
     return "\n".join([f"{SUBJECT}{head[:12]}", "", textwrap.fill(summary, 72), "", f"{BASE_TRAILER}: {base}",
                       f"{THROUGH_TRAILER}: {head}",
                       *(f"{RELEASE_TRAILER}: {value}" for value in (release_values(links) if links else [])),
-                      *(f"{HELD_TRAILER}: {article}" for article in (links.held if links else [])), ""])
+                      *(f"{HELD_TRAILER}: {article}" for article in (links.held if links else [])),
+                      *(f"{WITHHELD_TRAILER}: {name}" for name in (links.requested if links else [])), ""])
 
 
 def make(options) -> int:
@@ -2774,14 +3441,16 @@ def make(options) -> int:
     if base == head or base not in mainline(head):
         raise BatchError(f"{base} is not an older commit of this branch's first-parent history")
     print(f"Batch from {base} up to {head}.", flush=True)
+    use_merged(options.merged, base, head, options.bodies)
     bodies = bodies_for(base, head, options.bodies)
+    merged_bodies(options.bodies, bodies, base, head)
     if options.bodies:
         # What earlier_left needs from the file only once the description proves too long, which is after the sync.
         for number, missing in earlier_gaps(base, head, bodies):
             print(f"warning: {options.bodies} has no description for {numbered(missing)}, merged in the range of the "
                   f"batch merged in #{number}: should the description be too long to list every planned page left for "
-                  "an editor, make stops after its commit; add them to the file as gh gives them, with their "
-                  "rendering, or leave out --bodies", file=sys.stderr, flush=True)
+                  "an editor, that batch counts no page in it; add them to the file as gh gives them, with their "
+                  "rendering, for it to count them", file=sys.stderr, flush=True)
     indexes = (lean_index(base), lean_index(head))
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
@@ -2810,6 +3479,11 @@ def make(options) -> int:
     if links.withheld:
         print(f"Withheld, so with no page, as they may state a planned page left for an editor: "
               f"{', '.join(links.withheld)}", flush=True)
+    if options.withhold:
+        links.requested = read_withhold(options.withhold)
+        if problem := request_problem(links.requested, links, indexes[1]):
+            raise BatchError(f"the withhold list {options.withhold} cannot be applied: {problem}; nothing is written")
+        print(f"Withheld by request, so with no page: {', '.join(links.requested)}", flush=True)
     edits = link_edits(head, links.links)
     for path, data in edits.items():
         (wiki.ROOT / path).write_bytes(data)
@@ -2817,13 +3491,17 @@ def make(options) -> int:
     synthetic = synthetic_base(base, head, written)
     with tempfile.TemporaryDirectory(prefix="atlas-batch-report-") as folder:
         report_path = Path(folder) / "report.json"
-        status, output = run_sync(wiki.ROOT, synthetic, report_path, check=False, withheld=links.withheld)
+        status, output = run_sync(wiki.ROOT, synthetic, report_path, check=False, withheld=links.unpaged)
         report = json.loads(report_path.read_text()) if report_path.is_file() else {}
     print(output, end="" if output.endswith("\n") else "\n", flush=True)
     restore = "`git reset --hard` and `git clean -fd blueprint` restore the checkout"
     if status:
         raise BatchError(f"the sync stopped, and nothing is committed; {restore}. When it stops on what main already "
                          "carries, fix that on main first: every batch from here would stop the same way")
+    if stale := sorted(set(links.requested) - set(report.get("withheld") or [])):
+        raise BatchError(f"the withhold list {options.withhold} names {', '.join(stale[:10])}, which the batch would "
+                         "give no new page anyway: a page stands for it already, it is not documented, or no Lean the "
+                         f"batch covers declares it; nothing is committed, and {restore}")
     changed = status_paths()
     if stray := [path for path in changed if not batch_path(path)]:
         raise BatchError(f"the run changed files a batch never changes: {', '.join(stray)}; nothing is committed, and "
@@ -2909,9 +3587,59 @@ class Verdict:
     # recomputes what the batch does; None otherwise.
     made: tuple[dict, dict[str, list[str]]] | None = None
     links: LinkPlan = field(default_factory=LinkPlan)
-    # scripts/wiki-sync.json merged key by key, when the batch merges into the newer main only as refresh merges it
-    # (refreshed_tree).
+    # scripts/wiki-sync.json merged key by key and scripts/taxonomy.json placement by placement, when the batch merges
+    # into the newer main only as refresh merges it (refreshed_tree).
     digests: DigestMerge | None = None
+    placements: PlacementMerge | None = None
+
+
+def checked_history(head: str, base: str, through: str) -> None:
+    """Check main's history, whose tip is *head*, for the batch from *base* up to *through*, as verify reads it
+    (verify_commit, verify_refresh): every batch or refresh merged since the batch was made, as base and make read them:
+    one whose re-check fails stops verify too, unless its merge is listed as resolved (merged_batch), and so does a
+    malformed list. The list is this main's for the merges before the batch's through as well, as base and make read
+    it. And the batch starts no later than where the last batch before it ended. BatchError otherwise."""
+    resolved_merges(head)
+    for merged in batch_heads(head, through):
+        merged_batch(merged, head)
+    if (last := last_batch(through, checked=head)) is not None and not is_ancestor(base, last[2]):
+        raise BatchError(f"the batch starts at {base}, after {last[2]}, where the last batch before it ended: it skips "
+                         "the Lean merged in between")
+
+
+def merge_to_check(commit: str, through: str, chain: list[tuple[str, str]],
+                   onto: str | None) -> tuple[str | None, str | None, DigestMerge | None, PlacementMerge | None]:
+    """The merge the scoped check reads (merge_in_step) and the commit of main it merges (*since*), for the batch
+    *commit*, made on *through*, given its refreshes *chain* (refresh_links) and a newer main *onto*: the last refresh,
+    once each is checked to be exactly what refresh writes (check_refresh); or the batch, or that refresh, merged into
+    *onto*, as the merge queue would merge it or, when git cannot, as refresh would (refreshed_tree), with the digests
+    and placements that merge takes from main; Nones when there is neither."""
+    merged = since = digests = placements = None
+    tip = chain[-1][0] if chain else commit
+    if chain:
+        check_refresh(commit, through, chain)
+        merged, since = chain[-1]
+    if onto is not None and onto != since:
+        clean, tree, _ = merge_tree(onto, tip)
+        if clean:
+            readable_taxonomy(tree, onto)
+        else:
+            tree, digests, placements = refreshed_tree(tip, commit, through, onto, since or through)
+        merged, since = local_commit(tree, [onto, tip], f"The batch {tip} merged into {onto}"), onto
+    return merged, since, digests, placements
+
+
+def merge_in_step(tree: Path, merged: str, since: str, report: Path) -> None:
+    """Check out *merged* (merge_to_check) in the worktree *tree* and run its scoped check from the commit of main
+    *since* (checked_sync): BatchError unless it finds nothing the merge breaks."""
+    subprocess.run(["git", "-C", str(tree), "checkout", "-q", "--detach", merged], check=True, capture_output=True)
+    try:
+        found, output = checked_sync(tree, since, report)
+    except BatchError as error:
+        raise BatchError(f"merged into {since}, the batch could not be checked: {error}") from None
+    if found.get("in_step") is not True:
+        raise BatchError(f"merged into {since}, the batch breaks what the scoped check reads: make a new batch from a "
+                         "fresh main. Its output:\n" + output)
 
 
 def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | None = None,
@@ -2940,15 +3668,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          "on main's first-parent history, that changes only a batch's files. Run verify from an "
                          "up-to-date checkout of main")
     base, through = found
-    # Every batch or refresh merged since the batch was made, as base and make read them: one whose re-check fails stops
-    # verify too, unless its merge is listed as resolved (merged_batch), and so does a malformed list. The list is this
-    # main's for the merges before the batch's through as well, as base and make read it.
-    resolved_merges(head)
-    for merged in batch_heads(head, through):
-        merged_batch(merged, head)
-    if (last := last_batch(through, checked=head)) is not None and not is_ancestor(base, last[2]):
-        raise BatchError(f"the batch starts at {base}, after {last[2]}, where the last batch before it ended: it skips "
-                         "the Lean merged in between")
+    checked_history(head, base, through)
     indexes = (lean_index(base), lean_index(through)) if plan is None or links is None else None
     plan = plan or placement_plan(base, through, bodies, indexes)
     expected = edit_placements(blob(through, TAXONOMY_PATH).decode("utf-8"), *plan.edits())
@@ -2963,7 +3683,11 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          + (f"the entries of {', '.join(differ[:10])} differ" if differ else "its bytes differ")
                          + ". If a merged pull request's description changed since make read it, make a new batch")
     message = git("log", "-1", "--format=%B", commit).decode("utf-8", "replace")
-    releases, held = release_trailers(message), held_trailers(message)
+    releases, held, requested = release_trailers(message), held_trailers(message), withheld_trailers(message)
+    if requested != sorted(set(requested)):
+        raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers are not one a declaration, sorted by name")
+    if links is not None and requested != links.requested:
+        raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers are not the declarations make withheld by request")
     if links is None:
         links = release_plan(link_plan(base, through, bodies, json.loads(actual), indexes, frozenset(held)), releases,
                              base, through, f"its {RELEASE_TRAILER} trailer")
@@ -2977,43 +3701,28 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          "the order of their ids"
                          + (f": no `Graph:` line of a pull request its range merged names {', '.join(stray)} as a "
                             "planned page" if stray else ""))
+    if problem := request_problem(requested, links, indexes[1] if indexes else lean_index(through)):
+        raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers cannot be: {problem}")
+    links.requested = requested
     edits = link_edits(through, links.links)
     blobs = {TAXONOMY_PATH: git("rev-parse", f"{commit}:{TAXONOMY_PATH}").decode().strip()}
     blobs.update({path: git("hash-object", "-w", "--stdin", data=data).decode().strip() for path, data in edits.items()})
     synthetic = synthetic_base(base, through, blobs)
-    # The merge the scoped check reads, from the commit of main it merges (*since*): the batch's last refresh, or the
-    # batch, or that refresh, merged into the newer main.
-    merged = since = digests = None
     tip = chain[-1][0] if chain else commit
-    if chain:
-        check_refresh(commit, through, chain)
-        merged, since = chain[-1]
-    if onto is not None and onto != since:
-        # As the merge queue would merge it, or, when git cannot, as refresh would.
-        clean, tree, _ = merge_tree(onto, tip)
-        if clean:
-            readable_taxonomy(tree, onto)
-        else:
-            tree, digests = refreshed_tree(tip, commit, through, onto, since or through)
-        merged, since = local_commit(tree, [onto, tip], f"The batch {tip} merged into {onto}"), onto
+    merged, since, digests, placements = merge_to_check(commit, through, chain, onto)
     with tempfile.TemporaryDirectory(prefix="atlas-batch-verify-") as folder:
         tree = Path(folder) / "tree"
         git("worktree", "add", "-q", "--detach", str(tree), commit)
         try:
-            report, output = checked_sync(tree, synthetic, Path(folder) / "batch-report.json", links.withheld)
+            report, output = checked_sync(tree, synthetic, Path(folder) / "batch-report.json", links.unpaged)
             if report.get("in_step") is not True or report.get("wiki_changes") not in ("sync", "none"):
                 raise BatchError("the scoped check does not find the batch's wiki exactly the sync's, in step. Its "
                                  "output:\n" + output)
+            if stale := sorted(set(links.requested) - set(report.get("withheld") or [])):
+                raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers name {', '.join(stale[:10])}, which the "
+                                 "batch gives no new page anyway")
             if merged is not None:
-                subprocess.run(["git", "-C", str(tree), "checkout", "-q", "--detach", merged], check=True,
-                               capture_output=True)
-                try:
-                    onto_report, output = checked_sync(tree, since, Path(folder) / "merge-report.json")
-                except BatchError as error:
-                    raise BatchError(f"merged into {since}, the batch could not be checked: {error}") from None
-                if onto_report.get("in_step") is not True:
-                    raise BatchError(f"merged into {since}, the batch breaks what the scoped check reads: make a new "
-                                     "batch from a fresh main. Its output:\n" + output)
+                merge_in_step(tree, merged, since, Path(folder) / "merge-report.json")
             made = None
             if recompute:
                 subprocess.run(["git", "-C", str(tree), "checkout", "-q", "--detach", through], check=True,
@@ -3022,7 +3731,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                 for path, data in edits.items():
                     (tree / path).write_bytes(data)
                 made_path = Path(folder) / "made-report.json"
-                status, output = run_sync(tree, synthetic, made_path, check=False, withheld=links.withheld)
+                status, output = run_sync(tree, synthetic, made_path, check=False, withheld=links.unpaged)
                 if status or not made_path.is_file():
                     raise BatchError(f"running the sync as make does stopped (exit {status}). Its output:\n" + output)
                 made = (json.loads(made_path.read_text()), report_sections(output))
@@ -3035,20 +3744,22 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
           + (f" and releasing {released_count(links)} for {len(links.released)} planned "
              f"pages an editor splits, as its {RELEASE_TRAILER} trailers say" if links.released else "")
           + (f", leaving {len(links.held)} planned pages on a hold list unlinked, as its {HELD_TRAILER} trailers say"
-             if links.held else "") + "."
+             if links.held else "")
+          + (f", giving {len(links.requested)} declarations no page by request, as its {WITHHELD_TRAILER} trailers say"
+             if links.requested else "") + "."
           + (f" {tip} refreshes it with main at {chain[-1][1]}"
              + (f", after {len(chain) - 1} earlier refreshes" if len(chain) > 1 else "")
              + ", exactly as refresh writes each." if chain else "")
           + (f" {'The refresh' if chain else 'It'} merges cleanly into {onto}."
              if onto and onto == since and digests is None else "")
           + (f" {'The refresh' if chain else 'It'} does not merge cleanly into {onto}; merged as refresh would merge "
-             f"it, with {DIGESTS_PATH} merged key by key, it takes {len(digests.main)} docstring digests from main: its "
-             f"pull request merges once refreshed (`python3 scripts/graph_batch.py refresh {tip}`)."
-             if digests is not None else "")
+             f"it, with {DIGESTS_PATH} merged key by key and {TAXONOMY_PATH} placement by placement, it takes "
+             f"{len(digests.main)} docstring digests and {len(placements.main)} placements from main: its pull request "
+             f"merges once refreshed (`python3 scripts/graph_batch.py refresh {tip}`)." if digests is not None else "")
           + (f" The scoped check from {since} finds nothing that "
              + (f"the refresh {tip}" if merged == tip else f"the merge of {tip} into {onto}") + " breaks."
              if merged is not None else ""))
-    return Verdict(base, through, plan, made, links, digests)
+    return Verdict(base, through, plan, made, links, digests, placements)
 
 
 # The words a reason gives in code that are no page's own (reason_kind): the branch, and a kind.
@@ -3176,6 +3887,9 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     if links.held:
         lines.append(f"- {len(links.held)} planned pages on a hold list left unlinked, among those left for an editor, "
                      f"as the batch commit's `{HELD_TRAILER}:` trailers record.")
+    if links.requested:
+        lines.append(f"- {len(links.requested)} declarations withheld by request, given no page, as the batch "
+                     f"commit's `{WITHHELD_TRAILER}:` trailers record.")
     if folders:
         lines.append(f"- {len(folders)} folders left past `autoform audit`'s size limit, for an editor to regroup.")
     lines.append("")
@@ -3205,6 +3919,11 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     if plan.dropped:
         part("Placements dropped", [], [f"- `{key}`" for key in plan.dropped],
              f"{len(plan.dropped)} placements dropped, too many to list here:")
+    if links.requested:
+        part("Declarations withheld by request", [],
+             [f"{len(links.requested)} declarations are withheld by request and get no page: "
+              + ", ".join(f"`{name}`" for name in links.requested) + "."],
+             f"{len(links.requested)} declarations are withheld by request and get no page, too many to name here:")
     if links.links:
         part("Planned pages linked", [
             "A merged pull request's `Graph:` line names each of these planned pages, and the pull request adds one "
@@ -3360,7 +4079,9 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             + (f" and releasing {released_count(links)} for {len(links.released)} planned "
                f"pages an editor splits, as its `{RELEASE_TRAILER}:` trailers say" if links.released else "")
             + (f", leaving {len(links.held)} planned pages on a hold list unlinked, as its `{HELD_TRAILER}:` trailers "
-               "say" if links.held else "") + "."]
+               "say" if links.held else "")
+            + (f", giving {len(links.requested)} declarations no page by request, as its `{WITHHELD_TRAILER}:` "
+               "trailers say" if links.requested else "") + "."]
     # The form each list takes.
     chosen = [0] * len(parts)
 
@@ -3419,12 +4140,65 @@ def body_problem(text: str) -> str | None:
             "commit: make the batch on a checkout of an earlier commit of main, and the rest in a batch after it")
 
 
+def verify_refresh(tip: str, batch: str) -> None:
+    """verify --refresh-of: check that *tip* is a refresh of the batch *batch*, exactly what refresh writes, without
+    checking the batch itself again, which a full verify must have certified once: that *batch* is a batch of main
+    (batch_of, through refresh_links) and main's history (checked_history); each refresh's tree and whole message
+    (check_refresh); and, from a newer main, the last refresh's merge into it (merge_to_check). The scoped check then
+    finds nothing the last refresh, or that merge, breaks (merge_in_step). BatchError otherwise."""
+    head = commit_of("HEAD")
+    if tip == batch:
+        raise BatchError(f"{tip} is the batch itself: --refresh-of checks only a refresh of it",
+                         "verify the batch in full, without --refresh-of")
+    if (refreshed := refresh_links(tip, head)) is None:
+        raise BatchError(f"{tip} is no refresh of a batch of this checkout's main", "give the batch pull request's "
+                         "refreshed head, and run verify from an up-to-date checkout of main")
+    commit, base, through, chain = refreshed
+    if commit != batch:
+        raise BatchError(f"{tip} refreshes the batch {commit}, not {batch}")
+    checked_history(head, base, through)
+    merged, since, digests, placements = merge_to_check(commit, through, chain, None if is_ancestor(head, tip)
+                                                        else head)
+    with tempfile.TemporaryDirectory(prefix="atlas-batch-verify-") as folder:
+        tree = Path(folder) / "tree"
+        git("worktree", "add", "-q", "--detach", str(tree), merged)
+        try:
+            merge_in_step(tree, merged, since, Path(folder) / "merge-report.json")
+        finally:
+            git("worktree", "remove", "--force", str(tree))
+    print(f"{tip} refreshes the batch {commit}, from {base} up to {through}, with main at {chain[-1][1]}"
+          + (f", after {len(chain) - 1} earlier refreshes" if len(chain) > 1 else "")
+          + ", exactly as refresh writes each."
+          + (f" It does not merge cleanly into {since}; merged as refresh would merge it, it takes {len(digests.main)} "
+             f"docstring digests and {len(placements.main)} placements from main: its pull request merges once "
+             f"refreshed (`python3 scripts/graph_batch.py refresh {tip}`)." if digests is not None else
+             f" It merges cleanly into {since}." if merged != tip else "")
+          + f" The scoped check from {since} finds nothing that "
+          + (f"the refresh {tip}" if merged == tip else f"the merge of {tip} into {since}") + " breaks.")
+    print(f"\nNOT VERIFIED HERE: the batch {commit} itself. --refresh-of checks only that it is a batch of main, one "
+          "commit with make's message and trailers on its Graph-sync-through: commit, changing a batch's files alone, "
+          f"not that it is what make writes. A full `python3 scripts/graph_batch.py verify {commit}`, run once from a "
+          f"checkout of {through} or of any main, must be on record.\n")
+    print("What its refresh merges, as verify recomputes it:\n")
+    print(refresh_description(commit, through, *chain[-1], digest_merge(through, commit, chain[-1][1]),
+                              placement_merge(through, commit, chain[-1][1]), full=True), end="")
+
+
 def run_verify(options) -> int:
     commit = commit_of(options.commit)
     head = commit_of("HEAD")
     if head == commit:
         raise BatchError("run verify from an up-to-date checkout of main, not from the batch itself: its checks are "
                          "against main's history, and they run this checkout's copy of the scripts")
+    if options.refresh_of is not None:
+        if not re.fullmatch(r"[0-9a-f]{40}", options.refresh_of):
+            raise BatchError(f"--refresh-of takes the full commit name of the batch a full verify certified, not "
+                             f"{options.refresh_of}")
+        if options.bodies or options.body or options.merged:
+            raise BatchError("--refresh-of checks only the refresh: it reads no descriptions (--bodies), no merged "
+                             "pull requests (--merged) and writes no description (--body)")
+        verify_refresh(commit, options.refresh_of)
+        return 0
     found, tip, chain = batch_of(commit, head), commit, []
     if found is None and (refreshed := refresh_links(commit, head)):
         commit, *found, chain = refreshed
@@ -3435,7 +4209,9 @@ def run_verify(options) -> int:
                          "verify from an up-to-date checkout of main")
     # From a newer main, the batch, or its refresh, must still merge into it as it is.
     onto = head if head not in (tip, found[1]) and not is_ancestor(head, tip) else None
+    use_merged(options.merged, *found, options.bodies)
     bodies = bodies_for(*found, options.bodies)
+    merged_bodies(options.bodies, bodies, *found)
     verdict = verify_commit(commit, bodies, onto=onto, recompute=True, chain=chain)
     refused, doubtful = math_issues(verdict.through, commit)
     if refused:
@@ -3479,6 +4255,8 @@ def run_verify(options) -> int:
         print(f"The declarations it withholds, so with no page: {', '.join(verdict.links.withheld)}")
     if verdict.links.held:
         print(f"The planned pages on its hold list, so left unlinked: {', '.join(verdict.links.held)}")
+    if verdict.links.requested:
+        print(f"The declarations withheld by request, so with no page: {', '.join(verdict.links.requested)}")
     if verdict.links.released:
         print("The declarations it releases for the planned pages an editor splits, so with pages: "
               + "; ".join(f"{item.article} (#{item.number}, linked to {item.stating}): {', '.join(item.names)}"
@@ -3508,16 +4286,18 @@ def run_verify(options) -> int:
     if chain:
         print("\nWhat its refresh merges, as verify recomputes it:\n")
         print(refresh_description(commit, verdict.through, *chain[-1],
-                                  digest_merge(verdict.through, commit, chain[-1][1]), full=True), end="")
+                                  digest_merge(verdict.through, commit, chain[-1][1]),
+                                  placement_merge(verdict.through, commit, chain[-1][1]), full=True), end="")
     return 0
 
 
-def refresh_message(commit: str, through: str, onto: str, digests: DigestMerge) -> str:
+def refresh_message(commit: str, through: str, onto: str, digests: DigestMerge, placements: PlacementMerge) -> str:
     """The message of the refresh (run_refresh) of the batch *commit*, made on *through*, with the commit of main
     *onto*. It carries none of the batch's trailers (`Graph-sync-release:`, `Graph-sync-held:`): verify reads them from
     the batch commit itself, where the refresh's first-parent line starts (refresh_links), which no refresh changes."""
     summary = (f"Merges main at {onto[:12]} into the graph-sync batch {commit[:12]}, made on {through[:12]}, with "
-               f"{DIGESTS_PATH} merged key by key: {len(digests.main)} docstring digests taken from main. Made by "
+               f"{DIGESTS_PATH} merged key by key and {TAXONOMY_PATH} placement by placement: {len(digests.main)} "
+               f"docstring digests and {len(placements.main)} placements taken from main. Made by "
                "scripts/graph_batch.py refresh.")
     return "\n".join([refresh_subject(commit, onto), "", textwrap.fill(summary, 72), ""])
 
@@ -3556,38 +4336,61 @@ def refresh_comments(commit: str, refreshed: str, onto: str, digests: DigestMerg
 
 
 def refresh_description(commit: str, through: str, refreshed: str, onto: str, digests: DigestMerge,
-                        full: bool = False, comments: int = 1) -> str:
+                        placements: PlacementMerge, full: bool = False, comments: int = 1) -> str:
     """The description of *refreshed*, the refresh (run_refresh) of the batch *commit*, made on *through*, with the
-    commit of main *onto*, for the review of the batch's new head: the commit of main it merges and every docstring
-    digest it takes from main. Past BODY_LIMIT, unless *full*, it gives their count instead and points to the
-    *comments* that list them (refresh_comments). Every value in it is a commit name, or a declaration and a digest
-    of scripts/wiki-sync.json."""
-    taken = sorted(digests.main.items())
-    added = sum(1 for _, (before, _) in taken if before is None)
-    removed = sum(1 for _, (_, after) in taken if after is None)
+    commit of main *onto*, for the review of the batch's new head: the commit of main it merges, every docstring
+    digest it takes from main and every placement main alone changed. Past BODY_LIMIT, unless *full*, it gives the
+    digests' count instead and points to the *comments* that list them (refresh_comments), and, past it still, the
+    placements' count. Every value in it is a
+    commit name, a declaration and a digest of scripts/wiki-sync.json, or a module and its entry of
+    scripts/taxonomy.json."""
+    taken, moved = sorted(digests.main.items()), sorted(placements.main.items())
+
+    def counts(items: list[tuple[str, tuple]]) -> str:
+        added = sum(1 for _, (before, _) in items if before is None)
+        removed = sum(1 for _, (_, after) in items if after is None)
+        return f"{added} added, {len(items) - added - removed} changed, {removed} removed"
+
+    def shown(value: str | dict) -> str:
+        return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+    def changes(items: list[tuple[str, tuple]]) -> list[str]:
+        return ["```text"] + [f"{key}: " + (f"added {shown(after)}" if before is None else f"removed {shown(before)}"
+                                            if after is None else f"{shown(before)} -> {shown(after)}")
+                              for key, (before, after) in items] + ["```", ""]
+
     lines = [f"Refreshes the graph-sync batch `{commit}`, made on `{through}`, with `main` at `{onto}`, made by "
              "`scripts/graph_batch.py refresh` ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). Its merge "
              f"commit `{refreshed}` has the pull request's head as its first parent and `{onto}` as its second. Its "
-             f"tree is the batch merged into `{onto}`: git merges every file but `{DIGESTS_PATH}`, where `main` wrote "
-             f"docstring digests beside the batch's; that file is merged key by key from `{through}`:", "",
-             f"- {len(taken)} digests taken from `main`: {added} added, {len(taken) - added - removed} changed, "
-             f"{removed} removed;",
-             f"- {len(digests.batch)} the batch's own, written or dropped, and {len(digests.both)} set alike by both.",
+             f"tree is the batch merged into `{onto}`: git merges every file but `{DIGESTS_PATH}` and "
+             f"`{TAXONOMY_PATH}`, where `main` writes docstring digests and placements beside the batch's. From "
+             f"`{through}`, the first is merged key by key, the second placement by placement, the batch's own "
+             "placements written onto `main`'s file as `make` writes them:", "",
+             f"- {len(taken)} digests taken from `main`: {counts(taken)};",
+             f"- {len(digests.batch)} the batch's own, written or dropped, and {len(digests.both)} set alike by both;",
+             f"- {len(moved)} placements taken from `main`: {counts(moved)}; {len(placements.batch)} the batch's own, "
+             f"and {len(placements.both)} set alike by both.",
              ""]
-    listed = ["### Digests taken from `main`", "", "```text"] + [
-        f"{key}: " + (f"added {after}" if before is None else f"removed {before}" if after is None else
-                      f"{before} -> {after}") for key, (before, after) in taken] + ["```", ""]
+    listed = ["### Digests taken from `main`", ""] + changes(taken)
+    placed = ["### Placements taken from `main`", ""] + changes(moved) if moved else []
     tail = ["## Validation", "",
             f"- `python3 scripts/graph_batch.py verify {refreshed}`, from a checkout of `main` that has `{onto}`: the "
             "batch is exactly what `make` writes, the refresh exactly what `refresh` writes, and the scoped check "
-            "finds nothing the merge breaks."]
-    text = "\n".join(lines + (listed if taken else []) + tail) + "\n"
+            "finds nothing the merge breaks. Once the batch has had that full check, `python3 scripts/graph_batch.py "
+            f"verify {refreshed} --refresh-of={commit}` checks the refresh alone."]
+    text = "\n".join(lines + (listed if taken else []) + placed + tail) + "\n"
     if taken and not full and too_long(text):
         where = "the comment" if comments == 1 else f"the {comments} comments"
-        text = "\n".join(lines + ["### Digests taken from `main`", "", f"{len(taken)} digests, too many to list here: "
-                                  f"{where} posted with this refresh name{'s' * (comments == 1)} their declarations, "
-                                  f"and `python3 scripts/graph_batch.py verify {refreshed}`, run from a checkout of "
-                                  "`main`, prints them all with their digests.", ""] + tail) + "\n"
+        listed = ["### Digests taken from `main`", "", f"{len(taken)} digests, too many to list here: {where} posted "
+                  f"with this refresh name{'s' * (comments == 1)} their declarations, and `python3 "
+                  f"scripts/graph_batch.py verify {refreshed}`, run from a checkout of `main`, prints them all with "
+                  "their digests.", ""]
+        text = "\n".join(lines + listed + placed + tail) + "\n"
+    if moved and not full and too_long(text):
+        placed = ["### Placements taken from `main`", "", f"{len(moved)} placements, too many to list here: `python3 "
+                  f"scripts/graph_batch.py verify {refreshed}`, run from a checkout of `main`, prints them all with "
+                  "their entries.", ""]
+        text = "\n".join(lines + (listed if taken else []) + placed + tail) + "\n"
     return text
 
 
@@ -3612,12 +4415,12 @@ def run_refresh(options) -> int:
     else:
         raise BatchError(f"{commit} is neither a batch of this checkout's main nor a refresh of one: give the batch "
                          "pull request's head, and run refresh from an up-to-date checkout of main")
-    tree, digests = refreshed_tree(commit, batch, through, head, chain[-1][1] if chain else through)
+    tree, digests, placements = refreshed_tree(commit, batch, through, head, chain[-1][1] if chain else through)
     refreshed = git("commit-tree", tree, "-p", commit, "-p", head, "-F", "-",
-                    data=refresh_message(batch, through, head, digests).encode()).decode().strip()
+                    data=refresh_message(batch, through, head, digests, placements).encode()).decode().strip()
     comments = refresh_comments(batch, refreshed, head, digests)
-    text = refresh_description(batch, through, refreshed, head, digests, comments=len(comments))
-    whole = refresh_description(batch, through, refreshed, head, digests, full=True)
+    text = refresh_description(batch, through, refreshed, head, digests, placements, comments=len(comments))
+    whole = refresh_description(batch, through, refreshed, head, digests, placements, full=True)
     print(f"Committed the refresh as {refreshed}, a merge of {head} into {commit}, its first parent: pushed to the "
           f"batch's branch, it fast-forwards it. Check it first with `python3 scripts/graph_batch.py verify "
           f"{refreshed}` from this checkout.\n")
@@ -3629,7 +4432,7 @@ def run_refresh(options) -> int:
             path.write_text(comment, encoding="utf-8")
             print(f"Wrote {path}, a comment of {len(comment)} characters naming the declarations whose digests the "
                   "refresh takes from main.")
-    if text != whole:
+    if text != whole and digests.main:
         print(f"The description gives the {len(digests.main)} digests taken from main by their count, too many to list "
               f"there: post the comment{'s' * (len(comments) != 1)} --keys-file writes with the push.")
     return 0
@@ -3656,6 +4459,9 @@ def main(argv: list[str]) -> int:
                         help="the pull requests' descriptions, as JSON: those the batch's range merged and, for a "
                              "description too long to list every planned page it leaves for an editor, those of each "
                              "merged batch whose range reaches past its base")
+    making.add_argument("--merged", type=Path, metavar="FILE",
+                        help="a merged-PR list, as JSON: every pull request merged in the batch's range, for a main "
+                             "that merges some other than with the merge queue's merges (read_merged)")
     making.add_argument("--body", type=Path, metavar="FILE",
                         help="write a description for the pull request, outside the checkout")
     making.add_argument("--release", action="append", default=[], type=release_argument,
@@ -3665,13 +4471,23 @@ def main(argv: list[str]) -> int:
     making.add_argument("--held", type=Path, metavar="FILE",
                         help="a hold list: article ids, one a line, with blank lines and # comments; a planned page "
                              "on it that a Graph: line names is left for an editor, never linked")
+    making.add_argument("--withhold", type=Path, metavar="FILE",
+                        help="declarations to give no page by request: Lean names, one a line, with blank lines and "
+                             "# comments, each one the batch would give a new page")
     verifying = commands.add_parser("verify", help="check that a commit is exactly the batch make writes")
     verifying.add_argument("commit", metavar="REV", help="the batch's head commit")
     verifying.add_argument("--bodies", type=Path, metavar="FILE",
                            help="the pull requests' descriptions, as JSON, as make takes them")
+    verifying.add_argument("--merged", type=Path, metavar="FILE",
+                           help="the merged-PR list, as JSON, as make takes it")
     verifying.add_argument("--body", type=Path, metavar="FILE",
                            help="also write the description verify recomputes, outside the checkout")
-    refreshing = commands.add_parser("refresh", help="merge main into a batch whose docstring digests no longer merge")
+    verifying.add_argument("--refresh-of", metavar="BATCH",
+                           help="check only that REV is a refresh of BATCH, given by its full commit name, exactly as "
+                                "refresh writes it, and that its merge into this main breaks nothing; not BATCH "
+                                "itself, which a full verify must have certified")
+    refreshing = commands.add_parser("refresh", help="merge main into a batch whose docstring digests or placements no "
+                                                      "longer merge")
     refreshing.add_argument("commit", metavar="REV", help="the batch pull request's head: the batch, or a refresh of it")
     refreshing.add_argument("--body", type=Path, metavar="FILE",
                             help="also write the refresh's description, outside the checkout")

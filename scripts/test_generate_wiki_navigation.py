@@ -92,6 +92,52 @@ class NavigationTests(unittest.TestCase):
         (topic,) = subfield.children
         self.assertEqual((topic.title, topic.navigation), ("Falconer distance problem", "module"))
 
+    def test_subfields_nest_at_any_depth(self):
+        # Geometry > Differential geometry > Differentiable manifolds > Riemannian geometry > Spectral geometry:
+        # topics placed at depth 3 and 4, each folder's subfields before its own topics.
+        spectral = {"slug": "spectral", "title": "Spectral geometry", "description": "Eigenvalues."}
+        riemannian = {"slug": "riemannian", "title": "Riemannian geometry", "description": "Metrics.",
+                      "subfields": [spectral]}
+        manifolds = {"slug": "manifolds", "title": "Differentiable manifolds", "description": "Charts.",
+                     "subfields": [riemannian]}
+        differential = {"slug": "differential", "title": "Differential geometry", "description": "Smooth.",
+                        "subfields": [manifolds]}
+        geometry = {**TAXONOMY["subjects"]["Geometry"], "fields": [differential]}
+        placements = {
+            "MathlibExt/Geometry/Falconer": {"to": "Geometry/differential/manifolds/riemannian", "title": "Hopf-Rinow"},
+            "MathlibExt/Geometry/Sofa": {"to": "Geometry/differential/manifolds/riemannian/spectral",
+                                         "title": "Weyl law"},
+        }
+        taxonomy = {**TAXONOMY, "subjects": {**TAXONOMY["subjects"], "Geometry": geometry}, "placements": placements}
+        targets = [_target(0), _target(1), _target(2, module="MathlibExt/Geometry/Sofa"),
+                   _target(3, module="MathlibExt/Geometry/Sofa")]
+        tree = wiki.subject_tree("Geometry", targets, taxonomy)
+        (field,) = tree.children
+        (sub2,) = field.children
+        (sub3,) = sub2.children
+        self.assertEqual([(node.title, node.prose) for node in (field, sub2, sub3)],
+                         [("Differential geometry", "Smooth."), ("Differentiable manifolds", "Charts."),
+                          ("Riemannian geometry", "Metrics.")])
+        self.assertEqual([child.title for child in sub3.children], ["Spectral geometry", "Hopf-Rinow"])
+        (topic4,) = sub3.children[0].children
+        self.assertEqual(topic4.title, "Weyl law")
+        wiki.assign_paths(tree, Path("Geometry"))
+        self.assertEqual(topic4.path.parent.as_posix(), "Geometry/differential/manifolds/riemannian/spectral/weyl-law")
+        self.assertEqual(sub3.children[1].path.parent.as_posix(),
+                         "Geometry/differential/manifolds/riemannian/hopf-rinow")
+        # A path the taxonomy does not register is still refused, at any depth.
+        unknown = {**taxonomy, "placements": {"MathlibExt/Geometry/Sofa": {
+            "to": "Geometry/differential/manifolds/riemannian/nowhere", "title": "Weyl law"}}}
+        with self.assertRaises(SystemExit) as raised:
+            wiki.subject_tree("Geometry", targets[2:], unknown)
+        self.assertIn("differential/manifolds/riemannian/nowhere", str(raised.exception))
+        # A topic's named folder may not take a nested subfield's name.
+        clash = {"MathlibExt/Geometry/Sofa": {"to": "Geometry/differential/manifolds/riemannian", "title": "Weyl law",
+                                              "folder": "spectral"}}
+        with self.assertRaises(SystemExit) as raised:
+            wiki.topic_folders(clash, taxonomy["subjects"])
+        self.assertIn("a subfield of the field has", str(raised.exception))
+
     def test_a_statement_file_merges_into_the_development_with_its_title(self):
         targets = [_target(0), _target(1, module="WantedExt/Geometry/FalconerWanted"), _target(2)]
         tree = wiki.subject_tree("Geometry", targets, TAXONOMY)
@@ -617,3 +663,38 @@ class LibraryNavigationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FastPathTests(unittest.TestCase):
+    """The shortcuts the generator takes on every page and every line answer as the general code does."""
+
+    def test_vault_paths_agree_with_pathlib(self):
+        folder = Path("/repo/blueprint")
+        for path in (folder, folder / "roadmap", folder / "roadmap" / "a" / "b.md", Path("/repo/blueprints/x.md"),
+                     Path("/repo"), Path("/other/blueprint/roadmap"), Path("blueprint/roadmap")):
+            with self.subTest(path=str(path)):
+                self.assertEqual(wiki.is_under(path, folder), path.is_relative_to(folder))
+                if path.is_relative_to(folder):
+                    self.assertEqual(str(wiki.under(path, folder)), str(path.relative_to(folder)))
+                else:
+                    with self.assertRaises(ValueError):
+                        wiki.under(path, folder)
+
+    def test_section_labels_match_only_lines_that_start_with_the_word(self):
+        lines = ["namespace A", "section B", "theorem t", "end B", "theorem u", "end A", "theorem v", "endx",
+                 " section C", "theorem w"]
+        self.assertEqual(
+            wiki.section_labels(lines),
+            [("", "", "A"), ("", "B", "A"), ("", "B", "A"), ("", "", "A"), ("", "", "A"), ("", "", ""),
+             ("", "", ""), ("", "", ""), ("", "", ""), ("", "", "")],
+        )
+
+    def test_scope_states_keep_each_lines_state(self):
+        lines = ["module", "", "namespace A.B", "theorem t : True := trivial", "public section", "theorem u",
+                 "end", "-- the end of B", "end A.B", "theorem v"]
+        self.assertEqual(
+            wiki.scope_states(lines),
+            [((), False), ((), False), (("A", "B"), False), (("A", "B"), False), (("A", "B"), True),
+             (("A", "B"), True), (("A", "B"), False), (("A", "B"), False), ((), False), ((), False)],
+        )
+

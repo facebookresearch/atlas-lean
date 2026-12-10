@@ -26,7 +26,8 @@ From `WantedExt/GroupTheory/SylowTwoSymmetricRationalKourovka15Problem25Wanted.l
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.25 (Ya. G.
-Berkovich). UnsolvedMath record UM-00701113 (`KOU-15.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Berkovich). UnsolvedMath record UM-00701113 (`KOU-15.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Rationality is stated through the standard equivalent conjugacy criterion: a finite group is
 rational if and only if every element `g` is conjugate to `gᵏ` for every `k` coprime to the order of
@@ -115,10 +116,10 @@ private lemma iterated_odd_pow (n k : ℕ) (hk : Odd k) (x : IteratedWreathProdu
   | succ n ih => exact wreath_odd_pow k hk ih x
 
 /--
-**Sylow 2-subgroups of the symmetric groups of degree $2^n$ are rational (Kourovka 15.25).** For
-every natural number $n$, every Sylow $2$-subgroup $P$ of the symmetric group $S_{2^n}$ on $2^n$
-points is rational as a group in its own right: every $g \in P$ is conjugate within $P$ to $g^k$ for
-every natural number $k$ coprime to the order of $g$.
+**Rationality of Sylow $2$-subgroups of $S_{2^n}$ (Kourovka 15.25), as a statement.** For every
+natural number $n$, every Sylow $2$-subgroup $P$ of the symmetric group $S_{2^n}$ on $2^n$ points is
+rational as a group in its own right: every $g \in P$ is conjugate within $P$ to $g^k$ for every
+natural number $k$ coprime to the order of $g$.
 
 A Sylow $2$-subgroup $T_n$ of $S_{2^n}$ is the wreath product of $T_{n-1}$ with a group of order
 $2$, which is rational when $T_{n-1}$ is (Kletzing, Corollary 70), so induction on $n$ applies.

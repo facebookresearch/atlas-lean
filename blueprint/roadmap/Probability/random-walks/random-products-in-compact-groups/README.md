@@ -5,4 +5,4 @@
 - [Generator chosen by a coin sequence](step.md)
 - [Successive products along a coin sequence](partial-prod.md)
 - [Scottish Book Problem 116(b), measurable-set form](scottish-book-problem116b-claim.md)
-- [Scottish Book Problem 116(b) fails for arbitrary measurable sets](scottish-book116b-refuted.md)
+- [Negation of the measurable-set form of Scottish Book Problem 116(b), as a statement](scottish-book116b-refuted.md)

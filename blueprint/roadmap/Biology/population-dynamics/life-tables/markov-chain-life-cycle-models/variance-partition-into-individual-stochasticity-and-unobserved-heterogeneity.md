@@ -1,21 +1,16 @@
 # Variance partition into individual stochasticity and unobserved heterogeneity
 
-**Setting.** A cohort is a finite mixture of $g$ fixed, unobserved heterogeneity (UH) groups. Group $k$ follows a stage-structured absorbing Markov chain with transient matrix $U_k$, and a newborn belongs to group $k$ with probability $\pi_k$ (the mixing distribution $\pi$). The joint stage-by-group chain uses the block-diagonal matrix $\mathbb U = \operatorname{diag}(U_1, \dots, U_g)$, rearranged by a vec-permutation matrix $K$ into stage-major order, $\tilde U = K^{\mathsf T}\mathbb U K$; individuals never change group. Let $\xi$ be a demographic outcome (longevity, lifetime reproductive output, age at first breeding) and $\xi_k$ its value for an individual of group $k$, with group mean $\mathbb E(\xi_k)$ and variance $V(\xi_k)$ computed from the [fundamental matrix](occupancy-times-and-longevity-from-the-fundamental-matrix.md) of $U_k$.
+**Setting.** Let $G$ (heterogeneity groups) and $S$ (living stages) be finite sets. A newborn falls in group $k$ with probability $\pi_k$ ($\pi_k \ge 0$, $\sum_k \pi_k = 1$) and keeps that group for life; it starts in stage $j$ with conditional probability $a_{kj}$ ($a_{kj} \ge 0$, $\sum_j a_{kj} = 1$) and then follows the absorbing chain of group $k$, whose transient matrix $U_k$ has nonnegative entries $U_k(i,j)$, the probability of moving from $j$ to $i$, column sums at most $1$, and spectral radius below $1$. A path from stage $j$ is the list $l$ of living stages visited after $j$ before death, with [path weight](path-weight.md) $w_k(j,l)$; the joint weight of a group, an initial stage and a path is $\pi_k\,a_{kj}\,w_k(j,l)$. Let $\xi_k(j,l)$ be a real outcome of the group, the initial stage and the path with finite first and second moments (the families $l \mapsto w_k(j,l)\,\xi_k(j,l)$ and $l \mapsto w_k(j,l)\,\xi_k(j,l)^2$ are summable for all $k$ and $j$). Its group mean and variance are $\mu_k = \sum_j a_{kj}\sum_l w_k(j,l)\,\xi_k(j,l)$ and $v_k = \sum_j a_{kj}\sum_l w_k(j,l)\,(\xi_k(j,l)-\mu_k)^2$, and its cohort mean is $m = \sum_k \pi_k\,\mu_k$.
 
 **Proposition.** The inter-individual variance of $\xi$ in the cohort is
 
-$$V(\xi) = \underbrace{\mathbb E_\pi\bigl[V(\xi_k)\bigr]}_{\text{individual stochasticity}} + \underbrace{V_\pi\bigl[\mathbb E(\xi_k)\bigr]}_{\text{unobserved heterogeneity}},$$
+$$\sum_k \pi_k \sum_j a_{kj} \sum_l w_k(j,l)\,\bigl(\xi_k(j,l) - m\bigr)^2 = \underbrace{\sum_k \pi_k\, v_k}_{\text{within-group}} + \underbrace{\sum_k \pi_k\,(\mu_k - m)^2}_{\text{unobserved heterogeneity}},$$
 
-where $\mathbb E_\pi$ and $V_\pi$ are the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates; the second, between-group term vanishes in the absence of heterogeneity. In the southern fulmar application, heterogeneity explained only a small share of the variance (about 4% for age at first breeding), the rest being individual stochasticity.
+that is, $V(\xi) = \mathbb E_\pi\bigl[V(\xi_k)\bigr] + V_\pi\bigl[\mathbb E(\xi_k)\bigr]$, with $\mathbb E_\pi$ and $V_\pi$ the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates; the second, between-group term is $0$ when all groups of positive mixing probability have the same mean.
 
-## Depends on
+## Remarks
 
-- [Occupancy times and longevity from the fundamental matrix](occupancy-times-and-longevity-from-the-fundamental-matrix.md)
-- [Total-variance decomposition](../../../../Probability/moments/finite-conditioning-cells-tower-property-and-tot/sum-mul-sq-sub-eq-within-add-between.md)
-
-## Expansion
-
-This is the law of total variance with the group label as conditioning variable. Since group membership is fixed for life, each group's outcome distribution is that of its own absorbing chain, so the within-group moments come from $N_k = (I - U_k)^{-1}$, and the mixture moments are $\pi$-weighted sums. Intra-cohort selection (frail groups dying first) changes the group composition with age, so the partition depends on the stage and age at which the cohort is followed.
+**The source's claims beyond the statement above.** Jenouvrier et al. (2018), Section 3.6, on the first term of Eq. (14): "The first term in Equation (14) is the within‐group variance, and is due to individual stochasticity." Jenouvrier et al. (2018), Section 3.6, on the second term of Eq. (14): "In the absence of UH, this component is zero." Jenouvrier et al. (2018), Section 3.6 (Table 3): "About 4% of the variance in age at first reproduction, 6% of the variance in longevity and 22% of the variance in LRO is due to UH."
 
 ## Sources
 

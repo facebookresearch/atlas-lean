@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.NullRecurrentRenewalRelativeAgeAMR98Problem0001
 
 /-!
 Source: H. Thorisson, Some Open Probability Problems, Problem 1.1. UnsolvedMath record UM-09900001
-(`AMR-098-0001`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-098-0001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The claim refuted is the universal one, for zero-delay processes (`S_0 = 0`), a special case of
 Thorisson's setting, so its failure answers the question. `X 0, X 1, …` are i.i.d. (Mathlib

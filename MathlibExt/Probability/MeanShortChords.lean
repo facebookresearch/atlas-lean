@@ -39,24 +39,12 @@ private theorem block_map_inv (E : ℕ ≃ ℕ) (B : Finset ℕ) :
 
 private theorem block_map_inv' (E : ℕ ≃ ℕ) (B : Finset ℕ) :
     (B.map E.symm.toEmbedding).map E.toEmbedding = B := by
-  ext x
-  simp only [Finset.mem_map]
-  constructor
-  · rintro ⟨x', ⟨x'', hx''B, rfl⟩, hx'⟩
-    have hxeq : x = x'' := by
-      calc x = E.toEmbedding (E.symm.toEmbedding x'') := hx'.symm
-        _ = x'' := Equiv.apply_symm_apply E x''
-    rw [hxeq]
-    exact hx''B
-  · intro hxB
-    exact ⟨E.symm.toEmbedding x, ⟨x, hxB, rfl⟩, Equiv.apply_symm_apply E x⟩
+  simpa only [Equiv.symm_symm] using block_map_inv E.symm B
 
 private theorem range_map_symm_of (E : ℕ ≃ ℕ) (N : ℕ)
     (hR : (Finset.range N).map E.toEmbedding = Finset.range N) :
-    (Finset.range N).map E.symm.toEmbedding = Finset.range N := by
-  have h := congrArg (fun s => s.map E.symm.toEmbedding) hR
-  rw [block_map_inv] at h
-  exact h.symm
+    (Finset.range N).map E.symm.toEmbedding = Finset.range N :=
+  (E.finsetCongr.symm_apply_eq (x := Finset.range N) (y := Finset.range N)).mpr hR.symm
 
 private theorem image_biUnion_id_map (E : ℕ ≃ ℕ) (D : Finset (Finset ℕ)) :
     (D.image fun B : Finset ℕ => B.map E.toEmbedding).biUnion id =
@@ -135,10 +123,8 @@ private theorem fiber_card_eq_of_perm (N m k : ℕ) (S T : Finset ℕ) (E : ℕ 
   classical
   have hRsymm : (Finset.range N).map E.symm.toEmbedding = Finset.range N :=
     range_map_symm_of E N hR
-  have hTS : T.map E.symm.toEmbedding = S := by
-    have h := congrArg (fun s => s.map E.symm.toEmbedding) hST
-    rw [block_map_inv] at h
-    exact h.symm
+  have hTS : T.map E.symm.toEmbedding = S :=
+    (E.finsetCongr.symm_apply_eq (x := T) (y := S)).mpr hST.symm
   have hSTmem : ∀ D : Finset (Finset ℕ), S ∈ D →
       T ∈ D.image fun B : Finset ℕ => B.map E.toEmbedding := by
     intro D hSD
@@ -567,24 +553,11 @@ theorem mean_short_chords_in_linear_k_chord_diagrams
           calc (((Finset.range (k * n)).powersetCard k).filter fun S => S ∈ D).card
               = D.card := filter_blocks_eq k n D hD
             _ = n := diag_card_eq k n D hD
-        calc ∑ D ∈ diagrams,
-                (((Finset.range (k * n)).powersetCard k).filter fun S => S ∈ D).card
-            = ∑ _ ∈ diagrams, n := Finset.sum_congr rfl h3
-          _ = n * diagrams.card := by
-              rw [Finset.sum_const, nsmul_eq_mul, Nat.cast_id, mul_comm]
+        exact (Finset.sum_const_nat h3).trans (mul_comm diagrams.card n)
       exact h1.symm.trans h2
     have hKf0 : ((Finset.range (k * n)).powersetCard k).card * f0 =
-        n * diagrams.card := by
-      have h4 : ∑ S ∈ (Finset.range (k * n)).powersetCard k,
-          (diagrams.filter fun D => S ∈ D).card =
-          ((Finset.range (k * n)).powersetCard k).card * f0 :=
-        calc ∑ S ∈ (Finset.range (k * n)).powersetCard k,
-                (diagrams.filter fun D => S ∈ D).card
-            = ∑ _ ∈ (Finset.range (k * n)).powersetCard k, f0 :=
-              Finset.sum_congr rfl hKconst
-          _ = ((Finset.range (k * n)).powersetCard k).card * f0 := by
-              rw [Finset.sum_const, nsmul_eq_mul, Nat.cast_id, mul_comm]
-      exact h4.symm.trans hblock
+        n * diagrams.card :=
+      (Finset.sum_const_nat hKconst).symm.trans hblock
     have hint : ∑ D ∈ diagrams,
         (((Finset.range (k * n - (k - 1))).filter fun i =>
           Finset.Ico i (i + k) ∈ D).card) =
@@ -605,13 +578,7 @@ theorem mean_short_chords_in_linear_k_chord_diagrams
         rw [h00] at h
         rw [hf0, hdiagrams]
         exact h
-      calc ∑ D ∈ diagrams,
-              (((Finset.range (k * n - (k - 1))).filter fun i =>
-                Finset.Ico i (i + k) ∈ D).card)
-          = ∑ _ ∈ Finset.range (k * n - (k - 1)), f0 :=
-            h5.trans (Finset.sum_congr rfl h6)
-        _ = (Finset.range (k * n - (k - 1))).card * f0 := by
-            rw [Finset.sum_const, nsmul_eq_mul, Nat.cast_id, mul_comm]
+      exact h5.trans (Finset.sum_const_nat h6)
     have hIcard : (Finset.range (k * n - (k - 1))).card = k * n - (k - 1) :=
       Finset.card_range _
     have hnumR : (diagrams.sum fun D =>

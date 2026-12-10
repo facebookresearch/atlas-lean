@@ -45,26 +45,30 @@ private theorem complete_hom_zero (A : Type) [CommRing A] (x : A)
   apply S.map_injective
   simpa using hg
 
+/-- Let `A` be a commutative ring and `M` an `A`-module. If `x : A` acts as the identity on
+`M`, then every element of the submonoid `Submonoid.powers x` acts as a unit on `M`. -/
+private theorem isUnit_algebraMap_powers_of_smul_eq_self (A : Type) [CommRing A] (M : Type*)
+    [AddCommGroup M] [Module A M] (x : A) (hx : ∀ m : M, x • m = m)
+    (s : Submonoid.powers x) : IsUnit (algebraMap A (Module.End A M) (s : A)) := by
+  have he : algebraMap A (Module.End A M) x = 1 := by
+    ext m
+    exact hx m
+  have hunit : IsUnit (algebraMap A (Module.End A M) x) := by
+    rw [he]
+    exact isUnit_one
+  obtain ⟨n, hn⟩ := s.property
+  rw [← hn, map_pow]
+  exact hunit.pow n
+
 private theorem complete_regular (A : Type) [CommRing A] (x : A)
     (h : IsCompleteAt A (ringObject A) x) : IsRegular (1 - x) := by
   let U := (LinearMap.mulLeft A (1 - x)).ker
-  have hx (a : U) : x * (a : A) = (a : A) := by
+  have hx (a : U) : x • a = a := by
     have ha : (1 - x) * (a : A) = 0 := a.property
+    apply Subtype.ext
+    change x * (a : A) = (a : A)
     linear_combination -ha
-  have hu (s : Submonoid.powers x) :
-      IsUnit (algebraMap A (Module.End A U) (s : A)) := by
-    have he : algebraMap A (Module.End A U) (s : A) = 1 := by
-      ext a
-      change (s : A) * (a : A) = (a : A)
-      obtain ⟨n, hn⟩ := s.property
-      rw [← hn]
-      have hp (k : ℕ) : x ^ k * (a : A) = (a : A) := by
-        induction k with
-        | zero => simp
-        | succ k ih => rw [pow_succ, mul_assoc, hx, ih]
-      exact hp n
-    rw [he]
-    exact isUnit_one
+  have hu := isUnit_algebraMap_powers_of_smul_eq_self A U x hx
   have hz (a : U) : (a : A) = 0 := by
     let l : Localization.Away x →ₗ[A] A := U.subtype.comp
       (LocalizedModule.lift (Submonoid.powers x) (LinearMap.toSpanSingleton A U a) hu)
@@ -113,20 +117,7 @@ private theorem complete_unit (A : Type) [CommRing A] (x : A)
     rw [hfa] at hc
     rw [map_sub, map_smul] at hc
     exact (sub_eq_zero.mp hc).symm
-  have hu (s : Submonoid.powers x) :
-      IsUnit (algebraMap A (Module.End A C) (s : A)) := by
-    have he : algebraMap A (Module.End A C) (s : A) = 1 := by
-      ext c
-      change (s : A) • c = c
-      obtain ⟨n, hn⟩ := s.property
-      rw [← hn]
-      have hp (k : ℕ) : x ^ k • c = c := by
-        induction k with
-        | zero => simp
-        | succ k ih => rw [pow_succ, mul_smul, hx, ih]
-      exact hp n
-    rw [he]
-    exact isUnit_one
+  have hu := isUnit_algebraMap_powers_of_smul_eq_self A C x hx
   let l : Localization.Away x →ₗ[A] C :=
     LocalizedModule.lift (Submonoid.powers x) (q.hom.comp e.symm.toLinearMap) hu
   let g : localizedModule A x ⟶ C := ModuleCat.ofHom

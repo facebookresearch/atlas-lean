@@ -28,8 +28,9 @@ namespace MathlibExt.GroupTheory.FreeGroupPowerAbelianizationKourovka13Problem18
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.18 (A. M.
-Gaglione, D. Spellman). UnsolvedMath record UM-00700936 (`KOU-13.18`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Gaglione, D. Spellman). UnsolvedMath record UM-00700936 (`KOU-13.18`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The Cartesian product of countably many copies of `F` is `ℕ → F` with pointwise multiplication;
 torsion-free means that no nontrivial element has finite order. The question is posed for every

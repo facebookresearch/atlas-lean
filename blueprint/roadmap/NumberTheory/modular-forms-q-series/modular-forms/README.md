@@ -22,6 +22,7 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 - [Oldforms and level raising](oldforms-and-level-raising/README.md)
 - [Petersson inner product](petersson-inner-product/README.md)
 - [Normalized Hecke eigenforms of weight two on Γ₀(N)](normalized-hecke-eigenforms-of-weight-two-on-n/README.md)
+- [Proof of Goldfeld's conditions for newforms](newform-goldfeld-oesterle-conditions-proof/README.md)
 - [Ramanujan tau function](ramanujan-tau-function/README.md)
 - [Rankin–Selberg coefficients in arithmetic progressions](rankin-selberg-coefficients-in-arithmetic-progre/README.md)
 - [Selberg's eigenvalue conjecture](selberg-s-eigenvalue-conjecture/README.md)
@@ -78,6 +79,8 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 - [Peaked exponents for Siegel units](exists-peaked-exponent.md)
 - [The trace from Γ₀(p) to level one](exists-level-one-coe-eq-zpow-smul-add-he.md)
 - [`q`-expansion coefficients determine a modular form](eq-of-forall-q-coeff-eq.md)
+- [`q`-expansion coefficients are additive](q-coeff-add.md)
+- [`q`-expansion coefficients are subtractive](q-coeff-sub.md)
 
 - [Atkin–Lehner involutions](atkin-lehner-involutions/README.md)
 - [Automorphic forms on adelic GL₂](automorphic-forms-on-adelic-gl/README.md)

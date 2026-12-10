@@ -4,15 +4,17 @@ Let $\mu$ be a probability measure on $\Omega$, let $X : \Omega \to \mathbb{R}^p
 
 $$\int Y_j\,d\nu = a_j + \sum_k B_{jk} \int X_k\,d\nu.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Selected Measure](selected-measure.md)
 - [Response](response.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Selection on X preserves the residual](indep-fun-and-map-residual-selected.md)
 
 ## Sources
 
-- A. C. Aitken, Note on selection from a multivariate normal population, Proc. Edinburgh Math. Soc. (2) 4 (1934), 106–110, p. 109, equation (5).
+- Gaussian case: A. C. Aitken, Note on selection from a multivariate normal population, Proc. Edinburgh Math. Soc. (2) 4 (1935), 106–110, p. 109, equation (5).

@@ -7,4 +7,4 @@ The quantum Fourier transform matrix and its rows, the Bernstein–Vazirani ampl
 - [Bernstein–Vazirani amplitude identity](bernstein-vazirani-amplitude-identity/README.md)
 - [Block encodings and their products](block-encodings-and-their-products/README.md)
 - [Unitary error budgets](unitary-error-budgets/README.md)
-- [Shor good-unit density for `N = p * q`](shor-good-units.md)
+- [Shor good-unit density for $N = pq$](shor-good-units.md)

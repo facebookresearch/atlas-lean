@@ -1,6 +1,9 @@
 # Randomized and DAG-like Lifting
 
 - [Approximate rank and the log-approximate-rank conjecture](approximate-rank.md)
+- [Approximate rank lower bounds on private-coin and randomized communication](approx-rank-of-private-coins.md)
+- [Rectangle DAGData](rectangle-dagdata.md)
+- [Rectangle-DAGs for a total two-party search problem](rectangle-dag-model.md)
 - [Composed functions, gadgets and lifting theorems](composed-function-lifting.md)
 - [Conical juntas and their degree](conical-junta.md)
 - [Randomized protocol for greater-than with logarithmic cost](greater-than-protocol.md)

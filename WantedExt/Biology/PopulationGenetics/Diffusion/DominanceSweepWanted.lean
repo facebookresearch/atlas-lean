@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Probability.Moments.Variance
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq
 
 /-!
 # Sweep duration and hitchhiking genealogy under dominance: the limit theorems
@@ -53,10 +54,13 @@ beneficial allele with dominance `h`, stated for solutions of the martingale pro
   beneficial background through the sweep is `~ E_0[e^{-κ √α T*}]`.
 * `lineageBeneficialProb_incomplete` (Theorem 4, equation (4.5)): for `0 < h < 1` and
   `ρ_α log α / α → κ ∈ (0, ∞)`, the same probability tends to `e^{-κ / h}`.
-* `meanExplosionTime_eq`, `explosionTime_mean` (Lemma 6.3, equations (6.8) and (6.10)): the
-  Green integral of `Y*` and the mean of `T_Y*` started at `0` both equal `4 c_cat / √π`.
+* `explosionTime_mean` (Lemma 6.3, equation (6.8)): the mean of `T_Y*` started at `0` equals
+  `4 c_cat / √π`.
 * `tendsto_sqrt_mul_fixationTime` (Lemma 6.3, equation (6.9)): for `h = 0`, `√α T*` converges
   in distribution to `T_Y*`.
+
+`meanExplosionTime_eq` is proved in
+`Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq`.
 
 Theorem 2's statement (3.7) on `n` lineages and Theorem 4's statement (4.6) on two lineages need
 the full structured coalescent along the path of `X*`; they are not stated here.
@@ -242,15 +246,6 @@ theorem_wanted lineageBeneficialProb_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : �
     Tendsto (fun α => ∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
         (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) atTop
       (𝓝 (exp (-(κ / h))))
-
-/-- **Green integral of the diffusion conditioned to explode.** The integral
-`∫₀^∞ G^{Y,*}(0, ξ) dξ` (`meanExplosionTime`) equals `4 c_cat / √π`, with
-`c_cat = Real.catalanConstant`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-proof of Lemma 6.3, equation (6.10). -/
-theorem_wanted meanExplosionTime_eq : meanExplosionTime = 4 * Real.catalanConstant / √π
 
 /-- **Mean explosion time of the diffusion conditioned to explode.** For every sample space
 `Ω`, filtration `ℱ`, probability measure `μ` and process `Y` solving the martingale problem

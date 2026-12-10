@@ -27,7 +27,7 @@ A fourth-moment estimate on the Boolean cube controls the sets outside the windo
 ## Record carried over from the retired `WantedExt/Combinatorics/UnionFreeFamiliesErdosProblem447Wanted.lean`
 
 Source: T. F. Bloom, Erdős Problems, Problem #447, https://www.erdosproblems.com/447 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006877 (`EP-447`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006877 (`EP-447`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `[n]` is `Fin n` and the maximum is an `sSup` over a bounded set. The two yes/no questions are
 separate targets, and the opening "how large" is not stated beyond them; `(1 + o(1)) C(n, ⌊n/2⌋)` is

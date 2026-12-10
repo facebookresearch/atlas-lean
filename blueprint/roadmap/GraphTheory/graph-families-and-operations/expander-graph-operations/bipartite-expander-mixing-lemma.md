@@ -12,7 +12,7 @@ Write $e(U, T) = N D \langle 1_U, W_{\mathrm{left}} 1_T \rangle$ with the unifor
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](spectral-expansion.md)
 
 ## Proof depends on
 
