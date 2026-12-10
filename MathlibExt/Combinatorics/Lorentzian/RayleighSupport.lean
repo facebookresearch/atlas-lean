@@ -65,10 +65,6 @@ private theorem dirDeriv_mul_X (u : σ → ℝ) (p : MvPolynomial σ ℝ) (k : �
     Finset.sum_add_distrib, Finset.sum_mul, smul_eq_mul]
   simp [mul_comm, add_comm]
 
-private theorem eval_dirDeriv (u w : σ → ℝ) (f : MvPolynomial σ ℝ) :
-    eval w (dirDeriv u f) = ∑ i, u i * eval w (pderiv i f) := by
-  simp [dirDeriv, smul_eval]
-
 private theorem eval_dirDeriv_dirDeriv (u v w : σ → ℝ) (f : MvPolynomial σ ℝ) :
     eval w (dirDeriv u (dirDeriv v f)) =
       ∑ i, ∑ j, u i * v j * eval w (pderiv i (pderiv j f)) := by

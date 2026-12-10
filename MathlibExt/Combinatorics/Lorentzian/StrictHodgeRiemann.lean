@@ -43,24 +43,7 @@ section General
 
 variable {σ : Type*} [Fintype σ]
 
-/-! ### The bilinear form of a matrix -/
-
-theorem bform_smul (c : ℝ) (A : Matrix σ σ ℝ) (u v : σ → ℝ) :
-    bform (c • A) u v = c * bform A u v := by
-  simp [bform, smul_mulVec]
-
-theorem bform_sum {ι : Type*} (s : Finset ι) (A : ι → Matrix σ σ ℝ) (u v : σ → ℝ) :
-    bform (∑ i ∈ s, A i) u v = ∑ i ∈ s, bform (A i) u v := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [bform]
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih]
-    simp [bform, add_mulVec, dotProduct_add]
-
-theorem bform_single_single [DecidableEq σ] (A : Matrix σ σ ℝ) (i j : σ) :
-    bform A (Pi.single i 1) (Pi.single j 1) = A i j := by
-  simp [bform]
+/-! ### Signatures of scalar multiples -/
 
 theorem StrictLorAt.smul {A : Matrix σ σ ℝ} {u : σ → ℝ} (h : StrictLorAt A u) {c : ℝ}
     (hc : 0 < c) : StrictLorAt (c • A) u := by
@@ -101,10 +84,6 @@ theorem convex_posCone : Convex ℝ (posCone : Set (σ → ℝ)) := by
 omit [Fintype σ] in
 theorem hessAt_isSymm (f : MvPolynomial σ ℝ) (w : σ → ℝ) : (hessAt f w).IsSymm :=
   IsSymm.ext fun i j => by simp only [hessAt, of_apply]; rw [pderiv_comm]
-
-theorem eval_dirDeriv (u w : σ → ℝ) (f : MvPolynomial σ ℝ) :
-    eval w (dirDeriv u f) = ∑ i, u i * eval w (pderiv i f) := by
-  simp [dirDeriv, map_sum, smul_eval]
 
 theorem pderiv_dirDeriv (i : σ) (u : σ → ℝ) (f : MvPolynomial σ ℝ) :
     pderiv i (dirDeriv u f) = dirDeriv u (pderiv i f) := by
@@ -186,12 +165,6 @@ theorem eval_nonneg_of_coeff_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤
   exact Finset.sum_nonneg fun m _ =>
     mul_nonneg (hp m) (Finset.prod_nonneg fun i _ => pow_nonneg (hw i) _)
 
-omit [Fintype σ] in
-theorem coeff_pderiv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m) (i : σ)
-    (m : σ →₀ ℕ) : 0 ≤ (pderiv i p).coeff m := by
-  rw [coeff_pderiv]
-  exact mul_nonneg (hp _) (by positivity)
-
 theorem coeff_dirDeriv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m) {u : σ → ℝ}
     (hu : 0 ≤ u) (m : σ →₀ ℕ) : 0 ≤ (dirDeriv u p).coeff m := by
   simp only [dirDeriv, coeff_sum, coeff_smul, smul_eq_mul]
@@ -271,14 +244,10 @@ section Homogeneous
 
 variable {n d : ℕ}
 
-theorem isHomogeneous_val (f : H n d) : f.1.IsHomogeneous d := f.2
-
-theorem H_ext {f g : H n d} (h : f.1 = g.1) : f = g := Subtype.ext h
-
 /-- The directional derivative of a homogeneous polynomial of degree `d + 1`, as a homogeneous
 polynomial of degree `d`. -/
 noncomputable def homDirDeriv (u : Fin n → ℝ) (f : H n (d + 1)) : H n d :=
-  ⟨dirDeriv u f.1, isHomogeneous_dirDeriv (isHomogeneous_val f) u⟩
+  ⟨dirDeriv u f.1, isHomogeneous_dirDeriv f.isHomogeneous u⟩
 
 theorem homDirDeriv_val (u : Fin n → ℝ) (f : H n (d + 1)) :
     (homDirDeriv u f).1 = dirDeriv u f.1 := rfl
@@ -289,7 +258,7 @@ theorem coeff_nonneg_of_mem_P {f : H n d} (hf : f ∈ P n d) (m : Fin n →₀ �
   · exact (hf m hm).le
   · have : f.1.coeff m = 0 := by
       by_contra h
-      exact hm (isHomogeneous_val f h)
+      exact hm (f.isHomogeneous h)
     rw [this]
 
 theorem eval_pos_of_mem_P {f : H n d} (hf : f ∈ P n d) {w : Fin n → ℝ} (hw : w ∈ posCone) :
@@ -315,7 +284,7 @@ theorem homDirDeriv_mem_P {f : H n (d + 1)} (hf : f ∈ P n (d + 1)) {u : Fin n 
 /-- Partial derivatives of strictly Lorentzian polynomials of degree at least three are strictly
 Lorentzian; this is the definition of `Ŀ`. -/
 theorem pderiv_mem_strict {f : H n (d + 3)} (hf : f ∈ Ŀ n (d + 3)) (i : Fin n) :
-    (⟨pderiv i f.1, (isHomogeneous_val f).pderiv⟩ : H n (d + 2)) ∈ Ŀ n (d + 2) :=
+    (⟨pderiv i f.1, f.isHomogeneous.pderiv⟩ : H n (d + 2)) ∈ Ŀ n (d + 2) :=
   hf.2 i
 
 /-- Iterated partial derivatives of a strictly Lorentzian polynomial, down to degree at least
@@ -368,7 +337,7 @@ private theorem strictLorAt_hessAt_aux :
   | e + 1, f, hf, w, hw => by
     classical
     have hfP : f ∈ P n (e + 3) := hf.1
-    have hfh : f.1.IsHomogeneous (e + 1 + 2) := isHomogeneous_val f
+    have hfh : f.1.IsHomogeneous (e + 1 + 2) := f.isHomogeneous
     have hIH : ∀ i, ∀ v ∈ posCone, StrictLorAt (hessAt (pderiv i f.1) v) v :=
       fun i => strictLorAt_hessAt_aux e ⟨pderiv i f.1, hfh.pderiv⟩ (hf.2 i)
     have hE : ∀ v, ((e + 1 : ℕ) : ℝ) • hessAt f.1 v = ∑ i, v i • hessAt (pderiv i f.1) v := by
@@ -440,15 +409,15 @@ theorem homDirDeriv_mem_strict {u : Fin n → ℝ} (hu : u ∈ posCone) :
   | 2, f, hf => by
     refine (mem_strict_two_iff _).2 ⟨homDirDeriv_mem_P (mem_P_of_mem_strict hf) hu, u, ?_⟩
     rw [← hessAt_eq_hessian _ u, homDirDeriv_val,
-      hessAt_dirDeriv_self (isHomogeneous_val f), show 2 + 1 - 2 = 1 from rfl, Nat.cast_one,
+      hessAt_dirDeriv_self f.isHomogeneous, show 2 + 1 - 2 = 1 from rfl, Nat.cast_one,
       one_smul]
     exact strictLorAt_hessAt_of_mem_strict hf (by norm_num) hu
   | d + 3, f, hf => by
     refine ⟨homDirDeriv_mem_P (mem_P_of_mem_strict hf) hu, fun i => ?_⟩
     have h := homDirDeriv_mem_strict hu (pderiv_mem_strict hf i)
-    have he : (⟨pderiv i (homDirDeriv u f).1, (isHomogeneous_val (homDirDeriv u f)).pderiv⟩ :
-        H n (d + 2)) = homDirDeriv u ⟨pderiv i f.1, (isHomogeneous_val f).pderiv⟩ :=
-      H_ext (pderiv_dirDeriv i u f.1)
+    have he : (⟨pderiv i (homDirDeriv u f).1, ((homDirDeriv u f).isHomogeneous).pderiv⟩ :
+        H n (d + 2)) = homDirDeriv u ⟨pderiv i f.1, f.isHomogeneous.pderiv⟩ :=
+      Subtype.ext (pderiv_dirDeriv i u f.1)
     exact he ▸ h
 
 /-- Iterated directional derivatives of a strictly Lorentzian polynomial in nonzero directions
@@ -479,7 +448,7 @@ theorem mul_eval_pderiv_pderiv_le_of_mem_strict {d : ℕ} {f : H n d} (hf : f �
     eval w f.1 * eval w (pderiv i (pderiv j f.1)) ≤
       2 * (1 - 1 / (d : ℝ)) * (eval w (pderiv i f.1) * eval w (pderiv j f.1)) := by
   classical
-  have hfh := isHomogeneous_val f
+  have hfh := f.isHomogeneous
   have hP := mem_P_of_mem_strict hf
   have hf0 := coeff_nonneg_of_mem_P hP
   set A := hessAt f.1 w with hA
@@ -551,7 +520,7 @@ theorem isRayleigh_of_mem_strict {d : ℕ} {f : H n d} (hf : f ∈ Ŀ n d) :
       eval w (pderiv j (us.foldr dirDeriv f.1))) :=
     mul_nonneg hc (mul_nonneg (eval_nonneg_of_coeff_nonneg (coeff_pderiv_nonneg hg0 i) hw)
       (eval_nonneg_of_coeff_nonneg (coeff_pderiv_nonneg hg0 j) hw))
-  have hgh := isHomogeneous_foldr_dirDeriv (isHomogeneous_val f) us
+  have hgh := isHomogeneous_foldr_dirDeriv f.isHomogeneous us
   by_cases hdeg : d - us.length ≤ 1
   · rw [pderiv_pderiv_eq_zero hgh hdeg, map_zero, mul_zero]
     exact hR
@@ -597,13 +566,6 @@ private theorem foldrLin_apply (us : List (Fin n → ℝ)) (p : MvPolynomial (Fi
     change dirDerivLin u (foldrLin us p) = dirDeriv u (us.foldr dirDeriv p)
     rw [← ih]
     simp [dirDerivLin, dirDeriv]
-
-/-- Linear functionals of the coefficients are continuous on `H n d`. -/
-theorem continuous_linearMap_val {d : ℕ} (φ : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) :
-    Continuous fun f : H n d => φ f.1 := by
-  let _ : TopologicalSpace (homogeneousSubmodule (Fin n) ℝ d) := moduleTopology ℝ _
-  have : IsModuleTopology ℝ (homogeneousSubmodule (Fin n) ℝ d) := ⟨rfl⟩
-  exact IsModuleTopology.continuous_of_linearMap (φ ∘ₗ (homogeneousSubmodule (Fin n) ℝ d).subtype)
 
 private theorem continuous_eval_foldr {d : ℕ} (L : MvPolynomial (Fin n) ℝ →ₗ[ℝ]
     MvPolynomial (Fin n) ℝ) (us : List (Fin n → ℝ)) (w : Fin n → ℝ) :

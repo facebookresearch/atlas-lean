@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Lorentzian.ClosureSubset
-public import MathlibExt.Combinatorics.Lorentzian.LorentzianShift
 public import MathlibExt.Combinatorics.Lorentzian.NuijHomotopy
 
 /-!
@@ -17,8 +16,8 @@ public import MathlibExt.Combinatorics.Lorentzian.NuijHomotopy
 Brändén and Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020), Theorem 2.25: for `n ≥ 1`,
 the closure of the set `Ŀ n d` of strictly Lorentzian polynomials is the set `L n d` of Lorentzian
 polynomials. One inclusion is `closure_strict_subset_L`; the other is
-`mem_closure_strict_of_mem_L`, with the operators `1 + θ wᵢ ∂ⱼ` preserving `L n d`
-(`shiftOpH_mem_L`, Proposition 2.7).
+`mem_closure_strict_of_mem_L` (Theorem 2.13), whose proof uses that the operators `1 + θ wᵢ ∂ⱼ`
+preserve `L n d` (`shiftOpH_mem_L`, Proposition 2.7).
 -/
 
 @[expose] public section
@@ -45,8 +44,7 @@ empty, while $L^2_0 = S^2_0$ contains the zero polynomial, which is homogeneous 
 Source: P. Brändén and J. Huh, `Lorentzian polynomials`, Annals of Math, 192 (3) 2020. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2020-192-3-LorentzianPolynomials.lean Via leanprover/lean-eval@38361be, problem `annals_lorentzian_polynomials`.
 -/
 public theorem theorem_2_25 (n d : ℕ) (hn : 0 < n) : closure (Ŀ n d) = L n d :=
-  (closure_strict_subset_L d).antisymm fun _ hf =>
-    mem_closure_strict_of_mem_L hn (fun _ hg _ hθ i j => shiftOpH_mem_L hg hθ i j) hf
+  (closure_strict_subset_L d).antisymm fun _ hf => mem_closure_strict_of_mem_L hn hf
 
 end LorentzianPolynomials
 

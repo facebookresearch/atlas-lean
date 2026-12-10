@@ -7,16 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Lorentzian.MConvexShift
-public import MathlibExt.Combinatorics.Lorentzian.QuadraticSignature
+public import MathlibExt.Combinatorics.Lorentzian.LorentzianShift
 
 /-!
 # Lorentzian polynomials are limits of strictly Lorentzian ones
 
 Brändén and Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020), Lemma 2.12 and
 Theorem 2.13: every Lorentzian polynomial in `n > 0` variables is a limit of strictly Lorentzian
-polynomials. The operators `1 + θ wᵢ ∂ⱼ` preserving Lorentzian polynomials (Proposition 2.7) are
-a hypothesis here.
+polynomials. The proof uses that the operators `1 + θ wᵢ ∂ⱼ` preserve Lorentzian polynomials
+(Proposition 2.7, `shiftOpH_mem_L`).
 
 The proof avoids the paper's Theorem 2.10. Write `T(θ, -) = ∏_{i ≠ m} (1 + θ wᵢ ∂ₘ)^d` and
 `C(θ, -) = ∏_{j ≠ m} (1 + θ wₘ ∂ⱼ)^d`, and let `g ≠ 0` be Lorentzian of degree `d`.
@@ -285,10 +284,6 @@ theorem negLine_iff (hQ : Q.IsSymm) {e : σ → ℝ} (v : σ → ℝ) (he : 0 < 
   · intro h
     exact ⟨_, h⟩
 
-theorem bform_piSingle_piSingle [DecidableEq σ] (A : Matrix σ σ ℝ) (a b : σ) :
-    bform A (Pi.single a 1) (Pi.single b 1) = A a b := by
-  simp [bform_piSingle_left, Pi.single_apply]
-
 theorem coeffMatrix_row {α : σ →₀ ℕ} {i m : σ} (hα : α i ≠ 0) (F : MvPolynomial σ ℝ) (k : σ) :
     coeffMatrix (α - single i 1 + single m 1) F i k = coeffMatrix α F m k := by
   classical
@@ -315,7 +310,7 @@ theorem alpha_term_nonpos [DecidableEq σ] {α : σ →₀ ℕ} {i m : σ} (F : 
     rw [bform_piSingle_left, ← heu, bform_piSingle_left]
     exact Finset.sum_congr rfl fun k _ => by rw [coeffMatrix_row hα]
   exact mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _)
-    (nonpos_of_atMostOnePos h1 (by rwa [bform_piSingle_piSingle]) hrow)
+    (nonpos_of_atMostOnePos h1 (by rwa [bform_single_single]) hrow)
 
 /-- Claim (I) in the proof of Brändén–Huh, Lemma 2.12. -/
 theorem negLine_shift [DecidableEq σ] {θ : ℝ} (hθ : 0 ≤ θ) (F : MvPolynomial σ ℝ) {i m : σ}
@@ -325,7 +320,7 @@ theorem negLine_shift [DecidableEq σ] {θ : ℝ} (hθ : 0 ≤ θ) (F : MvPolyno
     {v : σ → ℝ} (h : NegLine (coeffMatrix α F) (Pi.single m 1) v) :
     NegLine (coeffMatrix α (shiftOp θ i m F)) (Pi.single m 1) v := by
   have he : 0 < bform (coeffMatrix α F) (Pi.single m 1) (Pi.single m 1) := by
-    rwa [bform_piSingle_piSingle]
+    rwa [bform_single_single]
   rw [negLine_iff (coeffMatrix_isSymm _ _) v he] at h
   have heu := bform_minPt (Q := coeffMatrix α F) v he.ne'
   refine ⟨bform (coeffMatrix α F) (Pi.single m 1) v /
@@ -356,7 +351,7 @@ theorem iterate_kernel (hθ : 0 < θ) (him : i ≠ m)
     have h0 := h 0 (by omega)
     have h1 := h 1 hK
     have := bform_coeffMatrix_shiftOp θ (Fs 0) him α (Pi.single m 1) u
-    rw [← hFs, h1.1, h0.1, hs, bform_piSingle_piSingle] at this
+    rw [← hFs, h1.1, h0.1, hs, bform_single_single] at this
     have hd := hdiag 0 α hα m
     simp only [CharP.cast_eq_zero, zero_mul, ne_eq, him, not_false_eq_true, Pi.single_eq_of_ne,
       mul_zero, add_zero, zero_add, zero_eq_mul, mul_eq_zero] at this
@@ -388,7 +383,7 @@ theorem iterate_kernel (hθ : 0 < θ) (him : i ≠ m)
       rw [bform_piSingle_left, ← hk0.1, bform_piSingle_left]
       exact Finset.sum_congr rfl fun j _ => by rw [coeffMatrix_row hαi]
     exact ⟨bform_eq_zero_of_atMostOnePos (coeffMatrix_isSymm _ _) (hamop k _ hA')
-      (by rw [bform_piSingle_piSingle]; exact hdiag k _ hA' i) hrow huu _, huu⟩
+      (by rw [bform_single_single]; exact hdiag k _ hA' i) hrow huu _, huu⟩
 
 /-- Claim (II) in the proof of Brändén–Huh, Lemma 2.12. -/
 theorem negLine_iterate (hθ : 0 < θ) (him : i ≠ m)
@@ -409,7 +404,7 @@ theorem negLine_iterate (hθ : 0 < θ) (him : i ≠ m)
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
     exact hneg (Nat.rec hk' (fun j ih => hI _ ih) j)
   have he0 : 0 < bform (coeffMatrix α (Fs 0)) (Pi.single m 1) (Pi.single m 1) := by
-    rw [bform_piSingle_piSingle]; exact hdiag 0 α hα m
+    rw [bform_single_single]; exact hdiag 0 α hα m
   set c := bform (coeffMatrix α (Fs 0)) (Pi.single m 1) v /
     bform (coeffMatrix α (Fs 0)) (Pi.single m 1) (Pi.single m 1)
   set u := minPt (coeffMatrix α (Fs 0)) (Pi.single m 1) v with hu
@@ -452,29 +447,26 @@ theorem negLine_iterate (hθ : 0 < θ) (him : i ≠ m)
 
 end Iterate
 
-theorem weight_one_eq_degree {σ : Type*} (α : σ →₀ ℕ) : weight 1 α = degree α := by
-  rw [degree_eq_weight_one]; rfl
-
 variable {n d : ℕ}
 
 theorem weight_sub_single_add {α : Fin n →₀ ℕ} {i : Fin n} {t : ℕ} (h : t ≤ α i) :
     weight 1 (α - single i t) + t = weight 1 α := by
   conv_rhs => rw [← tsub_add_cancel_of_le (single_le_iff.2 h : single i t ≤ α)]
-  simp [weight_one_eq_degree]
+  simp [Pi.one_def, ← degree_eq_weight_one]
 
 theorem weight_shift {α : Fin n →₀ ℕ} {i m : Fin n} {t : ℕ} (h : t ≤ α i) :
     (weight 1 (α - single i t + single m t) : ℕ) = weight 1 α := by
   have := weight_sub_single_add (i := i) h
-  simp only [weight_one_eq_degree] at *
+  simp only [Pi.one_def, ← degree_eq_weight_one] at *
   rw [map_add, degree_single]; omega
 
 theorem le_weight (α : Fin n →₀ ℕ) (j : Fin n) : α j ≤ weight 1 α := by
-  rw [weight_one_eq_degree]; exact le_degree j α
+  rw [Pi.one_def, ← degree_eq_weight_one]; exact le_degree j α
 
 theorem atMostOnePos_coeffMatrix_of_mem_L : ∀ (k : ℕ) (f : H n (k + 2)), f ∈ L n (k + 2) →
     ∀ α : Fin n →₀ ℕ, weight 1 α = k → AtMostOnePos (coeffMatrix α f.1)
   | 0, f, hf, α, hα => by
-    rw [weight_one_eq_degree, degree_eq_zero_iff] at hα
+    rw [Pi.one_def, ← degree_eq_weight_one, degree_eq_zero_iff] at hα
     subst hα
     rw [← hessian_eq_coeffMatrix]; exact ((mem_L_two_iff f).1 hf).2
   | k + 1, f, hf, α, hα => by
@@ -492,7 +484,7 @@ theorem pderiv_mem_P {k : ℕ} (f : H n (k + 1)) (hf : f ∈ P n (k + 1)) (i : F
     (⟨pderiv i f.1, f.2.pderiv⟩ : H n k) ∈ P n k := fun β hβ => by
   change 0 < (pderiv i f.1).coeff β
   rw [coeff_pderiv]
-  exact mul_pos (hf _ (by simp [weight_one_eq_degree] at hβ ⊢; omega)) (by positivity)
+  exact mul_pos (hf _ (by simp [Pi.one_def, ← degree_eq_weight_one] at hβ ⊢; omega)) (by positivity)
 
 theorem mem_strict_of_coeffMatrix (u : Fin n → ℝ) : ∀ (k : ℕ) (f : H n (k + 2)), f ∈ P n (k + 2) →
     (∀ α : Fin n →₀ ℕ, weight 1 α = k → StrictLorAt (coeffMatrix α f.1) u) → f ∈ Ŀ n (k + 2)
@@ -500,7 +492,8 @@ theorem mem_strict_of_coeffMatrix (u : Fin n → ℝ) : ∀ (k : ℕ) (f : H n (
     (mem_strict_two_iff f).2 ⟨hP, u, by rw [hessian_eq_coeffMatrix]; exact h 0 (by simp)⟩
   | k + 1, f, hP, h =>
     ⟨hP, fun i => mem_strict_of_coeffMatrix u k _ (pderiv_mem_P f hP i) fun α hα => by
-      rw [coeffMatrix_pderiv]; exact h _ (by simp [weight_one_eq_degree] at hα ⊢; omega)⟩
+      rw [coeffMatrix_pderiv]
+      exact h _ (by simp [Pi.one_def, ← degree_eq_weight_one] at hα ⊢; omega)⟩
 
 theorem coeff_nonneg_of_mem_L {d : ℕ} {f : H n d} (hf : f ∈ L n d) (m : Fin n →₀ ℕ) :
     0 ≤ f.1.coeff m := by
@@ -610,7 +603,7 @@ theorem eq_single_of_eq_zero {γ : Fin n →₀ ℕ} {m : Fin n} (hw : weight 1 
     · subst h; simp
     · simp [Ne.symm h, hz l h]
   rw [this] at hw ⊢
-  simp only [weight_one_eq_degree, degree_single] at hw
+  simp only [Pi.one_def, ← degree_eq_weight_one, degree_single] at hw
   rw [hw]
 
 theorem concOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d} (hg0 : ∀ β, 0 ≤ scoeff g.1 β)
@@ -664,27 +657,23 @@ theorem nuijOp_pos {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {G : H n d} (hG0 : ∀ 
 
 section Shift
 
-variable (hshift : ∀ (f : H n d), f ∈ L n d → ∀ θ : ℝ, 0 ≤ θ → ∀ i j : Fin n,
-  shiftOpH θ i j f ∈ L n d)
-include hshift
-
 theorem iterate_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (k : ℕ) {f : H n d}
     (hf : f ∈ L n d) : (shiftOpH θ i j)^[k] f ∈ L n d := by
   induction k with
   | zero => exact hf
-  | succ k ih => rw [Function.iterate_succ_apply']; exact hshift _ ih θ hθ i j
+  | succ k ih => rw [Function.iterate_succ_apply']; exact shiftOpH_mem_L ih hθ i j
 
 theorem concOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
     (hf : f ∈ L n d) : concOp θ m ls f ∈ L n d := by
   induction ls with
   | nil => exact hf
-  | cons j ls ih => exact iterate_mem_L hshift hθ m j d ih
+  | cons j ls ih => exact iterate_mem_L hθ m j d ih
 
 theorem nuijOp_mem_L {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
     (hf : f ∈ L n d) : nuijOp θ m ls f ∈ L n d := by
   induction ls with
   | nil => exact hf
-  | cons j ls ih => exact iterate_mem_L hshift hθ j m d ih
+  | cons j ls ih => exact iterate_mem_L hθ j m d ih
 
 end Shift
 
@@ -702,18 +691,15 @@ theorem iterate_mem_P {θ : ℝ} (hθ : 0 ≤ θ) (i j : Fin n) (k : ℕ) {f : H
   exact lt_of_lt_of_le (hf β hβ) (scoeff_le_scoeff_iterate hθ hf0 i j k β)
 
 theorem nuijOp_mem_P {θ : ℝ} (hθ : 0 ≤ θ) (m : Fin n) (ls : List (Fin n)) {f : H n d}
-    (hf : f ∈ L n d) (hshift : ∀ (f : H n d), f ∈ L n d → ∀ θ : ℝ, 0 ≤ θ → ∀ i j : Fin n,
-      shiftOpH θ i j f ∈ L n d) (hP : f ∈ P n d) : nuijOp θ m ls f ∈ P n d := by
+    (hf : f ∈ L n d) (hP : f ∈ P n d) : nuijOp θ m ls f ∈ P n d := by
   induction ls with
   | nil => exact hP
   | cons j ls ih =>
-    exact iterate_mem_P hθ j m d (scoeff_nonneg_of_mem_L (nuijOp_mem_L hshift hθ m ls hf)) ih
+    exact iterate_mem_P hθ j m d (scoeff_nonneg_of_mem_L (nuijOp_mem_L hθ m ls hf)) ih
 
 section Nuij
 
-variable {k : ℕ} (hshift : ∀ (f : H n (k + 2)), f ∈ L n (k + 2) → ∀ θ : ℝ, 0 ≤ θ →
-  ∀ i j : Fin n, shiftOpH θ i j f ∈ L n (k + 2))
-include hshift
+variable {k : ℕ}
 
 theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
     ∀ ls : List (Fin n), (∀ i ∈ ls, i ≠ m) → ∀ g : H n (k + 2), g ∈ L n (k + 2) →
@@ -726,8 +712,8 @@ theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
     intro hls g hgL hgP α hα v hv
     have him : i ≠ m := hls i List.mem_cons_self
     set F := nuijOp θ m ls g
-    have hFL : F ∈ L n (k + 2) := nuijOp_mem_L hshift hθ.le m ls hgL
-    have hFP : F ∈ P n (k + 2) := nuijOp_mem_P hθ.le m ls hgL hshift hgP
+    have hFL : F ∈ L n (k + 2) := nuijOp_mem_L hθ.le m ls hgL
+    have hFP : F ∈ P n (k + 2) := nuijOp_mem_P hθ.le m ls hgL hgP
     set Fs : ℕ → MvPolynomial (Fin n) ℝ := fun k' => ((shiftOpH θ i m)^[k'] F).1
     have hFs : ∀ k', Fs (k' + 1) = shiftOp θ i m (Fs k') := fun k' => by
       simp only [Fs, Function.iterate_succ_apply']; rfl
@@ -737,13 +723,13 @@ theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
       rw [weight_shift (Nat.one_le_iff_ne_zero.2 hβi), hβ]
     have hamop : ∀ k', ∀ β ∈ {β : Fin n →₀ ℕ | weight 1 β = k},
         AtMostOnePos (coeffMatrix β (Fs k')) := fun k' β hβ =>
-      atMostOnePos_coeffMatrix_of_mem_L k _ (iterate_mem_L hshift hθ.le i m k' hFL) β hβ
+      atMostOnePos_coeffMatrix_of_mem_L k _ (iterate_mem_L hθ.le i m k' hFL) β hβ
     have hdiag : ∀ k', ∀ β ∈ {β : Fin n →₀ ℕ | weight 1 β = k}, ∀ j,
         0 < coeffMatrix β (Fs k') j j :=
       fun k' β hβ j => (mem_P_iff_scoeff _).1
         (iterate_mem_P hθ.le i m k' (scoeff_nonneg_of_mem_L hFL) hFP) _ (by
           simp only [Set.mem_ofPred_eq] at hβ
-          simp [weight_one_eq_degree] at hβ ⊢; omega)
+          simp [Pi.one_def, ← degree_eq_weight_one] at hβ ⊢; omega)
     have hval : (nuijOp θ m (i :: ls) g).1 = Fs (k + 2) := by
       rw [nuijOp_cons, ← iterate_shiftOpH_val]
     rw [hval]
@@ -771,13 +757,13 @@ theorem nuijOp_negLine {θ : ℝ} (hθ : 0 < θ) (m : Fin n) :
 theorem nuijOp_mem_strict {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)}
     (hgL : g ∈ L n (k + 2)) (hgP : g ∈ P n (k + 2)) :
     nuijOp θ m (others m) g ∈ Ŀ n (k + 2) := by
-  have hP := nuijOp_mem_P hθ.le m (others m) hgL hshift hgP
+  have hP := nuijOp_mem_P hθ.le m (others m) hgL hgP
   refine mem_strict_of_coeffMatrix (Pi.single m 1) k _ hP fun α hα => ?_
   set Q := coeffMatrix α (nuijOp θ m (others m) g).1
   have hQ : Q.IsSymm := coeffMatrix_isSymm _ _
   have he : 0 < bform Q (Pi.single m 1) (Pi.single m 1) := by
-    rw [bform_piSingle_piSingle]
-    exact (mem_P_iff_scoeff _).1 hP _ (by simp [weight_one_eq_degree] at hα ⊢; omega)
+    rw [bform_single_single]
+    exact (mem_P_iff_scoeff _).1 hP _ (by simp [Pi.one_def, ← degree_eq_weight_one] at hα ⊢; omega)
   refine ⟨he, fun v hv0 hev => ?_⟩
   by_cases hall : ∀ i, i ≠ m → v i = 0
   · have hv : v = v m • Pi.single m 1 := by
@@ -790,7 +776,7 @@ theorem nuijOp_mem_strict {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)
     exact absurd (by rw [hv, this, zero_smul]) hv0
   · simp only [not_forall] at hall
     obtain ⟨i, him, hvi⟩ := hall
-    have hneg := nuijOp_negLine hshift hθ m (others m) (fun i hi => mem_others.1 hi) g hgL hgP
+    have hneg := nuijOp_negLine hθ m (others m) (fun i hi => mem_others.1 hi) g hgL hgP
       α hα v ⟨i, mem_others.2 him, hvi⟩
     rw [negLine_iff hQ v he] at hneg
     have hmin : minPt Q (Pi.single m 1) v = (-1 : ℝ) • v := by
@@ -810,9 +796,6 @@ theorem shiftOpH_eq (θ : ℝ) (i j : Fin n) (g : H n d) :
 
 theorem continuous_shiftOpH (i j : Fin n) :
     Continuous fun p : ℝ × H n d => shiftOpH p.1 i j p.2 := by
-  have : IsModuleTopology ℝ (H n d) := ⟨rfl⟩
-  have := IsModuleTopology.toContinuousAdd ℝ (H n d)
-  have := IsModuleTopology.isTopologicalAddGroup ℝ (H n d)
   have e : (fun p : ℝ × H n d => shiftOpH p.1 i j p.2) =
       fun p => p.2 + p.1 • (shiftOpH 1 i j p.2 - p.2) := funext fun p => shiftOpH_eq _ _ _ _
   rw [e]
@@ -916,17 +899,15 @@ theorem approxOp_mem_P {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n d}
   obtain ⟨h0, hP⟩ := inner_pos hθ m hg0 hg
   have hm : m ∉ others m := fun h => mem_others.1 h rfl
   obtain ⟨_, hp⟩ := nuijOp_pos hθ m h0
-    ((mem_P_iff_scoeff _).1 hP _ (by simp [weight_one_eq_degree]))
+    ((mem_P_iff_scoeff _).1 hP _ (by simp [Pi.one_def, ← degree_eq_weight_one]))
     (others m) hm
   exact (mem_P_iff_scoeff _).2 fun β hβ => hp β hβ fun l hl hlm => absurd (mem_others.2 hlm) hl
 
-theorem approxOp_mem_strict {k : ℕ}
-    (hshift : ∀ (f : H n (k + 2)), f ∈ L n (k + 2) → ∀ θ : ℝ, 0 ≤ θ → ∀ i j : Fin n,
-      shiftOpH θ i j f ∈ L n (k + 2))
-    {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)} (hgL : g ∈ L n (k + 2)) (hg : g ≠ 0) :
+theorem approxOp_mem_strict {k : ℕ} {θ : ℝ} (hθ : 0 < θ) (m : Fin n) {g : H n (k + 2)}
+    (hgL : g ∈ L n (k + 2)) (hg : g ≠ 0) :
     approxOp θ m g ∈ Ŀ n (k + 2) :=
-  nuijOp_mem_strict hshift hθ m
-    (nuijOp_mem_L hshift hθ.le m _ (concOp_mem_L hshift hθ.le m _ hgL))
+  nuijOp_mem_strict hθ m
+    (nuijOp_mem_L hθ.le m _ (concOp_mem_L hθ.le m _ hgL))
     (inner_pos hθ m (coeff_nonneg_of_mem_L hgL) hg).2
 
 theorem mem_closure_of_continuous {X : Type*} [TopologicalSpace X] {S : Set X} {φ : ℝ → X}
@@ -994,12 +975,10 @@ theorem continuous_approxOp_comp {Y : Type*} [TopologicalSpace Y] (m : Fin n) {f
 end NuijHomotopy
 
 open NuijHomotopy in
-/-- **Brändén–Huh, Theorem 2.13**, with Proposition 2.7 as the hypothesis `hshift`: the
-closure of the strictly Lorentzian polynomials contains the Lorentzian polynomials. -/
-theorem mem_closure_strict_of_mem_L {n d : ℕ} (hn : 0 < n)
-    (hshift : ∀ (f : H n d), f ∈ L n d → ∀ θ : ℝ, 0 ≤ θ → ∀ i j : Fin n,
-      shiftOpH θ i j f ∈ L n d)
-    {f : H n d} (hf : f ∈ L n d) : f ∈ closure (Ŀ n d) := by
+/-- **Brändén–Huh, Theorem 2.13**: in `n > 0` variables, the closure of the strictly Lorentzian
+polynomials contains the Lorentzian polynomials. -/
+theorem mem_closure_strict_of_mem_L {n d : ℕ} (hn : 0 < n) {f : H n d} (hf : f ∈ L n d) :
+    f ∈ closure (Ŀ n d) := by
   obtain ⟨m⟩ : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   have key : ∀ g : H n d, (∀ β, 0 ≤ g.1.coeff β) → g ≠ 0 → (∀ k, d = k + 2 → g ∈ L n d) →
       ∀ θ : ℝ, 0 < θ → approxOp θ m g ∈ Ŀ n d := by
@@ -1007,8 +986,7 @@ theorem mem_closure_strict_of_mem_L {n d : ℕ} (hn : 0 < n)
     rcases d with _ | _ | k
     · exact approxOp_mem_P hθ m hg0 hg
     · exact approxOp_mem_P hθ m hg0 hg
-    · exact approxOp_mem_strict hshift hθ m (hgL k rfl) hg
-  have : IsModuleTopology ℝ (H n d) := ⟨rfl⟩
+    · exact approxOp_mem_strict hθ m (hgL k rfl) hg
   by_cases hf0 : f = 0
   · subst hf0
     have := mem_closure_of_continuous (φ := fun c : ℝ => approxOp 1 m (c • xpow m d))

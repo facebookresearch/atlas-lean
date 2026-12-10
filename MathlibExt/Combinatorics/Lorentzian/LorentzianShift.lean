@@ -115,11 +115,6 @@ theorem coeff_iterPderiv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.c
   rw [h]
   exact mul_nonneg hc.le (hp _)
 
-private theorem coeff_pderiv_nonneg' {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m) (i : σ)
-    (m : σ →₀ ℕ) : 0 ≤ (pderiv i p).coeff m := by
-  rw [← iterPderiv_single]
-  exact coeff_iterPderiv_nonneg hp _ m
-
 theorem mem_support_iterPderiv {p : MvPolynomial σ ℝ} {α m : σ →₀ ℕ} :
     m ∈ (iterPderiv α p).support ↔ m + α ∈ p.support := by
   obtain ⟨c, hc, h⟩ := exists_coeff_iterPderiv α m
@@ -141,7 +136,7 @@ theorem coeff_shiftOp_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coef
     coeff_X_mul']
   refine add_nonneg (hp m) (mul_nonneg hθ ?_)
   split_ifs
-  · exact coeff_pderiv_nonneg' hp j _
+  · exact coeff_pderiv_nonneg hp j _
   · exact le_rfl
 
 theorem pderiv_X_mul_of_ne {i k : σ} (h : k ≠ i) (r : MvPolynomial σ ℝ) :
@@ -170,50 +165,18 @@ theorem pderiv_pderiv_ne_zero {p : MvPolynomial σ ℝ} {γ : σ →₀ ℕ} (h�
 
 end IterPderiv
 
-/-! ### Exchange properties of supports -/
+/-! ### Supports of iterated derivatives -/
 
-section Exchange
+section Support
 
 variable {σ : Type*}
-
-/-- The **symmetric exchange property** of a set `J ⊆ ℕ^σ` (Brändén and Huh, *Lorentzian
-polynomials*, Ann. of Math. 192 (2020), Section 2.1): for `α, β ∈ J` and `i` with `βᵢ < αᵢ` there
-is `j` with `αⱼ < βⱼ`, `α - eᵢ + eⱼ ∈ J` and `β - eⱼ + eᵢ ∈ J`. M-convex sets have it. -/
-def HasSymmExchange (J : Set (σ →₀ ℕ)) : Prop :=
-  ∀ α ∈ J, ∀ β ∈ J, ∀ i, β i < α i →
-    ∃ j, α j < β j ∧ α - single i 1 + single j 1 ∈ J ∧ β - single j 1 + single i 1 ∈ J
-
-theorem exchange_add_comm {α γ : σ →₀ ℕ} {i j : σ} (hi : 1 ≤ α i) :
-    α - single i 1 + single j 1 + γ = α + γ - single i 1 + single j 1 := by
-  classical
-  ext k
-  simp only [Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply, single_apply]
-  split_ifs with h1 h2 h2 <;> subst_vars <;> omega
-
-theorem HasSymmExchange.contract {J : Set (σ →₀ ℕ)} (h : HasSymmExchange J) (γ : σ →₀ ℕ) :
-    HasSymmExchange {α | α + γ ∈ J} := by
-  classical
-  intro α hα β hβ i hi
-  obtain ⟨j, hj, h1, h2⟩ := h _ hα _ hβ i (by simpa using hi)
-  simp only [Finsupp.coe_add, Pi.add_apply, add_lt_add_iff_right] at hj
-  refine ⟨j, hj, ?_, ?_⟩
-  · simpa only [Set.mem_ofPred_eq, exchange_add_comm (by omega : 1 ≤ α i)] using h1
-  · simpa only [Set.mem_ofPred_eq, exchange_add_comm (by omega : 1 ≤ β j)] using h2
-
-theorem isMConvex_contract {n : ℕ} {J : Set (Fin n →₀ ℕ)} (h : IsMConvex J)
-    (γ : Fin n →₀ ℕ) : IsMConvex {α | α + γ ∈ J} := by
-  intro α hα β hβ i hi
-  obtain ⟨j, hj, h1⟩ := h _ hα _ hβ i (by simpa using hi)
-  simp only [Finsupp.coe_add, Pi.add_apply, add_lt_add_iff_right] at hj
-  refine ⟨j, hj, ?_⟩
-  simpa only [Set.mem_ofPred_eq, exchange_add_comm (by omega : 1 ≤ α i)] using h1
 
 theorem support_iterPderiv (p : MvPolynomial σ ℝ) (α : σ →₀ ℕ) :
     ((iterPderiv α p).support : Set (σ →₀ ℕ)) = {m | m + α ∈ (p.support : Set (σ →₀ ℕ))} := by
   ext m
   simp only [Finset.mem_coe, Set.mem_ofPred_eq, mem_support_iterPderiv]
 
-end Exchange
+end Support
 
 /-! ### Bilinear forms -/
 
@@ -221,18 +184,10 @@ section Bform
 
 variable {σ : Type*} [Fintype σ]
 
-private theorem bform_smul_matrix (H : Matrix σ σ ℝ) (c : ℝ) (u v : σ → ℝ) :
-    bform (c • H) u v = c * bform H u v := by
-  simp [bform, Matrix.smul_mulVec, dotProduct_smul]
-
-private theorem bform_single_self [DecidableEq σ] (H : Matrix σ σ ℝ) (j : σ) :
-    bform H (Pi.single j 1) (Pi.single j 1) = H j j := by
-  simp [bform]
-
 theorem AtMostOnePos.smul {H : Matrix σ σ ℝ} (hA : AtMostOnePos H) {c : ℝ} (hc : 0 ≤ c) :
     AtMostOnePos (c • H) := by
   intro u v hu
-  simp only [bform_smul_matrix] at hu ⊢
+  simp only [bform_smul] at hu ⊢
   have hc' : 0 < c := lt_of_le_of_ne hc (by rintro rfl; simp at hu)
   have h := hA u v (pos_of_mul_pos_right hu hc)
   have : c * bform H u u * (c * bform H v v) = c ^ 2 * (bform H u u * bform H v v) := by ring
@@ -248,7 +203,7 @@ theorem bform_nonpos_of_atMostOnePos [DecidableEq σ] {H : Matrix σ σ ℝ} (hH
   by_contra hpos
   push Not at hpos
   set e : σ → ℝ := Pi.single j 1 with he
-  have hee : bform H e e = H j j := bform_single_self H j
+  have hee : bform H e e = H j j := bform_single_single H j j
   rcases hjj.lt_or_eq with hj | hj
   · have := hA e v (by rwa [hee])
     rw [bform_comm hH e v, hv, hee] at this
@@ -282,12 +237,6 @@ section Quadratic
 
 variable {n : ℕ}
 
-/-- The Hessian of a quadratic polynomial, computed from its coefficients as `H.hessian`. -/
-noncomputable def qHess (p : MvPolynomial (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j => if i = j then 2 * p.coeff (single i 2) else p.coeff (single i 1 + single j 1)
-
-theorem hessian_eq_qHess (f : H n 2) : f.hessian = qHess f.1 := rfl
-
 /-- A polynomial is a **Lorentzian quadratic form** if it is homogeneous of degree `2` and belongs
 to `L n 2`. -/
 def IsLorQuad (p : MvPolynomial (Fin n) ℝ) : Prop :=
@@ -297,31 +246,34 @@ theorem isLorQuad_iff_mem {f : H n 2} : IsLorQuad f.1 ↔ f ∈ L n 2 :=
   ⟨fun ⟨_, h⟩ => h, fun h => ⟨f.2, h⟩⟩
 
 theorem isLorQuad_iff {p : MvPolynomial (Fin n) ℝ} :
-    IsLorQuad p ↔ p.IsHomogeneous 2 ∧ (∀ m, 0 ≤ p.coeff m) ∧ AtMostOnePos (qHess p) :=
+    IsLorQuad p ↔ ∃ hp : p.IsHomogeneous 2,
+      (∀ m, 0 ≤ p.coeff m) ∧ AtMostOnePos (H.hessian ⟨p, hp⟩) :=
   ⟨fun ⟨hp, h⟩ => ⟨hp, (mem_L_two_iff _).1 h⟩, fun ⟨hp, h⟩ => ⟨hp, (mem_L_two_iff ⟨p, hp⟩).2 h⟩⟩
 
-theorem qHess_isSymm {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2) :
-    (qHess p).IsSymm :=
-  hessian_isSymm ⟨p, hp⟩
-
-theorem bform_qHess_self {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2) (u : Fin n → ℝ) :
-    bform (qHess p) u u = 2 * eval u p :=
+theorem bform_hessian_mk_self {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2)
+    (u : Fin n → ℝ) : bform (H.hessian ⟨p, hp⟩) u u = 2 * eval u p :=
   bform_hessian_self ⟨p, hp⟩ u
 
-theorem qHess_smul (c : ℝ) (p : MvPolynomial (Fin n) ℝ) : qHess (c • p) = c • qHess p := by
+theorem hessian_mk_smul (c : ℝ) (p : MvPolynomial (Fin n) ℝ)
+    (hp : p ∈ homogeneousSubmodule (Fin n) ℝ 2) (hcp : c • p ∈ homogeneousSubmodule (Fin n) ℝ 2) :
+    H.hessian ⟨c • p, hcp⟩ = c • H.hessian ⟨p, hp⟩ := by
   ext a b
-  simp [qHess, smul_eq_mul, Matrix.smul_apply]
+  simp [H.hessian, smul_eq_mul, Matrix.smul_apply]
   split_ifs <;> ring
 
-theorem qHess_add (p q : MvPolynomial (Fin n) ℝ) : qHess (p + q) = qHess p + qHess q := by
+theorem hessian_mk_add (p q : MvPolynomial (Fin n) ℝ) (hp : p ∈ homogeneousSubmodule (Fin n) ℝ 2)
+    (hq : q ∈ homogeneousSubmodule (Fin n) ℝ 2) (hpq : p + q ∈ homogeneousSubmodule (Fin n) ℝ 2) :
+    H.hessian ⟨p + q, hpq⟩ = H.hessian ⟨p, hp⟩ + H.hessian ⟨q, hq⟩ := by
   ext a b
-  simp only [qHess, AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, Matrix.add_apply]
+  simp only [H.hessian, AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply,
+    Matrix.add_apply]
   split_ifs <;> ring
 
 /-- For a quadratic form `p`, `∂ⱼ p (v) = vᵀ H_p eⱼ`. -/
 theorem eval_pderiv_eq_bform {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 2)
-    (v : Fin n → ℝ) (j : Fin n) : eval v (pderiv j p) = bform (qHess p) v (Pi.single j 1) := by
-  have hk : ∀ k, eval v (pderiv k (pderiv j p)) = qHess p k j := fun k => by
+    (v : Fin n → ℝ) (j : Fin n) :
+    eval v (pderiv j p) = bform (H.hessian ⟨p, hp⟩) v (Pi.single j 1) := by
+  have hk : ∀ k, eval v (pderiv k (pderiv j p)) = H.hessian ⟨p, hp⟩ k j := fun k => by
     have := congrFun (congrFun (hessAt_eq_hessian ⟨p, hp⟩ v) k) j
     simp only [hessAt, Matrix.of_apply] at this
     exact this
@@ -340,11 +292,11 @@ theorem IsLorQuad.eval_nonpos {q : MvPolynomial (Fin n) ℝ} (hq : IsLorQuad q) 
     push Not at h
     exact hj (MvPolynomial.funext fun x => by simp [h x])
   rw [eval_pderiv_eq_bform hh] at hx hv
-  have hjj : 0 ≤ qHess q j j := by
-    simp only [qHess]
+  have hjj : 0 ≤ H.hessian ⟨q, hh⟩ j j := by
+    simp only [H.hessian]
     exact mul_nonneg zero_le_two (hc _)
-  have := bform_nonpos_of_atMostOnePos (qHess_isSymm hh) hA hjj hx hv
-  rw [bform_qHess_self hh] at this
+  have := bform_nonpos_of_atMostOnePos (hessian_isSymm _) hA hjj hx hv
+  rw [bform_hessian_mk_self hh] at this
   linarith
 
 /-- **Lemma (a)**, Hessian form: for `q ∈ L n 2`, the Hessian `H_q` is negative semidefinite on the
@@ -354,7 +306,7 @@ theorem hessian_nonpos_on_ker {q : H n 2} (hq : q ∈ L n 2) (j : Fin n)
     (hv : (q.hessian *ᵥ Pi.single j 1) ⬝ᵥ v = 0) : bform q.hessian v v ≤ 0 := by
   obtain ⟨hc, hA⟩ := (mem_L_two_iff q).1 hq
   have hjj : 0 ≤ q.hessian j j := by
-    simp only [hessian_eq_qHess, qHess]
+    simp only [H.hessian]
     exact mul_nonneg zero_le_two (hc _)
   refine bform_nonpos_of_atMostOnePos (hessian_isSymm q) hA hjj (x := q.hessian *ᵥ Pi.single j 1)
     ?_ (by rw [bform, dotProduct_comm]; exact hv)
@@ -366,9 +318,9 @@ for some quadratic form `q` is Lorentzian. -/
 theorem isLorQuad_of_nonpos_on_ker {g q : MvPolynomial (Fin n) ℝ} (hg : g.IsHomogeneous 2)
     (hc : ∀ m, 0 ≤ g.coeff m) (hq : q.IsHomogeneous 2) (j : Fin n)
     (h : ∀ v, eval v (pderiv j q) = 0 → eval v g ≤ 0) : IsLorQuad g := by
-  refine isLorQuad_iff.2 ⟨hg, hc, atMostOnePos_of_nonpos_on_ker (qHess_isSymm hg)
-    (qHess q *ᵥ Pi.single j 1) fun v hv => ?_⟩
-  rw [bform_qHess_self hg]
+  refine isLorQuad_iff.2 ⟨hg, hc, atMostOnePos_of_nonpos_on_ker (hessian_isSymm _)
+    (H.hessian ⟨q, hq⟩ *ᵥ Pi.single j 1) fun v hv => ?_⟩
+  rw [bform_hessian_mk_self hg]
   have : eval v (pderiv j q) = 0 := by
     rw [eval_pderiv_eq_bform hq, bform, dotProduct_comm]
     exact hv
@@ -381,7 +333,7 @@ theorem IsLorQuad.smul {q : MvPolynomial (Fin n) ℝ} (hq : IsLorQuad q) {c : �
     fun m => ?_, ?_⟩
   · rw [coeff_smul, smul_eq_mul]
     exact mul_nonneg hc (hco m)
-  · rw [qHess_smul]
+  · rw [hessian_mk_smul c q hh]
     exact hA.smul hc
 
 /-- **Lemma (b)**: `(1 + θ wᵢ ∂ⱼ)` preserves Lorentzian quadratic forms for `θ ≥ 0`. -/
@@ -416,7 +368,7 @@ theorem isLorQuad_pderiv_add {C : MvPolynomial (Fin n) ℝ} {i j : Fin n}
     refine add_nonneg (add_nonneg (hic m) (mul_nonneg hφ (hjc m))) (mul_nonneg hθ ?_)
     rw [coeff_X_mul']
     split_ifs
-    · exact coeff_pderiv_nonneg' hjc i _
+    · exact coeff_pderiv_nonneg hjc i _
     · exact le_rfl
   · have h1 : eval v (pderiv j C) ≤ 0 := hj.eval_nonpos hℓ hv
     have h2 : eval v (pderiv i C) ≤ 0 :=
@@ -428,19 +380,27 @@ theorem isLorQuad_pderiv_add {C : MvPolynomial (Fin n) ℝ} {i j : Fin n}
 `s > 0`, so is `A`. -/
 theorem isLorQuad_of_forall_pos {A B : MvPolynomial (Fin n) ℝ} (hA : A.IsHomogeneous 2)
     (h : ∀ s : ℝ, 0 < s → IsLorQuad (A + s • B)) : IsLorQuad A := by
+  obtain ⟨hAB, -, -⟩ := isLorQuad_iff.1 (h 1 one_pos)
+  have hB : B.IsHomogeneous 2 := by
+    have h1 := Submodule.sub_mem (homogeneousSubmodule (Fin n) ℝ 2)
+      ((mem_homogeneousSubmodule _ _).2 hAB) ((mem_homogeneousSubmodule _ _).2 hA)
+    rwa [one_smul, add_sub_cancel_left, mem_homogeneousSubmodule] at h1
   refine isLorQuad_iff.2 ⟨hA, fun m => ?_, ?_⟩
   · have ht : Tendsto (fun s : ℝ => A.coeff m + s * B.coeff m) (𝓝[>] 0) (𝓝 (A.coeff m)) := by
       refine (Continuous.tendsto' ?_ 0 _ (by simp)).mono_left nhdsWithin_le_nhds
       fun_prop
     refine isClosed_Ici.mem_of_tendsto ht (eventually_nhdsWithin_of_forall fun s hs => ?_)
-    have := (isLorQuad_iff.1 (h s hs)).2.1 m
+    obtain ⟨_, hc, -⟩ := isLorQuad_iff.1 (h s hs)
+    have := hc m
     simpa using this
-  · have ht : Tendsto (fun s : ℝ => qHess A + s • qHess B) (𝓝[>] 0) (𝓝 (qHess A)) := by
+  · have ht : Tendsto (fun s : ℝ => H.hessian ⟨A, hA⟩ + s • H.hessian ⟨B, hB⟩) (𝓝[>] 0)
+        (𝓝 (H.hessian ⟨A, hA⟩)) := by
       refine (Continuous.tendsto' ?_ 0 _ (by simp)).mono_left nhdsWithin_le_nhds
       fun_prop
     refine isClosed_atMostOnePos.mem_of_tendsto ht (eventually_nhdsWithin_of_forall fun s hs => ?_)
-    have := (isLorQuad_iff.1 (h s hs)).2.2
-    rwa [qHess_add, qHess_smul] at this
+    obtain ⟨hs', -, hAs⟩ := isLorQuad_iff.1 (h s hs)
+    rwa [hessian_mk_add A (s • B) hA (Submodule.smul_mem (homogeneousSubmodule (Fin n) ℝ 2) s hB)
+      hs', hessian_mk_smul s B hB] at hAs
 
 end Quadratic
 
@@ -512,7 +472,8 @@ Ann. of Math. 192 (2020), proof of Proposition 2.7): if `C` is a cubic form whos
 derivatives are Lorentzian quadratic forms, whose support has the symmetric exchange property, and
 with `∂ᵢ ∂ⱼ C = 0`, then `∂ᵢ C + φ ∂ⱼ C` is a Lorentzian quadratic form for `φ ≥ 0`. -/
 theorem isLorQuad_pderiv_add_of_eq_zero {C : MvPolynomial (Fin n) ℝ} (hC : C.IsHomogeneous 3)
-    (hd : ∀ k, IsLorQuad (pderiv k C)) (hsymm : HasSymmExchange (C.support : Set (Fin n →₀ ℕ)))
+    (hd : ∀ k, IsLorQuad (pderiv k C))
+    (hsymm : Matroid.MConvex.HasSymmExchange (C.support : Set (Fin n →₀ ℕ)))
     {i j : Fin n} (hij : pderiv i (pderiv j C) = 0) {φ : ℝ} (hφ : 0 ≤ φ) :
     IsLorQuad (pderiv i C + φ • pderiv j C) := by
   classical
@@ -648,7 +609,7 @@ theorem mem_L_iff_isLorQuad {d : ℕ} (f : H n (d + 2)) :
       exact isLorQuad_iff_mem.1 (by simpa using h 0 (by simp))
   | succ d ih =>
     refine (mem_L_add_three_iff f).trans ⟨fun ⟨hM, hd⟩ => ⟨hM.2, fun _ => hM.1, fun α hα => ?_⟩,
-      fun ⟨hc, hM, hq⟩ => ⟨⟨hM (by omega), hc⟩, fun i => (ih _).2 ⟨coeff_pderiv_nonneg' hc i,
+      fun ⟨hc, hM, hq⟩ => ⟨⟨hM (by omega), hc⟩, fun i => (ih _).2 ⟨coeff_pderiv_nonneg hc i,
         fun hd => ?_, fun α hα => ?_⟩⟩⟩
     · obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by
         by_contra h
@@ -664,7 +625,7 @@ theorem mem_L_iff_isLorQuad {d : ℕ} (f : H n (d + 2)) :
         (by rw [map_add, degree_single] at hα; omega)
     · change IsMConvex ((pderiv i f.1).support : Set (Fin n →₀ ℕ))
       rw [← iterPderiv_single, support_iterPderiv]
-      exact isMConvex_contract (hM (by omega)) _
+      exact Matroid.MConvex.IsMConvex.contract (hM (by omega)) _
     · change IsLorQuad (iterPderiv α (pderiv i f.1))
       rw [← iterPderiv_single_add]
       exact hq _ (by rw [map_add, degree_single, hα])
@@ -680,29 +641,23 @@ theorem mem_L_add_two_iff {d : ℕ} (f : H n (d + 2)) :
   exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, fun hd => ⟨h2 hd, h1⟩, h3⟩,
     fun ⟨h1, h2, h3⟩ => ⟨h1, fun hd => (h2 hd).1, h3⟩⟩
 
-private theorem continuous_coeff_linearMap {D : ℕ}
-    (P : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ) (m : Fin n →₀ ℕ) :
-    Continuous fun f : H n D => (P f.1).coeff m := by
-  let _ : TopologicalSpace (homogeneousSubmodule (Fin n) ℝ D) := moduleTopology ℝ _
-  have : IsModuleTopology ℝ (homogeneousSubmodule (Fin n) ℝ D) := ⟨rfl⟩
-  exact IsModuleTopology.continuous_of_linearMap
-    (lcoeff ℝ m ∘ₗ P ∘ₗ (homogeneousSubmodule (Fin n) ℝ D).subtype)
-
 private theorem isClosed_setOf_isLorQuad {D : ℕ}
     (P : MvPolynomial (Fin n) ℝ →ₗ[ℝ] MvPolynomial (Fin n) ℝ)
     (hP : ∀ f : H n D, (P f.1).IsHomogeneous 2) :
     IsClosed {f : H n D | IsLorQuad (P f.1)} := by
   have e : {f : H n D | IsLorQuad (P f.1)} =
-      (⋂ m, {f : H n D | 0 ≤ (P f.1).coeff m}) ∩ {f | AtMostOnePos (qHess (P f.1))} := by
+      (⋂ m, {f : H n D | 0 ≤ (P f.1).coeff m}) ∩
+        {f | AtMostOnePos (H.hessian ⟨P f.1, hP f⟩)} := by
     ext f
     simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, isLorQuad_iff]
-    exact ⟨fun h => h.2, fun h => ⟨hP f, h⟩⟩
+    exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨hP f, h⟩⟩
   rw [e]
   refine (isClosed_iInter fun m => isClosed_le continuous_const
-    (continuous_coeff_linearMap P m)).inter (isClosed_atMostOnePos.preimage ?_)
+    (continuous_linearMap_val (lcoeff ℝ m ∘ₗ P))).inter (isClosed_atMostOnePos.preimage ?_)
   refine continuous_matrix fun a b => ?_
-  exact continuous_if_const _ (fun _ => continuous_const.mul (continuous_coeff_linearMap P _))
-    (fun _ => continuous_coeff_linearMap P _)
+  exact continuous_if_const _
+    (fun _ => continuous_const.mul (continuous_linearMap_val (lcoeff ℝ (single a 2) ∘ₗ P)))
+    (fun _ => continuous_linearMap_val (lcoeff ℝ (single a 1 + single b 1) ∘ₗ P))
 
 /-- `L n 2` is closed in `H n 2`. -/
 theorem isClosed_L_two : IsClosed (L n 2) := by
@@ -761,10 +716,9 @@ theorem isLorQuad_iterPderiv_shiftOp {d : ℕ} {f : H n (d + 2)} (hf : f ∈ L n
     have hC3 : C.IsHomogeneous 3 := by
       have := isHomogeneous_iterPderiv ((mem_homogeneousSubmodule _ _).1 f.2) β
       rwa [show d + 2 - β.degree = 3 by omega] at this
-    have hsymm : HasSymmExchange (C.support : Set (Fin n →₀ ℕ)) := by
+    have hsymm : Matroid.MConvex.HasSymmExchange (C.support : Set (Fin n →₀ ℕ)) := by
       rw [hC, support_iterPderiv]
-      refine HasSymmExchange.contract (fun α hα β hβ i h => ?_) β
-      exact Matroid.MConvex.IsMConvex.symm_exchange (hM (by omega)) hα hβ h
+      exact (Matroid.MConvex.IsMConvex.hasSymmExchange (hM (by omega))).contract β
     exact isLorQuad_pderiv_add_of_eq_zero hC3 hd hsymm hℓ (by positivity)
   · exact isLorQuad_pderiv_add (hd i) (hd j) hℓ (by positivity) hθ
 
@@ -782,38 +736,6 @@ theorem mem_L_of_shift {d : ℕ} {f : H n (d + 2)} (hf : f ∈ L n (d + 2)) {θ 
     (i j : Fin n) {g : H n (d + 2)} (hg : g.1 = shiftOp θ i j f.1) (hgM : g ∈ M n (d + 2)) :
     g ∈ L n (d + 2) :=
   (mem_L_add_two_iff g).2 ⟨hgM.2, fun _ => hgM, quadDeriv_shift hf hθ i j hg⟩
-
-theorem pderiv_eq_zero_of_isHomogeneous_zero {σ : Type*} {p : MvPolynomial σ ℝ}
-    (hp : p.IsHomogeneous 0) (j : σ) : pderiv j p = 0 := by
-  rw [totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous σ).2 hp), pderiv_C]
-
-/-- A linear form with nonnegative coefficients is stable. -/
-theorem isStable_of_isHomogeneous_one {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous 1)
-    (hc : ∀ m, 0 ≤ p.coeff m) : IsStable p := by
-  by_cases h0 : p = 0
-  · exact Or.inl h0
-  refine Or.inr fun z hz => ?_
-  set c : Fin n → ℝ := fun k => (pderiv k p).coeff 0 with hcdef
-  have he : p = ∑ k, X k * C (c k) := by
-    have h := hp.sum_X_mul_pderiv
-    rw [one_smul] at h
-    conv_lhs => rw [← h]
-    exact Finset.sum_congr rfl fun k _ => congrArg (X k * ·)
-      (totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous _).2 hp.pderiv))
-  have hc0 : ∀ k, 0 ≤ c k := fun k => coeff_pderiv_nonneg' hc k 0
-  obtain ⟨k, hk⟩ : ∃ k, c k ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    exact h0 (by rw [he]; simp [hall])
-  rw [he] at hz
-  have him := congrArg Complex.im hz
-  simp only [map_sum, map_mul, aeval_X, aeval_C, Function.comp_apply, Complex.im_sum,
-    Complex.mul_im, Complex.coe_algebraMap, Complex.ofReal_im, Complex.ofReal_re, mul_zero,
-    zero_add, Complex.zero_im] at him
-  have hpos : 0 < ∑ k, (z k : ℂ).im * c k :=
-    Finset.sum_pos' (fun k _ => mul_nonneg (z k).im_pos.le (hc0 k))
-      ⟨k, Finset.mem_univ _, mul_pos (z k).im_pos (lt_of_le_of_ne (hc0 k) (Ne.symm hk))⟩
-  linarith
 
 /-- **Proposition 2.7** (Brändén and Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020)): if
 `f ∈ L n d`, then `(1 + θ wᵢ ∂ⱼ) f ∈ L n d` for every `θ ≥ 0`. -/

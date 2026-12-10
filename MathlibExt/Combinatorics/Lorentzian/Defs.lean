@@ -29,8 +29,11 @@ the set of Lorentzian polynomials (Brändén and Huh, *Lorentzian polynomials*, 
   iterated directional derivatives in nonnegative directions;
 * `posCone`: the nonzero vectors with nonnegative entries.
 
-It also equips `H n d` with the additive group and real vector space structures of the
-homogeneous submodule.
+It also collects basic facts used throughout: nonnegativity of the coefficients of partial
+derivatives, the evaluation of directional derivatives, the stability of homogeneous polynomials
+of degree at most one with nonnegative coefficients (`isStable_of_isHomogeneous_zero`,
+`isStable_of_isHomogeneous_one`) and the continuity of linear functionals of the coefficients on
+`H n d` (`continuous_linearMap_val`).
 -/
 
 @[expose] public section
@@ -42,14 +45,6 @@ set_option autoImplicit false
 open MvPolynomial Matrix
 
 open MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials
-
-/-- The additive group structure of `H n d`, inherited from the homogeneous submodule. -/
-noncomputable instance H.instAddCommGroup (n d : ℕ) : AddCommGroup (H n d) :=
-  inferInstanceAs (AddCommGroup (homogeneousSubmodule (Fin n) ℝ d))
-
-/-- The real vector space structure of `H n d`, inherited from the homogeneous submodule. -/
-noncomputable instance H.instModule (n d : ℕ) : Module ℝ (H n d) :=
-  inferInstanceAs (Module ℝ (homogeneousSubmodule (Fin n) ℝ d))
 
 variable {σ : Type*}
 
@@ -91,5 +86,67 @@ def IsRayleigh [Fintype σ] (c : ℝ) (f : MvPolynomial σ ℝ) : Prop :=
 
 /-- The nonzero vectors with nonnegative entries. -/
 def posCone : Set (σ → ℝ) := {w | 0 ≤ w ∧ w ≠ 0}
+
+/-! ### Basic facts -/
+
+theorem coeff_pderiv_nonneg {p : MvPolynomial σ ℝ} (hp : ∀ m, 0 ≤ p.coeff m) (i : σ)
+    (m : σ →₀ ℕ) : 0 ≤ (pderiv i p).coeff m := by
+  rw [coeff_pderiv]
+  exact mul_nonneg (hp _) (by positivity)
+
+theorem eval_dirDeriv [Fintype σ] (u w : σ → ℝ) (f : MvPolynomial σ ℝ) :
+    eval w (dirDeriv u f) = ∑ i, u i * eval w (pderiv i f) := by
+  simp [dirDeriv, map_sum, smul_eval]
+
+/-- A homogeneous polynomial of degree zero has vanishing partial derivatives. -/
+theorem pderiv_eq_zero_of_isHomogeneous_zero {p : MvPolynomial σ ℝ} (hp : p.IsHomogeneous 0)
+    (j : σ) : pderiv j p = 0 := by
+  rw [totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous _).2 hp), pderiv_C]
+
+/-- A homogeneous polynomial of degree zero, a constant, is stable. -/
+theorem isStable_of_isHomogeneous_zero {n : ℕ} {f : MvPolynomial (Fin n) ℝ}
+    (hf : f.IsHomogeneous 0) : IsStable f := by
+  rw [totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous _).2 hf)]
+  by_cases h0 : f.coeff 0 = 0
+  · left
+    rw [h0, C_0]
+  · right
+    intro z
+    rw [aeval_C]
+    simpa using h0
+
+/-- A linear form with nonnegative coefficients is stable. -/
+theorem isStable_of_isHomogeneous_one {n : ℕ} {p : MvPolynomial (Fin n) ℝ}
+    (hp : p.IsHomogeneous 1) (hc : ∀ m, 0 ≤ p.coeff m) : IsStable p := by
+  by_cases h0 : p = 0
+  · exact Or.inl h0
+  refine Or.inr fun z hz => ?_
+  set c : Fin n → ℝ := fun k => (pderiv k p).coeff 0 with hcdef
+  have he : p = ∑ k, X k * C (c k) := by
+    have h := hp.sum_X_mul_pderiv
+    rw [one_smul] at h
+    conv_lhs => rw [← h]
+    exact Finset.sum_congr rfl fun k _ => congrArg (X k * ·)
+      (totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous _).2 hp.pderiv))
+  have hc0 : ∀ k, 0 ≤ c k := fun k => coeff_pderiv_nonneg hc k 0
+  obtain ⟨k, hk⟩ : ∃ k, c k ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    exact h0 (by rw [he]; simp [hall])
+  rw [he] at hz
+  have him := congrArg Complex.im hz
+  simp only [map_sum, map_mul, aeval_X, aeval_C, Function.comp_apply, Complex.im_sum,
+    Complex.mul_im, Complex.coe_algebraMap, Complex.ofReal_im, Complex.ofReal_re, mul_zero,
+    zero_add, Complex.zero_im] at him
+  have hpos : 0 < ∑ k, (z k : ℂ).im * c k :=
+    Finset.sum_pos' (fun k _ => mul_nonneg (z k).im_pos.le (hc0 k))
+      ⟨k, Finset.mem_univ _, mul_pos (z k).im_pos (lt_of_le_of_ne (hc0 k) (Ne.symm hk))⟩
+  linarith
+
+/-- Linear functionals of the coefficients are continuous on `H n d`. -/
+theorem continuous_linearMap_val {n d : ℕ} (φ : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) :
+    Continuous fun f : H n d => φ f.1 :=
+  IsModuleTopology.continuous_of_linearMap
+    (φ ∘ₗ (homogeneousSubmodule (Fin n) ℝ d).subtype : H n d →ₗ[ℝ] ℝ)
 
 end MathlibExt.Combinatorics.Lorentzian

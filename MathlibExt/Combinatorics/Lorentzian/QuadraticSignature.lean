@@ -58,7 +58,23 @@ theorem bform_zero_left (v : σ → ℝ) : bform A 0 v = 0 := by simp [bform]
 
 theorem bform_zero_right (u : σ → ℝ) : bform A u 0 = 0 := by simp [bform]
 
+theorem bform_smul (c : ℝ) (u v : σ → ℝ) : bform (c • A) u v = c * bform A u v := by
+  simp [bform, smul_mulVec]
+
+theorem bform_single_single [DecidableEq σ] (i j : σ) :
+    bform A (Pi.single i 1) (Pi.single j 1) = A i j := by
+  simp [bform]
+
 variable {A}
+
+theorem bform_sum {ι : Type*} (s : Finset ι) (M : ι → Matrix σ σ ℝ) (u v : σ → ℝ) :
+    bform (∑ i ∈ s, M i) u v = ∑ i ∈ s, bform (M i) u v := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [bform]
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih]
+    simp [bform, add_mulVec, dotProduct_add]
 
 theorem bform_comm (hA : A.IsSymm) (u v : σ → ℝ) : bform A u v = bform A v u := by
   rw [bform, bform, dotProduct_mulVec, ← mulVec_transpose, hA.eq, dotProduct_comm]
