@@ -30,11 +30,9 @@ $$
 \mathbb{E}\bigl[f(X)\bigr] \le \mathbb{E}\bigl[f(Y)\bigr].
 $$
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Stein's lemma](../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integrable-and-integral-sub-mul-gaussian.md): univariate Stein's lemma (Gaussian integration by parts)
 - [Stein's lemma, coordinate form](../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integral-sub-mul-pi-gaussian-real.md): coordinatewise multivariate Stein integration by parts
