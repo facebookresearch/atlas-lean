@@ -102,12 +102,13 @@ variable {N : ℕ}
 
 /-! ### Temperature and the two initialization schemes -/
 
-/-- **Temperature of a vertex.** For a real `N × N` matrix `W`, with `w_ij = W i j` the weight of
-the edge from `i` to `j` (self-loops `w_ii` included), the temperature of the vertex `h` is
-`t_h = ∑_i w_ih / ∑_j w_ij`, where a term whose row sum `∑_j w_ij` is `0` counts as `0`. For
-nonnegative weights with positive row sums, `w_ih / ∑_j w_ij` is the probability that the offspring
-of the individual at `i` is placed on `h`, so `t_h` is the expected number of offspring placed on
-`h` when every individual reproduces once.
+/-- **Temperature of a vertex.** For a real $N \times N$ matrix `W`, writing $w_{ij}$ for `W i j`,
+the weight of the edge from $i$ to $j$ (self-loops $w_{ii}$ included), the temperature of the
+vertex $h$ is $t_h = \sum_i \frac{w_{ih}}{\sum_j w_{ij}}$, where a term whose row sum
+$\sum_j w_{ij}$ is $0$ counts as $0$. For nonnegative weights with positive row sums,
+$w_{ih} / \sum_j w_{ij}$ is the probability that the offspring of the individual at $i$ is placed
+on $h$, so $t_h$ is the expected number of offspring placed on $h$ when every individual
+reproduces once.
 
 Source: introduced here, for the temperature of A. Pavlogiannis, J. Tkadlec, K. Chatterjee and
 M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection using evolutionary
@@ -117,11 +118,11 @@ weights and self-loops. -/
 noncomputable def temperature (W : Matrix (Fin N) (Fin N) ℝ) (h : Fin N) : ℝ :=
   ∑ i, W i h / ∑ j, W i j
 
-/-- **Temperatures sum to the number of vertices.** For a real `N × N` matrix `W` of edge weights
-whose rows all have a positive sum, `∑_h t_h = N`.
+/-- **Temperatures sum to the number of vertices.** For a real $N \times N$ matrix `W` of edge
+weights whose rows all have a positive sum, $\sum_h t_h = N$.
 
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak note that the temperatures sum to the
-number of vertices, for weights that sum to `1` over the edges leaving each vertex (Supplementary
+number of vertices, for weights that sum to $1$ over the edges leaving each vertex (Supplementary
 Note 1, Section 3.2). The form for any positive row sums is derived here.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
@@ -136,47 +137,48 @@ theorem sum_temperature {W : Matrix (Fin N) (Fin N) ℝ} (hpos : ∀ i, 0 < ∑ 
     rw [← sum_div, div_self (hpos i).ne']
   simp [this]
 
-/-- **Fixation probability under uniform initialization.** For a real `N × N` matrix `W` of edge
-weights and a mutant fitness `r`, `ρ(W, r, U) = (1 / N) ∑_v ρ_v`, where `ρ_v` is the limit as
-`n → ∞` of the `n`-step transition weight of the birth-death Moran process on `W` (`bdMatrix W r`)
-from the state with a single mutant at `v` to the state in which every vertex holds a mutant, or an
-unspecified value when that limit does not exist. In each step of the process an individual is
-chosen with weight proportional to its fitness, `r` for a mutant and `1` for a resident, and its
-offspring replaces the individual at `j` with weight `w_ij / ∑_l w_il`, where `i` is the parent. For
-nonnegative weights with positive row sums, `r > 0` and `N ≥ 1`, `ρ_v` is the probability that a
-single mutant placed at `v` fixes, and `ρ(W, r, U)` is the fixation probability of a single mutant
-placed at a uniformly random vertex.
+/-- **Fixation probability under uniform initialization.** For a real $N \times N$ matrix `W` of
+edge weights and a mutant fitness $r$, $\rho(W, r, U) = \frac{1}{N} \sum_v \rho_v$, where $\rho_v$
+is the limit as $n \to \infty$ of the $n$-step transition weight of the birth-death Moran process
+on `W` (`bdMatrix W r`) from the state with a single mutant at $v$ to the state in which every
+vertex holds a mutant, or an unspecified value when that limit does not exist. In each step of the
+process an individual is chosen with weight proportional to its fitness, $r$ for a mutant and $1$
+for a resident, and its offspring replaces the individual at $j$ with weight
+$w_{ij} / \sum_l w_{il}$, where $i$ is the parent. For nonnegative weights with positive row sums,
+$r > 0$ and $N \ge 1$, $\rho_v$ is the probability that a single mutant placed at $v$ fixes, and
+$\rho(W, r, U)$ is the fixation probability of a single mutant placed at a uniformly random vertex.
 
-Source: introduced here, for the fixation probability `ρ(G, r, U)` of A. Pavlogiannis, J. Tkadlec,
-K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection
-using evolutionary graph theory", Commun. Biol. 1 (2018) 71 (the version read: the copy in PubMed
-Central), Methods, "Model", "Initialization scheme" and "Amplifiers", which is stated there for
-directed graphs with nonnegative edge weights and self-loops and for `r > 1`. -/
+Source: introduced here, for the fixation probability $\rho(G, r, U)$ of A. Pavlogiannis,
+J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of
+natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71 (the version read:
+the copy in PubMed Central), Methods, "Model", "Initialization scheme" and "Amplifiers", which is
+stated there for directed graphs with nonnegative edge weights and self-loops and for $r > 1$. -/
 noncomputable def uniformFixation (W : Matrix (Fin N) (Fin N) ℝ) (r : ℝ) : ℝ :=
   (∑ v, fixationProbFrom (bdMatrix W r) {v}) / N
 
-/-- **Fixation probability under temperature initialization.** For a real `N × N` matrix `W` of
-edge weights and a mutant fitness `r`, `ρ(W, r, T) = ∑_h (t_h / N) ρ_h`, where `t_h` is the
-temperature of `h` (`temperature W h`) and `ρ_h` is the limit as `n → ∞` of the `n`-step transition
-weight of the birth-death Moran process on `W` (`bdMatrix W r`) from the state with a single mutant
-at `h` to the state in which every vertex holds a mutant, or an unspecified value when that limit
-does not exist. For nonnegative weights with positive row sums, `r > 0` and `N ≥ 1`, `ρ_h` is the
-probability that a single mutant placed at `h` fixes, and `ρ(W, r, T)` is the fixation probability
-of a single mutant placed at `h` with probability `t_h / N`.
+/-- **Fixation probability under temperature initialization.** For a real $N \times N$ matrix `W`
+of edge weights and a mutant fitness $r$, $\rho(W, r, T) = \sum_h \frac{t_h}{N} \rho_h$, where
+$t_h$ is the temperature of $h$ (`temperature W h`) and $\rho_h$ is the limit as $n \to \infty$ of
+the $n$-step transition weight of the birth-death Moran process on `W` (`bdMatrix W r`) from the
+state with a single mutant at $h$ to the state in which every vertex holds a mutant, or an
+unspecified value when that limit does not exist. For nonnegative weights with positive row sums,
+$r > 0$ and $N \ge 1$, $\rho_h$ is the probability that a single mutant placed at $h$ fixes, and
+$\rho(W, r, T)$ is the fixation probability of a single mutant placed at $h$ with probability
+$t_h / N$.
 
-Source: introduced here, for the fixation probability `ρ(G, r, T)` of A. Pavlogiannis, J. Tkadlec,
-K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection
-using evolutionary graph theory", Commun. Biol. 1 (2018) 71 (the version read: the copy in PubMed
-Central), Methods, "Model", "Initialization scheme" and "Amplifiers", which is stated there for
-directed graphs with nonnegative edge weights and self-loops and for `r > 1`. -/
+Source: introduced here, for the fixation probability $\rho(G, r, T)$ of A. Pavlogiannis,
+J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of
+natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71 (the version read:
+the copy in PubMed Central), Methods, "Model", "Initialization scheme" and "Amplifiers", which is
+stated there for directed graphs with nonnegative edge weights and self-loops and for $r > 1$. -/
 noncomputable def temperatureFixation (W : Matrix (Fin N) (Fin N) ℝ) (r : ℝ) : ℝ :=
   ∑ h, temperature W h / N * fixationProbFrom (bdMatrix W r) {h}
 
 /-! ### Amplifiers -/
 
-/-- **Uniform amplifier.** A real `N × N` matrix `W` of edge weights is a uniform amplifier if its
-fixation probability under uniform initialization exceeds that of the complete graph `K_N`:
-`ρ(W, r, U) > (1 - 1/r) / (1 - 1/r^N)` (`moranFixation r N`) for every `r > 1`.
+/-- **Uniform amplifier.** A real $N \times N$ matrix `W` of edge weights is a uniform amplifier if
+its fixation probability under uniform initialization exceeds that of the complete graph $K_N$:
+$\rho(W, r, U) > (1 - 1/r) / (1 - 1/r^N)$ (`moranFixation r N`) for every $r > 1$.
 
 Source: introduced here, for the unif-amplifiers of A. Pavlogiannis, J. Tkadlec, K. Chatterjee and
 M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection using evolutionary
@@ -186,10 +188,10 @@ nonnegative edge weights and self-loops. -/
 def IsUniformAmplifier (W : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   ∀ r : ℝ, 1 < r → moranFixation r N < uniformFixation W r
 
-/-- **Temperature amplifier.** A real `N × N` matrix `W` of edge weights is a temperature
+/-- **Temperature amplifier.** A real $N \times N$ matrix `W` of edge weights is a temperature
 amplifier if its fixation probability under temperature initialization exceeds that of the
-complete graph `K_N`: `ρ(W, r, T) > (1 - 1/r) / (1 - 1/r^N)` (`moranFixation r N`) for every
-`r > 1`.
+complete graph $K_N$: $\rho(W, r, T) > (1 - 1/r) / (1 - 1/r^N)$ (`moranFixation r N`) for every
+$r > 1$.
 
 Source: introduced here, for the temp-amplifiers of A. Pavlogiannis, J. Tkadlec, K. Chatterjee and
 M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection using evolutionary
@@ -201,7 +203,7 @@ def IsTemperatureAmplifier (W : Matrix (Fin N) (Fin N) ℝ) : Prop :=
 
 /-- **Strong uniform amplifier.** A sequence of real matrices `W i` of edge weights on `N i`
 vertices is a strong uniform amplifier if the sizes increase (`N` is strictly increasing) and, for
-every fixed `r > 1`, `ρ(W i, r, U) → 1` as `i → ∞`.
+every fixed $r > 1$, $\rho(W_i, r, U) \to 1$ as $i \to \infty$.
 
 Source: introduced here, for the strong unif-amplifiers of A. Pavlogiannis, J. Tkadlec,
 K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection
@@ -213,7 +215,7 @@ def IsStrongUniformAmplifier (N : ℕ → ℕ) (W : ∀ i, Matrix (Fin (N i)) (F
 
 /-- **Strong temperature amplifier.** A sequence of real matrices `W i` of edge weights on `N i`
 vertices is a strong temperature amplifier if the sizes increase (`N` is strictly increasing) and,
-for every fixed `r > 1`, `ρ(W i, r, T) → 1` as `i → ∞`.
+for every fixed $r > 1$, $\rho(W_i, r, T) \to 1$ as $i \to \infty$.
 
 Source: introduced here, for the strong temp-amplifiers of A. Pavlogiannis, J. Tkadlec,
 K. Chatterjee and M. A. Nowak, "Construction of arbitrarily strong amplifiers of natural selection
@@ -307,31 +309,33 @@ private theorem fixation_of_const {W : Matrix (Fin N) (Fin N) ℝ} {r ρ : ℝ} 
   · simp only [temperatureFixation, hρ, ht, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
 
-/-- **Fixation on the complete graph.** Let `K_N` be the complete graph on `N ≥ 2` vertices with
-unit weights and no self-loops (`completeWeights N`). For every `r > 0` with `r ≠ 1`, every vertex
-of `K_N` has temperature `1`, and a single mutant of fitness `r` fixes with probability
-`(1 - 1/r) / (1 - 1/r^N)` (`moranFixation r N`) from every vertex, so
-`ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N)`. For every fixed `r > 1` this value tends
-to `1 - 1/r` as `N → ∞`.
+/-- **On the complete graph, both initializations give the well-mixed fixation probability.**
+Let $K_N$ be the complete graph on $N \ge 2$ vertices with unit weights and no self-loops
+(`completeWeights N`). For every $r > 0$ with $r \ne 1$, every vertex of $K_N$ has temperature
+$1$, and a single mutant of fitness $r$ fixes with probability $(1 - 1/r) / (1 - 1/r^N)$
+(`moranFixation r N`) from every vertex, so
+$\rho(K_N, r, U) = \rho(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N)$. For every fixed $r > 1$ this
+value tends to $1 - 1/r$ as $N \to \infty$.
 
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak work on the complete graph with
 self-loops that describes the well-mixed population (Introduction; Fig. 1b). They state that there
-a single mutant of relative fitness `r` fixes with probability `(1 - 1/r) / (1 - 1/r^N)`, which
-tends to `1 - 1/r` for `r > 1` (Introduction; Supplementary Note 1, Section 2.1), that this
+a single mutant of relative fitness $r$ fixes with probability $(1 - 1/r) / (1 - 1/r^N)$, which
+tends to $1 - 1/r$ for $r > 1$ (Introduction; Supplementary Note 1, Section 2.1), that this
 probability does not depend on where the mutant arises (Supplementary Note 1, Section 2.1), and
-that `ρ(K_N, r, U) = ρ(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N) → 1 - 1/r` for mutants of fitness
-`r > 1` (Methods, "Amplifiers", Eq. (2)). Tkadlec, Pavlogiannis, Chatterjee and Nowak state the
-value `(1 - 1/r) / (1 - 1/r^N)` for `r > 1` for the complete graph `K_N` with all edges of unit
-weight (Introduction, and Results, "Amplifiers and strong amplifiers"). The temperatures are
-derived here, and so is the value on `K_N` without self-loops for `0 < r < 1`.
+that $\rho(K_N, r, U) = \rho(K_N, r, T) = (1 - 1/r) / (1 - 1/r^N) \to 1 - 1/r$ for mutants of
+fitness $r > 1$ (Methods, "Amplifiers", Eq. (2)). Tkadlec, Pavlogiannis, Chatterjee and Nowak
+state the value $(1 - 1/r) / (1 - 1/r^N)$ for $r > 1$ for the complete graph $K_N$ with all edges
+of unit weight (Introduction, and Results, "Amplifiers and strong amplifiers"). The temperatures
+are derived here, and so is the value on $K_N$ without self-loops for $0 < r < 1$.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
 (the version read: the copy in PubMed Central), Introduction, Fig. 1b and Methods, "Amplifiers",
 Eq. (2), and Supplementary Note 1, Section 2.1 (the version read: the Supplementary Information
-file in PubMed Central);
-J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of natural
-selection", Nat. Commun. 12 (2021) 4009 (the version read: the copy in PubMed Central),
+file in PubMed Central).
+
+Source: J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of
+natural selection", Nat. Commun. 12 (2021) 4009 (the version read: the copy in PubMed Central),
 Introduction, and Results, "Amplifiers and strong amplifiers". -/
 theorem complete_fixation {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) :
     (∀ N : ℕ, 2 ≤ N → (∀ h, temperature (completeWeights N) h = 1) ∧
@@ -405,12 +409,13 @@ private theorem pow_apply_ge {A : Matrix (Fin N) (Fin N) ℝ} {c : ℝ} (hc : 0 
     calc c ^ (k + 1) * ((W ^ k) i l * W l j) = (c ^ k * (W ^ k) i l) * (c * W l j) := by ring
       _ ≤ (A ^ k) i l * A l j := mul_le_mul h1 h2 (mul_nonneg hc (hW l j)) (h3.trans h1)
 
-/-- **Strongly connected isothermal graphs are not amplifiers.** Let `N ≥ 1` and let `W` be a real
-`N × N` matrix of edge weights with nonnegative entries and positive row sums, strongly connected
-(for all vertices `i` and `j`, some power has `(W^k)_ij > 0`: every vertex reaches every other
-along edges of positive weight) and isothermal (every vertex has temperature `t_h = 1`). Then for
-every `r > 0` with `r ≠ 1`, `ρ(W, r, U) = ρ(W, r, T) = (1 - 1/r) / (1 - 1/r^N)`
-(`moranFixation r N`), so `W` is neither a uniform nor a temperature amplifier.
+/-- **Strongly connected isothermal graphs are not amplifiers.** Let $N \ge 1$ and let `W` be a
+real $N \times N$ matrix of edge weights with nonnegative entries and positive row sums, strongly
+connected (for all vertices $i$ and $j$, some power has $(W^k)_{ij} > 0$: every vertex reaches
+every other along edges of positive weight) and isothermal (every vertex has temperature
+$t_h = 1$). Then for every $r > 0$ with $r \ne 1$,
+$\rho(W, r, U) = \rho(W, r, T) = (1 - 1/r) / (1 - 1/r^N)$ (`moranFixation r N`), so `W` is
+neither a uniform nor a temperature amplifier.
 
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state, citing Lieberman, Hauert and
 Nowak, that the fixation probability of a wide class of population structures is the same as for
@@ -512,14 +517,14 @@ private theorem same_block_of_ne_zero {i j : Fin (2 * m)} (h : twoCliques m i j 
   · exact hij.2
   · exact absurd rfl h
 
-/-- **Two disjoint cliques: fixation probability zero.** For `m ≥ 2`, let `G` be the graph on
-`N = 2m` vertices made of two disjoint copies of the complete graph `K_m`, the first on the
-vertices `0, …, m - 1` and the second on the others, with unit weights and no self-loops
+/-- **Two disjoint cliques: fixation probability zero.** For $m \ge 2$, let $G$ be the graph on
+$N = 2m$ vertices made of two disjoint copies of the complete graph $K_m$, the first on the
+vertices $0, \dots, m - 1$ and the second on the others, with unit weights and no self-loops
 (`twoCliques m`). Its weights are nonnegative with positive row sums and every vertex has
-temperature `1`, so `G` is isothermal, but it is not strongly connected: no power of its weight
+temperature $1$, so $G$ is isothermal, but it is not strongly connected: no power of its weight
 matrix has a positive entry from a vertex of the first copy to a vertex of the second. For every
-`r > 0`, a single mutant placed at any vertex fixes with probability `0`, so
-`ρ(G, r, U) = ρ(G, r, T) = 0`.
+$r > 0$, a single mutant placed at any vertex fixes with probability $0$, so
+$\rho(G, r, U) = \rho(G, r, T) = 0$.
 
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak construct their amplifiers from
 connected graphs (Results, "Construction of strong amplifiers"), and Tkadlec, Pavlogiannis,
@@ -529,10 +534,11 @@ derived here.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
-(the version read: the copy in PubMed Central), Results, "Construction of strong amplifiers";
-J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of natural
-selection", Nat. Commun. 12 (2021) 4009 (the version read: the copy in PubMed Central), Results,
-"Model". -/
+(the version read: the copy in PubMed Central), Results, "Construction of strong amplifiers".
+
+Source: J. Tkadlec, A. Pavlogiannis, K. Chatterjee and M. A. Nowak, "Fast and strong amplifiers of
+natural selection", Nat. Commun. 12 (2021) 4009 (the version read: the copy in PubMed Central),
+Results, "Model". -/
 theorem twoCliques_fixation (hm : 2 ≤ m) :
     (∀ i j, 0 ≤ twoCliques m i j) ∧ (∀ i, 0 < ∑ j, twoCliques m i j) ∧
       (∀ h, temperature (twoCliques m) h = 1) ∧
@@ -976,22 +982,23 @@ private theorem temperatureFixation_star_le (M : ℕ) {r : ℝ} (hr : 1 < r) :
           mul_le_mul_of_nonneg_left h1 (by positivity)
 
 /-- **Stars with at least three vertices are uniform amplifiers but not temperature amplifiers.**
-For `N` vertices, let `S_N` be the star, whose centre is joined to each of the other `N - 1`
+For $N$ vertices, let $S_N$ be the star, whose centre is joined to each of the other $N - 1$
 vertices, the leaves, with unit weights and no self-loops (`starWeights N`).
 
-* For `N ≥ 3`, the centre has temperature `N - 1` and every leaf temperature `1 / (N - 1)`.
-* For `N ≥ 3`, `S_N` is a uniform amplifier: `ρ(S_N, r, U) > (1 - 1/r) / (1 - 1/r^N)` for every
-  `r > 1`.
-* For `N ≥ 3` and every `r > 1`, `ρ(S_N, r, T) < (1 - 1/r) / (1 - 1/r^N)`, so `S_N` is not a
+* For $N \ge 3$, the centre has temperature $N - 1$ and every leaf temperature $1 / (N - 1)$.
+* For $N \ge 3$, $S_N$ is a uniform amplifier: $\rho(S_N, r, U) > (1 - 1/r) / (1 - 1/r^N)$ for
+  every $r > 1$.
+* For $N \ge 3$ and every $r > 1$, $\rho(S_N, r, T) < (1 - 1/r) / (1 - 1/r^N)$, so $S_N$ is not a
   temperature amplifier.
-* For every fixed `r > 1`, `ρ(S_N, r, U) → 1 - 1/r^2` and `ρ(S_N, r, T) → 0` as `N → ∞`.
-* `S_2` is the complete graph `K_2`, which is not a uniform amplifier.
+* For every fixed $r > 1$, $\rho(S_N, r, U) \to 1 - 1/r^2$ and $\rho(S_N, r, T) \to 0$ as
+  $N \to \infty$.
+* $S_2$ is the complete graph $K_2$, which is not a uniform amplifier.
 
 Source's version: Pavlogiannis, Tkadlec, Chatterjee and Nowak state that
-`ρ(S_N, r, U) → 1 - 1/r^2 > 1 - 1/r` as `N → ∞`, so that the stars are uniform amplifiers, and
-that they are not temperature amplifiers, since `ρ(S_N, r, T) → 0` (Methods, "Amplifiers"). The
-comparisons with the complete graph for every `N ≥ 3` and every `r > 1`, the temperatures and the
-case `S_2 = K_2` are derived here.
+$\rho(S_N, r, U) \to 1 - 1/r^2 > 1 - 1/r$ as $N \to \infty$, so that the stars are uniform
+amplifiers, and that they are not temperature amplifiers, since $\rho(S_N, r, T) \to 0$ (Methods,
+"Amplifiers"). The comparisons with the complete graph for every $N \ge 3$ and every $r > 1$, the
+temperatures and the case $S_2 = K_2$ are derived here.
 
 Source: A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, "Construction of arbitrarily
 strong amplifiers of natural selection using evolutionary graph theory", Commun. Biol. 1 (2018) 71
