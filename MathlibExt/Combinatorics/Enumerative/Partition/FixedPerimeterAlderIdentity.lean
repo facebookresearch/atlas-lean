@@ -25,6 +25,10 @@ for partitions with a prescribed largest part and length.
 * Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher,
   *Analogues of Alder-Type Partition Inequalities for Fixed Perimeter Partitions*,
   INTEGERS 24 (2024), Article A102, pp. 1–17, Theorem 1 and Section 3, Lemmas 1 and 2.
+
+Source: Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher, *Analogues of
+Alder-Type Partition Inequalities for Fixed Perimeter Partitions*, INTEGERS 24 (2024),
+Article A102 (arXiv:2406.07655).
 -/
 
 namespace MetaMathlibExt
