@@ -1,0 +1,17 @@
+# Orthology subgraph components are the HOGs
+
+This page compares two groupings of the present-day genes of a taxonomic range. The first is the hierarchical orthologous groups read off reconciled gene trees. The second is the connected components of the orthology graph restricted to that range, which can be inferred from pairwise gene comparisons without building gene trees.
+
+Let $\mathcal F$ be a forest of rooted gene trees whose internal nodes are labelled *speciation* or *duplication* by reconciliation with the species tree (the genes below the two children of a speciation node lie in species on the two sides of a split of the species tree), whose leaves are distinct present-day genes, each gene lying in exactly one tree. For two genes $g, h$, let $\mathrm{lca}(g, h)$ be their last common ancestral gene in $\mathcal F$. Two genes are **orthologous** (in Fitch's sense) if their last common ancestral gene is a speciation node. Let $R$ be a taxonomic range, a monophyletic set of species in the species tree, and $\Gamma_R$ the present-day genes of species in $R$. Let $N_R$ be the set of topmost in-range speciation nodes: the speciation nodes $s$ all of whose descendant leaves are genes of species in $R$ and that have no proper ancestor with this property. The source describes $N_R$ as the minimal set of speciation nodes whose leaves "collectively include most genes in" $\Gamma_R$ without including genes of species outside $R$; in the absence of gene loss these are the ancestral genes in the last common ancestor of $R$. For a node $s$ of $\mathcal F$, its leaf set $\mathcal L(s)$ is the set of present-day genes in the subtree of $\mathcal F$ rooted at $s$. The leaf sets of $N_R$ cover most, but in general not all, of $\Gamma_R$: a gene of $\Gamma_R$ that lies below no node of $N_R$ belongs to no HOG. For $s \in N_R$, the leaf set $\mathcal L(s)$ is a **hierarchical orthologous group** (HOG) for $R$.
+
+The **orthology graph** has present-day genes as vertices and an edge for every orthologous pair. $O_R$ is its subgraph induced by $\Gamma_R$ with singletons removed. A gene of $\Gamma_R$ below no node of $N_R$ has no ortholog in $\Gamma_R$, so it is such a singleton and is not a vertex of $O_R$ (an ortholog $h \in \Gamma_R$ would make the speciation node $\mathrm{lca}(g, h)$ separate two species of the clade $R$, so all its leaves would lie in $R$ and $g$ would lie below a node of $N_R$). A connected component of $O_R$ is a maximal subgraph in which every two vertices are joined by a path.
+
+**Lemma.** For every taxonomic range $R$, the HOGs for $R$ are in one-to-one correspondence with the connected components of $O_R$, and each HOG is the vertex set of its component.
+
+## Expansion
+
+The root of each HOG's subtree is a speciation node, so the genes below its two children are pairwise orthologous: they form a complete bipartite subgraph of $O_R$, which is connected. Distinct HOGs cannot be joined, because an orthology edge between them would require a speciation node inside $R$ ancestral to both roots, contradicting minimality of $N_R$. This yields an algorithm that traverses the species tree from the leaves and, at each ancestral range, returns the connected components of the induced orthology graph.
+
+## Sources
+
+- A. M. Altenhoff, M. Gil, G. H. Gonnet, C. Dessimoz, "Inferring hierarchical orthologous groups from orthologous gene pairs", PLoS ONE 8(1) (2013) e53786, Methods, Lemma 1, <https://doi.org/10.1371/journal.pone.0053786>, PMCID PMC3544860.

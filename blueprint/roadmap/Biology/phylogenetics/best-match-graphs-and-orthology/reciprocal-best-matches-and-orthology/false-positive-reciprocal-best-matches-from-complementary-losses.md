@@ -10,7 +10,8 @@ where $\triangle$ is the symmetric set difference. Equivalently, $a$ and $b$ are
 
 ## Depends on
 
-- [Orthology is contained in the reciprocal best match graph](orthology-is-contained-in-the-reciprocal-best-match-graph.md)
+- [Orthologs are reciprocal best matches](orthologs-are-reciprocal-best-matches.md)
+- [Without losses the RBMG is the orthology cograph](without-losses-the-rbmg-is-the-orthology-cograph.md)
 
 ## Expansion
 
