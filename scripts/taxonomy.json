@@ -20494,6 +20494,7 @@
   "MathlibExt/GroupTheory/BaumslagSolitar": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "MathlibExt/GroupTheory/BaumslagSolitarGenerators": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Baumslag–Solitar presentation API"},
   "MathlibExt/GroupTheory/BaumslagSolitarPresentation": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Baumslag–Solitar presentation API"},
+  "MathlibExt/GroupTheory/BoundedRank": {"to": "GroupTheory/automorphisms/fixed-points-of-automorphisms", "title": "Prime-order automorphisms with centralizer of finite rank"},
   "MathlibExt/GroupTheory/BurnsidePaqb": {"to": "GroupTheory/characters-of-finite-groups", "title": "Burnside's p^a q^b theorem"},
   "MathlibExt/GroupTheory/BurnsidePaqb/CentralCharacter": {"to": "GroupTheory/characters-of-finite-groups", "title": "Burnside's p^a q^b theorem"},
   "MathlibExt/GroupTheory/BurnsidePaqb/CharacterOrthogonality": {"to": "GroupTheory/characters-of-finite-groups", "title": "Burnside's p^a q^b theorem"},
