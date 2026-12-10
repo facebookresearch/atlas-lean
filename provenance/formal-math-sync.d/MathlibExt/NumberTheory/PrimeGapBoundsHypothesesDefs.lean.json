@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeGapBoundsHypothesesDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f06d8ae7df4bf35d5e828852090907cc474d553def775cd4d78bfc29cff5be72", "rationale": "Moved `SubpowerBound`, `DyadicSupport`, `DivisorLogBound`, `SiegelWalfisz`, `ElliottHalberstamAt`, `GeneralizedElliottHalberstamAt`, `ElliottHalberstam`, `GeneralizedElliottHalberstam` from WantedExt/NumberTheory/PrimeGapBoundsHypotheses.lean, preserving their names and definitions."}
-  ]
-}
