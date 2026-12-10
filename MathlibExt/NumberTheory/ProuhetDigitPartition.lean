@@ -101,7 +101,8 @@ digit sum modulo $b$, where $b\ge2$. For each $e<k$, the sums of $n^e$ over any 
 are equal, including $e=0$ where these sums are the cardinalities.
 
 Source: H. D. Nguyen, *A new proof of the Prouhet-Tarry-Escott problem*, Theorem 3, p. 5,
-[arXiv:1411.6168v1](https://arxiv.org/abs/1411.6168v1). -/
+[arXiv:1411.6168v1](https://arxiv.org/abs/1411.6168v1), for $k\ge2$.
+The case $k=1$ is also proved here. -/
 public theorem prouhet_digit_sum_equal_powers {b : ℕ} (hb : 1 < b) (k e : ℕ) (he : e < k)
     (r s : ZMod b) :
     (∑ n ∈ (range (b ^ k)).filter (fun n ↦ ((b.digits n).sum : ZMod b) = r), n ^ e) =
