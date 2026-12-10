@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.LinearGroupWithoutLawFreeSubgroupKourovka1Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.88 (A. L.
-Shmel'kin). UnsolvedMath record UM-00700077 (`KOU-1.88`), dataset ulamai/UnsolvedMath v1.8.0.
+Shmel'kin). UnsolvedMath record UM-00700077 (`KOU-1.88`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A matrix group is a subgroup `G ≤ GLₙ(K)`; fields are taken in `Type`. "Does not satisfy any
 non-trivial identity" means that every word `w ≠ 1` in `x₀, x₁, …` takes a value `≠ 1` on some

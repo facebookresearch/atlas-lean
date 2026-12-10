@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.VertexTransitiveAdjacencyEigenvalueKourovka15Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.89 (V. I. Trofimov). UnsolvedMath record
-UM-00701177 (`KOU-15.89`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701177 (`KOU-15.89`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are Mathlib `SimpleGraph`s (no loops or multiple edges) with `LocallyFinite` (finite
 valency); vertex-symmetric means the automorphism group is transitive on vertices. The adjacency

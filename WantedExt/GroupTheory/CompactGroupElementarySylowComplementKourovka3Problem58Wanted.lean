@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.CompactGroupElementarySylowComplementKourovka3P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.58 (V. S.
-Charin). UnsolvedMath record UM-00700206 (`KOU-3.58`), dataset ulamai/UnsolvedMath v1.8.0.
+Charin). UnsolvedMath record UM-00700206 (`KOU-3.58`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Compact `0`-dimensional groups are taken Hausdorff and totally disconnected (profinite). Sylow
 `p`-subgroups of a profinite group are its maximal closed pro-`p` subgroups; a closed subgroup `P`

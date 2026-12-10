@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/937.lean` (Formal Conjectures), for the definitions and statement.
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors
 -/
@@ -324,9 +324,9 @@ private theorem unbounded (m : ℕ) :
     exact ⟨x, y, hxy, hx, hy, by omega⟩
 
 /--
-**Erdős Problem 937 holds (Bajpai–Bennett–Chan).** There are infinitely many pairs of natural
-numbers $(a, d)$ with $d > 0$ such that the four numbers $a$, $a + d$, $a + 2d$, $a + 3d$ are
-powerful (each is nonzero and divisible by $p^2$ for every prime $p$ dividing it) and pairwise
+**Erdős Problem 937 (Bajpai–Bennett–Chan), as a statement.** There are infinitely many pairs of
+natural numbers $(a, d)$ with $d > 0$ such that the four numbers $a$, $a + d$, $a + 2d$, $a + 3d$
+are powerful (each is nonzero and divisible by $p^2$ for every prime $p$ dividing it) and pairwise
 coprime. That is, there are infinitely many four-term arithmetic progressions of pairwise coprime
 powerful numbers.
 

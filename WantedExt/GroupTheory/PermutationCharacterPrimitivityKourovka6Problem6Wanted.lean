@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.PermutationCharacterPrimitivityKourovka6Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.6 (H.
-Wielandt). UnsolvedMath record UM-00700353 (`KOU-6.6`), dataset ulamai/UnsolvedMath v1.8.0.
+Wielandt). UnsolvedMath record UM-00700353 (`KOU-6.6`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Permutation representations are actions of `G` on finite types; equal characters means equal numbers
 of fixed points of every `g`. `P(G)` is primitive exactly when the action is primitive, Mathlib's
