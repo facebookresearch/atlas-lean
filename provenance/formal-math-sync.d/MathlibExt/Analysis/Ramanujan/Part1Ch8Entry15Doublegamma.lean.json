@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch8Entry15Doublegamma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e20df7147724b859eabc0b7c63efcf1d1f97a0ad7d3c8320663247dc33ad824f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6872be7f4fbbe82cbcbae1d57af8b91b2ecfefcdbee0cb106d213154e743a3ec"}
-  ]
-}

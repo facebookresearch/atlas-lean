@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/MeasureTheory/Integral/PrekopaLeindler.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f74c4893c569a58c586475509088aac15e4ed5d55b6faab1eae3d052e22ebf1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "92cfccc32af404e2f246b42c53186a24973948328d0146d1f81e85cfad658e45"}
-  ]
-}
