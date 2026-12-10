@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BrocardRamanujanPowerFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77a91bce14d3ce3446740057b19e86eca30969689ccd3d849a1cb5844733eafb", "rationale": "Move the finiteness theorem for Brocard-Ramanujan solutions with a power-free neighbour from WantedExt/NumberTheory/BrocardRamanujanPowerFreeWanted.lean when proved, preserving its name, statement and docstring. Also: Prove the prime-power classification of Theorem 1(ii), preserving the statement and docstring from the wanted module. Also: Expose the existing power-free factorial divisor bound for reuse in the polynomial-shape theorem and credit its source. Also: Document the positive factorial index and give the divisor bound a mathematical title. Also: Place the public power-free divisor bound directly in MetaMathlibExt, outside the private-helper namespace. Also: proof refactor — factor out n! = (x-1)(x+1) setup in BrocardRamanujanPowerFree (quality pass); no statement or docstring changes."}
+  ]
+}

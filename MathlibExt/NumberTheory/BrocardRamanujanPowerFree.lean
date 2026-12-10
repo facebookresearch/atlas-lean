@@ -62,19 +62,22 @@ public theorem le_exp_of_isPowerFree_dvd_factorial {n y k : ℕ} (hn : 0 < n)
 
 namespace BrocardRamanujanPowerFree
 
+/-- If `n! + 1 = x ^ 2`, then `x = m + 1` for some `m` with `n! = m * (m + 2)`. -/
+private theorem factorial_eq_mul_of_add_one_eq_sq {n x : ℕ} (hsol : n ! + 1 = x ^ 2) :
+    ∃ m, x = m + 1 ∧ n ! = m * (m + 2) := by
+  cases x with
+  | zero => simp at hsol
+  | succ m =>
+    refine ⟨m, rfl, ?_⟩
+    have : n ! + 1 = m * (m + 2) + 1 := by rw [hsol]; ring
+    omega
+
 /-- A solution of `n! + 1 = x ^ 2` with `x - 1` or `x + 1` being `k`-free and `n ≥ 1` satisfies
 `n! < 4 ⌈exp (3 k)⌉₊ ^ n`. -/
 private theorem factorial_lt {n x k : ℕ} (hn : 0 < n) (hsol : n ! + 1 = x ^ 2)
     (hfree : (x - 1).IsPowerFree k ∨ (x + 1).IsPowerFree k) :
     n ! < 4 * ⌈Real.exp (3 * k)⌉₊ ^ n := by
-  have hx : 1 ≤ x := by
-    rcases Nat.eq_zero_or_pos x with rfl | h
-    · simp at hsol
-    · exact h
-  obtain ⟨m, rfl⟩ : ∃ m, x = m + 1 := ⟨x - 1, by omega⟩
-  have hfac : n ! = m * (m + 2) := by
-    have : n ! + 1 = m * (m + 2) + 1 := by rw [hsol]; ring
-    omega
+  obtain ⟨m, rfl, hfac⟩ := factorial_eq_mul_of_add_one_eq_sq hsol
   -- Some `y ∈ {m, m + 2}` is `k`-free, divides `n!` and satisfies `m + 1 ≤ 2 y`.
   obtain ⟨y, hyfree, hydvd, hxy⟩ : ∃ y : ℕ, y.IsPowerFree k ∧ y ∣ n ! ∧ m + 1 ≤ 2 * y := by
     rcases hfree with h | h
@@ -128,13 +131,7 @@ private theorem le_two_pow_of_primePow_mul_eq_factorial {n a b : ℕ} (hn : n �
 
 private theorem not_primePow_of_seven_le {n x : ℕ} (hn : 7 ≤ n) (hsol : n ! + 1 = x ^ 2)
     (hprime : IsPrimePow (x - 1) ∨ IsPrimePow (x + 1)) : False := by
-  have hx : x ≠ 0 := by
-    rintro rfl
-    simp at hsol
-  obtain ⟨m, rfl⟩ : ∃ m, x = m + 1 := ⟨x - 1, by omega⟩
-  have hfac : n ! = m * (m + 2) := by
-    have : n ! + 1 = m * (m + 2) + 1 := by rw [hsol]; ring
-    omega
+  obtain ⟨m, rfl, hfac⟩ := factorial_eq_mul_of_add_one_eq_sq hsol
   have hdiv : 2 ∣ n ! := Nat.dvd_factorial (by decide) (by omega)
   rw [hfac, Nat.prime_two.dvd_mul] at hdiv
   have hm₂ : 2 ∣ m := by omega
@@ -165,8 +162,6 @@ private theorem sq_ne_of_between {m x : ℕ} (a : ℕ) (hlo : a ^ 2 < m)
 
 end BrocardRamanujanPowerFree
 
--- `2 ≤ k` is already part of `IsPowerFree`, so the statement's `hk` is not needed.
-set_option linter.unusedVariables false in
 open BrocardRamanujanPowerFree in
 /-- **Brocard–Ramanujan solutions with $x - 1$ or $x + 1$ power-free are finite.** For every
 natural number $k \ge 2$, there are only finitely many pairs of natural numbers $(n, x)$ with
@@ -178,6 +173,8 @@ sentence (`integers-2025-A71-thm-1`). -/
 public theorem brocardRamanujan_powerFree_finite (k : ℕ) (hk : 2 ≤ k) :
     {p : ℕ × ℕ | p.1 ! + 1 = p.2 ^ 2 ∧
       ((p.2 - 1).IsPowerFree k ∨ (p.2 + 1).IsPowerFree k)}.Finite := by
+  -- `2 ≤ k` is already part of `IsPowerFree`, so the statement's `hk` is not needed.
+  have _ := hk
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
     (Nat.eventually_mul_pow_lt_factorial_sub 4 ⌈Real.exp (3 * k)⌉₊ 0)
   refine ((Set.finite_Iio (N + 1)).prod (Set.finite_Iic ((N + 1)! + 1))).subset ?_
