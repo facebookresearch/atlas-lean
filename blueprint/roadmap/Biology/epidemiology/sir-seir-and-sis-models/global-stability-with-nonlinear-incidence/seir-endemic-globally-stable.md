@@ -8,4 +8,7 @@ closed nonnegative orthant and attracts every such solution with `E(0) + I(0) > 
 
 ## Sources
 
-- Korobeinikov and Maini (2005), Theorem 4.1.
+- Korobeinikov and Maini (2005), Math. Med. Biol. 22, 113–128 (the published version, read in the
+  Oxford Research Archive's open copy): Lemma 3.8, p. 120 (the existence and uniqueness of the
+  endemic equilibrium, for the SEIRS model (3.6), of which (4.2) is the case `α = 0`, `N = 1`) and
+  Theorem 4.1, p. 123, with the proof of (i) on pp. 123–124.

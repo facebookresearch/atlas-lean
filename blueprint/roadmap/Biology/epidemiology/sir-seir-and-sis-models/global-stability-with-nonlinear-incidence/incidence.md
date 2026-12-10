@@ -14,8 +14,11 @@ separate assumption (2.4)). The hypotheses still give what the proof of Theorem 
 of `S - S*`; `g(I) / I` is nonincreasing on `(0, ∞)`, which gives (4.5) and `g(I) ≤ g'(0) I`;
 the partial derivatives `∂V/∂S = 1 - h(S*) / h(S)` and `∂V/∂I = B (1 - g(I*) / g(I))` of the
 Lyapunov function (4.4) increase strictly, so `Q*` is its only extremum; and the equilibrium
-equations (4.3) have exactly one solution with `I* > 0` when `R₀ > 1` and none when `R₀ ≤ 1`.
+equations (4.3) have exactly one solution with `S* ≥ 0` and `I* > 0` when `R₀ > 1` and none
+when `R₀ ≤ 1`.
 
 ## Sources
 
-- Korobeinikov and Maini (2005), conditions (2.1)–(2.4), Eqs. (4.3)–(4.5) and Theorem 4.1.
+- Korobeinikov and Maini (2005), Math. Med. Biol. 22, 113–128 (the published version, read in the
+  Oxford Research Archive's open copy): Section 2, conditions (2.1)–(2.3), p. 114, and
+  (2.4), p. 115; Eqs. (4.3)–(4.5), pp. 122–124; and Theorem 4.1, p. 123.
