@@ -31,7 +31,11 @@ open scoped ENNReal Topology
 
 /-- **Discrete Shannon entropy.** The entropy in bits of a discrete law $p$ is the sum of
 $p(x)\log_2(1/p(x))$ over its atoms. Zero masses contribute zero, and divergent entropy is
-$+\infty$. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*, Definition 1.1. -/
+$+\infty$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 1.1. -/
 @[expose] noncomputable def entropyBits {α : Type*} (q : PMF α) : ℝ≥0∞ :=
   ∑' x, q x * surprisal (q x)
 
@@ -145,8 +149,11 @@ private theorem entropyBits_strongSubadditivity {A B C : Type*} (q : PMF (A × B
 
 /-- **Stationary block laws.** A family of consecutive-block distributions is stationary when
 deleting either the first or the last symbol of each nonempty block gives the law of the
-shorter block. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §6.3,
-the shift-invariance condition preceding Theorem 6.3. -/
+shorter block.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §6.3, the shift-invariance condition preceding Theorem 6.3. -/
 structure IsStationaryBlockLaw {α : Type*} (p : (n : ℕ) → PMF (Fin n → α)) : Prop where
   map_init (n : ℕ) : (p (n + 1)).map (fun x ↦ Fin.init x) = p n
   map_tail (n : ℕ) : (p (n + 1)).map (fun x ↦ Fin.tail x) = p n
@@ -316,16 +323,22 @@ private theorem rate_of_decreasing_steps (H u : ℕ → ℝ) (h0 : H 0 = 0)
 /-- **One-step conditional entropy.** For the law of a discrete block of length $n + 1$, this is
 $H(X_{n + 1}\mid X_1,\ldots,X_n)$ in bits: average the negative base-two logarithm of the last
 symbol's conditional probability given its prefix. A zero-mass atom contributes zero, and the
-empty prefix for $n=0$ gives the one-symbol entropy. See Polyanskiy and Wu,
-*Information Theory: From Coding to Learning*, Definition 1.3 and §6.3, Theorem 6.3. -/
+empty prefix for $n=0$ gives the one-symbol entropy.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 1.3 and §6.3, Theorem 6.3. -/
 @[expose] noncomputable def blockPredictionEntropy (p : (n : ℕ) → PMF (Fin n → ℕ)) (n : ℕ) : ℝ≥0∞ :=
   let q := (p (n + 1)).map (fun x ↦ (Fin.init x, x (Fin.last n)))
   ∑' t, q t * surprisal (q t / (q.map Prod.fst) t.1)
 
 /-- **Entropy rate of a discrete process.** Its rate is $L$ bits per symbol if the entropy of a
 block of $n$ consecutive symbols divided by $n$ tends to $L$ as the positive block length tends
-to infinity. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*,
-Definition 6.2. -/
+to infinity.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 6.2. -/
 @[expose] def HasEntropyRate (p : (n : ℕ) → PMF (Fin n → ℕ)) (L : ℝ≥0∞) : Prop :=
   Tendsto (fun n : ℕ ↦ entropyBits (p (n + 1)) / (n + 1 : ℕ)) atTop (𝓝 L)
 
@@ -343,8 +356,11 @@ are stationary, with countably many symbol values and finite one-symbol entropy.
 finite entropy rate $L$ in bits per symbol. The normalized block entropies $H(X^n)/n$ and
 one-step conditional entropies $H(X_n\mid X^{n-1})$ both decrease to $L$, and at every
 positive block length $n$ the conditional entropy is at most the normalized block entropy.
-This is the finite-one-symbol-entropy case of Polyanskiy and Wu, *Information Theory: From
-Coding to Learning*, §6.3, Theorem 6.3(a)–(d). -/
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §6.3, Theorem 6.3(a)–(d), for the case of finite one-symbol
+entropy. -/
 theorem stationary_entropy_rate_limit (hp : IsStationaryBlockLaw p) (h₁ : entropyBits (p 1) < ⊤) :
     ∃ L : ℝ≥0∞, L < ⊤ ∧ HasEntropyRate p L ∧ Tendsto (blockPredictionEntropy p) atTop (𝓝 L) ∧
       Antitone (blockPredictionEntropy p) ∧
@@ -385,8 +401,11 @@ theorem stationary_entropy_rate_limit (hp : IsStationaryBlockLaw p) (h₁ : entr
     · simpa only [eqU, eqH] using ENNReal.ofReal_le_ofReal (hbound n).2
 
 /-- **Existence of the stationary entropy rate.** For a stationary discrete process the
-normalized entropy of a block has a limit in $[0,+\infty]$. See Polyanskiy and Wu,
-*Information Theory: From Coding to Learning*, Definition 6.2 and Theorem 6.3(d). -/
+normalized entropy of a block has a limit in $[0,+\infty]$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 6.2 and Theorem 6.3(d). -/
 theorem IsStationaryBlockLaw.exists_entropyRate (hp : IsStationaryBlockLaw p) :
     ∃ L, HasEntropyRate p L := by
   by_cases hf : entropyBits (p 1) < ⊤
