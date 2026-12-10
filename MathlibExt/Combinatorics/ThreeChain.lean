@@ -357,7 +357,7 @@ public theorem line_arrangement_lower {α : Type*} [Fintype α] (b m : α → �
 -- In group i the three lines have slopes 4i, 4i + 1 and 4i + 2 as functions of height.
 -- Their intercept offsets 1, 0 and 1 put their bends at heights -1 and 1 and their
 -- self-crossing at height 0. All three pieces cover the entire strip between the bends.
-private abbrev Strand (n : ℕ) := Fin n × Fin 3
+public abbrev Strand (n : ℕ) := Fin n × Fin 3
 private def slope {n : ℕ} (a : Strand n) : ℝ := (4 * a.1.val + a.2.val : ℕ)
 private def offset (j : Fin 3) : ℝ := (j.val - 1 : ℝ) ^ 2
 
@@ -584,8 +584,10 @@ private theorem closed_core (n : ℕ) (s : ℝ) : IsClosed (@core n s) := by
   · exact isClosed_Icc
   · exact isClosed_Ici
 
-private def sign (b : Bool) : ℝ := if b then 1 else -1
-private def reach (b : Bool) (h : ℝ) : Set ℝ := if b then Ici h else Iic h
+-- The sign `1` for upwards and `-1` for downwards.
+@[expose] public def sign (b : Bool) : ℝ := if b then 1 else -1
+-- The heights from `h` upwards or downwards.
+@[expose] public def reach (b : Bool) (h : ℝ) : Set ℝ := if b then Ici h else Iic h
 
 private theorem along {n : ℕ} (s : ℝ) (a : Strand n) (h r : ℝ) (b : Bool) :
     atHeight s a h + r • (sign b • (slope a, (1 : ℝ))) =

@@ -165,10 +165,6 @@ private def atHeight {α : Type*} (b m : α → ℝ) (a : α) (t : ℝ) : ℝ ×
 private def stroke {α : Type*} (b m : α → ℝ) (a : α) (D : Set ℝ) : Set (ℝ × ℝ) :=
   lineSet (b a) (m a) ∩ Prod.snd ⁻¹' D
 
-private def sign (up : Bool) : ℝ := if up then 1 else -1
-
-private def reach (up : Bool) (h : ℝ) : Set ℝ := if up then Ici h else Iic h
-
 private theorem along {α : Type*} (b m : α → ℝ) (a : α) (h r : ℝ) (up : Bool) :
     atHeight b m a h + r • (sign up • (m a, (1 : ℝ))) = atHeight b m a (h + r * sign up) := by
   apply Prod.ext <;> simp [atHeight, lineAt]
@@ -215,10 +211,8 @@ private theorem segment_eq_stroke {α : Type*} (b m : α → ℝ) (a : α) {h₁
       (div_le_one hd).2 (by change z.2 ≤ h₂ at hu; linarith)⟩, ?_⟩
     apply Prod.ext <;> simp [atHeight, lineAt, hz] <;> field_simp <;> ring
 
--- Line `(i, j)` carries the arm along the first direction (`j = 0`), the arm along the second
--- direction (`j = 1`) or the crossbar (`j = 2`) of the `i`-th A.
-private abbrev Strand (n : ℕ) := Fin n × Fin 3
-
+-- Line `(i, j)` of `Strand n` carries the arm along the first direction (`j = 0`), the arm along
+-- the second direction (`j = 1`) or the crossbar (`j = 2`) of the `i`-th A.
 -- Slopes `8 i`, `8 i + 2`, `8 i + 3` and offsets `0`, `4`, `3` put the tip of the `i`-th A at
 -- height `-2` and the ends of its crossbar at heights `-1` and `1`.
 private def lift (j : Fin 3) : ℕ := ![0, 2, 3] j
