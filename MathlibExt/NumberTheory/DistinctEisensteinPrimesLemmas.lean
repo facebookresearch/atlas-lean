@@ -31,7 +31,6 @@ and Theorem 1 for `a, b ≤ 110`.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Nat.Prime.Basic

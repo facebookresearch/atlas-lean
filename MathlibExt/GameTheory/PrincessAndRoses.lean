@@ -63,9 +63,9 @@ in MathlibExt as `SpragueGrundy.sprague_grundy`).
 
 The module itself proves four small facts about these games: which positions are the options of
 a P&R position (P&R removes one object from one pile, or one object from each of two piles; it is
-Slow`A`-Nim `SN(k, {1, 2})` of `MathlibExt.GameTheory.SlowANim`, which
-`WantedExt.Combinatorics.SlowANimWanted` re-exports), that `(1, 1)` moves to `(0, 0)` in two-pile
-P&R, a terminal position of simplified P&R, and the options of two small P&R Helper positions.
+Slow`A`-Nim `SN(k, {1, 2})` of `MathlibExt.GameTheory.SlowANim`), that `(1, 1)` moves to
+`(0, 0)` in two-pile P&R, a terminal position of simplified P&R, and the options of two small
+P&R Helper positions.
 -/
 namespace MetaMathlibExt
 

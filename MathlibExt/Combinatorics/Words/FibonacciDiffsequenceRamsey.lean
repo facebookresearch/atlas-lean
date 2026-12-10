@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
 public import MathlibExt.Combinatorics.HalfEvenFibonacciSet
@@ -18,7 +17,6 @@ public import MathlibExt.NumberTheory.FibonacciDivGoldenRatio
 public import MathlibExt.NumberTheory.FractGoldenRatioDifferences
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.WesleyFractionalConstant
-public import WantedExt.Combinatorics.AccessibleSetsWanted
 public import MathlibExt.Combinatorics.FibonacciGapTwoColoring
 public import MathlibExt.Combinatorics.Words.FibonacciDiffsequenceRamseyLucasSetNotFourAccessible
 
@@ -32,7 +30,7 @@ Numbers and Other Sequences*, INTEGERS 25 (2025), Article A29.
 
 Diffsequences, `r`-accessibility (`IsRAccessible`), `D`-progressions (`IsDAP`) and
 `r`-largeness (`IsRLarge`, the paper's `r`-regularity of `AP_D`) are reused from
-`WantedExt.Combinatorics.AccessibleSetsWanted`, as are the sets `positiveFibonacciSet` (`F`) and
+`MathlibExt.Combinatorics.AccessibleSets`, as are the sets `positiveFibonacciSet` (`F`) and
 `evenFibonacciSet` (`F_E`). `doa(D) ≤ r - 1` is stated as "not `s`-accessible for every `s ≥ r`",
 and `Δ(D, k; r) = ∞` as the existence of an `r`-coloring of `ℤ⁺` with no monochromatic `k`-term
 `D`-diffsequence (the form the proofs construct; equivalent to the finite version by

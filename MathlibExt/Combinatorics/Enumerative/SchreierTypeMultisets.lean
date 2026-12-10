@@ -28,7 +28,6 @@ The paper's `ℕ` is the positive integers. For positive `s, p, n`:
 -/
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.FloorNonMultiples
 public import MathlibExt.Combinatorics.Enumerative.SchreierAvoidingMultiplesCount

@@ -36,7 +36,6 @@ Corollary 7 is false as printed for `k = 1` or
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Data.Nat.GCD.Basic
