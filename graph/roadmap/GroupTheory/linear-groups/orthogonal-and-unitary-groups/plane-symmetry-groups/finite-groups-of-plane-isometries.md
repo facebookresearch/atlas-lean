@@ -13,15 +13,16 @@ Every finite subgroup of the isometry group of $\mathbb R^2$ is isomorphic eithe
 ## Proof depends on
 
 - [The orthogonal matrix and translation coordinates of a plane isometry](group-law-of-plane-isometries.md)
-- [Exists forall mem apply eq](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/exists-forall-mem-apply-eq.md)
-- [Isometries of Euclidean space fixing the origin are linear](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/isometries-of-euclidean-space/isometry-is-linear-map-of-map-zero.md)
-- [Rotation](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/classification-of-plane-isometries/is-rotation.md)
+- [Exists forall mem apply eq](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/exists-forall-mem-apply-eq.md) — Szendrői’s proof of Theorem 6.2.3 uses a common fixed point of the group.
+- [Real planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/real-planar-rotation-matrices.md)
 - [Reflection](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/classification-of-plane-isometries/is-reflection.md)
 
 ## Expansion
 
-Inputs to attach: change of origin at a common fixed point; the rotation and reflection normal forms; cyclicity of a finite rotation subgroup; and conjugation of a rotation to its inverse by a reflection (Example 12.1.10 and the two cases of Theorem 12.2.4).
+Inputs to attach from Judson’s Example 12.1.10 and the proof of Theorem 12.2.4: the two matrix forms in dimension two, cyclicity of a finite rotation subgroup, and the relation between a reflection and a rotation.
 
 ## Sources
 
 Source: Thomas W. Judson, [*Abstract Algebra: Theory and Applications*](https://judsonbooks.org/aata-files/aata-20260811.pdf), edition dated 4 August 2026, §12.2, Theorem 12.2.4, pp. 155–156; §12.1, Example 12.1.10, p. 153, for the orthogonal matrices in dimension two.
+
+Source: Balázs Szendrői, [*Group Theory Part 2*](https://homepage.univie.ac.at/balazs.szendroi/wp-content/uploads/2023/06/Szendroi_groups_for_2023.pdf), University of Vienna, summer 2023, §6.2, Theorem 6.2.3 and proof, p. 3, for the common fixed point.
