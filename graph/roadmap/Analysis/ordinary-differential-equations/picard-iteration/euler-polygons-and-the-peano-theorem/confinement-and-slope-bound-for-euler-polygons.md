@@ -11,14 +11,14 @@ $$
 ## Depends on
 
 - [Euler polygon of an initial value problem](euler-polygon.md)
-- [Euclidean space $\mathbb{R}^n$](../../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md) — the closed Euclidean ball.
+- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
-- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 
 ## Sources
 

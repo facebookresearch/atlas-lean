@@ -19,16 +19,14 @@ If also $\|f(s,y)-f(t,y)\|\le L_t|s-t|$ for all $s,t\in[a,a+T]$ and $y\in B$ wit
 ## Depends on
 
 - [Euler polygon of an initial value problem](euler-polygon.md)
-- [Euclidean space $\mathbb{R}^n$](../../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md) — the closed Euclidean ball.
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [A family of functions with a common Lipschitz constant is uniformly equicontinuous](../../../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/lipschitz-family-is-uniformly-equicontinuous.md) — the Lipschitz condition.
-- [Uniform continuity of a function on a subset](../../../../../Topology/uniform-spaces/uniform-continuity-real.md)
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
-- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence on the time interval.
+- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Uniform continuity of a function on a subset](../../../../Topology/uniform-spaces/uniform-continuity-real.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence on the time interval.
 
 ## Proof depends on
 
@@ -44,4 +42,4 @@ Attach convergence of the Picard iterates on this cylinder and their factorial c
 
 ## Related topics
 
-- [First-order convergence of the explicit Euler method](../../../../numerical-analysis/euler-method/explicit-euler-first-order-convergence.md) — the grid-point estimate under a twice continuously differentiable field.
+- [First-order convergence of the explicit Euler method](../../../numerical-analysis/euler-method/explicit-euler-first-order-convergence.md) — the grid-point estimate under a twice continuously differentiable field.

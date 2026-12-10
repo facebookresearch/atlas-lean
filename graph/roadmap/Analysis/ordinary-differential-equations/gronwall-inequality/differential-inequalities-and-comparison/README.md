@@ -8,4 +8,3 @@
 - [One-sided drift estimate](le-of-drift.md)
 - [Two-sided drift estimate](abs-le-of-drift.md)
 - [Nonvanishing from a divergent reciprocal integral](ne-zero-of-lintegral-one-div-eq-top.md)
-- [Euler polygon bounds and local existence](euler-polygon-bounds-and-local-existence/README.md)
