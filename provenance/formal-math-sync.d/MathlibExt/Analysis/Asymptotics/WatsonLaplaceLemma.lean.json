@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Asymptotics/WatsonLaplaceLemma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "978a912a5c3c5941de5a07752237741ad6410aedc38483de6edf8a95175be5f7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proof refactor — factor repeated polynomial and tail facts in Watson's lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "a91d44112bbab2c5df87dfcd433eceb37bada429445dfca713edbbf07139baa6"}
+  ]
+}
