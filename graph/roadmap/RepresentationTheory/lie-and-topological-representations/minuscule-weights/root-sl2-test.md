@@ -1,6 +1,6 @@
 # Restriction to root sl₂-subalgebras detects minuscule weights
 
-Let $\omega$ be a dominant integral weight of a finite-dimensional simple complex Lie algebra $\mathfrak g$, and let $L_\omega$ be its irreducible highest-weight module. For a root $\alpha$, let $\mathfrak s_\alpha\cong\mathfrak{sl}_2(\mathbb C)$ be the subalgebra from the opposite $\alpha$ and $-\alpha$ root spaces. Then $\omega$ is minuscule if and only if, for **every** root $\alpha$, the irreducible summands of $L_\omega|_{\mathfrak s_\alpha}$ all have dimension one or two.
+Let $\omega$ be a dominant integral weight of a finite-dimensional simple complex Lie algebra $\mathfrak g$, and let $L_\omega$ be its irreducible highest-weight module. For a root $\alpha$, let $\mathfrak s_\alpha\cong\mathfrak{sl}_2(\mathbb C)$ be the subalgebra from the opposite $\alpha$ and $-\alpha$ root spaces. Then $\omega$ is minuscule if and only if, for **every** root $\alpha$, the restricted module $L_\omega\vert_{\mathfrak s_\alpha}$ decomposes as a direct sum of modules of dimension one or two.
 
 ## Depends on
 

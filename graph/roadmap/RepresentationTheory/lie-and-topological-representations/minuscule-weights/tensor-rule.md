@@ -4,7 +4,7 @@ Let $\omega$ and $\lambda$ be dominant integral weights for a finite-dimensional
 
 $$L_\omega\otimes L_\lambda\ \cong\ \bigoplus_{\substack{\gamma\in W\omega\\ \lambda+\gamma\ \mathrm{dominant}}} L_{\lambda+\gamma}.$$
 
-Only dominant translates are included, and each listed summand occurs once.
+Here $W\omega$ is the orbit of $\omega$ under the Weyl group. Each dominant translate $\lambda+\gamma$ in the sum occurs once.
 
 ## Depends on
 
