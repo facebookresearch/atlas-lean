@@ -13,7 +13,9 @@ Let $P$ be a finite set of points in the real affine plane, not all contained in
 
 ## Expansion
 
-Use the affine chart of $\mathbb{RP}^2$ in Green and Tao, $(x,y)\mapsto[x:y:1]$. The line at infinity contains no point of the embedded set. All other projective lines restrict to affine lines, preserving the incidences with $P$. In particular, the embedded set remains noncollinear, and the affine and projective ordinary-line counts agree. Apply (4.5), whose right-hand side is at least three.
+Green and Tao give the affine chart of $\mathbb{RP}^2$ by $(x,y)\mapsto[x:y:1]$.
+
+Derived here, not stated by the cited sources: the line at infinity contains no point of the embedded set. All other projective lines restrict to affine lines, preserving the incidences with $P$. Thus the embedded set remains noncollinear and the affine and projective ordinary-line counts agree. Apply (4.5), whose right-hand side is at least three.
 
 ## Sources
 
