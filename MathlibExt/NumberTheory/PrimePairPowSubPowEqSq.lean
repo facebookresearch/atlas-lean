@@ -137,9 +137,12 @@ private theorem exists_pow_eq_and_norm_eq {q z x : ℕ} (hq : Odd q) (hx : Odd x
   have hx0 : x ≠ 0 := by obtain ⟨k, hk⟩ := hx; omega
   exact (pow_left_inj₀ (GaussianInt.norm_nonneg _) (by positivity) hx0).mp hnorm
 
-/-- **Odd bases in the equation $q^x=1+z^2$.** If $q,x,z$ are natural numbers, $q>1$ is
-odd, $x\ne0$ and $q^x=1+z^2$, then $x=1$. This is the odd-base case of V.-A. Lebesgue's
-square-plus-one theorem; the Gaussian integer proof is derived here. -/
+/-- **Odd bases in the equation $q^x=1+z^2$.** Let $q,x,z$ be natural numbers with $q>1$
+odd and $x>0$. If $q^x=1+z^2$, then $x=1$.
+
+Source: V.-A. Lebesgue, *Sur l’impossibilité, en nombres entiers, de l’équation*
+$x^m=y^2+1$, Nouvelles annales de mathématiques, series 1, 9 (1850), pp. 178–181.
+The statement here is the odd-base case. -/
 public theorem eq_one_of_pow_eq_one_add_sq {q x z : ℕ} (hq : Odd q) (hq1 : 1 < q) (hx : x ≠ 0)
     (h : q ^ x = 1 + z ^ 2) : x = 1 := by
   rcases Nat.even_or_odd x with ⟨m, rfl⟩ | ho
@@ -239,8 +242,10 @@ private theorem sub_eq_one_and_double_eq {p q m y z : ℕ} (hp : p.Prime) (hq : 
 /-- **Positive-exponent solutions of $q^x=p^y+z^2$ with $q\equiv-1\pmod p$.** Let $p,q$ be
 distinct primes with $p\equiv3\pmod4$ and $q\equiv-1\pmod p$. If $x,y,z$ are natural
 numbers with $x,y>0$ and $q^x=p^y+z^2$, then $p=3$ and there is a natural number $m$ with
-$x=2m$, $q^m-z=1$, and $2q^m=p^y+1$. Derived here, following the factorization in
-Choudhury–Sarma, INTEGERS 26 (2026), Article A87, proof of Theorem 8, pp. 7–8. -/
+$x=2m$, $q^m-z=1$, and $2q^m=p^y+1$.
+
+Source: S. Choudhury and N. K. Sarma, INTEGERS 26 (2026), Article A87, proof of Theorem 8,
+pp. 7–8, for the difference-of-squares factorization. The general statement is proved here. -/
 public theorem constraints_of_pow_sub_pow {p q x y z : ℕ} [Fact p.Prime]
     (hq : q.Prime) (hne : p ≠ q) (hp4 : p % 4 = 3) (hqp : (q : ZMod p) = -1)
     (hx : x ≠ 0) (hy : y ≠ 0) (h : q ^ x = p ^ y + z ^ 2) :
