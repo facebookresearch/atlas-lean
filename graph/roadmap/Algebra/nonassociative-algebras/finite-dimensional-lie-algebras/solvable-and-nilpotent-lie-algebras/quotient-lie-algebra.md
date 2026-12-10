@@ -10,7 +10,7 @@ Here $x + I$ is the class of $x$ in $L/I$, and the $R$-module structure of $L/I$
 
 ## Remarks
 
-Taking $R$ to be a field gives the source's quotient.
+Taking $R$ to be a field gives Milne's quotient (Chapter I, §1, p. 15).
 
 ## Sources
 

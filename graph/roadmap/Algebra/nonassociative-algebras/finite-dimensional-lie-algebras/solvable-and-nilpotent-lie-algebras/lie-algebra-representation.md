@@ -6,7 +6,7 @@ No finiteness is assumed.
 
 ## Remarks
 
-The source defines a representation of a Lie algebra $\mathfrak g$ over a field $k$ on a $k$-vector space $V$ as a homomorphism of Lie algebras $\rho \colon \mathfrak g \to \mathfrak{gl}_V$, a $k$-linear map with $\rho([x, y]) = \rho(x) \rho(y) - \rho(y) \rho(x)$, where $\mathfrak{gl}_V$ is the Lie algebra of $k$-linear endomorphisms of $V$ under the commutator bracket. Milne writes $xv=\rho(x)(v)$; equation (14) on p. 19 expresses the commutator identity above. Additivity and scalar compatibility come from linearity of $\rho$ and of its values.
+Milne's definition is for representations on vector spaces over a field (Chapter I, §1, pp. 18–19); it does not assume finite dimension.
 
 ## Sources
 

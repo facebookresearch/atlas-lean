@@ -8,6 +8,6 @@ Let $R$ be a principal ideal domain, $L$ a Lie algebra that is free and finitely
 
 ## Remarks
 
-Milne proves the finite-dimensional characteristic-zero field case using [Trace is additive over an invariant subspace](../../../../LinearAlgebra/linear-maps-and-duality/trace-on-invariant-subspaces/trace-eq-trace-restrict-add-trace-map-q.md): the induced operator on the quotient is zero. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, uses the same fact in the proof of Theorem 17.4, p. 88.
+Milne's Lemma 4.10 (p. 43) treats finite-dimensional Lie algebras over fields of characteristic zero. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, uses this field case in the proof of Theorem 17.4, p. 88.
 
 Mathlib proves it for a Lie algebra over a principal ideal domain that is free and finitely generated as a module: [LieIdeal.killingForm_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/TraceForm.lean#L416 "LieIdeal.killingForm_eq").

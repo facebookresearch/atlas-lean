@@ -11,7 +11,7 @@ The first three conditions, which do not mention $R$, say that $L$ with its addi
 
 ## Remarks
 
-When $R$ is a field $k$, the source defines a Lie algebra over $k$ as a $k$-vector space with a $k$-bilinear bracket satisfying $[x, x] = 0$ and the Jacobi identity $[x, [y, z]] + [y, [z, x]] + [z, [x, y]] = 0$, and notes that these give skew-symmetry, $[x, y] = -[y, x]$, and the Leibniz identity above.
+Milne's Definition 1.1 is over a field, without a finite-dimensionality hypothesis (Chapter I, p. 11).
 
 ## Sources
 
