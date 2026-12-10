@@ -11,7 +11,7 @@ satisfying the displayed differential equations at every $t\ge0$.
 
 **Theorem (finite-time extinction of prey).** Every such solution with $0<x(0)\le1$, $y(0)>0$ and
 $(r+2\alpha)\sqrt{x(0)}<y(0)$ has $x(T)=0$ for some $T>0$. For every choice of the positive
-parameters. There exists a solution satisfying these initial conditions and reaching $x=0$ at such a
+parameters there exists a solution satisfying these initial conditions and reaching $x=0$ at such a
 time. If $\alpha<\beta$, this same solution can be chosen so that $(x(t),y(t))$ does not converge
 to $((\alpha/\beta)^2,r\alpha(\beta^2-\alpha^2)/\beta^3)$ as $t\to\infty$.
 
