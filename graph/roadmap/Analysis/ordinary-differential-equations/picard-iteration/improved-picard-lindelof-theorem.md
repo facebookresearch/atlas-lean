@@ -8,15 +8,24 @@ The function $M$ is nondecreasing; put $T_0 = \sup\{t \in (0, T] : M(t_0 + t) \l
 
 $$L_1(T_0) = \int_{t_0}^{t_0 + T_0} L(t) \, dt < \infty.$$
 
-For a continuous $y : [t_0, t_0 + T_0] \to \bar B_\delta(x_0)$ let $K(y)(t) = x_0 + \int_{t_0}^{t} f(s, y(s)) \, ds$, and let $K^m(x_0)$ be the $m$-th iterate of $K$ applied to the constant function $x_0$ (the Picard iterates). Then $K^m(x_0)$ converges uniformly on $[t_0, t_0 + T_0]$ to a continuously differentiable $x : [t_0, t_0 + T_0] \to \bar B_\delta(x_0)$, which solves $\dot x(t) = f(t, x(t))$ on $[t_0, t_0 + T_0]$ (with a one-sided derivative at the endpoints) with $x(t_0) = x_0$, is the only such solution with values in $\bar B_\delta(x_0)$, and satisfies, for every $m \ge 0$,
+For a continuous $y : [t_0, t_0 + T_0] \to \bar B_\delta(x_0)$ let $K(y)(t) = x_0 + \int_{t_0}^{t} f(s, y(s)) \, ds$, and let $K^m(x_0)$ be the $m$-th iterate of $K$ applied to the constant function $x_0$ (the Picard iterates). Then $K^m(x_0)$ converges uniformly on $[t_0, t_0 + T_0]$ to a continuously differentiable $x : [t_0, t_0 + T_0] \to \bar B_\delta(x_0)$, which solves $\dot x(t) = f(t, x(t))$ on $[t_0, t_0 + T_0]$ (with a one-sided derivative at the endpoints) with $x(t_0) = x_0$, represents the unique right-hand local solution at $t_0$ (every other solution with this initial value agrees with $x$ on a right neighborhood of $t_0$), is unique on the stated interval among solutions taking values in $\bar B_\delta(x_0)$, and satisfies, for every $m \ge 0$,
 
 $$\sup_{t_0 \le t \le t_0 + T_0} |x(t) - K^m(x_0)(t)| \le \frac{L_1(T_0)^m}{m!} \, e^{L_1(T_0)} \int_{t_0}^{t_0 + T_0} |f(s, x_0)| \, ds.$$
 
 An analogous statement holds to the left of $t_0$, with $[t_0 - T, t_0]$ in place of $[t_0, t_0 + T]$.
 
+## Depends on
+
+- [Euclidean space $\mathbb{R}^n$](../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md): open sets.
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+
 ## Proof depends on
 
 - [Weissinger's fixed-point theorem](weissinger-fixed-point-theorem.md): applied to $K$ on the closed set of continuous functions with values in $\bar B_\delta(x_0)$.
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the exponential bound on the factorial tail in (2.28).
 
 ## Related topics
 

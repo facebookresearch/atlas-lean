@@ -6,10 +6,16 @@ $$|f(t, x)| \le M(T) + L(T) |x| \qquad \text{for all } (t, x) \in [-T, T] \times
 
 Then for every $(t_0, x_0) \in \mathbb{R} \times \mathbb{R}^n$, all solutions of $\dot x = f(t, x)$, $x(t_0) = x_0$ are defined for all $t \in \mathbb{R}$: every solution on an open interval containing $t_0$ is the restriction of a solution defined on all of $\mathbb{R}$.
 
+## Depends on
+
+- [Euclidean space $\mathbb{R}^n$](../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+
 ## Proof depends on
 
-- [Generalized Gronwall inequality](generalized-gronwall-inequality.md): bounds $|x(t)|$ on $[t_0 - T, t_0 + T]$.
-- [Cauchy–Peano existence theorem](../cauchy-peano-exists.md): local solutions used to extend a bounded solution past a finite endpoint.
+- [Generalized Gronwall inequality](generalized-gronwall-inequality.md): via its inhomogeneous constant-coefficient consequence (2.38), used in the proof of Theorem 2.17.
+- [Cauchy–Peano existence theorem](../cauchy-peano-exists.md): supplies local existence at the endpoint in Lemma 2.14, used through the compact continuation criterion of Corollary 2.15.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): the bounded Euclidean trajectory lies in a compact ball.
 
 ## Related topics
 
