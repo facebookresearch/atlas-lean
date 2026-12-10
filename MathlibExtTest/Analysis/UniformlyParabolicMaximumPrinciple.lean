@@ -101,4 +101,31 @@ theorem reaction_nonpositive {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} {T
     (by simpa using hsub)).2 (by norm_num) p hp
   exact hbound.trans (max_le (hboundary q hq) le_rfl)
 
+-- With no spatial directions this becomes the one-sided time maximum principle.
+-- The top slice is admissible, even for a negative maximum when the reaction is zero.
+example {f g : ℝ → ℝ} {T : ℝ} (hT : 0 < T) (hf : ContinuousOn f (Icc 0 T))
+    (hg : Continuous g) (hder : ∀ t ∈ Ioc 0 T, HasDerivWithinAt f (g t) (Iic t) t)
+    (hsub : ∀ t ∈ Ioc 0 T, g t ≤ 0) (hmax : IsMaxOn f (Icc 0 T) T) :
+    ∀ t ∈ Ioc 0 T, f t = f T := by
+  let U := (univ : Set (EuclideanSpace ℝ (Fin 0)))
+  have hzero (t : ℝ) : fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin 0) ↦ f t) = 0 := by
+    ext; simp
+  have hzero₂ (t : ℝ) : iteratedFDeriv ℝ 2 (fun _ : EuclideanSpace ℝ (Fin 0) ↦ f t) = 0 := by
+    ext
+    simp [iteratedFDeriv_two_apply, hzero]
+  have hp := strong_maximum_principle (U := U) (u := fun t _ ↦ f t) (ut := fun t _ ↦ g t)
+    (a := fun _ _ ↦ 1) (b := fun _ _ _ ↦ 0) (c := fun _ _ ↦ 0) hT finite_univ.isBounded
+    isOpen_univ isConnected_univ (hf.comp continuous_fst.continuousOn (fun _ hp ↦ hp.1))
+    (fun _ _ _ _ ↦ contDiffAt_const) (fun t ht _ _ ↦ hder t ht)
+    (by simpa only [hzero, Pi.zero_apply] using (continuousOn_const (c := (0 :
+      EuclideanSpace ℝ (Fin 0) →L[ℝ] ℝ)) (s := topInclusiveCylinder U T)))
+    (by simp only [hzero₂, Pi.zero_apply]; exact continuousOn_const)
+    (hg.comp continuous_fst).continuousOn (fun _ _ _ _ ↦ Matrix.isSymm_one)
+    (by refine ⟨1, one_pos, ?_⟩; intro t ht x hx ξ; simp [Subsingleton.elim ξ 0])
+    (fun _ _ ↦ continuousOn_const) (fun _ ↦ continuousOn_const) continuousOn_const
+    ⟨0, fun _ _ _ _ i ↦ Fin.elim0 i⟩ ⟨0, fun _ _ _ _ i ↦ Fin.elim0 i⟩
+    ⟨0, fun _ _ _ _ ↦ by simp⟩ (fun t ht _ _ ↦ by simpa using hsub t ht)
+    (x₀ := 0) (mem_univ 0) ⟨hT, le_rfl⟩ (fun p hp ↦ hmax hp.1) (Or.inl (fun _ _ _ _ ↦ rfl))
+  exact fun t ht ↦ hp t ht 0 (mem_univ _)
+
 end MathlibExtTest.Analysis.UniformlyParabolicMaximumPrinciple
