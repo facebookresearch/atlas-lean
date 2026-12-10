@@ -32886,6 +32886,7 @@
   "MathlibExt/Dynamics/EllipticBilliardPonceletShared": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
   "MathlibExt/Dynamics/QuadraticCremerShared": {"to": "Dynamics/complex-dynamics", "title": "Local connectivity of quadratic Julia sets"},
   "MathlibExt/Geometry/FaryMilnorShared": {"to": "Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves", "title": "Fáry–Milnor theorem"},
+  "MathlibExt/Geometry/InscribedRegularOctahedronSphere": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Regular octahedra inscribed in embedded spheres"},
   "MathlibExt/InformationTheory/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "MathlibExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
   "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
