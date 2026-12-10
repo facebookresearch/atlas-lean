@@ -4,8 +4,6 @@ Let $p$ be a prime, $n \ge 1$ an integer and $F$ a [field](../../../Algebra/ring
 
 ## Remarks
 
-The source's claims beyond the statement above. Over a general finite base field Conrad states that "for each $d$ dividing $n$ there is a unique field between $\mathbb{F}_q$ and $\mathbb{F}_{q^n}$ of order $q^d$, which is $\{t \in \mathbb{F}_{q^n} : t^{q^d} = t\}$" (Theorem 5.2, p. 10). For the finite subfields of an algebraic closure of $\mathbb{F}_p$, Milne states "$\mathbb{F}_{p^m} \subset \mathbb{F}_{p^n} \iff m \mid n$" (Proposition 4.23, p. 54).
-
 Mathlib states the related embedding criterion [`FiniteField.nonempty_algHom_iff_finrank_dvd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/GaloisField.lean#L310 "FiniteField.nonempty_algHom_iff_finrank_dvd"): for a field $F$, a field extension $K$ of $F$ and a field $L$ with finitely many elements that is an extension of $F$, there is an $F$-algebra homomorphism $K \to L$ if and only if $[K : F]$ divides $[L : F]$.
 
 ## Depends on
