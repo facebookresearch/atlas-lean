@@ -44,7 +44,7 @@ http://www.openproblemgarden.org/op/2_accessibility_of_primes):
 formalizes "`S`-diffsequence", i.e. `x_{i+1} - x_i ∈ S`,
 stated additively as `x (i+1) = x i + d` with `d ∈ S`. -/
 def IsSDiffSequence (S : Set ℕ) {k : ℕ} (x : Fin k → ℕ) : Prop :=
-  ∀ (i : ℕ) (h : i + 1 < k), ∃ d ∈ S, x ⟨i + 1, h⟩ = x ⟨i, by omega⟩ + d
+  ∀ (i : ℕ) (h : i + 1 < k), ∃ d ∈ S, x ⟨i + 1, h⟩ = x ⟨i, Nat.lt_of_succ_lt h⟩ + d
 
 /-- **$r$-accessible sets of natural numbers.** A set $S \subseteq \mathbb{N}$ is $r$-accessible
 when for every colouring $c : \mathbb{N} \to \{0, \dots, r - 1\}$ with $r$ colours and every
