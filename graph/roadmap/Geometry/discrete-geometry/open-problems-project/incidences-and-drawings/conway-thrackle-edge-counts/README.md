@@ -4,8 +4,8 @@ The [extremal question](conways-question-on-thrackle-edge-counts.md) allows curv
 
 - [The question as posed](conways-question-on-thrackle-edge-counts.md)
 - [The straight-line edge bound](straight-line-thrackle-sparsity.md)
-- [Proper crossings under small perturbations](proper-segment-crossing-persists.md)
-- [Leftmost edge at an endpoint](leftmost-incident-edge.md)
+- [Interior intersections near a proper crossing](proper-segment-crossing-persists.md)
+- [Leftmost edge at a pointed vertex](leftmost-incident-edge.md)
 - [Leftmost choices cover the edges in general position](leftmost-edges-cover-thrackle.md)
 - [The reduction for drawings by arcs](two-even-cycles-thrackle-reduction.md)
 

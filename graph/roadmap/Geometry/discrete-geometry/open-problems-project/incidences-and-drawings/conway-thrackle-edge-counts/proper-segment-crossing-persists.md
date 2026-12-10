@@ -1,16 +1,15 @@
-# Proper segment crossings persist under small endpoint perturbations
+# Interior intersections persist near a proper segment crossing
 
-Let the closed segments $[a,b]$ and $[c,d]$ in the Euclidean plane have $a\ne b$ and $c\ne d$, and meet at a point in the relative interior of each segment, with distinct supporting lines. There is an $\varepsilon>0$ such that whenever $a',b',c',d'$ are points at Euclidean distance less than $\varepsilon$ from $a,b,c,d$, respectively, the segments $[a',b']$ and $[c',d']$ still meet in a proper crossing: their supporting lines are distinct and their relative interiors intersect.
+Let $[a,b]$ and $[c,d]$ be closed segments in the Euclidean plane, with $a\ne b$ and $c\ne d$ and with distinct supporting lines. Suppose a point $p$ belongs to the relative interior of both segments. For every radius $r>0$, there is an $\varepsilon>0$ such that if $a',b',c',d'$ are at Euclidean distances less than $\varepsilon$ from $a,b,c,d$, respectively, the relative interiors of $[a',b']$ and $[c',d']$ meet at some point within distance $r$ of $p$.
 
 ## Depends on
 
-- [Closed segment](../../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/segment.md).
+- [Closed segment in the plane](../../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/segment.md).
 
 ## Proof depends on
 
-- [Properly crossing segments meet](../../../../../ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/inter-nonempty-of-straddles.md).
-- [Meeting segments cross properly or an endpoint lies on the other](../../../../../ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/straddles-or-endpoint-mem.md).
+The cited passage states this persistence observation without a separate proof.
 
 ## Sources
 
-- R. Fulek and C. D. Tóth, [*Crossing minimization in perturbed drawings*](https://doi.org/10.1007/s10878-020-00586-0), *Journal of Combinatorial Optimization* 40 (2020), 279–302, [published text](https://par.nsf.gov/servlets/purl/10253918), §1, p. 280, the paragraph beginning “It is clear that,” for the persistence of transverse crossings under sufficiently small perturbations, restricted here to segments.
+- R. Fulek and C. D. Tóth, [*Crossing minimization in perturbed drawings*](https://doi.org/10.1007/s10878-020-00586-0), *Journal of Combinatorial Optimization* 40 (2020), 279–302, [published text](https://par.nsf.gov/servlets/purl/10253918), §1, p. 280: the definition of crossing as a relative-interior intersection and the paragraph beginning “It is clear that,” which states that a transverse crossing remains a nearby intersection under small perturbations of the arcs. Here the arcs are segments with perturbed endpoints.
