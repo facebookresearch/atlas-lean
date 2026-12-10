@@ -32,8 +32,10 @@ def NandInput : ℕ → Type
 /-- **Random evaluation orders for a NAND tree.** Each internal node receives a bit deciding
 which child to inspect first. All such orderings have equal probability.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.7, Exercise 8.40(d–f), p. 242. -/
+Source: introduced here, for R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+§8.7, Exercise 8.40(d–f), p. 242, which asks for randomized decision trees computing
+$\mathrm{NAND}^{\otimes d}$ and does not describe this one. -/
 def NandCoins : ℕ → Type
   | 0 => Unit
   | d+1 => Bool × NandCoins d × NandCoins d
@@ -45,8 +47,10 @@ instance (d) : Nonempty (NandCoins d) := by induction d with
   | zero => exact ⟨()⟩
   | succ d ih => exact ⟨true,Classical.choice ih,Classical.choice ih⟩
 
-/-- **Recursive NAND value.** A pair of child inputs evaluates to false precisely when both
-children evaluate to true.
+/-- **Recursive NAND value.** A height-$0$ input is a bit $b$, and its value is
+$\mathrm{NAND}_0(b) = b$. A height-$(d+1)$ input is a pair $(x, y)$ of height-$d$ inputs, and
+its value is $\mathrm{NAND}_{d+1}(x, y) = \neg(\mathrm{NAND}_d(x) \wedge \mathrm{NAND}_d(y))$,
+which is False precisely when both children evaluate to True.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §8.7, Exercise 8.40(d–f), p. 242. -/
@@ -58,8 +62,10 @@ def nandValue : (d : ℕ) → NandInput d → Bool
 output together with the number of inspected leaves. A false first child settles the gate;
 the other child is queried only after a true first result.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.7, Exercise 8.40(d–f), p. 242. -/
+Source: introduced here, for R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+§8.7, Exercise 8.40(d–f), p. 242, which asks for randomized decision trees computing
+$\mathrm{NAND}^{\otimes d}$ and does not describe this one. -/
 def runNand : (d : ℕ) → NandInput d → NandCoins d → Bool × ℕ
   | 0,x,_ => (x,1)
   | d+1,x,c =>
@@ -85,14 +91,23 @@ private lemma prodAvg {d} (g : Bool → NandCoins d → NandCoins d → ℝ) :
   rw [← univ_product_univ,expect_product]; apply expect_congr rfl; intro b _
   rw [← univ_product_univ,expect_product]
 
-/-- **Output-specific query bounds for random NAND evaluation.** Let $F_0=T_0=1$ and put
-$F_{d+1}=2T_d$, $T_{d+1}=F_d+T_d/2$. Randomly ordering the children independently gives the
-correct output for every order. Its expected leaf count on a fixed input is at most $F_d$ for
-a false output and $T_d$ for a true one. In particular at height two the cost is at most three.
+/-- **Output-specific query bounds for random-order NAND evaluation.** Let $d \ge 0$ and let $x$
+be an input to the complete binary NAND tree of height $d$, which has $2^d$ leaves. Let
+$\mathrm{NAND}_d(x)$ be the value of the tree on $x$ (`nandValue`). Let $c$ choose, at each
+internal node, which of its two children is evaluated first, with $c$ drawn uniformly from all
+such choices (independent fair coins at the internal nodes). Let $L_d(x, c)$ be the number of
+leaves that random-order evaluation of $x$ with choices $c$ reads (`runNand`), and let
+$\mathbb{E}_c$ be the expectation over $c$. Let $F_0 = T_0 = 1$, and for every $k \ge 0$ let
+$F_{k+1} = 2T_k$ and $T_{k+1} = F_k + T_k/2$. Then the evaluation outputs $\mathrm{NAND}_d(x)$
+for every $c$; $\mathbb{E}_c[L_d(x, c)] \le F_d$ when $\mathrm{NAND}_d(x)$ is False and
+$\mathbb{E}_c[L_d(x, c)] \le T_d$ when it is True; and $\mathbb{E}_c[L_2(x, c)] \le 3$ for every
+input $x$ of the height-two tree.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.7, Exercise 8.40(d–f), p. 242.
-Only the recursion and the four-leaf upper bound are asserted. -/
+May 2021 arXiv edition, §8.7, Exercise 8.40(e)–(f), p. 242 (asks to show that the randomized
+decision tree complexity of the height-two tree is at most 3, and that some randomized decision
+trees satisfy the recurrence inequalities of part (f)); the source does not describe this
+algorithm, and the bounds for it are derived here. -/
 theorem recursive_nand_cost_bound :
     ∃ B : ℕ → ℝ × ℝ, B 0 = (1,1) ∧ (∀ d, B (d+1) = (2*(B d).2,(B d).1+(B d).2/2)) ∧
       (∀ d (x : NandInput d), (∀ c, (runNand d x c).1 = nandValue d x) ∧
