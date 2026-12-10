@@ -8,10 +8,11 @@ Let $k$ be a field and $G$ a group. In $k[G]$ let $S$ be the $k$-linear span of 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Conjugation homomorphism from a group to its automorphism group](../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), for conjugacy in $G$
+- [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md), for the orbits under conjugation
 
 ## Proof depends on
 
-- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for the coefficient argument on the group basis: within each class the differences of basis elements span the vectors with coefficient sum zero
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for coordinates in the group basis
 
 ## Sources
 

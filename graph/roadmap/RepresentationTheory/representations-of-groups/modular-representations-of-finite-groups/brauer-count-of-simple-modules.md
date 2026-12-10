@@ -9,6 +9,7 @@ Let $G$ be a finite group and let $k$ be a splitting field for $G$ of characteri
 - [Simple module over a ring](../../../Algebra/modules/simple-module.md)
 - [Conjugacy class](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
 - [P Regular Class Count](../../../GroupTheory/not-yet-classified/brauer-character-class-bound/p-regular-class-count.md), for the count of $p$-regular classes
+- [Order of an element of a group](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 
 ## Proof depends on
 
@@ -16,7 +17,7 @@ Let $G$ be a finite group and let $k$ be a splitting field for $G$ of characteri
 
 ## Expansion
 
-Proof inputs still to attach from §9.3: for a split finite-dimensional algebra $A$, the simple-module count as the codimension of the subspace $T$ of elements some positive $p$-power of which lies in the commutator span (Lemmas 9.3.1–2 and Proposition 9.3.3); the commuting prime-to-$p$ and $p$-power parts of a group element (Lemma 9.3.4); and the basis of $k[G]/T$ consisting of the images of one representative from each $p$-regular conjugacy class (proof of Theorem 9.3.6).
+Proof inputs still to attach from §9.3: the codimension formula for a finite-dimensional algebra $A$ over a field of characteristic $p$ that splits $A$ (Lemmas 9.3.1–2 and Proposition 9.3.3, pp. 145–146); the commuting $p$-regular and $p$-power-order parts of a group element (Lemma 9.3.4, p. 146); and the quotient-space basis indexed by the $p$-regular conjugacy classes (proof of Theorem 9.3.6, p. 147).
 
 ## Sources
 
