@@ -1,0 +1,16 @@
+# Radius of convergence of a complex power series
+
+Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$. Its radius of convergence is the $R$, a real number $R \ge 0$ or $R = \infty$, given by the [existence of the radius of convergence](existence-of-the-radius-of-convergence.md): the series converges absolutely when $|z - z_0| < R$, converges absolutely and uniformly on each closed disc $\{|z - z_0| \le r\}$ with $r < R$, and diverges when $|z - z_0| > R$. Its region of convergence is the open disc $\{z \in \mathbb{C} : |z - z_0| < R\}$, which is all of $\mathbb{C}$ when $R = \infty$ and empty when $R = 0$.
+
+## Depends on
+
+- [Complex power series centred at a point](power-series-centred-at-a-point.md)
+- [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Definition 7.4.4 (§7.4, p. 111), <https://matthbeck.github.io/papers/complex.pdf>.

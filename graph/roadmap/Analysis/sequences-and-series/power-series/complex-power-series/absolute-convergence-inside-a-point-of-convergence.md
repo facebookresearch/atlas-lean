@@ -1,0 +1,15 @@
+# Convergence at one point gives absolute convergence on the smaller disc
+
+Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \in \mathbb{C}$, and suppose that the series converges at some point $w \in \mathbb{C}$, that is, $\sum_{k \ge 0} c_k (w - z_0)^k$ converges. Then the series converges absolutely at every $z \in \mathbb{C}$ with $|z - z_0| < |w - z_0|$. (If $w = z_0$, there is no such $z$.)
+
+## Depends on
+
+- [Complex power series centred at a point](power-series-centred-at-a-point.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Proposition 7.4.5 (§7.4, p. 111), <https://matthbeck.github.io/papers/complex.pdf>.
