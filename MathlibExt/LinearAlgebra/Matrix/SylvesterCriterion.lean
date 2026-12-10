@@ -8,39 +8,27 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Sylvester's criterion for positive definite matrices
 
-A Hermitian real matrix is positive definite if and only if all of its
-leading principal minors are positive. Mathlib has the law of inertia
-(`MathlibExt.LinearAlgebra.Matrix.SylvesterInertia`, congruent symmetric
-matrices share the same numbers of positive, negative, and zero
-eigenvalues) and the LU decomposition from nonvanishing leading principal
-minors (`MathlibExt.LinearAlgebra.Matrix.LUDecomposition`), but no
-statement connecting positivity of the leading principal minors to
-positive definiteness.
-
-The proof inducts on the size. In the step, the leading `n × n` block is
-positive definite by the induction hypothesis, so the Schur complement
-`D - uᴴ * B⁻¹ * u` is a `1 × 1` matrix whose determinant is positive
-because `det A = det B * det (Schur complement)` and `det B > 0`; the
-Schur-complement quadratic-form identity
-(`Matrix.schur_complement_eq₁₁`) then shows the whole matrix is positive
-definite. The induction step reindexes `Fin (n + 1)` as `Fin n ⊕ Fin 1`,
-following the template of `LUDecomposition.lean`.
+For a real symmetric or complex Hermitian matrix, positivity of its leading principal minors
+characterizes positive definiteness. The induction adds a last row and column: the determinant
+of the one-entry Schur complement is the ratio of two successive leading principal minors.
 -/
 
 @[expose] public section
 
 namespace Matrix
+
+open scoped ComplexOrder
 
 /-- The leading `k × k` principal submatrix of `A`: the submatrix on the
 first `k` rows and columns. -/
@@ -55,30 +43,48 @@ theorem leadingPrincipalSubmatrix_self {α : Type*} {n : ℕ}
   ext i j
   simp [leadingPrincipalSubmatrix, Matrix.submatrix_apply]
 
-/-- The leading `k × k` submatrix of the leading `n × n` block of a
-`(n + 1) × (n + 1)` matrix is the leading `k × k` submatrix of the whole
-matrix. -/
-private theorem leadingPrincipalSubmatrix_castSucc {n : ℕ}
-    (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (k : ℕ) (hk : k ≤ n) :
-    leadingPrincipalSubmatrix (A.submatrix Fin.castSucc Fin.castSucc) k hk =
-      leadingPrincipalSubmatrix A k (Nat.le_trans hk (Nat.le_succ n)) := by
-  ext i j
-  simp [leadingPrincipalSubmatrix, Matrix.submatrix_apply]
-
-/-- A `1 × 1` Hermitian matrix with a positive entry is positive definite. -/
-private theorem posDef_fin_one {S : Matrix (Fin 1) (Fin 1) ℝ}
-    (hS : S.IsHermitian) (h : 0 < S 0 0) : S.PosDef := by
-  refine PosDef.of_dotProduct_mulVec_pos hS fun x hx => ?_
-  have hx0 : x 0 ≠ 0 := by
-    intro h0
-    apply hx
-    funext i
-    fin_cases i; simp [h0]
-  have hform : star x ⬝ᵥ S *ᵥ x = S 0 0 * (x 0 * x 0) := by
-    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_one, Pi.star_apply, star_trivial]
-    ring
-  rw [hform]
-  exact mul_pos h (mul_self_pos.mpr hx0)
+private theorem posDef_of_leadingPrincipalMinors_pos {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) 𝕜) (hA : A.IsHermitian)
+    (h : ∀ k : Fin n, 0 < (A.leadingPrincipalSubmatrix (k.val + 1) k.isLt).det) : A.PosDef := by
+  induction n with
+  | zero =>
+    exact PosDef.of_dotProduct_mulVec_pos hA fun x hx => (hx (funext fun i => Fin.elim0 i)).elim
+  | succ n ih =>
+    -- Split off the last row and column; B is the preceding leading block.
+    let B := A.submatrix Fin.castSucc Fin.castSucc
+    have hB : B.PosDef := ih B (hA.submatrix _) fun k => h k.castSucc
+    let e := (finSumFinEquiv (m := n) (n := 1)).symm
+    let M := A.reindex e e
+    have hM : M.IsHermitian := hA.submatrix e.symm
+    have hdetM : 0 < M.det := by
+      rw [det_reindex_self]
+      simpa [leadingPrincipalSubmatrix_self] using h (Fin.last n)
+    have htop : M.toBlocks₁₁ = B := by
+      ext i j
+      change A (finSumFinEquiv (Sum.inl i)) (finSumFinEquiv (Sum.inl j)) = _
+      simp only [finSumFinEquiv_apply_left]; rfl
+    let U := M.toBlocks₁₂
+    let D := M.toBlocks₂₂
+    have hblocks : fromBlocks B U Uᴴ D = M := by
+      have h := hM
+      rw [← fromBlocks_toBlocks M, isHermitian_fromBlocks_iff] at h
+      rw [← fromBlocks_toBlocks M, htop, h.2.1]
+    let _ := hB.isUnit.invertible
+    let S := D - Uᴴ * B⁻¹ * U
+    have hdetS : 0 < S.det := by
+      apply (mul_pos_iff_of_pos_left hB.det_pos).mp
+      calc 0 < M.det := hdetM
+           _ = B.det * S.det := by rw [← hblocks, det_fromBlocks₁₁, invOf_eq_nonsing_inv]
+    have hS : S.PosSemidef := by
+      have hdiag : S = diagonal (fun _ : Fin 1 => S.det) := by
+        ext i j
+        rw [Subsingleton.elim i 0, Subsingleton.elim j 0, diagonal_apply_eq, det_fin_one]
+      rw [hdiag]
+      exact PosSemidef.diagonal fun _ => hdetS.le
+    -- The Schur complement gives semidefiniteness, and the full minor rules out a kernel.
+    have hMpsd : M.PosSemidef := hblocks ▸ (PosDef.fromBlocks₁₁ U D hB).mpr hS
+    have hMpd := hMpsd.posDef_iff_det_ne_zero.mpr hdetM.ne'
+    simpa [M, reindex_apply, submatrix_submatrix] using hMpd.submatrix e.injective
 
 /-- A block matrix with a positive definite top-left block and a positive
 definite Schur complement is positive definite. This is the one-step
@@ -123,22 +129,6 @@ theorem PosDef.fromBlocks {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
       exact hS.dotProduct_mulVec_pos hz0
     linarith
 
-/-- Reindexing a `(n + 1) × (n + 1)` matrix as a block matrix over
-`Fin n ⊕ Fin 1`: the top-left block is the leading `n × n` submatrix.
-This is the reindexing lemma of `LUDecomposition.lean`, restated for
-real matrices. -/
-private theorem reindexed_topLeft {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
-    (Matrix.reindex finSumFinEquiv.symm finSumFinEquiv.symm A).toBlocks₁₁ =
-      A.submatrix Fin.castSucc Fin.castSucc := by
-  ext i j
-  simp only [Matrix.toBlocks₁₁, Matrix.reindex_apply, Matrix.of_apply,
-    Matrix.submatrix_apply]
-  change A (finSumFinEquiv (Sum.inl i)) (finSumFinEquiv (Sum.inl j)) =
-    A i.castSucc j.castSucc
-  have hi : Fin.castAdd 1 i = i.castSucc := Fin.ext rfl
-  have hj : Fin.castAdd 1 j = j.castSucc := Fin.ext rfl
-  rw [finSumFinEquiv_apply_left, finSumFinEquiv_apply_left, hi, hj]
-
 /-- **Sylvester's criterion**: a Hermitian real matrix is positive
 definite if and only if all of its leading principal minors are
 positive. The Hermitian hypothesis is essential: `!![1, 2; 0, 1]` has
@@ -148,72 +138,20 @@ theorem posDef_iff_leadingPrincipalMinors_pos :
     ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), A.IsHermitian →
       (A.PosDef ↔ ∀ (k : ℕ) (hk : k ≤ n),
         0 < (leadingPrincipalSubmatrix A k hk).det) := by
-  intro n
-  induction n with
-  | zero =>
-      intro A hA
-      constructor
-      · intro hPos k hk
-        obtain rfl : k = 0 := Nat.le_zero.mp hk
-        simp [leadingPrincipalSubmatrix, Matrix.det_fin_zero]
-      · intro _
-        refine PosDef.of_dotProduct_mulVec_pos hA fun x hx => ?_
-        exact absurd (funext fun i => Fin.elim0 i) hx
-  | succ n ih =>
-      intro A hA
-      constructor
-      · intro hPos k hk
-        exact (hPos.submatrix (Fin.castLE_injective hk)).det_pos
-      · intro h
-        let B := A.submatrix Fin.castSucc Fin.castSucc
-        have hBherm : B.IsHermitian := hA.submatrix _
-        have hBminors : ∀ (k : ℕ) (hk : k ≤ n),
-            0 < (leadingPrincipalSubmatrix B k hk).det := by
-          intro k hk
-          have hAk := h k (Nat.le_trans hk (Nat.le_succ n))
-          rw [← leadingPrincipalSubmatrix_castSucc A k hk] at hAk
-          exact hAk
-        have hB : B.PosDef := (ih B hBherm).mpr hBminors
-        set A' := Matrix.reindex finSumFinEquiv.symm finSumFinEquiv.symm A with hA'def
-        have htop : A'.toBlocks₁₁ = B := by
-          rw [hA'def]
-          exact reindexed_topLeft A
-        have hA'det : A'.det = A.det := Matrix.det_reindex_self finSumFinEquiv.symm A
-        have hA'herm : A'.IsHermitian := by
-          rw [hA'def, Matrix.reindex_apply]
-          exact (Matrix.isHermitian_submatrix_equiv finSumFinEquiv).mpr hA
-        have hA'herm' : (Matrix.fromBlocks A'.toBlocks₁₁ A'.toBlocks₁₂ A'.toBlocks₂₁
-            A'.toBlocks₂₂).IsHermitian := by
-          rw [Matrix.fromBlocks_toBlocks]
-          exact hA'herm
-        obtain ⟨-, hBC, -, hDherm⟩ := Matrix.isHermitian_fromBlocks_iff.mp hA'herm'
-        set u := A'.toBlocks₁₂ with hu
-        set D := A'.toBlocks₂₂ with hDdef
-        have hblocks : Matrix.fromBlocks B u uᴴ D = A' := by
-          rw [← Matrix.fromBlocks_toBlocks A', htop, hBC]
-        let _ := hB.isUnit.invertible
-        let S := D - uᴴ * B⁻¹ * u
-        have hSherm : S.IsHermitian :=
-          hDherm.sub (Matrix.isHermitian_conjTranspose_mul_mul u hB.isHermitian.inv)
-        have hdetS : 0 < S.det := by
-          have hdetA : 0 < A.det := by
-            have hAn := h (n + 1) (Nat.le_refl (n + 1))
-            rwa [leadingPrincipalSubmatrix_self] at hAn
-          have hdetB : 0 < B.det := hB.det_pos
-          have hfactor : A.det = B.det * S.det := by
-            rw [← hA'det, ← hblocks, Matrix.det_fromBlocks₁₁,
-              Matrix.invOf_eq_nonsing_inv]
-          rw [hfactor] at hdetA
-          exact (mul_pos_iff_of_pos_left hdetB).mp hdetA
-        have hS : S.PosDef := posDef_fin_one hSherm (by rwa [Matrix.det_fin_one] at hdetS)
-        have hA'pos : A'.PosDef := by
-          rw [← hblocks]
-          exact PosDef.fromBlocks hB hDherm hS
-        have hback : A = A'.submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-          ext i j
-          simp only [hA'def, Matrix.reindex_apply, Matrix.submatrix_apply,
-            Equiv.symm_symm, Equiv.apply_symm_apply]
-        rw [hback]
-        exact hA'pos.submatrix (Equiv.injective finSumFinEquiv.symm)
+  intro n A hA
+  exact ⟨fun h k hk => (h.submatrix (Fin.castLE_injective hk)).det_pos,
+    fun h => posDef_of_leadingPrincipalMinors_pos A hA fun k => h _ k.isLt⟩
+
+/-- **Sylvester's criterion for complex Hermitian matrices.** A complex Hermitian matrix of
+size $n$ is positive definite if and only if the determinants of its upper-left square blocks
+of sizes $1$ through $n$ are positive real numbers. The empty matrix case, derived here,
+uses the vacuous condition on these block sizes.
+
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §4.1, Theorem 4.2, p. 210. -/
+theorem IsHermitian.posDef_iff_leadingPrincipalMinors_pos {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
+    (hA : A.IsHermitian) :
+    A.PosDef ↔ ∀ k : Fin n, 0 < (A.leadingPrincipalSubmatrix (k.val + 1) k.isLt).det :=
+  ⟨fun h k => (h.submatrix (Fin.castLE_injective k.isLt)).det_pos,
+    posDef_of_leadingPrincipalMinors_pos A hA⟩
 
 end Matrix
