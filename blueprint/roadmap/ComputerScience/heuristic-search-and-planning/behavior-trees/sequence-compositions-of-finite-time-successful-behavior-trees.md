@@ -8,7 +8,7 @@ The hypothesis $\mathcal{S}_1 = \mathcal{R}'_2 \cup \mathcal{S}_2$ says that the
 
 ## Depends on
 
-- [Behavior trees as switched difference equations](behavior-trees-as-switched-difference-equations.md): sequence compositions and finite time success
+- [Behavior trees as switched difference equations](behavior-tree-as-a-state-space-triple.md): sequence compositions and finite time success
 
 ## Sources
 
