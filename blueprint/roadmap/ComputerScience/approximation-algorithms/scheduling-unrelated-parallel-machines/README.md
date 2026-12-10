@@ -9,4 +9,4 @@ theorem and the resulting $2$-approximation.
 ## Related topics
 
 - [List scheduling on identical machines](../list-scheduling-on-identical-machines/README.md): the identical-machines special case, where greedy list scheduling is a $2$-approximation.
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md): the linear programming theory behind LP-rounding algorithms.
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md): the linear programming theory behind LP-rounding algorithms.

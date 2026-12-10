@@ -10,4 +10,4 @@ In robust optimization (Ben-Tal and Nemirovski) the data of a linear program are
 
 ## Related topics
 
-- [Linear programming](../../linear-programming/README.md): the nominal problems whose data the uncertainty sets perturb.
+- [Linear programming](../linear-programming/README.md): the nominal problems whose data the uncertainty sets perturb.

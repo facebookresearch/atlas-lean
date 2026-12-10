@@ -16,7 +16,7 @@ The follow-up to that exercise asks what happens without simplicity. Here is a d
 ## Depends on
 
 - [Convex set](../../../../convex-geometry/convex-set.md)
-- [Directional width](../../../../packings-and-coverings/lebesgue-s-universal-covering-problem/directional-width.md)
+- [Directional width](../../../../discrete-geometry/packings-and-coverings/lebesgue-s-universal-covering-problem/directional-width.md)
 - [Length seen from a random direction](directional-variation.md)
 - [Convex hull of a compact set is compact](../../../../convex-geometry/straszewicz-s-theorem/convex-hull-of-compact.md)
 

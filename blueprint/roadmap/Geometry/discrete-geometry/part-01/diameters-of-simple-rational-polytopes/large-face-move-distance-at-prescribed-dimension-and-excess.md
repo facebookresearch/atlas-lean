@@ -6,7 +6,7 @@ For every real $a,b>0$, are there real $c,\delta>0$ and a natural threshold $N$ 
 
 ## Depends on
 
-- [Simplex algorithm and the polytope model](../../../convex-geometry/linear-programming/simplex-algorithm.md).
+- [Simplex algorithm and the polytope model](../../../convex-geometry/linear-and-integer-optimization/linear-programming/simplex-algorithm.md).
 - [Face-move graph](face-move-graph.md).
 - Bridge the finite rational half-space and finite convex-hull models; use incidence of faces and distance in the graph with permitted moves.
 

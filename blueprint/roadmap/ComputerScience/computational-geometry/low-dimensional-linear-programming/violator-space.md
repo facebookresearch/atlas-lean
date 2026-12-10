@@ -12,7 +12,7 @@ A *basis* of $X$ is a set $B \subseteq X$ with $\mathrm{cl}(B) = \mathrm{cl}(X)$
 
 ## Related topics
 
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md)
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 
 ## Sources
 

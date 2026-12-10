@@ -19,4 +19,4 @@ Topological representation of finite oriented matroids by pseudosphere arrangeme
 - [Infinite oriented matroids and tracts](../infinite-oriented-matroids-and-tracts/README.md): finitary and non-finitary infinite oriented matroids, fuzzy rings, and matroids over hyperfields and tracts.
 - [Polyhedral combinatorics and linear programming](../../polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/README.md): real simplex dictionaries, Bland's anti-cycling theorem for real LP, and Minkowski–Weyl decompositions.
 - [Gale diagrams](../../polytopes-simplicial-complexes/gale-diagrams/README.md): affine dependences and Gale transforms of polytopes.
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): real Farkas alternatives and strong linear programming duality.
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): real Farkas alternatives and strong linear programming duality.

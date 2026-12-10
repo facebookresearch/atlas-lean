@@ -34,7 +34,7 @@ For any $w \in \mathbb{Z}^E$ for which $\max \{ w^\top x : x \in P(f_1) \cap P(f
 ## Proof depends on
 
 - [Edmonds' polymatroid greedy theorem](edmonds-polymatroid-greedy-theorem.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 - [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources

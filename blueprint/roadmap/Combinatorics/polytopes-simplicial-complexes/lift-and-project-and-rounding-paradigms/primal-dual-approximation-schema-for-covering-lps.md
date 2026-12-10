@@ -36,11 +36,11 @@ Weak linear programming duality gives $b^\top y \le \mathrm{OPT}_{\mathrm{LP}}$ 
 
 ## Depends on
 
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
 
 ## Proof depends on
 
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
 
 ## Sources
 

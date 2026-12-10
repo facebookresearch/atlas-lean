@@ -21,13 +21,13 @@ For (1), let $x$ be an extreme point of $P_{\mathrm{deg}}(G)$ and let $F = \{ e 
 
 - [Matching polytope](../../../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope.md)
 - [Incidence vector of a subgraph's edges](../../../GraphTheory/matchings-and-flows/matching-polytope/edge-incidence.md)
-- [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
+- [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
 
 ## Proof depends on
 
 - [Total unimodularity of directed and bipartite incidence matrices](bipartite-and-directed-incidence-total-unimodularity.md)
 - [Hoffman–Kruskal characterization of total unimodularity](hoffman-kruskal-characterization.md)
-- [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
+- [Basic feasible points are the extreme points](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md)
 
 ## Sources
 

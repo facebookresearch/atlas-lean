@@ -13,12 +13,12 @@ up to constant factors with the 0-1 matrix extremal function of $P$. The field a
 [distinct and unit distances](discrete-geometry/part-01/distinct-and-unit-distances/README.md), Monsky's theorem and
 the Sylvester–Gallai theorem.
 
-[Packings and coverings](packings-and-coverings/README.md), a fifth of the subject, has the
-[Kepler conjecture](packings-and-coverings/kepler-conjecture/README.md) that the supremum of the densities of unit
+[Packings and coverings](discrete-geometry/packings-and-coverings/README.md), a fifth of the subject, has the
+[Kepler conjecture](discrete-geometry/packings-and-coverings/kepler-conjecture/README.md) that the supremum of the densities of unit
 sphere packings in $\mathbb{R}^3$ is $\pi/\sqrt{18}$, and covering problems such as
-[Moser's worm problem](packings-and-coverings/moser-s-worm-problem/README.md),
-[Lebesgue's universal covering problem](packings-and-coverings/lebesgue-s-universal-covering-problem/README.md) and
-[Hadwiger's covering problem](packings-and-coverings/hadwiger-covering-and-illumination-problem/README.md), with every
+[Moser's worm problem](discrete-geometry/packings-and-coverings/moser-s-worm-problem/README.md),
+[Lebesgue's universal covering problem](discrete-geometry/packings-and-coverings/lebesgue-s-universal-covering-problem/README.md) and
+[Hadwiger's covering problem](discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/README.md), with every
 convex body in $\mathbb{R}^3$ covered by $14$ translates of its interior. [Convex geometry](convex-geometry/README.md)
 includes the
 [Brunn–Minkowski and Prékopa–Leindler inequalities](convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/README.md)
@@ -45,7 +45,6 @@ is unknotted.
 - [Euclidean geometry](euclidean-geometry/README.md)
 - [Polygon geometry](polygon-geometry/README.md)
 - [Convex geometry](convex-geometry/README.md)
-- [Packings and coverings](packings-and-coverings/README.md)
 - [Discrete geometry](discrete-geometry/README.md)
 - [Metric geometry](metric-geometry/README.md)
 - [Differential geometry](differential-geometry/README.md)

@@ -6,7 +6,7 @@ Seidel's randomized incremental algorithm inserts $h_{d+1}, \dots, h_n$ in unifo
 
 ## Depends on
 
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md)
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 - [Average formula for the expected time over random orderings](../../randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
 
 ## Proof depends on
