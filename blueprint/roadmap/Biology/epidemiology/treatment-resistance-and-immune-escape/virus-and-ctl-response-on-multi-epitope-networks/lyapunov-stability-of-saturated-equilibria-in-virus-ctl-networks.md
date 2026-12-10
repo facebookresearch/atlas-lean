@@ -14,8 +14,6 @@ $$
 \mathcal{R}_i x^* - 1 - \sum_{j \in \Omega_z} a_{ij} Z_j^* \le 0 \ \ (i \notin \Omega_y), \qquad \sum_{i \in \Omega_y} a_{ij} y_i^* - \rho_j \le 0 \ \ (j \notin \Omega_z).
 $$
 
-Every stable equilibrium is saturated, since these quantities are eigenvalues of the Jacobian.
-
 **Theorem.** If $\mathcal{E}^*$ is saturated, then it is locally stable and $x(t) \to x^*$ for every positive solution. If moreover $\mathcal{E}^*$ is the unique equilibrium in $\Gamma_\Omega$ and the saturation inequalities are strict, then $y_i(t) \to 0$ for $i \notin \Omega_y$ and $Z_j(t) \to 0$ for $j \notin \Omega_z$, the surviving $y_i, Z_j$ are uniformly persistent, and their time averages converge to $y_i^*, Z_j^*$. If in addition at most two persistent variants are still targeted by persistent responses ($|\{i \in \Omega_y : a_{ij} > 0 \text{ for some } j \in \Omega_z\}| \le 2$), $\mathcal{E}^*$ is globally asymptotically stable; global stability without this restriction is stated as a conjecture.
 
 ## Expansion
@@ -30,4 +28,4 @@ $$
 
 ## Sources
 
-- C. J. Browne, H. L. Smith, "Dynamics of Virus and Immune Response in Multi-Epitope Network", arXiv:1705.01188 (2017): Section 2 (model and rescaling), Section 3 (equilibria, positivity classes, saturation inequalities, Lyapunov function, Theorem 1 and the global-stability conjecture). <https://doi.org/10.48550/arXiv.1705.01188> Published version: Journal of Mathematical Biology 77 (2018) 1833–1870, <https://doi.org/10.1007/s00285-018-1224-z>.
+- C. J. Browne and H. L. Smith, "Dynamics of virus and immune response in multi-epitope network", Journal of Mathematical Biology 77 (2018) 1833–1870, <https://doi.org/10.1007/s00285-018-1224-z>: Section 2 (model and rescaling), Section 3 (equilibria, positivity classes, saturation inequalities, Lyapunov function, Theorem 1 and the global-stability conjecture), numbered as in arXiv:1705.01188v2. Preprint: arXiv:1705.01188v2, <https://doi.org/10.48550/arXiv.1705.01188>.

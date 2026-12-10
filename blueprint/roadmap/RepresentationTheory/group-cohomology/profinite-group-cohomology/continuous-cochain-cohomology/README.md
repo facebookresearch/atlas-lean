@@ -21,3 +21,5 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 - [Finite generation of ℓ-adic cohomology](finite-generation-of-l-adic-cohomology.md)
 - [Rational ℓ-adic cohomology](rational-l-adic-cohomology.md)
 - [Ranks of ℓ-adic cohomology](ranks-of-l-adic-cohomology.md)
+- [To Rep](to-rep.md)
+- [Homogeneous Cochains Linear Equiv](homogeneous-cochains-linear-equiv.md)

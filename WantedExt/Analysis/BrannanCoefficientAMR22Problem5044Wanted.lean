@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.BrannanCoefficientAMR22Problem5044Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 5.44 (D. A. Brannan). UnsolvedMath record UM-02305044
-(`AMR-022-5044`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-5044`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A_n(x)` is the coefficient of `zⁿ` in the product of `(1 + xz)^α = ∑ binom(α, j) x^j z^j` and
 `1/(1-z) = ∑ z^j`, i.e. `∑_{j=0}^{n} binom(α, j) x^j` with `binom(α, j) = α(α-1)⋯(α-j+1)/j!`

@@ -96,15 +96,11 @@ theorem fsp_offSupportComponent_eq_inside_or_outside {a : Site 2}
   · left
     obtain ⟨p, hp⟩ := hin z x hzin hxin hz hxoff
     have hr : (offSupport Vc).Reachable z x := offSupportWalk_to_offSupport_reachable Vc p hp
-    ext w
-    rw [mem_offSupportComponent, mem_offSupportComponent]
-    exact ⟨fun hzw => hr.symm.trans hzw, fun hxw => hr.trans hxw⟩
+    exact rsf_offSupportComponent_eq_of_mem Vc ((mem_offSupportComponent Vc).mpr hr.symm)
   · right
     obtain ⟨p, hp⟩ := hout z y hzin hyout hz hyoff
     have hr : (offSupport Vc).Reachable z y := offSupportWalk_to_offSupport_reachable Vc p hp
-    ext w
-    rw [mem_offSupportComponent, mem_offSupportComponent]
-    exact ⟨fun hzw => hr.symm.trans hzw, fun hyw => hr.trans hyw⟩
+    exact rsf_offSupportComponent_eq_of_mem Vc ((mem_offSupportComponent Vc).mpr hr.symm)
 
 /-- Under the same connectivity hypotheses, the canonical family is the pair formed by the
 boundary-dart sets of the components of `x` and of `y`. -/

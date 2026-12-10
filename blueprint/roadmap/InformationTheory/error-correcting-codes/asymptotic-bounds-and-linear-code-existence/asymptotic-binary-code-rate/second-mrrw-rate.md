@@ -6,13 +6,11 @@ $$R_2(\delta)=\inf_{0\le r\le1-2\delta}\big[1+g(r^2)-g(r^2+2\delta r+2\delta)\bi
 
 The endpoints in the infimum are included. This is a different comparison objective from $R_1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asymptotic binary code rate and the classical first bound](asymptotic-binary-code-rate.md)
-
-## Implementation notes
-
-Check the domain of the square root and the entropy arguments over the closed feasible interval; use continuous real optimization on that interval.
 
 ## Sources
 

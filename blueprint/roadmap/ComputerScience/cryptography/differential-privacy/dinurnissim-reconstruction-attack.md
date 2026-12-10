@@ -19,7 +19,7 @@ This node states two results of Dinur and Nissim: Theorem 2, and Theorem 3 with 
 ## Proof depends on
 
 - [Azuma's inequality](../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
-- [Linear programs are solvable in polynomial time](../../../Geometry/convex-geometry/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
+- [Linear programs are solvable in polynomial time](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
 
 ## Comparison with the source
 

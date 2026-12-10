@@ -30,7 +30,7 @@ the starting point of the Brownian snake and of the Brownian map.
 
 ## Related topics
 
-- [Gromov-hyperbolic spaces](../gromov-hyperbolic-spaces/README.md): a geodesic metric space is a
+- [Gromov-hyperbolic spaces](../coarse-geometry/gromov-hyperbolic-spaces/README.md): a geodesic metric space is a
   real tree exactly when it is $0$-hyperbolic.
 - [Pointed Gromov–Hausdorff convergence](../pointed-gromov-hausdorff-convergence/README.md): the
   topology in which coded trees converge when their coding functions converge uniformly.
