@@ -30,7 +30,7 @@ gives $P-Z$ instead.
 Source: K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and
 Engineers*, 2nd ed., Princeton University Press, 2021,
 [electronic edition v3.0i](https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_03Oct18.pdf),
-§10.2, Theorem 10.3. -/
+§10.2, Theorem 10.3, p. 10-12. -/
 theorem_wanted windingNumber_image_eq_zeros_sub_poles {Ω : Set ℂ} (hΩ : IsOpen Ω)
     {f : ℂ → ℂ} (hf : MeromorphicOn f Ω) {x : ℂ} {γ : Path x x} (hγ : γ.IsPiecewiseC1)
     (hsimple : InjOn γ (Iio 1)) (hpos : ∀ z ∈ (range γ).inside, windingNumber γ z = 1)
