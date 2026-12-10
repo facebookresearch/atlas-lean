@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.Tactic.Group
 
 /-!
 # Lacunary commutators and nilpotency

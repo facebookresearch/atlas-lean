@@ -8,7 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.Tactic.NoncommRing
 
 /-!
 # Displacement of linear isometries
@@ -65,18 +69,23 @@ private theorem norm_toCLM_mul (A : W →L[ℝ] W) (g : W ≃ₗᵢ[ℝ] W) :
     ‖(g : W →L[ℝ] W) * A‖ = ‖A‖ :=
   ContinuousLinearMap.opNorm_linearIsometryEquiv_comp g A
 
+/-- The displacement of a linear isometry is nonnegative. -/
 theorem displacement_nonneg (g : W ≃ₗᵢ[ℝ] W) : 0 ≤ displacement g :=
   norm_nonneg _
 
+/-- The identity has displacement `0`. -/
 theorem displacement_one : displacement (1 : W ≃ₗᵢ[ℝ] W) = 0 := by
   simp [displacement]
 
+/-- A linear isometry has displacement `0` if and only if it is the identity. -/
 theorem displacement_eq_zero_iff {g : W ≃ₗᵢ[ℝ] W} : displacement g = 0 ↔ g = 1 := by
   refine ⟨fun h => ?_, fun h => h ▸ displacement_one⟩
   rw [displacement, norm_eq_zero, sub_eq_zero] at h
   ext x
   simpa using congrArg (fun A : W →L[ℝ] W => A x) h
 
+/-- The displacement is subadditive: `displacement (g * h) ≤ displacement g + displacement h`.
+-/
 theorem displacement_mul_le (g h : W ≃ₗᵢ[ℝ] W) :
     displacement (g * h) ≤ displacement g + displacement h := by
   have e : ((g * h : W ≃ₗᵢ[ℝ] W) : W →L[ℝ] W) - 1 =
@@ -87,6 +96,7 @@ theorem displacement_mul_le (g h : W ≃ₗᵢ[ℝ] W) :
   rw [norm_toCLM_mul, add_comm]
   rfl
 
+/-- A linear isometry and its inverse have the same displacement. -/
 theorem displacement_inv (g : W ≃ₗᵢ[ℝ] W) : displacement g⁻¹ = displacement g := by
   have e : ((g⁻¹ : W ≃ₗᵢ[ℝ] W) : W →L[ℝ] W) - 1 =
       ((g⁻¹ : W ≃ₗᵢ[ℝ] W) : W →L[ℝ] W) * -((g : W →L[ℝ] W) - 1) := by
@@ -95,6 +105,7 @@ theorem displacement_inv (g : W ≃ₗᵢ[ℝ] W) : displacement g⁻¹ = displa
   rw [displacement, e, norm_toCLM_mul, norm_neg]
   rfl
 
+/-- The displacement of `g ^ n` is at most `n * displacement g`. -/
 theorem displacement_pow_le (g : W ≃ₗᵢ[ℝ] W) (n : ℕ) :
     displacement (g ^ n) ≤ n * displacement g := by
   induction n with
@@ -103,6 +114,7 @@ theorem displacement_pow_le (g : W ≃ₗᵢ[ℝ] W) (n : ℕ) :
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact (displacement_mul_le _ _).trans (by linarith)
 
+/-- The displacement of `g⁻¹ * h` is the operator-norm distance between `h` and `g`. -/
 theorem displacement_inv_mul (g h : W ≃ₗᵢ[ℝ] W) :
     displacement (g⁻¹ * h) = ‖(h : W →L[ℝ] W) - g‖ := by
   have e : toCLM (g⁻¹ * h) - 1 = toCLM g⁻¹ * (toCLM h - toCLM g) := by
@@ -110,6 +122,8 @@ theorem displacement_inv_mul (g h : W ≃ₗᵢ[ℝ] W) :
   change ‖toCLM (g⁻¹ * h) - 1‖ = ‖toCLM h - toCLM g‖
   rw [e, toCLM_apply g⁻¹, norm_toCLM_mul]
 
+/-- **Commutator estimate.** The displacement of the commutator `g * h * g⁻¹ * h⁻¹` is at most
+`2 * displacement g * displacement h`. -/
 theorem displacement_commutatorElement_le (g h : W ≃ₗᵢ[ℝ] W) :
     displacement (g * h * g⁻¹ * h⁻¹) ≤ 2 * displacement g * displacement h := by
   set A : W →L[ℝ] W := toCLM g
