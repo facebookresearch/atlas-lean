@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Lie/LeviDecomposition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cddbbe9bac21c6951ca832f90e00bbb09462d1461429996318bb90b86299784f", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proof refactor — factor out repeated Levi decomposition arguments (quality pass); no statement or docstring changes.", "upstream_sha256": "396ac38c599418c27ffdbfd779a1304c12d11acc684d90943e4aa828844325f4"}
+  ]
+}
