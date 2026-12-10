@@ -96,7 +96,7 @@ public theorem_wanted neutral_clonal_drift (N : ℕ) (hN : 2 ≤ N) (r : ℝ) (h
     (∫⁻ ω, absorptionTime N r k₀ ω
       ∂cond (cloneLaw N r hr) (fixationEvent N r k₀)) =
       ENNReal.ofReal (((N : ℝ) ^ 2 - (k₀.val : ℝ) ^ 2) / (6 * r)) ∧
-    (let one : Fin (N + 1) := ⟨1, by omega⟩
+    (let one : Fin (N + 1) := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_of_lt hN)⟩
      (∫⁻ ω, absorptionTime N r one ω
        ∂cond (cloneLaw N r hr) (fixationEvent N r one)) =
        ENNReal.ofReal (((N : ℝ) ^ 2 - 1) / (6 * r)))

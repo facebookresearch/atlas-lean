@@ -22,8 +22,9 @@ import Mathlib.Tactic.Positivity
 
 Non-vacuity witnesses for the parameter structure, the positivity conditions (with equal and with
 unequal drag coefficients), the reaction-term hypotheses, admissible total fluxes, admissible
-initial data and weak solutions. The weak-solution witness is degenerate: a constant state in the
-closed state set, with zero reaction terms and zero total flux.
+initial data and weak solutions, and the projection from weak solutions with a dual time
+derivative and an `L²` initial trace to weak solutions. The weak-solution witness is degenerate:
+a constant state in the closed state set, with zero reaction terms and zero total flux.
 -/
 
 @[expose] public section
@@ -279,6 +280,14 @@ theorem isWeakSolution_const {N : ℕ} (p : Params) {Ω : Set (E N)} (hΩ : volu
     refine ⟨?_, ?_, ?_⟩ <;>
       simp [Params.fluxC, Params.fluxM, Params.gradPressureC, Params.gradPressureM,
         integral_mul_const, hI]
+
+/-- A weak solution with a dual time derivative and an `L²` initial trace is a weak solution. -/
+example {N : ℕ} (p : Params) (Ω : Set (E N)) (fc fm fh : ℝ × ℝ × ℝ → ℝ)
+    (J : ℝ → Fin N → E N → ℝ) (uc0 um0 h0 : E N → ℝ) (uc um h : ℝ → E N → ℝ)
+    (Duc Dum Dh : ℝ → Fin N → E N → ℝ)
+    (hs : IsDualWeakSolution p Ω fc fm fh J uc0 um0 h0 uc um h Duc Dum Dh) :
+    IsWeakSolution p Ω fc fm fh J uc0 um0 h0 uc um h Duc Dum Dh :=
+  hs.1
 
 end DomainsTest.Biology.CancerGenomics.MultiphaseGliomaAcidity
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/ThompsonGroupHowson.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92507f2a962504f00df37d6586db272ca6900ef4d30696d483b4389bf0f6ebef", "rationale": "Moved from WantedExt/GroupTheory/ThompsonGroupHowsonKourovka19Problem40Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/ThompsonGroupHowsonKourovka19Problem40Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

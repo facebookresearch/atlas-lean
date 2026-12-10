@@ -89,4 +89,20 @@ def Program.run {cells width : Nat} {α : Type u} (program : Program cells width
     { tail with probes := tail.probes + 1 }
 termination_by structural program
 
+/-- **Static cell-probe structure with space `S` and query time `t`.** For a static data
+structure problem `f : D × Q → A`, the type of `x : (D → Memory S w) × (Q → Program S w A)`
+such that `S ≤ 2 ^ w` (one `w`-bit cell holds the address of any cell) and, for every input
+`d` and query `q`, running the query program on the preprocessed memory probes at most `t`
+cells and returns `f (d, q)`: `((x.2 q).run (x.1 d)).probes ≤ t ∧ ((x.2 q).run (x.1 d)).result = f
+(d, q)`.
+Adaptive probing with all other computation free is via `Program.run`.
+
+Sources: A. C. Yao, "Should Tables Be Sorted?", Journal of the ACM 28(3) (1981);
+K. G. Larsen, "Higher Cell Probe Lower Bounds for Evaluating Polynomials", FOCS (2012). -/
+def staticCellProbeStructure (D Q A : Type u) (f : D × Q → A) (S w t : Nat) : Type u :=
+  { x : (D → Memory S w) × (Q → Program S w A) //
+    S ≤ 2 ^ w ∧ ∀ d q,
+      let r := (x.2 q).run (x.1 d)
+      r.probes ≤ t ∧ r.result = f (d, q) }
+
 end Cslib.Algorithms.Lean.CellProbe
