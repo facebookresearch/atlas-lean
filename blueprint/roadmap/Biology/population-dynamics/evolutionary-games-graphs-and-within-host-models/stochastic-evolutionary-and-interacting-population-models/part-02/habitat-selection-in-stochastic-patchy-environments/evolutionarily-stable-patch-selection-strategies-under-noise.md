@@ -28,7 +28,9 @@ Compared with the deterministic ideal free distribution ($\alpha_i \propto \mu_i
 
 ## Remarks
 
-The source's claims beyond the statement above. For a single patch, Theorem 5.1 states: "The strategy $\alpha_i = 1$ and $\alpha_j = 0$ for $j \ne i$ is an ESS if and only if
+**The source's claims beyond the statement above.**
+
+For a single patch, Theorem 5.1 states: "The strategy $\alpha_i = 1$ and $\alpha_j = 0$ for $j \ne i$ is an ESS if and only if
 
 $$
 \mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2} \qquad (5.2)
@@ -38,9 +40,9 @@ for all $j \ne i$." As printed, the "only if" direction fails: the example in th
 
 ## Expansion
 
-For fixed resident $\alpha$, $\beta \mapsto \mathcal I(\alpha,\beta)$ is a strictly concave quadratic on the simplex vanishing at $\beta = \alpha$. So $\alpha$ is an ESS iff it is the strict maximizer of this function over $\Delta_n$, and the Karush–Kuhn–Tucker conditions give the equations on the support (equality of the gradient across used patches) and inequalities off the support. Positive definiteness of $\Sigma$ gives the strict concavity, which makes the KKT conditions sufficient when all patches are used. For a single-patch strategy the gradient condition reduces to pairwise inequalities between patches.
+(derived, not stated in the source) For fixed resident $\alpha$, $\beta \mapsto \mathcal I(\alpha,\beta)$ is a strictly concave quadratic on the simplex vanishing at $\beta = \alpha$. So $\alpha$ is an ESS iff it is the strict maximizer of this function over $\Delta_n$, and the Karush–Kuhn–Tucker conditions give the equations on the support (equality of the gradient across used patches) and inequalities off the support. Positive definiteness of $\Sigma$ gives the strict concavity, which makes the KKT conditions sufficient when all patches are used. For a single-patch strategy the gradient condition reduces to pairwise inequalities between patches.
 
-With $n = 2$, $\mu = (1, -1/2)$, $\kappa = (1, 1)$ and $\Sigma = I$, the single-patch strategy $e_1$ persists ($\mu_1 - \sigma_{11}/2 = 1/2 > 0$), and for $\beta = (1 - t, t)$, $0 < t \le 1$,
+(derived, not stated in the source) With $n = 2$, $\mu = (1, -1/2)$, $\kappa = (1, 1)$ and $\Sigma = I$, the single-patch strategy $e_1$ persists ($\mu_1 - \sigma_{11}/2 = 1/2 > 0$), and for $\beta = (1 - t, t)$, $0 < t \le 1$,
 
 $$
 \mathcal I(e_1, \beta) = \Big(\frac12 - \frac t2 - t^2\Big) - (1 - t)\,\frac12 = -t^2 < 0,
