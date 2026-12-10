@@ -160,7 +160,7 @@ theorem variance_partialSumIndicators_le
     variance (partialSumIndicators A n) μ ≤
     integral μ (partialSumIndicators A n) := by
 
-  rw [partialSumIndicators_eq]
+  rw [integral_partialSumIndicators A hA n, partialSumIndicators_eq]
 
   have hmem : ∀ i ∈ Finset.range n, MemLp ((A i).indicator (1 : Ω → ℝ)) 2 μ :=
     fun i _ => memLp_indicator_one (hA i)
@@ -171,13 +171,8 @@ theorem variance_partialSumIndicators_le
 
   rw [IndepFun.variance_sum hmem hindepFun]
 
-  show _ ≤ ∫ ω, (∑ i ∈ Finset.range n, (A i).indicator (1 : Ω → ℝ)) ω ∂μ
-  simp_rw [Finset.sum_apply]
-  rw [integral_finsetSum _ (fun i hi => (hmem i hi).integrable one_le_two)]
-
   apply Finset.sum_le_sum
   intro i _
-  rw [integral_indicator_one (hA i), measureReal_def]
   exact variance_indicator_le (hA i)
 
 /-- **Divergent total probability makes the expected partial sums diverge.** Let $\mu$ be a
@@ -270,6 +265,28 @@ lemma sllnSubseq_pos {A : ℕ → Set Ω}
   have h2 : ∫ ω, partialSumIndicators A 0 ω ∂μ = 0 := by simp [partialSumIndicators]
   linarith [show 0 < ((k : ℝ) + 1) ^ 2 from by positivity]
 
+/-- **Upper bound for the expected partial sums along the subsequence.** Let $\mu$ be a probability
+measure on $\Omega$, let $A_0, A_1, \dots \subseteq \Omega$ be measurable sets, let
+$S_n = \sum_{i<n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] \to \infty$. For $k \in \mathbb{N}$
+let $\varphi(k)$ be the least $n$ with $\mathbb{E}[S_n] \ge (k+1)^2$. Then
+$\mathbb{E}[S_{\varphi(k)}] < (k+1)^2 + 1$ for every $k \in \mathbb{N}$.
+
+This holds because $\mathbb{E}[S_{\varphi(k)-1}] < (k+1)^2$ and the expectation grows by at most
+one per step. -/
+lemma ES_sllnSubseq_upper_bound {A : ℕ → Set Ω}
+    (hA : ∀ i, MeasurableSet (A i))
+    (hES_top : Filter.Tendsto (fun n => ∫ ω, partialSumIndicators A n ω ∂μ)
+      Filter.atTop Filter.atTop)
+    (k : ℕ) :
+    ∫ ω, partialSumIndicators A (sllnSubseq hES_top k) ω ∂μ < ((k : ℝ) + 1) ^ 2 + 1 := by
+  classical
+  have hpos : 0 < sllnSubseq hES_top k := sllnSubseq_pos hES_top k
+  obtain ⟨m, hm⟩ : ∃ m, sllnSubseq hES_top k = m + 1 :=
+    ⟨sllnSubseq hES_top k - 1, (Nat.succ_pred_eq_of_pos hpos).symm⟩
+  have hmin_m : ∫ ω, partialSumIndicators A m ω ∂μ < ((k : ℝ) + 1) ^ 2 :=
+    not_le.mp (Nat.find_min _ (by omega : m < sllnSubseq hES_top k))
+  rw [hm]; linarith [ES_step_le_one (μ := μ) A hA m]
+
 /-- **The quadratic subsequence is strictly increasing.** Let $\mu$ be a probability measure
 on $\Omega$, let $A_0, A_1, \dots$ be measurable subsets of $\Omega$, write
 $S_n = \sum_{i < n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] = \int S_n \, d\mu \to \infty$
@@ -282,14 +299,7 @@ lemma sllnSubseq_strictMono {A : ℕ → Set Ω}
     StrictMono (sllnSubseq hES_top) := by
   classical
   intro k k' hkk'
-  have hpos : 0 < sllnSubseq hES_top k := sllnSubseq_pos hES_top k
-  obtain ⟨m, hm⟩ : ∃ m, sllnSubseq hES_top k = m + 1 :=
-    ⟨sllnSubseq hES_top k - 1, (Nat.succ_pred_eq_of_pos hpos).symm⟩
-  have hmin_m : ∫ ω, partialSumIndicators A m ω ∂μ < ((k : ℝ) + 1) ^ 2 :=
-    not_le.mp (Nat.find_min _ (by omega : m < sllnSubseq hES_top k))
-  have hub : ∫ ω, partialSumIndicators A (sllnSubseq hES_top k) ω ∂μ <
-      ((k : ℝ) + 1) ^ 2 + 1 := by
-    rw [hm]; linarith [ES_step_le_one (μ := μ) A hA m]
+  have hub := ES_sllnSubseq_upper_bound hA hES_top k
   have hthresh : ((k : ℝ) + 1) ^ 2 + 1 ≤ ((k' : ℝ) + 1) ^ 2 := by
     have : (k : ℝ) + 2 ≤ (k' : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hkk' 1
     nlinarith
@@ -482,28 +492,6 @@ lemma exists_bracket_of_strictMono (φ : ℕ → ℕ) (hφ : StrictMono φ) (n :
     push Not at hmm
     have hkk : k - 1 + 1 = k := Nat.succ_pred_eq_of_pos hk_pos
     rwa [hkk] at hmm
-
-/-- **Upper bound for the expected partial sums along the subsequence.** Let $\mu$ be a probability
-measure on $\Omega$, let $A_0, A_1, \dots \subseteq \Omega$ be measurable sets, let
-$S_n = \sum_{i<n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] \to \infty$. For $k \in \mathbb{N}$
-let $\varphi(k)$ be the least $n$ with $\mathbb{E}[S_n] \ge (k+1)^2$. Then
-$\mathbb{E}[S_{\varphi(k)}] < (k+1)^2 + 1$ for every $k \in \mathbb{N}$.
-
-This holds because $\mathbb{E}[S_{\varphi(k)-1}] < (k+1)^2$ and the expectation grows by at most
-one per step. -/
-lemma ES_sllnSubseq_upper_bound {A : ℕ → Set Ω}
-    (hA : ∀ i, MeasurableSet (A i))
-    (hES_top : Filter.Tendsto (fun n => ∫ ω, partialSumIndicators A n ω ∂μ)
-      Filter.atTop Filter.atTop)
-    (k : ℕ) :
-    ∫ ω, partialSumIndicators A (sllnSubseq hES_top k) ω ∂μ < ((k : ℝ) + 1) ^ 2 + 1 := by
-  classical
-  have hpos : 0 < sllnSubseq hES_top k := sllnSubseq_pos hES_top k
-  obtain ⟨m, hm⟩ : ∃ m, sllnSubseq hES_top k = m + 1 :=
-    ⟨sllnSubseq hES_top k - 1, (Nat.succ_pred_eq_of_pos hpos).symm⟩
-  have hmin_m : ∫ ω, partialSumIndicators A m ω ∂μ < ((k : ℝ) + 1) ^ 2 :=
-    not_le.mp (Nat.find_min _ (by omega : m < sllnSubseq hES_top k))
-  rw [hm]; linarith [ES_step_le_one (μ := μ) A hA m]
 
 /-- **Ratios of consecutive subsequence expectations tend to one.** Let $\mu$ be a probability
 measure on $\Omega$, let $A_0, A_1, \dots \subseteq \Omega$ be measurable sets, let

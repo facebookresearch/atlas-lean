@@ -31,7 +31,7 @@ from the centralizer of a characteristic cyclic subgroup.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.32 (Ya. G. Berkovich). UnsolvedMath
-record UM-00701120 (`KOU-15.32`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701120 (`KOU-15.32`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The function is replaced by the explicit threshold `f(k) = 64k + 2` of the resolution, which does
 not depend on `p` and implies the existential reading. `m - k` is natural subtraction, harmless
@@ -623,8 +623,8 @@ private theorem exists_cyclic_of_large_aut {G : Type*} [Group G] [Finite G]
     Nat.pow_div (Nat.sub_le _ _) hp.pos, Nat.sub_sub_self hae]
 
 /--
-**Large automorphisms of p-groups force cyclic subgroups of given index.** For every prime $p$ and
-all natural numbers $k$ and $m$ with $m \ge 64k + 2$, if a finite group $G$ of order $p^m$ has an
+**Kourovka Problem 15.32 with threshold $64k + 2$, as a statement.** For every prime $p$ and all
+natural numbers $k$ and $m$ with $m \ge 64k + 2$, if a finite group $G$ of order $p^m$ has an
 automorphism of order $p^{m-k}$, then $G$ has a cyclic subgroup of index $p^k$.
 
 Resolved true: Jayadevan proved this with the threshold $f(k) = 64k + 2$; the Kourovka Notebook

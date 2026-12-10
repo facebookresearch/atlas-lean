@@ -108,25 +108,31 @@ private lemma pos_of_forall_abs_eval_le {p : ℝ[X]} (hp : p.Monic) {M : ℝ}
     have : p = 0 := eq_zero_of_infinite_isRoot p (hinf.mono fun x hx => hroot x hx)
     exact hp.ne_zero this
 
+/-- Let `p` be a monic real polynomial of degree `n` with `|p(x)| ≤ M` on `[-1, 1]`, where
+`0 < M`. Then `C M⁻¹ * p` has degree at most `n`, satisfies `|(C M⁻¹ * p)(x)| ≤ 1` on
+`[-1, 1]`, and has `n`-th coefficient `M⁻¹`. -/
+private lemma normalize_of_forall_abs_eval_le {p : ℝ[X]} {n : ℕ} (hp : p.Monic)
+    (hdeg : p.natDegree = n) {M : ℝ} (hMpos : 0 < M)
+    (hM : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ M) :
+    (Polynomial.C M⁻¹ * p).degree ≤ n ∧
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |(Polynomial.C M⁻¹ * p).eval x| ≤ 1) ∧
+      (Polynomial.C M⁻¹ * p).coeff n = M⁻¹ := by
+  refine ⟨degree_le_of_natDegree_le ((natDegree_C_mul_le _ _).trans hdeg.le), ?_, ?_⟩
+  · intro x hx
+    rw [eval_mul, eval_C, abs_mul, abs_of_pos (inv_pos.2 hMpos)]
+    calc M⁻¹ * |p.eval x| ≤ M⁻¹ * M := by gcongr; exact hM x hx
+      _ = 1 := inv_mul_cancel₀ hMpos.ne'
+  · rw [coeff_C_mul, ← hdeg, hp.coeff_natDegree, mul_one]
+
 /-- **Minimax property of the Chebyshev polynomials.** If `p` is a monic real polynomial of
 degree `n` with `|p(x)| ≤ M` for every `x ∈ [-1, 1]`, then `2^{1-n} ≤ M`. -/
 theorem inv_two_pow_le_of_forall_abs_eval_le {p : ℝ[X]} {n : ℕ} (hp : p.Monic)
     (hdeg : p.natDegree = n) {M : ℝ} (hM : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ M) :
     ((2 : ℝ) ^ (n - 1))⁻¹ ≤ M := by
   have hMpos := pos_of_forall_abs_eval_le hp hM
-  set P : ℝ[X] := Polynomial.C M⁻¹ * p with hP
-  have hPdeg : P.degree ≤ n := by
-    rw [hP]
-    exact degree_le_of_natDegree_le ((natDegree_C_mul_le _ _).trans hdeg.le)
-  have hPbnd : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |P.eval x| ≤ 1 := by
-    intro x hx
-    rw [hP, eval_mul, eval_C, abs_mul, abs_of_pos (inv_pos.2 hMpos)]
-    calc M⁻¹ * |p.eval x| ≤ M⁻¹ * M := by gcongr; exact hM x hx
-      _ = 1 := inv_mul_cancel₀ hMpos.ne'
+  obtain ⟨hPdeg, hPbnd, hPcoeff⟩ := normalize_of_forall_abs_eval_le hp hdeg hMpos hM
   have hcoeff := coeff_le_of_forall_abs_le_one hPdeg hPbnd
-  have : P.coeff n = M⁻¹ := by
-    rw [hP, coeff_C_mul, ← hdeg, hp.coeff_natDegree, mul_one]
-  rw [this] at hcoeff
+  rw [hPcoeff] at hcoeff
   rw [inv_le_comm₀ (by positivity) hMpos]
   exact hcoeff
 
@@ -137,20 +143,10 @@ theorem eq_chebyshevMonic_of_forall_abs_eval_le {p : ℝ[X]} {n : ℕ} (hp : p.M
     (hM : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ ((2 : ℝ) ^ (n - 1))⁻¹) :
     p = chebyshevMonic n := by
   have hc : (0 : ℝ) < 2 ^ (n - 1) := by positivity
-  set P : ℝ[X] := Polynomial.C ((2 : ℝ) ^ (n - 1)) * p with hP
-  have hPdeg : P.degree ≤ n := by
-    rw [hP]
-    exact degree_le_of_natDegree_le ((natDegree_C_mul_le _ _).trans hdeg.le)
-  have hPbnd : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |P.eval x| ≤ 1 := by
-    intro x hx
-    rw [hP, eval_mul, eval_C, abs_mul, abs_of_pos hc]
-    calc (2 : ℝ) ^ (n - 1) * |p.eval x| ≤ 2 ^ (n - 1) * ((2 : ℝ) ^ (n - 1))⁻¹ := by
-          gcongr; exact hM x hx
-      _ = 1 := mul_inv_cancel₀ hc.ne'
-  have hcoeff : P.coeff n = 2 ^ (n - 1) := by
-    rw [hP, coeff_C_mul, ← hdeg, hp.coeff_natDegree, mul_one]
-  have hPT : P = T ℝ n := (coeff_eq_iff_of_forall_abs_le_one hPdeg hPbnd).1 hcoeff
-  rw [chebyshevMonic, ← hPT, hP, ← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hc.ne',
+  obtain ⟨hPdeg, hPbnd, hPcoeff⟩ := normalize_of_forall_abs_eval_le hp hdeg (inv_pos.2 hc) hM
+  rw [inv_inv] at hPdeg hPbnd hPcoeff
+  have hPT := (coeff_eq_iff_of_forall_abs_le_one hPdeg hPbnd).1 hPcoeff
+  rw [chebyshevMonic, ← hPT, ← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hc.ne',
     Polynomial.C_1, one_mul]
 
 /-- The minimal maximum modulus on `[-1, 1]` over monic polynomials of degree `n` is exactly
