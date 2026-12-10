@@ -15,8 +15,8 @@ public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.HasLaw
 public import Domains.Biology.Phylogenetics.FordAlphaModel
-public import Domains.Biology.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti
-public import Domains.Biology.FordAlphaCherryPitchforkFordAlphaCovSign
+public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti
+public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaCovSign
 
 /-!
 # Joint limit law of cherries and pitchforks under Ford's alpha model

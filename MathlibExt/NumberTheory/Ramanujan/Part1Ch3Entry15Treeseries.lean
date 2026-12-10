@@ -457,145 +457,101 @@ private lemma geom_ratio_lt_one (ρ : ℝ) (hρ : ρ < rho0) :
   rw [exp1_mul_rho0] at h
   exact h
 
+/-- If `0 ≤ a n ≤ C * (exp 1)^n` for all `n`, then `a n * ρ^n` is summable
+for `0 ≤ ρ < ρ₀`, by comparison with the geometric series `C * (exp 1 * ρ)^n`. -/
+private lemma summable_mul_pow_of_le_exp_pow (a : ℕ → ℝ) (C ρ : ℝ)
+    (hρ0 : 0 ≤ ρ) (hρ : ρ < rho0) (ha : ∀ n, 0 ≤ a n)
+    (hle : ∀ n, a n ≤ C * Real.exp 1 ^ n) :
+    Summable (fun n : ℕ => a n * ρ ^ n) := by
+  have hratio_nn : (0 : ℝ) ≤ Real.exp 1 * ρ := by positivity
+  have hgeom := summable_geometric_of_lt_one hratio_nn (geom_ratio_lt_one ρ hρ)
+  refine Summable.of_nonneg_of_le (fun n => mul_nonneg (ha n) (pow_nonneg hρ0 n))
+    (fun n => ?_) (hgeom.mul_left C)
+  calc a n * ρ ^ n ≤ C * Real.exp 1 ^ n * ρ ^ n :=
+        mul_le_mul_of_nonneg_right (hle n) (pow_nonneg hρ0 n)
+    _ = C * (Real.exp 1 * ρ) ^ n := by rw [mul_pow, mul_assoc]
+
 /-- N5a: `(n+1) * c(n) * ρ^n` is summable for `ρ < ρ₀`. -/
 private lemma summable_treeCoeff_a (ρ : ℝ) (hρ0 : 0 ≤ ρ)
     (hρ : ρ < rho0) :
     Summable
       (fun n : ℕ => (((n : ℝ) + 1) * treeCoeff n * ρ ^ n)) := by
-  have hratio_nn : (0 : ℝ) ≤ Real.exp 1 * ρ := by positivity
-  have hratio_lt := geom_ratio_lt_one ρ hρ
-  have hgeom := summable_geometric_of_lt_one hratio_nn hratio_lt
-  have hmaj := hgeom.mul_left (Real.exp 1)
-  refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_) hmaj
-  · have hc := treeCoeff_nonneg n
-    have h1 : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
-    have hpn : (0 : ℝ) ≤ ρ ^ n := pow_nonneg hρ0 n
-    exact mul_nonneg (mul_nonneg h1 hc) hpn
-  · have hc := treeCoeff_succ_mul_le n
-    have hpn : (0 : ℝ) ≤ ρ ^ n := pow_nonneg hρ0 n
-    have hle := mul_le_mul_of_nonneg_right hc hpn
-    have heq : (Real.exp 1) ^ (n + 1) * ρ ^ n
-        = Real.exp 1 * (Real.exp 1 * ρ) ^ n := by
-      rw [pow_succ', mul_pow]
-      ring
-    rw [heq] at hle
-    exact hle
+  refine summable_mul_pow_of_le_exp_pow (fun n => ((n : ℝ) + 1) * treeCoeff n)
+    (Real.exp 1) ρ hρ0 hρ (fun n => mul_nonneg (by positivity) (treeCoeff_nonneg n))
+    (fun n => ?_)
+  calc ((n : ℝ) + 1) * treeCoeff n ≤ Real.exp 1 ^ (n + 1) := treeCoeff_succ_mul_le n
+    _ = Real.exp 1 * Real.exp 1 ^ n := pow_succ' _ _
 
 /-- N5b: `(n+1) * c(n+1) * ρ^n` is summable for `ρ < ρ₀`. -/
 private lemma summable_treeCoeff_b (ρ : ℝ) (hρ0 : 0 ≤ ρ)
     (hρ : ρ < rho0) :
     Summable
       (fun n : ℕ => (((n : ℝ) + 1) * treeCoeff (n + 1) * ρ ^ n)) := by
-  have hratio_nn : (0 : ℝ) ≤ Real.exp 1 * ρ := by positivity
-  have hratio_lt := geom_ratio_lt_one ρ hρ
-  have hgeom := summable_geometric_of_lt_one hratio_nn hratio_lt
-  have hmaj := hgeom.mul_left ((Real.exp 1) ^ 2)
-  refine Summable.of_nonneg_of_le (fun n => ?_) (fun n => ?_) hmaj
-  · have hc := treeCoeff_nonneg (n + 1)
-    have h1 : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
-    have hpn : (0 : ℝ) ≤ ρ ^ n := pow_nonneg hρ0 n
-    exact mul_nonneg (mul_nonneg h1 hc) hpn
-  · have hc1 := treeCoeff_nonneg (n + 1)
-    have hstep : ((n : ℝ) + 1) * treeCoeff (n + 1)
-        ≤ (((((n + 1 : ℕ))) : ℝ) + 1) * treeCoeff (n + 1) := by
-      have hle : (n : ℝ) + 1 ≤ ((((n + 1 : ℕ))) : ℝ) + 1 := by
-        have hcast : ((((n + 1 : ℕ))) : ℝ) = (n : ℝ) + 1 := by
-          push_cast
-          ring
-        rw [hcast]
-        linarith
-      exact mul_le_mul_of_nonneg_right hle hc1
-    have hc2 := treeCoeff_succ_mul_le (n + 1)
-    have hpn : (0 : ℝ) ≤ ρ ^ n := pow_nonneg hρ0 n
-    have hle := mul_le_mul_of_nonneg_right (hstep.trans hc2) hpn
-    have heq : (Real.exp 1) ^ ((n + 1) + 1) * ρ ^ n
-        = (Real.exp 1) ^ 2 * (Real.exp 1 * ρ) ^ n := by
-      have hadd : (n + 1) + 1 = 2 + n := by omega
-      rw [hadd, pow_add, mul_pow]
-      ring
-    rw [heq] at hle
-    exact hle
+  refine summable_mul_pow_of_le_exp_pow
+    (fun n => ((n : ℝ) + 1) * treeCoeff (n + 1)) (Real.exp 1 ^ 2) ρ hρ0 hρ
+    (fun n => mul_nonneg (by positivity) (treeCoeff_nonneg (n + 1))) (fun n => ?_)
+  have hc1 := treeCoeff_nonneg (n + 1)
+  have hstep : ((n : ℝ) + 1) * treeCoeff (n + 1)
+      ≤ (((((n + 1 : ℕ))) : ℝ) + 1) * treeCoeff (n + 1) := by
+    have hle : (n : ℝ) + 1 ≤ ((((n + 1 : ℕ))) : ℝ) + 1 := by
+      have hcast : ((((n + 1 : ℕ))) : ℝ) = (n : ℝ) + 1 := by
+        push_cast
+        ring
+      rw [hcast]
+      linarith
+    exact mul_le_mul_of_nonneg_right hle hc1
+  calc ((n : ℝ) + 1) * treeCoeff (n + 1) ≤ Real.exp 1 ^ ((n + 1) + 1) :=
+        hstep.trans (treeCoeff_succ_mul_le (n + 1))
+    _ = Real.exp 1 ^ 2 * Real.exp 1 ^ n := by ring
+
+/-- If `0 ≤ a n ≤ b n` for all `n` and `b n * ρ^n` is summable, then
+`‖a n * r^n‖` is summable for every `r` with `|r| ≤ ρ`. -/
+private lemma summable_norm_mul_pow_of_le (a b : ℕ → ℝ) (ρ r : ℝ)
+    (ha : ∀ n, 0 ≤ a n) (hab : ∀ n, a n ≤ b n)
+    (hb : Summable (fun n : ℕ => b n * ρ ^ n)) (hr : |r| ≤ ρ) :
+    Summable (fun n : ℕ => ‖a n * r ^ n‖) := by
+  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hb
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha n), abs_pow]
+  exact mul_le_mul (hab n) (pow_le_pow_left₀ (abs_nonneg r) hr n)
+    (pow_nonneg (abs_nonneg r) n) ((ha n).trans (hab n))
 
 /-- N5 norm bound for the `E`-family. -/
 private lemma summable_norm_tree_a (ρ r : ℝ) (hρ0 : 0 ≤ ρ)
     (hρ : ρ < rho0) (hr : |r| ≤ ρ) :
     Summable
-      (fun n : ℕ => ‖(((n : ℝ) + 1) * treeCoeff n * r ^ n)‖) := by
-  have hA := summable_treeCoeff_a ρ hρ0 hρ
-  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-    (fun n => ?_) hA
-  have hc := treeCoeff_nonneg n
-  have h1 : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
-  have hnonneg : (0 : ℝ) ≤ ((n : ℝ) + 1) * treeCoeff n :=
-    mul_nonneg h1 hc
-  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg h1,
-    abs_of_nonneg hc, abs_pow]
-  exact mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (abs_nonneg r) hr n) hnonneg
+      (fun n : ℕ => ‖(((n : ℝ) + 1) * treeCoeff n * r ^ n)‖) :=
+  summable_norm_mul_pow_of_le (fun n => ((n : ℝ) + 1) * treeCoeff n)
+    (fun n => ((n : ℝ) + 1) * treeCoeff n) ρ r
+    (fun n => mul_nonneg (by positivity) (treeCoeff_nonneg n)) (fun n => le_rfl)
+    (summable_treeCoeff_a ρ hρ0 hρ) hr
 
 /-- N5 norm bound for the `D`-family. -/
 private lemma summable_norm_tree_b (ρ r : ℝ) (hρ0 : 0 ≤ ρ)
     (hρ : ρ < rho0) (hr : |r| ≤ ρ) :
     Summable
-      (fun n : ℕ => ‖(((n : ℝ) + 1) * treeCoeff (n + 1) * r ^ n)‖) := by
-  have hB := summable_treeCoeff_b ρ hρ0 hρ
-  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-    (fun n => ?_) hB
-  have hc := treeCoeff_nonneg (n + 1)
-  have h1 : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
-  have hnonneg : (0 : ℝ) ≤ ((n : ℝ) + 1) * treeCoeff (n + 1) :=
-    mul_nonneg h1 hc
-  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg h1,
-    abs_of_nonneg hc, abs_pow]
-  exact mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (abs_nonneg r) hr n) hnonneg
+      (fun n : ℕ => ‖(((n : ℝ) + 1) * treeCoeff (n + 1) * r ^ n)‖) :=
+  summable_norm_mul_pow_of_le (fun n => ((n : ℝ) + 1) * treeCoeff (n + 1))
+    (fun n => ((n : ℝ) + 1) * treeCoeff (n + 1)) ρ r
+    (fun n => mul_nonneg (by positivity) (treeCoeff_nonneg (n + 1))) (fun n => le_rfl)
+    (summable_treeCoeff_b ρ hρ0 hρ) hr
 
 /-- N5 norm bound for the `S`-family. -/
 private lemma summable_norm_tree_c (ρ r : ℝ) (hρ0 : 0 ≤ ρ)
     (hρ : ρ < rho0) (hr : |r| ≤ ρ) :
-    Summable (fun n : ℕ => ‖treeCoeff n * r ^ n‖) := by
-  have hA := summable_treeCoeff_a ρ hρ0 hρ
-  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-    (fun n => ?_) hA
-  have hc := treeCoeff_nonneg n
-  have hle1 := treeCoeff_le_succ_mul n
-  have hrr : |r| ^ n ≤ ρ ^ n :=
-    pow_le_pow_left₀ (abs_nonneg r) hr n
-  have hpow_nn : (0 : ℝ) ≤ |r| ^ n := by positivity
-  have hE_nn : (0 : ℝ) ≤ ((n : ℝ) + 1) * treeCoeff n := by
-    have h1 : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
-    exact mul_nonneg h1 hc
-  have hmul := mul_le_mul hle1 hrr hpow_nn hE_nn
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hc, abs_pow]
-  calc treeCoeff n * |r| ^ n
-      ≤ (((n : ℝ) + 1) * treeCoeff n) * ρ ^ n := hmul
-    _ = ((n : ℝ) + 1) * treeCoeff n * ρ ^ n := by ring
+    Summable (fun n : ℕ => ‖treeCoeff n * r ^ n‖) :=
+  summable_norm_mul_pow_of_le treeCoeff (fun n => ((n : ℝ) + 1) * treeCoeff n) ρ r
+    treeCoeff_nonneg treeCoeff_le_succ_mul (summable_treeCoeff_a ρ hρ0 hρ) hr
 
 /-- N5 norm bound for `n * c(n) * r^n`. -/
 private lemma summable_norm_tree_F (ρ r : ℝ) (hρ0 : 0 ≤ ρ)
     (hρ : ρ < rho0) (hr : |r| ≤ ρ) :
     Summable (fun n : ℕ => ‖((n : ℝ) * treeCoeff n * r ^ n)‖) := by
-  have hA := summable_treeCoeff_a ρ hρ0 hρ
-  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-    (fun n => ?_) hA
-  have hc := treeCoeff_nonneg n
-  have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-  have hle1 : (n : ℝ) * treeCoeff n
-      ≤ ((n : ℝ) + 1) * treeCoeff n := by
-    have hle : (n : ℝ) ≤ (n : ℝ) + 1 := by linarith
-    exact mul_le_mul_of_nonneg_right hle hc
-  have hrr : |r| ^ n ≤ ρ ^ n :=
-    pow_le_pow_left₀ (abs_nonneg r) hr n
-  have hpow_nn : (0 : ℝ) ≤ |r| ^ n := by positivity
-  have hE_nn : (0 : ℝ) ≤ ((n : ℝ) + 1) * treeCoeff n := by
-    have h1 : (0 : ℝ) ≤ (n : ℝ) + 1 := by positivity
-    exact mul_nonneg h1 hc
-  have hmul := mul_le_mul hle1 hrr hpow_nn hE_nn
-  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg hn,
-    abs_of_nonneg hc, abs_pow]
-  calc (n : ℝ) * treeCoeff n * |r| ^ n
-      ≤ (((n : ℝ) + 1) * treeCoeff n) * ρ ^ n := hmul
-    _ = ((n : ℝ) + 1) * treeCoeff n * ρ ^ n := by ring
+  refine summable_norm_mul_pow_of_le (fun n => (n : ℝ) * treeCoeff n)
+    (fun n => ((n : ℝ) + 1) * treeCoeff n) ρ r
+    (fun n => mul_nonneg (Nat.cast_nonneg n) (treeCoeff_nonneg n)) (fun n => ?_)
+    (summable_treeCoeff_a ρ hρ0 hρ) hr
+  have hle : (n : ℝ) ≤ (n : ℝ) + 1 := by linarith
+  exact mul_le_mul_of_nonneg_right hle (treeCoeff_nonneg n)
 
 /-- N5 last family: `n * c(n) * ρ^(n-1)` is summable. -/
 private lemma summable_tree_deriv_bound (ρ : ℝ) (hρ0 : 0 ≤ ρ)
@@ -671,21 +627,9 @@ private lemma hasDerivAt_treeSeries (y : ℝ) (hy : |y| < rho0) :
       (fun n z _ => (hasDerivAt_pow n z).const_mul (treeCoeff n))
       hbound h0mem h0sum hymem
   have hF : Summable
-      (fun n : ℕ => treeCoeff n * ((n : ℝ) * y ^ (n - 1))) := by
-    have hB := summable_tree_deriv_bound ρ hρ0 hρ
-    refine Summable.of_norm_bounded hB (fun n => ?_)
-    have hc := treeCoeff_nonneg n
-    have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-    have hyρ' : |y| ≤ ρ := le_of_lt hyρ
-    have hpow : |y| ^ (n - 1) ≤ ρ ^ (n - 1) :=
-      pow_le_pow_left₀ (abs_nonneg y) hyρ' (n - 1)
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg hc,
-      abs_of_nonneg hn, abs_pow]
-    calc treeCoeff n * ((n : ℝ) * |y| ^ (n - 1))
-        ≤ treeCoeff n * ((n : ℝ) * ρ ^ (n - 1)) :=
-          mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left hpow hn) hc
-      _ = (n : ℝ) * treeCoeff n * ρ ^ (n - 1) := by ring
+      (fun n : ℕ => treeCoeff n * ((n : ℝ) * y ^ (n - 1))) :=
+    Summable.of_norm_bounded (summable_tree_deriv_bound ρ hρ0 hρ)
+      (fun n => hbound n y hymem)
   have hdecomp := hF.tsum_eq_zero_add
   have hFm : ∀ m : ℕ, treeCoeff (m + 1)
         * (((((m + 1 : ℕ))) : ℝ) * y ^ ((m + 1) - 1))
