@@ -15,7 +15,7 @@ public import MathlibExt.Algebra.Category.CommAlgCat.FramedSquareZeroExtension.P
 /-!
 # Framed maps into a base pullback
 
-An actual extension map over `f : S′ → S` pairs its extending-algebra map
+An actual extension map over $f : S' \to S$ pairs its extending-algebra map
 with its projection to S′. The compatible-pair lift maps it into the literal
 fiber E×_S S′. The first-coordinate kernel framing proves that the lift is
 relative over its restricted coefficient map.
