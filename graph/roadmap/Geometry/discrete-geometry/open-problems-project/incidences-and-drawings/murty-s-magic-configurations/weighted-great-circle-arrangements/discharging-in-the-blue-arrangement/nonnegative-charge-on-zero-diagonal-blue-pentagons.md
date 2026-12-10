@@ -19,7 +19,7 @@ Let $f$ be a blue pentagon with no red diagonal, so $\operatorname{ch}_1(f)=2$. 
 
 ## Informally uses
 
-- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), which supplies the one-neighbour hypothesis.
+- [A blue triangle borders at most one bad two-diagonal quadrangle](../blue-triangle-has-at-most-one-bad-neighbour.md), which supplies the one-neighbour hypothesis.
 
 ## Remarks
 

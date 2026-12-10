@@ -28,3 +28,6 @@ Point–line duality on the sphere turns a planar point set into an arrangement 
 - [Four blue circles give the dual of the failed Fano configuration](failed-fano-four-blue-circles.md)
 - [Discharging in the blue arrangement](discharging-in-the-blue-arrangement/README.md)
 - [Triangles in arrangements of projective lines](triangles-in-arrangements-of-projective-lines/README.md)
+- [The common red diagonal of two bad neighbours meets the third side circle](red-diagonal-through-two-bad-quadrangles.md)
+- [Two bad quadrangle neighbours of a triangle leave only four blue circles](four-blue-circles-from-two-bad-neighbours.md)
+- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangle-has-at-most-one-bad-neighbour.md)
