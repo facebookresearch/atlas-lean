@@ -32035,6 +32035,7 @@
   "Domains/Biology/Neuroscience/NestedSubclassAccuracy": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "Domains/Biology/Neuroscience/TimeVaryingDynamicNetworkSpectral": {"to": "Biology/mathematical-neuroscience", "title": "Time-varying dynamic network model"},
   "Domains/Biology/Neuroscience/TsodyksMarkram": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
+  "Domains/Biology/Neuroscience/WordSurprisal": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "Domains/Biology/Omics/ConjugatePoissonGamma": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "Domains/Biology/Omics/IntronJaccardOutlierModel": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Aberrant splicing detection"},
   "Domains/Biology/Omics/ObservedPrevalencePooling": {"to": "Biology/microbiology", "title": "Microbial genomics: observing another sample", "folder": "microbial-genomics"},
