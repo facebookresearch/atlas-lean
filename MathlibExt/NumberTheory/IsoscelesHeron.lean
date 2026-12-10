@@ -68,7 +68,8 @@ public theorem isosceles_heron_iff {a b K : ℕ} (hb : 0 < b) (hK : 0 < K) :
 /-- **No equilateral Heron triangle.** Equal positive integer sides cannot have integer area.
 
 Source: J. Fricke, *On Heron Simplices and Integer Embedding*, §1.1, Proposition 1.1, p. 1,
-[arXiv:math/0112239v1](https://arxiv.org/abs/math/0112239v1); the nonexistence of equilateral Heron triangles is derived here, since three would be a rational square. -/
+[arXiv:math/0112239v1](https://arxiv.org/abs/math/0112239v1); the nonexistence of equilateral
+Heron triangles is derived here. -/
 public theorem not_equilateral_heron (a K : ℕ) (ha : 0 < a) : 16 * K ^ 2 ≠ 3 * a ^ 4 := by
   intro he
   have H : (16 : ℚ) * K ^ 2 = 3 * (a : ℚ) ^ 4 := by exact_mod_cast he
