@@ -6,8 +6,7 @@ $\operatorname{range} T = \{Tv : v \in V\}$ is finite-dimensional, and
 
 $$\dim V = \dim \operatorname{null} T + \dim \operatorname{range} T,$$
 
-where $\operatorname{null} T = \{v \in V : Tv = 0\}$ is the null space of $T$, a subspace of $V$ and therefore
-finite-dimensional.
+where $\operatorname{null} T = \{v \in V : Tv = 0\}$ is the null space of $T$, a subspace of $V$.
 
 ## Proof
 
@@ -20,21 +19,6 @@ They are linearly independent: if $c_1 Tv_1 + \dots + c_n Tv_n = 0$, then $c_1 v
 $\operatorname{null} T$, so it is a linear combination of $u_1, \dots, u_m$, and the linear independence of the basis of
 $V$ forces every $c_j$ to be $0$. Hence $Tv_1, \dots, Tv_n$ is a basis of $\operatorname{range} T$, and
 $\dim \operatorname{range} T = n = \dim V - m$.
-
-## Depends on
-
-- [Dimension of a finite-dimensional vector space](../../../bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
-- [Finite-dimensional vector space](../../../bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Every subspace of a finite-dimensional space is finite-dimensional](../../../bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional-submodule.md)
-
-## Proof depends on
-
-- [Every vector space has a basis](../../../bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
-- [Extending a linearly independent set within a larger set](../../../bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md)
-- [A linearly independent family is no larger than a finite spanning set](../../../bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md)
-- [Nonzero commutative rings have the strong rank condition](../../../bases-and-dimension/bases-and-coordinates/dimension/comm-ring-strong-rank-condition.md)
-- [Basis of a vector space](../../../bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
-- [Linearly independent family](../../../bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 
 ## Sources
 
