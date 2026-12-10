@@ -104,7 +104,7 @@ def TerminalUnique {α : Type*} (sentinel : α) (rows : List (List α)) : Prop :
 def IsNodeInterval {α : Type*} (rows : List (List α)) (v : List α)
     (i j : ℕ) : Prop :=
   i < j ∧ j ≤ rows.length ∧ ∀ r : Fin rows.length,
-    shorter rows[r].dropLast v.length = v ↔ i ≤ r.val ∧ r.val < j
+    shorter (rows.get r).dropLast v.length = v ↔ i ≤ r.val ∧ r.val < j
 
 /-- Variable-order navigation in a padded BOSS de Bruijn matrix reduces to maximum-order
 navigation and suffix truncation. All orders share maximal intervals of the same rows, and
