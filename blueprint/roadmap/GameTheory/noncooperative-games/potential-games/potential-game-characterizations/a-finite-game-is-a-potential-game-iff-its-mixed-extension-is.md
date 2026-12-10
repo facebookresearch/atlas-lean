@@ -6,12 +6,6 @@ Let $G$ be a finite game and $w$ a weight vector with all $w_i > 0$. Then $G$ ad
 
 Expected costs and $\bar\Phi$ are both affine in each player's mixed strategy, so the potential identity for pure deviations extends by linearity. Restricting a potential of the mixed extension to pure profiles gives the converse.
 
-## Depends on
-
-- [Weighted potential](../is-weighted-potential.md)
-- [Exact potential](../is-exact-potential.md)
-- [Mixed Nash equilibrium](../../nash-s-theorem/is-mixed-nash.md)
-
 ## Sources
 
-- Dov Monderer and Lloyd S. Shapley, "Potential Games", Games and Economic Behavior, 1996.
+- Dov Monderer and Lloyd S. Shapley, "Potential Games", Games and Economic Behavior 14 (1996), 124–143.
