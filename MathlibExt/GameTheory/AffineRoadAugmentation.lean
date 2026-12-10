@@ -123,10 +123,11 @@ theorem cost_extend (f : P → ℝ) : H.cost (extend φ.path f 0) = G.cost f := 
     rw [φ.edge.injective.extend_apply, φ.latency_edge]
 
 include φ in
-/-- **Adding roads raises equilibrium latency by at most a factor of $4/3$.** Suppose the
-augmented network has latencies $a_e x+b_e$ with $a_e,b_e\ge 0$. For the same demand vector,
-the total latency of a feasible Wardrop flow in the augmented network is at most $4/3$ times
-the total latency of any feasible old flow, in particular any old equilibrium.
+/-- **Adding roads raises equilibrium latency by at most a factor of $4/3$.** Let both networks
+have finitely many roads and paths, with a finite set of commodities, and suppose the augmented
+network has latencies $a_e x+b_e$ with $a_e,b_e\ge 0$. For the same demand vector, the total
+latency of a feasible Wardrop flow in the augmented network is at most $4/3$ times the total
+latency of any feasible old flow, in particular any old equilibrium.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §8.1.2, Cor. 8.1.10, p. 153. The source compares
