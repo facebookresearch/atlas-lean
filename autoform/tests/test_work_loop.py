@@ -100,15 +100,15 @@ def profile_text(**tables: str) -> str:
 @posix_only
 def test_the_base_commit_s_profile_wins_over_the_defaults_and_an_explicit_one_wins_over_both(tmp_path):
     git(tmp_path, "init", "-q", "-b", "main")
-    (tmp_path / ".autoform").mkdir()
-    (tmp_path / ".autoform" / "work.toml").write_text(profile_text(tasks='phases = ["statement"]',
-                                                                   agent='instructions = "worker.md"'))
-    (tmp_path / ".autoform" / "worker.md").write_text("Committed.\n")
+    worker = tmp_path / ".agents" / "worker"
+    worker.mkdir(parents=True)
+    (worker / "work.toml").write_text(profile_text(tasks='phases = ["statement"]', agent='instructions = "worker.md"'))
+    (worker / "worker.md").write_text("Committed.\n")
     git(tmp_path, "add", "-A")
     git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "a")
     # The working tree is not the base: what an agent or a pull request changed there is never read.
-    (tmp_path / ".autoform" / "work.toml").write_text(profile_text(tasks='command = ["evil"]'))
-    (tmp_path / ".autoform" / "worker.md").write_text("Edited.\n")
+    (worker / "work.toml").write_text(profile_text(tasks='command = ["evil"]'))
+    (worker / "worker.md").write_text("Edited.\n")
     profile = load_profile(tmp_path, base="HEAD")
     assert profile.phases == ("statement",) and profile.task_command is None and profile.instructions == "Committed.\n"
     assert load_profile(tmp_path) == Profile()  # no base commit and no --profile: the defaults

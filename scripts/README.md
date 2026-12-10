@@ -61,7 +61,7 @@ diagnostics workflow; and `check_public_references.py`, the advisory Public refe
 - `extract_v2_lean_dependencies.py`, with `dump_v2_dependencies.lean`, extracts the Lean facts the wiki is built from.
 - `check_mathgraph_map.py` checks the map of the pages imported from mathgraph
   ([The map](../docs/graph/maintaining.md#the-map)).
-- `next_task.py` is the task picker, AutoformBot's too (`.autoform/work.toml`).
+- `next_task.py` is the task picker, AutoformBot's too (`.agents/worker/work.toml`).
 - `graph_folder.py` decides the wiki's folder, `graph/` or, before the move, `blueprint/`, of a commit (`at`, and
   `laid_out` to read one commit in another's folder) or of a checkout (`checkout`, and `consistent`, which also holds it
   to the checkout's commit); a tree with both folders, neither roadmap or an empty one is a `FolderError`, never a

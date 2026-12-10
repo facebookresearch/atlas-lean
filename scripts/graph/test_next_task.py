@@ -2035,11 +2035,11 @@ class Allocation(unittest.TestCase):
 
 
 class WorkerProfile(unittest.TestCase):
-    """AutoformBot's worker loop (.autoform/work.toml) is assigned proofs only, so it must not take the default
+    """AutoformBot's worker loop (.agents/worker/work.toml) is assigned proofs only, so it must not take the default
     allocation, whose next can hold graph rows the worker cannot map."""
 
     def test_the_worker_profile_asks_the_picker_for_proofs_only(self) -> None:
-        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".autoform" / "work.toml").read_text())
+        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".agents" / "worker" / "work.toml").read_text())
         tasks = profile["tasks"]
         self.assertEqual(tasks["phases"], ["proof"])
         self.assertEqual(tasks["tasks_option"], "--tasks")

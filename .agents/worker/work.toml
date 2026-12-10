@@ -1,5 +1,5 @@
 # ATLAS's profile for AutoformBot's worker loop, which scripts/worker runs
-# (autoform-work-profile/v1, documented in AutoformBot's autoform_cli/reference/work-loop.md).
+# (autoform-work-profile/v1, documented in autoform/autoform_cli/reference/work-loop.md).
 schema = "autoform-work-profile/v1"
 
 [tasks]

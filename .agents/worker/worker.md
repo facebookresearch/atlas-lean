@@ -1,9 +1,9 @@
 # ATLAS instructions for the worker's agents
 
 `scripts/worker` runs AutoformBot's worker loop on ATLAS with this file and
-`.autoform/work.toml`. The worker itself carries out the lifecycle steps of
-[atlas-solve-issue](../.agents/skills/atlas-solve-issue/SKILL.md) and
-[atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md): it picks a task
+`work.toml` beside it. The worker itself carries out the lifecycle steps of
+[atlas-solve-issue](../skills/atlas-solve-issue/SKILL.md) and
+[atlas-review-pr](../skills/atlas-review-pr/SKILL.md): it picks a task
 and claims it with a draft pull request, claims reviews, follows each pull
 request, posts the replies and verdicts you write, and runs
 `scripts/landing/preflight.py` read-only, asking a maintainer to queue an
@@ -12,14 +12,14 @@ claim, comment on, review, queue or close a pull request yourself. Run
 `autoform` as it is on your `PATH`, the worker's pinned environment, never
 through `uv run --project`, which would resolve AutoformBot's dependencies again.
 
-Read [atlas-security](../.agents/skills/atlas-security/SKILL.md) first. The
-rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIBUTING.md),
-[docs/contributing/working.md](../docs/contributing/working.md),
-[docs/contributing/graph-in-pull-requests.md](../docs/contributing/graph-in-pull-requests.md),
-[docs/contributing/reviewing.md](../docs/contributing/reviewing.md),
-[docs/graph/rules.md](../docs/graph/rules.md),
-[docs/graph/maintaining.md](../docs/graph/maintaining.md),
-[WantedExt/README.md](../WantedExt/README.md) and the skills in
+Read [atlas-security](../skills/atlas-security/SKILL.md) first. The
+rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../../CONTRIBUTING.md),
+[docs/contributing/working.md](../../docs/contributing/working.md),
+[docs/contributing/graph-in-pull-requests.md](../../docs/contributing/graph-in-pull-requests.md),
+[docs/contributing/reviewing.md](../../docs/contributing/reviewing.md),
+[docs/graph/rules.md](../../docs/graph/rules.md),
+[docs/graph/maintaining.md](../../docs/graph/maintaining.md),
+[WantedExt/README.md](../../WantedExt/README.md) and the skills in
 `.agents/skills/`.
 
 ## Sources
@@ -33,17 +33,18 @@ When you write or review:
 
 ## Proving a ready task
 
-Do the work of atlas-solve-issue's step 3, "Work", and write the pull request
-description its step 4 asks for; the worker does the other steps. In
-particular, these rules apply:
-[Lean pull requests and graph pull requests](../docs/contributing/working.md#lean-pull-requests-and-graph-pull-requests),
-[Say how a pull request touches the graph](../docs/contributing/working.md#say-how-a-pull-request-touches-the-graph)
+Do the work of atlas-solve-issue's step 3, "Work", by its checklist for
+[a statement or proof task](../skills/atlas-solve-issue/SKILL.md#a-statement-or-proof-task),
+and write the pull request description its step 4 asks for; the worker does
+the other steps. In particular, these rules apply:
+[Lean pull requests and graph pull requests](../../docs/contributing/working.md#lean-pull-requests-and-graph-pull-requests),
+[Say how a pull request touches the graph](../../docs/contributing/working.md#say-how-a-pull-request-touches-the-graph)
 (the `Graph:` and `Place:` lines) and its details in
-[Lean and graph pull requests in detail](../docs/contributing/graph-in-pull-requests.md),
-[Copyright headers](../docs/contributing/code-style.md#copyright-headers),
-[Library roles](../docs/contributing/reviewing.md#library-roles),
-[Tests and repository integrity](../docs/contributing/reviewing.md#tests-and-repository-integrity)
-and atlas-merge-queue's [Declarations](../.agents/skills/atlas-merge-queue/SKILL.md#declarations).
+[Lean and graph pull requests in detail](../../docs/contributing/graph-in-pull-requests.md),
+[Copyright headers](../../docs/contributing/code-style.md#copyright-headers),
+[Library roles](../../docs/contributing/reviewing.md#library-roles),
+[Tests and repository integrity](../../docs/contributing/reviewing.md#tests-and-repository-integrity)
+and atlas-merge-queue's [Declarations](../skills/atlas-merge-queue/SKILL.md#declarations).
 
 Under the worker:
 

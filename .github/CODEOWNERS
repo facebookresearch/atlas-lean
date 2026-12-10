@@ -69,7 +69,7 @@
 # lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
 # instead of lakefile.toml), every script that main's required checks run,
 # AutoformBot in autoform/, which the checks, the site and the worker run, and
-# the guidance that steers agents and reviews, the worker's in .autoform/
+# the guidance that steers agents and reviews, the worker's in .agents/worker/
 # included. This section comes last, so that its owners apply to any of its
 # paths that a line above also matches.
 /.github/                                         @akiezun @VivienCabannes @CharlesArnal
@@ -85,7 +85,6 @@
 /.agents/                                         @akiezun @VivienCabannes @CharlesArnal
 /.claude/                                         @akiezun @VivienCabannes @CharlesArnal
 /.codex/                                          @akiezun @VivienCabannes @CharlesArnal
-/.autoform/                                       @akiezun @VivienCabannes @CharlesArnal
 /scripts/checks/audit_compiled_modules.py         @akiezun @VivienCabannes @CharlesArnal
 /scripts/checks/audit_rebuilt_modules.py          @akiezun @VivienCabannes @CharlesArnal
 /scripts/bump/                                    @akiezun @VivienCabannes @CharlesArnal
