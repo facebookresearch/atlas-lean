@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/GreenProblem1LargeSumFreeWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45690f6d3399e9f561e26a2994a8b03465098571ce996135e64f94a226bf5d8f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Import the original finite sum-free predicate from its new proved module. Also: Open the predicate from `MetaMathlibExt`, its new namespace; the statements' text is unchanged. Also: Keep the old name `IsSumFree` as a deprecated alias of `MetaMathlibExt.IsSumFree`, after the statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "0f9d296c83591ad0cc39800db8473af0d0cfd0b128f6f6ed8691c044f8bbe28d"}
-  ]
-}

@@ -20,8 +20,10 @@ public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicPrimeMul
 public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicPrimitiveDivisor
 public import MathlibExt.NumberTheory.PrimitiveDivisor
 public import MathlibExt.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicMemIcc
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesEqSubOneOfNotIsLargeZsigmondyPrime
 public import MathlibExt.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicPrimePowMul
 public import MathlibExt.NumberTheory.LargeZsigmondyPrimesPrimeDvdHomogenizedCyclotomicCases
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesPadicValIntHomogenizedCyclotomicOdd
 
 /-!
 # Large Zsigmondy primes
@@ -41,18 +43,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Large Zsigmondy prime.** Let $a$, $b$, $n$ and $p$ be natural numbers. Then $p$ is a large
-Zsigmondy prime for $(a, b, n)$ when $p$ is a primitive prime divisor of the term $a^n - b^n$ of
-the integer sequence $(a^m - b^m)_{m \ge 0}$, that is, $n \ge 1$, $p$ is prime, $p$ divides
-$a^n - b^n$ and $p$ divides no $a^m - b^m$ with $1 \le m < n$, and moreover $p^2$ divides
-$a^n - b^n$ or $p > n + 1$.
-
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Section 1
-(definition after Theorem 1). -/
-def IsLargeZsigmondyPrime (a b n p : ℕ) : Prop :=
-  IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n p ∧
-    ((p : ℤ) ^ 2 ∣ (a : ℤ) ^ n - (b : ℤ) ^ n ∨ n + 1 < p)
-
 /-- **$7$ is a large Zsigmondy prime for $(2, 1, 3)$.** The prime $7$ is a large Zsigmondy prime
 for $(a, b, n) = (2, 1, 3)$: it divides $2^3 - 1 = 7$, divides neither $2^1 - 1$ nor $2^2 - 1$,
 and $7 > 3 + 1$.
@@ -64,37 +54,6 @@ theorem isLargeZsigmondyPrime_two_one_three_seven : IsLargeZsigmondyPrime 2 1 3 
   intro s hs hs3
   interval_cases s <;> norm_num
 
-/-- **$p$-adic valuation of homogenized cyclotomic values at an odd prime.** Let $a > b$ be
-positive integers, let $p$ be an odd prime dividing neither $a$ nor $b$, and let $k$ be the least
-positive integer such that $p$ divides $a^k - b^k$. Write $v_p$ for the $p$-adic valuation and
-$\Phi_n(a, b)$ for the homogenized cyclotomic value. Then for every positive integer $n$:
-$v_p(\Phi_n(a, b)) = v_p(a^k - b^k)$ if $n = k$; $v_p(\Phi_n(a, b)) = 1$ if $n = p^\beta k$ for
-some $\beta \ge 1$; and $v_p(\Phi_n(a, b)) = 0$ otherwise.
-
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 3 (iv)
-(quoted from reference [6]). -/
-theorem_wanted padicValInt_homogenizedCyclotomic_odd {a b n p k : ℕ} (hb : 0 < b)
-    (hba : b < a) (hn : 0 < n) (hp : p.Prime) (hp2 : p ≠ 2) (hpa : ¬ p ∣ a) (hpb : ¬ p ∣ b)
-    (hk : 0 < k) (hpk : (p : ℤ) ∣ (a : ℤ) ^ k - (b : ℤ) ^ k)
-    (hkmin : ∀ m, 0 < m → m < k → ¬ (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) :
-    (n = k → padicValInt p (homogenizedCyclotomic n a b) =
-        padicValInt p ((a : ℤ) ^ k - (b : ℤ) ^ k)) ∧
-      ((∃ β, 1 ≤ β ∧ n = p ^ β * k) → padicValInt p (homogenizedCyclotomic n a b) = 1) ∧
-      (n ≠ k → (¬ ∃ β, 1 ≤ β ∧ n = p ^ β * k) →
-        padicValInt p (homogenizedCyclotomic n a b) = 0)
-
-
-/-- **A Zsigmondy prime $q$ that is not large satisfies $n = q - 1$.** Let $a > b$ be coprime
-positive integers and let $n \ge 2$. If $q$ is a primitive prime divisor of the term $a^n - b^n$
-of the integer sequence $(a^m - b^m)_{m \ge 0}$ and $q$ is not a large Zsigmondy prime for
-$(a, b, n)$, then $n = q - 1$.
-
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 6. -/
-theorem_wanted eq_sub_one_of_not_isLargeZsigmondyPrime {a b n q : ℕ} (hb : 0 < b)
-    (hba : b < a) (hcop : a.Coprime b) (hn : 2 ≤ n)
-    (hq : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
-    (hql : ¬ IsLargeZsigmondyPrime a b n q) :
-    n = q - 1
 
 /-- **A size criterion for a large Zsigmondy prime.** Let $a$ and $b$ be distinct coprime
 positive integers and let $n \ge 3$. If $(n + 1) q < \Phi_n(a, b)$ for every prime factor $q$ of
