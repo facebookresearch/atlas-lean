@@ -16,7 +16,9 @@ with $\ell$ the total length of $g$. The numbers $F_{j,k}$ form a lower-triangul
 
 ## Depends on
 
-- [F-matrix encoding and metrics on ranked tree shapes](../../ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/f-matrix-encoding-and-metrics-on-ranked-tree-shapes.md)
+- [Unique F-matrix encoding of ranked tree shapes](../../ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/unique-f-matrix-encoding-of-ranked-tree-shapes.md)
+- [Ranked tree shape F-matrix distances are metrics](../../ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/ranked-tree-shape-f-matrix-distances-are-metrics.md)
+- [Weighted ranked genealogy distances are metrics](../../ranked-labeled-histories-of-coalescent-trees/f-matrix-distances-between-ranked-tree-shapes/weighted-ranked-genealogy-distances-are-metrics.md)
 - [Marginal visible transition density under the SMC$'$](marginal-visible-transition-density-under-the-smc-prime.md)
 - [Probability of a ranked tree shape under the coalescent](../../ranked-labeled-histories-of-coalescent-trees/tajima-genealogies/probability-of-a-ranked-tree-shape.md)
 

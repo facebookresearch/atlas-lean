@@ -18,7 +18,9 @@ It coincides with the $r$-ary Huffman tree for uniform weights. For $r = 2$ this
 
 ## Depends on
 
-- [Labeled histories of at-most-r-furcating trees](labeled-histories-of-at-most-r-furcating-trees.md)
+- [Total labeled histories with at-most-r-furcation](total-labeled-histories-with-at-most-r-furcation.md)
+- [Number of labeled histories of a fixed topology](number-of-labeled-histories-of-a-fixed-topology.md)
+- [Total labeled histories with simultaneous events](total-labeled-histories-with-simultaneous-events.md)
 
 ## Related topics
 
