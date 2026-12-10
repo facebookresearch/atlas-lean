@@ -4,11 +4,7 @@ Let $M$ be a topological space with an atlas of charts, modelled by a model with
 
 ## Idea
 
-An integral curve is a path that follows the arrows of the vector field: at each moment its velocity is the arrow at its current position. In a chart this is the ordinary differential equation $\gamma'=v(\gamma)$, so integral curves are the manifold version of solutions of autonomous ODEs, and they are the trajectories of the flow of $v$.
-
-On $\mathbb{R}^2$ the rotation field $v(x,y)=(-y,x)$ has the integral curves $t\mapsto(r\cos(t+c),r\sin(t+c))$: circles, which are periodic, together with the constant curve at the origin. On $\mathbb{R}$ the field $v(x)=1+x^2$ has the integral curve $\gamma(t)=\tan t$ through $0$, which escapes to infinity at $t=\pm\pi/2$, so only a local integral curve exists there. This is why existence is first proved locally, and why a uniform lower bound on the existence time is what turns local curves into global ones. Uniqueness uses the Hausdorff property: on the line with two origins, a curve can switch branches at the doubled point.
-
-The statements below give the three definitions, local existence for a $C^1$ field at an interior point, uniqueness of global integral curves, global existence from a uniform existence time, the dichotomy that a global integral curve is either periodic or injective, and the maximality of the maximal integral curve through a point.
+Imagine an arrow at each point. The equation prescribes the velocity of the curve, not just its direction: at each time the curve must follow the arrow at its current point. A local integral curve obeys this rule near a specified time; a global one obeys it for all time.
 
 ## Statements
 
@@ -21,6 +17,11 @@ The statements below give the three definitions, local existence for a $C^1$ fie
 - [A global integral curve is periodic or injective](integral-curve-periodic-or-injective.md) — the dichotomy for global integral curves.
 - [Maximality of the domain](subset-maximal-mintegral-curve-domain.md) — the times of an integral curve through $p$ on an open interval around $0$ lie in the maximal domain.
 - [Maximality of the curve](eq-on-maximal-mintegral-curve.md) — for a $C^1$ field on a Hausdorff manifold without boundary, such a curve agrees with the maximal integral curve.
+
+## In Mathlib
+
+- [Uniqueness near a time when two integral curves meet at an interior point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IntegralCurve/ExistUnique.lean#L133 "isMIntegralCurveAt_eventuallyEq_of_contMDiffAt")
+- [Uniqueness on an open interval when the first curve stays in the interior](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IntegralCurve/ExistUnique.lean#L190 "isMIntegralCurveOn_Ioo_eqOn_of_contMDiff")
 
 ## Sources
 

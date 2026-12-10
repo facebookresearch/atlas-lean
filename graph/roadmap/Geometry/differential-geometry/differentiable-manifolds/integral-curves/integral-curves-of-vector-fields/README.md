@@ -1,8 +1,11 @@
 # Integral curves of vector fields
 
-## The maximal domain and the maximal integral curve
+## Following a vector field
 
 - [Integral curve of a vector field](integral-curve-of-a-vector-field/README.md)
+- [Time shifts and rescalings of integral curves](time-changes/README.md)
+
+## The maximal domain and the maximal integral curve
 - [Maximal MIntegral Curve Domain](maximal-mintegral-curve-domain.md)
 - [Maximal MIntegral Curve](maximal-mintegral-curve.md)
 - [Mem maximal MIntegral Curve Domain](mem-maximal-mintegral-curve-domain.md)
