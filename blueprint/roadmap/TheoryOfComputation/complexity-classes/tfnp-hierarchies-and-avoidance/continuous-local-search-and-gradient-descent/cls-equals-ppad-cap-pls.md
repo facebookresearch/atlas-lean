@@ -10,7 +10,9 @@ GENERAL-CONTINUOUS-LOCALOPT on $[0,1]^2$ is $\mathsf{PPAD}\cap\mathsf{PLS}$-hard
 
 - [CONTINUOUS-LOCALOPT, GENERAL-CONTINUOUS-LOCALOPT and the class CLS of Daskalakis–Papadimitriou](continuous-localopt-and-cls.md)
 - [Well-behaved arithmetic circuits and Lipschitz violation witnesses for continuous total search problems](well-behaved-arithmetic-circuits.md)
-- [The class PLS of polynomial local search problems](../../total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS](../../total-search-problems/the-class-pls.md)
+- [PLS is contained in TFNP](../../total-search-problems/pls-is-contained-in-tfnp.md)
+- [PLS-reductions between local search problems](../../total-search-problems/pls-reductions-between-local-search-problems.md)
 
 ## Proof depends on
 

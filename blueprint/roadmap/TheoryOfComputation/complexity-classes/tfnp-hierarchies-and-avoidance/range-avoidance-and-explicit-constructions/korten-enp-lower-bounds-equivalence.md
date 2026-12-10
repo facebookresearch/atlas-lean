@@ -15,7 +15,9 @@ A $\mathrm{P}^{\mathrm{NP}}$ construction of hard truth tables on input $1^{2^n}
 
 - [Polynomial time with an oracle](../../time-and-space-complexity-classes/pwith-oracle.md)
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
-- [The total function class TFΣ2P and the explicit-construction class APEPP](tfsigma2p-and-apepp.md)
+- [The total function class TFΣ2P](the-total-function-class-tf-2p.md)
+- [The explicit-construction class APEPP](the-explicit-construction-class-apepp.md)
+- [The search problem Avoid lies in TFΣ2P](the-search-problem-avoid-lies-in-tf-2p.md)
 
 ## Proof depends on
 

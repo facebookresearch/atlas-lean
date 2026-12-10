@@ -17,7 +17,9 @@ or a violation: $x,y$ with $|p(x)-p(y)|>L\|x-y\|$, or $x,y$ with $\|g(x)-g(y)\|>
 - [Well-behaved arithmetic circuits and Lipschitz violation witnesses for continuous total search problems](well-behaved-arithmetic-circuits.md)
 - [The class TFNP](../../total-search-problems/tfnp.md)
 - [Search reductions](../../total-search-problems/search-red.md)
-- [The class PLS of polynomial local search problems](../../total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS](../../total-search-problems/the-class-pls.md)
+- [PLS is contained in TFNP](../../total-search-problems/pls-is-contained-in-tfnp.md)
+- [PLS-reductions between local search problems](../../total-search-problems/pls-reductions-between-local-search-problems.md)
 
 ## Sources
 

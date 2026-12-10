@@ -8,7 +8,11 @@ BLICHFELDT in PPP: reduce each $s\in S$ modulo the fundamental parallelepiped $B
 
 ## Depends on
 
-- [BLICHFELDT and constrained SIS: lattice-flavoured pigeonhole search problems](blichfeldt-and-constrained-sis.md)
+- [Blichfeldt's theorem](blichfeldt-s-theorem.md)
+- [The BLICHFELDT search problem](the-blichfeldt-search-problem.md)
+- [Binary invertible matrix](binary-invertible-matrix.md)
+- [Back-substitution for binary invertible matrices](back-substitution-for-binary-invertible-matrices.md)
+- [The constrained SIS (cSIS) search problem](the-constrained-sis-csis-search-problem.md)
 
 ## Sources
 

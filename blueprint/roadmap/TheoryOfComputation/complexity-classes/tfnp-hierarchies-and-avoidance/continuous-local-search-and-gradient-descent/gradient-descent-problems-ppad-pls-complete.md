@@ -11,7 +11,9 @@ Domain- and promise-preserving reductions connect the three gradient problems in
 - [GD-LOCAL-SEARCH and GD-FIXPOINT: termination points of projected gradient descent with fixed step size](gd-local-search-and-gd-fixpoint.md)
 - [CONTINUOUS-LOCALOPT, GENERAL-CONTINUOUS-LOCALOPT and the class CLS of Daskalakis–Papadimitriou](continuous-localopt-and-cls.md)
 - [The KKT search problem for smooth objectives on bounded polytopes with Taylor-violation witnesses](kkt-search-problem.md)
-- [The class PLS of polynomial local search problems](../../total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS](../../total-search-problems/the-class-pls.md)
+- [PLS is contained in TFNP](../../total-search-problems/pls-is-contained-in-tfnp.md)
+- [PLS-reductions between local search problems](../../total-search-problems/pls-reductions-between-local-search-problems.md)
 
 ## Proof depends on
 

@@ -9,7 +9,9 @@ The local-search instance takes the potential as cost and the best improving mov
 ## Depends on
 
 - [Congestion game](../../potential-games/congestion-game.md)
-- [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls.md)
+- [PLS is contained in TFNP](../../../../TheoryOfComputation/complexity-classes/total-search-problems/pls-is-contained-in-tfnp.md)
+- [PLS-reductions between local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/pls-reductions-between-local-search-problems.md)
 - [Explicit encoding and size of finite games](../../explicit-encoding-and-size-of-finite-games.md)
 
 ## Proof depends on
