@@ -39,13 +39,11 @@ a finite initial configuration, and the designated right index. All right indice
 read modulo the alphabet size, and parameter indices modulo the command arity. -/
 abbrev SafetyInput := ℕ × List CommandDescription × ConfigurationDescription × ℕ
 
-theorem neZero_succ (n : ℕ) : NeZero (n + 1) :=
-  ⟨Nat.succ_ne_zero n⟩
-
 -- `Fin.ofNat (n + 1) x`, the residue of `x` modulo `n + 1`, with its `NeZero` instance given
--- by the named lemma `neZero_succ`, so that no definition below abstracts an auxiliary proof.
+-- explicitly by the core instance `Nat.instNeZeroSucc`, so that no definition below abstracts
+-- an auxiliary proof.
 def ofNatSucc (n x : ℕ) : Fin (n + 1) :=
-  @Fin.ofNat (n + 1) (neZero_succ n) x
+  @Fin.ofNat (n + 1) (@Nat.instNeZeroSucc n) x
 
 theorem ConfigurationDescription.objects_finite (d : ConfigurationDescription) :
     {o | o ∈ d.2.1}.Finite :=
