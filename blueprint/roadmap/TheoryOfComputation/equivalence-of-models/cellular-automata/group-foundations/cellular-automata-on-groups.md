@@ -25,12 +25,14 @@ the neighborhood of the [cellular automata on $\mathbb{Z}^d$](../cellular-automa
 $x(\vec v + \vec x_i)$. Whether a cellular automaton has a least memory set is the subject of
 [the minimal memory set on the full shift](minimal-memory-set-on-the-full-shift.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Subshifts over monoids and groups](subshifts-on-groups.md)
 - [Finite patterns and cylinders](finite-patterns-and-cylinders.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the definitions listed above; the argument is given on this page.
 

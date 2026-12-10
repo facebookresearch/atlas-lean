@@ -2605,6 +2605,7 @@
   "WantedExt/TheoryOfComputation/BusyBeaverComputabilityWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/BusyBeaverSequentialCompositionWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/context-sensitive-languages", "title": "From context-sensitive grammars to linear bounded automata"},
+  "WantedExt/TheoryOfComputation/CellularAutomatonOnSubshiftsWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/CellularAutomatonWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/CheckingStackCountersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
