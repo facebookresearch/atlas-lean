@@ -31,8 +31,7 @@ The proof uses that taking the radical of an ideal commutes with localization (A
 The contraction assertion in the disjoint case is
 [IsLocalization.under_map_of_isPrimary_disjoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/Ideal.lean#L126 "IsLocalization.under_map_of_isPrimary_disjoint"). For a localization of a
 commutative semiring with identity it assumes the submonoid is disjoint from the primary
-ideal itself. This is equivalent to avoiding its radical, since the submonoid is closed under
-powers. The assertion identifies the contraction; it does not state both localization cases.
+ideal itself. The assertion identifies the contraction; it does not state both localization cases.
 
 ## Sources
 

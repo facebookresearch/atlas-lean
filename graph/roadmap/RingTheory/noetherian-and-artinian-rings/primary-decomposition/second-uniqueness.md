@@ -8,9 +8,6 @@ $$
 Q_i=\lambda^{-1}(IA_P).
 $$
 
-Thus the $P$-primary component for such a prime is independent of the chosen minimal
-decomposition.
-
 ## Remarks
 
 Mathlib's [Submodule.IsMinimalPrimaryDecomposition.comap_localized₀_eq_iInf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Lasker.lean#L197 "Submodule.IsMinimalPrimaryDecomposition.comap_localized₀_eq_iInf") treats a submodule $N$ of a module $M$ over a commutative ring
@@ -19,8 +16,6 @@ associated primes of $N$ closed downwards among those primes, and a subset of th
 whose colons $(Q:M)=\{r:rM\subseteq Q\}$, after taking radicals, give exactly the selected primes.
 Inverting the elements outside their union and contracting the localized $N$ gives the
 intersection of the selected components. Neither the ring nor the module is assumed Noetherian.
-For $M=A$ and the singleton $\{P\}$ of the statement, minimality of $P$ makes it downward
-closed; the selected intersection is just $Q_i$.
 
 ## Sources
 
