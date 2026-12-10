@@ -18,7 +18,8 @@ Under these hypotheses $G_{j,r_j}(S)$ contains no subgraph isomorphic to $H$.
 
 ## Sources
 
-- [ATLAS: Pair-layer exclusion at the sampling radius](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L8369-L8391)
+- Claimed by OpenAI (unrefereed): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), version updated August 6, 2026, Chapter 10 ("Compactness and degeneracy conjectures for extremal numbers"), and its formal development in openai/ten-proofs at commit 94bc0feb, linked below.
+- Claimed statement: as adapted in this repository, [Pair-layer exclusion at the sampling radius](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L8369-L8391).
 - [Empirical error](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11562-L11564)
 - [Parent bit classes](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L12803-L12821)
 - [Coordinate weighting and averaging](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L13148-L13166)
