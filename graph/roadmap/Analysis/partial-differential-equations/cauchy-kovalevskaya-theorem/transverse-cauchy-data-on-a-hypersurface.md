@@ -1,6 +1,6 @@
 # Transverse Cauchy data on a hypersurface
 
-Let $k\ge 1$ and let $\Sigma\subset\mathbb R^n$ be a smooth hypersurface. Locally there are smooth coordinates $y=(y_1,\ldots,y_n)$, with smooth inverse, in which $\Sigma$ is given by $y_n=0$. Fix a smooth field $\nu:\Sigma\to\mathbb R^n$ transverse to $\Sigma$: $Dy_n(x)[\nu(x)]\ne0$ on this coordinate patch.
+Let $k\ge 1$ and let $\Sigma\subset\mathbb R^n$ be a smooth hypersurface: every point of $\Sigma$ has an open neighbourhood $W$ with smooth coordinates $y=(y_1,\ldots,y_n)$ on $W$, having a smooth inverse, such that $\Sigma\cap W=\{y_n=0\}$. Fix a smooth field $\nu:\Sigma\to\mathbb R^n$ transverse to $\Sigma$: $Dy_n(x)[\nu(x)]\ne0$ on this coordinate patch.
 
 For an unknown $u$ with values in $\mathbb R^m$, transverse Cauchy data through order $k-1$ prescribe smooth functions $g_0,\ldots,g_{k-1}:\Sigma\to\mathbb R^m$ by requiring, at each $x\in\Sigma$,
 
@@ -14,7 +14,6 @@ Here $D^j u$ is the $j$th differential in the ambient Euclidean space; all $j$ i
 ## Depends on
 
 - [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
-- [Charted Space](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/regular-level-sets/charted-space.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
