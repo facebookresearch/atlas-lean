@@ -27,7 +27,7 @@ posterior `pL`:
 
 namespace DomainsTest.Biology.Epidemiology.CoarsenedSignalMarkovPerfect
 
-open Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
+open WantedExt.Biology.CoarsenedSignalEquilibriumWanted
 
 -- The coarsened game with low-signal posterior `pL`.
 private noncomputable def game (pL : ℝ) : DichotomousGame :=

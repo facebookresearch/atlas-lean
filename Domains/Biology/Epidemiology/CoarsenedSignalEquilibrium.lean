@@ -25,7 +25,7 @@ profile is Markov perfect, `highOnlyProfile_isMarkovPerfect_iff`.
 
 @[expose] public section
 
-namespace Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
+namespace WantedExt.Biology.CoarsenedSignalEquilibriumWanted
 
 /-- Coarsened antibiotic-treatment game. Two physicians (`Fin 2`) each see one patient per
 period; the E-state counts remaining antibiotic doses. The continuous diagnostic signal has
@@ -126,4 +126,4 @@ E-state `0, …, M`. -/
 def IsMarkovPerfect (G : DichotomousGame) (M : ℕ) (σ : Fin 2 → ℕ → TreatRule) : Prop :=
   ∀ k : Fin (M + 1), (continuationGame G k.val).IsNash σ
 
-end Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
+end WantedExt.Biology.CoarsenedSignalEquilibriumWanted
