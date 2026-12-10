@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/CookLevin/Accept.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "591dfb7b39718b3eda83103c6bfd3093864a374dddb2c86606f653a96528220c", "rationale": "Header change: ATLAS keeps the upstream Apache 2.0 attribution block for Joshua Tan's millennium-cook-levin port after the Meta header and adds a `Copyright 2026 Joshua Tan.` line to it; the code matches formal-math at b800a1fae7cb, behind the pin. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #965). Also: proof refactor — share the clause-chain induction of the accept generator (quality pass); no statement or docstring changes.", "upstream_sha256": "4ec007254c7206258f7c95488312c712ceed873859812d9090c11f9cf7018026"}
+  ]
+}
