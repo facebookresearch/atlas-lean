@@ -14,12 +14,13 @@ fixations are:
 - for each copy $c$ that is the sole carrier of no subfunction, a null mutation of copy $c$, at rate $\mu_c$, which
   leads to the state with $c$ removed from every $S_j$.
 
-The fixation chain of the duplication–degeneration–complementation (DDC) model is a
-[finite-state Markov chain](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
-$X_0, X_1, \ldots$ on these states with $X_0$ the state with $S_j = \{1, 2\}$ for every $j$, whose transition matrix
-moves an unresolved state $S$ to each state $S'$ with probability the sum of the rates of the permitted fixations of
-$S$ that lead to $S'$, divided by the sum of the rates of all permitted fixations of $S$, and keeps every resolved state
-where it is.
+In every unresolved state the permitted fixations have positive total rate, and each of them leads to a state: every
+$S_j$ stays nonempty. The fixation chain of the duplication–degeneration–complementation (DDC) model exists: there
+is a [finite-state Markov chain](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+$X_0, X_1, \ldots$ on these states with $X_0$ almost surely the state with $S_j = \{1, 2\}$ for every $j$, whose
+transition matrix moves an unresolved state $S$ to each state $S'$ with probability the sum of the rates of the
+permitted fixations of $S$ that lead to $S'$, divided by the sum of the rates of all permitted fixations of $S$, and
+keeps every resolved state where it is.
 
 ## Remarks
 
@@ -51,37 +52,6 @@ tallies the alternative series of mutational events at the two loci (p. 462), an
 of fixation of a mutation at a locus is the genic mutation rate (p. 463). They view the classical model of gene
 duplication as the special case of the DDC model with a single function per gene (p. 462). Both papers compare the two
 rates through the ratio of $u_r$ to $u_c$ (Force et al., Figure 2; Lynch and Force, Figures 3 and 6).
-
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- The definition is consistent. A copy in no $S_j$ is the sole carrier of no subfunction, so no state is resolved both
-  ways. In an unresolved state a permitted loss has $S_j = \{1, 2\}$ and a permitted null mutation removes a copy that
-  every $S_j$ containing it shares with the other copy, so every $S_j$ stays nonempty. Some copy $c$ is the sole
-  carrier of no subfunction, and $c$ belongs to some $S_j$, which is then $\{1, 2\}$; so the loss of $j$ by $c$ is
-  permitted, the rates of an unresolved state sum to at least $\mu_r > 0$, and its row of the transition matrix sums
-  to $1$. The initial state is unresolved.
-- The chain is resolved after at most $z$ fixations. A state has at least $z$ pairs $(j, c)$ with $c \in S_j$, and
-  exactly $z$ only when every $S_j$ is a singleton, which makes it resolved; the initial state has $2z$ pairs, and every
-  permitted fixation removes at least one. So the probabilities of the two resolutions sum to $1$.
-- For $z = 1$ every permitted fixation of the initial state, the loss of the subfunction by either copy or a null
-  mutation of either copy, leaves one copy with no subfunction, so the chain is resolved by nonfunctionalization at the
-  first fixation with probability $1$.
-- For $z = 2$, summed over the two copies, the permitted fixations of the initial state are the loss of subfunction
-  $1$ at rate $2\mu_r$, the loss of subfunction $2$ at rate $2\mu_r$ and a null mutation at rate $2\mu_c$, the rates of
-  Lynch and Force's Figure 1, with total rate $2\mu_c + 4\mu_r$. In a state in which copy $1$ has lost one
-  subfunction, the permitted fixations are the loss of the other subfunction by copy $2$, at rate $\mu_r$, which
-  leads to subfunctionalization with probability $\mu_r/(\mu_c + 2\mu_r)$, and the null mutation of copy $1$, at rate
-  $\mu_c$, and its loss of its last subfunction, at rate $\mu_r$, which both lead to the state in which copy $1$ belongs
-  to no $S_j$, with probability $(\mu_c + \mu_r)/(\mu_c + 2\mu_r)$. The chain thus merges two of the figure's
-  nonfunctionalized outcomes into one state.
-- A continuous-time chain that leaves each unresolved state at the permitted fixations' rates has this chain as its
-  jump chain, so its probabilities of the two resolutions are the same.
-
-Statement prerequisites:
-
-- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Sources
 
