@@ -1,3 +1,4 @@
 # Antichain
 
-Canonical antichains: `∅` represents `{{0}, {1}}`; each nonempty `s` represents `{s}`.
+Canonical antichains: $\emptyset$ represents $\{\{0\}, \{1\}\}$; each nonempty $s$ represents
+$\{s\}$.
