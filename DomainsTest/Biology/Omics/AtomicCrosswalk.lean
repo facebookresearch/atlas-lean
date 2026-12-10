@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Bioinformatics.AtomicCrosswalk
+import Domains.Biology.Omics.AtomicCrosswalk
 
 /-!
 # Examples of whole-count crosswalks
@@ -19,9 +19,9 @@ and `false, true` represent `u, v`. The old concept `B` contains `q` and `s`, no
 
 set_option autoImplicit false
 
-namespace DomainsTest.Biology.Bioinformatics.AtomicCrosswalk
+namespace DomainsTest.Biology.Omics.AtomicCrosswalk
 
-open Domains.Biology.Bioinformatics.AtomicCrosswalk
+open Domains.Biology.Omics.AtomicCrosswalk
 open scoped BigOperators
 
 private def target (i : Fin 3) : Bool := decide (i = 1)
@@ -78,4 +78,4 @@ example : ¬ Unambiguous (fun (_ : Unit) (_ : Bool) => True) := by
   rw [ambiguous_doubles_mass.1] at hc
   contradiction
 
-end DomainsTest.Biology.Bioinformatics.AtomicCrosswalk
+end DomainsTest.Biology.Omics.AtomicCrosswalk
