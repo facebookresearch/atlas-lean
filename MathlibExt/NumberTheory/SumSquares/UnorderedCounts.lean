@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.NumberTheory.JacobiTwoSquareCount
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Remove signs and order from two-square representation counts
@@ -133,14 +132,18 @@ private lemma boundary_card (k n : ℕ) [NeZero k] : Nat.card (B k n) =
   · have : IsEmpty (B k n) := ⟨fun a ↦ h ⟨a.val,a.prop⟩⟩; exact Nat.card_of_isEmpty
 
 open Classical in
-/-- **Unordered two-square representations.** For $n>0$, let $u(n)$ count the representations
-$n=a^2+b^2$ with $0\le a\le b$. Then $8u(n)=r_2(n)+4[\,n=s^2\,]+4[\,n=2s^2\,]$. The two
-corrections account for points on an axis and on a diagonal, respectively.
+/-- **Unordered two-square representations.** For an integer $n \ge 1$, let $u(n)$ be the number
+of pairs of integers $(a, b)$ with $0 \le a \le b$ and $a^2 + b^2 = n$, and let $r_2(n)$ be the
+number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + y^2 = n$, counted with order and signs. Then
+$8u(n) = r_2(n) + 4[\,n = s^2\,] + 4[\,n = 2s^2\,]$, where $[\,n = s^2\,]$ is $1$ if $n$ is the
+square of an integer and $0$ otherwise, and $[\,n = 2s^2\,]$ is $1$ if $n$ is twice the square of
+an integer and $0$ otherwise.
 
 Source: K. Conrad, [*Sums of two squares and
 lattices*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Picksumofsq.pdf), Theorem 1 and display
-(1), p. 1, for the eight sign and order variants in the prime case. The general formula
-$8u(n)=r_2(n)+4[n=s^2]+4[n=2s^2]$ is derived here by counting the exceptional orbits. -/
+(1), p. 1 (states that if an odd prime $p$ equals $a^2 + b^2$, then the integer solutions of
+$x^2 + y^2 = p$ are exactly the eight points $(\pm a, \pm b)$ and $(\pm b, \pm a)$); the source does
+not state the formula for general $n$. -/
 public theorem eight_mul_unordered_two_square_count {n : ℕ} (hn : 0 < n) :
     8 * Nat.card {z : ℕ × ℕ // z.1 ≤ z.2 ∧ z.1 ^ 2 + z.2 ^ 2 = n} =
       representationNumber 2 n + 4 * (if ∃ a : ℕ, a ^ 2 = n then 1 else 0) +
@@ -154,9 +157,11 @@ public theorem eight_mul_unordered_two_square_count {n : ℕ} (hn : 0 < n) :
     4 * (if ∃ a : ℕ, a ^ 2 = n then 1 else 0) + 4 * (if ∃ a : ℕ, 2 * a ^ 2 = n then 1 else 0)
   omega
 
-/-- **Pythagorean triangles with given hypotenuse.** For every positive integer $c$, the number
-of pairs of legs $0<a<b$ with $a^2+b^2=c^2$ is $(r_2(c^2)-4)/8$, counting both primitive
-and imprimitive triangles.
+/-- **Pythagorean triangles with given hypotenuse.** For an integer $c \ge 1$, let $t(c)$ be the
+number of pairs of integers $(a, b)$ with $0 < a < b$ and $a^2 + b^2 = c^2$, primitive and
+imprimitive triangles both counted, and let $r_2(c^2)$ be the number of pairs
+$(x, y) \in \mathbb{Z}^2$ with $x^2 + y^2 = c^2$, counted with order and signs. Then
+$t(c) = \lfloor \max(r_2(c^2) - 4, 0)/8 \rfloor$.
 
 Source: E. W. Weisstein, [*Pythagorean Triple*](https://mathworld.wolfram.com/PythagoreanTriple.html),
 MathWorld, equations (30)–(32); the expression through $r_2(c^2)$ is derived here. -/
