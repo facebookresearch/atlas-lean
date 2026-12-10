@@ -19,6 +19,7 @@ not a Krull-Schmidt category (S. M. Woods, Canadian J. Math. 26 (1974), 121-129)
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Algebra.Module.IndecomposableModule
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 
@@ -39,11 +40,6 @@ sets with isomorphic corresponding summands. The claim is stated for finitely ge
 modules, where the counterexample lives; its refutation implies the refutation of the claim for all
 projective modules.
 -/
-
-/-- The `R`-module `M` is indecomposable: non-zero and not the direct sum of two non-zero
-submodules. -/
-def IsIndecomposable (R M : Type*) [Ring R] [AddCommGroup M] [Module R M] : Prop :=
-  Nontrivial M ∧ ∀ P Q : Submodule R M, IsCompl P Q → P = ⊥ ∨ Q = ⊥
 
 /-- The family `N` of submodules of `M` decomposes `M` into indecomposable projective summands:
 `M` is the internal direct sum of the `N i`, each indecomposable and projective. -/
