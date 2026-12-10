@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HataEulerMascheroniFareySum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cfb1fec280f28a7f1ae984579e2e7cc66c29cb4e0dea190168adde6f5428f2a4", "rationale": "Move the reciprocal-interval Farey sum from WantedExt/NumberTheory/HataEulerMascheroniFareyWanted.lean with its original name, statement and docstring, and prove it by mediant subdivision and telescoping. Also: proof refactor — factor the Farey-neighbor bound out of inner_bounds (quality pass); no statement or docstring changes."}
+  ]
+}
