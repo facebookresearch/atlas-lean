@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.GenerationStructuredBranchingSDEWanted
+public import Domains.Biology.Transcriptomics.GenerationStructuredBranchingSDE
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
