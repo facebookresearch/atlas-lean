@@ -54,18 +54,20 @@ namespace Domains.Economics.HornMaggiStaiger
 open MeasureTheory Set
 
 /-- **The Horn–Maggi–Staiger economy.** Home and Foreign trade a good against a freely traded
-numeraire, wages being $1$, and Home imports the good. Home produces it from labor with a concave
-technology $f$; its supply $X(q)$ and profit $\Pi(q)$ at a producer price $q > 0$ are the output
-and the profit $q f(L) - L$ of a profit-maximizing labor input $L \ge 0$, and both are
-nondecreasing in $q$. Foreign likewise has a concave technology $f^*$, a supply $X^*$ and a profit
-$\Pi^*$. Home's consumers have a concave utility $u(c; \alpha)$ from consuming $c$ units of the
-good, given a demand shifter $\alpha$, and their demand $d(p; \alpha)$ at a consumer price $p > 0$
-maximizes $u(c; \alpha) - p c$ over all real $c$ and is nonincreasing in $p$; Foreign's consumers
-likewise have a concave utility $u^*$ and a nonincreasing demand $d^*$. Under Home's specific
-import tariff $\tau$ and specific production subsidy $s$, the prices at Home are $p = p^* + \tau$
-for consumers and $q = p^* + \tau + s$ for producers, Foreign's producers and consumers both face
-$p^*$, and the world price $p^*(\tau, s)$, given $\alpha$, clears the market for every policy pair:
-Home's imports $d(p; \alpha) - X(q)$ equal Foreign's exports $X^*(p^*) - d^*(p^*)$.
+numeraire, wages being $1$; Home's imports of the good, defined below, need not be positive (`Model`
+assumes that Home is almost surely a natural importer). Home produces it from labor with a
+technology $f$, concave on labor inputs $L \ge 0$; its supply $X(q)$ and profit $\Pi(q)$ at a
+producer price $q > 0$ are the output and the profit $q f(L) - L$ of a profit-maximizing labor input
+$L \ge 0$, and both are nondecreasing in $q$. Foreign likewise has a technology $f^*$, concave on
+labor inputs $L \ge 0$, a supply $X^*$ and a profit $\Pi^*$. Home's consumers have a concave utility
+$u(c; \alpha)$ from consuming $c$ units of the good, given a demand shifter $\alpha$, and their
+demand $d(p; \alpha)$ at a consumer price $p > 0$ maximizes $u(c; \alpha) - p c$ over all real $c$
+and is nonincreasing in $p$; Foreign's consumers likewise have a concave utility $u^*$ and a
+nonincreasing demand $d^*$. Under Home's specific import tariff $\tau$ and specific production
+subsidy $s$, the prices at Home are $p = p^* + \tau$ for consumers and $q = p^* + \tau + s$ for
+producers, Foreign's producers and consumers both face $p^*$, and the world price $p^*(\tau, s)$,
+given $\alpha$, clears the market for every policy pair: Home's imports $d(p; \alpha) - X(q)$ equal
+Foreign's exports $X^*(p^*) - d^*(p^*)$.
 
 Source: introduced here, for the economy of H. Horn, G. Maggi and R. W. Staiger, "Trade agreements
 as endogenously incomplete contracts", American Economic Review 100 (2010), 394–419 (read in the
