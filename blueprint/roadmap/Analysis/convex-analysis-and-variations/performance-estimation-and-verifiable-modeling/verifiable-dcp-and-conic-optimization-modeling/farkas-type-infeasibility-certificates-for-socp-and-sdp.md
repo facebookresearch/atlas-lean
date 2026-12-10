@@ -20,12 +20,12 @@ then the primal feasible set $\{x \in \mathcal{K} : \mathcal{A} x = b\}$ is empt
 
 - [Weak duality and strong duality for conic programs](../../lagrange-duality/conic-duality.md)
 - [Verifiable primal-dual optimality certificates for LP, SOCP, and SDP](conic-primal-dual-optimality-certificates.md)
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Proof depends on
 
 - [Weak duality and strong duality for conic programs](../../lagrange-duality/conic-duality.md)
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

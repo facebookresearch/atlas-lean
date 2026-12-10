@@ -3390,17 +3390,6 @@
           ]
         },
         {
-          "slug": "packings-and-coverings",
-          "title": "Packings and coverings",
-          "description": "Optimal arrangements of congruent bodies in space and the smallest sets or fewest translates needed to cover given families of shapes.",
-          "msc": [
-            "52C17",
-            "52C15",
-            "05B40"
-          ],
-          "subfields": []
-        },
-        {
           "slug": "discrete-geometry",
           "title": "Discrete geometry",
           "description": "Finite point configurations and their distances, polytopes and polyhedra, dissections and tilings, lattice points and extremal shape problems.",
@@ -3418,6 +3407,16 @@
               "slug": "lattice-energies-and-crystallisation",
               "title": "Lattice energies and crystallisation",
               "description": "Which point configurations minimise an interaction energy, and when the minimisers are lattices or crystals."
+            },
+            {
+              "slug": "packings-and-coverings",
+              "title": "Packings and coverings",
+              "description": "Optimal arrangements of congruent bodies in space and the smallest sets or fewest translates needed to cover given families of shapes.",
+              "msc": [
+                "52C17",
+                "52C15",
+                "05B40"
+              ]
             }
           ]
         },
@@ -8038,11 +8037,11 @@
       "title": "Rational LP gap checker"
     },
     "MathlibExt/Analysis/Convex/RationalLPOptimality": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/RationalLinearFeasibility": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/RationalLinearFeasibilityBound": {
@@ -8802,11 +8801,11 @@
       "title": "Kakutani fixed-point theorem"
     },
     "MathlibExt/Analysis/Convex/LinearProgrammingBasic": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/LinearProgrammingWeakDuality": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/OnlineGradientDescent": {
@@ -9034,7 +9033,7 @@
       "title": "Kummer extensions and binomials"
     },
     "MathlibExt/Geometry/AnchoredRectanglePacking": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Anchored Rectangle Packing"
     },
     "MathlibExt/Geometry/Euclidean/DiscretePompeiuParallelogram": {
@@ -9046,7 +9045,7 @@
       "title": "Polygonal Torus"
     },
     "MathlibExt/Geometry/Euclidean/Sphere/ZoneCovering": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Zone Covering"
     },
     "MathlibExt/Geometry/LimitingHodgeStructures": {
@@ -12232,7 +12231,7 @@
       "title": "Noncompact proper cocompact CAT(0) spaces are almost geodesically complete"
     },
     "WantedExt/Geometry/CohnElkiesSchemeForCirclePackingsWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Cohn Elkies Scheme For Circle Packings"
     },
     "WantedExt/Geometry/CompensatingEdgeFacePairsWanted": {
@@ -12253,7 +12252,7 @@
       "title": "Lower bound for the number of connecting lines"
     },
     "WantedExt/Geometry/ConvexCoverDecomposabilityOWR2090Problem017Wanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Decomposability of coverings by convex translates"
     },
     "WantedExt/Geometry/ConvexFairPartitionOpenGardenProblem720Wanted": {
@@ -12398,7 +12397,7 @@
       "title": "Lines avoiding a set of blockers"
     },
     "WantedExt/Geometry/LinearProgrammingValueDifferentiabilityWanted": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "WantedExt/Geometry/LinesInEuclideanThreeSpaceShared": {
@@ -12455,7 +12454,7 @@
       "title": "Partitioning complete geometric graphs into plane trees"
     },
     "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Geometry/PowerLawUnboundedSizes": {
@@ -12508,7 +12507,7 @@
       "title": "Small Triangles Unit Disk"
     },
     "WantedExt/Geometry/SpherePackingEightTwentyFourAIMGeometryProblem280Wanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Sphere packing in dimensions 8 and 24"
     },
     "WantedExt/Geometry/SphericalCapDiscrepancyErdosProblem988Wanted": {
@@ -12516,7 +12515,7 @@
       "title": "Spherical cap discrepancy"
     },
     "WantedExt/Geometry/SquarePackingSideSumErdosProblem106Wanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Sum of side lengths of squares packed in a square"
     },
     "WantedExt/Geometry/StaircaseDistanceMultiplicitiesErdosProblem958Wanted": {
@@ -12544,7 +12543,7 @@
       "title": "Symmetric Mahler Volume"
     },
     "WantedExt/Geometry/SymmetricMahlerVolumeWanted/Helper/Basic": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/convex-bodies",
       "title": "Basic"
     },
     "WantedExt/Geometry/SymmetricMahlerVolumeWanted/Helper/SymmetricMahlerVolumeBound": {
@@ -59872,19 +59871,19 @@
       "title": "Lagrange duality"
     },
     "MathlibExt/Analysis/Convex/LinearProgrammingDuality": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/LinearProgrammingFiniteIndices": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/LinearProgrammingSlackness": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/LinearProgrammingValueSensitivity": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/Convex/McCannCondition": {
@@ -60024,7 +60023,7 @@
       "title": "Total dual integrality"
     },
     "MathlibExt/Analysis/Convex/TwoStageStochasticLinearProgramming": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Analysis/DirichletSpacePolynomialDensity": {
@@ -80175,39 +80174,39 @@
       "title": "Colorful Carathéodory theorem"
     },
     "MathlibExt/Geometry/Convex/Covering": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/CoveringHomothetInteriorEquivalence": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/CubeCovering": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/Illumination": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/IlluminationFiniteMinimum": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/IlluminationHomothetEquivalence": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/IlluminationInteriorCovering": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/IlluminationInteriorEquivalence": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/IlluminationUniformInteriorCovering": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/Convex/Kirchberger": {
@@ -80231,7 +80230,7 @@
       "title": "Tverberg's theorem"
     },
     "MathlibExt/Geometry/Convex/UniformSymmetricExternalIllumination": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "MathlibExt/Geometry/ConvexPolygonDistanceEnergy": {
@@ -80751,7 +80750,7 @@
       "title": "The joints problem"
     },
     "MathlibExt/Geometry/GoodmanGoodman": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Goodman–Goodman circle covering theorem"
     },
     "MathlibExt/Geometry/LatticePointAsymptotics": {
@@ -80771,31 +80770,35 @@
       "title": "Lattice points in dilated regions"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringConstant": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringHansen": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringJung": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LebesgueUniversalCoveringSprague": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
+      "title": "Lebesgue's universal covering problem"
+    },
+    "MathlibExt/Geometry/LebesgueUniversalCoveringWidth": {
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "MathlibExt/Geometry/LensCurvatureRecurrence": {
@@ -80815,15 +80818,15 @@
       "title": "Polynomial-time linear programming"
     },
     "MathlibExt/Geometry/LinearProgramming": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Geometry/LinearProgrammingHalfspace": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Geometry/LinearProgrammingMaximumPrinciple": {
-      "to": "Geometry/convex-geometry",
+      "to": "Geometry/convex-geometry/linear-and-integer-optimization",
       "title": "Linear programming"
     },
     "MathlibExt/Geometry/LinesInEuclideanThreeSpaceShared": {
@@ -81279,19 +81282,19 @@
       "title": "Monochromatic rectangles of every area"
     },
     "MathlibExt/Geometry/MoserConvexWormCoverConstantUpperBoundWetzel1973Holds": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Moser's worm problem"
     },
     "MathlibExt/Geometry/MoserWormCover": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Moser's worm problem"
     },
     "MathlibExt/Geometry/MoserWormCover/HalfDisk": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Moser's worm problem"
     },
     "MathlibExt/Geometry/MoserWormCover/HalfSemidisk": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Moser's worm problem"
     },
     "MathlibExt/Geometry/MovingSofa": {
@@ -81371,7 +81374,7 @@
       "title": "Space curves with a tangent line at every point"
     },
     "MathlibExt/Geometry/SpherePackingDensityFour": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Sphere packing in four dimensions"
     },
     "MathlibExt/Geometry/Spherical/AngleMetric": {
@@ -81379,23 +81382,31 @@
       "title": "Spherical metric and its isometries"
     },
     "MathlibExt/Geometry/Spherical/BallPacking": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Ball packings and covered fractions"
     },
     "MathlibExt/Geometry/Spherical/EuclideanPackingDensity": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "High-dimensional sphere packing"
     },
     "MathlibExt/Geometry/Spherical/EuclideanPackingDensityFour": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Sphere packing in four dimensions"
+    },
+    "MathlibExt/Geometry/Spherical/CohnElkiesAdmissible": {
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
+      "title": "High-dimensional sphere packing"
+    },
+    "MathlibExt/Geometry/Spherical/CohnElkiesLinearProgram": {
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
+      "title": "High-dimensional sphere packing"
     },
     "MathlibExt/Geometry/Spherical/Girard": {
       "to": "Geometry/euclidean-geometry/solid-and-spherical",
       "title": "Area of spherical triangles (Girard's theorem)"
     },
     "MathlibExt/Geometry/Spherical/KeplerPackingComparison": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Kepler conjecture"
     },
     "MathlibExt/Geometry/Spherical/SphericalArm": {
@@ -81403,15 +81414,15 @@
       "title": "Rigidity of convex polyhedra"
     },
     "MathlibExt/Geometry/Spherical/SphericalCodeHierarchy": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Spherical code rate bounds"
     },
     "MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Spherical code rate bounds"
     },
     "MathlibExt/Geometry/Spherical/SphericalCodeObjectives": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Interlacing and spherical code objectives"
     },
     "MathlibExt/Geometry/Spherical/SphericalLawOfCosines": {
@@ -81423,7 +81434,7 @@
       "title": "Spherical trigonometry"
     },
     "MathlibExt/Geometry/SquarePackingSideSumErdosProblem106Wanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Sum of side lengths of squares packed in a square"
     },
     "MathlibExt/Geometry/SteinerRatio": {
@@ -102618,7 +102629,7 @@
       "title": "Interatomic pair potentials"
     },
     "PhyslibExt/CondensedMatter/CrystalPacking": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Crystal packing and interstitial holes"
     },
     "PhyslibExt/CondensedMatter/Crystallography/BravaisLattice": {
@@ -117458,7 +117469,7 @@
       "title": "Orientations of manifolds"
     },
     "WantedExt/Geometry/Convex/HadwigerCoveringWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Hadwiger covering and illumination problem"
     },
     "WantedExt/Geometry/CrystallographicShared": {
@@ -117527,19 +117538,19 @@
       "title": "Jacobians of compact Riemann surfaces"
     },
     "WantedExt/Geometry/KeplerConjectureWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Kepler conjecture"
     },
     "WantedExt/Geometry/KissingNumberFiveWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Spherical code rate bounds"
     },
     "WantedExt/Geometry/KissingNumberThreeWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Spherical code rate bounds"
     },
     "WantedExt/Geometry/KlartagPackingWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lattice sphere packings in high dimensions"
     },
     "WantedExt/Geometry/KoszulFormulaWanted": {
@@ -117551,7 +117562,7 @@
       "title": "Kuperberg's inner product variance problem"
     },
     "WantedExt/Geometry/LebesgueUniversalCoveringConstantWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Lebesgue's universal covering problem"
     },
     "WantedExt/Geometry/LiouvilleArnoldWanted": {
@@ -117568,7 +117579,7 @@
       "title": "Morse theory"
     },
     "WantedExt/Geometry/MoserConvexWormCoverConstantWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Moser's worm problem"
     },
     "WantedExt/Geometry/MostowRigidityWanted": {
@@ -117640,7 +117651,7 @@
       "title": "Crystallographic groups"
     },
     "WantedExt/Geometry/SpherePackingDensityFourWanted": {
-      "to": "Geometry/packings-and-coverings",
+      "to": "Geometry/discrete-geometry/packings-and-coverings",
       "title": "Sphere packing in four dimensions"
     },
     "WantedExt/Geometry/SphereTheoremWanted": {
@@ -133324,10 +133335,6 @@
       "to": "ComputerScience/computational-geometry",
       "title": "Delaunay triangulations"
     },
-    "MathlibExt/Geometry/LebesgueUniversalCoveringWidth": {
-      "to": "Geometry/packings-and-coverings",
-      "title": "Lebesgue's universal covering problem"
-    },
     "MathlibExt/Geometry/MixtilinearTouchChord": {
       "to": "Geometry/euclidean-geometry/triangle-geometry",
       "title": "Incircle and excircles"
@@ -133339,14 +133346,6 @@
     "MathlibExt/Geometry/PolygonRaySeparation": {
       "to": "ComputerScience/computational-geometry",
       "title": "Polygons and triangulations"
-    },
-    "MathlibExt/Geometry/Spherical/CohnElkiesAdmissible": {
-      "to": "Geometry/packings-and-coverings",
-      "title": "High-dimensional sphere packing"
-    },
-    "MathlibExt/Geometry/Spherical/CohnElkiesLinearProgram": {
-      "to": "Geometry/packings-and-coverings",
-      "title": "High-dimensional sphere packing"
     },
     "MathlibExt/Geometry/Weitzenbock": {
       "to": "Geometry/euclidean-geometry/triangle-geometry",

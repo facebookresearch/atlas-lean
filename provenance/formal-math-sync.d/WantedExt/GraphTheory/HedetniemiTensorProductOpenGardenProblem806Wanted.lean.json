@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/HedetniemiTensorProductOpenGardenProblem806Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "960dd9953e91bc063143414fb409f15f11196aceabbd866a442b1eea3e35d43b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ec56665d8718a2282d452f1c5dc67585d71d9a4d610a0bcd454b76544a52ca7c"}
-  ]
-}
