@@ -318,6 +318,75 @@ theorem isPolyTime_reverse {l : α → List γ} (hl : IsPolyTime l) :
     exact (length_encode_take_le _ _).trans (hql a)
   · simp [List.foldl_flip_cons_eq_append]
 
+/-- **Searching a list is polynomial-time.** If `l`, the test `(a, x) ↦ p a x` and the default
+`d` are polynomial-time, so is `a ↦ ((l a).find? (p a)).getD (d a)`. -/
+theorem isPolyTime_find_getD {l : α → List γ} {p : α → γ → Bool} {d : α → γ}
+    (hl : IsPolyTime l) (hp : IsPolyTime fun q : α × γ => p q.1 q.2) (hd : IsPolyTime d) :
+    IsPolyTime fun a => ((l a).find? (p a)).getD (d a) := by
+  obtain ⟨ql, hql⟩ := PolyDecode.length_bound hl
+  obtain ⟨qd, hqd⟩ := PolyDecode.length_bound hd
+  let step : α → Bool × γ → γ → Bool × γ := fun a st x =>
+    if st.1 then st else if p a x then (true, x) else (false, st.2)
+  have hst : IsPolyTime fun q : α × (Bool × γ) × γ => step q.1 q.2.1 q.2.2 := by
+    have h21 : IsPolyTime fun q : α × (Bool × γ) × γ => q.2.1 :=
+      isPolyTime_snd.comp isPolyTime_fst
+    have h22 : IsPolyTime fun q : α × (Bool × γ) × γ => q.2.2 :=
+      isPolyTime_snd.comp isPolyTime_snd
+    exact isPolyTime_fun_ite (h21.comp isPolyTime_fst) h21 (isPolyTime_fun_ite
+      ((isPolyTime_fun_pair isPolyTime_fst h22).comp hp)
+      (isPolyTime_fun_pair (isPolyTime_fun_const true) h22)
+      (isPolyTime_fun_pair (isPolyTime_fun_const false) (h21.comp isPolyTime_snd)))
+  have htrue : ∀ a (r : List γ) (v : γ), r.foldl (step a) (true, v) = (true, v) := by
+    intro a r
+    induction r with
+    | nil => intro v; rfl
+    | cons x r ih => intro v; simpa [step] using ih v
+  have hfalse : ∀ a (r : List γ) (v : γ), (r.foldl (step a) (false, v)).2 =
+      (r.find? (p a)).getD v := by
+    intro a r
+    induction r with
+    | nil => intro v; rfl
+    | cons x r ih =>
+      intro v
+      by_cases hx : p a x = true
+      · simp [step, hx, htrue, List.find?_cons_of_pos]
+      · simp [step, hx, ih, List.find?_cons_of_neg]
+  have hmem : ∀ a (r : List γ) (o : Bool) (v : γ),
+      (r.foldl (step a) (o, v)).2 = v ∨ (r.foldl (step a) (o, v)).2 ∈ r := by
+    intro a r
+    induction r with
+    | nil => intro o v; simp
+    | cons x r ih =>
+      intro o v
+      simp only [List.foldl_cons]
+      have hs : step a (o, v) x = (true, x) ∨ step a (o, v) x = (o, v) ∨
+          step a (o, v) x = (false, v) := by
+        simp only [step]
+        split_ifs <;> simp
+      rcases hs with hs | hs | hs
+      · rw [hs]
+        rcases ih true x with h | h <;> simp [h]
+      · rw [hs]
+        rcases ih o v with h | h <;> simp [h]
+      · rw [hs]
+        rcases ih false v with h | h <;> simp [h]
+  refine isPolyTime_congr ((isPolyTime_foldl (init := fun a => ((false, d a) : Bool × γ))
+    (step := step) hl (isPolyTime_fun_pair (isPolyTime_fun_const false) hd) hst
+    (qd + ql + Polynomial.C 3) (fun a k => ?_)).comp isPolyTime_snd) (fun a => ?_)
+  · have hlen : ∀ st : Bool × γ, (bitEncode st).length = (bitEncode st.2).length + 3 := by
+      rintro ⟨b, v⟩
+      simp [encode_prod, encode_bool]
+      omega
+    rw [hlen]
+    simp only [Polynomial.eval_add, Polynomial.eval_C]
+    rcases hmem a ((l a).take k) false (d a) with h | h
+    · rw [h]
+      have := hqd a
+      omega
+    · have h1 := (length_encode_le_of_mem (List.mem_of_mem_take h)).trans (hql a)
+      omega
+  · exact hfalse a (l a) (d a)
+
 end fold
 
 /-! ### Operations at a unary index -/
