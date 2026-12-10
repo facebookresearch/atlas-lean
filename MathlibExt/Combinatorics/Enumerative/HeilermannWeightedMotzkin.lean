@@ -60,21 +60,29 @@ private theorem central_move {K : Type*} [Ring K] (c : K) (G H : PowerSeries K) 
     _ = PowerSeries.C c * PowerSeries.X * ((G * H) * PowerSeries.X) := by rw [hXH]
     _ = PowerSeries.C c * PowerSeries.X * (G * H * PowerSeries.X) := by rw [mul_assoc]
 
+/-- Let `K` be a ring. If `F` satisfies `HasJacobiFraction a alpha beta mu0 F`, then for every
+index `i` and every power series `Q`, right-multiplying the expansion `F_expand` of `F i`
+by `Q` gives
+`F i * Q = Q + C (alpha i) * X * (F i * Q) + C (beta (i + 1)) * X * (F (i + 1) * (F i * Q) * X)`
+(no commutativity of `K` is needed, since `X` is central). -/
+private theorem F_mul_expand {K : Type*} [Ring K]
+    {a alpha beta : ℕ → K} {mu0 : K} {F : ℕ → PowerSeries K}
+    (h : HasJacobiFraction a alpha beta mu0 F) (i : ℕ) (Q : PowerSeries K) :
+    F i * Q = Q + PowerSeries.C (alpha i) * PowerSeries.X * (F i * Q) +
+      PowerSeries.C (beta (i + 1)) * PowerSeries.X * (F (i + 1) * (F i * Q) * PowerSeries.X) := by
+  conv_lhs => rw [F_expand h i]
+  rw [add_mul, add_mul, one_mul, mul_assoc (PowerSeries.C (alpha i) * PowerSeries.X) (F i) Q,
+    mul_assoc (PowerSeries.C (beta (i + 1)) * PowerSeries.X ^ 2 * F (i + 1)) (F i) Q,
+    central_move]
+
 private theorem H0_eq {K : Type*} [Ring K]
     {a alpha beta : ℕ → K} {mu0 : K} {F : ℕ → PowerSeries K}
     (h : HasJacobiFraction a alpha beta mu0 F) :
     motzkinH F 0 = 1 + PowerSeries.C (alpha 0) * PowerSeries.X * motzkinH F 0 +
       PowerSeries.C (beta 1) * PowerSeries.X * motzkinH F 1 := by
-  have hF := F_expand h 0
-  have hmove := central_move (beta (0 + 1)) (F (0 + 1)) (motzkinH F 0)
-  have hH1 : motzkinH F 1 = F (0 + 1) * motzkinH F 0 * PowerSeries.X := rfl
-  calc motzkinH F 0 = F 0 := rfl
-    _ = 1 + PowerSeries.C (alpha 0) * PowerSeries.X * F 0 +
-      PowerSeries.C (beta (0 + 1)) * PowerSeries.X ^ 2 * F (0 + 1) * F 0 := hF
-    _ = 1 + PowerSeries.C (alpha 0) * PowerSeries.X * motzkinH F 0 +
-      PowerSeries.C (beta (0 + 1)) * PowerSeries.X ^ 2 * F (0 + 1) * motzkinH F 0 := rfl
-    _ = 1 + PowerSeries.C (alpha 0) * PowerSeries.X * motzkinH F 0 +
-      PowerSeries.C (beta 1) * PowerSeries.X * motzkinH F 1 := by rw [hmove, hH1]
+  have hF := F_mul_expand h 0 1
+  rw [mul_one] at hF
+  exact hF
 
 private theorem Hsucc_eq {K : Type*} [Ring K]
     {a alpha beta : ℕ → K} {mu0 : K} {F : ℕ → PowerSeries K}
@@ -82,39 +90,11 @@ private theorem Hsucc_eq {K : Type*} [Ring K]
     motzkinH F (j + 1) = motzkinH F j * PowerSeries.X +
       PowerSeries.C (alpha (j + 1)) * PowerSeries.X * motzkinH F (j + 1) +
       PowerSeries.C (beta (j + 2)) * PowerSeries.X * motzkinH F (j + 2) := by
-  have hF := F_expand h (j + 1)
-  have hH : motzkinH F (j + 1) = F (j + 1) * (motzkinH F j * PowerSeries.X) := by
-    change F (j + 1) * motzkinH F j * PowerSeries.X = _
-    rw [mul_assoc]
+  have hH : motzkinH F (j + 1) = F (j + 1) * (motzkinH F j * PowerSeries.X) :=
+    mul_assoc (F (j + 1)) (motzkinH F j) PowerSeries.X
   have hH2 : motzkinH F (j + 2) = F (j + 2) * motzkinH F (j + 1) * PowerSeries.X := rfl
-  have e1 : (PowerSeries.C (alpha (j + 1)) * PowerSeries.X * F (j + 1)) *
-      (motzkinH F j * PowerSeries.X)
-    = PowerSeries.C (alpha (j + 1)) * PowerSeries.X * motzkinH F (j + 1) := by
-    rw [mul_assoc, mul_assoc, mul_assoc, ← hH]
-  have e2 : (PowerSeries.C (beta (j + 1 + 1)) * PowerSeries.X ^ 2 * F (j + 1 + 1) * F (j + 1)) *
-      (motzkinH F j * PowerSeries.X)
-    = PowerSeries.C (beta (j + 2)) * PowerSeries.X * motzkinH F (j + 2) := by
-    have hm := central_move (beta (j + 1 + 1)) (F (j + 1 + 1)) (motzkinH F (j + 1))
-    have lhs : (PowerSeries.C (beta (j + 1 + 1)) * PowerSeries.X ^ 2 * F (j + 1 + 1) * F (j + 1)) *
-        (motzkinH F j * PowerSeries.X)
-      = PowerSeries.C (beta (j + 1 + 1)) * PowerSeries.X ^ 2 * F (j + 1 + 1) * motzkinH F
-          (j + 1) := by
-      rw [mul_assoc, mul_assoc, hH]
-      simp only [mul_assoc]
-    rw [lhs, hm]
-    change PowerSeries.C (beta (j + 1 + 1)) * PowerSeries.X *
-        (F (j + 1 + 1) * motzkinH F (j + 1) * PowerSeries.X)
-      = PowerSeries.C (beta (j + 2)) * PowerSeries.X * motzkinH F (j + 2)
-    rw [← hH2]
-  calc motzkinH F (j + 1)
-      = F (j + 1) * (motzkinH F j * PowerSeries.X) := hH
-    _ = (1 + PowerSeries.C (alpha (j + 1)) * PowerSeries.X * F (j + 1) +
-        PowerSeries.C (beta (j + 1 + 1)) * PowerSeries.X ^ 2 * F (j + 1 + 1) * F (j + 1)) *
-        (motzkinH F j * PowerSeries.X) := by conv_lhs => rw [hF]
-    _ = motzkinH F j * PowerSeries.X +
-        PowerSeries.C (alpha (j + 1)) * PowerSeries.X * motzkinH F (j + 1) +
-        PowerSeries.C (beta (j + 2)) * PowerSeries.X * motzkinH F (j + 2) := by
-          rw [add_mul, add_mul, one_mul, e1, e2]
+  rw [hH2, hH]
+  exact F_mul_expand h (j + 1) (motzkinH F j * PowerSeries.X)
 
 private theorem coeff_CX_succ {K : Type*} [Ring K] (c : K) (H : PowerSeries K) (n : ℕ) :
     PowerSeries.coeff (n + 1) (PowerSeries.C c * PowerSeries.X * H) = c * PowerSeries.coeff n

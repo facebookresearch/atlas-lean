@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SchreierAvoidingMultiplesCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "928aa41b3746afb499942bfe88d990de20e2e8688236bafc3276eea370a58759", "rationale": "Move the first-non-multiples ground set and the count of Schreier sets avoiding multiples from WantedExt/Combinatorics/Enumerative/SchreierTypeMultisetsWanted.lean, preserving their names, statements and docstrings, and prove the Fibonacci values and the signed recurrence by counting the sets by size and taking the u-th forward difference of the binomial strata, following Chu et al., INTEGERS 26 (2026), Article A53, Theorem 3. Also: Prove the stated Schreier subsequence formula (Proposition 3) by matching the independently established Fibonacci initial values and alternating recurrence. Also: Use the existing public initial-value and recurrence lemmas instead of duplicate private equations."}
-  ]
-}

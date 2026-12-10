@@ -5,4 +5,4 @@
 - [Turán density ratio](turan-density-ratio.md)
 - [Turán density of the complete $k$-graph on $k+1$ vertices](turan-density-complete.md)
 - [De Caen's conjecture on Turán densities of complete hypergraphs](conjecture.md)
-- [De Caen's conjecture is false](conjecture-refuted.md)
+- [Negation of de Caen's conjecture on Turán densities](negation-of-de-caens-conjecture.md)

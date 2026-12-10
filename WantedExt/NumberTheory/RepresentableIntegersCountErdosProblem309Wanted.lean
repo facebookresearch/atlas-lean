@@ -25,8 +25,9 @@ namespace MathlibExt.NumberTheory.RepresentableIntegersCountErdosProblem309Wante
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #309, https://www.erdosproblems.com/309 (status
 DISPROVED (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial
-number theory (1980). UnsolvedMath record UM-30006820 (`EP-309`), dataset ulamai/UnsolvedMath
-v1.8.0.
+number theory (1980). UnsolvedMath record UM-30006820 (`EP-309`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Integers are positive integers (counting `0` changes the count by one). Two targets: the count `F(N)
 = (1 + o(1)) log N` and the question `F(N) = o(log N)` (answered no). Compared with the

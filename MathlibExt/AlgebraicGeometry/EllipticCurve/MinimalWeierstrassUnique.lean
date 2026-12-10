@@ -43,8 +43,7 @@ the new input here is that the scaling factor of a change between minimal equati
 * J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer, 2009,
   Chapter VII, Proposition 1.3, pp. 186–187: part (b) (a minimal Weierstrass equation is unique
   up to a change of coordinates with `u ∈ R*`, `r, s, t ∈ R`) and part (c) (the invariant
-  differential of a minimal equation is unique up to `R*`). The parts are as read by the
-  reviewer of this file; the book itself was not read here.
+  differential of a minimal equation is unique up to `R*`). The book itself was not read here.
 * B. Conrad, *Minimal models for elliptic curves* (21 November 2015), §2: Corollary 2.9
   (isomorphisms between planar integral Weierstrass models are given by `u ∈ R×`, `r, s, t ∈ R`),
   Corollary 2.10 and the paragraph after it on p. 6 (the `R`-line of invariant differentials and

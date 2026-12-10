@@ -28,3 +28,4 @@
 - [Finding a collision from a forged inclusion proof](find-collision.md)
 - [Two-path collision extraction](find-collision-aux-complete.md)
 - [Constructive soundness of Merkle inclusion proofs](verify-sound-find-collision.md)
+- [Top-down equations for Merkle trees](top-down-equations-for-merkle-trees/README.md)

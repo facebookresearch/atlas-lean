@@ -56,3 +56,5 @@ Decidability and complexity of word equations with constants over free monoids, 
 - [The EDT0L copy language](mem-copy-system-language-iff.md)
 - [Is EDT0 L copy](is-edt0-l-copy.md)
 - [Copy System fixes Terminals](copy-system-fixes-terminals.md)
+- [Unimodular morphism of the free monoid on two letters](unimodular-hom.md)
+- [Diophantine system of a word equation over two letters](word-eq-system.md)

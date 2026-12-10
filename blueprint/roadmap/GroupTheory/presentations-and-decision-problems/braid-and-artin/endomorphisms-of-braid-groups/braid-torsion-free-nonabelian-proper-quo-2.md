@@ -1,4 +1,4 @@
-# Braid groups on five or more strands have proper non-abelian torsion-free quotients
+# Torsion-free non-abelian proper quotients of braid groups $B_n$, $n > 4$, as a statement
 
 For
 every $n > 4$, the braid group $B_n$ on $n$ strands has a nontrivial normal subgroup $N$ such that
