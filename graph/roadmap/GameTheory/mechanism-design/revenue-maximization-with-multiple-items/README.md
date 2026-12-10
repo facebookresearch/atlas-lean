@@ -1,0 +1,17 @@
+# Revenue maximization with multiple items
+
+- [Finite optimal Revenue prod le two separate Revenue](finite-optimal-revenue-prod-le-two-separ.md)
+- [Finite i Sup expected Revenue prod le two separate Revenue](finite-i-sup-expected-revenue-prod-le-tw.md)
+- [Two Good Value](two-good-value.md)
+- [Two Good marginals realizable](two-good-marginals-realizable.md)
+- [First Good Slice](first-good-slice.md)
+- [Positive Revenue prod le](positive-revenue-prod-le.md)
+- [Optimal Revenue prod le](optimal-revenue-prod-le.md)
+- [Hart–Nisan, Theorem 1](optimal-revenue-prod-le-two-mul-add-opti.md)
+- [Separate Prices](separate-prices.md)
+- [Separate Prices positive Revenue](separate-prices-positive-revenue.md)
+- [Separate Revenue](separate-revenue.md)
+- [Separate Revenue eq add](separate-revenue-eq-add.md)
+- [Hart–Nisan inequality](optimal-revenue-prod-le-two-separate-rev.md)
+- [Separate Revenue le optimal Revenue](separate-revenue-le-optimal-revenue.md)
+- [I Sup expected Revenue prod le two separate Revenue](i-sup-expected-revenue-prod-le-two-separ.md)

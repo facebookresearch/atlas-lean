@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SFourFreeCharacteristicSubgroupKourovka6Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.7 (G.
-Glauberman). UnsolvedMath record UM-00700354 (`KOU-6.7`), dataset ulamai/UnsolvedMath v1.8.0.
+Glauberman). UnsolvedMath record UM-00700354 (`KOU-6.7`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `L(P)` must be non-trivial for non-trivial `P` (`L(P) = 1` satisfies the rest), as in Stellmacher's
 theorem. `P` is a Sylow `2`-subgroup of `H` through an injective homomorphism `ι : P →* H` whose

@@ -46,7 +46,8 @@ namespace Domains.Economics.TeamContracts
 open Convexity MathlibExt.Economics.ExpectedUtility
 open scoped BigOperators
 
-/-- High effort costs `cost i`; low effort is free. Each profile gives a valid Bernoulli law. -/
+/-- **Team production model with binary effort and binary outcomes.**
+High effort costs `cost i`; low effort is free. Each profile gives a valid Bernoulli law. -/
 structure Model (ι : Type*) where
   /-- Probability of project success, conditional on the whole effort profile. -/
   success : (ι → Bool) → ℝ
@@ -125,7 +126,8 @@ theorem marginalBonus_nonneg {ι : Type*} (M : Model ι) [DecidableEq ι] (a : �
     exact div_nonneg (M.cost_nonneg i) h.2.le
   · exact le_rfl
 
-/-- The principal's expected payoff with success reward `r` and zero failure reward. -/
+/-- **Principal's expected payoff in the team contract model.**
+The principal's expected payoff with success reward `r` and zero failure reward. -/
 noncomputable def profit {ι : Type*} (M : Model ι)
     [Fintype ι] (r : ℝ) (w : ι → Bool → ℝ) (a : ι → Bool) : ℝ :=
   M.success a * r - ∑ i, M.payment w a i
