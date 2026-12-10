@@ -93,14 +93,15 @@ variable (adj : V → V → Prop) [DecidableRel adj]
 -- The unit weights of the arcs of the digraph `adj`.
 def adjWeight : Matrix V V ℝ := fun u v => if adj u v then 1 else 0
 
-/-- **Extinction probability from a mutant set.** For a real matrix `P` indexed by the mutant sets
-of the finite vertex set `V`, `extinctionProbFrom P S` is the limit as `n → ∞` of the entry
-`Pⁿ(S, ∅)` of the `n`-th power of `P` at the state `∅` with no mutant, with an unspecified value
-where the limit does not exist. When `P` is a stochastic matrix and `∅` is absorbing
-(`P(∅, ∅) = 1`), `Pⁿ(S, ∅)` is the probability that the process started from `S` has gone extinct
-within `n` steps, and the limit is the probability that it ever goes extinct.
+/-- **Extinction probability from a mutant set.** For a real matrix $P$ indexed by the mutant sets
+of the finite vertex set $V$, `extinctionProbFrom P S` is the limit as $n \to \infty$ of the entry
+$P^n(S, \emptyset)$ of the $n$-th power of $P$ at the state $\emptyset$ with no mutant, with an
+unspecified value where the limit does not exist. When $P$ is a stochastic matrix and $\emptyset$
+is absorbing ($P(\emptyset, \emptyset) = 1$), $P^n(S, \emptyset)$ is the probability that the
+process started from $S$ has gone extinct within $n$ steps, and the limit is the probability that
+it ever goes extinct.
 
-Source: introduced here, for the extinction probability `ℓ_r(U)` from a set `U` of mutants of
+Source: introduced here, for the extinction probability $\ell_r(U)$ from a set $U$ of mutants of
 L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister, *Asymptotically
 optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019) 73–93,
 numbering of arXiv:1611.04209v4 (the version read), §2, which is defined there for the Moran
@@ -109,20 +110,21 @@ noncomputable def extinctionProbFrom (P : Matrix (Finset V) (Finset V) ℝ) (S :
   limUnder atTop fun n => (P ^ n) S ∅
 
 /-- **Extinction probability of the Moran process on a digraph.** Let `adj` be the arc relation
-of a digraph on the finite vertex set `V` with `n` vertices, and `P` the matrix
-`Domains.Biology.Ecology.BdDbMoran.bdMatrix` of the unit arc weights with mutant fitness `r`: in
-one step a vertex is chosen with weight proportional to its fitness, `r` for a mutant and `1` for
+of a digraph $G$ on the finite vertex set $V$ with $n$ vertices, and $P$ the matrix
+`Domains.Biology.Ecology.BdDbMoran.bdMatrix` of the unit arc weights with mutant fitness $r$: in
+one step a vertex is chosen with weight proportional to its fitness, $r$ for a mutant and $1$ for
 a non-mutant, and its type is copied onto a uniformly random out-neighbour. Then
-`moranExtinctionProb adj r = (1/n) ∑_v extinctionProbFrom P {v}`, which is `0` when `V` is empty,
-with `x/0` read as `0`. When `r > 0` and every vertex has an out-neighbour, this is the probability
-`ℓ_r(G)` that the process started from one mutant at a uniformly random vertex reaches the state
-with no mutant.
+`moranExtinctionProb adj r` is the average over the vertices $v$ of `extinctionProbFrom P {v}`,
+the sum of these $n$ values divided by $n$, which is $0$ when $V$ is empty, with $x/0$ read as
+$0$. When $r > 0$ and every vertex has an out-neighbour, this is the probability $\ell_r(G)$ that
+the process started from one mutant at a uniformly random vertex reaches the state with no
+mutant.
 
-Source: introduced here, for the extinction probability `ℓ_r(G) = (1/n) ∑_v ℓ_r(v)` of
-L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister, *Asymptotically
-optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019) 73–93,
-numbering of arXiv:1611.04209v4 (the version read), §1 and §2, which is defined there for strongly
-connected digraphs and `r > 0`. -/
+Source: introduced here, for the extinction probability $\ell_r(G) = \frac{1}{n} \sum_v \ell_r(v)$
+of L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
+*Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
+73–93, numbering of arXiv:1611.04209v4 (the version read), §1 and §2, which is defined there for
+strongly connected digraphs and $r > 0$. -/
 noncomputable def moranExtinctionProb (r : ℝ) : ℝ :=
   (∑ v, extinctionProbFrom (bdMatrix (adjWeight adj) r) {v}) / Fintype.card V
 
