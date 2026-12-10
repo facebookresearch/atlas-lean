@@ -7,9 +7,10 @@ $a \ge n - 1$ with
 $$h\left(-\frac{a}{n-1}\right) = -\frac{1}{n-1} \, c^{1/(n-1)}.$$
 
 Equivalently, $a = -(n-1) \, W_{-1}\left(-\frac{1}{n-1} c^{1/(n-1)}\right)$, where $W_{-1}$ is the
-lower real branch of the Lambert W function. With $c = 4/7$ this is the paper's $a_n$, and with
-$c = 4/(7m)$ for an integer $m \ge 1$ it is the paper's $A_{n,m}$.
+lower real branch of the Lambert W function. The arbitrary-$c$ statement generalizes two
+definitions in the paper: equation (3) in Section 2.1 defines $a_n$ with $c = 4/7$ for $n \ge 4$,
+and Section 3.3 defines $A_{n,m}$ with $c = 4/(7m)$ for $n \ge 5$ and integers $m \ge 1$.
 
 ## Sources
 
-- Aleksandar Petojević, Marjana Gorjanac Ranitović, Dragan Rastovac and Milinko Mandić, *The Golden Ratio, Factorials, and the Lambert W Function*, Journal of Integer Sequences 27 (2024), Article 24.5.7, Section 3.1 (the lower branch $W_{-1}$ defining $a_n$ and $A_{n,m}$).
+- Aleksandar Petojević, Marjana Gorjanac Ranitović, Dragan Rastovac and Milinko Mandić, *The Golden Ratio, Factorials, and the Lambert W Function*, Journal of Integer Sequences 27 (2024), Article 24.5.7, Section 2.1, equation (3), and Section 3.3.
