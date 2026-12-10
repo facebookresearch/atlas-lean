@@ -11,7 +11,11 @@ Identify the Euclidean plane with $\mathbb C$ using its standard origin and unit
 
 ## Proof depends on
 
-Lipman’s Theorem 1 (p. 1) identifies constructible collections with their fields of points. The corollary takes the least such collection containing the initial data.
+- [Complex subfields closed for straightedge-and-compass construction](complex-subfields-closed-for-construction.md)
+
+## Expansion
+
+A good expansion first defines straightedge-and-compass construction from an arbitrary, possibly infinite, set of initial points; [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-closure.md) treats finite initial sets with at least two points. The proof also uses Lipman’s Theorem 1 (p. 1), the correspondence between constructible collections and fields closed under conjugation and square roots, which has no page yet.
 
 ## Sources
 
