@@ -17,5 +17,5 @@ Let $p$ be a prime, let $n$ be an integer with $n \ge 2$, and let $G$ be a cycli
 
 ## Sources
 
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Example 11.1, p. 23, for a cyclic $p$-group of order greater than $p$.
-- J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 3.9(d), p. 47, for order $p^2$.
+- K. Conrad, [*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), §11, opening paragraph and Example 11.1, p. 23 (all cyclic $p$-groups of order greater than $p$); Theorem 4.1, p. 7 (internal semidirect products).
+- J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01, Example 3.9(d), p. 47 (order $p^2$); Example 6.30(b), p. 98 (direct-product indecomposability for cyclic prime-power orders).

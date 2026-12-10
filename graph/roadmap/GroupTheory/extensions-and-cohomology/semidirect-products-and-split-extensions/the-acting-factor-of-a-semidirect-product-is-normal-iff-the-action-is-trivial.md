@@ -11,4 +11,6 @@ Let $H$ and $K$ be groups, let $\varphi\colon K \to \operatorname{Aut}(H)$ be a 
 
 ## Sources
 
-- K. Conrad, *Semidirect products*, expository note, <https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf> (version dated 25 April 2026), Theorem 3.11, p. 7, with Definition 3.1, p. 3, for the multiplication.
+- K. Conrad, [*Semidirect products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Definition 3.1, p. 3 (multiplication), and Theorem 3.11 and proof, p. 7 (normality of the acting factor if and only if the action is trivial).
+- F. M. Goodman, [*Algebra: Abstract and Concrete*](https://homepage.divms.uiowa.edu/~goodman/algebrabook.dir/book.2.6.pdf), ed. 2.6, §3.2, Proposition 3.2.3 and Remark 3.2.4, pp. 160–161 (the group law, its two embedded factors, and the trivial-action direct product).
+- J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01, 3.12, p. 48 (when the identity on pairs identifies the direct and semidirect product laws).
