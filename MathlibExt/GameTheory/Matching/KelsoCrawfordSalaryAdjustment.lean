@@ -470,11 +470,11 @@ theorem Reachable.isCore {n : ℕ} {p : F → W → ℕ} (hr : M.Reachable n p) 
 /-! ### The theorem -/
 
 /-- **The Kelso–Crawford salary-adjustment process ends in the core.** Consider a Kelso–Crawford
-market with finitely many firms and workers. In the salary-adjustment process each firm `f` has,
-for each worker `w`, a salary level, initially `0`; level `k` is the `k`-th smallest salary of
-`S(f, w)` counting from `0`, and from `|S(f, w)|` on a salary above all of `f`'s feasible salaries
-and all differences of its gross products, at which `f` never hires. In each round every firm
-offers jobs, at the salaries of its levels, to its chosen hiring set at those salaries; every
+market with finitely many firms and workers. In the salary-adjustment process each firm $f$ has,
+for each worker $w$, a salary level, initially $0$; level $k$ is the $k$-th smallest salary of
+$S(f,w)$ counting from $0$, and from $\lvert S(f,w)\rvert$ on a salary above all of $f$'s feasible
+salaries and all differences of its gross products, at which $f$ never hires. In each round every
+firm offers jobs, at the salaries of its levels, to its chosen hiring set at those salaries; every
 worker holds an offer of greatest utility among those giving her at least her utility of
 unemployment, if there is one (any one, in a tie), and rejects her other offers; and every
 rejected firm moves to the next level for that worker. The process stops when no offer is
@@ -482,18 +482,19 @@ rejected, that is, when every worker has at most one offer and that offer, if an
 to her; it then assigns each worker to the firm offering her a job, if any, at that firm's salary.
 Then:
 1. an offer held in a round is made again in the next round, at the same salary;
-2. the process stops within `∑_{f, w} |S(f, w)|` rounds, however the workers break ties, and
-   until it stops it can always go on;
+2. the process stops within $\sum_{f\in F}\sum_{w\in W}\lvert S(f,w)\rvert$ rounds, however the
+   workers break ties, and until it stops it can always go on;
 3. it stops at an individually rational allocation in the core.
 
 Source: A. S. Kelso, Jr. and V. P. Crawford, "Job matching, coalition formation, and gross
 substitutes", Econometrica 50(6) (1982), 1483–1504 (read in the copy of the published article posted
 on Crawford's website), Section 4 (from p. 1489), Theorem 1 with Lemmas 1–4, for their process R1–R5
-of Section 3 (pp. 1488–1489), which starts every salary at the one `σ_ij` that makes the worker
-indifferent to unemployment and raises it by integer steps, in a market with finitely many workers
-and firms and integer salaries satisfying (MP), (NFL) and (GS) on all profit maximizers, where every
-worker ends employed; derived here: the forms of items 1–3 for the model here, with finite salary
-grids, unemployment and the chosen hiring sets, and the bound on the number of rounds. -/
+of Section 3 (pp. 1488–1489), which starts every salary at the one $\sigma_{ij}$ that makes the
+worker indifferent to unemployment and raises it by integer steps, in a market with finitely many
+workers and firms and integer salaries satisfying (MP), (NFL) and (GS) on all profit maximizers,
+where every worker ends employed; derived here: the forms of items 1–3 for the model here, with
+finite salary grids, unemployment and the chosen hiring sets, and the bound on the number of rounds.
+-/
 theorem salaryAdjustment_isCore :
     (∀ n p, M.Reachable n p → ∀ h, M.IsHold p h → ∀ w f, h w = some f →
       f ∈ M.offerers (M.next p h) w ∧ M.salaryVector (M.next p h) f w = M.salaryVector p f w) ∧
