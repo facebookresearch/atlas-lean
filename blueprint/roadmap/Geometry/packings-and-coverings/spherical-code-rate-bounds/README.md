@@ -9,7 +9,7 @@
 - [Strict decrease of spherical code hierarchy levels, as a statement](strict-decrease-of-spherical-code-hierarchy-levels.md)
 - [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound.md)
 - [Strict comparisons of localized spherical code rates, as a statement](localized-rate-comparisons.md)
-- [Eventual kissing number upper bound with exponent 0.39661](eventual-kissing-number-upper-bound.md)
+- [Eventual kissing number upper bound with exponent 0.39661, as a statement](eventual-kissing-number-upper-bound.md)
 - [The level rate is a greatest lower bound](is-glb-interlaced-rate-of-nat.md)
 - [The closed rate is a greatest lower bound](is-glb-interlaced-rate-top.md)
 - [Admissible spherical codes](is-spherical-code.md)
