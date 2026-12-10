@@ -46,9 +46,9 @@ $E \in \mathcal{S}$ with $w(E) = 0$, and that there is $A \in \mathcal{S}$ such 
 every $E \in \mathcal{S}$ with $E \subseteq A$ and $w(E) = 0$ for every $E \in \mathcal{S}$ with
 $E \subseteq X \setminus A$. Then $v(E) = 0$ for every $E \in \mathcal{S}$.
 
-S. Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B, result 9.34, p. 270,
-states the case where $v$ is a complex measure and $w$ is a (positive) measure; the general form is
-derived here. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B,
+result 9.34, p. 270, https://measure.axler.net/. The source states the case where $v$ is a
+complex measure and $w$ is a (positive) measure; the general form is derived here. -/
 theorem eq_zero_of_absolutelyContinuous_of_mutuallySingular {M N : Type*} [AddCommMonoid M]
     [TopologicalSpace M] [T2Space M] [AddCommMonoid N] [TopologicalSpace N]
     {v : VectorMeasure α M} {w : VectorMeasure α N} (hac : v ≪ᵥ w) (hs : v ⟂ᵥ w) : v = 0 := by
@@ -74,9 +74,10 @@ $\nu_a$ and $\nu_s$ on $\mathcal{S}$ with values in $V$ such that
 * there is $A \in \mathcal{S}$ such that $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with
   $E \subseteq A$, and $\mu(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-S. Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B, result 9.35, p. 271,
-states the case of complex measures; the form for finite total variation in a normed group is
-derived here, following the source's proof. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B,
+result 9.35, p. 271, https://measure.axler.net/. The source states the case of complex measures;
+the form for finite total variation in a normed group is derived here, following the source's
+proof. -/
 theorem exists_lebesgueDecomposition_of_isFiniteMeasure_variation {V : Type*}
     [NormedAddCommGroup V] (ν : VectorMeasure α V) [IsFiniteMeasure ν.variation]
     (μ : Measure α) :
@@ -133,9 +134,9 @@ $\nu_2(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq A$ and $\mu(E) = 
 $E \in \mathcal{S}$ with $E \subseteq X \setminus A$, and likewise for $\nu_2'$ with its own set
 $A'$. Then $\nu_1 = \nu_1'$ and $\nu_2 = \nu_2'$.
 
-S. Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B, result 9.35, p. 271,
-states the uniqueness for complex measures; the general form is derived here, following the source's
-proof. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B,
+result 9.35, p. 271, https://measure.axler.net/. The source states the uniqueness for complex
+measures; the general form is derived here, following the source's proof. -/
 theorem lebesgueDecomposition_unique {M : Type*} [AddCommGroup M] [TopologicalSpace M]
     [IsTopologicalAddGroup M] [T2Space M] {μ : Measure α} {ν₁ ν₂ ν₁' ν₂' : VectorMeasure α M}
     (h : ν₁ + ν₂ = ν₁' + ν₂') (h₁ : ν₁ ≪ᵥ μ.toENNRealVectorMeasure)
@@ -168,9 +169,10 @@ countably additive set functions on $\mathcal{S}$ with values in $V$ such that
 * there is $A \in \mathcal{S}$ such that $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with
   $E \subseteq A$, and $\mu(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-S. Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B, result 9.35, p. 271,
-states the case of complex measures; the form for finite total variation in a normed group is
-derived here, following the source's proof. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B,
+result 9.35, p. 271, https://measure.axler.net/. The source states the case of complex measures;
+the form for finite total variation in a normed group is derived here, following the source's
+proof. -/
 theorem existsUnique_lebesgueDecomposition {V : Type*} [NormedAddCommGroup V]
     (ν : VectorMeasure α V) [IsFiniteMeasure ν.variation] (μ : Measure α) :
     ∃! p : VectorMeasure α V × VectorMeasure α V, p.1 + p.2 = ν ∧
@@ -198,8 +200,8 @@ $(X, \mathcal{S})$ such that
   $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq A$, and $\mu(E) = 0$ for every
   $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-S. Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B, result 9.35, p. 271.
--/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B,
+result 9.35, p. 271, https://measure.axler.net/. -/
 theorem existsUnique_lebesgueDecomposition (ν : ComplexMeasure α) (μ : Measure α) :
     ∃! p : ComplexMeasure α × ComplexMeasure α, p.1 + p.2 = ν ∧
       p.1 ≪ᵥ μ.toENNRealVectorMeasure ∧ p.2 ⟂ᵥ μ.toENNRealVectorMeasure := by
@@ -223,9 +225,10 @@ $(X, \mathcal{S})$ such that
   $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq A$, and $\mu(E) = 0$ for every
   $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-Derived here: S. Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B, result
-9.35, p. 271, states the theorem for complex measures, and a margin note beside its proof observes
-that the construction gives real measures $\nu_a$ and $\nu_s$ when $\nu$ is a real measure. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, Springer GTM 282 (2020), §9B,
+result 9.35, p. 271, https://measure.axler.net/. The source states the theorem for complex
+measures, and a margin note beside its proof observes that the construction gives real measures
+$\nu_a$ and $\nu_s$ when $\nu$ is a real measure. The real version is derived here. -/
 theorem existsUnique_lebesgueDecomposition (ν : SignedMeasure α) (μ : Measure α) :
     ∃! p : SignedMeasure α × SignedMeasure α, p.1 + p.2 = ν ∧
       p.1 ≪ᵥ μ.toENNRealVectorMeasure ∧ p.2 ⟂ᵥ μ.toENNRealVectorMeasure := by
