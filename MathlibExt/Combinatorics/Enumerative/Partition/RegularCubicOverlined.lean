@@ -138,15 +138,18 @@ private lemma reduce_double (k : ℕ) (hk : 0 < k) : reduce (𝔣 (k * 2)) = red
   simpa using (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
     Nat.prime_two hk (by decide) (by decide) (by decide) n).symm
 
+/-- For $k \ge 1$, the Euler product $f_k$ is a unit in the ring of integer power series. -/
+private lemma qEulerProduct_isUnit {k : ℕ} (hk : 1 ≤ k) : IsUnit (𝔣 k) := by
+  rw [PowerSeries.isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
+  exact isUnit_one
+
 private lemma four_series : 𝔣 1 ^ 2 * 𝔣 8 * regularCubicOverlinedSeries 4 = 𝔣 2 * 𝔣 4 * 𝔣 16 := by
   have h := regularCubicOverlinedCount_generatingFunction (l := 4) (by decide)
   have hm : mk (regularCubicOverlinedCount 4) = regularCubicOverlinedSeries 4 := by
     ext n
     simp [regularCubicOverlinedCount]
   rw [hm] at h
-  have h4 : 𝔣 4 ≠ 0 := fun e ↦ by
-    simpa [e] using constantCoeff_qEulerProduct (k := 4) (by decide)
-  apply mul_left_cancel₀ h4
+  apply mul_left_cancel₀ (qEulerProduct_isUnit (k := 4) (by decide)).ne_zero
   linear_combination h
 
 /-- The odd part of the square of the generating function, with denominators cleared,
@@ -208,10 +211,7 @@ private lemma base_coeff (n : ℕ) :
     linear_combination heo - 2 * hH
   -- Modulo two, each Euler product with dyadic index is a power of the same series.
   let F := reduce (𝔣 1)
-  have hnz : F ≠ 0 := fun h ↦ by
-    have h' := congrArg (coeff 0) h
-    simp only [F, reduce, coeff_map, coeff_zero_eq_constantCoeff_apply,
-      constantCoeff_qEulerProduct (k := 1) (by decide), map_one, map_zero, one_ne_zero] at h'
+  have hnz : F ≠ 0 := ((qEulerProduct_isUnit le_rfl).map reduce).ne_zero
   have r2 : reduce (𝔣 2) = F ^ 2 := reduce_double 1 (by decide)
   have r4 : reduce (𝔣 4) = F ^ 4 := by rw [reduce_double 2 (by decide), r2, ← pow_mul]
   have r8 : reduce (𝔣 8) = F ^ 8 := by rw [reduce_double 4 (by decide), r4, ← pow_mul]
@@ -433,51 +433,49 @@ private lemma count_from_norm {k : ℕ} (hk : k % 8 = 3) (v : ℤ)
   unfold Int.ModEq at *
   omega
 
+/-- Let $p \ge 5$ be a prime with $\left(\frac{-2}{p}\right) = -1$, let $\delta, a, r$ be natural
+numbers with $r \equiv 3 \pmod 8$, and let the coefficient of $q^{3(8a + r)}$ in
+`theta * theta₈` be the reduction of an integer $v$. Then
+$a_4(4p^{2\delta} a + (r p^{2\delta} - 1)/2) \equiv 2v \pmod 4$. -/
+private lemma progression_from_norm (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
+    (hleg : legendreSym p (-2) = -1) (δ a r : ℕ) (hr : r % 8 = 3) (v : ℤ)
+    (hv : coeff (3 * (8 * a + r)) (theta * theta₈) = (v : ZMod 2)) :
+    regularCubicOverlinedCount 4 (4 * p ^ (2 * δ) * a + (r * p ^ (2 * δ) - 1) / 2) ≡
+      2 * v [ZMOD 4] := by
+  let P := p ^ (2 * δ)
+  have hP : P ≡ 1 [MOD 8] := by
+    simpa [P, pow_mul] using ((prime_square_mod p hp).of_dvd (by decide : 8 ∣ 24)).pow δ
+  have hk : (P * (8 * a + r)) % 8 = 3 := by
+    rw [Nat.mul_mod, show P % 8 = 1 from hP, one_mul]
+    omega
+  have he : (P * (8 * a + r) - 1) / 2 = 4 * P * a + (r * P - 1) / 2 := by
+    have : P * (8 * a + r) = 2 * (4 * P * a) + r * P := by ring
+    omega
+  rw [← he]
+  apply count_from_norm hk
+  rw [show 3 * (P * (8 * a + r)) = P * (3 * (8 * a + r)) by ring, iterated_descent p hp hleg, hv]
+
 private lemma prime_progression (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
     (hleg : legendreSym p (-2) = -1) (δ n : ℕ) :
     regularCubicOverlinedCount 4 (4 * p ^ (2 * δ) * n + (3 * p ^ (2 * δ) - 1) / 2) ≡
       2 * coeff n (𝔣 1 * 𝔣 8) [ZMOD 4] := by
-  let P := p ^ (2 * δ)
-  have hp0 : 0 < P := by dsimp [P]; positivity
-  have hP : P ≡ 1 [MOD 8] := by
-    simpa [P, pow_mul] using ((prime_square_mod p hp).of_dvd (by decide : 8 ∣ 24)).pow δ
-  have hk : (P * (8 * n + 3)) % 8 = 3 := by
-    rw [Nat.mul_mod, show P % 8 = 1 from hP, one_mul]
-    omega
-  have he : (P * (8 * n + 3) - 1) / 2 = 4 * P * n + (3 * P - 1) / 2 := by
-    have : P * (8 * n + 3) = 2 * (4 * P * n) + 3 * P := by ring
-    omega
-  rw [← he]
-  apply count_from_norm hk
-  rw [show 3 * (P * (8 * n + 3)) = P * (24 * n + 9) by ring,
-    iterated_descent p hp hleg, norm_coeff]
+  apply progression_from_norm p hp hleg δ n 3 rfl
+  rw [show 3 * (8 * n + 3) = 24 * n + 9 by ring, norm_coeff]
 
 private lemma vanishing_progression (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
     (hleg : legendreSym p (-2) = -1) (δ n t : ℕ) (ht : 1 ≤ t) (hlt : t ≤ p - 1) :
     regularCubicOverlinedCount 4 (4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t +
       (3 * p ^ (2 * δ + 2) - 1) / 2) ≡ 0 [ZMOD 4] := by
-  let P := p ^ (2 * δ)
   let m := p * (8 * n + 3) + 8 * t
   have hpp : p.Prime := Fact.out
-  have hP : P ≡ 1 [MOD 8] := by
-    simpa [P, pow_mul] using ((prime_square_mod p hp).of_dvd (by decide : 8 ∣ 24)).pow δ
-  have hs := (prime_square_mod p hp).of_dvd (by decide : 8 ∣ 24)
-  have hm : p * m = p ^ 2 * (8 * n + 3) + 8 * (p * t) := by dsimp [m]; ring
-  have hk : (P * (p * m)) % 8 = 3 := by
-    rw [Nat.mul_mod, show P % 8 = 1 from hP, one_mul, hm]
-    have h : p ^ 2 * (8 * n + 3) ≡ 1 * (8 * n + 3) [MOD 8] := hs.mul_right _
-    unfold Nat.ModEq at h
-    omega
-  have he : (P * (p * m) - 1) / 2 =
-      4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t +
-        (3 * p ^ (2 * δ + 2) - 1) / 2 := by
-    have h : P * (p * m) = 2 * (4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t) +
-        3 * p ^ (2 * δ + 2) := by simp only [P, m, pow_add]; ring
-    have : 0 < p ^ (2 * δ + 2) := by positivity
-    omega
-  rw [← he]
-  apply (count_from_norm hk 0 ?_).trans (by simp)
-  rw [show 3 * (P * (p * m)) = P * (p * (3 * m)) by ring, iterated_descent p hp hleg,
+  have hr : 3 * p ^ 2 % 8 = 3 := by
+    rw [Nat.mul_mod, show p ^ 2 % 8 = 1 from (prime_square_mod p hp).of_dvd (by decide : 8 ∣ 24)]
+  rw [show 4 * p ^ (2 * δ + 2) * n + 4 * p ^ (2 * δ + 1) * t + (3 * p ^ (2 * δ + 2) - 1) / 2 =
+      4 * p ^ (2 * δ) * (p ^ 2 * n + p * t) + (3 * p ^ 2 * p ^ (2 * δ) - 1) / 2 by
+    ring_nf]
+  apply (progression_from_norm p hp hleg δ (p ^ 2 * n + p * t) (3 * p ^ 2) hr 0 ?_).trans
+    (by simp)
+  rw [show 3 * (8 * (p ^ 2 * n + p * t) + 3 * p ^ 2) = p * (3 * m) by ring,
     norm_descent p hp hleg _ (dvd_mul_right p (3 * m))]
   apply coeff_expand_of_not_dvd
   rw [pow_two, Nat.mul_dvd_mul_iff_left (by omega : 0 < p)]
@@ -527,10 +525,9 @@ private theorem signed_theta_euler_quotient (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 
     simpa only [map_mul, map_pow, expand_qEulerProduct 9 2 (by decide) (by decide),
       expand_qEulerProduct 9 1 (by decide) (by decide)] using
       congrArg (expand 9 (by decide)) hS
-  have hunit : IsUnit (𝔣 2 * 𝔣 18) := by
-    rw [PowerSeries.isUnit_iff_constantCoeff]
-    simp [constantCoeff_qEulerProduct (by decide : 1 ≤ 2),
-      constantCoeff_qEulerProduct (by decide : 1 ≤ 18)]
+  have hunit : IsUnit (𝔣 2 * 𝔣 18) :=
+    (regularCubicOverlinedCount_four_prime_mod_four.qEulerProduct_isUnit (k := 2) (by decide)).mul
+      (regularCubicOverlinedCount_four_prime_mod_four.qEulerProduct_isUnit (k := 18) (by decide))
   apply mul_left_cancel₀ hunit.ne_zero
   calc
     _ = (S * 𝔣 2) * 𝔣 4 * 𝔣 18 * mk (regularCubicOverlinedCount 9) := by ring
@@ -544,12 +541,9 @@ private theorem signed_theta_reduce_two (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 𝔣
   let red := PowerSeries.map (Int.castRingHom (ZMod 2))
   have h2 : red (𝔣 2) = red (𝔣 1) ^ 2 :=
     regularCubicOverlinedCount_four_prime_mod_four.reduce_double 1 (by decide)
-  have hne : red (𝔣 2) ≠ 0 := by
-    intro h
-    have h0 := congrArg (coeff 0) h
-    simp only [red, coeff_map, coeff_zero_eq_constantCoeff_apply,
-      constantCoeff_qEulerProduct (by decide : 1 ≤ 2), map_one, map_zero, one_ne_zero] at h0
-  apply mul_right_cancel₀ hne
+  apply mul_right_cancel₀
+    ((regularCubicOverlinedCount_four_prime_mod_four.qEulerProduct_isUnit (k := 2)
+      (by decide)).map red).ne_zero
   have h := congrArg red hS
   simpa only [map_mul, map_pow, ← h2, one_mul] using h
 
