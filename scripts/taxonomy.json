@@ -32953,7 +32953,7 @@
   "MathlibExt/Geometry/FaryMilnorShared": {"to": "Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves", "title": "Fáry–Milnor theorem"},
   "MathlibExt/Geometry/InscribedRegularOctahedronSphere": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Regular octahedra inscribed in embedded spheres"},
   "MathlibExt/Geometry/SphericalCap": {"to": "Geometry/discrete-geometry", "title": "Spherical cap discrepancy"},
-  "MathlibExt/GroupTheory/GroupVarietyShared": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
+  "MathlibExt/GroupTheory/GroupVarietyShared": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Varieties of groups"},
   "MathlibExt/InformationTheory/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "MathlibExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
   "WantedExt/Analysis/ShapeRegularAffineScalingWanted": {"to": "Analysis/numerical-analysis", "title": "Higher-dimensional finite element methods"},
