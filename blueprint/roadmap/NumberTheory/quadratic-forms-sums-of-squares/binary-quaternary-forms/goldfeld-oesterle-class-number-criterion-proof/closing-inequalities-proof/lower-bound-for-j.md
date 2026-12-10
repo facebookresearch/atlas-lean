@@ -12,8 +12,6 @@ $|J(U)| \ge |c_1| \alpha_6 \log d \prod_{p \in P_U(d)} |G_p(1)|$, with
 $\alpha_6 = \alpha_2\bigl(1 + \bigl(\sum_{p \in P_U(d)} \operatorname{Re}(G_p'(1)/G_p(1)) - \alpha_3 - \kappa_1 - \kappa_2 \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}\bigr)(\log d)^{-1}\bigr)$,
 whenever $\alpha_6 \ge 0$ (after Oesterlé).
 
-This page takes the primes of $P(d)$ below $U$, the set $P$ to which it applies [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md).
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
