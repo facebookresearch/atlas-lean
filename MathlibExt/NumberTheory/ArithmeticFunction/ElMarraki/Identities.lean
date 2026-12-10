@@ -17,6 +17,7 @@ public import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Function.Floor
@@ -1056,14 +1057,10 @@ private lemma log_1600_gt : 7.368 < Real.log 1600 := by
   push_cast
   linarith
 
-/-- **Explicit upper bound for $\sum_{n \le x} |\mu(n)| / n$.** Let $\mu$ be the Möbius
-function. For every real $x \ge 1600$,
-$$\sum_{1 \le n \le \lfloor x \rfloor} \frac{|\mu(n)|}{n} < \frac{6}{\pi^2} \log x + 1.166.$$
-
-Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
-effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Lemma 1, eq. (2.1). -/
-public theorem sum_abs_moebius_div_lt {x : ℝ} (hx : 1600 ≤ x) :
-    ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| / n < (6 / Real.pi ^ 2) * Real.log x + 1.166 := by
+private lemma abs_moebius_harmonic_identity {x : ℝ} (hx : 1600 ≤ x) :
+    ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| / n =
+      (∑ n ∈ Finset.Icc (1 : ℕ) 1600, |(μ n : ℝ)| / (n : ℝ)) - Q 1600 / 1600 + Q x / x +
+      ∫ u in Set.Ioc (1600 : ℝ) x, Q u / u ^ 2 := by
   have hC0 : (0 : ℝ) < 1600 := by norm_num
   have hderiv : ∀ u ∈ Set.Icc (1600 : ℝ) x,
       HasDerivAt (fun t : ℝ => -(1 / t)) (1 / u ^ 2) u := by
@@ -1099,6 +1096,17 @@ public theorem sum_abs_moebius_div_lt {x : ℝ} (hx : 1600 ≤ x) :
       refine Finset.sum_congr rfl fun n _ => by ring
     rw [hint_eq, hps, htail, hQdef x, hQdef 1600, hsplit, Finset.sum_union hdisj]
     ring
+  exact hid
+
+/-- **Explicit upper bound for $\sum_{n \le x} |\mu(n)| / n$.** Let $\mu$ be the Möbius
+function. For every real $x \ge 1600$,
+$$\sum_{1 \le n \le \lfloor x \rfloor} \frac{|\mu(n)|}{n} < \frac{6}{\pi^2} \log x + 1.166.$$
+
+Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
+effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Lemma 1, eq. (2.1). -/
+public theorem sum_abs_moebius_div_lt {x : ℝ} (hx : 1600 ≤ x) :
+    ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| / n < (6 / Real.pi ^ 2) * Real.log x + 1.166 := by
+  have hid := abs_moebius_harmonic_identity hx
   have hQ_meas : Measurable (fun u : ℝ => Q u) :=
     (measurable_of_countable (fun k : ℕ => ∑ n ∈ Finset.Icc 1 k,
       |(μ n : ℝ)|)).comp measurable_natFloor
@@ -1961,5 +1969,90 @@ public theorem sum_abs_vonMangoldt_sub_one_div_lt {y : ℝ} (hy : Real.exp 20 �
   rw [hid]
   linarith
 
+
+open Real Set in
+/-- **Strong logarithmic mean of squarefree integers.** There exists a real constant $C$ such
+that, for $x\ge1600$, the reciprocal sum of the positive squarefree integers up to $x$ differs
+from $(6/\pi^2)\log x+C$ by at most $6.09/\sqrt{x}$. The coefficient $|\mu(n)|$ is the
+indicator of squarefree integers.
+
+Source: A. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes, version
+2013.01.07, Theorem 2.10, p. 56, Theorem 2.18, p. 70, and exercise 2.12, p. 78. The constant term
+and explicit remainder are derived here by integrating the squarefree counting error. -/
+public theorem squarefree_strong_logarithmic_mean :
+    ∃ C : ℝ, ∀ x : ℝ, 1600 ≤ x →
+      |(∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| / n) - ((6 / π ^ 2) * log x + C)| ≤
+        6.09 / √x := by
+  let c : ℝ := 6 / π ^ 2
+  let E (u : ℝ) := Q u - c*u
+  let f (u : ℝ) := E u / u^2
+  let g (u : ℝ) := 2.03 * u ^ (-(3 / 2 : ℝ))
+  have hQ : Measurable Q :=
+    (measurable_of_countable (fun k : ℕ => ∑ n ∈ Finset.Icc 1 k, |(μ n : ℝ)|)).comp
+      measurable_natFloor
+  have hbound {u : ℝ} (hu : 1600 ≤ u) : ‖f u‖ ≤ g u := by
+    have hu₀ : 0 < u := by linarith
+    have h := abs_Q_sub_main_le hu
+    have he : √u / u ^ 2 = u ^ (-(3 / 2 : ℝ)) := by
+      rw [Real.sqrt_eq_rpow, show u ^ 2 = u ^ (2 : ℝ) by norm_cast, ← Real.rpow_sub hu₀]
+      norm_num
+    calc
+      ‖f u‖ = |Q u - c*u| / u^2 := by simp [f, E]
+      _ ≤ (2.03 * √u) / u^2 := div_le_div_of_nonneg_right h (sq_nonneg u)
+      _ = g u := by dsimp [g]; rw [mul_div_assoc, he]
+  have hg {x : ℝ} (hx : 0 < x) : IntegrableOn g (Ioi x) :=
+    (integrableOn_Ioi_rpow_of_lt (by norm_num : -(3/2 : ℝ) < -1) hx).const_mul _
+  have hf : IntegrableOn f (Ioi 1600) := by
+    refine (hg (by norm_num : 0 < (1600 : ℝ))).mono' ?_ ?_
+    · exact ((hQ.sub (measurable_const.mul measurable_id)).div
+        (measurable_id.pow_const 2)).aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem («μ» := volume) (measurableSet_Ioi (a := (1600 : ℝ)))]
+        with u hu using hbound hu.le
+  let A := (∑ n ∈ Finset.Icc (1 : ℕ) 1600, |(μ n : ℝ)| / n) - Q 1600 / 1600
+  refine ⟨A + c - c * log 1600 + ∫ u in Ioi 1600, f u, fun x hx => ?_⟩
+  have hx₀ : 0 < x := by linarith
+  have hlog : ∫ u in Ioc 1600 x, c * u⁻¹ = c * (log x - log 1600) := by
+    rw [integral_const_mul, ← intervalIntegral.integral_of_le hx, integral_inv]
+    · rw [Real.log_div hx₀.ne' (by norm_num)]
+    · rw [uIcc_of_le hx]; simp
+  have hci : IntegrableOn (fun u : ℝ => c * u⁻¹) (Ioc 1600 x) := by
+    apply ContinuousOn.integrableOn_Icc _ |>.mono_set Ioc_subset_Icc_self
+    intro u hu
+    have hu₀ : id u ≠ 0 := by change u ≠ 0; linarith [hu.1]
+    exact continuousWithinAt_const.mul (continuousWithinAt_id.inv₀ hu₀)
+  have hint : (∫ u in Ioc 1600 x, Q u / u^2) =
+      c*(log x-log 1600) + (∫ u in Ioi 1600, f u) - ∫ u in Ioi x, f u := by
+    have he := intervalIntegral.integral_Ioi_sub_Ioi hf hx
+    rw [intervalIntegral.integral_of_le hx] at he
+    calc
+      _ = ∫ u in Ioc 1600 x, c * u⁻¹ + f u := by
+        apply setIntegral_congr_fun measurableSet_Ioc
+        intro u hu; dsimp [f, E]; field_simp [show u ≠ 0 by linarith [hu.1]]; ring
+      _ = _ := by rw [integral_add hci (hf.mono_set Ioc_subset_Ioi_self), hlog, ← he]; ring
+  have htail : |∫ u in Ioi x, f u| ≤ 4.06 / √x := by
+    have he := norm_integral_le_of_norm_le («μ» := volume.restrict (Ioi x)) (hg hx₀)
+      (f := f) (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+        exact hbound (hx.trans hu.le))
+    rw [Real.norm_eq_abs] at he
+    calc
+      _ ≤ ∫ u in Ioi x, g u := he
+      _ = _ := by
+        simp only [g, integral_const_mul,
+          integral_Ioi_rpow_of_lt (by norm_num : -(3/2 : ℝ) < -1) hx₀]
+        rw [show -(3/2 : ℝ)+1 = -(1/2) by norm_num, Real.rpow_neg hx₀.le, ← Real.sqrt_eq_rpow]
+        ring
+  have hxerr : |E x / x| ≤ 2.03 / √x := by
+    rw [abs_div, abs_of_pos hx₀]
+    calc
+      _ ≤ 2.03*√x/x := div_le_div_of_nonneg_right (abs_Q_sub_main_le hx) hx₀.le
+      _ = _ := by field_simp [(Real.sqrt_pos.mpr hx₀).ne']; nlinarith [Real.sq_sqrt hx₀.le]
+  rw [abs_moebius_harmonic_identity hx, hint]
+  change |A + Q x/x + _ - (c*log x + _)| ≤ _
+  calc
+    _ = |E x/x - ∫ u in Ioi x, f u| := by congr 1; dsimp [E]; field_simp; ring
+    _ ≤ |E x/x| + |∫ u in Ioi x, f u| := abs_sub ..
+    _ ≤ 2.03 / √x + 4.06 / √x := add_le_add hxerr htail
+    _ = 6.09 / √x := by ring
 
 end MetaMathlibExt.ElMarraki
