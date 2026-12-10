@@ -156,14 +156,12 @@ open Matrix MeasureTheory
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {π : ι → ℝ}
 
-/-- **The time reversal in matrix form.** For a vector `π` with nonzero entries on a finite type
-`ι` and a real matrix `P` on `ι`, the matrix with entries `π j * P j i / π i` is
-`diag(π)⁻¹ Pᵀ diag(π)`.
+/-- **The time reversal in matrix form.** Let $P$ be a real matrix on a finite set and let $\pi$
+be a real vector with no zero entries. With $D=\operatorname{diag}(\pi)$, the matrix with entries
+$\pi_jP_{ji}/\pi_i$ equals $D^{-1}P^\top D$.
 
-Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
-Section 4.2, Eq. (43), for the transition matrix `P` of a finite Markov chain and its stationary
-distribution `π`; derived here for any `π` with nonzero entries: `diag(π)⁻¹ = diag(1 / π)`, and the
-`(i, j)` entry of `diag(1 / π) Pᵀ diag(π)` is `π j * P j i / π i`. -/
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, (43), for stationary chains;
+the identity for arbitrary real matrices and nonzero weights is derived here. -/
 theorem timeReversal_eq_inv_diagonal_mul (hπ : ∀ i, π i ≠ 0) (P : Matrix ι ι ℝ) :
     Matrix.of (fun i j => π j * P j i / π i) = (diagonal π)⁻¹ * Pᵀ * diagonal π := by
   have hinv : (diagonal π)⁻¹ = diagonal π⁻¹ := by
@@ -175,14 +173,12 @@ theorem timeReversal_eq_inv_diagonal_mul (hπ : ∀ i, π i ≠ 0) (P : Matrix �
   ring
 
 omit [DecidableEq ι] in
-/-- **The time reversal fixes its vector.** For a vector `π` with nonzero entries on a finite type
-`ι` and a real matrix `P` on `ι` whose rows sum to `1`, the matrix `P*` with entries
-`π j * P j i / π i` satisfies `π ᵥ* P* = π`.
+/-- **The time reversal fixes its vector.** Let $P$ be a real matrix on a finite set with all row
+sums equal to one, and let $\pi$ be a real row vector with no zero entries. The matrix defined by
+$R_{ij}=\pi_jP_{ji}/\pi_i$ satisfies $\pi R=\pi$.
 
-Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
-Section 4.2, the sentence after Eq. (43), for the transition matrix `P` of a finite Markov chain and
-its stationary distribution `π`; derived here for any `π` with nonzero entries:
-`∑ i, π i * (π j * P j i / π i) = π j * ∑ i, P j i = π j`. -/
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, after (43), for stationary chains;
+the unit-row-sum version with arbitrary nonzero weights is derived here. -/
 theorem vecMul_timeReversal (hπ : ∀ i, π i ≠ 0) {P : Matrix ι ι ℝ} (hP : ∀ i, ∑ j, P i j = 1) :
     π ᵥ* Matrix.of (fun i j => π j * P j i / π i) = π := by
   funext j
@@ -190,17 +186,13 @@ theorem vecMul_timeReversal (hπ : ∀ i, π i ≠ 0) {P : Matrix ι ι ℝ} (hP
   rw [Finset.sum_congr rfl fun i _ => mul_div_cancel_left₀ (π j * P j i) (hπ i), ← Finset.mul_sum,
     hP j, mul_one]
 
-/-- **The time reversal is the adjoint for the weighted bilinear form.** Let `π` be a vector with
-nonzero entries on a finite type `ι`, and write `⟨x, y⟩_π = xᵀ diag(π) y`, a bilinear form, an
-inner product when `π` is positive. Real matrices `A` and `P` on `ι` satisfy
-`⟨A x, y⟩_π = ⟨x, P y⟩_π` for all vectors `x` and `y` if and only if `A` has the entries
-`π j * P j i / π i`.
+/-- **The time reversal is the adjoint for the weighted bilinear form.** Let $A,P$ be real matrices
+on a finite set and let $\pi$ be a real vector with no zero entries. Set
+$B(x,y)=x^\top\operatorname{diag}(\pi)y$. Then $B(Ax,y)=B(x,Py)$ for all real vectors $x,y$
+if and only if $A_{ij}=\pi_jP_{ji}/\pi_i$ for all $i,j$.
 
-Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
-Section 4.2, Eqs. (46) and (47), for the transition matrix `P` of a finite Markov chain and its
-stationary distribution `π`; derived here for any `π` with nonzero entries: the two sides are
-`xᵀ (Aᵀ diag(π)) y` and `xᵀ (diag(π) P) y`, which agree for all `x` and `y` exactly when
-`A i j * π i = π j * P j i` for all `i` and `j`. -/
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, (46)–(47), for stationary chains;
+the characterization for arbitrary real matrices and nonzero weights is derived here. -/
 theorem adjoint_iff_eq_timeReversal (hπ : ∀ i, π i ≠ 0) (A P : Matrix ι ι ℝ) :
     (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (P *ᵥ y))) ↔
       A = Matrix.of (fun i j => π j * P j i / π i) := by
@@ -221,12 +213,12 @@ theorem adjoint_iff_eq_timeReversal (hπ : ∀ i, π i ≠ 0) (A P : Matrix ι �
     ext i j
     rw [mul_diagonal, diagonal_mul, transpose_apply, of_apply, div_mul_cancel₀ _ (hπ j)]
 
-/-- **Self-adjoint matrices are those in detailed balance.** For a vector `π` with nonzero entries
-on a finite type `ι` and a real matrix `A` on `ι`, `⟨A x, y⟩_π = ⟨x, A y⟩_π` for all vectors `x`
-and `y`, where `⟨x, y⟩_π = xᵀ diag(π) y`, if and only if `π i * A i j = π j * A j i` for all `i`
-and `j`.
+/-- **Self-adjoint matrices are those in detailed balance.** Let $A$ be a real matrix on a finite
+set, let $\pi$ be a real vector with no zero entries, and set
+$B(x,y)=x^\top\operatorname{diag}(\pi)y$.
+Then $B(Ax,y)=B(x,Ay)$ for all real vectors $x,y$ iff $\pi_iA_{ij}=\pi_jA_{ji}$ for all $i,j$.
 
-Source: derived here from `adjoint_iff_eq_timeReversal` with `P = A`. -/
+Source: derived here from `adjoint_iff_eq_timeReversal`. -/
 theorem selfAdjoint_iff_detailedBalance (hπ : ∀ i, π i ≠ 0) (A : Matrix ι ι ℝ) :
     (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (A *ᵥ y))) ↔
       ∀ i j, π i * A i j = π j * A j i := by
@@ -235,15 +227,13 @@ theorem selfAdjoint_iff_detailedBalance (hπ : ∀ i, π i ≠ 0) (A : Matrix ι
   rw [of_apply, eq_div_iff (hπ i), mul_comm (A i j)]
 
 omit [DecidableEq ι] in
-/-- **The time reversal is the conditional law of the earlier state.** Let `π` be a vector with
-positive entries on a finite type `ι`, and `P` a matrix with nonnegative entries such that
-`π ᵥ* P = π`. Let `X` and `Y` be maps from a measure space to `ι` with measurable fibres such that
-`μ(X = a, Y = b) = π a * P a b` for all `a` and `b`. Then `μ(X = a | Y = b) = π a * P a b / π b`.
+/-- **The time reversal is the conditional law of the earlier state.** On a finite set $I$, let
+$\pi$ be a positive real row vector and $P$ a nonnegative real matrix with $\pi P=\pi$. Let $X,Y$
+map a measure space with measure $\mu$ into $I$, with measurable fibres and
+$\mu(X=a,Y=b)=\pi_aP_{ab}$ for all $a,b$. Then $\mu(X=a\mid Y=b)=\pi_aP_{ab}/\pi_b$ for all $a,b$.
 
-Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
-Section 4.2, Eqs. (39)–(41), for two consecutive states of a finite Markov chain in its stationary
-distribution; derived here for any such joint law: `μ(Y = b) = ∑ a, π a * P a b = π b`, and
-`μ(X = a | Y = b)` is `μ(X = a, Y = b) / μ(Y = b)`. -/
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, (39)–(41), for a chain sampled in
+stationarity; the formula for an arbitrary measure with the stated joint masses is derived here. -/
 theorem cond_preimage_eq_timeReversal (hπ : ∀ i, 0 < π i) {P : Matrix ι ι ℝ}
     (hP : ∀ i j, 0 ≤ P i j) (hstat : π ᵥ* P = π) {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X Y : Ω → ι} (hX : ∀ a, MeasurableSet (X ⁻¹' {a}))
