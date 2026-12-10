@@ -165,12 +165,17 @@ private lemma carry_index_has_shifted_interval_multiple {p r s i : ℕ}
       nlinarith
   · exact ⟨a + 1, by rw [mul_comm]⟩
 
-private lemma r_mul_choose_factorization_le_interval_sup {p r m : ℕ}
-    (hp : p.Prime) (hr : 0 < r) (hrm : r ≤ m) :
-    (r * m.choose r).factorization p ≤
-      (Finset.Icc r m).sup fun x => x.factorization p := by
+/-- For a prime `p` and `0 < r ≤ m`, the `p`-adic valuation of `r * m.choose r` is at most
+the largest `p`-adic valuation of an element of a finite set `S` of nonzero naturals, provided
+`S` contains a multiple of `p ^ i` for every `i` with `p ^ i ∣ r` and for every `i` with
+`p ^ i ≤ r % p ^ i + (m - r) % p ^ i` (a carry when adding `r` and `m - r` in base `p`). -/
+private lemma r_mul_choose_factorization_le_sup_of_multiples {p r m : ℕ} {S : Finset ℕ}
+    (hp : p.Prime) (hr : 0 < r) (hrm : r ≤ m) (hS : ∀ t ∈ S, t ≠ 0)
+    (hD : ∀ i, p ^ i ∣ r → ∃ t ∈ S, p ^ i ∣ t)
+    (hC : ∀ i, p ^ i ≤ r % p ^ i + (m - r) % p ^ i → ∃ t ∈ S, p ^ i ∣ t) :
+    (r * m.choose r).factorization p ≤ S.sup fun x => x.factorization p := by
   classical
-  let H := (Finset.Icc r m).sup fun x => x.factorization p
+  let H := S.sup fun x => x.factorization p
   let D : Finset ℕ := {i ∈ Finset.Ico 1 r | p ^ i ∣ r}
   let C : Finset ℕ :=
     {i ∈ Finset.Ico 1 (m + 1) | p ^ i ≤ r % p ^ i + (m - r) % p ^ i}
@@ -197,6 +202,11 @@ private lemma r_mul_choose_factorization_le_interval_sup {p r m : ℕ}
     have hmodlt : (m - r) % p ^ i < p ^ i := Nat.mod_lt _ hdpos
     rw [hmodr, zero_add] at hCcarry
     exact (not_le_of_gt hmodlt) hCcarry
+  have hle_H : ∀ i, (∃ t ∈ S, p ^ i ∣ t) → i ≤ H := by
+    rintro i ⟨t, htmem, hdiv⟩
+    have hit : i ≤ t.factorization p :=
+      (hp.pow_dvd_iff_le_factorization (hS t htmem)).mp hdiv
+    exact hit.trans (Finset.le_sup (s := S) (f := fun x => x.factorization p) htmem)
   have hsubset : D ∪ C ⊆ Finset.Icc 1 H := by
     intro i hi
     rw [Finset.mem_union] at hi
@@ -206,22 +216,8 @@ private lemma r_mul_choose_factorization_le_interval_sup {p r m : ℕ}
       · exact (Finset.mem_Ico.mp (Finset.mem_filter.mp hiD).1).1
       · exact (Finset.mem_Ico.mp (Finset.mem_filter.mp hiC).1).1
     · rcases hi with hiD | hiC
-      · have hiD' : i ∈ D := hiD
-        rcases Finset.mem_filter.mp hiD' with ⟨hiDIco, hDdvd⟩
-        have hir : i ≤ r.factorization p :=
-          (hp.pow_dvd_iff_le_factorization hr.ne').mp hDdvd
-        have hrmem : r ∈ Finset.Icc r m := by simp [hrm]
-        exact hir.trans (Finset.le_sup (s := Finset.Icc r m)
-          (f := fun x => x.factorization p) hrmem)
-      · have hiC' : i ∈ C := hiC
-        rcases Finset.mem_filter.mp hiC' with ⟨hiCIco, hCcarry⟩
-        obtain ⟨t, htmem, hdiv⟩ :=
-          carry_index_has_interval_multiple hp hrm hCcarry
-        have htpos : t ≠ 0 := Nat.ne_of_gt (hr.trans_le (Finset.mem_Icc.mp htmem).1)
-        have hit : i ≤ t.factorization p :=
-          (hp.pow_dvd_iff_le_factorization htpos).mp hdiv
-        exact hit.trans (Finset.le_sup (s := Finset.Icc r m)
-          (f := fun x => x.factorization p) htmem)
+      · exact hle_H i (hD i (Finset.mem_filter.mp hiD).2)
+      · exact hle_H i (hC i (Finset.mem_filter.mp hiC).2)
   calc
     (r * m.choose r).factorization p
         = D.card + C.card := by rw [hmul, hDcard, hCcard]
@@ -229,77 +225,28 @@ private lemma r_mul_choose_factorization_le_interval_sup {p r m : ℕ}
     _ ≤ (Finset.Icc 1 H).card := Finset.card_le_card hsubset
     _ = H := by simp
 
+private lemma r_mul_choose_factorization_le_interval_sup {p r m : ℕ}
+    (hp : p.Prime) (hr : 0 < r) (hrm : r ≤ m) :
+    (r * m.choose r).factorization p ≤
+      (Finset.Icc r m).sup fun x => x.factorization p := by
+  have hrmem : r ∈ Finset.Icc r m := by simp [hrm]
+  exact r_mul_choose_factorization_le_sup_of_multiples hp hr hrm
+    (fun t ht => Nat.ne_of_gt (hr.trans_le (Finset.mem_Icc.mp ht).1))
+    (fun i hdvd => ⟨r, hrmem, hdvd⟩)
+    (fun i hcarry => carry_index_has_interval_multiple hp hrm hcarry)
+
 private lemma r_mul_choose_factorization_le_shifted_interval_sup {p r s : ℕ}
     (hp : p.Prime) (hr : 0 < r) (hs : 0 < s) :
     (r * (s + r - 1).choose r).factorization p ≤
       (Finset.Icc s (s + r - 1)).sup fun x => x.factorization p := by
-  classical
-  let m := s + r - 1
-  let H := (Finset.Icc s m).sup fun x => x.factorization p
-  let D : Finset ℕ := {i ∈ Finset.Ico 1 r | p ^ i ∣ r}
-  let C : Finset ℕ :=
-    {i ∈ Finset.Ico 1 (m + 1) | p ^ i ≤ r % p ^ i + (s - 1) % p ^ i}
-  have hrm : r ≤ m := by dsimp [m]; omega
-  have hmpos : 0 < m := hr.trans_le hrm
-  have hchoose_ne : m.choose r ≠ 0 := Nat.choose_ne_zero hrm
-  have hmul :
-      (r * m.choose r).factorization p =
-        r.factorization p + (m.choose r).factorization p := by
-    rw [Nat.factorization_mul hr.ne' hchoose_ne]
-    rfl
-  have hDcard : D.card = r.factorization p := by
-    simp [D, Nat.factorization_eq_card_pow_dvd r hp]
-  have hlog : Nat.log p m < m + 1 :=
-    (Nat.log_lt_self p hmpos.ne').trans (Nat.lt_succ_self m)
-  have hCcard : C.card = (m.choose r).factorization p := by
-    have hsub : m - r = s - 1 := by dsimp [m]; omega
-    rw [Nat.factorization_choose hp hrm hlog]
-    simp [C, hsub, add_comm]
-  have hdisj : Disjoint D C := by
-    rw [Finset.disjoint_left]
-    intro i hiD hiC
-    rcases Finset.mem_filter.mp hiD with ⟨hiDIco, hDdvd⟩
-    rcases Finset.mem_filter.mp hiC with ⟨hiCIco, hCcarry⟩
-    have hdpos : 0 < p ^ i := pow_pos hp.pos i
-    have hmodr : r % p ^ i = 0 := Nat.mod_eq_zero_of_dvd hDdvd
-    have hmodlt : (s - 1) % p ^ i < p ^ i := Nat.mod_lt _ hdpos
-    rw [hmodr, zero_add] at hCcarry
-    exact (not_le_of_gt hmodlt) hCcarry
-  have hsubset : D ∪ C ⊆ Finset.Icc 1 H := by
-    intro i hi
-    rw [Finset.mem_union] at hi
-    rw [Finset.mem_Icc]
-    constructor
-    · rcases hi with hiD | hiC
-      · exact (Finset.mem_Ico.mp (Finset.mem_filter.mp hiD).1).1
-      · exact (Finset.mem_Ico.mp (Finset.mem_filter.mp hiC).1).1
-    · rcases hi with hiD | hiC
-      · have hiD' : i ∈ D := hiD
-        rcases Finset.mem_filter.mp hiD' with ⟨hiDIco, hDdvd⟩
-        have hdvd_le : p ^ i ≤ r := Nat.le_of_dvd hr hDdvd
-        obtain ⟨t, htmem, hdiv⟩ :=
-          interval_has_multiple_of_le_length (pow_pos hp.pos i) hs hdvd_le
-        have htpos : t ≠ 0 := Nat.ne_of_gt (hs.trans_le (Finset.mem_Icc.mp htmem).1)
-        have hit : i ≤ t.factorization p :=
-          (hp.pow_dvd_iff_le_factorization htpos).mp hdiv
-        exact hit.trans (Finset.le_sup (s := Finset.Icc s m)
-          (f := fun x => x.factorization p) htmem)
-      · have hiC' : i ∈ C := hiC
-        rcases Finset.mem_filter.mp hiC' with ⟨hiCIco, hCcarry⟩
-        obtain ⟨t, htmem, hdiv⟩ :=
-          carry_index_has_shifted_interval_multiple hp hs hCcarry
-        have htpos : t ≠ 0 := Nat.ne_of_gt (hs.trans_le (Finset.mem_Icc.mp htmem).1)
-        have hit : i ≤ t.factorization p :=
-          (hp.pow_dvd_iff_le_factorization htpos).mp hdiv
-        exact hit.trans (Finset.le_sup (s := Finset.Icc s m)
-          (f := fun x => x.factorization p) htmem)
-  calc
-    (r * (s + r - 1).choose r).factorization p
-        = (r * m.choose r).factorization p := by dsimp [m]
-    _ = D.card + C.card := by rw [hmul, hDcard, hCcard]
-    _ = (D ∪ C).card := (Finset.card_union_of_disjoint hdisj).symm
-    _ ≤ (Finset.Icc 1 H).card := Finset.card_le_card hsubset
-    _ = H := by simp
+  have hrm : r ≤ s + r - 1 := by omega
+  have hsub : s + r - 1 - r = s - 1 := by omega
+  exact r_mul_choose_factorization_le_sup_of_multiples hp hr hrm
+    (fun t ht => Nat.ne_of_gt (hs.trans_le (Finset.mem_Icc.mp ht).1))
+    (fun i hdvd => interval_has_multiple_of_le_length (pow_pos hp.pos i) hs
+      (Nat.le_of_dvd hr hdvd))
+    (fun i hcarry => carry_index_has_shifted_interval_multiple hp hs
+      (by rwa [hsub] at hcarry))
 
 private lemma ascFactorial_factorization_le (p r N k : ℕ)
     (hp : p.Prime) (hr : 0 < r) (hk : k ∈ Finset.Icc 1 N) :
@@ -322,13 +269,7 @@ private lemma ascFactorial_factorization_le (p r N k : ℕ)
   have hblock :
       k.ascFactorial r = (r - 1).factorial * (r * m.choose r) := by
     dsimp [m]
-    rw [Nat.ascFactorial_eq_factorial_mul_choose']
-    have hrfact : r.factorial = (r - 1).factorial * r := by
-      cases r with
-      | zero => cases hr
-      | succ s =>
-          simp [Nat.factorial, Nat.mul_comm]
-    rw [hrfact]
+    rw [Nat.ascFactorial_eq_factorial_mul_choose', ← Nat.mul_factorial_pred hr.ne']
     ring
   rw [hblock, Nat.factorization_mul hfact_ne hmul_ne]
   change (r - 1).factorial.factorization p + (r * m.choose r).factorization p ≤
@@ -357,13 +298,7 @@ private lemma ascFactorial_factorization_le_local_interval (p r s : ℕ)
   have hblock :
       s.ascFactorial r = (r - 1).factorial * (r * m.choose r) := by
     dsimp [m]
-    rw [Nat.ascFactorial_eq_factorial_mul_choose']
-    have hrfact : r.factorial = (r - 1).factorial * r := by
-      cases r with
-      | zero => cases hr
-      | succ r =>
-          simp [Nat.factorial, Nat.mul_comm]
-    rw [hrfact]
+    rw [Nat.ascFactorial_eq_factorial_mul_choose', ← Nat.mul_factorial_pred hr.ne']
     ring
   rw [hblock, Nat.factorization_mul hfact_ne hmul_ne]
   rw [intervalLCM, factorization_tailLCM p s (s + r - 1) hs]
@@ -435,6 +370,24 @@ private lemma self_dvd_mul_choose (r m : ℕ) (hr : 0 < r) (hrm : r ≤ m) :
       rw [← Nat.add_one_mul_choose_eq]
     _ = m * (m - 1).choose (r - 1) := by rw [hm]
 
+/-- If `0 < k`, `m ≠ 0`, and `(r - 1)! * m ∣ k.ascFactorial r`, then for every natural `p`,
+`(r - 1).factorial.factorization p + m.factorization p ≤ (k.ascFactorial r).factorization p`. -/
+private lemma factorial_add_factorization_le_ascFactorial {p r m k : ℕ}
+    (hm : m ≠ 0) (hk : 0 < k) (hdiv : (r - 1).factorial * m ∣ k.ascFactorial r) :
+    (r - 1).factorial.factorization p + m.factorization p ≤
+      (k.ascFactorial r).factorization p := by
+  have hfact_ne : (r - 1).factorial ≠ 0 := Nat.factorial_ne_zero _
+  have hprod_ne : (r - 1).factorial * m ≠ 0 := mul_ne_zero hfact_ne hm
+  have hblock_ne : k.ascFactorial r ≠ 0 := by
+    rw [← Nat.succ_pred_eq_of_pos hk]
+    exact Nat.ne_of_gt (Nat.ascFactorial_pos (k - 1) r)
+  have hle :
+      ((r - 1).factorial * m).factorization p ≤
+        (k.ascFactorial r).factorization p :=
+    Nat.factorization_le_factorization_of_dvd_right hdiv hprod_ne hblock_ne
+  rw [Nat.factorization_mul hfact_ne hm] at hle
+  exact hle
+
 private lemma endpoint_factorization_le_ascFactorial (p r N m : ℕ)
     (hr : 0 < r) (hN : 0 < N) (hm : m ∈ Finset.Icc r (N + r - 1)) :
     (r - 1).factorial.factorization p + m.factorization p ≤
@@ -447,20 +400,11 @@ private lemma endpoint_factorization_le_ascFactorial (p r N m : ℕ)
     rw [Finset.mem_Icc]
     dsimp [k]
     constructor <;> omega
-  have hfact_ne : (r - 1).factorial ≠ 0 := Nat.factorial_ne_zero _
   have hm_ne : m ≠ 0 := Nat.ne_of_gt (hr.trans_le hrm)
-  have hprod_ne : (r - 1).factorial * m ≠ 0 := mul_ne_zero hfact_ne hm_ne
-  have hblock_ne : k.ascFactorial r ≠ 0 := by
-    dsimp [k]
-    exact Nat.ne_of_gt (Nat.ascFactorial_pos (m - r) r)
   have hdiv := factorial_mul_endpoint_dvd_ascFactorial r m hr hrm
-  have hle :
-      ((r - 1).factorial * m).factorization p ≤
-        (k.ascFactorial r).factorization p :=
-    Nat.factorization_le_factorization_of_dvd_right hdiv hprod_ne hblock_ne
-  rw [Nat.factorization_mul hfact_ne hm_ne] at hle
-  exact hle.trans (Finset.le_sup (s := Finset.Icc 1 N)
-    (f := fun k => (k.ascFactorial r).factorization p) hkmem)
+  exact (factorial_add_factorization_le_ascFactorial hm_ne (Nat.succ_pos (m - r)) hdiv).trans
+    (Finset.le_sup (s := Finset.Icc 1 N)
+      (f := fun k => (k.ascFactorial r).factorization p) hkmem)
 
 theorem factorization_shiftedRisingLCM (p a r N : ℕ)
     (ha : 0 < a) (hr : 0 < r) (hN : 0 < N) (hNr : r - 1 ≤ N) :
@@ -509,24 +453,16 @@ theorem factorization_shiftedRisingLCM (p a r N : ℕ)
           S.sup (fun x => x.factorization p) ≤
         (Finset.Icc a (a + N - 1)).sup fun k => (k.ascFactorial r).factorization p
       rw [hsup]
-      have hfact_ne : (r - 1).factorial ≠ 0 := Nat.factorial_ne_zero _
       have hm_ne : m ≠ 0 := Nat.ne_of_gt (ha.trans_le (Finset.mem_Icc.mp hm).1)
-      have hprod_ne : (r - 1).factorial * m ≠ 0 := mul_ne_zero hfact_ne hm_ne
       by_cases hmstart : m ≤ a + N - 1
       · have hkmem : m ∈ Finset.Icc a (a + N - 1) := by
           rw [Finset.mem_Icc]
           exact ⟨(Finset.mem_Icc.mp hm).1, hmstart⟩
-        have hblock_ne : m.ascFactorial r ≠ 0 := by
-          rw [← Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero hm_ne)]
-          exact Nat.ne_of_gt (Nat.ascFactorial_pos (m - 1) r)
         have hdiv := factorial_mul_startpoint_dvd_ascFactorial r m hr
-        have hle :
-            ((r - 1).factorial * m).factorization p ≤
-              (m.ascFactorial r).factorization p :=
-          Nat.factorization_le_factorization_of_dvd_right hdiv hprod_ne hblock_ne
-        rw [Nat.factorization_mul hfact_ne hm_ne] at hle
-        exact hle.trans (Finset.le_sup (s := Finset.Icc a (a + N - 1))
-          (f := fun k => (k.ascFactorial r).factorization p) hkmem)
+        exact (factorial_add_factorization_le_ascFactorial hm_ne
+            (Nat.pos_of_ne_zero hm_ne) hdiv).trans
+          (Finset.le_sup (s := Finset.Icc a (a + N - 1))
+            (f := fun k => (k.ascFactorial r).factorization p) hkmem)
       · let k := m - r + 1
         have hm_ge_start : a + N ≤ m := by omega
         have hm_ge_endpoint : a + r - 1 ≤ m := by omega
@@ -540,17 +476,10 @@ theorem factorization_shiftedRisingLCM (p a r N : ℕ)
               simpa [S, M] using (Finset.mem_Icc.mp hm).2
             omega
         have hkpos : 0 < k := ha.trans_le (Finset.mem_Icc.mp hkmem).1
-        have hblock_ne : k.ascFactorial r ≠ 0 := by
-          rw [← Nat.succ_pred_eq_of_pos hkpos]
-          exact Nat.ne_of_gt (Nat.ascFactorial_pos (k - 1) r)
         have hdiv := factorial_mul_endpoint_dvd_ascFactorial r m hr hrm
-        have hle :
-            ((r - 1).factorial * m).factorization p ≤
-              (k.ascFactorial r).factorization p :=
-          Nat.factorization_le_factorization_of_dvd_right hdiv hprod_ne hblock_ne
-        rw [Nat.factorization_mul hfact_ne hm_ne] at hle
-        exact hle.trans (Finset.le_sup (s := Finset.Icc a (a + N - 1))
-          (f := fun k => (k.ascFactorial r).factorization p) hkmem)
+        exact (factorial_add_factorization_le_ascFactorial hm_ne hkpos hdiv).trans
+          (Finset.le_sup (s := Finset.Icc a (a + N - 1))
+            (f := fun k => (k.ascFactorial r).factorization p) hkmem)
   · simp [Nat.factorization_eq_zero_of_not_prime, hp]
 
 theorem factorization_risingLCM (p r N : ℕ)

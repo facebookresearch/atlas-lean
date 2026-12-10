@@ -11,7 +11,7 @@ Portions of the integral-closure setup and field-element adapter are adapted
 from `P2M/Sol/S_flt_regular.lean`, lines 2519–2580, in
 `anthropics/fermats-last-theorem` at
 `6e837e75355538c7f80bab5b956861e86c4eacc2`:
-Copyright 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 

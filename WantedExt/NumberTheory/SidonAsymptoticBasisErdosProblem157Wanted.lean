@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.SidonAsymptoticBasisErdosProblem157Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #157, https://www.erdosproblems.com/157 (status
-PROVED). UnsolvedMath record UM-30006744 (`EP-157`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006744 (`EP-157`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sidon sets are the repository's `Set.IsSidon` (all sums `a + b`, `a ≤ b`, distinct) and asymptotic
 bases `Set.IsAsymptoticAddBasisOfOrder 3`. Compared with the formal-conjectures statement
