@@ -14,7 +14,7 @@ The 1-df statistic is the test statistic, with one degree of freedom, for the nu
 
 Let $P(x,d,\nu)$ be the CDF at $x$ of the noncentral $\chi^2$ distribution with $d$ degrees of freedom and noncentrality $\nu$. Let $\chi^2_{d,\alpha}$ be its upper $\alpha$-quantile under $\nu = 0$, and let $z_\alpha$ be the upper $\alpha$-quantile of $N(0,1)$, so that $z_{\alpha/2}$ is its upper $\alpha/2$-quantile. With these definitions, $P(\chi^2_{1,\alpha}, 1, \nu)$ is the probability that the test does not reject when the noncentrality is $\nu$. The constants $c_1$ and $c_2$ are the factors in the noncentralities given below.
 
-**Theorem.** For one additive variant with effect $\beta_A$, suppose the 1-df statistic is noncentral $\chi^2$ with noncentrality $c_1\beta_A^2$ under the correct X-inactivation coding and $c_2\beta_A^2$ under the wrong one, $c_1 > c_2 > 0$. For any $a \in (c_2,c_1)$, choosing the level so that $z_{\alpha/2} = \sqrt{a}\,|\beta_A|$ gives
+**Theorem.** For one additive variant with effect $\beta_A$, by the source's Lemma 1 the 1-df statistic is noncentral $\chi^2$ with noncentrality $c_1\beta_A^2$ under the correct X-inactivation coding and $c_2\beta_A^2$ under the wrong one, where $c_1 > c_2 > 0$. For any $a \in (c_2,c_1)$, choosing the level so that $z_{\alpha/2} = \sqrt{a}\,|\beta_A|$ gives
 
 $$P(\chi^2_{1,\alpha}, 1, c_2\beta_A^2) - P(\chi^2_{1,\alpha}, 1, c_1\beta_A^2) \to 1 \qquad (|\beta_A| \to \infty),$$
 

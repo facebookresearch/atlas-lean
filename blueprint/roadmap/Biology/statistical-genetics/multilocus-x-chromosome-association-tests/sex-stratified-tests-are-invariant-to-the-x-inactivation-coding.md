@@ -12,6 +12,7 @@ with scalar intercepts $\beta_{0,f}$ and $\beta_{0,m}$ and parameter vectors $\b
 
 ## Depends on
 
+- [Equivalence of full and sex-stratified GLM tests](equivalence-of-full-and-sex-stratified-glm-tests.md)
 - [Wald's test](../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-wald-statistic.md)
 - [Rao's score test, known information](../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-score-statistic.md)
 - [Wilks' theorem (simple null)](../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-two-mul-log-like.md)
@@ -22,7 +23,7 @@ None.
 
 ## Expansion
 
-Changing a variant's X-inactivation coding halves or doubles one column of $G_f$, so the female design matrix $(\mathbf 1, G_f, G_d)$ of one coding is the other's times an invertible matrix, and the null design $\mathbf 1$ is unchanged. The male design does not depend on the coding. The Wald, score and likelihood-ratio statistics depend on a design only through the column spaces of the full and the null designs, which are the same for both codings. By [Equivalence of full and sex-stratified GLM tests](equivalence-of-full-and-sex-stratified-glm-tests.md), the same holds for the corresponding test in the full model with sex and gene-sex interaction terms.
+Changing a variant's X-inactivation coding halves or doubles one column of $G_f$, so the female design matrix $(\mathbf 1, G_f, G_d)$ of one coding is the other's times an invertible matrix, and the null design $\mathbf 1$ is unchanged. The male design does not depend on the coding. The Wald, score and likelihood-ratio statistics depend on a design only through the column spaces of the full and the null designs, which are the same for both codings. By [Equivalence of full and sex-stratified GLM tests](equivalence-of-full-and-sex-stratified-glm-tests.md), the same holds for the corresponding test in the full model with sex and gene-sex interaction terms. Section 3.2 of the source states the invariance for each variant on its own; the joint version for $k$ variants follows from the same Theorem 1 of Chen (2021), with a block-diagonal transformation of the female design.
 
 ## Sources
 
