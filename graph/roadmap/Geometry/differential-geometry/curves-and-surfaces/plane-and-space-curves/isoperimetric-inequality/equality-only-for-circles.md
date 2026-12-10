@@ -13,7 +13,6 @@ if and only if the image $\gamma([a,b])$ is a circle $\{p\in\mathbb R^2:\|p-c\|=
 ## Depends on
 
 - [Jordan curve theorem](../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
-- [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Proof depends on
 
