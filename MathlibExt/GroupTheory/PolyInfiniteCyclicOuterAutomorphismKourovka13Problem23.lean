@@ -42,7 +42,7 @@ outer automorphism?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 13.23 (F. de Giovanni). UnsolvedMath record
-UM-00700941 (`KOU-13.23`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700941 (`KOU-13.23`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite normal series consists of subgroups `1 = H₀ ≤ ⋯ ≤ Hₙ = G`, each normal in `G`, here with
 infinite cyclic factors. `G` is required to be nontrivial: the trivial group has such a series (`n =
@@ -1534,7 +1534,7 @@ def polyInfiniteCyclicHasOuterAutomorphism : Prop :=
     ∃ φ : MulAut G, ∀ g : G, φ ≠ MulAut.conj g
 
 /--
-**Only inner automorphisms despite an infinite cyclic normal series (Kourovka 13.23 refuted).**
+**Negation of Kourovka 13.23 on automorphisms of poly-infinite-cyclic groups, as a statement.**
 There is a nontrivial group $G$ with a normal series with infinite cyclic factors such that every
 automorphism of $G$ is inner. So the conjecture of Kourovka Problem 13.23 is false.
 

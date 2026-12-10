@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.CoveringConsecutiveIntegersErdosProblem275Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #275, https://www.erdosproblems.com/275 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006801 (`EP-275`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006801 (`EP-275`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The moduli are positive integers (a congruence modulo `0` is not a congruence class).
 formal-conjectures `ErdosProblems/275.lean` omits positivity, a stronger form; this module keeps the
