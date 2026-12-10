@@ -60,34 +60,5 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.RefinedSchreierMinimum
 public import MathlibExt.Combinatorics.Enumerative.SchreierSparseCount
+public import MathlibExt.Combinatorics.Enumerative.SchreierStrongSparsePartitionCount
 public import MathlibExt.Combinatorics.Enumerative.StrongSchreierCount
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
-
-/-- **Partitions avoiding parts from 2 up to a bound and large even parts.** For natural numbers
-$n$ and $\ell$, $|H_{n,\ell}|$ is the number of partitions of $n$ none of whose parts lies in
-$\{2, \dots, \ell\}$ and none of whose parts is an even number greater than $2\ell$. -/
-def partitionNoSmallNoEvenCount (n l : ℕ) : ℕ :=
-  (Nat.Partition.restricted n
-    (fun x => ¬ (2 ≤ x ∧ x ≤ l) ∧ (Even x → x ≤ 2 * l))).card
-
-/-- **Strongly sparse strong Schreier sets and partitions with restricted parts.** For all natural
-numbers $n \ge 1$ and $\ell \ge 1$, the number $|A^s_{n,\ell}|$ of strongly sparse $\ell$-strong
-Schreier sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ equals $|H_{n-1,\ell}|$, the number of
-partitions of $n - 1$ with no part in $\{2, \dots, \ell\}$ and no even part greater than $2\ell$.
-Here $A$ is strongly sparse when the differences between consecutive elements of $A$, listed in
-increasing order, are strictly increasing, and $\ell$-strong Schreier when every element of $A$ is
-at least $\ell|A| - \ell + 1$.
-
-Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
-Sets, Partitions, and Compositions", Theorem 7. -/
-theorem_wanted stronglySparseStrongCount_eq_noSmallNoEven (n l : ℕ)
-    (hn : 1 ≤ n) (hl : 1 ≤ l) :
-    stronglySparseStrongCount n l =
-      partitionNoSmallNoEvenCount (n - 1) l
-
-end MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
