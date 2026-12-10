@@ -807,10 +807,6 @@ solution `(N, x, D)` started in the state space (`N ≥ 0`, `x` in the simplex, 
 Every equilibrium in the state space with `N > 0` has `x i ≠ 0` and `D i = γ i / (α i x i)` for
 every task `i`, and `r N^(s-1) / (b + N^s) = ∑ j, μ j x j`.
 
-Source's version: Theorem 3.1 orders the mortalities, `μ₁ ≤ ⋯ ≤ μₘ`, and assumes throughout
-`f(N_c(μₘ), μₘ) < 0` and `N(0) > Nₘ⁻`; Lemma 3.2 states
-the equilibrium relations for every equilibrium, including those with `N = 0`.
-
 Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numbering of
 arXiv:1511.04769v1 (the version read): Section 3, Theorem 3.1 and Lemma 3.2. -/
 theorem basic_dynamics (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N₁m N₁p Nmm Nmp : ℝ}
