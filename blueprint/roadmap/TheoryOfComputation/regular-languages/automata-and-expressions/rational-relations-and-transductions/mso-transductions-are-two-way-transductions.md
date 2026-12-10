@@ -18,6 +18,23 @@ inverse images, by Büchi's theorem.
 
 ## Expansion
 
+**Regular inverse images.** Let $T:\Sigma^*\rightharpoonup\Gamma^*$ be a
+partial deterministic two-way transduction and $L\subseteq\Gamma^*$ a
+regular language. In the cited Engelfriet–Hoogeboom report, Proposition 16
+supplies an MSO sentence testing membership in $L$ on the edge-graph
+encoding of a word. Use the graph language of all models of this sentence;
+there is no need to characterize the range of $T$ by a sentence. A defined
+empty output is tested on the one-vertex encoding of the empty word.
+
+Theorem 23 and Definition 13 represent $T$ as an MSO transduction on edge
+encodings. Proposition 12(2) pulls the graph language back along that
+transduction. On input encodings, the resulting test holds exactly for
+$w$ such that $T(w)$ is defined and $T(w)\in L$. An undefined input has no
+output in the transduction relation. In a syntactic pullback of the test,
+retain the domain sentence from Definition 10 to enforce this condition.
+Applying Proposition 16 again, now to the input encodings over $\Sigma$,
+gives regularity of the inverse image on $\Sigma^*$.
+
 This page becomes ready once:
 
 - The closure of deterministic two-way transductions under composition (Chytil and Jákl; Proposition 4 of the cited report), used in the proof (proof prerequisite; not yet stated)
