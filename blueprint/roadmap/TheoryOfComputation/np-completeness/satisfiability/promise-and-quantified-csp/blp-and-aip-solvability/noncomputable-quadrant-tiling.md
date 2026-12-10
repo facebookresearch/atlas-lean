@@ -1,6 +1,6 @@
 # A tile system with no computable quadrant tiling, as a statement
 
-This is the statement that there is a finite tile system $\mathbb T$ for the quadrant $\Gamma$ with an origin constraint such that $\Gamma\to\mathbb T$, but no homomorphism $\Gamma\to\mathbb T$ is computable. Thus a valid tiling exists, yet for every valid tiling there is no machine that returns its tile at every input position $(i,j)$, with the two positive coordinates written in decimal. This concerns a single tile system, not a procedure faced with an unknown system. Larrauri states this as Proposition 4.2(3) of arXiv:2504.04639v4.
+This is the statement that there is a finite tile system $\mathbb T$ for the quadrant $\Gamma$ with an origin constraint such that $\Gamma\to\mathbb T$, but no homomorphism $\Gamma\to\mathbb T$ is computable. Thus it states that a valid tiling exists, yet that for every valid tiling there is no machine that returns its tile at every input position $(i,j)$, with the two positive coordinates written in decimal. This concerns a single tile system, not a procedure faced with an unknown system. Larrauri states this as Proposition 4.2(3) of arXiv:2504.04639v4.
 
 ## Expansion
 

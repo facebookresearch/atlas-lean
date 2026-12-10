@@ -5,7 +5,7 @@ Let $h\ge r\ge1$ and let $\mathscr M$ be a minion of rank at most $r$: any two d
 - The restrictions of $\mathscr M$ and $\mathrm{Pol}(\mathbb A,\mathbb B)$ to arities at most $h$ are isomorphic, with the minor maps between those arities.
 - For every minion $\mathscr N$, a homomorphism $\mathscr N\to\mathrm{Pol}(\mathbb A,\mathbb B)$ exists exactly when there is a homomorphism from $\mathscr N$ to $\mathscr M$ up to arity $h$. The latter map is defined on all elements of arity at most $h$ and commutes with minors between those arities.
 
-If $\mathscr M$ is locally finite (each arity has finitely many elements), $\mathbb B$ can be taken finite. The bound on $|R^{\mathbb A}|$ counts tuples, not coordinates of a tuple. It is the rank bound $r$, rather than the truncation arity $h$, that bounds the left domain in the reductions. Larrauri proves this in arXiv:2504.04639v4, Theorem 7.1 (p. 23) and Corollary 7.6 (pp. 26–27).
+It also states that, if $\mathscr M$ is locally finite (each arity has finitely many elements), $\mathbb B$ can be taken finite. The bound on $|R^{\mathbb A}|$ counts tuples, not coordinates of a tuple. It is the rank bound $r$, rather than the truncation arity $h$, that bounds the left domain in the reductions. Larrauri proves this in arXiv:2504.04639v4, Theorem 7.1 (p. 23) and Corollary 7.6 (pp. 26–27).
 
 ## Expansion
 
