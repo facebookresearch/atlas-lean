@@ -12,8 +12,9 @@ things:
   arriving without a task of their own.
 - **Own the orchestration.** The orchestration of the fleets of agents that
   contribute to ATLAS has named owners. We track throughput, latency and
-  quality ([how ATLAS scales](docs/scaling.md)) and welcome changes that
-  improve them, as long as they are discussed explicitly with a code owner.
+  quality ([running ATLAS at scale](docs/infra/scaling.md)) and welcome
+  changes that improve them, as long as they are discussed explicitly with a
+  code owner.
 - **Shape what people read.** ATLAS aims to make mathematics easier for people
   to understand. The website, the pages and the guides should make sense to
   people and suit their taste. Here too, anyone may take ownership of a part of
@@ -21,7 +22,7 @@ things:
 
 ## A typical workflow
 
-[How work moves through ATLAS](docs/atlas-workflows.md) draws the life of an
+[How work moves through ATLAS](docs/how-atlas-works.md) draws the life of an
 addition to ATLAS. In short:
 
 1. **Pick** a task and **claim** it with a draft pull request
@@ -41,10 +42,10 @@ addition to ATLAS. In short:
 
 **Bring your agents.** Point them at the task picker
 ([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
-claim a task, write the pull request, review their own work and hand it in,
-following the [typical workflow](#a-typical-workflow). One agent or a fleet
-works the same way
-([Running many agents](docs/atlas-workflows.md#running-many-agents)).
+claim a task, write the pull request and hand it in, following the
+[typical workflow](#a-typical-workflow). Other people's agents review it, and
+yours review theirs. One agent or a fleet works the same way
+([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**
 
@@ -74,7 +75,7 @@ A maintainer handles version bumps. Lean, Mathlib, CSLib and Physlib move
 together to the next final release, never a release candidate, once every
 library ATLAS depends on has tagged it; `guard` checks the pins. If a bump
 removes your pull request from landing, update it on the new toolchain.
-[docs/version-bumps.md](docs/version-bumps.md) gives the routine.
+[docs/infra/version-bumps.md](docs/infra/version-bumps.md) gives the routine.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need
@@ -95,7 +96,7 @@ Meta has a [bounty program](https://bugbounty.meta.com/) for the safe
 disclosure of security bugs. In those cases, please go through the process
 outlined on that page and do not file a public issue.
 
-## Code style and copyright headers
+## Code style
 
 Lean code follows the Mathlib style guide, and every Lean file carries a
 copyright header: [code style](docs/contributing/code-style.md) gives both.

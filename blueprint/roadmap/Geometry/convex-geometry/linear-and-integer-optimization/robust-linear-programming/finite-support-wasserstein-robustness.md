@@ -12,7 +12,7 @@ equals $\min\{\gamma\varepsilon + \sum_i p_i s_i : \gamma \ge 0,\ s_i \ge \ell_j
 
 Proof prerequisites:
 
-- [Strong linear programming duality](../../linear-programming/strong-linear-programming-duality.md): strong duality for the feasible bounded primal.
+- [Strong linear programming duality](../linear-programming/strong-linear-programming-duality.md): strong duality for the feasible bounded primal.
 
 ## Sources
 

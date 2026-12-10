@@ -28,7 +28,7 @@ Write $P = \operatorname{conv}(V) + \operatorname{cone}(R)$ with finite rational
 ## Proof depends on
 
 - [Minkowski–Weyl decomposition theorem for polyhedra](minkowski-weyl-polyhedron-decomposition.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 - [Polar of a set](../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
 
 ## Sources
