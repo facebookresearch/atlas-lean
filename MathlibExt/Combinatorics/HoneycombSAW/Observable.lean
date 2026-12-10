@@ -35,6 +35,12 @@ factor. We show that the terms whose half-step leaves the parallelogram have tot
 * the walk with one vertex has total weight `1`.
 
 The real part of the remaining sum is the boundary identity, by the exit windings of `Planar`.
+
+## References
+
+* H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
+  sqrt(2 + sqrt 2)*, Ann. of Math. 175 (2012), 1653–1665,
+  [doi:10.4007/annals.2012.175.3.14](https://doi.org/10.4007/annals.2012.175.3.14).
 -/
 
 @[expose] public section

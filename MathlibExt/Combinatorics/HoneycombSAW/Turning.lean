@@ -17,6 +17,12 @@ In the standard embedding every step of a walk turns by `±π/3`. The turn at `v
 from `u` and leaving to `w`, is `+1` (left) or `-1` (right) in units of `π/3`. With the
 lattice's direction labels it does not depend on the side of `v`: it is a left turn exactly
 when the outgoing label is the incoming label plus two (mod 3).
+
+## References
+
+* H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
+  sqrt(2 + sqrt 2)*, Ann. of Math. 175 (2012), 1653–1665,
+  [doi:10.4007/annals.2012.175.3.14](https://doi.org/10.4007/annals.2012.175.3.14).
 -/
 
 @[expose] public section
