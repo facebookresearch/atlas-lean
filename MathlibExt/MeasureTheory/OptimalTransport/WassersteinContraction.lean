@@ -67,18 +67,18 @@ namespace ProbabilityMeasure
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
-/-- **A probability measure composed with a Markov kernel.** For a probability measure `μ` on `X`
-and a Markov kernel `κ` from `X` to `Y`, `μ.bind κ` is the probability measure
-`B ↦ ∫ κ(x)(B) dμ(x)` on `Y`.
+/-- **A probability measure composed with a Markov kernel.** For a probability measure $\mu$ on $X$
+and a Markov kernel $\kappa$ from $X$ to $Y$, `μ.bind κ` is the probability measure
+$B \mapsto \int \kappa(x)(B)\, d\mu(x)$ on $Y$.
 
-Source: introduced here, for the measure `μκ` of a measure `μ` and a Markov kernel `κ`, which
-Mathlib defines as `MeasureTheory.Measure.bind` for measures. -/
+Source: introduced here, for the measure $\mu\kappa$ of a measure $\mu$ and a Markov kernel
+$\kappa$, which Mathlib defines as `MeasureTheory.Measure.bind` for measures. -/
 noncomputable def bind (μ : ProbabilityMeasure X) (κ : Kernel X Y) [IsMarkovKernel κ] :
     ProbabilityMeasure Y :=
   ⟨(μ : Measure X).bind κ, inferInstance⟩
 
-/-- **The measure of a composition with a Markov kernel.** For a probability measure `μ` on `X`
-and a Markov kernel `κ` from `X` to `Y`, the measure underlying `μ.bind κ` is
+/-- **The measure of a composition with a Markov kernel.** For a probability measure $\mu$ on $X$
+and a Markov kernel $\kappa$ from $X$ to $Y$, the measure underlying `μ.bind κ` is
 `(μ : Measure X).bind κ`.
 
 Source: derived here, from the definition of `MeasureTheory.ProbabilityMeasure.bind`. -/
@@ -91,9 +91,9 @@ end ProbabilityMeasure
 
 namespace Measure
 
-/-- **Integrals against a measure composed with a kernel.** For a measure `μ` on `X`, a kernel `κ`
-from `X` to `Y`, and a function `f : Y → ℝ` integrable for `μ.bind κ`,
-`∫ f d(μ.bind κ) = ∫ (∫ f dκ(x)) dμ(x)`.
+/-- **Integrals against a measure composed with a kernel.** For a measure $\mu$ on $X$, a kernel
+$\kappa$ from $X$ to $Y$, and a function $f : Y \to \mathbb R$ integrable for `μ.bind κ`,
+$\int f\, d(\mu.\mathrm{bind}\,\kappa) = \int \big(\int f\, d\kappa(x)\big)\, d\mu(x)$.
 
 Source: derived here, from Mathlib's `ProbabilityTheory.Kernel.integral_comp`, the same identity
 for a composition of two kernels. -/
@@ -114,8 +114,8 @@ namespace MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
 variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
 
 omit [BorelSpace X] in
-/-- **Finite moments on a compact metric space.** On a compact metric space `X`, for `x₀ ∈ X`,
-`p ≥ 0` and a finite measure `μ`, `∫ d(x₀, x)^p dμ(x) < ∞`.
+/-- **Finite moments on a compact metric space.** On a compact metric space $X$, for $x_0 \in X$,
+$p \ge 0$ and a finite measure $\mu$, $\int d(x_0, x)^p\, d\mu(x) < \infty$.
 
 Source: derived here, from the boundedness of a compact metric space. -/
 theorem lintegral_edist_rpow_lt_top (x₀ : X) {p : ℝ} (hp : 0 ≤ p) (μ : Measure X)
@@ -132,11 +132,12 @@ theorem lintegral_edist_rpow_lt_top (x₀ : X) {p : ℝ} (hp : 0 ≤ p) (μ : Me
     _ < ⊤ := ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg hp ENNReal.ofReal_ne_top)
         (measure_lt_top μ _)
 
-/-- **Wasserstein distances are finite on a compact metric space.** On a compact metric space,
-for `p ≥ 1` and probability measures `μ` and `ν`, `W_p(μ, ν) < ∞`.
+/-- **Wasserstein distances are finite on a compact metric space.** On a compact metric space with
+its Borel σ-algebra, for $p \ge 1$ and probability measures $\mu$ and $\nu$,
+$W_p(\mu, \nu) < \infty$.
 
-Source: derived here, from `lintegral_edist_rpow_lt_top` and the finiteness of `W_p` on
-measures with finite `p`-th moments (C. Villani, *Optimal Transport: Old and New*, Springer
+Source: derived here, from `lintegral_edist_rpow_lt_top` and the finiteness of $W_p$ on
+measures with finite $p$-th moments (C. Villani, *Optimal Transport: Old and New*, Springer
 2009, after Definition 6.4). -/
 theorem wasserstein_lt_top_of_compactSpace {p : ℝ} (hp : 1 ≤ p) (μ ν : ProbabilityMeasure X) :
     wasserstein p μ ν < ⊤ := by
@@ -150,9 +151,10 @@ private theorem integrable_of_lipschitz {L : ℝ≥0} {ψ : X → ℝ} (hψ : Li
     (μ : Measure X) [IsFiniteMeasure μ] : Integrable ψ μ :=
   (BoundedContinuousFunction.mkOfCompact ⟨ψ, hψ.continuous⟩).integrable μ
 
-/-- **Kantorovich–Rubinstein bound on a compact metric space.** On a compact metric space `X`,
-for probability measures `μ` and `ν` and a real `C`, if `∫ ψ dμ - ∫ ψ dν ≤ C` for every
-`1`-Lipschitz function `ψ : X → ℝ`, then `W_1(μ, ν) ≤ C`.
+/-- **Kantorovich–Rubinstein bound on a compact metric space.** On a compact metric space $X$ with
+its Borel σ-algebra, for probability measures $\mu$ and $\nu$ and a real $C$, if
+$\int \psi\, d\mu - \int \psi\, d\nu \le C$ for every $1$-Lipschitz function
+$\psi : X \to \mathbb R$, then $W_1(\mu, \nu) \le C$.
 
 Source: derived here, from the Kantorovich–Rubinstein formula (C. Villani, *Optimal Transport:
 Old and New*, Springer 2009, Remark 6.5, formula (6.3)). -/
@@ -167,10 +169,11 @@ theorem wasserstein_one_le_of_forall_lipschitz {μ ν : ProbabilityMeasure X} {C
   rw [wasserstein_one_eq_iSup_lipschitz μ ν x₀ (hmom μ) (hmom ν)]
   exact iSup₂_le fun ψ hψ => ENNReal.ofReal_le_ofReal (h ψ hψ)
 
-/-- **Wasserstein contraction by a Markov kernel.** Let `X` and `Y` be compact metric spaces, `κ`
-a Markov kernel from `X` to `Y` and `L ≥ 0`. If `x ↦ ∫ ψ dκ(x)` is `L`-Lipschitz for every
-`1`-Lipschitz function `ψ : Y → ℝ`, then `W_1(μκ, νκ) ≤ L W_1(μ, ν)` for all probability measures
-`μ` and `ν` on `X`.
+/-- **Wasserstein contraction by a Markov kernel.** Let $X$ and $Y$ be compact metric spaces with
+their Borel σ-algebras, $\kappa$ a Markov kernel from $X$ to $Y$ and $L \ge 0$. If
+$x \mapsto \int \psi\, d\kappa(x)$ is $L$-Lipschitz for every $1$-Lipschitz function
+$\psi : Y \to \mathbb R$, then $W_1(\mu\kappa, \nu\kappa) \le L\, W_1(\mu, \nu)$, where $\mu\kappa$
+is `μ.bind κ`, for all probability measures $\mu$ and $\nu$ on $X$.
 
 Source: derived here, from the Kantorovich–Rubinstein formula (C. Villani, *Optimal Transport:
 Old and New*, Springer 2009, Remark 6.5, formula (6.3)). -/
@@ -195,14 +198,14 @@ theorem wasserstein_one_bind_le {Y : Type*} [MetricSpace Y] [CompactSpace Y] [Me
     _ = L * wasserstein 1 μ ν := by
         rw [ENNReal.ofReal_mul L.coe_nonneg, ENNReal.ofReal_toReal hfin, ENNReal.ofReal_coe_nnreal]
 
-/-- **Fixed point of a Wasserstein contraction.** Let `X` be a nonempty compact metric space,
-`p ≥ 1`, `0 ≤ c < 1`, and `T` a map on the probability measures on `X` with
-`W_p(T μ, T ν) ≤ c W_p(μ, ν)` for all `μ` and `ν`. Then `T` has a fixed point `μ₀`, every fixed
-point of `T` equals `μ₀`, and `W_p(Tⁿ μ, μ₀) ≤ cⁿ W_p(μ, μ₀)` for every probability measure `μ`
-and every `n`, where `Tⁿ` is the `n`-th iterate of `T`.
+/-- **Fixed point of a Wasserstein contraction.** Let $X$ be a nonempty compact metric space with
+its Borel σ-algebra, $p \ge 1$, $0 \le c < 1$, and $T$ a map on the probability measures on $X$ with
+$W_p(T\mu, T\nu) \le c\, W_p(\mu, \nu)$ for all $\mu$ and $\nu$. Then $T$ has a fixed point $\mu_0$,
+every fixed point of $T$ equals $\mu_0$, and $W_p(T^n \mu, \mu_0) \le c^n\, W_p(\mu, \mu_0)$ for
+every probability measure $\mu$ and every $n$, where $T^n$ is the $n$-th iterate of $T$.
 
-Source: derived here, from the sequential compactness of the probability measures on `X` for
-weak convergence (Prokhorov's theorem) and the metrization of weak convergence by `W_p` on a
+Source: derived here, from the sequential compactness of the probability measures on $X$ for
+weak convergence (Prokhorov's theorem) and the metrization of weak convergence by $W_p$ on a
 compact space (C. Villani, *Optimal Transport: Old and New*, Springer 2009, Theorem 6.9). -/
 theorem exists_fixedPoint_of_wasserstein_contraction [Nonempty X] {p : ℝ} (hp : 1 ≤ p)
     {T : ProbabilityMeasure X → ProbabilityMeasure X} {c : ℝ≥0} (hc : c < 1)
