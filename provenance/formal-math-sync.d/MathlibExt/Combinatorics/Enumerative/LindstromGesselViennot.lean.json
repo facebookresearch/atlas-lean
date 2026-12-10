@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/LindstromGesselViennot.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52535da0548dd4cef3758c04437fa74b85463f7ae338b47e66de89161b24ef2e", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proof refactor — extract LGV tail-swap path validity into a lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "7b2b859cd3cf43a3b6f14ab8bc2984684cabd744cb3af6836c5df355d0ea519f"}
+  ]
+}
