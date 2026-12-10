@@ -23,7 +23,8 @@ unallocated.
   and nobody envies `∅`. Agent `0` is a most envious agent of `{1, 2}`, and agent `1` is not, as
   it values each good of `{1, 2}` at `1`, the value of its own bundle. So agent `0` champions good
   `2` with respect to agent `1`, and agent `1` does not.
-* `X` is EFX, each bundle having one good, and its envy graph is not acyclic. Rotating along
+* `X` is EFX, each bundle having one good, and its envy graph is not acyclic, so it has a directed
+  cycle (`Digraph.exists_cycle_of_not_isAcyclic`), along which the rotation is EFX. Rotating along
   `[0, 1]` swaps the two bundles: by `rotate_spec` the result is EFX and both agents gain, and its
   envy graph has no arc, so it is acyclic.
 * `exists_reflTransGen_isRotationStep` applies to `X`.
@@ -135,8 +136,13 @@ example : (partialEFXPredicate v (rotate X [0, 1])).1 ∧
   exact ⟨h1, h3 0 (by simp), h3 1 (by simp)⟩
 
 -- So the envy graph of `X` is not acyclic: agent `0` reaches itself through agent `1`.
-example : ¬ (envyGraph v X).IsAcyclic := fun h =>
+theorem not_isAcyclic_X : ¬ (envyGraph v X).IsAcyclic := fun h =>
   h 0 (Relation.TransGen.tail (Relation.TransGen.single adj_zero_one) adj_one_zero)
+
+-- Hence it has a directed cycle, along which `rotate_spec` applies.
+example : ∃ c : List (Fin 2), c ≠ [] ∧ (partialEFXPredicate v (rotate X c)).1 := by
+  obtain ⟨c, hne, hc⟩ := (envyGraph v X).exists_cycle_of_not_isAcyclic not_isAcyclic_X
+  exact ⟨c, hne, (rotate_spec X_efx hc).1⟩
 
 -- After the rotation, nobody envies anybody, so the envy graph is acyclic.
 theorem not_adj_rotate : ∀ i j : Fin 2, ¬ (envyGraph v (rotate X [0, 1])).Adj i j := by
