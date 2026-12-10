@@ -37,14 +37,14 @@ SKIPPED = [
     "docs/contributing/reviewing.md",
     "CONTRIBUTING.md",
     "docs/graph/rules.md",
-    "docs/teaching/README.md",
+    "docs/README.md",
     ".agents/skills/atlas-merge-queue/SKILL.md",
     ".claude/skills/atlas-merge-queue",
 ]
 BUILT = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
-    "docs/teaching/examples/BoundedCodec.lean",
+    "docs/Example.lean",
     "scripts/check_axioms.sh",
     "scripts/ci_scope.py",
     "scripts/README.md",
@@ -124,8 +124,8 @@ class NeedsBuildTests(unittest.TestCase):
         for path in [p for p in BUILT if p not in LEAN]:
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + [path]))
-        # Lean files outside the libraries: the lessons, v1, the scripts' own Lean.
-        for path in ("docs/teaching/examples/BoundedCodec.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
+        # Lean files outside the libraries: one in docs/, v1, the scripts' own Lean.
+        for path in ("docs/Example.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
                      "MathlibExt.lean"):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
