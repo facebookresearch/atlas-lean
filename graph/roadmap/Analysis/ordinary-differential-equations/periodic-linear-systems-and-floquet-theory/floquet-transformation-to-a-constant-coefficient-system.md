@@ -14,6 +14,7 @@ That is, a function $x : \mathbb{R} \to \mathbb{C}^n$ is differentiable with $\d
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix solution $\Pi(\cdot, t_0)$.
 - [Floquet's theorem](floquet-s-theorem.md): the factors $P(\cdot, t_0)$ and $Q(t_0)$.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
 
 ## Proof depends on
 

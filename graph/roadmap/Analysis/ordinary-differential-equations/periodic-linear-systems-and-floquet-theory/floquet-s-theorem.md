@@ -11,12 +11,14 @@ $$
 ## Depends on
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix solution $\Pi(\cdot, t_0)$.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
 
 ## Proof depends on
 
 - [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md)
 - [Existence of matrix logarithms](matrix-logarithm-existence.md): part 1, applied to the monodromy matrix $\Pi(t_0 + T, t_0)$.
 - [Liouville's formula for the principal matrix solution](../linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md): the monodromy matrix has nonzero determinant.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the exponentials of scalar multiples of $Q(t_0)$ combine in (3.124).
 
 ## Sources
 
