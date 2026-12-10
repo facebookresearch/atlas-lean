@@ -5,6 +5,7 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Schur's theorem on diagonals of self-adjoint operators](schur-diagonal-eigenvalues-doubly-stocha.md)
 - [Bauer–Fike theorem](bauer-fike-theorem/README.md)
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)
+- [Trial-space estimates for self-adjoint operators](min-max-principle-for-self-adjoint-operators/README.md)
 - [Cauchy interlacing theorem](cauchy-interlacing-theorem/README.md)
 - [Ky Fan eigenvalue inequality](ky-fan-eigenvalue-inequality/README.md)
 - [Peierls and Klein inequalities](peierls-and-klein-inequalities/README.md)
