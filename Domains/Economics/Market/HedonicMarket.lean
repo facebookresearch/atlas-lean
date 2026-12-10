@@ -157,46 +157,52 @@ structure PriceSystem where
   p_outDemand : p Choice.outDemand = 0
   p_outSupply : p Choice.outSupply = 0
 
-/-- **Demand in a hedonic market.** Given a price system $p$ on the extended set of qualities $Z$,
-consumers of type $x$ *demand* the set
-$D(x) = \operatorname{arg\,max}_{z \in Z} \bigl(u(x, z) - p(z)\bigr)$ of the choices that maximize
-their utility minus the price.
+/-- **Demand in a hedonic market.** Given a price system $p$ on the extended set of qualities
+$Z = Z_0 \cup \{\emptyset_d, \emptyset_s\}$, where a consumer of type $x$ has utility
+$u(x, \emptyset_d) = 0$ and $u(x, \emptyset_s) = -1$ at the two added points, consumers of type
+$x$ *demand* the set $D(x) = \operatorname{arg\,max}_{z \in Z} \bigl(u(x, z) - p(z)\bigr)$ of the
+choices that maximize their utility minus the price.
 
 Source: I. Ekeland, "Existence, uniqueness and efficiency of equilibrium in hedonic markets with
 multidimensional types", Economic Theory 42 (2010), 275–315 (read in the published article as
-posted by I. Ekeland), Section 2.3, Definition 3. -/
+posted by I. Ekeland), Section 2.3, Definition 3, with the values (1) and (3) of Section 2.2. -/
 def demand (p : M.PriceSystem) (x : M.X) : Set (Choice M.Z₀) :=
   {z | ∀ z', M.utility x z' - p.p z' ≤ M.utility x z - p.p z}
 
-/-- **Supply in a hedonic market.** Given a price system $p$ on the extended set of qualities $Z$,
-producers of type $y$ *supply* the set
-$S(y) = \operatorname{arg\,min}_{z \in Z} \bigl(v(y, z) - p(z)\bigr)$ of the choices that minimize
-their cost minus the price.
+/-- **Supply in a hedonic market.** Given a price system $p$ on the extended set of qualities
+$Z = Z_0 \cup \{\emptyset_d, \emptyset_s\}$, where a producer of type $y$ has cost
+$v(y, \emptyset_s) = 0$ and $v(y, \emptyset_d) = 1$ at the two added points, producers of type $y$
+*supply* the set $S(y) = \operatorname{arg\,min}_{z \in Z} \bigl(v(y, z) - p(z)\bigr)$ of the
+choices that minimize their cost minus the price.
 
 Source: I. Ekeland, "Existence, uniqueness and efficiency of equilibrium in hedonic markets with
 multidimensional types", Economic Theory 42 (2010), 275–315 (read in the published article as
-posted by I. Ekeland), Section 2.3, Definition 3. -/
+posted by I. Ekeland), Section 2.3, Definition 3, with the values (2) and (3) of Section 2.2. -/
 def supply (p : M.PriceSystem) (y : M.Y) : Set (Choice M.Z₀) :=
   {z | ∀ z', M.cost y z - p.p z ≤ M.cost y z' - p.p z'}
 
 /-- **Highest bid price in a hedonic market.** The *highest bid price* of a choice $z$ in the
-extended set of qualities $Z$ is $b(z) = \max_{x \in X} u(x, z)$, the largest utility of $z$
-among the consumer types, here their supremum, read as $0$ when there are no consumer types.
+extended set of qualities $Z = Z_0 \cup \{\emptyset_d, \emptyset_s\}$, where a consumer of type
+$x$ has utility $u(x, \emptyset_d) = 0$ and $u(x, \emptyset_s) = -1$ at the two added points, is
+$b(z) = \max_{x \in X} u(x, z)$, the largest utility of $z$ among the consumer types, here their
+supremum, read as $0$ when there are no consumer types.
 
 Source: introduced here, for the highest bid price of I. Ekeland, "Existence, uniqueness and
 efficiency of equilibrium in hedonic markets with multidimensional types", Economic Theory 42
 (2010), 275–315 (read in the published article as posted by I. Ekeland), Section 2.2,
-Definition 1, which is stated there as a maximum. -/
+Definition 1, with the values (1) and (3), which is stated there as a maximum. -/
 noncomputable def highestBid (z : Choice M.Z₀) : ℝ := ⨆ x : M.X, M.utility x z
 
 /-- **Lowest ask price in a hedonic market.** The *lowest ask price* of a choice $z$ in the
-extended set of qualities $Z$ is $a(z) = \min_{y \in Y} v(y, z)$, the smallest cost of $z$ among
-the producer types, here their infimum, read as $0$ when there are no producer types.
+extended set of qualities $Z = Z_0 \cup \{\emptyset_d, \emptyset_s\}$, where a producer of type
+$y$ has cost $v(y, \emptyset_s) = 0$ and $v(y, \emptyset_d) = 1$ at the two added points, is
+$a(z) = \min_{y \in Y} v(y, z)$, the smallest cost of $z$ among the producer types, here their
+infimum, read as $0$ when there are no producer types.
 
 Source: introduced here, for the lowest ask price of I. Ekeland, "Existence, uniqueness and
 efficiency of equilibrium in hedonic markets with multidimensional types", Economic Theory 42
 (2010), 275–315 (read in the published article as posted by I. Ekeland), Section 2.2,
-Definition 1, which is stated there as a minimum. -/
+Definition 1, with the values (2) and (3), which is stated there as a minimum. -/
 noncomputable def lowestAsk (z : Choice M.Z₀) : ℝ := ⨅ y : M.Y, M.cost y z
 
 /-- **Marketable quality.** A choice $z$ in the extended set of qualities $Z$ is *marketable* if
