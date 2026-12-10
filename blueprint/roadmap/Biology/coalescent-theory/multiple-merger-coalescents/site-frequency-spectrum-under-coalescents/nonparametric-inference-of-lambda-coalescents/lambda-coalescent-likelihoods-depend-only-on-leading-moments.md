@@ -14,7 +14,8 @@ Every merger rate is a linear combination of moments: expanding $(1-r)^{p-k}$ sh
 
 ## Depends on
 
-- [Posterior consistency for Lambda-measures from time-series data](posterior-consistency-for-lambda-measures-from-time-series-data.md)
+- [Posterior inconsistency for contemporaneous data](posterior-inconsistency-for-contemporaneous-data.md)
+- [Weak posterior consistency from time series](weak-posterior-consistency-from-time-series.md)
 
 ## Sources
 
