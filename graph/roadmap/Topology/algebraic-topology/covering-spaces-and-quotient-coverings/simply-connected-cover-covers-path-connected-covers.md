@@ -19,4 +19,4 @@ Supply the covering-factor result: over a locally path-connected base, a continu
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=77), Cambridge University Press, 2002, §1.3, p. 68 (paragraph after Theorem 1.38, a consequence of the lifting criterion).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=77), the author's online edition, §1.3, p. 68 (paragraph after Theorem 1.38, a consequence of the lifting criterion).

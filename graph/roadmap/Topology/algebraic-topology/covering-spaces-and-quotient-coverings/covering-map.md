@@ -10,4 +10,4 @@ A fibre may be empty, in which case $p^{-1}(U)$ is empty for such a set $U$; a c
 ## Sources
 
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`IsCoveringMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Covering/Basic.lean#L287 "IsCoveringMap"), in `Mathlib.Topology.Covering.Basic`.
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=65), Cambridge University Press, 2002, §1.3, p. 56 (covering spaces, evenly covered sets and sheets; empty preimages are allowed).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=65), the author's online edition, §1.3, p. 56 (covering spaces, evenly covered sets and sheets; empty preimages are allowed).

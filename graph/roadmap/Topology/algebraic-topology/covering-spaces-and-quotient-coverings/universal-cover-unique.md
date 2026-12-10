@@ -15,4 +15,4 @@ Let $X$ be a path-connected and locally path-connected space. Any two covering s
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=77), Cambridge University Press, 2002, §1.3, p. 68 (paragraph after Theorem 1.38: a simply connected covering space is called a universal cover and is unique up to isomorphism).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=77), the author's online edition, §1.3, p. 68 (paragraph after Theorem 1.38: a simply connected covering space is called a universal cover and is unique up to isomorphism).

@@ -17,4 +17,4 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, Theorem 1.38 (first statement), p. 67; proof of Proposition 1.36, pp. 66–67, and path-connectedness of the universal cover, p. 65.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, Theorem 1.38 (first statement), p. 67; proof of Proposition 1.36, pp. 66–67, and path-connectedness of the universal cover, p. 65.

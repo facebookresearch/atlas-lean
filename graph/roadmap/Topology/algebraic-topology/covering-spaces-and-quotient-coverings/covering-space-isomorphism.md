@@ -9,4 +9,4 @@ Let $X$ be a topological space and let $p_1\colon \widetilde X_1 \to X$ and $p_2
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, p. 67 (isomorphism of covering spaces, before Proposition 1.37; isomorphisms taking one base point to another in Proposition 1.37 and Theorem 1.38, p. 67).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, p. 67 (isomorphism of covering spaces, before Proposition 1.37; isomorphisms taking one base point to another in Proposition 1.37 and Theorem 1.38, p. 67).

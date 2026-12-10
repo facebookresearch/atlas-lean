@@ -17,4 +17,4 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=75), Cambridge University Press, 2002, §1.3, Proposition 1.36, p. 66; the simply connected covering space used in its proof is constructed on pp. 63–65.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=75), the author's online edition, §1.3, Proposition 1.36, p. 66; the simply connected covering space used in its proof is constructed on pp. 63–65.

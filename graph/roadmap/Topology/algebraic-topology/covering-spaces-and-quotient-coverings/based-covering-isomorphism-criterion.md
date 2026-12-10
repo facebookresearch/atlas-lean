@@ -22,4 +22,4 @@ where $p_{i*}\colon \pi_1(\widetilde X_i, \tilde x_i) \to \pi_1(X, x_0)$ is the 
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, Proposition 1.37, p. 67.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, Proposition 1.37, p. 67.

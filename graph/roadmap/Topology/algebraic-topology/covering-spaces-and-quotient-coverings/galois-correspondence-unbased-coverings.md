@@ -19,4 +19,4 @@ Let $X$ be a path-connected, locally path-connected and semilocally simply conne
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, Theorem 1.38 (second statement), p. 67; the independence of the base point is shown in its proof, pp. 67–68.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, Theorem 1.38 (second statement), p. 67; the independence of the base point is shown in its proof, pp. 67–68.

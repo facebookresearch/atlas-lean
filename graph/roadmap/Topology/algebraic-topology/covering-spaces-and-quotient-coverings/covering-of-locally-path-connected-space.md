@@ -8,4 +8,4 @@ Let $p\colon \widetilde X \to X$ be a covering space of a locally path-connected
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=72), Cambridge University Press, 2002, §1.3, p. 63 (local path-connectedness passes to covering spaces); the meaning of locally path-connected is on pp. 61–62.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=72), the author's online edition, §1.3, p. 63 (local path-connectedness passes to covering spaces); the meaning of locally path-connected is on pp. 61–62.

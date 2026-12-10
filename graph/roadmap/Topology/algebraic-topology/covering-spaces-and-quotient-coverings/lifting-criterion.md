@@ -5,4 +5,4 @@ Let $p\colon E \to X$ be a [covering map](covering-map.md), let $A$ be a path-co
 ## Sources
 
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`IsCoveringMap.existsUnique_continuousMap_lifts_of_range_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Homotopy/Lifting.lean#L511 "IsCoveringMap.existsUnique_continuousMap_lifts_of_range_le"), in `Mathlib.Topology.Homotopy.Lifting`.
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=70), Cambridge University Press, 2002, §1.3, Proposition 1.33, p. 61 (sufficiency); Proposition 1.34, p. 62 (uniqueness).
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=70), the author's online edition, §1.3, Proposition 1.33, p. 61 (sufficiency); Proposition 1.34, p. 62 (uniqueness).

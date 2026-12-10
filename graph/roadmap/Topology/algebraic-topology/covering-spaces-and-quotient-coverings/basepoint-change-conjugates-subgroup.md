@@ -19,4 +19,4 @@ So, as $\tilde x$ runs through $p^{-1}(x_0)$, the subgroups $H_{\tilde x}$ run t
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), Cambridge University Press, 2002, §1.3, proof of Theorem 1.38, pp. 67–68; restated, under the hypotheses above, at the start of the proof of Proposition 1.39, p. 71.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=76), the author's online edition, §1.3, proof of Theorem 1.38, pp. 67–68; restated, under the hypotheses above, at the start of the proof of Proposition 1.39, p. 71.
