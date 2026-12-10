@@ -1157,7 +1157,7 @@ theorem disagree_disputeWheel : Nonempty (DisputeWheel disagree 2) := ⟨{
 /-! ### The theorem -/
 
 /-- **No dispute wheel: a unique stable assignment, reached by fair best-response dynamics.**
-Let `I` be a stable paths problem (`Instance`): a finite
+Let $I$ be a stable paths problem (`Instance`): a finite
 simple graph with a destination $d$; at each vertex $u$ a set of permitted simple paths from $u$ to
 $d$, the destination permitting its trivial path; and ranks in $\mathbb{N}$, positive away from
 $d$, with paths through different next hops ranked differently, a higher rank being preferred. An
@@ -1174,10 +1174,10 @@ to a permitted one-edge extension of a neighbour's current path of maximal rank,
 when there is none), and every other vertex keeps its path; activation is fair when every vertex
 is activated at arbitrarily late times. Then:
 
-1. if `I` has no dispute wheel, it has exactly one stable assignment $\pi$, and every run of the
+1. if $I$ has no dispute wheel, it has exactly one stable assignment $\pi$, and every run of the
    best-response dynamics with fair activation, from any initial assignment, equals $\pi$ from
    some time on;
-2. if `I` has two distinct stable assignments, it has a dispute wheel;
+2. if $I$ has two distinct stable assignments, it has a dispute wheel;
 3. BAD GADGET (`badGadget`: vertices $0, \dots, 4$ with destination $0$, the edges $\{0, 1\}$,
    $\{0, 2\}$, $\{0, 3\}$, $\{1, 2\}$, $\{1, 3\}$, $\{2, 4\}$ and $\{3, 4\}$ of its permitted paths,
    and permitted paths, best first, $(1\,3\,0), (1\,0)$ at $1$; $(2\,1\,0), (2\,0)$ at $2$;
