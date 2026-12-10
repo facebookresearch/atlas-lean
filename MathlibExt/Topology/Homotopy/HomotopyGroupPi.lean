@@ -14,10 +14,10 @@ public import MathlibExt.Topology.Homotopy.HomotopyGroupTrivial
 /-!
 # Homotopy groups of a product
 
-For a family of pointed spaces `(X i, x i)`, the maps induced by the projections
-`(∀ i, X i) → X i` combine into a bijection
-`HomotopyGroup N (∀ i, X i) x → ∀ i, HomotopyGroup N (X i) (x i)`, which is a group isomorphism
-when `N` is nonempty (Hatcher, Proposition 4.2).
+For a family of pointed spaces `(X i, x i)`, the projections induce a bijection
+`HomotopyGroup N (∀ i, X i) x → ∀ i, HomotopyGroup N (X i) (x i)` for every cube index type `N`.
+In each positive integer degree, the induced group homomorphism is bijective. For path-connected
+factors and ordinary homotopy groups this is Hatcher's Proposition 4.2.
 
 * `HomotopyGroup.pi_mapOfEq_eval_bijective`: the map induced by the projections is bijective, for
   every index type `N` of the cube.
@@ -57,9 +57,10 @@ $(X_i, x_i)_{i \in \iota}$ be any family of pointed topological spaces and let $
 Then the map
 $\pi_N\bigl(\prod_i X_i, x\bigr) \to \prod_i \pi_N(X_i, x_i)$,
 $[f] \mapsto ([\mathrm{pr}_i \circ f])_i$, induced by the projections
-$\mathrm{pr}_i\colon \prod_j X_j \to X_i$, is bijective. Here $\pi_N(Y, y)$ is the set of
-homotopy classes, relative to the boundary of the cube $[0,1]^N$, of continuous maps
-$[0,1]^N \to Y$ sending that boundary to $y$.
+$\mathrm{pr}_i\colon \prod_j X_j \to X_i$, is bijective.
+Here $x=(x_i)_i$. Write $B_N$ for the set of points of $[0,1]^N$ having a coordinate in
+$\{0,1\}$. Then $\pi_N(Y,y)$ consists of the continuous maps $[0,1]^N \to Y$ that equal $y$
+on $B_N$, modulo homotopies fixed on $B_N$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
 Proposition 4.2, page 343, which states that $\pi_n\bigl(\prod_\alpha X_\alpha\bigr) \cong
