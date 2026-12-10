@@ -33,9 +33,11 @@ insight `q'` drawn from a source distribution `G_t`, into the productivity `z q'
 
 The frontier and the source distribution at each time are probability measures `F t` and `G t` on
 `ℝ`, whose distribution functions are `q ↦ (F t (Iic q)).toReal` and `q ↦ (G t (Iic q)).toReal`.
-The integrals over `(0, ∞)` in `dG_t` are Bochner integrals, which agree with the source's
-whenever its integrals of nonnegative functions are finite, as the evolution equation requires. The
-stock of knowledge `knowledgeStock` is a lower Lebesgue integral in `[0, ∞]`.
+The integrals over `(0, ∞)` in `dG_t` are Bochner integrals, which agree with the source's whenever
+its integrals of nonnegative functions are finite, as the evolution equation requires. At each time
+the source distribution has finite $\beta\theta$ moment on $(0,\infty)$. This expresses the
+finiteness of the arrival rate in (2) at $q=1$, since $\alpha_t>0$; it does not follow from the tail
+limit. The stock of knowledge `knowledgeStock` is a lower Lebesgue integral in `[0, ∞]`.
 
 Under the power law, `∫_0^∞ A_t(q/q'^β) dG_t(q') = α_t q^{-θ} ∫_0^∞ x^{βθ} dG_t(x)`, which is the
 first claim. Integrating it from `0` to `t ≥ 0`, by the fundamental theorem of calculus (the
@@ -55,7 +57,9 @@ open scoped ENNReal
 
 namespace Domains.Economics.FrechetFrontier
 
--- The stock of knowledge `λ_t = ∫_{-∞}^t α_τ ∫_0^∞ x^{βθ} dG_τ(x) dτ`, in `[0, ∞]`.
+-- The stock of knowledge `λ_t = ∫_{-∞}^t α_τ ∫_0^∞ x^{βθ} dG_τ(x) dτ`, in `[0, ∞]`. The inner
+-- integral is a Bochner integral over `(0, ∞)`: it is the source's when the `βθ` moment of `G_τ`
+-- on `(0, ∞)` is finite, and zero otherwise.
 noncomputable def knowledgeStock (α : ℝ → ℝ) (G : ℝ → Measure ℝ) (β θ t : ℝ) : ℝ≥0∞ :=
   ∫⁻ τ in Iic t, ENNReal.ofReal (α τ * ∫ x in Ioi 0, x ^ (β * θ) ∂(G τ))
 
@@ -138,7 +142,10 @@ Suppose that the frontier evolves by
 $$
 \frac{d}{dt} \ln F_t(q) = -\int_0^\infty A_t\bigl(q/q'^{\beta}\bigr)\, dG_t(q') \qquad (q > 0)
 $$
-and that $\lim_{q \to \infty} q^{\beta\theta} [1 - G_t(q)] = 0$ for every $t$. Then:
+and that $\lim_{q \to \infty} q^{\beta\theta} [1 - G_t(q)] = 0$ for every $t$. At each time the
+source distribution has finite $\beta\theta$ moment on $(0,\infty)$. This expresses the finiteness
+of the arrival rate in (2) at $q=1$, since $\alpha_t>0$; it does not follow from the tail limit.
+Then:
 
 1. for every $t$ and $q > 0$,
    $\frac{d}{dt} \ln F_t(q) = -\alpha_t q^{-\theta} \int_0^\infty x^{\beta\theta}\, dG_t(x)$;
@@ -158,6 +165,7 @@ theorem hasDerivAt_log_frontier_and_tendsto {θ β : ℝ} (hθ : 0 < θ) {F G : 
     {α : ℝ → ℝ} (hF : ∀ t, IsProbabilityMeasure (F t)) (_hF0 : ∀ t, F t (Iic 0) = 0)
     (hpos : ∀ t q, 0 < q → 0 < (F t (Iic q)).toReal)
     (_hG : ∀ t, IsProbabilityMeasure (G t) ∧ G t (Iic 0) = 0) (hα : ∀ t, 0 < α t)
+    (_hmoment : ∀ t, IntegrableOn (fun x : ℝ => x ^ (β * θ)) (Ioi 0) (G t))
     (hevol : ∀ t q, 0 < q → HasDerivAt (fun s => Real.log (F s (Iic q)).toReal)
       (-∫ q' in Ioi 0, α t * (q / q' ^ β) ^ (-θ) ∂(G t)) t)
     (_htail : ∀ t, Tendsto (fun q => q ^ (β * θ) * (1 - (G t (Iic q)).toReal)) atTop (𝓝 0)) :

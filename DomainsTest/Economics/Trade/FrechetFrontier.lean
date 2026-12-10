@@ -157,7 +157,13 @@ theorem frechet_example :
     (fun t q hq => by rw [frontier_Iic, frechetCdf_of_pos _ hq]; exact Real.exp_pos _)
     (fun t => ⟨by rw [source]; infer_instance,
       by simp [source]⟩)
-    Real.exp_pos (fun t q hq => hasDerivAt_log_frontier t hq) tendsto_tail
+    Real.exp_pos
+    (fun t => by
+      by_contra h
+      have h1 := moment_source t
+      rw [integral_undef h] at h1
+      exact zero_ne_one h1)
+    (fun t q hq => hasDerivAt_log_frontier t hq) tendsto_tail
   refine ⟨key.1, key.2 (fun t => by rw [knowledgeStock_eq]; exact ENNReal.ofReal_ne_top) ?_⟩
   simp only [knowledgeStock_eq, ENNReal.toReal_ofReal (Real.exp_pos _).le]
   exact Real.tendsto_exp_atTop
