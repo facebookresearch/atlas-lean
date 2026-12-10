@@ -31952,6 +31952,7 @@
   "Domains/Biology/ComputationalBiology/SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA and protein structure combinatorics"},
   "Domains/Biology/ComputationalBiology/ShotgunAssemblyBridgingExistsConfusableOfUnbridgedTripleRepeat": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Bidirected de Bruijn graph construction"},
   "Domains/Biology/ComputationalBiology/SyntenyIndex": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
+  "Domains/Biology/ComputationalBiology/TBRDistanceShared": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Kernelization of maximum agreement forests"},
   "Domains/Biology/ComputationalBiology/TensorHaplotypeAssembly": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
   "Domains/Biology/ComputationalBiology/TreeDietDynamicProgram": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},
   "Domains/Biology/ComputationalBiology/TruncatedPoissonBinomialTail": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
