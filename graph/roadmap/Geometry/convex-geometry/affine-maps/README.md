@@ -1,3 +1,3 @@
 # Spaces of affine maps
 
-Affine maps preserve convex combinations. Between real convex spaces they form a convex space under pointwise convex combinations; when the target is a real vector space they form a vector space under pointwise addition and scalar multiplication.
+The Mathlib modules describe affine maps between real convex spaces, which preserve convex combinations, the convex space they form under pointwise convex combinations and, when the target is a real vector space, the vector space they form under pointwise addition and scalar multiplication.
