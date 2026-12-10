@@ -5,17 +5,17 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 ## Depends on
 
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
-- [Nearest-point power cells](../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
+- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Proof depends on
 
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for the independence of the untruncated cells from $s$.
-- [Symmetry of mixed partial derivatives](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), in its local form on the open region of joint analyticity.
+- [Extending smooth germs](../../../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) and [symmetry of mixed partial derivatives](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for the interchange on the open region of joint analyticity.
 
 ## Expansion
 
-Give the joint analyticity argument preceding Lemma 6, including the constant-combinatorial-type regions and the analyticity of the volumes obtained by coning over truncated walls away from face tangencies. Record the resulting region of validity of the mixed-partial interchange independently of the first-derivative continuity in Lemma 5.
+Link definition pages for faces of a power cell, the combinatorial type of the labeled power diagrams, and tangency of a sphere to a face, including lower-dimensional faces. Give the joint analyticity argument preceding Lemma 6: identify the constant-combinatorial-type regions and the volumes obtained by coning over truncated walls away from face tangencies. Record the resulting region of validity of the mixed-partial interchange independently of the first-derivative continuity in Lemma 5.
 
 ## Sources
 

@@ -6,7 +6,7 @@ Write $U_m(t;s)$ and $I_m(t;s)$ for the $m$-dimensional volumes of the union and
 
 ## Depends on
 
-- [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md).
+- [Euclidean volume](../../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md).
 
 ## Sources
 

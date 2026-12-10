@@ -11,13 +11,13 @@ For every fixed $s>0$, both radius partial derivatives exist throughout the moti
 ## Proof depends on
 
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for continuity of the radius partials and the fixed cells at each time.
-- [Time variation of moving-ball volumes](time-variation-of-moving-ball-volumes.md), for the wall sums differentiated in Lemma 6.
+- [Time variation of a moving-ball union](time-variation-of-moving-ball-volumes.md) and [time variation of a moving-ball intersection](time-variation-of-moving-ball-intersection.md), for the wall sums differentiated in Lemma 6.
 - [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md), on the region of joint analyticity only.
-- [Truncated power walls grow with the truncation radius](nesting-of-truncated-power-walls.md) and [monotonicity of measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md), for the wall-measure comparison used for the sign.
+- [Nesting of Csikós’s walls under common squared-radius variation](nesting-of-csikos-walls.md), for the union sign; [nesting of truncated power walls](nesting-of-truncated-power-walls.md), for the intersection sign; and [monotonicity of measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md), for the wall-measure comparisons.
 
 ## Expansion
 
-Record the mixed-partial wall formulas of Lemma 6 with the wall convention from the time-variation step. On the regular region, account for the signs of the wall-measure derivatives from Lemma 2 and of the distance rates from the expansion hypothesis. Then justify the nearby choices of $s'$ for which a time slice has only finitely many exceptional times, the monotonicity on such a slice, and the passage to $s$ by continuity of the first partial derivatives. The monotonicity conclusion itself is not limited to the regular region.
+Record the mixed-partial wall formulas of Lemma 6, using Csikós’s strict-region closures for the union and settling the farthest-point wall convention at ties for the intersection. On the regular region, account for the union sign using nesting of Csikós’s walls, the intersection sign using farthest-point wall nesting, and the sign of the distance rates using the expansion hypothesis. Then justify the nearby choices of $s'$ for which a time slice has only finitely many exceptional times, the monotonicity on such a slice, and the passage to $s$ by continuity of the first partial derivatives. The monotonicity conclusion itself is not limited to the regular region.
 
 ## Sources
 
