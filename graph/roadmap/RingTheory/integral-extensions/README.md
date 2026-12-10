@@ -12,4 +12,5 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Span descent after adjoining a transcendental constant](mem-span-of-adjoin-simple-constants-tran.md)
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)
 - [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
+- [Krull–Cohen–Seidenberg theory](krull-cohen-seidenberg-theory/README.md)
 - [Normality of a flat algebra from a reduced special fibre](is-domain-and-is-integrally-closed-of-is.md)
