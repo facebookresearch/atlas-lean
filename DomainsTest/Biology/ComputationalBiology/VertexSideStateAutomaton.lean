@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.VertexSideStateAutomaton
+public import Domains.Biology.ComputationalBiology.VertexSideStateAutomaton
 
 /-!
 # Tests for endpoint classification
@@ -24,11 +24,11 @@ whose only vertex is A.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.VertexSideStateAutomaton
+namespace DomainsTest.Biology.ComputationalBiology.VertexSideStateAutomaton
 
 open Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton
 open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (dnaComplement edges vertices)
-open Domains.Biology.Bioinformatics.VertexSideStateAutomaton
+open Domains.Biology.ComputationalBiology.VertexSideStateAutomaton
 
 local notation "Word" => List (Fin 4)
 local notation "Port" => Word × Side
@@ -131,4 +131,4 @@ example : let p : List Port := [([0], .front)]
 example : TableCrosses (stateTable dnaComplement 1 [[0, 3]]) ([0], .back) ([0], .back) := by
   exact ⟨3, 3, by decide, by decide, by decide⟩
 
-end DomainsTest.Biology.Bioinformatics.VertexSideStateAutomaton
+end DomainsTest.Biology.ComputationalBiology.VertexSideStateAutomaton
