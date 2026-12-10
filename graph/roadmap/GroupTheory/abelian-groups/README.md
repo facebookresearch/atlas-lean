@@ -6,6 +6,7 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [Cyclic sublattices of abelian groups](cyclic-sublattices-of-abelian-groups/README.md)
 - [Direct-sum cancellation for torsion-free abelian groups](direct-sum-cancellation-for-torsion-free-abelian/README.md)
 - [Dual groups of finite abelian groups](dual-groups-of-finite-abelian-groups/README.md)
+- [Element orders and cyclic factors in finite products](element-orders-and-cyclic-factors/README.md)
 - [Free abelian groups](free-abelian-groups/README.md)
 - [Homomorphic images of ultraproducts of groups](homomorphic-images-of-ultraproducts-of-groups/README.md)
 - [Increasing unions of isomorphic subgroups](increasing-unions-of-isomorphic-subgroups/README.md)
