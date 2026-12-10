@@ -29029,6 +29029,7 @@
   "WantedExt/NumberTheory/ArithmeticFunction/SquareTriangularAdditiveUniquenessWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive uniqueness of multiplicative functions"},
   "WantedExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmegaWanted": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Mean value of 2^ω(n) over squareful numbers"},
   "WantedExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Tuples coprime along the edges of a graph"},
+  "WantedExt/NumberTheory/AtkinLehnerMainLemmaWanted": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Proof of Goldfeld's conditions for newforms"},
   "WantedExt/NumberTheory/AvoidedSubsetSumErdosProblem771Wanted": {"to": "NumberTheory/additive-number-theory", "title": "Subset sums of sets of integers"},
   "WantedExt/NumberTheory/BFreeDirichletConvolutionFqTWanted": {"to": "NumberTheory/function-fields", "title": "Divisor problems for B-free polynomials"},
   "WantedExt/NumberTheory/BadlyApproximablePlanarCurvesOWR15169Problem008Wanted": {"to": "NumberTheory/diophantine-approximation", "title": "Badly approximable points on planar curves"},

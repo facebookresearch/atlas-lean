@@ -25,12 +25,14 @@ Carlton's proof (§2, proof of Theorem 1) runs as follows.
 5. Undoing the conjugation of step 1 gives the statement. The cusp-form case is the same as the
    modular-form case (Carlton).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [q-expansion coefficients](../../../fourier-expansions-of-modular-forms/q-coeff.md), for the $a_n$
 - [Level-raising map g ↦ g(dτ)](../../../oldforms-and-level-raising/rescale-lin.md), for $g_p \mid_k \operatorname{diag}(p, 1)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Old Submodule Gamma0](../../../oldforms-and-level-raising/old-submodule-gamma0.md), for "in particular"
 

@@ -61016,6 +61016,7 @@
 "CuspForm.exists_reductionModule_of_isLatticeRealized": "04da0be9feaa9b51",
 "CuspForm.exists_rep_of_mem_heckeCosetReps": "b2651418acdbe817",
 "CuspForm.exists_strictMono_qExpansion_coeff_bijective": "70a4f8350bd429f5",
+"CuspForm.exists_sum_rescaleLin_prime_of_qCoeff_eq_zero": "d84478f2e1d5cf55",
 "CuspForm.finiteDimensional_of_isArithmetic": "e4ee1f088c14be10",
 "CuspForm.fricke": "2ca65387775c2ef5",
 "CuspForm.frickeFEPair": "8c618117c28471f9",
