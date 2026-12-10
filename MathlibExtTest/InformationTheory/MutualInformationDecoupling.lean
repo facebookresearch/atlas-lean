@@ -15,9 +15,9 @@ import Mathlib.Tactic
 /-!
 # Tests for the information-theoretic decoupling lemma
 
-* For a function with values in `[0, 1]`, Hoeffding's lemma makes it `1/2`-sub-Gaussian (a function
-  with values in `[a, b]` is `(b - a) / 2`-sub-Gaussian, as Xu and Raginsky recall after their
-  Theorem 1), and the decoupling lemma reads `|E[f(X, Y)] - E[f(X̄, Ȳ)]| ≤ √(I(X; Y) / 2)`.
+* For a measurable function with values in `[0, 1]`, Hoeffding's lemma makes it `1/2`-sub-Gaussian
+  (a function with values in `[a, b]` is `(b - a) / 2`-sub-Gaussian, as Xu and Raginsky recall after
+  their Theorem 1), and the decoupling lemma reads `|E[f(X, Y)] - E[f(X̄, Ȳ)]| ≤ √(I(X; Y) / 2)`.
 * With the mutual information in bits, `I_bits(X; Y) = I(X; Y) / ln 2`, the decoupling lemma reads
   `|E[f(X, Y)] - E[f(X̄, Ȳ)]| ≤ √(2 σ² ln 2 · I_bits(X; Y))`.
 -/
