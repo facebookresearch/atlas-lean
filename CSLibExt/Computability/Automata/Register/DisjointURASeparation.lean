@@ -106,11 +106,9 @@ separable -/
 
 namespace DisjointSeparation
 
-/-- **Unambiguity of `lastColorNRA`.** For `c ≠ .query`, the one-register automaton
-`lastColorNRA M c` has at most one accepting run trace on every word, because `lastColorNRA M c` is
-co-deterministic along reachable configurations: the final `.query` step uniquely fixes the stored
-atom `a`, and each preceding step transitions from `.idle` if the input atom equals `a` and stays in
-`.track` otherwise. -/
+/-- **Unambiguity of `lastColorNRA`.** For a label `c` other than `.query`, the one-register
+automaton `lastColorNRA M c` is unambiguous: every data word has at most one accepting run
+trace. -/
 theorem lastColorNRA_isUnambiguous {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom)
     {c : Label} (hc : c ≠ .query) : (lastColorNRA M c).IsUnambiguous := by
   intro w cs₁ cs₂ h₁ h₂
@@ -288,9 +286,9 @@ theorem lastColorNRA_isUnambiguous {Sig : ℕ → Type*} {Atom : Type*} (M : Rel
   have hsub : w.length - (w.length - i) = i := by omega
   simpa [hsub] using hall_eq (w.length - i) (by omega)
 
-/-- **The one-query disjoint pair `(lastColorLang .red, lastColorLang .blue)` is 1-URA separable.**
-Over any relational structure `M`, `lastColorLang .red` and `lastColorLang .blue` are separated by a
-URA-recognizable language without guessing (`lastColorLang .red` itself). -/
+/-- **An unambiguous separator for the red and blue last-colour languages.** Over any relational
+structure `M`, some language that is URA-recognizable over `M` (`IsURARecognizable`) contains
+`lastColorLang .red` and is disjoint from `lastColorLang .blue`. -/
 theorem exists_ura_separator_lastColorLang {Sig : ℕ → Type*} {Atom : Type*}
     (M : RelStructure Sig Atom) :
     ∃ L : Language (Label × Atom), IsURARecognizable M L ∧
@@ -359,17 +357,17 @@ theorem RBLastIs.unique {Atom : Type*} {u : List (TQLabel × Atom)} {a : Atom} {
   rw [hfind v₁ u₁ c₁ ha₁, hfind v₂ u₂ c₂ ha₂] at hrev
   exact (Prod.mk.inj (Option.some.inj hrev)).1
 
-/-- **First language (`1`-NRA without guessing):** words `u ++ [(.q1, a), (.q2, b)]` with
-`IsRBWord u` where the last occurrence of `a` in `u` has label `.red` **or** the last occurrence of
-`b` in `u` has label `.red`. -/
+/-- **First language:** the words `u ++ [(.q1, a), (.q2, b)]` with `IsRBWord u` in which the
+last occurrence of `a` in `u` has label `.red` or the last occurrence of `b` in `u` has label
+`.red`. -/
 def twoQueryRedOrLang {Atom : Type*} : Language (TQLabel × Atom) :=
   {w | ∃ u a b, w = u ++ [(.q1, a), (.q2, b)] ∧ IsRBWord u ∧
     (RBLastIs u a .red ∨ RBLastIs u b .red)}
 
-/-- **Second language (`2`-NRA without guessing):** words
-`u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ++ [(.q1, a), (.q2, b)]` where `u₁, u₂, u₃` are
-`.red`/`.blue` words, `a ≠ b`, `a` does not occur after its `.blue` occurrence, and `b` does not
-occur after its `.blue` occurrence. -/
+/-- **Second language:** the words
+`u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ++ [(.q1, a), (.q2, b)]` in which `u₁`, `u₂`
+and `u₃` are `.red`/`.blue` words, $a \ne b$, `a` occurs in neither `u₂` nor `u₃`, and `b`
+does not occur in `u₃`. -/
 def twoQueryBlueOrdLang {Atom : Type*} : Language (TQLabel × Atom) :=
   {w | ∃ u₁ u₂ u₃ a b,
     w = u₁ ++ [(.blue, a)] ++ u₂ ++ [(.blue, b)] ++ u₃ ++ [(.q1, a), (.q2, b)] ∧
@@ -431,7 +429,13 @@ instance : Finite RedOrState :=
   Finite.of_injective RedOrState.toFin fun x y h => by
     cases x <;> cases y <;> first | rfl | exact absurd h (by decide)
 
-/-- One-register automaton without guessing recognizing `twoQueryRedOrLang`. -/
+/-- One-register automaton without guessing with initial state `.idle` and accepting state
+`.done`. In `.idle` it reads `.red` and `.blue` letters, and on a `.red` letter it may instead
+store the letter's atom and move to `.trackA` or `.trackB`. In `.trackA` and `.trackB` it reads
+`.red` and `.blue` letters whose atom differs from the stored one. From `.trackA` a `.q1` letter
+carrying the stored atom leads to `.gotQ1A`, from which any `.q2` letter leads to `.done`; from
+`.trackB` any `.q1` letter leads to `.skipQ1B`, from which a `.q2` letter carrying the stored
+atom leads to `.done`. -/
 def twoQueryRedOrNRA {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) :
     RegisterAutomaton M TQLabel RedOrState 1 where
   init := {.idle}
@@ -658,13 +662,15 @@ instance : Finite BlueOrdState :=
   Finite.of_injective BlueOrdState.toFin fun x y h => by
     cases x <;> cases y <;> first | rfl | exact absurd h (by decide)
 
-/-- Guard `curr = reg i` on 2 registers. -/
+/-- Guard on two registers: the current input atom equals the atom in register `i`. -/
 def eqReg2 (Sig : ℕ → Type*) (i : Fin 2) : QFFormula Sig 2 := .eq none (some i)
 
-/-- Guard `curr ≠ reg i` on 2 registers. -/
+/-- Guard on two registers: the negation of `eqReg2 Sig i`, so the current input atom differs
+from the atom in register `i`. -/
 def neReg2 (Sig : ℕ → Type*) (i : Fin 2) : QFFormula Sig 2 := .neg (eqReg2 Sig i)
 
-/-- Guard `curr ≠ reg 0 ∧ curr ≠ reg 1` on 2 registers. -/
+/-- Guard on two registers: the conjunction of `neReg2 Sig 0` and `neReg2 Sig 1`, so the
+current input atom differs from the atoms in both registers. -/
 def neBoth2 (Sig : ℕ → Type*) : QFFormula Sig 2 := .and (neReg2 Sig 0) (neReg2 Sig 1)
 
 /-- Valuation on 2 registers placing `some a` in slot `0` and `b` in slot `1`. -/
@@ -705,7 +711,14 @@ private theorem evalPartial_neBoth2 {Sig : ℕ → Type*} {Atom : Type*} {M : Re
     · simpa [QFFormula.evalTotal, QFFormula.evalVar, neBoth2, neReg2, eqReg2, regPair] using
         ⟨hna, hnb⟩
 
-/-- Two-register automaton without guessing recognizing `twoQueryBlueOrdLang`. -/
+/-- Two-register automaton without guessing with initial state `.idle` and accepting state
+`.done`. In `.idle` it reads `.red` and `.blue` letters, and on a `.blue` letter it may instead
+store the letter's atom in register $0$ and move to `.waitB`. In `.waitB` it reads `.red` and
+`.blue` letters whose atom differs from register $0$, and on such a `.blue` letter it may
+instead store the atom in register $1$ and move to `.trackBoth`. In `.trackBoth` it reads `.red`
+and `.blue` letters whose atom differs from both registers; a `.q1` letter carrying the atom of
+register $0$ leads to `.gotQ1`, from which a `.q2` letter carrying the atom of register $1$
+leads to `.done`. -/
 def twoQueryBlueOrdNRA {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) :
     RegisterAutomaton M TQLabel BlueOrdState 2 where
   init := {.idle}
@@ -903,10 +916,9 @@ theorem isNRARecognizable_twoQueryBlueOrdLang {Sig : ℕ → Type*} {Atom : Type
   have h := isNRARecognizable_of_finite (by decide : 0 < 2) (twoQueryBlueOrdNRA M)
   rwa [twoQueryBlueOrdNRA_language M] at h
 
-/-- **`twoQueryBlueOrdNRA M` is unambiguous** over every relational structure `M`: the final two
-queries `.q1` and `.q2` uniquely fix the stored pair `(a, b)`, and backward guards `x ≠ r₀` and
-`x ≠ r₀ ∧ x ≠ r₁` force transitions into `.waitB` and `.trackBoth` to occur at the unique last
-occurrences of `a` and `b`. -/
+/-- **Unambiguity of `twoQueryBlueOrdNRA`.** Over every relational structure `M`, the
+two-register automaton `twoQueryBlueOrdNRA M` is unambiguous: every data word has at most one
+accepting run trace. -/
 theorem twoQueryBlueOrdNRA_isUnambiguous {Sig : ℕ → Type*} {Atom : Type*}
     (M : RelStructure Sig Atom) : (twoQueryBlueOrdNRA M).IsUnambiguous := by
   have hupd0 : ∀ x : Atom,
@@ -1153,17 +1165,17 @@ theorem twoQueryBlueOrdNRA_isUnambiguous {Sig : ℕ → Type*} {Atom : Type*}
   have hsub : w.length - (w.length - i) = i := by omega
   simpa [hsub] using hall_eq (w.length - i) (by omega)
 
-/-- `twoQueryBlueOrdLang` is `2`-`URA` recognizable without guessing over every relational
-structure `M`. -/
+/-- Over every relational structure `M`, `twoQueryBlueOrdLang` is URA-recognizable over `M`
+(`IsURARecognizable`). -/
 theorem isURARecognizable_twoQueryBlueOrdLang {Sig : ℕ → Type*} {Atom : Type*}
     (M : RelStructure Sig Atom) : IsURARecognizable M twoQueryBlueOrdLang := by
   have h := isURARecognizable_of_finite (by decide : 0 < 2) (twoQueryBlueOrdNRA M)
     (twoQueryBlueOrdNRA_isUnambiguous M)
   rwa [twoQueryBlueOrdNRA_language M] at h
 
-/-- **Reverse orientation IS URA-separable:** over every relational structure `M`,
-`twoQueryBlueOrdLang` is separated from `twoQueryRedOrLang` by a `2`-register no-guessing `URA`
-(`twoQueryBlueOrdNRA M` itself), witnessing directed asymmetry of no-guessing `URA` separability. -/
+/-- **The reverse orientation has an unambiguous separator.** Over every relational structure
+`M`, some language that is URA-recognizable over `M` (`IsURARecognizable`) contains
+`twoQueryBlueOrdLang` and is disjoint from `twoQueryRedOrLang`. -/
 theorem exists_ura_separator_twoQuery_reverse {Sig : ℕ → Type*} {Atom : Type*}
     (M : RelStructure Sig Atom) :
     ∃ L : Language (TQLabel × Atom),
@@ -1568,10 +1580,9 @@ theorem not_exists_ura_separator_twoQuery {Atom : Type*} [Infinite Atom] :
   exact Set.disjoint_left.mp
     (configLang_disjoint_of_isUnambiguous hURA (hc_reach i) (hd_reach j) hc_ne_d) hmem₁ hmem₂
 
-/-- **No-guessing `URA` languages are NOT closed under complement over `(Atom, =)`:** although
-`twoQueryBlueOrdLang` is `2`-`URA` recognizable (`isURARecognizable_twoQueryBlueOrdLang`), its
-complement `twoQueryBlueOrdLangᶜ` is NOT `IsURARecognizable` over `(Atom, =)` (since it would
-separate `twoQueryRedOrLang` from `twoQueryBlueOrdLang`). -/
+/-- **The complement of `twoQueryBlueOrdLang` is not URA-recognizable.** Over equality atoms on
+an infinite type `Atom`, the complement of `twoQueryBlueOrdLang` is not URA-recognizable over
+`eqStructure Atom` (`IsURARecognizable`). -/
 theorem not_isURARecognizable_compl_twoQueryBlueOrdLang {Atom : Type*} [Infinite Atom] :
     ¬ IsURARecognizable (eqStructure Atom)
         (twoQueryBlueOrdLang : Language (TQLabel × Atom))ᶜ := fun hcompl =>
@@ -1582,11 +1593,14 @@ theorem not_isURARecognizable_compl_twoQueryBlueOrdLang {Atom : Type*} [Infinite
 
 end DisjointURANonSeparation
 
-/-- **Failure of no-guessing URA separation for disjoint NRAs over equality atoms.** Over any
-infinite equality-atom domain `(Atom, =)`, there exist a finite four-element label type and two
-disjoint languages `L₁` (`1`-NRA without guessing) and `L₂` (`2`-NRA without guessing) such that no
-unambiguous register automaton without guessing (`IsURARecognizable (eqStructure Atom) L`, with any
-number of registers and any finite state set) separates `L₁` from `L₂`. -/
+/-- **Disjoint no-guessing NRA languages with no unambiguous separator.** Over equality atoms on
+an infinite type `Atom`, there are languages `L₁` and `L₂` of words over
+`DisjointURANonSeparation.TQLabel × Atom` such that `L₁` is recognized by a one-register
+automaton without guessing (`IsOneNRARecognizable`), `L₂` is recognized by a register automaton
+without guessing (`IsNRARecognizable`), no word of `L₁` lies in `L₂`, and no language that is
+URA-recognizable over `eqStructure Atom` (`IsURARecognizable`: recognized by an unambiguous
+register automaton without guessing with a positive number of registers and finitely many
+control states) contains `L₁` and is disjoint from `L₂`. -/
 theorem exists_disjoint_nra_not_ura_separable {Atom : Type*} [Infinite Atom] :
     ∃ L₁ L₂ : Language (DisjointURANonSeparation.TQLabel × Atom),
       IsOneNRARecognizable (eqStructure Atom) L₁ ∧
