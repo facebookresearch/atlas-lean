@@ -25,16 +25,18 @@ import Mathlib.Tactic.NormNum
 namespace CSLibExtTest.Computability.Games.MeanPayoffDeterminacy
 
 open Cslib.Games
+open Cslib.Automata.MeanPayoff (Mode)
 
 /-- Changing the first term of a constant sequence does not change its lower mean payoff. -/
-example : meanPayoffInf (fun n => if n = 0 then (5 : ℝ) else 0) = 0 := by
+example : Mode.eval .limInfAvg (fun n => if n = 0 then (5 : ℝ) else 0) = 0 := by
   have h := meanPayoffInf_shift (fun n => if n = 0 then (5 : ℝ) else 0) 1
   simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte] at h
   rw [← h, meanPayoffInf_const]
   rfl
 
 /-- Prefix independence holds for unbounded sequences too. -/
-example : meanPayoffInf (fun n => ((n + 3 : ℕ) : ℝ)) = meanPayoffInf (fun n => (n : ℝ)) :=
+example :
+    Mode.eval .limInfAvg (fun n => ((n + 3 : ℕ) : ℝ)) = Mode.eval .limInfAvg (fun n => (n : ℝ)) :=
   meanPayoffInf_shift (fun n => (n : ℝ)) 3
 
 /-- The arena with one vertex, owned by `.even`, and one loop. -/
@@ -64,9 +66,9 @@ private theorem consistent_loopPlay {p : Player} (σ : loop.Strategy p) :
 `exists_positional_optimal`, for some strategies `σ` and `τ`, is `3` at the vertex. -/
 example (val : loop.Vertex → ℝ) (σ : loop.Strategy .even) (τ : loop.Strategy .odd)
     (hlow : ∀ π : loop.Play, Arena.Consistent σ π →
-      (val π.start : EReal) ≤ meanPayoffInf fun _ => (3 : ℝ))
+      (val π.start : EReal) ≤ Mode.eval .limInfAvg fun _ => (3 : ℝ))
     (hup : ∀ π : loop.Play, Arena.Consistent τ π →
-      meanPayoffSup (fun _ => (3 : ℝ)) ≤ val π.start) :
+      Mode.eval .limSupAvg (fun _ => (3 : ℝ)) ≤ val π.start) :
     val () = 3 := by
   have h1 := hlow loopPlay (consistent_loopPlay σ)
   have h2 := hup loopPlay (consistent_loopPlay τ)
@@ -78,13 +80,14 @@ example (val : loop.Vertex → ℝ) (σ : loop.Strategy .even) (τ : loop.Strate
 example : ∃ (val : loop.Vertex → ℝ) (σ : loop.Strategy .even) (τ : loop.Strategy .odd),
     Arena.IsPositional σ ∧ Arena.IsPositional τ ∧
       (∀ π : loop.Play, Arena.Consistent σ π →
-        (val π.start : EReal) ≤ meanPayoffInf fun _ => (3 : ℝ)) ∧
-      ∀ π : loop.Play, Arena.Consistent τ π → meanPayoffSup (fun _ => (3 : ℝ)) ≤ val π.start :=
+        (val π.start : EReal) ≤ Mode.eval .limInfAvg fun _ => (3 : ℝ)) ∧
+      ∀ π : loop.Play, Arena.Consistent τ π →
+        Mode.eval .limSupAvg (fun _ => (3 : ℝ)) ≤ val π.start :=
   Arena.exists_positional_optimal (A := loop) fun _ => (3 : ℝ)
 
 /-- On the loop of weight `3`, the only play meets the threshold `3`. -/
 example : loopPlay ∈ Arena.condition (fun _ => (3 : ℝ)) (meanPayoffAtLeast 3) := by
-  change ((3 : ℝ) : EReal) ≤ meanPayoffInf fun _ => (3 : ℝ)
+  change ((3 : ℝ) : EReal) ≤ Mode.eval .limInfAvg fun _ => (3 : ℝ)
   rw [meanPayoffInf_const]
 
 /-- Mean-payoff threshold objectives are bi-positionally determined. -/

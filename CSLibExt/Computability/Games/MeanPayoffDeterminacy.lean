@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Computability.Automata.MeanPayoffMode
 public import CSLibExt.Computability.Games.ArenaMemory
 public import MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator
 public import Mathlib.Data.EReal.Basic
@@ -22,10 +23,10 @@ import Mathlib.Tactic.Positivity
 # Positional determinacy of mean-payoff games
 
 On an arena (`Cslib.Games.Arena`) with finitely many vertices and edges and a real weight on
-each edge, a play has a lower mean payoff (`meanPayoffInf`), the limit inferior of the averages
-of its first weights, and an upper mean payoff (`meanPayoffSup`), their limit superior. The
-averages are MathlibExt's `cesaroMean` of the weight sequence, as in
-`Cslib.Automata.MeanPayoff.Mode.eval`.
+each edge, a play has a lower mean payoff (`Cslib.Automata.MeanPayoff.Mode.eval .limInfAvg`),
+the limit inferior of the averages of its first weights, and an upper mean payoff
+(`Cslib.Automata.MeanPayoff.Mode.eval .limSupAvg`), their limit superior. The averages are
+MathlibExt's `cesaroMean` of the weight sequence.
 
 ## Main results
 
@@ -88,6 +89,7 @@ averages are MathlibExt's `cesaroMean` of the weight sequence, as in
 
 open Filter Topology Finset
 open MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator
+open Cslib.Automata.MeanPayoff (Mode)
 
 namespace Cslib.Games
 
@@ -95,27 +97,8 @@ universe u v
 
 /-! ### Mean payoffs of real sequences -/
 
-/-- **Lower mean payoff.** The lower mean payoff of a real sequence `ρ` is the limit inferior,
-in the extended reals, of its averages `(ρ 0 + ⋯ + ρ n) / (n + 1)`.
-
-Source: introduced here, for the objective `MeanPayoff⁻` of N. Fijalkow and B. Monmege,
-"Games with payoffs", Chapter 5 of N. Fijalkow (ed.), *Games on Graphs*, numbering of
-arXiv:2305.10546v2, §5.2, which is stated there as `lim inf_k (1/k) ∑_{i<k} ρ_i` for the
-sequences of integer weights of the plays of an arena. -/
-noncomputable def meanPayoffInf (ρ : ℕ → ℝ) : EReal :=
-  liminf (fun n => ((cesaroMean ρ n : ℝ) : EReal)) atTop
-
-/-- **Upper mean payoff.** The upper mean payoff of a real sequence `ρ` is the limit superior,
-in the extended reals, of its averages `(ρ 0 + ⋯ + ρ n) / (n + 1)`.
-
-Source: introduced here, for the objective `MeanPayoff⁺` of N. Fijalkow and B. Monmege,
-"Games with payoffs", Chapter 5 of N. Fijalkow (ed.), *Games on Graphs*, numbering of
-arXiv:2305.10546v2, §5.2, which is stated there as `lim sup_k (1/k) ∑_{i<k} ρ_i` for the
-sequences of integer weights of the plays of an arena. -/
-noncomputable def meanPayoffSup (ρ : ℕ → ℝ) : EReal :=
-  limsup (fun n => ((cesaroMean ρ n : ℝ) : EReal)) atTop
-
-theorem meanPayoffInf_le_meanPayoffSup (ρ : ℕ → ℝ) : meanPayoffInf ρ ≤ meanPayoffSup ρ :=
+theorem meanPayoffInf_le_meanPayoffSup (ρ : ℕ → ℝ) :
+    Mode.eval .limInfAvg ρ ≤ Mode.eval .limSupAvg ρ :=
   liminf_le_limsup
 
 private theorem cesaroMean_neg (ρ : ℕ → ℝ) (n : ℕ) :
@@ -123,27 +106,28 @@ private theorem cesaroMean_neg (ρ : ℕ → ℝ) (n : ℕ) :
   simp [cesaroMean, Finset.sum_neg_distrib, neg_div]
 
 theorem meanPayoffSup_eq_neg_meanPayoffInf_neg (ρ : ℕ → ℝ) :
-    meanPayoffSup ρ = -meanPayoffInf (fun t => -ρ t) := by
+    Mode.eval .limSupAvg ρ = -Mode.eval .limInfAvg (fun t => -ρ t) := by
   have h : (fun n => ((cesaroMean (fun t => -ρ t) n : ℝ) : EReal)) =
       -(fun n => ((cesaroMean ρ n : ℝ) : EReal)) := by
     funext n
     simp [cesaroMean_neg]
-  rw [meanPayoffInf, h, EReal.liminf_neg, neg_neg, meanPayoffSup]
+  simp only [Mode.eval]
+  rw [h, EReal.liminf_neg, neg_neg]
 
 private theorem cesaroMean_const (c : ℝ) (n : ℕ) : cesaroMean (fun _ => c) n = c := by
   have h : ((n : ℝ) + 1) ≠ 0 := by positivity
   simp [cesaroMean]
   field_simp
 
-theorem meanPayoffInf_const (c : ℝ) : meanPayoffInf (fun _ => c) = c := by
-  simp [meanPayoffInf, cesaroMean_const]
+theorem meanPayoffInf_const (c : ℝ) : Mode.eval .limInfAvg (fun _ => c) = c := by
+  simp [Mode.eval, cesaroMean_const]
 
-theorem meanPayoffSup_const (c : ℝ) : meanPayoffSup (fun _ => c) = c := by
-  simp [meanPayoffSup, cesaroMean_const]
+theorem meanPayoffSup_const (c : ℝ) : Mode.eval .limSupAvg (fun _ => c) = c := by
+  simp [Mode.eval, cesaroMean_const]
 
 /-- If the partial sums of `ρ - c` are bounded below, the lower mean payoff is at least `c`. -/
 private theorem le_meanPayoffInf_of_sum_sub_ge {ρ : ℕ → ℝ} {c K : ℝ}
-    (h : ∀ n, -K ≤ ∑ t ∈ range n, (ρ t - c)) : (c : EReal) ≤ meanPayoffInf ρ := by
+    (h : ∀ n, -K ≤ ∑ t ∈ range n, (ρ t - c)) : (c : EReal) ≤ Mode.eval .limInfAvg ρ := by
   refine EReal.ge_of_forall_gt_iff_ge.mp fun z hz => ?_
   have hz' : z < c := EReal.coe_lt_coe_iff.mp hz
   refine Filter.le_liminf_of_le (h := ?_)
@@ -206,17 +190,17 @@ private theorem liminf_eq_of_affine {u v l c : ℕ → ℝ} (hl : Tendsto l atTo
     exact absurd (lt_liminf_of_affine hl' (fun n => inv_pos.mpr (hl0 n)) hc' hu hx2)
       (not_lt.mpr hx1.le)
 
-/-- **Prefix independence of the lower mean payoff.** Dropping the first `k` terms of a real
+/-- **Prefix independence of the lower mean payoff.** Dropping the first $k$ terms of a real
 sequence does not change its lower mean payoff.
 
-Source's version: for sequences of integer weights, `MeanPayoff⁺` is prefix-independent, and by
-duality so is `MeanPayoff⁻`.
+Source's version: for sequences of integer weights, $\mathrm{MeanPayoff}^{+}$ is
+prefix-independent, and by duality so is $\mathrm{MeanPayoff}^{-}$.
 
 Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
 *Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1 and the remark after its
 proof; the extension to real weights is derived here. -/
 theorem meanPayoffInf_shift (ρ : ℕ → ℝ) (k : ℕ) :
-    meanPayoffInf (fun t => ρ (t + k)) = meanPayoffInf ρ := by
+    Mode.eval .limInfAvg (fun t => ρ (t + k)) = Mode.eval .limInfAvg ρ := by
   set S := ∑ t ∈ range k, ρ t with hS
   have hden : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ => (n : ℝ) + k + 1) atTop atTop :=
@@ -253,20 +237,22 @@ theorem meanPayoffInf_shift (ρ : ℕ → ℝ) (k : ℕ) :
     push_cast
     field_simp
     ring
-  rw [meanPayoffInf, meanPayoffInf, ← liminf_nat_add (fun n => ((cesaroMean ρ n : ℝ) : EReal)) k]
+  simp only [Mode.eval]
+  rw [← liminf_nat_add (fun n => ((cesaroMean ρ n : ℝ) : EReal)) k]
   exact liminf_eq_of_affine (u := cesaroMean fun t => ρ (t + k))
     (v := fun n => cesaroMean ρ (n + k)) hl hl0 hc hv
 
-/-- **Prefix independence of the upper mean payoff.** Dropping the first `k` terms of a real
+/-- **Prefix independence of the upper mean payoff.** Dropping the first $k$ terms of a real
 sequence does not change its upper mean payoff.
 
-Source's version: for sequences of integer weights, `MeanPayoff⁺` is prefix-independent.
+Source's version: for sequences of integer weights, $\mathrm{MeanPayoff}^{+}$ is
+prefix-independent.
 
 Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
 *Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1; the extension to real weights is
 derived here. -/
 theorem meanPayoffSup_shift (ρ : ℕ → ℝ) (k : ℕ) :
-    meanPayoffSup (fun t => ρ (t + k)) = meanPayoffSup ρ := by
+    Mode.eval .limSupAvg (fun t => ρ (t + k)) = Mode.eval .limSupAvg ρ := by
   rw [meanPayoffSup_eq_neg_meanPayoffInf_neg, meanPayoffSup_eq_neg_meanPayoffInf_neg]
   congr 1
   exact meanPayoffInf_shift (fun t => -ρ t) k
@@ -422,25 +408,21 @@ private theorem neg_le_sum_of_isWalk [Fintype A.Vertex] (S : A.Edge → Prop) (w
       _ ≤ ∑ t ∈ range L, (w (e t) - c) := Finset.sum_le_sum hterm
 
 /-- **Lower mean payoff of plays within edges whose closed walks are good.** In an arena with
-finitely many vertices and edges, with real weights `w` on the edges, let `S` be a set of edges
-such that every closed walk `e 0, …, e (p - 1)` of `p ≥ 1` edges of `S` (each edge followed by an
-adjacent one, and the last by the first) has total weight at least `c * p`. Then every play all
-of whose edges lie in `S` has lower mean payoff at least `c`.
+finitely many vertices and edges, with real weights $w$ on the edges, let $S$ be a set of edges
+such that every closed walk $e_0,\ldots,e_{p-1}$ of $p\ge1$ edges of $S$ (each edge followed by
+an adjacent one, and the last by the first) has total weight at least $cp$. Then every play all
+of whose edges lie in $S$ has lower mean payoff at least $c$.
 
-Source's version: in a finite one-player arena with integer weights, no play from a vertex has a
-larger mean payoff than the largest mean payoff of a cycle reachable from it, as the play
-decomposes into a prefix and infinitely many cycles.
-
-Source: A. Casares, P. Ohlmann and P. Vandenhove, "Positionality and memory", Chapter 4 of
-N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, partial proof of
-Theorem 4.4; the extension to real weights is derived here. -/
+Source: A. Casares, P. Ohlmann and P. Vandenhove, “Positionality and memory”, in Games on Graphs,
+arXiv:2305.10546v2, partial proof of Theorem 4.4 (cycle argument for integer weights). The
+real-weight lower bound is derived here. -/
 theorem le_meanPayoffInf_of_closedWalk [Finite A.Vertex] [Finite A.Edge] (S : A.Edge → Prop)
     (w : A.Edge → ℝ) (c : ℝ)
     (hS : ∀ (e : ℕ → A.Edge) (p : ℕ), 0 < p → (∀ t < p, S (e t)) →
       (∀ t, t + 1 < p → A.target (e t) = A.source (e (t + 1))) →
       A.target (e (p - 1)) = A.source (e 0) → c * p ≤ ∑ t ∈ range p, w (e t))
     (π : A.Play) (hπ : ∀ n, S (π.edges n)) :
-    (c : EReal) ≤ meanPayoffInf fun n => w (π.edges n) := by
+    (c : EReal) ≤ Mode.eval .limInfAvg fun n => w (π.edges n) := by
   have := Fintype.ofFinite A.Vertex
   have := Fintype.ofFinite A.Edge
   set B : ℝ := ∑ e, |c - w e| with hBdef
@@ -877,7 +859,7 @@ private theorem le_meanPayoffInf_of_disc_le [Finite A.Vertex] [Finite A.Edge] {p
     (hopt : ∀ k (ρ : A.Play), ρ.start = x → (∀ n, Agrees p g (ρ.edges n)) →
       disc (lams k) w (gPlay g x) ≤ disc (lams k) w ρ)
     (π : A.Play) (hπ0 : π.start = x) (hπ : ∀ n, Agrees p g (π.edges n)) :
-    (L : EReal) ≤ meanPayoffInf fun n => w (π.edges n) := by
+    (L : EReal) ≤ Mode.eval .limInfAvg fun n => w (π.edges n) := by
   have := Fintype.ofFinite A.Edge
   let S : A.Edge → Prop := fun e => Agrees p g e ∧ ∃ (ρ : A.Play) (n : ℕ), ρ.start = x ∧
     (∀ t, Agrees p g (ρ.edges t)) ∧ ρ.vertex n = A.source e
@@ -939,25 +921,23 @@ private theorem exists_common_greedy [Fintype A.Vertex] [Fintype A.Edge] [Decida
   exact hmem
 
 /-- **Positional determinacy of mean-payoff games.** In an arena with finitely many vertices and
-finitely many edges, with real weights `w` on the edges, there are values `val` and positional
-strategies `σ` of `.even` and `τ` of `.odd` such that every play consistent with `σ` has lower
-mean payoff at least `val` at its start, and every play consistent with `τ` has upper mean payoff
-at most `val` at its start.
+finitely many edges, with real weights $w$ on the edges, there is a value function $v$ and
+positional strategies $\sigma$ of `.even` and $\tau$ of `.odd` such that every play consistent
+with $\sigma$ has lower mean payoff at least $v$ at its start, and every play consistent with
+$\tau$ has upper mean payoff at most $v$ at its start.
 
-Source's version: for integer weights, `MeanPayoff⁻` and `MeanPayoff⁺` are uniformly
-bi-positional over finite arenas, and the games with these two objectives have the same values,
-so a positional strategy is optimal in one of them if and only if it is optimal in the other.
+Source: A. Casares, P. Ohlmann and P. Vandenhove, “Positionality and memory”, in Games on Graphs,
+arXiv:2305.10546v2, Theorem 4.4 (integer weights).
 
-Source: A. Casares, P. Ohlmann and P. Vandenhove, "Positionality and memory", Chapter 4 of
-N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, Theorem 4.4;
-N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of the same book, Corollary 5.1;
-the extension to real weights is derived here. -/
+Source: N. Fijalkow and B. Monmege, “Games with payoffs”, in the same volume, Corollary 5.1
+(comparison of the two mean-payoff objectives). The real-weight form is derived here. -/
 theorem exists_positional_optimal [Finite A.Vertex] [Finite A.Edge] (w : A.Edge → ℝ) :
     ∃ (val : A.Vertex → ℝ) (σ : A.Strategy .even) (τ : A.Strategy .odd),
       IsPositional σ ∧ IsPositional τ ∧
       (∀ π : A.Play, Consistent σ π →
-        (val π.start : EReal) ≤ meanPayoffInf fun n => w (π.edges n)) ∧
-      ∀ π : A.Play, Consistent τ π → meanPayoffSup (fun n => w (π.edges n)) ≤ val π.start := by
+        (val π.start : EReal) ≤ Mode.eval .limInfAvg fun n => w (π.edges n)) ∧
+      ∀ π : A.Play, Consistent τ π →
+        Mode.eval .limSupAvg (fun n => w (π.edges n)) ≤ val π.start := by
   classical
   have := Fintype.ofFinite A.Vertex
   have := Fintype.ofFinite A.Edge
@@ -1033,8 +1013,9 @@ private theorem consistent_cons {p : Player} {σ : A.Strategy p} (hσ : IsPositi
 private theorem value_along_edge [Finite A.Edge] {w : A.Edge → ℝ} {val : A.Vertex → ℝ}
     {σ : A.Strategy .even} {τ : A.Strategy .odd} (hσ : IsPositional σ) (hτ : IsPositional τ)
     (hlow : ∀ π : A.Play, Consistent σ π →
-      (val π.start : EReal) ≤ meanPayoffInf fun n => w (π.edges n))
-    (hup : ∀ π : A.Play, Consistent τ π → meanPayoffSup (fun n => w (π.edges n)) ≤ val π.start)
+      (val π.start : EReal) ≤ Mode.eval .limInfAvg fun n => w (π.edges n))
+    (hup : ∀ π : A.Play, Consistent τ π →
+      Mode.eval .limSupAvg (fun n => w (π.edges n)) ≤ val π.start)
     (e : A.Edge) :
     (A.owner (A.source e) = .even → val (A.target e) ≤ val (A.source e)) ∧
       (A.owner (A.source e) = .odd → val (A.source e) ≤ val (A.target e)) := by
@@ -1044,8 +1025,8 @@ private theorem value_along_edge [Finite A.Edge] {w : A.Edge → ℝ} {val : A.V
   have hstart : ρ.start = A.target e := rfl
   have hinf := meanPayoffInf_shift (fun n => w ((Play.cons e ρ hstart.symm).edges n)) 1
   have hsup := meanPayoffSup_shift (fun n => w ((Play.cons e ρ hstart.symm).edges n)) 1
-  change meanPayoffInf (fun t => w (ρ.edges t)) = _ at hinf
-  change meanPayoffSup (fun t => w (ρ.edges t)) = _ at hsup
+  change Mode.eval .limInfAvg (fun t => w (ρ.edges t)) = _ at hinf
+  change Mode.eval .limSupAvg (fun t => w (ρ.edges t)) = _ at hsup
   constructor
   · intro hown
     have h1 := hlow ρ hρ.1
@@ -1066,8 +1047,9 @@ private theorem value_along_edge [Finite A.Edge] {w : A.Edge → ℝ} {val : A.V
 theorem value_target_le_of_owner_even [Finite A.Edge] {w : A.Edge → ℝ} {val : A.Vertex → ℝ}
     {σ : A.Strategy .even} {τ : A.Strategy .odd} (hσ : IsPositional σ) (hτ : IsPositional τ)
     (hlow : ∀ π : A.Play, Consistent σ π →
-      (val π.start : EReal) ≤ meanPayoffInf fun n => w (π.edges n))
-    (hup : ∀ π : A.Play, Consistent τ π → meanPayoffSup (fun n => w (π.edges n)) ≤ val π.start)
+      (val π.start : EReal) ≤ Mode.eval .limInfAvg fun n => w (π.edges n))
+    (hup : ∀ π : A.Play, Consistent τ π →
+      Mode.eval .limSupAvg (fun n => w (π.edges n)) ≤ val π.start)
     {e : A.Edge} (he : A.owner (A.source e) = .even) : val (A.target e) ≤ val (A.source e) :=
   (value_along_edge hσ hτ hlow hup e).1 he
 
@@ -1076,8 +1058,9 @@ theorem value_target_le_of_owner_even [Finite A.Edge] {w : A.Edge → ℝ} {val 
 theorem value_source_le_of_owner_odd [Finite A.Edge] {w : A.Edge → ℝ} {val : A.Vertex → ℝ}
     {σ : A.Strategy .even} {τ : A.Strategy .odd} (hσ : IsPositional σ) (hτ : IsPositional τ)
     (hlow : ∀ π : A.Play, Consistent σ π →
-      (val π.start : EReal) ≤ meanPayoffInf fun n => w (π.edges n))
-    (hup : ∀ π : A.Play, Consistent τ π → meanPayoffSup (fun n => w (π.edges n)) ≤ val π.start)
+      (val π.start : EReal) ≤ Mode.eval .limInfAvg fun n => w (π.edges n))
+    (hup : ∀ π : A.Play, Consistent τ π →
+      Mode.eval .limSupAvg (fun n => w (π.edges n)) ≤ val π.start)
     {e : A.Edge} (he : A.owner (A.source e) = .odd) : val (A.source e) ≤ val (A.target e) :=
   (value_along_edge hσ hτ hlow hup e).2 he
 
@@ -1100,41 +1083,40 @@ theorem consistent_iff_of_isPositional {p : Player} {σ : A.Strategy p} (hσ : I
 
 end Arena
 
-/-- **Mean-payoff threshold objective.** The infinite sequences of real weights whose lower mean
-payoff is at least `x`.
+/-- **Mean-payoff threshold objective.** For a real threshold $x$, this is the set of real
+sequences whose lower mean payoff is at least $x$.
 
-Source: introduced here, for the objective `Φ≥x` of N. Fijalkow, "Introduction", Chapter 1 of
-N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, §1.9, which is stated
-there for a quantitative objective `Φ` and a real threshold `x`, the objectives of Chapter 5,
-such as `MeanPayoff⁻` (§5.2), being on integer weights. -/
-def meanPayoffAtLeast (x : ℝ) : Set (ωSequence ℝ) := {ρ | (x : EReal) ≤ meanPayoffInf ρ}
+Source: introduced here, for the objective $\Phi_{\ge x}$ of N. Fijalkow, "Introduction",
+Chapter 1 of N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, §1.9, which
+is stated there for a quantitative objective $\Phi$ and a real threshold $x$, the objectives of
+Chapter 5, such as $\mathrm{MeanPayoff}^{-}$ (§5.2), being on integer weights. -/
+def meanPayoffAtLeast (x : ℝ) : Set (ωSequence ℝ) := {ρ | (x : EReal) ≤ Mode.eval .limInfAvg ρ}
 
-/-- **Positional determinacy of mean-payoff threshold games.** For every real threshold `x`, on
+/-- **Positional determinacy of mean-payoff threshold games.** For every real threshold $x$, on
 every arena with finitely many vertices and finitely many edges, for every real coloring of the
-edges and from every vertex, one player wins the objective "lower mean payoff at least `x`" with
+edges and from every vertex, one player wins the objective "lower mean payoff at least $x$" with
 a positional strategy.
 
-Source's version: for integer weights, mean-payoff games are bi-positionally determined, from
-the uniform bi-positionality of `MeanPayoff⁻` over finite arenas: whoever has a strategy ensuring
-a threshold from a vertex has a positional one.
+Source: N. Fijalkow, “Introduction”, in Games on Graphs, arXiv:2305.10546v2, §1.9 (threshold
+objectives).
 
-Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
-*Games on Graphs*, numbering of arXiv:2305.10546v2, §5.2; A. Casares, P. Ohlmann and
-P. Vandenhove, "Positionality and memory", Chapter 4 of the same book, Theorem 4.4, with
-Definition 1.10 of N. Fijalkow, "Introduction", Chapter 1 of the same book; the extension to real
-weights is derived here. -/
+Source: A. Casares, P. Ohlmann and P. Vandenhove, “Positionality and memory”, in the same volume,
+Theorem 4.4 (integer weights).
+
+Source: N. Fijalkow and B. Monmege, “Games with payoffs”, in the same volume, §5.2. The
+real-weight threshold result is derived here. -/
 theorem Arena.biPositionallyDetermined_meanPayoffAtLeast (x : ℝ) :
     Arena.BiPositionallyDetermined (meanPayoffAtLeast x) := by
   intro G _ _ c v
   obtain ⟨val, σ, τ, hσ, hτ, hlow, hup⟩ := Arena.exists_positional_optimal (A := G) c
   by_cases hx : x ≤ val v
   · refine Or.inl ⟨σ, hσ, fun π hπ0 hπ => ?_⟩
-    change (x : EReal) ≤ meanPayoffInf fun n => c (π.edges n)
+    change (x : EReal) ≤ Mode.eval .limInfAvg fun n => c (π.edges n)
     have h := hlow π hπ
     rw [hπ0] at h
     exact (EReal.coe_le_coe_iff.mpr hx).trans h
   · refine Or.inr ⟨τ, hτ, fun π hπ0 hπ h => ?_⟩
-    change (x : EReal) ≤ meanPayoffInf (fun n => c (π.edges n)) at h
+    change (x : EReal) ≤ Mode.eval .limInfAvg (fun n => c (π.edges n)) at h
     have h' := hup π hπ
     rw [hπ0] at h'
     exact hx (EReal.coe_le_coe_iff.mp (h.trans ((meanPayoffInf_le_meanPayoffSup _).trans h')))
