@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/LevyKhintchin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b016b3f5865053a87ce8b5c6d60f12fab25bd13467ba1f9242a91fb043050aa9", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 1c627d3bc (Share infinite divisibility and convolution powers with the characterization); Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proof refactor — factor Taylor bound and charFun integral in LevyKhintchin (quality pass); no statement or docstring changes.", "upstream_sha256": "01d9c017cea840065d10c61adac015646c57958545b5395d0e64ed5086c738c6"}
+  ]
+}
