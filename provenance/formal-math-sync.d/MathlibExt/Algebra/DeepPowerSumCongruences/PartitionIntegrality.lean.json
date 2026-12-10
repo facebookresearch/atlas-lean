@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/DeepPowerSumCongruences/PartitionIntegrality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a6469f00f7bd6401d369401fb95d1ff2d76aede0bbc88fa3b3fb4f4d0ef4ee9", "rationale": "Move and prove Proposition 36 from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean with its name, statement, docstring and source preserved. Also: Use the integer subring of the rational p-adic valuation in the integrality proof."}
-  ]
-}

@@ -25,6 +25,7 @@ recoveries both have value `+1`. Omitting the differential recovery sign gives `
 
 open CategoryTheory CategoryTheory.Limits
 open CochainComplex.HomComplex
+open scoped ZeroObject
 
 namespace MathlibExtTest.RawCokernelShiftGeneratorSigned
 
@@ -33,16 +34,16 @@ noncomputable section
 private abbrev IntModule : ModuleCat.{0} ℤ := ModuleCat.of ℤ ℤ
 private abbrev ResidueModule : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ZMod 3)
 
-private def sourceObject (i : ℤ) : ModuleCat.{0} ℤ :=
+private abbrev sourceObject (i : ℤ) : ModuleCat.{0} ℤ :=
   if i = 0 then IntModule else 0
 
-private def source : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+private abbrev source : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
   CochainComplex.of sourceObject (fun _ => 0) (by intros; simp)
 
 private lemma source_d (p q : ℤ) : source.d p q = 0 := by
   simp [source, CochainComplex.of.d]
 
-private def targetObject (i : ℤ) : ModuleCat.{0} ℤ :=
+private abbrev targetObject (i : ℤ) : ModuleCat.{0} ℤ :=
   if i = 1 ∨ i = 2 then ResidueModule else 0
 
 private def targetDifferential (i : ℤ) : targetObject i ⟶ targetObject (i + 1) :=
@@ -51,7 +52,7 @@ private def targetDifferential (i : ℤ) : targetObject i ⟶ targetObject (i + 
     exact 𝟙 ResidueModule
   else 0
 
-private def target : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+private abbrev target : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
   CochainComplex.of targetObject targetDifferential (by
     intro i
     by_cases hi : i = 1
@@ -60,9 +61,21 @@ private def target : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
     · simp [targetDifferential, hi])
 
 private lemma target_d_one_two : target.d 1 2 = 𝟙 ResidueModule := by
-  change CochainComplex.of.d targetObject targetDifferential 1 2 = _
-  rw [CochainComplex.of_d]
-  rfl
+  have h := CochainComplex.of_d targetObject targetDifferential (1 : ℤ)
+  change target.d 1 (1 + 1) = targetDifferential 1 at h
+  simpa only [show (1 : ℤ) + 1 = 2 by decide] using h
+
+private instance : CommRing (source.X 0) := by
+  change CommRing ℤ
+  infer_instance
+
+private instance : CommRing (target.X 1) := by
+  change CommRing (ZMod 3)
+  infer_instance
+
+private instance : CommRing (target.X 2) := by
+  change CommRing (ZMod 3)
+  infer_instance
 
 private def etaComponent (i : ℤ) : source.X i ⟶ source.X i :=
   if hi : i = 0 then by
@@ -103,16 +116,17 @@ private lemma tau_annihilates : (Cochain.ofHom eta).comp tau (zero_add 1) = 0 :=
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro n
-    change ((3 * n : ℤ) : ZMod 3) = 0
-    simp
+    change reduction ((3 : ℤ) • n) = 0
+    rw [reduction.hom.map_smul]
+    exact (by decide : ∀ z : ZMod 3, (3 : ℤ) • z = 0) (reduction n)
   · rw [show tau.v p q hpq = 0 from
       Cochain.single_v_eq_zero reduction 1 p q hpq hp]
-    exact comp_zero _
+    exact comp_zero
 
 private lemma delta_tau_zero_two : (δ 1 2 tau).v 0 2 rfl = reduction := by
   rw [δ_v 1 2 rfl tau 0 2 rfl 1 1 rfl rfl]
   rw [tau_zero_one, target_d_one_two, source_d]
-  simp
+  simpa only [zero_comp, smul_zero, sub_zero] using (Category.comp_id reduction)
 
 local instance : HasCokernel eta :=
   HomologicalComplex.hasCokernel_of_hasCokernel_f eta
@@ -130,6 +144,8 @@ private def generatorValue : ZMod 3 :=
 
 private lemma generator_value : generatorValue = -1 := by
   have h := Cochain.cokernelShiftGenerator_recover_v_degree_one eta tau tau_annihilates 0
+  dsimp only at h
+  change tau.v 0 1 rfl = _ at h
   rw [tau_zero_one] at h
   have hv := congrArg (fun f : source.X 0 ⟶ target.X 1 => f 1) h
   change (1 : ZMod 3) = -generatorValue at hv
