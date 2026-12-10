@@ -10,4 +10,7 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md)
 - [Goldman–Hodgkin–Katz voltage equation](goldman-hodgkin-katz-voltage-equation.md)
 - [Solubility–diffusion permeation of small nonelectrolytes across lipid bilayers](solubility-diffusion-permeation-of-nonelectrolytes.md)
+- [Gibbs Donnan Setup](gibbs-donnan-setup.md)
+- [Two-compartment Gibbs–Donnan equilibrium](is-gibbs-donnan-equilibrium.md)
+- [Nernst characterization of mass-balanced Gibbs–Donnan equilibrium](gibbs-donnan-equilibrium-iff-nernst.md)
 - [Is Slab Solution](is-slab-solution.md)

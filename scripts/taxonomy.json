@@ -25965,6 +25965,7 @@
   "WantedExt/Biology/GenotypeCovarianceEigenstructureWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/GeodesicTriangleDimensionWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/GeometricIntergapLengthsWanted": {"to": "Biology/molecular-evolution", "title": "Neutral indel model"},
+  "WantedExt/Biology/GibbsDonnanWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Membrane equilibria and permeation"},
   "WantedExt/Biology/GlobalDeterminantCriterionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks", "folder": "multistationarity-of-extended-and-semi-open-networks"},
   "Domains/Biology/Physiology/GlucocorticoidReceptor": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/GluedReactionNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
