@@ -32,7 +32,8 @@ machines). The proof enumerates verifier witnesses in polynomial space, in two s
   head stays between cell `-1` and the largest stack height reached, and the space used is
   bounded by the number of tapes times that height plus a constant. The machine first copies its
   input, reversed, onto the input stack of the simulated machine, and when the simulated machine
-  halts it outputs one bit read from the internal state.
+  halts it outputs one bit read from the internal state. This step is
+  `MetaMathlibExt.TM2MultiTape.sim_decides_of_stackBounded`.
 * A multi-stack decider for a language in `NP`, given by a witness bound `p` and a verifier `R`
   computed by a multi-stack machine `M` in polynomial time. The decider copies its input `x`,
   computes `p(|x|)` in unary by Horner's rule (`Cslib.Complexity.CookLevin.Precompute.hornVal`)

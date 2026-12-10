@@ -30,8 +30,7 @@ recursive enumerations `enumC` and `enumLE`, which a register program follows.
 
 - `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.optC_eq_optValList`: the two forms agree.
 - `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.exists_optC_spec_of_mem_IP`: a language in
-  `IP` is decided by comparing `3 * optC [] r` with `2 * 2 ^ s`.
-- `Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE.optC_le`: the value is at most `2 ^ s`.
+  `IP` is decided by comparing `3 * optC … [] r` with `2 * 2 ^ s`.
 -/
 
 @[expose] public section
@@ -42,22 +41,20 @@ open MetaMathlibExt.ComplexityTheory Cslib.Complexity.Classes Cslib.Complexity.I
 
 /-! ### Enumerations -/
 
-/-- **Coin strings in recursive order.** `enumC 0 σ = [σ]` and
-`enumC (d + 1) σ = enumC d (false :: σ) ++ enumC d (true :: σ)`: the strings $u ++ σ$ with
-$|u| = d$. -/
+-- **Coin strings in recursive order.** `enumC 0 σ = [σ]` and `enumC (d + 1) σ = enumC d (false ::
+-- σ) ++ enumC d (true :: σ)`: the strings $u ++ σ$ with $|u| = d$.
 def enumC : ℕ → List Bool → List (List Bool)
   | 0, σ => [σ]
   | d + 1, σ => enumC d (false :: σ) ++ enumC d (true :: σ)
 
-/-- **Short strings in recursive order.** `enumLE 0 σ = [σ]` and
-`enumLE (d + 1) σ = σ :: (enumLE d (false :: σ) ++ enumLE d (true :: σ))`: the strings $u ++ σ$
-with $|u| \le d$. -/
+-- **Short strings in recursive order.** `enumLE 0 σ = [σ]` and `enumLE (d + 1) σ = σ :: (enumLE d
+-- (false :: σ) ++ enumLE d (true :: σ))`: the strings $u ++ σ$ with $|u| \le d$.
 def enumLE : ℕ → List Bool → List (List Bool)
   | 0, σ => [σ]
   | d + 1, σ => σ :: (enumLE d (false :: σ) ++ enumLE d (true :: σ))
 
-/-- **Members of the coin enumeration.** $w \in$ `enumC d σ` exactly when $w = u ++ σ$ for some $u$
-of length $d$. -/
+-- **Members of the coin enumeration.** $w \in$ `enumC d σ` exactly when $w = u ++ σ$ for some $u$
+-- of length $d$.
 theorem mem_enumC : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumC d σ ↔ ∃ u, u.length = d ∧ w = u ++ σ
   | 0, σ, w => by simp [enumC]
   | d + 1, σ, w => by
@@ -121,7 +118,7 @@ private theorem enumC_perm (S : ℕ) : (enumC S []).Perm ((coinList S).map List.
 variable (cap S : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
   (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
 
-/-- **Transcript of message–reply pairs.** `tr ps = flatMap (p ↦ [p.1, p.2]) ps`. -/
+-- **Transcript of message–reply pairs.** `tr ps = flatMap (p ↦ [p.1, p.2]) ps`.
 def tr (ps : List (List Bool × List Bool)) : List (List Bool) := ps.flatMap fun p => [p.1, p.2]
 
 /-- **Consistency of a coin string.** `consP w p []` holds, and `consP w p ((m, a) :: rest)` holds
@@ -131,7 +128,7 @@ def consP (w : List Bool) : List (List Bool) → List (List Bool × List Bool) �
   | _, [] => true
   | p, (m, a) :: rest => decide (Vmsg (x, w, p) = m) && consP w (p ++ [m, a]) rest
 
-/-- **Transcripts of an extension.** `tr (ps ++ [(m, a)]) = tr ps ++ [m, a]`. -/
+-- **Transcripts of an extension.** `tr (ps ++ [(m, a)]) = tr ps ++ [m, a]`.
 theorem tr_append (ps : List (List Bool × List Bool)) (m a : List Bool) :
     tr (ps ++ [(m, a)]) = tr ps ++ [m, a] := by
   simp [tr]
@@ -145,11 +142,13 @@ private theorem consP_append (w : List Bool) (m a : List Bool) : ∀ (ps : List
     simp only [List.cons_append, consP, consP_append w m a ps, tr, List.flatMap_cons,
       List.append_assoc, Bool.and_assoc]
 
-/-- **The optimal value in consistency form.** With $C$ the coin strings of length $s$ in the
-order of `enumC` and $M$ the strings of length at most the cap in the order of `enumLE`,
-$\mathrm{optC}(ps, 0) = |\{w \in C \mid \mathrm{consP}(w, ps) \wedge
-V_{\mathrm{dec}}(x, w, \mathrm{tr}(ps))\}|$ and
-$\mathrm{optC}(ps, k + 1) = \sum_{m \in M} \max_{a \in M} \mathrm{optC}(ps ++ [(m, a)], k)$. -/
+/-- **The optimal value in consistency form.** For a message cap `cap`, a coin length `S`,
+verifier functions `Vmsg` and `Vdec` and an input `x`, let $C$ be the coin strings of length `S`
+in the order of `enumC S []` and $M$ the strings of length at most `cap` in the order of
+`enumLE cap []`. Then `optC cap S Vmsg Vdec x ps 0` is the number of $w \in C$ with
+`consP Vmsg x w [] ps` and `Vdec (x, w, tr ps)`, and
+`optC cap S Vmsg Vdec x ps (k + 1)` is
+$\sum_{m \in M} \max_{a \in M}$ `optC cap S Vmsg Vdec x (ps ++ [(m, a)]) k`. -/
 def optC (ps : List (List Bool × List Bool)) : ℕ → ℕ
   | 0 => ((enumC S []).filter fun w => consP Vmsg x w [] ps && Vdec (x, w, tr ps)).length
   | k + 1 => ((enumLE cap []).map fun m => ((enumLE cap []).map fun a =>
@@ -159,7 +158,11 @@ private theorem foldr_max_perm {l₁ l₂ : List (List Bool)} (h : l₁.Perm l�
     (l₁.map f).foldr max 0 = (l₂.map f).foldr max 0 := by
   rw [foldr_max_map_eq_sup, foldr_max_map_eq_sup, List.toFinset_eq_of_perm _ _ h]
 
-private theorem optC_eq_optValList : ∀ (k : ℕ) (ps : List (List Bool × List Bool)),
+/-- **The consistency form agrees with the optimal value.** For every number of rounds `k` and
+every transcript `ps` of message–reply pairs, `optC cap S Vmsg Vdec x ps k` equals
+`optValList cap Vmsg Vdec x (tr ps) k` on the coin strings `c` of length `S` (in the order of
+`coinList S`) for which `consP Vmsg x (List.ofFn c) [] ps` holds. -/
+theorem optC_eq_optValList : ∀ (k : ℕ) (ps : List (List Bool × List Bool)),
     optC cap S Vmsg Vdec x ps k = optValList cap Vmsg Vdec x (tr ps) k
       ((coinList S).filter fun c => consP Vmsg x (List.ofFn c) [] ps)
   | 0, ps => by
@@ -200,7 +203,7 @@ theorem exists_optC_spec_of_mem_IP {L : DecisionProblem} (hL : L ∈ IP) :
   rw [hspec x, optC_eq_optValList]
   simp [consP, tr]
 
-/-- **The value is at most the number of coin strings.** `optC ps k ≤ 2 ^ s`. -/
+-- The value is at most the number of coin strings: `optC cap S Vmsg Vdec x ps k ≤ 2 ^ S`.
 theorem optC_le (ps : List (List Bool × List Bool)) (k : ℕ) :
     optC cap S Vmsg Vdec x ps k ≤ 2 ^ S := by
   rw [optC_eq_optValList, optValList_eq_optVal _ _ _ _ _ _ _ ((coinList_nodup S).filter _)]
