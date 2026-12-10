@@ -15,7 +15,9 @@ Look for $U = \begin{pmatrix} u & -t^\dagger \\ t & u^\dagger \end{pmatrix}$ wit
 
 - [Dense inverse-closed gate sets and epsilon-nets in SU(d)](dense-gate-sets-and-epsilon-nets.md)
 - [Volume lower bound: logarithmic word length is necessary](volume-lower-bound-for-gate-approximation.md)
-- [Kliuchnikov-Maslov-Mosca: exact synthesis of single-qubit Clifford+T unitaries](exact-synthesis-of-clifford-t-unitaries.md)
+- [One-qubit Clifford+T exact synthesis criterion](one-qubit-clifford-t-exact-synthesis-criterion.md)
+- [Minimal H- and T-counts of a Clifford+T unitary](minimal-h-and-t-counts-of-a-clifford-t-unitary.md)
+- [Running time of Clifford+T exact synthesis](running-time-of-clifford-t-exact-synthesis.md)
 
 ## Sources
 
