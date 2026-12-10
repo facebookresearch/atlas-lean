@@ -23,3 +23,7 @@ Attach the continuity and inverse of the fractional map on the closed disc, incl
 
 - Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 4, §4.6, Remark 4.6.5, p. 23, following Theorem 4.6.4 on the same page. [Original chapter on Ash’s Illinois faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003075635id_/https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf).
 - Ash and Novinger, same edition, chapter 1, §1.3, Definition 1.3.1, p. 4 (complex differentiability). [Original chapter](https://faculty.math.illinois.edu/~r-ash/CV/CV1.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003092452id_/https://faculty.math.illinois.edu/~r-ash/CV/CV1.pdf).
+
+## Related topics
+
+- [A bijective holomorphic map of one-dimensional complex manifolds is biholomorphic](exists-homeomorph-of-bijective.md): the homeomorphism of the open disc itself, without its boundary.
