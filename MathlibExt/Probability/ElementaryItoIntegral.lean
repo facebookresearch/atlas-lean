@@ -203,20 +203,28 @@ private def term (H : ElementaryIntegrand F) (B : ℝ≥0 → Ω → ℝ) (t : �
     (ω : Ω) : ℝ :=
   H.coeff i ω * (B (min (H.time i.succ) t) ω - B (min (H.time i.castSucc) t) ω)
 
+private theorem integrable_bdd_mul_sub_mul_sub {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) {Z : Ω → ℝ} (hZ : Measurable Z) {C : ℝ}
+    (hZC : ∀ ω, |Z ω| ≤ C) (u v u' v' : ℝ≥0) :
+    Integrable (fun ω ↦ Z ω * (B u ω - B v ω) * (B u' ω - B v' ω)) P := by
+  have hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P := fun u w ↦
+    hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
+  have hprod := (hL u v).integrable_mul (hL u' v')
+  refine (hprod.bdd_mul (c := C) hZ.aestronglyMeasurable
+    (Filter.Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact hZC ω)).congr
+    (Filter.Eventually.of_forall fun ω ↦ ?_)
+  simp only [Pi.mul_apply]
+  ring
+
 private theorem integrable_term_mul_term (H : ElementaryIntegrand F) {P : Measure Ω}
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (t : ℝ≥0)
     (i j : Fin H.n) : Integrable (fun ω ↦ H.term B t i ω * H.term B t j ω) P := by
-  have hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P := fun u w ↦
-    hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
-  have hprod := (hL (min (H.time i.succ) t) (min (H.time i.castSucc) t)).integrable_mul
-    (hL (min (H.time j.succ) t) (min (H.time j.castSucc) t))
   have hm : ∀ k, Measurable (H.coeff k) := fun k ↦ (H.measurable_coeff k).mono (F.le _) le_rfl
-  have := hprod.bdd_mul (c := H.bound * H.bound) ((hm i).mul (hm j)).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun ω ↦ by
-      rw [Pi.mul_apply, Real.norm_eq_abs, abs_mul]
-      exact mul_le_mul (H.abs_coeff_le i ω) (H.abs_coeff_le j ω) (abs_nonneg _)
-        ((abs_nonneg _).trans (H.abs_coeff_le i ω)))
-  refine this.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
+  refine (integrable_bdd_mul_sub_mul_sub hB ((hm i).mul (hm j)) (C := H.bound * H.bound)
+    (fun ω ↦ norm_mul_le_of_le (a₁ := H.coeff i ω) (a₂ := H.coeff j ω) (H.abs_coeff_le i ω)
+      (H.abs_coeff_le j ω))
+    (min (H.time i.succ) t) (min (H.time i.castSucc) t) (min (H.time j.succ) t)
+    (min (H.time j.castSucc) t)).congr (Filter.Eventually.of_forall fun ω ↦ ?_)
   simp only [term, Pi.mul_apply]
   ring
 
@@ -238,22 +246,13 @@ private theorem integral_term_mul_term_of_lt (H : ElementaryIntegrand F) {P : Me
             (F.mono ((min_le_left _ _).trans (hi.trans hle))) le_rfl))).mul
         (H.measurable_coeff j)
     have hrv : H.time j.castSucc ≤ min (H.time j.succ) t := le_min hj h
-    have hI := indepFun_of_le hInd hrv hY (φ := fun x ↦ x) measurable_id
-    have hBm : ∀ u, Measurable (B u) := fun u ↦ (hBF u).mono (F.le u) le_rfl
-    let g : Ω → ℝ := fun ω ↦ B (min (H.time j.succ) t) ω - B (H.time j.castSucc) ω
-    have hmul := IndepFun.integral_mul_eq_mul_integral hI
-      (hY.mono (F.le _) le_rfl).aestronglyMeasurable
-      ((hBm (min (H.time j.succ) t)).sub (hBm (H.time j.castSucc))).aestronglyMeasurable
-    have hmean : P[g] = 0 := by
-      rw [integral_sub (hB.integrable_eval _) (hB.integrable_eval _),
-        hB.integral_eval, hB.integral_eval, sub_zero]
     calc ∫ ω, H.term B t i ω * H.term B t j ω ∂P
-        = ∫ ω, (Y * g) ω ∂P := by
+        = ∫ ω, Y ω * (B (min (H.time j.succ) t) ω - B (H.time j.castSucc) ω) ∂P := by
           congr 1
           funext ω
-          simp only [Y, g, term, Pi.mul_apply, min_eq_left h]
+          simp only [Y, term, min_eq_left h]
           ring
-      _ = 0 := by rw [hmul, hmean, mul_zero]
+      _ = 0 := integral_mul_sub_eq_zero hB hBF hInd hrv hY
   · have h1 : min (H.time j.castSucc) t = t := min_eq_right h.le
     have h2 : min (H.time j.succ) t = t := min_eq_right (h.le.trans hj)
     simp [term, h1, h2]
@@ -269,23 +268,16 @@ private theorem integral_term_mul_self (H : ElementaryIntegrand F) {P : Measure 
   · have hrv : H.time i.castSucc ≤ min (H.time i.succ) t := le_min hi h
     have hY : Measurable[F (H.time i.castSucc)] (fun ω ↦ H.coeff i ω ^ 2) :=
       (H.measurable_coeff i).pow_const 2
-    have hI := indepFun_of_le hInd hrv hY (φ := fun x ↦ x ^ 2) (measurable_id.pow_const 2)
-    have hBm : ∀ u, Measurable (B u) := fun u ↦ (hBF u).mono (F.le u) le_rfl
-    have hmul := IndepFun.integral_mul_eq_mul_integral hI
-      (hY.mono (F.le _) le_rfl).aestronglyMeasurable
-      (((hBm (min (H.time i.succ) t)).sub (hBm (H.time i.castSucc))).pow_const
-        2).aestronglyMeasurable
-    have hsq := hB.integral_sub_sq hrv
     calc ∫ ω, H.term B t i ω * H.term B t i ω ∂P
-        = ∫ ω, ((fun ω ↦ H.coeff i ω ^ 2) *
-            fun ω ↦ (B (min (H.time i.succ) t) ω - B (H.time i.castSucc) ω) ^ 2) ω ∂P := by
+        = ∫ ω, H.coeff i ω ^ 2 *
+            (B (min (H.time i.succ) t) ω - B (H.time i.castSucc) ω) ^ 2 ∂P := by
           congr 1
           funext ω
-          simp only [term, Pi.mul_apply, min_eq_left h]
+          simp only [term, min_eq_left h]
           ring
       _ = _ := by
-          rw [hmul, hsq, NNReal.coe_min, min_eq_left (show (H.time i.castSucc : ℝ) ≤ t by
-            exact_mod_cast h)]
+          rw [integral_mul_sub_sq hB hBF hInd hrv hY, NNReal.coe_min,
+            min_eq_left (show (H.time i.castSucc : ℝ) ≤ t by exact_mod_cast h)]
   · have h1 : min (H.time i.castSucc) t = t := min_eq_right h.le
     have h2 : min (H.time i.succ) t = t := min_eq_right (h.le.trans hi)
     rw [← NNReal.coe_min, ← NNReal.coe_min, h1, h2, sub_self, mul_zero]
@@ -369,17 +361,28 @@ private theorem indicator_toNNReal (a b : ℝ≥0) (c u : ℝ) :
       simp
     rw [Set.indicator_of_notMem h1, Set.indicator_of_notMem h2]
 
-private theorem integral_indicator_Ioc {a b t : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (ht : 0 ≤ t)
-    (c : ℝ) :
-    ∫ u in (0 : ℝ)..t, (Set.Ioc a b).indicator (fun _ ↦ c) u = c * (min b t - min a t) := by
+private theorem integral_indicator_Ioc' {a b t : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (c : ℝ) :
+    ∫ u in (0 : ℝ)..t, (Set.Ioc a b).indicator (fun _ ↦ c) u = c * max (min b t - a) 0 := by
   rw [intervalIntegral.integral_of_le ht, integral_indicator measurableSet_Ioc,
     Measure.restrict_restrict measurableSet_Ioc, setIntegral_const, Set.Ioc_inter_Ioc,
     Real.volume_real_Ioc, smul_eq_mul, mul_comm, max_eq_left ha]
+
+private theorem integral_indicator_Ioc {a b t : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (ht : 0 ≤ t)
+    (c : ℝ) :
+    ∫ u in (0 : ℝ)..t, (Set.Ioc a b).indicator (fun _ ↦ c) u = c * (min b t - min a t) := by
+  rw [integral_indicator_Ioc' ha ht]
   congr 1
   rcases le_total a t with h | h
   · rw [min_eq_left h, max_eq_left (sub_nonneg.mpr (le_min hab h))]
   · rw [min_eq_right h, min_eq_right (h.trans hab), max_eq_right (by linarith)]
     ring
+
+/-- The indicator of an interval `(A, B]` with constant value `c` is interval integrable
+between `0` and `t`. -/
+private theorem intervalIntegrable_indicator_Ioc_const (A B c t : ℝ) :
+    IntervalIntegrable (fun u ↦ (Set.Ioc A B).indicator (fun _ ↦ c) u) volume 0 t :=
+  ⟨intervalIntegrable_const.1.indicator measurableSet_Ioc,
+    intervalIntegrable_const.2.indicator measurableSet_Ioc⟩
 
 /-- The time integral of the squared elementary integrand, path by path:
 `∫_0^t H_u² du = ∑ i, ξ_i² (t_{i+1} ∧ t - t_i ∧ t)`. -/
@@ -392,12 +395,7 @@ theorem integral_toProcess_sq (H : ElementaryIntegrand F) (t : ℝ≥0) (ω : Ω
   · refine Finset.sum_congr rfl fun i _ ↦ ?_
     exact integral_indicator_Ioc (NNReal.coe_nonneg _)
       (by exact_mod_cast H.monotone_time (Fin.castSucc_le_succ i)) (NNReal.coe_nonneg t) _
-  · exact (intervalIntegrable_const (c := H.coeff i ω ^ 2)).mono_fun
-      ((aestronglyMeasurable_const.indicator measurableSet_Ioc))
-      (Filter.Eventually.of_forall fun u ↦ by
-        by_cases h : u ∈ Set.Ioc (H.time i.castSucc : ℝ) (H.time i.succ)
-        · simp [Set.indicator_of_mem h]
-        · simp [Set.indicator_of_notMem h, sq_nonneg])
+  · exact intervalIntegrable_indicator_Ioc_const _ _ (H.coeff i ω ^ 2) t
 
 /-- **Itô isometry** for elementary integrands: for a pre-Brownian motion `B` adapted to `F`
 whose increments `B t - B s` are independent of `F s`,
@@ -531,19 +529,6 @@ theorem martingale_itoIntegral (H : ElementaryIntegrand F) {P : Measure Ω}
 
 /-! ### Polarized isometry -/
 
-private theorem integrable_bdd_mul_sub_mul_sub {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) {Z : Ω → ℝ} (hZ : Measurable Z) {C : ℝ}
-    (hZC : ∀ ω, |Z ω| ≤ C) (u v u' v' : ℝ≥0) :
-    Integrable (fun ω ↦ Z ω * (B u ω - B v ω) * (B u' ω - B v' ω)) P := by
-  have hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P := fun u w ↦
-    hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
-  have hprod := (hL u v).integrable_mul (hL u' v')
-  refine (hprod.bdd_mul (c := C) hZ.aestronglyMeasurable
-    (Filter.Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact hZC ω)).congr
-    (Filter.Eventually.of_forall fun ω ↦ ?_)
-  simp only [Pi.mul_apply]
-  ring
-
 private theorem integral_pair_of_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
@@ -599,9 +584,8 @@ private theorem integral_pair_of_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ
       · rw [hc, hd, min_eq_right h, max_eq_left h]; ring
     have hξη : Measurable (fun ω ↦ ξ ω * η ω) :=
       (hξ.mono (F.le a) le_rfl).mul (hη.mono (F.le a') le_rfl)
-    have hξηC : ∀ ω, |ξ ω * η ω| ≤ C * C' := fun ω ↦ by
-      rw [abs_mul]
-      exact mul_le_mul (hξC ω) (hηC ω) (abs_nonneg _) ((abs_nonneg _).trans (hξC ω))
+    have hξηC : ∀ ω, |ξ ω * η ω| ≤ C * C' := fun ω ↦
+      norm_mul_le_of_le (a₁ := ξ ω) (a₂ := η ω) (hξC ω) (hηC ω)
     have hi1 := integrable_bdd_mul_sub_mul_sub hB hξη hξηC a' a (min b' t) a'
     have hi2 : Integrable (fun ω ↦ ξ ω * η ω * (B c ω - B a' ω) ^ 2) P :=
       (integrable_bdd_mul_sub_mul_sub hB hξη hξηC c a' c a').congr
@@ -644,12 +628,6 @@ private theorem integral_pair {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     rw [h1, h2]
     exact this
 
-private theorem integral_indicator_Ioc' {a b t : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (c : ℝ) :
-    ∫ u in (0 : ℝ)..t, (Set.Ioc a b).indicator (fun _ ↦ c) u = c * max (min b t - a) 0 := by
-  rw [intervalIntegral.integral_of_le ht, integral_indicator measurableSet_Ioc,
-    Measure.restrict_restrict measurableSet_Ioc, setIntegral_const, Set.Ioc_inter_Ioc,
-    Real.volume_real_Ioc, smul_eq_mul, mul_comm, max_eq_left ha]
-
 private theorem indicator_mul_indicator (a b a' b' : ℝ≥0) (c d : ℝ) (u : ℝ≥0) :
     (Set.Ioc a b).indicator (fun _ ↦ c) u * (Set.Ioc a' b').indicator (fun _ ↦ d) u =
       (Set.Ioc (max a a') (min b b')).indicator (fun _ ↦ c * d) u := by
@@ -671,25 +649,18 @@ private theorem integral_toProcess_mul (H K : ElementaryIntegrand F) (t : ℝ≥
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
     rw [indicator_mul_indicator, indicator_toNNReal]
   simp_rw [hpt]
-  have hii : ∀ (A Bb : ℝ) (c : ℝ), IntervalIntegrable
-      (fun u ↦ (Set.Ioc A Bb).indicator (fun _ ↦ c) u) volume 0 t := fun A Bb c ↦
-    (intervalIntegrable_const (c := |c|)).mono_fun
-      (aestronglyMeasurable_const.indicator measurableSet_Ioc)
-      (Filter.Eventually.of_forall fun u ↦ by
-        by_cases h : u ∈ Set.Ioc A Bb
-        · simp [Set.indicator_of_mem h]
-        · simp [Set.indicator_of_notMem h])
   rw [intervalIntegral.integral_finsetSum]
   swap
   · intro i _
     have := IntervalIntegrable.sum Finset.univ fun j _ ↦
-      hii ((max (H.time i.castSucc) (K.time j.castSucc) : ℝ≥0) : ℝ)
-        ((min (H.time i.succ) (K.time j.succ) : ℝ≥0) : ℝ) (H.coeff i ω * K.coeff j ω)
+      intervalIntegrable_indicator_Ioc_const
+        ((max (H.time i.castSucc) (K.time j.castSucc) : ℝ≥0) : ℝ)
+        ((min (H.time i.succ) (K.time j.succ) : ℝ≥0) : ℝ) (H.coeff i ω * K.coeff j ω) t
     simpa only [Finset.sum_fn] using this
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [intervalIntegral.integral_finsetSum]
   swap
-  · exact fun j _ ↦ hii _ _ _
+  · exact fun j _ ↦ intervalIntegrable_indicator_Ioc_const _ _ _ t
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [integral_indicator_Ioc' (NNReal.coe_nonneg _) (NNReal.coe_nonneg t),
     NNReal.coe_min (min _ _) t]
@@ -711,14 +682,16 @@ theorem integral_itoIntegral_mul (H K : ElementaryIntegrand F) {P : Measure Ω}
   have hprod : ∀ i j, Integrable (fun ω ↦ H.term B t i ω * K.term B t j ω) P := by
     intro i j
     refine (integrable_bdd_mul_sub_mul_sub hB ((hm H i).mul (hm K j)) (C := H.bound * K.bound)
-      (fun ω ↦ by
-        rw [Pi.mul_apply, abs_mul]
-        exact mul_le_mul (H.abs_coeff_le i ω) (K.abs_coeff_le j ω) (abs_nonneg _)
-          ((abs_nonneg _).trans (H.abs_coeff_le i ω)))
+      (fun ω ↦ norm_mul_le_of_le (a₁ := H.coeff i ω) (a₂ := K.coeff j ω) (H.abs_coeff_le i ω)
+        (K.abs_coeff_le j ω))
       (min (H.time i.succ) t) (min (H.time i.castSucc) t) (min (K.time j.succ) t)
       (min (K.time j.castSucc) t)).congr (Filter.Eventually.of_forall fun ω ↦ ?_)
     simp only [term, Pi.mul_apply]
     ring
+  have hcoeff : ∀ i j, Integrable (fun ω ↦ H.coeff i ω * K.coeff j ω) P := fun i j ↦
+    Integrable.of_bound (C := H.bound * K.bound) ((hm H i).mul (hm K j)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun ω ↦ norm_mul_le_of_le (a₁ := H.coeff i ω)
+        (a₂ := K.coeff j ω) (H.abs_coeff_le i ω) (K.abs_coeff_le j ω))
   have hlhs : (fun ω ↦ H.itoIntegral B t ω * K.itoIntegral B t ω) =
       fun ω ↦ ∑ i, ∑ j, H.term B t i ω * K.term B t j ω := by
     funext ω
@@ -734,16 +707,8 @@ theorem integral_itoIntegral_mul (H K : ElementaryIntegrand F) {P : Measure Ω}
       exact integral_pair hB hBF hInd (H.monotone_time (Fin.castSucc_le_succ i))
         (K.monotone_time (Fin.castSucc_le_succ j)) (H.measurable_coeff i)
         (K.measurable_coeff j) (H.abs_coeff_le i) (K.abs_coeff_le j) t
-    · exact (Integrable.of_bound (C := H.bound * K.bound)
-        ((hm H i).mul (hm K j)).aestronglyMeasurable (Filter.Eventually.of_forall fun ω ↦ by
-          rw [Pi.mul_apply, Real.norm_eq_abs, abs_mul]
-          exact mul_le_mul (H.abs_coeff_le i ω) (K.abs_coeff_le j ω) (abs_nonneg _)
-            ((abs_nonneg _).trans (H.abs_coeff_le i ω)))).mul_const _
-  · exact (Integrable.of_bound (C := H.bound * K.bound)
-      ((hm H i).mul (hm K j)).aestronglyMeasurable (Filter.Eventually.of_forall fun ω ↦ by
-        rw [Pi.mul_apply, Real.norm_eq_abs, abs_mul]
-        exact mul_le_mul (H.abs_coeff_le i ω) (K.abs_coeff_le j ω) (abs_nonneg _)
-          ((abs_nonneg _).trans (H.abs_coeff_le i ω)))).mul_const _
+    · exact (hcoeff i j).mul_const _
+  · exact (hcoeff i j).mul_const _
 
 end ElementaryIntegrand
 
