@@ -177410,6 +177410,7 @@
 "ProbabilityTheory.exists_abs_log_dirichletMarginal_sub_le": "259305131143b34c",
 "ProbabilityTheory.exists_bracket_of_strictMono": "e9bde7e3110162e7",
 "ProbabilityTheory.exists_centroidBernoulli_eq": "a4433ac5f174c4c0",
+"ProbabilityTheory.exists_eLpNorm_sum_ge_of_weakly_correlated": "01e2e659139e8e4a",
 "ProbabilityTheory.exists_forall_measure_lt_norm_le_of_tendstoInDistribution": "cf2e10d2915d11a1",
 "ProbabilityTheory.exists_hasLaw_inner_gaussianReal": "88e31955c4abcd13",
 "ProbabilityTheory.exists_isBrownianReal": "19d8291cf070d98b",

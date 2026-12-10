@@ -29556,6 +29556,7 @@
   "WantedExt/ComputerScience/VerificationModuloAxiomsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/VoronoiDiagramWanted": {"to": "ComputerScience/computational-geometry", "title": "Voronoi diagrams"},
   "WantedExt/ComputerScience/WcagContrastAndTargetSizeWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
+  "WantedExt/ComputerScience/WeaklyCorrelatedMomentSharpWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/WeaklyCorrelatedMomentWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/WiedemannTowerWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
   "WantedExt/ComputerScience/WilberInterleaveWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Wilber's Interleave and Funnel Lower Bounds", "folder": "wilber-and-funnel-lower-bounds"},
