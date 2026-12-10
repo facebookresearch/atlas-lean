@@ -1,4 +1,4 @@
-# Euler polygon bounds and local existence
+# Euler polygons and the Peano theorem
 
 - [Euler polygon of an initial value problem](euler-polygon.md)
 - [Arzelà–Ascoli for curves on a compact interval](arzela-ascoli-for-curves-on-a-compact-interval.md)

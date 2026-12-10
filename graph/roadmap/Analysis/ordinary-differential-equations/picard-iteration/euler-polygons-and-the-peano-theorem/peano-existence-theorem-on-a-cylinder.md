@@ -12,17 +12,17 @@ There is a solution $x:I\to B$ satisfying $x(a)=z$ and $x'(t)=f(t,x(t))$ for all
 
 ## Depends on
 
-- [Euclidean space $\mathbb{R}^n$](../../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md) — the closed Euclidean ball.
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
 - [Subsequential convergence of Euler polygons](subsequential-convergence-of-euler-polygons.md)
-- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 
 ## Sources
 
@@ -30,4 +30,4 @@ There is a solution $x:I\to B$ satisfying $x(a)=z$ and $x'(t)=f(t,x(t))$ for all
 
 ## Related topics
 
-- [Cauchy–Peano existence theorem](../../../cauchy-peano-exists.md) — the local theorem for a field continuous on the whole space.
+- [Cauchy–Peano existence theorem](../../cauchy-peano-exists.md) — the local theorem for a field continuous on the whole space.
