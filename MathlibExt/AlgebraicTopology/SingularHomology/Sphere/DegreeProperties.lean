@@ -21,8 +21,9 @@ map. Applied to a fixed-point-free map and the antipodal map, it gives degree $(
 
 ## References
 
-* Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  author's online edition (PDF dated 26 October 2022), §2.2, properties (b) and (g), pp. 134–135.
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.2,
+  property (b), p. 134, and property (g), pp. 134–135. Page numbers here are those of that edition.
 -/
 
 public section
@@ -68,9 +69,9 @@ private noncomputable def sphereHomotopyOfNotAntipodal {n : ℕ} {X : TopCat.{0}
     change normalize (v (1, x)) = b x
     simp [v, normalize_eq_self_of_norm_eq_one (hb x)]
 
-/-- **A fixed-point-free sphere map is homotopic to the antipodal map.** If $f:S^n\to S^n$
-is continuous and $f(x)\ne x$ for every $x$, there is a homotopy from $f$ to $x\mapsto -x$.
-This also holds for $n=0$.
+/-- **Normalized straight-line homotopy to the antipodal map.** For $n \ge 0$ and a continuous
+fixed-point-free map $f:S^n\to S^n$, the homotopy at time $t\in[0,1]$ sends $x$ to the unit
+vector in the direction of $(1-t)f(x)-tx$. Its endpoints are $f$ and $x\mapsto -x$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, proof of property (g), pp. 134–135, for $n>0$. -/
