@@ -213,9 +213,10 @@ section MassFunction
 variable {ι : Type*} [Fintype ι]
 
 /-- **Dirichlet–multinomial mass function.** For a finite type `ι`, a natural number `N`,
-parameters `a : ι → ℝ` and counts `x : ι → ℕ`, the real number
-`N! / ∏ᵢ xᵢ! · Γ(∑ᵢ aᵢ) / Γ(∑ᵢ aᵢ + N) · ∏ᵢ Γ(aᵢ + xᵢ) / Γ(aᵢ)` when `∑ᵢ xᵢ = N`, and `0`
-otherwise: the multinomial coefficient of `x` times the marginal likelihood `dirichletMarginal a x`.
+parameters `a : ι → ℝ` and counts `x : ι → ℕ`, the real number $N!/\prod_i x_i!$ times
+$\Gamma(\sum_i a_i)/\Gamma(\sum_i a_i + N) \cdot \prod_i \Gamma(a_i + x_i)/\Gamma(a_i)$ when
+$\sum_i x_i = N$, and $0$ otherwise: the multinomial coefficient of `x` times the marginal
+likelihood `dirichletMarginal a x`.
 
 Source: introduced here, for the Dirichlet-multinomial distribution of S. Egozi and Y. Ram,
 *Prestige bias in cultural evolutionary dynamics*, R. Soc. Open Sci. 11 (2024) 230650,
@@ -241,11 +242,12 @@ section Compound
 variable {m : ℕ} {a : Fin (m + 1) → ℝ}
 
 /-- **The Dirichlet–multinomial law is a Dirichlet mixture of multinomial laws.** Let
-`a = (a₀, …, a_m)` have positive entries, let `N` be a natural number and `x` a count vector.
-Drawing a probability vector `p` from the Dirichlet distribution `Dir(a)` and then the counts of
-`N` independent draws from `p` gives the counts `x` with probability
+$a = (a_0, \dots, a_m)$ have positive entries, let `N` be a natural number and `x` a count vector.
+Drawing a probability vector `p` from the Dirichlet distribution $\mathrm{Dir}(a)$ and then the
+counts of `N` independent draws from `p` gives the counts `x` with probability
 `dirichletMultinomialReal N a x`:
-`∫ ofReal (multinomialReal N p x) dDir(a)(p) = ofReal (dirichletMultinomialReal N a x)`.
+$\int$ `ofReal (multinomialReal N p x)` $d\,\mathrm{Dir}(a)(p)$
+= `ofReal (dirichletMultinomialReal N a x)`.
 
 Source: derived here, from `lintegral_prod_pow_dirichletMeasure`. -/
 theorem lintegral_multinomialReal_dirichletMeasure (ha : ∀ i, 0 < a i) (N : ℕ)
@@ -280,11 +282,12 @@ private theorem sum_urn_params (α : ℝ) (H : Measure (Fin (m + 1))) [IsProbabi
     ∑ i, α * H.real {i} = α := by
   rw [← Finset.mul_sum, sum_measureReal_singleton, coe_univ, probReal_univ, mul_one]
 
-/-- **Probability of a sequence of draws from a Pólya urn.** Let `α > 0` and let `H` be a
-probability measure on `{0, …, m}` charging every point. For the Blackwell–MacQueen urn with
+/-- **Probability of a sequence of draws from a Pólya urn.** Let $\alpha > 0$ and let `H` be a
+probability measure on $\{0, \dots, m\}$ charging every point. For the Blackwell–MacQueen urn with
 parameter `α` and base measure `H`, the first `n` draws equal a given sequence `s` with probability
-`dirichletMarginal a c = Γ(α) / Γ(α + n) · ∏ᵢ Γ(aᵢ + cᵢ) / Γ(aᵢ)`, where `aᵢ = α H({i})` and `cᵢ`
-is the number of draws of colour `i` in `s`.
+`dirichletMarginal a c`, which is
+$\Gamma(\alpha)/\Gamma(\alpha + n) \cdot \prod_i \Gamma(a_i + c_i)/\Gamma(a_i)$, where
+$a_i = \alpha H(\{i\})$ and $c_i$ is the number of draws of colour `i` in `s`.
 
 Source: derived here, from `blackwellMacQueen_succ_pi` and `dirichletMarginal_add_indicator`. -/
 theorem blackwellMacQueen_singleton (hα : 0 < α) [IsProbabilityMeasure H] (hH : ∀ i, 0 < H {i})
@@ -329,15 +332,15 @@ theorem blackwellMacQueen_singleton (hα : 0 < α) [IsProbabilityMeasure H] (hH 
       ← ENNReal.ofReal_add (mul_nonneg hα.le measureReal_nonneg) (Nat.cast_nonneg _),
       ← ENNReal.ofReal_div_of_pos (by positivity)]
 
-/-- **The counts of a Pólya urn are Dirichlet–multinomial.** Let `α > 0` and let `H` be a
-probability measure on `{0, …, m}` charging every point. For the Blackwell–MacQueen urn with
+/-- **The counts of a Pólya urn are Dirichlet–multinomial.** Let $\alpha > 0$ and let `H` be a
+probability measure on $\{0, \dots, m\}$ charging every point. For the Blackwell–MacQueen urn with
 parameter `α` and base measure `H`, the vector of colour counts of the first `n` draws takes the
-value `k` with probability `dirichletMultinomialReal n a k`, where `aᵢ = α H({i})`.
+value `k` with probability `dirichletMultinomialReal n a k`, where $a_i = \alpha H(\{i\})$.
 
 Source: derived here. S. Egozi and Y. Ram, *Prestige bias in cultural evolutionary dynamics*,
 R. Soc. Open Sci. 11 (2024) 230650, Result 3.2 and Corollary 3.2, give as an approximation for the
 counts of their role-model choice process, a Pólya urn, the Dirichlet-multinomial law with
-parameter `G₁`, the first copier's choice probabilities. -/
+parameter $G_1$, the first copier's choice probabilities. -/
 theorem map_counts_blackwellMacQueen (hα : 0 < α) [IsProbabilityMeasure H]
     (hH : ∀ i, 0 < H {i}) (n : ℕ) (k : Fin (m + 1) → ℕ) :
     (blackwellMacQueen α H n).map (fun s i ↦ #{j | s j = i}) {k} =
@@ -400,9 +403,9 @@ private theorem sum_ofReal_mul_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N
 private theorem sum_pos_of_pos (ha : ∀ i, 0 < a i) : 0 < ∑ i, a i :=
   Finset.sum_pos (fun i _ ↦ ha i) univ_nonempty
 
-/-- **Normalization of the Dirichlet–multinomial law.** For parameters `a = (a₀, …, a_m)` with
-positive entries and every natural number `N`, the masses `dirichletMultinomialReal N a x` of the
-count vectors `x` with `∑ᵢ xᵢ = N` sum to one.
+/-- **Normalization of the Dirichlet–multinomial law.** For parameters $a = (a_0, \dots, a_m)$
+with positive entries and every natural number `N`, the masses `dirichletMultinomialReal N a x` of
+the count vectors `x` with $\sum_i x_i = N$ sum to one.
 
 Source: derived here, from `lintegral_multinomialReal_dirichletMeasure`. -/
 theorem sum_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ) :
@@ -420,9 +423,9 @@ theorem sum_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ) :
   rw [h1] at h
   exact (ENNReal.ofReal_eq_one.1 h)
 
-/-- **Mean of the Dirichlet–multinomial law.** For parameters `a = (a₀, …, a_m)` with positive
-entries, a natural number `N` and an index `i`, the mean of the count `xᵢ` under
-`dirichletMultinomialReal N a` is `N aᵢ / ∑ⱼ aⱼ`.
+/-- **Mean of the Dirichlet–multinomial law.** For parameters $a = (a_0, \dots, a_m)$ with
+positive entries, a natural number `N` and an index `i`, the mean of the count $x_i$ under
+`dirichletMultinomialReal N a` is $N a_i / \sum_j a_j$.
 
 Source: derived here, from `lintegral_multinomialReal_dirichletMeasure` and
 `sum_mul_multinomialReal`. -/
@@ -471,9 +474,9 @@ private theorem lintegral_sq_dirichletMeasure (ha : ∀ i, 0 < a i) (i : Fin (m 
   simp only [Pi.single_eq_same, hasc]
 
 /-- **Second factorial moment of the Dirichlet–multinomial law.** For parameters
-`a = (a₀, …, a_m)` with positive entries, a natural number `N` and an index `i`, the mean of
-`xᵢ (xᵢ - 1)` under `dirichletMultinomialReal N a` is
-`N (N - 1) aᵢ (aᵢ + 1) / (A (A + 1))`, where `A = ∑ⱼ aⱼ`.
+$a = (a_0, \dots, a_m)$ with positive entries, a natural number `N` and an index `i`, the mean of
+$x_i (x_i - 1)$ under `dirichletMultinomialReal N a` is
+$N (N - 1) a_i (a_i + 1) / (A (A + 1))$, where $A = \sum_j a_j$.
 
 Source: derived here, from `lintegral_multinomialReal_dirichletMeasure` and
 `sum_mul_sub_one_multinomialReal`. -/
@@ -518,11 +521,11 @@ theorem sum_mul_sub_one_dirichletMultinomialReal (ha : ∀ i, 0 < a i) (N : ℕ)
     (mul_nonneg hN (div_nonneg (mul_nonneg (ha i).le (by linarith [ha i]))
       (mul_nonneg hA.le (by linarith))))).1 h
 
-/-- **Variance of the Dirichlet–multinomial law.** For parameters `a = (a₀, …, a_m)` with
-positive entries, a natural number `N` and an index `i`, write `A = ∑ⱼ aⱼ` and `pᵢ = aᵢ / A`.
-Under `dirichletMultinomialReal N a`, the count `xᵢ` has variance
-`N pᵢ (1 - pᵢ) (N + A) / (1 + A)`:
-`∑ₓ (xᵢ - N pᵢ)² dirichletMultinomialReal N a x = N pᵢ (1 - pᵢ) (N + A) / (1 + A)`.
+/-- **Variance of the Dirichlet–multinomial law.** For parameters $a = (a_0, \dots, a_m)$ with
+positive entries, a natural number `N` and an index `i`, write $A = \sum_j a_j$ and
+$p_i = a_i / A$. Under `dirichletMultinomialReal N a`, the count $x_i$ has variance
+$N p_i (1 - p_i) (N + A) / (1 + A)$:
+$\sum_x (x_i - N p_i)^2$ `dirichletMultinomialReal N a x` $= N p_i (1 - p_i) (N + A) / (1 + A)$.
 
 Source: derived here, from `sum_dirichletMultinomialReal`, `sum_mul_dirichletMultinomialReal` and
 `sum_mul_sub_one_dirichletMultinomialReal`. -/
@@ -557,11 +560,12 @@ private theorem sum_counts_eq {n : ℕ} (s : Fin n → Fin (m + 1)) : ∑ i, #{k
     (fun _ _ ↦ mem_univ _)
   simpa only [card_univ, Fintype.card_fin] using h.symm
 
-/-- **Expectations of functions of the counts of a Pólya urn.** Let `α > 0` and let `H` be a
-probability measure on `{0, …, m}` charging every point. For the Blackwell–MacQueen urn with
-parameter `α` and base measure `H` and every real function `g` of count vectors, the expectation
-of `g` of the colour counts of the first `n` draws is `∑ₖ g(k) dirichletMultinomialReal n a k`,
-the sum running over the count vectors `k` with `∑ᵢ kᵢ = n`, where `aᵢ = α H({i})`.
+/-- **Expectations of functions of the counts of a Pólya urn.** Let $\alpha > 0$ and let `H` be
+a probability measure on $\{0, \dots, m\}$ charging every point. For the Blackwell–MacQueen urn
+with parameter `α` and base measure `H` and every real function `g` of count vectors, the
+expectation of `g` of the colour counts of the first `n` draws is
+$\sum_k g(k)$ `dirichletMultinomialReal n a k`, the sum running over the count vectors `k` with
+$\sum_i k_i = n$, where $a_i = \alpha H(\{i\})$.
 
 Source: derived here, from `blackwellMacQueen_singleton` and `card_filter_counts_eq`. -/
 theorem integral_comp_counts_blackwellMacQueen (hα : 0 < α) [IsProbabilityMeasure H]
@@ -587,9 +591,9 @@ theorem integral_comp_counts_blackwellMacQueen (hα : 0 < α) [IsProbabilityMeas
     dirichletMultinomialReal, ite_eq_left (mem_piAntidiag.1 hk).1]
   ring
 
-/-- **Mean of the counts of a Pólya urn.** Let `α > 0` and let `H` be a probability measure on
-`{0, …, m}` charging every point. For the Blackwell–MacQueen urn with parameter `α` and base
-measure `H`, the expected number of draws of colour `i` among the first `n` is `n H({i})`.
+/-- **Mean of the counts of a Pólya urn.** Let $\alpha > 0$ and let `H` be a probability measure
+on $\{0, \dots, m\}$ charging every point. For the Blackwell–MacQueen urn with parameter `α` and
+base measure `H`, the expected number of draws of colour `i` among the first `n` is $n H(\{i\})$.
 
 Source: derived here, from `integral_comp_counts_blackwellMacQueen` and
 `sum_mul_dirichletMultinomialReal`. -/
@@ -601,10 +605,10 @@ theorem integral_counts_blackwellMacQueen (hα : 0 < α) [IsProbabilityMeasure H
   rw [h, sum_mul_dirichletMultinomialReal (urn_params_pos hα hH) n i, sum_urn_params,
     mul_div_cancel_left₀ _ hα.ne']
 
-/-- **Variance of the counts of a Pólya urn.** Let `α > 0` and let `H` be a probability measure
-on `{0, …, m}` charging every point. For the Blackwell–MacQueen urn with parameter `α` and base
-measure `H`, the number of draws of colour `i` among the first `n` has variance
-`n p (1 - p) (n + α) / (1 + α)` with `p = H({i})`.
+/-- **Variance of the counts of a Pólya urn.** Let $\alpha > 0$ and let `H` be a probability
+measure on $\{0, \dots, m\}$ charging every point. For the Blackwell–MacQueen urn with parameter
+`α` and base measure `H`, the number of draws of colour `i` among the first `n` has variance
+$n p (1 - p) (n + \alpha) / (1 + \alpha)$ with $p = H(\{i\})$.
 
 Source: derived here, from `integral_comp_counts_blackwellMacQueen` and
 `sum_sq_sub_dirichletMultinomialReal`. -/
