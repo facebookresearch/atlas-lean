@@ -64,20 +64,18 @@ open MathlibExt.GameTheory.OptimisticHedge (expWeight expWeight_const)
 
 variable {m : ℕ} {n : Fin m → ℕ}
 
-/-- **Optimistic Hedge in a repeated game.** In a finite game with `m` players, where player `i`
-has the actions `Fin (n i)` and the loss `u i : (∀ j, Fin (n j)) → ℝ`, every player runs Optimistic
-Hedge with step size `η`. Player `i` plays the uniform mixed strategy in round `1` and, after each
-round `t ≥ 1`, updates `x_i^{t+1}(a) ∝ x_i^t(a) · exp (-η (2 ℓ_i^t(a) - ℓ_i^{t-1}(a)))`
-(`MathlibExt.GameTheory.OptimisticHedge.expWeight`), where
-`ℓ_i^t(a) = ∑_{s : s_i = a} (∏_{j ≠ i} x_j^t(s_j)) u_i(s)` is its expected loss vector in round
-`t` (`MathlibExt.GameTheory.CorrelatedEquilibrium.pureCost`) and `ℓ_i^0 = 0`. The state
-`optimisticHedgeRun u η t` is the pair `(x^{t+1}, ℓ^t)` of the strategies of round `t + 1` and the
-loss vectors of round `t`. The definition accepts any real losses and any real `η`.
+/-- **Joint strategy and loss recursion for Optimistic Hedge.** Index players by $0\le i<m$ and
+player $i$'s actions by $0\le a<n_i$. Let $u_i(s)$ be player $i$'s real loss at pure profile $s$
+and let $\eta$ be real. State $t$ stores $(x^{t+1},\ell^t)$, with initial weights
+$x_i^1(a)=1/n_i$ and initial losses $\ell_i^0(a)=0$. For each round $t\ge1$, set
+$\ell_i^t(a)=\sum_{s:s_i=a}u_i(s)\prod_{j\ne i}x_j^t(s_j)$ using `pureCost`.
+Apply `expWeight` to $x_i^t$ with scores $-\eta(2\ell_i^t(a)-\ell_i^{t-1}(a))$ to obtain
+$x_i^{t+1}$. When all action sets are nonempty, the weights are mixed strategies and the losses
+are expected losses against the opponents' independent play.
 
-Source: introduced here, for the Optimistic Hedge dynamics of C. Daskalakis, M. Fishelson and
-N. Golowich, *Near-Optimal No-Regret Learning in General Games*, NeurIPS 2021; numbering of
-arXiv:2108.06924v2 (the version read), Section 2, Eq. (1), which is stated there for losses in
-`[0, 1]`, `η > 0` and `ℓ⁽⁰⁾ = 0`. -/
+Source: the update of Daskalakis, Fishelson and Golowich, *Near-Optimal No-Regret Learning in
+General Games*, NeurIPS 2021, arXiv:2108.06924v2, Section 2, Eq. (1). This recursion allows any
+real losses and step size, rather than restricting losses to $[0,1]$ and taking $\eta>0$. -/
 noncomputable def optimisticHedgeRun (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) :
     ℕ → (∀ i, Fin (n i) → ℝ) × (∀ i, Fin (n i) → ℝ)
   | 0 => (fun i _ => 1 / (n i : ℝ), fun _ _ => 0)
@@ -563,22 +561,18 @@ private theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α
 
 /-! ### The theorem -/
 
-/-- **Higher-order smoothness of Optimistic Hedge iterates.** There are a real constant `c > 0` and
-a natural number `C > 0` such that the following holds for every finite game with `m` players, in
-which player `i` has the nonempty action set `Fin (n i)` and losses in `[0, 1]`, every `T ≥ 1` and
-every step size `η` with `0 < η ≤ c / (m (log₂ T + 3))`, when all players run Optimistic Hedge
-(`optimisticHedgeRun`, whose second component in state `τ` is the loss vectors `ℓ^τ` of round `τ`).
-For every player `i`, action `a`, order `h` with `h ≤ log₂ T` and round `t` with `1 ≤ t`, `h ≤ t`
-and `t + h ≤ T`, the order-`h` forward difference of player `i`'s losses,
-`(Δʰ ℓ_i)^t(a) = ∑_{k=0}^{h} (-1)^{h-k} (h choose k) ℓ_i^{t+k}(a)`, satisfies
-`|(Δʰ ℓ_i)^t(a)| ≤ (C m η)ʰ (h + 1)^{C (h + 1)}`.
+/-- **Higher-order smoothness of Optimistic Hedge iterates.** There are a real constant $c>0$
+and a natural constant $C>0$ with the following property. Let all $m$ players of a finite game
+with nonempty action sets and pure-profile losses in $[0,1]$ use `optimisticHedgeRun`.
+For a natural horizon $T\ge1$, put $H=\log_2 T$ and take $0<\eta\le c/(m(H+3))$.
+Let $\ell_i^t(a)$ be the expected loss of action $a$ for player $i$ in round $t$, and let
+$\Delta$ be the unit forward difference in time. For $h,t\in\mathbb N$ with $h\le H$,
+$1\le t$, $h\le t$ and $t+h\le T$, every player and action satisfy
+$|(\Delta^h\ell_i)^t(a)|\le(Cm\eta)^h(h+1)^{C(h+1)}$.
 
-Source's version: Daskalakis, Fishelson and Golowich state the bound for every round `t ≤ T - h`,
-as `αʰ h^{3h+1}` for `α ∈ (0, 1/(H + 3))` and `η ≤ α/(36 e⁵ m)`, with `H = log₂ T`.
-
-Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemma 4.4 and Claim B.9;
-the range `h ≤ t`, the form of the constants and the normalization `(h + 1)` are derived here. -/
+Source: Daskalakis, Fishelson and Golowich, *Near-Optimal No-Regret Learning in General Games*,
+NeurIPS 2021, arXiv:2108.06924v2, Lemma 4.4 and Claim B.9. The range $h\le t$, the form of the
+constants and the $h+1$ normalization are specific to the estimate here. -/
 theorem abs_fwdDiff_iter_optimisticHedge_loss_le :
     ∃ (c : ℝ) (C : ℕ), 0 < c ∧ 0 < C ∧
       ∀ (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (n i)] (u : Fin m → (∀ j, Fin (n j)) → ℝ),
