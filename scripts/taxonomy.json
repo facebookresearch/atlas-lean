@@ -32193,6 +32193,7 @@
   "Domains/Biology/StatisticalGenetics/SpikeAndSlabELBO": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "Domains/Biology/StatisticalGenetics/SumHer": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "Domains/Biology/StatisticalGenetics/TransEthnicFineMapping": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
+  "Domains/Biology/StatisticalGenetics/WeightedMedianMendelianRandomization": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "Domains/Biology/Transcriptomics/CooptimalTranscriptAbundance": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "Domains/Chemistry/ButlerVolmerLinearResponse": {"to": "Chemistry/chemical-kinetics", "title": "Electrode kinetics"},
   "Domains/Chemistry/CatalystSlabEffectiveness": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
