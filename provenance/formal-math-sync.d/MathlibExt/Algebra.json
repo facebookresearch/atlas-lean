@@ -3396,6 +3396,15 @@
       "upstream_sha256": "202aa2a9c5de5fb9cf28043d5bcd1c533fb57666b8062991bbf592d6b8d27a23"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricRegularConnesHomology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a539bd04a7e7bc3cf9a274250479d5744f796d3a2eec36295918f4d69298e93c",
+      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Give the remaining generic homology, quotient, scalar-normalization and graded/dyadic APIs precise mathematical docstrings and readable titles. Preserve every code/import/option/privacy/legal token; state actual signs, ring/ideal/projector hypotheses and independent universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "87b5b16ee5307c003ce72fe0e022cd136b063b0c5194bdede994f6cbc11f8609"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricRegularNormalized.lean",
       "backport": "pending",
       "disposition": "diverged",
