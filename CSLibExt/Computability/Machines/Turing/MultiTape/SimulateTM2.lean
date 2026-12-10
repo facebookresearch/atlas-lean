@@ -295,7 +295,7 @@ private theorem rd_top (st : Option (Ctl tm)) (ip : Fin (x.length + 2)) (S : tm.
 def Win (H : ℕ) (c : Cfg (nT tm) Bool (Ctl tm) x) : Prop :=
   ∀ i, -1 ≤ c.workTapePos i ∧ c.workTapePos i ≤ H
 
-def RW (H : ℕ) (c d : Cfg (nT tm) Bool (Ctl tm) x) : Prop :=
+private def RW (H : ℕ) (c d : Cfg (nT tm) Bool (Ctl tm) x) : Prop :=
   ∃ t, (sim tm ι out).runFrom c t = d ∧ ∀ s ≤ t, Win tm H ((sim tm ι out).runFrom c s)
 
 variable {tm ι out}
@@ -331,7 +331,7 @@ private theorem win_view {H : ℕ} (st : Option (Ctl tm)) (ip : Fin (x.length + 
     Win tm H (view tm st ip S d o) := fun _ => h _
 
 /-- Target of the simulation of one statement. -/
-def target (r : CodedCfg tm) (ip : Fin (x.length + 2)) (o : List Bool) :
+private def target (r : CodedCfg tm) (ip : Fin (x.length + 2)) (o : List Bool) :
     Cfg (nT tm) Bool (Ctl tm) x :=
   match r with
   | (some l, v', S') => view tm (some (.run (toQ tm (tm.m l)) v')) ip S' 0 o
@@ -594,7 +594,7 @@ private theorem init_eq : (sim tm ι out).initCfg x = view tm (some .load) 1 (fu
   · funext i z; simp [view, stTape_nil, MultiTapeNTM.initCfg, Cfg.init]
   · funext i; simp [view, MultiTapeNTM.initCfg, Cfg.init]
 
-def gc (b : Bool) : ℕ := code tm tm.k₀ (ι b)
+private def gc (b : Bool) : ℕ := code tm tm.k₀ (ι b)
 
 private theorem load_run (H : ℕ) (hH : x.length ≤ H) :
     ∀ j i (hi : i + j = x.length),

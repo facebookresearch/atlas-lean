@@ -74,7 +74,7 @@ theorem mem_enumC : ∀ (d : ℕ) (σ w : List Bool), w ∈ enumC d σ ↔ ∃ u
       · exact Or.inl ⟨v, hu, by simp⟩
       · exact Or.inr ⟨v, hu, by simp⟩
 
-theorem enumC_nodup : ∀ (d : ℕ) (σ : List Bool), (enumC d σ).Nodup
+private theorem enumC_nodup : ∀ (d : ℕ) (σ : List Bool), (enumC d σ).Nodup
   | 0, σ => List.nodup_singleton _
   | d + 1, σ => by
     refine List.Nodup.append (enumC_nodup d _) (enumC_nodup d _) ?_
@@ -84,7 +84,7 @@ theorem enumC_nodup : ∀ (d : ℕ) (σ : List Bool), (enumC d σ).Nodup
     have := (List.append_inj he (by rw [hu, hv])).2
     simp at this
 
-theorem enumLE_eq : ∀ (d : ℕ) (σ : List Bool),
+private theorem enumLE_eq : ∀ (d : ℕ) (σ : List Bool),
     enumLE d σ = (bitsList d).map fun u => u.reverse ++ σ
   | 0, σ => by simp [enumLE, bitsList]
   | d + 1, σ => by
@@ -92,7 +92,7 @@ theorem enumLE_eq : ∀ (d : ℕ) (σ : List Bool),
       List.map_append, List.map_map, enumLE_eq d]
     simp [Function.comp_def]
 
-theorem enumLE_perm (d : ℕ) : (enumLE d []).Perm (bitsList d) := by
+private theorem enumLE_perm (d : ℕ) : (enumLE d []).Perm (bitsList d) := by
   rw [enumLE_eq]
   simp only [List.append_nil]
   refine (List.perm_ext_iff_of_nodup ((bitsList_nodup d).map List.reverse_injective)
@@ -102,7 +102,7 @@ theorem enumLE_perm (d : ℕ) : (enumLE d []).Perm (bitsList d) := by
   · rintro ⟨u, hu, rfl⟩; simpa using hu
   · intro hw; exact ⟨w.reverse, by simpa using hw, by simp⟩
 
-theorem enumC_perm (S : ℕ) : (enumC S []).Perm ((coinList S).map List.ofFn) := by
+private theorem enumC_perm (S : ℕ) : (enumC S []).Perm ((coinList S).map List.ofFn) := by
   refine (List.perm_ext_iff_of_nodup (enumC_nodup S [])
     ((coinList_nodup S).map List.ofFn_injective)).2 fun w => ?_
   rw [mem_enumC, List.mem_map]
@@ -133,7 +133,7 @@ theorem tr_append (ps : List (List Bool × List Bool)) (m a : List Bool) :
     tr (ps ++ [(m, a)]) = tr ps ++ [m, a] := by
   simp [tr]
 
-theorem consP_append (w : List Bool) (m a : List Bool) : ∀ (ps : List (List Bool × List Bool))
+private theorem consP_append (w : List Bool) (m a : List Bool) : ∀ (ps : List (List Bool × List Bool))
     (p : List (List Bool)), consP Vmsg x w p (ps ++ [(m, a)]) =
       (consP Vmsg x w p ps && decide (Vmsg (x, w, p ++ tr ps) = m))
   | [], p => by simp [consP, tr]
@@ -151,11 +151,11 @@ def optC (ps : List (List Bool × List Bool)) : ℕ → ℕ
   | k + 1 => ((enumLE cap []).map fun m => ((enumLE cap []).map fun a =>
       optC (ps ++ [(m, a)]) k).foldr max 0).sum
 
-theorem foldr_max_perm {l₁ l₂ : List (List Bool)} (h : l₁.Perm l₂) (f : List Bool → ℕ) :
+private theorem foldr_max_perm {l₁ l₂ : List (List Bool)} (h : l₁.Perm l₂) (f : List Bool → ℕ) :
     (l₁.map f).foldr max 0 = (l₂.map f).foldr max 0 := by
   rw [foldr_max_map_eq_sup, foldr_max_map_eq_sup, List.toFinset_eq_of_perm _ _ h]
 
-theorem optC_eq_optValList : ∀ (k : ℕ) (ps : List (List Bool × List Bool)),
+private theorem optC_eq_optValList : ∀ (k : ℕ) (ps : List (List Bool × List Bool)),
     optC cap S Vmsg Vdec x ps k = optValList cap Vmsg Vdec x (tr ps) k
       ((coinList S).filter fun c => consP Vmsg x (List.ofFn c) [] ps)
   | 0, ps => by
