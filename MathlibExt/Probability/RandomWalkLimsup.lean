@@ -112,43 +112,22 @@ theorem measurable_randomWalkLiminf {Ω : Type*} [MeasurableSpace Ω] (X : ℕ �
 $(u_n)_{n \in \mathbb{N}}$ of extended reals,
 $\limsup_{n \to \infty} u_{n+1} = \limsup_{n \to \infty} u_n$. -/
 theorem limsup_succ_eq {u : ℕ → EReal} :
-    Filter.limsup (fun n => u (n + 1)) Filter.atTop = Filter.limsup u Filter.atTop := by
-  rw [Filter.limsup_eq, Filter.limsup_eq]
-  congr 1
-  ext a
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · intro h
-    rw [Filter.eventually_atTop] at h ⊢
-    obtain ⟨N, hN⟩ := h
-    refine ⟨N + 1, fun n hn => ?_⟩
-    have h' := hN (n - 1) (by omega)
-    rwa [Nat.sub_add_cancel (by omega : 1 ≤ n)] at h'
-  · intro h
-    rw [Filter.eventually_atTop] at h ⊢
-    obtain ⟨N, hN⟩ := h
-    exact ⟨N, fun n hn => hN (n + 1) (by omega)⟩
+    Filter.limsup (fun n => u (n + 1)) Filter.atTop = Filter.limsup u Filter.atTop :=
+  Filter.limsup_nat_add u 1
 
 /-- **Dropping the first term does not change the liminf.** For every sequence $(u_n)$ in the
 extended reals $[-\infty, +\infty]$,
 $\liminf_{n \to \infty} u_{n+1} = \liminf_{n \to \infty} u_n$. -/
 theorem liminf_succ_eq {u : ℕ → EReal} :
-    Filter.liminf (fun n => u (n + 1)) Filter.atTop = Filter.liminf u Filter.atTop := by
-  rw [Filter.liminf_eq, Filter.liminf_eq]
-  congr 1
-  ext a
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · intro h
-    rw [Filter.eventually_atTop] at h ⊢
-    obtain ⟨N, hN⟩ := h
-    refine ⟨N + 1, fun n hn => ?_⟩
-    have h' := hN (n - 1) (by omega)
-    rwa [Nat.sub_add_cancel (by omega : 1 ≤ n)] at h'
-  · intro h
-    rw [Filter.eventually_atTop] at h ⊢
-    obtain ⟨N, hN⟩ := h
-    exact ⟨N, fun n hn => hN (n + 1) (by omega)⟩
+    Filter.liminf (fun n => u (n + 1)) Filter.atTop = Filter.liminf u Filter.atTop :=
+  Filter.liminf_nat_add u 1
+
+/-- For every real $c$, translation $x \mapsto c + x$ is continuous on the extended reals
+$[-\infty, +\infty]$. -/
+private theorem continuous_coe_add (c : ℝ) : Continuous fun x : EReal => (c : EReal) + x :=
+  continuous_iff_continuousAt.mpr fun x =>
+    (EReal.continuousAt_add (p := ((c : EReal), x)) (Or.inl (EReal.coe_ne_top c))
+      (Or.inl (EReal.coe_ne_bot c))).comp (continuousAt_const.prodMk continuousAt_id)
 
 /-- **Limsup commutes with adding a constant.** For every real $c$ and every real sequence
 $(u_n)$, with limits superior taken in the extended reals $[-\infty, +\infty]$,
@@ -156,52 +135,9 @@ $\limsup_{n \to \infty} (c + u_n) = c + \limsup_{n \to \infty} u_n$. -/
 theorem limsup_add_const (c : ℝ) (u : ℕ → ℝ) :
     Filter.limsup (fun n => ((c + u n : ℝ) : EReal)) Filter.atTop =
       (c : EReal) + Filter.limsup (fun n => ((u n : ℝ) : EReal)) Filter.atTop := by
-  have hc_ne_bot : (c : EReal) ≠ ⊥ := EReal.coe_ne_bot c
-  have hc_ne_top : (c : EReal) ≠ ⊤ := EReal.coe_ne_top c
-  rw [Filter.limsup_eq, Filter.limsup_eq]
-  have hset : {a : EReal | ∀ᶠ n in Filter.atTop, ((c + u n : ℝ) : EReal) ≤ a} =
-      (fun a => (c : EReal) + a) ''
-        {a : EReal | ∀ᶠ n in Filter.atTop, ((u n : ℝ) : EReal) ≤ a} := by
-    ext a
-    simp only [Set.mem_ofPred_eq, Set.mem_image]
-    constructor
-    · intro h
-      refine ⟨a - (c : EReal), ?_, by rw [add_comm, EReal.sub_add_cancel]⟩
-      have h' : ∀ᶠ n in Filter.atTop, ((u n : ℝ) : EReal) ≤ a - (c : EReal) := by
-        filter_upwards [h] with n hn
-        rw [EReal.coe_add] at hn
-        rw [add_comm (c : EReal) ((u n : ℝ) : EReal)] at hn
-        exact (EReal.le_sub_iff_add_le (Or.inl hc_ne_bot) (Or.inl hc_ne_top)).mpr hn
-      exact h'
-    · rintro ⟨b, hb, rfl⟩
-      filter_upwards [hb] with n hn
-      rw [EReal.coe_add]
-      exact add_le_add_right hn _
-  rw [hset]
-  set B : Set EReal := {a : EReal | ∀ᶠ n in Filter.atTop, ((u n : ℝ) : EReal) ≤ a}
-    with hB
-  set I : Set EReal := (fun a => (c : EReal) + a) '' B with hI
-  have hB_ne : B.Nonempty :=
-    ⟨⊤, Filter.Eventually.of_forall fun n => (le_top : ((u n : ℝ) : EReal) ≤ ⊤)⟩
-  have hB_bdd : BddBelow B := ⟨⊥, fun _ _ => bot_le⟩
-  have hI_ne : I.Nonempty := ⟨(c : EReal) + ⊤, ⟨⊤, Filter.Eventually.of_forall fun n => (le_top : ((u n : ℝ) : EReal) ≤ ⊤), rfl⟩⟩
-  have hI_bdd : BddBelow I := ⟨⊥, fun _ _ => bot_le⟩
-  apply le_antisymm
-  · -- `sInf I ≤ c + sInf B`, via `sInf I - c ≤ sInf B`.
-    have h1 : sInf I - (c : EReal) ≤ sInf B := by
-      apply le_csInf hB_ne
-      intro b hb
-      rw [EReal.sub_le_iff_le_add (Or.inl hc_ne_bot) (Or.inl hc_ne_top)]
-      have h2 : sInf I ≤ (c : EReal) + b := csInf_le hI_bdd ⟨b, hb, rfl⟩
-      rwa [add_comm] at h2
-    calc sInf I = (sInf I - (c : EReal)) + (c : EReal) := (EReal.sub_add_cancel).symm
-      _ ≤ sInf B + (c : EReal) := add_le_add_left h1 _
-      _ = (c : EReal) + sInf B := add_comm _ _
-  · -- `c + sInf B ≤ sInf I`: `c + sInf B` is a lower bound of `I`.
-    apply le_csInf hI_ne
-    rintro _ ⟨b, hb, rfl⟩
-    have h2 : sInf B ≤ b := csInf_le hB_bdd hb
-    exact add_le_add_right h2 _
+  have h := add_right_mono.map_limsup_of_continuousAt (F := Filter.atTop)
+    (fun n => ((u n : ℝ) : EReal)) (continuous_coe_add c).continuousAt
+  simpa only [Function.comp_def, EReal.coe_add] using h.symm
 
 /-- **Liminf commutes with adding a constant.** For every real $c$ and every real sequence
 $(u_n)$, with limits inferior taken in the extended reals $[-\infty, +\infty]$,
@@ -209,55 +145,9 @@ $\liminf_{n \to \infty} (c + u_n) = c + \liminf_{n \to \infty} u_n$. -/
 theorem liminf_add_const (c : ℝ) (u : ℕ → ℝ) :
     Filter.liminf (fun n => ((c + u n : ℝ) : EReal)) Filter.atTop =
       (c : EReal) + Filter.liminf (fun n => ((u n : ℝ) : EReal)) Filter.atTop := by
-  have hc_ne_bot : (c : EReal) ≠ ⊥ := EReal.coe_ne_bot c
-  have hc_ne_top : (c : EReal) ≠ ⊤ := EReal.coe_ne_top c
-  rw [Filter.liminf_eq, Filter.liminf_eq]
-  have hset : {a : EReal | ∀ᶠ n in Filter.atTop, a ≤ ((c + u n : ℝ) : EReal)} =
-      (fun a => (c : EReal) + a) ''
-        {a : EReal | ∀ᶠ n in Filter.atTop, a ≤ ((u n : ℝ) : EReal)} := by
-    ext a
-    simp only [Set.mem_ofPred_eq, Set.mem_image]
-    constructor
-    · intro h
-      refine ⟨a - (c : EReal), ?_, by rw [add_comm, EReal.sub_add_cancel]⟩
-      have h' : ∀ᶠ n in Filter.atTop, a - (c : EReal) ≤ ((u n : ℝ) : EReal) := by
-        filter_upwards [h] with n hn
-        rw [EReal.coe_add] at hn
-        rw [add_comm (c : EReal) ((u n : ℝ) : EReal)] at hn
-        exact (EReal.sub_le_iff_le_add (Or.inl hc_ne_bot) (Or.inl hc_ne_top)).mpr hn
-      exact h'
-    · rintro ⟨b, hb, rfl⟩
-      filter_upwards [hb] with n hn
-      rw [EReal.coe_add]
-      exact add_le_add_right hn _
-  rw [hset]
-  set B : Set EReal := {a : EReal | ∀ᶠ n in Filter.atTop, a ≤ ((u n : ℝ) : EReal)}
-    with hB
-  set I : Set EReal := (fun a => (c : EReal) + a) '' B with hI
-  have hB_ne : B.Nonempty :=
-    ⟨⊥, Filter.Eventually.of_forall fun n => (bot_le : (⊥ : EReal) ≤ ((u n : ℝ) : EReal))⟩
-  have hB_bdd : BddAbove B := ⟨⊤, fun _ _ => le_top⟩
-  have hI_ne : I.Nonempty := ⟨(c : EReal) + ⊥, ⟨⊥, Filter.Eventually.of_forall fun n => (bot_le : (⊥ : EReal) ≤ ((u n : ℝ) : EReal)), rfl⟩⟩
-  have hI_bdd : BddAbove I := ⟨⊤, fun _ _ => le_top⟩
-  apply le_antisymm
-  · -- `sSup I ≤ c + sSup B`: every element of `I` is `≤ c + sSup B`.
-    apply csSup_le hI_ne
-    rintro _ ⟨b, hb, rfl⟩
-    have h2 : b ≤ sSup B := le_csSup hB_bdd hb
-    exact add_le_add_right h2 _
-  · -- `c + sSup B ≤ sSup I`, via the upper bounds of `I`.
-    rw [le_csSup_iff hI_bdd hI_ne]
-    intro u hu
-    -- `u - c` is an upper bound of `B`
-    have hub : sSup B ≤ u - (c : EReal) := by
-      apply csSup_le hB_ne
-      intro b hb
-      have h1 : (c : EReal) + b ≤ u := hu ⟨b, hb, rfl⟩
-      rw [add_comm (c : EReal) b] at h1
-      exact (EReal.le_sub_iff_add_le (Or.inl hc_ne_bot) (Or.inl hc_ne_top)).mpr h1
-    have h2 : sSup B + (c : EReal) ≤ u :=
-      (EReal.le_sub_iff_add_le (Or.inl hc_ne_bot) (Or.inl hc_ne_top)).mp hub
-    rwa [add_comm] at h2
+  have h := add_right_mono.map_liminf_of_continuousAt (F := Filter.atTop)
+    (fun n => ((u n : ℝ) : EReal)) (continuous_coe_add c).continuousAt
+  simpa only [Function.comp_def, EReal.coe_add] using h.symm
 
 /-- **One-step shift identity for the limsup of partial sums.** For a real sequence
 $\omega = (\omega_0, \omega_1, \dots)$ write $S_n(\omega) = \sum_{i < n} \omega_i$, and let
@@ -267,23 +157,9 @@ where both limits superior are taken in the extended reals $[-\infty, +\infty]$.
 theorem limsup_shift (ω : ℕ → ℝ) :
     randomWalkLimsup coordSeq ω =
       (ω 0 : EReal) + randomWalkLimsup coordSeq (shiftSeq ω) := by
-  have hsum : ∀ n : ℕ, randomWalkPartialSum coordSeq (n + 1) ω =
-      ω 0 + randomWalkPartialSum coordSeq n (shiftSeq ω) := by
-    intro n
-    show (∑ i ∈ Finset.range (n + 1), coordSeq i ω) =
-      ω 0 + ∑ i ∈ Finset.range n, coordSeq i (shiftSeq ω)
-    rw [Finset.sum_range_succ']
-    exact add_comm _ _
-  have h1 : randomWalkLimsup coordSeq ω =
-      Filter.limsup (fun n => ((randomWalkPartialSum coordSeq (n + 1) ω : ℝ) : EReal))
-        Filter.atTop :=
-    limsup_succ_eq.symm
-  have h2 : (fun n => ((randomWalkPartialSum coordSeq (n + 1) ω : ℝ) : EReal)) =
-      (fun n => ((ω 0 + randomWalkPartialSum coordSeq n (shiftSeq ω) : ℝ) : EReal)) := by
-    funext n
-    rw [hsum n]
-  rw [h1, h2, limsup_add_const]
-  rfl
+  rw [randomWalkLimsup, ← limsup_succ_eq]
+  simp only [partialSum_succ' coordSeq _ ω]
+  exact limsup_add_const (ω 0) fun n => randomWalkPartialSum coordSeq n (shiftSeq ω)
 
 /-- **One-step shift identity for the liminf of the partial sums.** For a real sequence
 $\omega = (\omega_0, \omega_1, \dots)$ write $S_n(\omega) = \sum_{i<n} \omega_i$, and let
@@ -293,23 +169,9 @@ $\liminf_{n \to \infty} S_n(\omega) = \omega_0 + \liminf_{n \to \infty} S_n(\ome
 theorem liminf_shift (ω : ℕ → ℝ) :
     randomWalkLiminf coordSeq ω =
       (ω 0 : EReal) + randomWalkLiminf coordSeq (shiftSeq ω) := by
-  have hsum : ∀ n : ℕ, randomWalkPartialSum coordSeq (n + 1) ω =
-      ω 0 + randomWalkPartialSum coordSeq n (shiftSeq ω) := by
-    intro n
-    show (∑ i ∈ Finset.range (n + 1), coordSeq i ω) =
-      ω 0 + ∑ i ∈ Finset.range n, coordSeq i (shiftSeq ω)
-    rw [Finset.sum_range_succ']
-    exact add_comm _ _
-  have h1 : randomWalkLiminf coordSeq ω =
-      Filter.liminf (fun n => ((randomWalkPartialSum coordSeq (n + 1) ω : ℝ) : EReal))
-        Filter.atTop :=
-    liminf_succ_eq.symm
-  have h2 : (fun n => ((randomWalkPartialSum coordSeq (n + 1) ω : ℝ) : EReal)) =
-      (fun n => ((ω 0 + randomWalkPartialSum coordSeq n (shiftSeq ω) : ℝ) : EReal)) := by
-    funext n
-    rw [hsum n]
-  rw [h1, h2, liminf_add_const]
-  rfl
+  rw [randomWalkLiminf, ← liminf_succ_eq]
+  simp only [partialSum_succ' coordSeq _ ω]
+  exact liminf_add_const (ω 0) fun n => randomWalkPartialSum coordSeq n (shiftSeq ω)
 
 /-- A finitely supported permutation of `ℕ` that fixes all `n ≥ N` permutes
 `Finset.range n` for `n ≥ N`. -/
@@ -355,6 +217,12 @@ theorem partialSum_comp_perm_eq {σ : Equiv.Perm ℕ} {N : ℕ}
   calc σ.symm m = σ.symm (σ m) := by rw [this]
     _ = m := σ.symm_apply_apply m
 
+/-- A permutation $\sigma$ of $\mathbb{N}$ that moves only finitely many points fixes every point
+from some $N$ on: there is $N$ with $\sigma(m) = m$ for all $m \ge N$. -/
+private theorem exists_forall_ge_perm_fixed {σ : Equiv.Perm ℕ}
+    (hσ : Set.Finite {n : ℕ | σ n ≠ n}) : ∃ N, ∀ m, m ≥ N → σ m = m :=
+  Filter.eventually_atTop.mp (Nat.cofinite_eq_atTop ▸ Filter.eventually_cofinite.mpr hσ)
+
 /-- **Finite permutations do not change the limsup of the partial sums.** Let $\sigma$ be a
 permutation of $\mathbb{N}$ that moves only finitely many points. For every real sequence
 $\omega = (\omega_0, \omega_1, \dots)$, the limit superior in $[-\infty, +\infty]$ of the partial
@@ -363,18 +231,7 @@ $\sum_{i<n} \omega_i$. -/
 theorem limsup_comp_perm {σ : Equiv.Perm ℕ} (hσ : Set.Finite {n : ℕ | σ n ≠ n})
     (ω : ℕ → ℝ) :
     randomWalkLimsup coordSeq (ω ∘ ⇑σ) = randomWalkLimsup coordSeq ω := by
-  obtain ⟨N, hN⟩ : ∃ N, ∀ n ∈ {n : ℕ | σ n ≠ n}, n < N := by
-    by_cases hempty : {n : ℕ | σ n ≠ n} = ∅
-    · refine ⟨0, fun n hn => ?_⟩
-      rw [hempty] at hn
-      exact absurd hn (Set.notMem_empty n)
-    · have hbdd : BddAbove {n : ℕ | σ n ≠ n} := hσ.bddAbove
-      obtain ⟨N, hN⟩ := hbdd
-      exact ⟨N + 1, fun n hn => lt_of_le_of_lt (hN hn) (Nat.lt_succ_self N)⟩
-  have hfix : ∀ m, m ≥ N → σ m = m := by
-    intro m hm
-    by_contra hcon
-    exact absurd (hN m hcon) (not_lt_of_ge hm)
+  obtain ⟨N, hfix⟩ := exists_forall_ge_perm_fixed hσ
   apply Filter.limsup_congr
   filter_upwards [Filter.eventually_ge_atTop N] with n hn
   rw [partialSum_comp_perm_eq hfix hn]
@@ -387,18 +244,7 @@ $\sum_{i<n} \omega_i$. -/
 theorem liminf_comp_perm {σ : Equiv.Perm ℕ} (hσ : Set.Finite {n : ℕ | σ n ≠ n})
     (ω : ℕ → ℝ) :
     randomWalkLiminf coordSeq (ω ∘ ⇑σ) = randomWalkLiminf coordSeq ω := by
-  obtain ⟨N, hN⟩ : ∃ N, ∀ n ∈ {n : ℕ | σ n ≠ n}, n < N := by
-    by_cases hempty : {n : ℕ | σ n ≠ n} = ∅
-    · refine ⟨0, fun n hn => ?_⟩
-      rw [hempty] at hn
-      exact absurd hn (Set.notMem_empty n)
-    · have hbdd : BddAbove {n : ℕ | σ n ≠ n} := hσ.bddAbove
-      obtain ⟨N, hN⟩ := hbdd
-      exact ⟨N + 1, fun n hn => lt_of_le_of_lt (hN hn) (Nat.lt_succ_self N)⟩
-  have hfix : ∀ m, m ≥ N → σ m = m := by
-    intro m hm
-    by_contra hcon
-    exact absurd (hN m hcon) (not_lt_of_ge hm)
+  obtain ⟨N, hfix⟩ := exists_forall_ge_perm_fixed hσ
   apply Filter.liminf_congr
   filter_upwards [Filter.eventually_ge_atTop N] with n hn
   rw [partialSum_comp_perm_eq hfix hn]
