@@ -4,12 +4,16 @@ Let $\mathbb{k}$ be a nontrivially normed field, $E$ a normed space over $\mathb
 
 ## Idea
 
-These are the pieces of a Lie group taken one at a time. Dropping inversion from a Lie group leaves a manifold with smooth multiplication, such as the square matrices $M_n(\mathbb{R})$ under matrix multiplication, a monoid that is not a group. Adding a smooth addition gives a smooth ring: $M_n(\mathbb{R})$ again, or any finite-dimensional real algebra. Keeping the conditions separate lets one state results with exactly the smoothness they use.
+Fixing one input in a smooth multiplication gives a smooth map in the other
+input. For a semiring there are two operations to check, addition and
+multiplication.
 
 ## Statements
 
 - [Smooth multiplication on a manifold](smooth-multiplication-on-a-manifold.md) — the main notion: a $C^n$ manifold whose multiplication is $C^n$.
 - [Smooth semiring](smooth-semiring.md) — smooth addition and multiplication together; it covers smooth rings.
+- [Left multiplication by a fixed element](left-multiplication.md)
+- [A smooth semiring is a topological semiring](topological-semiring.md)
 
 ## Sources
 

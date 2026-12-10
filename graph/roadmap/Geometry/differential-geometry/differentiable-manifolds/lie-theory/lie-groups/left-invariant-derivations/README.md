@@ -4,13 +4,23 @@ Let $\mathbb{k}$ be a nontrivially normed field and $G$ a monoid that is a $C^\i
 
 ## Idea
 
-A vector field on a manifold differentiates functions: it sends $f$ to the function whose value at $x$ is the derivative of $f$ in the direction of the field at $x$. This operation is linear and satisfies the Leibniz rule, so it is a derivation of the algebra of smooth functions. Derivations are thus an algebraic stand-in for vector fields.
-
-On a group one singles out the fields that look the same everywhere after left translation. For a derivation this reads: differentiating $f$ at $g$ is the same as differentiating the translated function $f\circ L_g$ at the identity. For a finite-dimensional real Lie group, smooth vector fields correspond to derivations of $C^\infty(G)$, so the left-invariant derivations are the left-invariant vector fields, and their commutator $XY-YX$ gives the classical Lie algebra of $G$.
+To find $(Xf)(g)$, translate the input function by $g$ and apply the
+derivation at the identity. This definition uses left multiplication but never
+requires $g$ to have an inverse.
 
 ## Statements
 
 - [Left-invariant derivation](left-invariant-derivation.md) — the definition.
+- [Left translation commutes with a left-invariant derivation](commutation-with-left-translation.md)
+- [The bracket of left-invariant derivations](commutator.md)
+
+## Background
+
+- [Rings of smooth functions](../rings-of-smooth-functions/README.md)
+
+## In Mathlib
+
+- [The Lie algebra structure on left-invariant derivations](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Algebra/LeftInvariantDerivation.lean#L256 "LeftInvariantDerivation.instLieAlgebra").
 
 ## Sources
 

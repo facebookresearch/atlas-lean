@@ -1,9 +1,13 @@
 # Lie group
 
-Let $\mathbb{k}$ be a nontrivially normed field, $I$ a model with corners on a normed space over $\mathbb{k}$, and $n$ a
-smoothness degree ($n \in \mathbb{N}$, $\infty$ or analytic). A Lie group of class $C^n$ modelled on $I$ is a group
-$G$ that is also a $C^n$ manifold modelled on $I$ such that multiplication $G \times G \to G$ and inversion
-$G \to G$ are $C^n$ maps. Every classical real Lie group, a Hausdorff and second countable smooth manifold with
-smooth group operations, is a Lie group in this sense, with $\mathbb{k} = \mathbb{R}$, $I$ the model of $\mathbb{R}^d$
-without boundary and $n = \infty$. The definition itself requires neither the Hausdorff property nor second
-countability.
+Let $k$ be a nontrivially normed field, $I$ a model with corners from a
+topological space $H$ into a normed $k$-space, and $n$ a nonnegative integer,
+$\infty$ (smooth), or $\omega$ (analytic). Give the group $G$ a topology and
+charts in $H$.
+
+A Lie group of class $C^n$ for $I$ is such a group whose charts make it a
+$C^n$ manifold and for which both group operations are $C^n$: multiplication
+$(g,h)\mapsto gh$ from $G\times G$ with its product model, and inversion
+$g\mapsto g^{-1}$ from $G$ to itself.
+
+Source: Mathlib, [`LieGroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean#L72 "LieGroup").

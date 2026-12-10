@@ -4,11 +4,18 @@ Let $\mathbb{k}$ be a nontrivially normed field, $I$ and $I'$ models with corner
 
 ## Idea
 
-A smooth action is how Lie groups act on manifolds: $GL_n(\mathbb{R})$ acts on $\mathbb{R}^n$ by matrix multiplication, the rotation group acts on the sphere, and every Lie group acts on itself by multiplication. The condition is joint smoothness in the pair $(g,x)$. It makes each map $x\mapsto g\cdot x$ smooth and also each orbit map $g\mapsto g\cdot x$, which is what one uses to study orbits and stabilisers.
+Joint smoothness allows both the acting element and the point it acts on to
+vary. Acting by a fixed element is the case where only the point moves.
 
 ## Statements
 
 - [Smooth action on a manifold](smooth-action-on-a-manifold.md) — the definition.
+- [Acting by a fixed element](fixed-element.md)
+- [The pointwise action on smooth maps](pointwise-action.md)
+
+## In Mathlib
+
+- [Smoothness for each fixed acting element, without charts on the parameter set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Algebra/SMul.lean#L91 "ContMDiffConstSMul").
 
 ## Sources
 
