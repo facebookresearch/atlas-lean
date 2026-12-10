@@ -38,9 +38,9 @@ namespace MathlibExt
 
 variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
 
-/-- **Difference of two values of a ratio of affine functions.** Let `a, b, c, d, x, y` be
-elements of a field with `c + d x ≠ 0` and `c + d y ≠ 0`. Then
-`(a + b x) / (c + d x) - (a + b y) / (c + d y) = (x - y) (b c - a d) / ((c + d x) (c + d y))`.
+/-- **Difference of two values of a ratio of affine functions.** Let $a, b, c, d, x, y$ be
+elements of a field with $c + d x \ne 0$ and $c + d y \ne 0$. Then
+$(a + b x) / (c + d x) - (a + b y) / (c + d y) = (x - y) (b c - a d) / ((c + d x) (c + d y))$.
 
 Source: derived here. -/
 theorem affineRatio_sub_affineRatio {K : Type*} [Field K] (a b c d x y : K) (hx : c + d * x ≠ 0)
@@ -52,8 +52,9 @@ theorem affineRatio_sub_affineRatio {K : Type*} [Field K] (a b c d x y : K) (hx 
   ring
 
 /-- **A ratio of affine functions with positive determinant is strictly increasing.** Let
-`a, b, c, d` be elements of a linear ordered field with `b c - a d > 0`, and let `s` be a set on
-which `c + d x > 0`. Then `x ↦ (a + b x) / (c + d x)` is strictly increasing on `s`.
+$a, b, c, d$ be elements of a linear ordered field with determinant $b c - a d > 0$, and let $s$
+be a set on which $c + d x > 0$ for every $x \in s$. Then $x \mapsto (a + b x) / (c + d x)$ is
+strictly increasing on $s$.
 
 Source: derived here. -/
 theorem strictMonoOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈ s, 0 < c + d * x)
@@ -66,8 +67,9 @@ theorem strictMonoOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈
   linarith
 
 /-- **A ratio of affine functions with negative determinant is strictly decreasing.** Let
-`a, b, c, d` be elements of a linear ordered field with `b c - a d < 0`, and let `s` be a set on
-which `c + d x > 0`. Then `x ↦ (a + b x) / (c + d x)` is strictly decreasing on `s`.
+$a, b, c, d$ be elements of a linear ordered field with determinant $b c - a d < 0$, and let $s$
+be a set on which $c + d x > 0$ for every $x \in s$. Then $x \mapsto (a + b x) / (c + d x)$ is
+strictly decreasing on $s$.
 
 Source: derived here. -/
 theorem strictAntiOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈ s, 0 < c + d * x)
@@ -79,9 +81,9 @@ theorem strictAntiOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈
   simp only
   linarith
 
-/-- **A ratio of affine functions with zero determinant is constant.** Let `a, b, c, d, x, y` be
-elements of a field with `b c - a d = 0`, `c + d x ≠ 0` and `c + d y ≠ 0`. Then
-`(a + b x) / (c + d x) = (a + b y) / (c + d y)`.
+/-- **A ratio of affine functions with zero determinant is constant.** Let $a, b, c, d, x, y$ be
+elements of a field with determinant $b c - a d = 0$, $c + d x \ne 0$ and $c + d y \ne 0$. Then
+$(a + b x) / (c + d x) = (a + b y) / (c + d y)$.
 
 Source: derived here. -/
 theorem affineRatio_eq_affineRatio_of_det_eq_zero {K : Type*} [Field K] {a b c d x y : K}
