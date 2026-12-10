@@ -10,8 +10,7 @@ $$\operatorname{span}_K(L) = E.$$
 Discreteness is part of the setting: the notion is only defined for a discrete $L$. No
 finite-dimensionality of $E$ is required by the definition. The main case is $K = \mathbb{R}$ and
 $E = \mathbb{R}^n$, where a lattice is a discrete subgroup of $\mathbb{R}^n$ that is not contained in
-any proper linear subspace; for example $\mathbb{Z}^n$, and more generally the set of integer
-combinations of a basis of $\mathbb{R}^n$.
+any proper linear subspace.
 
 ## Sources
 
