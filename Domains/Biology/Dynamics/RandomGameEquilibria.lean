@@ -12,7 +12,8 @@ public import Domains.Biology.Dynamics.ReplicatorMutatorEquilibria
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
-import all MathlibExt.Algebra.Polynomial.RuleOfSigns
+import all Domains.Biology.Dynamics.ReplicatorMutatorEquilibria
+import MathlibExt.Algebra.Polynomial.RuleOfSigns
 import Mathlib.Algebra.Polynomial.CoeffList
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Data.List.SignVariations
@@ -46,7 +47,7 @@ players.
 * `probInternalEquilibria_le_of_iid_symmetric`: for $d \ge 2$ and independent $\beta_k$ with a
   common symmetric law that gives every point measure $0$,
   $p_m \le 2^{-(d-1)} \sum_{j \ge m,\, j - m \text{ even}} \binom{d-1}{j}
-  = 2^{-d} \bigl[\sum_{j=0}^{d-1-m} \binom{d-1}{j} + \binom{d-2}{m-1}\bigr]$, $p_m \le \frac12$,
+  = 2^{-d} \bigl[\sum_{j=0}^{d-1-m} \binom{d-1}{j} + \binom{d-2}{m-1}\bigr]$, $0 \le p_m \le \frac12$,
   $p_{d-1} \le 2^{-(d-1)}$ and $p_{d-2} \le (d-1)\,2^{-(d-1)}$;
 * `tendsto_probInternalEquilibria_of_iid_symmetric`: for a sequence of such $\beta_k$, $p_{d-1}$
   and $p_{d-2}$ tend to $0$ as $d \to \infty$;
@@ -158,69 +159,55 @@ private theorem signVariations_map_reverse_range {n : ℕ} {c : ℕ → ℝ} (hc
       ← hl', ih (fun i hi => hc i (by omega))]
     simp only [seqChanges, sum_range_succ, eq_comm]
 
-/-! ### The gain polynomial -/
-
-/-- The gain polynomial `∑_{k<d} β k C(d-1,k) X^k`. -/
-private noncomputable def gainPoly (d : ℕ) (β : ℕ → ℝ) : ℝ[X] :=
-  ∑ k ∈ range d, C (β k * ((d - 1).choose k : ℝ)) * X ^ k
+/-! ### The payoff polynomial of the payoff differences -/
 
 private theorem payoffPoly_sub (d : ℕ) (a b : ℕ → ℝ) :
-    payoffPoly d a - payoffPoly d b = gainPoly d (fun k => a k - b k) := by
-  simp only [payoffPoly, gainPoly, ← sum_sub_distrib, ← sub_mul, ← C_sub]
+    payoffPoly d a - payoffPoly d b = payoffPoly d (fun k => a k - b k) := by
+  simp only [payoffPoly, ← sum_sub_distrib, ← sub_mul, ← C_sub]
 
-private theorem coeff_gainPoly (d : ℕ) (β : ℕ → ℝ) (k : ℕ) :
-    (gainPoly d β).coeff k = if k < d then β k * ((d - 1).choose k : ℝ) else 0 := by
-  simp only [gainPoly, finsetSum_coeff, coeff_C_mul_X_pow]
-  rw [sum_ite_eq]
-  simp [mem_range]
-
-private theorem eval_gainPoly (d : ℕ) (β : ℕ → ℝ) (t : ℝ) :
-    (gainPoly d β).eval t = ∑ k ∈ range d, β k * ((d - 1).choose k : ℝ) * t ^ k := by
-  simp [gainPoly, eval_finsetSum]
-
-private theorem eval_derivative_gainPoly (d : ℕ) (β : ℕ → ℝ) (t : ℝ) :
-    (derivative (gainPoly d β)).eval t =
+private theorem eval_derivative_payoffPoly (d : ℕ) (β : ℕ → ℝ) (t : ℝ) :
+    (derivative (payoffPoly d β)).eval t =
       ∑ k ∈ range d, β k * ((d - 1).choose k : ℝ) * k * t ^ (k - 1) := by
-  simp only [gainPoly, derivative_sum, derivative_mul, derivative_C, zero_mul, zero_add,
+  simp only [payoffPoly, derivative_sum, derivative_mul, derivative_C, zero_mul, zero_add,
     derivative_X_pow, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
   refine sum_congr rfl fun k _ => ?_
   ring
 
-private theorem gainPoly_ne_zero {d : ℕ} (hd : 1 ≤ d) {β : ℕ → ℝ} (h : β 0 ≠ 0) :
-    gainPoly d β ≠ 0 := by
+private theorem payoffPoly_ne_zero {d : ℕ} (hd : 1 ≤ d) {β : ℕ → ℝ} (h : β 0 ≠ 0) :
+    payoffPoly d β ≠ 0 := by
   intro h0
   have := congrArg (fun p => p.coeff 0) h0
-  simp only [coeff_gainPoly, ite_eq_left (show 0 < d by omega), Nat.choose_zero_right, Nat.cast_one,
-    mul_one, coeff_zero] at this
+  simp only [coeff_payoffPoly, ite_eq_left (show 0 < d by omega), Nat.choose_zero_right,
+    Nat.cast_one, mul_one, coeff_zero] at this
   exact h this
 
-private theorem natDegree_gainPoly {d : ℕ} (hd : 1 ≤ d) {β : ℕ → ℝ} (h : β (d - 1) ≠ 0) :
-    (gainPoly d β).natDegree = d - 1 := by
+private theorem natDegree_payoffPoly {d : ℕ} (hd : 1 ≤ d) {β : ℕ → ℝ} (h : β (d - 1) ≠ 0) :
+    (payoffPoly d β).natDegree = d - 1 := by
   apply natDegree_eq_of_le_of_coeff_ne_zero
   · rw [natDegree_le_iff_coeff_eq_zero]
     intro k hk
-    rw [coeff_gainPoly, ite_eq_right (by omega)]
-  · rw [coeff_gainPoly, ite_eq_left (by omega)]
+    rw [coeff_payoffPoly, ite_eq_right (by omega)]
+  · rw [coeff_payoffPoly, ite_eq_left (by omega)]
     exact mul_ne_zero h (Nat.cast_ne_zero.mpr (Nat.choose_pos le_rfl).ne')
 
-private theorem signVariations_gainPoly {d : ℕ} (hd : 1 ≤ d) {β : ℕ → ℝ}
+private theorem signVariations_payoffPoly {d : ℕ} (hd : 1 ≤ d) {β : ℕ → ℝ}
     (hβ : ∀ k < d, β k ≠ 0) :
-    (gainPoly d β).signVariations = ((List.range d).map β).signVariations := by
+    (payoffPoly d β).signVariations = ((List.range d).map β).signVariations := by
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
-  have hne : gainPoly (n + 1) β ≠ 0 := gainPoly_ne_zero hd (hβ 0 (by omega))
-  have hcoeff : ∀ i ≤ n, (gainPoly (n + 1) β).coeff i ≠ 0 := by
+  have hne : payoffPoly (n + 1) β ≠ 0 := payoffPoly_ne_zero hd (hβ 0 (by omega))
+  have hcoeff : ∀ i ≤ n, (payoffPoly (n + 1) β).coeff i ≠ 0 := by
     intro i hi
-    rw [coeff_gainPoly, ite_eq_left (by omega)]
+    rw [coeff_payoffPoly, ite_eq_left (by omega)]
     exact mul_ne_zero (hβ i (by omega))
       (Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne')
   rw [Polynomial.signVariations, coeffList_of_ne_zero hne,
-    natDegree_gainPoly hd (hβ _ (by omega)), Nat.add_sub_cancel,
+    natDegree_payoffPoly hd (hβ _ (by omega)), Nat.add_sub_cancel,
     signVariations_map_reverse_range hcoeff,
     signVariations_map_range (fun i hi => hβ i (by omega))]
-  have hs : ∀ j ≤ n, SignType.sign ((gainPoly (n + 1) β).coeff j) = SignType.sign (β j) := by
+  have hs : ∀ j ≤ n, SignType.sign ((payoffPoly (n + 1) β).coeff j) = SignType.sign (β j) := by
     intro j hj
     have hc : (0 : ℝ) < (n.choose j : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hj)
-    rw [coeff_gainPoly, ite_eq_left (show j < n + 1 by omega), Nat.add_sub_cancel, sign_mul,
+    rw [coeff_payoffPoly, ite_eq_left (show j < n + 1 by omega), Nat.add_sub_cancel, sign_mul,
       sign_pos hc, mul_one]
   unfold seqChanges
   refine sum_congr rfl fun i hi => ?_
@@ -230,17 +217,17 @@ private theorem signVariations_gainPoly {d : ℕ} (hd : 1 ≤ d) {β : ℕ → �
 /-! ### Counting interior equilibria by positive roots -/
 
 private theorem equilibriumPoly_zero (d : ℕ) (a b : ℕ → ℝ) :
-    equilibriumPoly d 0 a b = -(X * gainPoly d (fun k => a k - b k)) := by
+    equilibriumPoly d 0 a b = -(X * payoffPoly d (fun k => a k - b k)) := by
   rw [equilibriumPoly, ← payoffPoly_sub]
   simp
 
 private theorem encard_eq_countP {d : ℕ} (hd : 1 ≤ d) {a b : ℕ → ℝ}
-    (hQ : gainPoly d (fun k => a k - b k) ≠ 0)
-    (hsimple : ∀ t : ℝ, 0 < t → ¬ ((gainPoly d (fun k => a k - b k)).IsRoot t ∧
-      (derivative (gainPoly d (fun k => a k - b k))).IsRoot t)) :
+    (hQ : payoffPoly d (fun k => a k - b k) ≠ 0)
+    (hsimple : ∀ t : ℝ, 0 < t → ¬ ((payoffPoly d (fun k => a k - b k)).IsRoot t ∧
+      (derivative (payoffPoly d (fun k => a k - b k))).IsRoot t)) :
     {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧ replicatorMutatorField d 0 a b x = 0}.encard =
-      ((gainPoly d (fun k => a k - b k)).roots.countP (0 < ·) : ℕ∞) := by
-  set Q := gainPoly d (fun k => a k - b k) with hQdef
+      ((payoffPoly d (fun k => a k - b k)).roots.countP (0 < ·) : ℕ∞) := by
+  set Q := payoffPoly d (fun k => a k - b k) with hQdef
   have hXQ : X * Q ≠ 0 := mul_ne_zero X_ne_zero hQ
   have hE : equilibriumPoly d 0 a b ≠ 0 := by
     rw [equilibriumPoly_zero]
@@ -354,15 +341,15 @@ private theorem prod_badSet_eq_zero (n : ℕ) (ν : Measure ℝ) [NullSingletonC
   rw [Measure.prod_apply_symm (measurableSet_badSet n)]
   simp [h]
 
-private theorem eval_gainPoly_succ (n : ℕ) (β : ℕ → ℝ) (t : ℝ) :
-    (gainPoly (n + 1) β).eval t = β 0 + gTail n (fun i => β ((i : ℕ) + 1)) t := by
-  rw [eval_gainPoly, sum_range_succ', gTail,
+private theorem eval_payoffPoly_succ (n : ℕ) (β : ℕ → ℝ) (t : ℝ) :
+    (payoffPoly (n + 1) β).eval t = β 0 + gTail n (fun i => β ((i : ℕ) + 1)) t := by
+  rw [eval_payoffPoly, sum_range_succ', gTail,
     Fin.sum_univ_eq_sum_range (fun i => β (i + 1) * (n.choose (i + 1) : ℝ) * t ^ (i + 1)) n]
   simp [add_comm]
 
-private theorem eval_derivative_gainPoly_succ (n : ℕ) (β : ℕ → ℝ) (t : ℝ) :
-    (derivative (gainPoly (n + 1) β)).eval t = gTail' n (fun i => β ((i : ℕ) + 1)) t := by
-  rw [eval_derivative_gainPoly, sum_range_succ', gTail',
+private theorem eval_derivative_payoffPoly_succ (n : ℕ) (β : ℕ → ℝ) (t : ℝ) :
+    (derivative (payoffPoly (n + 1) β)).eval t = gTail' n (fun i => β ((i : ℕ) + 1)) t := by
+  rw [eval_derivative_payoffPoly, sum_range_succ', gTail',
     Fin.sum_univ_eq_sum_range
       (fun i => β (i + 1) * (n.choose (i + 1) : ℝ) * ((i : ℝ) + 1) * t ^ i) n]
   simp
@@ -397,8 +384,8 @@ private theorem ae_not_double_root {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     [IsProbabilityMeasure μ] {n : ℕ} {β : ℕ → Ω → ℝ}
     (hind : iIndepFun (fun (k : Fin (n + 1)) ω => β k ω) μ)
     (hmeas : ∀ k < n + 1, AEMeasurable (β k) μ) (hatom : NullSingletonClass (μ.map (β 0))) :
-    ∀ᵐ ω ∂μ, ∀ t : ℝ, ¬ ((gainPoly (n + 1) (fun k => β k ω)).IsRoot t ∧
-      (derivative (gainPoly (n + 1) (fun k => β k ω))).IsRoot t) := by
+    ∀ᵐ ω ∂μ, ∀ t : ℝ, ¬ ((payoffPoly (n + 1) (fun k => β k ω)).IsRoot t ∧
+      (derivative (payoffPoly (n + 1) (fun k => β k ω))).IsRoot t) := by
   set tail : Ω → (Fin n → ℝ) := fun ω i => β ((i : ℕ) + 1) ω with htaildef
   have h0 : AEMeasurable (β 0) μ := hmeas 0 (by omega)
   have htail : AEMeasurable tail μ := AEMeasurable.of_eval fun i => hmeas _ (by omega)
@@ -413,9 +400,9 @@ private theorem ae_not_double_root {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   simp only [Set.mem_ofPred_eq, not_forall, not_not] at hω
   obtain ⟨t, ht1, ht2⟩ := hω
   refine ⟨t, ?_, ?_⟩
-  · rw [IsRoot.def, eval_derivative_gainPoly_succ] at ht2
+  · rw [IsRoot.def, eval_derivative_payoffPoly_succ] at ht2
     exact ht2
-  · rw [IsRoot.def, eval_gainPoly_succ] at ht1
+  · rw [IsRoot.def, eval_payoffPoly_succ] at ht1
     exact ht1
 
 /-- Almost surely every payoff difference is nonzero, the number of interior equilibria is the
@@ -438,12 +425,12 @@ private theorem ae_count_signVariations {Ω : Type*} [MeasurableSpace Ω] {μ : 
     (hatom 0 (by omega))
   filter_upwards [hne, hdouble] with ω hω1 hω2
   have hβ : ∀ k < n + 1, a k ω - b k ω ≠ 0 := fun k hk => hω1 k (mem_range.mpr hk)
-  have hQ : gainPoly (n + 1) (fun k => a k ω - b k ω) ≠ 0 :=
-    gainPoly_ne_zero (by omega) (hβ 0 (by omega))
+  have hQ : payoffPoly (n + 1) (fun k => a k ω - b k ω) ≠ 0 :=
+    payoffPoly_ne_zero (by omega) (hβ 0 (by omega))
   obtain ⟨i, hi⟩ := exists_signVariations_eq_roots_countP_pos_add_two_mul hQ
   refine ⟨hβ, _, i, encard_eq_countP (a := fun k => a k ω) (b := fun k => b k ω) (by omega) hQ
     (fun t _ => hω2 t), ?_⟩
-  rw [← signVariations_gainPoly (by omega) hβ, hi]
+  rw [← signVariations_payoffPoly (by omega) hβ, hi]
 
 /-! ### Sign patterns and their numbers of sign changes -/
 
@@ -803,7 +790,7 @@ equilibria (`probInternalEquilibria`). Then for every natural number $m$:
   $j \ge m$ with $j - m$ even;
 * this bound equals $2^{-d} \bigl(\sum_{j=0}^{d-1-m} \binom{d-1}{j} + \binom{d-2}{m-1}\bigr)$,
   where $\binom{d-2}{m-1}$ is read as $0$ for $m = 0$;
-* $p_m \le 1/2$.
+* $0 \le p_m \le 1/2$.
 
 Moreover $p_{d-1} \le 2^{-(d-1)}$ and $p_{d-2} \le (d-1)\,2^{-(d-1)}$.
 
@@ -820,7 +807,7 @@ theorem probInternalEquilibria_le_of_iid_symmetric {Ω : Type*} [MeasurableSpace
       (∑ i ∈ range d, ((d - 1).choose (m + 2 * i) : ℝ)) / 2 ^ (d - 1) =
         (∑ j ∈ range (d - m), ((d - 1).choose j : ℝ) +
           if m = 0 then 0 else ((d - 2).choose (m - 1) : ℝ)) / 2 ^ d ∧
-      probInternalEquilibria μ d a b m ≤ 1 / 2) ∧
+      0 ≤ probInternalEquilibria μ d a b m ∧ probInternalEquilibria μ d a b m ≤ 1 / 2) ∧
     probInternalEquilibria μ d a b (d - 1) ≤ 1 / 2 ^ (d - 1) ∧
     probInternalEquilibria μ d a b (d - 2) ≤ ((d : ℝ) - 1) / 2 ^ (d - 1) := by
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by omega⟩
@@ -857,7 +844,7 @@ theorem probInternalEquilibria_le_of_iid_symmetric {Ω : Type*} [MeasurableSpace
       simp only [inv_pow]
       field_simp
       ring
-  refine ⟨fun m => ⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨fun m => ⟨?_, ?_, measureReal_nonneg, ?_⟩, ?_, ?_⟩
   · rw [hsum]
     simpa using hbound m
   · rw [hsum]

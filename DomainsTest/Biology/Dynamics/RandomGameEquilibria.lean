@@ -66,7 +66,7 @@ example : probInternalEquilibria (stdNormal 3) 3 (coordPayoff 3) 0 1 ≤ 1 / 2 �
     probInternalEquilibria (stdNormal 3) 3 (coordPayoff 3) 0 2 ≤ 1 / 4 := by
   have h := probInternalEquilibria_le_of_iid_symmetric gaussianReal_symm (by norm_num)
     (iIndepFun_coordPayoff 3) fun k hk => hasLaw_coordPayoff hk
-  refine ⟨(h.1 1).2.2, ?_⟩
+  refine ⟨(h.1 1).2.2.2, ?_⟩
   have h2 := h.2.1
   norm_num at h2 ⊢
   exact h2
