@@ -56,7 +56,7 @@ private theorem size (m : ℕ) : Nat.card (tree m).Occurrence = 3 * m + 1 := by
   classical
   simp [Nat.card_eq_fintype_card, Fintype.card_sigma, Fintype.card_option]; omega
 
-/-- **Even the reduced strategic form can be exponentially large.** For every $m>0$ there
+/-- **A two-stage game can have exponentially many reduced plans.** For every $m>0$ there
 is a tree on $3m+1$ nodes where a first player chooses one of $m$ distinct branches, then a
 second player observes that choice and has two moves. The terminal-history laws induced by
 the second player's plans, as functions of the first player's choice, are $2^m$ distinct
