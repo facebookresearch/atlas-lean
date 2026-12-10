@@ -141,8 +141,10 @@ example :
   have hf : (P.cartanEilenbergVerticalHomologyZeroι.f 0 ≫
       (P.rowHomologyZeroIso 0).hom) ≫ p = 𝟙 A := by
     dsimp only [p]
-    simpa only [biprod.inl_fst] using
-      congrArg (fun f : A ⟶ A ⊞ D => f ≫ (biprod.fst : A ⊞ D ⟶ A)) h
+    exact (congrArg
+      (fun f : A ⟶ A ⊞ D => f ≫ (biprod.fst : A ⊞ D ⟶ A)) h).trans
+        (show (biprod.inl : A ⟶ A ⊞ D) ≫ (biprod.fst : A ⊞ D ⟶ A) = 𝟙 A from
+          biprod.inl_fst)
   have hv := congrArg (fun f : A ⟶ A => f.hom (liftThree 0)) hf
   change p.hom ((P.rowHomologyZeroIso 0).hom.hom zeroClass) = liftThree 0 at hv
   exact hv
