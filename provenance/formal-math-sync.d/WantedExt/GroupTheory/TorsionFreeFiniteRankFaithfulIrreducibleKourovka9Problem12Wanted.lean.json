@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TorsionFreeFiniteRankFaithfulIrreducibleKourovka9Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "474412ff36bbe5cefe150504bc28450be2ebb5534fbed6cb70cfb8445d078c83", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "23b0b826eb2740997268045a836bd5456692cc4e837313f6ab3932fd335510c8"}
+  ]
+}

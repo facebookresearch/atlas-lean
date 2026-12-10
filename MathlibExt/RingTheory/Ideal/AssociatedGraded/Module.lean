@@ -26,14 +26,13 @@ x]_n`. In degree one the layer is `IM/I(IM) = IM/I²M`.
 If the range of `f : M → N` lies in `IN`, its first-order linearization is the `R/I`-linear
 map `M/IM → IN/I²N` sending `[m]` to `[f m]`.
 
-References: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapters 2 and 10.
+Reference: Atiyah and Macdonald, *Introduction to Commutative Algebra*.
+
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.privateInPublic true
-set_option backward.privateInPublic.warn false
 
 noncomputable section
 
@@ -104,6 +103,7 @@ private def associatedGradedModuleMapRestricted
 /-- Let `R` be a commutative ring, `I : Ideal R`, `M,N` be `R`-modules, and `f : M →ₗ[R] N`. For
 `n : ℕ`, this is the induced `R/I`-linear map `I^n M/I^(n+1) M → I^n N/I^(n+1) N`, sending
 `[x]_n` to `[f x]_n`. -/
+@[no_expose]
 def associatedGradedModuleMap (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
@@ -229,6 +229,22 @@ def firstOrderModuleLayerEquivGradedPiece (I : Ideal R)
         LinearMap.range_eq_top.mpr e.surjective])
   exact eQ.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
 
+/-- For an ideal `I` of a commutative ring `R` and an `R`-module `M`, the canonical first-order
+equivalence sends the class of `x` in `IM/I²M` to its degree-one class. Target membership is
+transported through `I¹ = I`; no flatness or additional hypothesis on `M` is required. -/
+@[simp]
+theorem firstOrderModuleLayerEquivGradedPiece_mk (I : Ideal R)
+    (M : Type v) [AddCommGroup M] [Module R M]
+    (x : ↥(I • (⊤ : Submodule R M))) :
+    I.firstOrderModuleLayerEquivGradedPiece M (Submodule.Quotient.mk x) =
+      initialFormModule I M 1
+        ⟨(x : M), by simpa only [pow_one] using x.property⟩ := by
+  unfold firstOrderModuleLayerEquivGradedPiece
+  simp only [LinearEquiv.extendScalarsOfSurjective_apply,
+    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, initialFormModule_apply]
+  apply congrArg Submodule.Quotient.mk
+  exact Subtype.ext (LinearEquiv.coe_ofEq_apply _ x)
+
 private def firstOrderLayerMapRestricted (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]
@@ -242,6 +258,7 @@ private def firstOrderLayerMapRestricted (I : Ideal R)
 /-- Let `R` be a commutative ring, `I` an ideal, `M,N` be `R`-modules, and `f : M →ₗ[R] N`. The
 induced `R/I`-linear map `IM/I²M → IN/I²N` sends a class represented by `x ∈ IM` to the class
 represented by `f x ∈ IN`. -/
+@[no_expose]
 def firstOrderLayerMap (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M]
     {N : Type w} [AddCommGroup N] [Module R N]

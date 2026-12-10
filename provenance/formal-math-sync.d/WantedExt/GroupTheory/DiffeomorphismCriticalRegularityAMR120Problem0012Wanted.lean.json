@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/DiffeomorphismCriticalRegularityAMR120Problem0012Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4fa31d2fe42d032f4fbf19e3eaebf9374253446c79bbdf625cf5b54349c0c0e7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7db6b16c1c04888cba78563ffabd7f46e0c6117c68ec4d6607a2a69f102068c1"}
+  ]
+}

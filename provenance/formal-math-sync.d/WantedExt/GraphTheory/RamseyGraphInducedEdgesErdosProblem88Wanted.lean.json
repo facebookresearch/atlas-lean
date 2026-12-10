@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RamseyGraphInducedEdgesErdosProblem88Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe6b6402ef2d32c9b068619bcf770917821f70c867980628f65f48154c198581", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9dd285e252bdf0987ee71c93c3dedf45eaa429386e8d90653cb7d3f9e82d14d1"}
+  ]
+}

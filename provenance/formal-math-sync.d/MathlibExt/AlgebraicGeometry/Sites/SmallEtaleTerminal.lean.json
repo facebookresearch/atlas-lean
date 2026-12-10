@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleTerminal.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "eb2e5e4d575b616b73dc9863f3f6e01bccd5cb98eca997bddb6b0a3ebc8fbb0e",
+      "rationale": "The general MathlibExt API exposes the terminal identity object of a scheme small-etale category. Atlas replaces legal headers and expands mathematical documentation while preserving every original statement, proof, map, hypothesis, universe and legal credit. Actual original source revision and digest are verified and retained. The current review removes the redundant identityEtaleIsTerminal alias after migrating its actual callers to MorphismProperty.Over.mkIdTerminal (@Etale) X. This retained module supplies its existing native import and documents that direct replacement; the identity étale object and its terminal property are unchanged mathematical constructions. No new topology, category or universe assumption is introduced. The actual current compiler could not infer the ContainsIdentities input required by native mkIdTerminal. The canonical Scheme instance now supplies that same identity-property witness from the native Etale identity instance, formerly constructed locally in the retired terminal helper. The terminal output alias remains removed; all terminal objects are still built by the native constructor. This input witness has the original arbitrary scheme universe and adds no hypothesis or desired-output premise.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "132da3d959c03260f3fd7632bbc933c556d93d15aad75b5584e84eb699803189"
+    }
+  ]
+}

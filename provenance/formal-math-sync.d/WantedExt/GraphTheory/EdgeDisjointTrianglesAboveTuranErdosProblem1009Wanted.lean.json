@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/EdgeDisjointTrianglesAboveTuranErdosProblem1009Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "67ad6468d601c158614cbd81a2fd7f548bf0b6673eaf6102d1c7529259025dd5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b17fc88d483ba47df8ded682ef4a2adf5c9fac7c4515cf666efc50a726eeb821"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingFirstUnluckyRun.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca4741c7b25b271da3f87c81267286003e73e5f1b0366ca8f3080dd5c92e817b", "rationale": "Move the statement and docstring of stirlingParkSpot_before_second_lucky from WantedExt/Combinatorics/Enumerative/StirlingLuckyDisplacementWanted.lean and prove Lemma 25 of Colmenarejo et al. using the greedy parking rule. The source row has a pending editorial backport. Also: Move and prove stirling_second_lucky_pref with the occupied predecessor spots and cite the published Lemma 29. Also: Prove the parity of the second lucky car beyond the Stirling alphabet. Also: Describe the odd position of the second lucky car beyond the midpoint and cite Proposition 28 on page 12."}
+  ]
+}

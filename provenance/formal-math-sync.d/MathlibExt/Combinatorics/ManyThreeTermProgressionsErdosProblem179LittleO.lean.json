@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ManyThreeTermProgressionsErdosProblem179LittleO.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7eaf3745a7f384cf66b199aa1edeeb77bbd17cbeca4c435218d5ec23e11d39ff", "rationale": "Move the theorem from WantedExt/Combinatorics/ManyThreeTermProgressionsErdosProblem179Wanted.lean when proving the subquadratic threshold, preserving its name and statement. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/MonochromaticRectanglesAllAreasErdosProblem189Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb97f6f65d4a200dd3e64b1cb79fca476a29e9afe48ca7c0eb4518ca41cb0c3b", "rationale": "Move the rectangle predicate, conjecture, and proved refutation to MathlibExt and re-export them here, preserving the existing imports and source context. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a1eaa8b927c0c732b7b89e7515d3fe88837b642721c1f050a188a5a3c9e0c4fc"}
+  ]
+}

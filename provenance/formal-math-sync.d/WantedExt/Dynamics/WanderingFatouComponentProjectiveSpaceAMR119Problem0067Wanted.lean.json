@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "964ea78eafa1eabfe59421dc5e5eae93bfb3a573876f487d2c47f68faad5bbbd", "rationale": "Restate docstrings to match their wiki pages, stating the values on degenerate inputs (follow-up to #7669). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c2d9e9de356921f090463c72f5ba946296695256cb6e2887c4e2a2d8de6afcd1"}
+  ]
+}

@@ -223,6 +223,24 @@ theorem forallUntil_expansion_forward {s : State} {φ ψ : Formula Atom}
         obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
         exact ⟨j', by omega, hψj, fun i hi => hφj (i + 1) (by omega)⟩
 
+/-- Let $s_0, s_1, s_2, \dots$ be a finite run of length $k$ with $s_0 = s$. If $\psi$ fails at
+$s_i$ for every $i < k$ and $\varphi$ fails at $s_j$ for some $j < k$, then
+$s \models \mathsf{E}[\neg\psi \mathbin{\mathsf{U}} (\neg\psi \land (\neg\varphi \lor
+\neg\mathsf{EX}\,\top))]$. -/
+private theorem existsUntil_bad_of_finiteRun {s : State} {φ ψ : Formula Atom}
+    {ss : ℕ → State} {k : ℕ} (h0 : ss 0 = s) (hrun : lts.FiniteRun ss k)
+    (hnoψ : ∀ i, i < k → ¬Satisfies lts valuation (ss i) ψ)
+    (hnotall : ¬∀ j, j < k → Satisfies lts valuation (ss j) φ) :
+    Satisfies lts valuation s
+      (.existsUntil (.not ψ)
+        (.and (.not ψ) (Formula.or (.not φ) (.not (.existsNext .top))))) := by
+  push Not at hnotall
+  obtain ⟨j, hjk, hnotφ⟩ := hnotall
+  refine ⟨ss, j, h0, LTS.finiteRun_mono hrun hjk.le, ?_, ?_⟩
+  · exact forallUntil_bad_iff.mpr ⟨hnoψ j hjk, Or.inl hnotφ⟩
+  · intro i hi
+    exact hnoψ i (by omega)
+
 /-- **Deadlock-correct duality for universal until.** Let $\varphi$ and $\psi$ be CTL formulas,
 and write $s \models \chi$ when the state $s$ of a labelled transition system satisfies the
 formula $\chi$ under a given valuation of the atoms. Then
@@ -288,20 +306,9 @@ theorem forallUntil_iff_not {s : State} {φ ψ : Formula Atom} :
           Classical.byContradiction
             (fun hcon2 => hnone (fun i hi => hcon2 ⟨i, hi⟩))
         obtain ⟨k, hψk, hkmin⟩ := exists_minimal_index hex
-        have hnotall : ¬∀ j, j < k → Satisfies lts valuation (ss j) φ :=
-          fun hall => hcon ⟨k, hψk, hall⟩
-        have hexbad : ∃ j, j < k ∧ ¬Satisfies lts valuation (ss j) φ := by
-          by_contra hcon2
-          apply hnotall
-          intro j hj
-          exact Classical.byContradiction
-            (fun hnφ => hcon2 ⟨j, hj, hnφ⟩)
-        obtain ⟨j0, hj0k, hnotφ⟩ := hexbad
-        refine Or.inl ⟨ss, j0, h0,
-          LTS.omegaRun_finiteRun hrun, ?_, ?_⟩
-        · exact forallUntil_bad_iff.mpr ⟨hkmin j0 hj0k, Or.inl hnotφ⟩
-        · intro i hi
-          exact hkmin i (by omega)
+        exact Or.inl (existsUntil_bad_of_finiteRun h0
+          (LTS.omegaRun_finiteRun hrun) hkmin
+          (fun hall => hcon ⟨k, hψk, hall⟩))
     · intro ss k h0 hrun hdead
       by_contra hcon
       apply hnot
@@ -309,35 +316,16 @@ theorem forallUntil_iff_not {s : State} {φ ψ : Formula Atom} :
       · obtain ⟨k₀, ⟨hψk₀, hk₀le⟩, hk₀min⟩ := exists_minimal_index hsome
         have hmin' : ∀ i, i < k₀ → ¬Satisfies lts valuation (ss i) ψ :=
           fun i hi hψi => hk₀min i hi ⟨hψi, by omega⟩
-        have hnotall : ¬∀ j, j < k₀ → Satisfies lts valuation (ss j) φ :=
-          fun hall => hcon ⟨k₀, hk₀le, hψk₀, hall⟩
-        have hexbad : ∃ j, j < k₀ ∧ ¬Satisfies lts valuation (ss j) φ := by
-          by_contra hcon2
-          apply hnotall
-          intro j hj
-          exact Classical.byContradiction
-            (fun hnφ => hcon2 ⟨j, hj, hnφ⟩)
-        obtain ⟨j0, hj0k, hnotφ⟩ := hexbad
-        refine Or.inl ⟨ss, j0, h0,
-          LTS.finiteRun_mono hrun (by omega), ?_, ?_⟩
-        · exact forallUntil_bad_iff.mpr ⟨hmin' j0 hj0k, Or.inl hnotφ⟩
-        · intro i hi
-          exact hmin' i (by omega)
+        exact Or.inl (existsUntil_bad_of_finiteRun h0
+          (LTS.finiteRun_mono hrun hk₀le) hmin'
+          (fun hall => hcon ⟨k₀, hk₀le, hψk₀, hall⟩))
       · have hnoψ : ∀ i, i ≤ k → ¬Satisfies lts valuation (ss i) ψ :=
           fun i hi hψi => hsome ⟨i, hψi, hi⟩
-        by_cases hbad : ∃ j, j ≤ k ∧ ¬Satisfies lts valuation (ss j) φ
-        · obtain ⟨j0, hj0le, hnotφ⟩ := hbad
-          refine Or.inl ⟨ss, j0, h0,
-            LTS.finiteRun_mono hrun hj0le, ?_, ?_⟩
-          · exact forallUntil_bad_iff.mpr
-              ⟨hnoψ j0 hj0le, Or.inl hnotφ⟩
-          · intro i hi
-            exact hnoψ i (by omega)
-        · refine Or.inl ⟨ss, k, h0, hrun, ?_, ?_⟩
-          · exact forallUntil_bad_iff.mpr
-              ⟨hnoψ k le_rfl, Or.inr hdead⟩
-          · intro i hi
-            exact hnoψ i (by omega)
+        refine Or.inl ⟨ss, k, h0, hrun, ?_, ?_⟩
+        · exact forallUntil_bad_iff.mpr
+            ⟨hnoψ k le_rfl, Or.inr hdead⟩
+        · intro i hi
+          exact hnoψ i (by omega)
 
 /-- **Congruence of existential until in its target.** In a labelled transition system with a
 valuation of atoms, let $\rho$, $\alpha$ and $\beta$ be CTL formulas such that every state

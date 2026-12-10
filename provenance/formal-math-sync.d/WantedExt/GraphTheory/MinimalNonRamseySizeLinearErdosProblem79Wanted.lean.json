@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/MinimalNonRamseySizeLinearErdosProblem79Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "30799c4f68bf63d54772f8100450b36deab0705015bac76dee09d73eb07ba927", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "63d3d5a3c843368f0878d38f93fbf4d83a3b90c5cad900460e49bf3d5a4971bd"}
+  ]
+}

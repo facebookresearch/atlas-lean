@@ -1,3 +1,8 @@
 # Linear elastostatics
 
 - [Existence and uniqueness of weak solutions in linear elastostatics](existence-and-uniqueness-of-weak-solutions-in-linear-elastostatics.md)
+- [Cauchy stress, small strain, and Mohr's circle](cauchy-stress-small-strain-and-mohr-s-circle/README.md)
+- [Navier–Cauchy equation of linear isotropic elastodynamics](navier-cauchy-equation-of-isotropic-elastodynamics.md)
+- [Helmholtz decomposition of isotropic elastodynamic waves into P and S waves](helmholtz-p-and-s-wave-decomposition-in-elastodynamics.md)
+- [Neumann energy balance and uniqueness for linear isotropic elastodynamics](elastodynamic-energy-balance-and-uniqueness.md)
+- [Rayleigh surface wave secular equation on an elastic half-space](rayleigh-surface-wave-dispersion-equation.md)

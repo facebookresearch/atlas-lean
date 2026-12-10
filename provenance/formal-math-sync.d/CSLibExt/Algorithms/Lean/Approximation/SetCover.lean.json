@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Approximation/SetCover.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a73a6a5df0ae8c2cbcd92e6dc6be9c11cb800aa6f2d0f21f5e29e01b14329d0b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "aa27854f7ce4c5f94050e7252cba07d5f77569ba294c4c8c2f767062a4f571b5"}
+  ]
+}

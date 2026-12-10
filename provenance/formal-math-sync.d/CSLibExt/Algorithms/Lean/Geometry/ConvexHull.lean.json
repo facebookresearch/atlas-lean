@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Geometry/ConvexHull.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17ee0ee7455fb8d3c4c1a60e35896c1e218f3b256c75e85af13aa7c285de663b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "aa778727c0115e6c6890e525ad770a615d9f559c2c241f457a9523da42c7df57"}
+  ]
+}

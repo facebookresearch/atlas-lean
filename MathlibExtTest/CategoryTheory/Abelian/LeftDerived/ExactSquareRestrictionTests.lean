@@ -174,4 +174,166 @@ example (n : ℕ) :
   rw [scalarSquare_coefficient] at h
   simpa only [derivedSquare, show (3 : ℤ) * 2 = 6 by norm_num] using h
 
+/-!
+The following paste uses actual restriction from `ZMod 6` to the integers in the first
+square, then an independent doubled square over `ZMod 6`. Both degree-zero augmented
+images of the class of one are four. Source/target identifications and input maps are
+identities, and the two scalars commute, so these controls check both square factors.
+-/
+
+private def secondSquare :
+    residueIdentity ⋙ residueIdentity ⟶ residueIdentity ⋙ residueIdentity where
+  app X := (2 : ℤ) • 𝟙 X
+  naturality X Y f := by
+    change f ≫ ((2 : ℤ) • 𝟙 Y) = ((2 : ℤ) • 𝟙 X) ≫ f
+    simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp,
+      Category.comp_id, Category.id_comp]
+
+private abbrev secondDerivedSquare (n : ℕ) :
+    residueIdentity ⋙ residueIdentity.leftDerived n ⟶
+      residueIdentity.leftDerived n ⋙ residueIdentity :=
+  Functor.leftDerivedSquareHom residueIdentity residueIdentity residueIdentity
+    residueIdentity secondSquare n
+
+private def compositeSquare :
+    restriction ⋙ integerIdentity ⟶ residueIdentity ⋙ restriction :=
+  Functor.composeLeftDerivedSquare restriction residueIdentity restriction
+    (Functor.leftUnitor restriction) restriction residueIdentity restriction
+    (Functor.leftUnitor restriction) integerIdentity residueIdentity residueIdentity
+    (scalarSquare 2) secondSquare
+
+private abbrev compositeDerivedSquare (n : ℕ) :
+    restriction ⋙ integerIdentity.leftDerived n ⟶
+      residueIdentity.leftDerived n ⋙ restriction :=
+  Functor.leftDerivedSquareHom restriction restriction integerIdentity residueIdentity
+    compositeSquare n
+
+private theorem pastedSquare_eq_composite (n : ℕ) :
+    (derivedSquare 2 n).app residueObject ≫
+        restriction.map ((secondDerivedSquare n).app residueObject) =
+      (compositeDerivedSquare n).app residueObject := by
+  have h := Functor.leftDerivedSquareHom_comp_with_input
+    restriction residueIdentity restriction (Functor.leftUnitor restriction)
+    restriction residueIdentity restriction (Functor.leftUnitor restriction)
+    integerIdentity residueIdentity residueIdentity (scalarSquare 2) secondSquare
+    (𝟙 (restriction.obj residueObject)) (𝟙 residueObject) n
+  change
+    ((integerIdentity.leftDerived n).map (𝟙 (restriction.obj residueObject)) ≫
+      (derivedSquare 2 n).app residueObject) ≫
+        restriction.map ((residueIdentity.leftDerived n).map (𝟙 residueObject) ≫
+          (secondDerivedSquare n).app residueObject) ≫
+        𝟙 (restriction.obj ((residueIdentity.leftDerived n).obj residueObject)) =
+      (integerIdentity.leftDerived n).map
+        ((𝟙 (restriction.obj residueObject)) ≫ restriction.map (𝟙 residueObject) ≫
+          (𝟙 (restriction.obj residueObject))) ≫
+        (compositeDerivedSquare n).app residueObject at h
+  rw [(integerIdentity.leftDerived n).map_id,
+    (residueIdentity.leftDerived n).map_id,
+    Category.id_comp, Category.id_comp, Category.comp_id,
+    restriction.map_id, Category.id_comp,
+    (integerIdentity.leftDerived n).map_id, Category.id_comp] at h
+  have hid :
+      restriction.map ((secondDerivedSquare n).app residueObject) ≫
+          𝟙 (restriction.obj ((residueIdentity.leftDerived n).obj residueObject)) =
+        restriction.map ((secondDerivedSquare n).app residueObject) :=
+    Category.comp_id _
+  exact (congrArg (fun f => (derivedSquare 2 n).app residueObject ≫ f) hid).symm.trans h
+
+private theorem compositeSquare_eq_four : compositeSquare = scalarSquare 4 := by
+  apply NatTrans.ext
+  funext X
+  rw [compositeSquare, Functor.composeLeftDerivedSquare_app]
+  change (𝟙 (restriction.obj X)) ≫ ((2 : ℤ) • 𝟙 (restriction.obj X)) ≫
+      restriction.map ((2 : ℤ) • 𝟙 X) ≫ (𝟙 (restriction.obj X)) =
+    (4 : ℤ) • 𝟙 (restriction.obj X)
+  simp only [Functor.map_zsmul, Category.id_comp, Category.comp_id,
+    Preadditive.comp_zsmul]
+  rw [restriction.map_id X]
+  erw [Category.comp_id, smul_smul]
+  norm_num
+
+private theorem compositeDerivedSquare_eq_four (n : ℕ) :
+    compositeDerivedSquare n = derivedSquare 4 n := by
+  unfold compositeDerivedSquare derivedSquare
+  rw [compositeSquare_eq_four]
+
+private def pastedDerivedMap :
+    (integerIdentity.leftDerived 0).obj (restriction.obj residueObject) ⟶
+      restriction.obj ((residueIdentity.leftDerived 0).obj residueObject) :=
+  (derivedSquare 2 0).app residueObject ≫
+    restriction.map ((secondDerivedSquare 0).app residueObject)
+
+private def pastedAugmentedOne : ZMod 6 :=
+  (targetAugmentation residueObject).hom.hom (pastedDerivedMap.hom unitClass)
+
+private def compositeAugmentedOne : ZMod 6 :=
+  (targetAugmentation residueObject).hom.hom
+    (((compositeDerivedSquare 0).app residueObject).hom unitClass)
+
+private theorem pastedAugmentedOne_eq_composite :
+    pastedAugmentedOne = compositeAugmentedOne := by
+  unfold pastedAugmentedOne compositeAugmentedOne pastedDerivedMap
+  rw [pastedSquare_eq_composite]
+
+private theorem compositeAugmentedOne_eq_four :
+    compositeAugmentedOne = (4 : ZMod 6) := by
+  unfold compositeAugmentedOne
+  rw [compositeDerivedSquare_eq_four, transportedValue_description]
+  have h := coordinateSquare_apply 4 residueObject
+    (show restriction.obj residueObject from (1 : ZMod 6))
+  change transportedValue 4 = (4 : ZMod 6) at h
+  exact h
+
+private theorem pastedAugmentedOne_eq_four : pastedAugmentedOne = (4 : ZMod 6) := by
+  rw [pastedAugmentedOne_eq_composite, compositeAugmentedOne_eq_four]
+
+private def residueAugmentation :
+    (residueIdentity.leftDerived 0).obj residueObject ≅ residueObject :=
+  asIso (residueIdentity.fromLeftDerivedZero.app residueObject)
+
+private def secondCoordinate : residueObject ⟶ residueObject :=
+  residueAugmentation.inv ≫ (secondDerivedSquare 0).app residueObject ≫
+    residueAugmentation.hom
+
+private theorem secondCoordinate_eq_two : secondCoordinate = (2 : ℤ) • 𝟙 residueObject := by
+  have h := congrArg
+    (fun η : residueIdentity ⋙ residueIdentity.leftDerived 0 ⟶
+      residueIdentity ⋙ residueIdentity => η.app residueObject)
+    (Functor.leftDerivedSquareHom_zero_augmentation residueIdentity residueIdentity
+      residueIdentity residueIdentity secondSquare)
+  change (secondDerivedSquare 0).app residueObject ≫ residueAugmentation.hom =
+    residueAugmentation.hom ≫ secondSquare.app residueObject at h
+  simpa only [secondCoordinate, secondSquare, Category.assoc, Iso.inv_hom_id_assoc] using
+    congrArg (fun f => residueAugmentation.inv ≫ f) h
+
+private def secondAugmentedOne : ZMod 6 := secondCoordinate.hom (1 : ZMod 6)
+
+private theorem secondAugmentedOne_eq_two : secondAugmentedOne = (2 : ZMod 6) := by
+  unfold secondAugmentedOne
+  rw [secondCoordinate_eq_two, ModuleCat.hom_zsmul, ModuleCat.hom_id]
+  rfl
+
+example (n : ℕ) :
+    (derivedSquare 2 n).app residueObject ≫
+        restriction.map ((secondDerivedSquare n).app residueObject) =
+      (compositeDerivedSquare n).app residueObject := pastedSquare_eq_composite n
+
+example : pastedAugmentedOne = (4 : ZMod 6) := pastedAugmentedOne_eq_four
+
+example : compositeAugmentedOne = (4 : ZMod 6) := compositeAugmentedOne_eq_four
+
+example : secondAugmentedOne = (2 : ZMod 6) := secondAugmentedOne_eq_two
+
+example : pastedAugmentedOne ≠ transportedValue 2 := by
+  rw [pastedAugmentedOne_eq_four, transportedTwo_value]
+  exact (by decide : (4 : ZMod 6) ≠ (2 : ZMod 6))
+
+example : pastedAugmentedOne ≠ secondAugmentedOne := by
+  rw [pastedAugmentedOne_eq_four, secondAugmentedOne_eq_two]
+  exact (by decide : (4 : ZMod 6) ≠ (2 : ZMod 6))
+
+example : pastedAugmentedOne ≠ 0 := by
+  rw [pastedAugmentedOne_eq_four]
+  exact (by decide : (4 : ZMod 6) ≠ 0)
+
 end MathlibExtTest.CategoryTheory.Abelian.LeftDerived.ExactSquareRestrictionTests

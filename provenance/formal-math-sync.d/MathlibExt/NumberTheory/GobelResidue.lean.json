@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GobelResidue.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "78fb5b073d46abb575a1a1e4daa1f8da1f38456e3dac1f5b2decda8a4edce899", "rationale": "Move and prove the equivalence in Gima, Matsusaka, Miyazaki, and Yara, Lemma 6, preserving its statement and docstring. Also: Use the public seeded residue equations before certifying the finite tables and align private helper names with Mathlib style. Also: Publish the seeded non-integrality criterion and the four finite p-adic table certificates. Also: Credit the sources of the seeded failure criterion and the index-seven p-adic claims. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SmoothConsecutiveIntegers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "410c63cc9e041f6a452b0e5442de2821f509b34f0493d42a800d57a366de9f92", "rationale": "Moved from WantedExt/NumberTheory/SmoothConsecutiveIntegersWanted.lean after proving the wanted statement, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/SmoothConsecutiveIntegersWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

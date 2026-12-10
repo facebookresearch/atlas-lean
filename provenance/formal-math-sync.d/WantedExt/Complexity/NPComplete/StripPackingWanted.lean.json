@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/StripPackingWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5e81e11147842edb4edf2f7cee589034ea0cb5ac317efd5c75e4e614c4cc694", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `StripPackingInstance`, `WellFormed`, `StripPackingFeasible`, `stripPackingDec` to CSLibExt/Complexity/NPComplete/StripPackingDefs.lean and import them here.", "upstream_commit": "777ff52055674e0be97f65e38781b576d721cf41", "upstream_sha256": "e01b8a6b7971e30dbb6c8f1d48e6af19f1453334746c60dd1e14f9dc181ca8b8"}
+  ]
+}

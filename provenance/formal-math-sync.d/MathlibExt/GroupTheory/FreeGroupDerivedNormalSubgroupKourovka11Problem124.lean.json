@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeGroupDerivedNormalSubgroupKourovka11Problem124.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27fc500fe87a319762be3d4cbdfb962bd89129c5c1533dbd4a507857e3df25cc", "rationale": "Moved from WantedExt/GroupTheory/FreeGroupDerivedNormalSubgroupKourovka11Problem124Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FreeGroupDerivedNormalSubgroupKourovka11Problem124Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

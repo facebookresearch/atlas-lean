@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FrattiniLinearGroupNilpotentKourovka1Problem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "385b4efef8424180eba26e8e32ddd4fbf606ba542aba120b453ccd626234b712", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6c12ab0448799db6ecd293a5fd92d8dfa7f02126266442be08046cec157c57bd"}
+  ]
+}

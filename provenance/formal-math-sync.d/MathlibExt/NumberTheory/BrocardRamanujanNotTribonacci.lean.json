@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BrocardRamanujanNotTribonacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83375c61a293738ad5c00d43d2b6467f9b7c2bf7ba3cc03ac1335e151cdef74a", "rationale": "Moved from WantedExt/NumberTheory/BrocardRamanujanTribonacciWanted.lean when the wanted statement was proved; same declaration name and statement, with a proof. Also: Narrow the tactic imports used by the Tribonacci proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

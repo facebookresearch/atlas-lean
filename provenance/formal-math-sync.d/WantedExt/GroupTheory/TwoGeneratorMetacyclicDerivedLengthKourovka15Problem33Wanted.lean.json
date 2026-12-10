@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TwoGeneratorMetacyclicDerivedLengthKourovka15Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2d059341d16eed13ac5544185724cf85561fab2077e5557a892e05265d5a31f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e96f735d5e53229630c929ddb52b5b6962d0f0bd693293250b050b5a3f291490"}
+  ]
+}

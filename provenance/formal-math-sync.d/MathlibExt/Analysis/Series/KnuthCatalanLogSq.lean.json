@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Series/KnuthCatalanLogSq.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "805e72990cd2274b090bc74bd9d2b9aa6241ea0d58a4d3edd6ebe2036aca16f1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7c6ec4e45600ab761ac42186e20b4d7a9d77a762eb6428622ddefe387d5a9bca"}
+  ]
+}

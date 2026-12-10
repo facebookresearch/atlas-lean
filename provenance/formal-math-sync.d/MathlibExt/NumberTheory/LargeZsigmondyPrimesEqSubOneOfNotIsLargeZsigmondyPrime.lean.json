@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LargeZsigmondyPrimesEqSubOneOfNotIsLargeZsigmondyPrime.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5d552ff58d706b3b2137f693ba1e21e7c1783b5748ef9af7d6c7d1bfdb68e9f8", "rationale": "Moved `IsLargeZsigmondyPrime` from WantedExt/NumberTheory/LargeZsigmondyPrimesWanted.lean when `eq_sub_one_of_not_isLargeZsigmondyPrime` was proved, preserving their names, definitions and statements. Also: `eq_sub_one_of_not_isLargeZsigmondyPrime` is proved with Fermat's little theorem instead of the order of `a * b⁻¹`, and the module publicly imports only `MathlibExt.NumberTheory.PrimitiveDivisor`."}
+  ]
+}

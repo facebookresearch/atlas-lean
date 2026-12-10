@@ -43,7 +43,7 @@ and with injective resolutions. Let `F : C → Ab_s` be additive,
 under `α` to a lifted cycle `z` of `F(I(Y))`, the induced map
 `Ext^q(Z,Y) → U_t(R^qF(Y))` sends the class represented by `f`
 to the lifted class of `z`. -/
-theorem rightDerivedCoyonedaCompIso_inv_extMk_cycleClass
+theorem rightDerivedCompIso_hom_extMk_cycleClass
     (F : C ⥤ AddCommGrpCat.{s}) [F.Additive] (Z Y : C) (q : ℕ)
     (α : preadditiveCoyoneda.obj (op Z) ⟶ F ⋙ AddCommGrpCat.uliftFunctor.{t, s})
     (f : Z ⟶ (injectiveResolution Y).cocomplex.X q)
@@ -54,7 +54,7 @@ theorem rightDerivedCoyonedaCompIso_inv_extMk_cycleClass
     let R := injectiveResolution Y
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let U := AddCommGrpCat.uliftFunctor.{t, s}
-    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+    (F.rightDerivedCompIso U q).hom.app Y
         ((NatTrans.rightDerived α q).app Y
           (((rightDerivedCoyonedaIsoExtFunctorObj Z q).app Y).inv
             (R.extMk f (q + 1) rfl hf))) =
@@ -67,11 +67,11 @@ theorem rightDerivedCoyonedaCompIso_inv_extMk_cycleClass
   let c : hE.K := ⟨f, hf⟩
   have hmiddle : (α.app (R.cocomplex.X q)) (hE.i c) = ULift.up z.val := hval
   have hTransport :=
-    Functor.rightDerivedCompIsoOfPreservesHomology_inv_cycleClass.{u, max t s, s, t}
+    Functor.rightDerivedCompIso_hom_cycleClass.{u, max t s, s, t}
       F P α Y q hE c z hmiddle
   have hExt := rightDerivedCoyonedaIsoExtFunctorObj_inv_extMk.{max t s, u} Z Y q f hf
   exact (congrArg (fun x : (P.rightDerived q).obj Y =>
-    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+    (F.rightDerivedCompIso U q).hom.app Y
       ((NatTrans.rightDerived α q).app Y x)) hExt).trans hTransport
 
 end CategoryTheory.Abelian

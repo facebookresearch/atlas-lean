@@ -47,7 +47,7 @@ variable (R : Type u) [CommRing R]
   (N : Type w) [AddCommGroup N] [Module R N]
 
 -- Bind the native exterior-power subgroup structure to the given scalar ring.
-local instance (P : Type*) [AddCommGroup P] [Module R P] (m : ℕ) :
+scoped instance (P : Type*) [AddCommGroup P] [Module R P] (m : ℕ) :
     AddCommGroup (⋀[R]^m P) :=
   Submodule.addCommGroup (R := R) (M := ExteriorAlgebra R P)
     (ExteriorAlgebra.exteriorPower R m P)
@@ -101,7 +101,7 @@ def filtration (m q : ℕ) : Submodule R (⋀[R]^m (M × N)) where
     rw [map_smul, hz p hp, smul_zero]
 
 -- The stage inherits its native subgroup structure over the same ring R.
-local instance (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
+scoped instance (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
   Submodule.addCommGroup (R := R) (M := ⋀[R]^m (M × N))
     (filtration R M N m q)
 
@@ -198,18 +198,8 @@ theorem gradeProjection_ker (m q : ℕ) (hq : q ≤ m) :
 elements whose mixed coordinates of first degree below q are zero. For m, q : ℕ,
 associatedGraded R M N m q is F_m^q ⧸ nextStage R M N m q, the quotient of the current stage
 by the next stage viewed inside it. -/
-def associatedGraded (m q : ℕ) :=
-  _root_.Quotient (Submodule.quotientRel (R := R) (M := filtration R M N m q)
-    (nextStage R M N m q))
-
--- These are the native quotient structures on the adjacent-stage quotient.
-instance (m q : ℕ) : AddCommGroup (associatedGraded R M N m q) :=
-  Submodule.Quotient.addCommGroup (R := R) (M := filtration R M N m q)
-    (nextStage R M N m q)
-
-instance (m q : ℕ) : Module R (associatedGraded R M N m q) :=
-  Submodule.Quotient.module (R := R) (M := filtration R M N m q)
-    (nextStage R M N m q)
+abbrev associatedGraded (m q : ℕ) :=
+  filtration R M N m q ⧸ nextStage R M N m q
 
 /-- Let R be a commutative ring and M and N R-modules. In exterior degree m, let F_m^q consist of
 elements whose mixed coordinates of first degree below q are zero. For q ≤ m, the coordinate
@@ -277,7 +267,7 @@ def transportedFiltration (m q : ℕ) : Submodule R (⋀[R]^m W) :=
   (filtration R M N m q).comap (exteriorPower.mapEquiv R W m e).toLinearMap
 
 -- The transported stage uses the native subgroup structure over R as well.
-local instance (m q : ℕ) : AddCommGroup (transportedFiltration R M N e m q) :=
+scoped instance (m q : ℕ) : AddCommGroup (transportedFiltration R M N e m q) :=
   Submodule.addCommGroup (R := R) (M := ⋀[R]^m W)
     (transportedFiltration R M N e m q)
 
@@ -329,18 +319,8 @@ theorem transportedGradeProjection_ker (m q : ℕ) (hq : q ≤ m) :
     exteriorPower.mapEquiv R W m e x.val ∈ filtration R M N m (q + 1)
   rfl
 
-def transportedAssociatedGraded (m q : ℕ) :=
-  _root_.Quotient (Submodule.quotientRel (R := R) (M := transportedFiltration R M N e m q)
-    (transportedNextStage R M N e m q))
-
--- Transported quotients use the same native group and module structures.
-instance (m q : ℕ) : AddCommGroup (transportedAssociatedGraded R M N e m q) :=
-  Submodule.Quotient.addCommGroup (R := R) (M := transportedFiltration R M N e m q)
-    (transportedNextStage R M N e m q)
-
-instance (m q : ℕ) : Module R (transportedAssociatedGraded R M N e m q) :=
-  Submodule.Quotient.module (R := R) (M := transportedFiltration R M N e m q)
-    (transportedNextStage R M N e m q)
+abbrev transportedAssociatedGraded (m q : ℕ) :=
+  transportedFiltration R M N e m q ⧸ transportedNextStage R M N e m q
 
 /-- Let R be a commutative ring and M and N R-modules. Let W be an R-module and e : W ≃ₗ[R] M × N
 a module decomposition. Write θ_m = ⋀^m e for its exterior-power equivalence. For q ≤ m, the

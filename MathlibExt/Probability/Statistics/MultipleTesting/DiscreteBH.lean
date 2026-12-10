@@ -116,10 +116,14 @@ private theorem numBelow_lt (p : Fin m → ℝ) (i : Fin m) {t : ℝ} (hti : t <
       (Finset.univ.filter fun j => p j ≤ t) ⊂ Finset.univ)
   simpa [numBelow] using h
 
-/-- **Shifted leave-one-out identity** (Döhler–Durand–Roquain 2018, Lemma A.1, last assertion).
-For nondecreasing nonnegative critical values `c` and `p i > c m`, the step-up index of `p` with
-`p i` replaced by `0` is one more than the step-up index of `p` for the shifted critical values
-`(c 2, …, c m, c m)`. The right-hand side does not depend on `i`. -/
+/-- **Shifted leave-one-out identity for step-up procedures.** For a real vector $p$, nondecreasing
+nonnegative critical values $c$ and an index $i$ with $p_i > c_m$, the step-up index of $p$ with
+$p_i$ replaced by $0$ equals one plus the step-up index of $p$ for the shifted critical values
+$(c_{\min(k+1, m)})_k$.
+
+Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
+*Electronic Journal of Statistics* 12 (2018), 1867–1900, §8.1, Lemma 5, last assertion, p. 1884, of
+which this is the zero-update form. -/
 theorem stepUpIndex_update_eq_shift {c : ℕ → ℝ} (hc : Monotone c) (hc0 : ∀ k, 0 ≤ c k)
     (p : Fin m → ℝ) (i : Fin m) (hpi : c m < p i) :
     stepUpIndex c (Function.update p i 0) = stepUpIndex (fun k => c (min (k + 1) m)) p + 1 := by
@@ -313,12 +317,16 @@ theorem integral_stepUp_contribution_le {Ω : Type*} [MeasurableSpace Ω]
         exact hnull _
     _ = _ := by ring
 
-/-- **Step-up FDR bound, heterogeneous form** (Döhler–Durand–Roquain 2018, Theorem 3.1, first
-bound in (3.1)). For independent p-values and nondecreasing nonnegative critical values `c`, if
-each true-null p-value satisfies `μ.real {p i ≤ t} ≤ F i t` and `b i` dominates
-`F i (c k) / k` for `1 ≤ k ≤ m` (so `b i = max_k F i (c k) / k` is allowed), the step-up procedure
-rejecting `{j | p j ≤ c (stepUpIndex c p)}` has `E[FDP] ≤ ∑_{i ∈ H0} b i`. With `F i t = t` and
-`c k = α k / m` this is the BH bound `α |H0| / m`. -/
+/-- **Heterogeneous step-up false discovery rate bound.** Let $p_1, \dots, p_m$ be measurable,
+mutually independent p-values on a probability space, $H_0$ the set of true nulls, and
+nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$; the step-up procedure rejects
+$\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each true-null p-value satisfies
+$P(p_i \le t) \le F_i(t)$ for every real $t$ and $b_i \ge F_i(c_k)/k$ for $1 \le k \le m$, then
+the false discovery rate of the step-up procedure is at most $\sum_{i \in H_0}b_i$.
+
+Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous
+tests", *Electronic Journal of Statistics* 12 (2018), 1867–1900, §4.1, Theorem 1, (14), first
+bound, p. 1877; the published bound sums over all indices, and this statement sums over $H_0$. -/
 theorem integral_falseDiscoveryProportion_stepUp_le_sum {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (c : ℕ → ℝ) (hc : Monotone c)
@@ -352,18 +360,18 @@ theorem sum_indicator_eq_ite {Ω : Type*} (P : Ω → Prop) [DecidablePred P] (K
   · intro h
     exact (h hK).elim
 
-/-- **Step-up FDR bound with the discrete correction** (Döhler–Durand–Roquain 2018, (3.6), the
-non-adaptive form of the second bound of Theorem 3.1). For independent p-values and
-nondecreasing nonnegative critical values `c`, if each true-null p-value satisfies
-`μ.real {p i ≤ t} ≤ F i t` with `F i (c m) < 1`, and `B ≥ 0` dominates
-`(1/k) ∑_{i ∈ H0} F i (c k) / (1 - F i (c m))` for `1 ≤ k ≤ m`, then the step-up procedure
-rejecting `{j | p j ≤ c (stepUpIndex c p)}` has `E[FDP] ≤ B`.
+/-- **Step-up false discovery rate bound with the discrete correction.** Let $p_1, \dots, p_m$ be
+measurable, mutually independent real-valued random variables on a probability space, $H_0$ the set
+of true nulls, and nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$; the step-up
+procedure rejects $\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each true-null p-value
+satisfies $P(p_i \le t) \le F_i(t)$ with $F_i(c_m) < 1$, and $B \ge 0$ dominates
+$\frac1k\sum_{i \in H_0}F_i(c_k)/(1 - F_i(c_m))$ for $1 \le k \le m$, then the false discovery rate
+of the step-up procedure is at most $B$.
 
-The proof follows Döhler–Durand–Roquain: by independence, the contribution of a true null `i` is
-at most `E[F_i(c K) / K] ≤ E[F_i(c K) / K · 1{p_i > c m}] / (1 - F_i(c m))`, `K` the leave-one-out
-index; on `{p_i > c m}` the index `K` equals the shifted index plus one
-(`stepUpIndex_update_eq_shift`), which no longer depends on `i`, so the sum over `i ∈ H0` can be
-bounded pointwise. -/
+Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
+*Electronic Journal of Statistics* 12 (2018), 1867–1900; compare §4.2, (19), p. 1878, the
+non-adaptive form of §4.1, Theorem 1, (14); their bound sums over all indices, and this statement
+sums over $H_0$. -/
 theorem integral_falseDiscoveryProportion_stepUp_le {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (c : ℕ → ℝ) (hc : Monotone c)
@@ -544,12 +552,17 @@ theorem dbhSUCritical_spec (hF0 : ∀ i, F i 0 = 0) (hα : 0 ≤ α) (k : ℕ) :
     positivity
   · exact (Finset.mem_filter.mp h).2.2
 
-/-- **FDR control of the discrete BH procedure [DBH-SU]** (Döhler–Durand–Roquain 2018,
-Corollary 3.3). Let the p-values be independent, let the null CDFs satisfy `0 ≤ F i t` and
-`F i 0 = 0`, and let every true-null p-value satisfy `μ.real {p i ≤ t} ≤ F i t`. Then [DBH-SU] at
-level `α ≥ 0`, with any finite support set `A`, has false discovery rate at most `α`. Nothing is
-assumed about the false-null p-values beyond measurability and independence, and super-uniformity
-`F i t ≤ t` is not needed. -/
+/-- **False discovery rate control of the discrete Benjamini–Hochberg procedure.** Let
+$p_1, \dots, p_m$ be measurable, mutually independent real random variables on a probability space,
+$H_0$ a set of indices, and $F_i$ nonnegative real functions with $F_i(0) = 0$. If
+$P(p_i \le t) \le F_i(t)$ for every $i \in H_0$ and every real $t$, then the discrete
+Benjamini–Hochberg step-up procedure at level $\alpha \ge 0$, with any finite set $A$ of reals as
+support set, has false discovery rate at most $\alpha$. Super-uniformity $F_i(t) \le t$ is not
+needed.
+
+Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
+*Electronic Journal of Statistics* 12 (2018), 1867–1900, §4.3, Corollary 1, [HSU], p. 1879, for the
+paper's setting. -/
 theorem integral_falseDiscoveryProportion_dbhSURejections_le {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (F : Fin m → ℝ → ℝ)

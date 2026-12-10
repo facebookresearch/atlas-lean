@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/GeneralizedPellNumbers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70a840a50e105db500c59238711d0dacc4080f2d0b1a7ffb9f7fe07c0474ffa0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "136b693b397311ca144d534c08f90a05fe1576cdc1ee11946db87048bd820ddc"}
+  ]
+}

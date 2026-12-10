@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/SteinerPolynomialRootBoundsOWR1394Problem001Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8aaa1ef5a4a10878412cfa93bfd4eabadee336a440e0eb275c29f74ce8fbf7c2", "rationale": "ATLAS-side docstring edit not in formal-math: the header comment, the module note and the resolution docstring no longer read as crediting the conjecture to the Oberwolfach report's authors: Henk and Hernandez Cifre (arXiv:math/0703373, section 1) say that it was posed earlier, after a problem of Teissier. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d4e1d3caa9d5153850c71b9fc916224f1edb9c0bfc21f704d9d67fe118f9d2ff"}
+  ]
+}

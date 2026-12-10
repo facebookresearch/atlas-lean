@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.SquaresRamseyCompleteErdosProblem843Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #843, https://www.erdosproblems.com/843 (status
-PROVED). UnsolvedMath record UM-30007058 (`EP-843`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007058 (`EP-843`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The coloring of the positive squares is given on their roots (`col m` is the color of `m²`); the
 threshold may depend on the coloring and the color on `N` (Burr and Erdős's definition, as in

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/BernoulliShiftFactorNonamenableAMR11Problem0034Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c72de62e232d00f798d643d89af260207dc2f0e78f039873e4622c79855d4da9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "45c00ffea7d4f9ba4195c501add0c29efffb164386d43835b441314af312268a"}
+  ]
+}

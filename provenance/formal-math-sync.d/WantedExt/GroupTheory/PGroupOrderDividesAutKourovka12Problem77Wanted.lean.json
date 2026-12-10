@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PGroupOrderDividesAutKourovka12Problem77Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95a4364b8bebe73ab57ece6bf7c129c6d111effd5a83cc70748803409ec4401f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c67ab0106517f777dd8a72e94fa64b30f316c5bcefd62c3706228abd55fafb79"}
+  ]
+}

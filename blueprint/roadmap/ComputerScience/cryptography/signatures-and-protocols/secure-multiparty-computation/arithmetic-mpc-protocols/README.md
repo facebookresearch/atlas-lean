@@ -8,3 +8,5 @@
 - [Soundness of product-relation verification against a corrupt dealer](product-relation-soundness.md)
 - [BGW degree reduction and gate privacy](bgw-degree-reduction.md)
 - [Soundness of the SPDZ batch MAC check](spdz-maccheck-soundness.md)
+- [Robust Shamir reconstruction against malicious parties via Reed–Solomon decoding](bgw-malicious-reed-solomon-reconstruction.md)
+- [Perfect active security of the BGW protocol for t < n/3](bgw-malicious-security-theorem.md)
