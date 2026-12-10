@@ -10,7 +10,7 @@ $$
 \Pr\bigl(\|x_{k+1} - \hat{f}(x_k, u_k)\|_2 \le \varepsilon_k\bigr) \ge 1 - \delta \qquad \text{for every } k \in \{0, \dots, H - 1\}.
 $$
 
-Then by a union bound over the $H$ steps together with the deterministic robust-CBF induction, the closed-loop trajectory remains safe over the entire horizon with probability at least $1 - H\delta$:
+Then the closed-loop trajectory remains safe over the entire horizon with probability at least $1 - H\delta$:
 
 $$
 \Pr\bigl(x_k \in \mathcal{C} \text{ for all } k \in \{0, \dots, H\}\bigr) \ge 1 - H\delta.
@@ -20,7 +20,7 @@ $$
 
 A complete expansion decomposes this interface theorem into concrete probabilistic-control leaves:
 
-1. **Good-event union bound for stochastic dynamics.** Formalize the $H$-step intersection event $E = \bigcap_{k=0}^{H-1} \{\|x_{k+1} - \hat{f}(x_k, u_k)\|_2 \le \varepsilon_k\}$ with $\Pr(E) \ge 1 - H\delta$ and show deterministic safety on $E$.
+1. **Union bound.** Boole's inequality for finitely many events.
 2. **GP-RKHS uniform error envelope.** Connect to Gaussian-process posterior credible intervals for deterministic unknown dynamics in an RKHS.
 3. **Conformal multi-step calibration.** Instantiate the error envelope via trajectory-level exchangeable rollouts under the fixed filtered policy (or account for closed-loop covariate shift induced by the filter via weighted/non-exchangeable conformal bounds).
 

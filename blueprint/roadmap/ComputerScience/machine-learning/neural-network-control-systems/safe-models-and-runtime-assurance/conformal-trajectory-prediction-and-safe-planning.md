@@ -16,8 +16,6 @@ Then:
 
 2. **Safe planning transfer.** If a controller commits to an open-loop plan $(x_1, \dots, x_H)$ (independent of the unobserved test realization $Y^{(n+1)}$ given $\hat{Y}^{(n+1)}$ and the calibration data) satisfying a safety margin $c(x_t, \hat{y}^{(n+1)}_t) \ge r_t$ where $c$ is $1$-Lipschitz in its second argument at every step $t \in \{1, \dots, H\}$ (for example, obstacle clearance $\|x_t - \hat{y}^{(n+1)}_t\|_2 \ge d_{\mathrm{safe}} + r_t$), then the true safety constraint $c(x_t, y^{(n+1)}_t) \ge 0$ holds simultaneously for all $t \in \{1, \dots, H\}$ with probability at least $1 - \alpha$.
 
-**Proof.** The event $\{\forall t \in \{1, \dots, H\},\; \|y^{(n+1)}_t - \hat{y}^{(n+1)}_t\|_2 \le \sigma_t q_{1 - \alpha}\}$ is identical to $\{R^{(n+1)} \le q_{1 - \alpha}\}$, which has probability at least $1 - \alpha$ by split conformal coverage on the exchangeable scalar scores $R^{(1)}, \dots, R^{(n+1)}$. On this event, $1$-Lipschitzness of $c$ implies $c(x_t, y^{(n+1)}_t) \ge c(x_t, \hat{y}^{(n+1)}_t) - \|y^{(n+1)}_t - \hat{y}^{(n+1)}_t\|_2 \ge 0$ for all $t$.
-
 ## Depends on
 
 - [Split conformal coverage](../../../../Probability/hypothesis-testing/split-conformal-prediction/of-real-one-sub-le-measure-coe-le-split.md)
