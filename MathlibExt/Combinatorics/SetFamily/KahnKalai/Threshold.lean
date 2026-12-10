@@ -37,7 +37,25 @@ theorem setBernoulli_real_exists_subset {X : Type*} [Fintype X] [DecidableEq X] 
     (H : Finset (Finset X)) :
     setBer((Set.univ : Set X), p).real {s : Set X | ∃ S ∈ H, (S : Set X) ⊆ s} =
       upProb (p : ℝ) H := by
-  sorry
+  classical
+  let good := univ.filter (fun V : Finset X ↦ ∃ S ∈ H, S ⊆ V)
+  have he : {s : Set X | ∃ S ∈ H, (S : Set X) ⊆ s} =
+      ⋃ V ∈ good, ({(V : Set X)} : Set (Set X)) := by
+    ext s
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_singleton_iff, good, mem_filter_univ]
+    constructor
+    · rintro ⟨S, hS, hsub⟩
+      refine ⟨(Set.toFinite s).toFinset, ⟨S, hS, ?_⟩, by simp⟩
+      simpa [← Finset.coe_subset] using hsub
+    · rintro ⟨V, ⟨S, hS, hSV⟩, rfl⟩
+      exact ⟨S, hS, Finset.coe_subset.mpr hSV⟩
+  rw [he, measureReal_biUnion_finset, upProb]
+  · refine sum_congr rfl fun V _ ↦ ?_
+    rw [setBernoulli_real_singleton p (Set.subset_univ _) Set.finite_univ, bweight,
+      Set.ncard_coe_finset, ← Finset.coe_univ, ← Finset.coe_sdiff, Set.ncard_coe_finset,
+      Finset.compl_eq_univ_sdiff]
+  · exact fun _ _ _ _ hVW ↦ Set.disjoint_singleton.mpr (Finset.coe_injective.ne hVW)
+  · exact fun _ _ ↦ measurableSet_singleton _
 
 /-- **Thresholds versus expectation-thresholds** (Park–Pham; Park–Vondrák, §2.3). Let $X$ be a
 finite type, $r \ge 1$, and $H$ a family of subsets of $X$ with at most $r$ elements each; let
@@ -55,6 +73,69 @@ theorem threshold_le_six_mul_expectationThreshold {X : Type*} [Finite X] (H : Se
       6 * ((sSup {q : I | q ∈ Set.Ioo (0 : I) 1 ∧ ∃ G : Finset (Set X),
         (∀ T ∈ (upperClosure H : Set (Set X)), ∃ S ∈ G, S ⊆ T) ∧
           ∑ S ∈ G, (q : ℝ) ^ S.ncard ≤ 2⁻¹} : I) : ℝ) * Real.logb 2 (2 * (r : ℝ)) := by
-  sorry
+  classical
+  let _ := Fintype.ofFinite X
+  set qc : I := sSup {q : I | q ∈ Set.Ioo (0 : I) 1 ∧ ∃ G : Finset (Set X),
+        (∀ T ∈ (upperClosure H : Set (Set X)), ∃ S ∈ G, S ⊆ T) ∧
+          ∑ S ∈ G, (q : ℝ) ^ S.ncard ≤ 2⁻¹}
+  set ℓ := Real.logb 2 (2 * (r : ℝ)) with hℓ
+  have hℓ1 : 1 ≤ ℓ := by
+    rw [hℓ, Real.le_logb_iff_rpow_le one_lt_two (by positivity), Real.rpow_one]
+    have : (1 : ℝ) ≤ r := by exact_mod_cast hr
+    linarith
+  have hqc0 : (0 : ℝ) ≤ qc := qc.2.1
+  by_cases hbig : 1 ≤ 6 * (qc : ℝ) * ℓ
+  · exact (unitInterval.le_one _).trans hbig
+  push Not at hbig
+  let t : I := ⟨6 * qc * ℓ, by positivity, hbig.le⟩
+  suffices h : sSup {p : I | p ∈ Set.Ioo 0 1 ∧
+      setBer(Set.univ, p).real (upperClosure H : Set (Set X)) ≤ 2⁻¹} ≤ t from h
+  refine sSup_le fun p ⟨⟨hp0, _⟩, hmeas⟩ ↦ ?_
+  change (p : ℝ) ≤ 6 * qc * ℓ
+  by_contra hlt
+  push Not at hlt
+  have hp0' : (0 : ℝ) < p := hp0
+  have hqcp : (qc : ℝ) < p / (6 * ℓ) := by
+    rw [lt_div_iff₀ (by positivity)]
+    linarith
+  obtain ⟨q, hq1, hq2⟩ := exists_between hqcp
+  have hq0 : 0 < q := hqc0.trans_lt hq1
+  have hq6 : 6 * q * ℓ < p := by
+    rw [lt_div_iff₀ (by positivity)] at hq2
+    linarith
+  have hqlt : q < 1 := by nlinarith [unitInterval.le_one p]
+  let Hf : Finset (Finset X) := univ.filter (fun S => (S : Set X) ∈ H)
+  have hHf : ∀ S ∈ Hf, S.card ≤ r := fun S hS ↦ by
+    simpa [Set.ncard_coe_finset] using hH _ (mem_filter.1 hS).2
+  have hevent : {s : Set X | ∃ S ∈ Hf, (S : Set X) ⊆ s} =
+      (upperClosure H : Set (Set X)) := by
+    ext s
+    simp only [Set.mem_ofPred_eq, SetLike.mem_coe, mem_upperClosure, Hf, mem_filter_univ]
+    constructor
+    · rintro ⟨S, hS, hSs⟩
+      exact ⟨_, hS, hSs⟩
+    · rintro ⟨a, ha, has⟩
+      exact ⟨(Set.toFinite a).toFinset, by simpa using ha, by simpa using has⟩
+  have hcost : 1 / 2 < cost q Hf := by
+    by_contra hc
+    push Not at hc
+    obtain ⟨G, hG, hGe⟩ := exists_isCover_ecost_eq_cost q Hf
+    let q' : I := ⟨q, hq0.le, hqlt.le⟩
+    have hmem : q' ∈ {q : I | q ∈ Set.Ioo (0 : I) 1 ∧ ∃ G : Finset (Set X),
+        (∀ T ∈ (upperClosure H : Set (Set X)), ∃ S ∈ G, S ⊆ T) ∧
+          ∑ S ∈ G, (q : ℝ) ^ S.ncard ≤ 2⁻¹} := by
+      refine ⟨⟨hq0, hqlt⟩, G.image (↑), fun T hT ↦ ?_, ?_⟩
+      · rw [← hevent] at hT
+        obtain ⟨S, hS, hST⟩ := hT
+        obtain ⟨U, hU, hUS⟩ := hG S hS
+        exact ⟨U, mem_image_of_mem _ hU, (coe_subset.2 hUS).trans hST⟩
+      · rw [sum_image fun _ _ _ _ h ↦ coe_injective h]
+        have : ecost q G ≤ 1 / 2 := hGe ▸ hc
+        simpa [ecost, Set.ncard_coe_finset] using this
+    have : q ≤ qc := le_sSup hmem
+    linarith
+  have hup := half_lt_upProb hq0 hqlt hr Hf hHf hcost hq6.le (unitInterval.le_one p)
+  rw [← setBernoulli_real_exists_subset, hevent] at hup
+  linarith
 
 end KahnKalai
