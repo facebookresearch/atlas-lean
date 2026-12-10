@@ -36,10 +36,14 @@ private lemma step_sum {b : ℕ} (hb : 1 < b) (x : ℕ) :
     (b.digits x).sum = x % b + (b.digits (x / b)).sum := by
   simpa only [mod_add_div] using low hb (mod_lt x (by omega)) (x / b)
 
-/-- **Noninterfering digit blocks.** If $t<b^k$, then $s_b(ab^k+t)=s_b(a)+s_b(t)$.
+/-- **Noninterfering digit blocks.** Let $b\ge2$ be an integer base and let $s_b(n)$ denote the
+sum of the base-$b$ digits of a natural number $n$. For natural numbers $a,k,t$ with $t<b^k$,
+$s_b(ab^k+t)=s_b(a)+s_b(t)$.
 
 Source: K. G. Hare, S. Laishram and T. Stoll, *The sum of digits of n and n²*, Proposition 2.1
-(9), p. 3, [arXiv:1001.4170v1](https://arxiv.org/abs/1001.4170v1); the case $t=0$ is derived here. -/
+(9), p. 3, [arXiv:1001.4170v1](https://arxiv.org/abs/1001.4170v1), which gives the formula for
+$a,k\ge1$ and $1\le t<b^k$; the cases $a=0$ and $t=0$ (the latter including every $k=0$ case)
+are derived here. -/
 public theorem sum_digits_block_add {b : ℕ} (hb : 1 < b) (a k t : ℕ) (ht : t < b ^ k) :
     (b.digits (a * b ^ k + t)).sum = (b.digits a).sum + (b.digits t).sum := by
   induction k generalizing t with
@@ -71,8 +75,9 @@ private lemma complement {b : ℕ} (hb : 1 < b) (k t : ℕ) (ht : t < b ^ k) :
     rw [he, low hb (by omega), step_sum hb t, Nat.mul_succ]
     have := ih (t / b) hq; omega
 
-/-- **Subtraction across a digit-block boundary.** If $a>0$ and $1\le t\le b^k$, then
-$s_b(ab^k-t)+s_b(t-1)=s_b(a-1)+(b-1)k$.
+/-- **Subtraction across a digit-block boundary.** Let $b\ge2$ be an integer base and let
+$s_b(n)$ denote the sum of the base-$b$ digits of a natural number $n$. For natural numbers
+$a,k,t$ with $a>0$ and $1\le t\le b^k$, $s_b(ab^k-t)+s_b(t-1)=s_b(a-1)+(b-1)k$.
 
 Source: K. G. Hare, S. Laishram and T. Stoll, *The sum of digits of n and n²*, Proposition 2.1
 (10), p. 3, [arXiv:1001.4170v1](https://arxiv.org/abs/1001.4170v1); the endpoint $t=b^k$ is derived here. -/
@@ -87,8 +92,9 @@ public theorem sum_digits_block_sub {b : ℕ} (hb : 1 < b) (a k t : ℕ) (ha : 0
   have hc := complement hb k (t-1) (by omega)
   rwa [show b ^ k - 1 - (t-1) = b ^ k - t by omega] at hc
 
-/-- **Constant digit sum for a block of nines in base $b$.** For $1\le t\le b^k$,
-$s_b((b^k-1)t)=(b-1)k$.
+/-- **Digit sum of multiples of $b^k-1$.** Let $b\ge2$ be an integer base and let $s_b(n)$
+denote the sum of the base-$b$ digits of a natural number $n$. For natural numbers $k,t$ with
+$1\le t\le b^k$, $s_b((b^k-1)t)=(b-1)k$.
 
 Source: K. G. Hare, S. Laishram and T. Stoll, *The sum of digits of n and n²*, Proposition 2.1
 (10), p. 3, [arXiv:1001.4170v1](https://arxiv.org/abs/1001.4170v1), applied with $a=t$; the endpoint $t=b^k$ is derived here. -/
