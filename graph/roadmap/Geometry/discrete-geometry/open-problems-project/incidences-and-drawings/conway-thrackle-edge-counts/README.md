@@ -1,8 +1,10 @@
 # Conway’s thrackle question: straight edges and topological reductions
 
-The [extremal question](conways-question-on-thrackle-edge-counts.md) allows curved edges. Separate the [straight-line case](straight-line-thrackle-sparsity.md), where the proposed inequality holds, from the [reduction to two even cycles meeting at one vertex](thrackle-reduction-to-even-cycle-pairs.md), which concerns the topological conjecture. The [Fulek–Pach edge bound](../fulek-pach-thrackle-edge-bound.md) applies to topological thrackles but does not give coefficient one.
+The [extremal edge count](extremal-edge-count-for-thrackles.md) uses the smooth-arc convention and allows curved edges. [Conway’s upper-bound conjecture](conways-thrackle-edge-bound-conjecture.md) asks whether that count is at most the number of vertices. Separate the [straight-line case](straight-line-thrackle-sparsity.md), where the proposed inequality holds, from the [reduction to two even cycles meeting at one vertex](thrackle-reduction-to-even-cycle-pairs.md), which concerns the topological conjecture. The [Fulek–Pach edge bound](../fulek-pach-thrackle-edge-bound.md) applies to topological thrackles but does not give coefficient one.
 
-- [The question as posed](conways-question-on-thrackle-edge-counts.md)
+- [The extremal edge count for thrackles](extremal-edge-count-for-thrackles.md)
+- [Conway’s upper-bound conjecture for thrackles](conways-thrackle-edge-bound-conjecture.md)
+- [Cycles of length at least five admit topological thrackles](cycles-of-length-at-least-five-admit-thrackles.md)
 - [The straight-line edge bound](straight-line-thrackle-sparsity.md)
 - [Interior intersections near a proper crossing](proper-segment-crossing-persists.md)
 - [Leftmost edge at a pointed vertex](leftmost-incident-edge.md)
