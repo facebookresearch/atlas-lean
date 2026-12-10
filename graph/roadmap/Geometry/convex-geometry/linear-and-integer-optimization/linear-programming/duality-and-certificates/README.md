@@ -1,6 +1,6 @@
 # Duality and certificates
 
-For a linear maximisation problem, every feasible dual solution bounds the primal objective from above. A feasible primal solution that meets this bound certifies optimality for both problems. Farkas’ lemma gives a different kind of certificate: a linear combination of constraints can show that a system is infeasible.
+Pages here give weak and strong duality for linear programs, complementary slackness, rational witnesses, and Farkas-type criteria for when a system of linear equations or inequalities has a nonnegative solution.
 
 - [Weak duality for linear programs](weak-linear-programming-duality.md)
 - [Strong linear programming duality](strong-linear-programming-duality.md)
