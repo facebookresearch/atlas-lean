@@ -1,4 +1,4 @@
-# Locally ringed spaces
+# Ringed spaces with local stalks
 
 A locally ringed space consists of a topological space $X$ and a sheaf $\mathcal{O}_X$ of commutative rings with identity. For each $x\in X$, the stalk $\mathcal{O}_{X,x}$ must be a local ring: it has exactly one maximal ideal.
 

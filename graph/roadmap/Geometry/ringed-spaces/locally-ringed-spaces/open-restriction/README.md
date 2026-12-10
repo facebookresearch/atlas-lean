@@ -14,7 +14,7 @@ The embedding lets us read any open neighbourhood in $U$ as an open neighbourhoo
 
 ## Background
 
-- [Locally ringed spaces](../local-stalks/README.md)
+- [Ringed spaces with local stalks](../local-stalks/README.md)
 
 ## In Mathlib
 

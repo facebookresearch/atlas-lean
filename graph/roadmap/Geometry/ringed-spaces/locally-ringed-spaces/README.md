@@ -1,8 +1,8 @@
 # Locally ringed spaces
 
-Ringed spaces whose stalks are local rings, with their residue fields and colimits.
+These pages describe locally ringed spaces and their morphisms, restriction to open subspaces, global sections, residue fields and colimits.
 
-- [Locally ringed spaces](local-stalks/README.md)
+- [Ringed spaces with local stalks](local-stalks/README.md)
 - [Morphisms of locally ringed spaces](morphisms/README.md)
 - [Restriction along an open embedding](open-restriction/README.md)
 - [Global sections of a locally ringed space](global-sections/README.md)
