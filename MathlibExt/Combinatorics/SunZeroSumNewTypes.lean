@@ -94,8 +94,9 @@ theorem hexSeq_nonzero {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n - 1)) (j : 
   generalize j.1 / (n - 1) = t at hlt ⊢
   interval_cases t <;> simp [hnd, hnd']
 
-/-- The arithmetic core: counts `c₀, …, c₅ ≤ n - 1` with `∑ c_t = n` whose two coordinate sums
-`c₀ - c₁ + c₄ - c₅` and `c₂ - c₃ + c₄ - c₅` are multiples of `n` have both sums equal to `0`. -/
+/-- For `n ≥ 2`, let `c₀, …, c₅ ≤ n - 1` be counts with sum `n`.
+If the coordinate sums `c₀ - c₁ + c₄ - c₅` and `c₂ - c₃ + c₄ - c₅` are multiples of
+`n`, both sums equal zero. -/
 theorem coord_sums_zero (n c0 c1 c2 c3 c4 c5 : ℕ) (hn : 2 ≤ n) (b0 : c0 ≤ n - 1)
     (b1 : c1 ≤ n - 1) (b2 : c2 ≤ n - 1) (b3 : c3 ≤ n - 1) (b4 : c4 ≤ n - 1) (b5 : c5 ≤ n - 1)
     (htot : c0 + c1 + c2 + c3 + c4 + c5 = n)
@@ -122,8 +123,10 @@ theorem coord_sums_zero (n c0 c1 c2 c3 c4 c5 : ℕ) (hn : 2 ≤ n) (b0 : c0 ≤ 
     nlinarith
   interval_cases k <;> interval_cases l <;> omega
 
-/-- The sum over a set of indices of the hexagon sequence is the combination of the six vectors
-with the numbers `c t` of chosen indices in each block. -/
+/-- If every index `j ∈ S` lies in one of the six blocks
+(`j / (n - 1) < 6`), the sum of the hexagon sequence over `S` equals the sum over `t < 6`
+of `c t` times `hexVec t` in the given coordinate, where `c t` counts the indices of
+`S` in block `t`. -/
 theorem sum_hexSeq {n N : ℕ} (S : Finset (Fin N)) (i : Fin 2) (c : ℕ → ℕ)
     (hc : ∀ t, c t = (S.filter (fun j : Fin N => j.1 / (n - 1) = t)).card)
     (hmaps : ∀ j ∈ S, j.1 / (n - 1) ∈ range 6) :
@@ -134,7 +137,8 @@ theorem sum_hexSeq {n N : ℕ} (S : Finset (Fin N)) (i : Fin 2) (c : ℕ → ℕ
     simp only [hexSeq]
     rw [(mem_filter.1 hj).2]), Finset.sum_const, nsmul_eq_mul, hc t]
 
-/-- Each block of the hexagon sequence has at most `n - 1` terms. -/
+/-- For `n ≥ 2`, the block `t` of a set `S` of indices
+(the indices `j ∈ S` with `j / (n - 1) = t`) has at most `n - 1` elements. -/
 theorem block_card_le {n N : ℕ} (hn : 2 ≤ n) (S : Finset (Fin N)) (t : ℕ) :
     (S.filter (fun j : Fin N => j.1 / (n - 1) = t)).card ≤ n - 1 := by
   calc (S.filter (fun j : Fin N => j.1 / (n - 1) = t)).card
