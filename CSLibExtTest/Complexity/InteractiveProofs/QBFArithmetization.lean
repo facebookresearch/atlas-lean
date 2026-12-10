@@ -43,4 +43,36 @@ example (φ : Cslib.Logic.LegacyPL.CNF) (i : ℕ)
       (i + 1)) (shamirOps [(true, 0), (false, 1)])[i].var (max 2 (numLits φ)) :=
   degreeLE_shamirOps_stage (by decide) φ i hi
 
+/-! Concrete values in `ZMod 7`, at the point sending every variable to `3`. -/
+
+/-- `∃ x₀, x₀`: the operators `∃₀ L₀` turn `x₀` into the constant `1`. -/
+example : applyOps (shamirOps [(true, 0)]) (cnfPoly [[(0, true)]])
+    (fun _ => (3 : ZMod 7)) = 1 := by
+  decide
+
+/-- `∀ x₀, x₀ ∨ x₁` with `x₁` free: the formula is `3 - 2 x₀` at `x₁ = 3`, so `∀₀ L₀` gives
+`1 * 3 = 3` (an existential operator would give `1`, a sum `4`). -/
+example : applyOps (shamirOps [(false, 0)]) (cnfPoly [[(0, true), (1, true)]])
+    (fun _ => (3 : ZMod 7)) = 3 := by
+  decide
+
+/-- `x₀ ∧ x₀` arithmetizes to `x₀ ^ 2`, which is `9 = 2` at `x₀ = 3`. -/
+example : cnfPoly [[(0, true)], [(0, true)]] (fun _ => (3 : ZMod 7)) = 2 := by
+  decide
+
+/-- Linearizing `x₀ ^ 2` in `x₀` gives `x₀`, which is `3` at `x₀ = 3`, not `2`. -/
+example : applyOps (linBlock [0]) (cnfPoly [[(0, true)], [(0, true)]])
+    (fun _ => (3 : ZMod 7)) = 3 := by
+  decide
+
+/-- `∀ x₀ ∃ x₁, (x₀ ∨ x₁) ∧ (¬x₀ ∨ ¬x₁)` is true, so its five operators give `1`. -/
+example : applyOps (shamirOps [(false, 0), (true, 1)])
+    (cnfPoly [[(0, true), (1, true)], [(0, false), (1, false)]]) (fun _ => (3 : ZMod 7)) = 1 := by
+  decide
+
+/-- `∃ x₁ ∀ x₀, (x₀ ∨ x₁) ∧ (¬x₀ ∨ ¬x₁)` is false, so its five operators give `0`. -/
+example : applyOps (shamirOps [(true, 1), (false, 0)])
+    (cnfPoly [[(0, true), (1, true)], [(0, false), (1, false)]]) (fun _ => (3 : ZMod 7)) = 0 := by
+  decide
+
 end CSLibExtTest.Complexity.InteractiveProofs.QBFArithmetization
