@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Complexity.Parameterized.PermutationConsensus
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockInterchange
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
@@ -47,16 +47,6 @@ with membership this is NP-completeness, and a fixed NP-hard slice witnesses par
 with the number of inputs as parameter. -/
 public theorem_wanted sat_to_blockMedianThree :
     PolyManyOneRed Cslib.CookLevin.satDec (language (.moves .blockInterchange) .median (some 3))
-
-/-- Block-interchange distance to the identity adds across a separated union. In
-sublevel-set notation a budget is feasible precisely when it can be split between the
-components. This does not require an optimal path to respect the separator at every step. -/
-public theorem_wanted blockUnion_toIdentity (a b : List ℕ)
-    (ha : a.Perm (List.range' 1 a.length)) (hb : b.Perm (List.range' 1 b.length)) (t : ℕ) :
-    within (.moves .blockInterchange) (separatedUnion a b)
-        (List.range' 1 (a.length + b.length + 1)) t = true ↔
-      ∃ u ≤ t, within (.moves .blockInterchange) a (List.range' 1 a.length) u = true ∧
-        within (.moves .blockInterchange) b (List.range' 1 b.length) (t - u) = true
 
 /-- A median of the three inputs, repeated six times, is a closest permutation of the
 three constructed rows, and conversely. Optimality on the right is among *all*
