@@ -163,11 +163,13 @@ class NeedsBuildTests(unittest.TestCase):
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
-        for path in ENGINE + [".github/workflows/autoform.yml"]:
+        for path in ENGINE + [".github/workflows/ci.yml"]:
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_autoform_tests([path]))
                 self.assertTrue(ci_scope.needs_autoform_tests(SKIPPED + BUILT + [path]))
         for path in SKIPPED + BUILT + LEAN:
+            if path in ci_scope.ENGINE_TEST_INPUTS:
+                continue  # ci.yml, whose `repository integrity` runs them
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_autoform_tests([path]))
 
@@ -275,12 +277,29 @@ class WorkflowTests(unittest.TestCase):
     def test_repository_integrity_skips_the_tool_tests_on_pull_requests_only(self):
         job = "\n".join(job_lines("preflight")) + "\n"
         self.assertIn("          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}\n", job)
-        self.assertIn("      - name: Decide whether to run the tool tests\n        id: scope\n"
+        self.assertIn("      - name: Decide which tests to run\n        id: scope\n"
                       "        if: github.event_name == 'pull_request'\n        continue-on-error: true\n", job)
         self.assertIn("      - name: Run deterministic repository checks\n        env:\n"
                       f"          ATLAS_TOOL_TESTS: {TOOL_TESTS_ENV}\n        run: scripts/check.sh preflight\n", job)
         self.assertEqual(job.count("ATLAS_TOOL_TESTS"), 1)
-        self.assertEqual(decide_step("preflight", "Decide whether to run the tool tests"), decide_step())
+        self.assertEqual(decide_step("preflight", "Decide which tests to run"), decide_step())
+
+    def test_repository_integrity_runs_autoformbots_tests_unless_a_pull_request_leaves_them_out(self):
+        # A required check runs them, so that a change that breaks them cannot land green: every step after the
+        # repository checks is AutoformBot's, only a pull request's `autoform_tests=false` skips it, and none goes on
+        # past its own failure.
+        job = "\n".join(job_lines("preflight")) + "\n"
+        after = job.split("        run: scripts/check.sh preflight\n", 1)[1]
+        steps = after.split("      - ")[1:]
+        self.assertGreater(len(steps), 5)
+        for step in steps:
+            with self.subTest(step=step.splitlines()[0]):
+                self.assertIn("        if: steps.scope.outputs.autoform_tests != 'false'\n", step)
+                self.assertNotIn("continue-on-error", step)
+        for command in ("uv sync --locked --extra dev", "uv run --frozen ruff check autoform_cli tests",
+                        "uv run --frozen pytest -q -n auto"):
+            self.assertIn(f"        run: {command}\n", after)
+        self.assertFalse((ROOT / ".github/workflows/autoform.yml").exists())  # no second, optional job runs them
 
     def test_blueprint_pages_skips_the_site_tests_on_pull_requests_only(self):
         scope = "\n".join(job_lines("scope", "blueprint-pages.yml")) + "\n"
