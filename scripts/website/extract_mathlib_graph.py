@@ -20,7 +20,7 @@ mutual group are left out and the group is listed. `bridge` adds the edges from 
 that graph/links annotations link, as Autoform reads them) to the Mathlib nodes they use, from a dump of the
 v2 modules that keeps Mathlib constants. `join` gives every node the topic of its module in the taxonomy's
 `placements` (its own key, else its nearest placed directory), or the reason in `mathlib_exclusions`. `stats`
-summarises the outputs in stats.json. docs/mathlib-layer.md describes the rules and the files; the build
+summarises the outputs in stats.json. docs/graph/mathlib-layer.md describes the rules and the files; the build
 produces them and they are never committed.
 """
 
