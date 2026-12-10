@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/GolombLikeSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82761f22d3dda1daab6055a8a652b3ec03737db276cd8d2ccced7a5934bae739", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — derive glk_seq_initial from glk_strict_interval (quality pass); no statement or docstring changes.", "upstream_sha256": "a733510768e412cb795d11b9877ca86da363d297cb07b1816f93952aa1c91895"}
+  ]
+}
