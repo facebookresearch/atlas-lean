@@ -18,6 +18,35 @@ The adapted portions are the definition `InWienerAlgebra` and the statement of
 `wiener_inverse_closed` only; the proof is new.
 -/
 
+/-
+# Wiener–Lévy theorem
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Attribution and modification notice (Apache License 2.0, Section 4):
+taken from leanprover/lean-eval at commit
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Analysis.WienerLevy` — wiener_levy_analytic_calculus (manifest `manifests/problems/wiener_levy_analytic_calculus.toml`, rev 1, submitter Kim Morrison, status archived) —
+distributed under the Apache License, Version 2.0. lean-eval ships no
+`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
+into a Batteries `theorem_wanted` (data/instance holes into
+`def_wanted`), replaced `EvalTools.Markers` with
+`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
+and placed the declarations in the `MathlibExt.Analysis.WienerLevyWanted` namespace. Mathematical
+statements are unchanged. Source: P. Lévy, Sur la convergence absolue des séries de Fourier, Compositio Math. 1 (1935), 1-14; N. Wiener, Tauberian theorems, Ann. of Math. 33 (1932), 1-100. Listed as §226 in O. Knill, Some Fundamental Theorems in Mathematics (https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf). Knill, §226.
+The Wiener–Lévy declarations keep their names and statements here, with a new proof using the
+Wiener algebra and the Riesz functional calculus.
+-/
+
 module
 
 public import Mathlib.Analysis.CStarAlgebra.GelfandDuality
@@ -26,6 +55,7 @@ public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import MathlibExt.Analysis.Fourier.AddCircle.FourierUniqueness
 public import MathlibExt.Analysis.Fourier.AddCircle.RiemannLebesgue
+import MathlibExt.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Basic
 
 @[expose] public section
 
@@ -58,6 +88,7 @@ in the algebra.
 -/
 
 open Filter Topology
+open scoped Topology
 
 open MathlibExt.Analysis.Fourier.AddCircle.FourierUniqueness
 
@@ -1068,8 +1099,121 @@ theorem wiener_inverse_closed (f : C(AddCircle T, ℂ))
     exact h2
   exact eq_inv_of_mul_eq_one_left hmul
 
+-- Point evaluation is a complex algebra homomorphism; no continuity proof is needed here.
+private def wienerEval (x : AddCircle T) : WienerAlgebra T →ₐ[ℂ] ℂ where
+  toFun a := a.toFun x
+  map_one' := rfl
+  map_zero' := rfl
+  map_mul' _ _ := rfl
+  map_add' _ _ := rfl
+  commutes' _ := rfl
+
+private theorem wienerEval_mem_spectrum (a : WienerAlgebra T) (x : AddCircle T) :
+    a.toFun x ∈ spectrum ℂ a := by
+  by_contra h
+  have hu := spectrum.mem_resolventSet_iff.mp (spectrum.notMem_iff.mp h)
+  let e := wienerEval x
+  have hz : e (algebraMap ℂ (WienerAlgebra T) (a.toFun x) - a) = 0 := by
+    rw [map_sub, e.commutes]
+    change a.toFun x - a.toFun x = 0
+    exact sub_self _
+  have hi := hu.map e.toRingHom
+  change IsUnit (e (algebraMap ℂ (WienerAlgebra T) (a.toFun x) - a)) at hi
+  rw [hz] at hi
+  exact (by simp : ¬ IsUnit (0 : ℂ)) hi
+
+-- Evaluate a factorization of the germ difference at the spectral point a(x).
+-- This uses only the algebra-homomorphism properties of the Riesz calculus.
+private theorem wiener_comp_analytic (f : C(AddCircle T, ℂ)) (φ : ℂ → ℂ) (U : Set ℂ)
+    (hf : InWienerAlgebra f) (hU : IsOpen U) (hrange : Set.range f ⊆ U)
+    (hφ : AnalyticOnNhd ℂ φ U) :
+    ∃ g : C(AddCircle T, ℂ), (∀ x, g x = φ (f x)) ∧ InWienerAlgebra g := by
+  let a : WienerAlgebra T := ⟨⟨f, hf⟩⟩
+  have ha : a.toFun = f := rfl
+  have hsub : spectrum ℂ a ⊆ U := by
+    intro z hz
+    obtain ⟨χ, hχ⟩ := WeakDual.CharacterSpace.mem_spectrum_iff_exists.mp hz
+    obtain ⟨x, hx⟩ := character_apply χ a
+    exact hrange ⟨x, (congrArg (fun g : C(AddCircle T, ℂ) => g x) ha).symm.trans
+      (hx.symm.trans hχ)⟩
+  have hnear : U ∈ 𝓝ˢ (spectrum ℂ a) := by
+    rw [mem_nhdsSet_iff_forall]
+    exact fun z hz => hU.mem_nhds (hsub hz)
+  have hF : AnalyticOnNhd ℂ φ (spectrum ℂ a) := by
+    intro z hz
+    have hn : ∀ᶠ y in 𝓝 z, y ∈ U := (mem_nhdsSet_iff_forall.mp hnear) z hz
+    exact hφ z hn.self_of_nhds
+  let F := HolomorphicNearSpectrum.ofFunction a φ hF
+  let R := rieszFunctionalCalculusAlgHom a
+  refine ⟨(R F).toFun, ?_, (R F).toSub.2⟩
+  intro x
+  have hx := wienerEval_mem_spectrum a x
+  obtain ⟨H, hH⟩ := HolomorphicNearSpectrum.exists_factor_sub_eval a F hx
+  have heq : (F.rep a) =ᶠ[𝓝ˢ (spectrum ℂ a)] φ := by
+    apply Filter.Germ.coe_eq.mp
+    exact F.rep_germ a
+  have heq' : {z : ℂ | F.rep a z = φ z} ∈ 𝓝ˢ (spectrum ℂ a) := heq
+  have hpoint : F.rep a (a.toFun x) = φ (a.toFun x) := by
+    have hn : ∀ᶠ z in 𝓝 (a.toFun x), F.rep a z = φ z :=
+      (mem_nhdsSet_iff_forall.mp heq') _ hx
+    exact hn.self_of_nhds
+  let E := (wienerEval x).comp R
+  have hcoord : E (HolomorphicNearSpectrum.coordinate a) = a.toFun x := by
+    change wienerEval x (rieszFunctionalCalculusAlgHom a (HolomorphicNearSpectrum.coordinate a)) = _
+    rw [rieszFunctionalCalculusAlgHom_apply, rieszFunctionalCalculus_coordinate] <;> rfl
+  have h := congrArg (fun z => E z) hH
+  change E (F - algebraMap ℂ _ (F.rep a (a.toFun x))) =
+    E ((HolomorphicNearSpectrum.coordinate a - algebraMap ℂ _ (a.toFun x)) * H) at h
+  simp only [map_sub, map_mul, E.commutes, hcoord, sub_self, zero_mul] at h
+  have hev : E F = F.rep a (a.toFun x) := sub_eq_zero.mp h
+  change E F = φ (f x)
+  rw [hev, hpoint, ha]
+
 end
 
 end Analysis.WienerOneOverF
 
 end MathlibExt.Analysis.WienerOneOverFWanted
+
+namespace MathlibExt.Analysis.WienerLevyWanted
+namespace Analysis.WienerLevy
+
+open Set
+
+variable {T : ℝ} [Fact (0 < T)]
+
+/-- **Wiener algebra on the circle.** Let $T > 0$. A continuous function
+$f : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ lies in the Wiener algebra when the family of its
+Fourier coefficients $\hat f(n) = \frac{1}{T} \int_0^T f(x) e^{-2\pi i n x / T} \, dx$,
+$n \in \mathbb{Z}$, is summable in $\mathbb{C}$.
+
+For complex families, summability is equivalent to $\sum_{n \in \mathbb{Z}} |\hat f(n)| < \infty$,
+so these are the functions with absolutely convergent Fourier series. -/
+def InWienerAlgebra (f : C(AddCircle T, ℂ)) : Prop :=
+  Summable (fourierCoeff f)
+
+/- **Wiener–Lévy theorem.** If `φ` is complex-analytic on a neighbourhood of
+the range of a Wiener-algebra function `f`, then the composed function
+`φ ∘ f` is again in the Wiener algebra. -/
+/-- **Wiener–Lévy theorem.** Let $T > 0$, and let $f : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ be a
+continuous function in the Wiener algebra. Let $U \subseteq \mathbb{C}$ be an open set containing
+the range of $f$, and let $\varphi : \mathbb{C} \to \mathbb{C}$ be analytic at every point of $U$.
+Then there is a continuous function $g : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ with
+$g(x) = \varphi(f(x))$ for every $x$, and $g$ lies in the Wiener algebra.
+
+Source: P. Lévy, Sur la convergence absolue des séries de Fourier, Compositio Math. 1 (1935), 1-14;
+N. Wiener, Tauberian theorems, Ann. of Math. 33 (1932), 1-100. Listed as §226 in O. Knill, Some
+Fundamental Theorems in Mathematics
+(https://people.math.harvard.edu/~knill/graphgeometry/papers/fundamental.pdf). Knill, §226. Via
+leanprover/lean-eval@38361be, problem `wiener_levy_analytic_calculus`. -/
+public theorem wiener_levy_analytic_calculus (f : C(AddCircle T, ℂ))
+    (φ : ℂ → ℂ) (U : Set ℂ) (hf : InWienerAlgebra f)
+    (hU : IsOpen U) (hrange : range f ⊆ U)
+    (hφ : AnalyticOnNhd ℂ φ U) :
+    ∃ g : C(AddCircle T, ℂ),
+      (∀ x, g x = φ (f x)) ∧ InWienerAlgebra g :=
+  _root_.MathlibExt.Analysis.WienerOneOverFWanted.Analysis.WienerOneOverF.wiener_comp_analytic
+    f φ U hf hU hrange hφ
+
+end Analysis.WienerLevy
+end MathlibExt.Analysis.WienerLevyWanted
