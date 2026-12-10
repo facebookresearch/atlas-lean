@@ -29,7 +29,7 @@ progressions. Both theorems of Green–Tao assert infinitely many progressions o
 prove that conclusion as well, both with unbounded starting points and as the infinitude of the
 set of pairs `(a, d)`.
 
-Following Section 9 of Conlon–Fox–Zhao, we combine
+Following Section 8 of Conlon–Fox–Zhao (Section 10 for the relative density form), we combine
 
 * the relative Szemerédi theorem on `ZMod N` (`RelativeSzemeredi.relative_szemeredi`);
 * the pseudorandom majorant of the `W`-tricked primes (`exists_prime_majorant`);
@@ -706,9 +706,10 @@ public theorem green_tao_set (k : ℕ) :
     rw [smul_eq_mul]
     exact h n (by exact_mod_cast hn)
 
-/-- **Green–Tao theorem, colouring form** (van der Waerden's theorem in the primes). For every
-colouring `c` of the natural numbers with `r ≥ 1` colours and every `k`, some colour class
-contains `k` primes in arithmetic progression with positive common difference. -/
+/-- **Green–Tao theorem, colouring form** (van der Waerden's theorem in the primes; a consequence of
+Green and Tao 2008, Theorem 1.2: some colour class has positive relative upper density). For every
+colouring `c` of the natural numbers with `r ≥ 1` colours and every `k`, some colour class contains
+`k` primes in arithmetic progression with positive common difference. -/
 public theorem green_tao_monochromatic (k : ℕ) {r : ℕ} (hr : 0 < r) (c : ℕ → Fin r) :
     ∃ a d : ℕ, 0 < d ∧ ∃ γ : Fin r, ∀ i : ℕ, i < k → (a + i * d).Prime ∧ c (a + i * d) = γ := by
   classical

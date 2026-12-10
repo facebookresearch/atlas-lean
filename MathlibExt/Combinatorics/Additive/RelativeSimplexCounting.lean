@@ -78,12 +78,7 @@ public abbrev Face {m : ℕ} (X : Fin (m + 2) → Type*) (j : Fin (m + 2)) : Typ
 
 /-- The cut norm of a function `h` on the face opposite `j` [CFZ14, Section 6]: the supremum,
 over families of sets `A i` of points of the sub-faces, of the absolute average of `h` against the
-indicator that every sub-face projection lies in its set.
-
-For `m ≥ 1` this is a norm: singleton sets `A i` isolate any single point `y` of the face. At
-`m = 0` it reduces to the possibly degenerate absolute-mean seminorm: every sub-face has exactly
-one point, so each `A i` is empty or everything, and `faceCutNorm h = |𝔼 y, h y|`, which vanishes
-on nonzero functions of mean zero. -/
+indicator that every sub-face projection lies in its set. -/
 public noncomputable def faceCutNorm {m : ℕ} {X : Fin (m + 2) → Type*}
     [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)] [∀ i, DecidableEq (X i)]
     {j : Fin (m + 2)} (h : Face X j → ℝ) : ℝ :=
@@ -898,12 +893,12 @@ private theorem gcs_cut {ν : ∀ j : Fin (m + 2), Face X j → ℝ} {η : ℝ}
   rwa [card_cube_image_succAbove] at hfin
 
 /-- **Lemma 6.3** of Conlon–Fox–Zhao: the linear forms condition makes `ν j - 1` small in cut
-norm. Quantitatively, if `ν` satisfies the linear forms condition with error `η ≥ 0`, then
-`faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤ 2 ^ (2 ^ (m + 1)) * η` for every face `j`. -/
+norm. Quantitatively, if `ν` satisfies the linear forms condition with error `η` (which forces
+`η ≥ 0`), then `faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤ 2 ^ (2 ^ (m + 1)) * η` for
+every face `j`. -/
 public theorem faceCutNorm_sub_one_pow_le {ν : ∀ j : Fin (m + 2), Face X j → ℝ} {η : ℝ}
-    (hν : IsLinearFormsPseudorandom ν η) (hη : 0 ≤ η) (j : Fin (m + 2)) :
+    (hν : IsLinearFormsPseudorandom ν η) (j : Fin (m + 2)) :
     faceCutNorm (fun y => ν j y - 1) ^ (2 ^ (m + 1)) ≤ (2 ^ (2 ^ (m + 1)) : ℝ) * η := by
-  have _h := hη
   obtain ⟨A, hA⟩ := exists_faceCutNorm_eq (fun y => ν j y - 1)
   rw [hA]
   exact gcs_cut hν j A

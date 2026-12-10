@@ -16,7 +16,7 @@ length `k` whose common difference is a prime?
 
 module
 
-public import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.GreenTao
 public import MathlibExt.Combinatorics.AP.Basic
 
 @[expose] public section
@@ -53,6 +53,37 @@ relative upper density contains arbitrarily long arithmetic progressions; with r
 class has relative upper density ≥ 1/r (erdosproblems.com/1187),
 https://doi.org/10.4007/annals.2008.167.481.
 -/
-public theorem_wanted monochromaticPrimeProgressions_holds : monochromaticPrimeProgressions
+public theorem monochromaticPrimeProgressions_holds : monochromaticPrimeProgressions := by
+  intro k _hk r c
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · exact absurd (c 0).isLt (Nat.not_lt_zero _)
+  obtain ⟨a, d, hd, γ, h⟩ :=
+    MathlibExt.NumberTheory.GreenTao.green_tao_monochromatic k hr (fun n : ℕ => c n)
+  have hcast : ∀ n : ℕ, ((a + n * d : ℕ) : ℤ) = (a : ℤ) + n • (d : ℤ) := by
+    intro n
+    simp
+  have hinj : Function.Injective (fun n : Fin k => (a : ℤ) + (n : ℕ) • (d : ℤ)) := by
+    intro x y hxy
+    simp only [nsmul_eq_mul] at hxy
+    have hd' : (d : ℤ) ≠ 0 := by exact_mod_cast hd.ne'
+    exact Fin.ext (by exact_mod_cast mul_right_cancel₀ hd' (add_left_cancel hxy))
+  refine ⟨{(a : ℤ) + n • (d : ℤ) | (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞))},
+    ⟨(a : ℤ), (d : ℤ), ?_, rfl⟩, ?_, γ, ?_⟩
+  · have hS : {(a : ℤ) + n • (d : ℤ) | (n : ℕ) (_ : (n : ℕ∞) < (k : ℕ∞))} =
+        Set.range (fun n : Fin k => (a : ℤ) + (n : ℕ) • (d : ℤ)) := by
+      ext x
+      simp only [Set.mem_ofPred_eq, Set.mem_range, Nat.cast_lt]
+      constructor
+      · rintro ⟨n, hn, rfl⟩
+        exact ⟨⟨n, hn⟩, rfl⟩
+      · rintro ⟨n, rfl⟩
+        exact ⟨n, n.isLt, rfl⟩
+    rw [hS, ENat.card_congr (Equiv.ofInjective _ hinj).symm, ENat.card_eq_coe_fintype_card,
+      Fintype.card_fin]
+  · rintro x ⟨n, hn, rfl⟩
+    exact ⟨a + n * d, (h n (by exact_mod_cast hn)).1, hcast n⟩
+  · rintro x ⟨n, hn, rfl⟩
+    rw [← hcast n]
+    exact (h n (by exact_mod_cast hn)).2
 
 end MathlibExt.NumberTheory.MonochromaticPrimeProgressionsErdosProblem1187Wanted

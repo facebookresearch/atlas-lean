@@ -243,12 +243,12 @@ private theorem natCast_cpow_eq_exp {R : ℝ} {d : ℕ} (hd : 1 ≤ d) (ξ : ℝ
   ring
 
 /-- **Fourier representation of `χ`** (Conlon–Fox–Zhao (2014), Equation (30)). For `R > 1` and
-`d ≥ 1`, `χ(log d / log R) = ∫ d^{-(1 - 2π i ξ)/log R} chiFourier(ξ) dξ`. -/
-public theorem chi_eq_fourier_integral {R : ℝ} (hR : 1 < R) {d : ℕ} (hd : 1 ≤ d) :
+`d ≥ 1`, `χ(log d / log R) = ∫ d^{-(1 - 2π i ξ)/log R} chiFourier(ξ) dξ`. The hypothesis $R > 1$ is
+the source's setting. -/
+public theorem chi_eq_fourier_integral {R : ℝ} (_hR : 1 < R) {d : ℕ} (hd : 1 ≤ d) :
     (chi (Real.log (d : ℝ) / Real.log R) : ℂ) =
       ∫ ξ : ℝ, ((d : ℂ) ^ (-(((1 : ℂ) - 2 * ↑Real.pi * Complex.I * (ξ : ℂ)) /
         (Real.log R : ℂ)))) * chiFourier ξ := by
-  have _hR := hR
   simp_rw [natCast_cpow_eq_exp hd]
   exact chi_eq_integral_exp _
 
