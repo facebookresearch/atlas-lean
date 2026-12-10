@@ -51,7 +51,7 @@ private lemma higher_gauss (χ : MulChar F ℂ) (ψ : AddChar F ℂ) (h : χ ≠
       simp only [Equiv.mulRight₀_apply] at H
       simp_rw [div_eq_mul_inv]; rw [H, AddChar.sum_eq_zero_of_ne_one hψ]; simp
 
-/-- **Monic coefficients for the square-linear modulus.** Let $F$ be finite, and let $\chi$ and
+/-- **Monic coefficients for the square-linear modulus.** Over a finite field $F$, let $\chi$ and
 $\psi$ be complex multiplicative and additive characters of $F$, not both trivial. Weight a
 monic polynomial with constant and linear coefficients $a,b$ by $\chi(a)\psi(b/a)$, with weight
 zero if $a=0$. The sums at degrees zero, one and at least two are respectively $1$,
