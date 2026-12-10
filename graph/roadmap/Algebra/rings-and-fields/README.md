@@ -15,3 +15,4 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Amalgams of finite rings](amalgams-of-finite-rings/README.md)
 - [Subring containing the identity](subring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](domain.md)
+- [Integral domains and fields of fractions](integral-domains-and-fields-of-fractions/README.md)
