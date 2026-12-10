@@ -1,0 +1,22 @@
+# Identity theorem for a sequence of zeros
+
+Let $f:U\to\mathbb C$ be holomorphic on an open connected set $U\subseteq\mathbb C$. Suppose a sequence of pairwise distinct zeros of $f$ has a limit in $U$. Then $f(z)=0$ for every $z\in U$.
+
+## Depends on
+
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy on an open set means existence of a complex derivative at each of its points.
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the region.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): convergence to a point means eventual membership in each open disc about it.
+
+## Proof depends on
+
+- [The open partition by local vanishing](open-partition-by-local-vanishing.md)
+
+## Sources
+
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Theorem 8.2.2, p. 126, with proof on pp. 126–127.
+
+## Related topics
+
+- [A holomorphic function not identically zero has finitely many zeros in a disc](../finite-zeros-in-ball-of-not-identically.md)
