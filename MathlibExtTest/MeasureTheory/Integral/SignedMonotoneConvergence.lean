@@ -23,4 +23,4 @@ example : HasExtendedLebesgueIntegral (fun _ : Unit ↦ (⊤ : EReal)) ⊤ (Meas
 example : ¬ ∃ L : EReal, HasExtendedLebesgueIntegral (fun b : Bool ↦ if b then ⊤ else ⊥) L
     Measure.count := by
   rintro ⟨_, _, hfin, _⟩
-  simp [lintegral_count, tsum_fintype, Fintype.sum_bool] at hfin
+  simp [lintegral_count, tsum_fintype] at hfin
