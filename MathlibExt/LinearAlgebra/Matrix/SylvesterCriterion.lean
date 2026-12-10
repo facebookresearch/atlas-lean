@@ -144,10 +144,11 @@ theorem posDef_iff_leadingPrincipalMinors_pos :
 
 /-- **Sylvester's criterion for complex Hermitian matrices.** A complex Hermitian matrix of
 size $n$ is positive definite if and only if the determinants of its upper-left square blocks
-of sizes $1$ through $n$ are positive real numbers. The empty matrix case, derived here,
-uses the vacuous condition on these block sizes.
+of sizes $1$ through $n$ are positive real numbers.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §4.1, Theorem 4.2, p. 210. -/
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §4.1, Theorem 4.2, p. 210
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The empty matrix case,
+derived here, uses the vacuous condition on these block sizes. -/
 theorem IsHermitian.posDef_iff_leadingPrincipalMinors_pos {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.IsHermitian) :
     A.PosDef ↔ ∀ k : Fin n, 0 < (A.leadingPrincipalSubmatrix (k.val + 1) k.isLt).det :=
