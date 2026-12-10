@@ -4,6 +4,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 
 - [2-closures of permutation groups](2-closures-of-permutation-groups/README.md)
 - [Bases of permutation groups](bases-of-permutation-groups/README.md)
+- [Burnside marks of finite groups](finite-burnside-marks/README.md)
 - [Derangements in transitive groups](derangements-in-transitive-groups/README.md)
 - [Frobenius groups](frobenius-groups/README.md)
 - [Guralnick–Thompson conjecture](guralnick-thompson-conjecture/README.md)
