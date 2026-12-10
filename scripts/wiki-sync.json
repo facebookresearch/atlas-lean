@@ -138632,6 +138632,7 @@
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.satStrong": "62867fa508da4bc8",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.satWeak": "cdb870fa7387be18",
 "MathlibExt.QuantumInformation.PauliConjugationWanted.unitary_determined_up_to_phase": "d9a6a5b5db7c02bf",
+"MathlibExt.QuantumInformation.PeriodicDiagonalMPDOWanted.periodicDiagonalMPDO_specification": "fbaa674d8914848f",
 "MathlibExt.QuantumInformation.ProjectorSatisfiabilityProjectorClassIsPartialBooleanAlgebra.projectorClass_isPartialBooleanAlgebra": "ef4b1ad53b93922b",
 "MathlibExt.QuantumInformation.ProjectorSatisfiabilitySatWeakEqSatStrongOfClosedUnderCollapse.satWeak_eq_satStrong_of_closedUnderCollapse": "f51c7056cc7431a9",
 "MathlibExt.QuantumInformation.QuditPauli.omega": "47717f8ce8ded72b",

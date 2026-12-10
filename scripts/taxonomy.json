@@ -29787,6 +29787,7 @@
   "WantedExt/QuantumInformation/ErrorSyndromeWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/GraphStateWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/PauliConjugationWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
+  "WantedExt/QuantumInformation/PeriodicDiagonalMPDOWanted": {"to": "QuantumInformation/quantum-states-distances-and-entropy", "title": "Tensor network states"},
   "CSLibExt/Coding/StabilizerCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer codes"},
   "CSLibExt/Coding/ToricCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Topological codes"},
   "CSLibExt/Coding/UnivariateMultiplicityCode": {"to": "InformationTheory/error-correcting-codes", "title": "Folded Reed-Solomon and Multiplicity Codes"},
