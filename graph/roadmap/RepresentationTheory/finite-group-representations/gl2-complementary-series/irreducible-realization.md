@@ -19,5 +19,4 @@ Let $q$ be an odd prime power. For every complex character $\nu$ of $\mathbb F_{
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, conclusion after Lemma 5.25.3, p. 144; the parameter on scalars on p. 143 is determined by $
-u$.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ copy, §5.25.4, conclusion after Lemma 5.25.3, p. 144; the parameter on scalars on p. 143 is determined by $\nu$.
