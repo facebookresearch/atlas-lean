@@ -17,8 +17,9 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 In a tumour founded by one sensitive cell, write `b` and `d` for the pretreatment division and
 death rates and `u` for the mutation probability per sensitive division. Resistant cells do not
 revert and have the same rates. To neglect depletion of sensitive cells by mutation, use their
-mean at mutation probability zero in the influx of new clones. At time `t` the resulting burden
-is `u b t exp ((b - d) t)`. This is a first-order calculation, not the exact finite-`u` mean.
+mean at mutation probability zero in the influx of new clones. For `0 ≤ d < b` and time `t ≥ 0`, the
+resulting burden is `u b t exp ((b - d) t)`. This is a first-order calculation, not the exact
+finite-`u` mean.
 
 Detection is at a deterministic time set by the mutation-free mean, not the first time a sample
 path reaches size `M`. The ratio of the exact resistant mean to `u M` at detection tends to
