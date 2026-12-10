@@ -1,11 +1,11 @@
 # Complete flags and triangular groups
 
-Start with the stabilizer of a flag and the subgroup that acts trivially on its successive quotients. Over a prime field, the latter gives a geometric description of the Sylow subgroups of the general linear group. Solvability of the full flag stabilizer does not require a finite field.
+A complete flag determines two groups: its stabilizer and the subgroup acting trivially on its successive quotients. Over the field of $p$ elements, with $p$ prime, the latter subgroups are exactly the Sylow $p$-subgroups of the general linear group. The full stabilizer is solvable over any field.
 
 - [Automorphisms preserving a complete flag and acting on its quotients](complete-flag-and-its-automorphisms.md)
 - [The matrices of flag automorphisms acting trivially on successive quotients](adapted-basis-and-unitriangular-matrices.md)
-- [Sylow subgroups of the general linear group from complete flags](sylow-subgroups-from-complete-flags.md)
-- [A complete flag over a prime field is an additive composition series](additive-composition-series-of-a-complete-flag.md)
+- [Sylow p-subgroups of GL(V) from complete flags over the field of p elements](sylow-subgroups-from-complete-flags.md)
+- [A complete flag over a field of prime order is an additive composition series](additive-composition-series-of-a-complete-flag.md)
 - [The stabilizer of a complete flag is solvable](solvability-of-a-complete-flag-stabilizer.md)
 - [The unipotent subgroup and quotient of the two-dimensional triangular group](two-dimensional-upper-triangular-group.md)
 - [The center of the upper unitriangular group in degree three](center-of-the-three-dimensional-unitriangular-group.md)

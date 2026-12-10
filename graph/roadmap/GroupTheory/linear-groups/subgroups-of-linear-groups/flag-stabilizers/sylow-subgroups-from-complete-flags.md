@@ -1,6 +1,6 @@
-# Sylow subgroups of the general linear group from complete flags
+# Sylow p-subgroups of GL(V) from complete flags over the field of p elements
 
-Let $V$ be an $n$-dimensional vector space over $\mathbb F_p$, with $p$ prime. For a complete flag $F$, let $U(F)$ be the group of linear automorphisms preserving $F$ and inducing the identity on each successive quotient. As $F$ ranges over the complete flags of $V$, the groups $U(F)$ are precisely the Sylow $p$-subgroups of $\mathrm{GL}(V)$. If $gF$ denotes the flag formed from the images of the subspaces under $g\in\mathrm{GL}(V)$, then $U(gF)=gU(F)g^{-1}$.
+Let $V$ be an $n$-dimensional vector space over $\mathbb F_p$, with $p$ prime. For a complete flag $F$, write $U(F)$ for the linear endomorphisms carrying each flag subspace into itself and inducing the identity on every successive quotient. As $F$ ranges over the complete flags of $V$, the groups $U(F)$ are precisely the Sylow $p$-subgroups of $\mathrm{GL}(V)$. If $gF$ denotes the flag formed from the images of the subspaces under $g\in\mathrm{GL}(V)$, then $U(gF)=gU(F)g^{-1}$.
 
 ## Depends on
 

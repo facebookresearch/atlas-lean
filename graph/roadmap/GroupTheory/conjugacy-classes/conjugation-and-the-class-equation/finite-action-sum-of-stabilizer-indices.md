@@ -3,7 +3,7 @@
 Let a group $G$ act on a finite set $X$. Choose one point $x_i$ in each orbit $O_i$, for $1\le i\le m$, and write $G_{x_i}$ for its stabilizer. Then
 
 $$
-|X|=\sum_{i=1}^m |O_i|=\sum_{i=1}^m [G:G_{x_i}].
+|X|=\sum_{i=1}^m [G:G_{x_i}].
 $$
 
 ## Depends on
@@ -16,7 +16,7 @@ $$
 
 ## Proof depends on
 
-- [The orbits of a group action partition the set acted on](../../permutation-groups/group-actions/orbits-partition.md)
+- [Orbit sizes add up to the size of a finite set](../../../Geometry/discrete-geometry/part-02/bravais-lattices-and-lattice-relabeling/sum-card-orbit-eq-card.md)
 - [An orbit is in bijection with the cosets of the stabilizer](../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 
 ## Sources

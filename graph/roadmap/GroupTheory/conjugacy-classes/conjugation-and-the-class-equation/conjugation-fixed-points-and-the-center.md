@@ -1,6 +1,6 @@
 # The fixed points of conjugation form the center
 
-Let $G$ act on itself by conjugation. Its fixed-point set is $Z(G)$: the elements $x$ satisfying $gxg^{-1}=x$ for every $g\in G$ are exactly the elements of the center.
+For every group $G$, the set of $x\in G$ satisfying $gxg^{-1}=x$ for all $g\in G$ is its center $Z(G)$.
 
 ## Sources
 
