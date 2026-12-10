@@ -1,6 +1,8 @@
-# Fréchet differentiability of the planar Gamma time constant
+# Fréchet differentiability of the planar Gamma time constant, as a statement
 
-On a probability space, with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ on $\mathbb R^2$ satisfying the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and Fréchet differentiable at every nonzero vector of $\mathbb R^2$. The norm that is differentiable is the same norm that gives the limit.
+This is the statement that, on a probability space with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ on $\mathbb R^2$ satisfying the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and Fréchet differentiable at every nonzero vector of $\mathbb R^2$. The norm that is differentiable is the same norm that gives the limit.
+
+Auffinger, Damron and Hanson (2017) record differentiability of the limit shape only at the edges of the percolation cone, for passage-time laws with an atom at their minimum (their Theorem 2.25, due to Auffinger and Damron), and note that "Outside the percolation cone the limit shape is unknown" (their Figure 4). A proof of the statement here has been claimed in an OpenAI preprint, "Strict convexity and differentiability of the planar exponential first-passage limit shape" (September 24, 2026, Theorem 1.2). The source is a preprint; no published version is listed.
 
 ## Depends on
 
@@ -8,7 +10,7 @@ On a probability space, with independent measurable Gamma weights of shape $a>0$
 
 ## Expansion
 
-Separate the probabilistic no-corner estimate from the analytic extension off the slope wedge. The former must cover $0<a<1$ as well as $a\ge1$; do not assume a Gamma density bounded near zero. No strict convexity claim is made here.
+- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for: the probabilistic no-corner estimate, for every shape $a>0$; and the analytic extension off the slope wedge.
 
 ## Remarks
 
@@ -20,5 +22,6 @@ Separate the probabilistic no-corner estimate from the analytic extension off th
 
 ## Sources
 
-- [Accompanying manuscript: Strict convexity and differentiability of the planar exponential first-passage limit shape](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strict-convexity-and-differentiability-of-the-planar-exponential-first-passage-limit-shape-September-24-2026/main.pdf). The source is a preprint; no published version is listed.
-- Proved in the openai/math formal development ([OAI.GammaFPP.gamma_differentiability](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/Differentiability.lean), commit fd4aeeb2), checked with Comparator v4.34.0 against the challenge statement lean/ComparatorChallenges/GammaPassage.lean, permitting only the axioms propext, Quot.sound and Classical.choice; certificate record (run of 2026-10-10): [cert-machine, openai-math-kernel.json, GammaPassage row](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json).
+- [Comparator statement: `OAI.GammaFPP.gamma_differentiability`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GammaPassage.lean#L96-L108) (this page states three of its four conclusions, the norm, the directional limit and the differentiability; the fourth, the boundary charts, is on [Regular boundary charts for the planar Gamma time constant, as a statement](regular-boundary-charts-for-the-planar-gamma-time-constant.md)), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GammaPassage.json). Public record (development at commit fd4aeeb2, GammaPassage row): <https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json>.
+- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, University Lecture Series 68, American Mathematical Society (2017), <https://doi.org/10.1090/ulect/068>: Section 2, Theorem 2.25 and Figure 4 (p. 23); read in [arXiv:1511.03262](https://arxiv.org/abs/1511.03262).
+- OpenAI, "Strict convexity and differentiability of the planar exponential first-passage limit shape", September 24, 2026, Theorem 1.2, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strict-convexity-and-differentiability-of-the-planar-exponential-first-passage-limit-shape-September-24-2026/main.pdf>. The source is a preprint; no published version is listed.

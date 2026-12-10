@@ -18,7 +18,8 @@ public import CSLibExt.Crypto.SymmetricKey.LinearFeedbackShiftRegister
 
 namespace Cslib.Crypto.LFSR
 
-/-- The generator maps a seed to its first `ℓ` output bits. -/
+/-- **Generator of a linear feedback shift register.** The generator maps a seed to its first
+$\ell$ output bits. -/
 def generator (n : ℕ) (hn : 0 < n) (taps : Finset (Fin n)) (ℓ : ℕ)
     (seed : Fin n → Bool) : Fin ℓ → Bool :=
   fun i => output n hn taps seed i.val

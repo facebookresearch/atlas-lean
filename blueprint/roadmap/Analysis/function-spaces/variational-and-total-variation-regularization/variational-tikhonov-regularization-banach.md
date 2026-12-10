@@ -8,11 +8,11 @@ $$
 J_\alpha(x; y^\delta) := \frac{1}{p} \|A x - y^\delta\|_Y^p + \alpha \mathcal{R}(x) \qquad (x \in X).
 $$
 
-Given exact data $y^\dagger \in A(\mathcal{D}(\mathcal{R}))$, an element $x^\dagger \in \mathcal{D}(\mathcal{R})$ is called an **$\mathcal{R}$-minimizing solution** of $A x = y^\dagger$ if $A x^\dagger = y^\dagger$ and $\mathcal{R}(x^\dagger) = \inf\{\mathcal{R}(x) : x \in \mathcal{D}(\mathcal{R}),\ A x = y^\dagger\}$. When $X$ and $Y$ are Hilbert spaces, $p = 2$, and $\mathcal{R}(x) = \frac{1}{2}\|x\|_X^2$, $J_\alpha$ equals one-half of the quadratic [Tikhonov functional](../../convex-analysis-and-variations/tikhonov-regularization/tikhonov-functional.md) with parameter $\Lambda = \alpha$.
+Given exact data $y^\dagger \in A(\mathcal{D}(\mathcal{R}))$, an element $x^\dagger \in \mathcal{D}(\mathcal{R})$ is called an **$\mathcal{R}$-minimizing solution** of $A x = y^\dagger$ if $A x^\dagger = y^\dagger$ and $\mathcal{R}(x^\dagger) = \inf\{\mathcal{R}(x) : x \in \mathcal{D}(\mathcal{R}),\ A x = y^\dagger\}$.
 
 ## Depends on
 
-- [Tikhonov functional](../../convex-analysis-and-variations/tikhonov-regularization/tikhonov-functional.md)
+None.
 
 ## Proof depends on
 
