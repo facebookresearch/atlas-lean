@@ -16,7 +16,8 @@ import Mathlib.Algebra.DirectSum.Module
 /-!
 # The dimension criterion for an eigenbasis
 
-The map summing the eigenspaces is injective. Equality of dimensions is exactly what is needed
+Let $T$ be an endomorphism of a finite-dimensional vector space $V$.
+The map summing its eigenspaces is injective. Equality of dimensions is exactly what is needed
 for this map to exhaust the ambient space.
 
 ## Main results
