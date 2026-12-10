@@ -60,8 +60,7 @@ over all allocations, of the smallest value $v_i(S)$ of a bundle $S$ of the allo
 every allocation of the goods gives some agent $i$ at most $(1 - n^{-4}) \mu_i$.
 
 Source's version: Feige, Sapir and Tauber state the fraction $1 - n^{-4}$ (Theorem 4). In their
-instances every agent's maximin share is positive (Section 3, Theorem 14 and its proof), which the
-statement includes, as valuations that are all zero would otherwise meet it.
+instances every agent's maximin share is positive (Section 3, Theorem 14 and its proof).
 
 Source: U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
 Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
