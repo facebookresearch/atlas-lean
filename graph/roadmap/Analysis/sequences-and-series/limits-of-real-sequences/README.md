@@ -1,0 +1,29 @@
+# Limits of real sequences
+
+A real sequence $(x_n)_{n\ge1}$ converges to $a$ when, for each $\varepsilon>0$, every term from some index onward lies at distance less than $\varepsilon$ from $a$.
+
+## Idea
+
+The starting index may depend on the requested accuracy, but it must work for the entire remaining tail. One can also test convergence without guessing a limit: the Cauchy condition compares pairs of terms, and monotonicity turns convergence into a boundedness question.
+
+## Statements
+
+- [Convergence to a real limit](limit.md)
+- [Real sequences](real-sequence.md)
+- [Bounded real sequences](bounded.md)
+- [Tails of a real sequence](tail.md)
+- [Subsequences of a real sequence](subsequence.md)
+- [The Cauchy condition for real sequences](cauchy.md)
+- [Uniqueness of a Hausdorff limit](unique-limit.md)
+- [Boundedness of a convergent sequence](convergent-bounded.md)
+- [Boundedness of a Cauchy sequence](cauchy-bounded.md)
+- [Bolzano–Weierstrass in a proper pseudometric space](bolzano-weierstrass.md)
+- [Squeeze theorem for limits in an order topology](squeeze.md)
+- [Convergence and limits of tails](tail-convergence.md)
+- [Limits along subsequences](subsequence-convergence.md)
+- [Convergence criterion for monotone real sequences](monotone-convergence.md)
+- [Cauchy criterion for convergence on the real line](cauchy-convergence.md)
+
+## Sources
+
+- Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §§2.1–2.4, pp. 51–85.
