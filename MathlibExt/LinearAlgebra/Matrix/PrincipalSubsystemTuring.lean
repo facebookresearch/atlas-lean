@@ -18,7 +18,7 @@ import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Instances.Matrix
 
 /-!
-# An unstable principal subsystem with a wrong-sign determinant gives a steady Turing instability
+# Wrong-sign principal minors give steady Turing instabilities
 
 Let $A$ be the Jacobian of the kinetics of an $n$-species reaction–diffusion system
 $\partial_t u_i = D_i \partial_x^2 u_i + f_i(u)$ at a spatially uniform steady state, with
@@ -166,8 +166,8 @@ private theorem det_sub_smul_diagonal_update (A : Matrix (Fin n) (Fin n) ℝ) (c
 
 end Perturbation
 
-/-- **An unstable principal subsystem with a wrong-sign determinant gives a steady Turing
-instability.** Let $n \ge 1$, let $A$ be a real $n \times n$ matrix that is Hurwitz (every
+/-- **An unstable subsystem with a wrong-sign minor gives a steady Turing instability.**
+Let $n \ge 1$, let $A$ be a real $n \times n$ matrix that is Hurwitz (every
 complex eigenvalue has negative real part), let $j$ be an index, and let $A_J$ be the principal
 submatrix of $A$ on $J = \{1, \dots, n\} \setminus \{j\}$. Assume that $\det A_J$ has the
 sign $(-1)^n$: $(-1)^n \det A_J > 0$ (for $n = 1$, $A_J$ is the empty matrix, of determinant
