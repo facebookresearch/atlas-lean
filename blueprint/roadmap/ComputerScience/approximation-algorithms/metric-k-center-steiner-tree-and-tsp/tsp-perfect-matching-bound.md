@@ -6,7 +6,9 @@ Let $d$ be a symmetric cost with the triangle inequality, let $\tau$ be a closed
 
 Shortcut $\tau$ to a cycle through $O$ only; its edges split into two perfect matchings on $O$ by alternation, and the cheaper one costs at most half.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Symmetric TSP as a decision problem](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-dec.md)
 - [Perfect matching](../../../GraphTheory/matchings-and-flows/stable-marriage-problem/perfect-matching.md)
