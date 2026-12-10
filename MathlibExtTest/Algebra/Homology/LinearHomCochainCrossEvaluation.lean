@@ -17,7 +17,7 @@ public import MathlibExt.Algebra.Homology.LinearHomCochainHomologyComparisonModu
 public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
 public import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
 import Mathlib.Algebra.Homology.SingleHomology
-import Mathlib.Data.Rat.Basic
+import Mathlib.Algebra.Field.Rat
 import Mathlib.Tactic.NormNum
 
 /-!
