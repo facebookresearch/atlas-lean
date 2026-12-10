@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/LongDirectedCyclesErdosPosaOpenGardenProblem52200Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb1ae5cb0b0bc116a8d50018f95aea86fa2600bd1252bbf55f2bf403f96dbb3d", "rationale": "ATLAS-side docstring edit not in formal-math: the IsDirectedCycle docstring says that the length-zero case holds vacuously. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8445d87687749dafb8a6767413d0e5e2dae45084d7bb0ab1053a20c453b8610a"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/DescendingNaplesPaddedDyckWord.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26699da7579dc74c430d39cf32413968588c4efb60189ad9ff2fedafa8263dcb", "rationale": "Move the descending Naples padded Dyck word count from WantedExt/Combinatorics/Enumerative/KNaplesParkingWanted.lean, preserving its name, statement, and docstring. Prove it by padding the bounded walks from the existing descending Naples correspondence. Also: Expose the marked Dyck word equivalence, move the existing dyckStepHeight definition and docstring from KNaplesParkingWanted unchanged, and provide public rewrite lemmas for prefix and final heights. Also: Format the new public docstrings with mathematical titles and notation. Also: Move and prove Proposition 4 using the existing padding bijection and the characterization of interior returns. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

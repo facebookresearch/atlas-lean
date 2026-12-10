@@ -108,6 +108,19 @@ private theorem incidenceMatrix_pairing {V : Type*} [Fintype V]
   rw [dotProduct_comm (((incidenceMatrix tail head)ᵀ).mulVec h) q]
   exact (Matrix.dotProduct_transpose_mulVec _ _ _).symm
 
+/-- Arc form of the pipe law: on a fixed topology `tail head : E → V` with
+finite node and arc types `V`, `E` and decidable equality on both, if
+`IsPipeFlowEquations tail head r q d h` holds, then for every arc `e`,
+`(Bᵀ *ᵥ h) e = -(r e * q e * |q e|)`, where `B` is the incidence matrix. -/
+private theorem pipeFlowEquations_transpose_mulVec_apply {V : Type*} [Fintype V]
+    [DecidableEq V] {E : Type*} [Fintype E] [DecidableEq E]
+    {tail head : E → V} {r q : E → ℝ} {d h : V → ℝ}
+    (hp : IsPipeFlowEquations tail head r q d h) (e : E) :
+    ((incidenceMatrix tail head)ᵀ).mulVec h e = -(r e * q e * |q e|) := by
+  have h2 := congrFun hp.2 e
+  simp only [Pi.neg_apply] at h2
+  exact neg_eq_iff_eq_neg.mp h2
+
 /-- Head-drop form of the pipe law: on every arc, the
 tail head minus the head head value is `r e * q e * |q e|`. -/
 theorem pipeFlowEquations_head_drop {V : Type*} [Fintype V]
@@ -115,9 +128,7 @@ theorem pipeFlowEquations_head_drop {V : Type*} [Fintype V]
     {tail head : E → V} {r q : E → ℝ} {d h : V → ℝ}
     (hp : IsPipeFlowEquations tail head r q d h) (e : E) :
     h (tail e) - h (head e) = r e * q e * |q e| := by
-  obtain ⟨hBq, hBh⟩ := hp
-  have h2 := congrFun hBh e
-  simp only [Pi.neg_apply] at h2
+  have h2 := pipeFlowEquations_transpose_mulVec_apply hp e
   have hBT : (((incidenceMatrix tail head)ᵀ).mulVec h) e
       = h (head e) - h (tail e) := by
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, incidenceMatrix]
@@ -170,22 +181,18 @@ theorem pipeFlowEquations_reverse {V : Type*} [Fintype V]
     {tail head : E → V} {r q : E → ℝ} {d h : V → ℝ}
     (hp : IsPipeFlowEquations tail head r q d h) :
     IsPipeFlowEquations head tail r (-q) d h := by
-  obtain ⟨hBq, hBh⟩ := hp
   have hBneg : incidenceMatrix head tail = -(incidenceMatrix tail head) := by
     funext v e
     simp only [incidenceMatrix, Matrix.neg_apply]
     ring
   constructor
   · rw [hBneg, Matrix.neg_mulVec_neg]
-    exact hBq
+    exact hp.1
   · rw [hBneg, Matrix.transpose_neg, Matrix.neg_mulVec, neg_neg]
     funext e
-    have h2 := congrFun hBh e
-    simp only [Pi.neg_apply] at h2
+    rw [pipeFlowEquations_transpose_mulVec_apply hp e]
     simp only [Pi.neg_apply, abs_neg]
-    have hrw : r e * (-(q e)) * |q e| = -(r e * q e * |q e|) := by ring
-    rw [hrw]
-    linarith
+    ring
 
 /-! ## B. Passive refinement -/
 
@@ -261,25 +268,11 @@ theorem pipeFlowEquations_flow_unique {V : Type*} [Fintype V]
     (hp₁ : IsPipeFlowEquations tail head r q₁ d h₁)
     (hp₂ : IsPipeFlowEquations tail head r q₂ d h₂) :
     q₁ = q₂ := by
-  obtain ⟨hbal1, hhead1⟩ := hp₁
-  obtain ⟨hbal2, hhead2⟩ := hp₂
   have hB : (incidenceMatrix tail head).mulVec (q₁ - q₂) = 0 := by
-    rw [Matrix.mulVec_sub, hbal1, hbal2, sub_self]
+    rw [Matrix.mulVec_sub, hp₁.1, hp₂.1, sub_self]
   have hpair : (q₁ - q₂) ⬝ᵥ (((incidenceMatrix tail head)ᵀ).mulVec (h₁ - h₂)) = 0 := by
     rw [Matrix.dotProduct_transpose_mulVec, hB]
     simp [dotProduct]
-  have hhead1' : ∀ e, (((incidenceMatrix tail head)ᵀ).mulVec h₁) e
-      = -(r e * q₁ e * |q₁ e|) := by
-    intro e
-    have h := congrFun hhead1 e
-    simp only [Pi.neg_apply] at h
-    linarith
-  have hhead2' : ∀ e, (((incidenceMatrix tail head)ᵀ).mulVec h₂) e
-      = -(r e * q₂ e * |q₂ e|) := by
-    intro e
-    have h := congrFun hhead2 e
-    simp only [Pi.neg_apply] at h
-    linarith
   have hsum0 : ∑ e, (q₁ e - q₂ e) *
       ((((incidenceMatrix tail head)ᵀ).mulVec h₁) e -
        (((incidenceMatrix tail head)ᵀ).mulVec h₂) e) = 0 := by
@@ -294,7 +287,8 @@ theorem pipeFlowEquations_flow_unique {V : Type*} [Fintype V]
         = -((q₁ e - q₂ e) *
           ((r e * q₁ e * |q₁ e|) - (r e * q₂ e * |q₂ e|))) := by
       intro e
-      rw [hhead1' e, hhead2' e]
+      rw [pipeFlowEquations_transpose_mulVec_apply hp₁ e,
+        pipeFlowEquations_transpose_mulVec_apply hp₂ e]
       ring
     have hneg : (∑ e, (q₁ e - q₂ e) *
           ((((incidenceMatrix tail head)ᵀ).mulVec h₁) e -

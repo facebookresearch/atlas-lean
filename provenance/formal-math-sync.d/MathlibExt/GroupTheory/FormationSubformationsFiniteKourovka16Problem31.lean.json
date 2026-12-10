@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/FormationSubformationsFiniteKourovka16Problem31.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bd5c9744accc8e845bf190d2327381c4e948420a6173a9a305a2499c410b7694", "rationale": "Moved from WantedExt/GroupTheory/FormationSubformationsFiniteKourovka16Problem31Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: At a review request, add isFormation_iff_isFormation, which identifies IsFormation with the formation predicate of the Kourovka 13.51 module (now imported publicly), and mention it in the module documentation. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

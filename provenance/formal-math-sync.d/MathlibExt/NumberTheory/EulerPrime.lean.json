@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/EulerPrime.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "136e7cc7f440e2332960f3b610d27ab819e246d73a02de94ff4aa7fa0b292771", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "21856f96de81ceb5247d2d27ed72e17c803e8b3be7510e2abf3e363f63f0f0e9"}
-  ]
-}
