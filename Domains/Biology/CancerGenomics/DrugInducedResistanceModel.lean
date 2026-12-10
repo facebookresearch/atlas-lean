@@ -38,20 +38,20 @@ Cancer Informatics 3 (2019), 1–20, Appendix, Theorems 1–2 and Eqs. (A13)–(
 
 @[expose] public section
 
-namespace Domains.Biology.Bioinformatics.DrugInducedResistanceModel
+namespace Domains.Biology.CancerGenomics.DrugInducedResistanceModel
 
 open Domains.Biology.CancerGenomics.InducedDrugResistance Filter MeasureTheory Set Topology
 
-/-- At any real dose `v` and state `(S, R)`, adding the sensitive and resistant rates cancels
-both conversion terms, leaving `(1 - S - R) (S + p_r R) - d v S`. No sign condition is needed.
+/-- At any real dose $v$ and state $(S, R)$, adding the sensitive and resistant rates cancels
+both conversion terms, leaving $(1 - S - R)(S + p_r R) - d v S$. No sign condition is needed.
 Source: derived here by adding Eqs. (A1) and (A2) of Greene, Gevertz and Sontag (2019). -/
 theorem volume_rate (p : Params) (v S R : ℝ) :
     fieldS p v S R + fieldR p v S R = (1 - (S + R)) * (S + p.pr * R) - p.d * v * S := by
   unfold fieldS fieldR
   ring
 
-/-- For any real parameters and resistant fraction, if `S > 0`, the resistant growth rates
-at two distinct doses agree exactly when `α = 0` (pure selection).
+/-- For any real parameters and resistant fraction, if $S > 0$, the resistant growth rates
+at two distinct doses agree exactly when $\alpha = 0$ (pure selection).
 Source: derived here from the induction term in Greene, Gevertz and Sontag (2019), Eq. (A2). -/
 theorem resistant_rates_eq_iff_no_induction (p : Params) {v w S : ℝ} (R : ℝ)
     (hvw : v ≠ w) (hS : 0 < S) : fieldR p v S R = fieldR p w S R ↔ p.α = 0 := by
@@ -77,9 +77,10 @@ private theorem fieldR_intervalIntegrable {p : Params} {u S R : ℝ → ℝ} {M 
   exact hg.intervalIntegrable.add
     ((intervalIntegrable_const.add (hU.const_mul p.α)).mul_continuousOn hS)
 
-/-- For a solution with `ε > 0`, `α, d ≥ 0`, `p_r > 0`, a measurable dose bounded between
-zero and `M` on nonnegative time, and an initial state in the physical triangle, the increase
-`R(b) - R(a)` dominates `ε` times the integral of the sensitive fraction on every `0 ≤ a ≤ b`.
+/-- For a solution with $\varepsilon > 0$, $\alpha, d \ge 0$, $p_r > 0$, a measurable dose
+bounded between zero and $M$ on nonnegative time, and an initial state in the physical
+triangle, the increase $R(b) - R(a)$ dominates $\varepsilon$ times the integral of the
+sensitive fraction on every $0 \le a \le b$.
 Source: derived here on arbitrary intervals from the resistant-cell equation in Greene,
 Gevertz and Sontag (2019), Eq. (A2), and the invariant triangle of Appendix Theorem 1. -/
 theorem sensitiveExposure_le_resistantGain {p : Params} (hp : p.Admissible)
@@ -108,9 +109,9 @@ theorem sensitiveExposure_le_resistantGain {p : Params} (hp : p.Admissible)
       rw [(hx.2.2 b hb).2, (hx.2.2 a ha).2, add_sub_add_left_eq_sub,
         intervalIntegral.integral_interval_sub_left (hi b hb) (hi a ha)]
 
-/-- In a sensitive-resistant tumour solution with `ε > 0`, `α, d ≥ 0`, `p_r > 0`, measurable dose
-in `[0, M]` for nonnegative time, and initial state in the physical triangle, the resistant
-fraction is nondecreasing on `[0, ∞)`.
+/-- In a sensitive-resistant tumour solution with $\varepsilon > 0$, $\alpha, d \ge 0$,
+$p_r > 0$, measurable dose in $[0, M]$ for nonnegative time, and initial state in the
+physical triangle, the resistant fraction is nondecreasing on $[0, \infty)$.
 Source: Greene, Gevertz and Sontag (2019), Appendix, proof of Theorem 2. -/
 theorem resistant_monotoneOn {p : Params} (hp : p.Admissible) {M s₀ r₀ : ℝ} {u S R : ℝ → ℝ}
     (hu : IsDose M u) (h₀ : (s₀, r₀) ∈ triangle) (hx : IsSolution p u s₀ r₀ S R) :
@@ -122,9 +123,10 @@ theorem resistant_monotoneOn {p : Params} (hp : p.Admissible) {M s₀ r₀ : ℝ
   exact sub_nonneg.mp ((mul_nonneg hp.1.le hi).trans
     (sensitiveExposure_le_resistantGain hp hu h₀ hx ha hab))
 
-/-- For `ε > 0`, `α, d ≥ 0`, `p_r > 0`, a measurable dose in `[0, M]` on nonnegative time,
-initial fractions in the physical triangle, and any solution, the improper integral of `S`
-from zero to infinity converges to a real number at most `(1 - R₀) / ε`.
+/-- For $\varepsilon > 0$, $\alpha, d \ge 0$, $p_r > 0$, a measurable dose in $[0, M]$ on
+nonnegative time, initial fractions in the physical triangle, and any solution, the
+improper integral of $S$ from zero to infinity converges to a real number at most
+$(1 - R_0) / \varepsilon$.
 Source: both convergence and the bound are derived here from the resistant-cell equation,
 Eq. (A2) of Greene, Gevertz and Sontag (2019), and the invariant triangle of Appendix Theorem 1. -/
 theorem exists_limit_sensitiveExposure {p : Params} (hp : p.Admissible)
@@ -152,10 +154,10 @@ theorem exists_limit_sensitiveExposure {p : Params} (hp : p.Admissible)
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   simp only [F, max_eq_right ht]
 
-/-- The first six volume observations for a purely sensitive initial tumour of size `s`:
-`V(0)`, `V′₀(0)`, `V′₁(0)`, `V″₀(0)`, `V″₁(0)`, `V″₂(0)`, where the subscripts are constant
-doses and derivatives are taken from the right. Defined for arbitrary real parameter values
-and `s`, using `observations` with its chosen-solution convention.
+/-- The first six volume observations for a purely sensitive initial tumour of size $s$:
+$V(0)$, $V'_0(0)$, $V'_1(0)$, $V''_0(0)$, $V''_1(0)$, $V''_2(0)$, where the subscripts are
+constant doses and derivatives are taken from the right. Defined for arbitrary real parameter
+values and $s$, using `observations` with its chosen-solution convention.
 Source: restriction of the designed observation vector of Greene, Gevertz and Sontag (2019),
 Eq. (A13), to the six constant-dose observations through derivative order two. -/
 noncomputable def constantDoseObservations (p : Params) (s : ℝ) (i : Fin 6) : ℝ :=
@@ -174,9 +176,9 @@ private theorem constantDose_contrasts {p : Params} (hp : p.Admissible) {s : ℝ
   refine ⟨rfl, ?_, rfl, ?_, ?_⟩ <;> norm_num [Matrix.cons_val, Fin.castLE] <;> ring
 
 /-- The first six observations identify the initial sensitive fraction and all four model
-parameters. Both parameter sets have `ε > 0`, `α, d ≥ 0`, `p_r > 0`; the first also has `d > 0`
-and `p_r < 1`. Both tumours start purely sensitive, with initial fractions in `(0, 1)`.
-If their constant-dose observations agree, the parameters and initial fractions agree.
+parameters. Both parameter sets have $\varepsilon > 0$, $\alpha, d \ge 0$, $p_r > 0$; the first
+also has $d > 0$ and $p_r < 1$. Both tumours start purely sensitive, with initial fractions in
+$(0, 1)$. If their constant-dose observations agree, the parameters and initial fractions agree.
 Source: derived here from the volume derivatives of Greene, Gevertz and Sontag (2019),
 Eq. (A13). Their experiment also records two third derivatives; neither is assumed here. -/
 theorem identifiable_from_constant_doses {p q : Params} (hp : p.Admissible) (hq : q.Admissible)
@@ -205,4 +207,4 @@ theorem identifiable_from_constant_doses {p q : Params} (hp : p.Admissible) (hq 
     exact sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_left hp.1.ne')
   exact ⟨Params.ext ee ea ed er, rfl⟩
 
-end Domains.Biology.Bioinformatics.DrugInducedResistanceModel
+end Domains.Biology.CancerGenomics.DrugInducedResistanceModel
