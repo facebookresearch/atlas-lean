@@ -9,7 +9,7 @@ use, and each node's topic in `scripts/taxonomy.json`.
 `build the Mathlib layer` job uploads them as the `mathlib-graph` artifact, with
 this page as `SCHEMA.md`, except the two dumps: the v2 dump is that job's
 `v2-mathlib-dump` artifact, and the Mathlib dump is not kept as an artifact.
-They are build outputs, never committed. [Mathlib pages](graph/mathlib-pages.md)
+They are build outputs, never committed. [Mathlib pages](mathlib-pages.md)
 describes the pages built from the layer.
 
 ## Nodes
@@ -167,11 +167,11 @@ The workflow's `build the Mathlib layer` job builds the layer beside
 `build the wiki`, from the same builds and v2 extraction. A failure fails that
 job alone; the website does not read the layer. The edges of the website's own
 Mathlib-credited pages come from the `build the wiki` job's registry
-([Mathlib-credited pages](graph/maintaining.md#mathlib-credited-pages)), not
+([Mathlib-credited pages](maintaining.md#mathlib-credited-pages)), not
 from this layer. Runs other than pull requests cache the Mathlib dump and its
 graph, which depend only on the pins and the scripts, in a `mathlib-graph-*`
 cache. After the build and the v2 extraction ([Local environment and
-tests](infra/website.md#local-environment-and-tests)):
+tests](../infra/website.md#local-environment-and-tests)):
 
 ```sh
 python scripts/website/extract_mathlib_graph.py dump mathlib-graph/mathlib-dump.jsonl.gz
