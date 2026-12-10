@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/PairwiseCoprimeFreeSetsErdosProblem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b56e5366d3c0711f2d5e363f7f6f5a70afadadfb998c5e80bb3a28acc442baa6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cf0eeca6457cabe2b874808407e14b4594f241a27405fa6395f02baa7ef10006"}
+    {"path": "WantedExt/NumberTheory/PairwiseCoprimeFreeSetsErdosProblem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42984db0aed428fac021e7fc0ed8c886750a97bd571ea86763777ca004d749d0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `firstPrimesMultiplesLargest_refuted` to MathlibExt/NumberTheory/PairwiseCoprimeFreeSetsErdosProblem56.lean and re-export it here.", "upstream_sha256": "cf0eeca6457cabe2b874808407e14b4594f241a27405fa6395f02baa7ef10006"}
   ]
 }

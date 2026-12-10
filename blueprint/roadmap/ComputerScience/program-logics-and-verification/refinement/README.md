@@ -19,5 +19,7 @@
 - [Machine Behavior image](machine-behavior-image.md)
 - [Stutter LTS](stutter-lts.md)
 - [Machine Behavior iff omega Execution](machine-behavior-iff-omega-execution.md)
+- [Abstraction refinement and property-directed reachability](abstraction-refinement-and-pdr/README.md)
+- [Typestate and protocol-conformance verification](typestate-and-protocol-conformance/README.md)
 - [Requirements engineering](requirements-engineering/README.md)
 - [Software evolution and measurement](software-evolution-and-measurement/README.md)
