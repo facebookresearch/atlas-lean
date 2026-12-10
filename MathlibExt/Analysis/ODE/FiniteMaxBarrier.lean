@@ -45,10 +45,10 @@ namespace MathlibExt.Analysis.ODE
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
-/-- **Right slopes of a finite maximum.** Let `ι` be a nonempty finite type and let each
-`g i : ℝ → ℝ` have the derivative `d i` at `x`. If `d i < r` for every `i` with
-`g i x = max_j g j x`, then for `z > x` close to `x` the slope of `s ↦ max_j g j s` between `x` and
-`z` is below `r`.
+/-- **Right slopes of a finite maximum.** Let $\iota$ be a nonempty finite type and let each
+$g_i : \mathbb{R} \to \mathbb{R}$ have the derivative $d_i$ at $x$. If $d_i < r$ for every $i$ with
+$g_i(x) = \max_j g_j(x)$, then for $z > x$ close to $x$ the slope of $s \mapsto \max_j g_j(s)$
+between $x$ and $z$ is below $r$.
 
 Source: derived here. -/
 theorem eventually_slope_sup'_lt {g : ι → ℝ → ℝ} {d : ι → ℝ} {x r : ℝ}
@@ -85,11 +85,12 @@ theorem eventually_slope_sup'_lt {g : ι → ℝ → ℝ} {d : ι → ℝ} {x r 
     (Finset.sup'_lt_iff _).2 fun j _ => hz j
   linarith
 
-/-- **Exponential barrier for a finite maximum.** Let `ι` be a nonempty finite type, let each
-`g i : ℝ → ℝ` have the derivative `g' i x` at every `x ≥ a`, and let `κ > 0`, `ε > 0`, `C ≥ 0`
-with `max_j g j a ≤ L + ε + C`. If `g' i x ≤ -κ (g i x - L)` whenever `x ≥ a` and
-`g i x = max_j g j x` lies in `[L + ε, L + ε + C]`, then
-`max_j g j x ≤ L + ε + C e^{-κ (x - a)}` for every `x ≥ a`.
+/-- **Exponential barrier for a finite maximum.** Let $\iota$ be a nonempty finite type, let each
+$g_i : \mathbb{R} \to \mathbb{R}$ have the derivative $g'_i(x)$ at every $x \ge a$, and let
+$\kappa > 0$, $\varepsilon > 0$, $C \ge 0$ with $\max_j g_j(a) \le L + \varepsilon + C$. If
+$g'_i(x) \le -\kappa (g_i(x) - L)$ whenever $x \ge a$ and $g_i(x) = \max_j g_j(x)$ lies in
+$[L + \varepsilon, L + \varepsilon + C]$, then
+$\max_j g_j(x) \le L + \varepsilon + C e^{-\kappa (x - a)}$ for every $x \ge a$.
 
 Source: derived here. -/
 theorem sup'_le_barrier {g g' : ι → ℝ → ℝ} {a L κ ε C : ℝ} (hκ : 0 < κ) (hε : 0 < ε)

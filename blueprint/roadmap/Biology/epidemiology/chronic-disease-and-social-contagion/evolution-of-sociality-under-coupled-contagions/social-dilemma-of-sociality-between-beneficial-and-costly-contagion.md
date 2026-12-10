@@ -8,13 +8,13 @@ and $c$ is the relative transmissibility of the bad contagion. In a monomorphic 
 
 **Social optimum.** The monomorphic utility is maximized at $R^{(g)}_{\mathrm{opt}} = \max\!\left(\tfrac1c,\ \tfrac{1}{1-\alpha}\right)$.
 
-**Dimorphic competition.** With a mutant strategy at frequency $f$ and contacts mixing in proportion to contact rates, the combined good contagion has
+**Dimorphic competition.** With a mutant strategy at frequency $f \in (0,1)$, positive reproduction numbers $R^{(g)}_m, R^{(g)}_r$ and contacts mixing in proportion to contact rates, the combined good contagion has
 
 $$R^{(g)}_{\mathrm{net}} = \frac{f (R^{(g)}_m)^2 + (1-f)(R^{(g)}_r)^2}{f R^{(g)}_m + (1-f) R^{(g)}_r},$$
 
 with a globally stable disease-free state if $R^{(g)}_{\mathrm{net}} < 1$ and a unique globally attracting endemic state if $R^{(g)}_{\mathrm{net}} > 1$; likewise for the bad contagion with $c R^{(g)}_{\mathrm{net}}$. Strategy frequencies follow the replicator equation $\dot f = f(1-f)[U_m(f) - U_r(f)]$.
 
-**Proposition.** If $R^{(g)}_r, R^{(g)}_m \ge 1$, $R^{(g)}_r \ne R^{(g)}_m$ and one of them exceeds $1$, then for every $c > 0$ the log-utility difference $\log U_m(f) - \log U_r(f)$ is strictly decreasing in $f$. Hence exactly one of the following holds: the mutant takes over (it is fitter at both $f = 0$ and $f = 1$), the resident takes over (it is fitter at both ends), or the mutant is fitter when rare and less fit when common, and the two strategies coexist at a unique globally stable interior frequency. Bistability cannot occur.
+**Proposition.** If $R^{(g)}_r, R^{(g)}_m \ge 1$, $R^{(g)}_r \ne R^{(g)}_m$ and one of them exceeds $1$, then for every $c > 0$ the log-utility difference $\log U_m(f) - \log U_r(f)$ is strictly decreasing in $f \in (0,1)$. Hence exactly one of the following holds: the mutant is fitter at every $f \in (0,1)$ and takes over ($f = 1$ is globally stable on $(0,1)$); the resident is fitter at every $f \in (0,1)$ and takes over ($f = 0$ is globally stable on $(0,1)$); or there is $f^* \in (0,1)$ such that the mutant is fitter on $(0, f^*)$, the two utilities are equal at $f^*$ and the resident is fitter on $(f^*, 1)$, and the two strategies coexist at $f^*$, which is globally stable on $(0,1)$. Bistability cannot occur.
 
 **Evolutionarily stable sociality.** Under adaptive dynamics the unique singular strategy gives the ESS
 
@@ -22,9 +22,9 @@ $$R^{(g)}_{\mathrm{ESS}} = \max\!\left(1,\ \frac{1}{c} + \frac{\alpha}{1-\alpha}
 
 and $R^{(g)}_{\mathrm{ESS}} > R^{(g)}_{\mathrm{opt}}$ when $c < 1$, $R^{(g)}_{\mathrm{ESS}} = R^{(g)}_{\mathrm{opt}}$ when $c = 1$, and $R^{(g)}_{\mathrm{ESS}} < R^{(g)}_{\mathrm{opt}}$ when $c > 1$. The ordering holds for a broader class of utilities with a unique social optimum.
 
-## Expansion
+## Remarks
 
-For a rare mutant the resident sits at the monomorphic equilibrium and the mutant's prevalences are explicit, for example $\hat S^{(b)}_m = R^{(g)}_r / [R^{(g)}_m (cR^{(g)}_r - 1) + R^{(g)}_r]$ when $R^{(g)}_r > 1/c$. Differentiating the mutant log-utility at $R^{(g)}_m = R^{(g)}_r$ gives a local selection gradient that is positive below $1/c$ and decreasing above it, so it has a single zero, which is the ESS when it is at least $1$. The dilemma arises because a mutant's contact rate changes its own exposure but its effect on population prevalence is diluted. When the good contagion spreads more easily ($c < 1$), selection overshoots the optimum and sustains the bad contagion even where the optimum would eliminate it. When the bad contagion spreads more easily ($c > 1$), selection undershoots. The two coincide only in the structurally unstable case $c = 1$.
+The source's claims beyond the statement above. Cooney et al. (2022), Proposition 1, state the cases by the comparisons at the endpoints: "$U_m(0) > U_r(0)$ and $U_m(1) > U_r(1)$: $f = 1$ is globally stable and the mutant will fix in the population." "$U_m(0) < U_r(0)$ and $U_m(1) < U_r(1)$: $f = 0$ is globally stable and the resident will fix in the population." "$U_m(0) > U_r(0)$ and $U_m(1) < U_r(1)$: There exists a unique interior equilibrium $\hat f \in (0,1)$ that is globally stable, and mutant and resident will coexist in the long-time population."
 
 ## Sources
 

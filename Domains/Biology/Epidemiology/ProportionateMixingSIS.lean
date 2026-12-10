@@ -98,13 +98,13 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def contactWeight (q R : ι → ℝ) (j : ι) : ℝ :=
   q j * R j / ∑ k, q k * R k
 
-/-- **Net reproduction number under proportionate mixing.** For weights `q` and reproduction
-numbers `R` of the groups, `R_net = ∑_i q_i R_i² / ∑_i q_i R_i`, with `x / 0 = 0`.
+/-- **Net reproduction number under proportionate mixing.** For weights $q$ and reproduction
+numbers $R$ of the groups, $R_{\mathrm{net}} = \sum_i q_i R_i^2 / \sum_i q_i R_i$, with $x / 0 = 0$.
 
 Source: introduced here, for the net reproduction number of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
 costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eq. (10), which is stated there for
-two groups with fractions `f` and `1 - f`. -/
+two groups with fractions $f$ and $1 - f$. -/
 noncomputable def netReproductionNumber (q R : ι → ℝ) : ℝ :=
   (∑ i, q i * R i ^ 2) / ∑ i, q i * R i
 
@@ -116,15 +116,15 @@ noncomputable def forceOfInfection (q R I : ι → ℝ) : ℝ :=
 noncomputable def field (γ : ℝ) (q R I : ι → ℝ) : ι → ℝ :=
   fun i => γ * (R i * forceOfInfection q R I * (1 - I i) - I i)
 
-/-- **SIS dynamics under proportionate mixing.** For a recovery rate `γ`, weights `q` and
-reproduction numbers `R` of the groups, `I : ℝ → ι → ℝ` solves
-`I_i' = γ (R_i Λ (1 - I_i) - I_i)` with `Λ = ∑_j w_j I_j` and `w_j = q_j R_j / ∑_k q_k R_k`
-(`x / 0 = 0`), with a derivative at every `t ≥ 0`.
+/-- **SIS dynamics under proportionate mixing.** For a recovery rate $\gamma$, weights $q$ and
+reproduction numbers $R$ of the groups, `I : ℝ → ι → ℝ` solves
+$I_i' = \gamma (R_i \Lambda (1 - I_i) - I_i)$ with $\Lambda = \sum_j w_j I_j$ and
+$w_j = q_j R_j / \sum_k q_k R_k$ ($x / 0 = 0$), with a derivative at every $t \ge 0$.
 
 Source: introduced here, for the two-strategy contagion dynamics of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
 costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, Eqs. (9a)–(9b), which are stated
-there for two groups with fractions `f` and `1 - f`. -/
+there for two groups with fractions $f$ and $1 - f$. -/
 def IsSolution (γ : ℝ) (q R : ι → ℝ) (I : ℝ → ι → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt I (field γ q R (I t)) t
 
@@ -133,9 +133,10 @@ def IsSolution (γ : ℝ) (q R : ι → ℝ) (I : ℝ → ι → ℝ) : Prop :=
 noncomputable def endemicForce (q R : ι → ℝ) : ℝ :=
   sSup {Λ ∈ Icc (0 : ℝ) 1 | 1 ≤ ∑ j, contactWeight q R j * R j / (1 + R j * Λ)}
 
-/-- **Endemic prevalences under proportionate mixing.** `I*_i = R_i Λ / (1 + R_i Λ)` (`x / 0 = 0`),
-where `Λ` is the supremum of the numbers in `[0, 1]` with `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`, for
-`w_j = q_j R_j / ∑_k q_k R_k`, and `Λ = 0` if there is none.
+/-- **Endemic prevalences under proportionate mixing.** $I^*_i = R_i \Lambda / (1 + R_i \Lambda)$
+($x / 0 = 0$), where $\Lambda$ is the supremum of the numbers in $[0, 1]$ with
+$\sum_j w_j R_j / (1 + R_j \Lambda) \ge 1$, for $w_j = q_j R_j / \sum_k q_k R_k$, and $\Lambda = 0$
+if there is none.
 
 Source: introduced here, for the endemic equilibrium of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -366,8 +367,8 @@ theorem field_endemicPrevalence [Nonempty ι] (hq : ∀ i, 0 < q i) (hR : ∀ i,
 
 /-- **Equilibria under proportionate mixing.** For a positive recovery rate, positive weights and
 positive reproduction numbers, every equilibrium of the SIS dynamics under proportionate mixing in
-`[0, 1]^ι` is the disease-free state `0` or the endemic prevalences
-`I*_i = R_i Λ / (1 + R_i Λ)`.
+$[0, 1]^\iota$ is the disease-free state $0$ or the endemic prevalences
+$I^*_i = R_i \Lambda / (1 + R_i \Lambda)$.
 
 Source's version: Hethcote and Yorke allow each group its own duration of infection; Cooney et al.
 state this for two groups.
@@ -489,9 +490,11 @@ private theorem continuousAt_netReproductionNumber [Nonempty ι] {R : ι → ℝ
   · exact continuousAt_sum' fun k => (continuous_apply k).continuousAt.mul continuousAt_const
   · exact continuousAt_sum' fun k => (continuous_apply k).continuousAt.mul continuousAt_const
 
-/-- **Continuity of the endemic force of infection.** For positive reproduction numbers, the
-endemic force of infection depends continuously on the weights of the groups, on the set where
-they are all positive, across the threshold `R_net = 1` too.
+/-- **Continuity of the endemic force of infection.** For positive reproduction numbers, the endemic
+force of infection $\Lambda$, the supremum of the $\Lambda \in [0, 1]$ with
+$\sum_j w_j R_j / (1 + R_j \Lambda) \ge 1$ for $w_j = q_j R_j / \sum_k q_k R_k$, and $0$ if there is
+none, depends continuously on the weights $q$ of the groups, on the set where they are all positive,
+across the threshold $R_{\mathrm{net}} = 1$ too.
 
 Source: derived here, for the endemic equilibria of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -625,12 +628,13 @@ section DieOut
 
 variable [Nonempty ι] {γ : ℝ} {q R : ι → ℝ} {I : ℝ → ι → ℝ}
 
-/-- **Die-out under proportionate mixing.** For a recovery rate `γ > 0` and positive weights and
-reproduction numbers, if the net reproduction number `R_net` is below `1`, every solution starting
-in `[0, 1]^ι` decays exponentially: for every group `i` and `t ≥ 0`,
-`0 ≤ I_i(t) ≤ (I_i(0) + R_i Λ(0) / R_net) e^{-γ (1 - R_net) t}`, where `Λ(0) = ∑_j w_j I_j(0)`.
+/-- **Die-out under proportionate mixing.** For a recovery rate $\gamma > 0$ and positive weights
+and reproduction numbers, if the net reproduction number $R_{\mathrm{net}}$ is below $1$, every
+solution starting in $[0, 1]^\iota$ decays exponentially: for every group $i$ and $t \ge 0$,
+$0 \le I_i(t) \le (I_i(0) + R_i \Lambda(0) / R_{\mathrm{net}})
+e^{-\gamma (1 - R_{\mathrm{net}}) t}$, where $\Lambda(0) = \sum_j w_j I_j(0)$.
 
-Source's version: Hethcote and Yorke state the convergence to `0`, with no rate, and allow each
+Source's version: Hethcote and Yorke state the convergence to $0$, with no rate, and allow each
 group its own duration of infection; Cooney et al. state it for two groups. The exponential bound
 is derived here.
 
@@ -892,9 +896,9 @@ private theorem lower_rate {γ Rj Λs Ej Λ Ij r Rmin m₀ : ℝ} (hγ : 0 < γ)
   linarith [h4]
 
 /-- **Convergence to the endemic equilibrium under proportionate mixing.** For a recovery rate
-`γ > 0` and positive weights and reproduction numbers, if the net reproduction number `R_net`
-exceeds `1`, every solution starting in `[0, 1]^ι` other than the disease-free state converges to
-the endemic prevalences.
+$\gamma > 0$ and positive weights and reproduction numbers, if the net reproduction number
+$R_{\mathrm{net}}$ exceeds $1$, every solution starting in $[0, 1]^\iota$ other than the
+disease-free state converges to the endemic prevalences.
 
 Source's version: Hethcote and Yorke allow each group its own duration of infection; Cooney et al.
 state this for two groups.
