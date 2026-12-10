@@ -35,8 +35,11 @@ namespace InformationTheory.KernelChannel
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- **Mixture of input laws.** For $0\le t\le1$, assign weights $1-t$ and $t$ to the two
-input distributions. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*,
-§5.4, the convex family in Theorem 5.9. -/
+input distributions.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, the convex family in Theorem 5.9. -/
 noncomputable def mix (P Q : ProbabilityMeasure X) (t : ℝ) (h₀ : 0 ≤ t) (h₁ : t ≤ 1) :
     ProbabilityMeasure X :=
   ⟨ENNReal.ofReal (1 - t) • (P : Measure X) + ENNReal.ofReal t • (Q : Measure X), by
@@ -63,7 +66,11 @@ private noncomputable def joint (P : ProbabilityMeasure X) : ProbabilityMeasure 
 
 /-- **Input–output mutual information.** For a channel $W$ and input law $P$, its mutual
 information in nats is the divergence of the joint law from the product of $P$ and its induced
-output law. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §5.4, (5.6). -/
+output law.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, (5.6). -/
 noncomputable def mutualInfoNats (P : ProbabilityMeasure X) : ℝ≥0∞ :=
   klDiv ((P : Measure X) ⊗ₘ W) ((P : Measure X).prod (W ∘ₘ (P : Measure X)))
 
@@ -187,8 +194,11 @@ namespace InformationTheory.KernelChannel
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] (W : Kernel X Y)
 
 /-- **Expected row divergence.** Average the divergence in nats from the channel row $W_x$
-to the output reference law $R$ against the input law $P$. See Polyanskiy and Wu,
-*Information Theory: From Coding to Learning*, §5.4, (5.7). -/
+to the output reference law $R$ against the input law $P$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, (5.7). -/
 noncomputable abbrev expectedRowKL (P : ProbabilityMeasure X) (R : ProbabilityMeasure Y) : ℝ≥0∞ :=
   ∫⁻ x, klDiv (W x) (R : Measure Y) ∂(P : Measure X)
 
@@ -221,10 +231,13 @@ private theorem iInf_expectedRowKL_eq_mutualInfoNats (P : ProbabilityMeasure X) 
 
 /-- **The actual output minimizes expected row divergence.** For an input distribution $P$ and
 channel $W$, the expected divergence from a row to the induced output law $WP$ equals
-$I(P,W)$ in nats. No other output reference law gives a smaller value. In the standard Borel
-setting this realizes the inner minimum in Polyanskiy and Wu, *Information Theory: From Coding
-to Learning*, §5.4, Theorem 5.9, (5.8). This version also applies when the input alphabet is
-countable or the output sigma algebra is countably generated, with standard Borel input. -/
+$I(P,W)$ in nats. No other output reference law gives a smaller value.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, Theorem 5.9, (5.8), for the inner minimum on standard Borel
+spaces. The result also covers countable input or countably generated output with standard
+Borel input. -/
 theorem expectedRowKL_min_at_output (P : ProbabilityMeasure X) :
     let YP : ProbabilityMeasure Y := ⟨W ∘ₘ (P : Measure X), inferInstance⟩
     expectedRowKL W P YP = mutualInfoNats W P ∧
@@ -564,8 +577,11 @@ alphabets and a nonempty convex class of admissible input laws. If its capacity 
 supremum of the input–output mutual information in nats, is finite, exactly one output law
 $R_*$ has worst admissible expected row divergence $C$. Maximizing the minimum expected
 divergence over inputs and minimizing its supremum over output laws both give $C$, even if no
-input attains capacity. See Polyanskiy and Wu, *Information Theory: From Coding to Learning*,
-§5.4, Theorem 5.9, equations (5.6)–(5.9). -/
+input attains capacity.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, Theorem 5.9, equations (5.6)–(5.9). -/
 theorem capacity_information_radius (S : Set (ProbabilityMeasure X)) (hS : S.Nonempty)
     (hconv : ∀ P ∈ S, ∀ Q ∈ S, ∀ t (h₀ : 0 ≤ t) (h₁ : t ≤ 1), mix P Q t h₀ h₁ ∈ S)
     (hfin : (⨆ P ∈ S, mutualInfoNats W P) < ⊤) :
@@ -633,8 +649,11 @@ theorem capacity_information_radius (S : Set (ProbabilityMeasure X)) (hS : S.Non
 /-- **Unrestricted channel capacity as a row radius.** For a channel between standard Borel
 alphabets with at least one input, if the unconstrained capacity is finite, it is the minimum,
 over output reference laws $R$, of the worst row divergence $\sup_x D(W_x\Vert R)$ in nats.
-There is exactly one minimizing law. See Polyanskiy and Wu, *Information Theory: From Coding
-to Learning*, §5.4, Theorem 5.9, equation (5.10). -/
+There is exactly one minimizing law.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, §5.4, Theorem 5.9, equation (5.10). -/
 theorem capacity_eq_row_radius [Nonempty X] (hfin : (⨆ P, mutualInfoNats W P) < ⊤) :
     let C := ⨆ P, mutualInfoNats W P
     (∃! R : ProbabilityMeasure Y, (⨆ x, klDiv (W x) R) = C) ∧
