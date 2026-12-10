@@ -46,18 +46,21 @@ def tripleRepresentationSumLinear : Prop :=
   ∃ (A : Set ℕ) (c : ℝ), 0 < c ∧ ∃ C : ℝ, ∀ N : ℕ,
     |(∑ n ∈ Finset.range (N + 1), (tripleRepresentations A n : ℝ)) - c * N| ≤ C
 
-/--
-Resolved false: Vaughan proved that `∑_{n ≤ N} 1_A ∗ 1_A ∗ 1_A (n) = c N + o(N^{1/4} (log
-N)^{-1/2})` is impossible (his result covers every `h`-fold convolution), so the error cannot be
-`O(1)`; erdosproblems.com/764 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems,
-Problem #764, https://www.erdosproblems.com/764 (status DISPROVED); resolution: R. C. Vaughan, On
-the addition of sequences of integers, J. Number Theory 4 (1972), 1-16; M. Tang, On a generalization
-of a theorem of Erdős and Fuchs, Discrete Math. 309 (2009), 6288-6293, erdosproblems.com/764:
-Vaughan showed that ∑_{n ≤ N} 1_A ∗ 1_A ∗ 1_A(n) = cN + o(N^{1/4} (log N)^{-1/2}) is impossible, his
-result covering every h-fold convolution; arXiv:1209.3233, Section 1: Tang proved that for k ≥ 2,
-∑_{m ≤ n} r_{k,A}(m) = Cn + o(n^{1/4}) cannot hold for all large n, where r_{k,A}(n) counts the
-ordered k-tuples of elements of A with sum n, https://www.erdosproblems.com/764.
--/
+/-- **Three-fold Erdős–Fuchs theorem.**
+
+It is not the case that there are a set $A$ of natural numbers and reals $c > 0$ and $C$ with
+$\bigl|\sum_{n=0}^{N} r_3(n) - cN\bigr| \le C$ for every $N$, where $r_3(n)$ is the number of
+ordered triples of elements of $A$ with sum $n$.
+
+This refutes [Erdős Problem 764 (three-fold Erdős–Fuchs
+question)](triple-representation-sum-linear.md), the statement recorded as a proposition; per Erdős
+Problems #764 (as read on 28 November 2026), the answer is no, proved in a strong form by Vaughan
+(1972), who showed that $\sum_{n \le N} r_3(n) = cN + o\bigl(N^{1/4}/(\log N)^{1/2}\bigr)$ is
+impossible.
+
+Source: T. F. Bloom, Erdős Problems, Problem #764, https://www.erdosproblems.com/764.
+
+Source: R. C. Vaughan, On the addition of sequences of integers, J. Number Theory 4 (1972), 1–16. -/
 public theorem_wanted tripleRepresentationSumLinear_refuted : ¬ tripleRepresentationSumLinear
 
 end MathlibExt.NumberTheory.TripleRepresentationSumErdosProblem764Wanted
