@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Fin.Tuple.Take
 public import MathlibExt.GameTheory.Regret
 public import MathlibExt.GameTheory.InteractiveEpistemology.BayesRationality
 public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
@@ -17,9 +18,8 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
 
 **What the decider knows.** Before round $t$ the decider sees the earlier loss rows but not
 row $t$. Balance is a condition on the adversary's law on entire binary loss arrays: on each
-positive-probability past the conditional expected loss is the same for every action. The
-decider's weights are constant on that history cell. Therefore its expected loss on the cell
-is the common action loss, regardless of the weights. The best fixed action in hindsight,
+positive-probability past the conditional expected loss is the same for every action. Under a
+balanced law, every causal policy has the same expected regret. The best fixed action in hindsight,
 by contrast, is chosen separately on each complete array.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
@@ -34,19 +34,12 @@ open Finset Convexity InteractiveEpistemology
 
 variable {K : Type*} {T : ℕ}
 
-/-- **Observed loss history.** Before zero-indexed round $t$, the history of a binary loss array
-consists of its first $t$ rows, including the losses of all actions.
+/-- **Causal action probabilities.** At each round, a policy assigns a finitely supported
+probability distribution on the actions to each history of earlier binary loss rows.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.2, p. 324. -/
-def past (t : Fin T) (x : Fin T → K → Bool) : Fin t.val → K → Bool :=
-  fun s => x (s.castLE t.isLt.le)
-
-/-- **A causal policy.** At round $t$ the decider assigns a probability vector to each possible
-history of the first $t$ binary loss rows. The probabilities are the decider's action marginals.
-
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.5.2, p. 324. -/
+authors' version of December 13, 2016, §18.5.2, p. 324, for finitely many actions. The definition
+here also allows an arbitrary action type. -/
 abbrev Policy (K : Type*) (T : ℕ) := (t : Fin T) → (Fin t.val → K → Bool) → StdSimplex ℝ K
 
 /-- **Binary losses.** The real loss of action $i$ in round $t$ is one when its entry is true
@@ -64,7 +57,8 @@ minus the least cumulative loss among the fixed actions is its external regret o
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.5.2, p. 324. -/
 noncomputable def policyRegret [Nonempty K] (π : Policy K T) (x : Fin T → K → Bool) : ℝ :=
-  externalRegret (fun t => (π t (past t x)).weights) (loss x)
+  externalRegret (fun t => (π t (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le x)).weights)
+    (loss x)
 
 variable [DecidableEq K] {μ : PMF (Fin T → K → Bool)}
 
@@ -75,21 +69,27 @@ imposed at null histories, and independence of rounds or coordinates is not assu
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.5.2, p. 324. -/
 def IsBalanced (μ : PMF (Fin T → K → Bool)) : Prop :=
-  ∀ t x, 0 < ∑ y ∈ cellFinset (Setoid.ker (past t)) x, (μ y).toReal → ∀ i j : K,
-    condExpCell (fun y => (μ y).toReal) (Setoid.ker (past t)) (fun y => loss y t i) x =
-      condExpCell (fun y => (μ y).toReal) (Setoid.ker (past t)) (fun y => loss y t j) x
+  ∀ (t : Fin T) x,
+    0 < ∑ y ∈ cellFinset (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) x,
+      (μ y).toReal → ∀ i j : K,
+      condExpCell (fun y => (μ y).toReal)
+        (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) (fun y => loss y t i) x =
+      condExpCell (fun y => (μ y).toReal)
+        (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) (fun y => loss y t j) x
 
 /-- **Removing the history normalization.** A balanced law gives equal unnormalized
-probability-weighted losses to every pair of actions on each history cell. This includes null
-cells, on which both sums vanish.
+probability-weighted losses to every pair of actions on each history cell. The equality also holds
+for histories of probability zero.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.5.2, p. 324, for conditional balance;
 the unnormalized identity, including null histories, is proved here. -/
 theorem IsBalanced.sum_cell_loss (hb : IsBalanced μ) (t : Fin T) (x : Fin T → K → Bool) (i j : K) :
-    ∑ y ∈ cellFinset (Setoid.ker (past t)) x, (μ y).toReal * loss y t i =
-      ∑ y ∈ cellFinset (Setoid.ker (past t)) x, (μ y).toReal * loss y t j := by
-  let C := cellFinset (Setoid.ker (past t)) x
+    ∑ y ∈ cellFinset (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) x,
+      (μ y).toReal * loss y t i =
+      ∑ y ∈ cellFinset (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) x,
+        (μ y).toReal * loss y t j := by
+  let C := cellFinset (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) x
   have hn : 0 ≤ ∑ y ∈ C, (μ y).toReal := sum_nonneg fun _ _ => ENNReal.toReal_nonneg
   rcases hn.lt_or_eq with hp | hz
   · exact (div_left_inj₀ hp.ne').mp (hb t x hp i j)
@@ -98,18 +98,22 @@ theorem IsBalanced.sum_cell_loss (hb : IsBalanced μ) (t : Fin T) (x : Fin T →
     exact sum_congr rfl fun y hy => by simp [h0 y hy]
 
 private theorem round_loss_eq_fixed (hb : IsBalanced μ) (π : Policy K T) (t : Fin T) (i : K) :
-    ∑ x, (μ x).toReal * ∑ j, (π t (past t x)).weights j * loss x t j =
+    ∑ x, (μ x).toReal *
+        ∑ j, (π t (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le x)).weights j * loss x t j =
       ∑ x, (μ x).toReal * loss x t i := by
   rw [← sub_eq_zero, ← sum_sub_distrib]
-  apply sum_eq_zero_of_forall_sum_cell_eq_zero (Setoid.ker (past t))
+  apply sum_eq_zero_of_forall_sum_cell_eq_zero
+    (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le))
   intro z
   rw [sum_sub_distrib, sub_eq_zero]
-  let C := cellFinset (Setoid.ker (past t)) z
-  let q := π t (past t z)
-  calc ∑ x ∈ C, (μ x).toReal * ∑ j, (π t (past t x)).weights j * loss x t j =
+  let C := cellFinset (Setoid.ker (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le)) z
+  let q := π t (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le z)
+  calc ∑ x ∈ C, (μ x).toReal *
+          ∑ j, (π t (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le x)).weights j * loss x t j =
       ∑ x ∈ C, ∑ j, q.weights j * ((μ x).toReal * loss x t j) := by
         refine sum_congr rfl fun x hx => ?_
-        have he : past t x = past t z := mem_cellFinset.mp hx
+        have he : Fin.take (α := fun _ => K → Bool) t.val t.isLt.le x =
+            Fin.take (α := fun _ => K → Bool) t.val t.isLt.le z := mem_cellFinset.mp hx
         simp_rw [he, mul_sum]
         exact sum_congr rfl fun _ _ => mul_left_comm ..
     _ = ∑ j, q.weights j * ∑ x ∈ C, (μ x).toReal * loss x t j := by
@@ -131,7 +135,7 @@ theorem expected_regret_eq_mean_sub_min [Nonempty K] (hb : IsBalanced μ) (π : 
     μ.expect (policyRegret π) = μ.expect fun x =>
       (∑ i, cumulativeLoss (loss x) i) / Fintype.card K -
         univ.inf' univ_nonempty (cumulativeLoss (loss x)) := by
-  let play := fun x t => (π t (past t x)).weights
+  let play := fun x t => (π t (Fin.take (α := fun _ => K → Bool) t.val t.isLt.le x)).weights
   have hfix (i : K) : ∑ x, (μ x).toReal * expectedLoss (fun t => play x t) (loss x) =
       ∑ x, (μ x).toReal * cumulativeLoss (loss x) i := by
     simp only [expectedLoss, cumulativeLoss, mul_sum]
@@ -144,8 +148,10 @@ theorem expected_regret_eq_mean_sub_min [Nonempty K] (hb : IsBalanced μ) (π : 
         simp_rw [← hfix]; simp [Nat.cast_ne_zero.mpr Fintype.card_ne_zero, nsmul_eq_mul, play]
     _ = _ := by rw [sum_comm, sum_div]; simp only [← mul_sum, mul_div_assoc]
 
-/-- **Two actions.** For a balanced law on binary losses with two actions and any causal policy,
-the expected regret is $\mathbb{E}|L_0-L_1|/2$, where $L_0,L_1$ are the two cumulative losses.
+/-- **Expected regret for two actions is half the expected absolute loss gap.** For a balanced
+law on binary losses with two actions and any causal policy,
+the expected regret is $\mathbb{E}|L_0-L_1|/2$, where
+$L_0,L_1$ are the two cumulative losses.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of December 13, 2016, §18.5.3, p. 325, specialization of (18.16). -/
