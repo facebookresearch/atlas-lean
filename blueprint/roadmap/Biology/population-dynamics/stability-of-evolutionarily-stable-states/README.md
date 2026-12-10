@@ -23,3 +23,15 @@
 - [Lyapunov stability of an interior evolutionarily stable state](lyapunov-stable.md)
 - [Local attraction of an interior evolutionarily stable state](tendsto-nhds.md)
 - [An interior evolutionarily stable state is asymptotically stable](asymptotically-stable.md)
+
+## Replicator dynamics with migration on a community network
+
+- [Replicator dynamics with migration on a community network](field.md)
+- [Solution of replicator dynamics with migration](is-solution.md)
+
+## Kullback–Leibler Lyapunov stability of incentive dynamics
+
+- [The incentive dynamic](field-2.md)
+- [Incentive stable state](is-incentive-stable.md)
+- [Local Lyapunov function of an incentive dynamic](is-local-lyapunov-function.md)
+- [Payoff-positive incentive](is-payoff-positive.md)

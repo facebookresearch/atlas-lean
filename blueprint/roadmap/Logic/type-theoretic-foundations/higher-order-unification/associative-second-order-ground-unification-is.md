@@ -4,7 +4,7 @@ Second-order unification modulo associativity is undecidable already for problem
 
 **Theorem (Cerna and Parsert).** Over a signature containing a constant $a$ and a binary symbol $g$ that is associative, $\mathcal{A} = \{g(x, g(y,z)) \approx g(g(x,y),z)\}$, there is an $n \geq 1$ such that $n$-ASOGU is undecidable: no algorithm decides whether an [$n$-second-order ground $\mathcal{A}$-unification problem](second-order-unification-problems.md) has a unifier (Theorem 4.12).
 
-A signature needs a constant, since without one there are no second-order ground terms at all, and the source notes that, with $a$ the only constant, only the weaker *power associativity* $g(x, g(x,x)) \approx g(g(x,x),x)$ is needed. The source leaves open whether second-order ground unification without associative symbols is decidable, and remarks that the arity $n$ of the function variable produced by the reduction is at least $9$.
+A signature needs a constant, since without one there are no second-order ground terms at all, and the source notes that, with $a$ the only constant, only the weaker *power associativity* $g(x, g(x,x)) \approx g(g(x,x),x)$ is needed. The source leaves open whether second-order ground unification without associative symbols is decidable. The reduction uses an argument of $F$ for each unknown of the chosen Diophantine instance. The authors discuss arity nine for this known construction; it is not a proved lower bound on every possible reduction or a proof of decidability at smaller arities.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ The proof reduces Hilbert's tenth problem over the natural numbers (Theorem 2.2 
 
 ## Sources
 
-- D. M. Cerna and J. Parsert, "One is all you need: second-order unification without first-order variables", *Logical Methods in Computer Science* 22(2), paper 3, 2026, doi:10.46298/lmcs-22(2:3)2026; read as arXiv:2404.10616v10, <https://arxiv.org/abs/2404.10616v10>: Theorem 4.12 and its proof, the definitions of Section 2, the $n$-counter of Section 3, and the example and discussion following Theorem 4.12 in Section 4.
+- D. M. Cerna and J. Parsert, "One is all you need: Associative Second-order Unification without First-order Variables", *Logical Methods in Computer Science* 22(2), paper 3, 2026, doi:10.46298/lmcs-22(2:3)2026; [journal PDF](https://lmcs.episciences.org/17994/pdf): Theorem 4.12 and its proof, the definitions of Section 2, the $n$-counter of Section 3, Lemma 4.11, and Example 4.13 and the discussion following Theorem 4.12 in Section 4.

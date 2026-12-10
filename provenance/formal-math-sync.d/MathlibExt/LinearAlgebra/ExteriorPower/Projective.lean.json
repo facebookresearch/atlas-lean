@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/Projective.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e668634b4713a447f581834e098569800c9f5b504f7c172904b3e238642cd0ae", "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Give exterior-algebra APIs self-contained mathematical docstrings with their actual graded interchange signs, regular-scalar torsion conditions, surjectivity/free/projective hypotheses, colimit coherence and coordinate formulas. Preserve all noncomment Lean tokens, names, imports, options and legal notices.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "93794abbd1ad9e6770c788df951782f9f8e36d3da1c3e43ec69097f33c0d1a4f"}
-  ]
-}

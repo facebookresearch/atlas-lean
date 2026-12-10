@@ -107,6 +107,29 @@ private theorem innerCubeSet_subset_count {n : ℕ} (S : Set (Fin n → ℝ))
     mem_integerUnitCube_iff.mpr fun i => ⟨le_refl _, lt_add_one _⟩
   exact hv _ hmem
 
+/-- Private real cube sandwich: for bounded `S`, `t > 0` and charts covering `frontier S` with
+finite integer cube sets, inner count ≤ scaled count ≤ outer count ≤ inner count + chart counts. -/
+private theorem card_cube_sandwich {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
+    (hS : Bornology.IsBounded S)
+    (maps : Fin numMaps → (↥(unitCube d) → (Fin n → ℝ)))
+    (hCover : frontier S ⊆ ⋃ i, Set.range (maps i)) {t : ℝ} (ht : 0 < t)
+    (hFinMaps : ∀ i, (integerCubeSet (maps i) t).Finite) :
+    (Nat.card (innerCubeSet S t) : ℝ) ≤
+        (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ∧
+      (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ≤
+        (Nat.card (outerCubeSet S t) : ℝ) ∧
+      (Nat.card (outerCubeSet S t) : ℝ) ≤
+        (Nat.card (innerCubeSet S t) : ℝ) +
+          ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
+  have hfinOuter : (outerCubeSet S t).Finite := finite_outerCubeSet S hS ht
+  have hfinCount : {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S}.Finite :=
+    hfinOuter.subset (count_subset_outerCubeSet S t)
+  refine ⟨?_, ?_, ?_⟩
+  · exact_mod_cast Nat.card_mono hfinCount (innerCubeSet_subset_count S t)
+  · exact_mod_cast Nat.card_mono hfinOuter (count_subset_outerCubeSet S t)
+  · exact_mod_cast
+      card_outer_le_card_inner_add_sum S maps hCover hfinOuter hFinMaps
+
 /-- Private real upper bound: the scaled count is at most volume plus charts. -/
 private theorem count_upper_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
     (hS : Bornology.IsBounded S)
@@ -116,24 +139,8 @@ private theorem count_upper_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
     (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ≤
       (MeasureTheory.volume S).toReal * t ^ n +
         ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-  have hfinOuter : (outerCubeSet S t).Finite := finite_outerCubeSet S hS ht
-  have hSub : {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} ⊆
-      outerCubeSet S t :=
-    count_subset_outerCubeSet S t
-  have hCountR : (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) ≤
-      (Nat.card (outerCubeSet S t) : ℝ) := by
-    have h := Set.ncard_le_ncard hSub hfinOuter
-    simp only [← Nat.card_coe_set_eq] at h
-    exact_mod_cast h
-  have hCardR : (Nat.card (outerCubeSet S t) : ℝ) ≤
-      (Nat.card (innerCubeSet S t) : ℝ) +
-        ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-    exact_mod_cast
-      card_outer_le_card_inner_add_sum S maps hCover hfinOuter hFinMaps
-  have hInnerLe : (Nat.card (innerCubeSet S t) : ℝ) ≤
-      (MeasureTheory.volume S).toReal * t ^ n :=
-    (cube_measure_sandwich S hS ht).1
-  linarith
+  obtain ⟨-, hCountR, hCardR⟩ := card_cube_sandwich S hS maps hCover ht hFinMaps
+  linarith [(cube_measure_sandwich S hS ht).1]
 
 /-- Private real lower bound: volume is at most the scaled count plus charts. -/
 private theorem count_lower_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
@@ -144,23 +151,8 @@ private theorem count_lower_le {n d numMaps : ℕ} (S : Set (Fin n → ℝ))
     (MeasureTheory.volume S).toReal * t ^ n ≤
       (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) +
         ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-  have hfinOuter : (outerCubeSet S t).Finite := finite_outerCubeSet S hS ht
-  have hfinCount : {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S}.Finite :=
-    hfinOuter.subset (count_subset_outerCubeSet S t)
-  have hInnerR : (Nat.card (innerCubeSet S t) : ℝ) ≤
-      (Nat.card {x : Fin n → ℤ | (fun i => (x i : ℝ) / t) ∈ S} : ℝ) := by
-    have h := Set.ncard_le_ncard (innerCubeSet_subset_count S t) hfinCount
-    simp only [← Nat.card_coe_set_eq] at h
-    exact_mod_cast h
-  have hCardR : (Nat.card (outerCubeSet S t) : ℝ) ≤
-      (Nat.card (innerCubeSet S t) : ℝ) +
-        ∑ i, (Nat.card (integerCubeSet (maps i) t) : ℝ) := by
-    exact_mod_cast
-      card_outer_le_card_inner_add_sum S maps hCover hfinOuter hFinMaps
-  have hVolLe : (MeasureTheory.volume S).toReal * t ^ n ≤
-      (Nat.card (outerCubeSet S t) : ℝ) :=
-    (cube_measure_sandwich S hS ht).2
-  linarith
+  obtain ⟨hInnerR, -, hCardR⟩ := card_cube_sandwich S hS maps hCover ht hFinMaps
+  linarith [(cube_measure_sandwich S hS ht).2]
 
 /-- **Integer points of a dilate.** Let $S \subseteq \mathbb{R}^n$ and $t > 0$. Viewing an
 integer vector as a real vector gives a bijection from the set of $x \in \mathbb{Z}^n$ with

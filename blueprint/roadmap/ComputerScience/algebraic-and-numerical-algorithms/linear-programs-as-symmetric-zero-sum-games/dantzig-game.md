@@ -11,7 +11,7 @@ A mixed strategy $(y, x, t)$ solves it exactly when $tb \le Ax$, $y^{\mathsf T}A
 ## Depends on
 
 - [Symmetric zero-sum game and its solutions](symmetric-zero-sum-game.md)
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md)
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 
 ## Sources
 
