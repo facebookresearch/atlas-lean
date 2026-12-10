@@ -73,10 +73,11 @@ the algorithm plays `pₜ(i) = wₜ(i) / ∑ⱼ wₜ(j)`, read as `0` when the t
 Source: introduced here, for every real learning rate and all real losses, after the
 Polynomial Weights algorithm of Blum and Mansour (*Learning, regret minimization, and
 equilibria*, in *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 4,
-Section 4.3, numbering of the authors' copy, the version read), which is stated there for losses
-in `[0, 1]`, and the Multiplicative Weights algorithm of Arora, Hazan and Kale (Theory of
-Computing 8, 2012, Figure 1, the published version, open access), which is stated there for
-`η ≤ 1/2` and losses in `[-1, 1]`. -/
+Section 4.3, p. 13, Polynomial Weights algorithm box in
+[Blum's CMU copy](https://www.cs.cmu.edu/~avrim/ML07/avrim/Papers/regret-chapter.pdf)),
+which is stated there for losses in `[0, 1]`, and the Multiplicative Weights algorithm of
+Arora, Hazan and Kale (Theory of Computing 8, 2012, Figure 1, the published version, open access),
+which is stated there for `η ≤ 1/2` and losses in `[-1, 1]`. -/
 noncomputable def polynomialWeights (η : ℝ) (ℓ : ℕ → K → ℝ) (t : ℕ) (i : K) : ℝ :=
   weight η ℓ t i / ∑ j, weight η ℓ t j
 
@@ -229,8 +230,9 @@ the multiplicative weights (polynomial weights) algorithm with rate `η` on the 
 
 Source: Arora, Hazan and Kale (Theory of Computing 8, 2012, the published version, open access),
 Theorem 2.1 (item 1); Blum and Mansour (*Learning, regret minimization, and equilibria*, in
-*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 4, numbering of the authors'
-copy, the version read), Theorem 4.6, with its capped rate (item 2). -/
+*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 4, Section 4.3,
+[Blum's CMU copy](https://www.cs.cmu.edu/~avrim/ML07/avrim/Papers/regret-chapter.pdf)),
+Theorem 4.6 and its capped-rate consequence on p. 13 (item 2). -/
 theorem polynomialWeights_regret :
     (∀ (η : ℝ) (ℓ : ℕ → K → ℝ) (T : ℕ) (i : K), 0 < η → η ≤ 1 / 2 →
         (∀ t < T, ∀ j, ℓ t j ∈ Set.Icc (-1 : ℝ) 1) →
