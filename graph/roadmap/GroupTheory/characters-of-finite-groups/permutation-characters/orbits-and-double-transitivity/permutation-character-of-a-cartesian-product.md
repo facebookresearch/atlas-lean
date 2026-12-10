@@ -6,7 +6,7 @@ Let $X$ and $Y$ be finite sets acted on by a finite group $G$, with complex perm
 
 - [A permutation character counts fixed points](permutation-character-counts-fixed-points.md)
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
-- [Cartesian product of two sets in Zermelo–Fraenkel set theory](../../../../SetTheory/axiomatic-set-theory/cartesian-product.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Expansion
 

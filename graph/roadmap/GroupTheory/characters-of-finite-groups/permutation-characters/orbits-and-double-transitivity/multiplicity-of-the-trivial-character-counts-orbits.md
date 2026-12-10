@@ -12,13 +12,14 @@ $$
 - [Class inner product](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/class-inner-product.md)
 - [Character of the trivial representation](../../burnside-s-p-a-q-b-theorem/char-fun-triv.md)
 - [Orbit of a point under a group action](../../../permutation-groups/group-actions/orbit.md)
-- [The orbits of a group action partition the set acted on](../../../permutation-groups/group-actions/orbits-partition.md)
-- [Multiplicity equals the dimension of the intertwining space](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
 
 ## Proof depends on
 
-- [Orbit sums form a basis of the invariant subspace](orbit-sums-basis-of-the-invariants.md)
-- [The average of a character is the dimension of the invariants](../../induced-characters-and-frobenius-schur-indicator/average-of-a-character-is-the-dimension-of-the-invariants.md)
+- [The orbits of a group action partition the set acted on](../../../permutation-groups/group-actions/orbits-partition.md) — Chua, §7, p. 32.
+
+## Expansion
+
+Prerequisites to attach: the orbit-counting lemma in Cameron’s proof of Proposition 5.1(a), pp. 7–8, and the orbit–stabilizer formula in Chua’s proof, §7, p. 33.
 
 ## Sources
 

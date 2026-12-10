@@ -8,7 +8,7 @@ Let a finite group $G$ act on finite sets $X$ and $Y$ with complex permutation c
 - [Class inner product](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/class-inner-product.md)
 - [Orbit of a point under a group action](../../../permutation-groups/group-actions/orbit.md)
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
-- [Cartesian product of two sets in Zermelo–Fraenkel set theory](../../../../SetTheory/axiomatic-set-theory/cartesian-product.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Proof depends on
 

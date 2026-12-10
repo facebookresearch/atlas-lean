@@ -11,7 +11,7 @@ $$
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 - [Action of a group on functions on a permutation set](../../../../RepresentationTheory/finite-group-representations/loewy-series-of-permutation-modules/perm-act.md)
 - [Character of a representation](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
-- [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 
 ## Expansion
