@@ -42,8 +42,9 @@ private lemma expandBasis {R I : Type*} [CommSemiring R] [Fintype I] [DecidableE
       congrArg T (funext fun i ↦ ((b i).sum_repr (x i)).symm)
     _ = _ := by simp only [T.map_sum, T.map_smul_univ, RingHom.id_apply]
 
-/-- **Change of basis for mixed tensor components.** Let $T$ be a scalar-valued form,
-multilinear in vector arguments indexed by $I$ and covector arguments indexed by $J$.
+/-- **Change of basis for mixed tensor components.** Let $R$ be a commutative ring and $I,J$ finite
+sets. Let $T$ be an $R$-valued form multilinear in vector arguments indexed by $I$ and covector
+arguments indexed by $J$.
 Give each underlying module an old and a new finite basis, using their dual bases in covector
 slots. Write $P_i$ and $Q_j$ for the matrices taking old vector coordinates to new vector
 coordinates in the respective slots. If $t_{a,b}$ denotes an old component, the new component
@@ -55,9 +56,10 @@ $$\sum_{a,b}\left(\prod_{i\in I}(P_i^{-1})_{a_i,p_i}\right)
 Each multi-index in the sum ranges independently over the old basis labels in its slots.
 
 Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 8, Proposition 6.2, p. 249
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for finite-dimensional
-real or complex vector spaces. The extension to finite free modules over a commutative ring,
-including rank zero and the case with no arguments at all, is derived here. -/
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). Treil presents the formula
+for finite-dimensional vector spaces and notes in the preface, p. vi, that Chapter 8 applies over
+arbitrary fields. The extension to finite free modules over commutative rings, including the
+empty-basis and zero-slot conventions, is derived here. -/
 theorem mixedTensor_changeOfBasis {R I J : Type*} [CommRing R]
     [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
     {V : I → Type*} {W : J → Type*}
