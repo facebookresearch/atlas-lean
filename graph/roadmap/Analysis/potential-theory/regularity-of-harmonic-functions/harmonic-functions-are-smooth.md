@@ -5,8 +5,9 @@ on $\Omega$. Then $u \in C^\infty(\Omega)$.
 
 ## Depends on
 
-- [Harmonic functions on open subsets of $\mathbb{R}^n$](harmonic-function.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the class $C^\infty(\Omega)$.
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
 ## Proof depends on
 
