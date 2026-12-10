@@ -11,7 +11,7 @@ The underlying map places one space inside another. Comparing sections on each o
 - [An open immersion of presheafed spaces](open-immersion.md)
 - [An open immersion identifies its source with a restriction](isomorphism-with-the-restriction.md)
 - [An open immersion induces isomorphisms on stalks](isomorphisms-on-stalks.md)
-- [Recognising an open immersion of sheafed spaces from its stalks](stalk-criterion.md) gives a converse when the presheaves are sheaves and the category of values can detect isomorphisms on underlying sets.
+- [Recognising an open immersion of sheafed spaces from its stalks](stalk-criterion.md) gives a converse for sheafed spaces when the underlying map is an open embedding and the category of values satisfies the hypotheses on that page.
 
 ## Background
 
