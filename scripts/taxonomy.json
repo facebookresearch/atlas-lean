@@ -1414,7 +1414,7 @@
   "Domains/Biology/Dynamics/AttractorsReachability": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Time-delay Boolean networks"},
   "Domains/Biology/PopulationGenetics/AutotetraploidEquilibrium": {"to": "Biology/population-genetics", "title": "Hardy–Weinberg law"},
   "Domains/Biology/Neuroscience/BCMRule": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
-  "Domains/Biology/Neuroscience/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
+  "MathlibExt/InformationTheory/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "Domains/Biology/PopulationGenetics/AncestralSelectionGraph": {"to": "Biology/population-genetics/diffusion-theory", "title": "Selection duality and general one-dimensional diffusions"},
   "Domains/Biology/StatisticalGenetics/BDeuPurity": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "Domains/Biology/Biochemistry/BileSaltFraction": {"to": "Biology/biochemistry/molecular-foundations", "title": "Ionization of drugs and bile acids"},
