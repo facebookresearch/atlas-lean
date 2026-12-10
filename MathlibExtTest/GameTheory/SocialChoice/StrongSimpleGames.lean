@@ -35,6 +35,7 @@ namespace MathlibExtTest.GameTheory.SocialChoice.StrongSimpleGames
 open MathlibExt.GameTheory.ShapleyValue MathlibExt.GameTheory.SimpleGame
 open MathlibExt.GameTheory.SocialChoice.ArrowWanted
 open MathlibExt.GameTheory.SocialChoice.SocialIndeterminacy
+open MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted (IsTournament)
 open unitInterval Filter Topology
 
 /-! ### Dictator games -/
@@ -63,8 +64,9 @@ def cycle3 (a b : Fin 3) : Prop := b = a + 1
 
 instance : DecidableRel cycle3 := fun a b => inferInstanceAs (Decidable (b = a + 1))
 
-theorem isTournament_cycle3 : IsTournament cycle3 := by
-  refine ⟨fun a => ?_, fun a b hab => ?_⟩ <;> unfold cycle3 <;> revert a <;> try revert b
+theorem isTournament_cycle3 : IsTournament (⟨cycle3⟩ : Digraph (Fin 3)) := by
+  refine ⟨fun a => ?_, fun a b hab => ?_⟩ <;> dsimp only <;> unfold cycle3 <;> revert a <;>
+    try revert b
   all_goals decide
 
 /-- A dictator game never attains the cyclic tournament, as the dictator's order is transitive. -/
@@ -104,7 +106,8 @@ theorem isStrong_majority3 : IsStrong majority3 := by
     omega
 
 /-- The social preference of the majority game on three voters is a tournament. -/
-example (A : Type*) (R : Profile A (Fin 3)) : IsTournament (socialPreference majority3 R) :=
+example (A : Type*) (R : Profile A (Fin 3)) :
+    IsTournament (⟨socialPreference majority3 R⟩ : Digraph A) :=
   isTournament_socialPreference isSimple_majority3 isStrong_majority3 R
 
 /-- `P_p` of the majority game on three voters, by `winProb_eq_sum`. -/
