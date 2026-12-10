@@ -35,10 +35,11 @@ outcome (`isOutcome_projection`).
 ## Implementation notes
 
 A slot-contract is a contract `x` together with a slot `ℓ : Fin (q (branch x))` of its branch, and
-a slot is a branch `b` with an index `ℓ : Fin (q b)`, in precedence order. The orders of the agents
-and the slots are relations on `Option` of the slot-contracts, `none` being the null contract. The
-slot-contract that an agent or a slot holds in a slot-outcome is the one with its agent or at that
-slot, if there is one, and the null contract otherwise.
+a slot is a branch `b` with an index `ℓ : Fin (q b)`, in precedence order. The ranking predicates
+compare optional slot-contracts, with `none` for the null contract. They restrict to strict orders
+on a participant's own slot-contracts and null, not in general on the full domain. The slot-contract
+that an agent or a slot holds in a slot-outcome is the one with its agent or at that slot, if there
+is one, and the null contract otherwise.
 
 ## References
 
@@ -68,8 +69,8 @@ def AtSlot (t : SlotContract branch q) (b : B) (ℓ : Fin (q b)) : Prop :=
 instance {t : SlotContract branch q} {b : B} {ℓ : Fin (q b)} : Decidable (AtSlot t b ℓ) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-/- The order `Π̃^s` of the slot with index `ℓ` of branch `b`: a slot-contract at the slot is ranked
-by the slot's priority, and the null contract is ranked above every slot-contract of another
+/- The local ranking `Π̃^s` of the slot with index `ℓ` of branch `b`: a slot-contract at the slot is
+ranked by the slot's priority, and the null contract is ranked above every slot-contract of another
 slot. -/
 def SlotRanks (b : B) (ℓ : Fin (q b)) :
     Option (SlotContract branch q) → Option (SlotContract branch q) → Prop
@@ -80,7 +81,7 @@ def SlotRanks (b : B) (ℓ : Fin (q b)) :
   | some t, none => ∃ h : branch t.1 = b, t.2.val = ℓ.val ∧ (slotPrio b ℓ).lt (some ⟨t.1, h⟩) none
   | none, none => False
 
-/- The order `P̃_i` of agent `i`: its slot-contracts are ranked by its preference over their
+/- The local ranking `P̃_i` of agent `i`: its slot-contracts are ranked by its preference over their
 contracts, ties broken by the precedence of the slots, and the null contract is ranked above every
 slot-contract of another agent. -/
 def AgentRanks (i : I) :
@@ -110,9 +111,9 @@ noncomputable def slotHolding (Yt : Finset (SlotContract branch q)) (b : B) (ℓ
   classical
   exact if h : ∃ t ∈ Yt, AtSlot t b ℓ then some (Classical.choose h) else none
 
-/-- **The agent–slot market and slot-stability.** In matching with slot-specific priorities, let
-$S$ be the set of all slots and $\triangleleft_b$ the precedence order of the slots of branch $b$.
-The *agent–slot market* has the slot-contracts
+/-- **Slot-stability of a finite set of slot-contracts.** In matching with slot-specific priorities,
+let $S$ be the set of all slots and $\triangleleft_b$ the precedence order of the slots of branch
+$b$. The *agent–slot market* has the slot-contracts
 $\tilde X = \{\langle x; s \rangle : x \in X,\ s \in S_{b(x)}\}$. A slot $s$ ranks
 $\langle x; s \rangle$ above $\langle x'; s \rangle$ exactly when $\Pi^s$ ranks $x$ above $x'$; it
 ranks its null contract above every slot-contract of another slot and above $\langle x; s \rangle$
@@ -122,9 +123,10 @@ $\langle x'; s' \rangle$, for contracts $x$ and $x'$ of $i$, when $x \mathrel{P_
 $x = x'$ and $s \triangleleft_{b(x)} s'$; it ranks its null contract above $\langle x; s \rangle$
 when $\emptyset_i \mathrel{P_i} x$ or $i(x) \ne i$, and $\langle x; s \rangle$ above its null
 contract when $i(x) = i$ and $x \mathrel{P_i} \emptyset_i$. Write $\tilde P_i$ and
-$\tilde\Pi^s$ for these orders. A *slot-outcome* is a set $\tilde Y \subseteq \tilde X$; write
-$\tilde Y_i$ and $\tilde Y_s$ for the slot-contracts of $\tilde Y$ that name agent $i$ or slot $s$.
-Then $\tilde Y$ is *slot-stable* if:
+$\tilde\Pi^s$ for these ranking relations. Each gives a strict order on the participant's own
+slot-contracts and null, not in general on all slot-contracts. A *slot-outcome* is a set
+$\tilde Y \subseteq \tilde X$; write $\tilde Y_i$ and $\tilde Y_s$ for the slot-contracts of
+$\tilde Y$ that name agent $i$ or slot $s$. Then $\tilde Y$ is *slot-stable* if:
 
 1. every $\tilde Y_i$ and every $\tilde Y_s$ has at most one element, which its agent or slot ranks
 above its null contract; and
