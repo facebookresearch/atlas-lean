@@ -18,12 +18,14 @@ public import Mathlib.Data.Fin.VecNotation
 
 The same two-allele frequency vector `(p, 1 - p)` enters every niche. The model pools the
 post-selection frequencies of allele `0`, using `Selection.diploidSelect` or `Selection.select`
-within each niche and fixed weights `c` across niches. At fixation of either homozygote the
-slope is the reciprocal of the weighted harmonic mean of that homozygote's viabilities.
+within each niche and fixed weights `c` across niches. With positive niche weights summing to one,
+and positive genotype viabilities measured relative to the heterozygote, whose viability is one,
+the slope of the pooled map at fixation of either homozygote is the reciprocal of the weighted
+harmonic mean of that homozygote's viabilities.
 
 Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), §IV.10,
-“The Levene Model: High Migration”, pp. 196–198, equations (IV-42)–(IV-46).
-<https://felsenst.github.io/pgbook/pgbook.pdf>
+“The Levene Model: High Migration”, pp. 196–198, equations (IV-42)–(IV-46) and the remarks on
+weighted harmonic means on pp. 197–198. <https://felsenst.github.io/pgbook/pgbook.pdf>
 -/
 
 public section
@@ -33,18 +35,37 @@ open scoped BigOperators Topology
 
 namespace MathlibExt.Biology.PopulationGenetics.Levene
 
-/-- In Levene's diploid model the genotype viabilities in niche `i` are `w i`, `1`, `v i`.
-The frequency map fixes both endpoints. A boundary slope above one gives strict increase of
-the rare allele; if both exceed one there is an interior fixed point. A slope below one makes
-the corresponding endpoint locally attracting under iteration, within the frequency interval.
+/-- **Protected polymorphism in the Levene model.** Consider finitely many niches $i$ with
+weights $c_i > 0$ and $\sum_i c_i = 1$. In the diploid model the genotypes $AA$, $Aa$ and $aa$
+have viabilities $w_i$, $1$ and $v_i$ in niche $i$, with $w_i, v_i > 0$, and the frequency $p$ of
+$A$ in the common mating pool becomes
 
-With haploid relative viability `a i`, taking `w i = a i` and `v i = 1 / a i` gives the
-same map: multiplying the diploid numerator and denominator by `a i` reveals a common factor
-`p * a i + (1 - p)`, positive on `[0, 1]`. The two strict invasion tests are now equivalences.
-At mean viability one the quadratic coefficient of the frequency change is minus the weighted
-variance: the rare type decreases unless all viabilities are one, when the map is the identity.
-Exchanging the types reflects the frequency and reciprocates the relative viabilities, so the
-same boundary analysis applies at the other end. -/
+$$F(p) = \sum_i c_i \, \frac{p^2 w_i + p(1 - p)}{p^2 w_i + 2p(1 - p) + (1 - p)^2 v_i}.$$
+
+Then $F(0) = 0$, $F(1) = 1$, $F'(0) = \sum_i c_i / v_i$ and $F'(1) = \sum_i c_i / w_i$. If
+$\sum_i c_i / v_i > 1$, then $F(p) > p$ for all sufficiently small $p > 0$; if
+$\sum_i c_i / w_i > 1$, then $F(p) < p$ for all $p < 1$ close enough to $1$; if both hold, $F$
+has a fixed point in $(0, 1)$. If $\sum_i c_i / v_i < 1$, the iterates of $F$ from every
+$p \in [0, 1]$ close enough to $0$ converge to $0$; likewise at $1$ when $\sum_i c_i / w_i < 1$.
+
+In the haploid model the types $A$ and $a$ have viabilities in the ratio $a_i : 1$ in niche $i$,
+with $a_i > 0$, and $p$ becomes $H(p) = \sum_i c_i \, p a_i / (p a_i + 1 - p)$. On $[0, 1]$, $H$
+is the diploid map with $w_i = a_i$ and $v_i = 1 / a_i$, and for $p \in [0, 1]$ the haploid map
+with viabilities $1 / a_i$ takes $1 - p$ to $1 - H(p)$, which is the exchange of the two types.
+Write $m_1 = \sum_i c_i a_i$, $m_2 = \sum_i c_i a_i^2$ and $r = \sum_i c_i / a_i$. Then
+$H'(0) = m_1$ and $H'(1) = r$; $H(p) > p$ for all sufficiently small $p > 0$ if and only if
+$m_1 > 1$; $H(p) < p$ for all $p < 1$ close enough to $1$ if and only if $r > 1$;
+$H(p) = m_1 p - p^2 \sum_i c_i a_i (a_i - 1) + O(p^3)$ as $p \to 0$; and $m_1^2 \le m_2$. If
+every $a_i = 1$, then $H$ is the identity on $[0, 1]$. If $m_1 = 1$, then
+$H(p) - p = -(m_2 - 1) p^2 + O(p^3)$ as $p \to 0$, $m_2 = 1$ exactly when every $a_i = 1$, and
+otherwise $H(p) < p$ for all sufficiently small $p > 0$.
+
+Source: J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), §IV.10: the
+diploid map is (IV-42)–(IV-43) on p. 196, and the endpoint conditions are (IV-44)–(IV-46) on
+p. 197. The source gives the haploid model only through a numerical example (p. 198) and the remark
+that haploid dynamics are those of diploids with geometric fitnesses (pp. 198–199). The source
+does not prove the interior fixed point, the convergence of iterates at the endpoints, or the
+haploid clauses. -/
 theorem_wanted protected_polymorphism {ι : Type*} [Fintype ι]
     (c : ι → ℝ) (hc : ∀ i, 0 < c i) (hc_sum : ∑ i, c i = 1) :
     let freq (p : ℝ) := ![p, 1 - p]
