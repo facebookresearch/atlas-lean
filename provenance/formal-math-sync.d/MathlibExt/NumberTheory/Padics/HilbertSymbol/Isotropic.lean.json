@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Padics/HilbertSymbol/Isotropic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12fcb93aa2ae336fd570a0149677f6d46abf44a946b8be49ae35b35151d16b56", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proof refactor — prove nonzero unit residues with IsUnit.map (quality pass); no statement or docstring changes.", "upstream_sha256": "5a1fd64fc16dc712cc4b0cdc7de917343cfe987dbe844638ebdfbe0b24f7582c"}
+  ]
+}
