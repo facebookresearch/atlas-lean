@@ -1,4 +1,4 @@
-# Families of relaxation rounding problems are TFNP-hard
+# Families of relaxation rounding problems are TFNP-hard, as a statement
 
 For a template solved by $\mathcal Q$, the rounding problem $\mathrm{sPCSP}_{\mathcal Q}(\mathbb A,\mathbb B)$ takes a finite instance $\mathbb I$ **accepted by** $\mathcal Q$ and asks for a homomorphism $\mathbb I\to\mathbb B$. Its promise is acceptance, not the stronger condition $\mathbb I\to\mathbb A$.
 
@@ -8,7 +8,7 @@ $$
 (\mathcal Q,k)=(\mathrm{AIP},4),\quad(\mathrm{BLP},5),\quad\text{or}\quad(\mathrm{BLP+AIP},5).
 $$
 
-For every total NP search problem $\Lambda$ there is a template $(\mathbb A,\mathbb B)\in\mathcal S^{\mathcal Q}_k$ such that $\Lambda$ many-one reduces in polynomial time to $\mathrm{sPCSP}_{\mathcal Q}(\mathbb A,\mathbb B)$. The reduction builds an accepted instance and recovers a solution to the original input from **any** homomorphism returned. For AIP and BLP the same assertion holds with $k=2$ when $\Lambda$ ranges only over tally TFNP (unary inputs).
+This is the statement that, for every total NP search problem $\Lambda$, there is a template $(\mathbb A,\mathbb B)\in\mathcal S^{\mathcal Q}_k$ such that $\Lambda$ many-one reduces in polynomial time to $\mathrm{sPCSP}_{\mathcal Q}(\mathbb A,\mathbb B)$. The reduction builds an accepted instance and recovers a solution to the original input from **any** homomorphism returned. For AIP and BLP the same assertion holds with $k=2$ when $\Lambda$ ranges only over tally TFNP (unary inputs). Larrauri proves this in arXiv:2504.04639v4, Theorems 3.1(1–2), 3.2(1–2) and 3.3(1); Theorem 1.1 (p. 3) is its informal summary.
 
 These are hardness statements about *families*: the template may depend on $\Lambda$. They do not give one TFNP-complete template or separate decision PCSP from ordinary search PCSP.
 
@@ -23,9 +23,9 @@ A good expansion adds pages for the steps of the source's proofs of Theorems 3.1
 
 ## Proof depends on
 
-- [The minion characterization of relaxation solvability](minion-characterization.md)
-- [Representing bounded-arity minors by a promise template](bounded-arity-template.md)
+- [Minion homomorphisms characterize relaxation solvability](minion-characterization.md)
+- [Representing bounded-arity minors by a promise template, as a statement](bounded-arity-template.md)
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, Theorem 1.1 (informal), §2 (search reductions), Theorems 3.1(1–2), 3.2(1–2) and 3.3(1), and §10.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), Theorem 1.1 (informal, p. 3), §2 (search reductions), Theorems 3.1(1–2), 3.2(1–2) and 3.3(1), and §10.
