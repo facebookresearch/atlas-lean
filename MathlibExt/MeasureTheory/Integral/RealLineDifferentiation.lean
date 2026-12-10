@@ -40,8 +40,9 @@ private lemma average_closedBall_eq_interval {x t : ℝ} (ht : 0 < t) (g : ℝ �
 
 /-- **Vanishing mean oscillation on centered intervals.** For a Lebesgue integrable real function
 $f$ on $\mathbb R$, at almost every $x$ the integral of $|f(y)-f(x)|$ from $x-t$ to $x+t$,
- divided by $2t$, tends to zero as $t$ tends to zero through positive values. See Axler,
-*Measure, Integration & Real Analysis*, §4B, 4.10, p. 108. -/
+ divided by $2t$, tends to zero as $t$ tends to zero through positive values.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.10, p. 108. -/
 theorem ae_tendsto_interval_mean_abs_sub (hf : Integrable f) :
     ∀ᵐ x, Tendsto (fun t : ℝ ↦ (2 * t)⁻¹ * ∫ y in x - t..x + t, |f y - f x|) (𝓝[>] 0) (𝓝 0) := by
   have h := IsUnifLocDoublingMeasure.ae_tendsto_average_norm_sub volume hf.locallyIntegrable 1
@@ -55,8 +56,9 @@ theorem ae_tendsto_interval_mean_abs_sub (hf : Integrable f) :
 
 /-- **Centered averages recover an integrable function.** If $f:\mathbb R\to\mathbb R$ is
 Lebesgue integrable, then at almost every $x$ the integral of $f$ from $x-t$ to $x+t$, divided
-by $2t$, tends to $f(x)$ as $t$ decreases to zero. See Axler, *Measure, Integration & Real
-Analysis*, §4B, 4.21, p. 112. -/
+by $2t$, tends to $f(x)$ as $t$ decreases to zero.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.21, p. 112. -/
 theorem ae_tendsto_interval_mean (hf : Integrable f) :
     ∀ᵐ x, Tendsto (fun t : ℝ ↦ (2 * t)⁻¹ * ∫ y in x - t..x + t, f y) (𝓝[>] 0) (𝓝 (f x)) := by
   have h := IsUnifLocDoublingMeasure.ae_tendsto_average volume hf.locallyIntegrable 1
@@ -76,8 +78,9 @@ private lemma hasDerivAt_integral_Iic_of_interval {x : ℝ} (hf : Integrable f)
 
 /-- **Differentiating an indefinite integral at a point of continuity.** If
 $f:\mathbb R\to\mathbb R$ is Lebesgue integrable and continuous at $x$, then
-$b\mapsto\int_{-\infty}^b f$ has derivative $f(x)$ at $x$. See Axler, *Measure, Integration &
-Real Analysis*, §4B, 4.17, p. 110. -/
+$b\mapsto\int_{-\infty}^b f$ has derivative $f(x)$ at $x$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.17, p. 110. -/
 theorem hasDerivAt_integral_Iic_of_continuousAt {x : ℝ} (hf : Integrable f)
     (hx : ContinuousAt f x) : HasDerivAt (fun b ↦ ∫ y in Iic b, f y) (f x) x :=
   hasDerivAt_integral_Iic_of_interval hf (intervalIntegral.integral_hasDerivAt_right
@@ -85,7 +88,9 @@ theorem hasDerivAt_integral_Iic_of_continuousAt {x : ℝ} (hf : Integrable f)
 
 /-- **Almost-everywhere differentiation of an indefinite integral.** For any Lebesgue integrable
 $f:\mathbb R\to\mathbb R$, the function $b\mapsto\int_{-\infty}^b f$ has derivative $f(x)$
-at almost every $x$. See Axler, *Measure, Integration & Real Analysis*, §4B, 4.19, p. 111. -/
+at almost every $x$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.19, p. 111. -/
 theorem ae_hasDerivAt_integral_Iic (hf : Integrable f) :
     ∀ᵐ x, HasDerivAt (fun b ↦ ∫ y in Iic b, f y) (f x) x :=
   (_root_.LocallyIntegrable.ae_hasDerivAt_integral hf.locallyIntegrable).mono
@@ -93,7 +98,9 @@ theorem ae_hasDerivAt_integral_Iic (hf : Integrable f) :
 
 /-- **A measurable subset cannot halve every initial interval.** There is no Lebesgue measurable
 subset $E$ of $[0,1]$ for which $E\cap[0,b]$ has Lebesgue measure $b/2$ for every
-$b\in[0,1]$. See Axler, *Measure, Integration & Real Analysis*, §4B, 4.20, p. 111. -/
+$b\in[0,1]$.
+
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §4B, 4.20, p. 111. -/
 theorem not_exists_measure_inter_Icc_eq_half :
     ¬ ∃ E : Set ℝ, E ⊆ Icc 0 1 ∧ NullMeasurableSet E volume ∧
       ∀ b ∈ Icc 0 1, volume.real (E ∩ Icc 0 b) = b / 2 := by
