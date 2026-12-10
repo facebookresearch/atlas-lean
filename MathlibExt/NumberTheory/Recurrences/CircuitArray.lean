@@ -493,6 +493,19 @@ theorem circuitGrid_front (bdry : ℕ → Option K) (c : K)
 
 end RowZero
 
+/-- **Nonsingularity for the one-variable left front.** For every natural number $n$,
+$3/X \ne 3 \cdot 9^n$ in the field $\mathbb{Q}(X)$ of rational functions over $\mathbb{Q}$. -/
+theorem circuitArrayX_front_nonsingular (n : ℕ) : 3 / (RatFunc.X : RatFunc ℚ) ≠ 3 * 9 ^ n := by
+  have hX : (RatFunc.X : RatFunc ℚ) ≠ 0 := RatFunc.X_ne_zero
+  intro h
+  rw [div_eq_iff hX] at h
+  have h' : (9 : RatFunc ℚ) ^ n * RatFunc.X = 1 := by linear_combination -h / 3
+  have hp : ((9 : Polynomial ℚ) ^ n * Polynomial.X : Polynomial ℚ) = 1 := by
+    apply RatFunc.algebraMap_injective ℚ
+    rw [map_mul, map_pow, map_one, RatFunc.algebraMap_X, map_ofNat]
+    exact h'
+  simpa using congrArg (Polynomial.eval 0) hp
+
 /-- **Row zero of the one-variable circuit array.** For every natural number $s \ge 1$, the
 one-variable circuit array $C^X$, with entries in the field $\mathbb{Q}(X)$ of rational functions
 over $\mathbb{Q}$, satisfies $C^X_{0,s} = (3 \cdot 9^{s-2} X - 1)/(3 \cdot 9^{s-2} X)$, with an
@@ -509,21 +522,12 @@ theorem circuitArrayX_row_zero (s : ℕ) (hs : 1 ≤ s) :
   obtain ⟨k, rfl⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
   have hX : (RatFunc.X : RatFunc ℚ) ≠ 0 := RatFunc.X_ne_zero
   constructor
-  · have hc : ∀ n : ℕ, 3 / (RatFunc.X : RatFunc ℚ) ≠ 3 * 9 ^ n := by
-      intro n h
-      rw [div_eq_iff hX] at h
-      have h' : (9 : RatFunc ℚ) ^ n * RatFunc.X = 1 := by linear_combination -h / 3
-      have hp : ((9 : Polynomial ℚ) ^ n * Polynomial.X : Polynomial ℚ) = 1 := by
-        apply RatFunc.algebraMap_injective ℚ
-        rw [map_mul, map_pow, map_one, RatFunc.algebraMap_X, map_ofNat]
-        exact h'
-      simpa using congrArg (Polynomial.eval 0) hp
-    have h1 : ((fun m => if m = 1 then some ((RatFunc.X - 3) / RatFunc.X) else none :
+  · have h1 : ((fun m => if m = 1 then some ((RatFunc.X - 3) / RatFunc.X) else none :
         ℕ → Option (RatFunc ℚ)) 1).getD (2 / 3) = 1 - 3 / RatFunc.X := by
       simp only [ite_true, Option.getD_some]
       field_simp
     rw [circuitArrayX, circuitArrayOf_zero_succ,
-      circuitGrid_front _ (3 / RatFunc.X) h1 hc k (2 * k + 1) le_rfl,
+      circuitGrid_front _ (3 / RatFunc.X) h1 circuitArrayX_front_nonsingular k (2 * k + 1) le_rfl,
       show (((k + 1 : ℕ) : ℤ) - 2) = (k : ℤ) - 1 by push_cast; ring,
       zpow_sub₀ (by norm_num), zpow_natCast, zpow_one]
     field_simp

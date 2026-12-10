@@ -20,11 +20,9 @@ R. Sethi, "Complete register allocation problems", SIAM Journal on Computing 4
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FeasibleRegisterAssignmentWanted
-public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.FeasibleRegisterAssignmentOutDegreeAtMostTwoDefs
 
 @[expose] public section
 
@@ -55,38 +53,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: it is a well-formed FEASIBLE REGISTER ASSIGNMENT instance
-(a directed acyclic graph, `K ≥ 1`, and a register index below `K` for each vertex), and every
-vertex has out-degree at most 2. -/
-def WellFormed (i : FeasibleRegisterAssignment.FeasibleRegisterAssignmentInstance) : Prop :=
-  FeasibleRegisterAssignment.WellFormed i ∧
-    ∀ v, {u | (RegisterSufficiency.Graph
-      (FeasibleRegisterAssignment.toRegisterSufficiency i)).Adj v u}.ncard ≤ 2
+/-- **FEASIBLE REGISTER ASSIGNMENT belongs to NP for out-degree at most 2.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted feasibleRegisterAssignmentOutDegreeAtMostTwo_mem_NP :
+    feasibleRegisterAssignmentOutDegreeAtMostTwoDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- FEASIBLE REGISTER ASSIGNMENT with out-degree at most 2 as a decision problem over
-bitstrings. -/
-noncomputable def feasibleRegisterAssignmentOutDegreeAtMostTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeasibleRegisterAssignment.FeasibleRegisterAssignmentInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ FeasibleRegisterAssignment.FeasibleRegisterAssignmentFeasible i)
-  | none => false
+/-- **SAT reduces to FEASIBLE REGISTER ASSIGNMENT for out-degree at most 2.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **FEASIBLE REGISTER ASSIGNMENT is NP-complete for out-degree at most 2.** Source: Garey and
-Johnson (1979), [PO2]; Sethi (1975). -/
-public theorem_wanted feasibleRegisterAssignmentOutDegreeAtMostTwo_npComplete :
-    feasibleRegisterAssignmentOutDegreeAtMostTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feasibleRegisterAssignmentOutDegreeAtMostTwoDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO2]; Sethi (1975). -/
+public theorem_wanted satDec_polyManyOneRed_feasibleRegisterAssignmentOutDegreeAtMostTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feasibleRegisterAssignmentOutDegreeAtMostTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeasibleRegisterAssignmentOutDegreeAtMostTwo

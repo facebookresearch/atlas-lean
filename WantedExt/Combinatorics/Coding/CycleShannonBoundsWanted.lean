@@ -12,10 +12,16 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Combinatorics.Coding.CycleShannonBounds
 public import MathlibExt.Combinatorics.Coding.PolakSchrijver
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleElevenConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsMathewOstergard2017LowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
 
 /-!
 # Known cycle-capacity construction and rate requests
@@ -27,7 +33,18 @@ integer profiles below perform only arithmetic, using `BPZProfile`, `BPZProfile.
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneConstruction`; they do
 not supply independent sets or prove that a profile comes from a valid tuple. The
 twenty-one-cycle lower bound `bpz2026CycleTwentyOneLowerBound` is proved in
-`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound`.
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound`. The
+nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`, and the
+nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
+lower bound `bpz2026CycleNineteenLowerBound` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
+Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
+in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
+`bpz2026CycleSevenLowerBound` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
+`bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
+defined there.
 
 Source: Optimization Problems, constant 9a, pinned at
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`; Gao arXiv:2607.27869;
@@ -40,20 +57,6 @@ Approximate decimal displays are not asserted as equalities or rational bounds.
 namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
-
-/-- **Vesel–Žerovnik lower bound for the capacity of the 7-cycle.** The Shannon capacity of the
-$7$-cycle is at least $108^{1/4}$.
-
-Source: Vesel--Žerovnik (2002), exact rate row; no unprinted code is supplied. -/
-theorem_wanted veselZerovnik2002LowerBound :
-  ENNReal.rpow 108 ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-
-/-- **Itty–Rosin–Carstensen–Reichman lower bound for the capacity of the 7-cycle.** The Shannon
-capacity of the $7$-cycle is at least $134753^{1/10}$, as an inequality in $[0, \infty]$.
-
-Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, exact tenth-root rate. -/
-theorem_wanted ittyRosinCarstensenReichman2026LowerBound :
-  ENNReal.rpow 134753 ((10 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
 
 /-- **Itty–Rosin–Carstensen–Reichman code of dimension 10 for the 7-cycle.** There is a finite
 set $A$ of words of length $10$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
@@ -90,56 +93,6 @@ Source: Gao, arXiv:2607.27869, exact dimension-200 root rate. -/
 theorem_wanted gao2026LowerBound :
   ENNReal.rpow (gao2026M40 : ENNReal) ((200 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
 
-/-- **Buys–Polak–Zuiddam one-block profile for the 7-cycle.** This is the Buys–Polak–Zuiddam
-(BPZ) profile whose code, pairs, auxiliary and neutral coordinates are $367$, $8$, $367$ and $322$.
-
-Only these four integers are recorded, not BPZ's five-dimensional construction behind them.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi1 : BPZProfile := ⟨367, 8, 367, 322⟩
-/-- **Buys–Polak–Zuiddam two-block profile for the 7-cycle.** This is $p_1 \star p_1$, where $p_1$
-is the one-block 7-cycle profile, whose code, pairs, auxiliary and neutral coordinates are $367$,
-$8$, $367$ and $322$, and $\star$ is the Buys–Polak–Zuiddam (BPZ) profile product.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi2 : BPZProfile := bpzC7Pi1.star bpzC7Pi1
-/-- **Three-block BPZ seven-cycle profile.** A BPZ profile is a quadruple of integers
-(code, pairs, auxiliary, neutral), and $\star$ denotes the BPZ profile product. The three-block
-seven-cycle profile of Buys–Polak–Zuiddam is $\pi_3 = \pi_1 \star \pi_2$, where
-$\pi_1 = (367, 8, 367, 322)$ is the one-block profile and $\pi_2 = \pi_1 \star \pi_1$ is the
-two-block profile.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi3 : BPZProfile := bpzC7Pi1.star bpzC7Pi2
-/-- **Five-block BPZ seven-cycle profile.** A BPZ profile is a quadruple of integers
-(code, pairs, auxiliary, neutral), and $\star$ denotes the BPZ profile product. The five-block
-seven-cycle profile of Buys–Polak–Zuiddam is $\pi_5 = \pi_2 \star \pi_3$, where
-$\pi_1 = (367, 8, 367, 322)$, $\pi_2 = \pi_1 \star \pi_1$ and $\pi_3 = \pi_1 \star \pi_2$ are
-the one-, two- and three-block profiles.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi5 : BPZProfile := bpzC7Pi2.star bpzC7Pi3
-/-- **Buys–Polak–Zuiddam ten-block profile for the 7-cycle.** This is $p_5 \star p_5$, where $p_5$
-is the five-block 7-cycle profile and $\star$ is the Buys–Polak–Zuiddam (BPZ) profile product.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi10 : BPZProfile := bpzC7Pi5.star bpzC7Pi5
-/-- **Buys–Polak–Zuiddam twenty-block profile for the 7-cycle.** This is $p_{10} \star p_{10}$,
-where $p_{10}$ is the ten-block 7-cycle profile and $\star$ is the Buys–Polak–Zuiddam (BPZ)
-profile product.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi20 : BPZProfile := bpzC7Pi10.star bpzC7Pi10
-/-- **Forty-block BPZ seven-cycle profile.** A BPZ profile is a quadruple of integers
-(code, pairs, auxiliary, neutral), and $\star$ denotes the BPZ profile product. The final
-forty-block seven-cycle profile of Buys–Polak–Zuiddam is $\pi_{40} = \pi_{20} \star \pi_{20}$,
-where $\pi_1 = (367, 8, 367, 322)$, $\pi_2 = \pi_1 \star \pi_1$, $\pi_3 = \pi_1 \star \pi_2$,
-$\pi_5 = \pi_2 \star \pi_3$, $\pi_{10} = \pi_5 \star \pi_5$ and
-$\pi_{20} = \pi_{10} \star \pi_{10}$.
-
-Source: BPZ, arXiv:2607.29681, seven-cycle construction. -/
-def bpzC7Pi40 : BPZProfile := bpzC7Pi20.star bpzC7Pi20
-
 set_option linter.style.longLine false in
 /-- **Code coordinate of the forty-block BPZ seven-cycle profile.** The code coordinate (the
 first of the four integer coordinates) of the forty-block seven-cycle profile $\pi_{40}$ of
@@ -161,14 +114,6 @@ $7$-cycle and has exactly $M$ elements.
 Source: BPZ, arXiv:2607.29681, the exact forty-block dimension-200 construction. -/
 theorem_wanted bpz2026CycleSevenConstruction :
   ∃ A : Finset (Fin 200 → ZMod 7), IsCycleCode 7 A ∧ A.card = bpzC7Pi40.code.toNat
-
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 7-cycle.** Let $c$ be the code
-coordinate of BPZ's final forty-block seven-cycle profile, and let $M = \max(c, 0)$. Then
-$M^{1/200}$ is at most the Shannon capacity of the $7$-cycle, as an inequality in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, the exact dimension-200 root rate. -/
-theorem_wanted bpz2026CycleSevenLowerBound :
-  ENNReal.rpow (bpzC7Pi40.code.toNat : ENNReal) ((200 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
 
 set_option linter.style.longLine false in
 /-- **Tandon's dimension-500 code size.** Tandon's dimension-500 code size is the natural number
@@ -197,70 +142,6 @@ dimension-500 code size. The Shannon capacity of the $7$-cycle is at least $(M^*
 Source: Tandon, arXiv:2608.30273, exact dimension-500 root rate. -/
 theorem_wanted tandon2026LowerBound :
   ENNReal.rpow (tandon2026Mstar : ENNReal) ((500 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-
-/-- **One-block BPZ profile for the 11-cycle.** The one-block eleven-cycle profile of Buys,
-Polak and Zuiddam is the profile with code coordinate $148$, pairs coordinate $3$, auxiliary
-coordinate $148$ and neutral coordinate $142$.
-
-In the source this profile comes from a construction in dimension $3$; that origin is not
-checked here.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi1 : BPZProfile := ⟨148, 3, 148, 142⟩
-/-- **Two-block BPZ profile for the 11-cycle.** The two-block eleven-cycle profile of Buys,
-Polak and Zuiddam is the profile product $\pi_1 \star \pi_1$, where $\pi_1$ is their one-block
-eleven-cycle profile.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi2 : BPZProfile := bpzC11Pi1.star bpzC11Pi1
-/-- **Three-block BPZ profile for the 11-cycle.** The three-block eleven-cycle profile of Buys,
-Polak and Zuiddam is the profile product $\pi_1 \star \pi_2$, where $\pi_1$ and $\pi_2$ are
-their one-block and two-block eleven-cycle profiles.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi3 : BPZProfile := bpzC11Pi1.star bpzC11Pi2
-/-- **Four-block BPZ profile for the 11-cycle.** The four-block eleven-cycle profile of Buys,
-Polak and Zuiddam is the profile product $\pi_2 \star \pi_2$, where $\pi_2$ is their two-block
-eleven-cycle profile.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi4 : BPZProfile := bpzC11Pi2.star bpzC11Pi2
-/-- **Seven-block BPZ profile for the 11-cycle.** The seven-block eleven-cycle profile of Buys,
-Polak and Zuiddam is the profile product $\pi_3 \star \pi_4$, where $\pi_3$ and $\pi_4$ are
-their three-block and four-block eleven-cycle profiles.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi7 : BPZProfile := bpzC11Pi3.star bpzC11Pi4
-/-- **Eight-block BPZ profile of the eleven-cycle.** The eight-block BPZ profile of the
-eleven-cycle is $\pi_4 \star \pi_4$, where $\pi_4$ is the four-block BPZ profile of the
-eleven-cycle and $\star$ is the BPZ profile product.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi8 : BPZProfile := bpzC11Pi4.star bpzC11Pi4
-/-- **Fourteen-block BPZ profile for the 11-cycle.** The fourteen-block eleven-cycle profile of
-Buys, Polak and Zuiddam is the profile product $\pi_7 \star \pi_7$, where $\pi_7$ is their
-seven-block eleven-cycle profile.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi14 : BPZProfile := bpzC11Pi7.star bpzC11Pi7
-/-- **Fifteen-block BPZ profile for the 11-cycle.** The fifteen-block eleven-cycle profile of
-Buys, Polak and Zuiddam is the profile product $\pi_7 \star \pi_8$, where $\pi_7$ and $\pi_8$
-are their seven-block and eight-block eleven-cycle profiles.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi15 : BPZProfile := bpzC11Pi7.star bpzC11Pi8
-/-- **Twenty-nine-block BPZ profile for the 11-cycle.** The twenty-nine-block eleven-cycle
-profile of Buys, Polak and Zuiddam is the profile product $\pi_{14} \star \pi_{15}$, where
-$\pi_{14}$ and $\pi_{15}$ are their fourteen-block and fifteen-block eleven-cycle profiles.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi29 : BPZProfile := bpzC11Pi14.star bpzC11Pi15
-/-- **Fifty-eight-block BPZ profile for the 11-cycle.** The final fifty-eight-block eleven-cycle
-profile of Buys, Polak and Zuiddam is the profile product $\pi_{29} \star \pi_{29}$, where
-$\pi_{29}$ is their twenty-nine-block eleven-cycle profile.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
-def bpzC11Pi58 : BPZProfile := bpzC11Pi29.star bpzC11Pi29
 
 /-- **One-block BPZ profile of the thirteen-cycle.** The one-block BPZ profile of the
 thirteen-cycle is the BPZ profile with code coordinate $62530$, pairs coordinate $1014$,
@@ -328,49 +209,6 @@ This is the final profile of BPZ's fifteen-cycle construction.
 Source: BPZ, arXiv:2607.29681, fifteen-cycle construction. -/
 def bpzC15Pi1024 : BPZProfile := bpzProfileSquareIter 10 bpzC15Pi1
 
-/-- **Buys–Polak–Zuiddam one-block profile for the 19-cycle.** This is the Buys–Polak–Zuiddam
-(BPZ) profile whose code, pairs, auxiliary and neutral coordinates are $7666$, $2$, $7666$
-and $7661$.
-
-Only these four integers are recorded, not BPZ's four-dimensional construction behind them.
-
-Source: BPZ, arXiv:2607.29681, nineteen-cycle construction. -/
-def bpzC19Pi1 : BPZProfile := ⟨7666, 2, 7666, 7661⟩
-/-- **Buys–Polak–Zuiddam 4096-block profile for the 19-cycle.** Let $p_0$ be the one-block
-19-cycle profile, whose code, pairs, auxiliary and neutral coordinates are $7666$, $2$,
-$7666$ and $7661$, and let $p_{j+1} = p_j \star p_j$, where $\star$ is the
-Buys–Polak–Zuiddam (BPZ) profile product. This profile is $p_{12}$, the result of squaring
-$p_0$ twelve times.
-
-Source: BPZ, arXiv:2607.29681, nineteen-cycle construction. -/
-def bpzC19Pi4096 : BPZProfile := bpzProfileSquareIter 12 bpzC19Pi1
-
-/-- **Buys–Polak–Zuiddam one-block profile for the 23-cycle.** This is the Buys–Polak–Zuiddam
-(BPZ) profile whose code, pairs, auxiliary and neutral coordinates are $16466$, $30$,
-$16466$ and $16323$.
-
-Only these four integers are recorded, not BPZ's four-dimensional construction behind them.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction. -/
-def bpzC23Pi1 : BPZProfile := ⟨16466, 30, 16466, 16323⟩
-/-- **Buys–Polak–Zuiddam 512-block profile for the 23-cycle.** Let $p_0$ be the one-block
-23-cycle profile, whose code, pairs, auxiliary and neutral coordinates are $16466$, $30$,
-$16466$ and $16323$, and let $p_{j+1} = p_j \star p_j$, where $\star$ is the
-Buys–Polak–Zuiddam (BPZ) profile product. This profile is $p_9$, the result of squaring
-$p_0$ nine times.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction. -/
-def bpzC23Pi512 : BPZProfile := bpzProfileSquareIter 9 bpzC23Pi1
-
-/-- **Buys–Polak–Zuiddam code for the eleven-cycle in dimension 174.** Let $c$ be the code
-coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. There
-is a finite set of words of length $174$ over $\mathbb{Z}/11\mathbb{Z}$ that is an independent
-code for the $11$-cycle and has exactly $\max(c, 0)$ elements.
-
-Source: BPZ, arXiv:2607.29681, eleven-cycle construction in dimension 174. -/
-theorem_wanted bpz2026CycleElevenConstruction :
-  ∃ A : Finset (Fin 174 → ZMod 11), IsCycleCode 11 A ∧ A.card = bpzC11Pi58.code.toNat
-
 /-- **Buys–Polak–Zuiddam code for the 13-cycle in length 432.** Let $c$ be the code coordinate
 of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$. There is a
 finite set of words of length $432$ over $\mathbb{Z}/13\mathbb{Z}$ that is an independent code
@@ -388,33 +226,6 @@ for the $15$-cycle and has exactly $\max(c, 0)$ elements.
 Source: BPZ, arXiv:2607.29681, fifteen-cycle construction in dimension 4096. -/
 theorem_wanted bpz2026CycleFifteenConstruction :
   ∃ A : Finset (Fin 4096 → ZMod 15), IsCycleCode 15 A ∧ A.card = bpzC15Pi1024.code.toNat
-
-/-- **Buys–Polak–Zuiddam code for the nineteen-cycle in dimension 16384.** Let $c$ be the code
-coordinate of the $4096$-block nineteen-cycle profile $\pi_{4096}$ of Buys–Polak–Zuiddam. There
-is a finite set of words of length $16384$ over $\mathbb{Z}/19\mathbb{Z}$ that is an independent
-code for the $19$-cycle and has exactly $\max(c, 0)$ elements.
-
-Source: BPZ, arXiv:2607.29681, nineteen-cycle construction in dimension 16384. -/
-theorem_wanted bpz2026CycleNineteenConstruction :
-  ∃ A : Finset (Fin 16384 → ZMod 19), IsCycleCode 19 A ∧ A.card = bpzC19Pi4096.code.toNat
-
-/-- **Buys–Polak–Zuiddam code for the 23-cycle in length 2048.** Let $c$ be the code coordinate
-of BPZ's final twenty-three-cycle profile after nine squarings, and let $M = \max(c, 0)$. There
-is a finite set of words of length $2048$ over $\mathbb{Z}/23\mathbb{Z}$ that is an independent
-code for the $23$-cycle and has exactly $M$ elements.
-
-Source: BPZ, arXiv:2607.29681, twenty-three-cycle construction in dimension 2048. -/
-theorem_wanted bpz2026CycleTwentyThreeConstruction :
-  ∃ A : Finset (Fin 2048 → ZMod 23), IsCycleCode 23 A ∧ A.card = bpzC23Pi512.code.toNat
-
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
-coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
-$\max(c, 0)^{1/174}$ is at most the Shannon capacity of the $11$-cycle, as an inequality in
-$[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact eleven-cycle root rate. -/
-theorem_wanted bpz2026CycleElevenLowerBound :
-  ENNReal.rpow (bpzC11Pi58.code.toNat : ENNReal) ((174 : ℝ)⁻¹) ≤ shannonCapacityCycle 11
 
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 13-cycle.** Let $c$ be the code
 coordinate of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$.
@@ -434,22 +245,5 @@ Source: BPZ, arXiv:2607.29681, exact fifteen-cycle root rate. -/
 theorem_wanted bpz2026CycleFifteenLowerBound :
   ENNReal.rpow (bpzC15Pi1024.code.toNat : ENNReal) ((4096 : ℝ)⁻¹) ≤ shannonCapacityCycle 15
 
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 19-cycle.** Let $c$ be the code
-coordinate of BPZ's final nineteen-cycle profile after twelve squarings, and let
-$M = \max(c, 0)$. Then $M^{1/16384}$ is at most the Shannon capacity of the $19$-cycle, as an
-inequality in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact nineteen-cycle root rate. -/
-theorem_wanted bpz2026CycleNineteenLowerBound :
-  ENNReal.rpow (bpzC19Pi4096.code.toNat : ENNReal) ((16384 : ℝ)⁻¹) ≤ shannonCapacityCycle 19
-
-/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 23-cycle.** Let $c$ be the code
-coordinate of BPZ's final twenty-three-cycle profile after nine squarings, and let
-$M = \max(c, 0)$. Then $M^{1/2048}$ is at most the Shannon capacity of the $23$-cycle, as an
-inequality in $[0, \infty]$.
-
-Source: BPZ, arXiv:2607.29681, exact twenty-three-cycle root rate. -/
-theorem_wanted bpz2026CycleTwentyThreeLowerBound :
-  ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤ shannonCapacityCycle 23
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

@@ -16,3 +16,5 @@
 - [French-flag regions](le-profile-iff.md)
 - [Boundary shift](threshold-position-mul.md)
 - [Doubling the source flux shifts boundaries by $\lambda \log 2$](threshold-position-two-mul.md)
+- [Morphogens, Turing patterns and developmental patterning](part-03/README.md)
+- [Positional information, robustness and scaling](positional-information-and-scaling/README.md)
