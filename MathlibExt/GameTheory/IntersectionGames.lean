@@ -67,8 +67,8 @@ open Finset
 
 variable {Player : Type*}
 
-/-- **Dual game.** For a cooperative game `v` on a set `N` of players, the game `v*` with
-`v*(S) = v(N) - v(N \ S)` for every coalition `S ⊆ N`.
+/-- **Dual game.** For a cooperative game $v$ on a set $N$ of players, the game $v^*$ with
+$v^*(S) = v(N) - v(N \setminus S)$ for every coalition $S \subseteq N$.
 
 Source: derived here. -/
 noncomputable def dualGame : CoopGame Player →ₗ[ℝ] CoopGame Player where
@@ -88,8 +88,8 @@ theorem dualGame_charFun (v : CoopGame Player) (S : Set Player) :
     (dualGame v).charFun S = v.charFun Set.univ - v.charFun Sᶜ :=
   rfl
 
-/-- **Duality is an involution.** For every cooperative game `v`, the dual (`dualGame`) of the
-dual of `v` is `v`.
+/-- **Duality is an involution.** For every cooperative game $v$, the dual (`dualGame`) of the
+dual of $v$ is $v$.
 
 Source: derived here. -/
 theorem dualGame_dualGame (v : CoopGame Player) : dualGame (dualGame v) = v := by
@@ -105,14 +105,14 @@ theorem dualGame_injective : Function.Injective (dualGame (Player := Player)) :=
   Function.LeftInverse.injective dualGame_dualGame
 
 open Classical in
-/-- **Game of the coalitions meeting a set.** For a finite set `T` of players, the game `g_T` that
-gives worth `1` to every coalition `S` that meets `T`, that is with `S ∩ T` nonempty, and worth `0`
-to every other coalition.
+/-- **Game of the coalitions meeting a set.** For a finite set $T$ of players, the game $g_T$ that
+gives worth $1$ to every coalition $S$ that meets $T$, that is with $S \cap T$ nonempty, and
+worth $0$ to every other coalition.
 
-Source: introduced here, for the game `g_C` of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
+Source: introduced here, for the game $g_C$ of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
 Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical Biology 86
-(2024), 103, Eq. (9) in the proof of Lemma 4.1, which is defined there for every subset `C` of a
-nonempty finite set `X` as a game on the subsets of `X`. -/
+(2024), 103, Eq. (9) in the proof of Lemma 4.1, which is defined there for every subset $C$ of a
+nonempty finite set $X$ as a game on the subsets of $X$. -/
 noncomputable def intersectionGame (T : Finset Player) : CoopGame Player :=
   ⟨fun S => if ((T : Set Player) ∩ S).Nonempty then 1 else 0, by simp⟩
 
@@ -122,8 +122,8 @@ theorem intersectionGame_charFun (T : Finset Player) (S : Set Player) :
     (intersectionGame T).charFun S = if ((T : Set Player) ∩ S).Nonempty then 1 else 0 :=
   rfl
 
-/-- **The game of the coalitions meeting the empty set.** The game `g_∅` of the coalitions meeting
-the empty set (`intersectionGame`) is the zero game.
+/-- **The game of the coalitions meeting the empty set.** The game $g_\emptyset$ of the
+coalitions meeting the empty set (`intersectionGame`) is the zero game.
 
 Source: derived here. -/
 theorem intersectionGame_empty : intersectionGame (∅ : Finset Player) = 0 := by
@@ -132,37 +132,40 @@ theorem intersectionGame_empty : intersectionGame (∅ : Finset Player) = 0 := b
 
 /-! ### Values on a subspace of games -/
 
-/-- **Additive value.** For a linear subspace `L` of the cooperative games on a set `N` of players,
-a map `Φ : L → ℝ^N` with `Φ(v + w) = Φ(v) + Φ(w)` for all `v, w ∈ L`.
+/-- **Additive value.** For a linear subspace $L$ of the cooperative games on a set $N$ of players,
+a map $\Phi : L \to \mathbb{R}^N$ with $\Phi(v + w) = \Phi(v) + \Phi(w)$ for all $v, w \in L$.
 
 Source: introduced here, for the additivity (A) of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 2, which is stated there for an index on the weightings `𝕃(𝒞)` of a
-cluster system `𝒞` and used in Theorem 4.3 for an index on the space `𝕻𝔻(𝒞)` of games. -/
+Biology 86 (2024), 103, Section 2, which is stated there for an index on the weightings
+$\mathbb{L}(\mathcal{C})$ of a cluster system $\mathcal{C}$ and used in Theorem 4.3 for an index on
+the space $\mathbb{PD}(\mathcal{C})$ of games. -/
 def IsAdditiveValue {L : Submodule ℝ (CoopGame Player)} (Φ : L → Player → ℝ) : Prop :=
   ∀ v w : L, Φ (v + w) = Φ v + Φ w
 
-/-- **Pareto efficient value.** For a linear subspace `L` of the cooperative games on a finite set
-`N` of players, a map `Φ : L → ℝ^N` with `∑_{i ∈ N} Φ(v)(i) = v(N)` for every `v ∈ L`.
+/-- **Pareto efficient value.** For a linear subspace $L$ of the cooperative games on a finite set
+$N$ of players, a map $\Phi : L \to \mathbb{R}^N$ with $\sum_{i \in N} \Phi(v)(i) = v(N)$ for every
+$v \in L$.
 
 Source: introduced here, for the Pareto efficiency (PE) of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 4, which is stated there for an index on a linear subspace `L` of
-the games on the subsets of a nonempty finite set `X`. -/
+Biology 86 (2024), 103, Section 4, which is stated there for an index on a linear subspace $L$ of
+the games on the subsets of a nonempty finite set $X$. -/
 def IsParetoEfficient [Fintype Player] {L : Submodule ℝ (CoopGame Player)}
     (Φ : L → Player → ℝ) : Prop :=
   ∀ v : L, ∑ i, Φ v i = (v : CoopGame Player).charFun Set.univ
 
-/-- **Group proportional value.** For a linear subspace `L` of the cooperative games on a set `N`
-of players, a map `Φ : L → ℝ^N` such that `Φ(a g_T)(i) = a / |T|` for `i ∈ T` and
-`Φ(a g_T)(i) = 0` for `i ∉ T`, for every nonempty finite `T ⊆ N` and every `a ∈ ℝ` with
-`a g_T ∈ L`, where `g_T` is the game of the coalitions meeting `T` (`intersectionGame`).
+/-- **Group proportional value.** For a linear subspace $L$ of the cooperative games on a set $N$
+of players, a map $\Phi : L \to \mathbb{R}^N$ such that $\Phi(a g_T)(i) = a / |T|$ for $i \in T$
+and $\Phi(a g_T)(i) = 0$ for $i \notin T$, for every nonempty finite $T \subseteq N$ and every
+$a \in \mathbb{R}$ with $a g_T \in L$, where $g_T$ is the game of the coalitions meeting $T$
+(`intersectionGame`).
 
 Source: introduced here, for the group proportionality (GP) of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 4, which is stated there for an index on a linear subspace `L` of
-the games on the subsets of a nonempty finite set `X`, for every nonempty `C ⊆ X` and every `a ∈ ℝ`,
-with a reference to Haake et al. (2008). -/
+Biology 86 (2024), 103, Section 4, which is stated there for an index on a linear subspace $L$ of
+the games on the subsets of a nonempty finite set $X$, for every nonempty $C \subseteq X$ and every
+$a \in \mathbb{R}$, with a reference to Haake et al. (2008). -/
 def IsGroupProportional [DecidableEq Player] {L : Submodule ℝ (CoopGame Player)}
     (Φ : L → Player → ℝ) : Prop :=
   ∀ (T : Finset Player), T.Nonempty → ∀ (a : ℝ) (h : a • intersectionGame T ∈ L) (i : Player),
@@ -170,9 +173,9 @@ def IsGroupProportional [DecidableEq Player] {L : Submodule ℝ (CoopGame Player
 
 variable [DecidableEq Player]
 
-/-- **The dual of a unanimity game.** For a nonempty finite coalition `T`, the dual
-(`dualGame`) of the unanimity game of `T` (`unanimity`) is the game `g_T` of the coalitions
-meeting `T` (`intersectionGame`).
+/-- **The dual of a unanimity game.** For a nonempty finite coalition $T$, the dual
+(`dualGame`) of the unanimity game of $T$ (`unanimity`) is the game $g_T$ of the coalitions
+meeting $T$ (`intersectionGame`).
 
 Source: derived here. -/
 theorem dualGame_unanimity {T : Finset Player} (hT : T.Nonempty) :
@@ -217,7 +220,7 @@ private theorem shapleyWeight_card_compl_erase {i : Player} {S : Finset Player} 
   rw [h1, h2, mul_comm ((Fintype.card Player - S.card).factorial : ℝ)]
 
 /-- **Shapley's formula is invariant under duality.** On a finite set of players, Shapley's
-formula (`shapleyFormula`) pays every player the same in a cooperative game `v` as in its dual
+formula (`shapleyFormula`) pays every player the same in a cooperative game $v$ as in its dual
 game (`dualGame`).
 
 Source: derived here. -/
@@ -247,25 +250,25 @@ theorem shapleyFormula_dualGame (v : CoopGame Player) :
     ring
 
 /-- **Shapley's formula on the game of the coalitions meeting a set.** On a finite set of
-players, Shapley's formula (`shapleyFormula`) pays `1 / |T|` to each member of a nonempty
-coalition `T` in the game `g_T` of the coalitions meeting `T` (`intersectionGame`), and `0` to
+players, Shapley's formula (`shapleyFormula`) pays $1 / |T|$ to each member of a nonempty
+coalition $T$ in the game $g_T$ of the coalitions meeting $T$ (`intersectionGame`), and $0$ to
 every other player.
 
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
 Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, proof of Theorem 4.3, where
-the Shapley value of `a g_C` is computed for every `a ∈ ℝ`. -/
+the Shapley value of $a g_C$ is computed for every $a \in \mathbb{R}$. -/
 theorem shapleyFormula_intersectionGame {T : Finset Player} (hT : T.Nonempty) (i : Player) :
     shapleyFormula (intersectionGame T) i = if i ∈ T then 1 / (T.card : ℝ) else 0 := by
   rw [← dualGame_unanimity hT, shapleyFormula_dualGame, shapleyFormula_unanimity hT]
 
 omit [DecidableEq Player] [Fintype Player] in
 /-- **The games of the coalitions meeting a set are linearly independent.** On a finite set of
-players, the games `g_T` of the coalitions meeting `T` (`intersectionGame`), for the nonempty
-coalitions `T`, are linearly independent.
+players, the games $g_T$ of the coalitions meeting $T$ (`intersectionGame`), for the nonempty
+coalitions $T$, are linearly independent.
 
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
 Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, proof of Lemma 4.1, where
-this follows from the full rank of the intersection matrix of the nonempty subsets of `X`, quoted
+this follows from the full rank of the intersection matrix of the nonempty subsets of $X$, quoted
 there from Jukna (2011, p. 216). -/
 theorem linearIndependent_intersectionGame [Finite Player] :
     LinearIndependent ℝ
