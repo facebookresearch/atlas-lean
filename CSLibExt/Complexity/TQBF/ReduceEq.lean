@@ -85,8 +85,8 @@ variable {k : ℕ} (c : Code k) (b : Bounds)
 /-! ### The prefix -/
 
 theorem qPrefix_eq (n : ℕ) :
-    qPrefix (WN c b n) (IN b n) (GN c b n) =
-      prefixN c b n (List.range (WN c b n)) (List.range (2 * WN c b n)) (List.range (IN b n))
+    qPrefix (WN c b n) (b.levels n) (GN c b n) =
+      prefixN c b n (List.range (WN c b n)) (List.range (2 * WN c b n)) (List.range (b.levels n))
         (List.range (GN c b n)) := by
   unfold qPrefix prefixN lvlsPref auxBase
   simp only [Nat.sub_zero, range'_zero]
@@ -102,7 +102,7 @@ theorem qPrefix_eq (n : ℕ) :
 /-! ### The level clauses -/
 
 theorem lvlsMat_eq (n : ℕ) :
-    lvlsMat (WN c b n) (IN b n) 0 = lvlN c b n (List.range (WN c b n)) (List.range (IN b n)) := by
+    lvlsMat (WN c b n) (b.levels n) 0 = lvlN c b n (List.range (WN c b n)) (List.range (b.levels n)) := by
   simp only [lvlsMat, lvlN, Nat.sub_zero, range'_zero]
   apply List.flatMap_congr
   intro r _
@@ -127,8 +127,6 @@ local notation "𝒫" => prmOf c b x
 theorem P_W : (𝒫).W = WN c b x.length := rfl
 
 theorem P_G : (𝒫).G = GN c b x.length := rfl
-
-theorem levels_eq : b.levels x.length = IN b x.length := rfl
 
 theorem P_N : (𝒫).N = c.stateBound := rfl
 
@@ -205,8 +203,8 @@ local notation "ℐ" => b.levels x.length
 local notation "μ" => Sum.elim (xLoc (Prm.W (prmOf c b x)) (b.levels x.length))
   (Prm.aloc (prmOf c b x) (b.levels x.length))
 
-theorem levels_pos : b.levels x.length = (IN b x.length - 1) + 1 := by
-  unfold Bounds.levels IN; omega
+theorem levels_pos : b.levels x.length = (b.levels x.length - 1) + 1 := by
+  unfold Bounds.levels; omega
 
 theorem xLoc_eq (j : Fin (𝒫).W) : xLoc (𝒫).W ℐ j = xBN c b x.length + j := by
   rw [levels_pos b x]
@@ -313,11 +311,11 @@ theorem oldL_map (i : Fin (𝒫).k) (v : Fin (𝒫).D) (bb : Bool) :
   unfold Prm.oldL oldN
   by_cases h : (v : ℕ) = (𝒫).R
   · rw [ite_eq_left h]
-    have : (v : ℕ) = RN b x.length := h
+    have : (v : ℕ) = (2 * b.space x.length) := h
     simp only [this, decide_true, Bool.cond_true]
     rfl
   · rw [ite_eq_right h]
-    have : ¬ (v : ℕ) = RN b x.length := h
+    have : ¬ (v : ℕ) = (2 * b.space x.length) := h
     simp only [this, decide_false, Bool.cond_false]
     rfl
 
