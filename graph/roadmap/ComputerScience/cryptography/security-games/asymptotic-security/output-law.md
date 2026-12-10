@@ -1,4 +1,10 @@
-# Output Law
+# The distribution of the output word
 
-The output distribution on input $x$ for a uniform PPT machine: push the fair tape law
-forward by reading the output after a polynomial time bound, and take its mass function.
+For a uniform probabilistic polynomial-time machine
+and an input $x$, the distribution on binary words obtained from the law of the random tape by
+reading the output word after $q(|x|)$ transitions, for a polynomial running-time bound $q$
+chosen for the machine.
+
+## Sources
+
+- derived here.

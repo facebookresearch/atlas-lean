@@ -1,4 +1,9 @@
-# Measurable run output
+# Measurability of the output word
 
-The output word after a fixed number of transitions is a measurable function of the random
-bits, with the discrete measurable space on words.
+For every input $x$ and every number $t$ of
+transitions, the output word after $t$ transitions is a measurable function of the random tape,
+for the product σ-algebra on tapes and the discrete σ-algebra on binary words.
+
+## Sources
+
+- derived here.

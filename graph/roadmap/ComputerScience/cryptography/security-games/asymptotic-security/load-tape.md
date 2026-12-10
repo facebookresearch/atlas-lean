@@ -1,4 +1,8 @@
-# Load Tape
+# Loading the random tape
 
-Loading the bits $r(i)$ into auxiliary tape zero, leaving all heads, the state, the output
-and every ordinary work tape unchanged.
+Write the bits $r(i)$, for $i \in \mathbb{Z}$, into auxiliary
+tape zero, leaving all heads, the state, the output and every ordinary work tape unchanged.
+
+## Sources
+
+- derived here.
