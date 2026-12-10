@@ -3,7 +3,7 @@
 Start with the universal property: a map that is linear separately in two inputs becomes a linear map with a single tensor input. The structural isomorphisms describe how to calculate with elementary tensors. The last pages treat quotients, right exactness and a change of scalars. For the categorical adjunction see [Induce Restrict Scalars Adj](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-restrict-scalars-adj.md).
 
 - [The universal property of the tensor product of modules](universal-property.md)
-- [Tensoring with the base ring recovers the module](base-ring-as-tensor-unit.md)
+- [Tensoring with the base semiring recovers the semimodule](base-ring-as-tensor-unit.md)
 - [Interchanging the two factors of a tensor product](symmetry.md)
 - [Reassociating a tensor product of three modules](associativity.md)
 - [Tensoring distributes over an indexed direct sum](direct-sums.md)

@@ -1,6 +1,6 @@
 # Linear maps out of an extension of scalars
 
-Let $f:R\to S$ be a unital homomorphism of commutative rings. Let $M$ be an $R$-module and $N$ an $S$-module. Regard $N$ as an $R$-module through $f$, and give $S\otimes_R M$ its $S$-action on the first factor. There is an isomorphism of $S$-modules
+Let $f:R\to S$ be a unital homomorphism of commutative semirings. Let $M$ be an $R$-semimodule and $N$ an $S$-semimodule. Regard $N$ as an $R$-semimodule through $f$, and give $S\otimes_R M$ its $S$-action on the first factor. There is an isomorphism of $S$-semimodules
 
 $$
 \operatorname{Hom}_R(M,N)\longrightarrow
@@ -9,6 +9,10 @@ u\longmapsto\bigl(s\otimes m\mapsto s\,u(m)\bigr).
 $$
 
 On the left $S$ acts on the values in $N$. The inverse sends an $S$-linear map $w$ to $m\mapsto w(1\otimes m)$.
+
+## Remarks
+
+Conrad, Theorems 6.30–6.31 (pp. 48–49), gives both maps for commutative rings; Altman and Kleiman, Corollary (8.11), gives the corresponding adjunction.
 
 ## Sources
 

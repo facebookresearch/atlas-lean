@@ -1,6 +1,10 @@
 # Tensor products of surjective module maps are surjective
 
-Let $R$ be a commutative ring with identity. Suppose $u:M\to M'$ and $v:N\to N'$ are surjective $R$-linear maps. Then the linear map $u\otimes v:M\otimes_R N\to M'\otimes_R N'$ sending $m\otimes n$ to $u(m)\otimes v(n)$ is surjective.
+Let $R$ be a commutative semiring and let $M,M',N,N'$ be $R$-semimodules. Suppose $u:M\to M'$ and $v:N\to N'$ are surjective $R$-linear maps. Then the linear map $u\otimes v:M\otimes_R N\to M'\otimes_R N'$ sending $m\otimes n$ to $u(m)\otimes v(n)$ is surjective.
+
+## Remarks
+
+Conrad, *Tensor Products II*, Theorem 2.12 (p. 6), states the commutative-ring case.
 
 ## Sources
 
