@@ -4,7 +4,7 @@ Give the Schwartz space $\mathcal S=\mathcal S(\mathbb R^n)$ its topology, defin
 
 ## Depends on
 
-- [Schwartz space](schwartz-space.md)
+- [Schwartz functions and their seminorm topology](schwartz-space.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)

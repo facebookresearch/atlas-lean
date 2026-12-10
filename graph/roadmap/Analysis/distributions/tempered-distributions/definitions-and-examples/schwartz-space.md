@@ -1,4 +1,4 @@
-# Schwartz space
+# Schwartz functions and their seminorm topology
 
 Let $n$ be a positive integer. A *multi-index* is an $n$-tuple $\alpha=(\alpha_1,\dots,\alpha_n)\in\mathbb Z_+^n$ of nonnegative integers. For $x=(x_1,\dots,x_n)\in\mathbb R^n$ write $x^\alpha=x_1^{\alpha_1}\cdots x_n^{\alpha_n}$ and $\partial^\alpha=(\partial/\partial x_1)^{\alpha_1}\cdots(\partial/\partial x_n)^{\alpha_n}$. For a smooth (infinitely differentiable) function $\varphi\colon\mathbb R^n\to\mathbb C$ and multi-indices $\alpha,\beta$, put
 
