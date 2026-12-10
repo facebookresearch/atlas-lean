@@ -32895,6 +32895,7 @@
   "WantedExt/ComputerScience/LinearProbingTombstonesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Tombstones, Anti-Clustering and Graveyard Hashing", "folder": "tombstones-and-anti-clustering"},
   "WantedExt/ComputerScience/MatroidSecretaryWanted": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
   "WantedExt/ComputerScience/PersistencePropertiesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Crash safety"},
+  "WantedExt/ComputerScience/PetriNetMonotonicityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
   "WantedExt/ComputerScience/RecursiveVanEmdeBoasWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Recursive van Emde Boas Trees"},
   "WantedExt/ComputerScience/RegexWithBindingHierarchyWanted": {"to": "ComputerScience/databases", "title": "Query language expressiveness"},
   "WantedExt/ComputerScience/SemiRegularPolynomialSequenceWanted": {"to": "ComputerScience/cryptography", "title": "Post-quantum cryptography"},
