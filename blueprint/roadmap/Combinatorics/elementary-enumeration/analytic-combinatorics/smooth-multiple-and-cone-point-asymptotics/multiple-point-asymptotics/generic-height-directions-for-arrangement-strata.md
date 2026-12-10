@@ -7,6 +7,7 @@ The direction is generic for this stratification if every stationary point of $h
 ## Depends on
 
 - [Directional logarithmic height](../smooth-point-asymptotics/directional-logarithmic-height.md)
+- [Whitney stratification of a closed set](../../diagonals-amoebas-and-minimal-points/effective-critical-and-minimal-points/whitney-stratification-of-a-closed-set.md)
 
 ## Sources
 
