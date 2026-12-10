@@ -18,7 +18,7 @@ where the loss coefficient $l_i(t)$ collects all terms multiplying $x_i$ and dep
 
 ## Remarks
 
-The source's claims beyond the statement above. Rey, Hammad and Saberi rewrite the expected number of susceptibles at $t + 1$ "in compact form by eliminating constants and aggregating all the coefficients of variable $x_i(t)$ in a weight $l_i(t, \boldsymbol{\theta}(t))$" (Section 4.2, p. 9), and write: "Formulation $\hat{P}_k(t, \hat{\theta}(t))$ is a linear knapsack problem that can be solved in polynomial-time using a greedy algorithm by sorting nodes $\mathcal{V}_k$ by increasing loss-to-cost ratio $[l_i(t, \hat{\theta}(t))/C_i]_{i \in \mathcal{V}_k}$." (Section 4.3, p. 11). This is [Metapopulation SIRD Thompson-sampling allocation](exists-thompson-sampling-allocation.md).
+The source's claims beyond the statement above. Rey, Hammad and Saberi rewrite the expected number of susceptibles at $t + 1$ "in compact form by eliminating constants and aggregating all the coefficients of variable $x_i(t)$ in a weight $l_i(t, \boldsymbol{\theta}(t))$" (Section 4.2, p. 9), and write: "Formulation $\hat{P}_k(t, \hat{\theta}(t))$ is a linear knapsack problem that can be solved in polynomial-time using a greedy algorithm by sorting nodes $\mathcal{V}_k$ by increasing loss-to-cost ratio $[l_i(t, \hat{\theta}(t))/C_i]_{i \in \mathcal{V}_k}$." (Section 4.3, p. 11). They also write: "Our numerical results show that the proposed vaccine allocation policy achieves a larger reduction in the number of susceptible individuals, infections and deaths globally compared to a population-based policy." (Abstract). This is [Metapopulation SIRD Thompson-sampling allocation](exists-thompson-sampling-allocation.md).
 
 ## Depends on
 
@@ -26,7 +26,7 @@ The source's claims beyond the statement above. Rey, Hammad and Saberi rewrite t
 
 ## Expansion
 
-Thompson sampling handles the exploration–exploitation trade-off in learning efficiencies, following the Beta–Bernoulli bandit analysis of Agrawal and Goyal. The cap $\bar x_i$ accounts for the turnover of susceptibles by mobility: a node whose inflow is large relative to its population needs repeated vaccination sooner. In the global COVID-19 instance, the policy reduces susceptibles, infections and deaths relative to population-proportional allocation.
+Thompson sampling handles the exploration–exploitation trade-off in learning efficiencies, following the Beta–Bernoulli bandit analysis of Agrawal and Goyal (the source, Section 4.3, writes that "empirical studies have shown that TS is highly competitive to address the exploration-exploitation tradeoff in online learning problems (Chapelle and Li, 2011)" and adapts "the TS algorithm proposed by Agrawal and Goyal (2012) for general stochastic bandits"). The cap $\bar x_i$ accounts for the turnover of susceptibles by mobility: a node whose inflow is large relative to its population needs repeated vaccination sooner (the window is the source's, Section 4.3, where $m_i$ "represents a conservative estimate of the number of time periods needed to “renew” the population from a human mobility standpoint"; the rest of this sentence is derived, not stated in the source).
 
 ## Sources
 

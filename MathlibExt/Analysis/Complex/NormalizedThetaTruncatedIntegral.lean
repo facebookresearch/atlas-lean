@@ -194,7 +194,7 @@ private lemma integral_truncLog_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ
     rw [hlim]
     exact tendsto_atTop_iSup fun X Y hXY ↦ lintegral_mono fun pq ↦ hmono hXY pq
 
-/-- **The truncated theta integrals bound the integral of `log |F_τ|`.** Let `τ_l ∈ 𝔖_g` for `l`
+/-- **The truncated theta integrals bound the integral of $\log |F_\tau|$.** Let `τ_l ∈ 𝔖_g` for `l`
 in a finite set of `s` elements, `F_l` the normalized theta function of `τ_l`, and
 `ℓ_l(p, q) = log |F_l(τ_l p + q)|`, with values in `[-∞, +∞)` (`ENNReal.log`, `log 0 = -∞`). If
 `a ∈ ℝ` satisfies, for every natural number `X`,

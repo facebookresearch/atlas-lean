@@ -12,7 +12,11 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import CSLibExt.Algorithms.SAT.TwoSAT.Basic
 public import CSLibExt.Computability.Machines.Turing.MultiTape.TimeSpace
-public import WantedExt.Complexity.KeyTheorems.DinurGapAmplificationWanted
+public import CSLibExt.Complexity.KeyTheorems.DinurGapAmplificationDefs
+public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
 
 /-!
 # Boolean gap-2CSP in polynomial time
