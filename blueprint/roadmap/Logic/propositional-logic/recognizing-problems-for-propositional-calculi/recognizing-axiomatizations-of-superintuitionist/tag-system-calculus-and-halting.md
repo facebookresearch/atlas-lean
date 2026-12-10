@@ -20,7 +20,7 @@ The source states: "More precisely, we fix any signature $\Sigma$ such that $\{\
 
 ## Proof depends on
 
-None.
+- [Le iff derives axioms](../../propositional-calculi-with-modus-ponens-and-subs/le-iff-derives-axioms.md)
 
 ## Sources
 

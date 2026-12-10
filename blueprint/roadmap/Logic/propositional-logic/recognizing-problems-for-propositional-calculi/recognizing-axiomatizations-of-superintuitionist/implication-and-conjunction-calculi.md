@@ -23,6 +23,7 @@ The source's claims beyond the statement above. Bokov, reporting the theorem, st
 - [Halting of a tag system](../../../../TheoryOfComputation/equivalence-of-models/tag-systems/halting-of-a-tag-system.md)
 - [Some tag system with deletion number 2 and appendants of length 1 to 3 has an undecidable halting problem](../../../../TheoryOfComputation/equivalence-of-models/tag-systems/a-2-tag-system-with-undecidable-halting.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Le iff derives axioms](../../propositional-calculi-with-modus-ponens-and-subs/le-iff-derives-axioms.md)
 
 ## Sources
 
