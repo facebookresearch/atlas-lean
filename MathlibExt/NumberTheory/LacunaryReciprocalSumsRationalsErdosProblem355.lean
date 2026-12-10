@@ -27,7 +27,7 @@ Sources:
   an interval, arXiv:2509.24971 (2025), https://arxiv.org/abs/2509.24971; published in
   Acta Arithmetica (2026), https://doi.org/10.4064/aa251001-13-1.
 
-UnsolvedMath record UM-30006835 (`EP-355`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006835 (`EP-355`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sequence is `a : ℕ → ℕ` with positive terms and `a (n + 1) ≥ c · a n` for a fixed `c > 1`, so it
 is strictly increasing; `A'` is a finite set of its terms. Compared with the formal-conjectures
