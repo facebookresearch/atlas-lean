@@ -6,7 +6,7 @@ Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a
 
 $$\mathcal{R}Q(x,a) - Q^\pi(x,a) = \sum_{t \ge 1} \gamma^t\, \mathbb{E}^\mu_{x,a}\Bigl[\Bigl(\prod_{i=1}^{t-1} c_i\Bigr)\bigl((\mathbb{E}_\pi \Delta Q)(x_t) - c_t\, \Delta Q(x_t, a_t)\bigr)\Bigr],$$
 
-where $(\mathbb{E}_\pi \Delta Q)(y) = \sum_b \pi(b \mid y) \Delta Q(y,b)$; the series is absolutely convergent.
+where $(\mathbb{E}_\pi \Delta Q)(y) = \sum_b \pi(b \mid y) \Delta Q(y,b)$.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ where $(\mathbb{E}_\pi \Delta Q)(y) = \sum_b \pi(b \mid y) \Delta Q(y,b)$; the s
 
 ## Expansion
 
-Since $\mathcal{R}Q^\pi = Q^\pi$, subtracting the two absolutely convergent series that define $\mathcal{R}Q(x,a)$ and $\mathcal{R}Q^\pi(x,a)$ term by term, the rewards cancel and
+Derived here, not the source's proof. Since $\mathcal{R}Q^\pi = Q^\pi$, subtracting the two absolutely convergent series that define $\mathcal{R}Q(x,a)$ and $\mathcal{R}Q^\pi(x,a)$ term by term, the rewards cancel and
 
 $$\mathcal{R}Q(x,a) - Q^\pi(x,a) = \Delta Q(x,a) + \sum_{t \ge 0} \gamma^t\, \mathbb{E}^\mu_{x,a}\Bigl[\Bigl(\prod_{s=1}^t c_s\Bigr)\bigl(\gamma (\mathbb{E}_\pi \Delta Q)(x_{t+1}) - \Delta Q(x_t,a_t)\bigr)\Bigr].$$
 
@@ -36,6 +36,10 @@ Multiplied by $\gamma^t$ and summed, both bounds are at most $\|\Delta Q\|\, C(x
 $$\Bigl|\mathbb{E}\bigl[W_{t-1}\bigl((\mathbb{E}_\pi \Delta Q)(x_t) - c_t\, \Delta Q(x_t,a_t)\bigr)\bigr]\Bigr| \le \|\Delta Q\|\, \bigl(\mathbb{E}[W_{t-1}] + \mathbb{E}[W_t]\bigr),$$
 
 and $\sum_{t \ge 1} \gamma^t (\mathbb{E}[W_{t-1}] + \mathbb{E}[W_t]) = \gamma C(x,a) + C(x,a) - 1 < \infty$. The source proves the identity by first regrouping the rewards; it states the lemma without a summability hypothesis.
+
+## Remarks
+
+The source states Lemma 1 for the operator (3) with "some non-negative coefficients $(c_{s})$" (Section 2), with no summability hypothesis; the finite expected discounted trace mass assumed above is the condition under which the [return-based operator](return-based-off-policy-operator.md) is defined here.
 
 ## Sources
 
