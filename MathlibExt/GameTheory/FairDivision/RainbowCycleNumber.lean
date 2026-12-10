@@ -34,8 +34,8 @@ import Mathlib.Tactic.Ring
 The rainbow cycle number `R(d)` (`rainbowCycleNumber`, with `RainbowCycleNumber.HasRainbowCycle`
 and `RainbowCycleNumber.AdmissiblePartCount`) is the largest number of nonempty parts of at most `d`
 vertices each in a partite digraph in which every vertex has an incoming neighbour in each other
-part and no directed cycle visits a part twice. It satisfies `d ≤ R(d) ≤ d ^ 4 + d`, and
-`R(d) ≤ (1 + o(1)) d log d`.
+part and no directed cycle has its vertices in pairwise distinct parts. It satisfies
+`d ≤ R(d) ≤ d ^ 4 + d`, and `R(d) ≤ (1 + o(1)) d log d`.
 
 ## Main results
 
