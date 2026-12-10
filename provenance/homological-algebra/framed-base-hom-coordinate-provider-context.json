@@ -1,0 +1,413 @@
+{
+  "kind": "Main-preserving context of already public framed APIs",
+  "actual_public_Main": "37b550938ca511bfa6eb51bc8715f532bc6cfa80",
+  "actual_public_core": "160275fd4eb54fcf1727b36e67c9b45a448b4151",
+  "actual_public_core_and_automorphisms": "28a90d13929a15557634d89d23c99ca4b5815aa7",
+  "actual_public_map_torsors": "c4fed7f00d974f36658701526fc2ac2c6c5a1a6c",
+  "actual_public_Baer_transport": "552e0539665dc4760ed2ab438552a1eaf673fe46",
+  "all_Main_paths_modes_and_blob_refs_retained": 303205,
+  "all_Main_Lean_source_paths_retained": 56865,
+  "inherited_already_public_framed_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/Equivalence.lean",
+      "mode": "100644",
+      "blob": "93d5c18867360e4c28077066b6b33d7e960ab9a2",
+      "sha256": "8b03109a2b1aaec68251733138e1cddd159d83ca62112fff1276a1ee4e740b61",
+      "bytes": 13587,
+      "lines": 329,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/FromDerivation.lean",
+      "mode": "100644",
+      "blob": "d12be2960f5ed2f87ed983f1c7c9d5a67c94d6c1",
+      "sha256": "1ee691221a3d30df0104fb970e5a847e961f3eacc35e2e5d3b31011d47841d2a",
+      "bytes": 9447,
+      "lines": 231,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/HomTorsor.lean",
+      "mode": "100644",
+      "blob": "a0101dc74fa65abe789e2d74c16d0125e3d615e3",
+      "sha256": "55b49c31332ad1112006b432cd569d7152758ffc1d83c1133ce71fe966f5a395",
+      "bytes": 9066,
+      "lines": 201,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/HomTorsorComposition.lean",
+      "mode": "100644",
+      "blob": "119bd3b765dc190aae869c5268d5b426b7829b69",
+      "sha256": "6882ca976973318f854c17b60cf3da5936f253baab023e5e5fd0b5b3206b611e",
+      "bytes": 9446,
+      "lines": 215,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/HomTorsorNaturality.lean",
+      "mode": "100644",
+      "blob": "d2883317d693d87be17d83db4fc5d8e2e63f19e6",
+      "sha256": "ea154ad865369c9c42ef515e554686ceedb2645b0b8546488ef055df02be662b",
+      "bytes": 8288,
+      "lines": 178,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/IdentityCoefficientTorsor.lean",
+      "mode": "100644",
+      "blob": "da4aa7d3f66b8037568a308779f1864f99d9cd42",
+      "sha256": "e045fa98c2382ad93a8613b9078957c8684661e35051af07c9505d49a416d4a4",
+      "bytes": 3862,
+      "lines": 98,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/Naturality.lean",
+      "mode": "100644",
+      "blob": "329fb27860d51d4a014f188bd7ca6bf1a6fe87db",
+      "sha256": "dea981712d0d7f684c658da508d61dc67a13d63231e810b9a20310ac16d2c739",
+      "bytes": 14806,
+      "lines": 332,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/RelativeHomTorsor.lean",
+      "mode": "100644",
+      "blob": "c6061d200dd179d4f3e0542883783f9b59656b8e",
+      "sha256": "516fc40bf78f3e1048c68c58dd6b70b31d1570416031bf504283fa1e633aeec7",
+      "bytes": 11887,
+      "lines": 251,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/RelativeHomTorsorComposition.lean",
+      "mode": "100644",
+      "blob": "c4ab98bc56392c8e09289674acb5bbb84f5ad402",
+      "sha256": "acc4a3d586af4d2f9d18526cbda358ad997f448069261f3971494b990e1f4069",
+      "bytes": 9881,
+      "lines": 214,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/RelativeHomTorsorNaturality.lean",
+      "mode": "100644",
+      "blob": "ef065187a10445480f13a14b51ab68a24c5beed6",
+      "sha256": "c577fbb990cc9ab39b5e83bbdf09dd3f9299b022ebe4352266cac7e1d39f3eba",
+      "bytes": 13100,
+      "lines": 251,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/ToDerivation.lean",
+      "mode": "100644",
+      "blob": "f8e80104e8203358ab9a6f7019a3ba4359f1b812",
+      "sha256": "cd826c1530992548a2ed660a95420d45d0348e2e2c67e6a9ebdcfbb1ec9e3de6",
+      "bytes": 10164,
+      "lines": 237,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerAffine.lean",
+      "mode": "100644",
+      "blob": "61833500c9448e9c728b6d2a266fcbe39d7c850f",
+      "sha256": "eb0b5965163537df2f8f07065097d4fcf1410068d0225d6814c43fffceff200a",
+      "bytes": 10420,
+      "lines": 228,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerDerivations.lean",
+      "mode": "100644",
+      "blob": "eed33df594d8d486f92bcb9ea6ed7bcbef3e9f2d",
+      "sha256": "5e1bbf90fcee6614cb936114aa1d28c2e921178ff0a53d31589c06317cc53690",
+      "bytes": 9273,
+      "lines": 191,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerFunctor.lean",
+      "mode": "100644",
+      "blob": "269207a0316db517f88713536b1e2fa1b97fecbe",
+      "sha256": "99b68d270bca5403d84c69ee9723c9f7e0516ddac5bb2ba831820588ee20342f",
+      "bytes": 8830,
+      "lines": 202,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerPullbackNaturality.lean",
+      "mode": "100644",
+      "blob": "474ec14c1b01452c1c32630f1991ee3b2b0a7a1b",
+      "sha256": "93c65d88772477a92054e9c402239b2f55e6cb6605592f23fc0bd901f1d9fc7f",
+      "bytes": 8446,
+      "lines": 169,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerPushoutCoherence.lean",
+      "mode": "100644",
+      "blob": "0f8edfad5ffa9c4314d8c90e2ee244a7f2da673a",
+      "sha256": "ac8e6031c00c15704ef27749e896cf99f514de2d587a78642e3312ee2b50f3fe",
+      "bytes": 6451,
+      "lines": 131,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerPushoutNaturality.lean",
+      "mode": "100644",
+      "blob": "9779f42c2c371fdb2667a353aed02c7241db92d0",
+      "sha256": "5437fd23081d6de498e217bbf30c75291ed2fb9e1ce7720496c77f51b9c7ea4b",
+      "bytes": 10622,
+      "lines": 209,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerReframing.lean",
+      "mode": "100644",
+      "blob": "65abc2214338e005a224fbb6043277828d3bb590",
+      "sha256": "1a2e3ef4f299b3f142fc21f05bf7568026b8edb6939246bc269da983a56ca05f",
+      "bytes": 7705,
+      "lines": 162,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerSymmetry.lean",
+      "mode": "100644",
+      "blob": "903f505b9915ce6b1339f66b7ab898da8dcb02f5",
+      "sha256": "db90248beefbef7e22a05746c3fc3cfd4797ee9f23c06ae34e0e2ba64bc0d10e",
+      "bytes": 9104,
+      "lines": 190,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerTransportCube.lean",
+      "mode": "100644",
+      "blob": "08a87ffe856bf8c176f8b77d689ea351e86af491",
+      "sha256": "44d5f141fead8044ece7857ffaf6d8795543b524208ebc936b4dbb4562f272dc",
+      "bytes": 6326,
+      "lines": 126,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHom.lean",
+      "mode": "100644",
+      "blob": "f91b27a5b2e649895a498a49e470f784eb82107c",
+      "sha256": "aa893a7ef9e5836065ebea18c07cfc932172f83d73739aa2d9a759f583517379",
+      "bytes": 12114,
+      "lines": 281,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHomComposition.lean",
+      "mode": "100644",
+      "blob": "4c5515cf3623d741b4fd9dbf1b623d57f275d037",
+      "sha256": "974c0db15d3ca78279d6a00a318b979f6c09338d265650d130efda42b6e0c84a",
+      "bytes": 5492,
+      "lines": 146,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/CoefficientAdditivity.lean",
+      "mode": "100644",
+      "blob": "e8ddbc6780e2f86e05220f7f549046347fbe3ac7",
+      "sha256": "857da066ae934973e3d97a28e4330c6b95b11cca20b9a5de8d6c3e53d72e4dea",
+      "bytes": 9627,
+      "lines": 200,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/CoefficientDiagonal.lean",
+      "mode": "100644",
+      "blob": "b9e0ec3425c9d34fbbf467d578eaf7f12e7375df",
+      "sha256": "ac90220ce4379d832ba0a5177bd5d69c46a59447ee10fa1f1a53c3c8b9c17e8b",
+      "bytes": 7295,
+      "lines": 158,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/LinearCoefficients.lean",
+      "mode": "100644",
+      "blob": "444ec802304360f209a5da2f3856eee42acbfb65",
+      "sha256": "b20103daf1745e8c199403a50b9189990b499b361240c4321ce27a1dbeab11cf",
+      "bytes": 5429,
+      "lines": 135,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Pullback.lean",
+      "mode": "100644",
+      "blob": "fcc519b78387034221461b3fdf683aff26b4cf9a",
+      "sha256": "27161825848467b390b5b54ea45282989d3651782bc400956901000c04c27291",
+      "bytes": 4506,
+      "lines": 99,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackBaer.lean",
+      "mode": "100644",
+      "blob": "64541c814595795fcb47273b5d35dd4cda3b1dfd",
+      "sha256": "47737c8caee1ba45fb6efcbbebc52f7a3bd4c67d8b4220555e2f26d878270d35",
+      "bytes": 19376,
+      "lines": 400,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackKernel.lean",
+      "mode": "100644",
+      "blob": "c209a6f9c950b3b56677c2a25a65a981f7bfce99",
+      "sha256": "678a9f11c780c87ea5769b6e41924096eb601a695d01ab020408e3728f0ce28d",
+      "bytes": 7355,
+      "lines": 148,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackLinearity.lean",
+      "mode": "100644",
+      "blob": "c06a80e68c6194bc7bf51f0d1e6d85d48de27f21",
+      "sha256": "7e7ab57caee328f55c48c908246b3845765d3d123b36ebdbac4e74c5d6de8d3c",
+      "bytes": 2977,
+      "lines": 76,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackNaturality.lean",
+      "mode": "100644",
+      "blob": "603b7058f7131066e633fab6e5352ac095dbeab4",
+      "sha256": "e02131a7c8619ff58e303c73524bbcd0b7f30c7e28824a906be699d03006d343",
+      "bytes": 14653,
+      "lines": 335,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackPushout.lean",
+      "mode": "100644",
+      "blob": "8e2b7788243fc30b985d654aad7648532e1c2f2c",
+      "sha256": "7af93b73d1ca9342f40dec3729c9192771de0e960c3d47733df269f4a6c1fcff",
+      "bytes": 9175,
+      "lines": 197,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackRing.lean",
+      "mode": "100644",
+      "blob": "87ffd402993b64054e03621a71bc726997caea59",
+      "sha256": "edfe39d60213e497db9a0ff10b2344f1d04780eed3d1e6a2d283a387de62ae2c",
+      "bytes": 12117,
+      "lines": 265,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackUniversal.lean",
+      "mode": "100644",
+      "blob": "5ae71e5f8a8c5c0f0320f57abe468e9c2d3665a0",
+      "sha256": "51bc5278f55c16899f530785e1c6103a298fd67d5fa06e2f146012c28a74b67d",
+      "bytes": 17833,
+      "lines": 355,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Scalar.lean",
+      "mode": "100644",
+      "blob": "e9bd51f5e4f135fa9fcd1c5d4b26c88af9658e0c",
+      "sha256": "5beaa1822b46d431b7d6b949a8f97a5a27c96d94efd148bee67770fe98533c96",
+      "bytes": 6937,
+      "lines": 146,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/SplitMaps.lean",
+      "mode": "100644",
+      "blob": "78af05895ef7487548cf6c77146a7cb79e59a7dd",
+      "sha256": "30a9aca8cd86d3c06622bd4e3679f230dba7065db40335b6c74dd91381be3c45",
+      "bytes": 8124,
+      "lines": 184,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedBaerTorsorTransport.lean",
+      "mode": "100644",
+      "blob": "faaf7653ba90ecef47944ba6dc26423076b51341",
+      "sha256": "db86d213a41291037616010a8cae13e7f6e8b48b429320ab0fddf35c7e8e252f",
+      "bytes": 12557,
+      "lines": 208,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedMapDerivationTorsors.lean",
+      "mode": "100644",
+      "blob": "5ab63c2c9df0bff1b71654c19d93825e98575d17",
+      "sha256": "dff4e642cbe7a49c009bf5cfadfcb9940b700250efb14b42ed404ff23a717017",
+      "bytes": 10773,
+      "lines": 219,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedPolynomialDerivationAutomorphisms.lean",
+      "mode": "100644",
+      "blob": "dfd0e6137a6435e6d02132fe699d959badb8e0b8",
+      "sha256": "77193aed99058953ebf4267d508a5b0eefd92263af5d674551257cb4314d1995",
+      "bytes": 14765,
+      "lines": 306,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/ScalarValues.lean",
+      "mode": "100644",
+      "blob": "a388b85ed82d50bc76df0e33ff36d9a202774eab",
+      "sha256": "032d870b1dc817c177b22f3c955f6d35b8994b0792647673e8685423bfb95398",
+      "bytes": 4106,
+      "lines": 92,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroBasePullbackValues.lean",
+      "mode": "100644",
+      "blob": "c1637d03f83ca2b14d0945c439031a710a112547",
+      "sha256": "2eb1153e9d5bfb026b275a3c31d7831a5693ace463fef80c99bea49e6cbac608",
+      "bytes": 11171,
+      "lines": 238,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "provenance/homological-algebra/actual-baer-derivation-transport-source.json",
+      "mode": "100644",
+      "blob": "5cb62613dbadd0f0c0501c17d5d3700a8b8d2e23",
+      "sha256": "1b070f3e8d002364009eb9eb717c77dab93a85e8f7bdb2aa63064712273ba155",
+      "bytes": 3700,
+      "lines": 94,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "provenance/homological-algebra/framed-coefficients-algebra-pullback-source.json",
+      "mode": "100644",
+      "blob": "5e3cd45f1da7a810237c5c68fdb4b79bc57c0d11",
+      "sha256": "e5a9a2cfb1db53b9f82502c33a5b6d92d5f4ffcf6880069cda44819cdb2d4772",
+      "bytes": 4070,
+      "lines": 108,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    },
+    {
+      "path": "provenance/homological-algebra/framed-map-derivation-torsors-source.json",
+      "mode": "100644",
+      "blob": "8552103ffd029d0a7d01b0efb19f26177ac0d2e2",
+      "sha256": "f046622db311ca2d8add9853dc4e57ff2de553b55717db2dceb7721779f79057",
+      "bytes": 3520,
+      "lines": 87,
+      "actual_public_origin": "552e0539665dc4760ed2ab438552a1eaf673fe46"
+    },
+    {
+      "path": "provenance/homological-algebra/framed-pullback-derivation-automorphisms-source.json",
+      "mode": "100644",
+      "blob": "ba432cbf2d2638f6ca30581b9e0b35be1adc7b6d",
+      "sha256": "10d9ffcd72e6319ece651bbe8f63624941785b4118fcab8622473536d72fee9b",
+      "bytes": 7685,
+      "lines": 153,
+      "actual_public_origin": "28a90d13929a15557634d89d23c99ca4b5815aa7"
+    }
+  ],
+  "actual_public_current_versions_replace_stale_overlaps": 22,
+  "unrelated_renamed_Main_apis_not_resurrected": true,
+  "current_Main_LICENSE_NOTICE_and_pins_retained_exact": true,
+  "new_math_producer_lines": 0,
+  "Native": "Prior repaired core49 scoped implementations accepted. This context and published torsor/Baer source add no new Native or wholeMain claim."
+}
