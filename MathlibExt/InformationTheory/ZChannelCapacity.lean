@@ -165,7 +165,8 @@ theorem zChannel_finiteMutualInformation (f : Icc (0 : ℝ) 1) (p : PMF Bool) :
   ring
 
 /-- **Capacity and maximizing input of the Z channel.** For $0 ≤ f < 1$, put
-$a=h(f)/(1-f)$. The supremum of mutual information over all input laws is
+$a=h(f)/(1-f)$, where $h$ is binary entropy in nats. The supremum of mutual information over
+all input laws is
 $C=\log_2(1+e^{-a})$ bits. It is attained, and a law attains it exactly when its mass
 on input $1$ is $1/((1-f)(1+e^a))$.
 
