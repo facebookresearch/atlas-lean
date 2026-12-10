@@ -4437,6 +4437,7 @@
   "CSLibExt/Complexity/NPComplete/TBRDistanceDefs": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Rearrangement and tree distances"},
   "CSLibExt/Complexity/NPComplete/TardyTasksUnitChainsDefs": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Single-machine sequencing"},
   "CSLibExt/Complexity/NPComplete/ThirdNormalFormTestDefs": {"to": "TheoryOfComputation/np-completeness/databases-and-concurrency", "title": "Relational database design and query problems"},
+  "CSLibExt/Complexity/NPComplete/ThreeColorabilityB0CPGDefs": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Coloring restricted graph classes"},
   "CSLibExt/Complexity/NPComplete/ThreeColorabilityGirthNineDefs": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Coloring graphs with forbidden subgraphs"},
   "CSLibExt/Complexity/NPComplete/ThreeColorabilityK15TriangleFreeDefs": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Coloring graphs with forbidden subgraphs"},
   "CSLibExt/Complexity/NPComplete/ThreeColorabilityK4ClawDiamondFreeDefs": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Coloring graphs with forbidden subgraphs"},
