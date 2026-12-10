@@ -8,16 +8,16 @@ Missing proof prerequisite: for a covering space with path-connected total space
 
 ## Depends on
 
-- [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
-- [Homeomorphism](../../topological-spaces/homeomorphism.md)
-- [R-orientation of a topological manifold](homological-orientation.md)
-- [Connected space](../../general-topology/connectedness/connected-space.md)
-- [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md)
-- [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Hausdorff space](../../../general-topology/hausdorff-separation/hausdorff-space.md)
+- [Homeomorphism](../../../topological-spaces/homeomorphism.md)
+- [R-orientation of a topological manifold](../homological-orientation.md)
+- [Connected space](../../../general-topology/connectedness/connected-space.md)
+- [The fundamental groupoid](../../homotopy-theory/fundamental-groupoid.md)
+- [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Proof depends on
 
-- [A connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
+- [A nonempty connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
 
 ## Sources

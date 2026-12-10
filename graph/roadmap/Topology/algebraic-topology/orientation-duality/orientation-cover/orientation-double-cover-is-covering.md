@@ -5,14 +5,14 @@ Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open n
 ## Depends on
 
 - [The orientation cover $\widetilde M \to M$ of a manifold](orientation-double-cover.md)
-- [Continuous map](../../topological-spaces/continuous-map.md)
-- [Homeomorphism](../../topological-spaces/homeomorphism.md)
+- [Continuous map](../../../topological-spaces/continuous-map.md)
+- [Homeomorphism](../../../topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
-- [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
-- [Excision in relative singular homology](../homology-cohomology/excision.md)
-- [Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$](../homology-cohomology/singular-homology/relative-homology-coefficients-homotopy-invariance.md)
+- [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](../manifold-local-homology-rank-one.md)
+- [Excision in relative singular homology](../../homology-cohomology/excision.md)
+- [Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$](../../homology-cohomology/singular-homology/relative-homology-coefficients-homotopy-invariance.md)
 
 ## Sources
 

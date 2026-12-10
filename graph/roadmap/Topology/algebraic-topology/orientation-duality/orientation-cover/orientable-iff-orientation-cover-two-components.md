@@ -5,8 +5,8 @@ Let $M$ be a nonempty connected $n$-manifold (a Hausdorff space in which every p
 ## Depends on
 
 - [The orientation cover $\widetilde M \to M$ of a manifold](orientation-double-cover.md)
-- [R-orientation of a topological manifold](homological-orientation.md)
-- [Connected space](../../general-topology/connectedness/connected-space.md)
+- [R-orientation of a topological manifold](../homological-orientation.md)
+- [Connected space](../../../general-topology/connectedness/connected-space.md)
 
 ## Proof depends on
 
