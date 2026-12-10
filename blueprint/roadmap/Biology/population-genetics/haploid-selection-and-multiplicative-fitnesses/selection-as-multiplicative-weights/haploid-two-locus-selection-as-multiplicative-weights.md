@@ -1,6 +1,6 @@
 # Haploid two-locus selection as multiplicative weights and loss of diversity
 
-**Model.** A haploid population carries alleles $i \in S_1 = \{1, \dots, m\}$ at one locus and $j \in S_2 = \{1, \dots, n\}$ at another. Under weak selection with fitness matrix $B = \mathbf{1}_{m \times n} + \varepsilon C$ (fitness $B_{ij}$ for genotype $(i,j)$) and in the regime where the population stays in linkage equilibrium, the allele frequencies $\boldsymbol x \in \Delta_m$, $\boldsymbol y \in \Delta_n$ evolve by
+**Model.** A haploid population carries alleles $i \in S_1 = \{1, \dots, m\}$ at one locus and $j \in S_2 = \{1, \dots, n\}$ at another. Under weak selection with fitness matrix $B = \mathbf{1}_{m \times n} + \varepsilon C$ (fitness $B_{ij}$ for genotype $(i,j)$), whose entries satisfy $B_{ij} \in [1 - s, 1 + s]$ for all $(i,j)$ and some $s < 1$, and in the regime where the population stays in linkage equilibrium, the allele frequencies $\boldsymbol x \in \Delta_m$, $\boldsymbol y \in \Delta_n$ evolve by
 
 $$x_i(t+1) = x_i(t)\,\frac{(B\boldsymbol y(t))_i}{\boldsymbol x(t)^{\mathsf T}B\boldsymbol y(t)}, \qquad y_j(t+1) = y_j(t)\,\frac{(B^{\mathsf T}\boldsymbol x(t))_j}{\boldsymbol x(t)^{\mathsf T}B\boldsymbol y(t)}.$$
 
@@ -17,4 +17,4 @@ Convergence follows from the fitness $\boldsymbol x^{\mathsf T}B\boldsymbol y$ b
 
 ## Sources
 
-- Ruta Mehta, Ioannis Panageas and Georgios Piliouras, "Natural Selection as an Inhibitor of Genetic Diversity", in Proceedings of the 2015 Conference on Innovations in Theoretical Computer Science (ITCS 2015), ACM (2015), 73, <https://doi.org/10.1145/2688073.2688118>. Numbering follows the arXiv version, arXiv:1408.6270 (2014): Section 1 update rule, Theorem 4 (convergence and diffeomorphism), Lemma 6 (distinct entries), Lemmas 9–10 (stable fixed points are weakly stable equilibria), Theorem 12 (unstable fixed points are avoided) and Theorem 13 (main result), <https://doi.org/10.48550/arXiv.1408.6270>.
+- Ruta Mehta, Ioannis Panageas and Georgios Piliouras, "Natural Selection as an Inhibitor of Genetic Diversity", in Proceedings of the 2015 Conference on Innovations in Theoretical Computer Science (ITCS 2015), ACM (2015), 73, <https://doi.org/10.1145/2688073.2688118>. Numbering follows the arXiv version, arXiv:1408.6270v3 (2014): Section 3.2, equations (3) and (4) (update rule), Section 4 (weak selection, $B_{ij} \in [1 - s, 1 + s]$ with $s < 1$), Theorem 4 (convergence and diffeomorphism), Lemma 6 (distinct entries), Lemmas 9–10 (stable fixed points are weakly stable equilibria), Theorem 12 (unstable fixed points are avoided) and Theorem 13 (main result), <https://doi.org/10.48550/arXiv.1408.6270>.
