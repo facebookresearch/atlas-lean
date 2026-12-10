@@ -4,4 +4,4 @@ Let $A$ be a group, let $G$ and $\bar G$ be groups on which $A$ acts by automorp
 
 ## Sources
 
-- J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Theorem 6.28, p. 97, which states this for the one-to-one correspondence $H \mapsto \varphi(H)$ between the subgroups of $G$ containing $\ker\varphi$ and the subgroups of $\bar G$ (his Theorem 1.47): admissible subgroups correspond to admissible subgroups.
+- J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Theorem 6.28, p. 97, which states this in terms of the one-to-one correspondence $H \mapsto \varphi(H)$ between the subgroups of $G$ containing $\ker\varphi$ and the subgroups of $\bar G$ (his Theorem 1.47): that bijection matches the admissible subgroups of $G$ containing $\ker\varphi$ with the admissible subgroups of $\bar G$.

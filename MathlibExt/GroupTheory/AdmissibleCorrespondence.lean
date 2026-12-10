@@ -36,10 +36,10 @@ elements $x$, $x \in K$ exactly when ${}^\alpha x \in K$. Then a subgroup $H$ of
 $\ker\varphi$ is admissible exactly when its image $\varphi(H)$ is admissible.
 
 Source: J. S. Milne, *Group Theory*, version 4.01 (2025), Theorem 6.28, p. 97,
-<https://www.jmilne.org/math/CourseNotes/GT.pdf>, which states this for the one-to-one
+<https://www.jmilne.org/math/CourseNotes/GT.pdf>, which states this in terms of the one-to-one
 correspondence $H \mapsto \varphi(H)$ between the subgroups of $G$ containing $\ker\varphi$ and
-the subgroups of $\bar G$ (his Theorem 1.47): admissible subgroups correspond to admissible
-subgroups. -/
+the subgroups of $\bar G$ (his Theorem 1.47): that bijection matches the admissible subgroups of
+$G$ containing $\ker\varphi$ with the admissible subgroups of $\bar G$. -/
 theorem isAdmissible_iff_isAdmissible_map {A G G' : Type*} [Group A] [Group G] [Group G']
     [MulDistribMulAction A G] [MulDistribMulAction A G'] (φ : G →*[A] G')
     (hφ : Function.Surjective φ) (H : Subgroup G) (hH : (φ : G →* G').ker ≤ H) :
