@@ -19316,6 +19316,7 @@
   "MathlibExt/Dynamics/PolynomialNetworks/RealExponent": {"to": "Dynamics/smooth-dynamics", "title": "Reaction networks with real exponents"},
   "MathlibExt/Dynamics/PolynomialNetworks/StochasticMassAction": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "MathlibExt/Dynamics/Preperiodic": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Preperiodic points and grand orbits"},
+  "MathlibExt/Dynamics/ProjectiveSpaceSelfMapLift": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
   "MathlibExt/Dynamics/RokhlinLemma": {"to": "Dynamics/ergodic-theory", "title": "Rokhlin lemma"},
   "MathlibExt/Dynamics/ScottishBook116b": {"to": "Probability/random-walks", "title": "Random products in compact groups"},
   "MathlibExt/Dynamics/StableUnstableManifolds": {"to": "Dynamics/smooth-dynamics", "title": "Stable manifold theorem"},
