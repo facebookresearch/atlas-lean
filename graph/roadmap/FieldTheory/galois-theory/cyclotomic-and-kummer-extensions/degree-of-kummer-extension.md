@@ -22,6 +22,6 @@ $(K^\times)^n = \{ b^n : b \in K^\times \}$.
 
 ## Sources
 
-- Keith Conrad, *Linear independence of characters*, expository notes,
+- Keith Conrad, *Linear independence of characters*, expository notes, PDF of 5 April 2026,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf>, §5, Theorem 5.5 and its proof, pp. 11–12,
   with the notation of Theorem 5.1, p. 9 ($\sqrt[n]{a}$ any number whose $n$-th power is $a$).

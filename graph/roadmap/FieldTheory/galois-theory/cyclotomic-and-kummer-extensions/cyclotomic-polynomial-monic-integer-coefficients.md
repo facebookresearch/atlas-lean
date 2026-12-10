@@ -19,6 +19,6 @@ and all of its coefficients are integers: $\Phi_n \in \mathbb{Z}[X]$.
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>,
   Chapter 5, section "Cyclotomic extensions", p. 65: $\Phi_n$ has degree $\varphi(n)$, and the cyclotomic
   polynomials lie in $\mathbb{Z}[X]$ by Proposition 1.14, as monic factors of $X^n - 1$ in $\mathbb{Q}[X]$.
-- Keith Conrad, *Cyclotomic extensions*, expository notes,
+- Keith Conrad, *Cyclotomic extensions*, expository notes, PDF of 12 November 2025,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf>, §5, p. 9 ("monic of degree $\varphi(n)$")
   and Theorem 5.2 ($\Phi_n(T) \in \mathbb{Z}[T]$ for all $n \ge 1$).

@@ -14,7 +14,7 @@ so its $n$-th cyclotomic polynomial over $\mathbb{Q}$ is the polynomial $\Phi_n$
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>,
   Chapter 5, section "Cyclotomic extensions", p. 66, Theorem 5.10 and its two proofs (Dedekind's reduction modulo a
   prime $p$ not dividing $n$, and the Frobenius elements).
-- Keith Conrad, *Cyclotomic extensions*, expository notes,
+- Keith Conrad, *Cyclotomic extensions*, expository notes, PDF of 12 November 2025,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf>, §5, p. 9 ("$\Phi_n(T)$ is irreducible over
   $\mathbb{Q}$"), proved there through Theorem 2.5, p. 4; Theorem 5.3, p. 10, gives the case of a prime power by
   Eisenstein's criterion.

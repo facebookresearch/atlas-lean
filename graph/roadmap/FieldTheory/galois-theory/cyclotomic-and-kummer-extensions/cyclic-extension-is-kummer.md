@@ -26,7 +26,7 @@ Mathlib proves the case $[L : K] = n$ ([`exists_root_adjoin_eq_top_of_isCyclic`]
 
 ## Sources
 
-- Keith Conrad, *Linear independence of characters*, expository notes,
+- Keith Conrad, *Linear independence of characters*, expository notes, PDF of 5 April 2026,
   <https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf>, §5, Theorem 5.1, pp. 9–10 (the cyclic
   extensions of $K$ with degree dividing $n$ are the extensions $K(\sqrt[n]{a})$ with $a \in K^\times$), the converse
   part of its proof, which uses the multiplicative form of Theorem 90 (Theorem 4.1, p. 7), and the second proof of
