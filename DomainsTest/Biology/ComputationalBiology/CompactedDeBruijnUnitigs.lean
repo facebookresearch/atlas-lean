@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.CompactedDeBruijnUnitigs
+public import Domains.Biology.ComputationalBiology.CompactedDeBruijnUnitigs
 
 /-!
 # Small oriented DNA assembly graphs
@@ -23,11 +23,11 @@ saves no vertex. Letters use the DNA encoding `A = 0, C = 1, G = 2, T = 3`.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.CompactedDeBruijnUnitigs
+namespace DomainsTest.Biology.ComputationalBiology.CompactedDeBruijnUnitigs
 
 open Cslib.Bioinformatics.Assembly.DeBruijn
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn
-open Domains.Biology.Bioinformatics.CompactedDeBruijnUnitigs
+open Domains.Biology.ComputationalBiology.CompactedDeBruijnUnitigs
 
 private abbrev ac : List (Fin 4) := [0, 1]
 private abbrev cg : List (Fin 4) := [1, 2]
@@ -82,4 +82,4 @@ example : (ofLex (signed dnaComplement ac)).1 = (ofLex (signed dnaComplement gt)
     (ofLex (signed dnaComplement ac)).2 ≠ (ofLex (signed dnaComplement gt)).2 :=
   ⟨(same_bidirected_vertex_iff ac gt).mpr (Or.inr (by decide)), by decide⟩
 
-end DomainsTest.Biology.Bioinformatics.CompactedDeBruijnUnitigs
+end DomainsTest.Biology.ComputationalBiology.CompactedDeBruijnUnitigs
