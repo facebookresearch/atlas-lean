@@ -18,7 +18,9 @@ the maximizer of the [IPO objective](psi-preference-optimization.md). Then $\pi^
 
 - [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)
 - [Stationary points of convex functions are global minimizers](../../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-of-has-fderiv-at-eq-zero.md)
-- [Strict convexity of a positive-definite quadratic form](../../../../../LinearAlgebra/positive-definite-matrices/strict-convexity-of-positive-definite-quadratic.md)
+- [Positive-definite quadratics are strictly convex](../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-quadratics-are-strictly-convex.md)
+- [Singular PSD quadratics are convex, not strictly](../../../../../LinearAlgebra/positive-definite-matrices/singular-psd-quadratics-are-convex-not-strictly.md)
+- [Minimizers of singular PSD quadratic objectives](../../../../../LinearAlgebra/positive-definite-matrices/minimizers-of-singular-psd-quadratic-objectives.md)
 
 ## Expansion
 
