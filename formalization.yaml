@@ -6,8 +6,9 @@
 # Palomar's source types and classification codes.
 #
 # It describes the live ATLAS library: the root Lake package and its libraries.
-# The archived first release in v1/ is outside the root build. Counts and versions are left out on purpose: the library
-# changes daily, and the source tree, lean-toolchain, lake-manifest.json and CI
+# The archived first release, kept in v1/ at revision 618041f2, is outside the
+# root build. Counts and versions are left out on purpose: the library changes
+# daily, and the source tree, lean-toolchain, lake-manifest.json and CI
 # already record them.
 
 version: "v0.4"
@@ -61,7 +62,8 @@ project:
   responsible_maintainers:
     - "Vivien Cabannes"
   # The root LICENSE is the Apache License 2.0, preceded by a notice that the
-  # codebase is not intended for developing ML models; v1/ keeps its own license.
+  # codebase is not intended for developing ML models; v1/ at revision 618041f2
+  # keeps its own license, whose text is in LICENSE-v1.
   license: "Apache-2.0"
 
 classification:
@@ -176,7 +178,8 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Describes AutoformBot and the first ATLAS release, which v1/ preserves.
+      Describes AutoformBot and the first ATLAS release, which v1/ at revision
+      618041f2 preserves.
 
 related_formalizations:
   - id: "Formal-Math source snapshot"
@@ -221,11 +224,12 @@ related_formalizations:
     note: >-
       Several hundred MathlibExt files adapt declarations from this project and
       name their source files in attribution headers.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/main/v1"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1"
     relationship: "other"
     note: >-
       The first ATLAS release, generated with AutoformBot from open-access
-      textbooks, archived in v1/ under its own license.
+      textbooks, archived in v1/ at revision 618041f2 under its own license,
+      whose text is in LICENSE-v1.
 
 status:
   scope: >-
@@ -238,7 +242,8 @@ status:
     conjectures (the abc conjecture, for example), as Batteries'
     theorem_wanted, def_wanted and instance_wanted placeholders: they neither
     prove nor assume their statements and add no axiom or sorry. The archived
-    v1/ release is outside the root build and outside these counts.
+    v1/ release, kept at revision 618041f2, is outside the root build and
+    outside these counts.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
