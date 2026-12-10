@@ -77,18 +77,20 @@ noncomputable def hazard {g : ℕ} {Ω : Type*} (b d : ℝ≥0 → State g → �
     b ((G.birth a ω).toNNReal + Real.toNNReal r) (G.path a ω (Real.toNNReal r)) +
       d ((G.birth a ω).toNNReal + Real.toNNReal r) (G.path a ω (Real.toNNReal r))
 
-/-- A measurable, independently driven binary branching SDE realization with founder law `μ₀`,
-potential `Ψ`, division rate `b`, death rate `d` and noise coefficient `sqrt τ`. Under `P`, the
-initial state has law `μ₀`, each coordinate of each cell's driving path is a real Brownian motion,
-the clocks are unit exponential and the marks uniform on `[0, 1]`, all jointly independent
+/-- A measurable, independently driven binary branching SDE realization with founder law $\mu_0$,
+potential $\Psi$, division rate $b$, death rate $d$ and noise coefficient $\sqrt{\tau}$. Under $P$,
+the initial state has law $\mu_0$, each coordinate of each cell's driving path is a real Brownian
+motion, the clocks are unit exponential and the marks uniform on $[0, 1]$, all jointly independent
 (`driverFamily`), and the genealogy's fields are measurable. Almost surely: the root cell `[]` is
 born at time 0 at the initial state; each born cell's path is continuous and solves the
-additive-noise gradient SDE `X u = X 0 - ∫₀ᵘ ∇Ψ (birth + r) (X r) dr + sqrt τ • (B u - B 0)` in time
-since birth; its lifetime is the time at which its integrated rate `hazard b d` reaches its clock
-(infinite if it never does); at a finite event it divides if `mark * (b + d) < b` at the event time
-and position, which chooses division with probability `b / (b + d)`, and otherwise dies; both
-daughters of a dividing cell are born at its event time at its event position, and the daughters of
-other cells are never born (infinite birth time). -/
+additive-noise gradient SDE
+$X(u) = X(0) - \int_0^u \nabla \Psi(\mathrm{birth} + r)(X(r))\,dr + \sqrt{\tau}\,(B(u) - B(0))$ in
+time since birth; its lifetime is the time at which its integrated rate `hazard b d` reaches its
+clock (infinite if it never does); at a finite event it divides if its mark $m$ satisfies
+$m(b+d) < b$ at the event time and position, which, when $b, d \ge 0$ and $b + d > 0$ there, chooses
+division with probability $b/(b+d)$, and otherwise dies; both daughters of a dividing cell are born
+at its event time at its event position, and the daughters of other cells are never born (infinite
+birth time). -/
 def IsBranchingSDE {g : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (μ₀ : Measure (State g)) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (D : Drivers g Ω) (G : Genealogy g Ω) : Prop :=
@@ -159,16 +161,18 @@ noncomputable def totalIntensity {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (G : Genealogy g Ω) (t : ℝ≥0) : Measure (State g) :=
   P.bind (populationMeasure G t)
 
-/-- Backward diffusion operator at time `t` for drift `-∇Ψ t` and noise coefficient `sqrt τ`:
-`θ ↦ -⟪∇Ψ t, ∇θ⟫ + (τ / 2) Δθ`, with Mathlib's `gradient` and `Laplacian.laplacian`. -/
+/-- Backward diffusion operator at time $t$ for drift $-\nabla \Psi_t$ and noise coefficient
+$\sqrt{\tau}$:
+$\theta \mapsto -\langle \nabla \Psi_t, \nabla \theta \rangle + (\tau / 2)\,\Delta \theta$, with
+Mathlib's `gradient` and `Laplacian.laplacian`. -/
 noncomputable def diffusionOperator {g : ℕ} (Ψ : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (t : ℝ≥0) (θ : State g → ℝ) (x : State g) : ℝ :=
   -inner ℝ (gradient (Ψ t) x) (gradient θ x) + τ / 2 * Laplacian.laplacian θ x
 
-/-- Weak right-hand side of the generation-`m` equation at time `t` for a test `θ`:
-`∫ (L θ - (b t + d t) θ) dρ(m) + ∫ 2 (b t) θ dρ(m - 1)`, where `ρ = intensity P G t`,
-`L = diffusionOperator Ψ τ t`, and the predecessor `m - 1` is taken as an integer, so that
-`ρ(-1) = 0`. -/
+/-- Weak right-hand side of the generation-$m$ equation at time $t$ for a test $\theta$:
+$\int (L \theta - (b_t + d_t) \theta)\,d\rho(m) + \int 2 b_t \theta\,d\rho(m - 1)$, where $\rho =$
+`intensity P G t`, $L =$ `diffusionOperator Ψ τ t`, and the predecessor $m - 1$ is taken as an
+integer, so that $\rho(-1) = 0$. -/
 noncomputable def generationRHS {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (G : Genealogy g Ω) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (m : ℕ) (θ : State g → ℝ) (t : ℝ≥0) : ℝ :=
@@ -176,8 +180,9 @@ noncomputable def generationRHS {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     ∂intensity P G t (m : ℤ)) +
   ∫ x, 2 * b t x * θ x ∂intensity P G t ((m : ℤ) - 1)
 
-/-- Weak right-hand side of the total-intensity equation at time `t` for a test `θ`:
-`∫ (L θ + (b t - d t) θ) d(totalIntensity P G t)`, where `L = diffusionOperator Ψ τ t`. -/
+/-- Weak right-hand side of the total-intensity equation at time $t$ for a test $\theta$:
+$\int (L \theta + (b_t - d_t) \theta)\,d\nu$, where $\nu =$ `totalIntensity P G t` and $L =$
+`diffusionOperator Ψ τ t`. -/
 noncomputable def totalRHS {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (G : Genealogy g Ω) (Ψ b d : ℝ≥0 → State g → ℝ) (τ : ℝ)
     (θ : State g → ℝ) (t : ℝ≥0) : ℝ :=
