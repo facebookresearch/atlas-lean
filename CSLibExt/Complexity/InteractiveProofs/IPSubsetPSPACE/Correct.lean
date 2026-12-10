@@ -991,4 +991,96 @@ theorem exec_ENM {L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
     funext r
     cases r <;> simp [locsM, Function.update_apply, enumLE, List.foldl_append, List.replicate_succ]
 
+theorem foldl_add_eq (f : List Bool → ℕ) :
+    ∀ (l : List (List Bool)) (c : ℕ), l.foldl (fun acc m => acc + f m) c = c + (l.map f).sum
+  | [], c => by simp
+  | a :: l, c => by rw [List.foldl_cons, foldl_add_eq f l]; simp; omega
+
+theorem foldl_max_eq (f : List Bool → ℕ) :
+    ∀ (l : List (List Bool)) (c : ℕ),
+      l.foldl (fun acc a => max acc (f a)) c = max c ((l.map f).foldr max 0)
+  | [], c => by simp
+  | a :: l, c => by
+    rw [List.foldl_cons, foldl_max_eq f l]; simp [Nat.max_assoc]
+
+theorem optC_succ_eq (cap sv : ℕ) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
+    (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
+    (ps : List (List Bool × List Bool)) (k : ℕ) :
+    optC cap sv Vmsg Vdec x ps (k + 1) =
+      (enumLE cap []).foldl (fun acc m => acc + best cap sv Vmsg Vdec x ps k m) 0 := by
+  rw [foldl_add_eq, optC, Nat.zero_add]
+  congr 1
+  refine List.map_congr_left fun m _ => ?_
+  rw [best, foldl_max_eq, Nat.zero_max]
+
+theorem exec_optK {n L sv cap rnd Wd k : ℕ} {x : List Bool} {u : Regs Reg}
+    {ps : List (List Bool × List Bool)}
+    (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
+    (hu : OptSt x sv cap rnd Wd L u ps (k + 1)) (hL : L + 20 ≤ B)
+    (hn : n + dOpt cap sv (k + 1) ≤ B) :
+    Exec body Ω.Ret B n optK u
+      (update u .VAL (bin Wd (optC cap sv Vmsg Vdec x ps (k + 1)))) := by
+  have hs := hu.hs
+  have hWdL := g.hWdL
+  have hz := hu.hz
+  have hK := hu.hK
+  have hWID := hu.hWID
+  have hCAP := hu.hCAP
+  have hY1 := hz .Y1 rfl
+  have hSUM := hz .SUM rfl
+  have hDM := hz .DM rfl
+  have hM := hz .M rfl
+  have hVAL := hz .VAL rfl
+  have hdk : dOpt cap sv (k + 1) = dOpt cap sv k + 8 * cap + 200 := by
+    simp only [dOpt]; ring
+  set u1 := update u .K (List.replicate k true) with hu1
+  have hu1' : OptSt x sv cap rnd Wd L u1 ps k := by
+    refine ⟨by simp [u1, hu.hX], by simp [u1, hu.hS], by simp [u1, hCAP], by simp [u1, hWID],
+      by simp [u1, hu.hONE], by simp [u1], by simp [u1, hu.hT], by simpa [u1] using hu.hSVl,
+      ?_, ?_, by have := hu.hlen; omega, hu.hent⟩
+    · intro r hr
+      cases r <;> simp [scratchO] at hr <;> simp [u1, Function.update_apply] <;>
+        exact hz _ (by rfl)
+    · simp only [u1]; bdt
+  have hlen1 : ps.length + 1 + k ≤ rnd := by have := hu.hlen; omega
+  refine Exec.seq (show Exec body Ω.Ret B (n + 1) (.pop .K) u u1 from
+    (exec_pop (B := B) .K (by omega) (Bd.mono hs (by omega))).cast
+    (by simp [u1, hK, List.replicate_succ])) ?_
+  refine Exec.seq (exec_fill (B := B) false (by decide) (by decide) (by decide)
+    (by simp [u1, Function.update_apply, hY1]) (by omega)
+    (Bd.mono hu1'.hs (by omega)) (Bd.mono (by have hs := hu1'.hs; bdt) (by omega))) ?_
+  refine Exec.seq (exec_cp (B := B) (by decide) (by decide) (by decide)
+    (by simp [u1, Function.update_apply, hY1]) (by omega)
+    (Bd.mono (by have hs := hu1'.hs; bdt) (by omega))
+    (Bd.mono (by have hs := hu1'.hs; bdt) (by omega))) ?_
+  refine Exec.seq (Exec.cast_start (exec_ENM g hOPT hu1' hlen1 hL cap (n + 1) 0 [] (by simp)
+    (by omega)) ?_) ?_
+  · funext r
+    cases r <;> simp [u1, locsM, Function.update_apply, bin_zero, hWID, hCAP, hSUM, hDM, hM]
+  have hs1 := hu1'.hs
+  refine Exec.seq (exec_clr (B := B) _ (by omega)
+    (Bd.mono (by have hs := hs1; bdtm) (by omega))) ?_
+  refine Exec.seq (exec_mvo (B := B) (by decide) (by decide) (by decide)
+    (by simp [locsM, Function.update_apply, u1, hY1]) (by omega)
+    (Bd.mono (by have hs := hs1; bdtm) (by omega))
+    (Bd.mono (by have hs := hs1; bdtm) (by omega))) ?_
+  refine (exec_push (B := B) _ _ (by omega) (Bd.mono (by have hs := hs1; bdtm) (by omega))).cast ?_
+  funext r
+  cases r <;> simp [locsM, Function.update_apply, u1, optC_succ_eq, hK, List.replicate_succ,
+    hSUM, hDM, hM, hVAL]
+
+include hmsg hdec in
+theorem exec_OPT {L sv cap rnd Wd : ℕ} {x : List Bool} (g : GB Vmsg x sv cap rnd Wd L)
+    (hL : L + 20 ≤ B) : ∀ k, OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k
+  | 0 => by
+    intro ps u n hu hn
+    refine .proc (.ifh ?_)
+    rw [hu.hK]
+    exact exec_leaf hmsg hdec g hu (by simp only [dOpt] at hn; omega) hL
+  | k + 1 => by
+    intro ps u n hu hn
+    refine .proc (.ifh ?_)
+    rw [hu.hK]
+    exact exec_optK g (exec_OPT g hL k) hu hL hn
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
