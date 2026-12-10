@@ -1,3 +1,9 @@
 # Inequalities for finite sums and products in ordered groups
 
 - [Termwise comparison of finite sums](sum-le-sum.md)
+- [Weighted AM–GM inequality](weighted-am-gm-inequality/README.md)
+- [Sets of largest terms exist](exists-card-eq-forall-le.md)
+- [A set of largest terms has the largest sum](sum-le-sum-of-forall-le-of-card-eq.md)
+- [Largest sums come from sets of largest terms](forall-sum-le-iff-forall-le.md)
+- [Smallest remainders come from discarding the smallest terms](forall-sum-compl-le-iff-forall-le.md)
+- [Smallest remainders of squares](forall-sum-compl-sq-le-iff-forall-abs-le.md)

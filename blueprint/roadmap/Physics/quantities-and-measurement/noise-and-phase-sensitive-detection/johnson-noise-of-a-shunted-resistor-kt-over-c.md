@@ -1,6 +1,6 @@
 # Total Johnson noise on a shunted resistor is k_BT/C
 
-When a resistor's Johnson noise is shunted by a capacitance $C$, the mean-square voltage over all frequencies is $k_BT/C$, independent of the resistance, which is the equipartition value for the capacitor.
+In the ideal classical model of a resistor shunted by a capacitance $C$, integrating the one-sided voltage spectrum over all positive frequencies gives $k_BT/C$. This is an identity for the model spectrum, not an assertion that a real resistor's noise stays classical and white at arbitrarily high frequencies.
 
 Let $R, C > 0$, $T > 0$ and $k_B > 0$. A resistor whose open-circuit noise EMF has the classical one-sided spectral density $4k_BTR$ (the [Johnson–Nyquist density](johnson-nyquist-noise-spectral-density.md) for $hf \ll k_BT$) is connected in parallel with a capacitor $C$, as the cable capacitance of a measurement shunts it. The voltage across the capacitor then has one-sided spectral density
 
@@ -16,7 +16,7 @@ $$
 
 More generally, for $0 \le f_1 \le f_2$ the mean-square voltage in the band $[f_1, f_2]$ is $\frac{2k_BT}{\pi C}\big(\arctan(2\pi f_2RC) - \arctan(2\pi f_1RC)\big)$, and the band $[0, f_c]$ with $f_c = 1/(2\pi RC)$ holds exactly half of the total.
 
-So $\tfrac12 C\langle V^2\rangle = \tfrac12 k_BT$: the total is fixed by the capacitance alone, and the resistance sets only the bandwidth. The density $S$ itself is the low-pass response $|1/(1 + 2\pi i f RC)|^2$ applied to $4k_BTR$.
+The limit in this integral sends the upper integration frequency to infinity at fixed $R,C,T,k_B$ in the classical RC model. It is not the low-frequency limit of the input spectrum: a real resistor need not have classical white noise over that whole interval. Each band integral, like the total, is a variance in square volts, not the RMS voltage or a finite-record observation. By the theorem, in the model, $\tfrac12 C\langle V^2\rangle = \tfrac12 k_BT$: at fixed temperature the total variance is independent of $R$, although the bandwidth is not. The density $S$ itself is the low-pass response $|1/(1 + 2\pi i f RC)|^2$ applied to $4k_BTR$.
 
 ## Depends on
 
@@ -32,4 +32,4 @@ Substitute $u = 2\pi f RC$: the integral is $\frac{4k_BTR}{2\pi RC}\int_0^\infty
 
 ## Sources
 
-- MIT Department of Physics, *Johnson Noise and Shot Noise* (Junior Lab lab guide), MIT OpenCourseWare 8.13–8.14, Fall 2016–Spring 2017, [course resource](https://ocw.mit.edu/courses/8-13-14-experimental-physics-i-ii-junior-lab-fall-2016-spring-2017/resources/mit8_13-14f16-s17exp43/), Eqs. (6)–(8) and Fig. 2 (resistor shunted by cable capacitance).
+- MIT Department of Physics, *Johnson Noise and Shot Noise* (Junior Lab lab guide), MIT OpenCourseWare 8.13–8.14, Fall 2016–Spring 2017, [course resource](https://ocw.mit.edu/courses/8-13-14-experimental-physics-i-ii-junior-lab-fall-2016-spring-2017/resources/mit8_13-14f16-s17exp43/), Eqs. (6)–(8) and Fig. 2 (resistor shunted by cable capacitance), and Eq. (9) with the paragraph before it, p. 4 (the classical density holds only for $hf \ll k_BT$).

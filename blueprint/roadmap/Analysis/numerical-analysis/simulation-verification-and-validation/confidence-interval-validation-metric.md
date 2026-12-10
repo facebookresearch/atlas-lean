@@ -7,16 +7,12 @@ Let $y_m$ be the value of a system response quantity predicted by a deterministi
 
 The interval is the image of the [t-interval](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md) for $\mu$ under the reflection $x \mapsto y_m - x$, so $E$ lies in it exactly when $\mu$ lies in the t-interval. Its coverage is therefore the [exact coverage of the two-sided t-interval](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval-coverage.md): $1 - \alpha$ for independent, identically distributed normal measurements with nonzero variance. The source states the interval with strict inequalities; for such samples the endpoints have probability zero, so the coverage is the same. For independent, identically distributed measurements with finite, nonzero variance, the central limit theorem makes the coverage tend to $1 - \alpha$ as $n \to \infty$; the exact finite-sample guarantee above uses the normal model.
 
-The source uses a 90 per cent level, $\alpha = 0.1$. The metric measures error relative to the mean of the experiments, which is the uncertain referent: an undetected bias in the experiment enters $E$ unnoticed. The model value $y_m$ is treated as exact, so its numerical error must already have been estimated and shown small against the interval, as solution verification does ([Verification, validation and uncertainty workflow](verification-validation-and-uncertainty-workflow.md)). The interval is symmetric about $\tilde E$ and shrinks like $s/\sqrt n$. The metric quantifies agreement at one condition; whether the model is adequate for an intended use is a separate judgment against an accuracy requirement.
+The source uses a 90 per cent level, $\alpha = 0.1$. The interval is symmetric about $\tilde E$, with half-width $t\,s/\sqrt n$.
 
 ## Depends on
 
 - [Student t-interval for a mean](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md)
 - [Sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md)
-
-## Informally uses
-
-- [Exact coverage of the two-sided t-interval](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval-coverage.md): the source derives the interval for the true error from the confidence interval for the mean, and the coverage remark above rests on it.
 
 ## Sources
 

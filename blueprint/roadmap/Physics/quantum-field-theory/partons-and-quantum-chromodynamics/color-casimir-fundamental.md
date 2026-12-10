@@ -12,14 +12,6 @@ Let $E_{ij}$ be the $3\times3$ matrix unit. For each pair $1\le p<q\le 3$ the tw
 
 The remaining two generators are $\operatorname{diag}(1,-1,0)/2$ and $\operatorname{diag}(1,1,-2)/(2\sqrt3)$. The sum of their squares is $I_3/3$. This proves the identity as a matrix equality, not just after taking a trace. The coefficient $4/3$ uses the half-normalization; using $\lambda^a$ in place of $T^a$ multiplies it by four.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Particle Data Group, [*Quantum Chromodynamics* (2024)](https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf), §9.1, pp. 1–2: $t^a=\lambda^a/2$ and the fundamental color-algebra identity with $C_F=(N_c^2-1)/(2N_c)$.

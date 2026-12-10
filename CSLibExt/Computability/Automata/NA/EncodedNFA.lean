@@ -118,17 +118,7 @@ def epsNext (N : EncodedNFA α) (s : ℕ) : List ℕ :=
   N.eps.filterMap fun e => cond (decide (e.1 = s)) (some e.2) none
 
 theorem mem_epsNext {N : EncodedNFA α} {s t : ℕ} : t ∈ N.epsNext s ↔ N.EpsRel s t := by
-  simp only [epsNext, List.mem_filterMap]
-  constructor
-  · rintro ⟨⟨s', t'⟩, he, h⟩
-    by_cases hs : s' = s
-    · subst hs
-      simp only [decide_true, Bool.cond_true, Option.some.injEq] at h
-      subst h
-      exact he
-    · simp [hs] at h
-  · intro he
-    exact ⟨_, he, by simp⟩
+  simp [epsNext, EpsRel]
 
 /-- **ε-closure of a list of states.** For an encoded NFA $N$ and a list $S$ of states, the
 ε-closure of $S$ is a list whose members are exactly the states reachable from some state of $S$
@@ -144,15 +134,7 @@ theorem mem_closure {N : EncodedNFA α} {S : List ℕ} {t : ℕ} :
   have hB : ∀ u ∈ s :: N.states, ∀ v ∈ N.epsNext u, v ∈ s :: N.states := fun u _ v hv =>
     List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_map.2 ⟨_, mem_epsNext.1 hv, rfl⟩))
   rw [EncodedDFA.mem_reachN_iff List.mem_cons_self hB]
-  constructor
-  · intro h
-    induction h with
-    | refl => exact .refl
-    | tail _ hst ih => exact ih.tail (mem_epsNext.1 hst)
-  · intro h
-    induction h with
-    | refl => exact .refl
-    | tail _ hst ih => exact ih.tail (mem_epsNext.2 hst)
+  simp only [mem_epsNext]
 
 theorem mem_closure_iff_εClosure {N : EncodedNFA α} {S : List ℕ} {t : ℕ} :
     t ∈ N.closure S ↔ t ∈ N.toεNFA.εClosure {s | s ∈ S} := by
@@ -189,20 +171,7 @@ def acceptsB (N : EncodedNFA α) (w : List α) : Bool :=
 
 theorem mem_letterStep {N : EncodedNFA α} {S : List ℕ} {a : α} {t : ℕ} :
     t ∈ N.letterStep S a ↔ ∃ s ∈ S, ((s, a), t) ∈ N.trans := by
-  simp only [letterStep, List.mem_filterMap]
-  constructor
-  · rintro ⟨e, he, h⟩
-    cases hc : (memB S e.1.1 && decide (e.1.2 = a))
-    · simp [hc] at h
-    · simp only [hc, Bool.cond_true, Option.some.injEq] at h
-      simp only [Bool.and_eq_true, memB_iff, decide_eq_true_eq] at hc
-      obtain ⟨⟨s, b⟩, t'⟩ := e
-      simp only at hc h
-      obtain ⟨hs, rfl⟩ := hc
-      subst h
-      exact ⟨s, hs, he⟩
-  · rintro ⟨s, hs, he⟩
-    exact ⟨((s, a), t), he, by simp [memB_iff.2 hs]⟩
+  simp [letterStep, memB_iff, and_comm]
 
 /-- **The run of an encoded NFA agrees with ε-NFA evaluation.** For an encoded NFA $N$, a word $w$
 and a natural number $t$, $t$ is among the states in the run of $N$ on $w$ if and only if $t$ is
@@ -263,18 +232,7 @@ omit [DecidableEq α] in
 theorem mem_next {N : EncodedNFA α} {s t : ℕ} :
     t ∈ N.next s ↔ (∃ a, ((s, a), t) ∈ N.trans) ∨ N.EpsRel s t := by
   rw [next, List.mem_append, mem_epsNext]
-  refine or_congr_left ?_
-  simp only [List.mem_filterMap]
-  constructor
-  · rintro ⟨⟨⟨s', a⟩, t'⟩, he, h⟩
-    by_cases hs : s' = s
-    · subst hs
-      simp only [decide_true, Bool.cond_true, Option.some.injEq] at h
-      subst h
-      exact ⟨a, he⟩
-    · simp [hs] at h
-  · rintro ⟨a, he⟩
-    exact ⟨_, he, by simp⟩
+  simp
 
 /-- **Reachable states of an encoded NFA.** For an encoded NFA $N$, this is the list, found by a
 search from each start state of $N$ in turn through the start states of $N$ and the targets of
@@ -314,11 +272,8 @@ theorem mem_reachable_iff {N : EncodedNFA α} {t : ℕ} :
       obtain ⟨s, hs, h⟩ := this
       exact ⟨s, hs, (EncodedDFA.mem_reachN_iff (hs₀ s hs) hB).2 h⟩
     have hmono : ∀ {u v}, Relation.ReflTransGen N.EpsRel u v →
-        Relation.ReflTransGen (fun s t => t ∈ N.next s) u v := by
-      intro u v h
-      induction h with
-      | refl => exact .refl
-      | tail _ hst ih => exact ih.tail (mem_next.2 (.inr hst))
+        Relation.ReflTransGen (fun s t => t ∈ N.next s) u v :=
+      Relation.ReflTransGen.mono (fun _ _ hst => mem_next.2 (.inr hst)) _ _
     induction w using List.reverseRecOn generalizing t with
     | nil =>
         obtain ⟨u, hu, h⟩ := mem_εClosure_iff.1 hw

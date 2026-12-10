@@ -350,37 +350,31 @@ private theorem series_eq : G = 1 + X * positiveLengths := by
   rw [coeff_G]
   cases n <;> simp [positiveLengths, coeff_one, total_small]
 
+/-- If `f` and `g` have the same constant coefficient and
+`coeff (n + 1) f = P * coeff n f + coeff (n + 1) g` for every `n`,
+then `(1 - X * C P) * f = g`. -/
+private theorem mul_one_sub_X_mul_C_eq {f g : PowerSeries R} (h0 : coeff 0 f = coeff 0 g)
+    (hsucc : ∀ n, coeff (n + 1) f = P * coeff n f + coeff (n + 1) g) :
+    (1 - X * C P) * f = g := by
+  have h : f = g + X * (C P * f) := by
+    ext n
+    cases n <;> simp [h0, hsucc, coeff_succ_X_mul, coeff_C_mul, add_comm]
+  linear_combination h
+
 private theorem positiveLengths_rec :
     (1 - X * C P) * positiveLengths = 1 + X * C Q * weightedGeometric := by
-  have h : positiveLengths = 1 + X * (C P * positiveLengths + C Q * weightedGeometric) := by
-    apply PowerSeries.ext
-    intro n
-    cases n with
-    | zero => simp [positiveLengths, total_small]
-    | succ n =>
-      simp only [positiveLengths, weightedGeometric, coeff_mk, map_add,
-        coeff_one, Nat.add_one_ne_zero, ite_false, zero_add, coeff_succ_X_mul, coeff_C_mul]
-      rw [total_succ_succ]
-      ring
-  linear_combination h
+  refine mul_one_sub_X_mul_C_eq (by simp [positiveLengths, total_small]) fun n => ?_
+  simp [positiveLengths, weightedGeometric, coeff_one, mul_assoc, total_succ_succ]
+  ring
 
 private theorem weightedGeometric_rec : (1 - X * C P) * weightedGeometric = geometric := by
-  have h : weightedGeometric = geometric + X * (C P * weightedGeometric) := by
-    apply PowerSeries.ext
-    intro n
-    cases n with
-    | zero => simp [weightedGeometric, geometric]
-    | succ n =>
-      simp [weightedGeometric, geometric, coeff_C_mul, pow_succ]
-      ring
-  linear_combination h
+  refine mul_one_sub_X_mul_C_eq (by simp [weightedGeometric, geometric]) fun n => ?_
+  simp [weightedGeometric, geometric]
+  ring
 
 private theorem geometric_rec : (1 - X * C P) * geometric = 1 := by
-  have h : geometric = 1 + X * (C P * geometric) := by
-    apply PowerSeries.ext
-    intro n
-    cases n <;> simp [geometric, coeff_one, pow_succ, mul_comm]
-  linear_combination h
+  refine mul_one_sub_X_mul_C_eq (by simp [geometric]) fun n => ?_
+  simp [geometric, coeff_one, pow_succ, mul_comm]
 
 end ascDesGF_132_321
 

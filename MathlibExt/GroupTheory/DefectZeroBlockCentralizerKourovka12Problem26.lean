@@ -36,8 +36,9 @@ From `WantedExt/GroupTheory/DefectZeroBlockCentralizerKourovka12Problem26Wanted.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.26 (Shi
-Shengming; Jiping Zhang). UnsolvedMath record UM-00700845 (`KOU-12.26`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Shengming; Jiping Zhang). UnsolvedMath record UM-00700845 (`KOU-12.26`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A `p`-block of defect zero is encoded by its unique irreducible complex character `χ`, which is
 characterized by `|G|ₚ ∣ χ(1)` (Brauer): `G` has one exactly when some irreducible complex
@@ -593,10 +594,10 @@ private lemma counterexample_no_odd_centralizer (N : Subgroup G) (hN : N.Normal)
   exact fun hc => (by decide : ¬Nat.Coprime 2 2) (hc.of_dvd_left hd)
 
 /--
-**Refutation of Kourovka Problem 12.26.** The proposition of Kourovka Problem 12.26 is false:
-it is not the case that for every prime $p$ and every finite $p$-soluble group $G$, the group $G$
-has a $p$-block of defect zero if and only if some normal subgroup $N$ of $G$ of order prime to $p$
-contains an element $x$ whose centralizer $C_G(x)$ in $G$ has order prime to $p$.
+**Negation of Kourovka Problem 12.26, as a statement.** The proposition of Kourovka Problem 12.26 is
+false: it is not the case that for every prime $p$ and every finite $p$-soluble group $G$, the group
+$G$ has a $p$-block of defect zero if and only if some normal subgroup $N$ of $G$ of order prime to
+$p$ contains an element $x$ whose centralizer $C_G(x)$ in $G$ has order prime to $p$.
 
 V. I. Zenkov's counterexample: the group $G = 3^2.\mathrm{GL}_2(3)$ of order $432$ is soluble and
 has a $2$-block of defect zero (an irreducible character of degree $16$), but the centralizer of
