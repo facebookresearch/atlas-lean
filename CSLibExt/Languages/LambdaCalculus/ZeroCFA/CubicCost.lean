@@ -12,6 +12,15 @@ public import CSLibExt.Languages.LambdaCalculus.ZeroCFA.Solver
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
+/-!
+# The charged cubic solver for 0-CFA constraints
+
+`CubicCost.run` runs the cubic algorithm for 0-CFA constraint lists with an explicit charge in the
+indexed unit-cost model, built from charged versions of the solver's token insertion, edge
+insertion, propagation and constraint processing. These definitions were moved unchanged out of
+`WantedExt/ComputerScience/ClosureAnalysisCubicCost.lean`, so that proved libraries can use them.
+-/
+
 @[expose] public section
 
 set_option autoImplicit false
