@@ -1,6 +1,7 @@
 # Noiseless Gaussian regression
 
-- [Actual-row density bounds with conditional row information](actual-row-conditional-information-bounds.md)
+- [Conditional KL identity when the signal is independent of the Gaussian rows](conditional-kl-identity-for-independent-gaussian-rows.md)
+- [Density bounds with conditional row information for the actual-row Gaussian experiment](density-bounds-with-conditional-gaussian-row-information.md)
 - [Smoothed and exact Gaussian density bounds with actual rows](actual-row-smoothed-and-exact-bounds.md)
 - [Greedy-order inverse Gram-volume moment under all-scale ball control](greedy-order-inverse-gram-volume-moment.md)
 - [Inverse Gram-volume moments without a support bound](inverse-gram-volume-moments-without-a-support-bound.md)

@@ -17,6 +17,7 @@ The conditional information is the extended KL divergence of the law in coordina
 ## Proof depends on
 
 - [Row relative entropy under deterministic message refinement](../../linear-models-multivariate/gaussian-row-kl-message-refinement.md)
+- [Conditional KL identity when the signal is independent of the Gaussian rows](conditional-kl-identity-for-independent-gaussian-rows.md)
 
 ## Proof outline
 
