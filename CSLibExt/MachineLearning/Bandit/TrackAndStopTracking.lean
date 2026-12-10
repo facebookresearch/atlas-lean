@@ -15,8 +15,9 @@ import Mathlib.Analysis.Real.Sqrt
 # Direct tracking with forced exploration
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-COLT 2016, Section 3.1 and Appendix B.2,
-[publisher copy](https://proceedings.mlr.press/v49/garivier16a.pdf).
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 (PDF pp. 7–8) and Appendix B.2, Lemma 17 (PDF p. 22).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
 -/
 
 @[expose] public section
@@ -65,15 +66,25 @@ private lemma measurable_firstMax {Ω : Type*} [MeasurableSpace Ω] (f : Ω → 
 current target probability vector on the $k>0$ arms. If any count is less than $\sqrt{t}-k/2$,
 choose a least-sampled arm. Otherwise choose an arm maximizing $t w_i-N_i$. Break either tie
 in increasing arm order. At $t=0$ the threshold is nonpositive and the tracking scores are zero.
+This is the allocation rule with a supplied target, not a stopping or recommendation rule.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 3.1, rule preceding Lemma 8. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 noncomputable def dTrackingArm (t : ℕ) (N : Fin k → ℕ) (w : PMF (Fin k)) : Fin k := by
   classical
   exact if ∃ a, (N a : ℝ) < Real.sqrt t - k / 2 then
     ((List.finRange k).argmax fun a ↦ -(N a : ℝ)).getD 0
   else ((List.finRange k).argmax fun a ↦ (t : ℝ) * (w a).toReal - N a).getD 0
 
+/-- **Least count during forced exploration.** If any count is below the square-root threshold,
+the selected arm’s count is no larger than any other count.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma dTrackingArm_min_of_forced (t : ℕ) (N : Fin k → ℕ) (w : PMF (Fin k))
     (h : ∃ i, (N i : ℝ) < Real.sqrt t - k / 2) (a : Fin k) :
     N (dTrackingArm t N w) ≤ N a := by
@@ -82,6 +93,13 @@ lemma dTrackingArm_min_of_forced (t : ℕ) (N : Fin k → ℕ) (w : PMF (Fin k))
   rw [dTrackingArm, ite_eq_left h]
   exact_mod_cast neg_le_neg_iff.mp hm
 
+/-- **Largest deficit outside forced exploration.** If every count meets the threshold, the
+selected arm maximizes target draws minus actual draws among the arms.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma dTrackingArm_max_of_unforced (t : ℕ) (N : Fin k → ℕ) (w : PMF (Fin k))
     (h : ¬ ∃ a, (N a : ℝ) < Real.sqrt t - k / 2) (i : Fin k) :
     (t : ℝ) * (w i).toReal - N i ≤
@@ -95,6 +113,14 @@ private lemma sum_weights (w : PMF (Fin k)) : ∑ i, (w i).toReal = 1 := by
   rw [← ENNReal.toReal_sum (fun i _ ↦ w.apply_ne_top i)]
   simpa [tsum_fintype] using congrArg ENNReal.toReal w.tsum_coe
 
+/-- **Count of the selected arm.** For counts totaling $t$, the count of the chosen arm $i$
+is at most the larger of $\sqrt t$ and $t w_i$, for current sampling proportions $w$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Appendix B.2, proof of Lemma 17, PDF p. 23.
+The source uses a related bound on excess counts, not this inequality verbatim.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma dTrackingArm_count_le (t : ℕ) (N : Fin k → ℕ) (w : PMF (Fin k)) (hN : ∑ a, N a = t) :
     (N (dTrackingArm t N w) : ℝ) ≤
       max (Real.sqrt t) ((t : ℝ) * (w (dTrackingArm t N w)).toReal) := by
@@ -113,6 +139,14 @@ lemma dTrackingArm_count_le (t : ℕ) (N : Fin k → ℕ) (w : PMF (Fin k)) (hN 
     change _ ≤ (t : ℝ) * (w (firstMax _)).toReal
     linarith
 
+/-- **Measurability of direct-tracking arm selection.** If every target coordinate is a
+measurable function of the past history, the arm selected after any fixed number of rounds
+is a measurable function of that history.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 lemma measurable_dTrackingArm (w : ∀ n, History k n → PMF (Fin k))
     (hw : ∀ n a, Measurable fun h ↦ (w n h a).toReal) (n : ℕ) :
     Measurable fun h : History k n ↦ dTrackingArm n (fun a ↦ pullCount a h) (w n h) := by
@@ -130,9 +164,13 @@ lemma measurable_dTrackingArm (w : ∀ n, History k n → PMF (Fin k))
 /-- **Direct-tracking policy.** Given a target probability vector after each finite history,
 whose coordinates depend measurably on that history, this policy selects the direct-tracking
 arm with probability one, using the observed pull counts.
+It is the probability-kernel representation of the sampling rule, with fixed tie breaking.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Section 3.1, Lemma 8 (the source uses estimated optimal proportions as targets). -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source uses estimated optimal proportions. -/
 noncomputable def dTrackingPolicy (w : ∀ n, History k n → PMF (Fin k))
     (hw : ∀ n a, Measurable fun h ↦ (w n h a).toReal) : Policy k where
   kernel n := Kernel.deterministic (fun h ↦ dTrackingArm n (fun a ↦ pullCount a h) (w n h))
@@ -348,12 +386,16 @@ private lemma path_step (ω : Trajectory k) (n : ℕ) (a : Fin k) :
       if (ω n).1 = a then 1 else 0 := by
   rw [prefix_succ]; exact pullCount_snoc _ _ _ _
 
-/-- **Forced-exploration floor.** For any stochastic reward laws and measurable allocation targets,
-almost surely each arm has at least $\sqrt{t}-k/2-1$ pulls after every $t$ rounds. A negative
+/-- **Forced-exploration floor.** Run the direct-tracking policy with square-root forced
+exploration on $k>0$ arms, with any reward laws and any target probability vectors that depend
+measurably on the observed history. Almost surely under the law of its infinite trajectory, for
+every $t$, each arm has at least $\sqrt{t}-k/2-1$ pulls among the first $t$ rounds. A negative
 right-hand side imposes no constraint on the nonnegative counts.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Lemma 8. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 theorem ae_dTracking_sqrt_le_pullCount (ν : StochasticBandit k)
     (w : ∀ n, History k n → PMF (Fin k)) (hw : ∀ n a, Measurable fun h ↦ (w n h a).toReal) :
     ∀ᵐ ω ∂trajectoryLaw ν (dTrackingPolicy w hw), ∀ (t : ℕ) a,
@@ -363,12 +405,16 @@ theorem ae_dTracking_sqrt_le_pullCount (ν : StochasticBandit k)
     (u := fun t ↦ w t (Trajectory.prefix t ω))
   intro t i; rw [path_step, hω]
 
-/-- **Unbounded sampling under forced exploration.** Under any reward laws and any measurable
-history-dependent probability targets for direct tracking, almost surely every arm's pull
-count tends to infinity. No convergence or positivity of the target proportions is required.
+/-- **Unbounded sampling under forced exploration.** Run the direct-tracking policy with
+square-root forced exploration on $k>0$ arms, with any reward laws and any target probability
+vectors that depend measurably on the observed history. Almost surely under the law of its
+infinite trajectory, every arm's pull count tends to infinity. No convergence or positivity of the
+targets is required.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Lemma 8 gives a quantitative lower bound for the square-root forced-exploration rule. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Section 3.1 and Lemma 8, p. 7 of the publisher PDF.
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf). -/
 theorem ae_dTracking_pullCount_atTop (ν : StochasticBandit k)
     (w : ∀ n, History k n → PMF (Fin k)) (hw : ∀ n a, Measurable fun h ↦ (w n h a).toReal) :
     ∀ᵐ ω ∂trajectoryLaw ν (dTrackingPolicy w hw), ∀ a,
@@ -384,8 +430,13 @@ observed histories. If those target probabilities converge coordinatewise almost
 a fixed probability vector $v$, then the empirical sampling proportion of each arm converges
 almost surely to its coordinate in $v$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*
-(2016), Lemma 8 and Proposition 9; Appendix B.2, Lemma 17 gives the deterministic tracking rule. -/
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027,
+Lemma 8 (PDF p. 7), Proposition 9 (PDF p. 8), and Appendix B.2,
+Lemma 17 (PDF p. 22).
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf).
+The source states convergence for the targets $w^*(\hat\mu(t))$ and Lemma 8 gives the bound
+$3(k-1)\varepsilon$; it does not state this almost-sure form for arbitrary targets. -/
 theorem ae_dTracking_proportions_tendsto (ν : StochasticBandit k)
     (w : ∀ n, History k n → PMF (Fin k)) (hw : ∀ n a, Measurable fun h ↦ (w n h a).toReal)
     (v : PMF (Fin k)) (h : ∀ᵐ ω ∂trajectoryLaw ν (dTrackingPolicy w hw), ∀ a,
