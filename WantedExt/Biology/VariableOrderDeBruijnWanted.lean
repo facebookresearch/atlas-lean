@@ -100,7 +100,8 @@ def TerminalUnique {α : Type*} (sentinel : α) (rows : List (List α)) : Prop :
   ∀ w ∈ rows, w.getLast? = some sentinel →
     ∀ z ∈ rows, z.dropLast = w.dropLast → z = w
 
-/-- A maximal nonempty block of rows with the given suffix label, using half-open indices. -/
+/-- The nonempty block of rows $[i, j)$ (half-open indices) holding exactly the rows with the given
+suffix label. -/
 def IsNodeInterval {α : Type*} (rows : List (List α)) (v : List α)
     (i j : ℕ) : Prop :=
   i < j ∧ j ≤ rows.length ∧ ∀ r : Fin rows.length,
