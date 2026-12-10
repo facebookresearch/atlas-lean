@@ -25,7 +25,7 @@ Let $G=\mathrm{GL}_2(F)$ for $F=\mathbb F_q$ of odd order. Take a complex multip
 
 ## Expansion
 
-Attach [Character of the representation induced from two diagonal characters](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/character.md) and [Conjugacy classes of GL₂ over a finite field of odd order](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/conjugacy-classes.md).
+Attach Character of the representation induced from two diagonal characters and Conjugacy classes of GL₂ over a finite field of odd order.
 
 ## Sources
 

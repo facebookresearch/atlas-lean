@@ -18,7 +18,7 @@ The brackets denote representation classes, with subtraction in the group of vir
 
 ## Expansion
 
-Attach [The representation of finite GL₂ induced from two diagonal characters](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/borel-induced-representation.md) and [Decomposition for two equal diagonal characters](https://github.com/facebookresearch/atlas-lean/blob/b32e91070bcf913133e8202f087ce2a414dd9e9f/graph/roadmap/RepresentationTheory/finite-group-representations/principal-series-of-gl2-over-finite-fields/equal-parameters.md).
+Attach The representation of finite GL₂ induced from two diagonal characters and Decomposition for two equal diagonal characters.
 
 ## Sources
 
