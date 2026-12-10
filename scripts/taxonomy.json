@@ -1160,6 +1160,7 @@
   "CSLibExt/Algorithms/Lean/CSP/BacktrackingEnum": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Backtracking with forward checking: enumerating all solutions"},
   "CSLibExt/Algorithms/Lean/CSP/TreeCSP": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Constraint satisfaction: consistency and width"},
   "CSLibExt/Algorithms/Lean/CSP/TreeCSPWidth": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Constraint satisfaction: consistency and width"},
+  "CSLibExt/Algorithms/Lean/CoalitionalGames/CoalitionCounts": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
   "CSLibExt/Algorithms/Lean/DynamicProgramming/WeightedIntervalScheduling": {"to": "ComputerScience/dynamic-programming", "title": "Dynamic programming principles"},
   "CSLibExt/Algorithms/Lean/Finance/FiniteTreeError": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
   "CSLibExt/Algorithms/Lean/Finance/RationalTree": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
