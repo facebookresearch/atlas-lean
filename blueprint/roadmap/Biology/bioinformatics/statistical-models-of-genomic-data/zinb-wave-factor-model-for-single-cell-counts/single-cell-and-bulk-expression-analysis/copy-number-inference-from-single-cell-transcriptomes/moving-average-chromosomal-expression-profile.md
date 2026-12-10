@@ -16,4 +16,4 @@ A single gene's expression is far too noisy, and far too dependent on cell state
 
 ## Sources
 
-- Chung W, Eum HH, Lee HO, et al. Single-cell RNA-seq enables comprehensive tumour and immune cell profiling in primary breast cancer. *Nature Communications* 8:15081 (2017), Methods, "Copy number inference from RNA-seq data". DOI <https://doi.org/10.1038/ncomms15081>. PMCID PMC5424158.
+- Chung W, Eum HH, Lee HO, et al. Single-cell RNA-seq enables comprehensive tumour and immune cell profiling in primary breast cancer. *Nature Communications* 8:15081 (2017), Methods, "Copy number inference from RNA-seq data" and "Correlations between genomic CNVs and inferred CNVs"; read in the PubMed Central copy, <https://pmc.ncbi.nlm.nih.gov/articles/PMC5424158/>. DOI <https://doi.org/10.1038/ncomms15081>.
