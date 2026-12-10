@@ -34,9 +34,11 @@ $b$, with $A\times B\subseteq U$, and a $C^k$ function $g:A\to B$ with $g(a)=b$.
 $(x,y)\in A\times B$, $F(x,y)=0$ if and only if $y=g(x)$, so the function on $A$ is unique.
 At every $x\in A$, $D_yF(x,g(x))$ is invertible and
 $Dg(x)=-D_yF(x,g(x))^{-1}D_xF(x,g(x))$. Values of $F$ off $U$ and of $g$ off $A$ are not
-prescribed. Lebl, *Basic Analysis II*, v6.3, §8.5, Theorem 8.5.6, p. 55, states the $C^1$
-theorem with the derivative formula at the base point. The finite $C^k$ statement and the
-formula throughout the graph are derived here. -/
+prescribed.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.5,
+Theorem 8.5.6, p. 55. Lebl states the $C^1$ theorem with the derivative formula at the base
+point; the finite $C^k$ statement and the formula throughout the graph are derived here. -/
 theorem exists_unique_implicit_graph {n m k : ℕ} {U : Set (Coord[n] × Coord[m])}
     {F : Coord[n] × Coord[m] → Coord[m]} {a : Coord[n]} {b : Coord[m]} (hU : IsOpen U)
     (hF : ContDiffOn ℝ (k + 1 : ℕ) F U) (hp : (a, b) ∈ U) (hzero : F (a, b) = 0)
