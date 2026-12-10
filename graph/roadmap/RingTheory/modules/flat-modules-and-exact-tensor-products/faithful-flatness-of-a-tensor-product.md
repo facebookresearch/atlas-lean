@@ -1,0 +1,27 @@
+# The tensor product of two faithfully flat modules
+
+For a commutative ring $R$ with identity, let $M$ and $N$ be faithfully flat $R$-modules. Their tensor product $M\otimes_R N$ is faithfully flat as an $R$-module.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
+- [Faithfully flat module](faithfully-flat-module.md)
+- [Tensor products and extension of scalars](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/README.md)
+
+## Proof depends on
+
+- [Faithful flatness tested on nonzero modules](faithful-flatness-and-nonzero-modules.md)
+- [Flatness of a tensor product with scalars acting on the first factor](flatness-of-a-tensor-product.md)
+
+## Expansion
+
+The proof identifies tensoring by the product with the composition of the two tensor functors by associativity (Altman–Kleiman, solution to (9.10), p. 189, using (8.10)).
+
+## Related results
+
+- [Reassociating a tensor product of three modules](https://github.com/facebookresearch/atlas-lean/blob/45a239f9e38871428b032664cb8cdd47ba24c958/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md)
+
+## Sources
+
+- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), edition of 1 September 2013, Exercise (9.10), p. 55, and its solution, p. 189, for faithful flatness.

@@ -1,0 +1,28 @@
+# A faithfully flat summand suffices in a direct sum of flat modules
+
+Let $R$ be a commutative ring with identity and $(M_i)_{i\in I}$ a family of flat $R$-modules. If there exists $j\in I$ such that $M_j$ is faithfully flat over $R$, then $\bigoplus_{i\in I}M_i$ is faithfully flat over $R$.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
+- [Faithfully flat module](faithfully-flat-module.md)
+- [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
+
+## Proof depends on
+
+- [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
+- [Faithful flatness tested on nonzero modules](faithful-flatness-and-nonzero-modules.md)
+- [Tensor products and extension of scalars](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/README.md)
+
+## Expansion
+
+The remaining proof prerequisite is the isomorphism distributing tensor product over an arbitrary direct sum (Altman–Kleiman, (8.13) and proof of (9.6), p. 55).
+
+## Related results
+
+- [Tensoring distributes over an indexed direct sum](https://github.com/facebookresearch/atlas-lean/blob/45a239f9e38871428b032664cb8cdd47ba24c958/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
+
+## Sources
+
+- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), edition of 1 September 2013, Lemma (9.6), second assertion and proof, p. 55.
