@@ -4,9 +4,9 @@ Let $R$ be a commutative ring with identity. Write a polynomial $f\in R[X_1,\ldo
 
 ## Depends on
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../rings-and-fields/commutative-ring-with-identity.md)
-- [Polynomials in finitely many variables over a commutative ring](finite-variable-polynomials.md)
-- [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../rings-and-fields/commutative-ring-with-identity.md)
+- [Multivariate polynomials over a commutative semiring](polynomials-with-an-arbitrary-variable-set.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
 
 ## Sources
 
