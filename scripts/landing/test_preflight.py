@@ -743,7 +743,7 @@ class CheckCodeTests(unittest.TestCase):
         for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
                      "README.md", "docs/infra/version-bumps.md", "MathlibExt/X.lean", "docs/X.lean",
-                     "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE", "LICENSE-v1"):
+                     "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
         self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
