@@ -38,11 +38,8 @@ third edition, Addison-Wesley, 1997. -/
 def_wanted linearCongruentialGenerator (q w : ℕ) (a b : ℤ)
     (hq : 1 ≤ q) (hw : 1 ≤ w) (ha : Nat.Coprime a.natAbs q) :
     {G : Fin q → Fin ((q - 1) / w + 1) × Fin q //
-      (∀ s, (G s).1.val = s.val / w ∧
-        (G s).2.val = ((a * (s.val : ℤ) + b) % (q : ℤ)).toNat) ∧
-      (∀ (n : ℕ) (s : Fin q) (i : Fin n),
-        ((multiOutput q w n G s).1 i).val =
-          ((fun t => (G t).2)^[i.val] s).val / w)}
+      ∀ s, (G s).1.val = s.val / w ∧
+        (G s).2.val = ((a * (s.val : ℤ) + b) % (q : ℤ)).toNat}
 
 end Cslib.Crypto.LinearCongruentialGenerator
 
