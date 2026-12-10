@@ -47,8 +47,7 @@ oscillators have the same phase exactly when they are in the same class. Let
 `R = returnMap f g s K = fire^[K]` maps `D` into `Z`, and `R` is injective on `D`.
 
 Source: R. E. Mirollo and S. H. Strogatz, "Synchronization of pulse-coupled biological
-oscillators", SIAM J. Appl. Math. 50 (1990) 1645–1662, Sections 3.1–3.2 and 3.5, the return map
-(3.8) and its injectivity in the proof of Theorem 3.1. -/
+oscillators", SIAM J. Appl. Math. 50 (1990) 1645–1662. -/
 theorem_wanted mapsTo_injOn_returnMap {N K : ℕ} (hN : 2 ≤ N) (hK : 2 ≤ K)
     (f g : ℝ → ℝ) (hfg : StateFunction f g)
     (s : ℕ → ℝ) (hs : ∀ k, 1 ≤ k → 0 < s k)
