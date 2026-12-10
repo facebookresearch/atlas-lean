@@ -8,7 +8,7 @@ $i_x$ extended to isometric isomorphisms on $\mathcal{A}$ by the
 [cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md) and
 that page. Let $\Gamma$ be a set of representatives of $A_{r^2} / A_r$, and let the maps
 $\varphi_x$, $x \in \Gamma$, and $\varphi = \sum_{x \in \Gamma} \varphi_x$ be built from $j$ and
-the $i_x$ as for the [theta embedding of level $r$](../theta-structure.md). Then:
+the $i_x$ as for the [maps defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md). Then:
 
 1. $\varphi_x$ and $\varphi$ extend to maps of $\mathcal{O}_K$-modules $\varphi_x \colon \pi_*
    \mathcal{L} \to \pi_* \mathcal{L}^{\otimes r^2}$ and $\varphi \colon (\pi_*
@@ -45,8 +45,8 @@ sous-variétés de variétés abéliennes II*, Comment. Math. Helv. 77 (2002), 6
   the setting and the extended $i_x$
 - [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md),
   for the extended $j$
-- [Theta structures of level r and theta embeddings](../theta-structure.md), for $\Gamma$,
-  $\varphi_x$ and $\varphi$
+- [Maps from the sections of L to the sections of $L^{\otimes r^2}$ defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md),
+  for $\Gamma$, $\varphi_x$ and $\varphi$
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for
   $\pi_* \overline{\mathcal{L}}$ and $\pi_* \overline{\mathcal{L}}^{\otimes r^2}$
 

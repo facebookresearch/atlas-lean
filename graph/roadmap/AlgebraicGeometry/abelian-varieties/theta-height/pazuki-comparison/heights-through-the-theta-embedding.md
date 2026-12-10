@@ -6,7 +6,7 @@ Let $A$, $L$, $r$, the number field $K$, the
 A_{r^2}})$, the good choice $(i_x)$ and $\Gamma$ be as for the
 [isometric extension of the theta structure](theta-structure-extends-isometrically.md), and
 let $\Theta \colon \mathcal{A}_K \to \mathbb{P}_K^{r^{2g} - 1}$ be the
-[theta embedding](../theta-structure.md) they define. Let $\overline{\mathcal{F}} = (\pi_*
+[theta embedding](../theta-embeddings/theta-embedding.md) they define. Let $\overline{\mathcal{F}} = (\pi_*
 \overline{\mathcal{L}})^{\Gamma}$, a sub-$\mathcal{O}_K$-module of $\pi_*
 \mathcal{L}^{\otimes r^2}$ through $\varphi$ with $\mathcal{F}_K = \pi_* \mathcal{L}_K^{\otimes
 r^2}$. Then for every section $P$ of $\pi$
@@ -57,7 +57,7 @@ formula.
   for the setting and $\overline{\mathcal{F}}$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $h_{\overline{\mathcal{L}}^{\otimes r^2}}$, $\beta_{\mathfrak{p}}$ and $\beta_\sigma$
-- [Theta structures of level r and theta embeddings](../theta-structure.md), for $\Theta$
+- [Theta embedding of level r](../theta-embeddings/theta-embedding.md), for $\Theta$
 - [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md),
   for $h_2$
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h_F$

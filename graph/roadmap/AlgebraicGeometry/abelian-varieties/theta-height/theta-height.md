@@ -5,7 +5,7 @@ over $\overline{\mathbb{Q}}$, and $L$ an ample line bundle on $A$ that is
 [symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Choose a
-[theta embedding of level $r$](theta-structure.md) $\Theta \colon A \to
+[theta embedding of level $r$](theta-embeddings/theta-embedding.md) $\Theta \colon A \to
 \mathbb{P}_{\overline{\mathbb{Q}}}^{r^{2g} - 1}$ attached to $L$, constructed over the algebraically
 closed field $\overline{\mathbb{Q}}$, so that $\Theta(0) \in \mathbb{P}^{r^{2g} - 1}(\overline{\mathbb{Q}})$.
 The **theta height** of $A$ with respect to $L$ is
@@ -34,8 +34,9 @@ them, use instead the coordinates $\theta_{(m, 0)}(r^2 \tau, 0)$, $m \in \frac{1
 
 ## Depends on
 
-- [Theta structures of level r and theta embeddings](theta-structure.md), for $\Theta$ and its
-  ambiguity group $G$
+- [Theta embedding of level r](theta-embeddings/theta-embedding.md), for $\Theta$
+- [The theta embedding is determined up to a finite group](theta-embeddings/ambiguity-of-the-theta-embedding.md),
+  for its ambiguity group $G$
 - [ℓ²-height of a point of projective space](../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md),
   for $h_2$
 - [Is Symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
@@ -45,8 +46,8 @@ them, use instead the coordinates $\theta_{(m, 0)}(r^2 \tau, 0)$, $m \in \frac{1
 
 ## Proof depends on
 
-- [Theta structures of level r and theta embeddings](theta-structure.md), for the independence of
-  $\Theta(0)$, up to $G$, from the choices made
+- [The theta embedding is determined up to a finite group](theta-embeddings/ambiguity-of-the-theta-embedding.md),
+  for the independence of $\Theta(0)$, up to $G$, from the choices made
 
 ## Sources
 
