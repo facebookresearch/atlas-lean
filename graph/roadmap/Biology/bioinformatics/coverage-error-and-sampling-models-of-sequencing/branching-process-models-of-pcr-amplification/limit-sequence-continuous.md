@@ -1,10 +1,11 @@
 # Continuous strictly increasing entries of the PCR limit sequence
 
-Let `U` be an array of
-independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v < 1` and
-let the initial count satisfy `z₀ ≥ 1`. Then almost surely the sequence
-`k ↦ limitFunction v ((1 + v) ^ k linearLimit v U z₀)`, `k ∈ ℤ`, is strictly increasing, and
-for every `k` its entry has `μ {entry = x} = 0` for every real `x` and positive variance.
+Let $U$ be an array of
+independent variables uniform on $[0, 1]$ under a probability measure $\mu$, let $0 < v < 1$ and let
+the initial count satisfy $z_0 \ge 1$. Then, for $\mu$-almost every $\omega$, the sequence
+`k ↦ limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω)`, $k \in \mathbb{Z}$, is strictly
+increasing, and for every $k$ its entry has $\mu\{\text{entry} = x\} = 0$ for every real $x$ and
+positive variance.
 
 ## Sources
 
