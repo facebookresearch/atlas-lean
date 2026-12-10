@@ -151,13 +151,13 @@ $\omega \in N(\bar\omega)$,
 The requirement that $\pi$ take values in $S^{K-1}_+$ is part of the condition
 $(\pi(\omega), \omega) \in N$.
 
-Source: P.-A. Chiappori, I. Ekeland, F. Kübler and H. M. Polemarchakis, *Testable implications
-of general equilibrium theory: a differentiable approach*, Journal of Mathematical Economics 40
-(2004), Section 2.1 (pp. 108–109: demand, excess demand, the normalization $p^\top p = 1$, the
-tangent space of the price sphere and the equilibrium manifold) and Definition 1 (Section 2.2,
-p. 109). The source takes demand and excess demand to be smooth on the closed orthant of prices;
-here the zero price vector is left out, because a map homogeneous of degree $0$ and continuous at
-the origin is constant, and a constant does not satisfy Walras' law. -/
+Source: introduced here, for the regular equilibrium maps of P.-A. Chiappori, I. Ekeland,
+F. Kübler and H. M. Polemarchakis, *Testable implications of general equilibrium theory: a
+differentiable approach*, Journal of Mathematical Economics 40 (2004), Definition 1 (Section 2.2,
+p. 109), which are stated there with demand and excess demand smooth on the closed orthant of
+prices, the zero price vector included (Section 2.1, pp. 108–109: demand, excess demand, the
+normalization $p^\top p = 1$, the tangent space of the price sphere and the equilibrium
+manifold). -/
 def IsRegularEquilibriumMap {ι I : Type*} [Fintype ι] [Fintype I] (p₀ : ι → ℝ)
     (e₀ : I → ι → ℝ) (N : Set ((ι → ℝ) × (I → ι → ℝ))) (π : (I → ι → ℝ) → ι → ℝ) : Prop :=
   N ⊆ normalizedPrices ι ×ˢ endowmentProfiles I ι ∧
