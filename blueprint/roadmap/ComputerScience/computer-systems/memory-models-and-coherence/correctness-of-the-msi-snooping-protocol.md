@@ -1,26 +1,18 @@
 # The MSI snooping protocol maintains coherence
 
-Consider cores with private write-back caches connected by a bus. All coherence requests are broadcast on the bus and snooped by every cache controller in one total order. The system has two atomicity properties:
-- **atomic requests:** a request is ordered in the cycle it is issued;
-- **atomic transactions:** no later request for the same block appears on the bus before the previous transaction completes.
+Consider one block and $n$ cores with private write-back caches on a bus, running the baseline MSI snooping protocol with atomic requests and atomic transactions. A finite execution is a trace of bus transactions in their total bus order. Boundary $j$ comes before transaction $j$ and boundary $j + 1$ after it; epoch $j$ lists, in logical order, the local hits (loads and stores) between boundary $j$ and transaction $j$, and the final epoch lists the hits after the last transaction. At each boundary each core is Modified (M), Shared (S) or Invalid (I), and it holds a cached copy exactly when it is not Invalid.
 
-In the MSI protocol each cache holds each block in one of three stable states:
-- **Modified (M):** the only valid copy, readable and writable;
-- **Shared (S):** a read-only copy;
-- **Invalid (I):** no copy.
+Assume that the trace starts cold, with every cache Invalid and holding no copy and memory holding `initial`, and that it follows the protocol:
 
-A load miss issues GetS and ends in S; loads in S or M and stores in M hit locally and issue no request; a store in I or S issues GetM and ends in M. Writing back a Modified block issues PutM, while an S copy may be evicted silently. When a controller snoops another core's GetS for a block it holds in M, it sends the current data both to the requester and to main memory, which is thereby updated, and moves to S. When it snoops another core's GetM, it moves to I from S or M, supplying the data from M.
+- in each epoch, a load by a core in S or M returns that core's current copy, and a store by a core in M updates only that core's copy;
+- in each transaction, a core in M supplies its resulting copy as the data, and otherwise memory supplies it; GetS, from a requester in I or S, leaves the requester in S with the data, writes the data to memory, moves a core in M to S with its resulting copy, and lets each other S copy stay or be evicted silently; GetM, from a requester in I or S, leaves the requester in M with the data, moves every other core to I with no copy and leaves memory unchanged; PutM, from a requester in M, writes the requester's resulting copy to memory, leaves the requester in I with no copy, and lets each S copy stay or be evicted silently; other cores in I stay in I.
 
-Order all memory operations to a block in logical time as follows: bus transactions in bus order, and each local hit after the last bus transaction of its core for that block and before the next one, in the core's program order. A local hit happens while its core holds the block in S or M, so it falls inside the epoch begun by that core's last GetS or GetM. In this logical time the protocol maintains the [coherence invariants](cache-coherence-invariants.md):
-- At most one cache holds a block in M, and then no other cache holds it in S.
-- Every read returns the value of the last write in that order.
+Then:
 
-The total order matters. Even when a core's M copy briefly coexists in physical time with a stale S copy elsewhere, the invalidation is ordered before any read that could observe the new value.
-
-## Depends on
-
-- [Cache coherence invariants](cache-coherence-invariants.md)
+- the snapshots of the epochs satisfy the [coherence invariants](cache-coherence-invariants.md) from `initial`, where the snapshot of epoch $j$ has as start value the copy of the core in M at boundary $j$, or memory if there is none, as readable copies the boundary copies, as writer the core in M, and as end value that core's copy after the epoch's hits;
+- at every boundary, a core in M is the only core not in I;
+- every load returns the value of the last preceding store in this logical order, or `initial` if there is none.
 
 ## Sources
 
-- D. J. Sorin, M. D. Hill and D. A. Wood, *A Primer on Memory Consistency and Cache Coherence*, Synthesis Lectures on Computer Architecture, Morgan & Claypool, 2011: Section 7.1 (snooping relies on a total order of coherence requests, with the sidebar example of Tables 7.3 and 7.4), and Section 7.2 (the baseline MSI snooping protocol, Figure 7.2 with its transitions, and the simple system model with atomic requests and atomic transactions of Section 7.2.2). The primer gives the correctness argument informally.
+- V. Nagarajan, D. J. Sorin, M. D. Hill and D. A. Wood, *A Primer on Memory Consistency and Cache Coherence*, 2nd ed., Morgan & Claypool, 2020, <https://doi.org/10.2200/S00962ED2V01Y201910CAC049>: §2.4 (pp. 12–15), §7.1 (pp. 108–110, Tables 7.3–7.4), §7.2.1 (Figures 7.1–7.2, p. 112) and §7.2.2 (Tables 7.5–7.6, pp. 113–117). The primer gives the correctness argument informally.

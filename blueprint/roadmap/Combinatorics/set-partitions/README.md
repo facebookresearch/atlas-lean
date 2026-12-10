@@ -6,6 +6,7 @@ Partitions of a finite set into blocks: block sizes and pull-backs, ordered and 
 - [Genus of a set partition](genus-of-a-set-partition/README.md)
 - [Linear chord diagrams](linear-chord-diagrams/README.md)
 - [Noncrossing partitions](noncrossing-partitions/README.md)
+- [Paintbox partitions of a finite set](paintbox-partitions-of-a-finite-set/README.md)
 - [Marriageable and lonely singles partitions](marriageable-and-lonely-singles-partitions/README.md)
 - [Partition number arrays](partition-number-arrays/README.md)
 - [Peaks in set partitions](peaks-in-set-partitions/README.md)

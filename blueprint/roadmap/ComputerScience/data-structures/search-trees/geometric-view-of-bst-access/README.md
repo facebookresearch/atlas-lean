@@ -1,7 +1,11 @@
 # The Geometric View of Binary Search Tree Access
 
+- [Point Set](point-set.md)
+- [Touched Set](touched-set.md)
+- [Touch Trace](touch-trace.md)
 - [Point set of an access sequence and touched set of a BST execution](access-point-set.md)
 - [Arborally satisfied point sets](arborally-satisfied-set.md)
+- [Arborally satisfied superset of an access sequence](is-arborally-satisfied-superset.md)
 - [Independent rectangle bound](independent-rectangle-bound.md)
 - [Online arborally satisfying algorithms](online-geometric-algorithm.md)
 - [Touched sets of BST executions are arborally satisfied](touched-sets-are-arborally-satisfied.md)

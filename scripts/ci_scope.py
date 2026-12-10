@@ -11,11 +11,11 @@ scheduled and manual runs run every check without asking. It prints one line per
   the graph's data files in scripts/ and the card move ledger's fragments, the .jsonl files directly
   in scripts/card-moves.d/), or documentation (Markdown outside blueprint/, scripts/ and .github/,
   and the agent guidance in .agents/ and .claude/);
-- `tool_tests=false` when every changed path is graph data, documentation, a Lean source of the
-  nine libraries or provenance/: the tool tests of scripts/test_scripts.sh read only scripts,
-  workflows and the pins;
-- `site_tests=false` when every changed path is documentation, a Lean source of the nine libraries
-  or provenance/, and none of the files in SITE_TEST_READS: the site-script tests of
+- `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the
+  nine libraries: the tool tests of scripts/test_scripts.sh read only scripts, workflows and the
+  pins;
+- `site_tests=false` when every changed path is documentation or a Lean source of the nine
+  libraries, and none of the files in SITE_TEST_READS: the site-script tests of
   .github/workflows/blueprint-pages.yml read the graph's data, their own code and those files.
 
 Any other path, or no path at all, prints `true`. The workflow skips a check only on `false`, so a
@@ -81,13 +81,12 @@ def needs_build(paths: list[str]) -> bool:
 
 
 def needs_tool_tests(paths: list[str]) -> bool:
-    return not paths or not all(graph(path) or documentation(path) or library_source(path)
-                                or path.startswith("provenance/") for path in paths)
+    return not paths or not all(graph(path) or documentation(path) or library_source(path) for path in paths)
 
 
 def needs_site_tests(paths: list[str]) -> bool:
-    return not paths or not all((documentation(path) or library_source(path) or path.startswith("provenance/"))
-                                and path not in SITE_TEST_READS for path in paths)
+    return not paths or not all((documentation(path) or library_source(path)) and path not in SITE_TEST_READS
+                                for path in paths)
 
 
 def main(argv: list[str]) -> int:
