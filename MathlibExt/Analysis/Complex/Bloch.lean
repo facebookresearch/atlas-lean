@@ -236,7 +236,7 @@ theorem bloch
     rw [ContinuousLinearEquiv.coe_coe, hLsymm y, norm_mul, hMinv, mul_comm]
   set n : NNReal := ‖(↑L.symm : ℂ →L[ℂ] ℂ)‖₊ with hndef
   have hleR0 : (n : ℝ) ≤ M⁻¹ := by
-    rw [hndef, coe_nnnorm]
+    rw [hndef, coe_nnNorm]
     exact hop
   have hnne : n ≠ 0 := by
     rw [hndef, ne_eq, nnnorm_eq_zero]
@@ -249,13 +249,12 @@ theorem bloch
     rw [h1] at h2
     exact one_ne_zero h2
   set c : NNReal := NNReal.mk (M / 2) (by linarith) with hcdef
-  have hcside : c < n⁻¹ := by
+  have hinvR : M ≤ (n : ℝ)⁻¹ := by
     have hnR : (0 : ℝ) < (n : ℝ) :=
       NNReal.coe_lt_coe.mpr (lt_of_le_of_ne zero_le (Ne.symm hnne))
-    have hleR : (n : ℝ) ≤ M⁻¹ := hleR0
-    have hinvR : M ≤ (n : ℝ)⁻¹ := by
-      have h := (inv_le_inv₀ (inv_pos.mpr hMpos) hnR).mpr hleR
-      rwa [inv_inv] at h
+    have h := (inv_le_inv₀ (inv_pos.mpr hMpos) hnR).mpr hleR0
+    rwa [inv_inv] at h
+  have hcside : c < n⁻¹ := by
     rw [← NNReal.coe_lt_coe, NNReal.coe_inv]
     simp only [hcdef, NNReal.coe_mk]
     linarith
@@ -278,7 +277,7 @@ theorem bloch
     simp only [hcdef, NNReal.coe_mk]
   have hbndh : ∀ x ∈ S, ‖deriv (f - ⇑L) x‖₊ ≤ c := by
     intro x hx
-    rw [hderiv_eq x hx, ← NNReal.coe_le_coe, coe_nnnorm, hcR]
+    rw [hderiv_eq x hx, ← NNReal.coe_le_coe, coe_nnNorm, hcR]
     exact h4 x hx
   have hlip : LipschitzOnWith c (f - ⇑L) S :=
     hSconv.lipschitzOnWith_of_nnnorm_deriv_le hdiffh hbndh
@@ -291,22 +290,6 @@ theorem bloch
     rw [← hndef]
     exact Or.inr hcside
   have hinj : Set.InjOn f S := happrox.injOn hside
-  let R : (↑L : ℂ →L[ℂ] ℂ).NonlinearRightInverse :=
-    { toFun := fun y => y * (↑u⁻¹ : ℂ),
-      nnNorm := NNReal.mk (M⁻¹) (inv_nonneg.mpr hMnn),
-      bound' := by
-        intro y
-        simp only [NNReal.coe_mk]
-        rw [norm_mul, hMinv, mul_comm]
-      right_inv' := by
-        intro y
-        change (↑L : ℂ →L[ℂ] ℂ) (y * (↑u⁻¹ : ℂ)) = y
-        have hurel : (↑u : ℂ) * (↑u⁻¹ : ℂ) = 1 := Units.mul_inv u
-        rw [ContinuousLinearEquiv.coe_coe, hLapply]
-        calc (y * (↑u⁻¹ : ℂ)) * deriv f a = y * ((↑u⁻¹ : ℂ) * ↑u) := by
-                rw [mul_assoc, ← huval]
-          _ = y := by rw [mul_comm (↑u⁻¹ : ℂ) (↑u : ℂ), hurel, mul_one] }
-  have hRnn : ((R.nnNorm : NNReal) : ℝ) = M⁻¹ := rfl
   set ε : ℝ := ρ / 2 with hεdef
   have hεnn : (0 : ℝ) ≤ ε := by
     rw [hεdef]; linarith
@@ -315,34 +298,22 @@ theorem bloch
       rw [hεdef]; linarith
     rw [hSdef]
     exact Metric.closedBall_subset_ball hερ
-  have hsurj := happrox.surjOn_closedBall_of_nonlinearRightInverse R hεnn hball_sub
-  have hrad : (1 / 128 : ℝ) ≤ ((↑R.nnNorm)⁻¹ - ↑c) * ε := by
-    have heq : ((M⁻¹)⁻¹ - M / 2) * ((t / 8) / 2) = (t * M) / 32 := by
-      rw [inv_inv]; ring
-    rw [hRnn, hcR, hεdef, hρdef, heq]
-    linarith
-  have himg : Metric.closedBall (f a) (1 / 128) ⊆ f '' S := by
-    have hsub : Metric.closedBall (f a) (1 / 128) ⊆
-        Metric.closedBall (f a) (((↑R.nnNorm)⁻¹ - ↑c) * ε) :=
-      Metric.closedBall_subset_closedBall hrad
-    intro y hy
-    obtain ⟨x, hx, hfx⟩ := hsurj (hsub hy)
-    exact ⟨x, hball_sub hx, hfx⟩
-  have hball_img : Metric.ball (f a) (1 / 128) ⊆ f '' S :=
-    fun y hy => himg (Metric.ball_subset_closedBall hy)
+  have hrad : (1 / 128 : ℝ) ≤ (((n : ℝ)⁻¹ - (c : ℝ)) * ε) := by
+    rw [hcR]
+    calc (1 / 128 : ℝ) ≤ (M - M / 2) * ε := by
+          rw [hεdef, hρdef]; linarith
+      _ ≤ ((n : ℝ)⁻¹ - M / 2) * ε := mul_le_mul_of_nonneg_right (by linarith) hεnn
   set e : OpenPartialHomeomorph ℂ ℂ :=
     ApproximatesLinearOn.toOpenPartialHomeomorph f S happrox hside hSopen with hedef
   have he_coe : ⇑e = f :=
     ApproximatesLinearOn.toOpenPartialHomeomorph_coe f S happrox hside hSopen
   have he_src : e.source = S :=
     ApproximatesLinearOn.toOpenPartialHomeomorph_source f S happrox hside hSopen
-  have he_tgt : e.target = f '' S :=
-    ApproximatesLinearOn.toOpenPartialHomeomorph_target f S happrox hside hSopen
   -- Step 7: V is the preimage of the disc under the partial homeomorphism.
   have hBpos : (0 : ℝ) < 1 / 128 := by norm_num
-  have hbt : Metric.ball (f a) (1 / 128) ⊆ e.target := by
-    rw [he_tgt]
-    exact hball_img
+  have hbt : Metric.ball (f a) (1 / 128) ⊆ e.target :=
+    Metric.ball_subset_closedBall.trans ((Metric.closedBall_subset_closedBall hrad).trans
+      (happrox.closedBall_subset_target (f' := L) hside hSopen hεnn hball_sub))
   have hVeq : e.symm '' Metric.ball (f a) (1 / 128)
       = e.source ∩ f ⁻¹' Metric.ball (f a) (1 / 128) := by
     rw [e.symm_image_eq_source_inter_preimage hbt, he_coe]

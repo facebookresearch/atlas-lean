@@ -14,8 +14,13 @@ public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.AP.Basic
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSums
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsNonnegativeZero
+public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
+public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.YangChen
+public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
+public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsCardBoundedSubsequenceSumsGeMixedSignZero
 
 /-!
 # Subset and subsequence sums with bounded numbers of terms (statements)
@@ -57,22 +62,6 @@ public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_iff_isAP {k : ℕ}
     ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
       (Set.range a).IsAPOfLength k
 
-/-- **Yang–Chen inverse theorem for three terms.** Let $a_0 < a_1 < a_2$ be integers,
-$A = \{a_0, a_1, a_2\}$, $\bar r = (r_0, r_1, r_2)$ positive integers and $h \ge 2$ an integer
-with $h \le r_0 + r_1 + r_2 - 2$, and let $L(\bar r, h)$ be the Yang–Chen bound. If $r_1 = 1$,
-then the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements. If
-$r_1 \ge 2$, then $h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements if and only if $A$ is an
-arithmetic progression of length $3$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 4 (Yang and Chen) (`integers-2024-A116-thm-4`). -/
-public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_three (a : Fin 3 → ℤ)
-    (ha : StrictMono a) (r : Fin 3 → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h)
-    (hhr : h + 2 ≤ r 0 + r 1 + r 2) :
-    (r 1 = 1 → ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h) ∧
-    (2 ≤ r 1 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
-      (Set.range a).IsAPOfLength 3))
-
 /-- **Yang–Chen inverse theorem for four terms.** Let $a_0 < a_1 < a_2 < a_3$ be integers,
 $A = \{a_0, a_1, a_2, a_3\}$, $\bar r = (r_0, r_1, r_2, r_3)$ positive integers and $h \ge 2$ an
 integer with $h \le r_0 + r_1 + r_2 + r_3 - 2$, and let $L(\bar r, h)$ be the Yang–Chen bound.
@@ -92,64 +81,6 @@ public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_four (a : Fin 4 �
       (Set.range a).IsAPOfLength 4))
 
 /-! ## Direct and inverse theorems for subset sums -/
-
-/-- **Sharp lower bounds for bounded subset sums of nonnegative sets.** Let $k$, $\alpha$, $\beta$
-be natural numbers with $k \ge 2$, $\alpha \ge 1$ and $\alpha + \beta + 1 \le k$. For a finite set
-$A$ of integers write $\Sigma_\alpha^\beta(A)$ for the set of sums of subsets $B \subseteq A$ with
-$\alpha \le |B| \le |A| - \beta$. Every set $A$ of $k$ positive integers satisfies
-$|\Sigma_\alpha^\beta(A)| \ge \binom{k+1}{2} - \binom{\alpha+1}{2} - \binom{\beta+1}{2} + 1$,
-and every set $A$ of $k$ nonnegative integers containing $0$ satisfies
-$|\Sigma_\alpha^\beta(A)| \ge \binom{k}{2} - \binom{\alpha}{2} - \binom{\beta}{2} + 1$. Both
-bounds are attained: the first by $A = \{1, 2, \dots, k\}$ and the second by
-$A = \{0, 1, \dots, k - 1\}$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 6 (`integers-2024-A116-thm-6`). -/
-public theorem_wanted card_boundedSubsetSums_ge_of_nonneg (k α β : ℕ) (hk : 2 ≤ k)
-    (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ k) :
-    (∀ A : Finset ℤ, A.card = k → (∀ x ∈ A, 0 < x) →
-      ((k + 1).choose 2 : ℤ) - (α + 1).choose 2 - (β + 1).choose 2 + 1 ≤
-        (boundedSubsetSums α β A).card) ∧
-    (∀ A : Finset ℤ, A.card = k → (∀ x ∈ A, 0 ≤ x) → 0 ∈ A →
-      (k.choose 2 : ℤ) - α.choose 2 - β.choose 2 + 1 ≤ (boundedSubsetSums α β A).card) ∧
-    ((boundedSubsetSums α β (Finset.Icc 1 (k : ℤ))).card : ℤ) =
-      ((k + 1).choose 2 : ℤ) - (α + 1).choose 2 - (β + 1).choose 2 + 1 ∧
-    ((boundedSubsetSums α β (Finset.Icc 0 ((k : ℤ) - 1))).card : ℤ) =
-      (k.choose 2 : ℤ) - α.choose 2 - β.choose 2 + 1
-
-/-- **Lower bound for bounded subset sums of a mixed-sign set.** Let $n$, $p$, $\alpha$, $\beta$ be
-natural numbers with $1 \le n \le p$, $1 \le \alpha$ and $\alpha + \beta + 1 \le n + p$, and let
-$L_{n,p}(\alpha, \beta)$ be the mixed-sign subset-sum bound. For a finite set $A$ of integers write
-$\Sigma_\alpha^\beta(A)$ for the set of sums of subsets $B \subseteq A$ with
-$\alpha \le |B| \le |A| - \beta$. Every finite set $A$ of nonzero integers with exactly $n$
-negative and exactly $p$ positive elements satisfies
-$|\Sigma_\alpha^\beta(A)| \ge L_{n,p}(\alpha, \beta)$, and some such set $A$ attains equality.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 7 (`integers-2024-A116-thm-7`). -/
-public theorem_wanted card_boundedSubsetSums_ge_mixedSign (n p α β : ℕ) (hn : 1 ≤ n)
-    (hnp : n ≤ p) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p) :
-    (∀ A : Finset ℤ, 0 ∉ A → (A.filter (· < 0)).card = n → (A.filter (0 < ·)).card = p →
-      mixedSignSubsetSumBound n p α β ≤ (boundedSubsetSums α β A).card) ∧
-    ∃ A : Finset ℤ, 0 ∉ A ∧ (A.filter (· < 0)).card = n ∧ (A.filter (0 < ·)).card = p ∧
-      ((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β
-
-/-- **Lower bound for subset sums of a mixed-sign set containing zero.** Let $n, p, \alpha, \beta$
-be natural numbers with $1 \le n \le p$, $1 \le \alpha$ and $\alpha + \beta \le n + p$. Every
-finite set $A$ of integers that contains $0$, exactly $n$ negative integers and exactly $p$
-positive integers satisfies $|\Sigma^{\beta}_{\alpha}(A)| \ge L_0(\alpha, \beta, A)$, and some
-such set $A$ attains equality. Here $\Sigma^{\beta}_{\alpha}(A)$ is the set of sums of subsets
-$B \subseteq A$ with $\alpha \le |B| \le |A| - \beta$, and $L_0(\alpha, \beta, A)$ is the
-mixed-sign bound with zero, which depends only on $n$, $p$, $\alpha$ and $\beta$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 8 (`integers-2024-A116-thm-8`). -/
-public theorem_wanted card_boundedSubsetSums_ge_mixedSign_zero (n p α β : ℕ) (hn : 1 ≤ n)
-    (hnp : n ≤ p) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p + 1) :
-    (∀ A : Finset ℤ, 0 ∈ A → (A.filter (· < 0)).card = n → (A.filter (0 < ·)).card = p →
-      mixedSignZeroSubsetSumBound n p α β ≤ (boundedSubsetSums α β A).card) ∧
-    ∃ A : Finset ℤ, 0 ∈ A ∧ (A.filter (· < 0)).card = n ∧ (A.filter (0 < ·)).card = p ∧
-      ((boundedSubsetSums α β A).card : ℤ) = mixedSignZeroSubsetSumBound n p α β
 
 /-- **Inverse theorem for subset sums of nonnegative sets.** Let $k \ge 3$ and let $\alpha, \beta$
 be natural numbers with $1 \le \alpha \le k - 2$, $\beta \le k - 2$ and $\alpha + \beta \le k - 1$.
@@ -230,87 +161,6 @@ public theorem_wanted boundedSubsetSums_inverse_mixedSign_zero (A : Finset ℤ) 
     (hαβ : α + β + 1 ≤ n + p + 1) :
     ((boundedSubsetSums α β A).card : ℤ) = mixedSignZeroSubsetSumBound n p α β ↔
       ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc (-(n : ℤ)) p
-
-/-! ## Direct theorems for subsequence sums -/
-
-/-- **Lower bound for bounded subsequence sums of a nonnegative sequence containing zero.** Let
-$m \ge 1$, let $t_0, \dots, t_m$ be positive integers, let $h = t_0 + \dots + t_m$, and let
-$\alpha, \beta$ be natural numbers with $1 \le \alpha$, $\beta \le h - 1$ and
-$\alpha + \beta \le h$. Put $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$. For integers
-$0 < b_1 < \dots < b_m$, let $\mathcal{A}$ be the sequence in which $0$ occurs $t_0$ times and
-$b_i$ occurs $t_i$ times. Then $|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$
-for all such $b$, and equality holds for some such $b$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$
-is the set of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$
-terms, and $L$ is the Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 14 (`integers-2024-A116-thm-14`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 ≤ m)
-    (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ)
-    (hα : 1 ≤ α) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
-    (∀ b : Fin m → ℤ, StrictMono b → (∀ i, 0 < b i) →
-      yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ≤
-        (boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card) ∧
-    ∃ b : Fin m → ℤ, StrictMono b ∧ (∀ i, 0 < b i) ∧
-      ((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)
-
-/-- **Lower bound for bounded subsequence sums of a mixed-sign sequence.** Let $1 \le n \le p$, let
-$t_0, \dots, t_{n-1}$ and $t_{n+1}, \dots, t_{n+p}$ be positive integers, let $h$ be their sum,
-and let $\alpha, \beta$ be natural numbers with $1 \le \alpha$ and $\alpha + \beta \le h - 1$.
-Put $\bar r = (t_0, \dots, t_{n-1}, h - \alpha - \beta, t_{n+1}, \dots, t_{n+p})$. For integers
-$c_0 < \dots < c_{n-1} < 0 < d_1 < \dots < d_p$, let $\mathcal{A}$ be the sequence in which
-$c_i$ occurs $t_i$ times and $d_j$ occurs $t_{n+j}$ times. Then
-$|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$ for all such $c$ and $d$, and
-equality holds for some such $c$ and $d$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$ is the set
-of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$ terms, and
-$L$ is the Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 15 (`integers-2024-A116-thm-15`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_mixedSign {n p : ℕ} (hn : 1 ≤ n)
-    (hnp : n ≤ p) (tn : Fin n → ℕ) (tp : Fin p → ℕ) (htn : ∀ i, 0 < tn i)
-    (htp : ∀ j, 0 < tp j) (h : ℕ) (hh : h = ∑ i, tn i + ∑ j, tp j) (α β : ℕ) (hα : 1 ≤ α)
-    (hαβ : α + β + 1 ≤ h) :
-    (∀ (c : Fin n → ℤ) (d : Fin p → ℤ), StrictMono c → (∀ i, c i < 0) → StrictMono d →
-      (∀ j, 0 < d j) →
-      yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) ≤
-        (boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp)).card) ∧
-    ∃ (c : Fin n → ℤ) (d : Fin p → ℤ), StrictMono c ∧ (∀ i, c i < 0) ∧ StrictMono d ∧
-      (∀ j, 0 < d j) ∧
-      ((boundedSubsequenceSums α β (repetitionSequence c tn + repetitionSequence d tp)).card :
-          ℤ) = yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β)
-
-/-- **Lower bound for bounded subsequence sums of a mixed-sign sequence containing zero.** Let
-$1 \le n \le p$, let $t_0, \dots, t_{n-1}$, $t_n$ and $t_{n+1}, \dots, t_{n+p}$ be positive
-integers, let $h = t_0 + t_1 + \dots + t_{n+p}$, and let $\alpha, \beta$ be natural numbers with
-$1 \le \alpha$ and $\alpha + \beta \le h - 1$. Put
-$\bar r = (t_0, \dots, t_{n-1}, h - \alpha - \beta + t_n, t_{n+1}, \dots, t_{n+p})$. For integers
-$c_0 < \dots < c_{n-1} < 0 < d_1 < \dots < d_p$, let $\mathcal{A}$ be the sequence in which
-$c_i$ occurs $t_i$ times, $0$ occurs $t_n$ times and $d_j$ occurs $t_{n+j}$ times. Then
-$|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$ for all such $c$ and $d$, and
-equality holds for some such $c$ and $d$. Here $\Sigma^{\beta}_{\alpha}(\mathcal{A})$ is the set
-of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$ terms, and
-$L$ is the Yang–Chen bound.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 16 (`integers-2024-A116-thm-16`). -/
-public theorem_wanted card_boundedSubsequenceSums_ge_mixedSign_zero {n p : ℕ} (hn : 1 ≤ n)
-    (hnp : n ≤ p) (tn : Fin n → ℕ) (tz : ℕ) (tp : Fin p → ℕ) (htn : ∀ i, 0 < tn i)
-    (htz : 0 < tz) (htp : ∀ j, 0 < tp j) (h : ℕ) (hh : h = ∑ i, tn i + tz + ∑ j, tp j)
-    (α β : ℕ) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ h) :
-    (∀ (c : Fin n → ℤ) (d : Fin p → ℤ), StrictMono c → (∀ i, c i < 0) → StrictMono d →
-      (∀ j, 0 < d j) →
-      yangChenBound (Fin.append tn (Fin.cons (h - α - β + tz) tp)) (h - β) ≤
-        (boundedSubsequenceSums α β (repetitionSequence c tn + Multiset.replicate tz 0 +
-          repetitionSequence d tp)).card) ∧
-    ∃ (c : Fin n → ℤ) (d : Fin p → ℤ), StrictMono c ∧ (∀ i, c i < 0) ∧ StrictMono d ∧
-      (∀ j, 0 < d j) ∧
-      ((boundedSubsequenceSums α β (repetitionSequence c tn + Multiset.replicate tz 0 +
-          repetitionSequence d tp)).card : ℤ) =
-        yangChenBound (Fin.append tn (Fin.cons (h - α - β + tz) tp)) (h - β)
 
 /-! ## Inverse theorems for subsequence sums -/
 

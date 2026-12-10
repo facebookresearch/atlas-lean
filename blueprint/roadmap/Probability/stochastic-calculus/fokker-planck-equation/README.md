@@ -19,6 +19,9 @@
 - [Flux of the Gibbs density under a rotational gradient drift](flux-rotational-gibbs.md)
 - [Rotational drifts share the Gibbs stationary density](divergence-flux-rotational-gibbs.md)
 - [An explicit rotational drift with nonzero flux](exists-rotational-flux-ne-zero.md)
+- [Differentiation under the integral sign](integral-has-deriv-at.md)
+- [The forward equation as an equation for measures](forward-equation-as-a-measure-equation.md)
+- [Probability current and boundary mass](probability-current-and-boundary-mass.md)
 
 ## Related topics
 
@@ -31,3 +34,15 @@
   the Jordan–Kinderlehrer–Otto scheme that makes the gradient-flow statement precise, with its
   metric a priori estimates and its convergence to this equation.
 - [Mean field games](../../../GameTheory/noncooperative-games/mean-field-games/README.md): the mean field game system couples a Fokker–Planck equation for the distribution of players with a Hamilton–Jacobi–Bellman equation for their value.
+
+- [Smooth cutoffs on `ℝⁿ`](exists-cutoff.md)
+
+- [Weak form of the Fokker–Planck operator](integral-mul-fokker-planck-op.md)
+
+- [Integration by parts on `ℝⁿ`](integral-mul-pderiv-eq-neg.md)
+
+- [Maximum principle on `ℝⁿ` for subsolutions bounded above with bounded drift](le-zero-of-backward-kolmogorov.md)
+
+- [Product rule for partial derivatives](pderiv-mul.md)
+
+- [Second-order Leibniz rule](pderiv-pderiv-mul.md)

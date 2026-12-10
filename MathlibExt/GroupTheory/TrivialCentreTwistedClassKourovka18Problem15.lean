@@ -29,7 +29,7 @@ maps over the rational function field with multipliers regular at 1 and equal to
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.15 (V. G.
 Bardakov, M. V. Neshchadim, T. R. Nasybullov). UnsolvedMath record UM-00701444 (`KOU-18.15`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G` is required to be nontrivial: the trivial group has trivial centre and `[e]_φ = {1}`, so without
 this hypothesis the claim fails for a degenerate reason. Inner automorphisms are `MulAut.conj a`;
@@ -44,7 +44,7 @@ namespace MathlibExt.GroupTheory.TrivialCentreTwistedClassKourovka18Problem15Wan
 /-- **Twisted conjugacy class of the identity (Kourovka 18.15).** For a group $G$ and an
 automorphism $\varphi$ of $G$, the $\varphi$-twisted conjugacy class of the identity is the set
 $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\} \subseteq G$. -/
-def twistedUnitClass {G : Type} [Group G] (φ : G ≃* G) : Set G :=
+def twistedUnitClass {G : Type*} [Group G] (φ : G ≃* G) : Set G :=
   Set.range fun g : G => g⁻¹ * φ g
 
 /-- **Kourovka Problem 18.15: an inner twisted class that is not a subgroup.** Every nontrivial
@@ -252,7 +252,7 @@ private theorem group_nontrivial : Nontrivial G :=
 end Counterexample
 
 /--
-**Negative answer to Kourovka Problem 18.15.** The conjecture of Kourovka Problem 18.15 is
+**Negation of Kourovka Problem 18.15, as a statement.** The conjecture of Kourovka Problem 18.15 is
 false: there is a nontrivial group $G$ with trivial centre such that for every $a \in G$, with
 $\varphi$ the inner automorphism $\varphi(g) = aga^{-1}$, the twisted conjugacy class of the
 identity $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\}$ is a subgroup of $G$.

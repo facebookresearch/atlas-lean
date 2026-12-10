@@ -6,9 +6,11 @@ Let $G$ be a two-person game of perfect information played on a finite game tree
 
 Define by recursion on the finite tree whether the player to move can force a win: a leaf is won by its labelled winner, and a position is winning for the mover iff some move leads to a position winning for the mover. The recursion yields a strategy for whichever player wins at the root.
 
-## Depends on
+## Expansion
 
-- [Perfect-information game tree](../../../../not-yet-classified/part-01/backward-induction/perfect-info-game.md)
+Statement prerequisites:
+
+- [Perfect-information game tree](../../../extensive-form-repeated-and-bayesian-games/backward-induction-and-subgame-perfection/perfect-info-game.md)
 
 ## Sources
 

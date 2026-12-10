@@ -23,11 +23,9 @@ Lenstra and Rinnooy Kan (1978).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTimeDefs
 
 @[expose] public section
 
@@ -47,7 +45,7 @@ total completion time `Σ_i C_i ≤ K`?
 
 The MPM flow-shop model, its schedules and precedence constraints are those of
 `FMPM|prec; p_ij = 1|C_max`
-(`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted`, which states
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
 Brucker's model: `StagesWellFormed`, `PrecedenceWellFormed`, `IsPrecedenceSchedule`,
 `completionTime`, reused here); only the objective differs. As there, the acyclic precedence
 digraph is given by its transitive closure, the list of all pairs `(i, k)` with `i → k`, required
@@ -63,59 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, one list
-`[p_i1, …, p_ir]` of processing times per job (all `1`), the pairs `(i, k)` with `i → k`, and the
-bound `K` on `Σ_i C_i`. -/
-abbrev MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance :=
-  ℕ × List (List ℕ) × List (List ℕ) × List (ℕ × ℕ) × ℕ
+/-- **`FMPM|prec; p_ij = 1|ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeFlowShopPrecedenceTotalCompletionTime_mem_NP :
+    multipurposeFlowShopPrecedenceTotalCompletionTimeDec ∈ Cslib.Complexity.NP
 
-/-- The jobs of the instance, `Fin n` for `n` listed jobs. -/
-abbrev Job (i : MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance) : Type :=
-  Fin i.2.2.1.length
+/-- **SAT reduces to `FMPM|prec; p_ij = 1|ΣC_i`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The stages of the instance, `Fin r` for `r` machine sets. -/
-abbrev Stage (i : MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance) : Type :=
-  Fin i.2.1.length
-
-/-- Well-formedness of an instance: the machine environment is well formed and every stage
-machine set is nonempty, every job lists one processing time per stage and all of them are `1`,
-and the listed pairs describe a precedence relation on the jobs. -/
-def WellFormed (i : MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance) : Prop :=
-  StagesWellFormed i.1 i.2.1 ∧ (∀ M ∈ i.2.1, M ≠ []) ∧
-    (∀ job ∈ i.2.2.1, job.length = i.2.1.length ∧ ∀ p ∈ job, p = 1) ∧
-    PrecedenceWellFormed i.2.2.1.length i.2.2.2.1
-
-/-- Some MPM flow-shop schedule of the unit-time jobs obeys the precedence constraints and has
-total completion time `Σ_i C_i` at most `K`. -/
-def MultipurposeFlowShopPrecedenceTotalCompletionTimeFeasible
-    (i : MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsPrecedenceSchedule i.1 i.2.1 i.2.2.2.1 σ a ∧
-      ∑ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2
-
-open Classical in
-/-- `FMPM|prec; p_ij = 1|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def multipurposeFlowShopPrecedenceTotalCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeFlowShopPrecedenceTotalCompletionTimeFeasible i)
-  | none => false
-
-/-- **`FMPM|prec; p_ij = 1|ΣC_i` is NP-complete.** Source: Brucker (2007), Chapter 10 and
-Table 5.3; Lenstra and Rinnooy Kan (1978); Brucker and Knust, *Complexity results for scheduling
-problems*. -/
-public theorem_wanted multipurposeFlowShopPrecedenceTotalCompletionTime_npComplete :
-    multipurposeFlowShopPrecedenceTotalCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeFlowShopPrecedenceTotalCompletionTimeDec
+For the underlying NP-hardness result: Brucker (2007), Chapter 10 and Table 5.3; Lenstra and
+Rinnooy Kan (1978); Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeFlowShopPrecedenceTotalCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeFlowShopPrecedenceTotalCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTime

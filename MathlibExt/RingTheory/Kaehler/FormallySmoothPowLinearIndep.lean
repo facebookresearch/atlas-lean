@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -53,7 +53,7 @@ open scoped IntermediateField
 namespace Algebra.FormallySmooth
 
 /-- If `K/k` is a formally smooth extension of fields of exponent
-characteristic `p`, then raising to the `p`-th power preserves `k`-linear
+characteristic `p`, with `p` prime, then raising to the `p`-th power preserves `k`-linear
 independence of finite subsets of `K`. -/
 public theorem linearIndepOn_pow_of_linearIndepOn_id
     {k K : Type*} [Field k] [Field K] [Algebra k K] [Algebra.FormallySmooth k K]

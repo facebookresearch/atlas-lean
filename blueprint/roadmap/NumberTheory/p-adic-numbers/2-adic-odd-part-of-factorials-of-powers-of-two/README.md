@@ -36,6 +36,8 @@
 - [Shifting the odd numbers below $2^e$ by $2^e$](odd-set-product-congr-shift.md)
 - [Congruence of normalized odd double factorials](odd-double-factorial-normalized-congr.md)
 - [A 2-adic limit of normalized odd double factorials](exists-two-adic-odd-double-factorial-lim.md)
+- [Pow dvd factorial mul](pow-dvd-factorial-mul.md)
+- [Exists mul factorial eq pow](exists-mul-factorial-eq-pow.md)
 - [Normalized difference of odd parts of dyadic factorials](odd-part-factorial-difference-congr-prod.md)
 - [The unstable translation constant equals $-zw$](unstable-translation-eq-neg-product.md)
 - [Shifting the odd numbers below $2^e$ by a multiple of $2^e$](odd-set-product-linear-shift-congr.md)

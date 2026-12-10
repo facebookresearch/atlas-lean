@@ -5,5 +5,12 @@ sends each literal over the variables of $\varphi$ to the list of its implicatio
 successors, that is, of the literals $m$ over the variables of $\varphi$ with an implication edge
 from it to $m$.
 
-The table is computed once so that the SCC traversal looks successor lists up in expected
-constant time.
+It is built from the [list of the literals of $\varphi$](lit-list.md) by pairing each literal with
+its [successor list](successors.md).
+
+## Remarks
+
+Its keys are the [literals over the variables of
+$\varphi$](lit.md); looking up any such literal, with the empty list as default, returns exactly
+its successor list, and the [implication graph](implication-graph.md) reads its out-neighbours
+this way.

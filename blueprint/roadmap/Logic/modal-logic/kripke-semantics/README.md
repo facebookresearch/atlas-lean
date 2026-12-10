@@ -1,5 +1,9 @@
 # Kripke semantics
 
+Read [modal formulas](formula.md), [models](kripke-model.md), [satisfaction](satisfies.md), and [global validity](valid.md) in that order. The language has atoms, falsity, implication and a unary box, with no variable binders. The arrow in $\Box p\to p$ builds a formula; the condition “if the box is true at $w$, then $p$ is true at $w$” is its truth condition, not a proof rule.
+
+[Validity of axiom T on reflexive frames](valid-axiom-t.md) is one direction. The distinct **frame correspondence** fixes a frame $F=(W,R)$ and an atom $p$ in a nonempty atom set $A$. Then $R$ is reflexive if and only if, for **every** valuation $V:A\to\mathcal P(W)$ and **every** $w\in W$, $(W,R,V),w\models(\Box p\to p)$. For the reverse direction, fix $w$ and choose $V(p)=\{v\in W:Rwv\}$. The box is true at $w$ by construction. Validity forces $w\in V(p)$, precisely $Rww$. One fixed valuation does not license this choice. See the Open Logic Project's [*Frame Definability*](https://builds.openlogicproject.org/content/normal-modal-logic/frame-definability/frame-definability.pdf), revision 17052d6 (2026), Definitions frd.3–4, Theorems frd.1 and frd.6 (case T), and Corollary frd.8.
+
 ## Modal
 
 - [Modal formulas](formula.md)

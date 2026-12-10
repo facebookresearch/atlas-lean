@@ -14,6 +14,9 @@ The generalized minimal residual method solves $Ax = b$ for a general square mat
 - [Finite termination of GMRES](mul-vec-eq-of-is-gmresiterate-dim.md): finite termination
 - [Krylov matrix](krylov-matrix.md): the Krylov matrix
 - [The Krylov space is the column space of the Krylov matrix](mem-krylov-iff.md): the Krylov space is the column space of the Krylov matrix
+- [GMRES residual bound for diagonalizable matrices](gmres-residual-bound-for-diagonalizable-matrices.md): a basic fact, the spectral form of the polynomial bound for a diagonalizable matrix, with the condition number of its eigenvector matrix
+- [Polynomial action bound for symmetric matrices](polynomial-action-bound-for-symmetric-matrices.md)
+- [Convergence of MINRES for positive definite matrices](minres-residual-bound-for-positive-definite-matrices.md): the special setting of a symmetric positive definite matrix and $x_0 = 0$, where the GMRES iterates are those MINRES computes and converge at the Chebyshev rate
 
 ## Background
 

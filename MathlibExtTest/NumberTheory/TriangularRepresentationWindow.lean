@@ -16,6 +16,15 @@ import MathlibExt.NumberTheory.TriangularRepresentationWindow
 
 open MetaMathlibExt
 
+-- The triangular degrees below seven are exactly 0, 1, 3 and 6.
+example :
+    triangularThetaSeries.coeff 0 = 1 ∧ triangularThetaSeries.coeff 1 = 1 ∧
+    triangularThetaSeries.coeff 2 = 0 ∧ triangularThetaSeries.coeff 3 = 1 ∧
+    triangularThetaSeries.coeff 4 = 0 ∧ triangularThetaSeries.coeff 5 = 0 ∧
+    triangularThetaSeries.coeff 6 = 1 := by
+  simp only [coeff_triangularThetaSeries]
+  decide
+
 -- The smallest odd prime, with both bounds attained.
 example : (3 : ℤ) ∣ ∑ i ∈ Finset.range 3, sumOfTriangularRepCount (3 - i) 1 := by
   exact sum_sumOfTriangularRepCount_window (n := 1) (p := 3) (s := 3)
@@ -46,11 +55,11 @@ private theorem triangularCount_coeff_one (k : ℕ) :
   simp only [one_ne_zero, ite_false] at hg1
   have hg1' : coeff 1 g = -1 := by omega
   constructor
-  · change coeff 1 (↑(u ^ (k : ℤ)) : PowerSeries ℤ) = (k : ℤ)
+  · rw [sumOfTriangularRepCount_eq_coeff_of_unit u isUnit_triangularThetaSeries.unit_spec]
     rw [zpow_natCast, Units.val_pow_eq_pow_val, isUnit_triangularThetaSeries.unit_spec,
       coeff_one_pow, h1, h0]
     simp
-  · change coeff 1 (↑(u ^ (-(k : ℤ))) : PowerSeries ℤ) = -(k : ℤ)
+  · rw [sumOfTriangularRepCount_eq_coeff_of_unit u isUnit_triangularThetaSeries.unit_spec]
     rw [zpow_neg, ← inv_zpow, zpow_natCast, Units.val_pow_eq_pow_val, coeff_one_pow, hg1', hg0]
     simp
 

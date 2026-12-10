@@ -9,4 +9,7 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Model checking stuttering HyperLTL is undecidable](model-checking-stuttering-hyperltl-is.md)
 - [Model checking context HyperLTL is undecidable](model-checking-context-hyperltl-is.md)
 - [Model checking and satisfiability of H_μ are Σ¹₂-hard](model-checking-and-satisfiability-of-h-mu.md)
+- [Positive Guarded](positive-guarded.md)
+- [Complement Pred](complement-pred.md)
+- [Finite Model](finite-model.md)
 - [The fixpoint calculus H_μ for asynchronous hyperproperties](the-fixpoint-calculus-h-mu.md)

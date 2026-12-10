@@ -7,3 +7,5 @@ Fundamental results on CDCL and resolution, space and time-space trade-offs via 
 - [Lifting and Branch-and-Cut](lifting-and-branch-and-cut/README.md)
 - [QBF Proof Complexity](qbf-proof-complexity/README.md)
 - [Proof Complexity Generators](proof-complexity-generators/README.md)
+- [Relativized pigeonhole principle formulas](relativized-pigeonhole-principle-formulas/README.md)
+- [Variable and total space of resolution refutations](variable-and-total-space-of-resolution-refutatio/README.md)

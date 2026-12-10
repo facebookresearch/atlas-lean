@@ -1,40 +1,40 @@
 # Equilibrium occupancy of one class of independent binding sites
 
-For one-step binding $R+L\rightleftharpoons RL$, the equilibrium fraction of receptor sites occupied is the hyperbolic (Langmuir) function $[L]/(K_d+[L])$ of the free ligand concentration, and it equals one half exactly when the free ligand concentration equals the dissociation constant $K_d$.
+For one-step binding $R + L \rightleftharpoons RL$, the equilibrium fraction of receptor sites occupied is the hyperbolic (Langmuir) function $[L]/(K_d + [L])$ of the free ligand concentration, and it equals one half exactly when the free ligand concentration equals the dissociation constant $K_d$.
 
-**Setting.** A receptor $R$ (or any macromolecule with one class of identical, independent sites, counted per site) binds a ligand $L$ in one step. At equilibrium the free receptor, free ligand and complex concentrations $[R],[L],[RL]$ (in M, ideal activities) satisfy the mass-action relation and the receptor conservation law
+**Setting.** Work in the equilibrium [one-step mass-action ligand-binding model](one-step-mass-action-binding-model.md) with total receptor $R_T > 0$, dissociation constant $K_d > 0$ (association constant $K = 1/K_d$), free ligand $[L] \ge 0$, and equilibrium concentrations $[R], [RL] \ge 0$ solving $K_d [RL] = [R][L]$ and $[R] + [RL] = R_T$.
 
-$$K_d\,[RL]=[R]\,[L],\qquad [R]+[RL]=[R_T],$$
+**Lemma.** The fractional occupancy $\theta = [RL]/R_T$ is uniquely determined by $[L]$ and $K_d$ as
 
-with dissociation constant $K_d>0$ (equivalently association constant $K=1/K_d$, in M$^{-1}$), total receptor $[R_T]>0$ and free ligand $[L]\ge 0$.
+$$
+\theta([L]) = \frac{[RL]}{R_T} = \frac{[L]}{K_d + [L]} = \frac{K[L]}{1 + K[L]}.
+$$
 
-**Statement.** The fractional occupancy is
+Moreover:
 
-$$\theta=\frac{[RL]}{[R_T]}=\frac{[L]}{K_d+[L]}=\frac{K[L]}{1+K[L]}.$$
-
-It is $0$ at $[L]=0$, strictly increasing in $[L]$, tends to $1$ as $[L]\to\infty$, and $\theta=1/2$ if and only if $[L]=K_d$. In the notation of the [Hill response function](../../../systems-biology/goldbeter-koshland-ultrasensitivity/hill.md) it is $h([L])$ with coefficient $n=1$ and half-saturation constant $K_d$. The statement concerns occupancy; a measured response need not be proportional to occupancy.
-
-Here $[L]$ is the **free** ligand concentration. Substituting the total ligand concentration for it is justified when binding depletes only a negligible fraction of the ligand (then the relative error in the free concentration is uniformly small); the exact relation with totals is on [exact binding under ligand depletion](exact-binding-under-ligand-depletion.md).
-
-## Context
-
-Undergraduate biochemistry. This hyperbolic isotherm is the reference curve against which cooperativity, competition and depletion are measured, and the starting point of occupancy-based pharmacology. Occupancy of a target by a delivered ligand is the most basic quantity in analyses of local drug delivery.
+1. $\theta(0) = 0$, $\theta$ is strictly increasing on $[0, \infty)$, and $\lim_{[L] \to \infty} \theta([L]) = 1$;
+2. $\theta([L]) = 1/2$ if and only if $[L] = K_d$;
+3. for every $[L] \ge 0$, $\theta([L])$ agrees with the [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md) $h([L])$ at Hill coefficient $n = 1$ and half-saturation constant $K_d$ (using $x^1 = x$ for $x \ge 0$, including $0^1 = 0$).
 
 ## Depends on
 
-- [Hill response function](../../../systems-biology/goldbeter-koshland-ultrasensitivity/hill.md)
+- [One-step mass-action ligand-binding model](one-step-mass-action-binding-model.md)
+- [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
 
 ## Proof depends on
 
-None.
+- [One-step mass-action ligand-binding model](one-step-mass-action-binding-model.md)
+- [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
 
-## Expansion
+## Remarks
 
-Proof: substitute $[RL]=[R][L]/K_d$ into the conservation law to get $[R]\,(1+[L]/K_d)=[R_T]$, hence $[RL]/[R_T]=([L]/K_d)/(1+[L]/K_d)$. Monotonicity and the limits follow from $\theta=1-K_d/(K_d+[L])$, and $\theta=1/2$ is equivalent to $2[L]=K_d+[L]$.
+The argument $[L]$ is the **free** ligand concentration; when total ligand $L_T$ is prescribed and binding depletes the ligand, the exact equilibrium is given by [exact equilibrium binding under ligand depletion](exact-binding-under-ligand-depletion.md). The lemma governs site occupancy; a measured downstream response need not be proportional to occupancy.
 
-Remaining decomposition before the page can be marked ready: (i) a definition page for ideal one-step mass-action equilibrium with concentration-valued $K_d$ (the statement's model), which no page on main currently provides in this form; (ii) the identification with the Hill page at $n=1$ needs that page's real-power convention $x^1=x$ for $x\ge0$, which should be cited as a separate lemma or stated inline.
+## Proof sketch
+
+Substituting $[RL] = [R][L]/K_d$ into $[R] + [RL] = R_T$ gives $[R](1 + [L]/K_d) = R_T$, so $[R] = R_T K_d/(K_d + [L])$ and $[RL]/R_T = [L]/(K_d + [L]) = K[L]/(1 + K[L])$. Writing $\theta([L]) = 1 - K_d/(K_d + [L])$ yields $\theta(0) = 0$, strict monotonicity, and $\theta([L]) \to 1$ as $[L] \to \infty$. The equation $[L]/(K_d + [L]) = 1/2$ reduces to $2[L] = K_d + [L]$, i.e. $[L] = K_d$. Under the real-power convention $x^1 = x$ on $[0, \infty)$ (with $0^1 = 0$), $h([L]) = [L]^1/(K_d^1 + [L]^1) = [L]/(K_d + [L])$.
 
 ## Sources
 
-- E. C. Hulme and M. A. Trevethick, "Ligand binding assays at equilibrium: validation and interpretation", *British Journal of Pharmacology* 161(6) (2010), 1219–1237, [doi.org](https://doi.org/10.1111/j.1476-5381.2009.00604.x); open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC3000649/), section "Equilibrium binding" (the mass-action derivation and Eqs. 1a–1b, the Langmuir isotherm; the formulas are rendered as images, and the text states the derivation from $[RL]=K[R][L]$ and receptor conservation).
-- I. Jarmoskaite et al., "How to measure and evaluate binding affinities", *eLife* 9 (2020), e57264, [doi.org](https://doi.org/10.7554/eLife.57264); open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC7452723/), section "Avoid the titration regime", Eqs. 4a and 4b (fraction bound $=[P]_{\mathrm{free}}/([P]_{\mathrm{free}}+K_D)$ and its total-concentration approximation; the roles of the two partners are swapped relative to this page).
+- E. C. Hulme and M. A. Trevethick, "Ligand binding assays at equilibrium: validation and interpretation", *British Journal of Pharmacology* 161(6) (2010), 1219–1237, <https://doi.org/10.1111/j.1476-5381.2009.00604.x> (PMC3000649): section "Saturation binding studies", derivation from $[RL] = K[R][L]$ and $[R] + [RL] = [R_T]$, and Eqs. (1a)–(1b) (Langmuir isotherm).
+- I. Jarmoskaite, I. AlSadhan, P. P. Vaidyanathan and D. Herschlag, "How to measure and evaluate binding affinities", *eLife* 9 (2020), e57264, <https://doi.org/10.7554/eLife.57264> (PMC7452723): section "Avoid the titration regime", Eqs. (4a)–(4b) (with the roles of the two binding partners swapped).

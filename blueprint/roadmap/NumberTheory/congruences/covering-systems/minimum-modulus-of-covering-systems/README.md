@@ -2,6 +2,7 @@
 
 - [Krukenberg's conjecture for minimum modulus five](exists-modulus-ge-108-of-distinct-coveri.md)
 - [A distinct covering system with moduli from 6 to 168](exists-distinct-covering-min-six-max-168.md)
+- [Simultaneous integer congruences for coprime moduli](exists-lift-mod-eq.md)
 - [Least common multiple of a covering system with minimum modulus five](lcm-moduli-ge-1440-of-distinct-covering.md)
 - [Least common multiple of a covering system with minimum modulus six](lcm-moduli-ge-5040-of-distinct-covering.md)
 - [A distinct covering system with minimum modulus 7 and moduli of lcm 15120](exists-distinct-covering-min-seven-lcm-1.md)

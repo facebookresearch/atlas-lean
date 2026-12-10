@@ -23,10 +23,9 @@ NP-complete").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebrasWanted
+public import CSLibExt.Complexity.NPComplete.ACMatchingDefs
 
 @[expose] public section
 
@@ -56,65 +55,29 @@ them.
 
 Terms are given by Mathlib's prefix encoding `Term.listEncode`, as token lists (`tokens`): `(0, v)`
 is the variable `v` and `(1, f)` the function symbol `f`, followed by the tokens of its arguments.
-Since the arity of every symbol is part of the instance, a token list determines the term.
+Since the arity of every symbol is part of the instance, a token list determines the term (not
+proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Equality modulo associativity and commutativity of the AC symbols `acs` (indices of binary
-symbols): `s` and `t` are related by every equivalence relation that is compatible with every
-function symbol and relates `f(u, f(v, w))` with `f(f(u, v), w)` and `f(u, v)` with `f(v, u)`
-for every AC symbol `f` and all terms `u`, `v`, `w`. -/
-def ACEquiv {ar : List ℕ} (acs : List ℕ) {β : Type} (s t : (lang ar).Term β) : Prop :=
-  ∀ R : (lang ar).Term β → (lang ar).Term β → Prop, Equivalence R →
-    (∀ {l : ℕ} (f : (lang ar).Functions l) (u v : Fin l → (lang ar).Term β),
-      (∀ k, R (u k) (v k)) → R (Term.func f u) (Term.func f v)) →
-    (∀ f : (lang ar).Functions 2, f.1.val ∈ acs → ∀ u v w : (lang ar).Term β,
-      R (f.apply₂ u (f.apply₂ v w)) (f.apply₂ (f.apply₂ u v) w)) →
-    (∀ f : (lang ar).Functions 2, f.1.val ∈ acs → ∀ u v : (lang ar).Term β,
-      R (f.apply₂ u v) (f.apply₂ v u)) →
-    R s t
+/-- **AC-MATCHING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted acMatching_mem_NP :
+    acMatchingDec ∈ Cslib.Complexity.NP
 
-/-- An instance: the arities of the function symbols, the indices of the AC symbols, the number
-of variables `|V|`, and the token lists of the pattern `s` and of the subject `t`. -/
-abbrev ACMatchingInstance := List ℕ × List ℕ × ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
+/-- **SAT reduces to AC-MATCHING.** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-/-- Well-formedness of an instance: every AC symbol is a binary symbol, `s` is a term with
-variables `Fin |V|`, and `t` is a ground term. -/
-def WellFormed (i : ACMatchingInstance) : Prop :=
-  (∀ k ∈ i.2.1, i.1[k]? = some 2) ∧
-    (∃ s : (lang i.1).Term (Fin i.2.2.1), tokens Fin.val s = i.2.2.2.1) ∧
-      ∃ t : (lang i.1).Term Empty, tokens Empty.elim t = i.2.2.2.2
-
-/-- Some substitution `σ` of ground terms for the variables makes `σ(s)` equal to `t` modulo
-associativity and commutativity of the AC symbols. -/
-def ACMatchingFeasible (i : ACMatchingInstance) : Prop :=
-  ∃ s : (lang i.1).Term (Fin i.2.2.1), tokens Fin.val s = i.2.2.2.1 ∧
-    ∃ t : (lang i.1).Term Empty, tokens Empty.elim t = i.2.2.2.2 ∧
-      ∃ σ : Fin i.2.2.1 → (lang i.1).Term Empty, ACEquiv i.2.1 (s.subst σ) t
-
-open Classical in
-/-- AC-MATCHING as a decision problem over bitstrings. -/
-noncomputable def acMatchingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ACMatchingInstance) x with
-  | some i => decide (WellFormed i ∧ ACMatchingFeasible i)
-  | none => false
-
-/-- **AC-MATCHING is NP-complete.** Source: Benanav, Kapur and Narendran (1987). -/
-public theorem_wanted acMatching_npComplete :
-    acMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L acMatchingDec
+For the underlying NP-hardness result: Benanav, Kapur and Narendran (1987). -/
+public theorem_wanted satDec_polyManyOneRed_acMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec acMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ACMatching

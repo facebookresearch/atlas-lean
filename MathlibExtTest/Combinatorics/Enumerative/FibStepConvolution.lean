@@ -86,4 +86,54 @@ example :
       PowerSeries.X ^ 2 * fibStepGF 2 * fibStepGF 4 - fibStepGF 3 + fibStepGF 2 :=
   fibStepGF_triple_consecutive (m := 2) (hm := by decide)
 
+-- Unequal gaps exercise both geometric factors: at degree twelve the product contributes
+-- 24, the two corrections subtract 3 and 1, and their cross term has not yet started.
+open PowerSeries in
+example : coeff 12
+    (X ^ 2 * (1 - X) * (1 - X ^ 2) * fibStepGF 2 * fibStepGF 7 -
+      (1 - X) ^ 2 * (fibStepGF 4 - fibStepGF 2)) = 20 := by
+  have h := congrArg (coeff 12) (fibStepGF_triple_identity 2 2 3 (by decide) (by decide)
+    (by decide))
+  rw [← h]
+  change coeff (6 + 6)
+    (X ^ 6 * (1 - X ^ 2) * (1 - X ^ 3) * fibStepGF 2 * fibStepGF 4 * fibStepGF 7) = 20
+  simp only [mul_assoc]
+  rw [coeff_X_pow_mul]
+  simp only [sub_mul, mul_sub, one_mul, map_sub, coeff_X_pow_mul']
+  simp only [coeff_mul, fibStepGF, coeff_mk]
+  decide +kernel
+
+-- At the left endpoint the six-term Fibonacci window sums to 12.
+example : ∑ k ∈ Finset.range 6, fibStep 2 k = 12 := by
+  have h := sum_fibStep_window 2 0 (by decide)
+  rw [show (∑ k ∈ Finset.range (2 * 2 + 2), fibStep 2 (0 + k)) =
+    (∑ k ∈ Finset.range 6, fibStep 2 k) from rfl] at h
+  rw [h]
+  decide
+
+-- A shifted window of eight tribonacci terms sums to 176.
+example : ∑ k ∈ Finset.range 8, fibStep 3 (2 + k) = 176 := by
+  rw [show (8 : ℕ) = 2 * 3 + 2 from rfl, sum_fibStep_window 3 2 (by decide)]
+  decide
+
+-- At the smallest order and index, the common convolution value is zero.
+example : ∑ j ∈ Finset.range 2, fibStep 1 j * (fibStep 3 (1 - j) - fibStep 2 (1 - j)) = 0 := by
+  rw [sum_fibStep_sub_eq 3 1 (by decide) (by decide)]
+  decide
+
+-- The 4-, 5- and 6-step sequences give a nonzero value, testing the sign and shift.
+example : ∑ j ∈ Finset.range 11, fibStep 4 j * (fibStep 6 (10 - j) - fibStep 5 (10 - j)) = 9 := by
+  rw [sum_fibStep_sub_eq 6 10 (by decide) (by decide)]
+  decide
+
+-- At the threshold `n = m`, the convolution and the difference are both zero.
+example : fibStep 3 2 - fibStep 2 2 = 0 := by
+  rw [← sum_fibStep_mul_succ 2 2 (by decide) (by decide)]
+  decide
+
+-- The four- and five-step sequences already differ at degree eight.
+example : fibStep 5 8 - fibStep 4 8 = 5 := by
+  rw [← sum_fibStep_mul_succ 4 8 (by decide) (by decide)]
+  decide
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

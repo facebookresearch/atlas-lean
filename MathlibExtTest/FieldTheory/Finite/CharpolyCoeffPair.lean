@@ -17,7 +17,7 @@ of_finrank_eq_three.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -64,7 +64,7 @@ example :
       {y : ZMod 2 | -(LinearMap.charpoly (Algebra.lmul (ZMod 2) (ZMod 2) y)).coeff 2 = 0 ∧
           (LinearMap.charpoly (Algebra.lmul (ZMod 2) (ZMod 2) y)).coeff 1 = 0} = ∅ := by
     ext y
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_and]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
     intro _
     have hdeg : (LinearMap.charpoly (Algebra.lmul (ZMod 2) (ZMod 2) y)).natDegree = 1 := by
       rw [LinearMap.charpoly_natDegree, Module.finrank_self]

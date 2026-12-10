@@ -22,10 +22,9 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Section 11.4 (tas
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorParallelTaskMakespanDefs
 
 @[expose] public section
 
@@ -62,44 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the tasks `(pᵢ, sizeᵢ)` (processing time and size), one per entry, and the
-bound `K`. -/
-abbrev ThreeProcessorParallelTaskMakespanInstance := List (ℕ × ℕ) × ℕ
+/-- **THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax` belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeProcessorParallelTaskMakespan_mem_NP :
+    threeProcessorParallelTaskMakespanDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness: every task has a positive processing time and size `1`, `2` or `3`. -/
-def WellFormed (i : ThreeProcessorParallelTaskMakespanInstance) : Prop :=
-  ∀ t ∈ i.1, 0 < t.1 ∧ 1 ≤ t.2 ∧ t.2 ≤ 3
+/-- **SAT reduces to THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- There are start times `s` such that every task completes by `K`, and at every time `t` the
-tasks running at `t` (`s j ≤ t < s j + p_j`) have total size at most `3`. -/
-def ThreeProcessorParallelTaskMakespanFeasible
-    (i : ThreeProcessorParallelTaskMakespanInstance) : Prop :=
-  ∃ s : Fin i.1.length → ℕ, (∀ j, s j + (i.1.get j).1 ≤ i.2) ∧
-    ∀ t : ℕ, ∑ j ∈ Finset.univ.filter (fun j => s j ≤ t ∧ t < s j + (i.1.get j).1),
-      (i.1.get j).2 ≤ 3
-
-open Classical in
-/-- `P3|size_i|Cmax` as a decision problem over bitstrings. -/
-noncomputable def threeProcessorParallelTaskMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeProcessorParallelTaskMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeProcessorParallelTaskMakespanFeasible i)
-  | none => false
-
-/-- **THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax` is NP-complete.** Source: Garey
-and Johnson (1979), [SS8], with every size `1`; Du and Leung (1989). -/
-public theorem_wanted threeProcessorParallelTaskMakespan_npComplete :
-    threeProcessorParallelTaskMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorParallelTaskMakespanDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS8], with every size `1`; Du
+and Leung (1989). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorParallelTaskMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorParallelTaskMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorParallelTaskMakespan

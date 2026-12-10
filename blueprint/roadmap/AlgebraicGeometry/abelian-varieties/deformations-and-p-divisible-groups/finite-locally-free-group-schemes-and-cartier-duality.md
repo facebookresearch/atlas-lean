@@ -37,7 +37,7 @@ sequences $0 \to G_s \to G_{j+s} \to G_j \to 0$ (Chai–Oort, (1.18)); item 2 du
 exact sequences that define the Serre dual (Chai–Oort, (1.20)). These arguments hold for every
 $p$-divisible group, for instance $\mu_{p^\infty}$, of height $1$, which is not the $p$-divisible
 group of an abelian scheme. The pages on the [dual abelian variety](../dual-abelian-variety.md) and
-the [dual abelian scheme](../dual-abelian-scheme.md) use 3 with $X = A$, $G = \operatorname{Ker}(f)$
+the [dual abelian scheme](../abelian-schemes/dual-abelian-scheme.md) use 3 with $X = A$, $G = \operatorname{Ker}(f)$
 and $Y = B$ for an isogeny $f \colon A \to B$, which is faithfully flat with $A \times_B A \cong A
 \times_S \operatorname{Ker}(f)$, so that $B$ is the quotient, to identify the kernel of the dual
 isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).

@@ -24,11 +24,9 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesMaximumLatenessWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessDefs
 
 @[expose] public section
 
@@ -52,7 +50,7 @@ job may be processed in any order. QUESTION: is there a feasible schedule with m
 `max_i (C_i - d_i) ≤ y`, where `C_i` is the completion time of job `i` (that of its last task)?
 
 The instance shape and its accessors (`Job`, `Stage`, `processingTime`) are those of
-`OMPM2||L_max` (`MultipurposeOpenShopTwoMachinesMaximumLatenessWanted`): the stage processor
+`OMPM2||L_max` (`MultipurposeOpenShopTwoMachinesMaximumLatenessDefs`): the stage processor
 sets, one list of `r` processing times per job, the due dates (job `j` has the `j`-th listed due
 date), and `y` as a pair `(y⁺, y⁻)` with `y = y⁺ - y⁻`, so `C_j - d_j ≤ y` reads
 `C_j + y⁻ ≤ d_j + y⁺`. Its well-formedness is that module's without the condition that every
@@ -60,12 +58,12 @@ machine set be nonempty, which belongs to the multipurpose-machine model (an MPM
 on one machine of its set); an MPT processor set may be empty, as `μ_j ⊆ {M_1, M_2}` allows, and
 tasks of such a stage conflict only with the other tasks of their job. `StagesWellFormed` (at
 least one stage, processor indices below `2`, pairwise different sets compared as `Finset`s) and
-`completionTime` are those of `MultipurposeFlowShopPrecedenceMakespanWanted`. The MPT open-shop
+`completionTime` are those of `MultipurposeFlowShopPrecedenceMakespanDefs`. The MPT open-shop
 schedule `IsMPTOpenShopSchedule` (task `(i, s)` gets a start time `σ i s` and occupies the
 half-open interval `[σ i s, σ i s + p_is)` on every processor of `μ_s`; two different tasks of
 the same job, or two different tasks whose processor sets share a processor, occupy disjoint
 intervals) is that of `OMPT|prec; p_ij = 1|C_max`
-(`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`), after Brucker's MPT model (*Scheduling
+(`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`), after Brucker's MPT model (*Scheduling
 Algorithms*, 5th ed., Chapter 11: "open shop problems with MPT are defined as flow shop problems
 with MPT but without precedence constraints between tasks. However, no pair of tasks of the same
 job can be processed simultaneously").
@@ -81,45 +79,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the stage processor sets are well formed for two processors
-(`StagesWellFormed`), there is at least one job, every job lists one processing time per stage,
-and there is one due date per job. -/
-def WellFormed (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) : Prop :=
-  StagesWellFormed 2 i.1 ∧ i.2.1 ≠ [] ∧ (∀ job ∈ i.2.1, job.length = i.1.length) ∧
-    i.2.2.1.length = i.2.1.length
+/-- **`OMPT2||L_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopTwoMachinesMaximumLateness_mem_NP :
+    multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec ∈ Cslib.Complexity.NP
 
-/-- Some MPT open-shop schedule of the jobs completes every job `j` with lateness
-`C_j - d_j ≤ y⁺ - y⁻`. -/
-def MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessFeasible
-    (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, IsMPTOpenShopSchedule i.1 (processingTime i) σ ∧
-    ∀ j, completionTime (processingTime i) σ j + i.2.2.2.2 ≤ i.2.2.1.getD j 0 + i.2.2.2.1
+/-- **SAT reduces to `OMPT2||L_max`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
 
-open Classical in
-/-- `OMPT2||L_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessFeasible i)
-  | none => false
-
-/-- **`OMPT2||L_max` is NP-complete.** Source: Brucker and Knust, *Complexity results for
-scheduling problems*; Lawler, Lenstra, and Rinnooy Kan (1981, 1982); Brucker (2007),
-Chapter 11. -/
-public theorem_wanted multiprocessorTaskOpenShopTwoMachinesMaximumLateness_npComplete :
-    multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec
+For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
+problems*; Lawler, Lenstra, and Rinnooy Kan (1981, 1982); Brucker (2007), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTwoMachinesMaximumLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTwoMachinesMaximumLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLateness
