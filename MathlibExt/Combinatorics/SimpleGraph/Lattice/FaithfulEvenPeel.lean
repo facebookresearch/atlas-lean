@@ -126,18 +126,8 @@ theorem jcx_evenCountResidue_of_evenPeel (P : PlanarZ2Subgraph) (hpeel : jcx_Eve
       have hempty : K.edgeSet = ∅ := (Set.ncard_eq_zero (Set.toFinite K.edgeSet)).mp hn
       have hbot : K = ⊥ := by rw [← edgeSet_eq_empty]; exact hempty
       subst hbot
-      rw [jei_pushGraph_bot, jfc_whb_bot]
-      have hlat : Nat.card (hypercubicLattice 2).ConnectedComponent = 1 := by
-        have hreach : ∀ a b : Site 2, (hypercubicLattice 2).Reachable a b :=
-          fun a b => hypercubicLattice_two_reachable a b
-        have hsub : Subsingleton (hypercubicLattice 2).ConnectedComponent :=
-          ⟨ConnectedComponent.ind₂ (fun a b => ConnectedComponent.sound (hreach a b))⟩
-        have : Nonempty (hypercubicLattice 2).ConnectedComponent :=
-          ⟨(hypercubicLattice 2).connectedComponentMk ![0, 0]⟩
-        rw [Nat.card_eq_one_iff_unique]; exact ⟨hsub, inferInstance⟩
-      rw [hlat]
-      unfold faceCount nullity
-      rw [SimpleGraph.edgeSet_bot, Set.ncard_empty, card_components_bot]; simp
+      rw [jei_pushGraph_bot, jcx_whb_bot_card,
+        faceCount_eq_one_of_isAcyclic (isAcyclic_bot (V := P.V))]
     · have hKne : K ≠ ⊥ := by
         intro hbot
         rw [hbot, SimpleGraph.edgeSet_bot, Set.ncard_empty] at hn
@@ -179,22 +169,9 @@ theorem jcx_square_peel_witness :
     exact h
   · rw [SimpleGraph.edgeSet_bot, Set.ncard_empty, Set.ncard_pos (Set.toFinite _)]
     exact ⟨s(0, 1), by rw [SimpleGraph.mem_edgeSet, jbc_cyc4_adj]; decide⟩
-  · have h2 : faceCount jbc_cyc4 = 2 := whb_square_faceCount
-    have h1 : faceCount (⊥ : SimpleGraph (Fin 4)) = 1 := by
-      unfold faceCount nullity
-      rw [SimpleGraph.edgeSet_bot, Set.ncard_empty, card_components_bot]; simp
-    omega
-  · rw [jei_pushGraph_G jbc_Pce, hbotV, jei_pushGraph_bot jbc_Pce, jfc_whb_bot,
+  · rw [faceCount_eq_one_of_isAcyclic (isAcyclic_bot (V := Fin 4)), whb_square_faceCount]
+  · rw [jei_pushGraph_G jbc_Pce, hbotV, jei_pushGraph_bot jbc_Pce, jcx_whb_bot_card,
       jcx_square_dual_card]
-    have hlat : Nat.card (hypercubicLattice 2).ConnectedComponent = 1 := by
-      have hreach : ∀ a b : Site 2, (hypercubicLattice 2).Reachable a b :=
-        fun a b => hypercubicLattice_two_reachable a b
-      have hsub : Subsingleton (hypercubicLattice 2).ConnectedComponent :=
-        ⟨ConnectedComponent.ind₂ (fun a b => ConnectedComponent.sound (hreach a b))⟩
-      have : Nonempty (hypercubicLattice 2).ConnectedComponent :=
-        ⟨(hypercubicLattice 2).connectedComponentMk ![0, 0]⟩
-      rw [Nat.card_eq_one_iff_unique]; exact ⟨hsub, inferInstance⟩
-    rw [hlat]
 
 theorem jcx_pushGraph_degree_corner (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     [SimpleGraph.LocallyFinite (jei_pushGraph P K)]
