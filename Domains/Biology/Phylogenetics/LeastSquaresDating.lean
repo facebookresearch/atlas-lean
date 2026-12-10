@@ -585,8 +585,7 @@ $w_i = 1/\hat\sigma_i^2$ and $\hat\sigma_i^2 = (b_i + c/s)/s$, be the criterion
 internal dates $t = (t_1, \dots, t_{n-1})$. If every node $i \in \{2, \dots, 2n - 1\}$ has its
 parent $a(i)$ among the internal nodes $1, \dots, n - 1$ and every tip has the same date $t_0$,
 then for every rate $\omega$, internal dates $t$ and rate $\omega' \ne 0$ there are internal
-dates $t'$ with $\varphi(\omega', t') = \varphi(\omega, t)$, namely
-$t'_i = (\omega t_i + (\omega' - \omega) t_0)/\omega'$; and for every minimizer of $\varphi$
+dates $t'$ with $\varphi(\omega', t') = \varphi(\omega, t)$; and for every minimizer of $\varphi$
 over $\omega > 0$ and every rate $\omega' > 0$ there is a minimizer of $\varphi$ over
 $\omega > 0$ with rate $\omega'$.
 
