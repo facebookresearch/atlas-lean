@@ -3,7 +3,7 @@
 Point–line duality on the sphere turns a planar point set into an arrangement of great circles. These pages classify weighted arrangements of red and blue great circles by a discharging argument on the blue arrangement, which the ordinary-line reduction uses for the failed Fano case.
 
 - [Point–line duality on the sphere](point-line-duality-on-the-sphere.md)
-- [Planar incidence and its sphere-dual](planar-incidence-and-its-sphere-dual.md)
+- [Incident points and lines under the sphere duality](sphere-dual-incidence.md)
 - [Spherical great-circle arrangements](great-circle-arrangements.md)
 - [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
 - [Classification of weighted red and blue great circles](classification-of-weighted-great-circle-arrangements.md)
