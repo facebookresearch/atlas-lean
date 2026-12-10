@@ -181,13 +181,13 @@ variable {α σ γ δ : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode 
 theorem isPolyTime_foldStep {step : α → σ → γ → σ}
     (hs : IsPolyTime fun q : α × σ × γ => step q.1 q.2.1 q.2.2) :
     IsPolyTime (foldStep step) := by
-  have hr : IsPolyTime fun q : α × σ × List γ => q.2.2 := isPolyTime_snd.comp isPolyTime_snd
+  have hr : IsPolyTime fun q : α × σ × List γ => q.2.2 := isPolyTime_fun_snd.comp isPolyTime_fun_snd
   have hhd : IsPolyTime fun q : α × σ × List γ => step q.1 q.2.1 (listHead q.2.2) :=
-    (isPolyTime_fun_pair isPolyTime_fst (isPolyTime_fun_pair
-      (isPolyTime_snd.comp isPolyTime_fst) (hr.comp isPolyTime_listHead))).comp hs
+    (isPolyTime_fun_pair isPolyTime_fun_fst (isPolyTime_fun_pair
+      (isPolyTime_fun_snd.comp isPolyTime_fun_fst) (hr.comp isPolyTime_listHead))).comp hs
   have hnew : IsPolyTime fun q : α × σ × List γ =>
       ((q.1, step q.1 q.2.1 (listHead q.2.2), q.2.2.tail) : α × σ × List γ) :=
-    isPolyTime_fun_pair isPolyTime_fst (isPolyTime_fun_pair hhd (hr.comp isPolyTime_list_tail))
+    isPolyTime_fun_pair isPolyTime_fun_fst (isPolyTime_fun_pair hhd (hr.comp isPolyTime_list_tail))
   refine isPolyTime_congr (isPolyTime_fun_ite (hr.comp isPolyTime_list_isEmpty)
     isPolyTime_fun_id hnew) ?_
   rintro ⟨a, s, _ | ⟨x, r⟩⟩ <;> simp [foldStep]
@@ -218,8 +218,8 @@ theorem isPolyTime_foldl {l : α → List γ} {init : α → σ} {step : α → 
       simp only [encode_prod, List.length_append, length_delimit, Polynomial.eval_add,
         Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
       omega)
-  refine isPolyTime_congr (hit.comp ((isPolyTime_snd (α := α) (β := σ × List γ)).comp
-    (isPolyTime_fst (α := σ) (β := List γ)))) (fun a => ?_)
+  refine isPolyTime_congr (hit.comp ((isPolyTime_fun_snd (α := α) (β := σ × List γ)).comp
+    (isPolyTime_fun_fst (α := σ) (β := List γ)))) (fun a => ?_)
   simp only [Function.comp_apply, foldStep_iterate]
   rw [List.take_of_length_le]
   have := length_le_encode_list (l a)
@@ -233,8 +233,9 @@ theorem isPolyTime_map {l : α → List γ} {g : α → γ → δ} (hl : IsPolyT
   obtain ⟨ql, hql⟩ := PolyDecode.length_bound hl
   obtain ⟨qg, hqg⟩ := PolyDecode.length_bound hg
   have hs : IsPolyTime fun q : α × List δ × γ => q.2.1 ++ [g q.1 q.2.2] :=
-    (isPolyTime_fun_pair (isPolyTime_snd.comp isPolyTime_fst) ((isPolyTime_fun_pair
-      isPolyTime_fst (isPolyTime_snd.comp isPolyTime_snd)).comp hg)).comp isPolyTime_list_concat
+    (isPolyTime_fun_pair (isPolyTime_fun_snd.comp isPolyTime_fun_fst) ((isPolyTime_fun_pair
+      isPolyTime_fun_fst (isPolyTime_fun_snd.comp isPolyTime_fun_snd)).comp hg)).comp
+        isPolyTime_list_concat
   refine isPolyTime_congr (isPolyTime_foldl (init := fun _ => ([] : List δ))
     (step := fun a acc x => acc ++ [g a x]) hl (isPolyTime_fun_const []) hs
     (ql * (Polynomial.C 2 * qg.comp (Polynomial.C 2 * Polynomial.X + Polynomial.C 1 + ql) +
@@ -278,8 +279,9 @@ theorem isPolyTime_map {l : α → List γ} {g : α → γ → δ} (hl : IsPolyT
 theorem isPolyTime_all {l : α → List γ} {p : α → γ → Bool} (hl : IsPolyTime l)
     (hp : IsPolyTime fun q : α × γ => p q.1 q.2) : IsPolyTime fun a => (l a).all (p a) := by
   have hs : IsPolyTime fun q : α × Bool × γ => q.2.1 && p q.1 q.2.2 :=
-    isPolyTime_fun_and (isPolyTime_snd.comp isPolyTime_fst)
-      ((isPolyTime_fun_pair isPolyTime_fst (isPolyTime_snd.comp isPolyTime_snd)).comp hp)
+    isPolyTime_fun_and (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+      ((isPolyTime_fun_pair isPolyTime_fun_fst (isPolyTime_fun_snd.comp isPolyTime_fun_snd)).comp
+        hp)
   refine isPolyTime_congr (isPolyTime_foldl (init := fun _ => true)
     (step := fun a acc x => acc && p a x) hl (isPolyTime_fun_const true) hs 1
     (fun a k => by simp [encode_bool])) (fun a => ?_)
@@ -296,8 +298,8 @@ theorem isPolyTime_reverse {l : α → List γ} (hl : IsPolyTime l) :
     IsPolyTime fun a => (l a).reverse := by
   obtain ⟨ql, hql⟩ := PolyDecode.length_bound hl
   have hs : IsPolyTime fun q : α × List γ × γ => q.2.2 :: q.2.1 :=
-    (isPolyTime_fun_pair (isPolyTime_snd.comp isPolyTime_snd)
-      (isPolyTime_snd.comp isPolyTime_fst)).comp isPolyTime_list_cons
+    (isPolyTime_fun_pair (isPolyTime_fun_snd.comp isPolyTime_fun_snd)
+      (isPolyTime_fun_snd.comp isPolyTime_fun_fst)).comp isPolyTime_list_cons
   refine isPolyTime_congr (isPolyTime_foldl (init := fun _ => ([] : List γ))
     (step := fun _ acc x => x :: acc) hl (isPolyTime_fun_const []) hs ql (fun a k => ?_))
     (fun a => ?_)
@@ -329,13 +331,13 @@ theorem isPolyTime_find_getD {l : α → List γ} {p : α → γ → Bool} {d : 
     if st.1 then st else if p a x then (true, x) else (false, st.2)
   have hst : IsPolyTime fun q : α × (Bool × γ) × γ => step q.1 q.2.1 q.2.2 := by
     have h21 : IsPolyTime fun q : α × (Bool × γ) × γ => q.2.1 :=
-      isPolyTime_snd.comp isPolyTime_fst
+      isPolyTime_fun_snd.comp isPolyTime_fun_fst
     have h22 : IsPolyTime fun q : α × (Bool × γ) × γ => q.2.2 :=
-      isPolyTime_snd.comp isPolyTime_snd
-    exact isPolyTime_fun_ite (h21.comp isPolyTime_fst) h21 (isPolyTime_fun_ite
-      ((isPolyTime_fun_pair isPolyTime_fst h22).comp hp)
+      isPolyTime_fun_snd.comp isPolyTime_fun_snd
+    exact isPolyTime_fun_ite (h21.comp isPolyTime_fun_fst) h21 (isPolyTime_fun_ite
+      ((isPolyTime_fun_pair isPolyTime_fun_fst h22).comp hp)
       (isPolyTime_fun_pair (isPolyTime_fun_const true) h22)
-      (isPolyTime_fun_pair (isPolyTime_fun_const false) (h21.comp isPolyTime_snd)))
+      (isPolyTime_fun_pair (isPolyTime_fun_const false) (h21.comp isPolyTime_fun_snd)))
   have htrue : ∀ a (r : List γ) (v : γ), r.foldl (step a) (true, v) = (true, v) := by
     intro a r
     induction r with
@@ -372,7 +374,7 @@ theorem isPolyTime_find_getD {l : α → List γ} {p : α → γ → Bool} {d : 
         rcases ih false v with h | h <;> simp [h]
   refine isPolyTime_congr ((isPolyTime_foldl (init := fun a => ((false, d a) : Bool × γ))
     (step := step) hl (isPolyTime_fun_pair (isPolyTime_fun_const false) hd) hst
-    (qd + ql + Polynomial.C 3) (fun a k => ?_)).comp isPolyTime_snd) (fun a => ?_)
+    (qd + ql + Polynomial.C 3) (fun a k => ?_)).comp isPolyTime_fun_snd) (fun a => ?_)
   · have hlen : ∀ st : Bool × γ, (bitEncode st).length = (bitEncode st.2).length + 3 := by
       rintro ⟨b, v⟩
       simp [encode_prod, encode_bool]
@@ -396,12 +398,13 @@ theorem isPolyTime_zip {l₁ : α → List γ} {l₂ : α → List δ} (h₁ : I
     if st.1.isEmpty then st else (st.1.tail, st.2 ++ [(x, listHead st.1)])
   have hst : IsPolyTime fun q : α × (List δ × List (γ × δ)) × γ => step q.1 q.2.1 q.2.2 := by
     have h21 : IsPolyTime fun q : α × (List δ × List (γ × δ)) × γ => q.2.1 :=
-      isPolyTime_snd.comp isPolyTime_fst
+      isPolyTime_fun_snd.comp isPolyTime_fun_fst
     have hr : IsPolyTime fun q : α × (List δ × List (γ × δ)) × γ => q.2.1.1 :=
-      h21.comp isPolyTime_fst
+      h21.comp isPolyTime_fun_fst
     exact isPolyTime_fun_ite (hr.comp isPolyTime_list_isEmpty) h21
       (isPolyTime_fun_pair (hr.comp isPolyTime_list_tail) ((isPolyTime_fun_pair
-        (h21.comp isPolyTime_snd) (isPolyTime_fun_pair (isPolyTime_snd.comp isPolyTime_snd)
+        (h21.comp isPolyTime_fun_snd) (isPolyTime_fun_pair (isPolyTime_fun_snd.comp
+          isPolyTime_fun_snd)
           (hr.comp isPolyTime_listHead))).comp isPolyTime_list_concat))
   have hfold : ∀ a (r : List γ) (rest : List δ) (acc : List (γ × δ)),
       r.foldl (step a) (rest, acc) = (rest.drop r.length, acc ++ r.zip rest) := by
@@ -419,7 +422,7 @@ theorem isPolyTime_zip {l₁ : α → List γ} {l₂ : α → List δ} (h₁ : I
   refine isPolyTime_congr ((isPolyTime_foldl (init := fun a => ((l₂ a, []) : List δ × List (γ × δ)))
     (step := step) h₁ (isPolyTime_fun_pair h₂ (isPolyTime_fun_const [])) hst
     (Polynomial.C 2 * q₂ + q₁ * (Polynomial.C 2 * (Polynomial.C 2 * q₁ + Polynomial.C 1 + q₂) +
-      Polynomial.C 1) + Polynomial.C 1) (fun a k => ?_)).comp isPolyTime_snd) (fun a => ?_)
+      Polynomial.C 1) + Polynomial.C 1) (fun a k => ?_)).comp isPolyTime_fun_snd) (fun a => ?_)
   · rw [hfold a]
     simp only [encode_prod, List.length_append, length_delimit, List.nil_append,
       Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]
@@ -458,7 +461,7 @@ theorem isPolyTime_drop {l : α → List γ} {n : α → List Unit} (hl : IsPoly
     (hn : IsPolyTime n) : IsPolyTime fun a => (l a).drop (n a).length := by
   obtain ⟨ql, hql⟩ := PolyDecode.length_bound hl
   have hs : IsPolyTime fun q : α × List γ × Unit => q.2.1.tail :=
-    (isPolyTime_snd.comp isPolyTime_fst).comp isPolyTime_list_tail
+    (isPolyTime_fun_snd.comp isPolyTime_fun_fst).comp isPolyTime_list_tail
   refine isPolyTime_congr (isPolyTime_foldl (init := l) (step := fun _ acc (_ : Unit) => acc.tail)
     hn hl hs ql (fun a k => ?_)) (fun a => ?_)
   · have h : ∀ (r : List Unit) (acc : List γ),
@@ -514,11 +517,11 @@ theorem isPolyTime_take {l : α → List γ} {n : α → List Unit} (hl : IsPoly
       (if q.2.1.1.isEmpty then q.2.1 else (q.2.1.1.tail, q.2.1.2 ++ [listHead q.2.1.1]) :
         List γ × List γ) := by
     have hrest : IsPolyTime fun q : α × (List γ × List γ) × Unit => q.2.1.1 :=
-      (isPolyTime_snd.comp isPolyTime_fst).comp isPolyTime_fst
+      (isPolyTime_fun_snd.comp isPolyTime_fun_fst).comp isPolyTime_fun_fst
     have hacc : IsPolyTime fun q : α × (List γ × List γ) × Unit => q.2.1.2 :=
-      (isPolyTime_snd.comp isPolyTime_fst).comp isPolyTime_snd
+      (isPolyTime_fun_snd.comp isPolyTime_fun_fst).comp isPolyTime_fun_snd
     exact isPolyTime_fun_ite (hrest.comp isPolyTime_list_isEmpty)
-      (isPolyTime_snd.comp isPolyTime_fst) (isPolyTime_fun_pair
+      (isPolyTime_fun_snd.comp isPolyTime_fun_fst) (isPolyTime_fun_pair
         (hrest.comp isPolyTime_list_tail) ((isPolyTime_fun_pair hacc
           (hrest.comp isPolyTime_listHead)).comp isPolyTime_list_concat))
   have hfold : ∀ (r : List Unit) (rest acc : List γ),
@@ -548,7 +551,7 @@ theorem isPolyTime_take {l : α → List γ} {n : α → List Unit} (hl : IsPoly
       have h1 := (length_encode_drop_le (l a) ((n a).take k).length).trans (hql a)
       have h2 := (length_encode_take_le (l a) ((n a).take k).length).trans (hql a)
       omega)
-  refine isPolyTime_congr (hf.comp isPolyTime_snd) (fun a => ?_)
+  refine isPolyTime_congr (hf.comp isPolyTime_fun_snd) (fun a => ?_)
   simp only [Function.comp_apply]
   rw [hfold]
   simp

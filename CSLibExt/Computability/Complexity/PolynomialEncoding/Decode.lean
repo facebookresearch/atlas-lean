@@ -56,10 +56,10 @@ theorem isPolyTime_fun_const {α β : Type} [BitstringEncoding α] [BitstringEnc
     IsPolyTime fun _ : α => y :=
   polyEncoded (polyConst (bitEncode y)) (fun _ => rfl)
 
-theorem isPolyTime_fst {α β : Type} [BitstringEncoding α] [BitstringEncoding β] :
+theorem isPolyTime_fun_fst {α β : Type} [BitstringEncoding α] [BitstringEncoding β] :
     IsPolyTime fun q : α × β => q.1 := isPolyTime_prod_fst
 
-theorem isPolyTime_snd {α β : Type} [BitstringEncoding α] [BitstringEncoding β] :
+theorem isPolyTime_fun_snd {α β : Type} [BitstringEncoding α] [BitstringEncoding β] :
     IsPolyTime fun q : α × β => q.2 := isPolyTime_prod_snd
 
 theorem isPolyTime_isEmpty_bits : IsPolyTime fun s : List Bool => s.isEmpty :=
@@ -362,8 +362,8 @@ theorem mapM_bitDecode_of_not_all {α : Type} [BitstringEncoding α] :
         simpa [ha] using h
       simp [List.mapM_cons, ha, mapM_bitDecode_of_not_all bs h']
 
-/-- **States of block-by-block list decoding.** The rest of the input, the decoded elements so
-far and whether every block so far decoded. -/
+/-- **States of block-by-block list decoding.** `List Bool × List α × Bool`: the rest of the
+input, the decoded elements so far and whether every block so far decoded. -/
 abbrev ListDecState (α : Type) := List Bool × List α × Bool
 
 /-- **One step of list decoding.** On a state $(r, a, o)$ with $r$ nonempty, let $p$ and $r'$ be
@@ -488,7 +488,7 @@ theorem isPolyTime_listDecRun {α : Type} [BitstringEncoding α] [Inhabited α] 
       omega
   refine (isPolyTime_iterate_start hstart isPolyTime_listDecStep
     (Polynomial.X + (Polynomial.X + 1) * (Polynomial.C 4 * q + Polynomial.C 2)) ?_).comp
-    isPolyTime_snd
+    isPolyTime_fun_snd
   intro s i hi
   have hN : (bitEncode ((s, [], true) : ListDecState α)).length = 6 * s.length + 3 := by
     simp only [encode_prod, List.length_append, length_delimit, length_encode_bits, encode_nil,
@@ -526,7 +526,7 @@ instance {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
     PolyDecode (List α) := by
   have hrun := isPolyTime_listDecRun (α := α)
   have hv : IsPolyTime fun s => (undelimitBlocks s).isSome && (listDecRun (α := α) s).2 :=
-    IsPolyTime.combine (· && ·) polyUndelimitBlocksIsSome (hrun.comp isPolyTime_snd)
+    IsPolyTime.combine (· && ·) polyUndelimitBlocksIsSome (hrun.comp isPolyTime_fun_snd)
   have hvalid : ∀ s, (bitDecode (α := List α) s).isSome =
       ((undelimitBlocks s).isSome && (listDecRun (α := α) s).2) := by
     intro s
@@ -539,7 +539,7 @@ instance {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α] :
   have hv' := isPolyTime_congr hv (fun s => (hvalid s).symm)
   refine ⟨hv', ?_⟩
   refine polyDecode (isPolyTime_congr (polyAppend (isPolyTime_ite_nil hv'
-    ((hrun.comp isPolyTime_fst).comp (polyEncode (α := List α))))
+    ((hrun.comp isPolyTime_fun_fst).comp (polyEncode (α := List α))))
     (isPolyTime_ite_nil (isPolyTime_not hv') (polyConst (bitEncode ([] : List α)))))
     (fun s => ?_))
   rcases h : undelimitBlocks s with _ | bs

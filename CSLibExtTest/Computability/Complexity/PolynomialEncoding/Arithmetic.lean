@@ -25,12 +25,12 @@ example : (List.replicate 7 ()).foldl (fun st (_ : Unit) => udivStep 3 st) ([], 
   rw [udivStep_foldl]
 
 example : UPoly fun q : List Unit × List Unit => q.1.length * q.2.length % (q.2.length + 1) :=
-  ((upoly_of_unit isPolyTime_fst).mul (upoly_of_unit isPolyTime_snd)).mod
-    ((upoly_of_unit isPolyTime_snd).add (upoly_const 1))
+  ((upoly_of_unit isPolyTime_fun_fst).mul (upoly_of_unit isPolyTime_fun_snd)).mod
+    ((upoly_of_unit isPolyTime_fun_snd).add (upoly_const 1))
 
 example : IsPolyTime fun q : List Unit × List Unit => decide (q.1.length < q.2.length) :=
-  isPolyTime_ult (upoly_of_unit isPolyTime_fst) (upoly_of_unit isPolyTime_snd)
+  isPolyTime_ult (upoly_of_unit isPolyTime_fun_fst) (upoly_of_unit isPolyTime_fun_snd)
 
 -- A binary number capped at a unary bound.
 example : UPoly fun q : ℕ × List Unit => min q.1 q.2.length :=
-  upoly_min_nat isPolyTime_fst (upoly_of_unit isPolyTime_snd)
+  upoly_min_nat isPolyTime_fun_fst (upoly_of_unit isPolyTime_fun_snd)

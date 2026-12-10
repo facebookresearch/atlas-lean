@@ -60,8 +60,8 @@ theorem foldl_numLits (r : CNF) (n : ℕ) :
 
 theorem upoly_numLits : UPoly fun φ : CNF => numLits φ := by
   have hs : IsPolyTime fun q : CNF × List Unit × CNFClause => q.2.1 ++ q.2.2.map fun _ => () :=
-    (isPolyTime_fun_pair (isPolyTime_snd.comp isPolyTime_fst)
-      ((isPolyTime_snd.comp isPolyTime_snd).comp isPolyTime_unaryLength)).comp
+    (isPolyTime_fun_pair (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+      ((isPolyTime_fun_snd.comp isPolyTime_fun_snd).comp isPolyTime_unaryLength)).comp
       isPolyTime_list_append
   refine isPolyTime_congr (isPolyTime_foldl (init := fun _ => ([] : List Unit))
     (step := fun _ acc (C : CNFClause) => acc ++ C.map fun _ => ()) isPolyTime_fun_id
@@ -101,11 +101,11 @@ theorem isPrimeTD_eq (n : ℕ) : isPrimeTD n = (decide (2 ≤ n) &&
 
 theorem isPolyTime_isPrimeTD {α : Type} [BitstringEncoding α] [Inhabited α] [PolyDecode α]
     {n : α → ℕ} (hn : UPoly n) : IsPolyTime fun a => isPrimeTD (n a) := by
-  have hu : UPoly fun q : α × List Unit => q.2.length := upoly_of_unit isPolyTime_snd
+  have hu : UPoly fun q : α × List Unit => q.2.length := upoly_of_unit isPolyTime_fun_snd
   have hp : IsPolyTime fun q : α × List Unit =>
       decide (q.2.length < 2) || !decide (n q.1 % q.2.length = 0) :=
     isPolyTime_fun_combine (· || ·) (isPolyTime_ult hu (upoly_const 2))
-      (isPolyTime_fun_not (isPolyTime_ueq ((hn.comp isPolyTime_fst).mod hu) (upoly_const 0)))
+      (isPolyTime_fun_not (isPolyTime_ueq ((hn.comp isPolyTime_fun_fst).mod hu) (upoly_const 0)))
   exact isPolyTime_congr (isPolyTime_fun_and (isPolyTime_ule (upoly_const 2) hn)
     (isPolyTime_all (isPolyTime_urange hn) hp)) (fun a => (isPrimeTD_eq (n a)).symm)
 
@@ -133,9 +133,10 @@ theorem upoly_choosePrime {α : Type} [BitstringEncoding α] [Inhabited α] [Pol
       fun u => List.replicate (K a) () ++ u :=
     isPolyTime_map (g := fun a u => List.replicate (K a) () ++ u)
       (isPolyTime_urange (hK.add (upoly_const 1)))
-      ((isPolyTime_fun_pair (isPolyTime_fst.comp hK) isPolyTime_snd).comp isPolyTime_list_append)
+      ((isPolyTime_fun_pair (isPolyTime_fun_fst.comp hK) isPolyTime_fun_snd).comp
+        isPolyTime_list_append)
   exact isPolyTime_congr (isPolyTime_find_getD hl
-    (isPolyTime_isPrimeTD (upoly_of_unit isPolyTime_snd))
+    (isPolyTime_isPrimeTD (upoly_of_unit isPolyTime_fun_snd))
     (isPolyTime_fun_const (List.replicate 2 ()))) (fun a => (replicate_choosePrime (K a)).symm)
 
 theorem tqbfPrime_eq (Q : List (Bool × ℕ)) (φ : CNF) :
@@ -145,11 +146,11 @@ theorem tqbfPrime_eq (Q : List (Bool × ℕ)) (φ : CNF) :
 
 /-- The number of rounds `(shamirOps Q).length` is `UPoly` in the decoded instance. -/
 theorem upoly_rounds : UPoly fun i : TQBFInst => (shamirOps i.1).length :=
-  isPolyTime_fst.comp upoly_length_shamirOps
+  isPolyTime_fun_fst.comp upoly_length_shamirOps
 
 /-- The degree bound `max 2 (numLits φ)` is `UPoly` in the decoded instance. -/
 theorem upoly_degree : UPoly fun i : TQBFInst => max 2 (numLits i.2) :=
-  (upoly_const 2).max (isPolyTime_snd.comp upoly_numLits)
+  (upoly_const 2).max (isPolyTime_fun_snd.comp upoly_numLits)
 
 /-- The prime `tqbfPrime Q φ` is `UPoly` in the decoded instance. -/
 theorem upoly_tqbfPrime : UPoly fun i : TQBFInst => tqbfPrime i.1 i.2 :=

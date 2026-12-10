@@ -119,8 +119,10 @@ theorem upoly_hornerNat {p t : α → ℕ} {cs : α → List (List Unit)} (hp : 
     UPoly fun a => hornerNat (p a) ((cs a).map List.length) (t a) := by
   have hf : UPoly fun q : α × List Unit × List Unit =>
       (q.2.2.length + t q.1 * q.2.1.length) % p q.1 :=
-    ((upoly_of_unit (isPolyTime_snd.comp isPolyTime_snd)).add ((UPoly.comp isPolyTime_fst ht).mul
-      (upoly_of_unit (isPolyTime_snd.comp isPolyTime_fst)))).mod (UPoly.comp isPolyTime_fst hp)
+    ((upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_snd)).add ((UPoly.comp
+      isPolyTime_fun_fst ht).mul
+      (upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst)))).mod (UPoly.comp
+        isPolyTime_fun_fst hp)
   refine (upoly_foldr (f := fun a (c : List Unit) h => (c.length + t a * h) % p a)
     (init := fun _ => 0) (b := p) hcs hf (upoly_const 0) hp (fun a => Nat.zero_le _)
     (fun a x n => (Nat.mod_lt _ (hpos a)).le)).congr (fun a => ?_)
@@ -137,9 +139,11 @@ theorem upoly_litNat {p : α → ℕ} {xs : α → List (List Unit)} {l : α →
     (hxs : IsPolyTime xs) (hl : IsPolyTime l) :
     UPoly fun a => litNat (p a) (l a) ((xs a).map List.length) := by
   have hv : UPoly fun a => ((xs a).getD (min (l a).1 (xs a).length) []).length :=
-    upoly_of_unit (isPolyTime_getD hxs (upoly_min_nat (hl.comp isPolyTime_fst) (upoly_length hxs))
+    upoly_of_unit (isPolyTime_getD hxs (upoly_min_nat (hl.comp isPolyTime_fun_fst) (upoly_length
+      hxs))
       (isPolyTime_fun_const [])) |>.congr (fun a => by simp)
-  refine (UPoly.ite (hl.comp isPolyTime_snd) (hv.mod hp) (upoly_subMod hp (upoly_const 1) hv)).congr
+  refine (UPoly.ite (hl.comp isPolyTime_fun_snd) (hv.mod hp) (upoly_subMod hp (upoly_const 1)
+    hv)).congr
     (fun a => ?_)
   rcases hla : l a with ⟨v, b⟩
   cases b <;> simp only [litNat, hla, getD_map_length_min, ↓reduceIte, Bool.false_eq_true,
@@ -150,10 +154,11 @@ theorem upoly_clauseNat {p : α → ℕ} {xs : α → List (List Unit)} {C : α 
     UPoly fun a => clauseNat (p a) (C a) ((xs a).map List.length) := by
   have hf : UPoly fun q : α × List Unit × (ℕ × Bool) =>
       subMod (p q.1) 1 (litNat (p q.1) q.2.2 ((xs q.1).map List.length)) * q.2.1.length % p q.1 :=
-    (((upoly_subMod (UPoly.comp isPolyTime_fst hp) (upoly_const 1)
-      (upoly_litNat (UPoly.comp isPolyTime_fst hp) (isPolyTime_fst.comp hxs)
-        (isPolyTime_snd.comp isPolyTime_snd)))).mul
-      (upoly_of_unit (isPolyTime_snd.comp isPolyTime_fst))).mod (UPoly.comp isPolyTime_fst hp)
+    (((upoly_subMod (UPoly.comp isPolyTime_fun_fst hp) (upoly_const 1)
+      (upoly_litNat (UPoly.comp isPolyTime_fun_fst hp) (isPolyTime_fun_fst.comp hxs)
+        (isPolyTime_fun_snd.comp isPolyTime_fun_snd)))).mul
+      (upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst))).mod (UPoly.comp
+        isPolyTime_fun_fst hp)
   have hprod := upoly_foldr (f := fun a (l : ℕ × Bool) acc =>
       subMod (p a) 1 (litNat (p a) l ((xs a).map List.length)) * acc % p a)
     (init := fun a => 1 % p a) (b := p) hC hf ((upoly_const 1).mod hp) hp
@@ -166,9 +171,10 @@ theorem upoly_cnfNat {p : α → ℕ} {xs : α → List (List Unit)} {φ : α �
     UPoly fun a => cnfNat (p a) (φ a) ((xs a).map List.length) := by
   have hf : UPoly fun q : α × List Unit × CNFClause =>
       clauseNat (p q.1) q.2.2 ((xs q.1).map List.length) * q.2.1.length % p q.1 :=
-    ((upoly_clauseNat (UPoly.comp isPolyTime_fst hp) (fun q => hpos q.1)
-      (isPolyTime_fst.comp hxs) (isPolyTime_snd.comp isPolyTime_snd)).mul
-      (upoly_of_unit (isPolyTime_snd.comp isPolyTime_fst))).mod (UPoly.comp isPolyTime_fst hp)
+    ((upoly_clauseNat (UPoly.comp isPolyTime_fun_fst hp) (fun q => hpos q.1)
+      (isPolyTime_fun_fst.comp hxs) (isPolyTime_fun_snd.comp isPolyTime_fun_snd)).mul
+      (upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst))).mod (UPoly.comp
+        isPolyTime_fun_fst hp)
   exact (upoly_foldr (f := fun a (C : CNFClause) acc =>
       clauseNat (p a) C ((xs a).map List.length) * acc % p a)
     (init := fun a => 1 % p a) (b := p) hφ hf ((upoly_const 1).mod hp) hp
@@ -230,19 +236,19 @@ theorem isPolyTime_shamirOpsCode {Q : α → List (Bool × ℕ)} {m : α → ℕ
   have hs : IsPolyTime fun q : α × (List (List Unit) × List (Bool × Bool × List Unit)) ×
       (Bool × ℕ) => opsStep (m q.1) q.2.1 q.2.2 := by
     have h21 : IsPolyTime fun q : α × (List (List Unit) × List (Bool × Bool × List Unit)) ×
-        (Bool × ℕ) => q.2.1 := isPolyTime_snd.comp isPolyTime_fst
+        (Bool × ℕ) => q.2.1 := isPolyTime_fun_snd.comp isPolyTime_fun_fst
     have h22 : IsPolyTime fun q : α × (List (List Unit) × List (Bool × Bool × List Unit)) ×
-        (Bool × ℕ) => q.2.2 := isPolyTime_snd.comp isPolyTime_snd
+        (Bool × ℕ) => q.2.2 := isPolyTime_fun_snd.comp isPolyTime_fun_snd
     have hv : UPoly fun q : α × (List (List Unit) × List (Bool × Bool × List Unit)) ×
         (Bool × ℕ) => min q.2.2.2 (m q.1) :=
-      upoly_min_nat (h22.comp isPolyTime_snd) (UPoly.comp isPolyTime_fst hm)
-    have hout := (isPolyTime_fun_pair (h21.comp isPolyTime_fst) hv).comp isPolyTime_list_concat
+      upoly_min_nat (h22.comp isPolyTime_fun_snd) (UPoly.comp isPolyTime_fun_fst hm)
+    have hout := (isPolyTime_fun_pair (h21.comp isPolyTime_fun_fst) hv).comp isPolyTime_list_concat
     have hlin := isPolyTime_map (g := fun _ (u : List Unit) => ((true, false, u) :
       Bool × Bool × List Unit)) hout (isPolyTime_fun_pair (isPolyTime_fun_const true)
-        (isPolyTime_fun_pair (isPolyTime_fun_const false) isPolyTime_snd))
+        (isPolyTime_fun_pair (isPolyTime_fun_const false) isPolyTime_fun_snd))
     have hnew := (isPolyTime_fun_pair (isPolyTime_fun_pair (isPolyTime_fun_const false)
-      (isPolyTime_fun_pair (h22.comp isPolyTime_fst) hv)) hlin).comp isPolyTime_list_cons
-    exact isPolyTime_fun_pair hout ((isPolyTime_fun_pair (h21.comp isPolyTime_snd) hnew).comp
+      (isPolyTime_fun_pair (h22.comp isPolyTime_fun_fst) hv)) hlin).comp isPolyTime_list_cons
+    exact isPolyTime_fun_pair hout ((isPolyTime_fun_pair (h21.comp isPolyTime_fun_snd) hnew).comp
       isPolyTime_list_append)
   have hf := isPolyTime_foldl (init := fun _ => (([], []) :
       List (List Unit) × List (Bool × Bool × List Unit)))
@@ -278,7 +284,7 @@ theorem isPolyTime_shamirOpsCode {Q : α → List (Bool × ℕ)} {m : α → ℕ
       simp only [encode_prod, List.length_append, length_delimit, Polynomial.eval_add,
         Polynomial.eval_mul, Polynomial.eval_C]
       omega)
-  refine isPolyTime_congr (hf.comp isPolyTime_snd) (fun a => ?_)
+  refine isPolyTime_congr (hf.comp isPolyTime_fun_snd) (fun a => ?_)
   have h0 := opsStep_foldl (m a) (Q a) [] []
   simp only [List.map_nil, List.nil_append] at h0
   simp only [Function.comp_apply]

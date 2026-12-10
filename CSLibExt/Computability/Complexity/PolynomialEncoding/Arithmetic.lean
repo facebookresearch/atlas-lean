@@ -129,8 +129,8 @@ theorem UPoly.mul {f g : α → ℕ} (hf : UPoly f) (hg : UPoly g) : UPoly fun a
   obtain ⟨qf, hqf⟩ := hf.length_bound
   obtain ⟨qg, hqg⟩ := hg.length_bound
   have hs : IsPolyTime fun q : α × List Unit × Unit => q.2.1 ++ List.replicate (f q.1) () :=
-    (isPolyTime_fun_pair (isPolyTime_snd.comp isPolyTime_fst)
-      (isPolyTime_fst.comp hf)).comp isPolyTime_list_append
+    (isPolyTime_fun_pair (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
+      (isPolyTime_fun_fst.comp hf)).comp isPolyTime_list_append
   have hfold : ∀ a (r : List Unit) (acc : List Unit),
       r.foldl (fun acc (_ : Unit) => acc ++ List.replicate (f a) ()) acc =
         acc ++ List.replicate (r.length * f a) () := by
@@ -187,13 +187,13 @@ theorem upoly_divmod {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) :
   obtain ⟨qf, hqf⟩ := hf.length_bound
   have hs : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => udivStep (m q.1) q.2.1 := by
     have h21 : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => q.2.1 :=
-      isPolyTime_snd.comp isPolyTime_fst
+      isPolyTime_fun_snd.comp isPolyTime_fun_fst
     have hr : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => q.2.1.1 :=
-      h21.comp isPolyTime_fst
+      h21.comp isPolyTime_fun_fst
     have hq : IsPolyTime fun q : α × (List Unit × List Unit) × Unit => q.2.1.2 :=
-      h21.comp isPolyTime_snd
+      h21.comp isPolyTime_fun_snd
     refine isPolyTime_congr (isPolyTime_fun_ite (isPolyTime_ueq
-      ((upoly_of_unit hr).add (upoly_const 1)) (isPolyTime_fst.comp hm))
+      ((upoly_of_unit hr).add (upoly_const 1)) (isPolyTime_fun_fst.comp hm))
       (isPolyTime_fun_pair (isPolyTime_fun_const []) ((isPolyTime_fun_pair hq
         (isPolyTime_fun_const ())).comp isPolyTime_list_concat))
       (isPolyTime_fun_pair ((isPolyTime_fun_pair hr (isPolyTime_fun_const ())).comp
@@ -213,10 +213,10 @@ theorem upoly_divmod {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) :
   · exact udivStep_foldl (m a) (f a)
 
 theorem UPoly.mod {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) : UPoly fun a => f a % m a :=
-  (upoly_divmod hf hm).comp isPolyTime_fst
+  (upoly_divmod hf hm).comp isPolyTime_fun_fst
 
 theorem UPoly.div {f m : α → ℕ} (hf : UPoly f) (hm : UPoly m) : UPoly fun a => f a / m a :=
-  (upoly_divmod hf hm).comp isPolyTime_snd
+  (upoly_divmod hf hm).comp isPolyTime_fun_snd
 
 /-- **Unary ranges are polynomial-time.** For a `UPoly` number $n$, the list
 $[0, 1, \dots, n - 1]$ of unary numbers. -/
@@ -224,7 +224,7 @@ theorem isPolyTime_urange {n : α → ℕ} (hn : UPoly n) :
     IsPolyTime fun a => (List.range (n a)).map fun k => List.replicate k () := by
   obtain ⟨qn, hqn⟩ := hn.length_bound
   have hacc : IsPolyTime fun q : α × List (List Unit) × Unit => q.2.1 :=
-    isPolyTime_snd.comp isPolyTime_fst
+    isPolyTime_fun_snd.comp isPolyTime_fun_fst
   have hs : IsPolyTime fun q : α × List (List Unit) × Unit =>
       q.2.1 ++ [List.replicate q.2.1.length ()] :=
     (isPolyTime_fun_pair hacc (upoly_length hacc)).comp isPolyTime_list_concat
@@ -391,16 +391,16 @@ theorem upoly_bitsVal_mod {l : α → List Bool} {m : α → ℕ} (hl : IsPolyTi
     (hpos : ∀ a, 0 < m a) : UPoly fun a => bitsVal (l a) % m a := by
   obtain ⟨qm, hqm⟩ := hm.length_bound
   have hacc : UPoly fun q : α × List Unit × Bool => q.2.1.length :=
-    upoly_of_unit (isPolyTime_snd.comp isPolyTime_fst)
+    upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
   have hb : UPoly fun q : α × List Unit × Bool => q.2.2.toNat :=
-    UPoly.congr (UPoly.ite (isPolyTime_snd.comp isPolyTime_snd) (upoly_const 1)
+    UPoly.congr (UPoly.ite (isPolyTime_fun_snd.comp isPolyTime_fun_snd) (upoly_const 1)
       (upoly_const 0)) (fun q => by
       rcases q with ⟨x, y, b⟩
       cases b <;> rfl)
   have hs : UPoly fun q : α × List Unit × Bool => (2 * q.2.1.length + q.2.2.toNat) % m q.1 := by
     have h2 : UPoly fun q : α × List Unit × Bool => 2 * q.2.1.length :=
       UPoly.congr (hacc.add hacc) (fun q => (two_mul _).symm)
-    exact (h2.add hb).mod (hm.comp isPolyTime_fst)
+    exact (h2.add hb).mod (hm.comp isPolyTime_fun_fst)
   have hfold : ∀ a (r : List Bool) (n : ℕ),
       r.foldl (fun acc b => List.replicate ((2 * acc.length + b.toNat) % m a) ())
         (List.replicate n ()) =
@@ -427,9 +427,9 @@ theorem upoly_bitsVal_min {l : α → List Bool} {c : α → ℕ} (hl : IsPolyTi
     UPoly fun a => min (bitsVal (l a)) (c a) := by
   obtain ⟨qc, hqc⟩ := hc.length_bound
   have hacc : UPoly fun q : α × List Unit × Bool => q.2.1.length :=
-    upoly_of_unit (isPolyTime_snd.comp isPolyTime_fst)
+    upoly_of_unit (isPolyTime_fun_snd.comp isPolyTime_fun_fst)
   have hb : UPoly fun q : α × List Unit × Bool => q.2.2.toNat :=
-    UPoly.congr (UPoly.ite (isPolyTime_snd.comp isPolyTime_snd) (upoly_const 1)
+    UPoly.congr (UPoly.ite (isPolyTime_fun_snd.comp isPolyTime_fun_snd) (upoly_const 1)
       (upoly_const 0)) (fun q => by
       rcases q with ⟨x, y, b⟩
       cases b <;> rfl)
@@ -437,7 +437,7 @@ theorem upoly_bitsVal_min {l : α → List Bool} {c : α → ℕ} (hl : IsPolyTi
       min (2 * q.2.1.length + q.2.2.toNat) (c q.1) := by
     have h2 : UPoly fun q : α × List Unit × Bool => 2 * q.2.1.length :=
       UPoly.congr (hacc.add hacc) (fun q => (two_mul _).symm)
-    exact (h2.add hb).min (hc.comp isPolyTime_fst)
+    exact (h2.add hb).min (hc.comp isPolyTime_fun_fst)
   have hfold : ∀ a (r : List Bool) (n : ℕ),
       r.foldl (fun acc b => List.replicate (min (2 * acc.length + b.toNat) (c a)) ())
         (List.replicate n ()) =
