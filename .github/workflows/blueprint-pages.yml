@@ -75,13 +75,11 @@ jobs:
           BUILD_PATHS: |
             # What builds and checks the site. The wiki job's tests read every
             # workflow: one checks that no other job is named `graph sync`.
-            # docs/mathgraph-import.md holds the JSON schemas the importer's
-            # tests compare with the importer's; the Mathlib layer job copies
-            # docs/mathlib-layer.md into its artifact.
+            # The Mathlib layer job copies docs/mathlib-layer.md into its
+            # artifact.
             scripts/generate_wiki.py
             scripts/sync_wiki.py
-            scripts/import_mathgraph.py
-            scripts/check_public_references.py
+            scripts/check_mathgraph_map.py
             scripts/extract_v2_lean_dependencies.py
             scripts/dump_v2_dependencies.lean
             scripts/list_v2_modules.sh
@@ -101,7 +99,7 @@ jobs:
             scripts/test_generate_wiki_docstrings.py
             scripts/test_sync_wiki.py
             scripts/test_graph_batch.py
-            scripts/test_import_mathgraph.py
+            scripts/test_check_mathgraph_map.py
             scripts/test_extract_v2_lean_dependencies.py
             scripts/test_extract_mathlib_graph.py
             scripts/test_check_blueprint_site_navigation.py
@@ -114,7 +112,6 @@ jobs:
             scripts/test_card_pages.py
             scripts/test_check_pages.py
             website/**
-            docs/mathgraph-import.md
             docs/mathlib-layer.md
             .github/workflows/**
             .github/autoform-ref
@@ -351,7 +348,7 @@ jobs:
           scripts.test_generate_wiki_docstrings
           scripts.test_sync_wiki
           scripts.test_graph_batch
-          scripts.test_import_mathgraph
+          scripts.test_check_mathgraph_map
           scripts.test_extract_v2_lean_dependencies
           scripts.test_extract_mathlib_graph
           scripts.test_check_blueprint_site_navigation
@@ -451,7 +448,7 @@ jobs:
           scripts.test_generate_wiki_docstrings
           scripts.test_sync_wiki
           scripts.test_graph_batch
-          scripts.test_import_mathgraph
+          scripts.test_check_mathgraph_map
           scripts.test_extract_v2_lean_dependencies
           scripts.test_extract_mathlib_graph
           scripts.test_check_blueprint_site_navigation
@@ -481,7 +478,7 @@ jobs:
             --with mkdocs-material==9.8.0 \
             --with mkdocs-literate-nav==0.6.2 \
             --with jsonschema==4.26.0 \
-            python scripts/import_mathgraph.py --check-map "${base[@]}"
+            python scripts/check_mathgraph_map.py "${base[@]}"
 
       - name: Free disk space for Lean caches
         run: |
