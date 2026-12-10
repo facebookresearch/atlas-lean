@@ -28,7 +28,7 @@ $$
 
 ## Remarks
 
-For two normal intermediate fields, Mathlib proves that [restriction to the two factors is injective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Basic.lean#L776 "IntermediateField.restrictNormalHomSupProd_injective"); injectivity alone does not identify which pairs occur.
+For two normal intermediate fields, Mathlib proves that [restriction to the two factors is injective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Basic.lean#L776 "IntermediateField.restrictNormalHomSupProd_injective").
 
 ## Sources
 

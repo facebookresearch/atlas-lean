@@ -1,6 +1,6 @@
 # Finite normal extensions are exactly splitting fields
 
-Let $E/F$ be a finite extension of fields. Then $E/F$ is normal if and only if some nonzero polynomial over $F$ splits over $E$ and its roots generate $E$ as a field over $F$. The polynomial is not required to be separable.
+Let $E/F$ be a finite extension of fields. Then $E/F$ is normal if and only if some nonzero polynomial over $F$ splits over $E$ and its roots generate $E$ as a field over $F$.
 
 ## Depends on
 

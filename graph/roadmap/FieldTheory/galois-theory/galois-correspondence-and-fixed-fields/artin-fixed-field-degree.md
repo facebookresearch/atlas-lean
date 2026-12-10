@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-Mathlib states the [degree formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Fixed.lean#L342 "FixedPoints.finrank_eq_card") for a finite group acting faithfully on a field by semiring automorphisms. For a subgroup of field automorphisms the action is faithful by definition.
+Mathlib states the [degree formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Fixed.lean#L342 "FixedPoints.finrank_eq_card") for a finite group acting faithfully on a field by semiring automorphisms.
 
 ## Sources
 
