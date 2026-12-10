@@ -10,9 +10,8 @@ module
 
 public import MathlibExt.GameTheory.SymmetricGame
 import MathlibExt.Analysis.Convex.KakutaniFixedPoint
-import MathlibExt.Analysis.Convex.StdSimplexWeights
-import Mathlib.Topology.MetricSpace.ProperSpace
-import Mathlib.Analysis.Normed.Group.Basic
+import MathlibExt.Analysis.Convex.StdSimplexHull
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 
 /-!
 # Nash's symmetric equilibrium theorem
@@ -55,51 +54,22 @@ open LemkeHowsonWanted (bilinPayoff IsSymmetricBimatrixNash isSymmetricBimatrixN
 
 variable {X : Type*} [Fintype X]
 
--- The probability vectors on `X`. Mathlib's set `stdSimplex` and its lemmas are deprecated in
--- favour of the type `Convexity.StdSimplex`, so the set and its three properties are proved here.
-private def simplex (X : Type*) [Fintype X] : Set (X → ℝ) := {w | (∀ k, 0 ≤ w k) ∧ ∑ k, w k = 1}
-
-private theorem convex_simplex : Convex ℝ (simplex X) := by
-  intro u ⟨hu, hu'⟩ v ⟨hv, hv'⟩ a b ha hb hab
-  refine ⟨fun k => ?_, ?_⟩
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    exact add_nonneg (mul_nonneg ha (hu k)) (mul_nonneg hb (hv k))
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum, hu', hv',
-      mul_one, hab]
-
-private theorem isCompact_simplex : IsCompact (simplex X) := by
-  have hclosed : IsClosed (simplex X) := by
-    have : simplex X = (⋂ k, {w : X → ℝ | 0 ≤ w k}) ∩ {w | ∑ k, w k = 1} := by
-      ext w
-      simp [simplex]
-    rw [this]
-    exact (isClosed_iInter fun k => isClosed_le continuous_const (continuous_apply k)).inter
-      (isClosed_eq (continuous_finsetSum _ fun k _ => continuous_apply k) continuous_const)
-  refine Metric.isCompact_of_isClosed_isBounded hclosed ?_
-  refine (Metric.isBounded_closedBall (x := (0 : X → ℝ)) (r := 1)).subset fun w ⟨hw, hw'⟩ => ?_
-  rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one]
-  intro k
-  rw [Real.norm_eq_abs, abs_of_nonneg (hw k), ← hw']
-  exact single_le_sum (fun k _ => hw k) (mem_univ k)
-
-private theorem simplex_nonempty [Nonempty X] : (simplex X).Nonempty := by
-  classical
-  obtain ⟨k⟩ := ‹Nonempty X›
-  refine ⟨fun l => if l = k then 1 else 0, fun l => by dsimp only; split_ifs <;> norm_num, ?_⟩
-  simp
-
+omit [Fintype X] in
 -- A continuous function, affine in its second argument, has a point of the simplex that is a best
 -- response to itself.
-private theorem exists_mem_isMax [Nonempty X] (F : (X → ℝ) → (X → ℝ) → ℝ)
+private theorem exists_mem_isMax [Finite X] [Nonempty X] (F : (X → ℝ) → (X → ℝ) → ℝ)
     (hF : Continuous fun q : (X → ℝ) × (X → ℝ) => F q.1 q.2)
     (hlin : ∀ w u v, ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b = 1 →
       F w (a • u + b • v) = a * F w u + b * F w v) :
-    ∃ w ∈ simplex X, ∀ v ∈ simplex X, F w v ≤ F w w := by
+    ∃ w ∈ Set.range (fun t : StdSimplex ℝ X => ⇑t.weights),
+      ∀ v ∈ Set.range (fun t : StdSimplex ℝ X => ⇑t.weights), F w v ≤ F w w := by
   classical
-  set K := simplex X with hK_def
-  have hK : IsCompact K := isCompact_simplex
-  have hKcv : Convex ℝ K := convex_simplex
-  have hKne : K.Nonempty := simplex_nonempty
+  have := Fintype.ofFinite X
+  set K := Set.range (fun t : StdSimplex ℝ X => ⇑t.weights) with hK_def
+  have hK : IsCompact K :=
+    isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ X).continuous
+  have hKcv : Convex ℝ K := MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights
+  have hKne : K.Nonempty := Set.range_nonempty _
   let Φ : (X → ℝ) → Set (X → ℝ) := fun w => {v | v ∈ K ∧ ∀ v' ∈ K, F w v' ≤ F w v}
   have hcont2 : ∀ w, Continuous fun v => F w v := fun w =>
     hF.comp (continuous_const.prodMk continuous_id)
@@ -129,9 +99,6 @@ private theorem exists_mem_isMax [Nonempty X] (F : (X → ℝ) → (X → ℝ) �
   obtain ⟨w, hwK, hw⟩ := MathlibExt.Analysis.Convex.KakutaniFixedPoint.exists_mem_self hK hKcv
     hKne hne hcv hsub hgraph
   exact ⟨w, hwK, hw.2⟩
-
-private theorem weights_mem (x : StdSimplex ℝ X) : (fun k => x.weights k) ∈ simplex X :=
-  ⟨fun k => x.weights_nonneg k, x.total_of_fintype⟩
 
 section Game
 
@@ -222,12 +189,11 @@ public theorem exists_isSymmetricMixedNash {ι : Type*} [Fintype ι] [DecidableE
     · exact ⟨isEmptyElim, fun i => isEmptyElim i, fun i => isEmptyElim i⟩
     obtain ⟨w, hw, hmax⟩ := exists_mem_isMax (dev G k) (continuous_dev G k)
       fun w u v a b _ _ _ => dev_affine G k w u v a b
-    set x := StdSimplex.ofWeights w hw.1 hw.2
-    have hxw : (fun l => x.weights l) = w := funext fun l =>
-      StdSimplex.ofWeights_weights w hw.1 hw.2 l
+    obtain ⟨x, hxw⟩ := hw
+    replace hxw : (fun l => x.weights l) = w := hxw
     refine ⟨fun _ ↦ x, (hG.isSymmetricMixedNash_const_iff k x).2 fun y => ?_⟩
     rw [expectedPayoff_update_eq_dev, expectedPayoff_const_eq_dev, hxw]
-    exact hmax _ (weights_mem y)
+    exact hmax _ ⟨y, rfl⟩
   · let F : (X → ℝ) → (X → ℝ) → ℝ := fun w v => ∑ i, v i * ∑ j, A i j * w j
     have hF : Continuous fun q : (X → ℝ) × (X → ℝ) => F q.1 q.2 := by
       refine continuous_finsetSum _ fun i _ => ((continuous_apply i).comp continuous_snd).mul ?_
@@ -240,12 +206,11 @@ public theorem exists_isSymmetricMixedNash {ι : Type*} [Fintype ι] [DecidableE
       rw [mul_sum, mul_sum, ← sum_add_distrib]
       exact sum_congr rfl fun i _ => by ring
     obtain ⟨w, hw, hmax⟩ := exists_mem_isMax F hF hlin
-    set x := StdSimplex.ofWeights w hw.1 hw.2
-    have hxw : (fun l => x.weights l) = w := funext fun l =>
-      StdSimplex.ofWeights_weights w hw.1 hw.2 l
+    obtain ⟨x, hxw⟩ := hw
+    replace hxw : (fun l => x.weights l) = w := hxw
     refine ⟨x, (isSymmetricBimatrixNash_iff A x).2 fun y => ?_⟩
     rw [bilinPayoff_eq_left, bilinPayoff_eq_left]
-    have h := hmax _ (weights_mem y)
+    have h := hmax _ ⟨y, rfl⟩
     simp only [F, ← hxw] at h
     exact h
 
