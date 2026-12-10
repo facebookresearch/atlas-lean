@@ -28,7 +28,9 @@ Perturbation events occur independently of the state at each step with probabili
 
 ## Depends on
 
-- [Markov chain of a probabilistic Boolean network](markov-chain-of-a-probabilistic-boolean-network.md)
+- [Markov chain and transition matrix of a PBN](markov-chain-and-transition-matrix-of-a-pbn.md)
+- [Stationary laws of a Boolean network](stationary-laws-of-a-boolean-network.md)
+- [Irreducibility and ergodicity of a perturbed PBN](irreducibility-and-ergodicity-of-a-perturbed-pbn.md)
 
 ## Sources
 
