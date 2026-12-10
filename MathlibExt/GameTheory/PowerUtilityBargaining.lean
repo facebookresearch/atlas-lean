@@ -55,9 +55,9 @@ private theorem eq_of_product_ge {a u v x y : ℝ} (hu : 0 < u) (hv : 0 < v)
   rw [← hratio, ← add_mul, hs, one_mul, hbudget] at havg
   exact ⟨(div_eq_one_iff_eq hu.ne').1 havg, (div_eq_one_iff_eq hv.ne').1 (hratio.symm.trans havg)⟩
 
-/-- **Unique monetary split for power utility.** With utilities $x$ and $y^a$ and zero disagreement
-payoffs, the feasible maximizers of the Nash product consist of the single allocation
-$(1/(1+a),a/(1+a))$.
+/-- **Unique monetary split for power utility.** Let $a>0$. With utilities $x$ and $y^a$ and zero
+disagreement payoffs, the feasible maximizers of the Nash product consist of the single
+allocation $(1/(1+a),a/(1+a))$.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016 text, §12.4, Example 12.4.7, p. 213, for the square-root illustration. The
