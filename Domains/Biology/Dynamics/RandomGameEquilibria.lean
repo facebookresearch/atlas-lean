@@ -110,7 +110,7 @@ mutation). `probInternalEquilibria μ d a b m` is the $\mu$-measure, as a real n
 set of $\omega$ with exactly $m$ internal equilibria (an outcome with infinitely many is never
 counted).
 
-Source: introduced here, for the probability $p_m$ of M. H. Duong, H. M. Tran and T. A. Han,
+Source: Introduced here, for the probability $p_m$ of M. H. Duong, H. M. Tran and T. A. Han,
 *On the distribution of the number of internal equilibria in random evolutionary games*,
 J. Math. Biol. 78 (2019) 331–371, Section 4 of arXiv:1711.03848v1. -/
 noncomputable def probInternalEquilibria {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -922,19 +922,19 @@ theorem tendsto_probInternalEquilibria_of_iid_symmetric {Ω : Type*} [Measurable
 
 /-- **Descartes bound and small-game values for sign-biased random games.** Let
 $d \ge 2$, let $\mu$ be a probability measure on $\Omega$, and let $a_k, b_k : \Omega \to \mathbb R$
-be random payoffs whose differences $\beta_k = a_k - b_k$, $0 \le k \le d-1$, are independent,
-each with a law that gives every point measure $0$, and with $P(\beta_k > 0) = \alpha$ for every
-$k$. Write $p_m$ for the probability of exactly $m$ internal
-equilibria (`probInternalEquilibria`) and $v$ for the number of sign changes of
+be random payoffs whose differences $\beta_k = a_k - b_k$, $0 \le k \le d-1$, are independent and
+almost everywhere measurable, each with a law that gives every point measure $0$, and with
+$\mu(\beta_k > 0) = \alpha$ for every $k$. Write $p_m$ for the probability of exactly $m$
+internal equilibria (`probInternalEquilibria`) and $v$ for the number of sign changes of
 $\beta_0, \dots, \beta_{d-1}$ (`List.signVariations`). Then:
 
-* for every natural number $m$, $p_m \le P(v \ge m \text{ and } v - m \text{ is even})$;
+* for every natural number $m$, $p_m \le \mu(v \ge m \text{ and } v - m \text{ is even})$;
 * for $d = 2$, $p_0 = \alpha^2 + (1-\alpha)^2$ and $p_1 = 2\alpha(1-\alpha)$;
 * for $d = 3$, $p_1 = 2\alpha(1-\alpha)$.
 
 Source: M. H. Duong, H. M. Tran and T. A. Han, *On the distribution of the number of internal
 equilibria in random evolutionary games*, J. Math. Biol. 78 (2019) 331–371, Theorem 4.13(i), (a)
-and (b) of arXiv:1711.03848v1, there with $P(\beta_k < 0) = 1 - \alpha$ in place of the
+and (b) of arXiv:1711.03848v1, there with $\mu(\beta_k < 0) = 1 - \alpha$ in place of the
 hypothesis on points. -/
 theorem probInternalEquilibria_sign_biased {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {d : ℕ} (hd : 2 ≤ d) {a b : ℕ → Ω → ℝ}
