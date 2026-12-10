@@ -41,8 +41,9 @@ partial derivatives.
 ## Implementation notes
 
 The agents are `0` and `1`, the source's agents `1` and `2`. The states form the interval
-`Θ = [θ_low, θ_high]` (`Model.states`); payoffs, utility mappings and decision rules are functions
-on all reals, and every condition constrains them on `Θ` only. The partial derivative
+`Θ = [θ_low, θ_high]` (`Model.states`), with `θ_low < θ_high`; payoffs, utility mappings and
+decision rules are functions on all reals, and every condition constrains them on `Θ` only, the
+measurability of a decision rule included. The partial derivative
 `∂u_i/∂θ` (`Model.du`) is the derivative within `Θ`, one-sided at its endpoints. A mechanism's
 messages are a pair `m = (m_0, m_1)` of the two agents' messages, and in each state the mechanism
 defines a game of main's `StrategicGame`, whose Nash equilibria are main's `StrategicGame.IsNash`;
@@ -63,12 +64,12 @@ open MathlibExt.GameTheory MeasureTheory Set
 open scoped Interval
 
 /-- **Mechanism design with efficient renegotiation.** Two agents $i = 1, 2$ both observe a state
-$\theta \in \Theta = [\underline\theta, \bar\theta]$, and decisions lie in a compact metric space
-$X$. After a mechanism prescribes a decision $x \in X$ and transfers $(t_1, t_2)$ in state $\theta$,
-renegotiation gives agent $i$ the payoff $u_i(x, \theta) + t_i$, where $u_i$ is continuous in $x$,
-differentiable in $\theta$, with partial derivative $\partial u_i / \partial \theta$ continuous on
-$X \times \Theta$, and $u_1(x, \theta) + u_2(x, \theta) = Z(\theta)$ for all $x \in X$ and
-$\theta \in \Theta$.
+$\theta \in \Theta = [\underline\theta, \bar\theta]$, where $\underline\theta < \bar\theta$, and
+decisions lie in a compact metric space $X$. After a mechanism prescribes a decision $x \in X$ and
+transfers $(t_1, t_2)$ in state $\theta$, renegotiation gives agent $i$ the payoff
+$u_i(x, \theta) + t_i$, where $u_i$ is continuous in $x$, differentiable in $\theta$, with partial
+derivative $\partial u_i / \partial \theta$ continuous on $X \times \Theta$, and
+$u_1(x, \theta) + u_2(x, \theta) = Z(\theta)$ for all $x \in X$ and $\theta \in \Theta$.
 
 Source: I. Segal and M. D. Whinston, "The Mirrlees approach to mechanism design with renegotiation
 (with applications to hold-up and risk sharing)", Econometrica 70 (2002), 1–45 (read in the copy of
@@ -79,6 +80,8 @@ structure Model (X : Type*) [MetricSpace X] [CompactSpace X] where
   θlow : ℝ
   /-- The upper end of the interval of states. -/
   θhigh : ℝ
+  /-- The interval of states is nondegenerate. -/
+  θlow_lt_θhigh : θlow < θhigh
   /-- Agent `i`'s payoff `u i x θ` after renegotiation, before transfers. -/
   u : Fin 2 → X → ℝ → ℝ
   /-- The surplus `Z θ`. -/
@@ -180,7 +183,8 @@ the published article posted by I. Segal at Stanford University), Section 2, Def
 which does not say that the decision rule is measurable. -/
 def IsGeneratedBy [MeasurableSpace X] [BorelSpace X] (E : Model X) (U : Fin 2 → ℝ → ℝ)
     (x : ℝ → X) : Prop :=
-  Measurable x ∧ ∀ i, ∀ θ ∈ E.states, U i θ = U i E.θlow + ∫ s in E.θlow..θ, E.du i (x s) s
+  Measurable (fun s : E.states => x s) ∧
+    ∀ i, ∀ θ ∈ E.states, U i θ = U i E.θlow + ∫ s in E.θlow..θ, E.du i (x s) s
 
 /-- **Single-crossing property.** In a model of mechanism design with efficient renegotiation, with
 states $\theta \in \Theta$ and payoffs $u_i(x, \theta) + t_i$ after renegotiation, and whose
@@ -241,13 +245,16 @@ theorem exists_bound_du (i : Fin 2) : ∃ C, ∀ x, ∀ θ ∈ E.states, |E.du i
     (E.continuousOn_derivWithin i)
   exact ⟨C, fun x θ hθ => hC (x, θ) ⟨mem_univ _, hθ⟩⟩
 
--- For a measurable decision rule, the integrand `s ↦ ∂u_i/∂θ (x(s), s)` is integrable on
+-- For a decision rule measurable on `Θ`, the integrand `s ↦ ∂u_i/∂θ (x(s), s)` is integrable on
 -- `[θ_low, θ]` for every `θ ∈ Θ`.
-theorem intervalIntegrable_du [MeasurableSpace X] [BorelSpace X] {x : ℝ → X} (hx : Measurable x)
-    (i : Fin 2) {θ : ℝ} (hθ : θ ∈ E.states) :
+theorem intervalIntegrable_du [MeasurableSpace X] [BorelSpace X] {x : ℝ → X}
+    (hx : Measurable fun s : E.states => x s) (i : Fin 2) {θ : ℝ} (hθ : θ ∈ E.states) :
     IntervalIntegrable (fun s => E.du i (x s) s) volume E.θlow θ := by
-  have hle : E.θlow ≤ E.θhigh := hθ.1.trans hθ.2
+  have hle : E.θlow ≤ E.θhigh := E.θlow_lt_θhigh.le
   obtain ⟨C, hC⟩ := E.exists_bound_du i
+  -- The decision rule extended beyond `Θ` by its values at the endpoints.
+  set xe : ℝ → X := fun s => x (projIcc E.θlow E.θhigh hle s) with hxe
+  have hxm : Measurable xe := hx.comp (continuous_projIcc (h := hle)).measurable
   -- The integrand extended continuously beyond `Θ` by its values at the endpoints.
   set F : X × ℝ → ℝ := fun p => E.du i p.1 (projIcc E.θlow E.θhigh hle p.2) with hF
   have hproj : Continuous fun p : X × ℝ => (p.1, (projIcc E.θlow E.θhigh hle p.2 : ℝ)) :=
@@ -255,14 +262,14 @@ theorem intervalIntegrable_du [MeasurableSpace X] [BorelSpace X] {x : ℝ → X}
       (continuous_subtype_val.comp ((continuous_projIcc (h := hle)).comp continuous_snd))
   have hFc : Continuous F :=
     (E.continuousOn_derivWithin i).comp_continuous hproj fun p => ⟨mem_univ _, Subtype.mem _⟩
-  have hFm : Measurable fun s => F (x s, s) := hFc.measurable.comp (hx.prodMk measurable_id)
+  have hFm : Measurable fun s => F (xe s, s) := hFc.measurable.comp (hxm.prodMk measurable_id)
   have hsub : Ι E.θlow θ ⊆ E.states := by
     intro s hs
     rw [uIoc_of_le hθ.1, mem_Ioc] at hs
     exact ⟨hs.1.le, hs.2.trans hθ.2⟩
-  have heq : ∀ s ∈ Ι E.θlow θ, F (x s, s) = E.du i (x s) s := by
+  have heq : ∀ s ∈ Ι E.θlow θ, F (xe s, s) = E.du i (x s) s := by
     intro s hs
-    simp only [hF, projIcc_of_mem hle (hsub hs)]
+    simp only [hF, hxe, projIcc_of_mem hle (hsub hs)]
   refine IntervalIntegrable.mono_fun' (g := fun _ => C) intervalIntegrable_const ?_ ?_
   · exact hFm.aestronglyMeasurable.congr
       ((ae_restrict_iff' measurableSet_uIoc).2 (Filter.Eventually.of_forall heq))
