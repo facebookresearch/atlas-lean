@@ -26,3 +26,14 @@ noncomputable example (n : ℕ) {X Y : TopCat.{0}} (q : X ⟶ Y) (hq : IsQuotien
   haveI := isIso_relativeSingularHomologyℤ_map_collapse_of_isGoodPair n q hq hA hker
   asIso ((relativeSingularHomologyFunctor AddCommGrpCat.{0} (AddCommGrpCat.of ℤ) n).map
     (TopPair.ofSubsetHom q (Set.mapsTo_image q A)))
+
+-- A nonempty space retracts onto itself by the stationary homotopy.
+example {X : Type*} [TopologicalSpace X] [Nonempty X] : IsGoodPair (Set.univ : Set X) := by
+  refine ⟨Set.univ_nonempty, isClosed_univ, Set.univ, Filter.univ_mem, ContinuousMap.fst, ?_, ?_, ?_⟩
+  · intro v; rfl
+  · intro v; trivial
+  · intro v hv t; rfl
+
+-- The empty subset is excluded, even if the ambient space is itself empty.
+example {X : Type*} [TopologicalSpace X] : ¬ IsGoodPair (∅ : Set X) :=
+  fun h => Set.not_nonempty_empty h.1
