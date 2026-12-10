@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.SystemsBiology
-public import Domains.Biology.ThermodynamicallyFeasibleFlux
+public import Domains.Biology.Dynamics.ThermodynamicallyFeasibleFlux
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.Basic.Real.Basic
