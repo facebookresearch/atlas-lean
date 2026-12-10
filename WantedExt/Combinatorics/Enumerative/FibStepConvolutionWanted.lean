@@ -62,6 +62,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsth
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPentaMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepPredMul
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulTetra
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
@@ -76,52 +77,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
-
-/-- **Truncated convolution of the $m$-step and $(m+1)$-step Fibonacci numbers.** Write
-$F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
-term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all natural
-numbers $m \ge 1$ and $n \ge m$,
-$$\sum_{j=0}^{n-m} F^{(m)}_j F^{(m+1)}_{n-m-j} = F^{(m+1)}_n - F^{(m)}_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 1. -/
-theorem_wanted sum_fibStep_mul_succ (m n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ j ∈ Finset.range (n - m + 1),
-        fibStep m j * fibStep (m + 1) (n - m - j) =
-      fibStep (m + 1) n - fibStep m n
-
-/-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
-Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
-$m = 2, 4$ ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms
-before it, terms at negative indices being $0$). For every natural number $n$,
-$$\sum_{j=0}^{n} F_j Q_{n-j} = Q_{n+1} + Q_{n-1} - F_{n+1},$$
-where for $n = 0$ the term $Q_{n-1}$ is $Q_0 = 0$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollaries 9 and 16. -/
-theorem_wanted sum_fib_mul_tetra (n : ℕ) :
-    ∑ j ∈ Finset.range (n + 1), fibStep 2 j * fibStep 4 (n - j) =
-      fibStep 4 (n + 1) + fibStep 4 (n - 1) - fibStep 2 (n + 1)
-
-/-- **Exchange identity for convolutions of $(m-2)$-, $(m-1)$- and $m$-step Fibonacci numbers.**
-Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
-later term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all
-natural numbers $m \ge 3$ and $n \ge 1$,
-$$\sum_{j=0}^{n} F^{(m-2)}_j \bigl(F^{(m)}_{n-j} - F^{(m-1)}_{n-j}\bigr) =
-\sum_{j=0}^{n-1} F^{(m)}_j \bigl(F^{(m-1)}_{n-1-j} - F^{(m-2)}_{n-1-j}\bigr).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 10. -/
-theorem_wanted sum_fibStep_sub_eq (m n : ℕ) (hm : 3 ≤ m)
-    (hn : 1 ≤ n) :
-    ∑ j ∈ Finset.range (n + 1), fibStep (m - 2) j *
-        (fibStep m (n - j) - fibStep (m - 1) (n - j)) =
-      ∑ j ∈ Finset.range n, fibStep m j *
-        (fibStep (m - 1) (n - 1 - j) - fibStep (m - 2) (n - 1 - j))
 
 /-- **Convolution of the Fibonacci 3-step and 4-step numbers as a sum weighted by powers of 2.**
 Let $T_j$ and $Q_j$ be the Fibonacci $3$-step and $4$-step numbers, where the Fibonacci $k$-step
