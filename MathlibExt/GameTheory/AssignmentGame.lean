@@ -111,11 +111,16 @@ private theorem Outcome.weight_eq {v : ι → ι → ℝ} {M : ι → Finset ι}
         · exact (ho.buyer_zero i (not_nonempty_iff_eq_empty.mp h)).symm
       · exact sum_subset (subset_univ _) fun j _ hj => ho.seller_zero j (by simpa using hj)
 
-/-- **Stability and optimality in the assignment game.** An outcome is stable, so no buyer and
-seller have more value together than their combined payoffs, exactly when its matching has
-maximum total value and its nonnegative utility and price vectors minimize the total of all
-nonnegative covers. Unmatched agents receive zero. The values are nonnegative as in the assignment
-game, although the comparison for a given outcome does not use their signs.
+/-- **Stability and optimality in the assignment game.** Let finitely many buyers $i$ and
+equally many sellers $j$ have values $v_{ij} \ge 0$, and let $(M, u, p)$ be an outcome: $M$
+matches each buyer to at most one seller and each seller to at most one buyer, the utilities
+$u_i$ and prices $p_j$ are nonnegative, $u_i + p_j = v_{ij}$ for every matched pair $(i, j)$, and
+every unmatched agent gets zero. Then $v_{ij} \le u_i + p_j$ for every buyer $i$ and seller $j$
+(the outcome is stable) if and only if $M$ has the largest total value $\sum_{(i, j) \in M} v_{ij}$
+among all such matchings and $(u, p)$ is a minimum cover. Here a cover is a pair of nonnegative
+vectors $(u', p')$ with $v_{ij} \le u'_i + p'_j$ for all $i$ and $j$, and a minimum cover is a
+cover whose total $\sum_i u_i + \sum_j p_j$ is at most that of every cover. The equivalence for a
+given outcome does not use the signs of the values.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 Proposition 17.5.2. -/
@@ -167,10 +172,10 @@ private theorem fractional_bound (v X : Matrix ι ι ℝ) (hv : ∀ i j, 0 ≤ v
 private def incidence [DecidableEq ι] (a : ι ⊕ ι) (e : ι × ι) : ℝ :=
   Sum.elim (fun i => if i = e.1 then 1 else 0) (fun j => if j = e.2 then 1 else 0) a
 
-/-- **Every maximum-weight matching supports a stable outcome.** For equally many buyers and
-sellers with nonnegative real pair values and zero outside options, every matching maximizing
-total value admits nonnegative buyer utilities and seller prices that split its matched values,
-pay zero to unmatched agents, and cover the value of every possible pair.
+/-- **Every maximum-weight matching supports a stable outcome.** For finitely many buyers and
+equally many sellers with nonnegative real pair values and zero outside options, every matching
+maximizing total value admits nonnegative buyer utilities and seller prices that split its matched
+values, pay zero to unmatched agents, and cover the value of every possible pair.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 Proposition 17.5.2 (in particular), using Theorem 17.1.1. -/
