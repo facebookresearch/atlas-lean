@@ -1,6 +1,6 @@
 # Lattice-normalized volume of the centered simplex, as a statement
 
-This is the statement that for each $n>0$, the normalized volume $V(K_n)$ of $K_n$, its real Lebesgue volume with the unit cube of volume one and no extra factor of $n!$, is $(n+1)^n/n!$. Here the standard simplex has volume $1/n!$ before dilation. Chapter 8 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science* states, in the paragraph after its Theorem 1.1 (p. 220; version of 6 August 2026), that the simplex $(n+1)\Delta_n-(1,\dots,1)$, where $\Delta_n=\operatorname{conv}\{0,e_1,\dots,e_n\}$, has volume $(n+1)^n/n!$, for ordinary Euclidean volume. The source is a preprint; no published version is listed.
+This is the statement that for each $n>0$, the normalized volume $V(K_n)$ of $K_n$, its real Lebesgue volume with the unit cube of volume one and no extra factor of $n!$, is $(n+1)^n/n!$. Chapter 8 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science* states, in the paragraph after its Theorem 1.1 (p. 220; version of 6 August 2026), that the simplex $(n+1)\Delta_n-(1,\dots,1)$, where $\Delta_n=\operatorname{conv}\{0,e_1,\dots,e_n\}$, has volume $(n+1)^n/n!$, for ordinary Euclidean volume. The source is a preprint; no published version is listed.
 
 ## Depends on
 
