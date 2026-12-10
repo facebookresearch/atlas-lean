@@ -228,6 +228,13 @@ private lemma exists_mul_add_mul_eq_one_overlap (hΔ : W.Δ ≠ 0) :
     map_ofNat] at h
   linear_combination h
 
+/-- If `p * P + q * Q = 1` in a commutative semiring `R`, then every element `θ` of an `R`-module
+satisfies `θ = p • (P • θ) + q • (Q • θ)`. -/
+private lemma eq_smul_add_smul_of_mul_add_mul_eq_one {R M : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] {p q P Q : R} (hpq : p * P + q * Q = 1) (θ : M) :
+    θ = p • (P • θ) + q • (Q • θ) := by
+  simpa only [mul_smul] using (Convex.combo_self hpq θ).symm
+
 open KaehlerDifferential in
 /-- **Forms on the overlap with the defining identities of the invariant differential.** Let `W` be
 a Weierstrass curve over a field `F` with discriminant `Δ_W ≠ 0`, let `S = B_W[1 / w]` be the
@@ -270,18 +277,10 @@ theorem invariantDifferential_atInfinity (hΔ : W.Δ ≠ 0)
   set hz := algebraMap _ W.AtInfinityAwayW W.partialZAtInfinity
   clear_value P Q
   constructor
-  · calc hw • θ = (p * P + q * Q) • (hw • θ) := by rw [hpq, one_smul]
-      _ = p • (hw • (P • θ)) + q • (hw • (Q • θ)) := by
-          rw [add_smul, mul_smul, mul_smul, smul_comm P, smul_comm Q]
-      _ = -((p * P + q * Q) • D F _ (algebraMap _ W.AtInfinityAwayW W.zAtInfinity)) := by
-          rw [hP, hQ, h₁, h₂, add_smul, mul_smul, mul_smul, smul_neg, smul_neg, neg_add]
-      _ = _ := by rw [hpq, one_smul]
-  · calc hz • θ = (p * P + q * Q) • (hz • θ) := by rw [hpq, one_smul]
-      _ = p • (hz • (P • θ)) + q • (hz • (Q • θ)) := by
-          rw [add_smul, mul_smul, mul_smul, smul_comm P, smul_comm Q]
-      _ = (p * P + q * Q) • D F _ (algebraMap _ W.AtInfinityAwayW W.wAtInfinity) := by
-          rw [hP, hQ, h₃, h₄, add_smul, mul_smul, mul_smul]
-      _ = _ := by rw [hpq, one_smul]
+  · rw [eq_smul_add_smul_of_mul_add_mul_eq_one hpq (hw • θ), smul_comm P, smul_comm Q, hP, hQ, h₁,
+      h₂, smul_neg, smul_neg, ← neg_add, ← eq_smul_add_smul_of_mul_add_mul_eq_one hpq]
+  · rw [eq_smul_add_smul_of_mul_add_mul_eq_one hpq (hz • θ), smul_comm P, smul_comm Q, hP, hQ, h₃,
+      h₄, ← eq_smul_add_smul_of_mul_add_mul_eq_one hpq]
 
 open KaehlerDifferential in
 /-- The differential of the affine equation: `P dy = Q dx` for a solution `(x, y)` in an
@@ -340,16 +339,14 @@ theorem existsUnique_invariantDifferential_atInfinity (hΔ : W.Δ ≠ 0) :
   set dy := D F _ (W.affineToOverlap W.affineY)
   clear_value P Q dx dy
   refine ⟨p • dx + q • dy, ⟨?_, ?_⟩, ?_⟩
-  · calc P • (p • dx + q • dy) = (p * P) • dx + q • (P • dy) := by
-          rw [smul_add, smul_smul, smul_comm P q, mul_comm P p]
-      _ = (p * P + q * Q) • dx := by rw [hg, ← mul_smul, add_smul]
-      _ = dx := by rw [hpq, one_smul]
-  · calc Q • (p • dx + q • dy) = p • (Q • dx) + (q * Q) • dy := by
-          rw [smul_add, smul_comm Q p, smul_smul, smul_smul, mul_comm Q q]
-      _ = (p * P + q * Q) • dy := by rw [← hg, ← mul_smul, add_smul]
-      _ = dy := by rw [hpq, one_smul]
+  · calc P • (p • dx + q • dy) = p • (P • dx) + q • (Q • dx) := by
+          rw [smul_add, smul_comm P p, smul_comm P q, hg]
+      _ = dx := by rw [← eq_smul_add_smul_of_mul_add_mul_eq_one hpq dx]
+  · calc Q • (p • dx + q • dy) = p • (P • dy) + q • (Q • dy) := by
+          rw [smul_add, smul_comm Q p, smul_comm Q q, ← hg]
+      _ = dy := by rw [← eq_smul_add_smul_of_mul_add_mul_eq_one hpq dy]
   · rintro θ ⟨hP, hQ⟩
-    calc θ = (p * P + q * Q) • θ := by rw [hpq, one_smul]
-      _ = p • dx + q • dy := by rw [add_smul, mul_smul, mul_smul, hP, hQ]
+    calc θ = p • (P • θ) + q • (Q • θ) := eq_smul_add_smul_of_mul_add_mul_eq_one hpq θ
+      _ = p • dx + q • dy := by rw [hP, hQ]
 
 end WeierstrassCurve
