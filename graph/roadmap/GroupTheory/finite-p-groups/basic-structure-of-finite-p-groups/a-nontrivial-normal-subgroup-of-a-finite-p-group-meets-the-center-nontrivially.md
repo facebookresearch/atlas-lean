@@ -15,7 +15,7 @@ Let $p$ be a prime and let $G$ be a group of order $p^n$ with $n \ge 1$. Let $N$
 
 ## Remarks
 
-Mathlib states the corresponding result for every nilpotent group, finite or not, as [`Group.IsNilpotent.inf_center_ne_bot_of_normal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L874 "Group.IsNilpotent.inf_center_ne_bot_of_normal"); with [A finite p-group is nilpotent](a-finite-p-group-is-nilpotent.md) it gives the statement above.
+Mathlib states the corresponding result for every nilpotent group, finite or not, as [`Group.IsNilpotent.inf_center_ne_bot_of_normal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L874 "Group.IsNilpotent.inf_center_ne_bot_of_normal").
 
 ## Sources
 

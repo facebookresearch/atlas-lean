@@ -16,7 +16,7 @@ Let $p$ be a prime, let $n \ge 0$ be an integer and let $G$ be a group of order 
 
 ## Remarks
 
-Mathlib states, for every finite nilpotent group $G$ and every divisor $d$ of $|G|$, that $G$ has a normal subgroup of order $d$: [`Group.IsNilpotent.exists_normal_card_eq_of_dvd_card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1157 "Group.IsNilpotent.exists_normal_card_eq_of_dvd_card"). With [A finite p-group is nilpotent](a-finite-p-group-is-nilpotent.md) it gives the statement above.
+Mathlib states, for every finite nilpotent group $G$ and every divisor $d$ of $|G|$, that $G$ has a normal subgroup of order $d$: [`Group.IsNilpotent.exists_normal_card_eq_of_dvd_card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1157 "Group.IsNilpotent.exists_normal_card_eq_of_dvd_card").
 
 ## Sources
 
