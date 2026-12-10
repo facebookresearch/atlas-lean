@@ -167,6 +167,9 @@ APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
 # The author_association of an owner, member or collaborator of the repository: only their approvals count.
 APPROVER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
 LISTED_COMMITS = 250  # the most commits GitHub lists for a pull request (/pulls/N/commits)
+# A commit message's Co-authored-by trailer, and the noreply address of a GitHub account, which names its login.
+CO_AUTHOR = re.compile(r"^co-authored-by:[ \t]*(.*?)[ \t]*<([^<>]*)>[ \t]*$", re.I | re.M)
+NOREPLY = re.compile(r"(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com", re.I)
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -544,16 +547,22 @@ def is_bot(login: str) -> bool:
 
 def commit_writers(commits: list[dict]) -> dict:
     """Who wrote the pull request's `commits`, as /pulls/N/commits lists them: the logins of the GitHub accounts that
-    authored or committed one (`writers`, sorted); the commits whose author or committer is no GitHub account, whose
-    writer preflight cannot name (`unattributed`); and whether GitHub listed as many as it lists, so possibly not all
-    (`listed_in_part`)."""
+    authored, committed or co-authored one (`writers`, sorted), a co-author by the noreply address of their account in a
+    Co-authored-by line of its message; the commits with an author or committer that is no GitHub account, or a
+    co-author by another address, whose writers preflight cannot name (`unattributed`); whether GitHub listed as many as
+    it lists, so possibly not all (`listed_in_part`); and whether it listed none (`listed_none`), which a pull request
+    never has, so that who wrote its commits is unknown, never "nobody"."""
     writers, unattributed = set(), []
     for commit in commits:
         logins = [(commit.get(role) or {}).get("login") for role in ("author", "committer")]
         writers.update(login for login in logins if login)
-        if not all(logins):
+        message = str((commit.get("commit") or {}).get("message") or "")
+        co_authors = [NOREPLY.fullmatch(address.strip()) for _, address in CO_AUTHOR.findall(message)]
+        writers.update(match.group(1) for match in co_authors if match)
+        if not all(logins) or not all(co_authors):
             unattributed.append(str(commit.get("sha") or "?"))
-    return {"writers": sorted(writers), "unattributed": unattributed, "listed_in_part": len(commits) >= LISTED_COMMITS}
+    return {"writers": sorted(writers), "unattributed": unattributed, "listed_in_part": len(commits) >= LISTED_COMMITS,
+            "listed_none": not commits}
 
 
 def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None,
@@ -3568,11 +3577,12 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
               f"ask someone who may approve ({APPROVAL_RULES}) to review {short(head)}",
               hand_check=f"that someone who may approve approved {short(head)} (preflight counts no [bot] login's "
               f"approval, and who may approve is the queuer's to check: {APPROVAL_RULES})")
-    elif reviews.get("unattributed") or reviews.get("listed_in_part"):
+    elif reviews.get("unattributed") or reviews.get("listed_in_part") or reviews.get("listed_none"):
         approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
         unknown = ", ".join([short(sha) for sha in reviews.get("unattributed") or []] + (
             [f"the commits after the first {LISTED_COMMITS}, which GitHub does not list"]
-            if reviews.get("listed_in_part") else []))
+            if reviews.get("listed_in_part") else []) + (
+            ["its commits, of which GitHub lists none"] if reviews.get("listed_none") else []))
         check("reviews", False, f"{approvers} approved {short(head)}, but preflight cannot tell who wrote {unknown}",
               f"check that {approvers} wrote none of {unknown}",
               hand_check=f"that {approvers}, who approved {short(head)}, wrote none of {unknown}")
