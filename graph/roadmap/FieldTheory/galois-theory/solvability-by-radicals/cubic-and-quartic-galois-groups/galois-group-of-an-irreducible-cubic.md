@@ -10,7 +10,7 @@ Suppose $F$ is a field of characteristic different from two and $f\in F[X]$ is a
 - [Separable extension](../../../extensions-and-closure/separable-extension.md)
 - [Galois group of a polynomial](galois-group-of-a-polynomial.md)
 - [Alternating group on a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md)
-- [Symmetric and alternating groups](../../../../GroupTheory/permutation-groups/symmetric-groups/README.md)
+- [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Proof depends on
 

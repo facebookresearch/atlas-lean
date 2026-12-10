@@ -17,7 +17,7 @@ $$
 
 ## Proof depends on
 
-- [Symmetric and alternating groups](../../../../GroupTheory/permutation-groups/symmetric-groups/README.md)
+- [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 - [A group action is a homomorphism to the symmetric group](../../../../GroupTheory/permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
 
 ## Related results

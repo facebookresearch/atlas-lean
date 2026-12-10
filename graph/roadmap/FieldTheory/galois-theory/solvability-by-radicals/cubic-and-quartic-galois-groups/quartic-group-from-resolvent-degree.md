@@ -20,10 +20,8 @@ These are all the possibilities.
 - [Separable extension](../../../extensions-and-closure/separable-extension.md)
 - [Galois group of a polynomial](galois-group-of-a-polynomial.md)
 - [The cubic resolvent from the three pairings of four roots](pairing-resolvent.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md)
-- [Symmetric and alternating groups](../../../../GroupTheory/permutation-groups/symmetric-groups/README.md)
+- [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 - [Alternating group on a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md)
-- [Direct products and standard examples](../../../../GroupTheory/group-basics/products-and-standard-examples/README.md)
 - [Dihedral group](../../../../GroupTheory/group-basics/products-and-standard-examples/dihedral-group.md)
 - [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
@@ -32,7 +30,6 @@ These are all the possibilities.
 - [The roots of an irreducible polynomial form one Galois orbit](transitivity-on-roots.md)
 - [The splitting field of the resolvent as a fixed field](the-resolvent-fixed-field.md)
 - [Transitive action](../../../../GroupTheory/permutation-groups/group-actions/transitive-action.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md)
 
 ## Expansion
 
