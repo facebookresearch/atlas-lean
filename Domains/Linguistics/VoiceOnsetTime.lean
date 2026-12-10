@@ -22,7 +22,9 @@ for simultaneous landmarks and positive for a lag. The prevoicing condition iden
 source's straightforward lead case (pulsing continues through release); the subtraction of the
 two measured times itself does not require this condition.
 
-Source: A. S. Abramson and D. H. Whalen, [*Voice Onset Time (VOT) at 50*](https://pmc.ncbi.nlm.nih.gov/articles/PMC5665574/), §1.1 and Figure 1. -/
+Source: A. S. Abramson and D. H. Whalen, [*Voice Onset Time (VOT) at
+50*](https://pmc.ncbi.nlm.nih.gov/articles/PMC5665574/), *Journal of Phonetics* 63 (2017),
+§1.1 and Figure 1, for the signed interval between identifiable landmarks. -/
 noncomputable def voiceOnsetTime {Token : Type*} (wordInitialStop : Token → Prop)
     (release voicingOnset : Token → Option ℝ) (prevoicing : Token → Prop) :
     { measure : {t : Token // wordInitialStop t} → Option ℝ //
