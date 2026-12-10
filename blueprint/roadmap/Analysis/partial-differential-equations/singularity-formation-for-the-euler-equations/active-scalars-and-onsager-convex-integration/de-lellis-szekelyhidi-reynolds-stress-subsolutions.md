@@ -1,30 +1,30 @@
 # De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions
 
-Reformulating the incompressible Euler equations as a differential inclusion via the Euler–Reynolds system introduces a symmetric trace-free Reynolds stress tensor $\mathring{R}$ whose elimination by high-frequency oscillatory perturbations builds wild weak solutions.
+Reformulating the incompressible Euler equations as a linear conservation law coupled to a pointwise constitutive inclusion—or as the Euler–Reynolds system with a symmetric trace-free Reynolds stress tensor—provides the subsolution framework for convex integration.
 
-Let $d \ge 2$ and let $\Omega$ be $\mathbb{T}^d$ or $\mathbb{R}^d$ on a time interval $I \subseteq \mathbb{R}$.
-
-1. **Euler–Reynolds system:** A triple $(v, p, \mathring{R})$ consisting of a velocity field $v : \Omega \times I \to \mathbb{R}^d$, scalar pressure $p : \Omega \times I \to \mathbb{R}$, and symmetric trace-free matrix field $\mathring{R} : \Omega \times I \to \mathcal{S}_0^{d \times d}$ ($\operatorname{tr} \mathring{R} = 0$) solves the **Euler–Reynolds system** if
+1. **Differential inclusion and subsolution set (De Lellis–Székelyhidi 2009, Section 2, Lemma 2.1, and Section 4):** For $n \ge 2$, let $\mathcal{S}_0^n$ be the space of symmetric trace-free $n \times n$ matrices. A bounded triple $(v, u, q) \in L^\infty(\mathbb{R}^n_x \times \mathbb{R}_t; \mathbb{R}^n \times \mathcal{S}_0^n \times \mathbb{R})$ solves the incompressible Euler equations with $p := q - \frac{1}{n}|v|^2$ if and only if it solves the linear conservation system
 
 $$
-\partial_t v + \operatorname{div}(v \otimes v) + \nabla p = \operatorname{div} \mathring{R}, \qquad \operatorname{div} v = 0
+\partial_t v + \operatorname{div} u + \nabla q = 0, \qquad \operatorname{div} v = 0
 $$
 
-in the sense of distributions. Exact weak solutions of the incompressible Euler equations correspond precisely to $\mathring{R} \equiv 0$.
-
-2. **Strict subsolution for prescribed kinetic energy density:** Given a continuous nonnegative energy profile $\bar{e} : \Omega \times I \to [0, \infty)$, a **strict subsolution** associated with $\bar{e}$ is a smooth tuple $(v, u, q)$ (where $u$ takes values in $\mathcal{S}_0^{d \times d}$) solving the linear system $\partial_t v + \operatorname{div} u + \nabla q = 0$, $\operatorname{div} v = 0$, together with the pointwise spectral constraint
+distributionally together with the pointwise constitutive constraint $u = v \otimes v - \frac{1}{n}|v|^2 I_n$ a.e. For unit-speed weak solutions, defining the constitutive set and open relaxation set
 
 $$
-\lambda_{\max}\left( v \otimes v - u - \frac{2}{d} \bar{e} \, I_d \right) < 0 \qquad \text{on } \Omega \times I.
+K := \left\{ (v, u) \in \mathbb{S}^{n-1} \times \mathcal{S}_0^n : u = v \otimes v - \frac{1}{n} I_n \right\}, \qquad U := \operatorname{int}\left( K^{\mathrm{co}} \times [-1, 1] \right),
 $$
 
-## Remarks
+smooth solutions of the linear system taking values in $U$ form the space of strict subsolutions (with $0 \in U$ by Lemma 4.2).
 
-The matrix inequality $\lambda_{\max}(v \otimes v - u - \frac{2}{d}\bar{e}I_d) < 0$ characterizes the interior of the wave-cone convex hull of the Tartar constitutive set $\{u = v \otimes v - \frac{1}{d}|v|^2 I_d, \; \frac{1}{2}|v|^2 = \bar{e}\}$ (De Lellis and Székelyhidi 2009, Section 3).
+2. **Euler–Reynolds system (Buckmaster–De Lellis–Székelyhidi–Vicol 2019, Section 2.1, Eqs. (2.2)–(2.4)):** On $\mathbb{T}^3 \times [0, T]$, a smooth triple $(v, p, \mathring{R})$ with symmetric matrix field $\mathring{R}$ solves the **Euler–Reynolds system** if
+
+$$
+\partial_t v + \operatorname{div}(v \otimes v) + \nabla p = \operatorname{div} \mathring{R}, \qquad \operatorname{div} v = 0, \qquad \operatorname{tr} \mathring{R} = 0, \qquad \int_{\mathbb{T}^3} p(x, t) \, dx = 0.
+$$
 
 ## Depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+None.
 
 ## Proof depends on
 
@@ -32,5 +32,5 @@ None.
 
 ## Sources
 
-- C. De Lellis and L. Székelyhidi Jr., *The Euler equations as a differential inclusion*, Ann. of Math. (2) 170(3) (2009), 1417–1436, Sections 2–3, [DOI:10.4007/annals.2009.170.1417](https://doi.org/10.4007/annals.2009.170.1417).
-- C. De Lellis and L. Székelyhidi Jr., *Dissipative continuous Euler flows*, Invent. Math. 193(2) (2013), 377–407, Section 2, [DOI:10.1007/s00222-012-0429-9](https://doi.org/10.1007/s00222-012-0429-9).
+- C. De Lellis and L. Székelyhidi Jr., *The Euler equations as a differential inclusion*, Ann. of Math. (2) 170(3) (2009), 1417–1436, Section 2 (Lemma 2.1) and Section 4 (Lemma 4.2), [DOI:10.4007/annals.2009.170.1417](https://doi.org/10.4007/annals.2009.170.1417).
+- T. Buckmaster, C. De Lellis, L. Székelyhidi Jr., and V. Vicol, *Onsager's conjecture for admissible weak solutions*, Commun. Pure Appl. Math. 72(2) (2019), 229–274, Section 2.1, Eqs. (2.2)–(2.4), [DOI:10.1002/cpa.21781](https://doi.org/10.1002/cpa.21781).

@@ -1,34 +1,28 @@
-# Radii polynomial theorem for Banach-space fixed-point enclosures
+# Radii polynomial fixed-point enclosure theorem
 
-If the quadratic radii polynomial $p(r) = Y_0 + (Z_0 - 1)r + Z_2 r^2$ is strictly negative at some positive radius $r_0$, then the Newton-like map $T(x) = x - A F(x)$ is a strict contraction mapping $\overline{B}_{r_0}(\bar{x})$ into itself, certifying a unique zero of $F$ inside $\overline{B}_{r_0}(\bar{x})$.
+If there exists a radius $r > 0$ at which every radii polynomial $p_j(r, \nu)$ is strictly negative, then the Newton-like operator $T(x) = x - A F(x)$ is a contraction on the closed ball $B_{\bar{x}}(r)$ and $F$ possesses a unique exact zero inside $B_{\bar{x}}(r)$.
 
-**Theorem (Radii Polynomial Theorem).** Let $X$ and $Y$ be Banach spaces, let $F : U \to Y$ be $C^1$ on an open set $U \subseteq X$, let $\bar{x} \in U$, let $A \in \mathcal{B}(Y, X)$ be injective, and let $Y_0, Z_0, Z_2 \ge 0$ be valid radii-polynomial bounds for $T(x) = x - A F(x)$ on $\overline{B}_R(\bar{x}) \subseteq U$. Suppose there exists $r_0 \in (0, R]$ such that
+**Theorem (Hungria–Lessard–Mireles James, Propositions 1 and 2).** Fix an exponential decay rate $\nu \ge 1$, let $X = X_\nu^{k_1, k_2} = \mathbb{R}^{k_1} \times (\ell^1_\nu)^{k_2}$, let $T(x) = x - A F(x)$ be the Newton-like operator associated with an injective linear smoothing operator $A$ and an approximate zero $\bar{x} \in X$, and let $Y$, $Z(r)$ satisfy the componentwise bounds (3.7) with corresponding radii polynomials $p_j(r, \nu)$ ($j = 1, \dots, k_1 + k_2$).
 
-$$
-p(r_0) = Y_0 + (Z_0 - 1) r_0 + Z_2 r_0^2 < 0.
-$$
-
-Then:
-
-1. **Strict contraction constant:** Because $Y_0 \ge 0$ and $r_0 > 0$, rearranging $p(r_0) < 0$ yields $\kappa := Z_0 + Z_2 r_0 < 1 - Y_0 / r_0 \le 1$, so $\|DT(z)\|_{\mathcal{B}(X)} \le \kappa < 1$ for all $z \in \overline{B}_{r_0}(\bar{x})$, and by the mean-value inequality $\|T(x) - T(y)\|_X \le \kappa \|x - y\|_X$ for all $x, y \in \overline{B}_{r_0}(\bar{x})$.
-2. **Self-mapping:** For every $x \in \overline{B}_{r_0}(\bar{x})$,
+1. **Norm contraction criterion (Proposition 1):** If $\|Y\|_X + \|Z(r)\|_X < r$ for some $r > 0$, then $T : B_{\bar{x}}(r) \to B_{\bar{x}}(r)$ is a contraction with contraction constant $\kappa := \|Z(r)\|_X / r < 1$, and there exists a unique $\tilde{x} \in B_{\bar{x}}(r)$ such that $F(\tilde{x}) = 0$.
+2. **Radii-polynomial interval of existence and uniqueness (Proposition 2):** Define
 
 $$
-\|T(x) - \bar{x}\|_X \le \|T(x) - T(\bar{x})\|_X + \|T(\bar{x}) - \bar{x}\|_X \le (Z_0 + Z_2 r_0) r_0 + Y_0 = p(r_0) + r_0 < r_0,
+\mathcal{I}(\nu) := \bigcap_{j=1}^{k_1 + k_2} \left\{ r > 0 : p_j(r, \nu) < 0 \right\}.
 $$
 
-so $T(\overline{B}_{r_0}(\bar{x})) \subseteq \overline{B}_{r_0}(\bar{x})$.
-3. **Unique enclosed zero:** By the Banach contraction mapping principle on the complete metric space $\overline{B}_{r_0}(\bar{x})$, $T$ possesses a unique fixed point $x^* \in \overline{B}_{r_0}(\bar{x})$. Since $A$ is injective, $x^*$ is the unique solution of $F(x) = 0$ in $\overline{B}_{r_0}(\bar{x})$, and $\|x^* - \bar{x}\|_X \le r_0$.
+If $\mathcal{I}(\nu) \ne \emptyset$, then $\mathcal{I}(\nu)$ is a nonempty open interval, and for every $r \in \mathcal{I}(\nu)$ there exists a unique $\tilde{x} \in B_{\bar{x}}(r)$ such that $F(\tilde{x}) = 0$.
 
 ## Depends on
 
-- [Newton-like operator and radii polynomial for a posteriori validation](newton-like-operator-and-radii-polynomial.md)
+- [Newton-like fixed-point operator and radii polynomials](newton-like-operator-and-radii-polynomial.md)
 
 ## Proof depends on
 
-- [Newton-like operator and radii polynomial for a posteriori validation](newton-like-operator-and-radii-polynomial.md)
+- [Newton-like fixed-point operator and radii polynomials](newton-like-operator-and-radii-polynomial.md)
+- [Local convergence of fixed-point iteration](../../numerical-analysis/fixed-point-iteration/local-convergence-of-fixed-point-iteration.md)
 
 ## Sources
 
-- S. Day, J.-P. Lessard, and K. Mischaikow, *Validated continuation for equilibria of PDEs*, SIAM J. Numer. Anal. 45(4) (2007), 1398–1424, Theorem 3.1, [DOI:10.1137/050645968](https://doi.org/10.1137/050645968).
-- J. B. van den Berg and J.-P. Lessard, *Rigorous numerics in dynamics*, Notices Amer. Math. Soc. 62(9) (2015), 1057–1061, Theorem 2, [DOI:10.1090/noti1276](https://doi.org/10.1090/noti1276).
+- A. Hungria, J.-P. Lessard, and J. D. Mireles James, *Rigorous numerics for analytic solutions of differential equations: the radii polynomial approach*, Math. Comp. 85(299) (2016), 1427–1459, Section 3, Propositions 1 and 2, [DOI:10.1090/mcom/3046](https://doi.org/10.1090/mcom/3046).
+- J. B. van den Berg and R. Sheombarsing, *Rigorous numerics for ODEs using Chebyshev series and domain decomposition*, J. Comput. Dyn. 8(3) (2021), 353–401, Section 3.3, Theorem 1 and Corollary 1, [DOI:10.3934/jcd.2021015](https://doi.org/10.3934/jcd.2021015).

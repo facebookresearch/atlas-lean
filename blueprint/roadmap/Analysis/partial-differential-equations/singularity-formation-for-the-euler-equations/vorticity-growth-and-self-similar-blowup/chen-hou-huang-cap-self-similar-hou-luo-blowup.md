@@ -15,17 +15,15 @@ where $H$ is the Hilbert transform on $\mathbb{R}$. There exists a family of smo
 
 ## Depends on
 
-- [Computer-assisted enclosure of self-similar fluid blow-up profiles](../../../fixed-point-theory/radii-polynomial-and-pde-cap/verified-self-similar-profile-enclosure-cap.md)
-- [Nonlinear stability bootstrap to finite-time self-similar PDE blow-up](../../../fixed-point-theory/radii-polynomial-and-pde-cap/cap-nonlinear-stability-to-finite-time-blowup-bootstrap.md)
+None.
 
 ## Proof depends on
 
-- [Computer-assisted enclosure of self-similar fluid blow-up profiles](../../../fixed-point-theory/radii-polynomial-and-pde-cap/verified-self-similar-profile-enclosure-cap.md)
-- [Nonlinear stability bootstrap to finite-time self-similar PDE blow-up](../../../fixed-point-theory/radii-polynomial-and-pde-cap/cap-nonlinear-stability-to-finite-time-blowup-bootstrap.md)
+- [Dynamic-rescaling nonlinear stability and blow-up theorem for the Hou–Luo model](../../../fixed-point-theory/radii-polynomial-and-pde-cap/cap-nonlinear-stability-to-finite-time-blowup-bootstrap.md)
 
 ## Expansion
 
-A complete expansion splits this theorem into: (1) construction of the semi-analytic plus compactly supported numerical approximate self-similar profile $(\bar{\omega}, \bar{\theta}_x)$ with interval-arithmetic verified $L^2$-weighted residual; (2) interval-verified sharp pointwise bounds on $\bar{c}_l x + \bar{u}(x) \ge 0.49 x$ ($x \ge 0$) and singular weights extracting local damping; (3) rigorous Hilbert-transform commutator and nonlocal cancellation inequalities closing coercivity of the linearized operator; and (4) nonlinear weighted-energy bootstrap and contraction in dynamic rescaling variables proving uniqueness of $(\theta_\infty, \omega_\infty)$, the bound $|\lambda - 2.99870| \le 6 \times 10^{-5}$, and finite-time blow-up.
+A complete expansion splits this theorem into: (1) construction of the semi-analytic plus compactly supported numerical approximate self-similar profile $(\bar{\omega}, \bar{\theta}_x)$ with interval-arithmetic verified $L^2$-weighted residual; (2) interval-verified sharp pointwise bounds on $\bar{c}_l x + \bar{u}(x) \ge 0.49 x$ ($x \ge 0$) and singular weights extracting local damping; (3) rigorous Hilbert-transform commutator and nonlocal cancellation inequalities closing linear stability; and (4) weighted-energy nonlinear stability and contraction in dynamic rescaling variables proving uniqueness of $(\theta_\infty, \omega_\infty)$, the bound $|\lambda - 2.99870| \le 6 \times 10^{-5}$, and finite-time blow-up.
 
 ## Sources
 

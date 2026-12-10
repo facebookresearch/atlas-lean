@@ -1,18 +1,20 @@
 # Two-dimensional Boussinesq and three-dimensional axisymmetric Euler analogy
 
-The inviscid two-dimensional Boussinesq equations are closely analogous away from the symmetry axis to the three-dimensional axisymmetric incompressible Euler equations with swirl, with squared swirl playing the role of active density.
+The inviscid two-dimensional Boussinesq vorticity–density equations share the same vorticity-advection and scalar-forcing structure away from the symmetry axis as the three-dimensional axisymmetric incompressible Euler equations with swirl in variables $(r u^\theta, \omega^\theta/r)$.
 
-1. **Inviscid two-dimensional Boussinesq system (vorticity–density form):** On a domain $\Omega \subset \mathbb{R}^2$ (with impermeable boundary $u \cdot \mathbf{n} = 0$ on $\partial\Omega$), the inviscid 2D Boussinesq system for scalar vorticity $\omega = \partial_1 u_2 - \partial_2 u_1$ and density/buoyancy $\theta$ (with vertical gravity pointing along $-e_2$) is
+1. **Inviscid two-dimensional Boussinesq system (Chen–Hou 2021, Section 2, Eqs. (2.1)–(2.3)):** On the upper half-plane $\mathbb{R}_+^2 = \{(x, y) : y \ge 0\}$ with no-flow boundary condition $\psi(x, 0) = 0$, the inviscid 2D Boussinesq equations for scalar vorticity $\omega$ and density $\theta$ are
 
 $$
-\partial_t \omega + (u \cdot \nabla) \omega = \partial_1 \theta, \qquad \partial_t \theta + (u \cdot \nabla) \theta = 0, \qquad u = \nabla^\perp \psi = (\partial_2 \psi, -\partial_1 \psi), \qquad -\Delta \psi = \omega.
+\partial_t \omega + (u \cdot \nabla) \omega = \partial_x \theta, \qquad \partial_t \theta + (u \cdot \nabla) \theta = 0, \qquad -\Delta \psi = \omega, \qquad u = (-\partial_y \psi, \partial_x \psi).
 $$
 
-2. **Three-dimensional axisymmetric Euler equations with swirl (cylindrical form):** In cylindrical coordinates $(r, \phi, z)$ with axisymmetric velocity $\mathbf{u} = u^r(r, z, t)\mathbf{e}_r + u^\phi(r, z, t)\mathbf{e}_\phi + u^z(r, z, t)\mathbf{e}_z$, azimuthal vorticity $\omega^\phi = \partial_z u^r - \partial_r u^z$, and azimuthal vector stream function $\psi^\phi(r, z, t)$ satisfying $u^r = -\partial_z \psi^\phi$ and $u^z = \frac{1}{r}\partial_r(r \psi^\phi)$, introducing the rescaled variables $u_1 := u^\phi / r$, $\omega_1 := \omega^\phi / r$, and $\psi_1 := \psi^\phi / r$ defines the **Hou–Luo axisymmetric variables** $(u_1, \omega_1, \psi_1)$ on the $(r, z)$ half-plane.
+2. **Three-dimensional axisymmetric Euler equations with swirl (Chen–Hou 2021, Section 9, Eqs. (9.2)–(9.4)):** In cylindrical coordinates $(r, \theta, z)$ on the cylinder $D = \{(r, z) : r \in [0, 1], \; z \in \mathbb{T}\}$ with azimuthal velocity $u^\theta$, azimuthal vorticity $\omega^\theta$, and stream function $\tilde{\psi}$ obeying $\tilde{\psi}(1, z) = 0$, the axisymmetric Euler system reads
 
-## Remarks
+$$
+\partial_t (r u^\theta) + u^r \partial_r (r u^\theta) + u^z \partial_z (r u^\theta) = 0, \qquad \partial_t \left( \frac{\omega^\theta}{r} \right) + u^r \partial_r \left( \frac{\omega^\theta}{r} \right) + u^z \partial_z \left( \frac{\omega^\theta}{r} \right) = \frac{1}{r^4} \partial_z \left( (r u^\theta)^2 \right),
+$$
 
-Writing the axisymmetric Euler vorticity and swirl equations in $(u_1, \omega_1, \psi_1)$ yields $\partial_t \omega_1 + u^r \partial_r \omega_1 + u^z \partial_z \omega_1 = \partial_z(u_1^2)$, $\partial_t u_1 + u^r \partial_r u_1 + u^z \partial_z u_1 = 2 u_1 \partial_z \psi_1$, and $-(\partial_r^2 + \frac{3}{r}\partial_r + \partial_z^2)\psi_1 = \omega_1$ (equivalently $\frac{D}{Dt}(\omega^\phi/r) = \frac{1}{r^4}\partial_z((r u^\phi)^2)$ with conserved circulation $r u^\phi$). Away from the axis $r = 0$ (for example near a cylindrical boundary $r = 1$), the variable $(r u^\phi)^2$ plays the role of $\theta$ and $(r, z)$ maps to $(x_2, x_1)$ of the 2D Boussinesq equations (Majda and Bertozzi 2002, Section 2.3; Chen and Hou 2021, Section 1).
+with Biot–Savart law $-(\partial_{rr} + \frac{1}{r}\partial_r + \partial_{zz})\tilde{\psi} + \frac{1}{r^2}\tilde{\psi} = \omega^\theta$, $u^r = -\partial_z \tilde{\psi}$, and $u^z = \partial_r \tilde{\psi} + \frac{1}{r}\tilde{\psi}$. Introducing $\tilde{\theta} := (r u^\theta)^2$ and $\tilde{\omega} := \omega^\theta / r$ makes $\tilde{\theta}$ an advected scalar forcing $\tilde{\omega}$ through $\partial_z \tilde{\theta}$, matching the vorticity–density coupling of the 2D Boussinesq system away from $r = 0$.
 
 ## Depends on
 
@@ -25,5 +27,5 @@ None.
 
 ## Sources
 
-- A. J. Majda and A. L. Bertozzi, *Vorticity and Incompressible Flow*, Cambridge University Press (2002), Chapter 2, Section 2.3, [DOI:10.1017/cbo9780511613203](https://doi.org/10.1017/cbo9780511613203).
-- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Section 1, [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1).
+- J. Chen and T. Y. Hou, *Finite time blowup of 2D Boussinesq and 3D Euler equations with $C^{1,\alpha}$ velocity and boundary*, Commun. Math. Phys. 383(3) (2021), 1559–1667, Section 2 (Eqs. (2.1)–(2.3)) and Section 9 (Eqs. (9.2)–(9.4)), [DOI:10.1007/s00220-021-04067-1](https://doi.org/10.1007/s00220-021-04067-1).
+- T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, Section 1.2, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0).

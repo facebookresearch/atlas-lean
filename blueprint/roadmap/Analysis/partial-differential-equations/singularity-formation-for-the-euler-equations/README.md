@@ -28,5 +28,5 @@
 
 ## Vorticity growth, active scalars, and convex integration
 
-- [Vorticity growth and self-similar fluid blow-up](vorticity-growth-and-self-similar-blowup/README.md)
-- [Active scalars (SQG/IPM) and Onsager convex integration](active-scalars-and-onsager-convex-integration/README.md)
+- [Vorticity growth and self-similar blow-up](vorticity-growth-and-self-similar-blowup/README.md)
+- [Active scalars and Onsager convex integration](active-scalars-and-onsager-convex-integration/README.md)
