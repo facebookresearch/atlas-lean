@@ -21,6 +21,11 @@ triangle of index pairs. Summing angle increments around elementary squares give
 version of Hopf's secant argument: the winding of a self-avoiding walk equals the rotation of
 the secant from its first vertex plus the rotation of the secant to its last vertex. A closed
 version computes the winding of a simple loop from the rotation of the secant at one vertex.
+
+## References
+
+* H. Hopf, *Über die Drehung der Tangenten und Sehnen ebener Kurven*, Compositio Math. 2
+  (1935), 50–62.
 -/
 
 @[expose] public section

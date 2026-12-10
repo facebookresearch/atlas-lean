@@ -24,6 +24,15 @@ layer into two walks that start at a vertex of minimal layer, and such a walk is
 last vertex of maximal layer into a bridge and a reflected walk whose start is a strict
 minimum and whose layer span is smaller. Bridges are extended by at most two vertices to
 strip bridges, whose critical mass is at most one. All sums are taken in `ℝ≥0∞`.
+
+## References
+
+* J. M. Hammersley and D. J. A. Welsh, *Further results on the rate of convergence to the
+  connective constant of the hypercubical lattice*, Quart. J. Math. Oxford Ser. (2) 13 (1962),
+  108–110, [doi:10.1093/qmath/13.1.108](https://doi.org/10.1093/qmath/13.1.108).
+* H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
+  sqrt(2 + sqrt 2)*, Ann. of Math. 175 (2012), 1653–1665,
+  [doi:10.4007/annals.2012.175.3.14](https://doi.org/10.4007/annals.2012.175.3.14).
 -/
 
 @[expose] public section

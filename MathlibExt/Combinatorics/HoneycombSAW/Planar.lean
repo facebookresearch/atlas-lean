@@ -20,6 +20,12 @@ from the bottom of a parallelogram to each of its sides.
 
 The parallelogram `InPara T L` is `0 ≤ y < T`, `-L ≤ x ≤ L` in lattice coordinates. Walks
 start at the origin, entered from `below`.
+
+## References
+
+* H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
+  sqrt(2 + sqrt 2)*, Ann. of Math. 175 (2012), 1653–1665,
+  [doi:10.4007/annals.2012.175.3.14](https://doi.org/10.4007/annals.2012.175.3.14).
 -/
 
 @[expose] public section

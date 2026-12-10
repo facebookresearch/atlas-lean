@@ -18,6 +18,12 @@ An `n`-step self-avoiding walk from the origin is a list of `n + 1` distinct ver
 consecutive ones adjacent. The counts are submultiplicative, so their `n`-th roots converge
 (Fekete's lemma) to the connective constant. Convergence or divergence of the generating
 function at a point bounds the connective constant.
+
+## References
+
+* H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
+  sqrt(2 + sqrt 2)*, Ann. of Math. 175 (2012), 1653–1665,
+  [doi:10.4007/annals.2012.175.3.14](https://doi.org/10.4007/annals.2012.175.3.14).
 -/
 
 @[expose] public section

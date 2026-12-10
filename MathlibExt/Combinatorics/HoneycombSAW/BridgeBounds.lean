@@ -15,12 +15,18 @@ public import MathlibExt.Combinatorics.HoneycombSAW.Observable
 
 From the boundary identity: the critical bridge mass of every strip is at most one, and the
 self-avoiding-walk generating function diverges at the critical activity (Duminil-Copin and
-Smirnov, Section 3: either some side term stays positive as the parallelogram widens, or
-`A_{T+1} - A_T ≤ x_c B_{T+1}^2` forces `B_T ≥ c / T`).
+Smirnov, Section 3: either some side term stays positive as the parallelogram widens, or a
+bound `A_{T+1} - A_T ≤ K B_{T+1}^2` forces `B_T ≥ c / T`).
 
-In the vertex-counting convention used here, cutting a walk at a vertex of the top row counts
-that vertex twice, so the inequality reads `A_{T+1} - A_T ≤ x_c⁻¹ B_{T+1}^2`; the argument only
-needs some positive constant.
+The paper has `K = x_c`. In the vertex-counting convention used here, cutting a walk at a
+vertex of the top row counts that vertex twice, so `K = x_c⁻¹`; the argument only needs some
+positive constant.
+
+## References
+
+* H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
+  sqrt(2 + sqrt 2)*, Ann. of Math. 175 (2012), 1653–1665,
+  [doi:10.4007/annals.2012.175.3.14](https://doi.org/10.4007/annals.2012.175.3.14).
 -/
 
 @[expose] public section
