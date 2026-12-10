@@ -1,3 +1,5 @@
 # Host dormancy under viral epidemics
 
-- [Invasion condition for a host dormancy trait during a persistent lytic virus epidemic](invasion-condition-for-a-host-dormancy-trait-during-a-persistent-virus-epidemic.md)
+- [Linear stability condition for dormancy invasion](linear-stability-condition-for-dormancy-invasion.md)
+- [Stochastic invasion of a host dormancy trait](stochastic-invasion-of-a-host-dormancy-trait.md)
+- [First invasion phase of a host dormancy trait](first-invasion-phase-of-a-host-dormancy-trait.md)
