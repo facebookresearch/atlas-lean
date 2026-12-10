@@ -8,14 +8,17 @@ Let $G \subseteq \mathbb{C}$ be a region (a connected open set) and let $f : G \
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the subspace $G$.
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): coordinate differentiation of the real components where the derivatives exist.
 
-## Proof depends on
+## Expansion
 
-- [Cont Diff On of differentiable On of is Open](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/cont-diff-on-of-differentiable-on-of-is.md)
+Attach Beck et al.'s Cauchy integral formula for the first two derivatives (Theorem 5.1.1, p. 81) and the coordinate Cauchy–Riemann identities (Theorem 2.3.1(a), p. 29).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 5.1.6, §5.1, pp. 83–84; the paragraph just before it on p. 83 says that the partial derivatives meant are those obtained by any finite sequence of partial differentiations. Regions are Definition 1.4.8, §1.4, p. 13, and the derivative is Definition 2.2.1, §2.2, p. 26.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 5.1.6, §5.1, p. 83; the paragraph just before it on p. 83 says that the partial derivatives meant are those obtained by any finite sequence of partial differentiations. Regions are Definition 1.4.8, §1.4, p. 13, and the derivative is Definition 2.2.1, §2.2, p. 26.
 
 ## Related topics
 

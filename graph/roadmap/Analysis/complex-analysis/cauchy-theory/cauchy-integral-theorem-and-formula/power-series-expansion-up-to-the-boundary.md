@@ -11,12 +11,14 @@ Here the radius of convergence of $\sum_{k \ge 0} c_k (z - z_0)^k$ is the number
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the subspace $G$.
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): the infimum formula, for a nonempty boundary only.
 
-## Proof depends on
+## Expansion
 
-- [Analytic On Nhd iff differentiable On of finite Dimensional](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md)
-- [Taylor's theorem with Cauchy integral remainder](../contour-integrals-and-antiderivatives/exists-taylor-remainder-circle-integral.md)
-- [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
+Attach the open-disc power series representation of Beck et al., Theorem 8.1.8 (§8.1, p. 123), and the radius of convergence of §7.4 (Theorem 7.4.3 and Definition 7.4.4, p. 111).
 
 ## Sources
 
