@@ -10,7 +10,7 @@ Let $G$ be a [group](../../group-basics/group.md), and for $a \in G$ let $a_L \c
 
 ## Remarks
 
-Mathlib states a general form for faithful actions: for a group $G$ acting [faithfully](faithful-action.md) on a set $X$, [`Equiv.Perm.subgroupOfMulAction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Subgroup.lean#L72 "Equiv.Perm.subgroupOfMulAction") is an isomorphism from $G$ onto the image of the [homomorphism $G \to \operatorname{Sym}(X)$ of the action](action-as-homomorphism-to-symmetric-group.md). The action of $G$ on itself by left multiplication is faithful (Conrad, Example 2.18, p. 9).
+Mathlib states a general form for faithful actions: for a group $G$ acting [faithfully](faithful-action.md) on a set $X$, [`Equiv.Perm.subgroupOfMulAction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Subgroup.lean#L72 "Equiv.Perm.subgroupOfMulAction") is an isomorphism from $G$ onto the image of the [homomorphism $G \to \operatorname{Sym}(X)$ of the action](action-as-homomorphism-to-symmetric-group.md).
 
 ## Sources
 

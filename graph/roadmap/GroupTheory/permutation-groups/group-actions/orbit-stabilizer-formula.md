@@ -4,7 +4,7 @@ Let a group $G$ [act](group-action.md) on a set $X$ and let $x \in X$. Then the 
 
 ## Remarks
 
-The source's claims beyond the statement above. For an infinite orbit, both sources assert that the orbit and the set of left cosets of $G_x$ have the same cardinality; that is the page [An orbit is in bijection with the cosets of the stabilizer](orbit-in-bijection-with-cosets-of-stabilizer.md).
+For the bijection, including for infinite orbits, see [An orbit is in bijection with the cosets of the stabilizer](orbit-in-bijection-with-cosets-of-stabilizer.md).
 
 ## Sources
 

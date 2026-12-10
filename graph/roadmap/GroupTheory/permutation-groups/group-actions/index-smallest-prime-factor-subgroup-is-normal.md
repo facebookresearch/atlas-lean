@@ -6,7 +6,7 @@ For a finite group with more than one element, the hypothesis says that $[G : H]
 
 ## Remarks
 
-Conrad (Theorem 6.15, pp. 26–27) states the result for a finite group $G$ with $|G| > 1$: every subgroup whose index is the smallest prime factor of $|G|$ is normal. For an infinite group the statement above is [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md).
+Conrad's Theorem 6.15 (pp. 26–27) covers finite groups with $|G| > 1$. For the infinite case, see [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md).
 
 ## Sources
 

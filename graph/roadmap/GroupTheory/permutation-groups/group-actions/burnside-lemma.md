@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Conrad states the result for a finite set $X$, dividing by $|G|$: the number of orbits is the average number of points fixed by an element of $G$. He notes that the result is often named after Burnside, who attributed it to Frobenius (Conrad, p. 18).
+The source's claims beyond the statement above. For finite $X$, Conrad calls the orbit count “the average number of fixed points of the elements of the group” (*Group actions*, Theorem 3.29, p. 17). On the name of the lemma, Conrad writes that Burnside “attributed the result to Frobenius” (remark after the proof, p. 18).
 
 ## Sources
 
