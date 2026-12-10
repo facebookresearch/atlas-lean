@@ -317,7 +317,7 @@ theorem tendsto_measure_abs_stratifiedEstimate_sub_ge {E : Set α} (hE : Measura
 bins `S`, a measurable event `E` and counts `m b`, let the draws follow `S.sampleLaw m`, and let `n`
 be the number of draws in `E`. The naive estimate from all draws, `n / ∑_b m b`, has integral
 
-`∫ naiveEstimate n (∑_b m b) d(S.sampleLaw m) = ∑_b (m b / ∑_b' m b') (μ[|S.cell b]).real E`,
+`∫ naiveEstimate n (∑_b m b) d(S.sampleLaw m) = ∑_b (m b / ∑_b' m b') (μ[|S.cell b]).real E`.
 
 For a positive total number of draws, the weights are the fractions of all draws contributed by
 the respective bins. If all counts are zero, the pooled estimate and every weight are zero by the
