@@ -351,10 +351,10 @@ of size $(12/\varepsilon^2) \log n$ and prove it with the Hoeffding bound for va
 $[0, 1]$, which they call a Chernoff bound, and a union bound, bounding the payoff of the sampled
 pair as well. Tardos and Vazirani pose a form with supports of size $O(\log n)$, the constant
 depending on $\varepsilon$, as an exercise, without proof. Roughgarden attributes the theorem to
-Lipton, Markakis and Mehta (EC 2003, not read), whose paper Mansour's course page lists as the
-lecture's reading. Here the proof follows Roughgarden's route, with Hoeffding's inequality at
-accuracy $\varepsilon/2$ and a union bound over the $2n$ tail events of each player; the case
-$n \le 1$ is derived here.
+Lipton, Markakis and Mehta (EC 2003, not read), whose paper Mansour's course page lists among its
+readings on general-sum games. Here the proof follows Roughgarden's route, with Hoeffding's
+inequality at accuracy $\varepsilon/2$ and a union bound over the $2n$ tail events of each player;
+the case $n \le 1$ is derived here.
 
 Source: T. Roughgarden, *Complexity theory, game theory, and economics: the Barbados lectures*,
 Foundations and Trends in Theoretical Computer Science 14(3–4) (2020), 222–407; numbering of
