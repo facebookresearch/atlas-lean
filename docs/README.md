@@ -22,6 +22,5 @@
 - [graph/](graph/): the [graph rules](graph/rules.md) for writing, placing
   and expanding pages; [maintaining the graph](graph/maintaining.md), with
   graph-sync batches and credited pages; [cards](graph/cards.md), the graph's
-  reading level; and the website's [Mathlib pages](graph/mathlib-pages.md).
-- [mathlib-layer.md](mathlib-layer.md): the Mathlib layer of the dependency
-  graph.
+  reading level; the [Mathlib layer](graph/mathlib-layer.md) of the dependency
+  graph; and the website's [Mathlib pages](graph/mathlib-pages.md).

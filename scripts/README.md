@@ -79,7 +79,7 @@ graph's data stays at the root of `scripts/` (below).
 `extract_mathlib_graph.py` and `dump_mathlib_dependencies.lean` extract; `check_blueprint_site.py` checks the built
 site; `pack_pages_site.py` and `pages_packing.js` pack it for GitHub Pages, and `pages_size.sh` checks its size. Blueprint
 Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages](../docs/graph/mathlib-pages.md) and
-[the Mathlib layer](../docs/mathlib-layer.md).
+[the Mathlib layer](../docs/graph/mathlib-layer.md).
 
 ## `landing/`: landing pull requests
 
