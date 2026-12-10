@@ -50,6 +50,7 @@ public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPosition
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacciReflect
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionEventuallyEqLinear
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionSelfCodingIffCloneThueMorse
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -345,22 +346,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
 
-
-/-- **Characterization of the cloned Thue–Morse words by their relative positions.** Let $k > 1$
-be an integer, let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts
-with $a$ and in which both letters occur infinitely often, and let $r$ be its relative position
-function. Then $r(n) = k$ when $\ell_{n-1} = a$ and $r(n) = -k$ when $\ell_{n-1} = b$, for all
-$n \ge 1$, if and only if $w = \varphi_k(t)$, the word whose letter at position $i$ is
-$t_{\lfloor i/k \rfloor}$, where $t = abbabaab\cdots$ is the Thue–Morse word (the Thue–Morse
-sequence with $0$ read as $a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 72
-(`jis-2025-25.1.5-thm-72`). -/
-public theorem_wanted relativePosition_self_coding_iff_clone_thueMorse (k : ℕ) (hk : 1 < k)
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then (k : ℤ) else -k) ↔
-      w = fun i => !thueMorse (i / k)
 
 end
 
