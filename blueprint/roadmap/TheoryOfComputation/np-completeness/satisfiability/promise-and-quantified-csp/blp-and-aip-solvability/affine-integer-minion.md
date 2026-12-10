@@ -6,7 +6,7 @@ $$
 z^\pi_j=\sum_{i\, :\, \pi(i)=j}z_i\qquad(j\in[m]).
 $$
 
-Thus identifying coordinates adds their coefficients, and an unused coordinate gets zero. Grouping a finite sum by fibers preserves the total of one; grouping twice gives the same sums as grouping along the composite map. No sign condition is imposed.
+Thus identifying coordinates adds their coefficients, and an unused coordinate gets zero. No sign condition is imposed.
 
 ## Depends on
 

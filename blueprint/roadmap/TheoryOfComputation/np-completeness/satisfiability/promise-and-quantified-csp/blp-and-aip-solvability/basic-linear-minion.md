@@ -6,7 +6,7 @@ $$
 b^\pi_j=\sum_{i\, :\, \pi(i)=j}b_i\qquad(j\in[m]).
 $$
 
-Here $[n]=\{1,\ldots,n\}$ and an empty fiber has mass zero. Because the entries are nonnegative, a fiber has mass zero exactly when all its entries are zero.
+Here $[n]=\{1,\ldots,n\}$ and an empty fiber has mass zero.
 
 ## Depends on
 

@@ -6,7 +6,7 @@ $$
 b_i=0\ \Longrightarrow\ z_i=0\qquad(1\le i\le n).
 $$
 
-In other words, $\operatorname{supp}(z)\subseteq\operatorname{supp}(b)$; equality is not required. Minors act componentwise: $(b,z)^\pi=(b^\pi,z^\pi)$. To see why this stays in the minion, suppose a coordinate of $b^\pi$ vanishes. Nonnegativity forces every $b_i$ in that fiber to vanish, so all the corresponding $z_i$ vanish and their sum is zero as well.
+In other words, $\operatorname{supp}(z)\subseteq\operatorname{supp}(b)$; equality is not required. Minors act componentwise: $(b,z)^\pi=(b^\pi,z^\pi)$.
 
 ## Depends on
 
