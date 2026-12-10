@@ -1,0 +1,41 @@
+# Simple and semisimple rings
+
+Simplicity tests the two-sided ideals of a ring. Semisimplicity asks a different
+question: do all left ideals have complements? The Artin–Wedderburn theorem describes
+the latter rings as finite products of matrix rings over division rings.
+
+## Simple modules and their endomorphisms
+
+Schur’s lemma says that a homomorphism between simple left modules is either zero or
+an isomorphism. For endomorphisms, it identifies a division ring; one does not have to
+work over an algebraically closed field.
+
+- [Simple module over a ring](../../modules/simple-module.md)
+- [Schur’s lemma for the endomorphism ring of a simple module](schur-endomorphisms.md)
+- [The endomorphisms of a finite simple module form a field](../../modules/simple-and-semisimple-modules/is-field-end.md)
+- [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
+
+## Semisimplicity and matrix rings
+
+- [Simplicity of a ring and its two-sided ideals](simple-ring.md)
+- [Semisimple modules and complements](complements.md)
+- [Decomposition of a semisimple module into simple modules](decomposition.md)
+- [Semisimplicity of the left regular module](semisimple-ring.md)
+- [Every module over a semisimple ring is semisimple](modules-over-a-semisimple-ring.md)
+- [A simple Artinian ring is a full matrix ring](simple-artinian.md)
+- [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
+
+## Finite group algebras
+
+For a field $k$ and a finite group $G$, Maschke’s theorem gives semisimplicity of
+$k[G]$ when $|G|$ is nonzero in $k$. Averaging a projection onto a subrepresentation
+produces a projection that respects the group action.
+
+- [Maschke averaging preserves a retraction](averaging.md)
+- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- [Wedderburn decomposition of the group algebra](../../../RepresentationTheory/finite-group-representations/wedderburn-decomposition-of-the-group-algebra/README.md)
+
+## Sources
+
+- Rutgers, [*Mathematics 552, Algebra II*](https://sites.math.rutgers.edu/~tunnell/courses/552/552-sp21/AWnew.pdf), Spring 2021, PDF of February 14, 2021, §§1.1–1.5, pp. 1–4.
+- J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03 (August 6, 2020), Chapter IV, §5, opening paragraph and Theorem 5.4, pp. 141–142.
