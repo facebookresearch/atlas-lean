@@ -26,9 +26,9 @@ open Matrix MeasureTheory BoundedDistanceBSC
 
 /-- **From syndrome compression to BSC decoding.** Suppose a decompressor $D$ reconstructs the
 Bernoulli noise $Z\in\mathbb F_2^n$ from the $k$-bit syndrome $ZH$, except with probability at
-most $\tau$. Let $G$ and $R$ satisfy $GH=0$ and $GR=I$. Encode each $(n-k)$-bit message $m$ as
-$mG$ and decode the received word $y$ as $(y-D(yH))R$. For every $m$, the probability that this
-decoder returns a different message is at most $\tau$.
+most $\tau$. Let $G$ and $R$ satisfy $GH=0$ and $GR=I$. Encode each $\max\{n-k,0\}$-bit message
+$m$ as $mG$ and decode the received word $y$ as $(y-D(yH))R$. For every $m$, the probability that
+this decoder returns a different message is at most $\tau$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
