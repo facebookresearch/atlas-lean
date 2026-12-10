@@ -37,7 +37,7 @@ for the Hilbert direct sum in the unitary case, each citing the sources below wi
 
 ## Depends on
 
-- [Lie group](../../Geometry/differential-topology/lie-group.md), for Lie groups, for all the items
+- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), for Lie groups, for all the items
 - [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md), for their Haar measures
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](lie-groups-exponential-map-and-maximal-compact-subgroups.md), for their Lie algebras and the exponential map
 - [Vector-valued integrals and distributions on Lie groups](vector-valued-integrals-and-distributions-on-lie-groups.md), for integrals of continuous compactly supported functions with values in a complete locally convex space

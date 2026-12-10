@@ -4,7 +4,7 @@
 
 $$x = Z\beta + \varepsilon, \qquad y = x\,\theta + \xi,$$
 
-with mean-zero normal errors $\varepsilon, \xi$ independent of $Z$ (but possibly correlated with each other through confounding), the same model holding in both samples. The causal effect is $\theta$.
+with mean-zero normal errors $\varepsilon, \xi$ whose pair $(\varepsilon, \xi)$ is independent of $Z$ (the two errors may be correlated with each other through confounding), the same model holding in both samples. The causal effect is $\theta$.
 
 **Reverse 2SLS (r2SLS).** Since $y_2 = Z_2\beta\theta + \varepsilon\theta + \xi$, regress $y_2$ on $Z_2$ by OLS to get $\widetilde{\beta\theta}$, predict the outcome in sample 1 as $\hat y_1 = Z_1\widetilde{\beta\theta}$, and regress the observed exposure-sample data on it through the working model $\hat y_1 = x_1\theta + \text{error}$:
 
@@ -16,16 +16,10 @@ $$\hat\theta = \theta - \theta\,\frac{\varepsilon^{\top}\varepsilon}{x_1^{\top}x
 
 Hence $\hat\theta$ is unbiased under $H_0 : \theta = 0$, and for $\theta \ne 0$ its bias comes from the factor $\kappa = \varepsilon^{\top}\varepsilon / x_1^{\top}x_1$, the unexplained fraction of stage-1 variance, which is approximately $1 - R^2$ with $R^2$ the population stage-1 coefficient of determination of $x$ on $Z$.
 
-**Corrected estimator.** $\tilde\theta = \hat\theta/(1 - \kappa)$, with $1 - \kappa$ estimated by the Olkin–Pratt or adjusted $R^2$ of the stage-1 regression; as $n_1 \to \infty$, $1 - \kappa$ converges to the population $R^2$, and Theorem 1 gives the asymptotic normal distribution of $\tilde\theta$ including the extra variance term $(Z_1\beta)^{\top}\varepsilon\,\theta/x_1^{\top}x_1$.
+**Corrected estimator.** $\tilde\theta = \hat\theta/(1 - \kappa)$, with $1 - \kappa$ estimated by the no-intercept, uncentered adjusted $R^2$ of the stage-1 regression (degrees of freedom $n_1$ and $n_1 - p$). As $n_1, n_2 \to \infty$, in probability, $\kappa \to 1 - R^2$, $\hat\theta \to \theta R^2$, the adjusted $R^2$ tends to $R^2$, and both $\tilde\theta$ and its adjusted-$R^2$ version tend to $\theta$; each of the two, centred at $\theta$ and divided by $\sqrt{v}$ with $v = \big(\operatorname{Var}(\theta\varepsilon + \xi)/n_2 + \theta^2\operatorname{Var}(\varepsilon)/n_1\big)/R^2$, converges in distribution to $N(0, 1)$.
 
-## Depends on
-
-- [Linear moment model for instrumental variables](../linear-moment-model.md)
-
-## Expansion
-
-Substituting $\hat y_1 = Z_1\beta\theta + Z_1(\widetilde{\beta\theta} - \beta\theta)$ and $Z_1\beta = x_1 - \varepsilon$ gives $x_1^{\top}Z_1\beta = x_1^{\top}x_1 - \varepsilon^{\top}\varepsilon - (Z_1\beta)^{\top}\varepsilon$, which yields the decomposition. The term $(Z_1\beta)^{\top}\varepsilon$ has mean zero because $\varepsilon$ is independent of $Z_1$, while $\varepsilon^{\top}\varepsilon/x_1^{\top}x_1$ estimates the unexplained stage-1 variance fraction: the genetically predicted outcome only carries the heritable part of the exposure, so regressing the full exposure on it attenuates the slope by $R^2$. Unlike two-stage least squares, which uses the predicted exposure as a regressor and so suffers from weak-instrument bias toward the confounded estimate, the predicted quantity here is the response, so the stage-1 sample appears only through $x_1$, and type I error under $\theta = 0$ is controlled without bias correction. Uncorrected sample $R^2$ overstates $1 - \kappa$, which is why an unbiased $R^2$ estimator is used when instruments are weak.
+The page assumes that each instrument coordinate has a finite fourth moment, that the instrument second-moment matrix is positive definite, that both error variances and the population $R^2$ are positive, that $n_1 > p$ and $n_2 > p$ with both sample sizes tending to infinity at any relative rate, and that $\hat\theta$ is integrable at every sample size.
 
 ## Sources
 
-- L. Fang, W. Pan, "A Modification to Two-Stage Least Squares With Genetic Applications", Statistics in Medicine (2025), Section 2, Eqs. (1)–(4) and Theorem 1, <https://doi.org/10.1002/sim.70308>, PMCID PMC12593333.
+- L. Fang, W. Pan, "A Modification to Two-Stage Least Squares With Genetic Applications", Statistics in Medicine (2025), Section 2, Eqs. (1)–(4) and (7) and Theorem 1, <https://doi.org/10.1002/sim.70308>, PMCID PMC12593333.

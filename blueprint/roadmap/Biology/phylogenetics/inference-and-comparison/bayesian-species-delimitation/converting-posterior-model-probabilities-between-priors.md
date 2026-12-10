@@ -10,13 +10,13 @@ $$\frac{\mathbb{P}'_i}{\mathbb{P}'_j} = \frac{\pi'_i}{\pi'_j} \cdot \frac{L_i}{L
 
 so the posterior under $\pi'$ is recovered from the posterior under $\pi$ by $\mathbb{P}'_i \propto (\pi'_i / \pi_i) \mathbb{P}_i$, normalized to sum to one. The ratio $L_i / L_j$ is the Bayes factor of model $i$ against model $j$ and does not depend on the prior.
 
-## Depends on
-
-- [Bayes' rule for countably many hypotheses](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md)
-
 ## Expansion
 
 The identity is Bayes' theorem written for odds: posterior odds equal prior odds times the Bayes factor, and dividing out one set of prior odds and multiplying in another changes nothing else. In species delimitation the number of models grows super-exponentially with the number of populations, and different reasonable priors (uniform over models, uniform over delimitations, or the proportional priors) induce very different prior probabilities for the number of species, so the reweighting is the practical way to report how strongly a delimitation conclusion depends on the prior. It is exact when the posterior probabilities are known exactly; with Monte Carlo estimates, models that are rare under $\pi$ but favoured under $\pi'$ inherit large relative error. The reweighting changes model probabilities only; if the parameter priors (for example on $\theta$) change, the marginal likelihoods $L_i$ change too, and the posterior must be recomputed.
+
+Statement prerequisites:
+
+- [Bayes' rule for countably many hypotheses](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md)
 
 ## Sources
 

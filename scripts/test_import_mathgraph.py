@@ -125,6 +125,23 @@ def map_row(key: str, page: str | None = None, **fields) -> dict:
     return row
 
 
+class NestedFields(unittest.TestCase):
+    def test_fields_and_subfields_at_any_depth(self) -> None:
+        taxonomy = {"subjects": {"Geometry": {"fields": [{"slug": "differential", "title": "D", "subfields": [
+            {"slug": "manifolds", "title": "M", "subfields": [{"slug": "riemannian", "title": "R", "subfields": [
+                {"slug": "spectral", "title": "S"}]}]}]}]}}}
+        folders = importer.field_folders(taxonomy)
+        self.assertEqual(sorted(folders), ["Geometry/differential", "Geometry/differential/manifolds",
+                                           "Geometry/differential/manifolds/riemannian",
+                                           "Geometry/differential/manifolds/riemannian/spectral"])
+        self.assertEqual([importer.field_kind(folder) for folder in sorted(folders)],
+                         ["field", "subfield", "subfield", "subfield"])
+        # A subfield's subfields come first among its children, as subject_tree orders them.
+        spectral, topic = wiki.Container("Spectral geometry", "spectral", []), wiki.Container("A topic", "a-topic", [])
+        self.assertEqual(importer.generator_order("Geometry/differential/manifolds/riemannian", "R", [topic, spectral],
+                                                  folders), [spectral, topic])
+
+
 class Fixture(unittest.TestCase):
     """A small wiki the module's paths point into: a subject with a field folder, which holds a linked page at the
     folder path of the Cosets topic, a planned page and a topic folder; a second field with no folder yet."""
@@ -2203,7 +2220,7 @@ def credited(key: str, declaration: str = "irrational_sqrt_two", module: str = "
 
 
 class MathlibRows(MapFixture):
-    """A `mathlib` row writes a page credited to one Mathlib declaration, in the format sync_wiki reads (docs/BLUEPRINT.md,
+    """A `mathlib` row writes a page credited to one Mathlib declaration, in the format sync_wiki reads (docs/graph/maintaining.md,
     "Mathlib-credited pages"), here beside a page the wiki already credits to Mathlib, and with Mathlib pinned in
     lake-manifest.json."""
 
@@ -2322,7 +2339,7 @@ class MathlibRows(MapFixture):
                          "--base", base)
 
     def test_a_mathlib_link_without_the_flag_is_a_reference_not_a_claim(self) -> None:
-        # A Mathlib link on a row without the `mathlib` flag, and with no role `states`, is a reference (docs/BLUEPRINT.md,
+        # A Mathlib link on a row without the `mathlib` flag, and with no role `states`, is a reference (docs/graph/maintaining.md,
         # "Mathlib-credited pages"): it credits nothing, so the declaration may still have its page.
         self.write("blueprint/roadmap/Algebra/groups/notes.md", "# Notes\n\nThe square root of 2 is irrational.\n")
         self.annotate("Algebra/groups/notes.md", id="af_" + "f" * 24, object=[
