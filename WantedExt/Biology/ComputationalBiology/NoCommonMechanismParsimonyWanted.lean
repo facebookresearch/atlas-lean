@@ -60,6 +60,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted
 
 @[expose] public section
@@ -90,32 +91,6 @@ structure UnrootedPhyloTree (X : Type) : Type 1 where
   three_le_degree : ∀ v ∉ Set.range label, 3 ≤ G.degree v
 
 attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
-
-section Model
-
-variable {X S V : Type} [Fintype S] [Fintype V] (G : SimpleGraph V) (ℓ : X → V)
-
-open Classical in
-/-- The likelihood of the root state `α` at the vertex `ρ` (equation (43)):
-`P[χ | χ̂(ρ) = α, T, p] = r ∑_{χ̂ extends χ, χ̂(ρ) = α} P[χ̂ | T, p]`. -/
-noncomputable def rootStateLik (ρ : V) (p : Sym2 V → ℝ) (χ : X → S) (α : S) : ℝ :=
-  Fintype.card S * ∑ σ ∈ Finset.univ.filter (fun σ => IsExtension ℓ χ σ ∧ σ ρ = α),
-    extProb G p σ
-
-open Classical in
-/-- The **maximum-likelihood root-state estimate** at `ρ`: the states whose likelihood,
-maximized over the parameter box, is largest. -/
-noncomputable def mlRootStates (ρ : V) (χ : X → S) : Set S :=
-  {α | ∀ β, sSup {L | ∃ p, InBox (S := S) G p ∧ L = rootStateLik G ℓ ρ p χ β} ≤
-    sSup {L | ∃ p, InBox (S := S) G p ∧ L = rootStateLik G ℓ ρ p χ α}}
-
-open Classical in
-/-- The **maximum-parsimony root-state estimate** at `ρ`: the states taken at `ρ` by some
-minimal extension. -/
-def mpRootStates (ρ : V) (χ : X → S) : Set S :=
-  {α | ∃ σ : V → S, IsExtension ℓ χ σ ∧ changeNumber G σ = charLength G ℓ χ ∧ σ ρ = α}
-
-end Model
 
 variable {X S : Type} [Fintype S]
 
@@ -160,14 +135,5 @@ public theorem_wanted ncm_ml_iff_mp (hS : 2 ≤ Fintype.card S) {m k : ℕ}
     (F : Fin m → UnrootedPhyloTree X) (χ : Fin k → X → S) (j : Fin m) :
     (∀ j', sSup (ncmLikelihoods (F j') χ) ≤ sSup (ncmLikelihoods (F j) χ)) ↔
       ∀ j', totalLength (F j) χ ≤ totalLength (F j') χ
-
-/-- **Theorem 6** (Tuffley and Steel 1997): under the fully symmetric model, at every root of a
-rooted phylogenetic tree (a leaf included), the maximum-likelihood and maximum-parsimony
-estimates of the root state agree.
-
-Source: Tuffley and Steel (1997), Theorem 6. -/
-public theorem_wanted mlRootStates_eq_mpRootStates (hS : 2 ≤ Fintype.card S)
-    (T : RootedPhyloTree X) (χ : X → S) :
-    mlRootStates T.G T.label T.root χ = mpRootStates T.G T.label T.root χ
 
 end WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
