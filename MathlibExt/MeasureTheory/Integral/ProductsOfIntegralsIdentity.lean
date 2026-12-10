@@ -63,6 +63,9 @@ integral is against product Lebesgue measure (`volume` on `ℝ × ℝ`, definiti
 
 This formulation explicitly assumes Lebesgue integrability of `fg`, `zh`, `fh` and `gz`.
 
+The integrability of `f`, `g`, `h` and `z` is not used by the proof; it is kept because the source
+assumes it.
+
 Source: H. Chade, "Matching with noise and the acceptance curse", Journal of Economic Theory
 129(1):81–113, 2006, https://doi.org/10.1016/j.jet.2005.01.008 (version read: the typeset journal
 article): Section 3.2, Lemma 1 (p. 92), and its proof in the Appendix.
