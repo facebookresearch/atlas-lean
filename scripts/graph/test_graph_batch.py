@@ -4463,6 +4463,55 @@ class Batches(unittest.TestCase):
                 self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.",
                               result.stdout)
 
+    def test_a_batch_from_before_the_move_lands_only_once_refreshed(self) -> None:
+        # A batch made before the move and a main that has only moved the wiki since: their merge laid out in main's
+        # folder is clean, but it is not git's merge of the two, which is what lands (a conflict of file location on a
+        # page the batch adds in a folder main moved, or a page it adds in a new folder left in the old one). So verify
+        # never says the batch merges cleanly, refresh refreshes it, and the refresh, in main's folder alone, is what
+        # git's own merge into main gives.
+        old = batch.graph_folder.checkout(self.root)
+        new = {"blueprint": "graph", "graph": "blueprint"}[old]
+
+        def created_folder_only() -> tuple[str, str]:
+            """A batch of one new module that nothing places, made and left aside: (the batch, its base)."""
+            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+                                              "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
+            through = self.git("rev-parse", "HEAD")
+            self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+            commit = self.git("rev-parse", "HEAD")
+            self.git("reset", "-q", "--hard", through)
+            return commit, through
+
+        for name, made, number in (("new pages in folders main moves", self.batch_on_main, 20),
+                                   ("new pages only in a folder the batch creates", created_folder_only, 30)):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", self.base)
+                commit, through = made()
+                main = self.merge(number, lambda: self.git("mv", old, new), body="The wiki's move\n")
+                if name.startswith("new pages only"):
+                    # git's own merge is clean, and leaves the batch's new folder in the old folder beside the new.
+                    self.assertEqual(self.conflicted(main, commit), [])
+                    merged = subprocess.run(["git", "-C", str(self.root), "merge-tree", "--write-tree", main, commit],
+                                            capture_output=True, text=True, check=True).stdout.split()[0]
+                    self.assertEqual(sorted({old, new} & set(self.git("ls-tree", "--name-only", merged).split())),
+                                     sorted({old, new}))
+                result = self.tool("verify", commit)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("merges cleanly", result.stdout)
+                self.assertIn(f"It does not merge cleanly into {main}", result.stdout)
+                self.assertIn(f"its pull request merges once refreshed (`python3 scripts/graph/graph_batch.py refresh "
+                              f"{commit}`)", result.stdout)
+                refreshed, _ = self.refresh(commit)
+                self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(),
+                                 [refreshed, commit, main])
+                self.assertNotIn(old, self.git("ls-tree", "--name-only", refreshed).split())
+                self.assertEqual(batch.graph_folder.at(refreshed, repo=self.root), new)
+                self.assertEqual(self.conflicted(main, refreshed), [])
+                result = self.tool("verify", refreshed)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.",
+                              result.stdout)
+
     def test_a_refreshed_batch_is_refreshed_again_on_its_head(self) -> None:
         commit, _ = self.batch_on_main()
         self.graph_pr(9, self.cosets)

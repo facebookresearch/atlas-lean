@@ -2882,7 +2882,9 @@ def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
     graph/, merged into main after it) is merged in *onto*'s folder: its side and their merge base are read there
     (graph_folder.laid_out), so that the move is no change of either side, and git's rename detection neither holds
     back a page the batch adds in a folder main moved (a conflict of file location) nor leaves one it adds in a new
-    folder under the old name (a tree with both folders)."""
+    folder under the old name (a tree with both folders). Such a merge is not the one git makes of the two, which is
+    what lands: the caller counts it clean only when both are in one folder (same_folder), and else merges as refresh
+    does (refreshed_tree)."""
     options, theirs = ["--name-only", "-z"], commit
     own = graph_folder.at(onto, run=git)
     if graph_folder.at(commit, run=git) != own:
@@ -2896,6 +2898,13 @@ def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
                           f"of the commits. Run the tool with a working git {'.'.join(map(str, GIT_MINIMUM))} or later")
     tree, *conflicted = [os.fsdecode(path) for path in result.stdout.split(b"\0") if path]
     return not result.returncode, tree, conflicted
+
+
+def same_folder(onto: str, commit: str) -> bool:
+    """Whether *commit*'s wiki is in the folder *onto*'s is (graph_folder.at): only then is a clean merge_tree of the
+    two the merge git makes, the one that lands. A commit in the other folder, a batch from before the move to graph/
+    merged into main after it, lands right only once refreshed, which writes it in main's folder (refreshed_tree)."""
+    return graph_folder.at(onto, run=git) == graph_folder.at(commit, run=git)
 
 
 def readable_taxonomy(tree: str, onto: str) -> None:
@@ -2923,7 +2932,8 @@ def refreshed_tree(head: str, commit: str, through: str, onto: str,
     every rule holds:
 
     - (*onto*, *head*), the pair the push and the merge queue merge, must conflict, or *head* would need no refresh,
-      and only in scripts/wiki-sync.json and scripts/taxonomy.json;
+      and only in scripts/wiki-sync.json and scripts/taxonomy.json; a *head* whose wiki is in the other folder than
+      *onto*'s needs one, however its merge goes (same_folder);
     - (*onto*, the batch) may merge cleanly; otherwise it may conflict only in those two files;
     - no digest two digests conflict over, no module the batch and main place differently, and scripts/taxonomy.json
       readable once merged;
@@ -2943,7 +2953,7 @@ def refreshed_tree(head: str, commit: str, through: str, onto: str,
                                 for path, data in ((DIGESTS_PATH, digests.data), (TAXONOMY_PATH, placements.data))})
 
     clean, head_tree, conflicted = merge_tree(onto, head)
-    if clean:
+    if clean and same_folder(onto, head):
         raise BatchError(f"{head} merges cleanly into {onto}", "it needs no refresh, and a new head would only dismiss "
                          "its approvals", ": ")
     if others := [path for path in conflicted if path not in (DIGESTS_PATH, TAXONOMY_PATH)]:
@@ -3724,7 +3734,7 @@ def merge_to_check(commit: str, through: str, chain: list[tuple[str, str]],
         merged, since = chain[-1]
     if onto is not None and onto != since:
         clean, tree, _ = merge_tree(onto, tip)
-        if clean:
+        if clean and same_folder(onto, tip):
             readable_taxonomy(tree, onto)
         else:
             tree, digests, placements = refreshed_tree(tip, commit, through, onto, since or through)
