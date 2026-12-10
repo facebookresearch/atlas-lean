@@ -54,12 +54,13 @@ namespace Lattice
 open StatMech.RSW.Box
 open StatMech.Universality
 
-/-- A walk from row `c` to row `d` contains, for every `s ∈ (c, d]`, a step from row `s - 1` to row
-`s` (a discrete intermediate value theorem). -/
-theorem jcb_upcross {a b : Site 2} (W : (hypercubicLattice 2).Walk a b)
+/-- A walk from row `c` to row `d` first reaches row `s ∈ (c, d]` at some index `i ∈ [1, length]`,
+coming from row `s - 1`: every vertex at an index `j < i` lies in a row below `s`. -/
+private theorem jcb_firstUp {a b : Site 2} (W : (hypercubicLattice 2).Walk a b)
     {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d)
     (s : ℤ) (hs1 : c < s) (hs2 : s ≤ d) :
-    ∃ i, 1 ≤ i ∧ i ≤ W.length ∧ (W.getVert i) 1 = s ∧ (W.getVert (i - 1)) 1 = s - 1 := by
+    ∃ i, 1 ≤ i ∧ i ≤ W.length ∧ (W.getVert i) 1 = s ∧ (W.getVert (i - 1)) 1 = s - 1 ∧
+      ∀ j < i, (W.getVert j) 1 < s := by
   classical
   set g : ℕ → ℤ := fun i => (W.getVert i) 1 with hg
   have hg0 : g 0 = c := by simp only [hg, W.getVert_zero, hac]
@@ -72,7 +73,7 @@ theorem jcb_upcross {a b : Site 2} (W : (hypercubicLattice 2).Walk a b)
   have hex : ∃ i, s ≤ g i := ⟨W.length, by rw [hgL]; exact hs2⟩
   set i := Nat.find hex with hi
   have hspec : s ≤ g i := Nat.find_spec hex
-  have hmin : ∀ j, j < i → ¬ (s ≤ g j) := fun j hj => Nat.find_min hex hj
+  have hmin : ∀ j, j < i → g j < s := fun j hj => not_le.mp (Nat.find_min hex hj)
   have hi1 : 1 ≤ i := by
     rcases Nat.eq_zero_or_pos i with h0 | hpos
     · exfalso; rw [h0] at hspec; rw [hg0] at hspec; omega
@@ -82,9 +83,18 @@ theorem jcb_upcross {a b : Site 2} (W : (hypercubicLattice 2).Walk a b)
   have heq : (i - 1) + 1 = i := by omega
   rw [heq] at hstepi
   have hpred : g (i - 1) ≤ s - 1 := by
-    have := hmin (i - 1) (by omega); push Not at this; omega
+    have := hmin (i - 1) (by omega); omega
   have hgi : g i = s := by omega
-  exact ⟨i, hi1, hiL, hgi, by change g (i - 1) = s - 1; omega⟩
+  exact ⟨i, hi1, hiL, hgi, by change g (i - 1) = s - 1; omega, hmin⟩
+
+/-- A walk from row `c` to row `d` contains, for every `s ∈ (c, d]`, a step from row `s - 1` to row
+`s` (a discrete intermediate value theorem). -/
+theorem jcb_upcross {a b : Site 2} (W : (hypercubicLattice 2).Walk a b)
+    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d)
+    (s : ℤ) (hs1 : c < s) (hs2 : s ≤ d) :
+    ∃ i, 1 ≤ i ∧ i ≤ W.length ∧ (W.getVert i) 1 = s ∧ (W.getVert (i - 1)) 1 = s - 1 := by
+  obtain ⟨i, hi1, hiL, hgi, hpred, -⟩ := jcb_firstUp W hac hbd s hs1 hs2
+  exact ⟨i, hi1, hiL, hgi, hpred⟩
 
 /-- A vertical step between adjacent sites keeps the column. -/
 theorem jcb_vstep_col (u v : Site 2) (hadj : (hypercubicLattice 2).Adj u v)
@@ -101,68 +111,20 @@ theorem jcb_rowMonotone_subpath {a b : Site 2} (W : (hypercubicLattice 2).Walk a
       (∀ s, c < s → s ≤ d → 1 ≤ Up s ∧ Up s ≤ W.length ∧
         (W.getVert (Up s)) 1 = s ∧ (W.getVert (Up s - 1)) 1 = s - 1) ∧
       (∀ s t, c < s → s < t → t ≤ d → Up s < Up t) := by
-  classical
-  set g : ℕ → ℤ := fun i => (W.getVert i) 1 with hg
-  have hg0 : g 0 = c := by simp only [hg, W.getVert_zero, hac]
-  have hgL : g W.length = d := by simp only [hg, W.getVert_length, hbd]
-  have hstep : ∀ k, k < W.length → (g (k + 1) - g k).natAbs ≤ 1 := by
-    intro k hk
-    have hadj := W.adj_getVert_succ hk
-    have := pvr_adj_coord_diff_le_one hadj 1
-    simp only [hg]; omega
-  have hex : ∀ s : ℤ, c < s → s ≤ d → ∃ i, s ≤ g i :=
-    fun s _ hs2 => ⟨W.length, by rw [hgL]; exact hs2⟩
-  have hval : ∀ s (hs1 : c < s) (hs2 : s ≤ d), g (Nat.find (hex s hs1 hs2)) = s := by
-    intro s hs1 hs2
-    set j := Nat.find (hex s hs1 hs2) with hj
-    have hspec : s ≤ g j := Nat.find_spec (hex s hs1 hs2)
-    have hmin : ∀ k, k < j → ¬ (s ≤ g k) := fun k hk => Nat.find_min (hex s hs1 hs2) hk
-    have hjL : j ≤ W.length := Nat.find_le (by rw [hgL]; exact hs2)
-    have hj1 : 1 ≤ j := by
-      rcases Nat.eq_zero_or_pos j with h0 | hpos
-      · exfalso; rw [h0, hg0] at hspec; omega
-      · omega
-    have hstepj : (g ((j - 1) + 1) - g (j - 1)).natAbs ≤ 1 := hstep (j - 1) (by omega)
-    have heqj : (j - 1) + 1 = j := by omega
-    rw [heqj] at hstepj
-    have hpred : g (j - 1) ≤ s - 1 := by
-      have := hmin (j - 1) (by omega); push Not at this; omega
-    omega
-  refine ⟨fun s => if h : c < s ∧ s ≤ d then Nat.find (hex s h.1 h.2) else 0, ?_, ?_⟩
-  · intro s hs1 hs2
-    simp only []
-    have hdif : (if h : c < s ∧ s ≤ d then Nat.find (hex s h.1 h.2) else 0)
-        = Nat.find (hex s hs1 hs2) := by rw [dite_eq_left ⟨hs1, hs2⟩]
-    rw [hdif]
-    set j := Nat.find (hex s hs1 hs2) with hj
-    have hspec : s ≤ g j := Nat.find_spec (hex s hs1 hs2)
-    have hmin : ∀ k, k < j → ¬ (s ≤ g k) := fun k hk => Nat.find_min (hex s hs1 hs2) hk
-    have hjL : j ≤ W.length := Nat.find_le (by rw [hgL]; exact hs2)
-    have hj1 : 1 ≤ j := by
-      rcases Nat.eq_zero_or_pos j with h0 | hpos
-      · exfalso; rw [h0, hg0] at hspec; omega
-      · omega
-    have hstepj : (g ((j - 1) + 1) - g (j - 1)).natAbs ≤ 1 := hstep (j - 1) (by omega)
-    have heqj : (j - 1) + 1 = j := by omega
-    rw [heqj] at hstepj
-    have hpred : g (j - 1) ≤ s - 1 := by
-      have := hmin (j - 1) (by omega); push Not at this; omega
-    have hgj : g j = s := by omega
-    exact ⟨hj1, hjL, hgj, by change g (j - 1) = s - 1; omega⟩
-  · intro s t hs1 hst htd
-    simp only []
-    have hds : (if h : c < s ∧ s ≤ d then Nat.find (hex s h.1 h.2) else 0)
-        = Nat.find (hex s hs1 (by omega)) := by rw [dite_eq_left ⟨hs1, by omega⟩]
-    have hdt : (if h : c < t ∧ t ≤ d then Nat.find (hex t h.1 h.2) else 0)
-        = Nat.find (hex t (by omega) htd) := by rw [dite_eq_left ⟨by omega, htd⟩]
-    rw [hds, hdt]
-    set js := Nat.find (hex s hs1 (by omega)) with hjs
-    set jt := Nat.find (hex t (by omega) htd) with hjt
-    have hgjs : g js = s := hval s hs1 (by omega)
-    have hspect : t ≤ g jt := Nat.find_spec (hex t (by omega) htd)
-    have hle : js ≤ jt := Nat.find_min' (hex s hs1 (by omega)) (by omega : s ≤ g jt)
-    have hne : js ≠ jt := by intro h; rw [h] at hgjs; omega
-    omega
+  choose! Up hUp1 hUpL hUps hUppred hUpmin using fun s (hs : c < s ∧ s ≤ d) =>
+    jcb_firstUp W hac hbd s hs.1 hs.2
+  refine ⟨Up, fun s hs1 hs2 => ?_, fun s t hs1 hst htd => ?_⟩
+  · have hs : c < s ∧ s ≤ d := ⟨hs1, hs2⟩
+    exact ⟨hUp1 s hs, hUpL s hs, hUps s hs, hUppred s hs⟩
+  · have hs : c < s ∧ s ≤ d := ⟨hs1, by omega⟩
+    have ht : c < t ∧ t ≤ d := ⟨by omega, htd⟩
+    -- At time `Up t` the walk is in row `t > s`, so it first reached row `s` strictly earlier.
+    by_contra hle
+    rcases (not_lt.mp hle).lt_or_eq with hlt | heq
+    · have := hUpmin s hs (Up t) hlt
+      rw [hUps t ht] at this; omega
+    · have := hUps s hs
+      rw [← heq, hUps t ht] at this; omega
 
 /-- If `x_B` on the bottom row of the overlap is joined to `y_T` on the top row inside the overlap,
 then for every `s ∈ (c, d]` the overlap cluster of `x_B` contains a vertical pair `(k, s - 1)`,
