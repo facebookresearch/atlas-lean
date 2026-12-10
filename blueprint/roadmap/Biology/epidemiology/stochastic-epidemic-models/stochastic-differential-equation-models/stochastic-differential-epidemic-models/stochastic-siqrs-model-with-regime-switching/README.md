@@ -2,4 +2,6 @@
 
 SIQRS epidemics (with quarantine and loss of immunity) under white noise and random switching of the environment.
 
-- [Sharp extinction–persistence threshold for the switching stochastic SIQRS model](sharp-extinction-persistence-threshold-for-the-switching-stochastic-siqrs-model.md)
+- [Switching SIQRS model: well-posedness](switching-siqrs-model-well-posedness.md)
+- [Switching SIQRS model: extinction when lambda < 0](switching-siqrs-model-extinction-when-lambda-0.md)
+- [Switching SIQRS model: persistence when lambda > 0](switching-siqrs-model-persistence-when-lambda-0.md)
