@@ -543,13 +543,13 @@ $c \ne 0$, and fourth moments $3c^2$ and $3(4c)^2$ (as for normal laws $\mathcal
 $\mathcal N(0, 4c)$). Then the effective number of independently associated SNPs is
 $M_e = 25/17$, while the number of SNPs divided by the mean LD score is $2$.
 
-Source: derived here. It shows that the statement of L. J. O'Connor, A. P. Schoech,
-F. Hormozdiari, S. Gazal, N. Patterson and A. L. Price, "Extreme polygenicity of complex traits
-is explained by negative selection", The American Journal of Human Genetics 105(3) (2019),
-456–476, https://doi.org/10.1016/j.ajhg.2019.07.003, Appendix A, "Properties of $M_e$"
-(Effective Number of Independent SNPs), that $M_e$ equals the number of SNPs divided by the
-average LD score under an infinitesimal model with normally distributed effects, needs the
-effects to have one common variance. -/
+Source: L. J. O'Connor, A. P. Schoech, F. Hormozdiari, S. Gazal, N. Patterson and A. L. Price,
+"Extreme polygenicity of complex traits is explained by negative selection", The American
+Journal of Human Genetics 105(3) (2019), 456–476, https://doi.org/10.1016/j.ajhg.2019.07.003,
+Appendix A, "Properties of $M_e$" (Effective Number of Independent SNPs), which states that
+$M_e$ equals the number of SNPs divided by the average LD score under an infinitesimal model
+with normally distributed effects; the example, which shows that this needs the effects to have
+one common variance, is derived here. -/
 theorem effectiveNumber_pi_ldCorr_two {ν : Fin 2 → Measure ℝ} [∀ i, IsProbabilityMeasure (ν i)]
     (h4 : ∀ i, Integrable (fun x : ℝ => x ^ 4) (ν i)) (hmean : ∀ i, ∫ x, x ∂ν i = 0) {c : ℝ}
     (hc : c ≠ 0) (hvar₀ : ∫ x, x ^ 2 ∂ν 0 = c) (hvar₁ : ∫ x, x ^ 2 ∂ν 1 = 4 * c)
