@@ -625,9 +625,10 @@ private theorem continuation_mono {p : Market} {W : StationaryProfile} {ωhat : 
 
 
 /-- **The acceptance curse.** In the marriage market with noisy signals, let the women follow a
-reservation-signal profile `W` with thresholds $\hat\omega$: a woman of type $x$ accepts a man
-exactly when the signal $\omega$ she observes about him satisfies $\omega \ge \hat\omega(x)$, so
-that her acceptance set is $\Lambda_x = [\hat\omega(x), \bar\omega]$. For a man of type $y$ who
+reservation-signal profile `W` with thresholds $\hat\omega$, each threshold $\hat\omega(x)$ lying in
+$[\underline\omega, \bar\omega]$: a woman of type $x$ accepts a man exactly when the signal $\omega$
+she observes about him satisfies $\omega \ge \hat\omega(x)$, so that her acceptance set is
+$\Lambda_x = [\hat\omega(x), \bar\omega]$. For a man of type $y$ who
 observes the signal $\theta$ about the woman he meets, let $a(\theta, y)$ be the probability that
 she accepts him and $\gamma(\theta, y)$ his expected payoff of marriage given that she accepts
 (zero when $a(\theta, y) = 0$); let $k(x \mid \theta)$ be the posterior density of her type,
@@ -648,7 +649,7 @@ $[\underline y, \bar y]$:
    for all signals $\theta$ and types $y$, with $\theta \mapsto v(\theta, y)\, m(\theta)$
    integrable for each $y$, $\Psi(y)$ is nondecreasing in $y$.
 
-Item 2 is the acceptance curse: being accepted lowers a man's estimate of his partner's type.
+Item 2 is the acceptance curse: being accepted never raises a man's estimate of his partner's type.
 
 Source's version: Chade states this as Proposition 4, with "increasing" for nondecreasing and
 $\Psi(y)$ the value of the man's functional equation. His Appendix proves 1 by differentiating
