@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.Niven
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -28,7 +27,7 @@ at $r\pi$, then a rational value of $\tan(r\pi)$ must be one of $0,1,-1$.
 
 Source: A. Keilthy and A. Ní Ruairí, [*A Generalisation of Niven's Theorem for Trigonometric Functions*](https://arxiv.org/pdf/2508.06415v1#page=4),
 Theorem 2.4, p. 4. -/
-public theorem rational_tan_rat_mul_pi {r t : ℚ} (hc : cos (r * π) ≠ 0)
+public theorem niven_tan {r t : ℚ} (hc : cos (r * π) ≠ 0)
     (ht : tan (r * π) = (t : ℝ)) : t = 0 ∨ t = 1 ∨ t = -1 := by
   let x := (r : ℝ) * π
   have ht' : (t : ℝ) * cos x = sin x := by rw [← ht]; exact tan_mul_cos hc
