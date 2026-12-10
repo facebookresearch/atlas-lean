@@ -13,7 +13,7 @@ A row-stochastic matrix $P$ gives transition probabilities, not the probability 
 ## Depends on
 
 - [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
-- [Finite transition matrices and kernels](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/bridge-between-finite-chain-encodings.md)
+- [Finite transition matrices and kernels](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stochastic-matrices-from-finite-kernels.md)
 - [Stationary probability](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 - [One-sided shift](../mixing/shift.md)
 - [Bilateral shift](../mixing/two-sided-shift.md)
