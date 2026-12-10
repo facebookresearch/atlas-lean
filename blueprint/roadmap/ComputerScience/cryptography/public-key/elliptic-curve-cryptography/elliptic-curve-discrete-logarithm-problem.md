@@ -25,6 +25,8 @@ None.
 
 The group law on the points of a Weierstrass curve is the standard chord-and-tangent law. Galbraith's Definition 13.0.1 leaves the distribution of the instance open; the experiment page fixes the uniform one used in security statements and is one example of it.
 
+That the solutions of an instance form one residue class modulo the order of $P$, with a representative in $\{0, \dots, n-1\}$, is stated on [Solutions of the elliptic-curve discrete logarithm problem](exists-lt-add-order-of-zsmul-eq-iff-mod.md).
+
 ## Sources
 
 - K. E. Lauter and K. E. Stange, "The elliptic curve discrete logarithm problem and equivalent hard problems for elliptic divisibility sequences", *Selected Areas in Cryptography (SAC 2008)*, LNCS 5381, Springer, 2009, doi:10.1007/978-3-642-04159-4_20; numbering from arXiv:0803.0728v2, Problem 1 (ECDLP).

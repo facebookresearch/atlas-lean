@@ -33,12 +33,14 @@ linearized [state-dependent distributed delay equation](mckendrick-maturation-mo
 Here $\gamma^*$ is the real coefficient appearing in that characteristic equation;
 no identification with a derivative of the nonlinear clearance term is asserted.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The one-sided Laplace transform](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace.md), evaluated only on the domain $D$ above
 - [Convergence of the Laplace transform](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-convergent.md), for its domain of absolute convergence
 
-## Proof depends on
+Proof prerequisites:
 
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md), applied to the real characteristic function with reversed sign if necessary
 - [Dominated convergence for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md), for continuity of the real Laplace term

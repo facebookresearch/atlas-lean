@@ -168,6 +168,14 @@ theorem spectralSupport_mul_self (A : Matrix n n 𝕜) :
   intro x _
   by_cases hx : x = 0 <;> simp [hx]
 
+/-- For a Hermitian matrix `A` over `ℝ` or `ℂ`, indexed by a finite type with decidable equality,
+and any function `f : ℝ → ℝ`, right multiplication by `A` turns the real functional-calculus
+value of `f` into that of `x ↦ f x * x`. -/
+private lemma IsHermitian.cfc_real_mul {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : ℝ → ℝ) :
+    cfc f A * A = cfc (fun x => f x * x) A := by
+  rw [cfc_mul f (fun x : ℝ => x) A (continuousOn_real_spectrum A _)
+    (continuousOn_real_spectrum A _), cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint]
+
 /-- On each nonzero eigenspace, multiplication by the spectral reciprocal
 cancels the eigenvalue; the zero eigenspace is annihilated.
 
@@ -183,16 +191,12 @@ theorem IsHermitian.mul_spectralPseudoInverse_eq_spectralSupport
     {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     A * spectralPseudoInverse A = spectralSupport A := by
   unfold spectralPseudoInverse spectralSupport
-  calc
-    A * cfc (fun x : ℝ => x⁻¹) A =
-        cfc (fun x : ℝ => x) A * cfc (fun x : ℝ => x⁻¹) A := by
-      rw [cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint]
-    _ = cfc (fun x : ℝ => x * x⁻¹) A :=
-      (cfc_mul _ _ A (continuousOn_real_spectrum A _) (continuousOn_real_spectrum A _)).symm
-    _ = cfc (fun x : ℝ => if x = 0 then 0 else 1) A := by
-      apply cfc_congr
-      intro x _
-      by_cases hx : x = 0 <;> simp [hx]
+  have hcomm := cfc_commute_cfc (fun x : ℝ => x) (fun x : ℝ => x⁻¹) A
+  rw [cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint] at hcomm
+  rw [hcomm.eq, hA.cfc_real_mul]
+  apply cfc_congr
+  intro x _
+  by_cases hx : x = 0 <;> simp [hx]
 
 /-- For a Hermitian matrix, right multiplication by the input after its spectral pseudoinverse
 gives the spectral support.
@@ -209,16 +213,10 @@ theorem IsHermitian.spectralPseudoInverse_mul_eq_spectralSupport
     {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     spectralPseudoInverse A * A = spectralSupport A := by
   unfold spectralPseudoInverse spectralSupport
-  calc
-    cfc (fun x : ℝ => x⁻¹) A * A =
-        cfc (fun x : ℝ => x⁻¹) A * cfc (fun x : ℝ => x) A := by
-      rw [cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint]
-    _ = cfc (fun x : ℝ => x⁻¹ * x) A :=
-      (cfc_mul _ _ A (continuousOn_real_spectrum A _) (continuousOn_real_spectrum A _)).symm
-    _ = cfc (fun x : ℝ => if x = 0 then 0 else 1) A := by
-      apply cfc_congr
-      intro x _
-      by_cases hx : x = 0 <;> simp [hx]
+  rw [hA.cfc_real_mul]
+  apply cfc_congr
+  intro x _
+  by_cases hx : x = 0 <;> simp [hx]
 
 /-- For a Hermitian input, its support acts as the identity on that input.
 
@@ -233,17 +231,11 @@ theorem IsHermitian.spectralSupport_mul {A : Matrix n n 𝕜} (hA : A.IsHermitia
 theorem IsHermitian.spectralSupport_mul {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     spectralSupport A * A = A := by
   unfold spectralSupport
-  calc
-    cfc (fun x : ℝ => if x = 0 then 0 else 1) A * A =
-        cfc (fun x : ℝ => if x = 0 then 0 else 1) A * cfc (fun x : ℝ => x) A := by
-      rw [cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint]
-    _ = cfc (fun x : ℝ => (if x = 0 then 0 else 1) * x) A :=
-      (cfc_mul _ _ A (continuousOn_real_spectrum A _) (continuousOn_real_spectrum A _)).symm
-    _ = cfc (fun x : ℝ => x) A := by
-      apply cfc_congr
-      intro x _
-      by_cases hx : x = 0 <;> simp [hx]
-    _ = A := cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint
+  rw [hA.cfc_real_mul]
+  conv_rhs => rw [← cfc_id' (p := IsSelfAdjoint) ℝ A hA.isSelfAdjoint]
+  apply cfc_congr
+  intro x _
+  by_cases hx : x = 0 <;> simp [hx]
 
 /-- The spectral support acts as the identity on the spectral pseudoinverse.
 

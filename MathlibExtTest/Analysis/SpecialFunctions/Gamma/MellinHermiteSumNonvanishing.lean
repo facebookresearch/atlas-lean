@@ -14,7 +14,7 @@ ne_zero_of_shift_ratio_real.lean`
 (https://github.com/anthropics/fermats-last-theorem), at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`: the statement that the `exactSource`
 consumer repeats. The other tests are original.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4

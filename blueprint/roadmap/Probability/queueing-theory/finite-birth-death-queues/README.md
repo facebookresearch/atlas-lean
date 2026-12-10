@@ -7,3 +7,11 @@
 - [Finite-capacity and finite-source single-server queue models](finite-birth-death-queue.md)
 - [Blocking and throughput of finite-capacity and finite-source queues](stationary-law-of-finite-birth-death-queue.md)
 - [Arrival theorem for the finite-source queue](finite-source-arrival-theorem.md)
+
+- [The finite-source matrix is a rate matrix](is-rate-matrix-finite-source-rate-matrix.md)
+
+- [The M/M/1/K matrix is a rate matrix](is-rate-matrix-mm1k-rate-matrix.md)
+
+- [The finite-source chain is irreducible](refl-trans-gen-finite-source-rate-matrix.md)
+
+- [The M/M/1/K chain is irreducible](refl-trans-gen-mm1k-rate-matrix.md)
