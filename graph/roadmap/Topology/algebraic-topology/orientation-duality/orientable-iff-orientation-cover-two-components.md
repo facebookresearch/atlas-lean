@@ -1,4 +1,4 @@
-# A connected manifold is orientable iff its orientation cover has two components
+# A nonempty connected manifold is orientable iff its orientation cover has two components
 
 Let $M$ be a nonempty connected $n$-manifold (a Hausdorff space in which every point has an open neighbourhood homeomorphic to $\mathbb{R}^n$) and let $\widetilde M$ be its orientation cover. Then $M$ is orientable, that is, $\mathbb{Z}$-orientable, if and only if $\widetilde M$ has exactly two connected components, a connected component being a maximal connected subset.
 

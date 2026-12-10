@@ -8,6 +8,8 @@ Missing proof prerequisite: the canonical isomorphism $H_n(M, M \setminus \{x\};
 
 ## Depends on
 
+- [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
+- [Homeomorphism](../../topological-spaces/homeomorphism.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 

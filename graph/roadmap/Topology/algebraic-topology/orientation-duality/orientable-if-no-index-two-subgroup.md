@@ -8,6 +8,8 @@ Missing proof prerequisite: for a covering space with path-connected total space
 
 ## Depends on
 
+- [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
+- [Homeomorphism](../../topological-spaces/homeomorphism.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
 - [Connected space](../../general-topology/connectedness/connected-space.md)
 - [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md)
