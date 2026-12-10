@@ -1,0 +1,19 @@
+# Finite intersections with a common primary radical
+
+Fix a prime ideal $P$ of a commutative ring $A$ with identity. For any nonempty finite family
+$(Q_i)_{i\in E}$ of $P$-primary ideals of $A$, the ideal $\bigcap_{i\in E}Q_i$ is primary
+and its radical is $P$.
+
+## Remarks
+
+For ideals of a commutative semiring with identity,
+[Ideal.isPrimary_finsetInf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/IsPrimary.lean#L67 "Ideal.isPrimary_finsetInf") gives primaryness of a nonempty finite intersection
+if all the ideals are primary with a common radical. Under the common-radical hypothesis alone,
+[Ideal.radical_finset_inf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L903 "Ideal.radical_finset_inf") identifies the radical of the intersection with that
+of any member. Thus, under the common-radical hypothesis of the statement, primaryness of the intersection
+is equivalent to $P$-primaryness of the intersection.
+
+## Sources
+
+- Dan Abramovich, [*Primary decompositions*](https://www.math.brown.edu/dabramov/MA/s1617/252/MA252Ch4.pdf), MA 252 notes dated February 11, 2017, slide 5, intersection lemma.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Proposition 19.6, p. 90.
