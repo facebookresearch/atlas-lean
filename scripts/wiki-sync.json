@@ -113204,6 +113204,7 @@
 "MathlibExt.Economics.Bertrand.bertrandQuantity": "fc4293ecf80add90",
 "MathlibExt.Economics.Bertrand.isBertrandNash_iff": "08fa3d2c0e78ba93",
 "MathlibExt.Economics.Bertrand.isBertrandNash_marginalCost": "259e199073c7b0f0",
+"MathlibExt.Economics.BlackwellContractionWanted.blackwell_contraction": "2978a8c6bf5a7365",
 "MathlibExt.Economics.Coase.Feasible": "41a5d9ff055c6686",
 "MathlibExt.Economics.Coase.ParetoEfficient": "a8d8306416601114",
 "MathlibExt.Economics.Coase.exists_paretoEfficient_individuallyRational": "a2b47d14529b1a87",

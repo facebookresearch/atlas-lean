@@ -4,30 +4,22 @@ An operator on bounded real functions that preserves pointwise order and discoun
 
 Let $X \subseteq \mathbb{R}^\ell$ be nonempty, let $B(X)$ be the normed space of bounded functions $f : X \to \mathbb{R}$ with supremum norm $\|f\|_\infty = \sup_{x \in X} |f(x)|$, and let $T : B(X) \to B(X)$ satisfy two conditions:
 
+Here $\ell$ ranges over the natural numbers, and $\mathbb{R}^\ell$ is represented by functions from $\{0,\ldots,\ell-1\}$ to $\mathbb{R}$. The space $B(X)$ is represented by bounded continuous functions on a discrete copy of $X$, which includes all bounded functions on $X$ without imposing continuity in its inherited Euclidean topology.
+
 1. **Monotonicity:** for all $f, g \in B(X)$, if $f(x) \le g(x)$ for every $x \in X$, then $(Tf)(x) \le (Tg)(x)$ for every $x \in X$.
 2. **Discounting:** there exists $\beta \in (0, 1)$ such that for every $f \in B(X)$, every scalar $a \ge 0$, and every $x \in X$,
 
-    $$
-    \bigl(T(f + a)\bigr)(x) \le (Tf)(x) + \beta a,
-    $$
+$$
+\bigl(T(f + a)\bigr)(x) \le (Tf)(x) + \beta a,
+$$
 
-    where $(f + a)(x) = f(x) + a$.
+where $(f + a)(x) = f(x) + a$.
 
 **Theorem (Stokey–Lucas–Prescott Theorem 3.3).** Under conditions (1) and (2), $T$ is a contraction of modulus $\beta$ on $(B(X), \|\cdot\|_\infty)$: for all $f, g \in B(X)$,
 
 $$
 \|Tf - Tg\|_\infty \le \beta \|f - g\|_\infty.
 $$
-
-**Proof sketch.** For any $f, g \in B(X)$, write $f \le g + \|f - g\|_\infty$ pointwise. Monotonicity and discounting with $a = \|f - g\|_\infty \ge 0$ give $Tf \le T(g + a) \le Tg + \beta a$, hence $Tf - Tg \le \beta \|f - g\|_\infty$. Exchanging $f$ and $g$ yields $|(Tf)(x) - (Tg)(x)| \le \beta \|f - g\|_\infty$ for all $x \in X$, and taking the supremum over $x$ gives the contraction bound.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
