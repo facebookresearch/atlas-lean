@@ -948,8 +948,8 @@ def test_an_explicit_source_and_ref_are_written_as_given(
 def test_no_ci_rather_than_a_guessed_pin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A wrong pin is worse than no pin, because it fails silently.
 
-    Installed as a plugin, Autoform is a directory copy with no `.git`, so
-    `plugin_pin` has nothing to read. It used to fall back to
+    Installed as a directory copy with no `.git`, Autoform gives
+    `plugin_pin` nothing to read. It used to fall back to
     `facebookresearch/autoform-bot@main`, a commit predating the CLI, and every
     project scaffolded that way got CI that died at the first step.
     """
@@ -1038,7 +1038,7 @@ def test_codeowners_example_never_touches_active_rules(existing: str, tmp_path: 
 def test_a_mutable_ref_is_refused(ref: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Hand-supplying a branch is the bug this gate exists to prevent.
 
-    Setup asks the agent to find the commit the plugin came from. An agent that
+    An agent asked for the commit Autoform came from that
     answers `main` would pin CI to whatever that branch points at next week,
     which is how projects got a build with no `autoform` command in the first
     place. The scaffold refuses instead of writing CI that rots.
@@ -1117,7 +1117,6 @@ def test_an_unsafe_plugin_pin_fails_closed_without_persisting_credentials(
 
 def test_plugin_pin_is_empty_outside_a_checkout(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(scaffold_module, "_git", lambda *args, **kwargs: None)
-    monkeypatch.setattr(scaffold_module, "_marketplace_checkout", lambda: None)
     assert scaffold_module.plugin_pin() == ("", "")
 
 
@@ -1255,39 +1254,12 @@ def _run_from(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
     monkeypatch.setattr(scaffold_module, "_TEMPLATES", root / "autoform_cli" / "templates")
 
 
-def _fake_plugin_install(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> tuple[Path, Path, str]:
-    """Lay out a plugin cache copy and the real checkout it was copied from."""
+def _github_checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, str]:
+    """A checkout of Autoform whose origin is on GitHub, which the scaffold runs from; its path and HEAD."""
     checkout = tmp_path / "src" / "autoform-bot"
     head = _autoform_checkout(checkout, "git@github.com:owner/autoform-bot.git")
-    copied = tmp_path / ".claude/plugins/cache/autoform/autoform/0.5.0"
-    shutil.copytree(checkout / "autoform_cli", copied / "autoform_cli")
-    _run_from(monkeypatch, copied)
-
-    registry = tmp_path / "known_marketplaces.json"
-    registry.write_text(
-        json.dumps({"autoform": {"installLocation": str(checkout)}}), encoding="utf-8"
-    )
-    monkeypatch.setattr(scaffold_module, "_PLUGIN_REGISTRY", registry)
-    return checkout, copied, head
-
-
-def test_an_installed_plugin_pins_from_the_marketplace_checkout(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The copy has no `.git`, but the checkout it was copied from does.
-
-    Without this, `init` under a plugin can only fail closed, and the operator
-    is asked for a commit that nothing on their machine reports. That is a real
-    provenance record, not the guess `plugin_pin` refuses to make.
-    """
-    _, _, head = _fake_plugin_install(tmp_path, monkeypatch)
-
-    assert scaffold_module.plugin_pin() == (
-        "https://github.com/owner/autoform-bot.git",
-        head,
-    )
+    _run_from(monkeypatch, checkout)
+    return checkout, head
 
 
 def test_plugin_pin_is_empty_when_git_digests_are_unavailable(
@@ -1296,7 +1268,7 @@ def test_plugin_pin_is_empty_when_git_digests_are_unavailable(
     def unavailable(*_args: object, **_kwargs: object) -> None:
         raise ValueError("unsupported hash type")
 
-    _fake_plugin_install(tmp_path, monkeypatch)
+    _github_checkout(tmp_path, monkeypatch)
     digests = SimpleNamespace(new=unavailable, sha1=unavailable, sha256=unavailable)
     monkeypatch.setattr(scaffold_module, "hashlib", digests)
 
@@ -1365,7 +1337,7 @@ def test_plugin_pin_skips_a_remote_whose_url_is_not_utf8(
 
 
 def _tag_clone(tmp_path: Path, *options: str) -> tuple[Path, str]:
-    """Clone tag v0.6.0 at depth 1, as marketplace installs do; return clone and tag sha."""
+    """Clone tag v0.6.0 at depth 1, with no refs/remotes/; return clone and tag sha."""
     source = tmp_path / "source"
     tagged = _autoform_checkout(source, "https://example.test/unused.git", advertise=False)
     _git_output(source, "tag", "v0.6.0")
@@ -1390,11 +1362,11 @@ def _tag_clone(tmp_path: Path, *options: str) -> tuple[Path, str]:
     return clone, tagged
 
 
-@pytest.mark.parametrize("options", [(), ("--single-branch",)], ids=["claude", "muse"])
+@pytest.mark.parametrize("options", [(), ("--single-branch",)], ids=["depth-one", "single-branch"])
 def test_plugin_pin_accepts_a_depth_one_tag_clone(
     options: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Claude Code and Muse Code clone a marketplace ref with no refs/remotes/."""
+    """`git clone --depth 1 --branch <tag>` leaves no refs/remotes/, only the tag."""
     clone, tagged = _tag_clone(tmp_path, *options)
     assert _git_output(clone, "for-each-ref", "--format=%(refname)") == "refs/tags/v0.6.0"
     _run_from(monkeypatch, clone)
@@ -1446,20 +1418,12 @@ def test_a_remote_with_an_unread_name_keeps_a_fetched_tag_from_counting(
     [
         "checkout-scaffold",
         "checkout-template",
-        "copy-scaffold",
-        "copy-template",
-        "copy-executable-mode",
     ],
 )
-def test_plugin_pin_fails_closed_when_checkout_or_copy_bytes_do_not_match_head(
+def test_plugin_pin_fails_closed_when_checkout_bytes_do_not_match_head(
     changed: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    checkout, copied, _ = _fake_plugin_install(tmp_path, monkeypatch)
-    selected = checkout if changed.startswith("checkout-") else copied
-    if changed == "copy-executable-mode":
-        if os.name != "posix":
-            pytest.skip("exact POSIX template modes are unavailable")
-        (selected / "autoform_cli" / "templates" / "README.md").chmod(0o755)
+    selected, _ = _github_checkout(tmp_path, monkeypatch)
     if changed.endswith("scaffold"):
         path = selected / "autoform_cli" / "scaffold.py"
         path.write_bytes(path.read_bytes() + b"\n# changed\n")
@@ -1537,42 +1501,21 @@ def test_direct_checkout_pin_ignores_unrelated_untracked_files(
     assert scaffold_module.plugin_pin() == ("https://example.test/autoform.git", head)
 
 
-def test_plugin_pin_ignores_files_the_template_list_does_not_name(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _, copied, head = _fake_plugin_install(tmp_path, monkeypatch)
-    (copied / "autoform_cli" / "templates" / "extra").write_text("not a listed template\n", encoding="utf-8")
-
-    assert scaffold_module.plugin_pin() == ("https://github.com/owner/autoform-bot.git", head)
-
-
 @pytest.mark.skipif(os.name != "posix", reason="exact POSIX template modes are unavailable")
 def test_plugin_pin_accepts_umask_permission_noise(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    checkout, copied, head = _fake_plugin_install(tmp_path, monkeypatch)
-    for root in (checkout, copied):
-        (root / "autoform_cli" / "scaffold.py").chmod(0o664)
-        for template in (root / "autoform_cli" / "templates").rglob("*"):
-            if template.is_file():
-                template.chmod(0o775 if template.stat().st_mode & stat.S_IXUSR else 0o664)
+    checkout, head = _github_checkout(tmp_path, monkeypatch)
+    (checkout / "autoform_cli" / "scaffold.py").chmod(0o664)
+    for template in (checkout / "autoform_cli" / "templates").rglob("*"):
+        if template.is_file():
+            template.chmod(0o775 if template.stat().st_mode & stat.S_IXUSR else 0o664)
 
     assert scaffold_module._git_checkout_clean(checkout)
     assert scaffold_module.plugin_pin() == (
         "https://github.com/owner/autoform-bot.git",
         head,
     )
-
-
-def test_an_unrelated_marketplace_checkout_is_not_trusted(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A location that is not Autoform would pin CI to somebody else's repo."""
-    checkout, _, _ = _fake_plugin_install(tmp_path, monkeypatch)
-    (checkout / "autoform_cli" / "scaffold.py").unlink()
-
-    assert scaffold_module._marketplace_checkout() is None
-    assert scaffold_module.plugin_pin() == ("", "")
 
 
 def test_a_copy_inside_an_unrelated_repository_is_not_its_provenance(
@@ -1590,17 +1533,16 @@ def test_a_copy_inside_an_unrelated_repository_is_not_its_provenance(
     installed = project / ".venv/lib/python3.12/site-packages"
     installed.mkdir(parents=True)
     monkeypatch.setattr(scaffold_module, "_here", lambda: installed)
-    monkeypatch.setattr(scaffold_module, "_PLUGIN_REGISTRY", tmp_path / "absent.json")
 
     assert scaffold_module._checkout_root(installed) is None
     assert scaffold_module.plugin_pin() == ("", "")
 
 
-def test_a_branch_in_the_marketplace_checkout_is_refused(
+def test_a_branch_named_as_the_checkout_s_head_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Whatever the provenance says, only a full sha may reach the workflows."""
-    checkout, _, _ = _fake_plugin_install(tmp_path, monkeypatch)
+    checkout, _ = _github_checkout(tmp_path, monkeypatch)
 
     def fake_git(*args: str, root: Path | None = None) -> str | None:
         if args[:2] == ("rev-parse", "--show-toplevel"):

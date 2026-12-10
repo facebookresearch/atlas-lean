@@ -101,7 +101,7 @@ from .worktrees import WorktreeError, format_removal, format_worktrees, remove_w
 
 
 class _Version(argparse.Action):
-    """Print the version only when asked, since reading a plugin checkout's commit runs git."""
+    """Print the version only when asked, since reading a checkout's commit runs git."""
 
     def __call__(
         self, parser: argparse.ArgumentParser, namespace: object, values: object, option: str | None = None
@@ -704,8 +704,7 @@ def _add_project_parser(subparsers: argparse._SubParsersAction) -> None:
         default="",
         help=(
             "Autoform Git source the generated workflows install from (default: a safe remote "
-            "locally known to contain the HEAD of this checkout, or of the marketplace checkout "
-            "an installed copy came from)"
+            "locally known to contain the HEAD of this checkout)"
         ),
     )
     project_new.add_argument(
@@ -799,10 +798,7 @@ def _project(args: argparse.Namespace) -> int:
                 for code, message in result.warnings:
                     print(_ascii_text(f"warning[{code}]: {message}"), file=sys.stderr)
                 if not result.workflows_pinned:
-                    init_command = (
-                        'uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform init '
-                        f"{_shell_quote_one_line(target)}"
-                    )
+                    init_command = f"autoform init {_shell_quote_one_line(target)}"
                     if args.autoform_source:
                         # Without the source, init would pin this checkout's origin instead.
                         init_command += f" --autoform-source {shlex.quote(args.autoform_source)}"

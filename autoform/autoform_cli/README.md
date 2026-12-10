@@ -16,13 +16,10 @@ See [Blueprint format](reference/blueprint-format.md#assertions-and-derived-stat
 This section gives the main commands' synopses and [Contracts](#contracts) the
 rest, and every invocation in both is parse-checked.
 
-Commands are written as they appear on `PATH` with this package installed; in a
-consumer project, where it is not, run each from the project root with the
-prefix `uv run --project "<AUTOFORM_PLUGIN_ROOT>"`, the root resolved from the
-loaded plugin, as [Publishing](#publishing-and-the-dashboard) shows.
+Commands are written as they appear on `PATH` with this package installed.
 
-`autoform --version` prints the installed version, followed by the plugin
-checkout's commit when it runs from one, as in `autoform 0.7.0 (745a88599469)`.
+`autoform --version` prints the installed version, followed by the commit of
+the checkout it runs from, as in `autoform 0.7.0 (745a88599469)`.
 
 ### init
 
@@ -73,9 +70,9 @@ Exit 1: no checkout, bad manifest, or a refusal.
 Publishing a project runs four steps in order:
 
 ```bash
-uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform check blueprint --lean-root .
-uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform-visualize blueprint
-uv run --project "<AUTOFORM_PLUGIN_ROOT>" autoform render blueprint \
+autoform check blueprint --lean-root .
+autoform-visualize blueprint
+autoform render blueprint \
   --output site-src --lean-root . --require-declarations
 uv run --with mkdocs --with mkdocs-material --with mkdocs-literate-nav \
   --with pymdown-extensions mkdocs build --strict

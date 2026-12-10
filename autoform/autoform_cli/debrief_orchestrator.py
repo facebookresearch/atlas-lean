@@ -118,7 +118,7 @@ def form(skill: str) -> str:
 
 
 def autoform_version() -> str:
-    """The installed version, plus the plugin checkout's commit when it is one."""
+    """The installed version, plus the commit of the checkout it runs from, when there is one."""
     try:
         version = importlib.metadata.version("autoform")
     except importlib.metadata.PackageNotFoundError:

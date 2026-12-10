@@ -33,7 +33,8 @@ autoform = "autoform_cli.__main__:main"
 autoform-visualize = "autoform_cli.ui.visualize:main"
 
 [project.optional-dependencies]
-# Kept as an empty compatibility extra for existing plugin launch commands.
+# Empty, and used by nothing since the plugin launch commands went; kept only so uv.lock
+# (whose provides-extras lists it) stays in step. Drop it with the next lock refresh.
 repl = []
 browser = [
     "playwright==1.62.0",

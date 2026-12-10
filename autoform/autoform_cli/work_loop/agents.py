@@ -220,7 +220,7 @@ _CHECK_SETTINGS = ("GH_CONFIG_DIR", "GIT_TERMINAL_PROMPT", "GIT_CONFIG_GLOBAL", 
 # operator whose agent needs more (a cloud deployment's credentials, say) names it with --agent-env.
 _AGENT_VARIABLES = _CHECK_VARIABLES | {
     "SHELL", "COLORTERM", "NODE_EXTRA_CA_CERTS", "NODE_OPTIONS", "NODE_PATH", "NPM_CONFIG_REGISTRY",
-    "AUTOFORM_PLUGIN_ROOT", "CLAUDE_CODE_MAX_RETRIES",
+    "CLAUDE_CODE_MAX_RETRIES",
 }
 
 
