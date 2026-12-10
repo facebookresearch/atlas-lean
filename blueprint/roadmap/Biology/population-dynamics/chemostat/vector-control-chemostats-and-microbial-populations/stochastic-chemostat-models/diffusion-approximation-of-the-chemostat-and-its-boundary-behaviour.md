@@ -23,7 +23,10 @@ The diffusion is obtained from the jump generator by a second-order Taylor expan
 
 ## Depends on
 
-- [Five-mechanism pure jump chemostat and its fluid limit](five-mechanism-pure-jump-chemostat-and-its-fluid-limit.md)
+- [Pure jump chemostat: non-explosion and moments](pure-jump-chemostat-non-explosion-and-moments.md)
+- [Pure jump chemostat: jump SDE representation](pure-jump-chemostat-jump-sde-representation.md)
+- [Pure jump chemostat drift equals chemostat field](pure-jump-chemostat-drift-equals-chemostat-field.md)
+- [Fluid limit of the pure jump chemostat](fluid-limit-of-the-pure-jump-chemostat.md)
 
 ## Proof depends on
 
