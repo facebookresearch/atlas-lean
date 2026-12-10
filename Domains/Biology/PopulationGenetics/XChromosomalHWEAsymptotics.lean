@@ -43,8 +43,9 @@ for positive genotype probabilities `π` and `0 < pY < 1`. Then:
   `σ_f² = femaleVar π lam` and `σ_m² = sexVar π pY lam` (Proposition 1);
 * if `Δ > 0`, the plug-in distance `Δ̂`, centred and scaled by `√N`, converges to a centred
   normal variable with variance `τ² = distVar π pY lam` (Proposition 2);
-* the test that rejects `Δ ≥ ε` when `Δ̂ + z_{1-α} τ̂ / √N < ε` (`Rejects`) has asymptotic level
-  `α`: its rejection probability tends to `α` at `Δ = ε` and to `0` at `Δ > ε`;
+* for a margin `ε > 0`, the test that rejects `Δ ≥ ε` when `Δ̂ + z_{1-α} τ̂ / √N < ε`
+  (`Rejects`) has asymptotic level `α`: its rejection probability tends to `α` at `Δ = ε` and
+  to `0` at `Δ > ε`;
 * at `0 < Δ < ε` the rejection probability tends to `1`, and at every `Δ > 0` it differs from
   `Φ(√N (ε - Δ) / τ - z_{1-α})` by a quantity tending to `0`, with `Φ` the standard normal
   distribution function.
@@ -1212,9 +1213,10 @@ to a pair of independent centred normal variables with variances `σ_f² = femal
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods,
-Proposition 1 and Eqs. (12)–(14), with `σ_m²` as in `sexVar`; the proof is derived here, from the
-central limit theorems of the two samples and the delta method (the source gives its proof in its
-S1 Appendix). -/
+Proposition 1 and Eqs. (12)–(14), with `σ_m²` as in `sexVar` (the source prints the factor
+`(1 + π₂/2)²` where the delta method gives `p₁²` in Eq. (14)); the proof is derived here, from
+the central limit theorems of the two samples and the delta method (the source gives its proof
+in its S1 Appendix). -/
 theorem tendstoInDistribution_diseqHat (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1) {pY : I}
     (hY₀ : 0 < (pY : ℝ)) (hY₁ : (pY : ℝ) < 1) {lam : ℝ} (hl₀ : 0 < lam) (hl₁ : lam < 1)
     {n₁ n₂ : ℕ → ℕ} (hN : Tendsto (fun k => n₁ k + n₂ k) atTop atTop)
@@ -1326,10 +1328,11 @@ theorem eventually_rejects_le (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1) {pY
   · exact (tendsto_rejects_of_eq_margin hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam hε hz h.symm).eventually
       (ge_mem_nhds (by linarith))
 
-/-- **The X-chromosomal test is consistent.** Let the female genotype probabilities `π` be positive
-with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
-`N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `0 < Δ < ε`, then for every `z`, under the
-sampling laws the probability that the test `Rejects ε z` rejects tends to `1`.
+/-- **The X-chromosomal test is consistent at alternatives with `0 < Δ < ε`.** Let the female
+genotype probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes
+`n₁ k` and `n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `0 < Δ < ε`,
+then for every `z`, under the sampling laws the probability that the test `Rejects ε z` rejects
+tends to `1`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, "Planning a
