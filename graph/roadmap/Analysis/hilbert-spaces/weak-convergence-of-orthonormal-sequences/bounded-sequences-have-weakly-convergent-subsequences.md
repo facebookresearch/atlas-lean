@@ -10,7 +10,7 @@ Let $H$ be a separable complex Hilbert space, with inner product $\langle \cdot,
 
 ## Proof depends on
 
-- [A separable Hilbert space admits a countable Hilbert basis](../separable-hilbert-spaces/exists-countable-hilbert-basis.md): a diagonal argument makes every coefficient converge.
+- [A separable Hilbert space admits a countable Hilbert basis](../separable-hilbert-spaces/exists-countable-hilbert-basis.md): supplies countably many coordinates, along which a diagonal argument extracts the subsequence.
 - [Characterizations of a maximal orthonormal family](../separable-hilbert-spaces/characterizations-of-a-maximal-orthonormal-family.md): with the bound on $\|\psi_n\|$, convergence of the coefficients makes the subsequence a weak Cauchy sequence.
 - [Weak Cauchy sequences in a separable Hilbert space converge weakly](weak-cauchy-sequences-converge-weakly.md)
 

@@ -10,5 +10,3 @@
 - [Weak Cauchy sequences in a separable Hilbert space are bounded](weak-cauchy-sequences-are-bounded.md)
 - [Weak Cauchy sequences in a separable Hilbert space converge weakly](weak-cauchy-sequences-converge-weakly.md)
 - [Bounded sequences in a separable Hilbert space have weakly convergent subsequences](bounded-sequences-have-weakly-convergent-subsequences.md)
-- [Strong and weak limits of sequences of bounded operators](strong-and-weak-limits-of-bounded-operators.md)
-- [Limits of products of convergent sequences of bounded operators](limits-of-products-of-bounded-operators.md)

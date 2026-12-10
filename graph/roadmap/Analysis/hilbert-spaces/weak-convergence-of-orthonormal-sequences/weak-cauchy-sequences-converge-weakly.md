@@ -13,7 +13,7 @@ Let $H$ be a separable complex Hilbert space, with inner product $\langle \cdot,
 - [A separable Hilbert space admits a countable Hilbert basis](../separable-hilbert-spaces/exists-countable-hilbert-basis.md)
 - [Characterizations of a maximal orthonormal family](../separable-hilbert-spaces/characterizations-of-a-maximal-orthonormal-family.md): expansion of a vector in an orthonormal basis.
 - [Weak Cauchy sequences in a separable Hilbert space are bounded](weak-cauchy-sequences-are-bounded.md)
-- [Bessel's inequality](../separable-hilbert-spaces/bessel-inequality.md): the limiting coefficients are square-summable.
+- [Bessel's inequality](../separable-hilbert-spaces/bessel-inequality.md): applied to each finite set of basis vectors before passing to the limits of the coefficients, it bounds the finite partial sums of their squares.
 
 ## Sources
 

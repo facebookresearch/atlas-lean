@@ -18,10 +18,12 @@ are well defined: they converge, in $\mathbb{R}$ and in $H$ respectively, to a v
 
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Orthonormal family](orthonormal-family.md)
+- [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): the closed linear span $V$.
 
 ## Proof depends on
 
-- [Bessel's inequality](bessel-inequality.md): only countably many coefficients are nonzero, and their squares are summable.
+- [Bessel's inequality](bessel-inequality.md): applied to the restriction of the family to each finite set of indices, it bounds every finite partial sum of $\sum_j |\langle \varphi_j, \psi \rangle|^2$ by $\|\psi\|^2$.
+- [Fourier coefficients along an orthonormal family tend to $0$](../weak-convergence-of-orthonormal-sequences/tendsto-inner-cofinite-zero.md): for each $\varepsilon > 0$ only finitely many coefficients have absolute value at least $\varepsilon$.
 - [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md): continuity of the inner product.
 
 ## Sources

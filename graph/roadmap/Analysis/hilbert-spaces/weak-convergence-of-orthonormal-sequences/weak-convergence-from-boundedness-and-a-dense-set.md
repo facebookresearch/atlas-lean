@@ -9,10 +9,12 @@ Let $H$ be a complex Hilbert space, with inner product $\langle \cdot, \cdot \ra
 
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Weak convergence in a Hilbert space](weak-convergence-in-a-hilbert-space.md)
+- [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): a dense subset of $H$ is one whose closure is $H$.
 
 ## Proof depends on
 
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](../../operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md): a weakly convergent sequence is bounded.
+- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md): the functional $y \mapsto \langle x_n, y \rangle$ has operator norm $\|x_n\|$.
 - [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources

@@ -10,7 +10,8 @@ Let $H$ be a separable complex Hilbert space, with inner product $\langle \cdot,
 ## Proof depends on
 
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](../../operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md): applied to the functionals $\varphi \mapsto \langle \psi_n, \varphi \rangle$.
-- [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md): the functional $\langle \psi_n, \cdot \rangle$ has norm $\|\psi_n\|$.
+- [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md): boundedness of each inner-product functional.
+- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md): the functional $\varphi \mapsto \langle \psi_n, \varphi \rangle$ has operator norm $\|\psi_n\|$.
 
 ## Sources
 

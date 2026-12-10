@@ -12,6 +12,11 @@ or equivalently, taking complex conjugates, $\langle \psi_n, \varphi \rangle \to
 
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 
+## Related topics
+
+- [Weak topology and weak convergence](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/README.md): testing by continuous linear functionals.
+- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md): represents those functionals by inner products.
+
 ## Sources
 
 - J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, [Chapter 8 (author-hosted)](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf), §8.6, p. 204 (definition of weak convergence, in the form $\langle x_n, y \rangle \to \langle x, y \rangle$); complex inner products linear in the second argument are fixed in Definition 6.1, p. 125.
