@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/Bialgebra/BaseChange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df9e53c9eee980376ce1370c7a38919c4357aff27399f2624330dfe512a7eab9", "rationale": "Use typed inner and outer tensor induction for coefficient naturality of bialgebra tower cancellation, preserving native tensor-tower maps, semiring hypotheses and independent universes."}
+  ]
+}

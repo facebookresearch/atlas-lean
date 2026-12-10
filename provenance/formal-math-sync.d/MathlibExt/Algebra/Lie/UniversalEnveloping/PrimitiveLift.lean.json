@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Lie/UniversalEnveloping/PrimitiveLift.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b7d23cbc493f92b98dfaf6e0bddbb131340aff9ce1c58ff3b2ec7f324b8d14d", "rationale": "Specialize the canonical primitive-lift equivalence inverse law before simplifying the enveloping counit/unit identity. All primitive-valued maps, rings, independent universes and clients are retained."}
+  ]
+}
