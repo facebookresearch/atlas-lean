@@ -4,7 +4,7 @@ Let $F$ be a field and $E$ a field containing $F$ as a subfield, an *extension* 
 
 ## Remarks
 
-The credited Mathlib declaration is the dimension of a module over a ring as a cardinal number; for $E$ over $F$ it is $[E : F]$. Its natural-number version `Module.finrank` is $0$ when the dimension is infinite.
+The credited Mathlib declaration is the dimension of a module over a ring as a cardinal number; for $E$ over $F$ it is $[E : F]$. For the natural-number convention in infinite dimension, see [Module.finrank_of_infinite_dimensional](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FiniteDimensional/Defs.lean#L173 "Module.finrank_of_infinite_dimensional").
 
 ## Sources
 
