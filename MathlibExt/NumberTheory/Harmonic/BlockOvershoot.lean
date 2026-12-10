@@ -487,7 +487,9 @@ private theorem overshoot_le {n m : ℕ} (h : 1 ≤ harmonicBlock n m) :
 /--
 Resolved true: Lim and Steinerberger (Theorem 1) proved that for every `c > 0` there are infinitely
 many `(m, n)` with `1 ≤ ∑_{ℓ = n}^{m} 1/ℓ ≤ 1 + c/n²`, hence `ε(n) ≤ c/n²` for those `n`.
-erdosproblems.com/314 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
+erdosproblems.com/314 lists the problem as proved.
+
+Source: T. F. Bloom, Erdős Problems, Problem
 #314, https://www.erdosproblems.com/314 (status PROVED (LEAN)); P. Erdős and R. L. Graham, Old and
 new problems and results in combinatorial number theory (1980), p. 41; resolution: J. Lim and S.
 Steinerberger, On differences of two harmonic numbers, arXiv:2405.11354 (2024), Theorem 1: for any c
