@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/HamiltonianPathUndirectedWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "837b01dac46d52494e8516ed1c13f55fe066f33070ce31753c5aaf831391d609", "rationale": "Bound the index of path[j] in HamiltonianPathUndirectedFeasible by the term Nat.lt_of_succ_lt h instead of by omega, so that no public constant of the module names a private auxiliary proof.", "upstream_commit": "e55a011755a4dde16470fe165b3ed449ee80b300", "upstream_sha256": "8ac6ef9bd5ce07d1ef669413f5f1e92bdc5ff48729e51f36301a94fe82faed86"}
+  ]
+}
