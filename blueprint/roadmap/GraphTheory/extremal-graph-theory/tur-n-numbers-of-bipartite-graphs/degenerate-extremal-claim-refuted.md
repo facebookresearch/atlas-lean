@@ -8,7 +8,7 @@ graph on $n$ vertices containing no copy of $H$) is $O(n^{2 - 1/r})$ as $n \to \
 
 Erdős Problem #146 attributes the conjecture to Erdős and Simonovits ("Conjectured by Erdős and Simonovits") and, in its version last edited on 31 August 2026, records: "This was disproved by an internal model at OpenAI, which constructed a connected bipartite $2$-degenerate $H$ such that $\mathrm{ex}(n;H)\gg n^{3/2+c}$ for some constant $c>0$." The construction is claimed in OpenAI's "Ten Advances in Mathematics and Theoretical Computer Science", Chapter 10, Theorem 1.2, p. 237 (version of 6 August 2026; a preprint), which attributes the conjecture to Erdős ("a conjecture of Erdős on extremal numbers of $r$-degenerate graphs", Chapter 10, p. 236).
 
-The formal proof is adapted from OpenAI's formal development of the chapter. This library's maintainers checked the formal proof independently on 10 December 2026: its statement matches the challenge's exactly (compared constant by constant), it uses only the three standard axioms, a kernel replay of every module in its closure accepted it, and so did a second independent kernel (nanoda).
+The formal proof is adapted from OpenAI's formal development of the chapter. This library's maintainers checked the formal proof independently on 10 December 2026: the proved theorem states exactly the library's formal statement of the negation above (compared constant by constant, up to the names of bound variables), it uses only the three standard axioms, a kernel replay of every module in its closure accepted it, and so did a second independent kernel (nanoda).
 
 ## Sources
 
