@@ -6,7 +6,7 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Frames in Hilbert spaces](frames-in-hilbert-spaces/README.md)
 - [Hilbert projection theorem](hilbert-projection-theorem/README.md)
 - [Kirszbraun theorem](kirszbraun-theorem/README.md)
-- [Minimisation and mean ergodic limits in Hilbert space](weak-lower-semicontinuity-and-minimization/README.md)
+- [Weak lower semicontinuity and minimisation in Hilbert space](weak-lower-semicontinuity-and-minimization/README.md)
 - [Opial property](opial-property/README.md)
 - [Positive-definite kernels](positive-definite-kernels/README.md)
 - [Orthogonal systems and general orthogonal series](orthogonal-systems-and-general-orthogonal-series/README.md)
