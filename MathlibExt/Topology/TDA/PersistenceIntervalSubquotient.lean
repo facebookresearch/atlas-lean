@@ -95,7 +95,9 @@ $V_s$ of structure maps from indices at most $s$. The structure map $\rho_{ts}:V
 $V^+_{Is}$ onto $V^+_{It}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p. 3.
+modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
+3, under the paper’s standing countable-density and image and kernel chain conditions. The
+version using only the incoming-image condition at the source index is proved here.
 -/
 theorem map_plus
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
@@ -111,7 +113,9 @@ $V_s$ of structure maps from indices at most $s$. The structure map $\rho_{ts}:V
 $V^-_{Is}$ onto $V^-_{It}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p. 3.
+modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
+3, under the paper’s standing countable-density and image and kernel chain conditions. The
+version using only the incoming-image condition at the source index is proved here.
 -/
 theorem map_minus
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
@@ -186,7 +190,9 @@ $V_s$ of structure maps from indices at most $s$. The structure map induces a li
 $V^+_{Is}/V^-_{Is}\cong V^+_{It}/V^-_{It}$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p. 3.
+modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
+3, under the paper’s standing countable-density and image and kernel chain conditions. The
+version using only the incoming-image condition at the source index is proved here.
 -/
 def gradedEquiv
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF) :
@@ -202,8 +208,10 @@ $\rho_{ts}(a)=b$, then the isomorphism of interval subquotients sends the class 
 class of $b$.
 
 Source: W. Crawley-Boevey, [*Decomposition of pointwise finite-dimensional persistence
-modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p. 3
-(induced map). -/
+modules*](https://arxiv.org/pdf/1210.0819v3), J. Algebra Appl. 14 (2015), §3, Lemma 3.1, p.
+3, under the paper’s standing countable-density and image and kernel chain conditions. The
+version using only the incoming-image condition at the source index is proved here.
+-/
 theorem gradedEquiv_mk
     (hw : (range fun r : Iic s.val ↦ LinearMap.range (V.map (homOfLE r.2)).hom).IsWF)
     (a : plus V l u s) (b : plus V l u t) (h : (V.map (homOfLE hst)).hom a = (b : V.obj t.val)) :
