@@ -20,8 +20,9 @@ open Cslib.Decidability (unaryLang)
 recognizes exactly the words of length $2^k$ for $k\ge 0$. In particular length one is
 included and the empty word is not.
 
-Source: J. Erickson, *Models of Computation* (2018), Lecture 3, §3.8.2, Lemma 3.8, p. 15.
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf> -/
+Source: J. Erickson, [*Models of
+Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
+December 28, 2018 edition, Lecture 3, §3.8.2, Lemma 3.8, p. 15. -/
 theorem not_isRegular_unaryPowersOfTwo :
     ¬ (unaryLang {m | ∃ k : ℕ, m = 2 ^ k}).IsRegular := by
   apply not_isRegular_of_fixed_pump
