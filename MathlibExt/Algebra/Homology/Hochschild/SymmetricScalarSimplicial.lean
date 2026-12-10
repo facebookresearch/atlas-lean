@@ -88,9 +88,9 @@ theorem scalarBarMapComponent_face (a : A) (n : ℕ) (i : Fin (n + 2)) :
     scalarBarMapComponent k A M a (n + 1) ≫ (coefficientBar k A M).δ i =
       (coefficientBar k A M).δ i ≫ scalarBarMapComponent k A M a n := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have h : ModuleCat.ofHom (scalarTensorMap k A M a (n + 1)) ≫
       ModuleCat.Algebra.Hochschild.face k A M n i =
     ModuleCat.Algebra.Hochschild.face k A M n i ≫
@@ -116,9 +116,9 @@ theorem scalarBarMapComponent_degeneracy (a : A) (n : ℕ) (i : Fin (n + 1)) :
     scalarBarMapComponent k A M a n ≫ (coefficientBar k A M).σ i =
       (coefficientBar k A M).σ i ≫ scalarBarMapComponent k A M a (n + 1) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   have h : ModuleCat.ofHom (scalarTensorMap k A M a n) ≫
       ModuleCat.Algebra.Hochschild.degeneracy k A M n i =
     ModuleCat.Algebra.Hochschild.degeneracy k A M n i ≫

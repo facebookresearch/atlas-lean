@@ -81,4 +81,18 @@ theorem oppositeOfCommutingAction_smulComm {R : Type z}
   change r • (MulOpposite.unop a • m) = MulOpposite.unop a • (r • m)
   exact smul_comm r (MulOpposite.unop a) m
 
+/-- Let `A` be a semiring, `M` an `A`-semimodule with commuting scalar operators, and `R` a type
+acting on `A` and `M` with `IsScalarTower R A M`. The constructed opposite action satisfies
+`IsScalarTower R Aᵐᵒᵖ M`: `(r • a_op) • m = r • (a_op • m)`.
+The scalar, semiring and module carrier universes are independent. -/
+theorem oppositeOfCommutingAction_scalarTower {R : Type z}
+    [SMul R A] [SMul R M] [IsScalarTower R A M] :
+    letI := oppositeOfCommutingAction A M
+    IsScalarTower R Aᵐᵒᵖ M := by
+  letI := oppositeOfCommutingAction A M
+  constructor
+  intro r a m
+  change (r • MulOpposite.unop a) • m = r • (MulOpposite.unop a • m)
+  exact smul_assoc r (MulOpposite.unop a) m
+
 end Module

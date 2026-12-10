@@ -194,9 +194,9 @@ theorem coefficientFormHomologyMap_signed_class
       (polynomialAntisymmetricExteriorClass k σ M n x) =
         freeExteriorFormProjection k σ M n x := by
   letI := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let C : ChainComplex (ModuleCat.{max u v w} k) ℕ := symmetricCoefficientComplex k σ M
   let H : ChainComplex (ModuleCat.{max u v w} k) ℕ := Symmetric.chainComplex k A M
   let D : ChainComplex (ModuleCat.{max u v w} k) ℕ :=

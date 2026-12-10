@@ -189,13 +189,13 @@ define a Hochschild chain map C_*(A,M) → C_*(B,N). -/
 def originalAlgebraCoefficientChainMap (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) : chainComplex k A M ⟶ chainComplex k B N := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   letI := Module.oppositeOfCommutingAction B N
-  letI := Module.oppositeOfCommutingAction_actionsComm B N
+  letI := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   letI := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   exact ModuleCat.Algebra.Hochschild.mapInSameUniverse g.toNonUnitalAlgHom f hf
     (by intro a m; exact hf a m)
 
@@ -214,13 +214,13 @@ theorem originalAlgebraCoefficientChainMap_f
     ((originalAlgebraCoefficientChainMap k g f hf).f n).hom =
       ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n := by
   let _ := Module.oppositeOfCommutingAction A M
-  let _ := Module.oppositeOfCommutingAction_actionsComm A M
+  let _ := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let _ := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let _ := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let _ := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let _ := Module.oppositeOfCommutingAction B N
-  let _ := Module.oppositeOfCommutingAction_actionsComm B N
+  let _ := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let _ := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let _ := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let _ := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   have hleft : ∀ a m, f (a • m) = g.toNonUnitalAlgHom a • f m := by
     intro a m
     exact hf a m

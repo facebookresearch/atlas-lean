@@ -51,9 +51,9 @@ coefficient action defines a ring homomorphism A → End(C(A,M)) in the category
 complexes. A scalar a acts in degree n by a·(m ⊗ w) = (a·m) ⊗ w. -/
 def scalarChainEndRingHom : A →+* End (chainComplex k A M) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.coefficientEndRingHom
     (Algebra.lsmul k k M).toRingHom
     (fun a b m => by
@@ -78,9 +78,9 @@ theorem scalarChainMap_f_tprod (a : A) (n : ℕ) (m : M) (t : Fin n → A) :
     ((scalarChainMap k A M a).f n).hom (m ⊗ₜ[k] PiTensorProduct.tprod k t) =
       (a • m) ⊗ₜ[k] PiTensorProduct.tprod k t := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.coefficientEndRingHom_f_tprod
     (Algebra.lsmul k k M).toRingHom
     (fun c b m => by
