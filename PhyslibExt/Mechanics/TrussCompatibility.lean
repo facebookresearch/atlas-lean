@@ -1080,6 +1080,17 @@ lemma supported_unitLoadResponse_sum_smul {J M F ι : Type*}
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul, smul_eq_mul]
 
+/-- Convex average bounds: for a nonempty finset `s`, coefficients `w` that are nonnegative on `s`
+and sum to one over `s`, and any real family `x`, the weighted sum `∑ i ∈ s, w i * x i` lies between
+`s.inf' hs x` and `s.sup' hs x`. This is the center-mass order bound with unit total weight. -/
+private lemma inf'_le_sum_mul_le_sup' {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
+    (w x : ι → ℝ) (hw₀ : ∀ i ∈ s, 0 ≤ w i) (hw₁ : ∑ i ∈ s, w i = 1) :
+    s.inf' hs x ≤ ∑ i ∈ s, w i * x i ∧ ∑ i ∈ s, w i * x i ≤ s.sup' hs x := by
+  have hpos : 0 < ∑ i ∈ s, w i := by rw [hw₁]; exact one_pos
+  have hcm : s.centerMass w x = ∑ i ∈ s, w i * x i := Finset.centerMass_eq_of_sum_1 s x hw₁
+  rw [← hcm]
+  exact ⟨Finset.inf_le_centerMass hw₀ hpos, Finset.centerMass_le_sup hw₀ hpos⟩
+
 /-- Lower hull bound: for a nonempty scenario table with nonnegative coefficients summing to one,
 the minimum vertex response is at most the response of the combined load, all at the one fixed
 output and supported stiffness. The stiffness, supports and output do not change between scenarios;
@@ -1097,13 +1108,8 @@ lemma supported_inf'_le_unitLoadResponse_sum_smul
     s.inf' hs (fun i => unitLoadResponse r a b S k aout (f i))
       ≤ unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i) := by
   rw [supported_unitLoadResponse_sum_smul]
-  calc s.inf' hs (fun i => unitLoadResponse r a b S k aout (f i))
-      = ∑ i ∈ s, w i * s.inf' hs (fun i => unitLoadResponse r a b S k aout (f i)) := by
-        rw [← Finset.sum_mul, hw₁, one_mul]
-    _ ≤ ∑ i ∈ s, w i * unitLoadResponse r a b S k aout (f i) := by
-        apply Finset.sum_le_sum
-        intro i hi
-        exact mul_le_mul_of_nonneg_left (Finset.inf'_le _ hi) (hw₀ i hi)
+  exact (inf'_le_sum_mul_le_sup' s hs w
+    (fun i => unitLoadResponse r a b S k aout (f i)) hw₀ hw₁).1
 
 /-- Upper hull bound: for a nonempty scenario table with nonnegative coefficients summing to one,
 the response of the combined load is at most the maximum vertex response, all at the one fixed
@@ -1122,14 +1128,8 @@ lemma supported_unitLoadResponse_sum_smul_le_sup'
     unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i)
       ≤ s.sup' hs (fun i => unitLoadResponse r a b S k aout (f i)) := by
   rw [supported_unitLoadResponse_sum_smul]
-  calc ∑ i ∈ s, w i * unitLoadResponse r a b S k aout (f i)
-      ≤ ∑ i ∈ s, w i * s.sup' hs (fun i => unitLoadResponse r a b S k aout (f i)) := by
-        apply Finset.sum_le_sum
-        intro i hi
-        exact mul_le_mul_of_nonneg_left
-          (Finset.le_sup' (fun i => unitLoadResponse r a b S k aout (f i)) hi) (hw₀ i hi)
-    _ = s.sup' hs (fun i => unitLoadResponse r a b S k aout (f i)) := by
-        rw [← Finset.sum_mul, hw₁, one_mul]
+  exact (inf'_le_sum_mul_le_sup' s hs w
+    (fun i => unitLoadResponse r a b S k aout (f i)) hw₀ hw₁).2
 
 /-- Finite load hull for the retained response: every convex combination of the vertex loads of a
 nonempty finite table (nonnegative coefficients summing to one) has its fixed-output response
@@ -1200,18 +1200,22 @@ theorem supported_unitLoadResponse_convexCombination_output_bounds
       ∧ aout ⬝ᵥ u₀ ≤ s.sup' hs (fun i => aout ⬝ᵥ (u i)) := by
   have hveq : ∀ i ∈ s, unitLoadResponse r a b S k aout (f i) = aout ⬝ᵥ (u i) :=
     fun i hi => supported_unitLoadResponse_eq r a b S k hPD aout (hu i hi)
-  have h0eq : unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i) = aout ⬝ᵥ u₀ :=
-    supported_unitLoadResponse_eq r a b S k hPD aout hu₀
-  have hmain :=
-    supported_unitLoadResponse_convexCombination_bounds r a b S k aout s hs w f hw₀ hw₁
-  have hinf : s.inf' hs (fun i => unitLoadResponse r a b S k aout (f i))
-      = s.inf' hs (fun i => aout ⬝ᵥ (u i)) :=
-    Finset.inf'_congr hs rfl hveq
-  have hsup : s.sup' hs (fun i => unitLoadResponse r a b S k aout (f i))
-      = s.sup' hs (fun i => aout ⬝ᵥ (u i)) :=
-    Finset.sup'_congr hs rfl hveq
-  rw [h0eq, hinf, hsup] at hmain
-  exact hmain
+  rw [← supported_unitLoadResponse_eq r a b S k hPD aout hu₀, ← Finset.inf'_congr hs rfl hveq,
+    ← Finset.sup'_congr hs rfl hveq]
+  exact supported_unitLoadResponse_convexCombination_bounds r a b S k aout s hs w f hw₀ hw₁
+
+/-- Absolute value from hull bounds: for a nonempty finset `s`, a real family `x` and a real `y`
+with `s.inf' hs x ≤ y ≤ s.sup' hs x`, the absolute value `|y|` is at most the maximum absolute
+value `s.sup' hs (fun i => |x i|)`. -/
+private lemma abs_le_sup'_abs_of_inf'_le_of_le_sup' {ι : Type*} (s : Finset ι)
+    (hs : s.Nonempty) (x : ι → ℝ) {y : ℝ}
+    (h : s.inf' hs x ≤ y ∧ y ≤ s.sup' hs x) :
+    |y| ≤ s.sup' hs (fun i => |x i|) := by
+  obtain ⟨i, hi, hinf⟩ := Finset.exists_mem_eq_inf' hs x
+  obtain ⟨j, hj, hsup⟩ := Finset.exists_mem_eq_sup' hs x
+  calc |y| ≤ max |x i| |x j| := abs_le_max_abs_abs (hinf ▸ h.1) (hsup ▸ h.2)
+    _ ≤ s.sup' hs (fun i => |x i|) :=
+        max_le (Finset.le_sup' (fun i => |x i|) hi) (Finset.le_sup' (fun i => |x i|) hj)
 
 /-- Absolute load hull for the retained response: for a nonempty scenario table with nonnegative
 coefficients summing to one, the absolute response of the combined load is at most the maximum
@@ -1232,24 +1236,9 @@ theorem supported_abs_unitLoadResponse_sum_smul_le_sup'_abs
     (hw₁ : ∑ i ∈ s, w i = 1) :
     |unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i)|
       ≤ s.sup' hs (fun i => |unitLoadResponse r a b S k aout (f i)|) := by
-  obtain ⟨hLo, hHi⟩ := supported_unitLoadResponse_convexCombination_bounds r a b S k aout s hs w f hw₀ hw₁
-  rw [abs_le]
-  constructor
-  · calc -s.sup' hs (fun i => |unitLoadResponse r a b S k aout (f i)|)
-        ≤ s.inf' hs (fun i => unitLoadResponse r a b S k aout (f i)) := by
-          refine Finset.le_inf' hs _ fun i hi => ?_
-          calc -s.sup' hs (fun i => |unitLoadResponse r a b S k aout (f i)|)
-              ≤ -|unitLoadResponse r a b S k aout (f i)| := by
-                apply neg_le_neg
-                exact Finset.le_sup' (fun i => |unitLoadResponse r a b S k aout (f i)|) hi
-            _ ≤ unitLoadResponse r a b S k aout (f i) := neg_abs_le _
-      _ ≤ unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i) := hLo
-  · calc unitLoadResponse r a b S k aout (∑ i ∈ s, w i • f i)
-        ≤ s.sup' hs (fun i => unitLoadResponse r a b S k aout (f i)) := hHi
-      _ ≤ s.sup' hs (fun i => |unitLoadResponse r a b S k aout (f i)|) := by
-          apply Finset.sup'_mono_fun
-          intro i _
-          exact le_abs_self _
+  exact abs_le_sup'_abs_of_inf'_le_of_le_sup' s hs
+    (fun i => unitLoadResponse r a b S k aout (f i))
+    (supported_unitLoadResponse_convexCombination_bounds r a b S k aout s hs w f hw₀ hw₁)
 
 /-- Absolute hull bound in fixed-output form: for positive-definite
 supported stiffness, vertex solutions `K *ᵥ (u i) = f i` on the
@@ -1279,19 +1268,9 @@ theorem supported_abs_convexCombination_output_le_sup'_abs
         * (axialCompatibility r a b * S)) *ᵥ u₀
       = ∑ i ∈ s, w i • f i) :
     |aout ⬝ᵥ u₀| ≤ s.sup' hs (fun i => |aout ⬝ᵥ (u i)|) := by
-  have hmain :=
-    supported_abs_unitLoadResponse_sum_smul_le_sup'_abs r a b S k aout s hs w f
-      hw₀ hw₁
-  have hpt : ∀ i ∈ s, unitLoadResponse r a b S k aout (f i) = aout ⬝ᵥ (u i) :=
-    fun i hi => supported_unitLoadResponse_eq r a b S k hPD aout (hu i hi)
-  have hsup :
-      s.sup' hs (fun i => |unitLoadResponse r a b S k aout (f i)|) =
-        s.sup' hs (fun i => |aout ⬝ᵥ (u i)|) :=
-    Finset.sup'_congr hs rfl (fun i hi => by
-      show |unitLoadResponse r a b S k aout (f i)| = |aout ⬝ᵥ (u i)|
-      rw [hpt i hi])
-  rw [supported_unitLoadResponse_eq r a b S k hPD aout hu₀, hsup] at hmain
-  exact hmain
+  exact abs_le_sup'_abs_of_inf'_le_of_le_sup' s hs (fun i => aout ⬝ᵥ (u i))
+    (supported_unitLoadResponse_convexCombination_output_bounds r a b S k hPD aout s hs w f u u₀
+      hw₀ hw₁ hu hu₀)
 
 /-! ## K. Reduced determinate statics -/
 
