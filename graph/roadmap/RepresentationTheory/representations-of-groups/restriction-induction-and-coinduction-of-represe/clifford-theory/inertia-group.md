@@ -17,4 +17,4 @@ None.
 
 ## Sources
 
-- Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), arXiv:1504.07319v3, §3, Lemma 3.1 and following paragraph, p. 4.
+- Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), [Communications in Algebra 45 (2017), 943–953](https://doi.org/10.1080/00927872.2016.1172604), author’s version arXiv:1504.07319v3, §3, Lemma 3.1 and following paragraph, p. 4.

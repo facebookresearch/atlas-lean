@@ -7,12 +7,13 @@ Let $k$ be an algebraically closed field, $p$ a prime, and $P$ a finite $p$-grou
 - [A finite group is a p-group exactly when its order is a power of p](../../../../GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
-- [Coinduced (induced) representation](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
+- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-scalars.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
+- [The one-dimensional representation of a character](../../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 
 ## Proof depends on
 
-- [An irreducible module is induced from the stabilizer of a homogeneous component](clifford-induction-from-a-component.md)
+- [Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md)
 - [Simple finite-dimensional representations of commutative monoids are one-dimensional](../../../finite-group-representations/representations-of-finite-abelian-groups/finrank-eq-one-of-is-mul-commutative.md)
 - [A nontrivial finite p-group has nontrivial center](../../../../GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/a-nontrivial-finite-p-group-has-nontrivial-center.md)
 

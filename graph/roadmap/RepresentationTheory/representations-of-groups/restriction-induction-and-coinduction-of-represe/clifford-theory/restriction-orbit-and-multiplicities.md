@@ -10,12 +10,16 @@ Let $N\trianglelefteq G$ with $G$ finite, let $k$ be any field, and let $U$ be a
 - [Homogeneous component of a simple module type](homogeneous-component.md)
 - [Conjugate representation on a conjugate subgroup](conjugate-representation.md)
 - [Transitive action](../../../../GroupTheory/permutation-groups/group-actions/transitive-action.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
 - [A translate realizes the conjugate normal-subgroup module](translate-realizes-conjugate-module.md)
 - [Clifford’s theorem on semisimplicity of restriction](semisimple-restriction-to-a-normal-subgroup.md)
-- [Homogeneous component of a simple module type](homogeneous-component.md)
+
+## Expansion
+
+Proof input to attach: the characterization of each homogeneous summand as the largest submodule that is a direct sum of copies of its simple type (Webb, Corollary 1.2.7, p. 10; proof of Theorem 5.3.2, pp. 79–80).
 
 ## Sources
 

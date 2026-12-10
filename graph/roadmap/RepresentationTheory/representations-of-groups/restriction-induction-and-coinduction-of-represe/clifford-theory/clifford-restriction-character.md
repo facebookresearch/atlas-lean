@@ -11,15 +11,17 @@ $$
 - [Character of a representation](../../../finite-group-representations/characters-of-representations/representation-character.md)
 - [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Restriction of a group representation to a subgroup](restriction-to-a-subgroup.md)
-- [Character of an induced representation](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-of-an-induced-representation.md)
+- [Induced class function](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md)
 - [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
 - [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Proof depends on
 
-- [Conjugacy and equal multiplicities of the constituents of a restriction](restriction-orbit-and-multiplicities.md)
-- [An orbit is in bijection with the cosets of the stabilizer](../../../../GroupTheory/permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
-- [Frobenius reciprocity for characters](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md)
+Isaacs and Passman refer the restriction formula to Curtis and Reiner, Theorem 49.7 (§1, p. 878).
+
+## Expansion
+
+The proof prerequisites of the cited character theorem remain to be identified.
 
 ## Sources
 

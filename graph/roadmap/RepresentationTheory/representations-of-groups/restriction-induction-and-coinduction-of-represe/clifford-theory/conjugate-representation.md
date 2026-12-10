@@ -5,7 +5,7 @@ Let $H$ be a subgroup of a finite group $G$, let $\rho$ be a representation of $
 ## Depends on
 
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
-- [Conjugate Subgroups](../../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
+- [Conjugate subgroup](../../../../GroupTheory/subgroup-embedding/polynormal-and-paranormal-subgroups/conj-subgroup.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 

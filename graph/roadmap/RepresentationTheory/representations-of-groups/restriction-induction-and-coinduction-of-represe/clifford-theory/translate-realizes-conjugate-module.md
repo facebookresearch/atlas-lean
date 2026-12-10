@@ -15,6 +15,7 @@ is an isomorphism of $k[N]$-modules, where $gW$ carries the action inherited fro
 - [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
