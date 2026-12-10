@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExtTest/Algorithms/Lean/Greedy/GreedyMatroidCharacterizationTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b944ae83adf8adbb65f6a68fbbac267603ae10e0e36bdb9a48dd96a7c54d5fc", "rationale": "The teaching exercises expose reusable checked certificates for exchange failure, ties, and the negative-weight boundary.", "upstream_sha256": "8887d6c61a3363586227d2c0122d145d5eee269db3787506f37c1a758466e7f0"}
-  ]
-}

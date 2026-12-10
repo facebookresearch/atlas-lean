@@ -635,18 +635,11 @@ private lemma pgf_base_sum (n m : ℕ) :
       (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2) =
       ∑ k ∈ Finset.range (n + 1),
         PowerSeries.coeff k (pgf_W m) * PowerSeries.coeff (n - k) (pgf_W (m + 1)) := by
-  apply Finset.sum_bij (s := Finset.univ) (t := Finset.range (n + 1))
-    (fun i _ => i.val)
-  · intro i _
-    exact Finset.mem_range.mpr i.isLt
-  · intro i₁ _ i₂ _ h
-    exact Fin.ext h
-  · intro k hk
-    refine ⟨⟨k, Finset.mem_range.mp hk⟩, Finset.mem_univ _, rfl⟩
-  · intro i _
-    simp only [pgf_W, PowerSeries.coeff_mk]
-    rw [Fintype.sum_prod_type, Finset.sum_mul_sum]
-    rfl
+  rw [← Fin.sum_univ_eq_sum_range]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [pgf_W, PowerSeries.coeff_mk]
+  rw [Fintype.sum_prod_type, Finset.sum_mul_sum]
+  rfl
 
 private lemma pgf_coeff_W_sub_one (n m : ℕ) :
     PowerSeries.coeff n (pgf_W m - 1) =
@@ -657,6 +650,41 @@ private lemma pgf_coeff_W_sub_one (n m : ℕ) :
   | zero => simp [pgf_W, pgf_peak]
   | succ n => simp [pgf_W]
 
+/-- For a decidable predicate `P` on prefixes `u : Fin i → Fin m`, the sum over splice pairs
+`(u, v)` with `P u` of the boundary-peak weight is the sum of `X ^ peak u` over the prefixes
+satisfying `P` (replaced by `0` when `i = 0`), times the degree-`(n - i)` coefficient of
+`pgf_L m`. -/
+private lemma pgf_filter_boundary_sum_coeff (n m : ℕ) (i : Fin (n + 1))
+    (P : (Fin i.val → Fin m) → Prop) [DecidablePred P] :
+    (∑ uv : (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
+      if P uv.1 then
+        if pgf_boundary ⟨i, uv⟩ = 1 then
+          (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
+        else 0
+      else 0) =
+      (if 0 < i.val then
+        ∑ u ∈ Finset.univ.filter P, (Polynomial.X : Polynomial ℤ) ^ pgf_peak u
+      else 0) * PowerSeries.coeff (n - i.val) (pgf_L m) := by
+  simp only [pgf_L, PowerSeries.coeff_mk]
+  rw [Fintype.sum_prod_type]
+  by_cases hi : 0 < i.val
+  · by_cases hv : 0 < n - i.val
+    · simp only [ite_eq_left hi, dite_eq_left hv]
+      rw [Finset.sum_mul_sum]
+      simp_rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro u _
+      by_cases hu : P u
+      · simp only [hu, ↓reduceIte]
+        apply Finset.sum_congr rfl
+        intro v _
+        by_cases hb : v ⟨0, hv⟩ < Fin.last m
+        · simp [pgf_boundary, hi, hv, hb]
+        · simp [pgf_boundary, hi, hv, hb]
+      · simp [hu]
+    · simp [pgf_boundary, hi, hv]
+  · simp [pgf_boundary, hi]
+
 private lemma pgf_boundary_sum_coeff (n m : ℕ) (i : Fin (n + 1)) :
     (∑ uv : (Fin i.val → Fin m) ×
         (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
@@ -666,32 +694,7 @@ private lemma pgf_boundary_sum_coeff (n m : ℕ) (i : Fin (n + 1)) :
       PowerSeries.coeff i.val (pgf_W m - 1) *
         PowerSeries.coeff (n - i.val) (pgf_L m) := by
   rw [pgf_coeff_W_sub_one]
-  simp only [pgf_L, PowerSeries.coeff_mk]
-  rw [Fintype.sum_prod_type]
-  by_cases hi : 0 < i.val
-  · by_cases hv : 0 < n - i.val
-    · simp only [ite_eq_left hi, dite_eq_left hv]
-      rw [Finset.sum_mul_sum]
-      apply Finset.sum_congr rfl
-      intro u _
-      rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro v _
-      by_cases hb : v ⟨0, hv⟩ < Fin.last m
-      · simp [pgf_boundary, hi, hv, hb]
-      · simp [pgf_boundary, hi, hv, hb]
-    · simp only [ite_eq_left hi, dite_eq_right hv, mul_zero]
-      apply Finset.sum_eq_zero
-      intro u _
-      apply Finset.sum_eq_zero
-      intro v _
-      simp [pgf_boundary, hi, hv]
-  · simp only [ite_eq_right hi, zero_mul]
-    apply Finset.sum_eq_zero
-    intro u _
-    apply Finset.sum_eq_zero
-    intro v _
-    simp [pgf_boundary, hi]
+  simpa using pgf_filter_boundary_sum_coeff n m i (fun _ => True)
 
 private lemma pgf_boundary_sum (n m : ℕ) :
     (∑ i : Fin (n + 1), ∑ uv :
@@ -701,50 +704,41 @@ private lemma pgf_boundary_sum (n m : ℕ) :
       else 0) =
       ∑ k ∈ Finset.range (n + 1),
         PowerSeries.coeff k (pgf_W m - 1) * PowerSeries.coeff (n - k) (pgf_L m) := by
-  apply Finset.sum_bij (s := Finset.univ) (t := Finset.range (n + 1))
-    (fun i _ => i.val)
-  · intro i _
-    exact Finset.mem_range.mpr i.isLt
-  · intro i₁ _ i₂ _ h
-    exact Fin.ext h
-  · intro k hk
-    refine ⟨⟨k, Finset.mem_range.mp hk⟩, Finset.mem_univ _, rfl⟩
-  · intro i _
-    exact pgf_boundary_sum_coeff n m i
+  rw [← Fin.sum_univ_eq_sum_range]
+  exact Finset.sum_congr rfl fun i _ => pgf_boundary_sum_coeff n m i
 
-private lemma pgf_H_eq (m : ℕ) :
-    pgf_H m = pgf_x * (pgf_W m * pgf_W (m + 1) +
-      (pgf_q - 1) * ((pgf_W m - 1) * pgf_L m)) := by
+/-- A power series with coefficients `c` such that `c 0 = 0` and
+`c (n + 1) = ∑_{k ≤ n} [x^k] A * [x^(n-k)] B + (X - 1) * ∑_{k ≤ n} [x^k] A' * [x^(n-k)] B'`
+for every `n` equals `x * (A * B + (q - 1) * (A' * B'))`. -/
+private lemma pgf_mk_eq_x_mul_of_coeff (c : ℕ → Polynomial ℤ) (A B A' B' : pgfR)
+    (h0 : c 0 = 0)
+    (hsucc : ∀ n, c (n + 1) =
+      ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff k A * PowerSeries.coeff (n - k) B +
+        (Polynomial.X - 1) *
+          ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff k A' * PowerSeries.coeff (n - k) B') :
+    PowerSeries.mk c = pgf_x * (A * B + (pgf_q - 1) * (A' * B')) := by
   apply PowerSeries.ext
   intro n
   cases n with
-  | zero =>
-      simp [pgf_H, pgf_x]
+  | zero => simp [pgf_x, h0]
   | succ n =>
-      simp only [pgf_H, PowerSeries.coeff_mk, pgf_x,
-        PowerSeries.coeff_succ_X_mul, map_add]
+      simp only [PowerSeries.coeff_mk, pgf_x, PowerSeries.coeff_succ_X_mul, map_add]
       rw [show pgf_q - 1 = PowerSeries.C ((Polynomial.X : Polynomial ℤ) - 1) by
         simp [pgf_q]]
       rw [PowerSeries.coeff_C_mul]
       rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
       rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
         Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      rw [Fintype.sum_sigma]
-      calc
-        (∑ i : Fin (n + 1), ∑ uv :
-            (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-          (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst ⟨i, uv⟩)) =
-            (∑ i : Fin (n + 1), ∑ uv :
-              (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-              Polynomial.X ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2) +
-            (Polynomial.X - 1) *
-              (∑ i : Fin (n + 1), ∑ uv :
-                (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-                if pgf_boundary ⟨i, uv⟩ = 1 then
-                  Polynomial.X ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-                else 0) := by
-          simp_rw [pgf_join_weight_data, Finset.sum_add_distrib, Finset.mul_sum]
-        _ = _ := by rw [pgf_base_sum, pgf_boundary_sum]
+      exact hsucc n
+
+private lemma pgf_H_eq (m : ℕ) :
+    pgf_H m = pgf_x * (pgf_W m * pgf_W (m + 1) +
+      (pgf_q - 1) * ((pgf_W m - 1) * pgf_L m)) := by
+  apply pgf_mk_eq_x_mul_of_coeff
+  · simp
+  · intro n
+    rw [Fintype.sum_sigma, ← pgf_base_sum, ← pgf_boundary_sum]
+    simp_rw [pgf_join_weight_data, Finset.sum_add_distrib, Finset.mul_sum]
 
 private lemma pgf_W_raw_recurrence (m : ℕ) :
     pgf_W (m + 1) = pgf_W m +
@@ -1022,20 +1016,13 @@ private lemma pgf_rg_base_sum (n k : ℕ) :
       else 0) =
       ∑ j ∈ Finset.range (n + 1),
         PowerSeries.coeff j (pgf_PP k) * PowerSeries.coeff (n - j) (pgf_W (k + 1)) := by
-  apply Finset.sum_bij (s := Finset.univ) (t := Finset.range (n + 1))
-    (fun i _ => i.val)
-  · intro i _
-    exact Finset.mem_range.mpr i.isLt
-  · intro i₁ _ i₂ _ h
-    exact Fin.ext h
-  · intro j hj
-    refine ⟨⟨j, Finset.mem_range.mp hj⟩, Finset.mem_univ _, rfl⟩
-  · intro i _
-    simp only [pgf_PP, pgf_W, PowerSeries.coeff_mk]
-    rw [Fintype.sum_prod_type, Finset.sum_mul_sum, Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro u _
-    by_cases hu : IsSurjectiveRestrictedGrowthString u <;> simp [hu]
+  rw [← Fin.sum_univ_eq_sum_range]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [pgf_PP, pgf_W, PowerSeries.coeff_mk]
+  rw [Fintype.sum_prod_type, Finset.sum_mul_sum, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro u _
+  by_cases hu : IsSurjectiveRestrictedGrowthString u <;> simp [hu]
 
 private lemma pgf_rg_domain_pos {n k : ℕ} (u : Fin n → Fin (k + 1))
     (hu : IsSurjectiveRestrictedGrowthString u) : 0 < n := by
@@ -1067,45 +1054,15 @@ private lemma pgf_rg_boundary_sum_coeff (n k : ℕ) (i : Fin (n + 1)) :
       else 0) =
       PowerSeries.coeff i.val (pgf_PP (k + 1)) *
         PowerSeries.coeff (n - i.val) (pgf_L (k + 1)) := by
-  simp only [pgf_PP, pgf_L, PowerSeries.coeff_mk]
-  rw [Fintype.sum_prod_type]
-  by_cases hi : 0 < i.val
-  · by_cases hv : 0 < n - i.val
-    · simp only [dite_eq_left hv]
-      rw [Finset.sum_mul_sum]
-      simp_rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro u _
-      by_cases hu : IsSurjectiveRestrictedGrowthString u
-      · simp only [hu, ↓reduceIte]
-        apply Finset.sum_congr rfl
-        intro v _
-        by_cases hb : v ⟨0, hv⟩ < Fin.last (k + 1)
-        · simp [pgf_boundary, hi, hv, hb]
-        · simp [pgf_boundary, hi, hv, hb]
-      · simp [hu]
-    · simp only [dite_eq_right hv, mul_zero]
-      apply Finset.sum_eq_zero
-      intro u _
-      apply Finset.sum_eq_zero
-      intro v _
-      simp [pgf_boundary, hi, hv]
-  · have hPP :
-        (∑ u ∈ Finset.univ.filter
-          (fun u : Fin i.val → Fin (k + 1) => IsSurjectiveRestrictedGrowthString u),
-          (Polynomial.X : Polynomial ℤ) ^ pgf_peak u) = 0 := by
-      apply Finset.sum_eq_zero
-      intro u hu
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-      exact False.elim (hi (pgf_rg_domain_pos u hu))
-    rw [hPP, zero_mul]
+  rw [pgf_filter_boundary_sum_coeff n (k + 1) i IsSurjectiveRestrictedGrowthString]
+  congr 1
+  simp only [pgf_PP, PowerSeries.coeff_mk]
+  split_ifs with hi
+  · rfl
+  · symm
     apply Finset.sum_eq_zero
-    intro u _
-    apply Finset.sum_eq_zero
-    intro v _
-    by_cases hu : IsSurjectiveRestrictedGrowthString u
-    · exact False.elim (hi (pgf_rg_domain_pos u hu))
-    · simp [hu]
+    intro u hu
+    exact False.elim (hi (pgf_rg_domain_pos u (Finset.mem_filter.mp hu).2))
 
 private lemma pgf_rg_boundary_sum (n k : ℕ) :
     (∑ i : Fin (n + 1), ∑ uv :
@@ -1118,16 +1075,8 @@ private lemma pgf_rg_boundary_sum (n k : ℕ) :
       ∑ j ∈ Finset.range (n + 1),
         PowerSeries.coeff j (pgf_PP (k + 1)) *
           PowerSeries.coeff (n - j) (pgf_L (k + 1)) := by
-  apply Finset.sum_bij (s := Finset.univ) (t := Finset.range (n + 1))
-    (fun i _ => i.val)
-  · intro i _
-    exact Finset.mem_range.mpr i.isLt
-  · intro i₁ _ i₂ _ h
-    exact Fin.ext h
-  · intro j hj
-    refine ⟨⟨j, Finset.mem_range.mp hj⟩, Finset.mem_univ _, rfl⟩
-  · intro i _
-    exact pgf_rg_boundary_sum_coeff n k i
+  rw [← Fin.sum_univ_eq_sum_range]
+  exact Finset.sum_congr rfl fun i _ => pgf_rg_boundary_sum_coeff n k i
 
 private lemma pgf_rg_join_weight {n k : ℕ} (i : Fin n)
     (uv : (Fin i.val → Fin k) × (Fin (n - 1 - i.val) → Fin (k + 1))) :
@@ -1152,45 +1101,11 @@ private lemma pgf_PH_positive_recurrence (k : ℕ) :
     pgf_PH (k + 1) = pgf_x *
       (pgf_PP (k + 1) * pgf_W (k + 2) +
         (pgf_q - 1) * (pgf_PP (k + 1) * pgf_L (k + 1))) := by
-  apply PowerSeries.ext
-  intro s
-  cases s with
-  | zero => simp [pgf_PH, pgf_x]
-  | succ n =>
-      simp only [pgf_PH, PowerSeries.coeff_mk, pgf_x,
-        PowerSeries.coeff_succ_X_mul, map_add]
-      rw [Finset.sum_filter]
-      rw [show pgf_q - 1 = PowerSeries.C ((Polynomial.X : Polynomial ℤ) - 1) by
-        simp [pgf_q]]
-      rw [PowerSeries.coeff_C_mul]
-      rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      rw [Fintype.sum_sigma]
-      calc
-        (∑ i : Fin (n + 1), ∑ uv :
-            (Fin i.val → Fin (k + 1)) ×
-              (Fin (n + 1 - 1 - i.val) → Fin (k + 2)),
-          if IsSurjectiveRestrictedGrowthString uv.1 then
-            (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst ⟨i, uv⟩)
-          else 0) =
-            (∑ i : Fin (n + 1), ∑ uv :
-              (Fin i.val → Fin (k + 1)) ×
-                (Fin (n + 1 - 1 - i.val) → Fin (k + 2)),
-              if IsSurjectiveRestrictedGrowthString uv.1 then
-                Polynomial.X ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-              else 0) +
-            (Polynomial.X - 1) *
-              (∑ i : Fin (n + 1), ∑ uv :
-                (Fin i.val → Fin (k + 1)) ×
-                  (Fin (n + 1 - 1 - i.val) → Fin (k + 2)),
-                if IsSurjectiveRestrictedGrowthString uv.1 then
-                  if pgf_boundary ⟨i, uv⟩ = 1 then
-                    Polynomial.X ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-                  else 0
-                else 0) := by
-          simp_rw [pgf_rg_join_weight, Finset.sum_add_distrib, Finset.mul_sum]
-        _ = _ := by rw [pgf_rg_base_sum, pgf_rg_boundary_sum]
+  apply pgf_mk_eq_x_mul_of_coeff
+  · simp
+  · intro n
+    rw [Finset.sum_filter, Fintype.sum_sigma, ← pgf_rg_base_sum, ← pgf_rg_boundary_sum]
+    simp_rw [pgf_rg_join_weight, Finset.sum_add_distrib, Finset.mul_sum]
 
 private lemma pgf_peak_fin_one {n : ℕ} (w : Fin n → Fin 1) : pgf_peak w = 0 := by
   unfold pgf_peak
