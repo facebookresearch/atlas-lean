@@ -6,7 +6,7 @@ $$
 M\;\cong\; R^n\times\bigoplus_{i\in I}R/(p_i^{e_i}).
 $$
 
-The primes need not be distinct. An exponent may be zero, in which case its quotient is zero; the index set may also be empty. The formula specifies an isomorphism, not a distinguished free complement in $M$.
+The primes need not be distinct, the exponents may be zero, and the finite index set may be empty. The assertion is the existence of an isomorphism; it does not single out a free complement.
 
 ## Sources
 
