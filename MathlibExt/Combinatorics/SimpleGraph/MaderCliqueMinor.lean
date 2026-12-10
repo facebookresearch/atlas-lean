@@ -237,7 +237,7 @@ private theorem clique_minor_of_edge_bound (k : ℕ) (G : FinGraph.{0}) (hn : 0 
 /-- **Exponential average degree forces a complete minor.** For every natural number $r$, every
 finite simple graph $G$ of average degree at least $2^{r-2}$ contains $K_r$ as a minor.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 7.2.1, p. 185
+Source: Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 7.2.1, p. 185
 ([Chapter 7](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch7.pdf)). -/
 theorem mader_cliqueMinor_of_averageDegree {V : Type} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (r : ℕ) (hd : (2 : ℚ) ^ ((r : ℤ) - 2) ≤ avgDegree G) :
