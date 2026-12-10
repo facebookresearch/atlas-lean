@@ -300,8 +300,8 @@ private lemma permanent_eq_card_matching {n : ℕ} (S : Fin n → Finset (Fin n)
   apply sum_congr rfl; intro σ _
   split_ifs with h <;> simp_all
 /-- **Brégman's permanent bound.** For a square zero-one matrix $A$, let $r_i$ be the sum of
-its $i$th row. Then $\operatorname{perm}(A)\le\prod_i(r_i!)^{1/r_i}$. A zero row makes the
-permanent zero.
+its $i$th row. Then $\operatorname{perm}(A)\le\prod_i(r_i!)^{1/r_i}$, where a factor with
+$r_i=0$ is read as $1$ (the exponent $1/0$ is taken to be $0$).
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
