@@ -41,18 +41,19 @@ private def branch (o : O) (s : Fin N) (v : Vector (A × List Bool) N) (b : Bool
   let tail := v[next s b]
   (extend o s b tail.1, b :: tail.2)
 
-/-- Given the materialized suffix table, compare exactly two labelled edges per state. The
-chosen bit is prepended to the stored optimal tail, without retracing or copying that list. -/
+/-- Compare the two labelled branches at each state using the supplied suffix table.
+Prepend the chosen bit to the stored tail. -/
 private def stage (o : O) (v : Vector (A × List Bool) N) : Vector (A × List Bool) N :=
   Vector.ofFn fun s ↦ better (branch next extend o s v false) (branch next extend o s v true)
 
-/-- Compute a best score and its attaining input bits. A single reverse pass tabulates all
-states at each stage; the two branches read the same suffix table. Ties favor `false`. -/
+/-- Tabulate a score and an attaining input in one reverse pass, taking the false branch
+on ties. The score is optimal when every branch extension is monotone in the suffix score. -/
 private def decode (obs : List O) (start : Fin N) : A × List Bool :=
   (obs.foldr (stage next extend) (Vector.ofFn fun s ↦ (terminal s, [])))[start]
 
-/-- The decoded input has exactly one bit per observation. It attains the returned score, which
-bounds the score of every other input of that length from the same starting state. -/
+/-- If every branch extension is monotone in the suffix score, the decoder returns one bit
+per observation and attains a score at least as large as every equal-length input's score
+from the same starting state. -/
 private theorem decode_spec (hmono : ∀ o s b, Monotone (extend o s b))
     (obs : List O) (start : Fin N) :
     let ans := decode next extend terminal obs start
@@ -154,7 +155,7 @@ private def edgeCost (g : Taps m b) (obs : Fin b → Bool) (s : Fin (2 ^ m)) (u 
   | nil => rfl
   | cons u us ih => rw [runOut_cons, List.length_cons, ih, List.length_cons]
 
-/-- Independent bit likelihoods of one observed output block, not a normalized path score. -/
+/-- Product of the match and mismatch factors for one pair of blocks. -/
 private noncomputable def blockLikelihood (ε : ℝ) (x y : Fin b → Bool) : ℝ :=
   ∏ j, if x j ≠ y j then ε else 1 - ε
 
@@ -179,15 +180,15 @@ def distance : List (Fin b → Bool) → List (Fin b → Bool) → ℕ
   | x :: xs, y :: ys => hammingDist x y + distance xs ys
   | _, _ => 0
 
-/-- **Binary symmetric channel path likelihood.** Multiply the bitwise factors $f$ for
-mismatches and $1-f$ for matches over corresponding transmitted and observed blocks,
-stopping at the end of the shorter sequence.
+/-- **Bit-product score for a binary symmetric channel.** For a real parameter $f$, multiply
+$f$ for each mismatch and $1-f$ for each match over corresponding blocks, stopping when
+either sequence ends. For independent flips with probability $0 \le f \le 1$, this is the
+likelihood of the paired observations given the paired transmitted bits.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §48.3, p. 578, for
-equal-length streams of two-bit blocks; the truncation at the shorter sequence and arbitrary
-block width are this definition's. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*,
+[fourth printing, v7.2](https://inference.org.uk/mackay/itprnn/booktext.txt), Ch. 1
+(three-bit repetition decoder) for the factors and §48.3, p. 578, for the two-bit trellis.
+Arbitrary block width and truncation at the shorter sequence are conventions here. -/
 noncomputable def likelihood (ε : ℝ) : List (Fin b → Bool) → List (Fin b → Bool) → ℝ
   | x :: xs, y :: ys => blockLikelihood ε x y * likelihood ε xs ys
   | _, _ => 1
@@ -240,7 +241,7 @@ private theorem likelihood_antitone {ε : ℝ} (h₀ : 0 ≤ ε) (hhalf : ε ≤
   rw [likelihood_eq ε _ _ hz, likelihood_eq ε _ _ hx, hz, hx]
   exact powLikelihood_le h₀ hhalf hd (hz ▸ distance_le zs ys)
 
-/-- Conditional likelihood of the received blocks for this actual Mealy encoder, started in `s`. -/
+/-- Closed form of the bit-product score for the encoder output from a given initial state. -/
 private theorem likelihood_runOut (g : Taps m b) (ε : ℝ) (s : Fin (2 ^ m)) (us : List Bool)
     (ys : List (Fin b → Bool)) (hlen : us.length = ys.length) :
     let xs := (machine g).runOut (BitVec.ofFin s) us
