@@ -14,8 +14,6 @@ The subscript is the total number $6m$ of cones; the bound applies starting with
 - The six-cone Theta graph has stretch at most $2$, as used in Bauer and Damian's Theorem 1.
 - [Short Yao–Yao paths for six-cone Theta edges](six-cone-theta-edge-replacement.md), with length at most $5.832$ times the length of the edge replaced.
 
-For sites $u,v$, take a path in the six-cone Theta graph of length at most $2\|u-v\|$. In place of each edge of that path, use the corresponding short path in $YY_{6m}(P)$. Paths can be traversed in either direction and joined at their common endpoints. The joined walk has length at most $2\cdot5.832\|u-v\|\le 11.67\|u-v\|$; removing any repetitions cannot increase its length. The proof uses short paths between the endpoints of Theta edges, not inclusion of the Theta edge set in $YY_{6m}(P)$.
-
 ## Sources
 
 - M. Bauer and M. Damian, *An Infinite Class of Sparse-Yao Spanners*, SODA 2013, pp. 184–196; [author version](https://arxiv.org/abs/1206.3628v1), §1.1 (sector convention), Theorem 1 and §3, Theorems 7–8.
