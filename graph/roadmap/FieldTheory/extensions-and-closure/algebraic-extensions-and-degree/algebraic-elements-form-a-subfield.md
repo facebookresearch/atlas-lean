@@ -4,17 +4,11 @@ Let $E$ be a field extension of a field $k$. The set of elements of $E$ that are
 $E$ containing $k$: it contains the sum, difference and product of any two of its elements, and the quotient of any
 element by a nonzero one.
 
-## Depends on
+## Remarks
 
-- [Algebraic element](algebraic-element-and-algebraic-extension.md)
-- [Subfield](../../../Algebra/rings-and-fields/subfield.md)
-
-## Proof depends on
-
-- [Finitely many algebraic elements generate a finite extension](finitely-generated-algebraic-extension-is-finite.md)
-- [A finite extension is algebraic and finitely generated](finite-extension-algebraic-and-finitely-generated.md)
+The carrier of the relative algebraic closure in $E/k$ is characterized by [mem_algebraicClosure_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/AlgebraicClosure.lean#L53 "mem_algebraicClosure_iff").
 
 ## Sources
 
 - The Stacks Project Authors, *The Stacks Project*, version ed88ff78 (compiled 14 July 2026), Chapter 9 (Fields), Lemma 9.8.7, Tag 09GI, <https://stacks.math.columbia.edu/tag/09GI>.
-- J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapter 1, Proposition 1.46, p. 25, which proves the same for the elements algebraic over $F$ in an integral domain $\Omega$ containing a field $F$ as a subring, and calls the resulting field the algebraic closure of $F$ in $\Omega$.
+- J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapter 1, Proposition 1.46, p. 25.
