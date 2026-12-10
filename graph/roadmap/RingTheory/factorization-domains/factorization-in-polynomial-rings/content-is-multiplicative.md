@@ -1,12 +1,12 @@
 # The content of a product is the product of the contents
 
-Let $A$ be a unique factorization domain with field of fractions $F$, and let $f, g \in F[X]$. Then the [content](content-of-a-polynomial.md) of $fg$ is the product of the contents of $f$ and $g$,
+Let $A$ be a unique factorization domain with field of fractions $F$, and let $f, g \in F[X]$. Then the content of $fg$ is the product of the contents of $f$ and $g$,
 
 $$
 c(fg) = c(f)\, c(g),
 $$
 
-up to multiplication by a unit of $A$. Consequently, if a [primitive polynomial](primitive-polynomial.md) of $A[X]$ is a product $gh$ with $g, h \in A[X]$, then $g$ and $h$ are primitive.
+up to multiplication by a unit of $A$. Consequently, if a primitive polynomial of $A[X]$ is a product $gh$ with $g, h \in A[X]$, then $g$ and $h$ are primitive.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Gauss's lemma: a product of primitive polynomials is primitive
 
-Let $A$ be a unique factorization domain. If $f, g \in A[X]$ are [primitive polynomials](primitive-polynomial.md), then their product $fg$ is primitive.
+Let $A$ be a unique factorization domain. If $f, g \in A[X]$ are primitive polynomials, then their product $fg$ is primitive.
 
 ## Depends on
 
