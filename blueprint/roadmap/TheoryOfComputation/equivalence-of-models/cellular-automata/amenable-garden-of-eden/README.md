@@ -10,6 +10,8 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 - [The countable Følner criterion](../../../../GroupTheory/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
 - [Finite thickening is negligible along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
+- [Pattern entropy upper bound](folner-pattern-entropy-le-log-card.md)
+- [Restrictions of configurations to a finite window](pattern-set.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Cellular automata do not increase pattern entropy](entropy-does-not-increase.md)
 

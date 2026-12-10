@@ -10,7 +10,7 @@
 - [The Baumslag–Solitar group $\mathrm{BS}(2,3)$](bs23.md)
 - [The Baumslag–Solitar group $\mathrm{BS}(2,3)$ is not LEF](bs23-not-locally-embeddable.md)
 - [Kourovka Problem 3.15(b) (one-relator groups in soluble varieties)](soluble-one-relator-groups-locally-embed.md)
-- [One-relator groups need not be locally embeddable into finite groups](one-relator-groups-locally-embeddable-re.md)
+- [Negation of Kourovka 3.15(a) on local embeddability of one-relator groups, as a statement](one-relator-groups-locally-embeddable-re.md)
 - [One-relator groups in soluble varieties need not be locally embeddable into finite groups](soluble-one-relator-groups-locally-embed-2.md)
 - [Locally indicable groups](is-locally-indicable.md)
 - [Kourovka Problem 4.10 (torsion-free one-relator groups are locally indicable)](torsion-free-one-relator-locally-indicab.md)
