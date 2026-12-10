@@ -1,19 +1,18 @@
 # The only short face sizes in the projective-plane case
 
-Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Every face of size at most $8$ has size $6$ or $8$.
+Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Every face of size at most $8$ has size $6$ or $8$.
 
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
-- [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md)
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 
 ## Proof depends on
 
-- [Even faces in the embeddings for the thrackle edge bound](even-faces.md).
+- [Faces of a parity embedding have even size](even-faces.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md): Proposition 1 identifies the short walks as cycles.
 
 ## Expansion

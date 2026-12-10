@@ -1,13 +1,12 @@
 # Every face has first charge at least seven
 
-Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane. Give each face charge equal to its size, then transfer $1/6$ across every edge with a face of size at least $8$ on one side and a face of size $6$ on the other, from the larger face to the smaller one. Every face has charge at least $7$ after this step.
+Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Suppose $G$ has $m>1.3984(n-1)$ edges. Fix a parity embedding of $G$ in the real projective plane. Give each face charge equal to its size, then transfer $1/6$ across every edge with a face of size at least $8$ on one side and a face of size $6$ on the other, from the larger face to the smaller one. Every face has charge at least $7$ after this step.
 
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
-- [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md)
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
@@ -19,7 +18,7 @@ Let $G$ be a finite simple, $2$-connected, nonbipartite, triangle-free graph on 
 
 ## Expansion
 
-Record the exclusion of two distinct $6$-cycles sharing a vertex, which the proceedings attribute to reference [4]. Check the passage from the forbidden dumbbells of [4] to the assertion for arbitrary intersections. For the face argument, account for two faces with the same facial cycle, show why every $6$-face has a large face on the other side of each edge, and give the bad-edge count on an $8$-face, including the possibility of eight bad edges.
+Record the exclusion of two distinct $6$-cycles sharing a vertex, which the proceedings attribute to reference [4]. Check the passage from the forbidden dumbbells of [4] to the assertion for arbitrary intersections. For the face argument, use the counterexample hypothesis to account for two $6$-faces with the same facial cycle, show why every $6$-face has a large face on the other side of each edge, and give the bad-edge count on an $8$-face, including the possibility of eight bad edges.
 
 ## Sources
 
