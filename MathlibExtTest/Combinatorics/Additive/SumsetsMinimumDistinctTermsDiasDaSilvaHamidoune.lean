@@ -47,7 +47,7 @@ example : (restrictedSumset 2 ({0, 1, 2, 3} : Finset (ZMod 11))).card = 2 * 4 - 
 /-- For `h = 1` the bound reads `min(p, |A|) ≤ |A|`. -/
 example {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p)) (hA : A.Nonempty) :
     min p A.card ≤ (restrictedSumset 1 A).card := by
-  have := dias_da_silva_hamidoune hp A hA 1 le_rfl (Finset.card_pos.2 hA)
+  have := dias_da_silva_hamidoune hp A (hA := hA) 1 le_rfl (Finset.card_pos.2 hA)
   have hk : A.card - 1 + 1 = A.card := by
     have := Finset.card_pos.2 hA
     omega
