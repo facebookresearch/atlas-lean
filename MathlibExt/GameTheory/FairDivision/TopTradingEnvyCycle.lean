@@ -410,14 +410,14 @@ private theorem exists_step [Finite ι] [Nonempty ι] (c : ι → Finset γ → 
     exact ⟨_, .swap hs C⟩
 
 /-- **Top-trading envy-cycle elimination gives EF1 for monotone chores.** Let finitely many
-agents, at least one, have monotone costs $c_i$ on the sets of finitely many chores, and list the
-chores once each. Start with no chore assigned and repeat the steps of top-trading envy-cycle
-elimination: if no agent is a sink of the envy graph, swap the bundles along a top-trading envy
-cycle; otherwise give the next chore of the list to a sink. Then:
+agents, at least one, have real-valued monotone costs $c_i$ on the sets of finitely many chores,
+and list the chores once each. Start with no chore assigned and repeat the steps of top-trading
+envy-cycle elimination: if no agent is a sink of the envy graph, swap the bundles along a
+top-trading envy cycle; otherwise give the next chore of the list to a sink. Then:
 
 1. every sequence of steps is finite, whatever cycles and sinks are chosen;
-2. every allocation reached is EF1, and a state from which no step is possible has given out every
-   chore;
+2. every allocation reached is EF1, and every state reached from which no step is possible has
+   given out every chore;
 3. some sequence of steps gives out every chore;
 4. every allocation $A$ reached with every chore given out assigns every chore and is EF1: for all
    agents $i$ and $k$ with $A_i$ nonempty there is $e \in A_i$ with
