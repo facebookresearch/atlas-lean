@@ -27,15 +27,15 @@ namespace MathlibExt.Combinatorics.Coding.GraphAmplificationRate
 
 open Finset Real
 
-/-- **Rate of graph amplification.** Replace a word by the $m$ ordered blocks of $d$ symbols
-read at the right vertices. If each input position occurs exactly $c>0$ times, this preserves
-the number of codewords, and the rate in the block alphabet equals the original rate divided
-by $c$.
+/-- **Rate of graph amplification.** Let the finite input alphabet have at least two symbols. Form
+$m>0$ ordered blocks, reading $d>0$ input symbols at each right vertex. If every input position
+occurs exactly $c>0$ times among the blocks, the image code has the same number of words as the
+input code, and its rate in the block alphabet equals the input rate divided by $c$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §11.5, Definition 11.5.1 and Lemma 11.5.2, p. 219, for binary linear
-codes on biregular graphs. Here the code may be nonlinear and the finite alphabet arbitrary. -/
+codes on biregular graphs. The input code need not be linear. -/
 theorem card_and_rate_of_regular_blocks {n m d c : ℕ} (hc : 0 < c) (hd : 0 < d) (hm : 0 < m)
     {A : Type*} [Fintype A] [DecidableEq A] (hq : 2 ≤ Fintype.card A)
     (neighbor : Fin m → Fin d → Fin n)
