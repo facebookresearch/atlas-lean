@@ -6,4 +6,4 @@ outcome $x$, including those of mass zero.
 
 ## Sources
 
-- S. Vadhan, *Pseudorandomness*, 2012, Definition 6.9, p. 173.
+- S. Vadhan, *Pseudorandomness* (2012), Definition 6.9, p. 173 (the point-mass criterion). [PDF](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf)

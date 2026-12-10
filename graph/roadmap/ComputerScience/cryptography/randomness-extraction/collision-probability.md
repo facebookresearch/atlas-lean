@@ -5,4 +5,4 @@ Their collision probability is the probability of the diagonal event: the two ou
 
 ## Sources
 
-- S. Vadhan, *Pseudorandomness*, 2012, Definition 4.7, p. 85.
+- S. Vadhan, *Pseudorandomness* (2012), Definition 4.7, p. 85 (agreement of independent samples). [PDF](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf)
