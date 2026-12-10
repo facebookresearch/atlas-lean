@@ -4,5 +4,9 @@ Cancer transcriptomic cohorts are cross-sectional: each patient is sampled once.
 
 ## Articles
 
+- [Local Scale](local-scale.md)
+- [Tpd](tpd.md)
+- [Diffusion Embedding](diffusion-embedding.md)
+- [Progression Score](progression-score.md)
 - [Temporal progression distance from accumulated random walks](temporal-progression-distance-from-accumulated-random-walks.md)
 - [Progression-dependent quadratic gene-regulation model and its Bayesian lasso fit](progression-dependent-quadratic-gene-regulation-model.md)
