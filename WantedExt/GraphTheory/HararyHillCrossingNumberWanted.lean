@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 # Harary–Hill crossing number
 
-Shortlist rank 201 / UnsolvedMath 3318 / `OPG-307`: the still-open Harary–Hill
-formula for the ordinary topological crossing number of `K_n`.
-Rank 444 / `GRAPH-021` is an exact duplicate pointing to this entry.
+The Harary–Hill formula for the ordinary topological crossing number of `K_n`.
 
 The transparent polygonal good-drawing model and crossing number are
 `MathlibExt.Combinatorics.SimpleGraph.PolygonalDrawing`; this file states the
@@ -31,6 +29,9 @@ noncomputable section
 
 namespace MathlibExt.GraphTheory.HararyHillCrossingNumberWanted
 
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OPG-307`),
+CC BY 4.0. -/
+
 /-- The Harary–Hill candidate value for the crossing number of `K_n`. -/
 def hararyHillNumber (n : ℕ) : ℕ :=
   ((n / 2) * ((n - 1) / 2) * ((n - 2) / 2) * ((n - 3) / 2)) / 4
@@ -42,19 +43,26 @@ def conjecture : Prop :=
   ∀ n : ℕ, crossingNumber (completeGraph (Fin n)) = hararyHillNumber n
 
 /--
-Claimed to hold (unrefereed): The registered target is reported, unrefereed. Repo: for all n,
-crossingNumber(K_n) over good polygonal drawings =
-floor(n/2)floor((n-1)/2)floor((n-2)/2)floor((n-3)/2)/4 (Nat arithmetic gives 0 for n<=3). Lower
-bound from the proof; matching upper bound from the classical cylindrical construction; good
-polygonal drawings realize the topological crossing number. Matches. This records external
-mathematics; no external Lean proof was replayed or imported by this migration. Source: M.
-Balko, "Proof of the Harary-Hill conjecture: an exposition", arXiv:2610.34444 (streamlined
-proof), https://arxiv.org/abs/2610.34444; G. Salazar, "The proof of the Harary-Hill conjecture:
-a detailed exposition and an extension to rotation systems", arXiv:2611.03515 (complete
-combinatorial proof, stronger rotation-system theorem), https://arxiv.org/abs/2611.03515;
-Balogh-Layman-Lidicky-Pfender-Salazar-Spiro-Volec, arXiv:2610.25204, records the claim,
-https://arxiv.org/abs/2610.25204. Moved from
-`OpenConjectures/GraphTheory/HararyHillCrossingNumber`.
+`conjecture` in full, as a statement: for every `n`, the crossing number of `K_n` over good
+polygonal drawings equals `hararyHillNumber n`.
+
+Harary and Hill (1963) posed it. Ábrego, Aichholzer, Fernández-Merchant, McQuillan, Mohar, Mutzel,
+Ramos, Richter and Vogtenhuber (2018, abstract) write: "The Harary--Hill conjecture, still open
+after more than 50 years, asserts that the crossing number of the complete graph `K_n` is" the
+Harary–Hill number. Pan and Richter (2007) proved that the crossing number of `K_11` is `100`.
+Salazar's exposition (arXiv:2611.03515v2, November 2026, unrefereed) writes in its abstract: "In
+October 2026 OpenAI uploaded to GitHub a proof of this conjecture." Balko's exposition
+(arXiv:2610.34444v2, November 2026, unrefereed) presents, in its abstract, "a streamlined variant of
+the proof of this conjecture recently announced by OpenAI (2026)".
+
+Source: F. Harary and A. Hill, On the number of crossings in a complete graph, Proc. Edinburgh Math.
+Soc. 13 (1963), no. 4, 333–338, https://doi.org/10.1017/S0013091500025645; B. M. Ábrego et al.,
+Bishellable drawings of `K_n`, SIAM J. Discrete Math. 32 (2018), no. 4, 2482–2492,
+https://doi.org/10.1137/17M1147974, abstract; S. Pan and R. B. Richter, The crossing number of
+`K_11` is 100, J. Graph Theory 56 (2007), no. 2, 128–134, https://doi.org/10.1002/jgt.20249; M.
+Balko, Proof of the Harary--Hill conjecture: an exposition, arXiv:2610.34444v2 (2026), abstract; G.
+Salazar, The proof of the Harary--Hill conjecture: a detailed exposition and an extension to
+rotation systems, arXiv:2611.03515v2 (2026), abstract.
 -/
 public theorem_wanted conjecture_holds : conjecture
 

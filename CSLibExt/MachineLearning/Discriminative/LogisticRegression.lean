@@ -53,7 +53,11 @@ open Finset Real
 def ind (y : Bool) : ℝ :=
   if y then 1 else 0
 
-/-- The Bernoulli distribution on `Bool` with success probability `p`. -/
+/-- **Bernoulli distribution on the Booleans.** For $p \in [0, 1]$, the Bernoulli distribution with
+success probability $p$ is the point of the standard simplex on $\{\text{false}, \text{true}\}$ that
+gives weight $p$ to true and $1 - p$ to false. Compare
+`CSLibExt.Privacy.Fingerprinting.bernoulliPMF` and
+`Cslib.Language.BinaryTreeAddressLaw.bernoulliBool`. -/
 noncomputable def bernoulliDist (p : unitInterval) : Convexity.StdSimplex ℝ Bool :=
   Convexity.StdSimplex.ofWeights (fun b => if b then (p : ℝ) else 1 - p)
     (fun b => by cases b <;> simp [p.2.1, p.2.2]) (by simp)
@@ -62,7 +66,8 @@ theorem bernoulliDist_weights (p : unitInterval) (b : Bool) :
     (bernoulliDist p).weights b = if b then (p : ℝ) else 1 - p := by
   simp [bernoulliDist]
 
-/-- The log-loss of the score `z` on the label `y`: `log (1 + exp z) - y z`. -/
+/-- **Log-loss of a score.** The log-loss of the score $z \in \mathbb{R}$ on the Boolean label $y$,
+read as the number $1$ for `true` and $0$ for `false`: $\log(1 + e^{z}) - y z$. -/
 noncomputable def logLoss (y : Bool) (z : ℝ) : ℝ :=
   softplus z - ind y * z
 
@@ -84,14 +89,19 @@ theorem bernoulliDist_sigmoid_pos (z : ℝ) (y : Bool) :
   · simp only [Bool.false_eq_true, ↓reduceIte, sub_pos, sigmoid_lt_one]
   · simp only [↓reduceIte, sigmoid_pos]
 
-/-- The log-loss is convex in the score. -/
+/-- **Convexity of the log-loss.** For a Boolean label $y$, write $\bar y = 1$ if $y$ is true and
+$\bar y = 0$ otherwise. The log-loss of the score $z \in \mathbb{R}$ on $y$,
+$\ell_y(z) = \log(1 + e^{z}) - \bar y\, z$, is a convex function of $z$ on $\mathbb{R}$. -/
 theorem convexOn_logLoss (y : Bool) : ConvexOn ℝ Set.univ (logLoss y) := by
   refine ⟨convex_univ, fun x _ x' _ a b ha hb hab => ?_⟩
   have h := convexOn_softplus.2 (Set.mem_univ x) (Set.mem_univ x') ha hb hab
   simp only [logLoss, smul_eq_mul] at h ⊢
   nlinarith
 
-/-- The derivative of the log-loss is `sigmoid z - y`. -/
+/-- **Derivative of the log-loss.** For a Boolean label $y$ (write $\bar y = 1$ if $y$ is true and
+$\bar y = 0$ otherwise), the log-loss $\ell_y(z) = \log(1 + e^{z}) - \bar y\, z$ is differentiable
+at every $z \in \mathbb{R}$ with derivative $\ell_y'(z) = \sigma(z) - \bar y$, where
+$\sigma(z) = 1/(1 + e^{-z})$ is the logistic function. -/
 theorem hasDerivAt_logLoss (y : Bool) (z : ℝ) :
     HasDerivAt (logLoss y) (sigmoid z - ind y) z := by
   have h := (hasDerivAt_softplus z).fun_sub ((hasDerivAt_id z).const_mul (ind y))
@@ -146,7 +156,16 @@ theorem hasGradientAt_risk (w : ι → ℝ) :
       (WithLp.toLp 2 (∑ k, (sigmoid (w ⬝ᵥ X k) - ind (Y k)) • X k)) (WithLp.toLp 2 w) :=
   hasGradientAt_ofLp (hasFDerivAt_risk X Y w)
 
-/-- The derivative of the empirical risk at `w` in the direction `v`. -/
+/-- **Directional derivative of the empirical logistic risk.** Let $\iota$ be a finite index set and
+$(X_k, Y_k)_{k < m}$ data with features $X_k \in \mathbb{R}^\iota$ and Boolean labels $Y_k$, written
+$y_k \in \{0, 1\}$. The empirical logistic risk is $R(w) = \sum_{k < m} \bigl(\log(1 + e^{w \cdot
+X_k}) - y_k\, w \cdot X_k\bigr)$. For all $w, v \in \mathbb{R}^\iota$ the function
+$t \mapsto R(w + t v)$ is differentiable at $t = 0$ with derivative
+
+$$\frac{d}{dt}\Big|_{t=0} R(w + t v) = \sum_{k < m} \bigl(\sigma(w \cdot X_k) - y_k\bigr)\, (v \cdot
+X_k),$$
+
+where $\sigma(z) = 1 / (1 + e^{-z})$ is the logistic function. -/
 theorem hasDerivAt_risk_line (w v : ι → ℝ) :
     HasDerivAt (fun t : ℝ => risk X Y (w + t • v))
       (∑ k, (sigmoid (w ⬝ᵥ X k) - ind (Y k)) * (v ⬝ᵥ X k)) 0 := by
@@ -159,7 +178,10 @@ section Softmax
 
 variable {C : Type*} [Fintype C] [Nonempty C]
 
-/-- The cross-entropy of the class scores `z` on the label `y`: `logSumExp z - z y`. -/
+/-- **Cross-entropy of class scores.** Let $C$ be a nonempty finite set of classes. The
+cross-entropy of class scores $z \in \mathbb{R}^C$ on a label $y \in C$ is
+
+$$\ell_y(z) = \log \sum_{c \in C} e^{z_c} - z_y.$$ -/
 noncomputable def crossEntropy (y : C) (z : C → ℝ) : ℝ :=
   logSumExp z - z y
 
@@ -168,7 +190,9 @@ theorem crossEntropy_eq_neg_log_softmax (y : C) (z : C → ℝ) :
     crossEntropy y z = -log (softmax z y) := by
   rw [log_softmax, crossEntropy, neg_sub]
 
-/-- The cross-entropy is convex in the scores. -/
+/-- **Convexity of the cross-entropy.** Let $C$ be a nonempty finite set of classes and $y \in C$.
+The cross-entropy of class scores $z \in \mathbb{R}^C$ on the label $y$,
+$\ell_y(z) = \log \sum_{c \in C} e^{z_c} - z_y$, is a convex function of $z$ on $\mathbb{R}^C$. -/
 theorem convexOn_crossEntropy (y : C) : ConvexOn ℝ Set.univ (crossEntropy y) := by
   refine ⟨convex_univ, fun z _ z' _ a b ha hb hab => ?_⟩
   have h := convexOn_logSumExp.2 (Set.mem_univ z) (Set.mem_univ z') ha hb hab
@@ -190,14 +214,24 @@ theorem hasGradientAt_crossEntropy [DecidableEq C] (y : C) (z : C → ℝ) :
       (WithLp.toLp 2 (softmax z - Pi.single y 1)) (WithLp.toLp 2 z) :=
   hasGradientAt_ofLp (hasFDerivAt_crossEntropy y z)
 
-/-- The derivative of the cross-entropy in the direction `v` is `∑ c, softmax z c * v c - v y`. -/
+/-- **Directional derivative of the cross-entropy.** Let $C$ be a nonempty finite set of classes,
+$y \in C$, and $\ell_y(z) = \log \sum_{c \in C} e^{z_c} - z_y$ the cross-entropy of class scores
+$z \in \mathbb{R}^C$ on $y$. For all $z, v \in \mathbb{R}^C$ the function
+$t \mapsto \ell_y(z + t v)$ is differentiable at $t = 0$ with derivative
+
+$$\sum_{c \in C} \operatorname{softmax}(z)_c\, v_c - v_y,$$
+
+where $\operatorname{softmax}(z)_c = \frac{e^{z_c}}{\sum_{c' \in C} e^{z_{c'}}}$. -/
 theorem hasDerivAt_crossEntropy_line (y : C) (z v : C → ℝ) :
     HasDerivAt (fun t : ℝ => crossEntropy y (z + t • v)) (∑ c, softmax z c * v c - v y) 0 := by
   classical
   convert hasDerivAt_line_of_hasFDerivAt (hasFDerivAt_crossEntropy y z) v using 1
   simp [dotProduct, mul_sub, Finset.sum_sub_distrib, Pi.single_apply, mul_comm]
 
-/-- The cross-entropy is invariant under adding a constant to all scores. -/
+/-- **Cross-entropy is invariant under shifting the scores.** Let $C$ be a nonempty finite set of
+classes, $y \in C$, and $\ell_y(z) = \log \sum_{i \in C} e^{z_i} - z_y$ the cross-entropy of class
+scores $z \in \mathbb{R}^C$ on $y$. For every $z \in \mathbb{R}^C$ and $c \in \mathbb{R}$,
+$\ell_y(z + c) = \ell_y(z)$, where $(z + c)_i = z_i + c$. -/
 theorem crossEntropy_add_const (y : C) (z : C → ℝ) (c : ℝ) :
     crossEntropy y (fun i => z i + c) = crossEntropy y z := by
   rw [crossEntropy, crossEntropy, logSumExp_add_const]
@@ -244,8 +278,13 @@ theorem hasFDerivAt_softmaxRisk [DecidableEq C] (Y : Fin m → C) (W : C → ι 
 
 end Softmax
 
-/-- With two classes and scores `0` (for `false`) and `z` (for `true`), the cross-entropy is the
-log-loss. -/
+/-- **Two-class cross-entropy is the log-loss.** For a Boolean label $y$ (write $\bar y = 1$ if $y$
+is true and $\bar y = 0$ otherwise) and $z \in \mathbb{R}$, the cross-entropy on $y$ of the scores
+$0$ for false and $z$ for true is the log-loss of $z$:
+
+$$\log(e^{0} + e^{z}) - s_y = \log(1 + e^{z}) - \bar y\, z,$$
+
+where $s_y = z$ if $y$ is true and $s_y = 0$ otherwise. -/
 theorem crossEntropy_bool (y : Bool) (z : ℝ) :
     crossEntropy y (fun c => if c then z else 0) = logLoss y z := by
   cases y <;> simp [crossEntropy, logSumExp, logLoss, softplus, ind, add_comm]

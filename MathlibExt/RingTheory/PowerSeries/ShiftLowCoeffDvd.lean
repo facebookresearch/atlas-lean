@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -83,14 +83,12 @@ private theorem exists_coeff_eq_of_smul_eq_mul_X_add_C_pow_sub_X_pow
     simp [coeff_mul_X_pow']
     ring
 
-/-- Divisibility of low coefficients in `e • F = u * (X + C d) ^ n - X ^ n`
-over a commutative local domain.
+/-- **Divisibility of low coefficients after a shift.** Divisibility of low coefficients in
+`e • F = u * (X + C d) ^ n - X ^ n` over a commutative local domain.
 
 If `n` is invertible in `A`, `d` lies in the maximal ideal, `e ≠ 0`, and
 `j + 2 ≤ n`, then `d ∣ coeff j F`. No hypothesis that `u` or its constant
-coefficient is a unit is needed: when the constant coefficient is not a
-unit, the top coefficient relation instead shows that `e` itself is a unit
-up to the factor supplied by that relation. -/
+coefficient is a unit is needed. -/
 public theorem dvd_coeff_of_smul_eq_mul_X_add_C_pow_sub_X_pow
     [IsLocalRing A] [IsDomain A]
     {n : ℕ} (hn : IsUnit (n : A)) {d e : A} (hd : d ∈ maximalIdeal A) (he : e ≠ 0)

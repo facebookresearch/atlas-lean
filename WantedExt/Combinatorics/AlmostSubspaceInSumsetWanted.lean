@@ -27,9 +27,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.AlmostSubspaceInSumsetWanted
 
-/-! UnsolvedMath record `AIM-COMBINATORICS-0031` (AIM Problem Lists,
-Additive combinatorics and its applications, item 2.5,
-<http://aimpl.org/addcombapp/2/>). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0031`), CC BY 4.0. Source: AIM Problem Lists, Additive combinatorics and its
+applications, item 2.5, <http://aimpl.org/addcombapp/2/>. -/
 
 open scoped BigOperators
 

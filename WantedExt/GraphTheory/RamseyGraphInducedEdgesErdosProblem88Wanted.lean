@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.RamseyGraphInducedEdgesErdosProblem88Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #88, https://www.erdosproblems.com/88 (status PROVED).
-UnsolvedMath record UM-30006717 (`EP-88`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006717 (`EP-88`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 No clique or independent set of size `≥ ε log n` is: every clique and every independent set has
 fewer than `ε log n` vertices (natural logarithm). Erdős's original condition `e(G) ≫ n²` follows

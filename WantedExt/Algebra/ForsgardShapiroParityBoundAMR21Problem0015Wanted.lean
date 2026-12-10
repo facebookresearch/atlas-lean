@@ -30,7 +30,7 @@ namespace MathlibExt.Algebra.ForsgardShapiroParityBoundAMR21Problem0015Wanted
 /-!
 Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
 1 (2015), arXiv:1503.05295, Conjecture 10 (J. Forsgård, B. Shapiro). UnsolvedMath record UM-02200015
-(`AMR-021-0015`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-021-0015`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Real zeros are counted with multiplicity (`f.roots`, the multiset of real roots), as in
 Katkova–Shapiro–Vishnyakova (Shapiro is a coauthor), whose counterexample has a 13-fold real zero;
