@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/InformationTheory/FiniteChannelSimulation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dfe4718cf68abb4e8acddeff654c0095e53d234b868b725c27a1a96edaa42919", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves the trivial-extension entropy argument once in the private lemma `FiniteExtension.trivial_shannonEntropy_map_sub` (quality pass); existing statements and docstrings unchanged.", "upstream_sha256": "7fd102a813bb37c49946bc50e5f43ecef6b4f7f8a3656a21a9759c210e890940"}
-  ]
-}
