@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Search/LowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2531ae488f79e8ab1630caa9dee660dc13dc4ab67872c3254c26bd7677dd6fa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proof refactor — use functional induction for lowerBound loop lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "bdf1f987f94497fc830fe7ce7ba5a0c19cfefe1aa5ddabf1c41b92d380a44275"}
+  ]
+}
