@@ -179756,6 +179756,7 @@
 "Rep.diagonalSuccIsoFree_inv_hom_single": "a3c713cef1c40c97",
 "Rep.finiteDimensional_coind_and_finrank_coind_eq_index_mul": "458b3d352c61f628",
 "Rep.nonempty_repTorsionP_iso_repModP": "bee8738fad042180",
+"Rep.resCoindAdjunction_unit_comp_coindResAdjunction_counit": "5a52085a4be44a59",
 "Rep.resCoindUnit_comp_coindResCounit": "64a1a1c7f54b7134",
 "Rep.resFunctorCoreMonoidal": "7f1ba08715f3fe56",
 "Rep.resTensorIso": "6711615e0215f929",
