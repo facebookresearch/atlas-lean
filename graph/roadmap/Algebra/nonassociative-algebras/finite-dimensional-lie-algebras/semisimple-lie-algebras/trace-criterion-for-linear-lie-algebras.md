@@ -16,7 +16,7 @@ Let $k$ be a field of characteristic $0$, $V$ a finite-dimensional vector space 
 
 ## Expansion
 
-Attach solvability under scalar extension (Milne 3.3) and the polynomial description of the semisimple part used in the proof of 3.17 (Milne, pp. 20–21, 34, 39).
+Attach solvability under extension of the base field (Milne, Proposition 3.3, p. 34) and polynomial interpolation of the conjugate eigenvalues over $\mathbb C$ (Remark 1.23(b), p. 21, used in Theorem 3.17, p. 39).
 
 ## Sources
 

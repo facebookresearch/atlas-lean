@@ -33,6 +33,6 @@ be the *Casimir operator* of $(V, \rho)$. Then:
 
 ## Remarks
 
-In characteristic zero, [the trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md) by Milne's Proposition 4.8, so faithfulness supplies the required form.
+Milne, Chapter I, Proposition 4.8, p. 42, treats the nondegeneracy hypothesis in characteristic zero: [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md).
 
-Milne notes after Proposition 5.18 (p. 52) that, by item 3, $c_V$ is an automorphism of the $\mathfrak g$-module $V$ when $V$ is simple and $n \ne 0$ in $k$. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, computes the trace in the proof of Lemma 18.6, pp. 92–93, for the summand $\mathfrak g'$ complementary to the kernel of the trace form: the dimension there is $\dim\mathfrak g'$.
+Milne notes after Proposition 5.18 (p. 52) that $c_V$ is an automorphism of the $\mathfrak g$-module $V$ when $V$ is simple and $n \ne 0$ in $k$. P. Etingof, *Lie groups and Lie algebras*, lecture notes, arXiv:2201.09397v6 (2026), <https://arxiv.org/abs/2201.09397v6>, computes the trace in the proof of Lemma 18.6, pp. 92–93, for the summand $\mathfrak g'$ complementary to the kernel of the trace form: the dimension there is $\dim\mathfrak g'$.

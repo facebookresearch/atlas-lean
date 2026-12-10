@@ -18,4 +18,4 @@ Let $k$ be an algebraically closed field and $\mathfrak g$ a finite-dimensional 
 
 In this setting, Etingof notes immediately after Definition 19.2 that an element of both types is central.
 
-J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>, Chapter I, Definition 5.27, p. 55, defines semisimple and nilpotent elements through all representations instead, and notes on p. 56 that for a semisimple Lie algebra over a field of characteristic $0$ an element is semisimple, respectively nilpotent, in his sense exactly when its adjoint operator is.
+J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>, Chapter I, §5, pp. 54–56, works over a field of characteristic $0$. Definition 5.27 (p. 55) tests semisimplicity and nilpotence in every finite-dimensional representation. For a semisimple Lie algebra, Milne notes after Theorem 5.28 (p. 56) that the adjoint representation suffices for both tests.

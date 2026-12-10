@@ -4,7 +4,7 @@ Let $L$ be a Lie ring, for instance a [Lie algebra](lie-algebra.md) over a commu
 
 ## Remarks
 
-For a finite-dimensional Lie algebra over a field, Milne defines nilpotence by a finite filtration by ideals in which bracketing with the whole algebra sends each term into the next (Definition 2.1). Proposition 2.2 identifies this condition with termination of the lower central series.
+Milne's Definition 2.1 and Proposition 2.2 (Chapter I, pp. 26–27) treat finite-dimensional Lie algebras over a field. The definition above is for a Lie ring.
 
 ## Sources
 

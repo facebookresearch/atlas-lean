@@ -26,4 +26,4 @@ Attach the ideal property of the orthogonal complement for an invariant form (Mi
 
 ## Remarks
 
-For the adjoint representation, which is faithful when $\mathfrak g$ is semisimple, this gives the nondegeneracy of the Killing form; Milne uses this argument for nonzero $\mathfrak g$ in Theorem 4.13, p. 43. Over a field of characteristic $0$ that half of Cartan's criterion is also a case of [Cartan's criterion for a zero solvable radical in characteristic zero](../../semisimplicity-criterion-killing.md).
+For the adjoint case in characteristic zero see [Cartan's criterion for a zero solvable radical in characteristic zero](../../semisimplicity-criterion-killing.md); Milne states Theorem 4.13, p. 43, for a nonzero Lie algebra.

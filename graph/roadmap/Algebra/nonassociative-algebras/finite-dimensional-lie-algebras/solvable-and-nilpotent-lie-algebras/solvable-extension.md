@@ -4,7 +4,7 @@ Let $R$ be a commutative ring, $L$ a [Lie algebra](lie-algebra.md) over $R$ and 
 
 ## Remarks
 
-Milne states the finite-dimensional case over a field.
+Milne's Proposition 3.4(b) (Chapter I, p. 34) is the finite-dimensional case over a field.
 
 ## Sources
 

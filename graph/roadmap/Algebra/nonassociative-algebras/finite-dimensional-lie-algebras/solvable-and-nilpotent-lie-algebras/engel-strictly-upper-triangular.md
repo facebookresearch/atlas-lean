@@ -28,7 +28,7 @@ For the criterion involving the adjoint action, see [Engel's theorem](engel-theo
 
 ## Expansion
 
-Attach the common fixed-vector result for a nonzero representation by nilpotent operators (Milne, Corollary 2.9, proved independently on p. 29) and nilpotence of the strictly upper triangular algebra (p. 27).
+Attach the common nonzero fixed vector for an action by nilpotent operators on a nonzero vector space (Milne, Corollary 2.9, pp. 28–29), and nilpotence of the strictly upper triangular Lie algebra (p. 27).
 
 ## Sources
 
