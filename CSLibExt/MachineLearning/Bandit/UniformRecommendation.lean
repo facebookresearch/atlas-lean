@@ -26,12 +26,12 @@ namespace Cslib.MachineLearning.Bandit
 
 variable {k : ℕ}
 
-/-- **Balanced exploration counts.** With $k$ arms numbered from $0$ to $k-1$, after $n$ pulls
-in cyclic order beginning at arm $0$, arm $i$ has $\lfloor n/k\rfloor$ observations and one extra
-if $i<n\bmod k$.
+/-- **Balanced exploration counts.** For a budget $n$ and an arm $i$ numbered from $0$ to $k-1$,
+the assigned count is $\lfloor n/k\rfloor+\mathbf{1}\{i<n\bmod k\}$.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Algorithm 20 (cyclic allocation,
-up to a cyclic relabeling of the arms). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20
+(cyclic allocation up to a cyclic relabeling of the arms). -/
 def uniformPulls (n : ℕ) (i : Fin k) : ℕ := n / k + if i.val < n % k then 1 else 0
 
 private theorem uniformPulls_succ [NeZero k] (n : ℕ) (i : Fin k) :
@@ -50,10 +50,12 @@ private theorem uniformPulls_succ [NeZero k] (n : ℕ) (i : Fin k) :
     simp only [uniformPulls, Nat.succ_div_of_mod_ne_zero hne, hm]
     split_ifs <;> omega
 
-/-- **Counts on a cyclic run.** For any reward stacks and positive number $k$ of arms, the
-history that plays $t\bmod k$ at each zero-based round $t<n$ has the balanced count for each arm.
+/-- **Counts on a cyclic run.** For $k\ge1$ arms and any reward stacks, consider the history of
+the first $n$ rounds of the run playing arm $t\bmod k$ at each zero-based round $t$. Arm $i$ is
+played $\lfloor n/k\rfloor$ times, plus once more if $i<n\bmod k$.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Algorithm 20. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20. -/
 theorem pullCount_uniformRun [NeZero k] (X : ℕ → Fin k → ℝ) (i : Fin k) (n : ℕ) :
     pullCount i (detRun (fun t _ ↦ ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩) X n) =
       uniformPulls n i := by
@@ -66,12 +68,14 @@ theorem pullCount_uniformRun [NeZero k] (X : ℕ → Fin k → ℝ) (i : Fin k) 
 private noncomputable abbrev stackMean (i : Fin k) (n : ℕ) (X : ℕ → Fin k → ℝ) :=
   UCB.empMean (fun m ↦ X m i) n
 
-/-- **Fixed-budget empirical recommendation.** For $k\ge1$ arms, take the first $n$ rewards in
-cyclic allocation starting at arm $0$ from the independent arm stacks. Recommend the least arm
-maximizing its own empirical mean. When an arm has no observation its score is $0$.
+/-- **Fixed-budget empirical recommendation on reward stacks.** For $k\ge1$ arms and a budget
+$n$, the $m$-th zero-based entry on arm $i$ is the reward of its $(m+1)$-st pull. Score each arm
+by the mean of its first $\lfloor n/k\rfloor+\mathbf{1}\{i<n\bmod k\}$ entries; an empty mean is
+zero. Recommend the least arm of maximum score.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Algorithm 20. The source does not
-prescribe the least-index tie rule. -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20, up to a cyclic
+relabeling that starts the allocation at arm zero. The source permits any maximizer. -/
 noncomputable def uniformRecommendation [NeZero k] (n : ℕ) (X : ℕ → Fin k → ℝ) : Fin k :=
   ((List.finRange k).argmax fun i ↦ UCB.empMean (fun m ↦ X m i) (uniformPulls n i)).getD 0
 
@@ -89,13 +93,13 @@ private theorem score_le_recommended [NeZero k] (n : ℕ) (X : ℕ → Fin k →
   rw [hi, Option.getD_some]
   exact List.le_of_mem_argmax (List.mem_finRange a) hi
 
-private theorem measurable_recommendation [NeZero k] (n : ℕ) :
-    Measurable (uniformRecommendation (k := k) n) := by
-  let f := fun (X : ℕ → Fin k → ℝ) (i : Fin k) ↦ stackMean i (uniformPulls n i) X
-  have hf (i : Fin k) : Measurable fun X ↦ f X i := UCB.measurable_empMean_entry _ _
+private theorem measurable_empirical_argmax [NeZero k] {Ω : Type*} [MeasurableSpace Ω]
+    (f : Ω → Fin k → ℝ) (hf : ∀ i, Measurable fun X ↦ f X i) :
+    Measurable (fun X ↦ ((List.finRange k).argmax (f X)).getD 0) := by
   refine measurable_to_countable' fun i ↦ ?_
-  have eqs : uniformRecommendation n ⁻¹' {i} = {X | (∀ a, f X a ≤ f X i) ∧
-      ∀ a, f X i ≤ f X a → (List.finRange k).idxOf i ≤ (List.finRange k).idxOf a} := by
+  have eqs : (fun X ↦ ((List.finRange k).argmax (f X)).getD 0) ⁻¹' {i} =
+      {X | (∀ a, f X a ≤ f X i) ∧
+        ∀ a, f X i ≤ f X a → (List.finRange k).idxOf i ≤ (List.finRange k).idxOf a} := by
     ext X
     obtain ⟨j, hj⟩ := argmax_some (f X)
     change ((List.finRange k).argmax (f X)).getD 0 = i ↔ _
@@ -113,6 +117,10 @@ private theorem measurable_recommendation [NeZero k] (n : ℕ) :
     (Measurable.forall fun a ↦ Measurable.imp ?_ measurable_const)
   · exact measurableSet_setOfPred.mp (measurableSet_le (hf a) (hf i))
   · exact measurableSet_setOfPred.mp (measurableSet_le (hf i) (hf a))
+
+private theorem measurable_recommendation [NeZero k] (n : ℕ) :
+    Measurable (uniformRecommendation (k := k) n) :=
+  measurable_empirical_argmax _ (fun i ↦ UCB.measurable_empMean_entry i (uniformPulls n i))
 
 variable {ν : StochasticBandit k}
 
@@ -213,9 +221,12 @@ private theorem comparison [NeZero k]
 is $1$-sub-Gaussian and $n\ge k\ge1$. After $n$ cyclic pulls, let $J$ be the least empirical
 maximizer, $\mu_i$ the arm means, $\mu_*=\max_i\mu_i$, and $\Delta_i=\mu_*-\mu_i$. Then
 $\Pr(\Delta_J>0)\le\sum_{i:\Delta_i>0}\exp(-\lfloor n/k\rfloor\Delta_i^2/4)$.
-No uniqueness of the best mean is required.
+The probability is under the joint product law of the independent arm stacks, each consisting of
+i.i.d. draws from its arm law. Ties between optimal arms are allowed.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, §33.3 (uniform exploration). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), §33.3, here stated in the
+reward-stack model of §4.6 rather than on the history of Algorithm 20. -/
 theorem measureReal_uniformRecommendation_suboptimal [NeZero k]
     (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
     {n : ℕ} (hn : k ≤ n) :
@@ -237,10 +248,12 @@ empirical maximizer and $\Delta_i=\max_j\mu_j-\mu_i$ the gap in arm means. For e
 
 $$\mathbb E\Delta_J\le x+\sum_{i:\Delta_i>x}\Delta_i\exp(-\lfloor n/k\rfloor\Delta_i^2/4).$$
 
-The expectation is over the independent arm reward stacks, including the partially completed cycle.
+The expectation is under the joint product law of the independent arm stacks, each consisting of
+i.i.d. draws from its arm law, and includes any partially completed cycle.
 
-Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Theorem 33.1 (before minimization
-over the cutoff). -/
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Theorem 33.1 before
+minimization over the cutoff, here stated in the reward-stack model of §4.6. -/
 theorem integral_gap_uniformRecommendation_le [NeZero k]
     (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
     {n : ℕ} (hn : k ≤ n) {x : ℝ} (hx : 0 ≤ x) :
@@ -276,5 +289,97 @@ theorem integral_gap_uniformRecommendation_le [NeZero k]
       · simp only [ite_eq_right hg, add_zero]
         exact mul_le_mul_of_nonneg_left (le_of_not_gt hg) measureReal_nonneg
     _ = _ := by rw [sum_add_distrib, ← sum_mul, hsum, one_mul]
+
+/-- **Cyclic exploration policy.** For $k\ge1$ arms the action distribution after any history of
+$t$ pulls is the point mass at arm $t\bmod k$. Stopping after $n$ pulls gives the exploration
+history; the deployment decision is a separate function of that history.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20, lines 1–3,
+up to a cyclic relabeling of the arms. -/
+noncomputable def uniformPolicy [NeZero k] : Policy k where
+  kernel t := Kernel.deterministic (fun _ ↦ ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩) measurable_const
+  isMarkovKernel_kernel _ := inferInstance
+
+/-- **Empirical recommendation from an observed history.** Given a history of $n$ arm–reward
+pairs for $k\ge1$ arms, score each arm by its total observed reward divided by its pull count;
+an unobserved arm has score zero. Recommend the least-index arm with maximal score.
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Algorithm 20, line 4.
+The source does not prescribe the tie rule. -/
+noncomputable def historyRecommendation [NeZero k] (n : ℕ) (h : History k n) : Fin k :=
+  ((List.finRange k).argmax fun i ↦ UCB.rewardSum i h / pullCount i h).getD 0
+
+theorem measurable_historyRecommendation [NeZero k] (n : ℕ) :
+    Measurable (historyRecommendation (k := k) n) :=
+  measurable_empirical_argmax _ fun i ↦ (UCB.measurable_rewardSum i).div
+    ((measurable_of_countable (fun s : ℕ ↦ (s : ℝ))).comp (measurable_pullCount i))
+
+theorem historyRecommendation_detRun [NeZero k] (n : ℕ) (X : ℕ → Fin k → ℝ) :
+    historyRecommendation n (detRun (fun t _ ↦ ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩) X n) =
+      uniformRecommendation n X := by
+  unfold historyRecommendation uniformRecommendation
+  simp_rw [UCB.rewardSum_detRun, pullCount_uniformRun, UCB.empMean]
+
+private abbrev cycleAction [NeZero k] (t : ℕ) (_ : History k t) : Fin k :=
+  ⟨t % k, Nat.mod_lt _ (NeZero.pos k)⟩
+
+private theorem canonical_uniform_eq_map [NeZero k] (ν : StochasticBandit k) (n : ℕ) :
+    canonicalLaw ν uniformPolicy n = (UCB.stackLaw ν).map (fun X ↦ detRun cycleAction X n) := by
+  have hm : Measurable (fun X : ℕ → Fin k → ℝ ↦ (X, detRun cycleAction X n)) :=
+    measurable_id.prodMk (measurable_detRun (fun _ ↦ measurable_const) _)
+  rw [← map_snd_rewardStackLaw, rewardStackLaw_eq_map_detRun ν uniformPolicy (f := cycleAction)
+    (fun _ ↦ measurable_const) (fun _ ↦ rfl), Measure.map_map measurable_snd hm]
+  rfl
+
+/-- **Wrong deployment after cyclic exploration.** Take a stochastic bandit with $k\ge1$ arms,
+whose centered rewards are $1$-sub-Gaussian. For a budget $n\ge k$, pull the arms in cyclic order
+for $n$ rounds and use the empirical means in the observed history to recommend the least
+empirical maximizer $J$. With $\mu_i$ the arm means and $\Delta_i=\max_j\mu_j-\mu_i$, under the
+canonical law of this policy the probability of deploying a strictly suboptimal arm satisfies
+
+$$\Pr(\Delta_J>0)\le\sum_{i:\Delta_i>0}\exp(-\lfloor n/k\rfloor\Delta_i^2/4).$$
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), §33.3 (Algorithm 20). -/
+theorem measureReal_historyRecommendation_suboptimal_le [NeZero k]
+    (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
+    {n : ℕ} (hn : k ≤ n) :
+    (canonicalLaw ν uniformPolicy n).real {h | 0 < ν.maxMean - ν.mean (historyRecommendation n h)} ≤
+      ∑ i ∈ univ.filter (fun i ↦ 0 < ν.maxMean - ν.mean i),
+        Real.exp (-((n / k : ℕ) : ℝ) * (ν.maxMean - ν.mean i) ^ 2 / 4) := by
+  have hm := (measurable_of_finite ν.mean).comp (measurable_historyRecommendation (k := k) n)
+  have he : MeasurableSet {h : History k n | 0 < ν.maxMean - ν.mean (historyRecommendation n h)} :=
+    measurableSet_lt measurable_const (measurable_const.sub hm)
+  rw [canonical_uniform_eq_map, map_measureReal_apply
+    (measurable_detRun (f := cycleAction) (fun _ ↦ measurable_const) n) he]
+  simpa only [Set.preimage_ofPred_eq, cycleAction, historyRecommendation_detRun] using
+    measureReal_uniformRecommendation_suboptimal hν hn
+
+/-- **Expected deployment loss after cyclic exploration.** Let the $k\ge1$ arms have means
+$\mu_i$ and $1$-sub-Gaussian centered rewards. For $n\ge k$, pull the arms cyclically and let
+$J$ be the least maximizer of their empirical means in the resulting history of $n$ observations.
+Write $\Delta_i=\max_j\mu_j-\mu_i$. For every cutoff $x\ge0$, expectation under the canonical
+history law of the cyclic policy satisfies
+
+$$\mathbb E\Delta_J\le x+\sum_{i:\Delta_i>x}\Delta_i\exp(-\lfloor n/k\rfloor\Delta_i^2/4).$$
+
+Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms* (2020),
+[authors' edition](https://tor-lattimore.com/downloads/book/book.pdf), Theorem 33.1 for Algorithm
+20, before minimization over the cutoff. -/
+theorem integral_gap_historyRecommendation_le [NeZero k]
+    (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i))
+    {n : ℕ} (hn : k ≤ n) {x : ℝ} (hx : 0 ≤ x) :
+    ∫ h, ν.maxMean - ν.mean (historyRecommendation n h) ∂canonicalLaw ν uniformPolicy n ≤
+      x + ∑ i ∈ univ.filter (fun i ↦ x < ν.maxMean - ν.mean i),
+        (ν.maxMean - ν.mean i) *
+          Real.exp (-((n / k : ℕ) : ℝ) * (ν.maxMean - ν.mean i) ^ 2 / 4) := by
+  have hm := (measurable_of_finite ν.mean).comp (measurable_historyRecommendation (k := k) n)
+  rw [integral_canonicalLaw_eq_integral_detRun ν uniformPolicy (f := cycleAction)
+    (fun _ ↦ measurable_const) (fun _ ↦ rfl) n (g := fun h ↦ ν.maxMean -
+      ν.mean (historyRecommendation n h)) (measurable_const.sub hm)]
+  simpa only [cycleAction, historyRecommendation_detRun] using
+    integral_gap_uniformRecommendation_le hν hn hx
 
 end Cslib.MachineLearning.Bandit
