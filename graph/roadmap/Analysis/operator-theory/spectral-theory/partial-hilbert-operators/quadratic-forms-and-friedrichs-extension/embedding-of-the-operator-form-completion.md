@@ -22,7 +22,7 @@ $$
 
 ## Expansion
 
-Attach the real-diagonal criterion for symmetry (§2.2, Lemma 2.1, p. 67) and the Cauchy-sequence comparison for ordered norms (§0.3, Lemma 0.24, p. 24), as used in §2.3, p. 77.
+Attach the real-diagonal criterion for symmetry (§2.2, Lemma 2.1, p. 67), preservation of Cauchy sequences on passing to a weaker norm (§0.3, Lemma 0.24, p. 24), and boundedness of a Cauchy sequence (§0.1, p. 11), used on p. 77.
 
 ## Related topics
 
