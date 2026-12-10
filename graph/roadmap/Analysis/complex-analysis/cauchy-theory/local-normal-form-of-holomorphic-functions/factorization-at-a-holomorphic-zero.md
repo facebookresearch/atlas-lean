@@ -10,7 +10,6 @@ Let $f:U\to\mathbb C$ be holomorphic on the open set $U\subseteq\mathbb C$, and 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy on an open set means existence of a complex derivative at each of its points.
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): open discs in the complex plane.
-- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): the case of an isolated root with $w=0$.
 
 ## Proof depends on
 
@@ -29,3 +28,4 @@ Attach holomorphy of the shifted power series and uniqueness of its coefficients
 
 - [Local normal form at a zero, meromorphic order](exists-eq-pow-of-meromorphic-order-at-eq.md)
 - [A holomorphic function not identically zero has finitely many zeros in a disc](../finite-zeros-in-ball-of-not-identically.md)
+- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity defined through the meromorphic order.
