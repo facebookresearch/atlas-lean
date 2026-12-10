@@ -14,6 +14,7 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Fo
 - [The representation of finite GL₂ induced from two diagonal characters](borel-induced-representation.md).
 - [Conjugacy classes of GL₂ over a finite field of odd order](conjugacy-classes.md).
 - [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md).
+- [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md).
 - [Character of a representation](../characters-of-representations/representation-character.md).
 
 ## Proof depends on

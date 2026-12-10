@@ -13,6 +13,7 @@ where $g$ acts on the line $C_\mu$ by $\mu(\det g)$ and $W_\mu$ is irreducible o
 - [The representation of finite GL₂ induced from two diagonal characters](borel-induced-representation.md).
 - [One-dimensional complex representations of finite GL₂ in odd characteristic](determinant-characters.md).
 - [Simple module over a ring](../../../Algebra/modules/simple-module.md).
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md).
 
 ## Proof depends on
 

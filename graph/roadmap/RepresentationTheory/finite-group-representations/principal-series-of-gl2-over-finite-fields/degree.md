@@ -7,6 +7,7 @@ Its complex dimension is $q+1$.
 ## Depends on
 
 - [The representation of finite GL₂ induced from two diagonal characters](borel-induced-representation.md).
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md).
 
 ## Proof depends on
 
