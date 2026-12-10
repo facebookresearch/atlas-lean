@@ -2,4 +2,6 @@
 
 Voter-type models of species competition in which sites have quenched habitat preferences, and the resulting exponentially long coexistence.
 
-- [Exponential absorption time of the voter model with quenched habitat preferences](exponential-absorption-time-of-the-voter-model-with-quenched-habitat-preferences.md)
+- [Heterogeneous voter model: law of large numbers](heterogeneous-voter-model-law-of-large-numbers.md)
+- [Heterogeneous voter model: stable equilibria](heterogeneous-voter-model-stable-equilibria.md)
+- [Heterogeneous voter model: exponential exit time](heterogeneous-voter-model-exponential-exit-time.md)
