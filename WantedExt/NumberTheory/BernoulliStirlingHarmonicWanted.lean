@@ -17,7 +17,7 @@ public import MathlibExt.NumberTheory.Bernoulli.SumPolyBernoulli
 public import MathlibExt.NumberTheory.Bernoulli.TruncatedSumModPrime
 public import MathlibExt.NumberTheory.Bernoulli.WeightedSum
 public import MathlibExt.NumberTheory.EulerPolynomialFormulasComplete
-public import WantedExt.NumberTheory.GobelSequenceWanted
+public import MathlibExt.NumberTheory.GobelSequenceComplete
 public import Mathlib.NumberTheory.Harmonic.Defs
 public import MathlibExt.NumberTheory.BernoulliStirlingHarmonicPrimeMulSumBernoulliDivModPrime
 public import MathlibExt.NumberTheory.BernoulliStirlingHarmonicSumBernoulliHarmonicPowerIdentity

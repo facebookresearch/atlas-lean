@@ -10,7 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.GobelResidueExponentPeriod
-public import WantedExt.NumberTheory.GobelSequenceWanted
+public import MathlibExt.NumberTheory.GobelSequenceComplete
 public import MathlibExt.NumberTheory.GobelResidue
 
 /-!
