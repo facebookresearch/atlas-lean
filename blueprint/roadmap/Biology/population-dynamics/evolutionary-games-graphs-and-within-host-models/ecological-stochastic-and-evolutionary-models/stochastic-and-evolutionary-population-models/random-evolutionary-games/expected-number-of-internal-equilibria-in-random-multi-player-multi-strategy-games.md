@@ -17,13 +17,15 @@ where $\beta^i$ are differences between the payoffs of strategy $i$ and strategy
 
     $$E(2,d)\le\frac1\pi\sqrt{d-1}\sqrt{1+\frac\pi2\sqrt{d-1}};$$
 
-    hence the probability that a random $d$-player two-strategy game has the maximal number $d-1$ of internal equilibria is at most $\frac1\pi\sqrt{1+\frac\pi2\sqrt{d-1}}/\sqrt{d-1}\to0$. The expected number of stable internal equilibria is $E(2,d)/2$. (The lower bound $E(2,d)\ge\frac{d-1}{\pi\sqrt{2d-3}}$, so that $E(2,d)\to\infty$, is the case $\alpha=0$, $n=d-1$ of [Expected number of real roots of random polynomials from multiplayer games](expected-number-of-real-roots-of-random-polynomials-from-multiplayer-games.md).)
+    hence the probability that a random $d$-player two-strategy game has the maximal number $d-1$ of internal equilibria is at most $\frac1\pi\sqrt{1+\frac\pi2\sqrt{d-1}}/\sqrt{d-1}\to0$. The expected number of stable internal equilibria is $E(2,d)/2$. (The lower bound $E(2,d)\ge\frac{d-1}{\pi\sqrt{2d-3}}$, so that $E(2,d)\to\infty$, is the case $\alpha=0$, $n=d-1$ of [Expected number of real roots of random polynomials from multiplayer games](square-root-asymptotics-of-expected-real-roots.md).)
 
 3. *Two players.* $E(n,2)=2^{1-n}$, so the probability of the maximal number of internal equilibria tends to $0$ as $n\to\infty$.
 
 ## Depends on
 
-- [Expected number of real roots of random polynomials from multiplayer games](expected-number-of-real-roots-of-random-polynomials-from-multiplayer-games.md)
+- [Square-root asymptotics of expected real roots](square-root-asymptotics-of-expected-real-roots.md)
+- [Explicit finite-n bounds on expected real roots](explicit-finite-n-bounds-on-expected-real-roots.md)
+- [Jacobi-zero bounds on expected real roots](jacobi-zero-bounds-on-expected-real-roots.md)
 
 ## Expansion
 

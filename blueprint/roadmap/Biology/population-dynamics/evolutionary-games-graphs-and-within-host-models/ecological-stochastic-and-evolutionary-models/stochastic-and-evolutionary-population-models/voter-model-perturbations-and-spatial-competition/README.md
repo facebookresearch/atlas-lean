@@ -1,3 +1,4 @@
 # Voter model perturbations and spatial competition
 
-- [Complete convergence theorem for two-dimensional voter model perturbations](complete-convergence-theorem-for-two-dimensional-voter-model-perturbations.md)
+- [Complete convergence for 2D voter perturbations](complete-convergence-for-2d-voter-perturbations.md)
+- [Complete convergence for the q-voter model](complete-convergence-for-the-q-voter-model.md)
