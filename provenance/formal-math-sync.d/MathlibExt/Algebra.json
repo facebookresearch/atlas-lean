@@ -2589,7 +2589,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/CoefficientMapFunctoriality.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "34f462a30043666fe98c6a4d1ff312d31c1a6b9c2a66b698b87f0322ec70a0dd",
+      "published_sha256": "17211e8bfdc41b79b6dbe2b5586321d079f0f5c53c8bb32115fb9977ab4bd379",
       "rationale": "Add the Meta header and precise mathematical documentation for witness-independent coefficient-first Hochschild maps and their identity/composition laws, including noncommutative bimodules and the original common categorical heights. Replace only actual symmetric opposite-action, commuting-action and scalar-tower references by the canonical Module.CommutingOpposite interfaces. Preserve all original public declarations, noncommutative input sections, maps, signs, hypotheses and carrier-height requirements, with no new wrappers or result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "a9d1b289374af3fc766fa0913b1e9952ec8f580dcd786a725ae6f73a69dd6a82"
@@ -2607,7 +2607,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/DifferentialFormAlgebraNaturality.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "41ed467a76f8f7cec7a244cf46ef3dc5963bfc582aad39cc73026149f17e2c05",
+      "published_sha256": "4f036e82bfebbcac7941325dfab56ebf50dd3cdd1bead3889152eeb7bcc54cd0",
       "rationale": "Meta header and standalone mathematical documentation; use canonical commuting-opposite module and tower factories in the algebra/coefficient chain-map construction, preserving the g-semilinear differential-form map, its generator law and original raw/categorical universes.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "9c41d933099d8beb577315e918d9f8c58335721f33d6c6ae7b8897d715ae6209"
@@ -2625,7 +2625,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/DifferentialFormProjection.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "4ca781657f07143f2946849f325cec21d790a94639df9d5d6f7a8c454fa7f76e",
+      "published_sha256": "3a1d8be3b7749f1c997c16f0cf892cc8d6c11e6dc0aec8bba0240ba02f983a91",
       "rationale": "Add the Meta header and precise mathematical documentation for the Hochschild word projection to coefficient differential forms and its boundary-annihilation/chain/homology laws. Replace actual unqualified opposite-action, commuting-action and scalar-tower references by the canonical Module.CommutingOpposite APIs, preserving all original maps, coefficient order, signs, hypotheses and independent carrier universes; no duplicate wrappers or additional result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "85226c97789f09ea213b739352ba668e45dfcc87461b2b8c4012a33b090dcaf7"
@@ -2913,7 +2913,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/NormalizedDifferentialFormProjection.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "6436a9115bc7890bb1f57361c24bda9dedcfffde132d39b5f46d479ab51a50c5",
+      "published_sha256": "c632af1b062371f270e9f3363eefbed9ab4f56aed3c56fc70b7546c6896ffc02",
       "rationale": "Atlas adaptation of the original general API, preserving its immutable source attribution and mathematical documentation. Retain integral unit-degeneracy vanishing, the actual descended normalized form chain map and all factorization equations. Reflow long statements at 100 columns without altering mathematical hypotheses, signs, public names, privacy or independent universes. Replace retired symmetric opposite-action wrapper names with the existing Module.oppositeOfCommutingAction and its commuting-action and scalar-tower laws, keeping the literal module instances and independent worlds. Use ordinary proof lets for the three Prop-valued dictionaries. Reflow the longer canonical instance expressions at 100 columns.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "b2afab6fe74c464a5a2e63a39f064e961a43d3621eb864740ac0b44250bfc3ca"
@@ -2922,7 +2922,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/NormalizedEulerianHodge.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "d59184f126ef41339c3dea34af3248d9c8af6e082b639e42b3f73ac4fb6a2892",
+      "published_sha256": "8852b4827b628f95aea1d562a29b16713f6c1997fe38e538153dc1220aa269d4",
       "rationale": "Atlas adaptation of the original general API, preserving its immutable source attribution and mathematical documentation. Retain the locally finite rational normalized Hodge image decomposition, homology maps and naturality; qualify its two categorical Sigma.desc names. Reflow long statements at 100 columns without altering mathematical hypotheses, signs, public names, privacy or independent universes. Replace retired symmetric opposite-action wrapper names with the existing Module.oppositeOfCommutingAction and its commuting-action and scalar-tower laws, keeping the literal module instances and independent worlds. Use ordinary proof lets for the three Prop-valued dictionaries. Reflow the longer canonical instance expressions at 100 columns.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "974e856b5bfeb506d530f81cb135d41d57bd78a26f0f718caf3d1bbe57a133b3"
@@ -2949,7 +2949,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialAntisymmetrization.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "86e311fe8269a9d2c100969f74349ca6700b593b963b8d72d610b14f02612009",
+      "published_sha256": "193c7032d85c874facbbac591990540c2f9b2a7cb403fd22c24241a50893b729",
       "rationale": "Add the Meta header and precise documentation of full polynomial antisymmetrization and bar/coefficient chain maps. Replace the actual Symmetric action, commuting-action and scalar-tower references with the canonical Module.CommutingOpposite APIs, preserving all original coefficient maps, signs, hypotheses and carrier universes; no legacy wrappers or result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "f2e6382b7e26ee20f4ac7830ee8b5186cfd190a1be0f25592fdf61f1b02fe9df"
@@ -2958,7 +2958,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialCoefficientAlgebraComparison.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "08f3809914ea957e50dd500043985740058ca88bf0194e7bd2cd68fda90761ec",
+      "published_sha256": "329998b522a997c028e7ced0b3d18e43f3de09b3e728e39c955a3cf0be1ccdae",
       "rationale": "Preserve all original polynomial coefficient comparison hypotheses, universes, balanced transport maps and proof bodies. Escape the scalar-type argument name R in four opposite-action factory calls so it is parsed as the named binder rather than the local restriction-functor notation. The independent-world ZMod6 client pins its original native lifted ground-module instance before the target scalar-tower declarations; all equations and nonzero constant-two control are retained. Native compilation is pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "d3d97952f622e5581eb337fc83f751445d7498b3f8b0c7ac510b846a2f700d6c"
@@ -2985,7 +2985,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialDiagonalCoefficients.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "bf536105d5d0ca81e161e4bc086fd0a9416c22ce2b84e4ae3f4dc874fe401331",
+      "published_sha256": "bb3ca5a1a8c28c798741a7b55fbd41f93a8a9bd84a0696d3f6bb7aa78fcd9a56",
       "rationale": "Add the Meta header and precise polynomial diagonal coefficient and homology documentation. Use canonical Module.CommutingOpposite action/commutation/tower APIs instead of the Symmetric wrappers. Preserve the full signed coefficient differential, the symmetric zero-differential argument, actual homology/degree-zero coordinates, arbitrary variable types and all coefficient worlds without added flatness/projectivity hypotheses.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "33605b0e87b3f61c3a030ab06f29f760363e6eb3def9bdc9af38f7fa09d7209a"
@@ -3003,7 +3003,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialDiagonalFormCoordinates.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "99677401e25e5b7d8a7eda2da2a3fe6329220c5ff5c699af9b6e4c7d704b4f2a",
+      "published_sha256": "d0c3db412ef46ed69b043460a882fb2c23b4496408865cc0ed5973e66f3a273b",
       "rationale": "Publish the retained semilinear cotangent coordinate map, its generator values and the exterior/balanced-coefficient formulas: a diagonal scalar e acts through multiplication μ(e), and a variable generator maps to dX. Replace24 opposite-action factory references with the established Module factories and import their canonical module directly. Retain arbitrary variable sets, degrees and independent coefficient worlds without flatness; wrap existing long lines without changing their tokens.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "c74e4edb36c9cd6021630e89171687fd46d9756694c21ba03175bbe5db239084"
@@ -3012,7 +3012,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialDifferentialFormAlgebraNaturality.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "f59faf83f0bf632978fd927453c38cc11fa60f139e9a25c1908d0482a3169df5",
+      "published_sha256": "aa88cab698aaca65c9757c4de4dfaa87aedc90b4eb2a76b1eaf88bf1b3379517",
       "rationale": "Publish the retained forward, inverse and homology naturality squares for a polynomial algebra map g and a compatible coefficient map f. Preserve the Jacobian action on differential-variable words, commutative ground ring and compatible independent source/target module worlds, without coefficient flatness. Replace8 opposite-action factory references with the established Module factories and import their canonical module directly; wrap existing long lines without other code changes.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "c2205ed435bb4dc88b6c549cdf146760572c6aab3bcbbe9bd63bd1a494b73814"
@@ -3030,7 +3030,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialDifferentialFormComplexComparison.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "2db590932f38d705234692c66b3ad21005931168e29a42ca77ee4a37a34580bd",
+      "published_sha256": "18ae58ba6b76c9dff5864f4a9177d75b1dde26e82748c5adb330597b69bb12b2",
       "rationale": "Publish the retained polynomial diagonal-to-form chain isomorphism, signed inverse tensor formula and homology comparison for arbitrary commutative ground rings and compatible coefficient modules. Reuse the existing polynomial diagonal homotopy equivalence and native component-isomorphism and homology constructors, without coefficient flatness or division by a factorial. Replace32 opposite-action factory references with the established Module factories and import their canonical module directly; preserve every declaration, hypothesis, independent universe and all other code tokens.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3bbc38169c1c8d1ed3196c3dc930de86b2be4e3d61fd39524cc34b1c294526d2"
@@ -3039,7 +3039,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialEulerianRepresentatives.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "aec69f5cf45916d9f5a1089359b7e5bd83f0453cb61c1ab93d5086861aa3b6d9",
+      "published_sha256": "1e9d050e3f59478c0c58a24db2cd5ee5ea6e5b260a68e69f25d9f707cbcc09b3",
       "rationale": "Add the Meta header and precise documentation of polynomial Eulerian representatives and their coordinate formulas. Replace the actual Symmetric action, commuting-action and scalar-tower references with the canonical Module.CommutingOpposite APIs, preserving all original coefficient maps, signs, hypotheses and carrier universes; no legacy wrappers or result assumptions. Use the native exteriorPower.toTensorPower map at each actual map occurrence; keep the genuine naturality and coefficient-Eulerian theorem names with the native map expressions. Preserve the original Algebra ℚ k hypothesis, all signs and independent worlds.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "833da06391b1ae2e9b75ce261a87accfdaf34c6aaba5e757faa8610a102ffc89"
@@ -3048,7 +3048,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialExteriorCoordinates.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "8e0fd3064773c37c12ee110b92da5cb7c51709231e22d3146d85605005a78fcd",
+      "published_sha256": "b54a041ec615dadc3d2af77f9699f699bafb39e8e0e74663ef538df67781b1c3",
       "rationale": "Add the Meta header and precise documentation of polynomial exterior-coordinate maps. Replace the actual Symmetric action, commuting-action and scalar-tower references with the canonical Module.CommutingOpposite APIs, preserving all original coefficient maps, signs, hypotheses and carrier universes; no legacy wrappers or result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "65efbecfdd06a13da120723196074bca37313168108c0efa352e5d2bb2d66775"
@@ -3057,7 +3057,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialFormProjection.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "7ccebb129b0ef83ebeacd64d69ee32c264cc65374f5e5c2bf1e22231da74bb03",
+      "published_sha256": "c816405f29db4adcae83c2d80027e11f96e5098bb2b4067e23bc3a3352c63aad",
       "rationale": "Atlas adaptation of the original general API, preserving its immutable source attribution and mathematical documentation. Retain the native polynomial differential-coordinate projection and factorial law for the actual signed antisymmetrization homology map. Reflow long statements at 100 columns without altering mathematical hypotheses, signs, public names, privacy or independent universes. Replace retired symmetric opposite-action wrapper names with the existing Module.oppositeOfCommutingAction and its commuting-action and scalar-tower laws, keeping the literal module instances and independent worlds. Use ordinary proof lets for the three Prop-valued dictionaries. Use native exteriorPower.toTensorPower via its direct Pairing import in the original integral factorial projection proof; the existing signed tensor map and factorial theorem already use that native map.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "7d7be0ed0532d1535ffe002024f0cf6ae1a13ec412799ef2d57187078e01454a"
@@ -3075,7 +3075,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialNormalizedExterior.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "c23077e2cab39ea5396fe8e42f0447337964ad2f13303552a1eee07826da2176",
+      "published_sha256": "ab74a9c4200c1eaac6a6ab7e01c037b0c5186799572156eb3a398aedb457b1e2",
       "rationale": "Add the Meta header and precise documentation of normalized polynomial Hochschild and exterior-coordinate maps. Replace the actual Symmetric action, commuting-action and scalar-tower references with the canonical Module.CommutingOpposite APIs, preserving all original coefficient maps, signs, hypotheses and carrier universes; no legacy wrappers or result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "18176f1ba653a1f1b0d72da5b285b35c842b997fb71dcfab84a9e346ccf5a7f2"
@@ -3093,7 +3093,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/PositiveAlgebraCochains.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "0a3ab812e9ceb0935b891c6a506d7307833b055a676fb70a5570aff990bb9811",
+      "published_sha256": "e3e325f92249e9c6ed94d855f0e2aa6a64697c4c8461075562dbd026ecb09d5c",
       "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace vague prerequisite/polynomial Hochschild prose with self-contained mathematical docstrings and faithful signs, formulas, hypotheses and universes. Preserve all noncomment Lean tokens, names, privacy, imports, options and legal text; correct scoped-notation/local-instance doc attachment only. This file provides regular proper-shuffle quotient Hom cochains, their tensor-coordinate equivalence and coboundary formula. Replace the actual local opposite-module, commuting-action and scalar-tower wrapper references with the existing Module.CommutingOpposite interfaces, preserving the represented actions and all coefficient/ring carrier universes. Wrap long source and mathematical documentation lines at 100 columns without changing nonwhitespace Lean tokens.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "285520cb3c1de8430dbf39104678b7e85f307fb8e535f5878ac84ff45759d0b0"
@@ -3120,7 +3120,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/ProperShuffleCotangentNaturality.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "43ed296b69a391e154f9ba4a3f137936860820acf6791e88fc2e6a5775ef69a2",
+      "published_sha256": "c66fba6ccdcc5c33dd1803226de0a381acce12cd4f2bf18019db803519c2bbf3",
       "rationale": "Meta header and standalone mathematical documentation; replace the removed symmetric opposite-action wrappers by canonical commuting-opposite module, action and scalar-tower factories, preserving integral relation/augmentation naturality, independent raw worlds and the separate rational Eulerian laws. Native compatibility repair uses reflexive tensor-power casts, native tensor extensionality, qualified monoidal bifunctor names, explicit chain/quotient component equations and the existing canonical positive kernel-tail embedding; all declaration signatures, integral relation/augmentation maps, raw universe parameters and separate rational hypotheses are unchanged. Resolve the current native residuals with applied multilinear-map evaluation, the graded tensor multiplication formula, the canonical bifunctor summand-map lemma and pointwise quotient component equations. Preserve every original declaration header, tensor/sign order, map hypothesis and independent category/module world; no new assumption or compatibility option is added. Repair current native proof boundaries by normalizing scalar application in shuffle naturality, expressing the tensor-hom summand law through the native mapBifunctorMap comparison, and rewriting chain-map components before quotient-map composition. The public statements, map orders, signs, hypotheses and independent universe parameters are unchanged. The current signed-shuffle summands are evaluated by the native additive evaluation homomorphism and its integral scalar law. The independent-world section encloses the complex section to retain the existing private naturality helper without exporting an additional declaration. Chain-map composition is derived from raw tensor-map composition and projection naturality, cancelling the degreewise quotient projections using their actual surjectivity. All public declarations, hypotheses, map orders, signs, universe binders and existing client cases are retained. Correct the generated additive map_zsmul argument order and elaborate the existing private naturality proof through the native private_decl% term inside the exposed public constructor. All public headers, raw shuffle signs, map orders, independent worlds, polynomial hypotheses and client cases are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "af318ee7253a145a8df4f9bef1bc628d3d0ae79295bbedae0d3b3ead785d8e3e"
@@ -3174,7 +3174,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricBalancedCutsBoundary.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "11ec9c7ebbc7d03a7e0eca924bc4e8801fbedbbc420043eb655b6e5ea1a9275d",
+      "published_sha256": "4752496ff1b5ffe6cc1884f4608c15a37d30e46ae4cd03e87d76392bfd47fe61",
       "rationale": "Add the Meta header and precise mathematical documentation for the complete balanced deconcatenation boundary identities and signed middle-head cancellation. Use canonical Module.CommutingOpposite references at actual coefficient action/tower sites. Preserve every original map, sign, degree, commutative-ring/coefficient hypothesis and independent carrier universe; retain Algebra ℚ k exactly in the rational statements, with no extra result assumptions or duplicate wrappers.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e0774e3fa6784cce50ca17450e88a50f5a2d440c442e0a94444c089efb3bb404"
@@ -3192,7 +3192,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricCoefficientMaps.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "d5cbd3dff1693578d2b57e5b5af7fce21d243ab3cda1ed1f96d0491922565de5",
+      "published_sha256": "5b4c0e7b2c42bf8f0139e05ab65f1dd1d991eb23874961b634bacfa66179ae14",
       "rationale": "Meta header and standalone mathematical documentation; use the canonical commuting-opposite module, action and scalar-tower factories for coefficient boundary naturality, preserving every algebra-linear map, quotient representative and coefficient-world parameter.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "cab070b67f2c2051f525f85a5275ac1713d20065c603711a9d4b54ee70750641"
@@ -3201,7 +3201,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricCoefficients.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "e2fc7a13a479e0d132dc4312cb6eb7738afe5ec87e5b65d0ce2e28f358900a69",
+      "published_sha256": "830ddd96dd667765a65bbed5e0eab6a1c584d5d7fe49824c07e1ba9528927fa1",
       "rationale": "Add the Meta header and precise symmetric Hochschild coefficient documentation. Remove the exact opModule/opModule_smul/actionsComm/kOpComm wrappers in favor of Module.CommutingOpposite, and relocate the genuine tower law to the canonical neutral Module owner with its stronger original-free generality. Preserve all symmetric complexes, simplicial coordinates, normalization maps, action values and original commutative-ring/scalar-tower hypotheses.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e7a0596161ad97f0b5ff1bffa61a39b701b2a4216b5f072e760649aaaeeec522"
@@ -3210,7 +3210,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricDiagonal.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "fb1608f6359472ba2d03318b76ff6cd7463cceb14885b2e14d26c61a614efc6d",
+      "published_sha256": "686d74f8b26cd40077560e322c5fff6e6e96e1824f2c5e0483552d558db34de1",
       "rationale": "Add the Meta header and precise mathematical documentation for the symmetric coefficient diagonal, face compatibility, and signed Hochschild shuffle pairing. Replace actual unqualified opposite-action, commuting-action and scalar-tower references by the canonical Module.CommutingOpposite APIs, preserving all original maps, coefficient order, signs, hypotheses and independent carrier universes; no duplicate wrappers or additional result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "4cc8650fea2d9ddaf7a4b5cf9e713fa8d8d3382e6c5402cd9199b1068d2dd53d"
@@ -3219,7 +3219,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricEnvelopingBarComparison.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "99d7c26890c2bffc6e856593b5331b6c54e4486652e16d5a399542f60d0f186b",
+      "published_sha256": "15e5fdb007cc5ea90517cb50bb11d120b69b52e19bd37c0b75bd94fa8fe550d1",
       "rationale": "Meta header and standalone mathematical documentation; use the canonical commuting-opposite action and tower factories in the symmetric enveloping-bar comparison, preserving all endpoint factors, tensor representatives and coefficient-map naturality.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ff005965554b733b5952cc25742a1d1523066518a5b7cefa112ed352814fe1c7"
@@ -3318,7 +3318,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricHarrisonDegreeOne.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "f9dd22a55bb44d8cf34c6dc183fe7fbf843082610c6959dcb01bba6c3e50d3a0",
+      "published_sha256": "44c7f82edd1e94d562016cfd8f47b8487e5e02dac148fcd02fcf2b78f2c824a2",
       "rationale": "Meta header and standalone mathematical documentation; replace removed symmetric opposite-action wrappers by the canonical commuting-opposite factories, preserving the proper-H1 coefficient Kaehler equivalence, class formula and naturality without rational or flatness hypotheses.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "77f35765bb1c6e6f595972e06253a889d90aacecf46743af437f391d37f717ce"
@@ -3336,7 +3336,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricNormalizationAlgebra.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "da2d99a5bbc221e8c57a55157f45b0146cce86cefce0b7600ca035e3d89ec0b0",
+      "published_sha256": "6be9137728d79d60b15e37c39efb06abc985a7983a4ea75caaf10c8e18a27f95",
       "rationale": "Consolidate general positive quotient comparisons and proper-shuffle normalization APIs: canonical smart/strict/image quotient maps, integral chain/cotangent naturality, scalar-restriction comparison, and the ground homotopy equivalence transported from the one earned algebra-linear equivalence. Reuse canonical HH0 and homotopy acyclicity providers; retain original maps, signs, hypotheses, coefficient universes and contractions. This file provides algebra-linear normalization, its coefficient naturality and the complete Hom-cochain homotopy comparison. Replace the actual local opposite-module, commuting-action and scalar-tower wrapper references with the existing Module.CommutingOpposite interfaces, preserving the represented actions and all coefficient/ring carrier universes. Wrap long source and mathematical documentation lines at 100 columns without changing nonwhitespace Lean tokens.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "770cdaf35e63ecfb3502f5d06d1d3b192b7acfa5261332333f36e048b4c4c554"
@@ -3345,7 +3345,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricNormalizationHomotopy.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "2aa69af7c676e6d64003f1a4545cbe8179fe451355233799d9eb42a290edf7c6",
+      "published_sha256": "168391b84301aa4b2079669e6ab548aba14fba5ec788e4cb2b31c196e4c8f901",
       "rationale": "Add the Meta header and precise mathematical documentation for the actual symmetric Hochschild normalization homotopy equivalence, its forward quotient map and Moore section. Use the canonical Module.CommutingOpposite action/commutation/scalar-tower interfaces at the actual consumer sites, preserving every original map, hypothesis, sign, factor order and carrier universe; keep the original common-height requirements where present and add no result assumptions or legacy wrappers.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ab1370f3a593789f713c986f5d169609f6920a41445c6433309ec29ac6e3be22"
@@ -3363,7 +3363,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricPairingNaturality.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "209f787efe3daa1209a6fe11abac51b7727eaf3b258502d50a49846bf90074d8",
+      "published_sha256": "baada3e5b04937a6380760d1dcbf12325c2bdbf52ea0b86761df3bd7dccb1821",
       "rationale": "Retain the actual tensor construction and all original coefficient, functor, shape and independent-universe hypotheses. Replace the deleted HomologicalComplex tensor composition, identity or summand wrappers with the canonical CochainBifunctor and CochainTensorSummands laws, reversing composition equation orientations where required. All public mathematical maps, signs, statements and genuine theorem names are preserved; add direct canonical imports and no duplicate API. Expose only the native tensorHom abbreviation at the actual composite diagonal/shuffle proof boundary before mapBifunctorMap_comp, preserving all original source/target coefficient heights, maps and signs.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "13f61ff0243f581fa12a3d09d95fa4f3eca69acf0351631cc731f4c17a988440"
@@ -3372,7 +3372,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricPositiveAlgebra.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "a219c17ec6984b0f5e2fce045c9be8b5c29e148ff3b6c75243b66808c2b22a27",
+      "published_sha256": "42878cc5e8a97a8d4b4c735f82db8c6d3a1f20be95de68a149f1540375f28c33",
       "rationale": "Add the Meta header and precise mathematical documentation for coefficient algebra actions, A-linear proper-shuffle relations and quotient differentials, with the original scalar-restriction comparisons. Replace only actual symmetric opposite-action, commuting-action and scalar-tower references by the canonical Module.CommutingOpposite interfaces. Preserve all original public declarations, noncommutative input sections, maps, signs, hypotheses and carrier-height requirements, with no new wrappers or result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "20ad8e1f031db0907c0de8324b4ec1270618efcb705cbe09dbd7c450d101e916"
@@ -3390,7 +3390,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricPositiveNormalized.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "67fef0a58ac1dd109e5779296aa748e9d1850f4f06ad13a9a5c16dd193f01b53",
+      "published_sha256": "944996b98faf6b6594c40422135abbeea1c2604f32e9faa8e0ef64fdae7268aa",
       "rationale": "Add the Meta header and precise mathematical documentation for normalized both-positive shuffle relations, descended normalization maps, kernel and surjectivity laws, and natural quotient/homology/cohomology maps. Replace only actual symmetric opposite-action, commuting-action and scalar-tower references by the canonical Module.CommutingOpposite interfaces. Preserve all original public declarations, noncommutative input sections, maps, signs, hypotheses and carrier-height requirements, with no new wrappers or result assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "202aa2a9c5de5fb9cf28043d5bcd1c533fb57666b8062991bbf592d6b8d27a23"
@@ -3408,7 +3408,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricScalarSimplicial.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "e3880f22796f7e95daa64085cabcde4af64ae1329aa3612607ca850e8ccd6c87",
+      "published_sha256": "7e5990f9165da640ed445a5051db8c5375b8e5138176e7fc7f28a2759d5a0e61",
       "rationale": "Add the Meta header and precise mathematical documentation for coefficient scalar bar maps and scalar compatibility of native normalization projectors and homotopies. Use canonical Module.CommutingOpposite references at actual coefficient action/tower sites. Preserve every original map, sign, degree, commutative-ring/coefficient hypothesis and independent carrier universe; retain Algebra ℚ k exactly in the rational statements, with no extra result assumptions or duplicate wrappers.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3edd7d16215692dac92eb2e683269b3e4ce1f18a8bb7846061db39dd98b64428"
@@ -3417,7 +3417,7 @@
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricShuffleCoordinates.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "3f41842e08a301cf5572ae33ab2295a85c0fff30ab943ba540109fb1fe7b960e",
+      "published_sha256": "62ff19e8f79f7edabba2c725bd2bc2debf1cf3d8d64bb266c31a72c34cb5f707",
       "rationale": "Add the Meta header and precise mathematical documentation for signed raw coefficient shuffle coordinates and their factorwise normalization formulas. Use the canonical Module.CommutingOpposite action/commutation/scalar-tower interfaces at the actual consumer sites, preserving every original map, hypothesis, sign, factor order and carrier universe; keep the original common-height requirements where present and add no result assumptions or legacy wrappers.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "097e12f6c674a225e587a56af9675a1a72ead7236deecb6ca64b045015c702cb"
@@ -5399,7 +5399,7 @@
       "path": "MathlibExt/Algebra/Module/CommutingOpposite.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "ef8f368ea6c32eb80d2ac1f647780042b5a02445d6102d67e401ab87302fb138",
+      "published_sha256": "24972e51b5c36271ece50cefae064c89c72cc774705959d31dcece82062f46df",
       "rationale": "Retain the opposite module action constructed from commuting scalar operators and its scalar/precomposition coordinate laws over a semiring. Remove the redundant actionsComm self-specialization; callers may use oppositeOfCommutingAction_smulComm with R=A directly. Preserve all module, commutation and universe assumptions.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "07c3a331b72fec9591815aaabb910e6efb2e890abace12d16d70b335e03ac04b"

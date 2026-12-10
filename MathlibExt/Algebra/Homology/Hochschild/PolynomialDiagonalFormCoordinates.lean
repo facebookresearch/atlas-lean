@@ -186,9 +186,9 @@ A-bimodule. The degree-n coefficient-form equivalence sends m ⊗_E(e·(e_{a(0)}
 theorem symmetricCoefficientFormDegreeEquiv_mk_smul_basis
     (n : ℕ) (m : M) (e : MvPolynomial.PolynomialEnveloping k σ) (a : Fin n → σ) :
     letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
-    letI := Module.oppositeOfCommutingAction_actionsComm (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
     letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -202,9 +202,9 @@ theorem symmetricCoefficientFormDegreeEquiv_mk_smul_basis
         exteriorPower.ιMulti (MvPolynomial σ k) n
           (fun j => KaehlerDifferential.D k (MvPolynomial σ k) (MvPolynomial.X (a j))) := by
   letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
-  letI := Module.oppositeOfCommutingAction_actionsComm (MvPolynomial σ k) M
+  letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
   letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower (MvPolynomial σ k) M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
   letI : Module k
       (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -224,9 +224,9 @@ A-bimodule. For m ∈ M and a : Fin n → σ, the degree-n coefficient-form equi
 theorem symmetricCoefficientFormDegreeEquiv_mk_basis
     (n : ℕ) (m : M) (a : Fin n → σ) :
     letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
-    letI := Module.oppositeOfCommutingAction_actionsComm (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
     letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -250,9 +250,9 @@ theorem symmetricCoefficientFormDegreeEquiv_mk
     (n : ℕ) (m : M)
     (x : ⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :
     letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
-    letI := Module.oppositeOfCommutingAction_actionsComm (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
     letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -267,9 +267,9 @@ theorem symmetricCoefficientFormDegreeEquiv_mk
   classical
   letI : LinearOrder σ := linearOrderOfSTO WellOrderingRel
   letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
-  letI := Module.oppositeOfCommutingAction_actionsComm (MvPolynomial σ k) M
+  letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
   letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower (MvPolynomial σ k) M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
   letI : Module k
       (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=
@@ -381,9 +381,9 @@ A-bimodule. For a : Fin n → (⊕ᵢE·eᵢ) and m ∈ M, the coefficient-form 
 theorem symmetricCoefficientFormDegreeEquiv_mk_ιMulti
     (n : ℕ) (m : M) (a : Fin n → (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :
     letI := Module.oppositeOfCommutingAction (MvPolynomial σ k) M
-    letI := Module.oppositeOfCommutingAction_actionsComm (MvPolynomial σ k) M
+    letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := (MvPolynomial σ k))
     letI := Module.oppositeOfCommutingAction_smulComm (MvPolynomial σ k) M (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower (MvPolynomial σ k) M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower (MvPolynomial σ k) M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k (MvPolynomial σ k) M
     letI : Module k
         (⋀[MvPolynomial.PolynomialEnveloping k σ]^n (σ →₀ MvPolynomial.PolynomialEnveloping k σ)) :=

@@ -58,15 +58,15 @@ Inserting a unit into any Hochschild tail position and then applying the coeffic
 differential-form chain map gives the zero map. -/
 theorem coefficientDifferentialFormChainMap_degeneracy (n : ℕ) (i : Fin (n + 1)) :
     letI := Module.oppositeOfCommutingAction A M
-    let := Module.oppositeOfCommutingAction_actionsComm A M
+    let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
     let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-    let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+    let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     ModuleCat.Algebra.Hochschild.degeneracy k A M n i ≫
       (coefficientDifferentialFormChainMap k A M).f (n + 1) = 0 := by
   letI := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let g : (ModuleCat.Algebra.Hochschild.chainComplex k A M).X n ⟶
       (ModuleCat.Algebra.Hochschild.chainComplex k A M).X (n + 1) :=
     ModuleCat.Algebra.Hochschild.degeneracy k A M n i
@@ -99,9 +99,9 @@ every unit degeneracy. -/
 def normalizedCoefficientDifferentialFormChainMap :
     normalizedChainComplex k A M ⟶ coefficientDifferentialFormComplex k A M := by
   letI := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationDesc k A M
     (coefficientDifferentialFormChainMap k A M)
     (coefficientDifferentialFormChainMap_degeneracy k A M)
@@ -115,9 +115,9 @@ theorem normalizationProjection_differentialForms :
     normalizationProjection k A M ≫ normalizedCoefficientDifferentialFormChainMap k A M =
       coefficientDifferentialFormChainMap k A M := by
   letI := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationProjection_desc k A M
     (coefficientDifferentialFormChainMap k A M)
     (coefficientDifferentialFormChainMap_degeneracy k A M)
@@ -128,16 +128,16 @@ In each degree, the factorwise normalized quotient map followed by the descended
 component equals the coefficient-form component on the full tensor level. -/
 theorem normalizationLevelMap_differentialForms (n : ℕ) :
     letI := Module.oppositeOfCommutingAction A M
-    let := Module.oppositeOfCommutingAction_actionsComm A M
+    let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
     let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-    let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+    let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     ModuleCat.Algebra.Hochschild.normalizationLevelMap k A M n ≫
       (normalizedCoefficientDifferentialFormChainMap k A M).f n =
         (coefficientDifferentialFormChainMap k A M).f n := by
   letI := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationLevelMap_desc_f k A M
     (coefficientDifferentialFormChainMap k A M)
     (coefficientDifferentialFormChainMap_degeneracy k A M) n

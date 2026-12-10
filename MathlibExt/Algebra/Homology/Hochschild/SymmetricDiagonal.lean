@@ -146,9 +146,9 @@ lemma rawFace_tprod (n : ℕ) (i : Fin (n + 2)) (m : M)
           (fun j : Fin n => m ⊗ₜ[k] PiTensorProduct.tprod k
             (ModuleCat.Algebra.Hochschild.hochschildMulAdjacent j a))) i := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change (ModuleCat.Algebra.Hochschild.face k A M n i).hom
       (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   rw [ModuleCat.Algebra.Hochschild.face_tprod]
@@ -347,9 +347,9 @@ lemma targetDifferential (n : ℕ) :
     (chainComplex k A M).d (n + 1) n =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • rawFace k A M n i := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change (ModuleCat.Algebra.Hochschild.chainComplex k A M).d (n + 1) n = _
   rw [ModuleCat.Algebra.Hochschild.chainComplex_d,
     ModuleCat.Algebra.Hochschild.boundary_eq_sum]

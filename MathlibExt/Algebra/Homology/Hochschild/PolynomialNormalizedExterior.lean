@@ -52,9 +52,9 @@ local notation "V" => σ →₀ k
 local notation "Ω" => KaehlerDifferential k A
 
 local instance : Module Aᵐᵒᵖ M := Module.oppositeOfCommutingAction A M
-local instance : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_actionsComm A M
+local instance : SMulCommClass A Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := A)
 local instance : SMulCommClass k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-local instance : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_isScalarTower A M (R :=
+local instance : IsScalarTower k Aᵐᵒᵖ M := Module.oppositeOfCommutingAction_scalarTower A M (R :=
     k)
 
 /-- Let k be a commutative ring, σ any variable set and A = k[σ]. Let M be an A-module with

@@ -77,13 +77,13 @@ theorem coefficientBarMapComponent_face (g : A →ₐ[k] B) (f : M →ₗ[k] N)
       (coefficientBar.{u, v, max u v v' z} k A M).δ i ≫ coefficientBarMapComponent.{u, v, v', z} g f
           n := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let := Module.oppositeOfCommutingAction B N
-  let := Module.oppositeOfCommutingAction_actionsComm B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   have h : ModuleCat.ofHom
         (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f (n + 1)) ≫
       rawFace k B N n i = rawFace k A M n i ≫ ModuleCat.ofHom
@@ -98,25 +98,25 @@ theorem coefficientBarMapComponent_face (g : A →ₐ[k] B) (f : M →ₗ[k] N)
 private theorem linearMap_degeneracy_comm (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (n : ℕ) (i : Fin (n + 1)) :
     letI := Module.oppositeOfCommutingAction A M
-    letI := Module.oppositeOfCommutingAction_actionsComm A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
     letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
     letI := Module.oppositeOfCommutingAction B N
-    letI := Module.oppositeOfCommutingAction_actionsComm B N
+    letI := Module.oppositeOfCommutingAction_smulComm B N (R := B)
     letI := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-    letI := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+    letI := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
     (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f (n + 1)).comp
         (ModuleCat.Algebra.Hochschild.degeneracy k A M n i).hom =
       (ModuleCat.Algebra.Hochschild.degeneracy k B N n i).hom.comp
         (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n) := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let := Module.oppositeOfCommutingAction B N
-  let := Module.oppositeOfCommutingAction_actionsComm B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   apply ModuleCat.Algebra.Hochschild.tensorPower_ext
   intro m a
   simp only [LinearMap.comp_apply]
@@ -147,13 +147,13 @@ theorem coefficientBarMapComponent_degeneracy (g : A →ₐ[k] B) (f : M →ₗ[
       (coefficientBar.{u, v, max u v v' z} k A M).σ i ≫ coefficientBarMapComponent.{u, v, v', z} g f
           (n + 1) := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let := Module.oppositeOfCommutingAction B N
-  let := Module.oppositeOfCommutingAction_actionsComm B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   have h : ModuleCat.ofHom
         (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f n) ≫
       ModuleCat.Algebra.Hochschild.degeneracy k B N n i =
@@ -203,13 +203,13 @@ from the stated left-action law. -/
 def coefficientChainMap (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) : chainComplex k A M ⟶ chainComplex k B N := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let := Module.oppositeOfCommutingAction B N
-  let := Module.oppositeOfCommutingAction_actionsComm B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   exact ModuleCat.Algebra.Hochschild.map.{u, v, v', z} g.toNonUnitalAlgHom f hf
     (rightAction_compatibility g.toNonUnitalAlgHom f hf)
 
@@ -265,13 +265,13 @@ def normalizedCoefficientMap (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) :
     normalizedChainComplex k A M ⟶ normalizedChainComplex k B N := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let := Module.oppositeOfCommutingAction B N
-  let := Module.oppositeOfCommutingAction_actionsComm B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   exact (ModuleCat.Algebra.Hochschild.normalizationIso k A M).inv ≫
     AlgebraicTopology.NormalizedQuotient.map (coefficientBarMap.{u, v, v', z} g f hf) ≫
       (ModuleCat.Algebra.Hochschild.normalizationIso k B N).hom
@@ -289,13 +289,13 @@ theorem normalizationProjection_coefficientMap (g : A →ₐ[k] B) (f : M →ₗ
       coefficientChainMap.{u, v, v', z} g f hf ≫ normalizationProjection.{u, v', max u v v' z} k B N
           := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let := Module.oppositeOfCommutingAction B N
-  let := Module.oppositeOfCommutingAction_actionsComm B N
+  let := Module.oppositeOfCommutingAction_smulComm B N (R := B)
   let := Module.oppositeOfCommutingAction_smulComm B N (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower B N (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower B N (R := k)
   let F := AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v v' z} k)
   let X : SimplicialObject (ModuleCat.{max u v v' z} k) :=
     coefficientBar.{u, v, max u v v' z} k A M

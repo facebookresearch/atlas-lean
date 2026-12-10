@@ -70,7 +70,7 @@ their compatible k-actions. With the symmetric right action aᵐᵒᵖ·m = a·m
 Aᵐᵒᵖ-actions on M commute: a·(bᵐᵒᵖ·m) = bᵐᵒᵖ·(a·m). -/
 local instance polynomialCoefficientSourceActionsComm :
     SMulCommClass AS ASᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_actionsComm AS M
+  Module.oppositeOfCommutingAction_smulComm AS M (R := AS)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The k-action on M commutes with its symmetric Aᵐᵒᵖ-action:
 r·(aᵐᵒᵖ·m) = aᵐᵒᵖ·(r·m). -/
@@ -82,7 +82,7 @@ their compatible k-actions. The symmetric Aᵐᵒᵖ-action on M is compatible w
 (r·aᵐᵒᵖ)·m = r·(aᵐᵒᵖ·m). -/
 local instance polynomialCoefficientSourceGroundOpTower :
     IsScalarTower k ASᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_isScalarTower AS M («R» := k)
+  Module.oppositeOfCommutingAction_scalarTower AS M («R» := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. N becomes a symmetric B-bimodule by letting bᵐᵒᵖ act on n as b·n.
 This defines its module structure over Bᵐᵒᵖ. -/
@@ -94,7 +94,7 @@ their compatible k-actions. The B- and symmetric Bᵐᵒᵖ-actions on N commute
 cᵐᵒᵖ·(b·n). -/
 local instance polynomialCoefficientTargetActionsComm :
     SMulCommClass AT ATᵐᵒᵖ N :=
-  Module.oppositeOfCommutingAction_actionsComm AT N
+  Module.oppositeOfCommutingAction_smulComm AT N (R := AT)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. The k-action on N commutes with its symmetric Bᵐᵒᵖ-action:
 r·(bᵐᵒᵖ·n) = bᵐᵒᵖ·(r·n). -/
@@ -106,7 +106,7 @@ their compatible k-actions. The symmetric Bᵐᵒᵖ-action on N is compatible w
 (r·bᵐᵒᵖ)·n = r·(bᵐᵒᵖ·n). -/
 local instance polynomialCoefficientTargetGroundOpTower :
     IsScalarTower k ATᵐᵒᵖ N :=
-  Module.oppositeOfCommutingAction_isScalarTower AT N («R» := k)
+  Module.oppositeOfCommutingAction_scalarTower AT N («R» := k)
 /-- Let k be a commutative ring, A = k[σ] and B = k[τ]. Let M be an A-module and N a B-module, with
 their compatible k-actions. M has the right module structure over E_A = A ⊗[k] Aᵐᵒᵖ defined by
 m·(a ⊗ bᵐᵒᵖ) = b·(a·m). Symmetry identifies this action with multiplication by ab on M. -/

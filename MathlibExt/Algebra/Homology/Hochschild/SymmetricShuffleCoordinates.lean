@@ -49,8 +49,7 @@ variable (k : Type u) (A : Type v) (M : Type w) [CommRing k] [CommRing A]
   [IsScalarTower k A M]
 
 attribute [local instance] Module.oppositeOfCommutingAction
-    Module.oppositeOfCommutingAction_actionsComm Module.oppositeOfCommutingAction_smulComm
-    Module.oppositeOfCommutingAction_isScalarTower
+  Module.oppositeOfCommutingAction_smulComm Module.oppositeOfCommutingAction_scalarTower
 
 /-- Let k be a commutative ring, A a commutative k-algebra and M a compatible A-module with
 symmetric right action. The regular coefficient is a chosen universe lift of A, and the target
@@ -291,9 +290,9 @@ theorem pairing_pair_target_normalization (p q : ℕ) :
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
 
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   rw [HomologicalComplex.ChainGradedPairing.pair_postcomp]
   change ((normalizationProjection k A M).f (p + q)).hom.comp
       (((pairing.{u, v, w} k A M).pair p q).hom) = _
@@ -318,9 +317,9 @@ theorem diagonalRaw_target_normalization_tprod (n : ℕ) (a0 : ULift.{w} A) (m :
         PiTensorProduct.tprod k
           (fun i => (ModuleCat.Algebra.Hochschild.unitSubmodule k A).mkQ (a i * b i)) := by
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   rw [diagonalRaw_tprod]
   change ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f n).hom
       ((a0.down • m) ⊗ₜ[k] PiTensorProduct.tprod k (fun i => a i * b i)) = _

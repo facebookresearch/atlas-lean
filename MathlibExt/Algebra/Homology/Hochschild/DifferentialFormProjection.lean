@@ -322,9 +322,9 @@ C_{n+1}(A,M) → F_n. -/
 theorem coefficientFormProjection_boundary (n : ℕ) :
     (coefficientFormProjection k A M n).comp ((chainComplex k A M).d (n + 1) n).hom = 0 := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let d : M ⊗[k] TensorPower k (n + 1) A →ₗ[k] M ⊗[k] TensorPower k n A :=
     ((chainComplex k A M).d (n + 1) n).hom
   change (coefficientFormProjection k A M n).comp d = 0

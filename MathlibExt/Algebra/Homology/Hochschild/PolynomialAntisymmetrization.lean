@@ -526,9 +526,9 @@ antisymmetric coefficient map defines a k-linear map M ⊗[k] ∧ⁿₖV → HH�
 def polynomialAntisymmetricExteriorClass (n : ℕ) :
     M ⊗[k] (⋀[k]^n V) →ₗ[k] (Symmetric.chainComplex k A M).homology n := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact (HomologicalComplex.zeroDifferentialClassMap (symmetricCoefficientComplex k σ M) n
       (symmetricCoefficientComplex_d_eq_zero k σ M) ≫
     HomologicalComplex.homologyMap (polynomialAntisymmetricCoefficientMap k σ M) n).hom.comp
@@ -543,9 +543,9 @@ theorem polynomialAntisymmetricExteriorClass_eq_diagonal (n : ℕ) :
     polynomialAntisymmetricExteriorClass k σ M n = symmetricHochschildFreeExteriorClass k σ M n :=
         by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   unfold polynomialAntisymmetricExteriorClass symmetricHochschildFreeExteriorClass
   rw [polynomialAntisymmetricCoefficientMap_homology]
   rfl

@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.HardyWeinberg
-public import Domains.Biology.SingleClassHBD
+public import Domains.Biology.StatisticalGenetics.SingleClassHBD
 public import Mathlib.Data.Sym.Sym2
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Exponential

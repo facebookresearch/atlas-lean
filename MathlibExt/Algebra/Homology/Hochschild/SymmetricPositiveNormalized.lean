@@ -234,9 +234,9 @@ theorem ker_symmetricNormalizationProjection_f (n : ℕ) :
   letI : MonoidalLinear k (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change LinearMap.ker ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f n).hom = _
   rw [ModuleCat.Algebra.Hochschild.normalizationProjection_f]
   exact normalizationLevelMap_ker k A M n
@@ -321,9 +321,9 @@ theorem positiveQuotientNormalization_f_surjective (n : ℕ) :
     ModuleCat.UniverseTensor.monoidalLinear.{u, max v w} (R := k)
   apply HomologicalComplex.ChainGradedPairing.positiveImageQuotientPostcompMap_surjective
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change Function.Surjective
     ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f n).hom
   rw [ModuleCat.Algebra.Hochschild.normalizationProjection_f]
@@ -511,9 +511,9 @@ theorem pairing_pair_normalizedShuffleWord (p q : ℕ) (a0 : A) (m : M)
         (m ⊗ₜ[k] PiTensorProduct.tprod k b))) = _
   rw [pairing_pair_tprod]
   let := Module.oppositeOfCommutingAction A M
-  let := Module.oppositeOfCommutingAction_actionsComm A M
+  let := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   let := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  let := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  let := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   change ((ModuleCat.Algebra.Hochschild.normalizationProjection k A M).f (p + q)).hom
     (∑ s : AlgebraicTopology.EilenbergZilber.Shuffle p q,
       AlgebraicTopology.EilenbergZilber.shuffleSignZ s •

@@ -258,9 +258,9 @@ is the balanced exterior base-change equivalence with the symmetric right action
 def symmetricFreeExteriorEquiv (n : ℕ) :
     (symmetricCoefficientComplex k σ M).X n ≃ₗ[k] M ⊗[k] (⋀[k]^n V) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact coefficientFreeExteriorEquiv k σ M n
 
 /-- Let k be a commutative ring, σ any variable set, A = k[σ], E = A ⊗[k] Aᵐᵒᵖ and V = ⊕ᵢ∈σ k·eᵢ.

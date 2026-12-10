@@ -63,11 +63,11 @@ private instance coefficientTower : IsScalarTower ℚ A M :=
 private instance coefficientOppositeAction : Module Aᵐᵒᵖ M :=
   Module.oppositeOfCommutingAction A M
 private instance coefficientActionsComm : SMulCommClass A Aᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_actionsComm A M
+  Module.oppositeOfCommutingAction_smulComm A M (R := A)
 private instance coefficientOppositeComm : SMulCommClass ℚ Aᵐᵒᵖ M :=
   Module.oppositeOfCommutingAction_smulComm A M (R := ℚ)
 private instance coefficientOppositeTower : IsScalarTower ℚ Aᵐᵒᵖ M :=
-  Module.oppositeOfCommutingAction_isScalarTower A M (R := ℚ)
+  Module.oppositeOfCommutingAction_scalarTower A M (R := ℚ)
 
 private abbrev Forms := M ⊗[A] (⋀[A]^2 Ω)
 private abbrev C := Symmetric.chainComplex ℚ A M

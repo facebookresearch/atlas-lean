@@ -56,9 +56,9 @@ theorem nativeNormalizationProjection_f (n : ℕ) :
     (normalizationProjection k A M).f n =
       ModuleCat.ofHom ((algebraNormalizationLevelMap k A M n).restrictScalars k) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   exact ModuleCat.Algebra.Hochschild.normalizationProjection_f k A M n
 
 /-- Native normalization is actually surjective in its original A-module carrier. -/
@@ -73,9 +73,9 @@ theorem nativeNormalizationBoundary_apply (n : ℕ)
       (algebraNormalizationLevelMap k A M (n + 1) x) =
     algebraNormalizationLevelMap k A M n (algebraBoundary k A M n x) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let d : (M ⊗[k] TensorPower k (n + 1) (ModuleCat.Algebra.Hochschild.quotientCarrier k A)) →ₗ[k]
       M ⊗[k] TensorPower k n (ModuleCat.Algebra.Hochschild.quotientCarrier k A) :=
     ((normalizedChainComplex k A M).d (n + 1) n).hom
@@ -184,9 +184,9 @@ theorem normalizationProjection_inverse_eq_rawNativeProjector :
     normalizationProjection k A M ≫ (normalizationHomotopyEquiv k A M).inv =
       rawNativeNormalizationProjectorComplex k A M := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
+  letI := Module.oppositeOfCommutingAction_scalarTower A M (R := k)
   let X := coefficientBar k A M
   let c : chainComplex k A M ≅
       (AlgebraicTopology.alternatingFaceMapComplex (ModuleCat.{max u v w} k)).obj X :=

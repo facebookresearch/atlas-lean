@@ -59,7 +59,7 @@ private theorem canonical_tower (r : ℤ) (a : ℚᵐᵒᵖ) (x : U) :
   letI : SMul ℤ ℚᵐᵒᵖ := (MulOpposite.instSMul : SMul ℤ ℚᵐᵒᵖ)
   letI : SMul ℚᵐᵒᵖ U := canonicalSMul
   letI : IsScalarTower ℤ ℚᵐᵒᵖ U :=
-    Module.oppositeOfCommutingAction_isScalarTower ℚ U (R := ℤ)
+    Module.oppositeOfCommutingAction_scalarTower ℚ U (R := ℤ)
   exact smul_assoc r a x
 
 example :
