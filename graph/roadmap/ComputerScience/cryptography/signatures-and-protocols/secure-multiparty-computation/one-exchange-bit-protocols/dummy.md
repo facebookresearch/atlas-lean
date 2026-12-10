@@ -1,4 +1,8 @@
 # Two-way forwarding intermediary
 
-On the one-party wiring, the dummy sends the command bit to the sole backdoor and returns
-the backdoor reply unchanged. Both peer identities are implicit in these fixed wires.
+The dummy intermediary sends the environment's command
+bit unchanged to the backdoor and reports the backdoor reply bit unchanged.
+
+## Sources
+
+- Derived here, as the one-party case of the dummy adversary of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slide 50.

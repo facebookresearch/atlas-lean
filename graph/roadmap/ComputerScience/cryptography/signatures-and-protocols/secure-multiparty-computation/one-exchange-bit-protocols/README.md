@@ -24,3 +24,7 @@ The environment chooses its input, its command to the intermediary and a table f
 - [Polynomial gate clock](clock.md) counts the resources used in the quantitative comparison.
 - [Quantitative one-exchange emulation](emulates-within.md) is the budgeted variant, with a simulator overhead and a strict bound on final-bit distance.
 - [One-exchange quantitative transitivity](trans.md) composes two such bounds; it does not replace a subroutine inside a protocol.
+
+## Sources
+
+- R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 22–23 (polynomial time and emulation), of which this is the one-exchange case.

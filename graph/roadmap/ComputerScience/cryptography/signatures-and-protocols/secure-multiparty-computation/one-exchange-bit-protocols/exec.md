@@ -1,14 +1,14 @@
 # One-exchange execution law
 
-There are three wired roles, labelled 0 (environment), 1 (intermediary) and 2 (main party).
-Messages contain no address or apparent-sender field. The environment chooses an API input to
-party 2, a command to intermediary 1 and a private table on the two return bits. Only it reads
-$z$. The intermediary's closed program turns the command into a backdoor input and a private
-return table. The party's closed program takes the API and backdoor inputs and replies on both
-ports. Apply the intermediary's return table to the backdoor reply and the environment's table
-to the API reply and that report. The result is a probability mass function on the final bit;
-all three programs draw independent coins.
+Take a protocol $\pi$, a closed program from pairs of bits to
+pairs of bits; an environment $E$, an open program that chooses its first activation; and an
+intermediary $A$, a closed program that maps a bit to a bit and a table on bits. At security
+parameter $k$ and auxiliary string $z$: $E$ gives an input bit $x$, a command bit $m$ and an
+output table $o$; $A$ maps $m$ to a backdoor bit $u$ and a return table $r$; $\pi$ maps $(x, u)$
+to a reply bit $y$ and a backdoor reply bit $v$; and the final bit is $o(y, r(v))$. Only $E$ reads
+$z$, the three programs use independent randomness, and no message carries an address or a
+sender. The execution law is the probability distribution of the final bit.
 
 ## Sources
 
-- one-exchange specialization of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School (2025), slides 17 and 20–21.
+- Derived here, as the one-exchange case of the protocol execution of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21.

@@ -1,10 +1,10 @@
 # Qualitative one-exchange emulation
 
-For each fixed closed intermediary $A$ there is one fixed
-closed simulator $S$ such that, for every fixed open environment $E$, the final-bit ensembles
-of $\pi$ with $A$ and of $\phi$ with $S$, both observed by $E$, are close. All programs have polynomial gate clocks. Neither the environment, the parameter
-nor the auxiliary string is an argument to the choice of simulator.
+A protocol $\pi$ emulates $\phi$ when for every
+intermediary $A$ there is an intermediary $S$ such that for every environment $E$, the execution
+laws of $\pi$ with $E$ and $A$ and of $\phi$ with $E$ and $S$ are close. Every program has a
+polynomial gate clock, and $S$ is chosen before $E$, the parameter and the auxiliary string.
 
 ## Sources
 
-- one-exchange specialization of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School (2025), slides 22–23.
+- Derived here, as the one-exchange case of protocol emulation in R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 22–23.

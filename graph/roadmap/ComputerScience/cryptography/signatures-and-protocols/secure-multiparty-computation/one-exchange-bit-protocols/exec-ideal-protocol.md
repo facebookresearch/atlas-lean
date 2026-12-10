@@ -1,11 +1,9 @@
 # Identity relays preserve the execution law
 
-Fix a box $B$ in the one-exchange model. For every environment $E$, intermediary $S$,
-parameter $k$ and auxiliary string $z$, the final-bit law with $B$ between the two identity
-relay tables of its ideal protocol equals the law with the **same box** run bare:
+For every box $B$, environment $E$,
+intermediary $S$, parameter $k$ and auxiliary string $z$, the execution law of the ideal protocol
+$I_B$ with $E$ and $S$ equals that of $B$ itself, run as the protocol, with $E$ and $S$.
 
-$$
-X_{I_B,E,S}(k,z)=X_{B,E,S}(k,z).
-$$
+## Sources
 
-This is a wiring identity, not a claim that an arbitrary protocol realizes $B$.
+- Derived here.

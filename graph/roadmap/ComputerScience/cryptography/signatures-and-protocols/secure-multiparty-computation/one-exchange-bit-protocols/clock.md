@@ -1,5 +1,10 @@
 # Polynomial gate clock
 
-The charged gate count of a program is a polynomial in the unary parameter. Tables and fresh
-coins cost one, sequential costs add and iteration multiplies by the loop count. A scan spends
-one lookup per cell including padding. Wire copies and embedding closed code are free.
+The clock of a program is a polynomial in the security parameter
+$k$: a table and a coin cost $1$, sequential composition adds the clocks, keeping the input and
+embedding a closed program add nothing, iterating a body $q(k)$ times multiplies its clock by $q$,
+and a scan of $q(k)$ cells costs $q$, one per cell read, end markers included.
+
+## Sources
+
+- Derived here.

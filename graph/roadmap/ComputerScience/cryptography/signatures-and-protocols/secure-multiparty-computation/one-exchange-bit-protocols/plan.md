@@ -1,4 +1,9 @@
 # Environment inputs and output table
 
-A first activation of the environment supplies one API input bit, one command bit for the
-intermediary, and a private output table taking the API reply and the intermediary's report.
+The first activation of the environment chooses an
+input bit for the main party, a command bit for the intermediary, and an output table that maps
+the main party's reply bit and the intermediary's report bit to the final bit.
+
+## Sources
+
+- Derived here.

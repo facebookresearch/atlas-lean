@@ -1,11 +1,11 @@
 # One-exchange ideal protocol
 
-The trusted transition takes the API and backdoor inputs and
-returns an API reply and a backdoor reply. The sole main party (role 2) forwards its API input
-to the trusted box and its API output back to ID 0. The peer wire connects ID 1 directly to the
-box. At the level of pairs of port values these are two identity tables, one on each side of
-the transition. They cost two table lookups in the protocol, not in the simulator.
+For a box $B$, a closed program from pairs of bits to pairs
+of bits, the ideal protocol $I_B$ passes the input pair to $B$ through an identity table and the
+output pair of $B$ back through another: the main party relays the input bit and the reply bit
+between the environment and $B$, and the backdoor bits pass directly between the intermediary and
+$B$. The two relays cost two table lookups, counted in the protocol.
 
 ## Sources
 
-- single-party specialization of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School (2025), slides 25–26.
+- Derived here, as the one-party case of the ideal protocol of R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School, Boston University (2025), slides 25–26.
