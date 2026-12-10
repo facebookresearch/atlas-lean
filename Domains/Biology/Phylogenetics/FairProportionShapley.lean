@@ -117,13 +117,15 @@ section FairProportion
 
 variable [DecidableEq X]
 
-/-- **Fair proportion index.** For a finite family `𝒞` of subsets of `X` and a weighting `ω` of the
-subsets of `X`, the vector `FP(ω)` with `FP(ω)(x) = ∑_{C ∈ 𝒞, x ∈ C} ω(C) / |C|` for every `x ∈ X`.
+/-- **Fair proportion index.** For a finite family $\mathcal{C}$ of subsets of $X$ and a weighting
+$\omega$ of the subsets of $X$, the vector $FP(\omega)$ with
+$FP(\omega)(x) = \sum_{C \in \mathcal{C}, x \in C} \omega(C) / |C|$ for every $x \in X$.
 
 Source: introduced here, for the fair proportion index of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 2, Eq. (4), which is stated there for the weightings `ω : 𝒞 → ℝ` of
-a cluster system `𝒞`, a nonempty set of nonempty subsets of a nonempty finite set `X`. -/
+Biology 86 (2024), 103, Section 2, Eq. (4), which is stated there for the weightings
+$\omega : \mathcal{C} \to \mathbb{R}$ of a cluster system $\mathcal{C}$, a nonempty set of nonempty
+subsets of a nonempty finite set $X$. -/
 noncomputable def fairProportion (𝒞 : Finset (Finset X)) : (Finset X → ℝ) →ₗ[ℝ] (X → ℝ) where
   toFun ω x := ∑ C ∈ 𝒞 with x ∈ C, ω C / (C.card : ℝ)
   map_add' ω ω' := by
@@ -161,14 +163,15 @@ theorem sum_fairProportion [Fintype X] {𝒞 : Finset (Finset X)} (h𝒞 : ∅ �
 end FairProportion
 
 open Classical in
-/-- **Phylogenetic diversity game.** For a finite family `𝒞` of subsets of `X` and a weighting `ω`
-of the subsets of `X`, the game `PD_ω` with `PD_ω(M) = ∑_{C ∈ 𝒞, C ∩ M ≠ ∅} ω(C)` for every
-coalition `M ⊆ X`.
+/-- **Phylogenetic diversity game.** For a finite family $\mathcal{C}$ of subsets of $X$ and a
+weighting $\omega$ of the subsets of $X$, the game $PD_\omega$ with
+$PD_\omega(M) = \sum_{C \in \mathcal{C}, C \cap M \neq \emptyset} \omega(C)$ for every coalition
+$M \subseteq X$.
 
 Source: introduced here, for the phylogenetic diversity of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 4, Eq. (8), which is stated there for the weightings `ω : 𝒞 → ℝ` of
-a cluster system `𝒞`. -/
+Biology 86 (2024), 103, Section 4, Eq. (8), which is stated there for the weightings
+$\omega : \mathcal{C} \to \mathbb{R}$ of a cluster system $\mathcal{C}$. -/
 noncomputable def pdGame (𝒞 : Finset (Finset X)) : (Finset X → ℝ) →ₗ[ℝ] CoopGame X where
   toFun ω := ⟨fun M => ∑ C ∈ 𝒞 with (↑C ∩ M).Nonempty, ω C, by simp⟩
   map_add' ω ω' := by
@@ -207,13 +210,14 @@ theorem pdGame_eq_sum_smul_intersectionGame (𝒞 : Finset (Finset X)) (ω : Fin
   rw [charFun_smul, intersectionGame_charFun]
   split_ifs <;> simp
 
-/-- **Space of phylogenetic diversity games.** For a finite family `𝒞` of subsets of `X`, the set
-`𝕻𝔻(𝒞)` of the games `PD_ω` (`pdGame`) of the weightings `ω`, a submodule of the games on `X`.
+/-- **Space of phylogenetic diversity games.** For a finite family $\mathcal{C}$ of subsets of
+$X$, the set $\mathbb{PD}(\mathcal{C})$ of the games $PD_\omega$ (`pdGame`) of the weightings
+$\omega$, a submodule of the games on $X$.
 
-Source: introduced here, for the set `𝕻𝔻(𝒞)` of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
-Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical Biology 86
-(2024), 103, Section 4, before Lemma 4.1, which is stated there for a cluster system `𝒞` as a set of
-games `𝒫(X) → ℝ`. -/
+Source: introduced here, for the set $\mathbb{PD}(\mathcal{C})$ of V. Moulton, A. Spillner and K.
+Wicke, "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of
+Mathematical Biology 86 (2024), 103, Section 4, before Lemma 4.1, which is stated there for a
+cluster system $\mathcal{C}$ as a set of games $\mathcal{P}(X) \to \mathbb{R}$. -/
 noncomputable def pdGames (𝒞 : Finset (Finset X)) : Submodule ℝ (CoopGame X) :=
   LinearMap.range (pdGame 𝒞)
 
@@ -354,23 +358,25 @@ section Splits
 
 variable [Fintype X] [DecidableEq X]
 
-/-- **Split system.** A finite set `𝒮` of unordered pairs of subsets of `X` in which every element
-is a split `A|(X \ A)`, the pair `s(A, Aᶜ)`, with `A` and `X \ A` nonempty.
+/-- **Split system.** A finite set $\mathcal{S}$ of unordered pairs of subsets of $X$ in which
+every element is a split $A|(X \setminus A)$, the pair `s(A, Aᶜ)`, with $A$ and $X \setminus A$
+nonempty.
 
 Source: introduced here, for the split systems of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 5, which are stated there as nonempty sets of splits `A|B`, the
-bipartitions of `X` into two nonempty parts, with `A|B = B|A`. -/
+Biology 86 (2024), 103, Section 5, which are stated there as nonempty sets of splits $A|B$, the
+bipartitions of $X$ into two nonempty parts, with $A|B = B|A$. -/
 def IsSplitSystem (𝒮 : Finset (Sym2 (Finset X))) : Prop :=
   ∀ S ∈ 𝒮, ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ S = s(A, Aᶜ)
 
-/-- **Induced cluster system.** For a finite set `𝒮` of unordered pairs of subsets of `X`, the
-subsets `C ⊆ X` with `C|(X \ C) ∈ 𝒮`.
+/-- **Induced cluster system.** For a finite set $\mathcal{S}$ of unordered pairs of subsets of
+$X$, the subsets $C \subseteq X$ with $C|(X \setminus C) \in \mathcal{S}$.
 
-Source: introduced here, for the cluster system `𝒞(𝒮)` of V. Moulton, A. Spillner and K. Wicke,
-"Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 5, Eq. (13), which is stated there for a split system `𝒮` as the
-union of its splits, each split `A|B` being the set `{A, B}`. -/
+Source: introduced here, for the cluster system $\mathcal{C}(\mathcal{S})$ of V. Moulton, A.
+Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint",
+Bulletin of Mathematical Biology 86 (2024), 103, Section 5, Eq. (13), which is stated there for a
+split system $\mathcal{S}$ as the union of its splits, each split $A|B$ being the set
+$\{A, B\}$. -/
 def splitClusters (𝒮 : Finset (Sym2 (Finset X))) : Finset (Finset X) :=
   Finset.univ.filter fun C => s(C, Cᶜ) ∈ 𝒮
 
@@ -446,15 +452,16 @@ private theorem sum_splitClusters_ite_mem {𝒮 : Finset (Sym2 (Finset X))}
   · simp [hx, Finset.mem_compl.2 hx]
 
 open Classical in
-/-- **Split-based phylogenetic diversity game.** For a finite set `𝒮` of unordered pairs of subsets
-of `X` and a weighting `λ` of these pairs, the game `PD_λ` with
-`PD_λ(M) = ∑_{A|B ∈ 𝒮, A ∩ M ≠ ∅, B ∩ M ≠ ∅} λ(A|B)` for every coalition `M ⊆ X`: the sum over the
-pairs in `𝒮` both of whose parts meet `M`.
+/-- **Split-based phylogenetic diversity game.** For a finite set $\mathcal{S}$ of unordered
+pairs of subsets of $X$ and a weighting $\lambda$ of these pairs, the game $PD_\lambda$ whose
+worth $PD_\lambda(M)$ at a coalition $M \subseteq X$ is the sum of $\lambda(A|B)$ over the pairs
+$A|B \in \mathcal{S}$ with $A \cap M \neq \emptyset$ and $B \cap M \neq \emptyset$, the pairs in
+$\mathcal{S}$ both of whose parts meet $M$.
 
 Source: introduced here, for the phylogenetic diversity of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 5, Eq. (12), which is stated there for a split system `𝒮` and the
-weightings of the splits of `X` vanishing outside `𝒮`. -/
+Biology 86 (2024), 103, Section 5, Eq. (12), which is stated there for a split system
+$\mathcal{S}$ and the weightings of the splits of $X$ vanishing outside $\mathcal{S}$. -/
 noncomputable def splitPDGame (𝒮 : Finset (Sym2 (Finset X))) :
     (Sym2 (Finset X) → ℝ) →ₗ[ℝ] CoopGame X where
   toFun lam := ⟨fun M => ∑ S ∈ 𝒮 with ∀ C ∈ S, (↑C ∩ M).Nonempty, lam S, by
@@ -478,13 +485,14 @@ theorem splitPDGame_charFun (𝒮 : Finset (Sym2 (Finset X))) (lam : Sym2 (Finse
     (splitPDGame 𝒮 lam).charFun M = ∑ S ∈ 𝒮 with ∀ C ∈ S, (↑C ∩ M).Nonempty, lam S :=
   rfl
 
-/-- **The equal-share map `τ₁`.** For a weighting `λ` of the unordered pairs of subsets of `X`, the
-weighting `τ₁(λ)` of the subsets of `X` with `τ₁(λ)(C) = λ(C|(X \ C)) / 2`.
+/-- **The equal-share map $\tau_1$.** For a weighting $\lambda$ of the unordered pairs of subsets
+of $X$, the weighting $\tau_1(\lambda)$ of the subsets of $X$ with
+$\tau_1(\lambda)(C) = \lambda(C|(X \setminus C)) / 2$.
 
-Source: introduced here, for the map `τ` of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
+Source: introduced here, for the map $\tau$ of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
 Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical Biology 86
-(2024), 103, Section 6, Eq. (17), which is stated there for a split system `𝒮` and the clusters
-`C ∈ 𝒞(𝒮)`. -/
+(2024), 103, Section 6, Eq. (17), which is stated there for a split system $\mathcal{S}$ and the
+clusters $C \in \mathcal{C}(\mathcal{S})$. -/
 noncomputable def splitEqualShare : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (Finset X → ℝ) where
   toFun lam C := lam s(C, Cᶜ) / 2
   map_add' lam lam' := by
@@ -494,14 +502,16 @@ noncomputable def splitEqualShare : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (Finse
     funext C
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_div_assoc]
 
-/-- **The proportional map `τ₂`.** For a weighting `λ` of the unordered pairs of subsets of `X`, the
-weighting `τ₂(λ)` of the subsets of `X` with `τ₂(λ)(C) = (|X \ C| / |X|) λ(C|(X \ C))`, with the
-quotient read as `0` when `X` is empty.
+/-- **The proportional map $\tau_2$.** For a weighting $\lambda$ of the unordered pairs of subsets
+of $X$, the weighting $\tau_2(\lambda)$ of the subsets of $X$ with
+$\tau_2(\lambda)(C) = (|X \setminus C| / |X|) \lambda(C|(X \setminus C))$, with the quotient read as
+$0$ when $X$ is empty.
 
-Source: introduced here, for the map `τ` of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
+Source: introduced here, for the map $\tau$ of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
 Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical Biology 86
-(2024), 103, Section 5, Eq. (15), which is stated there for a split system `𝒮` as
-`τ(λ)(A) = (|B| / |X|) λ(A|B)` and `τ(λ)(B) = (|A| / |X|) λ(A|B)` for every split `A|B ∈ 𝒮`. -/
+(2024), 103, Section 5, Eq. (15), which is stated there for a split system $\mathcal{S}$ as
+$\tau(\lambda)(A) = (|B| / |X|) \lambda(A|B)$ and $\tau(\lambda)(B) = (|A| / |X|) \lambda(A|B)$ for
+every split $A|B \in \mathcal{S}$. -/
 noncomputable def splitProportionalShare : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (Finset X → ℝ) where
   toFun lam C := ((Cᶜ.card : ℝ) / Fintype.card X) * lam s(C, Cᶜ)
   map_add' lam lam' := by
@@ -512,15 +522,17 @@ noncomputable def splitProportionalShare : (Sym2 (Finset X) → ℝ) →ₗ[ℝ]
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
 
-/-- **Transported fair proportion index.** For a finite set `𝒮` of unordered pairs of subsets of `X`
-and a linear map `τ` from the weightings of these pairs to the weightings of the subsets of `X`, the
-index `Ψ_τ(FP)(λ) = FP(τ(λ))`, where `FP` is the fair proportion index (`fairProportion`) on the
-induced cluster system `𝒞(𝒮)` (`splitClusters`).
+/-- **Transported fair proportion index.** For a finite set $\mathcal{S}$ of unordered pairs of
+subsets of $X$ and a linear map $\tau$ from the weightings of these pairs to the weightings of the
+subsets of $X$, the index $\Psi_\tau(FP)(\lambda) = FP(\tau(\lambda))$, where $FP$ is the fair
+proportion index (`fairProportion`) on the induced cluster system $\mathcal{C}(\mathcal{S})$
+(`splitClusters`).
 
-Source: introduced here, for the index `Ψ_τ(Φ)` of V. Moulton, A. Spillner and K. Wicke,
+Source: introduced here, for the index $\Psi_\tau(\Phi)$ of V. Moulton, A. Spillner and K. Wicke,
 "Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
-Biology 86 (2024), 103, Section 6, before Theorem 6.1, which is stated there for a split system `𝒮`,
-a map `τ` from `𝕃(𝒮)` to `𝕃(𝒞(𝒮))` and an index `Φ` on `𝕃(𝒞(𝒮))`. -/
+Biology 86 (2024), 103, Section 6, before Theorem 6.1, which is stated there for a split system
+$\mathcal{S}$, a map $\tau$ from $\mathbb{L}(\mathcal{S})$ to $\mathbb{L}(\mathcal{C}(\mathcal{S}))$
+and an index $\Phi$ on $\mathbb{L}(\mathcal{C}(\mathcal{S}))$. -/
 noncomputable def transportedFairProportion (𝒮 : Finset (Sym2 (Finset X)))
     (τ : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (Finset X → ℝ)) : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (X → ℝ) :=
   (fairProportion (splitClusters 𝒮)).comp τ
