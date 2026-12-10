@@ -11,11 +11,13 @@ Let $F$ be a complete flag of a finite-dimensional vector space over a field $k$
 
 ## Proof depends on
 
+- [Sylow p-subgroups of GL(V) from complete flags over the field of p elements](sylow-subgroups-from-complete-flags.md) — Milne uses the prime-field case of Example 5.10 in Example 6.8.
+- [Finite p-groups are solvable](../../../finite-p-groups/composition-series-of-finite-p-groups/is-solvable.md) — Corollary 6.7 is the solvability input for the prime-field case in Example 6.8.
 - [A group is solvable exactly when it has a subnormal series with abelian factors](../../../soluble-finite-groups/derived-series-and-solvability/a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md)
 
 ## Expansion
 
-Inputs still to attach: the identification of the action on the successive one-dimensional quotients and the commutator containment in the filtration used in Example 6.8.
+Inputs still to attach: solvability of extensions (Proposition 6.6(b)) for the prime-field argument, and the commutator containment for the flag filtration in Example 6.8.
 
 ## Sources
 

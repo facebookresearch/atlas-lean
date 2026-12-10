@@ -12,6 +12,7 @@ Let $G$ be a group of order $99$. Its Sylow subgroups of orders $9$ and $11$ are
 
 ## Proof depends on
 
+- [Finite groups have subgroups of every prime-power order dividing their order (Sylow existence)](../sylow-and-hall-subgroups/sylow-existence.md)
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md)
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-divides-the-index.md)
 - [A unique Sylow p-subgroup is normal](../sylow-and-hall-subgroups/sylow-theorems/a-unique-sylow-subgroup-is-normal.md)
