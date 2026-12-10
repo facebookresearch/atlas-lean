@@ -13,6 +13,7 @@ $$c_1(k) = (d_1+d_2)k^2 - a_{11} - a_{22} - f_{11} - f_{22},$$
 $$c_0(k) = d_1d_2k^4 - [d_1(a_{22}+f_{22}) + d_2(a_{11}+f_{11})]k^2 + (a_{11}+f_{11})(a_{22}+f_{22}) - (a_{21}+f_{21})(a_{12}+f_{12}).$$
 
 **Theorem.**
+
 1. Assume that the systems with and without the coordinator both undergo a Hopf bifurcation of $u \equiv 0$ from the $k_0$ mode. Then the critical value is the same for both if and only if $f_{11} + f_{22} = 0$.
 2. If at $\epsilon = \epsilon^*$ the operator $L$ has a unique pair of purely imaginary eigenvalues and all others lie in the open left half-plane, then $c_0(k_i) > 0$ for all $i$, the imaginary pair comes from the lowest mode $k_0$, and $\epsilon^*$ is determined by $c_1(k_0) = 0$ (so a stable bifurcating oscillation can only arise from the $k_0$ mode).
 3. With $f_{11} + f_{22} = 0$, near $\epsilon^*$ the critical eigenvalues are $\mu(\epsilon) \pm i\omega(\epsilon)$ with

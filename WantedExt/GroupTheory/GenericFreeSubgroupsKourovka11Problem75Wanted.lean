@@ -33,7 +33,8 @@ namespace MathlibExt.GroupTheory.GenericFreeSubgroupsKourovka11Problem75Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.75 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00700767 (`KOU-11.75`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00700767 (`KOU-11.75`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Reading. The Notebook writes `n` generators, `m` relators and `k < m`; with `k` at least the number
 of generators the whole group would have to be free, which fails generically, and the resolving

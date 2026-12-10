@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `AIM-ANALYSIS-0004`
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-ANALYSIS-0004`), CC BY 4.0.
 # The Berger–Coburn heat-flow criterion for Toeplitz operators on the Fock space
 
 AIM problem list "Riemann-Hilbert problems, Toeplitz matrices, and applications", Conjecture 1.4 (M.

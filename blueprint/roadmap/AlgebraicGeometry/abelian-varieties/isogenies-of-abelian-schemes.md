@@ -58,6 +58,19 @@ alone counts the rank, not geometric points.
 - [Homomorphisms of abelian schemes and commutativity](homomorphisms-of-abelian-schemes.md), for the
   commutativity of $A$ (item 3), which makes $n_A$ a homomorphism, to which the criteria for
   homomorphisms of group schemes apply
+- [Characterizations of isogenies of abelian varieties](isogenies-over-a-field/characterizations-of-isogenies.md),
+  for a homomorphism of abelian varieties over a field with finite kernel and fibres of equal
+  dimension as finite, flat and surjective, in 1
+- [Multiplication by n is finite, flat and surjective](isogenies-over-a-field/multiplication-by-n-is-finite-flat-and-surjective.md),
+  for $n_A$ on a fibre over a field, in 2
+- [Degree of multiplication by n](isogenies-over-a-field/degree-of-multiplication-by-n.md), for the
+  degree $n^{2g}$ of $n_A$ on a fibre over a field, in 2
+- [Étaleness of multiplication by n on an abelian variety](flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md), for
+  the étaleness of $n_A$ on a fibre of positive dimension over a field, in 2
+- [Points of order dividing n over a separably closed field](isogenies-over-a-field/points-of-order-dividing-n-over-a-separably-closed-field.md),
+  for 3
+- [A finite étale scheme over a separably closed field is constant](../group-schemes/constant-group-schemes/finite-etale-iso-constant.md),
+  for $A[n]$ as the constant scheme on its $k$-points, in 3
 
 ## Sources
 

@@ -65,6 +65,22 @@ theorem elementary_mem_elementarySubgroup {n : Type*} [DecidableEq n] [Fintype n
   apply Subgroup.subset_closure
   exact ⟨i, j, hij, a, rfl⟩
 
+/-- **A homomorphism sending transvections into E maps E(n,R) into E(m,S).**
+
+Let R,S be rings and n,m finite index types with decidable equality. If φ:GL(n,R)→GL(m,S)
+is a group homomorphism with φ(E_ij(a))∈E(m,S) for all i≠j and a∈R, then φ(g)∈E(m,S) for
+every g∈E(n,R).
+-/
+private theorem map_mem_elementarySubgroup {m : Type*} [DecidableEq m] [Fintype m]
+    {S : Type*} [Ring S] (φ : GL n R →* GL m S)
+    (h : ∀ (i j : n) (hij : i ≠ j) (a : R), φ (elementary i j hij a) ∈ elementarySubgroup m S)
+    {g : GL n R} (hg : g ∈ elementarySubgroup n R) : φ g ∈ elementarySubgroup m S := by
+  have hle : elementarySubgroup n R ≤ (elementarySubgroup m S).comap φ := by
+    rw [elementarySubgroup, Subgroup.closure_le]
+    rintro _ ⟨i, j, hij, a, rfl⟩
+    exact h i j hij a
+  exact Subgroup.mem_comap.mp (hle hg)
+
 namespace ElementarySubgroup
 
 variable {n : Type*} [DecidableEq n] [Fintype n] {R : Type*} [Ring R]
@@ -92,17 +108,10 @@ variable {S : Type*} [Ring S] {T : Type*} [Ring T]
 theorem mapRingHom_mem
     (f : R →+* S) {g : GL n R} (hg : g ∈ elementarySubgroup n R) :
     Matrix.GeneralLinearGroup.mapRingHom (n := n) f g ∈ elementarySubgroup n S := by
-  have hle :
-      Subgroup.closure (elementarySet n R) ≤
-        (elementarySubgroup n S).comap (Matrix.GeneralLinearGroup.mapRingHom (n := n) f) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    obtain ⟨i, j, hij, a, rfl⟩ := hy
-    change Matrix.GeneralLinearGroup.mapRingHom (n := n) f
-        (Matrix.GeneralLinearGroup.elementary i j hij a) ∈ elementarySubgroup n S
-    rw [Matrix.GeneralLinearGroup.mapRingHom_elementary]
-    exact Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup _ _ _ _
-  exact (Subgroup.mem_comap).mp (hle hg)
+  refine map_mem_elementarySubgroup (Matrix.GeneralLinearGroup.mapRingHom (n := n) f)
+    (fun i j hij a => ?_) hg
+  rw [Matrix.GeneralLinearGroup.mapRingHom_elementary]
+  exact Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup i j hij (f a)
 
 /-- **Coefficient homomorphism on elementary subgroups.**
 
@@ -164,17 +173,10 @@ to E(m,R). Reindexing sends E_ij(a) to E_(e(i),e(j))(a).
 theorem reindexMulEquiv_mem_elementarySubgroup (e : n ≃ m) {g : GL n R}
     (hg : g ∈ elementarySubgroup n R) :
     reindexMulEquiv e g ∈ elementarySubgroup m R := by
-  have hle :
-      Subgroup.closure (elementarySet n R) ≤
-        (elementarySubgroup m R).comap (reindexMulEquiv (A := R) e) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    obtain ⟨i, j, hij, a, rfl⟩ := hy
-    change reindexMulEquiv (A := R) e (Matrix.GeneralLinearGroup.elementary i j hij a) ∈
-        elementarySubgroup m R
-    rw [Matrix.GeneralLinearGroup.reindexMulEquiv_elementary]
-    exact Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup _ _ _ _
-  exact (Subgroup.mem_comap).mp (hle hg)
+  refine map_mem_elementarySubgroup (reindexMulEquiv (A := R) e).toMonoidHom
+    (fun i j hij a => ?_) hg
+  rw [MulEquiv.coe_toMonoidHom, Matrix.GeneralLinearGroup.reindexMulEquiv_elementary]
+  exact Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup (e i) (e j) _ a
 
 end Reindex
 
@@ -188,19 +190,10 @@ theorem stabilization_mem {k : ℕ} (R : Type*) [Ring R]
     {g : GL (Fin k) R} (hg : g ∈ elementarySubgroup (Fin k) R) :
     Matrix.GeneralLinearGroup.stabilization R g ∈
       elementarySubgroup (Fin (k + 1)) R := by
-  have hle :
-      Subgroup.closure (elementarySet (Fin k) R) ≤
-        (elementarySubgroup (Fin (k + 1)) R).comap
-          (Matrix.GeneralLinearGroup.stabilization R (n := k)) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    obtain ⟨i, j, hij, a, rfl⟩ := hy
-    change Matrix.GeneralLinearGroup.stabilization R
-        (Matrix.GeneralLinearGroup.elementary i j hij a) ∈
-        elementarySubgroup (Fin (k + 1)) R
-    rw [Matrix.GeneralLinearGroup.stabilization_elementary]
-    exact Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup _ _ _ _
-  exact (Subgroup.mem_comap).mp (hle hg)
+  refine map_mem_elementarySubgroup (Matrix.GeneralLinearGroup.stabilization R (n := k))
+    (fun i j hij a => ?_) hg
+  rw [Matrix.GeneralLinearGroup.stabilization_elementary]
+  apply Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup
 
 /-- **Successor inclusion of elementary subgroups.**
 

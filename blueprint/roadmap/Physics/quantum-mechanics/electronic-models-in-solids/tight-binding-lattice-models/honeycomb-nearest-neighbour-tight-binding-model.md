@@ -21,14 +21,6 @@ $\alpha = 0$ and $\beta = -t$.
 
 Graduate level. Fully π–d conjugated 2D MOFs such as Ni3(HITP)2 are called metal–organic graphene analogues; the honeycomb model is a caricature of their electronic structure, not an identification. The source writes the model in second-quantized notation, −t Σ (a†b + h.c.) summed over spins and bonds; here it is used only as the one-particle operator above. For reference, the reciprocal lattice is spanned by b1,2 = (2π/3a)(1, ±√3), with zone corners K, K′ = (2π/3a, ±2π/(3√3 a)).
 
-## Depends on
-
-- [Hückel matrix of a graph](../../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
-
-## Proof depends on
-
-- [Schur's test](../../../../Analysis/operator-theory/integral-and-multiplication/schur-test/norm-schur-inf-operator-le.md)
-
 ## Expansion
 
 Enumerating the countable vertex set by $\mathbb{N}$, $H$ is the matrix with entries $-t$ on adjacent pairs and $0$
@@ -36,6 +28,14 @@ elsewhere; every row and every column has absolute sum $3|t|$, so Schur's test g
 and symmetric because adjacency is undirected and $t$ is real, so $H$ is symmetric on finitely supported vectors and,
 being bounded, self-adjoint. The source also includes a next-nearest-neighbour hopping $t'$, set to zero here. The Hückel
 dependency concerns only the finite compression, not the infinite periodic operator.
+
+Statement prerequisites:
+
+- [Hückel matrix of a graph](../../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+
+Proof prerequisites:
+
+- [Schur's test](../../../../Analysis/operator-theory/integral-and-multiplication/schur-test/norm-schur-inf-operator-le.md)
 
 ## Sources
 

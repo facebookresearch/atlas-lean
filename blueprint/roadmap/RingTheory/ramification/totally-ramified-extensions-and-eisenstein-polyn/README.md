@@ -16,3 +16,6 @@
 - [Adjoining a root of an Eisenstein polynomial to a DVR gives a DVR](is-discrete-valuation-ring-of-is-eisenst.md)
 - [The adjoined root of an Eisenstein polynomial over a DVR is irreducible](irreducible-root-of-is-eisenstein-at.md)
 - [Roots of Eisenstein polynomials over a discrete valuation ring](adjoin-root-of-is-eisenstein-at-properti.md)
+- [The residue field extension is trivial when the inertia group is everything](finrank-residue-field-eq-one-of-inertia.md)
+- [A uniformizer generates when the inertia group is everything](adjoin-uniformizer-eq-top-of-inertia-eq.md)
+- [The generator hypothesis for the inertia group](adjoin-uniformizer-eq-top-of-is-invarian.md)

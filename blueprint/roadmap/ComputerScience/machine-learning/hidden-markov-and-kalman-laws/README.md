@@ -5,4 +5,6 @@ Laws and formulas of sequence models: the joint law of the hidden states and obs
 - [Joint law of a normalized hidden Markov model](joint-law-of-a-normalized-hidden-markov-model/README.md)
 - [Observation-likelihood normalization for hidden Markov models](observation-likelihood-normalization-for-hidden/README.md)
 - [A two-word tagging trellis](two-word-tagging-trellis.md)
+- [Word tagging under subword tokenization](word-tagging-under-subword-tokenization/README.md)
 - [Sequential Kalman conditioning over observation histories](sequential-kalman-conditioning-over-observation/README.md)
+- [Formal world models and state abstraction](formal-world-models-and-state-abstraction/README.md)

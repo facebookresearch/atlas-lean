@@ -41,6 +41,9 @@
 
 ## Attitude determination
 
+- [Wahba Data](wahba-data.md)
+- [Loss Function](loss-function.md)
+- [Is Optimal Attitude Matrix](is-optimal-attitude-matrix.md)
 - [Wahba's loss function](wahba-s-loss-function.md)
 - [The SVD solution of Wahba's problem](svd-solution-of-wahba-s-problem.md)
 - [Davenport's q method and uniqueness in Wahba's problem](davenport-s-q-method-and-uniqueness-in-wahba-s-problem.md)
