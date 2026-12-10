@@ -32007,6 +32007,7 @@
   "Domains/Biology/Ecology/ForcedLinearRecurrencePeriodicOrbit": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "Domains/Biology/Ecology/GrindrodFitnessGradient": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "Domains/Biology/Ecology/ImitationEnvironmentDynamics": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
+  "Domains/Biology/Ecology/InteractionRatesReplicator": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/IntrospectionDynamics": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "Domains/Biology/Ecology/LotkaCharacteristicEquationCharFunShape": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "Domains/Biology/Ecology/OptimalEndGameDefections": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
