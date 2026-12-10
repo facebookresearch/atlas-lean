@@ -17,7 +17,8 @@ Fix a finite set $Ag$ of agents and a countable set $AP$ of propositions.
 ## Depends on
 
 - [Epistemic models](../../../Logic/modal-logic/epistemic-logic/model.md)
-- [Action model logic](../../../Logic/modal-logic/action-model-logic.md)
+- [Action models](../../../Logic/modal-logic/finite-action-models/action-model.md)
+- [Precondition-only product update](../../../Logic/modal-logic/finite-action-models/product-update.md)
 - [Common knowledge as a greatest fixed point](../../../Logic/modal-logic/epistemic-logic/common-knowledge-as-a-greatest-fixed-point.md)
 
 ## Proof depends on

@@ -13,6 +13,8 @@
 - [Circuit depth of a quantum state and trivial states](trivial-states-of-bounded-circuit-depth.md)
 - [Clustering of low-syndrome strings for codes with small-set boundary expansion](clustering-of-low-syndrome-strings.md)
 - [The NLTS property and the Freedman-Hastings conjecture](no-low-energy-trivial-states-property.md)
+- [Product Basis Vector](product-basis-vector.md)
+- [Product Basis Mass](product-basis-mass.md)
 - [Output distributions of shallow circuits do not concentrate on two distant sets](shallow-circuits-produce-well-spread-distributions.md)
 - [The quantum PCP conjecture together with NP different from QMA implies NLTS](quantum-pcp-and-qma-not-np-imply-nlts.md)
 - [Anshu-Nirkhe: circuit lower bounds for low-energy states of code Hamiltonians](circuit-lower-bounds-for-low-error-states.md)

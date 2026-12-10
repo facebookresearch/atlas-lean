@@ -37,3 +37,22 @@ At fixed energy, first specify the law on the shell and compute its size. In a h
   independent Gaussian couplings, the Sherrington–Kirkpatrick model.
 
 - [Exponential decay for the planar classical O(n) model](classical-on-planar-decay.md)
+- [Energy Shell](energy-shell.md)
+
+- [Energy-shell count](energy-shell-card.md)
+
+- [Initial counting array](init-counts.md)
+
+- [Number of excited sites](num-excited-sites.md)
+
+- [Ones-shell count](ones-shell-card.md)
+
+- [Predecessor index](pred-index.md)
+
+- [Full run](run-counts.md)
+
+- [One site update](step-counts.md)
+
+- [One descending sweep](sweep-descend.md)
+
+- [Total energy of `N` two-level sites](total-energy-sites.md)

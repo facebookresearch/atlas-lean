@@ -1,14 +1,17 @@
 # Orchard networks and cherry picking
 
-A (directed) **phylogenetic network** on a finite taxon set $X$ is a directed acyclic graph whose nodes are a root (indegree $0$, outdegree $1$), tree nodes (indegree $1$, outdegree $\ge2$), reticulations (indegree $\ge2$, outdegree $1$) and leaves (indegree $1$, outdegree $0$), with the leaves bijectively labelled by $X$. It is **binary** if every tree node and reticulation has total degree $3$. The reticulation number $r(N)$ is the number of reticulation arcs minus the number of reticulations.
+A (directed) **phylogenetic network** on a finite taxon set $X$ is a directed acyclic graph with no parallel arcs whose nodes are one root (indegree $0$, outdegree $1$), tree nodes (indegree $1$, outdegree $\ge2$), reticulations (indegree $\ge2$, outdegree $1$) and leaves (indegree $1$, outdegree $0$), with the leaves bijectively labelled by $X$. Networks need not be binary.
 
-An ordered pair $(x,y)$ of distinct leaves, $x\ne y$, is a **cherry** if $x$ and $y$ have a common parent, and a **reticulated cherry** if the parent $p_x$ of $x$ is a reticulation and $p_x$ and $y$ have a common parent; either is a **reducible pair**. **Reducing** $(x,y)$ means: for a cherry, delete $x$; for a reticulated cherry, delete the arc $(p_y,p_x)$; in both cases then suppress nodes of indegree $1$ and outdegree $1$. The result $N_{(x,y)}$ is again a network on a subset of $X$.
+An ordered pair $(x,y)$ of distinct leaves is a **cherry** if $x$ and $y$ have a common parent, and a **reticulated cherry** if the parent $p_x$ of $x$ is a reticulation and $p_x$ and $y$ have a common parent $p_y$; either is a **reducible pair**. **Reducing** $(x,y)$ means: for a cherry, delete $x$ and its taxon; for a reticulated cherry, delete the arc $(p_y,p_x)$; in both cases then suppress every node of indegree $1$ and outdegree $1$ (delete it and add an arc from its parent to its child). A network is **orchard** if some sequence of reductions of reducible pairs turns it into the tree whose only nodes are its root and one leaf.
 
-A network is **orchard** if some sequence $S$ of ordered pairs reduces it, by successive reductions, to a tree with a single leaf. Picking any reducible pair of an orchard network yields an orchard network, so the order of reductions does not matter for membership.
+If $N$ is an orchard network on $X$ and $(x,y)$ is a reducible pair of $N$, then the network obtained by reducing $(x,y)$ is an orchard network on a subset of $X$.
 
-## Expansion
+## Remarks
 
-A cherry reduction removes one leaf; a reticulated-cherry reduction removes one reticulation arc and keeps the leaf set. A binary orchard network on $n$ leaves with $k$ reticulations is therefore reduced by exactly $n-1+k$ pairs, and reversing a cherry-picking sequence reconstructs the network by attaching pairs. Tree-child networks, where every non-leaf node has a child that is a tree node or leaf, are orchard; orchard networks need not be tree-child.
+The source's claims beyond the statement above.
+
+- "A network where each tree node and each reticulation has a total degree (sum of indegree and outdegree) of exactly 3 is called a *binary* network." (van Iersel, Janssen, Jones and Murakami 2022, Section 2, after Definition 1)
+- "It is easy to see that the graph obtained by reducing a pair from a network is still a network, precisely because we suppress indegree-1 and outdegree-1 nodes." (ibid., Section 2, after Definition 3)
 
 ## Sources
 
