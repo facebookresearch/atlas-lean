@@ -6,9 +6,9 @@ For a causal real-response susceptibility $\hat\chi(\omega)$ holomorphic on $\op
 
 - crossing symmetry $\hat\chi(-\bar\omega) = \overline{\hat\chi(\omega)}$ on $\overline{\mathbb{C}}_+$;
 - power-law decay $|\hat\chi(\omega)| \le C(1 + |\omega|)^{-\alpha}$ on $\overline{\mathbb{C}}_+$ for some constants $C > 0$ and $\alpha > 0$; and
-- local Hölder continuity of $\hat\chi|_{\mathbb{R}}$ near $\omega \in \mathbb{R}$ (with exponent $\beta \in (0, 1]$).
+- local Hölder continuity of $\hat\chi|_{\mathbb{R}}$ near each $\omega \in \mathbb{R}$ (with an exponent $\beta \in (0, 1]$ that may depend on $\omega$).
 
-Then at every real frequency $\omega \in \mathbb{R}$, the Cauchy principal-value integrals in the next two displays converge and satisfy the **Kramers–Kronig relations**:
+Then at every real frequency $\omega \in \mathbb{R}$, the Cauchy principal-value integrals in the next two displays converge and satisfy the **Kramers–Kronig relations**. Each $\mathrm{P.V.}$ integral is the joint limit as $\varepsilon \to 0^+$ and $R \to \infty$ with the singularity excluded; the half-line integrals exclude $(|\omega|-\varepsilon, |\omega|+\varepsilon)$ from $[0, R]$ (at $\omega = 0$, the improper integral over $[\varepsilon, R]$):
 
 $$
 \operatorname{Re}\hat\chi(\omega) = \frac{1}{\pi}\,\mathrm{P.V.}\int_{-\infty}^{\infty} \frac{\operatorname{Im}\hat\chi(\omega')}{\omega' - \omega}\,d\omega' = \frac{2}{\pi}\,\mathrm{P.V.}\int_0^{\infty} \frac{\omega'\,\operatorname{Im}\hat\chi(\omega')}{\omega'^2 - \omega^2}\,d\omega',
@@ -30,20 +30,8 @@ $$
 \hat\chi(0) = \frac{2}{\pi}\int_0^\infty \frac{\operatorname{Im}\hat\chi(\omega')}{\omega'}\,d\omega' \ge 0.
 $$
 
-## Context
-
-Universal consequence of causality in optics, electrodynamics, acoustics, and condensed-matter response theory: frequency-dependent dispersion ($\operatorname{Re}\hat\chi$) and absorption ($\operatorname{Im}\hat\chi$) cannot be prescribed independently.
-
-## Depends on
-
-- [Upper-half-plane analyticity of a causal linear susceptibility](causal-linear-susceptibility-analyticity.md)
-
-## Proof depends on
-
-- [Upper-half-plane analyticity of a causal linear susceptibility](causal-linear-susceptibility-analyticity.md)
-
 ## Sources
 
-- R. de L. Kronig, "On the theory of dispersion of X-rays", *Journal of the Optical Society of America* 12, 547–557 (1926), [doi.org](https://doi.org/10.1364/JOSA.12.000547).
-- H. A. Kramers, "La diffusion de la lumière par les atomes", *Atti del Congresso Internazionale dei Fisici* 2, 545–557 (1927).
-- J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (Wiley, 1999), Section 7.10, Eqs. (7.116)–(7.120), pp. 333–335.
+- University of Rochester, PHY 415 (Fall 2023), "Unit 5-6: The Kramers-Kronig Relation", Eq. (5.6.6) (principal value, symmetric ε-excision) and Eqs. (5.6.8)–(5.6.9) (the two full-line relations), [pdf](https://www.pas.rochester.edu/~stte/phy415F23/units/unit_5-6.pdf).
+- MIT OpenCourseWare, 8.512 Theory of Solids II (Spring 2009), Lecture 3, §3.2, Eqs. (3.10)–(3.11) (the two full-line relations), [pdf](https://old.ocw.mit.edu/courses/physics/8-512-theory-of-solids-ii-spring-2009/lecture-notes/MIT8_512s09_lec03_rev.pdf).
+- University of Washington, Chemistry 553 (Spring 2011), Lecture 20, "Kramer-Kronig Relations", Eq. (20.7) (the two half-line forms), [pdf](http://faculty.washington.edu/gdrobny/Lecture553_20_11.pdf).

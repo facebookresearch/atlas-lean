@@ -17,8 +17,11 @@ open scoped Topology
 
 namespace WantedExt.Physics
 
+-- The real `2` is written as a cast of the natural number `2`: a real numeral `2` elaborates
+-- through `instOfNatAtLeastTwo`, whose proof argument Lean abstracts into a private auxiliary
+-- lemma of this definition, and its name changes whenever the definition moves.
 public noncomputable def firstOrderTransitionKernel (t x : ℝ) : ℝ :=
-  t ^ 2 * Real.sinc (x * t / 2) ^ 2
+  t ^ 2 * Real.sinc (x * t / ((2 : ℕ) : ℝ)) ^ 2
 
 /-- **Long-time limit of the first-order transition probability.**
 For real $t>0$ and $x\in\mathbb R$, put $F_t(x)=t^2\operatorname{sinc}^2(xt/2)$,

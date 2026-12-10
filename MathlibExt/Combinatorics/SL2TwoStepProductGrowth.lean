@@ -39,6 +39,7 @@ Workshop: Recent trends in additive combinatorics.
 Source URL: https://aimath.org/WWN/additivecomb/additivecomb.pdf (no longer online; archived copy:
 https://web.archive.org/web/20101213114923/http://aimath.org/WWN/additivecomb/additivecomb.pdf).
 Canonical location: aim-combinatorics-notes.json notes[240]; Canonical tag: problem.
+UnsolvedMath record `AIM-COMBINATORICS-0241`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Source statement: Let A ⊆ SL₂(Fₚ) satisfy |A| ∼ p^{5/2}. Does it follow that |A·A| > p^{5/2+δ}?
 

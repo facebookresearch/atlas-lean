@@ -17,7 +17,7 @@ if either `A` is abelian or `B` is finite?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -34,7 +34,7 @@ normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are c
 product is the restricted (standard) one, the finitely supported part of Mathlib's regular wreath
 product `A ≀ᵣ B = (B → A) ⋊ B`, written as a generated subgroup; for finite `B` it is all of `A ≀ᵣ
 B`. `IsConjugacySeparable` and `restrictedWreath` are the shared definitions in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

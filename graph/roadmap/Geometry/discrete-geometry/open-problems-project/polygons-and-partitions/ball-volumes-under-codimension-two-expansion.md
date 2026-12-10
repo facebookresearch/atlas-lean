@@ -22,7 +22,7 @@ The motion may leave the subspace; the endpoint volumes do not use the ambient d
 
 ## Proof depends on
 
-- [Radius derivatives under an analytic ball expansion](radius-derivatives-under-analytic-ball-expansion.md), applied in the ambient space on the analytic intervals. Within an interval, coincident centers that stay together can be represented by the largest of their radii for the union and by the smallest for the intersection. At the interval endpoints the comparisons pass by continuity, as in the source's proof of Theorem 1.
+- [Monotonicity of ball radius derivatives under analytic expansion](ball-volume-variation/monotonicity-of-ball-radius-derivatives.md), applied in the ambient space on the analytic intervals. Within an interval, coincident centers that stay together can be represented by the largest of their radii for the union and by the smallest for the intersection. At the interval endpoints the comparisons pass by continuity, as in the source's proof of Theorem 1.
 - [Squared-radius variation for centers in a flat subspace](squared-radius-variation-for-flat-center-configurations.md), applied at the two flat endpoint configurations, to turn the derivative comparisons into lower-dimensional volume comparisons. For positive radii, take the common squared-radius increment down to zero to get the fixed-radius inequalities.
 
 To include zero radii, apply the positive-radius comparison with squared radii $r_i^2+a$ for $a>0$. As $a\downarrow0$, the bounded unions and intersections decrease to the corresponding fixed-radius sets, so continuity from above of volume gives the same comparisons.
