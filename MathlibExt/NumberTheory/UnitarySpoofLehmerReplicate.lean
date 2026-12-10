@@ -53,6 +53,31 @@ private theorem lt_pow_sub_two {s : ℕ} (hs : 6 ≤ s) : s < 2 ^ (s - 2) := by
       omega
   simpa using key n
 
+/-- If `x ≥ 2`, `s ≠ 0` and `(x - 1) ^ s ∣ x ^ s - 1`, then for every prime `p`,
+`s * multiplicity p (x - 1) ≤ multiplicity p (x ^ s - 1)`. -/
+private theorem mul_multiplicity_le_of_pow_dvd {p x s : ℕ} (hp : p.Prime) (hx : 2 ≤ x)
+    (hs : s ≠ 0) (hdvd : (x - 1) ^ s ∣ x ^ s - 1) :
+    s * multiplicity p (x - 1) ≤ multiplicity p (x ^ s - 1) := by
+  have hfin : FiniteMultiplicity p (x ^ s - 1) :=
+    Nat.finiteMultiplicity_iff.mpr ⟨hp.ne_one, by
+      have : 1 < x ^ s := one_lt_pow₀ hx hs
+      omega⟩
+  rw [← multiplicity_pow hp.prime]
+  apply hfin.le_multiplicity_of_le_emultiplicity
+  exact multiplicity_le_emultiplicity.trans (emultiplicity_le_emultiplicity_of_dvd_right hdvd)
+
+/-- A prime `p` and `s ≥ 3` cannot satisfy `s * v ≤ v + multiplicity p s` with `v ≥ 1`. -/
+private theorem false_of_mul_le_add_multiplicity {p s v : ℕ} (hp : p.Prime) (hv : 1 ≤ v)
+    (hs : 3 ≤ s) (h : s * v ≤ v + multiplicity p s) : False := by
+  have hsplit : s * v = (s - 1) * v + v := by
+    conv_lhs => rw [show s = (s - 1) + 1 by omega]
+    rw [add_mul, one_mul]
+  have hsv : s - 1 ≤ (s - 1) * v := Nat.le_mul_of_pos_right _ hv
+  have hmul : 2 * multiplicity p s ≤ s :=
+    (Nat.mul_le_mul_right (multiplicity p s) hp.two_le).trans
+      (mul_multiplicity_le (p := p) (n := s))
+  omega
+
 /-- Lifting the exponent at an odd prime divisor of `x - 1` rules out `s ≥ 3`. -/
 private theorem absurd_of_odd_prime {p x s : ℕ} (hp : p.Prime) (hodd : Odd p)
     (hx : 2 ≤ x) (hpd : p ∣ x - 1) (hs : 3 ≤ s)
@@ -65,38 +90,15 @@ private theorem absurd_of_odd_prime {p x s : ℕ} (hp : p.Prime) (hodd : Odd p)
     exact hp.not_dvd_one h1
   have hM := Nat.multiplicity_pow_sub_pow hodd (by omega : 1 < x) hpd hpx (by omega : s ≠ 0)
   simp only [one_pow] at hM
-  have hfin : FiniteMultiplicity p (x ^ s - 1) :=
-    Nat.finiteMultiplicity_iff.mpr ⟨hp.ne_one, by
-      have : 1 < x ^ s := one_lt_pow₀ hx (by omega)
-      omega⟩
   have hv : 1 ≤ multiplicity p (x - 1) := by
     have hfin' : FiniteMultiplicity p (x - 1) :=
       Nat.finiteMultiplicity_iff.mpr ⟨hp.ne_one, by omega⟩
     have := hfin'.le_multiplicity_of_pow_dvd (k := 1) (by simpa using hpd)
     simpa using this
-  have hle : s * multiplicity p (x - 1) ≤ multiplicity p (x ^ s - 1) := by
-    apply hfin.le_multiplicity_of_pow_dvd
-    have h1 : p ^ multiplicity p (x - 1) ∣ x - 1 := pow_dvd_of_le_multiplicity le_rfl
-    have h2 := pow_dvd_pow_of_dvd h1 s
-    rw [← pow_mul, Nat.mul_comm (multiplicity p (x - 1)) s] at h2
-    exact dvd_trans h2 hdvd
-  have hw : p ^ multiplicity p s ≤ s :=
-    Nat.le_of_dvd (by omega) (pow_dvd_of_le_multiplicity le_rfl)
-  have hs' : s = (s - 1) + 1 := by omega
-  have hsplit : s * multiplicity p (x - 1) =
-      (s - 1) * multiplicity p (x - 1) + multiplicity p (x - 1) := by
-    conv_lhs => rw [hs']
-    rw [add_mul, one_mul]
-  rw [hsplit] at hle
-  have hle' := hle
-  have hmult : (s - 1) * multiplicity p (x - 1) ≤ multiplicity p s := by omega
-  have hpow : (2 : ℕ) ^ (s - 1) ≤ s := by
-    calc (2 : ℕ) ^ (s - 1) ≤ p ^ (s - 1) := Nat.pow_le_pow_left hp.two_le _
-      _ ≤ p ^ ((s - 1) * multiplicity p (x - 1)) :=
-        Nat.pow_le_pow_right hp.pos (Nat.le_mul_of_pos_right _ hv)
-      _ ≤ p ^ multiplicity p s := Nat.pow_le_pow_right hp.pos hmult
-      _ ≤ s := hw
-  exact absurd hpow (not_le_of_gt (lt_pow_sub_one hs))
+  have hle := mul_multiplicity_le_of_pow_dvd hp hx (by omega) hdvd
+  have hmult : s * multiplicity p (x - 1) ≤ multiplicity p (x - 1) + multiplicity p s := by
+    omega
+  exact false_of_mul_le_add_multiplicity hp hv hs hmult
 
 private theorem exists_eq_two_pow {d : ℕ} (hd : 1 ≤ d)
     (h : ∀ p : ℕ, p.Prime → p ∣ d → p = 2) : ∃ t, d = 2 ^ t := by
@@ -242,20 +244,13 @@ public theorem eq_two_or_eq_three_of_isSpoofLehmer_replicate (k : ℤ) (x s : �
     have h1 : 2 ∣ x - 2 ^ t := Nat.dvd_sub hd h2t
     rw [hxeq] at h1
     simp at h1
-  have hfin : FiniteMultiplicity 2 (x ^ s - 1) :=
-    Nat.finiteMultiplicity_iff.mpr ⟨by norm_num, by
-      have : 1 < x ^ s := one_lt_pow₀ hx (by omega)
-      omega⟩
   have hmult_d : multiplicity 2 (x - 1) = t := by
     rw [ht]
     exact Nat.multiplicity_prime_pow t
   have hle2 : t * s ≤ multiplicity 2 (x ^ s - 1) := by
-    apply hfin.le_multiplicity_of_pow_dvd
-    have h1 : (2 : ℕ) ^ (t * s) ∣ x ^ s - 1 := by
-      have e : (2 : ℕ) ^ (t * s) = (x - 1) ^ s := by rw [pow_mul, ht]
-      rw [e]
-      exact hdvd
-    exact h1
+    have := eq_two_or_eq_three_of_isSpoofLehmer_replicate.mul_multiplicity_le_of_pow_dvd
+      Nat.prime_two hx (by omega) hdvd
+    rwa [hmult_d, Nat.mul_comm s t] at this
   rcases Nat.even_or_odd s with hsEven | hsOdd
   · have hM2 := Nat.multiplicity_pow_two_sub_one (x := x) (n := s) (by omega : 1 < x)
       hxodd (by omega) hsEven
@@ -299,22 +294,11 @@ public theorem eq_two_or_eq_three_of_isSpoofLehmer_replicate (k : ℤ) (x s : �
         have hgt' : 2 ≤ multiplicity 2 (x + 1) := by omega
         have h4 : (2 : ℕ) ^ 2 ∣ x + 1 := pow_dvd_of_le_multiplicity hgt'
         exact hnot4 (by simpa using h4)
-      have hle3 : t * (s - 1) ≤ multiplicity 2 s := by
-        have hts : t * s = t * (s - 1) + t := by
-          conv_lhs => rw [show s = (s - 1) + 1 by omega]
-          rw [mul_add, mul_one]
+      have hle3 : s * t ≤ t + multiplicity 2 s := by
+        rw [Nat.mul_comm s t]
         omega
-      have hpowle : (2 : ℕ) ^ (t * (s - 1)) ≤ s := by
-        calc (2 : ℕ) ^ (t * (s - 1)) ≤ 2 ^ multiplicity 2 s :=
-            Nat.pow_le_pow_right (by norm_num) hle3
-          _ ≤ s := Nat.le_of_dvd (by omega) (pow_dvd_of_le_multiplicity le_rfl)
-      have hge : s ≤ t * (s - 1) := by
-        calc s ≤ 2 * (s - 1) := by omega
-          _ ≤ t * (s - 1) := Nat.mul_le_mul_right _ ht2
-      have : (2 : ℕ) ^ s ≤ s := by
-        calc (2 : ℕ) ^ s ≤ 2 ^ (t * (s - 1)) := Nat.pow_le_pow_right (by norm_num) hge
-          _ ≤ s := hpowle
-      exact absurd this (not_le_of_gt Nat.lt_two_pow_self)
+      exact (eq_two_or_eq_three_of_isSpoofLehmer_replicate.false_of_mul_le_add_multiplicity
+        Nat.prime_two htpos hs3 hle3).elim
   · have hgeom := eq_two_or_eq_three_of_isSpoofLehmer_replicate.geom_sum_mul_sub
       (x := x) (s := s) (by omega)
     have hxOdd : Odd x := by

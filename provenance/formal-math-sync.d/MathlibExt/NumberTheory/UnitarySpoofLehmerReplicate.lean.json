@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/UnitarySpoofLehmerReplicate.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c3fb6156b146f5415018d3ab414c6a39995cdd05e39c9eeade0205ead8df649", "rationale": "Moved the repeated unitary Lehmer factorizations theorem from WantedExt/NumberTheory/UnitarySpoofLehmerWanted.lean when it was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/UnitarySpoofLehmerWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proof refactor — share multiplicity bounds in unitary replicate Lehmer proof (quality pass); no statement or docstring changes."}
+  ]
+}
