@@ -209,8 +209,9 @@ The variable $X_0$ plays no role beyond its measurability.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49 (2021), arXiv:1810.08240v9, Lemma 1,
-equation (7) (states the one-sided bound for sub-$\psi$ processes); the source does not state
-this two-sided form. -/
+equation (7) (states the one-sided bound for sub-$\psi$ processes, and in Section 2 that upper and
+lower bounds combine by a union bound into a two-sided one); the source does not state this
+two-sided boundary. -/
 theorem measureReal_exists_le_abs_sum_of_hasCondSubgaussianMGF
     (hX : StronglyAdapted ℱ X)
     (hsubG : ∀ i, HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (X (i + 1)) c μ)
