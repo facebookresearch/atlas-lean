@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.JSetArithmeticProgression
 public import MathlibExt.Combinatorics.RamseyFamily
 public import MathlibExt.Combinatorics.RamseyFamilyIdempotent
 public import MathlibExt.Combinatorics.RamseyFamilyDecreasingSequenceIdempotent
+public import MathlibExt.Combinatorics.CRSetArithmeticProgressionArithmeticProgressionsInt
 
 /-!
 # Arithmetic progressions in CR-sets
@@ -35,8 +36,11 @@ and `q ↦ q * p` is continuous (`Ultrafilter.continuous_mul_left`), so `βS` is
 paper's compact right topological semigroup.
 
 `MetaMathlibExt.IsPiecewiseSyndetic` (WantedExt/Combinatorics/PiecewiseSyndeticWanted.lean)
-is specific to `ℕ^t` with its cube geometry; Theorem 1 here needs `ℤ` and `ℤ × ℤ`,
-so the general semigroup notion of the paper is defined separately.
+is specific to `ℕ^t` with its cube geometry, so the general semigroup notion of the paper
+is defined separately, in
+`MathlibExt.Combinatorics.CRSetArithmeticProgressionArithmeticProgressionsInt`.
+`MetaMathlibExt.IsAddThick` is also defined there, and
+`MetaMathlibExt.IsAddPiecewiseSyndetic.arithmeticProgressions_int` is proved there.
 -/
 
 namespace MetaMathlibExt
@@ -48,24 +52,6 @@ attribute [local instance] Ultrafilter.semigroup Ultrafilter.addSemigroup
 section Largeness
 
 variable {S : Type*} [AddCommSemigroup S]
-
-/-- **Thick set in a commutative semigroup.** A subset $A$ of a commutative semigroup $(S, +)$ is
-thick when for every finite set $E \subseteq S$ there is an $x \in S$ with $E + x \subseteq A$,
-that is, $e + x \in A$ for every $e \in E$.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Section 1 (definition of thick sets). -/
-def IsAddThick (A : Set S) : Prop :=
-  ∀ E : Finset S, ∃ x : S, ∀ e ∈ E, e + x ∈ A
-
-/-- **Piecewise syndetic set in a commutative semigroup.** A subset $A$ of a commutative semigroup
-$(S, +)$ is piecewise syndetic when there is a finite set $F \subseteq S$ such that the union
-$\bigcup_{t \in F} (-t + A)$ is thick, where $-t + A = \{s \in S : t + s \in A\}$.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Section 1 (definition of piecewise syndetic sets). -/
-def IsAddPiecewiseSyndetic (A : Set S) : Prop :=
-  ∃ F : Finset S, IsAddThick (⋃ t ∈ F, {s : S | t + s ∈ A})
 
 /-- **The whole commutative semigroup is thick.** If $S$ is a nonempty commutative semigroup,
 then $S$ itself is a thick subset of $S$.
@@ -132,19 +118,6 @@ section Families
 variable {S : Type*}
 
 end Families
-
-/-- **Furstenberg–Glasner theorem on progressions in piecewise syndetic sets.** If
-$S \subseteq \mathbb{Z}$ is piecewise syndetic, then for every natural number $k$ the set of pairs
-$(a, d) \in \mathbb{Z} \times \mathbb{Z}$ such that $a + i d \in S$ for all $i = 0, 1, \dots, k$
-is piecewise syndetic in $\mathbb{Z} \times \mathbb{Z}$.
-
-The paper takes $k \ge 1$; the case $k = 0$ is included.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Theorem 1 (`integers-2025-A4-thm-1`). -/
-public theorem_wanted IsAddPiecewiseSyndetic.arithmeticProgressions_int {S : Set ℤ}
-    (hS : IsAddPiecewiseSyndetic S) (k : ℕ) :
-    IsAddPiecewiseSyndetic {p : ℤ × ℤ | ∀ i ≤ k, p.1 + i * p.2 ∈ S}
 
 
 end
