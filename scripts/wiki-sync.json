@@ -204753,7 +204753,7 @@
 "WantedExt.Probability.IsRandomizedPlayTheWinner": "19da8a80b191a638",
 "WantedExt.Probability.LeCamFirstLemmaWanted.leCam_first_lemma": "7ea580959cecbfb7",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential": "3efc6e03215ce508",
-"WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "255adb31d617954d",
+"WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "784f8c58d278d116",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential_recovers_measure": "1d520a0f838f0913",
 "WantedExt.Probability.MartingaleTransportPlans.martingaleTransportPlans": "ef404eb85f10b2b2",
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
