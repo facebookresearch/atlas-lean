@@ -14,11 +14,13 @@ $$
 \mathcal{C}(D; a, b, c, d) = \frac{\Gamma(2/3)}{\Gamma(1/3)^2} \int_0^\eta \bigl(u(1 - u)\bigr)^{-2/3}\, du.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
 

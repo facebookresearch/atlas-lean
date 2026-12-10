@@ -1,10 +1,11 @@
 # Preference and group-relative policy optimization
 
-Learning policies from pairwise preferences and from groups of sampled responses: KL-regularized reward maximization and its closed-form optimum, Bradley–Terry reward models, direct and identity preference optimization, trust-region and clipped surrogate objectives, and group relative policy optimization with its published improvement bound and gradient biases.
+Learning policies from pairwise preferences and from groups of sampled responses: KL-regularized reward maximization and its closed-form optimum, Bradley–Terry reward models, direct and identity preference optimization, trust-region and clipped surrogate objectives, group relative policy optimization with its published improvement bound and gradient biases, and asymmetric REINFORCE, which learns off-policy with a baseline and no importance sampling.
 
 - [KL-regularized preference learning](kl-regularized-preference-learning/README.md)
 - [Trust-region and clipped surrogates](trust-region-and-clipped-surrogates/README.md)
 - [Group relative policy optimization](group-relative-policy-optimization/README.md)
+- [Asymmetric REINFORCE](asymmetric-reinforce/README.md)
 - [Bradley–Terry preferences as a logistic function of the reward difference](bradley-terry-eq-sigmoid.md)
 - [Bradley–Terry preferences lie in the open interval (0, 1)](mem-ioo.md)
 - [Bradley–Terry preferences of the two orders sum to one](add-swap.md)
@@ -35,6 +36,8 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Pairwise consistency loss of group-relative REINFORCE](consistency-loss.md)
 - [Group-relative REINFORCE direction](direction.md)
 - [Group-relative REINFORCE is a gradient step on a pairwise consistency loss](has-gradient-at-consistency-loss.md)
+- [The expected AsymRE direction is the gradient of the expected objective](has-gradient-at-objective.md)
+- [The threshold of the limit-policy operator](exists-unique-threshold.md)
 
 ## Related topics
 

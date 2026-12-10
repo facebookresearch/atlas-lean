@@ -14,11 +14,9 @@ The source's claims beyond the statement above.
 
 — Huang, Ilango and Ren, ECCC TR23-046, revision 1 (28 July 2025), Section 2.1: the paragraph before Theorem 2.4, Theorem 2.4 and Remark 2.5.
 
-## Expansion
+## Depends on
 
-Statement prerequisites:
-
-- [Indistinguishability of encryptions with error $\varepsilon$](../../../security-games/semantic-security-and-indistinguishability/ind-secure.md)
+- [Distinguishing advantage](../../../security-games/games-and-advantages/advantage.md)
 
 ## Sources
 

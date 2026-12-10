@@ -266,7 +266,7 @@ private theorem not_rational : ¬ IsRationalGroup stabilizer := by
   exact impossible c.val c.property he'
 
 /--
-**Sylow 2-subgroups of rational groups need not be rational (Kourovka 16.36).** There is a
+**Negation of Kourovka 16.36 on Sylow 2-subgroups of rational groups, as a statement.** There is a
 finite rational group with a Sylow $2$-subgroup that is not rational as a group in its own right.
 Here a group is rational if every element $g$ is conjugate to $g^k$ for every natural number $k$
 coprime to the order of $g$.

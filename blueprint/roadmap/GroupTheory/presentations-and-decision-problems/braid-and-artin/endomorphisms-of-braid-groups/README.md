@@ -7,4 +7,4 @@
 - [Braid groups on three or more strands have proper non-abelian torsion-free quotients](exists-torsion-free-nonabelian-proper-qu.md)
 - [Non-injective endomorphisms of braid groups on five or more strands have cyclic image](braid-non-injective-noncyclic-endomorphi-2.md)
 - [Nontrivial endomorphisms of the braid commutator subgroup on five or more strands are automorphisms](braid-commutator-endomorphism-automorphi-2.md)
-- [Braid groups on five or more strands have proper non-abelian torsion-free quotients](braid-torsion-free-nonabelian-proper-quo-2.md)
+- [Torsion-free non-abelian proper quotients of braid groups $B_n$, $n > 4$, as a statement](braid-torsion-free-nonabelian-proper-quo-2.md)

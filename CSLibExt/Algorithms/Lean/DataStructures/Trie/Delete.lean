@@ -203,22 +203,13 @@ private theorem mem_setChild {α : Type u} {β : Type v}
       by_cases h : k' = key
       · subst k'
         by_cases hempty : isEmptyNode child = true
-        · have hEq : setChild key child ((key, c') :: children) =
-              children.filter (fun e => e.1 != key) := by
-            simp [setChild, hempty]
-          rw [hEq] at he
+        · rw [setChild.eq_2, ite_eq_left rfl, ite_eq_left hempty] at he
           exact Or.inr (List.mem_cons_of_mem _ (List.mem_filter.mp he).1)
-        · have hEq : setChild key child ((key, c') :: children) =
-              (key, child) :: children.filter (fun e => e.1 != key) := by
-            simp [setChild, hempty]
-          rw [hEq] at he
+        · rw [setChild.eq_2, ite_eq_left rfl, ite_eq_right hempty] at he
           rcases List.mem_cons.mp he with rfl | he
           · exact Or.inl rfl
           · exact Or.inr (List.mem_cons_of_mem _ (List.mem_filter.mp he).1)
-      · have hEq : setChild key child ((k', c') :: children) =
-            (k', c') :: setChild key child children := by
-          simp [setChild, h]
-        rw [hEq] at he
+      · rw [setChild.eq_2, ite_eq_right h] at he
         rcases List.mem_cons.mp he with rfl | he
         · exact Or.inr List.mem_cons_self
         · rcases ih he with h1 | h1
@@ -254,10 +245,7 @@ private theorem nodup_fst_setChild {α : Type u} {β : Type v}
             ((children.filter (fun e => e.1 != key)).map Prod.fst).Nodup :=
           (List.filter_sublist.map Prod.fst).nodup htail
         by_cases hempty : isEmptyNode child = true
-        · have hEq : setChild key child ((key, c') :: children) =
-              children.filter (fun e => e.1 != key) := by
-            simp [setChild, hempty]
-          rw [hEq]
+        · rw [setChild.eq_2, ite_eq_left rfl, ite_eq_left hempty]
           exact hFiltNodup
         · have hNotMem :
               key ∉ (children.filter (fun e => e.1 != key)).map Prod.fst := by
@@ -265,16 +253,10 @@ private theorem nodup_fst_setChild {α : Type u} {β : Type v}
             obtain ⟨entry, he, hf⟩ := List.mem_map.mp hm
             have h2 := (List.mem_filter.mp he).2
             simp [hf] at h2
-          have hEq : setChild key child ((key, c') :: children) =
-              (key, child) :: children.filter (fun e => e.1 != key) := by
-            simp [setChild, hempty]
-          rw [hEq]
+          rw [setChild.eq_2, ite_eq_left rfl, ite_eq_right hempty]
           simp only [List.map_cons, List.nodup_cons]
           exact ⟨hNotMem, hFiltNodup⟩
-      · have hEq : setChild key child ((k', c') :: children) =
-            (k', c') :: setChild key child children := by
-          simp [setChild, h]
-        rw [hEq]
+      · rw [setChild.eq_2, ite_eq_right h]
         simp only [List.map_cons, List.nodup_cons]
         refine ⟨?_, ih htail⟩
         intro hm
@@ -338,6 +320,20 @@ def delete {α : Type u} {β : Type v} [DecidableEq α] (trie : Trie α β) :
           | some child =>
               .node current (setChild key (delete child keys) children)
 
+/-- Assume the letters have decidable equality. Looking up a key $a :: k$ in a trie node whose
+child list is obtained by setting the child at $a$ to $c$ gives the same result as looking up $k$
+in $c$. -/
+private theorem lookup_node_setChild_cons {α : Type u} {β : Type v} [DecidableEq α]
+    (value : Option β) (key : α) (child : Trie α β)
+    (children : List (α × Trie α β)) (keys : List α) :
+    (Trie.node value (setChild key child children)).lookup (key :: keys) =
+      child.lookup keys := by
+  simp only [lookup]
+  rw [lookup_setChild_self]
+  by_cases he : isEmptyNode child = true
+  · simp [he, lookup_eq_none_of_isEmptyNode he keys]
+  · simp [he]
+
 /-- **A deleted key is absent.** For every trie $t$ and every key $k$, looking up $k$ in the
 trie obtained from $t$ by deleting $k$ finds no value. -/
 @[simp]
@@ -354,11 +350,9 @@ theorem lookup_delete_self {α : Type u} {β : Type v} [DecidableEq α]
           cases hlookup : children.lookup key with
           | none => simp [delete, lookup, hlookup]
           | some child =>
-              simp only [delete, hlookup, lookup]
-              rw [lookup_setChild_self]
-              by_cases he : isEmptyNode (child.delete keys) = true
-              · simp [he]
-              · simp [he, ih child]
+              simp only [delete, hlookup]
+              rw [lookup_node_setChild_cons]
+              exact ih child
 
 /-- **Deletion does not affect other keys.** For every trie $t$ and all keys $k \ne k'$, looking
 up $k$ in the trie obtained from $t$ by deleting $k'$ gives the same result as looking up $k$
@@ -394,15 +388,9 @@ theorem lookup_delete_of_ne {α : Type u} {β : Type v} [DecidableEq α]
                 cases hlookup : children.lookup key with
                 | none => simp [delete, lookup, hlookup]
                 | some child =>
-                    simp only [delete, hlookup, lookup]
-                    rw [lookup_setChild_self]
-                    by_cases he : isEmptyNode (child.delete deletedKeys) =
-                        true
-                    · have hchild : child.lookup keys = none := by
-                        rw [← ih child hne]
-                        exact lookup_eq_none_of_isEmptyNode he keys
-                      simp [he, hchild]
-                    · simp [he, ih child hne]
+                    simp only [delete, hlookup]
+                    rw [lookup_node_setChild_cons, ih child hne]
+                    simp [lookup, hlookup]
               · cases hlookup : children.lookup deletedKey with
                 | none => simp [delete, lookup, hlookup]
                 | some child =>
@@ -424,11 +412,7 @@ theorem Valid.delete {α : Type u} {β : Type v} [DecidableEq α]
       | @node current children distinct childrenValid =>
           cases hlookup : children.lookup key with
           | none =>
-              have hEq : (Trie.node current children).delete
-                    (key :: keys) =
-                  .node current children := by
-                simp [Trie.delete, hlookup]
-              rw [hEq]
+              simp only [Trie.delete, hlookup]
               exact .node distinct childrenValid
           | some child =>
               have hmem : (key, child) ∈ children :=
@@ -437,12 +421,7 @@ theorem Valid.delete {α : Type u} {β : Type v} [DecidableEq α]
                 ih (childrenValid (key, child) hmem)
               have hset := setChild_valid (key := key) distinct
                 childrenValid hnew
-              have hEq : (Trie.node current children).delete
-                    (key :: keys) =
-                  .node current
-                    (Trie.setChild key (child.delete keys) children) := by
-                simp [Trie.delete, hlookup]
-              rw [hEq]
+              simp only [Trie.delete, hlookup]
               exact .node hset.1 hset.2
 
 end Trie

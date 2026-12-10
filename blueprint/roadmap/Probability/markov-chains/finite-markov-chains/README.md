@@ -41,3 +41,9 @@ that does not change either quantity.
 - [Mean conditional absorption time](cond-mean-absorption-time.md)
 - [Mean absorption time as a solution of the first-step equation](mean-absorption-time-eq.md)
 - [Mean conditional absorption time as a ratio of solutions](cond-mean-absorption-time-eq.md)
+
+## Poisson equation and derivative of a unique stationary distribution
+
+- [Invariant vectors of a stochastic matrix with a unique stationary distribution](eq-smul-of-vec-mul-eq-self.md)
+- [Poisson equation for a stochastic matrix with a unique stationary distribution](exists-sub-mul-vec-eq.md)
+- [Derivative of a unique stationary distribution](has-deriv-at-dot-product-stationary.md)

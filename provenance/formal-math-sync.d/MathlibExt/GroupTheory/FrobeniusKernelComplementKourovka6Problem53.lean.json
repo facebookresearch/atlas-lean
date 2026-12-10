@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FrobeniusKernelComplementKourovka6Problem53.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57cf080027e9b673239d9ba083d7faa52d29eb47bbaa8d18329fb0ed10438245", "rationale": "Move and prove the first assertion of Kourovka Notebook Problem 6.53 from WantedExt/GroupTheory/FrobeniusKernelComplementKourovka6Problem53Wanted.lean, preserving the declaration names. Also: Use the shared criterion and keep the shift difference private. Also: the theorem's bold title names the statement without a verdict. Also: the theorem's docstring states the Frobenius-group definition its declaration uses and gives its source on a Source line."}
+  ]
+}

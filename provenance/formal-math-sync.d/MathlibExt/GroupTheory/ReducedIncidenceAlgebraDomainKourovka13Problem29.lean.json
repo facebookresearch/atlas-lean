@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "86729835de06ae41afdd3fa237539c03ea7323bf6197a50241dc3b5d7baf1051", "rationale": "Moved from WantedExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a2b6abb9e62269ceb0f3aa25f443f1514ca528441a5d1c81deafd50e068e870", "rationale": "Moved from WantedExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
   ]
 }

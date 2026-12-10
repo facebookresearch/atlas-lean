@@ -450,9 +450,9 @@ theorem not_isRightOrderable_congruenceSubgroup {m : ℕ} (hm : m ≠ 0) :
     exact hm h
 
 /--
-**A non-right-orderable group that is residually $p$ for two primes (Linnell).** There exist a
-group $G$ and distinct primes $p$ and $q$ such that $G$ is residually a finite $p$-group and
-residually a finite $q$-group but is not right-orderable.
+**Medvedev's question on right-orderability (Kourovka 10.30), as a statement.** There exist a group
+$G$ and distinct primes $p$ and $q$ such that $G$ is residually a finite $p$-group and residually a
+finite $q$-group but is not right-orderable.
 
 By Rhemtulla, a group that is residually a finite $p$-group for infinitely many primes $p$ is
 orderable.

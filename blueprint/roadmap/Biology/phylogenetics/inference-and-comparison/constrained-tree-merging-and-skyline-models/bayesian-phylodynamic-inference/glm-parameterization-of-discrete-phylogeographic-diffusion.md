@@ -14,7 +14,9 @@ with coefficients $\beta_p \in \mathbb{R}$ and inclusion indicators $\delta_p \i
 
 $$\mathrm{BF}_p = \frac{\Pr(\delta_p = 1 \mid D)\,/\,\Pr(\delta_p = 0 \mid D)}{q/(1-q)} .$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [GTR matrix is a rate matrix](../../../substitution-models/time-reversible-nucleotide-substitution-models/is-rate-matrix-gtr-rate.md)
 
