@@ -32055,6 +32055,7 @@
   "Domains/Biology/Epidemiology/VisitAndReturnSIR": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Epidemiology/WellsRileyAirborneInfection": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Neuroscience/BCMRule": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
+  "Domains/Biology/Neuroscience/BayesianMissingInformation": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "Domains/Biology/Neuroscience/BinaryBTSPProbabilities": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "Domains/Biology/Neuroscience/DoubleExponentialSigmoid": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "Domains/Biology/Neuroscience/FeedbackLinearizableUniversality": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
