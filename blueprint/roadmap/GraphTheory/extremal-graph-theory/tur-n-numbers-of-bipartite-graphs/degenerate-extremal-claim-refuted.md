@@ -16,4 +16,4 @@ numbers of $r$-degenerate graphs", Chapter 10, p. 236); Erdős Problem #146 reco
 
 ## Sources
 
-- T. F. Bloom, Erdős Problem #146, erdosproblems.com (live page, LaTeX source and forum threads read 2026-10-22), https://www.erdosproblems.com/146 (listed as "disproved (Lean)" in teorth/erdosproblems, data/problems.yaml at commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 7 December 2026); OpenAI, Ten Advances in Mathematics and Theoretical Computer Science (version of 6 August 2026; a preprint), Chapter 10, Theorem 1.2, p. 237, https://cdn.openai.com/pdf/ten-proofs-oai.pdf. Moved from `OpenConjectures/Combinatorics/ErdosProblem146`.
+- T. F. Bloom, Erdős Problem #146, erdosproblems.com (live page, LaTeX source and forum threads read 2026-10-22), https://www.erdosproblems.com/146; OpenAI, Ten Advances in Mathematics and Theoretical Computer Science (version of 6 August 2026; a preprint), Chapter 10, Theorem 1.2, p. 237, https://cdn.openai.com/pdf/ten-proofs-oai.pdf. Moved from `OpenConjectures/Combinatorics/ErdosProblem146`.
