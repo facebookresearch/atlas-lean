@@ -20,7 +20,10 @@ Derandomizing the reduction directly fails, because the consistency test it must
 
 ## Proof depends on
 
-- [Randomized non-adaptive reductions to approximating Kolmogorov complexity](randomized-nonadaptive-reductions-to-approximating-kolmogorov-complexity.md)
+- [AM ∩ coAM bound for ω(log n)-approximating K](am-coam-bound-for-log-n-approximating-k.md)
+- [NEXP reduces to O(log n)-approximating K](nexp-reduces-to-o-log-n-approximating-k.md)
+- [PH collapse if SAT reduces to approximating K](ph-collapse-if-sat-reduces-to-approximating-k.md)
+- [AM ∩ coAM bound for avoiding hitting set generators](am-coam-bound-for-avoiding-hitting-set-generator.md)
 
 ## Sources
 
