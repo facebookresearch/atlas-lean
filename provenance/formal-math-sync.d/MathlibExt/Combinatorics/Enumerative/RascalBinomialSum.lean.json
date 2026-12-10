@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/RascalBinomialSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e3a5193e54e0a9acdd5042aaccdbde774cc1bf16f0469e88f5ad0b1f25c9b72", "rationale": "Move and prove rascalGen_eq_sum from WantedExt/Combinatorics/Enumerative/RascalNumbersWanted.lean, preserving its name, statement, and docstring. Also: proof refactor — share singleton-fiber count in RascalBinomialSum (quality pass); no statement or docstring changes."}
+  ]
+}
