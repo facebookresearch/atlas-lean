@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 # Accessibility of the critical point of a Cremer quadratic polynomial (Milnor)
 
-Milnor, Problems in holomorphic dynamics (Stony Brook, 1992), problems on local connectivity,
-Problem 5: can the critical point of a Cremer polynomial `P(z) = z² + e^{2πiα} z` be accessible from
-the complement of its Julia set?
+Milnor, Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems in
+holomorphic dynamics (Stony Brook, 1992), Problem 5: can the critical point of a Cremer polynomial
+`P(z) = z² + e^{2πiα} z` be accessible from the complement of its Julia set?
 -/
 
 module
@@ -27,8 +27,8 @@ public import Mathlib.NumberTheory.Real.Irrational
 namespace MathlibExt.Dynamics.CremerCriticalPointAccessibleAMR52Problem0030Wanted
 
 /-!
-Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
-Problems on local connectivity, Problem 5,
+Source: J. Milnor, Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems
+in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209, Problem 5,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300030
 (`AMR-052-0030`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
@@ -79,12 +79,13 @@ def cremerCriticalPointAccessible : Prop :=
 /--
 Resolved false: Kiwi (Corollary 1.2) proves that the critical point of a quadratic polynomial with a
 Cremer periodic point is not accessible from the complement of its Julia set; in particular for
-every Cremer parameter `α` the critical point of `P_α` is not accessible. Source: J. Milnor (ed.),
-Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209, Problems on local
-connectivity, Problem 5, https://www.math.stonybrook.edu/open-problems-dynamical-systems;
-resolution: J. Kiwi, Non-accessible critical points of Cremer polynomials, Ergodic Theory Dynam.
-Systems 20 (2000); arXiv:math/9502235, Corollary 1.2: the critical point of a quadratic polynomial P
-with a Cremer periodic point is not accessible from the complement of the Julia set (from the main
+every Cremer parameter `α` the critical point of `P_α` is not accessible. Source: J. Milnor,
+Problems on local connectivity, in B. Bielefeld and M. Lyubich (eds.), Problems in holomorphic
+dynamics (Stony Brook, 1992), arXiv:math/9205209, Problem 5,
+https://www.math.stonybrook.edu/open-problems-dynamical-systems; resolution: J. Kiwi, Non-accessible
+critical points of Cremer polynomials, Ergodic Theory Dynam. Systems 20 (2000); arXiv:math/9502235,
+Corollary 1.2: the critical point of a quadratic polynomial P with a Cremer periodic point is not
+accessible from the complement of the Julia set (from the main
 theorem and Yoccoz's result that quadratic Cremer points are approximated by small cycles),
 https://doi.org/10.1017/S0143385700000754.
 -/
