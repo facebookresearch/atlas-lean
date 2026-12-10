@@ -17,9 +17,12 @@ the contribution of the $q(q-1)/2$ cuspidal representations of dimension $q-1$.
 ## Depends on
 
 - [Counting the complete list of irreducibles of finite GL₂](complete-list.md)
+- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+
+## Proof depends on
+
 - [Sum of squared degrees](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/sum-deg-sq.md)
 - [Order of the general linear group over a finite field](../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Sources
 

@@ -6,16 +6,9 @@ $$
 m_z=\begin{pmatrix}u&\varepsilon v\\ v&u\end{pmatrix}.
 $$
 
-As $z$ ranges over $E^\times$, these matrices form a cyclic group of order $q^2-1$.
-
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Order of the general linear group over a finite field](../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)
-
-## Proof depends on
-
-- [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
 
 ## Sources
 

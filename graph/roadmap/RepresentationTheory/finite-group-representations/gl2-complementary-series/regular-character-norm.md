@@ -10,13 +10,13 @@ $$
 
 - [The quadratic torus in finite GL₂ of odd characteristic](quadratic-torus.md)
 - [The virtual representation for the complementary series](complementary-virtual-class.md)
-- [Values of the complementary-series virtual character](complementary-character.md)
 - [Class inner product](../characters-of-representations/class-inner-product.md)
 
 ## Proof depends on
 
 - [Order of the general linear group over a finite field](../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)
-- [Orthogonality of irreducible characters](../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md)
+- [Values of the complementary-series virtual character](complementary-character.md)
+- [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
 
 ## Expansion
 
