@@ -26,7 +26,9 @@ which, applied with death rate $b\beta$ and $i$ of order $\varepsilon K$, gives 
 
 ## Depends on
 
-- [Equilibria and reproductive isolation in the two-patch mating-preference model](equilibria-and-isolation-in-the-two-patch-mating-preference-model.md)
+- [Two-patch equilibria and their stability](two-patch-equilibria-and-their-stability.md)
+- [Convergence without mating preference](convergence-without-mating-preference.md)
+- [Convergence to isolation for small migration](convergence-to-isolation-for-small-migration.md)
 - [Kurtz's law of large numbers for density-dependent chains](../../../../../Probability/markov-chains/density-dependent-markov-chains/kurtz-law-of-large-numbers-for-density-dependent.md)
 
 ## Proof depends on
