@@ -116,43 +116,50 @@ open FiniteRevenueProgram (sliceMass)
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {M : ι → Type*} [∀ i, Fintype (M i)]
   [∀ i, DecidableEq (M i)]
 
-/-- **Conditional belief about the other bidders' types.** For weights `p` on the type profiles,
-the conditional belief of type `si` of bidder `i` is the vector `s ↦ p (si, s) / Pr[si]` indexed
-by the profiles `s` of the other bidders' types, where `Pr[si]` is the total weight of the
-profiles in which bidder `i` has type `si` (`FiniteRevenueProgram.sliceMass`), with `x / 0` read
-as `0`.
+/-- **Conditional belief about the other bidders' types.** For weights $p$ on the type profiles,
+the conditional belief of type $s_i$ of bidder $i$ is the vector $s \mapsto p(s_i, s) / \Pr[s_i]$
+indexed by the profiles $s$ of the other bidders' types, where $p(s_i, s)$ is the weight of the
+profile in which bidder $i$ has type $s_i$ and the others have the types $s$, and $\Pr[s_i]$ is
+the total weight of the profiles in which bidder $i$ has type $s_i$
+(`FiniteRevenueProgram.sliceMass`); the belief is the zero vector when $\Pr[s_i] = 0$.
 
-Source: introduced here, for the conditional probability `π(v₋ᵢ | vᵢ)` of D. Mishra,
-*Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "The model", which is stated there for a probability `π` on the profiles of values `vⱼ`,
-each in a finite set `Vⱼ`. -/
+Source: introduced here, for the conditional probability $\pi(v_{-i} \mid v_i)$ of the other
+buyers' values $v_{-i}$ given the value $v_i$ of buyer $i$ in D. Mishra, *Correlation and full
+surplus extraction*, lecture slides, Indian Statistical Institute (2020), slide "The model", which
+is stated there for a probability $\pi$ on the profiles of values $v_j$, each in a finite set
+$V_j$. -/
 noncomputable def belief (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) :
     (∀ j : {j // j ≠ i}, M j) → ℝ :=
   fun s => p ((Equiv.piSplitAt i M).symm (si, s)) / sliceMass p i si
 
-/-- **Utility in a single-object auction.** The outcome `o = (q, x)` gives bidder `j` the
-allocation `q j` of the object and charges it `x j`; bidder `i` of type `si`, with value
-`w i si`, gets the quasilinear utility `q i * w i si - x i` of the valuation `q ↦ q i * w i si`.
+/-- **Utility in a single-object auction.** The outcome $o = (q, x)$ gives bidder $j$ the
+allocation $q_j$ of the object and charges it $x_j$; bidder $i$ of type $s_i$, with value
+$w_i(s_i)$, gets the quasilinear utility $q_i w_i(s_i) - x_i$ of the valuation
+$q \mapsto q_i w_i(s_i)$.
 
-Source: introduced here, for the payoff `vᵢ Qᵢ(v) - Pᵢ(v)` of D. Mishra, *Correlation and full
+Source: introduced here, for the payoff $v_i Q_i(v) - P_i(v)$ of D. Mishra, *Correlation and full
 surplus extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC mechanisms",
-which is stated there for a buyer whose type is its value `vᵢ`, with an allocation
-`Qᵢ(v) ∈ [0, 1]` and a payment `Pᵢ(v)`. -/
+which is stated there for a buyer whose type is its value $v_i$, with an allocation
+$Q_i(v) \in [0, 1]$ and a payment $P_i(v)$ at the profile $v$ of values. -/
 def utility (w : ∀ i, M i → ℝ) : ∀ i, M i → (ι → ℝ) × (ι → ℝ) → ℝ :=
   Taxation.quasilinearUtility fun i si (q : ι → ℝ) => q i * w i si
 
-/-- **Feasible single-object auction.** At every profile of reports, the auction `f` allocates
-nonnegative amounts `(f θ).1 j` of the object with `∑_j (f θ).1 j ≤ 1`.
+/-- **Feasible single-object auction.** At every profile $\theta$ of reports, the auction $f$
+gives the outcome $f(\theta) = (q, x)$ and allocates a nonnegative amount $q_j \ge 0$ of the
+object to every bidder $j$, with $\sum_j q_j \le 1$.
 
 Source: introduced here, for the allocation rules of D. Mishra, *Correlation and full surplus
 extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC mechanisms", which
-are stated there as maps `Qᵢ : V → [0, 1]` with `∑_j Qⱼ(v) ≤ 1` on the profiles `v` of values. -/
+are stated there as maps $Q_i : V \to [0, 1]$, one for each buyer $i$, on the set $V$ of
+profiles $v$ of values, with $\sum_j Q_j(v) \le 1$. -/
 def IsFeasible (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : Prop :=
   ∀ θ, (∀ i, 0 ≤ (f θ).1 i) ∧ ∑ i, (f θ).1 i ≤ 1
 
-/-- **Allocation to a highest value.** At every profile `θ`, the auction `f` gives a positive
-allocation only to bidders with the highest value `w i (θ i)`, and allocates the whole object,
-`∑_j (f θ).1 j = 1`, whenever some value is positive.
+/-- **Allocation to a highest value.** At every profile $\theta$ of reports, with values
+$w_i(\theta_i)$ and outcome $f(\theta) = (q, x)$, the auction $f$ gives a positive allocation
+$q_i > 0$ only to bidders $i$ with the highest value, $w_j(\theta_j) \le w_i(\theta_i)$ for every
+bidder $j$, and allocates the whole object, $\sum_j q_j = 1$, whenever some value $w_i(\theta_i)$
+is positive.
 
 Source: introduced here, for the allocation of the object to the highest valued buyer at every
 type profile in D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian
@@ -162,23 +169,25 @@ def AllocatesToHighest (w : ∀ i, M i → ℝ) (f : (∀ j, M j) → (ι → �
   ∀ θ, (∀ i, 0 < (f θ).1 i → ∀ j, w j (θ j) ≤ w i (θ i)) ∧
     ((∃ i, 0 < w i (θ i)) → ∑ i, (f θ).1 i = 1)
 
-/-- **Revenue of a single-object auction.** For weights `p` on the type profiles, the revenue of
-the auction `f` is `∑_θ p θ ∑_j (f θ).2 j`.
+/-- **Revenue of a single-object auction.** For weights $p$ on the type profiles, the revenue of
+the auction $f$ is $\sum_\theta p(\theta) \sum_j x_j(\theta)$, where $x_j(\theta)$ is the payment
+of bidder $j$ in the outcome $f(\theta)$.
 
-Source: introduced here, for the expected payment `∑_v π(v) ∑_i Pᵢ(v)` of D. Mishra,
+Source: introduced here, for the expected payment $\sum_v \pi(v) \sum_i P_i(v)$ of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "Full surplus extraction", which is stated there for a probability `π` on the profiles `v`
-of values. -/
+slide "Full surplus extraction", which is stated there for a probability $\pi$ on the profiles $v$
+of values and the payments $P_i(v)$ of the buyers $i$. -/
 def revenue (p : (∀ j, M j) → ℝ) (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : ℝ :=
   ∑ θ, p θ * ∑ i, (f θ).2 i
 
-/-- **Full surplus of a single-object auction.** For weights `p` on the type profiles and values
-`w`, the full surplus is `∑_θ p θ max_j w j (θ j)`, with the maximum over no bidder read as `0`.
+/-- **Full surplus of a single-object auction.** For weights $p$ on the type profiles $\theta$
+and values $w_j(\theta_j)$, the full surplus is $\sum_\theta p(\theta) \max_j w_j(\theta_j)$, with
+the maximum over no bidder read as $0$.
 
-Source: introduced here, for the expected highest value `∑_v π(v) max_i vᵢ` of D. Mishra,
+Source: introduced here, for the expected highest value $\sum_v \pi(v) \max_i v_i$ of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "Full surplus extraction", which is stated there for a probability `π` on the profiles `v`
-of values. -/
+slide "Full surplus extraction", which is stated there for a probability $\pi$ on the profiles
+$v$ of the buyers' values $v_i$. -/
 noncomputable def fullSurplus (p : (∀ j, M j) → ℝ) (w : ∀ i, M i → ℝ) : ℝ :=
   ∑ θ, p θ * ⨆ i, w i (θ i)
 
