@@ -127,7 +127,8 @@ zero with independent increments uniform on $\{-1,1\}$ is at zero at time $2n$ w
 probability $\binom{2n}{n}/4^n$.
 
 Source: Durrett, *Probability: Theory and Examples*, 5th ed.,
-[§3.1, opening display, p. 113](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=121), specialized to $k=0$; see also the
+[§3.1, opening display, p. 113](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=121),
+specialized to $k=0$; see also the
 [proof of Theorem 5.4.4, p. 289](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=297). -/
 public theorem line_return_even {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → ℤ}
     (hi : iIndepFun X μ) (hlaw : ∀ i, HasLaw (X i) (Measure.uniformOfFinset {1, -1}) μ) (n : ℕ) :
@@ -207,8 +208,9 @@ on $\mathbb Z$ begun at zero, the probability of being at zero at time $2n$ is a
 $1/\sqrt{\pi n}$, and the sum of these return probabilities over $n\ge0$ is infinite.
 
 Source: Durrett, *Probability: Theory and Examples*, 5th ed.,
-[§5.4, Theorem 5.4.3(iii) and proof of Theorem 5.4.4, p. 289](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=297). The proof gives
-the asymptotic; the divergence statement here is the even-time form of the all-time criterion. -/
+[§5.4, Theorem 5.4.3(iii) and proof of Theorem 5.4.4, p. 289](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=297).
+The proof gives the asymptotic; the divergence statement here is the even-time form of the
+all-time criterion. -/
 public theorem line_return_asymptotic_and_tsum {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : ℕ → Ω → ℤ} (hi : iIndepFun X μ)
     (hlaw : ∀ i, HasLaw (X i) (Measure.uniformOfFinset {1, -1}) μ) :
@@ -234,8 +236,9 @@ time $2n$ is asymptotic to $1/(\pi n)$, and the sum of these probabilities over 
 infinite.
 
 Source: Durrett, *Probability: Theory and Examples*, 5th ed.,
-[§5.4, Theorem 5.4.3(iii) and proof of Theorem 5.4.4, p. 289](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=297). The proof gives
-the asymptotic; the divergence statement here is the even-time form of the all-time criterion. -/
+[§5.4, Theorem 5.4.3(iii) and proof of Theorem 5.4.4, p. 289](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=297).
+The proof gives the asymptotic; the divergence statement here is the even-time form of the
+all-time criterion. -/
 public theorem plane_return_asymptotic_and_tsum {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : ℕ → Ω → ℤ × ℤ} (hi : iIndepFun X μ)
     (hlaw : ∀ i, HasLaw (X i) (Measure.uniformOfFinset {(1, 0), (-1, 0), (0, 1), (0, -1)}) μ) :
