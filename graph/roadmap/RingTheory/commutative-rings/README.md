@@ -12,6 +12,7 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Unique minimal primes descend along flat local homomorphisms](exists-unique-mem-minimal-primes-of-flat.md)
 - [Homogeneous ideals and their radicals](homogeneous-ideals-and-their-radicals/README.md)
 - [Jacobson rings](jacobson-rings/README.md)
+- [Epimorphisms of commutative rings](epimorphisms-of-commutative-rings/README.md)
 - [Nilpotent augmentations of dual numbers](nilpotent-augmentations-of-dual-numbers/README.md)
 - [Pure ideals and finitely generated idempotent ideals](pure-ideals-and-finitely-generated-idempotent-id/README.md)
 - [Scalar extension of finite trivial square-zero algebras](scalar-extension-of-finite-trivial-square-zero-a/README.md)
