@@ -1,6 +1,6 @@
 # Coordinate velocities change sign at most once
 
-For a $C^1$ autonomous system on an open subset of the plane, suppose that it is strictly cooperative or strictly competitive throughout that subset. Along any solution, each of $\dot x$ and $\dot y$ changes sign at most once. Consequently, on a sufficiently late part of its forward interval of existence, each of $x(t)$ and $y(t)$ is monotone; the two coordinates need not be monotone in the same direction.
+For a $C^1$ autonomous system on an open subset of the plane, suppose that it is strictly cooperative or strictly competitive throughout that subset. Along any solution, each of $\dot x$ and $\dot y$ changes sign at most once. Consequently, on a sufficiently late part of its forward interval of existence, each of $x(t)$ and $y(t)$ is monotone.
 
 ## Depends on
 
