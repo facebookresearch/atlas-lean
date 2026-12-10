@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/NatInterpolation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6987b98a61be261496692954e56b460206e455076b8c3c38252617574ed66adf", "rationale": "Add the Meta header and documentation of weighted rational power families with independent finite index and vector universes. Import the single finiteWeightedPowerCombination definition from NatPowerCoefficients instead of defining it again; the all-natural-parameter comparison theorem and repeated-exponent scope are unchanged. Also: proof refactor — evaluate the difference polynomial once in NatInterpolation (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "aa002ff1c2d7012bcf6b5c5cda218049730b4c29141827e3c48d7eb4f1076394"}
+  ]
+}
