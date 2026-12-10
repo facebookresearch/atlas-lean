@@ -36,12 +36,11 @@ public section
 
 /-- **A group of order $2p$ is cyclic or dihedral.** Let $p$ be an odd prime and $G$ a group of
 order $2p$. Then $G$ is cyclic, or $G$ is isomorphic to the dihedral group $D_p$ of order $2p$.
-These two cases exclude each other, since $D_p$ is not abelian for $p \ge 3$.
+These two cases exclude each other.
 
 Source: J. S. Milne, *Group Theory*, version 4.01 (2025), Corollary 4.15, p. 62, for the
-dichotomy, and Example 1.36(b), p. 19, for $D_p$ being nonabelian,
-<https://www.jmilne.org/math/CourseNotes/GT.pdf>. That the two cases exclude each other is derived
-here. -/
+dichotomy, <https://www.jmilne.org/math/CourseNotes/GT.pdf>. That the two cases exclude each
+other is derived here. -/
 theorem isCyclic_xor_nonempty_mulEquiv_dihedralGroup_of_card_eq_two_mul_prime
     {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hodd : Odd p) (hG : Nat.card G = 2 * p) :
     (IsCyclic G ∧ ¬Nonempty (G ≃* DihedralGroup p)) ∨
