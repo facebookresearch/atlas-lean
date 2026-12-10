@@ -410,12 +410,13 @@ private theorem binary_bundle_and_isEFX {v : ι → γ → ℝ} (hv : ∀ i g, v
       exact hrest
 
 open Classical in
-/-- **Maximum Nash welfare is EFX for binary instances.** Let agents have additive valuations with
-values `v i g ∈ {0, 1}` for single goods. Let `B` be a maximum Nash welfare allocation, one that
-first maximizes the number of agents with positive value and, among those, the product of their
-values, of the goods that some agent values positively, and let `k` be an agent of least value
-under `B`. Then the allocation that gives each such good `g` to `B g`, and every good valued `0`
-by all agents to `k`, is envy-free up to any good.
+/-- **Binary maximum Nash welfare is EFX when all-zero goods go to an agent of least value.**
+Let agents have additive valuations with values $v_i(g) \in \{0, 1\}$ for single goods. Let $B$ be
+a maximum Nash welfare allocation, one that first maximizes the number of agents with positive
+value and, among those, the product of their values, of the goods that some agent values
+positively, and let $k$ be an agent of least value under $B$. Then the allocation that gives
+each such good $g$ to $B(g)$, and every good valued $0$ by all agents to $k$, is envy-free up to
+any good.
 
 Source: G. Amanatidis, G. Birmpas, A. Filos-Ratsikas, A. Hollender and A. A. Voudouris, Maximum Nash
 welfare and other stories about EFX, Theoretical Computer Science 863 (2021), 69–85; numbering of
